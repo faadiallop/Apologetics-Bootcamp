@@ -3,6 +3,7 @@
 # The tier script (build step 2) sorts finer than paths can: for example, it lets
 # some lines of SKILL.md and some response bank rows through as Tier 1.
 
+/PLATFORM-PLAN.md                           @faadiallop
 /measure/                                   @faadiallop
 /.github/                                   @faadiallop
 /CLAUDE.md                                  @faadiallop

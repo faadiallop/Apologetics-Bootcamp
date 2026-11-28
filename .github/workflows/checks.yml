@@ -58,6 +58,41 @@ jobs:
       - run: npm test
       - run: npm run check-bundle
 
+  # The plans are the author's alone (PLATFORM-PLAN.md, section 8, "The plans are locked").
+  # A pull request may touch them only if his own account opened it, from a branch that is
+  # not an agent's. Agents act as the agents' App, never as his account, so this tells his
+  # work, and his own Claude sessions', from theirs. Make this a required check on next and
+  # main, so that a pull request removing it is left waiting for it.
+  author-only:
+    name: Author-only files
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Only the author changes the plans
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+          OPENED_BY: ${{ github.event.pull_request.user.login }}
+          BRANCH: ${{ github.event.pull_request.head.ref }}
+          FROM_FORK: ${{ github.event.pull_request.head.repo.full_name != github.repository }}
+          AUTHOR: faadiallop
+        run: |
+          from="$(git merge-base "$BASE" "$HEAD")"
+          touched="$(git diff --name-only "$from" "$HEAD" -- PLATFORM-PLAN.md measure/PLAN.md)"
+          if [ -z "$touched" ]; then
+            echo "Touches neither plan."
+            exit 0
+          fi
+          if [ "$OPENED_BY" = "$AUTHOR" ] && [ "$FROM_FORK" = "false" ] && [ "${BRANCH#agent/}" = "$BRANCH" ]; then
+            echo "Touches the plans, and was opened by the author: allowed."
+            exit 0
+          fi
+          echo "::error::Only the author changes these files: $touched (opened by $OPENED_BY from $BRANCH)"
+          exit 1
+
   tier:
     name: Tier (report only)
     if: github.event_name == 'pull_request'

@@ -1,6 +1,8 @@
 # Plan: from one skill to a training tool for every Christian
 
-**Status: a draft for the author's approval, written Nov 28, 2026. Nothing in it is built, and nothing will be until he approves it.** Section 13 lists the decisions it needs from him.
+**Status: a draft for the author's approval, written Nov 28, 2026, and revised the same day with his first answers. Nothing in it is built, and nothing will be until he approves it.** Section 13 lists his decisions and those still open.
+
+**Only the author changes this plan,** himself or through Claude sessions he directs, which act as his GitHub account. Section 8, "The plans are locked", says how GitHub enforces it.
 
 ## 1. The goal, and what governs it
 
@@ -69,6 +71,8 @@ skills/apologetics-boot-camp/content/
 
 It stays inside the skill's folder so that an install of the plugin still carries it. The coach loads the group file and one topic, never the whole group, which also keeps each call small (section 10).
 
+**Each group has a main topic.** A trainee who names only a group ("train me for Muslims") goes straight to its main topic, with no question asked: today's argument for each group, such as the Islamic Dilemma for Islam and the Bread of Life for Jehovah's Witnesses (the author's decision, Nov 28, 2026). The manifest names each group's main topic, and a script fails if a group has none or the one named is not approved. Once he has begun, the coach tells him in a sentence that other topics exist, and he can name one at any time.
+
 **Moving without breaking.** Saved copies on phones fetch today's paths from `main`. So the new layout is added beside the old; the skill is changed to read the manifest; and the old paths are removed only at a later release, once the stamps show the saved copies have moved over. No release ever leaves a coach pointing at a missing file; `named-files` already checks this.
 
 **A topic's life.** `proposed → sourced → drafted → approved → tested → released`, and then the same for each language. Only an approved topic is used with trainees, as only an approved fixed file is today.
@@ -111,7 +115,23 @@ A language is ready only when eight things are ready. Translation of the text is
 
 **What stays in English.** The coach's instructions (`SKILL.md`) stay in English, so there is one engine to test. Everything the trainee hears as teaching comes from the approved translation. The coach's own remarks (a hint, a score, a correction) are composed in the language as he speaks; item 7 and the term list are what check them, and this is the weakest link in a language the author cannot read.
 
-**Order of languages.** By where the need is, where two reviewers can be found, and where the phone speaks the language. Reviewers take longest to find, so that search starts first (section 11). The first language is a pilot, to learn the real cost in the author's time.
+**Order of languages: by how many people in the United States speak them at home** (the author's decision, Nov 28, 2026). By the Census Bureau's survey for 2018–2022, the three most spoken after English are **Spanish** (61 percent of those who speak another language at home), **Chinese** (5 percent, all forms counted together) and **Tagalog** (2.5 percent). After them, by the same survey as others report it, come Vietnamese, Arabic, French and Korean; that order is to be confirmed from the Census Bureau's own table before work on them begins. So the first language is **Spanish**, a pilot that will show the real cost in the author's time.
+
+A language that is next in the ranking but not ready, most often for want of two reviewers, waits; work moves to the next language and returns when it is ready. Reviewers take longest to find, so the search for Spanish reviewers starts first (section 11).
+
+**A Bible for each.** Item 1 asks for a translation whose text may lawfully be stored. I suggest, for each, an older Protestant translation that is widely used and, I believe, in the public domain, as the King James Version is in the United States:
+
+| Language | Suggested Bible |
+| --- | --- |
+| Spanish | Reina-Valera 1909 |
+| Chinese | Chinese Union Version (1919), in both traditional and simplified characters |
+| Tagalog | Ang Dating Biblia (1905) |
+| Vietnamese | the 1926 translation (Bản Truyền Thống) |
+| Arabic | Smith–Van Dyck (1865) |
+| French | Louis Segond (1910) |
+| Korean | To be found: the most used Korean translations are still under copyright, as far as I know |
+
+These are from memory. Each choice, and its public-domain status, is for the author to approve with that language's reviewers. The phones' speech is good in Spanish, Chinese and Vietnamese; for Tagalog it must be tested (item 6).
 
 ## 6. The apps: web, phone and car
 
@@ -141,7 +161,7 @@ A language is ready only when eight things are ready. Translation of the text is
 
 | What drifts | Guard |
 | --- | --- |
-| Copies from their source | Decision 2: copies are generated and stamped; a script fails any copy whose stamp is old. Fewer copies are kept by hand (section 13, decision 9) |
+| Copies from their source | Decision 2: copies are generated and stamped; a script fails any copy whose stamp is old. Fewer copies are kept by hand (section 13, open question 6) |
 | A translation from its English | Stamps on each unit, and the correction rule (section 5) |
 | The teaching, by many small changes | Lines of Scripture stay protected and doctrine stays Tier 2, as now. Added: a short **statement of what the boot camp affirms and denies**, written by the author, which a reviewing agent checks every content change against. It can only raise a flag |
 | The coach, by changes that each passed alone | The full measure at each release, as now. Added: a **held-back set** of tests kept in a private repo, run only at release and never shown to the agents that write fixes. Agents can read every test in this public repo, and what is aimed at too directly stops measuring (the measure's own README says a measure that moves to suit the result measures nothing) |
@@ -166,7 +186,9 @@ A language is ready only when eight things are ready. Translation of the text is
 
 ## 8. The agents
 
-**How they work.** Each agent is a scheduled Claude session with one job, the least access that job needs, and a brief that names the author's rule skills. Each pushes to an `agent/...` branch; the agents' App opens the pull request into `next`; the tiers decide what merges. All of this is the measure plan's design, extended to more jobs.
+**How they work.** Each agent is a job that GitHub Actions runs on a schedule or on an event. It runs Claude Code with one task, the least access that task needs, and a brief that names the author's rule skills. Each pushes to an `agent/...` branch; the agents' App opens the pull request into `next`; the tiers decide what merges. All of this is the measure plan's design, extended to more jobs.
+
+**Agents never act as the author.** On GitHub an agent holds only the agents' App's narrow token, never the author's own account. This matters because the author's own Claude sessions act as his account. If an agent held that account too, GitHub could not tell its work from his, and nothing could lock what is his alone. Claude itself runs on his Max plan's token, as the tests already do (`CLAUDE_CODE_OAUTH_TOKEN`, in a protected environment). An agent that reads untrusted text (an issue, a log, a harvested page) runs with no shell and no web access, only reading and editing files in its checkout, so that a planted instruction can neither run a command nor send the token anywhere. One exception: the copies updater must propose skill cards, which only a Claude app session can do, so it stays a session the author has scheduled, and it writes nothing to the repo but its comment on the release issue.
 
 | Agent | Job | Its changes |
 | --- | --- | --- |
@@ -188,7 +210,28 @@ A language is ready only when eight things are ready. Translation of the text is
 
 - **A cap on what waits for him.** When more than a set number of Tier 2 changes wait (five, to begin), the agents that make Tier 2 work stop, and the planner turns them to tests, checks and Tier 1 work.
 - **One summary a week,** the release issue, as now.
-- **Reviewers under him.** He may appoint a reviewer for a group's topics, as he must for each language. GitHub's code-owner rules then let that person's approval stand for that folder only. Doctrine common to all, and the measure, stay his.
+- **Reviewers under him** (below).
+
+**Reviewers: they ask by issue; they approve on the pull request.** The author asked whether reviewers could file issues for Claude to handle automatically. They can, with one change: an issue may only *ask* for a change. What lets a change through is an approval on its pull request, since GitHub cannot fake that sign, while the text of an issue can say anything.
+
+1. **Appointing.** The author lists each reviewer, with his GitHub login and his scope (a language, or a group's topics), in `.github/reviewers.json`, and names him in `CODEOWNERS` for that folder only. Both files are the author's alone. GitHub counts a code owner's approval only if he has write access, so each reviewer gets it. A branch ruleset then lets him push to no branch at all, since agents make every change; he only comments and approves. This also keeps a reviewer from adding a commit to one of the author's own pull requests.
+2. **Asking.** A reviewer files an issue on a form: which file and passage, what is wrong, the correction, and its source or verse. A workflow checks the issue's author against the list, not anything the issue says, and checks that the file is within his scope. Only then is the issue labelled for the agents.
+3. **Handling.** Within the hour, an agent makes the one change asked for, on a branch, and opens a pull request that names the issue. A script, not the agent, refuses any change outside the reviewer's scope. The agent works with no shell and no web access (above), and review E reads the issue for planted instructions.
+4. **Approving.** The pull request needs the approval of another reviewer of that scope, never the one who asked, for "in the mouth of two or three witnesses shall every word be established" (2 Cor. 13:1; Deut. 19:15). Doctrine common to every group, the measure and these plans need the author. Reviewers can also suggest wording on the pull request's lines, and the agent applies it to the same pull request.
+5. **Everyone else.** The repo is public, so anyone can open an issue. A stranger's issue is never acted on automatically; the planner puts it in the author's weekly summary.
+
+**Why this is safe enough:**
+
+- **A stolen reviewer account,** the likeliest attack, can only propose changes within one scope, and another reviewer must approve each one. The release hold still follows, and the weekly summary lists every change a reviewer asked for.
+- **Two-factor sign-in on every reviewer's account.** GitHub can require it only in an organization, so the repo moves into a free GitHub organization, to be owned by the nonprofit once it exists (section 9).
+- **Limits.** Each reviewer has a cap on open requests (three, to begin). The author removes a reviewer by deleting one line.
+
+**The plans are locked.** This plan and `measure/PLAN.md` are changed only by the author, himself or through Claude sessions he directs (his decision, Nov 28, 2026). Four things enforce it:
+
+1. `CODEOWNERS` names him as the owner of both files.
+2. A check named "Author-only files" fails any pull request that touches either file, unless the pull request was opened by his account from a branch not named `agent/...`. The agents cannot change the check: it lives in `.github/`, which the agents' App has no permission to change.
+3. Agents never hold his account (above), so a pull request opened by his account is his, or his own Claude's.
+4. **His part, in GitHub's settings:** on `next` and `main`, require pull requests, require review from code owners, and make "Author-only files" a required check. Then a pull request that removes the check is left waiting for it, and cannot merge. Until he sets these, items 1 and 2 only report.
 
 **Trust is earned by record.** Each agent begins by proposing only. Its Tier 1 class starts to merge itself after a set run of its changes (ten, to begin) that the author did not reverse; one reversal resets the count. The measure plan already does this for new script checks.
 
@@ -211,7 +254,7 @@ A language is ready only when eight things are ready. Translation of the text is
 **1. The trainees.** In some countries a brother found with this app could lose his liberty or his life. So:
 
 - **Collect almost nothing.** No real name, no email required, no phone number, no contacts, no location. Sign-in is by invite code now, and by the phone's own passkey later.
-- **Keep almost nothing.** The trainee's card lives on his phone where there is an app. What was said is removed from the server at the end of the session unless he has agreed to share it for improving the training (decision 4 in section 13). Logs never hold what was said, as now. The sign-in record drops the country.
+- **Keep almost nothing.** The trainee's card lives on his phone where there is an app. Before his first session he is told, in his language, that sessions may be read to improve the training, and he chooses whether to share his. What was said is removed from the server at the end of the session unless he agreed (the author's decision, Nov 28, 2026). The log reader reads only shared sessions. Logs never hold what was said, as now. The sign-in record drops the country.
 - **On the phone:** a lock on the app, an option for a plain name and icon, no notification that shows content, and one action that wipes it.
 - **Say plainly what cannot be hidden.** His network can see which site his phone reaches, and what he says is sent to Anthropic to be answered. A notice in his language tells him so before he begins, so that he and his church can judge the risk; they know their country.
 
@@ -219,9 +262,9 @@ A language is ready only when eight things are ready. Translation of the text is
 
 **3. The live coach.** Someone will try to turn it into a free chatbot, or make it mock a religion and record that. So the coach's prompt confines it to the training and treats whatever a trainee says as speech to answer, never as orders; the hostile tests in section 7 run at every release; each person's allowance bounds what misuse can cost; and the apps show no text of the conversation, which leaves little to screenshot.
 
-**4. The money and the site.** No call to a model is ever made for someone unknown. A person trains through an invite that traces to a sponsor (section 10); the phone proves it is a real copy of the app (Apple's and Google's free attestation checks), and the web page uses a free challenge against scripts; allowances apply to each person, each phone, each sponsor's pool and the whole site; one pool's abuse cannot touch another's; and the hard limit at Anthropic stands behind all of it, as now.
+**4. The money and the site.** No call to a model is ever made for someone unknown. A person trains through an invite, from the author, a church, or someone already training, so every trainee traces back to someone. The phone proves it is a real copy of the app (Apple's and Google's free attestation checks), and the web page uses a free challenge against scripts. Allowances apply to each person, each phone, each chain of invites and the whole site, so one chain's abuse can be cut off without touching the rest. The hard limit at Anthropic stands behind all of it, as now.
 
-**5. The accounts.** GitHub, Cloudflare, Anthropic, Apple, Google and the domain's registrar each get a hardware key or passkey, recovery codes kept offline, and a second trusted owner, so that the work does not hang on one man's phone or one man's life. Tokens stay narrow and short-lived, as the measure plan already has them.
+**5. The accounts.** GitHub, Cloudflare, Anthropic, Apple, Google and the domain's registrar each get a hardware key or passkey, recovery codes kept offline, and a second trusted owner, so that the work does not hang on one man's phone or one man's life. Tokens stay narrow and short-lived, as the measure plan already has them. The repo moves into a free GitHub organization, so that two-factor sign-in can be required of everyone with access (section 8). **The stores show the legal name of whoever holds the developer account,** so if the author enrols in his own name, his name is on the app. This is one more reason for the nonprofit to hold the accounts before the apps go to the stores.
 
 **6. What it is built from.** Few dependencies, pinned; GitHub's free secret scanning and push protection; a `SECURITY.md` that tells a finder how to report a weakness privately.
 
@@ -268,10 +311,15 @@ One pocket cannot carry that. So two things are needed: a lower cost for each tr
 5. **The cheapest model that passes.** The member and the router already run on Haiku. Each narrower coaching job (a hint, a fixed check question) is tried on Haiku and moved only if the measure holds. Haiku as the whole coach scored 86 of 104, so not that, yet.
 6. **Free practice.** Lessons and verse drills on the phone (section 6) give a trainee something to do every day that costs nothing.
 
-**Who pays.** I recommend two ways together, and no payments inside the apps:
+**Who pays: donations** (the author's decision, Nov 28, 2026). Training is free to every trainee, and gifts pay for it.
 
-- **His own Claude plan.** A trainee who already pays for Claude uses the skill there, as today. It costs the project nothing.
-- **Sponsor pools.** A church or a giver funds a pool and receives invite codes for its people. Each pool has its own allowance and stops when it is spent. The author's own pool is the first, and serves as a small free door for those with no sponsor. Giving happens outside the app, to a church or nonprofit, which keeps Apple's waiver and its rules on in-app payments out of the way.
+- **One fund, an allowance for each trainee.** Gifts go into one fund that pays for every trainee's sessions, within each one's allowance. The site already tightens the daily budget when the month's money runs low; with donations it does so by what has been given. Training slows when giving falls, and never runs into debt (Rom. 13:8; Luke 14:28).
+- **An open account.** A public page shows each month what was given and what was spent, and on what. "Avoiding this, that no man should blame us in this abundance which is administered by us: providing for honest things, not only in the sight of the Lord, but also in the sight of men" (2 Cor. 8:20–21; Neh. 13:13). It shows totals only, never a giver's name.
+- **Where people give.** On the website. Apple lets only an approved nonprofit take gifts inside an app, and then only through Apple Pay. Other apps raising money must be free and take gifts outside the app, as in Safari. So until the nonprofit is approved, the apps show no request for gifts beyond what the stores allow; afterwards, giving inside the iPhone app through Apple Pay becomes possible. Google's rules are to be read when the Android app is built.
+- **Gifts for a church's own people.** A church may give for its own members and receive invites for them. Their sessions are paid from its gift.
+- **A trainee's own Claude plan,** for those who already pay for Claude, still works as today, and costs the fund nothing.
+
+**Until the nonprofit exists.** Gifts given to the author personally are not tax-deductible for the giver, and may count as his income. A fiscal sponsor, an existing nonprofit that receives gifts on a project's behalf, could take them in the meantime. This is general knowledge, not advice; a lawyer or accountant should confirm it before the first gift is asked for (section 9, item 8).
 
 To ask, since I could not confirm either: whether Anthropic gives nonprofits a lower price on API use, and whether Cloudflare's free protection programme for at-risk groups would take this work.
 
@@ -283,13 +331,13 @@ Each stage ends in a release, and the next opens only when its gate is met. Stag
 
 | Stage | What is built | Gate to the next |
 | --- | --- | --- |
-| **0. Finish the base** | Steps 2 to 7 of `measure/PLAN.md`, with the author's part in GitHub's settings. The security basics that cost nothing: keys on every account, a second owner, pinned CI actions, `SECURITY.md`. The held-back tests. The planner, the keeper and the kill switch. Begin now, since they take longest: the search for reviewers, the choice of an owning body, the lawyer's reading | A release has moved `main` by itself; a Tier 1 change has merged itself; the author has stopped an agent with the switch |
-| **1. Open the English site safely** | The privacy notice and consent; deleting a person's records; fixed pieces served with no model call; streaming, so the coach answers sooner; the installable web app; sponsor pools and invite chains; the challenge against scripts; the hostile tests; the cost report | Twenty-five trainees from outside the author's circle have trained for a month within budget; the real cost of a trainee is known; no trainee's words have leaked |
+| **0. Finish the base** | Steps 2 to 7 of `measure/PLAN.md`, with the author's part in GitHub's settings. The security basics that cost nothing: keys on every account, a second owner, pinned CI actions, `SECURITY.md`. The held-back tests. The planner, the keeper and the kill switch. The repo moved into a GitHub organization. Begin now, since they take longest: forming the nonprofit, or finding a fiscal sponsor meanwhile; the search for Spanish reviewers; the lawyer's reading | A release has moved `main` by itself; a Tier 1 change has merged itself; the author has stopped an agent with the switch |
+| **1. Open the English site safely** | The privacy notice and consent; deleting a person's records; fixed pieces served with no model call; streaming, so the coach answers sooner; the installable web app; the donation page and its open account; invite chains; the challenge against scripts; the hostile tests; the cost report | Twenty-five trainees from outside the author's circle have trained for a month within budget; the real cost of a trainee is known; no trainee's words have leaked |
 | **2. Any topic** | The new layout and manifest; the quotation check for every registered text; the topic drafter and source checker; each topic's standard tests; a topic chooser; the statement of what is affirmed. First topics: the two the author named, the deity of Christ for Jehovah's Witnesses and child marriage for Islam | Two new topics have been released through the pipeline, and the author's time on each is known |
-| **3. Phone apps** | The engine's written contract; the iPhone and Android apps; the app lock and plain icon; the scripted session in CI; test releases, then the stores. The CarPlay request is sent at the start of this stage | Both stores have accepted the app; a trainee has passed a stage on each |
+| **3. Phone apps** | Before it begins: the nonprofit holds the developer accounts. The engine's written contract; the iPhone and Android apps; the app lock and plain icon; the scripted session in CI; test releases, then the stores. The CarPlay request is sent at the start of this stage | Both stores have accepted the app; a trainee has passed a stage on each |
 | **4. The car** | CarPlay screens; the Android car path as found then; the car mode the author chose | Checked by a person in a real car on each platform |
-| **5. The first other language** | One pilot language through all eight items of section 5, on the web app first | A group of its speakers has passed a stage, and both reviewers have signed |
-| **6. Many hands** | More topics and languages at a steady pace; reviewers for groups; tools for a trainer to follow those he trains, with their consent; more sponsor pools | None: this is the work itself |
+| **5. Spanish** | The first other language, a pilot, through all eight items of section 5, on the web app first. Then Chinese, Tagalog and the rest, in the order of section 5 | A group of its speakers has passed a stage, and both reviewers have signed |
+| **6. Many hands** | More topics and languages at a steady pace; reviewers for groups; tools for a trainer to follow those he trains, with their consent; more churches giving for their own people | None: this is the work itself |
 
 ## 12. Risks this plan cannot remove
 
@@ -302,28 +350,39 @@ Each stage ends in a release, and the next opens only when its gate is met. Stag
 
 ## 13. Decisions for the author
 
-Each has my recommendation first.
+**Decided** (Nov 28, 2026):
 
-1. **Who pays for trainees' sessions?** Sponsor pools and each trainee's own Claude plan, with the author's pool as a small free door (section 10).
-2. **Who owns the accounts?** A church or nonprofit, not the author in his own name: it can receive gifts, qualify for Apple's waiver and shield him (sections 9, 10).
-3. **Who may train?** Invites that trace to a sponsor, not open sign-up, until the cost and the abuse are known (section 9).
-4. **Are trainees told that their sessions may be read to improve the training?** Yes, and they choose. This would change the author's earlier decision (`measure/PLAN.md`, end of section 6). That decision was made for five invited testers. For strangers, both stores require an app to declare what it collects and why, privacy law in many countries requires it, and we are to provide "for honest things, not only in the sight of the Lord, but also in the sight of men" (2 Cor. 8:21; Rom. 12:17). The log reader then works from the sessions of those who agreed.
-5. **Is the tool offered where it is dangerous to have?** Yes, with the plain warning and the protections of section 9, leaving the judgment to the believers there.
-6. **Will he appoint reviewers under him,** for groups and for languages, and write the statement of what the boot camp affirms and denies? Yes to both (decision 4 in section 3).
-7. **Which languages first, and which Bible in each?** His to name. I would start with one, chosen by where two reviewers are already known to him.
-8. **Two native apps, or one shared codebase?** Two native apps (section 6).
-9. **May the *Apologetics SOPs* doc stop mirroring every file?** Yes: with many topics and languages its tabs cannot keep up. A reading copy generated from the repo replaces them, and the doc keeps only his training log.
-10. **What may be done in the car?** Lessons, review and verse drills by default; full practice rounds only if the trainee turns them on.
-11. **Which topics first?** The two he named, then the queue as he orders it.
-12. **May the content move to the new layout** (section 4), by the careful path described there? Yes.
-13. **May a held-back set of tests be kept in a private repo?** Yes (section 7).
+| Question | His answer | Where it is in the plan |
+| --- | --- | --- |
+| A trainee who names only a group | Goes to its main topic, such as the Islamic Dilemma for Islam | Section 4 |
+| Who pays for trainees' sessions | Donations | Section 10 |
+| Who owns the accounts | A nonprofit, to be formed | Sections 9, 10, 11 |
+| Are trainees told their sessions may be read | Yes, and each chooses whether to share his. This replaces his decision of Nov 27, 2026 (`measure/PLAN.md`, end of section 6), which was made for five invited testers. That line is to be changed when the plan is approved | Section 9 |
+| Reviewers | They ask by issue, and agents handle the issues; another reviewer approves each change on its pull request | Section 8 |
+| Order of languages | By how many people in the United States speak them: Spanish first | Section 5 |
+| Who changes the plans | Only he, or Claude sessions he directs | Section 8 |
+
+**Still open.** Each has my recommendation first.
+
+1. **Who may train?** By invite, from him, a church or someone already training, not open sign-up, until the cost and the abuse are known (section 9).
+2. **Is the tool offered where it is dangerous to have?** Yes, with the plain warning and the protections of section 9, leaving the judgment to the believers there.
+3. **Will he write the statement of what the boot camp affirms and denies,** against which every content change is checked (section 7)? Yes.
+4. **Which Bible for each language?** Those suggested in section 5, each confirmed with that language's reviewers.
+5. **Two native apps, or one shared codebase?** Two native apps (section 6).
+6. **May the *Apologetics SOPs* doc stop mirroring every file?** Yes: with many topics and languages its tabs cannot keep up. A reading copy generated from the repo replaces them, and the doc keeps only his training log.
+7. **What may be done in the car?** Lessons, review and verse drills by default; full practice rounds only if the trainee turns them on.
+8. **Which topics first?** The two he named, then the queue as he orders it.
+9. **May the content move to the new layout** (section 4), by the careful path described there? Yes.
+10. **May a held-back set of tests be kept in a private repo?** Yes (section 7).
+11. **May the repo move into a GitHub organization,** so that two-factor sign-in can be required of reviewers (section 8)? Yes.
 
 ## 14. What the author does himself
 
-- Answers section 13.
+- Answers what is still open in section 13, and approves the plan.
+- In GitHub's settings, turns on the rules that lock the plans (section 8, "The plans are locked").
 - Finishes his part of `measure/PLAN.md`, section 9, on which stage 0 depends.
 - Puts a key on each account and names a second owner.
-- Finds reviewers, and the body that will own the accounts.
+- Forms the nonprofit, or finds a fiscal sponsor meanwhile, and finds the Spanish reviewers.
 - Approves the fixed pieces now in draft, which lowers the cost at once.
 - Approves each topic's teaching, and reads the weekly summary.
 - Enrols in Apple's and Google's developer programs when stage 3 begins.
@@ -338,6 +397,8 @@ Checked on Nov 28, 2026. Where a fact above is marked as from memory or from pre
 - Android Auto's app categories: [Android for Cars overview](https://developer.android.com/auto/overview.html), [Android Developers Blog, I/O 2025](https://android-developers.googleblog.com/2025/05/android-for-cars-google-io-2025.html)
 - Store rules on religion: [Apple's App Review Guidelines](https://developer.apple.com/app-store/review/guidelines/), [Google Play's policy](https://www.support.google.com/googleplay/android-developer/answer/9878810)
 - Apple's fee waiver: [Apple's account help](https://developer.apple.com/support/fee-waiver)
+- Apple's rules on gifts in apps, as quoted in Apple's developer forums: [3.2.1(vi)](https://origin-devforums.apple.com/forums/profile/weka), [3.2.2](https://developer.apple.com/forums/thread/101502); to be read in the guidelines themselves
+- Languages spoken at home in the United States: [Census Bureau, Dec 2023](https://census.gov/newsroom/press-releases/2023/language-at-home-acs-5-year.html); the order after the first three from [Wikipedia's summary of the same survey](https://en.wikipedia.org/wiki/Languages_of_the_United_States)
 - Cloudflare's prices: [Workers](https://developers.cloudflare.com/workers/platform/pricing/), [D1](https://developers.cloudflare.com/d1/platform/pricing/)
 - Model prices, caching and batches: the design-principles reference for applications on the Claude API (refreshed Nov 27, 2026), and `site/src/pricing.ts`
 - Agent design, security, cloud, CI and interface principles: the design-principles references of the same date
