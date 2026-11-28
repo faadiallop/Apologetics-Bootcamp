@@ -52,7 +52,7 @@ Each is a recommendation with its grounds. The author's answers are asked for in
 
 **5. Build in stages, and open each to no more people than its checks can bear.** Grounds: "which of you, intending to build a tower, sitteth not down first, and counteth the cost, whether he have sufficient to finish it?" (Luke 14:28; Prov. 24:27); and the site's own limits were sized this way, for five testers before more.
 
-**6. His Claude usage is a budget, and his own use comes first.** The agents and the tests draw on the author's own Max plan, the same limits he uses to work with Claude and to train. So they get a set share of it, measured, spent in order of importance, and stopped at once when a limit is reached (section 10, "His Claude usage"). Grounds: his rules count usage as a cost to be counted and kept to the cheapest design that meets the quality bar, without needless fan-out of agents (design-principles rule, "Lowest cost that still meets the quality bar"); and Anthropic's terms say a plan's limits "assume ordinary, individual usage," so a steady automated load belongs on an API key in time.
+**6. His Claude usage is a budget, and his own use comes first.** The agents and the tests draw on the author's own Max plan, the same limits he uses to work with Claude and to train. So a reserve is kept for his own use, including tasks of his own, and this project gets a share of the rest, as each of his projects will. Its use is measured, spent in order of importance, and stopped at once when a limit is reached. The division between projects belongs in the foundations repo, since it governs all of them (section 10, "His Claude usage"). Grounds: his rules count usage as a cost to be counted and kept to the cheapest design that meets the quality bar, without needless fan-out of agents (design-principles rule, "Lowest cost that still meets the quality bar"); and Anthropic's terms say a plan's limits "assume ordinary, individual usage," so a steady automated load belongs on an API key in time.
 
 ## 4. Content: any group, any topic
 
@@ -325,13 +325,26 @@ One pocket cannot carry that. So two things are needed: a lower cost for each tr
 
 To ask, since I could not confirm either: whether Anthropic gives nonprofits a lower price on API use, and whether Cloudflare's free protection programme for at-risk groups would take this work.
 
-**His Claude usage.** The agents and tests share the author's Max plan with his own work. That plan has a limit for every five hours and one for each week, and both stop work when they are reached. The limits are shared with his own sessions as far as I can tell; Anthropic's pages do not say so plainly for Max. So:
+**His Claude usage.** The agents and tests share the author's Max plan with his own work. That plan has a limit for every five hours and one for each week, and both stop work when they are reached. As far as I can tell, his own sessions draw on the same limits; Anthropic's pages do not say so plainly for Max.
 
-- **A share, not the whole.** Automated work may use at most a set share of each week's limit: half, to begin, until the ledger below shows what he needs for himself. He changes the share in one line.
-- **A ledger, since no script can read the limit.** No command tells a job how much of the plan is left. So each run records what it used, from the token counts `claude -p` reports, in a ledger. For the first weeks he compares the ledger with his usage page (Settings, Usage) once a week, so the share can be set in the ledger's own units. The planner then gives out the week's share, and the weekly summary reports what was spent.
-- **Stop at the limit.** When any run is told it has reached the five-hour or weekly limit, every agent stops until that limit resets. None retries in a loop, since retrying spends nothing useful and could keep him from his own work.
-- **Heavy runs at night.** The full measure at release and long jobs run in hours when he does not use Claude, so the five-hour window has reset by morning.
-- **Spend in this order when it is short:** first the release, its checks and the hostile tests; then fixes from trainees' findings; then reviewers' requests; then new topics and translations; then improvements. Work drops from the bottom.
+**His own use comes first, then each project's share.** This project is his main use today, but he will add others, and he also uses Claude for tasks of his own. So the plan to divide usage is the same for every project, and it belongs in the foundations repo, not here:
+
+- **A reserve for him.** A set part of each week's limit is never spent by automation in any project. It covers his own sessions, including the random tasks he does.
+- **A share for each project** of what remains, in one file in foundations that only he changes. Today this project's share is nearly all of it. When he adds a project, he changes one line, and every project's agents keep to their new share at once.
+- **The same rules in every project:** measure each run, stop at the limit, run heavy work at night, extra usage off (below). Foundations holds these, so each project's plan names only what is its own: its share, and its order of spending.
+- **When he is working, automation yields.** One switch in foundations pauses the agents of every project, for a day of heavy work of his own. Each project's kill switch (section 8) still stops that project alone.
+
+**How usage is measured.** No documented command tells a job how much of the plan is left. I tested this: in a script, Claude Code's `/usage` reports only that run's own tokens. So until there is one:
+
+- **A ledger.** Each run records the tokens it used, from what `claude -p` reports, with its project's name. For the first weeks he compares the ledger with his usage page (Settings, Usage) once a week, so that the reserve and the shares can be set in the ledger's own units.
+- **If Anthropic offers a documented way to read a plan's usage,** the ledger gives way to it. An undocumented one is not built on, since it could change without notice and break every project's limit at once.
+- **On an API key, the problem goes away.** Each project gets its own workspace at Anthropic, with a spending limit that Anthropic itself enforces, and Anthropic's usage report shows exactly what each workspace spent. This is one more reason to move the steady load to an API key (below).
+
+**Within this project's share:**
+
+- **Stop at the limit.** When any run is told it has reached the five-hour or weekly limit, every agent stops until that limit resets. None retries in a loop, since that would only keep him from his own work.
+- **Heavy runs at night.** The full measure at release and other long jobs run in hours when he does not use Claude, so the five-hour window has reset by morning.
+- **Spend in this order when usage is short:** first the release, its checks and the hostile tests; then fixes from trainees' findings; then reviewers' requests; then new topics and translations; then improvements. Work drops from the bottom.
 - **Cheapest that does the job.** Haiku for sorting, labelling and comparing; Sonnet for most writing; Opus only for grading and the doctrine review; low effort unless the measure shows more is needed. A translation is sent a whole file at a time, not a passage at a time, so the three steps of section 5 cost three calls per file.
 - **Extra usage stays off.** A Max plan can buy usage beyond its limits. Left off, an overrun stops instead of billing him (section 13, open question 12).
 
@@ -345,7 +358,7 @@ Each stage ends in a release, and the next opens only when its gate is met. Stag
 
 | Stage | What is built | Gate to the next |
 | --- | --- | --- |
-| **0. Finish the base** | Steps 2 to 7 of `measure/PLAN.md`, with the author's part in GitHub's settings. The security basics that cost nothing: keys on every account, a second owner, pinned CI actions, `SECURITY.md`. The held-back tests. The planner, the keeper and the kill switch. The usage ledger, the share and the stop at the limit. The repo moved into a GitHub organization. Begin now, since they take longest: forming the nonprofit, or finding a fiscal sponsor meanwhile; the search for Spanish reviewers; the lawyer's reading | A release has moved `main` by itself; a Tier 1 change has merged itself; the author has stopped an agent with the switch |
+| **0. Finish the base** | Steps 2 to 7 of `measure/PLAN.md`, with the author's part in GitHub's settings. The security basics that cost nothing: keys on every account, a second owner, pinned CI actions, `SECURITY.md`. The held-back tests. The planner, the keeper and the kill switch. In foundations: the reserve, the shares, the usage rules and the switch that pauses every project's agents. Here: the ledger and the stop at the limit. The repo moved into a GitHub organization. Begin now, since they take longest: forming the nonprofit, or finding a fiscal sponsor meanwhile; the search for Spanish reviewers; the lawyer's reading | A release has moved `main` by itself; a Tier 1 change has merged itself; the author has stopped an agent with the switch |
 | **1. Open the English site safely** | The privacy notice and consent; deleting a person's records; fixed pieces served with no model call; streaming, so the coach answers sooner; the installable web app; the donation page and its open account; invite chains; the challenge against scripts; the hostile tests; the cost report | Twenty-five trainees from outside the author's circle have trained for a month within budget; the real cost of a trainee is known; no trainee's words have leaked |
 | **2. Any topic** | The new layout and manifest; the quotation check for every registered text; the topic drafter and source checker; each topic's standard tests; a topic chooser; the statement of what is affirmed. First topics: the two the author named, the deity of Christ for Jehovah's Witnesses and child marriage for Islam | Two new topics have been released through the pipeline, and the author's time on each is known |
 | **3. Phone apps** | Before it begins: the nonprofit holds the developer accounts. The engine's written contract; the iPhone and Android apps; the app lock and plain icon; the scripted session in CI; test releases, then the stores. The CarPlay request is sent at the start of this stage | Both stores have accepted the app; a trainee has passed a stage on each |
@@ -389,7 +402,7 @@ Each stage ends in a release, and the next opens only when its gate is met. Stag
 9. **May the content move to the new layout** (section 4), by the careful path described there? Yes.
 10. **May a held-back set of tests be kept in a private repo?** Yes (section 7).
 11. **May the repo move into a GitHub organization,** so that two-factor sign-in can be required of reviewers (section 8)? Yes.
-12. **How much of his Max plan may automated work use, and may it ever buy extra usage?** Half of each week's limit to begin, set again from the ledger; extra usage off. And he claims the Max plan's monthly API credit, if it is offered, so that the steady load can move to an API key (section 10).
+12. **How is his usage divided?** In foundations, by him: a reserve for his own sessions and tasks, then a share for each project. To begin, half of each week's limit as his reserve and the other half to this project; he resets both from the ledger as he adds projects. Extra usage off. And he claims the Max plan's monthly API credit, if it is offered, so that the steady load can move to an API key, with a workspace for each project (section 10).
 
 ## 14. What the author does himself
 
@@ -399,7 +412,7 @@ Each stage ends in a release, and the next opens only when its gate is met. Stag
 - Puts a key on each account and names a second owner.
 - Forms the nonprofit, or finds a fiscal sponsor meanwhile, and finds the Spanish reviewers.
 - Approves the fixed pieces now in draft, which lowers the cost at once.
-- For the first weeks, reads his usage page once a week so the agents' share can be set; and claims the Max plan's API credit, if it is offered.
+- Sets his reserve and each project's share in foundations, and changes them as he adds projects. For the first weeks, reads his usage page once a week so they can be set in the ledger's units. Claims the Max plan's API credit, if it is offered.
 - Approves each topic's teaching, and reads the weekly summary.
 - Enrols in Apple's and Google's developer programs when stage 3 begins.
 
