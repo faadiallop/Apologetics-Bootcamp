@@ -38,7 +38,7 @@
 | Safety against opponents | Good for five invited testers; not designed for strangers or for hostile countries |
 | A cost that scales | About $3.50 a trainee a month at the cap, paid from one pocket |
 
-## 3. Five decisions that shape everything else
+## 3. Six decisions that shape everything else
 
 Each is a recommendation with its grounds. The author's answers are asked for in section 13.
 
@@ -51,6 +51,8 @@ Each is a recommendation with its grounds. The author's answers are asked for in
 **4. The author's attention is the scarce thing, so the plan spends it only where no check can stand in.** Agents may produce far more than one man can read. So the plan caps how much waits for him, gives him one summary a week, and lets him appoint reviewers under him (section 8). Grounds: Moses could not judge every matter alone and set able men over the smaller ones (Exod. 18:17–22; Acts 6:2–4); and the measure plan already rests on this split, where scripts and tests clear Tier 1 and doctrine waits for him.
 
 **5. Build in stages, and open each to no more people than its checks can bear.** Grounds: "which of you, intending to build a tower, sitteth not down first, and counteth the cost, whether he have sufficient to finish it?" (Luke 14:28; Prov. 24:27); and the site's own limits were sized this way, for five testers before more.
+
+**6. His Claude usage is a budget, and his own use comes first.** The agents and the tests draw on the author's own Max plan, the same limits he uses to work with Claude and to train. So they get a set share of it, measured, spent in order of importance, and stopped at once when a limit is reached (section 10, "His Claude usage"). Grounds: his rules count usage as a cost to be counted and kept to the cheapest design that meets the quality bar, without needless fan-out of agents (design-principles rule, "Lowest cost that still meets the quality bar"); and Anthropic's terms say a plan's limits "assume ordinary, individual usage," so a steady automated load belongs on an API key in time.
 
 ## 4. Content: any group, any topic
 
@@ -237,7 +239,7 @@ These are from memory. Each choice, and its public-domain status, is for the aut
 
 **One switch stops them all.** A repo setting that every agent's workflow reads first. The author flips it from his phone.
 
-**What the agents run on.** The author's Max plan, as the tests do now. Its limits are the agents' budget, and the planner spends it on the stage in hand.
+**What the agents run on.** The author's Max plan at first, within the share and the order set in section 10, "His Claude usage". A run that finds no work makes no model call: the workflow looks for waiting issues or findings before it starts Claude, so an hourly check costs nothing on a quiet hour.
 
 ## 9. Security
 
@@ -288,7 +290,7 @@ These are from memory. Each choice, and its public-domain status, is for the aut
 | Google Play | $25, once | From memory; to confirm |
 | A domain | About $12 a year | |
 | Speech, both ways | Free | The phone's own, on every surface |
-| Agents and tests | Nothing added | They run on the Max plan the author already has |
+| Agents and tests | Nothing added, at first | They run on the Max plan the author already has, within a set share of it (below) |
 
 So the standing cost is under $20 a month. **The cost that grows is the model's answers.**
 
@@ -323,6 +325,18 @@ One pocket cannot carry that. So two things are needed: a lower cost for each tr
 
 To ask, since I could not confirm either: whether Anthropic gives nonprofits a lower price on API use, and whether Cloudflare's free protection programme for at-risk groups would take this work.
 
+**His Claude usage.** The agents and tests share the author's Max plan with his own work. That plan has a limit for every five hours and one for each week, and both stop work when they are reached. The limits are shared with his own sessions as far as I can tell; Anthropic's pages do not say so plainly for Max. So:
+
+- **A share, not the whole.** Automated work may use at most a set share of each week's limit: half, to begin, until the ledger below shows what he needs for himself. He changes the share in one line.
+- **A ledger, since no script can read the limit.** No command tells a job how much of the plan is left. So each run records what it used, from the token counts `claude -p` reports, in a ledger. For the first weeks he compares the ledger with his usage page (Settings, Usage) once a week, so the share can be set in the ledger's own units. The planner then gives out the week's share, and the weekly summary reports what was spent.
+- **Stop at the limit.** When any run is told it has reached the five-hour or weekly limit, every agent stops until that limit resets. None retries in a loop, since retrying spends nothing useful and could keep him from his own work.
+- **Heavy runs at night.** The full measure at release and long jobs run in hours when he does not use Claude, so the five-hour window has reset by morning.
+- **Spend in this order when it is short:** first the release, its checks and the hostile tests; then fixes from trainees' findings; then reviewers' requests; then new topics and translations; then improvements. Work drops from the bottom.
+- **Cheapest that does the job.** Haiku for sorting, labelling and comparing; Sonnet for most writing; Opus only for grading and the doctrine review; low effort unless the measure shows more is needed. A translation is sent a whole file at a time, not a passage at a time, so the three steps of section 5 cost three calls per file.
+- **Extra usage stays off.** A Max plan can buy usage beyond its limits. Left off, an overrun stops instead of billing him (section 13, open question 12).
+
+**In time, the steady load moves to an API key.** Anthropic's terms say a plan's limits "assume ordinary, individual usage," and that a product must use an API key; Anthropic may act on this without notice. A small amount of automated work he directs is close to his ordinary use. Agents improving a public tool all week are not clearly so. Moving that load to an API key also makes the Batch API's half price and controlled caching possible, which a plan's token does not allow. The source is the monthly API credit that Anthropic has said Max plans receive, if he can claim it (the measure plan has waited on this too), and then the donations. Until then the share above keeps the risk small, and his own use of Claude is never at stake.
+
 **Guards against a runaway bill:** the allowances above; an alert at each provider; the refusal to send any batch of tests over its cap; the hard limit at Anthropic.
 
 ## 11. The stages
@@ -331,7 +345,7 @@ Each stage ends in a release, and the next opens only when its gate is met. Stag
 
 | Stage | What is built | Gate to the next |
 | --- | --- | --- |
-| **0. Finish the base** | Steps 2 to 7 of `measure/PLAN.md`, with the author's part in GitHub's settings. The security basics that cost nothing: keys on every account, a second owner, pinned CI actions, `SECURITY.md`. The held-back tests. The planner, the keeper and the kill switch. The repo moved into a GitHub organization. Begin now, since they take longest: forming the nonprofit, or finding a fiscal sponsor meanwhile; the search for Spanish reviewers; the lawyer's reading | A release has moved `main` by itself; a Tier 1 change has merged itself; the author has stopped an agent with the switch |
+| **0. Finish the base** | Steps 2 to 7 of `measure/PLAN.md`, with the author's part in GitHub's settings. The security basics that cost nothing: keys on every account, a second owner, pinned CI actions, `SECURITY.md`. The held-back tests. The planner, the keeper and the kill switch. The usage ledger, the share and the stop at the limit. The repo moved into a GitHub organization. Begin now, since they take longest: forming the nonprofit, or finding a fiscal sponsor meanwhile; the search for Spanish reviewers; the lawyer's reading | A release has moved `main` by itself; a Tier 1 change has merged itself; the author has stopped an agent with the switch |
 | **1. Open the English site safely** | The privacy notice and consent; deleting a person's records; fixed pieces served with no model call; streaming, so the coach answers sooner; the installable web app; the donation page and its open account; invite chains; the challenge against scripts; the hostile tests; the cost report | Twenty-five trainees from outside the author's circle have trained for a month within budget; the real cost of a trainee is known; no trainee's words have leaked |
 | **2. Any topic** | The new layout and manifest; the quotation check for every registered text; the topic drafter and source checker; each topic's standard tests; a topic chooser; the statement of what is affirmed. First topics: the two the author named, the deity of Christ for Jehovah's Witnesses and child marriage for Islam | Two new topics have been released through the pipeline, and the author's time on each is known |
 | **3. Phone apps** | Before it begins: the nonprofit holds the developer accounts. The engine's written contract; the iPhone and Android apps; the app lock and plain icon; the scripted session in CI; test releases, then the stores. The CarPlay request is sent at the start of this stage | Both stores have accepted the app; a trainee has passed a stage on each |
@@ -345,7 +359,7 @@ Each stage ends in a release, and the next opens only when its gate is met. Stag
 - **A language the author cannot read rests on two reviewers and on the tests.** If no two sound reviewers can be found, that language should wait.
 - **The coach's live remarks are composed by a model.** Tests reduce the errors; they do not end them. The more of the teaching that is fixed and approved, the smaller this risk.
 - **A trainee in a hostile country takes a real risk** that no design removes. The plan lowers it and tells him the truth about it.
-- **The Max plan's limits bound the agents.** "Constantly" will mean as much as that budget allows, spent on the stage in hand.
+- **His Max plan bounds the agents.** "Constantly" will mean as much as the share in section 10 allows, until the steady load moves to an API key. And Anthropic could limit automated use of a plan without notice.
 - **Costs here are estimates** until the site has real trainees.
 
 ## 13. Decisions for the author
@@ -375,6 +389,7 @@ Each stage ends in a release, and the next opens only when its gate is met. Stag
 9. **May the content move to the new layout** (section 4), by the careful path described there? Yes.
 10. **May a held-back set of tests be kept in a private repo?** Yes (section 7).
 11. **May the repo move into a GitHub organization,** so that two-factor sign-in can be required of reviewers (section 8)? Yes.
+12. **How much of his Max plan may automated work use, and may it ever buy extra usage?** Half of each week's limit to begin, set again from the ledger; extra usage off. And he claims the Max plan's monthly API credit, if it is offered, so that the steady load can move to an API key (section 10).
 
 ## 14. What the author does himself
 
@@ -384,6 +399,7 @@ Each stage ends in a release, and the next opens only when its gate is met. Stag
 - Puts a key on each account and names a second owner.
 - Forms the nonprofit, or finds a fiscal sponsor meanwhile, and finds the Spanish reviewers.
 - Approves the fixed pieces now in draft, which lowers the cost at once.
+- For the first weeks, reads his usage page once a week so the agents' share can be set; and claims the Max plan's API credit, if it is offered.
 - Approves each topic's teaching, and reads the weekly summary.
 - Enrols in Apple's and Google's developer programs when stage 3 begins.
 
@@ -400,5 +416,6 @@ Checked on Nov 28, 2026. Where a fact above is marked as from memory or from pre
 - Apple's rules on gifts in apps, as quoted in Apple's developer forums: [3.2.1(vi)](https://origin-devforums.apple.com/forums/profile/weka), [3.2.2](https://developer.apple.com/forums/thread/101502); to be read in the guidelines themselves
 - Languages spoken at home in the United States: [Census Bureau, Dec 2023](https://census.gov/newsroom/press-releases/2023/language-at-home-acs-5-year.html); the order after the first three from [Wikipedia's summary of the same survey](https://en.wikipedia.org/wiki/Languages_of_the_United_States)
 - Cloudflare's prices: [Workers](https://developers.cloudflare.com/workers/platform/pricing/), [D1](https://developers.cloudflare.com/d1/platform/pricing/)
+- His Max plan: [its limits](https://support.claude.com/en/articles/11049741), [extra usage](https://support.claude.com/en/articles/12429409-extra-usage-for-paid-claude-plans), [the Agent SDK and `claude -p` on a plan](https://support.claude.com/en/articles/15036540-use-the-agent-sdk-with-your-claude-plan), [what Claude Code reports](https://code.claude.com/docs/en/costs.md), [Claude Code in GitHub Actions](https://code.claude.com/docs/en/github-actions.md), [the terms on subscription use](https://code.claude.com/docs/en/legal-and-compliance.md)
 - Model prices, caching and batches: the design-principles reference for applications on the Claude API (refreshed Nov 27, 2026), and `site/src/pricing.ts`
 - Agent design, security, cloud, CI and interface principles: the design-principles references of the same date
