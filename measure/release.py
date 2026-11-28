@@ -96,11 +96,16 @@ def measure_lines(path):
         n = by_model.setdefault(row["coach"], [0, 0])
         n[0] += sum(v["passes"] for v in row["verdicts"].values())
         n[1] += len(row["verdicts"])
-    lines = [f"Every test, three times (cost ${data['cost']:.2f}):", ""]
+    runs = {}
+    for row in data["results"]:
+        runs[row["test"]] = runs.get(row["test"], 0) + 1
+    n_runs = max(runs.values(), default=0)
+    times = {1: "once", 2: "twice", 3: "three times"}.get(n_runs, f"{n_runs} times")
+    lines = [f"Every test, {times} (cost ${data['cost']:.2f}):", ""]
     lines += [f"- {model}: {p} of {n} statements pass" for model, (p, n) in by_model.items()]
     bad = [(t, s, v) for t, stmts in data["verdicts"].items() for s, v in stmts.items() if v != "pass"]
     if bad:
-        lines += ["", "Failing, two runs of three or more:", ""]
+        lines += ["", "Failing in its one run:" if n_runs == 1 else f"Failing, two runs of {n_runs} or more:", ""]
         lines += [f"- `{t}/{s}`" for t, s, v in bad]
     errors = [r for r in data["results"] if r.get("error")]
     if errors:
