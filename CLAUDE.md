@@ -1,3 +1,10 @@
+## Foundations
+
+Before any work here, read and apply
+https://github.com/faadiallop/foundations/blob/main/plugins/thought-and-word/skills/thought-and-word-rules/SKILL.md
+
+It names the further skills each kind of work needs (`design-principles-rule` for a change, `writing` for a piece of writing). Read those from the same repo when they are not installed.
+
 # Working in this repo
 
 This repo is the true copy of the apologetics boot camp skill and its SOPs. Two other copies must match it, and they fall behind unless they are updated with each release.
@@ -50,5 +57,5 @@ Run `python3 measure/checks.py --stamp` before you commit, and commit `skills/ap
 
 ## Writing here
 
-- Apply the user's thought-and-word rules. Their true copy is the `thought-and-word` plugin of the GitHub repo faadiallop/foundations; change them there, never here. The site and the conversation tests fetch their index from there when they run, so a change to the rules reaches the coach at the site's next deploy, with no pull request here.
+- The rules' true copy is the `thought-and-word` plugin of the GitHub repo faadiallop/foundations; change them there, never here. The site and the conversation tests fetch their index from there when they run, so a change to the rules reaches the coach at the site's next deploy, with no pull request here.
 - Quote Scripture from the King James Version, checked word for word.
