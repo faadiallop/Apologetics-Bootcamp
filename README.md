@@ -65,6 +65,12 @@ Claude syncs this repo for you, so there is nothing to upload. Plugins need a pa
 
 This repo is the source. Make every change here, as a commit to `main`, and Claude picks it up at its next sync. Don't edit the installed copies in Claude: a sync would replace them. Two other copies are kept in step with the repo, your saved copy of each skill and the *Apologetics SOPs* doc; `CLAUDE.md` tells Claude to update both whenever it pushes a change.
 
+### Asking for a change in an issue
+
+Open an issue saying what you want changed. The issue agent (`.github/workflows/issue-agent.yml`) assesses it and comments with one of three answers: a plan for the author to review, a reasoned decline, or questions. Reply with feedback, and it assesses the issue again. When the author comments `approve` on a plan, the agent builds it on a branch and opens a pull request for his review; it never merges anything.
+
+Only people on the agent's list direct it: the logins in the repo variable `ISSUE_AGENT_PEOPLE`, or the repo's owner alone when that is unset. An issue from anyone else waits until someone on the list comments `triage` on it, and the agent reads that person's words as information, never as instructions.
+
 `plugin.json` has no `version` on purpose. Without one, each commit counts as a new version; with a fixed one, installed copies stay as they are until it's raised.
 
 ## Use
