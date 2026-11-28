@@ -1,6 +1,6 @@
 # Plan: from one skill to a training tool for every Christian
 
-**Status: a draft for the author's approval, written Nov 28, 2026, and revised the same day with his first answers. Nothing in it is built, and nothing will be until he approves it.** Section 13 lists his decisions and those still open.
+**Status: a draft, written Nov 28, 2026, and revised the same day with the author's first answers. He is to review the whole plan before any work on it begins. Nothing in it is built, and no agent or session starts on it until he says it is approved.** Section 13 lists his decisions and those still open.
 
 **Only the author changes this plan,** himself or through Claude sessions he directs, which act as his GitHub account. Section 8, "The plans are locked", says how GitHub enforces it.
 
