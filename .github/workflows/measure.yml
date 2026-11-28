@@ -34,7 +34,7 @@ on:
     inputs:
       cap:
         description: "Most it may cost, in US dollars (with the subscription, the usage it may use, priced as the API would)"
-        default: "40"
+        default: "150"
   workflow_call:
     inputs:
       ref:
@@ -42,7 +42,7 @@ on:
         required: true
       cap:
         type: string
-        default: "40"
+        default: "150"
 
 permissions:
   contents: read
