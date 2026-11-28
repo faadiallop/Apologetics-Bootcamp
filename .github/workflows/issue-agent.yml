@@ -1,0 +1,341 @@
+# The issue agent: it assesses each issue, posts a plan for the author to review,
+# and builds the plan once he approves it.
+#
+# - An issue opened by someone on the list is assessed when it is opened. The
+#   agent comments with one of three answers, each with its label: a plan
+#   ("plan for review"), a reasoned "declined", or "questions" for the author.
+# - Any later comment from someone on the list is taken as feedback, and the
+#   agent assesses the issue again; a comment of only "triage" starts it on any
+#   issue, such as one opened by someone not on the list.
+# - A comment of only "approve", on an issue whose plan is waiting, has the agent
+#   build the plan on next, push it to agent/issue-<number>, and open a pull
+#   request in the agents' App's name for the author to review. It never merges.
+# - By hand (Actions > issue agent > Run workflow): one issue, or, left blank,
+#   every open issue from someone on the list that has not been assessed (at most
+#   ten in a run).
+#
+# Who is on the list: the logins in the repo variable ISSUE_AGENT_PEOPLE,
+# separated by spaces; with no variable, the repo's owner alone. Issues and
+# comments from anyone else never start the agent, and the agent reads them as
+# data, never as instructions. A script decides all of this (route.py), not a model.
+#
+# The agent changes nothing itself. It returns its answer, and the workflow posts
+# it. It builds in one job and the commits are pushed from another, fresh job,
+# which refuses any change to .github/. Its instructions are main's copy of
+# .github/issue-agent/, never the copy on the branch it builds from.
+#
+# Needs, in the repo's settings:
+# - the "measure" environment (it holds CLAUDE_CODE_OAUTH_TOKEN) allowed for main;
+#   the agent runs on the author's subscription, like the conversation tests;
+# - the "agents" environment (agent-pr.yml) allowed for main as well as agent/*,
+#   so that the pull request is opened in the App's name. The App needs
+#   Pull requests (read and write). Without it, the author opens the pull
+#   request himself, from the link the agent comments.
+# - optionally, the variable ISSUE_AGENT_MODEL (default: opus).
+name: issue agent
+
+on:
+  issues:
+    types: [opened]
+  issue_comment:
+    types: [created]
+  workflow_dispatch:
+    inputs:
+      issue:
+        description: "Issue number to assess (blank: every open issue not yet assessed)"
+        default: ""
+
+permissions: {}
+
+env:
+  PEOPLE: ${{ vars.ISSUE_AGENT_PEOPLE || github.repository_owner }}
+  MODEL: ${{ vars.ISSUE_AGENT_MODEL || 'opus' }}
+
+jobs:
+  route:
+    name: Decide what to do
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: read
+    outputs:
+      do: ${{ steps.route.outputs.do }}
+      issues: ${{ steps.route.outputs.issues }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github/issue-agent
+          persist-credentials: false
+      - id: route
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          open=()
+          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
+            gh issue list --repo "$GITHUB_REPOSITORY" --state open --limit 200 --json number,author,labels > open.json
+            open=(--open open.json)
+          fi
+          python3 .github/issue-agent/route.py route "$GITHUB_EVENT_NAME" "$GITHUB_EVENT_PATH" "$PEOPLE" "${open[@]}" \
+            | tee -a "$GITHUB_OUTPUT" | tee -a "$GITHUB_STEP_SUMMARY"
+
+  triage:
+    name: Assess issue ${{ matrix.issue }}
+    needs: route
+    if: needs.route.outputs.do == 'triage'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: measure
+    concurrency:
+      group: issue-agent-${{ matrix.issue }}
+    permissions:
+      contents: read
+      issues: write
+    strategy:
+      max-parallel: 1
+      fail-fast: false
+      matrix:
+        issue: ${{ fromJSON(needs.route.outputs.issues) }}
+    env:
+      ISSUE: ${{ matrix.issue }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Take main's instructions
+        uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github/issue-agent
+          persist-credentials: false
+      - run: cp -R .github/issue-agent "$RUNNER_TEMP/ctl"
+      - name: Check out next, for the agent to read
+        uses: actions/checkout@v4
+        with:
+          ref: next
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Gather the issue
+        run: |
+          gh issue view "$ISSUE" --repo "$GITHUB_REPOSITORY" --json number,title,body,author,comments > "$RUNNER_TEMP/issue.json"
+          python3 "$RUNNER_TEMP/ctl/route.py" thread "$RUNNER_TEMP/issue.json" "$PEOPLE" > issue.md
+          echo issue.md >> .git/info/exclude
+      - name: Assess it
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+        run: |
+          npm install -g -s @anthropic-ai/claude-code
+          schema='{"type":"object","properties":{"verdict":{"type":"string","enum":["plan","decline","questions"]},"comment":{"type":"string"}},"required":["verdict","comment"]}'
+          claude -p --model "$MODEL" --output-format json --json-schema "$schema" \
+            --no-session-persistence --strict-mcp-config --setting-sources user --permission-mode dontAsk \
+            --tools Read,Glob,Grep,WebFetch,Bash \
+            --allowedTools Read Glob Grep "WebFetch(domain:raw.githubusercontent.com)" "WebFetch(domain:github.com)" \
+              "Bash(git log:*)" "Bash(git show:*)" \
+            < "$RUNNER_TEMP/ctl/triage.md" > "$RUNNER_TEMP/answer.json"
+      - name: Post the answer
+        run: |
+          a="$RUNNER_TEMP/answer.json"
+          verdict="$(jq -r '.structured_output.verdict // empty' "$a")"
+          jq -r '.structured_output.comment // empty' "$a" > body.md
+          if [ -z "$verdict" ] || [ ! -s body.md ]; then
+            echo "The agent gave no answer: $(jq -r '.result // empty' "$a" | head -c 500)"; exit 1
+          fi
+          case "$verdict" in
+            plan)
+              label="plan for review"
+              printf '\n\n---\n**To build this plan, comment `approve`** (only that word). The agent then builds it on a branch and opens a pull request for your review. Any other comment from you is taken as feedback, and the issue is assessed again.\n\n<!-- issue-agent plan -->\n' >> body.md ;;
+            decline)
+              label="declined"
+              printf '\n\n---\nIf you disagree, reply with your reasons, and the issue is assessed again.\n' >> body.md ;;
+            questions)
+              label="questions"
+              printf '\n\n---\nReply with your answers, and the issue is assessed again.\n' >> body.md ;;
+          esac
+          printf '\n_Written by the issue agent (`.github/workflows/issue-agent.yml`). [The run](%s)_\n' \
+            "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" >> body.md
+          for l in "plan for review" declined questions approved; do
+            gh label create "$l" --repo "$GITHUB_REPOSITORY" --color ededed --description "The issue agent's answer" 2>/dev/null || true
+            [ "$l" = "$label" ] || gh issue edit "$ISSUE" --repo "$GITHUB_REPOSITORY" --remove-label "$l" > /dev/null 2>&1 || true
+          done
+          gh issue comment "$ISSUE" --repo "$GITHUB_REPOSITORY" --body-file body.md
+          gh issue edit "$ISSUE" --repo "$GITHUB_REPOSITORY" --add-label "$label" > /dev/null
+          echo "Issue #$ISSUE: $verdict" >> "$GITHUB_STEP_SUMMARY"
+      - name: Say it failed
+        if: failure()
+        run: |
+          gh issue comment "$ISSUE" --repo "$GITHUB_REPOSITORY" --body "The issue agent could not assess this issue. The run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+
+  build:
+    name: Build the approved plan
+    needs: route
+    if: needs.route.outputs.do == 'build'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    environment: measure
+    concurrency:
+      group: issue-agent-${{ github.event.issue.number }}
+    permissions:
+      contents: read
+      issues: write
+    env:
+      ISSUE: ${{ github.event.issue.number }}
+      APPROVED_AT: ${{ github.event.comment.created_at }}
+      GH_TOKEN: ${{ github.token }}
+    outputs:
+      status: ${{ steps.pack.outputs.status }}
+      base: ${{ steps.next.outputs.base }}
+    steps:
+      - name: Take main's instructions
+        uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github/issue-agent
+          persist-credentials: false
+      - run: cp -R .github/issue-agent "$RUNNER_TEMP/ctl"
+      - name: Find the approved plan
+        run: |
+          gh issue view "$ISSUE" --repo "$GITHUB_REPOSITORY" --json number,title,comments > "$RUNNER_TEMP/issue.json"
+          python3 "$RUNNER_TEMP/ctl/route.py" plan "$RUNNER_TEMP/issue.json" "$PEOPLE" "$APPROVED_AT" > "$RUNNER_TEMP/plan.md"
+          gh issue edit "$ISSUE" --repo "$GITHUB_REPOSITORY" --remove-label "plan for review" --add-label approved > /dev/null
+          gh issue comment "$ISSUE" --repo "$GITHUB_REPOSITORY" \
+            --body "Approved. The agent is building the plan: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+      - name: Check out next
+        uses: actions/checkout@v4
+        with:
+          ref: next
+          fetch-depth: 0
+          persist-credentials: false
+      - id: next
+        run: |
+          echo "base=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          git checkout -b "agent/issue-$ISSUE"
+          git config user.name "issue agent"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          cp "$RUNNER_TEMP/plan.md" plan.md
+          echo plan.md >> .git/info/exclude
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+      - run: npm ci --prefix site --no-audit --no-fund
+      - name: Build it
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+        run: |
+          npm install -g -s @anthropic-ai/claude-code
+          schema='{"type":"object","properties":{"status":{"type":"string","enum":["built","stopped"]},"title":{"type":"string"},"summary":{"type":"string"}},"required":["status","title","summary"]}'
+          claude -p --model "$MODEL" --output-format json --json-schema "$schema" \
+            --no-session-persistence --strict-mcp-config --setting-sources user --permission-mode dontAsk \
+            --tools Read,Edit,Write,Glob,Grep,WebFetch,Bash \
+            --allowedTools Read Edit Write Glob Grep "WebFetch(domain:raw.githubusercontent.com)" "WebFetch(domain:github.com)" \
+              "Bash(git status:*)" "Bash(git diff:*)" "Bash(git log:*)" "Bash(git show:*)" \
+              "Bash(git add:*)" "Bash(git rm:*)" "Bash(git mv:*)" "Bash(git commit:*)" \
+              "Bash(python3 measure/checks.py:*)" "Bash(npm --prefix site test:*)" \
+              "Bash(npm --prefix site run typecheck:*)" "Bash(npm --prefix site run check-bundle:*)" \
+            < "$RUNNER_TEMP/ctl/build.md" > "$RUNNER_TEMP/answer.json"
+      - name: Pack the commits
+        id: pack
+        env:
+          BASE: ${{ steps.next.outputs.base }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/out"
+          a="$RUNNER_TEMP/answer.json"
+          status="$(jq -r '.structured_output.status // empty' "$a")"
+          jq -r '.structured_output.title // empty' "$a" > "$RUNNER_TEMP/out/title.txt"
+          jq -r '.structured_output.summary // empty' "$a" > "$RUNNER_TEMP/out/summary.md"
+          if [ "$status" = built ] && [ -z "$(git rev-list "$BASE..HEAD")" ]; then
+            status=stopped
+            echo "The agent said it built the plan, but made no commit." >> "$RUNNER_TEMP/out/summary.md"
+          fi
+          [ -n "$status" ] || { echo "The agent gave no answer: $(jq -r '.result // empty' "$a" | head -c 500)"; exit 1; }
+          echo "status=$status" >> "$GITHUB_OUTPUT"
+          if [ "$status" = built ]; then
+            git bundle create "$RUNNER_TEMP/out/work.bundle" "$BASE..agent/issue-$ISSUE"
+          else
+            { echo "The agent stopped before building the plan:"; echo; cat "$RUNNER_TEMP/out/summary.md"; echo
+              echo "Reply with what to change, and the plan is revised; or comment \`approve\` to try again."; } > reply.md
+            gh issue comment "$ISSUE" --repo "$GITHUB_REPOSITORY" --body-file reply.md
+            gh issue edit "$ISSUE" --repo "$GITHUB_REPOSITORY" --remove-label approved --add-label "plan for review" > /dev/null
+          fi
+      - uses: actions/upload-artifact@v4
+        if: steps.pack.outputs.status == 'built'
+        with:
+          name: issue-agent-work
+          path: ${{ runner.temp }}/out
+          retention-days: 7
+      - name: Say it failed
+        if: failure()
+        run: |
+          gh issue comment "$ISSUE" --repo "$GITHUB_REPOSITORY" --body "The issue agent's build failed. Comment \`approve\` to try again. The run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          gh issue edit "$ISSUE" --repo "$GITHUB_REPOSITORY" --remove-label approved --add-label "plan for review" > /dev/null || true
+
+  publish:
+    name: Push the branch
+    needs: build
+    if: needs.build.outputs.status == 'built'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      issues: write
+    env:
+      ISSUE: ${{ github.event.issue.number }}
+      BASE: ${{ needs.build.outputs.base }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: next
+          fetch-depth: 0
+      - uses: actions/download-artifact@v4
+        with:
+          name: issue-agent-work
+          path: ${{ runner.temp }}/out
+      - name: Push it, refusing any change to .github/
+        run: |
+          branch="agent/issue-$ISSUE"
+          git fetch -q "$RUNNER_TEMP/out/work.bundle" "refs/heads/$branch:refs/heads/$branch"
+          git merge-base --is-ancestor "$BASE" "$branch"
+          if git diff --name-only "$BASE" "$branch" | grep -q '^\.github/'; then
+            msg="The agent's change touches \`.github/\`, which it may not change, so it was not pushed. Reply with what to change in the plan."
+            gh issue comment "$ISSUE" --repo "$GITHUB_REPOSITORY" --body "$msg"; echo "$msg"; exit 1
+          fi
+          git push --force origin "$branch"
+          gh issue comment "$ISSUE" --repo "$GITHUB_REPOSITORY" \
+            --body "Built on \`$branch\`. The pull request is opened next; if it does not appear, open it here: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/next...$branch?expand=1"
+      - name: Say it failed
+        if: failure()
+        run: |
+          gh issue comment "$ISSUE" --repo "$GITHUB_REPOSITORY" --body "The issue agent built the plan but could not push it. The run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+
+  pull-request:
+    name: Open the pull request in the agents' App's name
+    needs: publish
+    if: vars.AGENTS_APP_ID != ''
+    runs-on: ubuntu-latest
+    environment: agents
+    permissions:
+      issues: write
+    env:
+      ISSUE: ${{ github.event.issue.number }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - id: app
+        uses: actions/create-github-app-token@v1
+        with:
+          app-id: ${{ vars.AGENTS_APP_ID }}
+          private-key: ${{ secrets.AGENTS_APP_PRIVATE_KEY }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: issue-agent-work
+          path: ${{ runner.temp }}/out
+      - env:
+          APP_TOKEN: ${{ steps.app.outputs.token }}
+        run: |
+          branch="agent/issue-$ISSUE"
+          { cat "$RUNNER_TEMP/out/summary.md"; echo
+            echo "Built by the issue agent from the plan approved on #$ISSUE. Its tier and checks are in the checks below; a Tier 2 change needs the author's approval (measure/PLAN.md, section 2)."; } > body.md
+          pr="$(GH_TOKEN="$APP_TOKEN" gh pr list --repo "$GITHUB_REPOSITORY" --head "$branch" --state open --json url --jq '.[0].url')"
+          if [ -z "$pr" ]; then
+            pr="$(GH_TOKEN="$APP_TOKEN" gh pr create --repo "$GITHUB_REPOSITORY" --base next --head "$branch" \
+              --title "$(cat "$RUNNER_TEMP/out/title.txt")" --body-file body.md)"
+          fi
+          gh issue comment "$ISSUE" --repo "$GITHUB_REPOSITORY" --body "The pull request for your review: $pr"
