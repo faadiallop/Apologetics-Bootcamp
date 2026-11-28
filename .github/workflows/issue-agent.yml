@@ -309,7 +309,6 @@ jobs:
   pull-request:
     name: Open the pull request in the agents' App's name
     needs: publish
-    if: vars.AGENTS_APP_ID != ''
     runs-on: ubuntu-latest
     environment: agents
     permissions:
@@ -317,17 +316,28 @@ jobs:
     env:
       ISSUE: ${{ github.event.issue.number }}
       GH_TOKEN: ${{ github.token }}
+    # AGENTS_APP_ID is a variable of the agents environment, so it can be read only
+    # inside the job, not in the job's own if.
     steps:
+      - id: set
+        env:
+          APP_ID: ${{ vars.AGENTS_APP_ID }}
+        run: |
+          if [ -n "$APP_ID" ]; then echo "up=true" >> "$GITHUB_OUTPUT"
+          else echo "The agents' App is not set up; the author opens the pull request from the link on the issue." >> "$GITHUB_STEP_SUMMARY"; fi
       - id: app
+        if: steps.set.outputs.up
         uses: actions/create-github-app-token@v1
         with:
           app-id: ${{ vars.AGENTS_APP_ID }}
           private-key: ${{ secrets.AGENTS_APP_PRIVATE_KEY }}
       - uses: actions/download-artifact@v4
+        if: steps.set.outputs.up
         with:
           name: issue-agent-work
           path: ${{ runner.temp }}/out
-      - env:
+      - if: steps.set.outputs.up
+        env:
           APP_TOKEN: ${{ steps.app.outputs.token }}
         run: |
           branch="agent/issue-$ISSUE"
