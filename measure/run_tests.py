@@ -9,7 +9,10 @@ Opus then grades each statement. Both steps go through the Batch API at half pri
   python3 measure/run_tests.py run    --rev REV [--tests a,b] [--coaches sonnet,sonnet,opus] --out F --cap USD
   python3 measure/run_tests.py screen --rev REV --baseline F [--tests a,b] --out F --cap USD
   python3 measure/run_tests.py show   F
+  python3 measure/run_tests.py verdict F
 
+`verdict` reads a saved run and exits 1 if any statement does not pass or any run did not finish, so
+a workflow can end red on a failing measure.
 `run` is the full measure of rule 7 (by default three runs: twice Sonnet, once Opus).
 `screen` runs each test once with Sonnet, compares it with a stored full run, and runs
 a test twice more (Sonnet, then Opus) only where a statement comes out differently.
@@ -366,7 +369,21 @@ def main():
         p.add_argument("--root", default=coverage.ROOT, help="with --engine claude-code: the plugin to test")
     p = sub.add_parser("show")
     p.add_argument("file")
+    p = sub.add_parser("verdict")
+    p.add_argument("file")
     args = parser.parse_args()
+
+    if args.cmd == "verdict":
+        with open(args.file, encoding="utf-8") as f:
+            data = json.load(f)
+        bad = [(t, s, v) for t, stmts in data["verdicts"].items() for s, v in stmts.items() if v != "pass"]
+        unfinished = [r for r in data["results"] if r.get("error")]
+        for t, s, v in bad:
+            print(f"{v}: {t}/{s}")
+        for r in unfinished:
+            print(f"did not finish: {r['test']} ({r['coach']}): {r['error']}")
+        print(f"{len(bad)} statements do not pass; {len(unfinished)} runs did not finish.")
+        return 1 if bad or unfinished else 0
 
     if args.cmd == "show":
         with open(args.file, encoding="utf-8") as f:

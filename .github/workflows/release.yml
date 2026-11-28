@@ -134,7 +134,8 @@ jobs:
     needs: [look, checks, measure, site-round]
     if: >-
       !cancelled() && needs.look.outputs.prepare == 'true'
-      && needs.checks.result == 'success' && needs.measure.result == 'success'
+      && needs.checks.result == 'success'
+      && (needs.measure.result == 'success' || needs.measure.result == 'failure')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

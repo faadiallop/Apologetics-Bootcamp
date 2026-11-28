@@ -167,3 +167,8 @@ jobs:
           name: measure-results
           path: results.json
           retention-days: 90
+      # The run ends red when a statement fails or a run did not finish, so green means a clean measure.
+      # The release still opens its issue (release.yml's announce job runs whatever the result).
+      - name: End red if the measure found failures
+        if: hashFiles('results.json') != ''
+        run: python3 measure/run_tests.py verdict results.json
