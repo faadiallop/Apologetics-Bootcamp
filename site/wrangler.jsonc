@@ -16,11 +16,12 @@
   "triggers": { "crons": ["17 3 * * *"] },
   // Keep the Worker's logs in Cloudflare, so an error on the live site can be looked up.
   "observability": { "enabled": true },
-  // Spending limits, in US dollars. Sized for $20 a month and five testers.
+  // Spending limits, in US dollars. The monthly ones are sized for $20 a month and five testers;
+  // the daily ones let a trainee finish one whole session in a day (see README, "Limits").
   "vars": {
-    "USER_DAILY_USD": "0.50",
+    "USER_DAILY_USD": "1.25",
     "USER_MONTHLY_USD": "3.50",
-    "SITE_DAILY_USD": "1.50",
+    "SITE_DAILY_USD": "4.00",
     "SITE_MONTHLY_USD": "20",
     "SITE_TIGHTEN_AT_USD": "16",
     "SESSION_TURNS": "40",

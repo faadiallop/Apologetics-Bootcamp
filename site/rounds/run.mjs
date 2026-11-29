@@ -8,7 +8,7 @@
 //
 // Who pays for what:
 //   - The site's own replies (coach, router, member) use SITE_TEST_ANTHROPIC_API_KEY, the
-//     author's personal key, never the site's. The copy's spending limits are all set to
+//     author's personal key from its own secret, never the live site's secret. The copy's spending limits are all set to
 //     --cap, so the site itself refuses to spend past it.
 //   - The trainee and the grader run through Claude Code, on the author's subscription
 //     (CLAUDE_CODE_OAUTH_TOKEN in CI, or a signed-in `claude` on his own machine).
