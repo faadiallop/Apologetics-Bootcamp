@@ -32,8 +32,8 @@ on:
   workflow_dispatch:
     inputs:
       coaches:
-        description: "The coach for each run of every test, comma-separated (blank: sonnet,sonnet,opus). Use sonnet for one cheaper run."
-        default: "sonnet,sonnet,opus"
+        description: "The coach for each run of every test, comma-separated (blank: sonnet,sonnet). Use sonnet for one cheaper run."
+        default: "sonnet,sonnet"
 
 concurrency:
   group: release
@@ -114,7 +114,7 @@ jobs:
     uses: ./.github/workflows/measure.yml
     with:
       ref: ${{ needs.look.outputs.sha }}
-      coaches: ${{ inputs.coaches || 'sonnet,sonnet,opus' }}
+      coaches: ${{ inputs.coaches || 'sonnet,sonnet' }}
     secrets: inherit
 
   # One short training on the site, paid for by the author's personal key, and only when
