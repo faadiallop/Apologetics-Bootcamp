@@ -48,20 +48,20 @@ The coach says the reason aloud, and the group sheet comes back with it at the t
 
 ## Limits
 
-Set in `wrangler.jsonc` under `vars`, in US dollars. They are sized for $20 a month and five testers.
+Set in `wrangler.jsonc` under `vars`, in US dollars. The monthly limits are sized for $20 a month and five testers. The daily limits are sized so that a trainee can finish one whole session, all 40 turns, in a day: the sessions measured on the live site put that at $0.35 to $1.00. Most of that range is the coach reading the materials afresh, about $0.15 each time more than five minutes pass between its turns, as they do during a long practice conversation.
 
 | Limit | Value |
 | --- | --- |
-| One trainee, a day | $0.50 |
+| One trainee, a day | $1.25 |
 | One trainee, a month | $3.50 |
-| The whole site, a day | $1.50 |
+| The whole site, a day | $4.00 |
 | The whole site, a month | $20 |
 | One session | 40 turns |
 | Messages a minute | 6 |
 
 When a turn takes a person past four fifths of an allowance (the day's, the month's, or the session's 40 turns), the coach's voice tells him so, once. While training, a note under the bars stays up after that. When a limit is reached, see [When training ends](#when-training-ends).
 
-Once the site has spent $16 in a month, the daily budget shrinks to what is left divided by the days left. The hard limit on the Anthropic workspace is the backstop behind all of these.
+Once the site has spent $16 in a month, the daily budget shrinks to what is left divided by the days left. The site's key is the author's personal one, so the only backstop behind these limits is whatever limit that account has.
 
 ## Set up, once
 
@@ -71,7 +71,7 @@ Run these from the `site` folder. On this machine use `npm.cmd` and `wrangler.cm
 2. `wrangler.cmd d1 create bootcamp-site`, then put the `database_id` it prints into `wrangler.jsonc`.
 3. `wrangler.cmd d1 execute bootcamp-site --remote --file=schema.sql`
 4. `wrangler.cmd deploy`
-5. `wrangler.cmd secret put ANTHROPIC_API_KEY` (the key from the site's own Anthropic workspace)
+5. `wrangler.cmd secret put ANTHROPIC_API_KEY` (the author's personal Anthropic key)
 6. `wrangler.cmd secret put OWNER_TOKEN` (a long random string of your own; it is your sign-in for step 1)
 
 Until both secrets are set, every request is refused. Then open the address `deploy` printed, and sign in with the owner token.
@@ -108,7 +108,7 @@ The Worker's logs are kept by Cloudflare (`observability` in `wrangler.jsonc`). 
 
 `rounds/run.mjs` runs a private copy of the site (its own empty database), opens its page in a real browser, signs in with a fresh invite, picks a group and trains for a few turns. Only the microphone and the voice are stood in for: a Claude Code agent plays the trainee from the round's instructions (`rounds/short-round.md`), and a second one grades the transcript. It also checks, without a model, that every turn was answered and spoken, that the cost was recorded and stayed within the cap, and that the owner's page shows the session.
 
-It is paid for, so it never runs on a schedule or a pull request. It runs at a release that changes what the site bundles, and by hand from Actions, "site round" (`.github/workflows/site-round.yml`). The site's replies use the author's personal key, `SITE_TEST_ANTHROPIC_API_KEY`, never the site's own, and every spending limit of the copy is set to the cap (`--cap`, $1 unless told otherwise). The trainee and the grader run on the author's subscription, `CLAUDE_CODE_OAUTH_TOKEN`. Both secrets live in the `measure` environment.
+It is paid for, so it never runs on a schedule or a pull request. It runs at a release that changes what the site bundles, and by hand from Actions, "site round" (`.github/workflows/site-round.yml`). The site's replies use the author's personal key from its own secret, `SITE_TEST_ANTHROPIC_API_KEY`, never the live site's secret, and every spending limit of the copy is set to the cap (`--cap`, $1 unless told otherwise). The trainee and the grader run on the author's subscription, `CLAUDE_CODE_OAUTH_TOKEN`. Both secrets live in the `measure` environment.
 
 On this machine, from `site`, with `claude` signed in: `cd rounds; npm.cmd install; npx.cmd playwright install chromium; cd ..`, then `node rounds/run.mjs --cap 0.5`, with `SITE_TEST_ANTHROPIC_API_KEY` set in the terminal.
 
