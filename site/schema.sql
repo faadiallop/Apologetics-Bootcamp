@@ -55,6 +55,13 @@ CREATE TABLE IF NOT EXISTS users (
   created_at INTEGER NOT NULL
 );
 
+-- Each new invite's code, sealed with a key made from the owner's token, so the owner's page can show it
+-- again. An invite made before this table has no row here: its code was never kept.
+CREATE TABLE IF NOT EXISTS invite_codes (
+  user_id TEXT PRIMARY KEY,
+  sealed  TEXT NOT NULL
+);
+
 -- A record of sign-ins: each time a code or token is entered and accepted, and each time one is refused.
 -- The address is kept only as a short tag, enough to see that tries came from one place.
 CREATE TABLE IF NOT EXISTS signins (

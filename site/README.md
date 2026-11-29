@@ -78,7 +78,7 @@ Until both secrets are set, every request is refused. Then open the address `dep
 
 ## Invite someone
 
-Open `/admin` on the site and sign in with the owner token. Type the person's name and choose "Create invite code". The code is shown once; the site keeps only its hash. Give the person the code and the site's address. He enters the code once on his device, picks a group, and trains by voice.
+Open `/admin` on the site and sign in with the owner token. Type the person's name and choose "Create invite code". The code is shown at once and listed beside the person's name afterwards. The site checks sign-ins against a hash, and keeps the code itself sealed with a key made from `OWNER_TOKEN`, so changing that token hides the listed codes (the codes still work). An invite made before codes were kept shows "not kept"; to clear those, apply `delete-old-invites.sql` once (`wrangler.cmd d1 execute bootcamp-site --remote --file=delete-old-invites.sql`) and make new invites. Give the person the code and the site's address. He enters the code once on his device, picks a group, and trains by voice.
 
 The same page shows what each person has spent today and this month, lets you revoke or restore an invite, and pauses all training. Under "Training log" it shows each person's sessions, the card the coach saved in each, and what was said. Under "Sign-ins" it lists the last hundred times a code was entered, accepted or refused; after twenty refusals in ten minutes from one place, that place is turned away for a while. Each person has his own allowance, sessions and training log.
 

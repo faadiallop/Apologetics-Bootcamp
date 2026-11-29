@@ -3,7 +3,7 @@
 
 import Anthropic from "@anthropic-ai/sdk";
 import { makeModels } from "./anthropic";
-import { generateCode, hashCode, same } from "./auth";
+import { generateCode, hashCode, openCode, sealCode, same } from "./auth";
 import { newSession, takeTurn } from "./engine";
 import type { Session } from "./engine";
 import { GROUPS } from "./materials";
@@ -279,8 +279,11 @@ async function listUsers(env: Env): Promise<Response> {
     .bind(today, today.slice(0, 8) + "01")
     .all<{ user_id: string; today: number; month: number; sessions: number; last_at: number }>();
   const by = new Map(spend.results.map((r) => [r.user_id, r]));
-  const users = await env.DB.prepare("SELECT id, name, active, created_at FROM users ORDER BY created_at")
-    .all<{ id: string; name: string; active: number; created_at: number }>();
+  const users = await env.DB.prepare(
+    "SELECT u.id, u.name, u.active, u.created_at, c.sealed FROM users u LEFT JOIN invite_codes c ON c.user_id = u.id ORDER BY u.created_at",
+  ).all<{ id: string; name: string; active: number; created_at: number; sealed: string | null }>();
+  const codes = new Map<string, string | null>();
+  for (const u of users.results) codes.set(u.id, u.sealed ? await openCode(u.sealed, env.OWNER_TOKEN ?? "") : null);
   const dollars = (micros: number) => Math.round(micros / 10_000) / 100;
   const row = (id: string, name: string, active: boolean) => ({
     id,
@@ -290,6 +293,7 @@ async function listUsers(env: Env): Promise<Response> {
     month_usd: dollars(by.get(id)?.month ?? 0),
     sessions_this_month: by.get(id)?.sessions ?? 0,
     last_active: by.get(id)?.last_at ?? null,
+    code: codes.get(id) ?? null,
   });
   return json({ users: [row(OWNER, "Owner (you)", true), ...users.results.map((u) => row(u.id, u.name, u.active === 1))] });
 }
@@ -300,10 +304,10 @@ async function invite(request: Request, env: Env): Promise<Response> {
   if (!name) return json({ error: "Give the person a name, so you can tell the invites apart." }, 400);
   const code = generateCode();
   const id = crypto.randomUUID();
-  await env.DB.prepare("INSERT INTO users (id, name, code_hash, active, created_at) VALUES (?, ?, ?, 1, ?)")
-    .bind(id, name, await hashCode(code), Date.now())
-    .run();
-  // The code is returned this once and is not kept; only its hash is.
+  await env.DB.batch([
+    env.DB.prepare("INSERT INTO users (id, name, code_hash, active, created_at) VALUES (?, ?, ?, 1, ?)").bind(id, name, await hashCode(code), Date.now()),
+    env.DB.prepare("INSERT INTO invite_codes (user_id, sealed) VALUES (?, ?)").bind(id, await sealCode(code, env.OWNER_TOKEN ?? "")),
+  ]);
   return json({ id, name, code });
 }
 

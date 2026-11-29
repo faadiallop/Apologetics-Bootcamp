@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { generateCode, hashCode, normalizeCode, same } from "../src/auth";
+import { generateCode, hashCode, normalizeCode, openCode, sealCode, same } from "../src/auth";
 
 describe("invite codes", () => {
   it("look like four groups of four, with no letters that are easily confused", () => {
@@ -26,5 +26,18 @@ describe("same", () => {
     expect(same("abc", "abd")).toBe(false);
     expect(same("abc", "abcd")).toBe(false);
     expect(same("", "")).toBe(false);
+  });
+});
+
+describe("sealed codes", () => {
+  it("open with the same secret and not another", async () => {
+    const sealed = await sealCode("K7MP-2QXR-9TDN-4HVC", "owner-secret");
+    expect(sealed).not.toContain("K7MP");
+    expect(await openCode(sealed, "owner-secret")).toBe("K7MP-2QXR-9TDN-4HVC");
+    expect(await openCode(sealed, "another")).toBeNull();
+    expect(await openCode("junk", "owner-secret")).toBeNull();
+  });
+  it("differ each time for the same code", async () => {
+    expect(await sealCode("A", "s")).not.toBe(await sealCode("A", "s"));
   });
 });
