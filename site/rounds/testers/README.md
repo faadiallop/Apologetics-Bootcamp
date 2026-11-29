@@ -28,7 +28,7 @@ Atheists are the release's own round, so each release trains once with every gro
 
 ## How a session is made
 
-With a release that changes what the site bundles, and by hand: Actions, "site round", Run workflow, with "Also run the tester rounds" ticked. Make it there, not on a Windows machine, where the trainee's instructions are passed through the shell and cut short.
+With a release that changes what the site bundles, and by hand: Actions, "site round", Run workflow, with "Also run the tester rounds" ticked. On this machine, from `site`, with `claude` signed in: `node rounds/run.mjs --round rounds/testers/beginner.md --out beginner.json`.
 
 Each round may cost up to its cap of the site's replies ($1 unless told otherwise). The four together are expected to cost $2 to $3; the first run measures it. The trainee runs on Haiku, on the author's subscription. The turns each tester is given are first judgments: the first sessions show whether they reach far enough.
 
