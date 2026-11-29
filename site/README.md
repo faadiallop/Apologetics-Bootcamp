@@ -112,6 +112,8 @@ It is paid for, so it never runs on a schedule or a pull request. It runs at a r
 
 On this machine, from `site`, with `claude` signed in: `cd rounds; npm.cmd install; npx.cmd playwright install chromium; cd ..`, then `node rounds/run.mjs --cap 0.5`, with `SITE_TEST_ANTHROPIC_API_KEY` set in the terminal.
 
+**The testers.** The same script also trains as each tester in `rounds/testers/`: simulated trainees of kinds the tests do not have, such as one who argues well and mocks. A tester's round is not graded. Its session is kept whole and read afterwards, and only what holds up is proposed to the author (`rounds/testers/README.md`). The testers train with each release that changes what the site bundles, after the round above, and by hand when the "site round" is started with "Also run the tester rounds" ticked. Each may cost up to the cap; nothing in them can fail a release.
+
 ## Not built yet
 
 Email sign-in, email alerts at $10 and $16, a page where a trainee can read his own training log, a way to delete a person's records, serving approved fixed pieces with no model call, and streaming.

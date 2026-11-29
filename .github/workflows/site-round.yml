@@ -13,6 +13,11 @@
 #
 # The secrets are only ever beside main's or next's own code: this workflow has no pull
 # request trigger, and the measure environment should be limited to main and next.
+#
+# The tester rounds (site/rounds/testers/) run after it, in a job of their own: the same private
+# copy and browser, each trained on by a simulated trainee of a kind the tests do not have. Their
+# sessions are read afterwards, not graded, so that job never fails this workflow or a release.
+# They run with a release, and by hand only when asked for, since each costs what a round costs.
 name: site round
 
 on:
@@ -24,6 +29,10 @@ on:
       turns:
         description: "Most trainee turns (blank: the round's own number)"
         default: ""
+      testers:
+        description: "Also run the tester rounds (each may cost up to the cap)"
+        type: boolean
+        default: false
   workflow_call:
     inputs:
       ref:
@@ -36,6 +45,10 @@ on:
       cap:
         type: string
         default: "1"
+      testers:
+        description: "Also run the tester rounds (site/rounds/testers/)"
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -46,6 +59,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     environment: measure
+    outputs:
+      run: ${{ steps.go.outputs.run }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -99,5 +114,62 @@ jobs:
           path: |
             site-round.md
             site-round.json
+          if-no-files-found: ignore
+          retention-days: 90
+
+  # Whether the round above passed or failed, the testers still train: they are a separate matter.
+  testers:
+    name: Tester rounds
+    needs: round
+    if: ${{ !cancelled() && needs.round.outputs.run == 'true' && inputs.testers }}
+    continue-on-error: true
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    environment: measure
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || '' }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install the site, the browser and Claude Code
+        run: |
+          (cd site && npm ci --no-audit --no-fund)
+          (cd site/rounds && npm ci --no-audit --no-fund && npx playwright install --with-deps chromium)
+          npm install -g -s @anthropic-ai/claude-code
+      - name: Train as each tester
+        working-directory: site
+        env:
+          SITE_TEST_ANTHROPIC_API_KEY: ${{ secrets.SITE_TEST_ANTHROPIC_API_KEY }}
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          CAP: ${{ inputs.cap || '1' }}
+        run: |
+          mkdir -p ../tester-rounds
+          shopt -s nullglob
+          {
+            echo "## Tester rounds"
+            echo
+            echo "Simulated trainees of kinds the tests do not have, each on a private copy of the site. Their sessions are read afterwards, and only what holds up is proposed to the author. Nothing here is graded, and none of it stops a release."
+            echo
+          } > ../tester-rounds/summary.md
+          for file in rounds/testers/*.md; do
+            name="$(basename "$file" .md)"
+            [ "$name" = README ] && continue
+            # A round that fails its script checks exits 1; the next tester still trains.
+            node rounds/run.mjs --round "$file" --cap "$CAP" --out "../tester-rounds/$name.json" > "../tester-rounds/$name.md" || true
+            cat "../tester-rounds/$name.md" >> "$GITHUB_STEP_SUMMARY"
+            if [ -s "../tester-rounds/$name.json" ]; then
+              echo "- $(jq -r .summary "../tester-rounds/$name.json")" >> ../tester-rounds/summary.md
+            else
+              echo "- \`$name\`: the round did not run; see this run's log." >> ../tester-rounds/summary.md
+            fi
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tester-rounds
+          path: tester-rounds/
           if-no-files-found: ignore
           retention-days: 90

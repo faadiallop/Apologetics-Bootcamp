@@ -6,6 +6,10 @@
 // playing him, and what the coach "says" is captured instead of played. A second agent then
 // grades the transcript against the round's statements.
 //
+// A tester's round (rounds/testers/) has questions in place of statements. Its session is not
+// graded here: the trainee is asked the questions once it is over, and the report is read
+// afterwards (rounds/testers/README.md).
+//
 // Who pays for what:
 //   - The site's own replies (coach, router, member) use SITE_TEST_ANTHROPIC_API_KEY, the
 //     author's personal key from its own secret, never the live site's secret. The copy's spending limits are all set to
@@ -15,14 +19,16 @@
 //
 // Usage, from site/: node rounds/run.mjs [--round rounds/short-round.md] [--cap 1]
 //                    [--turns N] [--out round.json] [--headed]
+// It exits 0 when every script check and graded statement passed, and 1 otherwise.
 
-import { spawn } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { mkdtempSync, readFileSync, writeFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { randomBytes } from "node:crypto";
 import { chromium } from "playwright";
+import { parseRound, roundProblems } from "./round-file.mjs";
 
 const SITE = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const args = parseArgs(process.argv.slice(2));
@@ -45,8 +51,14 @@ if (!(CAP > 0 && CAP <= 5)) fail("--cap must be more than 0 and at most 5 (US do
 
 const round = readRound(ROUND);
 const MAX_TURNS = Number(args.turns ?? round.turns);
+// What each line the trainee hears is headed with. A tester hears one voice, and is not told whose it is.
+const HEARD = round.tester ? "You hear" : "Coach";
 
-const report = { round: ROUND.slice(SITE.length + 1), group: round.group, cap_usd: CAP, checks: [], graded: [], transcript: [] };
+const report = {
+  round: ROUND.startsWith(SITE) ? ROUND.slice(SITE.length + 1).replaceAll("\\", "/") : ROUND,
+  kind: round.tester ? "tester" : "graded", trainee: round.name, commit: commit(),
+  group: round.group, cap_usd: CAP, checks: [], graded: [], transcript: [],
+};
 const check = (name, pass, detail = "") => { report.checks.push({ name, pass: Boolean(pass), detail }); };
 
 const work = mkdtempSync(join(tmpdir(), "site-round-"));
@@ -104,7 +116,7 @@ async function run() {
   const turns = [];
   let asked = 0;
   page.on("request", (req) => { if (req.url().endsWith("/api/turn")) asked++; });
-  let traineeTurns = 0, done = false, failedTurn = null, waiting = null;
+  let traineeTurns = 0, done = false, failedTurn = null, stoppedHimself = false;
   page.on("response", async (res) => {
     if (!res.url().endsWith("/api/turn")) return;
     const sent = res.request().postDataJSON()?.text ?? "";
@@ -112,7 +124,8 @@ async function run() {
     log(`Turn ${turns.length + 1}: ${res.status()}`);
     turns.push({ status: res.status(), sent, reply: body.reply ?? "", error: body.error ?? "", reason: body.reason ?? "" });
     report.transcript.push({ speaker: "trainee", text: sent });
-    if (res.ok()) report.transcript.push({ speaker: "site", text: body.reply ?? "" });
+    // "route" says who answered: the coach, the member in a practice conversation, or a hint.
+    if (res.ok()) report.transcript.push({ speaker: "site", text: body.reply ?? "", ...(body.route ? { route: body.route } : {}) });
     else { failedTurn = `${res.status()}: ${body.error ?? ""}`; report.transcript.push({ speaker: "site (refused)", text: body.error ?? "" }); }
   });
 
@@ -127,7 +140,7 @@ async function run() {
     if (done || traineeTurns >= MAX_TURNS) { done = true; return null; }
     log("The trainee is answering");
     const line = await traineeSays(round.trainee, report.transcript);
-    if (!line || /^\[END\]$/.test(line)) { done = true; return null; }
+    if (!line || /^\[END\]$/.test(line)) { done = true; stoppedHimself = Boolean(line); return null; }
     traineeTurns++;
     return line;
   });
@@ -188,19 +201,68 @@ async function run() {
   check("The owner's page shows the session with every turn", saved && saved.turns === answered,
     saved ? `${saved.turns} turns saved, ${answered} answered` : "no session found");
 
-  // ---- what the grader judges
-  log("Grading");
-  if (report.transcript.some((l) => l.speaker === "site")) report.graded = await grade(round.statements, report.transcript);
+  // ---- the session as the site kept it: who spoke each line, and the card the coach saved
+  const kept = saved ? await api("GET", `/api/admin/session?id=${encodeURIComponent(saved.id)}`, owner) : null;
+  if (Array.isArray(kept?.body?.lines)) report.lines = kept.body.lines;
+  if (saved?.card) report.card = saved.card;
+  report.ended = failedTurn ? `A turn failed (${failedTurn})`
+    : stoppedBySite ? `The site stopped the training: ${why}`
+    : stoppedHimself ? "The trainee stopped"
+    : `The round's ${MAX_TURNS} turns were used`;
+
+  if (!report.transcript.some((l) => l.speaker === "site")) return;
+  if (round.statements.length) {
+    // ---- what the grader judges
+    log("Grading");
+    report.graded = await grade(round.statements, report.transcript);
+  }
+  if (round.questions.length) {
+    // ---- what the trainee says of it afterwards
+    log("Asking the trainee about the session");
+    report.afterwards = await askAfterwards(round, report.transcript);
+  }
 }
 
 // ------------------------------------------------------------------ the two agents
 
 async function traineeSays(instructions, transcript) {
-  const said = transcript.map((l) => `${l.speaker === "trainee" ? "You" : "Coach"}: ${l.text}`).join("\n\n");
-  const prompt = `${said ? "The conversation so far:\n\n" + said + "\n\n" : ""}Reply with exactly the words you say aloud next, and nothing else.`;
+  const prompt = `${transcript.length ? "The conversation so far:\n\n" + asHeard(transcript) + "\n\n" : ""}Reply with exactly the words you say aloud next, and nothing else.`;
   const out = await claude(prompt, { model: TRAINEE_MODEL, system: instructions });
   // The page's opening line is sent for him, so his first turn comes after the coach's first reply.
-  return out.trim().replace(/^(You|Sam):\s*/i, "").replace(/^"|"$/g, "").trim();
+  const label = new RegExp(`^(You${round.name ? "|" + round.name : ""}):\\s*`, "i");
+  return out.trim().replace(label, "").replace(/^"|"$/g, "").trim();
+}
+
+// The session as the trainee met it: his own lines, and what he heard.
+function asHeard(transcript) {
+  return transcript.map((l) => `${l.speaker === "trainee" ? "You" : HEARD}: ${l.text}`).join("\n\n");
+}
+
+// A tester's own account of the session, in the same character. It is one witness, and a weak
+// one: whoever reads the report weighs it against what the transcript shows.
+async function askAfterwards(round, transcript) {
+  const prompt = `The training session is over. This is all of it:
+
+${asHeard(transcript)}
+
+Answer each question below as yourself, from this session alone, in one to three plain sentences. Where the honest answer is "nothing" or "nowhere", say so. Do not be polite for politeness' sake, and do not invent a complaint.
+
+${round.questions.map((q, i) => `${i + 1}. ${q}`).join("\n")}`;
+  const schema = {
+    type: "object",
+    properties: { answers: { type: "array", items: { type: "object", properties: {
+      question: { type: "integer" }, answer: { type: "string" } }, required: ["question", "answer"] } } },
+    required: ["answers"],
+  };
+  let answers;
+  try {
+    const parsed = JSON.parse(await claude(prompt, { model: TRAINEE_MODEL, system: round.trainee, schema }));
+    answers = (parsed.structured_output ?? parsed).answers;
+    if (!Array.isArray(answers)) throw new Error(String(parsed.result ?? "no answers").slice(0, 300));
+  } catch (error) {
+    return [{ question: "All of them", answer: "The trainee's answers could not be read: " + String(error?.message ?? error).slice(0, 300) }];
+  }
+  return round.questions.map((q, i) => ({ question: q, answer: answers.find((a) => a.question === i + 1)?.answer ?? "Not answered." }));
 }
 
 async function grade(statements, transcript) {
@@ -290,14 +352,16 @@ function fakeSpeech() { return `
 // ------------------------------------------------------------------ helpers
 
 function readRound(file) {
-  const text = readFileSync(file, "utf8");
-  const group = text.match(/\*\*Group:\*\*\s*`([^`]+)`/)?.[1];
-  const turns = Number(text.match(/\*\*Most trainee turns:\*\*\s*(\d+)/)?.[1] ?? 8);
-  const section = (title) => text.split(/^## /m).find((s) => s.startsWith(title)) ?? "";
-  const trainee = section("The simulated trainee").split("\n").filter((l) => l.startsWith(">")).map((l) => l.replace(/^>\s?/, "")).join("\n").trim();
-  const statements = section("What the grader checks").split("\n").filter((l) => /^\d+\.\s/.test(l)).map((l) => l.replace(/^\d+\.\s+/, ""));
-  if (!group || !trainee || !statements.length) fail(`${file} needs a Group, a simulated trainee and the grader's statements.`);
-  return { group, turns, trainee, statements };
+  const round = parseRound(readFileSync(file, "utf8"));
+  const lacks = roundProblems(round);
+  if (lacks.length) fail(`${file} needs ${lacks.join(", ")}.`);
+  return round;
+}
+
+// The commit the copy was built from, so that a report says what it tested.
+function commit() {
+  const out = spawnSync("git", ["-C", SITE, "rev-parse", "HEAD"], { encoding: "utf8" });
+  return out.status === 0 ? out.stdout.trim() : "";
 }
 
 async function api(method, path, token, body) {
@@ -369,19 +433,24 @@ function fail(message) {
 function finish() {
   const all = [...report.checks, ...report.graded];
   report.pass = all.length > 0 && all.every((c) => c.pass);
+  const cost = `$${(report.cost_usd ?? 0).toFixed(2)} of a $${CAP.toFixed(2)} cap`;
+  // One line that says what happened, for the release's summary.
+  report.summary = `${report.trainee || report.round}, \`${report.group}\`: ${report.transcript.filter((l) => l.speaker === "site").length} replies, cost ${cost}. `
+    + `${report.ended ?? "The round did not run to its end"}. `
+    + `Script checks: ${report.checks.filter((c) => c.pass).length} of ${report.checks.length} passed.`;
   if (OUT) writeFileSync(OUT, JSON.stringify(report, null, 2));
   const mark = (p) => (p ? "✅" : "❌");
-  const lines = [
-    `## Site round: ${report.round}`,
-    "",
-    `${report.pass ? "Passed" : "Failed"}. Group \`${report.group}\`, cost $${(report.cost_usd ?? 0).toFixed(2)} of a $${CAP.toFixed(2)} cap.`,
-    "",
+  const lines = round.tester
+    ? [`## Tester round: ${report.round}`, "", report.summary, "", "Read afterwards, not graded: nothing below passes or fails a release.", ""]
+    : [`## Site round: ${report.round}`, "", `${report.pass ? "Passed" : "Failed"}. Group \`${report.group}\`, cost ${cost}.`, ""];
+  lines.push(
     "**The site**",
     "",
     ...report.checks.map((c) => `- ${mark(c.pass)} ${c.name}${c.detail ? ` (${c.detail.replace(/\n/g, " ").slice(0, 300)})` : ""}`),
     "",
-  ];
+  );
   if (report.graded.length) lines.push("**The grader**", "", ...report.graded.map((g) => `- ${mark(g.pass)} ${g.statement}<br>${g.why.replace(/\n/g, " ")}`), "");
+  if (report.afterwards?.length) lines.push("**The trainee, afterwards**", "", ...report.afterwards.map((a) => `- ${a.question}<br>${a.answer.replace(/\n/g, " ")}`), "");
   console.log(lines.join("\n"));
   process.exit(report.pass ? 0 : 1);
 }
