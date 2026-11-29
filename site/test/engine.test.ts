@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { newSession, takeTurn } from "../src/engine";
-import type { CoachReply, Models } from "../src/engine";
+import type { CoachReply, MemberReply, Models } from "../src/engine";
 import { costMicros } from "../src/pricing";
 import { coachMessages, parseRoute } from "../src/round";
 import type { ChatMessage, Route } from "../src/round";
 
-function fake(script: { coach?: CoachReply[]; router?: string[]; member?: string[] }) {
+function fake(script: { coach?: CoachReply[]; router?: string[]; member?: (string | MemberReply | null)[] }) {
   const calls: { who: string; messages?: ChatMessage[]; route?: Route; round?: string }[] = [];
   const next = <T>(list: T[] | undefined, who: string): T => {
     const value = list?.shift();
@@ -23,7 +23,8 @@ function fake(script: { coach?: CoachReply[]; router?: string[]; member?: string
     },
     async member(round, route) {
       calls.push({ who: "member", round, route });
-      return next(script.member, "member");
+      const said = next(script.member, "member");
+      return typeof said === "string" ? { note: "", line: said } : said;
     },
   };
   return { models, calls };
@@ -95,6 +96,59 @@ describe("a session", () => {
       const { result, session } = await open(["Persona: Khalid.", "Opening row 3."]);
       expect(result.reply).toBe("You're at Hamza's stall.");
       expect(session.roundStart).toBeNull();
+    });
+  });
+
+  describe("the member's note and line", () => {
+    it("hears only the line at the opening", async () => {
+      const session = newSession(null, "2026-11-27");
+      const { models } = fake({
+        coach: [{ text: "", startRound: "Setup." }],
+        member: [{ note: "row 29, doorstep opener", line: "The Bible was changed." }],
+      });
+      const result = await takeTurn(session, "Ready.", models, null);
+      expect(result.reply).toBe("Setup.\n\nThe Bible was changed.");
+      expect(JSON.stringify(session)).not.toContain("row 29");
+    });
+
+    it("hears only the line mid-round, and keeps the note out of later transcripts", async () => {
+      const session = await inRound();
+      const { models, calls } = fake({
+        router: ['{"route":"member"}', '{"route":"member"}'],
+        member: [{ note: "row 12, escape one", line: "Everyone knows that." }, "Still."],
+      });
+      const first = await takeTurn(session, "How?", models, null);
+      expect(first.reply).toBe("Everyone knows that.");
+      await takeTurn(session, "Really?", models, null);
+      expect(calls.at(-1)!.round).not.toContain("row 12");
+    });
+
+    it("keeps the line check as a second guard", async () => {
+      const session = newSession(null, "2026-11-27");
+      const { models } = fake({
+        coach: [{ text: "", startRound: "Setup." }],
+        member: [{ note: "x", line: "I'll use the persona, row 3." }, { note: "y", line: "Hello there." }],
+      });
+      expect((await takeTurn(session, "Ready.", models, null)).reply).toBe("Setup.\n\nHello there.");
+    });
+
+    it("treats a reply with no line as a bad try at the opening", async () => {
+      const session = newSession(null, "2026-11-27");
+      const { models, calls } = fake({
+        coach: [{ text: "", startRound: "Setup." }],
+        member: [null, { note: "n", line: "Hello there." }],
+      });
+      const result = await takeTurn(session, "Ready.", models, null);
+      expect(result.reply).toBe("Setup.\n\nHello there.");
+      expect(calls.filter((c) => c.who === "member")).toHaveLength(2);
+    });
+
+    it("asks once more mid-round when the line is missing, then gives up", async () => {
+      const session = await inRound();
+      const ok = fake({ router: ['{"route":"member"}'], member: [null, "Fine."] });
+      expect((await takeTurn(session, "Well?", ok.models, null)).reply).toBe("Fine.");
+      const bad = fake({ router: ['{"route":"member"}'], member: [null, null] });
+      await expect(takeTurn(session, "Well?", bad.models, null)).rejects.toThrow(/no line/);
     });
   });
 
