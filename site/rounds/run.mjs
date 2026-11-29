@@ -29,6 +29,7 @@ import { fileURLToPath } from "node:url";
 import { randomBytes } from "node:crypto";
 import { chromium } from "playwright";
 import { parseRound, roundProblems } from "./round-file.mjs";
+import { claudeCommand } from "./claude-cli.mjs";
 
 const SITE = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const args = parseArgs(process.argv.slice(2));
@@ -48,6 +49,8 @@ const log = (m) => console.error(`[round] ${m}`);
 const key = process.env.SITE_TEST_ANTHROPIC_API_KEY;
 if (!key) fail("SITE_TEST_ANTHROPIC_API_KEY is not set: the site's replies need the author's personal key.");
 if (!(CAP > 0 && CAP <= 5)) fail("--cap must be more than 0 and at most 5 (US dollars).");
+let CLAUDE;
+try { CLAUDE = claudeCommand(); } catch (error) { fail(error.message); }
 
 const round = readRound(ROUND);
 const MAX_TURNS = Number(args.turns ?? round.turns);
@@ -304,14 +307,13 @@ ${said}`;
 }
 
 function claude(prompt, { model, system, schema }) {
-  // An empty argument is lost through the Windows shell, so it is quoted there.
-  const none = process.platform === "win32" ? '""' : "";
-  const a = ["-p", "--model", model, "--tools", none, "--no-session-persistence", "--strict-mcp-config"];
+  // No shell is used, on Windows either (claude-cli.mjs), so every argument arrives whole.
+  const a = [...CLAUDE.prefix, "-p", "--model", model, "--tools", "", "--no-session-persistence", "--strict-mcp-config"];
   if (system) a.push("--system-prompt", system);
   if (schema) a.push("--output-format", "json", "--json-schema", JSON.stringify(schema));
   return new Promise((ok, no) => {
     // A call that hangs is stopped after five minutes, so that it ends this round and no more.
-    const p = spawn("claude", a, { shell: process.platform === "win32", timeout: 5 * 60_000, env: { ...process.env, SITE_TEST_ANTHROPIC_API_KEY: "" } });
+    const p = spawn(CLAUDE.command, a, { timeout: 5 * 60_000, env: { ...process.env, SITE_TEST_ANTHROPIC_API_KEY: "" } });
     let out = "", err = "";
     p.stdout.on("data", (d) => (out += d));
     p.stderr.on("data", (d) => (err += d));
