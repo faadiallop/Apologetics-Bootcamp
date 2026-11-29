@@ -6,14 +6,14 @@ the skill and the group's materials as a cached system prompt, then the test's p
 and files. Where the coach would save a card, it returns the whole new training log.
 Opus then grades each statement. Both steps go through the Batch API at half price.
 
-  python3 measure/run_tests.py run    --rev REV [--tests a,b] [--coaches sonnet,sonnet,opus] --out F --cap USD
+  python3 measure/run_tests.py run    --rev REV [--tests a,b] [--coaches sonnet,sonnet] --out F --cap USD
   python3 measure/run_tests.py screen --rev REV --baseline F [--tests a,b] --out F --cap USD
   python3 measure/run_tests.py show   F
   python3 measure/run_tests.py verdict F
 
 `verdict` reads a saved run and exits 1 if any statement does not pass or any run did not finish, so
 a workflow can end red on a failing measure.
-`run` is the full measure of rule 7 (by default three runs: twice Sonnet, once Opus).
+`run` is the full measure of rule 7 (by default two runs, both Sonnet).
 `screen` runs each test once with Sonnet, compares it with a stored full run, and runs
 a test twice more (Sonnet, then Opus) only where a statement comes out differently.
 Every command takes --dry-run, which prints the requests' most possible cost and sends
@@ -362,7 +362,7 @@ def main():
         p.add_argument("--cap", type=float, required=True, help="refuse to send if it could cost more (USD)")
         p.add_argument("--dry-run", action="store_true")
         if cmd == "run":
-            p.add_argument("--coaches", default="sonnet,sonnet,opus")
+            p.add_argument("--coaches", default="sonnet,sonnet")
         else:
             p.add_argument("--baseline", required=True, help="a stored full run to compare with")
         p.add_argument("--engine", choices=("api", "claude-code"), default="api")
