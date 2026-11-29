@@ -73,7 +73,7 @@
     <button class="main">Create invite code</button>
   </form>
   <div id="code" hidden>
-    <p>Invite code for <b id="codeFor"></b>. Give it to them now: it is shown this once and cannot be shown again.</p>
+    <p>Invite code for <b id="codeFor"></b>. Give it to them. It is also listed beside their name below.</p>
     <p><code id="codeText"></code> <button type="button" id="copy">Copy</button></p>
     <p>They open <span id="siteAddress"></span> and enter the code once on their device.</p>
   </div>
@@ -81,7 +81,7 @@
   <h2>Who can train</h2>
   <div class="wide">
     <table>
-      <thead><tr><th>Name</th><th class="num">Today</th><th class="num">This month</th><th class="num">Sessions</th><th>Last active</th><th></th></tr></thead>
+      <thead><tr><th>Name</th><th class="num">Today</th><th class="num">This month</th><th class="num">Sessions</th><th>Last active</th><th>Invite code</th><th></th></tr></thead>
       <tbody id="users"></tbody>
     </table>
   </div>
@@ -119,6 +119,8 @@ async function api(path, body) {
 const money = (n) => "$" + Number(n).toFixed(2);
 function cell(text, cls) { const td = document.createElement("td"); td.textContent = text; if (cls) td.className = cls; return td; }
 
+function codeCell(code) { const td = document.createElement("td"); const c = document.createElement("code"); c.textContent = code; c.style.userSelect = "all"; td.append(c); return td; }
+
 async function refresh() {
   const [status, users, signins] = await Promise.all([api("/api/status"), api("/api/admin/users"), api("/api/admin/signins")]);
   if (!status.ok || !users.ok) return false;
@@ -134,7 +136,7 @@ async function refresh() {
   $("totals").replaceChildren(...[
     [money(s.site_month) + " of " + money(l.site_month), "the site, this month"],
     [money(s.site_today) + " of " + money(l.site_today), "the site, today"],
-    [money(l.you_month) + " a month, " + money(l.you_today) + " a day", "each person's allowance"],
+    [money(l.you_month) + " a month, " + money(l.you_today) + " a day", "each person's allowance, paid from your own key"],
   ].map(([big, small]) => { const d = document.createElement("div"); const b = document.createElement("b"); b.textContent = big; const sp = document.createElement("span"); sp.textContent = small; d.append(b, sp); return d; }));
 
   $("users").replaceChildren(...users.data.users.map((u) => {
@@ -144,6 +146,7 @@ async function refresh() {
       cell(u.name + (u.active ? "" : " (revoked)")),
       cell(money(u.today_usd), "num"), cell(money(u.month_usd), "num"), cell(String(u.sessions_this_month), "num"),
       cell(u.last_active ? new Date(u.last_active).toLocaleString() : "never"),
+      u.id === "owner" ? cell("") : u.code ? codeCell(u.code) : cell("not kept: make a new invite"),
     );
     const td = document.createElement("td");
     const view = document.createElement("button");
