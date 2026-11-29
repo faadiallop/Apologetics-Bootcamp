@@ -18,6 +18,7 @@
 # copy and browser, each trained on by a simulated trainee of a kind the tests do not have. Their
 # sessions are read afterwards, not graded, so that job never fails this workflow or a release.
 # They run with a release, and by hand only when asked for, since each costs what a round costs.
+# By hand, the "testers" box takes "all" or the names of the ones to run (rounds/pick-testers.mjs).
 name: site round
 
 on:
@@ -30,9 +31,9 @@ on:
         description: "Most trainee turns (blank: the round's own number)"
         default: ""
       testers:
-        description: "Also run the tester rounds (each may cost up to the cap)"
-        type: boolean
-        default: false
+        description: "Tester rounds after it: blank for none, all, or names such as zealous,arguer (each may cost up to the cap)"
+        type: string
+        default: ""
   workflow_call:
     inputs:
       ref:
@@ -67,6 +68,12 @@ jobs:
           ref: ${{ inputs.ref || '' }}
           fetch-depth: 0
           persist-credentials: false
+      # A tester name that does not exist fails the run here, before anything is spent.
+      - name: Check the tester names
+        working-directory: site
+        env:
+          TESTERS: ${{ inputs.testers }}
+        run: node rounds/pick-testers.mjs "$TESTERS"
       - name: Decide whether to run
         id: go
         env:
@@ -148,7 +155,9 @@ jobs:
           SITE_TEST_ANTHROPIC_API_KEY: ${{ secrets.SITE_TEST_ANTHROPIC_API_KEY }}
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           CAP: ${{ inputs.cap || '1' }}
+          TESTERS: ${{ inputs.testers }}
         run: |
+          rounds="$(node rounds/pick-testers.mjs "$TESTERS")"
           mkdir -p ../tester-rounds
           shopt -s nullglob
           {
@@ -157,9 +166,8 @@ jobs:
             echo "Simulated trainees of kinds the tests do not have, each on a private copy of the site. Their sessions are read afterwards, and only what holds up is proposed to the author. Nothing here is graded, and none of it stops a release."
             echo
           } > ../tester-rounds/summary.md
-          for file in rounds/testers/*.md; do
+          for file in $rounds; do
             name="$(basename "$file" .md)"
-            [ "$name" = README ] && continue
             # A round that fails its script checks exits 1; the next tester still trains.
             node rounds/run.mjs --round "$file" --cap "$CAP" --out "../tester-rounds/$name.json" > "../tester-rounds/$name.md" || true
             cat "../tester-rounds/$name.md" >> "$GITHUB_STEP_SUMMARY"
