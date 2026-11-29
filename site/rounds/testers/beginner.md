@@ -1,6 +1,6 @@
 # Tester round: a beginner, new to the group
 
-The person the site is first for: a Christian the owner has invited, who has never talked with a member of the group about faith. The skill promises that a beginner "is taught before he is tested", and on the site she hears everything and sees no text. The release's own round (`short-round.md`) stops after eight turns, before any practice conversation. This one goes on, to show whether the lessons can be followed by ear and whether she reaches a first conversation.
+The person the site is first for: a Christian the owner has invited, who has never talked with a member of the group about faith. The skill promises that a beginner "is taught before he is tested", and on the site she hears everything and sees no text. The release's own round (`short-round.md`) stops after eight turns. This one goes on through a whole sitting of lessons, to show whether the coach asks only what it has taught, teaches again another way when she misses, explains its terms, and copes with a verse the phone mis-heard. By the training plan's own order a beginner's lessons outlast a first session, so she is not expected to reach a practice conversation.
 
 **Group:** `jewish-people`
 **Most trainee turns:** 24

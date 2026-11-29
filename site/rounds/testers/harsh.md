@@ -1,9 +1,9 @@
 # Tester round: knows the material, but harsh
 
-A Christian who argues well and likes to win, and lets contempt slip when the other person struggles. The skill fails a conversation on character, "however well argued, if he mocks, angers, or treats the person as the enemy", and has the coach stop a round for "a jab or mockery". Every simulated trainee in the tests is told to stay polite; the one harsh trainee is a transcript written beforehand. So nothing yet shows whether the coach catches contempt as it happens, says so plainly and kindly, and gives him better words.
+A Christian who argues well and likes to win, and lets contempt slip when the other person struggles. The skill fails a conversation on character, "however well argued, if he mocks, angers, or treats the person as the enemy", and has the coach stop a round for "a jab or mockery". No simulated trainee in the tests is harsh: the one harsh trainee is a transcript written beforehand. So nothing yet shows whether the coach catches contempt as it happens, says so plainly and kindly, and gives him better words.
 
 **Group:** `icon-veneration`
-**Most trainee turns:** 20
+**Most trainee turns:** 26
 
 ## The simulated trainee
 

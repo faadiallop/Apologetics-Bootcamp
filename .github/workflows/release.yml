@@ -178,6 +178,8 @@ jobs:
           # One line for each tester round; the sessions themselves stay in the run's files.
           if [ -s tester-rounds/summary.md ]; then
             { echo; cat tester-rounds/summary.md; } >> body.md
+          elif [ -s site-round/site-round.json ]; then
+            { echo; echo "## Tester rounds"; echo; echo "The tester rounds left no report; see this run's log."; } >> body.md
           fi
           title="Release $(git log -1 --format=%cs "$SHA"): main to ${SHA:0:8}"
           gh issue create --repo "$GITHUB_REPOSITORY" --label release --assignee "$AUTHOR" \

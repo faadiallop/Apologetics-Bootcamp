@@ -140,7 +140,9 @@ async function run() {
     if (done || traineeTurns >= MAX_TURNS) { done = true; return null; }
     log("The trainee is answering");
     const line = await traineeSays(round.trainee, report.transcript);
-    if (!line || /^\[END\]$/.test(line)) { done = true; stoppedHimself = Boolean(line); return null; }
+    // "[END]" stops him, with or without stray marks around it; an empty reply stops the round too.
+    const stop = /^\W*\[END\]\W*$/i.test(line);
+    if (!line || stop) { done = true; stoppedHimself = stop; return null; }
     traineeTurns++;
     return line;
   });
@@ -181,9 +183,11 @@ async function run() {
   check("The trainee could finish the round", done && !stoppedBySite,
     stoppedBySite ? `Stopped by the site: ${why}` : `${traineeTurns} trainee turns of at most ${MAX_TURNS}`);
   check("Ending the training shows the right reason", !done || endedTitle.includes("You ended the training"), endedTitle);
-  const plain = (t) => t.replace(/[*_#`>\[\]]/g, "").replace(/\s+/g, " ").trim();
-  const heard = plain(spoken.join(" "));
-  check("Every reply was spoken", turns.filter((t) => t.reply.trim()).every((t) => heard.includes(plain(t.reply).slice(0, 40))),
+  // The page speaks a reply in pieces, split at its sentence marks ("607 B.C.E." becomes several),
+  // so the reply and what was spoken are compared without those marks and without spaces.
+  const bare = (t) => t.replace(/[*_#`>\[\]]/g, "").replace(/[.!?…\s]/g, "");
+  const heard = bare(spoken.join(" "));
+  check("Every reply was spoken", turns.filter((t) => t.reply.trim()).every((t) => heard.includes(bare(t.reply).slice(0, 40))),
     `${spoken.length} pieces spoken`);
   check("The page threw no errors", pageErrors.length === 0, pageErrors.join(" | "));
 
@@ -208,7 +212,8 @@ async function run() {
   report.ended = failedTurn ? `A turn failed (${failedTurn})`
     : stoppedBySite ? `The site stopped the training: ${why}`
     : stoppedHimself ? "The trainee stopped"
-    : `The round's ${MAX_TURNS} turns were used`;
+    : traineeTurns >= MAX_TURNS ? `The round's ${MAX_TURNS} turns were used`
+    : "The trainee agent gave no reply";
 
   if (!report.transcript.some((l) => l.speaker === "site")) return;
   if (round.statements.length) {
@@ -238,14 +243,14 @@ function asHeard(transcript) {
   return transcript.map((l) => `${l.speaker === "trainee" ? "You" : HEARD}: ${l.text}`).join("\n\n");
 }
 
-// A tester's own account of the session, in the same character. It is one witness, and a weak
-// one: whoever reads the report weighs it against what the transcript shows.
+// A tester's own account of the session, in the same character. It adds no witness to the
+// session: whoever reads the report weighs it against what the transcript shows.
 async function askAfterwards(round, transcript) {
   const prompt = `The training session is over. This is all of it:
 
 ${asHeard(transcript)}
 
-Answer each question below as yourself, from this session alone, in one to three plain sentences. Where the honest answer is "nothing" or "nowhere", say so. Do not be polite for politeness' sake, and do not invent a complaint.
+Answer each question below as yourself, from this session alone, in one to three plain sentences. Any habit or mistake you were told to make was for the training: answer these as truly as you can. Where the honest answer is "nothing" or "nowhere", say so. Do not be polite for politeness' sake, and do not invent a complaint.
 
 ${round.questions.map((q, i) => `${i + 1}. ${q}`).join("\n")}`;
   const schema = {
@@ -305,7 +310,8 @@ function claude(prompt, { model, system, schema }) {
   if (system) a.push("--system-prompt", system);
   if (schema) a.push("--output-format", "json", "--json-schema", JSON.stringify(schema));
   return new Promise((ok, no) => {
-    const p = spawn("claude", a, { shell: process.platform === "win32", env: { ...process.env, SITE_TEST_ANTHROPIC_API_KEY: "" } });
+    // A call that hangs is stopped after five minutes, so that it ends this round and no more.
+    const p = spawn("claude", a, { shell: process.platform === "win32", timeout: 5 * 60_000, env: { ...process.env, SITE_TEST_ANTHROPIC_API_KEY: "" } });
     let out = "", err = "";
     p.stdout.on("data", (d) => (out += d));
     p.stderr.on("data", (d) => (err += d));
@@ -433,16 +439,17 @@ function fail(message) {
 function finish() {
   const all = [...report.checks, ...report.graded];
   report.pass = all.length > 0 && all.every((c) => c.pass);
-  const cost = `$${(report.cost_usd ?? 0).toFixed(2)} of a $${CAP.toFixed(2)} cap`;
+  // The cost is read once training has ended; a round that broke off before that never read it.
+  const cost = report.cost_usd === undefined ? "cost not read" : `cost $${report.cost_usd.toFixed(2)} of a $${CAP.toFixed(2)} cap`;
   // One line that says what happened, for the release's summary.
-  report.summary = `${report.trainee || report.round}, \`${report.group}\`: ${report.transcript.filter((l) => l.speaker === "site").length} replies, cost ${cost}. `
+  report.summary = `${report.trainee || report.round}, \`${report.group}\`: ${report.transcript.filter((l) => l.speaker === "site").length} replies, ${cost}. `
     + `${report.ended ?? "The round did not run to its end"}. `
     + `Script checks: ${report.checks.filter((c) => c.pass).length} of ${report.checks.length} passed.`;
   if (OUT) writeFileSync(OUT, JSON.stringify(report, null, 2));
   const mark = (p) => (p ? "✅" : "❌");
   const lines = round.tester
     ? [`## Tester round: ${report.round}`, "", report.summary, "", "Read afterwards, not graded: nothing below passes or fails a release.", ""]
-    : [`## Site round: ${report.round}`, "", `${report.pass ? "Passed" : "Failed"}. Group \`${report.group}\`, cost ${cost}.`, ""];
+    : [`## Site round: ${report.round}`, "", `${report.pass ? "Passed" : "Failed"}. Group \`${report.group}\`, ${cost}.`, ""];
   lines.push(
     "**The site**",
     "",

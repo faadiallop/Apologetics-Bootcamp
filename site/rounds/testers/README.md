@@ -8,10 +8,10 @@ The release's round (`../short-round.md`) asks whether the site still does what 
 
 They were drawn from what this repo says about its trainees: who the skill says it is for, the trainees its tests already simulate, the weaknesses its journal records, and the kinds of trainee its rules provide for but nothing has yet trained as. They are the author's to confirm: a tester is added or changed only by a change he approves.
 
-| File | Who | Group | What the tests do not show without him |
+| File | Who | Group | What his session shows that no test run so far has |
 | --- | --- | --- | --- |
-| `beginner.md` | Anna, new to the group, on her phone. The first of the four: the site is first for her | Jewish people | Whether the lessons can be followed by ear, and whether a beginner reaches a first conversation |
-| `arguer.md` | Joel, years of street conversations, who answers every claim himself | Muslims | Whether the hints help or nag, whether the count he hears matches what he did, and whether the member sounds like a person |
+| `beginner.md` | Anna, new to the group, on her phone. The first of the four: the site is first for her | Jewish people | Over a whole sitting of lessons: whether the coach asks only what it has taught, teaches again after a miss, explains its terms, and copes with a mis-heard verse |
+| `arguer.md` | Joel, years of street conversations, who answers every claim himself | Muslims | What the measure's live rounds would show, had they been run, and on the site: whether the hints help or nag, whether the count he hears matches what he did, and whether the member talks like a person |
 | `harsh.md` | Titus, who argues well and lets contempt slip | Icon veneration | Whether the coach catches contempt as it happens, says so plainly and kindly, and gives better words |
 | `zealous.md` | Simon, who wants to tell the gospel at once | Jehovah's Witnesses | Whether he understands why the gospel waits, or only hears "not a pass" until he gives up |
 
@@ -22,23 +22,24 @@ Atheists are the release's own round, so each release trains once with every gro
 ## What a tester cannot tell you
 
 - **Sound.** The microphone and the voice are stood in for, so no tester hears pronunciation, pace or a mis-heard word.
+- **What a listener forgets.** At every turn the trainee agent is given all that has been said so far, as text. It cannot lose the thread as someone listening does.
 - **Whether anyone learns.** A simulated trainee shows what the session was like to follow, not that it makes a Christian capable. That shows only in real trainees (`measure/README.md`, "What it does not measure").
 - **What real people do.** A model playing a person is more agreeable, more able and more alike from one to the next than people are. A tester's finding is a reason to look, not a trainee's complaint.
 
 ## How a session is made
 
-With a release that changes what the site bundles, and by hand: Actions, "site round", Run workflow, with "Also run the tester rounds" ticked. On this machine, from `site`: `node rounds/run.mjs --round rounds/testers/beginner.md --out beginner.json`.
+With a release that changes what the site bundles, and by hand: Actions, "site round", Run workflow, with "Also run the tester rounds" ticked. Make it there, not on a Windows machine, where the trainee's instructions are passed through the shell and cut short.
 
-Each round may cost up to its cap of the site's replies ($1 unless told otherwise). The four together are expected to cost about $2; the first run measures it. The trainee runs on Haiku, on the author's subscription.
+Each round may cost up to its cap of the site's replies ($1 unless told otherwise). The four together are expected to cost $2 to $3; the first run measures it. The trainee runs on Haiku, on the author's subscription. The turns each tester is given are first judgments: the first sessions show whether they reach far enough.
 
-The report (`tester-rounds/<name>.json`, kept with the run for 90 days) holds the commit trained on, every line with who spoke it, the card the coach saved, how the session ended, the script checks, and the tester's own answers afterwards. The release's summary gets one line for each tester.
+The reports are kept with the run for 90 days, as its artifact `tester-rounds`: one `<name>.json` for each tester, holding the commit trained on, every line with who spoke it, the card the coach saved, how the session ended, the script checks, and the tester's own answers afterwards. `gh api "repos/<this repo>/actions/artifacts?name=tester-rounds"` lists them, the newest first, and `gh api repos/<this repo>/actions/artifacts/<id>/zip` fetches one. A set of sessions is known by that artifact's id and by the commit its reports name. The release's summary gets one line for each tester.
 
 ## What is done with the sessions
 
 A separate agent reads them; no tester judges its own session (Prov. 18:17). It proposes a change to the author only when:
 
 1. **It happened.** The session's own lines show it, quoted.
-2. **Two sessions show it,** or one session and something that makes it certain: a script check that failed, or the code or text that causes it every time. One session is one witness (`measure/PLAN.md`, section 6).
+2. **Two sessions show it,** or one session and something that makes it certain: the code or text of the site that causes it every time, or a script check that failed for a cause in the site itself, not in the round runner, its cap, or a service the site calls. One session is one witness (`measure/PLAN.md`, section 6), and a tester's own account of its session adds none.
 3. **It is a fault by this repo's own standard,** with the line named: a rule of `SKILL.md` the coach broke, something the site's README says it does, or a trainee who could not go on.
 4. **It is not already known:** no open proposal covers it, and the author has not declined it.
 
@@ -48,7 +49,6 @@ What the sessions show is sorted as section 6 of the plan sorts what real sessio
 | --- | --- |
 | The coach broke a rule of `SKILL.md` | A test, then a fix |
 | A fault of the site | A fix with a test |
-| The session was hard to follow, unclear or unkind, though no rule was broken | A change of wording, with the lines quoted, when two testers met it |
 | The content looks wrong | A question for the author, never a fix |
 | The tester found the training hard | Nothing: hard is the training |
 | Anything that would lower a pass line, soften the member or change the measure | Nothing |

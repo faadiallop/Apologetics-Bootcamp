@@ -140,6 +140,9 @@ jobs:
           (cd site/rounds && npm ci --no-audit --no-fund && npx playwright install --with-deps chromium)
           npm install -g -s @anthropic-ai/claude-code
       - name: Train as each tester
+        # A step that runs out of time fails, which this job may do. A job that runs out of time
+        # is cancelled instead, and that would show on the release.
+        timeout-minutes: 100
         working-directory: site
         env:
           SITE_TEST_ANTHROPIC_API_KEY: ${{ secrets.SITE_TEST_ANTHROPIC_API_KEY }}
