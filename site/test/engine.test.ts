@@ -67,6 +67,37 @@ describe("a session", () => {
     expect(session.roundStart).toBe(1);
   });
 
+  describe("the round's opening", () => {
+    const setup = { text: "", startRound: "You're at Hamza's stall." };
+    const open = async (members: string[]) => {
+      const session = newSession(null, "2026-11-27");
+      const { models, calls } = fake({ coach: [setup], member: members });
+      const result = await takeTurn(session, "Ready.", models, null);
+      return { result, calls, session };
+    };
+
+    it.each([
+      "Daniel is a new publisher, so I'll use the New Publisher persona. Opening line from the bank, row 29.",
+      "Persona: Layperson-style Khalid, friendly. Opening line, one to three sentences, no name prefix.",
+      "The round just opened, so I open as him at the door, with a line from the bank's Opening row.",
+    ])("never reaches the reply when it is notes: %s", async (notes) => {
+      const { result, calls } = await open([notes, "The Bible was changed."]);
+      expect(result.reply).toBe("You're at Hamza's stall.\n\nThe Bible was changed.");
+      expect(calls.filter((c) => c.who === "member")).toHaveLength(2);
+    });
+
+    it("takes a name off the front of the line", async () => {
+      const { result } = await open(['Yusuf: "Hello, friend. The Bible was changed."']);
+      expect(result.reply).toBe("You're at Hamza's stall.\n\nHello, friend. The Bible was changed.");
+    });
+
+    it("says only the setup when the member gives notes twice", async () => {
+      const { result, session } = await open(["Persona: Khalid.", "Opening row 3."]);
+      expect(result.reply).toBe("You're at Hamza's stall.");
+      expect(session.roundStart).toBeNull();
+    });
+  });
+
   async function inRound() {
     const session = newSession(null, "2026-11-27");
     const { models } = fake({ coach: [{ text: "", startRound: "Setup." }], member: ["The Bible was changed."] });

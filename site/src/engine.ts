@@ -46,6 +46,28 @@ function messagesFor(session: Session): ChatMessage[] {
   return messages;
 }
 
+const OPENING_NOTE =
+  "The round has just been set up. Open the conversation as the person the setup names. " +
+  "Say only his first words, as he would say them aloud: no notes on the persona, the bank or a row, no reasoning, no name before the line.";
+
+// Words that only the member's private notes carry: the persona, the bank, a row, the plan for the line.
+const NOTES = /\b(persona|bank|rows?\s*\d*|opening line|opening row|I'll use|I will use|I open as|I'll open|no name prefix|the setup)\b/i;
+
+/** Take a name label ("Yusuf:") and wrapping quotes off the member's line. */
+export function cleanLine(text: string): string {
+  const t = text.trim().replace(/^[A-Z][\w' -]{0,30}:\s*(?=["“'])/, "");
+  return t.replace(/^["“]([\s\S]*)["”]$/, "$1").trim();
+}
+
+/** The member's opening, or null when it still reads as notes after one more try. */
+async function memberOpens(session: Session, models: Models): Promise<string | null> {
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const line = cleanLine(await models.member(roundTranscript(session), { route: "member", note: OPENING_NOTE }));
+    if (line && !NOTES.test(line)) return line;
+  }
+  return null;
+}
+
 async function coachSpeaks(session: Session, models: Models, card: string | null): Promise<TurnResult> {
   const coach = await models.coach(messagesFor(session));
   if (coach.refused) return { reply: REFUSED };
@@ -59,12 +81,14 @@ async function coachSpeaks(session: Session, models: Models, card: string | null
     const setup = coach.startRound.trim();
     session.lines.push({ speaker: "coach", text: setup });
     session.roundStart = session.lines.length - 1;
-    const opening = await models.member(roundTranscript(session), {
-      route: "member",
-      note: "The round has just been set up. Open the conversation as the person the setup names.",
-    });
-    session.lines.push({ speaker: "member", text: opening.trim() });
-    said.push(setup, opening.trim());
+    const opening = await memberOpens(session, models);
+    if (opening === null) {
+      session.roundStart = null;
+      session.lines.pop();
+      return { reply: [...said, setup].join("\n\n"), card: coach.card ?? card ?? undefined };
+    }
+    session.lines.push({ speaker: "member", text: opening });
+    said.push(setup, opening);
   }
   return { reply: said.join("\n\n") || REFUSED, card: coach.card ?? card ?? undefined };
 }
