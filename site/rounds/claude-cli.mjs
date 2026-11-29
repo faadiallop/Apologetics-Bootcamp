@@ -7,7 +7,10 @@
 
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { win32 } from "node:path";
+
+// The paths here are always Windows paths, whatever machine runs the tests.
+const { dirname, join } = win32;
 
 /** The paths `where` finds for a name, in order. */
 function findOnPath(name) {

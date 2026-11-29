@@ -1,7 +1,7 @@
 import { spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, win32 } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
 import { claudeCommand, shimTarget } from "./claude-cli.mjs";
 
@@ -32,17 +32,17 @@ describe("starting Claude Code", () => {
   });
 
   it("reads the program an npm shim runs, never node itself", () => {
-    expect(shimTarget(JS_SHIM, "C:\\npm")).toBe(join("C:\\npm", "node_modules", "@anthropic-ai", "claude-code", "cli.js"));
-    expect(shimTarget(EXE_SHIM, "C:\\npm")).toBe(join("C:\\npm", "node_modules", "@anthropic-ai", "claude-code", "bin", "claude.exe"));
+    expect(shimTarget(JS_SHIM, "C:\\npm")).toBe(win32.join("C:\\npm", "node_modules", "@anthropic-ai", "claude-code", "cli.js"));
+    expect(shimTarget(EXE_SHIM, "C:\\npm")).toBe(win32.join("C:\\npm", "node_modules", "@anthropic-ai", "claude-code", "bin", "claude.exe"));
     expect(shimTarget("@ECHO off", "C:\\npm")).toBeNull();
   });
 
   it("on Windows runs a .js target through Node, an .exe as it is, and refuses when there is neither", () => {
     const shim = (text) => () => text;
     expect(claudeCommand("win32", () => ["C:\\npm\\claude", "C:\\npm\\claude.cmd"], shim(JS_SHIM)))
-      .toEqual({ command: process.execPath, prefix: [join("C:\\npm", "node_modules", "@anthropic-ai", "claude-code", "cli.js")] });
+      .toEqual({ command: process.execPath, prefix: [win32.join("C:\\npm", "node_modules", "@anthropic-ai", "claude-code", "cli.js")] });
     expect(claudeCommand("win32", () => ["C:\\npm\\claude.cmd"], shim(EXE_SHIM)).command)
-      .toBe(join("C:\\npm", "node_modules", "@anthropic-ai", "claude-code", "bin", "claude.exe"));
+      .toBe(win32.join("C:\\npm", "node_modules", "@anthropic-ai", "claude-code", "bin", "claude.exe"));
     expect(claudeCommand("win32", () => ["C:\\bin\\claude.exe"])).toEqual({ command: "C:\\bin\\claude.exe", prefix: [] });
     expect(() => claudeCommand("win32", () => [])).toThrow(/not found/);
   });
