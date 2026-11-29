@@ -13,10 +13,17 @@ export interface CoachReply {
   refused?: boolean;
 }
 
+/** The member answers in two parts. Only `line` is spoken; `note` is never heard or kept. */
+export interface MemberReply {
+  note: string;
+  line: string;
+}
+
 export interface Models {
   coach(messages: ChatMessage[]): Promise<CoachReply>;
   router(roundSoFar: string, card: string | null): Promise<string>;
-  member(roundSoFar: string, route: Route): Promise<string>;
+  /** The member's reply in two parts, or null when it does not fit that shape (a bad try). */
+  member(roundSoFar: string, route: Route): Promise<MemberReply | null>;
 }
 
 export interface TurnResult {
@@ -48,7 +55,7 @@ function messagesFor(session: Session): ChatMessage[] {
 
 const OPENING_NOTE =
   "The round has just been set up. Open the conversation as the person the setup names. " +
-  "Say only his first words, as he would say them aloud: no notes on the persona, the bank or a row, no reasoning, no name before the line.";
+  "Put your notes in `note` and his first words, as he would say them aloud, in `line`: no name before the line.";
 
 // Words that only the member's private notes carry: the persona, the bank, a row, the plan for the line.
 const NOTES = /\b(persona|bank|rows?\s*\d*|opening line|opening row|I'll use|I will use|I open as|I'll open|no name prefix|the setup)\b/i;
@@ -59,13 +66,25 @@ export function cleanLine(text: string): string {
   return t.replace(/^["“]([\s\S]*)["”]$/, "$1").trim();
 }
 
-/** The member's opening, or null when it still reads as notes after one more try. */
+/** The line of a member reply, or "" when there is none. Only the line is ever used. */
+const lineOf = (reply: MemberReply | null) => (reply && typeof reply.line === "string" ? cleanLine(reply.line) : "");
+
+/** The member's opening, or null when it has no usable line after one more try. */
 async function memberOpens(session: Session, models: Models): Promise<string | null> {
   for (let attempt = 0; attempt < 2; attempt++) {
-    const line = cleanLine(await models.member(roundTranscript(session), { route: "member", note: OPENING_NOTE }));
+    const line = lineOf(await models.member(roundTranscript(session), { route: "member", note: OPENING_NOTE }));
     if (line && !NOTES.test(line)) return line;
   }
   return null;
+}
+
+/** The member's line in a later turn; one more try when there is none. */
+async function memberSpeaks(session: Session, models: Models, route: Route): Promise<string> {
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const line = lineOf(await models.member(roundTranscript(session), route));
+    if (line) return line;
+  }
+  throw new Error("The member gave no line.");
 }
 
 async function coachSpeaks(session: Session, models: Models, card: string | null): Promise<TurnResult> {
@@ -114,7 +133,7 @@ export async function takeTurn(
     return { ...(await coachSpeaks(session, models, card)), route };
   }
 
-  const line = (await models.member(roundTranscript(session), route)).trim();
+  const line = await memberSpeaks(session, models, route);
 
   if (route.route === "close") {
     trainee.text += note(

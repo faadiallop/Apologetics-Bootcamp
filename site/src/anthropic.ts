@@ -1,7 +1,7 @@
 // The calls to Claude. The key never leaves the Worker.
 
 import Anthropic from "@anthropic-ai/sdk";
-import type { CoachReply, Models } from "./engine";
+import type { CoachReply, MemberReply, Models } from "./engine";
 import { coachSystem, memberSystem, routerSystem } from "./materials";
 import { COACH_MODEL, SMALL_MODEL } from "./pricing";
 import type { Usage } from "./pricing";
@@ -40,6 +40,17 @@ const TOOLS: Anthropic.Tool[] = [
     },
   },
 ];
+
+// The note is kept short by its description and by the prompt; the schema cannot cap a string's length.
+const MEMBER_SCHEMA = {
+  type: "object",
+  properties: {
+    note: { type: "string", description: "A few words for yourself, such as the recorded row you answer from. Never heard." },
+    line: { type: "string", description: "The member's own words, one to three sentences. This is read aloud." },
+  },
+  required: ["note", "line"],
+  additionalProperties: false,
+};
 
 const cached = (text: string) => ({ type: "text" as const, text, cache_control: { type: "ephemeral" as const } });
 
@@ -112,9 +123,26 @@ export function makeModels(apiKey: string, groupId: string, record: Record): Mod
       return small("router", routerSystem(), user, 1000);
     },
 
-    member(roundSoFar: string, route: Route): Promise<string> {
+    async member(roundSoFar: string, route: Route): Promise<MemberReply | null> {
       const user = `# The round so far\n\n${roundSoFar}\n\n# The route for this turn\n\n${JSON.stringify(route)}`;
-      return small("member", memberSystem(groupId), user, 1000);
+      // Held to { note, line } by the API (structured output); only the line is ever spoken.
+      const res = await client.messages.create({
+        model: SMALL_MODEL,
+        max_tokens: 1000,
+        output_config: { effort: "low", format: { type: "json_schema", schema: MEMBER_SCHEMA } },
+        system: [cached(memberSystem(groupId))],
+        messages: [{ role: "user", content: user }],
+      });
+      record("member", res.model, res.usage);
+      if (res.stop_reason === "refusal" || res.stop_reason === "max_tokens") return null;
+      try {
+        const text = res.content.map((b) => (b.type === "text" ? b.text : "")).join("");
+        const body = JSON.parse(text) as Partial<MemberReply>;
+        if (typeof body.note !== "string" || typeof body.line !== "string" || !body.line.trim()) return null;
+        return { note: body.note, line: body.line };
+      } catch {
+        return null;
+      }
     },
   };
 }
