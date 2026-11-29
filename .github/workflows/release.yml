@@ -120,6 +120,7 @@ jobs:
   # One short training on the site, paid for by the author's personal key, and only when
   # the release changes what the site bundles (site-round.yml). Its result goes in the
   # summary; a failed round does not stop the summary, so the author can hold the release.
+  # The tester rounds run with it, and the summary gets one line for each.
   site-round:
     needs: [look, checks]
     if: needs.look.outputs.prepare == 'true'
@@ -155,6 +156,11 @@ jobs:
         with:
           name: site-round
           path: site-round
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: tester-rounds
+          path: tester-rounds
       - env:
           GH_TOKEN: ${{ github.token }}
           SHA: ${{ needs.look.outputs.sha }}
@@ -168,6 +174,12 @@ jobs:
             { echo; cat site-round/site-round.md; } >> body.md
           elif [ "$ROUND" != "success" ]; then
             { echo; echo "## Site round"; echo; echo "The site round did not finish ($ROUND); see this run's log."; } >> body.md
+          fi
+          # One line for each tester round; the sessions themselves stay in the run's files.
+          if [ -s tester-rounds/summary.md ]; then
+            { echo; cat tester-rounds/summary.md; } >> body.md
+          elif [ -s site-round/site-round.json ]; then
+            { echo; echo "## Tester rounds"; echo; echo "The tester rounds left no report; see this run's log."; } >> body.md
           fi
           title="Release $(git log -1 --format=%cs "$SHA"): main to ${SHA:0:8}"
           gh issue create --repo "$GITHUB_REPOSITORY" --label release --assignee "$AUTHOR" \

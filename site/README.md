@@ -48,7 +48,7 @@ The coach says the reason aloud, and the group sheet comes back with it at the t
 
 ## Limits
 
-Set in `wrangler.jsonc` under `vars`, in US dollars. The monthly limits are sized for $20 a month and five testers. The daily limits are sized so that a trainee can finish one whole session, all 40 turns, in a day: the sessions measured on the live site put that at $0.35 to $1.00. Most of that range is the coach reading the materials afresh, about $0.15 each time more than five minutes pass between its turns, as they do during a long practice conversation.
+Set in `wrangler.jsonc` under `vars`, in US dollars. The monthly limits are sized for $20 a month and five invited trainees. The daily limits are sized so that a trainee can finish one whole session, all 40 turns, in a day: the sessions measured on the live site put that at $0.35 to $1.00. Most of that range is the coach reading the materials afresh, about $0.15 each time more than five minutes pass between its turns, as they do during a long practice conversation.
 
 | Limit | Value |
 | --- | --- |
@@ -111,6 +111,8 @@ The Worker's logs are kept by Cloudflare (`observability` in `wrangler.jsonc`). 
 It is paid for, so it never runs on a schedule or a pull request. It runs at a release that changes what the site bundles, and by hand from Actions, "site round" (`.github/workflows/site-round.yml`). The site's replies use the author's personal key from its own secret, `SITE_TEST_ANTHROPIC_API_KEY`, never the live site's secret, and every spending limit of the copy is set to the cap (`--cap`, $1 unless told otherwise). The trainee and the grader run on the author's subscription, `CLAUDE_CODE_OAUTH_TOKEN`. Both secrets live in the `measure` environment.
 
 On this machine, from `site`, with `claude` signed in: `cd rounds; npm.cmd install; npx.cmd playwright install chromium; cd ..`, then `node rounds/run.mjs --cap 0.5`, with `SITE_TEST_ANTHROPIC_API_KEY` set in the terminal.
+
+**The testers.** The same script also trains as each tester in `rounds/testers/`: simulated trainees of kinds the tests do not have, such as one who argues well and mocks. A tester's round is not graded. Its session is kept whole and read afterwards, and only what holds up is proposed to the author (`rounds/testers/README.md`). The testers train with each release that changes what the site bundles, after the round above, and by hand when the "site round" is started with "Also run the tester rounds" ticked. Each may cost up to the cap; nothing in them can fail a release.
 
 ## Not built yet
 
