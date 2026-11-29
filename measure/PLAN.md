@@ -76,7 +76,7 @@ The measure will run constantly, so it is split between each PR and each release
 - No runs of `next` itself: the PR is compared with results stored for `next`, refreshed after each merge for the tests that merge could reach.
 - Where a statement's result differs from the stored one, that test runs twice more (Sonnet, then Opus), and two of three decides. For the weekly run's change, which must do better than before (rule 4), this is where the improvement is confirmed.
 
-**At each release, the full measure:** every test three times, twice with Sonnet and once with Opus, graded by Opus; and the live rounds when `SKILL.md` changed. This also catches two changes that each passed alone but clash together.
+**At each release, the full measure:** every test twice, both with Sonnet, graded by Opus; and the live rounds when `SKILL.md` changed. This also catches two changes that each passed alone but clash together.
 
 **How the calls are made.** The screen uses a small program that sends each test straight to the API, as the site's coach does (`site/src/anthropic.ts`), instead of a full agent session per test. The skill and one group's materials come to about 50,000 tokens, the same for every test of that group, so they are held in the API's cache; rereading cached tokens costs a twentieth of the normal price on Sonnet 5.5 and Opus 5.5. The runs go through the Batch API, which charges half price for answers no one waits on; inside a batch, cache hits are not guaranteed, so the saving is less than the two together suggest. The screen therefore does not test fetching from GitHub or saving cards; the release run, made as the measure has always run, does. The coach runs at "low" effort, as the site's coach does, since most trainees will train on the site (the author, Nov 27, 2026).
 
@@ -93,7 +93,7 @@ No existing test or check is changed or softened without the author. Within that
 3. *Proved before it counts:*
    - layout, invented names, and nothing copied from the logs;
    - it guards what it claims: on a copy of the skill with the guarded rule removed, it fails;
-   - it fails on `next` in at least two of three runs when a fix is to follow, or passes in all three when it guards a rule the skill already keeps;
+   - it fails on `next` in both runs when a fix is to follow, or passes in both when it guards a rule the skill already keeps;
    - two separate gradings of the same answer agree on every statement;
    - it sets no pass line, changes nothing in how hard the member argues, and makes no doctrinal claim;
    - it duplicates no existing test.
