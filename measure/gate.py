@@ -8,7 +8,8 @@ tiers and the checks are those of measure/PLAN.md, sections 2 and 3B. A model
 never decides a tier here: only the files and lines a change touches.
 
 Build step 2 runs this beside the author, to see whether it sorts as he would.
-It only reports, and always exits 0, so it never blocks a merge yet.
+It only reports, and exits 0, so it never blocks a merge yet. It exits 1 only when
+measure/checks.py gives no report on either commit, since nothing can then be compared.
 Standard library only.
 """
 import argparse
@@ -278,10 +279,28 @@ def script_report(rev, kjv):
             args = [sys.executable, os.path.join(tmp, "measure", "checks.py"), "--json"]
             if kjv and os.path.exists(kjv):
                 args += ["--kjv", kjv]
-            out = subprocess.run(args, cwd=tmp, capture_output=True, encoding="utf-8").stdout
+            # An older checks.py may not set its own output to UTF-8, so the child is told to.
+            env = {**os.environ, "PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8"}
+            run = subprocess.run(args, cwd=tmp, capture_output=True, encoding="utf-8", env=env)
         finally:
             git("worktree", "remove", "--force", tmp)
-    rows = json.loads(out) if out.strip() else []
+    return parse_report(rev, run)
+
+
+class ScriptChecksFailed(Exception):
+    """checks.py did not give a report, so before and after cannot be compared."""
+
+
+def parse_report(rev, run):
+    """The rows of one checks.py --json run. It exits 1 when a check fails, so its output decides."""
+    try:
+        rows = json.loads(run.stdout) if run.returncode in (0, 1) else None
+    except json.JSONDecodeError:
+        rows = None
+    if not isinstance(rows, list):
+        why = (run.stderr.strip().splitlines() or ["no output"])[-1]
+        raise ScriptChecksFailed(f"measure/checks.py --json on {rev[:8]} gave no report "
+                                 f"(exit {run.returncode}): {why}")
     found = set()
     for r in rows:
         if r["check"] == "saved-skills":
@@ -337,7 +356,11 @@ def main():
     check_added(base, head, files, holds)
     check_test_layout(head, files, holds)
     if not args.no_script_checks:
-        check_scripts(base, head, holds)
+        try:
+            check_scripts(base, head, holds)
+        except ScriptChecksFailed as e:
+            print(f"gate.py: {e}", file=sys.stderr)
+            return 1
 
     verdict = {
         "tier": tier,

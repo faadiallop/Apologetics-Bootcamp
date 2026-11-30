@@ -43,6 +43,35 @@ class Utf8(unittest.TestCase):
         self.assertEqual(out.returncode, 0, out.stderr.decode("utf-8", "replace"))
         self.assertEqual(json.loads(out.stdout.decode("utf-8"))["files"], 1)
 
+    def gate_on_checks(self, base_checks, head_checks):
+        """gate.py with its script checks, on a repo whose measure/checks.py is the given source."""
+        with tempfile.TemporaryDirectory() as repo:
+            git(repo, "init", "-q")
+            os.makedirs(os.path.join(repo, "measure"))
+            for i, source in enumerate((base_checks, head_checks)):
+                with open(os.path.join(repo, "measure", "checks.py"), "w", encoding="utf-8") as f:
+                    f.write(source)
+                git(repo, "add", ".")
+                git(repo, "commit", "-qm", f"commit {i}")
+            return subprocess.run([sys.executable, os.path.join(HERE, "gate.py"), "HEAD~1", "HEAD",
+                                   "--json"], capture_output=True, env={**NOT_UTF8, "GATE_REPO": repo})
+
+    def test_gate_reads_an_older_checks_py_that_prints_in_the_machines_code_page(self):
+        """The base commit's checks.py may not set its own output to UTF-8; gate.py must still read it."""
+        report = ('import json\nprint(json.dumps([{"check": "kjv", "status": "%s", "detail": "",'
+                  ' "items": ["Ἰησοῦς, José"]}], ensure_ascii=False))\n')
+        out = self.gate_on_checks(report % "PASS", report % "FAIL")
+        self.assertEqual(out.returncode, 0, out.stderr.decode("utf-8", "replace"))
+        holds = json.loads(out.stdout.decode("utf-8"))["holds"]
+        self.assertIn("script check kjv gives a new FAIL: Ἰησοῦς, José", holds)
+
+    def test_gate_fails_when_checks_py_gives_no_report(self):
+        """A child that crashes prints nothing; that must not read as a commit with no findings."""
+        report = 'import json\nprint(json.dumps([]))\n'
+        out = self.gate_on_checks(report, "raise SystemExit('checks.py broke')\n")
+        self.assertEqual(out.returncode, 1, out.stdout.decode("utf-8", "replace"))
+        self.assertIn("gave no report (exit 1): checks.py broke", out.stderr.decode("utf-8"))
+
     def test_no_script_leaves_the_encoding_to_the_machine(self):
         """text=True and json.load(sys.stdin) decode with the machine's code page."""
         found = []
