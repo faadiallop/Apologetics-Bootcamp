@@ -23,8 +23,13 @@ const TOOLS: Anthropic.Tool[] = [
           description:
             "The two sentences the trainee hears before the round: who he is talking to, the goal, about how many turns, and in a drill the tactic and what counts as a hit.",
         },
+        cut_in: {
+          type: "boolean",
+          description:
+            "True when the member may cut him off mid-answer: the steamroller drill, or a persona the group's material says may steamroll. The site then cuts him off for real when he talks on.",
+        },
       },
-      required: ["setup"],
+      required: ["setup", "cut_in"],
       additionalProperties: false,
     },
   },
@@ -98,10 +103,11 @@ export function makeModels(apiKey: string, groupId: string, record: Record): Mod
         for (const block of res.content) {
           if (block.type === "text") said.push(block.text);
           if (block.type !== "tool_use") continue;
-          const input = block.input as { setup?: string; card?: string };
+          const input = block.input as { setup?: string; cut_in?: boolean; card?: string };
           let content = "Unknown tool.";
           if (block.name === "start_round" && typeof input.setup === "string") {
             reply.startRound = input.setup;
+            reply.cutIn = input.cut_in === true;
             content = "The round has begun, and the member speaks next. Say nothing more in this turn.";
           } else if (block.name === "save_card" && typeof input.card === "string") {
             reply.card = input.card;

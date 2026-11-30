@@ -10,6 +10,9 @@
 // because the browser has not yet reported his speech when the wait ends. The coach's rule on
 // answers cut off (SKILL.md, "What speech recognition loses") covers that case.
 //
+// In a round whose member steamrolls, the page cuts him off once he has been speaking CUT_MS; scenarios
+// J to N check that.
+//
 // Free: no model or Worker is used. Run from site/rounds: node listening.mjs
 import { chromium } from "playwright";
 import { createServer } from "node:http";
@@ -90,6 +93,18 @@ const scenarios = [
   { name: "G. Silence first, then an answer", want: "Bowing down and serving",
     phrases: [S("Bowing down and serving", 9500, 11000)] },
   { name: "H. Microphone blocked", failWith: "not-allowed", want: "error not-allowed", phrases: [] },
+  // In a round whose member steamrolls, the page cuts him off once he has been speaking CUT_MS (5 s),
+  // and gives what he got out with the cut-in it says over him.
+  { name: "J. Cut-in round: a long answer is cut off at 5 s", cut: true, want: "CUT[Hold on, hold on…] Well the Gospels were written by…",
+    ok: (got) => /^CUT\[Hold on, hold on…\] Well the Gospels were written by/.test(got) && !got.endsWith("they all agree"),
+    phrases: [S("Well the Gospels were written by the apostles who walked with Jesus and they all agree", 500, 9000)] },
+  { name: "K. Cut-in round: a short answer is not cut", cut: true, want: "Can I finish this one point",
+    phrases: [S("Can I finish this one point", 500, 2500)] },
+  { name: "L. Cut-in round: time runs out in a pause, cut when he speaks again", cut: true, want: "CUT[Hold on, hold on…] Well the Gospels were written…",
+    ok: (got) => got.startsWith("CUT[Hold on, hold on…] Well the Gospels were written"),
+    phrases: [S("Well the Gospels were written", 500, 4500), S("by the apostles who walked with him", 6000, 9000)] },
+  { name: "M. Cut-in round: time runs out after he has finished", cut: true, want: "Well the Gospels were written by the apostles",
+    phrases: [S("Well the Gospels were written by the apostles", 500, 4800)] },
 ];
 
 const browser = await chromium.launch();
@@ -100,10 +115,10 @@ for (const sc of scenarios) {
   await page.addInitScript(fake(sc.phrases, sc));
   await page.goto(BASE);
   const t = Date.now();
-  const got = await page.evaluate(() => Promise.race([
-    listen().then((x) => x, (e) => "error " + e.message),
+  const got = await page.evaluate((cut) => Promise.race([
+    listen(cut ? CUT_MS : 0).then((x) => (x.cut ? `CUT[${x.cut}] ` : "") + x.text, (e) => "error " + e.message),
     new Promise((r) => setTimeout(() => r("TIMEOUT"), 30000)),
-  ]));
+  ]), Boolean(sc.cut));
   const secs = ((Date.now() - t) / 1000).toFixed(1);
   const ok = sc.ok ? sc.ok(got) : got === sc.want;
   if (!ok) failed++;
@@ -126,6 +141,39 @@ for (const sc of scenarios) {
   const ok = got.settled === "pending" && /Paused/.test(got.mode);
   if (!ok) failed++;
   console.log(`${ok ? "PASS" : "FAIL"}  I. Pause tapped mid-answer: nothing sent, waits  ${JSON.stringify(got)}`);
+  await page.close();
+}
+// The whole turn in a cut-in round: the page cuts him off, says the cut-in at once, and sends what he
+// got out with it; the site's stand-in here answers as the member would.
+{
+  const page = await browser.newPage();
+  await page.addInitScript(fake([S("Well the Gospels were written by the apostles who walked with Jesus", 500, 9000)], {}));
+  await page.addInitScript(() => {
+    window.__said = [];
+    const fakeVoice = { speak: (u) => { window.__said.push(u.text); setTimeout(() => { u.onstart && u.onstart(); u.onend && u.onend(); }, 20); }, cancel() {}, getVoices: () => [] };
+    Object.defineProperty(window, "speechSynthesis", { value: fakeVoice });
+  });
+  const sent = [];
+  await page.route("**/api/turn", (route) => {
+    const body = JSON.parse(route.request().postData());
+    sent.push(body);
+    const reply = sent.length === 1 ? "The Injil was lost." : "And Mark's ending was added!";
+    return route.fulfill({ contentType: "application/json", body: JSON.stringify({ session_id: "s", reply, cut_in: true }) });
+  });
+  await page.goto(BASE);
+  const said = await page.evaluate(async () => {
+    group = "islam";
+    const mine = ++run;
+    converse("Ready.", mine);
+    while (window.__said.filter((x) => x.includes("Mark")).length === 0) await new Promise((r) => setTimeout(r, 100));
+    run++;
+    return window.__said;
+  });
+  const cutTurn = sent[1] || {};
+  const ok = cutTurn.cut === "Hold on, hold on…" && /^Well the Gospels were written/.test(cutTurn.text)
+    && said.indexOf("Hold on, hold on…") >= 0 && said.indexOf("Hold on, hold on…") < said.findIndex((x) => x.includes("Mark"));
+  if (!ok) failed++;
+  console.log(`${ok ? "PASS" : "FAIL"}  N. Cut-in round, whole turn: says the cut-in, then sends it  sent ${JSON.stringify(cutTurn)}; said ${JSON.stringify(said)}`);
   await page.close();
 }
 await browser.close();

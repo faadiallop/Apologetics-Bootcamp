@@ -11,6 +11,8 @@ export interface SessionState {
   lines: Line[];
   /** Index in `lines` of the coach's setup for the round in progress, or null between rounds. */
   roundStart: number | null;
+  /** True while a round is on whose member may cut the trainee off mid-answer, as a steamroller does. */
+  cutIn?: boolean;
 }
 
 export type RouteName = "member" | "member-leaving" | "member-closing" | "close" | "hint";

@@ -196,6 +196,7 @@ let mode = "idle";            // idle | thinking | speaking | listening | waitin
 let micOn = true;             // false while the trainee has paused listening
 let whenMicOn = null;         // set while it is his turn and listening is paused
 let recognition = null;
+let cutIn = false;            // true while a round is on whose member may cut him off mid-answer
 let lastWord = 0, wordPush = 0, wordsReported = false;
 
 /* ---------- the visualizer ---------- */
@@ -372,11 +373,28 @@ function say(text) {
 // browser supports; continuous listening is unreliable on Android and iPhone.
 const MORE_MS = 2000;
 
-function listen() {
+// In a round whose member steamrolls, the member cuts him off once he has been speaking this long, as a
+// steamroller cuts in after a sentence or so. A short answer, such as "Can I finish this one point?",
+// ends before it. When the page cuts him off it says one of these at once, over him, in the member's
+// voice; the member's reply then carries on from it.
+const CUT_MS = 5000;
+const CUT_INS = ["Hold on, hold on…", "No, no, wait…", "Wait, wait, listen…"];
+let cutsSaid = 0;
+
+// His answer, as { text, cut }: cut is the words said over him when the page cut him off, or null.
+// With cutAfter set, the page cuts him off once he has been speaking that long, counted from his first word.
+function listen(cutAfter = 0) {
   return new Promise((resolve, reject) => {
     const pieces = [];
+    // speaking: the current listen has heard him start; due: his time is up, but he was quiet then.
+    let cutTimer = null, cutting = false, due = false, speaking = false;
+    const cut = () => {
+      if (!speaking) { due = true; return; }   // a steamroller cuts in on words, not on a pause
+      if (recognition && mode === "listening") { cutting = true; recognition.stop(); }
+    };
+    const done = (cut) => { clearTimeout(cutTimer); resolve({ text: pieces.join(" "), cut }); };
     // While listening is paused, the coach waits for the trainee to resume it; what was half heard is dropped.
-    const paused = () => { setMode("waiting"); whenMicOn = () => listen().then(resolve, reject); };
+    const paused = () => { setMode("waiting"); whenMicOn = () => listen(cutAfter).then(resolve, reject); };
     const hear = () => {
       if (!micOn) return paused();
       setMode("listening");
@@ -385,21 +403,30 @@ function listen() {
       r.interimResults = false;
       r.continuous = false;
       let heard = "", failed = null, more = null;
+      speaking = false;
       // Once he has said something, this listen only waits for more: if he starts speaking, it waits for him.
       // The wait ends with stop(), not abort(), so words he has begun by then are kept: the browser
       // reports speech a moment after it starts, and some browsers may never report it.
-      if (pieces.length) {
-        more = setTimeout(() => r.stop(), MORE_MS);
-        r.onspeechstart = () => clearTimeout(more);
-      }
+      if (pieces.length) more = setTimeout(() => r.stop(), MORE_MS);
+      r.onspeechstart = () => {
+        clearTimeout(more);
+        speaking = true;
+        // His first word starts the clock for cutting him off; it runs on through his pauses, and if
+        // it runs out in one, he is cut off as soon as he speaks again.
+        if (cutAfter && !cutTimer) cutTimer = setTimeout(cut, cutAfter);
+        if (due) cut();
+      };
       r.onresult = (e) => { heard = [...e.results].map((x) => x[0].transcript).join(" ").trim(); };
       r.onerror = (e) => { if (e.error !== "no-speech" && e.error !== "aborted") failed = e.error; };
       r.onend = () => {
         clearTimeout(more);
-        if (!micOn && mode === "listening") return paused();
-        if (mode !== "listening") return resolve(null);
-        if (heard) { pieces.push(heard); return hear(); }
-        if (pieces.length) return resolve(pieces.join(" "));   // quiet for long enough: he has finished
+        if (!micOn && mode === "listening") { clearTimeout(cutTimer); cutTimer = null; return paused(); }
+        if (mode !== "listening") { clearTimeout(cutTimer); return resolve(null); }
+        if (heard) pieces.push(heard);
+        if (cutting && pieces.length) return done(CUT_INS[cutsSaid++ % CUT_INS.length]);   // the member cuts in here
+        cutting = false;
+        if (heard) return hear();
+        if (pieces.length) return done(null);   // quiet for long enough: he has finished
         if (failed) return reject(new Error(failed));
         hear();   // silence before he has said anything: keep listening
       };
@@ -439,14 +466,14 @@ addEventListener("keydown", (e) => {
 });
 
 /* ---------- the conversation ---------- */
-async function send(text) {
+async function send(text, cut = null) {
   setMode("thinking");
   let res;
   try {
     res = await fetch("/api/turn", {
       method: "POST",
       headers: { authorization: "Bearer " + token, "content-type": "application/json" },
-      body: JSON.stringify({ session_id: session, group, text: text.slice(0, 1500) }),
+      body: JSON.stringify({ session_id: session, group, text: text.slice(0, 1500), ...(cut ? { cut } : {}) }),
     });
   } catch {
     return { say: "I couldn't reach the site. Check your connection.", stop: false };
@@ -455,7 +482,8 @@ async function send(text) {
   if (res.status === 401) { askForToken("Your invite code is no longer accepted. Ask the person who invited you for a new one."); return { say: "", stop: true, signedOut: true }; }
   if (!res.ok) return { say: data.error || "Something went wrong.", stop: [404, 410, 429, 503].includes(res.status), reason: data.reason };
   session = data.session_id;
-  keepSession(group, session, data.reply);
+  cutIn = data.cut_in === true;
+  keepSession(group, session, data.reply, cutIn);
   return { say: data.reply, warn: data.warning, stop: false };
 }
 
@@ -467,15 +495,16 @@ async function send(text) {
 const SESSIONS = "sessions";
 const KEEP_MS = 13 * 86_400_000;   // the site clears a conversation after 14 days unused
 const keptSessions = () => { try { return JSON.parse(localStorage.getItem(SESSIONS)) || {}; } catch { return {}; } };
-function keepSession(g, id, last) { localStorage.setItem(SESSIONS, JSON.stringify({ ...keptSessions(), [g]: { id, last, at: Date.now() } })); }
+function keepSession(g, id, last, cuts) { localStorage.setItem(SESSIONS, JSON.stringify({ ...keptSessions(), [g]: { id, last, at: Date.now(), cuts } })); }
 function dropSession(g) { const all = keptSessions(); delete all[g]; localStorage.setItem(SESSIONS, JSON.stringify(all)); }
 function keptSession(g) { const s = keptSessions()[g]; return s && s.id && Date.now() - s.at < KEEP_MS ? s : null; }
 
-// His next words, or null when the training has stopped. A microphone that fails stops it, with the reason.
+// His next words, as listen() gives them, or null when the training has stopped. A microphone that
+// fails stops it, with the reason.
 async function nextWords(current) {
   try {
-    const text = await listen();
-    return current() ? text : null;
+    const heard = await listen(cutIn ? CUT_MS : 0);
+    return current() && heard ? heard : null;
   } catch (error) {
     const blocked = error.message === "not-allowed" || error.message === "service-not-allowed";
     await say(blocked
@@ -490,13 +519,20 @@ async function nextWords(current) {
 // again starts by saying the coach's last words and listening, with nothing sent.
 async function converse(first, mine, again) {
   const current = () => mine === run;
-  let text = first;
+  let heard = { text: first, cut: null };
   if (again) {
     await say(again);
-    if (!current() || (text = await nextWords(current)) === null) return;
+    if (!current() || (heard = await nextWords(current)) === null) return;
   }
   for (;;) {
-    const answer = await send(text);
+    // When the page cut him off, it says the cut-in at once, while the member's reply is fetched.
+    const asked = send(heard.text, heard.cut);
+    if (heard.cut) {
+      await say(heard.cut);
+      if (!current()) return;
+      setMode("thinking");
+    }
+    const answer = await asked;
     if (!current() || answer.signedOut) return;
     if (answer.say) await say(answer.say);
     if (!current()) return;
@@ -506,7 +542,7 @@ async function converse(first, mine, again) {
       await say(answer.warn);
       if (!current()) return;
     }
-    if ((text = await nextWords(current)) === null) return;
+    if ((heard = await nextWords(current)) === null) return;
   }
 }
 
@@ -541,6 +577,7 @@ function finish(reason, said) {
   // A session that has reached its limit, or that the site no longer has, is not picked up again.
   if (reason === "session" || reason === "expired") dropSession(group);
   session = null;
+  cutIn = false;
   if (stopSpeaking) stopSpeaking();
   if (recognition) recognition.abort();
   setMode("idle");
@@ -637,6 +674,7 @@ async function begin(row) {
   const mine = ++run;
   const kept = keptSession(group);
   session = kept ? kept.id : null;
+  cutIn = Boolean(kept && kept.cuts);
   $("why").hidden = true;
   $("training-on").textContent = row.textContent.trim();
   // This must happen inside the tap, or some browsers refuse to speak later.

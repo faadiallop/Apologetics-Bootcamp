@@ -29,6 +29,10 @@ What the coach had left to say when he was cut short is not spoken again; the tr
 
 The browser stops listening at the trainee's first short pause. So that a breath mid-answer does not send half of it, the page goes on listening for two more seconds after each piece he says, and sends the answer only once he has been quiet that long (`MORE_MS` in `public/index.html`). Each listen is a single one, which every browser supports; continuous listening is unreliable on Android and iPhone.
 
+## Being cut off
+
+In the steamroller drill, and in any round whose member the group's material says may steamroll, the member cuts in for real. The coach marks such a round when it starts it (`cut_in` on `start_round`), and the site tells the page while the round lasts. Once the trainee has been speaking five seconds in one answer (`CUT_MS` in `public/index.html`), counted from his first word and on through his pauses, the page stops listening, says a short cut-in at once in the member's voice ("Hold on, hold on…"), and sends what he got out. A short answer, such as "Can I finish this one point?", ends before then. If the five seconds run out while he is pausing, he is cut off when he speaks again. The site tells the router and the member that he was cut off, which counts as one interruption, and the member's line carries on from the cut-in.
+
 ## When training ends
 
 The coach never ends a training on its own; it goes on, round after round, until one of these stops it:
@@ -107,7 +111,7 @@ The Worker's logs are kept by Cloudflare (`observability` in `wrangler.jsonc`). 
 - `npm.cmd run typecheck`
 - `npm.cmd test` (limits, prices, invite codes, and who speaks when; no model is called)
 - `npm.cmd run check-bundle` (builds the Worker without deploying it)
-- `cd rounds; node listening.mjs` (the page's listening in a real browser, with a stand-in for its speech recognition: an answer said with pauses is sent whole, and one ended by a long pause is sent then; free)
+- `cd rounds; node listening.mjs` (the page's listening in a real browser, with a stand-in for its speech recognition: an answer said with pauses is sent whole, one ended by a long pause is sent then, and in a cut-in round a long answer is cut off; free)
 
 ## Train on it as a trainee would
 

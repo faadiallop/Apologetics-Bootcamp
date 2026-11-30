@@ -8,6 +8,8 @@ export interface CoachReply {
   text: string;
   /** Set when the coach handed a round to the member: the setup the trainee hears. */
   startRound?: string;
+  /** Set with startRound when the member may cut the trainee off mid-answer. */
+  cutIn?: boolean;
   /** Set when the coach saved the trainee's card. */
   card?: string;
   refused?: boolean;
@@ -100,9 +102,11 @@ async function coachSpeaks(session: Session, models: Models, card: string | null
     const setup = coach.startRound.trim();
     session.lines.push({ speaker: "coach", text: setup });
     session.roundStart = session.lines.length - 1;
+    session.cutIn = coach.cutIn === true;
     const opening = await memberOpens(session, models);
     if (opening === null) {
       session.roundStart = null;
+      session.cutIn = false;
       session.lines.pop();
       return { reply: [...said, setup].join("\n\n"), card: coach.card };
     }
@@ -112,16 +116,36 @@ async function coachSpeaks(session: Session, models: Models, card: string | null
   return { reply: said.join("\n\n") || REFUSED, card: coach.card };
 }
 
+/** The words the page may say over him when it cuts him off: short, and nothing else. */
+const CUT_IN = /^[\w ,'’…!.-]{1,40}$/;
+
+/** True when the page should cut him off if he talks on in his next answer. */
+export const cutsIn = (session: Session) => session.roundStart !== null && session.cutIn === true;
+
+/**
+ * One turn. `cut` is what the page said over him when it cut him off mid-answer, in the member's
+ * voice; it counts only in a round whose member may cut in.
+ */
 export async function takeTurn(
   session: Session,
   text: string,
   models: Models,
   card: string | null,
+  cut?: string,
 ): Promise<TurnResult> {
+  const cutOff = typeof cut === "string" && CUT_IN.test(cut.trim()) && cutsIn(session) ? cut.trim() : null;
   session.lines.push({ speaker: "trainee", text });
   const trainee = session.lines[session.lines.length - 1];
 
   if (session.roundStart === null) return coachSpeaks(session, models, card);
+
+  if (cutOff)
+    trainee.text += note(
+      `the member cut him off here, mid-answer, and said over him "${cutOff}". That counts as one interruption. ` +
+        "The member's line carries on from those words: it does not open with another cut-in.",
+    );
+  // What the member said over him begins the member's line, so the round reads as it was heard.
+  const withCut = (line: string) => (cutOff ? `${cutOff} ${line}` : line);
 
   const route = parseRoute(await models.router(roundTranscript(session), card));
 
@@ -141,13 +165,14 @@ export async function takeTurn(
         `"${line}". Step out as coach now, coach the round as after any round, and save his card.`,
     );
     session.roundStart = null;
+    session.cutIn = false;
     const coach = await models.coach(messagesFor(session));
-    session.lines.push({ speaker: "member", text: line });
+    session.lines.push({ speaker: "member", text: withCut(line) });
     if (coach.refused) return { reply: line, route };
     session.lines.push({ speaker: "coach", text: coach.text.trim() });
     return { reply: `${line}\n\n${coach.text.trim()}`, card: coach.card, route };
   }
 
-  session.lines.push({ speaker: "member", text: line });
+  session.lines.push({ speaker: "member", text: withCut(line) });
   return { reply: line, route };
 }

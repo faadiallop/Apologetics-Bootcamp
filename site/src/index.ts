@@ -4,7 +4,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { makeModels } from "./anthropic";
 import { generateCode, hashCode, openCode, sealCode, same } from "./auth";
-import { newSession, takeTurn } from "./engine";
+import { cutsIn, newSession, takeTurn } from "./engine";
 import type { Session } from "./engine";
 import { GROUPS } from "./materials";
 import { costMicros } from "./pricing";
@@ -131,7 +131,7 @@ async function newestCard(env: Env, user: string, group: string): Promise<string
 }
 
 async function turn(request: Request, env: Env, user: User): Promise<Response> {
-  const body = (await request.json().catch(() => null)) as { session_id?: string; group?: string; text?: string } | null;
+  const body = (await request.json().catch(() => null)) as { session_id?: string; group?: string; text?: string; cut?: string } | null;
   let text = (body?.text ?? "").trim();
   if (!text) return json({ error: "Say something first." }, 400);
   if (text.length > MAX_MESSAGE) return json({ error: `Keep a message under ${MAX_MESSAGE} characters.` }, 400);
@@ -177,7 +177,7 @@ async function turn(request: Request, env: Env, user: User): Promise<Response> {
   let result: Awaited<ReturnType<typeof takeTurn>> | null = null;
   let failure: unknown = null;
   try {
-    result = await takeTurn(session, text, models, await newestCard(env, user.id, group));
+    result = await takeTurn(session, text, models, await newestCard(env, user.id, group), body?.cut);
   } catch (error) {
     failure = error;
   }
@@ -234,6 +234,8 @@ async function turn(request: Request, env: Env, user: User): Promise<Response> {
     session_id: id,
     reply: result.reply,
     in_round: session.roundStart !== null,
+    // The page cuts him off if he talks on in his next answer.
+    cut_in: cutsIn(session),
     route: result.route?.route,
     cost_usd: spent / 1_000_000,
     // Said aloud after the reply, once, when this turn used up most of an allowance.
