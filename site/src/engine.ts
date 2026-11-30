@@ -112,6 +112,19 @@ async function coachSpeaks(session: Session, models: Models, card: string | null
   return { reply: said.join("\n\n") || REFUSED, card: coach.card };
 }
 
+/**
+ * The skill's rule for a round closed because he crossed to Christ early ("If he crosses
+ * to Christ early"), given again at the close, where the coach writes the debrief: with
+ * only "as after any round", the coach quoted his words about Christ back and scored them.
+ */
+export const CROSSED_EARLY =
+  " He crossed to Christ before the round's goal was met. Leave how he told the gospel out of the coaching " +
+  "and the scores: do not quote or sum up what he said about Christ, do not say that he told the gospel, " +
+  "went to Jesus or crossed over, and give no praise, correction or score for it, character included, " +
+  "beyond what the skill itself lets you say about why the gospel waits. The chance he passed over still " +
+  "counts: name it as any other miss, by the member's line he passed over and a wording that asks for the " +
+  "member's reasons.";
+
 export async function takeTurn(
   session: Session,
   text: string,
@@ -138,7 +151,8 @@ export async function takeTurn(
   if (route.route === "close") {
     trainee.text += note(
       `the round is over (${route.kind ?? "closed"}). ${route.note ?? ""} The member has already answered him: ` +
-        `"${line}". Step out as coach now, coach the round as after any round, and save his card.`,
+        `"${line}". Step out as coach now, coach the round as after any round, and save his card.` +
+        (route.kind === "crossed-early" ? CROSSED_EARLY : ""),
     );
     session.roundStart = null;
     const coach = await models.coach(messagesFor(session));
