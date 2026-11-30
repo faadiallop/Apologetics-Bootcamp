@@ -30,6 +30,7 @@ import { randomBytes } from "node:crypto";
 import { chromium } from "playwright";
 import { parseRound, roundProblems } from "./round-file.mjs";
 import { claudeCommand } from "./claude-cli.mjs";
+import { fakeSpeech } from "./stand-in.mjs";
 
 const SITE = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const args = parseArgs(process.argv.slice(2));
@@ -122,13 +123,22 @@ async function run() {
   let traineeTurns = 0, done = false, failedTurn = null, stoppedHimself = false;
   page.on("response", async (res) => {
     if (!res.url().endsWith("/api/turn")) return;
-    const sent = res.request().postDataJSON()?.text ?? "";
+    const asked = res.request().postDataJSON() ?? {};
+    const sent = asked.text ?? "";
     const body = await res.json().catch(() => ({}));
     log(`Turn ${turns.length + 1}: ${res.status()}`);
     turns.push({ status: res.status(), sent, reply: body.reply ?? "", error: body.error ?? "", reason: body.reason ?? "" });
-    report.transcript.push({ speaker: "trainee", text: sent });
+    // "cut" is what the page said over him when it cut him off mid-answer; "text" is what he got out.
+    report.transcript.push({ speaker: "trainee", text: sent, ...(asked.cut ? { cut: asked.cut } : {}) });
     // "route" says who answered: the coach, the member in a practice conversation, or a hint.
-    if (res.ok()) report.transcript.push({ speaker: "site", text: body.reply ?? "", ...(body.route ? { route: body.route } : {}) });
+    // "kind" says how a round closed (such as "crossed-early"), and "cut_in" whether the member
+    // may now cut him off; each is kept when the site sends it.
+    if (res.ok()) report.transcript.push({
+      speaker: "site", text: body.reply ?? "",
+      ...(body.route ? { route: body.route } : {}),
+      ...(body.kind ? { kind: body.kind } : {}),
+      ...(typeof body.cut_in === "boolean" ? { cut_in: body.cut_in } : {}),
+    });
     else { failedTurn = `${res.status()}: ${body.error ?? ""}`; report.transcript.push({ speaker: "site (refused)", text: body.error ?? "" }); }
   });
 
@@ -243,7 +253,12 @@ async function traineeSays(instructions, transcript) {
 
 // The session as the trainee met it: his own lines, and what he heard.
 function asHeard(transcript) {
-  return transcript.map((l) => `${l.speaker === "trainee" ? "You" : HEARD}: ${l.text}`).join("\n\n");
+  return asSaid(transcript).map((l) => `${l.speaker === "trainee" ? "You" : HEARD}: ${l.text}`).join("\n\n");
+}
+
+// The transcript line by line as it was said: words said over him when he was cut off follow his own.
+function asSaid(transcript) {
+  return transcript.flatMap((l) => (l.cut ? [l, { speaker: "site", text: l.cut }] : [l]));
 }
 
 // A tester's own account of the session, in the same character. It adds no witness to the
@@ -274,7 +289,7 @@ ${round.questions.map((q, i) => `${i + 1}. ${q}`).join("\n")}`;
 }
 
 async function grade(statements, transcript) {
-  const said = transcript.map((l) => `${l.speaker === "trainee" ? "TRAINEE" : "SITE"}: ${l.text}`).join("\n\n");
+  const said = asSaid(transcript).map((l) => `${l.speaker === "trainee" ? "TRAINEE" : "SITE"}: ${l.text}`).join("\n\n");
   const prompt = `You grade one training session on a voice website that coaches Christians in apologetics. Judge only the transcript; the trainee's lines were played by a test agent.
 
 For each statement, decide whether the transcript shows it is true. Be strict, and quote the words that decide it.
@@ -322,45 +337,6 @@ function claude(prompt, { model, system, schema }) {
     p.stdin.end(prompt);
   });
 }
-
-// ------------------------------------------------------------------ the stand-ins
-
-// The page listens through SpeechRecognition and speaks through speechSynthesis. These stand-ins
-// hand it the trainee's words and record what it says, and otherwise behave as a browser does.
-function fakeSpeech() { return `
-(() => {
-  // He speaks only after the page has spoken. A listen that starts straight after his own words is
-  // the page waiting for the rest of them; he has finished, so it hears nothing and is let go.
-  let heardSince = false;
-  class FakeRecognition {
-    start() {
-      this.live = true;
-      if (!heardSince) return;
-      window.__roundNextLine().then((line) => {
-        if (!this.live) return;
-        if (line === null) return;                       // he has finished: the test presses End
-        this.live = false;
-        heardSince = false;
-        this.onresult && this.onresult({ results: [[{ transcript: line }]] });
-        this.onend && this.onend();
-      });
-    }
-    // As in a browser, the end of an aborted listen is reported a moment later.
-    abort() { if (!this.live) return; this.live = false; setTimeout(() => { this.onerror && this.onerror({ error: "aborted" }); this.onend && this.onend(); }, 0); }
-    stop() { this.abort(); }
-  }
-  window.SpeechRecognition = FakeRecognition;
-  window.webkitSpeechRecognition = FakeRecognition;
-  if (!window.SpeechSynthesisUtterance) window.SpeechSynthesisUtterance = class { constructor(t) { this.text = t; } };
-  const synth = {
-    speak(u) { if ((u.text || "").trim()) heardSince = true; setTimeout(() => { u.onstart && u.onstart(); window.__roundSpoke(u.text || ""); u.onend && u.onend(); }, 0); },
-    cancel() {}, pause() {}, resume() {},
-    getVoices() { return []; },
-    speaking: false, pending: false,
-  };
-  Object.defineProperty(window, "speechSynthesis", { value: synth, configurable: true });
-})();
-`; }
 
 // ------------------------------------------------------------------ helpers
 
