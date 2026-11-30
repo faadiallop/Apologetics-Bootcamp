@@ -52,20 +52,20 @@ When he picks the same group again, he carries on in the same session: the page 
 
 ## Limits
 
-Set in `wrangler.jsonc` under `vars`, in US dollars. The monthly limits are sized for $20 a month and five invited trainees. The daily limits are sized so that a trainee can finish one whole session, all 40 turns, in a day: the sessions measured on the live site put that at $0.35 to $1.00. Most of that range is the coach reading the materials afresh, about $0.15 each time more than five minutes pass between its turns, as they do during a long practice conversation.
+Set in `wrangler.jsonc` under `vars`, in US dollars. They are sized so that each of five invited trainees can finish one whole session, all 40 turns, every day. The coach's calls on the live site (Nov 27 to 30, 2026) put a whole session at about $0.52: $0.15 to $0.17 for the first turn, when the coach reads the materials, then about $0.01 a turn. Each time more than five minutes pass between turns, as they may during a long practice conversation, the coach reads the materials afresh, for about $0.15 more. So the daily allowance covers a session with up to four such breaks, and the monthly one a session every day of a 31-day month, with one break each (about $0.67 a day).
 
 | Limit | Value |
 | --- | --- |
 | One trainee, a day | $1.25 |
-| One trainee, a month | $3.50 |
+| One trainee, a month | $21 |
 | The whole site, a day | $4.00 |
-| The whole site, a month | $20 |
+| The whole site, a month | $105 |
 | One session | 40 turns |
 | Messages a minute | 6 |
 
 When a turn takes a person past four fifths of an allowance (the day's, the month's, or the session's 40 turns), the coach's voice tells him so, once. While training, a note under the bars stays up after that. When a limit is reached, see [When training ends](#when-training-ends).
 
-Once the site has spent $16 in a month, the daily budget shrinks to what is left divided by the days left. The site's key is the author's personal one, so the only backstop behind these limits is whatever limit that account has.
+Once the site has spent $84 in a month, the daily budget shrinks to what is left divided by the days left. The site's key is the author's personal one, so the only backstop behind these limits is whatever limit that account has.
 
 ## Set up, once
 
