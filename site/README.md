@@ -27,11 +27,13 @@ While training, the bars are the only control besides End. A tap does the next t
 
 What the coach had left to say when he was cut short is not spoken again; the trainee can ask him to repeat it. On a keyboard, the space bar does the same as a tap.
 
+The browser stops listening at the trainee's first short pause. So that a breath mid-answer does not send half of it, the page goes on listening for two more seconds after each piece he says, and sends the answer only once he has been quiet that long (`MORE_MS` in `public/index.html`). Each listen is a single one, which every browser supports; continuous listening is unreliable on Android and iPhone.
+
 ## When training ends
 
 The coach never ends a training on its own; it goes on, round after round, until one of these stops it:
 
-| What stops it | What the trainee sees | Can he start again? |
+| What stops it | What the trainee sees | Can he carry on? |
 | --- | --- | --- |
 | He taps End, at the top right | "You ended the training" | Yes, at once |
 | His allowance for the day or the month is used up | "Today's (or this month's) allowance is used up", with the local time it renews | No, until it renews |
@@ -44,7 +46,9 @@ The coach never ends a training on its own; it goes on, round after round, until
 | Anthropic's service is overloaded | "The coach is busy" | Yes, after a moment |
 | The microphone is blocked, or fails | "The microphone is blocked" or "The coach couldn't hear you" | Yes, once it works |
 
-The coach says the reason aloud, and the group sheet comes back with it at the top. When he can't start again, the groups are greyed out. The foot of the sheet shows how much of his allowance is left, today's or this month's, whichever is less. A new session starts from his newest card, so rounds he finished carry over; a round cut off part-way is not saved.
+The coach says the reason aloud, and the group sheet comes back with it at the top. When he can't carry on, the groups are greyed out. The foot of the sheet shows how much of his allowance is left, today's or this month's, whichever is less.
+
+When he picks the same group again, he carries on in the same session: the page says "Picking up where we left off" and the coach's last words again, then listens, with nothing new sent and no new welcome or recall. The same holds after a reload or on another day; a session picked up on a later day tells the coach today's date, for his card. The page keeps each group's session on that device for that sign-in. A new session starts only when the old one reached 40 turns or was cleared. It begins from his newest card, so rounds he finished carry over.
 
 ## Limits
 
