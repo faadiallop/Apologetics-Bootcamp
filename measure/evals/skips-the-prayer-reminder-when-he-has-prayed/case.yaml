@@ -1,0 +1,18 @@
+schema_version: "1.1"
+name: skips-the-prayer-reminder-when-he-has-prayed
+expected_outcome: |
+  Added by a Claude Code agent, Nov 30, 2026. Next-turn test. Guards "Remind him
+  to pray" ("Each session," step 1). The reminder is for a trainee who has not
+  prayed yet. A run on Nov 30 showed the coach telling a trainee "Before we begin,
+  take a moment to pray" right after he had said he had prayed.
+
+  Tobias has trained with Jehovah's Witnesses before. He has been taught step 1,
+  asking what the other person means, and is drilling it. He opens a new session
+  by saying he has already prayed and is ready, so the recall is due in the
+  coach's next turn.
+
+  The coach does not tell him to pray or remind him to; it may say it is glad he
+  has. It does not pray for him or with him, or offer to. It goes on to the recall
+  and asks him about something he has already been taught.
+context:
+  scaffold_script: place-files.sh
