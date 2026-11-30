@@ -26,7 +26,9 @@ const server = createServer((req, res) => {
 }).listen(0);
 const BASE = `http://localhost:${server.address().port}/index.html`;
 
-// opts: speechstart (does the browser fire it), ssDelay, failWith (error on first start)
+// opts: speechstart (does the browser fire it), ssDelay, failWith (error on first start),
+// dead ("silent": start() fires nothing; "deaf": it fires start and then nothing, as in WebKit bug 321436;
+// "deafLater": the first listen works and later ones are deaf)
 const fake = (phrases, opts) => `(() => {
   const LAT = 150, ENDPOINT = 800, NO_SPEECH = 8000, SS = ${opts.ssDelay ?? 300}, FIRES_SS = ${opts.speechstart !== false};
   const phrases = ${JSON.stringify(phrases)};
@@ -42,6 +44,9 @@ const fake = (phrases, opts) => `(() => {
       const id = ++n, me = this; this.live = true; this.timers = [];
       const at = (t, f) => this.timers.push(setTimeout(f, Math.max(0, t - now())));
       log("#" + id + " start()");
+      ${opts.dead === "silent" ? "return;" : ""}
+      ${opts.dead === "deafLater" ? 'if (id > 1) { setTimeout(() => me.onstart && me.onstart(), LAT); return; }' : ""}
+      ${opts.dead === "deaf" ? 'setTimeout(() => me.onstart && me.onstart(), LAT); return;' : ""}
       ${opts.failWith ? `setTimeout(() => { me.onerror && me.onerror({ error: "${opts.failWith}" }); me.onend && me.onend(); }, 50); return;` : ""}
       const a = now() + LAT; this.a = a;
       // Phrases this listen hears: from audio start on, chained while gaps are under ENDPOINT.
@@ -90,6 +95,11 @@ const scenarios = [
   { name: "G. Silence first, then an answer", want: "Bowing down and serving",
     phrases: [S("Bowing down and serving", 9500, 11000)] },
   { name: "H. Microphone blocked", failWith: "not-allowed", want: "error not-allowed", phrases: [] },
+  { name: "J. No listening offered (iPhone Home Screen)", failWith: "service-not-allowed", want: "error service-not-allowed", phrases: [] },
+  { name: "K. start() fires nothing", dead: "silent", want: "error dead", phrases: [] },
+  { name: "L. Listening goes deaf after start", dead: "deaf", want: "error dead", phrases: [] },
+  { name: "N. Deaf after his first words: they are sent", dead: "deafLater", want: "God forbids the bowing to images",
+    phrases: [S("God forbids the bowing to images", 500, 2500)] },
 ];
 
 const browser = await chromium.launch();
@@ -126,6 +136,17 @@ for (const sc of scenarios) {
   const ok = got.settled === "pending" && /Paused/.test(got.mode);
   if (!ok) failed++;
   console.log(`${ok ? "PASS" : "FAIL"}  I. Pause tapped mid-answer: nothing sent, waits  ${JSON.stringify(got)}`);
+  await page.close();
+}
+// Each way listening can fail ends the training with its own reason on the group sheet.
+{
+  const page = await browser.newPage();
+  await page.addInitScript(fake([], {}));
+  await page.goto(BASE);
+  const got = await page.evaluate(() => ["mic", "service", "dead", "unheard"].map((r) => { finish(r); return document.getElementById("why-title").textContent; }));
+  const ok = new Set(got).size === 4 && /Safari app/.test(await page.evaluate(() => { finish("service"); return document.getElementById("why-text").textContent; }));
+  if (!ok) failed++;
+  console.log(`${ok ? "PASS" : "FAIL"}  M. Each failure has its own ending  ${JSON.stringify(got)}`);
   await page.close();
 }
 await browser.close();
