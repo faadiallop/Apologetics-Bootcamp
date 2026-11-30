@@ -37,6 +37,21 @@ jobs:
           key: kjv-f627b3c2
       # saved-skills is skipped here: CI has no saved copies of the skills.
       - run: python3 measure/checks.py
+      - name: The scripts' own tests (measure/test_*.py)
+        run: python3 -m unittest discover -s measure -p 'test_*.py' -v
+
+  # The workflows themselves, since the release's can only run for real from main.
+  workflows:
+    name: Workflows (actionlint)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || '' }}
+          persist-credentials: false
+      - name: Check the workflows
+        run: docker run --rm -v "$PWD:/repo" -w /repo rhysd/actionlint:1.7.7 -color
 
   site-checks:
     name: Site checks (typecheck, tests, bundle)
