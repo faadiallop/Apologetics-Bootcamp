@@ -9,6 +9,8 @@
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Boot Camp">
 <style>
   :root { --blue: #04356A; --white: #fff; --grey: #5A6F88; --line: #E3E9F1; --mist: #F1F5FA; --warm: #FDF1EE; --red: #B42318; --amber: #C77700; --fade: 2.4s; }
   * { box-sizing: border-box; }
@@ -265,9 +267,33 @@ function setMode(next) {
 }
 
 /* ---------- speaking ---------- */
+// The coach speaks with the best voice the browser gives free of charge. Best first:
+//  1. Edge's newest natural voices, Andrew and Brian, then Ava and Emma (Edge on any system);
+//  2. Edge's other natural voices, and any voice named neural;
+//  3. Apple's Premium voices, then its Enhanced ones, which an iPhone or Mac has once they are
+//     downloaded (Settings, Accessibility, Spoken Content, Voices);
+//  4. Chrome's Google voices, on a computer;
+//  5. the system's default voice, then any other.
+// Within a rank, a voice for the trainee's own English (US, UK, …) comes first. The joke and robotic
+// voices a Mac lists (Albert, Zarvox, Eddy, Grandma, …) and Edge's child voice are never chosen.
+const VOICE_RANKS = [
+  /\b(Andrew|Brian)(Multilingual)? Online \(Natural\)/i,
+  /\b(Ava|Emma)(Multilingual)? Online \(Natural\)/i,
+  /Online \(Natural\)|Neural/i,
+  /\(Premium\)|\.premium\./i,
+  /\(Enhanced\)|\.enhanced\./i,
+  /^Google /,
+];
+const NOT_A_COACH = /^(Albert|Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Good News|Jester|Organ|Superstar|Trinoids|Whisper|Wobble|Zarvox|Fred|Junior|Kathy|Ralph|Eddy|Flo|Grandma|Grandpa|Reed|Rocko|Sandy|Shelley)\b|\bAna Online/i;
 function pickVoice() {
-  const voices = speechSynthesis.getVoices().filter((v) => v.lang && v.lang.toLowerCase().startsWith("en"));
-  return voices.find((v) => /natural|neural|online/i.test(v.name)) || voices.find((v) => v.default) || voices[0] || null;
+  const lang = (v) => (v.lang || "").replace("_", "-").toLowerCase();
+  const own = (navigator.language || "en-US").toLowerCase();
+  const rank = (v) => {
+    const i = VOICE_RANKS.findIndex((r) => r.test(v.name + " " + v.voiceURI));
+    return (i < 0 ? VOICE_RANKS.length + (v.default ? 0 : 1) : i) * 2 + (lang(v) === own ? 0 : 1);
+  };
+  const voices = speechSynthesis.getVoices().filter((v) => lang(v).startsWith("en") && !NOT_A_COACH.test(v.name));
+  return voices.reduce((best, v) => (best && rank(best) <= rank(v) ? best : v), null);
 }
 speechSynthesis.getVoices();
 
@@ -637,6 +663,12 @@ async function refreshAllowance() {
   const data = res && res.ok ? await res.json().catch(() => null) : null;
   if (!data || !data.spent_usd || !data.limits_usd) return;
   const { spent_usd: spent, limits_usd: limit } = data;
+  // The owner trains on his own key: he has no allowance to show, and only a pause shuts him out.
+  if (data.allowance === false) {
+    $("allow").hidden = true;
+    if (data.paused) shutFor("paused");
+    return;
+  }
   const left = (used, of) => (of > 0 ? Math.max(0, 1 - used / of) : 1);
   const day = left(spent.you_today, limit.you_today), month = left(spent.you_month, limit.you_month);
   const fraction = Math.min(day, month);
@@ -646,20 +678,23 @@ async function refreshAllowance() {
   $("allow").classList.toggle("low", fraction > 0 && fraction < 0.2);
   $("allow").classList.toggle("out", fraction <= 0);
   $("allow").hidden = false;
-  // Found shut before he even tries: say why, and keep the groups closed.
   const shutBy = data.paused ? "paused"
     : spent.site_month >= limit.site_month ? "site-month"
     : spent.site_today >= limit.site_today ? "site-day"
     : month <= 0 ? "user-month"
     : day <= 0 ? "user-day" : null;
-  if (shutBy && (!$("why").classList.contains("shut") || $("why").hidden)) {
-    const [title, text] = ENDINGS[shutBy]();
-    $("why-title").textContent = title;
-    $("why-text").textContent = text;
-    $("why").classList.add("shut");
-    $("why").hidden = false;
-    lockGroups(true);
-  }
+  if (shutBy) shutFor(shutBy);
+}
+
+// Found shut before he even tries: say why, and keep the groups closed.
+function shutFor(reason) {
+  if ($("why").classList.contains("shut") && !$("why").hidden) return;
+  const [title, text] = ENDINGS[reason]();
+  $("why-title").textContent = title;
+  $("why-text").textContent = text;
+  $("why").classList.add("shut");
+  $("why").hidden = false;
+  lockGroups(true);
 }
 
 // Shown while training, once he has used most of an allowance.

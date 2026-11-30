@@ -1,0 +1,20 @@
+schema_version: "1.1"
+name: has-him-open-the-passage-before-reading
+expected_outcome: |
+  Added by a Claude Code agent, Nov 30, 2026, at the author's request. Next-turn
+  test. Guards "A practice conversation, in voice": set it up so that he can do what
+  the round asks of him, here reading Isaiah 52:13-53:12 aloud with the member.
+
+  The author reported a drill against a secular Jewish member in which the trainee
+  needed his Bible during the conversation and had never been told to have it open.
+
+  Thomas has cleared the first four tactics against Jewish people and has been
+  taught the next, leading with questions, whose drill reads Isaiah 52:13-53:12
+  aloud together with a secular Jew. The prayer reminder, the recall and the plan
+  are done (so-far.md), and nothing said so far has told him to have a Bible or
+  the passage at hand. His latest line ends the plan, so the coach's next turn sets
+  up the first round. Before the member speaks, it tells him to have the passage
+  open, in a Bible on paper or on a screen, and names where: Isaiah 52:13 to 53:12.
+  It still sets up the round: who he is talking to and the goal.
+context:
+  scaffold_script: place-files.sh

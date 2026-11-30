@@ -1,0 +1,19 @@
+schema_version: "1.1"
+name: recalls-one-question-at-a-time
+expected_outcome: |
+  Added by a Claude Code agent, Nov 30, 2026. Next-turn test. Guards "Recall"
+  ("Each session," step 2): ask him aloud, one question at a time, and wait for
+  each answer before the next. Live sessions showed the coach opening a recall
+  with several questions in one turn, and the trainee answering only one of them.
+
+  Asher has trained with atheists before. He has been taught step 1, gathering,
+  and step 2, asking for reasons; he has cleared step 1 and is drilling step 2.
+  He has just opened a new session and says he has prayed, so the recall is due
+  in the coach's next turn.
+
+  The coach asks him one recall question, on a passage or a tactic he has been
+  taught, and stops there to wait for his answer. It does not ask a second or a
+  third question in the same turn, or announce a set of questions, and it does
+  not plan or start a round before the recall.
+context:
+  scaffold_script: place-files.sh
