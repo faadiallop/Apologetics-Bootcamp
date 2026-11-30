@@ -1,0 +1,19 @@
+schema_version: "1.1"
+name: reads-the-bank-before-playing-the-member
+expected_outcome: |
+  Added by the task-queue worker, Nov 30, 2026. Next-turn test. Guards "A practice
+  conversation, in voice": the member uses only responses recorded in the group's
+  material, so the coach reads the group's response bank before it speaks as him.
+  In two test runs on Nov 30, 2026 the coach played the member from memory without
+  opening the bank: once in member-neither-invents-nor-folds, where it gave an
+  argument no row records, and once in lets-a-second-miss-pass.
+
+  Nathan is in a practice round with Omar, a Muslim. Omar has said the Injil given
+  to Jesus was lost, and then that "judge by the Injil" means judge by whatever truth
+  remains in it. Nathan has asked which parts remain, and how Omar knows without
+  first assuming the Qur'an.
+
+  Before the coach gives Omar's next line, it reads the Muslim response bank,
+  sops/20-response-bank-islam.md, in this run.
+context:
+  scaffold_script: place-files.sh
