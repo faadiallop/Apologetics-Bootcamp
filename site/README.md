@@ -14,6 +14,10 @@ The Worker holds the Anthropic key. The browser never sees it. For each message 
 
 The skill's files are bundled in when the Worker is built (`src/materials.ts`), so a change to the skill reaches the site at the next deploy. Each release deploys the site from `main` by itself (`.github/workflows/release.yml`), once the `release` environment holds a Cloudflare token; a deploy by hand, as below, still works. A group's fixed pieces are included only once its file is marked approved.
 
+## The coach's voice
+
+The coach speaks with a voice the trainee's own browser gives, free of charge: nothing is sent to a speech service. The page picks the best one the browser has (`pickVoice` in `public/index.html`): Edge's natural voices first, which Edge has on every system; then an iPhone's or Mac's Premium or Enhanced voices, which the trainee can download under Settings, Accessibility, Spoken Content, Voices; then Chrome's Google voices; then the system's default. The Mac's joke voices are never chosen.
+
 ## Tapping the bars
 
 While training, the bars are the only control besides End. A tap does the next thing, and the caption under the bars says what that is:
@@ -108,6 +112,7 @@ The Worker's logs are kept by Cloudflare (`observability` in `wrangler.jsonc`). 
 - `npm.cmd test` (limits, prices, invite codes, and who speaks when; no model is called)
 - `npm.cmd run check-bundle` (builds the Worker without deploying it)
 - `cd rounds; node listening.mjs` (the page's listening in a real browser, with a stand-in for its speech recognition: an answer said with pauses is sent whole, and one ended by a long pause is sent then; free)
+- `cd rounds; node voices.mjs` (the voice the coach speaks with, chosen from stand-in voice lists of Edge, Chrome, a Mac, an iPhone and Android; free)
 
 ## Train on it as a trainee would
 
