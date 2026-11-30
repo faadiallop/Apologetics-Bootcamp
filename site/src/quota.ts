@@ -53,10 +53,19 @@ export function siteDailyAllowance(limits: Limits, siteMonth: number, daysLeft: 
   return Math.min(limits.siteDaily, Math.floor(left / Math.max(1, daysLeft)));
 }
 
-export function check(limits: Limits, spend: Spend, daysLeft: number): Verdict {
+/**
+ * Whether this turn may go ahead. The owner pays from his own key, so no dollar limit applies to him:
+ * only his account's own limit stands behind his turns. The pace and the session's length still hold.
+ */
+export function check(limits: Limits, spend: Spend, daysLeft: number, owner = false): Verdict {
   const no = (reason: string, message: string): Verdict => ({ ok: false, reason, message });
   if (spend.turnsLastMinute >= limits.turnsPerMinute)
     return no("rate", "You're going faster than the site allows. Wait a minute and try again.");
+  if (owner) {
+    if (spend.sessionTurns >= limits.sessionTurns)
+      return no("session", "This session has reached its limit. Start a new session; your card carries your progress over.");
+    return { ok: true };
+  }
   if (spend.siteMonth >= limits.siteMonthly)
     return no("site-month", "The site has used its budget for this month. Training opens again next month.");
   if (spend.siteDay >= siteDailyAllowance(limits, spend.siteMonth, daysLeft))
@@ -77,11 +86,11 @@ export const NEAR = 0.8;
  * A sentence to say when this turn took the trainee past four fifths of an allowance.
  * It is said once: only on the turn that crosses the line, not on every turn after it.
  */
-export function nearing(limits: Limits, before: Spend, after: Spend): string | null {
+export function nearing(limits: Limits, before: Spend, after: Spend, owner = false): string | null {
   const crossed = (was: number, now: number, limit: number) => limit > 0 && was < limit * NEAR && now >= limit * NEAR;
-  if (crossed(before.userMonth, after.userMonth, limits.userMonthly))
+  if (!owner && crossed(before.userMonth, after.userMonth, limits.userMonthly))
     return "A note from the site: you have used most of your training allowance for this month.";
-  if (crossed(before.userDay, after.userDay, limits.userDaily))
+  if (!owner && crossed(before.userDay, after.userDay, limits.userDaily))
     return "A note from the site: you have used most of today's training allowance.";
   if (crossed(before.sessionTurns, after.sessionTurns, limits.sessionTurns))
     return "A note from the site: this session is close to its limit. When it ends, start a new one; your card carries your progress over.";

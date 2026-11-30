@@ -10,8 +10,11 @@ The skill and the SOPs it trains from are in this repo. The thought-and-word rul
 .claude-plugin/
   plugin.json              Plugin manifest
   marketplace.json         Lets Claude and Claude Code install this repo as a plugin
+.github/workflows/         The checks on every pull request, the measure, the site round and the weekly release
+loop/                      The records the scheduled runs read first: the improvement journal and the harvest log
 measure/                   The tests the boot camp skill is judged by, and the plan for checking every change; start with its README
   evals/                   Conversation tests, one folder each
+site/                      The website that runs the boot camp by voice; start with its README
 skills/
   apologetics-boot-camp/
     SKILL.md               The boot camp: paths, lessons, role-play, scoring
@@ -63,7 +66,7 @@ Claude syncs this repo for you, so there is nothing to upload. Plugins need a pa
 
 ## Changing the skills
 
-This repo is the source. Make every change here, as a commit to `main`, and Claude picks it up at its next sync. Don't edit the installed copies in Claude: a sync would replace them. Two other copies are kept in step with the repo, your saved copy of each skill and the *Apologetics SOPs* doc; `CLAUDE.md` tells Claude to update both whenever it pushes a change.
+This repo is the source. Make every change here, as a pull request into `next`; a weekly release moves `main` to `next` once every check and the measure pass (`measure/PLAN.md`, section 7), and Claude picks it up at its next sync. Don't edit the installed copies in Claude: a sync would replace them. Two other copies are kept in step with `main`, your saved copy of each skill and the *Apologetics SOPs* doc; `CLAUDE.md` tells Claude to update both after each release.
 
 `plugin.json` has no `version` on purpose. Without one, each commit counts as a new version; with a fixed one, installed copies stay as they are until it's raised.
 
@@ -79,7 +82,7 @@ The training is by voice only: you speak, and the coach answers aloud. The coach
 - **Not a beginner?** You go straight into practice conversations and are taught only what you miss.
 - **Practice goes where you struggle.** The coach marks each moment that called for one of Koukl's tactics, finds the ones you miss most, and drills them one at a time, in the order of his book, except that the steamroller is drilled with the rescues, since both keep control of the conversation.
 - **Voice only.** Start it in voice mode. Nothing is taught or practised in writing, because the conversations it trains for are spoken.
-- **Groups covered so far:** Muslims, Jehovah's Witnesses, Jewish people, and atheists. For any other group the coach will offer to draft a new SOP in the same template for your approval before training from it.
+- **Groups covered so far:** Muslims, Jehovah's Witnesses, Jewish people, atheists, and, in draft, Eastern Orthodox Christians and Roman Catholics on icon veneration. For any other group the coach will offer to draft a new SOP in the same template for your approval before training from it.
 - **Training log.** The coach keeps a short card for each session in plain words: what you learned, how you did, your count on each tactic, your hard tactics, what's next, and passages to review. It saves the card to your training log after each drill or conversation, without asking, so a call that ends early loses nothing, and reads your newest card there as soon as it knows the group. The author's log is the Training log tab of the *Apologetics SOPs* doc; anyone else's is a doc of his own, titled "Boot camp training log," which the coach creates with the first card. New objections you meet go on your card, and you can send them to the author as an issue on this repo. This repo's issues are kept for new objections only; the author keeps requests for changes to the boot camp elsewhere. A tactic you find hard stays on your list until you clear it.
 
 ## The training path
