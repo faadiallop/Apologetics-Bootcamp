@@ -38,21 +38,17 @@ import subprocess
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-ROOT = os.path.abspath(os.environ.get("GATE_REPO") or os.path.dirname(HERE))
+sys.path.insert(0, HERE)
+from coverage import EVALS, ROOT, git  # noqa: E402  (git access, and where the tests are)
 
 # What the site bundles when it is built (PLAN.md, section 7, "Deploying the site").
 SITE_PATHS = ("site/", "skills/apologetics-boot-camp/SKILL.md", "skills/apologetics-boot-camp/sops/",
               "skills/apologetics-boot-camp/fixed/")
 SCHEMA = "site/schema.sql"
-EVALS = "measure/evals"
 MARK = "<!-- release {sha} from {base} -->"
 MARK_RE = re.compile(r"<!-- release ([0-9a-f]{40}) from ([0-9a-f]{40}) -->")
 # A statement the record lists as not passing: "- `test/statement`".
 FAILING_RE = re.compile(r"^- `([^`/]+)/([^`]+)`$")
-
-
-def git(*args):
-    return subprocess.run(["git", "-C", ROOT, *args], check=True, capture_output=True, encoding="utf-8").stdout
 
 
 def changed(base, head):

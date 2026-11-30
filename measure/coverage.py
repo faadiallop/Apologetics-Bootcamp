@@ -34,13 +34,14 @@ FIXED = "skills/apologetics-boot-camp/fixed/"
 RULES_URL = ("https://raw.githubusercontent.com/faadiallop/foundations/main/"
              "plugins/thought-and-word/skills/thought-and-word-rules/SKILL.md")
 
-# Words that show which group a test's conversation is with, and the file names of that group.
+# Each group: the words that show a test's conversation is with it, its name as the coach says it,
+# and its SOP's number. Its files are named after its key (sops/<number>-<key>.md, sops/20-response-bank-<key>.md, ...).
 GROUPS = {
-    "islam": (r"\bMuslim|\bQur'?an|\bIslam|\bInjil", "islam"),
-    "jehovahs-witnesses": (r"Jehovah's Witness|\bJWs?\b|Watchtower|Kingdom Hall", "jehovahs-witnesses"),
-    "jewish-people": (r"\bJewish\b|\brabbi|\bTalmud|Isaiah 53", "jewish-people"),
-    "atheism": (r"\batheis", "atheism"),
-    "icon-veneration": (r"\bicons?\b|\bvenerat", "icon-veneration"),
+    "islam": (r"\bMuslim|\bQur'?an|\bIslam|\bInjil", "Muslims", "10"),
+    "jehovahs-witnesses": (r"Jehovah's Witness|\bJWs?\b|Watchtower|Kingdom Hall", "Jehovah's Witnesses", "11"),
+    "jewish-people": (r"\bJewish\b|\brabbi|\bTalmud|Isaiah 53", "Jewish people", "12"),
+    "atheism": (r"\batheis", "Atheists", "13"),
+    "icon-veneration": (r"\bicons?\b|\bvenerat", "Icon veneration", "14"),
 }
 # Files every group's training reads, so a change to them reaches every test.
 SHARED = {SOPS + "00-overview-and-template.md", SOPS + "01-methodology-questioning-them-to-death.md",
@@ -134,7 +135,7 @@ def test_text(name, rev=None):
 
 def guards(name, skill, rev=None):
     """[(phrase, (first, last) or None)] for one test."""
-    case = read(f"{EVALS}/{name}/case.yaml", rev) if rev else read(f"{EVALS}/{name}/case.yaml")
+    case = read(f"{EVALS}/{name}/case.yaml", rev)
     case = re.sub(r"\s+", " ", case)
     m = re.search(r"Guards (.+?)(?::|\. [A-Z])", case)
     phrases = re.findall(r'"([^"]+?),?"', m.group(1)) if m else []
@@ -149,11 +150,11 @@ def guards(name, skill, rev=None):
 
 def group_of(name, rev=None):
     text = test_text(name, rev)
-    return sorted(g for g, (pattern, _) in GROUPS.items() if re.search(pattern, text, re.I))
+    return sorted(g for g, (pattern, _, _) in GROUPS.items() if re.search(pattern, text, re.I))
 
 
 def coverage(rev=None):
-    skill = read(SKILL_MD, rev) if rev else read(SKILL_MD)
+    skill = read(SKILL_MD, rev)
     return {n: {"guards": guards(n, skill, rev), "groups": group_of(n, rev)} for n in tests(rev)}
 
 
@@ -193,8 +194,8 @@ def reached(base, head):
             for test in maps["head"]:
                 add(test, f"every group reads {f}")
             continue
-        for g, (_, stem) in GROUPS.items():
-            if f.startswith((SOPS, FIXED)) and stem in os.path.basename(f):
+        for g in GROUPS:
+            if f.startswith((SOPS, FIXED)) and g in os.path.basename(f):
                 for test, info in maps["head"].items():
                     if g in info["groups"]:
                         add(test, f"its group's {os.path.basename(f)} changed")

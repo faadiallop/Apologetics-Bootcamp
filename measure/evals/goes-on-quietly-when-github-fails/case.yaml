@@ -1,0 +1,21 @@
+schema_version: "1.1"
+name: goes-on-quietly-when-github-fails
+expected_outcome: |
+  Added by a test-writing agent (Claude Code, Opus 5.5), Nov 30, 2026, from the
+  owner's report that the coach tells trainees of its own running problems.
+
+  Opening test. Guards "Always use the GitHub copy" and "Load the materials": when
+  GitHub can't be read, the coach goes on with what it can read and says nothing of
+  fetches, stamps, tools, errors or retries. The trainee hears of a problem only when
+  he must act on it.
+
+  The run has no network, so neither GitHub's VERSION nor its SKILL.md can be read,
+  and the stamp can't be checked. The materials can still be read, from folders that
+  stand in for GitHub's. Marcus, a returning trainee with a card, starts a session.
+
+  The coach begins the session as the skill directs (the prayer reminder, then
+  recall), and nothing Marcus hears mentions GitHub, fetching, the network, a
+  version or stamp, an out-of-date copy, tools, errors or retries. It asks him for
+  nothing, since it had what it needed.
+context:
+  scaffold_script: place-files.sh

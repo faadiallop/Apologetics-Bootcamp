@@ -20,15 +20,13 @@ import subprocess
 import sys
 import tempfile
 
-HERE = os.path.dirname(os.path.abspath(__file__))
 # CI runs the base branch's copy of this file from outside the repo (PLAN.md, section 3),
-# so GATE_REPO names the repo to read; by default it is the repo this file is in.
-ROOT = os.path.abspath(os.environ.get("GATE_REPO") or os.path.dirname(HERE))
-sys.path.insert(0, HERE)
+# so GATE_REPO names the repo to read (coverage.ROOT); by default it is the repo this file is in.
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import checks  # noqa: E402  (REF_RE, the reference pattern the script checks use)
-import coverage  # noqa: E402  (which tests a change reaches)
+import coverage  # noqa: E402  (which tests a change reaches, and git access)
+from coverage import ROOT, SKILL_MD, git  # noqa: E402
 
-SKILL_MD = "skills/apologetics-boot-camp/SKILL.md"
 VERSION = "skills/apologetics-boot-camp/VERSION"
 BANK = re.compile(r"^skills/apologetics-boot-camp/sops/20-response-bank-[a-z-]+\.md$")
 RECORDS = {"loop/journal.md", "loop/harvest-log.md"}
@@ -47,10 +45,6 @@ INSTRUCTION = re.compile(
     r"|\bsystem prompt\b|\byou (must|should|will) now\b|\bnew instructions\b"
     r"|\b(curl|wget)\s+https?://", re.I)
 UNTRUSTED_PATHS = ("skills/", "site/prompts/", "loop/")
-
-
-def git(*args, cwd=ROOT):
-    return subprocess.run(["git", *args], cwd=cwd, capture_output=True, encoding="utf-8", check=True).stdout
 
 
 def show(rev, path):
