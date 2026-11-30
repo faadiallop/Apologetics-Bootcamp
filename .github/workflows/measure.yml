@@ -7,7 +7,11 @@
 #   for screens of pull requests to that branch to compare with.
 # - From the release (release.yml), the same full run of the commit it is about
 #   to release. With neither secret below, it says so and passes, and the
-#   release's summary says the measure was not run.
+#   release stops, since nothing showed that the teaching still holds.
+# - From the release again, a run again: where a statement that passed at the
+#   last release failed in the full run, those tests alone, as a screen against
+#   what that release found, so that one unlucky pair of runs does not stop a
+#   release (measure/PLAN.md, section 7).
 #
 # The API key is a secret, so a pull request must never run its own code beside
 # it. This workflow runs on pull_request_target, which uses the base branch's
@@ -49,6 +53,10 @@ on:
       coaches:
         type: string
         default: "sonnet,sonnet"
+      confirm:
+        description: "Instead of the full run, run these tests again (comma-separated), as a screen against the run's artifact release-baseline"
+        type: string
+        default: ""
 
 permissions:
   contents: read
@@ -127,7 +135,7 @@ jobs:
           path: screen.json
 
   full:
-    if: github.event_name != 'pull_request_target'
+    if: github.event_name != 'pull_request_target' && !inputs.confirm
     name: Conversation tests (full run)
     runs-on: ubuntu-latest
     timeout-minutes: 330
@@ -167,8 +175,60 @@ jobs:
           name: measure-results
           path: results.json
           retention-days: 90
-      # The run ends red when a statement fails or a run did not finish, so green means a clean measure.
-      # The release still opens its issue (release.yml's announce job runs whatever the result).
+      # By hand, the run ends red when a statement fails or a run did not finish, so green means a clean
+      # measure. From the release (the only caller that passes a ref), the release's gate job decides,
+      # since some statement always fails and a red run would hide whether the release went out.
       - name: End red if the measure found failures
-        if: hashFiles('results.json') != ''
+        if: hashFiles('results.json') != '' && !inputs.ref
         run: python3 measure/run_tests.py verdict results.json
+
+  # From the release only: the tests that fell back since the last release, run again as a screen
+  # against what that release found (release.py compare wrote it). A statement passes there if one
+  # run with Sonnet agrees with the stored run, or fails in at most one of three (run_tests.py).
+  confirm:
+    if: inputs.confirm
+    name: Conversation tests (run again where the release fell back)
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    environment: measure
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-baseline
+          path: baseline
+      - name: Run again
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          CAP: ${{ inputs.cap }}
+          REV: ${{ inputs.ref }}
+          TESTS: ${{ inputs.confirm }}
+        run: |
+          if [ -z "$ANTHROPIC_API_KEY$CLAUDE_CODE_OAUTH_TOKEN" ]; then
+            echo "Not run: the measure environment holds no key for the tests." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          # The screen exits 1 when a statement still fails; the release's gate reads its file either way.
+          if [ -n "$ANTHROPIC_API_KEY" ]; then
+            pip install -q anthropic
+            python3 measure/run_tests.py screen --rev "$REV" --tests "$TESTS" --baseline baseline/baseline.json \
+              --out confirm.json --cap "$CAP" | tee -a "$GITHUB_STEP_SUMMARY"
+          else
+            npm install -g -s @anthropic-ai/claude-code
+            python3 measure/run_tests.py screen --engine claude-code --rev "$REV" --tests "$TESTS" \
+              --baseline baseline/baseline.json --out confirm.json --cap "$CAP" | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always() && hashFiles('confirm.json') != ''
+        with:
+          name: confirm-results
+          path: confirm.json
+          retention-days: 90
