@@ -386,8 +386,10 @@ function listen() {
       r.continuous = false;
       let heard = "", failed = null, more = null;
       // Once he has said something, this listen only waits for more: if he starts speaking, it waits for him.
+      // The wait ends with stop(), not abort(), so words he has begun by then are kept: the browser
+      // reports speech a moment after it starts, and some browsers may never report it.
       if (pieces.length) {
-        more = setTimeout(() => r.abort(), MORE_MS);
+        more = setTimeout(() => r.stop(), MORE_MS);
         r.onspeechstart = () => clearTimeout(more);
       }
       r.onresult = (e) => { heard = [...e.results].map((x) => x[0].transcript).join(" ").trim(); };
