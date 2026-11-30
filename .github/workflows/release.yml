@@ -70,6 +70,7 @@ jobs:
   look:
     name: Look for a release to make
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     environment: release   # for the App's key, to read the task queue
     outputs:
       prepare: ${{ steps.look.outputs.prepare }}
@@ -159,6 +160,7 @@ jobs:
     needs: [look, checks, measure]
     if: ${{ !cancelled() && needs.look.outputs.prepare == 'true' && needs.checks.result == 'success' }}
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     outputs:
       tests: ${{ steps.compare.outputs.tests }}
     steps:
@@ -206,6 +208,7 @@ jobs:
     needs: [look, checks, measure, site-round, compare, confirm]
     if: ${{ !cancelled() && needs.look.outputs.prepare == 'true' && needs.checks.result == 'success' }}
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     outputs:
       go: ${{ steps.gate.outputs.go }}
     steps:
@@ -283,6 +286,7 @@ jobs:
     needs: [look, gate]
     if: needs.gate.outputs.go == 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     environment: release
     outputs:
       moved: ${{ steps.move.outputs.moved }}
@@ -392,6 +396,7 @@ jobs:
       || needs.gate.result == 'failure' || needs.publish.result == 'failure'
       || needs.publish.outputs.site == 'schema') }}
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     environment: release
     steps:
       - name: Get a token that files issues in the task queue

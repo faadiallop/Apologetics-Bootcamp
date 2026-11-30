@@ -138,7 +138,7 @@ jobs:
     if: github.event_name != 'pull_request_target' && !inputs.confirm
     name: Conversation tests (full run)
     runs-on: ubuntu-latest
-    timeout-minutes: 330
+    timeout-minutes: 120
     environment: measure
     steps:
       - uses: actions/checkout@v4
