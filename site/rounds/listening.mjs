@@ -1,14 +1,10 @@
-// The page's listening, checked in a real browser with a stand-in for its speech recognition.
+// The page's listening, checked in a real browser with a real microphone pipeline.
 //
-// The browser ends a listen at the trainee's first short pause, so the page listens again after each
-// piece and sends his answer only once he has been quiet for a while (MORE_MS in public/index.html).
-// Each scenario below is the trainee's speech as timed phrases; the stand-in hears them as Chrome
-// does, with timings taken from a real Chrome run: a listen is ready about 150 ms after it starts,
-// ends about 800 ms after speech stops, and reports speech starting about 300 ms into it.
-//
-// Known limit, not checked: words he begins within about 300 ms of the end of the wait are lost,
-// because the browser has not yet reported his speech when the wait ends. The coach's rule on
-// answers cut off (SKILL.md, "What speech recognition loses") covers that case.
+// Chromium's stand-in microphone (a steady tone) feeds the page's own capture, and the site's end of
+// the socket is played here, as the Worker does it (src/listen.ts). This checks what the page does:
+// that it sends who it is and then 16-bit audio at 16 kHz, that it hands on what the site heard, and
+// that pausing, the site's refusals and a lost socket each do what the README says. When he has
+// finished speaking is judged by the speech model on the site, so it is not checked here.
 //
 // Free: no model or Worker is used. Run from site/rounds: node listening.mjs
 import { chromium } from "playwright";
@@ -26,109 +22,136 @@ const server = createServer((req, res) => {
 }).listen(0);
 const BASE = `http://localhost:${server.address().port}/index.html`;
 
-// opts: speechstart (does the browser fire it), ssDelay, failWith (error on first start)
-const fake = (phrases, opts) => `(() => {
-  const LAT = 150, ENDPOINT = 800, NO_SPEECH = 8000, SS = ${opts.ssDelay ?? 300}, FIRES_SS = ${opts.speechstart !== false};
-  const phrases = ${JSON.stringify(phrases)};
-  let t0 = null, n = 0; window.__log = [];
-  const now = () => performance.now() - t0;
-  const log = (m) => window.__log.push(Math.round(now()) + "ms " + m);
-  // The words of a phrase spoken between a and b (whole words, by time).
-  const words = (p, a, b) => { const w = p.text.split(" "), d = (p.end - p.start) / w.length;
-    return w.filter((_, i) => p.start + i * d >= a && p.start + (i + 1) * d <= b + 1).join(" "); };
-  window.SpeechRecognition = window.webkitSpeechRecognition = class {
-    start() {
-      if (t0 === null) t0 = performance.now();
-      const id = ++n, me = this; this.live = true; this.timers = [];
-      const at = (t, f) => this.timers.push(setTimeout(f, Math.max(0, t - now())));
-      log("#" + id + " start()");
-      ${opts.failWith ? `setTimeout(() => { me.onerror && me.onerror({ error: "${opts.failWith}" }); me.onend && me.onend(); }, 50); return;` : ""}
-      const a = now() + LAT; this.a = a;
-      // Phrases this listen hears: from audio start on, chained while gaps are under ENDPOINT.
-      const heard = []; let last = null;
-      for (const p of phrases) {
-        if (p.end <= a) continue;
-        if (last !== null && p.start - last > ENDPOINT) break;
-        heard.push(p); last = p.end;
-      }
-      this.heard = heard;
-      if (!heard.length) { at(a + NO_SPEECH, () => { log("#" + id + " no-speech"); me.finish(null, "no-speech"); }); return; }
-      if (FIRES_SS) at(Math.max(a, heard[0].start) + SS, () => { log("#" + id + " speechstart"); me.onspeechstart && me.onspeechstart(); });
-      at(last + ENDPOINT, () => me.finish(me.textUpTo(last)));
-    }
-    textUpTo(t) { return this.heard.map((p) => words(p, this.a, t)).filter(Boolean).join(" "); }
-    finish(text, error) {
-      if (!this.live) return; this.live = false; this.timers.forEach(clearTimeout);
-      if (text) { log("result \\"" + text + "\\""); this.onresult && this.onresult({ results: [[{ transcript: text }]] }); }
-      if (error) this.onerror && this.onerror({ error });
-      log("end"); this.onend && this.onend();
-    }
-    // stop(): what was heard so far comes back as a result; abort(): it is dropped.
-    stop() { log("stop()"); if (this.live) setTimeout(() => this.finish(this.textUpTo(now())), 30); }
-    abort() { log("abort()"); if (!this.live) return; this.live = false; this.timers.forEach(clearTimeout);
-      setTimeout(() => { this.onerror && this.onerror({ error: "aborted" }); log("end"); this.onend && this.onend(); }, 0); }
-  };
+// The coach's voice is stood in for, so that what he says ends at once.
+const quietVoice = `(() => {
+  const synth = { speak(u) { setTimeout(() => { u.onstart && u.onstart(); u.onend && u.onend(); }, 0); }, cancel() {}, getVoices() { return []; } };
+  Object.defineProperty(window, "speechSynthesis", { value: synth, configurable: true });
+  localStorage.setItem("invite-code", "the-code");
 })();`;
 
-const S = (text, start, end) => ({ text, start, end });
-const scenarios = [
-  { name: "A. One pause of 1.5 s", want: "God forbids the bowing to images and serving them as well",
-    phrases: [S("God forbids the bowing to images", 500, 2500), S("and serving them as well", 4000, 5500)] },
-  { name: "B. Short breaths (0.6 s)", want: "The first thing is that they bow down and the second is that they serve them",
-    phrases: [S("The first thing", 500, 1300), S("is that they bow down", 1900, 3000), S("and the second", 3600, 4300), S("is that they serve them", 4900, 6000)] },
-  { name: "C. Two pauses of 2 s", want: "First I would ask him what he means by that and then how he came to that conclusion",
-    phrases: [S("First I would ask him", 500, 1800), S("what he means by that", 3800, 5000), S("and then how he came to that conclusion", 7000, 9000)] },
-  { name: "D. Pause of 4 s: he has finished", want: "God forbids the bowing to images",
-    phrases: [S("God forbids the bowing to images", 500, 2500), S("and serving them as well", 6500, 8000)] },
-  { name: "E. Resumes late in the wait", want: "Them and we tell them that they have interrupted us",
-    phrases: [S("Them and we tell them", 500, 1800), S("that they have interrupted us", 4100, 6000)] },
-  // Without speechstart the wait ends while he is speaking: what was heard by then is kept, and only
-  // what he says while the page starts listening again (a word or two) is lost.
-  { name: "F. Browser never fires speechstart", speechstart: false, want: "God forbids the bowing to images and serving them…",
-    ok: (got) => got.startsWith("God forbids the bowing to images and serving them"),
-    phrases: [S("God forbids the bowing to images", 500, 2500), S("and serving them as well", 3500, 5800)] },
-  { name: "G. Silence first, then an answer", want: "Bowing down and serving",
-    phrases: [S("Bowing down and serving", 9500, 11000)] },
-  { name: "H. Microphone blocked", failWith: "not-allowed", want: "error not-allowed", phrases: [] },
-];
-
-const browser = await chromium.launch();
+const withMic = await chromium.launch({ args: ["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream"] });
 let failed = 0;
-for (const sc of scenarios) {
-  const page = await browser.newPage();
-  page.on("pageerror", (e) => console.log("  pageerror:", e.message));
-  await page.addInitScript(fake(sc.phrases, sc));
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const result = (ok, name, detail) => { if (!ok) failed++; console.log(`${ok ? "PASS" : "FAIL"}  ${name}${detail ? "\n      " + detail : ""}`); };
+
+// A page whose site end of the socket is `site`, called with each socket the page opens.
+async function open(browser, site, { clock = false, blocked = false } = {}) {
+  const context = await browser.newContext();
+  const page = await context.newPage();
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  if (clock) await page.clock.install();
+  await page.addInitScript(quietVoice);
+  // A browser reports a microphone the trainee has blocked as NotAllowedError. Headless Chromium
+  // can't be made to block it that way, so that refusal is stood in for.
+  if (blocked) await page.addInitScript(() => {
+    navigator.mediaDevices.getUserMedia = () => Promise.reject(new DOMException("Permission denied", "NotAllowedError"));
+  });
+  const sockets = [];
+  await page.routeWebSocket(/\/api\/listen$/, (ws) => {
+    const s = { ws, hello: null, bytes: 0, first: 0, last: 0, closed: false };
+    sockets.push(s);
+    ws.onMessage((m) => {
+      if (typeof m === "string") { s.hello = JSON.parse(m); return; }
+      s.bytes += m.length; s.last = Date.now(); if (!s.first) s.first = s.last;
+    });
+    ws.onClose(() => { s.closed = true; });
+    site(s, sockets.length);
+  });
   await page.goto(BASE);
-  const t = Date.now();
-  const got = await page.evaluate(() => Promise.race([
-    listen().then((x) => x, (e) => "error " + e.message),
-    new Promise((r) => setTimeout(() => r("TIMEOUT"), 30000)),
-  ]));
-  const secs = ((Date.now() - t) / 1000).toFixed(1);
-  const ok = sc.ok ? sc.ok(got) : got === sc.want;
-  if (!ok) failed++;
-  console.log(`${ok ? "PASS" : "FAIL"}  ${sc.name}  (${secs}s)\n      got:  ${JSON.stringify(got)}${ok ? "" : "\n      want: " + JSON.stringify(sc.want)}`);
-  if (process.env.VERBOSE || !ok) for (const l of await page.evaluate(() => window.__log)) console.log("        " + l);
-  await page.close();
+  // A training is begun by a tap, which is when the page opens the microphone.
+  await page.evaluate(() => { session = "s1"; group = "islam"; openMic().catch(() => {}); });
+  return { page, context, sockets, errors };
 }
 
-// Pausing mid-answer drops what was half heard and waits; resuming listens afresh.
+// A. The page says who it is, then streams 16-bit audio at 16 kHz; what the site heard is the answer.
 {
-  const page = await browser.newPage();
-  await page.addInitScript(fake([S("God forbids the bowing", 500, 2000)], {}));
-  await page.goto(BASE);
+  const { page, context, sockets, errors } = await open(withMic, (s) => setTimeout(() => {
+    s.ws.send(JSON.stringify({ type: "speech" }));
+    setTimeout(() => s.ws.send(JSON.stringify({ type: "heard", text: "God forbids the bowing to images" })), 2500);
+  }, 500));
+  const got = await page.evaluate(() => listen());
+  const s = sockets[0];
+  await sleep(200);
+  const rate = s.bytes / ((s.last - s.first) / 1000);
+  result(got === "God forbids the bowing to images", "A. What the site heard is the answer", JSON.stringify(got));
+  result(s.hello && s.hello.token === "the-code" && s.hello.session_id === "s1", "A. The socket's first message says who is asking", JSON.stringify(s.hello));
+  result(rate > 32000 * 0.85 && rate < 32000 * 1.15, "A. The audio is 16-bit at 16 kHz (32,000 bytes a second)", `${Math.round(rate)} bytes a second, ${s.bytes} in all`);
+  result(s.closed, "A. The socket is closed once he is heard");
+  result(errors.length === 0, "A. The page threw no errors", errors.join(" | "));
+  await context.close();
+}
+
+// B. Pausing mid-answer closes the socket, drops what was half heard, and waits; resuming listens afresh.
+{
+  const { page, context, sockets } = await open(withMic, (s, n) => {
+    if (n === 2) setTimeout(() => s.ws.send(JSON.stringify({ type: "heard", text: "and serving them" })), 800);
+  });
   const got = await page.evaluate(async () => {
     const p = listen(); let settled = "pending"; p.then((x) => (settled = x));
     await new Promise((r) => setTimeout(r, 1200)); setMic(false);
     await new Promise((r) => setTimeout(r, 300));
-    return { settled, mode: document.getElementById("caption").textContent };
+    const paused = { settled, caption: document.getElementById("caption").textContent };
+    setMic(true);
+    return { paused, after: await p };
   });
-  const ok = got.settled === "pending" && /Paused/.test(got.mode);
-  if (!ok) failed++;
-  console.log(`${ok ? "PASS" : "FAIL"}  I. Pause tapped mid-answer: nothing sent, waits  ${JSON.stringify(got)}`);
-  await page.close();
+  result(got.paused.settled === "pending" && /Paused/.test(got.paused.caption) && sockets[0].closed,
+    "B. A pause tapped mid-answer closes the socket and waits", JSON.stringify(got.paused));
+  result(sockets.length === 2 && got.after === "and serving them", "B. Resuming opens a new socket and hears the answer", JSON.stringify(got.after));
+  await context.close();
 }
-await browser.close();
+
+// C. The site refuses to listen (an allowance used up): the training stops with that reason.
+{
+  const { page, context } = await open(withMic, (s) => setTimeout(() => {
+    s.ws.send(JSON.stringify({ type: "refused", reason: "user-day", error: "You've used today's training allowance." }));
+    s.ws.close();
+  }, 300));
+  const got = await page.evaluate(async () => {
+    const words = await nextWords(() => true);
+    return { words, title: document.getElementById("why-title").textContent };
+  });
+  result(got.words === null && got.title === "Today's allowance is used up", "C. A refusal stops the training with its reason", JSON.stringify(got));
+  await context.close();
+}
+
+// D. The site stops after the longest an answer may take: the page waits for a tap.
+{
+  const { page, context } = await open(withMic, (s) => setTimeout(() => { s.ws.send(JSON.stringify({ type: "quiet" })); s.ws.close(); }, 300));
+  const caption = await page.evaluate(async () => { listen(); await new Promise((r) => setTimeout(r, 800)); return document.getElementById("caption").textContent; });
+  result(/Paused/.test(caption), "D. The site's \"quiet\" pauses listening", caption);
+  await context.close();
+}
+
+// E. A minute with no speech: the page stops listening, since streamed audio is paid for, and waits for a tap.
+{
+  const { page, context, sockets } = await open(withMic, () => {}, { clock: true });
+  await page.evaluate(() => { listen(); });
+  await page.clock.runFor(61_000);
+  const caption = await page.evaluate(() => document.getElementById("caption").textContent);
+  await sleep(300);
+  result(/Paused/.test(caption) && sockets[0].closed, "E. A minute of silence pauses listening and closes the socket", caption);
+  await context.close();
+}
+
+// F. The site's end is lost: the training stops, "The coach couldn't hear you".
+{
+  const { page, context } = await open(withMic, (s) => setTimeout(() => s.ws.close(), 300));
+  const title = await page.evaluate(async () => { await nextWords(() => true); return document.getElementById("why-title").textContent; });
+  result(title === "The coach couldn't hear you", "F. A lost socket stops the training with its reason", title);
+  await context.close();
+}
+
+// G. The microphone is blocked: the training stops, "The microphone is blocked", and nothing is streamed.
+{
+  const { page, context, sockets } = await open(withMic, () => {}, { blocked: true });
+  const title = await page.evaluate(async () => { await nextWords(() => true); return document.getElementById("why-title").textContent; });
+  await sleep(300);
+  result(title === "The microphone is blocked" && sockets.every((s) => s.bytes === 0), "G. A blocked microphone stops the training with its reason", title);
+  await context.close();
+}
+
+await withMic.close();
 server.close();
 console.log(failed ? `\n${failed} failed` : "\nall passed");
 process.exit(failed ? 1 : 0);

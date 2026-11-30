@@ -21,13 +21,19 @@ While training, the bars are the only control besides End. A tap does the next t
 | What is happening | What a tap does | Caption |
 | --- | --- | --- |
 | The coach is speaking | Cuts him short and listens | "Tap the bars to interrupt" |
-| The coach is listening | Pauses: the browser stops listening at once and anything half heard is dropped; the bars dim | "Speak now. Tap the bars to pause" |
+| The coach is listening | Pauses: the page stops sending his voice at once and anything half heard is dropped; the bars dim | "Speak now. Tap the bars to pause" |
 | Paused | Listens again | "Paused. Tap the bars to resume" |
 | The coach is thinking | Nothing | "Thinking…" |
 
 What the coach had left to say when he was cut short is not spoken again; the trainee can ask him to repeat it. On a keyboard, the space bar does the same as a tap.
 
-The browser stops listening at the trainee's first short pause. So that a breath mid-answer does not send half of it, the page goes on listening for two more seconds after each piece he says, and sends the answer only once he has been quiet that long (`MORE_MS` in `public/index.html`). Each listen is a single one, which every browser supports; continuous listening is unreliable on Android and iPhone.
+## How the coach hears
+
+The page streams the trainee's voice to the Worker over a WebSocket (`/api/listen`), and the Worker passes it on to Deepgram's Flux, a speech model on Workers AI made for conversation (`src/listen.ts`). Flux judges when he has finished by what he says as well as by his pauses, so a breath mid-answer does not send half of it. When it says he has finished, the Worker sends his words back to the page, which sends them as a turn. The browser's own speech recognition is not used.
+
+- The microphone is opened when he picks a group, and let go when the training stops. Only what he says while the coach is listening is sent, as 16-bit audio at 16 kHz.
+- A socket is let listen only after the same checks as a turn: his code, the pause switch and the spending limits. A refusal stops the training with its reason, as in the table below.
+- Streamed audio is paid for by the minute, silence included, so listening stops by itself and waits for a tap, as when he pauses: after a minute in which he has said nothing (`QUIET_MS` in `public/index.html`), and after three minutes on one answer (`LONGEST_LISTEN_MS` in `src/listen.ts`).
 
 ## When training ends
 
@@ -44,7 +50,7 @@ The coach never ends a training on its own; it goes on, round after round, until
 | The session was cleared after 14 days idle | "That session has ended" | Yes, as a new session |
 | More than six messages in a minute | "That was too fast for the site" | Yes, after a minute |
 | Anthropic's service is overloaded | "The coach is busy" | Yes, after a moment |
-| The microphone is blocked, or fails | "The microphone is blocked" or "The coach couldn't hear you" | Yes, once it works |
+| The microphone is blocked, or it or the speech model fails | "The microphone is blocked" or "The coach couldn't hear you" | Yes, once it works |
 
 The coach says the reason aloud, and the group sheet comes back with it at the top. When he can't carry on, the groups are greyed out. The foot of the sheet shows how much of his allowance is left, today's or this month's, whichever is less.
 
@@ -52,7 +58,7 @@ When he picks the same group again, he carries on in the same session: the page 
 
 ## Limits
 
-Set in `wrangler.jsonc` under `vars`, in US dollars. The monthly limits are sized for $20 a month and five invited trainees. The daily limits are sized so that a trainee can finish one whole session, all 40 turns, in a day: the sessions measured on the live site put that at $0.35 to $1.00. Most of that range is the coach reading the materials afresh, about $0.15 each time more than five minutes pass between its turns, as they do during a long practice conversation.
+Set in `wrangler.jsonc` under `vars`, in US dollars. The monthly limits are sized for $20 a month and five invited trainees. The daily limits are sized so that a trainee can finish one whole session, all 40 turns, in a day: the sessions measured on the live site put that at $0.35 to $1.00. Most of that range is the coach reading the materials afresh, about $0.15 each time more than five minutes pass between its turns, as they do during a long practice conversation. Those sessions were measured before the coach heard through streamed audio, which adds $0.0077 a minute the trainee is listened to: about $0.15 for a session of 40 turns at half a minute each, an estimate not yet measured. What listening cost is written down with the rest (role `listen`) and counts against the same limits.
 
 | Limit | Value |
 | --- | --- |
@@ -105,13 +111,13 @@ The Worker's logs are kept by Cloudflare (`observability` in `wrangler.jsonc`). 
 ## Check a change
 
 - `npm.cmd run typecheck`
-- `npm.cmd test` (limits, prices, invite codes, and who speaks when; no model is called)
+- `npm.cmd test` (limits, prices, invite codes, who speaks when, and how the Worker relays listening; no model is called)
 - `npm.cmd run check-bundle` (builds the Worker without deploying it)
-- `cd rounds; node listening.mjs` (the page's listening in a real browser, with a stand-in for its speech recognition: an answer said with pauses is sent whole, and one ended by a long pause is sent then; free)
+- `cd rounds; node listening.mjs` (the page's listening in a real browser, with Chromium's stand-in microphone and the site's end of the socket played by the test: the audio sent is 16-bit at 16 kHz, what the site heard becomes the answer, and pausing, refusals, silence and a lost socket each do what this README says; free)
 
 ## Train on it as a trainee would
 
-`rounds/run.mjs` runs a private copy of the site (its own empty database), opens its page in a real browser, signs in with a fresh invite, picks a group and trains for a few turns. Only the microphone and the voice are stood in for: a Claude Code agent plays the trainee from the round's instructions (`rounds/short-round.md`), and a second one grades the transcript. It also checks, without a model, that every turn was answered and spoken, that the cost was recorded and stayed within the cap, and that the owner's page shows the session.
+`rounds/run.mjs` runs a private copy of the site (its own empty database), opens its page in a real browser, signs in with a fresh invite, picks a group and trains for a few turns. Only the microphone, the speech model and the voice are stood in for (the test hands the page the trainee's words at the listening socket): a Claude Code agent plays the trainee from the round's instructions (`rounds/short-round.md`), and a second one grades the transcript. It also checks, without a model, that every turn was answered and spoken, that the cost was recorded and stayed within the cap, and that the owner's page shows the session.
 
 It is paid for, so it never runs on a schedule or a pull request. It runs at a release that changes what the site bundles, and by hand from Actions, "site round" (`.github/workflows/site-round.yml`). The site's replies use the author's personal key from its own secret, `SITE_TEST_ANTHROPIC_API_KEY`, never the live site's secret, and every spending limit of the copy is set to the cap (`--cap`, $1 unless told otherwise). The trainee and the grader run on the author's subscription, `CLAUDE_CODE_OAUTH_TOKEN`. Both secrets live in the `measure` environment.
 

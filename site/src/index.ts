@@ -7,13 +7,17 @@ import { generateCode, hashCode, openCode, sealCode, same } from "./auth";
 import { newSession, takeTurn } from "./engine";
 import type { Session } from "./engine";
 import { GROUPS } from "./materials";
-import { costMicros } from "./pricing";
+import { costMicros, listenCostMicros } from "./pricing";
 import type { Usage } from "./pricing";
 import { check, daysLeftInMonth, limitsFromEnv, nearing, siteDailyAllowance } from "./quota";
 import type { Spend } from "./quota";
+import { LISTEN_MODEL, SAMPLE_RATE, relay } from "./listen";
+import type { Hello, Opened } from "./listen";
 
 export interface Env {
   DB: D1Database;
+  /** Workers AI, for the speech model that hears the trainee (listen.ts). */
+  AI: Ai;
   ANTHROPIC_API_KEY: string;
   /** The owner's own sign-in. Everyone else signs in with an invite code (see auth.ts). */
   OWNER_TOKEN: string;
@@ -34,7 +38,10 @@ const json = (body: unknown, status = 200) =>
 
 /** Who is asking: the owner, an invited trainee whose invite still stands, or no one. */
 async function whoIs(request: Request, env: Env): Promise<User | null> {
-  const given = (request.headers.get("authorization") ?? "").replace(/^Bearer\s+/i, "").trim();
+  return whoHolds((request.headers.get("authorization") ?? "").replace(/^Bearer\s+/i, "").trim(), env);
+}
+
+async function whoHolds(given: string, env: Env): Promise<User | null> {
   if (!given || given.length > 200) return null;
   if (same(given, env.OWNER_TOKEN ?? "")) return { id: OWNER, name: "Owner", owner: true };
   const row = await env.DB.prepare("SELECT id, name FROM users WHERE code_hash = ? AND active = 1")
@@ -108,7 +115,7 @@ async function spendSoFar(env: Env, user: string, now: Date, sessionTurns: numbe
        COALESCE(SUM(CASE WHEN user_id = ?1 THEN cost_micros END), 0) AS userMonth,
        COALESCE(SUM(CASE WHEN day = ?2 THEN cost_micros END), 0) AS siteDay,
        COALESCE(SUM(cost_micros), 0) AS siteMonth,
-       COALESCE(SUM(CASE WHEN user_id = ?1 AND role != 'router' AND at > ?4 THEN 1 END), 0) AS turnsLastMinute
+       COALESCE(SUM(CASE WHEN user_id = ?1 AND role NOT IN ('router', 'listen') AND at > ?4 THEN 1 END), 0) AS turnsLastMinute
      FROM usage WHERE day >= ?3`,
   )
     .bind(user, today, today.slice(0, 8) + "01", now.getTime() - 60_000)
@@ -246,6 +253,49 @@ async function turn(request: Request, env: Env, user: User): Promise<Response> {
   });
 }
 
+/**
+ * Open the speech model for one answer, once the page has said who it is, after the same checks as a
+ * turn: the code, the pause switch and the spending limits. What the audio cost is written down at the end.
+ */
+async function openListen(hello: Hello, request: Request, env: Env, ctx: ExecutionContext): Promise<Opened> {
+  const user = await whoHolds(hello.token.slice(0, 201), env);
+  if (!user) {
+    if (hello.token) await refused(request, env);
+    return { refused: { reason: "signed-out", error: "Sign in first." } };
+  }
+  if (await killed(env)) return { refused: { reason: "paused", error: "Training is paused for now." } };
+  const now = new Date();
+  const verdict = check(limitsFromEnv(env as Record<string, string | undefined>), await spendSoFar(env, user.id, now, 0), daysLeftInMonth(now));
+  if (!verdict.ok) return { refused: { reason: verdict.reason, error: verdict.message } };
+
+  const res = await env.AI.run(LISTEN_MODEL, { encoding: "linear16", sample_rate: String(SAMPLE_RATE) }, { websocket: true });
+  const upstream = res.webSocket;
+  if (!upstream) throw new Error(`The speech model gave no socket (${res.status}).`);
+  upstream.accept();
+  const session = hello.session_id.slice(0, 64);
+  return {
+    upstream,
+    spent: async (bytes) => {
+      const cost = listenCostMicros(bytes);
+      const at = new Date();
+      const write = env.DB.prepare(
+        "INSERT INTO usage (user_id, session_id, day, at, role, model, cost_micros) VALUES (?, ?, ?, ?, 'listen', ?, ?)",
+      ).bind(user.id, session, day(at), at.getTime(), LISTEN_MODEL, cost).run();
+      ctx.waitUntil(write);
+      await write;
+      console.log(JSON.stringify({ event: "listened", user: user.id, session, seconds: Math.round(bytes / (SAMPLE_RATE * 2)), cost_usd: cost / 1_000_000 }));
+    },
+  };
+}
+
+function listen(request: Request, env: Env, ctx: ExecutionContext): Response {
+  if (request.headers.get("upgrade")?.toLowerCase() !== "websocket") return json({ error: "Listening needs a WebSocket." }, 426);
+  const [page, worker] = Object.values(new WebSocketPair());
+  worker.accept();
+  relay(worker, (hello) => openListen(hello, request, env, ctx));
+  return new Response(null, { status: 101, webSocket: page });
+}
+
 async function status(env: Env, user: User): Promise<Response> {
   const now = new Date();
   const limits = limitsFromEnv(env as Record<string, string | undefined>);
@@ -375,9 +425,11 @@ async function removeOldConversations(env: Env, now: number): Promise<number> {
 }
 
 export default {
-  async fetch(request: Request, env: Env): Promise<Response> {
+  async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const { pathname } = new URL(request.url);
     if (!pathname.startsWith("/api/")) return new Response("Not found", { status: 404 });
+    // A browser can't put a header on a WebSocket, so the page says who it is in the socket's first message.
+    if (pathname === "/api/listen") return listen(request, env, ctx);
     const user = await whoIs(request, env);
     if (!user) {
       // A request with no code at all is not a guess, so only a refused code is written down.

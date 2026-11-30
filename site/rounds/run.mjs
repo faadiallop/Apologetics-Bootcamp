@@ -86,6 +86,8 @@ async function run() {
   const config = JSON.parse(readFileSync(join(SITE, "wrangler.jsonc"), "utf8").replace(/^\s*\/\/.*$/gm, ""));
   delete config.$schema;
   delete config.triggers;
+  // The trainee's voice is stood in for at the socket (see "the stand-ins"), so the copy needs no speech model.
+  delete config.ai;
   config.main = join(SITE, config.main);
   config.assets = { ...config.assets, directory: join(SITE, config.assets.directory) };
   const configFile = join(work, "wrangler.json");
@@ -109,7 +111,8 @@ async function run() {
 
   // ---- the browser
   log("Opening the browser");
-  browser = await chromium.launch({ headless: !args.headed });
+  // Chromium's stand-in microphone, allowed without asking, so the page captures audio as it would for a trainee.
+  browser = await chromium.launch({ headless: !args.headed, args: ["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream"] });
   const context = await browser.newContext({ reducedMotion: "reduce" });
   const page = await context.newPage();
   const pageErrors = [];
@@ -136,7 +139,7 @@ async function run() {
   const spoken = [];
   await page.exposeFunction("__roundSpoke", (text) => { if (text.trim()) spoken.push(text); });
   // The trainee's next words, asked for each time the page starts listening.
-  await page.exposeFunction("__roundNextLine", async () => {
+  const nextLine = async () => {
     // The reply he is answering must be in the transcript first.
     await waitFor(async () => turns.length >= asked, 30_000, "the last reply to be read", 100);
     if (failedTurn) return null;
@@ -148,8 +151,9 @@ async function run() {
     if (!line || stop) { done = true; stoppedHimself = stop; return null; }
     traineeTurns++;
     return line;
-  });
-  await page.addInitScript(fakeSpeech());
+  };
+  await page.addInitScript(fakeVoice());
+  await page.routeWebSocket(/\/api\/listen$/, (ws) => hearTrainee(ws, nextLine));
 
   await page.goto(BASE + "/");
   await page.locator("#token").fill(code);
@@ -325,35 +329,29 @@ function claude(prompt, { model, system, schema }) {
 
 // ------------------------------------------------------------------ the stand-ins
 
-// The page listens through SpeechRecognition and speaks through speechSynthesis. These stand-ins
-// hand it the trainee's words and record what it says, and otherwise behave as a browser does.
-function fakeSpeech() { return `
+// The page streams the trainee's voice to the site, and speaks through speechSynthesis. The site's end
+// of the listening socket is played here: it takes the page's audio and hands back the trainee's next
+// words, as the speech model would once he had finished. The voice stand-in records what the page says.
+function hearTrainee(ws, nextLine) {
+  let open = true;
+  ws.onClose(() => { open = false; });
+  ws.onMessage((m) => {
+    if (typeof m !== "string") return;                  // his voice: the stand-in microphone's tone
+    // Said at once, so the page does not stop listening for silence while the trainee thinks.
+    ws.send(JSON.stringify({ type: "speech" }));
+    nextLine().then((line) => {
+      if (!open || line === null) return;               // he has finished: the test presses End
+      ws.send(JSON.stringify({ type: "heard", text: line }));
+      ws.close();
+    });
+  });
+}
+
+function fakeVoice() { return `
 (() => {
-  // He speaks only after the page has spoken. A listen that starts straight after his own words is
-  // the page waiting for the rest of them; he has finished, so it hears nothing and is let go.
-  let heardSince = false;
-  class FakeRecognition {
-    start() {
-      this.live = true;
-      if (!heardSince) return;
-      window.__roundNextLine().then((line) => {
-        if (!this.live) return;
-        if (line === null) return;                       // he has finished: the test presses End
-        this.live = false;
-        heardSince = false;
-        this.onresult && this.onresult({ results: [[{ transcript: line }]] });
-        this.onend && this.onend();
-      });
-    }
-    // As in a browser, the end of an aborted listen is reported a moment later.
-    abort() { if (!this.live) return; this.live = false; setTimeout(() => { this.onerror && this.onerror({ error: "aborted" }); this.onend && this.onend(); }, 0); }
-    stop() { this.abort(); }
-  }
-  window.SpeechRecognition = FakeRecognition;
-  window.webkitSpeechRecognition = FakeRecognition;
   if (!window.SpeechSynthesisUtterance) window.SpeechSynthesisUtterance = class { constructor(t) { this.text = t; } };
   const synth = {
-    speak(u) { if ((u.text || "").trim()) heardSince = true; setTimeout(() => { u.onstart && u.onstart(); window.__roundSpoke(u.text || ""); u.onend && u.onend(); }, 0); },
+    speak(u) { setTimeout(() => { u.onstart && u.onstart(); window.__roundSpoke(u.text || ""); u.onend && u.onend(); }, 0); },
     cancel() {}, pause() {}, resume() {},
     getVoices() { return []; },
     speaking: false, pending: false,

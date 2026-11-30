@@ -9,6 +9,8 @@
   "assets": { "directory": "./public" },
   // The skill's Markdown files are bundled in as text.
   "rules": [{ "type": "Text", "globs": ["**/*.md"], "fallthrough": true }],
+  // Workers AI: the speech model that hears the trainee (src/listen.ts). Billed by the minute of audio.
+  "ai": { "binding": "AI" },
   "d1_databases": [
     { "binding": "DB", "database_name": "bootcamp-site", "database_id": "3e28576c-7857-4272-b1ec-b3d1389379e8" }
   ],

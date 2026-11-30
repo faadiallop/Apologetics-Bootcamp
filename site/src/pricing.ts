@@ -40,3 +40,15 @@ export function costMicros(model: string, usage: Usage): number {
       (usage.cache_creation_input_tokens ?? 0) * p.cacheWrite,
   );
 }
+
+// Listening is paid for by the minute of audio streamed to the speech model (Deepgram Flux on
+// Workers AI, $0.0077 a minute over a WebSocket, Nov 2026). Check it against
+// https://developers.cloudflare.com/workers-ai/models/flux/ when the model changes.
+export const LISTEN_USD_PER_MINUTE = 0.0077;
+/** Bytes of 16-bit audio at 16 kHz in one second. */
+const LISTEN_BYTES_PER_SECOND = 32_000;
+
+/** What streaming this many bytes of the trainee's voice cost, in micro-dollars. */
+export function listenCostMicros(bytes: number): number {
+  return Math.ceil(((bytes / LISTEN_BYTES_PER_SECOND) * LISTEN_USD_PER_MINUTE * 1_000_000) / 60);
+}
