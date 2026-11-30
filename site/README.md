@@ -6,13 +6,17 @@ A Cloudflare Worker that runs the boot camp skill, by voice only, for the owner 
 
 The Worker holds the Anthropic key. The browser never sees it. For each message it:
 
-1. checks who is asking (the owner's token, or an invite code that still stands), the pause switch and that person's spending limits, before anything is spent;
+1. checks who is asking (the owner's token, or an invite code that still stands), the pause switch and that person's spending limits (an invited person's; the owner has none), before anything is spent;
 2. decides who speaks:
     - outside a practice round, the **coach** (Sonnet), with the whole skill and the group's materials;
     - inside a round, a small **router** (Haiku) reads the round so far and chooses: the **member** (Haiku) answers, or the coach is called back for a hint or to close the round;
 3. records what each call cost, from the token counts the API reports, and saves the session and the trainee's card.
 
 The skill's files are bundled in when the Worker is built (`src/materials.ts`), so a change to the skill reaches the site at the next deploy. Each release deploys the site from `main` by itself (`.github/workflows/release.yml`), once the `release` environment holds a Cloudflare token; a deploy by hand, as below, still works. A group's fixed pieces are included only once its file is marked approved.
+
+## The coach's voice
+
+The coach speaks with a voice the trainee's own browser gives, free of charge: nothing is sent to a speech service. The page picks the best one the browser has (`pickVoice` in `public/index.html`): Edge's natural voices first, which Edge has on every system; then an iPhone's or Mac's Premium or Enhanced voices, which the trainee can download under Settings, Accessibility, Spoken Content, Voices; then Chrome's Google voices; then the system's default. The Mac's joke voices are never chosen.
 
 ## Tapping the bars
 
@@ -52,20 +56,22 @@ When he picks the same group again, he carries on in the same session: the page 
 
 ## Limits
 
-Set in `wrangler.jsonc` under `vars`, in US dollars. The monthly limits are sized for $20 a month and five invited trainees. The daily limits are sized so that a trainee can finish one whole session, all 40 turns, in a day: the sessions measured on the live site put that at $0.35 to $1.00. Most of that range is the coach reading the materials afresh, about $0.15 each time more than five minutes pass between its turns, as they do during a long practice conversation.
+Set in `wrangler.jsonc` under `vars`, in US dollars. They are sized so that each of five invited trainees can finish one whole session, all 40 turns, every day. The coach's calls on the live site (Nov 27 to 30, 2026) put a whole session at about $0.52: $0.15 to $0.17 for the first turn, when the coach reads the materials, then about $0.01 a turn. Each time more than five minutes pass between turns, as they may during a long practice conversation, the coach reads the materials afresh, for about $0.15 more. So the daily allowance covers a session with up to four such breaks, and the monthly one a session every day of a 31-day month, with one break each (about $0.67 a day).
 
 | Limit | Value |
 | --- | --- |
 | One trainee, a day | $1.25 |
-| One trainee, a month | $3.50 |
+| One trainee, a month | $21 |
 | The whole site, a day | $4.00 |
-| The whole site, a month | $20 |
+| The whole site, a month | $105 |
 | One session | 40 turns |
 | Messages a minute | 6 |
 
 When a turn takes a person past four fifths of an allowance (the day's, the month's, or the session's 40 turns), the coach's voice tells him so, once. While training, a note under the bars stays up after that. When a limit is reached, see [When training ends](#when-training-ends).
 
-Once the site has spent $16 in a month, the daily budget shrinks to what is left divided by the days left. The site's key is the author's personal one, so the only backstop behind these limits is whatever limit that account has.
+Once the site has spent $84 in a month, the daily budget shrinks to what is left divided by the days left. The site's key is the author's personal one, so the only backstop behind these limits is whatever limit that account has.
+
+The owner has no allowance. Signed in with the owner token, he is held only by the session's 40 turns and the six messages a minute; what he spends is limited by his own Anthropic account alone, and is left out of the site's daily and monthly totals, so his training never uses up the budget of the people he invites. The owner's page still lists what he has spent.
 
 ## Set up, once
 
@@ -85,6 +91,15 @@ Until both secrets are set, every request is refused. Then open the address `dep
 Open `/admin` on the site and sign in with the owner token. Type the person's name and choose "Create invite code". The code is shown at once and listed beside the person's name afterwards. The site checks sign-ins against a hash, and keeps the code itself sealed with a key made from `OWNER_TOKEN`, so changing that token hides the listed codes (the codes still work). An invite made before codes were kept shows "not kept"; to clear those, apply `delete-old-invites.sql` once (`wrangler.cmd d1 execute bootcamp-site --remote --file=delete-old-invites.sql`) and make new invites. Give the person the code and the site's address. He enters the code once on his device, picks a group, and trains by voice.
 
 The same page shows what each person has spent today and this month, lets you revoke or restore an invite, and pauses all training. Under "Training log" it shows each person's sessions, the card the coach saved in each, and what was said. Under "Sign-ins" it lists the last hundred times a code was entered, accepted or refused; after twenty refusals in ten minutes from one place, that place is turned away for a while. Each person has his own allowance, sessions and training log.
+
+## Put it on the home screen
+
+The site can be added to a phone as an app: its own icon, and a window with no browser bar. Nothing is installed from a store, and every change to the site reaches it at once.
+
+- **Android, in Chrome:** open the site, then the menu (⋮), then "Add to home screen" and "Install".
+- **iPhone, in Safari:** open the site, then Share, then "Add to Home Screen".
+
+The app opens the training page. An iPhone keeps the app's storage apart from Safari's, so there the invite code is entered once more in the app. What makes it an app is `public/manifest.webmanifest` and the icons it names (`icon-192.png`, `icon-512.png`, and `icon-maskable-512.png`, which Android may crop to a circle); `test/manifest.test.ts` checks that they agree. The owner's page stays a page in the browser.
 
 ## Pause everything
 
@@ -108,6 +123,7 @@ The Worker's logs are kept by Cloudflare (`observability` in `wrangler.jsonc`). 
 - `npm.cmd test` (limits, prices, invite codes, and who speaks when; no model is called)
 - `npm.cmd run check-bundle` (builds the Worker without deploying it)
 - `cd rounds; node listening.mjs` (the page's listening in a real browser, with a stand-in for its speech recognition: an answer said with pauses is sent whole, and one ended by a long pause is sent then; free)
+- `cd rounds; node voices.mjs` (the voice the coach speaks with, chosen from stand-in voice lists of Edge, Chrome, a Mac, an iPhone and Android; free)
 
 ## Train on it as a trainee would
 
