@@ -156,6 +156,7 @@ jobs:
           CAP: ${{ inputs.cap }}
           COACHES: ${{ inputs.coaches || 'sonnet,sonnet' }}
           REV: ${{ inputs.ref || github.sha }}
+          MEASURE_KEEP: ${{ github.workspace }}/runs
         run: |
           if [ -z "$ANTHROPIC_API_KEY$CLAUDE_CODE_OAUTH_TOKEN" ]; then
             echo "Not run: the measure environment holds no key for the tests." | tee -a "$GITHUB_STEP_SUMMARY"
@@ -174,6 +175,13 @@ jobs:
         with:
           name: measure-results
           path: results.json
+          retention-days: 90
+      # The coach's replies and the graders' reasons, which results.json leaves out (Claude Code engine).
+      - uses: actions/upload-artifact@v4
+        if: always() && hashFiles('runs/**') != ''
+        with:
+          name: measure-runs
+          path: runs/
           retention-days: 90
       # By hand, the run ends red when a statement fails or a run did not finish, so green means a clean
       # measure. From the release (the only caller that passes a ref), the release's gate job decides,
@@ -211,6 +219,7 @@ jobs:
           CAP: ${{ inputs.cap }}
           REV: ${{ inputs.ref }}
           TESTS: ${{ inputs.confirm }}
+          MEASURE_KEEP: ${{ github.workspace }}/runs
         run: |
           if [ -z "$ANTHROPIC_API_KEY$CLAUDE_CODE_OAUTH_TOKEN" ]; then
             echo "Not run: the measure environment holds no key for the tests." | tee -a "$GITHUB_STEP_SUMMARY"
@@ -231,4 +240,10 @@ jobs:
         with:
           name: confirm-results
           path: confirm.json
+          retention-days: 90
+      - uses: actions/upload-artifact@v4
+        if: always() && hashFiles('runs/**') != ''
+        with:
+          name: confirm-runs
+          path: runs/
           retention-days: 90

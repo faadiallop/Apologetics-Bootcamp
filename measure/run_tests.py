@@ -34,6 +34,7 @@ import argparse
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -265,6 +266,20 @@ def run(rev, plan, cap, dry_run, label):
     return results
 
 
+def keep_run(tmp, label, test, model):
+    """With MEASURE_KEEP set, copy a run's whole output (the coach's replies, the report, the
+    graders' reasons) into that folder, so a failing statement can be read afterwards."""
+    keep = os.environ.get("MEASURE_KEEP")
+    if not keep:
+        return
+    base = os.path.join(keep, f"{label.replace(' ', '-')}-{test}-{model}")
+    dest, n = base, 1
+    while os.path.exists(dest):
+        n += 1
+        dest = f"{base}-{n}"
+    shutil.copytree(tmp, dest)
+
+
 def run_claude_code(root, plan, cap, label):
     """The same as run(), through `claude plugin eval`. plan: [(test, coach model)]."""
     counts = {}
@@ -286,6 +301,7 @@ def run_claude_code(root, plan, cap, label):
                    "--json", out]
             print(f"{label}: {test}, {runs} run(s) with {model}", flush=True)
             subprocess.run(cmd, cwd=root, check=False)
+            keep_run(tmp, label, test, model)
             if not os.path.exists(out):
                 results.append({"test": test, "coach": model, "verdicts": {}, "cost": 0.0, "error": "no result"})
                 continue
