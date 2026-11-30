@@ -88,7 +88,7 @@ def main():
     sub.add_parser("make", help="read GET /api/admin/users on standard input; print the secret's value")
     args = parser.parse_args()
     if args.cmd == "make":
-        users = json.load(sys.stdin).get("users")
+        users = json.load(sys.stdin.buffer).get("users")  # bytes, read as UTF-8 whatever the system's encoding
         if not isinstance(users, list):
             sys.exit("Expected the site's list of users, {\"users\": [...]}; was the owner token right?")
         secret = make(u.get("name", "") for u in users if u.get("id") != "owner")

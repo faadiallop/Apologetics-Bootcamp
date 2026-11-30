@@ -24,16 +24,14 @@ import subprocess
 import sys
 import tempfile
 
-HERE = os.path.dirname(os.path.abspath(__file__))
 # CI runs the base branch's copy of this file from outside the repo (PLAN.md, section 3),
-# so GATE_REPO names the repo to read; by default it is the repo this file is in.
-ROOT = os.path.abspath(os.environ.get("GATE_REPO") or os.path.dirname(HERE))
-sys.path.insert(0, HERE)
+# so GATE_REPO names the repo to read (coverage.ROOT); by default it is the repo this file is in.
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import checks  # noqa: E402  (REF_RE, the reference pattern the script checks use)
-import coverage  # noqa: E402  (which tests a change reaches)
+import coverage  # noqa: E402  (which tests a change reaches, and git access)
 import names  # noqa: E402  (real trainees' names, known only as hashes)
+from coverage import ROOT, SKILL_MD, git  # noqa: E402
 
-SKILL_MD = "skills/apologetics-boot-camp/SKILL.md"
 VERSION = "skills/apologetics-boot-camp/VERSION"
 BANK = re.compile(r"^skills/apologetics-boot-camp/sops/20-response-bank-[a-z-]+\.md$")
 RECORDS = {"loop/journal.md", "loop/harvest-log.md"}
@@ -52,10 +50,6 @@ INSTRUCTION = re.compile(
     r"|\bsystem prompt\b|\byou (must|should|will) now\b|\bnew instructions\b"
     r"|\b(curl|wget)\s+https?://", re.I)
 UNTRUSTED_PATHS = ("skills/", "site/prompts/", "loop/")
-
-
-def git(*args, cwd=ROOT):
-    return subprocess.run(["git", *args], cwd=cwd, capture_output=True, text=True, check=True).stdout
 
 
 def show(rev, path):
@@ -333,6 +327,8 @@ def main():
                         help="skip running measure/checks.py on both commits")
     parser.add_argument("--names-only", action="store_true",
                         help="only look for real trainees' names; exit 1 if one is found")
+    parser.add_argument("--require-names", action="store_true",
+                        help=f"with --names-only, exit 1 when {names.ENV} is empty or not set")
     args = parser.parse_args()
     base = git("rev-parse", args.base).strip()
     head = git("rev-parse", args.head).strip()
@@ -345,6 +341,10 @@ def main():
     if args.names_only:
         if secret:
             check_names(base, head, files, holds, secret)
+        if not secret and args.require_names:
+            print(f"Names: not checked, since {names.ENV} is empty or not set in the privacy environment."
+                  " Make it again with measure/names.py make.")
+            return 1
         print(names_note)
         print("\n".join(f"- {h}" for h in holds))
         return 1 if holds else 0

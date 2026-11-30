@@ -58,6 +58,17 @@ class Names(unittest.TestCase):
         self.assertTrue(names.has_name(INVENTED, secret))
         self.assertNotIn("Quillfeather", out.stdout + out.stderr)
 
+    def test_make_reads_utf8_whatever_the_systems_encoding(self):
+        # Windows reads standard input as cp1252, which would hash an accented name wrongly.
+        users = {"users": [{"id": "u1", "name": "Élodie Brannigast"}]}
+        env = dict(os.environ, PYTHONIOENCODING="cp1252", PYTHONUTF8="0")
+        out = subprocess.run([sys.executable, os.path.join(HERE, "names.py"), "make"],
+                             input=json.dumps(users, ensure_ascii=False).encode("utf-8"),
+                             capture_output=True, env=env, check=True)
+        secret = names.load(out.stdout.decode())
+        self.assertTrue(names.has_name("Élodie Brannigast trained today.", secret))
+        self.assertTrue(names.has_name("Elodie Brannigast", secret))
+
 
 class Gate(unittest.TestCase):
     """gate.py --names-only on a small repo, as the privacy job runs it."""
@@ -85,10 +96,10 @@ class Gate(unittest.TestCase):
         self.git("commit", "-q", "-m", "c")
         return self.git("rev-parse", "HEAD").strip()
 
-    def gate(self, head, secret):
+    def gate(self, head, secret, *flags):
         env = dict(os.environ, GATE_REPO=self.repo, NAME_HASHES=secret)
-        return subprocess.run([sys.executable, os.path.join(HERE, "gate.py"), self.base, head, "--names-only"],
-                              capture_output=True, text=True, env=env)
+        return subprocess.run([sys.executable, os.path.join(HERE, "gate.py"), self.base, head, "--names-only",
+                               *flags], capture_output=True, text=True, env=env)
 
     def test_a_change_adding_the_name_is_held_without_naming_it(self):
         self.write("notes.md", "Sam and Joel are invented trainees.\nThaddeus Quillfeather trained today.\n")
@@ -107,6 +118,23 @@ class Gate(unittest.TestCase):
         out = self.gate(self.commit(), "")
         self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
         self.assertIn("not checked", out.stdout)
+
+    def test_where_the_secret_is_required_a_missing_or_empty_one_fails(self):
+        self.write("notes.md", "Thaddeus Quillfeather trained today.\n")
+        head = self.commit()
+        for secret in ["", "  "]:
+            out = self.gate(head, secret, "--require-names")
+            self.assertEqual(out.returncode, 1, out.stdout + out.stderr)
+            self.assertIn("not checked", out.stdout)
+        env = {k: v for k, v in os.environ.items() if k != names.ENV}
+        out = subprocess.run([sys.executable, os.path.join(HERE, "gate.py"), self.base, head, "--names-only",
+                              "--require-names"], capture_output=True, text=True, env=dict(env, GATE_REPO=self.repo))
+        self.assertEqual(out.returncode, 1, out.stdout + out.stderr)
+
+    def test_where_the_secret_is_required_and_set_a_clean_change_passes(self):
+        self.write("notes.md", "Sam and Joel are invented trainees.\nSam trained today.\n")
+        out = self.gate(self.commit(), json.dumps(names.make([INVENTED])), "--require-names")
+        self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
 
 
 if __name__ == "__main__":

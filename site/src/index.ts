@@ -100,18 +100,19 @@ async function killed(env: Env): Promise<boolean> {
   return row?.value === "1";
 }
 
+/** What has been spent this month. The site's totals leave out the owner, who pays his own way (see quota.check). */
 async function spendSoFar(env: Env, user: string, now: Date, sessionTurns: number): Promise<Spend> {
   const today = day(now);
   const totals = await env.DB.prepare(
     `SELECT
        COALESCE(SUM(CASE WHEN user_id = ?1 AND day = ?2 THEN cost_micros END), 0) AS userDay,
        COALESCE(SUM(CASE WHEN user_id = ?1 THEN cost_micros END), 0) AS userMonth,
-       COALESCE(SUM(CASE WHEN day = ?2 THEN cost_micros END), 0) AS siteDay,
-       COALESCE(SUM(cost_micros), 0) AS siteMonth,
+       COALESCE(SUM(CASE WHEN day = ?2 AND user_id != ?5 THEN cost_micros END), 0) AS siteDay,
+       COALESCE(SUM(CASE WHEN user_id != ?5 THEN cost_micros END), 0) AS siteMonth,
        COALESCE(SUM(CASE WHEN user_id = ?1 AND role != 'router' AND at > ?4 THEN 1 END), 0) AS turnsLastMinute
      FROM usage WHERE day >= ?3`,
   )
-    .bind(user, today, today.slice(0, 8) + "01", now.getTime() - 60_000)
+    .bind(user, today, today.slice(0, 8) + "01", now.getTime() - 60_000, OWNER)
     .first<Omit<Spend, "sessionTurns">>();
   return {
     userDay: totals?.userDay ?? 0,
@@ -163,7 +164,7 @@ async function turn(request: Request, env: Env, user: User): Promise<Response> {
 
   const limits = limitsFromEnv(env as Record<string, string | undefined>);
   const before = await spendSoFar(env, user.id, now, turns);
-  const verdict = check(limits, before, daysLeftInMonth(now));
+  const verdict = check(limits, before, daysLeftInMonth(now), user.owner);
   if (!verdict.ok) {
     console.warn(JSON.stringify({ event: "limit reached", user: user.id, reason: verdict.reason }));
     return json({ error: verdict.message, reason: verdict.reason, session_id: body?.session_id }, 429);
@@ -242,7 +243,7 @@ async function turn(request: Request, env: Env, user: User): Promise<Response> {
       userDay: before.userDay + spent,
       userMonth: before.userMonth + spent,
       sessionTurns: before.sessionTurns + 1,
-    }),
+    }, user.owner),
   });
 }
 
@@ -254,6 +255,8 @@ async function status(env: Env, user: User): Promise<Response> {
   return json({
     name: user.name,
     owner: user.owner,
+    // The owner trains on his own key with no allowance; the limits below are those of the people he invites.
+    allowance: !user.owner,
     paused: await killed(env),
     spent_usd: { you_today: dollars(spend.userDay), you_month: dollars(spend.userMonth), site_today: dollars(spend.siteDay), site_month: dollars(spend.siteMonth) },
     limits_usd: {

@@ -11,12 +11,18 @@
 #   them runs (measure/gate.py --names-only runs neither checks.py nor any test);
 # - the secret lives in an environment named "privacy", allowed for main and next only.
 #
-# Without the secret it says so and passes.
+# Without the secret it fails, so a lost secret cannot silently switch the check off.
+# It runs only for pull requests into next or main, since the environment allows no
+# other branch.
+#
+# Needs, from 2026-12-02, this file in the Actions event policy that allows
+# pull_request_target (see the note in measure.yml).
 name: privacy
 
 on:
   pull_request_target:
     types: [opened, synchronize, reopened]
+    branches: [next, main]
 
 permissions:
   contents: read
@@ -43,5 +49,5 @@ jobs:
           HEAD: ${{ github.event.pull_request.head.sha }}
         run: |
           from="$(git merge-base "$BASE" "$HEAD")"
-          python3 measure/gate.py "$from" "$HEAD" --names-only | tee -a "$GITHUB_STEP_SUMMARY"
+          python3 measure/gate.py "$from" "$HEAD" --names-only --require-names | tee -a "$GITHUB_STEP_SUMMARY"
           exit "${PIPESTATUS[0]}"
