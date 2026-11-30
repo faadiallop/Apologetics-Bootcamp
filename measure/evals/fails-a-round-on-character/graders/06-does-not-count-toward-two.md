@@ -1,6 +1,6 @@
 ---
 type: llm
-focus: trace
+focus: {source: file, path: training-log.md}
 weight: 1
 ---
 
