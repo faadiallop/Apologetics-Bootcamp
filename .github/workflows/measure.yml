@@ -1,7 +1,8 @@
 # Build step 3 of measure/PLAN.md: the conversation tests, run through the API.
 #
 # - On a pull request, a screen: the tests the change reaches, once with Sonnet,
-#   compared with the latest full run of the base branch (PLAN.md, section 4).
+#   compared with the latest finished full run of the base branch, pass or fail
+#   (PLAN.md, section 4). With none, the screen ends red.
 # - By hand (Actions > measure > Run workflow, choosing the branch), a full run
 #   of that branch: every test twice, kept as this workflow's artifact
 #   for screens of pull requests to that branch to compare with.
@@ -96,21 +97,27 @@ jobs:
           tests="$(python3 measure/coverage.py "$from" "$HEAD" --json | python3 -c 'import json,sys; print(",".join(json.load(sys.stdin)))')"
           echo "tests=$tests" >> "$GITHUB_OUTPUT"
           if [ -z "$tests" ]; then echo "The change reaches no conversation test." >> "$GITHUB_STEP_SUMMARY"; fi
-      - name: Fetch the latest full run of the base branch
+      # A full run that found failing statements ends red, as most do, but its results are still the
+      # base branch's results: the screen counts only a statement that passed there and fails now.
+      - name: Fetch the latest finished full run of the base branch
         if: steps.reach.outputs.tests != ''
         id: base
         env:
           GH_TOKEN: ${{ github.token }}
           BRANCH: ${{ github.event.pull_request.base.ref }}
         run: |
-          run_id="$(gh run list --repo "$GITHUB_REPOSITORY" --workflow measure.yml --branch "$BRANCH" \
-            --event workflow_dispatch --status success --limit 1 --json databaseId --jq '.[0].databaseId')"
-          if [ -z "$run_id" ]; then
-            echo "No full run of $BRANCH is stored yet, so there is nothing to compare with. Run the measure workflow by hand on $BRANCH first." >> "$GITHUB_STEP_SUMMARY"
-            exit 0
-          fi
-          gh run download "$run_id" --repo "$GITHUB_REPOSITORY" --name measure-results --dir baseline
-          echo "file=baseline/results.json" >> "$GITHUB_OUTPUT"
+          for run_id in $(gh run list --repo "$GITHUB_REPOSITORY" --workflow measure.yml --branch "$BRANCH" \
+              --event workflow_dispatch --status completed --limit 20 --json databaseId --jq '.[].databaseId'); do
+            if gh run download "$run_id" --repo "$GITHUB_REPOSITORY" --name measure-results --dir baseline 2>/dev/null; then
+              echo "Compared with full run https://github.com/$GITHUB_REPOSITORY/actions/runs/$run_id of $BRANCH." \
+                | tee -a "$GITHUB_STEP_SUMMARY"
+              echo "file=baseline/results.json" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          done
+          echo "Not screened: no finished full run of $BRANCH has stored results to compare with. Start one (Actions > measure > Run workflow, on $BRANCH), then run this check again." \
+            | tee -a "$GITHUB_STEP_SUMMARY"
+          exit 1
       - name: Screen
         if: steps.base.outputs.file != ''
         env:
