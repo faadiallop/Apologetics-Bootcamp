@@ -52,7 +52,7 @@ FAILING_RE = re.compile(r"^- `([^`/]+)/([^`]+)`$")
 
 
 def git(*args):
-    return subprocess.run(["git", "-C", ROOT, *args], check=True, capture_output=True, text=True).stdout
+    return subprocess.run(["git", "-C", ROOT, *args], check=True, capture_output=True, encoding="utf-8").stdout
 
 
 def changed(base, head):
@@ -95,7 +95,7 @@ def tier(base, head):
     """The tier script's verdict on one change, or None if it can't be run."""
     try:
         out = subprocess.run([sys.executable, os.path.join(HERE, "gate.py"), base, head, "--json",
-                              "--no-script-checks"], capture_output=True, text=True, check=True,
+                              "--no-script-checks"], capture_output=True, encoding="utf-8", check=True,
                              env={**os.environ, "GATE_REPO": ROOT}).stdout
         return json.loads(out)
     except (subprocess.CalledProcessError, json.JSONDecodeError):
@@ -348,6 +348,9 @@ def load_json(path):
 
 
 def main():
+    # Print UTF-8 whatever the machine's code page (cp1252 on Windows), since the text is not all English.
+    sys.stdout.reconfigure(encoding="utf-8")
+    sys.stderr.reconfigure(encoding="utf-8")
     p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     sub = p.add_subparsers(dest="cmd", required=True)
     s = sub.add_parser("summary")

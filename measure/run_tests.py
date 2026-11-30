@@ -368,6 +368,9 @@ def show(data):
 # ---------------------------------------------------------------- main
 
 def main():
+    # Print UTF-8 whatever the machine's code page (cp1252 on Windows), since the text is not all English.
+    sys.stdout.reconfigure(encoding="utf-8")
+    sys.stderr.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     sub = parser.add_subparsers(dest="cmd", required=True)
     for cmd in ("run", "screen"):

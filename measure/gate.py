@@ -49,7 +49,7 @@ UNTRUSTED_PATHS = ("skills/", "site/prompts/", "loop/")
 
 
 def git(*args, cwd=ROOT):
-    return subprocess.run(["git", *args], cwd=cwd, capture_output=True, text=True, check=True).stdout
+    return subprocess.run(["git", *args], cwd=cwd, capture_output=True, encoding="utf-8", check=True).stdout
 
 
 def show(rev, path):
@@ -100,7 +100,7 @@ def is_revert(base, head):
         if not diff.strip():
             return None
         out = subprocess.run(["git", "patch-id", "--stable"], cwd=ROOT, input=diff,
-                             capture_output=True, text=True).stdout.split()
+                             capture_output=True, encoding="utf-8").stdout.split()
         return out[0] if out else None
     want = patch_id(git("diff", base, head))
     if not want:
@@ -278,7 +278,7 @@ def script_report(rev, kjv):
             args = [sys.executable, os.path.join(tmp, "measure", "checks.py"), "--json"]
             if kjv and os.path.exists(kjv):
                 args += ["--kjv", kjv]
-            out = subprocess.run(args, cwd=tmp, capture_output=True, text=True).stdout
+            out = subprocess.run(args, cwd=tmp, capture_output=True, encoding="utf-8").stdout
         finally:
             git("worktree", "remove", "--force", tmp)
     rows = json.loads(out) if out.strip() else []
@@ -308,6 +308,9 @@ def check_scripts(base, head, holds):
 # ---------------------------------------------------------------- main
 
 def main():
+    # Print UTF-8 whatever the machine's code page (cp1252 on Windows), since the text is not all English.
+    sys.stdout.reconfigure(encoding="utf-8")
+    sys.stderr.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("base")
     parser.add_argument("head", nargs="?", default="HEAD")
