@@ -1,0 +1,47 @@
+# The privacy check on names (measure/PLAN.md, section 3B): a pull request that adds a
+# real trainee's name fails this check, so it cannot merge itself.
+#
+# The names are known here only as salted hashes, in the secret NAME_HASHES, which the
+# author makes on his own machine (measure/names.py, "make"). A secret must never sit
+# beside a pull request's own code, so:
+#
+# - this workflow runs on pull_request_target, which uses the base branch's copy of this
+#   file, and checks out the base branch's copy of measure/;
+# - the pull request's commits are fetched as data and only read by git; nothing from
+#   them runs (measure/gate.py --names-only runs neither checks.py nor any test);
+# - the secret lives in an environment named "privacy", allowed for main and next only.
+#
+# Without the secret it says so and passes.
+name: privacy
+
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+
+jobs:
+  names:
+    name: Privacy (no real trainee's name)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: privacy
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Fetch the pull request's commits, as data
+        env:
+          PR: ${{ github.event.pull_request.number }}
+        run: git fetch -q origin "+refs/pull/$PR/head:refs/remotes/pr/head"
+      - name: Look for names in what the pull request adds
+        env:
+          NAME_HASHES: ${{ secrets.NAME_HASHES }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          from="$(git merge-base "$BASE" "$HEAD")"
+          python3 measure/gate.py "$from" "$HEAD" --names-only | tee -a "$GITHUB_STEP_SUMMARY"
+          exit "${PIPESTATUS[0]}"

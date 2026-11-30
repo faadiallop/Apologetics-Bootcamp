@@ -1,8 +1,8 @@
 # Build step 1 of measure/PLAN.md: run the script checks and the site checks on
-# every pull request and every push to main or next. No secrets are used yet.
-# When secrets are added (the test program, the name hashes), the jobs that use
-# them must run next's copy of the checks in a protected environment (PLAN.md,
-# section 3, "Keeping the checks honest").
+# every pull request and every push to main or next. No secrets are used here:
+# the jobs that need one (the conversation tests, the name hashes) are in
+# measure.yml and privacy.yml, which run next's copy of the checks in a protected
+# environment (PLAN.md, section 3, "Keeping the checks honest").
 name: checks
 
 on:
@@ -126,6 +126,8 @@ jobs:
           git show "$src:measure/fixed_pieces.py" > "$RUNNER_TEMP/gate/fixed_pieces.py"
           git show "$src:measure/coverage.py" > "$RUNNER_TEMP/gate/coverage.py" 2>/dev/null \
             || git show "$HEAD:measure/coverage.py" > "$RUNNER_TEMP/gate/coverage.py"
+          git show "$src:measure/names.py" > "$RUNNER_TEMP/gate/names.py" 2>/dev/null \
+            || git show "$HEAD:measure/names.py" > "$RUNNER_TEMP/gate/names.py"
           python3 measure/checks.py > /dev/null || true   # fetches the King James text once
           # Judge only what the pull request adds, not what reached the base after it began.
           from="$(git merge-base "$BASE" "$HEAD")"

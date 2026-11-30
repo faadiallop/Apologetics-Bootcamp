@@ -2,13 +2,18 @@
 """Sort a change into a tier, and say whether it may merge itself.
 
 Run from the repo:  python3 measure/gate.py BASE [HEAD] [--json] [--no-script-checks]
+                    python3 measure/gate.py BASE [HEAD] --names-only
 
 BASE and HEAD are git commits (HEAD defaults to the working tree's HEAD). The
 tiers and the checks are those of measure/PLAN.md, sections 2 and 3B. A model
 never decides a tier here: only the files and lines a change touches.
 
 Build step 2 runs this beside the author, to see whether it sorts as he would.
-It only reports, and always exits 0, so it never blocks a merge yet.
+It only reports, and always exits 0, so it never blocks a merge yet. The one
+exception is --names-only, which runs the privacy check on names alone, runs no
+code from either commit, and exits 1 when it finds a name: CI runs it beside the
+secret NAME_HASHES (.github/workflows/privacy.yml), so its failing is what holds
+such a change.
 Standard library only.
 """
 import argparse
@@ -26,6 +31,7 @@ ROOT = os.path.abspath(os.environ.get("GATE_REPO") or os.path.dirname(HERE))
 sys.path.insert(0, HERE)
 import checks  # noqa: E402  (REF_RE, the reference pattern the script checks use)
 import coverage  # noqa: E402  (which tests a change reaches)
+import names  # noqa: E402  (real trainees' names, known only as hashes)
 
 SKILL_MD = "skills/apologetics-boot-camp/SKILL.md"
 VERSION = "skills/apologetics-boot-camp/VERSION"
@@ -232,6 +238,17 @@ def known_hosts(base):
     return hosts
 
 
+def check_names(base, head, files, holds, secret):
+    """Hold each added line that holds a real trainee's name, naming the line but never the name."""
+    for status, path in files:
+        if status == "D":
+            continue
+        for _, _, new_start, added in hunks(base, head, path):
+            for i, line in enumerate(added):
+                if names.has_name(line, secret):
+                    holds.append(f"{path}:{new_start + i} adds a name on the site's list of users")
+
+
 def check_added(base, head, files, holds):
     hosts = known_hosts(base)
     for status, path in files:
@@ -314,12 +331,23 @@ def main():
     parser.add_argument("--json", action="store_true")
     parser.add_argument("--no-script-checks", action="store_true",
                         help="skip running measure/checks.py on both commits")
+    parser.add_argument("--names-only", action="store_true",
+                        help="only look for real trainees' names; exit 1 if one is found")
     args = parser.parse_args()
     base = git("rev-parse", args.base).strip()
     head = git("rev-parse", args.head).strip()
 
     files = changed_files(base, head)
     reasons, holds = [], []
+    secret = names.load()
+    names_note = (f"Names: checked against {len(secret[1])} on the site's list of users." if secret
+                  else f"Names: not checked, since {names.ENV} is not set here (it is only in the privacy job).")
+    if args.names_only:
+        if secret:
+            check_names(base, head, files, holds, secret)
+        print(names_note)
+        print("\n".join(f"- {h}" for h in holds))
+        return 1 if holds else 0
     if is_revert(base, head):
         tier = 0
         reasons.append("undoes one earlier commit exactly")
@@ -332,6 +360,8 @@ def main():
         tier = 2
         reasons.append("the change reaches no conversation test, so nothing would check it (PLAN.md, section 4)")
     check_added(base, head, files, holds)
+    if secret:
+        check_names(base, head, files, holds, secret)
     check_test_layout(head, files, holds)
     if not args.no_script_checks:
         check_scripts(base, head, holds)
@@ -343,6 +373,7 @@ def main():
         "holds": holds,
         "files": len(files),
         "tests_reached": tests_reached,
+        "names": names_note,
         "note": "Observation only (build step 2): this verdict does not block or allow anything yet.",
     }
     if args.json:
@@ -350,6 +381,7 @@ def main():
     else:
         print(f"## Tier {tier}: {'may merge itself' if verdict['may_merge_itself'] else 'needs the author'}\n")
         print(verdict["note"] + "\n")
+        print(names_note + "\n")
         if reasons:
             print("**Why this tier**\n")
             print("\n".join(f"- {r}" for r in reasons) + "\n")
