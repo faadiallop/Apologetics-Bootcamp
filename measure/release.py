@@ -293,7 +293,8 @@ def gate(results, base, round_result, confirm=None):
     return reasons, notes
 
 
-QUEUE_NOTE = ("No release starts while this issue is open. Once it is closed, the release tries again on "
+QUEUE_NOTE = ("To have a worker fix it, add `queued`; or fix it yourself and close this issue. "
+              "No release starts while this issue is open. Once it is closed, the release tries again on "
               "`next` as it then stands, at its next daily run (or at once, if started by hand), unless one "
               "has already gone out this week.")
 

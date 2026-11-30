@@ -2,7 +2,7 @@
 #
 # Once a day, a run that makes no model calls unless it prepares a release:
 # - If a failure of the release waits in the task queue (an open issue in
-#   faadiallop/task-queue labelled by-release and repo:apologetics-bootcamp), it
+#   faadiallop/task-queue labelled release and repo:apologetics-bootcamp), it
 #   does nothing. The failure is fixed there, and closing that issue lets a later
 #   run try again.
 # - Otherwise, if next has moved past main and no release has gone out since
@@ -20,9 +20,11 @@
 #   labelled "release", saying what changed and what the measure found. Nobody
 #   need read it. The testers' judge starts when it opens, and the copies are
 #   brought up to main when it closes (CLAUDE.md).
-# - When anything fails, or the release changes the database, it files one issue
-#   in the task queue saying what happened and what to do. No release starts
-#   while that issue is open.
+# - When anything fails, it files one issue in the task queue saying what happened
+#   and what to do, labelled "proposed": the author's "queued" is the yes that
+#   starts a worker on it (the queue's CLAUDE.md). When the release changes the
+#   database, it files the step for the author instead, labelled "needs-owner".
+#   No release starts while either is open.
 #
 # The full measure is what costs, so a release goes out at most once a week: it is
 # prepared on Monday, or on a later day of that week if none has gone out yet.
@@ -94,7 +96,7 @@ jobs:
           QUEUE_TOKEN: ${{ steps.queue.outputs.token }}
         run: |
           git fetch -q origin main next
-          waiting="$(GH_TOKEN="$QUEUE_TOKEN" gh api "repos/$QUEUE/issues?state=open&labels=by-release,$QUEUE_LABEL&per_page=10" \
+          waiting="$(GH_TOKEN="$QUEUE_TOKEN" gh api "repos/$QUEUE/issues?state=open&labels=release,$QUEUE_LABEL&per_page=10" \
             --jq '[.[] | select(.pull_request == null)][0].number // empty')"
           if [ -n "$waiting" ]; then
             echo "A failure of the release waits in the task queue ($QUEUE#$waiting); no release starts until it is closed." \
@@ -432,9 +434,11 @@ jobs:
           python3 measure/release.py failure "$stage" "$SHA" "$BASE" "$RUN_URL" --reasons record/verdict.md \
             --moved "$MOVED" --why "$WHY" > issue.md
           tail -n +2 issue.md > body.md
-          gh label create by-release --repo "$QUEUE" --color 5319e7 \
-            --description "Filed by a project's release when it fails" 2>/dev/null || true
-          labels=(-f "labels[]=by-release" -f "labels[]=$QUEUE_LABEL")
-          if [ "$stage" = schema ]; then labels+=(-f "labels[]=needs-owner"); fi
+          gh label create release --repo "$QUEUE" --color 5319e7 \
+            --description "Filed by a project's release: what went wrong, or a step it left for the owner" 2>/dev/null || true
+          # A failure is a proposal: the owner's own "queued" is the yes that starts a worker on it.
+          # A database change is the owner's own step, which no worker can take.
+          labels=(-f "labels[]=release" -f "labels[]=$QUEUE_LABEL")
+          if [ "$stage" = schema ]; then labels+=(-f "labels[]=needs-owner"); else labels+=(-f "labels[]=proposed"); fi
           url="$(gh api "repos/$QUEUE/issues" -f title="$(head -n 1 issue.md)" -F body=@body.md "${labels[@]}" --jq .html_url)"
           echo "Filed in the task queue: $url" | tee -a "$GITHUB_STEP_SUMMARY"

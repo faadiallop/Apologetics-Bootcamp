@@ -15,7 +15,7 @@ A release goes out by itself, in the run that prepares it, once its checks, its 
 
 1. **Start it.** Start the release workflow by hand: `gh workflow run release.yml --ref main`. A run started by hand prepares a release even when one has gone out this week.
 2. **Watch it to the end.** It takes as long as the measure, which can be hours. Then tell the author whether `main` moved, whether the site was deployed, and whether the live site passed its check, and link the release's record (the issue labelled `release` that the run opened and closed).
-3. **If it did not go out,** give the reason from the run's summary, and link the issue it filed in the task queue (faadiallop/task-queue, labelled `by-release`). If the run says a failure already waits in the queue, it starts nothing until that issue is closed: tell the author which issue it is.
+3. **If it did not go out,** give the reason from the run's summary, and link the issue it filed in the task queue (faadiallop/task-queue, labelled `release` and `proposed`; the author's `queued` starts a worker on it). If the run says a failure already waits in the queue, it starts nothing until that issue is closed: tell the author which issue it is.
 
 Then do what the next section requires.
 
