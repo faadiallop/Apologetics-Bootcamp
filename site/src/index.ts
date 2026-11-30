@@ -11,7 +11,7 @@ import { costMicros, listenCostMicros } from "./pricing";
 import type { Usage } from "./pricing";
 import { check, daysLeftInMonth, limitsFromEnv, nearing, siteDailyAllowance } from "./quota";
 import type { Spend } from "./quota";
-import { LISTEN_MODEL, SAMPLE_RATE, relay } from "./listen";
+import { HEARING, LISTEN_MODEL, SAMPLE_RATE, relay } from "./listen";
 import type { Hello, Opened } from "./listen";
 
 export interface Env {
@@ -268,7 +268,7 @@ async function openListen(hello: Hello, request: Request, env: Env, ctx: Executi
   const verdict = check(limitsFromEnv(env as Record<string, string | undefined>), await spendSoFar(env, user.id, now, 0), daysLeftInMonth(now));
   if (!verdict.ok) return { refused: { reason: verdict.reason, error: verdict.message } };
 
-  const res = await env.AI.run(LISTEN_MODEL, { encoding: "linear16", sample_rate: String(SAMPLE_RATE) }, { websocket: true });
+  const res = await env.AI.run(LISTEN_MODEL, { encoding: "linear16", sample_rate: String(SAMPLE_RATE), ...HEARING }, { websocket: true });
   const upstream = res.webSocket;
   if (!upstream) throw new Error(`The speech model gave no socket (${res.status}).`);
   upstream.accept();
@@ -291,8 +291,8 @@ async function openListen(hello: Hello, request: Request, env: Env, ctx: Executi
 function listen(request: Request, env: Env, ctx: ExecutionContext): Response {
   if (request.headers.get("upgrade")?.toLowerCase() !== "websocket") return json({ error: "Listening needs a WebSocket." }, 426);
   const [page, worker] = Object.values(new WebSocketPair());
-  worker.accept();
   relay(worker, (hello) => openListen(hello, request, env, ctx));
+  worker.accept();
   return new Response(null, { status: 101, webSocket: page });
 }
 

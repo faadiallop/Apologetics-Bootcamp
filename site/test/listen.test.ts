@@ -4,14 +4,19 @@ import type { Opened, Socket } from "../src/listen";
 import { listenCostMicros } from "../src/pricing";
 
 // A socket that records what is sent to it and lets the test play the other side.
+// Like a socket in a Worker, it hands over binary messages as Blobs unless asked for ArrayBuffers.
 class Fake implements Socket {
+  binaryType: "blob" | "arraybuffer" = "blob";
   sent: (string | ArrayBuffer)[] = [];
   closed = false;
   private handlers: Record<string, ((e: { data: unknown }) => void)[]> = {};
   send(data: string | ArrayBuffer) { if (this.closed) throw new Error("closed"); this.sent.push(data); }
   close() { if (this.closed) return; this.closed = true; this.fire("close"); }
   addEventListener(type: string, handler: (e: { data: unknown }) => void) { (this.handlers[type] ??= []).push(handler); }
-  fire(type: string, data?: unknown) { for (const h of this.handlers[type] ?? []) h({ data }); }
+  fire(type: string, data?: unknown) {
+    if (data instanceof ArrayBuffer && this.binaryType === "blob") data = new Blob([data]);
+    for (const h of this.handlers[type] ?? []) h({ data });
+  }
   json() { return this.sent.filter((d): d is string => typeof d === "string").map((d) => JSON.parse(d)); }
   audio() { return this.sent.filter((d) => typeof d !== "string").reduce((n, d) => n + (d as ArrayBuffer).byteLength, 0); }
 }

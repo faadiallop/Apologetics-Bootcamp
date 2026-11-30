@@ -12,6 +12,12 @@
 
 export const LISTEN_MODEL = "@cf/deepgram/flux";
 export const SAMPLE_RATE = 16_000;
+/**
+ * How the speech model hears. At its default end-of-turn confidence (0.7) it closed a turn at a
+ * one-second pause mid-sentence; 0.9, its highest, waits for him to finish. "Injil" was heard as
+ * "angel" without the hint. The model takes one key term.
+ */
+export const HEARING = { eot_threshold: "0.9", keyterm: "Injil" };
 /** The longest one answer may be listened to. Streamed audio is paid for by the minute, silence included. */
 export const LONGEST_LISTEN_MS = 3 * 60_000;
 /** How long the page has to say who it is. */
@@ -21,6 +27,7 @@ const MOST_HELD = SAMPLE_RATE * 2 * 10;
 
 /** The part of a WebSocket the relay uses, so that it can be tested without one. */
 export interface Socket {
+  binaryType: "blob" | "arraybuffer";
   send(data: string | ArrayBuffer): void;
   close(code?: number, reason?: string): void;
   addEventListener(type: "message", handler: (event: { data: unknown }) => void): void;
@@ -37,8 +44,11 @@ export type Opened = { upstream: Socket; spent(bytes: number): Promise<void> } |
 /**
  * Relay one answer from the page to the speech model. `open` checks who is asking and whether he may
  * spend, and connects to the model; `spent` is told how much audio was passed on, once, at the end.
+ * Call it before the page's socket is accepted: it asks for audio as ArrayBuffers, since a Worker
+ * otherwise receives it as Blobs, whose length is not counted.
  */
 export function relay(client: Socket, open: (hello: Hello) => Promise<Opened>, wait: (ms: number, then: () => void) => () => void = timer): void {
+  client.binaryType = "arraybuffer";
   let upstream: Socket | null = null;
   let spent: ((bytes: number) => Promise<void>) | null = null;
   let hello = false, over = false, bytes = 0;
