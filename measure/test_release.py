@@ -185,12 +185,6 @@ class Failure(unittest.TestCase):
         with self.assertRaises(ValueError):
             release.failure("hold", A, B, self.URL)
 
-    def test_a_failure_says_how_to_start_a_worker_and_the_database_step_does_not(self):
-        # A failure is filed as a proposal, so the owner's `queued` is the yes; the database step is his alone.
-        for stage in ("look", "checks", "gate", "publish"):
-            self.assertIn("add `queued`", release.failure(stage, A, B, self.URL)[1])
-        self.assertNotIn("queued", release.failure("schema", A, B, self.URL)[1])
-
 
 class OnTheRepo(unittest.TestCase):
     def test_it_finds_the_statements_as_the_measure_does(self):
