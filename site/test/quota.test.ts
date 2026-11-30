@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { readFileSync } from "node:fs";
 import { check, daysLeftInMonth, limitsFromEnv, nearing, siteDailyAllowance, usd } from "../src/quota";
 import type { Spend } from "../src/quota";
 
@@ -35,6 +36,19 @@ describe("check", () => {
     expect(reason({ userDay: usd(0.49), userMonth: usd(3.49), siteDay: usd(1.49), sessionTurns: 39 })).toBe("ok"));
 });
 
+describe("the owner", () => {
+  const owner = (spend: Partial<Spend>) => {
+    const v = check(limits, { ...none, ...spend }, 10, true);
+    return v.ok ? "ok" : v.reason;
+  };
+  it("is not stopped by any allowance or budget, since he pays from his own key", () =>
+    expect(owner({ userDay: usd(50), userMonth: usd(500), siteDay: usd(50), siteMonth: usd(500) })).toBe("ok"));
+  it("still keeps a session's length", () => expect(owner({ sessionTurns: 40 })).toBe("session"));
+  it("still keeps the pace", () => expect(owner({ turnsLastMinute: 6 })).toBe("rate"));
+  it("hears no warning about an allowance he does not have", () =>
+    expect(nearing(limits, { ...none, userDay: usd(0.39) }, { ...none, userDay: usd(0.41) }, true)).toBeNull());
+});
+
 describe("the last four dollars", () => {
   it("keeps the usual daily budget below the tightening point", () =>
     expect(siteDailyAllowance(limits, usd(15.99), 10)).toBe(usd(1.5)));
@@ -64,4 +78,25 @@ describe("the heads-up before an allowance runs out", () => {
     expect(nearing(limits, at({ userMonth: usd(2.79) }), at({ userMonth: usd(2.81) }))).toContain("month"));
   it("speaks of the session when its turns run low", () =>
     expect(nearing(limits, at({ sessionTurns: 31 }), at({ sessionTurns: 32 }))).toContain("session"));
+});
+
+// The limits the live site runs with, read from wrangler.jsonc, against what the live site's
+// calls cost (README, "Limits"): a first turn of $0.17 at most, then about $0.01 a turn, and
+// $0.15 more each time a break of over five minutes makes the coach read the materials afresh.
+describe("the live site's limits", () => {
+  const config = readFileSync(new URL("../wrangler.jsonc", import.meta.url).pathname, "utf8");
+  const live = limitsFromEnv(Object.fromEntries([...config.matchAll(/"([A-Z_]+)": "([^"]*)"/g)].map((m) => [m[1], m[2]])));
+  const session = (breaks: number) => usd(0.17 + 39 * 0.009 + 0.15 * breaks);
+  const trainees = 5;
+
+  it("let a trainee finish a whole session in a day, with four breaks", () =>
+    expect(live.userDaily).toBeGreaterThanOrEqual(session(4)));
+  it("let a trainee finish a session every day of a 31-day month, with one break each", () =>
+    expect(live.userMonthly).toBeGreaterThanOrEqual(31 * session(1)));
+  it("let five trainees each finish a session in one day", () =>
+    expect(live.siteDaily).toBeGreaterThanOrEqual(trainees * session(1)));
+  it("let five trainees each use the month's allowance", () =>
+    expect(live.siteMonthly).toBeGreaterThanOrEqual(trainees * live.userMonthly));
+  it("tighten the daily budget only once four fifths of the month's budget is spent", () =>
+    expect(live.tightenAt).toBeGreaterThanOrEqual(0.8 * live.siteMonthly));
 });

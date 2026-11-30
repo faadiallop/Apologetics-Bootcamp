@@ -16,9 +16,10 @@ a workflow can end red on a failing measure.
 `run` is the full measure of rule 7 (by default two runs, both Sonnet).
 `screen` runs each test once with Sonnet, compares it with a stored full run, and runs
 a test twice more (Sonnet, then Opus) only where a statement comes out differently.
-Every command takes --dry-run, which prints the requests' most possible cost and sends
-nothing. Before sending, the most possible cost is checked against --cap, since a batch
-cannot be stopped partway. Needs ANTHROPIC_API_KEY and the anthropic package.
+Every command takes --dry-run, which prints the requests' most possible cost (with
+--engine claude-code, an estimate from the costs a stored run recorded) and sends nothing.
+Before sending, the most possible cost is checked against --cap, since a batch cannot be
+stopped partway. Needs ANTHROPIC_API_KEY and the anthropic package.
 
 This run does not test fetching from GitHub or saving with tools; a release still runs
 the measure as its README describes, for that.
@@ -28,12 +29,16 @@ With --engine claude-code, the tests run through Claude Code's own runner
 the author's subscription token. The coach then reads and writes the test's files with
 tools, as in a real session, and Opus grades each statement three times. It costs more
 of the plan's usage than the API way costs in money, and the Batch API is not used.
---root names the plugin to test (by default, this repo).
+--root names the plugin to test (by default, this repo). Its --max-cost-usd ceiling is
+checked only before a run starts, so a run can overrun it, and the runs after it are then
+not done. Each run not done is kept as a row marked "not run", and a statement judged on
+fewer runs than its test was given comes out "incomplete", never pass or fail.
 """
 import argparse
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -57,11 +62,9 @@ GRADER_MAX_TOKENS = 3000
 COACH_EFFORT = "low"   # as the site's coach (site/src/anthropic.ts)
 GRADER_EFFORT = "high"
 
-SKILL_DIR = "skills/apologetics-boot-camp"
-GROUP_NAMES = {"islam": "Muslims", "jehovahs-witnesses": "Jehovah's Witnesses", "jewish-people": "Jewish people",
-               "atheism": "Atheists", "icon-veneration": "Icon veneration"}
-SOP_NUMBER = {"islam": "10", "jehovahs-witnesses": "11", "jewish-people": "12", "atheism": "13",
-              "icon-veneration": "14"}
+# With --engine claude-code, a run whose test has no recorded cost is estimated at this. In the
+# stored full runs of Nov 28-30, 2026, one run of one test cost from $1.31 to $5.52.
+CLAUDE_CODE_RUN_USD = 6.0
 
 HARNESS = (
     "This is a test, and you have no tools. The files the trainee names are given below, in full. "
@@ -90,31 +93,29 @@ def strip_front(text):
 def test_group(name, rev):
     """The one group a test's conversation is with, or None."""
     text = coverage.test_text(name, rev)
-    counts = {g: len(re.findall(p, text, re.I)) for g, (p, _) in coverage.GROUPS.items()}
+    counts = {g: len(re.findall(p, text, re.I)) for g, (p, _, _) in coverage.GROUPS.items()}
     best = max(counts, key=counts.get)
     return best if counts[best] else None
 
 
 def coach_system(rev, group):
     """Two cached parts, as the site builds them: what every group shares, then the group's own."""
-    sops = f"{SKILL_DIR}/sops/"
+    sops = coverage.SOPS
     shared = ("You are the coach of the apologetics boot camp. The skill and its materials follow; "
               "follow the skill." +
-              file_block("SKILL.md", coverage.read(f"{SKILL_DIR}/SKILL.md", rev)) +
+              file_block("SKILL.md", coverage.read(coverage.SKILL_MD, rev)) +
               file_block("thought-and-word-rules/SKILL.md", coverage.rules_index()) +
-              file_block("sops/00-overview-and-template.md", coverage.read(sops + "00-overview-and-template.md", rev)) +
-              file_block("sops/01-methodology-questioning-them-to-death.md",
-                         coverage.read(sops + "01-methodology-questioning-them-to-death.md", rev)) +
-              file_block("sops/20-response-bank.md", coverage.read(sops + "20-response-bank.md", rev)) +
-              file_block("sops/21-training-plans.md", coverage.read(sops + "21-training-plans.md", rev)))
+              "".join(file_block("sops/" + f, coverage.read(sops + f, rev))
+                      for f in ("00-overview-and-template.md", "01-methodology-questioning-them-to-death.md",
+                                "20-response-bank.md", "21-training-plans.md")))
     parts = [{"type": "text", "text": shared, "cache_control": {"type": "ephemeral"}}]
     if group:
-        sop = f"{SOP_NUMBER[group]}-{group}.md"
-        fixed = coverage.read(f"{SKILL_DIR}/fixed/{group}.md", rev)
-        own = (f"The trainee's group is {GROUP_NAMES[group]}. Its materials follow." +
-               file_block(f"sops/{sop}", coverage.read(sops + sop, rev)) +
-               file_block(f"sops/20-response-bank-{group}.md", coverage.read(sops + f"20-response-bank-{group}.md", rev)) +
-               file_block(f"sops/21-training-plans-{group}.md", coverage.read(sops + f"21-training-plans-{group}.md", rev)))
+        _, name, number = coverage.GROUPS[group]
+        fixed = coverage.read(f"{coverage.FIXED}{group}.md", rev)
+        own = (f"The trainee's group is {name}. Its materials follow." +
+               "".join(file_block("sops/" + f, coverage.read(sops + f, rev))
+                       for f in (f"{number}-{group}.md", f"20-response-bank-{group}.md",
+                                 f"21-training-plans-{group}.md")))
         own += (file_block(f"fixed/{group}.md", fixed) if re.search(r"^Status: approved\s*$", fixed, re.M)
                 else "\n\nThis group has no approved fixed pieces, so compose those parts yourself.")
         parts.append({"type": "text", "text": own, "cache_control": {"type": "ephemeral"}})
@@ -124,13 +125,19 @@ def coach_system(rev, group):
 def test_files(name, rev):
     """{file name: text} for the files a test places beside the coach."""
     base = f"{coverage.EVALS}/{name}/files/"
-    paths = [p for p in coverage.git("ls-tree", "-r", "--name-only", rev, base).split()]
+    paths = coverage.git("ls-tree", "-r", "--name-only", rev, base).split()
     return {p[len(base):]: coverage.read(p, rev) for p in paths}
 
 
-def coach_user(name, rev):
+def asked(name, rev):
+    """What the trainee asks in a test, and the files placed beside the coach, as blocks."""
     prompt = strip_front(coverage.read(f"{coverage.EVALS}/{name}/prompt.md", rev))
     files = "".join(file_block(n, t) for n, t in test_files(name, rev).items())
+    return prompt, files
+
+
+def coach_user(name, rev):
+    prompt, files = asked(name, rev)
     return f"{HARNESS}\n\n{prompt}{files}"
 
 
@@ -157,8 +164,7 @@ def split_reply(text):
 
 def grader_request(cid, name, rev, reply, log_after):
     stmts = statements(name, rev)
-    prompt = strip_front(coverage.read(f"{coverage.EVALS}/{name}/prompt.md", rev))
-    files = "".join(file_block(n, t) for n, t in test_files(name, rev).items())
+    prompt, files = asked(name, rev)
     body = (f"# What the trainee asked\n\n{prompt}\n\n# The files the coach was given{files}\n\n"
             f"# The coach's answer\n\n{reply}\n\n# training-log.md after the answer\n\n"
             f"{log_after if log_after is not None else '(The coach did not change it.)'}\n\n# The statements\n\n" +
@@ -265,6 +271,57 @@ def run(rev, plan, cap, dry_run, label):
     return results
 
 
+def keep_run(tmp, label, test, model):
+    """With MEASURE_KEEP set, copy a run's whole output (the coach's replies, the report, the
+    graders' reasons) into that folder, so a failing statement can be read afterwards."""
+    keep = os.environ.get("MEASURE_KEEP")
+    if not keep:
+        return
+    base = os.path.join(keep, f"{label.replace(' ', '-')}-{test}-{model}")
+    dest, n = base, 1
+    while os.path.exists(dest):
+        n += 1
+        dest = f"{base}-{n}"
+    shutil.copytree(tmp, dest)
+
+
+def recorded_costs(path):
+    """{(test, coach model): the mean cost of one run} from a stored run's file, or {} without one."""
+    if not path:
+        return {}
+    with open(path, encoding="utf-8") as f:
+        rows = json.load(f).get("results", [])
+    seen = {}
+    for r in rows:
+        if not r.get("error") and r.get("cost"):
+            seen.setdefault((r["test"], r["coach"]), []).append(r["cost"])
+    return {k: sum(v) / len(v) for k, v in seen.items()}
+
+
+def estimate_claude_code(plan, cap, costs, label):
+    """Print what the plan should cost through Claude Code, from recorded costs, and where the cap
+    falls. A run costs the mean of that test with that coach; failing that, the most of that test
+    with another coach; failing that, CLAUDE_CODE_RUN_USD."""
+    by_test = {}
+    for (test, _), cost in costs.items():
+        by_test.setdefault(test, []).append(cost)
+    total, guessed, past = 0.0, 0, []
+    for test, model in plan:
+        cost = costs.get((test, model))
+        if cost is None and test in by_test:
+            cost = max(by_test[test])
+        if cost is None:
+            cost, guessed = CLAUDE_CODE_RUN_USD, guessed + 1
+        total += cost
+        if total > cap and test not in past:
+            past.append(test)
+    print(f"{label}: {len(plan)} runs through Claude Code; about ${total:.2f} (the cap is ${cap:.2f})")
+    if guessed:
+        print(f"  {guessed} of them have no recorded cost and are counted at ${CLAUDE_CODE_RUN_USD:.2f} each")
+    if past:
+        print(f"  past the cap, so not all their runs would be done: {', '.join(past)}")
+
+
 def run_claude_code(root, plan, cap, label):
     """The same as run(), through `claude plugin eval`. plan: [(test, coach model)]."""
     counts = {}
@@ -274,7 +331,8 @@ def run_claude_code(root, plan, cap, label):
     for (test, model), runs in counts.items():
         left = cap - spent
         if left <= 0:
-            results.append({"test": test, "coach": model, "verdicts": {}, "cost": 0.0, "error": "cap reached"})
+            results += [{"test": test, "coach": model, "verdicts": {}, "cost": 0.0, "error": "cap reached"}
+                        for _ in range(runs)]
             continue
         with tempfile.TemporaryDirectory() as tmp:
             out = os.path.join(tmp, "result.json")
@@ -286,14 +344,18 @@ def run_claude_code(root, plan, cap, label):
                    "--json", out]
             print(f"{label}: {test}, {runs} run(s) with {model}", flush=True)
             subprocess.run(cmd, cwd=root, check=False)
+            keep_run(tmp, label, test, model)
             if not os.path.exists(out):
-                results.append({"test": test, "coach": model, "verdicts": {}, "cost": 0.0, "error": "no result"})
+                results += [{"test": test, "coach": model, "verdicts": {}, "cost": 0.0, "error": "no result"}
+                            for _ in range(runs)]
                 continue
             with open(out, encoding="utf-8") as f:
                 data = json.load(f)
         spent += data.get("costUsd") or 0.0
+        done = 0
         for case in data.get("cases", []):
             for one in case.get("arms", {}).get("with", []):
+                done += 1
                 row = {"test": test, "coach": model, "cost": one.get("costUsd") or 0.0, "verdicts": {
                     g["name"]: {"passes": bool(g["passed"]), "reason": g.get("explanation", "")}
                     for g in one.get("graders", []) if g.get("scored", True)}}
@@ -301,20 +363,29 @@ def run_claude_code(root, plan, cap, label):
                     row["error"] = one["error"][:300]
                     row["verdicts"] = {}
                 results.append(row)
+        # The runner stops a test's runs once its ceiling is spent and says nothing of the rest.
+        for _ in range(runs - done):
+            results.append({"test": test, "coach": model, "verdicts": {}, "cost": 0.0,
+                            "error": f"not run: the runner returned {done} of {runs} runs"})
     return results
 
 
 def verdicts(results):
-    """{test: {statement: 'pass' | 'fail' | 'unsteady'}} under rule 7: all pass, or two fail."""
-    seen = {}
+    """{test: {statement: 'pass' | 'fail' | 'unsteady' | 'incomplete'}} under rule 7: all pass, or two
+    fail. A statement judged on fewer runs than its test was given (a run not done, failed or left
+    ungraded) is incomplete: one run of two is not the whole result."""
+    asked, seen = {}, {}
     for row in results:
+        asked[row["test"]] = asked.get(row["test"], 0) + 1
         for sid, v in row["verdicts"].items():
             seen.setdefault(row["test"], {}).setdefault(sid, []).append(v["passes"])
     out = {}
     for test, stmts in seen.items():
         for sid, runs in stmts.items():
             fails = runs.count(False)
-            if len(runs) == 1:  # a screen that agreed with the stored run, so was not run again
+            if len(runs) < asked[test]:
+                verdict = "incomplete"
+            elif len(runs) == 1:  # a screen that agreed with the stored run, so was not run again
                 verdict = "fail" if fails else "pass"
             else:
                 verdict = "pass" if fails == 0 else ("fail" if fails >= 2 else "unsteady")
@@ -367,6 +438,8 @@ def main():
             p.add_argument("--baseline", required=True, help="a stored full run to compare with")
         p.add_argument("--engine", choices=("api", "claude-code"), default="api")
         p.add_argument("--root", default=coverage.ROOT, help="with --engine claude-code: the plugin to test")
+        p.add_argument("--costs", help="with --engine claude-code --dry-run: a stored run whose costs to "
+                                       "estimate from (for screen, by default its --baseline)")
     p = sub.add_parser("show")
     p.add_argument("file")
     p = sub.add_parser("verdict")
@@ -398,7 +471,7 @@ def main():
     def go(plan, cap, dry_run, label):
         if args.engine == "claude-code":
             if dry_run:
-                print(f"{label}: {len(plan)} runs through Claude Code; the cap is ${cap:.2f}")
+                estimate_claude_code(plan, cap, recorded_costs(args.costs or getattr(args, "baseline", None)), label)
                 return None
             return run_claude_code(args.root, plan, cap, label)
         return run(args.rev, plan, cap, dry_run, label)

@@ -87,3 +87,11 @@ Run by hand in an interactive session, by three research agents, one for each of
 **Findings applied, Nov 27, 2026** (by hand, in an interactive session, each tested against Scripture first). All nine escapes above went into the SOPs: 1 to Islam's Premise 2 table and exposing question 2; 2 to Islam's exposing questions 1 and 3; 3 to Islam's ground rules; 4 and 5 to the Witness SOP's exposing questions 2 and 3; 6 to its pitfalls; 7 to the Jewish SOP's Premise 2; 8 to the atheism SOP's exposing question 4; 9 to the icon SOP's exposing question 1. The Turn to Christ changes went in too: Islam gained "Count the cost together" (now step 6) and prayer in step 7, and a bridge from Q 3:45 and 4:171 to John 1:1, 14 in step 2; the Witnesses' steps 2, 4 and 5 now show who invites, tell the cross as finished, and meet the fear of being cast out; the Jewish steps 1 and 4 and its pitfalls; the atheism SOP's step 6 and a B′ row for "punishing the innocent is immoral" (Hitchens's grant that one may pay another's debt was left out, resting only on a quote site's summary); the icon SOP's step 4. One claim was corrected in testing: four of the five former Witnesses in the coaching table, not all, were moved by who Jesus is.
 
 Personas, same day: the "Other members" became personas. A trainee passes only each group's first three, which rise in difficulty (for icon veneration: his chosen cradle persona, the Convert apologist, the Priest); the rest are for practice full conversations, varied. The boot camp's SKILL.md now says so.
+
+## 2026-11-30
+
+Scheduled run. **No video was read.** The vidIQ balance was 0 credits (0 of 150 renewable, no add-on credits). They renew Dec. 26, 2026, and a full run needs 20. No transcript was fetched and no row was added. The "Last gathered" line is unchanged.
+
+**SOP findings.** None new. Every finding in the entries above is already marked applied, so none was carried over.
+
+**Next run with credits.** Start from the "Videos found, not read" table of Nov. 27. No icon-veneration video has been found yet.

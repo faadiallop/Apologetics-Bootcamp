@@ -9,6 +9,8 @@
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Boot Camp">
 <style>
   :root { --blue: #04356A; --white: #fff; --grey: #5A6F88; --line: #E3E9F1; --mist: #F1F5FA; --warm: #FDF1EE; --red: #B42318; --amber: #C77700; --fade: 2.4s; }
   * { box-sizing: border-box; }
@@ -265,9 +267,33 @@ function setMode(next) {
 }
 
 /* ---------- speaking ---------- */
+// The coach speaks with the best voice the browser gives free of charge. Best first:
+//  1. Edge's newest natural voices, Andrew and Brian, then Ava and Emma (Edge on any system);
+//  2. Edge's other natural voices, and any voice named neural;
+//  3. Apple's Premium voices, then its Enhanced ones, which an iPhone or Mac has once they are
+//     downloaded (Settings, Accessibility, Spoken Content, Voices);
+//  4. Chrome's Google voices, on a computer;
+//  5. the system's default voice, then any other.
+// Within a rank, a voice for the trainee's own English (US, UK, …) comes first. The joke and robotic
+// voices a Mac lists (Albert, Zarvox, Eddy, Grandma, …) and Edge's child voice are never chosen.
+const VOICE_RANKS = [
+  /\b(Andrew|Brian)(Multilingual)? Online \(Natural\)/i,
+  /\b(Ava|Emma)(Multilingual)? Online \(Natural\)/i,
+  /Online \(Natural\)|Neural/i,
+  /\(Premium\)|\.premium\./i,
+  /\(Enhanced\)|\.enhanced\./i,
+  /^Google /,
+];
+const NOT_A_COACH = /^(Albert|Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Good News|Jester|Organ|Superstar|Trinoids|Whisper|Wobble|Zarvox|Fred|Junior|Kathy|Ralph|Eddy|Flo|Grandma|Grandpa|Reed|Rocko|Sandy|Shelley)\b|\bAna Online/i;
 function pickVoice() {
-  const voices = speechSynthesis.getVoices().filter((v) => v.lang && v.lang.toLowerCase().startsWith("en"));
-  return voices.find((v) => /natural|neural|online/i.test(v.name)) || voices.find((v) => v.default) || voices[0] || null;
+  const lang = (v) => (v.lang || "").replace("_", "-").toLowerCase();
+  const own = (navigator.language || "en-US").toLowerCase();
+  const rank = (v) => {
+    const i = VOICE_RANKS.findIndex((r) => r.test(v.name + " " + v.voiceURI));
+    return (i < 0 ? VOICE_RANKS.length + (v.default ? 0 : 1) : i) * 2 + (lang(v) === own ? 0 : 1);
+  };
+  const voices = speechSynthesis.getVoices().filter((v) => lang(v).startsWith("en") && !NOT_A_COACH.test(v.name));
+  return voices.reduce((best, v) => (best && rank(best) <= rank(v) ? best : v), null);
 }
 speechSynthesis.getVoices();
 
@@ -366,35 +392,46 @@ function say(text) {
 }
 
 /* ---------- listening ---------- */
+// The browser ends a listen at the trainee's first short pause, so an answer finished after a breath
+// was sent half-said. After each piece he says, the page listens this long more for the rest, and
+// sends what he said only once he has stayed quiet that long. Each listen is a single one, as every
+// browser supports; continuous listening is unreliable on Android and iPhone.
+const MORE_MS = 2000;
+
 function listen() {
   return new Promise((resolve, reject) => {
-    // While listening is paused, the coach waits for the trainee to resume it.
-    if (!micOn) {
-      setMode("waiting");
-      whenMicOn = () => listen().then(resolve, reject);
-      return;
-    }
-    setMode("listening");
-    const r = (recognition = new Recognition());
-    r.lang = "en-US";
-    r.interimResults = false;
-    r.continuous = false;
-    let heard = "", failed = null;
-    r.onresult = (e) => { heard = [...e.results].map((x) => x[0].transcript).join(" ").trim(); };
-    r.onerror = (e) => { if (e.error !== "no-speech" && e.error !== "aborted") failed = e.error; };
-    r.onend = () => {
-      // Paused while listening: what was half heard is dropped, and the coach waits.
-      if (!micOn && mode === "listening") {
-        setMode("waiting");
-        whenMicOn = () => listen().then(resolve, reject);
-        return;
+    const pieces = [];
+    // While listening is paused, the coach waits for the trainee to resume it; what was half heard is dropped.
+    const paused = () => { setMode("waiting"); whenMicOn = () => listen().then(resolve, reject); };
+    const hear = () => {
+      if (!micOn) return paused();
+      setMode("listening");
+      const r = (recognition = new Recognition());
+      r.lang = "en-US";
+      r.interimResults = false;
+      r.continuous = false;
+      let heard = "", failed = null, more = null;
+      // Once he has said something, this listen only waits for more: if he starts speaking, it waits for him.
+      // The wait ends with stop(), not abort(), so words he has begun by then are kept: the browser
+      // reports speech a moment after it starts, and some browsers may never report it.
+      if (pieces.length) {
+        more = setTimeout(() => r.stop(), MORE_MS);
+        r.onspeechstart = () => clearTimeout(more);
       }
-      if (mode !== "listening") return resolve(null);
-      if (failed) return reject(new Error(failed));
-      if (heard) return resolve(heard);
-      listen().then(resolve, reject);   // silence: keep listening
+      r.onresult = (e) => { heard = [...e.results].map((x) => x[0].transcript).join(" ").trim(); };
+      r.onerror = (e) => { if (e.error !== "no-speech" && e.error !== "aborted") failed = e.error; };
+      r.onend = () => {
+        clearTimeout(more);
+        if (!micOn && mode === "listening") return paused();
+        if (mode !== "listening") return resolve(null);
+        if (heard) { pieces.push(heard); return hear(); }
+        if (pieces.length) return resolve(pieces.join(" "));   // quiet for long enough: he has finished
+        if (failed) return reject(new Error(failed));
+        hear();   // silence before he has said anything: keep listening
+      };
+      r.start();
     };
-    r.start();
+    hear();
   });
 }
 
@@ -442,14 +479,48 @@ async function send(text) {
   }
   const data = await res.json().catch(() => ({}));
   if (res.status === 401) { askForToken("Your invite code is no longer accepted. Ask the person who invited you for a new one."); return { say: "", stop: true, signedOut: true }; }
-  if (!res.ok) return { say: data.error || "Something went wrong.", stop: res.status === 429 || res.status === 503 || res.status === 410, reason: data.reason };
+  if (!res.ok) return { say: data.error || "Something went wrong.", stop: [404, 410, 429, 503].includes(res.status), reason: data.reason };
   session = data.session_id;
+  keepSession(group, session, data.reply);
   return { say: data.reply, warn: data.warning, stop: false };
 }
 
-async function converse(first, mine) {
+/* ---------- picking up a session that stopped ---------- */
+// A training that stops part-way (End, a microphone error, a reload, an allowance used up) is picked
+// up again when he chooses the same group: the same session, with no new welcome or recall. Each
+// group's session is kept on this device for this sign-in, with what the coach said last, to say again.
+// A new one starts once the session reaches its turn limit or the site has cleared it.
+const SESSIONS = "sessions";
+const KEEP_MS = 13 * 86_400_000;   // the site clears a conversation after 14 days unused
+const keptSessions = () => { try { return JSON.parse(localStorage.getItem(SESSIONS)) || {}; } catch { return {}; } };
+function keepSession(g, id, last) { localStorage.setItem(SESSIONS, JSON.stringify({ ...keptSessions(), [g]: { id, last, at: Date.now() } })); }
+function dropSession(g) { const all = keptSessions(); delete all[g]; localStorage.setItem(SESSIONS, JSON.stringify(all)); }
+function keptSession(g) { const s = keptSessions()[g]; return s && s.id && Date.now() - s.at < KEEP_MS ? s : null; }
+
+// His next words, or null when the training has stopped. A microphone that fails stops it, with the reason.
+async function nextWords(current) {
+  try {
+    const text = await listen();
+    return current() ? text : null;
+  } catch (error) {
+    const blocked = error.message === "not-allowed" || error.message === "service-not-allowed";
+    await say(blocked
+      ? "I need the microphone to hear you. Allow it for this page, then pick the group again."
+      : "I couldn't hear you just then. Pick the group again to carry on.");
+    finish(blocked ? "mic" : "unheard");
+    return null;
+  }
+}
+
+// The conversation: send what he said, speak the reply, listen, and again. A session picked up
+// again starts by saying the coach's last words and listening, with nothing sent.
+async function converse(first, mine, again) {
   const current = () => mine === run;
   let text = first;
+  if (again) {
+    await say(again);
+    if (!current() || (text = await nextWords(current)) === null) return;
+  }
   for (;;) {
     const answer = await send(text);
     if (!current() || answer.signedOut) return;
@@ -461,16 +532,7 @@ async function converse(first, mine) {
       await say(answer.warn);
       if (!current()) return;
     }
-    try {
-      text = await listen();
-    } catch (error) {
-      const blocked = error.message === "not-allowed" || error.message === "service-not-allowed";
-      await say(blocked
-        ? "I need the microphone to hear you. Allow it for this page, then pick a group again."
-        : "I couldn't hear you just then. Pick a group to try again.");
-      return finish(blocked ? "mic" : "unheard");
-    }
-    if (text === null || !current()) return;
+    if ((text = await nextWords(current)) === null) return;
   }
 }
 
@@ -484,23 +546,26 @@ const nextMonth = () => { const n = new Date(); return new Date(Date.UTC(n.getUT
 const at = (d) => d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
 const on = (d) => d.toLocaleDateString([], { month: "long", day: "numeric" }) + " at " + at(d);
 const SAVED = "Rounds you finished are saved on your card.";
+const CARRY_ON = "you'll carry on where you left off";
 const ENDINGS = {
-  "user-day": () => ["Today's allowance is used up", `It renews at ${at(nextDay())}. ${SAVED}`, true],
-  "user-month": () => ["This month's allowance is used up", `It renews on ${on(nextMonth())}. ${SAVED}`, true],
+  "user-day": () => ["Today's allowance is used up", `It renews at ${at(nextDay())}, and then ${CARRY_ON}.`, true],
+  "user-month": () => ["This month's allowance is used up", `It renews on ${on(nextMonth())}, and then ${CARRY_ON}.`, true],
   "site-day": () => ["Training is closed for today", `The site has used today's budget. It opens again at ${at(nextDay())}.`, true],
   "site-month": () => ["Training is closed for this month", `The site has used this month's budget. It opens again on ${on(nextMonth())}.`, true],
   paused: () => ["Training is paused", "The site's owner has paused training for everyone. Try again later.", true],
   session: () => ["This session reached its limit", `Pick a group to start a new one. ${SAVED}`, false],
   expired: () => ["That session has ended", `Pick a group to start a new one. ${SAVED}`, false],
-  rate: () => ["That was too fast for the site", "Wait a minute, then pick a group to start again.", false],
-  busy: () => ["The coach is busy", "Wait a moment, then pick a group to start again.", false],
-  mic: () => ["The microphone is blocked", "Allow it for this page, then pick a group.", false],
-  unheard: () => ["The coach couldn't hear you", "Pick a group to try again.", false],
-  ended: () => ["You ended the training", `${SAVED} Pick a group to start again.`, false],
+  rate: () => ["That was too fast for the site", `Wait a minute, then pick the group again, and ${CARRY_ON}.`, false],
+  busy: () => ["The coach is busy", `Wait a moment, then pick the group again, and ${CARRY_ON}.`, false],
+  mic: () => ["The microphone is blocked", `Allow it for this page, then pick the group again, and ${CARRY_ON}.`, false],
+  unheard: () => ["The coach couldn't hear you", `Pick the group again, and ${CARRY_ON}.`, false],
+  ended: () => ["You ended the training", `Pick the group again, and ${CARRY_ON}.`, false],
 };
 
 function finish(reason, said) {
   run++;
+  // A session that has reached its limit, or that the site no longer has, is not picked up again.
+  if (reason === "session" || reason === "expired") dropSession(group);
   session = null;
   if (stopSpeaking) stopSpeaking();
   if (recognition) recognition.abort();
@@ -532,6 +597,12 @@ async function refreshAllowance() {
   const data = res && res.ok ? await res.json().catch(() => null) : null;
   if (!data || !data.spent_usd || !data.limits_usd) return;
   const { spent_usd: spent, limits_usd: limit } = data;
+  // The owner trains on his own key: he has no allowance to show, and only a pause shuts him out.
+  if (data.allowance === false) {
+    $("allow").hidden = true;
+    if (data.paused) shutFor("paused");
+    return;
+  }
   const left = (used, of) => (of > 0 ? Math.max(0, 1 - used / of) : 1);
   const day = left(spent.you_today, limit.you_today), month = left(spent.you_month, limit.you_month);
   const fraction = Math.min(day, month);
@@ -541,20 +612,23 @@ async function refreshAllowance() {
   $("allow").classList.toggle("low", fraction > 0 && fraction < 0.2);
   $("allow").classList.toggle("out", fraction <= 0);
   $("allow").hidden = false;
-  // Found shut before he even tries: say why, and keep the groups closed.
   const shutBy = data.paused ? "paused"
     : spent.site_month >= limit.site_month ? "site-month"
     : spent.site_today >= limit.site_today ? "site-day"
     : month <= 0 ? "user-month"
     : day <= 0 ? "user-day" : null;
-  if (shutBy && (!$("why").classList.contains("shut") || $("why").hidden)) {
-    const [title, text] = ENDINGS[shutBy]();
-    $("why-title").textContent = title;
-    $("why-text").textContent = text;
-    $("why").classList.add("shut");
-    $("why").hidden = false;
-    lockGroups(true);
-  }
+  if (shutBy) shutFor(shutBy);
+}
+
+// Found shut before he even tries: say why, and keep the groups closed.
+function shutFor(reason) {
+  if ($("why").classList.contains("shut") && !$("why").hidden) return;
+  const [title, text] = ENDINGS[reason]();
+  $("why-title").textContent = title;
+  $("why-text").textContent = text;
+  $("why").classList.add("shut");
+  $("why").hidden = false;
+  lockGroups(true);
 }
 
 // Shown while training, once he has used most of an allowance.
@@ -571,6 +645,7 @@ function askForToken(reason) {
   if (stopSpeaking) stopSpeaking();
   localStorage.removeItem("owner-token");
   localStorage.removeItem("invite-code");
+  localStorage.removeItem(SESSIONS);
   token = "";
   setMode("idle");
   $("signin").hidden = false;
@@ -595,7 +670,8 @@ async function begin(row) {
   if (row.getAttribute("aria-disabled") === "true") return;
   group = row.dataset.group;
   const mine = ++run;
-  session = null;
+  const kept = keptSession(group);
+  session = kept ? kept.id : null;
   $("why").hidden = true;
   $("training-on").textContent = row.textContent.trim();
   // This must happen inside the tap, or some browsers refuse to speak later.
@@ -605,7 +681,8 @@ async function begin(row) {
   setMode("thinking");
   await new Promise((r) => setTimeout(r, matchMedia("(prefers-reduced-motion: reduce)").matches ? 100 : 2400));
   if (mine !== run) return;
-  converse(`I want to train to talk with ${GROUP_NAMES[group]}. I'm training by voice.`, mine);
+  if (kept) converse(null, mine, `Picking up where we left off. ${kept.last}`);
+  else converse(`I want to train to talk with ${GROUP_NAMES[group]}. I'm training by voice.`, mine);
 }
 
 $("groups").addEventListener("click", (e) => {
@@ -629,6 +706,7 @@ $("signin").addEventListener("submit", async (e) => {
   }
   token = typed;
   localStorage.setItem("invite-code", token);
+  localStorage.removeItem(SESSIONS);   // sessions kept here belong to whoever signed in before
   $("refusal").hidden = true;
   $("signin").hidden = true;
   $("token").value = "";

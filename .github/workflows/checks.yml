@@ -23,6 +23,7 @@ jobs:
   script-checks:
     name: Script checks (measure/checks.py)
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
         with:
@@ -37,10 +38,26 @@ jobs:
           key: kjv-f627b3c2
       # saved-skills is skipped here: CI has no saved copies of the skills.
       - run: python3 measure/checks.py
+      - name: The scripts' own tests (measure/test_*.py)
+        run: python3 -m unittest discover -s measure -p 'test_*.py' -v
+
+  # The workflows themselves, since the release's can only run for real from main.
+  workflows:
+    name: Workflows (actionlint)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || '' }}
+          persist-credentials: false
+      - name: Check the workflows
+        run: docker run --rm -v "$PWD:/repo" -w /repo rhysd/actionlint:1.7.7 -color
 
   site-checks:
     name: Site checks (typecheck, tests, bundle)
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     defaults:
       run:
         working-directory: site
@@ -58,10 +75,31 @@ jobs:
       - run: npm test
       - run: npm run check-bundle
 
+  listening:
+    name: Listening (the page in a browser)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: site/rounds
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || '' }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: site/rounds/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium
+      - run: node listening.mjs
+      - run: node voices.mjs
+
   tier:
     name: Tier (report only)
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
         with:
@@ -74,21 +112,16 @@ jobs:
           path: measure/.cache
           key: kjv-f627b3c2
       # Run the base branch's copy of the tier script, so a pull request cannot
-      # change how it is judged (PLAN.md, section 3). The first time, the base
-      # has no copy yet, so the pull request's own is used.
+      # change how it is judged (PLAN.md, section 3).
       - name: Sort the change
         env:
           BASE: ${{ github.event.pull_request.base.sha }}
           HEAD: ${{ github.event.pull_request.head.sha }}
         run: |
-          src="$BASE"
-          git cat-file -e "$BASE:measure/gate.py" 2>/dev/null || src="$HEAD"
           mkdir -p "$RUNNER_TEMP/gate"
-          git show "$src:measure/gate.py" > "$RUNNER_TEMP/gate/gate.py"
-          git show "$src:measure/checks.py" > "$RUNNER_TEMP/gate/checks.py"
-          git show "$src:measure/fixed_pieces.py" > "$RUNNER_TEMP/gate/fixed_pieces.py"
-          git show "$src:measure/coverage.py" > "$RUNNER_TEMP/gate/coverage.py" 2>/dev/null \
-            || git show "$HEAD:measure/coverage.py" > "$RUNNER_TEMP/gate/coverage.py"
+          for f in gate checks fixed_pieces coverage; do
+            git show "$BASE:measure/$f.py" > "$RUNNER_TEMP/gate/$f.py"
+          done
           python3 measure/checks.py > /dev/null || true   # fetches the King James text once
           # Judge only what the pull request adds, not what reached the base after it began.
           from="$(git merge-base "$BASE" "$HEAD")"

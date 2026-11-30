@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { newSession, takeTurn } from "../src/engine";
+import { CROSSED_EARLY, newSession, takeTurn } from "../src/engine";
 import type { CoachReply, MemberReply, Models } from "../src/engine";
 import { costMicros } from "../src/pricing";
 import { coachMessages, parseRoute } from "../src/round";
@@ -54,6 +54,15 @@ describe("a session", () => {
     expect(calls[0].messages![0].content).toContain("Next: step 2.");
     expect(calls[0].messages![0].content).toContain("Train me to talk with Muslims.");
     expect(session.roundStart).toBeNull();
+  });
+
+  // The owner's page lists a session's card as the one saved in it, so an older card must not
+  // be passed off as this session's when the coach saved none.
+  it("returns no card when the coach saved none, though he has an older one", async () => {
+    const session = newSession("Next: step 2.", "2026-11-27");
+    const { models } = fake({ coach: [{ text: "Welcome back." }] });
+    const result = await takeTurn(session, "Train me to talk with Muslims.", models, "Next: step 2.");
+    expect(result.card).toBeUndefined();
   });
 
   it("hands a round to the member when the coach starts one", async () => {
@@ -199,6 +208,22 @@ describe("a session", () => {
     expect(session.roundStart).toBeNull();
     // What is kept alternates between the two sides, as the API requires.
     expect(coachMessages(session).map((m) => m.role)).toEqual(["user", "assistant", "user", "assistant"]);
+    expect(calls[2].messages!.at(-1)!.content).not.toContain(CROSSED_EARLY);
+  });
+
+  it("tells the coach to leave the gospel out when he crossed early", async () => {
+    const session = await inRound();
+    const { models, calls } = fake({
+      router: ['{"route":"close","kind":"crossed-early","note":"Her last line called for his reasons: a miss."}'],
+      member: ["That's what you believe."],
+      coach: [{ text: "Time out. Coach here." }],
+    });
+    await takeTurn(session, "Jesus gives everlasting life to everyone who believes in him.", models, null);
+    const told = calls[2].messages!.at(-1)!.content;
+    expect(told).toContain(CROSSED_EARLY);
+    expect(CROSSED_EARLY).toContain("Leave how he told the gospel out of the coaching and the scores");
+    expect(CROSSED_EARLY).toContain("give no praise, correction or score for it, character included");
+    expect(CROSSED_EARLY).toContain("by the member's line he passed over");
   });
 });
 

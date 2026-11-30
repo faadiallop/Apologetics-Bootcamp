@@ -4,7 +4,7 @@
 #
 # - By hand (Actions > site round > Run workflow, on main or next).
 # - From the release (release.yml), on the commit it is about to release, and only when that
-#   release changes what the site bundles. Its result goes in the release's summary.
+#   release changes what the site bundles. A round that fails stops the release.
 #
 # Who pays: the site's own replies use SITE_TEST_ANTHROPIC_API_KEY, the author's personal key,
 # never the site's, and the copy's spending limits are all set to the cap. The trainee and the

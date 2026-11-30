@@ -11,12 +11,11 @@ This repo is the true copy of the apologetics boot camp skill and its SOPs. Two 
 
 ## When the author says to release now
 
-A release waits 48 hours for the author to read its summary, unless the author comments `go` on its issue (`measure/PLAN.md`, section 7). When the author tells you to release now, do this, and never move `main` or deploy the site by hand:
+A release goes out by itself, in the run that prepares it, once its checks, its measure and its site round pass; nothing waits for the author (`measure/PLAN.md`, section 7). When the author tells you to release now, do this, and never move `main` or deploy the site by hand:
 
-1. **Find the release.** Look for an open issue labelled `release`. If there is none, start the release workflow by hand (`gh workflow run release.yml --ref main`), wait for that run to finish, and use the issue it opens. If the run fails, stop and tell the author why.
-2. **Read the summary.** If any check or conversation test failed, or the site round failed, stop and tell the author what failed. Release only on the author's answer.
-3. **Release.** Comment exactly `go` on the issue, and nothing else: the release counts only a comment that is that one word, from the author's account. Then start the release workflow by hand again.
-4. **Watch it to the end.** Wait for that run to finish, then tell the author that `main` has moved, whether the site was deployed, and whether the live site passed its check. If the release stopped for a database change, or put `main` and the site back, say so and give the reason from the run's log and the issue.
+1. **Start it.** Start the release workflow by hand: `gh workflow run release.yml --ref main`. A run started by hand prepares a release even when one has gone out this week.
+2. **Watch it to the end.** It takes as long as the measure, which can be hours. Then tell the author whether `main` moved, whether the site was deployed, and whether the live site passed its check, and link the release's record (the issue labelled `release` that the run opened and closed).
+3. **If it did not go out,** give the reason from the run's summary, and link the issue it filed in the task queue (faadiallop/task-queue, labelled `release` and `proposed`; the author's `queued` starts a worker on it). If the run says a failure already waits in the queue, it starts nothing until that issue is closed: tell the author which issue it is.
 
 Then do what the next section requires.
 
@@ -49,7 +48,7 @@ Then comment "Copies updated to `<commit>`" on the release's issue. Tell the use
 
 Watch it, and handle its checks and review comments, without asking first.
 
-Merge your own pull requests into `next` once every check passes. Leave `main` to releases.
+Merge your own pull requests into `next` once every check passes, unless the change is Tier 2: the "Tier (report only)" check on the pull request says which (`measure/PLAN.md`, section 2). Leave a Tier 2 change for the author to merge. No release waits for him to read what trainees will hear, so his merge is where he reads it. Leave `main` to releases.
 
 ## When you change the boot camp's SKILL.md
 

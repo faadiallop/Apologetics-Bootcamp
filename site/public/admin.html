@@ -137,8 +137,8 @@ async function refresh() {
   $("pause").textContent = paused ? "Resume training" : "Pause all training";
   $("pausedNote").hidden = !paused;
   $("totals").replaceChildren(...[
-    [money(s.site_month) + " of " + money(l.site_month), "the site, this month"],
-    [money(s.site_today) + " of " + money(l.site_today), "the site, today"],
+    [money(s.site_month) + " of " + money(l.site_month), "invited people, this month (your own use is not counted)"],
+    [money(s.site_today) + " of " + money(l.site_today), "invited people, today"],
     [money(l.you_month) + " a month, " + money(l.you_today) + " a day", "each person's allowance, paid from your own key"],
   ].map(([big, small]) => { const d = document.createElement("div"); const b = document.createElement("b"); b.textContent = big; const sp = document.createElement("span"); sp.textContent = small; d.append(b, sp); return d; }));
 

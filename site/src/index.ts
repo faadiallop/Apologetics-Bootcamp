@@ -100,18 +100,19 @@ async function killed(env: Env): Promise<boolean> {
   return row?.value === "1";
 }
 
+/** What has been spent this month. The site's totals leave out the owner, who pays his own way (see quota.check). */
 async function spendSoFar(env: Env, user: string, now: Date, sessionTurns: number): Promise<Spend> {
   const today = day(now);
   const totals = await env.DB.prepare(
     `SELECT
        COALESCE(SUM(CASE WHEN user_id = ?1 AND day = ?2 THEN cost_micros END), 0) AS userDay,
        COALESCE(SUM(CASE WHEN user_id = ?1 THEN cost_micros END), 0) AS userMonth,
-       COALESCE(SUM(CASE WHEN day = ?2 THEN cost_micros END), 0) AS siteDay,
-       COALESCE(SUM(cost_micros), 0) AS siteMonth,
+       COALESCE(SUM(CASE WHEN day = ?2 AND user_id != ?5 THEN cost_micros END), 0) AS siteDay,
+       COALESCE(SUM(CASE WHEN user_id != ?5 THEN cost_micros END), 0) AS siteMonth,
        COALESCE(SUM(CASE WHEN user_id = ?1 AND role != 'router' AND at > ?4 THEN 1 END), 0) AS turnsLastMinute
      FROM usage WHERE day >= ?3`,
   )
-    .bind(user, today, today.slice(0, 8) + "01", now.getTime() - 60_000)
+    .bind(user, today, today.slice(0, 8) + "01", now.getTime() - 60_000, OWNER)
     .first<Omit<Spend, "sessionTurns">>();
   return {
     userDay: totals?.userDay ?? 0,
@@ -132,7 +133,7 @@ async function newestCard(env: Env, user: string, group: string): Promise<string
 
 async function turn(request: Request, env: Env, user: User): Promise<Response> {
   const body = (await request.json().catch(() => null)) as { session_id?: string; group?: string; text?: string } | null;
-  const text = (body?.text ?? "").trim();
+  let text = (body?.text ?? "").trim();
   if (!text) return json({ error: "Say something first." }, 400);
   if (text.length > MAX_MESSAGE) return json({ error: `Keep a message under ${MAX_MESSAGE} characters.` }, 400);
   if (await killed(env)) return json({ error: "Training is paused for now.", reason: "paused" }, 503);
@@ -144,14 +145,17 @@ async function turn(request: Request, env: Env, user: User): Promise<Response> {
   let turns = 0;
 
   if (id) {
-    const row = await env.DB.prepare("SELECT grp, state, turns FROM sessions WHERE id = ? AND user_id = ?")
+    const row = await env.DB.prepare("SELECT grp, state, turns, updated_at FROM sessions WHERE id = ? AND user_id = ?")
       .bind(id, user.id)
-      .first<{ grp: string; state: string; turns: number }>();
-    if (!row) return json({ error: "That session was not found." }, 404);
+      .first<{ grp: string; state: string; turns: number; updated_at: number }>();
+    if (!row) return json({ error: "That session was not found.", reason: "expired" }, 404);
     if (!row.state) return json({ error: "That session has ended. Start a new one; your card carries your progress over.", reason: "expired" }, 410);
     group = row.grp;
     session = JSON.parse(row.state) as Session;
     turns = row.turns;
+    // A session picked up again on a later day: the coach dates his card from today, not the day it began.
+    if (day(new Date(row.updated_at)) !== day(now))
+      text += `\n\n[Site note, not said by the trainee: today is ${day(now)}. He has come back to this session after a break.]`;
   } else {
     if (!GROUPS[group]) return json({ error: "Choose a group first.", groups: Object.keys(GROUPS) }, 400);
     id = crypto.randomUUID();
@@ -160,7 +164,7 @@ async function turn(request: Request, env: Env, user: User): Promise<Response> {
 
   const limits = limitsFromEnv(env as Record<string, string | undefined>);
   const before = await spendSoFar(env, user.id, now, turns);
-  const verdict = check(limits, before, daysLeftInMonth(now));
+  const verdict = check(limits, before, daysLeftInMonth(now), user.owner);
   if (!verdict.ok) {
     console.warn(JSON.stringify({ event: "limit reached", user: user.id, reason: verdict.reason }));
     return json({ error: verdict.message, reason: verdict.reason, session_id: body?.session_id }, 429);
@@ -239,7 +243,7 @@ async function turn(request: Request, env: Env, user: User): Promise<Response> {
       userDay: before.userDay + spent,
       userMonth: before.userMonth + spent,
       sessionTurns: before.sessionTurns + 1,
-    }),
+    }, user.owner),
   });
 }
 
@@ -251,6 +255,8 @@ async function status(env: Env, user: User): Promise<Response> {
   return json({
     name: user.name,
     owner: user.owner,
+    // The owner trains on his own key with no allowance; the limits below are those of the people he invites.
+    allowance: !user.owner,
     paused: await killed(env),
     spent_usd: { you_today: dollars(spend.userDay), you_month: dollars(spend.userMonth), site_today: dollars(spend.siteDay), site_month: dollars(spend.siteMonth) },
     limits_usd: {

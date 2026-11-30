@@ -36,7 +36,7 @@ const args = parseArgs(process.argv.slice(2));
 const ROUND = resolve(SITE, args.round ?? "rounds/short-round.md");
 const CAP = Number(args.cap ?? "1");
 const OUT = args.out ? resolve(args.out) : null;
-const TRAINEE_MODEL = args["trainee-model"] ?? "haiku";
+const TRAINEE_MODEL = args["trainee-model"] ?? "sonnet";
 const GRADER_MODEL = args["grader-model"] ?? "opus";
 const PORT = Number(args.port ?? 8799);
 const BASE = `http://127.0.0.1:${PORT}`;
@@ -329,13 +329,18 @@ function claude(prompt, { model, system, schema }) {
 // hand it the trainee's words and record what it says, and otherwise behave as a browser does.
 function fakeSpeech() { return `
 (() => {
+  // He speaks only after the page has spoken. A listen that starts straight after his own words is
+  // the page waiting for the rest of them; he has finished, so it hears nothing and is let go.
+  let heardSince = false;
   class FakeRecognition {
     start() {
       this.live = true;
+      if (!heardSince) return;
       window.__roundNextLine().then((line) => {
         if (!this.live) return;
         if (line === null) return;                       // he has finished: the test presses End
         this.live = false;
+        heardSince = false;
         this.onresult && this.onresult({ results: [[{ transcript: line }]] });
         this.onend && this.onend();
       });
@@ -348,7 +353,7 @@ function fakeSpeech() { return `
   window.webkitSpeechRecognition = FakeRecognition;
   if (!window.SpeechSynthesisUtterance) window.SpeechSynthesisUtterance = class { constructor(t) { this.text = t; } };
   const synth = {
-    speak(u) { setTimeout(() => { u.onstart && u.onstart(); window.__roundSpoke(u.text || ""); u.onend && u.onend(); }, 0); },
+    speak(u) { if ((u.text || "").trim()) heardSince = true; setTimeout(() => { u.onstart && u.onstart(); window.__roundSpoke(u.text || ""); u.onend && u.onend(); }, 0); },
     cancel() {}, pause() {}, resume() {},
     getVoices() { return []; },
     speaking: false, pending: false,
