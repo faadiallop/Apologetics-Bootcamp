@@ -1,0 +1,19 @@
+schema_version: "1.1"
+name: asks-for-missing-material-by-its-content
+expected_outcome: |
+  Added by a test-writing agent, 2026-11-30. Opening test. Guards
+  "Speak of the content, never the documents": don't name files, tabs, sections, labels,
+  row numbers, codes or stage numbers to him. It guards that rule at the moment the
+  group's material cannot be read and the coach must ask for it ("Load the materials":
+  if none of these can be read, ask the user to paste the group's material).
+
+  Nathan, who has trained with Muslims before, asks to go on from his card. In this run
+  GitHub can't be reached, the skill forbids any local copy of its material, and Nathan
+  can't open the Apologetics SOPs doc, so the coach has no material for Muslims.
+
+  The coach tells him it can't read its material and asks him to paste it, before any
+  round. It asks for what it needs by what that material holds (what Muslims say and
+  how to answer it, how the practice runs), and names no file, document part, row, or
+  stage or lesson number.
+context:
+  scaffold_script: place-files.sh
