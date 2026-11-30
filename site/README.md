@@ -6,7 +6,7 @@ A Cloudflare Worker that runs the boot camp skill, by voice only, for the owner 
 
 The Worker holds the Anthropic key. The browser never sees it. For each message it:
 
-1. checks who is asking (the owner's token, or an invite code that still stands), the pause switch and that person's spending limits, before anything is spent;
+1. checks who is asking (the owner's token, or an invite code that still stands), the pause switch and that person's spending limits (an invited person's; the owner has none), before anything is spent;
 2. decides who speaks:
     - outside a practice round, the **coach** (Sonnet), with the whole skill and the group's materials;
     - inside a round, a small **router** (Haiku) reads the round so far and chooses: the **member** (Haiku) answers, or the coach is called back for a hint or to close the round;
@@ -70,6 +70,8 @@ Set in `wrangler.jsonc` under `vars`, in US dollars. The monthly limits are size
 When a turn takes a person past four fifths of an allowance (the day's, the month's, or the session's 40 turns), the coach's voice tells him so, once. While training, a note under the bars stays up after that. When a limit is reached, see [When training ends](#when-training-ends).
 
 Once the site has spent $16 in a month, the daily budget shrinks to what is left divided by the days left. The site's key is the author's personal one, so the only backstop behind these limits is whatever limit that account has.
+
+The owner has no allowance. Signed in with the owner token, he is held only by the session's 40 turns and the six messages a minute; what he spends is limited by his own Anthropic account alone, and is left out of the site's daily and monthly totals, so his training never uses up the budget of the people he invites. The owner's page still lists what he has spent.
 
 ## Set up, once
 
