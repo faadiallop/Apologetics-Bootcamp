@@ -1,6 +1,6 @@
 # Plan: verifying every change so it can merge itself
 
-The plan for checking each change to this repo well enough that it can merge without the author, and for the agents that will propose those changes. The author approved it on Nov 27, 2026; an independent review the same day changed it in the ways noted at the end. The build order says what is done.
+The plan for checking each change to this repo well enough that it can merge without the author, and for the agents that will propose those changes. The author approved it on Nov 27, 2026; an independent review the same day changed it in the ways noted at the end. The build order says what is done. Section 11 records where the boot camp is to go next: an app for Android or iOS.
 
 ## 1. Merging is not publishing
 
@@ -187,6 +187,15 @@ Only the release App and the author can move `main`: a branch rule in GitHub for
 5. **Merging itself.** Tier 0 first, then Tier 1, once step 2's record shows no Tier 2 change sorted lower.
 6. **Adding tests and checks** (section 5).
 7. **The log reader and fixer** (section 6): the reader's limited token and the `findings` table on the site, the private check against stored conversations, and the refresh of the name hashes; at first proposing PRs only, with no self-merging, until its findings are seen to match the author's judgment.
+
+## 11. Next: an Android or iOS app
+
+The author wants to turn the boot camp into an app for Android or iOS (Nov 30, 2026). Today it runs as a skill in Claude and as the site, which trainees open in a browser.
+
+How the app is built, what it costs and when its work starts are not yet decided, and this plan does not decide them. Two things already follow from the plan as it stands:
+
+- **Its files are Tier 2 until section 2 lists them,** since anything not listed there is Tier 2.
+- **Its checks come before its other work,** as the site's do (section 3, C), so that no change to the app merges untested.
 
 ## What the review changed
 
