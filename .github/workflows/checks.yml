@@ -75,6 +75,25 @@ jobs:
       - run: npm test
       - run: npm run check-bundle
 
+  listening:
+    name: Listening (the page in a browser)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: site/rounds
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || '' }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: site/rounds/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium
+      - run: node listening.mjs
+
   tier:
     name: Tier (report only)
     if: github.event_name == 'pull_request'
