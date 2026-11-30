@@ -20,6 +20,7 @@ What a script can settle. Run `python3 measure/checks.py` from the repo. It repo
 | --- | --- |
 | `kjv-quotations` | Every quoted line followed by a Bible reference, in the skills, the SOPs, the fixed pieces and the site's prompts, matches the King James text word for word. References spoken in the fixed pieces ("Isaiah eight, verse twenty") are read as figures. A quoted line that comes after its reference is only listed for a person to look at. Lines that are not quotations are named in `not-kjv-quotations.md` |
 | `references-exist` | Every chapter and verse cited exists |
+| `spanish-scripture` | The files in `skills/apologetics-boot-camp/scripture/` hold, word for word, the Reina-Valera 1909's text of every verse the materials cite, for training in Spanish (`measure/spanish.py`). After a change that cites a new verse, `python3 measure/checks.py --scripture` writes them again |
 | `named-files` | Every file the skill, the README and CLAUDE.md name exists, and every SOP has its table in the response bank and its plan in the training plans |
 | `bank-rows` | Every bank row a training plan names is in the response bank. Opponents the bank does not define are listed for a person to look at |
 | `saved-skills` | The saved copy of each skill matches GitHub. Skipped on a machine with no saved copies |

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Script checks for the boot camp measure.
 
-Run from anywhere:  python3 measure/checks.py [--json] [--saved DIR] [--kjv FILE] [--stamp]
+Run from anywhere:  python3 measure/checks.py [--json] [--saved DIR] [--kjv FILE] [--stamp] [--scripture]
 
 Each check reads the repo as it stands and reports PASS, FAIL, INSPECT or SKIP.
 FAIL means something is wrong and the run exits with status 1. INSPECT lists
@@ -518,6 +518,19 @@ def check_fixed(report):
         report.add("INSPECT", "fixed-pieces", "written from an older copy of the skill", notes)
 
 
+def check_spanish(report, write_first=False):
+    """The Spanish verses (spanish.py): written first with --scripture, then checked."""
+    import spanish
+    try:
+        bible = spanish.load()
+    except Exception as err:  # no text, no verdict: say so plainly
+        report.add("FAIL", "spanish-text", f"could not load the Spanish text: {err}")
+        return
+    if write_first:
+        spanish.write(bible)
+    spanish.check(report, bible)
+
+
 def check_length(report):
     lines = read(os.path.join(SKILL, "SKILL.md")).count("\n")
     report.add("FAIL" if lines > 500 else "PASS", "skill-length",
@@ -531,6 +544,8 @@ def main():
     parser.add_argument("--kjv", help="a local copy of the King James text (same file as the fixed version)")
     parser.add_argument("--stamp", action="store_true",
                         help="first set the stamp in SKILL.md and in VERSION to match the skill's text")
+    parser.add_argument("--scripture", action="store_true",
+                        help="first write the Spanish verses the materials cite (measure/spanish.py)")
     args = parser.parse_args()
     if args.stamp:
         write_stamp()
@@ -544,6 +559,7 @@ def main():
     if kjv:
         check_quotations(report, kjv)
         check_references(report, kjv)
+    check_spanish(report, args.scripture)
     check_named_files(report)
     check_rows_and_personas(report)
     check_saved_skills(report, args.saved)
