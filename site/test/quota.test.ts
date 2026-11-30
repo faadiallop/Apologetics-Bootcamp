@@ -35,6 +35,19 @@ describe("check", () => {
     expect(reason({ userDay: usd(0.49), userMonth: usd(3.49), siteDay: usd(1.49), sessionTurns: 39 })).toBe("ok"));
 });
 
+describe("the owner", () => {
+  const owner = (spend: Partial<Spend>) => {
+    const v = check(limits, { ...none, ...spend }, 10, true);
+    return v.ok ? "ok" : v.reason;
+  };
+  it("is not stopped by any allowance or budget, since he pays from his own key", () =>
+    expect(owner({ userDay: usd(50), userMonth: usd(500), siteDay: usd(50), siteMonth: usd(500) })).toBe("ok"));
+  it("still keeps a session's length", () => expect(owner({ sessionTurns: 40 })).toBe("session"));
+  it("still keeps the pace", () => expect(owner({ turnsLastMinute: 6 })).toBe("rate"));
+  it("hears no warning about an allowance he does not have", () =>
+    expect(nearing(limits, { ...none, userDay: usd(0.39) }, { ...none, userDay: usd(0.41) }, true)).toBeNull());
+});
+
 describe("the last four dollars", () => {
   it("keeps the usual daily budget below the tightening point", () =>
     expect(siteDailyAllowance(limits, usd(15.99), 10)).toBe(usd(1.5)));
