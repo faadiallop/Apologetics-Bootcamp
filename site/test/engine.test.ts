@@ -56,6 +56,15 @@ describe("a session", () => {
     expect(session.roundStart).toBeNull();
   });
 
+  // The owner's page lists a session's card as the one saved in it, so an older card must not
+  // be passed off as this session's when the coach saved none.
+  it("returns no card when the coach saved none, though he has an older one", async () => {
+    const session = newSession("Next: step 2.", "2026-11-27");
+    const { models } = fake({ coach: [{ text: "Welcome back." }] });
+    const result = await takeTurn(session, "Train me to talk with Muslims.", models, "Next: step 2.");
+    expect(result.card).toBeUndefined();
+  });
+
   it("hands a round to the member when the coach starts one", async () => {
     const session = newSession(null, "2026-11-27");
     const { models, calls } = fake({

@@ -104,12 +104,12 @@ async function coachSpeaks(session: Session, models: Models, card: string | null
     if (opening === null) {
       session.roundStart = null;
       session.lines.pop();
-      return { reply: [...said, setup].join("\n\n"), card: coach.card ?? card ?? undefined };
+      return { reply: [...said, setup].join("\n\n"), card: coach.card };
     }
     session.lines.push({ speaker: "member", text: opening });
     said.push(setup, opening);
   }
-  return { reply: said.join("\n\n") || REFUSED, card: coach.card ?? card ?? undefined };
+  return { reply: said.join("\n\n") || REFUSED, card: coach.card };
 }
 
 export async function takeTurn(
@@ -145,7 +145,7 @@ export async function takeTurn(
     session.lines.push({ speaker: "member", text: line });
     if (coach.refused) return { reply: line, route };
     session.lines.push({ speaker: "coach", text: coach.text.trim() });
-    return { reply: `${line}\n\n${coach.text.trim()}`, card: coach.card ?? card ?? undefined, route };
+    return { reply: `${line}\n\n${coach.text.trim()}`, card: coach.card, route };
   }
 
   session.lines.push({ speaker: "member", text: line });

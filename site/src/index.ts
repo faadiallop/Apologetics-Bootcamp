@@ -132,7 +132,7 @@ async function newestCard(env: Env, user: string, group: string): Promise<string
 
 async function turn(request: Request, env: Env, user: User): Promise<Response> {
   const body = (await request.json().catch(() => null)) as { session_id?: string; group?: string; text?: string } | null;
-  const text = (body?.text ?? "").trim();
+  let text = (body?.text ?? "").trim();
   if (!text) return json({ error: "Say something first." }, 400);
   if (text.length > MAX_MESSAGE) return json({ error: `Keep a message under ${MAX_MESSAGE} characters.` }, 400);
   if (await killed(env)) return json({ error: "Training is paused for now.", reason: "paused" }, 503);
@@ -144,14 +144,17 @@ async function turn(request: Request, env: Env, user: User): Promise<Response> {
   let turns = 0;
 
   if (id) {
-    const row = await env.DB.prepare("SELECT grp, state, turns FROM sessions WHERE id = ? AND user_id = ?")
+    const row = await env.DB.prepare("SELECT grp, state, turns, updated_at FROM sessions WHERE id = ? AND user_id = ?")
       .bind(id, user.id)
-      .first<{ grp: string; state: string; turns: number }>();
-    if (!row) return json({ error: "That session was not found." }, 404);
+      .first<{ grp: string; state: string; turns: number; updated_at: number }>();
+    if (!row) return json({ error: "That session was not found.", reason: "expired" }, 404);
     if (!row.state) return json({ error: "That session has ended. Start a new one; your card carries your progress over.", reason: "expired" }, 410);
     group = row.grp;
     session = JSON.parse(row.state) as Session;
     turns = row.turns;
+    // A session picked up again on a later day: the coach dates his card from today, not the day it began.
+    if (day(new Date(row.updated_at)) !== day(now))
+      text += `\n\n[Site note, not said by the trainee: today is ${day(now)}. He has come back to this session after a break.]`;
   } else {
     if (!GROUPS[group]) return json({ error: "Choose a group first.", groups: Object.keys(GROUPS) }, 400);
     id = crypto.randomUUID();
