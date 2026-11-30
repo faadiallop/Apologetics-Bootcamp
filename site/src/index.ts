@@ -235,6 +235,8 @@ async function turn(request: Request, env: Env, user: User): Promise<Response> {
     reply: result.reply,
     in_round: session.roundStart !== null,
     route: result.route?.route,
+    // How a round closed, as the router named it (such as "crossed-early"); sent only with a close.
+    kind: result.route?.route === "close" ? result.route.kind : undefined,
     cost_usd: spent / 1_000_000,
     // Said aloud after the reply, once, when this turn used up most of an allowance.
     warning: nearing(limits, before, {

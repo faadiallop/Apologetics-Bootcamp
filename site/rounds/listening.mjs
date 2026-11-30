@@ -16,6 +16,7 @@ import { createServer } from "node:http";
 import { readFileSync, existsSync } from "node:fs";
 import { join, extname, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
+import { fakeSpeech, WORDS_PER_SECOND } from "./stand-in.mjs";
 
 const publicDir = join(dirname(fileURLToPath(import.meta.url)), "..", "public");
 const server = createServer((req, res) => {
@@ -126,6 +127,40 @@ for (const sc of scenarios) {
   const ok = got.settled === "pending" && /Paused/.test(got.mode);
   if (!ok) failed++;
   console.log(`${ok ? "PASS" : "FAIL"}  I. Pause tapped mid-answer: nothing sent, waits  ${JSON.stringify(got)}`);
+  await page.close();
+}
+// The site round's own stand-in (stand-in.mjs). It must report that he has started speaking, hold his
+// words for as long as they take to say, and on stop() give what he had said by then, or a page that
+// cuts him off mid-answer can never be seen doing it in a round.
+{
+  const LINE = "Well the Gospels were written by the apostles who walked with Jesus";   // 12 words
+  const page = await browser.newPage();
+  await page.exposeFunction("__roundSpoke", () => {});
+  await page.exposeFunction("__roundNextLine", async () => LINE);
+  await page.addInitScript(fakeSpeech());
+  await page.goto(BASE);
+  const run = (stopAfter) => page.evaluate(async (stopAfter) => {
+    speechSynthesis.speak(new SpeechSynthesisUtterance("The coach asks."));   // he answers only once spoken to
+    await new Promise((r) => setTimeout(r, 50));
+    const r = new SpeechRecognition(), t = performance.now(), got = {};
+    r.onspeechstart = () => (got.speechstart = Math.round(performance.now() - t));
+    r.onresult = (e) => (got.text = e.results[0][0].transcript);
+    return new Promise((done) => {
+      r.onend = () => done({ ...got, end: Math.round(performance.now() - t) });
+      r.start();
+      if (stopAfter) setTimeout(() => r.stop(), stopAfter);
+    });
+  }, stopAfter);
+  const whole = await run(0);
+  const takes = (12 / WORDS_PER_SECOND) * 1000;
+  let ok = whole.text === LINE && whole.speechstart < 500 && whole.end >= takes && whole.end < takes + 1000;
+  if (!ok) failed++;
+  console.log(`${ok ? "PASS" : "FAIL"}  O. Round stand-in: speech starts at once, the answer takes ${takes / 1000} s to say  ${JSON.stringify(whole)}`);
+  const cut = await run(2000);
+  // 2 s at the pace is 5 words; a timer's few milliseconds late or early may make it 4 or 6.
+  ok = /^Well the Gospels were( written( by)?)?$/.test(cut.text ?? "") && cut.speechstart < 500 && cut.end < 2500;
+  if (!ok) failed++;
+  console.log(`${ok ? "PASS" : "FAIL"}  P. Round stand-in: stop() at 2 s keeps the words said by then  ${JSON.stringify(cut)}`);
   await page.close();
 }
 await browser.close();
