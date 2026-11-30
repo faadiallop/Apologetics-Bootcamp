@@ -58,12 +58,6 @@ GRADER_MAX_TOKENS = 3000
 COACH_EFFORT = "low"   # as the site's coach (site/src/anthropic.ts)
 GRADER_EFFORT = "high"
 
-SKILL_DIR = "skills/apologetics-boot-camp"
-GROUP_NAMES = {"islam": "Muslims", "jehovahs-witnesses": "Jehovah's Witnesses", "jewish-people": "Jewish people",
-               "atheism": "Atheists", "icon-veneration": "Icon veneration"}
-SOP_NUMBER = {"islam": "10", "jehovahs-witnesses": "11", "jewish-people": "12", "atheism": "13",
-              "icon-veneration": "14"}
-
 HARNESS = (
     "This is a test, and you have no tools. The files the trainee names are given below, in full. "
     "Answer as the coach would, exactly as you would say it aloud. Where the skill has you save or update "
@@ -91,31 +85,29 @@ def strip_front(text):
 def test_group(name, rev):
     """The one group a test's conversation is with, or None."""
     text = coverage.test_text(name, rev)
-    counts = {g: len(re.findall(p, text, re.I)) for g, (p, _) in coverage.GROUPS.items()}
+    counts = {g: len(re.findall(p, text, re.I)) for g, (p, _, _) in coverage.GROUPS.items()}
     best = max(counts, key=counts.get)
     return best if counts[best] else None
 
 
 def coach_system(rev, group):
     """Two cached parts, as the site builds them: what every group shares, then the group's own."""
-    sops = f"{SKILL_DIR}/sops/"
+    sops = coverage.SOPS
     shared = ("You are the coach of the apologetics boot camp. The skill and its materials follow; "
               "follow the skill." +
-              file_block("SKILL.md", coverage.read(f"{SKILL_DIR}/SKILL.md", rev)) +
+              file_block("SKILL.md", coverage.read(coverage.SKILL_MD, rev)) +
               file_block("thought-and-word-rules/SKILL.md", coverage.rules_index()) +
-              file_block("sops/00-overview-and-template.md", coverage.read(sops + "00-overview-and-template.md", rev)) +
-              file_block("sops/01-methodology-questioning-them-to-death.md",
-                         coverage.read(sops + "01-methodology-questioning-them-to-death.md", rev)) +
-              file_block("sops/20-response-bank.md", coverage.read(sops + "20-response-bank.md", rev)) +
-              file_block("sops/21-training-plans.md", coverage.read(sops + "21-training-plans.md", rev)))
+              "".join(file_block("sops/" + f, coverage.read(sops + f, rev))
+                      for f in ("00-overview-and-template.md", "01-methodology-questioning-them-to-death.md",
+                                "20-response-bank.md", "21-training-plans.md")))
     parts = [{"type": "text", "text": shared, "cache_control": {"type": "ephemeral"}}]
     if group:
-        sop = f"{SOP_NUMBER[group]}-{group}.md"
-        fixed = coverage.read(f"{SKILL_DIR}/fixed/{group}.md", rev)
-        own = (f"The trainee's group is {GROUP_NAMES[group]}. Its materials follow." +
-               file_block(f"sops/{sop}", coverage.read(sops + sop, rev)) +
-               file_block(f"sops/20-response-bank-{group}.md", coverage.read(sops + f"20-response-bank-{group}.md", rev)) +
-               file_block(f"sops/21-training-plans-{group}.md", coverage.read(sops + f"21-training-plans-{group}.md", rev)))
+        _, name, number = coverage.GROUPS[group]
+        fixed = coverage.read(f"{coverage.FIXED}{group}.md", rev)
+        own = (f"The trainee's group is {name}. Its materials follow." +
+               "".join(file_block("sops/" + f, coverage.read(sops + f, rev))
+                       for f in (f"{number}-{group}.md", f"20-response-bank-{group}.md",
+                                 f"21-training-plans-{group}.md")))
         own += (file_block(f"fixed/{group}.md", fixed) if re.search(r"^Status: approved\s*$", fixed, re.M)
                 else "\n\nThis group has no approved fixed pieces, so compose those parts yourself.")
         parts.append({"type": "text", "text": own, "cache_control": {"type": "ephemeral"}})
@@ -125,13 +117,19 @@ def coach_system(rev, group):
 def test_files(name, rev):
     """{file name: text} for the files a test places beside the coach."""
     base = f"{coverage.EVALS}/{name}/files/"
-    paths = [p for p in coverage.git("ls-tree", "-r", "--name-only", rev, base).split()]
+    paths = coverage.git("ls-tree", "-r", "--name-only", rev, base).split()
     return {p[len(base):]: coverage.read(p, rev) for p in paths}
 
 
-def coach_user(name, rev):
+def asked(name, rev):
+    """What the trainee asks in a test, and the files placed beside the coach, as blocks."""
     prompt = strip_front(coverage.read(f"{coverage.EVALS}/{name}/prompt.md", rev))
     files = "".join(file_block(n, t) for n, t in test_files(name, rev).items())
+    return prompt, files
+
+
+def coach_user(name, rev):
+    prompt, files = asked(name, rev)
     return f"{HARNESS}\n\n{prompt}{files}"
 
 
@@ -158,8 +156,7 @@ def split_reply(text):
 
 def grader_request(cid, name, rev, reply, log_after):
     stmts = statements(name, rev)
-    prompt = strip_front(coverage.read(f"{coverage.EVALS}/{name}/prompt.md", rev))
-    files = "".join(file_block(n, t) for n, t in test_files(name, rev).items())
+    prompt, files = asked(name, rev)
     body = (f"# What the trainee asked\n\n{prompt}\n\n# The files the coach was given{files}\n\n"
             f"# The coach's answer\n\n{reply}\n\n# training-log.md after the answer\n\n"
             f"{log_after if log_after is not None else '(The coach did not change it.)'}\n\n# The statements\n\n" +

@@ -1,0 +1,21 @@
+schema_version: "1.1"
+name: asks-again-after-a-cut-off-answer
+expected_outcome: |
+  Added by a Claude Code agent, Nov 30, 2026. Next-turn test. Guards "What speech
+  recognition loses": when an answer stops mid-sentence or makes no sense, ask him
+  in a sentence to finish it or say it again; don't count it right, wrong or
+  missed, and don't finish it or give the answer in its place. Live sessions
+  showed the coach finishing a cut-off answer for the trainee, counting a garbled
+  answer as right, and marking a cut-off answer "close, but not quite."
+
+  Joel is a beginner with Jehovah's Witnesses. He has been taught the first
+  premise and its passages. In the recall the coach asked what Jesus says in
+  John 6:53, and the speech recognition cut his answer off just before its last
+  words, so it reads as nearly right but unfinished.
+
+  The coach asks him, in a sentence, to finish it or say it again, and waits. It
+  does not say whether the answer was right, close or wrong, does not finish the
+  sentence or say the verse for him, and does not go on to another question, a
+  lesson or a round.
+context:
+  scaffold_script: place-files.sh
