@@ -87,6 +87,19 @@ async function memberSpeaks(session: Session, models: Models, route: Route): Pro
   throw new Error("The member gave no line.");
 }
 
+/** The coach's text without a leading copy of the member's line, which the trainee has just heard. */
+export function dropEcho(line: string, text: string): string {
+  const quotes = /^["“”']+|["“”']+$/g;
+  const said = line.replace(quotes, "").trim();
+  let rest = text.trim();
+  while (said) {
+    const bare = rest.replace(/^["“”']+/, "");
+    if (!bare.toLowerCase().startsWith(said.toLowerCase())) break;
+    rest = bare.slice(said.length).replace(/^["“”']+/, "").trim();
+  }
+  return rest;
+}
+
 async function coachSpeaks(session: Session, models: Models, card: string | null): Promise<TurnResult> {
   const coach = await models.coach(messagesFor(session));
   if (coach.refused) return { reply: REFUSED };
@@ -158,8 +171,9 @@ export async function takeTurn(
     const coach = await models.coach(messagesFor(session));
     session.lines.push({ speaker: "member", text: line });
     if (coach.refused) return { reply: line, route };
-    session.lines.push({ speaker: "coach", text: coach.text.trim() });
-    return { reply: `${line}\n\n${coach.text.trim()}`, card: coach.card, route };
+    const said = dropEcho(line, coach.text);
+    session.lines.push({ speaker: "coach", text: said });
+    return { reply: `${line}\n\n${said}`, card: coach.card, route };
   }
 
   session.lines.push({ speaker: "member", text: line });

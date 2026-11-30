@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CROSSED_EARLY, newSession, takeTurn } from "../src/engine";
+import { CROSSED_EARLY, dropEcho, newSession, takeTurn } from "../src/engine";
 import type { CoachReply, MemberReply, Models } from "../src/engine";
 import { costMicros } from "../src/pricing";
 import { coachMessages, parseRoute } from "../src/round";
@@ -224,6 +224,23 @@ describe("a session", () => {
     expect(CROSSED_EARLY).toContain("Leave how he told the gospel out of the coaching and the scores");
     expect(CROSSED_EARLY).toContain("give no praise, correction or score for it, character included");
     expect(CROSSED_EARLY).toContain("by the member's line he passed over");
+  });
+
+  it("does not say the member's parting line twice when the coach repeats it", async () => {
+    const session = await inRound();
+    const parting = "Alright, brother, peace to you as well.";
+    const { models } = fake({
+      router: ['{"route":"close","kind":"closing-turns-done"}'],
+      member: [parting],
+      coach: [{ text: `${parting}\n\nTime out. Coach here.` }],
+    });
+    const result = await takeTurn(session, "Peace be with you.", models, null);
+    expect(result.reply.split(parting).length - 1).toBe(1);
+    expect(result.reply).toBe(`${parting}\n\nTime out. Coach here.`);
+  });
+  it("drops a quoted copy of the line and keeps the rest", () => {
+    expect(dropEcho("Goodbye, then.", "\u201cGoodbye, then.\u201d Coach here.")).toBe("Coach here.");
+    expect(dropEcho("Goodbye, then.", "Coach here. Goodbye, then.")).toBe("Coach here. Goodbye, then.");
   });
 });
 
