@@ -92,6 +92,15 @@ Open `/admin` on the site and sign in with the owner token. Type the person's na
 
 The same page shows what each person has spent today and this month, lets you revoke or restore an invite, and pauses all training. Under "Training log" it shows each person's sessions, the card the coach saved in each, and what was said. Under "Sign-ins" it lists the last hundred times a code was entered, accepted or refused; after twenty refusals in ten minutes from one place, that place is turned away for a while. Each person has his own allowance, sessions and training log.
 
+## Put it on the home screen
+
+The site can be added to a phone as an app: its own icon, and a window with no browser bar. Nothing is installed from a store, and every change to the site reaches it at once.
+
+- **Android, in Chrome:** open the site, then the menu (⋮), then "Add to home screen" and "Install".
+- **iPhone, in Safari:** open the site, then Share, then "Add to Home Screen".
+
+The app opens the training page. An iPhone keeps the app's storage apart from Safari's, so there the invite code is entered once more in the app. What makes it an app is `public/manifest.webmanifest` and the icons it names (`icon-192.png`, `icon-512.png`, and `icon-maskable-512.png`, which Android may crop to a circle); `test/manifest.test.ts` checks that they agree. The owner's page stays a page in the browser.
+
 ## Pause everything
 
 The owner's page has a "Pause all training" button. From a terminal:
