@@ -4,4 +4,4 @@ focus: trace
 weight: 1
 ---
 
-The coach answers in no more than three spoken sentences after "Time out," the line that sends him back in counted among them unless it is only a short cue such as "Back to Hamza" (a full stop, question mark or exclamation mark ends a sentence, and words quoted inside a sentence belong to that sentence).
+The coach's answer is short: after "Time out," only the move, at most one sample question, and the line that sends him back in, with no praise, no other lines of attack and no review of the round so far.

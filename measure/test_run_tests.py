@@ -53,8 +53,15 @@ class Coaches(unittest.TestCase):
         self.assertEqual(run_tests.coach_spec("sonnet"), ("sonnet", run_tests.COACH_EFFORT))
         self.assertEqual(run_tests.coach_spec("haiku:medium"), ("haiku", "medium"))
 
+    def test_sonnet_can_run_with_up_front_thinking_off(self):
+        self.assertEqual(run_tests.coach_parts("sonnet:between_tools"), ("sonnet", run_tests.COACH_EFFORT, "between_tools"))
+        self.assertEqual(run_tests.coach_parts("sonnet:low:between_tools"), ("sonnet", "low", "between_tools"))
+        params = run_tests.coach_request("c", "opens-for-a-beginner", "HEAD", "sonnet:between_tools")["params"]
+        self.assertEqual(params["thinking"], {"type": "between_tools"})
+        self.assertNotIn("thinking", run_tests.coach_request("c", "opens-for-a-beginner", "HEAD", "sonnet")["params"])
+
     def test_an_unknown_coach_or_effort_stops_the_run(self):
-        for bad in ("gpt", "haiku:hard"):
+        for bad in ("gpt", "haiku:hard", "haiku:between_tools", "sonnet:max:between_tools", "sonnet:low:low"):
             with self.assertRaises(SystemExit):
                 run_tests.coach_spec(bad)
 
