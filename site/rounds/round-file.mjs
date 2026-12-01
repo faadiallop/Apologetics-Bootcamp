@@ -4,6 +4,19 @@
 // A round may also give the card he comes back with, the most it may cost, and whether it must
 // reach a practice conversation (practice-round.md gives all three).
 
+import { readdirSync, readFileSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+
+/** The statements every conversation test is graded on (measure/every-turn/), which a graded round
+ * is graded on too, after its own: what a trainee may hear in any spoken turn. */
+export const EVERY_TURN = resolve(dirname(fileURLToPath(import.meta.url)), "../../measure/every-turn");
+
+export function everyTurnStatements(dir = EVERY_TURN) {
+  return readdirSync(dir).filter((f) => f.endsWith(".md")).sort()
+    .map((f) => readFileSync(join(dir, f), "utf8").replace(/^---\n[\s\S]*?\n---\n/, "").trim());
+}
+
 export function parseRound(text) {
   const group = text.match(/\*\*Group:\*\*\s*`([^`]+)`/)?.[1] ?? "";
   const turns = Number(text.match(/\*\*Most trainee turns:\*\*\s*(\d+)/)?.[1] ?? 8);
