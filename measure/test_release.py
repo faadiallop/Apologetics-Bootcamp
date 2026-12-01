@@ -203,7 +203,7 @@ class OnTheRepo(unittest.TestCase):
                 json.dump(results({"t": {"01": "fail"}}), f)
             cmd = [sys.executable, os.path.join(HERE, "release.py"), "gate", issues, "HEAD", res]
             self.assertEqual(subprocess.run(cmd + ["success"], capture_output=True).returncode, 0)
-            stop = subprocess.run(cmd + ["failure"], capture_output=True, text=True)
+            stop = subprocess.run(cmd + ["failure"], capture_output=True, encoding="utf-8")
             self.assertEqual(stop.returncode, 1)
             self.assertIn("site round", stop.stdout)
 

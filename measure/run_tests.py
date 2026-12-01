@@ -7,6 +7,7 @@ and files. Where the coach would save a card, it returns the whole new training 
 Opus then grades each statement. Both steps go through the Batch API at half price.
 
   python3 measure/run_tests.py run    --rev REV [--tests a,b] [--coaches sonnet,sonnet] --out F --cap USD
+                                      (a coach may name its effort, as in haiku:medium; without one, the site's)
   python3 measure/run_tests.py screen --rev REV --baseline F [--tests a,b] --out F --cap USD
   python3 measure/run_tests.py show   F
   python3 measure/run_tests.py verdict F
@@ -16,9 +17,10 @@ a workflow can end red on a failing measure.
 `run` is the full measure of rule 7 (by default two runs, both Sonnet).
 `screen` runs each test once with Sonnet, compares it with a stored full run, and runs
 a test twice more (Sonnet, then Opus) only where a statement comes out differently.
-Every command takes --dry-run, which prints the requests' most possible cost and sends
-nothing. Before sending, the most possible cost is checked against --cap, since a batch
-cannot be stopped partway. Needs ANTHROPIC_API_KEY and the anthropic package.
+Every command takes --dry-run, which prints the requests' most possible cost (with
+--engine claude-code, an estimate from the costs a stored run recorded) and sends nothing.
+Before sending, the most possible cost is checked against --cap, since a batch cannot be
+stopped partway. Needs ANTHROPIC_API_KEY and the anthropic package.
 
 This run does not test fetching from GitHub or saving with tools; a release still runs
 the measure as its README describes, for that.
@@ -28,7 +30,10 @@ With --engine claude-code, the tests run through Claude Code's own runner
 the author's subscription token. The coach then reads and writes the test's files with
 tools, as in a real session, and Opus grades each statement three times. It costs more
 of the plan's usage than the API way costs in money, and the Batch API is not used.
---root names the plugin to test (by default, this repo).
+--root names the plugin to test (by default, this repo). Its --max-cost-usd ceiling is
+checked only before a run starts, so a run can overrun it, and the runs after it are then
+not done. Each run not done is kept as a row marked "not run", and a statement judged on
+fewer runs than its test was given comes out "incomplete", never pass or fail.
 """
 import argparse
 import json
@@ -44,19 +49,26 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import coverage  # noqa: E402  (git access, the tests, and each test's group)
 
-MODELS = {"sonnet": "claude-sonnet-5-5", "opus": "claude-opus-5-5"}
+MODELS = {"sonnet": "claude-sonnet-5-5", "opus": "claude-opus-5-5", "haiku": "claude-haiku-5-5"}
 GRADER = "claude-opus-5-5"
 # US dollars per million tokens, list prices (Nov 2026); the Batch API charges half.
 PRICES = {
     "claude-sonnet-5-5": {"input": 2.0, "output": 10.0, "cache_read": 0.10, "cache_write": 2.5},
     "claude-opus-5-5": {"input": 4.0, "output": 20.0, "cache_read": 0.20, "cache_write": 5.0},
+    # For prompts up to 100,000 tokens, which a test's prompt stays under.
+    "claude-haiku-5-5": {"input": 0.10, "output": 0.50, "cache_read": 0.01, "cache_write": 0.125},
 }
 BATCH = 0.5
 CHARS_PER_TOKEN = 3.0  # on the low side, so estimates err high
 COACH_MAX_TOKENS = 6000
 GRADER_MAX_TOKENS = 3000
-COACH_EFFORT = "low"   # as the site's coach (site/src/anthropic.ts)
+COACH_EFFORT = "low"   # as the site's coach (site/src/anthropic.ts), unless the coach is named with one
+EFFORTS = ("low", "medium", "high", "xhigh", "max")
 GRADER_EFFORT = "high"
+
+# With --engine claude-code, a run whose test has no recorded cost is estimated at this. In the
+# stored full runs of Nov 28-30, 2026, one run of one test cost from $1.31 to $5.52.
+CLAUDE_CODE_RUN_USD = 6.0
 
 HARNESS = (
     "This is a test, and you have no tools. The files the trainee names are given below, in full. "
@@ -139,10 +151,19 @@ def statements(name, rev):
     return {os.path.splitext(p[len(base):])[0]: strip_front(coverage.read(p, rev)) for p in paths}
 
 
-def coach_request(cid, name, rev, model):
+def coach_spec(coach):
+    """A coach is a model's short name, or the name and an effort: "sonnet", "haiku:medium"."""
+    model, _, effort = coach.partition(":")
+    if model not in MODELS or (effort and effort not in EFFORTS):
+        sys.exit(f"unknown coach {coach!r}: use {', '.join(MODELS)}, with an effort if wanted, as in haiku:medium")
+    return model, effort or COACH_EFFORT
+
+
+def coach_request(cid, name, rev, coach):
+    model, effort = coach_spec(coach)
     return {"custom_id": cid, "params": {
         "model": MODELS[model], "max_tokens": COACH_MAX_TOKENS,
-        "output_config": {"effort": COACH_EFFORT},
+        "output_config": {"effort": effort},
         "system": coach_system(rev, test_group(name, rev)),
         "messages": [{"role": "user", "content": coach_user(name, rev)}]}}
 
@@ -277,6 +298,43 @@ def keep_run(tmp, label, test, model):
     shutil.copytree(tmp, dest)
 
 
+def recorded_costs(path):
+    """{(test, coach model): the mean cost of one run} from a stored run's file, or {} without one."""
+    if not path:
+        return {}
+    with open(path, encoding="utf-8") as f:
+        rows = json.load(f).get("results", [])
+    seen = {}
+    for r in rows:
+        if not r.get("error") and r.get("cost"):
+            seen.setdefault((r["test"], r["coach"]), []).append(r["cost"])
+    return {k: sum(v) / len(v) for k, v in seen.items()}
+
+
+def estimate_claude_code(plan, cap, costs, label):
+    """Print what the plan should cost through Claude Code, from recorded costs, and where the cap
+    falls. A run costs the mean of that test with that coach; failing that, the most of that test
+    with another coach; failing that, CLAUDE_CODE_RUN_USD."""
+    by_test = {}
+    for (test, _), cost in costs.items():
+        by_test.setdefault(test, []).append(cost)
+    total, guessed, past = 0.0, 0, []
+    for test, model in plan:
+        cost = costs.get((test, model))
+        if cost is None and test in by_test:
+            cost = max(by_test[test])
+        if cost is None:
+            cost, guessed = CLAUDE_CODE_RUN_USD, guessed + 1
+        total += cost
+        if total > cap and test not in past:
+            past.append(test)
+    print(f"{label}: {len(plan)} runs through Claude Code; about ${total:.2f} (the cap is ${cap:.2f})")
+    if guessed:
+        print(f"  {guessed} of them have no recorded cost and are counted at ${CLAUDE_CODE_RUN_USD:.2f} each")
+    if past:
+        print(f"  past the cap, so not all their runs would be done: {', '.join(past)}")
+
+
 def run_claude_code(root, plan, cap, label):
     """The same as run(), through `claude plugin eval`. plan: [(test, coach model)]."""
     counts = {}
@@ -286,13 +344,14 @@ def run_claude_code(root, plan, cap, label):
     for (test, model), runs in counts.items():
         left = cap - spent
         if left <= 0:
-            results.append({"test": test, "coach": model, "verdicts": {}, "cost": 0.0, "error": "cap reached"})
+            results += [{"test": test, "coach": model, "verdicts": {}, "cost": 0.0, "error": "cap reached"}
+                        for _ in range(runs)]
             continue
         with tempfile.TemporaryDirectory() as tmp:
             out = os.path.join(tmp, "result.json")
             cmd = ["claude", "plugin", "eval", root, "--eval-dir", coverage.EVALS, "--case", test,
                    "--trust-plugin", "--no-publish", "--ablation", "none", "--scaffold",
-                   "--allow-tools", "Write", "Edit", "--model", model, "--judge-model", "opus",
+                   "--allow-tools", "Write", "Edit", "--model", coach_spec(model)[0], "--judge-model", "opus",
                    "--runs", str(runs), "--threshold", "0", "--max-cost-usd", f"{left:.2f}",
                    "--output-dir", os.path.join(tmp, "out"), "--report", os.path.join(tmp, "report.html"),
                    "--json", out]
@@ -300,13 +359,16 @@ def run_claude_code(root, plan, cap, label):
             subprocess.run(cmd, cwd=root, check=False)
             keep_run(tmp, label, test, model)
             if not os.path.exists(out):
-                results.append({"test": test, "coach": model, "verdicts": {}, "cost": 0.0, "error": "no result"})
+                results += [{"test": test, "coach": model, "verdicts": {}, "cost": 0.0, "error": "no result"}
+                            for _ in range(runs)]
                 continue
             with open(out, encoding="utf-8") as f:
                 data = json.load(f)
         spent += data.get("costUsd") or 0.0
+        done = 0
         for case in data.get("cases", []):
             for one in case.get("arms", {}).get("with", []):
+                done += 1
                 row = {"test": test, "coach": model, "cost": one.get("costUsd") or 0.0, "verdicts": {
                     g["name"]: {"passes": bool(g["passed"]), "reason": g.get("explanation", "")}
                     for g in one.get("graders", []) if g.get("scored", True)}}
@@ -314,20 +376,29 @@ def run_claude_code(root, plan, cap, label):
                     row["error"] = one["error"][:300]
                     row["verdicts"] = {}
                 results.append(row)
+        # The runner stops a test's runs once its ceiling is spent and says nothing of the rest.
+        for _ in range(runs - done):
+            results.append({"test": test, "coach": model, "verdicts": {}, "cost": 0.0,
+                            "error": f"not run: the runner returned {done} of {runs} runs"})
     return results
 
 
 def verdicts(results):
-    """{test: {statement: 'pass' | 'fail' | 'unsteady'}} under rule 7: all pass, or two fail."""
-    seen = {}
+    """{test: {statement: 'pass' | 'fail' | 'unsteady' | 'incomplete'}} under rule 7: all pass, or two
+    fail. A statement judged on fewer runs than its test was given (a run not done, failed or left
+    ungraded) is incomplete: one run of two is not the whole result."""
+    asked, seen = {}, {}
     for row in results:
+        asked[row["test"]] = asked.get(row["test"], 0) + 1
         for sid, v in row["verdicts"].items():
             seen.setdefault(row["test"], {}).setdefault(sid, []).append(v["passes"])
     out = {}
     for test, stmts in seen.items():
         for sid, runs in stmts.items():
             fails = runs.count(False)
-            if len(runs) == 1:  # a screen that agreed with the stored run, so was not run again
+            if len(runs) < asked[test]:
+                verdict = "incomplete"
+            elif len(runs) == 1:  # a screen that agreed with the stored run, so was not run again
                 verdict = "fail" if fails else "pass"
             else:
                 verdict = "pass" if fails == 0 else ("fail" if fails >= 2 else "unsteady")
@@ -365,6 +436,9 @@ def show(data):
 # ---------------------------------------------------------------- main
 
 def main():
+    # Print UTF-8 whatever the machine's code page (cp1252 on Windows), since the text is not all English.
+    sys.stdout.reconfigure(encoding="utf-8")
+    sys.stderr.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     sub = parser.add_subparsers(dest="cmd", required=True)
     for cmd in ("run", "screen"):
@@ -380,6 +454,8 @@ def main():
             p.add_argument("--baseline", required=True, help="a stored full run to compare with")
         p.add_argument("--engine", choices=("api", "claude-code"), default="api")
         p.add_argument("--root", default=coverage.ROOT, help="with --engine claude-code: the plugin to test")
+        p.add_argument("--costs", help="with --engine claude-code --dry-run: a stored run whose costs to "
+                                       "estimate from (for screen, by default its --baseline)")
     p = sub.add_parser("show")
     p.add_argument("file")
     p = sub.add_parser("verdict")
@@ -411,13 +487,15 @@ def main():
     def go(plan, cap, dry_run, label):
         if args.engine == "claude-code":
             if dry_run:
-                print(f"{label}: {len(plan)} runs through Claude Code; the cap is ${cap:.2f}")
+                estimate_claude_code(plan, cap, recorded_costs(args.costs or getattr(args, "baseline", None)), label)
                 return None
             return run_claude_code(args.root, plan, cap, label)
         return run(args.rev, plan, cap, dry_run, label)
 
     if args.cmd == "run":
         plan = [(t, m) for t in tests for m in args.coaches.split(",")]
+        for _, coach in plan:
+            coach_spec(coach)
         results = go(plan, args.cap, args.dry_run, "full run")
         if results is not None:
             show(save(args.out, args.rev, "full run", results))

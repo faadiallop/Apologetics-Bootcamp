@@ -8,13 +8,13 @@ Source: skill stamp 8afceae0
 
 Before we begin, take a moment to pray.
 
-Here is the method. We ask questions instead of making speeches, so the other person's own scripture does the work. Christ silenced his opponents with a question about David's son, and Greg Koukl's book Tactics trains the same skill.
+First, the method. We ask questions instead of making speeches, so the Muslim's own book does the work. Christ silenced his opponents with questions, and Greg Koukl's book Tactics trains this skill.
 
-The argument is called the Islamic Dilemma. The Qur'an says the Torah and Gospel in Christian and Jewish hands came from God and bound them, yet it denies what those books teach; so either the Qur'an contradicts itself, or a Muslim must deny what the Qur'an says.
+Next, the argument. It is called the Islamic Dilemma. The Qur'an says the Torah and the Gospel that Jews and Christians held came from God. Yet it denies what those books teach. So either the Qur'an contradicts itself, or a Muslim must deny what it says.
 
-Why this approach? Talks with Muslims often stall on side questions: whether the Bible is reliable, which reports of Muhammad's words are sound, or the Trinity. This approach uses only the Qur'an, which every Muslim accepts, and two things a Muslim already believes: that the Qur'an confirms the Torah and Gospel, and that Jesus was not crucified. Your questions set those beliefs side by side, so you have nothing of your own to defend. And the Qur'an itself sends the doubter to the Gospel, where the conversation ends.
+Why this way? Talks with Muslims often stall on side questions, like whether the Bible is reliable. This way uses only the Qur'an, which every Muslim accepts. You set two of his own beliefs side by side: the Qur'an confirms the Gospel, and Jesus was not crucified. So you have nothing of your own to defend.
 
-Here is what will happen. First come short lessons, each with one question to check it. Then come practice conversations in which I play a Muslim, with quick coaching after each. Most of the practice goes to the parts of the method you find hardest, taken in the order Koukl teaches them. Once the method is sure, you'll learn the gospel and how to cross to it. Then come real conversations, and at the end you'll teach someone else.
+Here is what will happen. First come short lessons. Then come practice conversations, where I play a Muslim and coach you after each, mostly on what you find hardest. Then you'll learn to cross to the gospel. Last come real conversations, and you'll teach someone else.
 
 Would you like to begin with some background on who Muslims are?
 
@@ -22,13 +22,13 @@ Would you like to begin with some background on who Muslims are?
 
 Before we begin, take a moment to pray.
 
-Here is the method. We ask questions instead of making speeches, so the other person's own scripture does the work, as Christ silenced his opponents with a question about David's son, and as Greg Koukl's book Tactics trains.
+First, the method. We ask questions instead of making speeches, so the Muslim's own book does the work. Christ silenced his opponents with questions, and Greg Koukl's book Tactics trains this skill.
 
-The argument is called the Islamic Dilemma. The Qur'an says the Torah and Gospel in Christian and Jewish hands came from God and bound them, yet it denies what those books teach; so either the Qur'an contradicts itself, or a Muslim must deny what the Qur'an says.
+Next, the argument. It is called the Islamic Dilemma. The Qur'an says the Torah and the Gospel that Jews and Christians held came from God. Yet it denies what those books teach. So either the Qur'an contradicts itself, or a Muslim must deny what it says.
 
-Why this approach? It uses only the Qur'an, which every Muslim accepts, and sets side by side two things a Muslim already believes: that the Qur'an confirms the Torah and Gospel, and that Jesus was not crucified. So you have nothing of your own to defend, and the Qur'an itself sends the doubter to the Gospel.
+Why this way? It uses only the Qur'an, which every Muslim accepts, so you have nothing of your own to defend.
 
-Here is what will happen. We start with a practice conversation in which I play a Muslim, and I coach you after it. The practice then goes to the parts of the method you find hardest, taken in the order Koukl teaches them, and I teach each one before we drill it. Once the method is sure, we turn to the gospel and how to cross to it; then come real conversations, and at the end you'll teach someone else.
+Here is what will happen. We start with a practice conversation, where I play a Muslim and coach you after it. Then we practice what you find hardest, and I'll teach each part before we drill it. Then you'll learn to cross to the gospel. Last come real conversations, and you'll teach someone else.
 
 ## background-1
 

@@ -51,7 +51,7 @@ OVERRIDES = {"steamroller-steps-in-order": ["steamroller"]}
 
 
 def git(*args):
-    return subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True, check=True).stdout
+    return subprocess.run(["git", *args], cwd=ROOT, capture_output=True, encoding="utf-8", check=True).stdout
 
 
 @functools.lru_cache(maxsize=None)
@@ -208,6 +208,9 @@ def reached(base, head):
 # ---------------------------------------------------------------- main
 
 def main():
+    # Print UTF-8 whatever the machine's code page (cp1252 on Windows), since the text is not all English.
+    sys.stdout.reconfigure(encoding="utf-8")
+    sys.stderr.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("base", nargs="?")
     parser.add_argument("head", nargs="?", default="HEAD")
