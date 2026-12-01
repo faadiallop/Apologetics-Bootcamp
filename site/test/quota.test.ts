@@ -85,7 +85,7 @@ describe("the heads-up before an allowance runs out", () => {
 // calls cost (README, "Limits"): a first turn of $0.17 at most, then about $0.01 a turn, and
 // $0.15 more each time a break of over five minutes makes the coach read the materials afresh.
 describe("the live site's limits", () => {
-  const config = readFileSync(fileURLToPath(new URL("../wrangler.jsonc", import.meta.url)), "utf8");
+  const config = readFileSync(fileURLToPath(new URL("../wrangler.jsonc", import.meta.url).href), "utf8");
   const live = limitsFromEnv(Object.fromEntries([...config.matchAll(/"([A-Z_]+)": "([^"]*)"/g)].map((m) => [m[1], m[2]])));
   const session = (breaks: number) => usd(0.17 + 39 * 0.009 + 0.15 * breaks);
   const trainees = 5;
