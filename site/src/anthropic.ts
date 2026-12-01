@@ -16,7 +16,8 @@ export const TOOLS: Anthropic.Tool[] = [
   {
     name: "start_round",
     description:
-      "Tell the website that a practice conversation is beginning. Call it in the turn where you give the setup and the member's first line. " +
+      "Tell the website that a practice conversation is beginning. Call it once, in the turn where you give the setup and the member's first line, after you have said them, " +
+      "and never again while that conversation goes on. " +
       "It changes nothing he hears and nothing about who speaks: you still say the setup and play the member yourself, as the skill directs.",
     strict: true,
     input_schema: {
@@ -31,7 +32,7 @@ export const TOOLS: Anthropic.Tool[] = [
   {
     name: "end_round",
     description:
-      "Tell the website that the practice conversation is over. Call it in the turn where you step out to coach the round, or where he stops it. " +
+      "Tell the website that the practice conversation is over. Call it in the turn where you step out to coach the round, or where he stops it, after you have said all he is to hear. " +
       "Do not call it for a time-out with a hint: the round goes on after a hint. It changes nothing he hears.",
     strict: true,
     input_schema: {
@@ -43,7 +44,9 @@ export const TOOLS: Anthropic.Tool[] = [
   },
   {
     name: "save_card",
-    description: "Save the trainee's card for this session to his training log, replacing this session's earlier card.",
+    description:
+      "Save the trainee's card for this session to his training log, replacing this session's earlier card. " +
+      "Call it after you have said all he is to hear in this turn, since he hears nothing while it is written.",
     strict: true,
     input_schema: {
       type: "object",
