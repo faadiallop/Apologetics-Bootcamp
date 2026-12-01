@@ -18,7 +18,7 @@ Three kinds of point recur in every group:
 6. `tactic-turnabout`: "Is that view incoherent, yes or no?" is given as the member's words, but the response bank only paraphrases him there.
 7. `tactic-steamroller`: "the end of Mark and two Injils" is the writer's plain wording of the bank's "Mark 16 and 'Injil-1 vs Injil-2'".
 8. Wording that is the writer's sense of the material:
-    - `foundation-5`: the line about not wrestling against flesh and blood is reworded from the skill, not a King James quotation.
+    - `foundation-5`: the line about not wrestling against flesh and blood is reworded from the skill, not a BSB quotation.
     - `argument-13`: gives Matthew three and John one as the Gospels' testimony to the Son without quoting them; the material lists the references but quotes neither.
     - `argument-15`: "Jesus taught us to pray to our Father" stands for the material's reference to Matthew six, verse nine.
     - `know-them-4`: Frost is introduced as "Christopher Frost, whose book this approach follows."
@@ -37,10 +37,8 @@ Three kinds of point recur in every group:
 7. `gospel-4` says aloud that "of five former JWs whose accounts we have, four were moved by who Jesus is." That table is marked for the coach. Is saying it to trainees acceptable?
 8. In the one-sentence argument, "almost every Witness" became "almost every Jehovah's Witness."
 9. `their-answers-5` says "the Spirit's assurance," not "the Spirit's witness," to keep that word for the group.
-10. **Two quotations in the SOP are not King James wording.** The pieces use the King James text; the SOP itself may need the fix.
-    - "my blood of the covenant": the piece has "my blood of the new testament" (Matt. 26:28).
-    - "Do this": the piece has "This do in remembrance of me" (Luke 22:19).
-11. Scripture copied from the response bank, not the SOP: Romans 8:14, Zechariah 8:23, Romans 10:9, and the "one fold" wording of John 10:16. Acts 8:35 is from the method material.
+10. **Two quotations in the SOP were not King James wording:** "my blood of the covenant" (Matt. 26:28) and "Do this" (Luke 22:19). Both are BSB wording, and the pieces now quote the BSB, so the SOP and the pieces agree.
+11. Scripture copied from the response bank, not the SOP: Romans 8:14, Zechariah 8:23, Romans 10:9, and the "one flock" wording of John 10:16. Acts 8:35 is from the method material.
 12. Framing lines that are the writer's: `know-them-3` ("Jesus' own words at his table will test it") and `foundation-9` ("a senior partner and a junior one").
 13. Figures are rounded to the gist ("about twenty-four thousand of more than twenty million").
 14. Left out of the answers because a tactic piece already teaches them: "more partakers means more are mistaken" and "the other sheep aren't in union with Jesus." Also left out: the Revelation 144,000 answer (it is in `tactic-staying-on-topic`).
@@ -55,7 +53,7 @@ Three kinds of point recur in every group:
     - `tactic-sibling-rivalry`: "Which of these two do you hold?" (the method's sample is "Which of these two is your real concern?").
     - `tactic-turnabout`: "What are you getting at?" is applied to the "despised and rejected" objection, which the material paraphrases.
     - `tactic-staying-on-topic`: the skill's parking line is changed from "once we've finished John 6" to "Isaiah fifty-three."
-5. `argument-22` joins two sources: it uses the exact King James wording of verse eight from the exposing question where the short question list paraphrases it.
+5. `argument-22` joins two sources: it uses the exact BSB wording of verse eight from the exposing question where the short question list paraphrases it.
 6. The training plan's first check asks about the Targum, the Talmud reading and the "forbidden chapter." The Targum and Talmud are taught in `know-them-5` and `argument-14`; the "forbidden chapter" is in `foundation-10` and `their-answers-15`.
 7. Thin material: `background-3` (the branches of Judaism), `foundation-6` ("own it without excuse") and `their-answers-7` (the sacrifices as substitutes, and the ram in Isaac's place) are very short.
 8. Small additions: "the Christian writer" before Origen (`know-them-6`); "the Day of Atonement" for Yom Kippur (`background-6`); "So the sins he suffers for are not his own" (`argument-6`), added to reach two sentences.
@@ -68,7 +66,7 @@ Three kinds of point recur in every group:
 3. `tactic-just-the-facts`: the material files "Why do you expect the future to be like the past?" and the "chaotic" reply under this flaw, which fits "a claim built on wrong facts" only loosely.
 4. `their-answers-7` keeps the material's wording that "It always has been" "uses the past to vouch for the past." That may be a slip for "the future."
 5. The fifth question, the bridge question, is left out of the method and taught only under Turn to Christ.
-6. Verses the material cites but doesn't quote are not quoted: Genesis 8:22, Malachi 3:6, Leviticus 19 and Matthew 5:22. Check that "by him all things consist" and "He cannot deny himself" are King James word for word, and whether the capital "He" is wanted.
+6. Verses the material cites but doesn't quote are not quoted: Genesis 8:22, Malachi 3:6, Leviticus 19 and Matthew 5:22. Check that "in Him all things hold together" and "He cannot deny Himself" are BSB word for word.
 7. Quotations trimmed for speaking: the bridge question drops its "(Rom. 1:19–21)"; the quotation about Philip begins at "began."
 8. `tactic-staying-on-topic`: the narration example ("I asked where logic comes from, and we've moved to Christian wars. Could we finish that first?") is built from the skill's pattern. It is not a recorded line.
 9. "Witness" is avoided for support, so "before many witnesses" became "many saw him risen" and "conscience bears witness" became "conscience testifies to it."

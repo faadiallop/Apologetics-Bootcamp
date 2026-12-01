@@ -4,9 +4,9 @@ This folder holds the tests the boot camp skill is judged by, and the plan for c
 
 ## Why the measure stands outside
 
-**A measure that moves to suit the result measures nothing.** "A false balance is abomination to the LORD: but a just weight is his delight" (Prov. 11:1). "Divers weights, and divers measures, both of them are alike abomination to the LORD" (Prov. 20:10). The quickest way to raise any score is a lower pass line or a softer opponent, so the pass lines, and how hard the member argues, belong to the measure too.
+**A measure that moves to suit the result measures nothing.** "Dishonest scales are an abomination to the LORD, but an accurate weight is His delight" (Prov. 11:1). "Differing weights and unequal measures—both are detestable to the LORD" (Prov. 20:10). The quickest way to raise any score is a lower pass line or a softer opponent, so the pass lines, and how hard the member argues, belong to the measure too.
 
-**No one grades his own work.** Those "measuring themselves by themselves, and comparing themselves among themselves, are not wise" (2 Cor. 10:12), for "he that is first in his own cause seemeth just; but his neighbour cometh and searcheth him" (Prov. 18:17). So a change to the skill is graded by a grader that did not make it, and a test an agent adds is written by an agent that did not make the change and never saw it.
+**No one grades his own work.** Those "measure themselves by themselves and compare themselves with themselves, they show their ignorance" (2 Cor. 10:12), for "the first to state his case seems right until another comes and cross-examines him" (Prov. 18:17). So a change to the skill is graded by a grader that did not make it, and a test an agent adds is written by an agent that did not make the change and never saw it.
 
 ## What it measures
 
@@ -18,7 +18,7 @@ What a script can settle. Run `python3 measure/checks.py` from the repo. It repo
 
 | Check | Passes when |
 | --- | --- |
-| `kjv-quotations` | Every quoted line followed by a Bible reference, in the skills, the SOPs, the fixed pieces and the site's prompts, matches the King James text word for word. References spoken in the fixed pieces ("Isaiah eight, verse twenty") are read as figures. A quoted line that comes after its reference is only listed for a person to look at. Lines that are not quotations are named in `not-kjv-quotations.md` |
+| `bsb-quotations` | Every quoted line followed by a Bible reference, in the skills, the SOPs, the fixed pieces and the site's prompts, matches the Berean Standard Bible (BSB) word for word. References spoken in the fixed pieces ("Isaiah eight, verse twenty") are read as figures. A quoted line that comes after its reference is only listed for a person to look at. Lines that are not quotations are named in `not-quotations.md` |
 | `references-exist` | Every chapter and verse cited exists |
 | `named-files` | Every file the skill, the README and CLAUDE.md name exists, and every SOP has its table in the response bank and its plan in the training plans |
 | `bank-rows` | Every bank row a training plan names is in the response bank. Opponents the bank does not define are listed for a person to look at |
@@ -101,7 +101,7 @@ A whole session between the coach and a simulated trainee who has planted habits
 
 ## Running it
 
-- **Script checks:** `python3 measure/checks.py`. The first run fetches the King James text and checks it against a fixed checksum.
+- **Script checks:** `python3 measure/checks.py`. The first run fetches the BSB text from its publisher and checks it against a fixed checksum.
 - **Conversation tests, cheaply:** `python3 measure/run_tests.py run --out results.json --cap 15` runs every test twice through the API (twice Sonnet, graded by Opus), at half price through the Batch API; `screen` runs a change's tests once and compares them with a stored full run (rule 7). Add `--dry-run` to see the most it could cost. `python3 measure/coverage.py` lists which tests guard which parts of SKILL.md, and the parts no test guards. In CI, the `measure` workflow screens each pull request, and a full run is started by hand from the Actions tab. The API way gives the coach its files in the prompt rather than through tools, so it does not test fetching or saving; the way below does. `--engine claude-code` runs the same tests through Claude Code's own runner on the author's subscription instead of an API key: the coach then reads and writes the files with tools, and each statement is graded three times by Opus, each time from the run's whole trace, the loaded skill included. In the two full runs of Nov 30, 2026, one run of one test used $1.35 to $5.52 of usage, priced as the API would, and a full run of 34 about $106. The grading was 94% of that; the coach cost $0.11 to $0.34 a run. So full runs this way are occasional.
 - **Conversation tests:** with skill-creator, which runs each case on the copy under test and on the copy from `main`, then grades both. Or, from the repo, `claude plugin eval skills/apologetics-boot-camp --eval-dir measure/evals --allow-tools Write,Edit,Bash --scaffold`. Either way these are real model runs, counted as rule 7 says, with Opus as the grader.
 - **Live rounds:** by a run that can pass turns between a coach, a trainee and a grader.

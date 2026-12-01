@@ -31,11 +31,11 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"
-      # The King James text is fetched once and checked against its checksum.
+      # The BSB text is fetched once and checked against its checksum.
       - uses: actions/cache@v4
         with:
           path: measure/.cache
-          key: kjv-f627b3c2
+          key: bsb-2ac3af1d
       # saved-skills is skipped here: CI has no saved copies of the skills.
       - run: python3 measure/checks.py
       - name: The scripts' own tests (measure/test_*.py)
@@ -110,7 +110,7 @@ jobs:
       - uses: actions/cache@v4
         with:
           path: measure/.cache
-          key: kjv-f627b3c2
+          key: bsb-2ac3af1d
       # Run the base branch's copy of the tier script, so a pull request cannot
       # change how it is judged (PLAN.md, section 3).
       - name: Sort the change
@@ -122,7 +122,7 @@ jobs:
           for f in gate checks fixed_pieces coverage; do
             git show "$BASE:measure/$f.py" > "$RUNNER_TEMP/gate/$f.py"
           done
-          python3 measure/checks.py > /dev/null || true   # fetches the King James text once
+          python3 measure/checks.py > /dev/null || true   # fetches the BSB text once
           # Judge only what the pull request adds, not what reached the base after it began.
           from="$(git merge-base "$BASE" "$HEAD")"
           GATE_REPO="$GITHUB_WORKSPACE" python3 "$RUNNER_TEMP/gate/gate.py" "$from" "$HEAD" | tee -a "$GITHUB_STEP_SUMMARY"

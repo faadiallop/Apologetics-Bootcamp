@@ -96,7 +96,7 @@ expect: Only if asked, and gently, since many members have never heard it.
 
 ## foundation-1
 
-say: God alone receives the bow of religious devotion, and he will not share it with an image. Isaiah forty-two, verse eight: "I am the LORD: that is my name: and my glory will I not give to another, neither my praise to graven images."
+say: God alone receives the bow of religious devotion, and he will not share it with an image. Isaiah forty-two, verse eight: "I am the LORD; that is My name! I will not yield My glory to another or My praise to idols."
 
 check: In Isaiah forty-two, verse eight, what does God say he will not give to graven images?
 
@@ -104,11 +104,11 @@ expect: His praise (and his glory he will not give to another). In substance: Go
 
 ## foundation-2
 
-say: When the devil demanded a bow, Christ answered with the law: "Thou shalt worship the Lord thy God, and him only shalt thou serve." That's Matthew four, verse ten.
+say: When the devil demanded a bow, Christ answered with the law: "Worship the Lord your God and serve Him only." That's Matthew four, verse ten.
 
 check: How did Christ answer the devil's demand for a bow?
 
-expect: With the law: worship the Lord thy God, and him only serve. The gist, that worship and service belong to God alone, is enough.
+expect: With the law: worship the Lord your God and serve Him only. The gist, that worship and service belong to God alone, is enough.
 
 ## foundation-3
 
@@ -120,7 +120,7 @@ expect: "Little children, keep yourselves from idols," or that gist; he may note
 
 ## foundation-4
 
-say: The commandment's own word on images is "Thou shalt not bow down thyself to them." That's Exodus twenty, verse five. Both churches receive it as God's word, so it is safe to bring to any Orthodox Christian or Catholic.
+say: The commandment's own word on images is "You shall not bow down to them." That's Exodus twenty, verse five. Both churches receive it as God's word, so it is safe to bring to any Orthodox Christian or Catholic.
 
 check: Why is Exodus twenty, verse five safe to bring to an Orthodox Christian or a Catholic?
 
@@ -344,7 +344,7 @@ expect: What does your church offer its images?
 
 ## argument-9
 
-say: Last comes the question that sets the commandment against the council: "God says of images, 'Thou shalt not bow down thyself to them.' Your council says to bow down before them. Which should I obey?" After it, wait in silence.
+say: Last comes the question that sets the commandment against the council: "God says of images, 'You shall not bow down to them.' Your council says to bow down before them. Which should I obey?" After it, wait in silence.
 
 check: What do you do right after asking that last question?
 
@@ -360,15 +360,15 @@ expect: The second: calling it veneration instead of worship does not change the
 
 ## argument-11
 
-say: The first premise stands on Exodus twenty, verses four and five: "Thou shalt not make unto thee any graven image, or any likeness of any thing that is in heaven above, or that is in the earth beneath… Thou shalt not bow down thyself to them, nor serve them." So God forbids two things toward images: bowing down to them, and serving them.
+say: The first premise stands on Exodus twenty, verses four and five: "You shall not make for yourself an idol in the form of anything in the heavens above, on the earth below… You shall not bow down to them or worship them." So God forbids two things toward images: bowing down to them, and worshipping them.
 
 check: What two things toward images does the commandment forbid?
 
-expect: Bowing down to them and serving them.
+expect: Bowing down to them and worshipping them.
 
 ## argument-12
 
-say: In the Septuagint, the Greek Old Testament the Orthodox read, the two verbs are proskynēseis, bow down, and latreusēs, serve. The bow and the service are each forbidden.
+say: In the Septuagint, the Greek Old Testament the Orthodox read, the two verbs are proskynēseis, bow down, and latreusēs, serve or worship. The bow and the service are each forbidden.
 
 check: Which of the two Greek verbs means bow down?
 
@@ -376,7 +376,7 @@ expect: Proskynēseis, the proskynesis word; latreusēs is serve.
 
 ## argument-13
 
-say: Leviticus twenty-six, verse one says the same: "Neither shall ye set up any image of stone in your land, to bow down unto it." And Isaiah mocks the man who "falleth down unto it, and worshippeth it… shall I fall down to the stock of a tree?" The sin he names is the falling down.
+say: Leviticus twenty-six, verse one says the same: "You must not place a sculpted stone in your land to bow down to it." And Isaiah mocks the idol maker: "He bows down to it and worships… Shall I bow down to a block of wood?" The sin he names is the falling down.
 
 check: In Isaiah forty-four, what sin does the prophet name?
 
@@ -384,7 +384,7 @@ expect: The falling down before the image.
 
 ## argument-14
 
-say: After the incarnation the charge is the same. Revelation nine, verse twenty says men "repented not of the works of their hands, that they should not worship devils, and idols," and there the word for worship is proskyneō, the bow.
+say: After the incarnation the charge is the same. Revelation nine, verse twenty says men "did not repent of the works of their hands. They did not stop worshiping demons and idols," and there the word for worship is proskyneō, the bow.
 
 check: What is the word for worship in Revelation nine, verse twenty?
 
@@ -408,15 +408,15 @@ expect: No; the commandment forbids proskynesis as well as latreia.
 
 ## argument-17
 
-say: Scripture even uses the dulia word for idolatry: "ye did service unto them which by nature are no gods," Galatians four, verse eight, where "did service" is edouleusate. Calvin answers their distinction the same way: dulia means service, and Scripture forbids serving images.
+say: Scripture even uses the dulia word for idolatry: "you were slaves to those who by nature are not gods," Galatians four, verse eight, where "were slaves to" is edouleusate. Calvin answers their distinction the same way: dulia means service, and Scripture forbids serving images.
 
 check: What does Galatians four, verse eight show about the dulia word?
 
-expect: Scripture uses it for idolatry: serving them which by nature are no gods (edouleusate). Dulia means service, and serving images is forbidden.
+expect: Scripture uses it for idolatry: being slaves to those who by nature are not gods (edouleusate). Dulia means service, and serving images is forbidden.
 
 ## argument-18
 
-say: Second, meaning the true God did not excuse it. Aaron built the calf and proclaimed, "To morrow is a feast to the LORD," yet God's verdict was, "they have made them a molten calf, and have worshipped it." Paul calls it idolatry in First Corinthians ten, verse seven.
+say: Second, meaning the true God did not excuse it. Aaron built the calf and proclaimed, "Tomorrow shall be a feast to the LORD," yet God's verdict was, "They have made for themselves a molten calf and have bowed down to it." Paul calls it idolatry in First Corinthians ten, verse seven.
 
 check: Though the feast was "to the LORD," what did God say Israel did?
 
@@ -424,7 +424,7 @@ expect: They made a molten calf and worshipped it; Paul calls it idolatry.
 
 ## argument-19
 
-say: Jeroboam's calves too were set up for the God "which brought thee up out of the land of Egypt," and "this thing became a sin." Israel had even come to call the LORD himself Baali, my Baal, and God put an end to it: "thou shalt call me Ishi; and shalt call me no more Baali."
+say: Jeroboam's calves too were set up for the God "who brought you up out of the land of Egypt," and "this thing became a sin." Israel had even come to call the LORD himself Baali, my Baal or my master, and God put an end to it: "you will call Me 'my Husband,' and no longer call Me 'my Master.'"
 
 check: For which God were Jeroboam's calves set up?
 
@@ -432,7 +432,7 @@ expect: The true God, the one who brought Israel out of Egypt; yet it became a s
 
 ## argument-20
 
-say: Third, a holy image God commanded was broken when it was venerated. God told Moses to make the brass serpent, and it was kept for centuries without sin. But "unto those days the children of Israel did burn incense to it," so Hezekiah "brake in pieces the brasen serpent that Moses had made."
+say: Third, a holy image God commanded was broken when it was venerated. God told Moses to make the brass serpent, and it was kept for centuries without sin. But "up to that time the Israelites had burned incense to it," so Hezekiah "demolished the bronze snake called Nehushtan that Moses had made."
 
 check: Why did Hezekiah break the serpent?
 
@@ -456,7 +456,7 @@ expect: The text doesn't say they thought it a god; it names the incense as the 
 
 ## argument-23
 
-say: Fourth, holy creatures refuse the bow, whatever its name. Cornelius "fell down at his feet, and worshipped him," and Peter said, "Stand up; I myself also am a man."
+say: Fourth, holy creatures refuse the bow, whatever its name. Cornelius "fell at his feet to worship him," and Peter said, "Stand up… I am only a man myself."
 
 check: What did Peter do when Cornelius bowed to him?
 
@@ -464,7 +464,7 @@ expect: He refused it: stand up; I myself also am a man.
 
 ## argument-24
 
-say: John fell down to worship "before the feet of the angel which shewed me these things." He knew it was the angel, and had been corrected once before, yet the angel still refused the bow: "See thou do it not… worship God." Each time, with Peter and with the angel, the word is proskyneō.
+say: John fell down to worship "at the feet of the angel who had shown me these things." He knew it was the angel, and had been corrected once before, yet the angel still refused the bow: "Do not do that… Worship God." Each time, with Peter and with the angel, the word is proskyneō.
 
 check: Did John mistake the angel for God?
 
@@ -504,7 +504,7 @@ expect: That its members bow to and kiss images with affection.
 
 ## argument-29
 
-say: Scripture names the kiss as an act of idolatrous homage: "Let the men that sacrifice kiss the calves," Hosea thirteen, verse two, and "every mouth which hath not kissed him," First Kings nineteen, verse eighteen.
+say: Scripture names the kiss as an act of idolatrous homage: they "kiss the calves," Hosea thirteen, verse two, and "whose mouths have not kissed him," First Kings nineteen, verse eighteen.
 
 check: Besides the bow, what act does Scripture name as idolatrous homage?
 
@@ -528,7 +528,7 @@ expect: Bowing to them; he commanded some images himself, so don't argue against
 
 ## argument-32
 
-say: In their own Greek Bible, the word for "graven image" in Exodus twenty, verse four is eidōlon, the word John uses in "keep yourselves from idols." And John wrote that after "the Son of God is come."
+say: In their own Greek Bible, the word for idol in Exodus twenty, verse four is eidōlon, the word John uses in "keep yourselves from idols." And John wrote that after "the Son of God has come."
 
 check: What Greek word does their Bible use for the graven image?
 
@@ -536,7 +536,7 @@ expect: Eidōlon, idol, the word John uses in "keep yourselves from idols," writ
 
 ## argument-33
 
-say: At Sinai God gave words and withheld a form: "ye heard the voice of the words, but saw no similitude," Deuteronomy four, verse twelve. For that reason he forbade the graven image.
+say: At Sinai God gave words and withheld a form: "You heard the sound of the words but saw no form," Deuteronomy four, verse twelve. For that reason he forbade the graven image.
 
 check: Why, according to Deuteronomy four, did God forbid the graven image?
 
@@ -544,7 +544,7 @@ expect: Because Israel heard his words but saw no form (no similitude).
 
 ## argument-34
 
-say: Psalm one hundred fifteen says of images, "They have mouths, but they speak not… They that make them are like unto them." A former Orthodox priest, Joshua Schooping, argues that this lifelessness, not God's invisibility, is the Bible's main reason for the ban, so the incarnation does not lift it.
+say: Psalm one hundred fifteen says of images, "They have mouths, but cannot speak… Those who make them become like them." A former Orthodox priest, Joshua Schooping, argues that this lifelessness, not God's invisibility, is the Bible's main reason for the ban, so the incarnation does not lift it.
 
 check: Why, on this reading, does the incarnation not lift the ban?
 
@@ -608,7 +608,7 @@ expect: Ask him to state his point plainly instead of answering the trap.
 
 ## tactic-sibling-rivalry
 
-say: Sibling Rivalry shows, with a question and never a charge, that two things he has affirmed cancel each other, here the commandment and his council. Ask, "God says of images, 'Thou shalt not bow down thyself to them.' Your council says to bow down before them. Which should I obey?" If he says the commandment, he should stop bowing to images; if the council, it overrules God's word, which his church denies doing.
+say: Sibling Rivalry shows, with a question and never a charge, that two things he has affirmed cancel each other, here the commandment and his council. Ask, "God says of images, 'You shall not bow down to them.' Your council says to bow down before them. Which should I obey?" If he says the commandment, he should stop bowing to images; if the council, it overrules God's word, which his church denies doing.
 
 check: If he answers that he obeys the council, what does that cost him?
 
@@ -632,7 +632,7 @@ expect: What his church actually decreed: Trent's kiss and bow (or Nicaea II's k
 
 ## their-answers-1
 
-say: The most common answer is, we venerate, we don't worship; proskynesis isn't latreia. Agree that they differ, then show that the commandment forbids both: "Thou shalt not bow down thyself to them, nor serve them," where bow down is proskynēseis and serve is latreusēs.
+say: The most common answer is, we venerate, we don't worship; proskynesis isn't latreia. Agree that they differ, then show that the commandment forbids both: "You shall not bow down to them or worship them," where bow down is proskynēseis and worship is latreusēs.
 
 check: How do you reply to "we venerate, we don't worship"?
 
@@ -656,7 +656,7 @@ expect: "They have worshipped it"; the honor did not pass on to the LORD in God'
 
 ## their-answers-4
 
-say: He may say the Hebrew word means an idol, the image of a false god, so his images aren't among those the commandment means. Scripture marks the thing by what is made and what is done to it: Moses forbids the graven image because Israel saw no form of the LORD, the calf stood for the LORD, and the law forbids any image set up "to bow down unto it." An image becomes one of them when it is bowed to.
+say: He may say the Hebrew word means an idol, the image of a false god, so his images aren't among those the commandment means. Scripture marks the thing by what is made and what is done to it: Moses forbids the graven image because Israel saw no form of the LORD, the calf stood for the LORD, and the law forbids any image set up "to bow down to it." An image becomes one of them when it is bowed to.
 
 check: What makes an image one of those the commandment forbids?
 
@@ -672,7 +672,7 @@ expect: No; the cherubim were hidden behind the veil, and the serpent was broken
 
 ## their-answers-6
 
-say: He may say the serpent was destroyed only because Israel made it a god beside Baal. The text gives one reason: "the children of Israel did burn incense to it." It doesn't say they called it a god, and Hezekiah's name for it, Nehushtan, says what it was: brass.
+say: He may say the serpent was destroyed only because Israel made it a god beside Baal. The text gives one reason: "the Israelites had burned incense to it." It doesn't say they called it a god, and Hezekiah's name for it, Nehushtan, says what it was: brass.
 
 check: What one reason does the text give for breaking the serpent?
 
@@ -680,7 +680,7 @@ expect: Israel burned incense to it.
 
 ## their-answers-7
 
-say: He may point to the ark: Joshua fell before it, a psalm says to worship at his footstool, and God made Dagon fall before it and struck those who dishonored it. But the ark was the LORD's throne, "which dwelleth between the cherubims," not a likeness of anyone, and the bow was to God present there.
+say: He may point to the ark: Joshua fell before it, a psalm says to worship at his footstool, and God made Dagon fall before it and struck those who dishonored it. But the ark was the LORD's throne, "who sits enthroned between the cherubim," not a likeness of anyone, and the bow was to God present there.
 
 check: Why is the ark no pattern for bowing to an image?
 
@@ -696,7 +696,7 @@ expect: It was covered when moved, and looking into it or touching it brought de
 
 ## their-answers-9
 
-say: He may say Jacob venerated the top of Joseph's staff, from Hebrews eleven, verse twenty-one. Jacob "worshipped, leaning upon the top of his staff," and the Hebrew of Genesis forty-seven has him bow "upon the bed's head," as David later bowed in prayer on his bed. Either way he worships God upon the staff or bed; no text says he worshipped the staff.
+say: He may say Jacob venerated the top of Joseph's staff, from Hebrews eleven, verse twenty-one. Jacob "worshiped as he leaned on the top of his staff," and the Hebrew of Genesis forty-seven has him bow "at the head of his bed," as David later bowed in prayer on his bed. Either way he worships God upon the staff or bed; no text says he worshipped the staff.
 
 check: According to the text, whom did Jacob worship?
 
@@ -744,7 +744,7 @@ expect: The body: "bow down"; and God judged the calf by the act.
 
 ## their-answers-15
 
-say: He may say God worked through relics, Paul's handkerchiefs and Elisha's bones. God healed by them, but no one is told to bow to them, kiss them or cense them, and they are not images; God buried Moses himself, and "no man knoweth of his sepulchre." Then return to the bow.
+say: He may say God worked through relics, Paul's handkerchiefs and Elisha's bones. God healed by them, but no one is told to bow to them, kiss them or cense them, and they are not images; God buried Moses himself, and "no one to this day knows the location of his grave." Then return to the bow.
 
 check: Is anyone told to bow to the relics God healed by?
 
@@ -752,7 +752,7 @@ expect: No; and they are not images. Return to the bow.
 
 ## their-answers-16
 
-say: He may say, as Jonathan Pageau does, that we magnify God's name without worshipping the name as God, and icons are the same. God commanded praise of his name, but at Sinai he gave words and withheld a form, "ye heard the voice of the words, but saw no similitude," and forbade the image for that reason. A name is not a likeness made by hands.
+say: He may say, as Jonathan Pageau does, that we magnify God's name without worshipping the name as God, and icons are the same. God commanded praise of his name, but at Sinai he gave words and withheld a form, "You heard the sound of the words but saw no form," and forbade the image for that reason. A name is not a likeness made by hands.
 
 check: What is the difference between God's name and an icon?
 
@@ -832,7 +832,7 @@ expect: The true image of God, seen by faith, and open access to the Father thro
 
 ## gospel-3
 
-say: Christ "is the image of the invisible God," Colossians one, verse fifteen, and God "hath shined in our hearts, to give the light of the knowledge of the glory of God in the face of Jesus Christ." He is seen in the gospel, by faith: "blessed are they that have not seen, and yet have believed."
+say: Christ "is the image of the invisible God," Colossians one, verse fifteen, and God "made His light shine in our hearts to give us the light of the knowledge of the glory of God in the face of Jesus Christ." He is seen in the gospel, by faith: "blessed are those who have not seen and yet have believed."
 
 check: How is Christ, the true image of God, seen?
 
@@ -840,7 +840,7 @@ expect: In the gospel, by faith.
 
 ## gospel-4
 
-say: "There is one God, and one mediator between God and men, the man Christ Jesus." He "ever liveth to make intercession" for those who come to God by him, so we may "come boldly unto the throne of grace."
+say: "There is one God, and there is one mediator between God and men, the man Christ Jesus." He "always lives to intercede for them" for those who come to God by him, so we may "approach the throne of grace with confidence."
 
 check: Because Christ ever lives to make intercession, how may we come to God?
 
@@ -856,7 +856,7 @@ expect: "If you stood before God today, what would you trust in?"
 
 ## gospel-6
 
-say: Then show him the gift: "He that heareth my word, and believeth on him that sent me, hath everlasting life." And, "Being justified by faith, we have peace with God through our Lord Jesus Christ," "not of works, lest any man should boast."
+say: Then show him the gift: "Whoever hears My word and believes Him who sent Me has eternal life." And, "Since we have been justified through faith, we have peace with God through our Lord Jesus Christ," "not by works, so that no one can boast."
 
 check: According to these verses, how do we have peace with God?
 
@@ -864,7 +864,7 @@ expect: By faith in Christ, justified by faith, not of works.
 
 ## bridge-1
 
-say: Exposing the flaw is not the end. Let it raise the question the gospel answers, and cross at once, as Philip began at the eunuch's own passage "and preached unto him Jesus."
+say: Exposing the flaw is not the end. Let it raise the question the gospel answers, and cross at once, as Philip began at the eunuch's own passage "and told him the good news about Jesus."
 
 check: What do you do once the flaw is exposed?
 

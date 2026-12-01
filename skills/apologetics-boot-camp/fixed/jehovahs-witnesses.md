@@ -80,7 +80,7 @@ expect: Because listening can cost them: they are warned against former members'
 
 ## foundation-1
 
-say: The Lord's table belongs to Christ, and he set it for all his people. At the Supper he said, "Drink ye all of it." And Paul writes, "We being many are one bread, and one body: for we are all partakers of that one bread."
+say: The Lord's table belongs to Christ, and he set it for all his people. At the Supper he said, "Drink from it, all of you." And Paul writes, "Because there is one loaf, we who are many are one body; for we all partake of the one loaf."
 
 check: For whom did Christ set his table?
 
@@ -88,7 +88,7 @@ expect: For all his people; he told them all to drink, and all partake of the on
 
 ## foundation-2
 
-say: Eating and drinking at his table is how the church proclaims his death. Paul says, "As often as ye eat this bread, and drink this cup, ye do shew the Lord's death till he come."
+say: Eating and drinking at his table is how the church proclaims his death. Paul says, "As often as you eat this bread and drink this cup, you proclaim the Lord's death until He comes."
 
 check: According to Paul, what do we do when we eat this bread and drink this cup?
 
@@ -96,7 +96,7 @@ expect: We show, or proclaim, the Lord's death until he comes.
 
 ## foundation-3
 
-say: This approach takes its name from Jesus' own words: "I am the bread of life: he that cometh to me shall never hunger." The bread he gives, he says, is "my flesh, which I will give for the life of the world."
+say: This approach takes its name from Jesus' own words: "I am the bread of life. Whoever comes to Me will never hunger." The bread he gives, he says, is "this bread, which I will give for the life of the world, is My flesh."
 
 check: What does Jesus say the bread he gives is?
 
@@ -112,7 +112,7 @@ expect: The Watchtower itself once titled an article saying the bread of life is
 
 ## foundation-5
 
-say: Scripture warns against human rules that say "taste not," and against shutting the kingdom in people's faces. That warning judges the teaching, not the people.
+say: Scripture warns against human rules that say "do not taste," and against shutting the kingdom in people's faces. That warning judges the teaching, not the people.
 
 check: Whom does Scripture's warning judge here: the teaching, or the people?
 
@@ -240,7 +240,7 @@ expect: John 6; the Supper texts show where Christ gives what John 6 says all ne
 
 ## argument-3
 
-say: The first premise is that feeding on Christ's flesh and blood is necessary for everyone's life. Jesus says, "Except ye eat the flesh of the Son of man, and drink his blood, ye have no life in you." That is John six, verse fifty-three.
+say: The first premise is that feeding on Christ's flesh and blood is necessary for everyone's life. Jesus says, "Unless you eat the flesh and drink the blood of the Son of Man, you have no life in you." That is John six, verse fifty-three.
 
 check: What does Jesus say about someone who does not eat his flesh and drink his blood?
 
@@ -248,7 +248,7 @@ expect: He has no life in him. The substance of the words must be right; the ref
 
 ## argument-4
 
-say: Jesus says the same thing the other way round: "Whoso eateth my flesh, and drinketh my blood, hath eternal life; and I will raise him up at the last day." Such a one, he says, "dwelleth in me, and I in him."
+say: Jesus says the same thing the other way round: "Whoever eats My flesh and drinks My blood has eternal life, and I will raise him up at the last day." Such a one, he says, "remains in Me, and I in him."
 
 check: What does Jesus promise the one who eats his flesh and drinks his blood?
 
@@ -256,7 +256,7 @@ expect: Eternal life, and that Jesus will raise him up at the last day; he dwell
 
 ## argument-5
 
-say: And this bread is not for one class. Jesus says, "The bread that I will give is my flesh, which I will give for the life of the world." It is for the world.
+say: And this bread is not for one class. Jesus says, "This bread, which I will give for the life of the world, is My flesh." It is for the world.
 
 check: For whose life does Jesus give his flesh?
 
@@ -272,23 +272,23 @@ expect: That it is open to everyone who gains everlasting life, not only the ano
 
 ## argument-7
 
-say: The second premise is that at his table Christ gives his body and blood to all his disciples and tells them all to eat and drink. He said, "Take, eat; this is my body… Drink ye all of it; for this is my blood of the new testament, which is shed for many for the remission of sins."
+say: The second premise is that at his table Christ gives his body and blood to all his disciples and tells them all to eat and drink. He said, "Take and eat; this is My body… Drink from it, all of you. This is My blood of the covenant, which is poured out for many for the forgiveness of sins."
 
 check: At the Supper, whom did Jesus tell to drink?
 
-expect: All of them: "Drink ye all of it."
+expect: All of them: "Drink from it, all of you."
 
 ## argument-8
 
-say: In Luke, Jesus adds, "This do in remembrance of me." And he calls the cup "the new testament in my blood," that is, the new covenant.
+say: In Luke, Jesus adds, "Do this in remembrance of Me." And he calls the cup "the new covenant in My blood," that is, the new covenant.
 
 check: What does Jesus call the cup?
 
-expect: The new testament, or new covenant, in his blood. A good answer may add his command, "This do in remembrance of me."
+expect: The new covenant in his blood. A good answer may add his command, "Do this in remembrance of Me."
 
 ## argument-9
 
-say: Paul says the cup and the bread are "the communion of the blood of Christ" and "the communion of the body of Christ." And he adds, "we are all partakers of that one bread."
+say: Paul says the cup and the bread are "a participation in the blood of Christ" and "a participation in the body of Christ." And he adds, "we all partake of the one loaf."
 
 check: According to Paul, who partakes of the one bread?
 
@@ -320,7 +320,7 @@ expect: Nearly all, about 99.88 percent, or all but about twenty-four thousand o
 
 ## argument-13
 
-say: Their own teaching says the cup stands for a share in the new covenant. So by refusing it, a Jehovah's Witness declares he has no part in the covenant whose blood is poured out "for the remission of sins."
+say: Their own teaching says the cup stands for a share in the new covenant. So by refusing it, a Jehovah's Witness declares he has no part in the covenant whose blood is poured out "for the forgiveness of sins."
 
 check: What does a Jehovah's Witness declare when he passes the cup on?
 
@@ -336,7 +336,7 @@ expect: That Christ's covenant of forgiveness is not for them.
 
 ## argument-15
 
-say: The covenant in the cup is for all God's people. God promises in it, "they shall all know me, from the least of them unto the greatest of them."
+say: The covenant in the cup is for all God's people. God promises in it, "they will all know Me, from the least of them to the greatest."
 
 check: Whom does the new covenant include, by God's promise?
 
@@ -376,7 +376,7 @@ expect: Wait in silence; don't answer it for him or talk on.
 
 ## argument-20
 
-say: A second such question sets Christ's command against the Watchtower's rule: "At the Supper Jesus said, 'Drink ye all of it.' At your last Memorial, who told you not to?" Any answer names an authority other than Christ overruling Christ.
+say: A second such question sets Christ's command against the Watchtower's rule: "At the Supper Jesus said, 'Drink from it, all of you.' At your last Memorial, who told you not to?" Any answer names an authority other than Christ overruling Christ.
 
 check: Why does every answer to that question cost him?
 
@@ -384,7 +384,7 @@ expect: Whoever he names is an authority other than Christ overruling Christ's c
 
 ## argument-21
 
-say: He may answer that those words were written to the anointed, and he is not anointed. Then ask how he tells which words are for the anointed only. Jesus told the apostles to teach every disciple "to observe all things whatsoever I have commanded you," and Paul gave the bread and cup to the church at Corinth "with all that in every place call upon the name of Jesus Christ our Lord."
+say: He may answer that those words were written to the anointed, and he is not anointed. Then ask how he tells which words are for the anointed only. Jesus told the apostles to teach every disciple "to obey all that I have commanded you," and Paul gave the bread and cup to the church at Corinth "with all those everywhere who call on the name of our Lord Jesus Christ."
 
 check: When he says those words were written only to the anointed, what do you ask?
 
@@ -392,7 +392,7 @@ expect: How he tells which words are for the anointed only. A good answer may ad
 
 ## argument-22
 
-say: A third question asks about forgiveness: "The cup is 'my blood of the new testament,' the new covenant, 'which is shed for many for the remission of sins.' If you're not in that covenant, by what blood are your sins forgiven?" If he says by the covenant's blood, then he belongs at its table, and there is no other blood.
+say: A third question asks about forgiveness: "The cup is 'My blood of the covenant, which is poured out for many for the forgiveness of sins.' If you're not in that covenant, by what blood are your sins forgiven?" If he says by the covenant's blood, then he belongs at its table, and there is no other blood.
 
 check: Why does either answer to the blood question cost him?
 
@@ -400,7 +400,7 @@ expect: If he is forgiven by the covenant's blood, he belongs at its table; and 
 
 ## argument-23
 
-say: He may answer that the great crowd come to God through the anointed without a covenant, as the ten men take hold of a Jew's skirt in Zechariah eight, verse twenty-three. But the ten men say, "We will go with you: for we have heard that God is with you," so they go with him to God, and the strangers who join the LORD take "hold of my covenant." Then ask the blood question again.
+say: He may answer that the great crowd come to God through the anointed without a covenant, as the ten men take hold of a Jew's skirt in Zechariah eight, verse twenty-three. But the ten men say, "Let us go with you, for we have heard that God is with you," so they go with him to God, and the foreigners who join the LORD "hold fast to My covenant." Then ask the blood question again.
 
 check: In Zechariah eight, where do the ten men go?
 
@@ -472,7 +472,7 @@ expect: Not answer the trap, but ask him to state his point, then bring the talk
 
 ## tactic-sibling-rivalry
 
-say: Sibling Rivalry is two of his own claims that cancel each other. A Jehovah's Witness holds that the life in John six is for everyone, and that the emblems are only for the 144,000. Set them side by side with one question, then wait: "Jesus says, 'Except ye eat the flesh of the Son of man, and drink his blood, ye have no life in you.' Your Watchtower says that life is for everyone. So must you eat, or do you have life without it?"
+say: Sibling Rivalry is two of his own claims that cancel each other. A Jehovah's Witness holds that the life in John six is for everyone, and that the emblems are only for the 144,000. Set them side by side with one question, then wait: "Jesus says, 'Unless you eat the flesh and drink the blood of the Son of Man, you have no life in you.' Your Watchtower says that life is for everyone. So must you eat, or do you have life without it?"
 
 check: Which two of his claims pull against each other?
 
@@ -480,7 +480,7 @@ expect: That the life in John 6 is for everyone, and that the emblems are only f
 
 ## tactic-taking-the-roof-off
 
-say: Taking the Roof Off follows a view through to see where it ends. When an elder says the other sheep aren't in union with Jesus as members of his body, remember that Jesus says the one who eats "dwelleth in me, and I in him," and that without eating "ye have no life in you." Then ask, "Then where is your life?"
+say: Taking the Roof Off follows a view through to see where it ends. When an elder says the other sheep aren't in union with Jesus as members of his body, remember that Jesus says the one who eats "remains in Me, and I in him," and that without eating "you have no life in you." Then ask, "Then where is your life?"
 
 check: If the other sheep are not in union with Jesus, what question shows where that ends?
 
@@ -496,7 +496,7 @@ expect: Falling numbers were said to confirm it, and rising numbers are put down
 
 ## tactic-just-the-facts
 
-say: Just the Facts catches a claim built on wrong facts. A Jehovah's Witness may say that most of the early church was anointed, yet Paul rebuked the Corinthians for division and drunkenness at the table and still told them all, "Let a man examine himself, and so let him eat of that bread, and drink of that cup." So ask, "How did Paul know every one of them was anointed?"
+say: Just the Facts catches a claim built on wrong facts. A Jehovah's Witness may say that most of the early church was anointed, yet Paul rebuked the Corinthians for division and drunkenness at the table and still told them all, "Each one must examine himself before he eats of the bread and drinks of the cup." So ask, "How did Paul know every one of them was anointed?"
 
 check: What question checks the claim that the early church was mostly anointed?
 
@@ -504,7 +504,7 @@ expect: How Paul knew every one of the Corinthians was anointed, since he told t
 
 ## their-answers-1
 
-say: When he says, "The emblems are only for the 144,000," remember that no text limits the table. Jesus said, "Drink ye all of it," and the covenant in the cup is for all God's people, least to greatest. To be outside the covenant is to be outside its forgiveness.
+say: When he says, "The emblems are only for the 144,000," remember that no text limits the table. Jesus said, "Drink from it, all of you," and the covenant in the cup is for all God's people, least to greatest. To be outside the covenant is to be outside its forgiveness.
 
 check: What does it mean to be outside the covenant?
 
@@ -520,7 +520,7 @@ expect: That the life in John 6 is for everyone; so everyone needs to feed on Ch
 
 ## their-answers-3
 
-say: When he says John six means faith, not literal eating, agree that we feed on Christ by faith. But faith obeys Christ's "This do in remembrance of me," and Paul says we proclaim his death by eating and drinking.
+say: When he says John six means faith, not literal eating, agree that we feed on Christ by faith. But faith obeys Christ's "Do this in remembrance of Me," and Paul says we proclaim his death by eating and drinking.
 
 check: If eating in John six means faith, why should a believer still eat at the table?
 
@@ -528,7 +528,7 @@ expect: Because faith obeys Christ's command to do this, and eating and drinking
 
 ## their-answers-4
 
-say: When he says, "I'm not worthy," remember that Paul warns about the manner of eating and assumes everyone eats. He says, "Let a man examine himself, and so let him eat of that bread, and drink of that cup." The cure for unworthiness is to examine yourself, repent, and then eat.
+say: When he says, "I'm not worthy," remember that Paul warns about the manner of eating and assumes everyone eats. He says, "Each one must examine himself before he eats of the bread and drinks of the cup." The cure for unworthiness is to examine yourself, repent, and then eat.
 
 check: According to Paul, what does a man do before he eats?
 
@@ -536,7 +536,7 @@ expect: He examines himself, and so eats; the cure for unworthiness is self-exam
 
 ## their-answers-5
 
-say: Some say only the anointed have the Spirit's assurance that they are God's children, from Romans eight, verse sixteen. But Paul says, "as many as are led by the Spirit of God, they are the sons of God," and that anyone without the Spirit of Christ does not belong to him at all.
+say: Some say only the anointed have the Spirit's assurance that they are God's children, from Romans eight, verse sixteen. But Paul says, "all who are led by the Spirit of God are sons of God," and that anyone without the Spirit of Christ does not belong to him at all.
 
 check: According to Paul, who are the sons of God?
 
@@ -544,7 +544,7 @@ expect: As many as are led by the Spirit of God; and anyone without the Spirit o
 
 ## their-answers-6
 
-say: When he says the other sheep have an earthly hope, read John ten, verse sixteen: they become "one fold, and one shepherd." Jew and Gentile are made one body, and one flock means one table.
+say: When he says the other sheep have an earthly hope, read John ten, verse sixteen: they become "one flock and one shepherd." Jew and Gentile are made one body, and one flock means one table.
 
 check: What does Jesus say the other sheep become?
 
@@ -568,7 +568,7 @@ expect: Baptized faith; every believer present ate and drank.
 
 ## their-answers-9
 
-say: When he says they aren't in the new covenant but are forgiven by its blood anyway, remember that Scripture promises the covenant's forgiveness to those in the covenant. Christ calls the cup "my blood of the new testament," and tells all to drink. Ask, "Where does Scripture offer the covenant's forgiveness to people outside it?"
+say: When he says they aren't in the new covenant but are forgiven by its blood anyway, remember that Scripture promises the covenant's forgiveness to those in the covenant. Christ calls the cup "My blood of the covenant," and tells all to drink. Ask, "Where does Scripture offer the covenant's forgiveness to people outside it?"
 
 check: What do you ask when he says he is forgiven by the covenant's blood without being in it?
 
@@ -584,7 +584,7 @@ expect: How he knows, and from which text; how he came to that conclusion about 
 
 ## their-answers-11
 
-say: Someone who has left the Jehovah's Witnesses may no longer trust the Bible, and every question here rests on Jesus' words. So ask first what he trusts now. If he is unsure, offer to read John six as Jesus' own claim, where Peter answers those who turn away, "Lord, to whom shall we go? thou hast the words of eternal life."
+say: Someone who has left the Jehovah's Witnesses may no longer trust the Bible, and every question here rests on Jesus' words. So ask first what he trusts now. If he is unsure, offer to read John six as Jesus' own claim, where Peter answers those who turn away, "Lord, to whom would we go? You have the words of eternal life."
 
 check: With someone who has left and no longer trusts the Bible, what do you ask first?
 
@@ -608,7 +608,7 @@ expect: Who Jesus is; our sin; his death for sinners and his rising; and the cal
 
 ## gospel-3
 
-say: Begin with his welcome: "I am the bread of life: he that cometh to me shall never hunger… him that cometh to me I will in no wise cast out."
+say: Begin with his welcome: "I am the bread of life. Whoever comes to Me will never hunger… the one who comes to Me I will never drive away."
 
 check: What does Jesus promise the one who comes to him?
 
@@ -624,7 +624,7 @@ expect: Because most of the former Jehovah's Witnesses whose accounts we have we
 
 ## gospel-5
 
-say: Paul calls him "the great God and our Saviour Jesus Christ." And Jesus himself warns, "if ye believe not that I am he, ye shall die in your sins."
+say: Paul calls him "our great God and Savior Jesus Christ." And Jesus himself warns, "unless you believe that I am He, you will die in your sins."
 
 check: What does Jesus say happens to those who believe not that he is he?
 
@@ -640,7 +640,7 @@ expect: Whether she had ever lied or stolen, and whether she had let Jesus pay f
 
 ## gospel-7
 
-say: Sonship comes by faith, not by class. "As many as received him, to them gave he power to become the sons of God, even to them that believe on his name."
+say: Sonship comes by faith, not by class. "To all who did receive Him, to those who believed in His name, He gave the right to become children of God."
 
 check: To whom does Jesus give power to become the sons of God?
 
@@ -648,7 +648,7 @@ expect: To as many as received him, those who believe on his name; by faith, not
 
 ## gospel-8
 
-say: Forgiveness is promised to everyone in the new covenant, from the least to the greatest, and it rests on a work already done, not on hours of service. Jesus said, "It is finished," and Paul writes, "Not by works of righteousness which we have done, but according to his mercy he saved us."
+say: Forgiveness is promised to everyone in the new covenant, from the least to the greatest, and it rests on a work already done, not on hours of service. Jesus said, "It is finished," and Paul writes, "He saved us, not by the righteous deeds we had done, but according to His mercy."
 
 check: On what does forgiveness rest?
 
@@ -664,7 +664,7 @@ expect: The gospel of grace and Christ's finished work, told plainly.
 
 ## gospel-10
 
-say: Tell of his rising, and the call to believe. "If thou shalt confess with thy mouth the Lord Jesus, and shalt believe in thine heart that God hath raised him from the dead, thou shalt be saved."
+say: Tell of his rising, and the call to believe. "If you confess with your mouth, 'Jesus is Lord,' and believe in your heart that God raised Him from the dead, you will be saved."
 
 check: What must a man believe in his heart to be saved?
 
@@ -672,7 +672,7 @@ expect: That God has raised Jesus from the dead; and confess with his mouth the 
 
 ## bridge-1
 
-say: Exposing the flaw is not the end. Let it raise the question the gospel answers, and cross to Christ at once, as Philip "began at the same scripture, and preached unto him Jesus."
+say: Exposing the flaw is not the end. Let it raise the question the gospel answers, and cross to Christ at once, as Philip "began with this very Scripture and told him the good news about Jesus."
 
 check: What do you do once the flaw is exposed?
 
@@ -720,7 +720,7 @@ expect: If Christ invites him, who has the right to tell him no.
 
 ## bridge-7
 
-say: If fear of being disfellowshipped holds him, don't mock it. The man born blind was cast out, and then Jesus found him and asked, "Dost thou believe on the Son of God?"
+say: If fear of being disfellowshipped holds him, don't mock it. The man born blind was cast out, and then Jesus found him and asked, "Do you believe in the Son of Man?"
 
 check: What did Jesus do for the man born blind after he was cast out?
 
