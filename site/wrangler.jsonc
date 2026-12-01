@@ -30,7 +30,11 @@
     "KEEP_CONVERSATIONS_DAYS": "14",
     // How the coach thinks before he speaks: "adaptive" (thinks first) or "between_tools" (answers at
     // once). See CoachThinking in src/anthropic.ts. Not to be changed without a graded round to show for it.
-    "COACH_THINKING": "adaptive"
+    "COACH_THINKING": "adaptive",
+    // How the site hears the trainee: "whisper" (each piece heard after he pauses, src/listen.ts; within
+    // the free daily allowance) or "flux" (his voice streamed as he speaks, src/stream.ts; $0.0077 a minute
+    // of listening). Not to be changed without a timed comparison to show for it.
+    "HEARING": "whisper"
   }
   // Secrets, set with `wrangler.cmd secret put`: ANTHROPIC_API_KEY, OWNER_TOKEN
 }

@@ -262,7 +262,7 @@ function setMode(next) {
   mode = next;
   // When training ends the screen may sleep again.
   if (next === "idle" && wakeLock) { wakeLock.release().catch(() => {}); wakeLock = null; }
-  if (next === "idle") { whenMicOn = null; micOn = true; }
+  if (next === "idle") { whenMicOn = null; micOn = true; closeStreamMic(); }
   document.body.classList.toggle("waiting", next === "waiting");
   $("bar").hidden = next === "idle";
   if (next === "idle") $("low").hidden = true;
@@ -537,9 +537,125 @@ function listen() {
   });
 }
 
+/* ---------- streamed hearing (HEARING = "flux") ---------- */
+// The other way the site can hear him, chosen by the site's HEARING setting and learned at sign-in.
+// His voice is streamed to the site while the coach listens, and the site's speech model writes his
+// words down as he says them and says when he has finished, from his words as well as his pauses.
+// So nothing is left to hear when he stops. The page only captures his voice and passes it on, as
+// 16-bit audio at 16 kHz, in pieces of 80 ms. Brought back from #97.
+let hearingMode = "whisper";
+const RATE = 16000;
+// Streamed audio is paid for by the minute, silence included. If he says nothing for this long, the
+// page stops listening and waits for a tap, as when he pauses.
+const QUIET_MS = 60000;
+// A piece of audio this loud or louder holds his voice; for timing the wait only (see waitFrom).
+const VOICED = 0.02;
+
+const CAPTURE = `
+class Capture extends AudioWorkletProcessor {
+  constructor() { super(); this.step = sampleRate / ${RATE}; this.pos = 0; this.sum = 0; this.count = 0; this.fresh(); }
+  fresh() { this.out = new Int16Array(${RATE * 0.08}); this.n = 0; this.loud = 0; }
+  process(inputs) {
+    const ch = inputs[0] && inputs[0][0];
+    if (!ch) return true;
+    for (let i = 0; i < ch.length; i++) {
+      // Each sample sent is the mean of the samples it stands for, which keeps out the high notes
+      // that would otherwise fold down into the voice.
+      this.sum += ch[i]; this.count++;
+      if (++this.pos < this.step) continue;
+      this.pos -= this.step;
+      const v = Math.max(-1, Math.min(1, this.sum / this.count));
+      this.sum = 0; this.count = 0;
+      this.loud = Math.max(this.loud, Math.abs(v));
+      this.out[this.n++] = v < 0 ? v * 0x8000 : v * 0x7fff;
+      if (this.n === this.out.length) { this.port.postMessage({ pcm: this.out.buffer, loud: this.loud }, [this.out.buffer]); this.fresh(); }
+    }
+    return true;
+  }
+}
+registerProcessor("capture", Capture);`;
+
+let streamAudio = null, streamMic = null, streaming = null;
+// The microphone is opened at the first listen, and stays open while he trains; only what is said
+// while the coach listens is sent.
+function openStreamMic() {
+  if (!streamAudio) streamAudio = new AudioContext();
+  streamAudio.resume().catch(() => {});
+  if (!streamMic) streamMic = (async () => {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+    const url = URL.createObjectURL(new Blob([CAPTURE], { type: "text/javascript" }));
+    await streamAudio.audioWorklet.addModule(url);
+    URL.revokeObjectURL(url);
+    const node = new AudioWorkletNode(streamAudio, "capture");
+    node.port.onmessage = (e) => {
+      if (!streaming) return;
+      if (e.data.loud >= VOICED) lastPieceEnd = performance.now();
+      streaming.send(e.data.pcm);
+    };
+    streamAudio.createMediaStreamSource(stream).connect(node);
+    return stream;
+  })();
+  streamMic.catch(() => { streamMic = null; });
+  return streamMic;
+}
+// When training ends the microphone is let go, so the browser shows it is no longer in use.
+function closeStreamMic() {
+  const was = streamMic;
+  streamMic = null;
+  if (was) was.then((stream) => stream.getTracks().forEach((t) => t.stop()), () => {});
+  if (streamAudio) { streamAudio.close().catch(() => {}); streamAudio = null; }
+}
+
+// His next answer, as the site heard it from the stream; null when the training stopped first.
+function listenStreamed() {
+  return new Promise((resolve, reject) => {
+    let over = false, ws = null, quiet = 0;
+    const early = [];   // his voice from before the socket opened
+    const stop = () => {
+      over = true;
+      clearTimeout(quiet);
+      streaming = stopListening = null;
+      try { if (ws) ws.close(); } catch {}
+    };
+    const done = (words) => { if (!over) { stop(); resolve(words); } };
+    const fail = (error) => { if (!over) { stop(); reject(error); } };
+    // While listening is paused, the coach waits for the trainee to resume it; what was half heard is dropped.
+    const paused = () => { stop(); setMode("waiting"); whenMicOn = () => listenStreamed().then(resolve, reject); };
+    if (!micOn) return paused();
+    setMode("listening");
+    stopListening = (pause) => (pause ? paused() : done(null));
+    quiet = setTimeout(paused, QUIET_MS);
+    ws = new WebSocket((location.protocol === "https:" ? "wss://" : "ws://") + location.host + "/api/listen-stream");
+    ws.binaryType = "arraybuffer";
+    streaming = {
+      send(chunk) {
+        if (ws.readyState === WebSocket.OPEN) ws.send(chunk);
+        else if (ws.readyState === WebSocket.CONNECTING && early.length < 125) early.push(chunk);
+      },
+    };
+    ws.onopen = () => {
+      ws.send(JSON.stringify({ token, session_id: session || "" }));
+      early.splice(0).forEach((chunk) => ws.send(chunk));
+    };
+    ws.onmessage = (e) => {
+      let m = {};
+      try { m = JSON.parse(e.data); } catch {}
+      if (m.type === "speech") clearTimeout(quiet);
+      if (m.type === "heard") done(m.text);
+      if (m.type === "quiet") { if (!over) paused(); }
+      // The site would not listen: the same reasons, and the same words, as when it will not answer.
+      if (m.type === "refused") fail(Object.assign(new Error(m.error || "refused"), { reason: m.reason }));
+      if (m.type === "lost") fail(Object.assign(new Error("unheard"), { reason: "unheard" }));
+    };
+    ws.onclose = () => fail(Object.assign(new Error("unheard"), { reason: "unheard" }));
+    openStreamMic().catch((error) => fail(new Error(error && (error.name === "NotAllowedError" || error.name === "SecurityError") ? "not-allowed" : "audio-capture")));
+  });
+}
+
 // Pause listening, or resume it. Paused, the browser stops listening at once and the coach waits.
 function setMic(on) {
   micOn = on;
+  if (on && streamAudio) streamAudio.resume().catch(() => {});
   if (!on && mode === "listening" && stopListening) stopListening(true);
   if (on && whenMicOn) {
     const go = whenMicOn;
@@ -647,7 +763,7 @@ async function stillKept(id) {
 // His next words, or null when the training has stopped. A microphone that fails stops it, with the reason.
 async function nextWords(current, tries = 0) {
   try {
-    const text = await listen();
+    const text = await (hearingMode === "flux" ? listenStreamed() : listen());
     if (text) waitFrom = lastPieceEnd;
     return current() ? text : null;
   } catch (error) {
@@ -750,6 +866,7 @@ function lockGroups(shut) {
 async function refreshAllowance() {
   const res = await fetch("/api/status", { headers: { authorization: "Bearer " + token } }).catch(() => null);
   const data = res && res.ok ? await res.json().catch(() => null) : null;
+  if (data && data.hearing) hearingMode = data.hearing === "flux" ? "flux" : "whisper";
   if (!data || !data.spent_usd || !data.limits_usd) return;
   const { spent_usd: spent, limits_usd: limit } = data;
   // The owner trains on his own key: he has no allowance to show, and only a pause shuts him out.
