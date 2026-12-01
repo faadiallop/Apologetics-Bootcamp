@@ -207,12 +207,17 @@ def statements_at(rev):
         paths = git("ls-tree", "-r", "--name-only", rev, EVALS + "/").split("\n")
     except subprocess.CalledProcessError:
         return set()
-    out = set()
+    out, tests = set(), set()
     for p in paths:
         parts = p[len(EVALS) + 1:].split("/") if p.startswith(EVALS + "/") else []
         if len(parts) >= 3 and parts[1] == "graders":
-            out.add((parts[0], os.path.splitext("/".join(parts[2:]))[0]))
-    return out
+            tests.add(parts[0])
+            if p.endswith(".md"):
+                out.add((parts[0], os.path.splitext("/".join(parts[2:]))[0]))
+    # The statements every test is graded on, beside its own (run_tests.EVERY_TURN).
+    shared = [os.path.splitext(p.split("/")[-1])[0] for p in
+              git("ls-tree", "--name-only", rev, "measure/every-turn/").split("\n") if p.endswith(".md")]
+    return out | {(t, "every-turn-" + s) for t in tests for s in shared}
 
 
 def baseline(releases, held_at=statements_at):
