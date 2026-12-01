@@ -57,4 +57,4 @@ Run `python3 measure/checks.py --stamp` before you commit, and commit `skills/ap
 ## Writing here
 
 - The rules' true copy is the `thought-and-word` plugin of the GitHub repo faadiallop/foundations; change them there, never here. The site and the conversation tests fetch their index from there when they run, so a change to the rules reaches the coach at the site's next deploy, with no pull request here.
-- Quote Scripture from the King James Version, checked word for word.
+- Quote Scripture from the Berean Standard Bible (BSB), checked word for word. Spanish training quotes the Reina-Valera 1909 from `skills/apologetics-boot-camp/scripture/`, which a script writes and checks (`measure/spanish.py`); never write those files by hand.

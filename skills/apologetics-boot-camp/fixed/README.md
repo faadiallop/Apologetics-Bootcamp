@@ -55,7 +55,7 @@ Each of `say`, `check` and `expect` is one line, with a blank line between them,
 
 1. **The skill's limits hold.** An opening is 350 words at most, the offer of background included, and has the four parts the skill names: the method, the argument in one sentence, why this approach, what will happen. The beginner's opening ends with the offer of background; the other has no offer. A lesson piece is two or three spoken sentences and one idea. A tactic's teaching is 100 words at most: what it is, which move by the member calls for it, the question it asks, and one example from this group's material. Each piece has exactly one check question, about what was just said.
 2. **Spoken.** Every `say` and `check` is read aloud. No lists, headings, bold or brackets inside them. Say references as people do ("John six, verse fifty-three").
-3. **Scripture is King James, word for word,** copied from the SOP's own quotation, never from memory.
+3. **Scripture is the BSB, word for word,** copied from the SOP's own quotation, never from memory.
 4. **Speak of the content, never the documents.** No file, tab, section, row, stage or step numbers.
 5. **Keep two words apart.** "Jehovah's Witnesses" or "JWs" for the group; never "witnesses" for evidence.
 6. **The opening reminds him to pray** in one sentence; it does not pray for him.

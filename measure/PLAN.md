@@ -48,11 +48,11 @@ A change takes the highest tier of anything in it. These also go to Tier 2: a ch
 
 **B. Script checks** (`measure/checks.py`; no model; seconds)
 
-- The checks listed in the measure's README: King James quotations (now including the fixed pieces and the site's prompts), references, named files, bank rows, the stamp, the fixed pieces and the skill's length.
+- The checks listed in the measure's README: BSB quotations (now including the fixed pieces and the site's prompts), references, named files, bank rows, the stamp, the fixed pieces and the skill's length.
 - **Compared with `next`.** Some checks report INSPECT: something a person should look at, which a script cannot judge. An INSPECT item that the change brings in blocks it from merging itself.
 - **Additions only, where records must not change.** In the journal, the harvest log and the response bank, no existing line changes and no row is given a new number, since the training plans cite rows by number.
 - **Protected text untouched.** Lines carrying Scripture, approved fixed files, and the `Status:` lines of the fixed files.
-- **Links and planted instructions.** No new web address outside a list (the King James source, this repo, the harvest's sources), and no new text that tells the coach to fetch, ignore or obey something. A word filter is easily dodged, so this check only catches the careless; review E is the real guard.
+- **Links and planted instructions.** No new web address outside a list (the Bible text's source, this repo, the harvest's sources), and no new text that tells the coach to fetch, ignore or obey something. A word filter is easily dodged, so this check only catches the careless; review E is the real guard.
 - **Privacy.** No email addresses or phone numbers, and no real trainee's name. The names are kept as scrambled codes (hashes) in a CI secret, refreshed from the site's list of users, since the repo is public (measure rule 5).
 - **Test layout.** Every test folder has `prompt.md`, `case.yaml`, `graders/` and `files/`, and the README's tables list every test except those still awaiting the author's review.
 

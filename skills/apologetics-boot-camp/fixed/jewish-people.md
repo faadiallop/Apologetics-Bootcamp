@@ -88,7 +88,7 @@ expect: Because Christians have persecuted Jews for centuries, often in Jesus' n
 
 ## foundation-1
 
-say: The gospel is "to the Jew first," Romans one, verse sixteen. And Paul wrote that his "heart's desire and prayer to God for Israel is, that they might be saved," Romans ten, verse one.
+say: The gospel is "first to the Jew," Romans one, verse sixteen. And Paul wrote that his "heart's desire and prayer to God for the Israelites is for their salvation," Romans ten, verse one.
 
 check: To whom does Paul say the gospel goes first?
 
@@ -96,7 +96,7 @@ expect: To the Jew first; Paul prayed that Israel might be saved.
 
 ## foundation-2
 
-say: Christ opened Moses and the Prophets to show that Christ ought "to have suffered these things, and to enter into his glory," Luke twenty-four, verse twenty-six. So a suffering Messiah is what Israel's own Scriptures foretold.
+say: Christ opened Moses and the Prophets to show that Christ ought "to suffer these things and then to enter His glory," Luke twenty-four, verse twenty-six. So a suffering Messiah is what Israel's own Scriptures foretold.
 
 check: According to Luke twenty-four, what did Christ show from Moses and the Prophets?
 
@@ -104,7 +104,7 @@ expect: That Christ ought to have suffered these things and to enter into his gl
 
 ## foundation-3
 
-say: Philip met a man reading Isaiah fifty-three, and he "began at the same scripture," "and preached unto him Jesus," Acts eight, verse thirty-five. We begin at the same passage.
+say: Philip met a man reading Isaiah fifty-three, and he "began with this very Scripture," "and told him the good news about Jesus," Acts eight, verse thirty-five. We begin at the same passage.
 
 check: Where did Philip begin when he preached Jesus to the man in Acts eight?
 
@@ -112,7 +112,7 @@ expect: At the same scripture the man was reading, Isaiah 53.
 
 ## foundation-4
 
-say: The prophets foretold "the sufferings of Christ, and the glory that should follow," First Peter one, verses ten and eleven. And the New Testament reads Isaiah fifty-three of Jesus again and again: in Matthew, Luke, John, Acts and First Peter.
+say: The prophets foretold "the sufferings of Christ and the glories to follow," First Peter one, verses ten and eleven. And the New Testament reads Isaiah fifty-three of Jesus again and again: in Matthew, Luke, John, Acts and First Peter.
 
 check: How does the New Testament read Isaiah fifty-three?
 
@@ -120,7 +120,7 @@ expect: Of Jesus, again and again (the prophets foretold Christ's sufferings and
 
 ## foundation-5
 
-say: We come to Jewish people as debtors: "salvation is of the Jews," John four, verse twenty-two, and the Christ is theirs "as concerning the flesh," Romans nine, verse five. And Gentiles are warned not to boast against the natural branches, Romans eleven.
+say: We come to Jewish people as debtors: "salvation is from the Jews," John four, verse twenty-two, and "from them proceeds the human descent of Christ," Romans nine, verse five. And Gentiles are warned not to boast against the natural branches, Romans eleven.
 
 check: Why do we come to Jewish people as debtors?
 
@@ -152,7 +152,7 @@ expect: Following Yeshua may cost him, even divide his family; so no pressing fo
 
 ## foundation-9
 
-say: Never say "you killed Jesus," and never blame "the Jews" for the cross. Jesus said of his life, "I lay it down of myself," John ten, verse eighteen, and our sins put him there, Isaiah fifty-three, verse five.
+say: Never say "you killed Jesus," and never blame "the Jews" for the cross. Jesus said of his life, "I lay it down of My own accord," John ten, verse eighteen, and our sins put him there, Isaiah fifty-three, verse five.
 
 check: Who put Jesus on the cross?
 
@@ -256,7 +256,7 @@ expect: His own Jewish translation, if he has one, aloud.
 
 ## argument-5
 
-say: The servant suffers for the sins of others: "He was wounded for our transgressions, he was bruised for our iniquities," Isaiah fifty-three, verse five. And "The LORD hath laid on him the iniquity of us all," verse six.
+say: The servant suffers for the sins of others: "He was pierced for our transgressions, He was crushed for our iniquities," Isaiah fifty-three, verse five. And "The LORD has laid upon Him the iniquity of us all," verse six.
 
 check: Whose transgressions was the servant wounded for?
 
@@ -264,7 +264,7 @@ expect: Ours, others' transgressions; the LORD laid on him the iniquity of us al
 
 ## argument-6
 
-say: And the servant is innocent: "He had done no violence, neither was any deceit in his mouth," Isaiah fifty-three, verse nine. So the sins he suffers for are not his own.
+say: And the servant is innocent: "He had done no violence, nor was any deceit in His mouth," Isaiah fifty-three, verse nine. So the sins he suffers for are not his own.
 
 check: What does verse nine say the servant had not done?
 
@@ -272,7 +272,7 @@ expect: He had done no violence, and there was no deceit in his mouth.
 
 ## argument-7
 
-say: His soul is made "an offering for sin," verse ten, in Hebrew the asham, the guilt or trespass offering, and "he bare the sin of many," verse twelve. That offering had to be "without blemish," Leviticus five, verses fifteen and eighteen.
+say: His soul is made "a guilt offering," verse ten, in Hebrew the asham, the guilt or trespass offering, and "He bore the sin of many," verse twelve. That offering had to be "an unblemished ram," Leviticus five, verses fifteen and eighteen.
 
 check: What did the guilt offering have to be?
 
@@ -280,7 +280,7 @@ expect: Without blemish. (The servant's soul is made the asham, the guilt offeri
 
 ## argument-8
 
-say: The second premise is that the servant is not the nation of Israel. "For the transgression of my people was he stricken," Isaiah fifty-three, verse eight, and just before, in fifty-two, verses four to six, God calls Israel "my people."
+say: The second premise is that the servant is not the nation of Israel. "He was stricken for the transgression of My people," Isaiah fifty-three, verse eight, and just before, in fifty-two, verses four to six, God calls Israel "My people."
 
 check: Whom does God call "my people" just before the passage?
 
@@ -288,7 +288,7 @@ expect: Israel; so the servant is stricken for Israel.
 
 ## argument-9
 
-say: And Israel is not innocent: "Ah sinful nation, a people laden with iniquity," Isaiah one, verse four, and "all we like sheep have gone astray," fifty-three, verse six. Ecclesiastes says, "there is not a just man upon earth, that doeth good, and sinneth not," Ecclesiastes seven, verse twenty.
+say: And Israel is not innocent: "Alas, O sinful nation, a people laden with iniquity," Isaiah one, verse four, and "We all like sheep have gone astray," fifty-three, verse six. Ecclesiastes says, "there is no righteous man on earth who does good and never sins," Ecclesiastes seven, verse twenty.
 
 check: What does Isaiah one, verse four, call Israel?
 
@@ -296,7 +296,7 @@ expect: A sinful nation, a people laden with iniquity.
 
 ## argument-10
 
-say: The servant's task is "to bring Jacob again to him" and "to raise up the tribes of Jacob," Isaiah forty-nine, verses five and six. So he is distinct from the Israel he restores.
+say: The servant's task is "to bring Jacob back to Him" and "to raise up the tribes of Jacob," Isaiah forty-nine, verses five and six. So he is distinct from the Israel he restores.
 
 check: Why does the servant's task in Isaiah forty-nine show he is not Israel?
 
@@ -304,7 +304,7 @@ expect: He brings Jacob back and raises up the tribes of Jacob, so he is distinc
 
 ## argument-11
 
-say: The servant is cut off, dies and is buried, fifty-three, verses eight and nine, yet "he shall prolong his days," verse ten. That is one person's death, and life after it.
+say: The servant is cut off, dies and is buried, fifty-three, verses eight and nine, yet "He will prolong His days," verse ten. That is one person's death, and life after it.
 
 check: What happens to the servant after he is cut off and buried?
 
@@ -312,11 +312,11 @@ expect: He prolongs his days: one person's death and life after it.
 
 ## argument-12
 
-say: Some say "cut off out of the land of the living" means exile, not death. But Jeremiah's enemies use the same words for a plot to kill him: "let us cut him off from the land of the living, that his name may be no more remembered," Jeremiah eleven, verse nineteen. And the passage gives the servant "his grave" and says "he hath poured out his soul unto death," Isaiah fifty-three, verses nine and twelve.
+say: Some say "cut off from the land of the living" means exile, not death. But Jeremiah's enemies use the same words for a plot to kill him: "let us cut him off from the land of the living, that his name may be remembered no more," Jeremiah eleven, verse nineteen. And the passage gives the servant "his grave" and says "He has poured out His life unto death," Isaiah fifty-three, verses nine and twelve.
 
 check: How do you answer the claim that cut off means exile?
 
-expect: Jeremiah 11:19 uses the same words for a plot to kill; and the servant has a grave and pours out his soul unto death.
+expect: Jeremiah 11:19 uses the same words for a plot to kill; and the servant has a grave and pours out his life unto death.
 
 ## argument-13
 
@@ -544,9 +544,9 @@ expect: As "he," one person.
 
 ## their-answers-5
 
-say: He may say Jesus had no children, yet the servant "shall see his seed." But seed is often figurative in Isaiah: "a seed of evildoers," one, verse four, and "a seed of falsehood," fifty-seven, verse four. A man cut off and buried who then sees his seed and prolongs his days has risen.
+say: He may say Jesus had no children, yet the servant "will see His offspring." But the Hebrew word for offspring is often figurative in Isaiah: the same word gives "a brood of evildoers," one, verse four, and "offspring of deceit," fifty-seven, verse four. A man cut off and buried who then sees his offspring and prolongs his days has risen.
 
-check: What does it mean that one cut off and buried sees his seed and prolongs his days?
+check: What does it mean that one cut off and buried sees his offspring and prolongs his days?
 
 expect: He has risen. (Seed is often figurative in Isaiah.)
 
@@ -568,7 +568,7 @@ expect: It died in his place, as a substitute, like the Torah's sacrifices.
 
 ## their-answers-8
 
-say: To the question whether Israel is without blemish, a counter-missionary may answer that it means the righteous remnant. Ask, "Is the remnant sinless?" for "there is not a just man upon earth, that doeth good, and sinneth not."
+say: To the question whether Israel is without blemish, a counter-missionary may answer that it means the righteous remnant. Ask, "Is the remnant sinless?" for "there is no righteous man on earth who does good and never sins."
 
 check: What do you ask if he says the servant is the righteous remnant?
 
@@ -576,7 +576,7 @@ expect: Is the remnant sinless? (No just man sins not.)
 
 ## their-answers-9
 
-say: He may say verse ten means "acknowledge guilt," and the chapter never mentions atonement. But the word is asham, the guilt offering of Leviticus five and seven. And the chapter ends, "he bare the sin of many, and made intercession for the transgressors," Isaiah fifty-three, verse twelve.
+say: He may say verse ten means "acknowledge guilt," and the chapter never mentions atonement. But the word is asham, the guilt offering of Leviticus five and seven. And the chapter ends, "He bore the sin of many and made intercession for the transgressors," Isaiah fifty-three, verse twelve.
 
 check: How does the chapter end?
 
@@ -640,15 +640,15 @@ expect: Who Jesus is, our sin, his death for sinners and his rising, the call to
 
 ## gospel-2
 
-say: To a Jewish person, show Yeshua as the guilt offering: "Behold the Lamb of God, which taketh away the sin of the world," John one, verse twenty-nine. And "By one offering he hath perfected for ever them that are sanctified," Hebrews ten, verse fourteen.
+say: To a Jewish person, show Yeshua as the guilt offering: "Look, the Lamb of God, who takes away the sin of the world!" John one, verse twenty-nine. And "By a single offering He has made perfect for all time those who are being sanctified," Hebrews ten, verse fourteen.
 
 check: What does John one, verse twenty-nine, call Jesus?
 
-expect: The Lamb of God, which taketh away the sin of the world.
+expect: The Lamb of God, who takes away the sin of the world.
 
 ## gospel-3
 
-say: The Torah ties atonement to blood on the altar, Leviticus seventeen, verse eleven, and there has been no altar since AD seventy. Yeshua "by his own blood… entered in once into the holy place, having obtained eternal redemption for us," Hebrews nine, verse twelve.
+say: The Torah ties atonement to blood on the altar, Leviticus seventeen, verse eleven, and there has been no altar since AD seventy. Yeshua "entered the Most Holy Place once for all by His own blood, thus securing eternal redemption," Hebrews nine, verse twelve.
 
 check: To what does the Torah tie atonement?
 
@@ -656,7 +656,7 @@ expect: To blood on the altar; there has been no altar since AD 70, and Yeshua b
 
 ## gospel-4
 
-say: God promises more than hope to those he forgives: "their sins and iniquities will I remember no more," Hebrews ten, verse seventeen. And John writes "that ye may know that ye have eternal life," First John five, verse thirteen.
+say: God promises more than hope to those he forgives: "their sins and lawless acts I will remember no more," Hebrews ten, verse seventeen. And John writes "that you may know that you have eternal life," First John five, verse thirteen.
 
 check: What does God promise those he forgives?
 
@@ -664,7 +664,7 @@ expect: He will remember their sins no more, and they may know they have eternal
 
 ## gospel-5
 
-say: Forgiveness through his death comes with repentance, never in place of it. Jesus began with "repent ye, and believe the gospel," Mark one, verse fifteen.
+say: Forgiveness through his death comes with repentance, never in place of it. Jesus began with "repent and believe in the gospel," Mark one, verse fifteen.
 
 check: Does forgiveness through his death take away the need to repent?
 
@@ -672,7 +672,7 @@ expect: No; it comes with repentance, never in place of it.
 
 ## gospel-6
 
-say: When he balks at Jesus as God come in the flesh, read the Tanakh's own names for the coming King: "unto us a son is given… and his name shall be called… The mighty God," Isaiah nine, verse six, and "THE LORD OUR RIGHTEOUSNESS," Jeremiah twenty-three, verse six. Then ask, "Whom do these describe?"
+say: When he balks at Jesus as God come in the flesh, read the Tanakh's own names for the coming King: "unto us a son is given… And He will be called… Mighty God," Isaiah nine, verse six, and "The LORD Our Righteousness," Jeremiah twenty-three, verse six. Then ask, "Whom do these describe?"
 
 check: What does Isaiah nine, verse six, say the son's name shall be called?
 
@@ -688,7 +688,7 @@ expect: Cross to Christ, whether he concedes or dodges.
 
 ## bridge-2
 
-say: If he concedes, ask, "If the servant isn't Israel, who is he?" It is the eunuch's question, "of whom speaketh the prophet this?", and you answer it as Philip did, who "began at the same scripture, and preached unto him Jesus."
+say: If he concedes, ask, "If the servant isn't Israel, who is he?" It is the eunuch's question, "who is the prophet talking about, himself or someone else?", and you answer it as Philip did, who "began with this very Scripture and told him the good news about Jesus."
 
 check: What do you ask if he concedes the servant isn't Israel?
 
@@ -704,7 +704,7 @@ expect: Don't press it; park it and give the reason for your hope, telling the g
 
 ## bridge-4
 
-say: If he says this isn't for a Jew, tell him Yeshua is Israel's own Messiah: "salvation is of the Jews," and the gospel is "to the Jew first." And "many thousands of Jews" believed in the first church, Acts twenty-one, verse twenty.
+say: If he says this isn't for a Jew, tell him Yeshua is Israel's own Messiah: "salvation is from the Jews," and the gospel is "first to the Jew." And "many thousands of Jews" believed in the first church, Acts twenty-one, verse twenty.
 
 check: How do you answer, "I'm Jewish, so this isn't for me"?
 

@@ -178,6 +178,18 @@ describe("what is sent for the coach", () => {
     expect(request.system[0].text).toContain('<file name="SKILL.md">');
     expect(request.system[1].text).toContain("Muslims");
     expect(request.max_tokens).toBe(COACH_MAX_TOKENS);
+    expect(request.tools).toBe(TOOLS);
+    // The cost figures in the README stand on the materials being kept for an hour.
+    expect(request.system.map((block) => block.cache_control)).toEqual([
+      { type: "ephemeral", ttl: "1h" },
+      { type: "ephemeral", ttl: "1h" },
+    ]);
+  });
+
+  // A round ends in the ways the skill gives. A jab is met with a time-out and a hint, never a close.
+  it("offers no ending the skill does not have", () => {
+    const how = (TOOLS[1].input_schema.properties as { how: { enum: string[] } }).how.enum;
+    expect(how).not.toContain("he lost the person");
   });
 
   // The owner's own card ran to about 7,700 tokens; a card cut off part-way is never saved.

@@ -69,11 +69,11 @@ function messagesFor(session: Session): ChatMessage[] {
  * Without it he would count "two in a row" from the card the session began with.
  */
 export const SAVED = (card: string) =>
-  `the card you saved after his last line is now his newest card, in place of any earlier one:\n\n${card}`;
+  `in your last turn you saved the card below. It is now his newest card, in place of any earlier one:\n\n${card}`;
 
 export const NOT_SAVED =
-  "the card you began to save after his last line was cut off, so nothing was saved. " +
-  "Save the whole card again now, before anything else, and do not tell him it was lost.";
+  "in your last turn the card you began to save was cut off, so nothing was saved. " +
+  "Save the whole card again in this turn, and do not tell him it was lost.";
 
 export async function takeTurn(session: Session, text: string, models: Models, say: Say = () => {}): Promise<TurnResult> {
   // What the site learned on the last turn goes to the coach with this one. Once it is part of the

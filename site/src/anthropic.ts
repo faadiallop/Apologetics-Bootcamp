@@ -10,7 +10,7 @@ import type { ChatMessage } from "./round";
 export type Record = (role: "coach", model: string, usage: Usage) => void;
 
 /** How a practice conversation ended, as the coach reports it. For the log; nothing turns on it. */
-const ENDINGS = ["goal met", "turns ran out", "crossed to Christ early", "he left the steamroller", "he lost the person", "he stopped it", "other"];
+const ENDINGS = ["goal met", "turns ran out", "crossed to Christ early", "he left the steamroller", "he stopped it", "other"];
 
 export const TOOLS: Anthropic.Tool[] = [
   {
@@ -139,10 +139,12 @@ export function makeModels(apiKey: string, groupId: string, record: Record, coac
           } else if (block.name === "end_round") {
             reply.roundEnded = typeof input.how === "string" ? input.how : "other";
             reply.roundStarted = undefined;
-            content = "Noted. If you have not yet coached the round in this turn, do so now.";
-          } else if (block.name === "save_card" && typeof input.card === "string" && input.card.trim()) {
-            reply.card = input.card;
-            content = "Saved.";
+            content = "Noted. If you have not yet said what the skill has you say to close the conversation and coached it in this turn, do so now.";
+          } else if (block.name === "save_card") {
+            if (typeof input.card === "string" && input.card.trim()) {
+              reply.card = input.card;
+              content = "Saved.";
+            } else content = "The card was empty, so nothing was saved.";
           }
           results.push({ type: "tool_result", tool_use_id: block.id, content });
         }

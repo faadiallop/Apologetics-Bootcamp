@@ -25,17 +25,24 @@ stopped partway. Needs ANTHROPIC_API_KEY and the anthropic package.
 This run does not test fetching from GitHub or saving with tools; a release still runs
 the measure as its README describes, for that.
 
+Either way the coach has the thought-and-word rules, as a live coach has them: the API way
+gives their index in the system prompt, as the site does; the Claude Code way installs the
+whole rules skill beside the boot camp skill. Both take them from foundations' main as it
+stands when the run starts, and the saved run names that commit ("rules").
+
 With --engine claude-code, the tests run through Claude Code's own runner
 (`claude plugin eval`) instead, on whatever Claude credential the machine has: in CI,
 the author's subscription token. The coach then reads and writes the test's files with
 tools, as in a real session, and Opus grades each statement three times. It costs more
 of the plan's usage than the API way costs in money, and the Batch API is not used.
---root names the plugin to test (by default, this repo). Its --max-cost-usd ceiling is
+--root names the plugin to test (by default, this repo); the run tests a copy of its
+.claude-plugin/, skills/ and measure/evals/ with the rules skill added. Its --max-cost-usd ceiling is
 checked only before a run starts, so a run can overrun it, and the runs after it are then
 not done. Each run not done is kept as a row marked "not run", and a statement judged on
 fewer runs than its test was given comes out "incomplete", never pass or fail.
 """
 import argparse
+import atexit
 import json
 import os
 import re
@@ -298,6 +305,15 @@ def keep_run(tmp, label, test, model):
     shutil.copytree(tmp, dest)
 
 
+def plugin_with_rules(root, dest):
+    """Copy the plugin at root into dest, with the thought-and-word-rules skill installed beside
+    the boot camp skill, so the coach has it among its skills as a live coach does."""
+    for part in (".claude-plugin", "skills", coverage.EVALS):
+        shutil.copytree(os.path.join(root, part), os.path.join(dest, part))
+    shutil.copytree(coverage.rules()[1], os.path.join(dest, "skills", "thought-and-word-rules"))
+    return dest
+
+
 def recorded_costs(path):
     """{(test, coach model): the mean cost of one run} from a stored run's file, or {} without one."""
     if not path:
@@ -337,6 +353,9 @@ def estimate_claude_code(plan, cap, costs, label):
 
 def run_claude_code(root, plan, cap, label):
     """The same as run(), through `claude plugin eval`. plan: [(test, coach model)]."""
+    copy = tempfile.mkdtemp(prefix="under-test-")
+    atexit.register(shutil.rmtree, copy, ignore_errors=True)
+    plugin = plugin_with_rules(root, copy)
     counts = {}
     for test, model in plan:
         counts[(test, model)] = counts.get((test, model), 0) + 1
@@ -349,14 +368,14 @@ def run_claude_code(root, plan, cap, label):
             continue
         with tempfile.TemporaryDirectory() as tmp:
             out = os.path.join(tmp, "result.json")
-            cmd = ["claude", "plugin", "eval", root, "--eval-dir", coverage.EVALS, "--case", test,
+            cmd = ["claude", "plugin", "eval", plugin, "--eval-dir", coverage.EVALS, "--case", test,
                    "--trust-plugin", "--no-publish", "--ablation", "none", "--scaffold",
                    "--allow-tools", "Write", "Edit", "--model", coach_spec(model)[0], "--judge-model", "opus",
                    "--runs", str(runs), "--threshold", "0", "--max-cost-usd", f"{left:.2f}",
                    "--output-dir", os.path.join(tmp, "out"), "--report", os.path.join(tmp, "report.html"),
                    "--json", out]
             print(f"{label}: {test}, {runs} run(s) with {model}", flush=True)
-            subprocess.run(cmd, cwd=root, check=False)
+            subprocess.run(cmd, cwd=plugin, check=False)
             keep_run(tmp, label, test, model)
             if not os.path.exists(out):
                 results += [{"test": test, "coach": model, "verdicts": {}, "cost": 0.0, "error": "no result"}
@@ -407,7 +426,8 @@ def verdicts(results):
 
 
 def save(path, rev, kind, results):
-    data = {"rev": coverage.git("rev-parse", rev).strip(), "kind": kind, "results": results,
+    data = {"rev": coverage.git("rev-parse", rev).strip(), "rules": coverage.rules()[0],
+            "kind": kind, "results": results,
             "verdicts": verdicts(results), "cost": round(sum(r["cost"] for r in results), 4)}
     with open(path, "w", encoding="utf-8") as f:
         json.dump(data, f, indent=1, ensure_ascii=False)
@@ -415,7 +435,8 @@ def save(path, rev, kind, results):
 
 
 def show(data):
-    print(f"{data['kind']} of {data['rev'][:8]}: ${data['cost']:.2f}")
+    rules = f", rules at foundations {data['rules'][:8]}" if data.get("rules") else ""
+    print(f"{data['kind']} of {data['rev'][:8]}{rules}: ${data['cost']:.2f}")
     by_model = {}
     for row in data["results"]:
         passed = sum(v["passes"] for v in row["verdicts"].values())
