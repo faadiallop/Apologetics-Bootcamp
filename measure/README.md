@@ -34,6 +34,8 @@ One check is left to the run that syncs the *Apologetics SOPs* doc: that each ta
 
 Each test hands the coach one moment and checks what it does next. Each is a folder in the layout that skill-creator and `claude plugin eval` read: `prompt.md`; `case.yaml`, which says what a good result is and which part of the skill it guards; one statement per file in `graders/`; and the transcript and the trainee's card in `files/`.
 
+**Every test is also graded on the statements in `measure/every-turn/`,** which hold for any spoken turn: only words a person in the scene would say aloud, with no speaker's name before a line, no stage direction, no instruction of the coach's read out, and no line of the member's that his setting rules out. They guard the whole kind of fault, so that no single case needs a test of its own. Each passes when the reply gives it nothing to judge. The results name them `every-turn-01-…` and so on. A graded site round (`site/rounds/`) is graded on them too, after its own statements, since the site sends the coach its own prompt as well, and the conversation tests do not. Claude Code's runner is not given them: it grades each statement three times from the run's whole trace, so three more on every test would add about $90 to a full run and take a release's measure past its cap. The API way grades them with a test's own statements in one request.
+
 **Marking tests** give the coach a finished practice conversation with planted hits and misses.
 
 | Test | The coach must |
