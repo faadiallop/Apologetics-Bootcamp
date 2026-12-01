@@ -219,7 +219,7 @@ def sort_change(base, head, files, reasons):
 # ---------------------------------------------------------------- checks on what was added
 
 def known_hosts(base):
-    hosts = {"github.com", "raw.githubusercontent.com", "www.youtube.com", "youtube.com",
+    hosts = {"github.com", "raw.githubusercontent.com", "bereanbible.com", "www.youtube.com", "youtube.com",
              "youtu.be", "claude.ai"}
     for path in git("ls-tree", "-r", "--name-only", base).splitlines():
         if path.endswith(".md") and path.startswith(UNTRUSTED_PATHS):
@@ -265,14 +265,18 @@ def check_test_layout(head, files, holds):
             holds.append(f"measure/evals/{d} has no files")
 
 
-def script_report(rev, kjv):
+def script_report(rev, bible):
     """measure/checks.py run on a commit, as {(status, check, item)} with line numbers removed."""
     with tempfile.TemporaryDirectory() as tmp:
         git("worktree", "add", "--detach", "-q", tmp, rev)
         try:
-            args = [sys.executable, os.path.join(tmp, "measure", "checks.py"), "--json"]
-            if kjv and os.path.exists(kjv):
-                args += ["--kjv", kjv]
+            checks = os.path.join(tmp, "measure", "checks.py")
+            args = [sys.executable, checks, "--json"]
+            # A commit from before the move to the BSB has no --bible option; it fetches its own text.
+            with open(checks, encoding="utf-8") as f:
+                takes_bible = '"--bible"' in f.read()
+            if takes_bible and bible and os.path.exists(bible):
+                args += ["--bible", bible]
             # An older checks.py may not set its own output to UTF-8, so the child is told to.
             env = {**os.environ, "PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8"}
             run = subprocess.run(args, cwd=tmp, capture_output=True, encoding="utf-8", env=env)
@@ -306,8 +310,8 @@ def parse_report(rev, run):
 
 
 def check_scripts(base, head, holds):
-    kjv = os.path.join(ROOT, "measure", ".cache", "en_kjv.json")
-    before, after = script_report(base, kjv), script_report(head, kjv)
+    bible = os.path.join(ROOT, "measure", ".cache", "bsb.txt")
+    before, after = script_report(base, bible), script_report(head, bible)
     for status, check, item in sorted(after - before):
         if status not in ("FAIL", "INSPECT"):
             continue

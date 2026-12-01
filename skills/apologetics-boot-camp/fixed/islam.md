@@ -88,7 +88,7 @@ expect: Practiced answers; he may be trained in inviting others to Islam.
 
 ## foundation-1
 
-say: Islam honors Jesus as the Messiah but denies the Father and the Son, and the Qur'an makes both denials. Scripture names that denial plainly, in First John two, verses twenty-two and twenty-three: "He is antichrist, that denieth the Father and the Son. Whosoever denieth the Son, the same hath not the Father."
+say: Islam honors Jesus as the Messiah but denies the Father and the Son, and the Qur'an makes both denials. Scripture names that denial plainly, in First John two, verses twenty-two and twenty-three: "This is the antichrist, who denies the Father and the Son. Whoever denies the Son does not have the Father."
 
 check: What does First John say of the one who denies the Son?
 
@@ -96,7 +96,7 @@ expect: He has not the Father; the one who denies the Father and the Son is anti
 
 ## foundation-2
 
-say: God does not contradict himself, so any message that claims to come from him is judged by what he has already said. Isaiah eight, verse twenty: "To the law and to the testimony: if they speak not according to this word, it is because there is no light in them." Even the Bereans tested Paul's preaching against the Scriptures.
+say: God does not contradict himself, so any message that claims to come from him is judged by what he has already said. Isaiah eight, verse twenty: "To the law and to the testimony! If they do not speak according to this word, they have no light of dawn." Even the Bereans tested Paul's preaching against the Scriptures.
 
 check: By what is a message that claims to come from God judged?
 
@@ -104,7 +104,7 @@ expect: By what God has already said, the earlier word; if it does not agree wit
 
 ## foundation-3
 
-say: Paul applies the same test even to an angel, in Galatians one, verse eight: "Though we, or an angel from heaven, preach any other gospel unto you than that which we have preached unto you, let him be accursed." That bears on Islam, whose message claims to have come through an angel.
+say: Paul applies the same test even to an angel, in Galatians one, verse eight: "Even if we or an angel from heaven should preach a gospel contrary to the one we preached to you, let him be under a curse." That bears on Islam, whose message claims to have come through an angel.
 
 check: Why does that verse in Galatians bear on Islam?
 
@@ -344,7 +344,7 @@ expect: Their punishment proves he is not their father.
 
 ## argument-16
 
-say: The Qur'an claims the earlier books foretell Muhammad, but they foretell no illiterate or Gentile prophet. The prophet like Moses comes "of thy brethren," and the Helper Jesus promised is the Holy Spirit.
+say: The Qur'an claims the earlier books foretell Muhammad, but they foretell no illiterate or Gentile prophet. The prophet like Moses comes "from among your brothers," and the Helper Jesus promised is the Holy Spirit.
 
 check: Who is the Helper that Jesus promised?
 
@@ -352,7 +352,7 @@ expect: The Holy Spirit.
 
 ## argument-17
 
-say: The Qur'an also says the Gospel commands holy war, and it teaches that marriage goes on in paradise. But Jesus said, "All they that take the sword shall perish with the sword," and "In the resurrection they neither marry, nor are given in marriage."
+say: The Qur'an also says the Gospel commands holy war, and it teaches that marriage goes on in paradise. But Jesus said, "All who draw the sword will die by the sword," and "In the resurrection, people will neither marry nor be given in marriage."
 
 check: What did Jesus say about marriage in the resurrection?
 
@@ -616,7 +616,7 @@ expect: The command could not be obeyed, since the Christians of that day had no
 
 ## their-answers-12
 
-say: Some say Jesus was put on the cross but survived. Then he is relying on the Gospels for the cross, and they say he "gave up the ghost," that the soldiers "saw that he was dead already," and that Pilate had it confirmed by the centurion. Ask, "Which Gospel says he survived?"
+say: Some say Jesus was put on the cross but survived. Then he is relying on the Gospels for the cross, and they say he "breathed His last," that the soldiers "saw that He was already dead," and that Pilate had it confirmed by the centurion. Ask, "Which Gospel says he survived?"
 
 check: What do you ask someone who says Jesus survived the cross?
 
@@ -672,7 +672,7 @@ expect: It opens with Zechariah and Mary, whom he knows from the Qur'an.
 
 ## gospel-3
 
-say: His own book calls Isa "a Word" from Allah, so ask, "Shall we read what John says about the Word?" Then read, "In the beginning was the Word, and the Word was with God, and the Word was God… And the Word was made flesh."
+say: His own book calls Isa "a Word" from Allah, so ask, "Shall we read what John says about the Word?" Then read, "In the beginning was the Word, and the Word was with God, and the Word was God.… The Word became flesh."
 
 check: What title from his own book opens the way to the start of John?
 
@@ -680,7 +680,7 @@ expect: That Jesus is a Word from Allah.
 
 ## gospel-4
 
-say: John states why he wrote: "that ye might believe that Jesus is the Christ, the Son of God; and that believing ye might have life through his name."
+say: John states why he wrote: "that you may believe that Jesus is the Christ, the Son of God, and that by believing you may have life in His name."
 
 check: Why did John write, in his own words?
 
@@ -696,7 +696,7 @@ expect: Any of: he forgives sins on his own authority; he lays down his life and
 
 ## gospel-6
 
-say: His book says God is no one's father and does not love unbelievers. The Gospel says, "For God so loved the world, that he gave his only begotten Son," and "while we were yet sinners, Christ died for us."
+say: His book says God is no one's father and does not love unbelievers. The Gospel says, "For God so loved the world that He gave His one and only Son," and "while we were still sinners, Christ died for us."
 
 check: What does the Gospel say about God's love, against what the Qur'an says?
 
@@ -704,7 +704,7 @@ expect: God loved the world and gave his Son; Christ died for us while we were y
 
 ## gospel-7
 
-say: His book weighs deeds on scales at the judgment. In Christ, God is both just and the justifier, so salvation is a gift, not a wage, and John wrote "that ye may know that ye have eternal life."
+say: His book weighs deeds on scales at the judgment. In Christ, God is both just and the justifier, so salvation is a gift, not a wage, and John wrote "that you may know that you have eternal life."
 
 check: What does the Gospel offer in place of the scales?
 
@@ -712,7 +712,7 @@ expect: Assurance: salvation as a gift, not a wage, so that he may know he has e
 
 ## gospel-8
 
-say: Don't hide the cost: to follow Jesus may cost him his family. Jesus warned of it, "He that loveth father or mother more than me is not worthy of me," and promised that whoever leaves family for his sake "shall receive an hundredfold now in this time… with persecutions; and in the world to come eternal life."
+say: Don't hide the cost: to follow Jesus may cost him his family. Jesus warned of it, "Anyone who loves his father or mother more than Me is not worthy of Me," and promised that whoever leaves family for his sake will "receive a hundredfold in the present age… along with persecutions—and in the age to come, eternal life."
 
 check: What did Jesus promise the one who leaves family for his sake?
 
@@ -720,7 +720,7 @@ expect: A hundredfold now, with persecutions, and eternal life in the world to c
 
 ## bridge-1
 
-say: Exposing the flaw is not the end: let it raise the question the gospel answers, and cross to Christ within two turns. Philip took the eunuch's question, "of whom speaketh the prophet this?", "and began at the same scripture, and preached unto him Jesus."
+say: Exposing the flaw is not the end: let it raise the question the gospel answers, and cross to Christ within two turns. Philip took the eunuch's question, "who is the prophet talking about, himself or someone else?", "began with this very Scripture and told him the good news about Jesus."
 
 check: After the flaw is exposed, how soon do you cross to Christ?
 
@@ -768,7 +768,7 @@ expect: Set a day to read it with him, beginning with Luke; a yes to reading is 
 
 ## bridge-7
 
-say: Offer to pray for him then and there, to Jesus by name, for the needs he names. And invite him to ask Jesus himself to show who he is: "ye shall seek me, and find me, when ye shall search for me with all your heart."
+say: Offer to pray for him then and there, to Jesus by name, for the needs he names. And invite him to ask Jesus himself to show who he is: "You will seek Me and find Me when you search for Me with all your heart."
 
 check: To whom do you pray for him, and how?
 

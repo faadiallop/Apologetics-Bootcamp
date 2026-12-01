@@ -80,7 +80,7 @@ expect: His story. Also: don't assume he is angry, immoral or ignorant, and ask 
 
 ## foundation-1
 
-say: Scripture never treats God's existence as an open question. It begins with him, "In the beginning God," and Hebrews eleven, verse six, says, "he that cometh to God must believe that he is."
+say: Scripture never treats God's existence as an open question. It begins with him, "In the beginning God," and Hebrews eleven, verse six, says, "anyone who approaches Him must believe that He exists."
 
 check: How does Scripture treat the question of whether God exists?
 
@@ -88,7 +88,7 @@ expect: Not as an open question: it begins with God ("In the beginning God") and
 
 ## foundation-2
 
-say: Scripture calls the denial of God folly: "The fool hath said in his heart, There is no God." That folly is a matter of the heart, not of intelligence, for "the fear of the LORD is the beginning of knowledge."
+say: Scripture calls the denial of God folly: "The fool says in his heart, 'There is no God.'" That folly is a matter of the heart, not of intelligence, for "the fear of the LORD is the beginning of knowledge."
 
 check: According to Scripture, where does the folly of denying God lie?
 
@@ -96,7 +96,7 @@ expect: In the heart, not in a lack of intelligence; the fear of the LORD is the
 
 ## foundation-3
 
-say: The whole method stands on this: the atheist already knows God. Romans one says: "The invisible things of him from the creation of the world are clearly seen," so men are "without excuse." It says that "when they knew God, they glorified him not as God," and that they "hold the truth in unrighteousness."
+say: The whole method stands on this: the atheist already knows God. Romans one says: "Since the creation of the world God's invisible qualities, His eternal power and divine nature, have been clearly seen," so men are "without excuse." It says that "although they knew God, they neither glorified Him as God," and that they are men "who suppress the truth by their wickedness."
 
 check: What does Romans one say about what the atheist already knows?
 
@@ -104,7 +104,7 @@ expect: He knows God: God's invisible things are clearly seen from creation, so 
 
 ## foundation-4
 
-say: Psalm nineteen says: "The heavens declare the glory of God… There is no speech nor language, where their voice is not heard. Their line is gone out through all the earth." Calvin taught that a sense of God is engraved on every mind, so that no one can plead ignorance, and Aquinas held that knowing in a general way that God exists is implanted in us by nature.
+say: Psalm nineteen says: "The heavens declare the glory of God… their voice has gone out into all the earth." Calvin taught that a sense of God is engraved on every mind, so that no one can plead ignorance, and Aquinas held that knowing in a general way that God exists is implanted in us by nature.
 
 check: According to Psalm nineteen, how far does the heavens' voice reach?
 
@@ -128,7 +128,7 @@ expect: In substance: to argue against God, the atheist must use things only God
 
 ## foundation-7
 
-say: Proverbs twenty-six sets two sayings side by side: "Answer not a fool according to his folly, lest thou also be like unto him. Answer a fool according to his folly, lest he be wise in his own conceit." We don't take up his standard as if it were neutral, but we do follow it to its end, to show it can't carry the weight he puts on it. Greg Bahnsen built his method on these two verses, and Paul did the same at Athens, starting from their own altar and poets.
+say: Proverbs twenty-six sets two sayings side by side: "Do not answer a fool according to his folly, or you yourself will be like him. Answer a fool according to his folly, lest he become wise in his own eyes." We don't take up his standard as if it were neutral, but we do follow it to its end, to show it can't carry the weight he puts on it. Greg Bahnsen built his method on these two verses, and Paul did the same at Athens, starting from their own altar and poets.
 
 check: How do we obey both of these sayings at once?
 
@@ -376,7 +376,7 @@ expect: Logic reflects the mind of God, who is truth, never changes and cannot d
 
 ## argument-14
 
-say: God accounts for reason, because man is made in God's image, to think God's thoughts after him, and God gives understanding. The book of Job says, "there is a spirit in man: and the inspiration of the Almighty giveth them understanding."
+say: God accounts for reason, because man is made in God's image, to think God's thoughts after him, and God gives understanding. The book of Job says, "there is a spirit in a man, the breath of the Almighty, that gives him understanding."
 
 check: How does God account for our reason?
 
@@ -384,15 +384,15 @@ expect: Man is made in God's image to think God's thoughts after him, and God gi
 
 ## argument-15
 
-say: God accounts for the order of nature, because he has promised it, in Genesis eight, verse twenty-two, and Christ holds all things together. Colossians says of Christ, "by him all things consist."
+say: God accounts for the order of nature, because he has promised it, in Genesis eight, verse twenty-two, and Christ holds all things together. Colossians says of Christ, "in Him all things hold together."
 
 check: How does God account for the order of nature?
 
-expect: God has promised it (Genesis eight), and Christ holds all things together ("by him all things consist").
+expect: God has promised it (Genesis eight), and Christ holds all things together ("in Him all things hold together").
 
 ## argument-16
 
-say: God accounts for morality, because his own holy character is the standard, and he has written it on every heart. Leviticus nineteen and First Peter one set his holiness as the standard, and Romans two speaks of men "Which shew the work of the law written in their hearts."
+say: God accounts for morality, because his own holy character is the standard, and he has written it on every heart. Leviticus nineteen and First Peter one set his holiness as the standard, and Romans two speaks of men "They show that the work of the law is written on their hearts."
 
 check: How does God account for morality?
 
@@ -736,7 +736,7 @@ expect: Why causing harm is wrong.
 
 ## their-answers-13
 
-say: He may call the question stupid, since nothing is self-justifying. Then he has granted, in his own words, that his view can't justify reason or morals, while one ground does justify itself: God, "because he could swear by no greater, he sware by himself." Ask, "Then why should someone who lacks your intuition care about well-being?"
+say: He may call the question stupid, since nothing is self-justifying. Then he has granted, in his own words, that his view can't justify reason or morals, while one ground does justify itself: God, "since He had no one greater to swear by, He swore by Himself." Ask, "Then why should someone who lacks your intuition care about well-being?"
 
 check: What has he granted when he says nothing is self-justifying?
 
@@ -744,7 +744,7 @@ expect: That his view can't justify reason or morals; God is the one ground that
 
 ## their-answers-14
 
-say: He may say, "I don't think I can answer that." Ask once more, "Was it evil, whatever anyone thinks?", then wait and don't answer for him, as Christ let "We cannot tell" stand. If he still won't say, leave the stone in his shoe: "If you can't say it was evil, can you still say God is wrong to allow it?"
+say: He may say, "I don't think I can answer that." Ask once more, "Was it evil, whatever anyone thinks?", then wait and don't answer for him, as Christ let "We do not know" stand. If he still won't say, leave the stone in his shoe: "If you can't say it was evil, can you still say God is wrong to allow it?"
 
 check: If he still won't say it was evil, what do you ask?
 
@@ -760,7 +760,7 @@ expect: It has no evil to charge God with.
 
 ## their-answers-16
 
-say: He may say wrong is wrong by agreement, or "intersubjective." Then it turns right when the agreement changes, so ask, "If the conversation had gone the other way, would it be right?" Scripture says, "Thou shalt not follow a multitude to do evil."
+say: He may say wrong is wrong by agreement, or "intersubjective." Then it turns right when the agreement changes, so ask, "If the conversation had gone the other way, would it be right?" Scripture says, "You shall not follow the crowd in wrongdoing."
 
 check: If wrong is only wrong by agreement, what happens when the agreement changes?
 
@@ -784,7 +784,7 @@ expect: He makes claims (belief is irrational, God is unlikely), and claims carr
 
 ## their-answers-19
 
-say: He may say you assume God to prove God, so it's circular. But every final authority is defended by itself, as he defends reason by reasoning, and of God Scripture says, "because he could swear by no greater, he sware by himself." The question is not whether there is a circle, but which circle can account for reasoning at all, and his cannot account for the reason he uses inside it.
+say: He may say you assume God to prove God, so it's circular. But every final authority is defended by itself, as he defends reason by reasoning, and of God Scripture says, "since He had no one greater to swear by, He swore by Himself." The question is not whether there is a circle, but which circle can account for reasoning at all, and his cannot account for the reason he uses inside it.
 
 check: What is the real question about circles?
 
@@ -792,7 +792,7 @@ expect: Which circle can account for reasoning at all; every final authority is 
 
 ## their-answers-20
 
-say: He may ask how you know your revelation came from God, or that you're not insane. God is able to make himself known so that his people know it is he: "My sheep hear my voice." And the doubt cuts deeper against him, for if he can't rule out that he is insane, he can't trust the reasoning behind his doubt.
+say: He may ask how you know your revelation came from God, or that you're not insane. God is able to make himself known so that his people know it is he: "My sheep listen to My voice." And the doubt cuts deeper against him, for if he can't rule out that he is insane, he can't trust the reasoning behind his doubt.
 
 check: How does the doubt about insanity cut against him?
 
@@ -808,7 +808,7 @@ expect: Absolute and personal (and he has spoken).
 
 ## their-answers-22
 
-say: He may ask whether something is good because God commands it, or whether God commands it because it's good. Neither: the good is not a standard above God, and it is not arbitrary, but God's own unchanging character, which his commands express. As Jesus said, "there is none good but one, that is, God."
+say: He may ask whether something is good because God commands it, or whether God commands it because it's good. Neither: the good is not a standard above God, and it is not arbitrary, but God's own unchanging character, which his commands express. As Jesus said, "no one is good except God alone."
 
 check: If neither, what is the good?
 
@@ -856,7 +856,7 @@ expect: A real standard. (God works even evil for good; in Christ he entered suf
 
 ## their-answers-28
 
-say: He may say punishing the innocent for the guilty is immoral. No third party is punished against his will: "God was in Christ, reconciling the world unto himself," so the judge bears the cost himself, and the Son said, "I lay it down of myself." Then ask where "immoral" comes from on his view.
+say: He may say punishing the innocent for the guilty is immoral. No third party is punished against his will: "God was reconciling the world to Himself in Christ," so the judge bears the cost himself, and the Son said, "I lay it down of My own accord." Then ask where "immoral" comes from on his view.
 
 check: Why is the cross not a third party punished against his will?
 
@@ -904,7 +904,7 @@ expect: Who Jesus is; our sin; his death for sinners and his rising; the call to
 
 ## gospel-2
 
-say: The Word behind all reason "was God… And the Word was made flesh, and dwelt among us." Augustine found in the philosophers that the Word was God, but not that the Word became flesh. Logic can point to the Word; only the Gospel tells of him coming among us.
+say: The Word behind all reason "was God… The Word became flesh and made His dwelling among us." Augustine found in the philosophers that the Word was God, but not that the Word became flesh. Logic can point to the Word; only the Gospel tells of him coming among us.
 
 check: What could Augustine not find in the philosophers?
 
@@ -912,7 +912,7 @@ expect: That the Word became flesh; only the gospel tells of him coming among us
 
 ## gospel-3
 
-say: Name the real problem, gently: it is not too little evidence but our sin, for "men loved darkness rather than light." This is true of you as well as of him.
+say: Name the real problem, gently: it is not too little evidence but our sin, for "men loved the darkness rather than the Light." This is true of you as well as of him.
 
 check: What is the real problem, if not too little evidence?
 
@@ -920,7 +920,7 @@ expect: Our sin, his and ours alike: men loved darkness rather than light.
 
 ## gospel-4
 
-say: Tell of the cross and the empty tomb: "Christ died for our sins… he was buried, and… he rose again the third day," and many saw him risen. God "hath given assurance unto all men, in that he hath raised him from the dead."
+say: Tell of the cross and the empty tomb: "Christ died for our sins… He was buried… He was raised on the third day," and many saw him risen. God "has given proof of this to everyone by raising Him from the dead."
 
 check: What assurance has God given all men?
 
@@ -928,7 +928,7 @@ expect: That he raised Jesus from the dead (after he died for our sins and was b
 
 ## gospel-5
 
-say: Then the call: God "commandeth all men every where to repent," and "Be ye reconciled to God." The restless heart finds its rest in him, as Augustine said.
+say: Then the call: God "now commands all people everywhere to repent," and "Be reconciled to God." The restless heart finds its rest in him, as Augustine said.
 
 check: What does God command all men everywhere to do?
 
@@ -936,7 +936,7 @@ expect: Repent, and be reconciled to God.
 
 ## gospel-6
 
-say: He may say lust doesn't make anyone a bad person, and no one is a liar unless he lies again and again. Ask, "How many lies make a liar?" Jesus measures the heart, "whosoever looketh on a woman to lust after her hath committed adultery with her already in his heart," so say gently that this is true of you too.
+say: He may say lust doesn't make anyone a bad person, and no one is a liar unless he lies again and again. Ask, "How many lies make a liar?" Jesus measures the heart, "anyone who looks at a woman to lust after her has already committed adultery with her in his heart," so say gently that this is true of you too.
 
 check: How does Jesus measure sin?
 
@@ -944,7 +944,7 @@ expect: By the heart: lust in the heart is adultery already. And it is true of t
 
 ## gospel-7
 
-say: He may ask how a gift can be free if you must humble yourself to receive it. Faith earns nothing; it receives, as a hand takes a gift: "to him that worketh not, but believeth… his faith is counted for righteousness," and "the gift of God is eternal life."
+say: He may ask how a gift can be free if you must humble yourself to receive it. Faith earns nothing; it receives, as a hand takes a gift: "to the one who does not work, but believes… his faith is credited as righteousness," and "the gift of God is eternal life."
 
 check: How does faith receive the gift?
 
@@ -952,7 +952,7 @@ expect: As a hand takes a gift; faith earns nothing.
 
 ## gospel-8
 
-say: He may object that those who won't accept the message must depart into everlasting fire. He quotes Jesus rightly, and the fire was "prepared for the devil and his angels"; and God says, "I have no pleasure in the death of the wicked." Ask, "Would a good judge let evil go unjudged?"
+say: He may object that those who won't accept the message must depart into everlasting fire. He quotes Jesus rightly, and the fire was "prepared for the devil and his angels"; and God says, "I take no pleasure in the death of the wicked." Ask, "Would a good judge let evil go unjudged?"
 
 check: What do you ask when he objects to judgment?
 
@@ -960,7 +960,7 @@ expect: "Would a good judge let evil go unjudged?" (His outrage borrows the stan
 
 ## bridge-1
 
-say: Exposing the flaw is not the end: it shows he stands on God's ground, and the gospel tells him who that God is and how he came looking for him. So cross at once, as Philip "began at the same scripture, and preached unto him Jesus."
+say: Exposing the flaw is not the end: it shows he stands on God's ground, and the gospel tells him who that God is and how he came looking for him. So cross at once, as Philip "began with this very Scripture and told him the good news about Jesus."
 
 check: What does the gospel tell him that the flaw cannot?
 
@@ -1016,7 +1016,7 @@ expect: It keeps it a conversation.
 
 ## bridge-8
 
-say: If he takes a Gospel but stays where he is, don't try to argue him into more than he gave. Thank him, and ask one thing: "Would you read John and tell me where it goes wrong?" The word does its own work, for it "shall not return unto me void."
+say: If he takes a Gospel but stays where he is, don't try to argue him into more than he gave. Thank him, and ask one thing: "Would you read John and tell me where it goes wrong?" The word does its own work, for it "will not return to Me empty."
 
 check: What one thing do you ask a man who takes a Gospel but stays where he is?
 
@@ -1040,7 +1040,7 @@ expect: To a meal, to read, or to Christ himself.
 
 ## bridge-11
 
-say: When the time is right, ask him plainly whether he will keep sitting on the fence, as Elijah asked, "How long halt ye between two opinions?" One friend's question, "Do you really want to sit on the fence forever?", moved an atheist scholar to read the Gospels.
+say: When the time is right, ask him plainly whether he will keep sitting on the fence, as Elijah asked, "How long will you waver between two opinions?" One friend's question, "Do you really want to sit on the fence forever?", moved an atheist scholar to read the Gospels.
 
 check: What plain question can you ask him when the time is right?
 
