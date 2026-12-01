@@ -3,6 +3,7 @@
 // plays the member in a practice conversation, pauses with a hint, and coaches the round, as the
 // skill has one coach do. The model is passed in, so this file can be tested without it.
 
+import type { Language } from "./materials";
 import { coachMessages } from "./round";
 import type { ChatMessage, SessionState } from "./round";
 
@@ -39,22 +40,37 @@ export interface TurnResult {
 }
 
 export const REFUSED = "I couldn't answer that. Please say it another way.";
+const REFUSED_IN: Record<Language, string> = { en: REFUSED, es: "No pude responder a eso. Por favor, dilo de otra manera." };
 
 /** What the site tells the coach. He follows it and never mentions it (prompts/coach-on-the-site.md). */
 export const note = (text: string) => `\n\n[Site note, not said by the trainee: ${text}]`;
 
 export interface Session extends SessionState {
   header: string;
+  /** The language he chose on the screen. Missing in sessions stored before there was a choice: English. */
+  language?: Language;
   /** Notes waiting to go to the coach with the trainee's next line. */
   pending?: string[];
 }
 
-export function newSession(card: string | null, today: string): Session {
+/**
+ * What the site tells the coach of the language chosen on the screen. The page's voice and hearing
+ * are set to it, so the coach keeps to it even where a card names another.
+ */
+const LANGUAGE_NOTE: Record<Language, string> = {
+  en: "He chose English on the screen, so train him in English, even if his card names another language.",
+  es:
+    "He chose Spanish on the screen, so give the whole training in Spanish, as the skill's section on training in Spanish says, " +
+    "quoting Scripture only from the Reina-Valera 1909 files given with the materials (scripture/es.md and the group's own).",
+};
+
+export function newSession(card: string | null, today: string, language: Language = "en"): Session {
   const cardText = card ? `His newest card for this group:\n\n${card}` : "He has no card for this group yet.";
   return {
     lines: [],
     roundStart: null,
-    header: `[Site note, not said by the trainee: today is ${today}. He is training by voice: he speaks, and your words are read aloud to him. ${cardText}]\n\n`,
+    language,
+    header: `[Site note, not said by the trainee: today is ${today}. He is training by voice: he speaks, and your words are read aloud to him. ${LANGUAGE_NOTE[language]} ${cardText}]\n\n`,
   };
 }
 
@@ -82,15 +98,16 @@ export async function takeTurn(session: Session, text: string, models: Models, s
   session.pending = [];
   session.lines.push({ speaker: "trainee", text: text + notes });
 
+  const refused = REFUSED_IN[session.language ?? "en"];
   const coach = await models.coach(messagesFor(session), say);
   if (coach.refused) {
-    say("\n\n" + REFUSED);
-    return { reply: REFUSED };
+    say("\n\n" + refused);
+    return { reply: refused };
   }
 
   const said = coach.text.trim();
   if (said) session.lines.push({ speaker: "coach", text: said });
-  else say(REFUSED);
+  else say(refused);
 
   // The round is marked for the page and the log only. Who speaks never turns on it.
   let round: string | undefined;
@@ -106,5 +123,5 @@ export async function takeTurn(session: Session, text: string, models: Models, s
   if (coach.card) session.pending.push(SAVED(coach.card));
   else if (coach.cardCutOff) session.pending.push(NOT_SAVED);
 
-  return { reply: said || REFUSED, card: coach.card, round, cutOff: coach.cutOff || coach.cardCutOff || undefined };
+  return { reply: said || refused, card: coach.card, round, cutOff: coach.cutOff || coach.cardCutOff || undefined };
 }

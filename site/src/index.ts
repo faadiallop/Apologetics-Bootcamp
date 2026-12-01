@@ -6,7 +6,7 @@ import { makeModels } from "./anthropic";
 import { generateCode, hashCode, openCode, sealCode, same } from "./auth";
 import { newSession, takeTurn } from "./engine";
 import type { Session } from "./engine";
-import { GROUPS } from "./materials";
+import { GROUPS, languageOf } from "./materials";
 import { HEAR_MODEL, LONGEST_BYTES, SHORTEST_BYTES, hear } from "./listen";
 import type { SpeechModels } from "./listen";
 import { costMicros, hearCostMicros } from "./pricing";
@@ -166,7 +166,7 @@ async function sessionStands(env: Env, user: User, url: URL): Promise<Response> 
 }
 
 async function turn(request: Request, env: Env, user: User, ctx: ExecutionContext): Promise<Response> {
-  const body = (await request.json().catch(() => null)) as { session_id?: string; group?: string; text?: string } | null;
+  const body = (await request.json().catch(() => null)) as { session_id?: string; group?: string; text?: string; language?: string } | null;
   let text = (body?.text ?? "").trim();
   if (!text) return json({ error: "Say something first." }, 400);
   if (text.length > MAX_MESSAGE) return json({ error: `Keep a message under ${MAX_MESSAGE} characters.` }, 400);
@@ -191,7 +191,8 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
   } else {
     if (!GROUPS[group]) return json({ error: "Choose a group first.", groups: Object.keys(GROUPS) }, 400);
     id = crypto.randomUUID();
-    session = newSession(await newestCard(env, user.id, group), day(now));
+    // The language is chosen once, for a new session: one picked up again keeps the one it began in.
+    session = newSession(await newestCard(env, user.id, group), day(now), languageOf(body?.language));
   }
 
   const limits = limitsFromEnv(env as Record<string, string | undefined>);
@@ -212,6 +213,7 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
     group,
     (role, model, usage) => used.push({ role, model, usage, cost: costMicros(model, usage), doneMs: Date.now() - began }),
     env.COACH_THINKING === "between_tools" ? "between_tools" : "adaptive",
+    languageOf(session.language),
   );
 
   const { readable, writable } = new TransformStream<Uint8Array, Uint8Array>();
@@ -267,6 +269,7 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
       user: user.id,
       session: id,
       group,
+      language: languageOf(session.language),
       in_round: result ? session.roundStart !== null : undefined,
       round: result?.round,
       cut_off: result?.cutOff,
@@ -336,7 +339,8 @@ async function listen(request: Request, env: Env, user: User): Promise<Response>
   const began = Date.now();
   let heard;
   try {
-    heard = await hear(env.AI, pcm);
+    // The page says which language he trains in, so that Whisper hears that language.
+    heard = await hear(env.AI, pcm, languageOf(request.headers.get("x-language")));
   } catch (error) {
     console.error(JSON.stringify({ event: "hearing failed", user: user.id, error: String(error).slice(0, 300) }));
     return json({ error: "The coach couldn't hear you just then.", reason: "unheard" }, 502);
@@ -350,6 +354,7 @@ async function listen(request: Request, env: Env, user: User): Promise<Response>
     event: "heard",
     user: user.id,
     session,
+    language: languageOf(request.headers.get("x-language")),
     seconds: Math.round(heard.seconds * 10) / 10,
     words: heard.text ? heard.text.split(/\s+/).length : 0,
     complete: heard.complete,

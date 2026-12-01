@@ -85,6 +85,14 @@ describe("the round files in this folder", () => {
     expect(read("short-round.md")).toMatchObject({ card: "", cap: null, practice: false });
   });
 
+  it("the Spanish round is graded and chooses Spanish; the others train in English", () => {
+    const round = read("spanish-round.md");
+    expect(roundProblems(round)).toEqual([]);
+    expect(round).toMatchObject({ group: "islam", language: "es", name: "Mateo", tester: false });
+    expect(read("short-round.md").language).toBe("en");
+    expect(roundProblems(parseRound(graded.replace("**Most", "**Language:** `fr`\n**Most")))).toEqual(["a Language the page offers (en or es)"]);
+  });
+
   const testers = readdirSync(join(here, "testers")).filter((f) => f.endsWith(".md") && f !== "README.md");
 
   it("there are testers to run", () => {

@@ -22,6 +22,8 @@
 // checked without a model: from the copy's log, a practice conversation began, it closed, and no
 // reply or card was cut off. Each turn's wait, from that log, goes into the report.
 //
+// A round in Spanish (rounds/spanish-round.md) chooses Spanish on the group sheet first.
+//
 // Usage, from site/: node rounds/run.mjs [--round rounds/short-round.md] [--cap 1]
 //                    [--turns N] [--out round.json] [--headed]
 //                    [--coach-thinking adaptive|between_tools]
@@ -73,7 +75,7 @@ const HEARD = round.tester ? "You hear" : "Coach";
 const report = {
   round: ROUND.startsWith(SITE) ? ROUND.slice(SITE.length + 1).replaceAll("\\", "/") : ROUND,
   kind: round.tester ? "tester" : "graded", trainee: round.name, commit: commit(),
-  group: round.group, cap_usd: CAP, checks: [], graded: [], transcript: [], timing: [],
+  group: round.group, language: round.language, cap_usd: CAP, checks: [], graded: [], transcript: [], timing: [],
 };
 // The site's log line for each turn, as the copy prints it.
 const logged = [];
@@ -192,7 +194,9 @@ async function run() {
   check("The invite code signs in and the groups are shown", await groups.isVisible());
   if (!(await groups.isVisible())) return;
 
-  log(`Training on ${round.group}`);
+  // The language is chosen on the group sheet, as a trainee chooses it, before the group.
+  if (round.language !== "en") await page.locator(`#language button[data-lang="${round.language}"]`).click();
+  log(`Training on ${round.group}${round.language !== "en" ? `, in ${round.language}` : ""}`);
   await page.locator(`button[data-group="${round.group}"]`).click();
 
   // Train until the trainee is done, the site stops the training, or a turn hangs.

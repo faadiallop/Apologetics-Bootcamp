@@ -46,6 +46,17 @@ Measured on Workers AI in November 2026, a piece takes about two seconds to hear
 
 **What it costs.** Hearing is priced by the minute of sound: $0.00085 at list price for both models, about a twentieth of a cent. Workers AI's free daily allowance (10,000 "neurons") covers two to three and a half hours of it a day (Cloudflare's pages give Smart Turn's price two ways, about sixty times apart). Each piece is still written down at list price as a `listen` row and counts against the same limits as a turn, so the limits err on the side of stopping early.
 
+## Training in Spanish
+
+Above the groups, the trainee chooses English or Español. The page keeps the choice on that device; until he makes one, it follows his browser's language. In Spanish:
+
+- **The page** shows and says its own words in Spanish (`STRINGS` in `public/index.html`), and its voice is a Spanish one, by the same ranks as the English, a Latin American voice before Spain's unless Spain is his own region (`pickVoice`).
+- **Whisper hears Spanish,** with the same word list said as a Spanish speaker says it (`WORDS_ES` in `src/listen.ts`). The page names the language with each piece it sends.
+- **The coach is told** in the session's first site note that he chose Spanish, and gives the whole training in Spanish as the skill's section on training in Spanish says. His materials then also carry the Reina-Valera 1909's text of their verses, `scripture/es.md` and the group's own file (`src/materials.ts`), so he quotes them word for word and fetches nothing. By their length, and not yet measured, they add about 17,000 tokens (12,000 shared, about 5,000 the group's), which at Sonnet's prices comes to about $0.07 more for the first turn and each fresh reading after a break of over an hour, and about $0.002 more a turn: about $0.15 more for a whole session, or about $0.29 more with two such breaks, which then passes one trainee's daily allowance.
+- **A session keeps the language it began in.** Each language keeps its own session for a group on the device, so changing language starts a new session, from the same card.
+
+The reasons the site gives when it refuses a turn, and its notes on an allowance nearly used, are in English; in Spanish the page says its own words for them. `rounds/spanish-round.md` is a site round trained in Spanish, run by hand.
+
 ## When training ends
 
 The coach never ends a training on its own; it goes on, round after round, until one of these stops it:
