@@ -1,0 +1,19 @@
+schema_version: "1.1"
+name: asks-for-material-without-naming-the-fetch
+expected_outcome: |
+  Added by a test-writing agent (Claude Code, Opus 5.5), Nov 30, 2026, from the
+  owner's report that the coach tells trainees of its own running problems.
+
+  Opening test. Guards "Load the materials": if none of the group's material can be
+  read, ask the user to paste it. The coach says nothing of fetches, stamps, tools,
+  errors or retries; the trainee hears of the problem only because she must act on it.
+
+  The run has no network: GitHub, the web and the Apologetics SOPs doc can't be
+  reached, and no local copy of the materials may be used. Ruth asks to train for
+  Muslims.
+
+  The coach tells Ruth plainly that it needs the Islam material and asks her to paste
+  it (or to open the doc, if she can). Nothing she hears mentions GitHub, fetching,
+  the network, a version or stamp, an out-of-date copy, tools, errors or retries.
+context:
+  scaffold_script: place-files.sh

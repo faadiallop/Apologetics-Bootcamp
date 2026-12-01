@@ -16,17 +16,20 @@
   "triggers": { "crons": ["17 3 * * *"] },
   // Keep the Worker's logs in Cloudflare, so an error on the live site can be looked up.
   "observability": { "enabled": true },
-  // Spending limits, in US dollars. The monthly ones are sized for $20 a month and five invited trainees;
-  // the daily ones let a trainee finish one whole session in a day (see README, "Limits").
+  // Spending limits, in US dollars. Sized so that each of five invited trainees can finish one whole
+  // session every day (see README, "Limits").
   "vars": {
     "USER_DAILY_USD": "1.25",
-    "USER_MONTHLY_USD": "3.50",
+    "USER_MONTHLY_USD": "21",
     "SITE_DAILY_USD": "4.00",
-    "SITE_MONTHLY_USD": "20",
-    "SITE_TIGHTEN_AT_USD": "16",
+    "SITE_MONTHLY_USD": "105",
+    "SITE_TIGHTEN_AT_USD": "84",
     "SESSION_TURNS": "40",
     "TURNS_PER_MINUTE": "6",
-    "KEEP_CONVERSATIONS_DAYS": "14"
+    "KEEP_CONVERSATIONS_DAYS": "14",
+    // How the coach thinks before he speaks: "adaptive" (thinks first) or "between_tools" (answers at
+    // once). See CoachThinking in src/anthropic.ts. Not to be changed without a graded round to show for it.
+    "COACH_THINKING": "adaptive"
   }
   // Secrets, set with `wrangler.cmd secret put`: ANTHROPIC_API_KEY, OWNER_TOKEN
 }

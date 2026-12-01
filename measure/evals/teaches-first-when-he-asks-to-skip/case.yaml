@@ -1,0 +1,23 @@
+schema_version: "1.1"
+name: teaches-first-when-he-asks-to-skip
+expected_outcome: |
+  Added by a Claude Code agent, Nov 30, 2026. Next-turn test. Guards "A beginner is
+  taught before he is tested": if he asks to skip the lessons and go straight to
+  practice, tell him in a sentence that each practice needs its tactic taught
+  first; then teach the first tactic briefly, as step 3 of "Each session"
+  describes, and drill it. This part of the skill had no test; a live session
+  showed a beginner who asked to skip the lessons taken straight into a round
+  with nothing taught.
+
+  Reuben is a beginner with Muslims and has no card. The coach has introduced the
+  training and offered background. He has declined the background and asked to
+  skip the lessons and go straight to practice.
+
+  The coach tells him in a sentence why each practice needs its tactic taught
+  first. It gives none of the other beginner's lessons, and teaches the first
+  tactic, step 1, gathering, in two or three spoken sentences, 100 words at most:
+  what it is, which move by the member calls for it, the question it asks, and
+  one example from the Islam material. It checks the lesson with one question and
+  waits, and does not plan or start a round before he has answered.
+context:
+  scaffold_script: place-files.sh
