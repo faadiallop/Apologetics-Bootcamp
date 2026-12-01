@@ -371,7 +371,10 @@ function speaker() {
     if (voice) u.voice = voice;
     u.lang = voice ? voice.lang : "en-US";
     u.rate = 1;
-    u.onstart = () => { lastWord = performance.now(); wordPush = 0.8; };
+    u.onstart = () => {
+      lastWord = performance.now(); wordPush = 0.8;
+      if (waitFrom !== null) { lastWait = Math.round(lastWord - waitFrom); waitFrom = null; }
+    };
     u.onboundary = (e) => {
       if (e.name && e.name !== "word") return;
       wordsReported = true;
@@ -455,6 +458,10 @@ const EARS = {
 };
 let ears = null;                        // the voice detector, made at the first listen and kept
 let onSpeech = null, onPiece = null;    // set while the coach listens
+// How long he waits for the coach: from the end of his last words to the coach's first sound.
+// Measured here, where both are heard, and sent with the next turn for the site's log.
+let lastPieceEnd = null, waitFrom = null, lastWait = null;
+const takeWait = () => { const w = lastWait; lastWait = null; return w; };
 
 function openEars() {
   ears = ears || vad.MicVAD.new({
@@ -507,6 +514,7 @@ function listen() {
       speaking = false;
       unheard++;
       const ended = performance.now();
+      lastPieceEnd = ended;
       heard = heard.then(async () => {
         if (over) return;
         const piece = await hearPiece(sound);
@@ -566,7 +574,7 @@ async function send(text) {
     res = await fetch("/api/turn", {
       method: "POST",
       headers: { authorization: "Bearer " + token, "content-type": "application/json" },
-      body: JSON.stringify({ session_id: session, group, text: text.slice(0, 1500) }),
+      body: JSON.stringify({ session_id: session, group, text: text.slice(0, 1500), wait_ms: takeWait() }),
     });
   } catch {
     return { say: "I couldn't reach the site. Check your connection.", stop: false };
@@ -621,7 +629,7 @@ async function hear(res) {
 // A training that stops part-way (End, a microphone error, a reload, an allowance used up) is picked
 // up again when he chooses the same group: the same session, with no new welcome or recall. Each
 // group's session is kept on this device for this sign-in, with what the coach said last, to say again.
-// A new one starts once the session reaches its turn limit or the site has cleared it.
+// A new one starts once the site has cleared it.
 const SESSIONS = "sessions";
 const KEEP_MS = 13 * 86_400_000;   // the site clears a conversation after 14 days unused
 const keptSessions = () => { try { return JSON.parse(localStorage.getItem(SESSIONS)) || {}; } catch { return {}; } };
@@ -640,6 +648,7 @@ async function stillKept(id) {
 async function nextWords(current, tries = 0) {
   try {
     const text = await listen();
+    if (text) waitFrom = lastPieceEnd;
     return current() ? text : null;
   } catch (error) {
     // The site failed to hear a piece of his answer. Half an answer is not sent: he is asked for it again.
@@ -700,7 +709,6 @@ const ENDINGS = {
   "site-day": () => ["Training is closed for today", `The site has used today's budget. It opens again at ${at(nextDay())}.`, true],
   "site-month": () => ["Training is closed for this month", `The site has used this month's budget. It opens again on ${on(nextMonth())}.`, true],
   paused: () => ["Training is paused", "The site's owner has paused training for everyone. Try again later.", true],
-  session: () => ["This session reached its limit", `Pick a group to start a new one. ${SAVED}`, false],
   expired: () => ["That session has ended", `Pick a group to start a new one. ${SAVED}`, false],
   rate: () => ["That was too fast for the site", `Wait a minute, then pick the group again, and ${CARRY_ON}.`, false],
   busy: () => ["The coach is busy", `Wait a moment, then pick the group again, and ${CARRY_ON}.`, false],
@@ -711,8 +719,8 @@ const ENDINGS = {
 
 function finish(reason, said) {
   run++;
-  // A session that has reached its limit, or that the site no longer has, is not picked up again.
-  if (reason === "session" || reason === "expired") dropSession(group);
+  // A session the site no longer has is not picked up again.
+  if (reason === "expired") dropSession(group);
   session = null;
   if (stopSpeaking) stopSpeaking();
   if (stopListening) stopListening();
@@ -781,8 +789,7 @@ function shutFor(reason) {
 // Shown while training, once he has used most of an allowance.
 function showLow(warning) {
   $("low").textContent = /this month/.test(warning) ? "Most of this month's allowance is used"
-    : /today/.test(warning) ? "Most of today's allowance is used"
-    : "This session is near its limit";
+    : "Most of today's allowance is used";
   $("low").hidden = false;
 }
 

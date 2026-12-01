@@ -57,7 +57,6 @@ The coach never ends a training on its own; it goes on, round after round, until
 | The site's budget for the day or the month is used up | "Training is closed for today (or this month)", with when it opens | No, until it opens |
 | The owner pauses training | "Training is paused" | No, until the owner resumes it |
 | The owner revokes his invite | The sign-in sheet, with "Your invite code is no longer accepted" | No, unless the owner restores it or gives him a new code |
-| The session reaches 40 turns | "This session reached its limit" | Yes, as a new session |
 | The session was cleared after 14 days idle | "That session has ended" | Yes, as a new session |
 | More than six messages in a minute | "That was too fast for the site" | Yes, after a minute |
 | Anthropic's service is overloaded | "The coach is busy" | Yes, after a moment |
@@ -65,11 +64,11 @@ The coach never ends a training on its own; it goes on, round after round, until
 
 The coach says the reason aloud, and the group sheet comes back with it at the top. When he can't carry on, the groups are greyed out. The foot of the sheet shows how much of his allowance is left, today's or this month's, whichever is less.
 
-When he picks the same group again, he carries on in the same session: the page asks the site whether that session still stands (`GET /api/session`), and if it does, says "Picking up where we left off" and the coach's last words again, then listens, with nothing new sent and no new welcome or recall. If the site no longer has it, nothing of it is said and a new session starts at once. The same holds after a reload or on another day; a session picked up on a later day tells the coach today's date, for his card. The page keeps each group's session on that device for that sign-in. A new session starts only when the old one reached 40 turns or was cleared. It begins from his newest card, so rounds he finished carry over.
+When he picks the same group again, he carries on in the same session: the page asks the site whether that session still stands (`GET /api/session`), and if it does, says "Picking up where we left off" and the coach's last words again, then listens, with nothing new sent and no new welcome or recall. If the site no longer has it, nothing of it is said and a new session starts at once. The same holds after a reload or on another day; a session picked up on a later day tells the coach today's date, for his card. The page keeps each group's session on that device for that sign-in. A new session starts only when the old one was cleared. It begins from his newest card, so rounds he finished carry over.
 
 ## Limits
 
-Set in `wrangler.jsonc` under `vars`, in US dollars. They are sized so that each of five invited trainees can finish one whole session, all 40 turns, every day. The coach's calls on the live site (Nov 27 to 30, 2026) put a whole session at about $0.52: $0.15 to $0.17 for the first turn, when the coach reads the materials, then about $0.01 a turn. Then, each time more than five minutes passed between the coach's turns, as they may during a long practice conversation, he read the materials afresh, for about $0.15 more. The materials are now kept for an hour instead (`cachedForAnHour` in `src/anthropic.ts`), which costs more to write: worked out from those figures, and not yet measured, the first turn comes to about $0.26 and a whole session to about $0.61, and the materials are read afresh, for about $0.24, only after a break of over an hour. So the daily allowance covers a session with two such breaks, and the monthly one a session every day of a 31-day month.
+Set in `wrangler.jsonc` under `vars`, in US dollars. They are sized so that each of five invited trainees can finish a session of about 40 turns every day. A session has no turn limit of its own: the allowances, the site's budget and the pace bound it (the 40-turn limit was removed on Dec 1, 2026, after it cut off a drill part-way). The coach's calls on the live site (Nov 27 to 30, 2026) put a whole session at about $0.52: $0.15 to $0.17 for the first turn, when the coach reads the materials, then about $0.01 a turn. Then, each time more than five minutes passed between the coach's turns, as they may during a long practice conversation, he read the materials afresh, for about $0.15 more. The materials are now kept for an hour instead (`cachedForAnHour` in `src/anthropic.ts`), which costs more to write: worked out from those figures, and not yet measured, the first turn comes to about $0.26 and a whole session to about $0.61, and the materials are read afresh, for about $0.24, only after a break of over an hour. So the daily allowance covers a session with two such breaks, and the monthly one a session every day of a 31-day month.
 
 | Limit | Value |
 | --- | --- |
@@ -77,14 +76,13 @@ Set in `wrangler.jsonc` under `vars`, in US dollars. They are sized so that each
 | One trainee, a month | $21 |
 | The whole site, a day | $4.00 |
 | The whole site, a month | $105 |
-| One session | 40 turns |
 | Messages a minute | 6 |
 
-When a turn takes a person past four fifths of an allowance (the day's, the month's, or the session's 40 turns), the coach's voice tells him so, once. While training, a note under the bars stays up after that. When a limit is reached, see [When training ends](#when-training-ends).
+When a turn takes a person past four fifths of an allowance (the day's or the month's), the coach's voice tells him so, once. While training, a note under the bars stays up after that. When a limit is reached, see [When training ends](#when-training-ends).
 
 Once the site has spent $84 in a month, the daily budget shrinks to what is left divided by the days left. The site's key is the author's personal one, so the only backstop behind these limits is whatever limit that account has.
 
-The owner has no allowance. Signed in with the owner token, he is held only by the session's 40 turns and the six messages a minute; what he spends is limited by his own Anthropic account alone, and is left out of the site's daily and monthly totals, so his training never uses up the budget of the people he invites. The owner's page still lists what he has spent.
+The owner has no allowance. Signed in with the owner token, he is held only by the six messages a minute; what he spends is limited by his own Anthropic account alone, and is left out of the site's daily and monthly totals, so his training never uses up the budget of the people he invites. The owner's page still lists what he has spent.
 
 ## Set up, once
 
