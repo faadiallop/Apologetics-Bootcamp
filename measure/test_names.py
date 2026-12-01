@@ -84,10 +84,10 @@ class Gate(unittest.TestCase):
 
     def git(self, *args):
         return subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@example.com", *args],
-                              cwd=self.repo, capture_output=True, text=True, check=True).stdout
+                              cwd=self.repo, capture_output=True, encoding="utf-8", check=True).stdout
 
     def write(self, path, text):
-        with open(os.path.join(self.repo, path), "w") as f:
+        with open(os.path.join(self.repo, path), "w", encoding="utf-8") as f:
             f.write(text)
 
     def commit(self):
@@ -98,7 +98,7 @@ class Gate(unittest.TestCase):
     def gate(self, head, secret, *flags):
         env = dict(os.environ, GATE_REPO=self.repo, NAME_HASHES=secret)
         return subprocess.run([sys.executable, os.path.join(HERE, "gate.py"), self.base, head, "--names-only",
-                               *flags], capture_output=True, text=True, env=env)
+                               *flags], capture_output=True, encoding="utf-8", env=env)
 
     def test_a_change_adding_the_name_is_held_without_naming_it(self):
         self.write("notes.md", "Sam and Joel are invented trainees.\nThaddeus Quillfeather trained today.\n")
@@ -127,7 +127,7 @@ class Gate(unittest.TestCase):
             self.assertIn("not checked", out.stdout)
         env = {k: v for k, v in os.environ.items() if k != names.ENV}
         out = subprocess.run([sys.executable, os.path.join(HERE, "gate.py"), self.base, head, "--names-only",
-                              "--require-names"], capture_output=True, text=True, env=dict(env, GATE_REPO=self.repo))
+                              "--require-names"], capture_output=True, encoding="utf-8", env=dict(env, GATE_REPO=self.repo))
         self.assertEqual(out.returncode, 1, out.stdout + out.stderr)
 
     def test_where_the_secret_is_required_and_set_a_clean_change_passes(self):
