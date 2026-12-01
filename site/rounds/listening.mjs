@@ -1,14 +1,15 @@
-// The page's listening, checked in a real browser with a stand-in for its speech recognition.
+// The page's listening, checked in a real browser with stand-ins for its voice detector and for the
+// site's hearing.
 //
-// The browser ends a listen at the trainee's first short pause, so the page listens again after each
-// piece and sends his answer only once he has been quiet for a while (MORE_MS in public/index.html).
-// Each scenario below is the trainee's speech as timed phrases; the stand-in hears them as Chrome
-// does, with timings taken from a real Chrome run: a listen is ready about 150 ms after it starts,
-// ends about 800 ms after speech stops, and reports speech starting about 300 ms into it.
+// The page marks the trainee's speech with a voice detector, sends each piece he says (up to a pause
+// of PAUSE_MS) to /api/listen, and takes his answer as finished when the site says his voice has
+// finished, or when he has been quiet for MORE_MS (see "listening" in public/index.html).
+// Each scenario below is his speech as timed phrases. The stand-in detector reports speech starting
+// and, PAUSE_MS after a phrase with no other close behind it, hands the piece over, as the real one
+// does. The stand-in site answers each piece after `hear` ms with its words and whether it finished.
 //
-// Known limit, not checked: words he begins within about 300 ms of the end of the wait are lost,
-// because the browser has not yet reported his speech when the wait ends. The coach's rule on
-// answers cut off (SKILL.md, "What speech recognition loses") covers that case.
+// Not checked here: the real detector and the real models. Those were tried by hand with a sound
+// file as the microphone (site/README.md, "Check a change").
 //
 // Free: no model or Worker is used. Run from site/rounds: node listening.mjs
 import { chromium } from "playwright";
@@ -26,70 +27,85 @@ const server = createServer((req, res) => {
 }).listen(0);
 const BASE = `http://localhost:${server.address().port}/index.html`;
 
-// opts: speechstart (does the browser fire it), ssDelay, failWith (error on first start)
+// opts: hear (ms the site takes to hear a piece), blocked (the microphone is refused),
+// refuse ({status, reason}: the site will not hear him)
 const fake = (phrases, opts) => `(() => {
-  const LAT = 150, ENDPOINT = 800, NO_SPEECH = 8000, SS = ${opts.ssDelay ?? 300}, FIRES_SS = ${opts.speechstart !== false};
+  const HEAR = ${opts.hear ?? 300}, BLOCKED = ${Boolean(opts.blocked)}, REFUSE = ${JSON.stringify(opts.refuse ?? null)};
   const phrases = ${JSON.stringify(phrases)};
-  let t0 = null, n = 0; window.__log = [];
+  let t0 = null; window.__log = []; window.__sent = [];
   const now = () => performance.now() - t0;
   const log = (m) => window.__log.push(Math.round(now()) + "ms " + m);
-  // The words of a phrase spoken between a and b (whole words, by time).
-  const words = (p, a, b) => { const w = p.text.split(" "), d = (p.end - p.start) / w.length;
-    return w.filter((_, i) => p.start + i * d >= a && p.start + (i + 1) * d <= b + 1).join(" "); };
-  window.SpeechRecognition = window.webkitSpeechRecognition = class {
-    start() {
-      if (t0 === null) t0 = performance.now();
-      const id = ++n, me = this; this.live = true; this.timers = [];
-      const at = (t, f) => this.timers.push(setTimeout(f, Math.max(0, t - now())));
-      log("#" + id + " start()");
-      ${opts.failWith ? `setTimeout(() => { me.onerror && me.onerror({ error: "${opts.failWith}" }); me.onend && me.onend(); }, 50); return;` : ""}
-      const a = now() + LAT; this.a = a;
-      // Phrases this listen hears: from audio start on, chained while gaps are under ENDPOINT.
-      const heard = []; let last = null;
-      for (const p of phrases) {
-        if (p.end <= a) continue;
-        if (last !== null && p.start - last > ENDPOINT) break;
-        heard.push(p); last = p.end;
-      }
-      this.heard = heard;
-      if (!heard.length) { at(a + NO_SPEECH, () => { log("#" + id + " no-speech"); me.finish(null, "no-speech"); }); return; }
-      if (FIRES_SS) at(Math.max(a, heard[0].start) + SS, () => { log("#" + id + " speechstart"); me.onspeechstart && me.onspeechstart(); });
-      at(last + ENDPOINT, () => me.finish(me.textUpTo(last)));
-    }
-    textUpTo(t) { return this.heard.map((p) => words(p, this.a, t)).filter(Boolean).join(" "); }
-    finish(text, error) {
-      if (!this.live) return; this.live = false; this.timers.forEach(clearTimeout);
-      if (text) { log("result \\"" + text + "\\""); this.onresult && this.onresult({ results: [[{ transcript: text }]] }); }
-      if (error) this.onerror && this.onerror({ error });
-      log("end"); this.onend && this.onend();
-    }
-    // stop(): what was heard so far comes back as a result; abort(): it is dropped.
-    stop() { log("stop()"); if (this.live) setTimeout(() => this.finish(this.textUpTo(now())), 30); }
-    abort() { log("abort()"); if (!this.live) return; this.live = false; this.timers.forEach(clearTimeout);
-      setTimeout(() => { this.onerror && this.onerror({ error: "aborted" }); log("end"); this.onend && this.onend(); }, 0); }
+  const said = [];   // the pieces handed to the page, in order; the site hears them in that order
+
+  window.vad = { MicVAD: { async new(options) {
+    if (BLOCKED) throw Object.assign(new Error("Permission denied"), { name: "NotAllowedError" });
+    let timers = [];
+    return {
+      async start() {
+        if (t0 === null) t0 = performance.now();
+        log("start()");
+        const from = now(), gap = options.redemptionMs;
+        const at = (t, f) => timers.push(setTimeout(f, Math.max(0, t - now())));
+        // Phrases still to come, joined into pieces wherever the gap between two is under the pause.
+        const pieces = [];
+        for (const p of phrases) {
+          if (p.end <= from) continue;
+          const last = pieces[pieces.length - 1];
+          if (last && p.start - last.end < gap) { last.text += " " + p.text; last.end = p.end; last.complete = p.complete; }
+          else pieces.push({ ...p });
+        }
+        for (const piece of pieces) {
+          at(Math.max(from, piece.start) + 100, () => { log("speech starts"); options.onSpeechStart(); });
+          at(piece.end + gap, () => { log("piece: " + piece.text); said.push(piece); options.onSpeechEnd(new Float32Array(1600)); });
+        }
+      },
+      async pause() { log("pause()"); timers.forEach(clearTimeout); timers = []; },
+    };
+  } } };
+
+  const realFetch = window.fetch.bind(window);
+  window.fetch = async (url, init) => {
+    if (!String(url).includes("/api/listen")) return realFetch(url, init);
+    const piece = said.shift();
+    window.__sent.push(piece.text);
+    await new Promise((r) => setTimeout(r, piece.hear ?? HEAR));
+    if (piece.fail) return new Response(JSON.stringify({ error: "The coach couldn't hear you just then.", reason: "unheard" }), { status: 502 });
+    if (REFUSE) return new Response(JSON.stringify({ error: "refused", reason: REFUSE.reason }), { status: REFUSE.status });
+    log("heard: " + (piece.noise ? "(no words)" : piece.text) + (piece.complete ? " [finished]" : ""));
+    return new Response(JSON.stringify({ text: piece.noise ? "" : piece.text, complete: Boolean(piece.complete) }), { status: 200 });
   };
 })();`;
 
-const S = (text, start, end) => ({ text, start, end });
+// The CDN scripts are not loaded: the stand-in above takes the detector's place.
+const withoutCdn = (page) => page.route(/cdn\.jsdelivr\.net/, (route) => route.fulfill({ contentType: "text/javascript", body: "" }));
+
+const S = (text, start, end, more = {}) => ({ text, start, end, ...more });
 const scenarios = [
   { name: "A. One pause of 1.5 s", want: "God forbids the bowing to images and serving them as well",
     phrases: [S("God forbids the bowing to images", 500, 2500), S("and serving them as well", 4000, 5500)] },
-  { name: "B. Short breaths (0.6 s)", want: "The first thing is that they bow down and the second is that they serve them",
-    phrases: [S("The first thing", 500, 1300), S("is that they bow down", 1900, 3000), S("and the second", 3600, 4300), S("is that they serve them", 4900, 6000)] },
-  { name: "C. Two pauses of 2 s", want: "First I would ask him what he means by that and then how he came to that conclusion",
-    phrases: [S("First I would ask him", 500, 1800), S("what he means by that", 3800, 5000), S("and then how he came to that conclusion", 7000, 9000)] },
-  { name: "D. Pause of 4 s: he has finished", want: "God forbids the bowing to images",
+  { name: "B. Short breaths (0.4 s) are one piece", want: "The first thing is that they bow down and the second is that they serve them",
+    pieces: 1,
+    phrases: [S("The first thing", 500, 1300), S("is that they bow down", 1700, 2800), S("and the second", 3200, 3900), S("is that they serve them", 4300, 5400)] },
+  { name: "C. Two pauses of 1.7 s", want: "First I would ask him what he means by that and then how he came to that conclusion",
+    phrases: [S("First I would ask him", 500, 1800), S("what he means by that", 3500, 4700), S("and then how he came to that conclusion", 6400, 8400)] },
+  { name: "D. Pause of 4 s: he has finished", want: "God forbids the bowing to images", before: 5200,
     phrases: [S("God forbids the bowing to images", 500, 2500), S("and serving them as well", 6500, 8000)] },
-  { name: "E. Resumes late in the wait", want: "Them and we tell them that they have interrupted us",
-    phrases: [S("Them and we tell them", 500, 1800), S("that they have interrupted us", 4100, 6000)] },
-  // Without speechstart the wait ends while he is speaking: what was heard by then is kept, and only
-  // what he says while the page starts listening again (a word or two) is lost.
-  { name: "F. Browser never fires speechstart", speechstart: false, want: "God forbids the bowing to images and serving them…",
-    ok: (got) => got.startsWith("God forbids the bowing to images and serving them"),
-    phrases: [S("God forbids the bowing to images", 500, 2500), S("and serving them as well", 3500, 5800)] },
-  { name: "G. Silence first, then an answer", want: "Bowing down and serving",
-    phrases: [S("Bowing down and serving", 9500, 11000)] },
-  { name: "H. Microphone blocked", failWith: "not-allowed", want: "error not-allowed", phrases: [] },
+  // His voice says he has finished: the answer goes as soon as it is heard, with no further wait.
+  { name: "E. His voice has finished: sent at once", want: "How do you know it was changed", before: 3700,
+    phrases: [S("How do you know it was changed", 500, 2500, { complete: true })] },
+  { name: "F. The same ending without that verdict waits the full two seconds", want: "How do you know it was changed", after: 4400,
+    phrases: [S("How do you know it was changed", 500, 2500)] },
+  // The site says he finished, but by the time it says so he is speaking again: wait for him.
+  { name: "G. Finished, but he goes on", want: "How do you know it was changed and who changed it",
+    phrases: [S("How do you know it was changed", 500, 2500, { complete: true }), S("and who changed it", 3300, 4500, { complete: true })] },
+  // A slow hearing: his second piece is said before the first comes back as finished. Both are his answer.
+  { name: "H. A later piece already said is not dropped", want: "How do you know it was changed and who changed it",
+    phrases: [S("How do you know it was changed", 500, 2500, { complete: true, hear: 2500 }), S("and who changed it", 3300, 4500)] },
+  { name: "I. A noise with no words, then an answer", want: "Bowing down and serving",
+    phrases: [S("(a cough)", 500, 900, { noise: true, complete: true }), S("Bowing down and serving", 5000, 6500)] },
+  { name: "J. Microphone blocked", blocked: true, want: "error not-allowed", phrases: [] },
+  { name: "K. The site will not hear him: the reason is passed on", refuse: { status: 429, reason: "user-day" }, want: "error refused user-day",
+    phrases: [S("God forbids the bowing", 500, 2000)] },
 ];
 
 const browser = await chromium.launch();
@@ -97,17 +113,21 @@ let failed = 0;
 for (const sc of scenarios) {
   const page = await browser.newPage();
   page.on("pageerror", (e) => console.log("  pageerror:", e.message));
+  await withoutCdn(page);
   await page.addInitScript(fake(sc.phrases, sc));
   await page.goto(BASE);
-  const t = Date.now();
-  const got = await page.evaluate(() => Promise.race([
-    listen().then((x) => x, (e) => "error " + e.message),
-    new Promise((r) => setTimeout(() => r("TIMEOUT"), 30000)),
-  ]));
-  const secs = ((Date.now() - t) / 1000).toFixed(1);
-  const ok = sc.ok ? sc.ok(got) : got === sc.want;
+  const got = await page.evaluate(async () => {
+    const began = performance.now();
+    const words = await Promise.race([
+      listen().then((x) => x, (e) => "error " + e.message + (e.reason ? " " + e.reason : "")),
+      new Promise((r) => setTimeout(() => r("TIMEOUT"), 30000)),
+    ]);
+    return { words, ms: Math.round(performance.now() - began), pieces: window.__sent.length };
+  });
+  const ok = got.words === sc.want && (!sc.before || got.ms < sc.before) && (!sc.after || got.ms > sc.after) && (!sc.pieces || got.pieces === sc.pieces);
   if (!ok) failed++;
-  console.log(`${ok ? "PASS" : "FAIL"}  ${sc.name}  (${secs}s)\n      got:  ${JSON.stringify(got)}${ok ? "" : "\n      want: " + JSON.stringify(sc.want)}`);
+  const limits = [sc.before && `before ${sc.before} ms`, sc.after && `after ${sc.after} ms`, sc.pieces && `${sc.pieces} piece(s)`].filter(Boolean).join(", ");
+  console.log(`${ok ? "PASS" : "FAIL"}  ${sc.name}  (${got.ms} ms, ${got.pieces} piece(s))\n      got:  ${JSON.stringify(got.words)}${ok ? "" : "\n      want: " + JSON.stringify(sc.want) + (limits ? ", " + limits : "")}`);
   if (process.env.VERBOSE || !ok) for (const l of await page.evaluate(() => window.__log)) console.log("        " + l);
   await page.close();
 }
@@ -115,17 +135,37 @@ for (const sc of scenarios) {
 // Pausing mid-answer drops what was half heard and waits; resuming listens afresh.
 {
   const page = await browser.newPage();
-  await page.addInitScript(fake([S("God forbids the bowing", 500, 2000)], {}));
+  await withoutCdn(page);
+  await page.addInitScript(fake([S("God forbids the bowing", 500, 2000), S("Bowing down and serving", 5000, 6500, { complete: true })], {}));
   await page.goto(BASE);
   const got = await page.evaluate(async () => {
     const p = listen(); let settled = "pending"; p.then((x) => (settled = x));
     await new Promise((r) => setTimeout(r, 1200)); setMic(false);
     await new Promise((r) => setTimeout(r, 300));
-    return { settled, mode: document.getElementById("caption").textContent };
+    const paused = { settled, caption: document.getElementById("caption").textContent };
+    // He resumes once the phrase he paused in is over; a phrase resumed in is heard from there on.
+    await new Promise((r) => setTimeout(r, 1000));
+    setMic(true);
+    return { paused, resumed: await p };
   });
-  const ok = got.settled === "pending" && /Paused/.test(got.mode);
+  const ok = got.paused.settled === "pending" && /Paused/.test(got.paused.caption) && got.resumed === "Bowing down and serving";
   if (!ok) failed++;
-  console.log(`${ok ? "PASS" : "FAIL"}  I. Pause tapped mid-answer: nothing sent, waits  ${JSON.stringify(got)}`);
+  console.log(`${ok ? "PASS" : "FAIL"}  L. Pause tapped mid-answer: nothing sent, waits; resumed, it hears what comes next  ${JSON.stringify(got)}`);
+  await page.close();
+}
+// The site fails to hear a piece: he is asked to say it again, and the training goes on.
+{
+  const page = await browser.newPage();
+  await withoutCdn(page);
+  await page.addInitScript(fake([S("God forbids", 500, 2000, { fail: true }), S("God forbids the bowing", 6000, 7500, { complete: true })], {}));
+  // A voice that says each piece at once and writes it down.
+  await page.addInitScript(`window.__spoken = []; Object.defineProperty(window, "speechSynthesis", { configurable: true, value: {
+    speak(u) { window.__spoken.push(u.text); setTimeout(() => u.onend && u.onend(), 0); }, cancel() {}, getVoices() { return []; } } });`);
+  await page.goto(BASE);
+  const got = await page.evaluate(async () => ({ words: await nextWords(() => true), spoken: window.__spoken.join(" ") }));
+  const ok = got.words === "God forbids the bowing" && /say it again/.test(got.spoken);
+  if (!ok) failed++;
+  console.log(`${ok ? "PASS" : "FAIL"}  M. A piece the site fails to hear: he is asked again, and then heard  ${JSON.stringify(got)}`);
   await page.close();
 }
 await browser.close();

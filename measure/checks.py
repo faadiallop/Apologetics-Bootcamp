@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Script checks for the boot camp measure.
 
-Run from anywhere:  python3 measure/checks.py [--json] [--saved DIR] [--kjv FILE] [--stamp] [--scripture]
+Run from anywhere:  python3 measure/checks.py [--json] [--saved DIR] [--bible FILE] [--stamp] [--scripture]
 
 Each check reads the repo as it stands and reports PASS, FAIL, INSPECT or SKIP.
 FAIL means something is wrong and the run exits with status 1. INSPECT lists
@@ -26,12 +26,12 @@ SOPS = os.path.join(SKILL, "sops")
 FIXED = os.path.join(SKILL, "fixed")
 HERE = os.path.join(ROOT, "measure")
 
-# The King James text the quotations are checked against: one fixed version of a
-# public copy, verified by checksum so the weight cannot change unnoticed.
-KJV_URL = ("https://raw.githubusercontent.com/thiagobodruk/bible/"
-           "4c8b8a4a7bd75fee381e1b55523b152191d6a1a5/json/en_kjv.json")
-KJV_SHA256 = "f627b3c24a617013a4514ab24b6dd1bb305b09af237994c018f74cb9c7e71f41"
-KJV_CACHE = os.path.join(HERE, ".cache", "en_kjv.json")
+# The Berean Standard Bible the quotations are checked against: the publisher's
+# own public-domain copy, verified by checksum so the text cannot change unnoticed.
+# If the publisher revises it, the check fails until the new checksum is set here.
+BIBLE_URL = "https://bereanbible.com/bsb.txt"
+BIBLE_SHA256 = "2ac3af1de52d4e68261cba91d85c320b7eadc6560e830d99e591767b8ff5ca96"
+BIBLE_CACHE = os.path.join(HERE, ".cache", "bsb.txt")
 
 BOOKS = [
     ("Genesis", "Gen"), ("Exodus", "Exod"), ("Leviticus", "Lev"), ("Numbers", "Num"),
@@ -118,35 +118,48 @@ def body_of(text):
     return text
 
 
-# ---------------------------------------------------------------- KJV text
+# ---------------------------------------------------------------- the Bible text
 
-def load_kjv(path=None):
-    path = path or KJV_CACHE
+def load_bible(path=None):
+    """The BSB as {book: [[verse text, ...] for each chapter]}. A verse the BSB
+    leaves out (Matt. 17:21, for one) is kept as empty text, so numbers stay in place."""
+    path = path or BIBLE_CACHE
     if not os.path.exists(path):
         os.makedirs(os.path.dirname(path), exist_ok=True)
-        with urllib.request.urlopen(KJV_URL, timeout=120) as resp:
+        with urllib.request.urlopen(BIBLE_URL, timeout=120) as resp:
             data = resp.read()
         with open(path, "wb") as f:
             f.write(data)
     with open(path, "rb") as f:
         data = f.read()
     digest = hashlib.sha256(data).hexdigest()
-    if digest != KJV_SHA256:
-        raise ValueError(f"the King James text at {path} does not match its checksum")
-    books = json.loads(data.decode("utf-8-sig"))
-    if len(books) != 66:
-        raise ValueError("the King James text does not hold 66 books")
-    return {full: books[i]["chapters"] for i, (full, _) in enumerate(BOOKS)}
+    if digest != BIBLE_SHA256:
+        raise ValueError(f"the Bible text at {path} does not match its checksum")
+    books = {}
+    for line in data.decode("utf-8-sig").splitlines():
+        m = re.match(r"(.+?) (\d+):(\d+)\t(.*)$", line)
+        if m:
+            book = "Psalms" if m.group(1) == "Psalm" else m.group(1)
+            chapters = books.setdefault(book, [])
+            while len(chapters) < int(m.group(2)):
+                chapters.append([])
+            chapters[-1].append(m.group(4).strip())
+    if sorted(books) != sorted(full for full, _ in BOOKS):
+        raise ValueError("the Bible text does not hold the 66 books")
+    return books
 
 
 def norm(s):
     s = s.lower().replace("’", "'")
+    # An apostrophe inside a word stays ("Lord's"); a quotation mark goes, since
+    # the BSB marks speech within a verse and a quotation of it may mark it too.
+    s = re.sub(r"(?<![a-z])'|'(?![a-z])", " ", s)
     s = re.sub(r"[^a-z' ]+", " ", s)
     return re.sub(r"\s+", " ", s).strip()
 
 
-def whole_text(kjv):
-    return " ".join(norm(re.sub(r"[{}]", "", v)) for full, _ in BOOKS for ch in kjv[full] for v in ch)
+def whole_text(bible):
+    return " ".join(norm(v) for full, _ in BOOKS for ch in bible[full] for v in ch)
 
 
 
@@ -216,7 +229,7 @@ def figures(text):
 # ---------------------------------------------------------------- the files
 
 def prose_files():
-    """Every file whose Scripture is meant to be King James."""
+    """Every file whose Scripture is meant to be the BSB."""
     files = sorted(glob.glob(os.path.join(ROOT, "skills", "*", "SKILL.md")))
     files += sorted(glob.glob(os.path.join(SOPS, "*.md")))
     files += sorted(glob.glob(os.path.join(FIXED, "*.md")))
@@ -236,8 +249,8 @@ def read_prose(path):
 
 
 def allowed_strings():
-    """Quoted strings that carry a Bible reference but are not King James quotations."""
-    path = os.path.join(HERE, "not-kjv-quotations.md")
+    """Quoted strings that carry a Bible reference but are not quotations of it."""
+    path = os.path.join(HERE, "not-quotations.md")
     if not os.path.exists(path):
         return set()
     return set(re.findall(r'^- "(.*)"\s*$', read(path), flags=re.M))
@@ -245,12 +258,12 @@ def allowed_strings():
 
 # ---------------------------------------------------------------- checks
 
-def check_quotations(report, kjv):
+def check_quotations(report, bible):
     """Two passes. A quoted line followed by its reference in brackets must match
-    the King James text, or the check fails. A quoted line that comes after a
+    the BSB text, or the check fails. A quoted line that comes after a
     reference in the same sentence is only listed for a person to look at, since
     a script cannot tell whether it was meant as a quotation."""
-    whole = whole_text(kjv)
+    whole = whole_text(bible)
     allowed = allowed_strings()
     good, bad, near, used = 0, [], [], set()
 
@@ -285,13 +298,13 @@ def check_quotations(report, kjv):
                 else:
                     near.append(f'{rel(path)}:{line} {before.strip()[-40:]} "{quote}"')
     stale = sorted(allowed - used)
-    detail = (f"{good} quotations match the King James text word for word; "
+    detail = (f"{good} quotations match the BSB text word for word; "
               f"{len(used)} quoted lines are listed as not quotations; {len(bad)} do not match")
-    report.add("FAIL" if bad else "PASS", "kjv-quotations", detail, bad)
+    report.add("FAIL" if bad else "PASS", "bsb-quotations", detail, bad)
     if near:
-        report.add("INSPECT", "kjv-quotations", "quoted after a reference, and not King James wording", near)
+        report.add("INSPECT", "bsb-quotations", "quoted after a reference, and not BSB wording", near)
     if stale:
-        report.add("INSPECT", "kjv-quotations", "listed in not-kjv-quotations.md but no longer in the text",
+        report.add("INSPECT", "bsb-quotations", "listed in not-quotations.md but no longer in the text",
                    [f'"{x}"' for x in stale])
 
 
@@ -317,7 +330,7 @@ def parse_list(book, text):
                 yield chapter, int(v)
 
 
-def check_references(report, kjv):
+def check_references(report, bible):
     total, bad = 0, []
     for path in prose_files():
         text = read_prose(path)
@@ -325,7 +338,7 @@ def check_references(report, kjv):
             book = BOOK_NAMES[m.group("book")]
             for chapter, verse in parse_list(book, m.group("list")):
                 total += 1
-                chapters = kjv[book]
+                chapters = bible[book]
                 ok = 1 <= chapter <= len(chapters) and (verse is None or 1 <= verse <= len(chapters[chapter - 1]))
                 if not ok:
                     line = text.count("\n", 0, m.start()) + 1
@@ -538,10 +551,13 @@ def check_length(report):
 
 
 def main():
+    # Print UTF-8 whatever the machine's code page (cp1252 on Windows), since the text is not all English.
+    sys.stdout.reconfigure(encoding="utf-8")
+    sys.stderr.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--json", action="store_true", help="print the report as JSON")
     parser.add_argument("--saved", help="folder holding the saved copies of the skills")
-    parser.add_argument("--kjv", help="a local copy of the King James text (same file as the fixed version)")
+    parser.add_argument("--bible", help="a local copy of the BSB text (same file as the fixed version)")
     parser.add_argument("--stamp", action="store_true",
                         help="first set the stamp in SKILL.md and in VERSION to match the skill's text")
     parser.add_argument("--scripture", action="store_true",
@@ -552,13 +568,13 @@ def main():
 
     report = Report()
     try:
-        kjv = load_kjv(args.kjv)
+        bible = load_bible(args.bible)
     except Exception as err:  # no text, no verdict: say so plainly
-        report.add("FAIL", "kjv-text", f"could not load the King James text: {err}")
-        kjv = None
-    if kjv:
-        check_quotations(report, kjv)
-        check_references(report, kjv)
+        report.add("FAIL", "bible-text", f"could not load the BSB text: {err}")
+        bible = None
+    if bible:
+        check_quotations(report, bible)
+        check_references(report, bible)
     check_spanish(report, args.scripture)
     check_named_files(report)
     check_rows_and_personas(report)
