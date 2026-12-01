@@ -7,7 +7,8 @@ and files. Where the coach would save a card, it returns the whole new training 
 Opus then grades each statement. Both steps go through the Batch API at half price.
 
   python3 measure/run_tests.py run    --rev REV [--tests a,b] [--coaches sonnet,sonnet] --out F --cap USD
-                                      (a coach may name its effort, as in haiku:medium; without one, the site's)
+                                      (a coach may name its effort, as in haiku:medium; without one, the site's;
+                                      sonnet may also be run with up-front thinking off, as in sonnet:between_tools)
   python3 measure/run_tests.py screen --rev REV --baseline F [--tests a,b] --out F --cap USD
   python3 measure/run_tests.py show   F
   python3 measure/run_tests.py verdict F
@@ -71,6 +72,7 @@ COACH_MAX_TOKENS = 6000
 GRADER_MAX_TOKENS = 3000
 COACH_EFFORT = "low"   # as the site's coach (site/src/anthropic.ts), unless the coach is named with one
 EFFORTS = ("low", "medium", "high", "xhigh", "max")
+THINKING = ("between_tools",)   # up-front thinking off; without it, the model's own adaptive thinking
 GRADER_EFFORT = "high"
 
 # With --engine claude-code, a run whose test has no recorded cost is estimated at this. In the
@@ -158,19 +160,38 @@ def statements(name, rev):
     return {os.path.splitext(p[len(base):])[0]: strip_front(coverage.read(p, rev)) for p in paths}
 
 
+def coach_parts(coach):
+    """A coach is a model's short name, with an effort and a thinking setting if wanted:
+    "sonnet", "haiku:medium", "sonnet:between_tools", "sonnet:low:between_tools"."""
+    model, *rest = coach.split(":")
+    effort = thinking = None
+    for part in rest:
+        if part in EFFORTS and effort is None:
+            effort = part
+        elif part in THINKING and thinking is None:
+            thinking = part
+        else:
+            model = None
+    effort = effort or COACH_EFFORT
+    # Up-front thinking off is Sonnet 5.5's own setting, and only at high effort or below.
+    if model not in MODELS or (thinking and (model != "sonnet" or effort in ("xhigh", "max"))):
+        sys.exit(f"unknown coach {coach!r}: use {', '.join(MODELS)}, with an effort if wanted, as in haiku:medium"
+                 ", and for sonnet up-front thinking off if wanted, as in sonnet:between_tools")
+    return model, effort, thinking
+
+
 def coach_spec(coach):
-    """A coach is a model's short name, or the name and an effort: "sonnet", "haiku:medium"."""
-    model, _, effort = coach.partition(":")
-    if model not in MODELS or (effort and effort not in EFFORTS):
-        sys.exit(f"unknown coach {coach!r}: use {', '.join(MODELS)}, with an effort if wanted, as in haiku:medium")
-    return model, effort or COACH_EFFORT
+    """The coach's model and effort."""
+    return coach_parts(coach)[:2]
 
 
 def coach_request(cid, name, rev, coach):
-    model, effort = coach_spec(coach)
+    model, effort, thinking = coach_parts(coach)
     return {"custom_id": cid, "params": {
         "model": MODELS[model], "max_tokens": COACH_MAX_TOKENS,
         "output_config": {"effort": effort},
+        # As the site's COACH_THINKING setting does (site/src/anthropic.ts).
+        **({"thinking": {"type": thinking}} if thinking else {}),
         "system": coach_system(rev, test_group(name, rev)),
         "messages": [{"role": "user", "content": coach_user(name, rev)}]}}
 

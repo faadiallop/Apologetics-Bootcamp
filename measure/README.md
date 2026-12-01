@@ -57,7 +57,7 @@ Each test hands the coach one moment and checks what it does next. Each is a fol
 | `answers-his-time-out-briefly` | answer his own time-out with one move in a few sentences |
 | `steamroller-steps-in-order` | call a time-out when he leaves at the second interruption, one step early, mark the exit a miss, and give him a gentle shame line for that step |
 | `teaches-a-new-tactic-first` | teach a tactic that is new to a trainee who is not a beginner, before asking him anything about it |
-| `ends-the-round-when-the-goal-is-met` | end the round as soon as its goal is met and he has used his two closing turns, remind him that her leaving was the moment to turn to Christ, and still count the pass |
+| `ends-the-round-when-the-goal-is-met` | end the round in the turn its goal is met, as she leaves, with no closing turns or reminder, hand him the turn, and still count the pass |
 
 **Opening tests** give the coach a trainee's first message.
 
