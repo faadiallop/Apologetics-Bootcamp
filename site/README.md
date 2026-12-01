@@ -10,7 +10,10 @@ The Worker holds the Anthropic key. The browser never sees it. For each message 
 2. decides who speaks:
     - outside a practice round, the **coach** (Sonnet), with the whole skill and the group's materials;
     - inside a round, a small **router** (Haiku) reads the round so far and chooses: the **member** (Haiku) answers, or the coach is called back for a hint or to close the round;
-3. records what each call cost, from the token counts the API reports, and saves the session and the trainee's card.
+3. sends the reply to the page as it is written, so the page speaks the first sentence while the rest is on its way (see below);
+4. records what each call cost, from the token counts the API reports, and saves the session and the trainee's card.
+
+**The reply is streamed.** A turn that begins is answered as a stream of events (`text/event-stream`). Each `say` event carries the next words of the reply; the page speaks each sentence as soon as it is whole. One `end` event closes the stream, with the whole reply, the session and the cost, or with the error and its `status`. In a round that is closing, the member's last line is sent, and spoken, while the coach writes what follows. A turn refused before anything is spent (not signed in, a limit reached, training paused) is still answered whole, as JSON with its status.
 
 The skill's files are bundled in when the Worker is built (`src/materials.ts`), so a change to the skill reaches the site at the next deploy. Each release deploys the site from `main` by itself (`.github/workflows/release.yml`), once the `release` environment holds a Cloudflare token; a deploy by hand, as below, still works. A group's fixed pieces are included only once its file is marked approved.
 
@@ -29,7 +32,7 @@ While training, the bars are the only control besides End. A tap does the next t
 | Paused | Listens again | "Paused. Tap the bars to resume" |
 | The coach is thinking | Nothing | "Thinking…" |
 
-What the coach had left to say when he was cut short is not spoken again; the trainee can ask him to repeat it. On a keyboard, the space bar does the same as a tap.
+What the coach had left to say when he was cut short is not spoken again; the trainee can ask him to repeat it. If he is cut short while his reply is still being written, the caption shows "Thinking…" until it is whole, and then he listens: the turn has to be saved before the next one is sent. On a keyboard, the space bar does the same as a tap.
 
 The browser stops listening at the trainee's first short pause. So that a breath mid-answer does not send half of it, the page goes on listening for two more seconds after each piece he says, and sends the answer only once he has been quiet that long (`MORE_MS` in `public/index.html`). Each listen is a single one, which every browser supports; continuous listening is unreliable on Android and iPhone.
 
@@ -56,7 +59,7 @@ When he picks the same group again, he carries on in the same session: the page 
 
 ## Limits
 
-Set in `wrangler.jsonc` under `vars`, in US dollars. They are sized so that each of five invited trainees can finish one whole session, all 40 turns, every day. The coach's calls on the live site (Nov 27 to 30, 2026) put a whole session at about $0.52: $0.15 to $0.17 for the first turn, when the coach reads the materials, then about $0.01 a turn. Each time more than five minutes pass between turns, as they may during a long practice conversation, the coach reads the materials afresh, for about $0.15 more. So the daily allowance covers a session with up to four such breaks, and the monthly one a session every day of a 31-day month, with one break each (about $0.67 a day).
+Set in `wrangler.jsonc` under `vars`, in US dollars. They are sized so that each of five invited trainees can finish one whole session, all 40 turns, every day. The coach's calls on the live site (Nov 27 to 30, 2026) put a whole session at about $0.52: $0.15 to $0.17 for the first turn, when the coach reads the materials, then about $0.01 a turn. Then, each time more than five minutes passed between the coach's turns, as they may during a long practice conversation, he read the materials afresh, for about $0.15 more. The materials are now kept for an hour instead (`cachedForAnHour` in `src/anthropic.ts`), which costs more to write: worked out from those figures, and not yet measured, the first turn comes to about $0.26 and a whole session to about $0.61, and the materials are read afresh, for about $0.24, only after a break of over an hour. So the daily allowance covers a session with two such breaks, and the monthly one a session every day of a 31-day month.
 
 | Limit | Value |
 | --- | --- |
@@ -115,13 +118,14 @@ A trainee's card is kept, since it is how the coach remembers his progress. What
 
 ## Server logs
 
-The Worker's logs are kept by Cloudflare (`observability` in `wrangler.jsonc`). Each turn logs who, which session, which models were called, the cost, and any error. It never logs what was said. Read them in the Cloudflare dashboard under Workers & Pages, `bootcamp-site`, Logs, or watch them live with `wrangler.cmd tail bootcamp-site`.
+The Worker's logs are kept by Cloudflare (`observability` in `wrangler.jsonc`). Each turn logs who, which session, which models were called, the cost, any error, and how long the trainee waited: `first_word_ms` until the first word could be spoken, `call_done_ms` until each model call was back, and `ms` until the turn was over. It never logs what was said. Read them in the Cloudflare dashboard under Workers & Pages, `bootcamp-site`, Logs, or watch them live with `wrangler.cmd tail bootcamp-site`.
 
 ## Check a change
 
 - `npm.cmd run typecheck`
 - `npm.cmd test` (limits, prices, invite codes, and who speaks when; no model is called)
 - `npm.cmd run check-bundle` (builds the Worker without deploying it)
+- `cd rounds; node speaking.mjs` (the page's speaking of a streamed reply in a real browser, with a stand-in for its voice: the first sentence is spoken while the rest is arriving, and a reply cut short or broken off ends rightly; free)
 - `cd rounds; node listening.mjs` (the page's listening in a real browser, with a stand-in for its speech recognition: an answer said with pauses is sent whole, and one ended by a long pause is sent then; free)
 - `cd rounds; node voices.mjs` (the voice the coach speaks with, chosen from stand-in voice lists of Edge, Chrome, a Mac, an iPhone and Android; free)
 
@@ -137,6 +141,6 @@ On this machine, from `site`, with `claude` signed in: `cd rounds; npm.cmd insta
 
 ## Not built yet
 
-Email sign-in, email alerts at $10 and $16, a page where a trainee can read his own training log, a way to delete a person's records, serving approved fixed pieces with no model call, and streaming.
+Email sign-in, email alerts at $10 and $16, a page where a trainee can read his own training log, a way to delete a person's records, and serving approved fixed pieces with no model call.
 
 To run the site on this machine, give Wrangler a short folder for its local database, since the repo's own path may be too long for it: `wrangler.cmd dev --persist-to C:\wstate`, after `wrangler.cmd d1 execute bootcamp-site --local --persist-to C:\wstate --file=schema.sql`, with `OWNER_TOKEN` and `ANTHROPIC_API_KEY` in a `.dev.vars` file.

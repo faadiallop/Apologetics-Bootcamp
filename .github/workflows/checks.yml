@@ -93,6 +93,7 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - run: npx playwright install --with-deps chromium
       - run: node listening.mjs
+      - run: node speaking.mjs
       - run: node voices.mjs
 
   tier:

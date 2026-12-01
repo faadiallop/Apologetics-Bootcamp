@@ -1,7 +1,7 @@
 // The calls to Claude. The key never leaves the Worker.
 
 import Anthropic from "@anthropic-ai/sdk";
-import type { CoachReply, MemberReply, Models } from "./engine";
+import type { CoachReply, MemberReply, Models, Say } from "./engine";
 import { coachSystem, memberSystem, routerSystem } from "./materials";
 import { COACH_MODEL, SMALL_MODEL } from "./pricing";
 import type { Usage } from "./pricing";
@@ -53,6 +53,10 @@ const MEMBER_SCHEMA = {
 };
 
 const cached = (text: string) => ({ type: "text" as const, text, cache_control: { type: "ephemeral" as const } });
+// Kept for an hour, not five minutes. The coach is often not called for more than five minutes, while
+// the member carries a practice conversation, and he then read the materials afresh at full price.
+// Writing them for an hour costs 2x the input price, not 1.25x, and is paid about once a session.
+const cachedForAnHour = (text: string) => ({ type: "text" as const, text, cache_control: { type: "ephemeral" as const, ttl: "1h" as const } });
 
 export function makeModels(apiKey: string, groupId: string, record: Record): Models {
   const client = new Anthropic({ apiKey });
@@ -70,7 +74,7 @@ export function makeModels(apiKey: string, groupId: string, record: Record): Mod
   }
 
   return {
-    async coach(history: ChatMessage[]): Promise<CoachReply> {
+    async coach(history: ChatMessage[], say: Say = () => {}): Promise<CoachReply> {
       const [shared, own] = coachSystem(groupId);
       const messages: Anthropic.MessageParam[] = history.map((m) => ({ role: m.role, content: m.content }));
       const reply: CoachReply = { text: "" };
@@ -80,17 +84,26 @@ export function makeModels(apiKey: string, groupId: string, record: Record): Mod
       for (let step = 0; step < 4; step++) {
         // No fallback model is named: a request the coach's model declines is not
         // retried on another, dearer one, so every call costs what pricing.ts expects.
-        const res = await client.messages.create({
+        // Streamed, so his words can be spoken as they are written, not once the whole reply is back.
+        const stream = client.messages.stream({
           model: COACH_MODEL,
           max_tokens: 4000,
           output_config: { effort: "low" },
-          // The conversation so far is cached as well, up to its last message, so each turn pays
-          // full price only for what is new. A long card at the head of a session is paid for once.
+          // The conversation so far is cached as well, for five minutes, up to its last message, so each
+          // turn pays full price only for what is new. (A one-hour entry must come before a five-minute one.) A long card at the head of a session is paid for once.
           cache_control: { type: "ephemeral" },
-          system: [cached(shared), cached(own)],
+          system: [cachedForAnHour(shared), cachedForAnHour(own)],
           tools: TOOLS,
           messages,
         });
+        let first = true;
+        stream.on("text", (delta) => {
+          // What he says after a tool call is a new paragraph.
+          if (first && said.length) say("\n\n");
+          first = false;
+          say(delta);
+        });
+        const res = await stream.finalMessage();
         record("coach", res.model, res.usage);
         if (res.stop_reason === "refusal") return { text: "", refused: true };
 
