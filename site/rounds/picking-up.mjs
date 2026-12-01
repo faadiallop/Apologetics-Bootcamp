@@ -1,5 +1,5 @@
-// Picking up a session, checked in a real browser with a stand-in for the site, its voice and its
-// speech recognition.
+// Picking up a session, checked in a real browser with stand-ins for the site, its voice, its voice
+// detector and its hearing.
 //
 // The page keeps each group's session on the device, with the coach's last words, and says them
 // again when the trainee picks the same group. It must first ask the site whether that session still
@@ -38,14 +38,16 @@ const fake = `(() => {
     getVoices() { return []; },
   };
   Object.defineProperty(window, "speechSynthesis", { value: synth, configurable: true });
+  // The voice detector hands over one piece the first time he is listened to; the site hears it below.
   let listens = 0;
-  window.SpeechRecognition = window.webkitSpeechRecognition = class {
-    start() {
-      if (++listens === 1) setTimeout(() => { this.onresult({ results: [[{ transcript: "I would ask him why." }]] }); this.onend(); }, 50);
-    }
-    stop() { setTimeout(() => this.onend && this.onend(), 10); }
-    abort() {}
-  };
+  window.vad = { MicVAD: { async new(options) {
+    return {
+      async start() {
+        if (++listens === 1) setTimeout(() => { options.onSpeechStart(); setTimeout(() => options.onSpeechEnd(new Float32Array(1600)), 50); }, 50);
+      },
+      async pause() {},
+    };
+  } } };
 })();`;
 
 const json = (status, body) => ({ status, contentType: "application/json", body: JSON.stringify(body) });
@@ -66,11 +68,14 @@ for (const sc of scenarios) {
   const page = await browser.newPage({ reducedMotion: "reduce" });
   page.on("pageerror", (e) => console.log("  pageerror:", e.message));
   await page.addInitScript(fake);
+  // The CDN scripts are not loaded: the stand-in above takes the detector's place.
+  await page.route(/cdn\.jsdelivr\.net/, (route) => route.fulfill({ contentType: "text/javascript", body: "" }));
   let asked = null, turn;
   const sent = new Promise((r) => (turn = r));
   await page.route("**/api/**", (route) => {
     const url = new URL(route.request().url());
     if (url.pathname === "/api/status") return route.fulfill(json(200, {}));
+    if (url.pathname === "/api/listen") return route.fulfill(json(200, { text: "I would ask him why.", complete: true }));
     if (url.pathname === "/api/session") {
       asked = url.searchParams.get("id");
       return sc.check === "abort" ? route.abort() : route.fulfill(sc.check);
