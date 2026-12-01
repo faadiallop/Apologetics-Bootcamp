@@ -14,6 +14,7 @@ Written by `python3 measure/checks.py --scripture`. Don't change it by hand.
 - Nehemiah 2:4 (Nehemías 2:4): Y díjome el rey: ¿Qué cosa pides? Entonces oré al Dios de los cielos,
 - Nehemiah 2:5 (Nehemías 2:5): Y dije al rey: Si al rey place, y si agrada tu siervo delante de ti, que me envíes á Judá, á la ciudad de los sepulcros de mis padres, y la reedificaré.
 - Nehemiah 6:3 (Nehemías 6:3): Y enviéles mensajeros, diciendo: Yo hago una grande obra, y no puedo ir; porque cesaría la obra, dejándola yo para ir á vosotros.
+- Nehemiah 8:5 (Nehemías 8:5): Abrió pues Esdras el libro á ojos de todo el pueblo, (porque estaba más alto que todo el pueblo); y como lo abrió, todo el pueblo estuvo atento.
 - Nehemiah 8:8 (Nehemías 8:8): Y leían en el libro de la ley de Dios claramente, y ponían el sentido, de modo que entendiesen la lectura.
 - Proverbs 1:7 (Proverbios 1:7): El principio de la sabiduría es el temor de Jehová: los insensatos desprecian la sabiduría y la enseñanza.
 - Proverbs 3:5 (Proverbios 3:5): Fíate de Jehová de todo tu corazón, y no estribes en tu prudencia.
@@ -95,6 +96,7 @@ Written by `python3 measure/checks.py --scripture`. Don't change it by hand.
 - Mark 10:6 (Marcos 10:6): Pero al principio de la creación, varón y hembra los hizo Dios.
 - Mark 12:30 (Marcos 12:30): Amarás pues al Señor tu Dios de todo tu corazón, y de toda tu alma, y de toda tu mente, y de todas tus fuerzas; este es el principal mandamiento.
 - Luke 1:3 (San Lucas 1:3): Me ha parecido también á mí, después de haber entendido todas las cosas desde el principio con diligencia, escribírtelas por orden, oh muy buen Teófilo,
+- Luke 4:17 (San Lucas 4:17): Y fuéle dado el libro del profeta Isaías; y como abrió el libro, halló el lugar donde estaba escrito:
 - Luke 6:40 (San Lucas 6:40): El discípulo no es sobre su maestro; mas cualquiera que fuere como el maestro, será perfecto.
 - Luke 6:45 (San Lucas 6:45): El buen hombre del buen tesoro de su corazón saca bien; y el mal hombre del mal tesoro de su corazón saca mal; porque de la abundancia del corazón habla su boca.
 - Luke 10:1 (San Lucas 10:1): Y DESPUÉS de estas cosas, designó el Señor aun otros setenta, los cuales envió de dos en dos delante de sí, á toda ciudad y lugar á donde él había de venir.
@@ -177,6 +179,8 @@ Written by `python3 measure/checks.py --scripture`. Don't change it by hand.
 - Acts 7:52 (Hechos 7:52): ¿A cuál de los profetas no persiguieron vuestros padres? y mataron á los que antes anunciaron la venida del Justo, del cual vosotros ahora habéis sido entregadores y matadores;
 - Acts 7:53 (Hechos 7:53): Que recibisteis la ley por disposición de ángeles, y no la guardasteis.
 - Acts 7:60 (Hechos 7:60): Y puesto de rodillas, clamó á gran voz: Señor, no les imputes este pecado. Y habiendo dicho esto, durmió.
+- Acts 8:28 (Hechos 8:28): Se volvía sentado en su carro, y leyendo el profeta Isaías.
+- Acts 8:29 (Hechos 8:29): Y el Espíritu dijo á Felipe: Llégate, y júntate á este carro.
 - Acts 8:30 (Hechos 8:30): Y acudiendo Felipe, le oyó que leía el profeta Isaías, y dijo: Mas ¿entiendes lo que lees?
 - Acts 8:31 (Hechos 8:31): Y él dijo: ¿Y cómo podré, si alguno no me enseñare? Y rogó á Felipe que subiese, y se sentase con él.
 - Acts 8:32 (Hechos 8:32): Y el lugar de la Escritura que leía, era éste: Como oveja á la muerte fué llevado; y como cordero mudo delante del que le trasquila, así no abrió su boca:

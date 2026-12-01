@@ -93,8 +93,6 @@ Written by `python3 measure/checks.py --scripture`. Don't change it by hand.
 - Acts 2:23 (Hechos 2:23): A éste, entregado por determinado consejo y providencia de Dios, prendisteis y matasteis por manos de los inicuos, crucificándole;
 - Acts 8:26 (Hechos 8:26): Empero el ángel del Señor habló á Felipe, diciendo: Levántate y ve hacia el mediodía, al camino que desciende de Jerusalem á Gaza, el cual es desierto.
 - Acts 8:27 (Hechos 8:27): Entonces él se levantó, y fué: y he aquí un Etiope, eunuco, gobernador de Candace, reina de los Etiopes, el cual era puesto sobre todos sus tesoros, y había venido á adorar á Jerusalem,
-- Acts 8:28 (Hechos 8:28): Se volvía sentado en su carro, y leyendo el profeta Isaías.
-- Acts 8:29 (Hechos 8:29): Y el Espíritu dijo á Felipe: Llégate, y júntate á este carro.
 - Acts 8:36 (Hechos 8:36): Y yendo por el camino, llegaron á cierta agua; y dijo el eunuco: He aquí agua; ¿qué impide que yo sea bautizado?
 - Acts 8:37 (Hechos 8:37): Y Felipe dijo: Si crees de todo corazón, bien puedes. Y respondiendo, dijo: Creo que Jesucristo es el Hijo de Dios.
 - Acts 8:38 (Hechos 8:38): Y mandó parar el carro: y descendieron ambos al agua, Felipe y el eunuco; y bautizóle.
