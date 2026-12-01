@@ -118,7 +118,7 @@ A trainee's card is kept, since it is how the coach remembers his progress. What
 
 ## Server logs
 
-The Worker's logs are kept by Cloudflare (`observability` in `wrangler.jsonc`). Each turn logs who, which session, which models were called, the cost, and any error. It never logs what was said. Read them in the Cloudflare dashboard under Workers & Pages, `bootcamp-site`, Logs, or watch them live with `wrangler.cmd tail bootcamp-site`.
+The Worker's logs are kept by Cloudflare (`observability` in `wrangler.jsonc`). Each turn logs who, which session, which models were called, the cost, any error, and how long the trainee waited: `first_word_ms` until the first word could be spoken, `call_done_ms` until each model call was back, and `ms` until the turn was over. It never logs what was said. Read them in the Cloudflare dashboard under Workers & Pages, `bootcamp-site`, Logs, or watch them live with `wrangler.cmd tail bootcamp-site`.
 
 ## Check a change
 
