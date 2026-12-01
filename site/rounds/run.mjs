@@ -11,7 +11,7 @@
 // afterwards (rounds/testers/README.md).
 //
 // Who pays for what:
-//   - The site's own replies (coach, router, member) use SITE_TEST_ANTHROPIC_API_KEY, the
+//   - The site's own replies use SITE_TEST_ANTHROPIC_API_KEY, the
 //     author's personal key from its own secret, never the live site's secret. The copy's spending limits are all set to
 //     --cap, so the site itself refuses to spend past it.
 //   - The trainee and the grader run through Claude Code, on the author's subscription
@@ -135,8 +135,9 @@ async function run() {
     log(`Turn ${turns.length + 1}: ${status}`);
     turns.push({ status, sent, reply: body.reply ?? "", error: body.error ?? "", reason: body.reason ?? "" });
     report.transcript.push({ speaker: "trainee", text: sent });
-    // "route" says who answered: the coach, the member in a practice conversation, or a hint.
-    if (status === 200) report.transcript.push({ speaker: "site", text: body.reply ?? "", ...(body.route ? { route: body.route } : {}) });
+    // "round" marks a turn where a practice conversation began or ended; "in_round", one inside it.
+    if (status === 200)
+      report.transcript.push({ speaker: "site", text: body.reply ?? "", ...(body.round ? { round: body.round } : {}), ...(body.in_round ? { in_round: true } : {}) });
     else { failedTurn = `${status}: ${body.error ?? ""}`; report.transcript.push({ speaker: "site (refused)", text: body.error ?? "" }); }
   });
 
@@ -441,7 +442,7 @@ function timings() {
       if (at < 0) continue;
       try {
         const t = JSON.parse(line.slice(at));
-        report.timing.push({ route: t.route, thinking: t.thinking, first_word_ms: t.first_word_ms, ms: t.ms, cost_usd: t.cost_usd });
+        report.timing.push({ in_round: t.in_round, round: t.round, thinking: t.thinking, first_word_ms: t.first_word_ms, ms: t.ms, cost_usd: t.cost_usd });
       } catch { /* a line cut short; that turn's timing is left out */ }
     }
   };

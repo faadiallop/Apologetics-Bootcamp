@@ -7,13 +7,13 @@ A Cloudflare Worker that runs the boot camp skill, by voice only, for the owner 
 The Worker holds the Anthropic key. The browser never sees it. For each message it:
 
 1. checks who is asking (the owner's token, or an invite code that still stands), the pause switch and that person's spending limits (an invited person's; the owner has none), before anything is spent;
-2. decides who speaks:
-    - outside a practice round, the **coach** (Sonnet), with the whole skill and the group's materials;
-    - inside a round, a small **router** (Haiku) reads the round so far and chooses: the **member** (Haiku) answers, or the coach is called back for a hint or to close the round;
+2. asks the **coach**: one model (Sonnet), with the whole skill, the group's materials and the whole session so far. He answers every turn. He teaches, plays the member in a practice conversation, pauses with a hint, coaches the round and saves the card, as the skill has one coach do, and as it runs in Claude's own app. No other model speaks, so nothing is handed from one to another;
 3. sends the reply to the page as it is written, so the page speaks the first sentence while the rest is on its way (see below);
 4. records what each call cost, from the token counts the API reports, and saves the session and the trainee's card.
 
-**The reply is streamed.** A turn that begins is answered as a stream of events (`text/event-stream`). Each `say` event carries the next words of the reply; the page speaks each sentence as soon as it is whole. One `end` event closes the stream, with the whole reply, the session and the cost, or with the error and its `status`. In a round that is closing, the member's last line is sent, and spoken, while the coach writes what follows. A turn refused before anything is spent (not signed in, a limit reached, training paused) is still answered whole, as JSON with its status.
+**The reply is streamed.** A turn that begins is answered as a stream of events (`text/event-stream`). Each `say` event carries the next words of the reply; the page speaks each sentence as soon as it is whole. One `end` event closes the stream, with the whole reply, the session and the cost, or with the error and its `status`. A turn refused before anything is spent (not signed in, a limit reached, training paused) is still answered whole, as JSON with its status.
+
+**Where a practice conversation begins and ends** is marked by the coach with two tools (`start_round`, `end_round`), for the log and for a round's record only: the reply carries `in_round` and `round`. Who speaks never turns on the mark, so a coach who forgets it still carries the conversation. When he saves a card, the site gives it back to him with the trainee's next line, since only his spoken words are otherwise kept; a card cut off part-way is not saved, and he is told to save it again.
 
 The skill's files are bundled in when the Worker is built (`src/materials.ts`), so a change to the skill reaches the site at the next deploy. Each release deploys the site from `main` by itself (`.github/workflows/release.yml`), once the `release` environment holds a Cloudflare token; a deploy by hand, as below, still works. A group's fixed pieces are included only once its file is marked approved.
 
@@ -133,7 +133,7 @@ The Worker's logs are kept by Cloudflare (`observability` in `wrangler.jsonc`). 
 ## Check a change
 
 - `npm.cmd run typecheck`
-- `npm.cmd test` (limits, prices, invite codes, and who speaks when; no model is called)
+- `npm.cmd test` (limits, prices, invite codes, what is sent for the coach and what is kept of a turn; no model is called)
 - `npm.cmd run check-bundle` (builds the Worker without deploying it)
 - `cd rounds; node speaking.mjs` (the page's speaking of a streamed reply in a real browser, with a stand-in for its voice: the first sentence is spoken while the rest is arriving, and a reply cut short or broken off ends rightly; free)
 - `cd rounds; node listening.mjs` (the page's listening in a real browser, with stand-ins for its voice detector and the site's hearing: an answer said with pauses is sent whole, one his voice has finished is sent at once, and a piece said while another is being heard is not dropped; free)

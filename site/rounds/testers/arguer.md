@@ -1,6 +1,6 @@
 # Tester round: an experienced arguer with a set habit
 
-A Christian who has talked with members for years and knows the material, but answers every claim himself where the method would have him ask. The skill sends anyone who is not a beginner "straight into spoken practice conversations", names a hard tactic as one "he missed at least half the times", and warns that "too many hints break the conversation and discourage him". The measure's live rounds describe such a trainee (Daniel, Silas), but they have never been run, and they do not train on the site, where a router and a second model share the coach's work. This round is the first to train as him there, through a first conversation and into a drill, where the counts, the hints and the member's voice either hold together or do not.
+A Christian who has talked with members for years and knows the material, but answers every claim himself where the method would have him ask. The skill sends anyone who is not a beginner "straight into spoken practice conversations", names a hard tactic as one "he missed at least half the times", and warns that "too many hints break the conversation and discourage him". The measure's live rounds describe such a trainee (Daniel, Silas), but they have never been run, and they do not train on the site. This round is the first to train as him there, through a first conversation and into a drill, where the counts, the hints and the member's voice either hold together or do not.
 
 **Group:** `islam`
 **Most trainee turns:** 30
