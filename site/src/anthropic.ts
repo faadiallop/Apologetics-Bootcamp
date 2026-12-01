@@ -65,19 +65,28 @@ export const COACH_MAX_TOKENS = 16000;
 // Writing them for an hour costs 2x the input price, not 1.25x, and is paid about once a sitting.
 const cachedForAnHour = (text: string) => ({ type: "text" as const, text, cache_control: { type: "ephemeral" as const, ttl: "1h" as const } });
 
+/**
+ * How the coach thinks before he speaks. "adaptive" is the model's own way: it thinks first, which
+ * on the live site was about four seconds of silence before his first word. "between_tools" has him
+ * answer at once and think only between tool calls; Anthropic measured first words at 0.5 seconds
+ * with it, and answers right less often. Set by COACH_THINKING in wrangler.jsonc.
+ */
+export type CoachThinking = "adaptive" | "between_tools";
+
 /** What is sent for the coach with every call, apart from the conversation. The tests send the same. */
-export function coachRequest(groupId: string) {
+export function coachRequest(groupId: string, coachThinking: CoachThinking = "adaptive") {
   const [shared, own] = coachSystem(groupId);
   return {
     model: COACH_MODEL,
     max_tokens: COACH_MAX_TOKENS,
     output_config: { effort: "low" as const },
+    thinking: { type: coachThinking },
     system: [cachedForAnHour(shared), cachedForAnHour(own)],
     tools: TOOLS,
   };
 }
 
-export function makeModels(apiKey: string, groupId: string, record: Record): Models {
+export function makeModels(apiKey: string, groupId: string, record: Record, coachThinking: CoachThinking = "adaptive"): Models {
   const client = new Anthropic({ apiKey });
 
   return {
@@ -92,7 +101,7 @@ export function makeModels(apiKey: string, groupId: string, record: Record): Mod
         // retried on another, dearer one, so every call costs what pricing.ts expects.
         // Streamed, so his words can be spoken as they are written, not once the whole reply is back.
         const stream = client.messages.stream({
-          ...coachRequest(groupId),
+          ...coachRequest(groupId, coachThinking),
           // The conversation so far is cached as well, for five minutes, up to its last message, so each
           // turn pays full price only for what is new. (A one-hour entry must come before a five-minute one.)
           cache_control: { type: "ephemeral" },

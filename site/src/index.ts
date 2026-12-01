@@ -109,7 +109,7 @@ async function spendSoFar(env: Env, user: string, now: Date, sessionTurns: numbe
        COALESCE(SUM(CASE WHEN user_id = ?1 THEN cost_micros END), 0) AS userMonth,
        COALESCE(SUM(CASE WHEN day = ?2 AND user_id != ?5 THEN cost_micros END), 0) AS siteDay,
        COALESCE(SUM(CASE WHEN user_id != ?5 THEN cost_micros END), 0) AS siteMonth,
-       COUNT(DISTINCT CASE WHEN user_id = ?1 AND at > ?4 THEN at END) AS turnsLastMinute
+       COUNT(DISTINCT CASE WHEN user_id = ?1 AND role = 'coach' AND at > ?4 THEN at END) AS turnsLastMinute
      FROM usage WHERE day >= ?3`,
   )
     .bind(user, today, today.slice(0, 8) + "01", now.getTime() - 60_000, OWNER)
@@ -203,8 +203,11 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
   const began = now.getTime();
   let firstWordMs: number | null = null;
   const used: { role: string; model: string; usage: Usage; cost: number; doneMs: number }[] = [];
-  const models = makeModels(env.ANTHROPIC_API_KEY, group, (role, model, usage) =>
-    used.push({ role, model, usage, cost: costMicros(model, usage), doneMs: Date.now() - began }),
+  const models = makeModels(
+    env.ANTHROPIC_API_KEY,
+    group,
+    (role, model, usage) => used.push({ role, model, usage, cost: costMicros(model, usage), doneMs: Date.now() - began }),
+    env.COACH_THINKING === "between_tools" ? "between_tools" : "adaptive",
   );
 
   const { readable, writable } = new TransformStream<Uint8Array, Uint8Array>();
@@ -264,6 +267,7 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
       round: result?.round,
       cut_off: result?.cutOff,
       calls: used.map((u) => u.role + ":" + u.model),
+      thinking: env.COACH_THINKING === "between_tools" ? "between_tools" : "adaptive",
       first_word_ms: firstWordMs,
       call_done_ms: used.map((u) => u.doneMs),
       ms: Date.now() - began,
