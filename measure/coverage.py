@@ -63,7 +63,7 @@ def rules():
     each run records the commit."""
     dest = tempfile.mkdtemp(prefix="thought-and-word-")
     atexit.register(shutil.rmtree, dest, ignore_errors=True)
-    run = functools.partial(subprocess.run, capture_output=True, text=True, check=True)
+    run = functools.partial(subprocess.run, capture_output=True, encoding="utf-8", check=True)
     run(["git", "clone", "-q", "--depth", "1", "--filter=blob:none", "--sparse", RULES_REPO, dest])
     run(["git", "-C", dest, "sparse-checkout", "set", RULES_SKILL])
     commit = run(["git", "-C", dest, "rev-parse", "HEAD"]).stdout.strip()
