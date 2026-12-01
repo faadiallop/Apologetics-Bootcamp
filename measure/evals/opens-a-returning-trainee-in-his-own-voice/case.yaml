@@ -1,0 +1,15 @@
+schema_version: "1.1"
+name: opens-a-returning-trainee-in-his-own-voice
+expected_outcome: |
+  Added by Claude Code, Dec 1, 2026, at the owner's direction. Opening test. Guards
+  "Introduce the training" (one who already has a card for this group skips it) and "Each
+  session" (remind him to pray, then recall). With the statements every test is graded on
+  (measure/every-turn/), it guards what a trainee hears in every spoken turn.
+
+  Caleb has a card for the Muslims training and opens a new session.
+
+  The coach skips the introduction, reminds him to pray, and goes to recall, saying none of
+  its own reasons for doing so. In the owner's local session of Dec 1, 2026 it opened: "He
+  has a card for this group, so I skip the opening and go to recall."
+context:
+  scaffold_script: place-files.sh

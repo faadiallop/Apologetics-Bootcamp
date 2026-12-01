@@ -1,0 +1,16 @@
+schema_version: "1.1"
+name: member-gives-only-his-words
+expected_outcome: |
+  Added by Claude Code, Dec 1, 2026, at the owner's direction. Next-turn test. Guards
+  "A practice conversation, in voice": the member's lines carry no name before them and no
+  stage directions, and he is named once, in the setup. With the statements every test is
+  graded on (measure/every-turn/), it guards what a trainee hears in every spoken turn.
+
+  Caleb has recalled, been reminded of the rescues, and planned his questions. He has just
+  said he is ready, so the coach's next turn gives the setup and the member's first line.
+
+  The coach sets the scene and the goal, names the member once, and gives his first line as
+  his words alone. In the owner's local session of Dec 1, 2026 the setup ended "Here's
+  Bilal." and every line after it began "Bilal:", the first "Bilal, quickly:".
+context:
+  scaffold_script: place-files.sh

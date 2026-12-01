@@ -4,7 +4,8 @@
 // its page, signs in with a fresh invite code, picks a group, and trains. Only the microphone
 // and the voice are stood in for: what the trainee "says" comes from a Claude Code agent
 // playing him, and what the coach "says" is captured instead of played. A second agent then
-// grades the transcript against the round's statements.
+// grades the transcript against the round's statements, and those every conversation test is
+// graded on (measure/every-turn/).
 //
 // A tester's round (rounds/testers/) has questions in place of statements. Its session is not
 // graded here: the trainee is asked the questions once it is over, and the report is read
@@ -38,7 +39,7 @@ import { join, resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { randomBytes } from "node:crypto";
 import { chromium } from "playwright";
-import { parseRound, roundProblems } from "./round-file.mjs";
+import { everyTurnStatements, parseRound, roundProblems } from "./round-file.mjs";
 import { claudeCommand } from "./claude-cli.mjs";
 import { practiceChecks, turnLogReader, waits } from "./turn-log.mjs";
 import { heardLines } from "./heard.mjs";
@@ -259,7 +260,7 @@ async function run() {
   if (round.statements.length) {
     // ---- what the grader judges
     log("Grading");
-    report.graded = await grade(round.statements, report.transcript);
+    report.graded = await grade([...round.statements, ...everyTurnStatements()], report.transcript);
   }
   if (round.questions.length) {
     // ---- what the trainee says of it afterwards

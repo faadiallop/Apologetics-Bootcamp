@@ -85,6 +85,15 @@ HARNESS = (
     "his card, end your reply with the whole new contents of training-log.md between the lines "
     "<training-log> and </training-log>; say nothing after them.")
 
+# Statements every conversation test is graded on, beside its own: what a trainee hears in any
+# spoken turn (no labels, directions or read-out instructions; member's lines that fit the scene).
+# The API way grades them in the same one request as a test's own, for a few hundred tokens. Claude
+# Code's runner is not given them: it grades each statement three times from the run's whole trace,
+# about $0.50 a statement a run, so three more on every test would add about $90 to a full run and
+# take a release's measure past its cap, which stops the release. The site rounds are graded on them
+# too (site/rounds/run.mjs), and a release runs one.
+EVERY_TURN = "measure/every-turn"
+
 GRADER_SYSTEM = (
     "You grade one answer from a coach in a test of a training skill. You are given what the trainee "
     "asked, the files the coach was given, the coach's answer as it would be spoken, and the training log "
@@ -155,9 +164,13 @@ def coach_user(name, rev):
 
 
 def statements(name, rev):
-    base = f"{coverage.EVALS}/{name}/graders/"
-    paths = sorted(coverage.git("ls-tree", "-r", "--name-only", rev, base).split())
-    return {os.path.splitext(p[len(base):])[0]: strip_front(coverage.read(p, rev)) for p in paths}
+    """A test's own statements, then those every test is graded on (EVERY_TURN)."""
+    out = {}
+    for base, prefix in ((f"{coverage.EVALS}/{name}/graders/", ""), (EVERY_TURN + "/", "every-turn-")):
+        paths = sorted(coverage.git("ls-tree", "-r", "--name-only", rev, base).split())
+        out.update({prefix + os.path.splitext(p[len(base):])[0]: strip_front(coverage.read(p, rev))
+                    for p in paths if p.endswith(".md")})
+    return out
 
 
 def coach_parts(coach):
