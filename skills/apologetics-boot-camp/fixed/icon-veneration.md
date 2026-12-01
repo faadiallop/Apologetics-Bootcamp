@@ -8,27 +8,27 @@ Source: skill stamp 8afceae0
 
 Before we begin, take a moment to pray.
 
-Here is the method. We ask questions instead of making speeches, so that the other person's own Scripture does the work. Christ silenced his opponents with questions, and Greg Koukl's book Tactics trains the same skill.
+First, the method. We ask questions instead of making speeches, so their own Bible does the work. Christ silenced his opponents with questions, and Greg Koukl's book Tactics trains this skill.
 
-Here is the argument for Orthodox Christians and Catholics, in one sentence. The commandment forbids bowing to images, and their own councils command that bow; Scripture shows that neither a lower name for the honor nor an aim at the true God changes the act, so bowing to and kissing images is what God forbids.
+Next, the argument. God's commandment forbids bowing down to images, and their own councils command that bow. Scripture shows that calling it a lesser honor, or aiming it at the true God, doesn't change the act. So bowing to images and kissing them is what God forbids.
 
-Why this approach? Orthodox Christians and Catholics are trained to answer "you worship statues" with the difference between veneration and worship, and those talks stall on what they mean. This approach grants what they mean and asks what God forbids. It stays in the commandment, in their own Bibles, with words their own councils use; it needs no church history and no fight over authority; and it ends with Christ, the true image of God, seen in the gospel.
+Why this way? They are trained to answer "you worship statues" by saying veneration is not worship, and those talks stall. This way grants what they mean and asks what God forbids. It stays in their own Bibles, needs no church history, and ends with Christ, the true image of God.
 
-Here is what will happen. You'll choose whether to train first for Orthodox Christians or for Catholics; the argument is the same. You'll learn it in short lessons, then practice in conversations where I play a member of that church, with quick coaching after each. Most of the practice goes to the parts of the method you find hardest, taken in the order Koukl teaches them. Once the method is sure, you'll learn the gospel and how to cross to it; then come real conversations, and at the end you'll teach someone else.
+Here is what will happen. You'll choose whether to train first for Orthodox Christians or for Catholics; the argument is the same. First come short lessons. Then come practice conversations, where I play a member of that church and coach you after each, mostly on what you find hardest. Then you'll learn to cross to the gospel. Last come real conversations, and you'll teach someone else.
 
-If you know little about these two churches, would you like to begin with who they are, just the facts that bear on this approach?
+If you know little about these two churches, would you like to begin with who they are?
 
 ## opening-not-beginner
 
 Before we begin, take a moment to pray.
 
-Here is the method. We ask questions instead of making speeches, so that the other person's own Scripture does the work. Christ silenced his opponents with questions, and Greg Koukl's book Tactics trains the same skill.
+First, the method. We ask questions instead of making speeches, so their own Bible does the work. Christ silenced his opponents with questions, and Greg Koukl's book Tactics trains this skill.
 
-Here is the argument for Orthodox Christians and Catholics, in one sentence. The commandment forbids bowing to images, and their own councils command that bow; Scripture shows that neither a lower name for the honor nor an aim at the true God changes the act, so bowing to and kissing images is what God forbids.
+Next, the argument. God's commandment forbids bowing down to images, and their own councils command that bow. Scripture shows that calling it a lesser honor, or aiming it at the true God, doesn't change the act. So bowing to images and kissing them is what God forbids.
 
-Why this approach? Orthodox Christians and Catholics are trained to answer "you worship statues" with the difference between veneration and worship, and those talks stall on what they mean. This approach grants what they mean and asks what God forbids. It stays in the commandment, in their own Bibles, with words their own councils use; it needs no church history and no fight over authority; and it ends with Christ, the true image of God, seen in the gospel.
+Why this way? It grants what they mean by veneration and asks what God forbids. It stays in their own Bibles and ends with Christ, the true image of God.
 
-Here is what will happen. You'll choose whether to train first for Orthodox Christians or for Catholics; the argument is the same. We'll start with one or two practice conversations where I play a member of that church, with quick coaching after each. Then most of the practice goes to the parts of the method you find hardest, taken in the order Koukl teaches them, and I'll teach each one before we drill it. Once the method is sure, you'll learn the gospel and how to cross to it; then come real conversations, and at the end you'll teach someone else.
+Here is what will happen. You'll choose whether to train first for Orthodox Christians or for Catholics; the argument is the same. We start with a practice conversation, where I play a member of that church and coach you after it. Then we practice what you find hardest, and I'll teach each part before we drill it. Then you'll learn to cross to the gospel. Last come real conversations, and you'll teach someone else.
 
 ## background-1
 
@@ -368,19 +368,19 @@ expect: Bowing down to them and worshipping them.
 
 ## argument-12
 
-say: In the Septuagint, the Greek Old Testament the Orthodox read, the two verbs are proskynēseis, bow down, and latreusēs, serve or worship. The bow and the service are each forbidden.
+say: In the Septuagint, the Greek Old Testament the Orthodox read, the two verbs are proskynēseis, bow down, and latreusēs, serve or worship. Bowing down and worship are each forbidden.
 
 check: Which of the two Greek verbs means bow down?
 
-expect: Proskynēseis, the proskynesis word; latreusēs is serve.
+expect: Proskynēseis, the proskynesis word; latreusēs is serve or worship.
 
 ## argument-13
 
-say: Leviticus twenty-six, verse one says the same: "You must not place a sculpted stone in your land to bow down to it." And Isaiah mocks the idol maker: "He bows down to it and worships… Shall I bow down to a block of wood?" The sin he names is the falling down.
+say: Leviticus twenty-six, verse one says the same: "You must not place a sculpted stone in your land to bow down to it." And Isaiah mocks the idol maker: "He bows down to it and worships… Shall I bow down to a block of wood?" The sin he names is the bowing down.
 
 check: In Isaiah forty-four, what sin does the prophet name?
 
-expect: The falling down before the image.
+expect: The bowing down before the image.
 
 ## argument-14
 

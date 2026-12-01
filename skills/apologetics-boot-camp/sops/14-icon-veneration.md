@@ -94,9 +94,9 @@ The argument has three premises. The second is the hinge: it tests their distinc
 
 #### Premise 1: The commandment forbids the bow itself, not only the worship of the heart
 
-- "You shall not make for yourself an idol in the form of anything in the heavens above, on the earth below… You shall not bow down to them or worship them" (Ex. 20:4–5). The Septuagint has two verbs: *proskynēseis* (bow down) and *latreusēs* (serve). The bow and the service are each forbidden.
+- "You shall not make for yourself an idol in the form of anything in the heavens above, on the earth below… You shall not bow down to them or worship them" (Ex. 20:4–5). The Septuagint has two verbs: *proskynēseis* (bow down) and *latreusēs* (serve or worship). Bowing down and worship are each forbidden.
 - "You must not place a sculpted stone in your land to bow down to it" (Lev. 26:1).
-- Isaiah mocks the idol maker: "He bows down to it and worships… Shall I bow down to a block of wood?" (Isa. 44:17, 19). The sin he names is the falling down.
+- Isaiah mocks the idol maker: "He bows down to it and worships… Shall I bow down to a block of wood?" (Isa. 44:17, 19). The sin he names is the bowing down.
 - After the incarnation the charge is the same: men "did not repent of the works of their hands. They did not stop worshiping demons and idols" (Rev. 9:20), where "worship" is *proskyneō*.
 
 #### Premise 2 (the hinge): Calling it veneration (dulia) instead of worship (latria) does not change the act

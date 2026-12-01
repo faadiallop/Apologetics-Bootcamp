@@ -8,27 +8,27 @@ Source: skill stamp 8afceae0
 
 Before we begin, take a moment to pray.
 
-Here is the method. We ask questions instead of making speeches, so the other person's own scripture does the work. Christ silenced his opponents with questions, and Greg Koukl's book Tactics trains the same skill.
+First, the method. We ask questions instead of making speeches, so their own Bible does the work. Christ silenced his opponents with questions, and Greg Koukl's book Tactics trains this skill.
 
-Here is the argument in one sentence. Jesus says no one has life without eating his flesh and drinking his blood, and he told all his disciples to eat and drink; yet the Watchtower tells almost every Jehovah's Witness not to, so it keeps millions from what Christ says they need for life.
+Next, the argument. Jesus says no one has life unless they eat his flesh and drink his blood. He told all his disciples to eat and drink. Yet the Watchtower tells almost every Jehovah's Witness not to. So it keeps millions from what Christ says they need for life.
 
-Why this approach? Jehovah's Witnesses are well trained to answer the usual debates, such as the Trinity, the divine name and the 144,000, and those talks often end in a standoff over translation. This approach stays with Jesus' own words, in their own New World Translation, about something every Jehovah's Witness has seen: the yearly Memorial, where nearly everyone passes the bread and wine on. It needs no Greek and no church history, it does not attack their leaders, and it ends in Christ's invitation to come and eat.
+Why this way? Debates like the Trinity often end in a standoff over translation. This way stays with Jesus' own words, in their own New World Translation, about something they have all seen: the yearly Memorial, where nearly everyone passes the bread and wine on. And it ends in Christ's invitation to come and eat.
 
-Here is what will happen. First come short lessons, each checked with one question. Then come practice conversations in which I play a Jehovah's Witness, with quick coaching after each, and most of the practice goes to the parts of the method you find hardest, taken in the order Koukl teaches them. Once the method is sure, you'll learn the gospel and how to cross to it; then come real conversations, and at the end you teach someone else.
+Here is what will happen. First come short lessons. Then come practice conversations, where I play a Jehovah's Witness and coach you after each, mostly on what you find hardest. Then you'll learn to cross to the gospel. Last come real conversations, and you'll teach someone else.
 
-Would you like to begin with some background on who Jehovah's Witnesses are, just what bears on this approach?
+Would you like to begin with some background on who Jehovah's Witnesses are?
 
 ## opening-not-beginner
 
 Before we begin, take a moment to pray.
 
-Here is the method. We ask questions instead of making speeches, so the other person's own scripture does the work. Christ silenced his opponents with questions, and Greg Koukl's book Tactics trains the same skill.
+First, the method. We ask questions instead of making speeches, so their own Bible does the work. Christ silenced his opponents with questions, and Greg Koukl's book Tactics trains this skill.
 
-Here is the argument in one sentence. Jesus says no one has life without eating his flesh and drinking his blood, and he told all his disciples to eat and drink; yet the Watchtower tells almost every Jehovah's Witness not to, so it keeps millions from what Christ says they need for life.
+Next, the argument. Jesus says no one has life unless they eat his flesh and drink his blood. He told all his disciples to eat and drink. Yet the Watchtower tells almost every Jehovah's Witness not to. So it keeps millions from what Christ says they need for life.
 
-Why this approach? Jehovah's Witnesses are well trained to answer the usual debates, such as the Trinity, the divine name and the 144,000, and those talks often end in a standoff over translation. This approach stays with Jesus' own words, in their own New World Translation, about the yearly Memorial, where nearly everyone passes the bread and wine on. It needs no Greek and no church history, and it ends in Christ's invitation to come and eat.
+Why this way? It avoids the standoff over translation. It stays with Jesus' own words, in their own Bible, and ends in his invitation to come and eat.
 
-Here is what will happen. We start with a practice conversation in which I play a Jehovah's Witness, with quick coaching after it, and then spend the practice on the parts of the method you find hardest, in the order Koukl teaches them. Once the method is sure, we turn to the gospel and how to cross to it; then come real conversations, and at the end you teach someone else.
+Here is what will happen. We start with a practice conversation, where I play a Jehovah's Witness and coach you after it. Then we practice what you find hardest, and I'll teach each part before we drill it. Then you'll learn to cross to the gospel. Last come real conversations, and you'll teach someone else.
 
 ## background-1
 

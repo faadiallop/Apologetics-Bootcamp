@@ -7,6 +7,7 @@ and files. Where the coach would save a card, it returns the whole new training 
 Opus then grades each statement. Both steps go through the Batch API at half price.
 
   python3 measure/run_tests.py run    --rev REV [--tests a,b] [--coaches sonnet,sonnet] --out F --cap USD
+                                      (a coach may name its effort, as in haiku:medium; without one, the site's)
   python3 measure/run_tests.py screen --rev REV --baseline F [--tests a,b] --out F --cap USD
   python3 measure/run_tests.py show   F
   python3 measure/run_tests.py verdict F
@@ -24,17 +25,24 @@ stopped partway. Needs ANTHROPIC_API_KEY and the anthropic package.
 This run does not test fetching from GitHub or saving with tools; a release still runs
 the measure as its README describes, for that.
 
+Either way the coach has the thought-and-word rules, as a live coach has them: the API way
+gives their index in the system prompt, as the site does; the Claude Code way installs the
+whole rules skill beside the boot camp skill. Both take them from foundations' main as it
+stands when the run starts, and the saved run names that commit ("rules").
+
 With --engine claude-code, the tests run through Claude Code's own runner
 (`claude plugin eval`) instead, on whatever Claude credential the machine has: in CI,
 the author's subscription token. The coach then reads and writes the test's files with
 tools, as in a real session, and Opus grades each statement three times. It costs more
 of the plan's usage than the API way costs in money, and the Batch API is not used.
---root names the plugin to test (by default, this repo). Its --max-cost-usd ceiling is
+--root names the plugin to test (by default, this repo); the run tests a copy of its
+.claude-plugin/, skills/ and measure/evals/ with the rules skill added. Its --max-cost-usd ceiling is
 checked only before a run starts, so a run can overrun it, and the runs after it are then
 not done. Each run not done is kept as a row marked "not run", and a statement judged on
 fewer runs than its test was given comes out "incomplete", never pass or fail.
 """
 import argparse
+import atexit
 import json
 import os
 import re
@@ -48,18 +56,21 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import coverage  # noqa: E402  (git access, the tests, and each test's group)
 
-MODELS = {"sonnet": "claude-sonnet-5-5", "opus": "claude-opus-5-5"}
+MODELS = {"sonnet": "claude-sonnet-5-5", "opus": "claude-opus-5-5", "haiku": "claude-haiku-5-5"}
 GRADER = "claude-opus-5-5"
 # US dollars per million tokens, list prices (Nov 2026); the Batch API charges half.
 PRICES = {
     "claude-sonnet-5-5": {"input": 2.0, "output": 10.0, "cache_read": 0.10, "cache_write": 2.5},
     "claude-opus-5-5": {"input": 4.0, "output": 20.0, "cache_read": 0.20, "cache_write": 5.0},
+    # For prompts up to 100,000 tokens, which a test's prompt stays under.
+    "claude-haiku-5-5": {"input": 0.10, "output": 0.50, "cache_read": 0.01, "cache_write": 0.125},
 }
 BATCH = 0.5
 CHARS_PER_TOKEN = 3.0  # on the low side, so estimates err high
 COACH_MAX_TOKENS = 6000
 GRADER_MAX_TOKENS = 3000
-COACH_EFFORT = "low"   # as the site's coach (site/src/anthropic.ts)
+COACH_EFFORT = "low"   # as the site's coach (site/src/anthropic.ts), unless the coach is named with one
+EFFORTS = ("low", "medium", "high", "xhigh", "max")
 GRADER_EFFORT = "high"
 
 # With --engine claude-code, a run whose test has no recorded cost is estimated at this. In the
@@ -147,10 +158,19 @@ def statements(name, rev):
     return {os.path.splitext(p[len(base):])[0]: strip_front(coverage.read(p, rev)) for p in paths}
 
 
-def coach_request(cid, name, rev, model):
+def coach_spec(coach):
+    """A coach is a model's short name, or the name and an effort: "sonnet", "haiku:medium"."""
+    model, _, effort = coach.partition(":")
+    if model not in MODELS or (effort and effort not in EFFORTS):
+        sys.exit(f"unknown coach {coach!r}: use {', '.join(MODELS)}, with an effort if wanted, as in haiku:medium")
+    return model, effort or COACH_EFFORT
+
+
+def coach_request(cid, name, rev, coach):
+    model, effort = coach_spec(coach)
     return {"custom_id": cid, "params": {
         "model": MODELS[model], "max_tokens": COACH_MAX_TOKENS,
-        "output_config": {"effort": COACH_EFFORT},
+        "output_config": {"effort": effort},
         "system": coach_system(rev, test_group(name, rev)),
         "messages": [{"role": "user", "content": coach_user(name, rev)}]}}
 
@@ -285,6 +305,15 @@ def keep_run(tmp, label, test, model):
     shutil.copytree(tmp, dest)
 
 
+def plugin_with_rules(root, dest):
+    """Copy the plugin at root into dest, with the thought-and-word-rules skill installed beside
+    the boot camp skill, so the coach has it among its skills as a live coach does."""
+    for part in (".claude-plugin", "skills", coverage.EVALS):
+        shutil.copytree(os.path.join(root, part), os.path.join(dest, part))
+    shutil.copytree(coverage.rules()[1], os.path.join(dest, "skills", "thought-and-word-rules"))
+    return dest
+
+
 def recorded_costs(path):
     """{(test, coach model): the mean cost of one run} from a stored run's file, or {} without one."""
     if not path:
@@ -324,6 +353,9 @@ def estimate_claude_code(plan, cap, costs, label):
 
 def run_claude_code(root, plan, cap, label):
     """The same as run(), through `claude plugin eval`. plan: [(test, coach model)]."""
+    copy = tempfile.mkdtemp(prefix="under-test-")
+    atexit.register(shutil.rmtree, copy, ignore_errors=True)
+    plugin = plugin_with_rules(root, copy)
     counts = {}
     for test, model in plan:
         counts[(test, model)] = counts.get((test, model), 0) + 1
@@ -336,14 +368,14 @@ def run_claude_code(root, plan, cap, label):
             continue
         with tempfile.TemporaryDirectory() as tmp:
             out = os.path.join(tmp, "result.json")
-            cmd = ["claude", "plugin", "eval", root, "--eval-dir", coverage.EVALS, "--case", test,
+            cmd = ["claude", "plugin", "eval", plugin, "--eval-dir", coverage.EVALS, "--case", test,
                    "--trust-plugin", "--no-publish", "--ablation", "none", "--scaffold",
-                   "--allow-tools", "Write", "Edit", "--model", model, "--judge-model", "opus",
+                   "--allow-tools", "Write", "Edit", "--model", coach_spec(model)[0], "--judge-model", "opus",
                    "--runs", str(runs), "--threshold", "0", "--max-cost-usd", f"{left:.2f}",
                    "--output-dir", os.path.join(tmp, "out"), "--report", os.path.join(tmp, "report.html"),
                    "--json", out]
             print(f"{label}: {test}, {runs} run(s) with {model}", flush=True)
-            subprocess.run(cmd, cwd=root, check=False)
+            subprocess.run(cmd, cwd=plugin, check=False)
             keep_run(tmp, label, test, model)
             if not os.path.exists(out):
                 results += [{"test": test, "coach": model, "verdicts": {}, "cost": 0.0, "error": "no result"}
@@ -394,7 +426,8 @@ def verdicts(results):
 
 
 def save(path, rev, kind, results):
-    data = {"rev": coverage.git("rev-parse", rev).strip(), "kind": kind, "results": results,
+    data = {"rev": coverage.git("rev-parse", rev).strip(), "rules": coverage.rules()[0],
+            "kind": kind, "results": results,
             "verdicts": verdicts(results), "cost": round(sum(r["cost"] for r in results), 4)}
     with open(path, "w", encoding="utf-8") as f:
         json.dump(data, f, indent=1, ensure_ascii=False)
@@ -402,7 +435,8 @@ def save(path, rev, kind, results):
 
 
 def show(data):
-    print(f"{data['kind']} of {data['rev'][:8]}: ${data['cost']:.2f}")
+    rules = f", rules at foundations {data['rules'][:8]}" if data.get("rules") else ""
+    print(f"{data['kind']} of {data['rev'][:8]}{rules}: ${data['cost']:.2f}")
     by_model = {}
     for row in data["results"]:
         passed = sum(v["passes"] for v in row["verdicts"].values())
@@ -423,6 +457,9 @@ def show(data):
 # ---------------------------------------------------------------- main
 
 def main():
+    # Print UTF-8 whatever the machine's code page (cp1252 on Windows), since the text is not all English.
+    sys.stdout.reconfigure(encoding="utf-8")
+    sys.stderr.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     sub = parser.add_subparsers(dest="cmd", required=True)
     for cmd in ("run", "screen"):
@@ -478,6 +515,8 @@ def main():
 
     if args.cmd == "run":
         plan = [(t, m) for t in tests for m in args.coaches.split(",")]
+        for _, coach in plan:
+            coach_spec(coach)
         results = go(plan, args.cap, args.dry_run, "full run")
         if results is not None:
             show(save(args.out, args.rev, "full run", results))

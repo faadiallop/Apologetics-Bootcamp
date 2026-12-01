@@ -8,7 +8,8 @@ tiers and the checks are those of measure/PLAN.md, sections 2 and 3B. A model
 never decides a tier here: only the files and lines a change touches.
 
 Build step 2 runs this beside the author, to see whether it sorts as he would.
-It only reports, and always exits 0, so it never blocks a merge yet.
+It only reports, and exits 0, so it never blocks a merge yet. It exits 1 only when
+measure/checks.py gives no report on either commit, since nothing can then be compared.
 Standard library only.
 """
 import argparse
@@ -94,7 +95,7 @@ def is_revert(base, head):
         if not diff.strip():
             return None
         out = subprocess.run(["git", "patch-id", "--stable"], cwd=ROOT, input=diff,
-                             capture_output=True, text=True).stdout.split()
+                             capture_output=True, encoding="utf-8").stdout.split()
         return out[0] if out else None
     want = patch_id(git("diff", base, head))
     if not want:
@@ -269,13 +270,35 @@ def script_report(rev, bible):
     with tempfile.TemporaryDirectory() as tmp:
         git("worktree", "add", "--detach", "-q", tmp, rev)
         try:
-            args = [sys.executable, os.path.join(tmp, "measure", "checks.py"), "--json"]
-            if bible and os.path.exists(bible):
+            checks = os.path.join(tmp, "measure", "checks.py")
+            args = [sys.executable, checks, "--json"]
+            # A commit from before the move to the BSB has no --bible option; it fetches its own text.
+            with open(checks, encoding="utf-8") as f:
+                takes_bible = '"--bible"' in f.read()
+            if takes_bible and bible and os.path.exists(bible):
                 args += ["--bible", bible]
-            out = subprocess.run(args, cwd=tmp, capture_output=True, text=True).stdout
+            # An older checks.py may not set its own output to UTF-8, so the child is told to.
+            env = {**os.environ, "PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8"}
+            run = subprocess.run(args, cwd=tmp, capture_output=True, encoding="utf-8", env=env)
         finally:
             git("worktree", "remove", "--force", tmp)
-    rows = json.loads(out) if out.strip() else []
+    return parse_report(rev, run)
+
+
+class ScriptChecksFailed(Exception):
+    """checks.py did not give a report, so before and after cannot be compared."""
+
+
+def parse_report(rev, run):
+    """The rows of one checks.py --json run. It exits 1 when a check fails, so its output decides."""
+    try:
+        rows = json.loads(run.stdout) if run.returncode in (0, 1) else None
+    except json.JSONDecodeError:
+        rows = None
+    if not isinstance(rows, list):
+        why = (run.stderr.strip().splitlines() or ["no output"])[-1]
+        raise ScriptChecksFailed(f"measure/checks.py --json on {rev[:8]} gave no report "
+                                 f"(exit {run.returncode}): {why}")
     found = set()
     for r in rows:
         if r["check"] == "saved-skills":
@@ -302,6 +325,9 @@ def check_scripts(base, head, holds):
 # ---------------------------------------------------------------- main
 
 def main():
+    # Print UTF-8 whatever the machine's code page (cp1252 on Windows), since the text is not all English.
+    sys.stdout.reconfigure(encoding="utf-8")
+    sys.stderr.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("base")
     parser.add_argument("head", nargs="?", default="HEAD")
@@ -328,7 +354,11 @@ def main():
     check_added(base, head, files, holds)
     check_test_layout(head, files, holds)
     if not args.no_script_checks:
-        check_scripts(base, head, holds)
+        try:
+            check_scripts(base, head, holds)
+        except ScriptChecksFailed as e:
+            print(f"gate.py: {e}", file=sys.stderr)
+            return 1
 
     verdict = {
         "tier": tier,

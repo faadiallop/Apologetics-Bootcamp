@@ -13,9 +13,12 @@ function fake(script: { coach?: CoachReply[]; router?: string[]; member?: (strin
     return value;
   };
   const models: Models = {
-    async coach(messages) {
+    async coach(messages, say) {
       calls.push({ who: "coach", messages: JSON.parse(JSON.stringify(messages)) });
-      return next(script.coach, "coach");
+      const reply = next(script.coach, "coach");
+      // As the real coach does, hand his words over a few at a time while they are written.
+      for (const word of reply.text.match(/\s*\S+/g) ?? []) say?.(word);
+      return reply;
     },
     async router(round) {
       calls.push({ who: "router", round });
@@ -227,11 +230,78 @@ describe("a session", () => {
   });
 });
 
+describe("the words handed over to be spoken while a turn is answered", () => {
+  // The page speaks the pieces as they come and never sees the reply whole first, so the pieces
+  // must come to the same words as the reply.
+  const words = (text: string) => text.replace(/\s+/g, " ").trim();
+  async function heard(session: ReturnType<typeof newSession>, text: string, script: Parameters<typeof fake>[0]) {
+    const { models, calls } = fake(script);
+    const pieces: { text: string; callsSoFar: number }[] = [];
+    const result = await takeTurn(session, text, models, null, (piece) => pieces.push({ text: piece, callsSoFar: calls.length }));
+    return { result, pieces, said: words(pieces.map((p) => p.text).join("")) };
+  }
+  const inRound = async () => {
+    const session = newSession(null, "2026-11-27");
+    await heard(session, "Ready.", { coach: [{ text: "", startRound: "Setup." }], member: ["The Bible was changed."] });
+    return session;
+  };
+
+  it("are the coach's reply, in more than one piece", async () => {
+    const { result, pieces, said } = await heard(newSession(null, "2026-11-27"), "Hello.", {
+      coach: [{ text: "Welcome. Which group shall we train for?" }],
+    });
+    expect(said).toBe(words(result.reply));
+    expect(pieces.length).toBeGreaterThan(1);
+  });
+
+  it("are the coach's words, the setup and the member's opening when a round starts", async () => {
+    const { result, said } = await heard(newSession(null, "2026-11-27"), "Ready.", {
+      coach: [{ text: "Good. Here is your round.", startRound: "You're at Hamza's stall." }],
+      member: ["Peace be upon you."],
+    });
+    expect(said).toBe("Good. Here is your round. You're at Hamza's stall. Peace be upon you.");
+    expect(said).toBe(words(result.reply));
+  });
+
+  it("are the member's line in a round", async () => {
+    const { result, said } = await heard(await inRound(), "How do you know?", {
+      router: ['{"route":"member"}'],
+      member: ["Everyone knows that."],
+    });
+    expect(said).toBe(result.reply);
+  });
+
+  it("give the member's last line before the coach is asked to close the round", async () => {
+    const { result, pieces, said } = await heard(await inRound(), "Thanks for talking.", {
+      router: ['{"route":"close","kind":"goal-met"}'],
+      member: ["Go in peace."],
+      coach: [{ text: "Time out. Coach here. You asked for his reasons." }],
+    });
+    expect(said).toBe(words(result.reply));
+    // Two calls had been made (the router, the member) when his line was handed over: the coach was the third.
+    expect(pieces[0]).toEqual({ text: "Go in peace.", callsSoFar: 2 });
+  });
+
+  it("are the site's own words when the coach declines", async () => {
+    const { result, said } = await heard(newSession(null, "2026-11-27"), "Hello.", { coach: [{ text: "", refused: true }] });
+    expect(said).toBe(result.reply);
+  });
+});
+
 describe("costMicros", () => {
   it("prices a cached coach turn", () =>
     expect(
       costMicros("claude-sonnet-5-5", { input_tokens: 500, output_tokens: 300, cache_read_input_tokens: 45000 }),
     ).toBe(500 * 2 + 300 * 10 + 4500));
+  it("prices what the coach writes to the one-hour cache at twice the input price", () =>
+    expect(
+      costMicros("claude-sonnet-5-5", {
+        input_tokens: 0,
+        output_tokens: 0,
+        cache_creation_input_tokens: 61000,
+        cache_creation: { ephemeral_1h_input_tokens: 60000 },
+      }),
+    ).toBe(60000 * 4 + 1000 * 2.5));
   it("prices a member turn on the small model", () =>
     expect(costMicros("claude-haiku-5-5", { input_tokens: 20000, output_tokens: 100 })).toBe(2000 + 50));
   it("charges an unknown model at the dearest rate", () =>
