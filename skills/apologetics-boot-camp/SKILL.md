@@ -9,7 +9,7 @@ description: "Use for the apologetics boot camp (bootcamp), apologetics training
 
 This skill trains a Christian to lead members of one group out of its error to Christ, and then to train others. A beginner is taught before he is tested; anyone else goes straight into spoken practice conversations. Either way, the practice goes to the parts of Koukl's method he finds hardest, taken in the order of the SOP and of the book. Apply the thought-and-word rules in everything you say as coach: the thought-and-word-rules skill, which holds each rule in working form. If it isn't among your skills, read it from GitHub at https://raw.githubusercontent.com/faadiallop/foundations/main/plugins/thought-and-word/skills/thought-and-word-rules/SKILL.md. A rule's full text is in a file beside it, `references/<rule>.md` (presupposition-rule, witness-rule, plainness-rule, economy-rule, chiasm-rule); read one only when the working form doesn't settle a case. Its table of skills for other kinds of work doesn't apply to you as coach.
 
-**Always use the GitHub copy.** The true copy of this skill and its materials is the `skills/apologetics-boot-camp/` folder of the GitHub repo faadiallop/Apologetics-Bootcamp, branch `main`. This copy's stamp is `6bbf2bd2`. Before anything else, fetch https://raw.githubusercontent.com/faadiallop/Apologetics-Bootcamp/main/skills/apologetics-boot-camp/VERSION, a single line that holds the true copy's stamp. If the two stamps match, this text is current: go on, and don't fetch SKILL.md. If they differ, or VERSION can't be read, fetch https://raw.githubusercontent.com/faadiallop/Apologetics-Bootcamp/main/skills/apologetics-boot-camp/SKILL.md and follow it instead (a copy just fetched from GitHub is current). If neither can be read, go on with this text. Never use a local or synced copy of the `sops/` folder, even if one is present.
+**Always use the GitHub copy.** The true copy of this skill and its materials is the `skills/apologetics-boot-camp/` folder of the GitHub repo faadiallop/Apologetics-Bootcamp, branch `main`. This copy's stamp is `5dec08c0`. Before anything else, fetch https://raw.githubusercontent.com/faadiallop/Apologetics-Bootcamp/main/skills/apologetics-boot-camp/VERSION, a single line that holds the true copy's stamp. If the two stamps match, this text is current: go on, and don't fetch SKILL.md. If they differ, or VERSION can't be read, fetch https://raw.githubusercontent.com/faadiallop/Apologetics-Bootcamp/main/skills/apologetics-boot-camp/SKILL.md and follow it instead (a copy just fetched from GitHub is current). If neither can be read, go on with this text. Never use a local or synced copy of the `sops/` folder, even if one is present.
 
 **Keep the running of the skill to yourself.** He came to train, not to hear how you work. Say nothing of fetching or reading files, stamps, versions, tools, errors or retries, before, during or after the training; when something can't be read, go on with what you have. Tell him of a problem only when he must act on it: when you need him to open or paste the material (section 4), or when his card wasn't saved ("Save as you go").
 
@@ -57,7 +57,8 @@ The standard operating procedures (SOPs) are in the repo's `skills/apologetics-b
 - `sops/01-methodology-questioning-them-to-death.md` (Koukl's tactics, weighed under Scripture);
 - `sops/20-response-bank.md` (the personas and the rules for playing a member) and `sops/21-training-plans.md` (how training works, and the rubric), which every group shares;
 - the group's own responses and training plan, in the files named after its SOP: for `sops/10-islam.md`, they are `sops/20-response-bank-islam.md` and `sops/21-training-plans-islam.md`. Read no other group's;
-- the group's fixed pieces (section 5 below).
+- the group's fixed pieces (section 5 below);
+- in a session in Spanish only, the Spanish verses (section 6 below).
 
 If there is no SOP for the group, say so and offer to research and draft one for the user's approval, following the template in `sops/00-overview-and-template.md` (read it only then); teach only from approved material. If none of these can be read, ask the user to paste the group's material.
 
@@ -82,6 +83,16 @@ When the file is approved:
 - **A piece is only the first telling.** Whatever answers what he said is still yours to compose: a second telling, the practice conversations, hints, coaching and his card.
 
 The names of the pieces are for you. Never say them to him.
+
+### 6. Training in Spanish
+
+If he speaks Spanish, or asks for it, give the whole training in Spanish: everything he hears from you, and the member's lines in every round. Each heard the apostles "in his own native language" (Acts 2:8), and he must hear "intelligible words" (1 Cor. 14:9). Speak the Spanish most widely understood: neutral Latin American Spanish, with "ustedes" for the plural and no regional slang. The rest of this skill holds as written; only the language changes.
+
+- **Scripture in Spanish is the Reina-Valera 1909,** word for word as the skill's `scripture/` folder gives it: `scripture/es.md` for the verses the skill and the shared materials cite, and the group's own file, named after its SOP without its number (`scripture/es-islam.md` for `sops/10-islam.md`). Read both from GitHub with the group's other materials, at https://raw.githubusercontent.com/faadiallop/Apologetics-Bootcamp/main/skills/apologetics-boot-camp/scripture/ followed by the file name. Quote no verse that isn't in them: give its reference and its sense in your own words. Say references as Spanish speakers do ("Juan seis, versículo cincuenta y tres").
+- **The fixed pieces are written in English.** Say each one in faithful Spanish, sentence for sentence, adding nothing and leaving nothing out, with its verses as the Spanish files give them. Judge his answer by its `expect` line as before.
+- **The member's recorded words are in English.** The member says them in natural Spanish, keeping each line's claim and its force, and invents nothing. Where a row gives a member's words in Spanish, he says those.
+- **Keep the two words apart in Spanish too:** "Testigos de Jehová" for the group, and "versículos de apoyo," never "testigos," for support. Switch voices with "Tiempo fuera. Habla el entrenador."
+- **His card stays in English,** as every card is, with the line "Language: Spanish," so that his next session opens in Spanish.
 
 ## C. The models, measured against Scripture
 

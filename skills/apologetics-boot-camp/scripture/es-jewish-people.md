@@ -1,0 +1,127 @@
+# La Escritura en español: jewish-people
+
+The Reina-Valera 1909's text of every verse that this group's own materials cite by number, for training in Spanish. Quote these words exactly. Each line gives the reference as the materials write it, then in Spanish.
+
+Written by `python3 measure/checks.py --scripture`. Don't change it by hand.
+
+- Genesis 22:13 (Génesis 22:13): Entonces alzó Abraham sus ojos, y miró, y he aquí un carnero á sus espaldas trabado en un zarzal por sus cuernos: y fué Abraham, y tomó el carnero, y ofrecióle en holocausto en lugar de su hijo.
+- Leviticus 5:15 (Levítico 5:15): Cuando alguna persona cometiere falta, y pecare por yerro en las cosas santificadas á Jehová, traerá su expiación á Jehová, un carnero sin tacha de los rebaños, conforme á tu estimación, en siclos de plata del siclo del santuario, en ofrenda por el pecado:
+- Leviticus 5:18 (Levítico 5:18): Traerá, pues, al sacerdote por expiación, según tú lo estimes, un carnero sin tacha de los rebaños: y el sacerdote hará expiación por él de su yerro que cometió por ignorancia, y será perdonado.
+- Leviticus 7:1 (Levítico 7:1): ASIMISMO esta es la ley de la expiación de la culpa: es cosa muy santa.
+- Leviticus 16:21 (Levítico 16:21): Y pondrá Aarón ambas manos suyas sobre la cabeza del macho cabrío vivo, y confesará sobre él todas las iniquidades de los hijos de Israel, y todas sus rebeliones, y todos sus pecados, poniéndolos así sobre la cabeza del macho cabrío, y lo enviará al desierto por mano de un hombre destinado para esto.
+- Leviticus 16:22 (Levítico 16:22): Y aquel macho cabrío llevará sobre sí todas las iniquidades de ellos á tierra inhabitada: y dejará ir el macho cabrío por el desierto.
+- Leviticus 17:11 (Levítico 17:11): Porque la vida de la carne en la sangre está: y yo os la he dado para expiar vuestras personas sobre el altar: por lo cual la misma sangre expiará la persona.
+- Numbers 21:8 (Números 21:8): Y Jehová dijo á Moisés: Hazte una serpiente ardiente, y ponla sobre la bandera: y será que cualquiera que fuere mordido y mirare á ella, vivirá.
+- Numbers 21:9 (Números 21:9): Y Moisés hizo una serpiente de metal, y púsola sobre la bandera: y fué, que cuando alguna serpiente mordía á alguno, miraba á la serpiente de metal, y vivía.
+- Numbers 35:25 (Números 35:25): Y la congregación librará al homicida de mano del pariente del muerto, y la congregación lo hará volver á su ciudad de acogimiento, á la cual se había acogido; y morará en ella hasta que muera el gran sacerdote, el cual fué ungido con el aceite santo.
+- Numbers 35:28 (Números 35:28): Pues en su ciudad de refugio deberá aquél habitar hasta que muera el gran sacerdote: y después que muriere el gran sacerdote, el homicida volverá á la tierra de su posesión.
+- Deuteronomy 24:16 (Deuteronomio 24:16): Los padres no morirán por los hijos, ni los hijos por los padres; cada uno morirá por su pecado.
+- Deuteronomy 30:11 (Deuteronomio 30:11): Porque este mandamiento que yo te intimo hoy, no te es encubierto, ni está lejos:
+- Deuteronomy 30:12 (Deuteronomio 30:12): No está en el cielo, para que digas: ¿Quién subirá por nosotros al cielo, y nos lo traerá y nos lo representará, para que lo cumplamos?
+- Deuteronomy 30:13 (Deuteronomio 30:13): Ni está de la otra parte de la mar, para que digas: ¿Quién pasará por nosotros la mar, para que nos lo traiga y nos lo represente, á fin de que lo cumplamos?
+- Deuteronomy 30:14 (Deuteronomio 30:14): Porque muy cerca de ti está la palabra, en tu boca y en tu corazón, para que la cumplas.
+- Psalms 22:1 (Salmos 22:1): Al Músico principal, sobre Ajeleth-sahar: Salmo de David. DIOS mío, Dios mío, ¿por qué me has dejado? ¿por qué estás lejos de mi salud, y de las palabras de mi clamor?
+- Proverbs 15:1 (Proverbios 15:1): LA blanda respuesta quita la ira: mas la palabra áspera hace subir el furor.
+- Ecclesiastes 7:20 (Eclesiastés 7:20): Ciertamente no hay hombre justo en la tierra, que haga bien y nunca peque.
+- Isaiah 1:4 (Isaías 1:4): ¡Oh gente pecadora, pueblo cargado de maldad, generación de malignos, hijos depravados! Dejaron á Jehová, provocaron á ira al Santo de Israel, tornáronse atrás.
+- Isaiah 9:6 (Isaías 9:6): Porque un niño nos es nacido, hijo nos es dado; y el principado sobre su hombro: y llamaráse su nombre Admirable, Consejero, Dios fuerte, Padre eterno, Príncipe de paz.
+- Isaiah 42:1 (Isaías 42:1): HE aquí mi siervo, yo le sostendré; mi escogido, en quien mi alma toma contentamiento: he puesto sobre él mi espíritu, dará juicio á las gentes.
+- Isaiah 42:2 (Isaías 42:2): No clamará, ni alzará, ni hará oir su voz en las plazas.
+- Isaiah 42:3 (Isaías 42:3): No quebrará la caña cascada, ni apagará el pábilo que humeare: sacará el juicio á verdad.
+- Isaiah 42:4 (Isaías 42:4): No se cansará, ni desmayará, hasta que ponga en la tierra juicio; y las islas esperarán su ley.
+- Isaiah 42:5 (Isaías 42:5): Así dice el Dios Jehová, el Criador de los cielos, y el que los extiende; el que extiende la tierra y sus verduras; el que da respiración al pueblo que mora sobre ella, y espíritu á los que por ella andan:
+- Isaiah 42:6 (Isaías 42:6): Yo Jehová te he llamado en justicia, y te tendré por la mano; te guardaré y te pondré por alianza del pueblo, por luz de las gentes;
+- Isaiah 42:7 (Isaías 42:7): Para que abras ojos de ciegos, para que saques de la cárcel á los presos, y de casas de prisión á los que están de asiento en tinieblas.
+- Isaiah 44:15 (Isaías 44:15): De él se servirá luego el hombre para quemar, y tomará de ellos para calentarse; encenderá también el horno, y cocerá panes: hará además un dios, y lo adorará; fabricará un ídolo, y arrodillaráse delante de él.
+- Isaiah 49:1 (Isaías 49:1): OIDME, islas, y escuchad, pueblos lejanos: Jehová me llamó desde el vientre; desde las entrañas de mi madre tuvo mi nombre en memoria.
+- Isaiah 49:2 (Isaías 49:2): Y puso mi boca como espada aguda, cubrióme con la sombra de su mano; y púsome por saeta limpia, guardóme en su aljaba;
+- Isaiah 49:3 (Isaías 49:3): Y díjome: Mi siervo eres, oh Israel, que en ti me gloriaré.
+- Isaiah 49:4 (Isaías 49:4): Yo empero dije: Por demás he trabajado, en vano y sin provecho he consumido mi fortaleza; mas mi juicio está delante de Jehová, y mi recompensa con mi Dios.
+- Isaiah 49:5 (Isaías 49:5): Ahora pues, dice Jehová, el que me formó desde el vientre por su siervo, para que convierta á él á Jacob. Bien que Israel no se juntará, con todo, estimado seré en los ojos de Jehová, y el Dios mío será mi fortaleza.
+- Isaiah 49:6 (Isaías 49:6): Y dijo: Poco es que tú me seas siervo para levantar las tribus de Jacob, y para que restaures los asolamientos de Israel: también te dí por luz de las gentes, para que seas mi salud hasta lo postrero de la tierra.
+- Isaiah 49:7 (Isaías 49:7): Así ha dicho Jehová, Redentor de Israel, el Santo suyo, al menospreciado de alma, al abominado de las gentes, al siervo de los tiranos: Verán reyes, y levantaránse príncipes, y adorarán por Jehová; porque fiel es el Santo de Israel, el cual te escogió.
+- Isaiah 52:4 (Isaías 52:4): Porque así dijo el Señor Jehová: Mi pueblo descendió á Egipto en tiempo pasado, para peregrinar allá; y el Assur lo cautivó sin razón.
+- Isaiah 52:5 (Isaías 52:5): Y ahora ¿qué á mí aquí, dice Jehová, ya que mi pueblo sea llevado sin por qué? Y los que en él se enseñorean, lo hacen aullar, dice Jehová, y continuamente es blasfemado mi nombre todo el día.
+- Isaiah 52:6 (Isaías 52:6): Por tanto, mi pueblo sabrá mi nombre por esta causa en aquel día: porque yo mismo que hablo, he aquí estaré presente.
+- Isaiah 57:4 (Isaías 57:4): ¿De quién os habéis mofado? ¿contra quién ensanchasteis la boca, y alargasteis la lengua? ¿No sois vosotros hijos rebeldes, simiente mentirosa,
+- Jeremiah 11:19 (Jeremías 11:19): Y yo como cordero inocente que llevan á degollar, pues no entendía que maquinaban contra mí designios, diciendo: Destruyamos el árbol con su fruto, y cortémoslo de la tierra de los vivientes, y no haya más memoria de su nombre.
+- Jeremiah 23:6 (Jeremías 23:6): En sus días será salvo Judá, é Israel habitará confiado: y este será su nombre que le llamarán: JEHOVÁ, JUSTICIA NUESTRA.
+- Jeremiah 31:31 (Jeremías 31:31): He aquí que vienen días, dice Jehová, en los cuales haré nuevo pacto con la casa de Jacob y con la casa de Judá:
+- Ezekiel 18:20 (Ezequiel 18:20): El alma que pecare, esa morirá: el hijo no llevará por el pecado del padre, ni el padre llevará por el pecado del hijo: la justicia del justo será sobre él, y la impiedad del impío será sobre él.
+- Daniel 9:26 (Daniel 9:26): Y después de las sesenta y dos semanas se quitará la vida al Mesías, y no por sí: y el pueblo de un príncipe que ha de venir, destruirá á la ciudad y el santuario; con inundación será el fin de ella, y hasta el fin de la guerra será talada con asolamientos.
+- Zephaniah 3:12 (Sofonías 3:12): Y dejaré en medio de ti un pueblo humilde y pobre, los cuales esperarán en el nombre de Jehová.
+- Zephaniah 3:13 (Sofonías 3:13): El resto de Israel no hará iniquidad, ni dirá mentira, ni en boca de ellos se hallará lengua engañosa: porque ellos serán apacentados y dormirán, y no habrá quien los espante.
+- Matthew 4:25 (San Mateo 4:25): Y le siguieron muchas gentes de Galilea y de Decápolis y de Jerusalem y de Judea y de la otra parte del Jordán.
+- Matthew 5:44 (San Mateo 5:44): Mas yo os digo: Amad á vuestros enemigos, bendecid á los que os maldicen, haced bien á los que os aborrecen, y orad por los que os ultrajan y os persiguen;
+- Matthew 8:17 (San Mateo 8:17): Para que se cumpliese lo que fué dicho por el profeta Isaías, que dijo: El mismo tomó nuestras enfermedades, y llevó nuestras dolencias.
+- Matthew 12:12 (San Mateo 12:12): Pues ¿cuánto más vale un hombre que una oveja? Así que, lícito es en los sábados hacer bien.
+- Matthew 26:28 (San Mateo 26:28): Porque esto es mi sangre del nuevo pacto, la cual es derramada por muchos para remisión de los pecados.
+- Matthew 27:14 (San Mateo 27:14): Y no le respondió ni una palabra; de tal manera que el presidente se maravillaba mucho.
+- Matthew 27:22 (San Mateo 27:22): Pilato les dijo: ¿Qué pues haré de Jesús que se dice el Cristo? Dícenle todos: Sea crucificado.
+- Matthew 27:57 (San Mateo 27:57): Y como fué la tarde del día, vino un hombre rico de Arimatea, llamado José, el cual también había sido discípulo de Jesús.
+- Matthew 27:58 (San Mateo 27:58): Este llegó á Pilato, y pidió el cuerpo de Jesús: entonces Pilato mandó que se le diese el cuerpo.
+- Matthew 27:59 (San Mateo 27:59): Y tomando José el cuerpo, lo envolvió en una sábana limpia,
+- Matthew 27:60 (San Mateo 27:60): Y lo puso en su sepulcro nuevo, que había labrado en la peña: y revuelta una grande piedra á la puerta del sepulcro, se fué.
+- Mark 10:29 (Marcos 10:29): Y respondiendo Jesús, dijo: De cierto os digo, que no hay ninguno que haya dejado casa, ó hermanos, ó hermanas, ó padre, ó madre, ó mujer, ó hijos, ó heredades, por causa de mí y del evangelio,
+- Mark 10:30 (Marcos 10:30): Que no reciba cien tantos ahora en este tiempo, casas, y hermanos, y hermanas, y madres, é hijos, y heredades, con persecuciones; y en el siglo venidero la vida eterna.
+- Mark 10:45 (Marcos 10:45): Porque el Hijo del hombre tampoco vino para ser servido, mas para servir, y dar su vida en rescate por muchos.
+- Mark 14:61 (Marcos 14:61): Mas él callaba, y nada respondía. El sumo sacerdote le volvió á preguntar, y le dice: ¿Eres tú el Cristo, el Hijo del Bendito?
+- Mark 14:62 (Marcos 14:62): Y Jesús le dijo: Yo soy; y veréis al Hijo del hombre sentado á la diestra de la potencia de Dios, y viniendo en las nubes del cielo.
+- Mark 15:5 (Marcos 15:5): Mas Jesús ni aun con eso respondió; de modo que Pilato se maravillaba.
+- Mark 15:27 (Marcos 15:27): Y crucificaron con él dos ladrones, uno á su derecha, y el otro á su izquierda.
+- Luke 18:31 (San Lucas 18:31): Y Jesús, tomando á los doce, les dijo: He aquí subimos á Jerusalem, y serán cumplidas todas las cosas que fueron escritas por los profetas, del Hijo del hombre.
+- Luke 18:32 (San Lucas 18:32): Porque será entregado á las gentes, y será escarnecido, é injuriado, y escupido.
+- Luke 18:33 (San Lucas 18:33): Y después que le hubieren azotado, le matarán: mas al tercer día resucitará.
+- Luke 18:34 (San Lucas 18:34): Pero ellos nada de estas cosas entendían, y esta palabra les era encubierta, y no entendían lo que se decía.
+- Luke 19:44 (San Lucas 19:44): Y te derribarán á tierra, y á tus hijos dentro de ti; y no dejarán sobre ti piedra sobre piedra; por cuanto no conociste el tiempo de tu visitación.
+- Luke 22:37 (San Lucas 22:37): Porque os digo, que es necesario que se cumpla todavía en mí aquello que está escrito: Y con los malos fué contado: porque lo que está escrito de mí, cumplimiento tiene.
+- Luke 24:25 (San Lucas 24:25): Entonces él les dijo: ¡Oh insensatos, y tardos de corazón para creer todo lo que los profetas han dicho!
+- Luke 24:26 (San Lucas 24:26): ¿No era necesario que el Cristo padeciera estas cosas, y que entrara en su gloria?
+- Luke 24:27 (San Lucas 24:27): Y comenzando desde Moisés, y de todos los profetas, declarábales en todas las Escrituras lo que de él decían.
+- Luke 24:44 (San Lucas 24:44): Y él les dijo: Estas son las palabras que os hablé, estando aún con vosotros: que era necesario que se cumpliesen todas las cosas que están escritas de mí en la ley de Moisés, y en los profetas, y en los salmos.
+- Luke 24:45 (San Lucas 24:45): Entonces les abrió el sentido, para que entendiesen las Escrituras;
+- Luke 24:46 (San Lucas 24:46): Y díjoles: Así está escrito, y así fué necesario que el Cristo padeciese, y resucitase de los muertos al tercer día;
+- Luke 24:47 (San Lucas 24:47): Y que se predicase en su nombre el arrepentimiento y la remisión de pecados en todas las naciones, comenzando de Jerusalem.
+- John 1:11 (Juan 1:11): A lo suyo vino, y los suyos no le recibieron.
+- John 1:29 (Juan 1:29): El siguiente día ve Juan á Jesús que venía á él, y dice: He aquí el Cordero de Dios, que quita el pecado del mundo.
+- John 3:14 (Juan 3:14): Y como Moisés levantó la serpiente en el desierto, así es necesario que el Hijo del hombre sea levantado;
+- John 3:15 (Juan 3:15): Para que todo aquel que en él creyere, no se pierda, sino que tenga vida eterna.
+- John 8:46 (Juan 8:46): ¿Quién de vosotros me redarguye de pecado? Pues si digo verdad, ¿por qué vosotros no me creéis?
+- John 10:11 (Juan 10:11): Yo soy el buen pastor: el buen pastor su vida da por las ovejas.
+- John 10:18 (Juan 10:18): Nadie me la quita, mas yo la pongo de mí mismo. Tengo poder para ponerla, y tengo poder para volverla á tomar. Este mandamiento recibí de mi Padre.
+- John 12:38 (Juan 12:38): Para que se cumpliese el dicho que dijo el profeta Isaías: ¿Señor, quién ha creído á nuestro dicho? ¿y el brazo del Señor, á quién es revelado?
+- Acts 2:23 (Hechos 2:23): A éste, entregado por determinado consejo y providencia de Dios, prendisteis y matasteis por manos de los inicuos, crucificándole;
+- Acts 8:26 (Hechos 8:26): Empero el ángel del Señor habló á Felipe, diciendo: Levántate y ve hacia el mediodía, al camino que desciende de Jerusalem á Gaza, el cual es desierto.
+- Acts 8:27 (Hechos 8:27): Entonces él se levantó, y fué: y he aquí un Etiope, eunuco, gobernador de Candace, reina de los Etiopes, el cual era puesto sobre todos sus tesoros, y había venido á adorar á Jerusalem,
+- Acts 8:36 (Hechos 8:36): Y yendo por el camino, llegaron á cierta agua; y dijo el eunuco: He aquí agua; ¿qué impide que yo sea bautizado?
+- Acts 8:37 (Hechos 8:37): Y Felipe dijo: Si crees de todo corazón, bien puedes. Y respondiendo, dijo: Creo que Jesucristo es el Hijo de Dios.
+- Acts 8:38 (Hechos 8:38): Y mandó parar el carro: y descendieron ambos al agua, Felipe y el eunuco; y bautizóle.
+- Acts 8:39 (Hechos 8:39): Y como subieron del agua, el Espíritu del Señor arrebató á Felipe; y no le vió más el eunuco, y se fué por su camino gozoso.
+- Acts 17:10 (Hechos 17:10): Entonces los hermanos, luego de noche, enviaron á Pablo y á Silas á Berea; los cuales habiendo llegado, entraron en la sinagoga de los Judíos.
+- Acts 20:21 (Hechos 20:21): Testificando á los Judíos y á los Gentiles arrepentimiento para con Dios, y la fe en nuestro Señor Jesucristo.
+- Acts 21:20 (Hechos 21:20): Y ellos como lo oyeron, glorificaron á Dios, y le dijeron: Ya ves, hermano, cuántos millares de Judíos hay que han creído; y todos son celadores de la ley:
+- Romans 1:16 (Romanos 1:16): Porque no me avergüenzo del evangelio: porque es potencia de Dios para salud á todo aquel que cree; al Judío primeramente y también al Griego.
+- Romans 3:25 (Romanos 3:25): Al cual Dios ha propuesto en propiciación por la fe en su sangre, para manifestación de su justicia, atento á haber pasado por alto, en su paciencia, los pecados pasados,
+- Romans 9:1 (Romanos 9:1): VERDAD digo en Cristo, no miento, dándome testimonio mi conciencia en el Espíritu Santo,
+- Romans 9:2 (Romanos 9:2): Que tengo gran tristeza y continuo dolor en mi corazón.
+- Romans 9:3 (Romanos 9:3): Porque deseara yo mismo ser apartado de Cristo por mis hermanos, los que son mis parientes según la carne;
+- Romans 9:4 (Romanos 9:4): Que son israelitas, de los cuales es la adopción, y la gloria, y el pacto, y la data de la ley, y el culto, y las promesas;
+- Romans 9:5 (Romanos 9:5): Cuyos son los padres, y de los cuales es Cristo según la carne, el cual es Dios sobre todas las cosas, bendito por los siglos. Amén.
+- Romans 10:16 (Romanos 10:16): Mas no todos obedecen al evangelio; pues Isaías dice: Señor, ¿quién ha creído á nuestro anuncio?
+- Romans 11:1 (Romanos 11:1): DIGO pues: ¿Ha desechado Dios á su pueblo? En ninguna manera. Porque también yo soy Israelita, de la simiente de Abraham, de la tribu de Benjamín.
+- Romans 11:18 (Romanos 11:18): No te jactes contra las ramas; y si te jactas, sabe que no sustentas tú á la raíz, sino la raíz á ti.
+- Romans 11:19 (Romanos 11:19): Pues las ramas, dirás, fueron quebradas para que yo fuese ingerido.
+- Romans 11:20 (Romanos 11:20): Bien: por su incredulidad fueron quebradas, mas tú por la fe estás en pie. No te ensoberbezcas, antes teme,
+- 2 Corinthians 3:14 (2 Corintios 3:14): Empero los sentidos de ellos se embotaron; porque hasta el día de hoy les queda el mismo velo no descubierto en la lección del antiguo testamento, el cual por Cristo es quitado.
+- 2 Corinthians 3:15 (2 Corintios 3:15): Y aun hasta el día de hoy, cuando Moisés es leído, el velo está puesto sobre el corazón de ellos.
+- 2 Corinthians 3:16 (2 Corintios 3:16): Mas cuando se convirtieren al Señor, el velo se quitará.
+- Hebrews 9:12 (Hebreos 9:12): Y no por sangre de machos cabríos ni de becerros, mas por su propia sangre, entró una sola vez en el santuario, habiendo obtenido eterna redención.
+- Hebrews 10:14 (Hebreos 10:14): Porque con una sola ofrenda hizo perfectos para siempre á los santificados.
+- Hebrews 10:17 (Hebreos 10:17): Añade: Y nunca más me acordaré de sus pecados é iniquidades.
+- 1 Peter 1:10 (1 Pedro 1:10): De la cual salud los profetas que profetizaron de la gracia que había de venir á vosotros, han inquirido y diligentemente buscado,
+- 1 Peter 1:11 (1 Pedro 1:11): Escudriñando cuándo y en qué punto de tiempo significaba el Espíritu de Cristo que estaba en ellos, el cual prenunciaba las aflicciones que habían de venir á Cristo, y las glorias después de ellas.
+- 1 Peter 2:22 (1 Pedro 2:22): El cual no hizo pecado; ni fué hallado engaño en su boca:
+- 1 Peter 2:23 (1 Pedro 2:23): Quien cuando le maldecían, no retornaba maldición; cuando padecía, no amenazaba, sino remitía la causa al que juzga justamente:
+- 1 Peter 2:24 (1 Pedro 2:24): El cual mismo llevó nuestros pecados en su cuerpo sobre el madero, para que nosotros siendo muertos á los pecados, vivamos á la justicia: por la herida del cual habéis sido sanados.
+- 1 Peter 2:25 (1 Pedro 2:25): Porque vosotros erais como ovejas descarriadas; mas ahora habéis vuelto al Pastor y Obispo de vuestras almas.
+- 1 John 5:13 (1 Juan 5:13): Estas cosas he escrito á vosotros que creéis en el nombre del Hijo de Dios, para que sepáis que tenéis vida eterna, y para que creáis en el nombre del Hijo de Dios.
