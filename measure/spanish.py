@@ -136,7 +136,8 @@ def expand(book, text, bible):
 def cited(names, bible):
     found = set()
     for name in names:
-        path = os.path.join(checks.SKILL, name)
+        # Split on "/" so the name joins a long Windows path, where "/" is no separator.
+        path = os.path.join(checks.SKILL, *re.split(r"[\\/]", name))
         if not os.path.exists(path):
             continue
         text = checks.read_prose(path)
