@@ -183,9 +183,13 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
     return json({ error: verdict.message, reason: verdict.reason, session_id: body?.session_id }, 429);
   }
 
-  const used: { role: string; model: string; usage: Usage; cost: number }[] = [];
+  // How long the trainee waited, for the log: until the first word could be spoken, until each
+  // model call was back, and until the turn was over. Counted from when the turn arrived.
+  const began = now.getTime();
+  let firstWordMs: number | null = null;
+  const used: { role: string; model: string; usage: Usage; cost: number; doneMs: number }[] = [];
   const models = makeModels(env.ANTHROPIC_API_KEY, group, (role, model, usage) =>
-    used.push({ role, model, usage, cost: costMicros(model, usage) }),
+    used.push({ role, model, usage, cost: costMicros(model, usage), doneMs: Date.now() - began }),
   );
 
   const { readable, writable } = new TransformStream<Uint8Array, Uint8Array>();
@@ -197,7 +201,10 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
     let result: Awaited<ReturnType<typeof takeTurn>> | null = null;
     let failure: unknown = null;
     try {
-      result = await takeTurn(session, text, models, await newestCard(env, user.id, group), (words) => void send({ say: words }));
+      result = await takeTurn(session, text, models, await newestCard(env, user.id, group), (words) => {
+        if (firstWordMs === null && words.trim()) firstWordMs = Date.now() - began;
+        void send({ say: words });
+      });
     } catch (error) {
       failure = error;
     }
@@ -240,6 +247,9 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
       group,
       route: result?.route?.route ?? (result ? "coach" : undefined),
       calls: used.map((u) => u.role + ":" + u.model),
+      first_word_ms: firstWordMs,
+      call_done_ms: used.map((u) => u.doneMs),
+      ms: Date.now() - began,
       cost_usd: spent / 1_000_000,
       error: failure instanceof Error ? failure.name + ": " + failure.message.slice(0, 300) : undefined,
     }));
