@@ -6,6 +6,7 @@ import { makeModels } from "./anthropic";
 import { generateCode, hashCode, openCode, sealCode, same } from "./auth";
 import { newSession, takeTurn } from "./engine";
 import type { Session } from "./engine";
+import { lengthOf } from "./length";
 import { GROUPS } from "./materials";
 import { HEAR_MODEL, LONGEST_BYTES, SHORTEST_BYTES, hear } from "./listen";
 import type { SpeechModels } from "./listen";
@@ -262,12 +263,16 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
     if (writes.length) await env.DB.batch(writes);
 
     // The server's log of a turn: who, which session, what it cost and what failed. Never what was said.
+    // How long the reply was is logged only: nothing trims it or asks again.
+    const length = result ? lengthOf(result.reply) : undefined;
     console.log(JSON.stringify({
       event: result ? "turn" : "turn failed",
       user: user.id,
       session: id,
       group,
       in_round: result ? session.roundStart !== null : undefined,
+      words: length?.words,
+      sentences: length?.sentences,
       round: result?.round,
       cut_off: result?.cutOff,
       calls: used.map((u) => u.role + ":" + u.model),
