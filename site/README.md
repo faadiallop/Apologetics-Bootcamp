@@ -28,13 +28,23 @@ While training, the bars are the only control besides End. A tap does the next t
 | What is happening | What a tap does | Caption |
 | --- | --- | --- |
 | The coach is speaking | Cuts him short and listens | "Tap the bars to interrupt" |
-| The coach is listening | Pauses: the browser stops listening at once and anything half heard is dropped; the bars dim | "Speak now. Tap the bars to pause" |
+| The coach is listening | Pauses: the page stops listening at once and anything half heard is dropped; the bars dim | "Speak now. Tap the bars to pause" |
 | Paused | Listens again | "Paused. Tap the bars to resume" |
 | The coach is thinking | Nothing | "Thinking…" |
 
 What the coach had left to say when he was cut short is not spoken again; the trainee can ask him to repeat it. If he is cut short while his reply is still being written, the caption shows "Thinking…" until it is whole, and then he listens: the turn has to be saved before the next one is sent. On a keyboard, the space bar does the same as a tap.
 
-The browser stops listening at the trainee's first short pause. So that a breath mid-answer does not send half of it, the page goes on listening for two more seconds after each piece he says, and sends the answer only once he has been quiet that long (`MORE_MS` in `public/index.html`). Each listen is a single one, which every browser supports; continuous listening is unreliable on Android and iPhone.
+## How the trainee is heard
+
+The page hears him itself; the browser's own speech recognition is not used. It misheard words a trainee needs ("Injil" came out as "angel"), and it stopped at his first short pause.
+
+1. **A voice detector in the page** (Silero VAD, loaded from jsDelivr at a fixed version) marks where his speech starts and stops. Nothing leaves the device while he is silent or while the coach speaks.
+2. **Each piece he says, up to a pause of 0.6 seconds, is sent to `/api/listen`** as sound. After the same checks as a turn, two models on Workers AI hear it at once (`src/listen.ts`): Whisper writes down his words, helped by a short list of words it would otherwise misspell (`WORDS`), and Smart Turn judges from his voice whether he has finished.
+3. **His answer is sent as a turn** when Smart Turn says he has finished, or when he has been quiet for two seconds, whichever comes first (`MORE_MS` in `public/index.html`). If he starts speaking again first, the page waits for him. So a breath mid-answer does not send half of it.
+
+Measured on Workers AI in November 2026, a piece takes about two seconds to hear (1.1 to 2.7 over six tries), so his answer goes about two and a half seconds after he stops. Each piece heard is logged with its length, the number of words, Smart Turn's verdict and how long each model took; never what he said.
+
+**What it costs.** Hearing is priced by the minute of sound: $0.00085 at list price for both models, about a twentieth of a cent. Workers AI's free daily allowance (10,000 "neurons") covers two to three and a half hours of it a day (Cloudflare's pages give Smart Turn's price two ways, about sixty times apart). Each piece is still written down at list price as a `listen` row and counts against the same limits as a turn, so the limits err on the side of stopping early.
 
 ## When training ends
 
@@ -126,7 +136,7 @@ The Worker's logs are kept by Cloudflare (`observability` in `wrangler.jsonc`). 
 - `npm.cmd test` (limits, prices, invite codes, and who speaks when; no model is called)
 - `npm.cmd run check-bundle` (builds the Worker without deploying it)
 - `cd rounds; node speaking.mjs` (the page's speaking of a streamed reply in a real browser, with a stand-in for its voice: the first sentence is spoken while the rest is arriving, and a reply cut short or broken off ends rightly; free)
-- `cd rounds; node listening.mjs` (the page's listening in a real browser, with a stand-in for its speech recognition: an answer said with pauses is sent whole, and one ended by a long pause is sent then; free)
+- `cd rounds; node listening.mjs` (the page's listening in a real browser, with stand-ins for its voice detector and the site's hearing: an answer said with pauses is sent whole, one his voice has finished is sent at once, and a piece said while another is being heard is not dropped; free)
 - `cd rounds; node voices.mjs` (the voice the coach speaks with, chosen from stand-in voice lists of Edge, Chrome, a Mac, an iPhone and Android; free)
 
 ## Train on it as a trainee would

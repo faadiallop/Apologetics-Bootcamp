@@ -151,6 +151,8 @@ async function run() {
     return line;
   });
   await page.addInitScript(fakeSpeech());
+  // The voice detector's library is not loaded from its CDN: fakeSpeech stands in for it.
+  await page.route(/cdn\.jsdelivr\.net/, (route) => route.fulfill({ contentType: "text/javascript", body: "" }));
 
   await page.goto(BASE + "/");
   await page.locator("#token").fill(code);
@@ -326,32 +328,39 @@ function claude(prompt, { model, system, schema }) {
 
 // ------------------------------------------------------------------ the stand-ins
 
-// The page listens through SpeechRecognition and speaks through speechSynthesis. These stand-ins
-// hand it the trainee's words and record what it says, and otherwise behave as a browser does.
+// The page hears through a voice detector and the site's /api/listen, and speaks through
+// speechSynthesis. These stand-ins hand it the trainee's words and record what it says, and
+// otherwise behave as a browser does. No sound is made or heard, so the site's hearing models
+// are not called: this round tests the coach, and rounds/listening.mjs the listening.
 function fakeSpeech() { return `
 (() => {
-  // He speaks only after the page has spoken. A listen that starts straight after his own words is
-  // the page waiting for the rest of them; he has finished, so it hears nothing and is let go.
+  // He speaks only after the page has spoken.
   let heardSince = false;
-  class FakeRecognition {
-    start() {
-      this.live = true;
-      if (!heardSince) return;
-      window.__roundNextLine().then((line) => {
-        if (!this.live) return;
-        if (line === null) return;                       // he has finished: the test presses End
-        this.live = false;
-        heardSince = false;
-        this.onresult && this.onresult({ results: [[{ transcript: line }]] });
-        this.onend && this.onend();
-      });
-    }
-    // As in a browser, the end of an aborted listen is reported a moment later.
-    abort() { if (!this.live) return; this.live = false; setTimeout(() => { this.onerror && this.onerror({ error: "aborted" }); this.onend && this.onend(); }, 0); }
-    stop() { this.abort(); }
-  }
-  window.SpeechRecognition = FakeRecognition;
-  window.webkitSpeechRecognition = FakeRecognition;
+  let words = "";
+  window.vad = { MicVAD: { async new(options) {
+    let live = false;
+    return {
+      async start() {
+        live = true;
+        if (!heardSince) return;
+        window.__roundNextLine().then((line) => {
+          if (!live) return;
+          if (line === null) return;                     // he has finished: the test presses End
+          live = false;
+          heardSince = false;
+          words = line;
+          options.onSpeechStart();
+          options.onSpeechEnd(new Float32Array(1600));
+        });
+      },
+      async pause() { live = false; },
+    };
+  } } };
+  // The site's hearing of that piece: his words, and that he has finished.
+  const realFetch = window.fetch.bind(window);
+  window.fetch = (url, init) => String(url).includes("/api/listen")
+    ? Promise.resolve(new Response(JSON.stringify({ text: words, complete: true }), { status: 200 }))
+    : realFetch(url, init);
   if (!window.SpeechSynthesisUtterance) window.SpeechSynthesisUtterance = class { constructor(t) { this.text = t; } };
   const synth = {
     speak(u) { if ((u.text || "").trim()) heardSince = true; setTimeout(() => { u.onstart && u.onstart(); window.__roundSpoke(u.text || ""); u.onend && u.onend(); }, 0); },

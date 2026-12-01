@@ -34,6 +34,17 @@ export interface Usage {
   cache_creation?: { ephemeral_1h_input_tokens?: number | null } | null;
 }
 
+// Hearing is paid for by the minute of sound heard, by two models on Workers AI at once (list prices,
+// Nov 2026): Whisper large-v3-turbo, $0.000513, and Smart Turn v2, $0.000338. The first 10,000
+// "neurons" a day are free, which this leaves out, so the limits err on the side of stopping early.
+// Check them against https://developers.cloudflare.com/workers-ai/platform/pricing/ when a model changes.
+export const HEAR_USD_PER_MINUTE = 0.000513 + 0.000338;
+
+/** What hearing this many seconds of the trainee's voice cost, in micro-dollars. */
+export function hearCostMicros(seconds: number): number {
+  return Math.ceil((seconds / 60) * HEAR_USD_PER_MINUTE * 1_000_000);
+}
+
 export function costMicros(model: string, usage: Usage): number {
   const p = PRICES[model] ?? UNKNOWN;
   const written = usage.cache_creation_input_tokens ?? 0;

@@ -12,6 +12,8 @@
   "d1_databases": [
     { "binding": "DB", "database_name": "bootcamp-site", "database_id": "3e28576c-7857-4272-b1ec-b3d1389379e8" }
   ],
+  // Workers AI: the two models that hear the trainee (src/listen.ts).
+  "ai": { "binding": "AI" },
   // Once a day, remove conversations older than KEEP_CONVERSATIONS_DAYS. The cards are kept.
   "triggers": { "crons": ["17 3 * * *"] },
   // Keep the Worker's logs in Cloudflare, so an error on the live site can be looked up.

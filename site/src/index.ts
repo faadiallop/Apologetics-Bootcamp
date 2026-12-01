@@ -7,13 +7,17 @@ import { generateCode, hashCode, openCode, sealCode, same } from "./auth";
 import { newSession, takeTurn } from "./engine";
 import type { Session } from "./engine";
 import { GROUPS } from "./materials";
-import { costMicros } from "./pricing";
+import { HEAR_MODEL, LONGEST_BYTES, SHORTEST_BYTES, hear } from "./listen";
+import type { SpeechModels } from "./listen";
+import { costMicros, hearCostMicros } from "./pricing";
 import type { Usage } from "./pricing";
 import { check, daysLeftInMonth, limitsFromEnv, nearing, siteDailyAllowance } from "./quota";
 import type { Spend } from "./quota";
 
 export interface Env {
   DB: D1Database;
+  /** Workers AI, for the models that hear the trainee (listen.ts). */
+  AI: SpeechModels;
   ANTHROPIC_API_KEY: string;
   /** The owner's own sign-in. Everyone else signs in with an invite code (see auth.ts). */
   OWNER_TOKEN: string;
@@ -109,7 +113,7 @@ async function spendSoFar(env: Env, user: string, now: Date, sessionTurns: numbe
        COALESCE(SUM(CASE WHEN user_id = ?1 THEN cost_micros END), 0) AS userMonth,
        COALESCE(SUM(CASE WHEN day = ?2 AND user_id != ?5 THEN cost_micros END), 0) AS siteDay,
        COALESCE(SUM(CASE WHEN user_id != ?5 THEN cost_micros END), 0) AS siteMonth,
-       COALESCE(SUM(CASE WHEN user_id = ?1 AND role != 'router' AND at > ?4 THEN 1 END), 0) AS turnsLastMinute
+       COALESCE(SUM(CASE WHEN user_id = ?1 AND role NOT IN ('router', 'listen') AND at > ?4 THEN 1 END), 0) AS turnsLastMinute
      FROM usage WHERE day >= ?3`,
   )
     .bind(user, today, today.slice(0, 8) + "01", now.getTime() - 60_000, OWNER)
@@ -278,6 +282,51 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
   });
 }
 
+/**
+ * Hear one piece of the trainee's answer: raw 16-bit PCM at 16 kHz in the body. The same checks as a
+ * turn come first (the pause switch and the spending limits). What it cost is written down as a
+ * `listen` row, which counts against the same limits. What he said is never logged.
+ */
+async function listen(request: Request, env: Env, user: User): Promise<Response> {
+  if (await killed(env)) return json({ error: "Training is paused for now.", reason: "paused" }, 503);
+  const now = new Date();
+  const verdict = check(limitsFromEnv(env as Record<string, string | undefined>), await spendSoFar(env, user.id, now, 0), daysLeftInMonth(now), user.owner);
+  if (!verdict.ok) return json({ error: verdict.message, reason: verdict.reason }, 429);
+
+  const pcm = new Uint8Array(await request.arrayBuffer());
+  if (pcm.length > LONGEST_BYTES) return json({ error: "That was too long to hear in one piece." }, 413);
+  // Too short to hold a word: nothing was said.
+  if (pcm.length < SHORTEST_BYTES || pcm.length % 2) return json({ text: "", complete: false });
+
+  const began = Date.now();
+  let heard;
+  try {
+    heard = await hear(env.AI, pcm);
+  } catch (error) {
+    console.error(JSON.stringify({ event: "hearing failed", user: user.id, error: String(error).slice(0, 300) }));
+    return json({ error: "The coach couldn't hear you just then.", reason: "unheard" }, 502);
+  }
+  const cost = hearCostMicros(heard.seconds);
+  const session = (request.headers.get("x-session") ?? "").slice(0, 64);
+  await env.DB.prepare(
+    "INSERT INTO usage (user_id, session_id, day, at, role, model, cost_micros) VALUES (?, ?, ?, ?, 'listen', ?, ?)",
+  ).bind(user.id, session, day(now), now.getTime(), HEAR_MODEL, cost).run();
+  console.log(JSON.stringify({
+    event: "heard",
+    user: user.id,
+    session,
+    seconds: Math.round(heard.seconds * 10) / 10,
+    words: heard.text ? heard.text.split(/\s+/).length : 0,
+    complete: heard.complete,
+    probability: heard.probability === null ? null : Math.round(heard.probability * 100) / 100,
+    ms: Date.now() - began,
+    hear_ms: heard.hearMs,
+    turn_ms: heard.turnMs,
+    cost_usd: cost / 1_000_000,
+  }));
+  return json({ text: heard.text, complete: heard.complete });
+}
+
 async function status(env: Env, user: User): Promise<Response> {
   const now = new Date();
   const limits = limitsFromEnv(env as Record<string, string | undefined>);
@@ -423,6 +472,7 @@ export default {
     if (pathname === "/api/signin" && request.method === "POST") return signIn(request, env, user);
 
     if (pathname === "/api/turn" && request.method === "POST") return turn(request, env, user, ctx);
+    if (pathname === "/api/listen" && request.method === "POST") return listen(request, env, user);
     if (pathname === "/api/status" && request.method === "GET") return status(env, user);
 
     if (pathname.startsWith("/api/admin/")) {
