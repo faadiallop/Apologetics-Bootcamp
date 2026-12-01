@@ -291,14 +291,17 @@ const VOICE_RANKS = [
   /^Google /,
 ];
 const NOT_A_COACH = /^(Albert|Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Good News|Jester|Organ|Superstar|Trinoids|Whisper|Wobble|Zarvox|Fred|Junior|Kathy|Ralph|Eddy|Flo|Grandma|Grandpa|Reed|Rocko|Sandy|Shelley)\b|\bAna Online/i;
-function pickVoice() {
+// The member of a practice conversation speaks in a voice of his own (see speaker() below): the best
+// voice left once the coach's speaker is set aside. `other` is the voice to set aside.
+const speakerOf = (v) => v.name.replace(/Multilingual/i, "");
+function pickVoice(other = null) {
   const lang = (v) => (v.lang || "").replace("_", "-").toLowerCase();
   const own = (navigator.language || "en-US").toLowerCase();
   const rank = (v) => {
     const i = VOICE_RANKS.findIndex((r) => r.test(v.name + " " + v.voiceURI));
     return (i < 0 ? VOICE_RANKS.length + (v.default ? 0 : 1) : i) * 2 + (lang(v) === own ? 0 : 1);
   };
-  const voices = speechSynthesis.getVoices().filter((v) => lang(v).startsWith("en") && !NOT_A_COACH.test(v.name));
+  const voices = speechSynthesis.getVoices().filter((v) => lang(v).startsWith("en") && !NOT_A_COACH.test(v.name) && !(other && speakerOf(v) === speakerOf(other)));
   return voices.reduce((best, v) => (best && rank(best) <= rank(v) ? best : v), null);
 }
 speechSynthesis.getVoices();
@@ -332,6 +335,11 @@ let stopSpeaking = null;   // set while the coach speaks; a tap on the bars call
 // or before the rest of "...".
 const SENTENCE_END = /[.!?…]+["')”’]*\s/;
 
+// The coach puts every word the member of a practice conversation says between these marks
+// (prompts/coach-on-the-site.md), and those words are spoken in the member's own voice. So the
+// trainee hears who is speaking, and no name or cue is said.
+const MEMBER_MARK = /<(\/?)member>/i;
+
 // Speaks words as they arrive. `add` takes the next words of a reply, and each sentence is spoken
 // as soon as it is whole; `end` says there are no more; `done` resolves when the last has been
 // spoken, or when the coach is cut short.
@@ -339,12 +347,40 @@ function speaker() {
   let resolve;
   const done = new Promise((r) => (resolve = r));
   const parts = [];
-  let buffer = "", ended = false, idle = true, started = false;
+  // `raw` is what has arrived and not yet been read for the member's marks; `buffer`, the words of
+  // the present voice whose sentence is not yet whole.
+  let raw = "", buffer = "", member = false, ended = false, idle = true, started = false;
   const voice = pickVoice();
+  // With only one voice, the member's is the coach's pitched lower.
+  const memberVoice = pickVoice(voice) || voice;
   speechSynthesis.cancel();
   const queue = (sentence) => {
     const clean = sentence.replace(/\s+/g, " ").trim();
-    if (clean) parts.push(...pieces(clean));
+    if (clean) parts.push(...pieces(clean).map((text) => ({ text, member })));
+  };
+  // Nothing is shown, so anything that is only for the eye is dropped before it is spoken.
+  const forTheEar = (text) => text.replace(/[*_#`<>\[\]]/g, "");
+  // Read what has arrived: a mark ends the words before it, whole or not, and changes the voice.
+  // A mark still arriving ("</mem") is held back until the rest of it comes.
+  const sentences = (whole) => {
+    for (let end; (end = SENTENCE_END.exec(buffer)); ) {
+      queue(buffer.slice(0, end.index + end[0].length));
+      buffer = buffer.slice(end.index + end[0].length);
+    }
+    if (whole) { queue(buffer); buffer = ""; }
+  };
+  const read = (last) => {
+    for (let m; (m = MEMBER_MARK.exec(raw)); ) {
+      buffer += forTheEar(raw.slice(0, m.index));
+      sentences(true);
+      member = !m[1];
+      raw = raw.slice(m.index + m[0].length);
+    }
+    const lt = raw.lastIndexOf("<"), tail = raw.slice(lt).toLowerCase();
+    const held = !last && lt >= 0 && ("<member>".startsWith(tail) || "</member>".startsWith(tail)) ? raw.slice(lt) : "";
+    buffer += forTheEar(raw.slice(0, raw.length - held.length));
+    raw = held;
+    sentences(last);
   };
 
   // The pieces are spoken one after another, each started when the last has ended, so that
@@ -366,11 +402,13 @@ function speaker() {
     if (next >= parts.length) return ended ? finish() : void (idle = true);
     idle = false;
     if (!started) { started = true; setMode("speaking"); }
-    const part = parts[next++];
+    const { text: part, member: his } = parts[next++];
     const u = (current = new SpeechSynthesisUtterance(part));
-    if (voice) u.voice = voice;
-    u.lang = voice ? voice.lang : "en-US";
+    const v = his ? memberVoice : voice;
+    if (v) u.voice = v;
+    u.lang = v ? v.lang : "en-US";
     u.rate = 1;
+    u.pitch = his && (!memberVoice || memberVoice === voice) ? 0.8 : 1;
     u.onstart = () => {
       lastWord = performance.now(); wordPush = 0.8;
       if (waitFrom !== null) { lastWait = Math.round(lastWord - waitFrom); waitFrom = null; }
@@ -413,17 +451,13 @@ function speaker() {
     done,
     add(text) {
       if (finished || ended) return;
-      // Nothing is shown, so anything that is only for the eye is dropped before it is spoken.
-      buffer += text.replace(/[*_#`>\[\]]/g, "");
-      for (let end; (end = SENTENCE_END.exec(buffer)); ) {
-        queue(buffer.slice(0, end.index + end[0].length));
-        buffer = buffer.slice(end.index + end[0].length);
-      }
+      raw += text;
+      read(false);
       if (idle) speakNext();
     },
     end() {
       if (finished || ended) return;
-      queue(buffer);
+      read(true);
       ended = true;
       if (idle) speakNext();
     },

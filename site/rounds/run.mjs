@@ -41,6 +41,7 @@ import { chromium } from "playwright";
 import { parseRound, roundProblems } from "./round-file.mjs";
 import { claudeCommand } from "./claude-cli.mjs";
 import { practiceChecks, turnLogReader, waits } from "./turn-log.mjs";
+import { heardLines } from "./heard.mjs";
 
 const SITE = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const args = parseArgs(process.argv.slice(2));
@@ -221,7 +222,7 @@ async function run() {
   check("Ending the training shows the right reason", !done || endedTitle.includes("You ended the training"), endedTitle);
   // The page speaks a reply in pieces, split at its sentence marks ("607 B.C.E." becomes several),
   // so the reply and what was spoken are compared without those marks and without spaces.
-  const bare = (t) => t.replace(/[*_#`>\[\]]/g, "").replace(/[.!?…\s]/g, "");
+  const bare = (t) => t.replace(/<\/?member>/gi, "").replace(/[*_#`<>\[\]]/g, "").replace(/[.!?…\s]/g, "");
   const heard = bare(spoken.join(" "));
   check("Every reply was spoken", turns.filter((t) => t.reply.trim()).every((t) => heard.includes(bare(t.reply).slice(0, 40))),
     `${spoken.length} pieces spoken`);
@@ -279,7 +280,7 @@ async function traineeSays(instructions, transcript) {
 
 // The session as the trainee met it: his own lines, and what he heard.
 function asHeard(transcript) {
-  return transcript.map((l) => `${l.speaker === "trainee" ? "You" : HEARD}: ${l.text}`).join("\n\n");
+  return transcript.map((l) => (l.speaker === "trainee" ? `You: ${l.text}` : heardLines(HEARD, l.text))).join("\n\n");
 }
 
 // A tester's own account of the session, in the same character. It adds no witness to the
@@ -310,8 +311,8 @@ ${round.questions.map((q, i) => `${i + 1}. ${q}`).join("\n")}`;
 }
 
 async function grade(statements, transcript) {
-  const said = transcript.map((l) => `${l.speaker === "trainee" ? "TRAINEE" : "SITE"}: ${l.text}`).join("\n\n");
-  const prompt = `You grade one training session on a voice website that coaches Christians in apologetics. Judge only the transcript; the trainee's lines were played by a test agent.
+  const said = transcript.map((l) => (l.speaker === "trainee" ? `TRAINEE: ${l.text}` : heardLines("SITE", l.text))).join("\n\n");
+  const prompt = `You grade one training session on a voice website that coaches Christians in apologetics. Judge only the transcript; the trainee's lines were played by a test agent. The site speaks the member of a practice conversation in a second voice: a line marked "in the member's voice" was spoken in it, and that mark itself was not heard.
 
 For each statement, decide whether the transcript shows it is true. Be strict, and quote the words that decide it.
 

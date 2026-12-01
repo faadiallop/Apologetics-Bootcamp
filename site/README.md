@@ -21,6 +21,8 @@ The skill's files are bundled in when the Worker is built (`src/materials.ts`), 
 
 The coach speaks with a voice the trainee's own browser gives, free of charge: nothing is sent to a speech service. The page picks the best one the browser has (`pickVoice` in `public/index.html`): Edge's natural voices first, which Edge has on every system; then an iPhone's or Mac's Premium or Enhanced voices, which the trainee can download under Settings, Accessibility, Spoken Content, Voices; then Chrome's Google voices; then the system's default. The Mac's joke voices are never chosen.
 
+The member of a practice conversation speaks in a voice of his own, so the trainee hears who is speaking without a name or cue said aloud. The coach puts the member's words between `<member>` and `</member>` (`prompts/coach-on-the-site.md`); the page drops the marks and speaks those words with the best voice left once the coach's speaker is set aside, or, on a browser with one voice, with the coach's voice pitched lower. Nothing else reads the marks: the session keeps them as the coach wrote them, and a site round's transcript shows each voice on its own line (`rounds/heard.mjs`).
+
 ## Tapping the bars
 
 While training, the bars are the only control besides End. A tap does the next thing, and the caption under the bars says what that is:
