@@ -120,6 +120,8 @@
     position: fixed; left: 0; right: 0; top: calc(50% + min(23vh, 8.5rem) + 1rem); margin: 0; padding: 0 1rem;
     text-align: center; font-size: 1rem; opacity: .8; pointer-events: none;
   }
+  /* Shown only while the Kokoro voice is on trial: how long it took to load and to make each piece. */
+  #lab { position: fixed; left: 0; right: 0; bottom: .5rem; margin: 0 auto; width: max-content; max-width: calc(100% - 2rem); font-size: .75rem; opacity: .6; text-align: center; }
   #low { position: fixed; left: 0; right: 0; top: calc(50% + min(23vh, 8.5rem) + 3.2rem); margin: 0 auto; width: max-content; max-width: calc(100% - 2rem);
     font-size: .85rem; padding: .35rem .8rem; border-radius: 1rem; background: #C7770033; box-shadow: inset 0 0 0 1px #F0B45C88; text-align: center; }
 
@@ -179,6 +181,7 @@
 </header>
 <p id="caption" aria-hidden="true"></p>
 <p id="low" role="status" hidden></p>
+<p id="lab" hidden></p>
 
 <div id="note">
   <p id="cannot" hidden>This browser can't listen. Open this page in Chrome, Edge or Safari.</p>
@@ -321,6 +324,84 @@ function pieces(sentence) {
 
 let stopSpeaking = null;   // set while the coach speaks; a tap on the bars calls it
 
+/* ---------- the Kokoro voice, on trial ---------- */
+// Kokoro is an open speech model that runs in the browser itself, so it is free to use. It is on
+// trial: the page uses it only where it was asked for, by opening the page once with ?voice=kokoro
+// (or ?voice=kokoro-webgpu, to run it on the graphics chip). ?voice=browser goes back to the
+// browser's own voice. The choice is kept on the device. Until Kokoro has loaded, and for any
+// piece it fails to make, the browser's own voice speaks.
+const VOICE_CHOICE = (() => {
+  const asked = new URLSearchParams(location.search).get("voice");
+  if (asked) localStorage.setItem("voice", asked);
+  return localStorage.getItem("voice") || "";
+})();
+const kokoro = { ready: false, make: null, play: null, drop() {}, unlock() {} };
+
+function startKokoro() {
+  const lab = $("lab"), began = performance.now();
+  const note = (text) => { lab.textContent = "Kokoro voice: " + text; };
+  lab.hidden = false;
+  note("loading…");
+  const waiting = new Map();
+  let nextId = 1;
+  const failAll = (why) => { for (const w of waiting.values()) w.reject(new Error(why)); waiting.clear(); };
+  const worker = new Worker("/kokoro-worker.js", { type: "module" });
+  worker.onerror = () => { kokoro.ready = false; note("failed; using the browser's voice"); failAll("worker failed"); };
+  worker.onmessage = ({ data }) => {
+    if ("ready" in data) {
+      kokoro.ready = data.ready;
+      return note(data.ready ? `ready, loaded in ${((performance.now() - began) / 1000).toFixed(1)} s` : `failed (${data.error}); using the browser's voice`);
+    }
+    const w = waiting.get(data.id);
+    if (!w) return;
+    waiting.delete(data.id);
+    if (data.error) return w.reject(new Error(data.error));
+    note(`${(data.ms / 1000).toFixed(1)} s to make ${(data.audio.length / data.rate).toFixed(1)} s of speech`);
+    w.resolve(data);
+  };
+  worker.postMessage({ load: VOICE_CHOICE === "kokoro-webgpu" ? { device: "webgpu", dtype: "fp32" } : { device: "wasm", dtype: "q8" } });
+
+  // Make one piece of speech. Pieces are made one at a time, in the order asked for.
+  kokoro.make = (text) => {
+    const made = new Promise((resolve, reject) => {
+      const id = nextId++;
+      waiting.set(id, { resolve, reject });
+      worker.postMessage({ id, text });
+    });
+    made.catch(() => {});   // a piece dropped before it was wanted is no error
+    return made;
+  };
+  // Give up every piece asked for so far and not yet made: the coach was cut short.
+  kokoro.drop = () => worker.postMessage({ dropBelow: nextId });
+
+  const sound = new AudioContext();
+  const meter = sound.createAnalyser();
+  meter.connect(sound.destination);
+  const wave = new Float32Array(meter.fftSize);
+  // A browser lets a page make sound only once it has been tapped.
+  kokoro.unlock = () => sound.resume();
+  // Play a piece, and call `ended` when it is over. Returns a way to stop it; `ended` is then not called.
+  kokoro.play = ({ audio, rate }, ended) => {
+    const buffer = sound.createBuffer(1, audio.length, rate);
+    buffer.copyToChannel(audio, 0);
+    const source = sound.createBufferSource();
+    source.buffer = buffer;
+    source.connect(meter);
+    // The bars follow how loud the voice is.
+    const level = setInterval(() => {
+      meter.getFloatTimeDomainData(wave);
+      const loud = Math.sqrt(wave.reduce((sum, x) => sum + x * x, 0) / wave.length);
+      wordsReported = true;
+      lastWord = performance.now();
+      wordPush = Math.min(1, loud * 6);
+    }, 60);
+    source.onended = () => { clearInterval(level); ended(); };
+    source.start();
+    return () => { clearInterval(level); source.onended = null; try { source.stop(); } catch { /* already over */ } };
+  };
+}
+if (VOICE_CHOICE.startsWith("kokoro") && window.Worker && window.AudioContext) startKokoro();
+
 // The end of a sentence: its closing marks, any quote or bracket after them, and the space that
 // follows. The space is waited for, so a reply that is still arriving is never cut inside "3.5"
 // or before the rest of "...".
@@ -336,9 +417,16 @@ function speaker() {
   let buffer = "", ended = false, idle = true, started = false;
   const voice = pickVoice();
   speechSynthesis.cancel();
+  // With the Kokoro voice, each piece's sound is asked for as soon as the piece is known, so it is
+  // being made while the pieces before it are spoken.
+  const made = [];
   const queue = (sentence) => {
     const clean = sentence.replace(/\s+/g, " ").trim();
-    if (clean) parts.push(...pieces(clean));
+    if (!clean) return;
+    for (const piece of pieces(clean)) {
+      parts.push(piece);
+      made.push(kokoro.ready ? kokoro.make(piece) : null);
+    }
   };
 
   // The pieces are spoken one after another, each started when the last has ended, so that
@@ -360,7 +448,18 @@ function speaker() {
     if (next >= parts.length) return ended ? finish() : void (idle = true);
     idle = false;
     if (!started) { started = true; setMode("speaking"); }
-    const part = parts[next++];
+    const part = parts[next], sound = made[next];
+    next++;
+    if (sound) {
+      const piece = (current = {});
+      const mine = next - 1;
+      sound.then(
+        (ready) => { if (current === piece) piece.stop = kokoro.play(ready, () => { if (current === piece) speakNext(); }); },
+        // Kokoro could not make it: the browser's own voice says this piece.
+        () => { if (current === piece) { made[mine] = null; next = mine; speakNext(); } },
+      );
+      return;
+    }
     const u = (current = new SpeechSynthesisUtterance(part));
     if (voice) u.voice = voice;
     u.lang = voice ? voice.lang : "en-US";
@@ -399,7 +498,13 @@ function speaker() {
     };
     document.addEventListener("visibilitychange", shown);
   };
-  stopSpeaking = () => { current = null; speechSynthesis.cancel(); finish(); };
+  stopSpeaking = () => {
+    if (current && current.stop) current.stop();
+    current = null;
+    speechSynthesis.cancel();
+    kokoro.drop();
+    finish();
+  };
   return {
     done,
     add(text) {
@@ -753,6 +858,7 @@ async function begin(row) {
   $("training-on").textContent = row.textContent.trim();
   // This must happen inside the tap, or some browsers refuse to speak later.
   speechSynthesis.speak(new SpeechSynthesisUtterance(" "));
+  kokoro.unlock();
   $("choose").classList.add("gone");
   keepScreenOn();
   setMode("thinking");
