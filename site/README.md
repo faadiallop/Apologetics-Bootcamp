@@ -65,7 +65,7 @@ The coach never ends a training on its own; it goes on, round after round, until
 
 The coach says the reason aloud, and the group sheet comes back with it at the top. When he can't carry on, the groups are greyed out. The foot of the sheet shows how much of his allowance is left, today's or this month's, whichever is less.
 
-When he picks the same group again, he carries on in the same session: the page says "Picking up where we left off" and the coach's last words again, then listens, with nothing new sent and no new welcome or recall. The same holds after a reload or on another day; a session picked up on a later day tells the coach today's date, for his card. The page keeps each group's session on that device for that sign-in. A new session starts only when the old one reached 40 turns or was cleared. It begins from his newest card, so rounds he finished carry over.
+When he picks the same group again, he carries on in the same session: the page asks the site whether that session still stands (`GET /api/session`), and if it does, says "Picking up where we left off" and the coach's last words again, then listens, with nothing new sent and no new welcome or recall. If the site no longer has it, nothing of it is said and a new session starts at once. The same holds after a reload or on another day; a session picked up on a later day tells the coach today's date, for his card. The page keeps each group's session on that device for that sign-in. A new session starts only when the old one reached 40 turns or was cleared. It begins from his newest card, so rounds he finished carry over.
 
 ## Limits
 
@@ -137,6 +137,7 @@ The Worker's logs are kept by Cloudflare (`observability` in `wrangler.jsonc`). 
 - `npm.cmd run check-bundle` (builds the Worker without deploying it)
 - `cd rounds; node speaking.mjs` (the page's speaking of a streamed reply in a real browser, with a stand-in for its voice: the first sentence is spoken while the rest is arriving, and a reply cut short or broken off ends rightly; free)
 - `cd rounds; node listening.mjs` (the page's listening in a real browser, with stand-ins for its voice detector and the site's hearing: an answer said with pauses is sent whole, one his voice has finished is sent at once, and a piece said while another is being heard is not dropped; free)
+- `cd rounds; node picking-up.mjs` (picking a session up again, in a real browser with a stand-in for the site: a session the site still has is picked up with its last words, and one it no longer has is not spoken from; free)
 - `cd rounds; node voices.mjs` (the voice the coach speaks with, chosen from stand-in voice lists of Edge, Chrome, a Mac, an iPhone and Android; free)
 
 ## Train on it as a trainee would

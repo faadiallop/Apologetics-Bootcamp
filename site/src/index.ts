@@ -144,6 +144,27 @@ const event = (body: unknown) => new TextEncoder().encode(`data: ${JSON.stringif
  * event closes it, with what a turn used to return whole, or with the error and its status.
  * A turn refused before anything is spent is still answered as plain JSON, with its status.
  */
+type SessionRow = { grp: string; state: string; turns: number; updated_at: number };
+
+/** One of his own sessions that can still go on, or the refusal to give when it cannot. */
+async function ownSession(env: Env, user: User, id: string): Promise<SessionRow | Response> {
+  const row = await env.DB.prepare("SELECT grp, state, turns, updated_at FROM sessions WHERE id = ? AND user_id = ?")
+    .bind(id, user.id)
+    .first<SessionRow>();
+  if (!row) return json({ error: "That session was not found.", reason: "expired" }, 404);
+  if (!row.state) return json({ error: "That session has ended. Start a new one; your card carries your progress over.", reason: "expired" }, 410);
+  return row;
+}
+
+/**
+ * Whether a session the page kept can be picked up: asked before the page says its last words
+ * again, so that words from a session the site no longer has are never spoken.
+ */
+async function sessionStands(env: Env, user: User, url: URL): Promise<Response> {
+  const found = await ownSession(env, user, url.searchParams.get("id") ?? "");
+  return found instanceof Response ? found : json({ group: found.grp });
+}
+
 async function turn(request: Request, env: Env, user: User, ctx: ExecutionContext): Promise<Response> {
   const body = (await request.json().catch(() => null)) as { session_id?: string; group?: string; text?: string } | null;
   let text = (body?.text ?? "").trim();
@@ -158,11 +179,9 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
   let turns = 0;
 
   if (id) {
-    const row = await env.DB.prepare("SELECT grp, state, turns, updated_at FROM sessions WHERE id = ? AND user_id = ?")
-      .bind(id, user.id)
-      .first<{ grp: string; state: string; turns: number; updated_at: number }>();
-    if (!row) return json({ error: "That session was not found.", reason: "expired" }, 404);
-    if (!row.state) return json({ error: "That session has ended. Start a new one; your card carries your progress over.", reason: "expired" }, 410);
+    const found = await ownSession(env, user, id);
+    if (found instanceof Response) return found;
+    const row = found;
     group = row.grp;
     session = JSON.parse(row.state) as Session;
     turns = row.turns;
@@ -188,8 +207,11 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
   const began = now.getTime();
   let firstWordMs: number | null = null;
   const used: { role: string; model: string; usage: Usage; cost: number; doneMs: number }[] = [];
-  const models = makeModels(env.ANTHROPIC_API_KEY, group, (role, model, usage) =>
-    used.push({ role, model, usage, cost: costMicros(model, usage), doneMs: Date.now() - began }),
+  const models = makeModels(
+    env.ANTHROPIC_API_KEY,
+    group,
+    (role, model, usage) => used.push({ role, model, usage, cost: costMicros(model, usage), doneMs: Date.now() - began }),
+    env.COACH_THINKING === "between_tools" ? "between_tools" : "adaptive",
   );
 
   const { readable, writable } = new TransformStream<Uint8Array, Uint8Array>();
@@ -247,6 +269,7 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
       group,
       route: result?.route?.route ?? (result ? "coach" : undefined),
       calls: used.map((u) => u.role + ":" + u.model),
+      thinking: env.COACH_THINKING === "between_tools" ? "between_tools" : "adaptive",
       first_word_ms: firstWordMs,
       call_done_ms: used.map((u) => u.doneMs),
       ms: Date.now() - began,
@@ -484,6 +507,7 @@ export default {
     if (pathname === "/api/turn" && request.method === "POST") return turn(request, env, user, ctx);
     if (pathname === "/api/listen" && request.method === "POST") return listen(request, env, user);
     if (pathname === "/api/status" && request.method === "GET") return status(env, user);
+    if (pathname === "/api/session" && request.method === "GET") return sessionStands(env, user, new URL(request.url));
 
     if (pathname.startsWith("/api/admin/")) {
       if (!user.owner) return json({ error: "Only the owner can do that." }, 403);

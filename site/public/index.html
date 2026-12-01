@@ -625,6 +625,13 @@ const keptSessions = () => { try { return JSON.parse(localStorage.getItem(SESSIO
 function keepSession(g, id, last) { localStorage.setItem(SESSIONS, JSON.stringify({ ...keptSessions(), [g]: { id, last, at: Date.now() } })); }
 function dropSession(g) { const all = keptSessions(); delete all[g]; localStorage.setItem(SESSIONS, JSON.stringify(all)); }
 function keptSession(g) { const s = keptSessions()[g]; return s && s.id && Date.now() - s.at < KEEP_MS ? s : null; }
+// Whether the site still has a kept session, asked before its last words are said again. Only the
+// site's own "not found" or "ended" is taken as no: when the site cannot be reached, the turn after
+// will say so.
+async function stillKept(id) {
+  const res = await fetch("/api/session?id=" + encodeURIComponent(id), { headers: { authorization: "Bearer " + token } }).catch(() => null);
+  return !res || (res.status !== 404 && res.status !== 410);
+}
 
 // His next words, or null when the training has stopped. A microphone that fails stops it, with the reason.
 async function nextWords(current, tries = 0) {
@@ -805,10 +812,11 @@ document.addEventListener("visibilitychange", () => { if (mode !== "idle") keepS
 
 async function begin(row) {
   if (row.getAttribute("aria-disabled") === "true") return;
-  group = row.dataset.group;
+  const chosen = (group = row.dataset.group);
   const mine = ++run;
-  const kept = keptSession(group);
-  session = kept ? kept.id : null;
+  let kept = keptSession(group);
+  // Asked now, while the coach shows that he is thinking.
+  const stands = kept ? stillKept(kept.id) : null;
   $("why").hidden = true;
   $("training-on").textContent = row.textContent.trim();
   // This must happen inside the tap, or some browsers refuse to speak later.
@@ -817,7 +825,9 @@ async function begin(row) {
   keepScreenOn();
   setMode("thinking");
   await new Promise((r) => setTimeout(r, matchMedia("(prefers-reduced-motion: reduce)").matches ? 100 : 2400));
+  if (kept && !(await stands)) { dropSession(chosen); kept = null; }
   if (mine !== run) return;
+  session = kept ? kept.id : null;
   if (kept) converse(null, mine, `Picking up where we left off. ${kept.last}`);
   else converse(`I want to train to talk with ${GROUP_NAMES[group]}. I'm training by voice.`, mine);
 }
