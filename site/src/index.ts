@@ -8,6 +8,7 @@ import { newSession, takeTurn } from "./engine";
 import type { Session } from "./engine";
 import { lengthOf } from "./length";
 import { GROUPS } from "./materials";
+import { nameHashes } from "./names";
 import { HEAR_MODEL, LONGEST_BYTES, SHORTEST_BYTES, hear } from "./listen";
 import type { SpeechModels } from "./listen";
 import { costMicros, hearCostMicros } from "./pricing";
@@ -22,6 +23,8 @@ export interface Env {
   ANTHROPIC_API_KEY: string;
   /** The owner's own sign-in. Everyone else signs in with an invite code (see auth.ts). */
   OWNER_TOKEN: string;
+  /** Opens GET /api/name-hashes and nothing else: the privacy check's own token. Unset, that address is shut. */
+  NAMES_TOKEN?: string;
   [limit: string]: unknown;
 }
 
@@ -497,10 +500,29 @@ async function removeOldConversations(env: Env, now: number): Promise<number> {
   return done.meta.changes ?? 0;
 }
 
+/**
+ * The trainees' names as salted hashes, for the repo's privacy check (src/names.ts). Opened only by
+ * NAMES_TOKEN, a token of its own that opens nothing else, and never by the owner's or a trainee's.
+ * Every name is hashed, a paused trainee's too, with a fresh salt each time.
+ */
+async function nameHashesFor(request: Request, env: Env): Promise<Response> {
+  const given = (request.headers.get("authorization") ?? "").replace(/^Bearer\s+/i, "").trim();
+  const token = env.NAMES_TOKEN ?? "";
+  if (token.length < 32 || !given || given.length > 200 || !same(given, token)) {
+    if (given && (await refused(request, env)))
+      return json({ error: "Too many wrong codes from here. Wait ten minutes and try again." }, 429);
+    return json({ error: "Sign in first." }, 401);
+  }
+  if (request.method !== "GET") return json({ error: "Not found." }, 404);
+  const users = await env.DB.prepare("SELECT name FROM users").all<{ name: string }>();
+  return json(await nameHashes(users.results.map((u) => u.name)));
+}
+
 export default {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const { pathname } = new URL(request.url);
     if (!pathname.startsWith("/api/")) return new Response("Not found", { status: 404 });
+    if (pathname === "/api/name-hashes") return nameHashesFor(request, env);
     const user = await whoIs(request, env);
     if (!user) {
       // A request with no code at all is not a guess, so only a refused code is written down.

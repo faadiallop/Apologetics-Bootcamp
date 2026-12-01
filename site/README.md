@@ -99,6 +99,8 @@ Run these from the `site` folder. On this machine use `npm.cmd` and `wrangler.cm
 
 Until both secrets are set, every request is refused. Then open the address `deploy` printed, and sign in with the owner token.
 
+A third secret, `NAMES_TOKEN`, opens one address, `GET /api/name-hashes`, and nothing else. It gives the trainees' names only as salted hashes (`src/names.ts`), for the repo's privacy check, which asks for them each time it runs, so no step is needed when you invite someone. Set it once, the same long random string in both places: `wrangler.cmd secret put NAMES_TOKEN`, and the secret `NAMES_TOKEN` in the repo's `privacy` environment. Until it is set, that address is shut.
+
 ## Invite someone
 
 Open `/admin` on the site and sign in with the owner token. Type the person's name and choose "Create invite code". The code is shown at once and listed beside the person's name afterwards. The site checks sign-ins against a hash, and keeps the code itself sealed with a key made from `OWNER_TOKEN`, so changing that token hides the listed codes (the codes still work). An invite made before codes were kept shows "not kept"; to clear those, apply `delete-old-invites.sql` once (`wrangler.cmd d1 execute bootcamp-site --remote --file=delete-old-invites.sql`) and make new invites. Give the person the code and the site's address. He enters the code once on his device, picks a group, and trains by voice.
