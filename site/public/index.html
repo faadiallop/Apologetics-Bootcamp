@@ -64,6 +64,14 @@
   #voice { transition: transform var(--fade) ease, opacity var(--fade) ease; }
   body:has(.sheet:not(.gone):not([hidden])) #voice { opacity: .45; transform: translateY(var(--lift, -24vh)) scale(var(--shrink, .7)); }
 
+  /* The language he trains in: two buttons under the sheet's title. */
+  #language { display: flex; gap: .4rem; margin: 0 0 .9rem; }
+  #language button {
+    flex: 1; padding: .55rem .5rem; border: 1.5px solid var(--line); border-radius: .75rem; background: none;
+    font-size: .95rem; cursor: pointer;
+  }
+  #language button[aria-pressed="true"] { border-color: var(--blue); background: var(--mist); font-weight: 650; }
+
   #groups { list-style: none; margin: 0 -.25rem; padding: 0; overflow-y: auto; overscroll-behavior: contain; }
   #groups li + li { border-top: 1px solid var(--line); }
   #groups button {
@@ -144,47 +152,51 @@
 <!-- Away until the page knows he is signed in: shown from the start, it was seen sliding off behind the sign-in sheet. -->
 <section id="choose" class="sheet gone" aria-labelledby="choose-title">
   <div class="grab" aria-hidden="true"></div>
-  <h2 id="choose-title">Choose your training</h2>
-  <p class="sub">The coach will play someone from the group you pick.</p>
+  <h2 id="choose-title" data-t="chooseTitle">Choose your training</h2>
+  <p class="sub" data-t="chooseSub">The coach will play someone from the group you pick.</p>
+  <div id="language" role="group" aria-label="Language" data-t-label="languageLabel">
+    <button type="button" data-lang="en" lang="en" aria-pressed="true">English</button>
+    <button type="button" data-lang="es" lang="es" aria-pressed="false">Español</button>
+  </div>
   <div id="why" role="status" hidden>
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg>
     <div><b id="why-title"></b><span id="why-text"></span></div>
   </div>
   <ul id="groups">
-    <li><button type="button" data-group="islam">Islam <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></li>
-    <li><button type="button" data-group="jehovahs-witnesses">Jehovah's Witnesses <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></li>
-    <li><button type="button" data-group="jewish-people">Judaism <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></li>
-    <li><button type="button" data-group="atheism">Atheism <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></li>
-    <li><button type="button" data-group="icon-veneration">Icon veneration <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></li>
+    <li><button type="button" data-group="islam"><span data-t="group:islam">Islam</span> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></li>
+    <li><button type="button" data-group="jehovahs-witnesses"><span data-t="group:jehovahs-witnesses">Jehovah's Witnesses</span> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></li>
+    <li><button type="button" data-group="jewish-people"><span data-t="group:jewish-people">Judaism</span> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></li>
+    <li><button type="button" data-group="atheism"><span data-t="group:atheism">Atheism</span> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></li>
+    <li><button type="button" data-group="icon-veneration"><span data-t="group:icon-veneration">Icon veneration</span> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></li>
   </ul>
   <div id="allow" hidden>
-    <div><span id="allow-label">Today's allowance</span><b id="allow-left"></b></div>
+    <div><span id="allow-label" data-t="allowDay">Today's allowance</span><b id="allow-left"></b></div>
     <div class="meter"><i></i></div>
   </div>
 </section>
 
 <form id="signin" class="sheet" hidden>
   <div class="grab" aria-hidden="true"></div>
-  <h2>Sign in</h2>
-  <p class="sub">Enter your invite code to train with the AI coach.</p>
-  <input id="token" type="text" placeholder="Invite code" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" aria-label="Invite code">
-  <button>Continue</button>
+  <h2 data-t="signinTitle">Sign in</h2>
+  <p class="sub" data-t="signinSub">Enter your invite code to train with the AI coach.</p>
+  <input id="token" type="text" placeholder="Invite code" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" aria-label="Invite code" data-t-placeholder="codePlaceholder" data-t-label="codePlaceholder">
+  <button data-t="continue">Continue</button>
   <p id="refusal" role="alert" hidden></p>
   <details id="notice">
-    <summary><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg><span>Where your words go</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></summary>
-    <p>This site keeps your progress, and your conversations for 14 days. Its owner may read both, only to improve the coaching.</p>
+    <summary><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg><span data-t="noticeTitle">Where your words go</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></summary>
+    <p data-t="noticeText">This site keeps your progress, and your conversations for 14 days. Its owner may read both, only to improve the coaching.</p>
   </details>
 </form>
 
 <header id="bar" hidden>
   <span id="training-on"></span>
-  <button id="end" type="button">End</button>
+  <button id="end" type="button" data-t="end">End</button>
 </header>
 <p id="caption" aria-hidden="true"></p>
 <p id="low" role="status" hidden></p>
 
 <div id="note">
-  <p id="cannot" hidden>This browser can't listen. Open this page in Chrome, Edge or Safari.</p>
+  <p id="cannot" hidden data-t="cannot">This browser can't listen. Open this page in Chrome, Edge or Safari.</p>
 </div>
 <p id="state" class="sr" role="status"></p>
 
@@ -195,7 +207,110 @@
 <script>
 const $ = (id) => document.getElementById(id);
 const bars = [...document.querySelectorAll("#voice i")];
-const GROUP_NAMES = { islam: "Muslims", "jehovahs-witnesses": "Jehovah's Witnesses", "jewish-people": "Jewish people", atheism: "atheists", "icon-veneration": "people who venerate icons" };
+
+/* ---------- the language he trains in ---------- */
+// Everything the page shows or says, in each language the trainee may choose. The coach is told the
+// language with the session's first words, and the page's voice and hearing are set to it. Spanish
+// is neutral Latin American (the skill's section on training in Spanish), and speaks to him as "tú".
+const STRINGS = {
+  en: {
+    chooseTitle: "Choose your training", chooseSub: "The coach will play someone from the group you pick.", languageLabel: "Language",
+    "group:islam": "Islam", "group:jehovahs-witnesses": "Jehovah's Witnesses", "group:jewish-people": "Judaism", "group:atheism": "Atheism", "group:icon-veneration": "Icon veneration",
+    signinTitle: "Sign in", signinSub: "Enter your invite code to train with the AI coach.", codePlaceholder: "Invite code", continue: "Continue",
+    noticeTitle: "Where your words go", noticeText: "This site keeps your progress, and your conversations for 14 days. Its owner may read both, only to improve the coaching.",
+    end: "End", cannot: "This browser can't listen. Open this page in Chrome, Edge or Safari.",
+    voice: { idle: "The coach's voice", thinking: "The coach is thinking", speaking: "Interrupt the coach", listening: "Pause listening", waiting: "Resume listening" },
+    caption: { idle: "", thinking: "Thinking…", speaking: "Tap the bars to interrupt", listening: "Speak now. Tap the bars to pause", waiting: "Paused. Tap the bars to resume" },
+    state: { idle: "", thinking: "The coach is thinking.", speaking: "The coach is speaking.", listening: "The coach is listening.", waiting: "Paused. The coach is not listening." },
+    first: (g) => `I want to train to talk with ${{ islam: "Muslims", "jehovahs-witnesses": "Jehovah's Witnesses", "jewish-people": "Jewish people", atheism: "atheists", "icon-veneration": "people who venerate icons" }[g]}. I'm training by voice.`,
+    pickingUp: "Picking up where we left off.",
+    unreachable: "I couldn't reach the site. Check your connection.",
+    wrong: "Something went wrong.",
+    notCaught: "I didn't catch that. Please say it again.",
+    micBlocked: "I need the microphone to hear you. Allow it for this page, then pick the group again.",
+    micFailed: "I couldn't hear you just then. Pick the group again to carry on.",
+    revoked: "Your invite code is no longer accepted. Ask the person who invited you for a new one.",
+    codeRefused: "That code was not accepted. Check it and try again.", siteUnreachable: "The site could not be reached.",
+    stopped: "Training stopped", startAgain: "Pick a group to start again.",
+    at: " at ", saved: "Rounds you finished are saved on your card.", carryOn: "you'll carry on where you left off",
+    endings: {
+      "user-day": (day, month) => ["Today's allowance is used up", `It renews at ${day}, and then CARRY_ON.`],
+      "user-month": (day, month) => ["This month's allowance is used up", `It renews on ${month}, and then CARRY_ON.`],
+      "site-day": (day, month) => ["Training is closed for today", `The site has used today's budget. It opens again at ${day}.`],
+      "site-month": (day, month) => ["Training is closed for this month", `The site has used this month's budget. It opens again on ${month}.`],
+      paused: () => ["Training is paused", "The site's owner has paused training for everyone. Try again later."],
+      session: () => ["This session reached its limit", "Pick a group to start a new one. SAVED"],
+      expired: () => ["That session has ended", "Pick a group to start a new one. SAVED"],
+      rate: () => ["That was too fast for the site", "Wait a minute, then pick the group again, and CARRY_ON."],
+      busy: () => ["The coach is busy", "Wait a moment, then pick the group again, and CARRY_ON."],
+      mic: () => ["The microphone is blocked", "Allow it for this page, then pick the group again, and CARRY_ON."],
+      unheard: () => ["The coach couldn't hear you", "Pick the group again, and CARRY_ON."],
+      ended: () => ["You ended the training", "Pick the group again, and CARRY_ON."],
+    },
+    allowDay: "Today's allowance", allowMonth: "This month's allowance", usedUp: "Used up", left: (n) => `${n}% left`,
+    low: { month: "Most of this month's allowance is used", day: "Most of today's allowance is used", session: "This session is near its limit" },
+  },
+  es: {
+    chooseTitle: "Elige tu entrenamiento", chooseSub: "El entrenador hará el papel de alguien del grupo que elijas.", languageLabel: "Idioma",
+    "group:islam": "Islam", "group:jehovahs-witnesses": "Testigos de Jehová", "group:jewish-people": "Judaísmo", "group:atheism": "Ateísmo", "group:icon-veneration": "Veneración de íconos",
+    signinTitle: "Iniciar sesión", signinSub: "Escribe tu código de invitación para entrenar con el entrenador de IA.", codePlaceholder: "Código de invitación", continue: "Continuar",
+    noticeTitle: "Adónde van tus palabras", noticeText: "Este sitio guarda tu progreso, y tus conversaciones durante 14 días. Su dueño puede leer ambos, solo para mejorar el entrenamiento.",
+    end: "Terminar", cannot: "Este navegador no puede escuchar. Abre esta página en Chrome, Edge o Safari.",
+    voice: { idle: "La voz del entrenador", thinking: "El entrenador está pensando", speaking: "Interrumpir al entrenador", listening: "Pausar la escucha", waiting: "Seguir escuchando" },
+    caption: { idle: "", thinking: "Pensando…", speaking: "Toca las barras para interrumpir", listening: "Habla ahora. Toca las barras para pausar", waiting: "En pausa. Toca las barras para seguir" },
+    state: { idle: "", thinking: "El entrenador está pensando.", speaking: "El entrenador está hablando.", listening: "El entrenador está escuchando.", waiting: "En pausa. El entrenador no está escuchando." },
+    first: (g) => `Quiero entrenarme para hablar con ${{ islam: "musulmanes", "jehovahs-witnesses": "testigos de Jehová", "jewish-people": "judíos", atheism: "ateos", "icon-veneration": "personas que veneran íconos" }[g]}. Estoy entrenando por voz.`,
+    pickingUp: "Seguimos donde lo dejamos.",
+    unreachable: "No pude comunicarme con el sitio. Revisa tu conexión.",
+    wrong: "Algo salió mal.",
+    notCaught: "No te entendí. Por favor, dilo otra vez.",
+    micBlocked: "Necesito el micrófono para oírte. Permítelo en esta página y luego vuelve a elegir el grupo.",
+    micFailed: "No pude oírte en ese momento. Vuelve a elegir el grupo para continuar.",
+    revoked: "Tu código de invitación ya no es válido. Pídele uno nuevo a la persona que te invitó.",
+    codeRefused: "Ese código no fue aceptado. Revísalo e inténtalo de nuevo.", siteUnreachable: "No se pudo llegar al sitio.",
+    stopped: "El entrenamiento se detuvo", startAgain: "Elige un grupo para empezar de nuevo.",
+    at: " a las ", saved: "Las rondas que terminaste están guardadas en tu tarjeta.", carryOn: "seguirás donde lo dejaste",
+    endings: {
+      "user-day": (day, month) => ["Se acabó tu asignación de hoy", `Se renueva a las ${day}, y entonces CARRY_ON.`],
+      "user-month": (day, month) => ["Se acabó tu asignación de este mes", `Se renueva el ${month}, y entonces CARRY_ON.`],
+      "site-day": (day, month) => ["El entrenamiento está cerrado por hoy", `El sitio ya usó el presupuesto de hoy. Abre de nuevo a las ${day}.`],
+      "site-month": (day, month) => ["El entrenamiento está cerrado este mes", `El sitio ya usó el presupuesto de este mes. Abre de nuevo el ${month}.`],
+      paused: () => ["El entrenamiento está en pausa", "El dueño del sitio pausó el entrenamiento para todos. Inténtalo más tarde."],
+      session: () => ["Esta sesión llegó a su límite", "Elige un grupo para empezar una nueva. SAVED"],
+      expired: () => ["Esa sesión terminó", "Elige un grupo para empezar una nueva. SAVED"],
+      rate: () => ["Fue demasiado rápido para el sitio", "Espera un minuto, vuelve a elegir el grupo y CARRY_ON."],
+      busy: () => ["El entrenador está ocupado", "Espera un momento, vuelve a elegir el grupo y CARRY_ON."],
+      mic: () => ["El micrófono está bloqueado", "Permítelo en esta página, vuelve a elegir el grupo y CARRY_ON."],
+      unheard: () => ["El entrenador no pudo oírte", "Vuelve a elegir el grupo y CARRY_ON."],
+      ended: () => ["Terminaste el entrenamiento", "Vuelve a elegir el grupo y CARRY_ON."],
+    },
+    allowDay: "Asignación de hoy", allowMonth: "Asignación de este mes", usedUp: "Agotada", left: (n) => `Queda ${n}%`,
+    low: { month: "Ya usaste casi toda la asignación de este mes", day: "Ya usaste casi toda la asignación de hoy", session: "Esta sesión está cerca de su límite" },
+  },
+};
+// Chosen on the group sheet and kept on this device. At first, the browser's own language, if the page has it.
+const LANGUAGE = "language";
+let language = (() => {
+  let kept = null;
+  try { kept = localStorage.getItem(LANGUAGE); } catch {}
+  if (kept && STRINGS[kept]) return kept;
+  return (navigator.language || "").toLowerCase().startsWith("es") ? "es" : "en";
+})();
+const T = () => STRINGS[language];
+function setLanguage(next) {
+  if (!STRINGS[next]) return;
+  language = next;
+  try { localStorage.setItem(LANGUAGE, next); } catch {}
+  document.documentElement.lang = next;
+  for (const el of document.querySelectorAll("[data-t]")) el.textContent = T()[el.dataset.t];
+  for (const el of document.querySelectorAll("[data-t-label]")) el.setAttribute("aria-label", T()[el.dataset.tLabel]);
+  for (const el of document.querySelectorAll("[data-t-placeholder]")) el.placeholder = T()[el.dataset.tPlaceholder];
+  for (const b of document.querySelectorAll("#language button")) b.setAttribute("aria-pressed", String(b.dataset.lang === next));
+  setMode(mode);
+  // A reason already shown, and the allowance, are shown again in the new language.
+  if (whyShown) showWhy(whyShown);
+  if (!$("choose").classList.contains("gone")) refreshAllowance();
+}
 
 let token = localStorage.getItem("invite-code") || localStorage.getItem("owner-token") || "";
 let session = null, group = "";
@@ -267,9 +382,9 @@ function setMode(next) {
   $("bar").hidden = next === "idle";
   if (next === "idle") $("low").hidden = true;
   // The caption says what a tap on the bars will do next; the bars' label says the same to a screen reader.
-  $("caption").textContent = { idle: "", thinking: "Thinking…", speaking: "Tap the bars to interrupt", listening: "Speak now. Tap the bars to pause", waiting: "Paused. Tap the bars to resume" }[next];
-  $("voice").setAttribute("aria-label", { idle: "The coach's voice", thinking: "The coach is thinking", speaking: "Interrupt the coach", listening: "Pause listening", waiting: "Resume listening" }[next]);
-  $("state").textContent = { idle: "", thinking: "The coach is thinking.", speaking: "The coach is speaking.", listening: "The coach is listening.", waiting: "Paused. The coach is not listening." }[next];
+  $("caption").textContent = T().caption[next];
+  $("voice").setAttribute("aria-label", T().voice[next]);
+  $("state").textContent = T().state[next];
 }
 
 /* ---------- speaking ---------- */
@@ -280,7 +395,9 @@ function setMode(next) {
 //     downloaded (Settings, Accessibility, Spoken Content, Voices);
 //  4. Chrome's Google voices, on a computer;
 //  5. the system's default voice, then any other.
-// Within a rank, a voice for the trainee's own English (US, UK, …) comes first. The joke and robotic
+// Only voices for the language he trains in are chosen. Within a rank, a voice for his own English
+// (US, UK, …) or Spanish comes first; failing his own, US English, or in Spanish a Latin American
+// voice (Mexico's first) before Spain's, as the coach speaks neutral Latin American Spanish. The joke and robotic
 // voices a Mac lists (Albert, Zarvox, Eddy, Grandma, …) and Edge's child voice are never chosen.
 const VOICE_RANKS = [
   /\b(Andrew|Brian)(Multilingual)? Online \(Natural\)/i,
@@ -293,12 +410,15 @@ const VOICE_RANKS = [
 const NOT_A_COACH = /^(Albert|Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Good News|Jester|Organ|Superstar|Trinoids|Whisper|Wobble|Zarvox|Fred|Junior|Kathy|Ralph|Eddy|Flo|Grandma|Grandpa|Reed|Rocko|Sandy|Shelley)\b|\bAna Online/i;
 function pickVoice() {
   const lang = (v) => (v.lang || "").replace("_", "-").toLowerCase();
-  const own = (navigator.language || "en-US").toLowerCase();
+  const mine = (navigator.language || "").replace("_", "-").toLowerCase();
+  const own = mine.startsWith(language) ? mine : { en: "en-us", es: "es-mx" }[language];
   const rank = (v) => {
     const i = VOICE_RANKS.findIndex((r) => r.test(v.name + " " + v.voiceURI));
-    return (i < 0 ? VOICE_RANKS.length + (v.default ? 0 : 1) : i) * 2 + (lang(v) === own ? 0 : 1);
+    // His own region first; in Spanish, failing his own, Latin America's before Spain's.
+    const region = lang(v) === own ? 0 : language === "es" && lang(v) !== "es-es" ? 1 : 2;
+    return (i < 0 ? VOICE_RANKS.length + (v.default ? 0 : 1) : i) * 3 + region;
   };
-  const voices = speechSynthesis.getVoices().filter((v) => lang(v).startsWith("en") && !NOT_A_COACH.test(v.name));
+  const voices = speechSynthesis.getVoices().filter((v) => lang(v).startsWith(language) && !NOT_A_COACH.test(v.name));
   return voices.reduce((best, v) => (best && rank(best) <= rank(v) ? best : v), null);
 }
 speechSynthesis.getVoices();
@@ -369,7 +489,7 @@ function speaker() {
     const part = parts[next++];
     const u = (current = new SpeechSynthesisUtterance(part));
     if (voice) u.voice = voice;
-    u.lang = voice ? voice.lang : "en-US";
+    u.lang = voice ? voice.lang : { en: "en-US", es: "es-MX" }[language];
     u.rate = 1;
     u.onstart = () => { lastWord = performance.now(); wordPush = 0.8; };
     u.onboundary = (e) => {
@@ -473,7 +593,7 @@ async function hearPiece(sound) {
   for (let i = 0; i < sound.length; i++) pcm[i] = Math.max(-1, Math.min(1, sound[i])) * 32767;
   const res = await fetch("/api/listen", {
     method: "POST",
-    headers: { authorization: "Bearer " + token, "content-type": "application/octet-stream", "x-session": session || "" },
+    headers: { authorization: "Bearer " + token, "content-type": "application/octet-stream", "x-session": session || "", "x-language": language },
     body: pcm.buffer,
   });
   const data = await res.json().catch(() => ({}));
@@ -566,19 +686,21 @@ async function send(text) {
     res = await fetch("/api/turn", {
       method: "POST",
       headers: { authorization: "Bearer " + token, "content-type": "application/json" },
-      body: JSON.stringify({ session_id: session, group, text: text.slice(0, 1500) }),
+      body: JSON.stringify({ session_id: session, group, language, text: text.slice(0, 1500) }),
     });
   } catch {
-    return { say: "I couldn't reach the site. Check your connection.", stop: false };
+    return { say: T().unreachable, stop: false };
   }
   // A turn refused before it began comes back whole, as JSON. A turn that began comes as a stream
   // of events: the reply's words as they are written, then one that ends it.
   const streamed = (res.headers.get("content-type") || "").startsWith("text/event-stream");
   const data = streamed ? await hear(res) : await res.json().catch(() => ({}));
   const status = streamed ? data.status : res.status;
-  if (status === 401) { askForToken("Your invite code is no longer accepted. Ask the person who invited you for a new one."); return { say: "", stop: true, signedOut: true }; }
-  if (status === 0) return { say: "I couldn't reach the site. Check your connection.", stop: false };
-  if (status !== 200) return { say: data.error || "Something went wrong.", stop: [404, 410, 429, 503].includes(status), reason: data.reason };
+  if (status === 401) { askForToken(T().revoked); return { say: "", stop: true, signedOut: true }; }
+  if (status === 0) return { say: T().unreachable, stop: false };
+  // The site gives its reasons in English. In another language, the page says its own words for the reason.
+  const reason = language === "en" || !data.reason ? data.error : ending(data.reason)[0] + ".";
+  if (status !== 200) return { say: reason || T().wrong, stop: [404, 410, 429, 503].includes(status), reason: data.reason };
   session = data.session_id;
   keepSession(group, session, data.reply);
   // A streamed reply has been spoken by now.
@@ -625,9 +747,12 @@ async function hear(res) {
 const SESSIONS = "sessions";
 const KEEP_MS = 13 * 86_400_000;   // the site clears a conversation after 14 days unused
 const keptSessions = () => { try { return JSON.parse(localStorage.getItem(SESSIONS)) || {}; } catch { return {}; } };
-function keepSession(g, id, last) { localStorage.setItem(SESSIONS, JSON.stringify({ ...keptSessions(), [g]: { id, last, at: Date.now() } })); }
-function dropSession(g) { const all = keptSessions(); delete all[g]; localStorage.setItem(SESSIONS, JSON.stringify(all)); }
-function keptSession(g) { const s = keptSessions()[g]; return s && s.id && Date.now() - s.at < KEEP_MS ? s : null; }
+// A session goes on in the language it began in, so each language keeps its own. English keeps the
+// group's name alone, as every session was kept before there was a choice.
+const keyOf = (g) => (language === "en" ? g : language + ":" + g);
+function keepSession(g, id, last) { localStorage.setItem(SESSIONS, JSON.stringify({ ...keptSessions(), [keyOf(g)]: { id, last, at: Date.now() } })); }
+function dropSession(g) { const all = keptSessions(); delete all[keyOf(g)]; localStorage.setItem(SESSIONS, JSON.stringify(all)); }
+function keptSession(g) { const s = keptSessions()[keyOf(g)]; return s && s.id && Date.now() - s.at < KEEP_MS ? s : null; }
 // Whether the site still has a kept session, asked before its last words are said again. Only the
 // site's own "not found" or "ended" is taken as no: when the site cannot be reached, the turn after
 // will say so.
@@ -644,16 +769,14 @@ async function nextWords(current, tries = 0) {
   } catch (error) {
     // The site failed to hear a piece of his answer. Half an answer is not sent: he is asked for it again.
     if (error.reason === "unheard" && tries < 2) {
-      await say("I didn't catch that. Please say it again.");
+      await say(T().notCaught);
       return current() ? nextWords(current, tries + 1) : null;
     }
-    if (error.reason === "signed-out") { askForToken("Your invite code is no longer accepted. Ask the person who invited you for a new one."); finish(); return null; }
+    if (error.reason === "signed-out") { askForToken(T().revoked); finish(); return null; }
     // The site would not hear him, for a reason it also gives when it refuses a turn.
-    if (error.reason && ENDINGS[error.reason]) { await say(ENDINGS[error.reason]()[0] + "."); finish(error.reason); return null; }
+    if (error.reason && ENDINGS.includes(error.reason)) { await say(ending(error.reason)[0] + "."); finish(error.reason); return null; }
     const blocked = error.message === "not-allowed";
-    await say(blocked
-      ? "I need the microphone to hear you. Allow it for this page, then pick the group again."
-      : "I couldn't hear you just then. Pick the group again to carry on.");
+    await say(blocked ? T().micBlocked : T().micFailed);
     finish(blocked ? "mic" : "unheard");
     return null;
   }
@@ -675,8 +798,9 @@ async function converse(first, mine, again) {
     if (!current()) return;
     if (answer.stop) return finish(answer.reason, answer.say);
     if (answer.warn) {
-      showLow(answer.warn);
-      await say(answer.warn);
+      // The site's note is in English; in another language the page says the note it shows.
+      const shown = showLow(answer.warn);
+      await say(language === "en" ? answer.warn : shown);
       if (!current()) return;
     }
     if ((text = await nextWords(current)) === null) return;
@@ -690,24 +814,16 @@ async function converse(first, mine, again) {
 const nextDay = () => { const n = new Date(); return new Date(Date.UTC(n.getUTCFullYear(), n.getUTCMonth(), n.getUTCDate() + 1)); };
 const nextMonth = () => { const n = new Date(); return new Date(Date.UTC(n.getUTCFullYear(), n.getUTCMonth() + 1, 1)); };
 // The allowances renew at midnight UTC, which is shown in the trainee's own time.
-const at = (d) => d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
-const on = (d) => d.toLocaleDateString([], { month: "long", day: "numeric" }) + " at " + at(d);
-const SAVED = "Rounds you finished are saved on your card.";
-const CARRY_ON = "you'll carry on where you left off";
-const ENDINGS = {
-  "user-day": () => ["Today's allowance is used up", `It renews at ${at(nextDay())}, and then ${CARRY_ON}.`, true],
-  "user-month": () => ["This month's allowance is used up", `It renews on ${on(nextMonth())}, and then ${CARRY_ON}.`, true],
-  "site-day": () => ["Training is closed for today", `The site has used today's budget. It opens again at ${at(nextDay())}.`, true],
-  "site-month": () => ["Training is closed for this month", `The site has used this month's budget. It opens again on ${on(nextMonth())}.`, true],
-  paused: () => ["Training is paused", "The site's owner has paused training for everyone. Try again later.", true],
-  session: () => ["This session reached its limit", `Pick a group to start a new one. ${SAVED}`, false],
-  expired: () => ["That session has ended", `Pick a group to start a new one. ${SAVED}`, false],
-  rate: () => ["That was too fast for the site", `Wait a minute, then pick the group again, and ${CARRY_ON}.`, false],
-  busy: () => ["The coach is busy", `Wait a moment, then pick the group again, and ${CARRY_ON}.`, false],
-  mic: () => ["The microphone is blocked", `Allow it for this page, then pick the group again, and ${CARRY_ON}.`, false],
-  unheard: () => ["The coach couldn't hear you", `Pick the group again, and ${CARRY_ON}.`, false],
-  ended: () => ["You ended the training", `Pick the group again, and ${CARRY_ON}.`, false],
-};
+const at = (d) => d.toLocaleTimeString(language, { hour: "numeric", minute: "2-digit" });
+const on = (d) => d.toLocaleDateString(language, { month: "long", day: "numeric" }) + T().at + at(d);
+// Each reason training stops; those that shut the groups until something renews come first.
+const SHUT = ["user-day", "user-month", "site-day", "site-month", "paused"];
+const ENDINGS = [...SHUT, "session", "expired", "rate", "busy", "mic", "unheard", "ended"];
+// A reason's title and text in the trainee's language, and whether it shuts the groups.
+function ending(reason) {
+  const [title, text] = T().endings[reason](at(nextDay()), on(nextMonth()));
+  return [title, text.replace("CARRY_ON", T().carryOn).replace("SAVED", T().saved), SHUT.includes(reason)];
+}
 
 function finish(reason, said) {
   run++;
@@ -717,19 +833,26 @@ function finish(reason, said) {
   if (stopSpeaking) stopSpeaking();
   if (stopListening) stopListening();
   setMode("idle");
-  const [title, text, shut] = ENDINGS[reason] ? ENDINGS[reason]() : ["Training stopped", said || "Pick a group to start again.", false];
-  showChoose({ title, text, shut });
+  showChoose(ENDINGS.includes(reason) ? { reason } : { title: T().stopped, text: said || T().startAgain, shut: false });
 }
 
-// The group sheet, with why the last training stopped, if it did.
+// The group sheet, with why the last training stopped, if it did: a reason the page knows, given as
+// { reason }, which is shown again in the other language if he changes it, or a title and text.
+let whyShown = null;
+function showWhy(why) {
+  whyShown = why;
+  const [title, text, shut] = why.reason ? ending(why.reason) : [why.title, why.text, why.shut];
+  $("why-title").textContent = title;
+  $("why-text").textContent = text;
+  $("why").classList.toggle("shut", shut);
+  $("why").hidden = false;
+  return shut;
+}
 function showChoose(why) {
   $("why").hidden = !why;
-  if (why) {
-    $("why-title").textContent = why.title;
-    $("why-text").textContent = why.text;
-    $("why").classList.toggle("shut", why.shut);
-  }
-  lockGroups(Boolean(why && why.shut));
+  whyShown = null;
+  const shut = why ? showWhy(why) : false;
+  lockGroups(Boolean(shut));
   $("choose").classList.remove("gone");
   refreshAllowance();
 }
@@ -753,8 +876,8 @@ async function refreshAllowance() {
   const left = (used, of) => (of > 0 ? Math.max(0, 1 - used / of) : 1);
   const day = left(spent.you_today, limit.you_today), month = left(spent.you_month, limit.you_month);
   const fraction = Math.min(day, month);
-  $("allow-label").textContent = month < day ? "This month's allowance" : "Today's allowance";
-  $("allow-left").textContent = fraction <= 0 ? "Used up" : Math.round(fraction * 100) + "% left";
+  $("allow-label").textContent = month < day ? T().allowMonth : T().allowDay;
+  $("allow-left").textContent = fraction <= 0 ? T().usedUp : T().left(Math.round(fraction * 100));
   $("allow").style.setProperty("--left", (fraction * 100).toFixed(1) + "%");
   $("allow").classList.toggle("low", fraction > 0 && fraction < 0.2);
   $("allow").classList.toggle("out", fraction <= 0);
@@ -770,20 +893,15 @@ async function refreshAllowance() {
 // Found shut before he even tries: say why, and keep the groups closed.
 function shutFor(reason) {
   if ($("why").classList.contains("shut") && !$("why").hidden) return;
-  const [title, text] = ENDINGS[reason]();
-  $("why-title").textContent = title;
-  $("why-text").textContent = text;
-  $("why").classList.add("shut");
-  $("why").hidden = false;
+  showWhy({ reason });
   lockGroups(true);
 }
 
-// Shown while training, once he has used most of an allowance.
+// Shown while training, once he has used most of an allowance. Gives what it shows.
 function showLow(warning) {
-  $("low").textContent = /this month/.test(warning) ? "Most of this month's allowance is used"
-    : /today/.test(warning) ? "Most of today's allowance is used"
-    : "This session is near its limit";
+  $("low").textContent = T().low[/this month/.test(warning) ? "month" : /today/.test(warning) ? "day" : "session"];
   $("low").hidden = false;
+  return $("low").textContent + ".";
 }
 
 // Shown with a reason when a code that worked is refused part-way: the owner revoked the invite.
@@ -831,8 +949,8 @@ async function begin(row) {
   if (kept && !(await stands)) { dropSession(chosen); kept = null; }
   if (mine !== run) return;
   session = kept ? kept.id : null;
-  if (kept) converse(null, mine, `Picking up where we left off. ${kept.last}`);
-  else converse(`I want to train to talk with ${GROUP_NAMES[group]}. I'm training by voice.`, mine);
+  if (kept) converse(null, mine, `${T().pickingUp} ${kept.last}`);
+  else converse(T().first(group), mine);
 }
 
 $("groups").addEventListener("click", (e) => {
@@ -840,6 +958,10 @@ $("groups").addEventListener("click", (e) => {
   if (row) begin(row);
 });
 $("end").addEventListener("click", () => finish("ended"));
+$("language").addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-lang]");
+  if (b) setLanguage(b.dataset.lang);
+});
 
 
 $("signin").addEventListener("submit", async (e) => {
@@ -850,7 +972,7 @@ $("signin").addEventListener("submit", async (e) => {
   const res = await fetch("/api/signin", { method: "POST", headers: { authorization: "Bearer " + typed, "content-type": "application/json" }, body: "{}" }).catch(() => null);
   if (!res || !res.ok) {
     const data = res ? await res.json().catch(() => ({})) : {};
-    $("refusal").textContent = res && res.status === 429 ? data.error : res ? "That code was not accepted. Check it and try again." : "The site could not be reached.";
+    $("refusal").textContent = res && res.status === 429 ? data.error : res ? T().codeRefused : T().siteUnreachable;
     $("refusal").hidden = false;
     return;
   }
@@ -864,6 +986,7 @@ $("signin").addEventListener("submit", async (e) => {
   showChoose(null);
 });
 
+setLanguage(language);
 if (!window.vad || !navigator.mediaDevices || !window.AudioWorkletNode || !("speechSynthesis" in window)) { $("cannot").hidden = false; $("choose").classList.add("gone"); }
 else if (!token) askForToken();
 else showChoose(null);

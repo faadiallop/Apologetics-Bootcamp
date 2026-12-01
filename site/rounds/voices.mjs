@@ -63,6 +63,27 @@ const android = [
   V("Français France", "fr_FR"),
 ];
 
+// The Spanish voices each browser offers, beside its English ones. A trainee who trains in Spanish
+// hears a Spanish voice, a Latin American one before Spain's unless Spain is his own.
+const edgeSpanish = [
+  ...edge,
+  V("Microsoft Helena - Spanish (Spain)", "es-ES"),
+  V("Microsoft Alvaro Online (Natural) - Spanish (Spain)", "es-ES"),
+  V("Microsoft Dalia Online (Natural) - Spanish (Mexico)", "es-MX"),
+  V("Microsoft Jorge Online (Natural) - Spanish (Mexico)", "es-MX"),
+];
+const chromeWindowsSpanish = [
+  ...chromeWindows,
+  V("Microsoft Sabina - Spanish (Mexico)", "es-MX"),
+  V("Google español", "es-ES"),
+  V("Google español de Estados Unidos", "es-US"),
+];
+const iphoneSpanish = [
+  ...iphoneWithDownloads,
+  V("Mónica", "es-ES", false, "com.apple.voice.compact.es-ES.Monica"),
+  V("Paulina", "es-MX", false, "com.apple.voice.compact.es-MX.Paulina"),
+  V("Paulina (Enhanced)", "es-MX", false, "com.apple.voice.enhanced.es-MX.Paulina"),
+];
 const cases = [
   { name: "Edge: Andrew, not the first natural voice listed", voices: edge, lang: "en-US", want: "Microsoft AndrewMultilingual Online (Natural) - English (United States)" },
   { name: "Edge, a trainee in Britain: still Andrew, the newest", voices: edge, lang: "en-GB", want: "Microsoft AndrewMultilingual Online (Natural) - English (United States)" },
@@ -73,6 +94,12 @@ const cases = [
   { name: "iPhone with voices downloaded: Premium first", voices: iphoneWithDownloads, lang: "en-US", want: "Zoe (Premium)" },
   { name: "Android: the voice the trainee set as his default", voices: android, lang: "en-GB", want: "English United States" },
   { name: "No voices yet: none, and the browser's own is used", voices: [], lang: "en-US", want: null },
+  { name: "Spanish on Edge: a natural Latin American voice, not Spain's or an English one", voices: edgeSpanish, lang: "en-US", language: "es", want: "Microsoft Dalia Online (Natural) - Spanish (Mexico)" },
+  { name: "Spanish on Edge, a trainee in Spain: Spain's natural voice", voices: edgeSpanish, lang: "es-ES", language: "es", want: "Microsoft Alvaro Online (Natural) - Spanish (Spain)" },
+  { name: "Spanish on Chrome on Windows: Google's Latin American voice", voices: chromeWindowsSpanish, lang: "en-US", language: "es", want: "Google español de Estados Unidos" },
+  { name: "Spanish on an iPhone: the Enhanced voice", voices: iphoneSpanish, lang: "en-US", language: "es", want: "Paulina (Enhanced)" },
+  { name: "Spanish with no Spanish voice: none, and the browser's own is used", voices: edge, lang: "en-US", language: "es", want: null },
+  { name: "English chosen on Edge with Spanish voices too: still Andrew", voices: edgeSpanish, lang: "es-MX", language: "en", want: "Microsoft AndrewMultilingual Online (Natural) - English (United States)" },
 ];
 
 const browser = await chromium.launch();
@@ -81,9 +108,11 @@ for (const c of cases) {
   const context = await browser.newContext({ locale: c.lang });
   const page = await context.newPage();
   page.on("pageerror", (e) => console.log("  pageerror:", e.message));
-  await page.addInitScript((voices) => {
+  await page.addInitScript(([voices, language]) => {
     Object.defineProperty(window.speechSynthesis, "getVoices", { value: () => voices });
-  }, c.voices);
+    // The language he chose on the group sheet, kept as the page keeps it.
+    if (language) localStorage.setItem("language", language);
+  }, [c.voices, c.language]);
   await page.goto(BASE);
   const got = await page.evaluate(() => (pickVoice() || { name: null }).name);
   const ok = got === c.want;

@@ -2,7 +2,8 @@
 // the session afterwards. A round with statements is graded, as the release's round is. A round
 // with questions and no statements is a tester's: the session is read afterwards, not graded.
 // A round may also give the card he comes back with, the most it may cost, and whether it must
-// reach a practice conversation (practice-round.md gives all three).
+// reach a practice conversation (practice-round.md gives all three), and the language he trains in,
+// chosen on the group sheet as a trainee chooses it (spanish-round.md); English when it gives none.
 
 export function parseRound(text) {
   const group = text.match(/\*\*Group:\*\*\s*`([^`]+)`/)?.[1] ?? "";
@@ -14,13 +15,14 @@ export function parseRound(text) {
   const card = quoted(section("His card"));
   const cap = Number(text.match(/\*\*Cap:\*\*\s*\$?([\d.]+)/)?.[1] ?? NaN);
   const practice = /\*\*Reaches a practice conversation:\*\*\s*yes/i.test(text);
+  const language = text.match(/\*\*Language:\*\*\s*`([^`]+)`/)?.[1] ?? "en";
   const statements = numbered(section("What the grader checks"));
   const questions = numbered(section("What the trainee is asked afterwards"));
   // His name, from "You are Sam, ...", so that a reply that starts "Sam:" can be tidied.
   const name = trainee.match(/^You are ([A-Z][a-z]+)\b/)?.[1] ?? "";
   return {
     group, turns, trainee, statements, questions, name, tester: statements.length === 0,
-    card, cap: Number.isFinite(cap) ? cap : null, practice,
+    card, cap: Number.isFinite(cap) ? cap : null, practice, language,
   };
 }
 
@@ -29,6 +31,7 @@ export function roundProblems(round) {
   const problems = [];
   if (!round.group) problems.push("a Group");
   if (!round.trainee) problems.push("a simulated trainee");
+  if (!["en", "es"].includes(round.language)) problems.push("a Language the page offers (en or es)");
   if (!round.statements.length && !round.questions.length) {
     problems.push("the grader's statements, or the questions the trainee is asked afterwards");
   }

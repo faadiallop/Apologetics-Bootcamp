@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { HEAR_MODEL, SAMPLE_RATE, TURN_MODEL, WORDS, base64, floats, hear, wav } from "../src/listen";
+import { HEAR_MODEL, SAMPLE_RATE, TURN_MODEL, WORDS, WORDS_ES, base64, floats, hear, wav } from "../src/listen";
 import type { SpeechModels } from "../src/listen";
 import { hearCostMicros } from "../src/pricing";
 
@@ -69,6 +69,16 @@ describe("hear", () => {
     const turn = calls.find((c) => c.model === TURN_MODEL)!;
     expect(turn.input.dtype).toBe("float32");
     expect(unbase64(turn.input.audio as string).length).toBe(SAMPLE_RATE * 4);
+  });
+
+  it("hears him in English unless he trains in Spanish, and then in Spanish, with the Spanish words", async () => {
+    const english = fake({ words: { text: "Hello" }, turn: { is_complete: true } });
+    await hear(english.models, sound);
+    expect(english.calls.find((c) => c.model === HEAR_MODEL)!.input).toMatchObject({ language: "en", initial_prompt: WORDS });
+    const spanish = fake({ words: { text: "¿Cómo sabes que el Inyil fue cambiado?" }, turn: { is_complete: true } });
+    expect((await hear(spanish.models, sound, "es")).text).toBe("¿Cómo sabes que el Inyil fue cambiado?");
+    expect(spanish.calls.find((c) => c.model === HEAR_MODEL)!.input).toMatchObject({ language: "es", initial_prompt: WORDS_ES });
+    expect(WORDS_ES).toContain("Testigos de Jehová");
   });
 
   it("takes him as not finished when Smart Turn says so", async () => {

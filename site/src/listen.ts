@@ -5,6 +5,8 @@
 // A piece is raw 16-bit little-endian PCM at 16 kHz, mono: what the page's voice detector hands over.
 // The models are passed in, so this file can be tested without them.
 
+import type { Language } from "./materials";
+
 export const HEAR_MODEL = "@cf/openai/whisper-large-v3-turbo";
 export const TURN_MODEL = "@cf/pipecat-ai/smart-turn-v2";
 export const SAMPLE_RATE = 16_000;
@@ -26,6 +28,20 @@ export const WORDS =
   "Tanakh, Torah, Mashiach, Yeshua, Isaiah 53, Septuagint, " +
   "icon, veneration, Theotokos, Nicaea, iconoclast, " +
   "John 1:1, Colossians 1:16, Deuteronomy 18:18.";
+
+/** The same words as a Spanish speaker says them, for a trainee who trains in Spanish. */
+export const WORDS_ES =
+  "Inyil, Torá, Zabur, Corán, sura, hadiz, Tawhid, shirk, Isa, Alá, Mahoma, " +
+  "Testigos de Jehová, La Atalaya, Traducción del Nuevo Mundo, Salón del Reino, el arcángel Miguel, " +
+  "Tanaj, Mashíaj, Yeshúa, Isaías 53, Septuaginta, " +
+  "ícono, veneración, Theotokos, Nicea, iconoclasta, " +
+  "Juan 1:1, Colosenses 1:16, Deuteronomio 18:18.";
+
+/** What Whisper is told of each language: its code, and the words to expect in it. */
+const HEARING: Record<Language, { language: string; words: string }> = {
+  en: { language: "en", words: WORDS },
+  es: { language: "es", words: WORDS_ES },
+};
 
 /** The part of Workers AI this file uses. */
 export interface SpeechModels {
@@ -84,12 +100,13 @@ export function floats(pcm: Uint8Array, seconds = TURN_SECONDS): Uint8Array {
 // Whisper's own silence filter (`vad_filter`) is left off: the page's voice detector has already cut
 // the silence, and with the filter on a piece took about a second longer to hear (measured, Nov 2026).
 /** Hear one piece. Whisper failing twice is an error; Smart Turn failing only means the page waits as it used to. */
-export async function hear(models: SpeechModels, pcm: Uint8Array): Promise<Heard> {
+export async function hear(models: SpeechModels, pcm: Uint8Array, language: Language = "en"): Promise<Heard> {
   const began = Date.now();
   const took = { hear: 0, turn: null as number | null };
   // Whisper is tried once more when it fails: on Workers AI it now and then fails for want of room
   // ("CUDA out of memory", seen in testing), and the next try goes through.
-  const whisper = () => models.run(HEAR_MODEL, { audio: base64(wav(pcm)), language: "en", initial_prompt: WORDS });
+  const { language: code, words: expected } = HEARING[language];
+  const whisper = () => models.run(HEAR_MODEL, { audio: base64(wav(pcm)), language: code, initial_prompt: expected });
   const words = whisper()
     .catch(() => whisper())
     .then((out) => { took.hear = Date.now() - began; return out as { text?: string }; });

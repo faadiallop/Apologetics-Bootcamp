@@ -207,6 +207,39 @@ describe("what is sent for the coach", () => {
   });
 });
 
+describe("training in Spanish", () => {
+  it("tells the coach the language chosen on the screen, and keeps it with the session", async () => {
+    for (const [language, words] of [["es", "He chose Spanish on the screen"], ["en", "He chose English on the screen"]] as const) {
+      const session = newSession(null, "2026-12-01", language);
+      expect(session.language).toBe(language);
+      const { models, calls } = fake([{ text: "Hola." }]);
+      await takeTurn(session, "Quiero entrenarme.", models);
+      expect(calls[0][0].content).toContain(words);
+      // Kept with the session as JSON, as the site keeps it, and picked up again.
+      expect((JSON.parse(JSON.stringify(session)) as typeof session).language).toBe(language);
+    }
+  });
+
+  it("gives the site's own words in Spanish when the coach declines", async () => {
+    const session = newSession(null, "2026-12-01", "es");
+    const { models } = fake([{ text: "", refused: true }]);
+    const result = await takeTurn(session, "Hola.", models);
+    expect(result.reply).toMatch(/^No pude responder/);
+  });
+
+  it("gives the coach the Reina-Valera 1909 verses in Spanish, and only in Spanish", () => {
+    const es = coachRequest("islam", "adaptive", "es").system;
+    const en = coachRequest("islam").system;
+    expect(es[0].text).toContain('<file name="scripture/es.md">');
+    expect(es[1].text).toContain('<file name="scripture/es-islam.md">');
+    expect(es[1].text).toContain("Reina-Valera 1909");
+    expect(en[0].text + en[1].text).not.toContain('<file name="scripture/es');
+    // The shared part is the same for every group, so the model's cache serves every Spanish trainee.
+    expect(coachRequest("atheism", "adaptive", "es").system[0].text).toBe(es[0].text);
+    expect(coachRequest("atheism", "adaptive", "es").system[1].text).toContain('<file name="scripture/es-atheism.md">');
+  });
+});
+
 describe("coachMessages", () => {
   it("reads a session kept from before one coach answered every turn", () => {
     const old = {

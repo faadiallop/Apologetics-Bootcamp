@@ -3,6 +3,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import type { CoachReply, Models, Say } from "./engine";
 import { coachSystem } from "./materials";
+import type { Language } from "./materials";
 import { COACH_MODEL } from "./pricing";
 import type { Usage } from "./pricing";
 import type { ChatMessage } from "./round";
@@ -74,8 +75,8 @@ const cachedForAnHour = (text: string) => ({ type: "text" as const, text, cache_
 export type CoachThinking = "adaptive" | "between_tools";
 
 /** What is sent for the coach with every call, apart from the conversation. The tests send the same. */
-export function coachRequest(groupId: string, coachThinking: CoachThinking = "adaptive") {
-  const [shared, own] = coachSystem(groupId);
+export function coachRequest(groupId: string, coachThinking: CoachThinking = "adaptive", language: Language = "en") {
+  const [shared, own] = coachSystem(groupId, language);
   return {
     model: COACH_MODEL,
     max_tokens: COACH_MAX_TOKENS,
@@ -86,7 +87,13 @@ export function coachRequest(groupId: string, coachThinking: CoachThinking = "ad
   };
 }
 
-export function makeModels(apiKey: string, groupId: string, record: Record, coachThinking: CoachThinking = "adaptive"): Models {
+export function makeModels(
+  apiKey: string,
+  groupId: string,
+  record: Record,
+  coachThinking: CoachThinking = "adaptive",
+  language: Language = "en",
+): Models {
   const client = new Anthropic({ apiKey });
 
   return {
@@ -101,7 +108,7 @@ export function makeModels(apiKey: string, groupId: string, record: Record, coac
         // retried on another, dearer one, so every call costs what pricing.ts expects.
         // Streamed, so his words can be spoken as they are written, not once the whole reply is back.
         const stream = client.messages.stream({
-          ...coachRequest(groupId, coachThinking),
+          ...coachRequest(groupId, coachThinking, language),
           // The conversation so far is cached as well, for five minutes, up to its last message, so each
           // turn pays full price only for what is new. (A one-hour entry must come before a five-minute one.)
           cache_control: { type: "ephemeral" },

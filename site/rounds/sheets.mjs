@@ -6,6 +6,9 @@
 // hidden outright. Each scenario records whether any part of each sheet could be seen: a moment
 // after the page loads, while a slide would still be under way, and after signing in.
 //
+// The group sheet also holds the language he trains in. The last scenario chooses Spanish there and
+// checks that the page, the first words sent to the coach and the reason a training stops all follow.
+//
 // Free: no model or Worker is used. Run from site/rounds: node sheets.mjs
 import { chromium } from "playwright";
 import { createServer } from "node:http";
@@ -57,6 +60,59 @@ for (const [name, width, height] of SIZES) {
   console.log(`${ok ? "PASS" : "FAIL"}  On ${name} (${width} by ${height}): one sheet at a time\n      before signing in: ${JSON.stringify(before)}\n      after: ${JSON.stringify(after)}`);
   await page.close();
 }
+
+// Spanish, chosen on the group sheet.
+{
+  const page = await browser.newPage({ viewport: { width: 390, height: 780 }, locale: "en-US" });
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.addInitScript(`window.vad = { MicVAD: { async new() { return { async start() {}, async pause() {} }; } } };`);
+  await page.route(/cdn\.jsdelivr\.net/, (route) => route.fulfill({ contentType: "text/javascript", body: "" }));
+  let turn = null;
+  await page.route("**/api/**", (route) => {
+    const path = new URL(route.request().url()).pathname;
+    if (path === "/api/signin") return route.fulfill({ status: 200, contentType: "application/json", body: '{"name":"Sam","owner":false}' });
+    // The coach is busy: the site gives its reason in English, and the page must say it in Spanish.
+    if (path === "/api/turn") {
+      turn = route.request().postDataJSON();
+      return route.fulfill({ status: 503, contentType: "application/json", body: '{"error":"The coach is busy. Try again in a moment.","reason":"busy"}' });
+    }
+    return route.fulfill({ status: 200, contentType: "application/json", body: "{}" });
+  });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto(BASE);
+  await page.fill("#token", "CODE");
+  await page.click("#signin > button");
+  await page.click('#language button[data-lang="es"]');
+  const sheet = await page.evaluate(() => ({
+    lang: document.documentElement.lang,
+    title: document.querySelector("#choose-title").textContent,
+    jw: document.querySelector('[data-group="jehovahs-witnesses"]').textContent.trim(),
+    pressed: document.querySelector('#language [data-lang="es"]').getAttribute("aria-pressed"),
+    kept: localStorage.getItem("language"),
+    // Every word the page shows or says is there in both languages.
+    sameKeys: JSON.stringify(Object.keys(STRINGS.en)) === JSON.stringify(Object.keys(STRINGS.es)),
+    blank: [...document.querySelectorAll("[data-t]")].filter((el) => !el.textContent || el.textContent === "undefined").map((el) => el.dataset.t),
+  }));
+  await page.click('[data-group="islam"]');
+  await page.locator("#choose:not(.gone) #why:not([hidden])").waitFor({ timeout: 10_000 }).catch(() => {});
+  const why = await page.locator("#why-title").textContent();
+  const checks = [
+    ["the page is in Spanish", sheet.lang === "es" && sheet.title === "Elige tu entrenamiento" && sheet.jw === "Testigos de Jehová" && sheet.pressed === "true"],
+    ["the choice is kept on the device", sheet.kept === "es"],
+    ["every string is there in both languages", sheet.sameKeys && sheet.blank.length === 0],
+    ["the coach is told Spanish, in Spanish", turn?.language === "es" && /^Quiero entrenarme para hablar con musulmanes/.test(turn?.text ?? "")],
+    ["a refusal is shown in Spanish", why === "El entrenador está ocupado"],
+    ["the page threw no errors", errors.length === 0],
+  ];
+  for (const [what, ok] of checks) {
+    if (!ok) failed++;
+    console.log(`${ok ? "PASS" : "FAIL"}  In Spanish: ${what}`);
+  }
+  if (checks.some(([, ok]) => !ok)) console.log("      " + JSON.stringify({ sheet, turn, why, errors }));
+  await page.close();
+}
+
 await browser.close();
 server.close();
 console.log(failed ? `\n${failed} failed` : "\nall passed");
