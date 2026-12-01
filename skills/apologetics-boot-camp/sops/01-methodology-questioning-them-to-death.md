@@ -4,18 +4,18 @@
 
 Questioning Them to Death is how every SOP is carried out: we lead with questions instead of statements until the false view gives way under its own weight. It is drawn from Gregory Koukl's *Tactics* (2009). Each group's SOP supplies the content; this tab supplies the method.
 
-**The name.** What dies is the error, not the person. Christ questioned his opponents about David's son until "no man was able to answer him a word, neither durst any man from that day forth ask him any more questions" (Matt. 22:41–46). Koukl warns that these tactics are not tricks to embarrass people. They expose bad thinking so the person can be led to the truth.
+**The name.** What dies is the error, not the person. Christ questioned his opponents about David's son until "no one was able to answer a word, and from that day on no one dared to question Him any further" (Matt. 22:41–46). Koukl warns that these tactics are not tricks to embarrass people. They expose bad thinking so the person can be led to the truth.
 
 **The weapon in the war.** Koukl calls his approach diplomacy, not D-Day. Scripture holds both: Paul wages war on arguments (2 Cor. 10:3–5) as an ambassador (2 Cor. 5:20; Eph. 6:20). In these SOPs, questions are the weapon, arguments are the target, and the person is the captive we want freed (2 Tim. 2:25–26). A question that exposes a flaw is a blow aimed at a stronghold, never at the man.
 
 **Why questions.** Scripture shows this method again and again:
 
-- "Counsel in the heart of man is like deep water; but a man of understanding will draw it out" (Prov. 20:5).
-- "He that is first in his own cause seemeth just; but his neighbour cometh and searcheth him" (Prov. 18:17).
-- Christ asked questions to silence and to teach: "Whether is it easier…?" (Mark 2:9); "The baptism of John, was it from heaven, or of men?" (Luke 20:4); "Whose image and superscription hath it?" (Luke 20:24).
-- Paul "reasoned with them out of the scriptures" (Acts 17:2–3).
+- "The intentions of a man's heart are deep waters, but a man of understanding draws them out" (Prov. 20:5).
+- "The first to state his case seems right until another comes and cross-examines him" (Prov. 18:17).
+- Christ asked questions to silence and to teach: "Which is easier…?" (Mark 2:9); "John's baptism—was it from heaven, or from men?" (Luke 20:4); "Whose image and inscription are on it?" (Luke 20:24).
+- Paul "reasoned with them from the Scriptures" (Acts 17:2–3).
 
-**The posture.** Be "wise as serpents, and harmless as doves" (Matt. 10:16). Let speech be gracious and seasoned with salt (Col. 4:6). Koukl's rule: if anyone in the conversation gets angry, you lose. Make sure it is your ideas that offend, not you.
+**The posture.** Be "as shrewd as snakes and as innocent as doves" (Matt. 10:16). Let speech be gracious and seasoned with salt (Col. 4:6). Koukl's rule: if anyone in the conversation gets angry, you lose. Make sure it is your ideas that offend, not you.
 
 **The modest goal.** Aim to put a stone in the person's shoe: one question they cannot stop thinking about. Only the Father draws anyone to Christ (John 6:44). We plant and water; God gives the growth (1 Cor. 3:6–7). Koukl calls this "100% God and 100% man": we answer for faithfulness, God for results.
 
@@ -51,7 +51,7 @@ Once step 2 has the person's reasons on the table, look for one of these flaws. 
 | **Rhodes Scholar** | An appeal to experts without their reasons | "What reasons does that scholar give?" | "Christian scholars say the Bible is corrupted" |
 | **Just the Facts** | A claim built on wrong facts | "What exactly is the claim? Is it accurate?" | Manuscripts before Muhammad match the Torah and Gospels we have |
 
-**Taking the Roof Off, step by step.** (1) State their claim and check you have it right. (2) Test-drive it: follow it consistently to see where it leads. (3) If it ends in absurdity, show them and invite them to reconsider where they started. Christ did this with "If Satan cast out Satan…" (Matt. 12:24–28).
+**Taking the Roof Off, step by step.** (1) State their claim and check you have it right. (2) Test-drive it: follow it consistently to see where it leads. (3) If it ends in absurdity, show them and invite them to reconsider where they started. Christ did this with "If Satan drives out Satan…" (Matt. 12:24–28).
 
 **Just the Facts.** Ask first whether the claim looks unlikely on its face, then check it. Precise figures persuade more than general ones.
 
@@ -75,11 +75,11 @@ Each SOP lists the questions that expose its group's flaws, each named by its ta
 
 ### The bridge to Christ
 
-Exposing the flaw is not the end. Let it raise the question the gospel answers, and cross at once. Philip took the eunuch's question on Isaiah 53, "of whom speaketh the prophet this?", "and began at the same scripture, and preached unto him Jesus" (Acts 8:34–35). Paul began from the Athenians' own altar (Acts 17:23), and Christ turned the Samaritan woman's question about the mountain to himself (John 4:19–26).
+Exposing the flaw is not the end. Let it raise the question the gospel answers, and cross at once. Philip took the eunuch's question on Isaiah 53, "who is the prophet talking about, himself or someone else?", "began with this very Scripture and told him the good news about Jesus" (Acts 8:34–35). Paul began from the Athenians' own altar (Acts 17:23), and Christ turned the Samaritan woman's question about the mountain to himself (John 4:19–26).
 
 - **If they give the costly answer,** ask the bridge question in Section A′ of the SOP. It names the need the flaw has uncovered and offers what Christ gives for it.
 - **If they dodge,** don't press the point again. Park it, and give a reason for the hope that is in you (1 Pet. 3:15): "Can I tell you why this matters so much to me?" Then tell the gospel as what Christ has done for you, as Paul did before Agrippa (Acts 26:9–23) and the man born blind before the Pharisees (John 9:25).
-- **Fit the telling to the room they give you.** The whole gospel is who Jesus is, our sin, his death for sinners and his rising, and the call to repent and believe (1 Cor. 15:3–4; Mark 1:15). When they ask, or say "go on," tell all of it, as Philip, Peter and Paul did when the eunuch, Cornelius and the jailer opened the way (Acts 8:31–35; 10:33–43; 16:30–32). When they have no time or will for more, tell what this moment opens, and leave the door open: a Gospel of John, an offer to read it together, a time to talk again. At Lystra Paul "keeps to the matter of immediate importance," as Chrysostom says (Acts 14:15–17; *Homilies on Acts* 31); at Athens his speech ends at repentance and the resurrection, and some asked to hear him again (Acts 17:30–32). "All the counsel of God" took him three years (Acts 20:27, 31). Augustine: "the same medicine is not to be administered to all" (*On Instructing Beginners* 15.23). Whatever you say of the gospel must be true and leave no false picture (Gal. 1:8; 2 Cor. 4:2).
+- **Fit the telling to the room they give you.** The whole gospel is who Jesus is, our sin, his death for sinners and his rising, and the call to repent and believe (1 Cor. 15:3–4; Mark 1:15). When they ask, or say "go on," tell all of it, as Philip, Peter and Paul did when the eunuch, Cornelius and the jailer opened the way (Acts 8:31–35; 10:33–43; 16:30–32). When they have no time or will for more, tell what this moment opens, and leave the door open: a Gospel of John, an offer to read it together, a time to talk again. At Lystra Paul "keeps to the matter of immediate importance," as Chrysostom says (Acts 14:15–17; *Homilies on Acts* 31); at Athens his speech ends at repentance and the resurrection, and some asked to hear him again (Acts 17:30–32). "The whole will of God" took him three years (Acts 20:27, 31). Augustine: "the same medicine is not to be administered to all" (*On Instructing Beginners* 15.23). Whatever you say of the gospel must be true and leave no false picture (Gal. 1:8; 2 Cor. 4:2).
 - **Ask, don't announce.** "May I show you…?" keeps it a conversation.
 
 ## Staying in control and preparing

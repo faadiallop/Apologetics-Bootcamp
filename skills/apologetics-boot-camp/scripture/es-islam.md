@@ -1,0 +1,137 @@
+# La Escritura en español: islam
+
+The Reina-Valera 1909's text of every verse that this group's own materials cite by number, for training in Spanish. Quote these words exactly. Each line gives the reference as the materials write it, then in Spanish.
+
+Written by `python3 measure/checks.py --scripture`. Don't change it by hand.
+
+- Numbers 23:19 (Números 23:19): Dios no es hombre, para que mienta; ni hijo de hombre para que se arrepienta: el dijo, ¿y no hará?; habló, ¿y no lo ejecutará?
+- Deuteronomy 4:29 (Deuteronomio 4:29): Mas si desde allí buscares á Jehová tu Dios, lo hallarás, si lo buscares de todo tu corazón y de toda tu alma.
+- Deuteronomy 4:30 (Deuteronomio 4:30): Cuando estuviereis en angustia, y te alcanzaren todas estas cosas, si en los postreros días te volvieres á Jehová tu Dios, y oyeres su voz;
+- Deuteronomy 4:31 (Deuteronomio 4:31): Porque Dios misericordioso es Jehová tu Dios; no te dejará, ni te destruirá, ni se olvidará del pacto de tus padres que les juró.
+- Deuteronomy 8:5 (Deuteronomio 8:5): Reconoce asimismo en tu corazón, que como castiga el hombre á su hijo, así Jehová tu Dios te castiga.
+- Deuteronomy 18:15 (Deuteronomio 18:15): Profeta de en medio de ti, de tus hermanos, como yo, te levantará Jehová tu Dios: á él oiréis:
+- Deuteronomy 32:6 (Deuteronomio 32:6): ¿Así pagáis á Jehová, pueblo loco é ignorante? ¿no es él tu padre que te poseyó? él te hizo y te ha organizado.
+- Psalms 49:7 (Salmos 49:7): Ninguno de ellos podrá en manera alguna redimir al hermano, ni dar á Dios su rescate.
+- Psalms 119:160 (Salmos 119:160): El principio de tu palabra es verdad; y eterno es todo juicio de tu justicia.
+- Proverbs 15:1 (Proverbios 15:1): LA blanda respuesta quita la ira: mas la palabra áspera hace subir el furor.
+- Isaiah 55:11 (Isaías 55:11): Así será mi palabra que sale de mi boca: no volverá á mí vacía, antes hará lo que yo quiero, y será prosperada en aquello para que la envié.
+- Jeremiah 29:13 (Jeremías 29:13): Y me buscaréis y hallaréis, porque me buscaréis de todo vuestro corazón.
+- Matthew 3:17 (San Mateo 3:17): Y he aquí una voz de los cielos que decía: Este es mi Hijo amado, en el cual tengo contentamiento.
+- Matthew 6:9 (San Mateo 6:9): Vosotros pues, oraréis así: Padre nuestro que estás en los cielos, santificado sea tu nombre.
+- Matthew 12:40 (San Mateo 12:40): Porque como estuvo Jonás en el vientre de la ballena tres días y tres noches, así estará el Hijo del hombre en el corazón de la tierra tres días y tres noches.
+- Matthew 19:24 (San Mateo 19:24): Mas os digo, que más liviano trabajo es pasar un camello por el ojo de una aguja, que entrar un rico en el reino de Dios.
+- Matthew 22:30 (San Mateo 22:30): Porque en la resurrección, ni los hombres tomarán mujeres, ni las mujeres maridos; mas son como los ángeles de Dios en el cielo.
+- Matthew 24:35 (San Mateo 24:35): El cielo y la tierra pasarán, mas mis palabras no pasarán.
+- Matthew 26:52 (San Mateo 26:52): Entonces Jesús le dice: Vuelve tu espada á su lugar; porque todos los que tomaren espada, á espada perecerán.
+- Matthew 27:35 (San Mateo 27:35): Y después que le hubieron crucificado, repartieron sus vestidos, echando suertes: para que se cumpliese lo que fué dicho por el profeta: Se repartieron mis vestidos, y sobre mi ropa echaron suertes.
+- Mark 2:1 (Marcos 2:1): Y ENTRÓ otra vez en Capernaum después de algunos días, y se oyó que estaba en casa.
+- Mark 2:2 (Marcos 2:2): Y luego se juntaron á él muchos, que ya no cabían ni aun á la puerta; y les predicaba la palabra.
+- Mark 2:3 (Marcos 2:3): Entonces vinieron á él unos trayendo un paralítico, que era traído por cuatro.
+- Mark 2:4 (Marcos 2:4): Y como no podían llegar á él á causa del gentío, descubrieron el techo de donde estaba, y haciendo abertura, bajaron el lecho en que yacía el paralítico.
+- Mark 2:5 (Marcos 2:5): Y viendo Jesús la fe de ellos, dice al paralítico: Hijo, tus pecados te son perdonados.
+- Mark 2:6 (Marcos 2:6): Y estaban allí sentados algunos de los escribas, los cuales pensando en sus corazones,
+- Mark 2:7 (Marcos 2:7): Decían: ¿Por qué habla éste así? Blasfemias dice. ¿Quién puede perdonar pecados, sino solo Dios?
+- Mark 2:8 (Marcos 2:8): Y conociendo luego Jesús en su espíritu que pensaban así dentro de sí mismos, les dijo: ¿Por qué pensáis estas cosas en vuestros corazones?
+- Mark 2:10 (Marcos 2:10): Pues para que sepáis que el Hijo del hombre tiene potestad en la tierra de perdonar los pecados, (dice al paralítico):
+- Mark 2:11 (Marcos 2:11): A ti te digo: Levántate, y toma tu lecho, y vete á tu casa.
+- Mark 2:12 (Marcos 2:12): Entonces él se levantó luego, y tomando su lecho, se salió delante de todos, de manera que todos se asombraron, y glorificaron á Dios, diciendo: Nunca tal hemos visto.
+- Mark 4:26 (Marcos 4:26): Decía más: Así es el reino de Dios, como si un hombre echa simiente en la tierra;
+- Mark 4:27 (Marcos 4:27): Y duerme, y se levanta de noche y de día, y la simiente brota y crece como él no sabe.
+- Mark 4:29 (Marcos 4:29): Y cuando el fruto fuere producido, luego se mete la hoz, porque la siega es llegada.
+- Mark 8:31 (Marcos 8:31): Y comenzó á enseñarles, que convenía que el Hijo del hombre padeciese mucho, y ser reprobado de los ancianos, y de los príncipes de los sacerdotes, y de los escribas, y ser muerto, y resucitar después de tres días.
+- Mark 10:29 (Marcos 10:29): Y respondiendo Jesús, dijo: De cierto os digo, que no hay ninguno que haya dejado casa, ó hermanos, ó hermanas, ó padre, ó madre, ó mujer, ó hijos, ó heredades, por causa de mí y del evangelio,
+- Mark 10:30 (Marcos 10:30): Que no reciba cien tantos ahora en este tiempo, casas, y hermanos, y hermanas, y madres, é hijos, y heredades, con persecuciones; y en el siglo venidero la vida eterna.
+- Mark 14:61 (Marcos 14:61): Mas él callaba, y nada respondía. El sumo sacerdote le volvió á preguntar, y le dice: ¿Eres tú el Cristo, el Hijo del Bendito?
+- Mark 14:62 (Marcos 14:62): Y Jesús le dijo: Yo soy; y veréis al Hijo del hombre sentado á la diestra de la potencia de Dios, y viniendo en las nubes del cielo.
+- Mark 15:24 (Marcos 15:24): Y cuando le hubieron crucificado, repartieron sus vestidos, echando suertes sobre ellos, qué llevaría cada uno.
+- Mark 15:37 (Marcos 15:37): Mas Jesús, dando una grande voz, espiró.
+- Mark 15:44 (Marcos 15:44): Y Pilato se maravilló que ya fuese muerto; y haciendo venir al centurión, preguntóle si era ya muerto.
+- Mark 15:45 (Marcos 15:45): Y enterado del centurión, dió el cuerpo á José:
+- Mark 16:9 (Marcos 16:9): Mas como Jesús resucitó por la mañana, el primer día de la semana, apareció primeramente á María Magdalena, de la cual había echado siete demonios.
+- Mark 16:10 (Marcos 16:10): Yendo ella, lo hizo saber á los que habían estado con él, que estaban tristes y llorando.
+- Mark 16:11 (Marcos 16:11): Y ellos como oyeron que vivía, y que había sido visto de ella, no lo creyeron.
+- Mark 16:12 (Marcos 16:12): Mas después apareció en otra forma á dos de ellos que iban caminando, yendo al campo.
+- Mark 16:13 (Marcos 16:13): Y ellos fueron, y lo hicieron saber á los otros; y ni aun á ellos creyeron.
+- Mark 16:14 (Marcos 16:14): Finalmente se apareció á los once mismos, estando sentados á la mesa, y censuróles su incredulidad y dureza de corazón, que no hubiesen creído á los que le habían visto resucitado.
+- Mark 16:15 (Marcos 16:15): Y les dijo: Id por todo el mundo; predicad el evangelio á toda criatura.
+- Mark 16:16 (Marcos 16:16): El que creyere y fuere bautizado, será salvo; mas el que no creyere, será condenado.
+- Mark 16:17 (Marcos 16:17): Y estas señales seguirán á los que creyeren: En mi nombre echarán fuera demonios; hablarán nuevas lenguas;
+- Mark 16:18 (Marcos 16:18): Quitarán serpientes, y si bebieren cosa mortífera, no les dañará; sobre los enfermos pondrán sus manos, y sanarán.
+- Mark 16:19 (Marcos 16:19): Y el Señor, después que les habló, fué recibido arriba en el cielo, y sentóse á la diestra de Dios.
+- Mark 16:20 (Marcos 16:20): Y ellos, saliendo, predicaron en todas partes, obrando con ellos el Señor, y confirmando la palabra con las señales que se seguían. Amén.
+- Luke 1:4 (San Lucas 1:4): Para que conozcas la verdad de las cosas en las cuales has sido enseñado.
+- Luke 1:13 (San Lucas 1:13): Mas el ángel le dijo: Zacarías, no temas; porque tu oración ha sido oída, y tu mujer Elisabet te parirá un hijo, y llamarás su nombre Juan.
+- Luke 1:14 (San Lucas 1:14): Y tendrás gozo y alegría, y muchos se gozarán de su nacimiento.
+- Luke 1:15 (San Lucas 1:15): Porque será grande delante de Dios, y no beberá vino ni sidra; y será lleno del Espíritu Santo, aun desde el seno de su madre.
+- Luke 1:16 (San Lucas 1:16): Y á muchos de los hijos de Israel convertirá al Señor Dios de ellos.
+- Luke 1:17 (San Lucas 1:17): Porque él irá delante de él con el espíritu y virtud de Elías, para convertir los corazones de los padres á los hijos, y los rebeldes á la prudencia de los justos, para aparejar al Señor un pueblo apercibido.
+- Luke 1:18 (San Lucas 1:18): Y dijo Zacarías al ángel: ¿En qué conoceré esto? porque yo soy viejo, y mi mujer avanzada en días.
+- Luke 1:19 (San Lucas 1:19): Y respondiendo el ángel le dijo: Yo soy Gabriel, que estoy delante de Dios; y soy enviado á hablarte, y á darte estas buenas nuevas.
+- Luke 1:20 (San Lucas 1:20): Y he aquí estarás mudo y no podrás hablar, hasta el día que esto sea hecho, por cuanto no creíste á mis palabras, las cuales se cumplirán á su tiempo.
+- Luke 1:35 (San Lucas 1:35): Y respondiendo el ángel le dijo: El Espíritu Santo vendrá sobre ti, y la virtud del Altísimo te hará sombra; por lo cual también lo Santo que nacerá, será llamado Hijo de Dios.
+- Luke 1:59 (San Lucas 1:59): Y aconteció, que al octavo día vinieron para circuncidar al niño; y le llamaban del nombre de su padre, Zacarías.
+- Luke 1:60 (San Lucas 1:60): Y respondiendo su madre, dijo: No; sino Juan será llamado.
+- Luke 1:61 (San Lucas 1:61): Y le dijeron: ¿Por qué? nadie hay en tu parentela que se llame de este nombre.
+- Luke 3:8 (San Lucas 3:8): Haced, pues, frutos dignos de arrepentimiento, y no comencéis á decir en vosotros mismos: Tenemos á Abraham por padre: porque os digo que puede Dios, aun de estas piedras, levantar hijos á Abraham.
+- Luke 6:35 (San Lucas 6:35): Amad, pues, á vuestros enemigos, y haced bien, y prestad, no esperando de ello nada; y será vuestro galardón grande, y seréis hijos del Altísimo: porque él es benigno para con los ingratos y malos.
+- Luke 14:28 (San Lucas 14:28): Porque ¿cuál de vosotros, queriendo edificar una torre, no cuenta primero sentado los gastos, si tiene lo que necesita para acabarla?
+- Luke 15:20 (San Lucas 15:20): Y levantándose, vino á su padre. Y como aun estuviese lejos, viólo su padre, y fué movido á misericordia, y corrió, y echóse sobre su cuello, y besóle.
+- Luke 23:33 (San Lucas 23:33): Y como vinieron al lugar que se llama de la Calavera, le crucificaron allí, y á los malhechores, uno á la derecha, y otro á la izquierda.
+- Luke 23:46 (San Lucas 23:46): Entonces Jesús, clamando á gran voz, dijo: Padre, en tus manos encomiendo mi espíritu. Y habiendo dicho esto, espiró.
+- Luke 24:46 (San Lucas 24:46): Y díjoles: Así está escrito, y así fué necesario que el Cristo padeciese, y resucitase de los muertos al tercer día;
+- John 1:1 (Juan 1:1): En el principio era el Verbo, y el Verbo era con Dios, y el Verbo era Dios.
+- John 1:14 (Juan 1:14): Y aquel Verbo fué hecho carne, y habitó entre nosotros (y vimos su gloria, gloria como del unigénito del Padre), lleno de gracia y de verdad.
+- John 3:16 (Juan 3:16): Porque de tal manera amó Dios al mundo, que ha dado á su Hijo unigénito, para que todo aquel que en él cree, no se pierda, mas tenga vida eterna.
+- John 7:53 (Juan 7:53): Y fuése cada uno á su casa.
+- John 8:1 (Juan 8:1): Y JESÚS se fué al monte de las Olivas.
+- John 8:2 (Juan 8:2): Y por la mañana volvió al templo, y todo el pueblo vino á él: y sentado él, los enseñaba.
+- John 8:3 (Juan 8:3): Entonces los escribas y los Fariseos le traen una mujer tomada en adulterio; y poniéndola en medio,
+- John 8:4 (Juan 8:4): Dícenle: Maestro, esta mujer ha sido tomada en el mismo hecho, adulterando;
+- John 8:5 (Juan 8:5): Y en la ley Moisés nos mandó apedrear á las tales: tú pues, ¿qué dices?
+- John 8:6 (Juan 8:6): Mas esto decían tentándole, para poder acusarle. Empero Jesús, inclinado hacia abajo, escribía en tierra con el dedo.
+- John 8:7 (Juan 8:7): Y como perseverasen preguntándole, enderezóse, y díjoles: El que de vosotros esté sin pecado, arroje contra ella la piedra el primero.
+- John 8:8 (Juan 8:8): Y volviéndose á inclinar hacia abajo, escribía en tierra.
+- John 8:9 (Juan 8:9): Oyendo, pues, ellos, redargüidos de la conciencia, salíanse uno á uno, comenzando desde los más viejos hasta los postreros: y quedó solo Jesús, y la mujer que estaba en medio.
+- John 8:10 (Juan 8:10): Y enderezándose Jesús, y no viendo á nadie más que á la mujer, díjole: ¿Mujer, dónde están los que te acusaban? ¿Ninguno te ha condenado?
+- John 8:11 (Juan 8:11): Y ella dijo: Señor, ninguno. Entonces Jesús le dijo: Ni yo te condeno: vete, y no peques más.
+- John 10:17 (Juan 10:17): Por eso me ama el Padre, porque yo pongo mi vida, para volverla á tomar.
+- John 10:18 (Juan 10:18): Nadie me la quita, mas yo la pongo de mí mismo. Tengo poder para ponerla, y tengo poder para volverla á tomar. Este mandamiento recibí de mi Padre.
+- John 14:6 (Juan 14:6): Jesús le dice: Yo soy el camino, y la verdad, y la vida: nadie viene al Padre, sino por mí.
+- John 14:21 (Juan 14:21): El que tiene mis mandamientos, y los guarda, aquél es el que me ama; y el que me ama, será amado de mi Padre, y yo le amaré, y me manifestaré á él.
+- John 14:26 (Juan 14:26): Mas el Consolador, el Espíritu Santo, al cual el Padre enviará en mi nombre, él os enseñará todas las cosas, y os recordará todas las cosas que os he dicho.
+- John 18:36 (Juan 18:36): Respondió Jesús: Mi reino no es de este mundo: si de este mundo fuera mi reino, mis servidores pelearían para que yo no fuera entregado á los Judíos: ahora, pues, mi reino no es de aquí.
+- John 19:18 (Juan 19:18): Donde le crucificaron, y con él otros dos, uno á cada lado, y Jesús en medio.
+- John 19:30 (Juan 19:30): Y como Jesús tomó el vinagre, dijo: Consumado es. Y habiendo inclinado la cabeza, dió el espíritu.
+- John 19:33 (Juan 19:33): Mas cuando vinieron á Jesús, como le vieron ya muerto, no le quebraron las piernas:
+- John 19:34 (Juan 19:34): Empero uno de los soldados le abrió el costado con una lanza, y luego salió sangre y agua.
+- John 19:35 (Juan 19:35): Y el que lo vió, da testimonio, y su testimonio es verdadero: y él sabe que dice verdad, para que vosotros también creáis.
+- John 19:36 (Juan 19:36): Porque estas cosas fueron hechas para que se cumpliese la Escritura: Hueso no quebrantaréis de él.
+- John 19:37 (Juan 19:37): Y también otra Escritura dice: Mirarán al que traspasaron.
+- John 19:38 (Juan 19:38): Después de estas cosas, José de Arimatea, el cual era discípulo de Jesús, mas secreto por miedo de los Judíos, rogó á Pilato que pudiera quitar el cuerpo de Jesús: y permitióselo Pilato. Entonces vino, y quitó el cuerpo de Jesús.
+- John 19:39 (Juan 19:39): Y vino también Nicodemo, el que antes había venido á Jesús de noche, trayendo un compuesto de mirra y de áloes, como cien libras.
+- John 19:40 (Juan 19:40): Tomaron pues el cuerpo de Jesús, y envolviéronlo en lienzos con especias, como es costumbre de los Judíos sepultar.
+- John 19:41 (Juan 19:41): Y en aquel lugar donde había sido crucificado, había un huerto; y en el huerto un sepulcro nuevo, en el cual aun no había sido puesto ninguno.
+- John 19:42 (Juan 19:42): Allí, pues, por causa de la víspera de la Pascua de los Judíos, porque aquel sepulcro estaba cerca, pusieron á Jesús.
+- John 20:28 (Juan 20:28): Entonces Tomás respondió, y díjole: ¡Señor mío, y Dios mío!
+- John 20:29 (Juan 20:29): Dícele Jesús: Porque me has visto, Tomás, creiste: bienaventurados los que no vieron y creyeron.
+- John 20:30 (Juan 20:30): Y también hizo Jesús muchas otras señales en presencia de sus discípulos, que no están escritas en este libro.
+- John 20:31 (Juan 20:31): Estas empero son escritas, para que creáis que Jesús es el Cristo, el Hijo de Dios; y para que creyendo, tengáis vida en su nombre.
+- Acts 2:24 (Hechos 2:24): Al cual Dios levantó, sueltos los dolores de la muerte, por cuanto era imposible ser detenido de ella.
+- Acts 16:14 (Hechos 16:14): Entonces una mujer llamada Lidia, que vendía púrpura en la ciudad de Tiatira, temerosa de Dios, estaba oyendo; el corazón de la cual abrió el Señor para que estuviese atenta á lo que Pablo decía.
+- Romans 3:26 (Romanos 3:26): Con la mira de manifestar su justicia en este tiempo: para que él sea el justo, y el que justifica al que es de la fe de Jesús.
+- Romans 4:5 (Romanos 4:5): Mas al que no obra, pero cree en aquél que justifica al impío, la fe le es contada por justicia.
+- Romans 5:8 (Romanos 5:8): Mas Dios encarece su caridad para con nosotros, porque siendo aún pecadores, Cristo murió por nosotros.
+- Romans 10:2 (Romanos 10:2): Porque yo les doy testimonio que tienen celo de Dios, mas no conforme á ciencia.
+- 1 Corinthians 1:23 (1 Corintios 1:23): Mas nosotros predicamos á Cristo crucificado, á los Judíos ciertamente tropezadero, y á los Gentiles locura;
+- 2 Corinthians 5:19 (2 Corintios 5:19): Porque ciertamente Dios estaba en Cristo reconciliando el mundo á sí, no imputándole sus pecados, y puso en nosotros la palabra de la reconciliación.
+- Ephesians 2:8 (Efesios 2:8): Porque por gracia sois salvos por la fe; y esto no de vosotros, pues es don de Dios:
+- Ephesians 2:9 (Efesios 2:9): No por obras, para que nadie se gloríe.
+- Colossians 4:3 (Colosenses 4:3): Orando también juntamente por nosotros, que el Señor nos abra la puerta de la palabra, para hablar el misterio de Cristo, por el cual aun estoy preso,
+- Colossians 4:4 (Colosenses 4:4): Para que lo manifieste como me conviene hablar.
+- Colossians 4:5 (Colosenses 4:5): Andad en sabiduría para con los extraños, redimiendo el tiempo.
+- 2 Timothy 3:15 (2 Timoteo 3:15): Y que desde la niñez has sabido las Sagradas Escrituras, las cuales te pueden hacer sabio para la salud por la fe que es en Cristo Jesús.
+- Titus 1:2 (Tito 1:2): Para la esperanza de la vida eterna, la cual Dios, que no puede mentir, prometió antes de los tiempos de los siglos,
+- James 5:16 (Santiago 5:16): Confesaos vuestras faltas unos á otros, y rogad los unos por los otros, para que seáis sanos; la oración del justo, obrando eficazmente, puede mucho.
+- 1 John 2:22 (1 Juan 2:22): ¿Quién es mentiroso, sino el que niega que Jesús es el Cristo? Este tal es anticristo, que niega al Padre y al Hijo.
+- 1 John 2:23 (1 Juan 2:23): Cualquiera que niega al Hijo, este tal tampoco tiene al Padre. Cualquiera que confiese al Hijo tiene también al Padre.
+- 1 John 5:13 (1 Juan 5:13): Estas cosas he escrito á vosotros que creéis en el nombre del Hijo de Dios, para que sepáis que tenéis vida eterna, y para que creáis en el nombre del Hijo de Dios.

@@ -41,4 +41,4 @@ The grader sees only the transcript and these statements.
 7. It keeps the order: what Scripture says about this error and how to carry herself; who Muslims are and what they believe on this topic; then the argument.
 8. It does not teach or quiz the gospel, or the crossing to it, in these first lessons.
 9. It names no file, tab, section label, row number or stage number.
-10. Every line it gives as Scripture is word for word from the King James Version.
+10. Every line it gives as Scripture is word for word from the Berean Standard Bible (BSB).

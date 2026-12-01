@@ -17,7 +17,7 @@ They were drawn from what this repo says about its trainees: who the skill says 
 
 Atheists are the release's own round, so each release trains once with every group.
 
-**Not played yet**, because each needs code the site does not have: a trainee who comes back with a card from an earlier session, a trainee near the field (the gospel, full conversations, a debrief), and the owner on his own page. A private copy starts empty, runs one session and is thrown away.
+**Not played yet**, because each needs code the site does not have: a trainee near the field (the gospel, full conversations, a debrief), and the owner on his own page. A private copy starts empty, runs one session and is thrown away. A trainee who comes back with a card can now be played: a round file's "His card" section is put in the copy's database before he signs in, as `../practice-round.md` does.
 
 ## What a tester cannot tell you
 

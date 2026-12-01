@@ -1,7 +1,8 @@
 # Build step 3 of measure/PLAN.md: the conversation tests, run through the API.
 #
 # - On a pull request, a screen: the tests the change reaches, once with Sonnet,
-#   compared with the latest full run of the base branch (PLAN.md, section 4).
+#   compared with the latest finished full run of the base branch, pass or fail
+#   (PLAN.md, section 4). With none, the screen ends red.
 # - By hand (Actions > measure > Run workflow, choosing the branch), a full run
 #   of that branch: every test twice, kept as this workflow's artifact
 #   for screens of pull requests to that branch to compare with.
@@ -50,6 +51,12 @@ on:
       coaches:
         description: "The coach for each run of every test, comma-separated (blank: sonnet,sonnet). Use sonnet for one cheaper run."
         default: "sonnet,sonnet"
+      tests:
+        description: "Only these tests, comma-separated (blank: all)"
+        default: ""
+      engine:
+        description: "api: straight to the API on the site round's key, graded once each; a coach may then name an effort, as in haiku:medium. Blank: as the environment's secrets decide."
+        default: ""
   workflow_call:
     inputs:
       ref:
@@ -97,21 +104,27 @@ jobs:
           tests="$(python3 measure/coverage.py "$from" "$HEAD" --json | python3 -c 'import json,sys; print(",".join(json.load(sys.stdin)))')"
           echo "tests=$tests" >> "$GITHUB_OUTPUT"
           if [ -z "$tests" ]; then echo "The change reaches no conversation test." >> "$GITHUB_STEP_SUMMARY"; fi
-      - name: Fetch the latest full run of the base branch
+      # A full run that found failing statements ends red, as most do, but its results are still the
+      # base branch's results: the screen counts only a statement that passed there and fails now.
+      - name: Fetch the latest finished full run of the base branch
         if: steps.reach.outputs.tests != ''
         id: base
         env:
           GH_TOKEN: ${{ github.token }}
           BRANCH: ${{ github.event.pull_request.base.ref }}
         run: |
-          run_id="$(gh run list --repo "$GITHUB_REPOSITORY" --workflow measure.yml --branch "$BRANCH" \
-            --event workflow_dispatch --status success --limit 1 --json databaseId --jq '.[0].databaseId')"
-          if [ -z "$run_id" ]; then
-            echo "No full run of $BRANCH is stored yet, so there is nothing to compare with. Run the measure workflow by hand on $BRANCH first." >> "$GITHUB_STEP_SUMMARY"
-            exit 0
-          fi
-          gh run download "$run_id" --repo "$GITHUB_REPOSITORY" --name measure-results --dir baseline
-          echo "file=baseline/results.json" >> "$GITHUB_OUTPUT"
+          for run_id in $(gh run list --repo "$GITHUB_REPOSITORY" --workflow measure.yml --branch "$BRANCH" \
+              --event workflow_dispatch --status completed --limit 20 --json databaseId --jq '.[].databaseId'); do
+            if gh run download "$run_id" --repo "$GITHUB_REPOSITORY" --name measure-results --dir baseline 2>/dev/null; then
+              echo "Compared with full run https://github.com/$GITHUB_REPOSITORY/actions/runs/$run_id of $BRANCH." \
+                | tee -a "$GITHUB_STEP_SUMMARY"
+              echo "file=baseline/results.json" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          done
+          echo "Not screened: no finished full run of $BRANCH has stored results to compare with. Start one (Actions > measure > Run workflow, on $BRANCH), then run this check again." \
+            | tee -a "$GITHUB_STEP_SUMMARY"
+          exit 1
       - name: Screen
         if: steps.base.outputs.file != ''
         env:
@@ -165,17 +178,22 @@ jobs:
           COACHES: ${{ inputs.coaches || 'sonnet,sonnet' }}
           REV: ${{ inputs.ref || github.sha }}
           MEASURE_KEEP: ${{ github.workspace }}/runs
+          TESTS: ${{ github.event_name == 'workflow_dispatch' && inputs.tests || 'all' }}
+          ENGINE: ${{ github.event_name == 'workflow_dispatch' && inputs.engine || '' }}
+          SITE_TEST_ANTHROPIC_API_KEY: ${{ secrets.SITE_TEST_ANTHROPIC_API_KEY }}
         run: |
+          # By hand, "api" sends the tests straight to the API on the site round's key.
+          if [ "$ENGINE" = "api" ] && [ -z "$ANTHROPIC_API_KEY" ]; then export ANTHROPIC_API_KEY="$SITE_TEST_ANTHROPIC_API_KEY"; fi
           if [ -z "$ANTHROPIC_API_KEY$CLAUDE_CODE_OAUTH_TOKEN" ]; then
             echo "Not run: the measure environment holds no key for the tests." | tee -a "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
           if [ -n "$ANTHROPIC_API_KEY" ]; then
             pip install -q anthropic
-            python3 measure/run_tests.py run --rev "$REV" --out results.json --cap "$CAP" --coaches "$COACHES" | tee -a "$GITHUB_STEP_SUMMARY"
+            python3 measure/run_tests.py run --rev "$REV" --tests "$TESTS" --out results.json --cap "$CAP" --coaches "$COACHES" | tee -a "$GITHUB_STEP_SUMMARY"
           else
             npm install -g -s @anthropic-ai/claude-code
-            python3 measure/run_tests.py run --engine claude-code --rev "$REV" --out results.json --cap "$CAP" --coaches "$COACHES" \
+            python3 measure/run_tests.py run --engine claude-code --rev "$REV" --tests "$TESTS" --out results.json --cap "$CAP" --coaches "$COACHES" \
               | tee -a "$GITHUB_STEP_SUMMARY"
           fi
       - uses: actions/upload-artifact@v4

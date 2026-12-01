@@ -1,0 +1,329 @@
+# La Escritura en español: the shared materials
+
+The Reina-Valera 1909's text of every verse that the skill and the shared materials cite by number, for training in Spanish. Quote these words exactly. Each line gives the reference as the materials write it, then in Spanish.
+
+Written by `python3 measure/checks.py --scripture`. Don't change it by hand.
+
+- Exodus 20:11 (Éxodo 20:11): Porque en seis días hizo Jehová los cielos y la tierra, la mar y todas las cosas que en ellos hay, y reposó en el séptimo día: por tanto Jehová bendijo el día del reposo y lo santificó.
+- Leviticus 13:5 (Levítico 13:5): Y al séptimo día el sacerdote lo mirará; y si la llaga á su parecer se hubiere estancado, no habiéndose extendido en la piel, entonces el sacerdote le volverá á encerrar por otros siete días.
+- Leviticus 13:6 (Levítico 13:6): Y al séptimo día el sacerdote le reconocerá de nuevo; y si parece haberse oscurecido la llaga, y que no ha cundido en la piel, entonces el sacerdote lo dará por limpio: era postilla; y lavará sus vestidos, y será limpio.
+- Leviticus 14:3 (Levítico 14:3): Y el sacerdote saldrá fuera del real; y mirará el sacerdote, y viendo que está sana la plaga de la lepra del leproso,
+- Deuteronomy 6:6 (Deuteronomio 6:6): Y estas palabras que yo te mando hoy, estarán sobre tu corazón:
+- Deuteronomy 6:7 (Deuteronomio 6:7): Y las repetirás á tus hijos, y hablarás de ellas estando en tu casa, y andando por el camino, y al acostarte, y cuando te levantes:
+- Deuteronomy 19:15 (Deuteronomio 19:15): No valdrá un testigo contra ninguno en cualquier delito, ó en cualquier pecado, en cualquier pecado que se cometiere. En el dicho de dos testigos, ó en el dicho de tres testigos consistirá el negocio.
+- Nehemiah 2:4 (Nehemías 2:4): Y díjome el rey: ¿Qué cosa pides? Entonces oré al Dios de los cielos,
+- Nehemiah 2:5 (Nehemías 2:5): Y dije al rey: Si al rey place, y si agrada tu siervo delante de ti, que me envíes á Judá, á la ciudad de los sepulcros de mis padres, y la reedificaré.
+- Nehemiah 6:3 (Nehemías 6:3): Y enviéles mensajeros, diciendo: Yo hago una grande obra, y no puedo ir; porque cesaría la obra, dejándola yo para ir á vosotros.
+- Nehemiah 8:5 (Nehemías 8:5): Abrió pues Esdras el libro á ojos de todo el pueblo, (porque estaba más alto que todo el pueblo); y como lo abrió, todo el pueblo estuvo atento.
+- Nehemiah 8:8 (Nehemías 8:8): Y leían en el libro de la ley de Dios claramente, y ponían el sentido, de modo que entendiesen la lectura.
+- Proverbs 1:7 (Proverbios 1:7): El principio de la sabiduría es el temor de Jehová: los insensatos desprecian la sabiduría y la enseñanza.
+- Proverbs 3:5 (Proverbios 3:5): Fíate de Jehová de todo tu corazón, y no estribes en tu prudencia.
+- Proverbs 3:6 (Proverbios 3:6): Reconócelo en todos tus caminos, y él enderezará tus veredas.
+- Proverbs 3:7 (Proverbios 3:7): No seas sabio en tu opinión: teme á Jehová, y apártate del mal;
+- Proverbs 12:16 (Proverbios 12:16): El necio luego al punto da á conocer su ira: mas el que disimula la injuria es cuerdo.
+- Proverbs 15:23 (Proverbios 15:23): Alégrase el hombre con la respuesta de su boca: y la palabra á su tiempo, ¡cuán buena es!
+- Proverbs 15:28 (Proverbios 15:28): El corazón del justo piensa para responder: mas la boca de los impíos derrama malas cosas.
+- Proverbs 18:13 (Proverbios 18:13): El que responde palabra antes de oir, le es fatuidad y oprobio.
+- Proverbs 18:17 (Proverbios 18:17): El primero en su propia causa parece justo; y su adversario viene, y le sondea.
+- Proverbs 19:11 (Proverbios 19:11): La cordura del hombre detiene su furor; y su honra es disimular la ofensa.
+- Proverbs 20:5 (Proverbios 20:5): Como aguas profundas es el consejo en el corazón del hombre: mas el hombre entendido lo alcanzará.
+- Proverbs 25:11 (Proverbios 25:11): Manzana de oro con figuras de plata es la palabra dicha como conviene.
+- Proverbs 26:4 (Proverbios 26:4): Nunca respondas al necio en conformidad á su necedad, para que no seas tú también como él.
+- Proverbs 26:5 (Proverbios 26:5): Responde al necio según su necedad, porque no se estime sabio en su opinión.
+- Proverbs 27:1 (Proverbios 27:1): NO te jactes del día de mañana; porque no sabes qué dará de sí el día.
+- Proverbs 27:6 (Proverbios 27:6): Fieles son las heridas del que ama; pero importunos los besos del que aborrece.
+- Proverbs 27:23 (Proverbios 27:23): Considera atentamente el aspecto de tus ovejas; pon tu corazón á tus rebaños:
+- Isaiah 8:20 (Isaías 8:20): ¡A la ley y al testimonio! Si no dijeren conforme á esto, es porque no les ha amanecido.
+- Isaiah 28:10 (Isaías 28:10): Porque mandamiento tras mandamiento, mandato sobre mandato, renglón tras renglón, línea sobre línea, un poquito allí, otro poquito allá:
+- Isaiah 28:13 (Isaías 28:13): La palabra pues de Jehová les será mandamiento tras mandamiento, mandato sobre mandato, renglón tras renglón, línea sobre línea, un poquito allí, otro poquito allá; que vayan y caigan de espaldas, y sean quebrantados, y enlazados, y presos.
+- Isaiah 52:13 (Isaías 52:13): He aquí que mi siervo será prosperado, será engrandecido y ensalzado, y será muy sublimado.
+- Isaiah 52:14 (Isaías 52:14): Como se pasmaron de ti muchos, en tanta manera fué desfigurado de los hombres su parecer; y su hermosura más que la de los hijos de los hombres.
+- Isaiah 52:15 (Isaías 52:15): Empero él rociará muchas gentes: los reyes cerrarán sobre él sus bocas; porque verán lo que nunca les fué contado, y entenderán lo que jamás habían oído.
+- Isaiah 53:1 (Isaías 53:1): ¿QUIÉN ha creído á nuestro anuncio? ¿y sobre quién se ha manifestado el brazo de Jehová?
+- Isaiah 53:2 (Isaías 53:2): Y subirá cual renuevo delante de él, y como raíz de tierra seca: no hay parecer en él, ni hermosura: verlo hemos, mas sin atractivo para que le deseemos.
+- Isaiah 53:3 (Isaías 53:3): Despreciado y desechado entre los hombres, varón de dolores, experimentado en quebranto: y como que escondimos de él el rostro, fué menospreciado, y no lo estimamos.
+- Isaiah 53:4 (Isaías 53:4): Ciertamente llevó él nuestras enfermedades, y sufrió nuestros dolores; y nosotros le tuvimos por azotado, por herido de Dios y abatido.
+- Isaiah 53:5 (Isaías 53:5): Mas él herido fué por nuestras rebeliones, molido por nuestros pecados: el castigo de nuestra paz sobre él; y por su llaga fuimos nosotros curados.
+- Isaiah 53:6 (Isaías 53:6): Todos nosotros nos descarriamos como ovejas, cada cual se apartó por su camino: mas Jehová cargó en él el pecado de todos nosotros.
+- Isaiah 53:7 (Isaías 53:7): Angustiado él, y afligido, no abrió su boca: como cordero fué llevado al matadero; y como oveja delante de sus trasquiladores, enmudeció, y no abrió su boca.
+- Isaiah 53:8 (Isaías 53:8): De la cárcel y del juicio fué quitado; y su generación ¿quién la contará? Porque cortado fué de la tierra de los vivientes; por la rebelión de mi pueblo fué herido.
+- Isaiah 53:9 (Isaías 53:9): Y dispúsose con los impíos su sepultura, mas con los ricos fué en su muerte; porque nunca hizo él maldad, ni hubo engaño en su boca.
+- Isaiah 53:10 (Isaías 53:10): Con todo eso Jehová quiso quebrantarlo, sujetándole á padecimiento. Cuando hubiere puesto su vida en expiación por el pecado, verá linaje, vivirá por largos días, y la voluntad de Jehová será en su mano prosperada.
+- Isaiah 53:11 (Isaías 53:11): Del trabajo de su alma verá y será saciado; con su conocimiento justificará mi siervo justo á muchos, y él llevará las iniquidades de ellos.
+- Isaiah 53:12 (Isaías 53:12): Por tanto yo le daré parte con los grandes, y con los fuertes repartirá despojos; por cuanto derramó su vida hasta la muerte, y fué contado con los perversos, habiendo él llevado el pecado de muchos, y orado por los transgresores.
+- Ezekiel 2:7 (Ezequiel 2:7): Les hablarás pues mis palabras, escuchen ó dejen de escuchar; porque son muy rebeldes.
+- Hosea 14:2 (Oseas 14:2): Tomad con vosotros palabras, y convertíos á Jehová, y decidle: Quita toda iniquidad, y acepta el bien, y daremos becerros de nuestros labios.
+- Matthew 7:6 (San Mateo 7:6): No deis lo santo á los perros, ni echéis vuestras perlas delante de los puercos; porque no las rehuellen con sus pies, y vuelvan y os despedacen.
+- Matthew 10:5 (San Mateo 10:5): A estos doce envió Jesús, á los cuales dió mandamiento, diciendo: Por el camino de los Gentiles no iréis, y en ciudad de Samaritanos no entréis;
+- Matthew 10:6 (San Mateo 10:6): Mas id antes á las ovejas perdidas de la casa de Israel.
+- Matthew 10:7 (San Mateo 10:7): Y yendo, predicad, diciendo: El reino de los cielos se ha acercado.
+- Matthew 10:14 (San Mateo 10:14): Y cualquiera que no os recibiere, ni oyere vuestras palabras, salid de aquella casa ó ciudad, y sacudid el polvo de vuestros pies.
+- Matthew 10:16 (San Mateo 10:16): He aquí, yo os envío como á ovejas en medio de lobos: sed pues prudentes como serpientes, y sencillos como palomas.
+- Matthew 10:34 (San Mateo 10:34): No penséis que he venido para meter paz en la tierra: no he venido para meter paz, sino espada.
+- Matthew 10:35 (San Mateo 10:35): Porque he venido para hacer disensión del hombre contra su padre, y de la hija contra su madre, y de la nuera contra su suegra.
+- Matthew 10:36 (San Mateo 10:36): Y los enemigos del hombre serán los de su casa.
+- Matthew 10:37 (San Mateo 10:37): El que ama padre ó madre más que á mí, no es digno de mí; y el que ama hijo ó hija más que á mí, no es digno de mí.
+- Matthew 12:24 (San Mateo 12:24): Mas los Fariseos, oyéndolo, decían: Este no echa fuera los demonios, sino por Beelzebub, príncipe de los demonios.
+- Matthew 12:25 (San Mateo 12:25): Y Jesús, como sabía los pensamientos de ellos, les dijo: Todo reino dividido contra sí mismo, es desolado; y toda ciudad ó casa dividida contra sí misma, no permanecerá.
+- Matthew 12:26 (San Mateo 12:26): Y si Satanás echa fuera á Satanás, contra sí mismo está dividido; ¿cómo, pues, permanecerá su reino?
+- Matthew 12:27 (San Mateo 12:27): Y si yo por Beelzebub echo fuera los demonios, ¿vuestros hijos por quién los echan? Por tanto, ellos serán vuestros jueces.
+- Matthew 12:28 (San Mateo 12:28): Y si por espíritu de Dios yo echo fuera los demonios, ciertamente ha llegado á vosotros el reino de Dios.
+- Matthew 14:21 (San Mateo 14:21): Y los que comieron fueron como cinco mil hombres, sin las mujeres y los niños.
+- Matthew 18:16 (San Mateo 18:16): Mas si no te oyere, toma aún contigo uno ó dos, para que en boca de dos ó de tres testigos conste toda palabra.
+- Matthew 21:27 (San Mateo 21:27): Y respondiendo á Jesús, dijeron: No sabemos. Y él también les dijo: Ni yo os digo con qué autoridad hago esto.
+- Matthew 22:31 (San Mateo 22:31): Y de la resurrección de los muertos, ¿no habéis leído lo que os es dicho por Dios, que dice:
+- Matthew 22:32 (San Mateo 22:32): Yo soy el Dios de Abraham, y el Dios de Isaac, y el Dios de Jacob? Dios no es Dios de muertos, sino de vivos.
+- Matthew 22:41 (San Mateo 22:41): Y estando juntos los Fariseos, Jesús les preguntó,
+- Matthew 22:42 (San Mateo 22:42): Diciendo: ¿Qué os parece del Cristo? ¿de quién es Hijo? Dícenle: De David.
+- Matthew 22:43 (San Mateo 22:43): El les dice: ¿Pues cómo David en Espíritu le llama Señor, diciendo:
+- Matthew 22:44 (San Mateo 22:44): Dijo el Señor á mi Señor: Siéntate á mi diestra, entre tanto que pongo tus enemigos por estrado de tus pies?
+- Matthew 22:45 (San Mateo 22:45): Pues si David le llama Señor, ¿cómo es su Hijo?
+- Matthew 22:46 (San Mateo 22:46): Y nadie le podía responder palabra; ni osó alguno desde aquel día preguntarle más.
+- Matthew 23:13 (San Mateo 23:13): Mas ¡ay de vosotros, escribas y Fariseos, hipócritas! porque cerráis el reino de los cielos delante de los hombres; que ni vosotros entráis, ni á los que están entrando dejáis entrar.
+- Matthew 26:27 (San Mateo 26:27): Y tomando el vaso, y hechas gracias, les dió, diciendo: Bebed de él todos;
+- Matthew 28:19 (San Mateo 28:19): Por tanto, id, y doctrinad á todos los Gentiles, bautizándolos en el nombre del Padre, y del Hijo, y del Espíritu Santo:
+- Matthew 28:20 (San Mateo 28:20): Enseñándoles que guarden todas las cosas que os he mandado: y he aquí, yo estoy con vosotros todos los días, hasta el fin del mundo. Amén.
+- Mark 1:15 (Marcos 1:15): Y diciendo: El tiempo es cumplido, y el reino de Dios está cerca: arrepentíos, y creed al evangelio.
+- Mark 2:9 (Marcos 2:9): ¿Qué es más fácil, decir al paralítico: Tus pecados te son perdonados, ó decirle: Levántate, y toma tu lecho y anda?
+- Mark 3:14 (Marcos 3:14): Y estableció doce, para que estuviesen con él, y para enviarlos á predicar,
+- Mark 4:28 (Marcos 4:28): Porque de suyo fructifica la tierra, primero hierba, luego espiga, después grano lleno en la espiga;
+- Mark 4:33 (Marcos 4:33): Y con muchas tales parábolas les hablaba la palabra, conforme á lo que podían oir.
+- Mark 4:34 (Marcos 4:34): Y sin parábola no les hablaba; mas á sus discípulos en particular declaraba todo.
+- Mark 6:7 (Marcos 6:7): Y llamó á los doce, y comenzó á enviarlos de dos en dos: y les dió potestad sobre los espíritus inmundos.
+- Mark 6:30 (Marcos 6:30): Y los apóstoles se juntaron con Jesús, y le contaron todo lo que habían hecho, y lo que habían enseñado.
+- Mark 6:34 (Marcos 6:34): Y saliendo Jesús vió grande multitud, y tuvo compasión de ellos, porque eran como ovejas que no tenían pastor; y les comenzó á enseñar muchas cosas.
+- Mark 9:29 (Marcos 9:29): Y les dijo: Este género con nada puede salir, sino con oración y ayuno.
+- Mark 10:6 (Marcos 10:6): Pero al principio de la creación, varón y hembra los hizo Dios.
+- Mark 12:30 (Marcos 12:30): Amarás pues al Señor tu Dios de todo tu corazón, y de toda tu alma, y de toda tu mente, y de todas tus fuerzas; este es el principal mandamiento.
+- Luke 1:3 (San Lucas 1:3): Me ha parecido también á mí, después de haber entendido todas las cosas desde el principio con diligencia, escribírtelas por orden, oh muy buen Teófilo,
+- Luke 4:17 (San Lucas 4:17): Y fuéle dado el libro del profeta Isaías; y como abrió el libro, halló el lugar donde estaba escrito:
+- Luke 6:40 (San Lucas 6:40): El discípulo no es sobre su maestro; mas cualquiera que fuere como el maestro, será perfecto.
+- Luke 6:45 (San Lucas 6:45): El buen hombre del buen tesoro de su corazón saca bien; y el mal hombre del mal tesoro de su corazón saca mal; porque de la abundancia del corazón habla su boca.
+- Luke 10:1 (San Lucas 10:1): Y DESPUÉS de estas cosas, designó el Señor aun otros setenta, los cuales envió de dos en dos delante de sí, á toda ciudad y lugar á donde él había de venir.
+- Luke 10:17 (San Lucas 10:17): Y volvieron los setenta con gozo, diciendo: Señor, aun los demonios se nos sujetan en tu nombre.
+- Luke 11:1 (San Lucas 11:1): Y ACONTECIÓ que estando él orando en un lugar, como acabó, uno de sus discípulos le dijo: Señor, enséñanos á orar, como también Juan enseñó á sus discípulos.
+- Luke 11:2 (San Lucas 11:2): Y les dijo: Cuando orareis, decid: Padre nuestro que estás en los cielos; sea tu nombre santificado. Venga tu reino. Sea hecha tu voluntad, como en el cielo, así también en la tierra.
+- Luke 12:11 (San Lucas 12:11): Y cuando os trajeren á las sinagogas, y á los magistrados y potestades, no estéis solícitos cómo ó qué hayáis de responder, ó qué hayáis de decir;
+- Luke 12:12 (San Lucas 12:12): Porque el Espíritu Santo os enseñará en la misma hora lo que será necesario decir.
+- Luke 15:2 (San Lucas 15:2): Y murmuraban los Fariseos y los escribas, diciendo: Este á los pecadores recibe, y con ellos come.
+- Luke 20:4 (San Lucas 20:4): El bautismo de Juan, ¿era del cielo, ó de los hombres?
+- Luke 20:24 (San Lucas 20:24): Mostradme la moneda. ¿De quién tiene la imagen y la inscripción? Y respondiendo dijeron: De César.
+- John 3:19 (Juan 3:19): Y esta es la condenación: porque la luz vino al mundo, y los hombres amaron más las tinieblas que la luz; porque sus obras eran malas.
+- John 4:19 (Juan 4:19): Dícele la mujer: Señor, paréceme que tú eres profeta.
+- John 4:20 (Juan 4:20): Nuestros padres adoraron en este monte, y vosotros decís que en Jerusalem es el lugar donde es necesario adorar.
+- John 4:21 (Juan 4:21): Dícele Jesús: Mujer, créeme, que la hora viene, cuando ni en este monte, ni en Jerusalem adoraréis al Padre.
+- John 4:22 (Juan 4:22): Vosotros adoráis lo que no sabéis; nosotros adoramos lo que sabemos: porque la salud viene de los Judíos.
+- John 4:23 (Juan 4:23): Mas la hora viene, y ahora es, cuando los verdaderos adoradores adorarán al Padre en espíritu y en verdad; porque también el Padre tales adoradores busca que le adoren.
+- John 4:24 (Juan 4:24): Dios es Espíritu; y los que le adoran, en espíritu y en verdad es necesario que adoren.
+- John 4:25 (Juan 4:25): Dícele la mujer: Sé que el Mesías ha de venir, el cual se dice el Cristo: cuando él viniere nos declarará todas las cosas.
+- John 4:26 (Juan 4:26): Dícele Jesús: Yo soy, que hablo contigo.
+- John 6:44 (Juan 6:44): Ninguno puede venir á mí, si el Padre que me envió no le trajere; y yo le resucitaré en el día postrero.
+- John 9:25 (Juan 9:25): Entonces él respondió, y dijo: Si es pecador, no lo sé: una cosa sé, que habiendo yo sido ciego, ahora veo.
+- John 16:12 (Juan 16:12): Aun tengo muchas cosas que deciros, mas ahora no las podéis llevar.
+- Acts 2:8 (Hechos 2:8): ¿Cómo, pues, les oímos nosotros hablar cada uno en nuestra lengua en que somos nacidos?
+- Acts 2:41 (Hechos 2:41): Así que, los que recibieron su palabra, fueron bautizados: y fueron añadidas á ellos aquel día como tres mil personas.
+- Acts 4:8 (Hechos 4:8): Entonces Pedro, lleno del Espíritu Santo, les dijo: Príncipes del pueblo, y ancianos de Israel:
+- Acts 4:29 (Hechos 4:29): Y ahora, Señor, mira sus amenazas, y da á tus siervos que con toda confianza hablen tu palabra;
+- Acts 4:30 (Hechos 4:30): Que extiendas tu mano á que sanidades, y milagros, y prodigios sean hechos por el nombre de tu santo Hijo Jesús.
+- Acts 4:31 (Hechos 4:31): Y como hubieron orado, el lugar en que estaban congregados tembló; y todos fueron llenos del Espíritu Santo, y hablaron la palabra de Dios con confianza.
+- Acts 7:2 (Hechos 7:2): Y él dijo: Varones hermanos y padres, oid: El Dios de la gloria apareció á nuestro padre Abraham, estando en Mesopotamia, antes que morase en Chârán,
+- Acts 7:3 (Hechos 7:3): Y le dijo: Sal de tu tierra y de tu parentela, y ven á la tierra que te mostraré.
+- Acts 7:4 (Hechos 7:4): Entonces salió de la tierra de los Caldeos, y habitó en Chârán: y de allí, muerto su padre, le traspasó á esta tierra, en la cual vosotros habitáis ahora;
+- Acts 7:5 (Hechos 7:5): Y no le dió herencia en ella, ni aun para asentar un pie: mas le prometió que se la daría en posesión, y á su simiente después de él, no teniendo hijo.
+- Acts 7:6 (Hechos 7:6): Y hablóle Dios así: Que su simiente sería extranjera en tierra ajena, y que los reducirían á servidumbre y maltratarían, por cuatrocientos años.
+- Acts 7:7 (Hechos 7:7): Mas yo juzgaré, dijo Dios, la nación á la cual serán siervos: y después de esto saldrán y me servirán en este lugar.
+- Acts 7:8 (Hechos 7:8): Y dióle el pacto de la circuncisión: y así Abraham engendró á Isaac, y le circuncidó al octavo día; é Isaac á Jacob, y Jacob á los doce patriarcas.
+- Acts 7:9 (Hechos 7:9): Y los patriarcas, movidos de envidia, vendieron á José para Egipto; mas Dios era con él,
+- Acts 7:10 (Hechos 7:10): Y le libró de todas sus tribulaciones, y le dió gracia y sabiduría en la presencia de Faraón, rey de Egipto, el cual le puso por gobernador sobre Egipto, y sobre toda su casa.
+- Acts 7:11 (Hechos 7:11): Vino entonces hambre en toda la tierra de Egipto y de Canaán, y grande tribulación; y nuestros padres no hallaban alimentos.
+- Acts 7:12 (Hechos 7:12): Y como oyese Jacob que había trigo en Egipto, envió á nuestros padres la primera vez.
+- Acts 7:13 (Hechos 7:13): Y en la segunda, José fué conocido de sus hermanos, y fué sabido de Faraón el linaje de José.
+- Acts 7:14 (Hechos 7:14): Y enviando José, hizo venir á su padre Jacob, y á toda su parentela, en número de setenta y cinco personas.
+- Acts 7:15 (Hechos 7:15): Así descendió Jacob á Egipto, donde murió él y nuestros padres;
+- Acts 7:16 (Hechos 7:16): Los cuales fueron trasladados á Sichêm, y puestos en el sepulcro que compró Abraham á precio de dinero de los hijos de Hemor de Sichêm.
+- Acts 7:17 (Hechos 7:17): Mas como se acercaba el tiempo de la promesa, la cual Dios había jurado á Abraham, el pueblo creció y multiplicóse en Egipto,
+- Acts 7:18 (Hechos 7:18): Hasta que se levantó otro rey en Egipto que no conocía á José.
+- Acts 7:19 (Hechos 7:19): Este, usando de astucia con nuestro linaje, maltrató á nuestros padres, á fin de que pusiesen á peligro de muerte sus niños, para que cesase la generación.
+- Acts 7:20 (Hechos 7:20): En aquel mismo tiempo nació Moisés, y fué agradable á Dios: y fué criado tres meses en casa de su padre.
+- Acts 7:21 (Hechos 7:21): Mas siendo puesto al peligro, la hija de Faraón le tomó, y le crió como á hijo suyo.
+- Acts 7:22 (Hechos 7:22): Y fué enseñado Moisés en toda la sabiduría de los egipcios; y era poderoso en sus dichos y hechos.
+- Acts 7:23 (Hechos 7:23): Y cuando hubo cumplido la edad de cuarenta años, le vino voluntad de visitar á sus hermanos los hijos de Israel.
+- Acts 7:24 (Hechos 7:24): Y como vió á uno que era injuriado, defendióle, é hiriendo al Egipcio, vengó al injuriado.
+- Acts 7:25 (Hechos 7:25): Pero él pensaba que sus hermanos entendían que Dios les había de dar salud por su mano; mas ellos no lo habían entendido.
+- Acts 7:26 (Hechos 7:26): Y al día siguiente, riñendo ellos, se les mostró, y los ponía en paz, diciendo: Varones, hermanos sois, ¿por qué os injuriáis los unos á los otros?
+- Acts 7:27 (Hechos 7:27): Entonces el que injuriaba á su prójimo, le rempujó, diciendo: ¿Quién te ha puesto por príncipe y juez sobre nosotros?
+- Acts 7:28 (Hechos 7:28): ¿Quieres tú matarme, como mataste ayer al Egipcio?
+- Acts 7:29 (Hechos 7:29): A esta palabra Moisés huyó, y se hizo extranjero en tierra de Madián, donde engendró dos hijos.
+- Acts 7:30 (Hechos 7:30): Y cumplidos cuarenta años, un ángel le apareció en el desierto del monte Sina, en fuego de llama de una zarza.
+- Acts 7:31 (Hechos 7:31): Entonces Moisés mirando, se maravilló de la visión: y llegándose para considerar, fué hecha á él voz del Señor:
+- Acts 7:32 (Hechos 7:32): Yo soy el Dios de tus padres, el Dios de Abraham, y el Dios de Isaac, y el Dios de Jacob. Mas Moisés, temeroso, no osaba mirar.
+- Acts 7:33 (Hechos 7:33): Y le dijo el Señor: Quita los zapatos de tus pies, porque el lugar en que estás es tierra santa.
+- Acts 7:34 (Hechos 7:34): He visto, he visto la aflicción de mi pueblo que está en Egipto, y he oído el gemido de ellos, y he descendido para librarlos. Ahora pues, ven, te enviaré á Egipto.
+- Acts 7:35 (Hechos 7:35): A este Moisés, al cual habían rehusado, diciendo: ¿Quién te ha puesto por príncipe y juez? á éste envió Dios por príncipe y redentor con la mano del ángel que le apareció en la zarza.
+- Acts 7:36 (Hechos 7:36): Este los sacó, habiendo hecho prodigios y milagros en la tierra de Egipto, y en el mar Bermejo, y en el desierto por cuarenta años.
+- Acts 7:37 (Hechos 7:37): Este es el Moisés, el cual dijo á los hijos de Israel: Profeta os levantará el Señor Dios vuestro de vuestros hermanos, como yo; á él oiréis.
+- Acts 7:38 (Hechos 7:38): Este es aquél que estuvo en la congregación en el desierto con el ángel que le hablaba en el monte Sina, y con nuestros padres; y recibió las palabras de vida para darnos:
+- Acts 7:39 (Hechos 7:39): Al cual nuestros padres no quisieron obedecer; antes le desecharon, y se apartaron de corazón á Egipto,
+- Acts 7:40 (Hechos 7:40): Diciendo á Aarón: Haznos dioses que vayan delante de nosotros; porque á este Moisés, que nos sacó de tierra de Egipto, no sabemos qué le ha acontecido.
+- Acts 7:41 (Hechos 7:41): Y entonces hicieron un becerro, y ofrecieron sacrificio al ídolo, y en las obras de sus manos se holgaron.
+- Acts 7:42 (Hechos 7:42): Y Dios se apartó, y los entregó que sirviesen al ejército del cielo; como está escrito en el libro de los profetas: ¿Me ofrecisteis víctimas y sacrificios en el desierto por cuarenta años, casa de Israel?
+- Acts 7:43 (Hechos 7:43): Antes, trajisteis el tabernáculo de Moloch, y la estrella de vuestro dios Remphan: figuras que os hicisteis para adorarlas: os transportaré pues, más allá de Babilonia.
+- Acts 7:44 (Hechos 7:44): Tuvieron nuestros padres el tabernáculo del testimonio en el desierto, como había ordenado Dios, hablando á Moisés que lo hiciese según la forma que había visto.
+- Acts 7:45 (Hechos 7:45): El cual recibido, metieron también nuestros padres con Josué en la posesión de los Gentiles, que Dios echó de la presencia de nuestros padres, hasta los días de David;
+- Acts 7:46 (Hechos 7:46): El cual halló gracia delante de Dios, y pidió hallar tabernáculo para el Dios de Jacob.
+- Acts 7:47 (Hechos 7:47): Mas Salomón le edificó casa.
+- Acts 7:48 (Hechos 7:48): Si bien el Altísimo no habita en templos hechos de mano; como el profeta dice:
+- Acts 7:49 (Hechos 7:49): El cielo es mi trono, y la tierra es el estrado de mis pies. ¿Qué casa me edificaréis? dice el Señor; ¿ó cuál es el lugar de mi reposo?
+- Acts 7:50 (Hechos 7:50): ¿No hizo mi mano todas estas cosas?
+- Acts 7:51 (Hechos 7:51): Duros de cerviz, é incircuncisos de corazón y de oídos, vosotros resistís siempre al Espíritu Santo: como vuestros padres, así también vosotros.
+- Acts 7:52 (Hechos 7:52): ¿A cuál de los profetas no persiguieron vuestros padres? y mataron á los que antes anunciaron la venida del Justo, del cual vosotros ahora habéis sido entregadores y matadores;
+- Acts 7:53 (Hechos 7:53): Que recibisteis la ley por disposición de ángeles, y no la guardasteis.
+- Acts 7:60 (Hechos 7:60): Y puesto de rodillas, clamó á gran voz: Señor, no les imputes este pecado. Y habiendo dicho esto, durmió.
+- Acts 8:28 (Hechos 8:28): Se volvía sentado en su carro, y leyendo el profeta Isaías.
+- Acts 8:29 (Hechos 8:29): Y el Espíritu dijo á Felipe: Llégate, y júntate á este carro.
+- Acts 8:30 (Hechos 8:30): Y acudiendo Felipe, le oyó que leía el profeta Isaías, y dijo: Mas ¿entiendes lo que lees?
+- Acts 8:31 (Hechos 8:31): Y él dijo: ¿Y cómo podré, si alguno no me enseñare? Y rogó á Felipe que subiese, y se sentase con él.
+- Acts 8:32 (Hechos 8:32): Y el lugar de la Escritura que leía, era éste: Como oveja á la muerte fué llevado; y como cordero mudo delante del que le trasquila, así no abrió su boca:
+- Acts 8:33 (Hechos 8:33): En su humillación su juicio fué quitado: mas su generación, ¿quién la contará? porque es quitada de la tierra su vida.
+- Acts 8:34 (Hechos 8:34): Y respondiendo el eunuco á Felipe, dijo: Ruégote ¿de quién el profeta dice esto? ¿de sí, ó de otro alguno?
+- Acts 8:35 (Hechos 8:35): Entonces Felipe, abriendo su boca, y comenzando desde esta escritura, le anunció el evangelio de Jesús.
+- Acts 10:33 (Hechos 10:33): Así que, luego envié á ti; y tú has hecho bien en venir. Ahora pues, todos nosotros estamos aquí en la presencia de Dios, para oir todo lo que Dios te ha mandado.
+- Acts 10:34 (Hechos 10:34): Entonces Pedro, abriendo su boca, dijo: Por verdad hallo que Dios no hace acepción de personas;
+- Acts 10:35 (Hechos 10:35): Sino que de cualquiera nación que le teme y obra justicia, se agrada.
+- Acts 10:36 (Hechos 10:36): Envió palabra Dios á los hijos de Israel, anunciando la paz por Jesucristo; éste es el Señor de todos.
+- Acts 10:37 (Hechos 10:37): Vosotros sabéis lo que fué divulgado por toda Judea; comenzando desde Galilea después del bautismo que Juan predicó,
+- Acts 10:38 (Hechos 10:38): Cuanto á Jesús de Nazaret; cómo le ungió Dios de Espíritu Santo y de potencia; el cual anduvo haciendo bienes, y sanando á todos los oprimidos del diablo; porque Dios era con él.
+- Acts 10:39 (Hechos 10:39): Y nosotros somos testigos de todas las cosas que hizo en la tierra de Judea, y en Jerusalem; al cual mataron colgándole en un madero.
+- Acts 10:40 (Hechos 10:40): A éste levantó Dios al tercer día, é hizo que apareciese manifiesto,
+- Acts 10:41 (Hechos 10:41): No á todo el pueblo, sino á los testigos que Dios antes había ordenado, es á saber, á nosotros que comimos y bebimos con él, después que resucitó de los muertos.
+- Acts 10:42 (Hechos 10:42): Y nos mandó que predicásemos al pueblo, y testificásemos que él es el que Dios ha puesto por Juez de vivos y muertos.
+- Acts 10:43 (Hechos 10:43): A éste dan testimonio todos los profetas, de que todos los que en él creyeren, recibirán perdón de pecados por su nombre.
+- Acts 14:15 (Hechos 14:15): Y diciendo: Varones, ¿por qué hacéis esto? Nosotros también somos hombres semejantes á vosotros, que os anunciamos que de estas vanidades os convirtáis al Dios vivo, que hizo el cielo y la tierra, y la mar, y todo lo que está en ellos:
+- Acts 14:16 (Hechos 14:16): El cual en las edades pasadas ha dejado á todas las gentes andar en sus caminos;
+- Acts 14:17 (Hechos 14:17): Si bien no se dejó á sí mismo sin testimonio, haciendo bien, dándonos lluvias del cielo y tiempos fructíferos, hinchiendo de mantenimiento y de alegría nuestros corazones.
+- Acts 14:27 (Hechos 14:27): Y habiendo llegado, y reunido la iglesia, relataron cuán grandes cosas había Dios hecho con ellos, y cómo había abierto á los Gentiles la puerta de la fe.
+- Acts 16:30 (Hechos 16:30): Y sacándolos fuera, les dice: Señores, ¿qué es menester que yo haga para ser salvo?
+- Acts 16:31 (Hechos 16:31): Y ellos dijeron: Cree en el Señor Jesucristo, y serás salvo tú, y tu casa.
+- Acts 16:32 (Hechos 16:32): Y le hablaron la palabra del Señor, y á todos los que estaban en su casa.
+- Acts 17:2 (Hechos 17:2): Y Pablo, como acostumbraba, entró á ellos, y por tres sábados disputó con ellos de las Escrituras,
+- Acts 17:3 (Hechos 17:3): Declarando y proponiendo, que convenía que el Cristo padeciese, y resucitase de los muertos; y que Jesús, el cual yo os anuncio, decía él, éste era el Cristo.
+- Acts 17:11 (Hechos 17:11): Y fueron éstos más nobles que los que estaban en Tesalónica, pues recibieron la palabra con toda solicitud, escudriñando cada día las Escrituras, si estas cosas eran así.
+- Acts 17:16 (Hechos 17:16): Y esperándolos Pablo en Atenas, su espíritu se deshacía en él viendo la ciudad dada á idolatría.
+- Acts 17:17 (Hechos 17:17): Así que, disputaba en la sinagoga con los Judíos y religiosos; y en la plaza cada día con los que le ocurrían.
+- Acts 17:18 (Hechos 17:18): Y algunos filósofos de los Epicúreos y de los Estóicos, disputaban con él; y unos decían: ¿Qué quiere decir este palabrero? Y otros: Parece que es predicador de nuevos dioses: porque les predicaba á Jesús y la resurrección.
+- Acts 17:19 (Hechos 17:19): Y tomándole, le trajeron al Areópago, diciendo: ¿Podremos saber qué sea esta nueva doctrina que dices?
+- Acts 17:20 (Hechos 17:20): Porque pones en nuestros oídos unas nuevas cosas: queremos pues saber qué quiere ser esto.
+- Acts 17:21 (Hechos 17:21): (Entonces todos los Atenienses y los huéspedes extranjeros, en ninguna otra cosa entendían, sino ó en decir ó en oir alguna cosa nueva.)
+- Acts 17:22 (Hechos 17:22): Estando pues Pablo en medio del Areópago, dijo: Varones Atenienses, en todo os veo como más supersticiosos;
+- Acts 17:23 (Hechos 17:23): Porque pasando y mirando vuestros santuarios, hallé también un altar en el cual estaba esta inscripción: AL DIOS NO CONOCIDO. Aquél pues, que vosotros honráis sin conocerle, á éste os anuncio yo.
+- Acts 17:24 (Hechos 17:24): El Dios que hizo el mundo y todas las cosas que en él hay, éste, como sea Señor del cielo y de la tierra, no habita en templos hechos de manos,
+- Acts 17:25 (Hechos 17:25): Ni es honrado con manos de hombres, necesitado de algo; pues él da á todos vida, y respiración, y todas las cosas;
+- Acts 17:26 (Hechos 17:26): Y de una sangre ha hecho todo el linaje de los hombres, para que habitasen sobre toda la faz de la tierra; y les ha prefijado el orden de los tiempos, y los términos de la habitación de ellos;
+- Acts 17:27 (Hechos 17:27): Para que buscasen á Dios, si en alguna manera, palpando, le hallen; aunque cierto no está lejos de cada uno de nosotros:
+- Acts 17:28 (Hechos 17:28): Porque en él vivimos, y nos movemos, y somos; como también algunos de vuestros poetas dijeron: Porque linaje de éste somos también.
+- Acts 17:29 (Hechos 17:29): Siendo pues linaje de Dios, no hemos de estimar la Divinidad ser semejante á oro, ó á plata, ó á piedra, escultura de artificio ó de imaginación de hombres.
+- Acts 17:30 (Hechos 17:30): Empero Dios, habiendo disimulado los tiempos de esta ignorancia, ahora denuncia á todos los hombres en todos los lugares que se arrepientan:
+- Acts 17:31 (Hechos 17:31): Por cuanto ha establecido un día, en el cual ha de juzgar al mundo con justicia, por aquel varón al cual determinó; dando fe á todos con haberle levantado de los muertos.
+- Acts 17:32 (Hechos 17:32): Y así como oyeron de la resurrección de los muertos, unos se burlaban, y otros decían: Te oiremos acerca de esto otra vez.
+- Acts 17:33 (Hechos 17:33): Y así Pablo se salió de en medio de ellos.
+- Acts 17:34 (Hechos 17:34): Mas algunos creyeron, juntándose con él; entre los cuales también fué Dionisio el del Areópago, y una mujer llamada Dámaris, y otros con ellos.
+- Acts 18:24 (Hechos 18:24): Llegó entonces á Efeso un Judío, llamado Apolos, natural de Alejandría, varón elocuente, poderoso en las Escrituras.
+- Acts 18:25 (Hechos 18:25): Este era instruído en el camino del Señor; y ferviente de espíritu, hablaba y enseñaba diligentemente las cosas que son del Señor, enseñando solamente en el bautismo de Juan.
+- Acts 18:26 (Hechos 18:26): Y comenzó á hablar confiadamente en la sinagoga: al cual como oyeron Priscila y Aquila, le tomaron, y le declararon más particularmente el camino de Dios.
+- Acts 18:27 (Hechos 18:27): Y queriendo él pasar á Acaya, los hermanos exhortados, escribieron á los discípulos que le recibiesen; y venido él, aprovechó mucho por la gracia á los que habían creído:
+- Acts 18:28 (Hechos 18:28): Porque con gran vehemencia convencía públicamente á los Judíos, mostrando por las Escrituras que Jesús era el Cristo.
+- Acts 20:27 (Hechos 20:27): Porque no he rehuído de anunciaros todo el consejo de Dios.
+- Acts 20:31 (Hechos 20:31): Por tanto, velad, acordándoos que por tres años de noche y de día, no he cesado de amonestar con lágrimas á cada uno.
+- Acts 24:25 (Hechos 24:25): Y disertando él de la justicia, y de la continencia, y del juicio venidero, espantado Félix, respondió: Ahora vete; mas en teniendo oportunidad te llamaré:
+- Acts 26:9 (Hechos 26:9): Yo ciertamente había pensado deber hacer muchas cosas contra el nombre de Jesús de Nazaret:
+- Acts 26:10 (Hechos 26:10): Lo cual también hice en Jerusalem, y yo encerré en cárceles á muchos de los santos, recibida potestad de los príncipes de los sacerdotes; y cuando eran matados, yo dí mi voto.
+- Acts 26:11 (Hechos 26:11): Y muchas veces, castigándolos por todas las sinagogas, los forcé á blasfemar; y enfurecido sobremanera contra ellos, los perseguí hasta en las ciudades extrañas.
+- Acts 26:12 (Hechos 26:12): En lo cual ocupado, yendo á Damasco con potestad y comisión de los príncipes de los sacerdotes,
+- Acts 26:13 (Hechos 26:13): En mitad del día, oh rey, vi en el camino una luz del cielo, que sobrepujaba el resplandor del sol, la cual me rodeó y á los que iban conmigo.
+- Acts 26:14 (Hechos 26:14): Y habiendo caído todos nosotros en tierra, oí una voz que me hablaba, y decía en lengua hebraica: Saulo, Saulo, ¿por qué me persigues? Dura cosa te es dar coces contra los aguijones.
+- Acts 26:15 (Hechos 26:15): Yo entonces dije: ¿Quién eres, Señor? Y el Señor dijo: Yo soy Jesús, á quien tú persigues.
+- Acts 26:16 (Hechos 26:16): Mas levántate, y ponte sobre tus pies; porque para esto te he aparecido, para ponerte por ministro y testigo de las cosas que has visto, y de aquellas en que apareceré á ti:
+- Acts 26:17 (Hechos 26:17): Librándote del pueblo y de los Gentiles, á los cuales ahora te envío,
+- Acts 26:18 (Hechos 26:18): Para que abras sus ojos, para que se conviertan de las tinieblas á la luz, y de la potestad de Satanás á Dios; para que reciban, por la fe que es en mí, remisión de pecados y suerte entre los santificados.
+- Acts 26:19 (Hechos 26:19): Por lo cual, oh rey Agripa, no fuí rebelde á la visión celestial:
+- Acts 26:20 (Hechos 26:20): Antes anuncié primeramente á los que están en Damasco, y Jerusalem, y por toda la tierra de Judea, y á los Gentiles, que se arrepintiesen y se convirtiesen á Dios, haciendo obras dignas de arrepentimiento.
+- Acts 26:21 (Hechos 26:21): Por causa de esto los Judíos, tomándome en el templo, tentaron matarme.
+- Acts 26:22 (Hechos 26:22): Mas ayudado del auxilio de Dios, persevero hasta el día de hoy, dando testimonio á pequeños y á grandes, no diciendo nada fuera de las cosas que los profetas y Moisés dijeron que habían de venir:
+- Acts 26:23 (Hechos 26:23): Que Cristo había de padecer, y ser el primero de la resurrección de los muertos, para anunciar luz al pueblo y á los Gentiles.
+- Romans 1:18 (Romanos 1:18): Porque manifiesta es la ira de Dios del cielo contra toda impiedad é injusticia de los hombres, que detienen la verdad con injusticia:
+- Romans 1:19 (Romanos 1:19): Porque lo que de Dios se conoce, á ellos es manifiesto; porque Dios se lo manifestó.
+- Romans 1:20 (Romanos 1:20): Porque las cosas invisibles de él, su eterna potencia y divinidad, se echan de ver desde la creación del mundo, siendo entendidas por las cosas que son hechas; de modo que son inexcusables:
+- Romans 1:21 (Romanos 1:21): Porque habiendo conocido á Dios, no le glorificaron como á Dios, ni dieron gracias; antes se desvanecieron en sus discursos, y el necio corazón de ellos fué entenebrecido.
+- Romans 10:1 (Romanos 10:1): HERMANOS, ciertamente la voluntad de mi corazón y mi oración á Dios sobre Israel, es para salud.
+- Romans 10:17 (Romanos 10:17): Luego la fe es por el oir; y el oir por la palabra de Dios.
+- Romans 12:2 (Romanos 12:2): Y no os conforméis á este siglo; mas reformaos por la renovación de vuestro entendimiento, para que experimentéis cuál sea la buena voluntad de Dios, agradable y perfecta.
+- 1 Corinthians 2:1 (1 Corintios 2:1): ASÍ que, hermanos, cuando fuí á vosotros, no fuí con altivez de palabra, ó de sabiduría, á anunciaros el testimonio de Cristo.
+- 1 Corinthians 2:2 (1 Corintios 2:2): Porque no me propuse saber algo entre vosotros, sino á Jesucristo, y á éste crucificado.
+- 1 Corinthians 2:3 (1 Corintios 2:3): Y estuve yo con vosotros con flaqueza, y mucho temor y temblor;
+- 1 Corinthians 2:4 (1 Corintios 2:4): Y ni mi palabra ni mi predicación fué con palabras persuasivas de humana sabiduría, mas con demostración del Espíritu y de poder;
+- 1 Corinthians 3:1 (1 Corintios 3:1): DE manera que yo, hermanos, no pude hablaros como á espirituales, sino como á carnales, como á niños en Cristo.
+- 1 Corinthians 3:2 (1 Corintios 3:2): Os dí á beber leche, y no vianda: porque aun no podíais, ni aun podéis ahora;
+- 1 Corinthians 3:6 (1 Corintios 3:6): Yo planté, Apolos regó: mas Dios ha dado el crecimiento.
+- 1 Corinthians 3:7 (1 Corintios 3:7): Así que, ni el que planta es algo, ni el que riega; sino Dios, que da el crecimiento.
+- 1 Corinthians 9:22 (1 Corintios 9:22): Me he hecho á los flacos flaco, por ganar á los flacos: á todos me he hecho todo, para que de todo punto salve á algunos.
+- 1 Corinthians 11:1 (1 Corintios 11:1): SED imitadores de mí, así como yo de Cristo.
+- 1 Corinthians 13:2 (1 Corintios 13:2): Y si tuviese profecía, y entendiese todos los misterios y toda ciencia; y si tuviese toda la fe, de tal manera que traspasase los montes, y no tengo caridad, nada soy.
+- 1 Corinthians 14:9 (1 Corintios 14:9): Así también vosotros, si por la lengua no diereis palabra bien significante, ¿cómo se entenderá lo que se dice? porque hablaréis al aire.
+- 1 Corinthians 15:3 (1 Corintios 15:3): Porque primeramente os he enseñado lo que asimismo recibí: Que Cristo fué muerto por nuestros pecados, conforme á las Escrituras;
+- 1 Corinthians 15:4 (1 Corintios 15:4): Y que fué sepultado, y que resucitó al tercer día, conforme á las Escrituras;
+- 2 Corinthians 2:11 (2 Corintios 2:11): Porque no seamos engañados de Satanás: pues no ignoramos sus maquinaciones.
+- 2 Corinthians 4:2 (2 Corintios 4:2): Antes quitamos los escondrijos de vergüenza, no andando con astucia, ni adulterando la palabra de Dios, sino por manifestación de la verdad encomendándonos á nosotros mismos á toda conciencia humana delante de Dios.
+- 2 Corinthians 4:4 (2 Corintios 4:4): En los cuales el dios de este siglo cegó los entendimientos de los incrédulos, para que no les resplandezca la lumbre del evangelio de la gloria de Cristo, el cual es la imagen de Dios.
+- 2 Corinthians 5:20 (2 Corintios 5:20): Así que, somos embajadores en nombre de Cristo, como si Dios rogase por medio nuestro; os rogamos en nombre de Cristo: Reconciliaos con Dios.
+- 2 Corinthians 10:3 (2 Corintios 10:3): Pues aunque andamos en la carne, no militamos según la carne,
+- 2 Corinthians 10:4 (2 Corintios 10:4): (Porque las armas de nuestra milicia no son carnales, sino poderosas en Dios para la destrucción de fortalezas;)
+- 2 Corinthians 10:5 (2 Corintios 10:5): Destruyendo consejos, y toda altura que se levanta contra la ciencia de Dios, y cautivando todo intento á la obediencia de Cristo;
+- 2 Corinthians 13:1 (2 Corintios 13:1): ESTA tercera vez voy á vosotros. En la boca de dos ó de tres testigos consistirá todo negocio.
+- Galatians 1:8 (Gálatas 1:8): Mas aun si nosotros ó un ángel del cielo os anunciare otro evangelio del que os hemos anunciado, sea anatema.
+- Galatians 3:16 (Gálatas 3:16): A Abraham fueron hechas las promesas, y á su simiente. No dice: Y á las simientes, como de muchos; sino como de uno: Y á tu simiente, la cual es Cristo.
+- Ephesians 4:25 (Efesios 4:25): Por lo cual, dejada la mentira, hablad verdad cada uno con su prójimo; porque somos miembros los unos de los otros.
+- Ephesians 6:12 (Efesios 6:12): Porque no tenemos lucha contra sangre y carne; sino contra principados, contra potestades, contra señores del mundo, gobernadores de estas tinieblas, contra malicias espirituales en los aires.
+- Ephesians 6:13 (Efesios 6:13): Por tanto, tomad toda la armadura de Dios, para que podáis resistir en el día malo, y estar firmes, habiendo acabado todo.
+- Ephesians 6:17 (Efesios 6:17): Y tomad el yelmo de salud, y la espada del Espíritu; que es la palabra de Dios;
+- Ephesians 6:18 (Efesios 6:18): Orando en todo tiempo con toda deprecación y súplica en el Espíritu, y velando en ello con toda instancia y suplicación por todos los santos,
+- Ephesians 6:19 (Efesios 6:19): Y por mí, para que me sea dada palabra en el abrir de mi boca con confianza, para hacer notorio el misterio del evangelio,
+- Ephesians 6:20 (Efesios 6:20): Por el cual soy embajador en cadenas; que resueltamente hable de él, como debo hablar.
+- Philippians 2:4 (Filipenses 2:4): No mirando cada uno á lo suyo propio, sino cada cual también á lo de los otros.
+- Colossians 2:3 (Colosenses 2:3): En el cual están escondidos todos los tesoros de sabiduría y conocimiento.
+- Colossians 2:8 (Colosenses 2:8): Mirad que ninguno os engañe por filosofías y vanas sutilezas, según las tradiciones de los hombres, conforme á los elementos del mundo, y no según Cristo:
+- Colossians 3:21 (Colosenses 3:21): Padres, no irritéis á vuestros hijos, porque no se hagan de poco ánimo.
+- Colossians 4:2 (Colosenses 4:2): Perseverad en oración, velando en ella con hacimiento de gracias:
+- Colossians 4:6 (Colosenses 4:6): Sea vuestra palabra siempre con gracia, sazonada con sal; para que sepáis cómo os conviene responder á cada uno.
+- 1 Thessalonians 2:8 (1 Tesalonicenses 2:8): Tan amadores de vosotros, que quisiéramos entregaros no sólo el evangelio de Dios, mas aun nuestras propias almas; porque nos erais carísimos.
+- 1 Thessalonians 5:11 (1 Tesalonicenses 5:11): Por lo cual, consolaos los unos á los otros, y edificaos los unos á los otros, así como lo hacéis.
+- 1 Thessalonians 5:17 (1 Tesalonicenses 5:17): Orad sin cesar.
+- 1 Thessalonians 5:21 (1 Tesalonicenses 5:21): Examinadlo todo; retened lo bueno.
+- 1 Timothy 1:5 (1 Timoteo 1:5): Pues el fin del mandamiento es la caridad nacida de corazón limpio, y de buena conciencia, y de fe no fingida:
+- 2 Timothy 2:2 (2 Timoteo 2:2): Y lo que has oído de mí entre muchos testigos, esto encarga á los hombres fieles que serán idóneos para enseñar también á otros.
+- 2 Timothy 2:3 (2 Timoteo 2:3): Tú pues, sufre trabajos como fiel soldado de Jesucristo.
+- 2 Timothy 2:4 (2 Timoteo 2:4): Ninguno que milita se embaraza en los negocios de la vida; á fin de agradar á aquel que lo tomó por soldado.
+- 2 Timothy 2:23 (2 Timoteo 2:23): Empero las cuestiones necias y sin sabiduría desecha, sabiendo que engendran contiendas.
+- 2 Timothy 2:24 (2 Timoteo 2:24): Que el siervo del Señor no debe ser litigioso, sino manso para con todos, apto para enseñar, sufrido;
+- 2 Timothy 2:25 (2 Timoteo 2:25): Que con mansedumbre corrija á los que se oponen: si quizá Dios les dé que se arrepientan para conocer la verdad,
+- 2 Timothy 2:26 (2 Timoteo 2:26): Y se zafen del lazo del diablo, en que están cautivos á voluntad de él.
+- Titus 1:10 (Tito 1:10): Porque hay aún muchos contumaces, habladores de vanidades, y engañadores de las almas, mayormente los que son de la circuncisión,
+- Titus 1:11 (Tito 1:11): A los cuales es preciso tapar la boca; que trastornan casas enteras; enseñando lo que no conviene, por torpe ganancia.
+- Titus 1:12 (Tito 1:12): Dijo uno de ellos, propio profeta de ellos: Los Cretenses, siempre mentirosos, malas bestias, vientres perezosos.
+- Titus 1:13 (Tito 1:13): Este testimonio es verdadero: por tanto, repréndelos duramente, para que sean sanos en la fe,
+- Titus 3:9 (Tito 3:9): Mas las cuestiones necias, y genealogías, y contenciones, y debates acerca de la ley, evita; porque son sin provecho y vanas.
+- Hebrews 5:12 (Hebreos 5:12): Porque debiendo ser ya maestros á causa del tiempo, tenéis necesidad de volver á ser enseñados cuáles sean los primeros rudimentos de las palabras de Dios; y habéis llegado á ser tales que tengáis necesidad de leche, y no de manjar sólido.
+- Hebrews 5:13 (Hebreos 5:13): Que cualquiera que participa de la leche, es inhábil para la palabra de la justicia, porque es niño;
+- Hebrews 5:14 (Hebreos 5:14): Mas la vianda firme es para los perfectos, para los que por la costumbre tienen los sentidos ejercitados en el discernimiento del bien y del mal.
+- Hebrews 6:1 (Hebreos 6:1): POR tanto, dejando la palabra del comienzo en la doctrina de Cristo, vamos adelante á la perfección; no echando otra vez el fundamento del arrepentimiento de obras muertas, y de la fe en Dios,
+- Hebrews 12:12 (Hebreos 12:12): Por lo cual alzad las manos caídas y las rodillas paralizadas;
+- Hebrews 12:13 (Hebreos 12:13): Y haced derechos pasos á vuestros pies, porque lo que es cojo no salga fuera de camino, antes sea sanado.
+- Hebrews 13:7 (Hebreos 13:7): Acordaos de vuestros pastores, que os hablaron la palabra de Dios; la fe de los cuales imitad, considerando cuál haya sido el éxito de su conducta.
+- James 1:19 (Santiago 1:19): Por esto, mis amados hermanos, todo hombre sea pronto para oir, tardío para hablar, tardío para airarse:
+- James 4:14 (Santiago 4:14): Y no sabéis lo que será mañana. Porque ¿qué es vuestra vida? Ciertamente es un vapor que se aparece por un poco de tiempo, y luego se desvanece.
+- James 5:10 (Santiago 5:10): Hermanos míos, tomad por ejemplo de aflicción y de paciencia, á los profetas que hablaron en nombre del Señor.
+- 1 Peter 3:15 (1 Pedro 3:15): Sino santificad al Señor Dios en vuestros corazones, y estad siempre aparejados para responder con mansedumbre y reverencia á cada uno que os demande razón de la esperanza que hay en vosotros:
+- 2 Peter 1:12 (2 Pedro 1:12): Por esto, yo no dejaré de amonestaros siempre de estas cosas, aunque vosotros las sepáis, y estéis confirmados en la verdad presente.
+- 2 Peter 1:13 (2 Pedro 1:13): Porque tengo por justo, en tanto que estoy en este tabernáculo, de incitaros con amonestación:
+- Jude 1:3 (Judas 1:3): Amados, por la gran solicitud que tenía de escribiros de la común salud, me ha sido necesario escribiros amonestándoos que contendáis eficazmente por la fe que ha sido una vez dada á los santos.
+- Jude 1:22 (Judas 1:22): Y recibid á los unos en piedad, discerniendo:
+- Revelation 3:9 (Apocalipsis 3:9): He aquí, yo doy de la sinagoga de Satanás, los que se dicen ser Judíos, y no lo son, mas mienten; he aquí, yo los constreñiré á que vengan y adoren delante de tus pies, y sepan que yo te he amado.

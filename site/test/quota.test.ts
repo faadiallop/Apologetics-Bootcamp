@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { check, daysLeftInMonth, limitsFromEnv, nearing, siteDailyAllowance, usd } from "../src/quota";
 import type { Spend } from "../src/quota";
 
@@ -81,20 +82,21 @@ describe("the heads-up before an allowance runs out", () => {
 });
 
 // The limits the live site runs with, read from wrangler.jsonc, against what the live site's
-// calls cost (README, "Limits"): a first turn of $0.17 at most, then about $0.01 a turn, and
-// $0.15 more each time a break of over five minutes makes the coach read the materials afresh.
+// calls cost (README, "Limits"): a first turn of about $0.26, then about $0.01 a turn, and
+// $0.24 more each time a break of over an hour makes the coach read the materials afresh.
+// The $0.26 and $0.24 are worked out from the measured $0.17 and $0.15, not yet measured.
 describe("the live site's limits", () => {
-  const config = readFileSync(new URL("../wrangler.jsonc", import.meta.url).pathname, "utf8");
+  const config = readFileSync(fileURLToPath(new URL("../wrangler.jsonc", import.meta.url).href), "utf8");
   const live = limitsFromEnv(Object.fromEntries([...config.matchAll(/"([A-Z_]+)": "([^"]*)"/g)].map((m) => [m[1], m[2]])));
-  const session = (breaks: number) => usd(0.17 + 39 * 0.009 + 0.15 * breaks);
+  const session = (breaks: number) => usd(0.26 + 39 * 0.009 + 0.24 * breaks);
   const trainees = 5;
 
-  it("let a trainee finish a whole session in a day, with four breaks", () =>
-    expect(live.userDaily).toBeGreaterThanOrEqual(session(4)));
-  it("let a trainee finish a session every day of a 31-day month, with one break each", () =>
-    expect(live.userMonthly).toBeGreaterThanOrEqual(31 * session(1)));
+  it("let a trainee finish a whole session in a day, with two breaks of over an hour", () =>
+    expect(live.userDaily).toBeGreaterThanOrEqual(session(2)));
+  it("let a trainee finish a session every day of a 31-day month, with no break of over an hour", () =>
+    expect(live.userMonthly).toBeGreaterThanOrEqual(31 * session(0)));
   it("let five trainees each finish a session in one day", () =>
-    expect(live.siteDaily).toBeGreaterThanOrEqual(trainees * session(1)));
+    expect(live.siteDaily).toBeGreaterThanOrEqual(trainees * session(0)));
   it("let five trainees each use the month's allowance", () =>
     expect(live.siteMonthly).toBeGreaterThanOrEqual(trainees * live.userMonthly));
   it("tighten the daily budget only once four fifths of the month's budget is spent", () =>

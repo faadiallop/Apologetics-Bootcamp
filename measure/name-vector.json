@@ -1,0 +1,52 @@
+{
+  "about": "Shared test vector for the name hashes: measure/names.py and site/src/names.ts must both turn these names, with this salt, into exactly these hashes (the owner's row, the site round's invites and blank names are skipped; a repeated name gives one hash).",
+  "salt": "0123456789abcdef0123456789abcdef",
+  "names": [
+    "Sam Okafor",
+    "José Núñez",
+    "Mary-Jane O’Neil",
+    "ZOË  d'Arcy",
+    "Anna Lee (from church)",
+    "Peter's",
+    "Bjørn Ångström",
+    "Ana María de la Cruz Ruiz Torres",
+    "Owner (you)",
+    "Site round",
+    "Sam Okafor",
+    "  ",
+    "Chloé2 Smith"
+  ],
+  "hashes": [
+    "1964a60047ad46d7",
+    "248afbfeb2a9bf0d",
+    "35e64a40f3ccad50",
+    "553b62e610685e0d",
+    "5dbc7070f918e7e2",
+    "5fdf715c49c50589",
+    "b0ef508671f4286e",
+    "c031ea4802966d99",
+    "f1fb715491896b4c"
+  ],
+  "words": {
+    "Mary-Jane O’Neil": [
+      "mary",
+      "jane",
+      "o'neil"
+    ],
+    "ZOË  d'Arcy": [
+      "zoe",
+      "d'arcy"
+    ],
+    "Peter's": [
+      "peter"
+    ],
+    "Bjørn Ångström": [
+      "bjørn",
+      "angstrom"
+    ],
+    "Chloé2 Smith": [
+      "chloe",
+      "smith"
+    ]
+  }
+}
