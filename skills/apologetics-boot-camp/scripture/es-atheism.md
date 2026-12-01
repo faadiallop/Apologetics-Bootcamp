@@ -42,7 +42,6 @@ Written by `python3 measure/checks.py --scripture`. Don't change it by hand.
 - Matthew 11:28 (San Mateo 11:28): Venid á mí todos los que estáis trabajados y cargados, que yo os haré descansar.
 - Matthew 12:30 (San Mateo 12:30): El que no es conmigo, contra mí es; y el que conmigo no recoge, derrama.
 - Matthew 12:39 (San Mateo 12:39): Y él respondió, y les dijo: La generación mala y adulterina demanda señal; mas señal no le será dada, sino la señal de Jonás profeta.
-- Matthew 18:6 (San Mateo 18:6): Y cualquiera que escandalizare á alguno de estos pequeños que creen en mí, mejor le fuera que se le colgase al cuello una piedra de molino de asno, y que se le anegase en el profundo de la mar.
 - Matthew 21:22 (San Mateo 21:22): Y todo lo que pidiereis en oración, creyendo, lo recibiréis.
 - Matthew 25:41 (San Mateo 25:41): Entonces dirá también á los que estarán á la izquierda: Apartaos de mí, malditos, al fuego eterno preparado para el diablo y para sus ángeles:
 - Mark 10:18 (Marcos 10:18): Y Jesús le dijo: ¿Por qué me dices bueno? Ninguno hay bueno, sino sólo uno, Dios.

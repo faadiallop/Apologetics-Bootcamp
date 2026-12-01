@@ -80,7 +80,6 @@ Written by `python3 measure/checks.py --scripture`. Don't change it by hand.
 - Matthew 22:45 (San Mateo 22:45): Pues si David le llama Señor, ¿cómo es su Hijo?
 - Matthew 22:46 (San Mateo 22:46): Y nadie le podía responder palabra; ni osó alguno desde aquel día preguntarle más.
 - Matthew 23:13 (San Mateo 23:13): Mas ¡ay de vosotros, escribas y Fariseos, hipócritas! porque cerráis el reino de los cielos delante de los hombres; que ni vosotros entráis, ni á los que están entrando dejáis entrar.
-- Matthew 26:27 (San Mateo 26:27): Y tomando el vaso, y hechas gracias, les dió, diciendo: Bebed de él todos;
 - Matthew 28:19 (San Mateo 28:19): Por tanto, id, y doctrinad á todos los Gentiles, bautizándolos en el nombre del Padre, y del Hijo, y del Espíritu Santo:
 - Matthew 28:20 (San Mateo 28:20): Enseñándoles que guarden todas las cosas que os he mandado: y he aquí, yo estoy con vosotros todos los días, hasta el fin del mundo. Amén.
 - Mark 1:15 (Marcos 1:15): Y diciendo: El tiempo es cumplido, y el reino de Dios está cerca: arrepentíos, y creed al evangelio.
