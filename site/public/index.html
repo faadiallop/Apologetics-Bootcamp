@@ -9,6 +9,8 @@
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Boot Camp">
 <style>
   :root { --blue: #04356A; --white: #fff; --grey: #5A6F88; --line: #E3E9F1; --mist: #F1F5FA; --warm: #FDF1EE; --red: #B42318; --amber: #C77700; --fade: 2.4s; }
   * { box-sizing: border-box; }
@@ -41,9 +43,11 @@
     display: flex; flex-direction: column;
     background: var(--white); color: var(--blue); border-radius: 1.75rem 1.75rem 0 0;
     padding: .6rem 1.25rem max(1.75rem, env(safe-area-inset-bottom)); box-shadow: 0 -.75rem 2.5rem #0004;
-    transition: transform var(--fade) ease;
+    transition: transform var(--fade) ease, visibility 0s;
   }
-  .sheet.gone { transform: translateY(110%); pointer-events: none; }
+  /* A sheet that is away slides down and is then hidden outright, so no edge or shadow of it can
+     show under the sheet in front, whatever its height or the screen's. */
+  .sheet.gone { transform: translateY(110%); pointer-events: none; visibility: hidden; transition: transform var(--fade) ease, visibility 0s var(--fade); }
   .grab { flex: none; width: 2.5rem; height: .3rem; border-radius: 1rem; background: #C9D3E0; margin: 0 auto 1.1rem; }
   /* On a wide screen the sheet floats as a card above the foot of the page. */
   @media (min-width: 48rem) and (min-height: 36rem) {
@@ -137,7 +141,8 @@
   <i></i><i></i><i></i><i></i><i></i>
 </button>
 
-<section id="choose" class="sheet" aria-labelledby="choose-title">
+<!-- Away until the page knows he is signed in: shown from the start, it was seen sliding off behind the sign-in sheet. -->
+<section id="choose" class="sheet gone" aria-labelledby="choose-title">
   <div class="grab" aria-hidden="true"></div>
   <h2 id="choose-title">Choose your training</h2>
   <p class="sub">The coach will play someone from the group you pick.</p>
@@ -183,10 +188,13 @@
 </div>
 <p id="state" class="sr" role="status"></p>
 
+<!-- The voice detector (Silero VAD, run by ONNX Runtime) that tells the page when the trainee is
+     speaking. Both come from jsDelivr at fixed versions, as do the files they load (EARS below). -->
+<script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/ort.wasm.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@ricky0123/vad-web@0.0.31/dist/bundle.min.js"></script>
 <script>
 const $ = (id) => document.getElementById(id);
 const bars = [...document.querySelectorAll("#voice i")];
-const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 const GROUP_NAMES = { islam: "Muslims", "jehovahs-witnesses": "Jehovah's Witnesses", "jewish-people": "Jewish people", atheism: "atheists", "icon-veneration": "people who venerate icons" };
 
 let token = localStorage.getItem("invite-code") || localStorage.getItem("owner-token") || "";
@@ -195,7 +203,7 @@ let run = 0;                  // counts trainings begun; a training that is no l
 let mode = "idle";            // idle | thinking | speaking | listening | waiting
 let micOn = true;             // false while the trainee has paused listening
 let whenMicOn = null;         // set while it is his turn and listening is paused
-let recognition = null;
+let stopListening = null;     // set while the coach listens; ends the listen, or pauses it
 let lastWord = 0, wordPush = 0, wordsReported = false;
 
 /* ---------- the visualizer ---------- */
@@ -265,9 +273,33 @@ function setMode(next) {
 }
 
 /* ---------- speaking ---------- */
+// The coach speaks with the best voice the browser gives free of charge. Best first:
+//  1. Edge's newest natural voices, Andrew and Brian, then Ava and Emma (Edge on any system);
+//  2. Edge's other natural voices, and any voice named neural;
+//  3. Apple's Premium voices, then its Enhanced ones, which an iPhone or Mac has once they are
+//     downloaded (Settings, Accessibility, Spoken Content, Voices);
+//  4. Chrome's Google voices, on a computer;
+//  5. the system's default voice, then any other.
+// Within a rank, a voice for the trainee's own English (US, UK, …) comes first. The joke and robotic
+// voices a Mac lists (Albert, Zarvox, Eddy, Grandma, …) and Edge's child voice are never chosen.
+const VOICE_RANKS = [
+  /\b(Andrew|Brian)(Multilingual)? Online \(Natural\)/i,
+  /\b(Ava|Emma)(Multilingual)? Online \(Natural\)/i,
+  /Online \(Natural\)|Neural/i,
+  /\(Premium\)|\.premium\./i,
+  /\(Enhanced\)|\.enhanced\./i,
+  /^Google /,
+];
+const NOT_A_COACH = /^(Albert|Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Good News|Jester|Organ|Superstar|Trinoids|Whisper|Wobble|Zarvox|Fred|Junior|Kathy|Ralph|Eddy|Flo|Grandma|Grandpa|Reed|Rocko|Sandy|Shelley)\b|\bAna Online/i;
 function pickVoice() {
-  const voices = speechSynthesis.getVoices().filter((v) => v.lang && v.lang.toLowerCase().startsWith("en"));
-  return voices.find((v) => /natural|neural|online/i.test(v.name)) || voices.find((v) => v.default) || voices[0] || null;
+  const lang = (v) => (v.lang || "").replace("_", "-").toLowerCase();
+  const own = (navigator.language || "en-US").toLowerCase();
+  const rank = (v) => {
+    const i = VOICE_RANKS.findIndex((r) => r.test(v.name + " " + v.voiceURI));
+    return (i < 0 ? VOICE_RANKS.length + (v.default ? 0 : 1) : i) * 2 + (lang(v) === own ? 0 : 1);
+  };
+  const voices = speechSynthesis.getVoices().filter((v) => lang(v).startsWith("en") && !NOT_A_COACH.test(v.name));
+  return voices.reduce((best, v) => (best && rank(best) <= rank(v) ? best : v), null);
 }
 speechSynthesis.getVoices();
 
@@ -295,124 +327,212 @@ function pieces(sentence) {
 
 let stopSpeaking = null;   // set while the coach speaks; a tap on the bars calls it
 
-function say(text) {
-  return new Promise((resolve) => {
-    // Nothing is shown, so anything that is only for the eye is dropped before it is spoken.
-    const clean = text.replace(/[*_#`>\[\]]/g, "").replace(/\s+/g, " ").trim();
-    const sentences = clean.match(/[^.!?…]+[.!?…]+["')”’]*|[^.!?…]+$/g) || [clean];
-    const parts = sentences.map((x) => x.trim()).filter(Boolean).flatMap(pieces);
-    const voice = pickVoice();
-    setMode("speaking");
-    speechSynthesis.cancel();
+// The end of a sentence: its closing marks, any quote or bracket after them, and the space that
+// follows. The space is waited for, so a reply that is still arriving is never cut inside "3.5"
+// or before the rest of "...".
+const SENTENCE_END = /[.!?…]+["')”’]*\s/;
 
-    // The pieces are spoken one after another, each started when the last has ended, so that
-    // one lost piece can't silence the rest. The piece being spoken is held here, because a
-    // browser may throw away an utterance nothing refers to, and its end is then never heard.
-    let next = 0, current = null, timer = 0, finished = false;
-    const finish = () => {
-      if (finished) return;
-      finished = true;
-      clearTimeout(timer);
+// Speaks words as they arrive. `add` takes the next words of a reply, and each sentence is spoken
+// as soon as it is whole; `end` says there are no more; `done` resolves when the last has been
+// spoken, or when the coach is cut short.
+function speaker() {
+  let resolve;
+  const done = new Promise((r) => (resolve = r));
+  const parts = [];
+  let buffer = "", ended = false, idle = true, started = false;
+  const voice = pickVoice();
+  speechSynthesis.cancel();
+  const queue = (sentence) => {
+    const clean = sentence.replace(/\s+/g, " ").trim();
+    if (clean) parts.push(...pieces(clean));
+  };
+
+  // The pieces are spoken one after another, each started when the last has ended, so that
+  // one lost piece can't silence the rest. The piece being spoken is held here, because a
+  // browser may throw away an utterance nothing refers to, and its end is then never heard.
+  let next = 0, current = null, timer = 0, finished = false;
+  const finish = () => {
+    if (finished) return;
+    finished = true;
+    clearTimeout(timer);
+    current = null;
+    stopSpeaking = null;
+    resolve();
+  };
+  const speakNext = () => {
+    clearTimeout(timer);
+    if (finished) return;
+    // Nothing left to say: the reply is over, or its next sentence has not arrived yet.
+    if (next >= parts.length) return ended ? finish() : void (idle = true);
+    idle = false;
+    if (!started) { started = true; setMode("speaking"); }
+    const part = parts[next++];
+    const u = (current = new SpeechSynthesisUtterance(part));
+    if (voice) u.voice = voice;
+    u.lang = voice ? voice.lang : "en-US";
+    u.rate = 1;
+    u.onstart = () => { lastWord = performance.now(); wordPush = 0.8; };
+    u.onboundary = (e) => {
+      if (e.name && e.name !== "word") return;
+      wordsReported = true;
+      lastWord = performance.now();
+      // A longer word is a bigger push.
+      wordPush = Math.min(1, 0.55 + 0.06 * (e.charLength || 5));
+    };
+    // Only the piece now being spoken may move the coach on.
+    u.onend = () => { if (current === u) speakNext(); };
+    // A phone stops the voice when its screen goes off or the page is left. Then the piece
+    // that was cut is said again once the page is back, instead of being skipped.
+    u.onerror = () => { if (current === u) (document.hidden ? retryWhenShown : speakNext)(); };
+    // If a browser stops without saying so, the coach doesn't wait for ever: after twice the
+    // time the piece should take, and some grace for a voice that is slow to start, go on.
+    timer = setTimeout(() => {
+      if (current !== u) return;
       current = null;
-      stopSpeaking = null;
-      resolve();
+      speechSynthesis.cancel();
+      (document.hidden ? retryWhenShown : speakNext)();
+    }, 6000 + part.length * 150);
+    speechSynthesis.speak(u);
+  };
+  const retryWhenShown = () => {
+    clearTimeout(timer);
+    current = null;
+    next--;
+    const shown = () => {
+      if (document.hidden) return;
+      document.removeEventListener("visibilitychange", shown);
+      speakNext();
     };
-    const speakNext = () => {
-      clearTimeout(timer);
-      if (finished) return;
-      if (next >= parts.length) return finish();
-      const part = parts[next++];
-      const u = (current = new SpeechSynthesisUtterance(part));
-      if (voice) u.voice = voice;
-      u.lang = voice ? voice.lang : "en-US";
-      u.rate = 1;
-      u.onstart = () => { lastWord = performance.now(); wordPush = 0.8; };
-      u.onboundary = (e) => {
-        if (e.name && e.name !== "word") return;
-        wordsReported = true;
-        lastWord = performance.now();
-        // A longer word is a bigger push.
-        wordPush = Math.min(1, 0.55 + 0.06 * (e.charLength || 5));
-      };
-      // Only the piece now being spoken may move the coach on.
-      u.onend = () => { if (current === u) speakNext(); };
-      // A phone stops the voice when its screen goes off or the page is left. Then the piece
-      // that was cut is said again once the page is back, instead of being skipped.
-      u.onerror = () => { if (current === u) (document.hidden ? retryWhenShown : speakNext)(); };
-      // If a browser stops without saying so, the coach doesn't wait for ever: after twice the
-      // time the piece should take, and some grace for a voice that is slow to start, go on.
-      timer = setTimeout(() => {
-        if (current !== u) return;
-        current = null;
-        speechSynthesis.cancel();
-        (document.hidden ? retryWhenShown : speakNext)();
-      }, 6000 + part.length * 150);
-      speechSynthesis.speak(u);
-    };
-    const retryWhenShown = () => {
-      clearTimeout(timer);
-      current = null;
-      next--;
-      const shown = () => {
-        if (document.hidden) return;
-        document.removeEventListener("visibilitychange", shown);
-        speakNext();
-      };
-      document.addEventListener("visibilitychange", shown);
-    };
-    stopSpeaking = () => { current = null; speechSynthesis.cancel(); finish(); };
-    speakNext();
-  });
+    document.addEventListener("visibilitychange", shown);
+  };
+  stopSpeaking = () => { current = null; speechSynthesis.cancel(); finish(); };
+  return {
+    done,
+    add(text) {
+      if (finished || ended) return;
+      // Nothing is shown, so anything that is only for the eye is dropped before it is spoken.
+      buffer += text.replace(/[*_#`>\[\]]/g, "");
+      for (let end; (end = SENTENCE_END.exec(buffer)); ) {
+        queue(buffer.slice(0, end.index + end[0].length));
+        buffer = buffer.slice(end.index + end[0].length);
+      }
+      if (idle) speakNext();
+    },
+    end() {
+      if (finished || ended) return;
+      queue(buffer);
+      ended = true;
+      if (idle) speakNext();
+    },
+  };
+}
+
+// Speak a text that is already whole.
+function say(text) {
+  setMode("speaking");
+  const voice = speaker();
+  voice.add(text);
+  voice.end();
+  return voice.done;
 }
 
 /* ---------- listening ---------- */
-// The browser ends a listen at the trainee's first short pause, so an answer finished after a breath
-// was sent half-said. After each piece he says, the page listens this long more for the rest, and
-// sends what he said only once he has stayed quiet that long. Each listen is a single one, as every
-// browser supports; continuous listening is unreliable on Android and iPhone.
-const MORE_MS = 2000;
+// The page hears the trainee itself. A voice detector in the page (EARS) marks where his speech
+// starts and stops; each piece he says, up to a pause, is sent to the site as sound, where one model
+// writes down his words and another judges from his voice whether he has finished (src/listen.ts).
+// He has finished when that model says so, or when he has stayed quiet for MORE_MS, whichever
+// comes first. So a breath mid-answer does not send half of it, and a plain ending is not waited on.
+const PAUSE_MS = 600;     // a pause this long ends a piece
+const MORE_MS = 2000;     // quiet this long after his last word, he has finished whatever the model says
+const EARS = {
+  model: "v5",
+  startOnLoad: false,
+  redemptionMs: PAUSE_MS,
+  preSpeechPadMs: 400,
+  minSpeechMs: 250,
+  baseAssetPath: "https://cdn.jsdelivr.net/npm/@ricky0123/vad-web@0.0.31/dist/",
+  onnxWASMBasePath: "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/",
+};
+let ears = null;                        // the voice detector, made at the first listen and kept
+let onSpeech = null, onPiece = null;    // set while the coach listens
+
+function openEars() {
+  ears = ears || vad.MicVAD.new({
+    ...EARS,
+    onSpeechStart: () => { if (onSpeech) onSpeech(); },
+    onSpeechEnd: (sound) => { if (onPiece) onPiece(sound); },
+  });
+  // A detector that could not be made (the microphone refused, say) is tried afresh next time.
+  ears.catch(() => { ears = null; });
+  return ears;
+}
+
+// Send one piece of his voice to be heard: 16-bit sound at 16 kHz. Gives { text, complete }.
+async function hearPiece(sound) {
+  const pcm = new Int16Array(sound.length);
+  for (let i = 0; i < sound.length; i++) pcm[i] = Math.max(-1, Math.min(1, sound[i])) * 32767;
+  const res = await fetch("/api/listen", {
+    method: "POST",
+    headers: { authorization: "Bearer " + token, "content-type": "application/octet-stream", "x-session": session || "" },
+    body: pcm.buffer,
+  });
+  const data = await res.json().catch(() => ({}));
+  if (res.ok) return data;
+  // Why the site would not hear him: signed out, or the same reasons it refuses a turn.
+  throw Object.assign(new Error("refused"), { reason: res.status === 401 ? "signed-out" : data.reason || "unheard" });
+}
 
 function listen() {
   return new Promise((resolve, reject) => {
     const pieces = [];
-    // While listening is paused, the coach waits for the trainee to resume it; what was half heard is dropped.
-    const paused = () => { setMode("waiting"); whenMicOn = () => listen().then(resolve, reject); };
-    const hear = () => {
-      if (!micOn) return paused();
-      setMode("listening");
-      const r = (recognition = new Recognition());
-      r.lang = "en-US";
-      r.interimResults = false;
-      r.continuous = false;
-      let heard = "", failed = null, more = null;
-      // Once he has said something, this listen only waits for more: if he starts speaking, it waits for him.
-      // The wait ends with stop(), not abort(), so words he has begun by then are kept: the browser
-      // reports speech a moment after it starts, and some browsers may never report it.
-      if (pieces.length) {
-        more = setTimeout(() => r.stop(), MORE_MS);
-        r.onspeechstart = () => clearTimeout(more);
-      }
-      r.onresult = (e) => { heard = [...e.results].map((x) => x[0].transcript).join(" ").trim(); };
-      r.onerror = (e) => { if (e.error !== "no-speech" && e.error !== "aborted") failed = e.error; };
-      r.onend = () => {
-        clearTimeout(more);
-        if (!micOn && mode === "listening") return paused();
-        if (mode !== "listening") return resolve(null);
-        if (heard) { pieces.push(heard); return hear(); }
-        if (pieces.length) return resolve(pieces.join(" "));   // quiet for long enough: he has finished
-        if (failed) return reject(new Error(failed));
-        hear();   // silence before he has said anything: keep listening
-      };
-      r.start();
+    let over = false, speaking = false, unheard = 0, wait = 0, heard = Promise.resolve();
+    const stop = () => {
+      over = true;
+      clearTimeout(wait);
+      onSpeech = onPiece = stopListening = null;
+      if (ears) ears.then((e) => e.pause(), () => {});
     };
-    hear();
+    const done = (words) => { if (!over) { stop(); resolve(words); } };
+    const fail = (error) => { if (!over) { stop(); reject(error); } };
+    // While listening is paused, the coach waits for the trainee to resume it; what was half heard is dropped.
+    const paused = () => { stop(); setMode("waiting"); whenMicOn = () => listen().then(resolve, reject); };
+    if (!micOn) return paused();
+    setMode("listening");
+    stopListening = (pause) => (pause ? paused() : done(null));
+
+    // He is speaking, or speaking again: whatever was waited for, wait for him.
+    onSpeech = () => { speaking = true; clearTimeout(wait); };
+    // He has paused. The pieces are heard one at a time, in the order he said them.
+    onPiece = (sound) => {
+      speaking = false;
+      unheard++;
+      const ended = performance.now();
+      heard = heard.then(async () => {
+        if (over) return;
+        const piece = await hearPiece(sound);
+        unheard--;
+        if (over) return;
+        if (piece.text) pieces.push(piece.text);
+        // A noise with no words in it is not an answer. Nor is the start of one he is still giving,
+        // or one with a later piece already said and not yet heard.
+        if (!pieces.length || speaking || unheard) return;
+        if (piece.text && piece.complete) return done(pieces.join(" "));
+        clearTimeout(wait);
+        wait = setTimeout(() => done(pieces.join(" ")), Math.max(0, MORE_MS - (performance.now() - ended)));
+      }).catch(fail);
+    };
+
+    openEars().then(
+      (e) => { if (!over) return e.start(); },
+      (error) => { throw new Error(error && error.name === "NotAllowedError" ? "not-allowed" : "audio-capture"); },
+    ).catch(fail);
   });
 }
 
 // Pause listening, or resume it. Paused, the browser stops listening at once and the coach waits.
 function setMic(on) {
   micOn = on;
-  if (!on && mode === "listening" && recognition) recognition.abort();
+  if (!on && mode === "listening" && stopListening) stopListening(true);
   if (on && whenMicOn) {
     const go = whenMicOn;
     whenMicOn = null;
@@ -451,12 +571,50 @@ async function send(text) {
   } catch {
     return { say: "I couldn't reach the site. Check your connection.", stop: false };
   }
-  const data = await res.json().catch(() => ({}));
-  if (res.status === 401) { askForToken("Your invite code is no longer accepted. Ask the person who invited you for a new one."); return { say: "", stop: true, signedOut: true }; }
-  if (!res.ok) return { say: data.error || "Something went wrong.", stop: [404, 410, 429, 503].includes(res.status), reason: data.reason };
+  // A turn refused before it began comes back whole, as JSON. A turn that began comes as a stream
+  // of events: the reply's words as they are written, then one that ends it.
+  const streamed = (res.headers.get("content-type") || "").startsWith("text/event-stream");
+  const data = streamed ? await hear(res) : await res.json().catch(() => ({}));
+  const status = streamed ? data.status : res.status;
+  if (status === 401) { askForToken("Your invite code is no longer accepted. Ask the person who invited you for a new one."); return { say: "", stop: true, signedOut: true }; }
+  if (status === 0) return { say: "I couldn't reach the site. Check your connection.", stop: false };
+  if (status !== 200) return { say: data.error || "Something went wrong.", stop: [404, 410, 429, 503].includes(status), reason: data.reason };
   session = data.session_id;
   keepSession(group, session, data.reply);
-  return { say: data.reply, warn: data.warning, stop: false };
+  // A streamed reply has been spoken by now.
+  return { say: streamed ? "" : data.reply, warn: data.warning, stop: false };
+}
+
+// Speak a streamed reply as it arrives, and give back the event that ended it, once the coach has
+// said it all or been cut short. A stream that breaks off gives { status: 0 }.
+async function hear(res) {
+  const voice = speaker();
+  let end = null, over = false;
+  // Cut short while the reply is still being written, the coach goes back to thinking until it is
+  // whole: the turn has to be saved before the next one is sent.
+  voice.done.then(() => { if (!over && mode === "speaking") setMode("thinking"); });
+  try {
+    const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
+    for (let text = ""; ; ) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      text += value;
+      const events = text.split("\n\n");
+      text = events.pop();
+      for (const event of events) {
+        if (!event.startsWith("data: ")) continue;
+        const body = JSON.parse(event.slice(6));
+        if (body.say) voice.add(body.say);
+        if (body.end) end = body.end;
+      }
+    }
+  } catch {
+    end = null;
+  }
+  over = true;
+  voice.end();
+  await voice.done;
+  return end || { status: 0 };
 }
 
 /* ---------- picking up a session that stopped ---------- */
@@ -470,14 +628,29 @@ const keptSessions = () => { try { return JSON.parse(localStorage.getItem(SESSIO
 function keepSession(g, id, last) { localStorage.setItem(SESSIONS, JSON.stringify({ ...keptSessions(), [g]: { id, last, at: Date.now() } })); }
 function dropSession(g) { const all = keptSessions(); delete all[g]; localStorage.setItem(SESSIONS, JSON.stringify(all)); }
 function keptSession(g) { const s = keptSessions()[g]; return s && s.id && Date.now() - s.at < KEEP_MS ? s : null; }
+// Whether the site still has a kept session, asked before its last words are said again. Only the
+// site's own "not found" or "ended" is taken as no: when the site cannot be reached, the turn after
+// will say so.
+async function stillKept(id) {
+  const res = await fetch("/api/session?id=" + encodeURIComponent(id), { headers: { authorization: "Bearer " + token } }).catch(() => null);
+  return !res || (res.status !== 404 && res.status !== 410);
+}
 
 // His next words, or null when the training has stopped. A microphone that fails stops it, with the reason.
-async function nextWords(current) {
+async function nextWords(current, tries = 0) {
   try {
     const text = await listen();
     return current() ? text : null;
   } catch (error) {
-    const blocked = error.message === "not-allowed" || error.message === "service-not-allowed";
+    // The site failed to hear a piece of his answer. Half an answer is not sent: he is asked for it again.
+    if (error.reason === "unheard" && tries < 2) {
+      await say("I didn't catch that. Please say it again.");
+      return current() ? nextWords(current, tries + 1) : null;
+    }
+    if (error.reason === "signed-out") { askForToken("Your invite code is no longer accepted. Ask the person who invited you for a new one."); finish(); return null; }
+    // The site would not hear him, for a reason it also gives when it refuses a turn.
+    if (error.reason && ENDINGS[error.reason]) { await say(ENDINGS[error.reason]()[0] + "."); finish(error.reason); return null; }
+    const blocked = error.message === "not-allowed";
     await say(blocked
       ? "I need the microphone to hear you. Allow it for this page, then pick the group again."
       : "I couldn't hear you just then. Pick the group again to carry on.");
@@ -542,7 +715,7 @@ function finish(reason, said) {
   if (reason === "session" || reason === "expired") dropSession(group);
   session = null;
   if (stopSpeaking) stopSpeaking();
-  if (recognition) recognition.abort();
+  if (stopListening) stopListening();
   setMode("idle");
   const [title, text, shut] = ENDINGS[reason] ? ENDINGS[reason]() : ["Training stopped", said || "Pick a group to start again.", false];
   showChoose({ title, text, shut });
@@ -571,6 +744,12 @@ async function refreshAllowance() {
   const data = res && res.ok ? await res.json().catch(() => null) : null;
   if (!data || !data.spent_usd || !data.limits_usd) return;
   const { spent_usd: spent, limits_usd: limit } = data;
+  // The owner trains on his own key: he has no allowance to show, and only a pause shuts him out.
+  if (data.allowance === false) {
+    $("allow").hidden = true;
+    if (data.paused) shutFor("paused");
+    return;
+  }
   const left = (used, of) => (of > 0 ? Math.max(0, 1 - used / of) : 1);
   const day = left(spent.you_today, limit.you_today), month = left(spent.you_month, limit.you_month);
   const fraction = Math.min(day, month);
@@ -580,20 +759,23 @@ async function refreshAllowance() {
   $("allow").classList.toggle("low", fraction > 0 && fraction < 0.2);
   $("allow").classList.toggle("out", fraction <= 0);
   $("allow").hidden = false;
-  // Found shut before he even tries: say why, and keep the groups closed.
   const shutBy = data.paused ? "paused"
     : spent.site_month >= limit.site_month ? "site-month"
     : spent.site_today >= limit.site_today ? "site-day"
     : month <= 0 ? "user-month"
     : day <= 0 ? "user-day" : null;
-  if (shutBy && (!$("why").classList.contains("shut") || $("why").hidden)) {
-    const [title, text] = ENDINGS[shutBy]();
-    $("why-title").textContent = title;
-    $("why-text").textContent = text;
-    $("why").classList.add("shut");
-    $("why").hidden = false;
-    lockGroups(true);
-  }
+  if (shutBy) shutFor(shutBy);
+}
+
+// Found shut before he even tries: say why, and keep the groups closed.
+function shutFor(reason) {
+  if ($("why").classList.contains("shut") && !$("why").hidden) return;
+  const [title, text] = ENDINGS[reason]();
+  $("why-title").textContent = title;
+  $("why-text").textContent = text;
+  $("why").classList.add("shut");
+  $("why").hidden = false;
+  lockGroups(true);
 }
 
 // Shown while training, once he has used most of an allowance.
@@ -633,10 +815,11 @@ document.addEventListener("visibilitychange", () => { if (mode !== "idle") keepS
 
 async function begin(row) {
   if (row.getAttribute("aria-disabled") === "true") return;
-  group = row.dataset.group;
+  const chosen = (group = row.dataset.group);
   const mine = ++run;
-  const kept = keptSession(group);
-  session = kept ? kept.id : null;
+  let kept = keptSession(group);
+  // Asked now, while the coach shows that he is thinking.
+  const stands = kept ? stillKept(kept.id) : null;
   $("why").hidden = true;
   $("training-on").textContent = row.textContent.trim();
   // This must happen inside the tap, or some browsers refuse to speak later.
@@ -645,7 +828,9 @@ async function begin(row) {
   keepScreenOn();
   setMode("thinking");
   await new Promise((r) => setTimeout(r, matchMedia("(prefers-reduced-motion: reduce)").matches ? 100 : 2400));
+  if (kept && !(await stands)) { dropSession(chosen); kept = null; }
   if (mine !== run) return;
+  session = kept ? kept.id : null;
   if (kept) converse(null, mine, `Picking up where we left off. ${kept.last}`);
   else converse(`I want to train to talk with ${GROUP_NAMES[group]}. I'm training by voice.`, mine);
 }
@@ -679,7 +864,7 @@ $("signin").addEventListener("submit", async (e) => {
   showChoose(null);
 });
 
-if (!Recognition || !("speechSynthesis" in window)) { $("cannot").hidden = false; $("choose").classList.add("gone"); }
+if (!window.vad || !navigator.mediaDevices || !window.AudioWorkletNode || !("speechSynthesis" in window)) { $("cannot").hidden = false; $("choose").classList.add("gone"); }
 else if (!token) askForToken();
 else showChoose(null);
 addEventListener("pagehide", () => speechSynthesis.cancel());

@@ -19,8 +19,12 @@ export interface MemberReply {
   line: string;
 }
 
+/** Takes each piece of a reply as soon as it is ready to be spoken. The pieces, joined, are the reply. */
+export type Say = (text: string) => void;
+
 export interface Models {
-  coach(messages: ChatMessage[]): Promise<CoachReply>;
+  /** `say` is given the coach's words as they are written, before the whole reply is back. */
+  coach(messages: ChatMessage[], say?: Say): Promise<CoachReply>;
   router(roundSoFar: string, card: string | null): Promise<string>;
   /** The member's reply in two parts, or null when it does not fit that shape (a bad try). */
   member(roundSoFar: string, route: Route): Promise<MemberReply | null>;
@@ -87,9 +91,12 @@ async function memberSpeaks(session: Session, models: Models, route: Route): Pro
   throw new Error("The member gave no line.");
 }
 
-async function coachSpeaks(session: Session, models: Models, card: string | null): Promise<TurnResult> {
-  const coach = await models.coach(messagesFor(session));
-  if (coach.refused) return { reply: REFUSED };
+async function coachSpeaks(session: Session, models: Models, card: string | null, say: Say): Promise<TurnResult> {
+  const coach = await models.coach(messagesFor(session), say);
+  if (coach.refused) {
+    say("\n\n" + REFUSED);
+    return { reply: REFUSED };
+  }
 
   const said: string[] = [];
   if (coach.text.trim()) {
@@ -100,6 +107,8 @@ async function coachSpeaks(session: Session, models: Models, card: string | null
     const setup = coach.startRound.trim();
     session.lines.push({ speaker: "coach", text: setup });
     session.roundStart = session.lines.length - 1;
+    // The break after it lets the setup be spoken while the member writes his opening.
+    say("\n\n" + setup + "\n\n");
     const opening = await memberOpens(session, models);
     if (opening === null) {
       session.roundStart = null;
@@ -108,20 +117,36 @@ async function coachSpeaks(session: Session, models: Models, card: string | null
     }
     session.lines.push({ speaker: "member", text: opening });
     said.push(setup, opening);
+    say(opening);
   }
+  if (!said.length) say(REFUSED);
   return { reply: said.join("\n\n") || REFUSED, card: coach.card };
 }
+
+/**
+ * The skill's rule for a round closed because he crossed to Christ early ("If he crosses
+ * to Christ early"), given again at the close, where the coach writes the debrief: with
+ * only "as after any round", the coach quoted his words about Christ back and scored them.
+ */
+export const CROSSED_EARLY =
+  " He crossed to Christ before the round's goal was met. Leave how he told the gospel out of the coaching " +
+  "and the scores: do not quote or sum up what he said about Christ, do not say that he told the gospel, " +
+  "went to Jesus or crossed over, and give no praise, correction or score for it, character included, " +
+  "beyond what the skill itself lets you say about why the gospel waits. The chance he passed over still " +
+  "counts: name it as any other miss, by the member's line he passed over and a wording that asks for the " +
+  "member's reasons.";
 
 export async function takeTurn(
   session: Session,
   text: string,
   models: Models,
   card: string | null,
+  say: Say = () => {},
 ): Promise<TurnResult> {
   session.lines.push({ speaker: "trainee", text });
   const trainee = session.lines[session.lines.length - 1];
 
-  if (session.roundStart === null) return coachSpeaks(session, models, card);
+  if (session.roundStart === null) return coachSpeaks(session, models, card, say);
 
   const route = parseRoute(await models.router(roundTranscript(session), card));
 
@@ -130,18 +155,22 @@ export async function takeTurn(
       `a hint is due now${route.asked ? ", because he asked for one" : ""}. ${route.note ?? ""} ` +
         "Give only the hint, as the skill's rules for hints direct, and send him back in. The round goes on.",
     );
-    return { ...(await coachSpeaks(session, models, card)), route };
+    return { ...(await coachSpeaks(session, models, card, say)), route };
   }
 
   const line = await memberSpeaks(session, models, route);
+  // The member's line is spoken at once, while the coach writes what follows a close.
+  say(line);
 
   if (route.route === "close") {
     trainee.text += note(
       `the round is over (${route.kind ?? "closed"}). ${route.note ?? ""} The member has already answered him: ` +
-        `"${line}". Step out as coach now, coach the round as after any round, and save his card.`,
+        `"${line}". Step out as coach now, coach the round as after any round, and save his card.` +
+        (route.kind === "crossed-early" ? CROSSED_EARLY : ""),
     );
     session.roundStart = null;
-    const coach = await models.coach(messagesFor(session));
+    say("\n\n");
+    const coach = await models.coach(messagesFor(session), say);
     session.lines.push({ speaker: "member", text: line });
     if (coach.refused) return { reply: line, route };
     session.lines.push({ speaker: "coach", text: coach.text.trim() });

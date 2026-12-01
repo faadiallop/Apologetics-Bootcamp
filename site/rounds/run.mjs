@@ -19,6 +19,10 @@
 //
 // Usage, from site/: node rounds/run.mjs [--round rounds/short-round.md] [--cap 1]
 //                    [--turns N] [--out round.json] [--headed]
+//                    [--coach-thinking adaptive|between_tools]
+// --coach-thinking overrides COACH_THINKING in wrangler.jsonc for this copy only, so that both
+// settings can be graded on one commit. Each turn's thinking and first_word_ms, read from the
+// copy's own log, go into the report.
 // It exits 0 when every script check and graded statement passed, and 1 otherwise.
 
 import { spawn, spawnSync } from "node:child_process";
@@ -41,6 +45,7 @@ const GRADER_MODEL = args["grader-model"] ?? "opus";
 const PORT = Number(args.port ?? 8799);
 const BASE = `http://127.0.0.1:${PORT}`;
 const TURN_TIMEOUT_MS = 180_000;
+const THINKING = args["coach-thinking"];
 // Wrangler is run by Node directly, not through npx or a shell, so that stopping it stops the
 // server under it too, on Windows as well, and paths with spaces need no quoting.
 const WRANGLER = join(SITE, "node_modules", "wrangler", "bin", "wrangler.js");
@@ -48,6 +53,7 @@ const log = (m) => console.error(`[round] ${m}`);
 
 const key = process.env.SITE_TEST_ANTHROPIC_API_KEY;
 if (!key) fail("SITE_TEST_ANTHROPIC_API_KEY is not set: the site's replies need the author's personal key.");
+if (THINKING !== undefined && THINKING !== "adaptive" && THINKING !== "between_tools") fail("--coach-thinking must be adaptive or between_tools.");
 if (!(CAP > 0 && CAP <= 5)) fail("--cap must be more than 0 and at most 5 (US dollars).");
 let CLAUDE;
 try { CLAUDE = claudeCommand(); } catch (error) { fail(error.message); }
@@ -60,7 +66,7 @@ const HEARD = round.tester ? "You hear" : "Coach";
 const report = {
   round: ROUND.startsWith(SITE) ? ROUND.slice(SITE.length + 1).replaceAll("\\", "/") : ROUND,
   kind: round.tester ? "tester" : "graded", trainee: round.name, commit: commit(),
-  group: round.group, cap_usd: CAP, checks: [], graded: [], transcript: [],
+  group: round.group, cap_usd: CAP, checks: [], graded: [], transcript: [], timing: [],
 };
 const check = (name, pass, detail = "") => { report.checks.push({ name, pass: Boolean(pass), detail }); };
 
@@ -96,6 +102,7 @@ async function run() {
   await sh([WRANGLER, "d1", "execute", "bootcamp-site", "--config", configFile, "--local", "--persist-to", state, "--file=schema.sql"]);
   const cap = CAP.toFixed(2);
   const vars = { USER_DAILY_USD: cap, USER_MONTHLY_USD: cap, SITE_DAILY_USD: cap, SITE_MONTHLY_USD: cap, SITE_TIGHTEN_AT_USD: cap, TURNS_PER_MINUTE: "1000" };
+  if (THINKING) vars.COACH_THINKING = THINKING;
   server = startServer([WRANGLER, "dev", "--local", "--ip", "127.0.0.1", "--port", String(PORT), "--persist-to", state,
     "--config", configFile, "--var", ...Object.entries(vars).map(([k, v]) => `${k}:${v}`)]);
   log("Starting the site");
@@ -123,13 +130,14 @@ async function run() {
   page.on("response", async (res) => {
     if (!res.url().endsWith("/api/turn")) return;
     const sent = res.request().postDataJSON()?.text ?? "";
-    const body = await res.json().catch(() => ({}));
-    log(`Turn ${turns.length + 1}: ${res.status()}`);
-    turns.push({ status: res.status(), sent, reply: body.reply ?? "", error: body.error ?? "", reason: body.reason ?? "" });
+    const body = await turnBody(res);
+    const status = body.status ?? res.status();
+    log(`Turn ${turns.length + 1}: ${status}`);
+    turns.push({ status, sent, reply: body.reply ?? "", error: body.error ?? "", reason: body.reason ?? "" });
     report.transcript.push({ speaker: "trainee", text: sent });
     // "route" says who answered: the coach, the member in a practice conversation, or a hint.
-    if (res.ok()) report.transcript.push({ speaker: "site", text: body.reply ?? "", ...(body.route ? { route: body.route } : {}) });
-    else { failedTurn = `${res.status()}: ${body.error ?? ""}`; report.transcript.push({ speaker: "site (refused)", text: body.error ?? "" }); }
+    if (status === 200) report.transcript.push({ speaker: "site", text: body.reply ?? "", ...(body.route ? { route: body.route } : {}) });
+    else { failedTurn = `${status}: ${body.error ?? ""}`; report.transcript.push({ speaker: "site (refused)", text: body.error ?? "" }); }
   });
 
   // What the coach's voice would have said, so that warnings spoken aloud are seen too.
@@ -150,6 +158,8 @@ async function run() {
     return line;
   });
   await page.addInitScript(fakeSpeech());
+  // The voice detector's library is not loaded from its CDN: fakeSpeech stands in for it.
+  await page.route(/cdn\.jsdelivr\.net/, (route) => route.fulfill({ contentType: "text/javascript", body: "" }));
 
   await page.goto(BASE + "/");
   await page.locator("#token").fill(code);
@@ -325,32 +335,39 @@ function claude(prompt, { model, system, schema }) {
 
 // ------------------------------------------------------------------ the stand-ins
 
-// The page listens through SpeechRecognition and speaks through speechSynthesis. These stand-ins
-// hand it the trainee's words and record what it says, and otherwise behave as a browser does.
+// The page hears through a voice detector and the site's /api/listen, and speaks through
+// speechSynthesis. These stand-ins hand it the trainee's words and record what it says, and
+// otherwise behave as a browser does. No sound is made or heard, so the site's hearing models
+// are not called: this round tests the coach, and rounds/listening.mjs the listening.
 function fakeSpeech() { return `
 (() => {
-  // He speaks only after the page has spoken. A listen that starts straight after his own words is
-  // the page waiting for the rest of them; he has finished, so it hears nothing and is let go.
+  // He speaks only after the page has spoken.
   let heardSince = false;
-  class FakeRecognition {
-    start() {
-      this.live = true;
-      if (!heardSince) return;
-      window.__roundNextLine().then((line) => {
-        if (!this.live) return;
-        if (line === null) return;                       // he has finished: the test presses End
-        this.live = false;
-        heardSince = false;
-        this.onresult && this.onresult({ results: [[{ transcript: line }]] });
-        this.onend && this.onend();
-      });
-    }
-    // As in a browser, the end of an aborted listen is reported a moment later.
-    abort() { if (!this.live) return; this.live = false; setTimeout(() => { this.onerror && this.onerror({ error: "aborted" }); this.onend && this.onend(); }, 0); }
-    stop() { this.abort(); }
-  }
-  window.SpeechRecognition = FakeRecognition;
-  window.webkitSpeechRecognition = FakeRecognition;
+  let words = "";
+  window.vad = { MicVAD: { async new(options) {
+    let live = false;
+    return {
+      async start() {
+        live = true;
+        if (!heardSince) return;
+        window.__roundNextLine().then((line) => {
+          if (!live) return;
+          if (line === null) return;                     // he has finished: the test presses End
+          live = false;
+          heardSince = false;
+          words = line;
+          options.onSpeechStart();
+          options.onSpeechEnd(new Float32Array(1600));
+        });
+      },
+      async pause() { live = false; },
+    };
+  } } };
+  // The site's hearing of that piece: his words, and that he has finished.
+  const realFetch = window.fetch.bind(window);
+  window.fetch = (url, init) => String(url).includes("/api/listen")
+    ? Promise.resolve(new Response(JSON.stringify({ text: words, complete: true }), { status: 200 }))
+    : realFetch(url, init);
   if (!window.SpeechSynthesisUtterance) window.SpeechSynthesisUtterance = class { constructor(t) { this.text = t; } };
   const synth = {
     speak(u) { if ((u.text || "").trim()) heardSince = true; setTimeout(() => { u.onstart && u.onstart(); window.__roundSpoke(u.text || ""); u.onend && u.onend(); }, 0); },
@@ -377,6 +394,21 @@ function commit() {
   return out.status === 0 ? out.stdout.trim() : "";
 }
 
+// What a turn came to. A turn that began is answered as a stream of events, and the one that ends
+// it carries the reply whole with its status; a turn refused before it began is plain JSON.
+async function turnBody(res) {
+  const text = await res.text().catch(() => "");
+  if (!(res.headers()["content-type"] ?? "").startsWith("text/event-stream")) {
+    try { return JSON.parse(text); } catch { return {}; }
+  }
+  for (const event of text.split("\n\n").reverse()) {
+    if (!event.startsWith("data: ")) continue;
+    const body = JSON.parse(event.slice(6));
+    if (body.end) return body.end;
+  }
+  return { status: 0, error: "The reply broke off before its end." };
+}
+
 async function api(method, path, token, body) {
   const res = await fetch(BASE + path, {
     method,
@@ -392,8 +424,27 @@ function startServer(a) {
   const keep = (d) => { log = (log + d).slice(-4000); };
   p.stdout.on("data", keep);
   p.stderr.on("data", keep);
+  p.stdout.on("data", timings());
   p.log = () => log;
   return p;
+}
+
+// The site logs one JSON line a turn (src/index.ts). Its thinking setting and timings go into the
+// report; nothing that was said is in that line.
+function timings() {
+  let rest = "";
+  return (d) => {
+    const lines = (rest + d).split("\n");
+    rest = lines.pop();
+    for (const line of lines) {
+      const at = line.indexOf('{"event":"turn');
+      if (at < 0) continue;
+      try {
+        const t = JSON.parse(line.slice(at));
+        report.timing.push({ route: t.route, thinking: t.thinking, first_word_ms: t.first_word_ms, ms: t.ms, cost_usd: t.cost_usd });
+      } catch { /* a line cut short; that turn's timing is left out */ }
+    }
+  };
 }
 
 function stopServer(p) {
@@ -464,6 +515,11 @@ function finish() {
     "",
   );
   if (report.graded.length) lines.push("**The grader**", "", ...report.graded.map((g) => `- ${mark(g.pass)} ${g.statement}<br>${g.why.replace(/\n/g, " ")}`), "");
+  if (report.timing.length) {
+    const thinking = [...new Set(report.timing.map((t) => t.thinking))].join(", ");
+    const words = report.timing.map((t) => t.first_word_ms ?? "none").join(", ");
+    lines.push("**Timing**", "", `Coach thinking: ${thinking}. First word, each turn (ms): ${words}.`, "");
+  }
   if (report.afterwards?.length) lines.push("**The trainee, afterwards**", "", ...report.afterwards.map((a) => `- ${a.question}<br>${a.answer.replace(/\n/g, " ")}`), "");
   console.log(lines.join("\n"));
   process.exit(report.pass ? 0 : 1);

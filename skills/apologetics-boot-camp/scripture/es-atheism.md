@@ -1,0 +1,130 @@
+# La Escritura en español: atheism
+
+The Reina-Valera 1909's text of every verse that this group's own materials cite by number, for training in Spanish. Quote these words exactly. Each line gives the reference as the materials write it, then in Spanish.
+
+Written by `python3 measure/checks.py --scripture`. Don't change it by hand.
+
+- Genesis 1:1 (Génesis 1:1): En el principio crió Dios los cielos y la tierra.
+- Genesis 1:26 (Génesis 1:26): Y dijo Dios: Hagamos al hombre á nuestra imagen, conforme á nuestra semejanza; y señoree en los peces de la mar, y en las aves de los cielos, y en las bestias, y en toda la tierra, y en todo animal que anda arrastrando sobre la tierra.
+- Genesis 1:27 (Génesis 1:27): Y crió Dios al hombre á su imagen, á imagen de Dios lo crió; varón y hembra los crió.
+- Genesis 8:22 (Génesis 8:22): Todavía serán todos los tiempos de la tierra; la sementera y la siega, y el frío y calor, verano é invierno, y día y noche, no cesarán.
+- Genesis 9:6 (Génesis 9:6): El que derramare sangre del hombre, por el hombre su sangre será derramada; porque á imagen de Dios es hecho el hombre.
+- Genesis 50:20 (Génesis 50:20): Vosotros pensasteis mal sobre mí, mas Dios lo encaminó á bien, para hacer lo que vemos hoy, para mantener en vida á mucho pueblo.
+- Exodus 3:14 (Éxodo 3:14): Y respondió Dios á Moisés: YO SOY EL QUE SOY. Y dijo: Así dirás á los hijos de Israel: YO SOY me ha enviado á vosotros.
+- Exodus 23:2 (Éxodo 23:2): No seguirás á los muchos para mal hacer; ni responderás en litigio inclinándote á los más para hacer agravios;
+- Leviticus 19:2 (Levítico 19:2): Habla á toda la congregación de los hijos de Israel, y diles: Santos seréis, porque santo soy yo Jehová vuestro Dios.
+- Judges 21:25 (Jueces 21:25): En estos días no había rey en Israel: cada uno hacía lo recto delante de sus ojos.
+- 1 Kings 18:21 (1 Reyes 18:21): Y acercándose Elías á todo el pueblo, dijo: ¿Hasta cuándo claudicaréis vosotros entre dos pensamientos? Si Jehová es Dios, seguidle; y si Baal, id en pos de él. Y el pueblo no respondió palabra.
+- Job 32:8 (Job 32:8): Ciertamente espíritu hay en el hombre, é inspiración del Omnipotente los hace que entiendan.
+- Psalms 14:1 (Salmos 14:1): Al Músico principal: Salmo de David. DIJO el necio en su corazón: No hay Dios. Corrompiéronse, hicieron obras abominables; no hay quien haga bien.
+- Psalms 19:1 (Salmos 19:1): Al Músico principal: Salmo de David. LOS cielos cuentan la gloria de Dios, y la expansión denuncia la obra de sus manos.
+- Psalms 19:2 (Salmos 19:2): El un día emite palabra al otro día, y la una noche á la otra noche declara sabiduría.
+- Psalms 19:3 (Salmos 19:3): No hay dicho, ni palabras, ni es oída su voz.
+- Psalms 19:4 (Salmos 19:4): Por toda la tierra salió su hilo, y al cabo del mundo sus palabras. En ellos puso tabernáculo para el sol.
+- Psalms 53:1 (Salmos 53:1): Al Músico principal: sobre Mahalath: Masquil de David. DIJO el necio en su corazón: No hay Dios. Corrompiéronse é hicieron abominable maldad: no hay quien haga bien.
+- Psalms 90:2 (Salmos 90:2): Antes que naciesen los montes, y formases la tierra y el mundo, y desde el siglo y hasta el siglo, tú eres Dios.
+- Psalms 111:10 (Salmos 111:10): El principio de la sabiduría es el temor de Jehová: buen entendimiento tienen cuantos ponen aquéllos por obra: su loor permanece para siempre.
+- Psalms 139:14 (Salmos 139:14): Te alabaré; porque formidables, maravillosas son tus obras: estoy maravillado, y mi alma lo conoce mucho.
+- Proverbs 2:6 (Proverbios 2:6): Porque Jehová da la sabiduría, y de su boca viene el conocimiento y la inteligencia.
+- Ecclesiastes 7:20 (Eclesiastés 7:20): Ciertamente no hay hombre justo en la tierra, que haga bien y nunca peque.
+- Isaiah 5:20 (Isaías 5:20): ¡Ay de los que á lo malo dicen bueno, y á lo bueno malo; que hacen de la luz tinieblas, y de las tinieblas luz; que ponen lo amargo por dulce, y lo dulce por amargo!
+- Isaiah 45:5 (Isaías 45:5): Yo Jehová, y ninguno más hay: no hay Dios fuera de mí. Yo te ceñiré, aunque tú no me conociste;
+- Isaiah 46:9 (Isaías 46:9): Acordaos de las cosas pasadas desde el siglo; porque yo soy Dios, y no hay más Dios, y nada hay á mí semejante;
+- Isaiah 46:10 (Isaías 46:10): Que anuncio lo por venir desde el principio, y desde antiguo lo que aun no era hecho; que digo: Mi consejo permanecerá, y haré todo lo que quisiere;
+- Isaiah 55:11 (Isaías 55:11): Así será mi palabra que sale de mi boca: no volverá á mí vacía, antes hará lo que yo quiero, y será prosperada en aquello para que la envié.
+- Jeremiah 33:25 (Jeremías 33:25): Así ha dicho Jehová: Si no permaneciere mi concierto con el día y la noche, si yo no he puesto las leyes del cielo y la tierra,
+- Ezekiel 33:11 (Ezequiel 33:11): Diles: Vivo yo, dice el Señor Jehová, que no quiero la muerte del impío, sino que se torne el impío de su camino, y que viva. Volveos, volveos de vuestros malos caminos: ¿y por qué moriréis, oh casa de Israel?
+- Micah 6:8 (Miqueas 6:8): Oh hombre, él te ha declarado qué sea lo bueno, y qué pida de ti Jehová: solamente hacer juicio, y amar misericordia, y humillarte para andar con tu Dios.
+- Malachi 3:6 (Malaquías 3:6): Porque yo Jehová, no me mudo; y así vosotros, hijos de Jacob, no habéis sido consumidos.
+- Matthew 5:22 (San Mateo 5:22): Mas yo os digo, que cualquiera que se enojare locamente con su hermano, será culpado del juicio; y cualquiera que dijere á su hermano, Raca, será culpado del concejo; y cualquiera que dijere, Fatuo, será culpado del infierno del fuego.
+- Matthew 5:28 (San Mateo 5:28): Mas yo os digo, que cualquiera que mira á una mujer para codiciarla, ya adulteró con ella en su corazón.
+- Matthew 6:8 (San Mateo 6:8): No os hagáis, pues, semejantes á ellos; porque vuestro Padre sabe de qué cosas tenéis necesidad, antes que vosotros le pidáis.
+- Matthew 11:28 (San Mateo 11:28): Venid á mí todos los que estáis trabajados y cargados, que yo os haré descansar.
+- Matthew 12:30 (San Mateo 12:30): El que no es conmigo, contra mí es; y el que conmigo no recoge, derrama.
+- Matthew 12:39 (San Mateo 12:39): Y él respondió, y les dijo: La generación mala y adulterina demanda señal; mas señal no le será dada, sino la señal de Jonás profeta.
+- Matthew 18:6 (San Mateo 18:6): Y cualquiera que escandalizare á alguno de estos pequeños que creen en mí, mejor le fuera que se le colgase al cuello una piedra de molino de asno, y que se le anegase en el profundo de la mar.
+- Matthew 21:22 (San Mateo 21:22): Y todo lo que pidiereis en oración, creyendo, lo recibiréis.
+- Matthew 25:41 (San Mateo 25:41): Entonces dirá también á los que estarán á la izquierda: Apartaos de mí, malditos, al fuego eterno preparado para el diablo y para sus ángeles:
+- Mark 10:18 (Marcos 10:18): Y Jesús le dijo: ¿Por qué me dices bueno? Ninguno hay bueno, sino sólo uno, Dios.
+- Luke 16:31 (San Lucas 16:31): Mas Abraham le dijo: Si no oyen á Moisés y á los profetas, tampoco se persuadirán, si alguno se levantare de los muertos.
+- Luke 22:42 (San Lucas 22:42): Diciendo: Padre, si quieres, pasa este vaso de mí; empero no se haga mi voluntad, sino la tuya.
+- Luke 24:27 (San Lucas 24:27): Y comenzando desde Moisés, y de todos los profetas, declarábales en todas las Escrituras lo que de él decían.
+- Luke 24:44 (San Lucas 24:44): Y él les dijo: Estas son las palabras que os hablé, estando aún con vosotros: que era necesario que se cumpliesen todas las cosas que están escritas de mí en la ley de Moisés, y en los profetas, y en los salmos.
+- John 1:1 (Juan 1:1): En el principio era el Verbo, y el Verbo era con Dios, y el Verbo era Dios.
+- John 1:2 (Juan 1:2): Este era en el principio con Dios.
+- John 1:3 (Juan 1:3): Todas las cosas por él fueron hechas; y sin él nada de lo que es hecho, fué hecho.
+- John 1:4 (Juan 1:4): En él estaba la vida, y la vida era la luz de los hombres.
+- John 1:5 (Juan 1:5): Y la luz en las tinieblas resplandece; mas las tinieblas no la comprendieron.
+- John 1:6 (Juan 1:6): Fué un hombre enviado de Dios, el cual se llamaba Juan.
+- John 1:7 (Juan 1:7): Este vino por testimonio, para que diese testimonio de la luz, para que todos creyesen por él.
+- John 1:8 (Juan 1:8): No era él la luz, sino para que diese testimonio de la luz.
+- John 1:9 (Juan 1:9): Aquél era la luz verdadera, que alumbra á todo hombre que viene á este mundo.
+- John 1:10 (Juan 1:10): En el mundo estaba, y el mundo fué hecho por él; y el mundo no le conoció.
+- John 1:11 (Juan 1:11): A lo suyo vino, y los suyos no le recibieron.
+- John 1:12 (Juan 1:12): Mas á todos los que le recibieron, dióles potestad de ser hechos hijos de Dios, á los que creen en su nombre:
+- John 1:13 (Juan 1:13): Los cuales no son engendrados de sangre, ni de voluntad de carne, ni de voluntad de varón, mas de Dios.
+- John 1:14 (Juan 1:14): Y aquel Verbo fué hecho carne, y habitó entre nosotros (y vimos su gloria, gloria como del unigénito del Padre), lleno de gracia y de verdad.
+- John 7:17 (Juan 7:17): El que quisiere hacer su voluntad, conocerá de la doctrina si viene de Dios, ó si yo hablo de mí mismo.
+- John 10:17 (Juan 10:17): Por eso me ama el Padre, porque yo pongo mi vida, para volverla á tomar.
+- John 10:18 (Juan 10:18): Nadie me la quita, mas yo la pongo de mí mismo. Tengo poder para ponerla, y tengo poder para volverla á tomar. Este mandamiento recibí de mi Padre.
+- John 10:27 (Juan 10:27): Mis ovejas oyen mi voz, y yo las conozco, y me siguen;
+- John 12:37 (Juan 12:37): Empero habiendo hecho delante de ellos tantas señales, no creían en él.
+- John 20:30 (Juan 20:30): Y también hizo Jesús muchas otras señales en presencia de sus discípulos, que no están escritas en este libro.
+- John 20:31 (Juan 20:31): Estas empero son escritas, para que creáis que Jesús es el Cristo, el Hijo de Dios; y para que creyendo, tengáis vida en su nombre.
+- Acts 2:23 (Hechos 2:23): A éste, entregado por determinado consejo y providencia de Dios, prendisteis y matasteis por manos de los inicuos, crucificándole;
+- Romans 1:22 (Romanos 1:22): Diciéndose ser sabios, se hicieron fatuos,
+- Romans 1:23 (Romanos 1:23): Y trocaron la gloria del Dios incorruptible en semejanza de imagen de hombre corruptible, y de aves, y de animales de cuatro pies, y de serpientes.
+- Romans 2:14 (Romanos 2:14): Porque los Gentiles que no tienen ley, naturalmente haciendo lo que es de la ley, los tales, aunque no tengan ley, ellos son ley á sí mismos:
+- Romans 2:15 (Romanos 2:15): Mostrando la obra de la ley escrita en sus corazones, dando testimonio juntamente sus conciencias, y acusándose y también excusándose sus pensamientos unos con otros;
+- Romans 3:10 (Romanos 3:10): Como está escrito: No hay justo, ni aun uno;
+- Romans 3:11 (Romanos 3:11): No hay quien entienda, no hay quien busque á Dios;
+- Romans 3:23 (Romanos 3:23): Por cuanto todos pecaron, y están destituídos de la gloria de Dios;
+- Romans 3:26 (Romanos 3:26): Con la mira de manifestar su justicia en este tiempo: para que él sea el justo, y el que justifica al que es de la fe de Jesús.
+- Romans 4:5 (Romanos 4:5): Mas al que no obra, pero cree en aquél que justifica al impío, la fe le es contada por justicia.
+- Romans 6:23 (Romanos 6:23): Porque la paga del pecado es muerte: mas la dádiva de Dios es vida eterna en Cristo Jesús Señor nuestro.
+- Romans 8:16 (Romanos 8:16): Porque el mismo Espíritu da testimonio á nuestro espíritu que somos hijos de Dios.
+- Romans 8:28 (Romanos 8:28): Y sabemos que á los que á Dios aman, todas las cosas les ayudan á bien, es á saber, á los que conforme al propósito son llamados.
+- Romans 12:13 (Romanos 12:13): Comunicando á las necesidades de los santos; siguiendo la hospitalidad.
+- Romans 12:15 (Romanos 12:15): Gozaos con los que se gozan: llorad con los que lloran.
+- Romans 14:11 (Romanos 14:11): Porque escrito está: Vivo yo, dice el Señor, que á mí se doblará toda rodilla, y toda lengua confesará á Dios.
+- 1 Corinthians 2:14 (1 Corintios 2:14): Mas el hombre animal no percibe las cosas que son del Espíritu de Dios, porque le son locura: y no las puede entender, porque se han de examinar espiritualmente.
+- 1 Corinthians 15:5 (1 Corintios 15:5): Y que apareció á Cefas, y después á los doce.
+- 1 Corinthians 15:6 (1 Corintios 15:6): Después apareció á más de quinientos hermanos juntos; de los cuales muchos viven aún, y otros son muertos.
+- 1 Corinthians 15:7 (1 Corintios 15:7): Después apareció á Jacobo; después á todos los apóstoles.
+- 1 Corinthians 15:8 (1 Corintios 15:8): Y el postrero de todos, como á un abortivo, me apareció á mí.
+- 2 Corinthians 1:18 (2 Corintios 1:18): Antes, Dios fiel sabe que nuestra palabra para con vosotros no es Sí y No.
+- 2 Corinthians 5:19 (2 Corintios 5:19): Porque ciertamente Dios estaba en Cristo reconciliando el mundo á sí, no imputándole sus pecados, y puso en nosotros la palabra de la reconciliación.
+- 2 Corinthians 5:21 (2 Corintios 5:21): Al que no conoció pecado, hizo pecado por nosotros, para que nosotros fuésemos hechos justicia de Dios en él.
+- 2 Corinthians 12:8 (2 Corintios 12:8): Por lo cual tres veces he rogado al Señor, que se quite de mí.
+- 2 Corinthians 12:9 (2 Corintios 12:9): Y me ha dicho: Bástate mi gracia; porque mi potencia en la flaqueza se perfecciona. Por tanto, de buena gana me gloriaré más bien en mis flaquezas, porque habite en mí la potencia de Cristo.
+- Colossians 1:16 (Colosenses 1:16): Porque por él fueron criadas todas las cosas que están en los cielos, y que están en la tierra, visibles é invisibles; sean tronos, sean dominios, sean principados, sean potestades; todo fué criado por él y para él.
+- Colossians 1:17 (Colosenses 1:17): Y él es antes de todas las cosas, y por él todas las cosas subsisten:
+- Colossians 3:10 (Colosenses 3:10): Y revestídoos del nuevo, el cual por el conocimiento es renovado conforme á la imagen del que lo crió;
+- Colossians 4:3 (Colosenses 4:3): Orando también juntamente por nosotros, que el Señor nos abra la puerta de la palabra, para hablar el misterio de Cristo, por el cual aun estoy preso,
+- Colossians 4:4 (Colosenses 4:4): Para que lo manifieste como me conviene hablar.
+- 2 Timothy 1:12 (2 Timoteo 1:12): Por lo cual asimismo padezco esto: mas no me avergüenzo; porque yo sé á quien he creído, y estoy cierto que es poderoso para guardar mi depósito para aquel día.
+- 2 Timothy 2:13 (2 Timoteo 2:13): Si fuéremos infieles, él permanece fiel: no se puede negar á sí mismo.
+- Titus 1:2 (Tito 1:2): Para la esperanza de la vida eterna, la cual Dios, que no puede mentir, prometió antes de los tiempos de los siglos,
+- Hebrews 1:3 (Hebreos 1:3): El cual siendo el resplandor de su gloria, y la misma imagen de su sustancia, y sustentando todas las cosas con la palabra de su potencia, habiendo hecho la purgación de nuestros pecados por sí mismo, se sentó á la diestra de la Majestad en las alturas,
+- Hebrews 4:15 (Hebreos 4:15): Porque no tenemos un Pontífice que no se pueda compadecer de nuestras flaquezas; mas tentado en todo según nuestra semejanza, pero sin pecado.
+- Hebrews 6:13 (Hebreos 6:13): Porque prometiendo Dios á Abraham, no pudiendo jurar por otro mayor, juró por sí mismo,
+- Hebrews 6:18 (Hebreos 6:18): Para que por dos cosas inmutables, en las cuales es imposible que Dios mienta, tengamos un fortísimo consuelo, los que nos acogemos á trabarnos de la esperanza propuesta:
+- Hebrews 9:27 (Hebreos 9:27): Y de la manera que está establecido á los hombres que mueran una vez, y después el juicio;
+- Hebrews 11:1 (Hebreos 11:1): ES pues la fe la sustancia de las cosas que se esperan, la demostración de las cosas que no se ven.
+- Hebrews 11:2 (Hebreos 11:2): Porque por ella alcanzaron testimonio los antiguos.
+- Hebrews 11:3 (Hebreos 11:3): Por la fe entendemos haber sido compuestos los siglos por la palabra de Dios, siendo hecho lo que se ve, de lo que no se veía.
+- Hebrews 11:6 (Hebreos 11:6): Empero sin fe es imposible agradar á Dios; porque es menester que el que á Dios se allega, crea que le hay, y que es galardonador de los que le buscan.
+- James 1:17 (Santiago 1:17): Toda buena dádiva y todo don perfecto es de lo alto, que desciende del Padre de las luces, en el cual no hay mudanza, ni sombra de variación.
+- James 2:10 (Santiago 2:10): Porque cualquiera que hubiere guardado toda la ley, y ofendiere en un punto, es hecho culpado de todos.
+- James 3:9 (Santiago 3:9): Con ella bendecimos al Dios y Padre, y con ella maldecimos á los hombres, los cuales son hechos á la semejanza de Dios.
+- James 3:10 (Santiago 3:10): De una misma boca proceden bendición y maldición. Hermanos míos, no conviene que estas cosas sean así hechas.
+- James 4:3 (Santiago 4:3): Pedís, y no recibís, porque pedís mal, para gastar en vuestros deleites.
+- 1 Peter 1:15 (1 Pedro 1:15): Sino como aquel que os ha llamado es santo, sed también vosotros santos en toda conversación:
+- 1 Peter 1:16 (1 Pedro 1:16): Porque escrito está: Sed santos, porque yo soy santo.
+- 1 Peter 3:16 (1 Pedro 3:16): Teniendo buena conciencia, para que en lo que murmuran de vosotros como de malhechores, sean confundidos los que blasfeman vuestra buena conversación en Cristo.
+- 2 Peter 1:19 (2 Pedro 1:19): Tenemos también la palabra profética más permanente, á la cual hacéis bien de estar atentos como á una antorcha que alumbra en lugar oscuro hasta que el día esclarezca, y el lucero de la mañana salga en vuestros corazones:
+- 2 Peter 1:20 (2 Pedro 1:20): Entendiendo primero esto, que ninguna profecía de la Escritura es de particular interpretación;
+- 2 Peter 1:21 (2 Pedro 1:21): Porque la profecía no fué en los tiempos pasados traída por voluntad humana, sino los santos hombres de Dios hablaron siendo inspirados del Espíritu Santo.
+- 1 John 5:14 (1 Juan 5:14): Y esta es la confianza que tenemos en él, que si demandáremos alguna cosa conforme á su voluntad, él nos oye.
+- Revelation 1:8 (Apocalipsis 1:8): Yo soy el Alpha y la Omega, principio y fin, dice el Señor, que es y que era y que ha de venir, el Todopoderoso.
+- Revelation 21:4 (Apocalipsis 21:4): Y limpiará Dios toda lágrima de los ojos de ellos; y la muerte no será más; y no habrá más llanto, ni clamor, ni dolor: porque las primeras cosas son pasadas.
