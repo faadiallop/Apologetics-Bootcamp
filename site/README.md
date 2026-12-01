@@ -138,6 +138,7 @@ The Worker's logs are kept by Cloudflare (`observability` in `wrangler.jsonc`). 
 - `cd rounds; node speaking.mjs` (the page's speaking of a streamed reply in a real browser, with a stand-in for its voice: the first sentence is spoken while the rest is arriving, and a reply cut short or broken off ends rightly; free)
 - `cd rounds; node listening.mjs` (the page's listening in a real browser, with stand-ins for its voice detector and the site's hearing: an answer said with pauses is sent whole, one his voice has finished is sent at once, and a piece said while another is being heard is not dropped; free)
 - `cd rounds; node picking-up.mjs` (picking a session up again, in a real browser with a stand-in for the site: a session the site still has is picked up with its last words, and one it no longer has is not spoken from; free)
+- `cd rounds; node sheets.mjs` (the sign-in and group sheets in a real browser at four screen sizes: only one sheet is ever to be seen, and the one that is away shows no edge under it; free)
 - `cd rounds; node voices.mjs` (the voice the coach speaks with, chosen from stand-in voice lists of Edge, Chrome, a Mac, an iPhone and Android; free)
 
 ## Train on it as a trainee would
