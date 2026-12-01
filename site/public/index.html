@@ -262,7 +262,7 @@ function setMode(next) {
   mode = next;
   // When training ends the screen may sleep again.
   if (next === "idle" && wakeLock) { wakeLock.release().catch(() => {}); wakeLock = null; }
-  if (next === "idle") { whenMicOn = null; micOn = true; closeStreamMic(); }
+  if (next === "idle") { whenMicOn = null; micOn = true; closeStreamMic(); dropEarlyStream(); }
   document.body.classList.toggle("waiting", next === "waiting");
   $("bar").hidden = next === "idle";
   if (next === "idle") $("low").hidden = true;
@@ -367,6 +367,7 @@ function speaker() {
     idle = false;
     if (!started) { started = true; setMode("speaking"); }
     const part = parts[next++];
+    if (ended && next === parts.length) lastWordsBegun();
     const u = (current = new SpeechSynthesisUtterance(part));
     if (voice) u.voice = voice;
     u.lang = voice ? voice.lang : "en-US";
@@ -426,6 +427,8 @@ function speaker() {
       queue(buffer);
       ended = true;
       if (idle) speakNext();
+      // The piece he is saying now was the last.
+      else if (next === parts.length) lastWordsBegun();
     },
   };
 }
@@ -606,48 +609,68 @@ function closeStreamMic() {
   if (streamAudio) { streamAudio.close().catch(() => {}); streamAudio = null; }
 }
 
+// A socket to the site's hearing. It says who he is as soon as it opens, so that the site connects its
+// speech model at once; what comes back before anyone listens is kept for whoever listens.
+function openStream() {
+  const s = { ws: new WebSocket((location.protocol === "https:" ? "wss://" : "ws://") + location.host + "/api/listen-stream"), kept: [], to: null, gone: false };
+  s.ws.binaryType = "arraybuffer";
+  const hand = (event) => (s.to ? s.to(event) : s.kept.push(event));
+  s.ws.onopen = () => { s.ws.send(JSON.stringify({ token, session_id: session || "" })); hand({ type: "open" }); };
+  s.ws.onmessage = (e) => { let m = {}; try { m = JSON.parse(e.data); } catch {} if (m.type === "lost") s.gone = true; hand(m); };
+  s.ws.onclose = () => { s.gone = true; hand({ type: "closed" }); };
+  return s;
+}
+// Connecting to the speech model can take a few seconds. So the socket for his next answer is opened
+// while the coach says his last piece, and the model is ready when he begins. No voice is sent
+// before the coach listens; the site keeps the model connected until then (src/stream.ts, KEEP_MS).
+let earlyStream = null;
+function lastWordsBegun() {
+  if (hearingMode === "flux" && micOn && token && !earlyStream && mode !== "idle") earlyStream = openStream();
+}
+function dropEarlyStream() {
+  if (earlyStream) { try { earlyStream.ws.close(); } catch {} earlyStream = null; }
+}
+
 // His next answer, as the site heard it from the stream; null when the training stopped first.
 function listenStreamed() {
   return new Promise((resolve, reject) => {
-    let over = false, ws = null, quiet = 0;
+    let over = false, stream = null, quiet = 0;
     const early = [];   // his voice from before the socket opened
     const stop = () => {
       over = true;
       clearTimeout(quiet);
       streaming = stopListening = null;
-      try { if (ws) ws.close(); } catch {}
+      try { if (stream) stream.ws.close(); } catch {}
     };
     const done = (words) => { if (!over) { stop(); resolve(words); } };
     const fail = (error) => { if (!over) { stop(); reject(error); } };
     // While listening is paused, the coach waits for the trainee to resume it; what was half heard is dropped.
     const paused = () => { stop(); setMode("waiting"); whenMicOn = () => listenStreamed().then(resolve, reject); };
-    if (!micOn) return paused();
+    if (!micOn) { dropEarlyStream(); return paused(); }
     setMode("listening");
     stopListening = (pause) => (pause ? paused() : done(null));
     quiet = setTimeout(paused, QUIET_MS);
-    ws = new WebSocket((location.protocol === "https:" ? "wss://" : "ws://") + location.host + "/api/listen-stream");
-    ws.binaryType = "arraybuffer";
+    // The socket opened while the coach spoke, unless it has been lost since; then a new one.
+    stream = earlyStream && !earlyStream.gone ? earlyStream : openStream();
+    if (earlyStream !== stream) dropEarlyStream();
+    earlyStream = null;
+    const ws = stream.ws;
     streaming = {
       send(chunk) {
         if (ws.readyState === WebSocket.OPEN) ws.send(chunk);
         else if (ws.readyState === WebSocket.CONNECTING && early.length < 125) early.push(chunk);
       },
     };
-    ws.onopen = () => {
-      ws.send(JSON.stringify({ token, session_id: session || "" }));
-      early.splice(0).forEach((chunk) => ws.send(chunk));
-    };
-    ws.onmessage = (e) => {
-      let m = {};
-      try { m = JSON.parse(e.data); } catch {}
+    stream.to = (m) => {
+      if (m.type === "open") early.splice(0).forEach((chunk) => ws.send(chunk));
       if (m.type === "speech") clearTimeout(quiet);
       if (m.type === "heard") done(m.text);
       if (m.type === "quiet") { if (!over) paused(); }
       // The site would not listen: the same reasons, and the same words, as when it will not answer.
       if (m.type === "refused") fail(Object.assign(new Error(m.error || "refused"), { reason: m.reason }));
-      if (m.type === "lost") fail(Object.assign(new Error("unheard"), { reason: "unheard" }));
+      if (m.type === "lost" || m.type === "closed") fail(Object.assign(new Error("unheard"), { reason: "unheard" }));
     };
-    ws.onclose = () => fail(Object.assign(new Error("unheard"), { reason: "unheard" }));
+    stream.kept.splice(0).forEach(stream.to);
     openStreamMic().catch((error) => fail(new Error(error && (error.name === "NotAllowedError" || error.name === "SecurityError") ? "not-allowed" : "audio-capture")));
   });
 }
@@ -729,7 +752,9 @@ async function hear(res) {
         if (!event.startsWith("data: ")) continue;
         const body = JSON.parse(event.slice(6));
         if (body.say) voice.add(body.say);
-        if (body.end) end = body.end;
+        // Known before the last words are spoken, so that the socket opened for his answer while they
+        // are said (lastWordsBegun) is counted to this session.
+        if (body.end) { end = body.end; if (end.status === 200 && end.session_id) session = end.session_id; }
       }
     }
   } catch {

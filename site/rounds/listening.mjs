@@ -168,6 +168,54 @@ for (const sc of scenarios) {
   console.log(`${ok ? "PASS" : "FAIL"}  M. A piece the site fails to hear: he is asked again, and then heard  ${JSON.stringify(got)}`);
   await page.close();
 }
+// Streamed hearing (HEARING = "flux"): the socket for his answer is opened while the coach says his
+// last piece, so that the site's speech model is connected when he begins; no voice is sent before
+// the coach listens. A stand-in socket answers once it has his voice; a stand-in voice takes 1.5 s
+// a piece. With `loseFirst`, the early socket is lost before he is listened to, and a new one is used.
+const streamed = (loseFirst) => `(() => {
+  window.__ws = []; let t0 = performance.now(); const t = () => Math.round(performance.now() - t0);
+  Object.defineProperty(window, "speechSynthesis", { configurable: true, value: {
+    speak(u) { setTimeout(() => u.onend && u.onend(), 1500); }, cancel() {}, getVoices() { return []; } } });
+  window.WebSocket = class {
+    static CONNECTING = 0; static OPEN = 1;
+    constructor() {
+      this.n = window.__ws.length; this.readyState = 0; this.voice = 0;
+      window.__ws.push({ opened: t(), hello: null, firstVoice: null });
+      setTimeout(() => { this.readyState = 1; this.onopen && this.onopen(); }, 200);
+    }
+    send(data) {
+      const rec = window.__ws[this.n];
+      if (typeof data === "string") { rec.hello = t(); if (${Boolean(loseFirst)} && this.n === 0) setTimeout(() => this.close(), 300); return; }
+      if (rec.firstVoice === null) rec.firstVoice = t();
+      if (++this.voice === 10) setTimeout(() => this.onmessage && this.onmessage({ data: JSON.stringify({ type: "heard", text: "Bowing down and serving" }) }), 100);
+    }
+    close() { if (this.readyState === 3) return; this.readyState = 3; this.onclose && this.onclose(); }
+  };
+})();`;
+for (const [name, loseFirst] of [["N. Streamed: opened during the coach's last piece, no voice before listening", false], ["O. Streamed: an early socket lost before listening is replaced", true]]) {
+  const page = await browser.newPage();
+  page.on("pageerror", (e) => console.log("  pageerror:", e.message));
+  await withoutCdn(page);
+  await page.addInitScript(streamed(loseFirst));
+  await page.goto(BASE);
+  const got = await page.evaluate(async () => {
+    hearingMode = "flux"; token = "code";
+    // The microphone: 80 ms pieces, passed on only while the coach listens, as the real capture does.
+    openStreamMic = () => { setInterval(() => streaming && streaming.send(new ArrayBuffer(2560)), 80); return Promise.resolve(); };
+    const t0 = performance.now();
+    await say("The first sentence. The last sentence.");
+    const listened = Math.round(performance.now() - t0);
+    const words = await Promise.race([listenStreamed(), new Promise((r) => setTimeout(() => r("TIMEOUT"), 10000))]);
+    return { words, listened, sockets: window.__ws };
+  });
+  const s = got.sockets, used = s[s.length - 1];
+  const ok = got.words === "Bowing down and serving" && s[0].opened >= 1400 && s[0].opened < got.listened - 1000 && s[0].hello !== null
+    && s.every((x) => x.firstVoice === null || x.firstVoice >= got.listened) && used.firstVoice !== null
+    && s.length === (loseFirst ? 2 : 1);
+  if (!ok) failed++;
+  console.log(`${ok ? "PASS" : "FAIL"}  ${name}  ${JSON.stringify(got)}`);
+  await page.close();
+}
 await browser.close();
 server.close();
 console.log(failed ? `\n${failed} failed` : "\nall passed");

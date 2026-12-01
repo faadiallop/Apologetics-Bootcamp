@@ -109,6 +109,27 @@ describe("streamed hearing", () => {
     expect(page.closed).toBe(true);
   });
 
+  it("keeps the model connected while the coach finishes speaking, and counts the silence that does it", async () => {
+    const { page, model, spent, timers } = setUp();
+    page.fire("message", JSON.stringify({ token: "code" }));   // opened early: no voice yet
+    await tick();
+    for (let i = 0; i < 3; i++) timers[3_000]();              // nine quiet seconds: 80 ms of silence after every three
+    expect(model.audio()).toBe(3 * 2560);
+    expect(model.closed).toBe(false);
+    page.fire("message", frame());                              // the coach listens, and his voice comes
+    expect(timers[3_000]).toBeUndefined();                      // from now the page streams without a break
+    page.close();
+    expect(spent).toEqual([{ bytes: 4 * 2560, decidedMs: null }]);
+  });
+
+  it("lets go of an early socket whose voice never comes", async () => {
+    const { page, model, timers } = setUp();
+    page.fire("message", JSON.stringify({ token: "code" }));
+    await tick();
+    timers[30_000]();
+    expect(page.closed && model.closed).toBe(true);
+  });
+
   it("closes a socket that never says who it is", () => {
     const { page, timers } = setUp();
     timers[10_000]();
