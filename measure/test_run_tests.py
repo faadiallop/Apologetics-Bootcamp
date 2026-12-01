@@ -93,6 +93,24 @@ class MissingRuns(unittest.TestCase):
                          [("t", None), ("u", "cap reached"), ("u", "cap reached")])
 
 
+class EveryTurn(unittest.TestCase):
+    def test_every_test_is_graded_on_the_every_turn_statements_after_its_own(self):
+        own = run_tests.statements("opens-for-a-beginner", "HEAD")
+        names = list(own)
+        shared = [n for n in names if n.startswith("every-turn-")]
+        self.assertEqual(shared, ["every-turn-01-no-labels-or-directions", "every-turn-02-no-instructions-read-out",
+                                  "every-turn-03-lines-fit-the-scene"])
+        self.assertEqual(names[-len(shared):], shared)
+        self.assertNotIn("---", own["every-turn-01-no-labels-or-directions"])
+
+    def test_they_are_kept_apart_from_each_tests_own_folder(self):
+        # Claude Code's runner grades what is in a test's graders/ three times each from the whole
+        # trace; the shared statements stay out of those folders so a release's measure keeps its cost.
+        for test in ("opens-for-a-beginner", "pauses-on-a-drilled-miss"):
+            graders = os.path.join(run_tests.coverage.ROOT, run_tests.coverage.EVALS, test, "graders")
+            self.assertFalse([f for f in os.listdir(graders) if f.startswith("every-turn")])
+
+
 class DryRun(unittest.TestCase):
     def estimate(self, plan, cap, rows):
         with tempfile.TemporaryDirectory() as tmp:
