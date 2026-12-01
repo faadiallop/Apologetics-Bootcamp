@@ -125,6 +125,14 @@ export const CROSSED_EARLY =
   "counts: name it as any other miss, by the member's line he passed over and a wording that asks for the " +
   "member's reasons.";
 
+/** The member's last line in the round in progress, or null when he has not spoken yet. */
+function lastMemberLine(session: Session): string | null {
+  for (let i = session.lines.length - 1; i > (session.roundStart ?? -1); i--) {
+    if (session.lines[i].speaker === "member") return session.lines[i].text;
+  }
+  return null;
+}
+
 export async function takeTurn(
   session: Session,
   text: string,
@@ -136,7 +144,7 @@ export async function takeTurn(
 
   if (session.roundStart === null) return coachSpeaks(session, models, card);
 
-  const route = parseRoute(await models.router(roundTranscript(session), card));
+  let route = parseRoute(await models.router(roundTranscript(session), card));
 
   if (route.route === "hint") {
     trainee.text += note(
@@ -144,6 +152,18 @@ export async function takeTurn(
         "Give only the hint, as the skill's rules for hints direct, and send him back in. The round goes on.",
     );
     return { ...(await coachSpeaks(session, models, card)), route };
+  }
+
+  // He lost his place and asked to hear the member again. The site says the member's last line
+  // again, word for word: asked for a question he never asked, the member made one up from the
+  // trainee's side of the talk.
+  if (route.route === "repeat") {
+    const last = lastMemberLine(session);
+    if (last !== null) {
+      session.lines.push({ speaker: "member", text: last });
+      return { reply: last, route };
+    }
+    route = { route: "member", note: route.note };
   }
 
   const line = await memberSpeaks(session, models, route);

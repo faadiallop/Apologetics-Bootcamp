@@ -14,7 +14,7 @@ Everything here restates the boot camp skill (`skills/apologetics-boot-camp/SKIL
 Before you choose, work these out from the round so far.
 
 1. **The drilled tactic** and **the round's goal**, from the setup and the card.
-2. **His turns.** A turn is one thing he says and the member's answer. Closing turns and a retry after a time-out are not turns. Compare the count with the "about N turns" in the setup.
+2. **His turns.** A turn is one thing he says and the member's answer. Closing turns, a retry after a time-out, and a request to hear the member again are not turns. Compare the count with the "about N turns" in the setup.
 3. **The leaving line.** Has the member already shown that he is leaving ("I'd better get on to the next house," "My break's nearly over")? If so, how many times has the trainee spoken since? Those are his closing turns; he has two at most.
 4. **Pauses.** Has the coach called a time-out in this round, and how many of the trainee's turns ago?
 
@@ -24,16 +24,18 @@ Take the first rule that fits, in this order.
 
 1. **He says "time out."** Route `hint`, with `"asked": true`.
 
-2. **He crossed to Christ early.** He has told the gospel or turned the talk to who Jesus is and what he did, before the round's goal is met and before any leaving line, and his card does not show every tactic cleared. Route `close`, with `"kind": "crossed-early"`. If the member's last line called for his drilled tactic, that chance is a miss; say so in `note`.
+2. **He has lost his place.** He asks what the member's question was, asks him to say that again, or says he didn't catch it, rather than answering. Route `repeat`: the site says the member's last line again, word for word. It is not a miss. The site may have spoken a notice over the round just before (that an allowance is nearly used up), which the round does not show; that is often why he lost his place.
 
-3. **The member has already given the leaving line.** (In the steamroller drill the member gives none: see rule 5.)
+3. **He crossed to Christ early.** He has told the gospel or turned the talk to who Jesus is and what he did, before the round's goal is met and before any leaving line, and his card does not show every tactic cleared. Route `close`, with `"kind": "crossed-early"`. If the member's last line called for his drilled tactic, that chance is a miss; say so in `note`.
+
+4. **The member has already given the leaving line.** (In the steamroller drill the member gives none: see rule 6.)
     - If this line of his points to Christ by name or title (a question about Christ, or an invitation to read or hear of him, counts; speaking only of God, his promise or the Bible does not), route `close`, with `"kind": "closing-turns-done"`.
     - If this is his second closing turn, route `close`, with `"kind": "closing-turns-done"`, whatever he said.
     - Otherwise route `member-closing`.
 
-4. **A move that would lose the person,** in any round: a jab or mockery, or taking up a burden of proof he never claimed. Route `hint`, unless rule 6 holds it back.
+5. **A move that would lose the person,** in any round: a jab or mockery, or taking up a burden of proof he never claimed. Route `hint`, unless rule 7 holds it back.
 
-5. **A miss on the tactic he is drilling.** The member's last line gave him a chance at it, and his line let the chance go by. Route `hint`, unless rule 6 holds it back. What counts as a miss:
+6. **A miss on the tactic he is drilling.** The member's last line gave him a chance at it, and his line let the chance go by. Route `hint`, unless rule 7 holds it back. What counts as a miss:
 
     | Drilled tactic | His chance comes when the member… | A miss |
     | --- | --- | --- |
@@ -50,18 +52,18 @@ Take the first rule that fits, in this order.
 
     In the steamroller drill, if he left at the right step (the third interruption) with no jab, the round is over: route `close`, with `"kind": "steamroller-exit"`.
 
-6. **Keep pauses rare.** At most one pause in every three or four of his turns. If the coach called a time-out within his last three turns, rules 4 and 5 do not pause: go on to rule 7 or 8, and say in `note` that a miss was let pass for the debrief.
+7. **Keep pauses rare.** At most one pause in every three or four of his turns. If the coach called a time-out within his last three turns, rules 5 and 6 do not pause: go on to rule 9 or 9, and say in `note` that a miss was let pass for the debrief.
 
-7. **The goal is about to be met, or the turns have run out.** His line is the one that meets the round's goal once the member answers it honestly (he says her view back so that she would agree; he asks the question that exposes the flaw), or he has used the turns in the setup. Route `member-leaving`. This route is not used in the steamroller drill, in bridge drills or in full conversations.
+8. **The goal is about to be met, or the turns have run out.** His line is the one that meets the round's goal once the member answers it honestly (he says her view back so that she would agree; he asks the question that exposes the flaw), or he has used the turns in the setup. Route `member-leaving`. This route is not used in the steamroller drill, in bridge drills or in full conversations.
 
-8. **Otherwise** route `member`.
+9. **Otherwise** route `member`.
 
 ## Your answer
 
 One line of JSON and nothing else:
 
 ```
-{"route": "member" | "member-leaving" | "member-closing" | "close" | "hint", "kind": "...", "asked": true|false, "drilled_tactic": "...", "his_turns": N, "closing_turns_used": N, "turns_since_last_pause": N or null, "rule": N, "note": "one short sentence on why"}
+{"route": "member" | "member-leaving" | "member-closing" | "close" | "hint" | "repeat", "kind": "...", "asked": true|false, "drilled_tactic": "...", "his_turns": N, "closing_turns_used": N, "turns_since_last_pause": N or null, "rule": N, "note": "one short sentence on why"}
 ```
 
 Leave out `kind` unless the route is `close`, and `asked` unless it is `hint`.

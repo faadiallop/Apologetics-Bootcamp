@@ -13,7 +13,7 @@ export interface SessionState {
   roundStart: number | null;
 }
 
-export type RouteName = "member" | "member-leaving" | "member-closing" | "close" | "hint";
+export type RouteName = "member" | "member-leaving" | "member-closing" | "close" | "hint" | "repeat";
 
 export interface Route {
   route: RouteName;
@@ -22,7 +22,7 @@ export interface Route {
   note?: string;
 }
 
-const ROUTES: RouteName[] = ["member", "member-leaving", "member-closing", "close", "hint"];
+const ROUTES: RouteName[] = ["member", "member-leaving", "member-closing", "close", "hint", "repeat"];
 
 /**
  * Read the router's one line of JSON. If it can't be read, stay with the member:

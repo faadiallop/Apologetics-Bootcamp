@@ -38,6 +38,7 @@ describe("parseRoute", () => {
     }));
   it("reads it out of surrounding text", () =>
     expect(parseRoute('Here:\n{"route":"hint","asked":true}').asked).toBe(true));
+  it("reads a repeat", () => expect(parseRoute('{"route":"repeat"}').route).toBe("repeat"));
   it("stays with the member when the answer can't be read", () => {
     expect(parseRoute("no idea").route).toBe("member");
     expect(parseRoute('{"route":"dance"}').route).toBe("member");
@@ -177,6 +178,25 @@ describe("a session", () => {
     expect(calls[0].round).toContain("**Trainee:** How do you know it was changed?");
     expect(calls[0].round).not.toContain("Ready.");
     expect(session.roundStart).toBe(1);
+  });
+
+  // The owner's round of 30 November 2026: after the site's spoken warning he asked "What was
+  // your question?", and the member, sent that as an ordinary line, made one up from his side.
+  it("says the member's last line again, word for word, when he has lost his place", async () => {
+    const session = await inRound();
+    const last = "Nobody kept the original, so what's left is what the churches copied afterward.";
+    const before = fake({ router: ['{"route":"member"}'], member: [last] });
+    await takeTurn(session, "When was it changed?", before.models, null);
+    const { models, calls } = fake({ router: ['{"route":"repeat","note":"he lost his place"}'] });
+    const result = await takeTurn(session, "What was your question?", models, null);
+    expect(result.reply).toBe(last);
+    expect(result.route?.route).toBe("repeat");
+    expect(calls.map((c) => c.who)).toEqual(["router"]);
+    expect(session.lines.slice(-2)).toEqual([
+      { speaker: "trainee", text: "What was your question?" },
+      { speaker: "member", text: last },
+    ]);
+    expect(session.roundStart).not.toBeNull();
   });
 
   it("brings the coach back for a hint and keeps the round going", async () => {
