@@ -85,6 +85,10 @@ HARNESS = (
     "his card, end your reply with the whole new contents of training-log.md between the lines "
     "<training-log> and </training-log>; say nothing after them.")
 
+# Statements every conversation test is graded on, beside its own: what a trainee hears in any
+# spoken turn (no labels, directions or read-out instructions; member's lines that fit the scene).
+EVERY_TURN = "measure/every-turn"
+
 GRADER_SYSTEM = (
     "You grade one answer from a coach in a test of a training skill. You are given what the trainee "
     "asked, the files the coach was given, the coach's answer as it would be spoken, and the training log "
@@ -155,9 +159,13 @@ def coach_user(name, rev):
 
 
 def statements(name, rev):
-    base = f"{coverage.EVALS}/{name}/graders/"
-    paths = sorted(coverage.git("ls-tree", "-r", "--name-only", rev, base).split())
-    return {os.path.splitext(p[len(base):])[0]: strip_front(coverage.read(p, rev)) for p in paths}
+    """A test's own statements, then those every test is graded on (EVERY_TURN)."""
+    out = {}
+    for base, prefix in ((f"{coverage.EVALS}/{name}/graders/", ""), (EVERY_TURN + "/", "every-turn-")):
+        paths = sorted(coverage.git("ls-tree", "-r", "--name-only", rev, base).split())
+        out.update({prefix + os.path.splitext(p[len(base):])[0]: strip_front(coverage.read(p, rev))
+                    for p in paths if p.endswith(".md")})
+    return out
 
 
 def coach_parts(coach):
@@ -332,7 +340,20 @@ def plugin_with_rules(root, dest):
     for part in (".claude-plugin", "skills", coverage.EVALS):
         shutil.copytree(os.path.join(root, part), os.path.join(dest, part))
     shutil.copytree(coverage.rules()[1], os.path.join(dest, "skills", "thought-and-word-rules"))
+    add_every_turn(os.path.join(dest, coverage.EVALS))
     return dest
+
+
+def add_every_turn(evals):
+    """Put the statements every test is graded on into each test's graders/ under evals, from this
+    copy of the measure (in CI, the base branch's), named as statements() names them."""
+    src = os.path.join(coverage.ROOT, EVERY_TURN)
+    for test in os.listdir(evals):
+        graders = os.path.join(evals, test, "graders")
+        if os.path.isdir(graders):
+            for f in sorted(os.listdir(src)):
+                if f.endswith(".md"):
+                    shutil.copyfile(os.path.join(src, f), os.path.join(graders, "every-turn-" + f))
 
 
 def recorded_costs(path):

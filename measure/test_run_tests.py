@@ -93,6 +93,25 @@ class MissingRuns(unittest.TestCase):
                          [("t", None), ("u", "cap reached"), ("u", "cap reached")])
 
 
+class EveryTurn(unittest.TestCase):
+    def test_every_test_is_graded_on_the_every_turn_statements_after_its_own(self):
+        own = run_tests.statements("opens-for-a-beginner", "HEAD")
+        names = list(own)
+        shared = [n for n in names if n.startswith("every-turn-")]
+        self.assertEqual(shared, ["every-turn-01-no-labels-or-directions", "every-turn-02-no-instructions-read-out",
+                                  "every-turn-03-lines-fit-the-scene"])
+        self.assertEqual(names[-len(shared):], shared)
+        self.assertNotIn("---", own["every-turn-01-no-labels-or-directions"])
+
+    def test_the_claude_code_runner_gets_them_in_each_tests_graders(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            os.makedirs(os.path.join(tmp, "a", "graders"))
+            os.makedirs(os.path.join(tmp, "b", "graders"))
+            run_tests.add_every_turn(tmp)
+            for t in ("a", "b"):
+                self.assertIn("every-turn-01-no-labels-or-directions.md", os.listdir(os.path.join(tmp, t, "graders")))
+
+
 class DryRun(unittest.TestCase):
     def estimate(self, plan, cap, rows):
         with tempfile.TemporaryDirectory() as tmp:
