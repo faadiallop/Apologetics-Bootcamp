@@ -53,6 +53,10 @@ const MEMBER_SCHEMA = {
 };
 
 const cached = (text: string) => ({ type: "text" as const, text, cache_control: { type: "ephemeral" as const } });
+// Kept for an hour, not five minutes. The coach is often not called for more than five minutes, while
+// the member carries a practice conversation, and he then read the materials afresh at full price.
+// Writing them for an hour costs 2x the input price, not 1.25x, and is paid about once a session.
+const cachedForAnHour = (text: string) => ({ type: "text" as const, text, cache_control: { type: "ephemeral" as const, ttl: "1h" as const } });
 
 export function makeModels(apiKey: string, groupId: string, record: Record): Models {
   const client = new Anthropic({ apiKey });
@@ -85,10 +89,10 @@ export function makeModels(apiKey: string, groupId: string, record: Record): Mod
           model: COACH_MODEL,
           max_tokens: 4000,
           output_config: { effort: "low" },
-          // The conversation so far is cached as well, up to its last message, so each turn pays
-          // full price only for what is new. A long card at the head of a session is paid for once.
+          // The conversation so far is cached as well, for five minutes, up to its last message, so each
+          // turn pays full price only for what is new. (A one-hour entry must come before a five-minute one.) A long card at the head of a session is paid for once.
           cache_control: { type: "ephemeral" },
-          system: [cached(shared), cached(own)],
+          system: [cachedForAnHour(shared), cachedForAnHour(own)],
           tools: TOOLS,
           messages,
         });

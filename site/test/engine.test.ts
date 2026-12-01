@@ -293,6 +293,15 @@ describe("costMicros", () => {
     expect(
       costMicros("claude-sonnet-5-5", { input_tokens: 500, output_tokens: 300, cache_read_input_tokens: 45000 }),
     ).toBe(500 * 2 + 300 * 10 + 4500));
+  it("prices what the coach writes to the one-hour cache at twice the input price", () =>
+    expect(
+      costMicros("claude-sonnet-5-5", {
+        input_tokens: 0,
+        output_tokens: 0,
+        cache_creation_input_tokens: 61000,
+        cache_creation: { ephemeral_1h_input_tokens: 60000 },
+      }),
+    ).toBe(60000 * 4 + 1000 * 2.5));
   it("prices a member turn on the small model", () =>
     expect(costMicros("claude-haiku-5-5", { input_tokens: 20000, output_tokens: 100 })).toBe(2000 + 50));
   it("charges an unknown model at the dearest rate", () =>
