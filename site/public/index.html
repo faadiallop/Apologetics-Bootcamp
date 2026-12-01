@@ -262,7 +262,7 @@ function setMode(next) {
   mode = next;
   // When training ends the screen may sleep again.
   if (next === "idle" && wakeLock) { wakeLock.release().catch(() => {}); wakeLock = null; }
-  if (next === "idle") { whenMicOn = null; micOn = true; closeStreamMic(); }
+  if (next === "idle") { whenMicOn = null; micOn = true; dropAhead(); closeStreamMic(); }
   document.body.classList.toggle("waiting", next === "waiting");
   $("bar").hidden = next === "idle";
   if (next === "idle") $("low").hidden = true;
@@ -403,6 +403,8 @@ function speaker() {
     idle = false;
     if (!started) { started = true; setMode("speaking"); }
     const { text: part, member: his } = parts[next++];
+    // The reply's last piece is beginning: the coach will soon listen (see openAhead).
+    if (ended && next === parts.length) openAhead();
     const u = (current = new SpeechSynthesisUtterance(part));
     const v = his ? memberVoice : voice;
     if (v) u.voice = v;
@@ -640,11 +642,68 @@ function closeStreamMic() {
   if (streamAudio) { streamAudio.close().catch(() => {}); streamAudio = null; }
 }
 
+// Opens a socket to the site for one answer, saying who he is as soon as it opens. Audio sent
+// before then is kept and sent after, up to ten seconds of it.
+function streamSocket() {
+  const ws = new WebSocket((location.protocol === "https:" ? "wss://" : "ws://") + location.host + "/api/listen-stream");
+  ws.binaryType = "arraybuffer";
+  const early = [];
+  ws.onopen = () => {
+    ws.send(JSON.stringify({ token, session_id: session || "" }));
+    early.splice(0).forEach((chunk) => ws.send(chunk));
+  };
+  return {
+    ws,
+    send(chunk) {
+      if (ws.readyState === WebSocket.OPEN) ws.send(chunk);
+      else if (ws.readyState === WebSocket.CONNECTING && early.length < 125) early.push(chunk);
+    },
+  };
+}
+
+// Connecting to the speech model usually takes under a second but sometimes three or more, and a
+// short answer then waits for it. So the socket is opened ahead, as the coach begins his last
+// sentence, and handed to the listener when he stops. The model closes a connection that hears
+// nothing for about five seconds (tested Dec 1, 2026), so if the coach is still speaking after
+// AHEAD_QUIET_MS, silence is sent to keep it open; silence is billed like speech, so not sooner.
+// An opened socket nobody takes within AHEAD_MS is closed.
+const AHEAD_QUIET_MS = 3000, AHEAD_MS = 30000;
+let ahead = null;
+function openAhead() {
+  if (hearingMode !== "flux" || ahead || !micOn || !token) return;
+  const socket = streamSocket();
+  const heard = [];   // what the site says before the listener takes the socket
+  socket.ws.onmessage = (e) => heard.push(e);
+  socket.ws.onclose = () => { if (ahead && ahead.socket === socket) dropAhead(); };
+  const silence = () => socket.send(new Int16Array(RATE * 0.08).buffer);
+  let beat = 0;
+  const quietLater = setTimeout(() => { silence(); beat = setInterval(silence, 80); }, AHEAD_QUIET_MS);
+  const giveUp = setTimeout(() => dropAhead(), AHEAD_MS);
+  ahead = { socket, heard, stopTimers() { clearTimeout(quietLater); clearInterval(beat); clearTimeout(giveUp); } };
+}
+function dropAhead() {
+  const was = ahead;
+  ahead = null;
+  if (!was) return;
+  was.stopTimers();
+  try { was.socket.ws.close(); } catch {}
+}
+// The socket opened ahead, if it is still usable, with what the site said on it so far.
+function takeAhead() {
+  const was = ahead;
+  ahead = null;
+  if (!was) return null;
+  was.stopTimers();
+  const state = was.socket.ws.readyState;
+  if (state === WebSocket.OPEN || state === WebSocket.CONNECTING) return was;
+  try { was.socket.ws.close(); } catch {}
+  return null;
+}
+
 // His next answer, as the site heard it from the stream; null when the training stopped first.
 function listenStreamed() {
   return new Promise((resolve, reject) => {
     let over = false, ws = null, quiet = 0;
-    const early = [];   // his voice from before the socket opened
     const stop = () => {
       over = true;
       clearTimeout(quiet);
@@ -655,22 +714,14 @@ function listenStreamed() {
     const fail = (error) => { if (!over) { stop(); reject(error); } };
     // While listening is paused, the coach waits for the trainee to resume it; what was half heard is dropped.
     const paused = () => { stop(); setMode("waiting"); whenMicOn = () => listenStreamed().then(resolve, reject); };
-    if (!micOn) return paused();
+    if (!micOn) { dropAhead(); return paused(); }
     setMode("listening");
     stopListening = (pause) => (pause ? paused() : done(null));
     quiet = setTimeout(paused, QUIET_MS);
-    ws = new WebSocket((location.protocol === "https:" ? "wss://" : "ws://") + location.host + "/api/listen-stream");
-    ws.binaryType = "arraybuffer";
-    streaming = {
-      send(chunk) {
-        if (ws.readyState === WebSocket.OPEN) ws.send(chunk);
-        else if (ws.readyState === WebSocket.CONNECTING && early.length < 125) early.push(chunk);
-      },
-    };
-    ws.onopen = () => {
-      ws.send(JSON.stringify({ token, session_id: session || "" }));
-      early.splice(0).forEach((chunk) => ws.send(chunk));
-    };
+    const opened = takeAhead();
+    const socket = opened ? opened.socket : streamSocket();
+    ws = socket.ws;
+    streaming = socket;
     ws.onmessage = (e) => {
       let m = {};
       try { m = JSON.parse(e.data); } catch {}
@@ -682,6 +733,7 @@ function listenStreamed() {
       if (m.type === "lost") fail(Object.assign(new Error("unheard"), { reason: "unheard" }));
     };
     ws.onclose = () => fail(Object.assign(new Error("unheard"), { reason: "unheard" }));
+    if (opened) opened.heard.forEach((e) => ws.onmessage(e));
     openStreamMic().catch((error) => fail(new Error(error && (error.name === "NotAllowedError" || error.name === "SecurityError") ? "not-allowed" : "audio-capture")));
   });
 }
