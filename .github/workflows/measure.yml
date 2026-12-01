@@ -49,6 +49,12 @@ on:
       coaches:
         description: "The coach for each run of every test, comma-separated (blank: sonnet,sonnet). Use sonnet for one cheaper run."
         default: "sonnet,sonnet"
+      tests:
+        description: "Only these tests, comma-separated (blank: all)"
+        default: ""
+      engine:
+        description: "api: straight to the API on the site round's key, graded once each; a coach may then name an effort, as in haiku:medium. Blank: as the environment's secrets decide."
+        default: ""
   workflow_call:
     inputs:
       ref:
@@ -164,17 +170,22 @@ jobs:
           COACHES: ${{ inputs.coaches || 'sonnet,sonnet' }}
           REV: ${{ inputs.ref || github.sha }}
           MEASURE_KEEP: ${{ github.workspace }}/runs
+          TESTS: ${{ github.event_name == 'workflow_dispatch' && inputs.tests || 'all' }}
+          ENGINE: ${{ github.event_name == 'workflow_dispatch' && inputs.engine || '' }}
+          SITE_TEST_ANTHROPIC_API_KEY: ${{ secrets.SITE_TEST_ANTHROPIC_API_KEY }}
         run: |
+          # By hand, "api" sends the tests straight to the API on the site round's key.
+          if [ "$ENGINE" = "api" ] && [ -z "$ANTHROPIC_API_KEY" ]; then export ANTHROPIC_API_KEY="$SITE_TEST_ANTHROPIC_API_KEY"; fi
           if [ -z "$ANTHROPIC_API_KEY$CLAUDE_CODE_OAUTH_TOKEN" ]; then
             echo "Not run: the measure environment holds no key for the tests." | tee -a "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
           if [ -n "$ANTHROPIC_API_KEY" ]; then
             pip install -q anthropic
-            python3 measure/run_tests.py run --rev "$REV" --out results.json --cap "$CAP" --coaches "$COACHES" | tee -a "$GITHUB_STEP_SUMMARY"
+            python3 measure/run_tests.py run --rev "$REV" --tests "$TESTS" --out results.json --cap "$CAP" --coaches "$COACHES" | tee -a "$GITHUB_STEP_SUMMARY"
           else
             npm install -g -s @anthropic-ai/claude-code
-            python3 measure/run_tests.py run --engine claude-code --rev "$REV" --out results.json --cap "$CAP" --coaches "$COACHES" \
+            python3 measure/run_tests.py run --engine claude-code --rev "$REV" --tests "$TESTS" --out results.json --cap "$CAP" --coaches "$COACHES" \
               | tee -a "$GITHUB_STEP_SUMMARY"
           fi
       - uses: actions/upload-artifact@v4
