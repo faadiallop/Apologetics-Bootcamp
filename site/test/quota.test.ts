@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { check, daysLeftInMonth, limitsFromEnv, nearing, siteDailyAllowance, usd } from "../src/quota";
 import type { Spend } from "../src/quota";
 
@@ -85,7 +86,7 @@ describe("the heads-up before an allowance runs out", () => {
 // $0.24 more each time a break of over an hour makes the coach read the materials afresh.
 // The $0.26 and $0.24 are worked out from the measured $0.17 and $0.15, not yet measured.
 describe("the live site's limits", () => {
-  const config = readFileSync(new URL("../wrangler.jsonc", import.meta.url).pathname, "utf8");
+  const config = readFileSync(fileURLToPath(new URL("../wrangler.jsonc", import.meta.url).href), "utf8");
   const live = limitsFromEnv(Object.fromEntries([...config.matchAll(/"([A-Z_]+)": "([^"]*)"/g)].map((m) => [m[1], m[2]])));
   const session = (breaks: number) => usd(0.26 + 39 * 0.009 + 0.24 * breaks);
   const trainees = 5;
