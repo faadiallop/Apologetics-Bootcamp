@@ -9,8 +9,10 @@
 // - Whisper (POST /api/listen): the page's voice detector ends a piece after 0.6 s of quiet; each piece
 //   is heard in order; the answer goes when the last piece is heard and judged finished, or 2 s after
 //   his last word otherwise (MORE_MS in public/index.html).
-// - Streamed (WebSocket /api/listen-stream): his voice is sent in 80 ms pieces as he speaks, then
-//   quiet, until the site says it has heard him.
+// - Streamed (WebSocket /api/listen-stream): the socket is opened, and says who he is, while the coach
+//   says his last piece, EARLY_MS before the coach listens, as the page does (lastWordsBegun in
+//   public/index.html); EARLY_MS=0 opens it when the coach listens, as the page did before. Then his
+//   voice is sent in 80 ms pieces as he speaks, then quiet, until the site says it has heard him.
 // The owner token is read from .dev.vars beside this folder and never printed. Streamed audio is
 // billed at $0.0077 a minute; a run of six clips, twice, costs about two cents.
 
@@ -26,6 +28,8 @@ if (!token) { console.error("no OWNER_TOKEN in .dev.vars"); process.exit(2); }
 const RATE = 16000, FRAME = 1280;            // 80 ms
 const PAUSE_MS = 600, MORE_MS = 2000;         // as public/index.html
 const VOICED = 0.02;
+// How long before the coach listens the socket is opened: about one spoken piece.
+const EARLY_MS = Number(process.env.EARLY_MS ?? 3000);
 const sleep = (ms) => new Promise((r) => setTimeout(r, Math.max(0, ms)));
 
 function pcmOf(path) {
@@ -99,8 +103,11 @@ async function streamed(pcm) {
     };
     ws.onclose = () => resolve({ type: "closed" });
   });
+  const opened = performance.now();
   await new Promise((r, j) => { ws.onopen = r; ws.onerror = () => j(new Error("could not open the stream")); });
   ws.send(JSON.stringify({ token, session_id: "time-hearing" }));
+  // The coach is still speaking: nothing is sent until he listens.
+  await sleep(opened + EARLY_MS - performance.now());
   // The coach is listening a moment before he speaks.
   const lead = 300;
   const t0 = performance.now();

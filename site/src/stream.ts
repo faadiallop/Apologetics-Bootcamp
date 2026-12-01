@@ -5,7 +5,8 @@
 // no separate guess at whether he has finished. One socket is one answer. Brought back from #97, which
 // was set aside for cost when Whisper (listen.ts) came in; kept beside it here so the two can be timed.
 //
-// The page sends, in order: one text message, {"token", "session_id"}, then his voice as binary
+// The page sends, in order: one text message, {"token", "session_id"}, as soon as the socket opens,
+// which may be before the coach has finished speaking; then, once the coach listens, his voice as binary
 // messages of raw 16-bit little-endian PCM at 16 kHz, mono. The Worker sends back JSON:
 //   {"type": "speech"}                      he has begun to speak
 //   {"type": "heard", "text"}               he has finished; the socket then closes
@@ -29,6 +30,17 @@ export const LONGEST_STREAM_MS = 3 * 60_000;
 const HELLO_MS = 10_000;
 /** Audio kept while the speech model connects: ten seconds of it. */
 const MOST_HELD = STREAM_RATE * 2 * 10;
+/**
+ * The page may open its socket while the coach is still speaking, so that the model is connected when
+ * the trainee begins. Until his voice comes, the model hears nothing, and about 5 seconds after the
+ * last audio Workers AI sends the model a "KeepAlive" that Flux does not know, and Flux closes (tried Dec 1, 2026: three of three closed 4.8 to 5.0 s after the last audio).
+ * So while no voice has come yet, the relay sends 80 ms of silence after every 3 quiet seconds. It is
+ * counted, as all audio is: under 3% of the wait, a few thousandths of a cent.
+ */
+const KEEP_MS = 3_000;
+/** How long an opened socket waits for his voice, kept alive, before it is let go. */
+const WAITS_MS = 30_000;
+const SILENCE = STREAM_RATE * 2 * 0.08;
 
 /** The part of a WebSocket the relay uses, so that it can be tested without one. */
 export interface Socket {
@@ -65,7 +77,7 @@ export function relay(client: Socket, open: (hello: Hello) => Promise<Opened>, w
   client.binaryType = "arraybuffer";
   let upstream: Socket | null = null;
   let spent: ((ending: Ending) => Promise<void>) | null = null;
-  let hello = false, over = false, bytes = 0;
+  let hello = false, over = false, voiced = false, bytes = 0;
   let decidedMs: number | null = null;
   const held: ArrayBuffer[] = [];
   let heldBytes = 0;
@@ -76,12 +88,22 @@ export function relay(client: Socket, open: (hello: Hello) => Promise<Opened>, w
     over = true;
     cancelHello();
     cancelLongest();
+    cancelKeep();
+    cancelWaits();
     try { upstream?.close(1000); } catch { /* already closed */ }
     try { client.close(1000); } catch { /* already closed */ }
     if (spent && bytes) void spent({ bytes, decidedMs });
   };
   const cancelHello = wait(HELLO_MS, () => { if (!hello) end(); });
   const cancelLongest = wait(LONGEST_STREAM_MS, () => { say({ type: "quiet" }); end(); });
+  let cancelKeep = () => {};
+  let cancelWaits = () => {};
+  // Before his voice comes, a quiet model is kept connected (see KEEP_MS); once it comes, the page
+  // sends audio without a break, and nothing more is needed.
+  const keep = () => {
+    cancelKeep();
+    if (!voiced) cancelKeep = wait(KEEP_MS, () => { if (!over && !voiced) pass(new ArrayBuffer(SILENCE)); });
+  };
 
   const pass = (audio: ArrayBuffer) => {
     if (!upstream) {
@@ -90,11 +112,15 @@ export function relay(client: Socket, open: (hello: Hello) => Promise<Opened>, w
     }
     bytes += audio.byteLength;
     try { upstream.send(audio); } catch { say({ type: "lost" }); end(); }
+    keep();
   };
 
   client.addEventListener("message", (event) => {
     if (over) return;
-    if (typeof event.data !== "string") return pass(event.data as ArrayBuffer);
+    if (typeof event.data !== "string") {
+      if (!voiced) { voiced = true; cancelKeep(); cancelWaits(); }
+      return pass(event.data as ArrayBuffer);
+    }
     if (hello) return;
     hello = true;
     let given: Partial<Hello> = {};
@@ -109,6 +135,10 @@ export function relay(client: Socket, open: (hello: Hello) => Promise<Opened>, w
         upstream.addEventListener("close", () => { if (!over) { say({ type: "lost" }); end(); } });
         upstream.addEventListener("error", () => { if (!over) { say({ type: "lost" }); end(); } });
         held.splice(0).forEach(pass);
+        if (!voiced) {
+          keep();
+          cancelWaits = wait(WAITS_MS, () => { if (!voiced) end(); });
+        }
       },
       (error: unknown) => {
         console.error(JSON.stringify({ event: "stream failed", error: error instanceof Error ? error.message.slice(0, 300) : String(error) }));
