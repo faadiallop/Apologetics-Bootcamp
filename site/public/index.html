@@ -185,10 +185,13 @@
 </div>
 <p id="state" class="sr" role="status"></p>
 
+<!-- The voice detector (Silero VAD, run by ONNX Runtime) that tells the page when the trainee is
+     speaking. Both come from jsDelivr at fixed versions, as do the files they load (EARS below). -->
+<script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/ort.wasm.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@ricky0123/vad-web@0.0.31/dist/bundle.min.js"></script>
 <script>
 const $ = (id) => document.getElementById(id);
 const bars = [...document.querySelectorAll("#voice i")];
-const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 const GROUP_NAMES = { islam: "Muslims", "jehovahs-witnesses": "Jehovah's Witnesses", "jewish-people": "Jewish people", atheism: "atheists", "icon-veneration": "people who venerate icons" };
 
 let token = localStorage.getItem("invite-code") || localStorage.getItem("owner-token") || "";
@@ -197,7 +200,7 @@ let run = 0;                  // counts trainings begun; a training that is no l
 let mode = "idle";            // idle | thinking | speaking | listening | waiting
 let micOn = true;             // false while the trainee has paused listening
 let whenMicOn = null;         // set while it is his turn and listening is paused
-let recognition = null;
+let stopListening = null;     // set while the coach listens; ends the listen, or pauses it
 let lastWord = 0, wordPush = 0, wordsReported = false;
 
 /* ---------- the visualizer ---------- */
@@ -431,53 +434,102 @@ function say(text) {
 }
 
 /* ---------- listening ---------- */
-// The browser ends a listen at the trainee's first short pause, so an answer finished after a breath
-// was sent half-said. After each piece he says, the page listens this long more for the rest, and
-// sends what he said only once he has stayed quiet that long. Each listen is a single one, as every
-// browser supports; continuous listening is unreliable on Android and iPhone.
-const MORE_MS = 2000;
+// The page hears the trainee itself. A voice detector in the page (EARS) marks where his speech
+// starts and stops; each piece he says, up to a pause, is sent to the site as sound, where one model
+// writes down his words and another judges from his voice whether he has finished (src/listen.ts).
+// He has finished when that model says so, or when he has stayed quiet for MORE_MS, whichever
+// comes first. So a breath mid-answer does not send half of it, and a plain ending is not waited on.
+const PAUSE_MS = 600;     // a pause this long ends a piece
+const MORE_MS = 2000;     // quiet this long after his last word, he has finished whatever the model says
+const EARS = {
+  model: "v5",
+  startOnLoad: false,
+  redemptionMs: PAUSE_MS,
+  preSpeechPadMs: 400,
+  minSpeechMs: 250,
+  baseAssetPath: "https://cdn.jsdelivr.net/npm/@ricky0123/vad-web@0.0.31/dist/",
+  onnxWASMBasePath: "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/",
+};
+let ears = null;                        // the voice detector, made at the first listen and kept
+let onSpeech = null, onPiece = null;    // set while the coach listens
+
+function openEars() {
+  ears = ears || vad.MicVAD.new({
+    ...EARS,
+    onSpeechStart: () => { if (onSpeech) onSpeech(); },
+    onSpeechEnd: (sound) => { if (onPiece) onPiece(sound); },
+  });
+  // A detector that could not be made (the microphone refused, say) is tried afresh next time.
+  ears.catch(() => { ears = null; });
+  return ears;
+}
+
+// Send one piece of his voice to be heard: 16-bit sound at 16 kHz. Gives { text, complete }.
+async function hearPiece(sound) {
+  const pcm = new Int16Array(sound.length);
+  for (let i = 0; i < sound.length; i++) pcm[i] = Math.max(-1, Math.min(1, sound[i])) * 32767;
+  const res = await fetch("/api/listen", {
+    method: "POST",
+    headers: { authorization: "Bearer " + token, "content-type": "application/octet-stream", "x-session": session || "" },
+    body: pcm.buffer,
+  });
+  const data = await res.json().catch(() => ({}));
+  if (res.ok) return data;
+  // Why the site would not hear him: signed out, or the same reasons it refuses a turn.
+  throw Object.assign(new Error("refused"), { reason: res.status === 401 ? "signed-out" : data.reason || "unheard" });
+}
 
 function listen() {
   return new Promise((resolve, reject) => {
     const pieces = [];
-    // While listening is paused, the coach waits for the trainee to resume it; what was half heard is dropped.
-    const paused = () => { setMode("waiting"); whenMicOn = () => listen().then(resolve, reject); };
-    const hear = () => {
-      if (!micOn) return paused();
-      setMode("listening");
-      const r = (recognition = new Recognition());
-      r.lang = "en-US";
-      r.interimResults = false;
-      r.continuous = false;
-      let heard = "", failed = null, more = null;
-      // Once he has said something, this listen only waits for more: if he starts speaking, it waits for him.
-      // The wait ends with stop(), not abort(), so words he has begun by then are kept: the browser
-      // reports speech a moment after it starts, and some browsers may never report it.
-      if (pieces.length) {
-        more = setTimeout(() => r.stop(), MORE_MS);
-        r.onspeechstart = () => clearTimeout(more);
-      }
-      r.onresult = (e) => { heard = [...e.results].map((x) => x[0].transcript).join(" ").trim(); };
-      r.onerror = (e) => { if (e.error !== "no-speech" && e.error !== "aborted") failed = e.error; };
-      r.onend = () => {
-        clearTimeout(more);
-        if (!micOn && mode === "listening") return paused();
-        if (mode !== "listening") return resolve(null);
-        if (heard) { pieces.push(heard); return hear(); }
-        if (pieces.length) return resolve(pieces.join(" "));   // quiet for long enough: he has finished
-        if (failed) return reject(new Error(failed));
-        hear();   // silence before he has said anything: keep listening
-      };
-      r.start();
+    let over = false, speaking = false, unheard = 0, wait = 0, heard = Promise.resolve();
+    const stop = () => {
+      over = true;
+      clearTimeout(wait);
+      onSpeech = onPiece = stopListening = null;
+      if (ears) ears.then((e) => e.pause(), () => {});
     };
-    hear();
+    const done = (words) => { if (!over) { stop(); resolve(words); } };
+    const fail = (error) => { if (!over) { stop(); reject(error); } };
+    // While listening is paused, the coach waits for the trainee to resume it; what was half heard is dropped.
+    const paused = () => { stop(); setMode("waiting"); whenMicOn = () => listen().then(resolve, reject); };
+    if (!micOn) return paused();
+    setMode("listening");
+    stopListening = (pause) => (pause ? paused() : done(null));
+
+    // He is speaking, or speaking again: whatever was waited for, wait for him.
+    onSpeech = () => { speaking = true; clearTimeout(wait); };
+    // He has paused. The pieces are heard one at a time, in the order he said them.
+    onPiece = (sound) => {
+      speaking = false;
+      unheard++;
+      const ended = performance.now();
+      heard = heard.then(async () => {
+        if (over) return;
+        const piece = await hearPiece(sound);
+        unheard--;
+        if (over) return;
+        if (piece.text) pieces.push(piece.text);
+        // A noise with no words in it is not an answer. Nor is the start of one he is still giving,
+        // or one with a later piece already said and not yet heard.
+        if (!pieces.length || speaking || unheard) return;
+        if (piece.text && piece.complete) return done(pieces.join(" "));
+        clearTimeout(wait);
+        wait = setTimeout(() => done(pieces.join(" ")), Math.max(0, MORE_MS - (performance.now() - ended)));
+      }).catch(fail);
+    };
+
+    openEars().then(
+      (e) => { if (!over) return e.start(); },
+      (error) => { throw new Error(error && error.name === "NotAllowedError" ? "not-allowed" : "audio-capture"); },
+    ).catch(fail);
   });
 }
 
 // Pause listening, or resume it. Paused, the browser stops listening at once and the coach waits.
 function setMic(on) {
   micOn = on;
-  if (!on && mode === "listening" && recognition) recognition.abort();
+  if (!on && mode === "listening" && stopListening) stopListening(true);
   if (on && whenMicOn) {
     const go = whenMicOn;
     whenMicOn = null;
@@ -582,12 +634,20 @@ async function stillKept(id) {
 }
 
 // His next words, or null when the training has stopped. A microphone that fails stops it, with the reason.
-async function nextWords(current) {
+async function nextWords(current, tries = 0) {
   try {
     const text = await listen();
     return current() ? text : null;
   } catch (error) {
-    const blocked = error.message === "not-allowed" || error.message === "service-not-allowed";
+    // The site failed to hear a piece of his answer. Half an answer is not sent: he is asked for it again.
+    if (error.reason === "unheard" && tries < 2) {
+      await say("I didn't catch that. Please say it again.");
+      return current() ? nextWords(current, tries + 1) : null;
+    }
+    if (error.reason === "signed-out") { askForToken("Your invite code is no longer accepted. Ask the person who invited you for a new one."); finish(); return null; }
+    // The site would not hear him, for a reason it also gives when it refuses a turn.
+    if (error.reason && ENDINGS[error.reason]) { await say(ENDINGS[error.reason]()[0] + "."); finish(error.reason); return null; }
+    const blocked = error.message === "not-allowed";
     await say(blocked
       ? "I need the microphone to hear you. Allow it for this page, then pick the group again."
       : "I couldn't hear you just then. Pick the group again to carry on.");
@@ -652,7 +712,7 @@ function finish(reason, said) {
   if (reason === "session" || reason === "expired") dropSession(group);
   session = null;
   if (stopSpeaking) stopSpeaking();
-  if (recognition) recognition.abort();
+  if (stopListening) stopListening();
   setMode("idle");
   const [title, text, shut] = ENDINGS[reason] ? ENDINGS[reason]() : ["Training stopped", said || "Pick a group to start again.", false];
   showChoose({ title, text, shut });
@@ -801,7 +861,7 @@ $("signin").addEventListener("submit", async (e) => {
   showChoose(null);
 });
 
-if (!Recognition || !("speechSynthesis" in window)) { $("cannot").hidden = false; $("choose").classList.add("gone"); }
+if (!window.vad || !navigator.mediaDevices || !window.AudioWorkletNode || !("speechSynthesis" in window)) { $("cannot").hidden = false; $("choose").classList.add("gone"); }
 else if (!token) askForToken();
 else showChoose(null);
 addEventListener("pagehide", () => speechSynthesis.cancel());
