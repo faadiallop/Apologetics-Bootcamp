@@ -58,15 +58,7 @@ const cached = (text: string) => ({ type: "text" as const, text, cache_control: 
 // Writing them for an hour costs 2x the input price, not 1.25x, and is paid about once a session.
 const cachedForAnHour = (text: string) => ({ type: "text" as const, text, cache_control: { type: "ephemeral" as const, ttl: "1h" as const } });
 
-/**
- * How the coach thinks before he speaks. "adaptive" is the model's own way: it thinks first, which
- * on the live site was about four seconds of silence before his first word. "between_tools" has him
- * answer at once and think only between tool calls; Anthropic measured first words at 0.5 seconds
- * with it, and answers right less often. Set by COACH_THINKING in wrangler.jsonc.
- */
-export type CoachThinking = "adaptive" | "between_tools";
-
-export function makeModels(apiKey: string, groupId: string, record: Record, coachThinking: CoachThinking = "adaptive"): Models {
+export function makeModels(apiKey: string, groupId: string, record: Record): Models {
   const client = new Anthropic({ apiKey });
 
   async function small(role: "router" | "member", system: string, user: string, maxTokens: number): Promise<string> {
@@ -97,7 +89,6 @@ export function makeModels(apiKey: string, groupId: string, record: Record, coac
           model: COACH_MODEL,
           max_tokens: 4000,
           output_config: { effort: "low" },
-          thinking: { type: coachThinking },
           // The conversation so far is cached as well, for five minutes, up to its last message, so each
           // turn pays full price only for what is new. (A one-hour entry must come before a five-minute one.) A long card at the head of a session is paid for once.
           cache_control: { type: "ephemeral" },
