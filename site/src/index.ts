@@ -109,7 +109,7 @@ async function spendSoFar(env: Env, user: string, now: Date, sessionTurns: numbe
        COALESCE(SUM(CASE WHEN user_id = ?1 THEN cost_micros END), 0) AS userMonth,
        COALESCE(SUM(CASE WHEN day = ?2 AND user_id != ?5 THEN cost_micros END), 0) AS siteDay,
        COALESCE(SUM(CASE WHEN user_id != ?5 THEN cost_micros END), 0) AS siteMonth,
-       COALESCE(SUM(CASE WHEN user_id = ?1 AND role != 'router' AND at > ?4 THEN 1 END), 0) AS turnsLastMinute
+       COUNT(DISTINCT CASE WHEN user_id = ?1 AND at > ?4 THEN at END) AS turnsLastMinute
      FROM usage WHERE day >= ?3`,
   )
     .bind(user, today, today.slice(0, 8) + "01", now.getTime() - 60_000, OWNER)
@@ -197,7 +197,7 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
     let result: Awaited<ReturnType<typeof takeTurn>> | null = null;
     let failure: unknown = null;
     try {
-      result = await takeTurn(session, text, models, await newestCard(env, user.id, group), (words) => {
+      result = await takeTurn(session, text, models, (words) => {
         if (firstWordMs === null && words.trim()) firstWordMs = Date.now() - began;
         void send({ say: words });
       });
@@ -241,7 +241,9 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
       user: user.id,
       session: id,
       group,
-      route: result?.route?.route ?? (result ? "coach" : undefined),
+      in_round: result ? session.roundStart !== null : undefined,
+      round: result?.round,
+      cut_off: result?.cutOff,
       calls: used.map((u) => u.role + ":" + u.model),
       first_word_ms: firstWordMs,
       call_done_ms: used.map((u) => u.doneMs),
@@ -261,7 +263,7 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
       session_id: id,
       reply: result.reply,
       in_round: session.roundStart !== null,
-      route: result.route?.route,
+      round: result.round,
       cost_usd: spent / 1_000_000,
       // Said aloud after the reply, once, when this turn used up most of an allowance.
       warning: nearing(limits, before, {

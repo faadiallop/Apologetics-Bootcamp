@@ -11,8 +11,9 @@ export interface Price {
   cacheWriteHour: number;
 }
 
+// One model answers every turn (engine.ts). Haiku is priced below so that the coach can be moved
+// to it by changing this one line, once the conversation tests show it coaches as well.
 export const COACH_MODEL = "claude-sonnet-5-5";
-export const SMALL_MODEL = "claude-haiku-5-5";
 
 const PRICES: Record<string, Price> = {
   // Cache writes are 1.25x input for the 5-minute cache and 2x for the one-hour cache.
