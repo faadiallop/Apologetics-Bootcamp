@@ -8,13 +8,13 @@ Source: skill stamp 8afceae0
 
 Before we begin, take a moment to pray.
 
-In this training we ask questions instead of making speeches, so that the other person's own Scripture does the work. Christ silenced his opponents with questions, and Greg Koukl's book Tactics trains the same skill.
+First, the method. We ask questions instead of making speeches, so their own Scripture does the work. Christ silenced his opponents with questions, and Greg Koukl's book Tactics trains this skill.
 
-Here is the argument for Jewish people in one sentence: Isaiah's servant is innocent, dies for the sins of God's people and then lives and is exalted; he cannot be the sinful nation he dies for, Israel's early interpreters saw the Messiah here, and Yeshua, which is Jesus' Hebrew name, is the one who fits.
+Next, the argument, from the prophet Isaiah. Isaiah's servant is innocent. He dies for the sins of God's people, and then he lives and is lifted up. So he can't be the sinful nation he dies for. Israel's early interpreters saw the Messiah here. And the one who fits is Yeshua, which is Jesus' Hebrew name.
 
-Why this approach? Many Jewish people expect a Christian to start with the Trinity or the New Testament, which they don't accept. This approach starts in their own Tanakh, the Hebrew Bible, with the passage that most plainly foretells a servant who suffers for others' sins and then lives, a passage their own early tradition read of the Messiah. He reads it and says who fits, so the text makes the case, as it did for the Ethiopian official in Acts eight.
+Why this way? Many Jewish people expect a Christian to start with the New Testament, which they don't accept. This way starts in their own Hebrew Bible, with a passage their own early tradition read of the Messiah. They read it and say who fits, so the text makes the case.
 
-Here is what will happen. First come short lessons, then practice conversations in which I play a Jewish person, with quick coaching after each. Most of the practice goes to the parts of the method you find hardest, taken in the order Koukl teaches them. Once the method is sure, we turn to the gospel and how to cross to it; then come real conversations, and at the end you teach someone else.
+Here is what will happen. First come short lessons. Then come practice conversations, where I play a Jewish person and coach you after each, mostly on what you find hardest. Then you'll learn to cross to the gospel. Last come real conversations, and you'll teach someone else.
 
 If you know little about Jewish people, would you like to begin with some background on who they are?
 
@@ -22,13 +22,13 @@ If you know little about Jewish people, would you like to begin with some backgr
 
 Before we begin, take a moment to pray.
 
-In this training we ask questions instead of making speeches, so that the other person's own Scripture does the work. Christ silenced his opponents with questions, and Greg Koukl's book Tactics trains the same skill.
+First, the method. We ask questions instead of making speeches, so their own Scripture does the work. Christ silenced his opponents with questions, and Greg Koukl's book Tactics trains this skill.
 
-Here is the argument for Jewish people in one sentence: Isaiah's servant is innocent, dies for the sins of God's people and then lives and is exalted; he cannot be the sinful nation he dies for, Israel's early interpreters saw the Messiah here, and Yeshua, which is Jesus' Hebrew name, is the one who fits.
+Next, the argument, from the prophet Isaiah. Isaiah's servant is innocent. He dies for the sins of God's people, and then he lives and is lifted up. So he can't be the sinful nation he dies for. Israel's early interpreters saw the Messiah here. And the one who fits is Yeshua, which is Jesus' Hebrew name.
 
-Why this approach? It starts in their own Tanakh, not with the Trinity or the New Testament, which they don't accept, and with a passage their own early tradition read of the Messiah. He reads it and says who fits, so the text makes the case.
+Why this way? It starts in their own Hebrew Bible, not the New Testament. They read it and say who fits, so the text makes the case.
 
-Here is what will happen. We start with practice conversations in which I play a Jewish person, with quick coaching after each, and I teach each tactic before its first drill. Most of the practice goes to the parts of the method you find hardest, taken in the order Koukl teaches them. Once those are sure, we turn to the gospel and how to cross to it; then come real conversations, and at the end you teach someone else.
+Here is what will happen. We start with a practice conversation, where I play a Jewish person and coach you after it. Then we practice what you find hardest, and I'll teach each part before we drill it. Then you'll learn to cross to the gospel. Last come real conversations, and you'll teach someone else.
 
 ## background-1
 

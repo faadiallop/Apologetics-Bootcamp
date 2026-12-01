@@ -131,7 +131,37 @@ async function newestCard(env: Env, user: string, group: string): Promise<string
   return row?.body ?? null;
 }
 
-async function turn(request: Request, env: Env, user: User): Promise<Response> {
+/** One event of a streamed turn, as a server-sent event. */
+const event = (body: unknown) => new TextEncoder().encode(`data: ${JSON.stringify(body)}\n\n`);
+
+/**
+ * A turn is answered as a stream of events. Each `say` event carries the next words of the reply as
+ * they are written, so the page can speak the first sentence while the rest is on its way. One `end`
+ * event closes it, with what a turn used to return whole, or with the error and its status.
+ * A turn refused before anything is spent is still answered as plain JSON, with its status.
+ */
+type SessionRow = { grp: string; state: string; turns: number; updated_at: number };
+
+/** One of his own sessions that can still go on, or the refusal to give when it cannot. */
+async function ownSession(env: Env, user: User, id: string): Promise<SessionRow | Response> {
+  const row = await env.DB.prepare("SELECT grp, state, turns, updated_at FROM sessions WHERE id = ? AND user_id = ?")
+    .bind(id, user.id)
+    .first<SessionRow>();
+  if (!row) return json({ error: "That session was not found.", reason: "expired" }, 404);
+  if (!row.state) return json({ error: "That session has ended. Start a new one; your card carries your progress over.", reason: "expired" }, 410);
+  return row;
+}
+
+/**
+ * Whether a session the page kept can be picked up: asked before the page says its last words
+ * again, so that words from a session the site no longer has are never spoken.
+ */
+async function sessionStands(env: Env, user: User, url: URL): Promise<Response> {
+  const found = await ownSession(env, user, url.searchParams.get("id") ?? "");
+  return found instanceof Response ? found : json({ group: found.grp });
+}
+
+async function turn(request: Request, env: Env, user: User, ctx: ExecutionContext): Promise<Response> {
   const body = (await request.json().catch(() => null)) as { session_id?: string; group?: string; text?: string } | null;
   let text = (body?.text ?? "").trim();
   if (!text) return json({ error: "Say something first." }, 400);
@@ -145,11 +175,9 @@ async function turn(request: Request, env: Env, user: User): Promise<Response> {
   let turns = 0;
 
   if (id) {
-    const row = await env.DB.prepare("SELECT grp, state, turns, updated_at FROM sessions WHERE id = ? AND user_id = ?")
-      .bind(id, user.id)
-      .first<{ grp: string; state: string; turns: number; updated_at: number }>();
-    if (!row) return json({ error: "That session was not found.", reason: "expired" }, 404);
-    if (!row.state) return json({ error: "That session has ended. Start a new one; your card carries your progress over.", reason: "expired" }, 410);
+    const found = await ownSession(env, user, id);
+    if (found instanceof Response) return found;
+    const row = found;
     group = row.grp;
     session = JSON.parse(row.state) as Session;
     turns = row.turns;
@@ -170,80 +198,116 @@ async function turn(request: Request, env: Env, user: User): Promise<Response> {
     return json({ error: verdict.message, reason: verdict.reason, session_id: body?.session_id }, 429);
   }
 
-  const used: { role: string; model: string; usage: Usage; cost: number }[] = [];
-  const models = makeModels(env.ANTHROPIC_API_KEY, group, (role, model, usage) =>
-    used.push({ role, model, usage, cost: costMicros(model, usage) }),
+  // How long the trainee waited, for the log: until the first word could be spoken, until each
+  // model call was back, and until the turn was over. Counted from when the turn arrived.
+  const began = now.getTime();
+  let firstWordMs: number | null = null;
+  const used: { role: string; model: string; usage: Usage; cost: number; doneMs: number }[] = [];
+  const models = makeModels(
+    env.ANTHROPIC_API_KEY,
+    group,
+    (role, model, usage) => used.push({ role, model, usage, cost: costMicros(model, usage), doneMs: Date.now() - began }),
+    env.COACH_THINKING === "between_tools" ? "between_tools" : "adaptive",
   );
 
-  let result: Awaited<ReturnType<typeof takeTurn>> | null = null;
-  let failure: unknown = null;
-  try {
-    result = await takeTurn(session, text, models, await newestCard(env, user.id, group));
-  } catch (error) {
-    failure = error;
-  }
+  const { readable, writable } = new TransformStream<Uint8Array, Uint8Array>();
+  const writer = writable.getWriter();
+  // A page that has gone away is no reason to stop: the turn is still finished and written down.
+  const send = (body: unknown) => writer.write(event(body)).catch(() => {});
 
-  // Whatever was spent is written down, even when the turn failed part-way.
-  const spent = used.reduce((sum, u) => sum + u.cost, 0);
-  const writes = used.map((u) =>
-    env.DB.prepare(
-      `INSERT INTO usage (user_id, session_id, day, at, role, model, input_tokens, output_tokens, cache_read_tokens, cache_write_tokens, cost_micros)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-    ).bind(
-      user.id, id, day(now), now.getTime(), u.role, u.model,
-      u.usage.input_tokens ?? 0, u.usage.output_tokens ?? 0,
-      u.usage.cache_read_input_tokens ?? 0, u.usage.cache_creation_input_tokens ?? 0, u.cost,
-    ),
-  );
-  if (result) {
-    writes.push(
+  const work = (async () => {
+    let result: Awaited<ReturnType<typeof takeTurn>> | null = null;
+    let failure: unknown = null;
+    try {
+      result = await takeTurn(session, text, models, await newestCard(env, user.id, group), (words) => {
+        if (firstWordMs === null && words.trim()) firstWordMs = Date.now() - began;
+        void send({ say: words });
+      });
+    } catch (error) {
+      failure = error;
+    }
+
+    // Whatever was spent is written down, even when the turn failed part-way.
+    const spent = used.reduce((sum, u) => sum + u.cost, 0);
+    const writes = used.map((u) =>
       env.DB.prepare(
-        `INSERT INTO sessions (id, user_id, grp, state, turns, cost_micros, created_at, updated_at) VALUES (?1, ?2, ?3, ?4, 1, ?5, ?6, ?6)
-         ON CONFLICT(id) DO UPDATE SET state = ?4, turns = turns + 1, cost_micros = cost_micros + ?5, updated_at = ?6`,
-      ).bind(id, user.id, group, JSON.stringify(session), spent, now.getTime()),
+        `INSERT INTO usage (user_id, session_id, day, at, role, model, input_tokens, output_tokens, cache_read_tokens, cache_write_tokens, cost_micros)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      ).bind(
+        user.id, id, day(now), now.getTime(), u.role, u.model,
+        u.usage.input_tokens ?? 0, u.usage.output_tokens ?? 0,
+        u.usage.cache_read_input_tokens ?? 0, u.usage.cache_creation_input_tokens ?? 0, u.cost,
+      ),
     );
-    if (result.card) {
+    if (result) {
       writes.push(
         env.DB.prepare(
-          `INSERT INTO cards (session_id, user_id, grp, body, saved_at) VALUES (?1, ?2, ?3, ?4, ?5)
-           ON CONFLICT(session_id) DO UPDATE SET body = ?4, saved_at = ?5`,
-        ).bind(id, user.id, group, result.card, now.getTime()),
+          `INSERT INTO sessions (id, user_id, grp, state, turns, cost_micros, created_at, updated_at) VALUES (?1, ?2, ?3, ?4, 1, ?5, ?6, ?6)
+           ON CONFLICT(id) DO UPDATE SET state = ?4, turns = turns + 1, cost_micros = cost_micros + ?5, updated_at = ?6`,
+        ).bind(id, user.id, group, JSON.stringify(session), spent, now.getTime()),
       );
+      if (result.card) {
+        writes.push(
+          env.DB.prepare(
+            `INSERT INTO cards (session_id, user_id, grp, body, saved_at) VALUES (?1, ?2, ?3, ?4, ?5)
+             ON CONFLICT(session_id) DO UPDATE SET body = ?4, saved_at = ?5`,
+          ).bind(id, user.id, group, result.card, now.getTime()),
+        );
+      }
     }
-  }
-  if (writes.length) await env.DB.batch(writes);
+    if (writes.length) await env.DB.batch(writes);
 
-  // The server's log of a turn: who, which session, what it cost and what failed. Never what was said.
-  console.log(JSON.stringify({
-    event: result ? "turn" : "turn failed",
-    user: user.id,
-    session: id,
-    group,
-    route: result?.route?.route ?? (result ? "coach" : undefined),
-    calls: used.map((u) => u.role + ":" + u.model),
-    cost_usd: spent / 1_000_000,
-    error: failure instanceof Error ? failure.name + ": " + failure.message.slice(0, 300) : undefined,
-  }));
+    // The server's log of a turn: who, which session, what it cost and what failed. Never what was said.
+    console.log(JSON.stringify({
+      event: result ? "turn" : "turn failed",
+      user: user.id,
+      session: id,
+      group,
+      route: result?.route?.route ?? (result ? "coach" : undefined),
+      calls: used.map((u) => u.role + ":" + u.model),
+      thinking: env.COACH_THINKING === "between_tools" ? "between_tools" : "adaptive",
+      first_word_ms: firstWordMs,
+      call_done_ms: used.map((u) => u.doneMs),
+      ms: Date.now() - began,
+      cost_usd: spent / 1_000_000,
+      error: failure instanceof Error ? failure.name + ": " + failure.message.slice(0, 300) : undefined,
+    }));
 
-  if (!result) {
-    if (failure instanceof Anthropic.RateLimitError) return json({ error: "The coach is busy. Try again in a moment.", reason: "busy" }, 503);
-    if (failure instanceof Anthropic.AuthenticationError) return json({ error: "The site's key was refused." }, 500);
-    if (failure instanceof Anthropic.APIError) return json({ error: `The coach could not answer (${failure.status}).` }, 502);
-    throw failure;
-  }
-  return json({
-    session_id: id,
-    reply: result.reply,
-    in_round: session.roundStart !== null,
-    route: result.route?.route,
-    cost_usd: spent / 1_000_000,
-    // Said aloud after the reply, once, when this turn used up most of an allowance.
-    warning: nearing(limits, before, {
-      ...before,
-      userDay: before.userDay + spent,
-      userMonth: before.userMonth + spent,
-      sessionTurns: before.sessionTurns + 1,
-    }, user.owner),
+    if (!result) {
+      if (failure instanceof Anthropic.RateLimitError) return { status: 503, error: "The coach is busy. Try again in a moment.", reason: "busy" };
+      if (failure instanceof Anthropic.AuthenticationError) return { status: 500, error: "The site's key was refused." };
+      if (failure instanceof Anthropic.APIError) return { status: 502, error: `The coach could not answer (${failure.status}).` };
+      return { status: 500, error: "Something went wrong." };
+    }
+    return {
+      status: 200,
+      session_id: id,
+      reply: result.reply,
+      in_round: session.roundStart !== null,
+      route: result.route?.route,
+      cost_usd: spent / 1_000_000,
+      // Said aloud after the reply, once, when this turn used up most of an allowance.
+      warning: nearing(limits, before, {
+        ...before,
+        userDay: before.userDay + spent,
+        userMonth: before.userMonth + spent,
+        sessionTurns: before.sessionTurns + 1,
+      }, user.owner),
+    };
+  })()
+    .catch((error) => {
+      console.error(JSON.stringify({ event: "turn failed", user: user.id, session: id, error: String(error).slice(0, 300) }));
+      return { status: 500, error: "Something went wrong." };
+    })
+    .then(async (end) => {
+      await send({ end });
+      await writer.close().catch(() => {});
+    });
+  // The work is finished even if the page stops reading part-way.
+  ctx.waitUntil(work);
+
+  return new Response(readable, {
+    headers: { "content-type": "text/event-stream; charset=utf-8", "cache-control": "no-store" },
   });
 }
 
@@ -378,7 +442,7 @@ async function removeOldConversations(env: Env, now: number): Promise<number> {
 }
 
 export default {
-  async fetch(request: Request, env: Env): Promise<Response> {
+  async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const { pathname } = new URL(request.url);
     if (!pathname.startsWith("/api/")) return new Response("Not found", { status: 404 });
     const user = await whoIs(request, env);
@@ -391,8 +455,9 @@ export default {
 
     if (pathname === "/api/signin" && request.method === "POST") return signIn(request, env, user);
 
-    if (pathname === "/api/turn" && request.method === "POST") return turn(request, env, user);
+    if (pathname === "/api/turn" && request.method === "POST") return turn(request, env, user, ctx);
     if (pathname === "/api/status" && request.method === "GET") return status(env, user);
+    if (pathname === "/api/session" && request.method === "GET") return sessionStands(env, user, new URL(request.url));
 
     if (pathname.startsWith("/api/admin/")) {
       if (!user.owner) return json({ error: "Only the owner can do that." }, 403);
