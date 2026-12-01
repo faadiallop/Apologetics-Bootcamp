@@ -15,3 +15,7 @@ Voice transcript. The coach is playing Yusuf, a street apologist who runs a book
 **Yusuf:** Before Muhammad, obviously. And what about the Trinity? You can't even explain that.
 
 **Caleb:** That's a fair question, and I'd love to come back to it. But first, if it was changed before Muhammad, why does the Qur'an tell the Christians of his day to judge by the Injil they had?
+
+**Yusuf:** The original Injil given to Jesus was lost. The Qur'an means that one, not your Bible.
+
+**Caleb:** That's a claim about what the Qur'an means, so help me see it. How do you know it means a book that was already lost, when it tells them to judge by it?
