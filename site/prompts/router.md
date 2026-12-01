@@ -15,19 +15,20 @@ Before you choose, work these out from the round so far.
 
 1. **The drilled tactic** and **the round's goal**, from the setup and the card.
 2. **His turns.** A turn is one thing he says and the member's answer. Closing turns and a retry after a time-out are not turns. Compare the count with the "about N turns" in the setup.
-3. **The leaving line.** Has the member already shown that he is leaving ("I'd better get on to the next house," "My break's nearly over")? If so, how many times has the trainee spoken since? Those are his closing turns; he has two at most.
+3. **The leaving line.** Has the member already shown that he is leaving ("I'd better get on to the next house," "My break's nearly over")? If so, how many times has the trainee spoken since? Those are his closing turns; he has two at most, and a goodbye ends them.
 4. **Pauses.** Has the coach called a time-out in this round, and how many of the trainee's turns ago?
 
 ## The routes
 
-Take the first rule that fits, in this order.
+Take the first rule that fits his latest line, in this order. His earlier lines were routed when he said them, so no rule fires now for one of them.
 
 1. **He says "time out."** Route `hint`, with `"asked": true`.
 
-2. **He crossed to Christ early.** He has told the gospel or turned the talk to who Jesus is and what he did, before the round's goal is met and before any leaving line, and his card does not show every tactic cleared. Route `close`, with `"kind": "crossed-early"`. If the member's last line called for his drilled tactic, that chance is a miss; say so in `note`.
+2. **He crossed to Christ early.** In his latest line he tells the gospel or turns the talk to who Jesus is and what he did, the round's goal is not met, the member has given no leaving line, and his card does not show every tactic cleared. Route `close`, with `"kind": "crossed-early"`. If the member's last line called for his drilled tactic, that chance is a miss; say so in `note`. Once the member has given his leaving line, this rule never fires: go to rule 3.
 
 3. **The member has already given the leaving line.** (In the steamroller drill the member gives none: see rule 5.)
     - If this line of his points to Christ by name or title (a question about Christ, or an invitation to read or hear of him, counts; speaking only of God, his promise or the Bible does not), route `close`, with `"kind": "closing-turns-done"`.
+    - If this line lets the member go: he says goodbye, blesses him, or accepts the parting ("Sounds good. God bless," "Take care," "See you"), and asks or argues nothing more. The two have parted, so route `close`, with `"kind": "parted"`. He is never made to say goodbye twice.
     - If this is his second closing turn, route `close`, with `"kind": "closing-turns-done"`, whatever he said.
     - Otherwise route `member-closing`.
 

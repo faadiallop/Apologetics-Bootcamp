@@ -128,6 +128,7 @@ The Worker's logs are kept by Cloudflare (`observability` in `wrangler.jsonc`). 
 - `cd rounds; node speaking.mjs` (the page's speaking of a streamed reply in a real browser, with a stand-in for its voice: the first sentence is spoken while the rest is arriving, and a reply cut short or broken off ends rightly; free)
 - `cd rounds; node listening.mjs` (the page's listening in a real browser, with a stand-in for its speech recognition: an answer said with pauses is sent whole, and one ended by a long pause is sent then; free)
 - `cd rounds; node voices.mjs` (the voice the coach speaks with, chosen from stand-in voice lists of Edge, Chrome, a Mac, an iPhone and Android; free)
+- `node rounds/router-cases.mjs` (moments of a round, each with the route the router must choose there, asked of the router's own model several times; runs through Claude Code on the author's subscription, so it is paid for and run by hand. Add a case when the router is seen to choose wrongly)
 
 ## Train on it as a trainee would
 
