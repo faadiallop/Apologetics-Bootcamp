@@ -411,17 +411,25 @@ async function openStream(hello: Hello, request: Request, env: Env, ctx: Executi
   const session = hello.session_id.slice(0, 64);
   return {
     upstream: upstream as unknown as Socket,
-    spent: async ({ bytes, decidedMs }: Ending) => {
+    spent: async ({ bytes, decidedMs, pauseMs, endedBy, words }: Ending) => {
       const cost = streamCostMicros(bytes);
       const at = new Date();
       const write = env.DB.prepare(
         "INSERT INTO usage (user_id, session_id, day, at, role, model, cost_micros) VALUES (?, ?, ?, ?, 'listen', ?, ?)",
       ).bind(user.id, session, day(at), at.getTime(), STREAM_MODEL, cost).run();
+      // How he was heard, kept apart: a failure here must not lose what he spent.
+      const heard = words
+        ? env.DB.prepare(
+          "INSERT INTO hearing (user_id, session_id, at, words, pause_ms, decided_ms, ended_by, timeout_ms) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+        ).bind(user.id, session, at.getTime(), words, pauseMs, decidedMs, endedBy, Number(STREAM_HEARING.eot_timeout_ms)).run()
+          .catch((error: unknown) => console.error(JSON.stringify({ event: "hearing not kept", error: error instanceof Error ? error.message.slice(0, 300) : String(error) })))
+        : Promise.resolve();
       ctx.waitUntil(write);
+      ctx.waitUntil(heard);
       await write;
       console.log(JSON.stringify({
         event: "streamed", user: user.id, session, seconds: Math.round((bytes / (STREAM_RATE * 2)) * 10) / 10,
-        connect_ms: connectMs, decided_ms: decidedMs, cost_usd: cost / 1_000_000,
+        connect_ms: connectMs, decided_ms: decidedMs, pause_ms: pauseMs, ended_by: endedBy, cost_usd: cost / 1_000_000,
       }));
     },
   };

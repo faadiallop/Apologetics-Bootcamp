@@ -44,11 +44,50 @@ export interface Hello {
   session_id: string;
 }
 
-/** What the relay was told when it reported a heard answer, for the turn's log. Never his words. */
-export interface Ending {
-  bytes: number;
-  /** Milliseconds from the model's last word to its end-of-turn verdict, by the model's own clock. */
+/** How the model heard one answer, by its own clock, for the turn's log. Never his words. */
+export interface Timing {
+  /** Milliseconds from his last word to the model's end-of-turn verdict. */
   decidedMs: number | null;
+  /** The longest quiet between two of his words, in milliseconds: the pause he came back from. */
+  pauseMs: number | null;
+  /** What ended his turn, as the model says: "timeout" when STREAM_HEARING's eot_timeout_ms did. */
+  endedBy: string | null;
+  /** How many words he said. */
+  words: number;
+}
+
+/** What the relay was told when it reported a heard answer: how much audio, and how it was heard. */
+export interface Ending extends Timing {
+  bytes: number;
+}
+
+interface TurnInfo {
+  event?: string;
+  transcript?: string;
+  audio_window_end?: number;
+  trigger?: unknown;
+  words?: { start?: number; end?: number }[];
+}
+
+/**
+ * Read how the model heard an answer from its EndOfTurn message. Kept so that the time it waits for
+ * him (eot_timeout_ms) can be set from how long trainees actually pause mid-answer and come back.
+ */
+export function timingOf(m: TurnInfo): Timing {
+  const words = m.words ?? [];
+  const ms = (seconds: number) => Math.max(0, Math.round(seconds * 1000));
+  const lastWord = words.length ? words[words.length - 1].end : undefined;
+  let pauseMs: number | null = null;
+  for (let i = 1; i < words.length; i++) {
+    const [before, after] = [words[i - 1].end, words[i].start];
+    if (typeof before === "number" && typeof after === "number") pauseMs = Math.max(pauseMs ?? 0, ms(after - before));
+  }
+  return {
+    decidedMs: typeof lastWord === "number" && typeof m.audio_window_end === "number" ? ms(m.audio_window_end - lastWord) : null,
+    pauseMs,
+    endedBy: typeof m.trigger === "string" && /^[a-z_]{1,24}$/.test(m.trigger) ? m.trigger : null,
+    words: words.length,
+  };
 }
 
 export type Opened =
@@ -66,7 +105,7 @@ export function relay(client: Socket, open: (hello: Hello) => Promise<Opened>, w
   let upstream: Socket | null = null;
   let spent: ((ending: Ending) => Promise<void>) | null = null;
   let hello = false, over = false, bytes = 0;
-  let decidedMs: number | null = null;
+  let timing: Timing = { decidedMs: null, pauseMs: null, endedBy: null, words: 0 };
   const held: ArrayBuffer[] = [];
   let heldBytes = 0;
   const say = (message: object) => { try { client.send(JSON.stringify(message)); } catch { /* the page has gone */ } };
@@ -78,7 +117,7 @@ export function relay(client: Socket, open: (hello: Hello) => Promise<Opened>, w
     cancelLongest();
     try { upstream?.close(1000); } catch { /* already closed */ }
     try { client.close(1000); } catch { /* already closed */ }
-    if (spent && bytes) void spent({ bytes, decidedMs });
+    if (spent && bytes) void spent({ bytes, ...timing });
   };
   const cancelHello = wait(HELLO_MS, () => { if (!hello) end(); });
   const cancelLongest = wait(LONGEST_STREAM_MS, () => { say({ type: "quiet" }); end(); });
@@ -122,14 +161,12 @@ export function relay(client: Socket, open: (hello: Hello) => Promise<Opened>, w
 
   function heardFromModel(data: unknown) {
     if (over || typeof data !== "string") return;
-    let m: { event?: string; transcript?: string; audio_window_end?: number; words?: { end?: number }[] } = {};
+    let m: TurnInfo = {};
     try { m = JSON.parse(data); } catch { return; }
     if (m.event === "StartOfTurn") say({ type: "speech" });
     // A turn the model closes with no words in it (a cough, a noise) is not an answer: listen on.
     if (m.event === "EndOfTurn" && (m.transcript ?? "").trim()) {
-      const lastWord = m.words?.length ? m.words[m.words.length - 1].end : undefined;
-      if (typeof lastWord === "number" && typeof m.audio_window_end === "number")
-        decidedMs = Math.max(0, Math.round((m.audio_window_end - lastWord) * 1000));
+      timing = timingOf(m);
       say({ type: "heard", text: m.transcript!.trim() });
       end();
     }

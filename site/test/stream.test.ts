@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import worker from "../src/index";
 import type { Env } from "../src/index";
-import { relay } from "../src/stream";
+import { relay, timingOf } from "../src/stream";
 import type { Ending, Opened, Socket } from "../src/stream";
 import { streamCostMicros } from "../src/pricing";
 
@@ -57,7 +57,7 @@ describe("streamed hearing", () => {
     model.fire("message", JSON.stringify({ event: "EndOfTurn", transcript: " God forbids the bowing to images " }));
     expect(page.json()).toEqual([{ type: "speech" }, { type: "heard", text: "God forbids the bowing to images" }]);
     expect(page.closed && model.closed).toBe(true);
-    expect(spent).toEqual([{ bytes: 2 * 2560, decidedMs: null }]);   // written down once, for the audio passed on
+    expect(spent).toEqual([{ bytes: 2 * 2560, decidedMs: null, pauseMs: null, endedBy: null, words: 0 }]);   // written down once, for the audio passed on
   });
 
   it("listens on after a turn with no words in it", async () => {
@@ -87,7 +87,7 @@ describe("streamed hearing", () => {
     timers[3 * 60_000]();
     expect(page.json()).toEqual([{ type: "quiet" }]);
     expect(page.closed && model.closed).toBe(true);
-    expect(spent).toEqual([{ bytes: 2560, decidedMs: null }]);
+    expect(spent).toEqual([{ bytes: 2560, decidedMs: null, pauseMs: null, endedBy: null, words: 0 }]);
   });
 
   it("drops the model when the page goes, and counts what was streamed", async () => {
@@ -97,7 +97,7 @@ describe("streamed hearing", () => {
     page.fire("message", frame());
     page.close();                            // the trainee paused, or ended the training
     expect(model.closed).toBe(true);
-    expect(spent).toEqual([{ bytes: 2560, decidedMs: null }]);
+    expect(spent).toEqual([{ bytes: 2560, decidedMs: null, pauseMs: null, endedBy: null, words: 0 }]);
   });
 
   it("tells the page when the model fails", async () => {
@@ -134,7 +134,36 @@ describe("how long the model took to decide he had finished", () => {
       event: "EndOfTurn", transcript: "How do you know?", audio_window_end: 4.2,
       words: [{ word: "how", end: 2.9 }, { word: "know", end: 3.4 }],
     }));
-    expect(spent).toEqual([{ bytes: 2560, decidedMs: 800 }]);
+    expect(spent).toEqual([{ bytes: 2560, decidedMs: 800, pauseMs: null, endedBy: null, words: 2 }]);
+  });
+});
+
+describe("how he paused, and what ended his turn", () => {
+  // The shape of a real EndOfTurn from the model (Dec 1, 2026), its words cut short.
+  const real = {
+    event: "EndOfTurn", transcript: "So when you kiss the icon, you're honoring the saint.", audio_window_end: 7.0,
+    words: [
+      { word: "So", start: 0.4, end: 0.48 }, { word: "icon,", start: 1.36, end: 1.68 },
+      { word: "you're", start: 3.44, end: 3.76 }, { word: "honoring", start: 3.76, end: 4.16 }, { word: "saint.", start: 4.32, end: 4.8 },
+    ],
+    end_of_turn_confidence: 0.9097, trigger: "timeout",
+  };
+
+  it("keeps the longest quiet between his words, and that the wait ended it", () => {
+    expect(timingOf(real)).toEqual({ decidedMs: 2200, pauseMs: 1760, endedBy: "timeout", words: 5 });
+  });
+
+  it("passes them on with what he spent", async () => {
+    const { page, model, spent } = setUp();
+    page.fire("message", JSON.stringify({ token: "code" }));
+    await tick();
+    page.fire("message", frame());
+    model.fire("message", JSON.stringify(real));
+    expect(spent).toEqual([{ bytes: 2560, decidedMs: 2200, pauseMs: 1760, endedBy: "timeout", words: 5 }]);
+  });
+
+  it("has no pause for a single word, and keeps no ender it does not know the shape of", () => {
+    expect(timingOf({ words: [{ start: 0.2, end: 0.5 }], trigger: "Time Out!" })).toEqual({ decidedMs: null, pauseMs: null, endedBy: null, words: 1 });
   });
 });
 

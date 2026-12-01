@@ -73,3 +73,18 @@ CREATE TABLE IF NOT EXISTS signins (
   ip_tag  TEXT
 );
 CREATE INDEX IF NOT EXISTS signins_at ON signins (at);
+
+-- How the speech model heard each streamed answer, so that how long it waits for a trainee who has
+-- paused (eot_timeout_ms) can be set from how all trainees pause, not one. Timings only, never words.
+CREATE TABLE IF NOT EXISTS hearing (
+  id         INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id    TEXT    NOT NULL,
+  session_id TEXT    NOT NULL,
+  at         INTEGER NOT NULL,  -- milliseconds since 1970
+  words      INTEGER NOT NULL,  -- how many words he said
+  pause_ms   INTEGER,           -- the longest quiet between two of his words
+  decided_ms INTEGER,           -- from his last word to the model's verdict that he had finished
+  ended_by   TEXT,              -- what ended the turn, as the model says: timeout when the wait ran out
+  timeout_ms INTEGER NOT NULL   -- the wait in force then
+);
+CREATE INDEX IF NOT EXISTS hearing_at ON hearing (at);
