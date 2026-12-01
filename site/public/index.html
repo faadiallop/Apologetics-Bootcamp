@@ -199,6 +199,8 @@ let micOn = true;             // false while the trainee has paused listening
 let whenMicOn = null;         // set while it is his turn and listening is paused
 let recognition = null;
 let lastWord = 0, wordPush = 0, wordsReported = false;
+let lastSaid = "";            // the coach's last words: what the trainee is answering, for the verdict below
+let endedBy = null;           // how the page knew his last answer was whole: "verdict" or "wait"
 
 /* ---------- the visualizer ---------- */
 const shown = [0.55, 0.55, 0.55, 0.55, 0.55];
@@ -435,7 +437,25 @@ function say(text) {
 // was sent half-said. After each piece he says, the page listens this long more for the rest, and
 // sends what he said only once he has stayed quiet that long. Each listen is a single one, as every
 // browser supports; continuous listening is unreliable on Android and iPhone.
+// At each pause the page also asks the site whether his words so far are a finished thought
+// (judge, below); a "finished" that comes back before he speaks again sends his answer without the wait.
 const MORE_MS = 2000;
+
+// Whether he has finished, judged by Haiku from his words so far: true, false, or null when the site
+// gives no verdict (it failed, refused or was unreachable), and the page then simply waits.
+async function judge(text) {
+  try {
+    const res = await fetch("/api/ending", {
+      method: "POST",
+      headers: { authorization: "Bearer " + token, "content-type": "application/json" },
+      body: JSON.stringify({ session_id: session, text: text.slice(-1500), asked: lastSaid.slice(-600) }),
+    });
+    const body = res.ok ? await res.json() : null;
+    return body && typeof body.finished === "boolean" ? body.finished : null;
+  } catch {
+    return null;
+  }
+}
 
 function listen() {
   return new Promise((resolve, reject) => {
@@ -449,22 +469,35 @@ function listen() {
       r.lang = "en-US";
       r.interimResults = false;
       r.continuous = false;
-      let heard = "", failed = null, more = null;
+      let heard = "", failed = null, more = null, speaking = false, over = false, whole = false;
       // Once he has said something, this listen only waits for more: if he starts speaking, it waits for him.
       // The wait ends with stop(), not abort(), so words he has begun by then are kept: the browser
       // reports speech a moment after it starts, and some browsers may never report it.
       if (pieces.length) {
         more = setTimeout(() => r.stop(), MORE_MS);
-        r.onspeechstart = () => clearTimeout(more);
+        r.onspeechstart = () => { speaking = true; clearTimeout(more); };
+        // A "finished" ends the wait at once, but only if it judged all he has said and he has not
+        // begun again. Words he had begun by then come back from stop(), and he is heard out after all.
+        const judged = pieces.length;
+        judge(pieces.join(" ")).then((finished) => {
+          if (finished !== true || over || speaking || pieces.length !== judged) return;
+          whole = true;
+          clearTimeout(more);
+          r.stop();
+        });
       }
       r.onresult = (e) => { heard = [...e.results].map((x) => x[0].transcript).join(" ").trim(); };
       r.onerror = (e) => { if (e.error !== "no-speech" && e.error !== "aborted") failed = e.error; };
       r.onend = () => {
+        over = true;
         clearTimeout(more);
         if (!micOn && mode === "listening") return paused();
         if (mode !== "listening") return resolve(null);
         if (heard) { pieces.push(heard); return hear(); }
-        if (pieces.length) return resolve(pieces.join(" "));   // quiet for long enough: he has finished
+        if (pieces.length) {   // judged finished, or quiet for long enough
+          endedBy = whole ? "verdict" : "wait";
+          return resolve(pieces.join(" "));
+        }
         if (failed) return reject(new Error(failed));
         hear();   // silence before he has said anything: keep listening
       };
@@ -511,7 +544,7 @@ async function send(text) {
     res = await fetch("/api/turn", {
       method: "POST",
       headers: { authorization: "Bearer " + token, "content-type": "application/json" },
-      body: JSON.stringify({ session_id: session, group, text: text.slice(0, 1500) }),
+      body: JSON.stringify({ session_id: session, group, text: text.slice(0, 1500), ended_by: endedBy }),
     });
   } catch {
     return { say: "I couldn't reach the site. Check your connection.", stop: false };
@@ -525,6 +558,7 @@ async function send(text) {
   if (status === 0) return { say: "I couldn't reach the site. Check your connection.", stop: false };
   if (status !== 200) return { say: data.error || "Something went wrong.", stop: [404, 410, 429, 503].includes(status), reason: data.reason };
   session = data.session_id;
+  lastSaid = data.reply || "";
   keepSession(group, session, data.reply);
   // A streamed reply has been spoken by now.
   return { say: streamed ? "" : data.reply, warn: data.warning, stop: false };
@@ -595,6 +629,7 @@ async function converse(first, mine, again) {
   const current = () => mine === run;
   let text = first;
   if (again) {
+    lastSaid = again;
     await say(again);
     if (!current() || (text = await nextWords(current)) === null) return;
   }

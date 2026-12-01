@@ -36,6 +36,8 @@ What the coach had left to say when he was cut short is not spoken again; the tr
 
 The browser stops listening at the trainee's first short pause. So that a breath mid-answer does not send half of it, the page goes on listening for two more seconds after each piece he says, and sends the answer only once he has been quiet that long (`MORE_MS` in `public/index.html`). Each listen is a single one, which every browser supports; continuous listening is unreliable on Android and iPhone.
 
+At each of those pauses the page also sends his words so far, and the coach's last words, to the site (`/api/ending`), where Haiku judges whether he has finished his thought (`src/ending.ts`). A "finished" that comes back before he starts speaking again sends his answer at once, without the two seconds. A "not finished", a verdict that comes too late, or none at all (the site fails or refuses) leaves the two-second wait as it was. In doubt, Haiku is told to answer "not finished", since that costs only the wait. Each verdict is a small call, counted against the same allowances as a turn (role `ending` in `usage`), though not against the six messages a minute.
+
 ## When training ends
 
 The coach never ends a training on its own; it goes on, round after round, until one of these stops it:
@@ -118,7 +120,7 @@ A trainee's card is kept, since it is how the coach remembers his progress. What
 
 ## Server logs
 
-The Worker's logs are kept by Cloudflare (`observability` in `wrangler.jsonc`). Each turn logs who, which session, which models were called, the cost, any error, and how long the trainee waited: `first_word_ms` until the first word could be spoken, `call_done_ms` until each model call was back, and `ms` until the turn was over. It never logs what was said. Read them in the Cloudflare dashboard under Workers & Pages, `bootcamp-site`, Logs, or watch them live with `wrangler.cmd tail bootcamp-site`.
+The Worker's logs are kept by Cloudflare (`observability` in `wrangler.jsonc`). Each turn logs who, which session, which models were called, the cost, any error, and how long the trainee waited: `first_word_ms` until the first word could be spoken, `call_done_ms` until each model call was back, and `ms` until the turn was over. A turn also logs `ended_by`: whether the page sent it on Haiku's verdict (`verdict`) or after the two-second wait (`wait`). Each verdict is logged as `ending judged`, with `finished`, the number of words judged and `ms` until it was back. It never logs what was said. Read them in the Cloudflare dashboard under Workers & Pages, `bootcamp-site`, Logs, or watch them live with `wrangler.cmd tail bootcamp-site`.
 
 ## Check a change
 
@@ -126,7 +128,7 @@ The Worker's logs are kept by Cloudflare (`observability` in `wrangler.jsonc`). 
 - `npm.cmd test` (limits, prices, invite codes, and who speaks when; no model is called)
 - `npm.cmd run check-bundle` (builds the Worker without deploying it)
 - `cd rounds; node speaking.mjs` (the page's speaking of a streamed reply in a real browser, with a stand-in for its voice: the first sentence is spoken while the rest is arriving, and a reply cut short or broken off ends rightly; free)
-- `cd rounds; node listening.mjs` (the page's listening in a real browser, with a stand-in for its speech recognition: an answer said with pauses is sent whole, and one ended by a long pause is sent then; free)
+- `cd rounds; node listening.mjs` (the page's listening in a real browser, with a stand-in for its speech recognition: an answer said with pauses is sent whole, and one ended by a long pause is sent then; with a stand-in for the site's verdict, a finished answer is sent at once, one paused mid-sentence is waited on, a late verdict is ignored, and a failing site falls back to the wait; free)
 - `cd rounds; node voices.mjs` (the voice the coach speaks with, chosen from stand-in voice lists of Edge, Chrome, a Mac, an iPhone and Android; free)
 
 ## Train on it as a trainee would

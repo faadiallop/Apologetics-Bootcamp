@@ -2,12 +2,13 @@
 
 import Anthropic from "@anthropic-ai/sdk";
 import type { CoachReply, MemberReply, Models, Say } from "./engine";
+import { ENDING_PROMPT, ENDING_SCHEMA, endingMessage, readEnding } from "./ending";
 import { coachSystem, memberSystem, routerSystem } from "./materials";
 import { COACH_MODEL, SMALL_MODEL } from "./pricing";
 import type { Usage } from "./pricing";
 import type { ChatMessage, Route } from "./round";
 
-export type Record = (role: "coach" | "router" | "member", model: string, usage: Usage) => void;
+export type Record = (role: "coach" | "router" | "member" | "ending", model: string, usage: Usage) => void;
 
 const TOOLS: Anthropic.Tool[] = [
   {
@@ -158,4 +159,22 @@ export function makeModels(apiKey: string, groupId: string, record: Record): Mod
       }
     },
   };
+}
+
+/**
+ * Whether the trainee has finished speaking, from his words so far and what the coach last said
+ * (ending.ts). Small and quick: thinking off, a short prompt, and a verdict held to one field.
+ * Gives null when the answer cannot be read; the page then waits as it did before.
+ */
+export async function judgeEnding(apiKey: string, heard: string, asked: string | null, record: Record): Promise<boolean | null> {
+  const client = new Anthropic({ apiKey, maxRetries: 0, timeout: 5000 });
+  const res = await client.messages.create({
+    model: SMALL_MODEL,
+    max_tokens: 20,
+    output_config: { effort: "low", format: { type: "json_schema", schema: ENDING_SCHEMA } },
+    system: ENDING_PROMPT,
+    messages: [{ role: "user", content: endingMessage(heard, asked) }],
+  });
+  record("ending", res.model, res.usage);
+  return readEnding(res.stop_reason, res.content.map((b) => (b.type === "text" ? b.text : "")).join(""));
 }

@@ -10,6 +10,11 @@
 // because the browser has not yet reported his speech when the wait ends. The coach's rule on
 // answers cut off (SKILL.md, "What speech recognition loses") covers that case.
 //
+// At each pause the page also asks the site whether he has finished (/api/ending, judged by Haiku), and
+// sends his answer at once on a "finished". Scenarios J to M stand in for the site's verdict: the
+// verdict for the words so far, and how long it takes. The others have no verdict (the stand-in
+// server answers 404), so the page waits as it did before.
+//
 // Free: no model or Worker is used. Run from site/rounds: node listening.mjs
 import { chromium } from "playwright";
 import { createServer } from "node:http";
@@ -90,6 +95,22 @@ const scenarios = [
   { name: "G. Silence first, then an answer", want: "Bowing down and serving",
     phrases: [S("Bowing down and serving", 9500, 11000)] },
   { name: "H. Microphone blocked", failWith: "not-allowed", want: "error not-allowed", phrases: [] },
+  // The site's verdict. "verdict" gives { finished } for the words so far, or a status the site fails with.
+  // Without a verdict, A's answer ends 2.5 s in and is sent about 5.5 s in; with one, about 2 s sooner.
+  { name: "J. Finished ending: sent at once", want: "God forbids the bowing to images", endedBy: "verdict", within: 4.2,
+    verdict: () => ({ finished: true }), verdictMs: 300,
+    phrases: [S("God forbids the bowing to images", 500, 2500)] },
+  { name: "K. Mid-sentence pause: waited on", want: "God forbids the bowing to images and serving them as well", endedBy: "verdict",
+    verdict: (text) => ({ finished: !/ and$/.test(text) }), verdictMs: 300,
+    phrases: [S("God forbids the bowing to images and", 500, 2500), S("serving them as well", 4000, 5500)] },
+  // "Finished" on his first piece comes back 1.5 s after the pause, when he has begun again: it is
+  // ignored. The whole answer is judged unfinished here, so that only the wait can end it.
+  { name: "L. Verdict arrives after he speaks again", want: "God forbids the bowing to images and serving them as well", endedBy: "wait",
+    verdict: (text) => ({ finished: text === "God forbids the bowing to images" }), verdictMs: 1500,
+    phrases: [S("God forbids the bowing to images", 500, 2500), S("and serving them as well", 3800, 5500)] },
+  { name: "M. The site fails: the two-second wait", want: "God forbids the bowing to images", endedBy: "wait", atLeast: 5,
+    verdict: () => 500, verdictMs: 100,
+    phrases: [S("God forbids the bowing to images", 500, 2500)] },
 ];
 
 const browser = await chromium.launch();
@@ -98,6 +119,14 @@ for (const sc of scenarios) {
   const page = await browser.newPage();
   page.on("pageerror", (e) => console.log("  pageerror:", e.message));
   await page.addInitScript(fake(sc.phrases, sc));
+  const asked = [];
+  if (sc.verdict) await page.route("**/api/ending", async (route) => {
+    const { text } = JSON.parse(route.request().postData());
+    const v = sc.verdict(text);
+    asked.push(`"${text}" -> ${JSON.stringify(v)}`);
+    await new Promise((r) => setTimeout(r, sc.verdictMs));
+    await route.fulfill(typeof v === "number" ? { status: v, body: "{}" } : { contentType: "application/json", body: JSON.stringify(v) });
+  });
   await page.goto(BASE);
   const t = Date.now();
   const got = await page.evaluate(() => Promise.race([
@@ -105,9 +134,12 @@ for (const sc of scenarios) {
     new Promise((r) => setTimeout(() => r("TIMEOUT"), 30000)),
   ]));
   const secs = ((Date.now() - t) / 1000).toFixed(1);
-  const ok = sc.ok ? sc.ok(got) : got === sc.want;
+  const endedBy = await page.evaluate(() => endedBy);
+  const ok = (sc.ok ? sc.ok(got) : got === sc.want) &&
+    (!sc.endedBy || endedBy === sc.endedBy) && (!sc.within || secs <= sc.within) && (!sc.atLeast || secs >= sc.atLeast);
   if (!ok) failed++;
-  console.log(`${ok ? "PASS" : "FAIL"}  ${sc.name}  (${secs}s)\n      got:  ${JSON.stringify(got)}${ok ? "" : "\n      want: " + JSON.stringify(sc.want)}`);
+  console.log(`${ok ? "PASS" : "FAIL"}  ${sc.name}  (${secs}s${sc.verdict ? ", ended by " + endedBy : ""})\n      got:  ${JSON.stringify(got)}${ok ? "" : "\n      want: " + JSON.stringify(sc.want) + (sc.endedBy ? " ended by " + sc.endedBy : "") + (sc.within ? " within " + sc.within + "s" : "") + (sc.atLeast ? " after " + sc.atLeast + "s" : "")}`);
+  if (process.env.VERBOSE || !ok) for (const a of asked) console.log("        asked " + a);
   if (process.env.VERBOSE || !ok) for (const l of await page.evaluate(() => window.__log)) console.log("        " + l);
   await page.close();
 }

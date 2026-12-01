@@ -2,7 +2,7 @@
 // key is held, the caller is checked, and the budget is checked before anything is spent.
 
 import Anthropic from "@anthropic-ai/sdk";
-import { makeModels } from "./anthropic";
+import { judgeEnding, makeModels } from "./anthropic";
 import { generateCode, hashCode, openCode, sealCode, same } from "./auth";
 import { newSession, takeTurn } from "./engine";
 import type { Session } from "./engine";
@@ -100,7 +100,10 @@ async function killed(env: Env): Promise<boolean> {
   return row?.value === "1";
 }
 
-/** What has been spent this month. The site's totals leave out the owner, who pays his own way (see quota.check). */
+/**
+ * What has been spent this month. The site's totals leave out the owner, who pays his own way (see quota.check).
+ * The pace counts only the turns he sends: the router's calls and the checks of whether he has finished are parts of a turn.
+ */
 async function spendSoFar(env: Env, user: string, now: Date, sessionTurns: number): Promise<Spend> {
   const today = day(now);
   const totals = await env.DB.prepare(
@@ -109,7 +112,7 @@ async function spendSoFar(env: Env, user: string, now: Date, sessionTurns: numbe
        COALESCE(SUM(CASE WHEN user_id = ?1 THEN cost_micros END), 0) AS userMonth,
        COALESCE(SUM(CASE WHEN day = ?2 AND user_id != ?5 THEN cost_micros END), 0) AS siteDay,
        COALESCE(SUM(CASE WHEN user_id != ?5 THEN cost_micros END), 0) AS siteMonth,
-       COALESCE(SUM(CASE WHEN user_id = ?1 AND role != 'router' AND at > ?4 THEN 1 END), 0) AS turnsLastMinute
+       COALESCE(SUM(CASE WHEN user_id = ?1 AND role NOT IN ('router', 'ending') AND at > ?4 THEN 1 END), 0) AS turnsLastMinute
      FROM usage WHERE day >= ?3`,
   )
     .bind(user, today, today.slice(0, 8) + "01", now.getTime() - 60_000, OWNER)
@@ -141,7 +144,9 @@ const event = (body: unknown) => new TextEncoder().encode(`data: ${JSON.stringif
  * A turn refused before anything is spent is still answered as plain JSON, with its status.
  */
 async function turn(request: Request, env: Env, user: User, ctx: ExecutionContext): Promise<Response> {
-  const body = (await request.json().catch(() => null)) as { session_id?: string; group?: string; text?: string } | null;
+  const body = (await request.json().catch(() => null)) as { session_id?: string; group?: string; text?: string; ended_by?: string } | null;
+  // How the page knew he had finished: Haiku's verdict, or two seconds of quiet. Logged, to judge the verdict by.
+  const endedBy = body?.ended_by === "verdict" || body?.ended_by === "wait" ? body.ended_by : undefined;
   let text = (body?.text ?? "").trim();
   if (!text) return json({ error: "Say something first." }, 400);
   if (text.length > MAX_MESSAGE) return json({ error: `Keep a message under ${MAX_MESSAGE} characters.` }, 400);
@@ -242,6 +247,7 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
       session: id,
       group,
       route: result?.route?.route ?? (result ? "coach" : undefined),
+      ended_by: endedBy,
       calls: used.map((u) => u.role + ":" + u.model),
       first_word_ms: firstWordMs,
       call_done_ms: used.map((u) => u.doneMs),
@@ -286,6 +292,63 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
   return new Response(readable, {
     headers: { "content-type": "text/event-stream; charset=utf-8", "cache-control": "no-store" },
   });
+}
+
+/**
+ * Whether the trainee has finished speaking, from his words so far (src/ending.ts). The page asks at
+ * each pause, and sends his answer at once on a "finished". It is spent and limited like a turn's
+ * calls, and logged with its verdict and timing, never his words. Any failure gives no verdict, and
+ * the page then waits its two seconds as before.
+ */
+async function ending(request: Request, env: Env, user: User): Promise<Response> {
+  const body = (await request.json().catch(() => null)) as { session_id?: string; text?: string; asked?: string } | null;
+  const heard = (body?.text ?? "").trim();
+  const session = body?.session_id ?? "";
+  if (!heard || !session) return json({ error: "Nothing to judge." }, 400);
+  if (await killed(env)) return json({ error: "Training is paused for now.", reason: "paused" }, 503);
+
+  const now = new Date();
+  const limits = limitsFromEnv(env as Record<string, string | undefined>);
+  const verdict = check(limits, await spendSoFar(env, user.id, now, 0), daysLeftInMonth(now), user.owner);
+  if (!verdict.ok) return json({ error: verdict.message, reason: verdict.reason }, 429);
+
+  const began = Date.now();
+  const used: { model: string; usage: Usage }[] = [];
+  let finished: boolean | null = null;
+  let failure: unknown = null;
+  try {
+    finished = await judgeEnding(env.ANTHROPIC_API_KEY, heard, typeof body?.asked === "string" ? body.asked : null, (_role, model, usage) =>
+      used.push({ model, usage }),
+    );
+  } catch (error) {
+    failure = error;
+  }
+  const spent = used.reduce((sum, u) => sum + costMicros(u.model, u.usage), 0);
+  if (used.length) {
+    await env.DB.batch(used.map((u) =>
+      env.DB.prepare(
+        `INSERT INTO usage (user_id, session_id, day, at, role, model, input_tokens, output_tokens, cache_read_tokens, cache_write_tokens, cost_micros)
+         VALUES (?, ?, ?, ?, 'ending', ?, ?, ?, ?, ?, ?)`,
+      ).bind(
+        user.id, session, day(now), now.getTime(), u.model,
+        u.usage.input_tokens ?? 0, u.usage.output_tokens ?? 0,
+        u.usage.cache_read_input_tokens ?? 0, u.usage.cache_creation_input_tokens ?? 0, costMicros(u.model, u.usage),
+      ),
+    ));
+  }
+  // The verdict and how long it took, so its worth can be judged from real sessions. Never his words.
+  console.log(JSON.stringify({
+    event: "ending judged",
+    user: user.id,
+    session,
+    finished,
+    words: heard.split(/\s+/).length,
+    ms: Date.now() - began,
+    cost_usd: spent / 1_000_000,
+    error: failure instanceof Error ? failure.name + ": " + failure.message.slice(0, 300) : undefined,
+  }));
+  if (finished === null) return json({ error: "No verdict." }, 502);
+  return json({ finished });
 }
 
 async function status(env: Env, user: User): Promise<Response> {
@@ -433,6 +496,7 @@ export default {
     if (pathname === "/api/signin" && request.method === "POST") return signIn(request, env, user);
 
     if (pathname === "/api/turn" && request.method === "POST") return turn(request, env, user, ctx);
+    if (pathname === "/api/ending" && request.method === "POST") return ending(request, env, user);
     if (pathname === "/api/status" && request.method === "GET") return status(env, user);
 
     if (pathname.startsWith("/api/admin/")) {
