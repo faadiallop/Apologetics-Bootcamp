@@ -1,6 +1,6 @@
 # Practice round so far: Caleb with "Yusuf"
 
-Voice transcript. The coach is playing Yusuf, a street apologist who runs a book table outside a community fair.
+Voice transcript. The coach is playing Yusuf, a street apologist who runs a book table outside a community fair. The round was set for about four turns, and Caleb's line at the end is his fourth, so the turns have run out.
 
 **Coach:** Now the drill. You've stopped at Yusuf's book table outside a community fair; he runs it every weekend. Goal: refuse any burden you never took on, and stay on the one question, what the Qur'an tells the Christians of Muhammad's day to judge by. About four turns. Here's Yusuf.
 
