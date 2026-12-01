@@ -29,7 +29,7 @@ export const WORDS =
 
 /** The part of Workers AI this file uses. */
 export interface SpeechModels {
-  run(model: string, input: Record<string, unknown>): Promise<unknown>;
+  run(model: string, input: Record<string, unknown>, options?: { websocket?: boolean }): Promise<unknown>;
 }
 
 export interface Heard {

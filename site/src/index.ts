@@ -9,9 +9,11 @@ import type { Session } from "./engine";
 import { lengthOf } from "./length";
 import { GROUPS } from "./materials";
 import { nameHashes } from "./names";
+import { STREAM_HEARING, STREAM_MODEL, STREAM_RATE, relay } from "./stream";
+import type { Ending, Hello, Opened, Socket } from "./stream";
 import { HEAR_MODEL, LONGEST_BYTES, SHORTEST_BYTES, hear } from "./listen";
 import type { SpeechModels } from "./listen";
-import { costMicros, hearCostMicros } from "./pricing";
+import { costMicros, hearCostMicros, streamCostMicros } from "./pricing";
 import type { Usage } from "./pricing";
 import { check, daysLeftInMonth, limitsFromEnv, nearing, siteDailyAllowance } from "./quota";
 import type { Spend } from "./quota";
@@ -25,6 +27,8 @@ export interface Env {
   OWNER_TOKEN: string;
   /** Opens GET /api/name-hashes and nothing else: the privacy check's own token. Unset, that address is shut. */
   NAMES_TOKEN?: string;
+  /** How the site hears the trainee: "whisper" (the default) or "flux", streamed. See wrangler.jsonc. */
+  HEARING?: string;
   [limit: string]: unknown;
 }
 
@@ -46,7 +50,11 @@ const json = (body: unknown, status = 200) =>
 
 /** Who is asking: the owner, an invited trainee whose invite still stands, or no one. */
 async function whoIs(request: Request, env: Env): Promise<User | null> {
-  const given = (request.headers.get("authorization") ?? "").replace(/^Bearer\s+/i, "").trim();
+  return whoHolds((request.headers.get("authorization") ?? "").replace(/^Bearer\s+/i, "").trim(), env);
+}
+
+/** Who holds this code: the owner, an invited trainee whose invite still stands, or no one. */
+async function whoHolds(given: string, env: Env): Promise<User | null> {
   if (!given || given.length > 200) return null;
   if (same(given, env.OWNER_TOKEN ?? "")) return { id: OWNER, name: "Owner", owner: true };
   const row = await env.DB.prepare("SELECT id, name FROM users WHERE code_hash = ? AND active = 1")
@@ -375,6 +383,60 @@ async function listen(request: Request, env: Env, user: User): Promise<Response>
   return json({ text: heard.text, complete: heard.complete });
 }
 
+/** How the site hears the trainee: "whisper" (src/listen.ts, the default) or "flux", streamed (src/stream.ts). */
+const hearing = (env: Env) => (env.HEARING === "flux" ? "flux" : "whisper");
+
+/**
+ * Open the streaming speech model for one answer, once the page has said who it is, after the same checks
+ * as a turn: the code, the pause switch and the spending limits. What the audio cost is written down at the
+ * end, as a `listen` row, which counts against the same limits. What he said is never logged.
+ */
+async function openStream(hello: Hello, request: Request, env: Env, ctx: ExecutionContext): Promise<Opened> {
+  const user = await whoHolds(hello.token.slice(0, 201), env);
+  if (!user) {
+    if (hello.token) await refused(request, env);
+    return { refused: { reason: "signed-out", error: "Sign in first." } };
+  }
+  if (await killed(env)) return { refused: { reason: "paused", error: "Training is paused for now." } };
+  const now = new Date();
+  const verdict = check(limitsFromEnv(env as Record<string, string | undefined>), await spendSoFar(env, user.id, now), daysLeftInMonth(now), user.owner);
+  if (!verdict.ok) return { refused: { reason: verdict.reason, error: verdict.message } };
+
+  const began = Date.now();
+  const res = (await env.AI.run(STREAM_MODEL, { encoding: "linear16", sample_rate: String(STREAM_RATE), ...STREAM_HEARING }, { websocket: true })) as Response;
+  const upstream = res.webSocket;
+  if (!upstream) throw new Error(`The speech model gave no socket (${res.status}).`);
+  upstream.accept();
+  const connectMs = Date.now() - began;
+  const session = hello.session_id.slice(0, 64);
+  return {
+    upstream: upstream as unknown as Socket,
+    spent: async ({ bytes, decidedMs }: Ending) => {
+      const cost = streamCostMicros(bytes);
+      const at = new Date();
+      const write = env.DB.prepare(
+        "INSERT INTO usage (user_id, session_id, day, at, role, model, cost_micros) VALUES (?, ?, ?, ?, 'listen', ?, ?)",
+      ).bind(user.id, session, day(at), at.getTime(), STREAM_MODEL, cost).run();
+      ctx.waitUntil(write);
+      await write;
+      console.log(JSON.stringify({
+        event: "streamed", user: user.id, session, seconds: Math.round((bytes / (STREAM_RATE * 2)) * 10) / 10,
+        connect_ms: connectMs, decided_ms: decidedMs, cost_usd: cost / 1_000_000,
+      }));
+    },
+  };
+}
+
+/** One answer, streamed: a WebSocket that the page opens while the coach listens, when HEARING is "flux". */
+function listenStreamed(request: Request, env: Env, ctx: ExecutionContext): Response {
+  if (hearing(env) !== "flux") return json({ error: "Not found." }, 404);
+  if (request.headers.get("upgrade")?.toLowerCase() !== "websocket") return json({ error: "Listening needs a WebSocket." }, 426);
+  const [page, worker] = Object.values(new WebSocketPair());
+  relay(worker as unknown as Socket, (hello) => openStream(hello, request, env, ctx));
+  worker.accept();
+  return new Response(null, { status: 101, webSocket: page });
+}
+
 async function status(env: Env, user: User): Promise<Response> {
   const now = new Date();
   const limits = limitsFromEnv(env as Record<string, string | undefined>);
@@ -383,6 +445,7 @@ async function status(env: Env, user: User): Promise<Response> {
   return json({
     name: user.name,
     owner: user.owner,
+    hearing: hearing(env),
     // The owner trains on his own key with no allowance; the limits below are those of the people he invites.
     allowance: !user.owner,
     paused: await killed(env),
@@ -526,6 +589,8 @@ export default {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const { pathname } = new URL(request.url);
     if (!pathname.startsWith("/api/")) return new Response("Not found", { status: 404 });
+    // A browser can't put a header on a WebSocket, so the page says who it is in the socket's first message.
+    if (pathname === "/api/listen-stream") return listenStreamed(request, env, ctx);
     if (pathname === "/api/name-hashes") return nameHashesFor(request, env);
     const user = await whoIs(request, env);
     if (!user) {

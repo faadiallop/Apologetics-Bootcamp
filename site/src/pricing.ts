@@ -46,6 +46,18 @@ export function hearCostMicros(seconds: number): number {
   return Math.ceil((seconds / 60) * HEAR_USD_PER_MINUTE * 1_000_000);
 }
 
+// Streamed hearing (HEARING = "flux", src/stream.ts) is paid for by the minute of audio streamed to
+// Deepgram Flux on Workers AI, silence included: $0.0077 a minute over a WebSocket (list price, read
+// Dec 1, 2026 at https://developers.cloudflare.com/workers-ai/models/flux/).
+export const STREAM_USD_PER_MINUTE = 0.0077;
+/** Bytes of 16-bit audio at 16 kHz in one second. */
+const STREAM_BYTES_PER_SECOND = 32_000;
+
+/** What streaming this many bytes of the trainee's voice cost, in micro-dollars. */
+export function streamCostMicros(bytes: number): number {
+  return Math.ceil(((bytes / STREAM_BYTES_PER_SECOND) * STREAM_USD_PER_MINUTE * 1_000_000) / 60);
+}
+
 export function costMicros(model: string, usage: Usage): number {
   const p = PRICES[model] ?? UNKNOWN;
   const written = usage.cache_creation_input_tokens ?? 0;
