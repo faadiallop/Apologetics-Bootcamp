@@ -6,6 +6,7 @@ import { makeModels } from "./anthropic";
 import { generateCode, hashCode, openCode, sealCode, same } from "./auth";
 import { newSession, takeTurn } from "./engine";
 import type { Session } from "./engine";
+import { UNREAD } from "./round";
 import { GROUPS } from "./materials";
 import { costMicros } from "./pricing";
 import type { Usage } from "./pricing";
@@ -242,6 +243,8 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
       session: id,
       group,
       route: result?.route?.route ?? (result ? "coach" : undefined),
+      // Set when the router's answer could not be read and the member was let speak instead.
+      router_unread: result?.route?.note === UNREAD ? true : undefined,
       calls: used.map((u) => u.role + ":" + u.model),
       first_word_ms: firstWordMs,
       call_done_ms: used.map((u) => u.doneMs),

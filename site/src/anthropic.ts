@@ -5,6 +5,7 @@ import type { CoachReply, MemberReply, Models, Say } from "./engine";
 import { coachSystem, memberSystem, routerSystem } from "./materials";
 import { COACH_MODEL, SMALL_MODEL } from "./pricing";
 import type { Usage } from "./pricing";
+import { ROUTE_SCHEMA } from "./round";
 import type { ChatMessage, Route } from "./round";
 
 export type Record = (role: "coach" | "router" | "member", model: string, usage: Usage) => void;
@@ -60,18 +61,6 @@ const cachedForAnHour = (text: string) => ({ type: "text" as const, text, cache_
 
 export function makeModels(apiKey: string, groupId: string, record: Record): Models {
   const client = new Anthropic({ apiKey });
-
-  async function small(role: "router" | "member", system: string, user: string, maxTokens: number): Promise<string> {
-    const res = await client.messages.create({
-      model: SMALL_MODEL,
-      max_tokens: maxTokens,
-      output_config: { effort: "low" },
-      system: [cached(system)],
-      messages: [{ role: "user", content: user }],
-    });
-    record(role, res.model, res.usage);
-    return res.content.map((b) => (b.type === "text" ? b.text : "")).join("").trim();
-  }
 
   return {
     async coach(history: ChatMessage[], say: Say = () => {}): Promise<CoachReply> {
@@ -131,9 +120,22 @@ export function makeModels(apiKey: string, groupId: string, record: Record): Mod
       return reply;
     },
 
-    router(roundSoFar: string, card: string | null): Promise<string> {
+    async router(roundSoFar: string, card: string | null): Promise<string> {
       const user = `# The round so far\n\n${roundSoFar}\n\n# The trainee's newest card\n\n${card ?? "He has no card yet."}`;
-      return small("router", routerSystem(), user, 1000);
+      // The router answers without thinking first, held to ROUTE_SCHEMA. With thinking on it spent
+      // four to six seconds a turn in a long round, and its thinking filled the 1,000 tokens it is
+      // allowed, so that its answer was cut off and could not be read (measured, 30 November 2026).
+      // The schema has it write its counts before its route, which is the thinking it still does.
+      const res = await client.messages.create({
+        model: SMALL_MODEL,
+        max_tokens: 1000,
+        thinking: { type: "disabled" },
+        output_config: { effort: "low", format: { type: "json_schema", schema: ROUTE_SCHEMA } },
+        system: [cached(routerSystem())],
+        messages: [{ role: "user", content: user }],
+      });
+      record("router", res.model, res.usage);
+      return res.content.map((b) => (b.type === "text" ? b.text : "")).join("").trim();
     },
 
     async member(roundSoFar: string, route: Route): Promise<MemberReply | null> {

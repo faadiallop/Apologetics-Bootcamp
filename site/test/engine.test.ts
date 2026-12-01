@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { CROSSED_EARLY, newSession, takeTurn } from "../src/engine";
 import type { CoachReply, MemberReply, Models } from "../src/engine";
 import { costMicros } from "../src/pricing";
-import { coachMessages, parseRoute } from "../src/round";
+import { ROUTE_SCHEMA, UNREAD, coachMessages, parseRoute } from "../src/round";
 import type { ChatMessage, Route } from "../src/round";
 
 function fake(script: { coach?: CoachReply[]; router?: string[]; member?: (string | MemberReply | null)[] }) {
@@ -39,6 +39,21 @@ describe("parseRoute", () => {
       route: "close",
       kind: "crossed-early",
     }));
+  it("lets the member speak, and says why, when the answer was cut off before its end", () =>
+    expect(parseRoute('{"drilled_tactic":"step 1","his_turns":7,"note":"He said goodbye, so the rou')).toEqual({ route: "member", note: UNREAD }));
+  it("reads an answer in the order the schema gives, counts first", () =>
+    expect(
+      parseRoute('{"drilled_tactic":"step 1","his_turns":7,"leaving_line_given":true,"closing_turns_used":2,"turns_since_last_pause":null,"rule":3,"note":"Second closing turn.","route":"close","kind":"closing-turns-done"}'),
+    ).toMatchObject({ route: "close", kind: "closing-turns-done", note: "Second closing turn." }));
+  it("takes an empty kind as none", () =>
+    expect(parseRoute('{"route":"member","kind":""}').kind).toBeUndefined());
+  it("holds the router's answer to the routes the engine knows, with the counts required and written first", () => {
+    expect(ROUTE_SCHEMA.properties.route.enum).toEqual(["member", "member-leaving", "member-closing", "close", "hint"]);
+    const order = Object.keys(ROUTE_SCHEMA.properties);
+    expect(order.indexOf("closing_turns_used")).toBeLessThan(order.indexOf("route"));
+    expect(ROUTE_SCHEMA.required).toContain("route");
+    expect(ROUTE_SCHEMA.additionalProperties).toBe(false);
+  });
   it("reads it out of surrounding text", () =>
     expect(parseRoute('Here:\n{"route":"hint","asked":true}').asked).toBe(true));
   it("stays with the member when the answer can't be read", () => {
