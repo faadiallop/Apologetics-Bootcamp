@@ -29,6 +29,10 @@ export interface Env {
 }
 
 const MAX_MESSAGE = 1500;
+
+/** Said when the site has no key for the coach, at sign-in and at a turn, so no one signs in to a coach that cannot answer. */
+const NO_KEY = "The site isn't set up yet: it has no key for the coach. Tell the person who runs it.";
+const noKey = (env: Env) => !(env.ANTHROPIC_API_KEY ?? "").trim();
 const OWNER = "owner";
 
 interface User {
@@ -77,6 +81,7 @@ async function refused(request: Request, env: Env): Promise<boolean> {
 }
 
 async function signIn(request: Request, env: Env, user: User): Promise<Response> {
+  if (noKey(env)) return json({ error: NO_KEY, reason: "no key" }, 503);
   const { country, tag } = await placeOf(request, env);
   await env.DB.prepare("INSERT INTO signins (at, user_id, outcome, country, ip_tag) VALUES (?, ?, ?, ?, ?)")
     .bind(Date.now(), user.id, user.owner ? "owner" : "trainee", country, tag)
@@ -175,6 +180,7 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
   if (!text) return json({ error: "Say something first." }, 400);
   if (text.length > MAX_MESSAGE) return json({ error: `Keep a message under ${MAX_MESSAGE} characters.` }, 400);
   if (await killed(env)) return json({ error: "Training is paused for now.", reason: "paused" }, 503);
+  if (noKey(env)) return json({ error: NO_KEY, reason: "no key" }, 503);
 
   const now = new Date();
   let id = body?.session_id;

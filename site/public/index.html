@@ -850,7 +850,7 @@ $("signin").addEventListener("submit", async (e) => {
   const res = await fetch("/api/signin", { method: "POST", headers: { authorization: "Bearer " + typed, "content-type": "application/json" }, body: "{}" }).catch(() => null);
   if (!res || !res.ok) {
     const data = res ? await res.json().catch(() => ({})) : {};
-    $("refusal").textContent = res && res.status === 429 ? data.error : res ? "That code was not accepted. Check it and try again." : "The site could not be reached.";
+    $("refusal").textContent = res && (res.status === 429 || res.status === 503) && data.error ? data.error : res ? "That code was not accepted. Check it and try again." : "The site could not be reached.";
     $("refusal").hidden = false;
     return;
   }
