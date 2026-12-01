@@ -8,27 +8,27 @@ Source: skill stamp 8afceae0
 
 Before we begin, take a moment to pray.
 
-Here is how this training works. We ask questions instead of making speeches, so that what the atheist already uses does the work. Christ silenced his opponents with questions, and Greg Koukl's book Tactics trains the same skill.
+First, the method. We ask questions instead of making speeches, so what the atheist already uses does the work. Christ silenced his opponents with questions, and Greg Koukl's book Tactics trains this skill.
 
-The argument is called Borrowed Ground. In one sentence: to argue against God, the atheist must stand on things only God provides, logic that holds everywhere, a mind that can be trusted, a nature that stays orderly, and right and wrong that truly bind, so he is standing on God's ground to deny him.
+Next, the argument. It is called Borrowed Ground. To argue against God, the atheist has to use things only God provides: logic that holds everywhere, a mind he can trust, a nature that stays orderly, and right and wrong that truly bind. So he stands on God's ground to deny him.
 
-Why this approach? Arguments from evidence, such as the universe's beginning, design or the resurrection, often stall with an atheist, because he judges each piece by a standard of evidence that has already ruled God out. The real dispute is over that standard. So we don't ask him to accept anything new. We ask about four things he already uses every time he argues, and show that his view can't account for them. That is Scripture's own account of him: he knows God and pushes that knowledge away.
+Why this way? Arguments from evidence often stall, because he judges evidence by a standard that has already ruled God out. So we ask nothing new of him. We ask about four things he uses every time he argues, and show that his view can't account for them. That is how Scripture describes him: he knows God and pushes that knowledge away.
 
-Here is what will happen. First come short lessons, each checked with one question. Then come practice conversations in which I play an atheist, with quick coaching after each. Most of the practice goes to the parts of the method you find hardest, taken in the order Koukl teaches them. Once the method is sure, we'll practice the gospel and how to cross to it. Then come real conversations, and at the end you'll teach someone else.
+Here is what will happen. First come short lessons. Then come practice conversations, where I play an atheist and coach you after each, mostly on what you find hardest. Then you'll learn to cross to the gospel. Last come real conversations, and you'll teach someone else.
 
-Would you like to start with some background on who atheists are, just the facts that bear on this approach? Or shall we go straight to the first lesson?
+Would you like to begin with some background on who atheists are?
 
 ## opening-not-beginner
 
 Before we begin, take a moment to pray.
 
-Here is how this training works. We ask questions instead of making speeches, so that what the atheist already uses does the work. Christ silenced his opponents with questions, and Greg Koukl's book Tactics trains the same skill.
+First, the method. We ask questions instead of making speeches, so what the atheist already uses does the work. Christ silenced his opponents with questions, and Greg Koukl's book Tactics trains this skill.
 
-The argument is called Borrowed Ground. In one sentence: to argue against God, the atheist must stand on things only God provides, logic that holds everywhere, a mind that can be trusted, a nature that stays orderly, and right and wrong that truly bind, so he is standing on God's ground to deny him.
+Next, the argument. It is called Borrowed Ground. To argue against God, the atheist has to use things only God provides: logic that holds everywhere, a mind he can trust, a nature that stays orderly, and right and wrong that truly bind. So he stands on God's ground to deny him.
 
-Why this approach? Arguments from evidence often stall with an atheist, because he judges each piece by a standard of evidence that has already ruled God out. So we ask about four things he already uses every time he argues, and show that his view can't account for them. That is Scripture's own account of him: he knows God and pushes that knowledge away.
+Why this way? Arguments from evidence often stall, because he judges evidence by a standard that has already ruled God out. So we ask about four things he already uses. Scripture says he knows God and pushes that knowledge away.
 
-Here is what will happen. We'll start with a practice conversation or two in which I play an atheist, with quick coaching after each, to find the parts of the method you find hardest. Then we'll drill those parts, in the order Koukl teaches them, and I'll teach anything you miss before we drill it. Once the method is sure, we'll practice the gospel and how to cross to it. Then come real conversations, and at the end you'll teach someone else.
+Here is what will happen. We start with a practice conversation, where I play an atheist and coach you after it. Then we practice what you find hardest, and I'll teach each part before we drill it. Then you'll learn to cross to the gospel. Last come real conversations, and you'll teach someone else.
 
 ## background-1
 
