@@ -89,6 +89,16 @@ export function coachRequest(groupId: string, coachThinking: CoachThinking = "ad
   };
 }
 
+/**
+ * Whether the coach is asked again after a response. Only when he called a tool and has said nothing
+ * yet: once he has spoken, his tools only mark the round or save the card, and asking again has him
+ * answer the tool's reply aloud ("I've given the setup above. Over to you"), which the trainee hears.
+ */
+export function askAgain(stop: string | null, toolCalls: number, content: Anthropic.ContentBlock[]): boolean {
+  if (stop !== "tool_use" || toolCalls === 0) return false;
+  return !content.some((b) => b.type === "text" && b.text.trim() !== "");
+}
+
 export function makeModels(apiKey: string, groupId: string, record: Record, coachThinking: CoachThinking = "adaptive"): Models {
   const client = new Anthropic({ apiKey });
 
@@ -151,7 +161,7 @@ export function makeModels(apiKey: string, groupId: string, record: Record, coac
           }
           results.push({ type: "tool_result", tool_use_id: block.id, content });
         }
-        if (res.stop_reason !== "tool_use" || results.length === 0) break;
+        if (!askAgain(res.stop_reason, results.length, res.content)) break;
         messages.push({ role: "assistant", content: res.content });
         messages.push({ role: "user", content: results });
       }

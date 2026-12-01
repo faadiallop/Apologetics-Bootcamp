@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { COACH_MAX_TOKENS, TOOLS, coachRequest } from "../src/anthropic";
+import type Anthropic from "@anthropic-ai/sdk";
+import { COACH_MAX_TOKENS, TOOLS, askAgain, coachRequest } from "../src/anthropic";
 import { NOT_SAVED, REFUSED, SAVED, newSession, takeTurn } from "../src/engine";
 import type { CoachReply, Models } from "../src/engine";
 import { costMicros } from "../src/pricing";
@@ -244,4 +245,23 @@ describe("costMicros", () => {
     expect(costMicros("claude-haiku-5-5", { input_tokens: 20000, output_tokens: 100 })).toBe(2000 + 50));
   it("charges an unknown model at the dearest rate", () =>
     expect(costMicros("something-else", { input_tokens: 1000, output_tokens: 0 })).toBe(4000));
+});
+
+describe("askAgain", () => {
+  const text = (t: string) => ({ type: "text", text: t, citations: null }) as Anthropic.ContentBlock;
+  const tool = { type: "tool_use", id: "t1", name: "start_round", input: { drill: "step 2" } } as Anthropic.ContentBlock;
+
+  it("asks again after a tool call made before he spoke", () => {
+    expect(askAgain("tool_use", 1, [tool])).toBe(true);
+    expect(askAgain("tool_use", 1, [text("  "), tool])).toBe(true);
+  });
+
+  it("does not ask again once he has spoken, so the tool's reply is never answered aloud", () => {
+    expect(askAgain("tool_use", 1, [text("Here's Mark: I'm not claiming anything."), tool])).toBe(false);
+  });
+
+  it("does not ask again when he called no tool", () => {
+    expect(askAgain("end_turn", 0, [text("That's a pass.")])).toBe(false);
+    expect(askAgain("tool_use", 0, [])).toBe(false);
+  });
 });
