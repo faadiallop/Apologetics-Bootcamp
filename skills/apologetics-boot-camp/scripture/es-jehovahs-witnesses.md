@@ -14,6 +14,7 @@ Written by `python3 measure/checks.py --scripture`. Don't change it by hand.
 - Matthew 4:10 (San Mateo 4:10): Entonces Jesús le dice: Vete, Satanás, que escrito está: Al Señor tu Dios adorarás y á él solo servirás.
 - Matthew 24:45 (San Mateo 24:45): ¿Quién pues es el siervo fiel y prudente, al cual puso su señor sobre su familia para que les dé alimento á tiempo?
 - Matthew 26:26 (San Mateo 26:26): Y comiendo ellos, tomó Jesús el pan, y bendijo, y lo partió, y dió á sus discípulos, y dijo: Tomad, comed: esto es mi cuerpo.
+- Matthew 26:27 (San Mateo 26:27): Y tomando el vaso, y hechas gracias, les dió, diciendo: Bebed de él todos;
 - Matthew 26:28 (San Mateo 26:28): Porque esto es mi sangre del nuevo pacto, la cual es derramada por muchos para remisión de los pecados.
 - Mark 10:39 (Marcos 10:39): Y ellos dijeron: Podemos. Y Jesús les dijo: A la verdad, del vaso que yo bebo, beberéis; y del bautismo de que yo soy bautizado, seréis bautizados.
 - Mark 10:45 (Marcos 10:45): Porque el Hijo del hombre tampoco vino para ser servido, mas para servir, y dar su vida en rescate por muchos.

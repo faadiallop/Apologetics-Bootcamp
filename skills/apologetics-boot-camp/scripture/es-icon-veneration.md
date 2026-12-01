@@ -48,7 +48,6 @@ Written by `python3 measure/checks.py --scripture`. Don't change it by hand.
 - Matthew 4:9 (San Mateo 4:9): Y dícele: Todo esto te daré, si postrado me adorares.
 - Matthew 4:10 (San Mateo 4:10): Entonces Jesús le dice: Vete, Satanás, que escrito está: Al Señor tu Dios adorarás y á él solo servirás.
 - Matthew 25:40 (San Mateo 25:40): Y respondiendo el Rey, les dirá: De cierto os digo que en cuanto lo hicisteis á uno de estos mis hermanos pequeñitos, á mí lo hicisteis.
-- John 2:5 (Juan 2:5): Su madre dice á los que servían: Haced todo lo que os dijere.
 - John 3:14 (Juan 3:14): Y como Moisés levantó la serpiente en el desierto, así es necesario que el Hijo del hombre sea levantado;
 - John 3:15 (Juan 3:15): Para que todo aquel que en él creyere, no se pierda, sino que tenga vida eterna.
 - John 5:24 (Juan 5:24): De cierto, de cierto os digo: El que oye mi palabra, y cree al que me ha enviado, tiene vida eterna; y no vendrá á condenación, mas pasó de muerte á vida.
