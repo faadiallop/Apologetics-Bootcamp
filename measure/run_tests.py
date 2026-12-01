@@ -87,6 +87,11 @@ HARNESS = (
 
 # Statements every conversation test is graded on, beside its own: what a trainee hears in any
 # spoken turn (no labels, directions or read-out instructions; member's lines that fit the scene).
+# The API way grades them in the same one request as a test's own, for a few hundred tokens. Claude
+# Code's runner is not given them: it grades each statement three times from the run's whole trace,
+# about $0.50 a statement a run, so three more on every test would add about $90 to a full run and
+# take a release's measure past its cap, which stops the release. The site rounds are graded on them
+# too (site/rounds/run.mjs), and a release runs one.
 EVERY_TURN = "measure/every-turn"
 
 GRADER_SYSTEM = (
@@ -340,20 +345,7 @@ def plugin_with_rules(root, dest):
     for part in (".claude-plugin", "skills", coverage.EVALS):
         shutil.copytree(os.path.join(root, part), os.path.join(dest, part))
     shutil.copytree(coverage.rules()[1], os.path.join(dest, "skills", "thought-and-word-rules"))
-    add_every_turn(os.path.join(dest, coverage.EVALS))
     return dest
-
-
-def add_every_turn(evals):
-    """Put the statements every test is graded on into each test's graders/ under evals, from this
-    copy of the measure (in CI, the base branch's), named as statements() names them."""
-    src = os.path.join(coverage.ROOT, EVERY_TURN)
-    for test in os.listdir(evals):
-        graders = os.path.join(evals, test, "graders")
-        if os.path.isdir(graders):
-            for f in sorted(os.listdir(src)):
-                if f.endswith(".md"):
-                    shutil.copyfile(os.path.join(src, f), os.path.join(graders, "every-turn-" + f))
 
 
 def recorded_costs(path):

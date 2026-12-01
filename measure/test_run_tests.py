@@ -103,13 +103,12 @@ class EveryTurn(unittest.TestCase):
         self.assertEqual(names[-len(shared):], shared)
         self.assertNotIn("---", own["every-turn-01-no-labels-or-directions"])
 
-    def test_the_claude_code_runner_gets_them_in_each_tests_graders(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            os.makedirs(os.path.join(tmp, "a", "graders"))
-            os.makedirs(os.path.join(tmp, "b", "graders"))
-            run_tests.add_every_turn(tmp)
-            for t in ("a", "b"):
-                self.assertIn("every-turn-01-no-labels-or-directions.md", os.listdir(os.path.join(tmp, t, "graders")))
+    def test_they_are_kept_apart_from_each_tests_own_folder(self):
+        # Claude Code's runner grades what is in a test's graders/ three times each from the whole
+        # trace; the shared statements stay out of those folders so a release's measure keeps its cost.
+        for test in ("opens-for-a-beginner", "pauses-on-a-drilled-miss"):
+            graders = os.path.join(run_tests.coverage.ROOT, run_tests.coverage.EVALS, test, "graders")
+            self.assertFalse([f for f in os.listdir(graders) if f.startswith("every-turn")])
 
 
 class DryRun(unittest.TestCase):

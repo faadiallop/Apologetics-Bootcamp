@@ -14,7 +14,7 @@ export const EVERY_TURN = resolve(dirname(fileURLToPath(import.meta.url)), "../.
 
 export function everyTurnStatements(dir = EVERY_TURN) {
   return readdirSync(dir).filter((f) => f.endsWith(".md")).sort()
-    .map((f) => readFileSync(join(dir, f), "utf8").replace(/^---\n[\s\S]*?\n---\n/, "").trim());
+    .map((f) => readFileSync(join(dir, f), "utf8").replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n/, "").trim());
 }
 
 export function parseRound(text) {
