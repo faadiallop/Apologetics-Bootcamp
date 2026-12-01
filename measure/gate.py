@@ -11,9 +11,9 @@ never decides a tier here: only the files and lines a change touches.
 Build step 2 runs this beside the author, to see whether it sorts as he would.
 It only reports, and always exits 0, so it never blocks a merge yet. The one
 exception is --names-only, which runs the privacy check on names alone, runs no
-code from either commit, and exits 1 when it finds a name: CI runs it beside the
-secret NAME_HASHES (.github/workflows/privacy.yml), so its failing is what holds
-such a change.
+code from either commit, and exits 1 when it finds a name: CI runs it with the
+site's name hashes in NAME_HASHES (.github/workflows/privacy.yml), so its failing
+is what holds such a change.
 Standard library only.
 """
 import argparse
@@ -337,13 +337,12 @@ def main():
     reasons, holds = [], []
     secret = names.load()
     names_note = (f"Names: checked against {len(secret[1])} on the site's list of users." if secret
-                  else f"Names: not checked, since {names.ENV} is not set here (it is only in the privacy job).")
+                  else "Names: not checked here; the privacy job asks the site for them.")
     if args.names_only:
         if secret:
             check_names(base, head, files, holds, secret)
         if not secret and args.require_names:
-            print(f"Names: not checked, since {names.ENV} is empty or not set in the privacy environment."
-                  " Make it again with measure/names.py make.")
+            print("Names: not checked, since the site gave no name hashes (is NAMES_TOKEN set, the same, in the privacy environment and on the site?).")
             return 1
         print(names_note)
         print("\n".join(f"- {h}" for h in holds))

@@ -1,5 +1,8 @@
 """Tests of the privacy check on names (measure/names.py, measure/gate.py --names-only).
 
+The hashes come from the site at each run (GET /api/name-hashes); here they are made
+with names.make, which hashes as the site does (measure/name-vector.json).
+
 Every name here is invented. Run: python3 -m unittest discover -s measure -p 'test_*.py'
 """
 import json
@@ -49,25 +52,21 @@ class Names(unittest.TestCase):
     def test_no_secret_means_no_check(self):
         self.assertIsNone(names.load(""))
 
-    def test_make_reads_the_sites_list(self):
-        users = {"users": [{"id": "owner", "name": "Owner (you)"}, {"id": "u1", "name": INVENTED}]}
-        out = subprocess.run([sys.executable, os.path.join(HERE, "names.py"), "make"], input=json.dumps(users),
-                             capture_output=True, text=True, check=True)
-        secret = names.load(out.stdout)
-        self.assertEqual(len(secret[1]), 1)
-        self.assertTrue(names.has_name(INVENTED, secret))
-        self.assertNotIn("Quillfeather", out.stdout + out.stderr)
+    def test_the_site_and_this_check_hash_alike(self):
+        # site/src/names.ts meets the same vector in site/test/names.test.ts.
+        with open(os.path.join(HERE, "name-vector.json"), encoding="utf-8") as f:
+            vector = json.load(f)
+        self.assertEqual(names.make(vector["names"], vector["salt"]),
+                         {"salt": vector["salt"], "hashes": vector["hashes"]})
+        for name, want in vector["words"].items():
+            self.assertEqual(names.words(name), want, name)
 
-    def test_make_reads_utf8_whatever_the_systems_encoding(self):
-        # Windows reads standard input as cp1252, which would hash an accented name wrongly.
-        users = {"users": [{"id": "u1", "name": "Élodie Brannigast"}]}
-        env = dict(os.environ, PYTHONIOENCODING="cp1252", PYTHONUTF8="0")
-        out = subprocess.run([sys.executable, os.path.join(HERE, "names.py"), "make"],
-                             input=json.dumps(users, ensure_ascii=False).encode("utf-8"),
-                             capture_output=True, env=env, check=True)
-        secret = names.load(out.stdout.decode())
-        self.assertTrue(names.has_name("Élodie Brannigast trained today.", secret))
-        self.assertTrue(names.has_name("Elodie Brannigast", secret))
+    def test_a_listed_name_is_found_in_text_with_the_sites_hashes(self):
+        with open(os.path.join(HERE, "name-vector.json"), encoding="utf-8") as f:
+            vector = json.load(f)
+        secret = names.load(json.dumps({"salt": vector["salt"], "hashes": vector["hashes"]}))
+        for line in ["Then Jose Nunez asked again.", "mary jane o'neil's card", "Zoe D'Arcy trained."]:
+            self.assertTrue(names.has_name(line, secret), line)
 
 
 class Gate(unittest.TestCase):

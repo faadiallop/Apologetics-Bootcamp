@@ -1,17 +1,21 @@
 # The privacy check on names (measure/PLAN.md, section 3B): a pull request that adds a
 # real trainee's name fails this check, so it cannot merge itself.
 #
-# The names are known here only as salted hashes, in the secret NAME_HASHES, which the
-# author makes on his own machine (measure/names.py, "make"). A secret must never sit
-# beside a pull request's own code, so:
+# The names are known here only as salted hashes. Each run asks the site for them
+# (GET /api/name-hashes, site/src/names.ts) with NAMES_TOKEN, a token that opens that
+# one address and nothing else, so the list is never kept and is current at every run:
+# the owner runs nothing when he invites someone. The answer goes only into the
+# variable NAME_HASHES of the step that reads it, never to disk or the log. A secret
+# must never sit beside a pull request's own code, so:
 #
 # - this workflow runs on pull_request_target, which uses the base branch's copy of this
 #   file, and checks out the base branch's copy of measure/;
 # - the pull request's commits are fetched as data and only read by git; nothing from
 #   them runs (measure/gate.py --names-only runs neither checks.py nor any test);
-# - the secret lives in an environment named "privacy", allowed for main and next only.
+# - the token lives in an environment named "privacy", allowed for main and next only.
 #
-# Without the secret it fails, so a lost secret cannot silently switch the check off.
+# Without an answer from the site it fails (a missing or wrong token, or the site
+# down), so the check cannot silently switch itself off.
 # It runs only for pull requests into next or main, since the environment allows no
 # other branch.
 #
@@ -44,10 +48,14 @@ jobs:
         run: git fetch -q origin "+refs/pull/$PR/head:refs/remotes/pr/head"
       - name: Look for names in what the pull request adds
         env:
-          NAME_HASHES: ${{ secrets.NAME_HASHES }}
+          NAMES_TOKEN: ${{ secrets.NAMES_TOKEN }}
+          SITE_URL: https://bootcamp-site.bootcamp-site.workers.dev
           BASE: ${{ github.event.pull_request.base.sha }}
           HEAD: ${{ github.event.pull_request.head.sha }}
         run: |
+          # The site's answer is not printed; gate.py fails if there is none.
+          NAME_HASHES="$(curl -fsS --max-time 30 -H "Authorization: Bearer $NAMES_TOKEN" "$SITE_URL/api/name-hashes" 2>/dev/null)" || NAME_HASHES=""
+          export NAME_HASHES
           from="$(git merge-base "$BASE" "$HEAD")"
           python3 measure/gate.py "$from" "$HEAD" --names-only --require-names | tee -a "$GITHUB_STEP_SUMMARY"
           exit "${PIPESTATUS[0]}"
