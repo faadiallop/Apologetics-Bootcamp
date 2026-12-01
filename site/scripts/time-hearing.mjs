@@ -1,7 +1,7 @@
 // Time the two ways the site hears the trainee, on the same recorded answers, against a running copy
 // of the site (wrangler dev with HEARING set to "flux", so that both routes are open):
 //
-//   node scripts/time-hearing.mjs <folder of .wav clips> [rounds] [base URL]
+//   node scripts/time-hearing.mjs <folder of .wav clips> [rounds] [base URL] [paths, e.g. streamed,ahead]
 //
 // Each clip is 16-bit mono audio at 16 kHz. It is played to each path in real time, as the page would
 // send it, and the script reports how long after his last word each path hands the page his answer,
@@ -10,14 +10,17 @@
 //   is heard in order; the answer goes when the last piece is heard and judged finished, or 2 s after
 //   his last word otherwise (MORE_MS in public/index.html).
 // - Streamed (WebSocket /api/listen-stream): his voice is sent in 80 ms pieces as he speaks, then
-//   quiet, until the site says it has heard him.
+//   quiet, until the site says it has heard him. The socket opens as the coach starts listening.
+// - Ahead: the same, but the socket opens LAST_SENTENCE_MS before he starts, as the coach begins his
+//   last sentence, and silence is sent after 3 s to keep it open, as public/index.html does.
 // The owner token is read from .dev.vars beside this folder and never printed. Streamed audio is
 // billed at $0.0077 a minute; a run of six clips, twice, costs about two cents.
 
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 
-const [folder, roundsArg = "2", base = "http://127.0.0.1:8787"] = process.argv.slice(2);
+const [folder, roundsArg = "2", base = "http://127.0.0.1:8787", pathsArg = "whisper,streamed,ahead"] = process.argv.slice(2);
+const only = pathsArg.split(",");
 if (!folder) { console.error("usage: node scripts/time-hearing.mjs <folder of .wav clips> [rounds] [base URL]"); process.exit(2); }
 const token = readFileSync(new URL("../.dev.vars", import.meta.url), "utf8")
   .split(/\r?\n/).find((l) => l.startsWith("OWNER_TOKEN="))?.slice("OWNER_TOKEN=".length).trim().replace(/^"|"$/g, "");
@@ -87,7 +90,9 @@ async function whisper(pcm) {
   return { waitMs: Math.round(doneAt - lastWord), text: words.join(" "), cut };
 }
 
-async function streamed(pcm) {
+const LAST_SENTENCE_MS = 4000, AHEAD_QUIET_MS = 3000;
+
+async function streamed(pcm, aheadMs = 0) {
   const parts = spans(pcm);
   const lastWord = parts[parts.length - 1][1];
   const ws = new WebSocket(base.replace(/^http/, "ws") + "/api/listen-stream");
@@ -101,6 +106,14 @@ async function streamed(pcm) {
   });
   await new Promise((r, j) => { ws.onopen = r; ws.onerror = () => j(new Error("could not open the stream")); });
   ws.send(JSON.stringify({ token, session_id: "time-hearing" }));
+  // Opened ahead: the coach is still speaking, and silence keeps the socket open after 3 s.
+  if (aheadMs) {
+    const opened = performance.now();
+    while (performance.now() - opened < aheadMs) {
+      await sleep(80);
+      if (performance.now() - opened >= AHEAD_QUIET_MS && ws.readyState === WebSocket.OPEN) ws.send(new Int16Array(FRAME).buffer);
+    }
+  }
   // The coach is listening a moment before he speaks.
   const lead = 300;
   const t0 = performance.now();
@@ -126,7 +139,9 @@ for (let round = 1; round <= Number(roundsArg); round++) {
   for (const clip of clips) {
     const pcm = pcmOf(join(folder, clip));
     // The two paths alternate, so neither has the quieter minute to itself.
-    const order = round % 2 ? [["whisper", whisper], ["streamed", streamed]] : [["streamed", streamed], ["whisper", whisper]];
+    const ahead = (pcm) => streamed(pcm, LAST_SENTENCE_MS);
+    const paths = [["whisper", whisper], ["streamed", streamed], ["ahead", ahead]].filter(([p]) => only.includes(p));
+    const order = round % 2 ? paths : [...paths].reverse();
     for (const [path, fn] of order) {
       const r = await fn(pcm).catch((e) => ({ waitMs: null, text: "(failed: " + e.message + ")", cut: false }));
       rows.push({ round, clip, path, ...r });
@@ -136,7 +151,7 @@ for (let round = 1; round <= Number(roundsArg); round++) {
   }
 }
 const median = (xs) => { const s = [...xs].sort((a, b) => a - b); return s.length ? s[Math.floor((s.length - 1) / 2)] : null; };
-for (const path of ["whisper", "streamed"]) {
+for (const path of only) {
   const mine = rows.filter((r) => r.path === path);
   const waits = mine.map((r) => r.waitMs).filter((x) => x !== null);
   console.log(`${path}: median wait ${median(waits)} ms, longest ${Math.max(...waits)} ms, ${mine.filter((r) => r.cut).length} cut off, ${mine.length - waits.length} failed, of ${mine.length}`);
