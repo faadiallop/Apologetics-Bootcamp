@@ -7,6 +7,7 @@ and files. Where the coach would save a card, it returns the whole new training 
 Opus then grades each statement. Both steps go through the Batch API at half price.
 
   python3 measure/run_tests.py run    --rev REV [--tests a,b] [--coaches sonnet,sonnet] --out F --cap USD
+                                      (a coach may name its effort, as in haiku:medium; without one, the site's)
   python3 measure/run_tests.py screen --rev REV --baseline F [--tests a,b] --out F --cap USD
   python3 measure/run_tests.py show   F
   python3 measure/run_tests.py verdict F
@@ -48,18 +49,21 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import coverage  # noqa: E402  (git access, the tests, and each test's group)
 
-MODELS = {"sonnet": "claude-sonnet-5-5", "opus": "claude-opus-5-5"}
+MODELS = {"sonnet": "claude-sonnet-5-5", "opus": "claude-opus-5-5", "haiku": "claude-haiku-5-5"}
 GRADER = "claude-opus-5-5"
 # US dollars per million tokens, list prices (Nov 2026); the Batch API charges half.
 PRICES = {
     "claude-sonnet-5-5": {"input": 2.0, "output": 10.0, "cache_read": 0.10, "cache_write": 2.5},
     "claude-opus-5-5": {"input": 4.0, "output": 20.0, "cache_read": 0.20, "cache_write": 5.0},
+    # For prompts up to 100,000 tokens, which a test's prompt stays under.
+    "claude-haiku-5-5": {"input": 0.10, "output": 0.50, "cache_read": 0.01, "cache_write": 0.125},
 }
 BATCH = 0.5
 CHARS_PER_TOKEN = 3.0  # on the low side, so estimates err high
 COACH_MAX_TOKENS = 6000
 GRADER_MAX_TOKENS = 3000
-COACH_EFFORT = "low"   # as the site's coach (site/src/anthropic.ts)
+COACH_EFFORT = "low"   # as the site's coach (site/src/anthropic.ts), unless the coach is named with one
+EFFORTS = ("low", "medium", "high", "xhigh", "max")
 GRADER_EFFORT = "high"
 
 # With --engine claude-code, a run whose test has no recorded cost is estimated at this. In the
@@ -147,10 +151,19 @@ def statements(name, rev):
     return {os.path.splitext(p[len(base):])[0]: strip_front(coverage.read(p, rev)) for p in paths}
 
 
-def coach_request(cid, name, rev, model):
+def coach_spec(coach):
+    """A coach is a model's short name, or the name and an effort: "sonnet", "haiku:medium"."""
+    model, _, effort = coach.partition(":")
+    if model not in MODELS or (effort and effort not in EFFORTS):
+        sys.exit(f"unknown coach {coach!r}: use {', '.join(MODELS)}, with an effort if wanted, as in haiku:medium")
+    return model, effort or COACH_EFFORT
+
+
+def coach_request(cid, name, rev, coach):
+    model, effort = coach_spec(coach)
     return {"custom_id": cid, "params": {
         "model": MODELS[model], "max_tokens": COACH_MAX_TOKENS,
-        "output_config": {"effort": COACH_EFFORT},
+        "output_config": {"effort": effort},
         "system": coach_system(rev, test_group(name, rev)),
         "messages": [{"role": "user", "content": coach_user(name, rev)}]}}
 
@@ -338,7 +351,7 @@ def run_claude_code(root, plan, cap, label):
             out = os.path.join(tmp, "result.json")
             cmd = ["claude", "plugin", "eval", root, "--eval-dir", coverage.EVALS, "--case", test,
                    "--trust-plugin", "--no-publish", "--ablation", "none", "--scaffold",
-                   "--allow-tools", "Write", "Edit", "--model", model, "--judge-model", "opus",
+                   "--allow-tools", "Write", "Edit", "--model", coach_spec(model)[0], "--judge-model", "opus",
                    "--runs", str(runs), "--threshold", "0", "--max-cost-usd", f"{left:.2f}",
                    "--output-dir", os.path.join(tmp, "out"), "--report", os.path.join(tmp, "report.html"),
                    "--json", out]
@@ -478,6 +491,8 @@ def main():
 
     if args.cmd == "run":
         plan = [(t, m) for t in tests for m in args.coaches.split(",")]
+        for _, coach in plan:
+            coach_spec(coach)
         results = go(plan, args.cap, args.dry_run, "full run")
         if results is not None:
             show(save(args.out, args.rev, "full run", results))

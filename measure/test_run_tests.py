@@ -48,6 +48,21 @@ class Verdicts(unittest.TestCase):
         self.assertEqual(got, {"t": {"01": "pass", "02": "incomplete"}})
 
 
+class Coaches(unittest.TestCase):
+    def test_a_coach_runs_at_the_sites_effort_unless_it_names_one(self):
+        self.assertEqual(run_tests.coach_spec("sonnet"), ("sonnet", run_tests.COACH_EFFORT))
+        self.assertEqual(run_tests.coach_spec("haiku:medium"), ("haiku", "medium"))
+
+    def test_an_unknown_coach_or_effort_stops_the_run(self):
+        for bad in ("gpt", "haiku:hard"):
+            with self.assertRaises(SystemExit):
+                run_tests.coach_spec(bad)
+
+    def test_every_coach_has_a_price(self):
+        for model in run_tests.MODELS.values():
+            self.assertIn(model, run_tests.PRICES)
+
+
 class MissingRuns(unittest.TestCase):
     def run_plan(self, plan, cap, arms, cost):
         with mock.patch.object(run_tests.subprocess, "run", runner_writing(arms, cost)), \
