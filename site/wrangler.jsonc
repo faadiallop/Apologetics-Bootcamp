@@ -18,15 +18,14 @@
   "triggers": { "crons": ["17 3 * * *"] },
   // Keep the Worker's logs in Cloudflare, so an error on the live site can be looked up.
   "observability": { "enabled": true },
-  // Spending limits, in US dollars. Sized so that each of five invited trainees can finish one whole
-  // session every day (see README, "Limits").
+  // Spending limits, in US dollars. Sized so that each of five invited trainees can train a session of
+  // about 40 turns every day (see README, "Limits"). A session has no limit of its own.
   "vars": {
     "USER_DAILY_USD": "1.25",
     "USER_MONTHLY_USD": "21",
     "SITE_DAILY_USD": "4.00",
     "SITE_MONTHLY_USD": "105",
     "SITE_TIGHTEN_AT_USD": "84",
-    "SESSION_TURNS": "40",
     "TURNS_PER_MINUTE": "6",
     "KEEP_CONVERSATIONS_DAYS": "14",
     // How the coach thinks before he speaks: "adaptive" (thinks first) or "between_tools" (answers at
