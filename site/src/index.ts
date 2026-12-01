@@ -203,11 +203,8 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
   const began = now.getTime();
   let firstWordMs: number | null = null;
   const used: { role: string; model: string; usage: Usage; cost: number; doneMs: number }[] = [];
-  const models = makeModels(
-    env.ANTHROPIC_API_KEY,
-    group,
-    (role, model, usage) => used.push({ role, model, usage, cost: costMicros(model, usage), doneMs: Date.now() - began }),
-    env.COACH_THINKING === "between_tools" ? "between_tools" : "adaptive",
+  const models = makeModels(env.ANTHROPIC_API_KEY, group, (role, model, usage) =>
+    used.push({ role, model, usage, cost: costMicros(model, usage), doneMs: Date.now() - began }),
   );
 
   const { readable, writable } = new TransformStream<Uint8Array, Uint8Array>();
@@ -265,7 +262,6 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
       group,
       route: result?.route?.route ?? (result ? "coach" : undefined),
       calls: used.map((u) => u.role + ":" + u.model),
-      thinking: env.COACH_THINKING === "between_tools" ? "between_tools" : "adaptive",
       first_word_ms: firstWordMs,
       call_done_ms: used.map((u) => u.doneMs),
       ms: Date.now() - began,

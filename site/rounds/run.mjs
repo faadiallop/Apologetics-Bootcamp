@@ -19,10 +19,7 @@
 //
 // Usage, from site/: node rounds/run.mjs [--round rounds/short-round.md] [--cap 1]
 //                    [--turns N] [--out round.json] [--headed]
-//                    [--coach-thinking adaptive|between_tools]
-// --coach-thinking overrides COACH_THINKING in wrangler.jsonc for this copy only, so that both
-// settings can be graded on one commit. Each turn's thinking and first_word_ms, read from the
-// copy's own log, go into the report.
+// Each turn's first_word_ms, read from the copy's own log, goes into the report.
 // It exits 0 when every script check and graded statement passed, and 1 otherwise.
 
 import { spawn, spawnSync } from "node:child_process";
@@ -45,7 +42,6 @@ const GRADER_MODEL = args["grader-model"] ?? "opus";
 const PORT = Number(args.port ?? 8799);
 const BASE = `http://127.0.0.1:${PORT}`;
 const TURN_TIMEOUT_MS = 180_000;
-const THINKING = args["coach-thinking"];
 // Wrangler is run by Node directly, not through npx or a shell, so that stopping it stops the
 // server under it too, on Windows as well, and paths with spaces need no quoting.
 const WRANGLER = join(SITE, "node_modules", "wrangler", "bin", "wrangler.js");
@@ -53,7 +49,6 @@ const log = (m) => console.error(`[round] ${m}`);
 
 const key = process.env.SITE_TEST_ANTHROPIC_API_KEY;
 if (!key) fail("SITE_TEST_ANTHROPIC_API_KEY is not set: the site's replies need the author's personal key.");
-if (THINKING !== undefined && THINKING !== "adaptive" && THINKING !== "between_tools") fail("--coach-thinking must be adaptive or between_tools.");
 if (!(CAP > 0 && CAP <= 5)) fail("--cap must be more than 0 and at most 5 (US dollars).");
 let CLAUDE;
 try { CLAUDE = claudeCommand(); } catch (error) { fail(error.message); }
@@ -102,7 +97,6 @@ async function run() {
   await sh([WRANGLER, "d1", "execute", "bootcamp-site", "--config", configFile, "--local", "--persist-to", state, "--file=schema.sql"]);
   const cap = CAP.toFixed(2);
   const vars = { USER_DAILY_USD: cap, USER_MONTHLY_USD: cap, SITE_DAILY_USD: cap, SITE_MONTHLY_USD: cap, SITE_TIGHTEN_AT_USD: cap, TURNS_PER_MINUTE: "1000" };
-  if (THINKING) vars.COACH_THINKING = THINKING;
   server = startServer([WRANGLER, "dev", "--local", "--ip", "127.0.0.1", "--port", String(PORT), "--persist-to", state,
     "--config", configFile, "--var", ...Object.entries(vars).map(([k, v]) => `${k}:${v}`)]);
   log("Starting the site");
@@ -420,8 +414,8 @@ function startServer(a) {
   return p;
 }
 
-// The site logs one JSON line a turn (src/index.ts). Its thinking setting and timings go into the
-// report; nothing that was said is in that line.
+// The site logs one JSON line a turn (src/index.ts). Its timings go into the report; nothing that
+// was said is in that line.
 function timings() {
   let rest = "";
   return (d) => {
@@ -432,7 +426,7 @@ function timings() {
       if (at < 0) continue;
       try {
         const t = JSON.parse(line.slice(at));
-        report.timing.push({ route: t.route, thinking: t.thinking, first_word_ms: t.first_word_ms, ms: t.ms, cost_usd: t.cost_usd });
+        report.timing.push({ route: t.route, first_word_ms: t.first_word_ms, ms: t.ms, cost_usd: t.cost_usd });
       } catch { /* a line cut short; that turn's timing is left out */ }
     }
   };
@@ -507,9 +501,8 @@ function finish() {
   );
   if (report.graded.length) lines.push("**The grader**", "", ...report.graded.map((g) => `- ${mark(g.pass)} ${g.statement}<br>${g.why.replace(/\n/g, " ")}`), "");
   if (report.timing.length) {
-    const thinking = [...new Set(report.timing.map((t) => t.thinking))].join(", ");
     const words = report.timing.map((t) => t.first_word_ms ?? "none").join(", ");
-    lines.push("**Timing**", "", `Coach thinking: ${thinking}. First word, each turn (ms): ${words}.`, "");
+    lines.push("**Timing**", "", `First word, each turn (ms): ${words}.`, "");
   }
   if (report.afterwards?.length) lines.push("**The trainee, afterwards**", "", ...report.afterwards.map((a) => `- ${a.question}<br>${a.answer.replace(/\n/g, " ")}`), "");
   console.log(lines.join("\n"));
