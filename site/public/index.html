@@ -43,9 +43,11 @@
     display: flex; flex-direction: column;
     background: var(--white); color: var(--blue); border-radius: 1.75rem 1.75rem 0 0;
     padding: .6rem 1.25rem max(1.75rem, env(safe-area-inset-bottom)); box-shadow: 0 -.75rem 2.5rem #0004;
-    transition: transform var(--fade) ease;
+    transition: transform var(--fade) ease, visibility 0s;
   }
-  .sheet.gone { transform: translateY(110%); pointer-events: none; }
+  /* A sheet that is away slides down and is then hidden outright, so no edge or shadow of it can
+     show under the sheet in front, whatever its height or the screen's. */
+  .sheet.gone { transform: translateY(110%); pointer-events: none; visibility: hidden; transition: transform var(--fade) ease, visibility 0s var(--fade); }
   .grab { flex: none; width: 2.5rem; height: .3rem; border-radius: 1rem; background: #C9D3E0; margin: 0 auto 1.1rem; }
   /* On a wide screen the sheet floats as a card above the foot of the page. */
   @media (min-width: 48rem) and (min-height: 36rem) {
@@ -139,7 +141,8 @@
   <i></i><i></i><i></i><i></i><i></i>
 </button>
 
-<section id="choose" class="sheet" aria-labelledby="choose-title">
+<!-- Away until the page knows he is signed in: shown from the start, it was seen sliding off behind the sign-in sheet. -->
+<section id="choose" class="sheet gone" aria-labelledby="choose-title">
   <div class="grab" aria-hidden="true"></div>
   <h2 id="choose-title">Choose your training</h2>
   <p class="sub">The coach will play someone from the group you pick.</p>
