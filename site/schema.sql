@@ -13,7 +13,7 @@ CREATE TABLE IF NOT EXISTS usage (
   session_id         TEXT    NOT NULL,
   day                TEXT    NOT NULL,  -- YYYY-MM-DD, UTC
   at                 INTEGER NOT NULL,  -- milliseconds since 1970
-  role               TEXT    NOT NULL,  -- coach (router and member in rows from before one coach answered every turn)
+  role               TEXT    NOT NULL,  -- coach, or listen (hearing the trainee); router and member in rows from before one coach answered every turn
   model              TEXT    NOT NULL,
   input_tokens       INTEGER NOT NULL DEFAULT 0,
   output_tokens      INTEGER NOT NULL DEFAULT 0,
