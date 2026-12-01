@@ -10,7 +10,10 @@ The Worker holds the Anthropic key. The browser never sees it. For each message 
 2. decides who speaks:
     - outside a practice round, the **coach** (Sonnet), with the whole skill and the group's materials;
     - inside a round, a small **router** (Haiku) reads the round so far and chooses: the **member** (Haiku) answers, or the coach is called back for a hint or to close the round;
-3. records what each call cost, from the token counts the API reports, and saves the session and the trainee's card.
+3. sends the reply to the page as it is written, so the page speaks the first sentence while the rest is on its way (see below);
+4. records what each call cost, from the token counts the API reports, and saves the session and the trainee's card.
+
+**The reply is streamed.** A turn that begins is answered as a stream of events (`text/event-stream`). Each `say` event carries the next words of the reply; the page speaks each sentence as soon as it is whole. One `end` event closes the stream, with the whole reply, the session and the cost, or with the error and its `status`. In a round that is closing, the member's last line is sent, and spoken, while the coach writes what follows. A turn refused before anything is spent (not signed in, a limit reached, training paused) is still answered whole, as JSON with its status.
 
 The skill's files are bundled in when the Worker is built (`src/materials.ts`), so a change to the skill reaches the site at the next deploy. Each release deploys the site from `main` by itself (`.github/workflows/release.yml`), once the `release` environment holds a Cloudflare token; a deploy by hand, as below, still works. A group's fixed pieces are included only once its file is marked approved.
 
@@ -29,7 +32,7 @@ While training, the bars are the only control besides End. A tap does the next t
 | Paused | Listens again | "Paused. Tap the bars to resume" |
 | The coach is thinking | Nothing | "Thinking…" |
 
-What the coach had left to say when he was cut short is not spoken again; the trainee can ask him to repeat it. On a keyboard, the space bar does the same as a tap.
+What the coach had left to say when he was cut short is not spoken again; the trainee can ask him to repeat it. If he is cut short while his reply is still being written, the caption shows "Thinking…" until it is whole, and then he listens: the turn has to be saved before the next one is sent. On a keyboard, the space bar does the same as a tap.
 
 The browser stops listening at the trainee's first short pause. So that a breath mid-answer does not send half of it, the page goes on listening for two more seconds after each piece he says, and sends the answer only once he has been quiet that long (`MORE_MS` in `public/index.html`). Each listen is a single one, which every browser supports; continuous listening is unreliable on Android and iPhone.
 
@@ -122,6 +125,7 @@ The Worker's logs are kept by Cloudflare (`observability` in `wrangler.jsonc`). 
 - `npm.cmd run typecheck`
 - `npm.cmd test` (limits, prices, invite codes, and who speaks when; no model is called)
 - `npm.cmd run check-bundle` (builds the Worker without deploying it)
+- `cd rounds; node speaking.mjs` (the page's speaking of a streamed reply in a real browser, with a stand-in for its voice: the first sentence is spoken while the rest is arriving, and a reply cut short or broken off ends rightly; free)
 - `cd rounds; node listening.mjs` (the page's listening in a real browser, with a stand-in for its speech recognition: an answer said with pauses is sent whole, and one ended by a long pause is sent then; free)
 - `cd rounds; node voices.mjs` (the voice the coach speaks with, chosen from stand-in voice lists of Edge, Chrome, a Mac, an iPhone and Android; free)
 
@@ -137,6 +141,6 @@ On this machine, from `site`, with `claude` signed in: `cd rounds; npm.cmd insta
 
 ## Not built yet
 
-Email sign-in, email alerts at $10 and $16, a page where a trainee can read his own training log, a way to delete a person's records, serving approved fixed pieces with no model call, and streaming.
+Email sign-in, email alerts at $10 and $16, a page where a trainee can read his own training log, a way to delete a person's records, and serving approved fixed pieces with no model call.
 
 To run the site on this machine, give Wrangler a short folder for its local database, since the repo's own path may be too long for it: `wrangler.cmd dev --persist-to C:\wstate`, after `wrangler.cmd d1 execute bootcamp-site --local --persist-to C:\wstate --file=schema.sql`, with `OWNER_TOKEN` and `ANTHROPIC_API_KEY` in a `.dev.vars` file.

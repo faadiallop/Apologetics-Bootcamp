@@ -1,7 +1,7 @@
 // The calls to Claude. The key never leaves the Worker.
 
 import Anthropic from "@anthropic-ai/sdk";
-import type { CoachReply, MemberReply, Models } from "./engine";
+import type { CoachReply, MemberReply, Models, Say } from "./engine";
 import { coachSystem, memberSystem, routerSystem } from "./materials";
 import { COACH_MODEL, SMALL_MODEL } from "./pricing";
 import type { Usage } from "./pricing";
@@ -70,7 +70,7 @@ export function makeModels(apiKey: string, groupId: string, record: Record): Mod
   }
 
   return {
-    async coach(history: ChatMessage[]): Promise<CoachReply> {
+    async coach(history: ChatMessage[], say: Say = () => {}): Promise<CoachReply> {
       const [shared, own] = coachSystem(groupId);
       const messages: Anthropic.MessageParam[] = history.map((m) => ({ role: m.role, content: m.content }));
       const reply: CoachReply = { text: "" };
@@ -80,7 +80,8 @@ export function makeModels(apiKey: string, groupId: string, record: Record): Mod
       for (let step = 0; step < 4; step++) {
         // No fallback model is named: a request the coach's model declines is not
         // retried on another, dearer one, so every call costs what pricing.ts expects.
-        const res = await client.messages.create({
+        // Streamed, so his words can be spoken as they are written, not once the whole reply is back.
+        const stream = client.messages.stream({
           model: COACH_MODEL,
           max_tokens: 4000,
           output_config: { effort: "low" },
@@ -91,6 +92,14 @@ export function makeModels(apiKey: string, groupId: string, record: Record): Mod
           tools: TOOLS,
           messages,
         });
+        let first = true;
+        stream.on("text", (delta) => {
+          // What he says after a tool call is a new paragraph.
+          if (first && said.length) say("\n\n");
+          first = false;
+          say(delta);
+        });
+        const res = await stream.finalMessage();
         record("coach", res.model, res.usage);
         if (res.stop_reason === "refusal") return { text: "", refused: true };
 

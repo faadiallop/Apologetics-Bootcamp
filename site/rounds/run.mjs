@@ -123,13 +123,14 @@ async function run() {
   page.on("response", async (res) => {
     if (!res.url().endsWith("/api/turn")) return;
     const sent = res.request().postDataJSON()?.text ?? "";
-    const body = await res.json().catch(() => ({}));
-    log(`Turn ${turns.length + 1}: ${res.status()}`);
-    turns.push({ status: res.status(), sent, reply: body.reply ?? "", error: body.error ?? "", reason: body.reason ?? "" });
+    const body = await turnBody(res);
+    const status = body.status ?? res.status();
+    log(`Turn ${turns.length + 1}: ${status}`);
+    turns.push({ status, sent, reply: body.reply ?? "", error: body.error ?? "", reason: body.reason ?? "" });
     report.transcript.push({ speaker: "trainee", text: sent });
     // "route" says who answered: the coach, the member in a practice conversation, or a hint.
-    if (res.ok()) report.transcript.push({ speaker: "site", text: body.reply ?? "", ...(body.route ? { route: body.route } : {}) });
-    else { failedTurn = `${res.status()}: ${body.error ?? ""}`; report.transcript.push({ speaker: "site (refused)", text: body.error ?? "" }); }
+    if (status === 200) report.transcript.push({ speaker: "site", text: body.reply ?? "", ...(body.route ? { route: body.route } : {}) });
+    else { failedTurn = `${status}: ${body.error ?? ""}`; report.transcript.push({ speaker: "site (refused)", text: body.error ?? "" }); }
   });
 
   // What the coach's voice would have said, so that warnings spoken aloud are seen too.
@@ -375,6 +376,21 @@ function readRound(file) {
 function commit() {
   const out = spawnSync("git", ["-C", SITE, "rev-parse", "HEAD"], { encoding: "utf8" });
   return out.status === 0 ? out.stdout.trim() : "";
+}
+
+// What a turn came to. A turn that began is answered as a stream of events, and the one that ends
+// it carries the reply whole with its status; a turn refused before it began is plain JSON.
+async function turnBody(res) {
+  const text = await res.text().catch(() => "");
+  if (!(res.headers()["content-type"] ?? "").startsWith("text/event-stream")) {
+    try { return JSON.parse(text); } catch { return {}; }
+  }
+  for (const event of text.split("\n\n").reverse()) {
+    if (!event.startsWith("data: ")) continue;
+    const body = JSON.parse(event.slice(6));
+    if (body.end) return body.end;
+  }
+  return { status: 0, error: "The reply broke off before its end." };
 }
 
 async function api(method, path, token, body) {
