@@ -74,6 +74,17 @@ describe("the round files in this folder", () => {
     expect(round.statements.length).toBe(6);
   });
 
+  it("the practice round is graded, brings a card, and has a cap of its own", () => {
+    const round = read("practice-round.md");
+    expect(roundProblems(round)).toEqual([]);
+    expect(round).toMatchObject({ group: "atheism", name: "Daniel", tester: false, practice: true, cap: 1.5 });
+    expect(round.card).toMatch(/^### Boot camp log/);
+    expect(round.card).toContain("Hard tactics");
+    expect(round.trainee).toContain("[END]");
+    // The short round gives none of these, so it runs as it did.
+    expect(read("short-round.md")).toMatchObject({ card: "", cap: null, practice: false });
+  });
+
   const testers = readdirSync(join(here, "testers")).filter((f) => f.endsWith(".md") && f !== "README.md");
 
   it("there are testers to run", () => {

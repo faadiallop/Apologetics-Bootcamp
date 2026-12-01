@@ -2,7 +2,9 @@
 # real browser as a trainee uses it, with the site's real models. It is paid for, so it never
 # runs on a schedule or on a pull request:
 #
-# - By hand (Actions > site round > Run workflow, on main or next).
+# - By hand (Actions > site round > Run workflow, on main or next). The "round" box picks the
+#   round file: the short round, or rounds/practice-round.md, which reaches a practice
+#   conversation and costs more, and so runs only by hand.
 # - From the release (release.yml), on the commit it is about to release, and only when that
 #   release changes what the site bundles. A round that fails stops the release.
 #
@@ -24,9 +26,12 @@ name: site round
 on:
   workflow_dispatch:
     inputs:
+      round:
+        description: "The round file, from site/"
+        default: "rounds/short-round.md"
       cap:
-        description: "Most the site's replies may cost, in US dollars"
-        default: "1"
+        description: "Most the site's replies may cost, in US dollars (blank: the round's own cap, or 1)"
+        default: ""
       turns:
         description: "Most trainee turns (blank: the round's own number)"
         default: ""
@@ -58,7 +63,7 @@ jobs:
   round:
     name: Site round
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     environment: measure
     outputs:
       run: ${{ steps.go.outputs.run }}
@@ -108,11 +113,12 @@ jobs:
         env:
           SITE_TEST_ANTHROPIC_API_KEY: ${{ secrets.SITE_TEST_ANTHROPIC_API_KEY }}
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
-          CAP: ${{ inputs.cap || '1' }}
+          ROUND: ${{ inputs.round || 'rounds/short-round.md' }}
+          CAP: ${{ inputs.cap }}
           TURNS: ${{ inputs.turns }}
         run: |
           set -o pipefail
-          node rounds/run.mjs --cap "$CAP" ${TURNS:+--turns "$TURNS"} --out ../site-round.json \
+          node rounds/run.mjs --round "$ROUND" ${CAP:+--cap "$CAP"} ${TURNS:+--turns "$TURNS"} --out ../site-round.json \
             | tee ../site-round.md | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         if: always()

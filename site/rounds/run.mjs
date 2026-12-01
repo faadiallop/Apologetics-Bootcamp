@@ -17,8 +17,14 @@
 //   - The trainee and the grader run through Claude Code, on the author's subscription
 //     (CLAUDE_CODE_OAUTH_TOKEN in CI, or a signed-in `claude` on his own machine).
 //
+// A round that reaches a practice conversation (rounds/practice-round.md) gives the card the
+// trainee comes back with, which is put in the copy's database before he signs in. It is also
+// checked without a model: from the copy's log and records, every turn in the round was routed,
+// and the round closed at his goodbye. Each turn's wait, from that log, goes into the report.
+//
 // Usage, from site/: node rounds/run.mjs [--round rounds/short-round.md] [--cap 1]
 //                    [--turns N] [--out round.json] [--headed]
+// --cap is the round file's own Cap when not given, and $1 when the file gives none.
 // It exits 0 when every script check and graded statement passed, and 1 otherwise.
 
 import { spawn, spawnSync } from "node:child_process";
@@ -30,11 +36,11 @@ import { randomBytes } from "node:crypto";
 import { chromium } from "playwright";
 import { parseRound, roundProblems } from "./round-file.mjs";
 import { claudeCommand } from "./claude-cli.mjs";
+import { practiceChecks, turnLogReader, waits } from "./turn-log.mjs";
 
 const SITE = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const args = parseArgs(process.argv.slice(2));
 const ROUND = resolve(SITE, args.round ?? "rounds/short-round.md");
-const CAP = Number(args.cap ?? "1");
 const OUT = args.out ? resolve(args.out) : null;
 const TRAINEE_MODEL = args["trainee-model"] ?? "sonnet";
 const GRADER_MODEL = args["grader-model"] ?? "opus";
@@ -48,11 +54,12 @@ const log = (m) => console.error(`[round] ${m}`);
 
 const key = process.env.SITE_TEST_ANTHROPIC_API_KEY;
 if (!key) fail("SITE_TEST_ANTHROPIC_API_KEY is not set: the site's replies need the author's personal key.");
-if (!(CAP > 0 && CAP <= 5)) fail("--cap must be more than 0 and at most 5 (US dollars).");
 let CLAUDE;
 try { CLAUDE = claudeCommand(); } catch (error) { fail(error.message); }
 
 const round = readRound(ROUND);
+const CAP = Number(args.cap ?? round.cap ?? 1);
+if (!(CAP > 0 && CAP <= 5)) fail("--cap must be more than 0 and at most 5 (US dollars).");
 const MAX_TURNS = Number(args.turns ?? round.turns);
 // What each line the trainee hears is headed with. A tester hears one voice, and is not told whose it is.
 const HEARD = round.tester ? "You hear" : "Coach";
@@ -60,8 +67,10 @@ const HEARD = round.tester ? "You hear" : "Coach";
 const report = {
   round: ROUND.startsWith(SITE) ? ROUND.slice(SITE.length + 1).replaceAll("\\", "/") : ROUND,
   kind: round.tester ? "tester" : "graded", trainee: round.name, commit: commit(),
-  group: round.group, cap_usd: CAP, checks: [], graded: [], transcript: [],
+  group: round.group, cap_usd: CAP, checks: [], graded: [], transcript: [], timing: [],
 };
+// The site's log line for each turn, as the copy prints it.
+const logged = [];
 const check = (name, pass, detail = "") => { report.checks.push({ name, pass: Boolean(pass), detail }); };
 
 const work = mkdtempSync(join(tmpdir(), "site-round-"));
@@ -106,6 +115,19 @@ async function run() {
   check("The owner can invite a trainee", invited.ok && invited.body.code, `status ${invited.status}`);
   if (!invited.body.code) return;
   const code = invited.body.code;
+
+  // ---- the card he comes back with, as if an earlier session had saved it
+  if (round.card) {
+    const listed = await api("GET", "/api/admin/users", owner);
+    const id = listed.body?.users?.find?.((u) => u.name === "Site round")?.id;
+    if (!id) throw new Error("The invited trainee was not listed, so his card could not be put in.");
+    const quote = (t) => `'${String(t).replaceAll("'", "''")}'`;
+    const sql = join(work, "card.sql");
+    writeFileSync(sql, `INSERT INTO cards (session_id, user_id, grp, body, saved_at) VALUES `
+      + `('earlier-session', ${quote(id)}, ${quote(round.group)}, ${quote(round.card)}, ${Date.now() - 86_400_000});\n`);
+    await sh([WRANGLER, "d1", "execute", "bootcamp-site", "--config", configFile, "--local", "--persist-to", state, `--file=${sql}`]);
+    log("His card is in the copy's database");
+  }
 
   // ---- the browser
   log("Opening the browser");
@@ -208,6 +230,15 @@ async function run() {
   const answered = turns.filter((t) => t.status === 200).length;
   check("The owner's page shows the session with every turn", saved && saved.turns === answered,
     saved ? `${saved.turns} turns saved, ${answered} answered` : "no session found");
+
+  // ---- the round itself, from the copy's log and records
+  report.timing = logged.map((t) => ({ route: t.route, first_word_ms: t.first_word_ms, call_done_ms: t.call_done_ms, ms: t.ms, router_unread: t.router_unread }));
+  if (round.practice) {
+    const usage = await shOut([WRANGLER, "d1", "execute", "bootcamp-site", "--config", configFile, "--local", "--persist-to", state, "--json",
+      "--command", "SELECT output_tokens FROM usage WHERE role = 'router' ORDER BY at, rowid"]);
+    const routerTokens = (JSON.parse(usage)[0]?.results ?? []).map((r) => r.output_tokens);
+    for (const c of practiceChecks(report.transcript, logged, routerTokens)) check(c.name, c.pass, c.detail);
+  }
 
   // ---- the session as the site kept it: who spoke each line, and the card the coach saved
   const kept = saved ? await api("GET", `/api/admin/session?id=${encodeURIComponent(saved.id)}`, owner) : null;
@@ -408,6 +439,9 @@ function startServer(a) {
   const keep = (d) => { log = (log + d).slice(-4000); };
   p.stdout.on("data", keep);
   p.stderr.on("data", keep);
+  // Wrangler prints the Worker's log lines; each stream gets its own reader, so no line is split between them.
+  p.stdout.on("data", turnLogReader((t) => logged.push(t)));
+  p.stderr.on("data", turnLogReader((t) => logged.push(t)));
   p.log = () => log;
   return p;
 }
@@ -431,6 +465,16 @@ function sh(a) {
     p.stdout.on("data", () => {});
     p.stderr.on("data", (d) => (err += d));
     p.on("close", (c) => (c === 0 ? ok() : no(new Error(`wrangler ${a.slice(1, 3).join(" ")} failed: ${err.slice(-400)}`))));
+  });
+}
+
+function shOut(a) {
+  return new Promise((ok, no) => {
+    const p = spawn(process.execPath, a, { cwd: SITE });
+    let out = "", err = "";
+    p.stdout.on("data", (d) => (out += d));
+    p.stderr.on("data", (d) => (err += d));
+    p.on("close", (c) => (c === 0 ? ok(out) : no(new Error(`wrangler ${a.slice(1, 3).join(" ")} failed: ${err.slice(-400)}`))));
   });
 }
 
@@ -465,9 +509,11 @@ function finish() {
   // The cost is read once training has ended; a round that broke off before that never read it.
   const cost = report.cost_usd === undefined ? "cost not read" : `cost $${report.cost_usd.toFixed(2)} of a $${CAP.toFixed(2)} cap`;
   // One line that says what happened, for the release's summary.
+  const wait = waits(logged);
   report.summary = `${report.trainee || report.round}, \`${report.group}\`: ${report.transcript.filter((l) => l.speaker === "site").length} replies, ${cost}. `
     + `${report.ended ?? "The round did not run to its end"}. `
-    + `Script checks: ${report.checks.filter((c) => c.pass).length} of ${report.checks.length} passed.`;
+    + `Script checks: ${report.checks.filter((c) => c.pass).length} of ${report.checks.length} passed.`
+    + (wait ? ` ${wait}` : "");
   if (OUT) writeFileSync(OUT, JSON.stringify(report, null, 2));
   const mark = (p) => (p ? "✅" : "❌");
   const lines = round.tester
@@ -479,6 +525,7 @@ function finish() {
     ...report.checks.map((c) => `- ${mark(c.pass)} ${c.name}${c.detail ? ` (${c.detail.replace(/\n/g, " ").slice(0, 300)})` : ""}`),
     "",
   );
+  if (wait) lines.push("**How long he waited**", "", wait, "");
   if (report.graded.length) lines.push("**The grader**", "", ...report.graded.map((g) => `- ${mark(g.pass)} ${g.statement}<br>${g.why.replace(/\n/g, " ")}`), "");
   if (report.afterwards?.length) lines.push("**The trainee, afterwards**", "", ...report.afterwards.map((a) => `- ${a.question}<br>${a.answer.replace(/\n/g, " ")}`), "");
   console.log(lines.join("\n"));
