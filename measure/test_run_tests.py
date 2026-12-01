@@ -65,7 +65,9 @@ class Coaches(unittest.TestCase):
 
 class MissingRuns(unittest.TestCase):
     def run_plan(self, plan, cap, arms, cost):
-        with mock.patch.object(run_tests.subprocess, "run", runner_writing(arms, cost)), \
+        # The plugin copy, with the rules cloned from GitHub, is not under test here.
+        with mock.patch.object(run_tests, "plugin_with_rules", lambda root, dest: dest), \
+                mock.patch.object(run_tests.subprocess, "run", runner_writing(arms, cost)), \
                 contextlib.redirect_stdout(io.StringIO()):
             return run_tests.run_claude_code(".", plan, cap, "test")
 

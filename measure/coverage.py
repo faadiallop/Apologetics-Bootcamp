@@ -14,14 +14,16 @@ A test's part is read from its case.yaml, from the quoted name in "Guards
 list item. A test that quotes no part is listed under OVERRIDES by hand.
 """
 import argparse
+import atexit
 import functools
 import glob
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
-import urllib.request
+import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.environ.get("GATE_REPO") or os.path.dirname(HERE))
@@ -29,10 +31,10 @@ EVALS = "measure/evals"
 SKILL_MD = "skills/apologetics-boot-camp/SKILL.md"
 SOPS = "skills/apologetics-boot-camp/sops/"
 FIXED = "skills/apologetics-boot-camp/fixed/"
-# The thought-and-word rules index the coach is given. Its true copy is in faadiallop/foundations;
-# the site fetches the same address when it is built (site/scripts/fetch-rules.mjs).
-RULES_URL = ("https://raw.githubusercontent.com/faadiallop/foundations/main/"
-             "plugins/thought-and-word/skills/thought-and-word-rules/SKILL.md")
+# The thought-and-word rules the coach is given. Their true copy is in faadiallop/foundations;
+# the site fetches the same index from main when it is built (site/scripts/fetch-rules.mjs).
+RULES_REPO = "https://github.com/faadiallop/foundations"
+RULES_SKILL = "plugins/thought-and-word/skills/thought-and-word-rules"
 
 # Each group: the words that show a test's conversation is with it, its name as the coach says it,
 # and its SOP's number. Its files are named after its key (sops/<number>-<key>.md, sops/20-response-bank-<key>.md, ...).
@@ -55,10 +57,23 @@ def git(*args):
 
 
 @functools.lru_cache(maxsize=None)
+def rules():
+    """(commit, folder): the thought-and-word-rules skill (SKILL.md and references/) as foundations'
+    main holds it when the run starts, fetched once a run. No revision of this repo holds it, so
+    each run records the commit."""
+    dest = tempfile.mkdtemp(prefix="thought-and-word-")
+    atexit.register(shutil.rmtree, dest, ignore_errors=True)
+    run = functools.partial(subprocess.run, capture_output=True, encoding="utf-8", check=True)
+    run(["git", "clone", "-q", "--depth", "1", "--filter=blob:none", "--sparse", RULES_REPO, dest])
+    run(["git", "-C", dest, "sparse-checkout", "set", RULES_SKILL])
+    commit = run(["git", "-C", dest, "rev-parse", "HEAD"]).stdout.strip()
+    return commit, os.path.join(dest, RULES_SKILL)
+
+
 def rules_index():
-    """The rules index as it now stands in foundations. No revision of this repo holds it."""
-    with urllib.request.urlopen(RULES_URL, timeout=30) as resp:
-        return resp.read().decode("utf-8")
+    """The rules index (their SKILL.md), from the commit rules() fetched."""
+    with open(os.path.join(rules()[1], "SKILL.md"), encoding="utf-8") as f:
+        return f.read()
 
 
 def read(path, rev=None):
