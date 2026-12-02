@@ -29,6 +29,13 @@ export const LONGEST_STREAM_MS = 3 * 60_000;
 const HELLO_MS = 10_000;
 /** Audio kept while the speech model connects: ten seconds of it. */
 const MOST_HELD = STREAM_RATE * 2 * 10;
+/**
+ * Whether Workers AI refused because the account's free neurons for the day are spent: its error 4006,
+ * "you have used up your daily free allocation of 10,000 neurons". They renew at 00:00 UTC. Either way of
+ * hearing can meet it, and the page then says so, rather than ask the trainee to say it again.
+ */
+export const usedUpToday = (said: string) => /\b4006\b|daily free allocation/.test(said);
+export const HEARING_DAY = { reason: "hearing-day", error: "The site has used today's free hearing." };
 
 /** The part of a WebSocket the relay uses, so that it can be tested without one. */
 export interface Socket {

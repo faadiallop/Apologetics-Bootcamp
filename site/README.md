@@ -159,6 +159,6 @@ On this machine, from `site`, with `claude` signed in: `cd rounds; npm.cmd insta
 
 Email sign-in, email alerts at $10 and $16, a page where a trainee can read his own training log, a way to delete a person's records, and serving approved fixed pieces with no model call.
 
-To run the site on this machine, give Wrangler a short folder for its local database, since the repo's own path may be too long for it: `wrangler.cmd dev --persist-to C:\wstate`, after `wrangler.cmd d1 execute bootcamp-site --local --persist-to C:\wstate --file=schema.sql`, with `OWNER_TOKEN` and `ANTHROPIC_API_KEY` in a `.dev.vars` file.
+To run the site on this machine, give Wrangler a short folder for its local database, since the repo's own path may be too long for it: `wrangler.cmd dev --persist-to C:\wstate`, after `wrangler.cmd d1 execute bootcamp-site --local --persist-to C:\wstate --file=schema.sql`, with `OWNER_TOKEN` and `ANTHROPIC_API_KEY` in a `.dev.vars` file. Don't add `--local` to `wrangler.cmd dev`: it keeps the trainee's voice from reaching the speech model, and the coach answers every turn with "I didn't catch that."
 
-To run it with the coach on your own Claude subscription instead of the API key, use `npm run local`: see [local/README.md](local/README.md). It is for the owner alone, and never for invited trainees.
+
