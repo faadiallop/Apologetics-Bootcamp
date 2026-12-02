@@ -10,19 +10,19 @@ In PowerShell:
 
 ```powershell
 cd "$HOME\Apologetics-Bootcamp\site"
-npm run local
+npm.cmd run local
 ```
 
 Then open http://127.0.0.1:8787 and sign in with the `OWNER_TOKEN` in `site\.dev.vars`. Press Ctrl+C in that window to stop it.
 
-The first time on a new machine, run `npm install` in `site` first, and set up the database: `npx wrangler d1 execute bootcamp-site --local --persist-to C:\wstate --file=schema.sql`.
+The first time on a new machine, run `npm.cmd install` in `site` first, and set up the database: `npx.cmd wrangler d1 execute bootcamp-site --local --persist-to C:\wstate --file=schema.sql`.
 
-`npm run local` starts two things: the coach bridge (`coach-bridge.mjs`, on port 8788) and the site (`wrangler dev`, on port 8787). `--port` and `--state` change the site's port and where its database is kept, for example `npm run local -- --port 8790`.
+`npm.cmd run local` starts two things: the coach bridge (`coach-bridge.mjs`, on port 8788) and the site (`wrangler dev`, on port 8787). `--port` and `--state` change the site's port and where its database is kept, for example `npm.cmd run local -- --port 8790`.
 
 ## What it needs
 
 - **Claude Code, signed in as you.** The bridge uses the copy the Claude desktop app keeps, or `claude` if it is on your PATH, or the file you name in `CLAUDE_BIN`. If you have never signed in to Claude Code on this machine, run it once and sign in.
-- **Wrangler signed in to Cloudflare** (`npx wrangler login`), because the trainee's voice is still heard by Workers AI on your Cloudflare account. That is why the site runs without `--local`: with it, the coach can't hear anything and says the site's hearing failed.
+- **Wrangler signed in to Cloudflare** (`npx.cmd wrangler login`), because the trainee's voice is still heard by Workers AI on your Cloudflare account. That is why the site runs without `--local`: with it, the coach can't hear anything and says the site's hearing failed.
 
 ## How it works, and how it differs from the live site
 
