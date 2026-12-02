@@ -1,7 +1,8 @@
 // The voice the coach speaks with, checked in a real browser with a stand-in for each browser's list of
 // voices. Each list below is the English voices that browser offers, in its own order, written down from
 // its documentation and from what pages report of it; the names are what the page sees. The check
-// fails when the page would pick a poorer voice than the best one on the list (pickVoice in public/index.html).
+// fails when the page would pick a poorer voice than the best one on the list (pickVoice in public/index.html),
+// or would give the member of a practice conversation the coach's own speaker.
 //
 // Free: no model or Worker is used. Run from site/rounds: node voices.mjs
 import { chromium } from "playwright";
@@ -64,15 +65,15 @@ const android = [
 ];
 
 const cases = [
-  { name: "Edge: Andrew, not the first natural voice listed", voices: edge, lang: "en-US", want: "Microsoft AndrewMultilingual Online (Natural) - English (United States)" },
-  { name: "Edge, a trainee in Britain: still Andrew, the newest", voices: edge, lang: "en-GB", want: "Microsoft AndrewMultilingual Online (Natural) - English (United States)" },
-  { name: "Edge without its newest voices: never the child voice", voices: edge.filter((v) => !/Andrew|Ava/.test(v.name)), lang: "en-US", want: "Microsoft Aria Online (Natural) - English (United States)" },
-  { name: "Chrome on Windows: Google's voice, not the system's", voices: chromeWindows, lang: "en-US", want: "Google US English" },
-  { name: "Chrome on Windows, a trainee in Britain: Google UK", voices: chromeWindows, lang: "en-GB", want: "Google UK English Female" },
-  { name: "Mac with nothing downloaded: Samantha, not Albert", voices: macNoDownloads, lang: "en-US", want: "Samantha" },
-  { name: "iPhone with voices downloaded: Premium first", voices: iphoneWithDownloads, lang: "en-US", want: "Zoe (Premium)" },
-  { name: "Android: the voice the trainee set as his default", voices: android, lang: "en-GB", want: "English United States" },
-  { name: "No voices yet: none, and the browser's own is used", voices: [], lang: "en-US", want: null },
+  { name: "Edge: Andrew, not the first natural voice listed", voices: edge, lang: "en-US", want: "Microsoft AndrewMultilingual Online (Natural) - English (United States)", member: "Microsoft Ava Online (Natural) - English (United States)" },
+  { name: "Edge, a trainee in Britain: still Andrew, the newest", voices: edge, lang: "en-GB", want: "Microsoft AndrewMultilingual Online (Natural) - English (United States)", member: "Microsoft Ava Online (Natural) - English (United States)" },
+  { name: "Edge without its newest voices: never the child voice", voices: edge.filter((v) => !/Andrew|Ava/.test(v.name)), lang: "en-US", want: "Microsoft Aria Online (Natural) - English (United States)", member: "Microsoft Guy Online (Natural) - English (United States)" },
+  { name: "Chrome on Windows: Google's voice, not the system's", voices: chromeWindows, lang: "en-US", want: "Google US English", member: "Google UK English Female" },
+  { name: "Chrome on Windows, a trainee in Britain: Google UK", voices: chromeWindows, lang: "en-GB", want: "Google UK English Female", member: "Google UK English Male" },
+  { name: "Mac with nothing downloaded: Samantha, not Albert", voices: macNoDownloads, lang: "en-US", want: "Samantha", member: "Daniel" },
+  { name: "iPhone with voices downloaded: Premium first", voices: iphoneWithDownloads, lang: "en-US", want: "Zoe (Premium)", member: "Evan (Enhanced)" },
+  { name: "Android: the voice the trainee set as his default", voices: android, lang: "en-GB", want: "English United States", member: "English United Kingdom" },
+  { name: "No voices yet: none, and the browser's own is used", voices: [], lang: "en-US", want: null, member: null },
 ];
 
 const browser = await chromium.launch();
@@ -86,9 +87,11 @@ for (const c of cases) {
   }, c.voices);
   await page.goto(BASE);
   const got = await page.evaluate(() => (pickVoice() || { name: null }).name);
-  const ok = got === c.want;
+  // The member's voice: the best left once the coach's speaker is set aside.
+  const member = await page.evaluate(() => { const coach = pickVoice(); return (coach && pickVoice(coach) || { name: null }).name; });
+  const ok = got === c.want && member === c.member;
   if (!ok) failed++;
-  console.log(`${ok ? "PASS" : "FAIL"}  ${c.name}\n      got:  ${JSON.stringify(got)}${ok ? "" : "\n      want: " + JSON.stringify(c.want)}`);
+  console.log(`${ok ? "PASS" : "FAIL"}  ${c.name}\n      got:  ${JSON.stringify([got, member])}${ok ? "" : "\n      want: " + JSON.stringify([c.want, c.member])}`);
   await context.close();
 }
 await browser.close();

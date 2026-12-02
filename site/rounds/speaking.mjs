@@ -31,7 +31,7 @@ const fake = `(() => {
   const synth = {
     speak(u) {
       live = u;
-      window.__spoken.push({ text: u.text, at: Math.round(performance.now() - t0) });
+      window.__spoken.push({ text: u.text, at: Math.round(performance.now() - t0), member: u.pitch < 1 });
       setTimeout(() => { if (live === u) { live = null; u.onend && u.onend(); } }, 300);
     },
     cancel() { live = null; }, pause() {}, resume() {},
@@ -82,6 +82,13 @@ const scenarios = [
     name: "E. An error that ends the stream is handed back with its status",
     events: [[0, { end: { status: 503, error: "The coach is busy. Try again in a moment.", reason: "busy" } }]],
     ok: (got) => got.end.status === 503 && got.end.reason === "busy" && got.spoken.length === 0,
+  },
+  {
+    name: "H. The member's words, between his marks, are spoken in his own voice, even when a mark arrives in pieces",
+    events: [[0, { say: "Here's Bilal at his table. <mem" }], [100, { say: "ber>Peace, my friend. Sit" }], [200, { say: " down.</mem" }],
+      [300, { say: "ber>\n\nTime out" }], [400, { say: ". Ask him why.<member>Go on, then.</member>" }], [500, { end: END }]],
+    ok: (got) => same(texts(got), ["Here's Bilal at his table.", "Peace, my friend.", "Sit down.", "Time out.", "Ask him why.", "Go on, then."])
+      && same(got.spoken.map((s) => s.member), [false, true, true, false, false, true]),
   },
 ];
 
@@ -134,6 +141,15 @@ for (const sc of scenarios) {
   const page = await open();
   const got = await page.evaluate(async () => { await say("First. Second!"); return { spoken: window.__spoken }; });
   report(same(texts(got), ["First.", "Second!"]), "G. A whole text is still spoken sentence by sentence", got);
+  await page.close();
+}
+
+// The last words of a session picked up again keep the member's voice.
+{
+  const page = await open();
+  const got = await page.evaluate(async () => { await say("Here he is. <member>Peace. Who sent you?</member>"); return { spoken: window.__spoken }; });
+  const ok = same(texts(got), ["Here he is.", "Peace.", "Who sent you?"]) && same(got.spoken.map((s) => s.member), [false, true, true]);
+  report(ok, "I. A whole text keeps the member's voice and drops his marks", got);
   await page.close();
 }
 

@@ -22,6 +22,11 @@ describe("lengthOf", () => {
     expect(lengthOf("He scored 3.5 on that… then 8.")).toEqual({ words: 7, sentences: 1 });
   });
 
+  it("leaves the member's marks out, and ends a sentence before one", () => {
+    expect(lengthOf("Here's Maria. <member>Hello. Can I help you?</member>")).toEqual({ words: 7, sentences: 3 });
+    expect(lengthOf("<member>I should go.</member> Time out. Coach here.")).toEqual({ words: 7, sentences: 3 });
+  });
+
   it("counts nothing in an empty reply or in stray marks", () => {
     expect(lengthOf("")).toEqual({ words: 0, sentences: 0 });
     expect(lengthOf("  ... — !  ")).toEqual({ words: 0, sentences: 0 });
