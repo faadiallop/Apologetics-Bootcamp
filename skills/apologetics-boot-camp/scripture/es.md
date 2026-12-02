@@ -34,8 +34,6 @@ Written by `python3 measure/checks.py --scripture`. Don't change it by hand.
 - Proverbs 27:6 (Proverbios 27:6): Fieles son las heridas del que ama; pero importunos los besos del que aborrece.
 - Proverbs 27:23 (Proverbios 27:23): Considera atentamente el aspecto de tus ovejas; pon tu corazón á tus rebaños:
 - Isaiah 8:20 (Isaías 8:20): ¡A la ley y al testimonio! Si no dijeren conforme á esto, es porque no les ha amanecido.
-- Isaiah 28:10 (Isaías 28:10): Porque mandamiento tras mandamiento, mandato sobre mandato, renglón tras renglón, línea sobre línea, un poquito allí, otro poquito allá:
-- Isaiah 28:13 (Isaías 28:13): La palabra pues de Jehová les será mandamiento tras mandamiento, mandato sobre mandato, renglón tras renglón, línea sobre línea, un poquito allí, otro poquito allá; que vayan y caigan de espaldas, y sean quebrantados, y enlazados, y presos.
 - Isaiah 52:13 (Isaías 52:13): He aquí que mi siervo será prosperado, será engrandecido y ensalzado, y será muy sublimado.
 - Isaiah 52:14 (Isaías 52:14): Como se pasmaron de ti muchos, en tanta manera fué desfigurado de los hombres su parecer; y su hermosura más que la de los hijos de los hombres.
 - Isaiah 52:15 (Isaías 52:15): Empero él rociará muchas gentes: los reyes cerrarán sobre él sus bocas; porque verán lo que nunca les fué contado, y entenderán lo que jamás habían oído.

@@ -16,9 +16,9 @@ Every plan runs the same loop: learn the material, drill one skill at a time aga
 
 **A round**
 
-1. The coach names the stage, the persona and the goal.
+1. The coach sets the round up as the boot camp skill directs: who the trainee is talking to and where, and the goal, in plain words. The names of stages and personas are for the coach, not for the trainee's ears.
 2. The opponent opens with a response from the bank.
-3. The trainee and opponent talk only as many turns as it takes to pass the round, about the number estimated for the stage (four for Gather, about fifteen for a full conversation; the boot camp skill gives the rest). When its goal is met or its turns run out, the opponent shows in character that he is about to leave ("Anyway, I should get going"), and the round closes in that turn; the coach announces nothing before it. In the steamroller stage the trainee is the one who leaves, and his own parting words end the round. The crossing to Christ is trained in Stage 10 and the full conversations, where it is the goal, and is not added to the end of other rounds, so that each round trains one thing. A jab or mockery still costs him on character wherever it comes, his parting words included (Col. 4:6).
+3. The trainee and opponent talk only as many turns as it takes to pass the round, about the number estimated for the stage (four for Gather, about fifteen for a full conversation; the boot camp skill gives the rest). When its goal is met or its turns run out, the opponent ends the conversation in character, as that person in that place would, and the round closes in that turn; the coach announces nothing before it. In the steamroller stage the trainee is the one who leaves, and his own parting words end the round. The crossing to Christ is trained in Stage 10 and the full conversations, where it is the goal, and is not added to the end of other rounds, so that each round trains one thing. A jab or mockery still costs him on character wherever it comes, his parting words included (Col. 4:6).
 4. The coach scores the round on the rubric below, quoting the turns that earned or lost each point, and counts the chances and hits for each tactic that came up.
 5. The trainee writes one thing to do differently, and adds any new challenge to the Response Bank.
 
