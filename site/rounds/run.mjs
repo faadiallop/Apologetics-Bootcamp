@@ -114,7 +114,10 @@ async function run() {
   const cap = CAP.toFixed(2);
   const vars = { USER_DAILY_USD: cap, USER_MONTHLY_USD: cap, SITE_DAILY_USD: cap, SITE_MONTHLY_USD: cap, SITE_TIGHTEN_AT_USD: cap, TURNS_PER_MINUTE: "1000" };
   if (THINKING) vars.COACH_THINKING = THINKING;
-  server = startServer([WRANGLER, "dev", "--local", "--ip", "127.0.0.1", "--port", String(PORT), "--persist-to", state,
+  // No --local here: with it, Wrangler keeps the Workers AI binding from reaching Cloudflare, and the
+  // streamed hearing (HEARING = "flux") fails at once with "Binding AI needs to be run remotely". The
+  // database is local either way.
+  server = startServer([WRANGLER, "dev", "--ip", "127.0.0.1", "--port", String(PORT), "--persist-to", state,
     "--config", configFile, "--var", ...Object.entries(vars).map(([k, v]) => `${k}:${v}`)]);
   log("Starting the site");
   await waitFor(async () => (await fetch(BASE + "/").catch(() => null))?.ok, 120_000, "the local site to start");
