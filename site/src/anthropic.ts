@@ -110,9 +110,83 @@ export function askAgain(stop: string | null, toolCalls: number, content: Anthro
 export const unheard = (then: string) =>
   note(`he has heard nothing from you in this turn, because the tool was called before you spoke. ${then}`);
 
+/** One response from the coach's model: what the loop in coachWith needs of it. */
+export interface CoachResponse {
+  model: string;
+  usage: Usage;
+  stop_reason: string | null;
+  content: Anthropic.ContentBlock[];
+}
+
+/** One call to the coach's model, his words passed to `onText` as they are written. */
+export type CallCoach = (messages: Anthropic.MessageParam[], onText: (delta: string) => void) => Promise<CoachResponse>;
+
+/** The coach on the Claude API, paid from the site's key. This is the only way the live site runs. */
 export function makeModels(apiKey: string, groupId: string, record: Record, coachThinking: CoachThinking = "adaptive"): Models {
   const client = new Anthropic({ apiKey });
+  return coachWith(record, async (messages, onText) => {
+    // No fallback model is named: a request the coach's model declines is not
+    // retried on another, dearer one, so every call costs what pricing.ts expects.
+    // Streamed, so his words can be spoken as they are written, not once the whole reply is back.
+    const stream = client.messages.stream({
+      ...coachRequest(groupId, coachThinking),
+      // The conversation so far is cached as well, for five minutes, up to its last message, so each
+      // turn pays full price only for what is new. (A one-hour entry must come before a five-minute one.)
+      cache_control: { type: "ephemeral" },
+      messages,
+    });
+    stream.on("text", onText);
+    return stream.finalMessage();
+  });
+}
 
+/** What a tool's reply says, by tool, when he called it before he spoke (see askAgain). */
+export const TOOL_REPLIES = {
+  start_round: "Noted." + unheard("Give the setup and the member's first line now, in full."),
+  end_round: "Noted." + unheard("Close the conversation and coach it now, in full."),
+  save_card: "Saved." + unheard("Say now what he is to hear, and nothing about the card."),
+};
+
+/**
+ * The coach through Claude Code on the owner's own subscription, for a copy of the site on his own
+ * machine only (COACH_ENGINE = "claude-code"; see local/README.md). A Worker cannot start a program,
+ * so it asks a small bridge on the same machine (local/coach-bridge.mjs), which runs `claude -p`
+ * and streams back his words, then the whole response, one JSON object per line.
+ */
+export function makeBridgeModels(url: string, sessionId: string, groupId: string, record: Record): Models {
+  const { system, model, tools } = coachRequest(groupId);
+  return coachWith(record, async (messages, onText) => {
+    const res = await fetch(url.replace(/\/$/, "") + "/coach", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ session: sessionId, model, system: system.map((s) => s.text), tools, replies: TOOL_REPLIES, messages }),
+    }).catch((error: unknown) => {
+      throw new Error(`The local coach bridge at ${url} could not be reached (${String(error)}). Start it with "npm run local".`);
+    });
+    if (!res.ok || !res.body) throw new Error(`The local coach bridge answered ${res.status}: ${(await res.text()).slice(0, 300)}`);
+    const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
+    let held = "";
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      held += value;
+      let at: number;
+      while ((at = held.indexOf("\n")) >= 0) {
+        const line = held.slice(0, at).trim();
+        held = held.slice(at + 1);
+        if (!line) continue;
+        const m = JSON.parse(line) as { text?: string; done?: CoachResponse; error?: string };
+        if (m.error) throw new Error("The local coach failed: " + m.error);
+        if (typeof m.text === "string") onText(m.text);
+        if (m.done) return m.done;
+      }
+    }
+    throw new Error("The local coach bridge closed before the coach finished.");
+  });
+}
+
+/** The coach's turn, asked of his model by `call` until he has finished speaking, his tool calls acted on. */
+function coachWith(record: Record, call: CallCoach): Models {
   return {
     async coach(history: ChatMessage[], say: Say = () => {}): Promise<CoachReply> {
       const messages: Anthropic.MessageParam[] = history.map((m) => ({ role: m.role, content: m.content }));
@@ -121,24 +195,13 @@ export function makeModels(apiKey: string, groupId: string, record: Record, coac
 
       // The coach may call a tool and then go on, so ask until he has finished speaking.
       for (let step = 0; step < 4; step++) {
-        // No fallback model is named: a request the coach's model declines is not
-        // retried on another, dearer one, so every call costs what pricing.ts expects.
-        // Streamed, so his words can be spoken as they are written, not once the whole reply is back.
-        const stream = client.messages.stream({
-          ...coachRequest(groupId, coachThinking),
-          // The conversation so far is cached as well, for five minutes, up to its last message, so each
-          // turn pays full price only for what is new. (A one-hour entry must come before a five-minute one.)
-          cache_control: { type: "ephemeral" },
-          messages,
-        });
         let first = true;
-        stream.on("text", (delta) => {
+        const res = await call(messages, (delta) => {
           // What he says after a tool call is a new paragraph.
           if (first && said.length) say("\n\n");
           first = false;
           say(delta);
         });
-        const res = await stream.finalMessage();
         record("coach", res.model, res.usage);
         if (res.stop_reason === "refusal") return { text: "", refused: true };
         // Out of room: what was said stands, but a tool call written last may be cut off part-way,
@@ -159,15 +222,15 @@ export function makeModels(apiKey: string, groupId: string, record: Record, coac
           if (block.name === "start_round") {
             reply.roundStarted = true;
             reply.roundEnded = undefined;
-            content = "Noted." + unheard("Give the setup and the member's first line now, in full.");
+            content = TOOL_REPLIES.start_round;
           } else if (block.name === "end_round") {
             reply.roundEnded = typeof input.how === "string" ? input.how : "other";
             reply.roundStarted = undefined;
-            content = "Noted." + unheard("Close the conversation and coach it now, in full.");
+            content = TOOL_REPLIES.end_round;
           } else if (block.name === "save_card") {
             if (typeof input.card === "string" && input.card.trim()) {
               reply.card = input.card;
-              content = "Saved." + unheard("Say now what he is to hear, and nothing about the card.");
+              content = TOOL_REPLIES.save_card;
             } else content = "The card was empty, so nothing was saved.";
           }
           results.push({ type: "tool_result", tool_use_id: block.id, content });

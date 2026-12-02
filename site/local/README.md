@@ -1,0 +1,38 @@
+# Running the site on this machine, with the coach on your Claude subscription
+
+This is how the site runs on your own computer. The coach answers through Claude Code, signed in as you, so his turns count against your Claude plan, not the API key's credit. The live site is not touched: it always runs on the API key. The Worker obeys this mode only at a local address (127.0.0.1 or localhost), and a test checks that (`test/local-coach.test.ts`).
+
+It is for you alone. Anthropic doesn't allow a Claude plan to answer other people's requests, so never use it for invited trainees or put it where anyone else can reach it.
+
+## Start it
+
+In PowerShell:
+
+```powershell
+cd "$HOME\Apologetics-Bootcamp\site"
+npm run local
+```
+
+Then open http://127.0.0.1:8787 and sign in with the `OWNER_TOKEN` in `site\.dev.vars`. Press Ctrl+C in that window to stop it.
+
+The first time on a new machine, run `npm install` in `site` first, and set up the database: `npx wrangler d1 execute bootcamp-site --local --persist-to C:\wstate --file=schema.sql`.
+
+`npm run local` starts two things: the coach bridge (`coach-bridge.mjs`, on port 8788) and the site (`wrangler dev`, on port 8787). `--port` and `--state` change the site's port and where its database is kept, for example `npm run local -- --port 8790`.
+
+## What it needs
+
+- **Claude Code, signed in as you.** The bridge uses the copy the Claude desktop app keeps, or `claude` if it is on your PATH, or the file you name in `CLAUDE_BIN`. If you have never signed in to Claude Code on this machine, run it once and sign in.
+- **Wrangler signed in to Cloudflare** (`npx wrangler login`), because the trainee's voice is still heard by Workers AI on your Cloudflare account. That is why the site runs without `--local`: with it, the coach can't hear anything and says the site's hearing failed.
+
+## How it works, and how it differs from the live site
+
+The Worker can't start a program, so for each coach turn it sends the request to the bridge, which runs `claude -p` with the coach's own system prompt, model (Sonnet 5.5, at low effort) and three tools (served by `coach-tools.mjs`), and streams his words back as he writes them. One Claude Code session follows each session of the site, resumed turn by turn.
+
+It is close to the live site, but not the same, so judge the coach's quality on the API, as the measure and the site round do:
+
+- Claude Code adds a little of its own to each call, and the tools are named `mcp__coach__start_round` and so on. The coach is told those names.
+- His thinking is the model's own; `COACH_THINKING` has no effect here.
+- If the bridge is restarted part-way through a session, the coach is given the conversation so far as a note, not as the turns themselves.
+- The cost the site logs for a turn is what it would have cost on the API. It isn't billed to the key; it counts against your plan's usage instead.
+
+Claude Code keeps every coach session on disk, under `%USERPROFILE%\.claude\projects\`, in the folder named after `bootcamp-coach`. They add up over time. Delete that folder when you need the space; it holds nothing the site needs once a session is over.

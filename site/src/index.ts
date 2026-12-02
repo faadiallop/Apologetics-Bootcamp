@@ -2,7 +2,7 @@
 // key is held, the caller is checked, and the budget is checked before anything is spent.
 
 import Anthropic from "@anthropic-ai/sdk";
-import { makeModels } from "./anthropic";
+import { makeBridgeModels, makeModels } from "./anthropic";
 import { generateCode, hashCode, openCode, sealCode, same } from "./auth";
 import { newSession, takeTurn } from "./engine";
 import type { Session } from "./engine";
@@ -29,6 +29,13 @@ export interface Env {
   NAMES_TOKEN?: string;
   /** How the site hears the trainee: "whisper" (the default) or "flux", streamed. See wrangler.jsonc. */
   HEARING?: string;
+  /**
+   * "claude-code" has the coach answer through Claude Code on the owner's own subscription, by way of
+   * a bridge on his machine (COACH_BRIDGE_URL, http://127.0.0.1:8788 unless set). Obeyed only when the
+   * site is reached at a local address, so it can never take effect on the live site. See local/README.md.
+   */
+  COACH_ENGINE?: string;
+  COACH_BRIDGE_URL?: string;
   [limit: string]: unknown;
 }
 
@@ -36,7 +43,11 @@ const MAX_MESSAGE = 1500;
 
 /** Said when the site has no key for the coach, at sign-in and at a turn, so no one signs in to a coach that cannot answer. */
 const NO_KEY = "The site isn't set up yet: it has no key for the coach. Tell the person who runs it.";
-const noKey = (env: Env) => !(env.ANTHROPIC_API_KEY ?? "").trim();
+/** Whether the coach runs through Claude Code on this machine, not the API (Env.COACH_ENGINE). */
+const LOCAL_HOSTS = new Set(["127.0.0.1", "localhost", "[::1]"]);
+const onSubscription = (env: Env, request: Request) =>
+  env.COACH_ENGINE === "claude-code" && LOCAL_HOSTS.has(new URL(request.url).hostname);
+const noKey = (env: Env, request: Request) => !onSubscription(env, request) && !(env.ANTHROPIC_API_KEY ?? "").trim();
 const OWNER = "owner";
 
 interface User {
@@ -89,7 +100,7 @@ async function refused(request: Request, env: Env): Promise<boolean> {
 }
 
 async function signIn(request: Request, env: Env, user: User): Promise<Response> {
-  if (noKey(env)) return json({ error: NO_KEY, reason: "no key" }, 503);
+  if (noKey(env, request)) return json({ error: NO_KEY, reason: "no key" }, 503);
   const { country, tag } = await placeOf(request, env);
   await env.DB.prepare("INSERT INTO signins (at, user_id, outcome, country, ip_tag) VALUES (?, ?, ?, ?, ?)")
     .bind(Date.now(), user.id, user.owner ? "owner" : "trainee", country, tag)
@@ -189,7 +200,7 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
   if (!text) return json({ error: "Say something first." }, 400);
   if (text.length > MAX_MESSAGE) return json({ error: `Keep a message under ${MAX_MESSAGE} characters.` }, 400);
   if (await killed(env)) return json({ error: "Training is paused for now.", reason: "paused" }, 503);
-  if (noKey(env)) return json({ error: NO_KEY, reason: "no key" }, 503);
+  if (noKey(env, request)) return json({ error: NO_KEY, reason: "no key" }, 503);
 
   const now = new Date();
   let id = body?.session_id;
@@ -224,12 +235,11 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
   const began = now.getTime();
   let firstWordMs: number | null = null;
   const used: { role: string; model: string; usage: Usage; cost: number; doneMs: number }[] = [];
-  const models = makeModels(
-    env.ANTHROPIC_API_KEY,
-    group,
-    (role, model, usage) => used.push({ role, model, usage, cost: costMicros(model, usage), doneMs: Date.now() - began }),
-    env.COACH_THINKING === "between_tools" ? "between_tools" : "adaptive",
-  );
+  const record = (role: "coach", model: string, usage: Usage) =>
+    used.push({ role, model, usage, cost: costMicros(model, usage), doneMs: Date.now() - began });
+  const models = onSubscription(env, request)
+    ? makeBridgeModels(env.COACH_BRIDGE_URL || "http://127.0.0.1:8788", id, group, record)
+    : makeModels(env.ANTHROPIC_API_KEY, group, record, env.COACH_THINKING === "between_tools" ? "between_tools" : "adaptive");
 
   const { readable, writable } = new TransformStream<Uint8Array, Uint8Array>();
   const writer = writable.getWriter();
