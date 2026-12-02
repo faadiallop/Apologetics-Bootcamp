@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type Anthropic from "@anthropic-ai/sdk";
-import { COACH_MAX_TOKENS, TOOLS, askAgain, coachRequest } from "../src/anthropic";
+import { COACH_MAX_TOKENS, TOOLS, askAgain, coachRequest, unheard } from "../src/anthropic";
 import { NOT_SAVED, REFUSED, SAVED, newSession, takeTurn } from "../src/engine";
 import type { CoachReply, Models } from "../src/engine";
 import { costMicros } from "../src/pricing";
@@ -263,5 +263,14 @@ describe("askAgain", () => {
   it("does not ask again when he called no tool", () => {
     expect(askAgain("end_turn", 0, [text("That's a pass.")])).toBe(false);
     expect(askAgain("tool_use", 0, [])).toBe(false);
+  });
+});
+
+describe("unheard", () => {
+  it("tells the coach, as a note from the site, that nothing has been heard and what to say now", () => {
+    expect(unheard("Close the conversation and coach it now, in full.")).toBe(
+      "\n\n[Site note, not said by the trainee: he has heard nothing from you in this turn, because the tool was called before you spoke. " +
+        "Close the conversation and coach it now, in full.]",
+    );
   });
 });

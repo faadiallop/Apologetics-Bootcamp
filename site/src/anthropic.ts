@@ -1,6 +1,7 @@
 // The calls to Claude. The key never leaves the Worker.
 
 import Anthropic from "@anthropic-ai/sdk";
+import { note } from "./engine";
 import type { CoachReply, Models, Say } from "./engine";
 import { coachSystem } from "./materials";
 import { COACH_MODEL } from "./pricing";
@@ -99,6 +100,16 @@ export function askAgain(stop: string | null, toolCalls: number, content: Anthro
   return !content.some((b) => b.type === "text" && b.text.trim() !== "");
 }
 
+/**
+ * What a tool's reply adds. The coach reads a reply only when he called the tool before he said a
+ * word (askAgain), so what it tells him is always true: nothing has been heard. He has by then
+ * composed his turn in thought and takes it for spoken: asked "if you have not yet given the setup,
+ * give it now", he answered aloud "I've given the setup and his first line above. Your turn." So the
+ * reply states the fact, as the site's own note, which he is told to act on.
+ */
+export const unheard = (then: string) =>
+  note(`he has heard nothing from you in this turn, because the tool was called before you spoke. ${then}`);
+
 export function makeModels(apiKey: string, groupId: string, record: Record, coachThinking: CoachThinking = "adaptive"): Models {
   const client = new Anthropic({ apiKey });
 
@@ -148,15 +159,15 @@ export function makeModels(apiKey: string, groupId: string, record: Record, coac
           if (block.name === "start_round") {
             reply.roundStarted = true;
             reply.roundEnded = undefined;
-            content = "Noted. If you have not yet given the setup and the member's first line in this turn, give them now.";
+            content = "Noted." + unheard("Give the setup and the member's first line now, in full.");
           } else if (block.name === "end_round") {
             reply.roundEnded = typeof input.how === "string" ? input.how : "other";
             reply.roundStarted = undefined;
-            content = "Noted. If you have not yet said what the skill has you say to close the conversation and coached it in this turn, do so now.";
+            content = "Noted." + unheard("Close the conversation and coach it now, in full.");
           } else if (block.name === "save_card") {
             if (typeof input.card === "string" && input.card.trim()) {
               reply.card = input.card;
-              content = "Saved.";
+              content = "Saved." + unheard("Say now what he is to hear, and nothing about the card.");
             } else content = "The card was empty, so nothing was saved.";
           }
           results.push({ type: "tool_result", tool_use_id: block.id, content });
