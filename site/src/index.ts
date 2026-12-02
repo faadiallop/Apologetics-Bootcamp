@@ -9,7 +9,7 @@ import type { Session } from "./engine";
 import { lengthOf } from "./length";
 import { GROUPS } from "./materials";
 import { nameHashes } from "./names";
-import { STREAM_HEARING, STREAM_MODEL, STREAM_RATE, relay } from "./stream";
+import { HEARING_DAY, STREAM_HEARING, STREAM_MODEL, STREAM_RATE, relay, usedUpToday } from "./stream";
 import type { Ending, Hello, Opened, Socket } from "./stream";
 import { HEAR_MODEL, LONGEST_BYTES, SHORTEST_BYTES, hear } from "./listen";
 import type { SpeechModels } from "./listen";
@@ -360,6 +360,7 @@ async function listen(request: Request, env: Env, user: User): Promise<Response>
     heard = await hear(env.AI, pcm);
   } catch (error) {
     console.error(JSON.stringify({ event: "hearing failed", user: user.id, error: String(error).slice(0, 300) }));
+    if (usedUpToday(String(error))) return json(HEARING_DAY, 429);
     return json({ error: "The coach couldn't hear you just then.", reason: "unheard" }, 502);
   }
   const cost = hearCostMicros(heard.seconds);
@@ -403,9 +404,19 @@ async function openStream(hello: Hello, request: Request, env: Env, ctx: Executi
   if (!verdict.ok) return { refused: { reason: verdict.reason, error: verdict.message } };
 
   const began = Date.now();
-  const res = (await env.AI.run(STREAM_MODEL, { encoding: "linear16", sample_rate: String(STREAM_RATE), ...STREAM_HEARING }, { websocket: true })) as Response;
+  let res: Response;
+  try {
+    res = (await env.AI.run(STREAM_MODEL, { encoding: "linear16", sample_rate: String(STREAM_RATE), ...STREAM_HEARING }, { websocket: true })) as Response;
+  } catch (error) {
+    if (usedUpToday(String(error))) return { refused: HEARING_DAY };
+    throw error;
+  }
   const upstream = res.webSocket;
-  if (!upstream) throw new Error(`The speech model gave no socket (${res.status}).`);
+  if (!upstream) {
+    const said = await res.text().catch(() => "");
+    if (usedUpToday(said)) return { refused: HEARING_DAY };
+    throw new Error(`The speech model gave no socket (${res.status}).`);
+  }
   upstream.accept();
   const connectMs = Date.now() - began;
   const session = hello.session_id.slice(0, 64);
