@@ -1,213 +1,229 @@
 import { describe, expect, it } from "vitest";
-import { newSession, takeTurn } from "../src/engine";
-import type { CoachReply, MemberReply, Models } from "../src/engine";
+import type Anthropic from "@anthropic-ai/sdk";
+import { COACH_MAX_TOKENS, TOOLS, askAgain, coachRequest, unheard } from "../src/anthropic";
+import { NOT_SAVED, REFUSED, SAVED, newSession, takeTurn } from "../src/engine";
+import type { CoachReply, Models } from "../src/engine";
 import { costMicros } from "../src/pricing";
-import { coachMessages, parseRoute } from "../src/round";
-import type { ChatMessage, Route } from "../src/round";
+import { coachMessages } from "../src/round";
+import type { ChatMessage } from "../src/round";
 
-function fake(script: { coach?: CoachReply[]; router?: string[]; member?: (string | MemberReply | null)[] }) {
-  const calls: { who: string; messages?: ChatMessage[]; route?: Route; round?: string }[] = [];
-  const next = <T>(list: T[] | undefined, who: string): T => {
-    const value = list?.shift();
-    if (value === undefined) throw new Error(`unexpected call to the ${who}`);
-    return value;
-  };
+function fake(replies: CoachReply[]) {
+  const calls: ChatMessage[][] = [];
   const models: Models = {
-    async coach(messages) {
-      calls.push({ who: "coach", messages: JSON.parse(JSON.stringify(messages)) });
-      return next(script.coach, "coach");
-    },
-    async router(round) {
-      calls.push({ who: "router", round });
-      return next(script.router, "router");
-    },
-    async member(round, route) {
-      calls.push({ who: "member", round, route });
-      const said = next(script.member, "member");
-      return typeof said === "string" ? { note: "", line: said } : said;
+    async coach(messages, say) {
+      calls.push(JSON.parse(JSON.stringify(messages)));
+      const reply = replies.shift();
+      if (!reply) throw new Error("unexpected call to the coach");
+      // As the real coach does, hand his words over a few at a time while they are written.
+      for (const word of reply.text.match(/\s*\S+/g) ?? []) say?.(word);
+      return reply;
     },
   };
   return { models, calls };
 }
 
-describe("parseRoute", () => {
-  it("reads the router's line", () =>
-    expect(parseRoute('{"route": "close", "kind": "crossed-early", "note": "x"}')).toMatchObject({
-      route: "close",
-      kind: "crossed-early",
-    }));
-  it("reads it out of surrounding text", () =>
-    expect(parseRoute('Here:\n{"route":"hint","asked":true}').asked).toBe(true));
-  it("stays with the member when the answer can't be read", () => {
-    expect(parseRoute("no idea").route).toBe("member");
-    expect(parseRoute('{"route":"dance"}').route).toBe("member");
-  });
-});
+const words = (text: string) => text.replace(/\s+/g, " ").trim();
 
 describe("a session", () => {
   it("opens with the coach, who is given the card", async () => {
     const session = newSession("Next: step 2.", "2026-11-27");
-    const { models, calls } = fake({ coach: [{ text: "Welcome back." }] });
-    const result = await takeTurn(session, "Train me to talk with Muslims.", models, null);
+    const { models, calls } = fake([{ text: "Welcome back." }]);
+    const result = await takeTurn(session, "Train me to talk with Muslims.", models);
     expect(result.reply).toBe("Welcome back.");
-    expect(calls.map((c) => c.who)).toEqual(["coach"]);
-    expect(calls[0].messages![0].content).toContain("Next: step 2.");
-    expect(calls[0].messages![0].content).toContain("Train me to talk with Muslims.");
+    expect(calls).toHaveLength(1);
+    expect(calls[0][0].content).toContain("Next: step 2.");
+    expect(calls[0][0].content).toContain("Train me to talk with Muslims.");
     expect(session.roundStart).toBeNull();
   });
 
   // The owner's page lists a session's card as the one saved in it, so an older card must not
   // be passed off as this session's when the coach saved none.
-  it("returns no card when the coach saved none, though he has an older one", async () => {
-    const session = newSession("Next: step 2.", "2026-11-27");
-    const { models } = fake({ coach: [{ text: "Welcome back." }] });
-    const result = await takeTurn(session, "Train me to talk with Muslims.", models, "Next: step 2.");
-    expect(result.card).toBeUndefined();
+  it("returns no card when the coach saved none", async () => {
+    const { models } = fake([{ text: "Welcome back." }]);
+    expect((await takeTurn(newSession("Next: step 2.", "2026-11-27"), "Hello.", models)).card).toBeUndefined();
   });
 
-  it("hands a round to the member when the coach starts one", async () => {
+  it("is answered by one call to the coach on every kind of turn", async () => {
     const session = newSession(null, "2026-11-27");
-    const { models, calls } = fake({
-      coach: [{ text: "", startRound: "You're at Hamza's stall. About five turns." }],
-      member: ["The Bible was changed."],
-    });
-    const result = await takeTurn(session, "Ready.", models, null);
-    expect(result.reply).toBe("You're at Hamza's stall. About five turns.\n\nThe Bible was changed.");
-    expect(calls.map((c) => c.who)).toEqual(["coach", "member"]);
+    const { models, calls } = fake([
+      { text: "You're at Hamza's stall. About five turns. The Bible was changed.", roundStarted: true },
+      { text: "Everyone knows that." },
+      { text: "Time out. Ask for his reasons. Back to Hamza." },
+      { text: "Go in peace. Time out. Coach here. Two of three: not a pass yet.", roundEnded: "goal met", card: "Boot camp log" },
+    ]);
+    for (const line of ["Ready.", "How do you know it was changed?", "No it wasn't.", "Thanks for your time."])
+      await takeTurn(session, line, models);
+    expect(calls).toHaveLength(4);
+  });
+
+  it("marks where a practice conversation begins and ends, and keeps it on through a hint", async () => {
+    const session = newSession(null, "2026-11-27");
+    const { models } = fake([
+      { text: "You're at Hamza's stall. The Bible was changed.", roundStarted: true },
+      { text: "Time out. Ask for his reasons. Back to Hamza." },
+      { text: "Go in peace. Coach here. Not a pass yet.", roundEnded: "turns ran out" },
+    ]);
+    const begun = await takeTurn(session, "Ready.", models);
+    expect(begun.round).toBe("started");
     expect(session.roundStart).toBe(1);
+    const hint = await takeTurn(session, "No it wasn't.", models);
+    expect(hint.round).toBeUndefined();
+    expect(session.roundStart).toBe(1);
+    const closed = await takeTurn(session, "Thanks.", models);
+    expect(closed.round).toBe("ended: turns ran out");
+    expect(session.roundStart).toBeNull();
   });
 
-  describe("the round's opening", () => {
-    const setup = { text: "", startRound: "You're at Hamza's stall." };
-    const open = async (members: string[]) => {
-      const session = newSession(null, "2026-11-27");
-      const { models, calls } = fake({ coach: [setup], member: members });
-      const result = await takeTurn(session, "Ready.", models, null);
-      return { result, calls, session };
-    };
-
-    it.each([
-      "Daniel is a new publisher, so I'll use the New Publisher persona. Opening line from the bank, row 29.",
-      "Persona: Layperson-style Khalid, friendly. Opening line, one to three sentences, no name prefix.",
-      "The round just opened, so I open as him at the door, with a line from the bank's Opening row.",
-    ])("never reaches the reply when it is notes: %s", async (notes) => {
-      const { result, calls } = await open([notes, "The Bible was changed."]);
-      expect(result.reply).toBe("You're at Hamza's stall.\n\nThe Bible was changed.");
-      expect(calls.filter((c) => c.who === "member")).toHaveLength(2);
-    });
-
-    it("takes a name off the front of the line", async () => {
-      const { result } = await open(['Yusuf: "Hello, friend. The Bible was changed."']);
-      expect(result.reply).toBe("You're at Hamza's stall.\n\nHello, friend. The Bible was changed.");
-    });
-
-    it("says only the setup when the member gives notes twice", async () => {
-      const { result, session } = await open(["Persona: Khalid.", "Opening row 3."]);
-      expect(result.reply).toBe("You're at Hamza's stall.");
-      expect(session.roundStart).toBeNull();
-    });
-  });
-
-  describe("the member's note and line", () => {
-    it("hears only the line at the opening", async () => {
-      const session = newSession(null, "2026-11-27");
-      const { models } = fake({
-        coach: [{ text: "", startRound: "Setup." }],
-        member: [{ note: "row 29, doorstep opener", line: "The Bible was changed." }],
-      });
-      const result = await takeTurn(session, "Ready.", models, null);
-      expect(result.reply).toBe("Setup.\n\nThe Bible was changed.");
-      expect(JSON.stringify(session)).not.toContain("row 29");
-    });
-
-    it("hears only the line mid-round, and keeps the note out of later transcripts", async () => {
-      const session = await inRound();
-      const { models, calls } = fake({
-        router: ['{"route":"member"}', '{"route":"member"}'],
-        member: [{ note: "row 12, escape one", line: "Everyone knows that." }, "Still."],
-      });
-      const first = await takeTurn(session, "How?", models, null);
-      expect(first.reply).toBe("Everyone knows that.");
-      await takeTurn(session, "Really?", models, null);
-      expect(calls.at(-1)!.round).not.toContain("row 12");
-    });
-
-    it("keeps the line check as a second guard", async () => {
-      const session = newSession(null, "2026-11-27");
-      const { models } = fake({
-        coach: [{ text: "", startRound: "Setup." }],
-        member: [{ note: "x", line: "I'll use the persona, row 3." }, { note: "y", line: "Hello there." }],
-      });
-      expect((await takeTurn(session, "Ready.", models, null)).reply).toBe("Setup.\n\nHello there.");
-    });
-
-    it("treats a reply with no line as a bad try at the opening", async () => {
-      const session = newSession(null, "2026-11-27");
-      const { models, calls } = fake({
-        coach: [{ text: "", startRound: "Setup." }],
-        member: [null, { note: "n", line: "Hello there." }],
-      });
-      const result = await takeTurn(session, "Ready.", models, null);
-      expect(result.reply).toBe("Setup.\n\nHello there.");
-      expect(calls.filter((c) => c.who === "member")).toHaveLength(2);
-    });
-
-    it("asks once more mid-round when the line is missing, then gives up", async () => {
-      const session = await inRound();
-      const ok = fake({ router: ['{"route":"member"}'], member: [null, "Fine."] });
-      expect((await takeTurn(session, "Well?", ok.models, null)).reply).toBe("Fine.");
-      const bad = fake({ router: ['{"route":"member"}'], member: [null, null] });
-      await expect(takeTurn(session, "Well?", bad.models, null)).rejects.toThrow(/no line/);
-    });
-  });
-
-  async function inRound() {
+  // Nothing about who speaks turns on the mark: a coach who forgets it still carries the round.
+  it("goes on as a conversation when the coach marks no round at all", async () => {
     const session = newSession(null, "2026-11-27");
-    const { models } = fake({ coach: [{ text: "", startRound: "Setup." }], member: ["The Bible was changed."] });
-    await takeTurn(session, "Ready.", models, null);
-    return session;
+    const { models } = fake([{ text: "The Bible was changed." }, { text: "Everyone knows that." }]);
+    await takeTurn(session, "Ready.", models);
+    expect((await takeTurn(session, "How do you know?", models)).reply).toBe("Everyone knows that.");
+    expect(session.roundStart).toBeNull();
+  });
+
+  it("gives the coach the whole conversation, his own member's lines included", async () => {
+    const session = newSession(null, "2026-11-27");
+    const { models, calls } = fake([
+      { text: "You're at Hamza's stall. The Bible was changed.", roundStarted: true },
+      { text: "Everyone knows that." },
+      { text: "Coach here. One of two.", roundEnded: "goal met" },
+    ]);
+    await takeTurn(session, "Ready.", models);
+    await takeTurn(session, "How do you know it was changed?", models);
+    await takeTurn(session, "Thanks for talking.", models);
+    expect(calls[2].map((m) => m.role)).toEqual(["user", "assistant", "user", "assistant", "user"]);
+    expect(calls[2][1].content).toBe("You're at Hamza's stall. The Bible was changed.");
+    expect(calls[2][3].content).toBe("Everyone knows that.");
+  });
+
+  // Every later request must begin with the same messages as the one before, or the model's cache
+  // of the conversation is thrown away and the whole of it is paid for again.
+  it("only ever adds to what the coach was sent before", async () => {
+    const session = newSession("An old card.", "2026-11-27");
+    const { models, calls } = fake([
+      { text: "A round. Hello.", roundStarted: true },
+      { text: "Coach here. A pass.", roundEnded: "goal met", card: "A new card." },
+      { text: "Next drill." },
+      { text: "Fine." },
+    ]);
+    for (const line of ["Ready.", "Thanks.", "What now?", "Go on."]) await takeTurn(session, line, models);
+    for (let i = 1; i < calls.length; i++) expect(calls[i].slice(0, calls[i - 1].length)).toEqual(calls[i - 1]);
+  });
+});
+
+describe("a card the coach saves", () => {
+  it("is kept, and is given back to him with the trainee's next line", async () => {
+    const session = newSession("The card the session began with.", "2026-11-27");
+    const { models, calls } = fake([
+      { text: "Coach here. That's a pass, the first of two in a row.", card: "Passed: 1 of 2 in a row." },
+      { text: "Same drill again." },
+      { text: "Go on." },
+    ]);
+    const closed = await takeTurn(session, "Thanks for talking.", models);
+    expect(closed.card).toBe("Passed: 1 of 2 in a row.");
+    await takeTurn(session, "What's next?", models);
+    const told = calls[1].at(-1)!.content;
+    expect(told).toContain("What's next?");
+    expect(told).toContain(SAVED("Passed: 1 of 2 in a row."));
+    // Once, with the next line; not again with every line after.
+    await takeTurn(session, "Ready.", models);
+    expect(calls[2].at(-1)!.content).toBe("Ready.");
+  });
+
+  it("is not saved when it was cut off, and the coach is told to save it again", async () => {
+    const session = newSession(null, "2026-11-27");
+    const { models, calls } = fake([
+      { text: "Coach here. A pass. Your card is saved.", cardCutOff: true },
+      { text: "Go on.", card: "Whole." },
+    ]);
+    const cut = await takeTurn(session, "Thanks.", models);
+    expect(cut.card).toBeUndefined();
+    expect(cut.cutOff).toBe(true);
+    const next = await takeTurn(session, "What's next?", models);
+    expect(calls[1].at(-1)!.content).toContain(NOT_SAVED);
+    expect(next.card).toBe("Whole.");
+  });
+});
+
+describe("the words handed over to be spoken while a turn is answered", () => {
+  // The page speaks the pieces as they come and never sees the reply whole first, so the pieces
+  // must come to the same words as the reply.
+  async function heard(script: CoachReply[]) {
+    const { models } = fake(script);
+    const pieces: string[] = [];
+    const result = await takeTurn(newSession(null, "2026-11-27"), "Hello.", models, (piece) => pieces.push(piece));
+    return { result, pieces, said: words(pieces.join("")) };
   }
 
-  it("lets the member answer an ordinary turn, with no call to the coach", async () => {
-    const session = await inRound();
-    const { models, calls } = fake({ router: ['{"route":"member"}'], member: ["Everyone knows that."] });
-    const result = await takeTurn(session, "How do you know it was changed?", models, null);
-    expect(result.reply).toBe("Everyone knows that.");
-    expect(calls.map((c) => c.who)).toEqual(["router", "member"]);
-    expect(calls[0].round).toContain("**Trainee:** How do you know it was changed?");
-    expect(calls[0].round).not.toContain("Ready.");
-    expect(session.roundStart).toBe(1);
+  it("are the coach's reply, in more than one piece", async () => {
+    const { result, pieces, said } = await heard([{ text: "Welcome. Which group shall we train for?" }]);
+    expect(said).toBe(words(result.reply));
+    expect(pieces.length).toBeGreaterThan(1);
   });
 
-  it("brings the coach back for a hint and keeps the round going", async () => {
-    const session = await inRound();
-    const { models, calls } = fake({
-      router: ['{"route":"hint","note":"He argued the claim."}'],
-      coach: [{ text: "Time out. Ask for his reasons. Back to Hamza." }],
-    });
-    const result = await takeTurn(session, "No it wasn't.", models, null);
-    expect(result.reply).toBe("Time out. Ask for his reasons. Back to Hamza.");
-    expect(calls.map((c) => c.who)).toEqual(["router", "coach"]);
-    expect(calls[1].messages!.at(-1)!.content).toContain("a hint is due now");
-    expect(session.roundStart).toBe(1);
+  it("are the site's own words when the coach declines, or says nothing", async () => {
+    for (const reply of [{ text: "", refused: true }, { text: "" }]) {
+      const { result, said } = await heard([reply]);
+      expect(result.reply).toBe(REFUSED);
+      expect(said).toBe(REFUSED);
+    }
+  });
+});
+
+describe("what is sent for the coach", () => {
+  it("is one model with the whole skill and the group's materials", () => {
+    const request = coachRequest("islam");
+    expect(request.system).toHaveLength(2);
+    expect(request.system[0].text).toContain('<file name="SKILL.md">');
+    expect(request.system[1].text).toContain("Muslims");
+    expect(request.max_tokens).toBe(COACH_MAX_TOKENS);
+    expect(request.tools).toBe(TOOLS);
+    // The cost figures in the README stand on the materials being kept for an hour.
+    expect(request.system.map((block) => block.cache_control)).toEqual([
+      { type: "ephemeral", ttl: "1h" },
+      { type: "ephemeral", ttl: "1h" },
+    ]);
   });
 
-  it("closes a round with the member's last line, then the coach, and keeps the card", async () => {
-    const session = await inRound();
-    const { models, calls } = fake({
-      router: ['{"route":"close","kind":"closing-turns-done"}'],
-      member: ["Goodbye, then."],
-      coach: [{ text: "Coach here. Two of three. Not a pass yet.", card: "Boot camp log" }],
-    });
-    const result = await takeTurn(session, "Thanks for your time.", models, null);
-    expect(result.reply).toBe("Goodbye, then.\n\nCoach here. Two of three. Not a pass yet.");
-    expect(result.card).toBe("Boot camp log");
-    expect(calls.map((c) => c.who)).toEqual(["router", "member", "coach"]);
-    expect(calls[2].messages!.at(-1)!.role).toBe("user");
-    expect(calls[2].messages!.at(-1)!.content).toContain('"Goodbye, then."');
-    expect(session.roundStart).toBeNull();
-    // What is kept alternates between the two sides, as the API requires.
-    expect(coachMessages(session).map((m) => m.role)).toEqual(["user", "assistant", "user", "assistant"]);
+  // A round ends in the ways the skill gives. A jab is met with a time-out and a hint, never a close.
+  it("offers no ending the skill does not have", () => {
+    const how = (TOOLS[1].input_schema.properties as { how: { enum: string[] } }).how.enum;
+    expect(how).not.toContain("he lost the person");
+  });
+
+  // The owner's own card ran to about 7,700 tokens; a card cut off part-way is never saved.
+  it("leaves room for a long card", () => expect(COACH_MAX_TOKENS).toBeGreaterThanOrEqual(16000));
+
+  it("has three tools, none of which hands the speaking to another voice", () => {
+    expect(TOOLS.map((t) => t.name)).toEqual(["start_round", "end_round", "save_card"]);
+    expect(JSON.stringify(TOOLS)).not.toMatch(/another voice/i);
+  });
+
+  it("tells the coach to play the member himself", () => {
+    const preamble = coachRequest("islam").system[0].text;
+    expect(preamble).toContain("You play the member yourself");
+    expect(preamble).not.toContain("Another voice plays the member");
+  });
+});
+
+describe("coachMessages", () => {
+  it("reads a session kept from before one coach answered every turn", () => {
+    const old = {
+      roundStart: null,
+      lines: [
+        { speaker: "trainee" as const, text: "Ready." },
+        { speaker: "coach" as const, text: "Setup." },
+        { speaker: "member" as const, text: "The Bible was changed." },
+        { speaker: "trainee" as const, text: "How do you know?" },
+      ],
+    };
+    expect(coachMessages(old)).toEqual([
+      { role: "user", content: "Ready." },
+      { role: "assistant", content: "Setup.\n\nThe Bible was changed." },
+      { role: "user", content: "How do you know?" },
+    ]);
   });
 });
 
@@ -216,8 +232,45 @@ describe("costMicros", () => {
     expect(
       costMicros("claude-sonnet-5-5", { input_tokens: 500, output_tokens: 300, cache_read_input_tokens: 45000 }),
     ).toBe(500 * 2 + 300 * 10 + 4500));
-  it("prices a member turn on the small model", () =>
+  it("prices what the coach writes to the one-hour cache at twice the input price", () =>
+    expect(
+      costMicros("claude-sonnet-5-5", {
+        input_tokens: 0,
+        output_tokens: 0,
+        cache_creation_input_tokens: 61000,
+        cache_creation: { ephemeral_1h_input_tokens: 60000 },
+      }),
+    ).toBe(60000 * 4 + 1000 * 2.5));
+  it("prices a turn on the small model", () =>
     expect(costMicros("claude-haiku-5-5", { input_tokens: 20000, output_tokens: 100 })).toBe(2000 + 50));
   it("charges an unknown model at the dearest rate", () =>
     expect(costMicros("something-else", { input_tokens: 1000, output_tokens: 0 })).toBe(4000));
+});
+
+describe("askAgain", () => {
+  const text = (t: string) => ({ type: "text", text: t, citations: null }) as Anthropic.ContentBlock;
+  const tool = { type: "tool_use", id: "t1", name: "start_round", input: { drill: "step 2" } } as Anthropic.ContentBlock;
+
+  it("asks again after a tool call made before he spoke", () => {
+    expect(askAgain("tool_use", 1, [tool])).toBe(true);
+    expect(askAgain("tool_use", 1, [text("  "), tool])).toBe(true);
+  });
+
+  it("does not ask again once he has spoken, so the tool's reply is never answered aloud", () => {
+    expect(askAgain("tool_use", 1, [text("Here's Mark: I'm not claiming anything."), tool])).toBe(false);
+  });
+
+  it("does not ask again when he called no tool", () => {
+    expect(askAgain("end_turn", 0, [text("That's a pass.")])).toBe(false);
+    expect(askAgain("tool_use", 0, [])).toBe(false);
+  });
+});
+
+describe("unheard", () => {
+  it("tells the coach, as a note from the site, that nothing has been heard and what to say now", () => {
+    expect(unheard("Close the conversation and coach it now, in full.")).toBe(
+      "\n\n[Site note, not said by the trainee: he has heard nothing from you in this turn, because the tool was called before you spoke. " +
+        "Close the conversation and coach it now, in full.]",
+    );
+  });
 });

@@ -1,42 +1,55 @@
-// One turn of a session: who speaks, and what the session looks like afterwards.
-// The models and the materials are passed in, so this file can be tested without either.
+// One turn of a session: the coach answers, and the session is kept as it was said.
+// One model holds the whole conversation and the whole skill, and speaks every turn: it teaches,
+// plays the member in a practice conversation, pauses with a hint, and coaches the round, as the
+// skill has one coach do. The model is passed in, so this file can be tested without it.
 
-import { coachMessages, parseRoute, roundTranscript } from "./round";
-import type { ChatMessage, Route, SessionState } from "./round";
+import { coachMessages } from "./round";
+import type { ChatMessage, SessionState } from "./round";
 
 export interface CoachReply {
   text: string;
-  /** Set when the coach handed a round to the member: the setup the trainee hears. */
-  startRound?: string;
+  /** Set when the coach marked a practice conversation as begun in this turn. */
+  roundStarted?: boolean;
+  /** Set when the coach marked the practice conversation as over: how it ended. */
+  roundEnded?: string;
   /** Set when the coach saved the trainee's card. */
   card?: string;
+  /** Set when the coach began to save a card and ran out of room: nothing was saved. */
+  cardCutOff?: boolean;
+  /** Set when the reply itself ran out of room and stops short. */
+  cutOff?: boolean;
   refused?: boolean;
 }
 
-/** The member answers in two parts. Only `line` is spoken; `note` is never heard or kept. */
-export interface MemberReply {
-  note: string;
-  line: string;
-}
+/** Takes each piece of a reply as soon as it is ready to be spoken. The pieces, joined, are the reply. */
+export type Say = (text: string) => void;
 
 export interface Models {
-  coach(messages: ChatMessage[]): Promise<CoachReply>;
-  router(roundSoFar: string, card: string | null): Promise<string>;
-  /** The member's reply in two parts, or null when it does not fit that shape (a bad try). */
-  member(roundSoFar: string, route: Route): Promise<MemberReply | null>;
+  /** `say` is given the coach's words as they are written, before the whole reply is back. */
+  coach(messages: ChatMessage[], say?: Say): Promise<CoachReply>;
 }
 
 export interface TurnResult {
   reply: string;
   card?: string;
-  route?: Route;
+  /** What this turn did to a practice conversation, for the log: it began, or how it ended. */
+  round?: string;
+  /** The reply ran out of room, or a card did: for the log. */
+  cutOff?: boolean;
 }
 
 export const REFUSED = "I couldn't answer that. Please say it another way.";
 
-const note = (text: string) => `\n\n[Site note, not said by the trainee: ${text}]`;
+/** What the site tells the coach. He follows it and never mentions it (prompts/coach-on-the-site.md). */
+export const note = (text: string) => `\n\n[Site note, not said by the trainee: ${text}]`;
 
-export function newSession(card: string | null, today: string): SessionState & { header: string } {
+export interface Session extends SessionState {
+  header: string;
+  /** Notes waiting to go to the coach with the trainee's next line. */
+  pending?: string[];
+}
+
+export function newSession(card: string | null, today: string): Session {
   const cardText = card ? `His newest card for this group:\n\n${card}` : "He has no card for this group yet.";
   return {
     lines: [],
@@ -45,109 +58,53 @@ export function newSession(card: string | null, today: string): SessionState & {
   };
 }
 
-export type Session = ReturnType<typeof newSession>;
-
 function messagesFor(session: Session): ChatMessage[] {
   const messages = coachMessages(session);
   if (messages[0]?.role === "user") messages[0].content = session.header + messages[0].content;
   return messages;
 }
 
-const OPENING_NOTE =
-  "The round has just been set up. Open the conversation as the person the setup names. " +
-  "Put your notes in `note` and his first words, as he would say them aloud, in `line`: no name before the line.";
+/**
+ * The card the coach saved is not otherwise in what he reads back: only his spoken words are kept.
+ * Without it he would count "two in a row" from the card the session began with.
+ */
+export const SAVED = (card: string) =>
+  `in your last turn you saved the card below. It is now his newest card, in place of any earlier one:\n\n${card}`;
 
-// Words that only the member's private notes carry: the persona, the bank, a row, the plan for the line.
-const NOTES = /\b(persona|bank|rows?\s*\d*|opening line|opening row|I'll use|I will use|I open as|I'll open|no name prefix|the setup)\b/i;
+export const NOT_SAVED =
+  "in your last turn the card you began to save was cut off, so nothing was saved. " +
+  "Save the whole card again in this turn, and do not tell him it was lost.";
 
-/** Take a name label ("Yusuf:") and wrapping quotes off the member's line. */
-export function cleanLine(text: string): string {
-  const t = text.trim().replace(/^[A-Z][\w' -]{0,30}:\s*(?=["“'])/, "");
-  return t.replace(/^["“]([\s\S]*)["”]$/, "$1").trim();
-}
+export async function takeTurn(session: Session, text: string, models: Models, say: Say = () => {}): Promise<TurnResult> {
+  // What the site learned on the last turn goes to the coach with this one. Once it is part of the
+  // line it is kept there, so every later request begins with the same words as this one.
+  const notes = (session.pending ?? []).map(note).join("");
+  session.pending = [];
+  session.lines.push({ speaker: "trainee", text: text + notes });
 
-/** The line of a member reply, or "" when there is none. Only the line is ever used. */
-const lineOf = (reply: MemberReply | null) => (reply && typeof reply.line === "string" ? cleanLine(reply.line) : "");
-
-/** The member's opening, or null when it has no usable line after one more try. */
-async function memberOpens(session: Session, models: Models): Promise<string | null> {
-  for (let attempt = 0; attempt < 2; attempt++) {
-    const line = lineOf(await models.member(roundTranscript(session), { route: "member", note: OPENING_NOTE }));
-    if (line && !NOTES.test(line)) return line;
+  const coach = await models.coach(messagesFor(session), say);
+  if (coach.refused) {
+    say("\n\n" + REFUSED);
+    return { reply: REFUSED };
   }
-  return null;
-}
 
-/** The member's line in a later turn; one more try when there is none. */
-async function memberSpeaks(session: Session, models: Models, route: Route): Promise<string> {
-  for (let attempt = 0; attempt < 2; attempt++) {
-    const line = lineOf(await models.member(roundTranscript(session), route));
-    if (line) return line;
-  }
-  throw new Error("The member gave no line.");
-}
+  const said = coach.text.trim();
+  if (said) session.lines.push({ speaker: "coach", text: said });
+  else say(REFUSED);
 
-async function coachSpeaks(session: Session, models: Models, card: string | null): Promise<TurnResult> {
-  const coach = await models.coach(messagesFor(session));
-  if (coach.refused) return { reply: REFUSED };
-
-  const said: string[] = [];
-  if (coach.text.trim()) {
-    session.lines.push({ speaker: "coach", text: coach.text.trim() });
-    said.push(coach.text.trim());
-  }
-  if (coach.startRound) {
-    const setup = coach.startRound.trim();
-    session.lines.push({ speaker: "coach", text: setup });
+  // The round is marked for the page and the log only. Who speaks never turns on it.
+  let round: string | undefined;
+  if (coach.roundStarted) {
     session.roundStart = session.lines.length - 1;
-    const opening = await memberOpens(session, models);
-    if (opening === null) {
-      session.roundStart = null;
-      session.lines.pop();
-      return { reply: [...said, setup].join("\n\n"), card: coach.card };
-    }
-    session.lines.push({ speaker: "member", text: opening });
-    said.push(setup, opening);
+    round = "started";
   }
-  return { reply: said.join("\n\n") || REFUSED, card: coach.card };
-}
-
-export async function takeTurn(
-  session: Session,
-  text: string,
-  models: Models,
-  card: string | null,
-): Promise<TurnResult> {
-  session.lines.push({ speaker: "trainee", text });
-  const trainee = session.lines[session.lines.length - 1];
-
-  if (session.roundStart === null) return coachSpeaks(session, models, card);
-
-  const route = parseRoute(await models.router(roundTranscript(session), card));
-
-  if (route.route === "hint") {
-    trainee.text += note(
-      `a hint is due now${route.asked ? ", because he asked for one" : ""}. ${route.note ?? ""} ` +
-        "Give only the hint, as the skill's rules for hints direct, and send him back in. The round goes on.",
-    );
-    return { ...(await coachSpeaks(session, models, card)), route };
-  }
-
-  const line = await memberSpeaks(session, models, route);
-
-  if (route.route === "close") {
-    trainee.text += note(
-      `the round is over (${route.kind ?? "closed"}). ${route.note ?? ""} The member has already answered him: ` +
-        `"${line}". Step out as coach now, coach the round as after any round, and save his card.`,
-    );
+  if (coach.roundEnded) {
     session.roundStart = null;
-    const coach = await models.coach(messagesFor(session));
-    session.lines.push({ speaker: "member", text: line });
-    if (coach.refused) return { reply: line, route };
-    session.lines.push({ speaker: "coach", text: coach.text.trim() });
-    return { reply: `${line}\n\n${coach.text.trim()}`, card: coach.card, route };
+    round = "ended: " + coach.roundEnded;
   }
 
-  session.lines.push({ speaker: "member", text: line });
-  return { reply: line, route };
+  if (coach.card) session.pending.push(SAVED(coach.card));
+  else if (coach.cardCutOff) session.pending.push(NOT_SAVED);
+
+  return { reply: said || REFUSED, card: coach.card, round, cutOff: coach.cutOff || coach.cardCutOff || undefined };
 }

@@ -12,21 +12,30 @@
   "d1_databases": [
     { "binding": "DB", "database_name": "bootcamp-site", "database_id": "3e28576c-7857-4272-b1ec-b3d1389379e8" }
   ],
+  // Workers AI: the two models that hear the trainee (src/listen.ts).
+  "ai": { "binding": "AI" },
   // Once a day, remove conversations older than KEEP_CONVERSATIONS_DAYS. The cards are kept.
   "triggers": { "crons": ["17 3 * * *"] },
   // Keep the Worker's logs in Cloudflare, so an error on the live site can be looked up.
   "observability": { "enabled": true },
-  // Spending limits, in US dollars. The monthly ones are sized for $20 a month and five invited trainees;
-  // the daily ones let a trainee finish one whole session in a day (see README, "Limits").
+  // Spending limits, in US dollars. Sized so that each of five invited trainees can train a session of
+  // about 40 turns every day (see README, "Limits"). A session has no limit of its own.
   "vars": {
     "USER_DAILY_USD": "1.25",
-    "USER_MONTHLY_USD": "3.50",
+    "USER_MONTHLY_USD": "21",
     "SITE_DAILY_USD": "4.00",
-    "SITE_MONTHLY_USD": "20",
-    "SITE_TIGHTEN_AT_USD": "16",
-    "SESSION_TURNS": "40",
+    "SITE_MONTHLY_USD": "105",
+    "SITE_TIGHTEN_AT_USD": "84",
     "TURNS_PER_MINUTE": "6",
-    "KEEP_CONVERSATIONS_DAYS": "14"
+    "KEEP_CONVERSATIONS_DAYS": "14",
+    // How the coach thinks before he speaks: "adaptive" (thinks first) or "between_tools" (answers at
+    // once). See CoachThinking in src/anthropic.ts. Not to be changed without a graded round to show for it.
+    "COACH_THINKING": "adaptive",
+    // How the site hears the trainee: "flux" (his voice streamed as he speaks, src/stream.ts; about 700 of
+    // Workers AI's 10,000 free daily neurons a minute of listening) or "whisper" (each piece heard after he
+    // pauses, src/listen.ts; about 77 a minute). "flux" since the owner chose it on Dec 1, 2026, after
+    // training on it. Not to be changed without a timed comparison to show for it.
+    "HEARING": "flux"
   }
   // Secrets, set with `wrangler.cmd secret put`: ANTHROPIC_API_KEY, OWNER_TOKEN
 }

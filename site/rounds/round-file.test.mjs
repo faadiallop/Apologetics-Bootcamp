@@ -2,7 +2,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { parseRound, roundProblems } from "./round-file.mjs";
+import { everyTurnStatements, parseRound, roundProblems } from "./round-file.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const read = (file) => parseRound(readFileSync(join(here, file), "utf8"));
@@ -74,6 +74,17 @@ describe("the round files in this folder", () => {
     expect(round.statements.length).toBe(6);
   });
 
+  it("the practice round is graded, brings a card, and has a cap of its own", () => {
+    const round = read("practice-round.md");
+    expect(roundProblems(round)).toEqual([]);
+    expect(round).toMatchObject({ group: "atheism", name: "Daniel", tester: false, practice: true, cap: 1.5 });
+    expect(round.card).toMatch(/^### Boot camp log/);
+    expect(round.card).toContain("Hard tactics");
+    expect(round.trainee).toContain("[END]");
+    // The short round gives none of these, so it runs as it did.
+    expect(read("short-round.md")).toMatchObject({ card: "", cap: null, practice: false });
+  });
+
   const testers = readdirSync(join(here, "testers")).filter((f) => f.endsWith(".md") && f !== "README.md");
 
   it("there are testers to run", () => {
@@ -92,5 +103,14 @@ describe("the round files in this folder", () => {
     // A simulated trainee drifts into playing the coach unless he is told how to stop and who he is.
     expect(round.trainee).toContain("[END]");
     expect(round.trainee).toMatch(/never coach/i);
+  });
+});
+
+describe("the statements every turn is graded on", () => {
+  it("are read from the measure, without their front matter", () => {
+    const got = everyTurnStatements();
+    expect(got.length).toBe(3);
+    for (const s of got) expect(s.startsWith("---")).toBe(false);
+    expect(got[0]).toMatch(/stage direction/);
   });
 });

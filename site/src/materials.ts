@@ -34,8 +34,6 @@ import iconBank from "../../skills/apologetics-boot-camp/sops/20-response-bank-i
 import iconPlan from "../../skills/apologetics-boot-camp/sops/21-training-plans-icon-veneration.md";
 import iconFixed from "../../skills/apologetics-boot-camp/fixed/icon-veneration.md";
 
-import routerPrompt from "../prompts/router.md";
-import memberPrompt from "../prompts/member.md";
 import coachPreamble from "../prompts/coach-on-the-site.md";
 
 interface Group {
@@ -78,14 +76,3 @@ export function coachSystem(groupId: string): [string, string] {
   return [shared, own];
 }
 
-export function memberSystem(groupId: string): string {
-  const g = GROUPS[groupId];
-  return (
-    memberPrompt.trim() +
-    file("shared response bank", bank) +
-    file("this group's response bank", g.bank) +
-    file("this group's SOP", g.sop)
-  );
-}
-
-export const routerSystem = (): string => routerPrompt.trim();

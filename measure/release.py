@@ -38,21 +38,17 @@ import subprocess
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-ROOT = os.path.abspath(os.environ.get("GATE_REPO") or os.path.dirname(HERE))
+sys.path.insert(0, HERE)
+from coverage import EVALS, ROOT, git  # noqa: E402  (git access, and where the tests are)
 
 # What the site bundles when it is built (PLAN.md, section 7, "Deploying the site").
 SITE_PATHS = ("site/", "skills/apologetics-boot-camp/SKILL.md", "skills/apologetics-boot-camp/sops/",
               "skills/apologetics-boot-camp/fixed/")
 SCHEMA = "site/schema.sql"
-EVALS = "measure/evals"
 MARK = "<!-- release {sha} from {base} -->"
 MARK_RE = re.compile(r"<!-- release ([0-9a-f]{40}) from ([0-9a-f]{40}) -->")
 # A statement the record lists as not passing: "- `test/statement`".
 FAILING_RE = re.compile(r"^- `([^`/]+)/([^`]+)`$")
-
-
-def git(*args):
-    return subprocess.run(["git", "-C", ROOT, *args], check=True, capture_output=True, text=True).stdout
 
 
 def changed(base, head):
@@ -95,7 +91,7 @@ def tier(base, head):
     """The tier script's verdict on one change, or None if it can't be run."""
     try:
         out = subprocess.run([sys.executable, os.path.join(HERE, "gate.py"), base, head, "--json",
-                              "--no-script-checks"], capture_output=True, text=True, check=True,
+                              "--no-script-checks"], capture_output=True, encoding="utf-8", check=True,
                              env={**os.environ, "GATE_REPO": ROOT}).stdout
         return json.loads(out)
     except (subprocess.CalledProcessError, json.JSONDecodeError):
@@ -211,12 +207,17 @@ def statements_at(rev):
         paths = git("ls-tree", "-r", "--name-only", rev, EVALS + "/").split("\n")
     except subprocess.CalledProcessError:
         return set()
-    out = set()
+    out, tests = set(), set()
     for p in paths:
         parts = p[len(EVALS) + 1:].split("/") if p.startswith(EVALS + "/") else []
         if len(parts) >= 3 and parts[1] == "graders":
-            out.add((parts[0], os.path.splitext("/".join(parts[2:]))[0]))
-    return out
+            tests.add(parts[0])
+            if p.endswith(".md"):
+                out.add((parts[0], os.path.splitext("/".join(parts[2:]))[0]))
+    # The statements every test is graded on, beside its own (run_tests.EVERY_TURN).
+    shared = [os.path.splitext(p.split("/")[-1])[0] for p in
+              git("ls-tree", "--name-only", rev, "measure/every-turn/").split("\n") if p.endswith(".md")]
+    return out | {(t, "every-turn-" + s) for t in tests for s in shared}
 
 
 def baseline(releases, held_at=statements_at):
@@ -348,6 +349,9 @@ def load_json(path):
 
 
 def main():
+    # Print UTF-8 whatever the machine's code page (cp1252 on Windows), since the text is not all English.
+    sys.stdout.reconfigure(encoding="utf-8")
+    sys.stderr.reconfigure(encoding="utf-8")
     p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     sub = p.add_subparsers(dest="cmd", required=True)
     s = sub.add_parser("summary")

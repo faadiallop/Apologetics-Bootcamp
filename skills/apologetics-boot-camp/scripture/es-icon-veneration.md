@@ -1,0 +1,91 @@
+# La Escritura en español: icon-veneration
+
+The Reina-Valera 1909's text of every verse that this group's own materials cite by number, for training in Spanish. Quote these words exactly. Each line gives the reference as the materials write it, then in Spanish.
+
+Written by `python3 measure/checks.py --scripture`. Don't change it by hand.
+
+- Genesis 32:30 (Génesis 32:30): Y llamó Jacob el nombre de aquel lugar, Peniel: porque vi á Dios cara á cara, y fué librada mi alma.
+- Genesis 33:3 (Génesis 33:3): Y él pasó delante de ellos, é inclinóse á tierra siete veces, hasta que llegó á su hermano.
+- Genesis 47:31 (Génesis 47:31): Y él dijo: Júramelo. Y él le juró. Entonces Israel se inclinó sobre la cabecera de la cama.
+- Exodus 20:4 (Éxodo 20:4): No te harás imagen, ni ninguna semejanza de cosa que esté arriba en el cielo, ni abajo en la tierra, ni en las aguas debajo de la tierra:
+- Exodus 20:5 (Éxodo 20:5): No te inclinarás á ellas, ni las honrarás; porque yo soy Jehová tu Dios, fuerte, celoso, que visito la maldad de los padres sobre los hijos, sobre los terceros y sobre los cuartos, á los que me aborrecen,
+- Exodus 32:5 (Éxodo 32:5): Y viendo esto Aarón, edificó un altar delante del becerro; y pregonó Aarón, y dijo: Mañana será fiesta á Jehová.
+- Leviticus 16:2 (Levítico 16:2): Y Jehová dijo á Moisés: Di á Aarón tu hermano, que no en todo tiempo entre en el santuario del velo adentro, delante de la cubierta que está sobre el arca, para que no muera: porque yo apareceré en la nube sobre la cubierta.
+- Leviticus 26:1 (Levítico 26:1): NO haréis para vosotros ídolos, ni escultura, ni os levantaréis estatua, ni pondréis en vuestra tierra piedra pintada para inclinaros á ella: porque yo soy Jehová vuestro Dios.
+- Numbers 4:5 (Números 4:5): Cuando se hubiere de mudar el campo, vendrán Aarón y sus hijos, y desarmarán el velo de la tienda, y cubrirán con él el arca del testimonio:
+- Numbers 4:20 (Números 4:20): No entrarán para ver, cuando cubrieren las cosas santas; que morirán.
+- Numbers 21:8 (Números 21:8): Y Jehová dijo á Moisés: Hazte una serpiente ardiente, y ponla sobre la bandera: y será que cualquiera que fuere mordido y mirare á ella, vivirá.
+- Numbers 21:9 (Números 21:9): Y Moisés hizo una serpiente de metal, y púsola sobre la bandera: y fué, que cuando alguna serpiente mordía á alguno, miraba á la serpiente de metal, y vivía.
+- Deuteronomy 4:12 (Deuteronomio 4:12): Y habló Jehová con vosotros de en medio del fuego: oisteis la voz de sus palabras, mas á excepción de oir la voz, ninguna figura visteis:
+- Deuteronomy 4:15 (Deuteronomio 4:15): Guardad pues mucho vuestras almas: pues ninguna figura visteis el día que Jehová habló con vosotros de en medio del fuego:
+- Deuteronomy 4:16 (Deuteronomio 4:16): Porque no os corrompáis, y hagáis para vosotros escultura, imagen de figura alguna, efigie de varón ó hembra,
+- Deuteronomy 34:6 (Deuteronomio 34:6): Y enterrólo en el valle, en tierra de Moab, enfrente de Bethpeor; y ninguno sabe su sepulcro hasta hoy.
+- Joshua 7:6 (Josué 7:6): Entonces Josué rompió sus vestidos, y postróse en tierra sobre su rostro delante del arca de Jehová hasta la tarde, él y los ancianos de Israel; y echaron polvo sobre sus cabezas.
+- 1 Samuel 4:4 (1 Samuel 4:4): Y envió el pueblo á Silo, y trajeron de allá el arca del pacto de Jehová de los ejércitos, que estaba asentado entre los querubines; y los dos hijos de Eli, Ophni y Phinees, estaban allí con el arca del pacto de Dios.
+- 1 Samuel 6:19 (1 Samuel 6:19): Entonces hirió Dios á los de Beth-semes, porque habían mirado en el arca de Jehová; hirió en el pueblo cincuenta mil y setenta hombres. Y el pueblo puso luto, porque Jehová le había herido de tan gran plaga.
+- 1 Samuel 16:7 (1 Samuel 16:7): Y Jehová respondió á Samuel: No mires á su parecer, ni á lo grande de su estatura, porque yo lo desecho; porque Jehová mira no lo que el hombre mira; pues que el hombre mira lo que está delante de sus ojos, mas Jehová mira el corazón.
+- 2 Samuel 6:6 (2 Samuel 6:6): Y cuando llegaron á la era de Nachôn, Uzza extendió la mano al arca de Dios, y túvola; porque los bueyes daban sacudidas.
+- 2 Samuel 6:7 (2 Samuel 6:7): Y el furor de Jehová se encendió contra Uzza, é hiriólo allí Dios por aquella temeridad, y cayó allí muerto junto al arca de Dios.
+- 1 Kings 1:47 (1 Reyes 1:47): Y aun los siervos del rey han venido á bendecir á nuestro señor el rey David, diciendo: Dios haga bueno el nombre de Salomón más que tu nombre, y haga mayor su trono que el tuyo. Y el rey adoró en la cama.
+- 1 Kings 12:28 (1 Reyes 12:28): Y habido consejo, hizo el rey dos becerros de oro, y dijo al pueblo: Harto habéis subido á Jerusalem: he aquí tus dioses, oh Israel, que te hicieron subir de la tierra de Egipto.
+- 1 Kings 12:29 (1 Reyes 12:29): Y puso el uno en Beth-el, y el otro puso en Dan.
+- 1 Kings 12:30 (1 Reyes 12:30): Y esto fué ocasión de pecado; porque el pueblo iba á adorar delante del uno, hasta Dan.
+- 1 Kings 19:18 (1 Reyes 19:18): Y yo haré que queden en Israel siete mil; todas rodillas que no se encorvaron á Baal, y bocas todas que no lo besaron.
+- 2 Kings 13:21 (2 Reyes 13:21): Y aconteció que al sepultar unos un hombre, súbitamente vieron una partida, y arrojaron al hombre en el sepulcro de Eliseo: y cuando llegó á tocar el muerto los huesos de Eliseo, revivió, y levantóse sobre sus pies.
+- 2 Kings 18:4 (2 Reyes 18:4): El quitó los altos, y quebró las imágenes, y taló los bosques, é hizo pedazos la serpiente de bronce que había hecho Moisés, porque hasta entonces le quemaban perfumes los hijos de Israel; y llamóle por nombre Nehustán.
+- Job 31:26 (Job 31:26): Si he mirado al sol cuando resplandecía, y á la luna cuando iba hermosa,
+- Job 31:27 (Job 31:27): Y mi corazón se engañó en secreto, y mi boca besó mi mano:
+- Job 31:28 (Job 31:28): Esto también fuera maldad juzgada; porque habría negado al Dios soberano.
+- Psalms 115:5 (Salmos 115:5): Tienen boca, mas no hablarán; tienen ojos, mas no verán;
+- Psalms 115:8 (Salmos 115:8): Como ellos son los que los hacen; cualquiera que en ellos confía.
+- Psalms 148:13 (Salmos 148:13): Alaben el nombre de Jehová, porque sólo su nombre es elevado; su gloria es sobre tierra y cielos.
+- Isaiah 42:8 (Isaías 42:8): Yo Jehová: este es mi nombre; y á otro no daré mi gloria, ni mi alabanza á esculturas.
+- Isaiah 44:17 (Isaías 44:17): Y torna su sobrante en un dios, en su escultura; humíllase delante de ella, adórala, y ruégale diciendo: Líbrame, que mi dios eres tú.
+- Isaiah 44:19 (Isaías 44:19): No discurre para consigo, no tiene sentido ni entendimiento para decir: Parte de esto quemé en el fuego, y sobre sus brasas cocí pan, asé carne, y comíla; ¿he de tornar en una abominación lo restante de ello? ¿delante de un tronco de árbol tengo de humillarme?
+- Daniel 3:18 (Daniel 3:18): Y si no, sepas, oh rey, que tu dios no adoraremos, ni tampoco honraremos la estatua que has levantado.
+- Hosea 2:16 (Oseas 2:16): Y será que en aquel tiempo, dice Jehová, me llamarás Marido mío, y nunca más me llamarás Baali.
+- Hosea 13:2 (Oseas 13:2): Y ahora añadieron á su pecado, y de su plata se han hecho según su entendimiento, estatuas de fundición, ídolos, toda obra de artífices; acerca de los cuales dicen á los hombres que sacrifican, que besen los becerros.
+- Matthew 4:9 (San Mateo 4:9): Y dícele: Todo esto te daré, si postrado me adorares.
+- Matthew 4:10 (San Mateo 4:10): Entonces Jesús le dice: Vete, Satanás, que escrito está: Al Señor tu Dios adorarás y á él solo servirás.
+- Matthew 25:40 (San Mateo 25:40): Y respondiendo el Rey, les dirá: De cierto os digo que en cuanto lo hicisteis á uno de estos mis hermanos pequeñitos, á mí lo hicisteis.
+- John 3:14 (Juan 3:14): Y como Moisés levantó la serpiente en el desierto, así es necesario que el Hijo del hombre sea levantado;
+- John 3:15 (Juan 3:15): Para que todo aquel que en él creyere, no se pierda, sino que tenga vida eterna.
+- John 5:24 (Juan 5:24): De cierto, de cierto os digo: El que oye mi palabra, y cree al que me ha enviado, tiene vida eterna; y no vendrá á condenación, mas pasó de muerte á vida.
+- John 20:29 (Juan 20:29): Dícele Jesús: Porque me has visto, Tomás, creiste: bienaventurados los que no vieron y creyeron.
+- Acts 10:25 (Hechos 10:25): Y como Pedro entró, salió Cornelio á recibirle; y derribándose á sus pies, adoró.
+- Acts 10:26 (Hechos 10:26): Mas Pedro le levantó, diciendo: Levántate; yo mismo también soy hombre.
+- Acts 14:14 (Hechos 14:14): Y como lo oyeron los apóstoles Bernabé y Pablo, rotas sus ropas, se lanzaron al gentío, dando voces,
+- Acts 19:11 (Hechos 19:11): Y hacía Dios singulares maravillas por manos de Pablo:
+- Acts 19:12 (Hechos 19:12): De tal manera que aun se llevaban sobre los enfermos los sudarios y los pañuelos de su cuerpo, y las enfermedades se iban de ellos, y los malos espíritus salían de ellos.
+- Romans 3:28 (Romanos 3:28): Así que, concluímos ser el hombre justificado por fe sin las obras de la ley.
+- Romans 4:2 (Romanos 4:2): Que si Abraham fué justificado por la obras, tiene de qué gloriarse; mas no para con Dios.
+- Romans 4:3 (Romanos 4:3): Porque ¿qué dice la Escritura? Y creyó Abraham á Dios, y le fué atribuído á justicia.
+- Romans 4:4 (Romanos 4:4): Empero al que obra, no se le cuenta el salario por merced, sino por deuda.
+- Romans 4:5 (Romanos 4:5): Mas al que no obra, pero cree en aquél que justifica al impío, la fe le es contada por justicia.
+- Romans 5:1 (Romanos 5:1): JUSTIFICADOS pues por la fe, tenemos paz para con Dios por medio de nuestro Señor Jesucristo:
+- Romans 10:2 (Romanos 10:2): Porque yo les doy testimonio que tienen celo de Dios, mas no conforme á ciencia.
+- 1 Corinthians 10:7 (1 Corintios 10:7): Ni seáis honradores de ídolos, como algunos de ellos; según está escrito: Sentóse el pueblo á comer y á beber, y se levantaron á jugar.
+- 2 Corinthians 4:5 (2 Corintios 4:5): Porque no nos predicamos á nosotros mismos, sino á Jesucristo, el Señor; y nosotros vuestros siervos por Jesús.
+- 2 Corinthians 4:6 (2 Corintios 4:6): Porque Dios, que mandó que de las tinieblas resplandeciese la luz, es el que resplandeció en nuestros corazones, para iluminación del conocimiento de la gloria de Dios en la faz de Jesucristo.
+- 2 Corinthians 5:7 (2 Corintios 5:7): (Porque por fe andamos, no por vista;)
+- Galatians 4:8 (Gálatas 4:8): Antes, en otro tiempo, no conociendo á Dios, servíais á los que por naturaleza no son dioses:
+- Ephesians 2:9 (Efesios 2:9): No por obras, para que nadie se gloríe.
+- Philippians 1:6 (Filipenses 1:6): Estando confiado de esto, que el que comenzó en vosotros la buena obra, la perfeccionará hasta el día de Jesucristo;
+- Colossians 1:15 (Colosenses 1:15): El cual es la imagen del Dios invisible, el primogénito de toda criatura.
+- Colossians 4:3 (Colosenses 4:3): Orando también juntamente por nosotros, que el Señor nos abra la puerta de la palabra, para hablar el misterio de Cristo, por el cual aun estoy preso,
+- Colossians 4:4 (Colosenses 4:4): Para que lo manifieste como me conviene hablar.
+- 1 Timothy 2:5 (1 Timoteo 2:5): Porque hay un Dios, asimismo un mediador entre Dios y los hombres, Jesucristo hombre;
+- Hebrews 4:16 (Hebreos 4:16): Lleguémonos pues confiadamente al trono de la gracia, para alcanzar misericordia, y hallar gracia para el oportuno socorro.
+- Hebrews 7:25 (Hebreos 7:25): Por lo cual puede también salvar eternamente á los que por él se allegan á Dios, viviendo siempre para interceder por ellos.
+- Hebrews 11:21 (Hebreos 11:21): Por fe Jacob, muriéndose, bendijo á cada uno de los hijos de José, y adoró estribando sobre la punta de su bordón.
+- James 2:18 (Santiago 2:18): Pero alguno dirá: Tú tienes fe, y yo tengo obras: muéstrame tu fe sin tus obras, y yo te mostraré mi fe por mis obras.
+- James 2:24 (Santiago 2:24): Vosotros veis, pues, que el hombre es justificado por las obras, y no solamente por la fe.
+- James 3:9 (Santiago 3:9): Con ella bendecimos al Dios y Padre, y con ella maldecimos á los hombres, los cuales son hechos á la semejanza de Dios.
+- James 5:16 (Santiago 5:16): Confesaos vuestras faltas unos á otros, y rogad los unos por los otros, para que seáis sanos; la oración del justo, obrando eficazmente, puede mucho.
+- 1 John 5:13 (1 Juan 5:13): Estas cosas he escrito á vosotros que creéis en el nombre del Hijo de Dios, para que sepáis que tenéis vida eterna, y para que creáis en el nombre del Hijo de Dios.
+- 1 John 5:20 (1 Juan 5:20): Empero sabemos que el Hijo de Dios es venido, y nos ha dado entendimiento para conocer al que es verdadero: y estamos en el verdadero, en su Hijo Jesucristo. Este es el verdadero Dios, y la vida eterna.
+- 1 John 5:21 (1 Juan 5:21): Hijitos, guardaos de los ídolos. Amén.
+- Revelation 9:20 (Apocalipsis 9:20): Y los otros hombres que no fueron muertos con estas plagas, aun no se arrepintieron de las obras de sus manos, para que no adorasen á los demonios, y á las imágenes de oro, y de plata, y de metal, y de piedra, y de madera; las cuales no pueden ver, ni oir, ni andar:
+- Revelation 19:10 (Apocalipsis 19:10): Y yo me eché á sus pies para adorarle. Y él me dijo: Mira que no lo hagas: yo soy siervo contigo, y con tus hermanos que tienen el testimonio de Jesús: adora á Dios; porque el testimonio de Jesús es el espíritu de la profecía.
+- Revelation 22:8 (Apocalipsis 22:8): Yo Juan soy el que ha oído y visto estas cosas. Y después que hube oído y visto, me postré para adorar delante de los pies del ángel que me mostraba estas cosas.
+- Revelation 22:9 (Apocalipsis 22:9): Y él me dijo: Mira que no lo hagas: porque yo soy siervo contigo, y con tus hermanos los profetas, y con los que guardan las palabras de este libro. Adora á Dios.

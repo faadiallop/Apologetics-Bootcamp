@@ -1,0 +1,122 @@
+# La Escritura en español: jehovahs-witnesses
+
+The Reina-Valera 1909's text of every verse that this group's own materials cite by number, for training in Spanish. Quote these words exactly. Each line gives the reference as the materials write it, then in Spanish.
+
+Written by `python3 measure/checks.py --scripture`. Don't change it by hand.
+
+- Isaiah 43:10 (Isaías 43:10): Vosotros sois mis testigos, dice Jehová, y mi siervo que yo escogí; para que me conozcáis y creáis, y entendáis que yo mismo soy; antes de mí no fué formado Dios, ni lo será después de mí.
+- Isaiah 56:6 (Isaías 56:6): Y á los hijos de los extranjeros que se llegaren á Jehová para ministrarle, y que amaren el nombre de Jehová para ser sus siervos: á todos los que guardaren el sábado de profanarlo, y abrazaren mi pacto,
+- Jeremiah 31:31 (Jeremías 31:31): He aquí que vienen días, dice Jehová, en los cuales haré nuevo pacto con la casa de Jacob y con la casa de Judá:
+- Jeremiah 31:32 (Jeremías 31:32): No como el pacto que hice con sus padres el día que tomé su mano para sacarlos de tierra de Egipto; porque ellos invalidaron mi pacto, bien que fuí yo un marido para ellos, dice Jehová:
+- Jeremiah 31:33 (Jeremías 31:33): Mas éste es el pacto que haré con la casa de Israel después de aquellos días, dice Jehová: Daré mi ley en sus entrañas, y escribiréla en sus corazones; y seré yo á ellos por Dios, y ellos me serán por pueblo.
+- Jeremiah 31:34 (Jeremías 31:34): Y no enseñará más ninguno á su prójimo, ni ninguno á su hermano, diciendo: Conoce á Jehová: porque todos me conocerán, desde el más pequeño de ellos hasta el más grande, dice Jehová: porque perdonaré la maldad de ellos, y no me acordaré más de su pecado.
+- Zechariah 8:23 (Zacarías 8:23): Así ha dicho Jehová de los ejércitos: En aquellos días acontecerá que diez hombres de todas las lenguas de las gentes, trabarán de la falda de un Judío, diciendo: Iremos con vosotros, porque hemos oído que Dios está con vosotros.
+- Matthew 4:10 (San Mateo 4:10): Entonces Jesús le dice: Vete, Satanás, que escrito está: Al Señor tu Dios adorarás y á él solo servirás.
+- Matthew 24:45 (San Mateo 24:45): ¿Quién pues es el siervo fiel y prudente, al cual puso su señor sobre su familia para que les dé alimento á tiempo?
+- Matthew 26:26 (San Mateo 26:26): Y comiendo ellos, tomó Jesús el pan, y bendijo, y lo partió, y dió á sus discípulos, y dijo: Tomad, comed: esto es mi cuerpo.
+- Matthew 26:27 (San Mateo 26:27): Y tomando el vaso, y hechas gracias, les dió, diciendo: Bebed de él todos;
+- Matthew 26:28 (San Mateo 26:28): Porque esto es mi sangre del nuevo pacto, la cual es derramada por muchos para remisión de los pecados.
+- Mark 10:39 (Marcos 10:39): Y ellos dijeron: Podemos. Y Jesús les dijo: A la verdad, del vaso que yo bebo, beberéis; y del bautismo de que yo soy bautizado, seréis bautizados.
+- Mark 10:45 (Marcos 10:45): Porque el Hijo del hombre tampoco vino para ser servido, mas para servir, y dar su vida en rescate por muchos.
+- Luke 9:23 (San Lucas 9:23): Y decía á todos: Si alguno quiere venir en pos de mí, niéguese á sí mismo, y tome su cruz cada día, y sígame.
+- Luke 12:32 (San Lucas 12:32): No temáis, manada pequeña; porque al Padre ha placido daros el reino.
+- Luke 22:19 (San Lucas 22:19): Y tomando el pan, habiendo dado gracias, partió, y les dió, diciendo: Esto es mi cuerpo, que por vosotros es dado: haced esto en memoria de mí.
+- Luke 22:20 (San Lucas 22:20): Asimismo también el vaso, después que hubo cenado, diciendo: Este vaso es el nuevo pacto en mi sangre, que por vosotros se derrama.
+- Luke 22:28 (San Lucas 22:28): Empero vosotros sois los que habéis permanecido conmigo en mis tentaciones:
+- Luke 22:29 (San Lucas 22:29): Yo pues os ordeno un reino, como mi Padre me lo ordenó á mí,
+- Luke 22:30 (San Lucas 22:30): Para que comáis y bebáis en mi mesa en mi reino, y os sentéis sobre tronos juzgando á las doce tribus de Israel.
+- John 1:1 (Juan 1:1): En el principio era el Verbo, y el Verbo era con Dios, y el Verbo era Dios.
+- John 1:12 (Juan 1:12): Mas á todos los que le recibieron, dióles potestad de ser hechos hijos de Dios, á los que creen en su nombre:
+- John 1:14 (Juan 1:14): Y aquel Verbo fué hecho carne, y habitó entre nosotros (y vimos su gloria, gloria como del unigénito del Padre), lleno de gracia y de verdad.
+- John 4:9 (Juan 4:9): Y la mujer Samaritana le dice: ¿Cómo tú, siendo Judío, me pides á mí de beber, que soy mujer Samaritana? porque los Judíos no se tratan con los Samaritanos.
+- John 4:10 (Juan 4:10): Respondió Jesús y díjole: Si conocieses el don de Dios, y quién es el que te dice: Dame de beber: tú pedirías de él, y él te daría agua viva.
+- John 5:23 (Juan 5:23): Para que todos honren al Hijo como honran al Padre. El que no honra al Hijo, no honra al Padre que le envió.
+- John 6:35 (Juan 6:35): Y Jesús les dijo: Yo soy el pan de vida: el que á mí viene, nunca tendrá hambre; y el que en mí cree, no tendrá sed jamás.
+- John 6:36 (Juan 6:36): Mas os he dicho, que aunque me habéis visto, no creéis.
+- John 6:37 (Juan 6:37): Todo lo que el Padre me da, vendrá á mí; y al que á mí viene, no le hecho fuera.
+- John 6:38 (Juan 6:38): Porque he descendido del cielo, no para hacer mi voluntad, mas la voluntad del que me envió.
+- John 6:39 (Juan 6:39): Y esta es la voluntad del que me envió, del Padre: Que todo lo que me diere, no pierda de ello, sino que lo resucite en el día postrero.
+- John 6:40 (Juan 6:40): Y esta es la voluntad del que me ha enviado: Que todo aquel que ve al Hijo, y cree en él, tenga vida eterna: y yo le resucitaré en el día postrero.
+- John 6:41 (Juan 6:41): Murmuraban entonces de él los Judíos, porque había dicho: Yo soy el pan que descendí del cielo.
+- John 6:42 (Juan 6:42): Y decían: ¿No es éste Jesús, el hijo de José, cuyo padre y madre nosotros conocemos? ¿cómo, pues, dice éste: Del cielo he descendido?
+- John 6:43 (Juan 6:43): Y Jesús respondió, y díjoles: No murmuréis entre vosotros.
+- John 6:45 (Juan 6:45): Escrito está en los profetas: Y serán todos enseñados de Dios. Así que, todo aquel que oyó del Padre, y aprendió, viene á mí.
+- John 6:46 (Juan 6:46): No que alguno haya visto al Padre, sino aquel que vino de Dios, éste ha visto al Padre.
+- John 6:47 (Juan 6:47): De cierto, de cierto os digo: El que cree en mí, tiene vida eterna.
+- John 6:48 (Juan 6:48): Yo soy el pan de vida.
+- John 6:49 (Juan 6:49): Vuestros padres comieron el maná en el desierto, y son muertos.
+- John 6:50 (Juan 6:50): Este es el pan que desciende del cielo, para que el que de él comiere, no muera.
+- John 6:51 (Juan 6:51): Yo soy el pan vivo que he descendido del cielo: si alguno comiere de este pan, vivirá para siempre; y el pan que yo daré es mi carne, la cual yo daré por la vida del mundo.
+- John 6:52 (Juan 6:52): Entonces los Judíos contendían entre sí, diciendo: ¿Cómo puede éste darnos su carne á comer?
+- John 6:53 (Juan 6:53): Y Jesús les dijo: De cierto, de cierto os digo: Si no comiereis la carne del Hijo del hombre, y bebiereis su sangre, no tendréis vida en vosotros.
+- John 6:54 (Juan 6:54): El que come mi carne y bebe mi sangre, tiene vida eterna: y yo le resucitaré en el día postrero.
+- John 6:55 (Juan 6:55): Porque mi carne es verdadera comida, y mi sangre es verdadera bebida.
+- John 6:56 (Juan 6:56): El que come mi carne y bebe mi sangre, en mí permanece, y yo en él.
+- John 6:57 (Juan 6:57): Como me envió el Padre viviente, y yo vivo por el Padre, asimismo el que me come, él también vivirá por mí.
+- John 6:58 (Juan 6:58): Este es el pan que descendió del cielo: no como vuestros padres comieron el maná, y son muertos: el que come de este pan, vivirá eternamente.
+- John 6:66 (Juan 6:66): Desde esto, muchos de sus discípulos volvieron atrás, y ya no andaban con él.
+- John 6:67 (Juan 6:67): Dijo entonces Jesús á los doce: ¿Queréis vosotros iros también?
+- John 6:68 (Juan 6:68): Y respondióle Simón Pedro: Señor, ¿á quién iremos? tú tienes palabras de vida eterna.
+- John 8:24 (Juan 8:24): Por eso os dije que moriréis en vuestros pecados; porque si no creyereis que yo soy, en vuestros pecados moriréis.
+- John 9:34 (Juan 9:34): Respondieron, y dijéronle: En pecados eres nacido todo, ¿y tú nos enseñas? Y echáronle fuera.
+- John 9:35 (Juan 9:35): Oyó Jesús que le habían echado fuera; y hallándole, díjole: ¿Crees tú en el Hijo de Dios?
+- John 10:16 (Juan 10:16): También tengo otras ovejas que no son de este redil; aquéllas también me conviene traer, y oirán mi voz; y habrá un rebaño, y un pastor.
+- John 19:30 (Juan 19:30): Y como Jesús tomó el vinagre, dijo: Consumado es. Y habiendo inclinado la cabeza, dió el espíritu.
+- John 20:28 (Juan 20:28): Entonces Tomás respondió, y díjole: ¡Señor mío, y Dios mío!
+- Romans 8:9 (Romanos 8:9): Mas vosotros no estáis en la carne, sino en el espíritu, si es que el Espíritu de Dios mora en vosotros. Y si alguno no tiene el Espíritu de Cristo, el tal no es de él.
+- Romans 8:14 (Romanos 8:14): Porque todos los que son guiados por el Espíritu de Dios, los tales son hijos de Dios.
+- Romans 8:15 (Romanos 8:15): Porque no habéis recibido el espíritu de servidumbre para estar otra vez en temor; mas habéis recibido el espíritu de adopción, por el cual clamamos, Abba, Padre.
+- Romans 8:16 (Romanos 8:16): Porque el mismo Espíritu da testimonio á nuestro espíritu que somos hijos de Dios.
+- Romans 9:16 (Romanos 9:16): Así que no es del que quiere, ni del que corre, sino de Dios que tiene misericordia.
+- Romans 10:2 (Romanos 10:2): Porque yo les doy testimonio que tienen celo de Dios, mas no conforme á ciencia.
+- Romans 10:9 (Romanos 10:9): Que si confesares con tu boca al Señor Jesús, y creyeres en tu corazón que Dios le levantó de los muertos, serás salvo.
+- Romans 10:13 (Romanos 10:13): Porque todo aquel que invocare el nombre del Señor, será salvo.
+- 1 Corinthians 1:2 (1 Corintios 1:2): A la iglesia de Dios que está en Corinto, santificados en Cristo Jesús, llamados santos, y á todos los que invocan el nombre de nuestro Señor Jesucristo en cualquier lugar, Señor de ellos y nuestro:
+- 1 Corinthians 10:16 (1 Corintios 10:16): La copa de bendición que bendecimos, ¿no es la comunión de la sangre de Cristo? El pan que partimos, ¿no es la comunión del cuerpo de Cristo?
+- 1 Corinthians 10:17 (1 Corintios 10:17): Porque un pan, es que muchos somos un cuerpo; pues todos participamos de aquel un pan.
+- 1 Corinthians 10:18 (1 Corintios 10:18): Mirad á Israel según la carne: los que comen de los sacrificios ¿no son partícipes con el altar?
+- 1 Corinthians 10:19 (1 Corintios 10:19): ¿Qué pues digo? ¿Que el ídolo es algo? ¿ó que sea algo lo que es sacrificado á los ídolos?
+- 1 Corinthians 10:20 (1 Corintios 10:20): Antes digo que lo que los Gentiles sacrifican, á los demonios lo sacrifican, y no á Dios: y no querría que vosotros fueseis partícipes con los demonios.
+- 1 Corinthians 10:21 (1 Corintios 10:21): No podéis beber la copa del Señor, y la copa de los demonios: no podéis ser partícipes de la mesa del Señor, y de la mesa de los demonios.
+- 1 Corinthians 11:23 (1 Corintios 11:23): Porque yo recibí del Señor lo que también os he enseñado: Que el Señor Jesús, la noche que fué entregado, tomó pan;
+- 1 Corinthians 11:24 (1 Corintios 11:24): Y habiendo dado gracias, lo partió, y dijo: Tomad, comed: esto es mi cuerpo que por vosotros es partido: haced esto en memoria de mí.
+- 1 Corinthians 11:25 (1 Corintios 11:25): Asimismo tomó también la copa, después de haber cenado, diciendo: Esta copa es el nuevo pacto en mi sangre: haced esto todas las veces que bebiereis, en memoria de mí.
+- 1 Corinthians 11:26 (1 Corintios 11:26): Porque todas las veces que comiereis este pan, y bebiereis esta copa, la muerte del Señor anunciáis hasta que venga.
+- 1 Corinthians 11:27 (1 Corintios 11:27): De manera que, cualquiera que comiere este pan ó bebiere esta copa del Señor indignamente, será culpado del cuerpo y de la sangre del Señor.
+- 1 Corinthians 11:28 (1 Corintios 11:28): Por tanto, pruébese cada uno á sí mismo, y coma así de aquel pan, y beba de aquella copa.
+- 1 Corinthians 11:29 (1 Corintios 11:29): Porque el que come y bebe indignamente, juicio come y bebe para sí, no discerniendo el cuerpo del Señor.
+- Galatians 3:26 (Gálatas 3:26): Porque todos sois hijos de Dios por la fe en Cristo Jesús.
+- Ephesians 2:12 (Efesios 2:12): Que en aquel tiempo estabais sin Cristo, alejados de la república de Israel, y extranjeros á los pactos de la promesa, sin esperanza y sin Dios en el mundo.
+- Ephesians 2:13 (Efesios 2:13): Mas ahora en Cristo Jesús, vosotros que en otro tiempo estabais lejos, habéis sido hechos cercanos por la sangre de Cristo.
+- Ephesians 2:14 (Efesios 2:14): Porque él es nuestra paz, que de ambos hizo uno, derribando la pared intermedia de separación;
+- Ephesians 2:15 (Efesios 2:15): Dirimiendo en su carne las enemistades, la ley de los mandamientos en orden á ritos, para edificar en sí mismo los dos en un nuevo hombre, haciendo la paz,
+- Ephesians 2:16 (Efesios 2:16): Y reconciliar por la cruz con Dios á ambos en un mismo cuerpo, matando en ella las enemistades.
+- Colossians 1:16 (Colosenses 1:16): Porque por él fueron criadas todas las cosas que están en los cielos, y que están en la tierra, visibles é invisibles; sean tronos, sean dominios, sean principados, sean potestades; todo fué criado por él y para él.
+- Colossians 1:17 (Colosenses 1:17): Y él es antes de todas las cosas, y por él todas las cosas subsisten:
+- Colossians 2:20 (Colosenses 2:20): Pues si sois muertos con Cristo cuanto á los rudimentos del mundo, ¿por qué como si vivieseis al mundo, os sometéis á ordenanzas,
+- Colossians 2:21 (Colosenses 2:21): Tales como, No manejes, ni gustes, ni aun toques,
+- Colossians 2:22 (Colosenses 2:22): (Las cuales cosas son todas para destrucción en el uso mismo), en conformidad á mandamientos y doctrinas de hombres?
+- Colossians 2:23 (Colosenses 2:23): Tales cosas tienen á la verdad cierta reputación de sabiduría en culto voluntario, y humildad, y en duro trato del cuerpo; no en alguna honra para el saciar de la carne.
+- Colossians 4:3 (Colosenses 4:3): Orando también juntamente por nosotros, que el Señor nos abra la puerta de la palabra, para hablar el misterio de Cristo, por el cual aun estoy preso,
+- Colossians 4:4 (Colosenses 4:4): Para que lo manifieste como me conviene hablar.
+- 1 Timothy 4:12 (1 Timoteo 4:12): Ninguno tenga en poco tu juventud; pero sé ejemplo de los fieles en palabra, en conversación, en caridad, en espíritu, en fe, en limpieza.
+- 2 Timothy 3:12 (2 Timoteo 3:12): Y también todos los que quieren vivir píamente en Cristo Jesús, padecerán persecución.
+- Titus 2:13 (Tito 2:13): Esperando aquella esperanza bienaventurada, y la manifestación gloriosa del gran Dios y Salvador nuestro Jesucristo,
+- Titus 2:14 (Tito 2:14): Que se dió á sí mismo por nosotros para redimirnos de toda iniquidad, y limpiar para sí un pueblo propio, celoso de buenas obras.
+- Titus 3:5 (Tito 3:5): No por obras de justicia que nosotros habíamos hecho, mas por su misericordia nos salvó, por el lavacro de la regeneración, y de la renovación del Espíritu Santo;
+- Hebrews 1:5 (Hebreos 1:5): Porque ¿á cuál de los ángeles dijo Dios jamás: Mi hijo eres tú, hoy yo te he engendrado? y otra vez: Yo seré á él Padre, y él me será á mí hijo?
+- Hebrews 8:10 (Hebreos 8:10): Por lo cual, este es el pacto que ordenaré á la casa de Israel después de aquellos días, dice el Señor: Daré mis leyes en el alma de ellos, y sobre el corazón de ellos las escribiré; y seré á ellos por Dios, y ellos me serán á mí por pueblo:
+- Hebrews 8:11 (Hebreos 8:11): Y ninguno enseñará á su prójimo, ni ninguno á su hermano, diciendo: Conoce al Señor: porque todos me conocerán, desde el menor de ellos hasta el mayor.
+- Hebrews 8:12 (Hebreos 8:12): Porque seré propicio á sus injusticias, y de sus pecados y de sus iniquidades no me acordaré más.
+- Hebrews 9:22 (Hebreos 9:22): Y casi todo es purificado según la ley con sangre; y sin derramamiento de sangre no se hace remisión.
+- Hebrews 10:12 (Hebreos 10:12): Pero éste, habiendo ofrecido por los pecados un solo sacrificio para siempre, está sentado á la diestra de Dios,
+- 1 John 2:2 (1 Juan 2:2): Y él es la propiciación por nuestros pecados: y no solamente por los nuestros, sino también por los de todo el mundo.
+- 1 John 4:15 (1 Juan 4:15): Cualquiera que confesare que Jesús es el Hijo de Dios, Dios está en él, y él en Dios.
+- 1 John 4:16 (1 Juan 4:16): Y nosotros hemos conocido y creído el amor que Dios tiene para con nosotros. Dios es amor; y el que vive en amor, vive en Dios, y Dios en él.
+- 1 John 4:17 (1 Juan 4:17): En esto es perfecto el amor con nosotros, para que tengamos confianza en el día del juicio; pues como él es, así somos nosotros en este mundo.
+- Jude 1:9 (Judas 1:9): Pero cuando el arcángel Miguel contendía con el diablo, disputando sobre el cuerpo de Moisés, no se atrevió á usar de juicio de maldición contra él, sino que dijo: El Señor te reprenda.
+- Revelation 1:6 (Apocalipsis 1:6): Y nos ha hecho reyes y sacerdotes para Dios y su Padre; á él sea gloria é imperio para siempre jamás. Amén.
+- Revelation 7:9 (Apocalipsis 7:9): Después de estas cosas miré, y he aquí una gran compañía, la cual ninguno podía contar, de todas gentes y linajes y pueblos y lenguas, que estaban delante del trono y en la presencia del Cordero, vestidos de ropas blancas, y palmas en sus manos;
+- Revelation 7:15 (Apocalipsis 7:15): Por esto están delante del trono de Dios, y le sirven día y noche en su templo: y el que está sentado en el trono tenderá su pabellón sobre ellos.
+- Revelation 11:19 (Apocalipsis 11:19): Y el templo de Dios fué abierto en el cielo, y el arca de su testamento fué vista en su templo. Y fueron hechos relámpagos y voces y truenos y terremotos y grande granizo.
+- Revelation 19:1 (Apocalipsis 19:1): DESPUÉS de estas cosas oí una gran voz de gran compañía en el cielo, que decía: Aleluya: Salvación y honra y gloria y potencia al Señor Dios nuestro.

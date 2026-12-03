@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { check, daysLeftInMonth, limitsFromEnv, nearing, siteDailyAllowance, usd } from "../src/quota";
 import type { Spend } from "../src/quota";
 
 const limits = limitsFromEnv({});
-const none: Spend = { userDay: 0, userMonth: 0, siteDay: 0, siteMonth: 0, sessionTurns: 0, turnsLastMinute: 0 };
+const none: Spend = { userDay: 0, userMonth: 0, siteDay: 0, siteMonth: 0, turnsLastMinute: 0 };
 const reason = (spend: Partial<Spend>, daysLeft = 10) => {
   const v = check(limits, { ...none, ...spend }, daysLeft);
   return v.ok ? "ok" : v.reason;
@@ -15,7 +17,6 @@ describe("limits", () => {
     expect(limits.userMonthly).toBe(usd(3.5));
     expect(limits.siteDaily).toBe(usd(1.5));
     expect(limits.siteMonthly).toBe(usd(20));
-    expect(limits.sessionTurns).toBe(40);
   });
   it("reads its numbers from the environment", () => {
     expect(limitsFromEnv({ USER_DAILY_USD: "0.25" }).userDaily).toBe(usd(0.25));
@@ -29,10 +30,22 @@ describe("check", () => {
   it("stops a trainee at his monthly allowance", () => expect(reason({ userMonth: usd(3.5) })).toBe("user-month"));
   it("stops everyone at the site's daily budget", () => expect(reason({ siteDay: usd(1.5) })).toBe("site-day"));
   it("stops everyone at the site's monthly budget", () => expect(reason({ siteMonth: usd(20) })).toBe("site-month"));
-  it("stops a session at its turn limit", () => expect(reason({ sessionTurns: 40 })).toBe("session"));
+  it("sets no turn limit on a session: the allowances bound it", () => expect("sessionTurns" in limits).toBe(false));
   it("stops a trainee who sends too fast", () => expect(reason({ turnsLastMinute: 6 })).toBe("rate"));
   it("lets him through just under each limit", () =>
-    expect(reason({ userDay: usd(0.49), userMonth: usd(3.49), siteDay: usd(1.49), sessionTurns: 39 })).toBe("ok"));
+    expect(reason({ userDay: usd(0.49), userMonth: usd(3.49), siteDay: usd(1.49) })).toBe("ok"));
+});
+
+describe("the owner", () => {
+  const owner = (spend: Partial<Spend>) => {
+    const v = check(limits, { ...none, ...spend }, 10, true);
+    return v.ok ? "ok" : v.reason;
+  };
+  it("is not stopped by any allowance or budget, since he pays from his own key", () =>
+    expect(owner({ userDay: usd(50), userMonth: usd(500), siteDay: usd(50), siteMonth: usd(500) })).toBe("ok"));
+  it("still keeps the pace", () => expect(owner({ turnsLastMinute: 6 })).toBe("rate"));
+  it("hears no warning about an allowance he does not have", () =>
+    expect(nearing(limits, { ...none, userDay: usd(0.39) }, { ...none, userDay: usd(0.41) }, true)).toBeNull());
 });
 
 describe("the last four dollars", () => {
@@ -62,6 +75,26 @@ describe("the heads-up before an allowance runs out", () => {
     expect(nearing(limits, at({ userDay: usd(0.41) }), at({ userDay: usd(0.45) }))).toBeNull());
   it("speaks of the month when the month is nearly used", () =>
     expect(nearing(limits, at({ userMonth: usd(2.79) }), at({ userMonth: usd(2.81) }))).toContain("month"));
-  it("speaks of the session when its turns run low", () =>
-    expect(nearing(limits, at({ sessionTurns: 31 }), at({ sessionTurns: 32 }))).toContain("session"));
+});
+
+// The limits the live site runs with, read from wrangler.jsonc, against what the live site's
+// calls cost (README, "Limits"): a first turn of about $0.26, then about $0.01 a turn, and
+// $0.24 more each time a break of over an hour makes the coach read the materials afresh.
+// The $0.26 and $0.24 are worked out from the measured $0.17 and $0.15, not yet measured.
+describe("the live site's limits", () => {
+  const config = readFileSync(fileURLToPath(new URL("../wrangler.jsonc", import.meta.url).href), "utf8");
+  const live = limitsFromEnv(Object.fromEntries([...config.matchAll(/"([A-Z_]+)": "([^"]*)"/g)].map((m) => [m[1], m[2]])));
+  const session = (breaks: number) => usd(0.26 + 39 * 0.009 + 0.24 * breaks);
+  const trainees = 5;
+
+  it("let a trainee finish a whole session in a day, with two breaks of over an hour", () =>
+    expect(live.userDaily).toBeGreaterThanOrEqual(session(2)));
+  it("let a trainee finish a session every day of a 31-day month, with no break of over an hour", () =>
+    expect(live.userMonthly).toBeGreaterThanOrEqual(31 * session(0)));
+  it("let five trainees each finish a session in one day", () =>
+    expect(live.siteDaily).toBeGreaterThanOrEqual(trainees * session(0)));
+  it("let five trainees each use the month's allowance", () =>
+    expect(live.siteMonthly).toBeGreaterThanOrEqual(trainees * live.userMonthly));
+  it("tighten the daily budget only once four fifths of the month's budget is spent", () =>
+    expect(live.tightenAt).toBeGreaterThanOrEqual(0.8 * live.siteMonthly));
 });

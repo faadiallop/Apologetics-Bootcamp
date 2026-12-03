@@ -17,7 +17,7 @@ They were drawn from what this repo says about its trainees: who the skill says 
 
 Atheists are the release's own round, so each release trains once with every group.
 
-**Not played yet**, because each needs code the site does not have: a trainee who comes back with a card from an earlier session, a trainee near the field (the gospel, full conversations, a debrief), and the owner on his own page. A private copy starts empty, runs one session and is thrown away.
+**Not played yet**, because each needs code the site does not have: a trainee near the field (the gospel, full conversations, a debrief), and the owner on his own page. A private copy starts empty, runs one session and is thrown away. A trainee who comes back with a card can now be played: a round file's "His card" section is put in the copy's database before he signs in, as `../practice-round.md` does.
 
 ## What a tester cannot tell you
 
@@ -30,7 +30,7 @@ Atheists are the release's own round, so each release trains once with every gro
 
 With a release that changes what the site bundles, and by hand: Actions, "site round", Run workflow, with "all", or the names of the testers to run (such as `zealous,arguer`), in the "testers" box. On this machine, from `site`, with `claude` signed in: `node rounds/run.mjs --round rounds/testers/beginner.md --out beginner.json`.
 
-Each round may cost up to its cap of the site's replies ($1 unless told otherwise). The four together are expected to cost $2 to $3; the first run measures it. The trainee runs on Haiku, on the author's subscription. The turns each tester is given are first judgments: the first sessions show whether they reach far enough.
+Each round may cost up to its cap of the site's replies ($1 unless told otherwise). The four together are expected to cost $2 to $3; the first run measures it. The trainee runs on Sonnet, on the author's subscription, since a tester is worth its session only while it keeps to the person it plays. The turns each tester is given are first judgments: the first sessions show whether they reach far enough.
 
 The reports are kept with the run for 90 days, as its artifact `tester-rounds`: one `<name>.json` for each tester, holding the commit trained on, every line with who spoke it, the card the coach saved, how the session ended, the script checks, and the tester's own answers afterwards. `gh api "repos/<this repo>/actions/artifacts?name=tester-rounds"` lists them, the newest first, and `gh api repos/<this repo>/actions/artifacts/<id>/zip` fetches one. A set of sessions is known by that artifact's id and by the commit its reports name. The release's summary gets one line for each tester.
 
