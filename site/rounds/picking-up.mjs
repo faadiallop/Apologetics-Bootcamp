@@ -1,9 +1,10 @@
 // Picking up a session, checked in a real browser with stand-ins for the site, its voice, its voice
 // detector and its hearing.
 //
-// The page keeps each group's session on the device, with the coach's last words, and says them
-// again when the trainee picks the same group. It must first ask the site whether that session still
-// stands: a device may remember one the site has cleared, or one from another copy of the site.
+// The page keeps each group's session on the device. When the trainee picks the same group it asks the
+// site whether that session still stands (a device may remember one the site has cleared, or one from
+// another copy of the site), and if so sends the coach a resume turn with no words of his, and says
+// none of the old words again.
 // Each scenario keeps a session for Islam, answers the page's question as the site would, picks the
 // group, and records what was spoken and the first turn the page sends.
 //
@@ -56,7 +57,7 @@ const scenarios = [
     check: json(404, { error: "That session was not found.", reason: "expired" }), fresh: true },
   { name: "B. The site has cleared what was said in it: the same",
     check: json(410, { error: "That session has ended.", reason: "expired" }), fresh: true },
-  { name: "C. The session still stands: its last words are said again, and it goes on",
+  { name: "C. The session still stands: a resume turn is sent, and none of its old words are said",
     check: json(200, { group: "islam" }), fresh: false },
   { name: "D. The site cannot be reached for the question: it is picked up, and the turn will say",
     check: "abort", fresh: false },
@@ -93,7 +94,7 @@ for (const sc of scenarios) {
   const oldSaid = spoken.some((t) => /Picking up/.test(t) || t.includes(OLD.last));
   const ok = body !== "TIMEOUT" && asked === OLD.id && (sc.fresh
     ? !oldSaid && !body.session_id && body.group === "islam" && /^I want to train/.test(body.text)
-    : oldSaid && body.session_id === OLD.id && body.text === "I would ask him why.");
+    : !oldSaid && body.session_id === OLD.id && body.resume === true && body.text === "");
   if (!ok) failed++;
   console.log(`${ok ? "PASS" : "FAIL"}  ${sc.name}\n      asked about: ${asked}\n      spoken: ${JSON.stringify(spoken)}\n      first turn: ${JSON.stringify(body)}`);
   await page.close();

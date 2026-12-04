@@ -769,14 +769,14 @@ addEventListener("keydown", (e) => {
 });
 
 /* ---------- the conversation ---------- */
-async function send(text) {
+async function send(text, resume = false) {
   setMode("thinking");
   let res;
   try {
     res = await fetch("/api/turn", {
       method: "POST",
       headers: { authorization: "Bearer " + token, "content-type": "application/json" },
-      body: JSON.stringify({ session_id: session, group, text: text.slice(0, 1500), wait_ms: takeWait() }),
+      body: JSON.stringify({ session_id: session, group, text: text.slice(0, 1500), wait_ms: takeWait(), ...(resume ? { resume: true } : {}) }),
     });
   } catch {
     return { say: "I couldn't reach the site. Check your connection.", stop: false };
@@ -790,7 +790,7 @@ async function send(text) {
   if (status === 0) return { say: "I couldn't reach the site. Check your connection.", stop: false };
   if (status !== 200) return { say: data.error || "Something went wrong.", stop: [404, 410, 429, 503].includes(status), reason: data.reason };
   session = data.session_id;
-  keepSession(group, session, data.reply);
+  keepSession(group, session);
   // A streamed reply has been spoken by now.
   return { say: streamed ? "" : data.reply, warn: data.warning, stop: false };
 }
@@ -830,12 +830,12 @@ async function hear(res) {
 /* ---------- picking up a session that stopped ---------- */
 // A training that stops part-way (End, a microphone error, a reload, an allowance used up) is picked
 // up again when he chooses the same group: the same session, with no new welcome or recall. Each
-// group's session is kept on this device for this sign-in, with what the coach said last, to say again.
+// group's session is kept on this device for this sign-in. The coach is told to carry on from where he left off.
 // A new one starts once the site has cleared it.
 const SESSIONS = "sessions";
 const KEEP_MS = 13 * 86_400_000;   // the site clears a conversation after 14 days unused
 const keptSessions = () => { try { return JSON.parse(localStorage.getItem(SESSIONS)) || {}; } catch { return {}; } };
-function keepSession(g, id, last) { localStorage.setItem(SESSIONS, JSON.stringify({ ...keptSessions(), [g]: { id, last, at: Date.now() } })); }
+function keepSession(g, id) { localStorage.setItem(SESSIONS, JSON.stringify({ ...keptSessions(), [g]: { id, at: Date.now() } })); }
 function dropSession(g) { const all = keptSessions(); delete all[g]; localStorage.setItem(SESSIONS, JSON.stringify(all)); }
 function keptSession(g) { const s = keptSessions()[g]; return s && s.id && Date.now() - s.at < KEEP_MS ? s : null; }
 // Whether the site still has a kept session, asked before its last words are said again. Only the
@@ -873,15 +873,14 @@ async function nextWords(current, tries = 0) {
 
 // The conversation: send what he said, speak the reply, listen, and again. A session picked up
 // again starts by saying the coach's last words and listening, with nothing sent.
-async function converse(first, mine, again) {
+// `resume` is a trainee coming back to a session that stopped: he says nothing first, and the coach
+// is told to carry on from where he left off.
+async function converse(first, mine, resume = false) {
   const current = () => mine === run;
   let text = first;
-  if (again) {
-    await say(again);
-    if (!current() || (text = await nextWords(current)) === null) return;
-  }
   for (;;) {
-    const answer = await send(text);
+    const answer = await send(text ?? "", resume);
+    resume = false;
     if (!current() || answer.signedOut) return;
     if (answer.say) await say(answer.say);
     if (!current()) return;
@@ -1043,7 +1042,7 @@ async function begin(row) {
   if (kept && !(await stands)) { dropSession(chosen); kept = null; }
   if (mine !== run) return;
   session = kept ? kept.id : null;
-  if (kept) converse(null, mine, `Picking up where we left off. ${kept.last}`);
+  if (kept) converse(null, mine, true);
   else converse(`I want to train to talk with ${GROUP_NAMES[group]}. I'm training by voice.`, mine);
 }
 
