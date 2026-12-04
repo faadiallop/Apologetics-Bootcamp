@@ -27,11 +27,12 @@
 # The API key is used when both are there.
 #
 # Needs also, from 2026-12-02: an Actions event policy (Settings > Actions >
-# Policies) that allows the event pull_request_target for the workflow file
-# .github/workflows/measure.yml, set to active. From that day GitHub blocks
-# pull_request_target in public repos unless a policy allows it; without one, each
-# pull request's screen ends as a failed run with an error annotation, and nothing
-# is screened. Add any other workflow on pull_request_target to the same policy.
+# Policies) that allows the event pull_request_target for the workflow files
+# .github/workflows/measure.yml and .github/workflows/privacy.yml, set to active.
+# From that day GitHub blocks pull_request_target in public repos unless a policy
+# allows it; without one, each pull request's screen and privacy check end as
+# failed runs with an error annotation, and nothing is screened or checked. Add any
+# other workflow on pull_request_target to the same policy.
 #
 # With the subscription, a screen tests the pull request's skill against the
 # base branch's own tests and settings, so that no file a pull request wrote,
