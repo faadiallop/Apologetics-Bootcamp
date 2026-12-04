@@ -4,7 +4,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { makeBridgeModels, makeModels } from "./anthropic";
 import { generateCode, hashCode, openCode, sealCode, same } from "./auth";
-import { newSession, takeTurn } from "./engine";
+import { newSession, resumeTurn, takeTurn } from "./engine";
 import type { Session } from "./engine";
 import { lengthOf } from "./length";
 import { GROUPS } from "./materials";
@@ -193,11 +193,13 @@ async function sessionStands(env: Env, user: User, url: URL): Promise<Response> 
 }
 
 async function turn(request: Request, env: Env, user: User, ctx: ExecutionContext): Promise<Response> {
-  const body = (await request.json().catch(() => null)) as { session_id?: string; group?: string; text?: string; wait_ms?: unknown } | null;
+  const body = (await request.json().catch(() => null)) as { session_id?: string; group?: string; text?: string; wait_ms?: unknown; resume?: unknown } | null;
   // How long he waited for the coach's first sound on the turn before this one, as the page heard it.
   const previousWait = typeof body?.wait_ms === "number" && body.wait_ms >= 0 && body.wait_ms < 600_000 ? Math.round(body.wait_ms) : undefined;
   let text = (body?.text ?? "").trim();
-  if (!text) return json({ error: "Say something first." }, 400);
+  // A trainee coming back to a session that stopped says nothing: the coach is told to carry on (resumeTurn).
+  const resuming = body?.resume === true && Boolean(body?.session_id);
+  if (!text && !resuming) return json({ error: "Say something first." }, 400);
   if (text.length > MAX_MESSAGE) return json({ error: `Keep a message under ${MAX_MESSAGE} characters.` }, 400);
   if (await killed(env)) return json({ error: "Training is paused for now.", reason: "paused" }, 503);
   if (noKey(env, request)) return json({ error: NO_KEY, reason: "no key" }, 503);
@@ -213,6 +215,7 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
     const row = found;
     group = row.grp;
     session = JSON.parse(row.state) as Session;
+    if (resuming) text = resumeTurn(session);
     // A session picked up again on a later day: the coach dates his card from today, not the day it began.
     if (day(new Date(row.updated_at)) !== day(now))
       text += `\n\n[Site note, not said by the trainee: today is ${day(now)}. He has come back to this session after a break.]`;

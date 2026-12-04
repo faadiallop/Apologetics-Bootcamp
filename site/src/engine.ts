@@ -43,6 +43,26 @@ export const REFUSED = "I couldn't answer that. Please say it another way.";
 /** What the site tells the coach. He follows it and never mentions it (prompts/coach-on-the-site.md). */
 export const note = (text: string) => `\n\n[Site note, not said by the trainee: ${text}]`;
 
+/**
+ * What the coach is told when the trainee comes back to a session that stopped, in place of a line of
+ * his own. A session here never ends: he carries on from where he left off. A practice conversation that
+ * was running is over, since he was not there to finish it, and a new one is started if the skill calls
+ * for one.
+ */
+export function resumeTurn(session: SessionState): string {
+  const wasInRound = session.roundStart !== null;
+  session.roundStart = null;
+  return note(
+    "he has come back to this session after a break, so carry on from where you left off. " +
+      "Say at most one short sentence to bring him back, with no greeting and no recap, and go on with the step you were on. " +
+      "If your last words asked him something he did not answer, ask it again in other words. " +
+      (wasInRound
+        ? "A practice conversation was running when he stopped, and it is over: do not go back into it. Start a new one for the same drill, with a new member, and mark its start. "
+        : "") +
+      "He has not said anything yet.",
+  ).trim();
+}
+
 export interface Session extends SessionState {
   header: string;
   /** Notes waiting to go to the coach with the trainee's next line. */
