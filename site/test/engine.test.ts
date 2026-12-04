@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type Anthropic from "@anthropic-ai/sdk";
 import { COACH_MAX_TOKENS, TOOLS, askAgain, coachRequest, unheard } from "../src/anthropic";
-import { NOT_SAVED, REFUSED, SAVED, newSession, takeTurn } from "../src/engine";
+import { NOT_SAVED, REFUSED, SAVED, newSession, resumeTurn, takeTurn } from "../src/engine";
 import type { CoachReply, Models } from "../src/engine";
 import { costMicros } from "../src/pricing";
 import { coachMessages } from "../src/round";
@@ -272,5 +272,26 @@ describe("unheard", () => {
       "\n\n[Site note, not said by the trainee: he has heard nothing from you in this turn, because the tool was called before you spoke. " +
         "Close the conversation and coach it now, in full.]",
     );
+  });
+});
+
+describe("coming back to a session that stopped", () => {
+  it("tells the coach to carry on, in a line that holds no words of the trainee's", async () => {
+    const session = newSession("Next: step 2.", "2026-11-27");
+    const { models, calls } = fake([{ text: "Understood." }, { text: "Where were we: what would you ask second?" }]);
+    await takeTurn(session, "Hello.", models);
+    await takeTurn(session, resumeTurn(session), models);
+    const last = calls[1][calls[1].length - 1];
+    expect(last.role).toBe("user");
+    expect(last.content).toMatch(/^\[Site note, not said by the trainee: he has come back/);
+    expect(last.content).toMatch(/carry on from where you left off/);
+    expect(last.content).not.toMatch(/practice conversation/);
+  });
+  it("ends a practice conversation that was running, and tells the coach to start a new one", () => {
+    const session = newSession(null, "2026-11-27");
+    session.roundStart = 3;
+    const told = resumeTurn(session);
+    expect(session.roundStart).toBeNull();
+    expect(told).toMatch(/Start a new one for the same drill/);
   });
 });
