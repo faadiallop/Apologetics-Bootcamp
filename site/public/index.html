@@ -200,7 +200,17 @@ const $ = (id) => document.getElementById(id);
 const bars = [...document.querySelectorAll("#voice i")];
 const GROUP_NAMES = { islam: "Muslims", "jehovahs-witnesses": "Jehovah's Witnesses", "jewish-people": "Jewish people", atheism: "atheists", "icon-veneration": "people who venerate icons" };
 
-let token = localStorage.getItem("invite-code") || localStorage.getItem("owner-token") || "";
+// Where the sign-in and the kept sessions are remembered. Some browsers give the page no storage (a
+// private window in Falkon has none at all, and others refuse it), and touching it there would stop this
+// script with nothing shown. There they are kept only while the page is open.
+const store = (() => {
+  try { localStorage.setItem("storage-check", "1"); localStorage.removeItem("storage-check"); return localStorage; }
+  catch {
+    const kept = new Map();
+    return { getItem: (k) => (kept.has(k) ? kept.get(k) : null), setItem: (k, v) => kept.set(k, String(v)), removeItem: (k) => kept.delete(k) };
+  }
+})();
+let token = store.getItem("invite-code") || store.getItem("owner-token") || "";
 let session = null, group = "";
 let run = 0;                  // counts trainings begun; a training that is no longer the current one stops
 let mode = "idle";            // idle | thinking | speaking | listening | waiting
@@ -840,9 +850,9 @@ async function hear(res) {
 // A new one starts once the site has cleared it.
 const SESSIONS = "sessions";
 const KEEP_MS = 13 * 86_400_000;   // the site clears a conversation after 14 days unused
-const keptSessions = () => { try { return JSON.parse(localStorage.getItem(SESSIONS)) || {}; } catch { return {}; } };
-function keepSession(g, id) { localStorage.setItem(SESSIONS, JSON.stringify({ ...keptSessions(), [g]: { id, at: Date.now() } })); }
-function dropSession(g) { const all = keptSessions(); delete all[g]; localStorage.setItem(SESSIONS, JSON.stringify(all)); }
+const keptSessions = () => { try { return JSON.parse(store.getItem(SESSIONS)) || {}; } catch { return {}; } };
+function keepSession(g, id) { store.setItem(SESSIONS, JSON.stringify({ ...keptSessions(), [g]: { id, at: Date.now() } })); }
+function dropSession(g) { const all = keptSessions(); delete all[g]; store.setItem(SESSIONS, JSON.stringify(all)); }
 function keptSession(g) { const s = keptSessions()[g]; return s && s.id && Date.now() - s.at < KEEP_MS ? s : null; }
 // Whether the site still has a kept session, asked before its last words are said again. Only the
 // site's own "not found" or "ended" is taken as no: when the site cannot be reached, the turn after
@@ -1007,9 +1017,9 @@ function showLow(warning) {
 function askForToken(reason) {
   run++;
   if (stopSpeaking) stopSpeaking();
-  localStorage.removeItem("owner-token");
-  localStorage.removeItem("invite-code");
-  localStorage.removeItem(SESSIONS);
+  store.removeItem("owner-token");
+  store.removeItem("invite-code");
+  store.removeItem(SESSIONS);
   token = "";
   setMode("idle");
   $("signin").hidden = false;
@@ -1072,8 +1082,8 @@ $("signin").addEventListener("submit", async (e) => {
     return;
   }
   token = typed;
-  localStorage.setItem("invite-code", token);
-  localStorage.removeItem(SESSIONS);   // sessions kept here belong to whoever signed in before
+  store.setItem("invite-code", token);
+  store.removeItem(SESSIONS);   // sessions kept here belong to whoever signed in before
   $("refusal").hidden = true;
   $("signin").hidden = true;
   $("token").value = "";

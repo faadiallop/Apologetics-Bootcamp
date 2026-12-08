@@ -1,13 +1,17 @@
-// A browser that can't speak, checked in a real browser at three screen sizes.
+// Browsers that lack what the page leans on, checked in a real browser.
 //
-// Android's WebView has no speech synthesis, so DuckDuckGo on Android, and the browsers inside other
-// apps, can't train. The page touched speech synthesis as it loaded, so there its script stopped and
-// nothing was shown: no sheet and no word of why. It must say instead that this browser can't train,
-// and name three that can. DuckDuckGo also lays the page out taller than the screen while its address
-// bar shows, and the page never scrolls, so the bottom of the page is cut off: what it says must stand
-// clear of that strip (HIDDEN).
+// No speech synthesis. Android's WebView has none, so DuckDuckGo on Android, and the browsers inside
+// other apps, can't train. The page touched speech synthesis as it loaded, so there its script stopped
+// and nothing was shown: no sheet and no word of why. It must say instead that this browser can't
+// train, and name three that can. DuckDuckGo also lays the page out taller than the screen while its
+// address bar shows, and the page never scrolls, so the bottom of the page is cut off: what it says
+// must stand clear of that strip (HIDDEN).
 //
-// Free: no model or Worker is used. Run from site/rounds: node no-speech.mjs
+// No storage. A private window in Falkon gives the page no localStorage at all, and other browsers
+// refuse it; the page read it as it loaded, so there too nothing was shown. It must still let the
+// trainee sign in and choose a group.
+//
+// Free: no model or Worker is used. Run from site/rounds: node bare-browser.mjs
 import { chromium } from "playwright";
 import { createServer } from "node:http";
 import { readFileSync, existsSync } from "node:fs";
@@ -56,6 +60,30 @@ for (const [name, width, height, userAgent, browsers] of SCENARIOS) {
   if (!ok) failed++;
   console.log(`${ok ? "PASS" : "FAIL"}  On ${name} (${width} by ${height}): says it can't train, above the bottom ${HIDDEN} pixels
       ${JSON.stringify(seen)}${errors.length ? "\n      page errors: " + errors.join("; ") : ""}`);
+  await page.close();
+}
+// No storage: none at all (Falkon's private window), or storage that refuses to be read.
+const STORAGE = [
+  ["no storage at all", "Object.defineProperty(window, 'localStorage', { get: () => null });"],
+  ["storage that is refused", "Object.defineProperty(window, 'localStorage', { get() { throw new DOMException('The operation is insecure.', 'SecurityError'); } });"],
+];
+for (const [name, without] of STORAGE) {
+  const page = await browser.newPage({ viewport: { width: 390, height: 780 } });
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.addInitScript(`${without}
+    window.vad = { MicVAD: { async new() { return { async start() {}, async pause() {} }; } } };`);
+  await page.route(/cdn\.jsdelivr\.net/, (route) => route.fulfill({ contentType: "text/javascript", body: "" }));
+  await page.route("**/api/**", (route) => route.fulfill({ status: 200, contentType: "application/json", body: '{"name":"Sam","owner":false}' }));
+  await page.goto(BASE);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const signIn = await page.isVisible("#signin");
+  if (signIn) { await page.fill("#token", "CODE"); await page.click("#signin > button"); await page.waitForTimeout(500); }
+  const groups = await page.evaluate(() => !document.getElementById("choose").classList.contains("gone"));
+  const ok = signIn && groups && errors.length === 0;
+  if (!ok) failed++;
+  console.log(`${ok ? "PASS" : "FAIL"}  With ${name}: he can sign in and choose a group
+      sign-in shown: ${signIn}, groups shown after: ${groups}${errors.length ? "\n      page errors: " + errors.join("; ") : ""}`);
   await page.close();
 }
 await browser.close();
