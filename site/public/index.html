@@ -75,8 +75,11 @@
   #groups button[aria-disabled="true"]:hover { background: none; }
   #groups svg, #notice summary svg, #why svg { flex: none; width: 1.15rem; height: 1.15rem; color: var(--grey); }
 
-  /* The few words the page must show: sign-in, and a browser that can't listen. */
-  #note { position: fixed; left: 0; right: 0; bottom: max(1.5rem, env(safe-area-inset-bottom)); text-align: center; padding: 0 1.25rem; }
+  /* What the page says when this browser can't train. It sits just under the bars, not at the foot of
+     the screen: DuckDuckGo on Android lays the page out taller than the screen while its address bar
+     shows, so the foot is cut off, and this page never scrolls to bring it back. */
+  #note { position: fixed; left: 0; right: 0; top: calc(50% + min(23vh, 8.5rem) + 1rem); text-align: center; padding: 0 1.25rem; }
+  #note p { margin: 0 auto; max-width: 24rem; }
   #token {
     width: 100%; border: 1.5px solid var(--line); border-radius: .9rem; padding: .9rem 1rem; background: var(--white);
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: .06em; text-transform: uppercase;
@@ -184,7 +187,7 @@
 <p id="low" role="status" hidden></p>
 
 <div id="note">
-  <p id="cannot" hidden>This browser can't listen. Open this page in Chrome, Edge or Safari.</p>
+  <p id="cannot" hidden>The coach can't speak or listen in this browser. Open this page in <span id="browsers">Chrome, Edge or Safari</span>.</p>
 </div>
 <p id="state" class="sr" role="status"></p>
 
@@ -304,7 +307,10 @@ function pickVoice(other = null) {
   const voices = speechSynthesis.getVoices().filter((v) => lang(v).startsWith("en") && !NOT_A_COACH.test(v.name) && !(other && speakerOf(v) === speakerOf(other)));
   return voices.reduce((best, v) => (best && rank(best) <= rank(v) ? best : v), null);
 }
-speechSynthesis.getVoices();
+// Android's WebView has no speech synthesis. Touching it there would stop this script before the page
+// could say so (see the foot of the script).
+const canSpeak = "speechSynthesis" in window;
+if (canSpeak) speechSynthesis.getVoices();
 
 // Chrome cuts off any one utterance that runs past about fifteen seconds, and then never says
 // it has ended. So no piece is longer than this many characters, about ten seconds of speech.
@@ -1075,10 +1081,17 @@ $("signin").addEventListener("submit", async (e) => {
   showChoose(null);
 });
 
-if (!window.vad || !navigator.mediaDevices || !window.AudioWorkletNode || !("speechSynthesis" in window)) { $("cannot").hidden = false; $("choose").classList.add("gone"); }
+// A browser that can't speak can't train: Android's built-in WebView has no speech synthesis, so
+// DuckDuckGo on Android and the browsers inside other apps can't. Three that can are named for the
+// trainee's device; Safari is not on Android.
+if (!window.vad || !navigator.mediaDevices || !window.AudioWorkletNode || !canSpeak) {
+  if (/Android/i.test(navigator.userAgent)) $("browsers").textContent = "Chrome, Edge or Samsung Internet";
+  $("cannot").hidden = false;
+  $("choose").classList.add("gone");
+}
 else if (!token) askForToken();
 else showChoose(null);
-addEventListener("pagehide", () => speechSynthesis.cancel());
+addEventListener("pagehide", () => { if (canSpeak) speechSynthesis.cancel(); });
 </script>
 </body>
 </html>

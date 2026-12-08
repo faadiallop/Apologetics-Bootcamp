@@ -19,7 +19,7 @@ The skill's files are bundled in when the Worker is built (`src/materials.ts`), 
 
 ## The coach's voice
 
-The coach speaks with a voice the trainee's own browser gives, free of charge: nothing is sent to a speech service. The page picks the best one the browser has (`pickVoice` in `public/index.html`): Edge's natural voices first, which Edge has on every system; then an iPhone's or Mac's Premium or Enhanced voices, which the trainee can download under Settings, Accessibility, Spoken Content, Voices; then Chrome's Google voices; then the system's default. The Mac's joke voices are never chosen.
+The coach speaks with a voice the trainee's own browser gives, free of charge: nothing is sent to a speech service. A browser that has no voice to give can't train: Android's WebView has none, so DuckDuckGo on Android and the browsers inside other apps can't. There the page says so, under the bars, and names three browsers that can: Chrome, Edge or Samsung Internet on Android, and Chrome, Edge or Safari elsewhere. The page picks the best one the browser has (`pickVoice` in `public/index.html`): Edge's natural voices first, which Edge has on every system; then an iPhone's or Mac's Premium or Enhanced voices, which the trainee can download under Settings, Accessibility, Spoken Content, Voices; then Chrome's Google voices; then the system's default. The Mac's joke voices are never chosen.
 
 The member of a practice conversation speaks in a voice of his own, so the trainee hears who is speaking without a name or cue said aloud. The coach puts the member's words between `<member>` and `</member>` (`prompts/coach-on-the-site.md`); the page drops the marks and speaks those words with the best voice left once the coach's speaker is set aside, or, on a browser with one voice, with the coach's voice pitched lower. Nothing else reads the marks: the session keeps them as the coach wrote them, and a site round's transcript shows each voice on its own line (`rounds/heard.mjs`).
 
@@ -143,6 +143,7 @@ The Worker's logs are kept by Cloudflare (`observability` in `wrangler.jsonc`). 
 - `cd rounds; node listening.mjs` (the page's listening in a real browser, with stand-ins for its voice detector and the site's hearing: an answer said with pauses is sent whole, one his voice has finished is sent at once, and a piece said while another is being heard is not dropped; free)
 - `cd rounds; node picking-up.mjs` (picking a session up again, in a real browser with a stand-in for the site: a session the site still has is picked up with a resume turn and none of its old words said, and one it no longer has is not spoken from; free)
 - `cd rounds; node sheets.mjs` (the sign-in and group sheets in a real browser at four screen sizes: only one sheet is ever to be seen, and the one that is away shows no edge under it; free)
+- `cd rounds; node no-speech.mjs` (a browser with no speech synthesis, as Android's WebView is, so DuckDuckGo on Android: the page says it can't train and names three browsers that can, clear of the strip DuckDuckGo's address bar cuts off the foot of the page; free)
 - `cd rounds; node voices.mjs` (the voice the coach speaks with, chosen from stand-in voice lists of Edge, Chrome, a Mac, an iPhone and Android; free)
 
 ## Train on it as a trainee would

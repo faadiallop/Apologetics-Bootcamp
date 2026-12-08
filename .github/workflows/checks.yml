@@ -97,6 +97,7 @@ jobs:
       - run: node voices.mjs
       - run: node picking-up.mjs
       - run: node sheets.mjs
+      - run: node no-speech.mjs
 
   tier:
     name: Tier (report only)
