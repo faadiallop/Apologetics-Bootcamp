@@ -91,13 +91,14 @@ jobs:
           cache: npm
           cache-dependency-path: site/rounds/package-lock.json
       - run: npm ci --no-audit --no-fund
-      - run: npx playwright install --with-deps chromium
+      - run: npx playwright install --with-deps chromium webkit
       - run: node listening.mjs
       - run: node speaking.mjs
       - run: node voices.mjs
       - run: node picking-up.mjs
       - run: node sheets.mjs
       - run: node bare-browser.mjs
+      - run: node browsers.mjs
 
   tier:
     name: Tier (report only)
