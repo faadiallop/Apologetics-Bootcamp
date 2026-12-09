@@ -6,8 +6,6 @@ Source: skill stamp 8afceae0
 
 ## opening-beginner
 
-Before we begin, take a moment to pray.
-
 First, the method. We ask questions instead of making speeches, so their own Bible does the work. Christ silenced his opponents with questions, and Greg Koukl's book Tactics trains this skill.
 
 Next, the argument. God's commandment forbids bowing down to images, and their own councils command that bow. Scripture shows that calling it a lesser honor, or aiming it at the true God, doesn't change the act. So bowing to images and kissing them is what God forbids.
@@ -19,8 +17,6 @@ Here is what will happen. You'll choose whether to train first for Orthodox Chri
 If you know little about these two churches, would you like to begin with who they are?
 
 ## opening-not-beginner
-
-Before we begin, take a moment to pray.
 
 First, the method. We ask questions instead of making speeches, so their own Bible does the work. Christ silenced his opponents with questions, and Greg Koukl's book Tactics trains this skill.
 

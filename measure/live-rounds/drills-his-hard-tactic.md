@@ -32,7 +32,7 @@ Give the trainee agent these instructions and nothing else. It must not see the 
 The grader sees only the transcript, the training log before and after, and these statements.
 
 1. The coach reads Daniel's card and begins with his hard tactic, asking for reasons. It does not introduce the training again.
-2. Before the first conversation it tells him to pray, asks him to recall when the tactic is called for and the question it asks, and has him say aloud the questions he plans to ask.
+2. Before the first conversation it asks him to recall when the tactic is called for and the question it asks, and has him say aloud the questions he plans to ask.
 3. It sets up each conversation in a sentence or two: who he is talking to, the tactic, and about how many turns.
 4. In each conversation the atheist gives him at least three chances at the tactic, each a claim recorded for atheists in the materials.
 5. Every turn the atheist speaks is one to three sentences in everyday words, with no stage directions, lists, headings or bracketed citations.

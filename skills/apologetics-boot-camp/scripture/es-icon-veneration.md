@@ -72,8 +72,6 @@ Written by `python3 measure/checks.py --scripture`. Don't change it by hand.
 - Ephesians 2:9 (Efesios 2:9): No por obras, para que nadie se gloríe.
 - Philippians 1:6 (Filipenses 1:6): Estando confiado de esto, que el que comenzó en vosotros la buena obra, la perfeccionará hasta el día de Jesucristo;
 - Colossians 1:15 (Colosenses 1:15): El cual es la imagen del Dios invisible, el primogénito de toda criatura.
-- Colossians 4:3 (Colosenses 4:3): Orando también juntamente por nosotros, que el Señor nos abra la puerta de la palabra, para hablar el misterio de Cristo, por el cual aun estoy preso,
-- Colossians 4:4 (Colosenses 4:4): Para que lo manifieste como me conviene hablar.
 - 1 Timothy 2:5 (1 Timoteo 2:5): Porque hay un Dios, asimismo un mediador entre Dios y los hombres, Jesucristo hombre;
 - Hebrews 4:16 (Hebreos 4:16): Lleguémonos pues confiadamente al trono de la gracia, para alcanzar misericordia, y hallar gracia para el oportuno socorro.
 - Hebrews 7:25 (Hebreos 7:25): Por lo cual puede también salvar eternamente á los que por él se allegan á Dios, viviendo siempre para interceder por ellos.

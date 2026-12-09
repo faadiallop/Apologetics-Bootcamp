@@ -97,8 +97,6 @@ Written by `python3 measure/checks.py --scripture`. Don't change it by hand.
 - Colossians 2:21 (Colosenses 2:21): Tales como, No manejes, ni gustes, ni aun toques,
 - Colossians 2:22 (Colosenses 2:22): (Las cuales cosas son todas para destrucción en el uso mismo), en conformidad á mandamientos y doctrinas de hombres?
 - Colossians 2:23 (Colosenses 2:23): Tales cosas tienen á la verdad cierta reputación de sabiduría en culto voluntario, y humildad, y en duro trato del cuerpo; no en alguna honra para el saciar de la carne.
-- Colossians 4:3 (Colosenses 4:3): Orando también juntamente por nosotros, que el Señor nos abra la puerta de la palabra, para hablar el misterio de Cristo, por el cual aun estoy preso,
-- Colossians 4:4 (Colosenses 4:4): Para que lo manifieste como me conviene hablar.
 - 1 Timothy 4:12 (1 Timoteo 4:12): Ninguno tenga en poco tu juventud; pero sé ejemplo de los fieles en palabra, en conversación, en caridad, en espíritu, en fe, en limpieza.
 - 2 Timothy 3:12 (2 Timoteo 3:12): Y también todos los que quieren vivir píamente en Cristo Jesús, padecerán persecución.
 - Titus 2:13 (Tito 2:13): Esperando aquella esperanza bienaventurada, y la manifestación gloriosa del gran Dios y Salvador nuestro Jesucristo,

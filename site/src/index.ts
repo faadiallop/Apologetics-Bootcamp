@@ -4,8 +4,10 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { makeBridgeModels, makeModels } from "./anthropic";
 import { generateCode, hashCode, openCode, sealCode, same } from "./auth";
-import { newSession, resumeTurn, takeTurn } from "./engine";
-import type { Session } from "./engine";
+import { GROUP_IDS, checkCard, dayIn, freshCard, mergeCard, zoneOf } from "./card";
+import type { GroupId } from "./card";
+import { newSession, resumeTurn, sameDrillTurn, takeTurn } from "./engine";
+import type { Keep, Session } from "./engine";
 import { lengthOf } from "./length";
 import { GROUPS } from "./materials";
 import { nameHashes } from "./names";
@@ -155,11 +157,60 @@ async function spendSoFar(env: Env, user: string, now: Date): Promise<Spend> {
   };
 }
 
-async function newestCard(env: Env, user: string, group: string): Promise<string | null> {
-  const row = await env.DB.prepare("SELECT body FROM cards WHERE user_id = ? AND grp = ? ORDER BY saved_at DESC LIMIT 1")
+/** Fields as kept in the database: a card's JSON, or nothing when it can't be read. */
+const parsed = (text: string | null | undefined): Record<string, unknown> | null => {
+  if (!text) return null;
+  try {
+    const v = JSON.parse(text) as unknown;
+    return v && typeof v === "object" && !Array.isArray(v) ? (v as Record<string, unknown>) : null;
+  } catch {
+    return null;
+  }
+};
+
+/** His newest card for a group: its words, and the newest fields kept for that group (they may come from an earlier card). */
+async function newestCard(env: Env, user: string, group: string): Promise<{ body: string | null; fields: Record<string, unknown> | null }> {
+  const body = await env.DB.prepare("SELECT body FROM cards WHERE user_id = ? AND grp = ? ORDER BY saved_at DESC LIMIT 1")
     .bind(user, group)
     .first<{ body: string }>();
-  return row?.body ?? null;
+  const withFields = await env.DB.prepare(
+    "SELECT fields FROM cards WHERE user_id = ? AND grp = ? AND fields IS NOT NULL ORDER BY saved_at DESC LIMIT 1",
+  )
+    .bind(user, group)
+    .first<{ fields: string }>();
+  return { body: body?.body ?? null, fields: parsed(withFields?.fields) };
+}
+
+/**
+ * His progress in every group, for the page: each group's newest valid fields, when its newest card was
+ * saved, and when he last trained in it. Never the written card.
+ */
+async function listCards(env: Env, user: User): Promise<Response> {
+  const cards = await env.DB.prepare("SELECT grp, fields, saved_at FROM cards WHERE user_id = ? ORDER BY saved_at DESC")
+    .bind(user.id)
+    .all<{ grp: string; fields: string | null; saved_at: number }>();
+  const turns = await env.DB.prepare("SELECT grp, MAX(updated_at) AS last FROM sessions WHERE user_id = ? GROUP BY grp")
+    .bind(user.id)
+    .all<{ grp: string; last: number }>();
+  const groups: Record<string, { fields: Record<string, unknown> | null; saved_at: number | null; last_turn_at: number | null } | null> = {};
+  for (const g of GROUP_IDS) {
+    const rows = cards.results.filter((r) => r.grp === g);
+    const last = turns.results.find((r) => r.grp === g)?.last ?? null;
+    if (!rows.length && last === null) {
+      groups[g] = null;
+      continue;
+    }
+    let fields: Record<string, unknown> | null = null;
+    for (const r of rows) if ((fields = parsed(r.fields))) break;
+    groups[g] = { fields, saved_at: rows[0]?.saved_at ?? null, last_turn_at: last };
+  }
+  return json({ groups });
+}
+
+/** The share of his allowance left, the smaller of the day's and the month's, from 0 to 1. */
+function allowanceLeft(limits: ReturnType<typeof limitsFromEnv>, spend: Spend): number {
+  const left = (used: number, of: number) => (of > 0 ? Math.max(0, 1 - used / of) : 1);
+  return Math.round(Math.min(left(spend.userDay, limits.userDaily), left(spend.userMonth, limits.userMonthly)) * 1000) / 1000;
 }
 
 /** One event of a streamed turn, as a server-sent event. */
@@ -193,18 +244,25 @@ async function sessionStands(env: Env, user: User, url: URL): Promise<Response> 
 }
 
 async function turn(request: Request, env: Env, user: User, ctx: ExecutionContext): Promise<Response> {
-  const body = (await request.json().catch(() => null)) as { session_id?: string; group?: string; text?: string; wait_ms?: unknown; resume?: unknown } | null;
+  const body = (await request.json().catch(() => null)) as
+    | { session_id?: string; group?: string; text?: string; wait_ms?: unknown; resume?: unknown; again?: unknown; tz?: unknown }
+    | null;
   // How long he waited for the coach's first sound on the turn before this one, as the page heard it.
   const previousWait = typeof body?.wait_ms === "number" && body.wait_ms >= 0 && body.wait_ms < 600_000 ? Math.round(body.wait_ms) : undefined;
   let text = (body?.text ?? "").trim();
   // A trainee coming back to a session that stopped says nothing: the coach is told to carry on (resumeTurn).
   const resuming = body?.resume === true && Boolean(body?.session_id);
+  // After a round, he asked on the screen for the same drill again (sameDrillTurn).
+  const again = resuming && body?.again === true;
+  // His own time zone, so "today" and "a later day" are his, not the server's.
+  const zone = zoneOf(body?.tz);
   if (!text && !resuming) return json({ error: "Say something first." }, 400);
   if (text.length > MAX_MESSAGE) return json({ error: `Keep a message under ${MAX_MESSAGE} characters.` }, 400);
   if (await killed(env)) return json({ error: "Training is paused for now.", reason: "paused" }, 503);
   if (noKey(env, request)) return json({ error: NO_KEY, reason: "no key" }, 503);
 
   const now = new Date();
+  const today = dayIn(now, zone);
   let id = body?.session_id;
   let group = body?.group ?? "";
   let session: Session;
@@ -215,15 +273,18 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
     const row = found;
     group = row.grp;
     session = JSON.parse(row.state) as Session;
-    if (resuming) text = resumeTurn(session);
+    const laterDay = dayIn(row.updated_at, zone) !== today;
+    if (again) text = sameDrillTurn(session);
+    else if (resuming) text = resumeTurn(session, laterDay, today);
     // A session picked up again on a later day: the coach dates his card from today, not the day it began.
-    if (day(new Date(row.updated_at)) !== day(now))
-      text += `\n\n[Site note, not said by the trainee: today is ${day(now)}. He has come back to this session after a break.]`;
+    else if (laterDay) text += `\n\n[Site note, not said by the trainee: today is ${today}. He has come back to this session after a break.]`;
   } else {
     if (!GROUPS[group]) return json({ error: "Choose a group first.", groups: Object.keys(GROUPS) }, 400);
     id = crypto.randomUUID();
-    session = newSession(await newestCard(env, user.id, group), day(now));
+    const newest = await newestCard(env, user.id, group);
+    session = newSession(newest.body, today, newest.fields);
   }
+  const sessionId = id;
 
   const limits = limitsFromEnv(env as Record<string, string | undefined>);
   const before = await spendSoFar(env, user.id, now);
@@ -249,6 +310,27 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
   // A page that has gone away is no reason to stop: the turn is still finished and written down.
   const send = (body: unknown) => writer.write(event(body)).catch(() => {});
 
+  // A save is merged onto his newest card for the group and checked whole before it is kept. Fields that
+  // break the schema are not kept (this session's last good ones stay), and the coach is told why.
+  let cardWrite: { body: string; fields: string | null } | null = null;
+  const keep: Keep = async (save) => {
+    const newest = await newestCard(env, user.id, group);
+    const own = await env.DB.prepare("SELECT body, fields FROM cards WHERE session_id = ?")
+      .bind(sessionId)
+      .first<{ body: string; fields: string | null }>();
+    const first = await env.DB.prepare("SELECT MIN(created_at) AS at FROM sessions WHERE user_id = ? AND grp = ?")
+      .bind(user.id, group)
+      .first<{ at: number | null }>();
+    const startedAt = first?.at ? dayIn(first.at, zone) : today;
+    const merged = mergeCard(newest.fields ?? freshCard(group as GroupId, startedAt), save.fields, save.objections);
+    const problems = checkCard(merged);
+    const card = save.card ?? own?.body ?? newest.body ?? "";
+    if (!problems.length) cardWrite = { body: card, fields: JSON.stringify(merged) };
+    else if (save.card) cardWrite = { body: card, fields: own?.fields ?? null };
+    if (problems.length) console.warn(JSON.stringify({ event: "card fields refused", user: user.id, session: sessionId, problems: problems.slice(0, 12) }));
+    return { card, fields: problems.length ? null : merged, problems };
+  };
+
   const work = (async () => {
     let result: Awaited<ReturnType<typeof takeTurn>> | null = null;
     let failure: unknown = null;
@@ -256,7 +338,7 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
       result = await takeTurn(session, text, models, (words) => {
         if (firstWordMs === null && words.trim()) firstWordMs = Date.now() - began;
         void send({ say: words });
-      });
+      }, keep);
     } catch (error) {
       failure = error;
     }
@@ -280,12 +362,13 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
            ON CONFLICT(id) DO UPDATE SET state = ?4, turns = turns + 1, cost_micros = cost_micros + ?5, updated_at = ?6`,
         ).bind(id, user.id, group, JSON.stringify(session), spent, now.getTime()),
       );
-      if (result.card) {
+      const kept = cardWrite as { body: string; fields: string | null } | null;
+      if (kept) {
         writes.push(
           env.DB.prepare(
-            `INSERT INTO cards (session_id, user_id, grp, body, saved_at) VALUES (?1, ?2, ?3, ?4, ?5)
-             ON CONFLICT(session_id) DO UPDATE SET body = ?4, saved_at = ?5`,
-          ).bind(id, user.id, group, result.card, now.getTime()),
+            `INSERT INTO cards (session_id, user_id, grp, body, fields, saved_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6)
+             ON CONFLICT(session_id) DO UPDATE SET body = ?4, fields = ?5, saved_at = ?6`,
+          ).bind(id, user.id, group, kept.body, kept.fields, now.getTime()),
         );
       }
     }
@@ -303,6 +386,8 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
       words: length?.words,
       sentences: length?.sentences,
       round: result?.round,
+      drill: session.drill ?? undefined,
+      card_saved: result?.kept ? (result.kept.problems.length ? "fields refused" : "saved") : undefined,
       cut_off: result?.cutOff,
       calls: used.map((u) => u.role + ":" + u.model),
       thinking: env.COACH_THINKING === "between_tools" ? "between_tools" : "adaptive",
@@ -320,19 +405,22 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
       if (failure instanceof Anthropic.APIError) return { status: 502, error: `The coach could not answer (${failure.status}).` };
       return { status: 500, error: "Something went wrong." };
     }
+    const after = { ...before, userDay: before.userDay + spent, userMonth: before.userMonth + spent };
     return {
       status: 200,
       session_id: id,
       reply: result.reply,
       in_round: session.roundStart !== null,
       round: result.round,
+      // What the latest round drills, as the coach named it (a tactic's id, full_conversation or bridge).
+      drill: session.drill ?? null,
       cost_usd: spent / 1_000_000,
+      // Whether his card was saved in this turn, so the page can show his progress afresh.
+      card_saved: Boolean(cardWrite),
+      // How much of his allowance is left, the smaller of the day's and the month's; none for the owner.
+      allowance_left: user.owner ? null : allowanceLeft(limits, after),
       // Said aloud after the reply, once, when this turn used up most of an allowance.
-      warning: nearing(limits, before, {
-        ...before,
-        userDay: before.userDay + spent,
-        userMonth: before.userMonth + spent,
-      }, user.owner),
+      warning: nearing(limits, before, after, user.owner),
     };
   })()
     .catch((error) => {
@@ -630,6 +718,7 @@ export default {
     if (pathname === "/api/listen" && request.method === "POST") return listen(request, env, user);
     if (pathname === "/api/status" && request.method === "GET") return status(env, user);
     if (pathname === "/api/session" && request.method === "GET") return sessionStands(env, user, new URL(request.url));
+    if (pathname === "/api/cards" && request.method === "GET") return listCards(env, user);
 
     if (pathname.startsWith("/api/admin/")) {
       if (!user.owner) return json({ error: "Only the owner can do that." }, 403);

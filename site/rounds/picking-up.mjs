@@ -88,7 +88,9 @@ for (const sc of scenarios) {
     return route.fulfill(json(404, { error: "Not found." }));
   });
   await page.goto(BASE);
-  await page.click('button[data-group="islam"]');
+  // A group opens its path; the start button there picks the session up.
+  await page.click('[data-group="islam"]');
+  await page.click("#start");
   const body = await Promise.race([sent, new Promise((r) => setTimeout(() => r("TIMEOUT"), 15000))]);
   const spoken = await page.evaluate(() => window.__spoken);
   const oldSaid = spoken.some((t) => /Picking up/.test(t) || t.includes(OLD.last));

@@ -6,8 +6,6 @@ Source: skill stamp 8afceae0
 
 ## opening-beginner
 
-Before we begin, take a moment to pray.
-
 First, the method. We ask questions instead of making speeches, so their own Bible does the work. Christ silenced his opponents with questions, and Greg Koukl's book Tactics trains this skill.
 
 Next, the argument. Jesus says no one has life unless they eat his flesh and drink his blood. He told all his disciples to eat and drink. Yet the Watchtower tells almost every Jehovah's Witness not to. So it keeps millions from what Christ says they need for life.
@@ -19,8 +17,6 @@ Here is what will happen. First come short lessons. Then come practice conversat
 Would you like to begin with some background on who Jehovah's Witnesses are?
 
 ## opening-not-beginner
-
-Before we begin, take a moment to pray.
 
 First, the method. We ask questions instead of making speeches, so their own Bible does the work. Christ silenced his opponents with questions, and Greg Koukl's book Tactics trains this skill.
 

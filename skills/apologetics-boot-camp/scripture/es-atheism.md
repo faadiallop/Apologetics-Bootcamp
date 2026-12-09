@@ -99,8 +99,6 @@ Written by `python3 measure/checks.py --scripture`. Don't change it by hand.
 - Colossians 1:16 (Colosenses 1:16): Porque por él fueron criadas todas las cosas que están en los cielos, y que están en la tierra, visibles é invisibles; sean tronos, sean dominios, sean principados, sean potestades; todo fué criado por él y para él.
 - Colossians 1:17 (Colosenses 1:17): Y él es antes de todas las cosas, y por él todas las cosas subsisten:
 - Colossians 3:10 (Colosenses 3:10): Y revestídoos del nuevo, el cual por el conocimiento es renovado conforme á la imagen del que lo crió;
-- Colossians 4:3 (Colosenses 4:3): Orando también juntamente por nosotros, que el Señor nos abra la puerta de la palabra, para hablar el misterio de Cristo, por el cual aun estoy preso,
-- Colossians 4:4 (Colosenses 4:4): Para que lo manifieste como me conviene hablar.
 - 2 Timothy 1:12 (2 Timoteo 1:12): Por lo cual asimismo padezco esto: mas no me avergüenzo; porque yo sé á quien he creído, y estoy cierto que es poderoso para guardar mi depósito para aquel día.
 - 2 Timothy 2:13 (2 Timoteo 2:13): Si fuéremos infieles, él permanece fiel: no se puede negar á sí mismo.
 - Titus 1:2 (Tito 1:2): Para la esperanza de la vida eterna, la cual Dios, que no puede mentir, prometió antes de los tiempos de los siglos,

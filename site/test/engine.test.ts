@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type Anthropic from "@anthropic-ai/sdk";
 import { COACH_MAX_TOKENS, TOOLS, askAgain, coachRequest, unheard } from "../src/anthropic";
-import { NOT_SAVED, REFUSED, SAVED, newSession, resumeTurn, takeTurn } from "../src/engine";
+import { INVALID, NOT_SAVED, REFUSED, SAVED, newSession, resumeTurn, sameDrillTurn, takeTurn } from "../src/engine";
 import type { CoachReply, Models } from "../src/engine";
 import { costMicros } from "../src/pricing";
 import { coachMessages } from "../src/round";
@@ -49,7 +49,7 @@ describe("a session", () => {
       { text: "You're at Hamza's stall. About five turns. The Bible was changed.", roundStarted: true },
       { text: "Everyone knows that." },
       { text: "Time out. Ask for his reasons. Back to Hamza." },
-      { text: "Go in peace. Time out. Coach here. Two of three: not a pass yet.", roundEnded: "goal met", card: "Boot camp log" },
+      { text: "Go in peace. Time out. Coach here. Two of three: not a pass yet.", roundEnded: "goal met", save: { card: "Boot camp log", fields: {} } },
     ]);
     for (const line of ["Ready.", "How do you know it was changed?", "No it wasn't.", "Thanks for your time."])
       await takeTurn(session, line, models);
@@ -104,7 +104,7 @@ describe("a session", () => {
     const session = newSession("An old card.", "2026-11-27");
     const { models, calls } = fake([
       { text: "A round. Hello.", roundStarted: true },
-      { text: "Coach here. A pass.", roundEnded: "goal met", card: "A new card." },
+      { text: "Coach here. A pass.", roundEnded: "goal met", save: { card: "A new card.", fields: {} } },
       { text: "Next drill." },
       { text: "Fine." },
     ]);
@@ -117,7 +117,7 @@ describe("a card the coach saves", () => {
   it("is kept, and is given back to him with the trainee's next line", async () => {
     const session = newSession("The card the session began with.", "2026-11-27");
     const { models, calls } = fake([
-      { text: "Coach here. That's a pass, the first of two in a row.", card: "Passed: 1 of 2 in a row." },
+      { text: "Coach here. That's a pass, the first of two in a row.", save: { card: "Passed: 1 of 2 in a row.", fields: {} } },
       { text: "Same drill again." },
       { text: "Go on." },
     ]);
@@ -126,7 +126,7 @@ describe("a card the coach saves", () => {
     await takeTurn(session, "What's next?", models);
     const told = calls[1].at(-1)!.content;
     expect(told).toContain("What's next?");
-    expect(told).toContain(SAVED("Passed: 1 of 2 in a row."));
+    expect(told).toContain(SAVED("Passed: 1 of 2 in a row.", {}));
     // Once, with the next line; not again with every line after.
     await takeTurn(session, "Ready.", models);
     expect(calls[2].at(-1)!.content).toBe("Ready.");
@@ -136,7 +136,7 @@ describe("a card the coach saves", () => {
     const session = newSession(null, "2026-11-27");
     const { models, calls } = fake([
       { text: "Coach here. A pass. Your card is saved.", cardCutOff: true },
-      { text: "Go on.", card: "Whole." },
+      { text: "Go on.", save: { card: "Whole.", fields: {} } },
     ]);
     const cut = await takeTurn(session, "Thanks.", models);
     expect(cut.card).toBeUndefined();
@@ -196,8 +196,8 @@ describe("what is sent for the coach", () => {
   // The owner's own card ran to about 7,700 tokens; a card cut off part-way is never saved.
   it("leaves room for a long card", () => expect(COACH_MAX_TOKENS).toBeGreaterThanOrEqual(16000));
 
-  it("has three tools, none of which hands the speaking to another voice", () => {
-    expect(TOOLS.map((t) => t.name)).toEqual(["start_round", "end_round", "save_card"]);
+  it("has its tools, none of which hands the speaking to another voice", () => {
+    expect(TOOLS.map((t) => t.name)).toEqual(["start_round", "end_round", "save_card", "save_progress", "save_round", "save_milestones"]);
     expect(JSON.stringify(TOOLS)).not.toMatch(/another voice/i);
   });
 
@@ -293,5 +293,47 @@ describe("coming back to a session that stopped", () => {
     const told = resumeTurn(session);
     expect(session.roundStart).toBeNull();
     expect(told).toMatch(/Start a new one for the same drill/);
+  });
+});
+
+describe("coming back on a later day, and asking for the same drill again", () => {
+  it("has a short spoken review first on a later day, with today's date", () => {
+    const told = resumeTurn(newSession(null, "2026-11-27"), true, "2026-12-09");
+    expect(told).toMatch(/later day; today is 2026-12-09/);
+    expect(told).toMatch(/two or three recall questions, one a turn/);
+    expect(told).not.toMatch(/at most one short sentence/);
+  });
+  it("brings him back in a sentence the same day", () => {
+    expect(resumeTurn(newSession(null, "2026-11-27"), false)).toMatch(/at most one short sentence/);
+  });
+  it("sets up a new round for the drill the coach named, with no review", async () => {
+    const session = newSession(null, "2026-11-27");
+    const { models } = fake([{ text: "Here's Sarah. <member>Hello.</member>", roundStarted: true, drill: "rescues" }]);
+    await takeTurn(session, "Ready.", models);
+    expect(session.drill).toBe("rescues");
+    session.roundStart = 2;
+    const told = sameDrillTurn(session);
+    expect(told).toMatch(/same drill again; set up a new round for the drill rescues/);
+    expect(told).not.toMatch(/recall/);
+    expect(session.roundStart).toBeNull();
+  });
+});
+
+describe("a card whose fields the site could not keep", () => {
+  it("tells the coach once, with the next line, what was wrong", async () => {
+    const session = newSession(null, "2026-11-27");
+    const { models, calls } = fake([
+      { text: "A pass.", save: { fields: { stage: "method" } } },
+      { text: "Go on." },
+    ]);
+    await takeTurn(session, "Thanks.", models, () => {}, async (save) => ({ card: "", fields: null, problems: ["card.next is missing"] }));
+    await takeTurn(session, "What now?", models);
+    const told = calls[1].at(-1)!.content;
+    expect(told).toContain(INVALID(["card.next is missing"], false));
+    expect(told).toMatch(/fields were invalid: card.next is missing\. None of the fields were saved\. Save the card again/);
+  });
+  it("gives back only the fields when the written card did not change", () => {
+    expect(SAVED("Old words.", { stage: "method" }, false)).toMatch(/Its written card is unchanged\.\s+Its fields, as the website now holds them:\n\{"stage":"method"\}$/);
+    expect(SAVED("Old words.", { stage: "method" }, false)).not.toContain("Old words.");
   });
 });

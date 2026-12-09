@@ -35,13 +35,16 @@ CREATE TABLE IF NOT EXISTS sessions (
   updated_at  INTEGER NOT NULL
 );
 
--- The training log: one card for each session, replaced as the session goes on.
+-- The training log: one card for each session, replaced as the session goes on. `body` is the card in
+-- words; `fields` the same card as JSON for the progress screens (src/card.ts), NULL when the coach saved
+-- none or sent fields that failed the check. A database made before `fields` gets it from add-card-fields.sql.
 CREATE TABLE IF NOT EXISTS cards (
   session_id TEXT    PRIMARY KEY,
   user_id    TEXT    NOT NULL,
   grp        TEXT    NOT NULL,
   body       TEXT    NOT NULL,
-  saved_at   INTEGER NOT NULL
+  saved_at   INTEGER NOT NULL,
+  fields     TEXT
 );
 CREATE INDEX IF NOT EXISTS cards_newest ON cards (user_id, grp, saved_at);
 

@@ -6,8 +6,6 @@ Source: skill stamp 8afceae0
 
 ## opening-beginner
 
-Before we begin, take a moment to pray.
-
 First, the method. We ask questions instead of making speeches, so the Muslim's own book does the work. Christ silenced his opponents with questions, and Greg Koukl's book Tactics trains this skill.
 
 Next, the argument. It is called the Islamic Dilemma. The Qur'an says the Torah and the Gospel that Jews and Christians held came from God. Yet it denies what those books teach. So either the Qur'an contradicts itself, or a Muslim must deny what it says.
@@ -19,8 +17,6 @@ Here is what will happen. First come short lessons. Then come practice conversat
 Would you like to begin with some background on who Muslims are?
 
 ## opening-not-beginner
-
-Before we begin, take a moment to pray.
 
 First, the method. We ask questions instead of making speeches, so the Muslim's own book does the work. Christ silenced his opponents with questions, and Greg Koukl's book Tactics trains this skill.
 
