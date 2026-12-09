@@ -112,12 +112,14 @@ async function run() {
   log("Setting up the database");
   await sh([WRANGLER, "d1", "execute", "bootcamp-site", "--config", configFile, "--local", "--persist-to", state, "--file=schema.sql"]);
   const cap = CAP.toFixed(2);
-  const vars = { USER_DAILY_USD: cap, USER_MONTHLY_USD: cap, SITE_DAILY_USD: cap, SITE_MONTHLY_USD: cap, SITE_TIGHTEN_AT_USD: cap, TURNS_PER_MINUTE: "1000" };
+  // The page hears through /api/listen, which the stand-ins answer with his words (fakeSpeech), so the
+  // site's hearing models are never called. Streamed hearing (HEARING = "flux") would bypass them: it
+  // goes over a WebSocket to Workers AI, which needs a Cloudflare sign-in that this round does not have
+  // in CI (from Dec 2, without --local, the copy never started there). So the copy hears the plain way,
+  // and runs wholly local. The listening itself is tested by rounds/listening.mjs.
+  const vars = { USER_DAILY_USD: cap, USER_MONTHLY_USD: cap, SITE_DAILY_USD: cap, SITE_MONTHLY_USD: cap, SITE_TIGHTEN_AT_USD: cap, TURNS_PER_MINUTE: "1000", HEARING: "whisper" };
   if (THINKING) vars.COACH_THINKING = THINKING;
-  // No --local here: with it, Wrangler keeps the Workers AI binding from reaching Cloudflare, and the
-  // streamed hearing (HEARING = "flux") fails at once with "Binding AI needs to be run remotely". The
-  // database is local either way.
-  server = startServer([WRANGLER, "dev", "--ip", "127.0.0.1", "--port", String(PORT), "--persist-to", state,
+  server = startServer([WRANGLER, "dev", "--local", "--ip", "127.0.0.1", "--port", String(PORT), "--persist-to", state,
     "--config", configFile, "--var", ...Object.entries(vars).map(([k, v]) => `${k}:${v}`)]);
   log("Starting the site");
   await waitFor(async () => (await fetch(BASE + "/").catch(() => null))?.ok, 120_000, "the local site to start");
