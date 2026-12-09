@@ -207,6 +207,22 @@ async function listCards(env: Env, user: User): Promise<Response> {
   return json({ groups });
 }
 
+/**
+ * Start a group again, at his own asking: his cards for it are removed, and his sessions in it with what
+ * was said in them, so the site knows him there as one who never trained. Both go or neither. What those
+ * sessions cost stays in `usage`, so no allowance comes back. His other groups, and other people's
+ * progress, are not touched. Asked twice, it does nothing the second time.
+ */
+async function resetGroup(env: Env, user: User, group: string): Promise<Response> {
+  if (!(GROUP_IDS as readonly string[]).includes(group)) return json({ error: "That group was not found." }, 404);
+  const [cards, sessions] = await env.DB.batch([
+    env.DB.prepare("DELETE FROM cards WHERE user_id = ? AND grp = ?").bind(user.id, group),
+    env.DB.prepare("DELETE FROM sessions WHERE user_id = ? AND grp = ?").bind(user.id, group),
+  ]);
+  console.log(JSON.stringify({ event: "progress reset", user: user.id, group, cards: cards?.meta.changes ?? 0, sessions: sessions?.meta.changes ?? 0 }));
+  return new Response(null, { status: 204 });
+}
+
 /** The share of his allowance left, the smaller of the day's and the month's, from 0 to 1. */
 function allowanceLeft(limits: ReturnType<typeof limitsFromEnv>, spend: Spend): number {
   const left = (used: number, of: number) => (of > 0 ? Math.max(0, 1 - used / of) : 1);
@@ -719,6 +735,7 @@ export default {
     if (pathname === "/api/status" && request.method === "GET") return status(env, user);
     if (pathname === "/api/session" && request.method === "GET") return sessionStands(env, user, new URL(request.url));
     if (pathname === "/api/cards" && request.method === "GET") return listCards(env, user);
+    if (pathname.startsWith("/api/cards/") && request.method === "DELETE") return resetGroup(env, user, pathname.slice("/api/cards/".length));
 
     if (pathname.startsWith("/api/admin/")) {
       if (!user.owner) return json({ error: "Only the owner can do that." }, 403);

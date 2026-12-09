@@ -60,6 +60,8 @@
   .btn.inverse { background: #fff; color: var(--ink); }
   .btn.inverse:active { background: rgba(255,255,255,.85); }
   .btn.inverse:focus-visible { outline-color: #fff; }
+  .btn.danger { background: var(--danger); color: #fff; }
+  .btn.danger:hover, .btn.danger:active { background: #8F1C13; }
   .btn.wide { width: 100%; }
   @media (max-width: 599px) { .btn.primary.wide { min-height: 56px; } }
   .btn[aria-disabled="true"] { background: var(--off); color: var(--ink); box-shadow: none; cursor: not-allowed; transform: none; }
@@ -113,10 +115,10 @@
   .centred .column { max-width: 440px; gap: 20px; }
   #signin { padding: 20px; display: flex; flex-direction: column; gap: 12px; }
   #signin label { font: 600 14px/1.3 var(--sans); }
-  #token { height: 52px; width: 100%; border: 1.5px solid rgba(10,22,40,.2); border-radius: 14px; background: #fff; padding: 0 16px;
+  #token, #confirm-word { height: 52px; width: 100%; border: 1.5px solid rgba(10,22,40,.2); border-radius: 14px; background: #fff; padding: 0 16px;
     font: 500 16px/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--ink); }
-  #token:focus-visible { outline: 0; border-color: var(--ink); box-shadow: 0 0 0 4px rgba(31,95,209,.2); }
-  #token[aria-invalid="true"] { border-color: var(--danger); }
+  #token:focus-visible, #confirm-word:focus-visible { outline: 0; border-color: var(--ink); box-shadow: 0 0 0 4px rgba(31,95,209,.2); }
+  #token[aria-invalid="true"], #confirm-word[aria-invalid="true"] { border-color: var(--danger); }
   #refusal { color: var(--danger); font-size: 14px; font-weight: 600; }
   #signin > button { margin-top: 4px; }
   #notice { border-radius: 14px; background: var(--s1); }
@@ -168,6 +170,24 @@
   .dots i.on { background: var(--accent); }
   .next { padding: 12px 14px; border-radius: 14px; background: rgba(255,255,255,.55); font-size: 14px; }
   .next b { display: block; margin-bottom: 2px; }
+
+  /* Starting a group again: the link under a group's path, and the screen that asks him to type RESET. */
+  .reset-link { align-self: center; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: var(--ink); font: 600 14px/1 var(--sans); text-decoration: underline; }
+  .confirm { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; }
+  .confirm .column { flex: 1; }
+  .confirm form { flex: 1; display: flex; flex-direction: column; gap: 16px; }
+  .confirm .ask { padding: 20px; display: flex; flex-direction: column; gap: 12px; }
+  .confirm h1 { font-size: 24px; line-height: 1.2; }
+  .confirm .no-undo { display: flex; align-items: center; gap: 6px; color: var(--danger); font-weight: 600; }
+  .confirm .field { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
+  .confirm label { font: 600 14px/1.3 var(--sans); }
+  #confirm-word { border-color: var(--muted); }
+  #confirm-status { min-height: 20px; font-size: 14px; font-weight: 600; }
+  #confirm-status .wrong { color: var(--danger); }
+  #confirm-status .right { display: inline-flex; align-items: center; gap: 6px; }
+  .confirm .foot { margin-top: auto; display: flex; flex-direction: column; gap: 12px; }
+  #do-reset { min-height: 56px; }
+  #do-reset:not([aria-disabled="true"]) .icon { display: none; }
 
   /* Tactic board (M2) */
   .seg { display: flex; gap: 3px; padding: 3px; border-radius: 12px; background: rgba(255,255,255,.4); }
@@ -302,6 +322,13 @@
     table.board td { padding: 12px 16px; border-top: 1px solid var(--line); }
     table.board tr.hard td { background: rgba(255,244,232,.85); }
     .column.wide { max-width: 1320px; }
+    .detail .reset-link { align-self: flex-start; }
+    .confirm .column { max-width: 440px; justify-content: center; gap: 20px; }
+    .confirm form { flex: none; gap: 20px; }
+    .confirm h1 { font-size: 30px; line-height: 1.1; }
+    .confirm .foot { margin-top: 0; flex-direction: row; flex-wrap: wrap; gap: 10px; }
+    .confirm .foot .btn { flex: 1 1 160px; min-height: 52px; padding: 0 16px; }
+    .confirm .foot #do-reset { flex: 1.4 1 180px; min-height: 52px; }
     #live .live-top { padding: 16px 32px; border-bottom: 1px solid rgba(255,255,255,.45); }
   }
   @media (max-width: 1023px) { .topbar { display: none; } .desk-only { display: none !important; } }
@@ -326,6 +353,8 @@
   <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
   <symbol id="i-chart" viewBox="0 0 24 24"><path d="M5 20V12M12 20V5M19 20v-9"/></symbol>
   <symbol id="i-out" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1h5"/></symbol>
+  <symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></symbol>
+  <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 3l9.5 17h-19z"/><path d="M12 10v4"/><path d="M12 17.2v.1"/></symbol>
   <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"/></symbol>
 </svg>
 
@@ -382,7 +411,7 @@
   </div>
 </div>
 
-<!-- Your path, the tactic board, the milestones, after the round and the scores on their way. -->
+<!-- Your path, the tactic board, the milestones, after the round, the scores on their way, and starting a group again. -->
 <main id="page" class="view" hidden></main>
 
 <!-- Live training. -->
@@ -1050,6 +1079,10 @@ const ui = {
   filter: "all",      // the tactic board's filter
   micHelp: false,     // whether the microphone's steps are shown
   special: null,      // "saving" while the scores are on their way
+  typed: "",          // what he has typed to confirm a reset
+  asked: false,       // he pressed Reset before the word matched
+  resetError: "",     // why a reset did not go through
+  reset: null,        // the group he has just reset, until he moves on
 };
 let training = false;  // the live screen is up
 let scoresRun = 0;
@@ -1386,8 +1419,9 @@ function renderDetail(g) {
       <div><p class="mono">${esc(stageLine)}</p><h2 style="font:700 30px/1.1 var(--sans);margin-top:4px">${NAME[g]}</h2></div>
       <div style="min-width:260px">${startButton(g, START_LABEL[kind])}</div>
     </div>
+    ${resetDone(g)}
     <div class="stage-strip">${strip}</div>
-    <div class="cols"><div>${main}</div><div>${next}${stones}</div></div>
+    <div class="cols"><div>${main}</div><div>${next}${stones}${resetLink(g)}</div></div>
     <blockquote>“Everyone who is fully trained will be like his teacher.” Luke 6:40</blockquote>`;
 }
 function milestoneSummary(g, f) {
@@ -1412,9 +1446,10 @@ function renderPath(g) {
       <h1 tabindex="-1">Your path</h1>
       <div class="head-row"><p class="mono">${esc(stageLine)}</p>${f ? `<a class="link" href="#milestones/${g}" style="color:var(--ink)">Milestones${icon("next", "s16")}</a>` : ""}</div>
     </div>
+    ${resetDone(g)}
     ${kind === "old" ? `<div class="banner">${icon("info")}<div>Your progress appears after your next round.</div></div>` : ""}
     ${stagePath(g, f)}
-    <div style="margin-top:auto;display:flex;flex-direction:column;gap:12px">${nextCard(g)}${startButton(g, START_LABEL[kind])}</div>
+    <div style="margin-top:auto;display:flex;flex-direction:column;gap:12px">${nextCard(g)}${startButton(g, START_LABEL[kind])}${resetLink(g)}</div>
   </div>`;
 }
 
@@ -1520,6 +1555,90 @@ function renderSaving(g) {
   </div>`;
 }
 
+/* ---------- starting a group again ---------- */
+// A link under a group's path opens a screen that asks him to type RESET, so progress is never erased
+// by a stray tap. The site then forgets the group (DELETE /api/cards/<group>): its cards and its
+// sessions. He lands on the group's path, now not started, with a notice. His other groups stay as they are.
+const RESET_WORD = "RESET";
+// Offered only where the site holds something for the group.
+const resetLink = (g) => (info(g) ? `<a class="reset-link" href="#reset/${g}">${icon("reset", "s16")}Reset this group's progress</a>` : "");
+const resetDone = (g) => (ui.reset === g ? `<div class="banner">${icon("check")}<div><b>Progress reset</b>This group is back at the start. Your other groups have not changed.</div></div>` : "");
+function typedWord() {
+  const clean = ui.typed.trim().toUpperCase();
+  // Wrong as soon as it can no longer become the word, or when he presses Reset without it.
+  return { match: clean === RESET_WORD, wrong: clean !== RESET_WORD && (ui.asked || (clean.length > 0 && !RESET_WORD.startsWith(clean))) };
+}
+function renderReset(g) {
+  const a = allowance();
+  const keep = `<a class="btn secondary wide" href="#path/${g}">Keep my progress</a>`;
+  const reset = `<button id="do-reset" class="btn wide" type="submit" aria-disabled="true" aria-describedby="confirm-status">${icon("lock")}<span>Reset this group</span></button>`;
+  return `<div class="confirm">
+    <header class="topbar"><span class="eyebrow">Apologetics Boot Camp</span><span class="mono">${a ? esc(allowText(a)) : ""}</span></header>
+    <div class="column">
+      <div class="head-row"><a class="back" href="#path/${g}">${icon("back")}${desktop.matches ? "Boot camp" : "Your path"}</a><span style="font-weight:600">${NAME[g]}</span></div>
+      <form id="reset-form" data-group="${g}" novalidate>
+        <div class="surface2 ask">
+          <h1 tabindex="-1">Reset your ${NAME[g]} progress?</h1>
+          <p class="muted">Your stage, tactic counts and saved rounds for this group will be erased, and you will start it again from Stage 1.</p>
+          <p class="muted">Your other groups will not change.</p>
+          <p class="no-undo">${icon("warn", "s18")}This cannot be undone.</p>
+          <div class="field">
+            <label for="confirm-word">Type RESET to confirm</label>
+            <input id="confirm-word" type="text" value="${esc(ui.typed)}" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" aria-describedby="confirm-status">
+            <div id="confirm-status" aria-live="polite"></div>
+          </div>
+        </div>
+        <div class="foot">${desktop.matches ? keep + reset : reset + keep}</div>
+      </form>
+    </div>
+  </div>`;
+}
+// The screen as it stands with what he has typed: what it says under the box, and whether Reset is open.
+function showTyped() {
+  const input = $("confirm-word"), button = $("do-reset"), status = $("confirm-status");
+  if (!input || !button || !status) return;
+  const { match, wrong } = typedWord();
+  const says = ui.resetError ? `<span class="wrong">${esc(ui.resetError)}</span>`
+    : wrong ? `<span class="wrong">That doesn't match. Type the word RESET.</span>`
+    : match ? `<span class="right">${icon("check", "s16")}Matches. You can reset now.</span>` : "";
+  if (status.innerHTML !== says) status.innerHTML = says;
+  if (wrong) input.setAttribute("aria-invalid", "true"); else input.removeAttribute("aria-invalid");
+  button.setAttribute("aria-disabled", String(!match));
+  button.classList.toggle("danger", match);
+  if (resetting) button.setAttribute("aria-busy", "true"); else button.removeAttribute("aria-busy");
+}
+function showReset(g, focus) {
+  // Drawn again while he types (his progress or allowance arrived): the box keeps the caret.
+  const typing = !focus && document.activeElement?.id === "confirm-word";
+  showPage(renderReset(g), focus);
+  showTyped();
+  if (typing) $("confirm-word").focus();
+}
+let resetting = false;
+async function resetGroup(g) {
+  if (resetting || !NAME[g]) return;
+  if (!typedWord().match) { ui.asked = true; showTyped(); $("confirm-word")?.focus(); return; }
+  resetting = true;
+  ui.resetError = "";
+  showTyped();
+  const res = await fetch("/api/cards/" + g, { method: "DELETE", headers: auth() }).catch(() => null);
+  resetting = false;
+  if (res && res.status === 401) return askForToken(REVOKED);
+  if (!res || !res.ok) {
+    ui.resetError = res ? "The reset didn't go through. Wait a moment, then try again." : "The site could not be reached. Check your connection, then try again.";
+    return showTyped();
+  }
+  // The group is forgotten here as on the site: the session kept on this device, and its card.
+  dropSession(g);
+  if (ui.cards) ui.cards[g] = null;
+  ui.reset = g;
+  announce("Progress reset. This group is back at the start.");
+  // The path takes this screen's place, so Back never returns to a reset already done.
+  if (location.hash === `#reset/${g}`) location.replace(`#path/${g}`);
+  else render();
+  loadCards();
+}
+
 /* ---------- moving between screens ---------- */
 const VIEWS = ["cannot-view", "signin-view", "choose", "page", "live"];
 function showView(id) {
@@ -1542,6 +1661,11 @@ function render(focus = false) {
   if (name === "tactics" && g) return showPage(renderTactics(g), focus);
   if (name === "milestones" && g) return showPage(renderMilestones(g), focus);
   if (name === "round" && g) return showPage(renderRound(g), focus);
+  if (name === "reset" && g) {
+    // Nothing to reset (never begun, or reset already): the group's path takes this screen's place.
+    if (ui.cards && !info(g)) return void location.replace(`#path/${g}`);
+    return showReset(g, focus);
+  }
   renderHome();
   showView("choose");
   if (focus) scrollTo(0, 0);
@@ -1552,7 +1676,13 @@ function go(hash) {
   else location.hash = hash;
 }
 const goHome = (g) => go(desktop.matches && g ? `#path/${g}` : "#home");
-addEventListener("hashchange", () => { ui.special = null; scoresRun++; render(true); });
+addEventListener("hashchange", () => {
+  ui.special = null; scoresRun++;
+  // What he typed to confirm a reset, and the notice of one done, last only until he moves on.
+  ui.typed = ""; ui.asked = false; ui.resetError = "";
+  if (ui.reset && location.hash !== `#path/${ui.reset}`) ui.reset = null;
+  render(true);
+});
 desktop.addEventListener("change", () => (training ? renderLive() : render()));
 
 /* ---------- the live screen ---------- */
@@ -1910,6 +2040,7 @@ async function begin(g, opts = {}) {
   group = g;
   const mine = ++run;
   ui.special = null;
+  ui.reset = null;
   let kept = keptSession(g);
   // Asked now, while the coach shows that he is thinking.
   const stands = kept ? stillKept(kept.id) : null;
@@ -2011,6 +2142,18 @@ document.addEventListener("click", (e) => {
   if (act === "retry-cards") { ui.cardsFailed = false; ui.cards = null; render(); loadCards(); }
   if (act === "filter") { ui.filter = el.dataset.filter; render(); document.querySelector(`[data-filter="${ui.filter}"]`)?.focus(); }
   if (act === "mic-help") { ui.micHelp = !ui.micHelp; render(); document.querySelector('[data-act="mic-help"]')?.focus(); }
+});
+
+// Confirming a reset: each letter he types, and Reset (or Enter).
+document.addEventListener("input", (e) => {
+  if (e.target.id !== "confirm-word") return;
+  ui.typed = e.target.value; ui.asked = false; ui.resetError = "";
+  showTyped();
+});
+document.addEventListener("submit", (e) => {
+  if (e.target.id !== "reset-form") return;
+  e.preventDefault();
+  resetGroup(e.target.dataset.group);
 });
 
 $("signin").addEventListener("submit", async (e) => {
