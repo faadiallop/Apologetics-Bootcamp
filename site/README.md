@@ -82,6 +82,8 @@ The trainee sees his progress for each group: home lists the groups with each on
 
 All of it comes from his card. Beside the written card, the coach saves its fields (`src/card.ts`): his stage, each lesson's and tactic's passes, his hard tactics, where he stopped, the last round's scores, the milestones and the rest. Each save sends only the part that changed; the site merges it into the group's newest fields (tactics and lessons by id), checks the whole against the schema, and keeps it in the card's `fields` column. Fields that fail the check are not kept, and the coach is told what was wrong and to save them again. A group's first save merges onto a fresh card for that group, so it need send only what it knows. `GET /api/cards` gives the page each group's newest fields, when its card was saved, and when he last trained in it; never the written card.
 
+**Starting a group again.** A group he has begun has a link under its path, "Reset this group's progress". It opens a screen that says what will be erased and asks him to type RESET; only then does the Reset button open. The page then asks the site to forget the group (`DELETE /api/cards/<group>`): his cards for it and his sessions in it are removed, with what was said in them, and the page drops the session it kept for that group on his device. He lands on the group's path, now not started, and his next session there begins as a first one. His other groups are not touched. What those sessions cost stays in the usage record, so no allowance comes back. It cannot be undone, and the owner's page no longer lists those sessions. The screens are the design canvas "Reset progress button mockups" (https://claude.ai/artifact/FrkZqoRpqhoMNP54Qkp9Xn).
+
 The tools are strict, so the API holds the coach to the schema, except `save_milestones`: the API compiles all of a request's strict tools into one grammar, and with all three field tools strict it was refused as too large (Dec 9, 2026). The site checks every save the same way regardless. `test/card.test.ts` keeps the tools within the API's limits; making another tool strict needs a call to the API first.
 
 A database made before the fields needs the column once: `wrangler.cmd d1 execute bootcamp-site --remote --file=add-card-fields.sql`. The live database has it since Dec 9, 2026.
@@ -144,7 +146,7 @@ Set the value to `'0'` to resume.
 
 ## What is kept, and for how long
 
-A trainee's card is kept, since it is how the coach remembers his progress. What was said in a session is removed 14 days after the session was last used (`KEEP_CONVERSATIONS_DAYS` in `wrangler.jsonc`), by a job that runs once a day. The session's group, number of turns and cost stay on record.
+A trainee's card is kept, since it is how the coach remembers his progress. What was said in a session is removed 14 days after the session was last used (`KEEP_CONVERSATIONS_DAYS` in `wrangler.jsonc`), by a job that runs once a day. The session's group, number of turns and cost stay on record. A trainee who starts a group again removes its cards and sessions himself, at once ("His progress" above); what they cost stays in the usage record.
 
 ## Server logs
 
@@ -153,12 +155,12 @@ The Worker's logs are kept by Cloudflare (`observability` in `wrangler.jsonc`). 
 ## Check a change
 
 - `npm.cmd run typecheck`
-- `npm.cmd test` (limits, prices, invite codes, what is sent for the coach and what is kept of a turn; no model is called)
+- `npm.cmd test` (limits, prices, invite codes, what is sent for the coach, what is kept of a turn, and what starting a group again removes; no model is called)
 - `npm.cmd run check-bundle` (builds the Worker without deploying it)
 - `cd rounds; node speaking.mjs` (the page's speaking of a streamed reply in a real browser, with a stand-in for its voice: the first sentence is spoken while the rest is arriving, and a reply cut short or broken off ends rightly; free)
 - `cd rounds; node listening.mjs` (the page's listening in a real browser, with stand-ins for its voice detector and the site's hearing: an answer said with pauses is sent whole, one his voice has finished is sent at once, and a piece said while another is being heard is not dropped; free)
 - `cd rounds; node picking-up.mjs` (picking a session up again, in a real browser with a stand-in for the site: a session the site still has is picked up with a resume turn and none of its old words said, and one it no longer has is not spoken from; free)
-- `cd rounds; node screens.mjs` (the progress screens and the live screen in a real browser, with a stand-in for the site: home at four screen sizes, a group's path, the tactic board, the milestones, the live buttons, the progress panel, a round's scores after End, and a site that is shut; with `SHOTS` set to a folder, it saves a screenshot of each; free)
+- `cd rounds; node screens.mjs` (the progress screens and the live screen in a real browser, with a stand-in for the site: home at four screen sizes, a group's path, the tactic board, the milestones, the live buttons, the progress panel, a round's scores after End, a site that is shut, and starting a group again; with `SHOTS` set to a folder, it saves a screenshot of each; free)
 - `cd rounds; node bare-browser.mjs` (browsers that lack what the page leans on, in a real browser: with no speech synthesis, as in Android's WebView and so DuckDuckGo on Android, the page says it can't train and names three browsers that can, clear of the strip DuckDuckGo's address bar cuts off the foot of the page; with no storage, as in a private window in Falkon, he can still sign in and choose a group; free)
 - `cd rounds; node voices.mjs` (the voice the coach speaks with, chosen from stand-in voice lists of Edge, Chrome, a Mac, an iPhone and Android; free)
 

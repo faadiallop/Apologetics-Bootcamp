@@ -1,7 +1,7 @@
 // The progress tracker's screens, checked in a real browser with a stand-in for the site: signing in,
 // home with each group's progress, a group's path, the tactic board, the milestones, the live screen
-// and its buttons, the progress panel, a round's scores after End, and a site that is shut. Home is
-// also checked at four screen sizes: only one screen is ever shown.
+// and its buttons, the progress panel, a round's scores after End, a site that is shut, and starting a
+// group again (the reset). Home is also checked at four screen sizes: only one screen is ever shown.
 //
 // Free: no model or Worker is used. Run from site/rounds: node screens.mjs
 // With SHOTS set to a folder, a screenshot of each screen checked is saved there, to look at.
@@ -80,12 +80,20 @@ async function open({ width = 1280, height = 800, signedIn = true, status = STAT
   page.on("pageerror", (e) => console.log("  pageerror:", e.message));
   await page.addInitScript(fake(signedIn));
   await page.route(/cdn\.jsdelivr\.net|fonts\.(googleapis|gstatic)\.com/, (route) => route.fulfill({ contentType: "text/css", body: "" }));
-  const site = { cards: cardsOf(), sent: [], turns, heard };
+  const site = { cards: cardsOf(), sent: [], turns, heard, deleted: [], resetFails: false };
   await page.route("**/api/**", (route) => {
     const url = new URL(route.request().url());
     if (url.pathname === "/api/signin") return route.fulfill(json(200, { name: "Sam", owner: false }));
     if (url.pathname === "/api/status") return route.fulfill(json(200, status));
     if (url.pathname === "/api/cards") return route.fulfill(json(200, site.cards));
+    // A reset: the site forgets the group, unless the test has it fail.
+    if (url.pathname.startsWith("/api/cards/") && route.request().method() === "DELETE") {
+      const g = url.pathname.split("/").pop();
+      site.deleted.push(g);
+      if (site.resetFails) return route.fulfill(json(500, { error: "Something went wrong." }));
+      site.cards.groups[g] = null;
+      return route.fulfill({ status: 204 });
+    }
     if (url.pathname === "/api/session") return route.fulfill(json(200, { group: "jehovahs-witnesses" }));
     if (url.pathname === "/api/listen") return route.fulfill(json(200, { text: site.heard.shift() ?? "", complete: true }));
     if (url.pathname === "/api/turn") {
@@ -243,6 +251,109 @@ for (const [name, width, height] of [["a phone", 390, 780], ["a short phone", 39
   const start = [await page.locator("#start").getAttribute("aria-disabled"), await text(page, "#start")];
   check(/Training is paused/.test(banner) && /Your progress is open meanwhile/.test(banner) && locked[0] === "true" && /training is paused/.test(locked[1]) && start[0] === "true",
     "Shut: progress stays open, and only the start buttons lock, saying why", { banner, locked, start });
+  await page.close();
+}
+
+// 7. Starting a group again, on a phone: the link under its path, the word typed to confirm, and the
+// path afterwards.
+{
+  const { page, site } = await open({ width: 390, height: 844 });
+  await page.evaluate(() => localStorage.setItem("sessions", JSON.stringify({ "jehovahs-witnesses": { id: "s1", at: Date.now() }, islam: { id: "s2", at: Date.now() } })));
+  await page.locator('[data-group="jehovahs-witnesses"]').click();
+  await page.locator("h1", { hasText: "Your path" }).waitFor();
+  const offered = await text(page, "#page .reset-link");
+  await page.locator("#page .reset-link").click();
+  await page.locator("h1", { hasText: "Reset your Jehovah's Witnesses progress?" }).waitFor();
+  const asks = await text(page, "#page");
+  const shut = await page.locator("#do-reset").getAttribute("aria-disabled");
+  const order = await page.locator("#page .foot .btn").allInnerTexts();
+  await shot(page, "reset-confirm-phone");
+  // A wrong word is called wrong, and Reset stays shut, even when it is pressed.
+  await page.fill("#confirm-word", "rest");
+  const wrong = [await text(page, "#confirm-status"), await page.locator("#do-reset").getAttribute("aria-disabled"), await page.locator("#confirm-word").getAttribute("aria-invalid")];
+  // (Forced: the test's browser driver won't press a button marked disabled, though a finger can.)
+  await page.click("#do-reset", { force: true });
+  await page.waitForTimeout(150);
+  check(/Reset this group's progress/.test(offered) && /will be erased/.test(asks) && /Your other groups will not change/.test(asks) && /This cannot be undone/.test(asks)
+    && shut === "true" && order.join("|") === "Reset this group|Keep my progress" && /That doesn't match/.test(wrong[0]) && wrong[1] === "true" && wrong[2] === "true" && site.deleted.length === 0,
+    "A group's path offers the reset; it asks for the word RESET, and a wrong word resets nothing", { offered, shut, order, wrong, deleted: site.deleted, asks: asks.slice(0, 300) });
+  await page.locator("a", { hasText: "Keep my progress" }).click();
+  await page.locator("h1", { hasText: "Your path" }).waitFor();
+  const keptPath = await text(page, "#page");
+  check(site.deleted.length === 0 && /Stage 3 of 5/.test(keptPath) && !/Progress reset/.test(keptPath), "Keep my progress goes back to the path and resets nothing", { deleted: site.deleted, keptPath: keptPath.slice(0, 200) });
+  // The word in any letter case opens Reset. A reset the site fails is said to have failed, and nothing is lost.
+  await page.locator("#page .reset-link").click();
+  await page.locator("#confirm-word").waitFor();
+  const emptied = await page.inputValue("#confirm-word");
+  await page.fill("#confirm-word", " reset ");
+  const right = [await text(page, "#confirm-status"), await page.locator("#do-reset").getAttribute("aria-disabled")];
+  await shot(page, "reset-confirm-matched-phone");
+  site.resetFails = true;
+  await page.click("#do-reset");
+  await page.locator("#confirm-status .wrong").waitFor();
+  const failedSays = await text(page, "#confirm-status");
+  check(emptied === "" && /Matches\. You can reset now\./.test(right[0]) && right[1] === "false" && /didn't go through/.test(failedSays) && site.deleted.length === 1
+    && (await page.inputValue("#confirm-word")) === " reset " && (await page.evaluate(() => location.hash)) === "#reset/jehovahs-witnesses",
+    "The word in any letter case opens Reset; a reset the site fails says so, and he can try again", { emptied, right, failedSays, deleted: site.deleted });
+  site.resetFails = false;
+  await page.click("#do-reset");
+  await page.waitForFunction(() => /Progress reset/.test(document.getElementById("page").innerText), null, { timeout: 5000 });
+  await page.waitForFunction(() => document.getElementById("announce").textContent);
+  const after = await text(page, "#page");
+  const kept = await page.evaluate(() => JSON.parse(localStorage.getItem("sessions")));
+  const where = await page.evaluate(() => location.hash);
+  const announced = await text(page, "#announce");
+  await shot(page, "reset-done-phone");
+  check(site.deleted.join() === "jehovahs-witnesses,jehovahs-witnesses" && where === "#path/jehovahs-witnesses" && /Your path\s+Not started/.test(after) && /Your first session/.test(after)
+    && /Start/.test(await text(page, "#start")) && !/Stage 3 of 5/.test(after) && !/Reset this group's progress/.test(after) && !kept["jehovahs-witnesses"] && kept.islam?.id === "s2" && /^Progress reset/.test(announced),
+    "After the reset: the group's path, not started, with the notice; its kept session is dropped, the other group's kept", { deleted: site.deleted, where, kept, announced, after: after.slice(0, 300) });
+  // Back never returns to a reset already done, and the notice lasts only until he moves on.
+  await page.goBack();
+  await page.waitForTimeout(150);
+  await page.goBack();
+  await page.waitForTimeout(300);
+  const back = [await page.evaluate(() => location.hash), await page.locator("#confirm-word").isVisible()];
+  await page.goto(BASE + "#home");
+  await page.locator('#choose:not(.gone) [data-group="jehovahs-witnesses"]').waitFor();
+  const home = [await text(page, '#groups [data-group="jehovahs-witnesses"]'), await text(page, '#groups [data-group="islam"]')];
+  await page.locator('#groups [data-group="jehovahs-witnesses"]').click();
+  await page.locator("h1", { hasText: "Your path" }).waitFor();
+  const later = await text(page, "#page");
+  check(back[0] === "#path/jehovahs-witnesses" && back[1] === false && /Not started/.test(home[0]) && /Active/.test(home[1]) && !/Progress reset/.test(later) && site.deleted.length === 2,
+    "Back never returns to the confirmation, home shows the group not started, and the notice is gone once he moves on", { back, home, later: later.slice(0, 200) });
+  await page.close();
+}
+
+// 8. Starting a group again, on a wide screen: the link beside the group, Enter to confirm, and the
+// group not started beside the list.
+{
+  const { page, site } = await open();
+  await page.locator("#detail .reset-link").click();
+  await page.locator("#confirm-word").waitFor();
+  const backTo = (await text(page, "#page .back")).trim();
+  const order = await page.locator("#page .foot .btn").allInnerTexts();
+  await page.fill("#confirm-word", "RESET");
+  await shot(page, "reset-confirm-wide");
+  await page.press("#confirm-word", "Enter");
+  await page.locator("#choose:not(.gone) #detail .banner").waitFor({ timeout: 5000 });
+  const detail = await text(page, "#detail");
+  const groups = [await text(page, '#groups [data-group="jehovahs-witnesses"]'), await text(page, '#groups [data-group="islam"]')];
+  await shot(page, "reset-done-wide");
+  check(backTo === "Boot camp" && order.join("|") === "Keep my progress|Reset this group" && site.deleted.join() === "jehovahs-witnesses" && /Progress reset/.test(detail)
+    && /Not started\s+Jehovah's Witnesses/.test(detail) && /Your first session/i.test(detail) && !/Reset this group's progress/.test(detail) && /Not started/.test(groups[0]) && /Active/.test(groups[1]),
+    "On a wide screen: Enter confirms, and the group is shown not started beside the list, with the notice", { backTo, order, deleted: site.deleted, groups, detail: detail.slice(0, 300) });
+  // Another group has its own reset and no notice; one never begun has nothing to reset.
+  await page.locator('#groups [data-group="islam"]').click();
+  await page.waitForFunction(() => /Islam/.test(document.querySelector("#detail h2")?.textContent ?? ""));
+  const islam = [await text(page, "#detail"), await page.locator("#detail .reset-link").getAttribute("href")];
+  await page.locator('#groups [data-group="atheism"]').click();
+  await page.waitForFunction(() => /Atheism/.test(document.querySelector("#detail h2")?.textContent ?? ""));
+  const none = await page.locator("#detail .reset-link").count();
+  await page.goto(BASE + "#reset/atheism");
+  await page.waitForFunction(() => location.hash === "#path/atheism", null, { timeout: 5000 }).catch(() => {});
+  const turnedAway = [await page.evaluate(() => location.hash), await page.locator("#confirm-word").isVisible()];
+  check(!/Progress reset/.test(islam[0]) && islam[1] === "#reset/islam" && none === 0 && turnedAway[0] === "#path/atheism" && turnedAway[1] === false && site.deleted.length === 1,
+    "Each group has its own reset, and a group never begun has none, even by its address", { islam: islam[1], none, turnedAway });
   await page.close();
 }
 
