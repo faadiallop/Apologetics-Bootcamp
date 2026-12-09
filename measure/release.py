@@ -130,7 +130,8 @@ def measure_lines(path):
 
 def summary(base, head, measure):
     """The record of a release that went out. Nobody need read it: the copies are brought up to
-    main from it (CLAUDE.md)."""
+    main from it (CLAUDE.md), and the testers' judge takes from the records' times which sessions
+    are new (judge.py)."""
     rows = changes(base, head)
     lines = [
         f"This release moved `main` from `{base[:8]}` to `{head[:8]}`. Trainees hear it from their next session.",

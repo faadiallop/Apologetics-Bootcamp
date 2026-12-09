@@ -19,10 +19,10 @@
 # - Once main has moved, it opens and closes a record of the release: an issue
 #   labelled "release", saying what changed and what the measure found. Nobody
 #   need read it. The copies are brought up to main when it closes (CLAUDE.md).
-# - Then it starts the testers' judge: a workflow in the task queue that reads the
-#   sessions the tester rounds left and files there what holds up. If the judge
-#   cannot be started, the release stands, and the run files an issue in the task
-#   queue saying so, so that no session goes unread unseen.
+# - Then it runs the testers' judge (judge.yml), which reads the sessions the
+#   tester rounds left and files what holds up as issues here, labelled
+#   "by-tester". If the judge fails, the release stands, and the judge files an
+#   issue here saying so, so that no session goes unread unseen.
 # - When anything fails, it files one issue in the task queue saying what happened
 #   and what to do, labelled "proposed": the author's "queued" is the yes that
 #   starts a worker on it (the queue's CLAUDE.md). When the release changes the
@@ -41,8 +41,7 @@
 #   needs Contents read and write, and must be allowed past main's branch rule,
 #   force pushes included, so that it can move main back; it also needs Issues
 #   read and write, and must be installed on faadiallop/task-queue, so that it can
-#   read and file failures there; and Actions read and write, so that it can start
-#   the testers' judge there), and the secrets CLOUDFLARE_API_TOKEN (able to
+#   read and file failures there), and the secrets CLOUDFLARE_API_TOKEN (able to
 #   deploy this one Worker) and CLOUDFLARE_ACCOUNT_ID;
 # - the "measure" environment allowed for main as well, for the full measure.
 name: release
@@ -63,7 +62,7 @@ concurrency:
 permissions:
   contents: read
   issues: write
-  actions: read   # measure.yml asks for it, and a called workflow gets no more than this
+  actions: read   # measure.yml and judge.yml ask for it, and a called workflow gets no more than this
 
 env:
   SITE_URL: https://bootcamp-site.bootcamp-site.workers.dev
@@ -396,60 +395,16 @@ jobs:
   # ---------------------------------------------------------------- judge
 
   # The testers' judge reads the sessions the tester rounds left since the release before, and
-  # files what holds up in the task queue. It is a workflow there (judge.yml), started here once
-  # main has moved for good and the record is kept. It finds the sessions itself, so a release
-  # whose tester rounds did not run costs it nothing. A judge that cannot be started does not
-  # undo the release: this job goes red and files an issue in the task queue. That issue is not
-  # labelled "release", so it holds back no later release.
+  # files what holds up as issues here, labelled "by-tester" (judge.yml). It runs once main has
+  # moved for good and the record is kept. It finds the sessions itself, so a release whose
+  # tester rounds did not run costs it no model call. A judge that fails does not undo the
+  # release: this job goes red, and files an issue here saying so.
   judge:
-    name: Start the testers' judge
-    needs: [look, publish]
+    name: The testers' judge
+    needs: [publish]
     if: ${{ !cancelled() && needs.publish.result == 'success' }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    environment: release   # for the App's key
-    env:
-      SHA: ${{ needs.look.outputs.sha }}
-      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-    steps:
-      - name: Get a token that starts workflows in the task queue
-        id: start
-        uses: actions/create-github-app-token@v1
-        with:
-          app-id: ${{ vars.RELEASE_APP_ID }}
-          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
-          owner: faadiallop
-          repositories: task-queue
-          permission-actions: write
-      - name: Start the judge
-        env:
-          GH_TOKEN: ${{ steps.start.outputs.token }}
-        run: |
-          gh workflow run judge.yml --repo "$QUEUE" -f project="$QUEUE_LABEL"
-          echo "Started the testers' judge in $QUEUE for $QUEUE_LABEL." | tee -a "$GITHUB_STEP_SUMMARY"
-      - name: Get a token that files issues in the task queue
-        id: queue
-        if: failure()
-        uses: actions/create-github-app-token@v1
-        with:
-          app-id: ${{ vars.RELEASE_APP_ID }}
-          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
-          owner: faadiallop
-          repositories: task-queue
-          permission-issues: write
-      - name: Say in the task queue that the judge was not started
-        if: failure()
-        env:
-          GH_TOKEN: ${{ steps.queue.outputs.token }}
-        run: |
-          body="The release that moved \`main\` to \`${SHA:0:8}\` could not start the testers' judge, so the sessions its tester rounds left are unread: $RUN_URL
-
-          To have them read: in the task queue, Actions, judge, Run workflow. If another release has gone out since, give the date of this one in \"since\".
-
-          The job's log says why it was not started. The release App needs the permission Actions (read and write) on the task queue, and the queue needs its \`judge\` workflow. Add \`queued\` to have a worker look into it, or close this once the judge has run."
-          url="$(gh api "repos/$QUEUE/issues" -f title="The testers' judge was not started after release ${SHA:0:8}" \
-            -f body="$body" -f "labels[]=proposed" -f "labels[]=$QUEUE_LABEL" --jq .html_url)"
-          echo "Filed in the task queue: $url" | tee -a "$GITHUB_STEP_SUMMARY"
+    uses: ./.github/workflows/judge.yml
+    secrets: inherit
 
   # ---------------------------------------------------------------- report
 
