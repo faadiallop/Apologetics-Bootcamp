@@ -1,8 +1,8 @@
 # Build step 1 of measure/PLAN.md: run the script checks and the site checks on
-# every pull request and every push to main or next. No secrets are used yet.
-# When secrets are added (the test program, the name hashes), the jobs that use
-# them must run next's copy of the checks in a protected environment (PLAN.md,
-# section 3, "Keeping the checks honest").
+# every pull request and every push to main or next. No secrets are used here:
+# the jobs that need one (the conversation tests, the name hashes) are in
+# measure.yml and privacy.yml, which run next's copy of the checks in a protected
+# environment (PLAN.md, section 3, "Keeping the checks honest").
 name: checks
 
 on:
@@ -126,6 +126,8 @@ jobs:
           for f in gate checks fixed_pieces coverage; do
             git show "$BASE:measure/$f.py" > "$RUNNER_TEMP/gate/$f.py"
           done
+          # names.py is read by gate.py only once the base has it
+          git show "$BASE:measure/names.py" > "$RUNNER_TEMP/gate/names.py" 2>/dev/null || true
           python3 measure/checks.py > /dev/null || true   # fetches the BSB text once
           # Judge only what the pull request adds, not what reached the base after it began.
           from="$(git merge-base "$BASE" "$HEAD")"
