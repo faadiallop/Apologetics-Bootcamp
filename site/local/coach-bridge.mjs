@@ -81,7 +81,7 @@ function runCoach(body, write) {
 
     const systemFile = join(WORK, `system-${run}.md`);
     writeFileSync(systemFile, body.system.join("\n\n") +
-      `\n\nOn this copy of the site the three tools are named ${body.tools.map((t) => PREFIX + t.name).join(", ")}.`);
+      `\n\nOn this copy of the site the tools are named ${body.tools.map((t) => PREFIX + t.name).join(", ")}.`);
     const mcpFile = join(WORK, `mcp-${run}.json`);
     writeFileSync(mcpFile, JSON.stringify({ mcpServers: { coach: {
       command: process.execPath,
