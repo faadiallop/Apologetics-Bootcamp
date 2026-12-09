@@ -20,10 +20,13 @@ import checks
 
 # One fixed copy of a public-domain Reina-Valera 1909, verified by checksum so
 # the text cannot change unnoticed. eBible.org's source files are dated 10 Aug 2015.
+# The checksum covers the books' text files only (see books_sha256): eBible.org
+# regenerates the zip from time to time (30 Oct and 8 Dec 2026), changing only its
+# copyright page and signature, which would otherwise fail the check with no verse changed.
 SOURCE = {
     "name": "Reina-Valera 1909",
     "url": "https://ebible.org/Scriptures/spaRV1909_usfm.zip",
-    "sha256": "56937c2be9ad278aed91370d6a15a98fe976f275d0cbaa6e26910291d949c7a5",
+    "books_sha256": "11c20f99beae4f2d2630f114027de6ecc44c9cd331e682ce885aa8739d01c718",
     "cache": os.path.join(checks.HERE, ".cache", "spaRV1909_usfm.zip"),
 }
 OUT = os.path.join(checks.SKILL, "scripture")
@@ -58,6 +61,15 @@ def clean(line):
     return re.sub(r"([¿¡(«]) ", r"\1", line)
 
 
+def books_sha256(data):
+    """The checksum of the zip's books: each .usfm file's name and bytes, in name order."""
+    h = hashlib.sha256()
+    with zipfile.ZipFile(io.BytesIO(data)) as z:
+        for name in sorted(n for n in z.namelist() if n.endswith(".usfm")):
+            h.update(name.encode() + b"\0" + z.read(name) + b"\0")
+    return h.hexdigest()
+
+
 def load():
     """{book: {"name": Spanish name, chapter: {verse: text}}} for the 66 books."""
     path = SOURCE["cache"]
@@ -71,7 +83,7 @@ def load():
             f.write(data)
     with open(path, "rb") as f:
         data = f.read()
-    if hashlib.sha256(data).hexdigest() != SOURCE["sha256"]:
+    if books_sha256(data) != SOURCE["books_sha256"]:
         raise ValueError(f"the Spanish text at {path} does not match its checksum")
     bible = {}
     with zipfile.ZipFile(io.BytesIO(data)) as z:
