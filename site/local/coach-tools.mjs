@@ -1,4 +1,4 @@
-// The coach's three tools (start_round, end_round, save_card) as an MCP server, for Claude Code to
+// The coach's tools (start_round, end_round and the save tools) as an MCP server, for Claude Code to
 // call when the coach runs on the owner's subscription (local/README.md). Started by Claude Code
 // itself, one per coach turn, from the config local/coach-bridge.mjs writes; it speaks MCP over
 // stdin and stdout, one JSON message per line.
@@ -39,7 +39,7 @@ createInterface({ input: process.stdin }).on("line", async (line) => {
     const card = m.params?.arguments?.card;
     let text = replies[name] ?? "Unknown tool.";
     if (name === "save_card" && !(typeof card === "string" && card.trim())) text = "The card was empty, so nothing was saved.";
-    else if (await spokenYet()) text = name === "save_card" ? "Saved." : "Noted.";
+    else if (await spokenYet()) text = name.startsWith("save_") ? "Saved." : "Noted.";
     return send({ id: m.id, result: { content: [{ type: "text", text }] } });
   }
   if (m.method === "ping") return send({ id: m.id, result: {} });

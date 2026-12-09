@@ -4,6 +4,8 @@ import Anthropic from "@anthropic-ai/sdk";
 import { note } from "./engine";
 import type { CoachReply, Models, Say } from "./engine";
 import { coachSystem } from "./materials";
+import { DRILLS, SAVE_SCHEMAS, SAVE_TOOLS, combineSaves, forTheTool, saveFrom } from "./card";
+import type { SaveTool } from "./card";
 import { COACH_MODEL } from "./pricing";
 import type { Usage } from "./pricing";
 import type { ChatMessage } from "./round";
@@ -24,7 +26,10 @@ export const TOOLS: Anthropic.Tool[] = [
     input_schema: {
       type: "object",
       properties: {
-        drill: { type: "string", description: "The tactic being drilled, or 'full conversation'. A few words." },
+        drill: {
+          enum: [...DRILLS],
+          description: "What the round drills: the tactic's id, full_conversation for a full conversation, or bridge for crossing to Christ.",
+        },
       },
       required: ["drill"],
       additionalProperties: false,
@@ -43,19 +48,31 @@ export const TOOLS: Anthropic.Tool[] = [
       additionalProperties: false,
     },
   },
-  {
-    name: "save_card",
-    description:
-      "Save the trainee's card for this session to his training log, replacing this session's earlier card. " +
-      "Call it after you have said all he is to hear in this turn, since he hears nothing while it is written.",
-    strict: true,
-    input_schema: {
-      type: "object",
-      properties: { card: { type: "string", description: "The whole card, as the skill describes it." } },
-      required: ["card"],
-      additionalProperties: false,
-    },
-  },
+  ...(
+    [
+      [
+        "save_card",
+        "Save the written card for this session to his training log, as the skill describes it, replacing this session's earlier one. " +
+          "Call it whenever the card's words change.",
+      ],
+      [
+        "save_progress",
+        "Save where he stands, for the website's progress screens: his stage, where he is, what is next, his hard tactics, and the tactics and lessons whose entries changed. " +
+          "Call it whenever any of these changes: after each lesson's check, after a round, and when he starts a group (the first save of a group must call it).",
+      ],
+      ["save_round", "Save the round you are coaching, for the website's round screen: its scores and counts, his on-topic score, the passages to review, and new objections met in it. Call it in the turn you coach a round."],
+      ["save_milestones", "Save his milestones, for the website's milestone screen: the three members, the days he reached each milestone, rapid-fire, real conversations, coaching and turn to Christ. Call it whenever any of these changes."],
+    ] as [SaveTool, string][]
+  ).map(([name, what]) => ({
+    name,
+    description: what + " Call it after you have said all he is to hear in this turn, since he hears nothing while it is written.",
+    // The API compiles every strict tool of a request into one grammar, and with all three field tools
+    // strict it was refused as too large (Dec 9, 2026; any two compiled). The milestones change least,
+    // so theirs is the one left loose: the site checks every save against the whole schema anyway
+    // (card.ts), and a save that fails is not kept and the coach is told to send it again.
+    strict: name !== "save_milestones",
+    input_schema: forTheTool(SAVE_SCHEMAS[name]) as Anthropic.Tool["input_schema"],
+  })),
 ];
 
 /**
@@ -145,6 +162,9 @@ export const TOOL_REPLIES = {
   start_round: "Noted." + unheard("Give the setup and the member's first line now, in full."),
   end_round: "Noted." + unheard("Close the conversation and coach it now, in full."),
   save_card: "Saved." + unheard("Say now what he is to hear, and nothing about the card."),
+  save_progress: "Saved." + unheard("Say now what he is to hear, and nothing about the card."),
+  save_round: "Saved." + unheard("Say now what he is to hear, and nothing about the card."),
+  save_milestones: "Saved." + unheard("Say now what he is to hear, and nothing about the card."),
 };
 
 /**
@@ -214,23 +234,25 @@ function coachWith(record: Record, call: CallCoach): Models {
           if (block.type === "text") said.push(block.text);
           if (block.type !== "tool_use") continue;
           if (cutOff) {
-            if (block.name === "save_card") reply.cardCutOff = true;
+            if ((SAVE_TOOLS as string[]).includes(block.name)) reply.cardCutOff = true;
             continue;
           }
-          const input = block.input as { drill?: string; how?: string; card?: string };
+          const input = block.input as { drill?: string; how?: string };
           let content = "Unknown tool.";
           if (block.name === "start_round") {
             reply.roundStarted = true;
             reply.roundEnded = undefined;
+            if (typeof input.drill === "string") reply.drill = input.drill.toLowerCase();
             content = TOOL_REPLIES.start_round;
           } else if (block.name === "end_round") {
             reply.roundEnded = typeof input.how === "string" ? input.how : "other";
             reply.roundStarted = undefined;
             content = TOOL_REPLIES.end_round;
-          } else if (block.name === "save_card") {
-            if (typeof input.card === "string" && input.card.trim()) {
-              reply.card = input.card;
-              content = TOOL_REPLIES.save_card;
+          } else if ((SAVE_TOOLS as string[]).includes(block.name)) {
+            const save = saveFrom(block.name as SaveTool, (block.input ?? {}) as { [key: string]: unknown });
+            if (save) {
+              reply.save = reply.save ? combineSaves(reply.save, save) : save;
+              content = TOOL_REPLIES[block.name as SaveTool];
             } else content = "The card was empty, so nothing was saved.";
           }
           results.push({ type: "tool_result", tool_use_id: block.id, content });

@@ -6,8 +6,6 @@ Source: skill stamp 8afceae0
 
 ## opening-beginner
 
-Before we begin, take a moment to pray.
-
 First, the method. We ask questions instead of making speeches, so what the atheist already uses does the work. Christ silenced his opponents with questions, and Greg Koukl's book Tactics trains this skill.
 
 Next, the argument. It is called Borrowed Ground. To argue against God, the atheist has to use things only God provides: logic that holds everywhere, a mind he can trust, a nature that stays orderly, and right and wrong that truly bind. So he stands on God's ground to deny him.
@@ -19,8 +17,6 @@ Here is what will happen. First come short lessons. Then come practice conversat
 Would you like to begin with some background on who atheists are?
 
 ## opening-not-beginner
-
-Before we begin, take a moment to pray.
 
 First, the method. We ask questions instead of making speeches, so what the atheist already uses does the work. Christ silenced his opponents with questions, and Greg Koukl's book Tactics trains this skill.
 

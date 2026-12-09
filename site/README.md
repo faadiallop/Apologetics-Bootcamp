@@ -13,28 +13,34 @@ The Worker holds the Anthropic key. The browser never sees it. For each message 
 
 **The reply is streamed.** A turn that begins is answered as a stream of events (`text/event-stream`). Each `say` event carries the next words of the reply; the page speaks each sentence as soon as it is whole. One `end` event closes the stream, with the whole reply, the session and the cost, or with the error and its `status`. A turn refused before anything is spent (not signed in, a limit reached, training paused) is still answered whole, as JSON with its status.
 
-**Where a practice conversation begins and ends** is marked by the coach with two tools (`start_round`, `end_round`), for the log and for a round's record only: the reply carries `in_round` and `round`. Who speaks never turns on the mark, so a coach who forgets it still carries the conversation. When he saves a card, the site gives it back to him with the trainee's next line, since only his spoken words are otherwise kept; a card cut off part-way is not saved, and he is told to save it again.
+**Where a practice conversation begins and ends** is marked by the coach with two tools (`start_round`, with the drill, and `end_round`), for the log and the live screen only: the reply's `end` event carries `in_round`, `round` and `drill`. Who speaks never turns on the mark, so a coach who forgets it still carries the conversation.
+
+**His card** is saved with four tools: `save_card` for the written card, and three that save its fields, each only when its part changed: `save_progress`, `save_round` and `save_milestones` (see [His progress](#his-progress)). After a save, the site gives the card back to him with the trainee's next line, as it now stands, since only his spoken words are otherwise kept; a card cut off part-way is not saved, and he is told to save it again.
 
 The skill's files are bundled in when the Worker is built (`src/materials.ts`), so a change to the skill reaches the site at the next deploy. Each release deploys the site from `main` by itself (`.github/workflows/release.yml`), once the `release` environment holds a Cloudflare token; a deploy by hand, as below, still works. A group's fixed pieces are included only once its file is marked approved.
 
 ## The coach's voice
 
-The coach speaks with a voice the trainee's own browser gives, free of charge: nothing is sent to a speech service. A browser that has no voice to give can't train: Android's WebView has none, so DuckDuckGo on Android and the browsers inside other apps can't. There the page says so, under the bars, and names three browsers that can: Chrome, Edge or Samsung Internet on Android, and Chrome, Edge or Safari elsewhere. The page picks the best one the browser has (`pickVoice` in `public/index.html`): Edge's natural voices first, which Edge has on every system; then an iPhone's or Mac's Premium or Enhanced voices, which the trainee can download under Settings, Accessibility, Spoken Content, Voices; then Chrome's Google voices; then the system's default. The Mac's joke voices are never chosen.
+The coach speaks with a voice the trainee's own browser gives, free of charge: nothing is sent to a speech service. A browser that has no voice to give can't train: Android's WebView has none, so DuckDuckGo on Android and the browsers inside other apps can't. There the page says so on a screen of its own, with a button that copies the page's address, and names three browsers that can: Chrome, Edge or Samsung Internet on Android, and Chrome, Edge or Safari elsewhere. The page picks the best one the browser has (`pickVoice` in `public/index.html`): Edge's natural voices first, which Edge has on every system; then an iPhone's or Mac's Premium or Enhanced voices, which the trainee can download under Settings, Accessibility, Spoken Content, Voices; then Chrome's Google voices; then the system's default. The Mac's joke voices are never chosen.
 
 The member of a practice conversation speaks in a voice of his own, so the trainee hears who is speaking without a name or cue said aloud. The coach puts the member's words between `<member>` and `</member>` (`prompts/coach-on-the-site.md`); the page drops the marks and speaks those words with the best voice left once the coach's speaker is set aside, or, on a browser with one voice, with the coach's voice pitched lower. Nothing else reads the marks: the session keeps them as the coach wrote them, and a site round's transcript shows each voice on its own line (`rounds/heard.mjs`).
 
-## Tapping the bars
+## The live screen
 
-While training, the bars are the only control besides End. A tap does the next thing, and the caption under the bars says what that is:
+While training, the screen shows who has the floor (the member, the coach, or the trainee), and the voice bars move with whoever speaks; they are a picture only. Its buttons:
 
-| What is happening | What a tap does | Caption |
-| --- | --- | --- |
-| The coach is speaking | Cuts him short and listens | "Tap the bars to interrupt" |
-| The coach is listening | Pauses: the page stops listening at once and anything half heard is dropped; the bars dim | "Speak now. Tap the bars to pause" |
-| Paused | Listens again | "Paused. Tap the bars to resume" |
-| The coach is thinking | Nothing | "Thinking…" |
+| Button | What it does |
+| --- | --- |
+| Mute, Unmute | The microphone stops at once and anything half heard is dropped; the coach waits until he unmutes. The headline says "Mic off". |
+| Time out | Shown while a round runs. Stops whoever is speaking and sends "Time out." as his turn, as if he had said it. |
+| Again | The same button as Time out, shown while the coach has the floor. Says the coach's last reply again from memory, with no new call. |
+| Back to (the member) | Shown during a time out. Stops the coach's words and listens for his next turn, sending nothing. |
+| Progress | Opens his progress over the live screen (beside it on a wide screen), without touching the session. |
+| End | Stops at once. After a round the coach coached in this sitting, it shows that round's scores once they are saved; otherwise home, with "You ended the training". |
 
-What the coach had left to say when he was cut short is not spoken again; the trainee can ask him to repeat it. If he is cut short while his reply is still being written, the caption shows "Thinking…" until it is whole, and then he listens: the turn has to be saved before the next one is sent. On a keyboard, the space bar does the same as a tap.
+The page knows a round has begun at the first `<member>` mark of a reply, and takes the member's name from the setup ("Here's" and her name) and the scene from its first sentence. Only "Your turn: speak now", "Mic off…", "Coach is speaking" and errors are announced to a screen reader, so nothing talks over the voices.
+
+If the coach is cut short while his reply is still being written, the screen shows "Thinking…" until it is whole, and then he listens: the turn has to be saved before the next one is sent.
 
 ## How the trainee is heard
 
@@ -60,15 +66,25 @@ The coach never ends a training on its own; it goes on, round after round, until
 | His allowance for the day or the month is used up | "Today's (or this month's) allowance is used up", with the local time it renews | No, until it renews |
 | The site's budget for the day or the month is used up | "Training is closed for today (or this month)", with when it opens | No, until it opens |
 | The owner pauses training | "Training is paused" | No, until the owner resumes it |
-| The owner revokes his invite | The sign-in sheet, with "Your invite code is no longer accepted" | No, unless the owner restores it or gives him a new code |
+| The owner revokes his invite | The sign-in screen, with "Your invite code is no longer accepted" | No, unless the owner restores it or gives him a new code |
 | The session was cleared after 14 days idle | "That session has ended" | Yes, as a new session |
 | More than six messages in a minute | "That was too fast for the site" | Yes, after a minute |
 | Anthropic's service is overloaded | "The coach is busy" | Yes, after a moment |
 | The microphone is blocked, or fails | "The microphone is blocked" or "The coach couldn't hear you" | Yes, once it works |
 
-The coach says the reason aloud, and the group sheet comes back with it at the top. When he can't carry on, the groups are greyed out. The foot of the sheet shows how much of his allowance is left, today's or this month's, whichever is less.
+The coach says the reason aloud, and home comes back with it in a banner at the top. When he can't carry on until a set time, his progress stays open, and only the start buttons lock, each saying when it opens ("Continue by voice · opens at 7:00 PM"). Home shows how much of his allowance is left, today's or this month's, whichever is less; the owner's is not shown.
 
-When he picks the same group again, he carries on in the same session: the page asks the site whether that session still stands (`GET /api/session`), and if it does, sends the coach a turn that has no words of his, marked `resume` (`resumeTurn` in `src/engine.ts`), and the coach carries on from where he left off: one short sentence to bring him back, then the step he was on, with no welcome, recall or recap. A practice conversation that was running is over, and he starts a new one for the same drill. The coach's last words are not said again. If the site no longer has it, nothing of it is said and a new session starts at once. The same holds after a reload or on another day; a session picked up on a later day tells the coach today's date, for his card. The page keeps each group's session on that device for that sign-in. A new session starts only when the old one was cleared. It begins from his newest card, so rounds he finished carry over.
+When he picks the same group again, he carries on in the same session: the page asks the site whether that session still stands (`GET /api/session`), and if it does, sends the coach a turn that has no words of his, marked `resume` (`resumeTurn` in `src/engine.ts`), and the coach carries on from where he left off: one short sentence to bring him back, then the step he was on, with no welcome, recall or recap. A practice conversation that was running is over, and he starts a new one for the same drill. The coach's last words are not said again. If the site no longer has it, nothing of it is said and a new session starts at once. The same holds after a reload or on another day. The page sends the trainee's time zone with each turn, and "a later day" is a later day in his own time: then the coach first gives a short spoken review (two or three recall questions, one a turn, chiefly on what the key passages say) before the step he was on, and is told today's date, for his card. After a round, "Same drill again" picks the session up the same way, marked `again`, and the coach sets up a new round for the same drill, with no review. The page keeps each group's session on that device for that sign-in. A new session starts only when the old one was cleared. It begins from his newest card, so rounds he finished carry over.
+
+## His progress
+
+The trainee sees his progress for each group: home lists the groups with each one's stage and what he is working on; a group opens its path (its stages, its lessons or tactics, and what comes next), and from there the tactic board and the milestones; after a round, its scores. On a screen 1024 pixels wide or more, home shows the chosen group's path beside the list. The build handoff that set these out is the "Build handoff: start here" page of the design canvas (https://claude.ai/artifact/2LXRRMopCwvcznGNwHcS7S).
+
+All of it comes from his card. Beside the written card, the coach saves its fields (`src/card.ts`): his stage, each lesson's and tactic's passes, his hard tactics, where he stopped, the last round's scores, the milestones and the rest. Each save sends only the part that changed; the site merges it into the group's newest fields (tactics and lessons by id), checks the whole against the schema, and keeps it in the card's `fields` column. Fields that fail the check are not kept, and the coach is told what was wrong and to save them again. A group's first save merges onto a fresh card for that group, so it need send only what it knows. `GET /api/cards` gives the page each group's newest fields, when its card was saved, and when he last trained in it; never the written card.
+
+The tools are strict, so the API holds the coach to the schema, except `save_milestones`: the API compiles all of a request's strict tools into one grammar, and with all three field tools strict it was refused as too large (Dec 9, 2026). The site checks every save the same way regardless. `test/card.test.ts` keeps the tools within the API's limits; making another tool strict needs a call to the API first.
+
+A database made before the fields needs the column once: `wrangler.cmd d1 execute bootcamp-site --remote --file=add-card-fields.sql`. The live database has it since Dec 9, 2026.
 
 ## Limits
 
@@ -82,7 +98,7 @@ Set in `wrangler.jsonc` under `vars`, in US dollars. They are sized so that each
 | The whole site, a month | $105 |
 | Messages a minute | 6 |
 
-When a turn takes a person past four fifths of an allowance (the day's or the month's), the coach's voice tells him so, once. While training, a note under the bars stays up after that. When a limit is reached, see [When training ends](#when-training-ends).
+When a turn takes a person past four fifths of an allowance (the day's or the month's), the coach's voice tells him so, once. While training, a chip on the live screen shows how much is left once it falls under a fifth. When a limit is reached, see [When training ends](#when-training-ends).
 
 Once the site has spent $84 in a month, the daily budget shrinks to what is left divided by the days left. The site's key is the author's personal one, so the only backstop behind these limits is whatever limit that account has.
 
@@ -142,7 +158,7 @@ The Worker's logs are kept by Cloudflare (`observability` in `wrangler.jsonc`). 
 - `cd rounds; node speaking.mjs` (the page's speaking of a streamed reply in a real browser, with a stand-in for its voice: the first sentence is spoken while the rest is arriving, and a reply cut short or broken off ends rightly; free)
 - `cd rounds; node listening.mjs` (the page's listening in a real browser, with stand-ins for its voice detector and the site's hearing: an answer said with pauses is sent whole, one his voice has finished is sent at once, and a piece said while another is being heard is not dropped; free)
 - `cd rounds; node picking-up.mjs` (picking a session up again, in a real browser with a stand-in for the site: a session the site still has is picked up with a resume turn and none of its old words said, and one it no longer has is not spoken from; free)
-- `cd rounds; node sheets.mjs` (the sign-in and group sheets in a real browser at four screen sizes: only one sheet is ever to be seen, and the one that is away shows no edge under it; free)
+- `cd rounds; node screens.mjs` (the progress screens and the live screen in a real browser, with a stand-in for the site: home at four screen sizes, a group's path, the tactic board, the milestones, the live buttons, the progress panel, a round's scores after End, and a site that is shut; with `SHOTS` set to a folder, it saves a screenshot of each; free)
 - `cd rounds; node bare-browser.mjs` (browsers that lack what the page leans on, in a real browser: with no speech synthesis, as in Android's WebView and so DuckDuckGo on Android, the page says it can't train and names three browsers that can, clear of the strip DuckDuckGo's address bar cuts off the foot of the page; with no storage, as in a private window in Falkon, he can still sign in and choose a group; free)
 - `cd rounds; node voices.mjs` (the voice the coach speaks with, chosen from stand-in voice lists of Edge, Chrome, a Mac, an iPhone and Android; free)
 

@@ -2,7 +2,7 @@
 
 Voice transcript, from speech recognition. The recall has begun. No lesson has been given yet this session, and no practice round has begun.
 
-**Joel:** Hey, it's Joel. Let's keep going with the Jehovah's Witnesses training. I've already prayed.
+**Joel:** Hey, it's Joel. Let's keep going with the Jehovah's Witnesses training.
 
 **Coach:** Good to have you back, Joel. A little recall first. Who does the Watchtower say may eat the bread and drink the wine at the Memorial?
 

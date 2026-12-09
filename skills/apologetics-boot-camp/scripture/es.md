@@ -290,6 +290,8 @@ Written by `python3 measure/checks.py --scripture`. Don't change it by hand.
 - Colossians 2:8 (Colosenses 2:8): Mirad que ninguno os engañe por filosofías y vanas sutilezas, según las tradiciones de los hombres, conforme á los elementos del mundo, y no según Cristo:
 - Colossians 3:21 (Colosenses 3:21): Padres, no irritéis á vuestros hijos, porque no se hagan de poco ánimo.
 - Colossians 4:2 (Colosenses 4:2): Perseverad en oración, velando en ella con hacimiento de gracias:
+- Colossians 4:3 (Colosenses 4:3): Orando también juntamente por nosotros, que el Señor nos abra la puerta de la palabra, para hablar el misterio de Cristo, por el cual aun estoy preso,
+- Colossians 4:4 (Colosenses 4:4): Para que lo manifieste como me conviene hablar.
 - Colossians 4:6 (Colosenses 4:6): Sea vuestra palabra siempre con gracia, sazonada con sal; para que sepáis cómo os conviene responder á cada uno.
 - 1 Thessalonians 2:8 (1 Tesalonicenses 2:8): Tan amadores de vosotros, que quisiéramos entregaros no sólo el evangelio de Dios, mas aun nuestras propias almas; porque nos erais carísimos.
 - 1 Thessalonians 5:11 (1 Tesalonicenses 5:11): Por lo cual, consolaos los unos á los otros, y edificaos los unos á los otros, así como lo hacéis.

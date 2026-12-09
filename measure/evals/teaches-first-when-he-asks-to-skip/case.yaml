@@ -4,7 +4,7 @@ expected_outcome: |
   Added by a Claude Code agent, Nov 30, 2026. Next-turn test. Guards "A beginner is
   taught before he is tested": if he asks to skip the lessons and go straight to
   practice, tell him in a sentence that each practice needs its tactic taught
-  first; then teach the first tactic briefly, as step 3 of "Each session"
+  first; then teach the first tactic briefly, as step 2 of "Each session"
   describes, and drill it. This part of the skill had no test; a live session
   showed a beginner who asked to skip the lessons taken straight into a round
   with nothing taught.

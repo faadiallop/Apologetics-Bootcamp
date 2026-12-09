@@ -198,7 +198,9 @@ async function run() {
   if (!(await groups.isVisible())) return;
 
   log(`Training on ${round.group}`);
-  await page.locator(`button[data-group="${round.group}"]`).click();
+  // A group opens its path (beside the list on a wide screen); training starts from its start button.
+  await page.locator(`[data-group="${round.group}"]`).click();
+  await page.locator("#start").click();
 
   // Train until the trainee is done, the site stops the training, or a turn hangs.
   let last = -1, since = Date.now();
@@ -215,15 +217,17 @@ async function run() {
   if (done && !failedTurn) {
     await page.locator("#end").click().catch(() => {});
   }
-  await page.locator("#choose:not(.gone)").waitFor({ timeout: 15_000 }).catch(() => {});
-  const endedTitle = (await page.locator("#why-title").textContent().catch(() => "")) ?? "";
+  // End goes home with "You ended the training", or, after a round the coach coached, to that round's scores.
+  await page.locator("#choose:not(.gone), #page h1:text-matches('^(A pass|Not a pass yet)$')").first().waitFor({ timeout: 20_000 }).catch(() => {});
+  const roundShown = await page.locator("#page h1").filter({ hasText: /^(A pass|Not a pass yet)$/ }).isVisible().catch(() => false);
+  const endedTitle = roundShown ? "the round's scores" : ((await page.locator("#why-title").textContent().catch(() => "")) ?? "");
 
   // ---- what can be checked without a model
   check("Every turn was answered", !failedTurn && turns.length > 0 && turns.every((t) => t.status === 200 && t.reply.trim()),
     failedTurn ?? (stoppedBySite ? `The site stopped the training: ${why}` : `${turns.length} turns`));
   check("The trainee could finish the round", done && !stoppedBySite,
     stoppedBySite ? `Stopped by the site: ${why}` : `${traineeTurns} trainee turns of at most ${MAX_TURNS}`);
-  check("Ending the training shows the right reason", !done || endedTitle.includes("You ended the training"), endedTitle);
+  check("Ending the training shows the right reason", !done || endedTitle.includes("You ended the training") || roundShown, endedTitle);
   // The page speaks a reply in pieces, split at its sentence marks ("607 B.C.E." becomes several),
   // so the reply and what was spoken are compared without those marks and without spaces.
   const bare = (t) => t.replace(/<\/?member>/gi, "").replace(/[*_#`<>\[\]]/g, "").replace(/[.!?…\s]/g, "");

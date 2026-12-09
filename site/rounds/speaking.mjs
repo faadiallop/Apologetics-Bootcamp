@@ -122,12 +122,13 @@ for (const sc of scenarios) {
   const page = await open();
   const got = await page.evaluate(async () => {
     const reply = window.__reply([[0, { say: "One. Two. Three. " }], [1000, { say: "Four. " }], [1200, { end: { status: 200 } }]]);
+    enterLive("islam");   // the live screen, whose headline says what the coach is doing
     let over = null;
     const turn = hear(reply).then((end) => { over = window.__now(); return end; });
     await new Promise((r) => setTimeout(r, 400));
     stopSpeaking();
     await new Promise((r) => setTimeout(r, 100));
-    const caption = document.getElementById("caption").textContent, overAtCut = over;
+    const caption = document.getElementById("live-head").textContent, overAtCut = over;
     const end = await turn;
     return { end, caption, overAtCut, over, spoken: window.__spoken };
   });

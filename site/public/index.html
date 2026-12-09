@@ -4,192 +4,442 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#04356A">
+<meta name="theme-color" content="#64C5FC">
 <title>Apologetics Boot Camp</title>
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="apple-mobile-web-app-title" content="Boot Camp">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
-  :root { --blue: #04356A; --white: #fff; --grey: #5A6F88; --line: #E3E9F1; --mist: #F1F5FA; --warm: #FDF1EE; --red: #B42318; --amber: #C77700; --fade: 2.4s; }
+  /* The design tokens of the build handoff (section 3). On the bare gradient, text is ink only. */
+  :root {
+    --ink: #0A1628; --ink-pressed: #17304F; --muted: #3D5573; --accent: #1F5FD1; --accent-text: #1A4FB0;
+    --line: rgba(10,22,40,.10); --inset: rgba(10,22,40,.06);
+    --s1: rgba(255,255,255,.72); --s1-edge: rgba(255,255,255,.90); --s2: rgba(255,255,255,.92); --off: rgba(255,255,255,.40);
+    --hard-bg: #FBEFE3; --hard-line: #EBC9A6; --hard-ink: #8A4208; --hard-bar: #C2631A; --danger: #B42318;
+    --sans: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+    --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --ease: cubic-bezier(.2,.8,.2,1);
+    --pad: 20px; --pad-top: 24px; --pad-bottom: max(24px, calc(env(safe-area-inset-bottom) + 16px));
+  }
+  @media (min-width: 1024px) { :root { --pad: 32px; --pad-top: 32px; } }
   * { box-sizing: border-box; }
-  html, body { height: 100%; margin: 0; }
-  body {
-    background: var(--blue); color: var(--white);
-    font: 500 1.05rem/1.35 system-ui, -apple-system, "Segoe UI", sans-serif;
-    overflow: hidden; -webkit-tap-highlight-color: transparent;
-  }
+  html, body { margin: 0; min-height: 100%; }
+  body { color: var(--ink); font: 400 15px/1.45 var(--sans); -webkit-tap-highlight-color: transparent; }
+  /* The sky, fixed to the screen, so it doesn't stretch with a long page. */
+  body::before { content: ""; position: fixed; inset: 0; z-index: -1;
+    background: linear-gradient(180deg, #64C5FC 0%, #59BEFD 33%, #4B9EF4 67%, #3A86EB 100%); }
+  [hidden] { display: none !important; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  h1, h2, h3, p { margin: 0; }
+  h1 { font: 700 30px/1.1 var(--sans); letter-spacing: -.01em; }
+  @media (min-width: 1024px) { h1.display { font-size: 40px; } }
+  h2 { font: 600 18px/1.3 var(--sans); }
+  .mono { font-family: var(--mono); font-size: 13px; font-weight: 400; }
+  .eyebrow { font: 500 12px/1.3 var(--mono); letter-spacing: .06em; text-transform: uppercase; }
+  .small { font-size: 14px; } .caption { font-size: 13px; }
+  a { color: var(--accent-text); text-underline-offset: 3px; }
+  a:hover { text-decoration: underline; }
+  button { font: inherit; color: inherit; }
+  :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+  svg.icon { flex: none; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  svg.icon.s16 { width: 16px; height: 16px; } svg.icon.s22 { width: 22px; height: 22px; } svg.icon.s18 { width: 18px; height: 18px; }
 
-  /* The visualizer: five bars, tallest in the middle. */
-  #voice {
-    position: fixed; inset: 0; margin: auto; width: min(56vw, 15rem); height: min(46vh, 17rem);
-    display: flex; align-items: center; justify-content: center; gap: 12%;
-    background: none; border: 0; padding: 0; cursor: pointer;
-  }
-  #voice:focus-visible { outline: 3px solid var(--white); outline-offset: 1rem; border-radius: 1rem; }
-  #voice i {
-    display: block; flex: 0 0 7%; border-radius: 999px; background: var(--white);
-    height: calc(var(--h) * 100%); transform: scaleY(var(--s, .55)); will-change: transform;
-  }
-  #voice i:nth-child(1), #voice i:nth-child(5) { --h: .42; }
-  #voice i:nth-child(2), #voice i:nth-child(4) { --h: .70; }
-  #voice i:nth-child(3) { --h: 1; }
+  /* ---------- buttons ---------- */
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; padding: 0 24px;
+    border-radius: 999px; border: 0; font: 600 16px/1 var(--sans); text-decoration: none; cursor: pointer; transition: transform .1s; }
+  .btn:hover { text-decoration: none; }
+  .btn:active { transform: scale(.98); }
+  .btn.primary { background: var(--ink); color: #fff; }
+  .btn.primary:hover, .btn.primary:active { background: var(--ink-pressed); }
+  .btn.secondary { background: var(--s1); color: var(--ink); box-shadow: inset 0 0 0 1px rgba(10,22,40,.2); }
+  .btn.secondary:hover { background: rgba(255,255,255,.85); }
+  .btn.inverse { background: #fff; color: var(--ink); }
+  .btn.inverse:active { background: rgba(255,255,255,.85); }
+  .btn.inverse:focus-visible { outline-color: #fff; }
+  .btn.wide { width: 100%; }
+  @media (max-width: 599px) { .btn.primary.wide { min-height: 56px; } }
+  .btn[aria-disabled="true"] { background: var(--off); color: var(--ink); box-shadow: none; cursor: not-allowed; transform: none; }
+  .surface .btn[aria-disabled="true"], .surface2 .btn[aria-disabled="true"] { background: rgba(10,22,40,.08); color: var(--muted); }
+  .ink-card .btn[aria-disabled="true"] { background: transparent; color: rgba(255,255,255,.85); box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.35); }
+  .btn[aria-busy="true"]::after { content: ""; width: 18px; height: 18px; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; animation: spin .8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .link { background: none; border: 0; padding: 0; color: var(--accent-text); font-weight: 600; cursor: pointer; min-height: 44px; display: inline-flex; align-items: center; gap: 4px; text-decoration: none; }
+  .link:hover { text-decoration: underline; }
+  .back { display: inline-flex; align-items: center; gap: 2px; min-height: 44px; margin-left: -6px; color: var(--ink); font: 600 15px/1 var(--sans); text-decoration: none; }
+  .back:hover { text-decoration: underline; }
 
-  /* The sheets: white panels that rise from the bottom, one to sign in and one to choose a group.
-     The group list scrolls inside its sheet, so more groups can be added. */
-  .sheet {
-    position: fixed; left: 0; right: 0; bottom: 0; margin: 0 auto; max-width: 32rem; max-height: 60vh;
-    display: flex; flex-direction: column;
-    background: var(--white); color: var(--blue); border-radius: 1.75rem 1.75rem 0 0;
-    padding: .6rem 1.25rem max(1.75rem, env(safe-area-inset-bottom)); box-shadow: 0 -.75rem 2.5rem #0004;
-    transition: transform var(--fade) ease, visibility 0s;
-  }
-  /* A sheet that is away slides down and is then hidden outright, so no edge or shadow of it can
-     show under the sheet in front, whatever its height or the screen's. */
-  .sheet.gone { transform: translateY(110%); pointer-events: none; visibility: hidden; transition: transform var(--fade) ease, visibility 0s var(--fade); }
-  .grab { flex: none; width: 2.5rem; height: .3rem; border-radius: 1rem; background: #C9D3E0; margin: 0 auto 1.1rem; }
-  /* On a wide screen the sheet floats as a card above the foot of the page. */
-  @media (min-width: 48rem) and (min-height: 36rem) {
-    .sheet { bottom: 6vh; border-radius: 1.75rem; padding-bottom: 1.5rem; }
-    .sheet.gone { transform: translateY(calc(100% + 6vh)); }
-    .grab { visibility: hidden; margin-bottom: .4rem; }
-  }
-  .sheet h2 { font-size: 1.4rem; margin: 0 0 .25rem; }
-  .sub { margin: 0 0 1rem; color: var(--grey); font-size: .95rem; font-weight: 400; }
-  .sheet button, .sheet input, .sheet summary { font: inherit; color: inherit; }
-  .sheet :focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
-  /* While a sheet is up, the bars dim, shrink and rise into the space above it,
-     centred there with the same margin above and below (see placeVoice). */
-  #voice { transition: transform var(--fade) ease, opacity var(--fade) ease; }
-  body:has(.sheet:not(.gone):not([hidden])) #voice { opacity: .45; transform: translateY(var(--lift, -24vh)) scale(var(--shrink, .7)); }
+  /* ---------- surfaces ---------- */
+  .surface { background: var(--s1); border: 1px solid var(--s1-edge); border-radius: 16px; }
+  .surface2 { background: var(--s2); border-radius: 16px; }
+  .ink-card { background: var(--ink); color: #fff; border-radius: 16px; padding: 16px; }
+  .ink-card .eyebrow { color: #9FCFF5; }
+  .ink-card .muted { color: #C9D8EC; }
+  .muted { color: var(--muted); }
+  .chip { display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 10px; border-radius: 999px; font: 600 12px/1 var(--sans); white-space: nowrap; background: rgba(10,22,40,.08); color: var(--ink); }
+  .chip.current { background: rgba(31,95,209,.12); color: var(--accent-text); }
+  .chip.hard { background: var(--hard-bg); color: var(--hard-ink); }
+  .chip.locked { background: transparent; color: var(--muted); padding: 0; }
+  .chip.low { background: var(--hard-bg); color: var(--hard-ink); box-shadow: inset 0 0 0 1px var(--hard-line); height: 32px; padding: 0 12px; font-size: 13px; }
+  /* A bar of five stages: cleared ink, current accent, the rest a track. */
+  .stages { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
+  .stages i { height: 6px; border-radius: 3px; background: rgba(10,22,40,.12); }
+  .stages i.done { background: var(--ink); } .stages i.now { background: var(--accent); }
+  .bar { flex: 1; height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
+  .bar.tall { height: 8px; border-radius: 4px; }
+  .bar i { display: block; height: 100%; border-radius: inherit; background: var(--ink); }
+  .bar i.now { background: var(--accent); } .bar i.hard { background: var(--hard-bar); }
 
-  #groups { list-style: none; margin: 0 -.25rem; padding: 0; overflow-y: auto; overscroll-behavior: contain; }
-  #groups li + li { border-top: 1px solid var(--line); }
-  #groups button {
-    width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 1rem;
-    padding: 1.05rem .5rem; background: none; border: 0; border-radius: .75rem; text-align: left; font-size: 1.1rem; cursor: pointer;
-  }
-  #groups button:hover { background: var(--mist); }
-  #groups button[aria-disabled="true"] { opacity: .4; cursor: not-allowed; }
-  #groups button[aria-disabled="true"]:hover { background: none; }
-  #groups svg, #notice summary svg, #why svg { flex: none; width: 1.15rem; height: 1.15rem; color: var(--grey); }
+  /* ---------- banners ---------- */
+  .banner { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: 14px; background: var(--s2); font-size: 14px; line-height: 1.4; }
+  .banner b { display: block; font-weight: 600; }
+  .banner .icon { color: var(--accent); margin-top: 1px; }
+  .banner.shut { background: var(--hard-bg); box-shadow: inset 0 0 0 1px var(--hard-line); }
+  .banner.shut .icon, .banner.shut b { color: var(--hard-ink); }
+  .banner .retry { margin-top: 2px; }
+  .banner .help { background: none; border: 0; padding: 0; text-align: left; cursor: pointer; display: block; width: 100%; min-height: 44px; }
+  .banner .help u { color: var(--accent-text); font-weight: 600; text-decoration: none; }
+  .banner ol { margin: 8px 0 0; padding-left: 18px; }
 
-  /* What the page says when this browser can't train. It sits just under the bars, not at the foot of
-     the screen: DuckDuckGo on Android lays the page out taller than the screen while its address bar
-     shows, so the foot is cut off, and this page never scrolls to bring it back. */
-  #note { position: fixed; left: 0; right: 0; top: calc(50% + min(23vh, 8.5rem) + 1rem); text-align: center; padding: 0 1.25rem; }
-  #note p { margin: 0 auto; max-width: 24rem; }
-  #token {
-    width: 100%; border: 1.5px solid var(--line); border-radius: .9rem; padding: .9rem 1rem; background: var(--white);
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: .06em; text-transform: uppercase;
-  }
-  #token::placeholder { font-family: system-ui, sans-serif; letter-spacing: 0; text-transform: none; }
-  #token:focus-visible { outline: 0; border-color: var(--blue); box-shadow: 0 0 0 4px var(--mist); }
-  #signin > button { margin-top: .75rem; width: 100%; border: 0; border-radius: .9rem; padding: .95rem; background: var(--blue); color: var(--white); font-weight: 650; cursor: pointer; }
-  #refusal { margin: .6rem .15rem 0; color: var(--red); font-size: .95rem; font-weight: 600; }
-  /* Why the last training stopped, shown at the top of the group sheet. */
-  #why { display: flex; gap: .75rem; align-items: flex-start; margin: 0 0 .9rem; padding: .85rem .9rem; border-radius: .9rem; background: var(--mist); font-size: .95rem; }
-  #why.shut { background: var(--warm); }
-  #why.shut svg { color: var(--red); }
-  #why b { display: block; }
-  #why span { color: #22405F; font-weight: 400; }
-  /* How much of the trainee's allowance is left, at the foot of the group sheet. */
-  #allow { flex: none; margin-top: .9rem; padding-top: .9rem; border-top: 1px solid var(--line); font-size: .85rem; color: var(--grey); }
-  #allow div:first-child { display: flex; justify-content: space-between; margin-bottom: .45rem; }
-  #allow b { color: var(--blue); }
-  .meter { height: .45rem; border-radius: 1rem; background: var(--line); overflow: hidden; }
-  .meter i { display: block; height: 100%; width: var(--left, 100%); border-radius: inherit; background: var(--blue); transition: width .4s ease; }
-  #allow.low .meter i { background: var(--amber); }
-  #allow.out .meter i { width: 0; }
-  #allow.out b { color: var(--red); }
+  /* ---------- views ---------- */
+  .view { min-height: 100vh; min-height: 100dvh; }
+  .column { width: 100%; max-width: 640px; margin: 0 auto; padding: var(--pad-top) var(--pad) var(--pad-bottom); display: flex; flex-direction: column; gap: 16px; }
 
-  /* What happens to what is said: folded, and opened in place. */
-  #notice { margin-top: 1.1rem; border-radius: .9rem; background: var(--mist); }
-  #notice summary { display: flex; align-items: center; gap: .75rem; padding: .9rem; font-size: .95rem; font-weight: 600; cursor: pointer; list-style: none; }
+  /* Sign in (M0, D0) and the browser that can't train (S1). */
+  .centred { display: flex; flex-direction: column; justify-content: center; min-height: 100vh; min-height: 100dvh; }
+  .centred .column { max-width: 440px; gap: 20px; }
+  #signin { padding: 20px; display: flex; flex-direction: column; gap: 12px; }
+  #signin label { font: 600 14px/1.3 var(--sans); }
+  #token { height: 52px; width: 100%; border: 1.5px solid rgba(10,22,40,.2); border-radius: 14px; background: #fff; padding: 0 16px;
+    font: 500 16px/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--ink); }
+  #token:focus-visible { outline: 0; border-color: var(--ink); box-shadow: 0 0 0 4px rgba(31,95,209,.2); }
+  #token[aria-invalid="true"] { border-color: var(--danger); }
+  #refusal { color: var(--danger); font-size: 14px; font-weight: 600; }
+  #signin > button { margin-top: 4px; }
+  #notice { border-radius: 14px; background: var(--s1); }
+  #notice summary { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 14px; font-weight: 600; font-size: 14px; cursor: pointer; list-style: none; }
   #notice summary::-webkit-details-marker { display: none; }
   #notice summary span { flex: 1; }
-  #notice .chev { transition: transform .2s ease; }
   #notice[open] .chev { transform: rotate(90deg); }
-  #notice p { margin: 0; padding: 0 .9rem .95rem 2.8rem; font-size: .95rem; font-weight: 400; color: #22405F; }
-  /* While training: which group, and a way to end it, along the top. */
-  #bar {
-    position: fixed; top: 0; left: 0; right: 0; display: flex; justify-content: space-between; align-items: center; gap: 1rem;
-    padding: max(1rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) 0 max(1rem, env(safe-area-inset-left));
-  }
-  #bar span { font-size: .9rem; padding: .45rem .85rem; border-radius: 1rem; background: #ffffff1f; }
-  #end { font: inherit; font-size: .95rem; color: var(--white); background: none; border: 0; border-radius: 1rem; padding: .45rem .85rem; box-shadow: inset 0 0 0 1.5px #fff8; cursor: pointer; }
-  #end:focus-visible { outline: 3px solid var(--white); outline-offset: 3px; }
-  /* Under the bars: whose turn it is, in a word or two. */
-  #caption {
-    position: fixed; left: 0; right: 0; top: calc(50% + min(23vh, 8.5rem) + 1rem); margin: 0; padding: 0 1rem;
-    text-align: center; font-size: 1rem; opacity: .8; pointer-events: none;
-  }
-  #low { position: fixed; left: 0; right: 0; top: calc(50% + min(23vh, 8.5rem) + 3.2rem); margin: 0 auto; width: max-content; max-width: calc(100% - 2rem);
-    font-size: .85rem; padding: .35rem .8rem; border-radius: 1rem; background: #C7770033; box-shadow: inset 0 0 0 1px #F0B45C88; text-align: center; }
+  #notice p { padding: 0 14px 14px 44px; font-size: 14px; color: var(--muted); }
 
-  /* While listening is paused, the bars dim: nobody is listening. */
-  body.waiting #voice { opacity: .45; }
-  [hidden] { display: none !important; }
-  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  /* Home (M5, M11, D1). On a phone the heading, banner and bottom card stay put while the list scrolls. */
+  #choose .home { display: flex; flex-direction: column; gap: 16px; padding: var(--pad-top) var(--pad) var(--pad-bottom); height: 100vh; height: 100dvh; max-width: 640px; margin: 0 auto; }
+  #choose .groups-col { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 16px; }
+  #choose .groups-area { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px; }
+  #groups { list-style: none; margin: 0 -4px; padding: 0 4px 16px; flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
+    display: flex; flex-direction: column; gap: 10px; -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 16px), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 16px), transparent); }
+  .group { display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 16px; background: var(--s1); border: 1px solid var(--s1-edge); color: var(--ink); text-decoration: none; }
+  .group:hover { text-decoration: none; background: rgba(255,255,255,.85); }
+  .group.compact { flex-direction: row; align-items: center; justify-content: space-between; min-height: 56px; padding: 0 14px; }
+  .group.active { border: 2px solid var(--accent); }
+  .group[aria-current="true"] { box-shadow: 0 0 0 3px var(--ink); }
+  .group .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .group .name { font: 600 17px/1.25 var(--sans); }
+  .group .sub { font-size: 13px; color: var(--muted); }
+  .group .state { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); white-space: nowrap; }
+  .bottom { flex: none; display: flex; flex-direction: column; gap: 12px; }
+  .detail { display: none; }
+
+  /* Your path (M1, M9, M10) */
+  .head-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .path { display: flex; flex-direction: column; list-style: none; margin: 0; padding: 0; }
+  .path li { display: flex; gap: 14px; }
+  .path .rail { display: flex; flex-direction: column; align-items: center; flex: none; }
+  .node { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font: 600 13px/1 var(--sans); flex: none; }
+  .node.done { background: var(--ink); color: #fff; } .node.now { background: var(--accent); color: #fff; }
+  .node.locked { box-shadow: inset 0 0 0 2px rgba(10,22,40,.45); color: var(--ink); }
+  .link-line { width: 2px; flex: 1; min-height: 22px; background: rgba(10,22,40,.25); }
+  .link-line.passed { background: var(--ink); }
+  .path .body { flex: 1; min-width: 0; padding: 4px 0 14px; }
+  .path .body .title { font-weight: 600; font-size: 16px; }
+  .rows { margin-top: 8px; padding: 4px 0; }
+  .row { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 48px; padding: 12px 16px; }
+  .row + .row { border-top: 1px solid var(--line); }
+  .row > :first-child { min-width: 0; }
+  .row > :last-child { flex: none; }
+  .row.hard { background: rgba(255,244,232,.85); }
+  .row a { font-weight: 600; text-decoration: none; }
+  .dots { display: inline-flex; gap: 3px; margin-left: 6px; vertical-align: middle; }
+  .dots i { width: 8px; height: 8px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--accent); }
+  .dots i.on { background: var(--accent); }
+  .next { padding: 12px 14px; border-radius: 14px; background: rgba(255,255,255,.55); font-size: 14px; }
+  .next b { display: block; margin-bottom: 2px; }
+
+  /* Tactic board (M2) */
+  .seg { display: flex; gap: 3px; padding: 3px; border-radius: 12px; background: rgba(255,255,255,.4); }
+  .seg button { flex: 1; height: 38px; border: 0; border-radius: 10px; background: transparent; font: 500 14px/1 var(--sans); cursor: pointer; }
+  .seg button[aria-pressed="true"] { background: var(--ink); color: #fff; font-weight: 600; }
+  .tactic { display: flex; flex-direction: column; gap: 6px; padding: 12px 16px; min-height: 48px; justify-content: center; }
+  .tactic + .tactic { border-top: 1px solid var(--line); }
+  .tactic.hard { background: rgba(255,244,232,.85); }
+  .tactic .top { display: flex; justify-content: space-between; gap: 12px; align-items: center; }
+  .tactic .count { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); }
+  .tactic .count span { min-width: 52px; text-align: right; }
+  .tactic.untaught .top { color: var(--muted); }
+
+  /* Milestones (M3) */
+  .stone { padding: 14px; border-radius: 16px; display: flex; flex-direction: column; gap: 8px; }
+  .stone.locked { border: 1px solid rgba(10,22,40,.25); }
+  .stone.reached, .stone.current { background: rgba(255,255,255,.8); }
+  .stone .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; font: 600 18px/1.2 var(--sans); }
+  .stone .facts { display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
+  .stone .facts div { display: flex; justify-content: space-between; gap: 12px; }
+  .member { display: flex; align-items: center; gap: 10px; font-size: 14px; }
+  .member .dot { width: 22px; height: 22px; border-radius: 50%; flex: none; display: flex; align-items: center; justify-content: center; }
+  .member .dot.done { background: var(--ink); color: #fff; } .member .dot.now { box-shadow: inset 0 0 0 2px var(--accent); } .member .dot.locked { box-shadow: inset 0 0 0 2px rgba(10,22,40,.45); }
+  .member span:nth-child(2) { flex: 1; }
+  blockquote { margin: 0; font-size: 13px; font-style: italic; }
+
+  /* After the round (M4, D4) and the scores on their way (M17) */
+  .score { font: 700 40px/1 var(--sans); }
+  @media (min-width: 1024px) { .score { font-size: 56px; } }
+  .scores { display: grid; grid-template-columns: 84px minmax(0, 1fr) 28px; align-items: center; gap: 10px; font-size: 14px; }
+  .scores b { text-align: right; }
+  .quote { background: var(--inset); border-radius: 10px; padding: 8px 10px; font-size: 14px; }
+  .card-pad { padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+  .card-pad .split { display: flex; justify-content: space-between; gap: 12px; align-items: center; font-size: 14px; padding-top: 10px; border-top: 1px solid var(--line); }
+  .actions { display: flex; gap: 10px; margin-top: auto; }
+  .actions .btn { flex: 1; padding: 0 16px; }
+  .actions .btn.primary { flex: 1.4; }
+  .spinner { width: 40px; height: 40px; border-radius: 50%; border: 3px solid var(--ink); border-right-color: transparent; animation: spin .8s linear infinite; }
+
+  /* ---------- live training (M6, M8, M12 to M16; D2, D3) ---------- */
+  #live { position: fixed; inset: 0; display: flex; flex-direction: column; overflow: hidden; }
+  .live-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: max(var(--pad-top), env(safe-area-inset-top)) var(--pad) 0; }
+  .live-top .title { font-weight: 600; font-size: 15px; }
+  #progress-toggle { display: inline-flex; align-items: center; gap: 6px; height: 44px; padding: 0 14px; border: 0; border-radius: 22px; background: var(--s1); font: 600 14px/1 var(--sans); cursor: pointer; }
+  #progress-toggle[aria-expanded="true"] { background: var(--ink); color: #fff; }
+  .live-body { flex: 1; min-height: 0; display: flex; }
+  .voice-col { flex: 1; min-width: 0; display: flex; flex-direction: column; padding: 0 var(--pad) var(--pad-bottom); }
+  .stage-area { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px; min-height: 0; text-align: center; }
+  .orb-wrap { position: relative; width: 240px; height: 240px; display: flex; align-items: center; justify-content: center; flex: none; }
+  @media (max-height: 700px) { .orb-wrap { width: 180px; height: 180px; } .orb-wrap .orb { width: 96px; height: 96px; } }
+  .orb-wrap .ring { position: absolute; border-radius: 50%; }
+  .orb-wrap .r1 { inset: 0; box-shadow: inset 0 0 0 1px rgba(255,255,255,.35); }
+  .orb-wrap .r2 { inset: 10%; box-shadow: inset 0 0 0 1px rgba(255,255,255,.5); }
+  .orb-wrap .r3 { inset: 19%; background: rgba(255,255,255,.28); }
+  .orb { position: relative; width: 120px; height: 120px; border-radius: 50%; background: #fff; display: flex; align-items: center; justify-content: center; gap: 5px; transition: background .24s, opacity .24s; }
+  .orb i { display: block; width: 5px; height: 48px; border-radius: 3px; background: var(--accent); transform: scaleY(var(--s, .5)); transition: background .24s; }
+  .orb i:nth-child(1), .orb i:nth-child(5) { height: calc(48px * .42); }
+  .orb i:nth-child(2), .orb i:nth-child(4) { height: calc(48px * .70); }
+  /* Who has the floor, as the board draws it. */
+  #live[data-state="turn"] .orb, #live[data-state="turn-no-round"] .orb { background: var(--accent); }
+  #live[data-state="turn"] .orb i, #live[data-state="turn-no-round"] .orb i { background: #fff; }
+  #live[data-state="turn"] .r3, #live[data-state="turn-no-round"] .r3 { background: rgba(31,95,209,.18); }
+  #live[data-state="turn"] .r1, #live[data-state="turn-no-round"] .r1 { box-shadow: inset 0 0 0 2px rgba(255,255,255,.7); }
+  #live[data-state="timeout"] .orb, #live[data-state="lesson"] .orb, #live[data-state="coaching"] .orb { background: var(--ink); }
+  #live[data-state="timeout"] .orb i, #live[data-state="lesson"] .orb i, #live[data-state="coaching"] .orb i { background: #fff; }
+  #live[data-state="thinking"] .orb { opacity: .7; animation: breathe 1.2s ease-in-out infinite alternate; }
+  #live[data-state="muted"] .orb, #live[data-state="muted-no-round"] .orb { opacity: .45; }
+  @keyframes breathe { from { opacity: .6; } to { opacity: .8; } }
+  #live.speaking .r1 { animation: pulse 2.4s ease-in-out infinite; }
+  @keyframes pulse { 50% { transform: scale(1.04); opacity: .6; } }
+  #live-head { font: 600 28px/1.2 var(--sans); letter-spacing: -.01em; transition: opacity .24s; }
+  @media (min-width: 1024px) { #live-head { font-size: 34px; } }
+  #live-sub { font-size: 15px; }
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+  .chips span { height: 32px; padding: 0 12px; border-radius: 16px; display: inline-flex; align-items: center; font: 500 13px/1 var(--sans); background: rgba(255,255,255,.55); }
+  .chips span.on { background: var(--ink); color: #fff; font-weight: 600; }
+  .controls { display: flex; justify-content: space-between; align-items: flex-start; padding: 0 8px; gap: 12px; }
+  .control { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 60px; }
+  .control > span { font: 500 12px/1.3 var(--sans); text-align: center; }
+  .round-btn { width: 60px; height: 60px; border-radius: 50%; border: 0; background: var(--s1); display: flex; align-items: center; justify-content: center; cursor: pointer; }
+  .round-btn:active { transform: scale(.98); }
+  .round-btn.on { background: var(--ink); color: #fff; }
+  #end { color: var(--danger); }
+  #centre { width: 120px; height: 72px; border-radius: 36px; border: 0; background: var(--ink); color: #fff; font: 600 16px/1 var(--sans); cursor: pointer; }
+  #centre:active { background: var(--ink-pressed); transform: scale(.98); }
+  #centre[aria-disabled="true"] { background: var(--off); color: var(--ink); cursor: default; }
+  @media (min-width: 1024px) { #centre { width: 140px; height: 64px; border-radius: 32px; } }
+  #back-to-member { min-height: 44px; }
+
+  /* The progress panel: a bottom sheet under 1024 px (M7), a side panel from 1024 (D2). */
+  #panel { position: fixed; inset: 0; z-index: 5; display: flex; flex-direction: column; background: transparent; }
+  #panel .live-bar { margin: max(20px, env(safe-area-inset-top)) var(--pad) 16px; display: flex; align-items: center; gap: 12px; text-align: left;
+    background: var(--ink); color: #fff; border: 0; border-radius: 18px; padding: 12px 14px; cursor: pointer; }
+  #panel .live-bar:focus-visible { outline-color: #fff; }
+  #panel .live-bar .dot { width: 10px; height: 10px; border-radius: 50%; background: #64C5FC; flex: none; }
+  #panel .live-bar span.words { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+  #panel .live-bar small { font-size: 13px; color: #C9D8EC; }
+  #panel .sheet { flex: 1; min-height: 0; overflow-y: auto; background: var(--s2); border-radius: 28px 28px 0 0; padding: 12px var(--pad) var(--pad-bottom);
+    display: flex; flex-direction: column; gap: 16px; animation: rise .32s var(--ease); }
+  #panel .grab { width: 40px; height: 5px; border-radius: 3px; background: rgba(10,22,40,.2); align-self: center; flex: none; }
+  #panel .rows { border: 1px solid var(--line); border-radius: 16px; margin: 0; padding: 0; }
+  @keyframes rise { from { transform: translateY(100%); } }
+  @media (min-width: 1024px) {
+    #panel { position: static; width: 360px; flex: none; }
+    #panel .live-bar, #panel .grab, #panel-back { display: none; }
+    #panel .sheet { border-radius: 0; animation: fade .24s var(--ease); padding: 24px; }
+  }
+  @keyframes fade { from { opacity: 0; transform: translateX(16px); } }
+  @media (min-width: 600px) and (max-width: 1023px) {
+    #panel .sheet, #panel .live-bar { width: 100%; max-width: 640px; align-self: center; }
+    #panel .live-bar { width: calc(100% - 2 * var(--pad)); }
+  }
+
+  /* ---------- the desktop layout, from 1024 px ---------- */
+  @media (min-width: 1024px) {
+    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 16px 32px; border-bottom: 1px solid rgba(255,255,255,.45); }
+    #choose .home { height: auto; max-width: 1320px; flex-direction: row; align-items: flex-start; gap: 28px; padding: 28px 32px 40px; }
+    #choose .groups-col { width: 320px; flex: none; position: sticky; top: 24px; max-height: calc(100vh - 48px); display: flex; flex-direction: column; gap: 12px; }
+    #choose .groups-area { min-height: 0; }
+    #choose .bottom { display: none; }
+    /* The heading stays for screen readers, so the page still opens with its h1. */
+    #choose .home-head { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .detail { display: flex; flex: 1; min-width: 0; flex-direction: column; gap: 20px; }
+    .detail .stage-strip { display: flex; gap: 12px; padding: 20px 22px; border-radius: 18px; background: rgba(255,255,255,.78); }
+    .detail .stage-strip div { flex: 1; display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
+    .detail .stage-strip b { font-size: 15px; }
+    .detail .cols { display: flex; gap: 20px; align-items: flex-start; flex-wrap: wrap; }
+    .detail .cols > :first-child { flex: 999 1 420px; min-width: 0; }
+    .detail .cols > :last-child { flex: 1 1 280px; display: flex; flex-direction: column; gap: 16px; }
+    table.board { width: 100%; border-collapse: collapse; font-size: 14px; }
+    table.board th { text-align: left; font: 500 12px/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; padding: 0 16px 8px; }
+    table.board td { padding: 12px 16px; border-top: 1px solid var(--line); }
+    table.board tr.hard td { background: rgba(255,244,232,.85); }
+    .column.wide { max-width: 1320px; }
+    #live .live-top { padding: 16px 32px; border-bottom: 1px solid rgba(255,255,255,.45); }
+  }
+  @media (max-width: 1023px) { .topbar { display: none; } .desk-only { display: none !important; } }
+  @media (min-width: 1024px) { .phone-only { display: none !important; } }
 
   @media (prefers-reduced-motion: reduce) {
-    :root { --fade: .01s; }
+    *, *::before, *::after { animation: none !important; transition: opacity .2s !important; }
+    #live[data-state="thinking"] .orb { opacity: .7; }
   }
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></symbol>
+  <symbol id="i-mic-off" viewBox="0 0 24 24"><path d="M3 3l18 18M9 9v2a3 3 0 005.1 2.1M15 9.3V6a3 3 0 00-5.7-1.3M19 11a7 7 0 01-1.2 3.9M5 11a7 7 0 0011.1 5.7M12 18v3"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M5 20V12M12 20V5M19 20v-9"/></symbol>
+  <symbol id="i-out" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1h5"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"/></symbol>
+</svg>
 
-<button id="voice" type="button" aria-label="The coach's voice">
-  <i></i><i></i><i></i><i></i><i></i>
-</button>
-
-<!-- Away until the page knows he is signed in: shown from the start, it was seen sliding off behind the sign-in sheet. -->
-<section id="choose" class="sheet gone" aria-labelledby="choose-title">
-  <div class="grab" aria-hidden="true"></div>
-  <h2 id="choose-title">Choose your training</h2>
-  <p class="sub">The coach will play someone from the group you pick.</p>
-  <div id="why" role="status" hidden>
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg>
-    <div><b id="why-title"></b><span id="why-text"></span></div>
+<!-- S1: a browser that can't train. -->
+<!-- Kept clear of the foot of the screen: DuckDuckGo on Android lays the page out taller than the
+     screen while its address bar shows, so the bottom 64 pixels are cut off. -->
+<main id="cannot-view" class="view centred" hidden style="padding-bottom:80px">
+  <div id="cannot" class="column">
+    <p class="eyebrow">Apologetics Boot Camp</p>
+    <h1 class="display">The coach can't speak or listen in this browser.</h1>
+    <p>Open this page in <span id="browsers">Chrome, Edge or Safari</span>.</p>
+    <button id="copy-link" class="btn primary wide" type="button"><svg class="icon"><use href="#i-link"/></svg><span>Copy link</span></button>
+    <p id="copied" role="status"></p>
   </div>
-  <ul id="groups">
-    <li><button type="button" data-group="islam">Islam <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></li>
-    <li><button type="button" data-group="jehovahs-witnesses">Jehovah's Witnesses <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></li>
-    <li><button type="button" data-group="jewish-people">Judaism <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></li>
-    <li><button type="button" data-group="atheism">Atheism <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></li>
-    <li><button type="button" data-group="icon-veneration">Icon veneration <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></li>
-  </ul>
-  <div id="allow" hidden>
-    <div><span id="allow-label">Today's allowance</span><b id="allow-left"></b></div>
-    <div class="meter"><i></i></div>
+</main>
+
+<!-- M0, D0: sign in. -->
+<main id="signin-view" class="view centred" hidden>
+  <div class="column">
+    <p class="eyebrow">Apologetics Boot Camp</p>
+    <h1 class="display">Sign in</h1>
+    <p>Enter your invite code to train in apologetics.</p>
+    <form id="signin" class="surface" novalidate>
+      <label for="token">Invite code</label>
+      <input id="token" type="text" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" aria-describedby="refusal">
+      <p id="refusal" hidden></p>
+      <button class="btn primary wide" type="submit">Continue</button>
+    </form>
+    <details id="notice">
+      <summary><svg class="icon"><use href="#i-info"/></svg><span>Where your words go</span><svg class="icon s16 chev"><use href="#i-next"/></svg></summary>
+      <p>This site keeps your progress, and your conversations for 14 days. Its owner may read both, only to improve the coaching.</p>
+    </details>
   </div>
-</section>
+</main>
 
-<form id="signin" class="sheet" hidden>
-  <div class="grab" aria-hidden="true"></div>
-  <h2>Sign in</h2>
-  <p class="sub">Enter your invite code to train with the AI coach.</p>
-  <input id="token" type="text" placeholder="Invite code" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" aria-label="Invite code">
-  <button>Continue</button>
-  <p id="refusal" role="alert" hidden></p>
-  <details id="notice">
-    <summary><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg><span>Where your words go</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></summary>
-    <p>This site keeps your progress, and your conversations for 14 days. Its owner may read both, only to improve the coaching.</p>
-  </details>
-</form>
-
-<header id="bar" hidden>
-  <span id="training-on"></span>
-  <button id="end" type="button">End</button>
-</header>
-<p id="caption" aria-hidden="true"></p>
-<p id="low" role="status" hidden></p>
-
-<div id="note">
-  <p id="cannot" hidden>The coach can't speak or listen in this browser. Open this page in <span id="browsers">Chrome, Edge or Safari</span>.</p>
+<!-- M5, M11; with the chosen group's path beside it on a wide screen (D1). -->
+<div id="choose" class="view gone" hidden>
+  <header class="topbar"><span class="eyebrow">Apologetics Boot Camp</span><span id="allow-desk" class="mono"></span></header>
+  <div class="home">
+    <div class="groups-col">
+      <div class="home-head">
+        <p id="today" class="mono"></p>
+        <p id="allow" class="mono" hidden></p>
+        <h1 style="margin-top:4px">Boot camp</h1>
+      </div>
+      <div id="why" class="banner" hidden></div>
+      <div class="groups-area">
+        <h2 id="choose-title">Choose a group to start</h2>
+        <ul id="groups" aria-labelledby="choose-title"></ul>
+      </div>
+      <div id="bottom" class="bottom"></div>
+    </div>
+    <div id="detail" class="detail"></div>
+  </div>
 </div>
-<p id="state" class="sr" role="status"></p>
+
+<!-- Your path, the tactic board, the milestones, after the round and the scores on their way. -->
+<main id="page" class="view" hidden></main>
+
+<!-- Live training. -->
+<div id="live" class="view" hidden data-state="thinking">
+  <header class="live-top">
+    <div style="display:flex;flex-direction:column;gap:2px">
+      <span id="live-eyebrow" class="eyebrow">Live</span>
+      <span id="live-title" class="title"></span>
+    </div>
+    <button id="progress-toggle" type="button" aria-expanded="false" aria-controls="panel"><svg class="icon s16"><use href="#i-chart"/></svg>Progress</button>
+  </header>
+  <div class="live-body">
+    <div class="voice-col">
+      <div class="stage-area">
+        <div class="orb-wrap" aria-hidden="true">
+          <span class="ring r1"></span><span class="ring r2"></span><span class="ring r3"></span>
+          <div class="orb"><i></i><i></i><i></i><i></i><i></i></div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:6px;align-items:center">
+          <p id="live-head"></p>
+          <p id="live-sub"></p>
+        </div>
+        <div id="chips" class="chips" aria-hidden="true" hidden><span id="chip-member"></span><span id="chip-coach">Coach</span></div>
+        <button id="back-to-member" class="btn secondary" type="button" hidden></button>
+        <p id="low" class="chip low" hidden></p>
+      </div>
+      <div class="controls">
+        <div class="control">
+          <button id="mute" class="round-btn" type="button" aria-label="Mute"><svg class="icon s22"><use href="#i-mic"/></svg></button>
+          <span id="mute-cap" aria-hidden="true">Mute</span>
+        </div>
+        <div class="control">
+          <button id="centre" type="button">Time out</button>
+          <span id="centre-cap" aria-hidden="true">Or say “time out”</span>
+        </div>
+        <div class="control">
+          <button id="end" class="round-btn" type="button" aria-label="End session"><svg class="icon s22"><use href="#i-x"/></svg></button>
+          <span aria-hidden="true">End</span>
+        </div>
+      </div>
+    </div>
+    <aside id="panel" hidden aria-labelledby="panel-title">
+      <button id="panel-bar" class="live-bar" type="button">
+        <span class="dot" aria-hidden="true"></span>
+        <span class="words"><b>Training is still going</b><small id="panel-state"></small></span>
+      </button>
+      <div class="sheet" id="panel-sheet">
+        <div class="grab" aria-hidden="true"></div>
+        <div id="panel-body" style="display:flex;flex-direction:column;gap:16px"></div>
+        <button id="panel-back" class="btn primary wide" type="button" style="margin-top:auto">Back to training</button>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<!-- What is announced: only "Your turn: speak now", "Mic off…", "Coach is speaking" and errors (section 4). -->
+<p id="announce" class="sr" role="status"></p>
 
 <!-- The voice detector (Silero VAD, run by ONNX Runtime) that tells the page when the trainee is
      speaking. Both come from jsDelivr at fixed versions, as do the files they load (EARS below). -->
@@ -197,8 +447,6 @@
 <script src="https://cdn.jsdelivr.net/npm/@ricky0123/vad-web@0.0.31/dist/bundle.min.js"></script>
 <script>
 const $ = (id) => document.getElementById(id);
-const bars = [...document.querySelectorAll("#voice i")];
-const GROUP_NAMES = { islam: "Muslims", "jehovahs-witnesses": "Jehovah's Witnesses", "jewish-people": "Jewish people", atheism: "atheists", "icon-veneration": "people who venerate icons" };
 
 // Where the sign-in and the kept sessions are remembered. Some browsers give the page no storage (a
 // private window in Falkon has none at all, and others refuse it), and touching it there would stop this
@@ -214,21 +462,25 @@ let token = store.getItem("invite-code") || store.getItem("owner-token") || "";
 let session = null, group = "";
 let run = 0;                  // counts trainings begun; a training that is no longer the current one stops
 let mode = "idle";            // idle | thinking | speaking | listening | waiting
-let micOn = true;             // false while the trainee has paused listening
-let whenMicOn = null;         // set while it is his turn and listening is paused
-let stopListening = null;     // set while the coach listens; ends the listen, or pauses it
+let micOn = true;             // false while the trainee has muted the microphone
+let whenMicOn = null;         // set while it is his turn and the microphone is muted
+let pausedAnswer = null;      // set while it is his turn and the microphone is muted: answers for him (Time out)
+let stopListening = null;     // set while the coach listens; ends the listen, pauses it, or answers for him
 let lastWord = 0, wordPush = 0, wordsReported = false;
+let micLevel = 0;             // how loud he is, from 0 to 1, for the bars while he speaks
+let onVoice = () => {};       // told, as each piece of a reply begins, whether it is the member's
 
 /* ---------- the visualizer ---------- */
-const shown = [0.55, 0.55, 0.55, 0.55, 0.55];
+// Five bars in the orb, tallest in the middle. While someone speaks they follow the voice; while he
+// speaks, his microphone; otherwise they are still.
+const bars = [...document.querySelectorAll(".orb i")];
+const shown = [0.5, 0.5, 0.5, 0.5, 0.5];
 const fromCentre = [2, 1, 0, 1, 2];
+const still = matchMedia("(prefers-reduced-motion: reduce)");
 function draw(now) {
   const t = now / 1000;
-  let want = [0.55, 0.55, 0.55, 0.55, 0.55];
-  // The bars are the coach's voice. They rest while the trainee speaks.
-  if (mode === "idle" || mode === "listening" || mode === "waiting") want = want.map((v, i) => v + 0.06 * Math.sin(t * 1.4 - fromCentre[i] * 0.7));
-  if (mode === "thinking") want = want.map((_, i) => 0.3 + 0.25 * (0.5 + 0.5 * Math.sin(t * 4 - fromCentre[i] * 1.1)));
-  if (mode === "speaking") {
+  let want = [0.5, 0.5, 0.5, 0.5, 0.5];
+  if (!still.matches && mode === "speaking") {
     // The browser doesn't let a page hear its own voice, but it does say when each word
     // starts. Each word gives the bars a push that dies away, so they rise with the speech
     // and rest in its pauses. A voice that reports no words falls back to a steady pattern.
@@ -239,6 +491,10 @@ function draw(now) {
       return Math.min(1, 0.2 + push * flutter * (1 - fromCentre[i] * 0.12));
     });
   }
+  if (!still.matches && mode === "listening") {
+    micLevel *= 0.9;
+    want = want.map((_, i) => Math.min(1, 0.25 + micLevel * 4 * (1 - fromCentre[i] * 0.15)));
+  }
   for (let i = 0; i < 5; i++) {
     shown[i] += (want[i] - shown[i]) * (want[i] > shown[i] ? 0.35 : 0.14);
     bars[i].style.setProperty("--s", shown[i].toFixed(3));
@@ -246,44 +502,6 @@ function draw(now) {
   requestAnimationFrame(draw);
 }
 requestAnimationFrame(draw);
-
-// While a sheet is up, the bars sit in the space above it. They are centred there, a little
-// high, as the eye reads the middle; they keep at least 2rem from the top and from the sheet,
-// and shrink no larger than .7 of their full size. The sheet's height changes with what it
-// shows, so the place is worked out again whenever a sheet appears, goes or changes size.
-function placeVoice() {
-  const sheet = [...document.querySelectorAll(".sheet")].find((s) => !s.hidden && !s.classList.contains("gone"));
-  if (!sheet) return;
-  const voice = $("voice"), rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
-  const room = sheet.offsetTop;                    // from the top of the screen to the top of the sheet
-  const margin = Math.max(2 * rem, room * 0.12);
-  const seen = voice.offsetHeight * 0.62;          // how tall the bars stand at rest
-  const shrink = Math.max(0.35, Math.min(0.7, (room - 2 * margin) / seen));
-  const centre = room * 0.48;
-  document.body.style.setProperty("--shrink", shrink.toFixed(3));
-  document.body.style.setProperty("--lift", Math.round(centre - innerHeight / 2) + "px");
-}
-const sheetWatch = new ResizeObserver(placeVoice);
-document.querySelectorAll(".sheet").forEach((s) => {
-  sheetWatch.observe(s);
-  new MutationObserver(placeVoice).observe(s, { attributes: true, attributeFilter: ["class", "hidden"] });
-});
-addEventListener("resize", placeVoice);
-placeVoice();
-
-function setMode(next) {
-  mode = next;
-  // When training ends the screen may sleep again.
-  if (next === "idle" && wakeLock) { wakeLock.release().catch(() => {}); wakeLock = null; }
-  if (next === "idle") { whenMicOn = null; micOn = true; dropAhead(); closeStreamMic(); }
-  document.body.classList.toggle("waiting", next === "waiting");
-  $("bar").hidden = next === "idle";
-  if (next === "idle") $("low").hidden = true;
-  // The caption says what a tap on the bars will do next; the bars' label says the same to a screen reader.
-  $("caption").textContent = { idle: "", thinking: "Thinking…", speaking: "Tap the bars to interrupt", listening: "Speak now. Tap the bars to pause", waiting: "Paused. Tap the bars to resume" }[next];
-  $("voice").setAttribute("aria-label", { idle: "The coach's voice", thinking: "The coach is thinking", speaking: "Interrupt the coach", listening: "Pause listening", waiting: "Resume listening" }[next]);
-  $("state").textContent = { idle: "", thinking: "The coach is thinking.", speaking: "The coach is speaking.", listening: "The coach is listening.", waiting: "Paused. The coach is not listening." }[next];
-}
 
 /* ---------- speaking ---------- */
 // The coach speaks with the best voice the browser gives free of charge. Best first:
@@ -428,6 +646,7 @@ function speaker() {
     u.rate = 1;
     u.pitch = his && (!memberVoice || memberVoice === voice) ? 0.8 : 1;
     u.onstart = () => {
+      onVoice(his);
       lastWord = performance.now(); wordPush = 0.8;
       if (waitFrom !== null) { lastWait = Math.round(lastWord - waitFrom); waitFrom = null; }
     };
@@ -520,6 +739,13 @@ function openEars() {
     ...EARS,
     onSpeechStart: () => { if (onSpeech) onSpeech(); },
     onSpeechEnd: (sound) => { if (onPiece) onPiece(sound); },
+    // How loud he is, for the bars while he speaks.
+    onFrameProcessed: (_, frame) => {
+      if (!frame || !frame.length) return;
+      let sum = 0;
+      for (let i = 0; i < frame.length; i++) sum += frame[i] * frame[i];
+      micLevel = Math.max(micLevel, Math.sqrt(sum / frame.length));
+    },
   });
   // A detector that could not be made (the microphone refused, say) is tried afresh next time.
   ears.catch(() => { ears = null; });
@@ -554,10 +780,15 @@ function listen() {
     const done = (words) => { if (!over) { stop(); resolve(words); } };
     const fail = (error) => { if (!over) { stop(); reject(error); } };
     // While listening is paused, the coach waits for the trainee to resume it; what was half heard is dropped.
-    const paused = () => { stop(); setMode("waiting"); whenMicOn = () => listen().then(resolve, reject); };
+    const paused = () => {
+      stop();
+      setMode("waiting");
+      pausedAnswer = (words) => { whenMicOn = pausedAnswer = null; resolve(words); };
+      whenMicOn = () => { pausedAnswer = null; listen().then(resolve, reject); };
+    };
     if (!micOn) return paused();
     setMode("listening");
-    stopListening = (pause) => (pause ? paused() : done(null));
+    stopListening = (pause, words = null) => (pause ? paused() : done(words));
 
     // He is speaking, or speaking again: whatever was waited for, wait for him.
     onSpeech = () => { speaking = true; clearTimeout(wait); };
@@ -642,6 +873,7 @@ function openStreamMic() {
     node.port.onmessage = (e) => {
       if (!streaming) return;
       if (e.data.loud >= VOICED) lastPieceEnd = performance.now();
+      micLevel = Math.max(micLevel, e.data.loud);
       streaming.send(e.data.pcm);
     };
     streamAudio.createMediaStreamSource(stream).connect(node);
@@ -729,10 +961,15 @@ function listenStreamed() {
     const done = (words) => { if (!over) { stop(); resolve(words); } };
     const fail = (error) => { if (!over) { stop(); reject(error); } };
     // While listening is paused, the coach waits for the trainee to resume it; what was half heard is dropped.
-    const paused = () => { stop(); setMode("waiting"); whenMicOn = () => listenStreamed().then(resolve, reject); };
+    const paused = () => {
+      stop();
+      setMode("waiting");
+      pausedAnswer = (words) => { whenMicOn = pausedAnswer = null; resolve(words); };
+      whenMicOn = () => { pausedAnswer = null; listenStreamed().then(resolve, reject); };
+    };
     if (!micOn) { dropAhead(); return paused(); }
     setMode("listening");
-    stopListening = (pause) => (pause ? paused() : done(null));
+    stopListening = (pause, words = null) => (pause ? paused() : done(words));
     quiet = setTimeout(paused, QUIET_MS);
     const opened = takeAhead();
     const socket = opened ? opened.socket : streamSocket();
@@ -754,7 +991,8 @@ function listenStreamed() {
   });
 }
 
-// Pause listening, or resume it. Paused, the browser stops listening at once and the coach waits.
+// Mute the microphone, or unmute it: the live site's "pause listening". Muted, the page stops listening
+// at once, anything half heard is dropped, and the coach waits.
 function setMic(on) {
   micOn = on;
   if (on && streamAudio) streamAudio.resume().catch(() => {});
@@ -766,33 +1004,770 @@ function setMic(on) {
   }
 }
 
-// The one control while training: a tap on the bars does the next thing, and the caption says what.
-// While the coach speaks it cuts him short and listens; while listening it pauses; while paused it
-// listens again. While he is thinking it does nothing.
-function tap() {
-  if (mode === "speaking" && stopSpeaking) stopSpeaking();
-  else if (mode === "listening") setMic(false);
-  else if (mode === "waiting") setMic(true);
+/* ---------- names ---------- */
+// The ids are the site's (src/card.ts); the names are what the page shows. Groups keep the site's order.
+const GROUPS = [["islam", "Islam"], ["jehovahs-witnesses", "Jehovah's Witnesses"], ["jewish-people", "Judaism"], ["atheism", "Atheism"], ["icon-veneration", "Icon veneration"]];
+const NAME = Object.fromEntries(GROUPS);
+// Who the coach plays, as the trainee's first message names them.
+const MEMBERS_OF = { islam: "Muslims", "jehovahs-witnesses": "Jehovah's Witnesses", "jewish-people": "Jewish people", atheism: "atheists", "icon-veneration": "people who venerate icons" };
+const STAGES = [["foundation", "Foundation"], ["know_them", "Know them"], ["method", "The method"], ["their_answers", "Their answers"], ["turn_to_christ", "Turn to Christ"]];
+const STAGE_NAME = Object.fromEntries(STAGES);
+const TACTIC_NAME = {
+  gather: "Gather", burden_of_proof: "Burden of proof", rescues: "The rescues", staying_on_topic: "Staying on topic", steamroller: "Steamroller",
+  questions_that_make_the_point: "Questions that make the point", turnabout: "Turnabout", finding_the_flaws: "Finding the flaws", experts_and_facts: "Experts and facts",
+};
+const TACTIC_IDS = Object.keys(TACTIC_NAME);
+// Jehovah's Witnesses' training plan counts facts under finding the flaws.
+const tacticsFor = (g) => (g === "jehovahs-witnesses" ? TACTIC_IDS.filter((t) => t !== "experts_and_facts") : TACTIC_IDS);
+const LESSON_NAME = {
+  scripture_on_error: "Their error, from Scripture", carry_yourself: "How to carry yourself", background: "Who they are", beliefs: "What they believe",
+  argument: "The argument", ...TACTIC_NAME, their_answers: "Their answers", gospel: "The gospel", bridge: "Crossing to Christ",
+};
+const STAGE_LESSONS = { foundation: ["scripture_on_error", "carry_yourself"], know_them: ["background", "beliefs"], method: ["argument"], their_answers: ["their_answers"], turn_to_christ: ["gospel", "bridge"] };
+const DASH = "–";
+const desktop = matchMedia("(min-width: 1024px)");
+
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const icon = (name, cls = "") => `<svg class="icon ${cls}" aria-hidden="true"><use href="#i-${name}"/></svg>`;
+// "The rescues" inside a sentence: "working on the rescues".
+const inSentence = (name) => (name.startsWith("The ") ? "the " + name.slice(4) : name.charAt(0).toLowerCase() + name.slice(1));
+const drillName = (d) => d === "full_conversation" ? "Full conversation" : d === "bridge" ? "Crossing to Christ"
+  : TACTIC_NAME[d] ? TACTIC_NAME[d].replace(/^The /, "").replace(/^./, (c) => c.toUpperCase()) + " drill" : "";
+const localDay = (ymd) => { const [y, m, d] = String(ymd).split("-").map(Number); return new Date(y, m - 1, d); };
+const shortDate = (d) => d.toLocaleDateString([], { day: "numeric", month: "short" });
+const todayYmd = () => { const n = new Date(); return `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, "0")}-${String(n.getDate()).padStart(2, "0")}`; };
+const zone = () => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC"; } catch { return "UTC"; } };
+const auth = () => ({ authorization: "Bearer " + token });
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const announce = (text) => { $("announce").textContent = ""; setTimeout(() => ($("announce").textContent = text), 50); };
+
+/* ---------- what the page knows ---------- */
+const ui = {
+  cards: null,        // GET /api/cards: each group's newest fields, when it was saved and last trained
+  cardsFailed: false,
+  status: null,       // GET /api/status: the allowance, the pause switch, how the site hears
+  why: null,          // why the last training stopped: { reason, title, text, shut }
+  filter: "all",      // the tactic board's filter
+  micHelp: false,     // whether the microphone's steps are shown
+  special: null,      // "saving" while the scores are on their way
+};
+let training = false;  // the live screen is up
+let scoresRun = 0;
+
+const info = (g) => (ui.cards ? ui.cards[g] ?? null : undefined);   // undefined while loading
+const fieldsOf = (g) => info(g)?.fields ?? null;
+// Active: the group whose card was saved last.
+function activeGroup() {
+  let best = null;
+  for (const [g] of GROUPS) { const i = info(g); if (i && i.saved_at && (!best || i.saved_at > info(best).saved_at)) best = g; }
+  return best;
 }
-$("voice").addEventListener("click", tap);
-// On a keyboard, the space bar does the same, unless a button or the code box has the focus,
-// where it already presses that.
-addEventListener("keydown", (e) => {
-  if (e.key !== " " || e.ctrlKey || e.metaKey || e.altKey || mode === "idle") return;
-  if (e.target instanceof HTMLInputElement || e.target instanceof HTMLButtonElement) return;
-  e.preventDefault();
-  tap();
+// "Stopped part-way": he trained in the group after its card was last saved.
+const stoppedPartWay = (g) => { const i = info(g); return Boolean(i && i.last_turn_at && i.saved_at && i.last_turn_at > i.saved_at); };
+// Continue by voice: the group of the last session used on this device, else the Active group.
+function continueGroup() {
+  const kept = Object.entries(keptSessions()).filter(([g, s]) => NAME[g] && s && s.at).sort((a, b) => b[1].at - a[1].at);
+  return kept[0]?.[0] || activeGroup();
+}
+// The group shown beside the list on a wide screen, remembered on the device.
+function selectedGroup() {
+  const kept = store.getItem("selected-group");
+  return NAME[kept] ? kept : activeGroup() || GROUPS[0][0];
+}
+const selectGroup = (g) => store.setItem("selected-group", g);
+
+/* ---------- loading ---------- */
+async function loadCards(quiet = false) {
+  const res = await fetch("/api/cards", { headers: auth() }).catch(() => null);
+  if (res && res.status === 401) return askForToken(REVOKED);
+  const data = res && res.ok ? await res.json().catch(() => null) : null;
+  if (!data || !data.groups) { ui.cardsFailed = true; if (!quiet) render(); return; }
+  ui.cards = data.groups;
+  ui.cardsFailed = false;
+  if (!quiet) render();
+}
+
+async function loadStatus() {
+  const res = await fetch("/api/status", { headers: auth() }).catch(() => null);
+  const data = res && res.ok ? await res.json().catch(() => null) : null;
+  if (!data) return;
+  if (data.hearing) hearingMode = data.hearing === "flux" ? "flux" : "whisper";
+  ui.status = data;
+  render();
+}
+
+// How much of his allowance is left: the smaller of today's and this month's. None for the owner.
+function allowance() {
+  const d = ui.status;
+  if (!d || d.allowance === false || !d.spent_usd || !d.limits_usd) return null;
+  const left = (used, of) => (of > 0 ? Math.max(0, 1 - used / of) : 1);
+  const day = left(d.spent_usd.you_today, d.limits_usd.you_today), month = left(d.spent_usd.you_month, d.limits_usd.you_month);
+  return { fraction: Math.min(day, month), label: month < day ? "This month's allowance" : "Today's allowance", day, month };
+}
+const allowText = (a) => `${a.label} · ${a.fraction <= 0 ? "used up" : Math.round(a.fraction * 100) + "% left"}`;
+
+// Found shut before he even tries: an allowance or the site's budget is used up, or training is paused.
+function shutByStatus() {
+  const d = ui.status;
+  if (!d) return null;
+  if (d.paused) return "paused";
+  const a = allowance();
+  if (!a) return null;
+  if (d.spent_usd.site_month >= d.limits_usd.site_month) return "site-month";
+  if (d.spent_usd.site_today >= d.limits_usd.site_today) return "site-day";
+  if (a.month <= 0) return "user-month";
+  if (a.day <= 0) return "user-day";
+  return null;
+}
+const shutReason = () => (ui.why && ui.why.shut ? ui.why.reason : shutByStatus());
+
+/* ---------- when training stops ---------- */
+// Training goes on until the trainee ends it, or the site stops it. Whatever stopped it is shown at
+// the top of the home screen. When it is shut until a set time his progress stays open, and only the
+// start buttons lock, saying when they open.
+const nextDay = () => { const n = new Date(); return new Date(Date.UTC(n.getUTCFullYear(), n.getUTCMonth(), n.getUTCDate() + 1)); };
+const nextMonth = () => { const n = new Date(); return new Date(Date.UTC(n.getUTCFullYear(), n.getUTCMonth() + 1, 1)); };
+// The allowances renew at midnight UTC, which is shown in the trainee's own time.
+const at = (d) => d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+const on = (d) => d.toLocaleDateString([], { month: "long", day: "numeric" }) + " at " + at(d);
+const goOn = () => (desktop.matches ? "press Start voice session" : "tap Continue by voice");
+const CARRY_ON = "you'll carry on where you left off";
+const OPEN = "Your progress is open meanwhile.";
+const STOPS = {
+  "user-day": () => ["Today's allowance is used up", `It renews at ${at(nextDay())}, and then ${CARRY_ON}. ${OPEN}`, true],
+  "user-month": () => ["This month's allowance is used up", `It renews on ${on(nextMonth())}, and then ${CARRY_ON}. ${OPEN}`, true],
+  "site-day": () => ["Training is closed for today", `The site has used today's budget. It opens again at ${at(nextDay())}. ${OPEN}`, true],
+  "site-month": () => ["Training is closed for this month", `The site has used this month's budget. It opens again on ${on(nextMonth())}. ${OPEN}`, true],
+  paused: () => ["Training is paused", `The site's owner has paused training for everyone. Try again later. ${OPEN}`, true],
+  "hearing-day": () => ["The coach can't hear anyone today", `The site has used today's free hearing. It opens again at ${at(nextDay())}, and then ${CARRY_ON}. ${OPEN}`, true],
+  expired: () => ["That session has ended", `${goOn().replace(/^./, (c) => c.toUpperCase())} to start a new one. Rounds you finished are saved on your card.`, false],
+  rate: () => ["That was too fast for the site", `Wait a minute, then ${goOn()}, and ${CARRY_ON}.`, false],
+  busy: () => ["The coach is busy", `Wait a moment, then ${goOn()}, and ${CARRY_ON}.`, false],
+  mic: () => ["The microphone is blocked", `Allow it for this page, then ${goOn()}, and ${CARRY_ON}.`, false],
+  unheard: () => ["The coach couldn't hear you", `The site's hearing failed. ${goOn().replace(/^./, (c) => c.toUpperCase())}, and ${CARRY_ON}.`, false],
+  ended: () => ["You ended the training", `To go on, ${goOn()}, and ${CARRY_ON}.`, false],
+};
+function whyFor(reason, said) {
+  if (STOPS[reason]) { const [title, text, shut] = STOPS[reason](); return { reason, title, text, shut }; }
+  return { reason: "other", title: "Training stopped", text: said || `To go on, ${goOn()}.`, shut: false };
+}
+// What a locked start button says after its name: when it opens.
+function opensWhen(reason) {
+  if (reason === "paused") return "training is paused";
+  if (/month/.test(reason)) return "opens " + nextMonth().toLocaleDateString([], { month: "long", day: "numeric" });
+  return "opens at " + at(nextDay());
+}
+function startButton(g, label, id = "start") {
+  const shut = shutReason();
+  if (shut) return `<button id="${id}" class="btn primary wide" type="button" aria-disabled="true">${icon("lock")}<span>${esc(label)} · ${esc(opensWhen(shut))}</span></button>`;
+  return `<button id="${id}" class="btn primary wide" type="button" data-act="start" data-group="${g}">${icon("mic")}<span>${esc(label)}</span></button>`;
+}
+
+/* ---------- pieces of the progress screens ---------- */
+const stageIndex = (f) => Math.max(0, STAGES.findIndex(([id]) => id === f?.stage));
+function stageBar(f) {
+  const cur = stageIndex(f);
+  return `<div class="stages" role="img" aria-label="Stage ${cur + 1} of 5">${STAGES.map((_, i) => `<i class="${i < cur ? "done" : i === cur ? "now" : ""}"></i>`).join("")}</div>`;
+}
+const passText = (t) => (t.sets_in_row !== null && t.sets_in_row !== undefined ? `${t.sets_in_row} of 3 sets` : `${t.passes_in_row} of ${t.passes_needed}`);
+const dots = (t) => {
+  const have = t.sets_in_row !== null && t.sets_in_row !== undefined ? t.sets_in_row : t.passes_in_row;
+  const need = t.sets_in_row !== null && t.sets_in_row !== undefined ? 3 : t.passes_needed;
+  return `<span class="dots" aria-hidden="true">${Array.from({ length: need }, (_, i) => `<i class="${i < have ? "on" : ""}"></i>`).join("")}</span>`;
+};
+function tacticStatus(t) {
+  if (!t || t.status === "not_taught") return { text: "Not yet taught", chip: "" };
+  if (t.status === "cleared") return { text: "Cleared", chip: "" };
+  if (t.status === "hard") return { text: `Hard · ${passText(t)}`, chip: "hard" };
+  return { text: `Drilling · ${passText(t)}`, chip: "current" };
+}
+const tacticOf = (f, id) => (f?.tactics || []).find((t) => t.id === id);
+// The current lesson's line on Home: its name, "first pass of two" when it has one of two passes.
+function lessonState(g, f, id) {
+  const e = (f.lessons || []).find((l) => l.id === id);
+  if (e && e.passes_in_row >= e.passes_needed) return "Done";
+  if (f.stopped_in?.id === id && (stoppedPartWay(g) || f.stopped_in.progress === "part_way")) return "Stopped part-way";
+  if (e && e.passes_needed === 2 && e.passes_in_row === 1) return "First pass of two";
+  if (f.stopped_in?.id === id && f.stopped_in.progress === "check_pending") return "Check next";
+  return e ? "Begun" : "Not started";
+}
+function groupLine(g) {
+  const f = fieldsOf(g);
+  if (!f) return "";
+  const stage = STAGE_NAME[f.stage] || "";
+  if (f.beginner && f.stopped_in?.kind === "lesson" && LESSON_NAME[f.stopped_in.id]) {
+    if (stoppedPartWay(g)) return `${stage} · stopped part-way`;
+    const e = (f.lessons || []).find((l) => l.id === f.stopped_in.id);
+    const first = e && e.passes_needed === 2 && e.passes_in_row === 1 ? ", first pass of two" : "";
+    return `${stage} · ${inSentence(LESSON_NAME[f.stopped_in.id])}${first}`;
+  }
+  const hard = f.hard_tactics?.[0];
+  return hard && TACTIC_NAME[hard] ? `${stage} · working on ${inSentence(TACTIC_NAME[hard])}` : stage;
+}
+// Which path a group opens: no card, a beginner stopped in a lesson, or the path in progress.
+function pathKind(g) {
+  const i = info(g), f = i?.fields;
+  if (!i || !i.saved_at) return "new";
+  if (!f) return "old";
+  if (f.beginner && f.stopped_in?.kind === "lesson") return "beginner";
+  return "path";
+}
+const START_LABEL = { new: "Start", old: "Start voice session", beginner: "Pick up where you left off", path: "Start voice session" };
+
+// The tactic rows of the current stage: the cleared (folded after three), the hard one he drills,
+// any being drilled, then the first not yet taught, then a way to all of them.
+function methodRows(g, f) {
+  const order = tacticsFor(g);
+  const all = order.map((id) => tacticOf(f, id) || { id, status: "not_taught" });
+  const cleared = all.filter((t) => t.status === "cleared");
+  const hard = f.hard_tactics?.[0] ? all.find((t) => t.id === f.hard_tactics[0]) : null;
+  const drilling = all.filter((t) => t.status === "drilling" && t !== hard);
+  const untaught = all.find((t) => t.status === "not_taught");
+  const row = (t) => {
+    const s = tacticStatus(t);
+    const cls = t.status === "hard" ? "row hard" : "row";
+    const name = t.status === "hard" || t.status === "drilling" ? `<b>${esc(TACTIC_NAME[t.id])}</b>` : esc(TACTIC_NAME[t.id]);
+    const right = s.chip === "hard" ? `<span style="color:var(--hard-ink);font-weight:600">${s.text}${dots(t)}</span>` : `<span${t.status === "not_taught" ? ' class="muted"' : ' style="font-weight:600"'}>${s.text}</span>`;
+    return `<div class="${cls}"><span>${name}</span>${right}</div>`;
+  };
+  const rows = [];
+  const lesson = (f.lessons || []).find((l) => l.id === "argument");
+  if (f.stage === "method" && (!lesson || lesson.passes_in_row < lesson.passes_needed))
+    rows.push(`<div class="row"><span>${LESSON_NAME.argument}</span><span>${lessonState(g, f, "argument")}</span></div>`);
+  cleared.slice(0, 3).forEach((t) => rows.push(row(t)));
+  if (cleared.length > 3) rows.push(`<div class="row"><span class="muted">${cleared.length - 3} more cleared</span><span></span></div>`);
+  if (hard) rows.push(row(hard));
+  drilling.forEach((t) => rows.push(row(t)));
+  if (untaught) rows.push(row(untaught));
+  rows.push(`<div class="row"><a href="#tactics/${g}" style="display:flex;justify-content:space-between;width:100%;align-items:center">All ${order.length} tactics${icon("next", "s16")}</a></div>`);
+  return rows.join("");
+}
+function stageRows(g, f, stage) {
+  if (stage === "method") return methodRows(g, f);
+  if (stage === "turn_to_christ") {
+    const b = f.bridge || {};
+    return [
+      `<div class="row"><span>Tell the gospel</span><span>${b.gospel_in_row ?? DASH} of 2</span></div>`,
+      `<div class="row"><span>Crossing rounds</span><span>${b.crossing_hits_last5 ?? DASH} of 5 · 4 needed</span></div>`,
+      `<div class="row"><span>Full conversations</span><span>${b.full_passes ?? DASH} passed</span></div>`,
+    ].join("");
+  }
+  return STAGE_LESSONS[stage].map((id) => {
+    const name = id === "background" ? "Who they are (optional)" : LESSON_NAME[id];
+    const state = lessonState(g, f, id);
+    return `<div class="row"><span>${esc(name)}</span><span${state === "Not started" ? ' class="muted"' : ""}>${state}</span></div>`;
+  }).join("");
+}
+
+// The five stages, as a path down the screen (M1, M9, M10).
+function stagePath(g, f) {
+  const cur = f ? stageIndex(f) : -1;
+  const allCleared = f && tacticsFor(g).every((id) => tacticOf(f, id)?.status === "cleared");
+  return `<ol class="path">${STAGES.map(([id, name], i) => {
+    const state = !f ? "locked" : i < cur ? "done" : i === cur ? "now" : "locked";
+    const node = state === "done" ? `<span class="node done">${icon("check", "s16")}</span>` : `<span class="node ${state}">${i + 1}</span>`;
+    const line = i < 4 ? `<span class="link-line${state === "done" ? " passed" : ""}"></span>` : "";
+    let sub = "";
+    if (state === "done") sub = `<div class="caption">Done</div>`;
+    else if (!f && i === 0) sub = `<div class="caption">Not started</div>`;
+    else if (id === "turn_to_christ" && state === "locked" && !allCleared) sub = `<div class="caption">Opens once every tactic is cleared</div>`;
+    const rows = state === "now" ? `<div class="surface rows">${stageRows(g, f, id)}</div>` : "";
+    return `<li><div class="rail">${node}${line}</div><div class="body"><div class="title">${name}</div>${sub}${rows}</div></li>`;
+  }).join("")}</ol>`;
+}
+
+// What comes next, under the path.
+function nextCard(g) {
+  const kind = pathKind(g), f = fieldsOf(g);
+  if (kind === "new") return `<div class="next"><b>Your first session</b>The coach asks where you start, then teaches or practises from there.</div>`;
+  if (kind === "old") return `<div class="next"><b>Next session</b>Your progress appears after your next round.</div>`;
+  if (kind === "beginner") {
+    const lesson = LESSON_NAME[f.stopped_in.id] || "the lesson";
+    const sameDay = info(g)?.last_turn_at && new Date(info(g).last_turn_at).toDateString() === new Date().toDateString();
+    return `<div class="next"><b>When you come back</b>${sameDay ? `The coach picks up the rest of “${esc(lesson)}.”` : `A short spoken review of what you studied, then the rest of “${esc(lesson)}.”`}</div>`;
+  }
+  const review = (f.passages || []).length ? `<div class="mono" style="margin-top:6px;font-size:12px">Review: ${esc(f.passages.join(" · "))}</div>` : "";
+  return `<div class="next"><b>Next session</b>${esc(f.next || DASH)}${review}</div>`;
+}
+
+/* ---------- Home (M5, M11) and, on a wide screen, the chosen group beside it (D1) ---------- */
+function groupItem(g) {
+  const i = info(g), f = i?.fields;
+  const current = desktop.matches && g === selectedGroup() ? ' aria-current="true"' : "";
+  const chev = icon("next", "s16");
+  const a = (cls, inner) => `<li><a class="group ${cls}" href="#path/${g}" data-group="${g}"${current}>${inner}</a></li>`;
+  if (i === undefined) return a("compact", `<span class="name">${NAME[g]}</span><span class="state">${DASH}</span>`);
+  if (!i || !i.saved_at) return a("compact", `<span class="name">${NAME[g]}</span><span class="state">Not started${chev}</span>`);
+  const active = g === activeGroup();
+  const status = active ? `<span class="chip current">Active</span>` : `<span class="state">Last trained ${shortDate(new Date(i.saved_at))}</span>`;
+  if (!f) return a(`compact${active ? " active" : ""}`, `<span class="name">${NAME[g]}</span><span class="state">Started${chev}</span>`);
+  return a(active ? "active" : "", `<div class="top"><span class="name">${NAME[g]}</span>${status}</div>${stageBar(f)}<div class="sub">${esc(groupLine(g))}</div>`);
+}
+
+function renderBanner() {
+  const el = $("why");
+  const shut = !ui.why?.shut ? shutByStatus() : null;
+  const why = shut ? whyFor(shut) : ui.why;
+  if (!why) { el.hidden = true; el.innerHTML = ""; return; }
+  el.hidden = false;
+  el.className = "banner" + (why.shut ? " shut" : "");
+  const sign = icon(why.shut ? "clock" : "info");
+  if (why.reason === "mic") {
+    el.innerHTML = `${sign}<div style="flex:1">
+      <button class="help" type="button" data-act="mic-help" aria-expanded="${ui.micHelp}" aria-labelledby="why-title mic-hint" aria-describedby="why-text">
+        <b id="why-title">${esc(why.title)}</b><span id="why-text">${esc(why.text)}</span> <u id="mic-hint">${ui.micHelp ? "Hide the steps" : "Show me how"}</u>
+      </button>
+      <ol ${ui.micHelp ? "" : "hidden"}><li>iPhone or iPad (Safari): tap aA in the address bar, then Website Settings, Microphone, Allow.</li><li>Chrome or Edge: tap the icon left of the address, then Permissions, Microphone, Allow.</li></ol>
+    </div>`;
+    return;
+  }
+  el.innerHTML = `${sign}<div><b id="why-title">${esc(why.title)}</b><span id="why-text">${esc(why.text)}</span></div>`;
+}
+
+function renderHome() {
+  $("today").textContent = new Date().toLocaleDateString([], { weekday: "long", day: "numeric", month: "long" });
+  const a = allowance();
+  $("allow").hidden = !a;
+  $("allow").textContent = a ? allowText(a) : "";
+  $("allow-desk").textContent = a ? allowText(a) : "";
+  renderBanner();
+  const failed = ui.cardsFailed
+    ? `<li><div class="banner">${icon("info")}<div><b>Couldn't load your progress. Training still works.</b><button class="link retry" type="button" data-act="retry-cards">Try again</button></div></div></li>`
+    : "";
+  $("groups").innerHTML = failed + GROUPS.map(([g]) => groupItem(g)).join("");
+  // The card at the foot (phone and tablet): what's next, and the way to carry on.
+  const shut = shutReason();
+  const g = continueGroup();
+  const firstVisit = ui.cards && !GROUPS.some(([id]) => info(id)?.saved_at) && !g;
+  let bottom;
+  if (shut) bottom = `<div class="ink-card" style="display:flex;flex-direction:column;gap:10px"><p class="small">Voice training is closed for now. You can still look at your progress.</p>
+      <button class="btn wide" type="button" aria-disabled="true">${icon("lock")}<span>Continue by voice · ${esc(opensWhen(shut))}</span></button></div>`;
+  else if (firstVisit || !g) bottom = `<div class="ink-card"><p class="small">Welcome. Pick the group you most want to reach. The coach teaches you first, then you practise by voice.</p></div>`;
+  else {
+    const next = fieldsOf(g)?.next || "Carry on where you left off.";
+    bottom = `<div class="ink-card" style="display:flex;flex-direction:column;gap:10px"><p class="small"><span class="eyebrow" style="display:block;margin-bottom:2px">Next up · ${esc(NAME[g])}</span>${esc(next)}</p>
+      <button class="btn inverse wide" type="button" data-act="continue">${icon("mic", "s18")}<span>Continue by voice</span></button></div>`;
+  }
+  $("bottom").innerHTML = bottom;
+  $("detail").innerHTML = desktop.matches ? renderDetail(selectedGroup()) : "";
+}
+
+// The chosen group, beside the list on a wide screen (D1).
+function renderDetail(g) {
+  const f = fieldsOf(g), kind = pathKind(g);
+  const cur = f ? stageIndex(f) : -1;
+  const stageLine = f ? `Stage ${cur + 1} of 5 · ${STAGE_NAME[f.stage]}` : info(g) === undefined ? DASH : "Not started";
+  const strip = STAGES.map(([id, name], i) => {
+    const state = !f ? (i === 0 ? "Not started" : "Locked") : i < cur ? "Done" : i === cur ? "Now" : "Locked";
+    const node = state === "Done" ? `<span class="node done">${icon("check", "s16")}</span>` : `<span class="node ${state === "Now" ? "now" : "locked"}">${i + 1}</span>`;
+    return `<div>${node}<b>${name}</b><span>${state}</span></div>`;
+  }).join("");
+  let main;
+  if (kind === "path") {
+    const hard = f.hard_tactics?.[0];
+    const rows = tacticsFor(g).map((id) => {
+      const t = tacticOf(f, id) || { id, status: "not_taught", hits: 0, chances: 0 };
+      const s = tacticStatus(t);
+      return `<tr class="${t.status === "hard" ? "hard" : ""}"><td>${esc(TACTIC_NAME[id])}</td><td>${t.chances ? `${t.hits} of ${t.chances}` : DASH}</td><td${s.chip === "hard" ? ' style="color:var(--hard-ink);font-weight:600"' : ""}>${s.text}</td></tr>`;
+    }).join("");
+    main = `<section class="surface card-pad"><div class="head-row"><h3 class="eyebrow">Tactic board · last three rounds</h3><a href="#tactics/${g}" class="small">Open</a></div>
+      ${hard ? `<p class="small" style="color:var(--hard-ink);font-weight:600">Hard: ${esc(inSentence(TACTIC_NAME[hard]))}</p>` : ""}
+      <table class="board"><thead><tr><th>Tactic</th><th>Hits</th><th>Status</th></tr></thead><tbody>${rows}</tbody></table></section>`;
+  } else if (kind === "beginner") {
+    main = `<section class="surface card-pad"><h3 class="eyebrow">Lessons · ${esc(STAGE_NAME[f.stage])}</h3><div class="rows" style="margin:0">${stageRows(g, f, f.stage)}</div></section>`;
+  } else {
+    main = `<section class="surface card-pad"><h3 class="eyebrow">${kind === "old" ? "Your progress" : "Your first session"}</h3>
+      <p>${kind === "old" ? "Your progress appears after your next round." : "The coach asks where you start, then teaches or practises from there."}</p></section>`;
+  }
+  const next = kind === "path" ? `<div class="ink-card"><p class="eyebrow">Next session</p><p style="margin-top:4px">${esc(f.next || DASH)}</p>${(f.passages || []).length ? `<p class="mono muted" style="margin-top:6px;font-size:12px">Review: ${esc(f.passages.join(" · "))}</p>` : ""}</div>`
+    : kind === "beginner" ? `<div class="ink-card"><p class="eyebrow">When you come back</p><p style="margin-top:4px">${esc(nextCard(g).replace(/<[^>]+>/g, " ").replace(/^\s*When you come back\s*/, "").trim())}</p></div>` : "";
+  const stones = f ? milestoneSummary(g, f) : "";
+  return `<div class="head-row" style="align-items:flex-end;flex-wrap:wrap">
+      <div><p class="mono">${esc(stageLine)}</p><h2 style="font:700 30px/1.1 var(--sans);margin-top:4px">${NAME[g]}</h2></div>
+      <div style="min-width:260px">${startButton(g, START_LABEL[kind])}</div>
+    </div>
+    <div class="stage-strip">${strip}</div>
+    <div class="cols"><div>${main}</div><div>${next}${stones}</div></div>
+    <blockquote>“Everyone who is fully trained will be like his teacher.” Luke 6:40</blockquote>`;
+}
+function milestoneSummary(g, f) {
+  const ms = f.milestones || {};
+  const passed = (f.personas || []).filter((p) => p.passed).length;
+  const cleared = tacticsFor(g).filter((id) => tacticOf(f, id)?.status === "cleared").length;
+  const line = (name, text) => `<div class="row" style="padding:10px 0"><span style="font-weight:600">${name}</span><span class="small">${text}</span></div>`;
+  return `<section class="surface card-pad"><div class="head-row"><h3 class="eyebrow">Milestones</h3><a href="#milestones/${g}" class="small">Open</a></div>
+    ${line("Street ready", ms.street_ready ? `Reached ${shortDate(localDay(ms.street_ready))}` : `${passed} of 3 members passed`)}
+    ${line("Capable", ms.capable ? `Reached ${shortDate(localDay(ms.capable))}` : ms.street_ready ? `${cleared} of ${tacticsFor(g).length} tactics · ${f.real_conversations ?? 0} of 3 real talks` : "Locked")}
+    ${line("Master", ms.master ? `Reached ${shortDate(localDay(ms.master))}` : ms.capable ? `${f.coaching?.trainees_debriefed ?? 0} of 2 trained` : "Locked")}
+  </section>`;
+}
+
+/* ---------- Your path (M1, M9, M10) ---------- */
+function renderPath(g) {
+  const f = fieldsOf(g), kind = pathKind(g);
+  const stageLine = f ? `Stage ${stageIndex(f) + 1} of 5 · ${STAGE_NAME[f.stage]}` : info(g) === undefined ? DASH : kind === "old" ? "Started" : "Not started";
+  return `<div class="column" style="min-height:100dvh">
+    <div class="head-row"><a class="back" href="#home">${icon("back")}Home</a><span style="font-weight:600">${NAME[g]}</span></div>
+    <div style="display:flex;flex-direction:column;gap:4px">
+      <h1 tabindex="-1">Your path</h1>
+      <div class="head-row"><p class="mono">${esc(stageLine)}</p>${f ? `<a class="link" href="#milestones/${g}" style="color:var(--ink)">Milestones${icon("next", "s16")}</a>` : ""}</div>
+    </div>
+    ${kind === "old" ? `<div class="banner">${icon("info")}<div>Your progress appears after your next round.</div></div>` : ""}
+    ${stagePath(g, f)}
+    <div style="margin-top:auto;display:flex;flex-direction:column;gap:12px">${nextCard(g)}${startButton(g, START_LABEL[kind])}</div>
+  </div>`;
+}
+
+/* ---------- Tactic board (M2) ---------- */
+function renderTactics(g) {
+  const f = fieldsOf(g);
+  const order = tacticsFor(g);
+  const all = order.map((id) => tacticOf(f, id) || { id, status: "not_taught", hits: 0, chances: 0 });
+  const hard = f?.hard_tactics?.[0] ? tacticOf(f, f.hard_tactics[0]) : null;
+  const shown = all.filter((t) => ui.filter === "all" || (ui.filter === "hard" ? t.status === "hard" : t.status === "cleared"));
+  const rows = shown.map((t) => {
+    const s = tacticStatus(t);
+    if (t.status === "not_taught") return `<li class="tactic untaught"><div class="top"><span>${esc(TACTIC_NAME[t.id])}</span><span class="caption">Not yet taught</span></div></li>`;
+    const fill = t.status === "cleared" ? "" : t.status === "hard" ? "hard" : "now";
+    const pct = t.chances ? Math.round((t.hits / t.chances) * 100) : 0;
+    return `<li class="tactic${t.status === "hard" ? " hard" : ""}"><div class="top"><span style="font-weight:600">${esc(TACTIC_NAME[t.id])}</span><span class="chip ${s.chip}">${s.text}</span></div>
+      <div class="count"><div class="bar" role="img" aria-label="${t.hits} hits of ${t.chances} chances"><i class="${fill}" style="width:${pct}%"></i></div><span aria-hidden="true">${t.chances ? `${t.hits} of ${t.chances}` : DASH}</span></div></li>`;
+  }).join("");
+  const filter = (id, name) => `<button type="button" data-act="filter" data-filter="${id}" aria-pressed="${ui.filter === id}">${name}</button>`;
+  return `<div class="column">
+    <div class="head-row"><a class="back" href="#path/${g}">${icon("back")}Your path</a><span class="small">${NAME[g]}</span></div>
+    <h1 tabindex="-1">Tactic board</h1>
+    ${!f ? `<div class="banner">${icon("info")}<div>Your progress appears after your next round.</div></div>` : ""}
+    ${hard ? `<div class="banner shut">${icon("info")}<div><b style="display:inline">Hard right now:</b> ${esc(inSentence(TACTIC_NAME[hard.id]))}. Missed ${hard.chances - hard.hits} of ${hard.chances} chances in your last three rounds.</div></div>` : ""}
+    <div class="seg" role="group" aria-label="Show">${filter("all", "All")}${filter("hard", "Hard")}${filter("cleared", "Cleared")}</div>
+    <ul class="surface" style="list-style:none;margin:0;padding:0">${rows || `<li class="tactic"><span class="muted">None yet.</span></li>`}</ul>
+    <p class="caption">Bars show hits out of chances in your last three rounds. Tactics are taken in this order; the hardest one gets most of each session.</p>
+  </div>`;
+}
+
+/* ---------- Milestones (M3) ---------- */
+function renderMilestones(g) {
+  const f = fieldsOf(g);
+  if (!f) return `<div class="column"><a class="back" href="#path/${g}">${icon("back")}Your path</a><h1 tabindex="-1">From trainee to trainer</h1><div class="banner">${icon("info")}<div>Your progress appears after your next round.</div></div></div>`;
+  const ms = f.milestones || {};
+  const reached = (d) => `<span class="chip">${icon("check", "s16")}Reached ${shortDate(localDay(d))}</span>`;
+  const lock = `<svg class="icon s18" role="img" aria-label="Locked"><use href="#i-lock"/></svg>`;
+  const n = tacticsFor(g).length;
+  const cleared = tacticsFor(g).filter((id) => tacticOf(f, id)?.status === "cleared").length;
+  const stone = (cls, name, right, body) => `<section class="stone ${cls}"><div class="top"><h2 style="font:inherit">${name}</h2>${right}</div>${body}</section>`;
+  const master = stone(ms.master ? "reached" : ms.capable ? "current" : "locked", "Master", ms.master ? reached(ms.master) : ms.capable ? `<span class="chip current">In progress</span>` : lock,
+    `<p class="caption">Pass two practice rounds as the coach, then train two Christians and debrief each.</p>` +
+    (ms.capable ? `<div class="facts"><div><span>Practice rounds as the coach</span><span>${f.coaching?.passes_in_row ?? 0} of 2</span></div><div><span>Christians trained and debriefed</span><span>${f.coaching?.trainees_debriefed ?? 0} of 2</span></div></div>` : ""));
+  const capable = stone(ms.capable ? "reached" : ms.street_ready ? "current" : "locked", "Capable", ms.capable ? reached(ms.capable) : ms.street_ready ? `<span class="chip current">In progress</span>` : lock,
+    `<div class="facts"><div><span>Every tactic cleared</span><span>${cleared} of ${n}</span></div>
+      <div><span>Rapid-fire answers</span><span>${f.rapid_fire === null || f.rapid_fire === undefined ? "9 of 10 needed" : `best ${f.rapid_fire} of 10 · 9 needed`}</span></div>
+      <div><span>Real conversations debriefed</span><span>${f.real_conversations ?? 0} of 3</span></div></div>`);
+  const personas = f.personas || [];
+  const upNext = personas.findIndex((p) => !p.passed);
+  const members = ["gentle", "firmer", "hardest"].map((kind, i) => {
+    const p = personas[i] || { passed: false };
+    const state = p.passed ? "done" : i === upNext ? "now" : "locked";
+    return `<div class="member"><span class="dot ${state}">${state === "done" ? icon("check", "s16") : ""}</span><span${state === "now" ? ' style="font-weight:600"' : ""}>Member ${i + 1} · ${kind}</span><span class="caption">${state === "done" ? "Passed" : state === "now" ? "Up next" : "Locked"}</span></div>`;
+  }).join("");
+  const street = stone(ms.street_ready ? "reached" : "current", "Street ready", ms.street_ready ? reached(ms.street_ready) : `<span class="chip current">In progress</span>`,
+    `<p class="caption muted">Pass a full conversation with each of the first three members, in order of difficulty.</p><div class="facts" style="gap:8px">${members}</div>`);
+  return `<div class="column">
+    <a class="back" href="#path/${g}">${icon("back")}Your path</a>
+    <div><p class="small">${NAME[g]}</p><h1 tabindex="-1" style="margin-top:2px">From trainee to trainer</h1></div>
+    ${master}${capable}${street}
+    <section class="stone surface" style="flex-direction:row;justify-content:space-between;align-items:center"><h2 style="font-size:16px">Trainee</h2><span class="caption">Started ${f.started_at ? shortDate(localDay(f.started_at)) : DASH}</span></section>
+    <blockquote style="margin-top:auto">“Everyone who is fully trained will be like his teacher.” Luke 6:40</blockquote>
+  </div>`;
+}
+
+/* ---------- After the round (M4, D4) and the scores on their way (M17) ---------- */
+const dayLabel = (ymd) => (ymd === todayYmd() ? "today" : shortDate(localDay(ymd)));
+const scoreText = (n) => (Number.isInteger(n) ? String(n) : (Math.round(n * 10) / 10).toFixed(1));
+function renderRound(g) {
+  const f = fieldsOf(g), r = f?.last_round;
+  if (!r) return `<div class="column"><a class="back" href="#path/${g}">${icon("back")}Your path</a><h1 tabindex="-1">No round yet</h1><p>Your scores appear here after the coach coaches a round.</p></div>`;
+  const drilled = tacticOf(f, r.drill);
+  const objection = (f.new_objections || []).slice(-1)[0];
+  const issue = objection ? "https://github.com/faadiallop/Apologetics-Bootcamp/issues/new?title=" + encodeURIComponent("New objection: " + objection.text.slice(0, 80)) +
+    "&body=" + encodeURIComponent(`${objection.text}\n\nWhere it was seen: ${objection.seen}\nGroup: ${NAME[g]}`) : "";
+  const score = (name, v) => `<span>${name}</span><div class="bar tall" role="img" aria-label="${name}: ${v} out of 10"><i class="now" style="width:${v * 10}%"></i></div><b>${v}</b>`;
+  const counts = (r.counts || []).map((c) => `<div class="split"><span>${esc(TACTIC_NAME[c.id] || c.id)}</span><span style="font-weight:600${tacticOf(f, c.id)?.status === "hard" ? ";color:var(--hard-ink)" : ""}">${c.hits} of ${c.chances} chances</span></div>`).join("");
+  const again = shutReason() ? `<button class="btn primary" type="button" aria-disabled="true">${icon("lock")}<span>Same drill again</span></button>` : `<button class="btn primary" type="button" data-act="again" data-group="${g}">Same drill again</button>`;
+  return `<div class="column" style="min-height:100dvh">
+    <div class="head-row"><span class="mono" style="font-size:12px">${esc(drillName(r.drill))} · round ${r.round_in_drill} · ${dayLabel(r.date)}</span>
+      <a href="#path/${g}" aria-label="Close and go to your path" class="back" style="justify-content:center;width:44px;margin:0 -12px 0 0">${icon("x")}</a></div>
+    <div class="head-row" style="align-items:flex-end">
+      <div><h1 tabindex="-1">${r.passed ? "A pass" : "Not a pass yet"}</h1>${drilled && TACTIC_NAME[r.drill] ? `<p class="small" style="margin-top:4px">Passes in a row: ${passText(drilled)}</p>` : ""}</div>
+      <div style="text-align:right"><div class="score">${scoreText(r.overall)}</div><div class="caption">out of 10</div></div>
+    </div>
+    <section class="surface card-pad"><h2 class="sr">Scores</h2><div class="scores">${score("Knowledge", r.knowledge)}${score("Wisdom", r.wisdom)}${score("Character", r.character)}</div>${counts}
+      ${objection ? `<div class="split"><span>New objection noted</span><a href="${esc(issue)}" target="_blank" rel="noopener" aria-label="Send it to the author (opens GitHub in a new tab)" class="link" style="text-decoration:underline">Send it to the author${icon("out", "s16")}</a></div>` : ""}
+    </section>
+    <section class="surface card-pad"><h2 class="eyebrow">Done well</h2><p class="small">${esc(r.done_well)}</p></section>
+    ${r.to_change ? `<section class="surface card-pad"><h2 class="eyebrow" style="color:var(--hard-ink)">One thing to change</h2><p class="small muted">You said:</p><p class="quote">“${esc(r.to_change.said)}”</p><p class="small muted">Try instead:</p><p class="quote" style="background:rgba(10,22,40,.08)">“${esc(r.to_change.better)}”</p></section>` : ""}
+    <div class="actions"><a class="btn secondary" href="#path/${g}">Back to your path</a>${again}</div>
+  </div>`;
+}
+function renderSaving(g) {
+  return `<div class="column" style="min-height:100dvh">
+    <div class="head-row"><span class="mono" style="font-size:12px">${esc(live.drill ? drillName(live.drill) : NAME[g])} · today</span>
+      <a href="#path/${g}" data-act="leave" aria-label="Close and go to your path" class="back" style="justify-content:center;width:44px;margin:0 -12px 0 0">${icon("x")}</a></div>
+    <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center">
+      <div class="spinner" aria-hidden="true"></div>
+      <h1 tabindex="-1" aria-busy="true">Your scores are on their way</h1>
+      <p>The coach is saving your round. This takes a few seconds.</p>
+    </div>
+  </div>`;
+}
+
+/* ---------- moving between screens ---------- */
+const VIEWS = ["cannot-view", "signin-view", "choose", "page", "live"];
+function showView(id) {
+  for (const v of VIEWS) $(v).hidden = v !== id;
+  // The site round and the page tests look for the home screen by this class.
+  $("choose").classList.toggle("gone", id !== "choose");
+}
+function showPage(html, focus) {
+  $("page").innerHTML = html;
+  showView("page");
+  if (focus) { scrollTo(0, 0); $("page").querySelector("h1")?.focus({ preventScroll: true }); }
+}
+function render(focus = false) {
+  if (!token || training) return;
+  if (ui.special === "saving") return showPage(renderSaving(live.group), focus);
+  const [name, g0] = location.hash.slice(1).split("/");
+  const g = NAME[g0] ? g0 : null;
+  if (name === "path" && g && desktop.matches) selectGroup(g);
+  if (name === "path" && g && !desktop.matches) return showPage(renderPath(g), focus);
+  if (name === "tactics" && g) return showPage(renderTactics(g), focus);
+  if (name === "milestones" && g) return showPage(renderMilestones(g), focus);
+  if (name === "round" && g) return showPage(renderRound(g), focus);
+  renderHome();
+  showView("choose");
+  if (focus) scrollTo(0, 0);
+}
+// Go to a screen; the same screen again is drawn afresh.
+function go(hash) {
+  if (location.hash === hash) render(true);
+  else location.hash = hash;
+}
+const goHome = (g) => go(desktop.matches && g ? `#path/${g}` : "#home");
+addEventListener("hashchange", () => { ui.special = null; scoresRun++; render(true); });
+desktop.addEventListener("change", () => (training ? renderLive() : render()));
+
+/* ---------- the live screen ---------- */
+const live = { group: "", drill: null, inRound: false, roundEnded: false, coached: false, member: "", scene: "", pending: null, floor: null,
+  lastReply: "", announced: "", centre: null, before: "null", left: null, sheetPushed: false };
+let forced = null;      // what he said by a button instead of by voice ("Time out.")
+let againAsked = false; // Again was pressed while the coach spoke: say his last reply once it is whole
+const AGAIN = {};       // stands for "say that again" in place of his words
+
+function enterLive(g) {
+  Object.assign(live, { group: g, drill: null, inRound: false, roundEnded: false, coached: false, member: "", scene: "", pending: null, floor: null,
+    lastReply: "", announced: "", centre: null, left: null, before: JSON.stringify(fieldsOf(g)?.last_round ?? null) });
+  forced = null; againAsked = false;
+  training = true;
+  $("low").hidden = true;
+  showView("live");
+  $("panel").hidden = true;
+  $("progress-toggle").setAttribute("aria-expanded", "false");
+  if (desktop.matches && store.getItem("panel-open") === "1") openPanel(false);
+  renderLive();
+}
+
+// What the live screen shows, from who has the floor (section 4).
+function liveState() {
+  if (mode === "waiting") return live.inRound ? "muted" : "muted-no-round";
+  if (mode === "listening") return live.inRound ? "turn" : "turn-no-round";
+  if (mode === "speaking") {
+    if (live.floor === "member") return "member";
+    if (live.inRound) return "timeout";
+    return live.roundEnded ? "coaching" : "lesson";
+  }
+  return "thinking";
+}
+const COACH_STATES = ["timeout", "lesson", "coaching"];
+function renderLive() {
+  if ($("live").hidden) return;
+  const st = liveState();
+  const name = live.member || "The member";
+  $("live").dataset.state = st;
+  $("live").classList.toggle("speaking", mode === "speaking");
+  $("live-eyebrow").textContent = st === "timeout" ? "Time out" : st === "coaching" || (live.roundEnded && !live.inRound) ? "After the round" : live.inRound ? "Live" : "Lesson";
+  $("live-title").textContent = live.drill ? drillName(live.drill) : NAME[live.group] || "";
+  const f = fieldsOf(live.group);
+  const lesson = f?.stopped_in?.kind === "lesson" && LESSON_NAME[f.stopped_in.id] ? `Lesson: ${inSentence(LESSON_NAME[f.stopped_in.id])}` : "";
+  const [head, sub] = {
+    member: [`${name} is speaking`, live.scene],
+    turn: ["Your turn: speak now", `${name} is listening`],
+    "turn-no-round": ["Your turn: speak now", "The coach is listening"],
+    thinking: ["Thinking…", "One moment"],
+    muted: [`Mic off: ${name} can't hear you`, "Tap Unmute to answer"],
+    "muted-no-round": ["Mic off: the coach can't hear you", "Tap Unmute to answer"],
+    timeout: ["Coach is speaking", `${name} steps out until the coach is done`],
+    lesson: ["Coach is speaking", lesson],
+    coaching: ["Coach is speaking", "Coaching your round"],
+  }[st];
+  $("live-head").textContent = head;
+  $("live-sub").textContent = sub || "";
+  $("panel-state").textContent = head;
+  // The chips name who is in the round, only while a member is in it.
+  const chips = live.inRound && !["lesson", "coaching"].includes(st);
+  $("chips").hidden = !chips;
+  $("chip-member").textContent = st === "timeout" ? `${name} · paused` : `${name} · member`;
+  $("chip-member").classList.toggle("on", st === "member" || st === "turn");
+  $("chip-coach").classList.toggle("on", st === "timeout");
+  $("back-to-member").hidden = st !== "timeout";
+  $("back-to-member").textContent = `Back to ${live.member || "the member"}`;
+  // Mute: its name and its label switch together; the headline states the condition.
+  const muted = !micOn;
+  $("mute").setAttribute("aria-label", muted ? "Unmute" : "Mute");
+  $("mute-cap").textContent = muted ? "Unmute" : "Mute";
+  $("mute").classList.toggle("on", muted);
+  $("mute").querySelector("use").setAttribute("href", muted ? "#i-mic-off" : "#i-mic");
+  // One centre button: Time out while a round runs, Again while the coach has the floor. Its label and
+  // action change, so focus is never lost; it is kept, inert, rather than removed while it has focus.
+  let kind = ["member", "turn", "muted"].includes(st) && live.inRound ? "timeout" : COACH_STATES.includes(st) ? "again" : null;
+  const centre = $("centre"), focused = document.activeElement === centre;
+  if (!kind && focused) kind = live.centre;
+  centre.hidden = !kind;
+  centre.closest(".control").style.visibility = kind ? "" : "hidden";
+  if (kind) {
+    live.centre = kind;
+    centre.textContent = kind === "timeout" ? "Time out" : "Again";
+    $("centre-cap").textContent = kind === "timeout" ? "Or say “time out”" : "Hear that again";
+    centre.setAttribute("aria-disabled", String(st === "thinking" || (kind === "again" && !live.lastReply)));
+  }
+  // Only these are announced, so nothing talks over the voices.
+  const said = st === "turn" || st === "turn-no-round" ? "Your turn: speak now" : st.startsWith("muted") ? head : COACH_STATES.includes(st) ? "Coach is speaking" : "";
+  if (said && said !== live.announced) announce(said);
+  live.announced = said;
+  if (!$("panel").hidden) renderPanel();
+}
+
+// The member's name and scene, from the coach's setup: he brings her in with "Here's" and her name.
+function setupOf(before) {
+  const text = before.replace(/<\/?member>/gi, "");
+  const found = [...text.matchAll(/Here(?:'|’)s ([A-Z][\p{L}'’-]+)/gu)].pop();
+  if (!found) return { name: "", scene: "" };
+  const para = text.slice(0, found.index).split(/\n\s*\n/).pop().trim();
+  const first = ((para.match(/[^.!?…]+[.!?…]+/) || [""])[0]).replace(/[*_#`]/g, "").trim();
+  return { name: found[1], scene: first.length <= 120 ? first : "" };
+}
+// As each piece of a reply begins: who has the floor. The member's first words begin the round.
+onVoice = (his) => {
+  live.floor = his ? "member" : "coach";
+  if (his && !live.inRound) {
+    const p = live.pending || { name: "", scene: "" };
+    Object.assign(live, { inRound: true, roundEnded: false, member: p.name || live.member, scene: p.scene, pending: null });
+  }
+  renderLive();
+};
+
+function setMode(next) {
+  mode = next;
+  // When training ends the screen may sleep again.
+  if (next === "idle" && wakeLock) { wakeLock.release().catch(() => {}); wakeLock = null; }
+  if (next === "idle") { whenMicOn = null; pausedAnswer = null; micOn = true; dropAhead(); closeStreamMic(); }
+  if (next !== "speaking") live.floor = null;
+  renderLive();
+}
+
+// Shown while training, once little of his allowance is left (S19).
+function showLow(fraction) {
+  live.left = fraction;
+  const low = typeof fraction === "number" && fraction > 0 && fraction < 0.2;
+  $("low").hidden = !low;
+  if (low) $("low").textContent = `${allowance()?.label || "Today's allowance"}: ${Math.round(fraction * 100)}% left`;
+}
+
+/* ---------- the live buttons ---------- */
+// Time out: stops whoever is speaking and sends "time out" as his turn.
+function timeOut() {
+  if (mode === "speaking") { forced = "Time out."; if (stopSpeaking) stopSpeaking(); }
+  else if (mode === "listening" && stopListening) stopListening(false, "Time out.");
+  else if (mode === "waiting" && pausedAnswer) pausedAnswer("Time out.");
+}
+// Again: the coach's last reply, said again from memory, with no new call.
+function sayAgain() {
+  if (!live.lastReply && mode !== "speaking") return;
+  if (mode === "speaking") { againAsked = true; if (stopSpeaking) stopSpeaking(); }
+  else if (mode === "listening" && stopListening) stopListening(false, AGAIN);
+  else if (mode === "waiting" && pausedAnswer) pausedAnswer(AGAIN);
+}
+$("centre").addEventListener("click", () => {
+  if ($("centre").getAttribute("aria-disabled") === "true") return;
+  (live.centre === "timeout" ? timeOut : sayAgain)();
+});
+$("mute").addEventListener("click", () => { setMic(!micOn); renderLive(); });
+// Back to the member: the coach's words stop, and the page listens for his next turn, sending nothing.
+$("back-to-member").addEventListener("click", () => { if (mode === "speaking" && stopSpeaking) stopSpeaking(); });
+$("end").addEventListener("click", () => {
+  const coached = live.coached || liveState() === "coaching";
+  finish("ended", undefined, { coached });
 });
 
+/* ---------- the progress panel (M7, D2) ---------- */
+function renderPanel() {
+  const g = live.group, f = fieldsOf(g);
+  if (!f) {
+    $("panel-body").innerHTML = `<div class="head-row"><h2 id="panel-title" tabindex="-1" style="font:700 26px/1.1 var(--sans)">Your progress</h2><span class="mono muted" style="font-size:12px">${NAME[g]}</span></div>
+      <p class="small desk-only muted">Training keeps going while this is open.</p><p>Your progress appears after your next round.</p>`;
+    return;
+  }
+  const all = tacticsFor(g).map((id) => tacticOf(f, id) || { id, status: "not_taught" });
+  const shown = all.filter((t) => t.status !== "not_taught");
+  const rows = shown.map((t) => {
+    const s = tacticStatus(t);
+    return `<div class="row${t.status === "hard" ? " hard" : ""}"><span${t.status === "hard" ? ' style="font-weight:600"' : ""}>${esc(TACTIC_NAME[t.id])}</span><span style="font-weight:600${t.status === "hard" ? ";color:var(--hard-ink)" : ""}">${s.text}</span></div>`;
+  }).join("");
+  const passed = (f.personas || []).filter((p) => p.passed).length;
+  $("panel-body").innerHTML = `
+    <div class="head-row"><h2 id="panel-title" tabindex="-1" style="font:700 26px/1.1 var(--sans)">Your progress</h2><span class="mono muted" style="font-size:12px">${NAME[g]}</span></div>
+    <p class="small desk-only muted">Training keeps going while this is open.</p>
+    <div style="display:flex;flex-direction:column;gap:8px"><p class="eyebrow muted">Stage ${stageIndex(f) + 1} of 5 · ${esc(STAGE_NAME[f.stage].toLowerCase())}</p>${stageBar(f)}</div>
+    ${rows ? `<div class="rows">${rows}</div>` : ""}
+    <div class="rows"><div class="row"><span>Street ready</span><span class="muted">${f.milestones?.street_ready ? "Reached" : `${passed} of 3 members passed`}</span></div></div>
+    <p class="caption muted">This round's score comes after the coach finishes. Opening this screen doesn't pause or end the session.</p>`;
+}
+function openPanel(moveFocus = true) {
+  $("panel").hidden = false;
+  $("progress-toggle").setAttribute("aria-expanded", "true");
+  renderPanel();
+  if (desktop.matches) store.setItem("panel-open", "1");
+  else { history.pushState({ sheet: 1 }, ""); live.sheetPushed = true; }
+  if (moveFocus) $("panel-title")?.focus();
+}
+function closePanel(fromHistory = false) {
+  if ($("panel").hidden) return;
+  $("panel").hidden = true;
+  $("progress-toggle").setAttribute("aria-expanded", "false");
+  if (desktop.matches) store.setItem("panel-open", "0");
+  if (live.sheetPushed) { live.sheetPushed = false; if (!fromHistory) history.back(); }
+  if (training) $("progress-toggle").focus();
+}
+$("progress-toggle").addEventListener("click", () => ($("panel").hidden ? openPanel() : closePanel()));
+$("panel-bar").addEventListener("click", () => closePanel());
+$("panel-back").addEventListener("click", () => closePanel());
+$("panel").addEventListener("keydown", (e) => { if (e.key === "Escape") closePanel(); });
+addEventListener("popstate", () => { if (live.sheetPushed) closePanel(true); });
+// A swipe down on the sheet closes it, when it is scrolled to its top.
+let swipeFrom = null;
+$("panel-sheet").addEventListener("touchstart", (e) => { swipeFrom = $("panel-sheet").scrollTop <= 0 ? e.touches[0].clientY : null; }, { passive: true });
+$("panel-sheet").addEventListener("touchend", (e) => { if (swipeFrom !== null && e.changedTouches[0].clientY - swipeFrom > 80) closePanel(); swipeFrom = null; });
+
 /* ---------- the conversation ---------- */
-async function send(text, resume = false) {
+async function send(text, resume = null) {
   setMode("thinking");
   let res;
   try {
     res = await fetch("/api/turn", {
       method: "POST",
-      headers: { authorization: "Bearer " + token, "content-type": "application/json" },
-      body: JSON.stringify({ session_id: session, group, text: text.slice(0, 1500), wait_ms: takeWait(), ...(resume ? { resume: true } : {}) }),
+      headers: { ...auth(), "content-type": "application/json" },
+      body: JSON.stringify({
+        session_id: session, group, text: text.slice(0, 1500), wait_ms: takeWait(), tz: zone(),
+        ...(resume ? { resume: true } : {}), ...(resume === "again" ? { again: true } : {}),
+      }),
     });
   } catch {
     return { say: "I couldn't reach the site. Check your connection.", stop: false };
@@ -802,11 +1777,17 @@ async function send(text, resume = false) {
   const streamed = (res.headers.get("content-type") || "").startsWith("text/event-stream");
   const data = streamed ? await hear(res) : await res.json().catch(() => ({}));
   const status = streamed ? data.status : res.status;
-  if (status === 401) { askForToken("Your invite code is no longer accepted. Ask the person who invited you for a new one."); return { say: "", stop: true, signedOut: true }; }
+  if (status === 401) { askForToken(REVOKED); return { say: "", stop: true, signedOut: true }; }
   if (status === 0) return { say: "I couldn't reach the site. Check your connection.", stop: false };
   if (status !== 200) return { say: data.error || "Something went wrong.", stop: [404, 410, 429, 503].includes(status), reason: data.reason };
   session = data.session_id;
   keepSession(group, session);
+  if (data.reply) live.lastReply = data.reply;
+  if (data.drill) live.drill = data.drill;
+  if (typeof data.round === "string" && data.round.startsWith("ended")) Object.assign(live, { inRound: false, roundEnded: true, coached: true });
+  if ("allowance_left" in data) showLow(data.allowance_left);
+  if (data.card_saved) loadCards(true).then(() => renderLive());
+  renderLive();
   // A streamed reply has been spoken by now.
   return { say: streamed ? "" : data.reply, warn: data.warning, stop: false };
 }
@@ -815,7 +1796,7 @@ async function send(text, resume = false) {
 // said it all or been cut short. A stream that breaks off gives { status: 0 }.
 async function hear(res) {
   const voice = speaker();
-  let end = null, over = false;
+  let end = null, over = false, whole = "";
   // Cut short while the reply is still being written, the coach goes back to thinking until it is
   // whole: the turn has to be saved before the next one is sent.
   voice.done.then(() => { if (!over && mode === "speaking") setMode("thinking"); });
@@ -830,7 +1811,13 @@ async function hear(res) {
       for (const event of events) {
         if (!event.startsWith("data: ")) continue;
         const body = JSON.parse(event.slice(6));
-        if (body.say) voice.add(body.say);
+        if (body.say) {
+          voice.add(body.say);
+          whole += body.say;
+          // The round begins at the member's first mark; his name and the scene come from the setup.
+          const mark = whole.search(/<member>/i);
+          if (mark >= 0 && !live.inRound && !live.pending) live.pending = setupOf(whole.slice(0, mark));
+        }
         if (body.end) end = body.end;
       }
     }
@@ -845,9 +1832,9 @@ async function hear(res) {
 
 /* ---------- picking up a session that stopped ---------- */
 // A training that stops part-way (End, a microphone error, a reload, an allowance used up) is picked
-// up again when he chooses the same group: the same session, with no new welcome or recall. Each
-// group's session is kept on this device for this sign-in. The coach is told to carry on from where he left off.
-// A new one starts once the site has cleared it.
+// up again from the same session, with no new welcome or recall. Each group's session is kept on this
+// device for this sign-in. The coach is told to carry on from where he left off. A new one starts once
+// the site has cleared it.
 const SESSIONS = "sessions";
 const KEEP_MS = 13 * 86_400_000;   // the site clears a conversation after 14 days unused
 const keptSessions = () => { try { return JSON.parse(store.getItem(SESSIONS)) || {}; } catch { return {}; } };
@@ -858,7 +1845,7 @@ function keptSession(g) { const s = keptSessions()[g]; return s && s.id && Date.
 // site's own "not found" or "ended" is taken as no: when the site cannot be reached, the turn after
 // will say so.
 async function stillKept(id) {
-  const res = await fetch("/api/session?id=" + encodeURIComponent(id), { headers: { authorization: "Bearer " + token } }).catch(() => null);
+  const res = await fetch("/api/session?id=" + encodeURIComponent(id), { headers: auth() }).catch(() => null);
   return !res || (res.status !== 404 && res.status !== 410);
 }
 
@@ -866,7 +1853,7 @@ async function stillKept(id) {
 async function nextWords(current, tries = 0) {
   try {
     const text = await (hearingMode === "flux" ? listenStreamed() : listen());
-    if (text) waitFrom = lastPieceEnd;
+    if (text && text !== AGAIN) waitFrom = lastPieceEnd;
     return current() ? text : null;
   } catch (error) {
     // The site's hearing failed: no words came back at all, which is not the same as hearing him poorly.
@@ -875,157 +1862,128 @@ async function nextWords(current, tries = 0) {
       await say("The site's hearing failed, so I missed that. Please say it again.");
       return current() ? nextWords(current, tries + 1) : null;
     }
-    if (error.reason === "signed-out") { askForToken("Your invite code is no longer accepted. Ask the person who invited you for a new one."); finish(); return null; }
+    if (error.reason === "signed-out") { askForToken(REVOKED); return null; }
     // The site would not hear him, for a reason it also gives when it refuses a turn.
-    if (error.reason && ENDINGS[error.reason]) { await say(ENDINGS[error.reason]()[0] + "."); finish(error.reason); return null; }
+    if (error.reason && STOPS[error.reason]) { await say(STOPS[error.reason]()[0] + "."); finish(error.reason); return null; }
     const blocked = error.message === "not-allowed";
     await say(blocked
-      ? "I need the microphone to hear you. Allow it for this page, then pick the group again."
-      : "The site's hearing keeps failing, so I can't hear you. Pick the group again to carry on.");
+      ? `I need the microphone to hear you. Allow it for this page, then ${goOn()}.`
+      : `The site's hearing keeps failing, so I can't hear you. ${goOn().replace(/^./, (c) => c.toUpperCase())} to carry on.`);
     finish(blocked ? "mic" : "unheard");
     return null;
   }
 }
 
-// The conversation: send what he said, speak the reply, listen, and again. A session picked up
-// again starts by saying the coach's last words and listening, with nothing sent.
-// `resume` is a trainee coming back to a session that stopped: he says nothing first, and the coach
-// is told to carry on from where he left off.
-async function converse(first, mine, resume = false) {
+// The conversation: send what he said, speak the reply, listen, and again. `resume` is a trainee
+// coming back to a session that stopped ("resume"), or asking for the same drill again ("again"):
+// he says nothing first, and the coach is told what to do.
+async function converse(first, mine, resume = null) {
   const current = () => mine === run;
   let text = first;
   for (;;) {
     const answer = await send(text ?? "", resume);
-    resume = false;
+    resume = null;
     if (!current() || answer.signedOut) return;
     if (answer.say) await say(answer.say);
     if (!current()) return;
     if (answer.stop) return finish(answer.reason, answer.say);
     if (answer.warn) {
-      showLow(answer.warn);
       await say(answer.warn);
       if (!current()) return;
     }
-    if ((text = await nextWords(current)) === null) return;
+    // Again, pressed while the reply was still arriving: said once it is whole.
+    while (againAsked && current()) { againAsked = false; await say(live.lastReply); }
+    if (!current()) return;
+    if (forced) { text = forced; forced = null; continue; }
+    text = await nextWords(current);
+    while (text === AGAIN && current()) { await say(live.lastReply); text = await nextWords(current); }
+    if (text === null || !current()) return;
+    if (forced) { text = forced; forced = null; }
   }
 }
 
-/* ---------- when training stops ---------- */
-// Training goes on until the trainee ends it, or the site stops it: an allowance or budget is used
-// up, the owner pauses training, the coach is busy, or the microphone fails. Whatever stopped it is
-// shown at the top of the group sheet, which comes back so he can start again when he may.
-const nextDay = () => { const n = new Date(); return new Date(Date.UTC(n.getUTCFullYear(), n.getUTCMonth(), n.getUTCDate() + 1)); };
-const nextMonth = () => { const n = new Date(); return new Date(Date.UTC(n.getUTCFullYear(), n.getUTCMonth() + 1, 1)); };
-// The allowances renew at midnight UTC, which is shown in the trainee's own time.
-const at = (d) => d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
-const on = (d) => d.toLocaleDateString([], { month: "long", day: "numeric" }) + " at " + at(d);
-const SAVED = "Rounds you finished are saved on your card.";
-const CARRY_ON = "you'll carry on where you left off";
-const ENDINGS = {
-  "user-day": () => ["Today's allowance is used up", `It renews at ${at(nextDay())}, and then ${CARRY_ON}.`, true],
-  "user-month": () => ["This month's allowance is used up", `It renews on ${on(nextMonth())}, and then ${CARRY_ON}.`, true],
-  "site-day": () => ["Training is closed for today", `The site has used today's budget. It opens again at ${at(nextDay())}.`, true],
-  "site-month": () => ["Training is closed for this month", `The site has used this month's budget. It opens again on ${on(nextMonth())}.`, true],
-  paused: () => ["Training is paused", "The site's owner has paused training for everyone. Try again later.", true],
-  expired: () => ["That session has ended", `Pick a group to start a new one. ${SAVED}`, false],
-  rate: () => ["That was too fast for the site", `Wait a minute, then pick the group again, and ${CARRY_ON}.`, false],
-  busy: () => ["The coach is busy", `Wait a moment, then pick the group again, and ${CARRY_ON}.`, false],
-  mic: () => ["The microphone is blocked", `Allow it for this page, then pick the group again, and ${CARRY_ON}.`, false],
-  unheard: () => ["The coach couldn't hear you", `The site's hearing failed. Pick the group again, and ${CARRY_ON}.`, false],
-  "hearing-day": () => ["The coach can't hear anyone today", `The site has used today's free hearing. It opens again at ${at(nextDay())}, and then ${CARRY_ON}.`, true],
-  ended: () => ["You ended the training", `Pick the group again, and ${CARRY_ON}.`, false],
-};
+/* ---------- starting and stopping ---------- */
+const REVOKED = "Your invite code is no longer accepted. Ask the person who invited you for a new one.";
 
-function finish(reason, said) {
+async function begin(g, opts = {}) {
+  if (shutReason() || !NAME[g]) return;
+  group = g;
+  const mine = ++run;
+  ui.special = null;
+  let kept = keptSession(g);
+  // Asked now, while the coach shows that he is thinking.
+  const stands = kept ? stillKept(kept.id) : null;
+  // This must happen inside the tap, or some browsers refuse to speak later.
+  speechSynthesis.speak(new SpeechSynthesisUtterance(" "));
+  ui.why = null;
+  enterLive(g);
+  keepScreenOn();
+  setMode("thinking");
+  if (kept && !(await stands)) { dropSession(g); kept = null; }
+  if (mine !== run) return;
+  session = kept ? kept.id : null;
+  if (kept) converse(null, mine, opts.again ? "again" : "resume");
+  else converse(`I want to train to talk with ${MEMBERS_OF[g]}. I'm training by voice.`, mine);
+}
+
+function finish(reason, said, opts = {}) {
   run++;
+  const g = live.group || group;
   // A session the site no longer has is not picked up again.
-  if (reason === "expired") dropSession(group);
+  if (reason === "expired") dropSession(g);
   session = null;
   if (stopSpeaking) stopSpeaking();
   if (stopListening) stopListening();
+  closePanel(true);
   setMode("idle");
-  const [title, text, shut] = ENDINGS[reason] ? ENDINGS[reason]() : ["Training stopped", said || "Pick a group to start again.", false];
-  showChoose({ title, text, shut });
+  training = false;
+  // After a round the coach coached in this sitting, End shows its scores once they are saved.
+  if (reason === "ended" && opts.coached) return awaitScores(g);
+  ui.why = whyFor(reason, said);
+  announce(ui.why.title);
+  goHome(g);
+  loadCards();
+  loadStatus();
 }
 
-// The group sheet, with why the last training stopped, if it did.
-function showChoose(why) {
-  $("why").hidden = !why;
-  if (why) {
-    $("why-title").textContent = why.title;
-    $("why-text").textContent = why.text;
-    $("why").classList.toggle("shut", why.shut);
+// The scores on their way (M17): /api/cards is asked until the round is saved, for up to ten
+// seconds; then the round's screen, or home with "You ended the training" if it never comes.
+async function awaitScores(g) {
+  const mine = ++scoresRun;
+  ui.special = "saving";
+  render(true);
+  const until = Date.now() + 10_000;
+  while (Date.now() < until) {
+    await sleep(1000);
+    if (mine !== scoresRun) return;
+    await loadCards(true);
+    if (mine !== scoresRun) return;
+    const r = fieldsOf(g)?.last_round;
+    if (r && JSON.stringify(r) !== live.before) { ui.special = null; return go(`#round/${g}`); }
   }
-  lockGroups(Boolean(why && why.shut));
-  $("choose").classList.remove("gone");
-  refreshAllowance();
+  if (mine !== scoresRun) return;
+  ui.special = null;
+  ui.why = whyFor("ended");
+  goHome(g);
+  loadStatus();
 }
 
-function lockGroups(shut) {
-  for (const b of document.querySelectorAll("#groups button")) b.setAttribute("aria-disabled", String(shut));
-}
-
-// How much of his allowance is left: the smaller of today's and this month's.
-async function refreshAllowance() {
-  const res = await fetch("/api/status", { headers: { authorization: "Bearer " + token } }).catch(() => null);
-  const data = res && res.ok ? await res.json().catch(() => null) : null;
-  if (data && data.hearing) hearingMode = data.hearing === "flux" ? "flux" : "whisper";
-  if (!data || !data.spent_usd || !data.limits_usd) return;
-  const { spent_usd: spent, limits_usd: limit } = data;
-  // The owner trains on his own key: he has no allowance to show, and only a pause shuts him out.
-  if (data.allowance === false) {
-    $("allow").hidden = true;
-    if (data.paused) shutFor("paused");
-    return;
-  }
-  const left = (used, of) => (of > 0 ? Math.max(0, 1 - used / of) : 1);
-  const day = left(spent.you_today, limit.you_today), month = left(spent.you_month, limit.you_month);
-  const fraction = Math.min(day, month);
-  $("allow-label").textContent = month < day ? "This month's allowance" : "Today's allowance";
-  $("allow-left").textContent = fraction <= 0 ? "Used up" : Math.round(fraction * 100) + "% left";
-  $("allow").style.setProperty("--left", (fraction * 100).toFixed(1) + "%");
-  $("allow").classList.toggle("low", fraction > 0 && fraction < 0.2);
-  $("allow").classList.toggle("out", fraction <= 0);
-  $("allow").hidden = false;
-  const shutBy = data.paused ? "paused"
-    : spent.site_month >= limit.site_month ? "site-month"
-    : spent.site_today >= limit.site_today ? "site-day"
-    : month <= 0 ? "user-month"
-    : day <= 0 ? "user-day" : null;
-  if (shutBy) shutFor(shutBy);
-}
-
-// Found shut before he even tries: say why, and keep the groups closed.
-function shutFor(reason) {
-  if ($("why").classList.contains("shut") && !$("why").hidden) return;
-  const [title, text] = ENDINGS[reason]();
-  $("why-title").textContent = title;
-  $("why-text").textContent = text;
-  $("why").classList.add("shut");
-  $("why").hidden = false;
-  lockGroups(true);
-}
-
-// Shown while training, once he has used most of an allowance.
-function showLow(warning) {
-  $("low").textContent = /this month/.test(warning) ? "Most of this month's allowance is used"
-    : "Most of today's allowance is used";
-  $("low").hidden = false;
-}
-
-// Shown with a reason when a code that worked is refused part-way: the owner revoked the invite.
+// The sign-in screen, with a reason when a code that worked is refused part-way: the owner revoked the invite.
 function askForToken(reason) {
   run++;
+  training = false;
+  ui.special = null;
   if (stopSpeaking) stopSpeaking();
   store.removeItem("owner-token");
   store.removeItem("invite-code");
   store.removeItem(SESSIONS);
   token = "";
   setMode("idle");
-  $("signin").hidden = false;
+  showView("signin-view");
+  $("token").value = "";
+  $("token").removeAttribute("aria-invalid");
   $("refusal").textContent = reason || "";
   $("refusal").hidden = !reason;
-  $("choose").classList.add("gone");
   $("token").focus();
 }
 
@@ -1040,55 +1998,60 @@ async function keepScreenOn() {
 // The lock is let go whenever the page is hidden, so it is asked for again when the page is back.
 document.addEventListener("visibilitychange", () => { if (mode !== "idle") keepScreenOn(); });
 
-async function begin(row) {
-  if (row.getAttribute("aria-disabled") === "true") return;
-  const chosen = (group = row.dataset.group);
-  const mine = ++run;
-  let kept = keptSession(group);
-  // Asked now, while the coach shows that he is thinking.
-  const stands = kept ? stillKept(kept.id) : null;
-  $("why").hidden = true;
-  $("training-on").textContent = row.textContent.trim();
-  // This must happen inside the tap, or some browsers refuse to speak later.
-  speechSynthesis.speak(new SpeechSynthesisUtterance(" "));
-  $("choose").classList.add("gone");
-  keepScreenOn();
-  setMode("thinking");
-  await new Promise((r) => setTimeout(r, matchMedia("(prefers-reduced-motion: reduce)").matches ? 100 : 2400));
-  if (kept && !(await stands)) { dropSession(chosen); kept = null; }
-  if (mine !== run) return;
-  session = kept ? kept.id : null;
-  if (kept) converse(null, mine, true);
-  else converse(`I want to train to talk with ${GROUP_NAMES[group]}. I'm training by voice.`, mine);
-}
-
-$("groups").addEventListener("click", (e) => {
-  const row = e.target.closest("button[data-group]");
-  if (row) begin(row);
+/* ---------- what a tap does ---------- */
+document.addEventListener("click", (e) => {
+  const el = e.target.closest("[data-act]");
+  if (!el || el.getAttribute("aria-disabled") === "true") return;
+  const act = el.dataset.act;
+  // Leaving the scores on their way: drawn even when the address is already the path's.
+  if (act === "leave") { e.preventDefault(); ui.special = null; scoresRun++; go(el.getAttribute("href")); }
+  if (act === "start") begin(el.dataset.group);
+  if (act === "continue") begin(continueGroup());
+  if (act === "again") begin(el.dataset.group, { again: true });
+  if (act === "retry-cards") { ui.cardsFailed = false; ui.cards = null; render(); loadCards(); }
+  if (act === "filter") { ui.filter = el.dataset.filter; render(); document.querySelector(`[data-filter="${ui.filter}"]`)?.focus(); }
+  if (act === "mic-help") { ui.micHelp = !ui.micHelp; render(); document.querySelector('[data-act="mic-help"]')?.focus(); }
 });
-$("end").addEventListener("click", () => finish("ended"));
-
 
 $("signin").addEventListener("submit", async (e) => {
   e.preventDefault();
+  const button = $("signin").querySelector("button");
+  if (button.getAttribute("aria-disabled") === "true") return;
   const typed = $("token").value.trim();
   if (!typed) return;
   // The code is checked now, so a wrong one is found here and not after a group is chosen.
+  button.setAttribute("aria-busy", "true");
   const res = await fetch("/api/signin", { method: "POST", headers: { authorization: "Bearer " + typed, "content-type": "application/json" }, body: "{}" }).catch(() => null);
+  button.removeAttribute("aria-busy");
   if (!res || !res.ok) {
     const data = res ? await res.json().catch(() => ({})) : {};
-    $("refusal").textContent = res && (res.status === 429 || res.status === 503) && data.error ? data.error : res ? "That code was not accepted. Check it and try again." : "The site could not be reached.";
+    const refused = res && !(res.status === 429 || res.status === 503);
+    $("refusal").textContent = !res ? "The site could not be reached. Check your connection, then press Continue."
+      : !refused && data.error ? data.error : "That code was not accepted. Check it and try again.";
     $("refusal").hidden = false;
+    // A red border only for a refused code; with no key for the coach, Continue can't help.
+    if (refused) $("token").setAttribute("aria-invalid", "true"); else $("token").removeAttribute("aria-invalid");
+    if (res && data.reason === "no key") button.setAttribute("aria-disabled", "true");
     return;
   }
   token = typed;
   store.setItem("invite-code", token);
   store.removeItem(SESSIONS);   // sessions kept here belong to whoever signed in before
   $("refusal").hidden = true;
-  $("signin").hidden = true;
+  $("token").removeAttribute("aria-invalid");
   $("token").value = "";
   session = null;
-  showChoose(null);
+  ui.cards = null;
+  ui.why = null;
+  go("#home");
+  loadCards();
+  loadStatus();
+});
+$("token").addEventListener("input", () => $("token").removeAttribute("aria-invalid"));
+
+$("copy-link").addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText(location.href); $("copied").textContent = "Link copied"; }
+  catch { $("copied").textContent = location.href; }
 });
 
 // A browser that can't speak can't train: Android's built-in WebView has no speech synthesis, so
@@ -1096,11 +2059,10 @@ $("signin").addEventListener("submit", async (e) => {
 // trainee's device; Safari is not on Android.
 if (!window.vad || !navigator.mediaDevices || !window.AudioWorkletNode || !canSpeak) {
   if (/Android/i.test(navigator.userAgent)) $("browsers").textContent = "Chrome, Edge or Samsung Internet";
-  $("cannot").hidden = false;
-  $("choose").classList.add("gone");
+  showView("cannot-view");
 }
 else if (!token) askForToken();
-else showChoose(null);
+else { render(); loadCards(); loadStatus(); }
 addEventListener("pagehide", () => { if (canSpeak) speechSynthesis.cancel(); });
 </script>
 </body>
