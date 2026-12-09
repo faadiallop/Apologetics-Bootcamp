@@ -90,6 +90,12 @@ const scenarios = [
     ok: (got) => same(texts(got), ["Here's Bilal at his table.", "Peace, my friend.", "Sit down.", "Time out.", "Ask him why.", "Go on, then."])
       && same(got.spoken.map((s) => s.member), [false, true, true, false, false, true]),
   },
+  {
+    name: "J. A reference written for the eye is said as a person says it, even when it arrives in pieces",
+    events: [[0, { say: "Salvation is from the Jews (John 4" }], [100, { say: ":22). Read Matthew 27:57" }],
+      [200, { say: "–60 aloud. It is 10:30 now." }], [300, { end: END }]],
+    ok: (got) => same(texts(got), ["Salvation is from the Jews John 4, verse 22.", "Read Matthew 27, verses 57 to 60 aloud.", "It is 10:30 now."]),
+  },
 ];
 
 const browser = await chromium.launch();
