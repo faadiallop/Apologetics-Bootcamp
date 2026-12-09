@@ -22,7 +22,7 @@ Every plan runs the same loop: learn the material, drill one skill at a time aga
 4. The coach scores the round on the rubric below, quoting the turns that earned or lost each point, and counts the chances and hits for each tactic that came up.
 5. The trainee writes one thing to do differently, and adds any new challenge to the Response Bank.
 
-**Drill and prayer.** Training is drill for a real war (2 Tim. 2:3–4): "the more you sweat in training, the less you bleed in battle." The coach tells human trainees, once they are street ready, to pray before each real conversation (Eph. 6:18) but does not teach them how, and the coach marks *character* down for any round that treats the person as the enemy instead of the captive (Eph. 6:12).
+**Drill.** Training is drill for a real war (2 Tim. 2:3–4): "the more you sweat in training, the less you bleed in battle." The coach marks *character* down for any round that treats the person as the enemy instead of the captive (Eph. 6:12).
 
 **Rubric** (Koukl's three skills of an ambassador; score each out of 10: 8–10 is a pass, 5–7 falls short of it, 0–4 is a fail sign. The overall score is the average of the three, out of 10.)
 
