@@ -284,7 +284,10 @@ jobs:
   publish:
     name: Move main, deploy the site, and check both
     needs: [look, gate]
-    if: needs.gate.outputs.go == 'true'
+    # !cancelled(): without it, a skipped job anywhere upstream skips this one, and confirm is skipped
+    # whenever the measure leaves nothing to run again, so a release the gate let go never moved main
+    # (Dec 9, 2026, run 48384814769).
+    if: ${{ !cancelled() && needs.gate.outputs.go == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     environment: release
