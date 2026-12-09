@@ -11,12 +11,14 @@
 // graded here: the trainee is asked the questions once it is over, and the report is read
 // afterwards (rounds/testers/README.md).
 //
-// Who pays for what:
-//   - The site's own replies use SITE_TEST_ANTHROPIC_API_KEY, the
-//     author's personal key from its own secret, never the live site's secret. The copy's spending limits are all set to
-//     --cap, so the site itself refuses to spend past it.
-//   - The trainee and the grader run through Claude Code, on the author's subscription
-//     (CLAUDE_CODE_OAUTH_TOKEN in CI, or a signed-in `claude` on his own machine).
+// Who pays for what: everything runs through Claude Code on the author's subscription
+// (CLAUDE_CODE_OAUTH_TOKEN in CI, or a signed-in `claude` on his own machine), as he asked on Dec 9,
+// 2026, after the API key's credit ran out mid-release; no API key is given to the copy.
+//   - The coach: the copy runs with COACH_ENGINE = "claude-code" and sends each coach call to the
+//     coach bridge (local/coach-bridge.mjs), which this starts beside it. The copy's spending limits
+//     are all set to --cap, counted at API prices, so the site itself stops a round that runs long.
+//     --coach-thinking has no effect on that path (local/README.md).
+//   - The trainee and the grader, as before.
 //
 // A round that reaches a practice conversation (rounds/practice-round.md) gives the card the
 // trainee comes back with, which is put in the copy's database before he signs in. It is also
@@ -33,7 +35,7 @@
 // It exits 0 when every script check and graded statement passed, and 1 otherwise.
 
 import { spawn, spawnSync } from "node:child_process";
-import { mkdtempSync, readFileSync, writeFileSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, writeFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -52,6 +54,8 @@ const TRAINEE_MODEL = args["trainee-model"] ?? "sonnet";
 const GRADER_MODEL = args["grader-model"] ?? "opus";
 const PORT = Number(args.port ?? 8799);
 const BASE = `http://127.0.0.1:${PORT}`;
+// Where the coach bridge listens: the copy sends each coach call there.
+const BRIDGE = `http://127.0.0.1:${PORT + 1}`;
 const TURN_TIMEOUT_MS = 180_000;
 const THINKING = args["coach-thinking"];
 // Wrangler is run by Node directly, not through npx or a shell, so that stopping it stops the
@@ -59,8 +63,6 @@ const THINKING = args["coach-thinking"];
 const WRANGLER = join(SITE, "node_modules", "wrangler", "bin", "wrangler.js");
 const log = (m) => console.error(`[round] ${m}`);
 
-const key = process.env.SITE_TEST_ANTHROPIC_API_KEY;
-if (!key) fail("SITE_TEST_ANTHROPIC_API_KEY is not set: the site's replies need the author's personal key.");
 if (THINKING !== undefined && THINKING !== "adaptive" && THINKING !== "between_tools") fail("--coach-thinking must be adaptive or between_tools.");
 let CLAUDE;
 try { CLAUDE = claudeCommand(); } catch (error) { fail(error.message); }
@@ -82,7 +84,7 @@ const logged = [];
 const check = (name, pass, detail = "") => { report.checks.push({ name, pass: Boolean(pass), detail }); };
 
 const work = mkdtempSync(join(tmpdir(), "site-round-"));
-let server = null, browser = null;
+let server = null, browser = null, bridge = null;
 try {
   await run();
 } catch (error) {
@@ -90,6 +92,7 @@ try {
 } finally {
   await browser?.close().catch(() => {});
   if (server) await stopServer(server);
+  if (bridge) await stopServer(bridge);
   try { rmSync(work, { recursive: true, force: true, maxRetries: 10, retryDelay: 500 }); } catch { /* a file still held open; the temp folder is left */ }
 }
 finish();
@@ -107,7 +110,8 @@ async function run() {
   config.assets = { ...config.assets, directory: join(SITE, config.assets.directory) };
   const configFile = join(work, "wrangler.json");
   writeFileSync(configFile, JSON.stringify(config, null, 2));
-  writeFileSync(join(work, ".dev.vars"), `ANTHROPIC_API_KEY=${key}\nOWNER_TOKEN=${owner}\n`);
+  // No API key: the coach answers through the bridge, on the subscription.
+  writeFileSync(join(work, ".dev.vars"), `ANTHROPIC_API_KEY=\nOWNER_TOKEN=${owner}\n`);
   const state = join(work, "state");
   log("Setting up the database");
   await sh([WRANGLER, "d1", "execute", "bootcamp-site", "--config", configFile, "--local", "--persist-to", state, "--file=schema.sql"]);
@@ -117,7 +121,11 @@ async function run() {
   // goes over a WebSocket to Workers AI, which needs a Cloudflare sign-in that this round does not have
   // in CI (from Dec 2, without --local, the copy never started there). So the copy hears the plain way,
   // and runs wholly local. The listening itself is tested by rounds/listening.mjs.
-  const vars = { USER_DAILY_USD: cap, USER_MONTHLY_USD: cap, SITE_DAILY_USD: cap, SITE_MONTHLY_USD: cap, SITE_TIGHTEN_AT_USD: cap, TURNS_PER_MINUTE: "1000", HEARING: "whisper" };
+  const vars = { USER_DAILY_USD: cap, USER_MONTHLY_USD: cap, SITE_DAILY_USD: cap, SITE_MONTHLY_USD: cap, SITE_TIGHTEN_AT_USD: cap, TURNS_PER_MINUTE: "1000", HEARING: "whisper",
+    COACH_ENGINE: "claude-code", COACH_BRIDGE_URL: BRIDGE };
+  log("Starting the coach bridge");
+  bridge = startBridge();
+  await waitFor(async () => (await fetch(BRIDGE + "/").catch(() => null))?.ok, 60_000, "the coach bridge to start", 500, bridge);
   if (THINKING) vars.COACH_THINKING = THINKING;
   server = startServer([WRANGLER, "dev", "--local", "--ip", "127.0.0.1", "--port", String(PORT), "--persist-to", state,
     "--config", configFile, "--var", ...Object.entries(vars).map(([k, v]) => `${k}:${v}`)]);
@@ -455,6 +463,19 @@ async function api(method, path, token, body) {
   return { ok: Boolean(res?.ok), status: res?.status ?? 0, body: res ? await res.json().catch(() => ({})) : {} };
 }
 
+// The coach bridge, on the port after the copy's, running the same Claude Code as the trainee.
+function startBridge() {
+  const env = { ...process.env, COACH_BRIDGE_PORT: String(PORT + 1) };
+  if (!CLAUDE.prefix.length && existsSync(CLAUDE.command)) env.CLAUDE_BIN = CLAUDE.command;
+  const p = spawn(process.execPath, [join(SITE, "local", "coach-bridge.mjs")], { cwd: SITE, env, stdio: ["ignore", "pipe", "pipe"], detached: process.platform !== "win32" });
+  let log = "";
+  const keep = (d) => { log = (log + d).slice(-4000); };
+  p.stdout.on("data", keep);
+  p.stderr.on("data", keep);
+  p.log = () => log;
+  return p;
+}
+
 function startServer(a) {
   const p = spawn(process.execPath, a, { cwd: SITE, stdio: ["ignore", "pipe", "pipe"], detached: process.platform !== "win32" });
   let log = "";
@@ -519,13 +540,13 @@ function shOut(a) {
   });
 }
 
-async function waitFor(test, ms, what, every = 1000) {
+async function waitFor(test, ms, what, every = 1000, from = server) {
   const end = Date.now() + ms;
   while (Date.now() < end) {
     if (await test()) return;
     await new Promise((r) => setTimeout(r, every));
   }
-  throw new Error(`Gave up waiting for ${what}.` + (server?.log ? "\n" + server.log().slice(-1500) : ""));
+  throw new Error(`Gave up waiting for ${what}.` + (from?.log ? "\n" + from.log().slice(-1500) : ""));
 }
 
 function parseArgs(list) {

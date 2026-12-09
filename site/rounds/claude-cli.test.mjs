@@ -39,12 +39,19 @@ describe("starting Claude Code", () => {
 
   it("on Windows runs a .js target through Node, an .exe as it is, and refuses when there is neither", () => {
     const shim = (text) => () => text;
-    expect(claudeCommand("win32", () => ["C:\\npm\\claude", "C:\\npm\\claude.cmd"], shim(JS_SHIM)))
+    expect(claudeCommand("win32", () => ["C:\\npm\\claude", "C:\\npm\\claude.cmd"], shim(JS_SHIM), null))
       .toEqual({ command: process.execPath, prefix: [win32.join("C:\\npm", "node_modules", "@anthropic-ai", "claude-code", "cli.js")] });
-    expect(claudeCommand("win32", () => ["C:\\npm\\claude.cmd"], shim(EXE_SHIM)).command)
+    expect(claudeCommand("win32", () => ["C:\\npm\\claude.cmd"], shim(EXE_SHIM), null).command)
       .toBe(win32.join("C:\\npm", "node_modules", "@anthropic-ai", "claude-code", "bin", "claude.exe"));
-    expect(claudeCommand("win32", () => ["C:\\bin\\claude.exe"])).toEqual({ command: "C:\\bin\\claude.exe", prefix: [] });
-    expect(() => claudeCommand("win32", () => [])).toThrow(/not found/);
+    expect(claudeCommand("win32", () => ["C:\\bin\\claude.exe"], undefined, null)).toEqual({ command: "C:\\bin\\claude.exe", prefix: [] });
+    expect(() => claudeCommand("win32", () => [], undefined, null)).toThrow(/not found/);
+  });
+
+  // A round started from a session of the Claude desktop app uses the copy that app runs.
+  it("on Windows uses the copy the Claude desktop app runs, when there is one", () => {
+    const app = "C:\\Users\\x\\AppData\\Local\\Claude-Data\\claude.exe";
+    expect(claudeCommand("win32", () => [], undefined, app)).toEqual({ command: app, prefix: [] });
+    expect(claudeCommand("linux", () => [], undefined, app)).toEqual({ command: "claude", prefix: [] });
   });
 
   // The fault this guards: through cmd.exe a many-line argument arrived as dozens of words.
@@ -55,7 +62,7 @@ describe("starting Claude Code", () => {
     mkdirSync(pkg, { recursive: true });
     writeFileSync(join(pkg, "cli.js"), "console.log(JSON.stringify(process.argv.slice(2)));\n");
     writeFileSync(join(dir, "claude.cmd"), JS_SHIM);
-    const { command, prefix } = claudeCommand("win32", () => [join(dir, "claude.cmd")]);
+    const { command, prefix } = claudeCommand("win32", () => [join(dir, "claude.cmd")], undefined, null);
     const args = ["--tools", "", "--system-prompt", 'You are Anna.\n\nSay "[END]" to stop.', "--json-schema", '{"type":"object"}'];
     const out = spawnSync(command, [...prefix, ...args], { encoding: "utf8" });
     expect(JSON.parse(out.stdout)).toEqual(args);

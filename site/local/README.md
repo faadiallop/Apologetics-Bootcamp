@@ -28,7 +28,7 @@ The first time on a new machine, run `npm install` in `site` first, and set up t
 
 The Worker can't start a program, so for each coach turn it sends the request to the bridge, which runs `claude -p` with the coach's own system prompt, model (Sonnet 5.5, at low effort) and three tools (served by `coach-tools.mjs`), and streams his words back as he writes them. One Claude Code session follows each session of the site, resumed turn by turn.
 
-It is close to the live site, but not the same, so judge the coach's quality on the API, as the measure and the site round do:
+It is close to the live site, but not the same. The measure judges the coach on the API; the site round runs him through this bridge, on the subscription, since Dec 9, 2026, at the owner's word:
 
 - Claude Code adds a little of its own to each call, and the tools are named `mcp__coach__start_round` and so on. The coach is told those names.
 - His thinking is the model's own; `COACH_THINKING` has no effect here.
