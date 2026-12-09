@@ -263,9 +263,11 @@ function placeVoice() {
   document.body.style.setProperty("--shrink", shrink.toFixed(3));
   document.body.style.setProperty("--lift", Math.round(centre - innerHeight / 2) + "px");
 }
-const sheetWatch = new ResizeObserver(placeVoice);
+// A browser without ResizeObserver stopped here, showing only the bars. It still places the bars
+// whenever a sheet appears or goes.
+const sheetWatch = "ResizeObserver" in window ? new ResizeObserver(placeVoice) : null;
 document.querySelectorAll(".sheet").forEach((s) => {
-  sheetWatch.observe(s);
+  if (sheetWatch) sheetWatch.observe(s);
   new MutationObserver(placeVoice).observe(s, { attributes: true, attributeFilter: ["class", "hidden"] });
 });
 addEventListener("resize", placeVoice);
