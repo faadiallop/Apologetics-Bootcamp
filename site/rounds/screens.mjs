@@ -134,7 +134,7 @@ for (const [name, width, height] of [["a phone", 390, 780], ["a short phone", 39
 // 2. On a phone: a group opens its path; from there, the tactic board and the milestones.
 {
   const { page } = await open({ width: 390, height: 844 });
-  await page.locator('[data-group="jehovahs-witnesses"]').click();
+  await page.locator('#groups [data-group="jehovahs-witnesses"]').click();
   await page.locator("h1", { hasText: "Your path" }).waitFor();
   const path = await text(page, "#page");
   const tabs = await page.evaluate(() => document.activeElement?.tagName);
@@ -247,7 +247,7 @@ for (const [name, width, height] of [["a phone", 390, 780], ["a short phone", 39
   const banner = await text(page, "#why"), button = page.locator("#bottom button");
   await shot(page, "shut-phone");
   const locked = [await button.getAttribute("aria-disabled"), await button.innerText()];
-  await page.locator('[data-group="jehovahs-witnesses"]').click();
+  await page.locator('#groups [data-group="jehovahs-witnesses"]').click();
   const start = [await page.locator("#start").getAttribute("aria-disabled"), await text(page, "#start")];
   check(/Training is paused/.test(banner) && /Your progress is open meanwhile/.test(banner) && locked[0] === "true" && /training is paused/.test(locked[1]) && start[0] === "true",
     "Shut: progress stays open, and only the start buttons lock, saying why", { banner, locked, start });
@@ -259,7 +259,7 @@ for (const [name, width, height] of [["a phone", 390, 780], ["a short phone", 39
 {
   const { page, site } = await open({ width: 390, height: 844 });
   await page.evaluate(() => localStorage.setItem("sessions", JSON.stringify({ "jehovahs-witnesses": { id: "s1", at: Date.now() }, islam: { id: "s2", at: Date.now() } })));
-  await page.locator('[data-group="jehovahs-witnesses"]').click();
+  await page.locator('#groups [data-group="jehovahs-witnesses"]').click();
   await page.locator("h1", { hasText: "Your path" }).waitFor();
   const offered = await text(page, "#page .reset-link");
   await page.locator("#page .reset-link").click();

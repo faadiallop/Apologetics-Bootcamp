@@ -89,7 +89,7 @@ for (const sc of scenarios) {
   });
   await page.goto(BASE);
   // A group opens its path; the start button there picks the session up.
-  await page.click('[data-group="islam"]');
+  await page.click('#groups [data-group="islam"]');
   await page.click("#start");
   const body = await Promise.race([sent, new Promise((r) => setTimeout(() => r("TIMEOUT"), 15000))]);
   const spoken = await page.evaluate(() => window.__spoken);

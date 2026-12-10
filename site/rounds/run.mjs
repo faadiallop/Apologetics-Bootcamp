@@ -209,7 +209,7 @@ async function run() {
 
   log(`Training on ${round.group}`);
   // A group opens its path (beside the list on a wide screen); training starts from its start button.
-  await page.locator(`[data-group="${round.group}"]`).click();
+  await page.locator(`#groups [data-group="${round.group}"]`).click();
   await page.locator("#start").click();
 
   // Train until the trainee is done, the site stops the training, or a turn hangs.
