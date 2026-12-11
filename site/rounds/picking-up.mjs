@@ -1,14 +1,3 @@
-// Picking up a session, checked in a real browser with stand-ins for the site, its voice, its voice
-// detector and its hearing.
-//
-// The page keeps each group's session on the device. When the trainee picks the same group it asks the
-// site whether that session still stands (a device may remember one the site has cleared, or one from
-// another copy of the site), and if so sends the coach a resume turn with no words of his, and says
-// none of the old words again.
-// Each scenario keeps a session for Islam, answers the page's question as the site would, picks the
-// group, and records what was spoken and the first turn the page sends.
-//
-// Free: no model or Worker is used. Run from site/rounds: node picking-up.mjs
 import { chromium } from "playwright";
 import { createServer } from "node:http";
 import { readFileSync, existsSync } from "node:fs";
@@ -26,8 +15,6 @@ const BASE = `http://localhost:${server.address().port}/index.html`;
 
 const OLD = { id: "old-session", last: "So what would you ask him next?" };
 
-// Signed in, with OLD kept for Islam; a voice that says each piece at once, and a trainee who answers
-// the first time he is listened to and is quiet after.
 const fake = `(() => {
   localStorage.setItem("invite-code", "code");
   localStorage.setItem("sessions", JSON.stringify({ islam: { id: ${JSON.stringify(OLD.id)}, last: ${JSON.stringify(OLD.last)}, at: Date.now() } }));
@@ -39,7 +26,6 @@ const fake = `(() => {
     getVoices() { return []; },
   };
   Object.defineProperty(window, "speechSynthesis", { value: synth, configurable: true });
-  // The voice detector hands over one piece the first time he is listened to; the site hears it below.
   let listens = 0;
   window.vad = { MicVAD: { async new(options) {
     return {
@@ -69,7 +55,6 @@ for (const sc of scenarios) {
   const page = await browser.newPage({ reducedMotion: "reduce" });
   page.on("pageerror", (e) => console.log("  pageerror:", e.message));
   await page.addInitScript(fake);
-  // The CDN scripts are not loaded: the stand-in above takes the detector's place.
   await page.route(/cdn\.jsdelivr\.net/, (route) => route.fulfill({ contentType: "text/javascript", body: "" }));
   let asked = null, turn;
   const sent = new Promise((r) => (turn = r));
@@ -88,7 +73,6 @@ for (const sc of scenarios) {
     return route.fulfill(json(404, { error: "Not found." }));
   });
   await page.goto(BASE);
-  // A group opens its path; the start button there picks the session up.
   await page.click('#groups [data-group="islam"]');
   await page.click("#start");
   const body = await Promise.race([sent, new Promise((r) => setTimeout(() => r("TIMEOUT"), 15000))]);

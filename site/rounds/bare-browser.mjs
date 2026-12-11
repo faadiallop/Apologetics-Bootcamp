@@ -1,17 +1,3 @@
-// Browsers that lack what the page leans on, checked in a real browser.
-//
-// No speech synthesis. Android's WebView has none, so DuckDuckGo on Android, and the browsers inside
-// other apps, can't train. The page touched speech synthesis as it loaded, so there its script stopped
-// and nothing was shown: no sheet and no word of why. It must say instead that this browser can't
-// train, and name three that can. DuckDuckGo also lays the page out taller than the screen while its
-// address bar shows, and the page never scrolls, so the bottom of the page is cut off: what it says
-// must stand clear of that strip (HIDDEN).
-//
-// No storage. A private window in Falkon gives the page no localStorage at all, and other browsers
-// refuse it; the page read it as it loaded, so there too nothing was shown. It must still let the
-// trainee sign in and choose a group.
-//
-// Free: no model or Worker is used. Run from site/rounds: node bare-browser.mjs
 import { chromium } from "playwright";
 import { createServer } from "node:http";
 import { readFileSync, existsSync } from "node:fs";
@@ -27,11 +13,9 @@ const server = createServer((req, res) => {
 }).listen(0);
 const BASE = `http://localhost:${server.address().port}/index.html`;
 
-// DuckDuckGo's address bar is 56 device-independent pixels; a little more is kept clear.
 const HIDDEN = 64;
 const ANDROID = "Mozilla/5.0 (Linux; Android 15; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/142.0.0.0 Mobile Safari/537.36 DuckDuckGo/5";
 
-// What a trainee sees: the note's words, and whether all of it lies above the cut-off strip.
 const looked = (hidden) => {
   const p = document.getElementById("cannot"), r = p.getBoundingClientRect();
   return { says: p.hidden ? null : p.textContent, clear: !p.hidden && r.height > 0 && r.top >= 0 && r.bottom <= innerHeight - hidden };
@@ -48,7 +32,6 @@ for (const [name, width, height, userAgent, browsers] of SCENARIOS) {
   const page = await browser.newPage({ viewport: { width, height }, userAgent });
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
-  // As in Android's WebView: no speech synthesis at all.
   await page.addInitScript(`delete Window.prototype.speechSynthesis; delete window.speechSynthesis; delete window.SpeechSynthesisUtterance;
     window.vad = { MicVAD: { async new() { return { async start() {}, async pause() {} }; } } };`);
   await page.route(/cdn\.jsdelivr\.net/, (route) => route.fulfill({ contentType: "text/javascript", body: "" }));
@@ -62,7 +45,6 @@ for (const [name, width, height, userAgent, browsers] of SCENARIOS) {
       ${JSON.stringify(seen)}${errors.length ? "\n      page errors: " + errors.join("; ") : ""}`);
   await page.close();
 }
-// No storage: none at all (Falkon's private window), or storage that refuses to be read.
 const STORAGE = [
   ["no storage at all", "Object.defineProperty(window, 'localStorage', { get: () => null });"],
   ["storage that is refused", "Object.defineProperty(window, 'localStorage', { get() { throw new DOMException('The operation is insecure.', 'SecurityError'); } });"],
