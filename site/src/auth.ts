@@ -1,5 +1,4 @@
-const UNAMBIGUOUS_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
-const UNBIASED_BYTE_LIMIT = 256 - (256 % UNAMBIGUOUS_ALPHABET.length);
+const ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
 
 export function generateCode(): string {
   const bytes = crypto.getRandomValues(new Uint8Array(16));
@@ -11,7 +10,7 @@ export function generateCode(): string {
       i = 0;
     }
     const b = bytes[i++];
-    if (b < UNBIASED_BYTE_LIMIT) chars.push(UNAMBIGUOUS_ALPHABET[b % UNAMBIGUOUS_ALPHABET.length]);
+    if (b < 248) chars.push(ALPHABET[b % ALPHABET.length]);
   }
   return chars.join("").replace(/(.{4})(?=.)/g, "$1-");
 }

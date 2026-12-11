@@ -198,8 +198,6 @@ function allowanceLeft(limits: ReturnType<typeof limitsFromEnv>, spend: Spend): 
 }
 
 const event = (body: unknown) => new TextEncoder().encode(`data: ${JSON.stringify(body)}\n\n`);
-const pageHasGone = () => {};
-const withoutSiteNote = (text: string) => text.replace(/\s*\[Site note, not said by the trainee:[\s\S]*\]$/, "");
 
 type SessionRow = { grp: string; state: string; turns: number; updated_at: number };
 
@@ -274,7 +272,7 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
 
   const { readable, writable } = new TransformStream<Uint8Array, Uint8Array>();
   const writer = writable.getWriter();
-  const send = (body: unknown) => writer.write(event(body)).catch(pageHasGone);
+  const send = (body: unknown) => writer.write(event(body)).catch(() => {});
 
   let cardWrite: { body: string; fields: string | null } | null = null;
   const keep: Keep = async (save) => {
@@ -386,7 +384,7 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
     })
     .then(async (end) => {
       await send({ end });
-      await writer.close().catch(pageHasGone);
+      await writer.close().catch(() => {});
     });
   ctx.waitUntil(work);
 
@@ -598,7 +596,7 @@ async function readSession(env: Env, url: URL): Promise<Response> {
   if (!row) return json({ error: "That session was not found." }, 404);
   if (!row.state) return json({ lines: [], removed: true });
   const state = JSON.parse(row.state) as Session;
-  const lines = state.lines.map((l) => ({ speaker: l.speaker, text: withoutSiteNote(l.text) }));
+  const lines = state.lines.map((l) => ({ speaker: l.speaker, text: l.text.replace(/\s*\[Site note, not said by the trainee:[\s\S]*\]$/, "") }));
   return json({ lines });
 }
 
