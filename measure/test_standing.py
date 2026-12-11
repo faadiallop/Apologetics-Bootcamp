@@ -17,6 +17,13 @@ STANDING = {
     "site/test/auth.test.ts": "auth\n",
     "site/rounds/listening.mjs": "round\n",
     "site/rounds/heard.test.mjs": "heard\n",
+    "site/package.json": "{}\n",
+    "site/package-lock.json": "{}\n",
+    "site/tsconfig.json": "{}\n",
+    "site/scripts/fetch-rules.mjs": "pretest\n",
+    "site/rounds/package.json": "{}\n",
+    "site/rounds/round-file.mjs": "helper\n",
+    "site/src/index.ts": "source\n",
     "measure/PLAN.md": "prose\n",
     "measure/README.md": "prose\n",
     "skills/x/SKILL.md": "skill\n",
@@ -84,6 +91,21 @@ class Guard(unittest.TestCase):
         for path in ("measure/checks.py", "site/rounds/listening.mjs", "site/rounds/heard.test.mjs",
                      "measure/evals/a-test/PROMPT.md"):
             self.assertIn(path, got.stdout)
+
+    def test_C1_the_files_the_site_checks_and_rounds_run_through_are_named(self):
+        through = ("site/package.json", "site/package-lock.json", "site/tsconfig.json",
+                   "site/scripts/fetch-rules.mjs", "site/rounds/package.json", "site/rounds/round-file.mjs")
+        for path in through:
+            write(self.repo, path, "loosened\n")
+        got = self.run_guard()
+        self.assertEqual(got.returncode, 1, got.stdout + got.stderr)
+        for path in through:
+            self.assertIn(path, got.stdout)
+
+    def test_the_sites_own_source_may_change(self):
+        write(self.repo, "site/src/index.ts", "edited\n")
+        got = self.run_guard()
+        self.assertEqual(got.returncode, 0, got.stdout + got.stderr)
 
     def test_C1_a_change_made_on_next_after_the_branch_began_is_not_the_pull_requests(self):
         git(self.repo, "checkout", "-q", "next")
