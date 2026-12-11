@@ -1,12 +1,10 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
-// What a phone needs to offer the site as an app: a manifest the page links to, and icons
 // of the sizes it names. Chrome on Android asks for a 192 and a 512 pixel icon.
-const read = (path: string) => readFileSync(`public/${path}`)   // tests run from the site folder;
+const read = (path: string) => readFileSync(`public/${path}`)
 const manifest = JSON.parse(read("manifest.webmanifest").toString("utf8"));
 
-// A PNG stores its width and height as two big-endian numbers from byte 16.
 const pngSize = (bytes: Buffer) => `${bytes.readUInt32BE(16)}x${bytes.readUInt32BE(20)}`;
 
 describe("the app manifest", () => {

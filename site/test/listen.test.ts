@@ -3,7 +3,6 @@ import { HEAR_MODEL, SAMPLE_RATE, TURN_MODEL, WORDS, base64, floats, hear, wav }
 import type { SpeechModels } from "../src/listen";
 import { hearCostMicros } from "../src/pricing";
 
-/** A piece of sound: 16-bit samples, as the page sends them. */
 function pcm(samples: number[]): Uint8Array {
   const out = new Uint8Array(samples.length * 2);
   const view = new DataView(out.buffer);
@@ -18,7 +17,6 @@ function fake(answers: { words?: unknown; turn?: unknown }) {
     async run(model, input) {
       calls.push({ model, input });
       const given = model === HEAR_MODEL ? answers.words : answers.turn;
-      // A list is what the model gives on each try in turn.
       const answer = Array.isArray(given) ? given.shift() : given;
       if (answer instanceof Error) throw answer;
       return answer;

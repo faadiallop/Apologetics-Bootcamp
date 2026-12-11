@@ -40,7 +40,6 @@ describe("a card's fields", () => {
     expect(tactics.find((t) => t.id === "gather")!.status).toBe("not_taught");
     expect(next.hard_tactics).toEqual(["rescues"]);
     expect(checkCard(next)).toEqual([]);
-    // The site's own fields can't be changed by a save.
     expect(mergeCard(base, { group: "islam", v: 2, started_at: "2020-01-01" }).group).toBe("atheism");
   });
 
@@ -133,8 +132,6 @@ describe("the save tools as the API is sent them", () => {
     expect(unions).toBeLessThanOrEqual(16);
   });
 
-  // Every strict tool of a request is compiled into one grammar; these five compiled together on
-  // Dec 9, 2026, and all six did not. Making another tool strict needs a call to the API first.
   it("makes strict only the tools known to compile together", () => {
     expect(TOOLS.filter((t) => t.strict).map((t) => t.name)).toEqual(["start_round", "end_round", "save_card", "save_progress", "save_round"]);
   });
@@ -162,7 +159,6 @@ describe("his own day", () => {
   });
 });
 
-// What Sonnet 5.5 sent through the strict tools on the real API, Dec 9, 2026 (asked to save a round).
 const REAL_CALLS = [["save_progress", {"stage": "method", "beginner": false, "stopped_in": {"kind": "drill", "id": "rescues", "progress": "part_way"}, "next": "The rescues drill.", "hard_tactics": ["rescues"], "tactics": [{"id": "rescues", "status": "hard", "hits": 1, "chances": 3, "passes_in_row": 0, "passes_needed": 2, "sets_in_row": null}], "lessons": []}], ["save_round", {"last_round": {"date": "2026-12-09", "drill": "rescues", "round_in_drill": 1, "counts": [{"id": "rescues", "hits": 1, "chances": 3}], "knowledge": 8, "wisdom": 7, "character": 8, "overall": 7.7, "passed": false, "done_well": "Listened.", "to_change": null}, "on_topic": null, "passages": [], "new_objections": []}]] as [string, Record<string, unknown>][];
 
 describe("a save as the coach's model really sends it", () => {

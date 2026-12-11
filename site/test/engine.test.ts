@@ -14,7 +14,6 @@ function fake(replies: CoachReply[]) {
       calls.push(JSON.parse(JSON.stringify(messages)));
       const reply = replies.shift();
       if (!reply) throw new Error("unexpected call to the coach");
-      // As the real coach does, hand his words over a few at a time while they are written.
       for (const word of reply.text.match(/\s*\S+/g) ?? []) say?.(word);
       return reply;
     },
@@ -36,8 +35,6 @@ describe("a session", () => {
     expect(session.roundStart).toBeNull();
   });
 
-  // The owner's page lists a session's card as the one saved in it, so an older card must not
-  // be passed off as this session's when the coach saved none.
   it("returns no card when the coach saved none", async () => {
     const { models } = fake([{ text: "Welcome back." }]);
     expect((await takeTurn(newSession("Next: step 2.", "2026-11-27"), "Hello.", models)).card).toBeUndefined();
@@ -74,7 +71,6 @@ describe("a session", () => {
     expect(session.roundStart).toBeNull();
   });
 
-  // Nothing about who speaks turns on the mark: a coach who forgets it still carries the round.
   it("goes on as a conversation when the coach marks no round at all", async () => {
     const session = newSession(null, "2026-11-27");
     const { models } = fake([{ text: "The Bible was changed." }, { text: "Everyone knows that." }]);
@@ -98,8 +94,6 @@ describe("a session", () => {
     expect(calls[2][3].content).toBe("Everyone knows that.");
   });
 
-  // Every later request must begin with the same messages as the one before, or the model's cache
-  // of the conversation is thrown away and the whole of it is paid for again.
   it("only ever adds to what the coach was sent before", async () => {
     const session = newSession("An old card.", "2026-11-27");
     const { models, calls } = fake([
@@ -127,7 +121,6 @@ describe("a card the coach saves", () => {
     const told = calls[1].at(-1)!.content;
     expect(told).toContain("What's next?");
     expect(told).toContain(SAVED("Passed: 1 of 2 in a row.", {}));
-    // Once, with the next line; not again with every line after.
     await takeTurn(session, "Ready.", models);
     expect(calls[2].at(-1)!.content).toBe("Ready.");
   });
@@ -148,8 +141,6 @@ describe("a card the coach saves", () => {
 });
 
 describe("the words handed over to be spoken while a turn is answered", () => {
-  // The page speaks the pieces as they come and never sees the reply whole first, so the pieces
-  // must come to the same words as the reply.
   async function heard(script: CoachReply[]) {
     const { models } = fake(script);
     const pieces: string[] = [];
@@ -180,20 +171,17 @@ describe("what is sent for the coach", () => {
     expect(request.system[1].text).toContain("Muslims");
     expect(request.max_tokens).toBe(COACH_MAX_TOKENS);
     expect(request.tools).toBe(TOOLS);
-    // The cost figures in the README stand on the materials being kept for an hour.
     expect(request.system.map((block) => block.cache_control)).toEqual([
       { type: "ephemeral", ttl: "1h" },
       { type: "ephemeral", ttl: "1h" },
     ]);
   });
 
-  // A round ends in the ways the skill gives. A jab is met with a time-out and a hint, never a close.
   it("offers no ending the skill does not have", () => {
     const how = (TOOLS[1].input_schema.properties as { how: { enum: string[] } }).how.enum;
     expect(how).not.toContain("he lost the person");
   });
 
-  // The owner's own card ran to about 7,700 tokens; a card cut off part-way is never saved.
   it("leaves room for a long card", () => expect(COACH_MAX_TOKENS).toBeGreaterThanOrEqual(16000));
 
   it("has its tools, none of which hands the speaking to another voice", () => {

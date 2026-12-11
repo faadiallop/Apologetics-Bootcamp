@@ -1,8 +1,4 @@
 name: Wright
-# Calls the Wright build workflow in faadiallop/foundations, so that work filed here builds
-# without a session. Every run begins with a gate that has no agent; it starts a build only
-# when the owner sent the event and there is work. See that repository's README, "Building
-# Wright's queue".
 on:
   issues:
     types: [labeled, unlabeled]
