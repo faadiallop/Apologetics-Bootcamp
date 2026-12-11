@@ -1,12 +1,11 @@
 # Build step 4 of measure/PLAN.md: the release, from next to main (section 7).
 #
-# Once a day, a run that makes no model calls unless it prepares a release:
+# A run the owner starts by hand, which makes no model calls unless it prepares a release:
 # - If a failure of the release waits in the task queue (an open issue in
 #   faadiallop/task-queue labelled release and repo:apologetics-bootcamp), it
 #   does nothing. The failure is fixed there, and closing that issue lets a later
 #   run try again.
-# - Otherwise, if next has moved past main and no release has gone out since
-#   Monday (or it was started by hand), it fixes on next's latest commit and runs
+# - Otherwise, if next has moved past main, it fixes on next's latest commit and runs
 #   every script check, the site checks, the full measure, and the site round
 #   with the tester rounds, on it. Where a statement that passed at the last
 #   release fails in the full measure, those tests are run again (measure.yml's
@@ -29,10 +28,9 @@
 #   database, it files the step for the author instead, labelled "needs-owner".
 #   No release starts while either is open.
 #
-# The full measure is what costs, so a release goes out at most once a week: it is
-# prepared on Monday, or on a later day of that week if none has gone out yet.
+# A release goes out only when the owner starts one. The full measure is what costs.
 #
-# The scheduled run uses main's copy of this file, so the release is judged by the
+# The run uses main's copy of this file, so the release is judged by the
 # last release's checks, never by what it brings in.
 #
 # Needs, in the repo's settings (PLAN.md, section 9):
@@ -47,8 +45,6 @@
 name: release
 
 on:
-  schedule:
-    - cron: "41 13 * * *"
   workflow_dispatch:
     inputs:
       coaches:
@@ -113,15 +109,6 @@ jobs:
           if ! git merge-base --is-ancestor origin/main origin/next; then
             echo "main has commits next lacks, so main cannot simply move forward." | tee -a "$GITHUB_STEP_SUMMARY"
             echo "why=diverged" >> "$GITHUB_OUTPUT"; exit 0
-          fi
-          # The full measure costs, so a release goes out at most once a week (release.py due).
-          if [ "$GITHUB_EVENT_NAME" = schedule ]; then
-            gh api "repos/$GITHUB_REPOSITORY/issues?labels=release&state=all&per_page=30" > releases.json
-            last="$(python3 measure/release.py last releases.json origin/main || true)"
-            if [ "$(python3 measure/release.py due "$(echo "$last" | cut -s -d' ' -f3)")" != yes ]; then
-              echo "This week's release has gone out (#${last%% *}); the next is prepared on Monday." \
-                | tee -a "$GITHUB_STEP_SUMMARY"; exit 0
-            fi
           fi
           { echo "prepare=true"; echo "sha=$next"; echo "base=$main"; } >> "$GITHUB_OUTPUT"
       - name: Stop, since main has commits next lacks

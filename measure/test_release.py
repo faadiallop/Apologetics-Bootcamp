@@ -238,5 +238,19 @@ class OnTheRepo(unittest.TestCase):
             self.assertIn("site round", stop.stdout)
 
 
+class ReleaseWorkflowTrigger(unittest.TestCase):
+    """C1: the release workflow has no schedule trigger and can be started by hand."""
+
+    def test_c1_no_schedule_trigger_and_started_by_hand(self):
+        path = os.path.join(HERE, "..", ".github", "workflows", "release.yml")
+        with open(path, encoding="utf-8") as f:
+            lines = [l.split("#")[0].rstrip() for l in f.read().splitlines()]
+        on = lines[lines.index("on:") + 1:]
+        on = on[:next((i for i, l in enumerate(on) if l and not l.startswith(" ")), len(on))]
+        self.assertFalse([l for l in on if l.strip().startswith("schedule")], "a schedule trigger remains")
+        self.assertFalse([l for l in lines if "cron:" in l], "a cron line remains")
+        self.assertTrue([l for l in on if l.strip() == "workflow_dispatch:"], "no start by hand")
+
+
 if __name__ == "__main__":
     unittest.main()
