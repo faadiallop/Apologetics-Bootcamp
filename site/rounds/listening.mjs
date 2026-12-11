@@ -1,17 +1,3 @@
-// The page's listening, checked in a real browser with stand-ins for its voice detector and for the
-// site's hearing.
-//
-// The page marks the trainee's speech with a voice detector, sends each piece he says (up to a pause
-// of PAUSE_MS) to /api/listen, and takes his answer as finished when the site says his voice has
-// finished, or when he has been quiet for MORE_MS (see "listening" in public/index.html).
-// Each scenario below is his speech as timed phrases. The stand-in detector reports speech starting
-// and, PAUSE_MS after a phrase with no other close behind it, hands the piece over, as the real one
-// does. The stand-in site answers each piece after `hear` ms with its words and whether it finished.
-//
-// Not checked here: the real detector and the real models. Those were tried by hand with a sound
-// file as the microphone (site/README.md, "Check a change").
-//
-// Free: no model or Worker is used. Run from site/rounds: node listening.mjs
 import { chromium } from "playwright";
 import { createServer } from "node:http";
 import { readFileSync, existsSync } from "node:fs";
@@ -27,15 +13,13 @@ const server = createServer((req, res) => {
 }).listen(0);
 const BASE = `http://localhost:${server.address().port}/index.html`;
 
-// opts: hear (ms the site takes to hear a piece), blocked (the microphone is refused),
-// refuse ({status, reason}: the site will not hear him)
 const fake = (phrases, opts) => `(() => {
   const HEAR = ${opts.hear ?? 300}, BLOCKED = ${Boolean(opts.blocked)}, REFUSE = ${JSON.stringify(opts.refuse ?? null)};
   const phrases = ${JSON.stringify(phrases)};
   let t0 = null; window.__log = []; window.__sent = [];
   const now = () => performance.now() - t0;
   const log = (m) => window.__log.push(Math.round(now()) + "ms " + m);
-  const said = [];   // the pieces handed to the page, in order; the site hears them in that order
+  const said = [];
 
   window.vad = { MicVAD: { async new(options) {
     if (BLOCKED) throw Object.assign(new Error("Permission denied"), { name: "NotAllowedError" });
@@ -46,7 +30,6 @@ const fake = (phrases, opts) => `(() => {
         log("start()");
         const from = now(), gap = options.redemptionMs;
         const at = (t, f) => timers.push(setTimeout(f, Math.max(0, t - now())));
-        // Phrases still to come, joined into pieces wherever the gap between two is under the pause.
         const pieces = [];
         for (const p of phrases) {
           if (p.end <= from) continue;
@@ -76,7 +59,6 @@ const fake = (phrases, opts) => `(() => {
   };
 })();`;
 
-// The CDN scripts are not loaded: the stand-in above takes the detector's place.
 const withoutCdn = (page) => page.route(/cdn\.jsdelivr\.net/, (route) => route.fulfill({ contentType: "text/javascript", body: "" }));
 
 const S = (text, start, end, more = {}) => ({ text, start, end, ...more });
@@ -90,15 +72,12 @@ const scenarios = [
     phrases: [S("First I would ask him", 500, 1800), S("what he means by that", 3500, 4700), S("and then how he came to that conclusion", 6400, 8400)] },
   { name: "D. Pause of 4 s: he has finished", want: "God forbids the bowing to images", before: 5200,
     phrases: [S("God forbids the bowing to images", 500, 2500), S("and serving them as well", 6500, 8000)] },
-  // His voice says he has finished: the answer goes as soon as it is heard, with no further wait.
   { name: "E. His voice has finished: sent at once", want: "How do you know it was changed", before: 3700,
     phrases: [S("How do you know it was changed", 500, 2500, { complete: true })] },
   { name: "F. The same ending without that verdict waits the full two seconds", want: "How do you know it was changed", after: 4400,
     phrases: [S("How do you know it was changed", 500, 2500)] },
-  // The site says he finished, but by the time it says so he is speaking again: wait for him.
   { name: "G. Finished, but he goes on", want: "How do you know it was changed and who changed it",
     phrases: [S("How do you know it was changed", 500, 2500, { complete: true }), S("and who changed it", 3300, 4500, { complete: true })] },
-  // A slow hearing: his second piece is said before the first comes back as finished. Both are his answer.
   { name: "H. A later piece already said is not dropped", want: "How do you know it was changed and who changed it",
     phrases: [S("How do you know it was changed", 500, 2500, { complete: true, hear: 2500 }), S("and who changed it", 3300, 4500)] },
   { name: "I. A noise with no words, then an answer", want: "Bowing down and serving",
@@ -132,19 +111,17 @@ for (const sc of scenarios) {
   await page.close();
 }
 
-// Pausing mid-answer drops what was half heard and waits; resuming listens afresh.
 {
   const page = await browser.newPage();
   await withoutCdn(page);
   await page.addInitScript(fake([S("God forbids the bowing", 500, 2000), S("Bowing down and serving", 5000, 6500, { complete: true })], {}));
   await page.goto(BASE);
   const got = await page.evaluate(async () => {
-    enterLive("islam");   // the live screen, whose headline says the microphone is off
+    enterLive("islam");
     const p = listen(); let settled = "pending"; p.then((x) => (settled = x));
     await new Promise((r) => setTimeout(r, 1200)); setMic(false);
     await new Promise((r) => setTimeout(r, 300));
     const paused = { settled, caption: document.getElementById("live-head").textContent };
-    // He resumes once the phrase he paused in is over; a phrase resumed in is heard from there on.
     await new Promise((r) => setTimeout(r, 1000));
     setMic(true);
     return { paused, resumed: await p };
@@ -154,12 +131,10 @@ for (const sc of scenarios) {
   console.log(`${ok ? "PASS" : "FAIL"}  L. Pause tapped mid-answer: nothing sent, waits; resumed, it hears what comes next  ${JSON.stringify(got)}`);
   await page.close();
 }
-// The site fails to hear a piece: he is asked to say it again, and the training goes on.
 {
   const page = await browser.newPage();
   await withoutCdn(page);
   await page.addInitScript(fake([S("God forbids", 500, 2000, { fail: true }), S("God forbids the bowing", 6000, 7500, { complete: true })], {}));
-  // A voice that says each piece at once and writes it down.
   await page.addInitScript(`window.__spoken = []; Object.defineProperty(window, "speechSynthesis", { configurable: true, value: {
     speak(u) { window.__spoken.push(u.text); setTimeout(() => u.onend && u.onend(), 0); }, cancel() {}, getVoices() { return []; } } });`);
   await page.goto(BASE);
