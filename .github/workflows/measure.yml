@@ -15,9 +15,10 @@
 #   release (measure/PLAN.md, section 7).
 #
 # The API key is a secret, so a pull request must never run its own code beside
-# it. This workflow runs on pull_request_target, which uses the base branch's
-# copy of this file and of measure/; the pull request's files are only read, as
-# the skill under test, never run.
+# it. This workflow runs on pull_request_target. GitHub takes such a workflow,
+# and the commit it checks out, from the default branch (main), whatever branch
+# the pull request targets. So main's copy of this file and of measure/ runs;
+# the pull request's files are only read, as the skill under test, never run.
 #
 # Needs: an environment named "measure", allowed for main and next, holding
 # either the secret ANTHROPIC_API_KEY (the API way: cheaper, through the Batch
@@ -33,8 +34,8 @@
 # pull request's screen ends as a failed run with an error annotation, and nothing
 # is screened. Add any other workflow on pull_request_target to the same policy.
 #
-# With the subscription, a screen tests the pull request's skill against the
-# base branch's own tests and settings, so that no file a pull request wrote,
+# With the subscription, a screen tests the pull request's skill against
+# main's own tests and settings, so that no file a pull request wrote,
 # such as a test's setup script, runs beside the token. New tests in a pull
 # request are therefore first run at the next full run.
 name: measure
@@ -139,7 +140,7 @@ jobs:
               --out screen.json --cap 2 | tee -a "$GITHUB_STEP_SUMMARY"
           else
             npm install -g -s @anthropic-ai/claude-code
-            # The pull request's skill, with the base branch's tests and plugin settings.
+            # The pull request's skill, with main's tests and plugin settings.
             root="$RUNNER_TEMP/under-test"
             mkdir -p "$root"
             git archive "$HEAD" skills | tar -x -C "$root"
