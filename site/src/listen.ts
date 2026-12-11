@@ -1,3 +1,5 @@
+const WAV_FORMAT_PCM = 1;
+const CHANNELS_MONO = 1;
 export const HEAR_MODEL = "@cf/openai/whisper-large-v3-turbo";
 export const TURN_MODEL = "@cf/pipecat-ai/smart-turn-v2";
 export const SAMPLE_RATE = 16_000;
@@ -40,8 +42,8 @@ export function wav(pcm: Uint8Array): Uint8Array {
   view.setUint32(4, 36 + pcm.length, true);
   ascii(8, "WAVEfmt ");
   view.setUint32(16, 16, true);
-  view.setUint16(20, 1, true);   // PCM
-  view.setUint16(22, 1, true);   // mono
+  view.setUint16(20, WAV_FORMAT_PCM, true);
+  view.setUint16(22, CHANNELS_MONO, true);
   view.setUint32(24, SAMPLE_RATE, true);
   view.setUint32(28, BYTES_PER_SECOND, true);
   view.setUint16(32, 2, true);
