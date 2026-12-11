@@ -13,19 +13,22 @@ import subprocess
 import sys
 
 # What stands: everything under measure/ except its prose, the CI configuration, the site's tests
-# and the browser rounds the checks run (site/rounds, as checks.yml names them).
+# and the code the site's checks and browser rounds run through. The site's own source is not here:
+# it is what the checks judge.
 STANDING = (
     "measure/*",
     ".github/*",
     "site/test/*",
+    # The checking code the site's checks run through: packages, compiler and test settings, the
+    # pretest step, and every module of the rounds (the rounds and what they import).
+    "site/package.json",
+    "site/package-lock.json",
+    "site/tsconfig.json",
     "site/vitest.config.ts",
-    "site/rounds/*.test.mjs",
-    "site/rounds/listening.mjs",
-    "site/rounds/speaking.mjs",
-    "site/rounds/voices.mjs",
-    "site/rounds/picking-up.mjs",
-    "site/rounds/screens.mjs",
-    "site/rounds/bare-browser.mjs",
+    "site/scripts/fetch-rules.mjs",
+    "site/rounds/package.json",
+    "site/rounds/package-lock.json",
+    "site/rounds/*.mjs",
 )
 PROSE = ("measure/PLAN.md", "measure/README.md")
 
