@@ -1,21 +1,3 @@
-// Time the two ways the site hears the trainee, on the same recorded answers, against a running copy
-// of the site (wrangler dev with HEARING set to "flux", so that both routes are open):
-//
-//   node scripts/time-hearing.mjs <folder of .wav clips> [rounds] [base URL] [paths, e.g. streamed,ahead]
-//
-// Each clip is 16-bit mono audio at 16 kHz. It is played to each path in real time, as the page would
-// send it, and the script reports how long after his last word each path hands the page his answer,
-// what it heard, and whether it cut him off at a pause mid-answer.
-// - Whisper (POST /api/listen): the page's voice detector ends a piece after 0.6 s of quiet; each piece
-//   is heard in order; the answer goes when the last piece is heard and judged finished, or 2 s after
-//   his last word otherwise (MORE_MS in public/index.html).
-// - Streamed (WebSocket /api/listen-stream): his voice is sent in 80 ms pieces as he speaks, then
-//   quiet, until the site says it has heard him. The socket opens as the coach starts listening.
-// - Ahead: the same, but the socket opens LAST_SENTENCE_MS before he starts, as the coach begins his
-//   last sentence, and silence is sent after 3 s to keep it open, as public/index.html does.
-// The owner token is read from .dev.vars beside this folder and never printed. Streamed audio is
-// billed at $0.0077 a minute; a run of six clips, twice, costs about two cents.
-
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 
@@ -26,8 +8,8 @@ const token = readFileSync(new URL("../.dev.vars", import.meta.url), "utf8")
   .split(/\r?\n/).find((l) => l.startsWith("OWNER_TOKEN="))?.slice("OWNER_TOKEN=".length).trim().replace(/^"|"$/g, "");
 if (!token) { console.error("no OWNER_TOKEN in .dev.vars"); process.exit(2); }
 
-const RATE = 16000, FRAME = 1280;            // 80 ms
-const PAUSE_MS = 600, MORE_MS = 2000;         // as public/index.html
+const RATE = 16000, FRAME_MS = 80, FRAME = RATE * FRAME_MS / 1000;
+const PAUSE_MS = 600, MORE_MS = 2000, DETECTOR_LEAD_IN_MS = 400;
 const VOICED = 0.02;
 const sleep = (ms) => new Promise((r) => setTimeout(r, Math.max(0, ms)));
 
@@ -42,8 +24,7 @@ function pcmOf(path) {
   throw new Error("no audio in " + path);
 }
 
-// Spans of speech, in ms from the clip's start, split where it is quiet for PAUSE_MS or longer.
-function spans(pcm) {
+function speechSpans(pcm) {
   const voiced = [];
   for (let f = 0; f * FRAME < pcm.length; f++) {
     let loud = 0;
@@ -54,19 +35,19 @@ function spans(pcm) {
   let start = -1, lastLoud = -1;
   voiced.forEach((v, f) => {
     if (v) { if (start < 0) start = f; lastLoud = f; }
-    else if (start >= 0 && (f - lastLoud) * 80 >= PAUSE_MS) { out.push([start * 80, (lastLoud + 1) * 80]); start = -1; }
+    else if (start >= 0 && (f - lastLoud) * FRAME_MS >= PAUSE_MS) { out.push([start * FRAME_MS, (lastLoud + 1) * FRAME_MS]); start = -1; }
   });
-  if (start >= 0) out.push([start * 80, (lastLoud + 1) * 80]);
+  if (start >= 0) out.push([start * FRAME_MS, (lastLoud + 1) * FRAME_MS]);
   return out;
 }
 
 const bytesOf = (pcm, fromMs, toMs) => {
-  const a = pcm.slice(Math.max(0, Math.floor((fromMs - 400) * RATE / 1000)), Math.floor(toMs * RATE / 1000));   // 0.4 s before, as the detector keeps
+  const a = pcm.slice(Math.max(0, Math.floor((fromMs - DETECTOR_LEAD_IN_MS) * RATE / 1000)), Math.floor(toMs * RATE / 1000));
   return new Uint8Array(a.buffer, a.byteOffset, a.byteLength);
 };
 
 async function whisper(pcm) {
-  const parts = spans(pcm);
+  const parts = speechSpans(pcm);
   const t0 = performance.now();
   const at = (ms) => sleep(t0 + ms - performance.now());
   const words = [];
@@ -82,7 +63,6 @@ async function whisper(pcm) {
     const back = performance.now() - t0;
     if (heard.text) words.push(heard.text);
     const last = i === parts.length - 1;
-    // Judged finished and back before he spoke again: the page would send what it has.
     if (heard.text && heard.complete && (last || back < parts[i + 1][0])) { cut = !last; doneAt = back; break; }
     if (last) doneAt = Math.max(back, detected + MORE_MS);
   }
@@ -93,7 +73,7 @@ async function whisper(pcm) {
 const LAST_SENTENCE_MS = 4000, AHEAD_QUIET_MS = 3000;
 
 async function streamed(pcm, aheadMs = 0) {
-  const parts = spans(pcm);
+  const parts = speechSpans(pcm);
   const lastWord = parts[parts.length - 1][1];
   const ws = new WebSocket(base.replace(/^http/, "ws") + "/api/listen-stream");
   ws.binaryType = "arraybuffer";
@@ -106,23 +86,21 @@ async function streamed(pcm, aheadMs = 0) {
   });
   await new Promise((r, j) => { ws.onopen = r; ws.onerror = () => j(new Error("could not open the stream")); });
   ws.send(JSON.stringify({ token, session_id: "time-hearing" }));
-  // Opened ahead: the coach is still speaking, and silence keeps the socket open after 3 s.
   if (aheadMs) {
     const opened = performance.now();
     while (performance.now() - opened < aheadMs) {
-      await sleep(80);
+      await sleep(FRAME_MS);
       if (performance.now() - opened >= AHEAD_QUIET_MS && ws.readyState === WebSocket.OPEN) ws.send(new Int16Array(FRAME).buffer);
     }
   }
-  // The coach is listening a moment before he speaks.
-  const lead = 300;
+  const listeningLeadMs = 300;
   const t0 = performance.now();
   let answer = null;
-  heard.then((m) => { answer = { ...m, at: performance.now() - t0 - lead }; });
+  heard.then((m) => { answer = { ...m, at: performance.now() - t0 - listeningLeadMs }; });
   const silence = new Int16Array(FRAME);
-  for (let f = 0; !answer && f < (pcm.length / FRAME) + (lead + 8000) / 80; f++) {
-    await sleep(t0 + f * 80 - performance.now());
-    const audioMs = f * 80 - lead;
+  for (let f = 0; !answer && f < (pcm.length / FRAME) + (listeningLeadMs + 8000) / FRAME_MS; f++) {
+    await sleep(t0 + f * FRAME_MS - performance.now());
+    const audioMs = f * FRAME_MS - listeningLeadMs;
     const chunk = audioMs < 0 || audioMs * RATE / 1000 >= pcm.length ? silence
       : pcm.slice(Math.floor(audioMs * RATE / 1000), Math.floor(audioMs * RATE / 1000) + FRAME);
     if (ws.readyState === WebSocket.OPEN) ws.send(chunk.buffer.slice(chunk.byteOffset, chunk.byteOffset + chunk.byteLength));
@@ -138,7 +116,6 @@ const rows = [];
 for (let round = 1; round <= Number(roundsArg); round++) {
   for (const clip of clips) {
     const pcm = pcmOf(join(folder, clip));
-    // The two paths alternate, so neither has the quieter minute to itself.
     const ahead = (pcm) => streamed(pcm, LAST_SENTENCE_MS);
     const paths = [["whisper", whisper], ["streamed", streamed], ["ahead", ahead]].filter(([p]) => only.includes(p));
     const order = round % 2 ? paths : [...paths].reverse();
