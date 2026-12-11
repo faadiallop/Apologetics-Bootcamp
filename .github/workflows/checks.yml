@@ -99,8 +99,8 @@ jobs:
       - run: node screens.mjs
       - run: node bare-browser.mjs
 
-  tier:
-    name: Tier (report only)
+  report:
+    name: Report (report only)
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -115,9 +115,9 @@ jobs:
         with:
           path: measure/.cache
           key: bsb-2ac3af1d
-      # Run the base branch's copy of the tier script, so a pull request cannot
+      # Run the base branch's copy of the report script, so a pull request cannot
       # change how it is judged (PLAN.md, section 3).
-      - name: Sort the change
+      - name: Report on the change
         env:
           BASE: ${{ github.event.pull_request.base.sha }}
           HEAD: ${{ github.event.pull_request.head.sha }}

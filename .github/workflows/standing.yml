@@ -1,0 +1,37 @@
+# The standing measure (measure/standing.py, PLAN.md section 3): on every pull request into next,
+# go red, naming each file, when the change alters a test, a checking script or a CI file already on
+# next. A change that only adds files passes. Changing the measure then waits for the owner's yes.
+#
+# Like the screen in measure.yml, this runs from the base branch's copy of the workflow and the
+# script (pull_request_target), and reads the pull request's commits only as data: nothing of the
+# pull request is run. No secret is used and the token is read-only.
+name: standing
+
+on:
+  pull_request_target:
+    branches: [next]
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+
+jobs:
+  standing:
+    name: Standing measure (changed, renamed or removed)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Fetch the pull request's commits, as data
+        run: git fetch -q origin "+refs/pull/${{ github.event.pull_request.number }}/head:refs/remotes/pr/head"
+      - name: Compare with the point where it left next
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: python3 -I measure/standing.py "$BASE" "$HEAD" | tee -a "$GITHUB_STEP_SUMMARY"; exit "${PIPESTATUS[0]}"
