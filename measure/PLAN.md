@@ -33,7 +33,7 @@ These are the author's settled decisions. A script decides whether a change merg
 
 **A. May this PR merge itself at all?** It was opened by the agents' App (section 2); a PR from anyone else, or from a fork, never merges itself. No history was rewritten. A secret scan finds nothing. It makes one change, and it changes no existing test and no CI file, since those wait for the author's yes.
 
-**Keeping the checks honest.** A PR could change the CI or the checks themselves to let itself through, or to read the secrets CI holds (the API key, the name hashes). So the checks always run from `next`'s copy of `.github/` and `measure/`, never the PR's; and the jobs that need a secret run only in a protected GitHub environment that a PR's own code cannot reach.
+**Keeping the checks honest.** A PR could change the CI or the checks themselves to let itself through, or to read the secrets CI holds (the API key, the name hashes). So a check on every PR goes red when the PR changes a test, a checking script or a CI file already on `next`, and such a change waits for the author's yes (section 2). That check, and the conversation tests' screen, run from `main`'s copy of their workflows and of `measure/`: GitHub takes a workflow of that kind from the default branch, whatever branch the PR targets, so a change to either takes effect only once a release has moved `main`. The jobs that need a secret run only in a protected GitHub environment that a PR's own code cannot reach.
 
 **B. Script checks** (`measure/checks.py`; no model; seconds)
 

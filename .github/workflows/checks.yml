@@ -1,8 +1,8 @@
 # Build step 1 of measure/PLAN.md: run the script checks and the site checks on
 # every pull request and every push to main or next. No secrets are used yet.
 # When secrets are added (the test program, the name hashes), the jobs that use
-# them must run next's copy of the checks in a protected environment (PLAN.md,
-# section 3, "Keeping the checks honest").
+# them must run main's copy of the checks in a protected environment, as
+# measure.yml does (PLAN.md, section 3, "Keeping the checks honest").
 name: checks
 
 on:
