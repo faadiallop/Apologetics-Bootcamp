@@ -44,6 +44,10 @@ Changes merge into `next`, and reach `main` only through a release (`measure/PLA
 
 Then comment "Copies updated to `<commit>`" on the release's issue. Tell the user if either copy couldn't be updated, and why: the routine tells him in a notification, and sends none when there is nothing for him to do.
 
+## Wright's tickets build without a session
+
+Work filed here for Wright is built by the workflow `.github/workflows/wright.yml`, which calls the queue workflow in `faadiallop/foundations` (its README, "Building Wright's queue"). It starts on `wright-ready` added to an issue, `wright-bench` taken off one, a start by hand (`gh workflow run wright.yml`) or a start signal from another repository. Its first step is a gate with no agent: it builds only when the owner sent the event and there is work. It needs two Actions secrets in this repo: `CLAUDE_CODE_OAUTH_TOKEN` (from `claude setup-token`, to run the builder) and `WRIGHT_START_TOKEN` (the owner's fine-grained token, Actions read and write, to start the next build and other repos). Without the first, the gate benches the blueprint and names the owner; without the second, the next start is not sent.
+
 ## After you open a pull request
 
 Watch it, and handle its checks and review comments, without asking first.
@@ -65,4 +69,5 @@ Run `python3 measure/checks.py --stamp` before you commit, and commit `skills/ap
 ## Writing here
 
 - The rules' true copy is the `thought-and-word` plugin of the GitHub repo faadiallop/foundations; change them there, never here. The site and the conversation tests fetch their index from there when they run, so a change to the rules reaches the coach at the site's next deploy, with no pull request here.
-- Quote Scripture from the Berean Standard Bible (BSB), checked word for word. Spanish training quotes the Reina-Valera 1909 from `skills/apologetics-boot-camp/scripture/`, which a script writes and checks (`measure/spanish.py`); never write those files by hand.
+- Quote Scripture from the Berean Standard Bible (BSB), checked word for word.
+ Spanish training quotes the Reina-Valera 1909 from `skills/apologetics-boot-camp/scripture/`, which a script writes and checks (`measure/spanish.py`); never write those files by hand.
