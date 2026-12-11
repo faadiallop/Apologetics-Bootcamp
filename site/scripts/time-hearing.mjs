@@ -8,8 +8,8 @@ const token = readFileSync(new URL("../.dev.vars", import.meta.url), "utf8")
   .split(/\r?\n/).find((l) => l.startsWith("OWNER_TOKEN="))?.slice("OWNER_TOKEN=".length).trim().replace(/^"|"$/g, "");
 if (!token) { console.error("no OWNER_TOKEN in .dev.vars"); process.exit(2); }
 
-const RATE = 16000, FRAME_MS = 80, FRAME = RATE * FRAME_MS / 1000;
-const PAUSE_MS = 600, MORE_MS = 2000, DETECTOR_LEAD_IN_MS = 400;
+const RATE = 16000, FRAME = 1280;
+const PAUSE_MS = 600, MORE_MS = 2000;
 const VOICED = 0.02;
 const sleep = (ms) => new Promise((r) => setTimeout(r, Math.max(0, ms)));
 
@@ -24,7 +24,7 @@ function pcmOf(path) {
   throw new Error("no audio in " + path);
 }
 
-function speechSpans(pcm) {
+function spans(pcm) {
   const voiced = [];
   for (let f = 0; f * FRAME < pcm.length; f++) {
     let loud = 0;
@@ -35,19 +35,19 @@ function speechSpans(pcm) {
   let start = -1, lastLoud = -1;
   voiced.forEach((v, f) => {
     if (v) { if (start < 0) start = f; lastLoud = f; }
-    else if (start >= 0 && (f - lastLoud) * FRAME_MS >= PAUSE_MS) { out.push([start * FRAME_MS, (lastLoud + 1) * FRAME_MS]); start = -1; }
+    else if (start >= 0 && (f - lastLoud) * 80 >= PAUSE_MS) { out.push([start * 80, (lastLoud + 1) * 80]); start = -1; }
   });
-  if (start >= 0) out.push([start * FRAME_MS, (lastLoud + 1) * FRAME_MS]);
+  if (start >= 0) out.push([start * 80, (lastLoud + 1) * 80]);
   return out;
 }
 
 const bytesOf = (pcm, fromMs, toMs) => {
-  const a = pcm.slice(Math.max(0, Math.floor((fromMs - DETECTOR_LEAD_IN_MS) * RATE / 1000)), Math.floor(toMs * RATE / 1000));
+  const a = pcm.slice(Math.max(0, Math.floor((fromMs - 400) * RATE / 1000)), Math.floor(toMs * RATE / 1000));
   return new Uint8Array(a.buffer, a.byteOffset, a.byteLength);
 };
 
 async function whisper(pcm) {
-  const parts = speechSpans(pcm);
+  const parts = spans(pcm);
   const t0 = performance.now();
   const at = (ms) => sleep(t0 + ms - performance.now());
   const words = [];
@@ -73,7 +73,7 @@ async function whisper(pcm) {
 const LAST_SENTENCE_MS = 4000, AHEAD_QUIET_MS = 3000;
 
 async function streamed(pcm, aheadMs = 0) {
-  const parts = speechSpans(pcm);
+  const parts = spans(pcm);
   const lastWord = parts[parts.length - 1][1];
   const ws = new WebSocket(base.replace(/^http/, "ws") + "/api/listen-stream");
   ws.binaryType = "arraybuffer";
@@ -89,18 +89,18 @@ async function streamed(pcm, aheadMs = 0) {
   if (aheadMs) {
     const opened = performance.now();
     while (performance.now() - opened < aheadMs) {
-      await sleep(FRAME_MS);
+      await sleep(80);
       if (performance.now() - opened >= AHEAD_QUIET_MS && ws.readyState === WebSocket.OPEN) ws.send(new Int16Array(FRAME).buffer);
     }
   }
-  const listeningLeadMs = 300;
+  const lead = 300;
   const t0 = performance.now();
   let answer = null;
-  heard.then((m) => { answer = { ...m, at: performance.now() - t0 - listeningLeadMs }; });
+  heard.then((m) => { answer = { ...m, at: performance.now() - t0 - lead }; });
   const silence = new Int16Array(FRAME);
-  for (let f = 0; !answer && f < (pcm.length / FRAME) + (listeningLeadMs + 8000) / FRAME_MS; f++) {
-    await sleep(t0 + f * FRAME_MS - performance.now());
-    const audioMs = f * FRAME_MS - listeningLeadMs;
+  for (let f = 0; !answer && f < (pcm.length / FRAME) + (lead + 8000) / 80; f++) {
+    await sleep(t0 + f * 80 - performance.now());
+    const audioMs = f * 80 - lead;
     const chunk = audioMs < 0 || audioMs * RATE / 1000 >= pcm.length ? silence
       : pcm.slice(Math.floor(audioMs * RATE / 1000), Math.floor(audioMs * RATE / 1000) + FRAME);
     if (ws.readyState === WebSocket.OPEN) ws.send(chunk.buffer.slice(chunk.byteOffset, chunk.byteOffset + chunk.byteLength));

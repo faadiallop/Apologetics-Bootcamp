@@ -83,7 +83,7 @@ function runCoach(body, write) {
 
     const content = [];
     let usage = {}, sessionId = null, done = false, stopReason = "end_turn", err = "", held = "";
-    let toolCalledAfterSpeech = false;
+    let toolSeen = false;
     const finish = (extra) => {
       if (done) return;
       done = true;
@@ -100,19 +100,19 @@ function runCoach(body, write) {
         let m;
         try { m = JSON.parse(line); } catch { continue; }
         if (m.type === "system" && m.subtype === "init") sessionId = m.session_id;
-        if (m.type === "stream_event" && !toolCalledAfterSpeech && m.event?.type === "content_block_delta" && m.event.delta?.type === "text_delta") {
+        if (m.type === "stream_event" && !toolSeen && m.event?.type === "content_block_delta" && m.event.delta?.type === "text_delta") {
           if (m.event.delta.text.trim()) spoken.set(run, true);
           write({ text: m.event.delta.text });
         }
-        if (m.type === "assistant" && !toolCalledAfterSpeech) {
+        if (m.type === "assistant" && !toolSeen) {
           for (const b of m.message?.content ?? []) {
             if (b.type === "text" && b.text) content.push({ type: "text", text: b.text, citations: null });
             if (b.type === "tool_use" && b.name.startsWith(PREFIX)) {
               content.push({ type: "tool_use", id: b.id, name: b.name.slice(PREFIX.length), input: b.input });
-              if (spoken.get(run)) { toolCalledAfterSpeech = true; stopReason = "tool_use"; }
+              if (spoken.get(run)) { toolSeen = true; stopReason = "tool_use"; }
             }
           }
-          if (toolCalledAfterSpeech) finish();
+          if (toolSeen) finish();
         }
         if (m.type === "result") {
           sessionId = m.session_id ?? sessionId;
@@ -138,7 +138,7 @@ function runCoach(body, write) {
   });
 }
 
-const turnQueues = new Map();
+const queues = new Map();
 
 createServer(async (req, res) => {
   const url = new URL(req.url, SELF);
@@ -157,9 +157,9 @@ createServer(async (req, res) => {
   try { body = JSON.parse(raw); } catch { res.writeHead(400); return res.end("Not JSON."); }
   res.writeHead(200, { "content-type": "application/x-ndjson" });
   const write = (m) => res.write(JSON.stringify(m) + "\n");
-  const before = turnQueues.get(body.session) ?? Promise.resolve();
+  const before = queues.get(body.session) ?? Promise.resolve();
   const mine = before.then(() => runCoach(body, write));
-  turnQueues.set(body.session, mine);
+  queues.set(body.session, mine);
   const began = Date.now();
   await mine;
   console.log(`${new Date().toLocaleTimeString()}  coach turn for session ${String(body.session).slice(0, 8)}: ${((Date.now() - began) / 1000).toFixed(1)} s`);
