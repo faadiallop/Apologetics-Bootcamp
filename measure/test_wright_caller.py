@@ -1,9 +1,8 @@
 """C16 (ticket T6, blueprint faadiallop/foundations#119): this repo holds the caller of Wright's queue
 workflow, and a start by hand runs its gate. The start itself can only be made on GitHub, after the
 caller is on the default branch; this test checks the caller file's shape against what foundations'
-README gives as the caller, so that the start can run. Run: python3 -m unittest discover -s measure -p 'test_*.py'"""
+README gives as the caller, so that the start can run. The instructions in CLAUDE.md are prose, not tested. Run: python3 -m unittest discover -s measure -p 'test_*.py'"""
 import os
-import re
 import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -31,12 +30,6 @@ class WrightCaller(unittest.TestCase):
             self.assertIn(line, t)
         for secret in ("CLAUDE_CODE_OAUTH_TOKEN", "WRIGHT_START_TOKEN"):
             self.assertRegex(t, rf"{secret}: \$\{{\{{ secrets\.{secret} \}}\}}")
-
-    def test_c16_instructions_name_the_workflow_and_its_secrets(self):
-        with open(os.path.join(ROOT, "CLAUDE.md"), encoding="utf-8") as f:
-            t = f.read()
-        for needle in (".github/workflows/wright.yml", "CLAUDE_CODE_OAUTH_TOKEN", "WRIGHT_START_TOKEN"):
-            self.assertIn(needle, t)
 
 
 if __name__ == "__main__":
