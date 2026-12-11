@@ -42,7 +42,7 @@ def results(verdicts, errors=()):
 
 
 HELD = {("t", "01"), ("t", "02"), ("t", "03"), ("u", "01")}
-BASE = ({("t", "03")}, HELD)   # at the last release, t/03 failed and the rest passed
+BASE = ({("t", "03")}, HELD)
 
 
 class Released(unittest.TestCase):
@@ -50,7 +50,7 @@ class Released(unittest.TestCase):
         issues = [
             {"number": 50, "body": record(A, C, MEASURED), "closed_at": "2026-11-28T15:12:12Z"},
             {"number": 56, "body": record(B, C, MEASURED), "closed_at": "2026-11-28T16:06:54Z"},
-            {"number": 60, "body": record(C, B, MEASURED), "closed_at": None},  # dropped: main never reached C
+            {"number": 60, "body": record(C, B, MEASURED), "closed_at": None},
             {"number": 61, "body": "no mark"},
             {"number": 62, "body": record(B, C, MEASURED), "pull_request": {}},
         ]
@@ -68,9 +68,9 @@ class Due(unittest.TestCase):
         return datetime.datetime.fromisoformat(text).replace(tzinfo=UTC)
 
     def test_a_week_whose_release_went_out_waits_for_monday(self):
-        out = "2026-11-28T16:06:54Z"  # a Saturday
-        self.assertFalse(release.due(out, self.at("2026-11-29T13:41:00")))  # Sunday, the same week
-        self.assertTrue(release.due(out, self.at("2026-11-30T13:41:00")))   # Monday
+        out = "2026-11-28T16:06:54Z"
+        self.assertFalse(release.due(out, self.at("2026-11-29T13:41:00")))
+        self.assertTrue(release.due(out, self.at("2026-11-30T13:41:00")))
 
     def test_a_monday_release_holds_the_rest_of_its_week(self):
         out = "2026-11-30T21:00:00Z"

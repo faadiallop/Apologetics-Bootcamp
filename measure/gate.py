@@ -19,10 +19,8 @@ import subprocess
 import sys
 import tempfile
 
-# CI runs the base branch's copy of this file from outside the repo (PLAN.md, section 3),
-# so GATE_REPO names the repo to read (coverage.ROOT); by default it is the repo this file is in.
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import coverage  # noqa: E402  (which tests a change reaches, and git access)
+import coverage  # noqa: E402
 from coverage import ROOT, SKILL_MD, git  # noqa: E402
 
 
@@ -43,8 +41,6 @@ def show(rev, path):
     except subprocess.CalledProcessError:
         return None
 
-
-# ---------------------------------------------------------------- the diff
 
 def changed_files(base, head):
     """[(status, path)] with renames split into a delete and an add."""
@@ -70,8 +66,6 @@ def hunks(base, head, path):
             cur[3].append(line[1:])
     return result
 
-
-# ---------------------------------------------------------------- checks on what was added
 
 def known_hosts(base):
     hosts = {"github.com", "raw.githubusercontent.com", "bereanbible.com", "www.youtube.com", "youtube.com",
@@ -127,12 +121,10 @@ def script_report(rev, bible):
         try:
             checks = os.path.join(tmp, "measure", "checks.py")
             args = [sys.executable, checks, "--json"]
-            # A commit from before the move to the BSB has no --bible option; it fetches its own text.
             with open(checks, encoding="utf-8") as f:
                 takes_bible = '"--bible"' in f.read()
             if takes_bible and bible and os.path.exists(bible):
                 args += ["--bible", bible]
-            # An older checks.py may not set its own output to UTF-8, so the child is told to.
             env = {**os.environ, "PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8"}
             run = subprocess.run(args, cwd=tmp, capture_output=True, encoding="utf-8", env=env)
         finally:
@@ -157,7 +149,7 @@ def parse_report(rev, run):
     found = set()
     for r in rows:
         if r["check"] == "saved-skills":
-            continue  # depends on the machine, not on the change
+            continue
         items = r["items"] or [r["detail"]]
         for item in items:
             found.add((r["status"], r["check"], re.sub(r":\d+\b", "", item)))
@@ -170,14 +162,11 @@ def check_scripts(base, head, holds):
     for status, check, item in sorted(after - before):
         if status not in ("FAIL", "INSPECT"):
             continue
-        # A draft fixed file is never read to trainees, so its being behind the skill holds nothing.
         m = re.match(r"([a-z-]+\.md): written from skill stamp", item)
         if m and "Status: draft" in (show(head, f"skills/apologetics-boot-camp/fixed/{m.group(1)}") or ""):
             continue
         holds.append(f"script check {check} gives a new {status}: {item}")
 
-
-# ---------------------------------------------------------------- main
 
 def main():
     # Print UTF-8 whatever the machine's code page (cp1252 on Windows), since the text is not all English.

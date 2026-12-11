@@ -14,7 +14,6 @@ import tempfile
 import unittest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-# A machine whose default encoding is not UTF-8: ASCII here stands in for Windows' cp1252.
 NOT_UTF8 = {**os.environ, "LC_ALL": "C", "LANG": "C", "PYTHONUTF8": "0", "PYTHONCOERCECLOCALE": "0",
             "PYTHONIOENCODING": ""}
 

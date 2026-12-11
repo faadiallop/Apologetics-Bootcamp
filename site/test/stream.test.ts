@@ -5,7 +5,6 @@ import { relay } from "../src/stream";
 import type { Ending, Opened, Socket } from "../src/stream";
 import { streamCostMicros } from "../src/pricing";
 
-// A socket that records what is sent to it and lets the test play the other side.
 // Like a socket in a Worker, it hands over binary messages as Blobs unless asked for ArrayBuffers.
 class Fake implements Socket {
   binaryType: "blob" | "arraybuffer" = "blob";
@@ -24,7 +23,7 @@ class Fake implements Socket {
 }
 
 const tick = () => new Promise((r) => setTimeout(r, 0));
-const frame = (bytes = 2560) => new ArrayBuffer(bytes);   // 80 ms of 16 kHz audio
+const frame = (bytes = 2560) => new ArrayBuffer(bytes);
 
 function setUp(refuse?: { reason: string; error: string }) {
   const page = new Fake(), model = new Fake();
@@ -47,7 +46,7 @@ describe("streamed hearing", () => {
   it("passes his voice on and sends back what he said once he has finished", async () => {
     const { page, model, spent, wasOpened } = setUp();
     page.fire("message", JSON.stringify({ token: "code", session_id: "s1" }));
-    page.fire("message", frame());          // spoken before the model was connected: held, not lost
+    page.fire("message", frame());
     await tick();
     expect(wasOpened()).toBe(true);
     page.fire("message", frame());
@@ -57,7 +56,7 @@ describe("streamed hearing", () => {
     model.fire("message", JSON.stringify({ event: "EndOfTurn", transcript: " God forbids the bowing to images " }));
     expect(page.json()).toEqual([{ type: "speech" }, { type: "heard", text: "God forbids the bowing to images" }]);
     expect(page.closed && model.closed).toBe(true);
-    expect(spent).toEqual([{ bytes: 2 * 2560, decidedMs: null }]);   // written down once, for the audio passed on
+    expect(spent).toEqual([{ bytes: 2 * 2560, decidedMs: null }]);
   });
 
   it("listens on after a turn with no words in it", async () => {
@@ -95,7 +94,7 @@ describe("streamed hearing", () => {
     page.fire("message", JSON.stringify({ token: "code" }));
     await tick();
     page.fire("message", frame());
-    page.close();                            // the trainee paused, or ended the training
+    page.close();
     expect(model.closed).toBe(true);
     expect(spent).toEqual([{ bytes: 2560, decidedMs: null }]);
   });
@@ -119,7 +118,7 @@ describe("streamed hearing", () => {
 describe("what streamed hearing costs", () => {
   it("is $0.0077 a minute of audio", () => {
     expect(streamCostMicros(32_000 * 60)).toBe(7700);
-    expect(streamCostMicros(32_000)).toBe(129);   // one second, rounded up
+    expect(streamCostMicros(32_000)).toBe(129);
     expect(streamCostMicros(0)).toBe(0);
   });
 });

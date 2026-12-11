@@ -7,7 +7,6 @@ import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WORD = re.compile(r"\btier\b", re.IGNORECASE)
-# Each of these asserts that the word is absent from what it checks.
 ALLOWED = {"measure/test_gate.py", "measure/test_release.py", "measure/test_words.py"}
 
 

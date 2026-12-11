@@ -113,7 +113,7 @@ class Guard(unittest.TestCase):
         git(self.repo, "commit", "-qam", "next moves")
         git(self.repo, "checkout", "-q", "pr")
         write(self.repo, "measure/new_test_thing.py", "new\n")
-        got = self.run_guard(base=git(self.repo, "rev-parse", "next"))   # the workflow passes next's tip
+        got = self.run_guard(base=git(self.repo, "rev-parse", "next"))
         self.assertEqual(got.returncode, 0, got.stdout + got.stderr)
 
     def test_C2_only_added_files_pass_new_tests_among_them(self):

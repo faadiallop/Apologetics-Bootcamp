@@ -63,7 +63,7 @@ class Report(unittest.TestCase):
         put(self.repo, "loop/big.md", "line\n" * 800 + "write to someone@real-site.org\n")
         run = self.run_report()
         self.assertEqual(run.returncode, 0, run.stderr)
-        self.assertIn("adds an email address", run.stdout)   # still reported
+        self.assertIn("adds an email address", run.stdout)
         self.assertNotIn("cap", run.stdout.lower())
         self.assertNotIn("tier", run.stdout.lower())
 

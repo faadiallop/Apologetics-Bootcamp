@@ -26,9 +26,6 @@ SOPS = os.path.join(SKILL, "sops")
 FIXED = os.path.join(SKILL, "fixed")
 HERE = os.path.join(ROOT, "measure")
 
-# The Berean Standard Bible the quotations are checked against: the publisher's
-# own public-domain copy, verified by checksum so the text cannot change unnoticed.
-# If the publisher revises it, the check fails until the new checksum is set here.
 BIBLE_URL = "https://bereanbible.com/bsb.txt"
 BIBLE_SHA256 = "2ac3af1de52d4e68261cba91d85c320b7eadc6560e830d99e591767b8ff5ca96"
 BIBLE_CACHE = os.path.join(HERE, ".cache", "bsb.txt")
@@ -63,7 +60,6 @@ def build_book_regex():
         names[full] = full
         names[abbr] = full
     names.update(EXTRA_NAMES)
-    # Longest first, so "1 John" wins over "John" and "Philem" over "Phil".
     alts = sorted(names, key=len, reverse=True)
     pattern = "|".join(re.escape(a) for a in alts)
     return names, r"(?<![\w.])(?<!\d )(?P<book>" + pattern + r")\.?"
@@ -118,8 +114,6 @@ def body_of(text):
     return text
 
 
-# ---------------------------------------------------------------- the Bible text
-
 def load_bible(path=None):
     """The BSB as {book: [[verse text, ...] for each chapter]}. A verse the BSB
     leaves out (Matt. 17:21, for one) is kept as empty text, so numbers stay in place."""
@@ -151,8 +145,6 @@ def load_bible(path=None):
 
 def norm(s):
     s = s.lower().replace("’", "'")
-    # An apostrophe inside a word stays ("Lord's"); a quotation mark goes, since
-    # the BSB marks speech within a verse and a quotation of it may mark it too.
     s = re.sub(r"(?<![a-z])'|'(?![a-z])", " ", s)
     s = re.sub(r"[^a-z' ]+", " ", s)
     return re.sub(r"\s+", " ", s).strip()
@@ -162,12 +154,6 @@ def whole_text(bible):
     return " ".join(norm(v) for full, _ in BOOKS for ch in bible[full] for v in ch)
 
 
-
-# ---------------------------------------------------------------- spoken references
-
-# The fixed pieces are read aloud, so they give references as people say them
-# ("Isaiah eight, verse twenty"). These are turned into figures before the
-# quotation and reference checks read them, so the same checks cover them.
 SMALL = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten",
          "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen",
          "eighteen", "nineteen"]
@@ -226,7 +212,6 @@ def figures(text):
         return ref
     return SPOKEN_RE.sub(sub, text)
 
-# ---------------------------------------------------------------- the files
 
 def prose_files():
     """Every file whose Scripture is meant to be the BSB."""
@@ -256,8 +241,6 @@ def allowed_strings():
     return set(re.findall(r'^- "(.*)"\s*$', read(path), flags=re.M))
 
 
-# ---------------------------------------------------------------- checks
-
 def check_quotations(report, bible):
     """Two passes. A quoted line followed by its reference in brackets must match
     the BSB text, or the check fails. A quoted line that comes after a
@@ -281,7 +264,7 @@ def check_quotations(report, bible):
             paren = after[1:after.find(")")] if after.startswith("(") and ")" in after else ""
             if paren and REF_RE.match(paren.lstrip("*_ ")):
                 if re.search(r"\b(NWT|JPS)\b|citing", paren):
-                    continue  # the other group's own edition, or someone else's citation
+                    continue
                 if quote in allowed:
                     used.add(quote)
                 elif matches(quote):
@@ -420,7 +403,7 @@ def check_rows_and_personas(report):
             for cell in cells[2:4]:
                 if "row" not in cell:
                     continue
-                tail = REF_RE.sub(" ", cell[cell.find("row"):])  # "Isaiah 53" is not a row
+                tail = REF_RE.sub(" ", cell[cell.find("row"):])
                 tail = re.sub(r"\d{1,3}(?:,\d{3})+", " ", tail)
                 tail = re.sub(r"\([^()]*\)", lambda m: m.group(0) if "row" in m.group(0) else " ", tail)
                 for n in (int(x) for x in re.findall(r"(?<![\w.:-])\d+(?![\w:-])", tail)):
@@ -472,8 +455,6 @@ def check_saved_skills(report, saved_dir):
         report.add("INSPECT", "saved-skills", "skills in the repo with no saved copy here", notes)
 
 
-# The stamp lets a saved copy of the skill tell, from one short line on GitHub,
-# whether it is still current, without fetching the whole of SKILL.md again.
 STAMP_RE = re.compile(r"(This copy's stamp is `)([0-9a-f]{8})(`)")
 VERSION_FILE = os.path.join(SKILL, "VERSION")
 
@@ -536,7 +517,7 @@ def check_spanish(report, write_first=False):
     import spanish
     try:
         bible = spanish.load()
-    except Exception as err:  # no text, no verdict: say so plainly
+    except Exception as err:
         report.add("FAIL", "spanish-text", f"could not load the Spanish text: {err}")
         return
     if write_first:
@@ -569,7 +550,7 @@ def main():
     report = Report()
     try:
         bible = load_bible(args.bible)
-    except Exception as err:  # no text, no verdict: say so plainly
+    except Exception as err:
         report.add("FAIL", "bible-text", f"could not load the BSB text: {err}")
         bible = None
     if bible:
