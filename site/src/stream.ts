@@ -1,43 +1,13 @@
-// Streamed hearing, the other way the site can hear the trainee (HEARING = "flux" in wrangler.jsonc).
-// The page streams his voice here as he speaks, and the Worker passes it on to a speech model made for
-// conversation (Deepgram Flux, on Workers AI), which writes his words down as he says them and says when
-// he has finished. So when he stops, his words are already written: there is no piece left to hear, and
-// no separate guess at whether he has finished. One socket is one answer. Brought back from #97, which
-// was set aside for cost when Whisper (listen.ts) came in; kept beside it here so the two can be timed.
-//
-// The page sends, in order: one text message, {"token", "session_id"}, then his voice as binary
-// messages of raw 16-bit little-endian PCM at 16 kHz, mono. The Worker sends back JSON:
-//   {"type": "speech"}                      he has begun to speak
-//   {"type": "heard", "text"}               he has finished; the socket then closes
-//   {"type": "refused", "reason", "error"}  not let listen (signed out, paused, a limit reached)
-//   {"type": "quiet"}                       listened as long as one answer may take; the page waits for a tap
-//   {"type": "lost"}                        the speech model failed
-
 export const STREAM_MODEL = "@cf/deepgram/flux";
 export const STREAM_RATE = 16_000;
-/**
- * How the speech model hears (https://developers.cloudflare.com/workers-ai/models/flux/, read Dec 1,
- * 2026). At its default end-of-turn confidence (0.7) it closed a turn at a one-second pause
- * mid-sentence in the owner's test of #97; 0.9, its highest, waits for him to finish. When it is never
- * that sure, it ends the turn this long after his last word: 2 seconds, the longest the Whisper path
- * waits, not the model's own 5. "Injil" was heard as "angel" without the hint; the model takes key terms.
- */
 export const STREAM_HEARING = { eot_threshold: "0.9", eot_timeout_ms: "2000", keyterm: "Injil" };
-/** The longest one answer may be listened to. Streamed audio is paid for by the minute, silence included. */
 export const LONGEST_STREAM_MS = 3 * 60_000;
-/** How long the page has to say who it is. */
 const HELLO_MS = 10_000;
-/** Audio kept while the speech model connects: ten seconds of it. */
 const MOST_HELD = STREAM_RATE * 2 * 10;
-/**
- * Whether Workers AI refused because the account's free neurons for the day are spent: its error 4006,
- * "you have used up your daily free allocation of 10,000 neurons". They renew at 00:00 UTC. Either way of
- * hearing can meet it, and the page then says so, rather than ask the trainee to say it again.
- */
+// Workers AI error 4006: the account's free neurons for the day are spent.
 export const usedUpToday = (said: string) => /\b4006\b|daily free allocation/.test(said);
 export const HEARING_DAY = { reason: "hearing-day", error: "The site has used today's free hearing." };
 
-/** The part of a WebSocket the relay uses, so that it can be tested without one. */
 export interface Socket {
   binaryType: "blob" | "arraybuffer";
   send(data: string | ArrayBuffer): void;
@@ -51,10 +21,8 @@ export interface Hello {
   session_id: string;
 }
 
-/** What the relay was told when it reported a heard answer, for the turn's log. Never his words. */
 export interface Ending {
   bytes: number;
-  /** Milliseconds from the model's last word to its end-of-turn verdict, by the model's own clock. */
   decidedMs: number | null;
 }
 
@@ -62,13 +30,8 @@ export type Opened =
   | { upstream: Socket; spent(ending: Ending): Promise<void> }
   | { refused: { reason: string; error: string } };
 
-/**
- * Relay one answer from the page to the speech model. `open` checks who is asking and whether he may
- * spend, and connects to the model; `spent` is told how much audio was passed on, once, at the end.
- * Call it before the page's socket is accepted: it asks for audio as ArrayBuffers, since a Worker
- * otherwise receives it as Blobs, whose length is not counted.
- */
 export function relay(client: Socket, open: (hello: Hello) => Promise<Opened>, wait: (ms: number, then: () => void) => () => void = timer): void {
+  // A Worker receives audio as Blobs, whose length is not counted, unless the socket asks for ArrayBuffers.
   client.binaryType = "arraybuffer";
   let upstream: Socket | null = null;
   let spent: ((ending: Ending) => Promise<void>) | null = null;
@@ -76,15 +39,15 @@ export function relay(client: Socket, open: (hello: Hello) => Promise<Opened>, w
   let decidedMs: number | null = null;
   const held: ArrayBuffer[] = [];
   let heldBytes = 0;
-  const say = (message: object) => { try { client.send(JSON.stringify(message)); } catch { /* the page has gone */ } };
+  const say = (message: object) => { ignoringAClosedSocket(() => client.send(JSON.stringify(message))); };
 
   const end = () => {
     if (over) return;
     over = true;
     cancelHello();
     cancelLongest();
-    try { upstream?.close(1000); } catch { /* already closed */ }
-    try { client.close(1000); } catch { /* already closed */ }
+    ignoringAClosedSocket(() => upstream?.close(1000));
+    ignoringAClosedSocket(() => client.close(1000));
     if (spent && bytes) void spent({ bytes, decidedMs });
   };
   const cancelHello = wait(HELLO_MS, () => { if (!hello) end(); });
@@ -104,13 +67,12 @@ export function relay(client: Socket, open: (hello: Hello) => Promise<Opened>, w
     if (typeof event.data !== "string") return pass(event.data as ArrayBuffer);
     if (hello) return;
     hello = true;
-    let given: Partial<Hello> = {};
-    try { given = JSON.parse(event.data) as Partial<Hello>; } catch { /* treated as no token */ }
+    const given = helloFrom(event.data);
     open({ token: String(given.token ?? ""), session_id: String(given.session_id ?? "") }).then(
       (opened) => {
         if ("refused" in opened) { say({ type: "refused", ...opened.refused }); return end(); }
         spent = opened.spent;
-        if (over) { try { opened.upstream.close(1000); } catch { /* closed */ } return; }
+        if (over) { ignoringAClosedSocket(() => opened.upstream.close(1000)); return; }
         upstream = opened.upstream;
         upstream.addEventListener("message", (e) => heardFromModel(e.data));
         upstream.addEventListener("close", () => { if (!over) { say({ type: "lost" }); end(); } });
@@ -132,7 +94,6 @@ export function relay(client: Socket, open: (hello: Hello) => Promise<Opened>, w
     let m: { event?: string; transcript?: string; audio_window_end?: number; words?: { end?: number }[] } = {};
     try { m = JSON.parse(data); } catch { return; }
     if (m.event === "StartOfTurn") say({ type: "speech" });
-    // A turn the model closes with no words in it (a cough, a noise) is not an answer: listen on.
     if (m.event === "EndOfTurn" && (m.transcript ?? "").trim()) {
       const lastWord = m.words?.length ? m.words[m.words.length - 1].end : undefined;
       if (typeof lastWord === "number" && typeof m.audio_window_end === "number")
@@ -146,4 +107,12 @@ export function relay(client: Socket, open: (hello: Hello) => Promise<Opened>, w
 function timer(ms: number, then: () => void): () => void {
   const t = setTimeout(then, ms);
   return () => clearTimeout(t);
+}
+
+function ignoringAClosedSocket(act: () => void): void {
+  try { act(); } catch {}
+}
+
+function helloFrom(text: string): Partial<Hello> {
+  try { return JSON.parse(text) as Partial<Hello>; } catch { return {}; }
 }

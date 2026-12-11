@@ -1,25 +1,11 @@
-// Hearing. The page sends each piece of the trainee's answer here as sound, once he pauses, and two
-// models on Workers AI hear it at the same time: Whisper writes down his words, and Smart Turn judges
-// from his voice whether he has finished. The page gathers the pieces and sends them as a turn.
-//
-// A piece is raw 16-bit little-endian PCM at 16 kHz, mono: what the page's voice detector hands over.
-// The models are passed in, so this file can be tested without them.
-
 export const HEAR_MODEL = "@cf/openai/whisper-large-v3-turbo";
 export const TURN_MODEL = "@cf/pipecat-ai/smart-turn-v2";
 export const SAMPLE_RATE = 16_000;
 const BYTES_PER_SECOND = SAMPLE_RATE * 2;
-/** The shortest piece worth hearing, and the longest one piece may be. */
 export const SHORTEST_BYTES = BYTES_PER_SECOND / 5;
 export const LONGEST_BYTES = BYTES_PER_SECOND * 120;
-/** Smart Turn judges from how a turn ends, so it is given only the end of a long piece. */
 const TURN_SECONDS = 8;
 
-/**
- * Words Whisper is told to expect, so that it spells them rightly: without them it heard "Injil" as
- * "Anjil". A list biases its hearing; it does not force a word. Keep it short, and to words a
- * trainee says aloud that an English listener would not know how to spell.
- */
 export const WORDS =
   "Injil, Tawrat, Zabur, Qur'an, surah, hadith, Tawhid, shirk, Isa, Allah, Muhammad, " +
   "Jehovah's Witnesses, Watchtower, New World Translation, Kingdom Hall, Michael the archangel, " +
@@ -27,20 +13,15 @@ export const WORDS =
   "icon, veneration, Theotokos, Nicaea, iconoclast, " +
   "John 1:1, Colossians 1:16, Deuteronomy 18:18.";
 
-/** The part of Workers AI this file uses. */
 export interface SpeechModels {
   run(model: string, input: Record<string, unknown>, options?: { websocket?: boolean }): Promise<unknown>;
 }
 
 export interface Heard {
-  /** His words in this piece; empty when it held no speech. */
   text: string;
-  /** Whether his voice says he has finished. False when Smart Turn could not be asked. */
   complete: boolean;
-  /** Smart Turn's own confidence that he has finished, or null when it could not be asked. */
   probability: number | null;
   seconds: number;
-  /** How long each model took, for the log: the wait is theirs. */
   hearMs: number;
   turnMs: number | null;
 }
@@ -51,7 +32,6 @@ export function base64(bytes: Uint8Array): string {
   return btoa(text);
 }
 
-/** The piece as a WAV file, which is how Whisper takes it. */
 export function wav(pcm: Uint8Array): Uint8Array {
   const out = new Uint8Array(44 + pcm.length);
   const view = new DataView(out.buffer);
@@ -72,7 +52,6 @@ export function wav(pcm: Uint8Array): Uint8Array {
   return out;
 }
 
-/** The end of the piece as 32-bit floats between -1 and 1, which is how Smart Turn takes it. */
 export function floats(pcm: Uint8Array, seconds = TURN_SECONDS): Uint8Array {
   const from = Math.max(0, pcm.length - seconds * BYTES_PER_SECOND);
   const view = new DataView(pcm.buffer, pcm.byteOffset + from, pcm.length - from);
@@ -81,9 +60,6 @@ export function floats(pcm: Uint8Array, seconds = TURN_SECONDS): Uint8Array {
   return new Uint8Array(out.buffer);
 }
 
-// Whisper's own silence filter (`vad_filter`) is left off: the page's voice detector has already cut
-// the silence, and with the filter on a piece took about a second longer to hear (measured, Nov 2026).
-/** Hear one piece. Whisper failing twice is an error; Smart Turn failing only means the page waits as it used to. */
 export async function hear(models: SpeechModels, pcm: Uint8Array): Promise<Heard> {
   const began = Date.now();
   const took = { hear: 0, turn: null as number | null };

@@ -1,9 +1,4 @@
-// The skill's own files and the rules index, bundled into the Worker when it is
-// built. Nothing is fetched at run time, and the text is the same for every trainee of a group,
-// so the model's cache can be shared between them.
-
 import skill from "../../skills/apologetics-boot-camp/SKILL.md";
-// Fetched from faadiallop/foundations when the site is built (scripts/fetch-rules.mjs).
 import rules from "../fetched/thought-and-word-rules.md";
 import methodology from "../../skills/apologetics-boot-camp/sops/01-methodology-questioning-them-to-death.md";
 import bank from "../../skills/apologetics-boot-camp/sops/20-response-bank.md";
@@ -54,7 +49,6 @@ export const GROUPS: Record<string, Group> = {
 
 const file = (name: string, text: string) => `\n\n<file name="${name}">\n${text.trim()}\n</file>`;
 
-/** The coach's system prompt, in two parts: what every group shares, then this group's own. */
 export function coachSystem(groupId: string): [string, string] {
   const g = GROUPS[groupId];
   const shared =
@@ -64,8 +58,6 @@ export function coachSystem(groupId: string): [string, string] {
     file("sops/01-methodology-questioning-them-to-death.md", methodology) +
     file("sops/20-response-bank.md", bank) +
     file("sops/21-training-plans.md", plans);
-  // A draft of the fixed pieces is left out: the skill uses only an approved file,
-  // and a draft would be paid for on every turn for nothing.
   const approved = /^Status: approved\s*$/m.test(g.fixed);
   const own =
     `The trainee has chosen this group: ${g.name}. Its materials follow.` +

@@ -1,6 +1,3 @@
-// The website's server. Every request for a model passes through here, where the
-// key is held, the caller is checked, and the budget is checked before anything is spent.
-
 import Anthropic from "@anthropic-ai/sdk";
 import { makeBridgeModels, makeModels } from "./anthropic";
 import { generateCode, hashCode, openCode, sealCode, same } from "./auth";
@@ -22,20 +19,11 @@ import type { Spend } from "./quota";
 
 export interface Env {
   DB: D1Database;
-  /** Workers AI, for the models that hear the trainee (listen.ts). */
   AI: SpeechModels;
   ANTHROPIC_API_KEY: string;
-  /** The owner's own sign-in. Everyone else signs in with an invite code (see auth.ts). */
   OWNER_TOKEN: string;
-  /** Opens GET /api/name-hashes and nothing else: the privacy check's own token. Unset, that address is shut. */
   NAMES_TOKEN?: string;
-  /** How the site hears the trainee: "whisper" (the default) or "flux", streamed. See wrangler.jsonc. */
   HEARING?: string;
-  /**
-   * "claude-code" has the coach answer through Claude Code on the owner's own subscription, by way of
-   * a bridge on his machine (COACH_BRIDGE_URL, http://127.0.0.1:8788 unless set). Obeyed only when the
-   * site is reached at a local address, so it can never take effect on the live site. See local/README.md.
-   */
   COACH_ENGINE?: string;
   COACH_BRIDGE_URL?: string;
   [limit: string]: unknown;
@@ -43,9 +31,7 @@ export interface Env {
 
 const MAX_MESSAGE = 1500;
 
-/** Said when the site has no key for the coach, at sign-in and at a turn, so no one signs in to a coach that cannot answer. */
 const NO_KEY = "The site isn't set up yet: it has no key for the coach. Tell the person who runs it.";
-/** Whether the coach runs through Claude Code on this machine, not the API (Env.COACH_ENGINE). */
 const LOCAL_HOSTS = new Set(["127.0.0.1", "localhost", "[::1]"]);
 const onSubscription = (env: Env, request: Request) =>
   env.COACH_ENGINE === "claude-code" && LOCAL_HOSTS.has(new URL(request.url).hostname);
@@ -61,12 +47,10 @@ interface User {
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json; charset=utf-8" } });
 
-/** Who is asking: the owner, an invited trainee whose invite still stands, or no one. */
 async function whoIs(request: Request, env: Env): Promise<User | null> {
   return whoHolds((request.headers.get("authorization") ?? "").replace(/^Bearer\s+/i, "").trim(), env);
 }
 
-/** Who holds this code: the owner, an invited trainee whose invite still stands, or no one. */
 async function whoHolds(given: string, env: Env): Promise<User | null> {
   if (!given || given.length > 200) return null;
   if (same(given, env.OWNER_TOKEN ?? "")) return { id: OWNER, name: "Owner", owner: true };
@@ -76,7 +60,6 @@ async function whoHolds(given: string, env: Env): Promise<User | null> {
   return row ? { id: row.id, name: row.name, owner: false } : null;
 }
 
-/** Where a request came from, as a short tag that can't be turned back into an address. */
 async function placeOf(request: Request, env: Env): Promise<{ country: string; tag: string }> {
   const ip = request.headers.get("cf-connecting-ip") ?? "unknown";
   const tag = (await hashCode(ip + "|" + (env.OWNER_TOKEN ?? ""))).slice(0, 10);
@@ -87,7 +70,6 @@ async function placeOf(request: Request, env: Env): Promise<{ country: string; t
 const TRIES = 20;
 const TRIES_WINDOW = 10 * 60_000;
 
-/** Write down a refused code. Returns true when this place has guessed too often to be let try again yet. */
 async function refused(request: Request, env: Env): Promise<boolean> {
   const { country, tag } = await placeOf(request, env);
   const now = Date.now();
@@ -134,7 +116,6 @@ async function killed(env: Env): Promise<boolean> {
   return row?.value === "1";
 }
 
-/** What has been spent this month. The site's totals leave out the owner, who pays his own way (see quota.check). */
 async function spendSoFar(env: Env, user: string, now: Date): Promise<Spend> {
   const today = day(now);
   const totals = await env.DB.prepare(
@@ -157,7 +138,6 @@ async function spendSoFar(env: Env, user: string, now: Date): Promise<Spend> {
   };
 }
 
-/** Fields as kept in the database: a card's JSON, or nothing when it can't be read. */
 const parsed = (text: string | null | undefined): Record<string, unknown> | null => {
   if (!text) return null;
   try {
@@ -168,7 +148,6 @@ const parsed = (text: string | null | undefined): Record<string, unknown> | null
   }
 };
 
-/** His newest card for a group: its words, and the newest fields kept for that group (they may come from an earlier card). */
 async function newestCard(env: Env, user: string, group: string): Promise<{ body: string | null; fields: Record<string, unknown> | null }> {
   const body = await env.DB.prepare("SELECT body FROM cards WHERE user_id = ? AND grp = ? ORDER BY saved_at DESC LIMIT 1")
     .bind(user, group)
@@ -181,10 +160,6 @@ async function newestCard(env: Env, user: string, group: string): Promise<{ body
   return { body: body?.body ?? null, fields: parsed(withFields?.fields) };
 }
 
-/**
- * His progress in every group, for the page: each group's newest valid fields, when its newest card was
- * saved, and when he last trained in it. Never the written card.
- */
 async function listCards(env: Env, user: User): Promise<Response> {
   const cards = await env.DB.prepare("SELECT grp, fields, saved_at FROM cards WHERE user_id = ? ORDER BY saved_at DESC")
     .bind(user.id)
@@ -207,12 +182,6 @@ async function listCards(env: Env, user: User): Promise<Response> {
   return json({ groups });
 }
 
-/**
- * Start a group again, at his own asking: his cards for it are removed, and his sessions in it with what
- * was said in them, so the site knows him there as one who never trained. Both go or neither. What those
- * sessions cost stays in `usage`, so no allowance comes back. His other groups, and other people's
- * progress, are not touched. Asked twice, it does nothing the second time.
- */
 async function resetGroup(env: Env, user: User, group: string): Promise<Response> {
   if (!(GROUP_IDS as readonly string[]).includes(group)) return json({ error: "That group was not found." }, 404);
   const [cards, sessions] = await env.DB.batch([
@@ -223,24 +192,17 @@ async function resetGroup(env: Env, user: User, group: string): Promise<Response
   return new Response(null, { status: 204 });
 }
 
-/** The share of his allowance left, the smaller of the day's and the month's, from 0 to 1. */
 function allowanceLeft(limits: ReturnType<typeof limitsFromEnv>, spend: Spend): number {
   const left = (used: number, of: number) => (of > 0 ? Math.max(0, 1 - used / of) : 1);
   return Math.round(Math.min(left(spend.userDay, limits.userDaily), left(spend.userMonth, limits.userMonthly)) * 1000) / 1000;
 }
 
-/** One event of a streamed turn, as a server-sent event. */
 const event = (body: unknown) => new TextEncoder().encode(`data: ${JSON.stringify(body)}\n\n`);
+const pageHasGone = () => {};
+const withoutSiteNote = (text: string) => text.replace(/\s*\[Site note, not said by the trainee:[\s\S]*\]$/, "");
 
-/**
- * A turn is answered as a stream of events. Each `say` event carries the next words of the reply as
- * they are written, so the page can speak the first sentence while the rest is on its way. One `end`
- * event closes it, with what a turn used to return whole, or with the error and its status.
- * A turn refused before anything is spent is still answered as plain JSON, with its status.
- */
 type SessionRow = { grp: string; state: string; turns: number; updated_at: number };
 
-/** One of his own sessions that can still go on, or the refusal to give when it cannot. */
 async function ownSession(env: Env, user: User, id: string): Promise<SessionRow | Response> {
   const row = await env.DB.prepare("SELECT grp, state, turns, updated_at FROM sessions WHERE id = ? AND user_id = ?")
     .bind(id, user.id)
@@ -250,10 +212,6 @@ async function ownSession(env: Env, user: User, id: string): Promise<SessionRow 
   return row;
 }
 
-/**
- * Whether a session the page kept can be picked up: asked before the page says its last words
- * again, so that words from a session the site no longer has are never spoken.
- */
 async function sessionStands(env: Env, user: User, url: URL): Promise<Response> {
   const found = await ownSession(env, user, url.searchParams.get("id") ?? "");
   return found instanceof Response ? found : json({ group: found.grp });
@@ -263,14 +221,10 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
   const body = (await request.json().catch(() => null)) as
     | { session_id?: string; group?: string; text?: string; wait_ms?: unknown; resume?: unknown; again?: unknown; tz?: unknown }
     | null;
-  // How long he waited for the coach's first sound on the turn before this one, as the page heard it.
   const previousWait = typeof body?.wait_ms === "number" && body.wait_ms >= 0 && body.wait_ms < 600_000 ? Math.round(body.wait_ms) : undefined;
   let text = (body?.text ?? "").trim();
-  // A trainee coming back to a session that stopped says nothing: the coach is told to carry on (resumeTurn).
   const resuming = body?.resume === true && Boolean(body?.session_id);
-  // After a round, he asked on the screen for the same drill again (sameDrillTurn).
   const again = resuming && body?.again === true;
-  // His own time zone, so "today" and "a later day" are his, not the server's.
   const zone = zoneOf(body?.tz);
   if (!text && !resuming) return json({ error: "Say something first." }, 400);
   if (text.length > MAX_MESSAGE) return json({ error: `Keep a message under ${MAX_MESSAGE} characters.` }, 400);
@@ -292,7 +246,6 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
     const laterDay = dayIn(row.updated_at, zone) !== today;
     if (again) text = sameDrillTurn(session);
     else if (resuming) text = resumeTurn(session, laterDay, today);
-    // A session picked up again on a later day: the coach dates his card from today, not the day it began.
     else if (laterDay) text += `\n\n[Site note, not said by the trainee: today is ${today}. He has come back to this session after a break.]`;
   } else {
     if (!GROUPS[group]) return json({ error: "Choose a group first.", groups: Object.keys(GROUPS) }, 400);
@@ -310,8 +263,6 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
     return json({ error: verdict.message, reason: verdict.reason, session_id: body?.session_id }, 429);
   }
 
-  // How long the trainee waited, for the log: until the first word could be spoken, until each
-  // model call was back, and until the turn was over. Counted from when the turn arrived.
   const began = now.getTime();
   let firstWordMs: number | null = null;
   const used: { role: string; model: string; usage: Usage; cost: number; doneMs: number }[] = [];
@@ -323,11 +274,8 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
 
   const { readable, writable } = new TransformStream<Uint8Array, Uint8Array>();
   const writer = writable.getWriter();
-  // A page that has gone away is no reason to stop: the turn is still finished and written down.
-  const send = (body: unknown) => writer.write(event(body)).catch(() => {});
+  const send = (body: unknown) => writer.write(event(body)).catch(pageHasGone);
 
-  // A save is merged onto his newest card for the group and checked whole before it is kept. Fields that
-  // break the schema are not kept (this session's last good ones stay), and the coach is told why.
   let cardWrite: { body: string; fields: string | null } | null = null;
   const keep: Keep = async (save) => {
     const newest = await newestCard(env, user.id, group);
@@ -359,7 +307,6 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
       failure = error;
     }
 
-    // Whatever was spent is written down, even when the turn failed part-way.
     const spent = used.reduce((sum, u) => sum + u.cost, 0);
     const writes = used.map((u) =>
       env.DB.prepare(
@@ -390,8 +337,6 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
     }
     if (writes.length) await env.DB.batch(writes);
 
-    // The server's log of a turn: who, which session, what it cost and what failed. Never what was said.
-    // How long the reply was is logged only: nothing trims it or asks again.
     const length = result ? lengthOf(result.reply) : undefined;
     console.log(JSON.stringify({
       event: result ? "turn" : "turn failed",
@@ -428,14 +373,10 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
       reply: result.reply,
       in_round: session.roundStart !== null,
       round: result.round,
-      // What the latest round drills, as the coach named it (a tactic's id, full_conversation or bridge).
       drill: session.drill ?? null,
       cost_usd: spent / 1_000_000,
-      // Whether his card was saved in this turn, so the page can show his progress afresh.
       card_saved: Boolean(cardWrite),
-      // How much of his allowance is left, the smaller of the day's and the month's; none for the owner.
       allowance_left: user.owner ? null : allowanceLeft(limits, after),
-      // Said aloud after the reply, once, when this turn used up most of an allowance.
       warning: nearing(limits, before, after, user.owner),
     };
   })()
@@ -445,9 +386,8 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
     })
     .then(async (end) => {
       await send({ end });
-      await writer.close().catch(() => {});
+      await writer.close().catch(pageHasGone);
     });
-  // The work is finished even if the page stops reading part-way.
   ctx.waitUntil(work);
 
   return new Response(readable, {
@@ -455,11 +395,6 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
   });
 }
 
-/**
- * Hear one piece of the trainee's answer: raw 16-bit PCM at 16 kHz in the body. The same checks as a
- * turn come first (the pause switch and the spending limits). What it cost is written down as a
- * `listen` row, which counts against the same limits. What he said is never logged.
- */
 async function listen(request: Request, env: Env, user: User): Promise<Response> {
   if (await killed(env)) return json({ error: "Training is paused for now.", reason: "paused" }, 503);
   const now = new Date();
@@ -468,7 +403,6 @@ async function listen(request: Request, env: Env, user: User): Promise<Response>
 
   const pcm = new Uint8Array(await request.arrayBuffer());
   if (pcm.length > LONGEST_BYTES) return json({ error: "That was too long to hear in one piece." }, 413);
-  // Too short to hold a word: nothing was said.
   if (pcm.length < SHORTEST_BYTES || pcm.length % 2) return json({ text: "", complete: false });
 
   const began = Date.now();
@@ -501,14 +435,8 @@ async function listen(request: Request, env: Env, user: User): Promise<Response>
   return json({ text: heard.text, complete: heard.complete });
 }
 
-/** How the site hears the trainee: "whisper" (src/listen.ts, the default) or "flux", streamed (src/stream.ts). */
 const hearing = (env: Env) => (env.HEARING === "flux" ? "flux" : "whisper");
 
-/**
- * Open the streaming speech model for one answer, once the page has said who it is, after the same checks
- * as a turn: the code, the pause switch and the spending limits. What the audio cost is written down at the
- * end, as a `listen` row, which counts against the same limits. What he said is never logged.
- */
 async function openStream(hello: Hello, request: Request, env: Env, ctx: ExecutionContext): Promise<Opened> {
   const user = await whoHolds(hello.token.slice(0, 201), env);
   if (!user) {
@@ -555,7 +483,6 @@ async function openStream(hello: Hello, request: Request, env: Env, ctx: Executi
   };
 }
 
-/** One answer, streamed: a WebSocket that the page opens while the coach listens, when HEARING is "flux". */
 function listenStreamed(request: Request, env: Env, ctx: ExecutionContext): Response {
   if (hearing(env) !== "flux") return json({ error: "Not found." }, 404);
   if (request.headers.get("upgrade")?.toLowerCase() !== "websocket") return json({ error: "Listening needs a WebSocket." }, 426);
@@ -574,7 +501,6 @@ async function status(env: Env, user: User): Promise<Response> {
     name: user.name,
     owner: user.owner,
     hearing: hearing(env),
-    // The owner trains on his own key with no allowance; the limits below are those of the people he invites.
     allowance: !user.owner,
     paused: await killed(env),
     spent_usd: { you_today: dollars(spend.userDay), you_month: dollars(spend.userMonth), site_today: dollars(spend.siteDay), site_month: dollars(spend.siteMonth) },
@@ -643,7 +569,6 @@ async function setActive(request: Request, env: Env): Promise<Response> {
   return json({ id: body.id, active: Boolean(body.active) });
 }
 
-/** One person's sessions, newest first, with the card each one saved. Owner only. */
 async function listSessions(env: Env, url: URL): Promise<Response> {
   const user = url.searchParams.get("user") ?? "";
   const rows = await env.DB.prepare(
@@ -666,7 +591,6 @@ async function listSessions(env: Env, url: URL): Promise<Response> {
   });
 }
 
-/** One session's conversation, line by line. Owner only. */
 async function readSession(env: Env, url: URL): Promise<Response> {
   const row = await env.DB.prepare("SELECT state FROM sessions WHERE id = ?")
     .bind(url.searchParams.get("id") ?? "")
@@ -674,8 +598,7 @@ async function readSession(env: Env, url: URL): Promise<Response> {
   if (!row) return json({ error: "That session was not found." }, 404);
   if (!row.state) return json({ lines: [], removed: true });
   const state = JSON.parse(row.state) as Session;
-  // The site's own notes to the coach are left out: the trainee never said or heard them.
-  const lines = state.lines.map((l) => ({ speaker: l.speaker, text: l.text.replace(/\s*\[Site note, not said by the trainee:[\s\S]*\]$/, "") }));
+  const lines = state.lines.map((l) => ({ speaker: l.speaker, text: withoutSiteNote(l.text) }));
   return json({ lines });
 }
 
@@ -684,10 +607,6 @@ const keepDays = (env: Env): number => {
   return Number.isFinite(days) && days > 0 ? days : 14;
 };
 
-/**
- * Remove what was said in sessions that have been idle longer than the keeping time.
- * The session's row stays, with its group, turns and cost, and so does its card.
- */
 async function removeOldConversations(env: Env, now: number): Promise<number> {
   const done = await env.DB.prepare("UPDATE sessions SET state = '' WHERE state != '' AND updated_at < ?")
     .bind(now - keepDays(env) * 86_400_000)
@@ -695,11 +614,6 @@ async function removeOldConversations(env: Env, now: number): Promise<number> {
   return done.meta.changes ?? 0;
 }
 
-/**
- * The trainees' names as salted hashes, for the repo's privacy check (src/names.ts). Opened only by
- * NAMES_TOKEN, a token of its own that opens nothing else, and never by the owner's or a trainee's.
- * Every name is hashed, a paused trainee's too, with a fresh salt each time.
- */
 async function nameHashesFor(request: Request, env: Env): Promise<Response> {
   const given = (request.headers.get("authorization") ?? "").replace(/^Bearer\s+/i, "").trim();
   const token = env.NAMES_TOKEN ?? "";
@@ -722,7 +636,6 @@ export default {
     if (pathname === "/api/name-hashes") return nameHashesFor(request, env);
     const user = await whoIs(request, env);
     if (!user) {
-      // A request with no code at all is not a guess, so only a refused code is written down.
       if (request.headers.get("authorization") && (await refused(request, env)))
         return json({ error: "Too many wrong codes from here. Wait ten minutes and try again." }, 429);
       return json({ error: "Sign in first." }, 401);

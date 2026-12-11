@@ -1,12 +1,6 @@
-// The trainee's card as fields: what the progress screens show. The coach writes the card in words
-// as the skill describes it (save_card), and beside it these fields (save_progress, save_round,
-// save_milestones). Each save sends only the part that changed; the site merges them into the group's newest card, checks the whole against
-// the schema below, and keeps it. The page reads the newest valid fields (GET /api/cards).
-
 export const GROUP_IDS = ["islam", "jehovahs-witnesses", "jewish-people", "atheism", "icon-veneration"] as const;
 export type GroupId = (typeof GROUP_IDS)[number];
 
-/** The names shown for each group, everywhere a group is named on the page. */
 export const GROUP_NAMES: Record<GroupId, string> = {
   islam: "Islam",
   "jehovahs-witnesses": "Jehovah's Witnesses",
@@ -28,10 +22,6 @@ export const TACTIC_IDS = [
 ] as const;
 export type TacticId = (typeof TACTIC_IDS)[number];
 
-/**
- * The tactics each group's material uses, from its training plan. Jehovah's Witnesses' plan counts
- * facts under finding the flaws, so it has no experts and facts; the other groups use all nine.
- */
 export const TACTICS_FOR: Record<GroupId, readonly TacticId[]> = {
   islam: TACTIC_IDS,
   "jehovahs-witnesses": TACTIC_IDS.filter((t) => t !== "experts_and_facts"),
@@ -42,7 +32,6 @@ export const TACTICS_FOR: Record<GroupId, readonly TacticId[]> = {
 
 export const STAGES = ["foundation", "know_them", "method", "their_answers", "turn_to_christ"] as const;
 
-/** Every lesson, stage by stage. The method's lessons are the argument, then one per tactic. */
 export const LESSON_IDS = [
   "scripture_on_error",
   "carry_yourself",
@@ -57,15 +46,9 @@ export const LESSON_IDS = [
 
 export const DRILLS = [...TACTIC_IDS, "full_conversation", "bridge"] as const;
 
-/** Passes in a row a tactic needs: two, and three for questions that make the point. */
 const passesNeeded = (t: TacticId) => (t === "questions_that_make_the_point" ? 3 : 2);
-/** These two are passed in sets of three rounds, three passing sets in a row. */
 const BY_SETS: readonly TacticId[] = ["finding_the_flaws", "experts_and_facts"];
 
-// ---------- the schema ----------
-// One schema serves twice: the site checks a merged card against all of it, and the coach's tool is
-// given it without what the API's strict mode can't take (numeric bounds, array lengths past 1),
-// which only the site checks (forTheTool).
 
 type Schema = { [key: string]: unknown };
 
@@ -138,7 +121,6 @@ const LAST_ROUND = object({
 // fields compiles to a grammar too large for the API's strict mode (tried Dec 9, 2026: one tool with
 // seventeen optional fields was refused as "too large").
 
-/** Where he stands: sent after a lesson's check or a round, and on any change of stage or plan. */
 const PROGRESS: Record<string, Schema> = {
   stage: oneOf(STAGES, "The stage he is in."),
   beginner: { type: "boolean", description: "Whether he takes the beginner's lessons." },
@@ -156,7 +138,6 @@ const PROGRESS: Record<string, Schema> = {
   lessons: list(LESSON, "Only the lessons whose entry changed or began; [] when none did. Each replaces the entry with the same id."),
 };
 
-/** The round just coached: sent in the turn the round is coached. */
 const ROUND: Record<string, Schema> = {
   last_round: LAST_ROUND,
   on_topic: orNull(
@@ -170,7 +151,6 @@ const ROUND: Record<string, Schema> = {
   ),
 };
 
-/** The milestones: sent when any of them changes. */
 const MILESTONES: Record<string, Schema> = {
   personas: list(object({ level: oneOf([1, 2, 3]), passed: { type: "boolean" } }), "The first three members, always three, levels 1 to 3.", {
     minItems: 3,
@@ -197,7 +177,6 @@ const MILESTONES: Record<string, Schema> = {
   ),
 };
 
-/** The whole stored card: every field required. `v`, `group` and `started_at` are kept by the site. */
 export const CARD_SCHEMA: Schema = object({
   v: { const: 1 },
   group: oneOf(GROUP_IDS),
@@ -212,7 +191,6 @@ export const CARD_SCHEMA: Schema = object({
   ...MILESTONES,
 });
 
-/** The tools' inputs, by tool, before forTheTool takes out what strict mode can't hold. */
 export const SAVE_SCHEMAS = {
   save_card: object({ card: str("The whole written card, as the skill describes it.") }),
   save_progress: object(PROGRESS),
@@ -222,7 +200,6 @@ export const SAVE_SCHEMAS = {
 export type SaveTool = keyof typeof SAVE_SCHEMAS;
 export const SAVE_TOOLS = Object.keys(SAVE_SCHEMAS) as SaveTool[];
 
-/** One save tool's call as a save: the written card, or the fields it carries. */
 export function saveFrom(tool: SaveTool, input: Record<string, unknown>): CardSave | null {
   if (tool === "save_card") return typeof input.card === "string" && input.card.trim() ? { card: input.card, fields: {} } : null;
   if (tool === "save_round") {
@@ -232,7 +209,6 @@ export function saveFrom(tool: SaveTool, input: Record<string, unknown>): CardSa
   return { fields: { ...input } };
 }
 
-/** The schema as the API's strict mode takes it: without the bounds it can't enforce, which the site checks. */
 export function forTheTool(schema: unknown): unknown {
   if (Array.isArray(schema)) return schema.map(forTheTool);
   if (!schema || typeof schema !== "object") return schema;
@@ -240,19 +216,16 @@ export function forTheTool(schema: unknown): unknown {
   for (const [k, v] of Object.entries(schema as Schema)) {
     if (k === "minimum" || k === "maximum" || k === "maxItems" || k === "minLength" || k === "maxLength") continue;
     if (k === "minItems" && typeof v === "number" && v > 1) continue;
-    // `properties` is a map of names, not a schema, so its names are kept as they are.
     out[k] = k === "properties" ? Object.fromEntries(Object.entries(v as Schema).map(([n, s]) => [n, forTheTool(s)])) : forTheTool(v);
   }
   return out;
 }
 
-// ---------- checking ----------
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const isDate = (v: string) => DATE.test(v) && !Number.isNaN(Date.parse(v + "T00:00:00Z"));
 const typeOf = (v: unknown) => (v === null ? "null" : Array.isArray(v) ? "array" : Number.isInteger(v) ? "integer" : typeof v);
 
-/** Every way a value breaks a schema, as short readable lines. Only the keywords this file uses are known. */
 export function problems(value: unknown, schema: Schema, path = "card"): string[] {
   if (schema.anyOf) {
     const each = (schema.anyOf as Schema[]).map((s) => problems(value, s, path));
@@ -296,7 +269,6 @@ export function problems(value: unknown, schema: Schema, path = "card"): string[
 
 export type Card = Record<string, unknown> & { group: GroupId; tactics: { id: string }[]; hard_tactics: string[] };
 
-/** Ids written in another letter case are put back in the schema's own, so the page can look them up. */
 function normalise(value: unknown, schema: Schema): unknown {
   if (schema.anyOf) {
     const fits = (schema.anyOf as Schema[]).find((s) => problems(value, s).length === 0);
@@ -312,7 +284,6 @@ function normalise(value: unknown, schema: Schema): unknown {
   return value;
 }
 
-/** The checks the schema can't express: the group's own tactics, each once. */
 function groupProblems(card: Card): string[] {
   const allowed = TACTICS_FOR[card.group] ?? TACTIC_IDS;
   const out: string[] = [];
@@ -328,16 +299,11 @@ function groupProblems(card: Card): string[] {
   return out;
 }
 
-/** Every problem with a whole card; none means it can be kept. */
 export function checkCard(card: unknown): string[] {
   const found = problems(card, CARD_SCHEMA);
   return found.length ? found : groupProblems(card as Card);
 }
 
-/**
- * A group's card before anything is known: its tactics not yet taught, no milestones, nothing counted.
- * A first save merges onto it, so it need only send what it knows (at least stage, beginner and next).
- */
 export function freshCard(group: GroupId, startedAt: string): Record<string, unknown> {
   return {
     v: 1,
@@ -368,7 +334,6 @@ export function freshCard(group: GroupId, startedAt: string): Record<string, unk
   };
 }
 
-/** Entries of `patch` replace those of `base` with the same id; new ones are added; the group's order is kept. */
 function mergeById(base: unknown, patch: unknown, order: readonly string[]): unknown {
   if (!Array.isArray(patch)) return patch;
   const byId = new Map<string, unknown>();
@@ -378,13 +343,8 @@ function mergeById(base: unknown, patch: unknown, order: readonly string[]): unk
   return [...byId.entries()].sort((a, b) => rank(a[0]) - rank(b[0])).map(([, e]) => e);
 }
 
-/**
- * A save's fields merged onto the group's newest card: each field sent replaces the old one, except
- * tactics and lessons, merged by id. `v`, `group` and `started_at` stay the site's. Nothing is checked here.
- */
 export function mergeCard(base: Record<string, unknown>, patch: Record<string, unknown>, objections: Objection[] = []): Record<string, unknown> {
   const out: Record<string, unknown> = { ...base };
-  // New objections are added to those on the card, each once.
   if (objections.length) {
     const had = Array.isArray(base.new_objections) ? (base.new_objections as Objection[]) : [];
     const known = new Set(had.map((o) => String(o?.text).trim().toLowerCase()));
@@ -399,7 +359,6 @@ export function mergeCard(base: Record<string, unknown>, patch: Record<string, u
   return normalise(out, CARD_SCHEMA) as Record<string, unknown>;
 }
 
-/** Two saves in one turn are one save: the later card's words, and both sets of fields in order. */
 export function combineSaves(a: CardSave, b: CardSave): CardSave {
   const fields: Record<string, unknown> = { ...a.fields };
   for (const [key, value] of Object.entries(b.fields)) {
@@ -415,14 +374,12 @@ export interface Objection {
   seen: string;
 }
 
-/** What the coach's save tools asked for in a turn: the written card if it changed, the fields that changed, and new objections. */
 export interface CardSave {
   card?: string;
   fields: Record<string, unknown>;
   objections?: Objection[];
 }
 
-/** A day as YYYY-MM-DD in a time zone; UTC when the zone is unknown. */
 export function dayIn(at: Date | number, zone: string): string {
   const d = typeof at === "number" ? new Date(at) : at;
   try {
@@ -432,7 +389,6 @@ export function dayIn(at: Date | number, zone: string): string {
   }
 }
 
-/** A time zone the browser named, if it is one; else UTC. */
 export function zoneOf(given: unknown): string {
   if (typeof given !== "string" || !given || given.length > 64) return "UTC";
   try {

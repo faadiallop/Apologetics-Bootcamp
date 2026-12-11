@@ -1,11 +1,8 @@
-// Spending limits. All money is in micro-dollars (1 USD = 1_000_000), so sums stay whole numbers.
-
 export interface Limits {
   userDaily: number;
   userMonthly: number;
   siteDaily: number;
   siteMonthly: number;
-  /** Once the site has spent this much in the month, the daily budget shrinks to make the rest last. */
   tightenAt: number;
   turnsPerMinute: number;
 }
@@ -37,24 +34,17 @@ export function limitsFromEnv(env: Record<string, string | undefined>): Limits {
   };
 }
 
-/** Days left in the month, today included (UTC). */
 export function daysLeftInMonth(now: Date): number {
   const last = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 0)).getUTCDate();
   return last - now.getUTCDate() + 1;
 }
 
-/** Today's site-wide budget: the usual one, or what is left spread over the days left. */
 export function siteDailyAllowance(limits: Limits, siteMonth: number, daysLeft: number): number {
   if (siteMonth < limits.tightenAt) return limits.siteDaily;
   const left = Math.max(0, limits.siteMonthly - siteMonth);
   return Math.min(limits.siteDaily, Math.floor(left / Math.max(1, daysLeft)));
 }
 
-/**
- * Whether this turn may go ahead. The owner pays from his own key, so no dollar limit applies to him:
- * only his account's own limit stands behind his turns. The pace still holds. A session has no length
- * of its own: the allowances, the site's budget and the pace are what bound it.
- */
 export function check(limits: Limits, spend: Spend, daysLeft: number, owner = false): Verdict {
   const no = (reason: string, message: string): Verdict => ({ ok: false, reason, message });
   if (spend.turnsLastMinute >= limits.turnsPerMinute)
@@ -71,13 +61,8 @@ export function check(limits: Limits, spend: Spend, daysLeft: number, owner = fa
   return { ok: true };
 }
 
-/** How much of an allowance may be used before the trainee is told it is nearly gone. */
 export const NEAR = 0.8;
 
-/**
- * A sentence to say when this turn took the trainee past four fifths of an allowance.
- * It is said once: only on the turn that crosses the line, not on every turn after it.
- */
 export function nearing(limits: Limits, before: Spend, after: Spend, owner = false): string | null {
   const crossed = (was: number, now: number, limit: number) => limit > 0 && was < limit * NEAR && now >= limit * NEAR;
   if (!owner && crossed(before.userMonth, after.userMonth, limits.userMonthly))
