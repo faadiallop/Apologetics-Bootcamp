@@ -48,7 +48,15 @@ Then comment "Copies updated to `<commit>`" on the release's issue. Tell the use
 
 Watch it, and handle its checks and review comments, without asking first.
 
-Merge your own pull requests into `next` once every check passes, unless the change is Tier 2: the "Tier (report only)" check on the pull request says which (`measure/PLAN.md`, section 2). Leave a Tier 2 change for the author to merge. No release waits for him to read what trainees will hear, so his merge is where he reads it. Leave `main` to releases.
+The owner's settled rules for merging (`measure/PLAN.md`, section 2):
+
+- Passing checks and evals are the only conditions for a merge into `next`. Leave `main` to releases.
+- Wright merges its pull request once every check is green. An agent outside Wright merges its own pull request into `next` on the same condition.
+- There is no size cap.
+- No check fails a skill change for lacking a conversation test; the report of which tests reach a change is a report only. Every criterion in a blueprint names its cheapest proof.
+- Write the tests first, in the same pull request as the change. The tests and checking code already on `next` judge every pull request as they stand; new tests join the standing set when it merges.
+- A change to an existing test or to the CI configuration waits for the owner's yes.
+- Doctrine is the owner's, settled before the build. No review of doctrine is promised, so a pull request is not held for one.
 
 ## When you change the boot camp's SKILL.md
 
@@ -57,4 +65,5 @@ Run `python3 measure/checks.py --stamp` before you commit, and commit `skills/ap
 ## Writing here
 
 - The rules' true copy is the `thought-and-word` plugin of the GitHub repo faadiallop/foundations; change them there, never here. The site and the conversation tests fetch their index from there when they run, so a change to the rules reaches the coach at the site's next deploy, with no pull request here.
-- Quote Scripture from the Berean Standard Bible (BSB), checked word for word. Spanish training quotes the Reina-Valera 1909 from `skills/apologetics-boot-camp/scripture/`, which a script writes and checks (`measure/spanish.py`); never write those files by hand.
+- Quote Scripture from the Berean Standard Bible (BSB), checked word for word.
+ Spanish training quotes the Reina-Valera 1909 from `skills/apologetics-boot-camp/scripture/`, which a script writes and checks (`measure/spanish.py`); never write those files by hand.

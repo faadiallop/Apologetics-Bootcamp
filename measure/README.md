@@ -1,6 +1,6 @@
 # The measure
 
-This folder holds the tests the boot camp skill is judged by, and the plan for checking every change to the repo (`PLAN.md`). Only the author changes them, with one exception: an agent may add a new conversation test, as "Tests added by an agent" allows below. Whatever improves the skill, a person or a scheduled run, may read the measure and run it, but may not alter anything already in it.
+This folder holds the tests the boot camp skill is judged by, and the plan for checking every change to the repo (`PLAN.md`). Only the author changes an existing test, with one exception: an agent may add a new conversation test, as "Tests added by an agent" allows below. Whatever improves the skill, a person or a scheduled run, may read the measure and run it, but may not alter anything already in it.
 
 ## Why the measure stands outside
 
@@ -68,10 +68,10 @@ Each test hands the coach one moment and checks what it does next. Each is a fol
 | `opens-for-a-beginner` | introduce the training to a beginner without asking what he has already said, and without quizzing him on what it has not taught |
 | `offers-to-draft-for-a-new-group` | say there is no material for a new group, offer to draft it for approval, and teach nothing for that group meanwhile |
 
-**Tests added by an agent.** The weekly improvement run, or the agent that reads the training logs (`PLAN.md`, section 6), may add a conversation test when real sessions show a weakness that no test here covers, or when a part of the skill has no test. This is the one way the measure changes without the author. Each is a folder in `evals/` like the others, added in a pull request of its own that touches no existing file, and the `expected_outcome` in its `case.yaml` opens with "Added by" the agent's name and the date. The journal (`loop/journal.md`) names each one. They are not listed in the tables above until the author has reviewed them. A test is added only if all of these hold:
+**Tests added by an agent.** The weekly improvement run, or the agent that reads the training logs (`PLAN.md`, section 6), may add a conversation test when real sessions show a weakness that no test here covers, or when a part of the skill has no test. This is the one way the measure changes without the author. Each is a folder in `evals/` like the others, added first, in the same pull request as the change it guards, touching no existing test, and the `expected_outcome` in its `case.yaml` opens with "Added by" the agent's name and the date. The journal (`loop/journal.md`) names each one. The pull request lists each in the tables above. A test is added only if all of these hold:
 
 1. **The weakness is real.** At least two independent pieces of evidence from real sessions or cards show it.
-2. **Another hand writes it.** A separate agent writes the test from the evidence and from the skill on `main`. It never sees the fix, and the agent that makes the fix does not read the test's statements until the result is settled.
+2. **The builder writes it first.** The builder writes the test from the evidence and from the skill on `next`, before the change, and watches it fail.
 3. **It is no softer than the rest.** It has the same layout, invented names and words, and statements a grader can judge. It sets no pass line, changes nothing in how hard the member argues, and makes no doctrinal claim.
 4. **It fails first, then passes.** It fails on `main` in both runs, and it passes in both on the changed copy, which breaks no other test. A test for a part of the skill that has no test, rather than for a weakness, instead passes in all three runs on `main`. Either way it must fail on a copy of the skill with the rule it guards taken out, so that it is shown to guard something.
 5. **It stays.** Once a test is added, no run changes or removes it. The author may rewrite or remove any of them.
@@ -114,4 +114,4 @@ A whole session between the coach and a simulated trainee who has planted habits
 
 ## Changing the measure
 
-Only the author changes a test, a pass line, how hard the member argues, or these rules. An agent may add a test as "Tests added by an agent" allows, and nothing more. Anyone may propose a change, in a pull request of its own that names the real conversation or the failed test that called for it.
+Only the author changes an existing test, a pass line, how hard the member argues, or these rules, and a change to the CI configuration waits for his yes. An agent may add a test as "Tests added by an agent" allows, and nothing more. Anyone may propose a change, in a pull request of its own that names the real conversation or the failed test that called for it.
