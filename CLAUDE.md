@@ -44,6 +44,10 @@ Changes merge into `next`, and reach `main` only through a release (`measure/PLA
 
 Then comment "Copies updated to `<commit>`" on the release's issue. Tell the user if either copy couldn't be updated, and why: the routine tells him in a notification, and sends none when there is nothing for him to do.
 
+## Wright's tickets build without a session
+
+Work filed here for Wright is built by the workflow `.github/workflows/wright.yml`, which calls the queue workflow in `faadiallop/foundations` (its README, "Building Wright's queue"). It starts on `wright-ready` added to an issue, `wright-bench` taken off one, a start by hand (`gh workflow run wright.yml`) or a start signal from another repository. Its first step is a gate with no agent: it builds only when the owner sent the event and there is work. It needs two Actions secrets in this repo: `CLAUDE_CODE_OAUTH_TOKEN` (from `claude setup-token`, to run the builder) and `WRIGHT_START_TOKEN` (the owner's fine-grained token, Actions read and write, to start the next build and other repos). Without the first, the gate benches the blueprint and names the owner; without the second, the next start is not sent.
+
 ## After you open a pull request
 
 Watch it, and handle its checks and review comments, without asking first.
