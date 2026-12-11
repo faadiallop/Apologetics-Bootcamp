@@ -29,6 +29,7 @@ const fake = `(() => {
     getVoices() { return []; },
   };
   Object.defineProperty(window, "speechSynthesis", { value: synth, configurable: true });
+
   window.__reply = (events, breakAt) => new Response(new ReadableStream({
     start(c) {
       const enc = new TextEncoder();
