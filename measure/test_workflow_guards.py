@@ -42,7 +42,8 @@ class ReleasePublishJob(unittest.TestCase):
     def test_publish_runs_although_confirm_was_skipped(self):
         t = text("release.yml")
         job = t[t.index("\n  publish:"):]
-        self.assertIn("!cancelled()", job[:job.index("runs-on:")])
+        condition = re.search(r"(?m)^    if:.*$", job).group()
+        self.assertIn("!cancelled()", condition)
 
 
 if __name__ == "__main__":
