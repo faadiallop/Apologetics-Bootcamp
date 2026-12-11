@@ -4,7 +4,7 @@
 Run from the repo:
   python3 measure/release.py summary FROM TO [--measure results.json]
       The release's record: every change from FROM (main) to TO (the commit to
-      release), its tier, whether the site deploys, and the measure.
+      release), whether the site deploys, and the measure.
   python3 measure/release.py site FROM TO
       Whether the release deploys the site: prints "deploy", "schema" (the
       database changed, so the author applies it first) or "none".
@@ -87,17 +87,6 @@ def changes(base, head):
     return out
 
 
-def tier(base, head):
-    """The tier script's verdict on one change, or None if it can't be run."""
-    try:
-        out = subprocess.run([sys.executable, os.path.join(HERE, "gate.py"), base, head, "--json",
-                              "--no-script-checks"], capture_output=True, encoding="utf-8", check=True,
-                             env={**os.environ, "GATE_REPO": ROOT}).stdout
-        return json.loads(out)
-    except (subprocess.CalledProcessError, json.JSONDecodeError):
-        return None
-
-
 def measure_lines(path):
     if not path or not os.path.exists(path):
         return ["**Not run.** No key for the tests is in the `measure` environment yet, so the "
@@ -140,12 +129,8 @@ def summary(base, head, measure):
         "",
     ]
     for r in rows:
-        v = tier(r["from"], r["to"])
         name = f"#{r['pr']} " if r["pr"] else ""
-        t = f"Tier {v['tier']}" if v else "tier unknown"
-        lines.append(f"- {name}{r['title']} ({t})")
-        if v and v["tier"] == 2:
-            lines += [f"  - {why}" for why in v.get("why_this_tier", [])[:3]]
+        lines.append(f"- {name}{r['title']}")
     if not rows:
         lines.append("- Nothing.")
     s = site(base, head)

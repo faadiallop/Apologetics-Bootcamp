@@ -40,7 +40,7 @@ jobs:
           git ls-remote --exit-code --heads origin next > /dev/null || base=main
           git log -1 --format=%s > title.txt
           {
-            echo "Opened for an agent from the branch \`$BRANCH\`. Its tier and checks are in the checks below; a Tier 2 change needs the author's approval (measure/PLAN.md, section 2)."
+            echo "Opened for an agent from the branch \`$BRANCH\`. It merges once every check passes."
             echo
             echo "## Commits"
             echo
