@@ -1,3 +1,11 @@
+// What a round's turns came to, read without a model: from the site's own log line for each turn
+// (src/index.ts, "The server's log of a turn") and from the usage it recorded in its database.
+// Nothing that was said is in either.
+
+/**
+ * A reader for the site's output, to be fed what it prints, piece by piece. It calls onTurn with
+ * each turn's log line, parsed. A line cut short is skipped.
+ */
 export function turnLogReader(onTurn) {
   let rest = "";
   return (chunk) => {
@@ -6,11 +14,17 @@ export function turnLogReader(onTurn) {
     for (const line of lines) {
       const at = line.indexOf('{"event":"turn');
       if (at < 0) continue;
-      try { onTurn(JSON.parse(line.slice(at))); } catch {}
+      try { onTurn(JSON.parse(line.slice(at))); } catch { /* cut short */ }
     }
   };
 }
 
+/**
+ * The script checks for a round that must reach a practice conversation.
+ *   logged: the site's log line for each turn, in order. The coach marks where a practice
+ *     conversation begins and ends (`round`), and a turn inside one carries `in_round`.
+ *   cardSaved: whether the session has a card the coach saved in it.
+ */
 export function practiceChecks(logged, cardSaved) {
   const checks = [];
   const check = (name, pass, detail) => checks.push({ name, pass: Boolean(pass), detail });
@@ -30,6 +44,7 @@ export function practiceChecks(logged, cardSaved) {
   return checks;
 }
 
+/** How long each turn made him wait, in one line for the summary. */
 export function waits(logged) {
   if (!logged.length) return "";
   const ms = (n) => (typeof n === "number" ? String(n) : "none");

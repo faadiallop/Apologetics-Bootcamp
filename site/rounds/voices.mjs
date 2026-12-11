@@ -1,3 +1,10 @@
+// The voice the coach speaks with, checked in a real browser with a stand-in for each browser's list of
+// voices. Each list below is the English voices that browser offers, in its own order, written down from
+// its documentation and from what pages report of it; the names are what the page sees. The check
+// fails when the page would pick a poorer voice than the best one on the list (pickVoice in public/index.html),
+// or would give the member of a practice conversation the coach's own speaker.
+//
+// Free: no model or Worker is used. Run from site/rounds: node voices.mjs
 import { chromium } from "playwright";
 import { createServer } from "node:http";
 import { readFileSync, existsSync } from "node:fs";
@@ -13,6 +20,7 @@ const server = createServer((req, res) => {
 }).listen(0);
 const BASE = `http://localhost:${server.address().port}/index.html`;
 
+// [name, lang, default, voiceURI]; voiceURI is the name where the browser gives no other.
 const V = (name, lang, isDefault = false, voiceURI = name) => ({ name, lang, default: isDefault, voiceURI, localService: true });
 const edge = [
   V("Microsoft David - English (United States)", "en-US", true),
@@ -79,6 +87,7 @@ for (const c of cases) {
   }, c.voices);
   await page.goto(BASE);
   const got = await page.evaluate(() => (pickVoice() || { name: null }).name);
+  // The member's voice: the best left once the coach's speaker is set aside.
   const member = await page.evaluate(() => { const coach = pickVoice(); return (coach && pickVoice(coach) || { name: null }).name; });
   const ok = got === c.want && member === c.member;
   if (!ok) failed++;

@@ -9,13 +9,16 @@ import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { win32 } from "node:path";
 
+// The paths here are always Windows paths, whatever machine runs the tests.
 const { dirname, join } = win32;
 
+/** The paths `where` finds for a name, in order. */
 function findOnPath(name) {
   const out = spawnSync("where", [name], { encoding: "utf8" });
   return out.status === 0 ? out.stdout.split(/\r?\n/).map((l) => l.trim()).filter(Boolean) : [];
 }
 
+/** The program an npm .cmd shim runs, as a full path, or null. Node itself is not it. */
 export function shimTarget(text, dir) {
   const targets = [...text.matchAll(/"%dp0%\\([^"]+)"/gi)]
     .map((m) => m[1])
@@ -23,8 +26,10 @@ export function shimTarget(text, dir) {
   return targets.length ? join(dir, ...targets.at(-1).split("\\")) : null;
 }
 
+/** { command, prefix }: run `command` with `prefix` and then Claude Code's own arguments. */
 export function claudeCommand(platform = process.platform, where = findOnPath, read = (f) => readFileSync(f, "utf8"), app = process.env.CLAUDE_CODE_EXECPATH) {
   if (platform !== "win32") return { command: "claude", prefix: [] };
+  // The copy the Claude desktop app runs, when a round is started from one of its sessions.
   if (app && /\.exe$/i.test(app)) return { command: app, prefix: [] };
   for (const found of where("claude")) {
     if (/\.exe$/i.test(found)) return { command: found, prefix: [] };
