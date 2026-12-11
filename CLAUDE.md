@@ -11,7 +11,7 @@ This repo is the true copy of the apologetics boot camp skill and its SOPs. Two 
 
 ## When the author says to release now
 
-A release goes out by itself, in the run that prepares it, once its checks, its measure and its site round pass; nothing waits for the author (`measure/PLAN.md`, section 7). When the author tells you to release now, do this, and never move `main` or deploy the site by hand:
+A release goes out only when the author starts one. In the run that prepares it, `main` moves once its checks, its measure and its site round pass (`measure/PLAN.md`, section 7). When the author tells you to release now, do this, and never move `main` or deploy the site by hand:
 
 1. **Start it.** Start the release workflow by hand: `gh workflow run release.yml --ref main`. A run started by hand prepares a release even when one has gone out this week.
 2. **Watch it to the end.** It takes as long as the measure, which can be hours. Then tell the author whether `main` moved, whether the site was deployed, and whether the live site passed its check, and link the release's record (the issue labelled `release` that the run opened and closed).

@@ -144,7 +144,7 @@ def summary(base, head, measure):
         "none": "Nothing the site bundles changed, so it is not deployed.",
     }[s])
     lines += ["", "## The measure", ""] + measure_lines(measure)
-    lines += ["", "It went out by itself: the script checks, the site checks and the site round passed on this "
+    lines += ["", "The owner started it, and it went out once the script checks, the site checks and the site round passed on this "
               "commit, and no statement of the measure that passed at the last release fails now "
               "(`measure/PLAN.md`, section 7).", "", MARK.format(sha=head, base=base)]
     return "\n".join(lines)
@@ -281,8 +281,7 @@ def gate(results, base, round_result, confirm=None):
 
 
 QUEUE_NOTE = ("No release starts while this issue is open. Once it is closed, the release tries again on "
-              "`next` as it then stands, at its next daily run (or at once, if started by hand), unless one "
-              "has already gone out this week.")
+              "`next` as it then stands, when the owner next starts one.")
 
 
 def failure(stage, sha, base, run_url, reasons=None, moved=False, why=""):
