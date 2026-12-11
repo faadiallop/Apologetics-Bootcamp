@@ -14,7 +14,6 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
-  /* The design tokens of the build handoff (section 3). On the bare gradient, text is ink only. */
   :root {
     --ink: #0A1628; --ink-pressed: #17304F; --muted: #3D5573; --accent: #1F5FD1; --accent-text: #1A4FB0;
     --line: rgba(10,22,40,.10); --inset: rgba(10,22,40,.06);
@@ -29,7 +28,6 @@
   * { box-sizing: border-box; }
   html, body { margin: 0; min-height: 100%; }
   body { color: var(--ink); font: 400 15px/1.45 var(--sans); -webkit-tap-highlight-color: transparent; }
-  /* The sky, fixed to the screen, so it doesn't stretch with a long page. */
   body::before { content: ""; position: fixed; inset: 0; z-index: -1;
     background: linear-gradient(180deg, #64C5FC 0%, #59BEFD 33%, #4B9EF4 67%, #3A86EB 100%); }
   [hidden] { display: none !important; }
@@ -48,7 +46,6 @@
   svg.icon { flex: none; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   svg.icon.s16 { width: 16px; height: 16px; } svg.icon.s22 { width: 22px; height: 22px; } svg.icon.s18 { width: 18px; height: 18px; }
 
-  /* ---------- buttons ---------- */
   .btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; padding: 0 24px;
     border-radius: 999px; border: 0; font: 600 16px/1 var(--sans); text-decoration: none; cursor: pointer; transition: transform .1s; }
   .btn:hover { text-decoration: none; }
@@ -74,7 +71,6 @@
   .back { display: inline-flex; align-items: center; gap: 2px; min-height: 44px; margin-left: -6px; color: var(--ink); font: 600 15px/1 var(--sans); text-decoration: none; }
   .back:hover { text-decoration: underline; }
 
-  /* ---------- surfaces ---------- */
   .surface { background: var(--s1); border: 1px solid var(--s1-edge); border-radius: 16px; }
   .surface2 { background: var(--s2); border-radius: 16px; }
   .ink-card { background: var(--ink); color: #fff; border-radius: 16px; padding: 16px; }
@@ -86,7 +82,6 @@
   .chip.hard { background: var(--hard-bg); color: var(--hard-ink); }
   .chip.locked { background: transparent; color: var(--muted); padding: 0; }
   .chip.low { background: var(--hard-bg); color: var(--hard-ink); box-shadow: inset 0 0 0 1px var(--hard-line); height: 32px; padding: 0 12px; font-size: 13px; }
-  /* A bar of five stages: cleared ink, current accent, the rest a track. */
   .stages { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
   .stages i { height: 6px; border-radius: 3px; background: rgba(10,22,40,.12); }
   .stages i.done { background: var(--ink); } .stages i.now { background: var(--accent); }
@@ -95,7 +90,6 @@
   .bar i { display: block; height: 100%; border-radius: inherit; background: var(--ink); }
   .bar i.now { background: var(--accent); } .bar i.hard { background: var(--hard-bar); }
 
-  /* ---------- banners ---------- */
   .banner { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: 14px; background: var(--s2); font-size: 14px; line-height: 1.4; }
   .banner b { display: block; font-weight: 600; }
   .banner .icon { color: var(--accent); margin-top: 1px; }
@@ -106,11 +100,9 @@
   .banner .help u { color: var(--accent-text); font-weight: 600; text-decoration: none; }
   .banner ol { margin: 8px 0 0; padding-left: 18px; }
 
-  /* ---------- views ---------- */
   .view { min-height: 100vh; min-height: 100dvh; }
   .column { width: 100%; max-width: 640px; margin: 0 auto; padding: var(--pad-top) var(--pad) var(--pad-bottom); display: flex; flex-direction: column; gap: 16px; }
 
-  /* Sign in (M0, D0) and the browser that can't train (S1). */
   .centred { display: flex; flex-direction: column; justify-content: center; min-height: 100vh; min-height: 100dvh; }
   .centred .column { max-width: 440px; gap: 20px; }
   #signin { padding: 20px; display: flex; flex-direction: column; gap: 12px; }
@@ -128,7 +120,6 @@
   #notice[open] .chev { transform: rotate(90deg); }
   #notice p { padding: 0 14px 14px 44px; font-size: 14px; color: var(--muted); }
 
-  /* Home (M5, M11, D1). On a phone the heading, banner and bottom card stay put while the list scrolls. */
   #choose .home { display: flex; flex-direction: column; gap: 16px; padding: var(--pad-top) var(--pad) var(--pad-bottom); height: 100vh; height: 100dvh; max-width: 640px; margin: 0 auto; }
   #choose .main-col { flex: none; display: flex; flex-direction: column; gap: 16px; }
   #choose .groups-col { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 16px; }
@@ -149,7 +140,6 @@
   .bottom { flex: none; display: flex; flex-direction: column; gap: 12px; }
   .detail { display: none; }
 
-  /* Your path (M1, M9, M10) */
   .head-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
   .path { display: flex; flex-direction: column; list-style: none; margin: 0; padding: 0; }
   .path li { display: flex; gap: 14px; }
@@ -174,7 +164,6 @@
   .next { padding: 12px 14px; border-radius: 14px; background: rgba(255,255,255,.55); font-size: 14px; }
   .next b { display: block; margin-bottom: 2px; }
 
-  /* Starting a group again: the link under a group's path, and the screen that asks him to type RESET. */
   .reset-link { align-self: center; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: var(--ink); font: 600 14px/1 var(--sans); text-decoration: underline; }
   .confirm { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; }
   .confirm .column { flex: 1; }
@@ -192,7 +181,6 @@
   #do-reset { min-height: 56px; }
   #do-reset:not([aria-disabled="true"]) .icon { display: none; }
 
-  /* Tactic board (M2) */
   .seg { display: flex; gap: 3px; padding: 3px; border-radius: 12px; background: rgba(255,255,255,.4); }
   .seg button { flex: 1; height: 38px; border: 0; border-radius: 10px; background: transparent; font: 500 14px/1 var(--sans); cursor: pointer; }
   .seg button[aria-pressed="true"] { background: var(--ink); color: #fff; font-weight: 600; }
@@ -204,7 +192,6 @@
   .tactic .count span { min-width: 52px; text-align: right; }
   .tactic.untaught .top { color: var(--muted); }
 
-  /* Milestones (M3) */
   .stone { padding: 14px; border-radius: 16px; display: flex; flex-direction: column; gap: 8px; }
   .stone.locked { border: 1px solid rgba(10,22,40,.25); }
   .stone.reached, .stone.current { background: rgba(255,255,255,.8); }
@@ -217,7 +204,6 @@
   .member span:nth-child(2) { flex: 1; }
   blockquote { margin: 0; font-size: 13px; font-style: italic; }
 
-  /* After the round (M4, D4) and the scores on their way (M17) */
   .score { font: 700 40px/1 var(--sans); }
   @media (min-width: 1024px) { .score { font-size: 56px; } }
   .scores { display: grid; grid-template-columns: 84px minmax(0, 1fr) 28px; align-items: center; gap: 10px; font-size: 14px; }
@@ -230,7 +216,6 @@
   .actions .btn.primary { flex: 1.4; }
   .spinner { width: 40px; height: 40px; border-radius: 50%; border: 3px solid var(--ink); border-right-color: transparent; animation: spin .8s linear infinite; }
 
-  /* ---------- live training (M6, M8, M12 to M16; D2, D3) ---------- */
   #live { position: fixed; inset: 0; display: flex; flex-direction: column; overflow: hidden; }
   .live-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: max(var(--pad-top), env(safe-area-inset-top)) var(--pad) 0; }
   .live-top .title { font-weight: 600; font-size: 15px; }
@@ -249,7 +234,6 @@
   .orb i { display: block; width: 5px; height: 48px; border-radius: 3px; background: var(--accent); transform: scaleY(var(--s, .5)); transition: background .24s; }
   .orb i:nth-child(1), .orb i:nth-child(5) { height: calc(48px * .42); }
   .orb i:nth-child(2), .orb i:nth-child(4) { height: calc(48px * .70); }
-  /* Who has the floor, as the board draws it. */
   #live[data-state="turn"] .orb, #live[data-state="turn-no-round"] .orb { background: var(--accent); }
   #live[data-state="turn"] .orb i, #live[data-state="turn-no-round"] .orb i { background: #fff; }
   #live[data-state="turn"] .r3, #live[data-state="turn-no-round"] .r3 { background: rgba(31,95,209,.18); }
@@ -280,7 +264,6 @@
   @media (min-width: 1024px) { #centre { width: 140px; height: 64px; border-radius: 32px; } }
   #back-to-member { min-height: 44px; }
 
-  /* The progress panel: a bottom sheet under 1024 px (M7), a side panel from 1024 (D2). */
   #panel { position: fixed; inset: 0; z-index: 5; display: flex; flex-direction: column; background: transparent; }
   #panel .live-bar { margin: max(20px, env(safe-area-inset-top)) var(--pad) 16px; display: flex; align-items: center; gap: 12px; text-align: left;
     background: var(--ink); color: #fff; border: 0; border-radius: 18px; padding: 12px 14px; cursor: pointer; }
@@ -306,10 +289,8 @@
 
   @media (min-width: 1024px) and (max-width: 1279px) { #choose .groups-col { width: 264px; } }
 
-  /* ---------- the desktop layout, from 1024 px ---------- */
   @media (min-width: 1024px) {
     .topbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 16px 32px; border-bottom: 1px solid rgba(255,255,255,.45); }
-    /* The path on the left; the groups in a full-height sidebar on the right, after the path in the page's order. */
     #choose .home { height: auto; min-height: calc(100vh - 77px); max-width: none; flex-direction: row; align-items: stretch; gap: 0; padding: 0; }
     #choose .main-col { flex: 1; min-width: 0; gap: 20px; padding: 28px 32px 40px; }
     #choose .main-col > * { width: 100%; max-width: 1000px; margin: 0 auto; }
@@ -325,7 +306,6 @@
     #allow-desk { display: inline; }
     #groups-open:not([hidden]) { display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 16px; border: 0; border-radius: 22px; background: var(--s2); font: 600 14px/1 var(--sans); cursor: pointer; }
     #groups-open .name { padding: 4px 10px; border-radius: 999px; background: rgba(31,95,209,.12); color: var(--accent-text); font-size: 13px; }
-    /* In the sidebar each group is a compact row; a bar on its edge marks the one shown. */
     #groups { gap: 2px; margin: 0; padding: 0; -webkit-mask-image: none; mask-image: none; }
     #groups .group { gap: 4px; padding: 10px 12px 10px 11px; border-radius: 10px; background: transparent; border: 0; border-left: 3px solid transparent; }
     #groups .group.compact { min-height: 48px; padding: 0 12px 0 11px; }
@@ -335,7 +315,6 @@
     #groups .group .name { font-size: 15px; }
     #groups .group .stages { display: none; }
     #choose .bottom { display: none; }
-    /* The heading stays for screen readers, so the page still opens with its h1. */
     #choose .home-head { width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
     .detail { display: flex; flex: 1; min-width: 0; flex-direction: column; gap: 20px; }
     .detail .stage-strip { display: flex; gap: 12px; padding: 20px 22px; border-radius: 18px; background: rgba(255,255,255,.78); }
@@ -386,9 +365,8 @@
   <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"/></symbol>
 </svg>
 
-<!-- S1: a browser that can't train. -->
-<!-- Kept clear of the foot of the screen: DuckDuckGo on Android lays the page out taller than the
-     screen while its address bar shows, so the bottom 64 pixels are cut off. -->
+<!-- DuckDuckGo on Android lays the page out taller than the screen while its address bar shows, so the
+     bottom 64 pixels are cut off. -->
 <main id="cannot-view" class="view centred" hidden style="padding-bottom:80px">
   <div id="cannot" class="column">
     <p class="eyebrow">Apologetics Boot Camp</p>
@@ -399,7 +377,6 @@
   </div>
 </main>
 
-<!-- M0, D0: sign in. -->
 <main id="signin-view" class="view centred" hidden>
   <div class="column">
     <p class="eyebrow">Apologetics Boot Camp</p>
@@ -418,7 +395,6 @@
   </div>
 </main>
 
-<!-- M5, M11; on a wide screen the chosen group's path, with the groups in a sidebar on the right that can be closed (D1). -->
 <div id="choose" class="view gone" hidden>
   <header class="topbar"><span class="eyebrow">Apologetics Boot Camp</span><span class="topbar-end"><span id="allow-desk" class="mono"></span><button id="groups-open" class="pill-btn" type="button" aria-controls="groups-side" aria-expanded="true" hidden><svg class="icon s16"><use href="#i-panel"/></svg><span>Groups</span><span id="groups-open-name" class="name"></span></button></span></header>
   <div class="home">
@@ -441,10 +417,8 @@
   </div>
 </div>
 
-<!-- Your path, the tactic board, the milestones, after the round, the scores on their way, and starting a group again. -->
 <main id="page" class="view" hidden></main>
 
-<!-- Live training. -->
 <div id="live" class="view" hidden data-state="thinking">
   <header class="live-top">
     <div style="display:flex;flex-direction:column;gap:2px">
@@ -497,19 +471,15 @@
   </div>
 </div>
 
-<!-- What is announced: only "Your turn: speak now", "Mic off…", "Coach is speaking" and errors (section 4). -->
 <p id="announce" class="sr" role="status"></p>
 
-<!-- The voice detector (Silero VAD, run by ONNX Runtime) that tells the page when the trainee is
-     speaking. Both come from jsDelivr at fixed versions, as do the files they load (EARS below). -->
 <script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/ort.wasm.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@ricky0123/vad-web@0.0.31/dist/bundle.min.js"></script>
 <script>
 const $ = (id) => document.getElementById(id);
 
-// Where the sign-in and the kept sessions are remembered. Some browsers give the page no storage (a
-// private window in Falkon has none at all, and others refuse it), and touching it there would stop this
-// script with nothing shown. There they are kept only while the page is open.
+// Some browsers give the page no storage (a private window in Falkon has none at all, and others
+// refuse it), and touching it there would stop this script with nothing shown.
 const store = (() => {
   try { localStorage.setItem("storage-check", "1"); localStorage.removeItem("storage-check"); return localStorage; }
   catch {
@@ -519,19 +489,16 @@ const store = (() => {
 })();
 let token = store.getItem("invite-code") || store.getItem("owner-token") || "";
 let session = null, group = "";
-let run = 0;                  // counts trainings begun; a training that is no longer the current one stops
-let mode = "idle";            // idle | thinking | speaking | listening | waiting
-let micOn = true;             // false while the trainee has muted the microphone
-let whenMicOn = null;         // set while it is his turn and the microphone is muted
-let pausedAnswer = null;      // set while it is his turn and the microphone is muted: answers for him (Time out)
-let stopListening = null;     // set while the coach listens; ends the listen, pauses it, or answers for him
+let run = 0;
+let mode = "idle";
+let micOn = true;
+let whenMicOn = null;
+let pausedAnswer = null;
+let stopListening = null;
 let lastWord = 0, wordPush = 0, wordsReported = false;
-let micLevel = 0;             // how loud he is, from 0 to 1, for the bars while he speaks
-let onVoice = () => {};       // told, as each piece of a reply begins, whether it is the member's
+let micLevel = 0;
+let onVoice = () => {};
 
-/* ---------- the visualizer ---------- */
-// Five bars in the orb, tallest in the middle. While someone speaks they follow the voice; while he
-// speaks, his microphone; otherwise they are still.
 const bars = [...document.querySelectorAll(".orb i")];
 const shown = [0.5, 0.5, 0.5, 0.5, 0.5];
 const fromCentre = [2, 1, 0, 1, 2];
@@ -540,9 +507,7 @@ function draw(now) {
   const t = now / 1000;
   let want = [0.5, 0.5, 0.5, 0.5, 0.5];
   if (!still.matches && mode === "speaking") {
-    // The browser doesn't let a page hear its own voice, but it does say when each word
-    // starts. Each word gives the bars a push that dies away, so they rise with the speech
-    // and rest in its pauses. A voice that reports no words falls back to a steady pattern.
+    // The browser doesn't let a page hear its own voice, but it does say when each word starts.
     const sinceWord = now - lastWord;
     const push = wordsReported ? wordPush * Math.exp(-sinceWord / 170) : 0.55 + 0.25 * Math.sin(t * 6);
     want = want.map((_, i) => {
@@ -562,16 +527,6 @@ function draw(now) {
 }
 requestAnimationFrame(draw);
 
-/* ---------- speaking ---------- */
-// The coach speaks with the best voice the browser gives free of charge. Best first:
-//  1. Edge's newest natural voices, Andrew and Brian, then Ava and Emma (Edge on any system);
-//  2. Edge's other natural voices, and any voice named neural;
-//  3. Apple's Premium voices, then its Enhanced ones, which an iPhone or Mac has once they are
-//     downloaded (Settings, Accessibility, Spoken Content, Voices);
-//  4. Chrome's Google voices, on a computer;
-//  5. the system's default voice, then any other.
-// Within a rank, a voice for the trainee's own English (US, UK, …) comes first. The joke and robotic
-// voices a Mac lists (Albert, Zarvox, Eddy, Grandma, …) and Edge's child voice are never chosen.
 const VOICE_RANKS = [
   /\b(Andrew|Brian)(Multilingual)? Online \(Natural\)/i,
   /\b(Ava|Emma)(Multilingual)? Online \(Natural\)/i,
@@ -581,8 +536,6 @@ const VOICE_RANKS = [
   /^Google /,
 ];
 const NOT_A_COACH = /^(Albert|Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Good News|Jester|Organ|Superstar|Trinoids|Whisper|Wobble|Zarvox|Fred|Junior|Kathy|Ralph|Eddy|Flo|Grandma|Grandpa|Reed|Rocko|Sandy|Shelley)\b|\bAna Online/i;
-// The member of a practice conversation speaks in a voice of his own (see speaker() below): the best
-// voice left once the coach's speaker is set aside. `other` is the voice to set aside.
 const speakerOf = (v) => v.name.replace(/Multilingual/i, "");
 function pickVoice(other = null) {
   const lang = (v) => (v.lang || "").replace("_", "-").toLowerCase();
@@ -594,8 +547,7 @@ function pickVoice(other = null) {
   const voices = speechSynthesis.getVoices().filter((v) => lang(v).startsWith("en") && !NOT_A_COACH.test(v.name) && !(other && speakerOf(v) === speakerOf(other)));
   return voices.reduce((best, v) => (best && rank(best) <= rank(v) ? best : v), null);
 }
-// Android's WebView has no speech synthesis. Touching it there would stop this script before the page
-// could say so (see the foot of the script).
+// Android's WebView has no speech synthesis, and touching it there would stop this script.
 const canSpeak = "speechSynthesis" in window;
 if (canSpeak) speechSynthesis.getVoices();
 
@@ -603,8 +555,6 @@ if (canSpeak) speechSynthesis.getVoices();
 // it has ended. So no piece is longer than this many characters, about ten seconds of speech.
 const LONGEST = 160;
 
-// Split a long sentence at its pauses (commas, semicolons, colons, dashes), and failing those,
-// between words, so that each piece is short enough to be spoken whole.
 function pieces(sentence) {
   if (sentence.length <= LONGEST) return [sentence];
   const out = [];
@@ -621,37 +571,20 @@ function pieces(sentence) {
   return out;
 }
 
-let stopSpeaking = null;   // set while the coach speaks; a tap on the bars calls it
+let stopSpeaking = null;
 
-// The end of a sentence: its closing marks, any quote or bracket after them, and the space that
-// follows. The space is waited for, so a reply that is still arriving is never cut inside "3.5"
-// or before the rest of "...".
 const SENTENCE_END = /[.!?…]+["')”’]*\s/;
 
-// The coach puts every word the member of a practice conversation says between these marks
-// (prompts/coach-on-the-site.md), and those words are spoken in the member's own voice. So the
-// trainee hears who is speaking, and no name or cue is said.
 const MEMBER_MARK = /<(\/?)member>/i;
 
-// Speaks words as they arrive. `add` takes the next words of a reply, and each sentence is spoken
-// as soon as it is whole; `end` says there are no more; `done` resolves when the last has been
-// spoken, or when the coach is cut short.
 function speaker() {
   let resolve;
   const done = new Promise((r) => (resolve = r));
   const parts = [];
-  // `raw` is what has arrived and not yet been read for the member's marks; `buffer`, the words of
-  // the present voice whose sentence is not yet whole.
   let raw = "", buffer = "", member = false, ended = false, idle = true, started = false;
   const voice = pickVoice();
-  // With only one voice, the member's is the coach's pitched lower.
   const memberVoice = pickVoice(voice) || voice;
   speechSynthesis.cancel();
-  // The coach is told to say a reference in words (prompts/coach-on-the-site.md, rule 10), and
-  // sometimes writes it for the eye all the same: "(John 4:22)", "Matthew 27:57-60". A voice reads
-  // that as a time, or reads the marks. So after a book's name (a word with a capital), "4:22" is said
-  // "4, verse 22" and "27:57-60" is said "27, verses 57 to 60", and brackets are dropped. A
-  // sentence is whole by now, so a reference that arrived in two pieces is still found.
   const said = (sentence) => sentence
     .replace(/([A-Z][a-z]+\.?\s)(\d{1,3}):(\d{1,3})\s?[–—-]\s?(\d{1,3})(?!\d)/g, "$1$2, verses $3 to $4")
     .replace(/([A-Z][a-z]+\.?\s)(\d{1,3}):(\d{1,3})(?!\d)/g, "$1$2, verse $3")
@@ -660,10 +593,7 @@ function speaker() {
     const clean = said(sentence).replace(/\s+/g, " ").trim();
     if (clean) parts.push(...pieces(clean).map((text) => ({ text, member })));
   };
-  // Nothing is shown, so anything that is only for the eye is dropped before it is spoken.
   const forTheEar = (text) => text.replace(/[*_#`<>\[\]]/g, "");
-  // Read what has arrived: a mark ends the words before it, whole or not, and changes the voice.
-  // A mark still arriving ("</mem") is held back until the rest of it comes.
   const sentences = (whole) => {
     for (let end; (end = SENTENCE_END.exec(buffer)); ) {
       queue(buffer.slice(0, end.index + end[0].length));
@@ -685,9 +615,7 @@ function speaker() {
     sentences(last);
   };
 
-  // The pieces are spoken one after another, each started when the last has ended, so that
-  // one lost piece can't silence the rest. The piece being spoken is held here, because a
-  // browser may throw away an utterance nothing refers to, and its end is then never heard.
+  // A browser may throw away an utterance nothing refers to, and its end is then never heard.
   let next = 0, current = null, timer = 0, finished = false;
   const finish = () => {
     if (finished) return;
@@ -700,12 +628,10 @@ function speaker() {
   const speakNext = () => {
     clearTimeout(timer);
     if (finished) return;
-    // Nothing left to say: the reply is over, or its next sentence has not arrived yet.
     if (next >= parts.length) return ended ? finish() : void (idle = true);
     idle = false;
     if (!started) { started = true; setMode("speaking"); }
     const { text: part, member: his } = parts[next++];
-    // The reply's last piece is beginning: the coach will soon listen (see openAhead).
     if (ended && next === parts.length) openAhead();
     const u = (current = new SpeechSynthesisUtterance(part));
     const v = his ? memberVoice : voice;
@@ -722,16 +648,11 @@ function speaker() {
       if (e.name && e.name !== "word") return;
       wordsReported = true;
       lastWord = performance.now();
-      // A longer word is a bigger push.
       wordPush = Math.min(1, 0.55 + 0.06 * (e.charLength || 5));
     };
-    // Only the piece now being spoken may move the coach on.
     u.onend = () => { if (current === u) speakNext(); };
-    // A phone stops the voice when its screen goes off or the page is left. Then the piece
-    // that was cut is said again once the page is back, instead of being skipped.
+    // A phone stops the voice when its screen goes off or the page is left.
     u.onerror = () => { if (current === u) (document.hidden ? retryWhenShown : speakNext)(); };
-    // If a browser stops without saying so, the coach doesn't wait for ever: after twice the
-    // time the piece should take, and some grace for a voice that is slow to start, go on.
     timer = setTimeout(() => {
       if (current !== u) return;
       current = null;
@@ -769,7 +690,6 @@ function speaker() {
   };
 }
 
-// Speak a text that is already whole.
 function say(text) {
   setMode("speaking");
   const voice = speaker();
@@ -778,14 +698,8 @@ function say(text) {
   return voice.done;
 }
 
-/* ---------- listening ---------- */
-// The page hears the trainee itself. A voice detector in the page (EARS) marks where his speech
-// starts and stops; each piece he says, up to a pause, is sent to the site as sound, where one model
-// writes down his words and another judges from his voice whether he has finished (src/listen.ts).
-// He has finished when that model says so, or when he has stayed quiet for MORE_MS, whichever
-// comes first. So a breath mid-answer does not send half of it, and a plain ending is not waited on.
-const PAUSE_MS = 600;     // a pause this long ends a piece
-const MORE_MS = 2000;     // quiet this long after his last word, he has finished whatever the model says
+const PAUSE_MS = 600;
+const MORE_MS = 2000;
 const EARS = {
   model: "v5",
   startOnLoad: false,
@@ -795,10 +709,8 @@ const EARS = {
   baseAssetPath: "https://cdn.jsdelivr.net/npm/@ricky0123/vad-web@0.0.31/dist/",
   onnxWASMBasePath: "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/",
 };
-let ears = null;                        // the voice detector, made at the first listen and kept
-let onSpeech = null, onPiece = null;    // set while the coach listens
-// How long he waits for the coach: from the end of his last words to the coach's first sound.
-// Measured here, where both are heard, and sent with the next turn for the site's log.
+let ears = null;
+let onSpeech = null, onPiece = null;
 let lastPieceEnd = null, waitFrom = null, lastWait = null;
 const takeWait = () => { const w = lastWait; lastWait = null; return w; };
 
@@ -807,7 +719,6 @@ function openEars() {
     ...EARS,
     onSpeechStart: () => { if (onSpeech) onSpeech(); },
     onSpeechEnd: (sound) => { if (onPiece) onPiece(sound); },
-    // How loud he is, for the bars while he speaks.
     onFrameProcessed: (_, frame) => {
       if (!frame || !frame.length) return;
       let sum = 0;
@@ -815,12 +726,10 @@ function openEars() {
       micLevel = Math.max(micLevel, Math.sqrt(sum / frame.length));
     },
   });
-  // A detector that could not be made (the microphone refused, say) is tried afresh next time.
   ears.catch(() => { ears = null; });
   return ears;
 }
 
-// Send one piece of his voice to be heard: 16-bit sound at 16 kHz. Gives { text, complete }.
 async function hearPiece(sound) {
   const pcm = new Int16Array(sound.length);
   for (let i = 0; i < sound.length; i++) pcm[i] = Math.max(-1, Math.min(1, sound[i])) * 32767;
@@ -831,7 +740,6 @@ async function hearPiece(sound) {
   });
   const data = await res.json().catch(() => ({}));
   if (res.ok) return data;
-  // Why the site would not hear him: signed out, or the same reasons it refuses a turn.
   throw Object.assign(new Error("refused"), { reason: res.status === 401 ? "signed-out" : data.reason || "unheard" });
 }
 
@@ -847,7 +755,6 @@ function listen() {
     };
     const done = (words) => { if (!over) { stop(); resolve(words); } };
     const fail = (error) => { if (!over) { stop(); reject(error); } };
-    // While listening is paused, the coach waits for the trainee to resume it; what was half heard is dropped.
     const paused = () => {
       stop();
       setMode("waiting");
@@ -858,9 +765,7 @@ function listen() {
     setMode("listening");
     stopListening = (pause, words = null) => (pause ? paused() : done(words));
 
-    // He is speaking, or speaking again: whatever was waited for, wait for him.
     onSpeech = () => { speaking = true; clearTimeout(wait); };
-    // He has paused. The pieces are heard one at a time, in the order he said them.
     onPiece = (sound) => {
       speaking = false;
       unheard++;
@@ -872,8 +777,6 @@ function listen() {
         unheard--;
         if (over) return;
         if (piece.text) pieces.push(piece.text);
-        // A noise with no words in it is not an answer. Nor is the start of one he is still giving,
-        // or one with a later piece already said and not yet heard.
         if (!pieces.length || speaking || unheard) return;
         if (piece.text && piece.complete) return done(pieces.join(" "));
         clearTimeout(wait);
@@ -888,18 +791,9 @@ function listen() {
   });
 }
 
-/* ---------- streamed hearing (HEARING = "flux") ---------- */
-// The other way the site can hear him, chosen by the site's HEARING setting and learned at sign-in.
-// His voice is streamed to the site while the coach listens, and the site's speech model writes his
-// words down as he says them and says when he has finished, from his words as well as his pauses.
-// So nothing is left to hear when he stops. The page only captures his voice and passes it on, as
-// 16-bit audio at 16 kHz, in pieces of 80 ms. Brought back from #97.
 let hearingMode = "whisper";
 const RATE = 16000;
-// Streamed audio is paid for by the minute, silence included. If he says nothing for this long, the
-// page stops listening and waits for a tap, as when he pauses.
 const QUIET_MS = 60000;
-// A piece of audio this loud or louder holds his voice; for timing the wait only (see waitFrom).
 const VOICED = 0.02;
 
 const CAPTURE = `
@@ -927,8 +821,6 @@ class Capture extends AudioWorkletProcessor {
 registerProcessor("capture", Capture);`;
 
 let streamAudio = null, streamMic = null, streaming = null;
-// The microphone is opened at the first listen, and stays open while he trains; only what is said
-// while the coach listens is sent.
 function openStreamMic() {
   if (!streamAudio) streamAudio = new AudioContext();
   streamAudio.resume().catch(() => {});
@@ -950,7 +842,6 @@ function openStreamMic() {
   streamMic.catch(() => { streamMic = null; });
   return streamMic;
 }
-// When training ends the microphone is let go, so the browser shows it is no longer in use.
 function closeStreamMic() {
   const was = streamMic;
   streamMic = null;
@@ -958,8 +849,6 @@ function closeStreamMic() {
   if (streamAudio) { streamAudio.close().catch(() => {}); streamAudio = null; }
 }
 
-// Opens a socket to the site for one answer, saying who he is as soon as it opens. Audio sent
-// before then is kept and sent after, up to ten seconds of it.
 function streamSocket() {
   const ws = new WebSocket((location.protocol === "https:" ? "wss://" : "ws://") + location.host + "/api/listen-stream");
   ws.binaryType = "arraybuffer";
@@ -977,18 +866,13 @@ function streamSocket() {
   };
 }
 
-// Connecting to the speech model usually takes under a second but sometimes three or more, and a
-// short answer then waits for it. So the socket is opened ahead, as the coach begins his last
-// sentence, and handed to the listener when he stops. The model closes a connection that hears
-// nothing for about five seconds (tested Dec 1, 2026), so if the coach is still speaking after
-// AHEAD_QUIET_MS, silence is sent to keep it open; silence is billed like speech, so not sooner.
-// An opened socket nobody takes within AHEAD_MS is closed.
+// The speech model closes a connection that hears nothing for about five seconds (tested Dec 1, 2026).
 const AHEAD_QUIET_MS = 3000, AHEAD_MS = 30000;
 let ahead = null;
 function openAhead() {
   if (hearingMode !== "flux" || ahead || !micOn || !token) return;
   const socket = streamSocket();
-  const heard = [];   // what the site says before the listener takes the socket
+  const heard = [];
   socket.ws.onmessage = (e) => heard.push(e);
   socket.ws.onclose = () => { if (ahead && ahead.socket === socket) dropAhead(); };
   const silence = () => socket.send(new Int16Array(RATE * 0.08).buffer);
@@ -1004,7 +888,6 @@ function dropAhead() {
   was.stopTimers();
   try { was.socket.ws.close(); } catch {}
 }
-// The socket opened ahead, if it is still usable, with what the site said on it so far.
 function takeAhead() {
   const was = ahead;
   ahead = null;
@@ -1016,7 +899,6 @@ function takeAhead() {
   return null;
 }
 
-// His next answer, as the site heard it from the stream; null when the training stopped first.
 function listenStreamed() {
   return new Promise((resolve, reject) => {
     let over = false, ws = null, quiet = 0;
@@ -1028,7 +910,6 @@ function listenStreamed() {
     };
     const done = (words) => { if (!over) { stop(); resolve(words); } };
     const fail = (error) => { if (!over) { stop(); reject(error); } };
-    // While listening is paused, the coach waits for the trainee to resume it; what was half heard is dropped.
     const paused = () => {
       stop();
       setMode("waiting");
@@ -1049,7 +930,6 @@ function listenStreamed() {
       if (m.type === "speech") clearTimeout(quiet);
       if (m.type === "heard") done(m.text);
       if (m.type === "quiet") { if (!over) paused(); }
-      // The site would not listen: the same reasons, and the same words, as when it will not answer.
       if (m.type === "refused") fail(Object.assign(new Error(m.error || "refused"), { reason: m.reason }));
       if (m.type === "lost") fail(Object.assign(new Error("unheard"), { reason: "unheard" }));
     };
@@ -1059,8 +939,6 @@ function listenStreamed() {
   });
 }
 
-// Mute the microphone, or unmute it: the live site's "pause listening". Muted, the page stops listening
-// at once, anything half heard is dropped, and the coach waits.
 function setMic(on) {
   micOn = on;
   if (on && streamAudio) streamAudio.resume().catch(() => {});
@@ -1072,11 +950,8 @@ function setMic(on) {
   }
 }
 
-/* ---------- names ---------- */
-// The ids are the site's (src/card.ts); the names are what the page shows. Groups keep the site's order.
 const GROUPS = [["islam", "Islam"], ["jehovahs-witnesses", "Jehovah's Witnesses"], ["jewish-people", "Judaism"], ["atheism", "Atheism"], ["icon-veneration", "Icon veneration"]];
 const NAME = Object.fromEntries(GROUPS);
-// Who the coach plays, as the trainee's first message names them.
 const MEMBERS_OF = { islam: "Muslims", "jehovahs-witnesses": "Jehovah's Witnesses", "jewish-people": "Jewish people", atheism: "atheists", "icon-veneration": "people who venerate icons" };
 const STAGES = [["foundation", "Foundation"], ["know_them", "Know them"], ["method", "The method"], ["their_answers", "Their answers"], ["turn_to_christ", "Turn to Christ"]];
 const STAGE_NAME = Object.fromEntries(STAGES);
@@ -1085,7 +960,6 @@ const TACTIC_NAME = {
   questions_that_make_the_point: "Questions that make the point", turnabout: "Turnabout", finding_the_flaws: "Finding the flaws", experts_and_facts: "Experts and facts",
 };
 const TACTIC_IDS = Object.keys(TACTIC_NAME);
-// Jehovah's Witnesses' training plan counts facts under finding the flaws.
 const tacticsFor = (g) => (g === "jehovahs-witnesses" ? TACTIC_IDS.filter((t) => t !== "experts_and_facts") : TACTIC_IDS);
 const LESSON_NAME = {
   scripture_on_error: "Their error, from Scripture", carry_yourself: "How to carry yourself", background: "Who they are", beliefs: "What they believe",
@@ -1097,7 +971,6 @@ const desktop = matchMedia("(min-width: 1024px)");
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const icon = (name, cls = "") => `<svg class="icon ${cls}" aria-hidden="true"><use href="#i-${name}"/></svg>`;
-// "The rescues" inside a sentence: "working on the rescues".
 const inSentence = (name) => (name.startsWith("The ") ? "the " + name.slice(4) : name.charAt(0).toLowerCase() + name.slice(1));
 const drillName = (d) => d === "full_conversation" ? "Full conversation" : d === "bridge" ? "Crossing to Christ"
   : TACTIC_NAME[d] ? TACTIC_NAME[d].replace(/^The /, "").replace(/^./, (c) => c.toUpperCase()) + " drill" : "";
@@ -1109,46 +982,40 @@ const auth = () => ({ authorization: "Bearer " + token });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const announce = (text) => { $("announce").textContent = ""; setTimeout(() => ($("announce").textContent = text), 50); };
 
-/* ---------- what the page knows ---------- */
 const ui = {
-  cards: null,        // GET /api/cards: each group's newest fields, when it was saved and last trained
+  cards: null,
   cardsFailed: false,
-  status: null,       // GET /api/status: the allowance, the pause switch, how the site hears
-  why: null,          // why the last training stopped: { reason, title, text, shut }
-  filter: "all",      // the tactic board's filter
-  micHelp: false,     // whether the microphone's steps are shown
-  special: null,      // "saving" while the scores are on their way
-  typed: "",          // what he has typed to confirm a reset
-  asked: false,       // he pressed Reset before the word matched
-  resetError: "",     // why a reset did not go through
-  reset: null,        // the group he has just reset, until he moves on
+  status: null,
+  why: null,
+  filter: "all",
+  micHelp: false,
+  special: null,
+  typed: "",
+  asked: false,
+  resetError: "",
+  reset: null,
 };
-let training = false;  // the live screen is up
+let training = false;
 let scoresRun = 0;
 
-const info = (g) => (ui.cards ? ui.cards[g] ?? null : undefined);   // undefined while loading
+const info = (g) => (ui.cards ? ui.cards[g] ?? null : undefined);
 const fieldsOf = (g) => info(g)?.fields ?? null;
-// Active: the group whose card was saved last.
 function activeGroup() {
   let best = null;
   for (const [g] of GROUPS) { const i = info(g); if (i && i.saved_at && (!best || i.saved_at > info(best).saved_at)) best = g; }
   return best;
 }
-// "Stopped part-way": he trained in the group after its card was last saved.
 const stoppedPartWay = (g) => { const i = info(g); return Boolean(i && i.last_turn_at && i.saved_at && i.last_turn_at > i.saved_at); };
-// Continue by voice: the group of the last session used on this device, else the Active group.
 function continueGroup() {
   const kept = Object.entries(keptSessions()).filter(([g, s]) => NAME[g] && s && s.at).sort((a, b) => b[1].at - a[1].at);
   return kept[0]?.[0] || activeGroup();
 }
-// The group shown beside the list on a wide screen, remembered on the device.
 function selectedGroup() {
   const kept = store.getItem("selected-group");
   return NAME[kept] ? kept : activeGroup() || GROUPS[0][0];
 }
 const selectGroup = (g) => store.setItem("selected-group", g);
 
-/* ---------- loading ---------- */
 async function loadCards(quiet = false) {
   const res = await fetch("/api/cards", { headers: auth() }).catch(() => null);
   if (res && res.status === 401) return askForToken(REVOKED);
@@ -1168,7 +1035,6 @@ async function loadStatus() {
   render();
 }
 
-// How much of his allowance is left: the smaller of today's and this month's. None for the owner.
 function allowance() {
   const d = ui.status;
   if (!d || d.allowance === false || !d.spent_usd || !d.limits_usd) return null;
@@ -1178,7 +1044,6 @@ function allowance() {
 }
 const allowText = (a) => `${a.label} · ${a.fraction <= 0 ? "used up" : Math.round(a.fraction * 100) + "% left"}`;
 
-// Found shut before he even tries: an allowance or the site's budget is used up, or training is paused.
 function shutByStatus() {
   const d = ui.status;
   if (!d) return null;
@@ -1193,13 +1058,8 @@ function shutByStatus() {
 }
 const shutReason = () => (ui.why && ui.why.shut ? ui.why.reason : shutByStatus());
 
-/* ---------- when training stops ---------- */
-// Training goes on until the trainee ends it, or the site stops it. Whatever stopped it is shown at
-// the top of the home screen. When it is shut until a set time his progress stays open, and only the
-// start buttons lock, saying when they open.
 const nextDay = () => { const n = new Date(); return new Date(Date.UTC(n.getUTCFullYear(), n.getUTCMonth(), n.getUTCDate() + 1)); };
 const nextMonth = () => { const n = new Date(); return new Date(Date.UTC(n.getUTCFullYear(), n.getUTCMonth() + 1, 1)); };
-// The allowances renew at midnight UTC, which is shown in the trainee's own time.
 const at = (d) => d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
 const on = (d) => d.toLocaleDateString([], { month: "long", day: "numeric" }) + " at " + at(d);
 const goOn = () => (desktop.matches ? "press Start voice session" : "tap Continue by voice");
@@ -1223,7 +1083,6 @@ function whyFor(reason, said) {
   if (STOPS[reason]) { const [title, text, shut] = STOPS[reason](); return { reason, title, text, shut }; }
   return { reason: "other", title: "Training stopped", text: said || `To go on, ${goOn()}.`, shut: false };
 }
-// What a locked start button says after its name: when it opens.
 function opensWhen(reason) {
   if (reason === "paused") return "training is paused";
   if (/month/.test(reason)) return "opens " + nextMonth().toLocaleDateString([], { month: "long", day: "numeric" });
@@ -1235,7 +1094,6 @@ function startButton(g, label, id = "start") {
   return `<button id="${id}" class="btn primary wide" type="button" data-act="start" data-group="${g}">${icon("mic")}<span>${esc(label)}</span></button>`;
 }
 
-/* ---------- pieces of the progress screens ---------- */
 const stageIndex = (f) => Math.max(0, STAGES.findIndex(([id]) => id === f?.stage));
 function stageBar(f) {
   const cur = stageIndex(f);
@@ -1254,7 +1112,6 @@ function tacticStatus(t) {
   return { text: `Drilling · ${passText(t)}`, chip: "current" };
 }
 const tacticOf = (f, id) => (f?.tactics || []).find((t) => t.id === id);
-// The current lesson's line on Home: its name, "first pass of two" when it has one of two passes.
 function lessonState(g, f, id) {
   const e = (f.lessons || []).find((l) => l.id === id);
   if (e && e.passes_in_row >= e.passes_needed) return "Done";
@@ -1276,7 +1133,6 @@ function groupLine(g) {
   const hard = f.hard_tactics?.[0];
   return hard && TACTIC_NAME[hard] ? `${stage} · working on ${inSentence(TACTIC_NAME[hard])}` : stage;
 }
-// Which path a group opens: no card, a beginner stopped in a lesson, or the path in progress.
 function pathKind(g) {
   const i = info(g), f = i?.fields;
   if (!i || !i.saved_at) return "new";
@@ -1286,8 +1142,6 @@ function pathKind(g) {
 }
 const START_LABEL = { new: "Start", old: "Start voice session", beginner: "Pick up where you left off", path: "Start voice session" };
 
-// The tactic rows of the current stage: the cleared (folded after three), the hard one he drills,
-// any being drilled, then the first not yet taught, then a way to all of them.
 function methodRows(g, f) {
   const order = tacticsFor(g);
   const all = order.map((id) => tacticOf(f, id) || { id, status: "not_taught" });
@@ -1331,7 +1185,6 @@ function stageRows(g, f, stage) {
   }).join("");
 }
 
-// The five stages, as a path down the screen (M1, M9, M10).
 function stagePath(g, f) {
   const cur = f ? stageIndex(f) : -1;
   const allCleared = f && tacticsFor(g).every((id) => tacticOf(f, id)?.status === "cleared");
@@ -1348,7 +1201,6 @@ function stagePath(g, f) {
   }).join("")}</ol>`;
 }
 
-// What comes next, under the path.
 function nextCard(g) {
   const kind = pathKind(g), f = fieldsOf(g);
   if (kind === "new") return `<div class="next"><b>Your first session</b>The coach asks where you start, then teaches or practises from there.</div>`;
@@ -1362,7 +1214,6 @@ function nextCard(g) {
   return `<div class="next"><b>Next session</b>${esc(f.next || DASH)}${review}</div>`;
 }
 
-/* ---------- Home (M5, M11) and, on a wide screen, the chosen group beside it (D1) ---------- */
 function groupItem(g) {
   const i = info(g), f = i?.fields;
   const current = desktop.matches && g === selectedGroup() ? ' aria-current="true"' : "";
@@ -1409,7 +1260,6 @@ function renderHome() {
   $("groups").innerHTML = failed + GROUPS.map(([g]) => groupItem(g)).join("");
   $("choose-title").textContent = desktop.matches ? "Your groups" : "Choose a group to start";
   showSide(store.getItem("groups-closed") !== "1");
-  // The card at the foot (phone and tablet): what's next, and the way to carry on.
   const shut = shutReason();
   const g = continueGroup();
   const firstVisit = ui.cards && !GROUPS.some(([id]) => info(id)?.saved_at) && !g;
@@ -1426,7 +1276,6 @@ function renderHome() {
   $("detail").innerHTML = desktop.matches ? renderDetail(selectedGroup()) : "";
 }
 
-// On a wide screen the groups' sidebar can be closed; the device remembers it.
 function showSide(open, focus = false) {
   const closed = desktop.matches && !open;
   $("choose").classList.toggle("side-closed", closed);
@@ -1438,7 +1287,6 @@ function showSide(open, focus = false) {
 for (const [id, open] of [["groups-close", false], ["groups-open", true]])
   $(id).addEventListener("click", () => { store.setItem("groups-closed", open ? "0" : "1"); showSide(open, true); });
 
-// The chosen group, beside the list on a wide screen (D1).
 function renderDetail(g) {
   const f = fieldsOf(g), kind = pathKind(g);
   const cur = f ? stageIndex(f) : -1;
@@ -1489,7 +1337,6 @@ function milestoneSummary(g, f) {
   </section>`;
 }
 
-/* ---------- Your path (M1, M9, M10) ---------- */
 function renderPath(g) {
   const f = fieldsOf(g), kind = pathKind(g);
   const stageLine = f ? `Stage ${stageIndex(f) + 1} of 5 · ${STAGE_NAME[f.stage]}` : info(g) === undefined ? DASH : kind === "old" ? "Started" : "Not started";
@@ -1506,7 +1353,6 @@ function renderPath(g) {
   </div>`;
 }
 
-/* ---------- Tactic board (M2) ---------- */
 function renderTactics(g) {
   const f = fieldsOf(g);
   const order = tacticsFor(g);
@@ -1533,7 +1379,6 @@ function renderTactics(g) {
   </div>`;
 }
 
-/* ---------- Milestones (M3) ---------- */
 function renderMilestones(g) {
   const f = fieldsOf(g);
   if (!f) return `<div class="column"><a class="back" href="#path/${g}">${icon("back")}Your path</a><h1 tabindex="-1">From trainee to trainer</h1><div class="banner">${icon("info")}<div>Your progress appears after your next round.</div></div></div>`;
@@ -1568,7 +1413,6 @@ function renderMilestones(g) {
   </div>`;
 }
 
-/* ---------- After the round (M4, D4) and the scores on their way (M17) ---------- */
 const dayLabel = (ymd) => (ymd === todayYmd() ? "today" : shortDate(localDay(ymd)));
 const scoreText = (n) => (Number.isInteger(n) ? String(n) : (Math.round(n * 10) / 10).toFixed(1));
 function renderRound(g) {
@@ -1608,17 +1452,11 @@ function renderSaving(g) {
   </div>`;
 }
 
-/* ---------- starting a group again ---------- */
-// A link under a group's path opens a screen that asks him to type RESET, so progress is never erased
-// by a stray tap. The site then forgets the group (DELETE /api/cards/<group>): its cards and its
-// sessions. He lands on the group's path, now not started, with a notice. His other groups stay as they are.
 const RESET_WORD = "RESET";
-// Offered only where the site holds something for the group.
 const resetLink = (g) => (info(g) ? `<a class="reset-link" href="#reset/${g}">${icon("reset", "s16")}Reset this group's progress</a>` : "");
 const resetDone = (g) => (ui.reset === g ? `<div class="banner">${icon("check")}<div><b>Progress reset</b>This group is back at the start. Your other groups have not changed.</div></div>` : "");
 function typedWord() {
   const clean = ui.typed.trim().toUpperCase();
-  // Wrong as soon as it can no longer become the word, or when he presses Reset without it.
   return { match: clean === RESET_WORD, wrong: clean !== RESET_WORD && (ui.asked || (clean.length > 0 && !RESET_WORD.startsWith(clean))) };
 }
 function renderReset(g) {
@@ -1646,7 +1484,6 @@ function renderReset(g) {
     </div>
   </div>`;
 }
-// The screen as it stands with what he has typed: what it says under the box, and whether Reset is open.
 function showTyped() {
   const input = $("confirm-word"), button = $("do-reset"), status = $("confirm-status");
   if (!input || !button || !status) return;
@@ -1661,7 +1498,6 @@ function showTyped() {
   if (resetting) button.setAttribute("aria-busy", "true"); else button.removeAttribute("aria-busy");
 }
 function showReset(g, focus) {
-  // Drawn again while he types (his progress or allowance arrived): the box keeps the caret.
   const typing = !focus && document.activeElement?.id === "confirm-word";
   showPage(renderReset(g), focus);
   showTyped();
@@ -1681,22 +1517,18 @@ async function resetGroup(g) {
     ui.resetError = res ? "The reset didn't go through. Wait a moment, then try again." : "The site could not be reached. Check your connection, then try again.";
     return showTyped();
   }
-  // The group is forgotten here as on the site: the session kept on this device, and its card.
   dropSession(g);
   if (ui.cards) ui.cards[g] = null;
   ui.reset = g;
   announce("Progress reset. This group is back at the start.");
-  // The path takes this screen's place, so Back never returns to a reset already done.
   if (location.hash === `#reset/${g}`) location.replace(`#path/${g}`);
   else render();
   loadCards();
 }
 
-/* ---------- moving between screens ---------- */
 const VIEWS = ["cannot-view", "signin-view", "choose", "page", "live"];
 function showView(id) {
   for (const v of VIEWS) $(v).hidden = v !== id;
-  // The site round and the page tests look for the home screen by this class.
   $("choose").classList.toggle("gone", id !== "choose");
 }
 function showPage(html, focus) {
@@ -1715,7 +1547,6 @@ function render(focus = false) {
   if (name === "milestones" && g) return showPage(renderMilestones(g), focus);
   if (name === "round" && g) return showPage(renderRound(g), focus);
   if (name === "reset" && g) {
-    // Nothing to reset (never begun, or reset already): the group's path takes this screen's place.
     if (ui.cards && !info(g)) return void location.replace(`#path/${g}`);
     return showReset(g, focus);
   }
@@ -1723,7 +1554,6 @@ function render(focus = false) {
   showView("choose");
   if (focus) scrollTo(0, 0);
 }
-// Go to a screen; the same screen again is drawn afresh.
 function go(hash) {
   if (location.hash === hash) render(true);
   else location.hash = hash;
@@ -1731,19 +1561,17 @@ function go(hash) {
 const goHome = (g) => go(desktop.matches && g ? `#path/${g}` : "#home");
 addEventListener("hashchange", () => {
   ui.special = null; scoresRun++;
-  // What he typed to confirm a reset, and the notice of one done, last only until he moves on.
   ui.typed = ""; ui.asked = false; ui.resetError = "";
   if (ui.reset && location.hash !== `#path/${ui.reset}`) ui.reset = null;
   render(true);
 });
 desktop.addEventListener("change", () => (training ? renderLive() : render()));
 
-/* ---------- the live screen ---------- */
 const live = { group: "", drill: null, inRound: false, roundEnded: false, coached: false, member: "", scene: "", pending: null, floor: null,
   lastReply: "", announced: "", centre: null, before: "null", left: null, sheetPushed: false };
-let forced = null;      // what he said by a button instead of by voice ("Time out.")
-let againAsked = false; // Again was pressed while the coach spoke: say his last reply once it is whole
-const AGAIN = {};       // stands for "say that again" in place of his words
+let forced = null;
+let againAsked = false;
+const AGAIN = {};
 
 function enterLive(g) {
   Object.assign(live, { group: g, drill: null, inRound: false, roundEnded: false, coached: false, member: "", scene: "", pending: null, floor: null,
@@ -1758,7 +1586,6 @@ function enterLive(g) {
   renderLive();
 }
 
-// What the live screen shows, from who has the floor (section 4).
 function liveState() {
   if (mode === "waiting") return live.inRound ? "muted" : "muted-no-round";
   if (mode === "listening") return live.inRound ? "turn" : "turn-no-round";
@@ -1794,7 +1621,6 @@ function renderLive() {
   $("live-head").textContent = head;
   $("live-sub").textContent = sub || "";
   $("panel-state").textContent = head;
-  // The chips name who is in the round, only while a member is in it.
   const chips = live.inRound && !["lesson", "coaching"].includes(st);
   $("chips").hidden = !chips;
   $("chip-member").textContent = st === "timeout" ? `${name} · paused` : `${name} · member`;
@@ -1802,14 +1628,11 @@ function renderLive() {
   $("chip-coach").classList.toggle("on", st === "timeout");
   $("back-to-member").hidden = st !== "timeout";
   $("back-to-member").textContent = `Back to ${live.member || "the member"}`;
-  // Mute: its name and its label switch together; the headline states the condition.
   const muted = !micOn;
   $("mute").setAttribute("aria-label", muted ? "Unmute" : "Mute");
   $("mute-cap").textContent = muted ? "Unmute" : "Mute";
   $("mute").classList.toggle("on", muted);
   $("mute").querySelector("use").setAttribute("href", muted ? "#i-mic-off" : "#i-mic");
-  // One centre button: Time out while a round runs, Again while the coach has the floor. Its label and
-  // action change, so focus is never lost; it is kept, inert, rather than removed while it has focus.
   let kind = ["member", "turn", "muted"].includes(st) && live.inRound ? "timeout" : COACH_STATES.includes(st) ? "again" : null;
   const centre = $("centre"), focused = document.activeElement === centre;
   if (!kind && focused) kind = live.centre;
@@ -1821,14 +1644,12 @@ function renderLive() {
     $("centre-cap").textContent = kind === "timeout" ? "Or say “time out”" : "Hear that again";
     centre.setAttribute("aria-disabled", String(st === "thinking" || (kind === "again" && !live.lastReply)));
   }
-  // Only these are announced, so nothing talks over the voices.
   const said = st === "turn" || st === "turn-no-round" ? "Your turn: speak now" : st.startsWith("muted") ? head : COACH_STATES.includes(st) ? "Coach is speaking" : "";
   if (said && said !== live.announced) announce(said);
   live.announced = said;
   if (!$("panel").hidden) renderPanel();
 }
 
-// The member's name and scene, from the coach's setup: he brings her in with "Here's" and her name.
 function setupOf(before) {
   const text = before.replace(/<\/?member>/gi, "");
   const found = [...text.matchAll(/Here(?:'|’)s ([A-Z][\p{L}'’-]+)/gu)].pop();
@@ -1837,7 +1658,6 @@ function setupOf(before) {
   const first = ((para.match(/[^.!?…]+[.!?…]+/) || [""])[0]).replace(/[*_#`]/g, "").trim();
   return { name: found[1], scene: first.length <= 120 ? first : "" };
 }
-// As each piece of a reply begins: who has the floor. The member's first words begin the round.
 onVoice = (his) => {
   live.floor = his ? "member" : "coach";
   if (his && !live.inRound) {
@@ -1849,14 +1669,12 @@ onVoice = (his) => {
 
 function setMode(next) {
   mode = next;
-  // When training ends the screen may sleep again.
   if (next === "idle" && wakeLock) { wakeLock.release().catch(() => {}); wakeLock = null; }
   if (next === "idle") { whenMicOn = null; pausedAnswer = null; micOn = true; dropAhead(); closeStreamMic(); }
   if (next !== "speaking") live.floor = null;
   renderLive();
 }
 
-// Shown while training, once little of his allowance is left (S19).
 function showLow(fraction) {
   live.left = fraction;
   const low = typeof fraction === "number" && fraction > 0 && fraction < 0.2;
@@ -1864,14 +1682,11 @@ function showLow(fraction) {
   if (low) $("low").textContent = `${allowance()?.label || "Today's allowance"}: ${Math.round(fraction * 100)}% left`;
 }
 
-/* ---------- the live buttons ---------- */
-// Time out: stops whoever is speaking and sends "time out" as his turn.
 function timeOut() {
   if (mode === "speaking") { forced = "Time out."; if (stopSpeaking) stopSpeaking(); }
   else if (mode === "listening" && stopListening) stopListening(false, "Time out.");
   else if (mode === "waiting" && pausedAnswer) pausedAnswer("Time out.");
 }
-// Again: the coach's last reply, said again from memory, with no new call.
 function sayAgain() {
   if (!live.lastReply && mode !== "speaking") return;
   if (mode === "speaking") { againAsked = true; if (stopSpeaking) stopSpeaking(); }
@@ -1883,14 +1698,12 @@ $("centre").addEventListener("click", () => {
   (live.centre === "timeout" ? timeOut : sayAgain)();
 });
 $("mute").addEventListener("click", () => { setMic(!micOn); renderLive(); });
-// Back to the member: the coach's words stop, and the page listens for his next turn, sending nothing.
 $("back-to-member").addEventListener("click", () => { if (mode === "speaking" && stopSpeaking) stopSpeaking(); });
 $("end").addEventListener("click", () => {
   const coached = live.coached || liveState() === "coaching";
   finish("ended", undefined, { coached });
 });
 
-/* ---------- the progress panel (M7, D2) ---------- */
 function renderPanel() {
   const g = live.group, f = fieldsOf(g);
   if (!f) {
@@ -1934,12 +1747,10 @@ $("panel-bar").addEventListener("click", () => closePanel());
 $("panel-back").addEventListener("click", () => closePanel());
 $("panel").addEventListener("keydown", (e) => { if (e.key === "Escape") closePanel(); });
 addEventListener("popstate", () => { if (live.sheetPushed) closePanel(true); });
-// A swipe down on the sheet closes it, when it is scrolled to its top.
 let swipeFrom = null;
 $("panel-sheet").addEventListener("touchstart", (e) => { swipeFrom = $("panel-sheet").scrollTop <= 0 ? e.touches[0].clientY : null; }, { passive: true });
 $("panel-sheet").addEventListener("touchend", (e) => { if (swipeFrom !== null && e.changedTouches[0].clientY - swipeFrom > 80) closePanel(); swipeFrom = null; });
 
-/* ---------- the conversation ---------- */
 async function send(text, resume = null) {
   setMode("thinking");
   let res;
@@ -1955,8 +1766,6 @@ async function send(text, resume = null) {
   } catch {
     return { say: "I couldn't reach the site. Check your connection.", stop: false };
   }
-  // A turn refused before it began comes back whole, as JSON. A turn that began comes as a stream
-  // of events: the reply's words as they are written, then one that ends it.
   const streamed = (res.headers.get("content-type") || "").startsWith("text/event-stream");
   const data = streamed ? await hear(res) : await res.json().catch(() => ({}));
   const status = streamed ? data.status : res.status;
@@ -1971,17 +1780,12 @@ async function send(text, resume = null) {
   if ("allowance_left" in data) showLow(data.allowance_left);
   if (data.card_saved) loadCards(true).then(() => renderLive());
   renderLive();
-  // A streamed reply has been spoken by now.
   return { say: streamed ? "" : data.reply, warn: data.warning, stop: false };
 }
 
-// Speak a streamed reply as it arrives, and give back the event that ended it, once the coach has
-// said it all or been cut short. A stream that breaks off gives { status: 0 }.
 async function hear(res) {
   const voice = speaker();
   let end = null, over = false, whole = "";
-  // Cut short while the reply is still being written, the coach goes back to thinking until it is
-  // whole: the turn has to be saved before the next one is sent.
   voice.done.then(() => { if (!over && mode === "speaking") setMode("thinking"); });
   try {
     const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
@@ -1997,7 +1801,6 @@ async function hear(res) {
         if (body.say) {
           voice.add(body.say);
           whole += body.say;
-          // The round begins at the member's first mark; his name and the scene come from the setup.
           const mark = whole.search(/<member>/i);
           if (mark >= 0 && !live.inRound && !live.pending) live.pending = setupOf(whole.slice(0, mark));
         }
@@ -2013,40 +1816,28 @@ async function hear(res) {
   return end || { status: 0 };
 }
 
-/* ---------- picking up a session that stopped ---------- */
-// A training that stops part-way (End, a microphone error, a reload, an allowance used up) is picked
-// up again from the same session, with no new welcome or recall. Each group's session is kept on this
-// device for this sign-in. The coach is told to carry on from where he left off. A new one starts once
-// the site has cleared it.
 const SESSIONS = "sessions";
-const KEEP_MS = 13 * 86_400_000;   // the site clears a conversation after 14 days unused
+const KEEP_MS = 13 * 86_400_000;
 const keptSessions = () => { try { return JSON.parse(store.getItem(SESSIONS)) || {}; } catch { return {}; } };
 function keepSession(g, id) { store.setItem(SESSIONS, JSON.stringify({ ...keptSessions(), [g]: { id, at: Date.now() } })); }
 function dropSession(g) { const all = keptSessions(); delete all[g]; store.setItem(SESSIONS, JSON.stringify(all)); }
 function keptSession(g) { const s = keptSessions()[g]; return s && s.id && Date.now() - s.at < KEEP_MS ? s : null; }
-// Whether the site still has a kept session, asked before its last words are said again. Only the
-// site's own "not found" or "ended" is taken as no: when the site cannot be reached, the turn after
-// will say so.
 async function stillKept(id) {
   const res = await fetch("/api/session?id=" + encodeURIComponent(id), { headers: auth() }).catch(() => null);
   return !res || (res.status !== 404 && res.status !== 410);
 }
 
-// His next words, or null when the training has stopped. A microphone that fails stops it, with the reason.
 async function nextWords(current, tries = 0) {
   try {
     const text = await (hearingMode === "flux" ? listenStreamed() : listen());
     if (text && text !== AGAIN) waitFrom = lastPieceEnd;
     return current() ? text : null;
   } catch (error) {
-    // The site's hearing failed: no words came back at all, which is not the same as hearing him poorly.
-    // Half an answer is not sent: he is told what failed and asked for it again.
     if (error.reason === "unheard" && tries < 2) {
       await say("The site's hearing failed, so I missed that. Please say it again.");
       return current() ? nextWords(current, tries + 1) : null;
     }
     if (error.reason === "signed-out") { askForToken(REVOKED); return null; }
-    // The site would not hear him, for a reason it also gives when it refuses a turn.
     if (error.reason && STOPS[error.reason]) { await say(STOPS[error.reason]()[0] + "."); finish(error.reason); return null; }
     const blocked = error.message === "not-allowed";
     await say(blocked
@@ -2057,9 +1848,6 @@ async function nextWords(current, tries = 0) {
   }
 }
 
-// The conversation: send what he said, speak the reply, listen, and again. `resume` is a trainee
-// coming back to a session that stopped ("resume"), or asking for the same drill again ("again"):
-// he says nothing first, and the coach is told what to do.
 async function converse(first, mine, resume = null) {
   const current = () => mine === run;
   let text = first;
@@ -2074,7 +1862,6 @@ async function converse(first, mine, resume = null) {
       await say(answer.warn);
       if (!current()) return;
     }
-    // Again, pressed while the reply was still arriving: said once it is whole.
     while (againAsked && current()) { againAsked = false; await say(live.lastReply); }
     if (!current()) return;
     if (forced) { text = forced; forced = null; continue; }
@@ -2085,7 +1872,6 @@ async function converse(first, mine, resume = null) {
   }
 }
 
-/* ---------- starting and stopping ---------- */
 const REVOKED = "Your invite code is no longer accepted. Ask the person who invited you for a new one.";
 
 async function begin(g, opts = {}) {
@@ -2095,9 +1881,8 @@ async function begin(g, opts = {}) {
   ui.special = null;
   ui.reset = null;
   let kept = keptSession(g);
-  // Asked now, while the coach shows that he is thinking.
   const stands = kept ? stillKept(kept.id) : null;
-  // This must happen inside the tap, or some browsers refuse to speak later.
+  // Some browsers refuse to speak later unless this happens inside the tap.
   speechSynthesis.speak(new SpeechSynthesisUtterance(" "));
   ui.why = null;
   enterLive(g);
@@ -2113,7 +1898,6 @@ async function begin(g, opts = {}) {
 function finish(reason, said, opts = {}) {
   run++;
   const g = live.group || group;
-  // A session the site no longer has is not picked up again.
   if (reason === "expired") dropSession(g);
   session = null;
   if (stopSpeaking) stopSpeaking();
@@ -2121,7 +1905,6 @@ function finish(reason, said, opts = {}) {
   closePanel(true);
   setMode("idle");
   training = false;
-  // After a round the coach coached in this sitting, End shows its scores once they are saved.
   if (reason === "ended" && opts.coached) return awaitScores(g);
   ui.why = whyFor(reason, said);
   announce(ui.why.title);
@@ -2130,8 +1913,6 @@ function finish(reason, said, opts = {}) {
   loadStatus();
 }
 
-// The scores on their way (M17): /api/cards is asked until the round is saved, for up to ten
-// seconds; then the round's screen, or home with "You ended the training" if it never comes.
 async function awaitScores(g) {
   const mine = ++scoresRun;
   ui.special = "saving";
@@ -2152,7 +1933,6 @@ async function awaitScores(g) {
   loadStatus();
 }
 
-// The sign-in screen, with a reason when a code that worked is refused part-way: the owner revoked the invite.
 function askForToken(reason) {
   run++;
   training = false;
@@ -2171,23 +1951,18 @@ function askForToken(reason) {
   $("token").focus();
 }
 
-/* ---------- keeping the screen on ---------- */
-// A phone turns its screen off after a short while untouched, and Chrome on Android then stops
-// the coach's voice. Training is by ear, so nobody touches the screen; it is kept on instead.
+// Chrome on Android stops the voice when the screen turns off.
 let wakeLock = null;
 async function keepScreenOn() {
   if (!("wakeLock" in navigator) || document.hidden || (wakeLock && !wakeLock.released)) return;
-  try { wakeLock = await navigator.wakeLock.request("screen"); } catch { /* not allowed: carry on */ }
+  try { wakeLock = await navigator.wakeLock.request("screen"); } catch { }
 }
-// The lock is let go whenever the page is hidden, so it is asked for again when the page is back.
 document.addEventListener("visibilitychange", () => { if (mode !== "idle") keepScreenOn(); });
 
-/* ---------- what a tap does ---------- */
 document.addEventListener("click", (e) => {
   const el = e.target.closest("[data-act]");
   if (!el || el.getAttribute("aria-disabled") === "true") return;
   const act = el.dataset.act;
-  // Leaving the scores on their way: drawn even when the address is already the path's.
   if (act === "leave") { e.preventDefault(); ui.special = null; scoresRun++; go(el.getAttribute("href")); }
   if (act === "start") begin(el.dataset.group);
   if (act === "continue") begin(continueGroup());
@@ -2197,7 +1972,6 @@ document.addEventListener("click", (e) => {
   if (act === "mic-help") { ui.micHelp = !ui.micHelp; render(); document.querySelector('[data-act="mic-help"]')?.focus(); }
 });
 
-// Confirming a reset: each letter he types, and Reset (or Enter).
 document.addEventListener("input", (e) => {
   if (e.target.id !== "confirm-word") return;
   ui.typed = e.target.value; ui.asked = false; ui.resetError = "";
@@ -2215,7 +1989,6 @@ $("signin").addEventListener("submit", async (e) => {
   if (button.getAttribute("aria-disabled") === "true") return;
   const typed = $("token").value.trim();
   if (!typed) return;
-  // The code is checked now, so a wrong one is found here and not after a group is chosen.
   button.setAttribute("aria-busy", "true");
   const res = await fetch("/api/signin", { method: "POST", headers: { authorization: "Bearer " + typed, "content-type": "application/json" }, body: "{}" }).catch(() => null);
   button.removeAttribute("aria-busy");
@@ -2225,14 +1998,13 @@ $("signin").addEventListener("submit", async (e) => {
     $("refusal").textContent = !res ? "The site could not be reached. Check your connection, then press Continue."
       : !refused && data.error ? data.error : "That code was not accepted. Check it and try again.";
     $("refusal").hidden = false;
-    // A red border only for a refused code; with no key for the coach, Continue can't help.
     if (refused) $("token").setAttribute("aria-invalid", "true"); else $("token").removeAttribute("aria-invalid");
     if (res && data.reason === "no key") button.setAttribute("aria-disabled", "true");
     return;
   }
   token = typed;
   store.setItem("invite-code", token);
-  store.removeItem(SESSIONS);   // sessions kept here belong to whoever signed in before
+  store.removeItem(SESSIONS);
   $("refusal").hidden = true;
   $("token").removeAttribute("aria-invalid");
   $("token").value = "";
@@ -2250,9 +2022,8 @@ $("copy-link").addEventListener("click", async () => {
   catch { $("copied").textContent = location.href; }
 });
 
-// A browser that can't speak can't train: Android's built-in WebView has no speech synthesis, so
-// DuckDuckGo on Android and the browsers inside other apps can't. Three that can are named for the
-// trainee's device; Safari is not on Android.
+// Android's built-in WebView has no speech synthesis, so DuckDuckGo on Android and the browsers inside
+// other apps can't train.
 if (!window.vad || !navigator.mediaDevices || !window.AudioWorkletNode || !canSpeak) {
   if (/Android/i.test(navigator.userAgent)) $("browsers").textContent = "Chrome, Edge or Samsung Internet";
   showView("cannot-view");
