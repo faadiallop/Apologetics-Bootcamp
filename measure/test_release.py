@@ -19,7 +19,7 @@ def record(sha, base, measure):
     """A release's record, in the shape release.py summary has written since the first release."""
     return "\n".join([
         f"This release moves `main` from `{base[:8]}` to `{sha[:8]}`.", "",
-        "## What changes", "", "- #75 Something (Tier 1)", "",
+        "## What changes", "", "- #75 Something", "",
         "## The measure", "", measure, "",
         release.MARK.format(sha=sha, base=base), "",
         "## Tester rounds", "", "- `zealous/01`: not a measure line",
@@ -184,6 +184,36 @@ class Failure(unittest.TestCase):
         self.assertNotIn(release.QUEUE_NOTE, schema)
         with self.assertRaises(ValueError):
             release.failure("hold", A, B, self.URL)
+
+
+class Record(unittest.TestCase):
+    def test_c5_the_record_lists_every_change_since_the_last_release_and_names_no_tier(self):
+        with tempfile.TemporaryDirectory() as repo:
+            def git(*args):
+                return subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@example.com", *args],
+                                      cwd=repo, capture_output=True, encoding="utf-8", check=True).stdout.strip()
+
+            def commit(path, text, message):
+                with open(os.path.join(repo, path), "w", encoding="utf-8") as f:
+                    f.write(text)
+                git("add", "-A")
+                git("commit", "-q", "-m", message)
+
+            git("init", "-q", "-b", "main")
+            commit("a.txt", "a", "base")
+            base = git("rev-parse", "HEAD")
+            git("checkout", "-q", "-b", "work")
+            commit("b.txt", "b", "Change the skill")
+            git("checkout", "-q", "main")
+            git("merge", "--no-ff", "-q", "work", "-m", "Merge pull request #12 from o/work", "-m", "Change the skill")
+            commit("c.txt", "c", "A commit made on next itself")
+            head = git("rev-parse", "HEAD")
+            out = subprocess.run([sys.executable, os.path.join(HERE, "release.py"), "summary", base, head],
+                                 capture_output=True, encoding="utf-8", check=True,
+                                 env={**os.environ, "GATE_REPO": repo}).stdout
+        self.assertIn("- #12 Change the skill", out.splitlines())
+        self.assertIn("- A commit made on next itself", out.splitlines())
+        self.assertNotIn("tier", out.lower())
 
 
 class OnTheRepo(unittest.TestCase):

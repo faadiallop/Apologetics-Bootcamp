@@ -1,15 +1,14 @@
 #!/usr/bin/env python3
-"""Sort a change into a tier, and say whether it may merge itself.
+"""Report on a change: which conversation tests reach it, and what else it adds that is worth a look.
 
 Run from the repo:  python3 measure/gate.py BASE [HEAD] [--json] [--no-script-checks]
 
-BASE and HEAD are git commits (HEAD defaults to the working tree's HEAD). The
-tiers and the checks are those of measure/PLAN.md, sections 2 and 3B. A model
-never decides a tier here: only the files and lines a change touches.
+BASE and HEAD are git commits (HEAD defaults to the working tree's HEAD). A script
+decides, not a model: only the files and lines a change touches.
 
-Build step 2 runs this beside the author, to see whether it sorts as he would.
-It only reports, and exits 0, so it never blocks a merge yet. It exits 1 only when
-measure/checks.py gives no report on either commit, since nothing can then be compared.
+It only reports, and exits 0, so it never fails a pull request for what it finds. It
+exits 1 only when measure/checks.py gives no report on either commit, since nothing
+can then be compared.
 Standard library only.
 """
 import argparse
@@ -23,18 +22,9 @@ import tempfile
 # CI runs the base branch's copy of this file from outside the repo (PLAN.md, section 3),
 # so GATE_REPO names the repo to read (coverage.ROOT); by default it is the repo this file is in.
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import checks  # noqa: E402  (REF_RE, the reference pattern the script checks use)
 import coverage  # noqa: E402  (which tests a change reaches, and git access)
 from coverage import ROOT, SKILL_MD, git  # noqa: E402
 
-VERSION = "skills/apologetics-boot-camp/VERSION"
-BANK = re.compile(r"^skills/apologetics-boot-camp/sops/20-response-bank-[a-z-]+\.md$")
-RECORDS = {"loop/journal.md", "loop/harvest-log.md"}
-SITE_TIER_1 = {"site/public/index.html", "site/src/engine.ts", "site/src/round.ts",
-               "site/src/materials.ts"}
-SIZE_CAP = 500  # changed lines; a test folder counts toward it too
-STAMP_LINE = re.compile(r"This copy's stamp is `[0-9a-f]{8}`")
-TIER_1_SKILL_SECTIONS_EXCLUDED = ("A", "C")  # "Why we train", "The models, measured against Scripture"
 
 URL = re.compile(r"https?://([A-Za-z0-9.-]+)")
 EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
@@ -79,141 +69,6 @@ def hunks(base, head, path):
         elif cur is not None and line.startswith("+") and not line.startswith("+++"):
             cur[3].append(line[1:])
     return result
-
-
-def size(base, head):
-    total = 0
-    for line in git("diff", "--numstat", base, head).splitlines():
-        a, d, _ = line.split("\t", 2)
-        total += (int(a) if a != "-" else 0) + (int(d) if d != "-" else 0)
-    return total
-
-
-def is_revert(base, head):
-    """True when the change undoes one recent commit exactly (same patch, reversed)."""
-    def patch_id(diff):
-        if not diff.strip():
-            return None
-        out = subprocess.run(["git", "patch-id", "--stable"], cwd=ROOT, input=diff,
-                             capture_output=True, encoding="utf-8").stdout.split()
-        return out[0] if out else None
-    want = patch_id(git("diff", base, head))
-    if not want:
-        return False
-    for sha in git("rev-list", "--no-merges", "-n", "200", base).split():
-        parent = git("rev-list", "--parents", "-n", "1", sha).split()
-        if len(parent) == 2 and patch_id(git("diff", sha, parent[1])) == want:
-            return True
-    return False
-
-
-# ---------------------------------------------------------------- sorting
-
-def section_at(text, line_no):
-    """The letter of the SKILL.md section ('A', 'C', "C′"...) holding a line; '' before A."""
-    letter = ""
-    for i, line in enumerate(text.split("\n"), 1):
-        if i > line_no:
-            break
-        m = re.match(r"## ([A-Z]′?)\. ", line)
-        if m:
-            letter = m.group(1)
-    return letter
-
-
-def sort_skill_md(base, head, reasons):
-    """Tier 1 unless a changed line is in the preamble, in sections A or C, or carries Scripture."""
-    old, new = show(base, SKILL_MD) or "", show(head, SKILL_MD) or ""
-    tier = 1
-    for old_start, removed, new_start, added in hunks(base, head, SKILL_MD):
-        # A change to the stamp alone is bookkeeping, not a change of meaning.
-        if [STAMP_LINE.sub("", x) for x in removed] == [STAMP_LINE.sub("", x) for x in added]:
-            continue
-        places = [(old, old_start + i, x) for i, x in enumerate(removed)]
-        places += [(new, new_start + i, x) for i, x in enumerate(added)]
-        for text, n, line in places:
-            sec = section_at(text, n)
-            if sec == "":
-                reasons.append(f"{SKILL_MD}:{n} is in the opening part, which holds what the skill fetches")
-                tier = 2
-            elif sec in TIER_1_SKILL_SECTIONS_EXCLUDED:
-                reasons.append(f"{SKILL_MD}:{n} is in section {sec}")
-                tier = 2
-            elif checks.REF_RE.search(line):
-                reasons.append(f"{SKILL_MD}:{n} carries Scripture")
-                tier = 2
-    return tier
-
-
-def bank_row(line):
-    cells = [c.strip() for c in line.strip().strip("|").split("|")]
-    return cells if line.lstrip().startswith("|") and len(cells) == 4 and cells[0].isdigit() else None
-
-
-def sort_bank(base, head, path, reasons):
-    """Tier 1 only for new rows, at the end of a table, with a source link and no reply."""
-    tier = 1
-    old_rows = [bank_row(x) for x in (show(base, path) or "").split("\n")]
-    numbers = [int(r[0]) for r in old_rows if r]
-    for _, removed, new_start, added in hunks(base, head, path):
-        if removed:
-            reasons.append(f"{path}: changes or removes existing lines")
-            tier = 2
-        for i, line in enumerate(added):
-            row = bank_row(line)
-            if not row:
-                if line.strip():
-                    reasons.append(f"{path}:{new_start + i} adds a line that is not a response row")
-                    tier = 2
-                continue
-            if not URL.search(row[2]):
-                reasons.append(f"{path}:{new_start + i} row {row[0]} gives no public source")
-                tier = 2
-            if row[3] not in ("", "—", "-"):
-                reasons.append(f"{path}:{new_start + i} row {row[0]} has a reply")
-                tier = 2
-            if numbers and int(row[0]) <= max(numbers):
-                reasons.append(f"{path}:{new_start + i} row {row[0]} reuses or skips back over a number")
-                tier = 2
-            numbers.append(int(row[0]))
-    return tier
-
-
-def sort_change(base, head, files, reasons):
-    tiers = []
-    paths = [p for _, p in files]
-    eval_dirs = {p.split("/")[2] for p in paths if p.startswith("measure/evals/")}
-    new_evals = {d for d in eval_dirs if show(base, f"measure/evals/{d}/case.yaml") is None}
-
-    for status, path in files:
-        if path in RECORDS:
-            if any(removed for _, removed, _, _ in hunks(base, head, path)):
-                reasons.append(f"{path}: changes or removes existing lines")
-                tiers.append(2)
-            else:
-                tiers.append(0)
-        elif path == SKILL_MD:
-            tiers.append(sort_skill_md(base, head, reasons))
-        elif path == VERSION and SKILL_MD in paths:
-            tiers.append(0)
-        elif BANK.match(path):
-            tiers.append(sort_bank(base, head, path, reasons))
-        elif path.startswith("measure/evals/") and path.split("/")[2] in new_evals and status == "A":
-            tiers.append(1)
-        elif path in SITE_TIER_1 or path.startswith("site/test/"):
-            tiers.append(1)
-        else:
-            reasons.append(f"{path}: only the author changes this")
-            tiers.append(2)
-
-    if any(p.startswith("skills/") for p in paths) and any(p.startswith("measure/") for p in paths):
-        reasons.append("changes both skills/ and measure/ (measure rule 6)")
-        tiers.append(2)
-    n = size(base, head)
-    if n > SIZE_CAP:
-        reasons.append(f"{n} changed lines; the cap is {SIZE_CAP}")
-        tiers.append(2)
-    return max(tiers) if tiers else 0
 
 
 # ---------------------------------------------------------------- checks on what was added
@@ -339,18 +194,10 @@ def main():
     head = git("rev-parse", args.head).strip()
 
     files = changed_files(base, head)
-    reasons, holds = [], []
-    if is_revert(base, head):
-        tier = 0
-        reasons.append("undoes one earlier commit exactly")
-    else:
-        tier = sort_change(base, head, files, reasons)
+    holds = []
     skill_text = [p for _, p in files if p == SKILL_MD or p.startswith(("skills/apologetics-boot-camp/sops/",
                                                                      "skills/apologetics-boot-camp/fixed/"))]
     tests_reached = coverage.reached(base, head) if skill_text else {}
-    if tier == 1 and skill_text and not tests_reached:
-        tier = 2
-        reasons.append("the change reaches no conversation test, so nothing would check it (PLAN.md, section 4)")
     check_added(base, head, files, holds)
     check_test_layout(head, files, holds)
     if not args.no_script_checks:
@@ -360,28 +207,16 @@ def main():
             print(f"gate.py: {e}", file=sys.stderr)
             return 1
 
-    verdict = {
-        "tier": tier,
-        "may_merge_itself": tier < 2 and not holds,
-        "why_this_tier": reasons,
-        "holds": holds,
-        "files": len(files),
-        "tests_reached": tests_reached,
-        "note": "Observation only (build step 2): this verdict does not block or allow anything yet.",
-    }
+    verdict = {"holds": holds, "files": len(files), "tests_reached": tests_reached}
     if args.json:
         print(json.dumps(verdict, indent=2, ensure_ascii=False))
     else:
-        print(f"## Tier {tier}: {'may merge itself' if verdict['may_merge_itself'] else 'needs the author'}\n")
-        print(verdict["note"] + "\n")
-        if reasons:
-            print("**Why this tier**\n")
-            print("\n".join(f"- {r}" for r in reasons) + "\n")
+        print("## Report on the change\n")
         if tests_reached:
             print(f"**Conversation tests this change reaches ({len(tests_reached)})**\n")
             print("\n".join(f"- {t}: {'; '.join(w)}" for t, w in tests_reached.items()) + "\n")
         if holds:
-            print("**What holds it**\n")
+            print("**What it adds that is worth a look**\n")
             print("\n".join(f"- {h}" for h in holds) + "\n")
     return 0
 
