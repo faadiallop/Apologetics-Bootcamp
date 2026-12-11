@@ -18,6 +18,8 @@ import zipfile
 
 import checks
 
+# One fixed copy of a public-domain Reina-Valera 1909, verified by checksum so
+# the text cannot change unnoticed. eBible.org's source files are dated 10 Aug 2015.
 # The checksum covers the books' text files only (see books_sha256): eBible.org
 # regenerates the zip from time to time (30 Oct and 8 Dec 2026), changing only its
 # copyright page and signature, which would otherwise fail the check with no verse changed.
@@ -29,6 +31,7 @@ SOURCE = {
 }
 OUT = os.path.join(checks.SKILL, "scripture")
 
+# The USFM book codes, in the order of checks.BOOKS.
 CODES = ("GEN EXO LEV NUM DEU JOS JDG RUT 1SA 2SA 1KI 2KI 1CH 2CH EZR NEH EST JOB PSA PRO "
          "ECC SNG ISA JER LAM EZK DAN HOS JOL AMO OBA JON MIC NAM HAB ZEP HAG ZEC MAL MAT "
          "MRK LUK JHN ACT ROM 1CO 2CO GAL EPH PHP COL 1TH 2TH 1TI 2TI TIT PHM HEB JAS 1PE "
@@ -47,10 +50,12 @@ def group_files(group):
         f"sops/20-response-bank-{group}.md", f"sops/21-training-plans-{group}.md", f"fixed/{group}.md"]
 
 
+# ---------------------------------------------------------------- the source text
+
 def clean(line):
-    line = re.sub(r"\\f .*?\\f\*", "", line)
-    line = re.sub(r'\|[a-z]+="[^"]*"', "", line)
-    line = re.sub(r"\\\+?[a-z0-9]+\*?", " ", line)
+    line = re.sub(r"\\f .*?\\f\*", "", line)                 # footnotes
+    line = re.sub(r'\|[a-z]+="[^"]*"', "", line)            # word attributes
+    line = re.sub(r"\\\+?[a-z0-9]+\*?", " ", line)           # markers, keeping their words
     line = re.sub(r"\s+", " ", line).strip()
     line = re.sub(r" ([,.;:!?)»])", r"\1", line)
     return re.sub(r"([¿¡(«]) ", r"\1", line)
@@ -112,6 +117,8 @@ def load():
         raise ValueError("the Spanish text does not hold 66 books")
     return bible
 
+
+# ---------------------------------------------------------------- the verses cited
 
 def expand(book, text, bible):
     """Every (chapter, verse) a reference covers, ranges in full. A whole

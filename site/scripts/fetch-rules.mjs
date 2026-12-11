@@ -1,3 +1,8 @@
+// Fetch the thought-and-word rules index for the coach's prompt. The site keeps
+// no copy of its own: the true copy is in faadiallop/foundations, and each build
+// and test run takes it from there. A build without the rules stops here.
+// measure/coverage.py reads the same address for the conversation tests.
+
 import { mkdir, writeFile } from "node:fs/promises";
 
 const URL_ =
