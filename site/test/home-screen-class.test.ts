@@ -15,7 +15,7 @@ describe("the \"gone\" class on #choose, which the site round waits on", () => {
 
 describe("what the page keeps true for the people using it", () => {
   it("keeps the home heading in the page for screen readers, hidden only by clipping", () => {
-    expect(page).toMatch(/<div class="home-head">[^]*?<h1\b[^]*?<\/div>/);
+    expect(page.match(/<div class="home-head">((?:(?!<\/div>)[^])*)<\/div>/)?.[1] ?? "").toMatch(/<h1\b/);
     const rule = page.match(/#choose \.home-head \{([^}]*)\}/)?.[1] ?? "";
     expect(rule).toContain("clip-path");
     expect(rule).not.toMatch(/display\s*:\s*none|visibility\s*:\s*hidden/);
