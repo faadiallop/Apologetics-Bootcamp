@@ -19,7 +19,7 @@ async function spokenYet() {
 createInterface({ input: process.stdin }).on("line", async (line) => {
   let m;
   try { m = JSON.parse(line); } catch { return; }
-  if (m.id === undefined) return; // a notification: nothing to answer
+  if (m.id === undefined) return;
   if (m.method === "initialize")
     return send({ id: m.id, result: { protocolVersion: m.params?.protocolVersion ?? "2025-06-18", capabilities: { tools: {} }, serverInfo: { name: "coach", version: "1" } } });
   if (m.method === "tools/list")

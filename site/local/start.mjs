@@ -41,6 +41,5 @@ process.on("SIGINT", () => stopAll(0));
 process.on("SIGTERM", () => stopAll(0));
 
 start("The coach bridge", [join(SITE, "local", "coach-bridge.mjs")]);
-// No --local: it keeps the trainee's voice from reaching Workers AI, so the coach could not hear him.
 start("The site", [wrangler, "dev", "--ip", "127.0.0.1", "--port", port, "--persist-to", state, "--var", "COACH_ENGINE:claude-code"]);
 console.log(`\nOpen http://127.0.0.1:${port} and sign in with the OWNER_TOKEN in site/.dev.vars. Ctrl+C stops both.\n`);

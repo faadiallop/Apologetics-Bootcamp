@@ -15,7 +15,6 @@ const WORK = join(tmpdir(), "bootcamp-coach");
 mkdirSync(WORK, { recursive: true });
 const PREFIX = "mcp__coach__";
 
-/** Claude Code: CLAUDE_BIN, else `claude` on the PATH, else the copy the Claude desktop app keeps. */
 export function findClaude() {
   for (const p of [process.env.CLAUDE_BIN, process.env.CLAUDE_CODE_EXECPATH]) if (p && existsSync(p)) return p;
   const where = spawnSync(process.platform === "win32" ? "where" : "which", ["claude"], { encoding: "utf8" });
