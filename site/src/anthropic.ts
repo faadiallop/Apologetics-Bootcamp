@@ -105,8 +105,6 @@ export interface CoachResponse {
   content: Anthropic.ContentBlock[];
 }
 
-const PARAGRAPH_BREAK = "\n\n";
-
 export type CallCoach = (messages: Anthropic.MessageParam[], onText: (delta: string) => void) => Promise<CoachResponse>;
 
 export function makeModels(apiKey: string, groupId: string, record: Record, coachThinking: CoachThinking = "adaptive"): Models {
@@ -175,7 +173,7 @@ function coachWith(record: Record, call: CallCoach): Models {
       for (let step = 0; step < 4; step++) {
         let first = true;
         const res = await call(messages, (delta) => {
-          if (first && said.length) say(PARAGRAPH_BREAK);
+          if (first && said.length) say("\n\n");
           first = false;
           say(delta);
         });

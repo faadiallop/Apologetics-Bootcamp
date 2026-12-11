@@ -39,15 +39,15 @@ export function relay(client: Socket, open: (hello: Hello) => Promise<Opened>, w
   let decidedMs: number | null = null;
   const held: ArrayBuffer[] = [];
   let heldBytes = 0;
-  const say = (message: object) => { ignoringAClosedSocket(() => client.send(JSON.stringify(message))); };
+  const say = (message: object) => { try { client.send(JSON.stringify(message)); } catch {} };
 
   const end = () => {
     if (over) return;
     over = true;
     cancelHello();
     cancelLongest();
-    ignoringAClosedSocket(() => upstream?.close(1000));
-    ignoringAClosedSocket(() => client.close(1000));
+    try { upstream?.close(1000); } catch {}
+    try { client.close(1000); } catch {}
     if (spent && bytes) void spent({ bytes, decidedMs });
   };
   const cancelHello = wait(HELLO_MS, () => { if (!hello) end(); });
@@ -67,12 +67,13 @@ export function relay(client: Socket, open: (hello: Hello) => Promise<Opened>, w
     if (typeof event.data !== "string") return pass(event.data as ArrayBuffer);
     if (hello) return;
     hello = true;
-    const given = helloFrom(event.data);
+    let given: Partial<Hello> = {};
+    try { given = JSON.parse(event.data) as Partial<Hello>; } catch {}
     open({ token: String(given.token ?? ""), session_id: String(given.session_id ?? "") }).then(
       (opened) => {
         if ("refused" in opened) { say({ type: "refused", ...opened.refused }); return end(); }
         spent = opened.spent;
-        if (over) { ignoringAClosedSocket(() => opened.upstream.close(1000)); return; }
+        if (over) { try { opened.upstream.close(1000); } catch {} return; }
         upstream = opened.upstream;
         upstream.addEventListener("message", (e) => heardFromModel(e.data));
         upstream.addEventListener("close", () => { if (!over) { say({ type: "lost" }); end(); } });
@@ -107,12 +108,4 @@ export function relay(client: Socket, open: (hello: Hello) => Promise<Opened>, w
 function timer(ms: number, then: () => void): () => void {
   const t = setTimeout(then, ms);
   return () => clearTimeout(t);
-}
-
-function ignoringAClosedSocket(act: () => void): void {
-  try { act(); } catch {}
-}
-
-function helloFrom(text: string): Partial<Hello> {
-  try { return JSON.parse(text) as Partial<Hello>; } catch { return {}; }
 }
