@@ -1,3 +1,12 @@
+# The standing measure (measure/standing.py, PLAN.md section 3): on every pull request into next,
+# go red, naming each file, when the change alters a test, a checking script or a CI file already on
+# next. A change that only adds files passes. Changing the measure then waits for the owner's yes.
+#
+# Like the screen in measure.yml, this runs on pull_request_target. GitHub takes such a workflow, and
+# the commit it checks out, from the default branch (main), whatever branch the pull request targets.
+# So main's copy of this workflow and of the script judge, and a change to either takes effect only
+# once a release has moved main. The pull request's commits are read only as data: nothing of the
+# pull request is run. No secret is used and the token is read-only.
 name: standing
 
 on:

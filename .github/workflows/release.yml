@@ -1,3 +1,47 @@
+# Build step 4 of measure/PLAN.md: the release, from next to main (section 7).
+#
+# A run the owner starts by hand, which makes no model calls unless it prepares a release:
+# - If a failure of the release waits in the task queue (an open issue in
+#   faadiallop/task-queue labelled release and repo:apologetics-bootcamp), it
+#   does nothing. The failure is fixed there, and closing that issue lets a later
+#   run try again.
+# - Otherwise, if next has moved past main, it fixes on next's latest commit and runs
+#   every script check, the site checks, the full measure, and the site round
+#   with the tester rounds, on it. Where a statement that passed at the last
+#   release fails in the full measure, those tests are run again (measure.yml's
+#   confirm job), so that one unlucky pair of runs does not stop a release.
+# - If the checks and the site round pass, the measure finished, and no statement
+#   that passed at the last release still fails, the same run moves main to that
+#   commit, checks the stamp the coach fetches, deploys the site if the release
+#   changes what the site bundles, and checks the live site. If any of that fails,
+#   the site and main both go back.
+# - Once main has moved, it opens and closes a record of the release: an issue
+#   labelled "release", saying what changed and what the measure found. Nobody
+#   need read it. The copies are brought up to main when it closes (CLAUDE.md).
+# - Then it runs the testers' judge (judge.yml), which reads the sessions the
+#   tester rounds left and files what holds up as issues here, labelled
+#   "by-tester". If the judge fails, the release stands, and the judge files an
+#   issue here saying so, so that no session goes unread unseen.
+# - When anything fails, it files one issue in the task queue saying what happened
+#   and what to do, labelled "proposed": the author's "queued" is the yes that
+#   starts a worker on it (the queue's CLAUDE.md). When the release changes the
+#   database, it files the step for the author instead, labelled "needs-owner".
+#   No release starts while either is open.
+#
+# A release goes out only when the owner starts one. The full measure is what costs.
+#
+# The run uses main's copy of this file, so the release is judged by the
+# last release's checks, never by what it brings in.
+#
+# Needs, in the repo's settings (PLAN.md, section 9):
+# - an environment named "release", allowed for main only, holding the variable
+#   RELEASE_APP_ID and the secret RELEASE_APP_PRIVATE_KEY (the release App: it
+#   needs Contents read and write, and must be allowed past main's branch rule,
+#   force pushes included, so that it can move main back; it also needs Issues
+#   read and write, and must be installed on faadiallop/task-queue, so that it can
+#   read and file failures there), and the secrets CLOUDFLARE_API_TOKEN (able to
+#   deploy this one Worker) and CLOUDFLARE_ACCOUNT_ID;
+# - the "measure" environment allowed for main as well, for the full measure.
 name: release
 
 on:
@@ -26,7 +70,7 @@ jobs:
     name: Look for a release to make
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    environment: release
+    environment: release   # for the App's key, to read the task queue
     outputs:
       prepare: ${{ steps.look.outputs.prepare }}
       sha: ${{ steps.look.outputs.sha }}
@@ -71,6 +115,8 @@ jobs:
         if: steps.look.outputs.why == 'diverged'
         run: exit 1
 
+  # ---------------------------------------------------------------- prepare
+
   checks:
     needs: look
     if: needs.look.outputs.prepare == 'true'
@@ -87,6 +133,9 @@ jobs:
       coaches: ${{ inputs.coaches || 'sonnet,sonnet' }}
     secrets: inherit
 
+  # One short training on the site, paid for by the author's personal key, and only when
+  # the release changes what the site bundles (site-round.yml). A failed round stops the
+  # release. The tester rounds run with it; they are read afterwards and never stop it.
   site-round:
     needs: [look, checks]
     if: needs.look.outputs.prepare == 'true'
@@ -189,6 +238,7 @@ jobs:
         run: |
           git fetch -q origin main next
           gh api "repos/$GITHUB_REPOSITORY/issues?labels=release&state=all&per_page=30" > releases.json
+          # Run main's copy of the scripts, reading the release's commits as data.
           python3 measure/release.py summary "$BASE" "$SHA" --measure measure-results/results.json > record.md
           if python3 measure/release.py gate releases.json origin/main measure-results/results.json "$ROUND" \
                --confirm confirm-results/confirm.json > verdict.md; then
@@ -196,6 +246,7 @@ jobs:
             if [ -s verdict.md ]; then { echo; echo "## Notes"; echo; cat verdict.md; } >> record.md; fi
           fi
           if [ -s site-round/site-round.md ]; then { echo; cat site-round/site-round.md; } >> record.md; fi
+          # One line for each tester round; the sessions themselves stay in the run's files.
           if [ -s tester-rounds/summary.md ]; then
             { echo; cat tester-rounds/summary.md; } >> record.md
           elif [ -s site-round/site-round.json ]; then
@@ -218,9 +269,14 @@ jobs:
           cat verdict.md
           exit 1
 
+  # ---------------------------------------------------------------- publish
+
   publish:
     name: Move main, deploy the site, and check both
     needs: [look, gate]
+    # !cancelled(): without it, a skipped job anywhere upstream skips this one, and confirm is skipped
+    # whenever the measure leaves nothing to run again, so a release the gate let go never moved main
+    # (Dec 9, 2026, run 48384814769).
     if: ${{ !cancelled() && needs.gate.outputs.go == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -287,6 +343,7 @@ jobs:
         run: |
           npm ci --no-audit --no-fund
           npx wrangler deploy --message "release ${SHA:0:8}"
+      # Asked a few times, so that a site slow to start is not taken for a broken one.
       - name: Check the live site
         if: steps.site.outputs.site == 'deploy'
         run: |
@@ -298,6 +355,7 @@ jobs:
             [ "$page" = 200 ] && [ "$refused" = 401 ] && exit 0
           done
           exit 1
+      # Only a deploy that went through is rolled back; one that failed left the old version live.
       - name: Put the site back
         if: failure() && steps.deploy.outcome == 'success'
         working-directory: site
@@ -308,6 +366,7 @@ jobs:
       - name: Put main back
         if: failure() && steps.move.outcome == 'success'
         run: git push --force-with-lease="main:$SHA" origin "$BASE:refs/heads/main"
+      # main has moved for good by now, so a record that cannot be kept does not undo the release.
       - name: Keep a record of the release
         continue-on-error: true
         env:
@@ -320,12 +379,21 @@ jobs:
           gh issue close "${url##*/}" --repo "$GITHUB_REPOSITORY" --reason completed \
             --comment "Released: main is at \`${SHA:0:8}\`. Site: $SITE. The saved skills and the SOPs doc are brought up to main next (CLAUDE.md)."
 
+  # ---------------------------------------------------------------- judge
+
+  # The testers' judge reads the sessions the tester rounds left since the release before, and
+  # files what holds up as issues here, labelled "by-tester" (judge.yml). It runs once main has
+  # moved for good and the record is kept. It finds the sessions itself, so a release whose
+  # tester rounds did not run costs it no model call. A judge that fails does not undo the
+  # release: this job goes red, and files an issue here saying so.
   judge:
     name: The testers' judge
     needs: [publish]
     if: ${{ !cancelled() && needs.publish.result == 'success' }}
     uses: ./.github/workflows/judge.yml
     secrets: inherit
+
+  # ---------------------------------------------------------------- report
 
   report:
     name: File what went wrong in the task queue
@@ -380,6 +448,8 @@ jobs:
           tail -n +2 issue.md > body.md
           gh label create release --repo "$QUEUE" --color 5319e7 \
             --description "Filed by a project's release: what went wrong, or a step it left for the owner" 2>/dev/null || true
+          # A failure is a proposal: the owner's own "queued" is the yes that starts a worker on it.
+          # A database change is the owner's own step, which no worker can take.
           labels=(-f "labels[]=release" -f "labels[]=$QUEUE_LABEL")
           if [ "$stage" = schema ]; then labels+=(-f "labels[]=needs-owner"); else labels+=(-f "labels[]=proposed"); fi
           url="$(gh api "repos/$QUEUE/issues" -f title="$(head -n 1 issue.md)" -F body=@body.md "${labels[@]}" --jq .html_url)"

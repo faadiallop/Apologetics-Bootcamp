@@ -1,3 +1,30 @@
+# The testers' judge: the separate agent that reads the sessions the tester rounds
+# left (site/rounds/testers/README.md, "What is done with the sessions"), and files
+# each finding that holds up as an issue here, labelled "by-tester", for the author.
+#
+# - The release starts it, once main has moved (release.yml). By hand: Actions >
+#   judge > Run workflow, with a date in "since" to reach sets an earlier run
+#   missed. Nothing starts it on a timer.
+# - A script does everything that touches GitHub (measure/judge.py), and the
+#   judge reads in between:
+#   1. the script fetches the new sets of sessions, this repo at next and what
+#      earlier runs proposed into one folder. If no set is new the run ends
+#      there, having made no model call;
+#   2. the judge, Claude Code on the author's subscription, reads that folder and
+#      writes its findings into it, as measure/judge.md tells it. It is given no
+#      GitHub token, no shell and no way to the web, and may write in that folder
+#      alone: what a session says can reach nothing but a finding's words;
+#   3. the script files each finding as an issue, and refuses one that lacks a
+#      line the sheet asks for.
+# - If the run fails it files one issue saying so, since nobody watches it.
+#
+# This repo is public, and so are this run's log, its summary and the issues it
+# files. A session is of a simulated trainee on a private copy of the site, so
+# none of it is a real person's.
+#
+# Needs: the secret CLAUDE_CODE_OAUTH_TOKEN in the environment "measure", where
+# the tester rounds already read it (site-round.yml). Without it the run fails
+# and says so.
 name: judge
 
 on:
@@ -26,12 +53,15 @@ jobs:
       group: judge
     permissions:
       contents: read
-      actions: read
-      issues: write
+      actions: read   # to list and fetch the sets of sessions
+      issues: write   # to file what holds up
     env:
       SINCE: ${{ inputs.since }}
       MODEL: claude-opus-5-5
-      CLAUDE_CODE: "2.1.337"
+      CLAUDE_CODE: "2.1.337"   # the version whose flags below were tried
+    # The judge reads and writes in $RUNNER_TEMP/judge alone. What the script
+    # gathered is kept beside that folder, not in it, so that the judge cannot
+    # change which sets were read.
     steps:
       - uses: actions/checkout@v4
         with:
@@ -57,6 +87,7 @@ jobs:
         if: steps.gather.outputs.judge == 'true'
         with:
           node-version: "22"
+      # No GitHub token is given to this step, and the checkout kept none.
       - name: Judge
         if: steps.gather.outputs.judge == 'true'
         timeout-minutes: 75
@@ -75,6 +106,7 @@ jobs:
             --strict-mcp-config --no-session-persistence --output-format json \
             < prompt.md > "$RUNNER_TEMP/said.json" || { cat "$RUNNER_TEMP/said.json"; exit 1; }
           jq -r .result "$RUNNER_TEMP/said.json"
+          # The subscription is not billed by the run; this is what the API would have charged.
           jq -r '"The judge took \(.num_turns) turns. Through the API this run would have cost \(.total_cost_usd) dollars."' \
             "$RUNNER_TEMP/said.json" >> "$GITHUB_STEP_SUMMARY"
       - name: File what held up
@@ -100,6 +132,8 @@ jobs:
             cat "$RUNNER_TEMP/judge/out/summary.md" 2>/dev/null || echo "The judge left no summary."
           } >> "$GITHUB_STEP_SUMMARY"
           exit "$status"
+      # Nobody watches this run, and a red run tells nobody. The issue carries no
+      # "by-tester" label, so no later run takes it for a proposal.
       - name: Say so in an issue if the run failed
         if: failure()
         env:
