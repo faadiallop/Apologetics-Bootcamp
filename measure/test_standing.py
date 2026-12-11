@@ -1,0 +1,114 @@
+"""Tests of the standing-measure guard (measure/standing.py), through its command line, on made-up
+changes in a throwaway git repository. Run: python3 -m unittest discover -s measure -p 'test_*.py'"""
+import os
+import subprocess
+import sys
+import tempfile
+import unittest
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+SCRIPT = os.path.join(HERE, "standing.py")
+
+STANDING = {
+    "measure/test_example.py": "old test\n",
+    "measure/checks.py": "checks\n",
+    "measure/evals/a-test/PROMPT.md": "prompt\n",
+    ".github/workflows/checks.yml": "name: checks\n",
+    "site/test/auth.test.ts": "auth\n",
+    "site/rounds/listening.mjs": "round\n",
+    "site/rounds/heard.test.mjs": "heard\n",
+    "measure/PLAN.md": "prose\n",
+    "measure/README.md": "prose\n",
+    "skills/x/SKILL.md": "skill\n",
+}
+
+
+def git(repo, *args):
+    return subprocess.run(["git", "-C", repo, "-c", "user.name=t", "-c", "user.email=t@t", *args],
+                          check=True, capture_output=True, encoding="utf-8").stdout.strip()
+
+
+def write(repo, path, text):
+    full = os.path.join(repo, path)
+    os.makedirs(os.path.dirname(full), exist_ok=True)
+    with open(full, "w", encoding="utf-8") as f:
+        f.write(text)
+
+
+class Guard(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.repo = self.tmp.name
+        git(self.repo, "init", "-q", "-b", "next")
+        for path, text in STANDING.items():
+            write(self.repo, path, text)
+        git(self.repo, "add", "-A")
+        git(self.repo, "commit", "-q", "-m", "next")
+        self.base = git(self.repo, "rev-parse", "HEAD")
+        git(self.repo, "checkout", "-q", "-b", "pr")
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def run_guard(self):
+        git(self.repo, "add", "-A")
+        git(self.repo, "commit", "-q", "-m", "pr")
+        return subprocess.run([sys.executable, "-I", SCRIPT, self.base, "HEAD"], cwd=self.repo,
+                              capture_output=True, encoding="utf-8")
+
+    def test_C1_an_edited_existing_test_is_red_and_named(self):
+        write(self.repo, "measure/test_example.py", "a weaker test\n")
+        got = self.run_guard()
+        self.assertEqual(got.returncode, 1, got.stdout + got.stderr)
+        self.assertIn("measure/test_example.py", got.stdout)
+
+    def test_C1_a_removed_workflow_is_red_and_named(self):
+        os.remove(os.path.join(self.repo, ".github/workflows/checks.yml"))
+        got = self.run_guard()
+        self.assertEqual(got.returncode, 1, got.stdout + got.stderr)
+        self.assertIn(".github/workflows/checks.yml", got.stdout)
+
+    def test_C1_a_rename_names_the_old_file(self):
+        git(self.repo, "mv", "site/test/auth.test.ts", "site/test/auth2.test.ts")
+        got = self.run_guard()
+        self.assertEqual(got.returncode, 1)
+        self.assertIn("site/test/auth.test.ts", got.stdout)
+
+    def test_C1_each_changed_file_is_named(self):
+        write(self.repo, "measure/checks.py", "changed\n")
+        write(self.repo, "site/rounds/listening.mjs", "changed\n")
+        write(self.repo, "site/rounds/heard.test.mjs", "changed\n")
+        write(self.repo, "measure/evals/a-test/PROMPT.md", "changed\n")
+        got = self.run_guard()
+        self.assertEqual(got.returncode, 1)
+        for path in ("measure/checks.py", "site/rounds/listening.mjs", "site/rounds/heard.test.mjs",
+                     "measure/evals/a-test/PROMPT.md"):
+            self.assertIn(path, got.stdout)
+
+    def test_C1_a_change_made_on_next_after_the_branch_began_is_not_the_pull_requests(self):
+        git(self.repo, "checkout", "-q", "next")
+        write(self.repo, "measure/checks.py", "next moved\n")
+        git(self.repo, "commit", "-qam", "next moves")
+        git(self.repo, "checkout", "-q", "pr")
+        write(self.repo, "measure/new_test_thing.py", "new\n")
+        got = self.run_guard()
+        self.assertEqual(got.returncode, 0, got.stdout + got.stderr)
+
+    def test_C2_only_added_files_pass_new_tests_among_them(self):
+        write(self.repo, "measure/test_new.py", "new test\n")
+        write(self.repo, "site/test/new.test.ts", "new\n")
+        write(self.repo, ".github/workflows/new.yml", "name: new\n")
+        write(self.repo, "skills/y/SKILL.md", "a new skill\n")
+        got = self.run_guard()
+        self.assertEqual(got.returncode, 0, got.stdout + got.stderr)
+
+    def test_prose_and_skills_may_change(self):
+        write(self.repo, "measure/PLAN.md", "edited\n")
+        write(self.repo, "measure/README.md", "edited\n")
+        write(self.repo, "skills/x/SKILL.md", "edited\n")
+        got = self.run_guard()
+        self.assertEqual(got.returncode, 0, got.stdout + got.stderr)
+
+
+if __name__ == "__main__":
+    unittest.main()
