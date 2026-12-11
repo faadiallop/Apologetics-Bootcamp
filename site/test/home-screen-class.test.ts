@@ -12,3 +12,28 @@ describe("the \"gone\" class on #choose, which the site round waits on", () => {
     expect(readFileSync("rounds/bare-browser.mjs", "utf8")).toContain('classList.contains("gone")');
   });
 });
+
+describe("what the page keeps true for the people using it", () => {
+  it("keeps the home heading in the page for screen readers, hidden only by clipping", () => {
+    expect(page).toMatch(/<div class="home-head">[^]*?<h1\b[^]*?<\/div>/);
+    const rule = page.match(/#choose \.home-head \{([^}]*)\}/)?.[1] ?? "";
+    expect(rule).toContain("clip-path");
+    expect(rule).not.toMatch(/display\s*:\s*none|visibility\s*:\s*hidden/);
+  });
+  it("switches the mute button's name and its label from one condition", () => {
+    expect(page).toContain('$("mute").setAttribute("aria-label", muted ? "Unmute" : "Mute")');
+    expect(page).toContain('$("mute-cap").textContent = muted ? "Unmute" : "Mute"');
+  });
+  it("keeps the centre button, hidden but not removed, while it has focus", () => {
+    expect(page).toContain('focused = document.activeElement === centre');
+    expect(page).toContain("if (!kind && focused) kind = live.centre;");
+    expect(page).not.toMatch(/centre\.remove\(|\$\("centre"\)\.remove\(/);
+  });
+  it("tries the voice detector afresh after one could not be made", () => {
+    expect(page).toContain("ears.catch(() => { ears = null; });");
+  });
+  it("replaces the reset screen with the path, so Back never returns to a reset already done", () => {
+    expect(page).toContain("if (location.hash === `#reset/${g}`) location.replace(`#path/${g}`);");
+    expect(page).not.toMatch(/location\.hash\s*=\s*`#path\/\$\{g\}`/);
+  });
+});
