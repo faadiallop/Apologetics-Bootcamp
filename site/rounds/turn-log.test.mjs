@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import { practiceChecks, turnLogReader, waits } from "./turn-log.mjs";
 
 const passed = (checks) => Object.fromEntries(checks.map((c) => [c.name, c.pass]));
-// One log line a turn: null for a turn outside a round, "in" for one inside, or the round's mark.
 const turns = (...marks) => marks.map((m) => (m === "in" ? { in_round: true } : m ? { round: m, in_round: m === "started" } : {}));
 
 describe("the checks of a round that reaches a practice conversation", () => {

@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
-// of the sizes it names. Chrome on Android asks for a 192 and a 512 pixel icon.
+// Chrome on Android asks for a 192 and a 512 pixel icon.
 const read = (path: string) => readFileSync(`public/${path}`)
 const manifest = JSON.parse(read("manifest.webmanifest").toString("utf8"));
 

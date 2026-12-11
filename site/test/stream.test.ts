@@ -5,7 +5,7 @@ import { relay } from "../src/stream";
 import type { Ending, Opened, Socket } from "../src/stream";
 import { streamCostMicros } from "../src/pricing";
 
-// Like a socket in a Worker, it hands over binary messages as Blobs unless asked for ArrayBuffers.
+// A socket in a Worker hands over binary messages as Blobs unless asked for ArrayBuffers.
 class Fake implements Socket {
   binaryType: "blob" | "arraybuffer" = "blob";
   sent: (string | ArrayBuffer)[] = [];
