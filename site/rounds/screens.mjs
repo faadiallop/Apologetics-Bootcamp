@@ -1,3 +1,10 @@
+// The progress tracker's screens, checked in a real browser with a stand-in for the site: signing in,
+// home with each group's progress, a group's path, the tactic board, the milestones, the live screen
+// and its buttons, the progress panel, a round's scores after End, a site that is shut, and starting a
+// group again (the reset). Home is also checked at four screen sizes: only one screen is ever shown.
+//
+// Free: no model or Worker is used. Run from site/rounds: node screens.mjs
+// With SHOTS set to a folder, a screenshot of each screen checked is saved there, to look at.
 import { chromium } from "playwright";
 import { createServer } from "node:http";
 import { readFileSync, existsSync } from "node:fs";
@@ -45,6 +52,7 @@ const cardsOf = (jw = JW) => ({ groups: {
 const STATUS = { name: "Sam", owner: false, hearing: "whisper", allowance: true, paused: false,
   spent_usd: { you_today: 0.4, you_month: 2, site_today: 1, site_month: 20 }, limits_usd: { you_today: 1.25, you_month: 21, site_today: 4, site_month: 105 } };
 
+// A voice that takes 30 ms a piece, a voice detector the test speaks into, and a stored sign-in.
 const fake = (signedIn) => `(() => {
   ${signedIn ? 'localStorage.setItem("invite-code", "code");' : ""}
   window.__spoken = [];
@@ -66,6 +74,7 @@ const browser = await chromium.launch();
 let failed = 0;
 const check = (ok, name, got) => { if (!ok) failed++; console.log(`${ok ? "PASS" : "FAIL"}  ${name}${ok ? "" : "\n      got: " + JSON.stringify(got)}`); };
 
+// A page with a stand-in site. `turns` answers each turn in order; `cards` may change as the test goes.
 async function open({ width = 1280, height = 800, signedIn = true, status = STATUS, turns = [], heard = [] } = {}) {
   const page = await browser.newPage({ viewport: { width, height }, reducedMotion: "reduce" });
   page.on("pageerror", (e) => console.log("  pageerror:", e.message));
@@ -77,6 +86,7 @@ async function open({ width = 1280, height = 800, signedIn = true, status = STAT
     if (url.pathname === "/api/signin") return route.fulfill(json(200, { name: "Sam", owner: false }));
     if (url.pathname === "/api/status") return route.fulfill(json(200, status));
     if (url.pathname === "/api/cards") return route.fulfill(json(200, site.cards));
+    // A reset: the site forgets the group, unless the test has it fail.
     if (url.pathname.startsWith("/api/cards/") && route.request().method() === "DELETE") {
       const g = url.pathname.split("/").pop();
       site.deleted.push(g);
@@ -100,6 +110,7 @@ const shot = (page, name) => (process.env.SHOTS ? page.screenshot({ path: join(p
 const text = (page, sel) => page.locator(sel).first().innerText().catch(() => "");
 const visible = (page) => page.evaluate(() => ["cannot-view", "signin-view", "choose", "page", "live"].filter((id) => !document.getElementById(id).hidden));
 
+// 1. One screen at a time, at four sizes: sign in, then home.
 for (const [name, width, height] of [["a phone", 390, 780], ["a short phone", 390, 560], ["a tablet", 820, 1100], ["a wide screen", 1280, 800]]) {
   const { page } = await open({ width, height, signedIn: false });
   const before = await visible(page);
@@ -120,6 +131,7 @@ for (const [name, width, height] of [["a phone", 390, 780], ["a short phone", 39
   await page.close();
 }
 
+// 2. On a phone: a group opens its path; from there, the tactic board and the milestones.
 {
   const { page } = await open({ width: 390, height: 844 });
   await page.locator('#groups [data-group="jehovahs-witnesses"]').click();
@@ -145,6 +157,7 @@ for (const [name, width, height] of [["a phone", 390, 780], ["a short phone", 39
   await shot(page, "milestones-phone");
   check(/Member 1 · gentle\s+Passed/.test(stones) && /Member 2 · firmer\s+Up next/.test(stones) && /Started (3 Nov|Nov 3)/.test(stones) && /Everyone who is fully trained will be like his teacher/.test(stones),
     "The milestones show the members passed and the one up next", stones.slice(0, 300));
+  // A beginner stopped mid-lesson picks up where he left off (M9).
   await page.goto(BASE + "#path/islam");
   await page.locator("#start").waitFor();
   const islam = await text(page, "#page");
@@ -154,6 +167,8 @@ for (const [name, width, height] of [["a phone", 390, 780], ["a short phone", 39
   await page.close();
 }
 
+// 3. Live, on a wide screen: the member speaks, it is his turn, Time out sends "time out" as his
+// turn, the coach steps in, Back to Sarah, the progress panel, and Mute.
 {
   const { page, site } = await open({
     turns: [
@@ -174,6 +189,7 @@ for (const [name, width, height] of [["a phone", 390, 780], ["a short phone", 39
   await page.waitForFunction(() => document.getElementById("live-eyebrow").textContent === "Time out" || window.__spoken.some((s) => /Back to Sarah/.test(s)), null, { timeout: 10_000 });
   check(centre === "Time out" && site.sent[1]?.text === "Time out.", "Time out sends “time out” as his turn", { centre, sent: site.sent[1] });
   await page.waitForFunction(() => document.getElementById("live-head").textContent === "Your turn: speak now", null, { timeout: 10_000 });
+  // The progress panel opens beside the voice and closes with Escape, leaving the session as it was.
   await page.click("#progress-toggle");
   const expanded = await page.locator("#progress-toggle").getAttribute("aria-expanded");
   const panel = await text(page, "#panel-body");
@@ -182,6 +198,7 @@ for (const [name, width, height] of [["a phone", 390, 780], ["a short phone", 39
   const closed = await page.locator("#panel").isHidden();
   check(expanded === "true" && /Stage 3 of 5/i.test(panel) && /The rescues\s+Hard · 0 of 2/.test(panel) && closed && (await text(page, "#live-head")) === "Your turn: speak now",
     "The progress panel opens and closes without touching the session", { expanded, closed, panel: panel.slice(0, 200) });
+  // Mute: the microphone stops, the headline says so, and Unmute brings his turn back.
   await page.click("#mute");
   const muted = [await text(page, "#live-head"), await page.locator("#mute").getAttribute("aria-label")];
   await page.click("#mute");
@@ -191,6 +208,7 @@ for (const [name, width, height] of [["a phone", 390, 780], ["a short phone", 39
   await page.close();
 }
 
+// 4. After a round the coach coached in this sitting, End shows the scores once they are saved.
 {
   const { page, site } = await open({
     turns: [[["Time out. Coach here. ", "That round ends here. Seven point seven out of ten; not a pass yet."], { round: "ended: goal met", drill: "rescues" }]],
@@ -213,6 +231,7 @@ for (const [name, width, height] of [["a phone", 390, 780], ["a short phone", 39
   await page.close();
 }
 
+// 5. End with no round coached: home, with "You ended the training". 6. A site that is shut.
 {
   const { page } = await open({ width: 390, height: 844, turns: [[["Let's begin with the lesson."], {}]] });
   await page.click("#bottom [data-act=continue]");
@@ -235,6 +254,8 @@ for (const [name, width, height] of [["a phone", 390, 780], ["a short phone", 39
   await page.close();
 }
 
+// 7. Starting a group again, on a phone: the link under its path, the word typed to confirm, and the
+// path afterwards.
 {
   const { page, site } = await open({ width: 390, height: 844 });
   await page.evaluate(() => localStorage.setItem("sessions", JSON.stringify({ "jehovahs-witnesses": { id: "s1", at: Date.now() }, islam: { id: "s2", at: Date.now() } })));
@@ -247,6 +268,7 @@ for (const [name, width, height] of [["a phone", 390, 780], ["a short phone", 39
   const shut = await page.locator("#do-reset").getAttribute("aria-disabled");
   const order = await page.locator("#page .foot .btn").allInnerTexts();
   await shot(page, "reset-confirm-phone");
+  // A wrong word is called wrong, and Reset stays shut, even when it is pressed.
   await page.fill("#confirm-word", "rest");
   const wrong = [await text(page, "#confirm-status"), await page.locator("#do-reset").getAttribute("aria-disabled"), await page.locator("#confirm-word").getAttribute("aria-invalid")];
   // (Forced: the test's browser driver won't press a button marked disabled, though a finger can.)
@@ -259,6 +281,7 @@ for (const [name, width, height] of [["a phone", 390, 780], ["a short phone", 39
   await page.locator("h1", { hasText: "Your path" }).waitFor();
   const keptPath = await text(page, "#page");
   check(site.deleted.length === 0 && /Stage 3 of 5/.test(keptPath) && !/Progress reset/.test(keptPath), "Keep my progress goes back to the path and resets nothing", { deleted: site.deleted, keptPath: keptPath.slice(0, 200) });
+  // The word in any letter case opens Reset. A reset the site fails is said to have failed, and nothing is lost.
   await page.locator("#page .reset-link").click();
   await page.locator("#confirm-word").waitFor();
   const emptied = await page.inputValue("#confirm-word");
@@ -284,6 +307,7 @@ for (const [name, width, height] of [["a phone", 390, 780], ["a short phone", 39
   check(site.deleted.join() === "jehovahs-witnesses,jehovahs-witnesses" && where === "#path/jehovahs-witnesses" && /Your path\s+Not started/.test(after) && /Your first session/.test(after)
     && /Start/.test(await text(page, "#start")) && !/Stage 3 of 5/.test(after) && !/Reset this group's progress/.test(after) && !kept["jehovahs-witnesses"] && kept.islam?.id === "s2" && /^Progress reset/.test(announced),
     "After the reset: the group's path, not started, with the notice; its kept session is dropped, the other group's kept", { deleted: site.deleted, where, kept, announced, after: after.slice(0, 300) });
+  // Back never returns to a reset already done, and the notice lasts only until he moves on.
   await page.goBack();
   await page.waitForTimeout(150);
   await page.goBack();
@@ -300,6 +324,8 @@ for (const [name, width, height] of [["a phone", 390, 780], ["a short phone", 39
   await page.close();
 }
 
+// 8. Starting a group again, on a wide screen: the link beside the group, Enter to confirm, and the
+// group not started beside the list.
 {
   const { page, site } = await open();
   await page.locator("#detail .reset-link").click();
@@ -316,6 +342,7 @@ for (const [name, width, height] of [["a phone", 390, 780], ["a short phone", 39
   check(backTo === "Boot camp" && order.join("|") === "Keep my progress|Reset this group" && site.deleted.join() === "jehovahs-witnesses" && /Progress reset/.test(detail)
     && /Not started\s+Jehovah's Witnesses/.test(detail) && /Your first session/i.test(detail) && !/Reset this group's progress/.test(detail) && /Not started/.test(groups[0]) && /Active/.test(groups[1]),
     "On a wide screen: Enter confirms, and the group is shown not started beside the list, with the notice", { backTo, order, deleted: site.deleted, groups, detail: detail.slice(0, 300) });
+  // Another group has its own reset and no notice; one never begun has nothing to reset.
   await page.locator('#groups [data-group="islam"]').click();
   await page.waitForFunction(() => /Islam/.test(document.querySelector("#detail h2")?.textContent ?? ""));
   const islam = [await text(page, "#detail"), await page.locator("#detail .reset-link").getAttribute("href")];
