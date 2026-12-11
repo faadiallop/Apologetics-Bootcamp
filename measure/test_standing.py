@@ -57,10 +57,10 @@ class Guard(unittest.TestCase):
     def tearDown(self):
         self.tmp.cleanup()
 
-    def run_guard(self):
+    def run_guard(self, base=None):
         git(self.repo, "add", "-A")
         git(self.repo, "commit", "-q", "-m", "pr")
-        return subprocess.run([sys.executable, "-I", SCRIPT, self.base, "HEAD"], cwd=self.repo,
+        return subprocess.run([sys.executable, "-I", SCRIPT, base or self.base, "HEAD"], cwd=self.repo,
                               capture_output=True, encoding="utf-8")
 
     def test_C1_an_edited_existing_test_is_red_and_named(self):
@@ -113,7 +113,7 @@ class Guard(unittest.TestCase):
         git(self.repo, "commit", "-qam", "next moves")
         git(self.repo, "checkout", "-q", "pr")
         write(self.repo, "measure/new_test_thing.py", "new\n")
-        got = self.run_guard()
+        got = self.run_guard(base=git(self.repo, "rev-parse", "next"))   # the workflow passes next's tip
         self.assertEqual(got.returncode, 0, got.stdout + got.stderr)
 
     def test_C2_only_added_files_pass_new_tests_among_them(self):
