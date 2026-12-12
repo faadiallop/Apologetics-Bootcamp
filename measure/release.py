@@ -24,7 +24,7 @@ Run from the repo:
       release's record, the site round's result and the run again: exits 0 to
       go, 1 to stop, and prints the reasons to stop, or the notes on going.
   python3 measure/release.py failure STAGE SHA BASE RUN_URL [--reasons F] [--moved yes] [--why W]
-      The issue the release files in the task queue when STAGE (look, checks,
+      The issue the release files in this repo when STAGE (look, checks,
       gate, publish or schema) went wrong: prints its title, then its body.
 
 A script decides these, not a model (PLAN.md, section 2). Standard library only.
@@ -139,7 +139,7 @@ def summary(base, head, measure):
         "deploy": "The site is deployed from `main` right after it moves, then checked; if the check fails, "
                   "the site and `main` both go back.",
         "schema": "**The database changes** (`site/schema.sql`), so the site is not deployed by itself. "
-                  "The task queue holds the step for the author: apply the change and deploy by hand, "
+                  "An issue here, labelled `release-failed`, holds the step for the author: apply the change and deploy by hand, "
                   "as `site/README.md` says.",
         "none": "Nothing the site bundles changed, so it is not deployed.",
     }[s])
@@ -280,12 +280,12 @@ def gate(results, base, round_result, confirm=None):
     return reasons, notes
 
 
-QUEUE_NOTE = ("No release starts while this issue is open. Once it is closed, the release tries again on "
+WAIT_NOTE = ("No release starts while this issue is open. Once it is closed, the release tries again on "
               "`next` as it then stands, when the owner next starts one.")
 
 
 def failure(stage, sha, base, run_url, reasons=None, moved=False, why=""):
-    """(title, body) of the issue the release files in the task queue."""
+    """(title, body) of the issue the release files in this repo, labelled `release-failed`."""
     short = sha[:8] if sha else ""
     fix = "Fix the fault with a pull request into `next`."
     if stage == "look" and why == "diverged":
@@ -323,7 +323,7 @@ def failure(stage, sha, base, run_url, reasons=None, moved=False, why=""):
             f"database.\n\nThe run: {run_url}\n\n<!-- release-failure schema {sha} -->")
     else:
         raise ValueError(f"no such stage: {stage}")
-    return title, f"{text}\n\nThe run: {run_url}\n\n{QUEUE_NOTE}\n\n<!-- release-failure {stage} {sha} -->"
+    return title, f"{text}\n\nThe run: {run_url}\n\n{WAIT_NOTE}\n\n<!-- release-failure {stage} {sha} -->"
 
 
 def load_json(path):
