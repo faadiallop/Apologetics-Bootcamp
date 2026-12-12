@@ -2,6 +2,7 @@
 import datetime
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -181,7 +182,7 @@ class Failure(unittest.TestCase):
         self.assertIn("nothing changed", release.failure("publish", A, B, self.URL, moved=False)[1])
         schema = release.failure("schema", A, B, self.URL)[1]
         self.assertIn("schema.sql", schema)
-        self.assertNotIn(release.QUEUE_NOTE, schema)
+        self.assertNotIn(release.WAIT_NOTE, schema)
         with self.assertRaises(ValueError):
             release.failure("hold", A, B, self.URL)
 
@@ -250,6 +251,27 @@ class ReleaseWorkflowTrigger(unittest.TestCase):
         self.assertFalse([l for l in on if l.strip().startswith("schedule")], "a schedule trigger remains")
         self.assertFalse([l for l in lines if "cron:" in l], "a cron line remains")
         self.assertTrue([l for l in on if l.strip() == "workflow_dispatch:"], "no start by hand")
+
+
+class ReleaseFailuresStayHere(unittest.TestCase):
+    """A failure of the release is filed in this repo, so the release needs no other repo."""
+
+    def setUp(self):
+        path = os.path.join(HERE, "..", ".github", "workflows", "release.yml")
+        with open(path, encoding="utf-8") as f:
+            self.text = f.read()
+
+    def test_the_workflow_names_no_other_repo_and_asks_no_app_token_for_issues(self):
+        self.assertFalse("task-queue" in self.text or "task queue" in self.text, "the task queue is still named")
+        self.assertFalse("permission-issues" in self.text, "an App token is still asked for issues")
+
+    def test_the_failure_and_the_wait_use_one_label_that_is_not_the_records(self):
+        label = re.search(r"^  FAILED_LABEL: (\S+)$", self.text, re.M)
+        self.assertTrue(label, "no FAILED_LABEL")
+        self.assertNotEqual(label.group(1), "release", "closing a record labelled release starts the copies")
+        waits = 'repos/$GITHUB_REPOSITORY/issues?state=open&labels=$FAILED_LABEL' in self.text
+        self.assertTrue(waits, "the first step does not look here for a waiting failure")
+        self.assertTrue('--label "$FAILED_LABEL"' in self.text, "the failure is not filed with the label")
 
 
 if __name__ == "__main__":

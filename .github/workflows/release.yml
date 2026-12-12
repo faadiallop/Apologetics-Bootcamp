@@ -1,10 +1,9 @@
 # Build step 4 of measure/PLAN.md: the release, from next to main (section 7).
 #
 # A run the owner starts by hand, which makes no model calls unless it prepares a release:
-# - If a failure of the release waits in the task queue (an open issue in
-#   faadiallop/task-queue labelled release and repo:apologetics-bootcamp), it
-#   does nothing. The failure is fixed there, and closing that issue lets a later
-#   run try again.
+# - If a failure of the release waits here (an open issue in this repo labelled
+#   "release-failed"), it does nothing. Closing that issue lets a later run try
+#   again.
 # - Otherwise, if next has moved past main, it fixes on next's latest commit and runs
 #   every script check, the site checks, the full measure, and the site round
 #   with the tester rounds, on it. Where a statement that passed at the last
@@ -22,11 +21,11 @@
 #   tester rounds left and files what holds up as issues here, labelled
 #   "by-tester". If the judge fails, the release stands, and the judge files an
 #   issue here saying so, so that no session goes unread unseen.
-# - When anything fails, it files one issue in the task queue saying what happened
-#   and what to do, labelled "proposed": the author's "queued" is the yes that
-#   starts a worker on it (the queue's CLAUDE.md). When the release changes the
-#   database, it files the step for the author instead, labelled "needs-owner".
-#   No release starts while either is open.
+# - When anything fails, it files one issue here saying what happened and what
+#   to do, labelled "release-failed". When the release changes the database, it
+#   files the step for the author under the same label. No release starts while
+#   either is open. The label is not "release", since closing a record labelled
+#   "release" starts the update of the copies (CLAUDE.md).
 #
 # A release goes out only when the owner starts one. The full measure is what costs.
 #
@@ -37,9 +36,8 @@
 # - an environment named "release", allowed for main only, holding the variable
 #   RELEASE_APP_ID and the secret RELEASE_APP_PRIVATE_KEY (the release App: it
 #   needs Contents read and write, and must be allowed past main's branch rule,
-#   force pushes included, so that it can move main back; it also needs Issues
-#   read and write, and must be installed on faadiallop/task-queue, so that it can
-#   read and file failures there), and the secrets CLOUDFLARE_API_TOKEN (able to
+#   force pushes included, so that it can move main back), and the secrets
+#   CLOUDFLARE_API_TOKEN (able to
 #   deploy this one Worker) and CLOUDFLARE_ACCOUNT_ID;
 # - the "measure" environment allowed for main as well, for the full measure.
 name: release
@@ -62,30 +60,19 @@ permissions:
 
 env:
   SITE_URL: https://bootcamp-site.bootcamp-site.workers.dev
-  QUEUE: faadiallop/task-queue
-  QUEUE_LABEL: repo:apologetics-bootcamp
+  FAILED_LABEL: release-failed
 
 jobs:
   look:
     name: Look for a release to make
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    environment: release   # for the App's key, to read the task queue
     outputs:
       prepare: ${{ steps.look.outputs.prepare }}
       sha: ${{ steps.look.outputs.sha }}
       base: ${{ steps.look.outputs.base }}
       why: ${{ steps.look.outputs.why }}
     steps:
-      - name: Get a token that reads the task queue's issues
-        id: queue
-        uses: actions/create-github-app-token@v1
-        with:
-          app-id: ${{ vars.RELEASE_APP_ID }}
-          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
-          owner: faadiallop
-          repositories: task-queue
-          permission-issues: read
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
@@ -93,13 +80,12 @@ jobs:
       - id: look
         env:
           GH_TOKEN: ${{ github.token }}
-          QUEUE_TOKEN: ${{ steps.queue.outputs.token }}
         run: |
           git fetch -q origin main next
-          waiting="$(GH_TOKEN="$QUEUE_TOKEN" gh api "repos/$QUEUE/issues?state=open&labels=release,$QUEUE_LABEL&per_page=10" \
+          waiting="$(gh api "repos/$GITHUB_REPOSITORY/issues?state=open&labels=$FAILED_LABEL&per_page=10" \
             --jq '[.[] | select(.pull_request == null)][0].number // empty')"
           if [ -n "$waiting" ]; then
-            echo "A failure of the release waits in the task queue ($QUEUE#$waiting); no release starts until it is closed." \
+            echo "A failure of the release waits ($GITHUB_REPOSITORY#$waiting); no release starts until it is closed." \
               | tee -a "$GITHUB_STEP_SUMMARY"; exit 0
           fi
           main="$(git rev-parse origin/main)"; next="$(git rev-parse origin/next)"
@@ -396,7 +382,7 @@ jobs:
   # ---------------------------------------------------------------- report
 
   report:
-    name: File what went wrong in the task queue
+    name: File what went wrong
     needs: [look, checks, gate, publish]
     if: >-
       ${{ !cancelled() && (needs.look.result == 'failure' || needs.checks.result == 'failure'
@@ -404,17 +390,7 @@ jobs:
       || needs.publish.outputs.site == 'schema') }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    environment: release
     steps:
-      - name: Get a token that files issues in the task queue
-        id: queue
-        uses: actions/create-github-app-token@v1
-        with:
-          app-id: ${{ vars.RELEASE_APP_ID }}
-          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
-          owner: faadiallop
-          repositories: task-queue
-          permission-issues: write
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
@@ -427,7 +403,7 @@ jobs:
           name: release-record
           path: record
       - env:
-          GH_TOKEN: ${{ steps.queue.outputs.token }}
+          GH_TOKEN: ${{ github.token }}
           LOOK: ${{ needs.look.result }}
           CHECKS: ${{ needs.checks.result }}
           GATE: ${{ needs.gate.result }}
@@ -446,11 +422,7 @@ jobs:
           python3 measure/release.py failure "$stage" "$SHA" "$BASE" "$RUN_URL" --reasons record/verdict.md \
             --moved "$MOVED" --why "$WHY" > issue.md
           tail -n +2 issue.md > body.md
-          gh label create release --repo "$QUEUE" --color 5319e7 \
-            --description "Filed by a project's release: what went wrong, or a step it left for the owner" 2>/dev/null || true
-          # A failure is a proposal: the owner's own "queued" is the yes that starts a worker on it.
-          # A database change is the owner's own step, which no worker can take.
-          labels=(-f "labels[]=release" -f "labels[]=$QUEUE_LABEL")
-          if [ "$stage" = schema ]; then labels+=(-f "labels[]=needs-owner"); else labels+=(-f "labels[]=proposed"); fi
-          url="$(gh api "repos/$QUEUE/issues" -f title="$(head -n 1 issue.md)" -F body=@body.md "${labels[@]}" --jq .html_url)"
-          echo "Filed in the task queue: $url" | tee -a "$GITHUB_STEP_SUMMARY"
+          gh label create "$FAILED_LABEL" --repo "$GITHUB_REPOSITORY" --color b60205 \
+            --description "A release that did not go out, or a step it left for the author; no release starts while one is open" 2>/dev/null || true
+          url="$(gh issue create --repo "$GITHUB_REPOSITORY" --label "$FAILED_LABEL" --title "$(head -n 1 issue.md)" --body-file body.md)"
+          echo "Filed: $url" | tee -a "$GITHUB_STEP_SUMMARY"
