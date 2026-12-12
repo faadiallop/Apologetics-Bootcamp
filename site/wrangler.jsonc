@@ -20,7 +20,6 @@
     "SITE_TIGHTEN_AT_USD": "84",
     "TURNS_PER_MINUTE": "6",
     "KEEP_CONVERSATIONS_DAYS": "14",
-    "COACH_THINKING": "adaptive",
     "HEARING": "flux"
   }
 }

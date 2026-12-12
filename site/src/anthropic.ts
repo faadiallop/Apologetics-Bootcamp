@@ -76,15 +76,13 @@ export const COACH_MAX_TOKENS = 16000;
 
 const cachedForAnHour = (text: string) => ({ type: "text" as const, text, cache_control: { type: "ephemeral" as const, ttl: "1h" as const } });
 
-export type CoachThinking = "adaptive" | "between_tools";
-
-export function coachRequest(groupId: string, coachThinking: CoachThinking = "adaptive") {
+export function coachRequest(groupId: string) {
   const [shared, own] = coachSystem(groupId);
   return {
     model: COACH_MODEL,
     max_tokens: COACH_MAX_TOKENS,
     output_config: { effort: "low" as const },
-    thinking: { type: coachThinking },
+    thinking: { type: "adaptive" as const },
     system: [cachedForAnHour(shared), cachedForAnHour(own)],
     tools: TOOLS,
   };
@@ -107,11 +105,11 @@ export interface CoachResponse {
 
 export type CallCoach = (messages: Anthropic.MessageParam[], onText: (delta: string) => void) => Promise<CoachResponse>;
 
-export function makeModels(apiKey: string, groupId: string, record: Record, coachThinking: CoachThinking = "adaptive"): Models {
+export function makeModels(apiKey: string, groupId: string, record: Record): Models {
   const client = new Anthropic({ apiKey });
   return coachWith(record, async (messages, onText) => {
     const stream = client.messages.stream({
-      ...coachRequest(groupId, coachThinking),
+      ...coachRequest(groupId),
       // The conversation so far is cached as well, for five minutes, up to its last message, so each
       // turn pays full price only for what is new. (A one-hour entry must come before a five-minute one.)
       cache_control: { type: "ephemeral" },

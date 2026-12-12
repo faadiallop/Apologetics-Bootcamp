@@ -7,9 +7,6 @@ const number = (source: string, name: string) => Number(new RegExp(`\\b${name}\\
 describe("settings that change only with evidence", () => {
   const vars = JSON.parse(text("wrangler.jsonc").replace(/^\s*\/\/.*$/gm, "")).vars;
 
-  it("keeps the coach thinking first until a graded round shows otherwise", () => {
-    expect(vars.COACH_THINKING).toBe("adaptive");
-  });
   it("keeps hearing on flux until a timed comparison shows otherwise", () => {
     expect(vars.HEARING).toBe("flux");
   });

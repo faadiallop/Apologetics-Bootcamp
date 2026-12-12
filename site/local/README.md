@@ -31,7 +31,7 @@ The Worker can't start a program, so for each coach turn it sends the request to
 It is close to the live site, but not the same. The measure judges the coach on the API; the site round runs him through this bridge, on the subscription, since Dec 9, 2026, at the owner's word:
 
 - Claude Code adds a little of its own to each call, and the tools are named `mcp__coach__start_round` and so on. The coach is told those names.
-- His thinking is the model's own; `COACH_THINKING` has no effect here.
+- His thinking is the model's own.
 - If the bridge is restarted part-way through a session, the coach is given the conversation so far as a note, not as the turns themselves.
 - The cost the site logs for a turn is what it would have cost on the API. It isn't billed to the key; it counts against your plan's usage instead.
 

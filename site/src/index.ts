@@ -268,7 +268,7 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
     used.push({ role, model, usage, cost: costMicros(model, usage), doneMs: Date.now() - began });
   const models = onSubscription(env, request)
     ? makeBridgeModels(env.COACH_BRIDGE_URL || "http://127.0.0.1:8788", id, group, record)
-    : makeModels(env.ANTHROPIC_API_KEY, group, record, env.COACH_THINKING === "between_tools" ? "between_tools" : "adaptive");
+    : makeModels(env.ANTHROPIC_API_KEY, group, record);
 
   const { readable, writable } = new TransformStream<Uint8Array, Uint8Array>();
   const writer = writable.getWriter();
@@ -349,7 +349,6 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
       card_saved: result?.kept ? (result.kept.problems.length ? "fields refused" : "saved") : undefined,
       cut_off: result?.cutOff,
       calls: used.map((u) => u.role + ":" + u.model),
-      thinking: env.COACH_THINKING === "between_tools" ? "between_tools" : "adaptive",
       first_word_ms: firstWordMs,
       previous_wait_ms: previousWait,
       call_done_ms: used.map((u) => u.doneMs),

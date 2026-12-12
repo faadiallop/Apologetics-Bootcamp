@@ -180,6 +180,7 @@ describe("what is sent for the coach", () => {
     expect(request.system[1].text).toContain("Muslims");
     expect(request.max_tokens).toBe(COACH_MAX_TOKENS);
     expect(request.tools).toBe(TOOLS);
+    expect(request.thinking).toEqual({ type: "adaptive" });
     // The cost figures in the README stand on the materials being kept for an hour.
     expect(request.system.map((block) => block.cache_control)).toEqual([
       { type: "ephemeral", ttl: "1h" },

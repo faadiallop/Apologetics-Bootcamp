@@ -17,7 +17,6 @@
 //   - The coach: the copy runs with COACH_ENGINE = "claude-code" and sends each coach call to the
 //     coach bridge (local/coach-bridge.mjs), which this starts beside it. The copy's spending limits
 //     are all set to --cap, counted at API prices, so the site itself stops a round that runs long.
-//     --coach-thinking has no effect on that path (local/README.md).
 //   - The trainee and the grader, as before.
 //
 // A round that reaches a practice conversation (rounds/practice-round.md) gives the card the
@@ -27,10 +26,7 @@
 //
 // Usage, from site/: node rounds/run.mjs [--round rounds/short-round.md] [--cap 1]
 //                    [--turns N] [--out round.json] [--headed]
-//                    [--coach-thinking adaptive|between_tools]
-// --coach-thinking overrides COACH_THINKING in wrangler.jsonc for this copy only, so that both
-// settings can be graded on one commit. Each turn's thinking and first_word_ms, read from the
-// copy's own log, go into the report.
+// Each turn's first_word_ms, read from the copy's own log, goes into the report.
 // --cap is the round file's own Cap when not given, and $1 when the file gives none.
 // It exits 0 when every script check and graded statement passed, and 1 otherwise.
 
@@ -57,13 +53,11 @@ const BASE = `http://127.0.0.1:${PORT}`;
 // Where the coach bridge listens: the copy sends each coach call there.
 const BRIDGE = `http://127.0.0.1:${PORT + 1}`;
 const TURN_TIMEOUT_MS = 180_000;
-const THINKING = args["coach-thinking"];
 // Wrangler is run by Node directly, not through npx or a shell, so that stopping it stops the
 // server under it too, on Windows as well, and paths with spaces need no quoting.
 const WRANGLER = join(SITE, "node_modules", "wrangler", "bin", "wrangler.js");
 const log = (m) => console.error(`[round] ${m}`);
 
-if (THINKING !== undefined && THINKING !== "adaptive" && THINKING !== "between_tools") fail("--coach-thinking must be adaptive or between_tools.");
 let CLAUDE;
 try { CLAUDE = claudeCommand(); } catch (error) { fail(error.message); }
 
@@ -126,7 +120,6 @@ async function run() {
   log("Starting the coach bridge");
   bridge = startBridge();
   await waitFor(async () => (await fetch(BRIDGE + "/").catch(() => null))?.ok, 60_000, "the coach bridge to start", 500, bridge);
-  if (THINKING) vars.COACH_THINKING = THINKING;
   server = startServer([WRANGLER, "dev", "--local", "--ip", "127.0.0.1", "--port", String(PORT), "--persist-to", state,
     "--config", configFile, "--var", ...Object.entries(vars).map(([k, v]) => `${k}:${v}`)]);
   log("Starting the site");
@@ -490,8 +483,8 @@ function startServer(a) {
   return p;
 }
 
-// The site logs one JSON line a turn (src/index.ts). Its thinking setting and timings go into the
-// report; nothing that was said is in that line.
+// The site logs one JSON line a turn (src/index.ts). Its timings go into the report; nothing that
+// was said is in that line.
 function timings() {
   let rest = "";
   return (d) => {
@@ -502,7 +495,7 @@ function timings() {
       if (at < 0) continue;
       try {
         const t = JSON.parse(line.slice(at));
-        report.timing.push({ in_round: t.in_round, round: t.round, thinking: t.thinking, first_word_ms: t.first_word_ms, ms: t.ms, cost_usd: t.cost_usd });
+        report.timing.push({ in_round: t.in_round, round: t.round, first_word_ms: t.first_word_ms, ms: t.ms, cost_usd: t.cost_usd });
       } catch { /* a line cut short; that turn's timing is left out */ }
     }
   };
@@ -590,9 +583,8 @@ function finish() {
   if (wait) lines.push("**How long he waited**", "", wait, "");
   if (report.graded.length) lines.push("**The grader**", "", ...report.graded.map((g) => `- ${mark(g.pass)} ${g.statement}<br>${g.why.replace(/\n/g, " ")}`), "");
   if (report.timing.length) {
-    const thinking = [...new Set(report.timing.map((t) => t.thinking))].join(", ");
     const words = report.timing.map((t) => t.first_word_ms ?? "none").join(", ");
-    lines.push("**Timing**", "", `Coach thinking: ${thinking}. First word, each turn (ms): ${words}.`, "");
+    lines.push("**Timing**", "", `First word, each turn (ms): ${words}.`, "");
   }
   if (report.afterwards?.length) lines.push("**The trainee, afterwards**", "", ...report.afterwards.map((a) => `- ${a.question}<br>${a.answer.replace(/\n/g, " ")}`), "");
   console.log(lines.join("\n"));
