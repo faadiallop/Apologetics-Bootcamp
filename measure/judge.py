@@ -50,15 +50,15 @@ import zipfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 SHEET = os.path.join(HERE, "judge.md")
 
-SETS = "tester-rounds"   # the artifact each set of sessions is kept as (site-round.yml)
-LABEL = "by-tester"      # on every issue filed here, and on no other
-RELEASE = "release"      # on each release's record (release.yml)
-BRANCH = "next"          # where this repo's work merges
-RULES = ("faadiallop/foundations", "main")   # the author's rules for thought and word
-EARLIER = datetime.timedelta(days=14)        # how far back a second witness may be looked for
-LARGEST = 5_000_000   # bytes: a tester's report is some tens of thousands; a larger file is left out
-LONGEST = 60000       # characters: GitHub refuses an issue's body above 65,536
-BOT = "github-actions[bot]"   # who an issue filed with the Actions token is by
+SETS = "tester-rounds"
+LABEL = "by-tester"
+RELEASE = "release"
+BRANCH = "next"
+RULES = ("faadiallop/foundations", "main")
+EARLIER = datetime.timedelta(days=14)
+LARGEST = 5_000_000
+LONGEST = 60000   # GitHub refuses an issue's body above 65,536 characters
+BOT = "github-actions[bot]"
 
 SEEN = re.compile(r"^Seen in:(.*)$", re.M)
 STANDS = "From simulated testers, not from real users."
@@ -80,9 +80,6 @@ def when(text):
     """A time GitHub gave, or a date the author did, as a time in UTC."""
     at = datetime.datetime.fromisoformat(text.strip().replace("Z", "+00:00"))
     return at if at.tzinfo else at.replace(tzinfo=datetime.timezone.utc)
-
-
-# ---------------------------------------------------------------- the rules
 
 
 def ours(issue):
@@ -175,9 +172,6 @@ def proposal(text, sets):
     return wrong
 
 
-# ---------------------------------------------------------------- GitHub
-
-
 class GitHub:
     """What the judge's script asks of GitHub, through `gh api`."""
 
@@ -251,9 +245,6 @@ class GitHub:
         """File an issue labelled "by-tester": its number."""
         fields = ["-f", "title=" + title, "-f", "body=" + body, "-f", "labels[]=" + LABEL]
         return self._call("POST", f"repos/{self.repo}/issues", fields, jq="{number}")[0]["number"]
-
-
-# ---------------------------------------------------------------- the two steps
 
 
 def listed(folder, sets):

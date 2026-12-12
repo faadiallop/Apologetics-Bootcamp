@@ -4,7 +4,6 @@ import type { Env } from "../src/index";
 
 const OWNER = "o".repeat(40);
 
-// Enough of D1 for a sign-in and the start of a turn: nothing is paused, and writes succeed.
 function env(key: string | undefined): Env {
   const statement = () => ({
     bind: () => statement(),

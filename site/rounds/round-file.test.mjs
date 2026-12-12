@@ -81,7 +81,6 @@ describe("the round files in this folder", () => {
     expect(round.card).toMatch(/^### Boot camp log/);
     expect(round.card).toContain("Hard tactics");
     expect(round.trainee).toContain("[END]");
-    // The short round gives none of these, so it runs as it did.
     expect(read("short-round.md")).toMatchObject({ card: "", cap: null, practice: false });
   });
 
@@ -97,10 +96,8 @@ describe("the round files in this folder", () => {
     expect(round.tester).toBe(true);
     expect(GROUPS).toContain(round.group);
     expect(round.name).not.toBe("");
-    // The site ends a session at 40 turns, and the page's own opening line is one of them.
     expect(round.turns).toBeGreaterThan(8);
     expect(round.turns).toBeLessThan(40);
-    // A simulated trainee drifts into playing the coach unless he is told how to stop and who he is.
     expect(round.trainee).toContain("[END]");
     expect(round.trainee).toMatch(/never coach/i);
   });

@@ -36,8 +36,6 @@ class Fake:
         self.now += datetime.timedelta(days=days)
         return self.now.isoformat()
 
-    # What the stories arrange.
-
     def release(self, reason="completed"):
         self.records.append({"created_at": self.tick(), "reason": reason})
 
@@ -60,8 +58,6 @@ class Fake:
     def comment(self, number, body, association="OWNER", author="faadiallop"):
         self.comments.setdefault(number, []).append(
             {"author": author, "association": association, "body": body, "created_at": self.tick()})
-
-    # What judge.py asks.
 
     def proposals(self):
         return [dict(issue) for issue in self.issues if judge.LABEL in issue["labels"]]

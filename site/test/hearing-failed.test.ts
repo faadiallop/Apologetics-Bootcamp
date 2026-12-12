@@ -7,7 +7,6 @@ const OWNER = "o".repeat(40);
 // Workers AI's own words when the day's free neurons are spent, as it answered on Dec 2, 2026.
 const SPENT = "AiError: 4006: you have used up your daily free allocation of 10,000 neurons, please upgrade to Cloudflare's Workers Paid plan if you would like to continue usage.";
 
-// Enough of D1 for the owner to be heard: nothing is paused, nothing spent, and writes succeed.
 function env(fails: string): Env {
   const statement = () => ({
     bind: () => statement(),
@@ -19,7 +18,6 @@ function env(fails: string): Env {
   return { DB: { prepare: statement }, OWNER_TOKEN: OWNER, AI } as unknown as Env;
 }
 
-// One second of silence, long enough to be sent to the speech model.
 const hearOnce = (e: Env) =>
   worker.fetch(
     new Request("https://site.test/api/listen", {
