@@ -2,7 +2,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { parseRound, roundProblems } from "./round-file.mjs";
+import { everyTurnStatements, parseRound, roundProblems } from "./round-file.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const read = (file) => parseRound(readFileSync(join(here, file), "utf8"));
@@ -103,5 +103,14 @@ describe("the round files in this folder", () => {
     // A simulated trainee drifts into playing the coach unless he is told how to stop and who he is.
     expect(round.trainee).toContain("[END]");
     expect(round.trainee).toMatch(/never coach/i);
+  });
+});
+
+describe("the statements every turn is graded on", () => {
+  it("are read from the measure, without their front matter", () => {
+    const got = everyTurnStatements();
+    expect(got.length).toBe(3);
+    for (const s of got) expect(s.startsWith("---")).toBe(false);
+    expect(got[0]).toMatch(/stage direction/);
   });
 });

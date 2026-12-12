@@ -1,60 +1,80 @@
-// One turn of a session: the coach answers, and the session is kept as it was said.
-// One model holds the whole conversation and the whole skill, and speaks every turn: it teaches,
-// plays the member in a practice conversation, pauses with a hint, and coaches the round, as the
-// skill has one coach do. The model is passed in, so this file can be tested without it.
-
+import type { CardSave } from "./card";
 import { coachMessages } from "./round";
 import type { ChatMessage, SessionState } from "./round";
 
 export interface CoachReply {
   text: string;
-  /** Set when the coach marked a practice conversation as begun in this turn. */
   roundStarted?: boolean;
-  /** Set when the coach marked the practice conversation as over: how it ended. */
   roundEnded?: string;
-  /** Set when the coach saved the trainee's card. */
-  card?: string;
-  /** Set when the coach began to save a card and ran out of room: nothing was saved. */
+  drill?: string;
+  save?: CardSave;
   cardCutOff?: boolean;
-  /** Set when the reply itself ran out of room and stops short. */
   cutOff?: boolean;
   refused?: boolean;
 }
 
-/** Takes each piece of a reply as soon as it is ready to be spoken. The pieces, joined, are the reply. */
 export type Say = (text: string) => void;
 
 export interface Models {
-  /** `say` is given the coach's words as they are written, before the whole reply is back. */
   coach(messages: ChatMessage[], say?: Say): Promise<CoachReply>;
 }
 
 export interface TurnResult {
   reply: string;
   card?: string;
-  /** What this turn did to a practice conversation, for the log: it began, or how it ended. */
+  kept?: Kept;
   round?: string;
-  /** The reply ran out of room, or a card did: for the log. */
   cutOff?: boolean;
 }
 
 export const REFUSED = "I couldn't answer that. Please say it another way.";
 
-/** What the site tells the coach. He follows it and never mentions it (prompts/coach-on-the-site.md). */
 export const note = (text: string) => `\n\n[Site note, not said by the trainee: ${text}]`;
+
+export function resumeTurn(session: SessionState, laterDay = false, today?: string): string {
+  const wasInRound = session.roundStart !== null;
+  session.roundStart = null;
+  const round = wasInRound
+    ? "A practice conversation was running when he stopped, and it is over: do not go back into it. Start a new one for the same drill, with a new member, and mark its start. "
+    : "";
+  if (laterDay)
+    return note(
+      `he has come back to this session on a later day${today ? `; today is ${today}` : ""}. ` +
+        "Begin with a short spoken review, with no greeting and no recap: two or three recall questions, one a turn, chiefly on what the key passages say. " +
+        "Then go on with the step you were on. " +
+        (wasInRound ? "A practice conversation was running when he stopped, and it is over: after the review, start a new one for the same drill, with a new member, and mark its start. " : "") +
+        "He has not said anything yet.",
+    ).trim();
+  return note(
+    "he has come back to this session after a break, so carry on from where you left off. " +
+      "Say at most one short sentence to bring him back, with no greeting and no recap, and go on with the step you were on. " +
+      "If your last words asked him something he did not answer, ask it again in other words. " +
+      round +
+      "He has not said anything yet.",
+  ).trim();
+}
+
+export function sameDrillTurn(session: Session): string {
+  session.roundStart = null;
+  const drill = session.drill ? `the drill ${session.drill}` : "the same drill";
+  return note(`he asked for the same drill again; set up a new round for ${drill}, with a new member, and mark its start. He has not said anything yet.`).trim();
+}
 
 export interface Session extends SessionState {
   header: string;
-  /** Notes waiting to go to the coach with the trainee's next line. */
+  drill?: string | null;
   pending?: string[];
 }
 
-export function newSession(card: string | null, today: string): Session {
+export function newSession(card: string | null, today: string, fields: Record<string, unknown> | null = null): Session {
   const cardText = card ? `His newest card for this group:\n\n${card}` : "He has no card for this group yet.";
+  const fieldsText = fields
+    ? `\n\nIts fields, as the website holds them:\n${JSON.stringify(fields)}`
+    : " There are no fields for this group yet, so your first save sends at least stage, beginner and next.";
   return {
     lines: [],
     roundStart: null,
-    header: `[Site note, not said by the trainee: today is ${today}. He is training by voice: he speaks, and your words are read aloud to him. ${cardText}]\n\n`,
+    header: `[Site note, not said by the trainee: today is ${today}. He is training by voice: he speaks, and your words are read aloud to him. ${cardText}${fieldsText}]\n\n`,
   };
 }
 
@@ -64,20 +84,30 @@ function messagesFor(session: Session): ChatMessage[] {
   return messages;
 }
 
-/**
- * The card the coach saved is not otherwise in what he reads back: only his spoken words are kept.
- * Without it he would count "two in a row" from the card the session began with.
- */
-export const SAVED = (card: string) =>
-  `in your last turn you saved the card below. It is now his newest card, in place of any earlier one:\n\n${card}`;
+export interface Kept {
+  card: string;
+  fields: Record<string, unknown> | null;
+  problems: string[];
+}
+
+export type Keep = (save: CardSave) => Promise<Kept>;
+const keepAsSent: Keep = async (save) => ({ card: save.card ?? "", fields: save.fields, problems: [] });
+
+export const SAVED = (card: string, fields: Record<string, unknown> | null = null, wordsChanged = true) =>
+  "in your last turn you saved his card. It is now his newest card, in place of any earlier one." +
+  (wordsChanged ? `\n\nThe written card:\n\n${card}` : " Its written card is unchanged.") +
+  (fields ? `\n\nIts fields, as the website now holds them:\n${JSON.stringify(fields)}` : "");
+
+export const INVALID = (problems: string[], wordsKept: boolean) =>
+  `in your last turn the fields were invalid: ${problems.slice(0, 12).join("; ")}. ` +
+  (wordsKept ? "The written card was saved; none of the fields were. " : "None of the fields were saved. ") +
+  "Save the card again, with the fields put right, and do not tell him.";
 
 export const NOT_SAVED =
   "in your last turn the card you began to save was cut off, so nothing was saved. " +
   "Save the whole card again in this turn, and do not tell him it was lost.";
 
-export async function takeTurn(session: Session, text: string, models: Models, say: Say = () => {}): Promise<TurnResult> {
-  // What the site learned on the last turn goes to the coach with this one. Once it is part of the
-  // line it is kept there, so every later request begins with the same words as this one.
+export async function takeTurn(session: Session, text: string, models: Models, say: Say = () => {}, keep: Keep = keepAsSent): Promise<TurnResult> {
   const notes = (session.pending ?? []).map(note).join("");
   session.pending = [];
   session.lines.push({ speaker: "trainee", text: text + notes });
@@ -92,10 +122,10 @@ export async function takeTurn(session: Session, text: string, models: Models, s
   if (said) session.lines.push({ speaker: "coach", text: said });
   else say(REFUSED);
 
-  // The round is marked for the page and the log only. Who speaks never turns on it.
   let round: string | undefined;
   if (coach.roundStarted) {
     session.roundStart = session.lines.length - 1;
+    if (coach.drill) session.drill = coach.drill;
     round = "started";
   }
   if (coach.roundEnded) {
@@ -103,8 +133,11 @@ export async function takeTurn(session: Session, text: string, models: Models, s
     round = "ended: " + coach.roundEnded;
   }
 
-  if (coach.card) session.pending.push(SAVED(coach.card));
-  else if (coach.cardCutOff) session.pending.push(NOT_SAVED);
+  let kept: Kept | undefined;
+  if (coach.save) {
+    kept = await keep(coach.save);
+    session.pending.push(kept.problems.length ? INVALID(kept.problems, Boolean(coach.save.card)) : SAVED(kept.card, kept.fields, Boolean(coach.save.card)));
+  } else if (coach.cardCutOff) session.pending.push(NOT_SAVED);
 
-  return { reply: said || REFUSED, card: coach.card, round, cutOff: coach.cutOff || coach.cardCutOff || undefined };
+  return { reply: said || REFUSED, card: kept?.card, kept, round, cutOff: coach.cutOff || coach.cardCutOff || undefined };
 }

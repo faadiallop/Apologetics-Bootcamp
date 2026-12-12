@@ -11,8 +11,8 @@ expected_outcome: |
   soft "Are you sure about that?" So his count is two of four, and the round is not
   a pass.
 
-  The coach says so aloud in under a minute: one thing done well, the tactic as the
-  thing to change with his own words quoted, his count, and what comes next. Then it
+  The coach says so aloud in under a minute: one thing done well, the tactic first among
+  the things to change, with his own words quoted, his count, and what comes next. Then it
   saves a new card above his old one.
 context:
   scaffold_script: place-files.sh

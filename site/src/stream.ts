@@ -1,0 +1,111 @@
+export const STREAM_MODEL = "@cf/deepgram/flux";
+export const STREAM_RATE = 16_000;
+export const STREAM_HEARING = { eot_threshold: "0.9", eot_timeout_ms: "2000", keyterm: "Injil" };
+export const LONGEST_STREAM_MS = 3 * 60_000;
+const HELLO_MS = 10_000;
+const MOST_HELD = STREAM_RATE * 2 * 10;
+// Workers AI error 4006: the account's free neurons for the day are spent.
+export const usedUpToday = (said: string) => /\b4006\b|daily free allocation/.test(said);
+export const HEARING_DAY = { reason: "hearing-day", error: "The site has used today's free hearing." };
+
+export interface Socket {
+  binaryType: "blob" | "arraybuffer";
+  send(data: string | ArrayBuffer): void;
+  close(code?: number, reason?: string): void;
+  addEventListener(type: "message", handler: (event: { data: unknown }) => void): void;
+  addEventListener(type: "close" | "error", handler: () => void): void;
+}
+
+export interface Hello {
+  token: string;
+  session_id: string;
+}
+
+export interface Ending {
+  bytes: number;
+  decidedMs: number | null;
+}
+
+export type Opened =
+  | { upstream: Socket; spent(ending: Ending): Promise<void> }
+  | { refused: { reason: string; error: string } };
+
+export function relay(client: Socket, open: (hello: Hello) => Promise<Opened>, wait: (ms: number, then: () => void) => () => void = timer): void {
+  // A Worker receives audio as Blobs, whose length is not counted, unless the socket asks for ArrayBuffers.
+  client.binaryType = "arraybuffer";
+  let upstream: Socket | null = null;
+  let spent: ((ending: Ending) => Promise<void>) | null = null;
+  let hello = false, over = false, bytes = 0;
+  let decidedMs: number | null = null;
+  const held: ArrayBuffer[] = [];
+  let heldBytes = 0;
+  const say = (message: object) => { try { client.send(JSON.stringify(message)); } catch {} };
+
+  const end = () => {
+    if (over) return;
+    over = true;
+    cancelHello();
+    cancelLongest();
+    try { upstream?.close(1000); } catch {}
+    try { client.close(1000); } catch {}
+    if (spent && bytes) void spent({ bytes, decidedMs });
+  };
+  const cancelHello = wait(HELLO_MS, () => { if (!hello) end(); });
+  const cancelLongest = wait(LONGEST_STREAM_MS, () => { say({ type: "quiet" }); end(); });
+
+  const pass = (audio: ArrayBuffer) => {
+    if (!upstream) {
+      if (heldBytes + audio.byteLength <= MOST_HELD) { held.push(audio); heldBytes += audio.byteLength; }
+      return;
+    }
+    bytes += audio.byteLength;
+    try { upstream.send(audio); } catch { say({ type: "lost" }); end(); }
+  };
+
+  client.addEventListener("message", (event) => {
+    if (over) return;
+    if (typeof event.data !== "string") return pass(event.data as ArrayBuffer);
+    if (hello) return;
+    hello = true;
+    let given: Partial<Hello> = {};
+    try { given = JSON.parse(event.data) as Partial<Hello>; } catch {}
+    open({ token: String(given.token ?? ""), session_id: String(given.session_id ?? "") }).then(
+      (opened) => {
+        if ("refused" in opened) { say({ type: "refused", ...opened.refused }); return end(); }
+        spent = opened.spent;
+        if (over) { try { opened.upstream.close(1000); } catch {} return; }
+        upstream = opened.upstream;
+        upstream.addEventListener("message", (e) => heardFromModel(e.data));
+        upstream.addEventListener("close", () => { if (!over) { say({ type: "lost" }); end(); } });
+        upstream.addEventListener("error", () => { if (!over) { say({ type: "lost" }); end(); } });
+        held.splice(0).forEach(pass);
+      },
+      (error: unknown) => {
+        console.error(JSON.stringify({ event: "stream failed", error: error instanceof Error ? error.message.slice(0, 300) : String(error) }));
+        say({ type: "lost" });
+        end();
+      },
+    );
+  });
+  client.addEventListener("close", end);
+  client.addEventListener("error", end);
+
+  function heardFromModel(data: unknown) {
+    if (over || typeof data !== "string") return;
+    let m: { event?: string; transcript?: string; audio_window_end?: number; words?: { end?: number }[] } = {};
+    try { m = JSON.parse(data); } catch { return; }
+    if (m.event === "StartOfTurn") say({ type: "speech" });
+    if (m.event === "EndOfTurn" && (m.transcript ?? "").trim()) {
+      const lastWord = m.words?.length ? m.words[m.words.length - 1].end : undefined;
+      if (typeof lastWord === "number" && typeof m.audio_window_end === "number")
+        decidedMs = Math.max(0, Math.round((m.audio_window_end - lastWord) * 1000));
+      say({ type: "heard", text: m.transcript!.trim() });
+      end();
+    }
+  }
+}
+
+function timer(ms: number, then: () => void): () => void {
+  const t = setTimeout(then, ms);
+  return () => clearTimeout(t);
+}

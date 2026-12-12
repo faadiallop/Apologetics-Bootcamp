@@ -6,8 +6,6 @@ Source: skill stamp 8afceae0
 
 ## opening-beginner
 
-Before we begin, take a moment to pray.
-
 First, the method. We ask questions instead of making speeches, so their own Scripture does the work. Christ silenced his opponents with questions, and Greg Koukl's book Tactics trains this skill.
 
 Next, the argument, from the prophet Isaiah. Isaiah's servant is innocent. He dies for the sins of God's people, and then he lives and is lifted up. So he can't be the sinful nation he dies for. Israel's early interpreters saw the Messiah here. And the one who fits is Yeshua, which is Jesus' Hebrew name.
@@ -19,8 +17,6 @@ Here is what will happen. First come short lessons. Then come practice conversat
 If you know little about Jewish people, would you like to begin with some background on who they are?
 
 ## opening-not-beginner
-
-Before we begin, take a moment to pray.
 
 First, the method. We ask questions instead of making speeches, so their own Scripture does the work. Christ silenced his opponents with questions, and Greg Koukl's book Tactics trains this skill.
 

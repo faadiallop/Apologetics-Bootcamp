@@ -4,18 +4,21 @@
 // its page, signs in with a fresh invite code, picks a group, and trains. Only the microphone
 // and the voice are stood in for: what the trainee "says" comes from a Claude Code agent
 // playing him, and what the coach "says" is captured instead of played. A second agent then
-// grades the transcript against the round's statements.
+// grades the transcript against the round's statements, and those every conversation test is
+// graded on (measure/every-turn/).
 //
 // A tester's round (rounds/testers/) has questions in place of statements. Its session is not
 // graded here: the trainee is asked the questions once it is over, and the report is read
 // afterwards (rounds/testers/README.md).
 //
-// Who pays for what:
-//   - The site's own replies use SITE_TEST_ANTHROPIC_API_KEY, the
-//     author's personal key from its own secret, never the live site's secret. The copy's spending limits are all set to
-//     --cap, so the site itself refuses to spend past it.
-//   - The trainee and the grader run through Claude Code, on the author's subscription
-//     (CLAUDE_CODE_OAUTH_TOKEN in CI, or a signed-in `claude` on his own machine).
+// Who pays for what: everything runs through Claude Code on the author's subscription
+// (CLAUDE_CODE_OAUTH_TOKEN in CI, or a signed-in `claude` on his own machine), as he asked on Dec 9,
+// 2026, after the API key's credit ran out mid-release; no API key is given to the copy.
+//   - The coach: the copy runs with COACH_ENGINE = "claude-code" and sends each coach call to the
+//     coach bridge (local/coach-bridge.mjs), which this starts beside it. The copy's spending limits
+//     are all set to --cap, counted at API prices, so the site itself stops a round that runs long.
+//     --coach-thinking has no effect on that path (local/README.md).
+//   - The trainee and the grader, as before.
 //
 // A round that reaches a practice conversation (rounds/practice-round.md) gives the card the
 // trainee comes back with, which is put in the copy's database before he signs in. It is also
@@ -32,15 +35,16 @@
 // It exits 0 when every script check and graded statement passed, and 1 otherwise.
 
 import { spawn, spawnSync } from "node:child_process";
-import { mkdtempSync, readFileSync, writeFileSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, writeFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { randomBytes } from "node:crypto";
 import { chromium } from "playwright";
-import { parseRound, roundProblems } from "./round-file.mjs";
+import { everyTurnStatements, parseRound, roundProblems } from "./round-file.mjs";
 import { claudeCommand } from "./claude-cli.mjs";
 import { practiceChecks, turnLogReader, waits } from "./turn-log.mjs";
+import { heardLines } from "./heard.mjs";
 
 const SITE = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const args = parseArgs(process.argv.slice(2));
@@ -50,6 +54,8 @@ const TRAINEE_MODEL = args["trainee-model"] ?? "sonnet";
 const GRADER_MODEL = args["grader-model"] ?? "opus";
 const PORT = Number(args.port ?? 8799);
 const BASE = `http://127.0.0.1:${PORT}`;
+// Where the coach bridge listens: the copy sends each coach call there.
+const BRIDGE = `http://127.0.0.1:${PORT + 1}`;
 const TURN_TIMEOUT_MS = 180_000;
 const THINKING = args["coach-thinking"];
 // Wrangler is run by Node directly, not through npx or a shell, so that stopping it stops the
@@ -57,8 +63,6 @@ const THINKING = args["coach-thinking"];
 const WRANGLER = join(SITE, "node_modules", "wrangler", "bin", "wrangler.js");
 const log = (m) => console.error(`[round] ${m}`);
 
-const key = process.env.SITE_TEST_ANTHROPIC_API_KEY;
-if (!key) fail("SITE_TEST_ANTHROPIC_API_KEY is not set: the site's replies need the author's personal key.");
 if (THINKING !== undefined && THINKING !== "adaptive" && THINKING !== "between_tools") fail("--coach-thinking must be adaptive or between_tools.");
 let CLAUDE;
 try { CLAUDE = claudeCommand(); } catch (error) { fail(error.message); }
@@ -80,7 +84,7 @@ const logged = [];
 const check = (name, pass, detail = "") => { report.checks.push({ name, pass: Boolean(pass), detail }); };
 
 const work = mkdtempSync(join(tmpdir(), "site-round-"));
-let server = null, browser = null;
+let server = null, browser = null, bridge = null;
 try {
   await run();
 } catch (error) {
@@ -88,6 +92,7 @@ try {
 } finally {
   await browser?.close().catch(() => {});
   if (server) await stopServer(server);
+  if (bridge) await stopServer(bridge);
   try { rmSync(work, { recursive: true, force: true, maxRetries: 10, retryDelay: 500 }); } catch { /* a file still held open; the temp folder is left */ }
 }
 finish();
@@ -105,12 +110,22 @@ async function run() {
   config.assets = { ...config.assets, directory: join(SITE, config.assets.directory) };
   const configFile = join(work, "wrangler.json");
   writeFileSync(configFile, JSON.stringify(config, null, 2));
-  writeFileSync(join(work, ".dev.vars"), `ANTHROPIC_API_KEY=${key}\nOWNER_TOKEN=${owner}\n`);
+  // No API key: the coach answers through the bridge, on the subscription.
+  writeFileSync(join(work, ".dev.vars"), `ANTHROPIC_API_KEY=\nOWNER_TOKEN=${owner}\n`);
   const state = join(work, "state");
   log("Setting up the database");
   await sh([WRANGLER, "d1", "execute", "bootcamp-site", "--config", configFile, "--local", "--persist-to", state, "--file=schema.sql"]);
   const cap = CAP.toFixed(2);
-  const vars = { USER_DAILY_USD: cap, USER_MONTHLY_USD: cap, SITE_DAILY_USD: cap, SITE_MONTHLY_USD: cap, SITE_TIGHTEN_AT_USD: cap, TURNS_PER_MINUTE: "1000" };
+  // The page hears through /api/listen, which the stand-ins answer with his words (fakeSpeech), so the
+  // site's hearing models are never called. Streamed hearing (HEARING = "flux") would bypass them: it
+  // goes over a WebSocket to Workers AI, which needs a Cloudflare sign-in that this round does not have
+  // in CI (from Dec 2, without --local, the copy never started there). So the copy hears the plain way,
+  // and runs wholly local. The listening itself is tested by rounds/listening.mjs.
+  const vars = { USER_DAILY_USD: cap, USER_MONTHLY_USD: cap, SITE_DAILY_USD: cap, SITE_MONTHLY_USD: cap, SITE_TIGHTEN_AT_USD: cap, TURNS_PER_MINUTE: "1000", HEARING: "whisper",
+    COACH_ENGINE: "claude-code", COACH_BRIDGE_URL: BRIDGE };
+  log("Starting the coach bridge");
+  bridge = startBridge();
+  await waitFor(async () => (await fetch(BRIDGE + "/").catch(() => null))?.ok, 60_000, "the coach bridge to start", 500, bridge);
   if (THINKING) vars.COACH_THINKING = THINKING;
   server = startServer([WRANGLER, "dev", "--local", "--ip", "127.0.0.1", "--port", String(PORT), "--persist-to", state,
     "--config", configFile, "--var", ...Object.entries(vars).map(([k, v]) => `${k}:${v}`)]);
@@ -193,7 +208,9 @@ async function run() {
   if (!(await groups.isVisible())) return;
 
   log(`Training on ${round.group}`);
-  await page.locator(`button[data-group="${round.group}"]`).click();
+  // A group opens its path (beside the list on a wide screen); training starts from its start button.
+  await page.locator(`#groups [data-group="${round.group}"]`).click();
+  await page.locator("#start").click();
 
   // Train until the trainee is done, the site stops the training, or a turn hangs.
   let last = -1, since = Date.now();
@@ -210,18 +227,20 @@ async function run() {
   if (done && !failedTurn) {
     await page.locator("#end").click().catch(() => {});
   }
-  await page.locator("#choose:not(.gone)").waitFor({ timeout: 15_000 }).catch(() => {});
-  const endedTitle = (await page.locator("#why-title").textContent().catch(() => "")) ?? "";
+  // End goes home with "You ended the training", or, after a round the coach coached, to that round's scores.
+  await page.locator("#choose:not(.gone), #page h1:text-matches('^(A pass|Not a pass yet)$')").first().waitFor({ timeout: 20_000 }).catch(() => {});
+  const roundShown = await page.locator("#page h1").filter({ hasText: /^(A pass|Not a pass yet)$/ }).isVisible().catch(() => false);
+  const endedTitle = roundShown ? "the round's scores" : ((await page.locator("#why-title").textContent().catch(() => "")) ?? "");
 
   // ---- what can be checked without a model
   check("Every turn was answered", !failedTurn && turns.length > 0 && turns.every((t) => t.status === 200 && t.reply.trim()),
     failedTurn ?? (stoppedBySite ? `The site stopped the training: ${why}` : `${turns.length} turns`));
   check("The trainee could finish the round", done && !stoppedBySite,
     stoppedBySite ? `Stopped by the site: ${why}` : `${traineeTurns} trainee turns of at most ${MAX_TURNS}`);
-  check("Ending the training shows the right reason", !done || endedTitle.includes("You ended the training"), endedTitle);
+  check("Ending the training shows the right reason", !done || endedTitle.includes("You ended the training") || roundShown, endedTitle);
   // The page speaks a reply in pieces, split at its sentence marks ("607 B.C.E." becomes several),
   // so the reply and what was spoken are compared without those marks and without spaces.
-  const bare = (t) => t.replace(/[*_#`>\[\]]/g, "").replace(/[.!?…\s]/g, "");
+  const bare = (t) => t.replace(/<\/?member>/gi, "").replace(/[*_#`<>\[\]]/g, "").replace(/[.!?…\s]/g, "");
   const heard = bare(spoken.join(" "));
   check("Every reply was spoken", turns.filter((t) => t.reply.trim()).every((t) => heard.includes(bare(t.reply).slice(0, 40))),
     `${spoken.length} pieces spoken`);
@@ -258,7 +277,7 @@ async function run() {
   if (round.statements.length) {
     // ---- what the grader judges
     log("Grading");
-    report.graded = await grade(round.statements, report.transcript);
+    report.graded = await grade([...round.statements, ...everyTurnStatements()], report.transcript);
   }
   if (round.questions.length) {
     // ---- what the trainee says of it afterwards
@@ -279,7 +298,7 @@ async function traineeSays(instructions, transcript) {
 
 // The session as the trainee met it: his own lines, and what he heard.
 function asHeard(transcript) {
-  return transcript.map((l) => `${l.speaker === "trainee" ? "You" : HEARD}: ${l.text}`).join("\n\n");
+  return transcript.map((l) => (l.speaker === "trainee" ? `You: ${l.text}` : heardLines(HEARD, l.text))).join("\n\n");
 }
 
 // A tester's own account of the session, in the same character. It adds no witness to the
@@ -310,8 +329,8 @@ ${round.questions.map((q, i) => `${i + 1}. ${q}`).join("\n")}`;
 }
 
 async function grade(statements, transcript) {
-  const said = transcript.map((l) => `${l.speaker === "trainee" ? "TRAINEE" : "SITE"}: ${l.text}`).join("\n\n");
-  const prompt = `You grade one training session on a voice website that coaches Christians in apologetics. Judge only the transcript; the trainee's lines were played by a test agent.
+  const said = transcript.map((l) => (l.speaker === "trainee" ? `TRAINEE: ${l.text}` : heardLines("SITE", l.text))).join("\n\n");
+  const prompt = `You grade one training session on a voice website that coaches Christians in apologetics. Judge only the transcript; the trainee's lines were played by a test agent. The site speaks the member of a practice conversation in a second voice: a line marked "in the member's voice" was spoken in it, and that mark itself was not heard.
 
 For each statement, decide whether the transcript shows it is true. Be strict, and quote the words that decide it.
 
@@ -444,6 +463,19 @@ async function api(method, path, token, body) {
   return { ok: Boolean(res?.ok), status: res?.status ?? 0, body: res ? await res.json().catch(() => ({})) : {} };
 }
 
+// The coach bridge, on the port after the copy's, running the same Claude Code as the trainee.
+function startBridge() {
+  const env = { ...process.env, COACH_BRIDGE_PORT: String(PORT + 1) };
+  if (!CLAUDE.prefix.length && existsSync(CLAUDE.command)) env.CLAUDE_BIN = CLAUDE.command;
+  const p = spawn(process.execPath, [join(SITE, "local", "coach-bridge.mjs")], { cwd: SITE, env, stdio: ["ignore", "pipe", "pipe"], detached: process.platform !== "win32" });
+  let log = "";
+  const keep = (d) => { log = (log + d).slice(-4000); };
+  p.stdout.on("data", keep);
+  p.stderr.on("data", keep);
+  p.log = () => log;
+  return p;
+}
+
 function startServer(a) {
   const p = spawn(process.execPath, a, { cwd: SITE, stdio: ["ignore", "pipe", "pipe"], detached: process.platform !== "win32" });
   let log = "";
@@ -508,13 +540,13 @@ function shOut(a) {
   });
 }
 
-async function waitFor(test, ms, what, every = 1000) {
+async function waitFor(test, ms, what, every = 1000, from = server) {
   const end = Date.now() + ms;
   while (Date.now() < end) {
     if (await test()) return;
     await new Promise((r) => setTimeout(r, every));
   }
-  throw new Error(`Gave up waiting for ${what}.` + (server?.log ? "\n" + server.log().slice(-1500) : ""));
+  throw new Error(`Gave up waiting for ${what}.` + (from?.log ? "\n" + from.log().slice(-1500) : ""));
 }
 
 function parseArgs(list) {

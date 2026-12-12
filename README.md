@@ -10,7 +10,7 @@ The skill and the SOPs it trains from are in this repo. The thought-and-word rul
 .claude-plugin/
   plugin.json              Plugin manifest
   marketplace.json         Lets Claude and Claude Code install this repo as a plugin
-.github/workflows/         The checks on every pull request, the measure, the site round and the weekly release
+.github/workflows/         The checks on every pull request, the measure, the site round and the release
 loop/                      The records the scheduled runs read first: the improvement journal and the harvest log
 measure/                   The tests the boot camp skill is judged by, and the plan for checking every change; start with its README
   evals/                   Conversation tests, one folder each
@@ -66,7 +66,7 @@ Claude syncs this repo for you, so there is nothing to upload. Plugins need a pa
 
 ## Changing the skills
 
-This repo is the source. Make every change here, as a pull request into `next`; a weekly release moves `main` to `next` once every check and the measure pass (`measure/PLAN.md`, section 7), and Claude picks it up at its next sync. Don't edit the installed copies in Claude: a sync would replace them. Two other copies are kept in step with `main`, your saved copy of each skill and the *Apologetics SOPs* doc; `CLAUDE.md` tells Claude to update both after each release.
+This repo is the source. Make every change here, as a pull request into `next`; a release, started by the owner, moves `main` to `next` once every check and the measure pass (`measure/PLAN.md`, section 7), and Claude picks it up at its next sync. Don't edit the installed copies in Claude: a sync would replace them. Two other copies are kept in step with `main`, your saved copy of each skill and the *Apologetics SOPs* doc; `CLAUDE.md` tells Claude to update both after each release.
 
 `plugin.json` has no `version` on purpose. Without one, each commit counts as a new version; with a fixed one, installed copies stay as they are until it's raised.
 

@@ -2,36 +2,25 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "bootcamp-site",
   "main": "src/index.ts",
-  // Before every build, fetch the thought-and-word rules index the coach is given.
   "build": { "command": "node scripts/fetch-rules.mjs" },
   "compatibility_date": "2026-11-01",
-  // The test page. Anything under /api/ goes to the Worker.
   "assets": { "directory": "./public" },
-  // The skill's Markdown files are bundled in as text.
   "rules": [{ "type": "Text", "globs": ["**/*.md"], "fallthrough": true }],
   "d1_databases": [
     { "binding": "DB", "database_name": "bootcamp-site", "database_id": "3e28576c-7857-4272-b1ec-b3d1389379e8" }
   ],
-  // Workers AI: the two models that hear the trainee (src/listen.ts).
   "ai": { "binding": "AI" },
-  // Once a day, remove conversations older than KEEP_CONVERSATIONS_DAYS. The cards are kept.
   "triggers": { "crons": ["17 3 * * *"] },
-  // Keep the Worker's logs in Cloudflare, so an error on the live site can be looked up.
   "observability": { "enabled": true },
-  // Spending limits, in US dollars. Sized so that each of five invited trainees can finish one whole
-  // session every day (see README, "Limits").
   "vars": {
     "USER_DAILY_USD": "1.25",
     "USER_MONTHLY_USD": "21",
     "SITE_DAILY_USD": "4.00",
     "SITE_MONTHLY_USD": "105",
     "SITE_TIGHTEN_AT_USD": "84",
-    "SESSION_TURNS": "40",
     "TURNS_PER_MINUTE": "6",
     "KEEP_CONVERSATIONS_DAYS": "14",
-    // How the coach thinks before he speaks: "adaptive" (thinks first) or "between_tools" (answers at
-    // once). See CoachThinking in src/anthropic.ts. Not to be changed without a graded round to show for it.
-    "COACH_THINKING": "adaptive"
+    "COACH_THINKING": "adaptive",
+    "HEARING": "flux"
   }
-  // Secrets, set with `wrangler.cmd secret put`: ANTHROPIC_API_KEY, OWNER_TOKEN
 }

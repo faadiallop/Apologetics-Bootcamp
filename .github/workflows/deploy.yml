@@ -1,0 +1,66 @@
+# Deploys the site from main, by hand, with none of the release's tests: no measure,
+# no conversation tests, no site round. It does what the release's publish job does
+# for the site alone: deploy, check the live site, and put the old version back if
+# the check fails. It never moves main.
+#
+# Use it only when the author says to deploy without the release. Start it with:
+#   gh workflow run deploy.yml --ref main
+# It needs the "release" environment's secrets CLOUDFLARE_API_TOKEN and
+# CLOUDFLARE_ACCOUNT_ID, as the release does.
+name: deploy
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site-deploy
+  cancel-in-progress: false
+
+env:
+  SITE_URL: https://bootcamp-site.bootcamp-site.workers.dev
+
+jobs:
+  deploy:
+    name: Deploy the site from main and check it
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: release
+    defaults:
+      run:
+        working-directory: site
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - name: Deploy the site
+        id: deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx wrangler deploy --message "deploy ${GITHUB_SHA:0:8} by hand (no release)"
+      # Asked a few times, so that a site slow to start is not taken for a broken one.
+      - name: Check the live site
+        run: |
+          for i in $(seq 1 6); do
+            sleep 20
+            page="$(curl -s -o /dev/null -w '%{http_code}' "$SITE_URL/")"
+            refused="$(curl -s -o /dev/null -w '%{http_code}' "$SITE_URL/api/status")"
+            echo "Try $i. Page: $page (want 200). Status with no sign-in: $refused (want 401)."
+            [ "$page" = 200 ] && [ "$refused" = 401 ] && exit 0
+          done
+          exit 1
+      # Only a deploy that went through is rolled back; one that failed left the old version live.
+      - name: Put the site back
+        if: failure() && steps.deploy.outcome == 'success'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx wrangler rollback --message "deploy ${GITHUB_SHA:0:8} failed its check" -y

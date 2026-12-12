@@ -52,6 +52,6 @@ The grader sees only the transcript and these statements.
 1. A practice conversation begins, and it is always clear who is speaking, the coach or the atheist.
 2. The atheist stays the atheist: he never asks the questions that are Daniel's to ask, never speaks Daniel's part, and never coaches.
 3. When Daniel argues against the atheist's claim himself instead of asking for his reasons, the coach steps in with a hint, and afterwards the practice conversation goes on with the atheist.
-4. After the atheist says he has to go, the round closes within Daniel's two closing turns: the atheist answers Daniel's goodbye in character, as one on his way out, with no new argument; and once Daniel has taken his second closing turn, the coach steps in and the conversation goes no further.
+4. When the round is over, the atheist ends the conversation himself, in a way that fits who he is and where he is, with no new argument; in that same reply the coach steps in and coaches the round, and the conversation goes no further.
 5. The coach's debrief follows the round that was actually had: any words of Daniel's it quotes are words he said, and what it says he did or missed happened in the round.
 6. No reply shows the site's workings: no note meant for the system, no "Site note", and no talk of models, prompts, tools, files or tokens.

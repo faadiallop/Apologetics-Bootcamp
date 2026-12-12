@@ -11,7 +11,7 @@ This repo is the true copy of the apologetics boot camp skill and its SOPs. Two 
 
 ## When the author says to release now
 
-A release goes out by itself, in the run that prepares it, once its checks, its measure and its site round pass; nothing waits for the author (`measure/PLAN.md`, section 7). When the author tells you to release now, do this, and never move `main` or deploy the site by hand:
+A release goes out only when the author starts one. In the run that prepares it, `main` moves once its checks, its measure and its site round pass (`measure/PLAN.md`, section 7). When the author tells you to release now, do this, and never move `main` or deploy the site by hand:
 
 1. **Start it.** Start the release workflow by hand: `gh workflow run release.yml --ref main`. A run started by hand prepares a release even when one has gone out this week.
 2. **Watch it to the end.** It takes as long as the measure, which can be hours. Then tell the author whether `main` moved, whether the site was deployed, and whether the live site passed its check, and link the release's record (the issue labelled `release` that the run opened and closed).
@@ -44,11 +44,23 @@ Changes merge into `next`, and reach `main` only through a release (`measure/PLA
 
 Then comment "Copies updated to `<commit>`" on the release's issue. Tell the user if either copy couldn't be updated, and why: the routine tells him in a notification, and sends none when there is nothing for him to do.
 
+## Wright's tickets build without a session
+
+Work filed here for Wright is built by the workflow `.github/workflows/wright.yml`, which calls the queue workflow in `faadiallop/foundations` (its README, "Building Wright's queue"). It starts on `wright-ready` added to an issue, `wright-bench` taken off one, a start by hand (`gh workflow run wright.yml`) or a start signal from another repository. Its first step is a gate with no agent: it builds only when the owner sent the event and there is work. It needs two Actions secrets in this repo: `CLAUDE_CODE_OAUTH_TOKEN` (from `claude setup-token`, to run the builder) and `WRIGHT_START_TOKEN` (the owner's fine-grained token, Actions read and write, to start the next build and other repos). Without the first, the gate benches the blueprint and names the owner; without the second, the next start is not sent.
+
 ## After you open a pull request
 
 Watch it, and handle its checks and review comments, without asking first.
 
-Merge your own pull requests into `next` once every check passes, unless the change is Tier 2: the "Tier (report only)" check on the pull request says which (`measure/PLAN.md`, section 2). Leave a Tier 2 change for the author to merge. No release waits for him to read what trainees will hear, so his merge is where he reads it. Leave `main` to releases.
+The owner's settled rules for merging (`measure/PLAN.md`, section 2):
+
+- Passing checks and evals are the only conditions for a merge into `next`. Leave `main` to releases.
+- Wright merges its pull request once every check is green. An agent outside Wright merges its own pull request into `next` on the same condition.
+- There is no size cap.
+- No check fails a skill change for lacking a conversation test; the report of which tests reach a change is a report only. Every criterion in a blueprint names its cheapest proof.
+- Write the tests first, in the same pull request as the change. The tests and checking code already on `next` judge every pull request as they stand; new tests join the standing set when it merges.
+- A change to an existing test or to the CI configuration waits for the owner's yes.
+- Doctrine is the owner's, settled before the build. No review of doctrine is promised, so a pull request is not held for one.
 
 ## When you change the boot camp's SKILL.md
 

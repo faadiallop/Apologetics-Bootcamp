@@ -58,7 +58,7 @@ Each of `say`, `check` and `expect` is one line, with a blank line between them,
 3. **Scripture is the BSB, word for word,** copied from the SOP's own quotation, never from memory.
 4. **Speak of the content, never the documents.** No file, tab, section, row, stage or step numbers.
 5. **Keep two words apart.** "Jehovah's Witnesses" or "JWs" for the group; never "witnesses" for evidence.
-6. **The opening reminds him to pray** in one sentence; it does not pray for him.
+6. **The opening says nothing of prayer.** The coach tells him to pray before real conversations once, when he is street ready.
 7. **Nothing addressed to one trainee.** No names, no "as you said."
 8. **The author's thought-and-word rules apply** (the `thought-and-word` plugin of the GitHub repo faadiallop/foundations).
 

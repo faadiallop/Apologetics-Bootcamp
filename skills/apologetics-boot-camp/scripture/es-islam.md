@@ -126,8 +126,6 @@ Written by `python3 measure/checks.py --scripture`. Don't change it by hand.
 - 2 Corinthians 5:19 (2 Corintios 5:19): Porque ciertamente Dios estaba en Cristo reconciliando el mundo á sí, no imputándole sus pecados, y puso en nosotros la palabra de la reconciliación.
 - Ephesians 2:8 (Efesios 2:8): Porque por gracia sois salvos por la fe; y esto no de vosotros, pues es don de Dios:
 - Ephesians 2:9 (Efesios 2:9): No por obras, para que nadie se gloríe.
-- Colossians 4:3 (Colosenses 4:3): Orando también juntamente por nosotros, que el Señor nos abra la puerta de la palabra, para hablar el misterio de Cristo, por el cual aun estoy preso,
-- Colossians 4:4 (Colosenses 4:4): Para que lo manifieste como me conviene hablar.
 - Colossians 4:5 (Colosenses 4:5): Andad en sabiduría para con los extraños, redimiendo el tiempo.
 - 2 Timothy 3:15 (2 Timoteo 3:15): Y que desde la niñez has sabido las Sagradas Escrituras, las cuales te pueden hacer sabio para la salud por la fe que es en Cristo Jesús.
 - Titus 1:2 (Tito 1:2): Para la esperanza de la vida eterna, la cual Dios, que no puede mentir, prometió antes de los tiempos de los siglos,

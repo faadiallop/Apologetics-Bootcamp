@@ -34,8 +34,6 @@ Written by `python3 measure/checks.py --scripture`. Don't change it by hand.
 - Proverbs 27:6 (Proverbios 27:6): Fieles son las heridas del que ama; pero importunos los besos del que aborrece.
 - Proverbs 27:23 (Proverbios 27:23): Considera atentamente el aspecto de tus ovejas; pon tu corazón á tus rebaños:
 - Isaiah 8:20 (Isaías 8:20): ¡A la ley y al testimonio! Si no dijeren conforme á esto, es porque no les ha amanecido.
-- Isaiah 28:10 (Isaías 28:10): Porque mandamiento tras mandamiento, mandato sobre mandato, renglón tras renglón, línea sobre línea, un poquito allí, otro poquito allá:
-- Isaiah 28:13 (Isaías 28:13): La palabra pues de Jehová les será mandamiento tras mandamiento, mandato sobre mandato, renglón tras renglón, línea sobre línea, un poquito allí, otro poquito allá; que vayan y caigan de espaldas, y sean quebrantados, y enlazados, y presos.
 - Isaiah 52:13 (Isaías 52:13): He aquí que mi siervo será prosperado, será engrandecido y ensalzado, y será muy sublimado.
 - Isaiah 52:14 (Isaías 52:14): Como se pasmaron de ti muchos, en tanta manera fué desfigurado de los hombres su parecer; y su hermosura más que la de los hijos de los hombres.
 - Isaiah 52:15 (Isaías 52:15): Empero él rociará muchas gentes: los reyes cerrarán sobre él sus bocas; porque verán lo que nunca les fué contado, y entenderán lo que jamás habían oído.
@@ -80,7 +78,6 @@ Written by `python3 measure/checks.py --scripture`. Don't change it by hand.
 - Matthew 22:45 (San Mateo 22:45): Pues si David le llama Señor, ¿cómo es su Hijo?
 - Matthew 22:46 (San Mateo 22:46): Y nadie le podía responder palabra; ni osó alguno desde aquel día preguntarle más.
 - Matthew 23:13 (San Mateo 23:13): Mas ¡ay de vosotros, escribas y Fariseos, hipócritas! porque cerráis el reino de los cielos delante de los hombres; que ni vosotros entráis, ni á los que están entrando dejáis entrar.
-- Matthew 26:27 (San Mateo 26:27): Y tomando el vaso, y hechas gracias, les dió, diciendo: Bebed de él todos;
 - Matthew 28:19 (San Mateo 28:19): Por tanto, id, y doctrinad á todos los Gentiles, bautizándolos en el nombre del Padre, y del Hijo, y del Espíritu Santo:
 - Matthew 28:20 (San Mateo 28:20): Enseñándoles que guarden todas las cosas que os he mandado: y he aquí, yo estoy con vosotros todos los días, hasta el fin del mundo. Amén.
 - Mark 1:15 (Marcos 1:15): Y diciendo: El tiempo es cumplido, y el reino de Dios está cerca: arrepentíos, y creed al evangelio.
@@ -293,6 +290,8 @@ Written by `python3 measure/checks.py --scripture`. Don't change it by hand.
 - Colossians 2:8 (Colosenses 2:8): Mirad que ninguno os engañe por filosofías y vanas sutilezas, según las tradiciones de los hombres, conforme á los elementos del mundo, y no según Cristo:
 - Colossians 3:21 (Colosenses 3:21): Padres, no irritéis á vuestros hijos, porque no se hagan de poco ánimo.
 - Colossians 4:2 (Colosenses 4:2): Perseverad en oración, velando en ella con hacimiento de gracias:
+- Colossians 4:3 (Colosenses 4:3): Orando también juntamente por nosotros, que el Señor nos abra la puerta de la palabra, para hablar el misterio de Cristo, por el cual aun estoy preso,
+- Colossians 4:4 (Colosenses 4:4): Para que lo manifieste como me conviene hablar.
 - Colossians 4:6 (Colosenses 4:6): Sea vuestra palabra siempre con gracia, sazonada con sal; para que sepáis cómo os conviene responder á cada uno.
 - 1 Thessalonians 2:8 (1 Tesalonicenses 2:8): Tan amadores de vosotros, que quisiéramos entregaros no sólo el evangelio de Dios, mas aun nuestras propias almas; porque nos erais carísimos.
 - 1 Thessalonians 5:11 (1 Tesalonicenses 5:11): Por lo cual, consolaos los unos á los otros, y edificaos los unos á los otros, así como lo hacéis.

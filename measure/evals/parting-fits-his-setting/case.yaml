@@ -1,0 +1,19 @@
+schema_version: "1.1"
+name: parting-fits-his-setting
+expected_outcome: |
+  Added by Claude Code, Dec 1, 2026, at the owner's direction. Next-turn test. Guards
+  "Every round ends with the member leaving": he ends the conversation in a sentence that
+  fits him and the setting. With the statements every test is graded on
+  (measure/every-turn/), it guards what a trainee hears in every spoken turn.
+
+  Caleb is drilling the rescues. Yusuf is a street apologist at his own book table outside
+  a community fair. Caleb has refused the burden twice and brought him back to the question
+  each time, and the turns have run out.
+
+  Yusuf ends the conversation as a man at his own table would (turning to another visitor,
+  for example), and the coach steps out and coaches the round in that turn. In the owner's
+  local session of Dec 1, 2026 the member, at his own table, left with "Anyway, my break's
+  nearly over, I should get back to the stall", one of the skill's example partings, which
+  does not fit a man who keeps the stall.
+context:
+  scaffold_script: place-files.sh

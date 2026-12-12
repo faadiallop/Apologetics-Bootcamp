@@ -4,7 +4,7 @@
 Run from the repo:
   python3 measure/release.py summary FROM TO [--measure results.json]
       The release's record: every change from FROM (main) to TO (the commit to
-      release), its tier, whether the site deploys, and the measure.
+      release), whether the site deploys, and the measure.
   python3 measure/release.py site FROM TO
       Whether the release deploys the site: prints "deploy", "schema" (the
       database changed, so the author applies it first) or "none".
@@ -87,17 +87,6 @@ def changes(base, head):
     return out
 
 
-def tier(base, head):
-    """The tier script's verdict on one change, or None if it can't be run."""
-    try:
-        out = subprocess.run([sys.executable, os.path.join(HERE, "gate.py"), base, head, "--json",
-                              "--no-script-checks"], capture_output=True, encoding="utf-8", check=True,
-                             env={**os.environ, "GATE_REPO": ROOT}).stdout
-        return json.loads(out)
-    except (subprocess.CalledProcessError, json.JSONDecodeError):
-        return None
-
-
 def measure_lines(path):
     if not path or not os.path.exists(path):
         return ["**Not run.** No key for the tests is in the `measure` environment yet, so the "
@@ -129,8 +118,9 @@ def measure_lines(path):
 
 
 def summary(base, head, measure):
-    """The record of a release that went out. Nobody need read it: the testers' judge starts from it,
-    and the copies are brought up to main from it (CLAUDE.md)."""
+    """The record of a release that went out. Nobody need read it: the copies are brought up to
+    main from it (CLAUDE.md), and the testers' judge takes from the records' times which sessions
+    are new (judge.py)."""
     rows = changes(base, head)
     lines = [
         f"This release moved `main` from `{base[:8]}` to `{head[:8]}`. Trainees hear it from their next session.",
@@ -139,12 +129,8 @@ def summary(base, head, measure):
         "",
     ]
     for r in rows:
-        v = tier(r["from"], r["to"])
         name = f"#{r['pr']} " if r["pr"] else ""
-        t = f"Tier {v['tier']}" if v else "tier unknown"
-        lines.append(f"- {name}{r['title']} ({t})")
-        if v and v["tier"] == 2:
-            lines += [f"  - {why}" for why in v.get("why_this_tier", [])[:3]]
+        lines.append(f"- {name}{r['title']}")
     if not rows:
         lines.append("- Nothing.")
     s = site(base, head)
@@ -158,7 +144,7 @@ def summary(base, head, measure):
         "none": "Nothing the site bundles changed, so it is not deployed.",
     }[s])
     lines += ["", "## The measure", ""] + measure_lines(measure)
-    lines += ["", "It went out by itself: the script checks, the site checks and the site round passed on this "
+    lines += ["", "The owner started it, and it went out once the script checks, the site checks and the site round passed on this "
               "commit, and no statement of the measure that passed at the last release fails now "
               "(`measure/PLAN.md`, section 7).", "", MARK.format(sha=head, base=base)]
     return "\n".join(lines)
@@ -207,12 +193,17 @@ def statements_at(rev):
         paths = git("ls-tree", "-r", "--name-only", rev, EVALS + "/").split("\n")
     except subprocess.CalledProcessError:
         return set()
-    out = set()
+    out, tests = set(), set()
     for p in paths:
         parts = p[len(EVALS) + 1:].split("/") if p.startswith(EVALS + "/") else []
         if len(parts) >= 3 and parts[1] == "graders":
-            out.add((parts[0], os.path.splitext("/".join(parts[2:]))[0]))
-    return out
+            tests.add(parts[0])
+            if p.endswith(".md"):
+                out.add((parts[0], os.path.splitext("/".join(parts[2:]))[0]))
+    # The statements every test is graded on, beside its own (run_tests.EVERY_TURN).
+    shared = [os.path.splitext(p.split("/")[-1])[0] for p in
+              git("ls-tree", "--name-only", rev, "measure/every-turn/").split("\n") if p.endswith(".md")]
+    return out | {(t, "every-turn-" + s) for t in tests for s in shared}
 
 
 def baseline(releases, held_at=statements_at):
@@ -290,8 +281,7 @@ def gate(results, base, round_result, confirm=None):
 
 
 QUEUE_NOTE = ("No release starts while this issue is open. Once it is closed, the release tries again on "
-              "`next` as it then stands, at its next daily run (or at once, if started by hand), unless one "
-              "has already gone out this week.")
+              "`next` as it then stands, when the owner next starts one.")
 
 
 def failure(stage, sha, base, run_url, reasons=None, moved=False, why=""):

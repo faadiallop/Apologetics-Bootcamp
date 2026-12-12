@@ -139,16 +139,17 @@ for (const sc of scenarios) {
   await page.addInitScript(fake([S("God forbids the bowing", 500, 2000), S("Bowing down and serving", 5000, 6500, { complete: true })], {}));
   await page.goto(BASE);
   const got = await page.evaluate(async () => {
+    enterLive("islam");   // the live screen, whose headline says the microphone is off
     const p = listen(); let settled = "pending"; p.then((x) => (settled = x));
     await new Promise((r) => setTimeout(r, 1200)); setMic(false);
     await new Promise((r) => setTimeout(r, 300));
-    const paused = { settled, caption: document.getElementById("caption").textContent };
+    const paused = { settled, caption: document.getElementById("live-head").textContent };
     // He resumes once the phrase he paused in is over; a phrase resumed in is heard from there on.
     await new Promise((r) => setTimeout(r, 1000));
     setMic(true);
     return { paused, resumed: await p };
   });
-  const ok = got.paused.settled === "pending" && /Paused/.test(got.paused.caption) && got.resumed === "Bowing down and serving";
+  const ok = got.paused.settled === "pending" && /^Mic off/.test(got.paused.caption) && got.resumed === "Bowing down and serving";
   if (!ok) failed++;
   console.log(`${ok ? "PASS" : "FAIL"}  L. Pause tapped mid-answer: nothing sent, waits; resumed, it hears what comes next  ${JSON.stringify(got)}`);
   await page.close();

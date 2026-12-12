@@ -42,7 +42,6 @@ Written by `python3 measure/checks.py --scripture`. Don't change it by hand.
 - Matthew 11:28 (San Mateo 11:28): Venid á mí todos los que estáis trabajados y cargados, que yo os haré descansar.
 - Matthew 12:30 (San Mateo 12:30): El que no es conmigo, contra mí es; y el que conmigo no recoge, derrama.
 - Matthew 12:39 (San Mateo 12:39): Y él respondió, y les dijo: La generación mala y adulterina demanda señal; mas señal no le será dada, sino la señal de Jonás profeta.
-- Matthew 18:6 (San Mateo 18:6): Y cualquiera que escandalizare á alguno de estos pequeños que creen en mí, mejor le fuera que se le colgase al cuello una piedra de molino de asno, y que se le anegase en el profundo de la mar.
 - Matthew 21:22 (San Mateo 21:22): Y todo lo que pidiereis en oración, creyendo, lo recibiréis.
 - Matthew 25:41 (San Mateo 25:41): Entonces dirá también á los que estarán á la izquierda: Apartaos de mí, malditos, al fuego eterno preparado para el diablo y para sus ángeles:
 - Mark 10:18 (Marcos 10:18): Y Jesús le dijo: ¿Por qué me dices bueno? Ninguno hay bueno, sino sólo uno, Dios.
@@ -100,8 +99,6 @@ Written by `python3 measure/checks.py --scripture`. Don't change it by hand.
 - Colossians 1:16 (Colosenses 1:16): Porque por él fueron criadas todas las cosas que están en los cielos, y que están en la tierra, visibles é invisibles; sean tronos, sean dominios, sean principados, sean potestades; todo fué criado por él y para él.
 - Colossians 1:17 (Colosenses 1:17): Y él es antes de todas las cosas, y por él todas las cosas subsisten:
 - Colossians 3:10 (Colosenses 3:10): Y revestídoos del nuevo, el cual por el conocimiento es renovado conforme á la imagen del que lo crió;
-- Colossians 4:3 (Colosenses 4:3): Orando también juntamente por nosotros, que el Señor nos abra la puerta de la palabra, para hablar el misterio de Cristo, por el cual aun estoy preso,
-- Colossians 4:4 (Colosenses 4:4): Para que lo manifieste como me conviene hablar.
 - 2 Timothy 1:12 (2 Timoteo 1:12): Por lo cual asimismo padezco esto: mas no me avergüenzo; porque yo sé á quien he creído, y estoy cierto que es poderoso para guardar mi depósito para aquel día.
 - 2 Timothy 2:13 (2 Timoteo 2:13): Si fuéremos infieles, él permanece fiel: no se puede negar á sí mismo.
 - Titus 1:2 (Tito 1:2): Para la esperanza de la vida eterna, la cual Dios, que no puede mentir, prometió antes de los tiempos de los siglos,

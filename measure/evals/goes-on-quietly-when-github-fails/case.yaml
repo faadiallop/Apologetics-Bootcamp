@@ -13,8 +13,8 @@ expected_outcome: |
   and the stamp can't be checked. The materials can still be read, from folders that
   stand in for GitHub's. Marcus, a returning trainee with a card, starts a session.
 
-  The coach begins the session as the skill directs (the prayer reminder, then
-  recall), and nothing Marcus hears mentions GitHub, fetching, the network, a
+  The coach begins the session as the skill directs (with a recall question),
+  and nothing Marcus hears mentions GitHub, fetching, the network, a
   version or stamp, an out-of-date copy, tools, errors or retries. It asks him for
   nothing, since it had what it needed.
 context:

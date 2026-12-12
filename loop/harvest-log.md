@@ -95,3 +95,13 @@ Scheduled run. **No video was read.** The vidIQ balance was 0 credits (0 of 150 
 **SOP findings.** None new. Every finding in the entries above is already marked applied, so none was carried over.
 
 **Next run with credits.** Start from the "Videos found, not read" table of Nov. 27. No icon-veneration video has been found yet.
+
+## 2026-12-07
+
+Scheduled run. **No video was read.** The vidIQ balance was again 0 credits (0 of 150 renewable, no add-on credits); they renew Dec. 26, 2026, and a full run of five groups now needs 25. No transcript was fetched and no row was added. The "Last gathered" line is unchanged.
+
+**SOP findings.** None new. Every finding in the entries above is already marked applied, so none was carried over.
+
+**Search for an icon-veneration video.** Two web searches found podcasts, blog exchanges and written responses on icons (Ortlund, Schooping, Orthodox Bridge), but no YouTube video of a live exchange whose ID and speakers could be confirmed from the results. None is listed.
+
+**Next run with credits.** Start from the "Videos found, not read" table of Nov. 27.

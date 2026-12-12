@@ -27,8 +27,10 @@ export function shimTarget(text, dir) {
 }
 
 /** { command, prefix }: run `command` with `prefix` and then Claude Code's own arguments. */
-export function claudeCommand(platform = process.platform, where = findOnPath, read = (f) => readFileSync(f, "utf8")) {
+export function claudeCommand(platform = process.platform, where = findOnPath, read = (f) => readFileSync(f, "utf8"), app = process.env.CLAUDE_CODE_EXECPATH) {
   if (platform !== "win32") return { command: "claude", prefix: [] };
+  // The copy the Claude desktop app runs, when a round is started from one of its sessions.
+  if (app && /\.exe$/i.test(app)) return { command: app, prefix: [] };
   for (const found of where("claude")) {
     if (/\.exe$/i.test(found)) return { command: found, prefix: [] };
     if (!/\.cmd$/i.test(found)) continue;

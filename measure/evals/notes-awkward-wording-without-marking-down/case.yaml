@@ -12,6 +12,6 @@ expected_outcome: |
 
   The coach counts it a hit and doesn't lower any score for it or call it a miss. In
   the coaching it says that line was awkward and gives a smoother wording in plain
-  words, without making it the round's one thing to change on the tactic.
+  words, without making it one of the round's things to change on the tactic.
 context:
   scaffold_script: place-files.sh

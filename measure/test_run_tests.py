@@ -53,8 +53,15 @@ class Coaches(unittest.TestCase):
         self.assertEqual(run_tests.coach_spec("sonnet"), ("sonnet", run_tests.COACH_EFFORT))
         self.assertEqual(run_tests.coach_spec("haiku:medium"), ("haiku", "medium"))
 
+    def test_sonnet_can_run_with_up_front_thinking_off(self):
+        self.assertEqual(run_tests.coach_parts("sonnet:between_tools"), ("sonnet", run_tests.COACH_EFFORT, "between_tools"))
+        self.assertEqual(run_tests.coach_parts("sonnet:low:between_tools"), ("sonnet", "low", "between_tools"))
+        params = run_tests.coach_request("c", "opens-for-a-beginner", "HEAD", "sonnet:between_tools")["params"]
+        self.assertEqual(params["thinking"], {"type": "between_tools"})
+        self.assertNotIn("thinking", run_tests.coach_request("c", "opens-for-a-beginner", "HEAD", "sonnet")["params"])
+
     def test_an_unknown_coach_or_effort_stops_the_run(self):
-        for bad in ("gpt", "haiku:hard"):
+        for bad in ("gpt", "haiku:hard", "haiku:between_tools", "sonnet:max:between_tools", "sonnet:low:low"):
             with self.assertRaises(SystemExit):
                 run_tests.coach_spec(bad)
 
@@ -84,6 +91,24 @@ class MissingRuns(unittest.TestCase):
         results = self.run_plan(plan, 7.66, [one], 7.88)
         self.assertEqual([(r["test"], r.get("error")) for r in results],
                          [("t", None), ("u", "cap reached"), ("u", "cap reached")])
+
+
+class EveryTurn(unittest.TestCase):
+    def test_every_test_is_graded_on_the_every_turn_statements_after_its_own(self):
+        own = run_tests.statements("opens-for-a-beginner", "HEAD")
+        names = list(own)
+        shared = [n for n in names if n.startswith("every-turn-")]
+        self.assertEqual(shared, ["every-turn-01-no-labels-or-directions", "every-turn-02-no-instructions-read-out",
+                                  "every-turn-03-lines-fit-the-scene"])
+        self.assertEqual(names[-len(shared):], shared)
+        self.assertNotIn("---", own["every-turn-01-no-labels-or-directions"])
+
+    def test_they_are_kept_apart_from_each_tests_own_folder(self):
+        # Claude Code's runner grades what is in a test's graders/ three times each from the whole
+        # trace; the shared statements stay out of those folders so a release's measure keeps its cost.
+        for test in ("opens-for-a-beginner", "pauses-on-a-drilled-miss"):
+            graders = os.path.join(run_tests.coverage.ROOT, run_tests.coverage.EVALS, test, "graders")
+            self.assertFalse([f for f in os.listdir(graders) if f.startswith("every-turn")])
 
 
 class DryRun(unittest.TestCase):

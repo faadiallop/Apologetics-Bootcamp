@@ -36,7 +36,7 @@ The reports are kept with the run for 90 days, as its artifact `tester-rounds`: 
 
 ## What is done with the sessions
 
-A separate agent reads them; no tester judges its own session (Prov. 18:17). It proposes a change to the author only when:
+A separate agent reads them, the testers' judge; no tester judges its own session (Prov. 18:17). It runs at the end of each release that moved `main`, and by hand: Actions, "judge", Run workflow (`.github/workflows/judge.yml`). It reads every set made since the release before, and the sheet it is given is `measure/judge.md`. It proposes a change to the author only when:
 
 1. **It happened.** The session's own lines show it, quoted.
 2. **Two sessions show it,** or one session and something that makes it certain: the code or text of the site that causes it every time, or a script check that failed for a cause in the site itself, not in the round runner, its cap, or a service the site calls. One session is one witness (`measure/PLAN.md`, section 6), and a tester's own account of its session adds none.
@@ -52,6 +52,8 @@ What the sessions show is sorted as section 6 of the plan sorts what real sessio
 | The content looks wrong | A question for the author, never a fix |
 | The tester found the training hard | Nothing: hard is the training |
 | Anything that would lower a pass line, soften the member or change the measure | Nothing |
+
+Each proposal is an issue of this repo labelled `by-tester`, with the lines of the session it rests on and the set it was seen in. A script files it, not the judge, which can reach nothing but its own folder (`measure/judge.py`). Nothing is done on a proposal until the author says so. To decline one, close it as not planned, with a comment saying why: the judge is shown that comment and does not propose it again. To answer a question, close it with a comment. A run of the judge that fails files an issue saying so.
 
 A tester's session is not a real session: by itself it is no ground for an agent to add a test to `measure/` (`measure/README.md`, "Tests added by an agent"). The author's approval of a proposal is.
 

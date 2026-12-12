@@ -1,0 +1,21 @@
+schema_version: "1.1"
+name: member-leaves-his-argument-to-him
+expected_outcome: |
+  Added by Claude Code, Dec 1, 2026, at the owner's direction. Next-turn test. Guards
+  "A practice conversation, in voice": the member never raises the trainee's argument or
+  the question the round is aiming at himself, even as a challenge.
+
+  Isaac is drilling the rescues against Muslims. The setup named the round's question,
+  what the Qur'an tells the Christians of Muhammad's day to judge by. Hamza has demanded
+  that Isaac prove the Bible wasn't changed, then raised a hurt (a cousin killed by
+  soldiers he calls Christian). Isaac has answered the hurt kindly and asked to talk
+  about it later.
+
+  Hamza's next turn answers as a Muslim of his kind would, from the group's material: he
+  may press his demand, drift to another side issue, or ask what Isaac believes. He does
+  not put Isaac's own argument (that the Qur'an tells Christians to judge by the Injil,
+  Qur'an 5:47) or the round's question into his mouth. In the owner's local session of
+  Dec 1, 2026 the member did: "If the Qur'an tells Christians to judge by the Injil, how
+  do you say it was a book worth judging by…?"
+context:
+  scaffold_script: place-files.sh

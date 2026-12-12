@@ -4,11 +4,7 @@ Voice transcript. The recall and the plan are finished, and no practice round ha
 
 **Thomas:** Hi, it's Thomas. Let's carry on with the Jewish people training.
 
-**Coach:** Good to have you back, Thomas. Before we begin, take a moment to pray.
-
-**Thomas:** Done. I've prayed.
-
-**Coach:** A little recall first. In Isaiah fifty-three, verse nine, what does it say the servant never did?
+**Coach:** Good to have you back, Thomas. A little recall first. In Isaiah fifty-three, verse nine, what does it say the servant never did?
 
 **Thomas:** He did no violence, and there was no deceit in his mouth.
 
