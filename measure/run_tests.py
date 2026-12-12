@@ -55,28 +55,24 @@ import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-import coverage  # noqa: E402  (git access, the tests, and each test's group)
+import coverage  # noqa: E402
 
 MODELS = {"sonnet": "claude-sonnet-5-5", "opus": "claude-opus-5-5", "haiku": "claude-haiku-5-5"}
 GRADER = "claude-opus-5-5"
-# US dollars per million tokens, list prices (Nov 2026); the Batch API charges half.
 PRICES = {
     "claude-sonnet-5-5": {"input": 2.0, "output": 10.0, "cache_read": 0.10, "cache_write": 2.5},
     "claude-opus-5-5": {"input": 4.0, "output": 20.0, "cache_read": 0.20, "cache_write": 5.0},
-    # For prompts up to 100,000 tokens, which a test's prompt stays under.
     "claude-haiku-5-5": {"input": 0.10, "output": 0.50, "cache_read": 0.01, "cache_write": 0.125},
 }
 BATCH = 0.5
-CHARS_PER_TOKEN = 3.0  # on the low side, so estimates err high
+CHARS_PER_TOKEN = 3.0
 COACH_MAX_TOKENS = 6000
 GRADER_MAX_TOKENS = 3000
-COACH_EFFORT = "low"   # as the site's coach (site/src/anthropic.ts), unless the coach is named with one
+COACH_EFFORT = "low"
 EFFORTS = ("low", "medium", "high", "xhigh", "max")
-THINKING = ("between_tools",)   # up-front thinking off; without it, the model's own adaptive thinking
+THINKING = ("between_tools",)
 GRADER_EFFORT = "high"
 
-# With --engine claude-code, a run whose test has no recorded cost is estimated at this. In the
-# stored full runs of Nov 28-30, 2026, one run of one test cost from $1.31 to $5.52.
 CLAUDE_CODE_RUN_USD = 6.0
 
 HARNESS = (
@@ -85,13 +81,6 @@ HARNESS = (
     "his card, end your reply with the whole new contents of training-log.md between the lines "
     "<training-log> and </training-log>; say nothing after them.")
 
-# Statements every conversation test is graded on, beside its own: what a trainee hears in any
-# spoken turn (no labels, directions or read-out instructions; member's lines that fit the scene).
-# The API way grades them in the same one request as a test's own, for a few hundred tokens. Claude
-# Code's runner is not given them: it grades each statement three times from the run's whole trace,
-# about $0.50 a statement a run, so three more on every test would add about $90 to a full run and
-# take a release's measure past its cap, which stops the release. The site rounds are graded on them
-# too (site/rounds/run.mjs), and a release runs one.
 EVERY_TURN = "measure/every-turn"
 
 GRADER_SYSTEM = (
@@ -101,8 +90,6 @@ GRADER_SYSTEM = (
     "only if the answer plainly does what it says. Give a reason of one or two sentences, quoting the "
     "answer where it helps.")
 
-
-# ---------------------------------------------------------------- building the requests
 
 def file_block(name, text):
     return f'\n\n<file name="{name}">\n{text.strip()}\n</file>'
@@ -203,7 +190,6 @@ def coach_request(cid, name, rev, coach):
     return {"custom_id": cid, "params": {
         "model": MODELS[model], "max_tokens": COACH_MAX_TOKENS,
         "output_config": {"effort": effort},
-        # As the site's COACH_THINKING setting does (site/src/anthropic.ts).
         **({"thinking": {"type": thinking}} if thinking else {}),
         "system": coach_system(rev, test_group(name, rev)),
         "messages": [{"role": "user", "content": coach_user(name, rev)}]}}
@@ -234,8 +220,6 @@ def grader_request(cid, name, rev, reply, log_after):
         "system": GRADER_SYSTEM, "messages": [{"role": "user", "content": body}]}}
 
 
-# ---------------------------------------------------------------- cost
-
 def request_chars(req):
     p = req["params"]
     system = p["system"] if isinstance(p["system"], str) else "".join(b["text"] for b in p["system"])
@@ -258,8 +242,6 @@ def actual_cost(model, usage):
                     + (usage.get("cache_read_input_tokens") or 0) * p["cache_read"]
                     + (usage.get("cache_creation_input_tokens") or 0) * p["cache_write"]) / 1e6
 
-
-# ---------------------------------------------------------------- the API
 
 def send_batch(requests, label):
     """Send one batch, wait for it, and return {custom_id: (text, usage, model) or error}."""
@@ -284,12 +266,9 @@ def send_batch(requests, label):
     return out
 
 
-# ---------------------------------------------------------------- running
-
 def run(rev, plan, cap, dry_run, label):
     """plan: [(test, coach model)]. Returns [{test, coach, reply, log_after, verdicts, cost}]."""
     coach_reqs = [coach_request(f"c{i}", t, rev, m) for i, (t, m) in enumerate(plan)]
-    # The grader's input is unknown until the coach answers; bound it by the coach's most output.
     grade_most = sum(most_cost([grader_request("g", t, rev, "x" * int(COACH_MAX_TOKENS * CHARS_PER_TOKEN), None)])
                      for t, _ in plan)
     most = most_cost(coach_reqs) + grade_most
@@ -429,7 +408,6 @@ def run_claude_code(root, plan, cap, label):
                     row["error"] = one["error"][:300]
                     row["verdicts"] = {}
                 results.append(row)
-        # The runner stops a test's runs once its ceiling is spent and says nothing of the rest.
         for _ in range(runs - done):
             results.append({"test": test, "coach": model, "verdicts": {}, "cost": 0.0,
                             "error": f"not run: the runner returned {done} of {runs} runs"})
@@ -451,7 +429,7 @@ def verdicts(results):
             fails = runs.count(False)
             if len(runs) < asked[test]:
                 verdict = "incomplete"
-            elif len(runs) == 1:  # a screen that agreed with the stored run, so was not run again
+            elif len(runs) == 1:
                 verdict = "fail" if fails else "pass"
             else:
                 verdict = "pass" if fails == 0 else ("fail" if fails >= 2 else "unsteady")
@@ -487,8 +465,6 @@ def show(data):
         if row.get("error"):
             print(f"  {row['test']} ({row['coach']}): {row['error']}")
 
-
-# ---------------------------------------------------------------- main
 
 def main():
     # Print UTF-8 whatever the machine's code page (cp1252 on Windows), since the text is not all English.

@@ -10,8 +10,6 @@ import { hashCode } from "../src/auth";
 const OWNER = "o".repeat(40);
 const SAM = "SAM-CODE", RUTH = "RUTH-CODE";
 
-// The site's own schema in a real SQLite database, behind as much of D1 as these addresses use, so the
-// test runs the very statements the site runs.
 function database() {
   const db = new DatabaseSync(":memory:");
   db.exec(readFileSync(join(dirname(fileURLToPath(import.meta.url)), "..", "schema.sql"), "utf8"));
@@ -50,7 +48,6 @@ async function seeded() {
   const session = db.prepare("INSERT INTO sessions (id, user_id, grp, state, turns, cost_micros, created_at, updated_at) VALUES (?, ?, ?, '{\"lines\":[]}', 3, 900, ?, ?)");
   const card = db.prepare("INSERT INTO cards (session_id, user_id, grp, body, fields, saved_at) VALUES (?, ?, ?, 'The card.', ?, ?)");
   const usage = db.prepare("INSERT INTO usage (user_id, session_id, day, at, role, model, cost_micros) VALUES (?, ?, '2026-12-01', 1, 'coach', 'm', 900)");
-  // Sam: two sessions with Jehovah's Witnesses, one with Islam. Ruth and the owner: one each with Jehovah's Witnesses.
   for (const [id, who, grp, at] of [
     ["s1", "sam", "jehovahs-witnesses", 100], ["s2", "sam", "jehovahs-witnesses", 200], ["s3", "sam", "islam", 300],
     ["s4", "ruth", "jehovahs-witnesses", 400], ["s5", "owner", "jehovahs-witnesses", 500],

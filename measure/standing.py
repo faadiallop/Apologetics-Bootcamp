@@ -12,15 +12,10 @@ import fnmatch
 import subprocess
 import sys
 
-# What stands: everything under measure/ except its prose, the CI configuration, the site's tests
-# and the code the site's checks and browser rounds run through. The site's own source is not here:
-# it is what the checks judge.
 STANDING = (
     "measure/*",
     ".github/*",
     "site/test/*",
-    # The checking code the site's checks run through: packages, compiler and test settings, the
-    # pretest step, and every module of the rounds (the rounds and what they import).
     "site/package.json",
     "site/package-lock.json",
     "site/tsconfig.json",

@@ -1,11 +1,3 @@
-// The page's speaking of a streamed reply, checked in a real browser with a stand-in for its voice.
-//
-// A turn is answered as a stream of events (see `turn` in src/index.ts), and the page speaks each
-// sentence as soon as it is whole, while the rest is still on its way. Each scenario below is a
-// reply arriving in timed pieces; the stand-in voice takes 300 ms to say a piece and writes down
-// when each one starts.
-//
-// Free: no model or Worker is used. Run from site/rounds: node speaking.mjs
 import { chromium } from "playwright";
 import { createServer } from "node:http";
 import { readFileSync, existsSync } from "node:fs";
@@ -21,7 +13,6 @@ const server = createServer((req, res) => {
 }).listen(0);
 const BASE = `http://localhost:${server.address().port}/index.html`;
 
-// A voice that takes 300 ms a piece, and a reply that arrives as the scenario times it.
 const fake = `(() => {
   const t0 = performance.now();
   window.__spoken = [];
@@ -39,7 +30,6 @@ const fake = `(() => {
   };
   Object.defineProperty(window, "speechSynthesis", { value: synth, configurable: true });
 
-  // events: [ms, body] pairs, each sent as one server-sent event; breakAt ends the stream with an error.
   window.__reply = (events, breakAt) => new Response(new ReadableStream({
     start(c) {
       const enc = new TextEncoder();
@@ -122,13 +112,11 @@ for (const sc of scenarios) {
   await page.close();
 }
 
-// Cut short while the reply is still arriving: nothing more is spoken, the coach shows that he is
-// thinking until the reply is whole, and only then is the turn over.
 {
   const page = await open();
   const got = await page.evaluate(async () => {
     const reply = window.__reply([[0, { say: "One. Two. Three. " }], [1000, { say: "Four. " }], [1200, { end: { status: 200 } }]]);
-    enterLive("islam");   // the live screen, whose headline says what the coach is doing
+    enterLive("islam");
     let over = null;
     const turn = hear(reply).then((end) => { over = window.__now(); return end; });
     await new Promise((r) => setTimeout(r, 400));
@@ -143,7 +131,6 @@ for (const sc of scenarios) {
   await page.close();
 }
 
-// A text that is already whole (a warning, an error, the last words of a session picked up again).
 {
   const page = await open();
   const got = await page.evaluate(async () => { await say("First. Second!"); return { spoken: window.__spoken }; });
@@ -151,7 +138,6 @@ for (const sc of scenarios) {
   await page.close();
 }
 
-// The last words of a session picked up again keep the member's voice.
 {
   const page = await open();
   const got = await page.evaluate(async () => { await say("Here he is. <member>Peace. Who sent you?</member>"); return { spoken: window.__spoken }; });

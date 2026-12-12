@@ -77,10 +77,6 @@ describe("the heads-up before an allowance runs out", () => {
     expect(nearing(limits, at({ userMonth: usd(2.79) }), at({ userMonth: usd(2.81) }))).toContain("month"));
 });
 
-// The limits the live site runs with, read from wrangler.jsonc, against what the live site's
-// calls cost (README, "Limits"): a first turn of about $0.26, then about $0.01 a turn, and
-// $0.24 more each time a break of over an hour makes the coach read the materials afresh.
-// The $0.26 and $0.24 are worked out from the measured $0.17 and $0.15, not yet measured.
 describe("the live site's limits", () => {
   const config = readFileSync(fileURLToPath(new URL("../wrangler.jsonc", import.meta.url).href), "utf8");
   const live = limitsFromEnv(Object.fromEntries([...config.matchAll(/"([A-Z_]+)": "([^"]*)"/g)].map((m) => [m[1], m[2]])));

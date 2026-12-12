@@ -5,7 +5,6 @@ import { join, win32 } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
 import { claudeCommand, shimTarget } from "./claude-cli.mjs";
 
-// What npm writes for a package whose bin is a .js file.
 const JS_SHIM = `@ECHO off
 GOTO start
 :find_dp0
@@ -47,14 +46,12 @@ describe("starting Claude Code", () => {
     expect(() => claudeCommand("win32", () => [], undefined, null)).toThrow(/not found/);
   });
 
-  // A round started from a session of the Claude desktop app uses the copy that app runs.
   it("on Windows uses the copy the Claude desktop app runs, when there is one", () => {
     const app = "C:\\Users\\x\\AppData\\Local\\Claude-Data\\claude.exe";
     expect(claudeCommand("win32", () => [], undefined, app)).toEqual({ command: app, prefix: [] });
     expect(claudeCommand("linux", () => [], undefined, app)).toEqual({ command: "claude", prefix: [] });
   });
 
-  // The fault this guards: through cmd.exe a many-line argument arrived as dozens of words.
   const dir = mkdtempSync(join(tmpdir(), "claude-cli-"));
   afterAll(() => rmSync(dir, { recursive: true, force: true }));
   it.skipIf(process.platform !== "win32")("passes a many-line argument and an empty one through whole", () => {

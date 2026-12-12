@@ -39,15 +39,13 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from coverage import EVALS, ROOT, git  # noqa: E402  (git access, and where the tests are)
+from coverage import EVALS, ROOT, git  # noqa: E402
 
-# What the site bundles when it is built (PLAN.md, section 7, "Deploying the site").
 SITE_PATHS = ("site/", "skills/apologetics-boot-camp/SKILL.md", "skills/apologetics-boot-camp/sops/",
               "skills/apologetics-boot-camp/fixed/")
 SCHEMA = "site/schema.sql"
 MARK = "<!-- release {sha} from {base} -->"
 MARK_RE = re.compile(r"<!-- release ([0-9a-f]{40}) from ([0-9a-f]{40}) -->")
-# A statement the record lists as not passing: "- `test/statement`".
 FAILING_RE = re.compile(r"^- `([^`/]+)/([^`]+)`$")
 
 
@@ -79,7 +77,7 @@ def changes(base, head):
         m = re.match(r"Merge pull request #(\d+)", subject)
         if m and len(parents) == 2:
             if is_ancestor(parents[1], base):
-                continue  # it only brings in what main already has
+                continue
             title = next((l.strip() for l in body.splitlines() if l.strip()), subject)
             out.append({"pr": int(m.group(1)), "title": title, "from": parents[0], "to": sha})
         else:
@@ -200,7 +198,6 @@ def statements_at(rev):
             tests.add(parts[0])
             if p.endswith(".md"):
                 out.add((parts[0], os.path.splitext("/".join(parts[2:]))[0]))
-    # The statements every test is graded on, beside its own (run_tests.EVERY_TURN).
     shared = [os.path.splitext(p.split("/")[-1])[0] for p in
               git("ls-tree", "--name-only", rev, "measure/every-turn/").split("\n") if p.endswith(".md")]
     return out | {(t, "every-turn-" + s) for t in tests for s in shared}
@@ -264,7 +261,7 @@ def gate(results, base, round_result, confirm=None):
     fell = candidates(results, base)
     again = (confirm or {}).get("verdicts", {})
     if confirm is None or any(r.get("error") for r in confirm.get("results", [])):
-        again = {}  # not run again, or not all of it: every statement that fell back counts
+        again = {}
     cleared = [(t, s) for t, s in fell if again.get(t, {}).get(s) in ("pass", "unsteady")]
     fell = [x for x in fell if x not in cleared]
     if fell:

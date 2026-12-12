@@ -31,13 +31,9 @@ EVALS = "measure/evals"
 SKILL_MD = "skills/apologetics-boot-camp/SKILL.md"
 SOPS = "skills/apologetics-boot-camp/sops/"
 FIXED = "skills/apologetics-boot-camp/fixed/"
-# The thought-and-word rules the coach is given. Their true copy is in faadiallop/foundations;
-# the site fetches the same index from main when it is built (site/scripts/fetch-rules.mjs).
 RULES_REPO = "https://github.com/faadiallop/foundations"
 RULES_SKILL = "plugins/thought-and-word/skills/thought-and-word-rules"
 
-# Each group: the words that show a test's conversation is with it, its name as the coach says it,
-# and its SOP's number. Its files are named after its key (sops/<number>-<key>.md, sops/20-response-bank-<key>.md, ...).
 GROUPS = {
     "islam": (r"\bMuslim|\bQur'?an|\bIslam|\bInjil", "Muslims", "10"),
     "jehovahs-witnesses": (r"Jehovah's Witness|\bJWs?\b|Watchtower|Kingdom Hall", "Jehovah's Witnesses", "11"),
@@ -45,10 +41,8 @@ GROUPS = {
     "atheism": (r"\batheis", "Atheists", "13"),
     "icon-veneration": (r"\bicons?\b|\bvenerat", "Icon veneration", "14"),
 }
-# Files every group's training reads, so a change to them reaches every test.
 SHARED = {SOPS + "00-overview-and-template.md", SOPS + "01-methodology-questioning-them-to-death.md",
           SOPS + "20-response-bank.md", SOPS + "21-training-plans.md"}
-# Tests whose case.yaml names its part without quoting it: the words to look for in SKILL.md.
 OVERRIDES = {"steamroller-steps-in-order": ["steamroller"]}
 
 
@@ -86,8 +80,6 @@ def read(path, rev=None):
         return f.read()
 
 
-# ---------------------------------------------------------------- the parts of SKILL.md
-
 def parts(text):
     """[(name, first, last, level)]: every heading and every bold opening, with its line span.
     A heading runs to the next heading at its level or above; a bold opening runs to the next
@@ -123,8 +115,6 @@ def find_part(text, phrase):
             return (start, end)
     return None
 
-
-# ---------------------------------------------------------------- the tests
 
 def tests(rev=None):
     if rev:
@@ -173,8 +163,6 @@ def coverage(rev=None):
     return {n: {"guards": guards(n, skill, rev), "groups": group_of(n, rev)} for n in tests(rev)}
 
 
-# ---------------------------------------------------------------- what a change reaches
-
 def changed_lines(base, head, path):
     """Line numbers changed in path, in base and in head."""
     old, new = set(), set()
@@ -219,8 +207,6 @@ def reached(base, head):
             add(test, "the test itself is new or changed")
     return {t: sorted(set(w)) for t, w in sorted(out.items())}
 
-
-# ---------------------------------------------------------------- main
 
 def main():
     # Print UTF-8 whatever the machine's code page (cp1252 on Windows), since the text is not all English.

@@ -4,7 +4,6 @@ import type { Env } from "../src/index";
 
 const OWNER = "o".repeat(40);
 
-// Enough of D1 for a sign-in: nothing is paused, and writes succeed. No key for the coach.
 function env(): Env {
   const statement = () => ({
     bind: () => statement(),
