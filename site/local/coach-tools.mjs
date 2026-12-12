@@ -1,13 +1,3 @@
-// The coach's tools (start_round, end_round and the save tools) as an MCP server, for Claude Code to
-// call when the coach runs on the owner's subscription (local/README.md). Started by Claude Code
-// itself, one per coach turn, from the config local/coach-bridge.mjs writes; it speaks MCP over
-// stdin and stdout, one JSON message per line.
-//
-// It changes nothing: the bridge reads each call from Claude Code's own output and hands it to the
-// Worker, which acts on it as it does on the live site. Here a call only gets its reply. The reply
-// is the live site's own when the coach has not yet spoken in this turn; when he has, the live site
-// asks him nothing more, so the reply is a bare "Noted." and the bridge passes on nothing he says after it.
-
 import { createInterface } from "node:readline";
 
 const tools = JSON.parse(process.env.COACH_TOOLS || "[]");
@@ -29,7 +19,7 @@ async function spokenYet() {
 createInterface({ input: process.stdin }).on("line", async (line) => {
   let m;
   try { m = JSON.parse(line); } catch { return; }
-  if (m.id === undefined) return; // a notification: nothing to answer
+  if (m.id === undefined) return;
   if (m.method === "initialize")
     return send({ id: m.id, result: { protocolVersion: m.params?.protocolVersion ?? "2025-06-18", capabilities: { tools: {} }, serverInfo: { name: "coach", version: "1" } } });
   if (m.method === "tools/list")

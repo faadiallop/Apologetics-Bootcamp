@@ -1,17 +1,3 @@
-// The coach on the owner's own Claude subscription, for a copy of the site on his own machine only.
-// See local/README.md. The Worker cannot start a program, so with COACH_ENGINE = "claude-code" it
-// sends each coach call here instead of to the Claude API, and this runs it through Claude Code
-// (`claude -p`), signed in as the owner. The live site never comes here: it has no such bridge, and
-// the Worker obeys COACH_ENGINE only at a local address.
-//
-// POST /coach {session, model, system: [text], tools, replies, messages}
-//   answers with one JSON object per line: {"text"} as the coach's words are written, then
-//   {"done": {model, usage, stop_reason, content}}, the same shape as an API response, or {"error"}.
-// GET /spoken?run=<id>  whether the coach has said anything yet in that call (for coach-tools.mjs).
-//
-// One Claude Code session follows one session of the site: each turn resumes the last turn's session
-// with his newest words, forked, so a turn that fails or is tried again leaves the last one as it was.
-
 import { spawn, spawnSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { existsSync, mkdirSync, readdirSync, statSync, writeFileSync } from "node:fs";
@@ -29,7 +15,6 @@ const WORK = join(tmpdir(), "bootcamp-coach");
 mkdirSync(WORK, { recursive: true });
 const PREFIX = "mcp__coach__";
 
-/** Claude Code: CLAUDE_BIN, else `claude` on the PATH, else the copy the Claude desktop app keeps. */
 export function findClaude() {
   for (const p of [process.env.CLAUDE_BIN, process.env.CLAUDE_CODE_EXECPATH]) if (p && existsSync(p)) return p;
   const where = spawnSync(process.platform === "win32" ? "where" : "which", ["claude"], { encoding: "utf8" });
@@ -51,24 +36,19 @@ export function findClaude() {
 
 const CLAUDE = findClaude();
 
-// The site's session → the Claude Code session its last turn ended in, and how many messages it held.
 const sessions = new Map();
-// Calls under way: run id → whether the coach has spoken yet.
 const spoken = new Map();
 
 function contentText(content) {
   return typeof content === "string" ? content : content.map((b) => (b.type === "text" ? b.text : "")).join("\n");
 }
 
-/** What to send Claude Code for this call, and which of its sessions to go on from, if any. */
 function promptFor(session, messages) {
   const last = messages[messages.length - 1];
   const words = contentText(last.content);
   const kept = sessions.get(session);
   if (messages.length === 1) return { words };
   if (kept && messages.length === kept.count + 2) return { words, resume: kept.id };
-  // The bridge was started again part-way through a session, or a session was picked up: tell the
-  // coach what has passed, since there is no Claude Code session to go on from.
   const before = messages.slice(0, -1).map((m) => `${m.role === "user" ? "Trainee" : "Coach"}: ${contentText(m.content)}`).join("\n\n");
   return { words: `[Site note, not said by the trainee: the conversation so far, which you had with him before now:]\n\n${before}\n\n[His newest words follow.]\n\n${words}` };
 }
@@ -96,7 +76,6 @@ function runCoach(body, write) {
       "--output-format", "stream-json", "--verbose", "--include-partial-messages"];
     if (resume) args.push("--resume", resume, "--fork-session");
 
-    // Signed in as the owner: no API key is passed on, so Claude Code uses his subscription.
     const env = { ...process.env };
     for (const k of ["ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "ANTHROPIC_BASE_URL", "CLAUDECODE", "CLAUDE_CODE_ENTRYPOINT"]) delete env[k];
     const child = spawn(CLAUDE, args, { cwd: WORK, env, stdio: ["pipe", "pipe", "pipe"] });
@@ -104,7 +83,7 @@ function runCoach(body, write) {
 
     const content = [];
     let usage = {}, sessionId = null, done = false, stopReason = "end_turn", err = "", held = "";
-    let toolSeen = false; // after a tool call that follows speech, nothing more is passed on
+    let toolSeen = false;
     const finish = (extra) => {
       if (done) return;
       done = true;
@@ -130,7 +109,6 @@ function runCoach(body, write) {
             if (b.type === "text" && b.text) content.push({ type: "text", text: b.text, citations: null });
             if (b.type === "tool_use" && b.name.startsWith(PREFIX)) {
               content.push({ type: "tool_use", id: b.id, name: b.name.slice(PREFIX.length), input: b.input });
-              // Called after he spoke: the live site asks him nothing more, and neither does this.
               if (spoken.get(run)) { toolSeen = true; stopReason = "tool_use"; }
             }
           }
@@ -160,7 +138,6 @@ function runCoach(body, write) {
   });
 }
 
-// One call at a time for each session of the site, so a turn never resumes one still being written.
 const queues = new Map();
 
 createServer(async (req, res) => {
