@@ -13,7 +13,7 @@ import type { Ending, Hello, Opened, Socket } from "./stream";
 import { HEAR_MODEL, LONGEST_BYTES, SHORTEST_BYTES, hear } from "./listen";
 import type { SpeechModels } from "./listen";
 import { costMicros, hearCostMicros, streamCostMicros } from "./pricing";
-import type { Usage } from "./pricing";
+import type { Usage, UsageRole } from "./pricing";
 import { check, daysLeftInMonth, limitsFromEnv, nearing, siteDailyAllowance } from "./quota";
 import type { Spend } from "./quota";
 
@@ -263,7 +263,7 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
 
   const began = now.getTime();
   let firstWordMs: number | null = null;
-  const used: { role: string; model: string; usage: Usage; cost: number; doneMs: number }[] = [];
+  const used: { role: UsageRole; model: string; usage: Usage; cost: number; doneMs: number }[] = [];
   const record = (role: "coach", model: string, usage: Usage) =>
     used.push({ role, model, usage, cost: costMicros(model, usage), doneMs: Date.now() - began });
   const models = onSubscription(env, request)
