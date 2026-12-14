@@ -6,6 +6,9 @@ describe("withoutSentenceMarks (C1)", () => {
     const spoken = ["He left in 607 B.", "C.", "E.", "for good."].join(" ");
     expect(withoutSentenceMarks(spoken)).toBe(withoutSentenceMarks("He left in 607 B.C.E. for good."));
   });
+  it("makes a reply equal to one that differs from it in sentence marks", () => {
+    expect(withoutSentenceMarks("He left in 607 BCE for good")).toBe(withoutSentenceMarks("He left in 607 B.C.E. for good."));
+  });
   it("keeps replies apart that differ in their words", () => {
     expect(withoutSentenceMarks("He left in 608 B.C.E. for good.")).not.toBe(withoutSentenceMarks("He left in 607 B.C.E. for good."));
   });
