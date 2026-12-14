@@ -4,14 +4,14 @@
 #   compared with the latest finished full run of the base branch, pass or fail
 #   (PLAN.md, section 4). With none, the screen ends red.
 # - By hand (Actions > measure > Run workflow, choosing the branch), a full run
-#   of that branch: every test twice, kept as this workflow's artifact
+#   of that branch: every test once, with Sonnet, kept as this workflow's artifact
 #   for screens of pull requests to that branch to compare with.
 # - From the release (release.yml), the same full run of the commit it is about
 #   to release. With neither secret below, it says so and passes, and the
 #   release stops, since nothing showed that the teaching still holds.
 # - From the release again, a run again: where a statement that passed at the
 #   last release failed in the full run, those tests alone, as a screen against
-#   what that release found, so that one unlucky pair of runs does not stop a
+#   what that release found, so that one unlucky run does not stop a
 #   release (measure/PLAN.md, section 7).
 #
 # The API key is a secret, so a pull request must never run its own code beside
@@ -50,8 +50,8 @@ on:
         description: "Most it may cost, in US dollars (with the subscription, the usage it may use, priced as the API would)"
         default: "220"
       coaches:
-        description: "The coach for each run of every test, comma-separated (blank: sonnet,sonnet). Use sonnet for one cheaper run."
-        default: "sonnet,sonnet"
+        description: "The coach for each run of every test, comma-separated (blank: sonnet, one run). Use sonnet,sonnet for two runs."
+        default: "sonnet"
       tests:
         description: "Only these tests, comma-separated (blank: all)"
         default: ""
@@ -68,7 +68,7 @@ on:
         default: "220"
       coaches:
         type: string
-        default: "sonnet,sonnet"
+        default: "sonnet"
       confirm:
         description: "Instead of the full run, run these tests again (comma-separated), as a screen against the run's artifact release-baseline"
         type: string
@@ -176,7 +176,7 @@ jobs:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           CAP: ${{ inputs.cap }}
-          COACHES: ${{ inputs.coaches || 'sonnet,sonnet' }}
+          COACHES: ${{ inputs.coaches || 'sonnet' }}
           REV: ${{ inputs.ref || github.sha }}
           MEASURE_KEEP: ${{ github.workspace }}/runs
           TESTS: ${{ github.event_name == 'workflow_dispatch' && inputs.tests || 'all' }}

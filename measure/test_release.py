@@ -274,5 +274,169 @@ class ReleaseFailuresStayHere(unittest.TestCase):
         self.assertTrue('--label "$FAILED_LABEL"' in self.text, "the failure is not filed with the label")
 
 
+
+# Ticket #272 (blueprint #270): a release runs each conversation test once, with Sonnet coaching,
+# and runs again only the tests with a statement that passed at the last release and fails now.
+
+WORKFLOWS = os.path.join(HERE, "..", ".github", "workflows")
+EVALS_DIR = os.path.join(HERE, "evals")
+
+
+def workflow(name):
+    with open(os.path.join(WORKFLOWS, name), encoding="utf-8") as f:
+        return f.read()
+
+
+def block(text, head, indent):
+    """The lines under the line `head` at `indent` spaces, up to the next line at that indent or less."""
+    lines = text.splitlines()
+    start = lines.index(" " * indent + head)
+    out = []
+    for line in lines[start + 1:]:
+        if line.strip() and len(line) - len(line.lstrip()) <= indent:
+            break
+        out.append(line)
+    return "\n".join(out)
+
+
+def value(text, key):
+    found = re.search(rf"(?m)^\s+{re.escape(key)}: (.*)$", text)
+    return found.group(1).strip() if found else None
+
+
+def scalar(text):
+    return text[1:-1] if text[:1] in "\"'" and text[-1:] == text[:1] else text
+
+
+def evaluate(expr, event, inputs):
+    """A GitHub expression of the kinds these workflows use (==, !=, !, &&, ||, quoted strings, inputs,
+    github.event_name), read as GitHub reads it: && and || give back one of their operands, and an
+    input the caller did not pass is null."""
+    e = expr.strip()
+    if e.startswith("${{"):
+        e = e[3:-2]
+    e = re.sub(r"inputs\.([\w-]+)", lambda m: f"I.get({m.group(1)!r})", e)
+    e = e.replace("github.event_name", "E").replace("&&", " and ").replace("||", " or ")
+    e = re.sub(r"!(?!=)", " not ", e)
+    return eval(e, {"__builtins__": {}}, {"E": event, "I": inputs})  # noqa: S307 (our own workflow files)
+
+
+def dispatch_default(text, name):
+    return scalar(value(block(block(text, "workflow_dispatch:", 2), f"{name}:", 6), "default"))
+
+
+def release_calls_measure(typed_coaches):
+    """The inputs the release passes to measure.yml's full run, when the owner starts it with these coaches."""
+    call = block(block(workflow("release.yml"), "measure:", 2), "with:", 4)
+    inputs = {k: "sha" for k in re.findall(r"(?m)^\s+([\w-]+):", call)}
+    inputs["coaches"] = evaluate(value(call, "coaches"), "workflow_dispatch", {"coaches": typed_coaches})
+    return inputs
+
+
+def full_run(inputs):
+    """(coaches, tests) that measure.yml's full run hands run_tests.py. Called from the release, a
+    workflow sees the release's own event, workflow_dispatch."""
+    full = block(workflow("measure.yml"), "full:", 2)
+    assert evaluate(value(full, "if"), "workflow_dispatch", inputs), "the full run does not run"
+    return (evaluate(value(full, "COACHES"), "workflow_dispatch", inputs),
+            evaluate(value(full, "TESTS"), "workflow_dispatch", inputs))
+
+
+def dry_run(tests, coaches):
+    """run_tests.py's plan for a full run, from its dry run, which sends nothing."""
+    with tempfile.TemporaryDirectory() as d:
+        out = subprocess.run([sys.executable, os.path.join(HERE, "run_tests.py"), "run", "--rev", "HEAD",
+                              "--out", os.path.join(d, "r.json"), "--cap", "1000", "--dry-run", "--tests", tests]
+                             + (["--coaches", coaches] if coaches is not None else []),
+                             capture_output=True, encoding="utf-8", check=True).stdout
+    return int(re.search(r"full run: (\d+) runs", out).group(1))
+
+
+class OneRunEachAtRelease(unittest.TestCase):
+    """C4: a release, and a full run started by hand with no coaches given, runs each test once with
+    Sonnet as the coach, not twice."""
+
+    def test_c4_a_release_with_no_coaches_given_runs_each_test_once_with_sonnet(self):
+        typed = dispatch_default(workflow("release.yml"), "coaches")
+        for coaches in (typed, ""):  # left as it stands, or blanked
+            self.assertEqual(full_run(release_calls_measure(coaches))[0].split(","), ["sonnet"], repr(coaches))
+
+    def test_c4_a_caller_that_names_no_coaches_gets_one_run_with_sonnet(self):
+        call = block(block(workflow("measure.yml"), "workflow_call:", 2), "coaches:", 6)
+        self.assertEqual(scalar(value(call, "default")).split(","), ["sonnet"])
+
+    def test_c4_a_full_run_by_hand_with_no_coaches_given_runs_each_test_once_with_sonnet(self):
+        measure = workflow("measure.yml")
+        typed = dispatch_default(measure, "coaches")
+        for coaches in (typed, ""):
+            inputs = {"cap": "220", "coaches": coaches, "tests": "", "engine": ""}
+            self.assertEqual(full_run(inputs)[0].split(","), ["sonnet"], repr(coaches))
+        # From the command line too: run_tests.py run with no --coaches runs each test once.
+        self.assertEqual(dry_run("opens-for-a-beginner", None), 1)
+
+
+class EveryTestAtRelease(unittest.TestCase):
+    """C7: a release's measure runs every test in the conversation tests folder, with none left out."""
+
+    def test_c7_the_release_run_of_the_measure_leaves_no_test_out(self):
+        coaches, tests = full_run(release_calls_measure(dispatch_default(workflow("release.yml"), "coaches")))
+        on_disk = [d for d in os.listdir(EVALS_DIR) if os.path.exists(os.path.join(EVALS_DIR, d, "case.yaml"))]
+        self.assertTrue(on_disk)
+        self.assertEqual(dry_run(tests, coaches), len(on_disk) * len(coaches.split(",")))
+
+
+class RunAgainWhatFellBack(unittest.TestCase):
+    """C5: a statement that fails in the release's one run and passed at the last release is listed to
+    run again, and the gate stops the release only when it fails in the run again as well."""
+
+    def setUp(self):
+        import coverage
+        import run_tests
+        self.run_tests = run_tests
+        self.sha = coverage.git("rev-parse", "HEAD").strip()
+        self.t, self.u = coverage.tests("HEAD")[:2]
+        self.s = sorted(run_tests.statements(self.t, "HEAD"))[0]
+        self.dir = tempfile.TemporaryDirectory()
+        self.addCleanup(self.dir.cleanup)
+        last = "Every test, twice (cost $1.00):\n\n- sonnet: 10 of 10 statements pass"
+        self.issues = self.write("issues.json", [{"number": 1, "body": record(self.sha, self.sha, last),
+                                                  "closed_at": "2026-12-01T00:00:00Z"}])
+
+    def write(self, name, data):
+        path = os.path.join(self.dir.name, name)
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump(data, f)
+        return path
+
+    def one_run(self, name, failing):
+        """A run of one Sonnet coach on each test, where `failing` fails and every other statement passes."""
+        rows = [{"test": t, "coach": "sonnet", "cost": 0.0,
+                 "verdicts": {s: {"passes": (t, s) != failing, "reason": ""}
+                              for s in self.run_tests.statements(t, "HEAD")}} for t in (self.t, self.u)]
+        return self.write(name, {"results": rows, "verdicts": self.run_tests.verdicts(rows)})
+
+    def release(self, *args):
+        return subprocess.run([sys.executable, os.path.join(HERE, "release.py"), *args],
+                              capture_output=True, encoding="utf-8")
+
+    def test_c5_a_statement_that_fails_in_the_one_run_is_listed_to_run_again(self):
+        now = self.one_run("results.json", (self.t, self.s))
+        base = os.path.join(self.dir.name, "baseline.json")
+        out = self.release("compare", self.issues, "HEAD", now, "--baseline-out", base)
+        self.assertEqual(out.stdout.strip(), self.t)
+        with open(base, encoding="utf-8") as f:
+            self.assertEqual(json.load(f)["verdicts"][self.t][self.s], "pass")
+
+    def test_c5_it_stops_the_release_only_when_it_fails_in_the_run_again_too(self):
+        now = self.one_run("results.json", (self.t, self.s))
+        gate = ["gate", self.issues, "HEAD", now, "success", "--confirm"]
+        failed_again = self.release(*gate, self.one_run("again-fails.json", (self.t, self.s)))
+        self.assertEqual(failed_again.returncode, 1)
+        self.assertIn(f"`{self.t}/{self.s}`", failed_again.stdout)
+        passed_again = self.release(*gate, self.one_run("again-passes.json", None))
+        self.assertEqual(passed_again.returncode, 0, passed_again.stdout)
+        self.assertIn(f"`{self.t}/{self.s}`", passed_again.stdout)  # named in the notes as cleared
+
+
 if __name__ == "__main__":
     unittest.main()

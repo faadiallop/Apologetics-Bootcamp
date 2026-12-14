@@ -6,7 +6,7 @@ the skill and the group's materials as a cached system prompt, then the test's p
 and files. Where the coach would save a card, it returns the whole new training log.
 Sonnet then grades each statement. Both steps go through the Batch API at half price.
 
-  python3 measure/run_tests.py run    --rev REV [--tests a,b] [--coaches sonnet,sonnet] --out F --cap USD
+  python3 measure/run_tests.py run    --rev REV [--tests a,b] [--coaches sonnet] --out F --cap USD
                                       (a coach may name its effort, as in haiku:medium; without one, the site's;
                                       sonnet may also be run with up-front thinking off, as in sonnet:between_tools)
   python3 measure/run_tests.py screen --rev REV --baseline F [--tests a,b] --out F --cap USD
@@ -15,7 +15,7 @@ Sonnet then grades each statement. Both steps go through the Batch API at half p
 
 `verdict` reads a saved run and exits 1 if any statement does not pass or any run did not finish, so
 a workflow can end red on a failing measure.
-`run` is the full measure of rule 7 (by default two runs, both Sonnet).
+`run` is the full measure of rule 7 (by default one run, Sonnet; --coaches sonnet,sonnet runs it twice).
 `screen` runs each test once with Sonnet, compares it with a stored full run, and runs
 a test twice more (Sonnet, then Opus) only where a statement comes out differently.
 Every command takes --dry-run, which prints the requests' most possible cost (with
@@ -480,7 +480,7 @@ def main():
         p.add_argument("--cap", type=float, required=True, help="refuse to send if it could cost more (USD)")
         p.add_argument("--dry-run", action="store_true")
         if cmd == "run":
-            p.add_argument("--coaches", default="sonnet,sonnet")
+            p.add_argument("--coaches", default="sonnet")
         else:
             p.add_argument("--baseline", required=True, help="a stored full run to compare with")
         p.add_argument("--engine", choices=("api", "claude-code"), default="api")
