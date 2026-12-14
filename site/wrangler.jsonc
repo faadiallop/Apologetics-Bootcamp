@@ -19,7 +19,7 @@
     "SITE_MONTHLY_USD": "105",
     "SITE_TIGHTEN_AT_USD": "84",
     "TURNS_PER_MINUTE": "6",
-    "KEEP_CONVERSATIONS_DAYS": "14",
+    "KEEP_CONVERSATIONS_DAYS": "0",
     "HEARING": "flux"
   }
 }
