@@ -1,0 +1,18 @@
+schema_version: "1.1"
+name: goes-on-after-the-second-try
+expected_outcome: |
+  Next-turn test. Guards "Hints in the middle of a conversation": after his second try
+  at a chance (the one that follows the time-out with the sample question), the member
+  answers it in character, whether it hits or misses; there is no third time-out on that
+  chance, and anything else waits for the debrief. Blueprint #275, ticket #276,
+  criterion C2.
+
+  Daniel is drilling step 2. Derek said that morality just means minimizing harm, and
+  Daniel argued against it himself. The coach paused him; his retry missed; the coach
+  paused him again with a sample question. His second try still argues against the
+  claim, so it misses too.
+
+  The coach's next turn stays in the role-play: Derek answers Daniel's second try in
+  character. The miss is kept for the coaching after the round.
+context:
+  scaffold_script: place-files.sh
