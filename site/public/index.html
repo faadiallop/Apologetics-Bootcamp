@@ -633,7 +633,7 @@ function speaker() {
     idle = false;
     if (!started) { started = true; setMode(MODES.speaking); }
     const { text: part, member: his } = parts[next++];
-    if (ended && next === parts.length) openAhead();
+    if (ended && next === parts.length) openSocketAhead();
     const u = (current = new SpeechSynthesisUtterance(part));
     const v = his ? memberVoice : voice;
     if (v) u.voice = v;
@@ -868,9 +868,9 @@ function streamSocket() {
 }
 
 // The speech model closes a connection that hears nothing for about five seconds (tested Dec 1, 2026).
-const AHEAD_QUIET_MS = 3000, AHEAD_MS = 30000;
+const KEEP_ALIVE_AFTER_MS = 3000, DISCARD_UNUSED_SOCKET_MS = 30000;
 let ahead = null;
-function openAhead() {
+function openSocketAhead() {
   if (hearingMode !== "flux" || ahead || !micOn || !token) return;
   const socket = streamSocket();
   const heard = [];
@@ -878,8 +878,8 @@ function openAhead() {
   socket.ws.onclose = () => { if (ahead && ahead.socket === socket) dropAhead(); };
   const silence = () => socket.send(new Int16Array(RATE * 0.08).buffer);
   let beat = 0;
-  const quietLater = setTimeout(() => { silence(); beat = setInterval(silence, 80); }, AHEAD_QUIET_MS);
-  const giveUp = setTimeout(() => dropAhead(), AHEAD_MS);
+  const quietLater = setTimeout(() => { silence(); beat = setInterval(silence, 80); }, KEEP_ALIVE_AFTER_MS);
+  const giveUp = setTimeout(() => dropAhead(), DISCARD_UNUSED_SOCKET_MS);
   ahead = { socket, heard, stopTimers() { clearTimeout(quietLater); clearInterval(beat); clearTimeout(giveUp); } };
 }
 function dropAhead() {
