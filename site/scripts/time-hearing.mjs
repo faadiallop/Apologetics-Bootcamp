@@ -65,7 +65,7 @@ export async function whisper(pcm, { base, token }) {
   return { waitMs: Math.round(doneAt - lastWord), text: words.join(" "), cut };
 }
 
-const LAST_SENTENCE_MS = 4000, AHEAD_QUIET_MS = 3000;
+const LAST_SENTENCE_MS = 4000, KEEP_ALIVE_AFTER_MS = 3000;
 
 export async function streamed(pcm, { base, token }, aheadMs = 0) {
   const parts = speechSpans(pcm);
@@ -85,7 +85,7 @@ export async function streamed(pcm, { base, token }, aheadMs = 0) {
     const opened = performance.now();
     while (performance.now() - opened < aheadMs) {
       await sleep(FRAME_MS);
-      if (performance.now() - opened >= AHEAD_QUIET_MS && ws.readyState === WebSocket.OPEN) ws.send(new Int16Array(FRAME).buffer);
+      if (performance.now() - opened >= KEEP_ALIVE_AFTER_MS && ws.readyState === WebSocket.OPEN) ws.send(new Int16Array(FRAME).buffer);
     }
   }
   const listeningLeadMs = 300;

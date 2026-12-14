@@ -490,7 +490,8 @@ const store = (() => {
 let token = store.getItem("invite-code") || store.getItem("owner-token") || "";
 let session = null, group = "";
 let trainingId = 0;
-let mode = "idle";
+const MODES = Object.freeze({ idle: "idle", thinking: "thinking", speaking: "speaking", listening: "listening", waiting: "waiting" });
+let mode = MODES.idle;
 let micOn = true;
 let whenMicOn = null;
 let pausedAnswer = null;
@@ -506,7 +507,7 @@ const still = matchMedia("(prefers-reduced-motion: reduce)");
 function draw(now) {
   const t = now / 1000;
   let want = [0.5, 0.5, 0.5, 0.5, 0.5];
-  if (!still.matches && mode === "speaking") {
+  if (!still.matches && mode === MODES.speaking) {
     // The browser doesn't let a page hear its own voice, but it does say when each word starts.
     const sinceWord = now - lastWord;
     const push = wordsReported ? wordPush * Math.exp(-sinceWord / 170) : 0.55 + 0.25 * Math.sin(t * 6);
@@ -515,7 +516,7 @@ function draw(now) {
       return Math.min(1, 0.2 + push * flutter * (1 - fromCentre[i] * 0.12));
     });
   }
-  if (!still.matches && mode === "listening") {
+  if (!still.matches && mode === MODES.listening) {
     micLevel *= 0.9;
     want = want.map((_, i) => Math.min(1, 0.25 + micLevel * 4 * (1 - fromCentre[i] * 0.15)));
   }
@@ -630,9 +631,9 @@ function speaker() {
     if (finished) return;
     if (next >= parts.length) return ended ? finish() : void (idle = true);
     idle = false;
-    if (!started) { started = true; setMode("speaking"); }
+    if (!started) { started = true; setMode(MODES.speaking); }
     const { text: part, member: his } = parts[next++];
-    if (ended && next === parts.length) openAhead();
+    if (ended && next === parts.length) openSocketAhead();
     const u = (current = new SpeechSynthesisUtterance(part));
     const v = his ? memberVoice : voice;
     if (v) u.voice = v;
@@ -691,7 +692,7 @@ function speaker() {
 }
 
 function say(text) {
-  setMode("speaking");
+  setMode(MODES.speaking);
   const voice = speaker();
   voice.add(text);
   voice.end();
@@ -757,12 +758,12 @@ function listen() {
     const fail = (error) => { if (!over) { stop(); reject(error); } };
     const paused = () => {
       stop();
-      setMode("waiting");
+      setMode(MODES.waiting);
       pausedAnswer = (words) => { whenMicOn = pausedAnswer = null; resolve(words); };
       whenMicOn = () => { pausedAnswer = null; listen().then(resolve, reject); };
     };
     if (!micOn) return paused();
-    setMode("listening");
+    setMode(MODES.listening);
     stopListening = (pause, words = null) => (pause ? paused() : done(words));
 
     onSpeech = () => { speaking = true; clearTimeout(wait); };
@@ -867,9 +868,9 @@ function streamSocket() {
 }
 
 // The speech model closes a connection that hears nothing for about five seconds (tested Dec 1, 2026).
-const AHEAD_QUIET_MS = 3000, AHEAD_MS = 30000;
+const KEEP_ALIVE_AFTER_MS = 3000, DISCARD_UNUSED_SOCKET_MS = 30000;
 let ahead = null;
-function openAhead() {
+function openSocketAhead() {
   if (hearingMode !== "flux" || ahead || !micOn || !token) return;
   const socket = streamSocket();
   const heard = [];
@@ -877,8 +878,8 @@ function openAhead() {
   socket.ws.onclose = () => { if (ahead && ahead.socket === socket) dropAhead(); };
   const silence = () => socket.send(new Int16Array(RATE * 0.08).buffer);
   let beat = 0;
-  const quietLater = setTimeout(() => { silence(); beat = setInterval(silence, 80); }, AHEAD_QUIET_MS);
-  const giveUp = setTimeout(() => dropAhead(), AHEAD_MS);
+  const quietLater = setTimeout(() => { silence(); beat = setInterval(silence, 80); }, KEEP_ALIVE_AFTER_MS);
+  const giveUp = setTimeout(() => dropAhead(), DISCARD_UNUSED_SOCKET_MS);
   ahead = { socket, heard, stopTimers() { clearTimeout(quietLater); clearInterval(beat); clearTimeout(giveUp); } };
 }
 function dropAhead() {
@@ -912,12 +913,12 @@ function listenStreamed() {
     const fail = (error) => { if (!over) { stop(); reject(error); } };
     const paused = () => {
       stop();
-      setMode("waiting");
+      setMode(MODES.waiting);
       pausedAnswer = (words) => { whenMicOn = pausedAnswer = null; resolve(words); };
       whenMicOn = () => { pausedAnswer = null; listenStreamed().then(resolve, reject); };
     };
     if (!micOn) { dropAhead(); return paused(); }
-    setMode("listening");
+    setMode(MODES.listening);
     stopListening = (pause, words = null) => (pause ? paused() : done(words));
     quiet = setTimeout(paused, QUIET_MS);
     const opened = takeAhead();
@@ -942,7 +943,7 @@ function listenStreamed() {
 function setMic(on) {
   micOn = on;
   if (on && streamAudio) streamAudio.resume().catch(() => {});
-  if (!on && mode === "listening" && stopListening) stopListening(true);
+  if (!on && mode === MODES.listening && stopListening) stopListening(true);
   if (on && whenMicOn) {
     const go = whenMicOn;
     whenMicOn = null;
@@ -998,7 +999,8 @@ const ui = {
 let training = false;
 let scoresTrainingId = 0;
 
-const info = (g) => (ui.cards ? ui.cards[g] ?? null : undefined);
+const cardsLoaded = () => ui.cards !== null;
+const info = (g) => ui.cards?.[g] ?? null;
 const fieldsOf = (g) => info(g)?.fields ?? null;
 function activeGroup() {
   let best = null;
@@ -1219,7 +1221,7 @@ function groupItem(g) {
   const current = desktop.matches && g === selectedGroup() ? ' aria-current="true"' : "";
   const chev = icon("next", "s16");
   const a = (cls, inner) => `<li><a class="group ${cls}" href="#path/${g}" data-group="${g}"${current}>${inner}</a></li>`;
-  if (i === undefined) return a("compact", `<span class="name">${NAME[g]}</span><span class="state">${DASH}</span>`);
+  if (!cardsLoaded()) return a("compact", `<span class="name">${NAME[g]}</span><span class="state">${DASH}</span>`);
   if (!i || !i.saved_at) return a("compact", `<span class="name">${NAME[g]}</span><span class="state">Not started${chev}</span>`);
   const active = g === activeGroup();
   const status = active ? `<span class="chip current">Active</span>` : `<span class="state">Last trained ${shortDate(new Date(i.saved_at))}</span>`;
@@ -1262,7 +1264,7 @@ function renderHome() {
   showSide(store.getItem("groups-closed") !== "1");
   const shut = shutReason();
   const g = continueGroup();
-  const firstVisit = ui.cards && !GROUPS.some(([id]) => info(id)?.saved_at) && !g;
+  const firstVisit = cardsLoaded() && !GROUPS.some(([id]) => info(id)?.saved_at) && !g;
   let bottom;
   if (shut) bottom = `<div class="ink-card" style="display:flex;flex-direction:column;gap:10px"><p class="small">Voice training is closed for now. You can still look at your progress.</p>
       <button class="btn wide" type="button" aria-disabled="true">${icon("lock")}<span>Continue by voice · ${esc(opensWhen(shut))}</span></button></div>`;
@@ -1290,7 +1292,7 @@ for (const [id, open] of [["groups-close", false], ["groups-open", true]])
 function renderDetail(g) {
   const f = fieldsOf(g), kind = pathKind(g);
   const cur = f ? stageIndex(f) : -1;
-  const stageLine = f ? `Stage ${cur + 1} of 5 · ${STAGE_NAME[f.stage]}` : info(g) === undefined ? DASH : "Not started";
+  const stageLine = f ? `Stage ${cur + 1} of 5 · ${STAGE_NAME[f.stage]}` : !cardsLoaded() ? DASH : "Not started";
   const strip = STAGES.map(([id, name], i) => {
     const state = !f ? (i === 0 ? "Not started" : "Locked") : i < cur ? "Done" : i === cur ? "Now" : "Locked";
     const node = state === "Done" ? `<span class="node done">${icon("check", "s16")}</span>` : `<span class="node ${state === "Now" ? "now" : "locked"}">${i + 1}</span>`;
@@ -1339,7 +1341,7 @@ function milestoneSummary(g, f) {
 
 function renderPath(g) {
   const f = fieldsOf(g), kind = pathKind(g);
-  const stageLine = f ? `Stage ${stageIndex(f) + 1} of 5 · ${STAGE_NAME[f.stage]}` : info(g) === undefined ? DASH : kind === "old" ? "Started" : "Not started";
+  const stageLine = f ? `Stage ${stageIndex(f) + 1} of 5 · ${STAGE_NAME[f.stage]}` : !cardsLoaded() ? DASH : kind === "old" ? "Started" : "Not started";
   return `<div class="column" style="min-height:100dvh">
     <div class="head-row"><a class="back" href="#home">${icon("back")}Home</a><span style="font-weight:600">${NAME[g]}</span></div>
     <div style="display:flex;flex-direction:column;gap:4px">
@@ -1518,7 +1520,7 @@ async function resetGroup(g) {
     return showTyped();
   }
   dropSession(g);
-  if (ui.cards) ui.cards[g] = null;
+  if (cardsLoaded()) ui.cards[g] = null;
   ui.reset = g;
   announce("Progress reset. This group is back at the start.");
   if (location.hash === `#reset/${g}`) location.replace(`#path/${g}`);
@@ -1547,7 +1549,7 @@ function render(focus = false) {
   if (name === "milestones" && g) return showPage(renderMilestones(g), focus);
   if (name === "round" && g) return showPage(renderRound(g), focus);
   if (name === "reset" && g) {
-    if (ui.cards && !info(g)) return void location.replace(`#path/${g}`);
+    if (cardsLoaded() && !info(g)) return void location.replace(`#path/${g}`);
     return showReset(g, focus);
   }
   renderHome();
@@ -1587,9 +1589,9 @@ function enterLive(g) {
 }
 
 function liveState() {
-  if (mode === "waiting") return live.inRound ? "muted" : "muted-no-round";
-  if (mode === "listening") return live.inRound ? "turn" : "turn-no-round";
-  if (mode === "speaking") {
+  if (mode === MODES.waiting) return live.inRound ? "muted" : "muted-no-round";
+  if (mode === MODES.listening) return live.inRound ? "turn" : "turn-no-round";
+  if (mode === MODES.speaking) {
     if (live.floor === "member") return "member";
     if (live.inRound) return "timeout";
     return live.roundEnded ? "coaching" : "lesson";
@@ -1602,7 +1604,7 @@ function renderLive() {
   const st = liveState();
   const name = live.member || "The member";
   $("live").dataset.state = st;
-  $("live").classList.toggle("speaking", mode === "speaking");
+  $("live").classList.toggle("speaking", mode === MODES.speaking);
   $("live-eyebrow").textContent = st === "timeout" ? "Time out" : st === "coaching" || (live.roundEnded && !live.inRound) ? "After the round" : live.inRound ? "Live" : "Lesson";
   $("live-title").textContent = live.drill ? drillName(live.drill) : NAME[live.group] || "";
   const f = fieldsOf(live.group);
@@ -1669,9 +1671,9 @@ onVoice = (his) => {
 
 function setMode(next) {
   mode = next;
-  if (next === "idle" && wakeLock) { wakeLock.release().catch(() => {}); wakeLock = null; }
-  if (next === "idle") { whenMicOn = null; pausedAnswer = null; micOn = true; dropAhead(); closeStreamMic(); }
-  if (next !== "speaking") live.floor = null;
+  if (mode === MODES.idle && wakeLock) { wakeLock.release().catch(() => {}); wakeLock = null; }
+  if (mode === MODES.idle) { whenMicOn = null; pausedAnswer = null; micOn = true; dropAhead(); closeStreamMic(); }
+  if (mode !== MODES.speaking) live.floor = null;
   renderLive();
 }
 
@@ -1683,22 +1685,22 @@ function showLow(fraction) {
 }
 
 function timeOut() {
-  if (mode === "speaking") { buttonTurn = "Time out."; if (stopSpeaking) stopSpeaking(); }
-  else if (mode === "listening" && stopListening) stopListening(false, "Time out.");
-  else if (mode === "waiting" && pausedAnswer) pausedAnswer("Time out.");
+  if (mode === MODES.speaking) { buttonTurn = "Time out."; if (stopSpeaking) stopSpeaking(); }
+  else if (mode === MODES.listening && stopListening) stopListening(false, "Time out.");
+  else if (mode === MODES.waiting && pausedAnswer) pausedAnswer("Time out.");
 }
 function sayAgain() {
-  if (!live.lastReply && mode !== "speaking") return;
-  if (mode === "speaking") { againPending = true; if (stopSpeaking) stopSpeaking(); }
-  else if (mode === "listening" && stopListening) stopListening(false, SAY_AGAIN);
-  else if (mode === "waiting" && pausedAnswer) pausedAnswer(SAY_AGAIN);
+  if (!live.lastReply && mode !== MODES.speaking) return;
+  if (mode === MODES.speaking) { againPending = true; if (stopSpeaking) stopSpeaking(); }
+  else if (mode === MODES.listening && stopListening) stopListening(false, SAY_AGAIN);
+  else if (mode === MODES.waiting && pausedAnswer) pausedAnswer(SAY_AGAIN);
 }
 $("centre").addEventListener("click", () => {
   if ($("centre").getAttribute("aria-disabled") === "true") return;
   (live.centre === "timeout" ? timeOut : sayAgain)();
 });
 $("mute").addEventListener("click", () => { setMic(!micOn); renderLive(); });
-$("back-to-member").addEventListener("click", () => { if (mode === "speaking" && stopSpeaking) stopSpeaking(); });
+$("back-to-member").addEventListener("click", () => { if (mode === MODES.speaking && stopSpeaking) stopSpeaking(); });
 $("end").addEventListener("click", () => {
   const coached = live.coached || liveState() === "coaching";
   finish("ended", undefined, { coached });
@@ -1752,7 +1754,7 @@ $("panel-sheet").addEventListener("touchstart", (e) => { swipeFrom = $("panel-sh
 $("panel-sheet").addEventListener("touchend", (e) => { if (swipeFrom !== null && e.changedTouches[0].clientY - swipeFrom > 80) closePanel(); swipeFrom = null; });
 
 async function send(text, resume = null) {
-  setMode("thinking");
+  setMode(MODES.thinking);
   let res;
   try {
     res = await fetch("/api/turn", {
@@ -1786,7 +1788,7 @@ async function send(text, resume = null) {
 async function hear(res) {
   const voice = speaker();
   let end = null, over = false, whole = "";
-  voice.done.then(() => { if (!over && mode === "speaking") setMode("thinking"); });
+  voice.done.then(() => { if (!over && mode === MODES.speaking) setMode(MODES.thinking); });
   try {
     const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
     for (let text = ""; ; ) {
@@ -1817,11 +1819,14 @@ async function hear(res) {
 }
 
 const SESSIONS = "sessions";
-const KEEP_MS = 13 * 86_400_000;
+const keepDays = () => {
+  const siteDays = ui.status && ui.status.keep_conversations_days;
+  return typeof siteDays === "number" && siteDays > 0 ? siteDays - 1 : 13;
+};
 const keptSessions = () => { try { return JSON.parse(store.getItem(SESSIONS)) || {}; } catch { return {}; } };
 function keepSession(g, id) { store.setItem(SESSIONS, JSON.stringify({ ...keptSessions(), [g]: { id, at: Date.now() } })); }
 function dropSession(g) { const all = keptSessions(); delete all[g]; store.setItem(SESSIONS, JSON.stringify(all)); }
-function keptSession(g) { const s = keptSessions()[g]; return s && s.id && Date.now() - s.at < KEEP_MS ? s : null; }
+function keptSession(g) { const s = keptSessions()[g]; return s && s.id && Date.now() - s.at < keepDays() * 86_400_000 ? s : null; }
 async function stillKept(id) {
   const res = await fetch("/api/session?id=" + encodeURIComponent(id), { headers: auth() }).catch(() => null);
   return !res || (res.status !== 404 && res.status !== 410);
@@ -1887,7 +1892,7 @@ async function begin(g, opts = {}) {
   ui.why = null;
   enterLive(g);
   keepScreenOn();
-  setMode("thinking");
+  setMode(MODES.thinking);
   if (kept && !(await stands)) { dropSession(g); kept = null; }
   if (mine !== trainingId) return;
   session = kept ? kept.id : null;
@@ -1903,7 +1908,7 @@ function finish(reason, said, opts = {}) {
   if (stopSpeaking) stopSpeaking();
   if (stopListening) stopListening();
   closePanel(true);
-  setMode("idle");
+  setMode(MODES.idle);
   training = false;
   if (reason === "ended" && opts.coached) return awaitScores(g);
   ui.why = whyFor(reason, said);
@@ -1942,7 +1947,7 @@ function askForToken(reason) {
   store.removeItem("invite-code");
   store.removeItem(SESSIONS);
   token = "";
-  setMode("idle");
+  setMode(MODES.idle);
   showView("signin-view");
   $("token").value = "";
   $("token").removeAttribute("aria-invalid");
@@ -1957,7 +1962,7 @@ async function keepScreenOn() {
   if (!("wakeLock" in navigator) || document.hidden || (wakeLock && !wakeLock.released)) return;
   try { wakeLock = await navigator.wakeLock.request("screen"); } catch { }
 }
-document.addEventListener("visibilitychange", () => { if (mode !== "idle") keepScreenOn(); });
+document.addEventListener("visibilitychange", () => { if (mode !== MODES.idle) keepScreenOn(); });
 
 document.addEventListener("click", (e) => {
   const el = e.target.closest("[data-act]");
