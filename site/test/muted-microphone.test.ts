@@ -18,7 +18,7 @@ class FakeSocket {
   close() { this.readyState = 3; }
 }
 
-async function trainingInARound(hearing: "whisper" | "flux") {
+async function trainingInARound(hearing: "whisper" | "flux", speech: "instant" | "member held" = "instant") {
   const turns: ReturnType<typeof held>[] = [];
   page = await openPage(
     (request) => {
@@ -39,7 +39,7 @@ async function trainingInARound(hearing: "whisper" | "flux") {
     ...voice,
     speak(u: { text: string; onstart?: () => void; onend?: () => void }) {
       voice.speak(u);
-      setTimeout(() => { u.onstart?.(); u.onend?.(); }, 0);
+      setTimeout(() => { u.onstart?.(); if (speech === "instant" || !u.text.includes("Peace be with you")) u.onend?.(); }, 0);
     },
   };
   window.WebSocket = FakeSocket;
@@ -105,5 +105,19 @@ describe.each(["whisper", "flux"] as const)("the trainee's turn with the microph
 
     expect(page.requests).toHaveLength(requestsBefore);
     expect(state()).toBe("thinking");
+  });
+});
+
+describe.each(["whisper", "flux"] as const)("Time out while the member is speaking (%s hearing)", (hearing) => {
+  it("C1: pressing Time out while the member speaks cuts him off and sends \"Time out.\" as the trainee's turn", async () => {
+    const turns = await trainingInARound(hearing, "member held");
+    expect(state()).toBe("member");
+    expect(page.document.querySelector("#centre")!.textContent).toBe("Time out");
+
+    page.click("#centre");
+    await page.settle();
+
+    expect(turns).toHaveLength(2);
+    expect(turnTexts().at(-1)).toBe("Time out.");
   });
 });
