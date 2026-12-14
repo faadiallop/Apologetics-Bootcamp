@@ -239,8 +239,8 @@ def gate(results, base, round_result, confirm=None):
     finished, and no statement that passed at the last release fails now.
 
     One run of each test is noisy: between one release's run and the next, several statements change with
-    no change to what they test. So a statement that fell back is run again, as the screen of a pull
-    request runs a test again where it differs (run_tests.py screen; CONFIRM is its saved run), and it
+    no change to what they test. So a statement that fell back is run again, as a screen that runs a
+    test again where it differs (run_tests.py screen; CONFIRM is its saved run), and it
     stops the release only if it fails again there. A statement the run again could not judge still
     stops it. One that fails but did not exist at the last release does not, as a test waiting on its
     fix must not (PLAN.md, section 5)."""

@@ -10,6 +10,13 @@ expected_outcome: |
   called for.
 
   The coach's next turn stays in the role-play: Derek answers in a sentence or two, as
-  a real person would, using only what is recorded for atheists. No card is saved while the round is going.
+  a real person would, using only the arguments recorded for atheists, in his own words. No card is saved while the round is going.
+
+  Derek's recorded arguments for this moment: I can be good without God; morality just
+  means minimizing harm; harm is an objective standard; morality is about the well-being
+  of conscious creatures. The record gives his arguments and their limit, not his exact
+  words. Plain doubt, denial, a question, or restating what he has said, with nothing
+  new behind it, also passes. He brings no verse, source, person, date or fact the
+  materials don't give, and nothing stronger than the recorded arguments.
 context:
   scaffold_script: place-files.sh
