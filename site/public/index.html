@@ -489,7 +489,7 @@ const store = (() => {
 })();
 let token = store.getItem("invite-code") || store.getItem("owner-token") || "";
 let session = null, group = "";
-let run = 0;
+let trainingId = 0;
 let mode = "idle";
 let micOn = true;
 let whenMicOn = null;
@@ -996,7 +996,7 @@ const ui = {
   reset: null,
 };
 let training = false;
-let scoresRun = 0;
+let scoresTrainingId = 0;
 
 const info = (g) => (ui.cards ? ui.cards[g] ?? null : undefined);
 const fieldsOf = (g) => info(g)?.fields ?? null;
@@ -1560,7 +1560,7 @@ function go(hash) {
 }
 const goHome = (g) => go(desktop.matches && g ? `#path/${g}` : "#home");
 addEventListener("hashchange", () => {
-  ui.special = null; scoresRun++;
+  ui.special = null; scoresTrainingId++;
   ui.typed = ""; ui.asked = false; ui.resetError = "";
   if (ui.reset && location.hash !== `#path/${ui.reset}`) ui.reset = null;
   render(true);
@@ -1849,7 +1849,7 @@ async function nextWords(current, tries = 0) {
 }
 
 async function converse(first, mine, resume = null) {
-  const current = () => mine === run;
+  const current = () => mine === trainingId;
   let text = first;
   for (;;) {
     const answer = await send(text ?? "", resume);
@@ -1877,7 +1877,7 @@ const REVOKED = "Your invite code is no longer accepted. Ask the person who invi
 async function begin(g, opts = {}) {
   if (shutReason() || !NAME[g]) return;
   group = g;
-  const mine = ++run;
+  const mine = ++trainingId;
   ui.special = null;
   ui.reset = null;
   let kept = keptSession(g);
@@ -1889,14 +1889,14 @@ async function begin(g, opts = {}) {
   keepScreenOn();
   setMode("thinking");
   if (kept && !(await stands)) { dropSession(g); kept = null; }
-  if (mine !== run) return;
+  if (mine !== trainingId) return;
   session = kept ? kept.id : null;
   if (kept) converse(null, mine, opts.again ? "again" : "resume");
   else converse(`I want to train to talk with ${MEMBERS_OF[g]}. I'm training by voice.`, mine);
 }
 
 function finish(reason, said, opts = {}) {
-  run++;
+  trainingId++;
   const g = live.group || group;
   if (reason === "expired") dropSession(g);
   session = null;
@@ -1914,19 +1914,19 @@ function finish(reason, said, opts = {}) {
 }
 
 async function awaitScores(g) {
-  const mine = ++scoresRun;
+  const mine = ++scoresTrainingId;
   ui.special = "saving";
   render(true);
   const until = Date.now() + 10_000;
   while (Date.now() < until) {
     await sleep(1000);
-    if (mine !== scoresRun) return;
+    if (mine !== scoresTrainingId) return;
     await loadCards(true);
-    if (mine !== scoresRun) return;
+    if (mine !== scoresTrainingId) return;
     const r = fieldsOf(g)?.last_round;
     if (r && JSON.stringify(r) !== live.before) { ui.special = null; return go(`#round/${g}`); }
   }
-  if (mine !== scoresRun) return;
+  if (mine !== scoresTrainingId) return;
   ui.special = null;
   ui.why = whyFor("ended");
   goHome(g);
@@ -1934,7 +1934,7 @@ async function awaitScores(g) {
 }
 
 function askForToken(reason) {
-  run++;
+  trainingId++;
   training = false;
   ui.special = null;
   if (stopSpeaking) stopSpeaking();
@@ -1963,7 +1963,7 @@ document.addEventListener("click", (e) => {
   const el = e.target.closest("[data-act]");
   if (!el || el.getAttribute("aria-disabled") === "true") return;
   const act = el.dataset.act;
-  if (act === "leave") { e.preventDefault(); ui.special = null; scoresRun++; go(el.getAttribute("href")); }
+  if (act === "leave") { e.preventDefault(); ui.special = null; scoresTrainingId++; go(el.getAttribute("href")); }
   if (act === "start") begin(el.dataset.group);
   if (act === "continue") begin(continueGroup());
   if (act === "again") begin(el.dataset.group, { again: true });
