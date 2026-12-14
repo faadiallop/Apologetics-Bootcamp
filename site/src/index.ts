@@ -8,12 +8,12 @@ import type { Keep, Session } from "./engine";
 import { lengthOf } from "./length";
 import { GROUPS } from "./materials";
 import { nameHashes } from "./names";
-import { HEARING_DAY, STREAM_HEARING, STREAM_MODEL, STREAM_RATE, relay, usedUpToday } from "./stream";
+import { END_OF_TURN_CONFIDENCE, END_OF_TURN_TIMEOUT_MS, HEARING_DAY, KEY_TERMS, STREAM_MODEL, STREAM_RATE, relay, usedUpToday } from "./stream";
 import type { Ending, Hello, Opened, Socket } from "./stream";
 import { HEAR_MODEL, LONGEST_BYTES, SHORTEST_BYTES, hear } from "./listen";
 import type { SpeechModels } from "./listen";
 import { costMicros, hearCostMicros, streamCostMicros } from "./pricing";
-import type { Usage } from "./pricing";
+import type { Usage, UsageRole } from "./pricing";
 import { check, daysLeftInMonth, limitsFromEnv, nearing, siteDailyAllowance } from "./quota";
 import type { Spend } from "./quota";
 
@@ -263,7 +263,7 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
 
   const began = now.getTime();
   let firstWordMs: number | null = null;
-  const used: { role: string; model: string; usage: Usage; cost: number; doneMs: number }[] = [];
+  const used: { role: UsageRole; model: string; usage: Usage; cost: number; doneMs: number }[] = [];
   const record = (role: "coach", model: string, usage: Usage) =>
     used.push({ role, model, usage, cost: costMicros(model, usage), doneMs: Date.now() - began });
   const models = onSubscription(env, request)
@@ -448,7 +448,14 @@ async function openStream(hello: Hello, request: Request, env: Env, ctx: Executi
   const began = Date.now();
   let res: Response;
   try {
-    res = (await env.AI.run(STREAM_MODEL, { encoding: "linear16", sample_rate: String(STREAM_RATE), ...STREAM_HEARING }, { websocket: true })) as Response;
+    const hearingSettings = {
+      encoding: "linear16",
+      sample_rate: String(STREAM_RATE),
+      eot_threshold: String(END_OF_TURN_CONFIDENCE),
+      eot_timeout_ms: String(END_OF_TURN_TIMEOUT_MS),
+      keyterm: KEY_TERMS[0],
+    };
+    res = (await env.AI.run(STREAM_MODEL, hearingSettings, { websocket: true })) as Response;
   } catch (error) {
     if (usedUpToday(String(error))) return { refused: HEARING_DAY };
     throw error;
@@ -599,9 +606,11 @@ async function readSession(env: Env, url: URL): Promise<Response> {
   return json({ lines });
 }
 
+export const KEEP_CONVERSATIONS_DAYS = 14;
+
 const keepDays = (env: Env): number => {
   const days = Number(env.KEEP_CONVERSATIONS_DAYS);
-  return Number.isFinite(days) && days > 0 ? days : 14;
+  return Number.isFinite(days) && days > 0 ? days : KEEP_CONVERSATIONS_DAYS;
 };
 
 async function removeOldConversations(env: Env, now: number): Promise<number> {

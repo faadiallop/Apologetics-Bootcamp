@@ -36,7 +36,7 @@ export function findClaude() {
 
 const CLAUDE = findClaude();
 
-const sessions = new Map();
+const claudeSessionBySiteSession = new Map();
 const spoken = new Map();
 
 function contentText(content) {
@@ -46,11 +46,15 @@ function contentText(content) {
 function promptFor(session, messages) {
   const last = messages[messages.length - 1];
   const words = contentText(last.content);
-  const kept = sessions.get(session);
+  const kept = claudeSessionBySiteSession.get(session);
   if (messages.length === 1) return { words };
   if (kept && messages.length === kept.count + 2) return { words, resume: kept.id };
-  const before = messages.slice(0, -1).map((m) => `${m.role === "user" ? "Trainee" : "Coach"}: ${contentText(m.content)}`).join("\n\n");
-  return { words: `[Site note, not said by the trainee: the conversation so far, which you had with him before now:]\n\n${before}\n\n[His newest words follow.]\n\n${words}` };
+  return { words: replayConversationPrompt(messages.slice(0, -1), words) };
+}
+
+function replayConversationPrompt(earlier, words) {
+  const before = earlier.map((m) => `${m.role === "user" ? "Trainee" : "Coach"}: ${contentText(m.content)}`).join("\n\n");
+  return `[Site note, not said by the trainee: the conversation so far, which you had with him before now:]\n\n${before}\n\n[His newest words follow.]\n\n${words}`;
 }
 
 function runCoach(body, write) {
@@ -83,7 +87,7 @@ function runCoach(body, write) {
 
     const content = [];
     let usage = {}, sessionId = null, done = false, stopReason = "end_turn", err = "", held = "";
-    let toolSeen = false;
+    let toolCalledAfterSpeech = false;
     const finish = (extra) => {
       if (done) return;
       done = true;
@@ -100,19 +104,19 @@ function runCoach(body, write) {
         let m;
         try { m = JSON.parse(line); } catch { continue; }
         if (m.type === "system" && m.subtype === "init") sessionId = m.session_id;
-        if (m.type === "stream_event" && !toolSeen && m.event?.type === "content_block_delta" && m.event.delta?.type === "text_delta") {
+        if (m.type === "stream_event" && !toolCalledAfterSpeech && m.event?.type === "content_block_delta" && m.event.delta?.type === "text_delta") {
           if (m.event.delta.text.trim()) spoken.set(run, true);
           write({ text: m.event.delta.text });
         }
-        if (m.type === "assistant" && !toolSeen) {
+        if (m.type === "assistant" && !toolCalledAfterSpeech) {
           for (const b of m.message?.content ?? []) {
             if (b.type === "text" && b.text) content.push({ type: "text", text: b.text, citations: null });
             if (b.type === "tool_use" && b.name.startsWith(PREFIX)) {
               content.push({ type: "tool_use", id: b.id, name: b.name.slice(PREFIX.length), input: b.input });
-              if (spoken.get(run)) { toolSeen = true; stopReason = "tool_use"; }
+              if (spoken.get(run)) { toolCalledAfterSpeech = true; stopReason = "tool_use"; }
             }
           }
-          if (toolSeen) finish();
+          if (toolCalledAfterSpeech) finish();
         }
         if (m.type === "result") {
           sessionId = m.session_id ?? sessionId;
@@ -128,7 +132,7 @@ function runCoach(body, write) {
     child.on("error", (e) => { if (!done) { done = true; write({ error: `Claude Code could not be started (${e.message}).` }); } resolve(); });
     child.on("close", (code) => {
       spoken.delete(run);
-      if (sessionId && (code === 0 || content.length)) sessions.set(body.session, { id: sessionId, count: body.messages.length });
+      if (sessionId && (code === 0 || content.length)) claudeSessionBySiteSession.set(body.session, { id: sessionId, count: body.messages.length });
       if (!done) {
         if (code === 0) finish();
         else { done = true; write({ error: `Claude Code stopped (exit ${code}): ${err.trim().slice(-300)}` }); }
@@ -138,7 +142,7 @@ function runCoach(body, write) {
   });
 }
 
-const queues = new Map();
+const turnQueues = new Map();
 
 createServer(async (req, res) => {
   const url = new URL(req.url, SELF);
@@ -157,9 +161,9 @@ createServer(async (req, res) => {
   try { body = JSON.parse(raw); } catch { res.writeHead(400); return res.end("Not JSON."); }
   res.writeHead(200, { "content-type": "application/x-ndjson" });
   const write = (m) => res.write(JSON.stringify(m) + "\n");
-  const before = queues.get(body.session) ?? Promise.resolve();
+  const before = turnQueues.get(body.session) ?? Promise.resolve();
   const mine = before.then(() => runCoach(body, write));
-  queues.set(body.session, mine);
+  turnQueues.set(body.session, mine);
   const began = Date.now();
   await mine;
   console.log(`${new Date().toLocaleTimeString()}  coach turn for session ${String(body.session).slice(0, 8)}: ${((Date.now() - began) / 1000).toFixed(1)} s`);

@@ -128,7 +128,7 @@ class DryRun(unittest.TestCase):
 
     def test_a_test_with_no_recorded_cost_counts_at_the_most(self):
         out = self.estimate([("t", "opus"), ("v", "sonnet")], 100.0, [row("t", coach="sonnet", cost=2.5)])
-        self.assertIn(f"about ${2.5 + run_tests.CLAUDE_CODE_RUN_USD:.2f}", out)
+        self.assertIn(f"about ${2.5 + run_tests.CLAUDE_CODE_RUN_ESTIMATE_USD:.2f}", out)
         self.assertIn("1 of them have no recorded cost", out)
 
 
@@ -159,9 +159,9 @@ class SonnetGrades(unittest.TestCase):
         # Sonnet 5.5 through the Batch API: $2.50 a million tokens written to the cache, $10 a million out,
         # at half price. Opus's rates are twice these.
         plan = [("opens-for-a-beginner", "sonnet")]
-        reply = "x" * int(run_tests.COACH_MAX_TOKENS * run_tests.CHARS_PER_TOKEN)
+        reply = "x" * int(run_tests.COACH_MAX_TOKENS * run_tests.ESTIMATE_CHARS_PER_TOKEN_LOW)
         grading = run_tests.grader_request("g", "opens-for-a-beginner", "HEAD", reply, None)
-        tokens_in = run_tests.request_chars(grading) / run_tests.CHARS_PER_TOKEN
+        tokens_in = run_tests.request_chars(grading) / run_tests.ESTIMATE_CHARS_PER_TOKEN_LOW
         grade_most = 0.5 * (tokens_in * 2.5 + grading["params"]["max_tokens"] * 10.0) / 1e6
         coach_most = run_tests.most_cost([run_tests.coach_request("c0", t, "HEAD", m) for t, m in plan])
         out = io.StringIO()

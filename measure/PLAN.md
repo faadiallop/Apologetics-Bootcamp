@@ -68,6 +68,8 @@ The measure will run constantly, so it is split between each PR and each release
 
 **Spending.** By file sizes and list prices, one test with its grading should cost a few cents, a PR touching five tests under a dollar, and a release a few dollars. These are estimates; the first release measures the real figures. Before it sends a batch, the program works out its most possible cost and refuses to send it over the cap (about twice the measured cost of that kind of run), since a batch cannot be stopped partway. A spending limit on the Anthropic workspace is the backstop.
 
+**The statements every test is graded on.** The statements in `measure/every-turn/`, which hold for any spoken turn, are graded by the API way only (`EVERY_TURN_API_ONLY` in `measure/run_tests.py`): it grades them in the same request as a test's own, for a few hundred tokens. Claude Code's runner is not given them, because it grades each statement three times from the run's whole trace. As of Dec 11, 2026 that cost about $0.50 a statement a run, so three more on every test would add about $90 to a full run and take a release's measure past its cap. A graded site round is graded on them too (`site/rounds/run.mjs`).
+
 ## 5. Adding tests and checks automatically
 
 No existing test or check is changed or softened without the author's yes (section 2). Within that, the rest runs by itself. The measure's README lets "an agent" add tests under these conditions, not the weekly run alone, and says that this is the one way `measure/` changes without the author.
