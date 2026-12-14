@@ -1,12 +1,8 @@
 # Build step 3 of measure/PLAN.md: the conversation tests, run through Claude Code
 # on the author's plan (blueprint #270), and through the API only by hand.
 #
-# - On a pull request, a screen: the tests the change reaches, once with Sonnet,
-#   compared with the latest finished full run of the base branch, pass or fail
-#   (PLAN.md, section 4). With none, the screen ends red.
 # - By hand (Actions > measure > Run workflow, choosing the branch), a full run
-#   of that branch: every test once, with Sonnet, kept as this workflow's artifact
-#   for screens of pull requests to that branch to compare with.
+#   of that branch: every test once, with Sonnet, kept as this workflow's artifact.
 # - From the release (release.yml), the same full run of the commit it is about
 #   to release. Without the subscription token below, it says so and passes,
 #   and the release stops, since nothing showed that the teaching still holds.
@@ -15,11 +11,8 @@
 #   what that release found, so that one unlucky run does not stop a
 #   release (measure/PLAN.md, section 7).
 #
-# The API key is a secret, so a pull request must never run its own code beside
-# it. This workflow runs on pull_request_target. GitHub takes such a workflow,
-# and the commit it checks out, from the default branch (main), whatever branch
-# the pull request targets. So main's copy of this file and of measure/ runs;
-# the pull request's files are only read, as the skill under test, never run.
+# Pull requests get no run of the conversation tests: the release's full run is the
+# measure (idea #243, Dec 14, 2026, which dropped the pull-request screen).
 #
 # Needs: an environment named "measure", allowed for main and next, holding
 # the secret CLAUDE_CODE_OAUTH_TOKEN (the author's subscription, made with
@@ -29,24 +22,9 @@
 # it would bill instead of the plan. The API way (cheaper, through the Batch API,
 # on the secret ANTHROPIC_API_KEY or else the site round's key) is used only by
 # a full run by hand with the engine set to "api".
-#
-# Needs also, from 2026-12-02: an Actions event policy (Settings > Actions >
-# Policies) that allows the event pull_request_target for the workflow files
-# .github/workflows/measure.yml and .github/workflows/privacy.yml, set to active.
-# From that day GitHub blocks pull_request_target in public repos unless a policy
-# allows it; without one, each pull request's screen and privacy check end as
-# failed runs with an error annotation, and nothing is screened or checked. Add any
-# other workflow on pull_request_target to the same policy.
-#
-# With the subscription, a screen tests the pull request's skill against
-# main's own tests and settings, so that no file a pull request wrote,
-# such as a test's setup script, runs beside the token. New tests in a pull
-# request are therefore first run at the next full run.
 name: measure
 
 on:
-  pull_request_target:
-    types: [opened, synchronize, reopened]
   workflow_dispatch:
     inputs:
       cap:
@@ -82,78 +60,8 @@ permissions:
   actions: read
 
 jobs:
-  screen:
-    if: github.event_name == 'pull_request_target'
-    name: Conversation tests (screen)
-    runs-on: ubuntu-latest
-    timeout-minutes: 120
-    environment: measure
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-          persist-credentials: false
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.13"
-      - name: Fetch the pull request's commits, as data
-        run: git fetch -q origin "+refs/pull/${{ github.event.pull_request.number }}/head:refs/remotes/pr/head"
-      - name: Find the tests the change reaches
-        id: reach
-        env:
-          HEAD: ${{ github.event.pull_request.head.sha }}
-          BASE: ${{ github.event.pull_request.base.sha }}
-        run: |
-          from="$(git merge-base "$BASE" "$HEAD")"
-          tests="$(python3 measure/coverage.py "$from" "$HEAD" --json | python3 -c 'import json,sys; print(",".join(json.load(sys.stdin)))')"
-          echo "tests=$tests" >> "$GITHUB_OUTPUT"
-          if [ -z "$tests" ]; then echo "The change reaches no conversation test." >> "$GITHUB_STEP_SUMMARY"; fi
-      # A full run that found failing statements ends red, as most do, but its results are still the
-      # base branch's results: the screen counts only a statement that passed there and fails now.
-      - name: Fetch the latest finished full run of the base branch
-        if: steps.reach.outputs.tests != ''
-        id: base
-        env:
-          GH_TOKEN: ${{ github.token }}
-          BRANCH: ${{ github.event.pull_request.base.ref }}
-        run: |
-          for run_id in $(gh run list --repo "$GITHUB_REPOSITORY" --workflow measure.yml --branch "$BRANCH" \
-              --event workflow_dispatch --status completed --limit 20 --json databaseId --jq '.[].databaseId'); do
-            if gh run download "$run_id" --repo "$GITHUB_REPOSITORY" --name measure-results --dir baseline 2>/dev/null; then
-              echo "Compared with full run https://github.com/$GITHUB_REPOSITORY/actions/runs/$run_id of $BRANCH." \
-                | tee -a "$GITHUB_STEP_SUMMARY"
-              echo "file=baseline/results.json" >> "$GITHUB_OUTPUT"
-              exit 0
-            fi
-          done
-          echo "Not screened: no finished full run of $BRANCH has stored results to compare with. Start one (Actions > measure > Run workflow, on $BRANCH), then run this check again." \
-            | tee -a "$GITHUB_STEP_SUMMARY"
-          exit 1
-      - name: Screen
-        if: steps.base.outputs.file != ''
-        env:
-          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
-          HEAD: ${{ github.event.pull_request.head.sha }}
-          TESTS: ${{ steps.reach.outputs.tests }}
-          BASELINE: ${{ steps.base.outputs.file }}
-        run: |
-          npm install -g -s @anthropic-ai/claude-code
-          # The pull request's skill, with main's tests and plugin settings.
-          root="$RUNNER_TEMP/under-test"
-          mkdir -p "$root"
-          git archive "$HEAD" skills | tar -x -C "$root"
-          cp -R .claude-plugin "$root/"
-          mkdir -p "$root/measure" && cp -R measure/evals "$root/measure/"
-          python3 measure/run_tests.py screen --engine claude-code --root "$root" --rev "$HEAD" --tests "$TESTS" \
-            --baseline "$BASELINE" --out screen.json --cap 5 | tee -a "$GITHUB_STEP_SUMMARY"
-      - uses: actions/upload-artifact@v4
-        if: always() && hashFiles('screen.json') != ''
-        with:
-          name: screen-results
-          path: screen.json
-
   full:
-    if: github.event_name != 'pull_request_target' && !inputs.confirm
+    if: ${{ !inputs.confirm }}
     name: Conversation tests (full run)
     runs-on: ubuntu-latest
     timeout-minutes: 120
