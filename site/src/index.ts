@@ -8,7 +8,7 @@ import type { Keep, Session } from "./engine";
 import { lengthOf } from "./length";
 import { GROUPS } from "./materials";
 import { nameHashes } from "./names";
-import { HEARING_DAY, STREAM_HEARING, STREAM_MODEL, STREAM_RATE, relay, usedUpToday } from "./stream";
+import { END_OF_TURN_CONFIDENCE, END_OF_TURN_TIMEOUT_MS, HEARING_DAY, KEY_TERMS, STREAM_MODEL, STREAM_RATE, relay, usedUpToday } from "./stream";
 import type { Ending, Hello, Opened, Socket } from "./stream";
 import { HEAR_MODEL, LONGEST_BYTES, SHORTEST_BYTES, hear } from "./listen";
 import type { SpeechModels } from "./listen";
@@ -448,7 +448,14 @@ async function openStream(hello: Hello, request: Request, env: Env, ctx: Executi
   const began = Date.now();
   let res: Response;
   try {
-    res = (await env.AI.run(STREAM_MODEL, { encoding: "linear16", sample_rate: String(STREAM_RATE), ...STREAM_HEARING }, { websocket: true })) as Response;
+    const hearingSettings = {
+      encoding: "linear16",
+      sample_rate: String(STREAM_RATE),
+      eot_threshold: String(END_OF_TURN_CONFIDENCE),
+      eot_timeout_ms: String(END_OF_TURN_TIMEOUT_MS),
+      keyterm: KEY_TERMS[0],
+    };
+    res = (await env.AI.run(STREAM_MODEL, hearingSettings, { websocket: true })) as Response;
   } catch (error) {
     if (usedUpToday(String(error))) return { refused: HEARING_DAY };
     throw error;
