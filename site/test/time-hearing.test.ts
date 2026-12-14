@@ -7,7 +7,6 @@ import { PAUSE_MS, speechSpans, streamed, whisper } from "../scripts/time-hearin
 
 const SAMPLES_PER_MS = 16;
 const FRAME_MS = 80;
-const toFrame = (ms: number) => Math.round(ms / FRAME_MS) * FRAME_MS;
 
 function clip(parts: ["quiet" | "speech", number][]) {
   const pcm = new Int16Array(parts.reduce((n, [, ms]) => n + ms, 0) * SAMPLES_PER_MS);
@@ -21,19 +20,19 @@ function clip(parts: ["quiet" | "speech", number][]) {
 }
 
 describe("C1: the spans of speech the timing script finds", () => {
-  const shortGap = toFrame(PAUSE_MS / 2);
-  const longGap = toFrame(PAUSE_MS + 2 * FRAME_MS);
+  const longGap = Math.ceil(PAUSE_MS / FRAME_MS) * FRAME_MS;
+  const shortGap = longGap - FRAME_MS;
 
   it("start and end where the speech does, to the frame", () => {
     expect(speechSpans(clip([["quiet", 400], ["speech", 800], ["quiet", 1040]]))).toEqual([[400, 1200]]);
   });
 
-  it("make one span of two bursts with a gap shorter than PAUSE_MS", () => {
+  it("make one span of two bursts with the longest frame-aligned gap shorter than PAUSE_MS", () => {
     const pcm = clip([["quiet", 400], ["speech", 800], ["quiet", shortGap], ["speech", 400], ["quiet", 1040]]);
     expect(speechSpans(pcm)).toEqual([[400, 1200 + shortGap + 400]]);
   });
 
-  it("make two spans of two bursts with a gap of PAUSE_MS or longer", () => {
+  it("make two spans of two bursts with the shortest frame-aligned gap of PAUSE_MS or longer", () => {
     const pcm = clip([["quiet", 400], ["speech", 800], ["quiet", longGap], ["speech", 400], ["quiet", 1040]]);
     expect(speechSpans(pcm)).toEqual([[400, 1200], [1200 + longGap, 1200 + longGap + 400]]);
   });
@@ -41,6 +40,7 @@ describe("C1: the spans of speech the timing script finds", () => {
 
 const LISTENING_LEAD_MS = 300;
 const REPLY_DELAY_MS = 250;
+const TIMER_SLACK_MS = 2;
 const SPEECH_ENDS_MS = 1200;
 const oneAnswer = () => clip([["quiet", 400], ["speech", SPEECH_ENDS_MS - 400], ["quiet", 1040]]);
 
@@ -79,8 +79,9 @@ async function listen(server: ReturnType<typeof createServer>) {
 
 describe("C2: the wait the timing script reports", () => {
   it("for Whisper, is the time from the end of the speech to the reply", async () => {
-    let repliedAt = 0;
+    let askedAt = 0, repliedAt = 0;
     const server = createServer((req, res) => {
+      askedAt = performance.now();
       req.resume();
       req.on("end", () => setTimeout(() => {
         res.setHeader("content-type", "application/json");
@@ -94,6 +95,7 @@ describe("C2: the wait the timing script reports", () => {
     const result = await whisper(oneAnswer(), stub);
 
     expect(repliedAt).toBeGreaterThan(0);
+    expect(askedAt).toBeGreaterThanOrEqual(startedAt + SPEECH_ENDS_MS + PAUSE_MS - TIMER_SLACK_MS);
     expect(Math.abs((result.waitMs ?? NaN) - (repliedAt - (startedAt + SPEECH_ENDS_MS)))).toBeLessThan(30);
     expect(result.cut).toBe(false);
   });

@@ -3,7 +3,8 @@ import { join } from "node:path";
 
 const RATE = 16000, FRAME_MS = 80, FRAME = RATE * FRAME_MS / 1000;
 const DETECTOR_LEAD_IN_MS = 400;
-export const PAUSE_MS = 600, MORE_MS = 2000;
+export const PAUSE_MS = 600;
+const MORE_MS = 2000;
 const VOICED = 0.02;
 const sleep = (ms) => new Promise((r) => setTimeout(r, Math.max(0, ms)));
 
