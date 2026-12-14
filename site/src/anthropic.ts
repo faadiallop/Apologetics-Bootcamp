@@ -72,7 +72,7 @@ export const TOOLS: Anthropic.Tool[] = [
   })),
 ];
 
-export const COACH_MAX_TOKENS = 16000;
+export const CARD_AND_THINKING_ROOM_TOKENS = 16000;
 
 const cachedForAnHour = (text: string) => ({ type: "text" as const, text, cache_control: { type: "ephemeral" as const, ttl: "1h" as const } });
 
@@ -80,7 +80,7 @@ export function coachRequest(groupId: string) {
   const [shared, own] = coachSystem(groupId);
   return {
     model: COACH_MODEL,
-    max_tokens: COACH_MAX_TOKENS,
+    max_tokens: CARD_AND_THINKING_ROOM_TOKENS,
     output_config: { effort: "low" as const },
     thinking: { type: "adaptive" as const },
     system: [cachedForAnHour(shared), cachedForAnHour(own)],
