@@ -1,0 +1,14 @@
+{
+  "as_of": "2026-11",
+  "source": "Anthropic's list prices for the Claude API",
+  "unit": "US dollars per million tokens",
+  "batch_api": "charges half of these prices",
+  "models": {
+    "claude-sonnet-5-5": {"input": 2.0, "output": 10.0, "cache_read": 0.10, "cache_write": 2.5},
+    "claude-opus-5-5": {"input": 4.0, "output": 20.0, "cache_read": 0.20, "cache_write": 5.0},
+    "claude-haiku-5-5": {"input": 0.10, "output": 0.50, "cache_read": 0.01, "cache_write": 0.125}
+  },
+  "limits": {
+    "claude-haiku-5-5": "these prices hold for prompts up to 100,000 tokens, which a test's prompt stays under"
+  }
+}
