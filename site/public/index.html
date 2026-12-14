@@ -493,9 +493,7 @@ let trainingId = 0;
 const MODES = Object.freeze({ idle: "idle", thinking: "thinking", speaking: "speaking", listening: "listening", waiting: "waiting" });
 let mode = MODES.idle;
 let micOn = true;
-let whenMicOn = null;
-let pausedAnswer = null;
-let stopListening = null;
+let listening = null;
 let lastWord = 0, wordPush = 0, wordsReported = false;
 let micLevel = 0;
 let onVoice = () => {};
@@ -744,6 +742,15 @@ async function hearPiece(sound) {
   throw Object.assign(new Error("refused"), { reason: res.status === 401 ? "signed-out" : data.reason || "unheard" });
 }
 
+function waitForMic(listenAgain, resolve, reject) {
+  setMode(MODES.waiting);
+  listening = {
+    answer: (words) => { listening = null; resolve(words); },
+    pause() {},
+    resume: () => { listening = null; listenAgain().then(resolve, reject); },
+  };
+}
+
 function listen() {
   return new Promise((resolve, reject) => {
     const pieces = [];
@@ -751,20 +758,15 @@ function listen() {
     const stop = () => {
       over = true;
       clearTimeout(wait);
-      onSpeech = onPiece = stopListening = null;
+      onSpeech = onPiece = listening = null;
       if (ears) ears.then((e) => e.pause(), () => {});
     };
     const done = (words) => { if (!over) { stop(); resolve(words); } };
     const fail = (error) => { if (!over) { stop(); reject(error); } };
-    const paused = () => {
-      stop();
-      setMode(MODES.waiting);
-      pausedAnswer = (words) => { whenMicOn = pausedAnswer = null; resolve(words); };
-      whenMicOn = () => { pausedAnswer = null; listen().then(resolve, reject); };
-    };
+    const paused = () => { stop(); waitForMic(listen, resolve, reject); };
     if (!micOn) return paused();
     setMode(MODES.listening);
-    stopListening = (pause, words = null) => (pause ? paused() : done(words));
+    listening = { answer: done, pause: paused, resume() {} };
 
     onSpeech = () => { speaking = true; clearTimeout(wait); };
     onPiece = (sound) => {
@@ -906,20 +908,15 @@ function listenStreamed() {
     const stop = () => {
       over = true;
       clearTimeout(quiet);
-      streaming = stopListening = null;
+      streaming = listening = null;
       try { if (ws) ws.close(); } catch {}
     };
     const done = (words) => { if (!over) { stop(); resolve(words); } };
     const fail = (error) => { if (!over) { stop(); reject(error); } };
-    const paused = () => {
-      stop();
-      setMode(MODES.waiting);
-      pausedAnswer = (words) => { whenMicOn = pausedAnswer = null; resolve(words); };
-      whenMicOn = () => { pausedAnswer = null; listenStreamed().then(resolve, reject); };
-    };
+    const paused = () => { stop(); waitForMic(listenStreamed, resolve, reject); };
     if (!micOn) { dropAhead(); return paused(); }
     setMode(MODES.listening);
-    stopListening = (pause, words = null) => (pause ? paused() : done(words));
+    listening = { answer: done, pause: paused, resume() {} };
     quiet = setTimeout(paused, QUIET_MS);
     const opened = takeAhead();
     const socket = opened ? opened.socket : streamSocket();
@@ -943,12 +940,9 @@ function listenStreamed() {
 function setMic(on) {
   micOn = on;
   if (on && streamAudio) streamAudio.resume().catch(() => {});
-  if (!on && mode === MODES.listening && stopListening) stopListening(true);
-  if (on && whenMicOn) {
-    const go = whenMicOn;
-    whenMicOn = null;
-    go();
-  }
+  if (!listening) return;
+  if (on) listening.resume();
+  else listening.pause();
 }
 
 const GROUPS = [["islam", "Islam"], ["jehovahs-witnesses", "Jehovah's Witnesses"], ["jewish-people", "Judaism"], ["atheism", "Atheism"], ["icon-veneration", "Icon veneration"]];
@@ -1671,9 +1665,9 @@ onVoice = (his) => {
 
 function setMode(next) {
   mode = next;
-  if (mode === MODES.idle && wakeLock) { wakeLock.release().catch(() => {}); wakeLock = null; }
-  if (mode === MODES.idle) { whenMicOn = null; pausedAnswer = null; micOn = true; dropAhead(); closeStreamMic(); }
-  if (mode !== MODES.speaking) live.floor = null;
+  if (next === MODES.idle && wakeLock) { wakeLock.release().catch(() => {}); wakeLock = null; }
+  if (next === MODES.idle) { listening = null; micOn = true; dropAhead(); closeStreamMic(); }
+  if (next !== MODES.speaking) live.floor = null;
   renderLive();
 }
 
@@ -1686,14 +1680,12 @@ function showLow(fraction) {
 
 function timeOut() {
   if (mode === MODES.speaking) { forced = "Time out."; if (stopSpeaking) stopSpeaking(); }
-  else if (mode === MODES.listening && stopListening) stopListening(false, "Time out.");
-  else if (mode === MODES.waiting && pausedAnswer) pausedAnswer("Time out.");
+  else if (listening) listening.answer("Time out.");
 }
 function sayAgain() {
   if (!live.lastReply && mode !== MODES.speaking) return;
   if (mode === MODES.speaking) { againAsked = true; if (stopSpeaking) stopSpeaking(); }
-  else if (mode === MODES.listening && stopListening) stopListening(false, AGAIN);
-  else if (mode === MODES.waiting && pausedAnswer) pausedAnswer(AGAIN);
+  else if (listening) listening.answer(AGAIN);
 }
 $("centre").addEventListener("click", () => {
   if ($("centre").getAttribute("aria-disabled") === "true") return;
@@ -1906,7 +1898,7 @@ function finish(reason, said, opts = {}) {
   if (reason === "expired") dropSession(g);
   session = null;
   if (stopSpeaking) stopSpeaking();
-  if (stopListening) stopListening();
+  if (listening) listening.answer(null);
   closePanel(true);
   setMode(MODES.idle);
   training = false;
