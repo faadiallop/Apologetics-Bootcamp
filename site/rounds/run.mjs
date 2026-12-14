@@ -9,6 +9,7 @@ import { everyTurnStatements, parseRound, roundProblems } from "./round-file.mjs
 import { claudeCommand } from "./claude-cli.mjs";
 import { practiceChecks, turnLogReader, waits } from "./turn-log.mjs";
 import { heardLines } from "./heard.mjs";
+import { saysEnd, withoutSentenceMarks } from "./reply-marks.mjs";
 
 const SITE = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const args = parseArgs(process.argv.slice(2));
@@ -137,8 +138,7 @@ async function run() {
     if (done || traineeTurns >= MAX_TURNS) { done = true; return null; }
     log("The trainee is answering");
     const line = await traineeSays(round.trainee, report.transcript);
-    const stop = /^\W*\[END\]\W*$/i.test(line);
-    if (!line || stop) { done = true; stoppedHimself = stop; return null; }
+    if (saysEnd(line)) { done = true; stoppedHimself = Boolean(line); return null; }
     traineeTurns++;
     return line;
   });
@@ -180,9 +180,8 @@ async function run() {
   check("The trainee could finish the round", done && !stoppedBySite,
     stoppedBySite ? `Stopped by the site: ${why}` : `${traineeTurns} trainee turns of at most ${MAX_TURNS}`);
   check("Ending the training shows the right reason", !done || endedTitle.includes("You ended the training") || roundShown, endedTitle);
-  const bare = (t) => t.replace(/<\/?member>/gi, "").replace(/[*_#`<>\[\]]/g, "").replace(/[.!?…\s]/g, "");
-  const heard = bare(spoken.join(" "));
-  check("Every reply was spoken", turns.filter((t) => t.reply.trim()).every((t) => heard.includes(bare(t.reply).slice(0, 40))),
+  const heard = withoutSentenceMarks(spoken.join(" "));
+  check("Every reply was spoken", turns.filter((t) => t.reply.trim()).every((t) => heard.includes(withoutSentenceMarks(t.reply).slice(0, 40))),
     `${spoken.length} pieces spoken`);
   check("The page threw no errors", pageErrors.length === 0, pageErrors.join(" | "));
 
