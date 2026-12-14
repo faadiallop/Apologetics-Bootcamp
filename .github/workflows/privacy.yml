@@ -19,8 +19,12 @@
 # It runs only for pull requests into next or main, since the environment allows no
 # other branch.
 #
-# Needs, from 2026-12-02, this file in the Actions event policy that allows
-# pull_request_target (see the note in measure.yml).
+# Needs, from 2026-12-02, an Actions event policy (Settings > Actions > Policies)
+# that allows the event pull_request_target for this file and for
+# .github/workflows/standing.yml, set to active. From that day GitHub blocks
+# pull_request_target in public repos unless a policy allows it; without one, each
+# pull request's privacy check ends as a failed run with an error annotation, and
+# nothing is checked. Add any other workflow on pull_request_target to the same policy.
 name: privacy
 
 on:

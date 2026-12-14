@@ -142,19 +142,26 @@ RELEASE_MEASURE = {"ref": SHA, "cap": "220", "coaches": "sonnet", "confirm": ""}
 RELEASE_RERUN = {"ref": SHA, "cap": "30", "coaches": "sonnet", "confirm": "closes-when-he-crosses-early"}
 
 
+class NoPullRequestRunsTheTests(unittest.TestCase):
+    """Idea #243 (the owner's decision, Dec 14, 2026): a pull request runs no conversation test, since
+    the release's full measure judges every change before trainees hear it."""
+
+    def test_the_measure_does_not_run_on_a_pull_request(self):
+        text = workflow()
+        self.assertNotRegex(text, r"(?m)^  pull_request(_target)?:", "the measure runs on pull requests")
+        self.assertNotRegex(text, r"(?m)^  screen:", "the pull-request screen job is still there")
+
+
 class TheTestsRunThroughClaudeCode(unittest.TestCase):
-    """C8: with both the subscription token and an API key present, a pull request check, a release's
-    measure and its rerun each run the tests through Claude Code, on the owner's plan: Claude Code
-    is given no API key, since it would bill the key rather than the plan."""
+    """C8: with both the subscription token and an API key present, a release's measure and its rerun
+    each run the tests through Claude Code, on the owner's plan: Claude Code is given no API key, since
+    it would bill the key rather than the plan."""
 
     def assert_through_claude_code(self, calls):
         program, args, api_key, token = the_tests(calls)
         self.assertIn("--engine claude-code", args)
         self.assertEqual(api_key, "", "Claude Code is handed the API key, so it would not run on the plan")
         self.assertEqual(token, "plan-token")
-
-    def test_c8_a_pull_request_check_runs_the_tests_through_claude_code(self):
-        self.assert_through_claude_code(run_step("screen", "Screen", "pull_request_target", {}))
 
     def test_c8_a_releases_measure_runs_the_tests_through_claude_code(self):
         self.assert_through_claude_code(run_step("full", "Full run", "workflow_dispatch", RELEASE_MEASURE))
