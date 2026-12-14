@@ -4,7 +4,7 @@
 Each test is sent straight to the API, as the site's coach is (site/src/anthropic.ts):
 the skill and the group's materials as a cached system prompt, then the test's prompt
 and files. Where the coach would save a card, it returns the whole new training log.
-Opus then grades each statement. Both steps go through the Batch API at half price.
+Sonnet then grades each statement. Both steps go through the Batch API at half price.
 
   python3 measure/run_tests.py run    --rev REV [--tests a,b] [--coaches sonnet,sonnet] --out F --cap USD
                                       (a coach may name its effort, as in haiku:medium; without one, the site's;
@@ -34,7 +34,7 @@ stands when the run starts, and the saved run names that commit ("rules").
 With --engine claude-code, the tests run through Claude Code's own runner
 (`claude plugin eval`) instead, on whatever Claude credential the machine has: in CI,
 the author's subscription token. The coach then reads and writes the test's files with
-tools, as in a real session, and Opus grades each statement three times. It costs more
+tools, as in a real session, and Sonnet grades each statement three times. It costs more
 of the plan's usage than the API way costs in money, and the Batch API is not used.
 --root names the plugin to test (by default, this repo); the run tests a copy of its
 .claude-plugin/, skills/ and measure/evals/ with the rules skill added. Its --max-cost-usd ceiling is
@@ -58,7 +58,7 @@ sys.path.insert(0, HERE)
 import coverage  # noqa: E402
 
 MODELS = {"sonnet": "claude-sonnet-5-5", "opus": "claude-opus-5-5", "haiku": "claude-haiku-5-5"}
-GRADER = "claude-opus-5-5"
+GRADER = MODELS["sonnet"]  # whichever model coached
 PRICES = {
     "claude-sonnet-5-5": {"input": 2.0, "output": 10.0, "cache_read": 0.10, "cache_write": 2.5},
     "claude-opus-5-5": {"input": 4.0, "output": 20.0, "cache_read": 0.20, "cache_write": 5.0},
@@ -383,7 +383,7 @@ def run_claude_code(root, plan, cap, label):
             out = os.path.join(tmp, "result.json")
             cmd = ["claude", "plugin", "eval", plugin, "--eval-dir", coverage.EVALS, "--case", test,
                    "--trust-plugin", "--no-publish", "--ablation", "none", "--scaffold",
-                   "--allow-tools", "Write", "Edit", "--model", coach_spec(model)[0], "--judge-model", "opus",
+                   "--allow-tools", "Write", "Edit", "--model", coach_spec(model)[0], "--judge-model", "sonnet",
                    "--runs", str(runs), "--threshold", "0", "--max-cost-usd", f"{left:.2f}",
                    "--output-dir", os.path.join(tmp, "out"), "--report", os.path.join(tmp, "report.html"),
                    "--json", out]
