@@ -3,7 +3,7 @@ import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import type { Duplex } from "node:stream";
 import { afterEach, describe, expect, it } from "vitest";
-import { PAUSE_MS, spans, streamed, whisper } from "../scripts/time-hearing.mjs";
+import { PAUSE_MS, speechSpans, streamed, whisper } from "../scripts/time-hearing.mjs";
 
 const SAMPLES_PER_MS = 16;
 const FRAME_MS = 80;
@@ -25,17 +25,17 @@ describe("C1: the spans of speech the timing script finds", () => {
   const longGap = toFrame(PAUSE_MS + 2 * FRAME_MS);
 
   it("start and end where the speech does, to the frame", () => {
-    expect(spans(clip([["quiet", 400], ["speech", 800], ["quiet", 1040]]))).toEqual([[400, 1200]]);
+    expect(speechSpans(clip([["quiet", 400], ["speech", 800], ["quiet", 1040]]))).toEqual([[400, 1200]]);
   });
 
   it("make one span of two bursts with a gap shorter than PAUSE_MS", () => {
     const pcm = clip([["quiet", 400], ["speech", 800], ["quiet", shortGap], ["speech", 400], ["quiet", 1040]]);
-    expect(spans(pcm)).toEqual([[400, 1200 + shortGap + 400]]);
+    expect(speechSpans(pcm)).toEqual([[400, 1200 + shortGap + 400]]);
   });
 
   it("make two spans of two bursts with a gap of PAUSE_MS or longer", () => {
     const pcm = clip([["quiet", 400], ["speech", 800], ["quiet", longGap], ["speech", 400], ["quiet", 1040]]);
-    expect(spans(pcm)).toEqual([[400, 1200], [1200 + longGap, 1200 + longGap + 400]]);
+    expect(speechSpans(pcm)).toEqual([[400, 1200], [1200 + longGap, 1200 + longGap + 400]]);
   });
 });
 
