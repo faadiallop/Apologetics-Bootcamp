@@ -1,15 +1,10 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 
-const [folder, roundsArg = "2", base = "http://127.0.0.1:8787", pathsArg = "whisper,streamed,ahead"] = process.argv.slice(2);
-const only = pathsArg.split(",");
-if (!folder) { console.error("usage: node scripts/time-hearing.mjs <folder of .wav clips> [rounds] [base URL]"); process.exit(2); }
-const token = readFileSync(new URL("../.dev.vars", import.meta.url), "utf8")
-  .split(/\r?\n/).find((l) => l.startsWith("OWNER_TOKEN="))?.slice("OWNER_TOKEN=".length).trim().replace(/^"|"$/g, "");
-if (!token) { console.error("no OWNER_TOKEN in .dev.vars"); process.exit(2); }
+let base, token;
 
 const RATE = 16000, FRAME = 1280;
-const PAUSE_MS = 600, MORE_MS = 2000;
+export const PAUSE_MS = 600, MORE_MS = 2000;
 const VOICED = 0.02;
 const sleep = (ms) => new Promise((r) => setTimeout(r, Math.max(0, ms)));
 
@@ -24,7 +19,7 @@ function pcmOf(path) {
   throw new Error("no audio in " + path);
 }
 
-function spans(pcm) {
+export function spans(pcm) {
   const voiced = [];
   for (let f = 0; f * FRAME < pcm.length; f++) {
     let loud = 0;
@@ -111,25 +106,37 @@ async function streamed(pcm, aheadMs = 0) {
   return { waitMs: Math.round(answer.at - lastWord), text: answer.text, cut: answer.at < lastWord };
 }
 
-const clips = readdirSync(folder).filter((f) => f.endsWith(".wav")).sort();
-const rows = [];
-for (let round = 1; round <= Number(roundsArg); round++) {
-  for (const clip of clips) {
-    const pcm = pcmOf(join(folder, clip));
-    const ahead = (pcm) => streamed(pcm, LAST_SENTENCE_MS);
-    const paths = [["whisper", whisper], ["streamed", streamed], ["ahead", ahead]].filter(([p]) => only.includes(p));
-    const order = round % 2 ? paths : [...paths].reverse();
-    for (const [path, fn] of order) {
-      const r = await fn(pcm).catch((e) => ({ waitMs: null, text: "(failed: " + e.message + ")", cut: false }));
-      rows.push({ round, clip, path, ...r });
-      console.log(`${round} ${clip.padEnd(24)} ${path.padEnd(8)} wait ${String(r.waitMs ?? "-").padStart(5)} ms${r.cut ? "  CUT OFF" : ""}  "${r.text}"`);
-      await sleep(1500);
+async function main() {
+  const [folder, roundsArg = "2", baseArg = "http://127.0.0.1:8787", pathsArg = "whisper,streamed,ahead"] = process.argv.slice(2);
+  base = baseArg;
+  const only = pathsArg.split(",");
+  if (!folder) { console.error("usage: node scripts/time-hearing.mjs <folder of .wav clips> [rounds] [base URL]"); process.exit(2); }
+  token = readFileSync(new URL("../.dev.vars", import.meta.url), "utf8")
+    .split(/\r?\n/).find((l) => l.startsWith("OWNER_TOKEN="))?.slice("OWNER_TOKEN=".length).trim().replace(/^"|"$/g, "");
+  if (!token) { console.error("no OWNER_TOKEN in .dev.vars"); process.exit(2); }
+
+  const clips = readdirSync(folder).filter((f) => f.endsWith(".wav")).sort();
+  const rows = [];
+  for (let round = 1; round <= Number(roundsArg); round++) {
+    for (const clip of clips) {
+      const pcm = pcmOf(join(folder, clip));
+      const ahead = (pcm) => streamed(pcm, LAST_SENTENCE_MS);
+      const paths = [["whisper", whisper], ["streamed", streamed], ["ahead", ahead]].filter(([p]) => only.includes(p));
+      const order = round % 2 ? paths : [...paths].reverse();
+      for (const [path, fn] of order) {
+        const r = await fn(pcm).catch((e) => ({ waitMs: null, text: "(failed: " + e.message + ")", cut: false }));
+        rows.push({ round, clip, path, ...r });
+        console.log(`${round} ${clip.padEnd(24)} ${path.padEnd(8)} wait ${String(r.waitMs ?? "-").padStart(5)} ms${r.cut ? "  CUT OFF" : ""}  "${r.text}"`);
+        await sleep(1500);
+      }
     }
   }
+  const median = (xs) => { const s = [...xs].sort((a, b) => a - b); return s.length ? s[Math.floor((s.length - 1) / 2)] : null; };
+  for (const path of only) {
+    const mine = rows.filter((r) => r.path === path);
+    const waits = mine.map((r) => r.waitMs).filter((x) => x !== null);
+    console.log(`${path}: median wait ${median(waits)} ms, longest ${Math.max(...waits)} ms, ${mine.filter((r) => r.cut).length} cut off, ${mine.length - waits.length} failed, of ${mine.length}`);
+  }
 }
-const median = (xs) => { const s = [...xs].sort((a, b) => a - b); return s.length ? s[Math.floor((s.length - 1) / 2)] : null; };
-for (const path of only) {
-  const mine = rows.filter((r) => r.path === path);
-  const waits = mine.map((r) => r.waitMs).filter((x) => x !== null);
-  console.log(`${path}: median wait ${median(waits)} ms, longest ${Math.max(...waits)} ms, ${mine.filter((r) => r.cut).length} cut off, ${mine.length - waits.length} failed, of ${mine.length}`);
-}
+
+if (import.meta.filename === process.argv[1]) await main();
