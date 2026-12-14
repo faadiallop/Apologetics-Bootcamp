@@ -1569,14 +1569,14 @@ desktop.addEventListener("change", () => (training ? renderLive() : render()));
 
 const live = { group: "", drill: null, inRound: false, roundEnded: false, coached: false, member: "", scene: "", pending: null, floor: null,
   lastReply: "", announced: "", centre: null, before: "null", left: null, sheetPushed: false };
-let forced = null;
-let againAsked = false;
-const AGAIN = {};
+let buttonTurn = null;
+let againPending = false;
+const SAY_AGAIN = Symbol("say again");
 
 function enterLive(g) {
   Object.assign(live, { group: g, drill: null, inRound: false, roundEnded: false, coached: false, member: "", scene: "", pending: null, floor: null,
     lastReply: "", announced: "", centre: null, left: null, before: JSON.stringify(fieldsOf(g)?.last_round ?? null) });
-  forced = null; againAsked = false;
+  buttonTurn = null; againPending = false;
   training = true;
   $("low").hidden = true;
   showView("live");
@@ -1683,15 +1683,15 @@ function showLow(fraction) {
 }
 
 function timeOut() {
-  if (mode === "speaking") { forced = "Time out."; if (stopSpeaking) stopSpeaking(); }
+  if (mode === "speaking") { buttonTurn = "Time out."; if (stopSpeaking) stopSpeaking(); }
   else if (mode === "listening" && stopListening) stopListening(false, "Time out.");
   else if (mode === "waiting" && pausedAnswer) pausedAnswer("Time out.");
 }
 function sayAgain() {
   if (!live.lastReply && mode !== "speaking") return;
-  if (mode === "speaking") { againAsked = true; if (stopSpeaking) stopSpeaking(); }
-  else if (mode === "listening" && stopListening) stopListening(false, AGAIN);
-  else if (mode === "waiting" && pausedAnswer) pausedAnswer(AGAIN);
+  if (mode === "speaking") { againPending = true; if (stopSpeaking) stopSpeaking(); }
+  else if (mode === "listening" && stopListening) stopListening(false, SAY_AGAIN);
+  else if (mode === "waiting" && pausedAnswer) pausedAnswer(SAY_AGAIN);
 }
 $("centre").addEventListener("click", () => {
   if ($("centre").getAttribute("aria-disabled") === "true") return;
@@ -1830,7 +1830,7 @@ async function stillKept(id) {
 async function nextWords(current, tries = 0) {
   try {
     const text = await (hearingMode === "flux" ? listenStreamed() : listen());
-    if (text && text !== AGAIN) waitFrom = lastPieceEnd;
+    if (text && text !== SAY_AGAIN) waitFrom = lastPieceEnd;
     return current() ? text : null;
   } catch (error) {
     if (error.reason === "unheard" && tries < 2) {
@@ -1862,13 +1862,13 @@ async function converse(first, mine, resume = null) {
       await say(answer.warn);
       if (!current()) return;
     }
-    while (againAsked && current()) { againAsked = false; await say(live.lastReply); }
+    while (againPending && current()) { againPending = false; await say(live.lastReply); }
     if (!current()) return;
-    if (forced) { text = forced; forced = null; continue; }
+    if (buttonTurn) { text = buttonTurn; buttonTurn = null; continue; }
     text = await nextWords(current);
-    while (text === AGAIN && current()) { await say(live.lastReply); text = await nextWords(current); }
+    while (text === SAY_AGAIN && current()) { await say(live.lastReply); text = await nextWords(current); }
     if (text === null || !current()) return;
-    if (forced) { text = forced; forced = null; }
+    if (buttonTurn) { text = buttonTurn; buttonTurn = null; }
   }
 }
 
