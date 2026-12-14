@@ -390,7 +390,7 @@
     </form>
     <details id="notice">
       <summary><svg class="icon"><use href="#i-info"/></svg><span>Where your words go</span><svg class="icon s16 chev"><use href="#i-next"/></svg></summary>
-      <p>This site keeps your progress, and your conversations for 14 days. Its owner may read both, only to improve the coaching.</p>
+      <p>This site keeps your progress and your conversations. Its owner may read both, only to improve the coaching.</p>
     </details>
   </div>
 </main>
@@ -1813,6 +1813,7 @@ async function hear(res) {
 const SESSIONS = "sessions";
 const keepDays = () => {
   const siteDays = ui.status && ui.status.keep_conversations_days;
+  if (siteDays === null) return Infinity;
   return typeof siteDays === "number" && siteDays > 0 ? siteDays - 1 : 13;
 };
 const keptSessions = () => { try { return JSON.parse(store.getItem(SESSIONS)) || {}; } catch { return {}; } };
