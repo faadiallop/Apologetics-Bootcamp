@@ -8,8 +8,8 @@
 #   of that branch: every test once, with Sonnet, kept as this workflow's artifact
 #   for screens of pull requests to that branch to compare with.
 # - From the release (release.yml), the same full run of the commit it is about
-#   to release. With neither secret below, it says so and passes, and the
-#   release stops, since nothing showed that the teaching still holds.
+#   to release. Without the subscription token below, it says so and passes,
+#   and the release stops, since nothing showed that the teaching still holds.
 # - From the release again, a run again: where a statement that passed at the
 #   last release failed in the full run, those tests alone, as a screen against
 #   what that release found, so that one unlucky run does not stop a

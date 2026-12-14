@@ -51,18 +51,35 @@ def step(lines, name):
         if line.strip().startswith("- ") and len(line) - len(line.lstrip()) <= 6:
             break
         body.append(line)
-    env, script, where = {}, [], None
+    script, where = [], None
     for line in body:
         indent = len(line) - len(line.lstrip())
         if indent == 8:
             where = line.strip().rstrip(":").split(":")[0]
             continue
-        if where == "env" and line.strip():
+        if where == "run":
+            script.append(line)
+    return env_block(body, 8), textwrap.dedent("\n".join(script))
+
+
+def env_block(lines, indent):
+    """The `env:` mapping written at `indent` among `lines` (the workflow's at 0, a job's at 4, a
+    step's at 8), as {name: expression}; {} if there is none."""
+    head = " " * indent + "env:"
+    env, inside = {}, False
+    for line in lines:
+        if not line.strip() or line.lstrip().startswith("#"):
+            continue
+        depth = len(line) - len(line.lstrip())
+        if depth == indent and line.startswith(head):
+            assert line.rstrip() == head, f"this test reads only a block env:, not {line.strip()!r}"
+            inside = True
+        elif depth <= indent:
+            inside = False
+        elif inside and depth == indent + 2:
             key, value = line.strip().split(":", 1)
             env[key] = value.strip()
-        elif where == "run":
-            script.append(line)
-    return env, textwrap.dedent("\n".join(script))
+    return env
 
 
 def evaluate(expr, event, inputs):
@@ -84,10 +101,14 @@ def one(e, event, inputs):
 
 def run_step(job_name, step_name, event, inputs):
     """The calls the step makes, as [(program, args, ANTHROPIC_API_KEY, CLAUDE_CODE_OAUTH_TOKEN)]."""
-    lines = job(workflow(), job_name)
+    text = workflow()
+    lines = job(text, job_name)
     assert one(job_if(lines).strip("${} "), event, inputs) not in ("", "False"), \
         f"the {job_name} job does not run for this event"
-    env, script = step(lines, step_name)
+    step_env, script = step(lines, step_name)
+    # As GitHub builds a step's environment: the workflow's env:, then the job's, then the step's own,
+    # each later one overriding.
+    env = {**env_block(text.splitlines(), 0), **env_block(lines, 4), **step_env}
     with tempfile.TemporaryDirectory() as d:
         bin_dir, log = os.path.join(d, "bin"), os.path.join(d, "calls.log")
         os.mkdir(bin_dir)
