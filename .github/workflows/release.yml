@@ -8,7 +8,7 @@
 #   every script check, the site checks, the full measure, and the site round
 #   with the tester rounds, on it. Where a statement that passed at the last
 #   release fails in the full measure, those tests are run again (measure.yml's
-#   confirm job), so that one unlucky pair of runs does not stop a release.
+#   confirm job), so that one unlucky run does not stop a release.
 # - If the checks and the site round pass, the measure finished, and no statement
 #   that passed at the last release still fails, the same run moves main to that
 #   commit, checks the stamp the coach fetches, deploys the site if the release
@@ -46,8 +46,8 @@ on:
   workflow_dispatch:
     inputs:
       coaches:
-        description: "The coach for each run of every test, comma-separated (blank: sonnet,sonnet). Use sonnet for one cheaper run."
-        default: "sonnet,sonnet"
+        description: "The coach for each run of every test, comma-separated (blank: sonnet, one run). Use sonnet,sonnet for two runs."
+        default: "sonnet"
 
 concurrency:
   group: release
@@ -116,7 +116,7 @@ jobs:
     uses: ./.github/workflows/measure.yml
     with:
       ref: ${{ needs.look.outputs.sha }}
-      coaches: ${{ inputs.coaches || 'sonnet,sonnet' }}
+      coaches: ${{ inputs.coaches || 'sonnet' }}
     secrets: inherit
 
   # One short training on the site, paid for by the author's personal key, and only when

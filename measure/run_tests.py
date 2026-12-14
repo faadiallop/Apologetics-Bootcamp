@@ -4,9 +4,9 @@
 Each test is sent straight to the API, as the site's coach is (site/src/anthropic.ts):
 the skill and the group's materials as a cached system prompt, then the test's prompt
 and files. Where the coach would save a card, it returns the whole new training log.
-Opus then grades each statement. Both steps go through the Batch API at half price.
+Sonnet then grades each statement. Both steps go through the Batch API at half price.
 
-  python3 measure/run_tests.py run    --rev REV [--tests a,b] [--coaches sonnet,sonnet] --out F --cap USD
+  python3 measure/run_tests.py run    --rev REV [--tests a,b] [--coaches sonnet] --out F --cap USD
                                       (a coach may name its effort, as in haiku:medium; without one, the site's;
                                       sonnet may also be run with up-front thinking off, as in sonnet:between_tools)
   python3 measure/run_tests.py screen --rev REV --baseline F [--tests a,b] --out F --cap USD
@@ -15,7 +15,7 @@ Opus then grades each statement. Both steps go through the Batch API at half pri
 
 `verdict` reads a saved run and exits 1 if any statement does not pass or any run did not finish, so
 a workflow can end red on a failing measure.
-`run` is the full measure of rule 7 (by default two runs, both Sonnet).
+`run` is the full measure of rule 7 (by default one run, Sonnet; --coaches sonnet,sonnet runs it twice).
 `screen` runs each test once with Sonnet, compares it with a stored full run, and runs
 a test twice more (Sonnet, then Opus) only where a statement comes out differently.
 Every command takes --dry-run, which prints the requests' most possible cost (with
@@ -34,7 +34,7 @@ stands when the run starts, and the saved run names that commit ("rules").
 With --engine claude-code, the tests run through Claude Code's own runner
 (`claude plugin eval`) instead, on whatever Claude credential the machine has: in CI,
 the author's subscription token. The coach then reads and writes the test's files with
-tools, as in a real session, and Opus grades each statement three times. It costs more
+tools, as in a real session, and Sonnet grades each statement three times. It costs more
 of the plan's usage than the API way costs in money, and the Batch API is not used.
 --root names the plugin to test (by default, this repo); the run tests a copy of its
 .claude-plugin/, skills/ and measure/evals/ with the rules skill added. Its --max-cost-usd ceiling is
@@ -58,7 +58,7 @@ sys.path.insert(0, HERE)
 import coverage  # noqa: E402
 
 MODELS = {"sonnet": "claude-sonnet-5-5", "opus": "claude-opus-5-5", "haiku": "claude-haiku-5-5"}
-GRADER = "claude-opus-5-5"
+GRADER = MODELS["sonnet"]  # whichever model coached
 with open(os.path.join(HERE, "prices.json"), encoding="utf-8") as prices_file:
     PRICES = json.load(prices_file)["models"]
 BATCH = 0.5
@@ -380,7 +380,7 @@ def run_claude_code(root, plan, cap, label):
             out = os.path.join(tmp, "result.json")
             cmd = ["claude", "plugin", "eval", plugin, "--eval-dir", coverage.EVALS, "--case", test,
                    "--trust-plugin", "--no-publish", "--ablation", "none", "--scaffold",
-                   "--allow-tools", "Write", "Edit", "--model", coach_spec(model)[0], "--judge-model", "opus",
+                   "--allow-tools", "Write", "Edit", "--model", coach_spec(model)[0], "--judge-model", "sonnet",
                    "--runs", str(runs), "--threshold", "0", "--max-cost-usd", f"{left:.2f}",
                    "--output-dir", os.path.join(tmp, "out"), "--report", os.path.join(tmp, "report.html"),
                    "--json", out]
@@ -477,7 +477,7 @@ def main():
         p.add_argument("--cap", type=float, required=True, help="refuse to send if it could cost more (USD)")
         p.add_argument("--dry-run", action="store_true")
         if cmd == "run":
-            p.add_argument("--coaches", default="sonnet,sonnet")
+            p.add_argument("--coaches", default="sonnet")
         else:
             p.add_argument("--baseline", required=True, help="a stored full run to compare with")
         p.add_argument("--engine", choices=("api", "claude-code"), default="api")

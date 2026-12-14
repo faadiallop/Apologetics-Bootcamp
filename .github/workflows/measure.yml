@@ -1,17 +1,18 @@
-# Build step 3 of measure/PLAN.md: the conversation tests, run through the API.
+# Build step 3 of measure/PLAN.md: the conversation tests, run through Claude Code
+# on the author's plan (blueprint #270), and through the API only by hand.
 #
 # - On a pull request, a screen: the tests the change reaches, once with Sonnet,
 #   compared with the latest finished full run of the base branch, pass or fail
 #   (PLAN.md, section 4). With none, the screen ends red.
 # - By hand (Actions > measure > Run workflow, choosing the branch), a full run
-#   of that branch: every test twice, kept as this workflow's artifact
+#   of that branch: every test once, with Sonnet, kept as this workflow's artifact
 #   for screens of pull requests to that branch to compare with.
 # - From the release (release.yml), the same full run of the commit it is about
-#   to release. With neither secret below, it says so and passes, and the
-#   release stops, since nothing showed that the teaching still holds.
+#   to release. Without the subscription token below, it says so and passes,
+#   and the release stops, since nothing showed that the teaching still holds.
 # - From the release again, a run again: where a statement that passed at the
 #   last release failed in the full run, those tests alone, as a screen against
-#   what that release found, so that one unlucky pair of runs does not stop a
+#   what that release found, so that one unlucky run does not stop a
 #   release (measure/PLAN.md, section 7).
 #
 # The API key is a secret, so a pull request must never run its own code beside
@@ -21,11 +22,13 @@
 # the pull request's files are only read, as the skill under test, never run.
 #
 # Needs: an environment named "measure", allowed for main and next, holding
-# either the secret ANTHROPIC_API_KEY (the API way: cheaper, through the Batch
-# API, with a spending limit on the key's workspace) or the secret
-# CLAUDE_CODE_OAUTH_TOKEN (the author's subscription, made with
-# `claude setup-token`; the tests then run through Claude Code's own runner).
-# The API key is used when both are there.
+# the secret CLAUDE_CODE_OAUTH_TOKEN (the author's subscription, made with
+# `claude setup-token`). Every run goes through Claude Code's own runner on it,
+# even when an API key is there too, since only Claude Code tests the coach's
+# fetching and saving with tools; Claude Code is not handed the API key, which
+# it would bill instead of the plan. The API way (cheaper, through the Batch API,
+# on the secret ANTHROPIC_API_KEY or else the site round's key) is used only by
+# a full run by hand with the engine set to "api".
 #
 # Needs also, from 2026-12-02: an Actions event policy (Settings > Actions >
 # Policies) that allows the event pull_request_target for the workflow files
@@ -50,13 +53,13 @@ on:
         description: "Most it may cost, in US dollars (with the subscription, the usage it may use, priced as the API would)"
         default: "220"
       coaches:
-        description: "The coach for each run of every test, comma-separated (blank: sonnet,sonnet). Use sonnet for one cheaper run."
-        default: "sonnet,sonnet"
+        description: "The coach for each run of every test, comma-separated (blank: sonnet, one run). Use sonnet,sonnet for two runs."
+        default: "sonnet"
       tests:
         description: "Only these tests, comma-separated (blank: all)"
         default: ""
       engine:
-        description: "api: straight to the API on the site round's key, graded once each; a coach may then name an effort, as in haiku:medium. Blank: as the environment's secrets decide."
+        description: "api: straight to the API (on ANTHROPIC_API_KEY, or else the site round's key), graded once each; a coach may then name an effort, as in haiku:medium. Blank: through Claude Code on the author's plan."
         default: ""
   workflow_call:
     inputs:
@@ -68,7 +71,7 @@ on:
         default: "220"
       coaches:
         type: string
-        default: "sonnet,sonnet"
+        default: "sonnet"
       confirm:
         description: "Instead of the full run, run these tests again (comma-separated), as a screen against the run's artifact release-baseline"
         type: string
@@ -129,27 +132,20 @@ jobs:
       - name: Screen
         if: steps.base.outputs.file != ''
         env:
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           HEAD: ${{ github.event.pull_request.head.sha }}
           TESTS: ${{ steps.reach.outputs.tests }}
           BASELINE: ${{ steps.base.outputs.file }}
         run: |
-          if [ -n "$ANTHROPIC_API_KEY" ]; then
-            pip install -q anthropic
-            python3 measure/run_tests.py screen --rev "$HEAD" --tests "$TESTS" --baseline "$BASELINE" \
-              --out screen.json --cap 2 | tee -a "$GITHUB_STEP_SUMMARY"
-          else
-            npm install -g -s @anthropic-ai/claude-code
-            # The pull request's skill, with main's tests and plugin settings.
-            root="$RUNNER_TEMP/under-test"
-            mkdir -p "$root"
-            git archive "$HEAD" skills | tar -x -C "$root"
-            cp -R .claude-plugin "$root/"
-            mkdir -p "$root/measure" && cp -R measure/evals "$root/measure/"
-            python3 measure/run_tests.py screen --engine claude-code --root "$root" --rev "$HEAD" --tests "$TESTS" \
-              --baseline "$BASELINE" --out screen.json --cap 5 | tee -a "$GITHUB_STEP_SUMMARY"
-          fi
+          npm install -g -s @anthropic-ai/claude-code
+          # The pull request's skill, with main's tests and plugin settings.
+          root="$RUNNER_TEMP/under-test"
+          mkdir -p "$root"
+          git archive "$HEAD" skills | tar -x -C "$root"
+          cp -R .claude-plugin "$root/"
+          mkdir -p "$root/measure" && cp -R measure/evals "$root/measure/"
+          python3 measure/run_tests.py screen --engine claude-code --root "$root" --rev "$HEAD" --tests "$TESTS" \
+            --baseline "$BASELINE" --out screen.json --cap 5 | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         if: always() && hashFiles('screen.json') != ''
         with:
@@ -176,27 +172,33 @@ jobs:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           CAP: ${{ inputs.cap }}
-          COACHES: ${{ inputs.coaches || 'sonnet,sonnet' }}
+          COACHES: ${{ inputs.coaches || 'sonnet' }}
           REV: ${{ inputs.ref || github.sha }}
           MEASURE_KEEP: ${{ github.workspace }}/runs
           TESTS: ${{ github.event_name == 'workflow_dispatch' && inputs.tests || 'all' }}
           ENGINE: ${{ github.event_name == 'workflow_dispatch' && inputs.engine || '' }}
           SITE_TEST_ANTHROPIC_API_KEY: ${{ secrets.SITE_TEST_ANTHROPIC_API_KEY }}
         run: |
-          # By hand, "api" sends the tests straight to the API on the site round's key.
-          if [ "$ENGINE" = "api" ] && [ -z "$ANTHROPIC_API_KEY" ]; then export ANTHROPIC_API_KEY="$SITE_TEST_ANTHROPIC_API_KEY"; fi
-          if [ -z "$ANTHROPIC_API_KEY$CLAUDE_CODE_OAUTH_TOKEN" ]; then
-            echo "Not run: the measure environment holds no key for the tests." | tee -a "$GITHUB_STEP_SUMMARY"
-            exit 0
-          fi
-          if [ -n "$ANTHROPIC_API_KEY" ]; then
+          # By hand, "api" sends the tests straight to the API, on the measure key or else the site round's.
+          if [ "$ENGINE" = "api" ]; then
+            if [ -z "$ANTHROPIC_API_KEY" ]; then export ANTHROPIC_API_KEY="$SITE_TEST_ANTHROPIC_API_KEY"; fi
+            if [ -z "$ANTHROPIC_API_KEY" ]; then
+              echo "Not run: no API key for the tests." | tee -a "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
             pip install -q anthropic
             python3 measure/run_tests.py run --rev "$REV" --tests "$TESTS" --out results.json --cap "$CAP" --coaches "$COACHES" | tee -a "$GITHUB_STEP_SUMMARY"
-          else
-            npm install -g -s @anthropic-ai/claude-code
-            python3 measure/run_tests.py run --engine claude-code --rev "$REV" --tests "$TESTS" --out results.json --cap "$CAP" --coaches "$COACHES" \
-              | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
           fi
+          if [ -z "$CLAUDE_CODE_OAUTH_TOKEN" ]; then
+            echo "Not run: the measure environment holds no subscription token for the tests." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          # Claude Code would bill an API key in its environment instead of the plan.
+          unset ANTHROPIC_API_KEY
+          npm install -g -s @anthropic-ai/claude-code
+          python3 measure/run_tests.py run --engine claude-code --rev "$REV" --tests "$TESTS" --out results.json --cap "$CAP" --coaches "$COACHES" \
+            | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         if: hashFiles('results.json') != ''
         with:
@@ -241,27 +243,20 @@ jobs:
           path: baseline
       - name: Run again
         env:
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           CAP: ${{ inputs.cap }}
           REV: ${{ inputs.ref }}
           TESTS: ${{ inputs.confirm }}
           MEASURE_KEEP: ${{ github.workspace }}/runs
         run: |
-          if [ -z "$ANTHROPIC_API_KEY$CLAUDE_CODE_OAUTH_TOKEN" ]; then
-            echo "Not run: the measure environment holds no key for the tests." | tee -a "$GITHUB_STEP_SUMMARY"
+          if [ -z "$CLAUDE_CODE_OAUTH_TOKEN" ]; then
+            echo "Not run: the measure environment holds no subscription token for the tests." | tee -a "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
           # The screen exits 1 when a statement still fails; the release's gate reads its file either way.
-          if [ -n "$ANTHROPIC_API_KEY" ]; then
-            pip install -q anthropic
-            python3 measure/run_tests.py screen --rev "$REV" --tests "$TESTS" --baseline baseline/baseline.json \
-              --out confirm.json --cap "$CAP" | tee -a "$GITHUB_STEP_SUMMARY"
-          else
-            npm install -g -s @anthropic-ai/claude-code
-            python3 measure/run_tests.py screen --engine claude-code --rev "$REV" --tests "$TESTS" \
-              --baseline baseline/baseline.json --out confirm.json --cap "$CAP" | tee -a "$GITHUB_STEP_SUMMARY"
-          fi
+          npm install -g -s @anthropic-ai/claude-code
+          python3 measure/run_tests.py screen --engine claude-code --rev "$REV" --tests "$TESTS" \
+            --baseline baseline/baseline.json --out confirm.json --cap "$CAP" | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         if: always() && hashFiles('confirm.json') != ''
         with:

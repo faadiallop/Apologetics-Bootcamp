@@ -132,5 +132,43 @@ class DryRun(unittest.TestCase):
         self.assertIn("1 of them have no recorded cost", out)
 
 
+
+class SonnetGrades(unittest.TestCase):
+    """Ticket #271: Sonnet grades every conversation test's statements, through either engine."""
+
+    def test_c1_claude_codes_runner_is_asked_for_sonnet_as_the_judge(self):
+        seen = []
+
+        def fake(cmd, cwd=None, check=False):
+            seen.append(cmd)
+            runner_writing([{"costUsd": 1.0, "graders": [{"name": "01", "passed": True}]}], 1.0)(cmd)
+
+        with mock.patch.object(run_tests, "plugin_with_rules", lambda root, dest: dest), \
+                mock.patch.object(run_tests.subprocess, "run", fake), \
+                contextlib.redirect_stdout(io.StringIO()):
+            run_tests.run_claude_code(".", [("t", "sonnet"), ("u", "opus")], 100.0, "test")
+        self.assertEqual(len(seen), 2)
+        for cmd in seen:
+            self.assertEqual(cmd[cmd.index("--judge-model") + 1], "sonnet")
+
+    def test_c2_every_grading_request_names_sonnet(self):
+        params = run_tests.grader_request("g", "opens-for-a-beginner", "HEAD", "An answer.", None)["params"]
+        self.assertEqual(params["model"], "claude-sonnet-5-5")
+
+    def test_c2_the_dry_run_prices_grading_at_sonnets_rates(self):
+        # Sonnet 5.5 through the Batch API: $2.50 a million tokens written to the cache, $10 a million out,
+        # at half price. Opus's rates are twice these.
+        plan = [("opens-for-a-beginner", "sonnet")]
+        reply = "x" * int(run_tests.COACH_MAX_TOKENS * run_tests.ESTIMATE_CHARS_PER_TOKEN_LOW)
+        grading = run_tests.grader_request("g", "opens-for-a-beginner", "HEAD", reply, None)
+        tokens_in = run_tests.request_chars(grading) / run_tests.ESTIMATE_CHARS_PER_TOKEN_LOW
+        grade_most = 0.5 * (tokens_in * 2.5 + grading["params"]["max_tokens"] * 10.0) / 1e6
+        coach_most = run_tests.most_cost([run_tests.coach_request("c0", t, "HEAD", m) for t, m in plan])
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            self.assertIsNone(run_tests.run("HEAD", plan, 100.0, True, "full run"))
+        self.assertIn(f"at most ${coach_most + grade_most:.2f} (the cap is $100.00)", out.getvalue())
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -213,7 +213,7 @@ def baseline(releases, held_at=statements_at):
 
 
 def candidates(results, base):
-    """[(test, statement)] that passed at the last release and fail now ("fail": in two runs or more)."""
+    """[(test, statement)] that passed at the last release and fail now ("fail": in its one run, or in two runs or more)."""
     if results is None or base is None:
         return []
     failing, held = base
@@ -238,7 +238,7 @@ def gate(results, base, round_result, confirm=None):
     """(reasons to stop, notes on going). The release goes only when the site round passed, the measure
     finished, and no statement that passed at the last release fails now.
 
-    One pair of runs is noisy: between one release's runs and the next, several statements change with
+    One run of each test is noisy: between one release's run and the next, several statements change with
     no change to what they test. So a statement that fell back is run again, as the screen of a pull
     request runs a test again where it differs (run_tests.py screen; CONFIRM is its saved run), and it
     stops the release only if it fails again there. A statement the run again could not judge still
