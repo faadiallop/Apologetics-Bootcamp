@@ -50,15 +50,15 @@ import zipfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 SHEET = os.path.join(HERE, "judge.md")
 
-SETS = "tester-rounds"
+SETS_ARTIFACT = "tester-rounds"
 LABEL = "by-tester"
 RELEASE = "release"
 BRANCH = "next"
 RULES = ("faadiallop/foundations", "main")
-EARLIER = datetime.timedelta(days=14)
-LARGEST = 5_000_000
-LONGEST = 60000   # GitHub refuses an issue's body above 65,536 characters
-BOT = "github-actions[bot]"
+SECOND_WITNESS_WINDOW = datetime.timedelta(days=14)
+LARGEST_FILE_BYTES = 5_000_000
+LONGEST_BODY_CHARS = 60000   # GitHub refuses an issue's body above 65,536 characters
+ACTIONS_BOT = "github-actions[bot]"
 
 SEEN = re.compile(r"^Seen in:(.*)$", re.M)
 STANDS = "From simulated testers, not from real users."
@@ -85,7 +85,7 @@ def when(text):
 def ours(issue):
     """Whether an issue is one the judge's script filed, or the author's own.
     This repo is public: only these count as proposals, whatever a label says."""
-    return issue["author"] == BOT or issue["association"] == "OWNER"
+    return issue["author"] == ACTIONS_BOT or issue["association"] == "OWNER"
 
 
 def declined(issue):
@@ -137,7 +137,7 @@ def sort_sets(sets, releases, named, now, since=None):
     kept = sorted((s for s in sets if not s["expired"]), key=lambda s: when(s["created_at"]))
     new = [s for s in kept if str(s["id"]) not in named
            and (start is None or when(s["created_at"]) > start)]
-    earlier = [s for s in kept if s not in new and now - when(s["created_at"]) <= EARLIER]
+    earlier = [s for s in kept if s not in new and now - when(s["created_at"]) <= SECOND_WITNESS_WINDOW]
     return new, earlier
 
 
@@ -167,8 +167,8 @@ def proposal(text, sets):
             wrong.append(f'a question ends with the line "{ANSWER}"')
     elif not any(line.startswith("Standard:") for line in lines):
         wrong.append('no line starts "Standard:"')
-    if len(body) > LONGEST:
-        wrong.append(f"its body is over {LONGEST} characters")
+    if len(body) > LONGEST_BODY_CHARS:
+        wrong.append(f"its body is over {LONGEST_BODY_CHARS} characters")
     return wrong
 
 
@@ -207,7 +207,7 @@ class GitHub:
     def sets(self):
         """Every artifact kept under the sets' name, and which repo's run made
         it: [{id, created_at, expired, commit, home, made_in}]."""
-        return self._call("GET", f"repos/{self.repo}/actions/artifacts?per_page=100&name={SETS}", jq=SET)
+        return self._call("GET", f"repos/{self.repo}/actions/artifacts?per_page=100&name={SETS_ARTIFACT}", jq=SET)
 
     def fetch(self, number, folder):
         """Unpack one set's reports into `folder`: their names. Only its `.json`
@@ -225,7 +225,7 @@ class GitHub:
         names = []
         for item in archive.infolist():
             name = os.path.basename(item.filename)
-            if name.endswith((".json", ".md")) and item.file_size <= LARGEST:
+            if name.endswith((".json", ".md")) and item.file_size <= LARGEST_FILE_BYTES:
                 with open(os.path.join(folder, name), "wb") as out:
                     out.write(archive.read(item))
                 names.append(name)

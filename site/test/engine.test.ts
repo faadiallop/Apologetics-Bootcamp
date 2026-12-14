@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type Anthropic from "@anthropic-ai/sdk";
-import { COACH_MAX_TOKENS, TOOLS, askAgain, coachRequest, unheard } from "../src/anthropic";
+import { CARD_AND_THINKING_ROOM_TOKENS, TOOLS, askAgain, coachRequest, unheard } from "../src/anthropic";
 import { INVALID, NOT_SAVED, REFUSED, SAVED, newSession, resumeTurn, sameDrillTurn, takeTurn } from "../src/engine";
 import type { CoachReply, Models } from "../src/engine";
 import { costMicros } from "../src/pricing";
@@ -169,7 +169,7 @@ describe("what is sent for the coach", () => {
     expect(request.system).toHaveLength(2);
     expect(request.system[0].text).toContain('<file name="SKILL.md">');
     expect(request.system[1].text).toContain("Muslims");
-    expect(request.max_tokens).toBe(COACH_MAX_TOKENS);
+    expect(request.max_tokens).toBe(CARD_AND_THINKING_ROOM_TOKENS);
     expect(request.tools).toBe(TOOLS);
     expect(request.thinking).toEqual({ type: "adaptive" });
     expect(request.system.map((block) => block.cache_control)).toEqual([
@@ -183,7 +183,7 @@ describe("what is sent for the coach", () => {
     expect(how).not.toContain("he lost the person");
   });
 
-  it("leaves room for a long card", () => expect(COACH_MAX_TOKENS).toBeGreaterThanOrEqual(16000));
+  it("leaves room for a long card", () => expect(CARD_AND_THINKING_ROOM_TOKENS).toBeGreaterThanOrEqual(16000));
 
   it("has its tools, none of which hands the speaking to another voice", () => {
     expect(TOOLS.map((t) => t.name)).toEqual(["start_round", "end_round", "save_card", "save_progress", "save_round", "save_milestones"]);
