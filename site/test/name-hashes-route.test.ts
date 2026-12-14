@@ -5,7 +5,6 @@ import type { Env } from "../src/index";
 const TOKEN = "n".repeat(40);
 const OWNER = "o".repeat(40);
 
-// Enough of D1 for this address: the users' names, and the refused sign-ins it writes down.
 function env(names: string[], namesToken: string | null = TOKEN): Env {
   const statement = (sql: string) => ({
     bind: () => statement(sql),

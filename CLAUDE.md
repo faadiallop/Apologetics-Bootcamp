@@ -15,7 +15,7 @@ A release goes out only when the author starts one. In the run that prepares it,
 
 1. **Start it.** Start the release workflow by hand: `gh workflow run release.yml --ref main`. A run started by hand prepares a release even when one has gone out this week.
 2. **Watch it to the end.** It takes as long as the measure, which can be hours. Then tell the author whether `main` moved, whether the site was deployed, and whether the live site passed its check, and link the release's record (the issue labelled `release` that the run opened and closed).
-3. **If it did not go out,** give the reason from the run's summary, and link the issue it filed in the task queue (faadiallop/task-queue, labelled `release` and `proposed`; the author's `queued` starts a worker on it). If the run says a failure already waits in the queue, it starts nothing until that issue is closed: tell the author which issue it is.
+3. **If it did not go out,** give the reason from the run's summary, and link the issue it filed in this repo, labelled `release-failed`. If the run says a failure already waits, it starts nothing until that issue is closed: tell the author which issue it is.
 
 Then do what the next section requires.
 
@@ -52,15 +52,12 @@ Work filed here for Wright is built by the workflow `.github/workflows/wright.ym
 
 Watch it, and handle its checks and review comments, without asking first.
 
-The owner's settled rules for merging (`measure/PLAN.md`, section 2):
+Who merges a pull request follows the merge rule in the `domain-principles` skill of faadiallop/foundations ("Who merges a change"): machinery merges once every check and eval is green; meaning waits for the owner's yes. Here meaning includes the skill's teaching, the SOPs, the fixed pieces, a change to an existing test and a change to the CI configuration. What that rule leaves to this repo (`measure/PLAN.md`, section 2):
 
-- Passing checks and evals are the only conditions for a merge into `next`. Leave `main` to releases.
-- Wright merges its pull request once every check is green. An agent outside Wright merges its own pull request into `next` on the same condition.
+- Changes merge into `next`. Leave `main` to releases.
 - There is no size cap.
 - No check fails a skill change for lacking a conversation test; the report of which tests reach a change is a report only. Every criterion in a blueprint names its cheapest proof.
 - Write the tests first, in the same pull request as the change. The tests and checking code already on `next` judge every pull request as they stand; new tests join the standing set when it merges.
-- A change to an existing test or to the CI configuration waits for the owner's yes.
-- Doctrine is the owner's, settled before the build. No review of doctrine is promised, so a pull request is not held for one.
 
 ## When you change the boot camp's SKILL.md
 

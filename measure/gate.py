@@ -2,13 +2,17 @@
 """Report on a change: which conversation tests reach it, and what else it adds that is worth a look.
 
 Run from the repo:  python3 measure/gate.py BASE [HEAD] [--json] [--no-script-checks]
+                    python3 measure/gate.py BASE [HEAD] --names-only
 
 BASE and HEAD are git commits (HEAD defaults to the working tree's HEAD). A script
 decides, not a model: only the files and lines a change touches.
 
 It only reports, and exits 0, so it never fails a pull request for what it finds. It
 exits 1 only when measure/checks.py gives no report on either commit, since nothing
-can then be compared.
+can then be compared, or, with --names-only, which runs the privacy check on names
+alone and runs no code from either commit, when it finds a name: CI runs that with
+the site's name hashes in NAME_HASHES (.github/workflows/privacy.yml), so its failing
+is what holds such a change.
 Standard library only.
 """
 import argparse
@@ -19,10 +23,9 @@ import subprocess
 import sys
 import tempfile
 
-# CI runs the base branch's copy of this file from outside the repo (PLAN.md, section 3),
-# so GATE_REPO names the repo to read (coverage.ROOT); by default it is the repo this file is in.
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import coverage  # noqa: E402  (which tests a change reaches, and git access)
+import coverage  # noqa: E402
+import names  # noqa: E402
 from coverage import ROOT, SKILL_MD, git  # noqa: E402
 
 
@@ -43,8 +46,6 @@ def show(rev, path):
     except subprocess.CalledProcessError:
         return None
 
-
-# ---------------------------------------------------------------- the diff
 
 def changed_files(base, head):
     """[(status, path)] with renames split into a delete and an add."""
@@ -71,8 +72,6 @@ def hunks(base, head, path):
     return result
 
 
-# ---------------------------------------------------------------- checks on what was added
-
 def known_hosts(base):
     hosts = {"github.com", "raw.githubusercontent.com", "bereanbible.com", "www.youtube.com", "youtube.com",
              "youtu.be", "claude.ai"}
@@ -80,6 +79,17 @@ def known_hosts(base):
         if path.endswith(".md") and path.startswith(UNTRUSTED_PATHS):
             hosts.update(h.lower() for h in URL.findall(show(base, path) or ""))
     return hosts
+
+
+def check_names(base, head, files, holds, secret):
+    """Hold each added line that holds a real trainee's name, naming the line but never the name."""
+    for status, path in files:
+        if status == "D":
+            continue
+        for _, _, new_start, added in hunks(base, head, path):
+            for i, line in enumerate(added):
+                if names.has_name(line, secret):
+                    holds.append(f"{path}:{new_start + i} adds a name on the site's list of users")
 
 
 def check_added(base, head, files, holds):
@@ -127,12 +137,10 @@ def script_report(rev, bible):
         try:
             checks = os.path.join(tmp, "measure", "checks.py")
             args = [sys.executable, checks, "--json"]
-            # A commit from before the move to the BSB has no --bible option; it fetches its own text.
             with open(checks, encoding="utf-8") as f:
                 takes_bible = '"--bible"' in f.read()
             if takes_bible and bible and os.path.exists(bible):
                 args += ["--bible", bible]
-            # An older checks.py may not set its own output to UTF-8, so the child is told to.
             env = {**os.environ, "PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8"}
             run = subprocess.run(args, cwd=tmp, capture_output=True, encoding="utf-8", env=env)
         finally:
@@ -157,7 +165,7 @@ def parse_report(rev, run):
     found = set()
     for r in rows:
         if r["check"] == "saved-skills":
-            continue  # depends on the machine, not on the change
+            continue
         items = r["items"] or [r["detail"]]
         for item in items:
             found.add((r["status"], r["check"], re.sub(r":\d+\b", "", item)))
@@ -170,14 +178,11 @@ def check_scripts(base, head, holds):
     for status, check, item in sorted(after - before):
         if status not in ("FAIL", "INSPECT"):
             continue
-        # A draft fixed file is never read to trainees, so its being behind the skill holds nothing.
         m = re.match(r"([a-z-]+\.md): written from skill stamp", item)
         if m and "Status: draft" in (show(head, f"skills/apologetics-boot-camp/fixed/{m.group(1)}") or ""):
             continue
         holds.append(f"script check {check} gives a new {status}: {item}")
 
-
-# ---------------------------------------------------------------- main
 
 def main():
     # Print UTF-8 whatever the machine's code page (cp1252 on Windows), since the text is not all English.
@@ -189,16 +194,34 @@ def main():
     parser.add_argument("--json", action="store_true")
     parser.add_argument("--no-script-checks", action="store_true",
                         help="skip running measure/checks.py on both commits")
+    parser.add_argument("--names-only", action="store_true",
+                        help="only look for real trainees' names; exit 1 if one is found")
+    parser.add_argument("--require-names", action="store_true",
+                        help=f"with --names-only, exit 1 when {names.ENV} is empty or not set")
     args = parser.parse_args()
     base = git("rev-parse", args.base).strip()
     head = git("rev-parse", args.head).strip()
 
     files = changed_files(base, head)
     holds = []
+    secret = names.load()
+    names_note = (f"Names: checked against {len(secret[1])} on the site's list of users." if secret
+                  else "Names: not checked here; the privacy job asks the site for them.")
+    if args.names_only:
+        if secret:
+            check_names(base, head, files, holds, secret)
+        if not secret and args.require_names:
+            print("Names: not checked, since the site gave no name hashes (is NAMES_TOKEN set, the same, in the privacy environment and on the site?).")
+            return 1
+        print(names_note)
+        print("\n".join(f"- {h}" for h in holds))
+        return 1 if holds else 0
     skill_text = [p for _, p in files if p == SKILL_MD or p.startswith(("skills/apologetics-boot-camp/sops/",
                                                                      "skills/apologetics-boot-camp/fixed/"))]
     tests_reached = coverage.reached(base, head) if skill_text else {}
     check_added(base, head, files, holds)
+    if secret:
+        check_names(base, head, files, holds, secret)
     check_test_layout(head, files, holds)
     if not args.no_script_checks:
         try:
@@ -207,11 +230,12 @@ def main():
             print(f"gate.py: {e}", file=sys.stderr)
             return 1
 
-    verdict = {"holds": holds, "files": len(files), "tests_reached": tests_reached}
+    verdict = {"holds": holds, "files": len(files), "tests_reached": tests_reached, "names": names_note}
     if args.json:
         print(json.dumps(verdict, indent=2, ensure_ascii=False))
     else:
         print("## Report on the change\n")
+        print(names_note + "\n")
         if tests_reached:
             print(f"**Conversation tests this change reaches ({len(tests_reached)})**\n")
             print("\n".join(f"- {t}: {'; '.join(w)}" for t, w in tests_reached.items()) + "\n")

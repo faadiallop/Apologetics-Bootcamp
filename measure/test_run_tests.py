@@ -72,7 +72,6 @@ class Coaches(unittest.TestCase):
 
 class MissingRuns(unittest.TestCase):
     def run_plan(self, plan, cap, arms, cost):
-        # The plugin copy, with the rules cloned from GitHub, is not under test here.
         with mock.patch.object(run_tests, "plugin_with_rules", lambda root, dest: dest), \
                 mock.patch.object(run_tests.subprocess, "run", runner_writing(arms, cost)), \
                 contextlib.redirect_stdout(io.StringIO()):
@@ -104,8 +103,6 @@ class EveryTurn(unittest.TestCase):
         self.assertNotIn("---", own["every-turn-01-no-labels-or-directions"])
 
     def test_they_are_kept_apart_from_each_tests_own_folder(self):
-        # Claude Code's runner grades what is in a test's graders/ three times each from the whole
-        # trace; the shared statements stay out of those folders so a release's measure keeps its cost.
         for test in ("opens-for-a-beginner", "pauses-on-a-drilled-miss"):
             graders = os.path.join(run_tests.coverage.ROOT, run_tests.coverage.EVALS, test, "graders")
             self.assertFalse([f for f in os.listdir(graders) if f.startswith("every-turn")])
@@ -131,7 +128,7 @@ class DryRun(unittest.TestCase):
 
     def test_a_test_with_no_recorded_cost_counts_at_the_most(self):
         out = self.estimate([("t", "opus"), ("v", "sonnet")], 100.0, [row("t", coach="sonnet", cost=2.5)])
-        self.assertIn(f"about ${2.5 + run_tests.CLAUDE_CODE_RUN_USD:.2f}", out)
+        self.assertIn(f"about ${2.5 + run_tests.CLAUDE_CODE_RUN_ESTIMATE_USD:.2f}", out)
         self.assertIn("1 of them have no recorded cost", out)
 
 

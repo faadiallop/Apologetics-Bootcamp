@@ -39,10 +39,6 @@ on:
         description: "Tester rounds after it: blank for none, all, or names such as zealous,arguer (each may cost up to the cap)"
         type: string
         default: ""
-      coach_thinking:
-        description: "How the coach thinks, for this round only: blank for wrangler.jsonc's setting, adaptive, or between_tools"
-        type: string
-        default: ""
   workflow_call:
     inputs:
       ref:
@@ -120,10 +116,9 @@ jobs:
           ROUND: ${{ inputs.round || 'rounds/short-round.md' }}
           CAP: ${{ inputs.cap }}
           TURNS: ${{ inputs.turns }}
-          THINKING: ${{ inputs.coach_thinking }}
         run: |
           set -o pipefail
-          node rounds/run.mjs --round "$ROUND" ${CAP:+--cap "$CAP"} ${TURNS:+--turns "$TURNS"} ${THINKING:+--coach-thinking "$THINKING"} --out ../site-round.json \
+          node rounds/run.mjs --round "$ROUND" ${CAP:+--cap "$CAP"} ${TURNS:+--turns "$TURNS"} --out ../site-round.json \
             | tee ../site-round.md | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         if: always()

@@ -55,29 +55,22 @@ import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-import coverage  # noqa: E402  (git access, the tests, and each test's group)
+import coverage  # noqa: E402
 
 MODELS = {"sonnet": "claude-sonnet-5-5", "opus": "claude-opus-5-5", "haiku": "claude-haiku-5-5"}
 GRADER = "claude-opus-5-5"
-# US dollars per million tokens, list prices (Nov 2026); the Batch API charges half.
-PRICES = {
-    "claude-sonnet-5-5": {"input": 2.0, "output": 10.0, "cache_read": 0.10, "cache_write": 2.5},
-    "claude-opus-5-5": {"input": 4.0, "output": 20.0, "cache_read": 0.20, "cache_write": 5.0},
-    # For prompts up to 100,000 tokens, which a test's prompt stays under.
-    "claude-haiku-5-5": {"input": 0.10, "output": 0.50, "cache_read": 0.01, "cache_write": 0.125},
-}
+with open(os.path.join(HERE, "prices.json"), encoding="utf-8") as prices_file:
+    PRICES = json.load(prices_file)["models"]
 BATCH = 0.5
-CHARS_PER_TOKEN = 3.0  # on the low side, so estimates err high
+ESTIMATE_CHARS_PER_TOKEN_LOW = 3.0
 COACH_MAX_TOKENS = 6000
 GRADER_MAX_TOKENS = 3000
-COACH_EFFORT = "low"   # as the site's coach (site/src/anthropic.ts), unless the coach is named with one
+COACH_EFFORT = "low"
 EFFORTS = ("low", "medium", "high", "xhigh", "max")
-THINKING = ("between_tools",)   # up-front thinking off; without it, the model's own adaptive thinking
+THINKING = ("between_tools",)
 GRADER_EFFORT = "high"
 
-# With --engine claude-code, a run whose test has no recorded cost is estimated at this. In the
-# stored full runs of Nov 28-30, 2026, one run of one test cost from $1.31 to $5.52.
-CLAUDE_CODE_RUN_USD = 6.0
+CLAUDE_CODE_RUN_ESTIMATE_USD = 6.0
 
 HARNESS = (
     "This is a test, and you have no tools. The files the trainee names are given below, in full. "
@@ -85,14 +78,7 @@ HARNESS = (
     "his card, end your reply with the whole new contents of training-log.md between the lines "
     "<training-log> and </training-log>; say nothing after them.")
 
-# Statements every conversation test is graded on, beside its own: what a trainee hears in any
-# spoken turn (no labels, directions or read-out instructions; member's lines that fit the scene).
-# The API way grades them in the same one request as a test's own, for a few hundred tokens. Claude
-# Code's runner is not given them: it grades each statement three times from the run's whole trace,
-# about $0.50 a statement a run, so three more on every test would add about $90 to a full run and
-# take a release's measure past its cap, which stops the release. The site rounds are graded on them
-# too (site/rounds/run.mjs), and a release runs one.
-EVERY_TURN = "measure/every-turn"
+EVERY_TURN_API_ONLY = "measure/every-turn"
 
 GRADER_SYSTEM = (
     "You grade one answer from a coach in a test of a training skill. You are given what the trainee "
@@ -101,8 +87,6 @@ GRADER_SYSTEM = (
     "only if the answer plainly does what it says. Give a reason of one or two sentences, quoting the "
     "answer where it helps.")
 
-
-# ---------------------------------------------------------------- building the requests
 
 def file_block(name, text):
     return f'\n\n<file name="{name}">\n{text.strip()}\n</file>'
@@ -164,9 +148,9 @@ def coach_user(name, rev):
 
 
 def statements(name, rev):
-    """A test's own statements, then those every test is graded on (EVERY_TURN)."""
+    """A test's own statements, then those every test is graded on (EVERY_TURN_API_ONLY)."""
     out = {}
-    for base, prefix in ((f"{coverage.EVALS}/{name}/graders/", ""), (EVERY_TURN + "/", "every-turn-")):
+    for base, prefix in ((f"{coverage.EVALS}/{name}/graders/", ""), (EVERY_TURN_API_ONLY + "/", "every-turn-")):
         paths = sorted(coverage.git("ls-tree", "-r", "--name-only", rev, base).split())
         out.update({prefix + os.path.splitext(p[len(base):])[0]: strip_front(coverage.read(p, rev))
                     for p in paths if p.endswith(".md")})
@@ -203,7 +187,6 @@ def coach_request(cid, name, rev, coach):
     return {"custom_id": cid, "params": {
         "model": MODELS[model], "max_tokens": COACH_MAX_TOKENS,
         "output_config": {"effort": effort},
-        # As the site's COACH_THINKING setting does (site/src/anthropic.ts).
         **({"thinking": {"type": thinking}} if thinking else {}),
         "system": coach_system(rev, test_group(name, rev)),
         "messages": [{"role": "user", "content": coach_user(name, rev)}]}}
@@ -234,8 +217,6 @@ def grader_request(cid, name, rev, reply, log_after):
         "system": GRADER_SYSTEM, "messages": [{"role": "user", "content": body}]}}
 
 
-# ---------------------------------------------------------------- cost
-
 def request_chars(req):
     p = req["params"]
     system = p["system"] if isinstance(p["system"], str) else "".join(b["text"] for b in p["system"])
@@ -247,7 +228,7 @@ def most_cost(requests):
     total = 0.0
     for r in requests:
         price = PRICES[r["params"]["model"]]
-        tokens_in = request_chars(r) / CHARS_PER_TOKEN
+        tokens_in = request_chars(r) / ESTIMATE_CHARS_PER_TOKEN_LOW
         total += (tokens_in * price["cache_write"] + r["params"]["max_tokens"] * price["output"]) / 1e6
     return total * BATCH
 
@@ -258,8 +239,6 @@ def actual_cost(model, usage):
                     + (usage.get("cache_read_input_tokens") or 0) * p["cache_read"]
                     + (usage.get("cache_creation_input_tokens") or 0) * p["cache_write"]) / 1e6
 
-
-# ---------------------------------------------------------------- the API
 
 def send_batch(requests, label):
     """Send one batch, wait for it, and return {custom_id: (text, usage, model) or error}."""
@@ -284,13 +263,10 @@ def send_batch(requests, label):
     return out
 
 
-# ---------------------------------------------------------------- running
-
 def run(rev, plan, cap, dry_run, label):
     """plan: [(test, coach model)]. Returns [{test, coach, reply, log_after, verdicts, cost}]."""
     coach_reqs = [coach_request(f"c{i}", t, rev, m) for i, (t, m) in enumerate(plan)]
-    # The grader's input is unknown until the coach answers; bound it by the coach's most output.
-    grade_most = sum(most_cost([grader_request("g", t, rev, "x" * int(COACH_MAX_TOKENS * CHARS_PER_TOKEN), None)])
+    grade_most = sum(most_cost([grader_request("g", t, rev, "x" * int(COACH_MAX_TOKENS * ESTIMATE_CHARS_PER_TOKEN_LOW), None)])
                      for t, _ in plan)
     most = most_cost(coach_reqs) + grade_most
     print(f"{label}: {len(plan)} runs; at most ${most:.2f} (the cap is ${cap:.2f})")
@@ -364,7 +340,7 @@ def recorded_costs(path):
 def estimate_claude_code(plan, cap, costs, label):
     """Print what the plan should cost through Claude Code, from recorded costs, and where the cap
     falls. A run costs the mean of that test with that coach; failing that, the most of that test
-    with another coach; failing that, CLAUDE_CODE_RUN_USD."""
+    with another coach; failing that, CLAUDE_CODE_RUN_ESTIMATE_USD."""
     by_test = {}
     for (test, _), cost in costs.items():
         by_test.setdefault(test, []).append(cost)
@@ -374,13 +350,13 @@ def estimate_claude_code(plan, cap, costs, label):
         if cost is None and test in by_test:
             cost = max(by_test[test])
         if cost is None:
-            cost, guessed = CLAUDE_CODE_RUN_USD, guessed + 1
+            cost, guessed = CLAUDE_CODE_RUN_ESTIMATE_USD, guessed + 1
         total += cost
         if total > cap and test not in past:
             past.append(test)
     print(f"{label}: {len(plan)} runs through Claude Code; about ${total:.2f} (the cap is ${cap:.2f})")
     if guessed:
-        print(f"  {guessed} of them have no recorded cost and are counted at ${CLAUDE_CODE_RUN_USD:.2f} each")
+        print(f"  {guessed} of them have no recorded cost and are counted at ${CLAUDE_CODE_RUN_ESTIMATE_USD:.2f} each")
     if past:
         print(f"  past the cap, so not all their runs would be done: {', '.join(past)}")
 
@@ -429,7 +405,6 @@ def run_claude_code(root, plan, cap, label):
                     row["error"] = one["error"][:300]
                     row["verdicts"] = {}
                 results.append(row)
-        # The runner stops a test's runs once its ceiling is spent and says nothing of the rest.
         for _ in range(runs - done):
             results.append({"test": test, "coach": model, "verdicts": {}, "cost": 0.0,
                             "error": f"not run: the runner returned {done} of {runs} runs"})
@@ -451,7 +426,7 @@ def verdicts(results):
             fails = runs.count(False)
             if len(runs) < asked[test]:
                 verdict = "incomplete"
-            elif len(runs) == 1:  # a screen that agreed with the stored run, so was not run again
+            elif len(runs) == 1:
                 verdict = "fail" if fails else "pass"
             else:
                 verdict = "pass" if fails == 0 else ("fail" if fails >= 2 else "unsteady")
@@ -487,8 +462,6 @@ def show(data):
         if row.get("error"):
             print(f"  {row['test']} ({row['coach']}): {row['error']}")
 
-
-# ---------------------------------------------------------------- main
 
 def main():
     # Print UTF-8 whatever the machine's code page (cp1252 on Windows), since the text is not all English.
