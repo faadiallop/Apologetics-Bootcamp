@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import worker from "../src/index";
 import type { Env } from "../src/index";
+import { END_OF_TURN_CONFIDENCE, END_OF_TURN_TIMEOUT_MS, KEY_TERMS } from "../src/stream";
 
 const OWNER = "o".repeat(40);
 
@@ -66,5 +67,13 @@ describe("C2: the hearing model is opened with the settings tuned by listening",
 
     const settings = Object.fromEntries(Object.entries(given[0].input).map(([k, v]) => [k, String(v)]));
     expect(settings).toMatchObject({ eot_threshold: "0.9", eot_timeout_ms: "2000", keyterm: "Injil" });
+  });
+});
+
+describe("C1: the hearing settings are named", () => {
+  it("ends a turn at 0.9 confidence or 2000 ms after the last word, listening for Injil", () => {
+    expect(END_OF_TURN_CONFIDENCE).toBe(0.9);
+    expect(END_OF_TURN_TIMEOUT_MS).toBe(2000);
+    expect(KEY_TERMS).toContain("Injil");
   });
 });
