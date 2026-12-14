@@ -81,7 +81,7 @@ HARNESS = (
     "his card, end your reply with the whole new contents of training-log.md between the lines "
     "<training-log> and </training-log>; say nothing after them.")
 
-EVERY_TURN = "measure/every-turn"
+EVERY_TURN_API_ONLY = "measure/every-turn"
 
 GRADER_SYSTEM = (
     "You grade one answer from a coach in a test of a training skill. You are given what the trainee "
@@ -151,9 +151,9 @@ def coach_user(name, rev):
 
 
 def statements(name, rev):
-    """A test's own statements, then those every test is graded on (EVERY_TURN)."""
+    """A test's own statements, then those every test is graded on (EVERY_TURN_API_ONLY)."""
     out = {}
-    for base, prefix in ((f"{coverage.EVALS}/{name}/graders/", ""), (EVERY_TURN + "/", "every-turn-")):
+    for base, prefix in ((f"{coverage.EVALS}/{name}/graders/", ""), (EVERY_TURN_API_ONLY + "/", "every-turn-")):
         paths = sorted(coverage.git("ls-tree", "-r", "--name-only", rev, base).split())
         out.update({prefix + os.path.splitext(p[len(base):])[0]: strip_front(coverage.read(p, rev))
                     for p in paths if p.endswith(".md")})
