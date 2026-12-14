@@ -47,7 +47,7 @@ class Fake:
         return number
 
     def issue(self, title, body="", state="open", reason=None, labels=("by-tester",),
-              author=judge.BOT, association="NONE"):
+              author=judge.ACTIONS_BOT, association="NONE"):
         number = 1 + len(self.issues)
         self.issues.append({"number": number, "title": title, "body": body, "state": state,
                             "reason": reason, "closed_at": None if state == "open" else self.tick(),
@@ -251,7 +251,7 @@ class TheJudge(Story):
         self.write("03.md", finding(number + 50, title="Names a set that was not read"))
         self.write("04.md", finding(number, title="Seen in a commit alone", seen=f"Seen in: commit {number}abc"))
         self.write("05.md", "A title and nothing under it\n")
-        self.write("06.md", finding(number, title="Too long", what="x" * (judge.LONGEST + 1)))
+        self.write("06.md", finding(number, title="Too long", what="x" * (judge.LONGEST_BODY_CHARS + 1)))
         self.write("07.md", finding(number, title="Sound"))
         self.write("summary.md", "Seven.\n")
         filed = judge.file(self.hub, self.folder, gathered)
@@ -468,7 +468,7 @@ class TheCallsToGitHub(unittest.TestCase):
 
     def test_only_a_sets_reports_are_unpacked_and_each_under_its_own_name(self):
         packed = self.archive({"anna.json": "{}", "deep/joel.md": "Joel", "../../escaped.md": "out",
-                               "run.sh": "rm -rf /", "huge.md": "x" * (judge.LARGEST + 1)})
+                               "run.sh": "rm -rf /", "huge.md": "x" * (judge.LARGEST_FILE_BYTES + 1)})
         with mock.patch("judge.subprocess.run", return_value=answer(packed)) as run:
             self.assertEqual(self.hub.fetch(1001, self.folder), ["anna.json", "escaped.md", "joel.md"])
         self.assertEqual(run.call_args.args[0], ["gh", "api", f"repos/{REPO}/actions/artifacts/1001/zip"])

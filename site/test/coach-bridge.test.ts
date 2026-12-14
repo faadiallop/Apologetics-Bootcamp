@@ -1,0 +1,161 @@
+import { spawn, type ChildProcess } from "node:child_process";
+import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { createServer } from "node:net";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+
+const root = mkdtempSync(join(tmpdir(), "coach-bridge-"));
+const fakeClaude = join(root, "claude");
+const fakeScript = join(root, "fake-claude.mjs");
+const scriptedOutput = join(root, "scripted-output.json");
+const calls = join(root, "calls.jsonl");
+
+type Line = Record<string, unknown> | { checkSpoken: true };
+type Call = { args: string[]; stdin: string; spoken: boolean | null };
+
+writeFileSync(
+  fakeScript,
+  `import { appendFileSync, readFileSync } from "node:fs";
+const args = process.argv.slice(2);
+let stdin = "";
+for await (const chunk of process.stdin) stdin += chunk;
+const mcp = JSON.parse(readFileSync(args[args.indexOf("--mcp-config") + 1], "utf8")).mcpServers.coach.env;
+let spoken = null;
+for (const line of JSON.parse(readFileSync(${JSON.stringify(scriptedOutput)}, "utf8"))) {
+  if (line.checkSpoken) {
+    for (let i = 0; i < 40 && spoken !== true; i++) {
+      await new Promise((r) => setTimeout(r, 50));
+      const res = await fetch(mcp.COACH_BRIDGE + "/spoken?run=" + encodeURIComponent(mcp.COACH_RUN));
+      spoken = (await res.json()).spoken;
+    }
+  } else process.stdout.write(JSON.stringify(line) + "\\n");
+}
+appendFileSync(${JSON.stringify(calls)}, JSON.stringify({ args, stdin, spoken }) + "\\n");
+`,
+);
+writeFileSync(fakeClaude, `#!/bin/sh\nexec ${JSON.stringify(process.execPath)} ${JSON.stringify(fakeScript)} "$@"\n`);
+chmodSync(fakeClaude, 0o755);
+
+let bridge: ChildProcess;
+let base = "";
+
+function freePort(): Promise<number> {
+  return new Promise((resolve) => {
+    const server = createServer();
+    server.listen(0, "127.0.0.1", () => {
+      const { port } = server.address() as { port: number };
+      server.close(() => resolve(port));
+    });
+  });
+}
+
+beforeAll(async () => {
+  const port = await freePort();
+  base = `http://127.0.0.1:${port}`;
+  const bridgeTmp = join(root, "tmp");
+  mkdirSync(bridgeTmp);
+  bridge = spawn(process.execPath, [join(__dirname, "..", "local", "coach-bridge.mjs")], {
+    env: { ...process.env, COACH_BRIDGE_PORT: String(port), CLAUDE_BIN: fakeClaude, TMPDIR: bridgeTmp },
+    stdio: ["ignore", "pipe", "pipe"],
+  });
+  await new Promise<void>((resolve, reject) => {
+    bridge.stdout!.on("data", (d) => { if (String(d).includes("listening")) resolve(); });
+    bridge.on("exit", (code) => reject(new Error(`the bridge exited (${code})`)));
+  });
+}, 20000);
+
+afterAll(() => {
+  bridge?.kill();
+  rmSync(root, { recursive: true, force: true });
+});
+
+const init = (sessionId: string) => ({ type: "system", subtype: "init", session_id: sessionId });
+const delta = (text: string) => ({ type: "stream_event", event: { type: "content_block_delta", delta: { type: "text_delta", text } } });
+const assistant = (...content: unknown[]) => ({ type: "assistant", message: { content } });
+const result = (sessionId: string) => ({ type: "result", session_id: sessionId, usage: { input_tokens: 1, output_tokens: 1 } });
+
+function sayOnly(sessionId: string, text: string): Line[] {
+  return [init(sessionId), delta(text), assistant({ type: "text", text }), result(sessionId)];
+}
+
+type Message = { role: "user" | "assistant"; content: string };
+
+async function turn(session: string, messages: Message[], output: Line[]) {
+  writeFileSync(scriptedOutput, JSON.stringify(output));
+  writeFileSync(calls, "");
+  const res = await fetch(base + "/coach", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({
+      session,
+      messages,
+      system: ["You are the coach."],
+      tools: [{ name: "save_card", description: "Save a card.", input_schema: { type: "object", properties: {} } }],
+      replies: { save_card: "Saved." },
+      model: "claude-sonnet-5-5",
+    }),
+  });
+  const lines = (await res.text()).split("\n").filter(Boolean).map((l) => JSON.parse(l) as Record<string, any>);
+  const call = JSON.parse(readFileSync(calls, "utf8").trim()) as Call;
+  return { lines, call };
+}
+
+describe("the local coach bridge (local/coach-bridge.mjs)", () => {
+  it("C1: resumes and forks the Claude Code session it already holds for a site session", async () => {
+    const first = await turn("site-session-c1", [{ role: "user", content: "Hello, coach." }], sayOnly("claude-session-c1", "Welcome."));
+    expect(first.call.args).not.toContain("--resume");
+
+    const second = await turn(
+      "site-session-c1",
+      [
+        { role: "user", content: "Hello, coach." },
+        { role: "assistant", content: "Welcome." },
+        { role: "user", content: "Shall we begin?" },
+      ],
+      sayOnly("claude-session-c1-fork", "Yes."),
+    );
+    const args = second.call.args;
+    expect(args[args.indexOf("--resume") + 1]).toBe("claude-session-c1");
+    expect(args).toContain("--fork-session");
+  }, 20000);
+
+  it("C2: gives the coach the conversation so far for a site session it does not know", async () => {
+    const { call } = await turn(
+      "site-session-c2",
+      [
+        { role: "user", content: "Who wrote the fourth gospel?" },
+        { role: "assistant", content: "Ask him what John 21:24 says." },
+        { role: "user", content: "It says the disciple wrote these things." },
+      ],
+      sayOnly("claude-session-c2", "Good."),
+    );
+    expect(call.args).not.toContain("--resume");
+    expect(call.stdin).toContain("Who wrote the fourth gospel?");
+    expect(call.stdin).toContain("Ask him what John 21:24 says.");
+    expect(call.stdin).toContain("It says the disciple wrote these things.");
+  }, 20000);
+
+  it("C3: passes on nothing more from a run once the coach calls a tool after speaking, and reports that he has spoken", async () => {
+    const tool = { type: "tool_use", id: "tool-1", name: "mcp__coach__save_card", input: { card: "A card." } };
+    const { lines, call } = await turn("site-session-c3", [{ role: "user", content: "Save a card for me." }], [
+      init("claude-session-c3"),
+      delta("Here is your card."),
+      { checkSpoken: true },
+      assistant({ type: "text", text: "Here is your card." }, tool),
+      delta("AFTER THE TOOL"),
+      assistant({ type: "text", text: "AFTER THE TOOL" }),
+      result("claude-session-c3"),
+    ]);
+
+    expect(call.spoken).toBe(true);
+    expect(JSON.stringify(lines)).not.toContain("AFTER THE TOOL");
+    expect(lines.map((l) => l.text).filter(Boolean).join("")).toBe("Here is your card.");
+    const done = lines.find((l) => l.done)!.done;
+    expect(done.stop_reason).toBe("tool_use");
+    expect(done.content).toEqual([
+      { type: "text", text: "Here is your card.", citations: null },
+      { type: "tool_use", id: "tool-1", name: "save_card", input: { card: "A card." } },
+    ]);
+  }, 20000);
+});

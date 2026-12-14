@@ -107,10 +107,13 @@ export const NOT_SAVED =
   "in your last turn the card you began to save was cut off, so nothing was saved. " +
   "Save the whole card again in this turn, and do not tell him it was lost.";
 
+function foldNotesIntoLine(text: string, notes: string[]): string {
+  return text + notes.map(note).join("");
+}
+
 export async function takeTurn(session: Session, text: string, models: Models, say: Say = () => {}, keep: Keep = keepAsSent): Promise<TurnResult> {
-  const notes = (session.pending ?? []).map(note).join("");
+  session.lines.push({ speaker: "trainee", text: foldNotesIntoLine(text, session.pending ?? []) });
   session.pending = [];
-  session.lines.push({ speaker: "trainee", text: text + notes });
 
   const coach = await models.coach(messagesFor(session), say);
   if (coach.refused) {
