@@ -43,4 +43,24 @@ describe("the site's limit on keeping a conversation", () => {
     const clearing = bound.find(([sql]) => String(sql).startsWith("UPDATE sessions SET state = ''"));
     expect(clearing?.[1]).toBe(now - KEEP_CONVERSATIONS_DAYS * DAY_MS);
   });
+
+  it("C1: with KEEP_CONVERSATIONS_DAYS set, /api/status gives the days the site clears by", async () => {
+    const { env, bound } = site();
+    const configured = { ...env, KEEP_CONVERSATIONS_DAYS: "30" } as Env;
+    const res = await worker.fetch(
+      new Request("https://site.test/api/status", { headers: { authorization: "Bearer " + OWNER } }),
+      configured,
+      ctx,
+    );
+    const status = (await res.json()) as { keep_conversations_days: number };
+
+    vi.useFakeTimers({ toFake: ["Date"] });
+    const now = Date.UTC(2026, 11, 14, 3, 17);
+    vi.setSystemTime(now);
+    vi.spyOn(console, "log").mockImplementation(() => {});
+    await worker.scheduled({} as ScheduledController, configured);
+    const clearing = bound.find(([sql]) => String(sql).startsWith("UPDATE sessions SET state = ''"));
+    expect(status.keep_conversations_days).toBe(30);
+    expect(clearing?.[1]).toBe(now - status.keep_conversations_days * DAY_MS);
+  });
 });
