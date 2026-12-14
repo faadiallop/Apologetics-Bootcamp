@@ -490,7 +490,8 @@ const store = (() => {
 let token = store.getItem("invite-code") || store.getItem("owner-token") || "";
 let session = null, group = "";
 let trainingId = 0;
-let mode = "idle";
+const MODES = Object.freeze({ idle: "idle", thinking: "thinking", speaking: "speaking", listening: "listening", waiting: "waiting" });
+let mode = MODES.idle;
 let micOn = true;
 let whenMicOn = null;
 let pausedAnswer = null;
@@ -506,7 +507,7 @@ const still = matchMedia("(prefers-reduced-motion: reduce)");
 function draw(now) {
   const t = now / 1000;
   let want = [0.5, 0.5, 0.5, 0.5, 0.5];
-  if (!still.matches && mode === "speaking") {
+  if (!still.matches && mode === MODES.speaking) {
     // The browser doesn't let a page hear its own voice, but it does say when each word starts.
     const sinceWord = now - lastWord;
     const push = wordsReported ? wordPush * Math.exp(-sinceWord / 170) : 0.55 + 0.25 * Math.sin(t * 6);
@@ -515,7 +516,7 @@ function draw(now) {
       return Math.min(1, 0.2 + push * flutter * (1 - fromCentre[i] * 0.12));
     });
   }
-  if (!still.matches && mode === "listening") {
+  if (!still.matches && mode === MODES.listening) {
     micLevel *= 0.9;
     want = want.map((_, i) => Math.min(1, 0.25 + micLevel * 4 * (1 - fromCentre[i] * 0.15)));
   }
@@ -630,7 +631,7 @@ function speaker() {
     if (finished) return;
     if (next >= parts.length) return ended ? finish() : void (idle = true);
     idle = false;
-    if (!started) { started = true; setMode("speaking"); }
+    if (!started) { started = true; setMode(MODES.speaking); }
     const { text: part, member: his } = parts[next++];
     if (ended && next === parts.length) openAhead();
     const u = (current = new SpeechSynthesisUtterance(part));
@@ -691,7 +692,7 @@ function speaker() {
 }
 
 function say(text) {
-  setMode("speaking");
+  setMode(MODES.speaking);
   const voice = speaker();
   voice.add(text);
   voice.end();
@@ -757,12 +758,12 @@ function listen() {
     const fail = (error) => { if (!over) { stop(); reject(error); } };
     const paused = () => {
       stop();
-      setMode("waiting");
+      setMode(MODES.waiting);
       pausedAnswer = (words) => { whenMicOn = pausedAnswer = null; resolve(words); };
       whenMicOn = () => { pausedAnswer = null; listen().then(resolve, reject); };
     };
     if (!micOn) return paused();
-    setMode("listening");
+    setMode(MODES.listening);
     stopListening = (pause, words = null) => (pause ? paused() : done(words));
 
     onSpeech = () => { speaking = true; clearTimeout(wait); };
@@ -912,12 +913,12 @@ function listenStreamed() {
     const fail = (error) => { if (!over) { stop(); reject(error); } };
     const paused = () => {
       stop();
-      setMode("waiting");
+      setMode(MODES.waiting);
       pausedAnswer = (words) => { whenMicOn = pausedAnswer = null; resolve(words); };
       whenMicOn = () => { pausedAnswer = null; listenStreamed().then(resolve, reject); };
     };
     if (!micOn) { dropAhead(); return paused(); }
-    setMode("listening");
+    setMode(MODES.listening);
     stopListening = (pause, words = null) => (pause ? paused() : done(words));
     quiet = setTimeout(paused, QUIET_MS);
     const opened = takeAhead();
@@ -942,7 +943,7 @@ function listenStreamed() {
 function setMic(on) {
   micOn = on;
   if (on && streamAudio) streamAudio.resume().catch(() => {});
-  if (!on && mode === "listening" && stopListening) stopListening(true);
+  if (!on && mode === MODES.listening && stopListening) stopListening(true);
   if (on && whenMicOn) {
     const go = whenMicOn;
     whenMicOn = null;
@@ -1587,9 +1588,9 @@ function enterLive(g) {
 }
 
 function liveState() {
-  if (mode === "waiting") return live.inRound ? "muted" : "muted-no-round";
-  if (mode === "listening") return live.inRound ? "turn" : "turn-no-round";
-  if (mode === "speaking") {
+  if (mode === MODES.waiting) return live.inRound ? "muted" : "muted-no-round";
+  if (mode === MODES.listening) return live.inRound ? "turn" : "turn-no-round";
+  if (mode === MODES.speaking) {
     if (live.floor === "member") return "member";
     if (live.inRound) return "timeout";
     return live.roundEnded ? "coaching" : "lesson";
@@ -1602,7 +1603,7 @@ function renderLive() {
   const st = liveState();
   const name = live.member || "The member";
   $("live").dataset.state = st;
-  $("live").classList.toggle("speaking", mode === "speaking");
+  $("live").classList.toggle("speaking", mode === MODES.speaking);
   $("live-eyebrow").textContent = st === "timeout" ? "Time out" : st === "coaching" || (live.roundEnded && !live.inRound) ? "After the round" : live.inRound ? "Live" : "Lesson";
   $("live-title").textContent = live.drill ? drillName(live.drill) : NAME[live.group] || "";
   const f = fieldsOf(live.group);
@@ -1669,9 +1670,9 @@ onVoice = (his) => {
 
 function setMode(next) {
   mode = next;
-  if (next === "idle" && wakeLock) { wakeLock.release().catch(() => {}); wakeLock = null; }
-  if (next === "idle") { whenMicOn = null; pausedAnswer = null; micOn = true; dropAhead(); closeStreamMic(); }
-  if (next !== "speaking") live.floor = null;
+  if (mode === MODES.idle && wakeLock) { wakeLock.release().catch(() => {}); wakeLock = null; }
+  if (mode === MODES.idle) { whenMicOn = null; pausedAnswer = null; micOn = true; dropAhead(); closeStreamMic(); }
+  if (mode !== MODES.speaking) live.floor = null;
   renderLive();
 }
 
@@ -1683,22 +1684,22 @@ function showLow(fraction) {
 }
 
 function timeOut() {
-  if (mode === "speaking") { forced = "Time out."; if (stopSpeaking) stopSpeaking(); }
-  else if (mode === "listening" && stopListening) stopListening(false, "Time out.");
-  else if (mode === "waiting" && pausedAnswer) pausedAnswer("Time out.");
+  if (mode === MODES.speaking) { forced = "Time out."; if (stopSpeaking) stopSpeaking(); }
+  else if (mode === MODES.listening && stopListening) stopListening(false, "Time out.");
+  else if (mode === MODES.waiting && pausedAnswer) pausedAnswer("Time out.");
 }
 function sayAgain() {
-  if (!live.lastReply && mode !== "speaking") return;
-  if (mode === "speaking") { againAsked = true; if (stopSpeaking) stopSpeaking(); }
-  else if (mode === "listening" && stopListening) stopListening(false, AGAIN);
-  else if (mode === "waiting" && pausedAnswer) pausedAnswer(AGAIN);
+  if (!live.lastReply && mode !== MODES.speaking) return;
+  if (mode === MODES.speaking) { againAsked = true; if (stopSpeaking) stopSpeaking(); }
+  else if (mode === MODES.listening && stopListening) stopListening(false, AGAIN);
+  else if (mode === MODES.waiting && pausedAnswer) pausedAnswer(AGAIN);
 }
 $("centre").addEventListener("click", () => {
   if ($("centre").getAttribute("aria-disabled") === "true") return;
   (live.centre === "timeout" ? timeOut : sayAgain)();
 });
 $("mute").addEventListener("click", () => { setMic(!micOn); renderLive(); });
-$("back-to-member").addEventListener("click", () => { if (mode === "speaking" && stopSpeaking) stopSpeaking(); });
+$("back-to-member").addEventListener("click", () => { if (mode === MODES.speaking && stopSpeaking) stopSpeaking(); });
 $("end").addEventListener("click", () => {
   const coached = live.coached || liveState() === "coaching";
   finish("ended", undefined, { coached });
@@ -1752,7 +1753,7 @@ $("panel-sheet").addEventListener("touchstart", (e) => { swipeFrom = $("panel-sh
 $("panel-sheet").addEventListener("touchend", (e) => { if (swipeFrom !== null && e.changedTouches[0].clientY - swipeFrom > 80) closePanel(); swipeFrom = null; });
 
 async function send(text, resume = null) {
-  setMode("thinking");
+  setMode(MODES.thinking);
   let res;
   try {
     res = await fetch("/api/turn", {
@@ -1786,7 +1787,7 @@ async function send(text, resume = null) {
 async function hear(res) {
   const voice = speaker();
   let end = null, over = false, whole = "";
-  voice.done.then(() => { if (!over && mode === "speaking") setMode("thinking"); });
+  voice.done.then(() => { if (!over && mode === MODES.speaking) setMode(MODES.thinking); });
   try {
     const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
     for (let text = ""; ; ) {
@@ -1887,7 +1888,7 @@ async function begin(g, opts = {}) {
   ui.why = null;
   enterLive(g);
   keepScreenOn();
-  setMode("thinking");
+  setMode(MODES.thinking);
   if (kept && !(await stands)) { dropSession(g); kept = null; }
   if (mine !== trainingId) return;
   session = kept ? kept.id : null;
@@ -1903,7 +1904,7 @@ function finish(reason, said, opts = {}) {
   if (stopSpeaking) stopSpeaking();
   if (stopListening) stopListening();
   closePanel(true);
-  setMode("idle");
+  setMode(MODES.idle);
   training = false;
   if (reason === "ended" && opts.coached) return awaitScores(g);
   ui.why = whyFor(reason, said);
@@ -1942,7 +1943,7 @@ function askForToken(reason) {
   store.removeItem("invite-code");
   store.removeItem(SESSIONS);
   token = "";
-  setMode("idle");
+  setMode(MODES.idle);
   showView("signin-view");
   $("token").value = "";
   $("token").removeAttribute("aria-invalid");
@@ -1957,7 +1958,7 @@ async function keepScreenOn() {
   if (!("wakeLock" in navigator) || document.hidden || (wakeLock && !wakeLock.released)) return;
   try { wakeLock = await navigator.wakeLock.request("screen"); } catch { }
 }
-document.addEventListener("visibilitychange", () => { if (mode !== "idle") keepScreenOn(); });
+document.addEventListener("visibilitychange", () => { if (mode !== MODES.idle) keepScreenOn(); });
 
 document.addEventListener("click", (e) => {
   const el = e.target.closest("[data-act]");
