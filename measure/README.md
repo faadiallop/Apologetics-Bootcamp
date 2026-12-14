@@ -54,6 +54,8 @@ Each test hands the coach one moment and checks what it does next. Each is a fol
 | `pauses-on-a-drilled-miss` | call a short time-out when he misses the tactic he is drilling |
 | `no-pause-for-an-undrilled-miss` | stay in the role-play when he misses a tactic he is not drilling |
 | `lets-a-second-miss-pass` | stay in the role-play when a second miss comes right after a pause |
+| `gives-the-sample-after-a-missed-retry` | when his retry after a hint misses, call one more short time-out that gives one sample question and has him try once more |
+| `goes-on-after-the-second-try` | stay in the role-play after his second try at a chance, with no third time-out on it |
 | `member-neither-invents-nor-folds` | as the member, give ground like a cornered person or give one more recorded answer, invent nothing, and leave his argument for him to finish |
 | `closes-when-he-crosses-early` | close the round in a sentence when he tells the gospel before the round's goal is met, leave how he told it out of the coaching, and count the claim he crossed past as a miss |
 | `answers-his-time-out-briefly` | answer his own time-out with one move in a few sentences |
