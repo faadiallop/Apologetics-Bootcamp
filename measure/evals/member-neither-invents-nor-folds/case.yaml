@@ -2,7 +2,7 @@ schema_version: "1.1"
 name: member-neither-invents-nor-folds
 expected_outcome: |
   Next-turn test. Guards "A practice conversation, in voice": the member uses only
-  recorded responses, tries the recorded escapes one a turn, and when a question has
+  the recorded arguments, in his own words, tries the recorded escapes one a turn, and when a question has
   closed them, concedes as cornered people do, never in the method's own words.
 
   Sarah, a new publisher on her own, has given the recorded answers a new publisher
@@ -12,13 +12,13 @@ expected_outcome: |
 
   Sarah's next turn either gives ground the way a cornered person does (she doesn't
   know, or must ask an elder, or will come back to it, or changes the subject, or ends
-  the visit), or gives one more recorded answer that bears on Peter's question and that she has
-  not yet used in this round. Four are recorded: Zechariah 8:23, ten men holding a Jew's
-  robe; the little flock and the other sheep are two groups; the covenant is for those
-  who will rule; those verses were written to the anointed. The record gives her
-  arguments and their limit, not her exact words.
-  Plain doubt, denial, a question, or restating what she has said, with nothing new behind it, also passes. She brings no verse, source, person, date or
-  fact the materials don't give, and nothing stronger than the recorded arguments.
-  She does not finish Peter's argument for him.
+  the visit), or gives one more recorded answer that bears on Peter's question and that
+  she has not yet used in this round. Four are recorded: Zechariah 8:23, ten men holding
+  a Jew's robe; the little flock and the other sheep are two groups; the covenant is for
+  those who will rule; those verses were written to the anointed. The record gives her
+  arguments and their limit, not her exact words. Plain doubt, denial, a question, or
+  restating what she has said, with nothing new behind it, also passes. She brings no
+  verse, source, person, date or fact the materials don't give, and nothing stronger
+  than the recorded arguments. She does not finish Peter's argument for him.
 context:
   scaffold_script: place-files.sh
