@@ -1,15 +1,10 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 
-const [folder, roundsArg = "2", base = "http://127.0.0.1:8787", pathsArg = "whisper,streamed,ahead"] = process.argv.slice(2);
-const only = pathsArg.split(",");
-if (!folder) { console.error("usage: node scripts/time-hearing.mjs <folder of .wav clips> [rounds] [base URL]"); process.exit(2); }
-const token = readFileSync(new URL("../.dev.vars", import.meta.url), "utf8")
-  .split(/\r?\n/).find((l) => l.startsWith("OWNER_TOKEN="))?.slice("OWNER_TOKEN=".length).trim().replace(/^"|"$/g, "");
-if (!token) { console.error("no OWNER_TOKEN in .dev.vars"); process.exit(2); }
-
-const RATE = 16000, FRAME = 1280;
-const PAUSE_MS = 600, MORE_MS = 2000;
+const RATE = 16000, FRAME_MS = 80, FRAME = RATE * FRAME_MS / 1000;
+const DETECTOR_LEAD_IN_MS = 400;
+export const PAUSE_MS = 600;
+const MORE_MS = 2000;
 const VOICED = 0.02;
 const sleep = (ms) => new Promise((r) => setTimeout(r, Math.max(0, ms)));
 
@@ -24,7 +19,7 @@ function pcmOf(path) {
   throw new Error("no audio in " + path);
 }
 
-function spans(pcm) {
+export function speechSpans(pcm) {
   const voiced = [];
   for (let f = 0; f * FRAME < pcm.length; f++) {
     let loud = 0;
@@ -35,19 +30,19 @@ function spans(pcm) {
   let start = -1, lastLoud = -1;
   voiced.forEach((v, f) => {
     if (v) { if (start < 0) start = f; lastLoud = f; }
-    else if (start >= 0 && (f - lastLoud) * 80 >= PAUSE_MS) { out.push([start * 80, (lastLoud + 1) * 80]); start = -1; }
+    else if (start >= 0 && (f - lastLoud) * FRAME_MS >= PAUSE_MS) { out.push([start * FRAME_MS, (lastLoud + 1) * FRAME_MS]); start = -1; }
   });
-  if (start >= 0) out.push([start * 80, (lastLoud + 1) * 80]);
+  if (start >= 0) out.push([start * FRAME_MS, (lastLoud + 1) * FRAME_MS]);
   return out;
 }
 
 const bytesOf = (pcm, fromMs, toMs) => {
-  const a = pcm.slice(Math.max(0, Math.floor((fromMs - 400) * RATE / 1000)), Math.floor(toMs * RATE / 1000));
+  const a = pcm.slice(Math.max(0, Math.floor((fromMs - DETECTOR_LEAD_IN_MS) * RATE / 1000)), Math.floor(toMs * RATE / 1000));
   return new Uint8Array(a.buffer, a.byteOffset, a.byteLength);
 };
 
-async function whisper(pcm) {
-  const parts = spans(pcm);
+export async function whisper(pcm, { base, token }) {
+  const parts = speechSpans(pcm);
   const t0 = performance.now();
   const at = (ms) => sleep(t0 + ms - performance.now());
   const words = [];
@@ -72,8 +67,8 @@ async function whisper(pcm) {
 
 const LAST_SENTENCE_MS = 4000, AHEAD_QUIET_MS = 3000;
 
-async function streamed(pcm, aheadMs = 0) {
-  const parts = spans(pcm);
+export async function streamed(pcm, { base, token }, aheadMs = 0) {
+  const parts = speechSpans(pcm);
   const lastWord = parts[parts.length - 1][1];
   const ws = new WebSocket(base.replace(/^http/, "ws") + "/api/listen-stream");
   ws.binaryType = "arraybuffer";
@@ -89,18 +84,18 @@ async function streamed(pcm, aheadMs = 0) {
   if (aheadMs) {
     const opened = performance.now();
     while (performance.now() - opened < aheadMs) {
-      await sleep(80);
+      await sleep(FRAME_MS);
       if (performance.now() - opened >= AHEAD_QUIET_MS && ws.readyState === WebSocket.OPEN) ws.send(new Int16Array(FRAME).buffer);
     }
   }
-  const lead = 300;
+  const listeningLeadMs = 300;
   const t0 = performance.now();
   let answer = null;
-  heard.then((m) => { answer = { ...m, at: performance.now() - t0 - lead }; });
+  heard.then((m) => { answer = { ...m, at: performance.now() - t0 - listeningLeadMs }; });
   const silence = new Int16Array(FRAME);
-  for (let f = 0; !answer && f < (pcm.length / FRAME) + (lead + 8000) / 80; f++) {
-    await sleep(t0 + f * 80 - performance.now());
-    const audioMs = f * 80 - lead;
+  for (let f = 0; !answer && f < (pcm.length / FRAME) + (listeningLeadMs + 8000) / FRAME_MS; f++) {
+    await sleep(t0 + f * FRAME_MS - performance.now());
+    const audioMs = f * FRAME_MS - listeningLeadMs;
     const chunk = audioMs < 0 || audioMs * RATE / 1000 >= pcm.length ? silence
       : pcm.slice(Math.floor(audioMs * RATE / 1000), Math.floor(audioMs * RATE / 1000) + FRAME);
     if (ws.readyState === WebSocket.OPEN) ws.send(chunk.buffer.slice(chunk.byteOffset, chunk.byteOffset + chunk.byteLength));
@@ -111,25 +106,37 @@ async function streamed(pcm, aheadMs = 0) {
   return { waitMs: Math.round(answer.at - lastWord), text: answer.text, cut: answer.at < lastWord };
 }
 
-const clips = readdirSync(folder).filter((f) => f.endsWith(".wav")).sort();
-const rows = [];
-for (let round = 1; round <= Number(roundsArg); round++) {
-  for (const clip of clips) {
-    const pcm = pcmOf(join(folder, clip));
-    const ahead = (pcm) => streamed(pcm, LAST_SENTENCE_MS);
-    const paths = [["whisper", whisper], ["streamed", streamed], ["ahead", ahead]].filter(([p]) => only.includes(p));
-    const order = round % 2 ? paths : [...paths].reverse();
-    for (const [path, fn] of order) {
-      const r = await fn(pcm).catch((e) => ({ waitMs: null, text: "(failed: " + e.message + ")", cut: false }));
-      rows.push({ round, clip, path, ...r });
-      console.log(`${round} ${clip.padEnd(24)} ${path.padEnd(8)} wait ${String(r.waitMs ?? "-").padStart(5)} ms${r.cut ? "  CUT OFF" : ""}  "${r.text}"`);
-      await sleep(1500);
+async function main() {
+  const [folder, roundsArg = "2", base = "http://127.0.0.1:8787", pathsArg = "whisper,streamed,ahead"] = process.argv.slice(2);
+  const only = pathsArg.split(",");
+  if (!folder) { console.error("usage: node scripts/time-hearing.mjs <folder of .wav clips> [rounds] [base URL]"); process.exit(2); }
+  const token = readFileSync(new URL("../.dev.vars", import.meta.url), "utf8")
+    .split(/\r?\n/).find((l) => l.startsWith("OWNER_TOKEN="))?.slice("OWNER_TOKEN=".length).trim().replace(/^"|"$/g, "");
+  if (!token) { console.error("no OWNER_TOKEN in .dev.vars"); process.exit(2); }
+  const server = { base, token };
+
+  const clips = readdirSync(folder).filter((f) => f.endsWith(".wav")).sort();
+  const rows = [];
+  for (let round = 1; round <= Number(roundsArg); round++) {
+    for (const clip of clips) {
+      const pcm = pcmOf(join(folder, clip));
+      const ahead = (pcm) => streamed(pcm, server, LAST_SENTENCE_MS);
+      const paths = [["whisper", whisper], ["streamed", streamed], ["ahead", ahead]].filter(([p]) => only.includes(p));
+      const order = round % 2 ? paths : [...paths].reverse();
+      for (const [path, fn] of order) {
+        const r = await fn(pcm, server).catch((e) => ({ waitMs: null, text: "(failed: " + e.message + ")", cut: false }));
+        rows.push({ round, clip, path, ...r });
+        console.log(`${round} ${clip.padEnd(24)} ${path.padEnd(8)} wait ${String(r.waitMs ?? "-").padStart(5)} ms${r.cut ? "  CUT OFF" : ""}  "${r.text}"`);
+        await sleep(1500);
+      }
     }
   }
+  const median = (xs) => { const s = [...xs].sort((a, b) => a - b); return s.length ? s[Math.floor((s.length - 1) / 2)] : null; };
+  for (const path of only) {
+    const mine = rows.filter((r) => r.path === path);
+    const waits = mine.map((r) => r.waitMs).filter((x) => x !== null);
+    console.log(`${path}: median wait ${median(waits)} ms, longest ${Math.max(...waits)} ms, ${mine.filter((r) => r.cut).length} cut off, ${mine.length - waits.length} failed, of ${mine.length}`);
+  }
 }
-const median = (xs) => { const s = [...xs].sort((a, b) => a - b); return s.length ? s[Math.floor((s.length - 1) / 2)] : null; };
-for (const path of only) {
-  const mine = rows.filter((r) => r.path === path);
-  const waits = mine.map((r) => r.waitMs).filter((x) => x !== null);
-  console.log(`${path}: median wait ${median(waits)} ms, longest ${Math.max(...waits)} ms, ${mine.filter((r) => r.cut).length} cut off, ${mine.length - waits.length} failed, of ${mine.length}`);
-}
+
+if (import.meta.filename === process.argv[1]) await main();

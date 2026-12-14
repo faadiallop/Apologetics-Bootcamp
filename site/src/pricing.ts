@@ -6,6 +6,10 @@ export interface Price {
   cacheWriteHour: number;
 }
 
+export const USAGE_ROLES = ["coach", "listen"] as const;
+export type UsageRole = (typeof USAGE_ROLES)[number];
+export const LEGACY_USAGE_ROLES = ["router", "member"] as const;
+
 export const COACH_MODEL = "claude-sonnet-5-5";
 
 const PRICES: Record<string, Price> = {
