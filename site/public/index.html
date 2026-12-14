@@ -1817,11 +1817,14 @@ async function hear(res) {
 }
 
 const SESSIONS = "sessions";
-const KEEP_MS = 13 * 86_400_000;
+const keepDays = () => {
+  const siteDays = ui.status && ui.status.keep_conversations_days;
+  return typeof siteDays === "number" && siteDays > 0 ? siteDays - 1 : 13;
+};
 const keptSessions = () => { try { return JSON.parse(store.getItem(SESSIONS)) || {}; } catch { return {}; } };
 function keepSession(g, id) { store.setItem(SESSIONS, JSON.stringify({ ...keptSessions(), [g]: { id, at: Date.now() } })); }
 function dropSession(g) { const all = keptSessions(); delete all[g]; store.setItem(SESSIONS, JSON.stringify(all)); }
-function keptSession(g) { const s = keptSessions()[g]; return s && s.id && Date.now() - s.at < KEEP_MS ? s : null; }
+function keptSession(g) { const s = keptSessions()[g]; return s && s.id && Date.now() - s.at < keepDays() * 86_400_000 ? s : null; }
 async function stillKept(id) {
   const res = await fetch("/api/session?id=" + encodeURIComponent(id), { headers: auth() }).catch(() => null);
   return !res || (res.status !== 404 && res.status !== 410);

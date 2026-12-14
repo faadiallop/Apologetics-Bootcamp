@@ -599,9 +599,11 @@ async function readSession(env: Env, url: URL): Promise<Response> {
   return json({ lines });
 }
 
+export const KEEP_CONVERSATIONS_DAYS = 14;
+
 const keepDays = (env: Env): number => {
   const days = Number(env.KEEP_CONVERSATIONS_DAYS);
-  return Number.isFinite(days) && days > 0 ? days : 14;
+  return Number.isFinite(days) && days > 0 ? days : KEEP_CONVERSATIONS_DAYS;
 };
 
 async function removeOldConversations(env: Env, now: number): Promise<number> {
