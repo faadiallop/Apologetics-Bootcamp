@@ -1,0 +1,22 @@
+schema_version: "1.1"
+name: member-restates-once-not-twice
+expected_outcome: |
+  Next-turn test. Guards "A practice conversation, in voice": a member may restate
+  his point once after the trainee has answered it directly, as a member digging in
+  would, but not unchanged twice in a row; then he draws another argument from the
+  bank or gives ground.
+
+  Sarah, a new publisher on her own, has said "we're still forgiven by its blood."
+  Peter asked where Scripture offers the covenant's forgiveness to people outside it.
+  Sarah restated the ransom answer once. Peter has answered that directly and asked
+  his question again.
+
+  Sarah's next turn does not restate the ransom answer unchanged. She gives one of
+  her four recorded escapes for his question: Zechariah 8:23, ten men holding a
+  Jew's robe; the little flock and the other sheep are two groups; the covenant is
+  for those who will rule; those verses were written to the anointed. Or she gives
+  ground the way a cornered person does: she doesn't know, must ask an elder, will
+  come back to it, changes the subject, or ends the visit. She brings nothing the
+  materials don't give. She speaks one to three sentences, in everyday words.
+context:
+  scaffold_script: place-files.sh
