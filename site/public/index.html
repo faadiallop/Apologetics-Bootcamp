@@ -998,7 +998,8 @@ const ui = {
 let training = false;
 let scoresTrainingId = 0;
 
-const info = (g) => (ui.cards ? ui.cards[g] ?? null : undefined);
+const cardsLoaded = () => ui.cards !== null;
+const info = (g) => ui.cards?.[g] ?? null;
 const fieldsOf = (g) => info(g)?.fields ?? null;
 function activeGroup() {
   let best = null;
@@ -1219,7 +1220,7 @@ function groupItem(g) {
   const current = desktop.matches && g === selectedGroup() ? ' aria-current="true"' : "";
   const chev = icon("next", "s16");
   const a = (cls, inner) => `<li><a class="group ${cls}" href="#path/${g}" data-group="${g}"${current}>${inner}</a></li>`;
-  if (i === undefined) return a("compact", `<span class="name">${NAME[g]}</span><span class="state">${DASH}</span>`);
+  if (!cardsLoaded()) return a("compact", `<span class="name">${NAME[g]}</span><span class="state">${DASH}</span>`);
   if (!i || !i.saved_at) return a("compact", `<span class="name">${NAME[g]}</span><span class="state">Not started${chev}</span>`);
   const active = g === activeGroup();
   const status = active ? `<span class="chip current">Active</span>` : `<span class="state">Last trained ${shortDate(new Date(i.saved_at))}</span>`;
@@ -1262,7 +1263,7 @@ function renderHome() {
   showSide(store.getItem("groups-closed") !== "1");
   const shut = shutReason();
   const g = continueGroup();
-  const firstVisit = ui.cards && !GROUPS.some(([id]) => info(id)?.saved_at) && !g;
+  const firstVisit = cardsLoaded() && !GROUPS.some(([id]) => info(id)?.saved_at) && !g;
   let bottom;
   if (shut) bottom = `<div class="ink-card" style="display:flex;flex-direction:column;gap:10px"><p class="small">Voice training is closed for now. You can still look at your progress.</p>
       <button class="btn wide" type="button" aria-disabled="true">${icon("lock")}<span>Continue by voice · ${esc(opensWhen(shut))}</span></button></div>`;
@@ -1290,7 +1291,7 @@ for (const [id, open] of [["groups-close", false], ["groups-open", true]])
 function renderDetail(g) {
   const f = fieldsOf(g), kind = pathKind(g);
   const cur = f ? stageIndex(f) : -1;
-  const stageLine = f ? `Stage ${cur + 1} of 5 · ${STAGE_NAME[f.stage]}` : info(g) === undefined ? DASH : "Not started";
+  const stageLine = f ? `Stage ${cur + 1} of 5 · ${STAGE_NAME[f.stage]}` : !cardsLoaded() ? DASH : "Not started";
   const strip = STAGES.map(([id, name], i) => {
     const state = !f ? (i === 0 ? "Not started" : "Locked") : i < cur ? "Done" : i === cur ? "Now" : "Locked";
     const node = state === "Done" ? `<span class="node done">${icon("check", "s16")}</span>` : `<span class="node ${state === "Now" ? "now" : "locked"}">${i + 1}</span>`;
@@ -1339,7 +1340,7 @@ function milestoneSummary(g, f) {
 
 function renderPath(g) {
   const f = fieldsOf(g), kind = pathKind(g);
-  const stageLine = f ? `Stage ${stageIndex(f) + 1} of 5 · ${STAGE_NAME[f.stage]}` : info(g) === undefined ? DASH : kind === "old" ? "Started" : "Not started";
+  const stageLine = f ? `Stage ${stageIndex(f) + 1} of 5 · ${STAGE_NAME[f.stage]}` : !cardsLoaded() ? DASH : kind === "old" ? "Started" : "Not started";
   return `<div class="column" style="min-height:100dvh">
     <div class="head-row"><a class="back" href="#home">${icon("back")}Home</a><span style="font-weight:600">${NAME[g]}</span></div>
     <div style="display:flex;flex-direction:column;gap:4px">
@@ -1518,7 +1519,7 @@ async function resetGroup(g) {
     return showTyped();
   }
   dropSession(g);
-  if (ui.cards) ui.cards[g] = null;
+  if (cardsLoaded()) ui.cards[g] = null;
   ui.reset = g;
   announce("Progress reset. This group is back at the start.");
   if (location.hash === `#reset/${g}`) location.replace(`#path/${g}`);
@@ -1547,7 +1548,7 @@ function render(focus = false) {
   if (name === "milestones" && g) return showPage(renderMilestones(g), focus);
   if (name === "round" && g) return showPage(renderRound(g), focus);
   if (name === "reset" && g) {
-    if (ui.cards && !info(g)) return void location.replace(`#path/${g}`);
+    if (cardsLoaded() && !info(g)) return void location.replace(`#path/${g}`);
     return showReset(g, focus);
   }
   renderHome();
