@@ -59,13 +59,10 @@ import coverage  # noqa: E402
 
 MODELS = {"sonnet": "claude-sonnet-5-5", "opus": "claude-opus-5-5", "haiku": "claude-haiku-5-5"}
 GRADER = "claude-opus-5-5"
-PRICES = {
-    "claude-sonnet-5-5": {"input": 2.0, "output": 10.0, "cache_read": 0.10, "cache_write": 2.5},
-    "claude-opus-5-5": {"input": 4.0, "output": 20.0, "cache_read": 0.20, "cache_write": 5.0},
-    "claude-haiku-5-5": {"input": 0.10, "output": 0.50, "cache_read": 0.01, "cache_write": 0.125},
-}
+with open(os.path.join(HERE, "prices.json"), encoding="utf-8") as prices_file:
+    PRICES = json.load(prices_file)["models"]
 BATCH = 0.5
-CHARS_PER_TOKEN = 3.0
+ESTIMATE_CHARS_PER_TOKEN_LOW = 3.0
 COACH_MAX_TOKENS = 6000
 GRADER_MAX_TOKENS = 3000
 COACH_EFFORT = "low"
@@ -73,7 +70,7 @@ EFFORTS = ("low", "medium", "high", "xhigh", "max")
 THINKING = ("between_tools",)
 GRADER_EFFORT = "high"
 
-CLAUDE_CODE_RUN_USD = 6.0
+CLAUDE_CODE_RUN_ESTIMATE_USD = 6.0
 
 HARNESS = (
     "This is a test, and you have no tools. The files the trainee names are given below, in full. "
@@ -231,7 +228,7 @@ def most_cost(requests):
     total = 0.0
     for r in requests:
         price = PRICES[r["params"]["model"]]
-        tokens_in = request_chars(r) / CHARS_PER_TOKEN
+        tokens_in = request_chars(r) / ESTIMATE_CHARS_PER_TOKEN_LOW
         total += (tokens_in * price["cache_write"] + r["params"]["max_tokens"] * price["output"]) / 1e6
     return total * BATCH
 
@@ -269,7 +266,7 @@ def send_batch(requests, label):
 def run(rev, plan, cap, dry_run, label):
     """plan: [(test, coach model)]. Returns [{test, coach, reply, log_after, verdicts, cost}]."""
     coach_reqs = [coach_request(f"c{i}", t, rev, m) for i, (t, m) in enumerate(plan)]
-    grade_most = sum(most_cost([grader_request("g", t, rev, "x" * int(COACH_MAX_TOKENS * CHARS_PER_TOKEN), None)])
+    grade_most = sum(most_cost([grader_request("g", t, rev, "x" * int(COACH_MAX_TOKENS * ESTIMATE_CHARS_PER_TOKEN_LOW), None)])
                      for t, _ in plan)
     most = most_cost(coach_reqs) + grade_most
     print(f"{label}: {len(plan)} runs; at most ${most:.2f} (the cap is ${cap:.2f})")
@@ -343,7 +340,7 @@ def recorded_costs(path):
 def estimate_claude_code(plan, cap, costs, label):
     """Print what the plan should cost through Claude Code, from recorded costs, and where the cap
     falls. A run costs the mean of that test with that coach; failing that, the most of that test
-    with another coach; failing that, CLAUDE_CODE_RUN_USD."""
+    with another coach; failing that, CLAUDE_CODE_RUN_ESTIMATE_USD."""
     by_test = {}
     for (test, _), cost in costs.items():
         by_test.setdefault(test, []).append(cost)
@@ -353,13 +350,13 @@ def estimate_claude_code(plan, cap, costs, label):
         if cost is None and test in by_test:
             cost = max(by_test[test])
         if cost is None:
-            cost, guessed = CLAUDE_CODE_RUN_USD, guessed + 1
+            cost, guessed = CLAUDE_CODE_RUN_ESTIMATE_USD, guessed + 1
         total += cost
         if total > cap and test not in past:
             past.append(test)
     print(f"{label}: {len(plan)} runs through Claude Code; about ${total:.2f} (the cap is ${cap:.2f})")
     if guessed:
-        print(f"  {guessed} of them have no recorded cost and are counted at ${CLAUDE_CODE_RUN_USD:.2f} each")
+        print(f"  {guessed} of them have no recorded cost and are counted at ${CLAUDE_CODE_RUN_ESTIMATE_USD:.2f} each")
     if past:
         print(f"  past the cap, so not all their runs would be done: {', '.join(past)}")
 
