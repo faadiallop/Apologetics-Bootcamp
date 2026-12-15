@@ -1172,7 +1172,8 @@ function tacticInHand(f, all) {
 function methodRows(g, f) {
   const order = tacticsFor(g);
   const all = order.map((id) => tacticOf(f, id) || { id, status: "not_taught" });
-  const cleared = all.filter((t) => t.status === "cleared");
+  // Latest cleared first, as in the progress panel, so Gather sits at the bottom.
+  const cleared = all.filter((t) => t.status === "cleared").reverse();
   const row = (t) => {
     const s = tacticStatus(t);
     const cls = t.status === "hard" ? "row hard" : "row";
