@@ -1,3 +1,5 @@
+import { KEY_TERMS } from "./stream";
+
 const CHANNELS_MONO = 1;
 export const HEAR_MODEL = "@cf/openai/whisper-large-v3-turbo";
 export const TURN_MODEL = "@cf/pipecat-ai/smart-turn-v2";
@@ -7,12 +9,7 @@ export const SHORTEST_BYTES = BYTES_PER_SECOND / 5;
 export const LONGEST_BYTES = BYTES_PER_SECOND * 120;
 const TURN_SECONDS = 8;
 
-export const WORDS =
-  "Injil, Tawrat, Zabur, Qur'an, surah, hadith, Tawhid, shirk, Isa, Allah, Muhammad, " +
-  "Jehovah's Witnesses, Watchtower, New World Translation, Kingdom Hall, Michael the archangel, " +
-  "Tanakh, Torah, Mashiach, Yeshua, Isaiah 53, Septuagint, " +
-  "icon, veneration, Theotokos, Nicaea, iconoclast, " +
-  "John 1:1, Colossians 1:16, Deuteronomy 18:18.";
+export const WORDS = KEY_TERMS.join(", ") + ".";
 
 export interface SpeechModels {
   run(model: string, input: Record<string, unknown>, options?: { websocket?: boolean }): Promise<unknown>;

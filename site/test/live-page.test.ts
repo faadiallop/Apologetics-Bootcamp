@@ -72,13 +72,18 @@ const head = () => page.document.querySelector("#live-head")!.textContent;
 describe("1: who speaks is set before the screen shows the voice", () => {
   it("shows the member speaking as soon as his words are handed to the voice, before the browser says they began", async () => {
     const voiced = await training(
-      (r) => (r.path === "/api/turn" ? json({ session_id: "s1", reply: "Here's Ahmed. <member>Peace be with you, friend.</member>" }) : json({})),
+      (r) => (r.path === "/api/turn"
+        ? streamed([{ say: "You're at a mosque open day. Here's Ahmed. <member>Peace be with you, friend.</member>" }, { end: { status: 200, session_id: "s1", reply: "" } }])
+        : json({})),
       "whisper",
       "held",
     );
-    expect(voiced.map((u) => u.text)).toEqual(["Here's Ahmed."]);
-
+    expect(voiced.map((u) => u.text)).toEqual(["You're at a mosque open day."]);
     voiced[0].onend?.();
+    await page.settle();
+    expect(voiced.map((u) => u.text).at(-1)).toBe("Here's Ahmed.");
+
+    voiced[1].onend?.();
     await page.settle();
 
     expect(voiced.at(-1)!.text).toBe("Peace be with you, friend.");
