@@ -11,7 +11,7 @@ const fakeScript = join(root, "fake-claude.mjs");
 const scriptedOutput = join(root, "scripted-output.json");
 const calls = join(root, "calls.jsonl");
 
-type Line = Record<string, unknown> | { checkSpoken: true };
+type Line = Record<string, unknown> | { checkSpoken: true } | { waitMs: number };
 type Call = { args: string[]; stdin: string; spoken: boolean | null };
 
 writeFileSync(
@@ -29,7 +29,8 @@ for (const line of JSON.parse(readFileSync(${JSON.stringify(scriptedOutput)}, "u
       const res = await fetch(mcp.COACH_BRIDGE + "/spoken?run=" + encodeURIComponent(mcp.COACH_RUN));
       spoken = (await res.json()).spoken;
     }
-  } else process.stdout.write(JSON.stringify(line) + "\\n");
+  } else if (line.waitMs) await new Promise((r) => setTimeout(r, line.waitMs));
+  else process.stdout.write(JSON.stringify(line) + "\\n");
 }
 appendFileSync(${JSON.stringify(calls)}, JSON.stringify({ args, stdin, spoken }) + "\\n");
 `,
@@ -73,6 +74,7 @@ afterAll(() => {
 const init = (sessionId: string) => ({ type: "system", subtype: "init", session_id: sessionId });
 const delta = (text: string) => ({ type: "stream_event", event: { type: "content_block_delta", delta: { type: "text_delta", text } } });
 const assistant = (...content: unknown[]) => ({ type: "assistant", message: { content } });
+const event = (type: string, more: Record<string, unknown> = {}) => ({ type: "stream_event", event: { type, ...more } });
 const result = (sessionId: string) => ({ type: "result", session_id: sessionId, usage: { input_tokens: 1, output_tokens: 1 } });
 
 function sayOnly(sessionId: string, text: string): Line[] {
@@ -97,8 +99,8 @@ async function turn(session: string, messages: Message[], output: Line[]) {
     }),
   });
   const lines = (await res.text()).split("\n").filter(Boolean).map((l) => JSON.parse(l) as Record<string, any>);
-  const call = JSON.parse(readFileSync(calls, "utf8").trim()) as Call;
-  return { lines, call };
+  const ran = readFileSync(calls, "utf8").trim();
+  return { lines, call: (ran ? JSON.parse(ran) : null) as Call };
 }
 
 describe("the local coach bridge (local/coach-bridge.mjs)", () => {
@@ -136,26 +138,93 @@ describe("the local coach bridge (local/coach-bridge.mjs)", () => {
     expect(call.stdin).toContain("It says the disciple wrote these things.");
   }, 20000);
 
-  it("C3: passes on nothing more from a run once the coach calls a tool after speaking, and reports that he has spoken", async () => {
-    const tool = { type: "tool_use", id: "tool-1", name: "mcp__coach__save_card", input: { card: "A card." } };
-    const { lines, call } = await turn("site-session-c3", [{ role: "user", content: "Save a card for me." }], [
-      init("claude-session-c3"),
-      delta("Here is your card."),
-      { checkSpoken: true },
-      assistant({ type: "text", text: "Here is your card." }, tool),
-      delta("AFTER THE TOOL"),
-      assistant({ type: "text", text: "AFTER THE TOOL" }),
-      result("claude-session-c3"),
-    ]);
+  // Claude Code gives a message as it comes: his words, then one "assistant" line for each block,
+  // then what the message used, then its end. The tools' results and his next message follow.
+  const wordsThenTwoTools = (sessionId: string, after: Line[]): Line[] => [
+    init(sessionId),
+    event("message_start", { message: { usage: { input_tokens: 2, cache_creation: { ephemeral_1h_input_tokens: 7 } } } }),
+    delta("Here is your card."),
+    { checkSpoken: true },
+    assistant({ type: "text", text: "Here is your card." }),
+    assistant({ type: "tool_use", id: "tool-1", name: "mcp__coach__end_round", input: { how: "goal met" } }),
+    assistant({ type: "tool_use", id: "tool-2", name: "mcp__coach__save_card", input: { card: "A card." } }),
+    event("message_delta", { usage: { input_tokens: 2, output_tokens: 30, cache_read_input_tokens: 100, cache_creation_input_tokens: 7 } }),
+    event("message_stop"),
+    { type: "user", message: { content: [{ type: "tool_result", tool_use_id: "tool-1" }, { type: "tool_result", tool_use_id: "tool-2" }] } },
+    ...after,
+  ];
+
+  it("C3: passes on every tool call of the message in which the coach calls a tool after speaking, and reports that he has spoken", async () => {
+    const { lines, call } = await turn("site-session-c3", [{ role: "user", content: "Save a card for me." }], wordsThenTwoTools("claude-session-c3", []));
 
     expect(call.spoken).toBe(true);
-    expect(JSON.stringify(lines)).not.toContain("AFTER THE TOOL");
     expect(lines.map((l) => l.text).filter(Boolean).join("")).toBe("Here is your card.");
     const done = lines.find((l) => l.done)!.done;
     expect(done.stop_reason).toBe("tool_use");
     expect(done.content).toEqual([
       { type: "text", text: "Here is your card.", citations: null },
-      { type: "tool_use", id: "tool-1", name: "save_card", input: { card: "A card." } },
+      { type: "tool_use", id: "tool-1", name: "end_round", input: { how: "goal met" } },
+      { type: "tool_use", id: "tool-2", name: "save_card", input: { card: "A card." } },
     ]);
+  }, 20000);
+
+  it("C3: gives what that message used, though the run never reaches its total", async () => {
+    const { lines } = await turn("site-session-c3-usage", [{ role: "user", content: "Save a card for me." }], wordsThenTwoTools("claude-session-c3-usage", []));
+
+    expect(lines.find((l) => l.done)!.done.usage).toEqual({
+      input_tokens: 2,
+      output_tokens: 30,
+      cache_read_input_tokens: 100,
+      cache_creation_input_tokens: 7,
+      cache_creation: { ephemeral_1h_input_tokens: 7 },
+    });
+  }, 20000);
+
+  it("C3: stops Claude Code when the coach's next message starts, and passes on none of it", async () => {
+    const { lines, call } = await turn("site-session-c3-stop", [{ role: "user", content: "Save a card for me." }], wordsThenTwoTools("claude-session-c3-stop", [
+      event("message_start"),
+      { waitMs: 1500 },
+      delta("AFTER THE TOOLS"),
+      assistant({ type: "text", text: "AFTER THE TOOLS" }),
+      assistant({ type: "tool_use", id: "tool-3", name: "mcp__coach__start_round", input: { drill: "gather" } }),
+      event("message_stop"),
+      result("claude-session-c3-stop"),
+    ]));
+
+    expect(lines.find((l) => l.done)!.done.stop_reason).toBe("tool_use");
+    expect(JSON.stringify(lines)).not.toContain("AFTER THE TOOLS");
+    expect(JSON.stringify(lines)).not.toContain("tool-3");
+    expect(call).toBeNull();
+  }, 20000);
+
+  it("C3: resumes, on the next turn, the session of a run it stopped", async () => {
+    const said = [{ role: "user" as const, content: "Save a card for me." }];
+    await turn("site-session-c3-resume", said, wordsThenTwoTools("claude-session-c3-resume", [event("message_start"), { waitMs: 1500 }]));
+    const next = await turn(
+      "site-session-c3-resume",
+      [...said, { role: "assistant", content: "Here is your card." }, { role: "user", content: "Thank you." }],
+      sayOnly("claude-session-c3-resume-fork", "You're welcome."),
+    );
+
+    expect(next.call.args[next.call.args.indexOf("--resume") + 1]).toBe("claude-session-c3-resume");
+  }, 20000);
+
+  it("C3: goes on passing the coach's words when he calls a tool before speaking", async () => {
+    const { lines } = await turn("site-session-c3-before", [{ role: "user", content: "Begin." }], [
+      init("claude-session-c3-before"),
+      event("message_start"),
+      assistant({ type: "tool_use", id: "tool-1", name: "mcp__coach__save_card", input: { card: "A card." } }),
+      event("message_stop"),
+      event("message_start"),
+      delta("Now hear this."),
+      assistant({ type: "text", text: "Now hear this." }),
+      event("message_stop"),
+      result("claude-session-c3-before"),
+    ]);
+
+    expect(lines.map((l) => l.text).filter(Boolean).join("")).toBe("Now hear this.");
+    const done = lines.find((l) => l.done)!.done;
+    expect(done.stop_reason).toBe("end_turn");
+    expect(done.usage).toEqual({ input_tokens: 1, output_tokens: 1 });
   }, 20000);
 });
