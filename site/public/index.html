@@ -942,6 +942,7 @@ function listenStreamed() {
     const socket = opened ? opened.socket : streamSocket();
     ws = socket.ws;
     streaming = socket;
+    socket.send(JSON.stringify({ type: "asked" }));
     ws.onmessage = (e) => {
       let m = {};
       try { m = JSON.parse(e.data); } catch {}

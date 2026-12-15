@@ -12,6 +12,8 @@ export const KEY_TERMS: readonly string[] = [
 ];
 export const LONGEST_STREAM_MS = 3 * 60_000;
 const HELLO_MS = 10_000;
+// How long he may go on speaking past the limit before the stream is cut.
+const FINISH_MS = 30_000;
 const MOST_HELD = STREAM_RATE * 2 * 10;
 // Workers AI error 4006: the account's free neurons for the day are spent.
 export const usedUpToday = (said: string) => /\b4006\b|daily free allocation/.test(said);
@@ -46,6 +48,7 @@ export function relay(client: Socket, open: (hello: Hello) => Promise<Opened>, w
   let spent: ((ending: Ending) => Promise<void>) | null = null;
   let hello = false, over = false, bytes = 0;
   let decidedMs: number | null = null;
+  let inTurn = false, atLimit = false, asked = false;
   const held: ArrayBuffer[] = [];
   let heldBytes = 0;
   const say = (message: object) => { try { client.send(JSON.stringify(message)); } catch {} };
@@ -55,12 +58,19 @@ export function relay(client: Socket, open: (hello: Hello) => Promise<Opened>, w
     over = true;
     cancelHello();
     cancelLongest();
+    cancelFinish();
     try { upstream?.close(1000); } catch {}
     try { client.close(1000); } catch {}
     if (spent && bytes) void spent({ bytes, decidedMs });
   };
   const cancelHello = wait(HELLO_MS, () => { if (!hello) end(); });
-  const cancelLongest = wait(LONGEST_STREAM_MS, () => { say({ type: "quiet" }); end(); });
+  let cancelFinish = () => {};
+  const stopAtLimit = () => {
+    if (!inTurn) { say({ type: "quiet" }); return end(); }
+    atLimit = true;
+    cancelFinish = wait(FINISH_MS, () => { say({ type: "quiet" }); end(); });
+  };
+  let cancelLongest = wait(LONGEST_STREAM_MS, stopAtLimit);
 
   const pass = (audio: ArrayBuffer) => {
     if (!upstream) {
@@ -74,7 +84,15 @@ export function relay(client: Socket, open: (hello: Hello) => Promise<Opened>, w
   client.addEventListener("message", (event) => {
     if (over) return;
     if (typeof event.data !== "string") return pass(event.data as ArrayBuffer);
-    if (hello) return;
+    if (hello) {
+      // The page says when it first asks him to speak: the limit is counted from then.
+      if (!asked && !atLimit) {
+        let said: { type?: string } = {};
+        try { said = JSON.parse(event.data); } catch {}
+        if (said.type === "asked") { asked = true; cancelLongest(); cancelLongest = wait(LONGEST_STREAM_MS, stopAtLimit); }
+      }
+      return;
+    }
     hello = true;
     let given: Partial<Hello> = {};
     try { given = JSON.parse(event.data) as Partial<Hello>; } catch {}
@@ -103,6 +121,9 @@ export function relay(client: Socket, open: (hello: Hello) => Promise<Opened>, w
     if (over || typeof data !== "string") return;
     let m: { event?: string; transcript?: string; audio_window_end?: number; words?: { end?: number }[] } = {};
     try { m = JSON.parse(data); } catch { return; }
+    if (m.event === "StartOfTurn") inTurn = true;
+    if (m.event === "EndOfTurn") inTurn = false;
+    if (m.event === "EndOfTurn" && atLimit && !(m.transcript ?? "").trim()) { say({ type: "quiet" }); return end(); }
     if (m.event === "StartOfTurn") say({ type: "speech" });
     if (m.event === "EndOfTurn" && (m.transcript ?? "").trim()) {
       const lastWord = m.words?.length ? m.words[m.words.length - 1].end : undefined;
