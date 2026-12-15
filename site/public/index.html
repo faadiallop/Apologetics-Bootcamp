@@ -1176,10 +1176,11 @@ function methodRows(g, f) {
   const lesson = (f.lessons || []).find((l) => l.id === "argument");
   if (f.stage === "method" && (!lesson || lesson.passes_in_row < lesson.passes_needed))
     rows.push(`<div class="row"><span>${LESSON_NAME.argument}</span><span>${lessonState(g, f, "argument")}</span></div>`);
-  // As in the progress panel: the tactic being drilled first, then any other still being worked on, and the cleared ones last. Tactics not yet taught are left to the full list behind "All N tactics".
-  const inHand = (t) => f.stopped_in?.kind === "drill" && f.stopped_in.id === t.id;
+  // The tactics are drilled one at a time, in order, so the list shows the one in hand and then the cleared
+  // ones. Any other unfinished tactic, and those not yet taught, are left to the full list behind "All N tactics".
   const working = [...(hard ? [hard] : []), ...drilling];
-  [...working.filter(inHand), ...working.filter((t) => !inHand(t))].forEach((t) => rows.push(row(t)));
+  const inHand = working.find((t) => f.stopped_in?.kind === "drill" && f.stopped_in.id === t.id) || working[0];
+  if (inHand) rows.push(row(inHand));
   cleared.slice(0, 3).forEach((t) => rows.push(row(t)));
   if (cleared.length > 3) rows.push(`<div class="row"><span class="muted">${cleared.length - 3} more cleared</span><span></span></div>`);
   rows.push(`<div class="row"><a href="#tactics/${g}" style="display:flex;justify-content:space-between;width:100%;align-items:center">All ${order.length} tactics${icon("next", "s16")}</a></div>`);

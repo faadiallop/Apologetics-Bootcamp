@@ -21,4 +21,19 @@ describe("the path screen lists the tactic in hand first, as the progress panel 
     const names = [...page.document.querySelectorAll(".rows .row > span:first-child")].map((s) => s.textContent);
     expect(names).toEqual(["The rescues", "Gather", "Burden of proof", "Staying on topic"]);
   });
+
+  it("shows only the tactic in hand, leaving any other unfinished one to the full list", async () => {
+    const fields = {
+      v: 1, group: "islam", stage: "method", beginner: false, personas: [], milestones: {}, hard_tactics: ["burden_of_proof", "steamroller"],
+      lessons: [{ id: "argument", passes_in_row: 2, passes_needed: 2 }],
+      stopped_in: { kind: "drill", id: "burden_of_proof", progress: "part_way" },
+      tactics: [tactic("gather", "cleared"), tactic("burden_of_proof", "hard"), tactic("rescues", "drilling"), tactic("steamroller", "hard")],
+    };
+    page = await openPage(
+      (r) => (r.path === "/api/cards" ? json({ groups: { islam: { saved_at: "2026-12-15T10:00:00Z", fields } } }) : json({})),
+      { hash: "#path/islam", stored: { "invite-code": "invited" } },
+    );
+    const names = [...page.document.querySelectorAll(".rows .row > span:first-child")].map((s) => s.textContent);
+    expect(names).toEqual(["Burden of proof", "Gather"]);
+  });
 });
