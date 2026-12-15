@@ -489,6 +489,18 @@ const store = (() => {
     return { getItem: (k) => (kept.has(k) ? kept.get(k) : null), setItem: (k, v) => kept.set(k, String(v)), removeItem: (k) => kept.delete(k) };
   }
 })();
+// The owner's start script ("Start boot camp.cmd" on his desktop) signs him in by handing the token in the
+// address, after "#owner-token=". Only at a local address; the address is cleared at once, so the token
+// stays out of the address bar and the history, and a fragment never reaches the server.
+{
+  const local = ["127.0.0.1", "localhost", "[::1]"].includes(location.hostname);
+  const handed = local && location.hash.startsWith("#owner-token=") ? decodeURIComponent(location.hash.slice("#owner-token=".length)).trim() : "";
+  if (location.hash.startsWith("#owner-token=")) history.replaceState(null, "", location.pathname + location.search);
+  if (handed && handed !== store.getItem("invite-code")) {
+    store.setItem("invite-code", handed);
+    store.removeItem("sessions");
+  }
+}
 let token = store.getItem("invite-code") || store.getItem("owner-token") || "";
 let session = null, group = "";
 let trainingId = 0;
