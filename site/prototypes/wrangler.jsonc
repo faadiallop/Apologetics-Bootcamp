@@ -1,0 +1,2 @@
+{ "name": "prototypes", "main": "db.mjs", "compatibility_date": "2026-12-01",
+  "d1_databases": [{ "binding": "DB", "database_name": "prototypes", "database_id": "00000000-0000-0000-0000-000000000000" }] }
