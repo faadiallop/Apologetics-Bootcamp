@@ -1718,8 +1718,8 @@ function renderPanel() {
     return;
   }
   const all = tacticsFor(g).map((id) => tacticOf(f, id) || { id, status: "not_taught" });
-  // Cleared tactics first, then the hard one, then what is being drilled: the work in hand comes last, as on the home screen.
-  const rank = (t) => (t.status === "cleared" ? 0 : t.status === "hard" || f.hard_tactics?.[0] === t.id ? 1 : 2);
+  // The tactic being drilled first, then any other still being worked on, then the cleared ones.
+  const rank = (t) => (t.status === "cleared" ? 2 : f.stopped_in?.kind === "drill" && f.stopped_in.id === t.id ? 0 : 1);
   const shown = all.filter((t) => t.status !== "not_taught").sort((a, b) => rank(a) - rank(b));
   const rows = shown.map((t) => {
     const s = tacticStatus(t);
