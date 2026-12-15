@@ -214,6 +214,8 @@
   .actions { display: flex; gap: 10px; margin-top: auto; }
   .actions .btn { flex: 1; padding: 0 16px; }
   .actions .btn.primary { flex: 1.4; }
+  .actions.three { flex-wrap: wrap; }
+  .actions.three .btn.primary { order: -1; flex-basis: 100%; }
   .spinner { width: 40px; height: 40px; border-radius: 50%; border: 3px solid var(--ink); border-right-color: transparent; animation: spin .8s linear infinite; }
 
   #live { position: fixed; inset: 0; display: flex; flex-direction: column; overflow: hidden; }
@@ -1163,11 +1165,13 @@ function methodRows(g, f) {
   const lesson = (f.lessons || []).find((l) => l.id === "argument");
   if (f.stage === "method" && (!lesson || lesson.passes_in_row < lesson.passes_needed))
     rows.push(`<div class="row"><span>${LESSON_NAME.argument}</span><span>${lessonState(g, f, "argument")}</span></div>`);
+  // As in the progress panel: the tactic being drilled first, then any other still being worked on, then the next to learn, and the cleared ones last.
+  const inHand = (t) => f.stopped_in?.kind === "drill" && f.stopped_in.id === t.id;
+  const working = [...(hard ? [hard] : []), ...drilling];
+  [...working.filter(inHand), ...working.filter((t) => !inHand(t))].forEach((t) => rows.push(row(t)));
+  if (untaught) rows.push(row(untaught));
   cleared.slice(0, 3).forEach((t) => rows.push(row(t)));
   if (cleared.length > 3) rows.push(`<div class="row"><span class="muted">${cleared.length - 3} more cleared</span><span></span></div>`);
-  if (hard) rows.push(row(hard));
-  drilling.forEach((t) => rows.push(row(t)));
-  if (untaught) rows.push(row(untaught));
   rows.push(`<div class="row"><a href="#tactics/${g}" style="display:flex;justify-content:space-between;width:100%;align-items:center">All ${order.length} tactics${icon("next", "s16")}</a></div>`);
   return rows.join("");
 }
@@ -1427,7 +1431,12 @@ function renderRound(g) {
     "&body=" + encodeURIComponent(`${objection.text}\n\nWhere it was seen: ${objection.seen}\nGroup: ${NAME[g]}`) : "";
   const score = (name, v) => `<span>${name}</span><div class="bar tall" role="img" aria-label="${name}: ${v} out of 10"><i class="now" style="width:${v * 10}%"></i></div><b>${v}</b>`;
   const counts = (r.counts || []).map((c) => `<div class="split"><span>${esc(TACTIC_NAME[c.id] || c.id)}</span><span style="font-weight:600${tacticOf(f, c.id)?.status === "hard" ? ";color:var(--hard-ink)" : ""}">${c.hits} of ${c.chances} chances</span></div>`).join("");
-  const again = shutReason() ? `<button class="btn primary" type="button" aria-disabled="true">${icon("lock")}<span>Same drill again</span></button>` : `<button class="btn primary" type="button" data-act="again" data-group="${g}">Same drill again</button>`;
+  // Once the drill is cleared, the way on is the next step, which the coach takes when the session resumes;
+  // "Same drill again" stays, as a second choice, for one who wants more practice at it.
+  const button = (kind, act, label) => shutReason() ? `<button class="btn ${kind}" type="button" aria-disabled="true">${icon("lock")}<span>${label}</span></button>` : `<button class="btn ${kind}" type="button" data-act="${act}" data-group="${g}">${label}</button>`;
+  const again = drilled?.status === "cleared"
+    ? button("secondary", "again", "Same drill again") + button("primary", "start", START_LABEL.beginner)
+    : button("primary", "again", "Same drill again");
   return `<div class="column" style="min-height:100dvh">
     <div class="head-row"><span class="mono" style="font-size:12px">${esc(drillName(r.drill))} · round ${r.round_in_drill} · ${dayLabel(r.date)}</span>
       <a href="#path/${g}" aria-label="Close and go to your path" class="back" style="justify-content:center;width:44px;margin:0 -12px 0 0">${icon("x")}</a></div>
@@ -1440,7 +1449,7 @@ function renderRound(g) {
     </section>
     <section class="surface card-pad"><h2 class="eyebrow">Done well</h2><p class="small">${esc(r.done_well)}</p></section>
     ${r.to_change ? `<section class="surface card-pad"><h2 class="eyebrow" style="color:var(--hard-ink)">One thing to change</h2><p class="small muted">You said:</p><p class="quote">“${esc(r.to_change.said)}”</p><p class="small muted">Try instead:</p><p class="quote" style="background:rgba(10,22,40,.08)">“${esc(r.to_change.better)}”</p></section>` : ""}
-    <div class="actions"><a class="btn secondary" href="#path/${g}">Back to your path</a>${again}</div>
+    <div class="actions${drilled?.status === "cleared" ? " three" : ""}"><a class="btn secondary" href="#path/${g}">Back to your path</a>${again}</div>
   </div>`;
 }
 function renderSaving(g) {
@@ -1609,9 +1618,11 @@ function renderLive() {
   $("live-eyebrow").textContent = st === "timeout" ? "Time out" : st === "coaching" || (live.roundEnded && !live.inRound) ? "After the round" : live.inRound ? "Live" : "Lesson";
   $("live-title").textContent = live.drill ? drillName(live.drill) : NAME[live.group] || "";
   const f = fieldsOf(live.group);
-  const lesson = f?.stopped_in?.kind === "lesson" && LESSON_NAME[f.stopped_in.id] ? `Lesson: ${inSentence(LESSON_NAME[f.stopped_in.id])}` : "";
+  const at = f?.stopped_in;
+  const lesson = at?.kind === "lesson" && LESSON_NAME[at.id] ? `Lesson: ${inSentence(LESSON_NAME[at.id])}`
+    : at?.kind === "drill" && at.id ? `Drill: ${inSentence(drillName(at.id))}` : "";
   const [head, sub] = {
-    member: [`${name} is speaking`, live.scene],
+    member: [`${name} is speaking`, live.scene || `${name} is the member in this round`],
     turn: ["Your turn: speak now", `${name} is listening`],
     "turn-no-round": ["Your turn: speak now", "The coach is listening"],
     thinking: ["Thinking…", "One moment"],
@@ -1657,9 +1668,12 @@ function setupOf(before) {
   const text = before.replace(/<\/?member>/gi, "");
   const found = [...text.matchAll(/Here(?:'|’)s ([A-Z][\p{L}'’-]+)/gu)].pop();
   if (!found) return { name: "", scene: "" };
-  const para = text.slice(0, found.index).split(/\n\s*\n/).pop().trim();
-  const first = ((para.match(/[^.!?…]+[.!?…]+/) || [""])[0]).replace(/[*_#`]/g, "").trim();
-  return { name: found[1], scene: first.length <= 120 ? first : "" };
+  // The scene is the setup's sentence that names him ("You're at a bus stop with Idris, ..."),
+  // never whatever sentence the coach's turn happens to open with.
+  const name = found[1], named = new RegExp(`(^|[^\\p{L}])${name}([^\\p{L}]|$)`, "u");
+  const sentences = text.slice(0, found.index).replace(/[*_#`]/g, "").match(/[^.!?…]+[.!?…]+/g) || [];
+  const scene = (sentences.find((s) => named.test(s)) || "").trim().replace(/[.!?…]+$/, "");
+  return { name, scene: scene.length <= 160 ? scene : "" };
 }
 onVoice = (his) => {
   live.floor = his ? "member" : "coach";
@@ -1713,7 +1727,9 @@ function renderPanel() {
     return;
   }
   const all = tacticsFor(g).map((id) => tacticOf(f, id) || { id, status: "not_taught" });
-  const shown = all.filter((t) => t.status !== "not_taught");
+  // The tactic being drilled first, then any other still being worked on, then the cleared ones.
+  const rank = (t) => (t.status === "cleared" ? 2 : f.stopped_in?.kind === "drill" && f.stopped_in.id === t.id ? 0 : 1);
+  const shown = all.filter((t) => t.status !== "not_taught").sort((a, b) => rank(a) - rank(b));
   const rows = shown.map((t) => {
     const s = tacticStatus(t);
     return `<div class="row${t.status === "hard" ? " hard" : ""}"><span${t.status === "hard" ? ' style="font-weight:600"' : ""}>${esc(TACTIC_NAME[t.id])}</span><span style="font-weight:600${t.status === "hard" ? ";color:var(--hard-ink)" : ""}">${s.text}</span></div>`;
