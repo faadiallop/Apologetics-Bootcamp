@@ -46,6 +46,10 @@ describe("how long the page keeps a conversation's id", () => {
     expect(await resumes({ keep_conversations_days: 30 }, 20)).toBe(true);
   });
 
+  it("C2: with a status that says conversations are kept for good, resumes an id saved 400 days ago", async () => {
+    expect(await resumes({ keep_conversations_days: null }, 400)).toBe(true);
+  });
+
   it("C3: with no limit in the status, resumes an id saved 12.9 days ago", async () => {
     expect(await resumes({}, 12.9)).toBe(true);
   });

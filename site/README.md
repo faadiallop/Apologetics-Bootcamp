@@ -67,7 +67,7 @@ The coach never ends a training on its own; it goes on, round after round, until
 | The site's budget for the day or the month is used up | "Training is closed for today (or this month)", with when it opens | No, until it opens |
 | The owner pauses training | "Training is paused" | No, until the owner resumes it |
 | The owner revokes his invite | The sign-in screen, with "Your invite code is no longer accepted" | No, unless the owner restores it or gives him a new code |
-| The session was cleared after 14 days idle | "That session has ended" | Yes, as a new session |
+| The session was cleared after its days idle, when the site clears conversations | "That session has ended" | Yes, as a new session |
 | More than six messages in a minute | "That was too fast for the site" | Yes, after a minute |
 | Anthropic's service is overloaded | "The coach is busy" | Yes, after a moment |
 | The microphone is blocked, or fails | "The microphone is blocked" or "The coach couldn't hear you" | Yes, once it works |
@@ -146,7 +146,7 @@ Set the value to `'0'` to resume.
 
 ## What is kept, and for how long
 
-A trainee's card is kept, since it is how the coach remembers his progress. What was said in a session is removed 14 days after the session was last used (`KEEP_CONVERSATIONS_DAYS` in `wrangler.jsonc`), by a job that runs once a day. The session's group, number of turns and cost stay on record. A trainee who starts a group again removes its cards and sessions himself, at once ("His progress" above); what they cost stays in the usage record.
+A trainee's card is kept, since it is how the coach remembers his progress. What was said in a session is kept for good while `KEEP_CONVERSATIONS_DAYS` in `wrangler.jsonc` is `"0"`, as it is now. Set it to a number of days, such as `"14"`, and a job that runs once a day removes what was said in a session that many days after it was last used; the notice on the sign-in page ("Where your words go" in `public/index.html`) must then say so. The session's group, number of turns and cost stay on record. A trainee who starts a group again removes its cards and sessions himself, at once ("His progress" above); what they cost stays in the usage record.
 
 ## Server logs
 

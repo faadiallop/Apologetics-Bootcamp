@@ -606,16 +606,18 @@ async function readSession(env: Env, url: URL): Promise<Response> {
   return json({ lines });
 }
 
-export const KEEP_CONVERSATIONS_DAYS = 14;
-
-const keepDays = (env: Env): number => {
+// The days an unused conversation is kept, or null to keep it for good: KEEP_CONVERSATIONS_DAYS in
+// wrangler.jsonc, where anything but a number above zero means for good.
+const keepDays = (env: Env): number | null => {
   const days = Number(env.KEEP_CONVERSATIONS_DAYS);
-  return Number.isFinite(days) && days > 0 ? days : KEEP_CONVERSATIONS_DAYS;
+  return Number.isFinite(days) && days > 0 ? days : null;
 };
 
 async function removeOldConversations(env: Env, now: number): Promise<number> {
+  const days = keepDays(env);
+  if (days === null) return 0;
   const done = await env.DB.prepare("UPDATE sessions SET state = '' WHERE state != '' AND updated_at < ?")
-    .bind(now - keepDays(env) * 86_400_000)
+    .bind(now - days * 86_400_000)
     .run();
   return done.meta.changes ?? 0;
 }
