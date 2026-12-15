@@ -4,6 +4,7 @@ const mark = (r) => r === null
   : r ? `<span class="m pass" aria-label="passed">O</span>` : `<span class="m fail" aria-label="failed">X</span>`;
 const set = (rounds, label) => `<div class="setline"><b aria-hidden="true">${label}</b><span class="set" role="group" aria-label="${label}">${[0, 1, 2].map((i) => mark(i < rounds.length ? rounds[i] : null)).join("")}</span></div>`;
 export function row(title, p) {
+  if (p.by === "sets" && p.cleared) return `<div class="row"><span>${title}</span><span class="st">Cleared</span></div>`; // a cleared tactic shows no sets
   if (p.by === "rounds") return `<div class="row"><span>${title}</span><span class="st">${p.inRow} of ${p.needed} in a row${p.cleared ? " · cleared" : ""}</span></div>`;
   const done = p.sets.map((s, i) => set(s, `Set ${p.sets.length - i === 1 && !p.olderSetsKept ? "just closed" : i + 1}`)).join("");
   const now = p.current.length || !p.cleared ? set(p.current, "This set") : "";
