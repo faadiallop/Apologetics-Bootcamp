@@ -489,6 +489,18 @@ const store = (() => {
     return { getItem: (k) => (kept.has(k) ? kept.get(k) : null), setItem: (k, v) => kept.set(k, String(v)), removeItem: (k) => kept.delete(k) };
   }
 })();
+// The owner's start script ("Start boot camp.cmd" on his desktop) signs him in by handing the token in the
+// address, after "#owner-token=". Only at a local address; the address is cleared at once, so the token
+// stays out of the address bar and the history, and a fragment never reaches the server.
+{
+  const local = ["127.0.0.1", "localhost", "[::1]"].includes(location.hostname);
+  const handed = local && location.hash.startsWith("#owner-token=") ? decodeURIComponent(location.hash.slice("#owner-token=".length)).trim() : "";
+  if (location.hash.startsWith("#owner-token=")) history.replaceState(null, "", location.pathname + location.search);
+  if (handed && handed !== store.getItem("invite-code")) {
+    store.setItem("invite-code", handed);
+    store.removeItem("sessions");
+  }
+}
 let token = store.getItem("invite-code") || store.getItem("owner-token") || "";
 let session = null, group = "";
 let trainingId = 0;
@@ -1147,13 +1159,20 @@ function pathKind(g) {
 }
 const START_LABEL = { new: "Start", old: "Start voice session", beginner: "Pick up where you left off", path: "Start voice session" };
 
+// Tactics are drilled one at a time, in order. The one in hand is the drill he stopped in; failing that, his
+// first hard tactic; failing that, the first being drilled. The path screen and the progress panel show it alone,
+// then the cleared ones, and leave every other tactic to the full list behind "All N tactics".
+function tacticInHand(f, all) {
+  const working = all.filter((t) => t.status === "hard" || t.status === "drilling");
+  return working.find((t) => f.stopped_in?.kind === "drill" && f.stopped_in.id === t.id)
+    || working.find((t) => t.id === f.hard_tactics?.[0])
+    || working.find((t) => t.status === "drilling")
+    || null;
+}
 function methodRows(g, f) {
   const order = tacticsFor(g);
   const all = order.map((id) => tacticOf(f, id) || { id, status: "not_taught" });
   const cleared = all.filter((t) => t.status === "cleared");
-  const hard = f.hard_tactics?.[0] ? all.find((t) => t.id === f.hard_tactics[0]) : null;
-  const drilling = all.filter((t) => t.status === "drilling" && t !== hard);
-  const untaught = all.find((t) => t.status === "not_taught");
   const row = (t) => {
     const s = tacticStatus(t);
     const cls = t.status === "hard" ? "row hard" : "row";
@@ -1165,11 +1184,8 @@ function methodRows(g, f) {
   const lesson = (f.lessons || []).find((l) => l.id === "argument");
   if (f.stage === "method" && (!lesson || lesson.passes_in_row < lesson.passes_needed))
     rows.push(`<div class="row"><span>${LESSON_NAME.argument}</span><span>${lessonState(g, f, "argument")}</span></div>`);
-  // As in the progress panel: the tactic being drilled first, then any other still being worked on, then the next to learn, and the cleared ones last.
-  const inHand = (t) => f.stopped_in?.kind === "drill" && f.stopped_in.id === t.id;
-  const working = [...(hard ? [hard] : []), ...drilling];
-  [...working.filter(inHand), ...working.filter((t) => !inHand(t))].forEach((t) => rows.push(row(t)));
-  if (untaught) rows.push(row(untaught));
+  const inHand = tacticInHand(f, all);
+  if (inHand) rows.push(row(inHand));
   cleared.slice(0, 3).forEach((t) => rows.push(row(t)));
   if (cleared.length > 3) rows.push(`<div class="row"><span class="muted">${cleared.length - 3} more cleared</span><span></span></div>`);
   rows.push(`<div class="row"><a href="#tactics/${g}" style="display:flex;justify-content:space-between;width:100%;align-items:center">All ${order.length} tactics${icon("next", "s16")}</a></div>`);
@@ -1727,9 +1743,8 @@ function renderPanel() {
     return;
   }
   const all = tacticsFor(g).map((id) => tacticOf(f, id) || { id, status: "not_taught" });
-  // The tactic being drilled first, then any other still being worked on, then the cleared ones.
-  const rank = (t) => (t.status === "cleared" ? 2 : f.stopped_in?.kind === "drill" && f.stopped_in.id === t.id ? 0 : 1);
-  const shown = all.filter((t) => t.status !== "not_taught").sort((a, b) => rank(a) - rank(b));
+  const inHand = tacticInHand(f, all);
+  const shown = [...(inHand ? [inHand] : []), ...all.filter((t) => t.status === "cleared")];
   const rows = shown.map((t) => {
     const s = tacticStatus(t);
     return `<div class="row${t.status === "hard" ? " hard" : ""}"><span${t.status === "hard" ? ' style="font-weight:600"' : ""}>${esc(TACTIC_NAME[t.id])}</span><span style="font-weight:600${t.status === "hard" ? ";color:var(--hard-ink)" : ""}">${s.text}</span></div>`;
