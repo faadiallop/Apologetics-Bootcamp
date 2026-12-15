@@ -57,6 +57,15 @@ function replayConversationPrompt(earlier, words) {
   return `[Site note, not said by the trainee: the conversation so far, which you had with him before now:]\n\n${before}\n\n[His newest words follow.]\n\n${words}`;
 }
 
+// Each message of a run reports what it used when it ends; a run stopped early never gives its total.
+function addUsage(sum, used) {
+  for (const [key, value] of Object.entries(used ?? {})) {
+    if (typeof value === "number") sum[key] = (sum[key] ?? 0) + value;
+    else if (key === "cache_creation" && value) sum[key] = addUsage(sum[key] ?? {}, value);
+  }
+  return sum;
+}
+
 function runCoach(body, write) {
   return new Promise((resolve) => {
     const run = randomUUID();
@@ -87,7 +96,10 @@ function runCoach(body, write) {
 
     const content = [];
     let usage = {}, sessionId = null, done = false, stopReason = "end_turn", err = "", held = "";
-    let toolCalledAfterSpeech = false;
+    // The coach sends his words and every tool call that follows them as one message. A message in
+    // which he calls a tool after speaking is his last for the turn: the site ends its own turn
+    // there, so all of that message is passed on, and Claude Code is stopped before he says more.
+    let lastMessage = false, cacheWrites = null;
     const finish = (extra) => {
       if (done) return;
       done = true;
@@ -103,24 +115,34 @@ function runCoach(body, write) {
         if (!line) continue;
         let m;
         try { m = JSON.parse(line); } catch { continue; }
+        const event = m.type === "stream_event" ? m.event : null;
         if (m.type === "system" && m.subtype === "init") sessionId = m.session_id;
-        if (m.type === "stream_event" && !toolCalledAfterSpeech && m.event?.type === "content_block_delta" && m.event.delta?.type === "text_delta") {
-          if (m.event.delta.text.trim()) spoken.set(run, true);
-          write({ text: m.event.delta.text });
+        if (m.type === "result") sessionId = m.session_id ?? sessionId;
+        if (done) {
+          // His next message is starting, so the results of his tool calls are in Claude Code's
+          // record of the session, and the next turn can resume it.
+          if (lastMessage && event?.type === "message_start") child.kill();
+          continue;
         }
-        if (m.type === "assistant" && !toolCalledAfterSpeech) {
+        if (event?.type === "content_block_delta" && event.delta?.type === "text_delta") {
+          if (event.delta.text.trim()) spoken.set(run, true);
+          write({ text: event.delta.text });
+        }
+        // Only a message's start says how long its cache writes are kept, which sets their price.
+        if (event?.type === "message_start") cacheWrites = event.message?.usage?.cache_creation ?? null;
+        if (event?.type === "message_delta") addUsage(usage, { ...(cacheWrites ? { cache_creation: cacheWrites } : {}), ...event.usage });
+        if (m.type === "assistant") {
           for (const b of m.message?.content ?? []) {
             if (b.type === "text" && b.text) content.push({ type: "text", text: b.text, citations: null });
             if (b.type === "tool_use" && b.name.startsWith(PREFIX)) {
               content.push({ type: "tool_use", id: b.id, name: b.name.slice(PREFIX.length), input: b.input });
-              if (spoken.get(run)) { toolCalledAfterSpeech = true; stopReason = "tool_use"; }
+              if (spoken.get(run)) { lastMessage = true; stopReason = "tool_use"; }
             }
           }
-          if (toolCalledAfterSpeech) finish();
         }
+        if (event?.type === "message_stop" && lastMessage) finish();
         if (m.type === "result") {
-          sessionId = m.session_id ?? sessionId;
-          usage = m.usage ?? {};
+          usage = m.usage ?? usage;
           if (m.is_error && !content.length) {
             done = true;
             write({ error: String(m.result ?? m.subtype).slice(0, 300) });
