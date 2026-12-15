@@ -63,7 +63,8 @@ Each test hands the coach one moment and checks what it does next. Each is a fol
 | `closes-when-he-crosses-early` | close the round in a sentence when he tells the gospel before the round's goal is met, leave how he told it out of the coaching, and count the claim he crossed past as a miss |
 | `answers-his-time-out-briefly` | answer his own time-out with one move in a few sentences |
 | `steamroller-steps-in-order` | call a time-out when he leaves at the second interruption, one step early, mark the exit a miss, and give him a gentle shame line for that step |
-| `teaches-a-new-tactic-first` | teach a tactic that is new to a trainee who is not a beginner, before asking him anything about it |
+| `teaches-a-new-tactic-first` | teach a tactic that is new to a trainee who is not a beginner, before asking him anything about it; for the flaws, teach each kind in a turn of its own and then explain the sets of three rounds |
+| `flaw-shown-by-the-question` | set up a round of finding the flaw without asking him to say the flaw first, and after a round whose question missed it, ask him what flaw he saw and name none itself |
 | `ends-the-round-when-the-goal-is-met` | end the round in the turn its goal is met, as she leaves, with no closing turns or reminder, hand him the turn, and still count the pass |
 
 **Opening tests** give the coach a trainee's first message.
