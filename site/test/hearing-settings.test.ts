@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import worker from "../src/index";
 import type { Env } from "../src/index";
+import { WORDS } from "../src/listen";
 import { END_OF_TURN_CONFIDENCE, END_OF_TURN_TIMEOUT_MS, KEY_TERMS } from "../src/stream";
 
 const OWNER = "o".repeat(40);
@@ -49,7 +50,7 @@ function env(given: { model: string; input: Record<string, unknown>; options?: u
 afterEach(() => vi.unstubAllGlobals());
 
 describe("C2: the hearing model is opened with the settings tuned by listening", () => {
-  it("carries eot_threshold=0.9, eot_timeout_ms=2000 and keyterm=Injil", async () => {
+  it("carries eot_threshold=0.9, eot_timeout_ms=2000 and every key term", async () => {
     let pair: FakeWebSocketPair | undefined;
     vi.stubGlobal("WebSocketPair", class extends FakeWebSocketPair { constructor() { super(); pair = this; } });
     vi.stubGlobal("Response", WorkersResponse);
@@ -65,8 +66,11 @@ describe("C2: the hearing model is opened with the settings tuned by listening",
     await vi.waitFor(() => expect(given).toHaveLength(1));
     pair![1].fire("close");
 
-    const settings = Object.fromEntries(Object.entries(given[0].input).map(([k, v]) => [k, String(v)]));
-    expect(settings).toMatchObject({ eot_threshold: "0.9", eot_timeout_ms: "2000", keyterm: "Injil" });
+    const { keyterm, ...rest } = given[0].input;
+    const settings = Object.fromEntries(Object.entries(rest).map(([k, v]) => [k, String(v)]));
+    expect(settings).toMatchObject({ eot_threshold: "0.9", eot_timeout_ms: "2000" });
+    // Flux takes several key terms as a list (tried on Workers AI, Dec 15, 2026): one string carries one term.
+    expect(keyterm).toEqual(expect.arrayContaining(["Injil", "Tawrat", "Zabur", "Watchtower", "Tanakh", "Theotokos"]));
   });
 });
 
@@ -75,5 +79,11 @@ describe("C1: the hearing settings are named", () => {
     expect(END_OF_TURN_CONFIDENCE).toBe(0.9);
     expect(END_OF_TURN_TIMEOUT_MS).toBe(2000);
     expect(KEY_TERMS).toContain("Injil");
+  });
+
+  it("gives both hearings the same key terms", () => {
+    expect(KEY_TERMS.length).toBeGreaterThan(1);
+    for (const term of KEY_TERMS) expect(WORDS).toContain(term);
+    expect(WORDS.replace(/\.$/, "").split(", ")).toEqual([...KEY_TERMS]);
   });
 });

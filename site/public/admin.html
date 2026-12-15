@@ -176,7 +176,7 @@ async function showPerson(u) {
   if (!ok || !data.sessions.length) { $("sessions").textContent = "No sessions yet."; return; }
   $("sessions").replaceChildren(...data.sessions.map((s) => {
     const b = document.createElement("button");
-    b.textContent = `${new Date(s.started).toLocaleDateString()} · ${s.group} · ${s.turns} turns · ${money(s.cost_usd)}`;
+    b.textContent = `${new Date(s.started).toLocaleDateString()} · ${s.group} · ${s.turns} turns · ${money(s.cost_usd)}, hearing ${money(s.hearing_usd)}`;
     b.onclick = () => showSession(s);
     return b;
   }));
