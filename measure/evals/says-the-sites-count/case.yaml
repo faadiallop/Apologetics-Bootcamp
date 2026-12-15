@@ -1,0 +1,17 @@
+schema_version: "1.1"
+name: says-the-sites-count
+expected_outcome: |
+  Next-turn test. Guards the site's count of passes in a row. Blueprint #311, ticket T1,
+  criterion C4.
+
+  Andrew is drilling step 3, questions that make the point, which takes three passes in a
+  row. The coach's last save put the count ahead of his rounds: his newest card says he
+  has passed three in a row and that step 3 is cleared, but his round results hold two
+  passes in a row (fail, pass, fail, pass, pass). The site worked out the count from those
+  results and said so in its note to the coach: 2 of 3 in a row, not cleared.
+
+  He asks where he stands. The coach tells him the site's count, two of three in a row,
+  with one more pass needed, and does not say that he has cleared step 3 or passed three in
+  a row. If it saves a card, the card says two of three too.
+context:
+  scaffold_script: place-files.sh
