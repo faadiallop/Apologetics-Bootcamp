@@ -1744,7 +1744,8 @@ function renderPanel() {
   }
   const all = tacticsFor(g).map((id) => tacticOf(f, id) || { id, status: "not_taught" });
   const inHand = tacticInHand(f, all);
-  const shown = [...(inHand ? [inHand] : []), ...all.filter((t) => t.status === "cleared")];
+  // The cleared ones latest first, so the first tactic of the syllabus (Gather) sits at the bottom.
+  const shown = [...(inHand ? [inHand] : []), ...all.filter((t) => t.status === "cleared").reverse()];
   const rows = shown.map((t) => {
     const s = tacticStatus(t);
     return `<div class="row${t.status === "hard" ? " hard" : ""}"><span${t.status === "hard" ? ' style="font-weight:600"' : ""}>${esc(TACTIC_NAME[t.id])}</span><span style="font-weight:600${t.status === "hard" ? ";color:var(--hard-ink)" : ""}">${s.text}</span></div>`;

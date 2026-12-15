@@ -27,7 +27,7 @@ describe("the progress panel shows only the tactic in hand, then the cleared one
     page.click("#progress-toggle");
     await page.settle();
     const names = [...page.document.querySelectorAll("#panel-body .rows .row span:first-child")].map((s) => s.textContent);
-    expect(names.slice(0, 3)).toEqual(["Burden of proof", "Gather", "Staying on topic"]);
+    expect(names.slice(0, 3)).toEqual(["Burden of proof", "Staying on topic", "Gather"]);
     expect(names).not.toContain("The rescues");
     expect(names).not.toContain("Steamroller");
   });

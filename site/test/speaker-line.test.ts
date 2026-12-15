@@ -97,7 +97,7 @@ describe("1: the line under a speaking member sets the scene", () => {
 });
 
 describe("2: the progress panel lists the drill in hand first", () => {
-  it("puts the tactic being drilled at the top and the cleared ones below it, whatever their order in the syllabus", async () => {
+  it("puts the tactic being drilled at the top and the cleared ones below it, latest first, so Gather sits at the bottom", async () => {
     const tactic = (id: string, status: string) => ({ id, status, hits: 0, chances: 0, passes_in_row: status === "cleared" ? 2 : 1, passes_needed: 2 });
     const fields = {
       v: 1, group: "islam", stage: "method", lessons: [], hard_tactics: [], personas: [], milestones: {},
@@ -109,6 +109,6 @@ describe("2: the progress panel lists the drill in hand first", () => {
     page.click("#progress-toggle");
     await page.settle();
     const names = [...page.document.querySelectorAll("#panel-body .rows .row span:first-child")].map((s) => s.textContent);
-    expect(names.slice(0, 4)).toEqual(["The rescues", "Gather", "Burden of proof", "Staying on topic"]);
+    expect(names.slice(0, 4)).toEqual(["The rescues", "Staying on topic", "Burden of proof", "Gather"]);
   });
 });
