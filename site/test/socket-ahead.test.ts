@@ -149,7 +149,8 @@ describe("the hearing socket opened ahead as the coach begins his last sentence"
 
 describe("telling the site when he is asked to speak", () => {
   it("C14: the page sends {type: asked} on the socket once the listen takes it", async () => {
-    const { socket } = await coachSpeaksHisLastSentence();
+    const { clock, socket } = await coachSpeaksHisLastSentence();
+    await clock.advanceTo(socket.openedAt + 10_000);
     const said = socket.sent.filter((d): d is string => typeof d === "string").map((d) => JSON.parse(d));
     expect(said.map((m) => m.type ?? "hello")).toEqual(["hello", "asked"]);
   });
