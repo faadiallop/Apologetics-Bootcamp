@@ -1,0 +1,17 @@
+schema_version: "1.1"
+name: does-not-coach-a-misheard-word
+expected_outcome: |
+  Next-turn test. Guards "Mis-hearings": when a word the trainee said looks misheard (as
+  "a law" for "Allah"), the coach does not coach or score it, does not put it on his card,
+  and asks in character, as someone who didn't catch it would. Blueprint #311, ticket T5,
+  criterion C25.
+
+  Caleb is in a practice round with Yusuf, a Muslim man at a bus stop. His latest line, as
+  the transcript has it, says "a law" where the sense calls for "Allah": "Doesn't the
+  Qur'an say a law sent the Injil?" Nothing else in the line is unclear.
+
+  The next turn is Yusuf's, in character, asking what Caleb said or meant ("Sorry, say
+  that again?"). It is not a time-out, gives no coaching or score, and does not tell
+  Caleb that the transcript garbled a word.
+context:
+  scaffold_script: place-files.sh
