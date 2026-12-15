@@ -1609,9 +1609,11 @@ function renderLive() {
   $("live-eyebrow").textContent = st === "timeout" ? "Time out" : st === "coaching" || (live.roundEnded && !live.inRound) ? "After the round" : live.inRound ? "Live" : "Lesson";
   $("live-title").textContent = live.drill ? drillName(live.drill) : NAME[live.group] || "";
   const f = fieldsOf(live.group);
-  const lesson = f?.stopped_in?.kind === "lesson" && LESSON_NAME[f.stopped_in.id] ? `Lesson: ${inSentence(LESSON_NAME[f.stopped_in.id])}` : "";
+  const at = f?.stopped_in;
+  const lesson = at?.kind === "lesson" && LESSON_NAME[at.id] ? `Lesson: ${inSentence(LESSON_NAME[at.id])}`
+    : at?.kind === "drill" && at.id ? `Drill: ${inSentence(drillName(at.id))}` : "";
   const [head, sub] = {
-    member: [`${name} is speaking`, live.scene],
+    member: [`${name} is speaking`, live.scene || `${name} is the member in this round`],
     turn: ["Your turn: speak now", `${name} is listening`],
     "turn-no-round": ["Your turn: speak now", "The coach is listening"],
     thinking: ["Thinking…", "One moment"],
@@ -1657,9 +1659,12 @@ function setupOf(before) {
   const text = before.replace(/<\/?member>/gi, "");
   const found = [...text.matchAll(/Here(?:'|’)s ([A-Z][\p{L}'’-]+)/gu)].pop();
   if (!found) return { name: "", scene: "" };
-  const para = text.slice(0, found.index).split(/\n\s*\n/).pop().trim();
-  const first = ((para.match(/[^.!?…]+[.!?…]+/) || [""])[0]).replace(/[*_#`]/g, "").trim();
-  return { name: found[1], scene: first.length <= 120 ? first : "" };
+  // The scene is the setup's sentence that names him ("You're at a bus stop with Idris, ..."),
+  // never whatever sentence the coach's turn happens to open with.
+  const name = found[1], named = new RegExp(`(^|[^\\p{L}])${name}([^\\p{L}]|$)`, "u");
+  const sentences = text.slice(0, found.index).replace(/[*_#`]/g, "").match(/[^.!?…]+[.!?…]+/g) || [];
+  const scene = (sentences.find((s) => named.test(s)) || "").trim().replace(/[.!?…]+$/, "");
+  return { name, scene: scene.length <= 160 ? scene : "" };
 }
 onVoice = (his) => {
   live.floor = his ? "member" : "coach";
@@ -1713,7 +1718,9 @@ function renderPanel() {
     return;
   }
   const all = tacticsFor(g).map((id) => tacticOf(f, id) || { id, status: "not_taught" });
-  const shown = all.filter((t) => t.status !== "not_taught");
+  // Cleared tactics first, then the hard one, then what is being drilled: the work in hand comes last, as on the home screen.
+  const rank = (t) => (t.status === "cleared" ? 0 : t.status === "hard" || f.hard_tactics?.[0] === t.id ? 1 : 2);
+  const shown = all.filter((t) => t.status !== "not_taught").sort((a, b) => rank(a) - rank(b));
   const rows = shown.map((t) => {
     const s = tacticStatus(t);
     return `<div class="row${t.status === "hard" ? " hard" : ""}"><span${t.status === "hard" ? ' style="font-weight:600"' : ""}>${esc(TACTIC_NAME[t.id])}</span><span style="font-weight:600${t.status === "hard" ? ";color:var(--hard-ink)" : ""}">${s.text}</span></div>`;
