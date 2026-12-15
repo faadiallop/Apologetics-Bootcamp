@@ -2,7 +2,13 @@ export const STREAM_MODEL = "@cf/deepgram/flux";
 export const STREAM_RATE = 16_000;
 export const END_OF_TURN_CONFIDENCE = 0.9;
 export const END_OF_TURN_TIMEOUT_MS = 2000;
-export const KEY_TERMS: readonly [string] = ["Injil"];
+export const KEY_TERMS: readonly string[] = [
+  "Injil", "Tawrat", "Zabur", "Qur'an", "surah", "hadith", "Tawhid", "shirk", "Isa", "Allah", "Muhammad",
+  "Jehovah's Witnesses", "Watchtower", "New World Translation", "Kingdom Hall", "Michael the archangel",
+  "Tanakh", "Torah", "Mashiach", "Yeshua", "Isaiah 53", "Septuagint",
+  "icon", "veneration", "Theotokos", "Nicaea", "iconoclast",
+  "John 1:1", "Colossians 1:16", "Deuteronomy 18:18",
+];
 export const LONGEST_STREAM_MS = 3 * 60_000;
 const HELLO_MS = 10_000;
 const MOST_HELD = STREAM_RATE * 2 * 10;

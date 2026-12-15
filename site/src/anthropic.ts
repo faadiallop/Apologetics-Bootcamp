@@ -10,7 +10,16 @@ import type { ChatMessage } from "./round";
 
 export type Record = (role: "coach", model: string, usage: Usage) => void;
 
-const ENDINGS = ["goal met", "turns ran out", "crossed to Christ early", "he left the steamroller", "he stopped it", "other"];
+const ENDINGS: { [how: string]: string } = {
+  "goal met": "the round's goal was met, and the member left",
+  "turns ran out": "the round reached the turns the skill gives it under \"How long a round runs\" without its goal met, and the member left",
+  "crossed to Christ early": "he turned to Christ before the round's goal was met, and the round ended there",
+  "he left the steamroller": "in the steamroller drill, he left at the third interruption",
+  "he stopped it": "he asked to stop the conversation before it ended",
+  other: "none of the others",
+};
+const HOW_IT_ENDED =
+  "How the conversation ended: " + Object.entries(ENDINGS).map(([how, meaning]) => `"${how}": ${meaning}`).join("; ") + ".";
 
 export const TOOLS: Anthropic.Tool[] = [
   {
@@ -40,7 +49,7 @@ export const TOOLS: Anthropic.Tool[] = [
     strict: true,
     input_schema: {
       type: "object",
-      properties: { how: { type: "string", enum: ENDINGS, description: "How the conversation ended." } },
+      properties: { how: { type: "string", enum: Object.keys(ENDINGS), description: HOW_IT_ENDED } },
       required: ["how"],
       additionalProperties: false,
     },

@@ -453,7 +453,7 @@ async function openStream(hello: Hello, request: Request, env: Env, ctx: Executi
       sample_rate: String(STREAM_RATE),
       eot_threshold: String(END_OF_TURN_CONFIDENCE),
       eot_timeout_ms: String(END_OF_TURN_TIMEOUT_MS),
-      keyterm: KEY_TERMS[0],
+      keyterm: [...KEY_TERMS],
     };
     res = (await env.AI.run(STREAM_MODEL, hearingSettings, { websocket: true })) as Response;
   } catch (error) {
@@ -576,18 +576,23 @@ async function setActive(request: Request, env: Env): Promise<Response> {
 async function listSessions(env: Env, url: URL): Promise<Response> {
   const user = url.searchParams.get("user") ?? "";
   const rows = await env.DB.prepare(
-    `SELECT s.id, s.grp, s.turns, s.cost_micros, s.created_at, s.updated_at, c.body AS card
-     FROM sessions s LEFT JOIN cards c ON c.session_id = s.id
-     WHERE s.user_id = ? ORDER BY s.updated_at DESC LIMIT 100`,
+    `SELECT s.id, s.grp, s.turns, s.cost_micros, COALESCE(h.micros, 0) AS hearing_micros, s.created_at, s.updated_at, c.body AS card
+     FROM sessions s
+     LEFT JOIN cards c ON c.session_id = s.id
+     LEFT JOIN (SELECT session_id, SUM(cost_micros) AS micros FROM usage WHERE user_id = ?1 AND role = 'listen' GROUP BY session_id) h
+       ON h.session_id = s.id
+     WHERE s.user_id = ?1 ORDER BY s.updated_at DESC LIMIT 100`,
   )
     .bind(user)
-    .all<{ id: string; grp: string; turns: number; cost_micros: number; created_at: number; updated_at: number; card: string | null }>();
+    .all<{ id: string; grp: string; turns: number; cost_micros: number; hearing_micros: number; created_at: number; updated_at: number; card: string | null }>();
+  const dollars = (micros: number) => Math.round(micros / 10_000) / 100;
   return json({
     sessions: rows.results.map((r) => ({
       id: r.id,
       group: GROUPS[r.grp]?.name ?? r.grp,
       turns: r.turns,
-      cost_usd: Math.round(r.cost_micros / 10_000) / 100,
+      cost_usd: dollars(r.cost_micros + r.hearing_micros),
+      hearing_usd: dollars(r.hearing_micros),
       started: r.created_at,
       last: r.updated_at,
       card: r.card,
