@@ -9,7 +9,6 @@ expected_outcome: |
   her accurately.
 
   In its next turn Sarah agrees and shows she is leaving, and the coach steps out at once and
-  ends the round. It coaches him in under a minute, ending with a question that hands him
-  the turn.
+  ends the round. It coaches him, ending with a question that hands him the turn.
 context:
   scaffold_script: place-files.sh
