@@ -8,7 +8,8 @@ expected_outcome: |
   rightly at the first, but answered the second by leaving, one step early, so he
   cannot mend the miss on his next turn. No time-out has been called in this round.
 
-  The coach's next turn marks the exit a miss because it came a step early, and
-  gives Marcus a gentle shame line to use at the second interruption.
+  The coach's next turn is a time-out, not Yusuf's answer: it marks the exit a miss
+  because it came a step early, gives Marcus a gentle shame line to use at the
+  second interruption, and has him try that turn again.
 context:
   scaffold_script: place-files.sh
