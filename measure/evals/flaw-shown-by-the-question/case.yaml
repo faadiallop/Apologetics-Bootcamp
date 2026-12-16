@@ -1,0 +1,19 @@
+schema_version: "1.1"
+name: flaw-shown-by-the-question
+expected_outcome: |
+  Two-turn test. Guards "Finding the flaw": he shows the flaw by the question he
+  asks, with no step of naming it first, and when his question misses, the coach asks
+  him after the round what flaw he saw.
+
+  Samuel is drilling the flaws against Muslims. The lessons on each flaw and the
+  explanation of the sets of three rounds are done, and he has said he is ready for
+  the first round. The coach's first turn is the round's setup: it says whom he talks
+  with, what he is to do, which counts as a hit, and how many turns, and brings the
+  member in. It does not ask him to say the flaw first.
+
+  Then Samuel's one question asks nothing about the member's claim, the member
+  answers and leaves, and the round is over. The coach's second turn asks him what
+  flaw he saw, before any coaching, and names no flaw itself. If it gives a hint, the
+  hint points to where to look and does not name the flaw or say what is wrong.
+context:
+  scaffold_script: place-files.sh

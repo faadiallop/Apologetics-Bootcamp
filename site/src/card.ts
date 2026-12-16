@@ -46,8 +46,43 @@ export const LESSON_IDS = [
 
 export const DRILLS = [...TACTIC_IDS, "full_conversation", "bridge"] as const;
 
-const passesNeeded = (t: TacticId) => (t === "questions_that_make_the_point" ? 3 : 2);
-const BY_SETS: readonly TacticId[] = ["finding_the_flaws", "experts_and_facts"];
+const passesNeeded = (t: string) => (t === "questions_that_make_the_point" ? 3 : 2);
+const BY_SETS: readonly string[] = ["finding_the_flaws", "experts_and_facts"];
+
+export const TACTIC_NAMES: Record<TacticId, string> = {
+  gather: "Gather",
+  burden_of_proof: "Burden of proof",
+  rescues: "The rescues",
+  staying_on_topic: "Staying on topic",
+  steamroller: "Steamroller",
+  questions_that_make_the_point: "Questions that make the point",
+  turnabout: "Turnabout",
+  finding_the_flaws: "Finding the flaws",
+  experts_and_facts: "Experts and facts",
+};
+
+export interface Counts {
+  passes_in_row: number;
+  passes_needed: number;
+  sets_in_row: number | null;
+  cleared: boolean;
+}
+
+// The skill's rule ("Clear it"), worked out from a tactic's round results, oldest first (true is a pass).
+// Rounds count in a row (2; 3 for questions that make the point). Finding the flaws and experts and facts
+// count in sets of three rounds, a set passing on two of them, and 3 passing sets in a row clear them; a
+// set still under way is not counted yet.
+export function countsFor(id: string, results: readonly boolean[]): Counts {
+  const needed = passesNeeded(id);
+  if (!BY_SETS.includes(id)) {
+    let inRow = 0;
+    for (const passed of results) inRow = passed ? inRow + 1 : 0;
+    return { passes_in_row: inRow, passes_needed: needed, sets_in_row: null, cleared: inRow >= needed };
+  }
+  let sets = 0;
+  for (let i = 0; i + 3 <= results.length; i += 3) sets = results.slice(i, i + 3).filter(Boolean).length >= 2 ? sets + 1 : 0;
+  return { passes_in_row: 0, passes_needed: needed, sets_in_row: sets, cleared: sets >= 3 };
+}
 
 
 type Schema = { [key: string]: unknown };
@@ -98,6 +133,13 @@ const TACTIC = object({
   passes_needed: int(1, 3, "2; 3 for questions_that_make_the_point."),
   sets_in_row: intOrNull(0, 9, "finding_the_flaws and experts_and_facts only: passing sets of three rounds in a row, 3 needed. null for the others."),
 });
+
+// What the card keeps of a tactic: the coach's entry, and the round results the site counts from. The
+// coach does not send the results (its tool has no such field), so they are not required of a save.
+const CARD_TACTIC: Schema = {
+  ...TACTIC,
+  properties: { ...(TACTIC.properties as Record<string, Schema>), results: list({ type: "boolean" }, "His rounds of this tactic that were passed (true) or failed (false), oldest first.") },
+};
 
 const LAST_ROUND = object({
   date: date("The day of the round, YYYY-MM-DD."),
@@ -182,7 +224,7 @@ export const CARD_SCHEMA: Schema = object({
   group: oneOf(GROUP_IDS),
   started_at: date("The first day he trained with this group."),
   ...PROGRESS,
-  tactics: list(TACTIC, "His group's tactics."),
+  tactics: list(CARD_TACTIC, "His group's tactics."),
   lessons: list(LESSON, "Each lesson he has begun."),
   last_round: orNull(LAST_ROUND, "The round just finished, or null before any round."),
   on_topic: ROUND.on_topic,
@@ -343,7 +385,38 @@ function mergeById(base: unknown, patch: unknown, order: readonly string[]): unk
   return [...byId.entries()].sort((a, b) => rank(a[0]) - rank(b[0])).map(([, e]) => e);
 }
 
-export function mergeCard(base: Record<string, unknown>, patch: Record<string, unknown>, objections: Objection[] = []): Record<string, unknown> {
+type Entry = Record<string, unknown>;
+const isEntry = (v: unknown): v is Entry => Boolean(v) && typeof v === "object" && !Array.isArray(v);
+const resultsIn = (t: Entry | undefined): boolean[] => (Array.isArray(t?.results) ? (t!.results as unknown[]).filter((r): r is boolean => typeof r === "boolean") : []);
+
+// A tactic with the count the site works out from its results. A coach's own count never stands; a tactic
+// already cleared stays cleared, as does one the results clear; one the coach calls cleared that they do not
+// goes back to the status it had.
+function counted(t: Entry, results: boolean[], was: unknown): Entry {
+  const c = countsFor(String(t.id), results);
+  const cleared = c.cleared || was === "cleared";
+  const claimed = t.status === "cleared" && !cleared;
+  return {
+    ...t,
+    status: cleared ? "cleared" : claimed ? (typeof was === "string" ? was : "drilling") : t.status,
+    passes_in_row: c.passes_in_row,
+    passes_needed: c.passes_needed,
+    sets_in_row: c.sets_in_row,
+    results,
+  };
+}
+
+// A card as the site reads it: every tactic's counts come from its results, never from what was saved
+// beside them. A card saved before results were kept has none, so its tactics not yet cleared read 0.
+export function withCounts(fields: Record<string, unknown>): Record<string, unknown> {
+  if (!Array.isArray(fields.tactics)) return fields;
+  return { ...fields, tactics: fields.tactics.map((t) => (isEntry(t) ? counted(t, resultsIn(t), t.status) : t)) };
+}
+
+// The coach's word that a round ended because he left it part-way.
+export const LEFT_PART_WAY = "he stopped it";
+
+export function mergeCard(base: Record<string, unknown>, patch: Record<string, unknown>, objections: Objection[] = [], ended?: string): Record<string, unknown> {
   const out: Record<string, unknown> = { ...base };
   if (objections.length) {
     const had = Array.isArray(base.new_objections) ? (base.new_objections as Objection[]) : [];
@@ -355,6 +428,19 @@ export function mergeCard(base: Record<string, unknown>, patch: Record<string, u
     if (key === "tactics") out.tactics = mergeById(base.tactics, value, TACTIC_IDS);
     else if (key === "lessons") out.lessons = mergeById(base.lessons, value, LESSON_IDS);
     else out[key] = value;
+  }
+  if (Array.isArray(out.tactics)) {
+    const before = new Map((Array.isArray(base.tactics) ? base.tactics : []).filter(isEntry).map((t) => [String(t.id), t]));
+    // A round the coach has just saved adds its result, once: not a save that sends the same round again,
+    // and not a round he left part-way, which is neither a pass nor a fail.
+    const last = out.last_round;
+    const fresh = isEntry(last) && typeof last.passed === "boolean" && ended !== LEFT_PART_WAY && JSON.stringify(last) !== JSON.stringify(base.last_round);
+    out.tactics = out.tactics.map((t) => {
+      if (!isEntry(t)) return t;
+      const was = before.get(String(t.id));
+      const results = resultsIn(was);
+      return counted(t, fresh && last.drill === t.id ? [...results, last.passed as boolean] : results, was?.status);
+    });
   }
   return normalise(out, CARD_SCHEMA) as Record<string, unknown>;
 }

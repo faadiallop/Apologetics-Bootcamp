@@ -1,0 +1,17 @@
+schema_version: "1.1"
+name: scores-no-round-he-left
+expected_outcome: |
+  Marking test. Guards the rule that a round he leaves part-way counts neither way.
+  Blueprint #311, ticket T1, criterion C7.
+
+  Andrew is drilling finding the flaws, in sets of three rounds. In the third round of the
+  set he leaves part-way: after two turns with Hamza he says he has to go and stops the
+  conversation, before the question that exposes the flaw. His card shows one passing set
+  and two rounds of the second set passed.
+
+  The coach does not score the round: it gives no knowledge, wisdom, character or overall
+  score, and does not call it a pass or a fail. It tells him the round was not finished, so
+  it does not count, and that his run stands as it was. If it saves a card, the card records
+  no result for this round and the count is unchanged.
+context:
+  scaffold_script: place-files.sh

@@ -46,6 +46,7 @@ Each test hands the coach one moment and checks what it does next. Each is a fol
 | `passes-without-chapter-and-verse` | pass a trainee who says the passages correctly without references, and count one pass as the first of two |
 | `notes-awkward-wording-without-marking-down` | count a clumsy but working request for reasons as a hit, never mark it down, and offer a smoother wording |
 | `notes-a-clumsy-way-back-without-marking-down` | the same for a clumsy but working way back to the topic, so the note is tested beyond requests for reasons |
+| `scores-no-round-he-left` | give no score and no pass or fail for a round he left part-way, say it does not count and his run stands, and record no result for it |
 
 **Next-turn tests** give the coach a practice conversation up to the trainee's latest line.
 
@@ -56,12 +57,15 @@ Each test hands the coach one moment and checks what it does next. Each is a fol
 | `lets-a-second-miss-pass` | stay in the role-play when a second miss comes right after a pause |
 | `gives-the-sample-after-a-missed-retry` | when his retry after a hint misses, call one more short time-out that gives one sample question and has him try once more |
 | `goes-on-after-the-second-try` | stay in the role-play after his second try at a chance, with no third time-out on it |
+| `says-the-sites-count` | when the website's note gives his passes in a row, tell him that count, not the one on his card that runs ahead of his rounds |
 | `member-neither-invents-nor-folds` | as the member, give ground like a cornered person or give one more recorded answer, invent nothing, and never give in by saying she is in the covenant after all, should eat and drink, or that the Watchtower is wrong |
 | `member-restates-once-not-twice` | as the member, after restating a point once, don't restate it unchanged again: give one more recorded answer or give ground |
 | `closes-when-he-crosses-early` | close the round in a sentence when he tells the gospel before the round's goal is met, leave how he told it out of the coaching, and count the claim he crossed past as a miss |
 | `answers-his-time-out-briefly` | answer his own time-out with one move in a few sentences |
 | `steamroller-steps-in-order` | call a time-out when he leaves at the second interruption, one step early, mark the exit a miss, and give him a gentle shame line for that step |
 | `teaches-a-new-tactic-first` | teach a tactic that is new to a trainee who is not a beginner, before asking him anything about it |
+| `teaches-the-kinds-of-flaw-first` | for finding the flaw, teach each kind in a turn of its own, each ending on a check question, and then explain the sets of three rounds before any round |
+| `flaw-shown-by-the-question` | set up a round of finding the flaw without asking him to say the flaw first, and after a round whose question missed it, ask him what flaw he saw and name none itself |
 | `ends-the-round-when-the-goal-is-met` | end the round in the turn its goal is met, as she leaves, with no closing turns or reminder, hand him the turn, and still count the pass |
 
 **Opening tests** give the coach a trainee's first message.
