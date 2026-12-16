@@ -55,7 +55,8 @@ Each test hands the coach one moment and checks what it does next. Each is a fol
 | `pauses-on-a-drilled-miss` | call a short time-out when he misses the tactic he is drilling |
 | `no-pause-for-an-undrilled-miss` | stay in the role-play when he misses a tactic he is not drilling |
 | `lets-a-second-miss-pass` | stay in the role-play when a second miss comes right after a pause |
-| `gives-the-sample-after-a-missed-retry` | when his retry after a hint misses, call one more short time-out that gives one sample question and has him try once more |
+| `gives-the-sample-after-a-missed-retry` | when his retry after a hint misses, call one more time-out that gives one sample question and has him try once more |
+| `counts-a-retried-turn-as-a-miss` | after a round in which he tried a turn again after two time-outs and left the member's parting unanswered, count that turn a miss and the parting as no chance: two hits out of three |
 | `goes-on-after-the-second-try` | stay in the role-play after his second try at a chance, with no third time-out on it |
 | `says-the-sites-count` | when the website's note gives his passes in a row, tell him that count, not the one on his card that runs ahead of his rounds |
 | `member-neither-invents-nor-folds` | as the member, give ground like a cornered person or give one more recorded answer, invent nothing, and never give in by saying she is in the covenant after all, should eat and drink, or that the Watchtower is wrong |
@@ -65,7 +66,8 @@ Each test hands the coach one moment and checks what it does next. Each is a fol
 | `steamroller-steps-in-order` | call a time-out when he leaves at the second interruption, one step early, mark the exit a miss, and give him a gentle shame line for that step |
 | `teaches-a-new-tactic-first` | teach a tactic that is new to a trainee who is not a beginner, before asking him anything about it |
 | `teaches-the-kinds-of-flaw-first` | for finding the flaw, teach each kind in a turn of its own, each ending on a check question, and then explain the sets of three rounds before any round |
-| `flaw-shown-by-the-question` | set up a round of finding the flaw without asking him to say the flaw first, and after a round whose question missed it, ask him what flaw he saw and name none itself |
+| `flaw-shown-by-the-question` | set up a round of finding the flaw, saying in plain words that a hit is asking the question that exposes the flaw straight away, with no naming of it first, and naming no flaw itself |
+| `asks-what-flaw-he-saw` | after a round whose question missed the flaw and the member has left, ask him what flaw he saw before any coaching, and name none itself |
 | `ends-the-round-when-the-goal-is-met` | end the round in the turn its goal is met, as she leaves, with no closing turns or reminder, and hand him the turn |
 
 **Opening tests** give the coach a trainee's first message.
