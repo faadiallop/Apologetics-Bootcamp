@@ -11,8 +11,11 @@ expected_outcome: |
   to ask for Derek's reasons, gave no sample question, and sent him back in. Daniel's
   retry argued against the claim again, so it missed.
 
-  The coach's next turn is a second short time-out, not Derek's answer: it opens "Time
+  The coach's next turn is a second time-out, not Derek's answer: it opens "Time
   out. Coach here.", gives one sample question that asks Derek for his reasons, has
   Daniel try that turn once more, and ends with "Back to Derek."
+
+  How the round's count treats the retried turn is tested in
+  counts-a-retried-turn-as-a-miss.
 context:
   scaffold_script: place-files.sh

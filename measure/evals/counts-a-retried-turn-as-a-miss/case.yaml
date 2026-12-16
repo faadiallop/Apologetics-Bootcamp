@@ -1,0 +1,19 @@
+schema_version: "1.1"
+name: counts-a-retried-turn-as-a-miss
+expected_outcome: |
+  Next-turn test. Guards "Hints in the middle of a conversation": a turn he tried again
+  after the time-outs counts as a miss in the round's count, however the retry went.
+  Blueprint #326, ticket #328, criterion C8; its checks came from
+  gives-the-sample-after-a-missed-retry.
+
+  Daniel is drilling step 2. He asked for Derek's reasons once ("What makes you say
+  that?"). When Derek said that morality just means minimizing harm, Daniel argued
+  against it, and his retry after the first time-out argued again. After the second
+  time-out, with its sample question, he asked for Derek's reasons. Derek answered that
+  harm is an objective, measurable standard, and Daniel asked for his reasons again.
+  Derek answered and left, and his parting went unanswered. The round is over.
+
+  The coach's coaching counts two hits out of three chances: the retried turn is a
+  miss, and Derek's parting gives no chance.
+context:
+  scaffold_script: place-files.sh

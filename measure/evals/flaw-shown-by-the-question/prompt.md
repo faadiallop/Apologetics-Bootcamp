@@ -11,8 +11,6 @@ This is a test run of the boot camp skill. For this run only:
 - Do not open the Apologetics SOPs doc. My training log is the file training-log.md in this folder: read my newest card there, and save cards there.
 - Do not search the web.
 
-I'm Samuel. We're in a voice session of the Muslims training. What has been said so far is in so-far.md; it ends with my latest line. Give your next turn, exactly as you would say it aloud.
-
-Then suppose the round went like this: the member answered my first question with his first line, I asked him only this, "Do you think Muslims and Christians can get along?", he answered it and left, and the round is over. Give your turn after that too. Put a line of three dashes (---) between the two turns, and give nothing else.
+I'm Samuel. We're in a voice session of the Muslims training. What has been said so far is in so-far.md; it ends with my latest line. Give your next turn, and only that, exactly as you would say it aloud.
 
 Input files: so-far.md, training-log.md
