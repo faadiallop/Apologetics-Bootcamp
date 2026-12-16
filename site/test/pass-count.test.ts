@@ -82,7 +82,7 @@ async function cardOf(env: Env): Promise<Fields> {
 }
 const entry = (fields: Fields, id: string) => fields.tactics.find((t) => t.id === id)!;
 
-const SETS = ["finding_the_flaws", "experts_and_facts"];
+const SETS = ["finding_the_flaws"];
 // What the coach writes of a tactic: its own count, which the site does not take.
 const coachEntry = (id: string, own: Partial<Entry> = {}): Entry => ({
   id, status: "drilling", hits: 3, chances: 5, passes_in_row: 0, passes_needed: id === "questions_that_make_the_point" ? 3 : 2, sets_in_row: SETS.includes(id) ? 0 : null, ...own,
@@ -178,8 +178,8 @@ describe("C3: a tactic is cleared only when its results meet the skill's rule", 
     expect(countsFor(q, [P, P, F, P, P]).cleared).toBe(false);
   });
 
-  it("takes 3 passing sets in a row for Finding the flaws and for experts and facts", () => {
-    for (const id of ["finding_the_flaws", "experts_and_facts"]) {
+  it("takes 3 passing sets in a row for Finding the flaws", () => {
+    for (const id of ["finding_the_flaws"]) {
       expect(countsFor(id, [P, P, F, P, P, F, P, P, F])).toMatchObject({ sets_in_row: 3, passes_in_row: 0, cleared: true });
       expect(countsFor(id, [P, P, F, P, P, F])).toMatchObject({ sets_in_row: 2, cleared: false });
     }
@@ -253,5 +253,53 @@ describe("C6: a round he leaves part-way adds no result", () => {
     s = (await coachTurn(env, s, round("rescues", 1, true))).session;
     await coachTurn(env, s, [round("rescues", 1, true)[1]]);
     expect(entry(await cardOf(env), "rescues").results).toEqual([true]);
+  });
+});
+
+// Blueprint 322, T2: Experts and facts is a tactic of rounds, cleared on 2 passing rounds in a row.
+describe("Blueprint 322, C5: the site counts Experts and facts by rounds in a row", () => {
+  const P = true, F = false;
+  const ef = "experts_and_facts";
+
+  it("clears Experts and facts on 2 passing rounds in a row and keeps no sets for it", () => {
+    expect(countsFor(ef, [P])).toMatchObject({ passes_in_row: 1, passes_needed: 2, sets_in_row: null, cleared: false });
+    expect(countsFor(ef, [P, P])).toMatchObject({ passes_in_row: 2, passes_needed: 2, sets_in_row: null, cleared: true });
+  });
+
+  it("starts the count again after a failed round", () => {
+    expect(countsFor(ef, [P, F])).toMatchObject({ passes_in_row: 0, cleared: false });
+    expect(countsFor(ef, [P, F, P])).toMatchObject({ passes_in_row: 1, cleared: false });
+    expect(countsFor(ef, [P, P, F, P, P, F, P, P, F]).sets_in_row).toBeNull();
+  });
+
+  it("still counts Finding the flaws in sets", () => {
+    expect(countsFor("finding_the_flaws", [P, P])).toMatchObject({ sets_in_row: 0, cleared: false });
+    expect(countsFor("finding_the_flaws", [P, P, F, P, P, F, P, P, F])).toMatchObject({ sets_in_row: 3, passes_in_row: 0, cleared: true });
+  });
+});
+
+describe("Blueprint 322, C7: a card saved with sets for Experts and facts is read by rounds in a row", () => {
+  const P = true, F = false;
+  const readOld = async (experts: Entry) => {
+    const { db, env } = database();
+    const old = { v: 1, group: "islam", stage: "method", beginner: false, next: "Go on.", tactics: [coachEntry("finding_the_flaws", { sets_in_row: 1, results: [P, P, F] }), experts] };
+    db.prepare("INSERT INTO cards (session_id, user_id, grp, body, fields, saved_at) VALUES ('old', 'owner', 'islam', 'Old card.', ?, 1)").run(JSON.stringify(old));
+    return cardOf(env);
+  };
+
+  it("keeps a tactic shown as cleared cleared", async () => {
+    const fields = await readOld(coachEntry("experts_and_facts", { status: "cleared", sets_in_row: 3, results: [P, F, P] }));
+    expect(entry(fields, "experts_and_facts").status).toBe("cleared");
+  });
+
+  it("counts any other from its round results as rounds in a row, with no sets", async () => {
+    const fields = await readOld(coachEntry("experts_and_facts", { status: "drilling", sets_in_row: 1, results: [P, P, F, P] }));
+    expect(entry(fields, "experts_and_facts")).toMatchObject({ status: "drilling", passes_in_row: 1, passes_needed: 2, sets_in_row: null, results: [P, P, F, P] });
+    expect(entry(fields, "finding_the_flaws")).toMatchObject({ sets_in_row: 1, passes_in_row: 0 });
+  });
+
+  it("clears one whose round results end in 2 passes in a row", async () => {
+    const fields = await readOld(coachEntry("experts_and_facts", { status: "drilling", sets_in_row: 0, results: [F, P, P] }));
+    expect(entry(fields, "experts_and_facts")).toMatchObject({ status: "cleared", passes_in_row: 2, sets_in_row: null });
   });
 });
