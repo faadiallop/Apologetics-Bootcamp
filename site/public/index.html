@@ -986,7 +986,7 @@ const TACTIC_NAME = {
   questions_that_make_the_point: "Questions that make the point", turnabout: "Turnabout", finding_the_flaws: "Finding the flaws", experts_and_facts: "Experts and facts",
 };
 const TACTIC_IDS = Object.keys(TACTIC_NAME);
-const tacticsFor = (g) => (g === "jehovahs-witnesses" ? TACTIC_IDS.filter((t) => t !== "experts_and_facts") : TACTIC_IDS);
+const tacticsFor = () => TACTIC_IDS;
 const LESSON_NAME = {
   scripture_on_error: "Their error, from Scripture", carry_yourself: "How to carry yourself", background: "Who they are", beliefs: "What they believe",
   argument: "The argument", ...TACTIC_NAME, their_answers: "Their answers", gospel: "The gospel", bridge: "Crossing to Christ",
@@ -1753,7 +1753,9 @@ const setMark = (r) => { const [c, ch, w] = SET_MARK[r]; return `<span class="m 
 function panelRow(t) {
   const name = esc(TACTIC_NAME[t.id]);
   if (t.sets_in_row === null || t.sets_in_row === undefined || t.status === "cleared") {
-    return `<div class="row"><span>${name}</span><span style="font-weight:600">${tacticStatus(t).text}</span></div>`;
+    // A tactic of rounds under way reads its passes in a row: "Drilling · 1 of 2 in a row".
+    const inRow = t.status === "drilling" || t.status === "hard" ? " in a row" : "";
+    return `<div class="row"><span>${name}</span><span style="font-weight:600">${tacticStatus(t).text}${inRow}</span></div>`;
   }
   const results = t.results || [];
   const sets = Math.floor(results.length / 3) + 1;

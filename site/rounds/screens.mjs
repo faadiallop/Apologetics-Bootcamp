@@ -127,9 +127,9 @@ for (const [name, width, height] of [["a phone", 390, 780], ["a short phone", 39
   const path = await text(page, "#page");
   const tabs = await page.evaluate(() => document.activeElement?.tagName);
   await shot(page, "path-phone");
-  check(/Stage 3 of 5 · The method/.test(path) && /The rescues\s+Hard · 0 of 2/.test(path) && /All 8 tactics/.test(path) && /Review: Matthew 26:26–28 · John 6:53/.test(path)
+  check(/Stage 3 of 5 · The method/.test(path) && /The rescues\s+Hard · 0 of 2/.test(path) && /All 9 tactics/.test(path) && /Review: Matthew 26:26–28 · John 6:53/.test(path)
     && /Start voice session/.test(path) && tabs === "H1", "A group opens its path: stage, tactics, next session, and focus on its heading", { path, tabs });
-  await page.locator("a", { hasText: "All 8 tactics" }).click();
+  await page.locator("a", { hasText: "All 9 tactics" }).click();
   await page.locator("h1", { hasText: "Tactic board" }).waitFor();
   await page.locator('[data-filter="hard"]').click();
   const hard = await page.locator("#page .tactic").allInnerTexts();

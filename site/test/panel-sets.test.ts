@@ -97,3 +97,23 @@ describe("C12: a cleared Finding the flaws shows no sets", () => {
     expect(row.textContent).not.toContain("round");
   });
 });
+
+// Blueprint 322, T2: Experts and facts counts rounds in a row, so its row shows no sets.
+describe("Blueprint 322, C6: the panel's Experts and facts row reads N of 2 in a row, or Cleared, with no sets", () => {
+  const experts = (status: string, results: boolean[], inRow: number) =>
+    tactic("experts_and_facts", status, { passes_in_row: inRow, passes_needed: 2, sets_in_row: null, results });
+
+  it("reads 1 of 2 in a row with no set lines or marks", async () => {
+    const row = rowOf(await panelWith([tactic("gather", "cleared"), experts("drilling", [true, false, true], 1)]), "Experts and facts");
+    expect(row.textContent).toContain("1 of 2 in a row");
+    expect(row.querySelectorAll(".setline, .m, [role='group']").length).toBe(0);
+    expect(row.textContent).not.toContain("Set");
+  });
+
+  it("reads Cleared with no set lines or marks", async () => {
+    const row = rowOf(await panelWith([experts("cleared", [false, true, true], 2)]), "Experts and facts");
+    expect(row.textContent).toContain("Cleared");
+    expect(row.textContent).not.toContain("in a row");
+    expect(row.querySelectorAll(".setline, .m, [role='group']").length).toBe(0);
+  });
+});
