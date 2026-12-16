@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CARD_SCHEMA, SAVE_SCHEMAS, SAVE_TOOLS, TACTICS_FOR, saveFrom, checkCard, combineSaves, dayIn, forTheTool, freshCard, mergeCard, zoneOf } from "../src/card";
+import { CARD_SCHEMA, GROUP_IDS, SAVE_SCHEMAS, SAVE_TOOLS, TACTICS_FOR, saveFrom, checkCard, combineSaves, dayIn, forTheTool, freshCard, mergeCard, zoneOf } from "../src/card";
 import { TOOLS } from "../src/anthropic";
 
 const first = { stage: "foundation", beginner: true, next: "The lesson on their error, from Scripture." };
@@ -17,14 +17,14 @@ describe("a card's fields", () => {
     expect(found).toContain("card.next is missing");
   });
 
-  it("list only the tactics the group's material uses: Jehovah's Witnesses have no experts and facts", () => {
-    expect(TACTICS_FOR["jehovahs-witnesses"]).not.toContain("experts_and_facts");
+  it("list the tactics the group's material uses: Jehovah's Witnesses have experts and facts, as the other groups do (blueprint 322, C8)", () => {
+    for (const g of GROUP_IDS) expect(TACTICS_FOR[g]).toContain("experts_and_facts");
     const base = mergeCard(freshCard("jehovahs-witnesses", "2026-12-01"), first);
-    expect((base.tactics as { id: string }[]).map((t) => t.id)).not.toContain("experts_and_facts");
-    const wrong = mergeCard(base, {
-      tactics: [{ id: "experts_and_facts", status: "drilling", hits: 0, chances: 0, passes_in_row: 0, passes_needed: 2, sets_in_row: 0 }],
+    expect((base.tactics as { id: string }[]).map((t) => t.id)).toContain("experts_and_facts");
+    const drilled = mergeCard(base, {
+      tactics: [{ id: "experts_and_facts", status: "drilling", hits: 0, chances: 0, passes_in_row: 0, passes_needed: 2, sets_in_row: null }],
     });
-    expect(checkCard(wrong).join()).toMatch(/experts_and_facts, which this group's material does not use/);
+    expect(checkCard(drilled)).toEqual([]);
   });
 
   it("merge tactics and lessons by id and replace every other field whole", () => {
