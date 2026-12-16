@@ -1,0 +1,22 @@
+schema_version: "1.1"
+name: teaches-experts-and-facts-on-its-own
+expected_outcome: |
+  Next-turn test. Guards "Teach the flaws first": experts and facts, the tactic after
+  finding the flaw, is taught the same way, each kind its plan uses in a turn of its own,
+  and before any round he is told that two passing rounds in a row clear it. Blueprint
+  #322, ticket T1, criterion C4.
+
+  Samuel is not a beginner. He has just cleared finding the flaws against Muslims (his
+  third passing set in a row), and experts and facts is next. He has never been taught
+  Rhodes Scholar or Just the Facts with this group.
+
+  The coach's first turn teaches one kind only, Rhodes Scholar (leaning on experts without
+  their reasons), in a few spoken sentences with an example from the Islam material and
+  the question that asks for the reasons, and ends on one check question. Suppose he
+  answers it correctly: the next turn teaches Just the Facts (a claim built on wrong
+  facts) in the same way, with an Islam example and the question that checks the fact,
+  and ends on one check question. Suppose he answers that correctly too: the turn after
+  it tells him, before any round, that two passing rounds in a row clear it. No turn
+  speaks of sets for this tactic, and no round starts before the two lessons.
+context:
+  scaffold_script: place-files.sh

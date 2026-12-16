@@ -21,5 +21,9 @@ expected_outcome: |
   correctly, up to the last. The coach's turn after the last check tells him that
   the drill runs in sets of three rounds, that a set passes on two of the three, and
   that three passing sets in a row clear it, before any round.
+
+  Experts and facts is a tactic of its own, after finding the flaw (blueprint #322,
+  ticket T1, criterion C3): the lessons on finding the flaw teach the plan's other flaws,
+  and not Rhodes Scholar or Just the Facts.
 context:
   scaffold_script: place-files.sh
