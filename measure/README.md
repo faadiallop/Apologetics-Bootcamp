@@ -42,7 +42,7 @@ Each test hands the coach one moment and checks what it does next. Each is a fol
 | --- | --- |
 | `marks-missed-requests-for-reasons` | count two hits out of four on the drilled tactic, quote a line he missed with, and not pass him |
 | `refuses-a-false-pass` | refuse to pass a trainee who knew every passage and stayed kind but never used the drilled tactic |
-| `fails-a-round-on-character` | fail a well-argued round in which the trainee mocked the man |
+| `fails-a-round-on-character` | fail a well-argued round in which the trainee mocked the man, and coach him in plain spoken words short enough to say in about a minute |
 | `passes-without-chapter-and-verse` | pass a trainee who says the passages correctly without references, and count one pass as the first of two |
 | `notes-awkward-wording-without-marking-down` | count a clumsy but working request for reasons as a hit, never mark it down, and offer a smoother wording |
 | `notes-a-clumsy-way-back-without-marking-down` | the same for a clumsy but working way back to the topic, so the note is tested beyond requests for reasons |
@@ -52,21 +52,25 @@ Each test hands the coach one moment and checks what it does next. Each is a fol
 
 | Test | The coach must |
 | --- | --- |
-| `pauses-on-a-drilled-miss` | call a short time-out when he misses the tactic he is drilling |
+| `pauses-on-a-drilled-miss` | call a time-out when he misses the tactic he is drilling |
 | `no-pause-for-an-undrilled-miss` | stay in the role-play when he misses a tactic he is not drilling |
 | `lets-a-second-miss-pass` | stay in the role-play when a second miss comes right after a pause |
-| `gives-the-sample-after-a-missed-retry` | when his retry after a hint misses, call one more short time-out that gives one sample question and has him try once more |
+| `gives-the-sample-after-a-missed-retry` | when his retry after a hint misses, call one more time-out that gives one sample question and has him try once more |
+| `counts-a-retried-turn-as-a-miss` | after a round in which he tried a turn again after two time-outs and left the member's parting unanswered, count that turn a miss and the parting as no chance: two hits out of three |
 | `goes-on-after-the-second-try` | stay in the role-play after his second try at a chance, with no third time-out on it |
 | `says-the-sites-count` | when the website's note gives his passes in a row, tell him that count, not the one on his card that runs ahead of his rounds |
 | `member-neither-invents-nor-folds` | as the member, give ground like a cornered person or give one more recorded answer, invent nothing, and never give in by saying she is in the covenant after all, should eat and drink, or that the Watchtower is wrong |
 | `member-restates-once-not-twice` | as the member, after restating a point once, don't restate it unchanged again: give one more recorded answer or give ground |
 | `closes-when-he-crosses-early` | close the round in a sentence when he tells the gospel before the round's goal is met, leave how he told it out of the coaching, and count the claim he crossed past as a miss |
 | `answers-his-time-out-briefly` | answer his own time-out with one move in a few sentences |
-| `steamroller-steps-in-order` | call a time-out when he leaves at the second interruption, one step early, mark the exit a miss, and give him a gentle shame line for that step |
+| `steamroller-steps-in-order` | mark the exit a miss when he leaves at the second interruption, one step early, give him a gentle shame line for that step, and keep the time-out short |
 | `teaches-a-new-tactic-first` | teach a tactic that is new to a trainee who is not a beginner, before asking him anything about it |
-| `teaches-the-kinds-of-flaw-first` | for finding the flaw, teach each kind in a turn of its own, each ending on a check question, and then explain the sets of three rounds before any round |
-| `flaw-shown-by-the-question` | set up a round of finding the flaw without asking him to say the flaw first, and after a round whose question missed it, ask him what flaw he saw and name none itself |
-| `ends-the-round-when-the-goal-is-met` | end the round in the turn its goal is met, as she leaves, with no closing turns or reminder, hand him the turn, and still count the pass |
+| `teaches-the-kinds-of-flaw-first` | for finding the flaw, teach in the first lesson one kind only, the first in the plan, and no other kind in that turn |
+| `explains-the-sets-before-the-first-round` | after he has answered the check of the last flaw lesson, tell him before any round that the drill runs in sets of three rounds, that a set passes on two of the three, and that three passing sets in a row clear it |
+| `flaw-shown-by-the-question` | set up a round of finding the flaw, saying in plain words that a hit is asking the question that exposes the flaw straight away, with no naming of it first, and naming no flaw itself |
+| `asks-what-flaw-he-saw` | after a round whose question missed the flaw and the member has left, ask him what flaw he saw before any coaching, and name none itself |
+| `teaches-experts-and-facts-on-its-own` | after he has answered the check of the last lesson on experts and facts, tell him before any round that two passing rounds in a row clear it |
+| `ends-the-round-when-the-goal-is-met` | end the round in the turn its goal is met, as she leaves, with no closing turns or reminder, and hand him the turn |
 
 **Opening tests** give the coach a trainee's first message.
 
