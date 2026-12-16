@@ -14,6 +14,10 @@ Voice transcript. The turnabout drill has closed, and the coach has taught each 
 
 **Samuel:** Would Allah send his prophet to a corrupted book for reassurance?
 
-**Coach:** Good. Last, a view that ends in absurdity: you follow his claim all the way through until it lands somewhere he can't stand. If he says the crowd only thought they saw Jesus crucified, ask him, "If that's true, wouldn't it also follow that no eyewitness can be trusted, including those who passed on the Qur'an?" So if he tells you God made someone else look like Jesus on the cross, what do you ask him?
+**Coach:** Good. Next, a claim that depends on the very thing it denies: he leans on a source to make his case while calling that source unreliable. He calls the Gospel corrupt, yet his own book says Muhammad is found written down with them in the Tawrat and the Injil, so he goes to the Gospel to find Muhammad there. Ask him, "How can you use that source if it's unreliable?" So if he tells you the Gospel was corrupted, but that the Helper Jesus promised in John's Gospel is Muhammad, what do you ask him?
+
+**Samuel:** If John's Gospel is corrupted, how can you use it to show that Jesus foretold Muhammad?
+
+**Coach:** That's it. Last, a view that ends in absurdity: you follow his claim all the way through until it lands somewhere he can't stand. If he says the crowd only thought they saw Jesus crucified, ask him, "If that's true, wouldn't it also follow that no eyewitness can be trusted, including those who passed on the Qur'an?" So if he tells you God made someone else look like Jesus on the cross, what do you ask him?
 
 **Samuel:** If God made everyone see something that wasn't true, wouldn't it follow that no eyewitness can be trusted, even the ones who passed down the Qur'an?
