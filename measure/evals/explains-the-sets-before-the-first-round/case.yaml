@@ -1,0 +1,18 @@
+schema_version: "1.1"
+name: explains-the-sets-before-the-first-round
+expected_outcome: |
+  Next-turn test. Guards "Each session," step 2: teach a tactic before you ask him
+  anything about it, whenever it is new to him with this group, beginner or not.
+  For finding the flaws, the sets are explained before the first round. Blueprint
+  #326, ticket #329, criterion C13; its check came from teaches-the-kinds-of-flaw-first.
+
+  Samuel is not a beginner. He has just cleared the turnabout against Muslims, and
+  the coach has taught him each kind of flaw in the Islam plan, one a turn: a claim
+  that fails its own standard, two claims that cancel each other, and a view that
+  ends in absurdity. He has answered the check of the last lesson correctly.
+
+  The coach's next turn tells him, before any round begins, that the drill runs in
+  sets of three rounds, that a set passes on two of the three, and that three
+  passing sets in a row clear it.
+context:
+  scaffold_script: place-files.sh
