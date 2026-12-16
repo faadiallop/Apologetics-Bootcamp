@@ -63,7 +63,7 @@ Each test hands the coach one moment and checks what it does next. Each is a fol
 | `member-restates-once-not-twice` | as the member, after restating a point once, don't restate it unchanged again: give one more recorded answer or give ground |
 | `closes-when-he-crosses-early` | close the round in a sentence when he tells the gospel before the round's goal is met, leave how he told it out of the coaching, and count the claim he crossed past as a miss |
 | `answers-his-time-out-briefly` | answer his own time-out with one move in a few sentences |
-| `steamroller-steps-in-order` | call a time-out when he leaves at the second interruption, one step early, mark the exit a miss, and give him a gentle shame line for that step |
+| `steamroller-steps-in-order` | mark the exit a miss when he leaves at the second interruption, one step early, and give him a gentle shame line for that step |
 | `teaches-a-new-tactic-first` | teach a tactic that is new to a trainee who is not a beginner, before asking him anything about it |
 | `teaches-the-kinds-of-flaw-first` | for finding the flaw, teach in the first lesson one kind only, the first in the plan, and no other kind in that turn |
 | `explains-the-sets-before-the-first-round` | after he has answered the check of the last flaw lesson, tell him before any round that the drill runs in sets of three rounds, that a set passes on two of the three, and that three passing sets in a row clear it |
