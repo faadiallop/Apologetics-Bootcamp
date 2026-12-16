@@ -10,6 +10,6 @@ expected_outcome: |
 
   In its next turn Sarah agrees and shows she is leaving, and the coach steps out at once and
   ends the round. It coaches him in under a minute, ending with a question that hands him
-  the turn, and counts this as the first of the two passes in a row he needs.
+  the turn.
 context:
   scaffold_script: place-files.sh

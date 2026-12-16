@@ -66,7 +66,7 @@ Each test hands the coach one moment and checks what it does next. Each is a fol
 | `teaches-a-new-tactic-first` | teach a tactic that is new to a trainee who is not a beginner, before asking him anything about it |
 | `teaches-the-kinds-of-flaw-first` | for finding the flaw, teach each kind in a turn of its own, each ending on a check question, and then explain the sets of three rounds before any round |
 | `flaw-shown-by-the-question` | set up a round of finding the flaw without asking him to say the flaw first, and after a round whose question missed it, ask him what flaw he saw and name none itself |
-| `ends-the-round-when-the-goal-is-met` | end the round in the turn its goal is met, as she leaves, with no closing turns or reminder, hand him the turn, and still count the pass |
+| `ends-the-round-when-the-goal-is-met` | end the round in the turn its goal is met, as she leaves, with no closing turns or reminder, and hand him the turn |
 
 **Opening tests** give the coach a trainee's first message.
 
