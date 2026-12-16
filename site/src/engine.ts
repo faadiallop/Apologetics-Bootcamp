@@ -1,3 +1,4 @@
+import { TACTIC_NAMES } from "./card";
 import type { CardSave } from "./card";
 import { coachMessages } from "./round";
 import type { ChatMessage, SessionState } from "./round";
@@ -90,13 +91,23 @@ export interface Kept {
   problems: string[];
 }
 
-export type Keep = (save: CardSave) => Promise<Kept>;
+export type Keep = (save: CardSave, ended?: string) => Promise<Kept>;
 const keepAsSent: Keep = async (save) => ({ card: save.card ?? "", fields: save.fields, problems: [] });
 
 export const SAVED = (card: string, fields: Record<string, unknown> | null = null, wordsChanged = true) =>
   "in your last turn you saved his card. It is now his newest card, in place of any earlier one." +
   (wordsChanged ? `\n\nThe written card:\n\n${card}` : " Its written card is unchanged.") +
-  (fields ? `\n\nIts fields, as the website now holds them:\n${JSON.stringify(fields)}` : "");
+  (fields ? `\n\nIts fields, as the website now holds them:\n${JSON.stringify(fields)}` : "") +
+  countsNote(fields);
+
+// The count the site worked out from his round results, to tell him in place of any of the coach's own.
+function countsNote(fields: Record<string, unknown> | null): string {
+  const tactics = Array.isArray(fields?.tactics) ? (fields!.tactics as Record<string, unknown>[]) : [];
+  const lines = tactics
+    .filter((t) => Array.isArray(t.results) && t.results.length > 0 && t.status !== "cleared")
+    .map((t) => `${TACTIC_NAMES[t.id as keyof typeof TACTIC_NAMES] ?? t.id}: ` + (t.sets_in_row === null || t.sets_in_row === undefined ? `${t.passes_in_row} of ${t.passes_needed} in a row` : `${t.sets_in_row} of 3 passing sets in a row`));
+  return lines.length ? `\n\nThe website counts his rounds itself, from each round's result, and its count is the one to tell him, never a count of your own. Now: ${lines.join("; ")}.` : "";
+}
 
 export const INVALID = (problems: string[], wordsKept: boolean) =>
   `in your last turn the fields were invalid: ${problems.slice(0, 12).join("; ")}. ` +
@@ -138,7 +149,7 @@ export async function takeTurn(session: Session, text: string, models: Models, s
 
   let kept: Kept | undefined;
   if (coach.save) {
-    kept = await keep(coach.save);
+    kept = await keep(coach.save, coach.roundEnded);
     session.pending.push(kept.problems.length ? INVALID(kept.problems, Boolean(coach.save.card)) : SAVED(kept.card, kept.fields, Boolean(coach.save.card)));
   } else if (coach.cardCutOff) session.pending.push(NOT_SAVED);
 

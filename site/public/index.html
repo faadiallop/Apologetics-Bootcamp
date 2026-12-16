@@ -157,6 +157,16 @@
   .row > :first-child { min-width: 0; }
   .row > :last-child { flex: none; }
   .row.hard { background: rgba(255,244,232,.85); }
+  .row.sets { flex-direction: column; align-items: stretch; gap: 8px; }
+  .row.sets .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .row.sets .sets-list { display: flex; flex-direction: column; gap: 6px; }
+  .setline { display: flex; align-items: center; gap: 10px; }
+  .setline b { font: 500 12px/1 var(--mono); width: 44px; }
+  .setline .set { display: inline-flex; gap: 3px; }
+  .m { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; font: 700 13px/1 var(--sans); }
+  .m.pass { background: #E7F5EC; color: #17663A; box-shadow: inset 0 0 0 2px #2E9E55; }
+  .m.fail { background: #FDECEA; color: #B42318; box-shadow: inset 0 0 0 2px #D92D20; }
+  .m.todo { background: rgba(10,22,40,.06); color: #3D5573; }
   .row a { font-weight: 600; text-decoration: none; }
   .dots { display: inline-flex; gap: 3px; margin-left: 6px; vertical-align: middle; }
   .dots i { width: 8px; height: 8px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--accent); }
@@ -942,6 +952,7 @@ function listenStreamed() {
     const socket = opened ? opened.socket : streamSocket();
     ws = socket.ws;
     streaming = socket;
+    socket.send(JSON.stringify({ type: "asked" }));
     ws.onmessage = (e) => {
       let m = {};
       try { m = JSON.parse(e.data); } catch {}
@@ -1736,6 +1747,24 @@ $("end").addEventListener("click", () => {
   finish("ended", undefined, { coached });
 });
 
+// A set-counted tactic that is not yet cleared shows its rounds set by set: O passed, X failed, a dot still to come.
+const SET_MARK = { true: ["pass", "O", "passed"], false: ["fail", "X", "failed"], null: ["todo", "·", "to come"] };
+const setMark = (r) => { const [c, ch, w] = SET_MARK[r]; return `<span class="m ${c}" aria-label="${w}">${ch}</span>`; };
+function panelRow(t) {
+  const name = esc(TACTIC_NAME[t.id]);
+  if (t.sets_in_row === null || t.sets_in_row === undefined || t.status === "cleared") {
+    return `<div class="row"><span>${name}</span><span style="font-weight:600">${tacticStatus(t).text}</span></div>`;
+  }
+  const results = t.results || [];
+  const sets = Math.floor(results.length / 3) + 1;
+  const lines = Array.from({ length: sets }, (_, n) => {
+    const label = `Set ${n + 1}`;
+    const marks = [0, 1, 2].map((i) => setMark(results[n * 3 + i] ?? null)).join("");
+    return `<div class="setline"><b aria-hidden="true">${label}</b><span class="set" role="group" aria-label="${label}">${marks}</span></div>`;
+  }).join("");
+  return `<div class="row sets"><div class="top"><span>${name}</span><span style="font-weight:600">Set ${sets} · round ${results.length % 3 + 1} of 3</span></div>
+    <div class="sets-list">${lines}</div><span class="small muted">${t.sets_in_row} of 3 sets passed</span></div>`;
+}
 function renderPanel() {
   const g = live.group, f = fieldsOf(g);
   if (!f) {
@@ -1747,10 +1776,7 @@ function renderPanel() {
   const inHand = tacticInHand(f, all);
   // The cleared ones latest first, so the first tactic of the syllabus (Gather) sits at the bottom.
   const shown = [...(inHand ? [inHand] : []), ...all.filter((t) => t.status === "cleared").reverse()];
-  const rows = shown.map((t) => {
-    const s = tacticStatus(t);
-    return `<div class="row${t.status === "hard" ? " hard" : ""}"><span${t.status === "hard" ? ' style="font-weight:600"' : ""}>${esc(TACTIC_NAME[t.id])}</span><span style="font-weight:600${t.status === "hard" ? ";color:var(--hard-ink)" : ""}">${s.text}</span></div>`;
-  }).join("");
+  const rows = shown.map((t) => panelRow(t)).join("");
   const passed = (f.personas || []).filter((p) => p.passed).length;
   $("panel-body").innerHTML = `
     <div class="head-row"><h2 id="panel-title" tabindex="-1" style="font:700 26px/1.1 var(--sans)">Your progress</h2><span class="mono muted" style="font-size:12px">${NAME[g]}</span></div>

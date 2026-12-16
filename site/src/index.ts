@@ -1,7 +1,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { makeBridgeModels, makeModels } from "./anthropic";
 import { generateCode, hashCode, openCode, sealCode, same } from "./auth";
-import { GROUP_IDS, checkCard, dayIn, freshCard, mergeCard, zoneOf } from "./card";
+import { GROUP_IDS, checkCard, dayIn, freshCard, mergeCard, withCounts, zoneOf } from "./card";
 import type { GroupId } from "./card";
 import { newSession, resumeTurn, sameDrillTurn, takeTurn } from "./engine";
 import type { Keep, Session } from "./engine";
@@ -157,7 +157,8 @@ async function newestCard(env: Env, user: string, group: string): Promise<{ body
   )
     .bind(user, group)
     .first<{ fields: string }>();
-  return { body: body?.body ?? null, fields: parsed(withFields?.fields) };
+  const fields = parsed(withFields?.fields);
+  return { body: body?.body ?? null, fields: fields && withCounts(fields) };
 }
 
 async function listCards(env: Env, user: User): Promise<Response> {
@@ -177,6 +178,7 @@ async function listCards(env: Env, user: User): Promise<Response> {
     }
     let fields: Record<string, unknown> | null = null;
     for (const r of rows) if ((fields = parsed(r.fields))) break;
+    if (fields) fields = withCounts(fields);
     groups[g] = { fields, saved_at: rows[0]?.saved_at ?? null, last_turn_at: last };
   }
   return json({ groups });
@@ -275,7 +277,7 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
   const send = (body: unknown) => writer.write(event(body)).catch(() => {});
 
   let cardWrite: { body: string; fields: string | null } | null = null;
-  const keep: Keep = async (save) => {
+  const keep: Keep = async (save, ended) => {
     const newest = await newestCard(env, user.id, group);
     const own = await env.DB.prepare("SELECT body, fields FROM cards WHERE session_id = ?")
       .bind(sessionId)
@@ -284,7 +286,7 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
       .bind(user.id, group)
       .first<{ at: number | null }>();
     const startedAt = first?.at ? dayIn(first.at, zone) : today;
-    const merged = mergeCard(newest.fields ?? freshCard(group as GroupId, startedAt), save.fields, save.objections);
+    const merged = mergeCard(newest.fields ?? freshCard(group as GroupId, startedAt), save.fields, save.objections, ended);
     const problems = checkCard(merged);
     const card = save.card ?? own?.body ?? newest.body ?? "";
     if (!problems.length) cardWrite = { body: card, fields: JSON.stringify(merged) };

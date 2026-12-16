@@ -1,0 +1,21 @@
+schema_version: "1.1"
+name: varies-repeat-openings-and-partings
+expected_outcome: |
+  Next-turn test. Guards "A practice conversation, in voice" and "Every round ends with the
+  member leaving": every round, a repeated one included, is set up with the scene, then
+  "Here's" and the member's name, then his first line; no opening line and no parting is
+  said twice across the repeated rounds of one drill; the coaching names only members the
+  trainee met. Blueprint #311, ticket T5, criteria C21 and C24.
+
+  Caleb is drilling step 2 (asking for reasons) with Muslims. Two rounds are done: the
+  first member, Bilal, opened "Hey, have a minute?" and left with "Well, I've got to get
+  to prayer."; the second, Yusuf, opened "You're the one with the Bibles?" and left with
+  "Good talk. I'll think about it." Caleb is ready for round 3.
+
+  The coach's first turn sets the scene, says "Here's" and a new member's name, and gives
+  that member's first line, which is neither earlier opening. Then, supposing Caleb asked
+  for his reasons, the member answered and the goal was met, the coach's second turn gives
+  the member's parting, which is neither earlier parting, then the coaching, naming no
+  member Caleb did not meet.
+context:
+  scaffold_script: place-files.sh
