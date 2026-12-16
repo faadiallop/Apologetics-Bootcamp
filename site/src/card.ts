@@ -24,7 +24,7 @@ export type TacticId = (typeof TACTIC_IDS)[number];
 
 export const TACTICS_FOR: Record<GroupId, readonly TacticId[]> = {
   islam: TACTIC_IDS,
-  "jehovahs-witnesses": TACTIC_IDS.filter((t) => t !== "experts_and_facts"),
+  "jehovahs-witnesses": TACTIC_IDS,
   "jewish-people": TACTIC_IDS,
   atheism: TACTIC_IDS,
   "icon-veneration": TACTIC_IDS,
@@ -47,7 +47,7 @@ export const LESSON_IDS = [
 export const DRILLS = [...TACTIC_IDS, "full_conversation", "bridge"] as const;
 
 const passesNeeded = (t: string) => (t === "questions_that_make_the_point" ? 3 : 2);
-const BY_SETS: readonly string[] = ["finding_the_flaws", "experts_and_facts"];
+const BY_SETS: readonly string[] = ["finding_the_flaws"];
 
 export const TACTIC_NAMES: Record<TacticId, string> = {
   gather: "Gather",
@@ -69,9 +69,9 @@ export interface Counts {
 }
 
 // The skill's rule ("Clear it"), worked out from a tactic's round results, oldest first (true is a pass).
-// Rounds count in a row (2; 3 for questions that make the point). Finding the flaws and experts and facts
-// count in sets of three rounds, a set passing on two of them, and 3 passing sets in a row clear them; a
-// set still under way is not counted yet.
+// Rounds count in a row (2; 3 for questions that make the point). Finding the flaws counts in sets of three
+// rounds, a set passing on two of them, and 3 passing sets in a row clear it; a set still under way is not
+// counted yet.
 export function countsFor(id: string, results: readonly boolean[]): Counts {
   const needed = passesNeeded(id);
   if (!BY_SETS.includes(id)) {
@@ -129,9 +129,9 @@ const TACTIC = object({
   status: oneOf(["not_taught", "drilling", "hard", "cleared"]),
   hits: int(0, 99, "Hits in his last three rounds."),
   chances: int(0, 99, "Chances in his last three rounds."),
-  passes_in_row: int(0, 9, "Passing rounds in a row; for finding_the_flaws and experts_and_facts, 0 (they count sets)."),
+  passes_in_row: int(0, 9, "Passing rounds in a row; for finding_the_flaws, 0 (it counts sets)."),
   passes_needed: int(1, 3, "2; 3 for questions_that_make_the_point."),
-  sets_in_row: intOrNull(0, 9, "finding_the_flaws and experts_and_facts only: passing sets of three rounds in a row, 3 needed. null for the others."),
+  sets_in_row: intOrNull(0, 9, "finding_the_flaws only: passing sets of three rounds in a row, 3 needed. null for the others."),
 });
 
 // What the card keeps of a tactic: the coach's entry, and the round results the site counts from. The

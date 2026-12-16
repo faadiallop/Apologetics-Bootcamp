@@ -46,5 +46,100 @@ class FlawShownByTheQuestion(unittest.TestCase):
         self.assertEqual(found, [])
 
 
+# Blueprint #322, T1 (#323): Experts and facts is its own tactic, in its own stage right after Find the flaw,
+# cleared on two passing rounds in a row like the other tactics.
+
+GROUP_PLAN = re.compile(r"21-training-plans-(.+)\.md$")
+STAGE_ROW = re.compile(r"^\|\s*(\d+)\.\s*([^|]+?)\s*\|")
+SETS = re.compile(r"\bsets?\b", re.IGNORECASE)
+RHODES = re.compile(r"\bRhodes\b")
+FACTS = re.compile(r"\bFacts\b")
+
+
+def group_plans():
+    """{group: path} for the five group plans."""
+    out = {}
+    for path in sorted(glob.glob(os.path.join(SOPS, "21-training-plans-*.md"))):
+        out[GROUP_PLAN.search(os.path.basename(path)).group(1)] = path
+    return out
+
+
+def stage_rows(path):
+    """[(number, name, cells, line)] for each stage row of a plan's table, in order."""
+    rows = []
+    with open(path, encoding="utf-8") as f:
+        for line in f:
+            m = STAGE_ROW.match(line)
+            if m:
+                cells = [c.strip() for c in line.strip().strip("|").split("|")]
+                rows.append((int(m.group(1)), m.group(2), cells, line))
+    return rows
+
+
+def kinds_the_material_uses(group):
+    """The kinds of Experts and facts the group's material uses, read from its fixed teaching pieces
+    (a group has a piece only for the tactics its material uses)."""
+    with open(os.path.join(ROOT, "skills", "apologetics-boot-camp", "fixed", f"{group}.md"),
+              encoding="utf-8") as f:
+        text = f.read()
+    kinds = set()
+    if re.search(r"(?m)^## tactic-rhodes-scholar$", text):
+        kinds.add("Rhodes")
+    if re.search(r"(?m)^## tactic-just-the-facts$", text):
+        kinds.add("Facts")
+    return kinds
+
+
+class ExpertsAndFactsStage(unittest.TestCase):
+    def test_c1_each_plan_has_experts_and_facts_right_after_find_the_flaw(self):
+        """#323, C1: stage "10. Experts and facts" follows "9. Find the flaw", names only the kinds the
+        group's material uses, with a "Pass when" line of its own; Find the flaw names neither kind."""
+        plans = group_plans()
+        self.assertEqual(len(plans), 5, "the five group plans")
+        for group, path in plans.items():
+            with self.subTest(group=group):
+                rows = stage_rows(path)
+                names = [(n, name) for n, name, _, _ in rows]
+                self.assertIn((9, "Find the flaw"), names)
+                at = names.index((9, "Find the flaw"))
+                self.assertGreater(len(rows), at + 1, "a stage after Find the flaw")
+                self.assertEqual(names[at + 1], (10, "Experts and facts"))
+                flaw, experts = rows[at][2], rows[at + 1][2]
+                self.assertEqual(len(experts), 5, "stage, skill, drill, member, pass when")
+                body = " ".join(experts[1:])
+                named = {k for k, rx in (("Rhodes", RHODES), ("Facts", FACTS)) if rx.search(body)}
+                self.assertEqual(named, kinds_the_material_uses(group))
+                self.assertTrue(experts[4], "a Pass when line")
+                self.assertNotEqual(experts[4], flaw[4], "a Pass when line of its own")
+                flaw_text = " ".join(flaw)
+                self.assertIsNone(RHODES.search(flaw_text), "Find the flaw names Rhodes Scholar")
+                self.assertIsNone(FACTS.search(flaw_text), "Find the flaw names Just the Facts")
+
+
+class ExpertsAndFactsNotInSets(unittest.TestCase):
+    def test_c2_sets_count_for_find_the_flaw_alone(self):
+        """#323, C2: the shared rule for passing a stage, and every group plan, count sets for Find the
+        flaw alone, and Turn to Christ waits on stages 3 to 10."""
+        with open(os.path.join(SOPS, "21-training-plans.md"), encoding="utf-8") as f:
+            rule = [line for line in f if line.startswith("**Passing a stage.**")]
+        self.assertEqual(len(rule), 1, "the shared plan's rule for passing a stage")
+        rule = rule[0]
+        self.assertTrue(SETS.search(rule), "the rule counts sets for Find the flaw")
+        for m in SETS.finditer(rule):
+            stages = re.findall(r"Stage (\d+), ([^,]+),", rule[:m.start()])
+            self.assertTrue(stages, "sets named before any stage")
+            self.assertEqual(stages[-1], ("9", "Find the flaw"), "sets counted for another stage")
+        self.assertNotRegex(rule, r"(?i)experts|Rhodes|\bFacts\b")
+        for group, path in group_plans().items():
+            with self.subTest(group=group):
+                with open(path, encoding="utf-8") as f:
+                    with_sets = [line for line in f if SETS.search(line) or re.search(r"\bset's\b", line)]
+                self.assertEqual(len(with_sets), 1, "sets named on one line only")
+                self.assertRegex(with_sets[0], r"^\|\s*9\. Find the flaw\s*\|")
+                christ = [cells for _, name, cells, _ in stage_rows(path) if name == "Turn to Christ"]
+                self.assertEqual(len(christ), 1)
+                self.assertRegex(" ".join(christ[0]), r"Stages 3[–-]10\b")
+
+
 if __name__ == "__main__":
     unittest.main()
