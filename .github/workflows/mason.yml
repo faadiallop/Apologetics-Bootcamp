@@ -1,8 +1,8 @@
-name: Wright
-# Calls the Wright build workflow in faadiallop/foundations, so that work filed here builds
+name: Mason
+# Calls the Mason build workflow in faadiallop/foundations, so that work filed here builds
 # without a session. Every run begins with a gate that has no agent; it starts a build only
 # when the owner sent the event and there is work. See that repository's README, "Building
-# Wright's queue".
+# Mason's queue".
 on:
   issues:
     types: [labeled, unlabeled]
@@ -20,8 +20,8 @@ permissions:
   id-token: write
 
 jobs:
-  wright:
-    uses: faadiallop/foundations/.github/workflows/wright-build.yml@main
+  mason:
+    uses: faadiallop/foundations/.github/workflows/mason-build.yml@main
     secrets:
       CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
-      WRIGHT_START_TOKEN: ${{ secrets.WRIGHT_START_TOKEN }}
+      MASON_START_TOKEN: ${{ secrets.MASON_START_TOKEN }}
