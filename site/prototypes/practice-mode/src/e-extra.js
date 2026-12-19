@@ -8,8 +8,8 @@ render = function () {
   if (state.screen === "home" || state.screen === "first") {
     if (state.screen === "first") { b2render(); return; }
     $("app").innerHTML = `${head()}${state.left <= 0 ? shutCard() : ""}
-      <h2 style="font:700 20px/1.2 var(--sans)">${state.tab === "train" ? "Training: choose a group" : "Practice: choose a group"}</h2>
-      ${state.tab === "practice" ? `<p class="small" style="color:var(--muted)">Nothing here counts toward your training.</p>` : `<div class="ink-card stack"><p class="small"><span class="eyebrow" style="display:block;margin-bottom:2px">Next up · Islam</span>${esc(TRAINING.islam.next)}</p>${startBtn("training", "islam", "Continue training")}</div>`}
+      <h2 style="font:700 20px/1.2 var(--sans)">${state.tab === "train" ? "Choose a group to train" : "Choose a group to practice"}</h2>
+      ${state.tab === "practice" ? `<p class="small" style="color:var(--muted)">Tap a group to pick a topic and start. Nothing here counts toward your training.</p>` : `<div class="ink-card stack"><p class="small"><span class="eyebrow" style="display:block;margin-bottom:2px">Next up · Islam</span>${esc(TRAINING.islam.next)}</p>${startBtn("training", "islam", "Continue training")}</div>`}
       <ul style="list-style:none;margin:0;padding:0 0 72px;display:flex;flex-direction:column;gap:10px">${GROUPS.map(([id, n]) => row(id, n)).join("")}</ul>${bar()}`;
   } else b2render();
 };

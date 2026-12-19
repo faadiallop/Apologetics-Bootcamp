@@ -405,8 +405,8 @@ const state = { left: Number(new URLSearchParams(location.search).get("left") ??
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const icon = (n, cls = "") => `<svg class="icon ${cls}"><use href="#i-${n}"/></svg>`;
-const sittingsText = () => state.left > 0 ? `${state.left} of 2 sittings left today · ${state.month} this month` : `Today's sittings are used · more at 12:00 AM`;
-const shutCard = () => `<div class="banner shut">${icon("clock")}<div><b>Today's two sittings are used</b><span>Training and practice open again at 12:00 AM. You can still look at your progress.</span></div></div>`;
+const sittingsText = () => state.left > 0 ? `${state.left} of 2 sittings left today · ${state.month} this month` : `Today's sittings are used · they open at 12:00 AM`;
+const shutCard = () => `<div class="banner shut">${icon("clock")}<div><b>Today's two sittings are used</b><span>Training and practice open at 12:00 AM. You can still look at your progress.</span></div></div>`;
 function start(kind, g, topic) {
   if (state.left <= 0) return;
   state.left -= 1; state.month -= 1;
@@ -416,11 +416,11 @@ function start(kind, g, topic) {
   render();
 }
 const topicPicks = (g, name = "topic", cls = "picks") => `<fieldset class="${cls}"><legend>What should the member raise?</legend>
-  ${["any", ...TOPICS[g]].map((t) => `<label><input type="radio" name="${name}" value="${esc(t)}" ${state.topic === t ? "checked" : ""}><span>${t === "any" ? "Any topic" : esc(t)}</span></label>`).join("")}</fieldset>`;
+  ${["any", ...TOPICS[g]].map((t) => `<label><input type="radio" name="${name}" value="${esc(t)}" ${state.topic === t ? "checked" : ""}><span>${t === "any" ? "Any topic (surprise me)" : esc(t)}</span></label>`).join("")}</fieldset>`;
 document.addEventListener("change", (e) => { if (e.target.name === "topic") state.topic = e.target.value; if (e.target.name === "pgroup") { state.group = e.target.value; state.topic = "any"; render(); } });
 const startBtn = (kind, g, label) => state.left > 0
   ? `<button class="btn ${kind === "practice" ? "primary" : "inverse"} wide" type="button" data-start="${kind}" data-group="${g}">${icon("mic")}<span>${label}</span></button>`
-  : `<button class="btn wide" type="button" aria-disabled="true">${icon("lock")}<span>${label} · opens at 12:00 AM</span></button>`;
+  : `<button class="btn wide" type="button" aria-disabled="true">${icon("lock")}<span>${label} · Opens at 12:00 AM</span></button>`;
 document.addEventListener("click", (e) => { const b = e.target.closest("[data-start]"); if (b) start(b.dataset.start, b.dataset.group, state.topic); });
 const groupRow = (g, href = "#") => {
   const t = TRAINING[g];

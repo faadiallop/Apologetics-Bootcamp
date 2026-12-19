@@ -48,8 +48,8 @@ const trainingCard = () => state.tab === "practice" ? `<section class="surface c
 function render() {
   const s = state.screen;
   if (s === "first") {
-    $("app").innerHTML = `${head()}<h2 style="font:700 24px/1.2 var(--sans)">What would you like to do?</h2>
-      <p class="small" style="color:var(--muted)">You can switch any time. Each day has two sittings, in any mix.</p>
+    $("app").innerHTML = `${head()}<h2 style="font:700 20px/1.2 var(--sans)">What would you like to do?</h2>
+      <p class="small" style="color:var(--muted)">You can switch any time. Each day has two sittings: a sitting is one stretch of training or one practice conversation.</p>
       <button class="btn primary wide" type="button" data-choose="train" style="flex-direction:column;align-items:flex-start;min-height:96px;padding:14px 18px;text-align:left"><b style="font-size:18px">Learn the method</b><span style="font-weight:400;font-size:14px">The coach teaches you step by step, then you practice each step.</span></button>
       <button class="btn secondary wide" type="button" data-choose="practice" style="flex-direction:column;align-items:flex-start;min-height:96px;padding:14px 18px;text-align:left"><b style="font-size:18px">Just practice</b><span style="font-weight:400;font-size:14px">Talk with a member of a group, your way. Short coaching at the end. The training stays one tap away.</span></button>`;
   } else if (s === "home") {
@@ -70,37 +70,37 @@ function render() {
     state.speaking = state.speaking ?? true;
     const nextBtn = state.left > 0
       ? `<button class="btn primary wide" type="button" data-next="1">${icon("mic")}<span>Start this practice</span></button>`
-      : `<button class="btn wide" type="button" aria-disabled="true">${icon("lock")}<span>Start this practice · opens at 12:00 AM</span></button>`;
+      : `<button class="btn wide" type="button" aria-disabled="true">${icon("lock")}<span>Start this practice · Opens at 12:00 AM</span></button>`;
     $("app").innerHTML = `<style>
       .cz{display:flex;flex-direction:column;gap:24px;padding:${q.get("screen") ? 0 : 44}px 0 24px}
       .cz-top{display:flex;justify-content:space-between;align-items:center}
-      .cz-voice{display:flex;align-items:center;gap:14px;padding:16px;border-radius:20px;background:var(--ink);color:#fff}
-      .cz-bars{display:flex;gap:4px;align-items:center;height:28px;flex:none}
-      .cz-bars i{width:4px;border-radius:2px;background:#64C5FC;height:10px;animation:czb 1s ease-in-out infinite alternate}
-      .cz-bars i:nth-child(2){animation-delay:.15s}.cz-bars i:nth-child(3){animation-delay:.3s}.cz-bars i:nth-child(4){animation-delay:.45s}
-      .cz-bars.idle i{animation:none;height:6px;opacity:.6}
-      @keyframes czb{from{height:6px}to{height:26px}}
-      @media (prefers-reduced-motion: reduce){.cz-bars i{animation:none;height:16px}}
+      .cz-voice{display:flex;align-items:center;gap:14px}
+      .cz-orb{width:52px;height:52px;border-radius:50%;background:#fff;display:flex;gap:3px;align-items:center;justify-content:center;flex:none}
+      .cz-orb i{width:3px;border-radius:2px;background:var(--accent);height:8px;animation:czb 1s ease-in-out infinite alternate}
+      .cz-orb i:nth-child(2){animation-delay:.15s}.cz-orb i:nth-child(3){animation-delay:.3s}.cz-orb i:nth-child(4){animation-delay:.45s}.cz-orb i:nth-child(5){animation-delay:.6s}
+      .cz-orb.idle i{animation:none;height:6px;opacity:.6}
+      @keyframes czb{from{height:6px}to{height:22px}}
+      @media (prefers-reduced-motion: reduce){.cz-orb i{animation:none;height:14px}}
       .cz-voice b{display:block;font:600 16px/1.3 var(--sans)}.cz-voice small{font-size:13px;opacity:.85}
       .cz-replay{margin-left:auto;min-height:44px;padding:0 16px;border-radius:22px;border:0;background:#fff;color:var(--ink);font:600 14px/1 var(--sans);display:inline-flex;gap:6px;align-items:center;cursor:pointer}
       .cz-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:16px}
       .cz-list li{display:flex;flex-direction:column;gap:4px}
       .cz-list span{font:600 13px/1.2 var(--sans);color:var(--muted)}
       .cz-list q{font:600 19px/1.35 var(--sans);quotes:"\\201C" "\\201D"}
-      .cz-next{display:flex;flex-direction:column;gap:12px;padding:16px;border-radius:20px;background:var(--s2)}
+      .cz-next{display:flex;flex-direction:column;gap:12px}
       .cz-next p{margin:0;font:600 17px/1.35 var(--sans)}
     </style>
     <div class="cz">
       <div class="cz-top"><a href="#" class="back" data-screen="home">${icon("back")}Home</a><span class="mono">${dotsLine()}</span></div>
-      <div><p class="eyebrow">Practice · ${esc(NAME[state.group])}</p><h2 style="font:700 30px/1.1 var(--sans);margin-top:6px">Coaching</h2></div>
-      <div class="cz-voice"><span class="cz-bars ${state.speaking ? "" : "idle"}" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      <div><p class="eyebrow">Practice · ${esc(NAME[state.group])}</p><h2 style="font:700 28px/1.2 var(--sans);margin-top:4px">Coaching</h2></div>
+      <div class="ink-card cz-voice"><span class="cz-orb ${state.speaking ? "" : "idle"}" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
         <div role="status"><b>${state.speaking ? "Coach is speaking" : "Coaching finished"}</b><small>${state.speaking ? "About a minute" : "Tap Replay to hear it again"}</small></div>
         <button class="cz-replay" type="button" data-speak="1">${icon(state.speaking ? "x" : "reset", "s16")}${state.speaking ? "Stop" : "Replay"}</button></div>
       <ul class="cz-list">
         <li><span>What worked</span><q>Changed when?</q></li>
         <li><span>Try saying</span><q>Which Gospel did the Christians of Muhammad's day have?</q></li>
       </ul>
-      <section class="cz-next" aria-labelledby="nx"><span id="nx" class="eyebrow">Next practice</span><p>Was Jesus crucified? With a scholarly member.</p>${nextBtn}</section>
+      <section class="surface card-pad cz-next" aria-labelledby="nx"><span id="nx" class="eyebrow">Next practice</span><p>Was Jesus crucified? With a scholarly member.</p>${nextBtn}</section>
       <button type="button" class="link" style="align-self:center" data-screen="home" data-tab="train">See the training</button>
     </div>` + demo([["home", "Back home"]]);
   } else if (s === "training") {
