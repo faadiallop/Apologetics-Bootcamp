@@ -112,3 +112,28 @@ describe("2: the progress panel lists the drill in hand first", () => {
     expect(names.slice(0, 4)).toEqual(["The rescues", "Staying on topic", "Burden of proof", "Gather"]);
   });
 });
+
+describe("3: the line under the coach names the drill of this session's round", () => {
+  // The owner's local run of Dec 19: the card still said crossing to Christ all through his full conversations.
+  it("shows the round's drill when the card names an earlier one", async () => {
+    const fields = {
+      v: 1, group: "islam", stage: "turn_to_christ", lessons: [], hard_tactics: [], personas: [], milestones: {}, tactics: [],
+      stopped_in: { kind: "drill", id: "bridge", progress: "part_way" },
+    };
+    const voiced = await training((r) => (r.path === "/api/turn" ? json({ session_id: "s1", reply: "Let's go on.", drill: "full_conversation" }) : json({})),
+      "whisper", "held", { islam: { saved_at: "2026-12-19T10:00:00Z", fields } });
+    expect(voiced.at(-1)!.text).toBe("Let's go on.");
+    expect(head()).toBe("Coach is speaking");
+    expect(sub()).toBe("Drill: full conversation");
+  });
+});
+
+describe("4: the voice says Isa as a name", () => {
+  it("hands the voice a spelling it reads as a word, not letter by letter", async () => {
+    const voiced = await training((r) => (r.path === "/api/turn" ? json({ session_id: "s1", reply: "Your book calls Isa a Word from Allah. Isaiah says more." }) : json({})), "whisper", "held");
+    expect(voiced[0].text).toBe("Your book calls Eesa a Word from Allah.");
+    voiced[0].onend?.();
+    await page.settle();
+    expect(voiced.at(-1)!.text).toBe("Isaiah says more.");
+  });
+});
