@@ -48,10 +48,28 @@ const trainingCard = () => state.tab === "practice" ? `<section class="surface c
 function render() {
   const s = state.screen;
   if (s === "first") {
-    $("app").innerHTML = `${head()}<h2 style="font:700 20px/1.2 var(--sans)">What would you like to do?</h2>
-      <p class="small" style="color:var(--muted)">You can switch any time. Each day has two sittings: a sitting is one stretch of training or one practice conversation.</p>
-      <button class="btn primary wide" type="button" data-choose="train" style="flex-direction:column;align-items:flex-start;min-height:96px;padding:14px 18px;text-align:left"><b style="font-size:18px">Learn the method</b><span style="font-weight:400;font-size:14px">The coach teaches you step by step, then you practice each step.</span></button>
-      <button class="btn secondary wide" type="button" data-choose="practice" style="flex-direction:column;align-items:flex-start;min-height:96px;padding:14px 18px;text-align:left"><b style="font-size:18px">Just practice</b><span style="font-weight:400;font-size:14px">Talk with a member of a group, your way. Short coaching at the end. The training stays one tap away.</span></button>`;
+    $("app").innerHTML = `<style>
+      .wc{display:flex;flex-direction:column;gap:20px;min-height:calc(100vh - 120px);justify-content:center}
+      .wc h1{font:700 32px/1.1 var(--sans);margin:0}
+      .wc-lead{font-size:17px;margin:0}
+      .wc-cards{display:flex;flex-direction:column;gap:12px}
+      .wc-card{display:flex;align-items:center;gap:14px;width:100%;min-height:96px;padding:16px;border-radius:16px;background:var(--s1);border:1px solid var(--s1-edge);color:var(--ink);text-align:left;font:inherit;cursor:pointer}
+      .wc-card:hover{background:rgba(255,255,255,.88)}
+      .wc-card:active{transform:scale(.98)}
+      .wc-icon{width:44px;height:44px;border-radius:50%;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;flex:none}
+      .wc-text{display:flex;flex-direction:column;gap:4px;flex:1}
+      .wc-text b{font:700 18px/1.25 var(--sans)}
+      .wc-text span{font-size:14px;color:var(--muted)}
+      .wc-note{font-size:13px;color:var(--muted);margin:0}
+    </style>
+    <div class="wc"><p class="eyebrow">Apologetics Boot Camp</p>
+      <h1>Welcome</h1>
+      <p class="wc-lead">Get ready to talk about Christ with people who believe differently. How would you like to start?</p>
+      <div class="wc-cards" role="group" aria-label="How to start">
+        <button type="button" data-choose="train" class="wc-card"><span class="wc-icon" aria-hidden="true">${icon("chart", "s22")}</span><span class="wc-text"><b>Learn the method</b><span>The coach teaches you step by step, then you practice each step.</span></span>${icon("next", "s18")}</button>
+        <button type="button" data-choose="practice" class="wc-card"><span class="wc-icon" aria-hidden="true">${icon("mic", "s22")}</span><span class="wc-text"><b>Just practice</b><span>Talk with a member of a group your way, with short coaching at the end.</span></span>${icon("next", "s18")}</button>
+      </div>
+      <p class="wc-note">You can switch any time from the bar at the bottom. Each day has two sittings: one stretch of training or one practice conversation.</p></div>`;
   } else if (s === "home") {
     $("app").innerHTML = `${head()}${state.left <= 0 ? shutCard() : ""}${seg()}
       <h2 style="font:700 20px/1.2 var(--sans)">${state.tab === "train" ? "Choose a group to train" : "Choose a group to practice"}</h2>
