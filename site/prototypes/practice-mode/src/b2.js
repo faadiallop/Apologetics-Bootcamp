@@ -22,7 +22,7 @@ start = function (kind, g, topic) {
 };
 const MEMBER = "Karim";
 const topicText = () => state.topic === "any" ? "Any topic" : state.topic;
-const seg = () => `<div class="seg" role="group" aria-label="Train or practise">
+const seg = () => `<div class="seg" role="group" aria-label="Train or practice">
   ${[["train", "Train"], ["practice", "Practice"]].map(([id, n]) => `<button type="button" data-tab="${id}" aria-pressed="${state.tab === id}" style="${state.tab === id ? "font-weight:800;text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:2px" : "font-weight:500"}">${n}</button>`).join("")}</div>`;
 const row = (id, n) => {
   const t = TRAINING[id];
@@ -49,11 +49,11 @@ function render() {
   if (s === "first") {
     $("app").innerHTML = `${head()}<h2 style="font:700 24px/1.2 var(--sans)">What would you like to do?</h2>
       <p class="small" style="color:var(--muted)">You can switch any time. Each day has two sittings, in any mix.</p>
-      <button class="btn primary wide" type="button" data-choose="train" style="flex-direction:column;align-items:flex-start;min-height:96px;padding:14px 18px;text-align:left"><b style="font-size:18px">Learn the method</b><span style="font-weight:400;font-size:14px">The coach teaches you step by step, then you practise each step.</span></button>
-      <button class="btn secondary wide" type="button" data-choose="practice" style="flex-direction:column;align-items:flex-start;min-height:96px;padding:14px 18px;text-align:left"><b style="font-size:18px">Just practise</b><span style="font-weight:400;font-size:14px">Talk with a member of a group, your way. Short coaching at the end. The training stays one tap away.</span></button>`;
+      <button class="btn primary wide" type="button" data-choose="train" style="flex-direction:column;align-items:flex-start;min-height:96px;padding:14px 18px;text-align:left"><b style="font-size:18px">Learn the method</b><span style="font-weight:400;font-size:14px">The coach teaches you step by step, then you practice each step.</span></button>
+      <button class="btn secondary wide" type="button" data-choose="practice" style="flex-direction:column;align-items:flex-start;min-height:96px;padding:14px 18px;text-align:left"><b style="font-size:18px">Just practice</b><span style="font-weight:400;font-size:14px">Talk with a member of a group, your way. Short coaching at the end. The training stays one tap away.</span></button>`;
   } else if (s === "home") {
     $("app").innerHTML = `${head()}${state.left <= 0 ? shutCard() : ""}${seg()}
-      <h2 style="font:700 20px/1.2 var(--sans)">${state.tab === "train" ? "Choose a group to train" : "Choose a group to practise"}</h2>
+      <h2 style="font:700 20px/1.2 var(--sans)">${state.tab === "train" ? "Choose a group to train" : "Choose a group to practice"}</h2>
       ${state.tab === "practice" ? `<p class="small" style="color:var(--muted)">Nothing here counts toward your training.</p>` : ""}
       <ul style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px">${GROUPS.map(([id, n]) => row(id, n)).join("")}</ul>${trainingCard()}`;
   } else if (s === "live") {

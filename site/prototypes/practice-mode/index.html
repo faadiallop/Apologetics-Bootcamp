@@ -20,31 +20,21 @@ nav{display:flex;gap:16px;flex-wrap:wrap}
 nav a{font-weight:600;color:inherit;min-height:44px;display:inline-flex;align-items:center}
 </style></head><body>
 <header><h1>Practice mode mock-ups</h1>
-<p>Three ways to make both sides of the site obvious, training and practice, with the recommended one first. Every phone runs; starting only shows what would start, and the coaching words are sample text.</p></header>
-<header><h2 style="margin:0 0 6px">D. Two doors on home (recommended)</h2><p>Home shows Training and Practice as two equal cards, each with its own progress and its own start. Nothing is hidden: both are on the first screen every time.</p></header>
+<p>The phone layout you picked: a bottom bar with Training and Practice. Every phone runs; starting only shows what would start, and the coaching words are sample text. Desktop comes later.</p></header>
+<header><h2 style="margin:0 0 6px">The bottom bar (chosen)</h2><p>Training and Practice sit in a bar at the bottom of every home screen. The side in use is marked three ways: bold text, the accent color and a short line under it. The side last used opens first.</p></header>
 <div class="row">
-<figure><h3>Try it</h3><p>The whole flow, live.</p><iframe src="d.html" title="Try it"></iframe></figure>
-<figure><h3>Home</h3><p>Continue training or practise again in one tap; each card also opens its full list.</p><iframe src="d.html?screen=hub" title="Home"></iframe></figure>
-<figure><h3>Practice</h3><p>Groups and topics. A link at the foot goes to Training.</p><iframe src="d.html?screen=side&tab=practice&open=islam" title="Practice"></iframe></figure>
-<figure><h3>Training</h3><p>The same group list with each group's training state, and a link to Practice.</p><iframe src="d.html?screen=side&tab=train&open=islam" title="Training"></iframe></figure>
-<figure><h3>Sittings used</h3><p>Both cards lock until midnight.</p><iframe src="d.html?left=0" title="Sittings used"></iframe></figure>
+<figure><h3>Try it: from a first visit</h3><p>The whole flow, live. Your first choice and the side you last used are remembered on this device.</p><iframe src="e.html" title="Try it: from a first visit"></iframe></figure>
+<figure><h3>First visit</h3><p>Asked once: learn the method, or just practice. The bar shows both from then on.</p><iframe src="e.html?screen=first" title="First visit"></iframe></figure>
+<figure><h3>Practice</h3><p>Groups and their topics; Start practice.</p><iframe src="e.html?screen=home&tab=practice&open=islam" title="Practice"></iframe></figure>
+<figure><h3>Training</h3><p>Next up and Continue training, then the same group list.</p><iframe src="e.html?screen=home&tab=train" title="Training"></iframe></figure>
+<figure><h3>Sittings used</h3><p>Every start button locks until midnight; the bar still works.</p><iframe src="e.html?screen=home&left=0&tab=practice&open=islam" title="Sittings used"></iframe></figure>
 </div>
-<header><h2 style="margin:0 0 6px">E. A bottom bar</h2><p>Training and Practice sit in a bar at the bottom of every screen, like a phone app's tabs. The side last used opens first.</p></header>
-<div class="row">
-<figure><h3>Practice</h3><p>The bar shows both; the one in use is marked.</p><iframe src="e.html?screen=home&tab=practice&open=islam" title="Practice"></iframe></figure>
-<figure><h3>Training</h3><p>One tap on the bar switches.</p><iframe src="e.html?screen=home&tab=train" title="Training"></iframe></figure>
-</div>
-<header><h2 style="margin:0 0 6px">B. The switch, with the training card</h2><p>A switch at the top, the side remembered, and a card about the training at the foot of the Practice side.</p></header>
-<div class="row">
-<figure><h3>First visit</h3><p>Asked once: learn the method, or just practise.</p><iframe src="b2.html?screen=first" title="First visit"></iframe></figure>
-<figure><h3>Practice side</h3><p>The training card sits at the foot of the list.</p><iframe src="b2.html?screen=home&tab=practice" title="Practice side"></iframe></figure>
-</div>
-<header><h2 style="margin:0 0 6px">Inside a practice conversation (the same in every layout)</h2></header>
+<header><h2 style="margin:0 0 6px">Inside a practice conversation</h2></header>
 <div class="row">
 <figure><h3>The conversation</h3><p>The member speaks; Time out is where it is today.</p><iframe src="b2.html?screen=live&left=1" title="The conversation"></iframe></figure>
 <figure><h3>Time out</h3><p>One hint, then back to the member.</p><iframe src="b2.html?screen=timeout&left=1" title="Time out"></iframe></figure>
 <figure><h3>Winding down</h3><p>Five turns before the cap a note shows. If he is mid-point, up to 5 more turns let it finish, never past 25 turns or 70 cents.</p><iframe src="b2.html?screen=live&turns=15&left=1" title="Winding down"></iframe></figure>
 <figure><h3>Coaching at the end</h3><p>What worked, the point left open with its answer, words to try, a next practice to start with one tap, and a link to the training. No score, nothing saved.</p><iframe src="b2.html?screen=coaching&left=1" title="Coaching at the end"></iframe></figure>
 </div>
-<header><h2 style="margin:0">Earlier round</h2><p><a href="a.html">A, practice card on home</a> · <a href="b.html?tab=practice">B as first shown</a> · <a href="c.html">C, practice inside each group</a></p></header>
+<header><h2 style="margin:0">Earlier rounds</h2><p><a href="d.html">D, two doors on home</a> · <a href="b2.html?screen=home&amp;tab=practice">B, the switch with the training card</a> · <a href="a.html">A</a> · <a href="b.html?tab=practice">B as first shown</a> · <a href="c.html">C</a></p></header>
 </body></html>
