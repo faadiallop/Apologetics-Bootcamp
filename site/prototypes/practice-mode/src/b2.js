@@ -52,8 +52,8 @@ function render() {
       .wc{display:flex;flex-direction:column;gap:20px;min-height:calc(100vh - 120px);justify-content:center}
       .wc h1{font:700 32px/1.1 var(--sans);margin:0}
       .wc-lead{font-size:17px;margin:0}
-      .wc-cards{display:flex;flex-direction:column;gap:12px}
-      .wc-card{display:flex;align-items:center;gap:14px;width:100%;min-height:96px;padding:16px;border-radius:16px;background:var(--s1);border:1px solid var(--s1-edge);color:var(--ink);text-align:left;font:inherit;cursor:pointer}
+      .wc-cards{display:grid;grid-template-columns:1fr;grid-auto-rows:1fr;gap:12px}
+      .wc-card{display:flex;align-items:center;gap:14px;width:100%;height:100%;min-height:96px;padding:16px;border-radius:16px;background:var(--s1);border:1px solid var(--s1-edge);color:var(--ink);text-align:left;font:inherit;cursor:pointer}
       .wc-card:hover{background:rgba(255,255,255,.88)}
       .wc-card:active{transform:scale(.98)}
       .wc-icon{width:44px;height:44px;border-radius:50%;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;flex:none}
@@ -66,10 +66,10 @@ function render() {
       <h1>Welcome</h1>
       <p class="wc-lead">Get ready to talk about Christ with people who believe differently. How would you like to start?</p>
       <div class="wc-cards" role="group" aria-label="How to start">
-        <button type="button" data-choose="train" class="wc-card"><span class="wc-icon" aria-hidden="true">${icon("chart", "s22")}</span><span class="wc-text"><b>Learn the method</b><span>The coach teaches you step by step, then you practice each step.</span></span>${icon("next", "s18")}</button>
-        <button type="button" data-choose="practice" class="wc-card"><span class="wc-icon" aria-hidden="true">${icon("mic", "s22")}</span><span class="wc-text"><b>Just practice</b><span>Talk with a member of a group your way, with short coaching at the end.</span></span>${icon("next", "s18")}</button>
+        <button type="button" data-choose="train" class="wc-card"><span class="wc-icon" aria-hidden="true">${icon("chart", "s22")}</span><span class="wc-text"><b>Learn the method</b><span>Step-by-step lessons from the coach, then practice.</span></span>${icon("next", "s18")}</button>
+        <button type="button" data-choose="practice" class="wc-card"><span class="wc-icon" aria-hidden="true">${icon("mic", "s22")}</span><span class="wc-text"><b>Just practice</b><span>Conversations with a member, then quick coaching.</span></span>${icon("next", "s18")}</button>
       </div>
-      <p class="wc-note">You can switch any time from the bar at the bottom. Each day has two sittings: one stretch of training or one practice conversation.</p></div>`;
+      <p class="wc-note">You get two sittings a day to use any way you like: two stretches of training, two practice conversations, or one of each. Switch any time from the bar at the bottom.</p></div>`;
   } else if (s === "home") {
     $("app").innerHTML = `${head()}${state.left <= 0 ? shutCard() : ""}${seg()}
       <h2 style="font:700 20px/1.2 var(--sans)">${state.tab === "train" ? "Choose a group to train" : "Choose a group to practice"}</h2>
