@@ -1,4 +1,4 @@
-import { TACTIC_NAMES } from "./card";
+import { CROSSINGS_COUNTED, CROSSINGS_NEEDED, TACTIC_NAMES, memberInHand } from "./card";
 import type { CardSave } from "./card";
 import { coachMessages } from "./round";
 import type { ChatMessage, SessionState } from "./round";
@@ -8,6 +8,8 @@ export interface CoachReply {
   roundStarted?: boolean;
   roundEnded?: string;
   drill?: string;
+  // Which of the first three personas the round is played against, as its start named it; null for none.
+  member?: number | null;
   save?: CardSave;
   cardCutOff?: boolean;
   cutOff?: boolean;
@@ -64,11 +66,12 @@ export function sameDrillTurn(session: Session): string {
 export interface Session extends SessionState {
   header: string;
   drill?: string | null;
+  member?: number | null;
   pending?: string[];
 }
 
 export function newSession(card: string | null, today: string, fields: Record<string, unknown> | null = null): Session {
-  const cardText = card ? `His newest card for this group:\n\n${card}` : "He has no card for this group yet.";
+  const cardText = card ? `His newest card for this group:\n\n${card}` : fields ? "His card for this group has no written part." : "He has no card for this group yet.";
   const fieldsText = fields
     ? `\n\nIts fields, as the website holds them:\n${JSON.stringify(fields)}`
     : " There are no fields for this group yet, so your first save sends at least stage, beginner and next.";
@@ -91,7 +94,7 @@ export interface Kept {
   problems: string[];
 }
 
-export type Keep = (save: CardSave, ended?: string) => Promise<Kept>;
+export type Keep = (save: CardSave, ended?: string, member?: number | null) => Promise<Kept>;
 const keepAsSent: Keep = async (save) => ({ card: save.card ?? "", fields: save.fields, problems: [] });
 
 export const SAVED = (card: string, fields: Record<string, unknown> | null = null, wordsChanged = true) =>
@@ -106,7 +109,36 @@ function countsNote(fields: Record<string, unknown> | null): string {
   const lines = tactics
     .filter((t) => Array.isArray(t.results) && t.results.length > 0 && t.status !== "cleared")
     .map((t) => `${TACTIC_NAMES[t.id as keyof typeof TACTIC_NAMES] ?? t.id}: ` + (t.sets_in_row === null || t.sets_in_row === undefined ? `${t.passes_in_row} of ${t.passes_needed} in a row` : `${t.sets_in_row} of 3 passing sets in a row`));
+  const crossings = crossingsLine(fields);
+  if (crossings) lines.push(crossings);
+  const members = membersLine(fields);
+  if (members) lines.push(members);
   return lines.length ? `\n\nThe website counts his rounds itself, from each round's result, and its count is the one to tell him, never a count of your own. Now: ${lines.join("; ")}.` : "";
+}
+
+// His crossings, after a crossing round: how many of his last five such rounds he passed, and whether that is enough.
+function crossingsLine(fields: Record<string, unknown> | null): string {
+  const last = fields?.last_round as Record<string, unknown> | null | undefined;
+  const bridge = fields?.bridge as Record<string, unknown> | undefined;
+  if (last?.drill !== "bridge" || !Array.isArray(bridge?.crossing_results)) return "";
+  const counted = (bridge!.crossing_results as unknown[]).slice(-CROSSINGS_COUNTED);
+  const hits = counted.filter((r) => r === true).length;
+  const rounds = counted.length === 1 ? "his one crossing round" : `his last ${counted.length} crossing rounds`;
+  return `crossing to Christ: ${hits} of ${rounds}, where ${CROSSINGS_NEEDED} of the last ${CROSSINGS_COUNTED} are needed` +
+    (hits >= CROSSINGS_NEEDED ? ", so the crossing is done and no more crossing rounds are needed" : "");
+}
+
+// The member in hand, after a full conversation in the last stage: the coach had passed him against a gentler one.
+const ORDINAL = ["first", "second", "third"];
+function membersLine(fields: Record<string, unknown> | null): string {
+  const last = fields?.last_round as Record<string, unknown> | null | undefined;
+  if (last?.drill !== "full_conversation" || fields?.stage !== "turn_to_christ") return "";
+  const level = memberInHand(fields);
+  if (level === null) return "full conversations: all three members are passed, so he is street ready";
+  const passed = level - 1;
+  return `full conversations: ${passed} of the 3 members passed, one passing conversation each, in order. The member in hand is the ${ORDINAL[level - 1]} of his group's personas, at that persona's full difficulty: ` +
+    "run every full conversation against that kind of member until he passes one, never against an easier or a different kind, and tell him which member he is on. " +
+    `Name that member, ${level}, when you mark the round's start: the website marks a member passed itself, and only from a passed round whose start named the member in hand`;
 }
 
 export const INVALID = (problems: string[], wordsKept: boolean) =>
@@ -140,6 +172,7 @@ export async function takeTurn(session: Session, text: string, models: Models, s
   if (coach.roundStarted) {
     session.roundStart = session.lines.length - 1;
     if (coach.drill) session.drill = coach.drill;
+    session.member = coach.member ?? null;
     round = "started";
   }
   if (coach.roundEnded) {
@@ -149,7 +182,7 @@ export async function takeTurn(session: Session, text: string, models: Models, s
 
   let kept: Kept | undefined;
   if (coach.save) {
-    kept = await keep(coach.save, coach.roundEnded);
+    kept = await keep(coach.save, coach.roundEnded, session.member ?? null);
     session.pending.push(kept.problems.length ? INVALID(kept.problems, Boolean(coach.save.card)) : SAVED(kept.card, kept.fields, Boolean(coach.save.card)));
   } else if (coach.cardCutOff) session.pending.push(NOT_SAVED);
 

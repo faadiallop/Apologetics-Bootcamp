@@ -611,7 +611,9 @@ function speaker() {
   const said = (sentence) => sentence
     .replace(/([A-Z][a-z]+\.?\s)(\d{1,3}):(\d{1,3})\s?[–—-]\s?(\d{1,3})(?!\d)/g, "$1$2, verses $3 to $4")
     .replace(/([A-Z][a-z]+\.?\s)(\d{1,3}):(\d{1,3})(?!\d)/g, "$1$2, verse $3")
-    .replace(/[()]/g, "");
+    .replace(/[()]/g, "")
+    // A browser's voice spells "Isa" out letter by letter.
+    .replace(/\bIsa\b/g, "Eesa");
   const queue = (sentence) => {
     const clean = said(sentence).replace(/\s+/g, " ").trim();
     if (clean) parts.push(...pieces(clean).map((text) => ({ text, member })));
@@ -1364,11 +1366,13 @@ function milestoneSummary(g, f) {
   const ms = f.milestones || {};
   const passed = (f.personas || []).filter((p) => p.passed).length;
   const cleared = tacticsFor(g).filter((id) => tacticOf(f, id)?.status === "cleared").length;
-  const line = (name, text) => `<div class="row" style="padding:10px 0"><span style="font-weight:600">${name}</span><span class="small">${text}</span></div>`;
+  // The name keeps its width, and a long count goes on two lines beside it, never over it.
+  const line = (name, text) => `<div class="row" style="padding:10px 0"><span style="font-weight:600;flex:none">${name}</span><span class="small" style="text-align:right">${text}</span></div>`;
+  const reached = (d) => `<span class="chip">${icon("check", "s16")}Reached ${shortDate(localDay(d))}</span>`;
   return `<section class="surface card-pad"><div class="head-row"><h3 class="eyebrow">Milestones</h3><a href="#milestones/${g}" class="small">Open</a></div>
-    ${line("Street ready", ms.street_ready ? `Reached ${shortDate(localDay(ms.street_ready))}` : `${passed} of 3 members passed`)}
-    ${line("Capable", ms.capable ? `Reached ${shortDate(localDay(ms.capable))}` : ms.street_ready ? `${cleared} of ${tacticsFor(g).length} tactics · ${f.real_conversations ?? 0} of 3 real talks` : "Locked")}
-    ${line("Master", ms.master ? `Reached ${shortDate(localDay(ms.master))}` : ms.capable ? `${f.coaching?.trainees_debriefed ?? 0} of 2 trained` : "Locked")}
+    ${line("Street ready", ms.street_ready ? reached(ms.street_ready) : `${passed} of 3 members passed`)}
+    ${line("Capable", ms.capable ? reached(ms.capable) : ms.street_ready ? `${cleared} of ${tacticsFor(g).length} tactics<br>${f.real_conversations ?? 0} of 3 real talks` : "Locked")}
+    ${line("Master", ms.master ? reached(ms.master) : ms.capable ? `${f.coaching?.trainees_debriefed ?? 0} of 2 trained` : "Locked")}
   </section>`;
 }
 
@@ -1462,9 +1466,11 @@ function renderRound(g) {
   // Once the drill is cleared, the way on is the next step, which the coach takes when the session resumes;
   // "Same drill again" stays, as a second choice, for one who wants more practice at it.
   const button = (kind, act, label) => shutReason() ? `<button class="btn ${kind}" type="button" aria-disabled="true">${icon("lock")}<span>${label}</span></button>` : `<button class="btn ${kind}" type="button" data-act="${act}" data-group="${g}">${label}</button>`;
+  // A full conversation is not a drill, so its button says so.
+  const more = r.drill === "full_conversation" ? "Another conversation" : "Same drill again";
   const again = drilled?.status === "cleared"
-    ? button("secondary", "again", "Same drill again") + button("primary", "start", START_LABEL.beginner)
-    : button("primary", "again", "Same drill again");
+    ? button("secondary", "again", more) + button("primary", "start", START_LABEL.beginner)
+    : button("primary", "again", more);
   return `<div class="column" style="min-height:100dvh">
     <div class="head-row"><span class="mono" style="font-size:12px">${esc(drillName(r.drill))} · round ${r.round_in_drill} · ${dayLabel(r.date)}</span>
       <a href="#path/${g}" aria-label="Close and go to your path" class="back" style="justify-content:center;width:44px;margin:0 -12px 0 0">${icon("x")}</a></div>
@@ -1636,6 +1642,12 @@ function liveState() {
   }
   return "thinking";
 }
+// Whether his crossings are done, so that full conversations are in hand.
+const crossingDone = (f) => Boolean(f.milestones?.street_ready) || (f.personas || []).some((p) => p.passed)
+  || (f.bridge?.full_passes ?? 0) > 0 || (f.bridge?.crossing_hits_last5 ?? 0) >= 4;
+// The drill the card says he is in. A card cannot name full conversations as where he stopped, so it goes on
+// saying crossing to Christ all through them: once his crossings are done, that means full conversations.
+const cardDrill = (f) => (f.stopped_in.id === "bridge" && crossingDone(f) ? "full_conversation" : f.stopped_in.id);
 const COACH_STATES = ["timeout", "lesson", "coaching"];
 function renderLive() {
   if ($("live").hidden) return;
@@ -1648,7 +1660,8 @@ function renderLive() {
   const f = fieldsOf(live.group);
   const at = f?.stopped_in;
   const lesson = at?.kind === "lesson" && LESSON_NAME[at.id] ? `Lesson: ${inSentence(LESSON_NAME[at.id])}`
-    : at?.kind === "drill" && at.id ? `Drill: ${inSentence(drillName(at.id))}` : "";
+    // The drill of this session's round, as the title has it, before the card's: the coach may leave the card's behind.
+    : at?.kind === "drill" && (live.drill || at.id) ? `Drill: ${inSentence(drillName(live.drill || cardDrill(f)))}` : "";
   const [head, sub] = {
     member: [`${name} is speaking`, live.scene || `${name} is the member in this round`],
     turn: ["Your turn: speak now", `${name} is listening`],
@@ -1767,6 +1780,41 @@ function panelRow(t) {
   return `<div class="row sets"><div class="top"><span>${name}</span><span style="font-weight:600">Set ${sets} · round ${results.length % 3 + 1} of 3</span></div>
     <div class="sets-list">${lines}</div><span class="small muted">${t.sets_in_row} of 3 sets passed</span></div>`;
 }
+// The last stage has no tactic in hand: its three steps are shown, with the count of the one he is on, and
+// the tactics as one line. Once he is on full conversations, street ready leads, with its three members.
+const MEMBER_KINDS = ["gentle", "firmer", "hardest"];
+// The two counts every stage's panel ends on, so that the panel reads the same from stage to stage.
+function panelCounts(g, f, street = true) {
+  const cleared = tacticsFor(g).filter((id) => tacticOf(f, id)?.status === "cleared").length;
+  const passed = (f.personas || []).filter((p) => p.passed).length;
+  const row = (name, text) => `<div class="rows"><div class="row"><span>${name}</span><span class="muted">${text}</span></div></div>`;
+  return row("Tactics", `${cleared} of ${tacticsFor(g).length} cleared`)
+    + (street ? row("Street ready", f.milestones?.street_ready ? "Reached" : `${passed} of 3 members passed`) : "");
+}
+function lastStagePanel(g, f) {
+  const b = f.bridge || {}, ms = f.milestones || {}, personas = f.personas || [];
+  const passed = personas.filter((p) => p.passed).length;
+  const crossed = crossingDone(f);
+  const told = crossed || (b.gospel_in_row ?? 0) >= 2;
+  const done = `<span style="font-weight:600">Done</span>`, locked = `<span class="muted">Locked</span>`;
+  const now = (text) => `<span style="font-weight:600;color:var(--accent-text)">${text}</span>`;
+  const step = (name, state) => `<div class="row"><span${state.includes("accent-text") ? ' style="font-weight:600"' : ""}>${name}</span>${state}</div>`;
+  const steps = step("Telling the gospel", told ? done : now(`${b.gospel_in_row ?? 0} of 2 in a row`))
+    + step("Crossing to Christ", crossed ? done : told ? now(`${b.crossing_hits_last5 ?? 0} of your last 5 · 4 needed`) : locked)
+    + step("Full conversations", ms.street_ready ? done : crossed ? now("Now") : locked);
+  if (!crossed) return { top: "", rows: `<div class="rows">${steps}</div>${panelCounts(g, f)}` };
+  const upNext = ms.street_ready ? -1 : MEMBER_KINDS.findIndex((_, i) => !personas[i]?.passed);
+  const members = MEMBER_KINDS.map((kind, i) => {
+    const state = ms.street_ready || personas[i]?.passed ? "done" : i === upNext ? "now" : "locked";
+    return `<div class="member"><span class="dot ${state}">${state === "done" ? icon("check", "s16") : ""}</span><span${state === "now" ? ' style="font-weight:600"' : ""}>Member ${i + 1} · ${kind}</span><span class="caption">${state === "done" ? "Passed" : state === "now" ? "Now" : "Locked"}</span></div>`;
+  }).join("");
+  const top = `<section class="street surface card-pad" style="border:2px solid var(--accent)">
+      <div class="head-row"><h3 style="font:700 18px/1.2 var(--sans)">Street ready</h3><span class="chip current">${ms.street_ready ? `Reached ${shortDate(localDay(ms.street_ready))}` : `${passed} of 3 members`}</span></div>
+      <p class="caption muted">Pass a full conversation with each member, in order.</p>
+      <div style="display:flex;flex-direction:column;gap:8px">${members}</div>
+    </section>`;
+  return { top, rows: `<div class="rows">${steps}</div>${panelCounts(g, f, false)}` };
+}
 function renderPanel() {
   const g = live.group, f = fieldsOf(g);
   if (!f) {
@@ -1774,18 +1822,30 @@ function renderPanel() {
       <p class="small desk-only muted">Training keeps going while this is open.</p><p>Your progress appears after your next round.</p>`;
     return;
   }
+  if (f.stage === "turn_to_christ") {
+    const last = lastStagePanel(g, f);
+    $("panel-body").innerHTML = `
+    <div class="head-row"><h2 id="panel-title" tabindex="-1" style="font:700 26px/1.1 var(--sans)">Your progress</h2><span class="mono muted" style="font-size:12px">${NAME[g]}</span></div>
+    <p class="small desk-only muted">Training keeps going while this is open.</p>
+    ${last.top}
+    <div style="display:flex;flex-direction:column;gap:8px"><p class="eyebrow muted">Stage ${stageIndex(f) + 1} of 5 · ${esc(STAGE_NAME[f.stage].toLowerCase())}</p>${stageBar(f)}</div>
+    ${last.rows}
+    <p class="caption muted">This round's score comes after the coach finishes. Opening this screen doesn't pause or end the session.</p>`;
+    return;
+  }
   const all = tacticsFor(g).map((id) => tacticOf(f, id) || { id, status: "not_taught" });
   const inHand = tacticInHand(f, all);
   // The cleared ones latest first, so the first tactic of the syllabus (Gather) sits at the bottom.
   const shown = [...(inHand ? [inHand] : []), ...all.filter((t) => t.status === "cleared").reverse()];
-  const rows = shown.map((t) => panelRow(t)).join("");
-  const passed = (f.personas || []).filter((p) => p.passed).length;
+  // With none in hand yet, as when he has just reached the method, the first tactic he has not cleared is next.
+  const next = inHand ? null : all.find((t) => t.status !== "cleared");
+  const rows = (next ? `<div class="row"><span>${esc(TACTIC_NAME[next.id])}</span><span class="muted">Up next</span></div>` : "") + shown.map((t) => panelRow(t)).join("");
   $("panel-body").innerHTML = `
     <div class="head-row"><h2 id="panel-title" tabindex="-1" style="font:700 26px/1.1 var(--sans)">Your progress</h2><span class="mono muted" style="font-size:12px">${NAME[g]}</span></div>
     <p class="small desk-only muted">Training keeps going while this is open.</p>
     <div style="display:flex;flex-direction:column;gap:8px"><p class="eyebrow muted">Stage ${stageIndex(f) + 1} of 5 · ${esc(STAGE_NAME[f.stage].toLowerCase())}</p>${stageBar(f)}</div>
     ${rows ? `<div class="rows">${rows}</div>` : ""}
-    <div class="rows"><div class="row"><span>Street ready</span><span class="muted">${f.milestones?.street_ready ? "Reached" : `${passed} of 3 members passed`}</span></div></div>
+    ${panelCounts(g, f)}
     <p class="caption muted">This round's score comes after the coach finishes. Opening this screen doesn't pause or end the session.</p>`;
 }
 function openPanel(moveFocus = true) {

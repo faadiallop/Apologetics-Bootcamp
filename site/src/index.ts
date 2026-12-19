@@ -277,7 +277,7 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
   const send = (body: unknown) => writer.write(event(body)).catch(() => {});
 
   let cardWrite: { body: string; fields: string | null } | null = null;
-  const keep: Keep = async (save, ended) => {
+  const keep: Keep = async (save, ended, member) => {
     const newest = await newestCard(env, user.id, group);
     const own = await env.DB.prepare("SELECT body, fields FROM cards WHERE session_id = ?")
       .bind(sessionId)
@@ -286,7 +286,7 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
       .bind(user.id, group)
       .first<{ at: number | null }>();
     const startedAt = first?.at ? dayIn(first.at, zone) : today;
-    const merged = mergeCard(newest.fields ?? freshCard(group as GroupId, startedAt), save.fields, save.objections, ended);
+    const merged = mergeCard(newest.fields ?? freshCard(group as GroupId, startedAt), save.fields, save.objections, ended, member);
     const problems = checkCard(merged);
     const card = save.card ?? own?.body ?? newest.body ?? "";
     if (!problems.length) cardWrite = { body: card, fields: JSON.stringify(merged) };

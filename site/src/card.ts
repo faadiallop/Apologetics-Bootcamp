@@ -219,6 +219,13 @@ const MILESTONES: Record<string, Schema> = {
   ),
 };
 
+// What the card keeps of the bridge: the coach's entry, and the results of his crossing rounds, which the
+// site counts his crossings from. The coach does not send the results, so they are not required of a save.
+const CARD_BRIDGE: Schema = {
+  ...MILESTONES.bridge,
+  properties: { ...(MILESTONES.bridge.properties as Record<string, Schema>), crossing_results: list({ type: "boolean" }, "His crossing rounds that were passed (true) or failed (false), oldest first.") },
+};
+
 export const CARD_SCHEMA: Schema = object({
   v: { const: 1 },
   group: oneOf(GROUP_IDS),
@@ -231,6 +238,7 @@ export const CARD_SCHEMA: Schema = object({
   passages: ROUND.passages,
   new_objections: list(ROUND.new_objections.items as Schema, "New objections he met."),
   ...MILESTONES,
+  bridge: CARD_BRIDGE,
 });
 
 export const SAVE_SCHEMAS = {
@@ -413,10 +421,32 @@ export function withCounts(fields: Record<string, unknown>): Record<string, unkn
   return { ...fields, tactics: fields.tactics.map((t) => (isEntry(t) ? counted(t, resultsIn(t), t.status) : t)) };
 }
 
+// His crossing rounds, oldest first. A card saved before they were kept has only the coach's count of
+// hits, which stands in as that many passes.
+export const CROSSINGS_COUNTED = 5;
+export const CROSSINGS_NEEDED = 4;
+function crossingsIn(bridge: unknown): boolean[] {
+  if (!isEntry(bridge)) return [];
+  if (Array.isArray(bridge.crossing_results)) return bridge.crossing_results.filter((r): r is boolean => typeof r === "boolean");
+  const hits = typeof bridge.crossing_hits_last5 === "number" ? Math.max(0, Math.min(CROSSINGS_COUNTED, Math.floor(bridge.crossing_hits_last5))) : 0;
+  return Array<boolean>(hits).fill(true);
+}
+
+// The first three members as the card has them: levels 1 to 3, each passed or not.
+function membersIn(personas: unknown): { level: number; passed: boolean }[] {
+  const had = Array.isArray(personas) ? personas.filter(isEntry) : [];
+  return [1, 2, 3].map((level) => ({ level, passed: had.some((p) => p.level === level && p.passed === true) }));
+}
+
+// The member his full conversations are run against: the first of the three not yet passed, or null when all are.
+export function memberInHand(fields: Record<string, unknown> | null): number | null {
+  return membersIn(fields?.personas).find((m) => !m.passed)?.level ?? null;
+}
+
 // The coach's word that a round ended because he left it part-way.
 export const LEFT_PART_WAY = "he stopped it";
 
-export function mergeCard(base: Record<string, unknown>, patch: Record<string, unknown>, objections: Objection[] = [], ended?: string): Record<string, unknown> {
+export function mergeCard(base: Record<string, unknown>, patch: Record<string, unknown>, objections: Objection[] = [], ended?: string, member?: number | null): Record<string, unknown> {
   const out: Record<string, unknown> = { ...base };
   if (objections.length) {
     const had = Array.isArray(base.new_objections) ? (base.new_objections as Objection[]) : [];
@@ -429,12 +459,32 @@ export function mergeCard(base: Record<string, unknown>, patch: Record<string, u
     else if (key === "lessons") out.lessons = mergeById(base.lessons, value, LESSON_IDS);
     else out[key] = value;
   }
+  // A round the coach has just saved adds its result, once: not a save that sends the same round again,
+  // and not a round he left part-way, which is neither a pass nor a fail.
+  const last = out.last_round;
+  const fresh = isEntry(last) && typeof last.passed === "boolean" && ended !== LEFT_PART_WAY && JSON.stringify(last) !== JSON.stringify(base.last_round);
+  // His crossings are counted from his crossing rounds, as his passes are; the coach's own count never stands.
+  if (isEntry(out.bridge)) {
+    const had = crossingsIn(base.bridge);
+    const results = fresh && last.drill === "bridge" ? [...had, last.passed as boolean] : had;
+    out.bridge = { ...out.bridge, crossing_hits_last5: results.slice(-CROSSINGS_COUNTED).filter(Boolean).length, crossing_results: results };
+  }
+  // The first three members are passed one at a time, in order, each by one passing full conversation in the
+  // last stage that was played against him. The site marks them from his rounds, and the day he is street ready; the coach's own marks
+  // never stand, and a member once passed stays passed.
+  const members = membersIn(base.personas);
+  if (fresh && last.drill === "full_conversation" && last.passed === true && out.stage === "turn_to_christ") {
+    // Only a round whose start named the member in hand: one played against another member marks none.
+    const inHand = members.find((m) => !m.passed);
+    if (inHand && member === inHand.level) inHand.passed = true;
+  }
+  // A save whose members are not three is left as sent, for the check to refuse.
+  if (!Array.isArray(out.personas) || out.personas.length === 3) out.personas = members;
+  if (members.every((m) => m.passed) && isEntry(out.milestones) && !out.milestones.street_ready && isEntry(last) && typeof last.date === "string") {
+    out.milestones = { ...out.milestones, street_ready: last.date };
+  }
   if (Array.isArray(out.tactics)) {
     const before = new Map((Array.isArray(base.tactics) ? base.tactics : []).filter(isEntry).map((t) => [String(t.id), t]));
-    // A round the coach has just saved adds its result, once: not a save that sends the same round again,
-    // and not a round he left part-way, which is neither a pass nor a fail.
-    const last = out.last_round;
-    const fresh = isEntry(last) && typeof last.passed === "boolean" && ended !== LEFT_PART_WAY && JSON.stringify(last) !== JSON.stringify(base.last_round);
     out.tactics = out.tactics.map((t) => {
       if (!isEntry(t)) return t;
       const was = before.get(String(t.id));
