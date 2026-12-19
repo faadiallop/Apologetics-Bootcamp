@@ -1672,7 +1672,7 @@ function enterLive(g, practice = null) {
   showView("live");
   $("panel").hidden = true;
   $("progress-toggle").setAttribute("aria-expanded", "false");
-  if (desktop.matches && store.getItem("panel-open") === "1") openPanel(false);
+  if (!practice && desktop.matches && store.getItem("panel-open") === "1") openPanel(false);
   renderLive();
 }
 
