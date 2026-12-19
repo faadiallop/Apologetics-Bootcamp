@@ -273,6 +273,13 @@ describe("C21: the closing turn names the next practice, and the reply carries i
     const closing = await turn(env, said({ session_id: id }), { tools: [end("the-trinity", "Academic")] });
     expect((closing.practice_end as { next: unknown }).next).toBeNull();
   });
+
+  it("carries no next practice for a covered topic with a member not of the group", async () => {
+    const { env } = await site();
+    const id = (await startPractice(env)).session_id!;
+    const closing = await turn(env, said({ session_id: id }), { tools: [end("crucifixion", "Sufi mystic")] });
+    expect((closing.practice_end as { next: unknown }).next).toBeNull();
+  });
 });
 
 // Two minutes of his voice through the listening route, the most it hears in one piece.
