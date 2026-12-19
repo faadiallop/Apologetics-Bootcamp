@@ -2,9 +2,6 @@ import type { GroupId } from "./card";
 import { GROUPS } from "./materials";
 import sharedBank from "../../skills/apologetics-boot-camp/sops/20-response-bank.md";
 
-// A practice conversation is held on one topic its group's recorded material covers, drawn from the
-// rows of the members' answers in the group's response bank (sops/20-response-bank-<group>.md).
-
 export interface Topic {
   id: string;
   name: string;
@@ -38,7 +35,6 @@ export const PRACTICE_TOPICS: Record<GroupId, Topic[]> = {
   ],
 };
 
-// The rows of the bank's first table, the members' own answers; a later table holds other things.
 function memberRows(bank: string): Set<number> {
   const first = bank.split(/^## /m).slice(0, 2).join("## ");
   return new Set([...first.matchAll(/^\| *(\d+) *\|/gm)].map((m) => Number(m[1])));
@@ -53,7 +49,6 @@ export function topicProblems(topics: Record<string, Topic[]>): string[] {
   return problems;
 }
 
-// Each group's members are the personas the response bank lists under its SOP's name.
 const SOP_NAMES: Record<GroupId, string> = {
   islam: "Islamic Dilemma",
   "jehovahs-witnesses": "Bread of Life",
@@ -68,7 +63,6 @@ export function personas(group: GroupId): string[] {
 
 export type Start = { topic: Topic; member: string } | { error: string };
 
-// A start names a topic from the group's list, or any, and may name a kind of member; what it leaves open is picked at random.
 export function practiceStart(group: GroupId, asked: { topic?: unknown; member?: unknown }, pick = (n: number) => Math.floor(Math.random() * n)): Start {
   const topics = PRACTICE_TOPICS[group];
   const topic = asked.topic === undefined || asked.topic === "any" ? topics[pick(topics.length)] : topics.find((t) => t.id === asked.topic);

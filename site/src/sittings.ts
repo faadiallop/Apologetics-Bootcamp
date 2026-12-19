@@ -15,7 +15,6 @@ export interface Caps {
   aimMicros: number;
   ceilingMicros: number;
   aimListenMs: number;
-  // Training closes at the end of a part once it has had this many of his turns; practice has no parts.
   partTurns: number | null;
 }
 

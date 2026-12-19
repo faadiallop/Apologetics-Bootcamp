@@ -19,7 +19,6 @@ export interface CoachReply {
   refused?: boolean;
 }
 
-// What the coach gave at the end of a practice conversation, for the page to show.
 export interface PracticeEnd {
   worked: string;
   try_saying: string;

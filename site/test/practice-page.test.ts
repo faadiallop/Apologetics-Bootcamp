@@ -40,7 +40,7 @@ async function open(turns: object[], stored: Record<string, string> = {}) {
   return page;
 }
 
-// Home's practice picker comes with the next ticket; until then a start is a button carrying the practice it starts.
+// Until #347 builds home's practice picker, a start is a button carrying the practice it starts.
 async function startPractice(practice: { group: string; topic?: string; member?: string }) {
   const b = page.document.createElement("button");
   b.id = "try-practice";

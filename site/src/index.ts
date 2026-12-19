@@ -33,7 +33,6 @@ export interface Env {
 }
 
 const MAX_MESSAGE = 1500;
-// Practice sessions are told apart from training ones by their id, which keeps through a session's clearing.
 const PRACTICE_ID = "practice-";
 const SITTING_DONE = "This sitting is done. Start the next one from home; your card is saved.";
 
@@ -251,7 +250,6 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
   const resuming = body?.resume === true && Boolean(body?.session_id);
   const again = resuming && body?.again === true;
   const zone = zoneOf(body?.tz);
-  // A practice conversation starts with no words of his, and goes on in its own session.
   const practice = !body?.session_id && body?.practice && typeof body.practice === "object" ? body.practice : null;
   if (!text && !resuming && !practice) return json({ error: "Say something first." }, 400);
   if (text.length > MAX_MESSAGE) return json({ error: `Keep a message under ${MAX_MESSAGE} characters.` }, 400);
@@ -315,7 +313,6 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
       }
     }
     const mode = session.mode ?? "training";
-    // A practice conversation is under way from its start until it ends, and its sitting with it.
     const inProgress = mode === "practice" || session.roundStart !== null || (goesOn !== null && lessonUnderWay((await newestCard(env, user.id, group)).fields));
     // A resume, an again or a practice's start carries none of his words, so it is not one of his turns.
     const his = resuming || practice ? 0 : 1;

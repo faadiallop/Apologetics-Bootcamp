@@ -1756,14 +1756,13 @@ function renderLive() {
   if (!$("panel").hidden) renderPanel();
 }
 
-// After a practice conversation: whether the coach is speaking, then what worked, what to try saying, and the next practice.
 function renderCoaching() {
   const c = live.coaching;
   $("coaching").hidden = !c;
   if (!c) return;
   const speaking = mode === MODES.speaking;
   $("coaching").classList.toggle("speaking", speaking);
-  // Written only when it changes, so that a screen reader hears it once.
+  // A screen reader announces a status each time it is written.
   const status = speaking ? "<b>Coach is speaking</b><small>About a minute</small>" : "<b>Coaching finished</b><small>Tap Replay to hear it again</small>";
   if ($("coaching-status").innerHTML !== status) $("coaching-status").innerHTML = status;
   $("coaching-voice").innerHTML = speaking ? `${icon("x", "s16")}Stop` : `${icon("reset", "s16")}Replay`;
@@ -1776,7 +1775,6 @@ function renderCoaching() {
     : left === 0 ? `<button class="btn primary wide" type="button" aria-disabled="true" aria-describedby="coaching-next">${icon("lock")}<span>Start this practice · ${esc(opensWhen(live.left.month === 0 ? "sittings-month" : "sittings-day"))}</span></button>`
     : `<button class="btn primary wide" type="button" data-act="practice" data-group="${esc(live.group)}" data-topic="${esc(next.topic)}" data-member="${esc(next.member)}" aria-describedby="coaching-next">${icon("mic")}<span>Start this practice</span></button>`;
 }
-// The coaching alone, without the member's parting.
 const coachingWords = () => live.lastReply.replace(/<member>[\s\S]*?<\/member>/gi, " ").trim();
 $("coaching-voice").addEventListener("click", () => {
   if (mode === MODES.speaking) { if (stopSpeaking) stopSpeaking(); return; }
@@ -2028,7 +2026,6 @@ async function hear(res) {
         if (body.end) {
           end = body.end;
           if (end.status === 200 && end.session_id) holdSession(end.session_id);
-          // The coaching shows while it is still being said.
           if (end.status === 200) { live.lastReply = end.reply || live.lastReply; coachedFrom(end); }
         }
       }
@@ -2049,7 +2046,6 @@ const keepDays = () => {
   return typeof siteDays === "number" && siteDays > 0 ? siteDays - 1 : 13;
 };
 const keptSessions = () => { try { return JSON.parse(store.getItem(SESSIONS)) || {}; } catch { return {}; } };
-// A practice session is kept apart from the training's, so that Continue never resumes it.
 const PRACTICE_SESSION = "practice-session";
 function holdSession(id) { session = id; if (live.practice) store.setItem(PRACTICE_SESSION, id); else keepSession(group, id); }
 function keepSession(g, id) { store.setItem(SESSIONS, JSON.stringify({ ...keptSessions(), [g]: { id, at: Date.now() } })); }
@@ -2149,7 +2145,6 @@ async function beginPractice(g, practice) {
   converse("", mine, null, true);
 }
 
-// The practice conversation ended with its coaching: stop listening, and leave the coaching on the screen.
 function practiceDone() {
   trainingId++;
   if (listening) listening.answer(null);
