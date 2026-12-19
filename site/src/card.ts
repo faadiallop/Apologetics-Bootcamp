@@ -432,10 +432,21 @@ function crossingsIn(bridge: unknown): boolean[] {
   return Array<boolean>(hits).fill(true);
 }
 
+// The first three members as the card has them: levels 1 to 3, each passed or not.
+function membersIn(personas: unknown): { level: number; passed: boolean }[] {
+  const had = Array.isArray(personas) ? personas.filter(isEntry) : [];
+  return [1, 2, 3].map((level) => ({ level, passed: had.some((p) => p.level === level && p.passed === true) }));
+}
+
+// The member his full conversations are run against: the first of the three not yet passed, or null when all are.
+export function memberInHand(fields: Record<string, unknown> | null): number | null {
+  return membersIn(fields?.personas).find((m) => !m.passed)?.level ?? null;
+}
+
 // The coach's word that a round ended because he left it part-way.
 export const LEFT_PART_WAY = "he stopped it";
 
-export function mergeCard(base: Record<string, unknown>, patch: Record<string, unknown>, objections: Objection[] = [], ended?: string): Record<string, unknown> {
+export function mergeCard(base: Record<string, unknown>, patch: Record<string, unknown>, objections: Objection[] = [], ended?: string, member?: number | null): Record<string, unknown> {
   const out: Record<string, unknown> = { ...base };
   if (objections.length) {
     const had = Array.isArray(base.new_objections) ? (base.new_objections as Objection[]) : [];
@@ -457,6 +468,20 @@ export function mergeCard(base: Record<string, unknown>, patch: Record<string, u
     const had = crossingsIn(base.bridge);
     const results = fresh && last.drill === "bridge" ? [...had, last.passed as boolean] : had;
     out.bridge = { ...out.bridge, crossing_hits_last5: results.slice(-CROSSINGS_COUNTED).filter(Boolean).length, crossing_results: results };
+  }
+  // The first three members are passed one at a time, in order, each by one passing full conversation in the
+  // last stage that was played against him. The site marks them from his rounds, and the day he is street ready; the coach's own marks
+  // never stand, and a member once passed stays passed.
+  const members = membersIn(base.personas);
+  if (fresh && last.drill === "full_conversation" && last.passed === true && out.stage === "turn_to_christ") {
+    // Only a round whose start named the member in hand: one played against another member marks none.
+    const inHand = members.find((m) => !m.passed);
+    if (inHand && member === inHand.level) inHand.passed = true;
+  }
+  // A save whose members are not three is left as sent, for the check to refuse.
+  if (!Array.isArray(out.personas) || out.personas.length === 3) out.personas = members;
+  if (members.every((m) => m.passed) && isEntry(out.milestones) && !out.milestones.street_ready && isEntry(last) && typeof last.date === "string") {
+    out.milestones = { ...out.milestones, street_ready: last.date };
   }
   if (Array.isArray(out.tactics)) {
     const before = new Map((Array.isArray(base.tactics) ? base.tactics : []).filter(isEntry).map((t) => [String(t.id), t]));
