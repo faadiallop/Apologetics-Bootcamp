@@ -64,7 +64,7 @@ The coach never ends a training on its own; it goes on, round after round, until
 | --- | --- | --- |
 | He taps End, at the top right | "You ended the training" | Yes, at once |
 | His sitting closes | "This sitting is done", on the live screen, with a button home | Yes, as his next sitting, if one is left |
-| His sittings for the day or the month are used | "Today's (or this month's) sittings are used", with the local time they open | No, until they open |
+| His sittings for the day or the month are used | "Today's two sittings are used" (or "This month's sittings are used"), with the local time they open | No, until they open |
 | His dollar backstop for the day or the month is used up | "Today's (or this month's) allowance is used up", with the local time it renews | No, until it renews |
 | The site's budget for the day or the month is used up | "Training is closed for today (or this month)", with when it opens | No, until it opens |
 | The owner pauses training | "Training is paused" | No, until the owner resumes it |
@@ -75,13 +75,24 @@ The coach never ends a training on its own; it goes on, round after round, until
 | The microphone is blocked, or fails | "The microphone is blocked" or "The coach couldn't hear you" | Yes, once it works |
 | The page can't reach the site while it listens, three times running | "The site couldn't be reached" | Yes, once his connection works |
 
-The coach says the reason aloud, and home comes back with it in a banner at the top. When he can't carry on until a set time, his progress stays open, and only the start buttons lock, each saying when it opens ("Continue by voice · opens at 7:00 PM"). Home shows how many sittings he has left today ("1 of 2 sittings left today"), or this month's when fewer are left; the owner has none, so his are not shown.
+The coach says the reason aloud, and home comes back with it in a banner at the top. When he can't carry on until a set time, his progress stays open, and only the start buttons lock, each saying when it opens ("Continue training · opens at 7:00 PM", "Start practice · opens at 7:00 PM"); with no sittings left, home says so even before a start is refused, from the status endpoint. Home shows how many sittings he has left today ("1 of 2 sittings left today"), or this month's when fewer are left; the owner has none, so his are not shown.
 
 When he picks the same group again, he carries on in the same session: the page asks the site whether that session still stands (`GET /api/session`), and if it does, sends the coach a turn that has no words of his, marked `resume` (`resumeTurn` in `src/engine.ts`), and the coach carries on from where he left off: one short sentence to bring him back, then the step he was on, with no welcome, recall or recap. A practice conversation that was running is over, and he starts a new one for the same drill. The coach's last words are not said again. If the site no longer has it, nothing of it is said and a new session starts at once. The same holds after a reload or on another day. The page sends the trainee's time zone with each turn, and "a later day" is a later day in his own time: then the coach first gives a short spoken review (two or three recall questions, one a turn, chiefly on what the key passages say) before the step he was on, and is told today's date, for his card. After a round, "Same drill again" picks the session up the same way, marked `again`, and the coach sets up a new round for the same drill, with no review. The page keeps each group's session on that device for that sign-in. A new session starts only when the old one was cleared. It begins from his newest card, so rounds he finished carry over.
 
+## Home
+
+Home has two sides, Training and Practice, with a bar at the bottom to switch between them on every home screen (blueprint #344; the picked design is `site/prototypes/practice-mode/e.html` on the branch `mason/prototypes-344`). Both show the sittings left at the top and the same list of groups.
+
+- **Training** leads with the next-up card and Continue training, and each group opens its path, as before.
+- **Practice** says to tap a group to pick a topic and start. A group opens "Any topic (surprise me)", chosen, and its topics as radio choices, with Start practice.
+- **The side in use** is marked three ways in the bar: `aria-current="page"`, bold accent-colored text, and a short line under it.
+- **The side last used is kept on the device** (`home-side` in its storage). With none kept, home opens on a welcome that asks once, "Learn the method" or "Just practice", with no bar; the choice opens home on that side.
+
+Until a desktop design is settled, a screen 1024 pixels wide or more shows the same home, bar and lists, centered no wider than 640 pixels, and a group opens its path as on a phone.
+
 ## His progress
 
-The trainee sees his progress for each group: home lists the groups with each one's stage and what he is working on; a group opens its path (its stages, its lessons or tactics, and what comes next), and from there the tactic board and the milestones; after a round, its scores. On a screen 1024 pixels wide or more, home shows the chosen group's path beside the list. The build handoff that set these out is the "Build handoff: start here" page of the design canvas (https://claude.ai/artifact/2LXRRMopCwvcznGNwHcS7S).
+The trainee sees his progress for each group: home lists the groups with each one's stage and what he is working on; a group opens its path (its stages, its lessons or tactics, and what comes next), and from there the tactic board and the milestones; after a round, its scores. The build handoff that set these out is the "Build handoff: start here" page of the design canvas (https://claude.ai/artifact/2LXRRMopCwvcznGNwHcS7S).
 
 All of it comes from his card. Beside the written card, the coach saves its fields (`src/card.ts`): his stage, each lesson's and tactic's passes, his hard tactics, where he stopped, the last round's scores, the milestones and the rest. Each save sends only the part that changed; the site merges it into the group's newest fields (tactics and lessons by id), checks the whole against the schema, and keeps it in the card's `fields` column. Fields that fail the check are not kept, and the coach is told what was wrong and to save them again. A group's first save merges onto a fresh card for that group, so it need send only what it knows. `GET /api/cards` gives the page each group's newest fields, when its card was saved, and when he last trained in it; never the written card.
 
@@ -114,7 +125,7 @@ Anyone signed in can hold a practice conversation with a member of a group, whet
 - **The coach** is given its own short instructions (`prompts/practice-on-the-site.md`), the owner's rules, the response bank with its rules for playing a member, and the group's bank and its SOP's "Their answers" section; not the skill, the methodology or the training plans. It sets the scene, plays the member, steps in only when he calls time out, and coaches at the end, aloud: a line of his that worked, the member's point he left open with its answer, words to try, and one next practice.
 - **Its tools** are its own start and end marks (`start_practice`, `end_practice`), so the card's list of drills does not change. The end mark carries the line that worked, the words to try, and the next practice's topic and member, which the reply's `practice_end` gives the page; a next practice not among the group's topics and members is left out. No tool saves the card, and one the turn did not offer does nothing.
 - **Its session** has an id that begins `practice-`, so the cards endpoint leaves it out of a group's last turn even after its words are cleared, and the page keeps it under its own key, so Continue never resumes it.
-- **The live screen** after the coaching shows whether the coach is speaking, with Stop and Replay, then what worked, what to try saying, and the next practice, with "Start this practice", which starts it as a new sitting and is locked when none is left. Home's place to start a practice comes with #347.
+- **The live screen** after the coaching shows whether the coach is speaking, with Stop and Replay, then what worked, what to try saying, and the next practice, with "Start this practice", which starts it as a new sitting and is locked when none is left, and last a "See the training" link, which opens home on Training. Home's Practice side starts one (see [Home](#home)); the topics it offers come from the same list, in the status endpoint's `practice_topics`.
 
 ## Limits
 

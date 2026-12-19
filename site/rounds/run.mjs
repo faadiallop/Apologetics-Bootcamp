@@ -148,6 +148,9 @@ async function run() {
   await page.goto(BASE + "/");
   await page.locator("#token").fill(code);
   await page.locator("#signin button").click();
+  const side = page.locator(`#welcome [data-side="${round.practiceTopic ? "practice" : "train"}"]`);
+  await side.waitFor({ timeout: 15_000 }).catch(() => {});
+  if (await side.isVisible()) await side.click();
   const groups = page.locator("#choose:not(.gone) #groups");
   await groups.waitFor({ timeout: 15_000 }).catch(() => {});
   check("The invite code signs in and the groups are shown", await groups.isVisible());
@@ -155,13 +158,9 @@ async function run() {
 
   if (round.practiceTopic) {
     log(`Practice on ${round.group}: ${round.practiceTopic}`);
-    // Until #347 builds home's practice picker, the round puts in the button that starts a practice.
-    await page.evaluate(({ group, topic }) => {
-      const start = Object.assign(document.createElement("button"), { id: "round-practice", type: "button", textContent: "Start practice" });
-      Object.assign(start.dataset, { act: "practice", group, topic });
-      document.body.append(start);
-    }, { group: round.group, topic: round.practiceTopic });
-    await page.locator("#round-practice").click();
+    await page.locator(`#groups [data-group="${round.group}"]`).click();
+    await page.locator(`#groups input[name="topic"][value="${round.practiceTopic}"]`).check();
+    await page.locator("#start-practice").click();
   } else {
     log(`Training on ${round.group}`);
     await page.locator(`#groups [data-group="${round.group}"]`).click();
