@@ -12,21 +12,23 @@ const round = (n: number, passed: boolean, drill = "full_conversation") => ({
     done_well: "He offered to read Luke together.", to_change: null,
   },
 });
+// A save of a round whose start named the given member.
+const merge = (card: Record<string, unknown>, patch: Record<string, unknown>, member: number | null) => mergeCard(card, patch, [], "goal met", member);
 const passed = (card: Record<string, unknown>) => (card.personas as { passed: boolean }[]).map((p) => p.passed);
 
 describe("the site marks the first three members passed", () => {
   it("marks the member in hand when a full conversation is passed, one pass each, in order", () => {
-    let card = mergeCard(start(), round(1, true));
+    let card = merge(start(), round(1, true), 1);
     expect(passed(card)).toEqual([true, false, false]);
-    card = mergeCard(card, round(2, false));
+    card = merge(card, round(2, false), 2);
     expect(passed(card)).toEqual([true, false, false]);
-    card = mergeCard(card, round(3, true));
+    card = merge(card, round(3, true), 2);
     expect(passed(card)).toEqual([true, true, false]);
     expect(checkCard(card)).toEqual([]);
   });
 
   it("lets no mark of the coach's stand: neither one he adds, nor one he takes away", () => {
-    const one = mergeCard(start(), round(1, true));
+    const one = merge(start(), round(1, true), 1);
     const all = [1, 2, 3].map((level) => ({ level, passed: true }));
     expect(passed(mergeCard(one, { personas: all }))).toEqual([true, false, false]);
     const none = [1, 2, 3].map((level) => ({ level, passed: false }));
@@ -34,28 +36,38 @@ describe("the site marks the first three members passed", () => {
   });
 
   it("marks no member for a round saved twice, a round of another drill, or a full conversation before the last stage", () => {
-    let card = mergeCard(start(), round(1, true));
-    card = mergeCard(card, round(1, true));
-    card = mergeCard(card, round(2, true, "bridge"));
+    let card = merge(start(), round(1, true), 1);
+    card = merge(card, round(1, true), 2);
+    card = merge(card, round(2, true, "bridge"), 2);
     expect(passed(card)).toEqual([true, false, false]);
-    expect(passed(mergeCard(start("method"), round(1, true)))).toEqual([false, false, false]);
+    expect(passed(merge(start("method"), round(1, true), 1))).toEqual([false, false, false]);
   });
 
   it("records the day he is street ready when the third member is passed", () => {
     let card = start();
-    for (let n = 1; n <= 3; n++) card = mergeCard(card, round(n, true));
+    for (let n = 1; n <= 3; n++) card = merge(card, round(n, true), n);
     expect(passed(card)).toEqual([true, true, true]);
     expect((card.milestones as { street_ready: string | null }).street_ready).toBe("2026-12-19");
     expect(SAVED("", card, false)).toContain("full conversations: all three members are passed, so he is street ready");
   });
 
   it("tells the coach which member is in hand, and to run every full conversation against that kind", () => {
-    let card = mergeCard(start(), round(1, true));
-    card = mergeCard(card, round(2, false));
+    let card = merge(start(), round(1, true), 1);
+    card = merge(card, round(2, false), 2);
     const note = SAVED("", card, false);
     expect(note).toContain("full conversations: 1 of the 3 members passed, one passing conversation each, in order.");
     expect(note).toContain("The member in hand is the second of his group's personas");
     expect(note).toContain("never against an easier or a different kind");
+    expect(note).toContain("Name that member, 2, when you mark the round's start");
+  });
+
+  // What happened on Dec 19: the pass was against a gentler member than the one in hand.
+  it("marks no member for a pass against any member but the one in hand, or against none named", () => {
+    const one = merge(start(), round(1, true), 1);
+    expect(passed(merge(one, round(2, true), 1))).toEqual([true, false, false]);
+    expect(passed(merge(one, round(2, true), 3))).toEqual([true, false, false]);
+    expect(passed(merge(one, round(2, true), null))).toEqual([true, false, false]);
+    expect(passed(mergeCard(one, round(2, true)))).toEqual([true, false, false]);
   });
 
   it("says nothing of members after a round of another drill", () => {

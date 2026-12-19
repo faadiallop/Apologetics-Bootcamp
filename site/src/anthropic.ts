@@ -36,8 +36,14 @@ export const TOOLS: Anthropic.Tool[] = [
           enum: [...DRILLS],
           description: "What the round drills: the tactic's id, full_conversation for a full conversation, or bridge for crossing to Christ.",
         },
+        member: {
+          enum: [1, 2, 3, null],
+          description:
+            "For a full conversation in the last stage: which of his group's first three personas you play in it, 1, 2 or 3. " +
+            "Play the member in hand, the first he has not passed, as that persona is written; the website credits a pass only to the member in hand. null for every other round.",
+        },
       },
-      required: ["drill"],
+      required: ["drill", "member"],
       additionalProperties: false,
     },
   },
@@ -197,12 +203,13 @@ function coachWith(record: Record, call: CallCoach): Models {
             if ((SAVE_TOOLS as string[]).includes(block.name)) reply.cardCutOff = true;
             continue;
           }
-          const input = block.input as { drill?: string; how?: string };
+          const input = block.input as { drill?: string; how?: string; member?: unknown };
           let content = "Unknown tool.";
           if (block.name === "start_round") {
             reply.roundStarted = true;
             reply.roundEnded = undefined;
             if (typeof input.drill === "string") reply.drill = input.drill.toLowerCase();
+            reply.member = input.member === 1 || input.member === 2 || input.member === 3 ? input.member : null;
             content = TOOL_REPLIES.start_round;
           } else if (block.name === "end_round") {
             reply.roundEnded = typeof input.how === "string" ? input.how : "other";

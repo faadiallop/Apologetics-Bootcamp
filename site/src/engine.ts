@@ -8,6 +8,8 @@ export interface CoachReply {
   roundStarted?: boolean;
   roundEnded?: string;
   drill?: string;
+  // Which of the first three personas the round is played against, as its start named it; null for none.
+  member?: number | null;
   save?: CardSave;
   cardCutOff?: boolean;
   cutOff?: boolean;
@@ -64,6 +66,7 @@ export function sameDrillTurn(session: Session): string {
 export interface Session extends SessionState {
   header: string;
   drill?: string | null;
+  member?: number | null;
   pending?: string[];
 }
 
@@ -91,7 +94,7 @@ export interface Kept {
   problems: string[];
 }
 
-export type Keep = (save: CardSave, ended?: string) => Promise<Kept>;
+export type Keep = (save: CardSave, ended?: string, member?: number | null) => Promise<Kept>;
 const keepAsSent: Keep = async (save) => ({ card: save.card ?? "", fields: save.fields, problems: [] });
 
 export const SAVED = (card: string, fields: Record<string, unknown> | null = null, wordsChanged = true) =>
@@ -135,7 +138,7 @@ function membersLine(fields: Record<string, unknown> | null): string {
   const passed = level - 1;
   return `full conversations: ${passed} of the 3 members passed, one passing conversation each, in order. The member in hand is the ${ORDINAL[level - 1]} of his group's personas, at that persona's full difficulty: ` +
     "run every full conversation against that kind of member until he passes one, never against an easier or a different kind, and tell him which member he is on. " +
-    "The website marks a member passed itself, from the round you save";
+    `Name that member, ${level}, when you mark the round's start: the website marks a member passed itself, and only from a passed round whose start named the member in hand`;
 }
 
 export const INVALID = (problems: string[], wordsKept: boolean) =>
@@ -169,6 +172,7 @@ export async function takeTurn(session: Session, text: string, models: Models, s
   if (coach.roundStarted) {
     session.roundStart = session.lines.length - 1;
     if (coach.drill) session.drill = coach.drill;
+    session.member = coach.member ?? null;
     round = "started";
   }
   if (coach.roundEnded) {
@@ -178,7 +182,7 @@ export async function takeTurn(session: Session, text: string, models: Models, s
 
   let kept: Kept | undefined;
   if (coach.save) {
-    kept = await keep(coach.save, coach.roundEnded);
+    kept = await keep(coach.save, coach.roundEnded, session.member ?? null);
     session.pending.push(kept.problems.length ? INVALID(kept.problems, Boolean(coach.save.card)) : SAVED(kept.card, kept.fields, Boolean(coach.save.card)));
   } else if (coach.cardCutOff) session.pending.push(NOT_SAVED);
 

@@ -446,7 +446,7 @@ export function memberInHand(fields: Record<string, unknown> | null): number | n
 // The coach's word that a round ended because he left it part-way.
 export const LEFT_PART_WAY = "he stopped it";
 
-export function mergeCard(base: Record<string, unknown>, patch: Record<string, unknown>, objections: Objection[] = [], ended?: string): Record<string, unknown> {
+export function mergeCard(base: Record<string, unknown>, patch: Record<string, unknown>, objections: Objection[] = [], ended?: string, member?: number | null): Record<string, unknown> {
   const out: Record<string, unknown> = { ...base };
   if (objections.length) {
     const had = Array.isArray(base.new_objections) ? (base.new_objections as Objection[]) : [];
@@ -470,12 +470,13 @@ export function mergeCard(base: Record<string, unknown>, patch: Record<string, u
     out.bridge = { ...out.bridge, crossing_hits_last5: results.slice(-CROSSINGS_COUNTED).filter(Boolean).length, crossing_results: results };
   }
   // The first three members are passed one at a time, in order, each by one passing full conversation in the
-  // last stage. The site marks them from his rounds, and the day he is street ready; the coach's own marks
+  // last stage that was played against him. The site marks them from his rounds, and the day he is street ready; the coach's own marks
   // never stand, and a member once passed stays passed.
   const members = membersIn(base.personas);
   if (fresh && last.drill === "full_conversation" && last.passed === true && out.stage === "turn_to_christ") {
+    // Only a round whose start named the member in hand: one played against another member marks none.
     const inHand = members.find((m) => !m.passed);
-    if (inHand) inHand.passed = true;
+    if (inHand && member === inHand.level) inHand.passed = true;
   }
   // A save whose members are not three is left as sent, for the check to refuse.
   if (!Array.isArray(out.personas) || out.personas.length === 3) out.personas = members;
