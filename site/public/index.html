@@ -1366,11 +1366,13 @@ function milestoneSummary(g, f) {
   const ms = f.milestones || {};
   const passed = (f.personas || []).filter((p) => p.passed).length;
   const cleared = tacticsFor(g).filter((id) => tacticOf(f, id)?.status === "cleared").length;
-  const line = (name, text) => `<div class="row" style="padding:10px 0"><span style="font-weight:600">${name}</span><span class="small">${text}</span></div>`;
+  // The name keeps its width, and a long count goes on two lines beside it, never over it.
+  const line = (name, text) => `<div class="row" style="padding:10px 0"><span style="font-weight:600;flex:none">${name}</span><span class="small" style="text-align:right">${text}</span></div>`;
+  const reached = (d) => `<span class="chip">${icon("check", "s16")}Reached ${shortDate(localDay(d))}</span>`;
   return `<section class="surface card-pad"><div class="head-row"><h3 class="eyebrow">Milestones</h3><a href="#milestones/${g}" class="small">Open</a></div>
-    ${line("Street ready", ms.street_ready ? `Reached ${shortDate(localDay(ms.street_ready))}` : `${passed} of 3 members passed`)}
-    ${line("Capable", ms.capable ? `Reached ${shortDate(localDay(ms.capable))}` : ms.street_ready ? `${cleared} of ${tacticsFor(g).length} tactics · ${f.real_conversations ?? 0} of 3 real talks` : "Locked")}
-    ${line("Master", ms.master ? `Reached ${shortDate(localDay(ms.master))}` : ms.capable ? `${f.coaching?.trainees_debriefed ?? 0} of 2 trained` : "Locked")}
+    ${line("Street ready", ms.street_ready ? reached(ms.street_ready) : `${passed} of 3 members passed`)}
+    ${line("Capable", ms.capable ? reached(ms.capable) : ms.street_ready ? `${cleared} of ${tacticsFor(g).length} tactics<br>${f.real_conversations ?? 0} of 3 real talks` : "Locked")}
+    ${line("Master", ms.master ? reached(ms.master) : ms.capable ? `${f.coaching?.trainees_debriefed ?? 0} of 2 trained` : "Locked")}
   </section>`;
 }
 
