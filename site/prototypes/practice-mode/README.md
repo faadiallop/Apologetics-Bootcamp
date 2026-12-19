@@ -6,6 +6,7 @@ Three competing versions of the home screen for practice mode (Mason, design ste
 - `b.html`: a Train or Practice switch at the top of home.
 - `c.html`: practice inside each group, the topic on a page of its own.
 - `b2.html`: version B as picked, with its four changes and the practice conversation screens (`?screen=first|home|live|timeout|coaching`, `&tab=`, `&left=`, `&turns=`).
-- `index.html`: B as picked, screen by screen, then the first three.
+- `d.html` (two doors on home) and `e.html` (a bottom bar): the second round, built on `b2.js` with `d-extra.js` and `e-extra.js`.
+- `index.html`: the second round, D first, then E, B and the conversation screens.
 
 Rebuild from `src/` with `node src/build.mjs ../../public/index.html` run in `src/` (it writes `out/`); `node src/smoke.cjs` renders each and starts a sitting.

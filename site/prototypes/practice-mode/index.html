@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Practice mode mock-ups</title>
-<meta name="claude:search" content="The chosen switch version of a boot camp home screen, screen by screen, plus three earlier working phone-sized versions of a boot camp home screen, side by side, each adding a practice conversation mode beside the training. Tap through each one: pick a group and a topic, start practice, and watch the two daily sittings count down.">
+<meta name="claude:search" content="Working phone-sized mock-ups of a boot camp home screen that offers both training and practice conversations: two doors on home, a bottom bar, and a switch, side by side, plus the practice conversation screens. Tap through each one: pick a group and a topic, start practice, and watch the two daily sittings count down.">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#eaf3fc,#0b1626);--ink:light-dark(#0A1628,#e9f0f8);--muted:light-dark(#3D5573,#a9bad0)}
@@ -13,24 +13,38 @@ h1{font-size:34px;line-height:1.1;margin:0 0 8px}
 header p{margin:0;max-width:70ch;color:var(--muted)}
 .row{display:flex;gap:28px;overflow-x:auto;padding:20px;max-width:1300px;margin:0 auto;scroll-snap-type:x mandatory}
 figure{margin:0;flex:none;width:390px;scroll-snap-align:start;display:flex;flex-direction:column;gap:10px}
-figure h2{font-size:20px;margin:0}
+figure h3{font-size:20px;margin:0}
 figure p{margin:0;font-size:15px;color:var(--muted)}
 iframe{width:390px;height:780px;border:0;border-radius:28px;box-shadow:0 0 0 8px var(--ink)}
 nav{display:flex;gap:16px;flex-wrap:wrap}
 nav a{font-weight:600;color:inherit;min-height:44px;display:inline-flex;align-items:center}
 </style></head><body>
-<header><h1>Practice mode: the switch version</h1>
-<p>Version B with your four changes, the training card, the fuller coaching and its one-tap next practice, screen by screen. The first phone runs the whole flow; the others open on one step each. Starting only shows what would start: the counting, the caps and the coach are not built in these, and the coaching words are sample text.</p></header>
+<header><h1>Practice mode mock-ups</h1>
+<p>Three ways to make both sides of the site obvious, training and practice, with the recommended one first. Every phone runs; starting only shows what would start, and the coaching words are sample text.</p></header>
+<header><h2 style="margin:0 0 6px">D. Two doors on home (recommended)</h2><p>Home shows Training and Practice as two equal cards, each with its own progress and its own start. Nothing is hidden: both are on the first screen every time.</p></header>
 <div class="row">
-<figure><h2>Try it: from a first visit</h2><p>The whole flow, live. Your choice of side is remembered on this device.</p><iframe src="b2.html" title="Try it: from a first visit"></iframe></figure>
-<figure><h2>1. First visit</h2><p>Asked once: learn the method, or just practise.</p><iframe src="b2.html?screen=first" title="1. First visit"></iframe></figure>
-<figure><h2>2. Practice side</h2><p>The chosen side is marked two ways: white background and bold, underlined label. Sittings sit above the switch. A short card at the foot keeps the training in view.</p><iframe src="b2.html?screen=home&tab=practice&open=islam" title="2. Practice side"></iframe></figure>
-<figure><h2>3. Train side</h2><p>The same group list, with each group's training state.</p><iframe src="b2.html?screen=home&tab=train&open=islam" title="3. Train side"></iframe></figure>
-<figure><h2>4. A practice conversation</h2><p>The member speaks; Time out is where it is today.</p><iframe src="b2.html?screen=live&left=1" title="4. A practice conversation"></iframe></figure>
-<figure><h2>5. Time out</h2><p>One hint, then back to the member.</p><iframe src="b2.html?screen=timeout&left=1" title="5. Time out"></iframe></figure>
-<figure><h2>6. Winding down</h2><p>Five turns before the cap, a note shows and the member heads for his parting. If he is mid-point, up to 5 more turns let it finish, never past 25 turns or 70 cents.</p><iframe src="b2.html?screen=live&turns=15&left=1" title="6. Winding down"></iframe></figure>
-<figure><h2>7. Coaching at the end</h2><p>What worked, the point left open with its answer, words to try, a next practice to start with one tap, and a quiet link to the training. No score, nothing saved.</p><iframe src="b2.html?screen=coaching&left=1" title="7. Coaching at the end"></iframe></figure>
-<figure><h2>8. Sittings used</h2><p>Both of today's sittings are used: start buttons lock until midnight.</p><iframe src="b2.html?screen=home&left=0&tab=practice&open=islam" title="8. Sittings used"></iframe></figure>
+<figure><h3>Try it</h3><p>The whole flow, live.</p><iframe src="d.html" title="Try it"></iframe></figure>
+<figure><h3>Home</h3><p>Continue training or practise again in one tap; each card also opens its full list.</p><iframe src="d.html?screen=hub" title="Home"></iframe></figure>
+<figure><h3>Practice</h3><p>Groups and topics. A link at the foot goes to Training.</p><iframe src="d.html?screen=side&tab=practice&open=islam" title="Practice"></iframe></figure>
+<figure><h3>Training</h3><p>The same group list with each group's training state, and a link to Practice.</p><iframe src="d.html?screen=side&tab=train&open=islam" title="Training"></iframe></figure>
+<figure><h3>Sittings used</h3><p>Both cards lock until midnight.</p><iframe src="d.html?left=0" title="Sittings used"></iframe></figure>
 </div>
-<header><h2 style="margin:0">Earlier round: the three versions</h2><p>Kept for comparison. <a href="a.html">A, practice card on home</a> · <a href="b.html?tab=practice">B, the switch as first shown</a> · <a href="c.html">C, practice inside each group</a></p></header>
+<header><h2 style="margin:0 0 6px">E. A bottom bar</h2><p>Training and Practice sit in a bar at the bottom of every screen, like a phone app's tabs. The side last used opens first.</p></header>
+<div class="row">
+<figure><h3>Practice</h3><p>The bar shows both; the one in use is marked.</p><iframe src="e.html?screen=home&tab=practice&open=islam" title="Practice"></iframe></figure>
+<figure><h3>Training</h3><p>One tap on the bar switches.</p><iframe src="e.html?screen=home&tab=train" title="Training"></iframe></figure>
+</div>
+<header><h2 style="margin:0 0 6px">B. The switch, with the training card</h2><p>A switch at the top, the side remembered, and a card about the training at the foot of the Practice side.</p></header>
+<div class="row">
+<figure><h3>First visit</h3><p>Asked once: learn the method, or just practise.</p><iframe src="b2.html?screen=first" title="First visit"></iframe></figure>
+<figure><h3>Practice side</h3><p>The training card sits at the foot of the list.</p><iframe src="b2.html?screen=home&tab=practice" title="Practice side"></iframe></figure>
+</div>
+<header><h2 style="margin:0 0 6px">Inside a practice conversation (the same in every layout)</h2></header>
+<div class="row">
+<figure><h3>The conversation</h3><p>The member speaks; Time out is where it is today.</p><iframe src="b2.html?screen=live&left=1" title="The conversation"></iframe></figure>
+<figure><h3>Time out</h3><p>One hint, then back to the member.</p><iframe src="b2.html?screen=timeout&left=1" title="Time out"></iframe></figure>
+<figure><h3>Winding down</h3><p>Five turns before the cap a note shows. If he is mid-point, up to 5 more turns let it finish, never past 25 turns or 70 cents.</p><iframe src="b2.html?screen=live&turns=15&left=1" title="Winding down"></iframe></figure>
+<figure><h3>Coaching at the end</h3><p>What worked, the point left open with its answer, words to try, a next practice to start with one tap, and a link to the training. No score, nothing saved.</p><iframe src="b2.html?screen=coaching&left=1" title="Coaching at the end"></iframe></figure>
+</div>
+<header><h2 style="margin:0">Earlier round</h2><p><a href="a.html">A, practice card on home</a> · <a href="b.html?tab=practice">B as first shown</a> · <a href="c.html">C, practice inside each group</a></p></header>
 </body></html>

@@ -36,9 +36,9 @@ body{min-height:100vh}
 ${sprite}
 </svg>`;
 const shared = fs.readFileSync("shared.js", "utf8");
-for (const v of ["a", "b", "c", "b2"]) {
+for (const v of ["a", "b", "c", "b2", "d", "e"]) {
   const body = fs.readFileSync(`${v}.js`, "utf8");
-  const title = { b2: "Version B, settled", a: "Version A: Practice card on home", b: "Version B: Train or Practice switch", c: "Version C: Practice inside each group" }[v];
+  const title = { d: "Version D: two doors on home", e: "Version E: a bottom bar", b2: "Version B, settled", a: "Version A: Practice card on home", b: "Version B: Train or Practice switch", c: "Version C: Practice inside each group" }[v];
   fs.writeFileSync(`out/${v}.html`, `${head(title)}
 <div id="app" class="proto-home"></div>
 <p id="note" class="proto-note" role="status" hidden></p>
