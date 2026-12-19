@@ -1640,6 +1640,12 @@ function liveState() {
   }
   return "thinking";
 }
+// Whether his crossings are done, so that full conversations are in hand.
+const crossingDone = (f) => Boolean(f.milestones?.street_ready) || (f.personas || []).some((p) => p.passed)
+  || (f.bridge?.full_passes ?? 0) > 0 || (f.bridge?.crossing_hits_last5 ?? 0) >= 4;
+// The drill the card says he is in. A card cannot name full conversations as where he stopped, so it goes on
+// saying crossing to Christ all through them: once his crossings are done, that means full conversations.
+const cardDrill = (f) => (f.stopped_in.id === "bridge" && crossingDone(f) ? "full_conversation" : f.stopped_in.id);
 const COACH_STATES = ["timeout", "lesson", "coaching"];
 function renderLive() {
   if ($("live").hidden) return;
@@ -1653,7 +1659,7 @@ function renderLive() {
   const at = f?.stopped_in;
   const lesson = at?.kind === "lesson" && LESSON_NAME[at.id] ? `Lesson: ${inSentence(LESSON_NAME[at.id])}`
     // The drill of this session's round, as the title has it, before the card's: the coach may leave the card's behind.
-    : at?.kind === "drill" && (live.drill || at.id) ? `Drill: ${inSentence(drillName(live.drill || at.id))}` : "";
+    : at?.kind === "drill" && (live.drill || at.id) ? `Drill: ${inSentence(drillName(live.drill || cardDrill(f)))}` : "";
   const [head, sub] = {
     member: [`${name} is speaking`, live.scene || `${name} is the member in this round`],
     turn: ["Your turn: speak now", `${name} is listening`],
@@ -1778,7 +1784,7 @@ const MEMBER_KINDS = ["gentle", "firmer", "hardest"];
 function lastStagePanel(g, f) {
   const b = f.bridge || {}, ms = f.milestones || {}, personas = f.personas || [];
   const passed = personas.filter((p) => p.passed).length;
-  const crossed = Boolean(ms.street_ready) || passed > 0 || (b.full_passes ?? 0) > 0 || (b.crossing_hits_last5 ?? 0) >= 4;
+  const crossed = crossingDone(f);
   const told = crossed || (b.gospel_in_row ?? 0) >= 2;
   const done = `<span style="font-weight:600">Done</span>`, locked = `<span class="muted">Locked</span>`;
   const now = (text) => `<span style="font-weight:600;color:var(--accent-text)">${text}</span>`;
