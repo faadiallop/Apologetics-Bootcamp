@@ -5,6 +5,7 @@ export const END_OF_TURN_TIMEOUT_MS = 2000;
 export const KEY_TERMS: readonly string[] = [
   "Injil", "Tawrat", "Zabur", "Qur'an", "surah", "hadith", "Tawhid", "shirk", "Isa", "Allah", "Muhammad",
   "tafsir", "Ibn Kathir", "Ibn Abbas", "Bukhari", "muhaymin",
+  "wudu", "deen", "Shaytan", "Maryam", "People of the Book", "Codex Sinaiticus",
   "Jehovah's Witnesses", "Watchtower", "New World Translation", "Kingdom Hall", "Michael the archangel",
   "Tanakh", "Torah", "Mashiach", "Yeshua", "Isaiah 53", "Septuagint",
   "icon", "veneration", "Theotokos", "Nicaea", "iconoclast",
