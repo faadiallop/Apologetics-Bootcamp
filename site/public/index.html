@@ -124,6 +124,17 @@
     padding: var(--pad-top) var(--pad) calc(var(--pad-bottom) + 72px); }
   #choose-title { font: 700 20px/1.2 var(--sans); }
   #groups { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+  .welcome { min-height: 100vh; min-height: 100dvh; justify-content: center; gap: 20px; }
+  .welcome .lead { font-size: 17px; }
+  .choices { display: grid; grid-template-columns: 1fr; grid-auto-rows: 1fr; gap: 12px; }
+  .choice { display: flex; align-items: center; gap: 14px; width: 100%; height: 100%; min-height: 96px; padding: 16px; border-radius: 16px;
+    background: var(--s1); border: 1px solid var(--s1-edge); color: var(--ink); text-align: left; font: inherit; cursor: pointer; }
+  .choice:hover { background: rgba(255,255,255,.88); }
+  .choice:active { transform: scale(.98); }
+  .choice-sign { width: 44px; height: 44px; border-radius: 50%; background: var(--ink); color: #fff; display: flex; align-items: center; justify-content: center; flex: none; }
+  .choice-text { display: flex; flex-direction: column; gap: 4px; flex: 1; }
+  .choice-text b { font: 700 18px/1.25 var(--sans); }
+  .choice-text span { font-size: 14px; color: var(--muted); }
   .practice-group .group { width: 100%; border: 0; background: transparent; font: inherit; color: inherit; text-align: left; cursor: pointer; }
   .practice-group .group[aria-expanded="true"] .icon { transform: rotate(90deg); }
   .picks { border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; }
@@ -394,6 +405,16 @@
 </main>
 
 <div id="choose" class="view gone" hidden>
+  <section id="welcome" class="column welcome" hidden aria-labelledby="welcome-title">
+    <p class="eyebrow">Apologetics Boot Camp</p>
+    <h1 id="welcome-title" class="display" tabindex="-1">Welcome</h1>
+    <p class="lead">Get ready to talk about Christ with people who believe differently. How would you like to start?</p>
+    <div class="choices" role="group" aria-label="How to start">
+      <button type="button" class="choice" data-act="choose" data-side="train"><span class="choice-sign" aria-hidden="true"><svg class="icon s22"><use href="#i-chart"/></svg></span><span class="choice-text"><b>Learn the method</b><span>Step-by-step lessons from the coach, then practice.</span></span><svg class="icon s18" aria-hidden="true"><use href="#i-next"/></svg></button>
+      <button type="button" class="choice" data-act="choose" data-side="practice"><span class="choice-sign" aria-hidden="true"><svg class="icon s22"><use href="#i-mic"/></svg></span><span class="choice-text"><b>Just practice</b><span>Conversations with a member, then quick coaching.</span></span><svg class="icon s18" aria-hidden="true"><use href="#i-next"/></svg></button>
+    </div>
+    <p class="caption muted">You get two sittings a day to use any way you like: two stretches of training, two practice conversations, or one of each. Switch any time from the bar at the bottom.</p>
+  </section>
   <div class="home">
     <div class="home-head">
       <p id="today" class="mono"></p>
@@ -401,7 +422,7 @@
       <h1 style="margin-top:4px">Boot camp</h1>
     </div>
     <div id="why" class="banner" hidden></div>
-    <h2 id="choose-title">Choose a group to train</h2>
+    <h2 id="choose-title" tabindex="-1">Choose a group to train</h2>
     <div id="bottom"></div>
     <ul id="groups" aria-labelledby="choose-title"></ul>
   </div>
@@ -1327,6 +1348,10 @@ function practiceItem(g) {
 }
 
 function renderHome() {
+  const welcome = !homeSide();
+  $("welcome").hidden = !welcome;
+  document.querySelector("#choose .home").hidden = welcome;
+  $("bar").hidden = welcome;
   const side = homeSide() || "train";
   const practice = side === "practice";
   $("today").textContent = new Date().toLocaleDateString([], { weekday: "long", day: "numeric", month: "long" });
@@ -1567,6 +1592,7 @@ function render(focus = false) {
   renderHome();
   showView("choose");
   if (focus) scrollTo(0, 0);
+  if (focus && !homeSide()) $("welcome-title").focus({ preventScroll: true });
 }
 function go(hash) {
   if (location.hash === hash) render(true);
@@ -2165,6 +2191,7 @@ document.addEventListener("click", (e) => {
   if (act === "leave") { e.preventDefault(); ui.special = null; scoresTrainingId++; go(el.getAttribute("href")); }
   if (act === "start") begin(el.dataset.group);
   if (act === "side") { setSide(el.dataset.side); render(); }
+  if (act === "choose") { setSide(el.dataset.side); render(true); $("choose-title").focus({ preventScroll: true }); }
   if (act === "topics") { ui.open = ui.open === el.dataset.group ? "" : el.dataset.group; ui.topic = "any"; render(); document.querySelector(`[data-act="topics"][data-group="${el.dataset.group}"]`)?.focus(); }
   if (act === "continue") begin(continueGroup());
   if (act === "again") begin(el.dataset.group, { again: true });

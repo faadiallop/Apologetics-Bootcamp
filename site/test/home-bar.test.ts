@@ -176,3 +176,59 @@ describe("C25: on Practice, a group opens its topics and Start practice", () => 
     expect(turns()[0]).toMatchObject({ group: "islam", practice: { topic: "crucifixion" }, new_sitting: true });
   });
 });
+
+describe("C27: a first visit opens on a welcome that asks once", () => {
+  const NOTE = "You get two sittings a day to use any way you like: two stretches of training, two practice conversations, or one of each. Switch any time from the bar at the bottom.";
+  const card = (name: string) => all("#welcome button").find((b) => b.querySelector("b")?.textContent === name)!;
+
+  it("shows the heading Welcome, a line on the site, two equal choice cards and the sittings line, and no bar", async () => {
+    await open({ side: null });
+    expect(shown("#welcome")).toBe(true);
+    expect(text("#welcome h1")).toBe("Welcome");
+    expect(text("#welcome h1 + p")).toMatch(/talk about Christ with people who believe differently/);
+    const cards = all("#welcome button");
+    expect(cards.map((b) => b.querySelector("b")?.textContent)).toEqual(["Learn the method", "Just practice"]);
+    expect(cards[0].className).toBe(cards[1].className);
+    expect(cards.map((b) => b.querySelector("b + span")?.textContent?.trim())).toEqual([
+      "Step-by-step lessons from the coach, then practice.",
+      "Conversations with a member, then quick coaching.",
+    ]);
+    expect(cards[0].parentElement!.nextElementSibling!.textContent!.replace(/\s+/g, " ").trim()).toBe(NOTE);
+    expect(shown("#bar")).toBe(false);
+    expect(shown("#groups")).toBe(false);
+  });
+
+  it("opens home on Practice, with the bar, when Just practice is chosen", async () => {
+    await open({ side: null });
+    card("Just practice").click();
+    await page.settle();
+    expect(shown("#welcome")).toBe(false);
+    expect(shown("#bar")).toBe(true);
+    expect(text("#choose-title")).toBe("Choose a group to practice");
+    expect(barButton("Practice").getAttribute("aria-current")).toBe("page");
+  });
+
+  it("opens home on Training, with the bar, when Learn the method is chosen", async () => {
+    await open({ side: null });
+    card("Learn the method").click();
+    await page.settle();
+    expect(shown("#welcome")).toBe(false);
+    expect(shown("#bar")).toBe(true);
+    expect(text("#choose-title")).toBe("Choose a group to train");
+  });
+
+  it("opens later visits on the side last used, with no welcome", async () => {
+    await open({ side: null });
+    card("Just practice").click();
+    await page.settle();
+    barButton("Training").click();
+    await page.settle();
+    const kept = Object.fromEntries(Object.keys(page.window.localStorage).map((k) => [k, page.window.localStorage.getItem(k)!]));
+    await page.close();
+
+    await open({ stored: kept });
+    expect(shown("#welcome")).toBe(false);
+    expect(shown("#bar")).toBe(true);
+    expect(text("#choose-title")).toBe("Choose a group to train");
+  });
+});
