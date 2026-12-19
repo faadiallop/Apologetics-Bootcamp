@@ -148,10 +148,17 @@ export interface Plan {
   // Past the aim, with a lesson or round to finish: the sitting closes when it ends.
   overtime: boolean;
   windDown: boolean;
+  // By its turns, or its cost before this turn, a part's end closes the sitting: the coach is told so.
   closeAtPartEnd: boolean;
+  // The cost this turn must add for a part's end to close the sitting: 0 once it has run long enough,
+  // null where a part's end closes nothing. The coach is told only once it is 0, since a turn's cost
+  // is known only after its reply.
+  partCloseMicros: number | null;
 }
 
 export function plan(c: Counts, caps: Caps = CAPS.training): Plan {
+  const partCloseMicros =
+    caps.partTurns === null ? null : c.turns >= caps.partTurns ? 0 : Math.max(0, caps.aimMicros / 2 - c.costMicros);
   const aimReached = c.turns >= caps.aimTurns || c.costMicros >= caps.aimMicros || c.listenMs >= caps.aimListenMs;
   const ceiling = c.turns >= caps.ceilingTurns || c.costMicros >= caps.ceilingMicros;
   return {
@@ -161,10 +168,12 @@ export function plan(c: Counts, caps: Caps = CAPS.training): Plan {
       c.turns >= caps.aimTurns - WIND_DOWN_TURNS_BEFORE ||
       c.costMicros > caps.aimMicros * WIND_DOWN_SHARE ||
       c.listenMs > caps.aimListenMs * WIND_DOWN_SHARE,
-    closeAtPartEnd: caps.partTurns !== null && (c.turns >= caps.partTurns || c.costMicros >= caps.aimMicros / 2),
+    closeAtPartEnd: partCloseMicros === 0,
+    partCloseMicros,
   };
 }
 
-export function closesAfter(p: Plan, turn: { partEnded: boolean; roundEnded: boolean }): boolean {
-  return p.closing || (turn.partEnded && p.closeAtPartEnd) || (p.overtime && (turn.partEnded || turn.roundEnded));
+export function closesAfter(p: Plan, turn: { partEnded: boolean; roundEnded: boolean; spentMicros: number }): boolean {
+  const partCloses = p.partCloseMicros !== null && turn.spentMicros >= p.partCloseMicros;
+  return p.closing || (turn.partEnded && partCloses) || (p.overtime && (turn.partEnded || turn.roundEnded));
 }
