@@ -124,6 +124,13 @@
     padding: var(--pad-top) var(--pad) calc(var(--pad-bottom) + 72px); }
   #choose-title { font: 700 20px/1.2 var(--sans); }
   #groups { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+  .practice-group .group { width: 100%; border: 0; background: transparent; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+  .practice-group .group[aria-expanded="true"] .icon { transform: rotate(90deg); }
+  .picks { border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; }
+  .picks legend { padding: 0 0 4px; }
+  .pick { display: flex; align-items: center; gap: 12px; min-height: 48px; font-size: 15px; cursor: pointer; }
+  .pick + .pick { border-top: 1px solid var(--line); }
+  .pick input { width: 20px; height: 20px; margin: 0; accent-color: var(--ink); flex: none; }
   #bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 4; width: 100%; max-width: 640px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr;
     background: #fff; border-top: 1px solid var(--line); padding: 6px 0 max(6px, env(safe-area-inset-bottom)); }
   #bar button { border: 0; background: none; display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 52px;
@@ -1009,6 +1016,7 @@ const ui = {
   filter: "all",
   micHelp: false,
   open: "",
+  topic: "any",
   special: null,
   typed: "",
   asked: false,
@@ -1286,6 +1294,7 @@ function homeSide() {
 function setSide(side) {
   store.setItem("home-side", side);
   ui.open = "";
+  ui.topic = "any";
 }
 
 function nextUp() {
@@ -1299,8 +1308,22 @@ function nextUp() {
       <button class="btn inverse wide" type="button" data-act="continue">${icon("mic", "s18")}<span>Continue training</span></button></div>`;
 }
 
+const topicsOf = (g) => ui.status?.practice_topics?.[g] ?? [];
+function startPractice(g) {
+  const shut = shutReason();
+  if (shut) return `<button class="btn primary wide" type="button" aria-disabled="true">${icon("lock")}<span>Start practice · ${esc(opensWhen(shut))}</span></button>`;
+  return `<button id="start-practice" class="btn primary wide" type="button" data-act="practice" data-group="${g}" data-topic="${esc(ui.topic)}">${icon("mic")}<span>Start practice</span></button>`;
+}
 function practiceItem(g) {
-  return `<li class="surface"><button type="button" class="group compact" data-act="topics" data-group="${g}"><span class="name">${NAME[g]}</span></button></li>`;
+  const topics = topicsOf(g), open = ui.open === g;
+  const count = topics.length ? `${topics.length} topic${topics.length === 1 ? "" : "s"}` : "";
+  const choice = (id, name) => `<label class="pick"><input type="radio" name="topic" value="${esc(id)}"${ui.topic === id ? " checked" : ""}><span>${esc(name)}</span></label>`;
+  const body = open ? `<div id="topics-${g}" class="card-pad" style="padding-top:0">
+      <fieldset class="picks"><legend class="small muted">What should the member raise?</legend>
+        ${choice("any", "Any topic (surprise me)")}${topics.map((t) => choice(t.id, t.name)).join("")}</fieldset>
+      ${startPractice(g)}</div>` : "";
+  return `<li class="surface practice-group"><button type="button" class="group compact" data-act="topics" data-group="${g}" aria-expanded="${open}"${open ? ` aria-controls="topics-${g}"` : ""}>
+    <span class="name">${NAME[g]}</span><span class="state">${count}${icon("next", "s16")}</span></button>${body}</li>`;
 }
 
 function renderHome() {
@@ -2142,6 +2165,7 @@ document.addEventListener("click", (e) => {
   if (act === "leave") { e.preventDefault(); ui.special = null; scoresTrainingId++; go(el.getAttribute("href")); }
   if (act === "start") begin(el.dataset.group);
   if (act === "side") { setSide(el.dataset.side); render(); }
+  if (act === "topics") { ui.open = ui.open === el.dataset.group ? "" : el.dataset.group; ui.topic = "any"; render(); document.querySelector(`[data-act="topics"][data-group="${el.dataset.group}"]`)?.focus(); }
   if (act === "continue") begin(continueGroup());
   if (act === "again") begin(el.dataset.group, { again: true });
   if (act === "practice") beginPractice(el.dataset.group, { topic: el.dataset.topic || "any", ...(el.dataset.member ? { member: el.dataset.member } : {}) });
@@ -2150,6 +2174,11 @@ document.addEventListener("click", (e) => {
   if (act === "mic-help") { ui.micHelp = !ui.micHelp; render(); document.querySelector('[data-act="mic-help"]')?.focus(); }
 });
 
+document.addEventListener("change", (e) => {
+  if (e.target.name !== "topic") return;
+  ui.topic = e.target.value;
+  $("start-practice")?.setAttribute("data-topic", ui.topic);
+});
 document.addEventListener("input", (e) => {
   if (e.target.id !== "confirm-word") return;
   ui.typed = e.target.value; ui.asked = false; ui.resetError = "";

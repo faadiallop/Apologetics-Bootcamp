@@ -8,7 +8,7 @@ import type { Keep, Session } from "./engine";
 import { lengthOf } from "./length";
 import { GROUPS } from "./materials";
 import { nameHashes } from "./names";
-import { nextPractice, practiceStart } from "./practice";
+import { PRACTICE_TOPICS, nextPractice, practiceStart } from "./practice";
 import { END_OF_TURN_CONFIDENCE, END_OF_TURN_TIMEOUT_MS, HEARING_DAY, KEY_TERMS, STREAM_MODEL, STREAM_RATE, relay, usedUpToday } from "./stream";
 import type { Ending, Hello, Opened, Socket } from "./stream";
 import { HEAR_MODEL, LONGEST_BYTES, SHORTEST_BYTES, hear } from "./listen";
@@ -604,6 +604,7 @@ async function status(env: Env, user: User): Promise<Response> {
     },
     keep_conversations_days: keepDays(env),
     groups: Object.fromEntries(Object.entries(GROUPS).map(([id, g]) => [id, g.name])),
+    practice_topics: Object.fromEntries(Object.entries(PRACTICE_TOPICS).map(([g, list]) => [g, list.map(({ id, name }) => ({ id, name }))])),
   });
 }
 

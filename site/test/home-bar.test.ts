@@ -126,3 +126,53 @@ describe("C26: a wide screen shows the same home, bar and lists, centered no wid
     expect(text("#page h1")).toBe("Your path");
   });
 });
+
+describe("C25: on Practice, a group opens its topics and Start practice", () => {
+  const openIslam = async () => {
+    await open({ side: "practice" });
+    page.click('#groups [data-group="islam"]');
+    await page.settle();
+  };
+  const choices = () => all("#groups input[type=radio]").map((r) => ({
+    label: r.parentElement!.textContent!.replace(/\s+/g, " ").trim(),
+    checked: (r as unknown as { checked: boolean }).checked,
+  }));
+
+  it("tells a first-time user to tap a group to pick a topic and start", async () => {
+    await open({ side: "practice" });
+    expect(text("#choose .home")).toContain("Tap a group to pick a topic and start");
+  });
+
+  it("shows Any topic (surprise me), chosen, then the group's topics as radio choices, and Start practice", async () => {
+    await openIslam();
+    expect(choices()).toEqual([
+      { label: "Any topic (surprise me)", checked: true },
+      { label: "Was the Bible changed?", checked: false },
+      { label: "Does the Qur'an confirm the Gospel?", checked: false },
+      { label: "Was Jesus crucified?", checked: false },
+    ]);
+    const start = all("#groups button").filter((b) => b.textContent!.trim() === "Start practice");
+    expect(start).toHaveLength(1);
+    expect(q('#groups [data-group="islam"]')!.getAttribute("aria-expanded")).toBe("true");
+  });
+
+  it("starts a practice conversation on any topic, as a new sitting with no session", async () => {
+    await openIslam();
+    all("#groups button").find((b) => b.textContent!.trim() === "Start practice")!.click();
+    await page.settle();
+    expect(turns()).toHaveLength(1);
+    expect(turns()[0]).toMatchObject({ group: "islam", practice: { topic: "any" }, new_sitting: true });
+    expect(turns()[0].session_id ?? null).toBeNull();
+    expect(shown("#live")).toBe(true);
+  });
+
+  it("starts a practice conversation on the topic chosen", async () => {
+    await openIslam();
+    const crucified = all("#groups input[type=radio]").find((r) => r.parentElement!.textContent!.includes("Was Jesus crucified?"))!;
+    crucified.click();
+    await page.settle();
+    all("#groups button").find((b) => b.textContent!.trim() === "Start practice")!.click();
+    await page.settle();
+    expect(turns()[0]).toMatchObject({ group: "islam", practice: { topic: "crucifixion" }, new_sitting: true });
+  });
+});

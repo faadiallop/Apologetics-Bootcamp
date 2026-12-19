@@ -380,3 +380,12 @@ describe("C39: a practice conversation leaves the group's training as it was", (
     expect(rows("SELECT * FROM sessions WHERE id = ?", training)).toEqual(session);
   });
 });
+
+describe("C25 (#347): the status endpoint gives home each group's practice topics", () => {
+  it("lists every group's topics, by id and name, in the one list's order", async () => {
+    const { env } = await site();
+    const res = await worker.fetch(new Request(LOCAL + "/api/status", { headers: { authorization: "Bearer " + CODE } }), env, ctx);
+    const given = ((await res.json()) as { practice_topics?: Record<string, { id: string; name: string }[]> }).practice_topics;
+    expect(given).toEqual(Object.fromEntries(Object.entries(PRACTICE_TOPICS).map(([g, list]) => [g, list.map((t) => ({ id: t.id, name: t.name }))])));
+  });
+});
