@@ -6,7 +6,7 @@ A Cloudflare Worker that runs the boot camp skill, by voice only, for the owner 
 
 The Worker holds the Anthropic key. The browser never sees it. For each message it:
 
-1. checks who is asking (the owner's token, or an invite code that still stands), the pause switch and that person's spending limits (an invited person's; the owner has none), before anything is spent;
+1. checks who is asking (the owner's token, or an invite code that still stands), the pause switch, that person's spending limits and his sittings (an invited person's; the owner has neither), before anything is spent;
 2. asks the **coach**: one model (Sonnet), with the whole skill, the group's materials and the whole session so far. He answers every turn. He teaches, plays the member in a practice conversation, pauses with a hint, coaches the round and saves the card, as the skill has one coach do, and as it runs in Claude's own app. No other model speaks, so nothing is handed from one to another;
 3. sends the reply to the page as it is written, so the page speaks the first sentence while the rest is on its way (see below);
 4. records what each call cost, from the token counts the API reports, and saves the session and the trainee's card.
@@ -58,12 +58,14 @@ Measured on Workers AI in November 2026, a piece takes about two seconds to hear
 
 ## When training ends
 
-The coach never ends a training on its own; it goes on, round after round, until one of these stops it:
+The coach never ends a training on its own; it goes on, round after round, until its sitting closes (see [Sittings](#sittings)) or one of these stops it:
 
 | What stops it | What the trainee sees | Can he carry on? |
 | --- | --- | --- |
 | He taps End, at the top right | "You ended the training" | Yes, at once |
-| His allowance for the day or the month is used up | "Today's (or this month's) allowance is used up", with the local time it renews | No, until it renews |
+| His sitting closes | "This sitting is done", on the live screen, with a button home | Yes, as his next sitting, if one is left |
+| His sittings for the day or the month are used | "Today's (or this month's) sittings are used", with the local time they open | No, until they open |
+| His dollar backstop for the day or the month is used up | "Today's (or this month's) allowance is used up", with the local time it renews | No, until it renews |
 | The site's budget for the day or the month is used up | "Training is closed for today (or this month)", with when it opens | No, until it opens |
 | The owner pauses training | "Training is paused" | No, until the owner resumes it |
 | The owner revokes his invite | The sign-in screen, with "Your invite code is no longer accepted" | No, unless the owner restores it or gives him a new code |
@@ -73,7 +75,7 @@ The coach never ends a training on its own; it goes on, round after round, until
 | The microphone is blocked, or fails | "The microphone is blocked" or "The coach couldn't hear you" | Yes, once it works |
 | The page can't reach the site while it listens, three times running | "The site couldn't be reached" | Yes, once his connection works |
 
-The coach says the reason aloud, and home comes back with it in a banner at the top. When he can't carry on until a set time, his progress stays open, and only the start buttons lock, each saying when it opens ("Continue by voice · opens at 7:00 PM"). Home shows how much of his allowance is left, today's or this month's, whichever is less; the owner's is not shown.
+The coach says the reason aloud, and home comes back with it in a banner at the top. When he can't carry on until a set time, his progress stays open, and only the start buttons lock, each saying when it opens ("Continue by voice · opens at 7:00 PM"). Home shows how many sittings he has left today ("1 of 2 sittings left today"), or this month's when fewer are left; the owner has none, so his are not shown.
 
 When he picks the same group again, he carries on in the same session: the page asks the site whether that session still stands (`GET /api/session`), and if it does, sends the coach a turn that has no words of his, marked `resume` (`resumeTurn` in `src/engine.ts`), and the coach carries on from where he left off: one short sentence to bring him back, then the step he was on, with no welcome, recall or recap. A practice conversation that was running is over, and he starts a new one for the same drill. The coach's last words are not said again. If the site no longer has it, nothing of it is said and a new session starts at once. The same holds after a reload or on another day. The page sends the trainee's time zone with each turn, and "a later day" is a later day in his own time: then the coach first gives a short spoken review (two or three recall questions, one a turn, chiefly on what the key passages say) before the step he was on, and is told today's date, for his card. After a round, "Same drill again" picks the session up the same way, marked `again`, and the coach sets up a new round for the same drill, with no review. The page keeps each group's session on that device for that sign-in. A new session starts only when the old one was cleared. It begins from his newest card, so rounds he finished carry over.
 
@@ -89,23 +91,36 @@ The tools are strict, so the API holds the coach to the schema, except `save_mil
 
 A database made before the fields needs the column once: `wrangler.cmd d1 execute bootcamp-site --remote --file=add-card-fields.sql`. The live database has it since Dec 9, 2026.
 
+## Sittings
+
+Each invited person's use is counted in sittings (blueprint #344): 2 a day and 30 a month, counted when a sitting starts, on the same UTC day and month as the dollar limits (`src/sittings.ts`). A training sitting is a stretch of one session's turns:
+
+- **It closes at the end of a part** (a lesson passed or a tactic cleared, as the card's save shows) once it has had 20 of his turns or cost $0.45. A part that ends sooner, as a beginner's short lessons do, leaves the sitting open, and the coach goes on to the next part in it.
+- **It aims at 40 of his turns, $0.90 and 25 minutes of listening.** When it reaches one with nothing under way, that turn's reply is its last. With a lesson or a round under way, it may run up to 5 more turns to finish it, and closes when that ends, under a ceiling of 45 turns and $1.00, where one closing reply ends it.
+- **It closes after an hour idle,** when the coach's materials would be read afresh anyway; the next turn starts a new sitting.
+- **Only his own words count as his turns:** a resume or a "same drill again" turn does not, though one after a sitting closed or after an hour idle starts a new one. Its cost counts the coach and the hearing.
+
+The coach is told of each in a site note (`src/engine.ts`): to bring the round to its close from his 35th turn or past four fifths of the cost or the listening, to end with the part in hand once the sitting has run long enough, and that a reply is the sitting's last. A reply that closes a sitting carries `sitting_closed`; the page stops listening and shows "This sitting is done" with a button home. The site then refuses further turns in that session, and the listening routes refuse it, charging nothing, until a turn is marked `new_sitting`, which the page sends only from a tap on Start or Continue. Each reply carries `sittings_left`, and the status endpoint reports them too; during the day's last sitting, the live screen's chip says "Last sitting today". The owner has no sittings.
+
+The sittings are kept in their own table, which the Worker makes on first use (`CREATE TABLE IF NOT EXISTS`), so a release needs no database step; `schema.sql` makes it for a new database. A session's mode (training, and later practice) is kept in its saved state.
+
 ## Limits
 
-Set in `wrangler.jsonc` under `vars`, in US dollars. They are sized so that each of five invited trainees can finish a session of about 40 turns every day. A session has no turn limit of its own: the allowances, the site's budget and the pace bound it (the 40-turn limit was removed on Dec 1, 2026, after it cut off a drill part-way). The coach's calls on the live site (Nov 27 to 30, 2026) put a whole session at about $0.52: $0.15 to $0.17 for the first turn, when the coach reads the materials, then about $0.01 a turn. Then, each time more than five minutes passed between the coach's turns, as they may during a long practice conversation, he read the materials afresh, for about $0.15 more. The materials are now kept for an hour instead (`cachedForAnHour` in `src/anthropic.ts`), which costs more to write: worked out from those figures, and not yet measured, the first turn comes to about $0.26 and a whole session to about $0.61, and the materials are read afresh, for about $0.24, only after a break of over an hour. So the daily allowance covers a session with two such breaks, and the monthly one a session every day of a 31-day month.
+Set in `wrangler.jsonc` under `vars`, in US dollars. Each person's limits are a backstop under his sittings, set at two and thirty sittings at their $1.00 ceiling. The site's own budget stays as it was, sized so that five invited trainees can each finish a sitting every day; raising it is a later decision. The coach's calls on the live site (Nov 27 to 30, 2026) put a whole session at about $0.52: $0.15 to $0.17 for the first turn, when the coach reads the materials, then about $0.01 a turn. Then, each time more than five minutes passed between the coach's turns, as they may during a long practice conversation, he read the materials afresh, for about $0.15 more. The materials are now kept for an hour instead (`cachedForAnHour` in `src/anthropic.ts`), which costs more to write: worked out from those figures, and not yet measured, the first turn comes to about $0.26 and a whole session to about $0.61, and the materials are read afresh, for about $0.24, only after a break of over an hour. So the daily allowance covers a session with two such breaks, and the monthly one a session every day of a 31-day month.
 
 | Limit | Value |
 | --- | --- |
-| One trainee, a day | $1.25 |
-| One trainee, a month | $21 |
+| One trainee, a day | $2 |
+| One trainee, a month | $30 |
 | The whole site, a day | $4.00 |
 | The whole site, a month | $105 |
 | Messages a minute | 6 |
 
-When a turn takes a person past four fifths of an allowance (the day's or the month's), the coach's voice tells him so, once. While training, a chip on the live screen shows how much is left once it falls under a fifth. When a limit is reached, see [When training ends](#when-training-ends).
+No turn speaks of the dollars any more: the sittings are what a person sees. When a limit is reached, see [When training ends](#when-training-ends).
 
 Once the site has spent $84 in a month, the daily budget shrinks to what is left divided by the days left. The site's key is the author's personal one, so the only backstop behind these limits is whatever limit that account has.
 
-The owner has no allowance. Signed in with the owner token, he is held only by the six messages a minute; what he spends is limited by his own Anthropic account alone, and is left out of the site's daily and monthly totals, so his training never uses up the budget of the people he invites. The owner's page still lists what he has spent.
+The owner has no allowance and no sittings. Signed in with the owner token, he is held only by the six messages a minute; what he spends is limited by his own Anthropic account alone, and is left out of the site's daily and monthly totals, so his training never uses up the budget of the people he invites. The owner's page still lists what he has spent.
 
 ## Set up, once
 

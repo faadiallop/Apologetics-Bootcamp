@@ -13,8 +13,8 @@
   "triggers": { "crons": ["17 3 * * *"] },
   "observability": { "enabled": true },
   "vars": {
-    "USER_DAILY_USD": "1.25",
-    "USER_MONTHLY_USD": "21",
+    "USER_DAILY_USD": "2",
+    "USER_MONTHLY_USD": "30",
     "SITE_DAILY_USD": "4.00",
     "SITE_MONTHLY_USD": "105",
     "SITE_TIGHTEN_AT_USD": "84",

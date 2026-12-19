@@ -453,6 +453,7 @@
         <div id="chips" class="chips" aria-hidden="true" hidden><span id="chip-member"></span><span id="chip-coach">Coach</span></div>
         <button id="back-to-member" class="btn secondary" type="button" hidden></button>
         <p id="low" class="chip low" hidden></p>
+        <div id="sitting-done" hidden><button id="sitting-home" class="btn primary wide" type="button">Back to home</button></div>
       </div>
       <div class="controls">
         <div class="control">
@@ -1064,14 +1065,19 @@ async function loadStatus() {
   render();
 }
 
+// What is left of his dollar limits, which stay under his sittings as a backstop.
 function allowance() {
   const d = ui.status;
   if (!d || d.allowance === false || !d.spent_usd || !d.limits_usd) return null;
   const left = (used, of) => (of > 0 ? Math.max(0, 1 - used / of) : 1);
-  const day = left(d.spent_usd.you_today, d.limits_usd.you_today), month = left(d.spent_usd.you_month, d.limits_usd.you_month);
-  return { fraction: Math.min(day, month), label: month < day ? "This month's allowance" : "Today's allowance", day, month };
+  return { day: left(d.spent_usd.you_today, d.limits_usd.you_today), month: left(d.spent_usd.you_month, d.limits_usd.you_month) };
 }
-const allowText = (a) => `${a.label} · ${a.fraction <= 0 ? "used up" : Math.round(a.fraction * 100) + "% left"}`;
+// His sittings left today: the day's, or the month's when it has fewer. The owner has none.
+function sittingsText() {
+  const d = ui.status;
+  if (!d || !d.sittings_left) return "";
+  return `${Math.min(d.sittings_left.today, d.sittings_left.month)} of ${d.sittings_a_day ?? 2} sittings left today`;
+}
 
 function shutByStatus() {
   const d = ui.status;
@@ -1097,6 +1103,9 @@ const OPEN = "Your progress is open meanwhile.";
 const STOPS = {
   "user-day": () => ["Today's allowance is used up", `It renews at ${at(nextDay())}, and then ${CARRY_ON}. ${OPEN}`, true],
   "user-month": () => ["This month's allowance is used up", `It renews on ${on(nextMonth())}, and then ${CARRY_ON}. ${OPEN}`, true],
+  "sittings-day": () => ["Today's sittings are used", `They open again at ${at(nextDay())}, and then ${CARRY_ON}. ${OPEN}`, true],
+  "sittings-month": () => ["This month's sittings are used", `They open again on ${on(nextMonth())}, and then ${CARRY_ON}. ${OPEN}`, true],
+  "sitting-closed": () => ["This sitting is done", `${goOn().replace(/^./, (c) => c.toUpperCase())} to start the next, and ${CARRY_ON}.`, false],
   "site-day": () => ["Training is closed for today", `The site has used today's budget. It opens again at ${at(nextDay())}. ${OPEN}`, true],
   "site-month": () => ["Training is closed for this month", `The site has used this month's budget. It opens again on ${on(nextMonth())}. ${OPEN}`, true],
   paused: () => ["Training is paused", `The site's owner has paused training for everyone. Try again later. ${OPEN}`, true],
@@ -1286,10 +1295,10 @@ function renderBanner() {
 
 function renderHome() {
   $("today").textContent = new Date().toLocaleDateString([], { weekday: "long", day: "numeric", month: "long" });
-  const a = allowance();
-  $("allow").hidden = !a;
-  $("allow").textContent = a ? allowText(a) : "";
-  $("allow-desk").textContent = a ? allowText(a) : "";
+  const sittings = sittingsText();
+  $("allow").hidden = !sittings;
+  $("allow").textContent = sittings;
+  $("allow-desk").textContent = sittings;
   renderBanner();
   const failed = ui.cardsFailed
     ? `<li><div class="banner">${icon("info")}<div><b>Couldn't load your progress. Training still works.</b><button class="link retry" type="button" data-act="retry-cards">Try again</button></div></div></li>`
@@ -1506,11 +1515,10 @@ function typedWord() {
   return { match: clean === RESET_WORD, wrong: clean !== RESET_WORD && (ui.asked || (clean.length > 0 && !RESET_WORD.startsWith(clean))) };
 }
 function renderReset(g) {
-  const a = allowance();
   const keep = `<a class="btn secondary wide" href="#path/${g}">Keep my progress</a>`;
   const reset = `<button id="do-reset" class="btn wide" type="submit" aria-disabled="true" aria-describedby="confirm-status">${icon("lock")}<span>Reset this group</span></button>`;
   return `<div class="confirm">
-    <header class="topbar"><span class="eyebrow">Apologetics Boot Camp</span><span class="mono">${a ? esc(allowText(a)) : ""}</span></header>
+    <header class="topbar"><span class="eyebrow">Apologetics Boot Camp</span><span class="mono">${esc(sittingsText())}</span></header>
     <div class="column">
       <div class="head-row"><a class="back" href="#path/${g}">${icon("back")}${desktop.matches ? "Boot camp" : "Your path"}</a><span style="font-weight:600">${NAME[g]}</span></div>
       <form id="reset-form" data-group="${g}" novalidate>
@@ -1614,14 +1622,14 @@ addEventListener("hashchange", () => {
 desktop.addEventListener("change", () => (training ? renderLive() : render()));
 
 const live = { group: "", drill: null, inRound: false, roundEnded: false, coached: false, member: "", scene: "", pending: null, floor: null,
-  lastReply: "", announced: "", centre: null, before: "null", left: null, sheetPushed: false };
+  lastReply: "", announced: "", centre: null, before: "null", done: false, sheetPushed: false };
 let buttonTurn = null;
 let againPending = false;
 const SAY_AGAIN = Symbol("say again");
 
 function enterLive(g) {
   Object.assign(live, { group: g, drill: null, inRound: false, roundEnded: false, coached: false, member: "", scene: "", pending: null, floor: null,
-    lastReply: "", announced: "", centre: null, left: null, before: JSON.stringify(fieldsOf(g)?.last_round ?? null) });
+    lastReply: "", announced: "", centre: null, done: false, before: JSON.stringify(fieldsOf(g)?.last_round ?? null) });
   buttonTurn = null; againPending = false;
   training = true;
   $("low").hidden = true;
@@ -1653,7 +1661,7 @@ function renderLive() {
   if ($("live").hidden) return;
   const st = liveState();
   const name = live.member || "The member";
-  $("live").dataset.state = st;
+  $("live").dataset.state = live.done ? "done" : st;
   $("live").classList.toggle("speaking", mode === MODES.speaking);
   $("live-eyebrow").textContent = st === "timeout" ? "Time out" : st === "coaching" || (live.roundEnded && !live.inRound) ? "After the round" : live.inRound ? "Live" : "Lesson";
   $("live-title").textContent = live.drill ? drillName(live.drill) : NAME[live.group] || "";
@@ -1673,8 +1681,11 @@ function renderLive() {
     lesson: ["Coach is speaking", lesson],
     coaching: ["Coach is speaking", "Coaching your round"],
   }[st];
-  $("live-head").textContent = head;
-  $("live-sub").textContent = sub || "";
+  const [shownHead, shownSub] = live.done ? ["This sitting is done", "Your card is saved. The next sitting picks up where this one ends."] : [head, sub];
+  $("live-head").textContent = shownHead;
+  $("live-sub").textContent = shownSub || "";
+  $("sitting-done").hidden = !live.done;
+  document.querySelector("#live .controls").hidden = live.done;
   $("panel-state").textContent = head;
   const chips = live.inRound && !["lesson", "coaching"].includes(st);
   $("chips").hidden = !chips;
@@ -1733,11 +1744,11 @@ function setMode(next) {
   renderLive();
 }
 
-function showLow(fraction) {
-  live.left = fraction;
-  const low = typeof fraction === "number" && fraction > 0 && fraction < 0.2;
-  $("low").hidden = !low;
-  if (low) $("low").textContent = `${allowance()?.label || "Today's allowance"}: ${Math.round(fraction * 100)}% left`;
+// During the day's last sitting, the chip says so.
+function showLast(left) {
+  const last = Math.min(left.today, left.month) === 0;
+  $("low").hidden = !last;
+  $("low").textContent = last ? "Last sitting today" : "";
 }
 
 function timeOut() {
@@ -1873,7 +1884,7 @@ let swipeFrom = null;
 $("panel-sheet").addEventListener("touchstart", (e) => { swipeFrom = $("panel-sheet").scrollTop <= 0 ? e.touches[0].clientY : null; }, { passive: true });
 $("panel-sheet").addEventListener("touchend", (e) => { if (swipeFrom !== null && e.changedTouches[0].clientY - swipeFrom > 80) closePanel(); swipeFrom = null; });
 
-async function send(text, resume = null) {
+async function send(text, resume = null, fresh = false) {
   setMode(MODES.thinking);
   let res;
   try {
@@ -1883,6 +1894,8 @@ async function send(text, resume = null) {
       body: JSON.stringify({
         session_id: session, group, text: text.slice(0, 1500), wait_ms: takeWait(), tz: zone(),
         ...(resume ? { resume: true } : {}), ...(resume === "again" ? { again: true } : {}),
+        // Only his tap on Start or Continue starts a new sitting.
+        ...(fresh ? { new_sitting: true } : {}),
       }),
     });
   } catch {
@@ -1893,15 +1906,15 @@ async function send(text, resume = null) {
   const status = streamed ? data.status : res.status;
   if (status === 401) { askForToken(REVOKED); return { say: "", stop: true, signedOut: true }; }
   if (status === 0) return { say: "I couldn't reach the site. Check your connection.", stop: false };
-  if (status !== 200) return { say: data.error || "Something went wrong.", stop: [404, 410, 429, 503].includes(status), reason: data.reason };
+  if (status !== 200) return { say: data.error || "Something went wrong.", stop: [404, 409, 410, 429, 503].includes(status), reason: data.reason };
   holdSession(data.session_id);
   if (data.reply) live.lastReply = data.reply;
   if (data.drill) live.drill = data.drill;
   if (typeof data.round === "string" && data.round.startsWith("ended")) Object.assign(live, { inRound: false, roundEnded: true, coached: true });
-  if ("allowance_left" in data) showLow(data.allowance_left);
+  if (data.sittings_left) showLast(data.sittings_left);
   if (data.card_saved) loadCards(true).then(() => renderLive());
   renderLive();
-  return { say: streamed ? "" : data.reply, warn: data.warning, stop: false };
+  return { say: streamed ? "" : data.reply, closed: data.sitting_closed === true, stop: false };
 }
 
 async function hear(res) {
@@ -1984,20 +1997,18 @@ async function nextWords(current, tries = 0) {
   }
 }
 
-async function converse(first, mine, resume = null) {
+async function converse(first, mine, resume = null, fresh = false) {
   const current = () => mine === trainingId;
   let text = first;
   for (;;) {
-    const answer = await send(text ?? "", resume);
+    const answer = await send(text ?? "", resume, fresh);
     resume = null;
+    fresh = false;
     if (!current() || answer.signedOut) return;
     if (answer.say) await say(answer.say);
     if (!current()) return;
     if (answer.stop) return finish(answer.reason, answer.say);
-    if (answer.warn) {
-      await say(answer.warn);
-      if (!current()) return;
-    }
+    if (answer.closed) return sittingDone();
     while (againPending && current()) { againPending = false; await say(live.lastReply); }
     if (!current()) return;
     if (buttonTurn) { text = buttonTurn; buttonTurn = null; continue; }
@@ -2027,9 +2038,30 @@ async function begin(g, opts = {}) {
   if (kept && !(await stands)) { dropSession(g); kept = null; }
   if (mine !== trainingId) return;
   session = kept ? kept.id : null;
-  if (kept) converse(null, mine, opts.again ? "again" : "resume");
-  else converse(`I want to train to talk with ${MEMBERS_OF[g]}. I'm training by voice.`, mine);
+  if (kept) converse(null, mine, opts.again ? "again" : "resume", true);
+  else converse(`I want to train to talk with ${MEMBERS_OF[g]}. I'm training by voice.`, mine, null, true);
 }
+
+// The sitting closed with the reply just heard: stop listening, and wait for his tap to go home.
+function sittingDone() {
+  trainingId++;
+  if (listening) listening.answer(null);
+  setMode(MODES.idle);
+  live.done = true;
+  renderLive();
+  announce("This sitting is done");
+  $("sitting-home").focus();
+}
+$("sitting-home").addEventListener("click", () => {
+  const g = live.group || group;
+  live.done = false;
+  session = null;
+  closePanel(true);
+  training = false;
+  goHome(g);
+  loadCards();
+  loadStatus();
+});
 
 function finish(reason, said, opts = {}) {
   trainingId++;
