@@ -16,7 +16,7 @@ import { costMicros, hearCostMicros, streamCostMicros } from "./pricing";
 import type { Usage, UsageRole } from "./pricing";
 import { check, daysLeftInMonth, limitsFromEnv, nearing, siteDailyAllowance } from "./quota";
 import type { Spend } from "./quota";
-import { IDLE_MS, SITTINGS_A_DAY, closesAfter, ensureSittings, idle, latestSitting, plan, refusal, sittingsLeft, sittingsStarted, utcDay } from "./sittings";
+import { IDLE_MS, SITTINGS_A_DAY, closesAfter, ensureSittings, idle, latestSitting, listened, plan, refusal, sittingsLeft, sittingsStarted, utcDay } from "./sittings";
 import type { Plan, Sitting } from "./sittings";
 
 export interface Env {
@@ -32,6 +32,7 @@ export interface Env {
 }
 
 const MAX_MESSAGE = 1500;
+const SITTING_DONE = "This sitting is done. Start the next one from home; your card is saved.";
 
 const NO_KEY = "The site isn't set up yet: it has no key for the coach. Tell the person who runs it.";
 const LOCAL_HOSTS = new Set(["127.0.0.1", "localhost", "[::1]"]);
@@ -220,7 +221,7 @@ async function sessionStands(env: Env, user: User, url: URL): Promise<Response> 
 }
 
 // What a turn writes of its sitting: the open one carried on, or a new one started, closing an idle one.
-type SittingTurn = { mode: string; open: Sitting | null; idleOne: Sitting | null; plan: Plan };
+type SittingTurn = { mode: string; open: Sitting | null; idleOne: Sitting | null; his: number; plan: Plan };
 
 function sittingWrites(
   env: Env,
@@ -231,12 +232,12 @@ function sittingWrites(
   const closedAt = turn.closes ? at : null;
   if (sitting.open)
     return [
-      env.DB.prepare("UPDATE sittings SET turns = turns + 1, cost_micros = cost_micros + ?, last_at = ?, closed_at = ? WHERE id = ?")
-        .bind(turn.spent, at, closedAt, sitting.open.id),
+      env.DB.prepare("UPDATE sittings SET turns = turns + ?, cost_micros = cost_micros + ?, last_at = ?, closed_at = ? WHERE id = ?")
+        .bind(sitting.his, turn.spent, at, closedAt, sitting.open.id),
     ];
   const writes = [
-    env.DB.prepare("INSERT INTO sittings (user_id, session_id, mode, day, started_at, last_at, turns, cost_micros, closed_at) VALUES (?1, ?2, ?3, ?4, ?5, ?5, 1, ?6, ?7)")
-      .bind(turn.user, turn.session, sitting.mode, day(turn.now), at, turn.spent, closedAt),
+    env.DB.prepare("INSERT INTO sittings (user_id, session_id, mode, day, started_at, last_at, turns, cost_micros, closed_at) VALUES (?1, ?2, ?3, ?4, ?5, ?5, ?6, ?7, ?8)")
+      .bind(turn.user, turn.session, sitting.mode, day(turn.now), at, sitting.his, turn.spent, closedAt),
   ];
   if (sitting.idleOne) writes.unshift(env.DB.prepare("UPDATE sittings SET closed_at = ? WHERE id = ?").bind(sitting.idleOne.last_at + IDLE_MS, sitting.idleOne.id));
   return writes;
@@ -244,7 +245,7 @@ function sittingWrites(
 
 async function turn(request: Request, env: Env, user: User, ctx: ExecutionContext): Promise<Response> {
   const body = (await request.json().catch(() => null)) as
-    | { session_id?: string; group?: string; text?: string; wait_ms?: unknown; resume?: unknown; again?: unknown; tz?: unknown }
+    | { session_id?: string; group?: string; text?: string; wait_ms?: unknown; resume?: unknown; again?: unknown; tz?: unknown; new_sitting?: unknown }
     | null;
   const previousWait = typeof body?.wait_ms === "number" && body.wait_ms >= 0 && body.wait_ms < 600_000 ? Math.round(body.wait_ms) : undefined;
   let text = (body?.text ?? "").trim();
@@ -293,6 +294,9 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
   if (!user.owner) {
     await ensureSittings(env.DB);
     const latest = body?.session_id ? await latestSitting(env.DB, user.id, sessionId) : null;
+    // A sitting that has closed is not carried on by the next words he says: only his tap on the page starts the next.
+    if (latest && latest.closed_at !== null && body?.new_sitting !== true)
+      return json({ error: SITTING_DONE, reason: "sitting-closed", session_id: body?.session_id }, 409);
     const goesOn = latest && latest.closed_at === null && !idle(latest, now.getTime()) ? latest : null;
     if (!goesOn) {
       const refused = refusal(await sittingsStarted(env.DB, user.id, now), now, zone);
@@ -302,8 +306,10 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
       }
     }
     const inProgress = session.roundStart !== null || (goesOn !== null && lessonUnderWay((await newestCard(env, user.id, group)).fields));
-    const counts = { turns: (goesOn?.turns ?? 0) + 1, costMicros: goesOn?.cost_micros ?? 0, listenMs: goesOn?.listen_ms ?? 0, inProgress };
-    sitting = { mode: session.mode ?? "training", open: goesOn, idleOne: latest && !goesOn && latest.closed_at === null ? latest : null, plan: plan(counts) };
+    // A resume or an again turn carries none of his words, so it is not one of his turns.
+    const his = resuming ? 0 : 1;
+    const counts = { turns: (goesOn?.turns ?? 0) + his, costMicros: goesOn?.cost_micros ?? 0, listenMs: goesOn?.listen_ms ?? 0, inProgress };
+    sitting = { mode: session.mode ?? "training", open: goesOn, idleOne: latest && !goesOn && latest.closed_at === null ? latest : null, his, plan: plan(counts) };
   }
 
   const began = now.getTime();
@@ -467,6 +473,10 @@ async function listen(request: Request, env: Env, user: User): Promise<Response>
   await env.DB.prepare(
     "INSERT INTO usage (user_id, session_id, day, at, role, model, cost_micros) VALUES (?, ?, ?, ?, 'listen', ?, ?)",
   ).bind(user.id, session, day(now), now.getTime(), HEAR_MODEL, cost).run();
+  if (!user.owner && session) {
+    await ensureSittings(env.DB);
+    await listened(env.DB, user.id, session, heard.seconds * 1000, cost).run();
+  }
   console.log(JSON.stringify({
     event: "heard",
     user: user.id,
@@ -525,13 +535,17 @@ async function openStream(hello: Hello, request: Request, env: Env, ctx: Executi
     spent: async ({ bytes, decidedMs }: Ending) => {
       const cost = streamCostMicros(bytes);
       const at = new Date();
-      const write = env.DB.prepare(
+      const usage = env.DB.prepare(
         "INSERT INTO usage (user_id, session_id, day, at, role, model, cost_micros) VALUES (?, ?, ?, ?, 'listen', ?, ?)",
-      ).bind(user.id, session, day(at), at.getTime(), STREAM_MODEL, cost).run();
+      ).bind(user.id, session, day(at), at.getTime(), STREAM_MODEL, cost);
+      const seconds = bytes / (STREAM_RATE * 2);
+      const write = user.owner || !session
+        ? usage.run()
+        : ensureSittings(env.DB).then(() => env.DB.batch([usage, listened(env.DB, user.id, session, seconds * 1000, cost)]));
       ctx.waitUntil(write);
       await write;
       console.log(JSON.stringify({
-        event: "streamed", user: user.id, session, seconds: Math.round((bytes / (STREAM_RATE * 2)) * 10) / 10,
+        event: "streamed", user: user.id, session, seconds: Math.round(seconds * 10) / 10,
         connect_ms: connectMs, decided_ms: decidedMs, cost_usd: cost / 1_000_000,
       }));
     },

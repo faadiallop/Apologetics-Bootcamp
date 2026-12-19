@@ -71,6 +71,16 @@ export async function latestSitting(db: D1Database, user: string, session: strin
     .first<Sitting>();
 }
 
+// His listening, in time and cost, counted in the session's open sitting.
+export function listened(db: D1Database, user: string, session: string, ms: number, micros: number): D1PreparedStatement {
+  return db
+    .prepare(
+      `UPDATE sittings SET listen_ms = listen_ms + ?1, cost_micros = cost_micros + ?2
+       WHERE id = (SELECT MAX(id) FROM sittings WHERE user_id = ?3 AND session_id = ?4) AND closed_at IS NULL`,
+    )
+    .bind(Math.round(ms), micros, user, session);
+}
+
 export const idle = (s: Sitting, now: number) => s.closed_at === null && now - s.last_at > IDLE_MS;
 
 export interface Started {

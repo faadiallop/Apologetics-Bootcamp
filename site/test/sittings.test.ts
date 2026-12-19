@@ -309,3 +309,114 @@ describe("C4: a training sitting closes at a part's end once it has run long eno
     expect((await status(env)).sittings_left?.today).toBe(1);
   });
 });
+
+describe("C35: a resume or an again turn carries none of his words, so is not counted", () => {
+  it("leaves the sitting's count of his turns unchanged", async () => {
+    const { env } = await site();
+    const session = await sittingOf(env, 19);
+    const resumed = await turn(env, { session_id: session, resume: true }, CODE, { tools: [lessonPassed("scripture_on_error")] });
+    expect(resumed.status).toBe(200);
+    expect(resumed.sitting_closed).toBe(false);
+    const again = await turn(env, { session_id: session, resume: true, again: true }, CODE, { tools: [lessonPassed("carry_yourself")] });
+    expect(again.status).toBe(200);
+    expect(again.sitting_closed).toBe(false);
+    // His twentieth turn, which ends a part, closes it.
+    expect((await turn(env, { session_id: session }, CODE, { tools: [lessonPassed("background")] })).sitting_closed).toBe(true);
+  });
+});
+
+describe("C33: a turn to a session whose sitting has closed waits for a new sitting", () => {
+  it("refuses it, charging nothing, unless it is marked as a new sitting", async () => {
+    const { env, rows } = await site();
+    const session = await sittingOf(env, 19);
+    expect((await turn(env, { session_id: session }, CODE, { tools: [lessonPassed()] })).sitting_closed).toBe(true);
+    const spent = usage(rows), asked = told.length;
+
+    for (const sent of [{ session_id: session }, { session_id: session, resume: true }]) {
+      const refused = await turn(env, sent);
+      expect(refused.status).toBe(409);
+      expect(refused.reason).toBe("sitting-closed");
+    }
+    expect(usage(rows)).toBe(spent);
+    expect(told).toHaveLength(asked);
+    expect(sittings(rows)).toBe(1);
+
+    expect((await turn(env, { session_id: session, resume: true, new_sitting: true })).status).toBe(200);
+    expect(sittings(rows)).toBe(2);
+  });
+});
+
+// Two minutes of his voice through the listening route, the most it hears in one piece.
+async function listenFor(env: Env, session: string, minutes: number) {
+  for (let i = 0; i < minutes / 2; i++) {
+    const res = await worker.fetch(
+      new Request(LOCAL + "/api/listen", {
+        method: "POST",
+        headers: { authorization: "Bearer " + CODE, "content-type": "application/octet-stream", "x-session": session },
+        body: new Uint8Array(16_000 * 2 * 120),
+      }),
+      env,
+      ctx,
+    );
+    expect(res.status).toBe(200);
+  }
+}
+
+describe("C6: a training sitting's caps, with a few turns to finish what is under way", () => {
+  it("closes on his 40th turn when nothing is under way, and refuses the next", async () => {
+    const { env } = await site();
+    const session = await sittingOf(env, 39);
+    expect((await turn(env, { session_id: session })).sitting_closed).toBe(true);
+    expect((await turn(env, { session_id: session })).status).toBe(409);
+  });
+
+  it("allows up to five more turns while a round is under way, and closes with one reply at 45", async () => {
+    const { env } = await site();
+    const session = await sittingOf(env, 38);
+    expect((await turn(env, { session_id: session }, CODE, { tools: [startRound()] })).sitting_closed).toBe(false);
+    for (let n = 40; n <= 44; n++) expect((await turn(env, { session_id: session })).sitting_closed).toBe(false);
+    const last = await turn(env, { session_id: session });
+    expect(last.status).toBe(200);
+    expect(last.sitting_closed).toBe(true);
+    expect((await turn(env, { session_id: session })).status).toBe(409);
+  });
+
+  it("closes when the round under way past 40 turns ends", async () => {
+    const { env } = await site();
+    const session = await sittingOf(env, 38);
+    await turn(env, { session_id: session }, CODE, { tools: [startRound()] });
+    expect((await turn(env, { session_id: session })).sitting_closed).toBe(false);
+    expect((await turn(env, { session_id: session })).sitting_closed).toBe(false);
+    expect((await turn(env, { session_id: session }, CODE, { tools: roundPassed("gather", 1) })).sitting_closed).toBe(true);
+    expect((await turn(env, { session_id: session })).status).toBe(409);
+  });
+
+  it("goes on past $0.90 while a round is under way, and at $1.00 allows one closing reply", async () => {
+    const { env } = await site();
+    const session = (await turn(env, { new_sitting: true }, CODE, { tools: [begin], usd: 0.3 })).session_id!;
+    await turn(env, { session_id: session }, CODE, { tools: [startRound()], usd: 0.3 });
+    await turn(env, { session_id: session }, CODE, { usd: 0.3 });
+    expect((await turn(env, { session_id: session }, CODE, { usd: 0.05 })).sitting_closed).toBe(false);
+    expect((await turn(env, { session_id: session }, CODE, { usd: 0.05 })).sitting_closed).toBe(false);
+    const closing = await turn(env, { session_id: session }, CODE, { usd: 0.01 });
+    expect(closing.sitting_closed).toBe(true);
+    expect((await turn(env, { session_id: session })).status).toBe(409);
+  });
+
+  it("goes on past 25 minutes of listening while a lesson is under way, and closes when it is passed", async () => {
+    const { env } = await site();
+    const session = await sittingOf(env, 2);
+    await turn(env, { session_id: session }, CODE, { tools: [lessonBegun()] });
+    await listenFor(env, session, 26);
+    expect((await turn(env, { session_id: session })).sitting_closed).toBe(false);
+    expect((await turn(env, { session_id: session }, CODE, { tools: [lessonPassed()] })).sitting_closed).toBe(true);
+  });
+
+  it("closes with one reply after 25 minutes of listening when nothing is under way", async () => {
+    const { env } = await site();
+    const session = await sittingOf(env, 3);
+    await listenFor(env, session, 26);
+    expect((await turn(env, { session_id: session })).sitting_closed).toBe(true);
+    expect((await turn(env, { session_id: session })).status).toBe(409);
+  });
+});
