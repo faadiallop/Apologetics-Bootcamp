@@ -171,8 +171,8 @@ async function listCards(env: Env, user: User): Promise<Response> {
   const cards = await env.DB.prepare("SELECT grp, fields, saved_at FROM cards WHERE user_id = ? ORDER BY saved_at DESC")
     .bind(user.id)
     .all<{ grp: string; fields: string | null; saved_at: number }>();
-  const turns = await env.DB.prepare("SELECT grp, MAX(updated_at) AS last FROM sessions WHERE user_id = ? GROUP BY grp")
-    .bind(user.id)
+  const turns = await env.DB.prepare("SELECT grp, MAX(updated_at) AS last FROM sessions WHERE user_id = ? AND id NOT LIKE ? GROUP BY grp")
+    .bind(user.id, PRACTICE_ID + "%")
     .all<{ grp: string; last: number }>();
   const groups: Record<string, { fields: Record<string, unknown> | null; saved_at: number | null; last_turn_at: number | null } | null> = {};
   for (const g of GROUP_IDS) {

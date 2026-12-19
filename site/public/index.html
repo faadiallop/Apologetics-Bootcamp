@@ -260,6 +260,24 @@
   #live-head { font: 600 28px/1.2 var(--sans); letter-spacing: -.01em; transition: opacity .24s; }
   @media (min-width: 1024px) { #live-head { font-size: 34px; } }
   #live-sub { font-size: 15px; }
+  #coaching { flex: 1; display: flex; flex-direction: column; gap: 24px; padding: 8px 0 24px; overflow-y: auto; width: 100%; max-width: 640px; align-self: center; }
+  #coaching h2 { font: 700 28px/1.2 var(--sans); margin: 4px 0 0; }
+  .coaching-voice { display: flex; align-items: center; gap: 14px; }
+  .coaching-orb { width: 52px; height: 52px; border-radius: 50%; background: #fff; display: flex; gap: 3px; align-items: center; justify-content: center; flex: none; }
+  .coaching-orb i { display: block; width: 3px; height: 22px; border-radius: 2px; background: var(--accent); transform: scaleY(.3); }
+  #coaching.speaking .coaching-orb i { animation: say 1s ease-in-out infinite alternate; }
+  #coaching .coaching-orb i:nth-child(2n) { animation-delay: .3s; }
+  @keyframes say { from { transform: scaleY(.3); } to { transform: scaleY(1); } }
+  @media (prefers-reduced-motion: reduce) { #coaching.speaking .coaching-orb i { animation: none; transform: scaleY(.6); } }
+  #coaching-status b { display: block; font: 600 16px/1.3 var(--sans); }
+  #coaching-status small { font-size: 13px; opacity: .85; }
+  #coaching-voice { margin-left: auto; min-height: 44px; padding: 0 16px; border-radius: 22px; border: 0; background: #fff; color: var(--ink); font: 600 14px/1 var(--sans); display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+  .coaching-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 16px; }
+  .coaching-list .coaching-item { display: flex; flex-direction: column; gap: 4px; }
+  .coaching-list span { font: 600 13px/1.2 var(--sans); color: var(--muted); }
+  .coaching-list q { font: 600 19px/1.35 var(--sans); }
+  #coaching-next { margin: 0; font: 600 17px/1.35 var(--sans); }
+  #coaching-next small { display: block; font: 400 14px/1.4 var(--sans); color: var(--muted); margin-top: 2px; }
   .chips { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
   .chips span { height: 32px; padding: 0 12px; border-radius: 16px; display: inline-flex; align-items: center; font: 500 13px/1 var(--sans); background: rgba(255,255,255,.55); }
   .chips span.on { background: var(--ink); color: #fff; font-weight: 600; }
@@ -455,6 +473,24 @@
         <p id="low" class="chip low" hidden></p>
         <div id="sitting-done" hidden><button id="sitting-home" class="btn primary wide" type="button">Back to home</button></div>
       </div>
+      <section id="coaching" hidden aria-labelledby="coaching-title">
+        <button id="coaching-home" class="link" type="button" style="align-self:flex-start"><svg class="icon s16" aria-hidden="true"><use href="#i-back"/></svg>Home</button>
+        <h2 id="coaching-title" tabindex="-1">Coaching</h2>
+        <div class="ink-card coaching-voice">
+          <div class="coaching-orb" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+          <div id="coaching-status" role="status"><b></b><small></small></div>
+          <button id="coaching-voice" type="button"></button>
+        </div>
+        <ul class="coaching-list">
+          <li class="coaching-item"><span>What worked</span><q id="coaching-worked"></q></li>
+          <li class="coaching-item"><span>Try saying</span><q id="coaching-try"></q></li>
+        </ul>
+        <section class="surface card-pad coaching-item" aria-labelledby="coaching-next-label">
+          <span id="coaching-next-label" class="eyebrow">Next practice</span>
+          <p id="coaching-next"></p>
+          <div id="coaching-start"></div>
+        </section>
+      </section>
       <div class="controls">
         <div class="control">
           <button id="mute" class="round-btn" type="button" aria-label="Mute"><svg class="icon s22"><use href="#i-mic"/></svg></button>
@@ -1622,14 +1658,14 @@ addEventListener("hashchange", () => {
 desktop.addEventListener("change", () => (training ? renderLive() : render()));
 
 const live = { group: "", drill: null, inRound: false, roundEnded: false, coached: false, member: "", scene: "", pending: null, floor: null,
-  lastReply: "", announced: "", centre: null, before: "null", done: false, sheetPushed: false };
+  lastReply: "", announced: "", centre: null, before: "null", done: false, sheetPushed: false, practice: null, coaching: null, left: null };
 let buttonTurn = null;
 let againPending = false;
 const SAY_AGAIN = Symbol("say again");
 
-function enterLive(g) {
+function enterLive(g, practice = null) {
   Object.assign(live, { group: g, drill: null, inRound: false, roundEnded: false, coached: false, member: "", scene: "", pending: null, floor: null,
-    lastReply: "", announced: "", centre: null, done: false, before: JSON.stringify(fieldsOf(g)?.last_round ?? null) });
+    lastReply: "", announced: "", centre: null, done: false, before: JSON.stringify(fieldsOf(g)?.last_round ?? null), practice, coaching: null, left: null });
   buttonTurn = null; againPending = false;
   training = true;
   $("low").hidden = true;
@@ -1663,11 +1699,11 @@ function renderLive() {
   const name = live.member || "The member";
   $("live").dataset.state = live.done ? "done" : st;
   $("live").classList.toggle("speaking", mode === MODES.speaking);
-  $("live-eyebrow").textContent = st === "timeout" ? "Time out" : st === "coaching" || (live.roundEnded && !live.inRound) ? "After the round" : live.inRound ? "Live" : "Lesson";
+  $("live-eyebrow").textContent = st === "timeout" ? "Time out" : live.practice ? "Practice" : st === "coaching" || (live.roundEnded && !live.inRound) ? "After the round" : live.inRound ? "Live" : "Lesson";
   $("live-title").textContent = live.drill ? drillName(live.drill) : NAME[live.group] || "";
   const f = fieldsOf(live.group);
   const at = f?.stopped_in;
-  const lesson = at?.kind === "lesson" && LESSON_NAME[at.id] ? `Lesson: ${inSentence(LESSON_NAME[at.id])}`
+  const lesson = live.practice ? "" : at?.kind === "lesson" && LESSON_NAME[at.id] ? `Lesson: ${inSentence(LESSON_NAME[at.id])}`
     // The drill of this session's round, as the title has it, before the card's: the coach may leave the card's behind.
     : at?.kind === "drill" && (live.drill || at.id) ? `Drill: ${inSentence(drillName(live.drill || cardDrill(f)))}` : "";
   const [head, sub] = {
@@ -1681,11 +1717,15 @@ function renderLive() {
     lesson: ["Coach is speaking", lesson],
     coaching: ["Coach is speaking", "Coaching your round"],
   }[st];
-  const [shownHead, shownSub] = live.done ? ["This sitting is done", "Your card is saved. The next sitting picks up where this one ends."] : [head, sub];
+  const [shownHead, shownSub] = live.done
+    ? ["This sitting is done", live.practice ? "This practice conversation is over." : "Your card is saved. The next sitting picks up where this one ends."] : [head, sub];
   $("live-head").textContent = shownHead;
   $("live-sub").textContent = shownSub || "";
   $("sitting-done").hidden = !live.done;
-  document.querySelector("#live .controls").hidden = live.done;
+  document.querySelector("#live .controls").hidden = live.done || Boolean(live.coaching);
+  document.querySelector("#live .stage-area").hidden = Boolean(live.coaching);
+  $("progress-toggle").hidden = Boolean(live.practice);
+  renderCoaching();
   $("panel-state").textContent = head;
   const chips = live.inRound && !["lesson", "coaching"].includes(st);
   $("chips").hidden = !chips;
@@ -1714,6 +1754,51 @@ function renderLive() {
   if (said && said !== live.announced) announce(said);
   live.announced = said;
   if (!$("panel").hidden) renderPanel();
+}
+
+// After a practice conversation: whether the coach is speaking, then what worked, what to try saying, and the next practice.
+function renderCoaching() {
+  const c = live.coaching;
+  $("coaching").hidden = !c;
+  if (!c) return;
+  const speaking = mode === MODES.speaking;
+  $("coaching").classList.toggle("speaking", speaking);
+  // Written only when it changes, so that a screen reader hears it once.
+  const status = speaking ? "<b>Coach is speaking</b><small>About a minute</small>" : "<b>Coaching finished</b><small>Tap Replay to hear it again</small>";
+  if ($("coaching-status").innerHTML !== status) $("coaching-status").innerHTML = status;
+  $("coaching-voice").innerHTML = speaking ? `${icon("x", "s16")}Stop` : `${icon("reset", "s16")}Replay`;
+  $("coaching-worked").textContent = c.worked;
+  $("coaching-try").textContent = c.try_saying;
+  const next = c.next;
+  $("coaching-next").innerHTML = next ? `${esc(next.topic_name)}<small>Member: ${esc(next.member)}</small>` : "Pick a topic from home.";
+  const left = live.left ? Math.min(live.left.today, live.left.month) : null;
+  $("coaching-start").innerHTML = !next ? ""
+    : left === 0 ? `<button class="btn primary wide" type="button" aria-disabled="true" aria-describedby="coaching-next">${icon("lock")}<span>Start this practice · ${esc(opensWhen(live.left.month === 0 ? "sittings-month" : "sittings-day"))}</span></button>`
+    : `<button class="btn primary wide" type="button" data-act="practice" data-group="${esc(live.group)}" data-topic="${esc(next.topic)}" data-member="${esc(next.member)}" aria-describedby="coaching-next">${icon("mic")}<span>Start this practice</span></button>`;
+}
+// The coaching alone, without the member's parting.
+const coachingWords = () => live.lastReply.replace(/<member>[\s\S]*?<\/member>/gi, " ").trim();
+$("coaching-voice").addEventListener("click", () => {
+  if (mode === MODES.speaking) { if (stopSpeaking) stopSpeaking(); return; }
+  say(coachingWords()).then(() => setMode(MODES.idle));
+});
+$("coaching-home").addEventListener("click", () => {
+  if (stopSpeaking) stopSpeaking();
+  const g = live.group || group;
+  Object.assign(live, { coaching: null, practice: null });
+  session = null;
+  training = false;
+  setMode(MODES.idle);
+  goHome(g);
+  loadCards();
+  loadStatus();
+});
+function coachedFrom(data) {
+  if (!data.practice_end) return;
+  const first = !live.coaching;
+  Object.assign(live, { coaching: data.practice_end, left: data.sittings_left ?? null });
+  renderLive();
+  if (first) $("coaching-title").focus();
 }
 
 function setupOf(before) {
@@ -1893,6 +1978,7 @@ async function send(text, resume = null, fresh = false) {
       headers: { ...auth(), "content-type": "application/json" },
       body: JSON.stringify({
         session_id: session, group, text: text.slice(0, 1500), wait_ms: takeWait(), tz: zone(),
+        ...(live.practice && !session ? { practice: live.practice } : {}),
         ...(resume ? { resume: true } : {}), ...(resume === "again" ? { again: true } : {}),
         // Only his tap on Start or Continue starts a new sitting.
         ...(fresh ? { new_sitting: true } : {}),
@@ -1913,6 +1999,7 @@ async function send(text, resume = null, fresh = false) {
   if (typeof data.round === "string" && data.round.startsWith("ended")) Object.assign(live, { inRound: false, roundEnded: true, coached: true });
   if (data.sittings_left) showLast(data.sittings_left);
   if (data.card_saved) loadCards(true).then(() => renderLive());
+  coachedFrom(data);
   renderLive();
   return { say: streamed ? "" : data.reply, closed: data.sitting_closed === true, stop: false };
 }
@@ -1941,6 +2028,8 @@ async function hear(res) {
         if (body.end) {
           end = body.end;
           if (end.status === 200 && end.session_id) holdSession(end.session_id);
+          // The coaching shows while it is still being said.
+          if (end.status === 200) { live.lastReply = end.reply || live.lastReply; coachedFrom(end); }
         }
       }
     }
@@ -1960,7 +2049,9 @@ const keepDays = () => {
   return typeof siteDays === "number" && siteDays > 0 ? siteDays - 1 : 13;
 };
 const keptSessions = () => { try { return JSON.parse(store.getItem(SESSIONS)) || {}; } catch { return {}; } };
-function holdSession(id) { session = id; keepSession(group, id); }
+// A practice session is kept apart from the training's, so that Continue never resumes it.
+const PRACTICE_SESSION = "practice-session";
+function holdSession(id) { session = id; if (live.practice) store.setItem(PRACTICE_SESSION, id); else keepSession(group, id); }
 function keepSession(g, id) { store.setItem(SESSIONS, JSON.stringify({ ...keptSessions(), [g]: { id, at: Date.now() } })); }
 function dropSession(g) { const all = keptSessions(); delete all[g]; store.setItem(SESSIONS, JSON.stringify(all)); }
 function keptSession(g) { const s = keptSessions()[g]; return s && s.id && Date.now() - s.at < keepDays() * 86_400_000 ? s : null; }
@@ -2008,6 +2099,7 @@ async function converse(first, mine, resume = null, fresh = false) {
     if (answer.say) await say(answer.say);
     if (!current()) return;
     if (answer.stop) return finish(answer.reason, answer.say);
+    if (live.coaching) return practiceDone();
     if (answer.closed) return sittingDone();
     while (againPending && current()) { againPending = false; await say(live.lastReply); }
     if (!current()) return;
@@ -2040,6 +2132,28 @@ async function begin(g, opts = {}) {
   session = kept ? kept.id : null;
   if (kept) converse(null, mine, opts.again ? "again" : "resume", true);
   else converse(`I want to train to talk with ${MEMBERS_OF[g]}. I'm training by voice.`, mine, null, true);
+}
+
+async function beginPractice(g, practice) {
+  if (shutReason() || !NAME[g]) return;
+  if (stopSpeaking) stopSpeaking();
+  group = g;
+  const mine = ++trainingId;
+  ui.special = null;
+  ui.reset = null;
+  ui.why = null;
+  speechSynthesis.speak(new SpeechSynthesisUtterance(" "));
+  enterLive(g, practice);
+  keepScreenOn();
+  session = null;
+  converse("", mine, null, true);
+}
+
+// The practice conversation ended with its coaching: stop listening, and leave the coaching on the screen.
+function practiceDone() {
+  trainingId++;
+  if (listening) listening.answer(null);
+  setMode(MODES.idle);
 }
 
 // The sitting closed with the reply just heard: stop listening, and wait for his tap to go home.
@@ -2135,6 +2249,7 @@ document.addEventListener("click", (e) => {
   if (act === "start") begin(el.dataset.group);
   if (act === "continue") begin(continueGroup());
   if (act === "again") begin(el.dataset.group, { again: true });
+  if (act === "practice") beginPractice(el.dataset.group, { topic: el.dataset.topic || "any", ...(el.dataset.member ? { member: el.dataset.member } : {}) });
   if (act === "retry-cards") { ui.cardsFailed = false; ui.cards = null; render(); loadCards(); }
   if (act === "filter") { ui.filter = el.dataset.filter; render(); document.querySelector(`[data-filter="${ui.filter}"]`)?.focus(); }
   if (act === "mic-help") { ui.micHelp = !ui.micHelp; render(); document.querySelector('[data-act="mic-help"]')?.focus(); }

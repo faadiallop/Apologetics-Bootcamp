@@ -357,3 +357,26 @@ describe("C19: a practice conversation's caps", () => {
     expect((await turn(env, said({ session_id: id }))).status).toBe(409);
   });
 });
+
+describe("C39: a practice conversation leaves the group's training as it was", () => {
+  it("leaves the group's last-trained time and its training session unchanged on the cards endpoint", async () => {
+    const { env, rows } = await site();
+    const begun = { name: "save_progress", input: { stage: "foundation", beginner: true, next: "The first lesson." } };
+    const training = (await turn(env, { text: "Train me.", new_sitting: true }, { tools: [begun] })).session_id!;
+    const cards = async () => {
+      const res = await worker.fetch(new Request(LOCAL + "/api/cards", { headers: { authorization: "Bearer " + CODE } }), env, ctx);
+      return ((await res.json()) as { groups: Record<string, { last_turn_at: number; saved_at: number } | null> }).groups.islam;
+    };
+    const before = await cards();
+    const session = rows("SELECT * FROM sessions WHERE id = ?", training);
+    expect(before?.last_turn_at).toBe(Date.parse("2026-12-19T15:00:00Z"));
+
+    at("2026-12-19T16:00:00Z");
+    const id = (await startPractice(env)).session_id!;
+    await turn(env, said({ session_id: id }));
+    await turn(env, said({ session_id: id }), { tools: [end()] });
+
+    expect(await cards()).toEqual(before);
+    expect(rows("SELECT * FROM sessions WHERE id = ?", training)).toEqual(session);
+  });
+});
