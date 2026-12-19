@@ -1,6 +1,7 @@
 import { CROSSINGS_COUNTED, CROSSINGS_NEEDED, TACTIC_NAMES, memberInHand } from "./card";
 import type { CardSave } from "./card";
 import { coachMessages } from "./round";
+import type { Mode } from "./sittings";
 import type { ChatMessage, SessionState } from "./round";
 
 export interface CoachReply {
@@ -68,6 +69,8 @@ export interface Session extends SessionState {
   drill?: string | null;
   member?: number | null;
   pending?: string[];
+  // Kept in the saved state, so that no table changes: training, or later practice.
+  mode?: Mode;
 }
 
 export function newSession(card: string | null, today: string, fields: Record<string, unknown> | null = null): Session {
@@ -78,6 +81,7 @@ export function newSession(card: string | null, today: string, fields: Record<st
   return {
     lines: [],
     roundStart: null,
+    mode: "training",
     header: `[Site note, not said by the trainee: today is ${today}. He is training by voice: he speaks, and your words are read aloud to him. ${cardText}${fieldsText}]\n\n`,
   };
 }

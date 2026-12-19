@@ -495,6 +495,22 @@ export function mergeCard(base: Record<string, unknown>, patch: Record<string, u
   return normalise(out, CARD_SCHEMA) as Record<string, unknown>;
 }
 
+// Whether a save ended a part of the training: a lesson passed, or a tactic cleared, that was not before.
+export function endsAPart(before: Record<string, unknown>, after: Record<string, unknown>): boolean {
+  const entries = (v: unknown) => (Array.isArray(v) ? v.filter(isEntry) : []);
+  const passed = (f: Record<string, unknown>) =>
+    entries(f.lessons).filter((l) => typeof l.passes_in_row === "number" && typeof l.passes_needed === "number" && l.passes_in_row >= l.passes_needed).map((l) => String(l.id));
+  const cleared = (f: Record<string, unknown>) => entries(f.tactics).filter((t) => t.status === "cleared").map((t) => String(t.id));
+  const grew = (was: string[], now: string[]) => now.some((id) => !was.includes(id));
+  return grew(passed(before), passed(after)) || grew(cleared(before), cleared(after));
+}
+
+// Whether the card says a lesson is under way.
+export function lessonUnderWay(fields: Record<string, unknown> | null): boolean {
+  const at = fields?.stopped_in;
+  return isEntry(at) && at.kind === "lesson" && at.progress !== "not_started";
+}
+
 export function combineSaves(a: CardSave, b: CardSave): CardSave {
   const fields: Record<string, unknown> = { ...a.fields };
   for (const [key, value] of Object.entries(b.fields)) {
