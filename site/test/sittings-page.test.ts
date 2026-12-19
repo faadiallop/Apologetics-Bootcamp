@@ -24,13 +24,15 @@ async function home(status: object) {
 }
 
 // Opens training with the given answers to its turns; the voice runs on by itself.
-async function training(turns: object[]) {
+// Given words heard, the listening route answers with them.
+async function training(turns: object[], heard?: string) {
   const answers = [...turns];
   page = await openPage(
     (r) => {
       if (r.path === "/api/cards") return json({ groups: {} });
       if (r.path === "/api/status") return json({ sittings_left: { today: 1, month: 29 }, sittings_a_day: 2 });
       if (r.path === "/api/turn") return json(answers.shift() ?? { session_id: "s1", reply: "More." });
+      if (r.path === "/api/listen" && heard) return json({ text: heard, complete: true });
       return json({});
     },
     { hash: "#path/islam", stored: { "invite-code": "invited" } },
@@ -91,6 +93,16 @@ describe("C32: when a reply closes the sitting, the live screen stops", () => {
     await training([{ session_id: "s1", reply: "Welcome." }]);
     const turns = page.requests.filter((r) => r.path === "/api/turn");
     expect((turns[0].body as { new_sitting?: boolean }).new_sitting).toBe(true);
+  });
+
+  it("C33: sends the turn after the tapped one with no new sitting mark", async () => {
+    await training([{ session_id: "s1", reply: "Welcome." }, { session_id: "s1", reply: "Good." }], "I'm here.");
+    (ears as { onSpeechEnd(sound: Float32Array): void }).onSpeechEnd(new Float32Array(16000));
+    await page.settle();
+    const turns = page.requests.filter((r) => r.path === "/api/turn");
+    expect(turns.length).toBeGreaterThanOrEqual(2);
+    expect((turns[1].body as { text?: string }).text).toBe("I'm here.");
+    expect(turns[1].body).not.toHaveProperty("new_sitting");
   });
 });
 
