@@ -1783,6 +1783,14 @@ function panelRow(t) {
 // The last stage has no tactic in hand: its three steps are shown, with the count of the one he is on, and
 // the tactics as one line. Once he is on full conversations, street ready leads, with its three members.
 const MEMBER_KINDS = ["gentle", "firmer", "hardest"];
+// The two counts every stage's panel ends on, so that the panel reads the same from stage to stage.
+function panelCounts(g, f, street = true) {
+  const cleared = tacticsFor(g).filter((id) => tacticOf(f, id)?.status === "cleared").length;
+  const passed = (f.personas || []).filter((p) => p.passed).length;
+  const row = (name, text) => `<div class="rows"><div class="row"><span>${name}</span><span class="muted">${text}</span></div></div>`;
+  return row("Tactics", `${cleared} of ${tacticsFor(g).length} cleared`)
+    + (street ? row("Street ready", f.milestones?.street_ready ? "Reached" : `${passed} of 3 members passed`) : "");
+}
 function lastStagePanel(g, f) {
   const b = f.bridge || {}, ms = f.milestones || {}, personas = f.personas || [];
   const passed = personas.filter((p) => p.passed).length;
@@ -1794,10 +1802,7 @@ function lastStagePanel(g, f) {
   const steps = step("Telling the gospel", told ? done : now(`${b.gospel_in_row ?? 0} of 2 in a row`))
     + step("Crossing to Christ", crossed ? done : told ? now(`${b.crossing_hits_last5 ?? 0} of your last 5 · 4 needed`) : locked)
     + step("Full conversations", ms.street_ready ? done : crossed ? now("Now") : locked);
-  const cleared = tacticsFor(g).filter((id) => tacticOf(f, id)?.status === "cleared").length;
-  const tactics = `<div class="rows"><div class="row"><span>Tactics</span><span class="muted">${cleared} of ${tacticsFor(g).length} cleared</span></div></div>`;
-  if (!crossed) return { top: "", rows: `<div class="rows">${steps}</div>${tactics}
-    <div class="rows"><div class="row"><span>Street ready</span><span class="muted">${passed} of 3 members passed</span></div></div>` };
+  if (!crossed) return { top: "", rows: `<div class="rows">${steps}</div>${panelCounts(g, f)}` };
   const upNext = ms.street_ready ? -1 : MEMBER_KINDS.findIndex((_, i) => !personas[i]?.passed);
   const members = MEMBER_KINDS.map((kind, i) => {
     const state = ms.street_ready || personas[i]?.passed ? "done" : i === upNext ? "now" : "locked";
@@ -1808,7 +1813,7 @@ function lastStagePanel(g, f) {
       <p class="caption muted">Pass a full conversation with each member, in order.</p>
       <div style="display:flex;flex-direction:column;gap:8px">${members}</div>
     </section>`;
-  return { top, rows: `<div class="rows">${steps}</div>${tactics}` };
+  return { top, rows: `<div class="rows">${steps}</div>${panelCounts(g, f, false)}` };
 }
 function renderPanel() {
   const g = live.group, f = fieldsOf(g);
@@ -1832,14 +1837,15 @@ function renderPanel() {
   const inHand = tacticInHand(f, all);
   // The cleared ones latest first, so the first tactic of the syllabus (Gather) sits at the bottom.
   const shown = [...(inHand ? [inHand] : []), ...all.filter((t) => t.status === "cleared").reverse()];
-  const rows = shown.map((t) => panelRow(t)).join("");
-  const passed = (f.personas || []).filter((p) => p.passed).length;
+  // With none in hand yet, as when he has just reached the method, the first tactic he has not cleared is next.
+  const next = inHand ? null : all.find((t) => t.status !== "cleared");
+  const rows = (next ? `<div class="row"><span>${esc(TACTIC_NAME[next.id])}</span><span class="muted">Up next</span></div>` : "") + shown.map((t) => panelRow(t)).join("");
   $("panel-body").innerHTML = `
     <div class="head-row"><h2 id="panel-title" tabindex="-1" style="font:700 26px/1.1 var(--sans)">Your progress</h2><span class="mono muted" style="font-size:12px">${NAME[g]}</span></div>
     <p class="small desk-only muted">Training keeps going while this is open.</p>
     <div style="display:flex;flex-direction:column;gap:8px"><p class="eyebrow muted">Stage ${stageIndex(f) + 1} of 5 · ${esc(STAGE_NAME[f.stage].toLowerCase())}</p>${stageBar(f)}</div>
     ${rows ? `<div class="rows">${rows}</div>` : ""}
-    <div class="rows"><div class="row"><span>Street ready</span><span class="muted">${f.milestones?.street_ready ? "Reached" : `${passed} of 3 members passed`}</span></div></div>
+    ${panelCounts(g, f)}
     <p class="caption muted">This round's score comes after the coach finishes. Opening this screen doesn't pause or end the session.</p>`;
 }
 function openPanel(moveFocus = true) {
