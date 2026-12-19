@@ -120,14 +120,16 @@
   #notice[open] .chev { transform: rotate(90deg); }
   #notice p { padding: 0 14px 14px 44px; font-size: 14px; color: var(--muted); }
 
-  #choose .home { display: flex; flex-direction: column; gap: 16px; padding: var(--pad-top) var(--pad) var(--pad-bottom); height: 100vh; height: 100dvh; max-width: 640px; margin: 0 auto; }
-  #choose .main-col { flex: none; display: flex; flex-direction: column; gap: 16px; }
-  #choose .groups-col { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 16px; }
-  #choose .side-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
-  #groups-close, #groups-open, #allow-desk { display: none; }
-  #choose .groups-area { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px; }
-  #groups { list-style: none; margin: 0 -4px; padding: 0 4px 16px; flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
-    display: flex; flex-direction: column; gap: 10px; -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 16px), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 16px), transparent); }
+  #choose .home { display: flex; flex-direction: column; gap: 16px; width: 100%; max-width: 640px; margin: 0 auto;
+    padding: var(--pad-top) var(--pad) calc(var(--pad-bottom) + 72px); }
+  #choose-title { font: 700 20px/1.2 var(--sans); }
+  #groups { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+  #bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 4; width: 100%; max-width: 640px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr;
+    background: #fff; border-top: 1px solid var(--line); padding: 6px 0 max(6px, env(safe-area-inset-bottom)); }
+  #bar button { border: 0; background: none; display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 52px;
+    font: 500 13px/1.2 var(--sans); color: var(--muted); cursor: pointer; }
+  #bar button[aria-current="page"] { font-weight: 700; color: var(--accent-text); }
+  #bar .mark { width: 24px; height: 3px; border-radius: 2px; background: var(--accent); }
   .group { display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 16px; background: var(--s1); border: 1px solid var(--s1-edge); color: var(--ink); text-decoration: none; }
   .group:hover { text-decoration: none; background: rgba(255,255,255,.85); }
   .group.compact { flex-direction: row; align-items: center; justify-content: space-between; min-height: 56px; padding: 0 14px; }
@@ -137,8 +139,6 @@
   .group .name { font: 600 17px/1.25 var(--sans); }
   .group .sub { font-size: 13px; color: var(--muted); }
   .group .state { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); white-space: nowrap; }
-  .bottom { flex: none; display: flex; flex-direction: column; gap: 12px; }
-  .detail { display: none; }
 
   .head-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
   .path { display: flex; flex-direction: column; list-style: none; margin: 0; padding: 0; }
@@ -317,48 +317,9 @@
     #panel .live-bar { width: calc(100% - 2 * var(--pad)); }
   }
 
-  @media (min-width: 1024px) and (max-width: 1279px) { #choose .groups-col { width: 264px; } }
-
   @media (min-width: 1024px) {
     .topbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 16px 32px; border-bottom: 1px solid rgba(255,255,255,.45); }
-    #choose .home { height: auto; min-height: calc(100vh - 77px); max-width: none; flex-direction: row; align-items: stretch; gap: 0; padding: 0; }
-    #choose .main-col { flex: 1; min-width: 0; gap: 20px; padding: 28px 32px 40px; }
-    #choose .main-col > * { width: 100%; max-width: 1000px; margin: 0 auto; }
-    #choose .main-col > .home-head { position: absolute; }
-    #choose .groups-col { width: 300px; flex: none; gap: 0; background: rgba(255,255,255,.88); border-left: 1px solid rgba(255,255,255,.95); }
-    #choose .groups-area { position: sticky; top: 0; max-height: 100vh; gap: 6px; padding: 14px 12px 18px; }
-    #choose .side-head { padding: 0 0 0 10px; }
-    #choose .side-head h2 { font: 500 12px/1.3 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
-    #choose.side-closed .groups-col { display: none; }
-    #groups-close { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: transparent; color: var(--muted); cursor: pointer; }
-    #groups-close:hover { background: var(--inset); color: var(--ink); }
-    .topbar-end { display: flex; align-items: center; gap: 16px; }
-    #allow-desk { display: inline; }
-    #groups-open:not([hidden]) { display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 16px; border: 0; border-radius: 22px; background: var(--s2); font: 600 14px/1 var(--sans); cursor: pointer; }
-    #groups-open .name { padding: 4px 10px; border-radius: 999px; background: rgba(31,95,209,.12); color: var(--accent-text); font-size: 13px; }
-    #groups { gap: 2px; margin: 0; padding: 0; -webkit-mask-image: none; mask-image: none; }
-    #groups .group { gap: 4px; padding: 10px 12px 10px 11px; border-radius: 10px; background: transparent; border: 0; border-left: 3px solid transparent; }
-    #groups .group.compact { min-height: 48px; padding: 0 12px 0 11px; }
-    #groups .group:hover { background: var(--inset); }
-    #groups .group:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-    #groups .group[aria-current="true"] { background: rgba(31,95,209,.10); border-left-color: var(--ink); box-shadow: none; }
-    #groups .group .name { font-size: 15px; }
-    #groups .group .stages { display: none; }
-    #choose .bottom { display: none; }
-    #choose .home-head { width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-    .detail { display: flex; flex: 1; min-width: 0; flex-direction: column; gap: 20px; }
-    .detail .stage-strip { display: flex; gap: 12px; padding: 20px 22px; border-radius: 18px; background: rgba(255,255,255,.78); }
-    .detail .stage-strip div { flex: 1; display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
-    .detail .stage-strip b { font-size: 15px; }
-    .detail .cols { display: flex; gap: 20px; align-items: flex-start; flex-wrap: wrap; }
-    .detail .cols > :first-child { flex: 999 1 420px; min-width: 0; }
-    .detail .cols > :last-child { flex: 1 1 280px; display: flex; flex-direction: column; gap: 16px; }
-    table.board { width: 100%; border-collapse: collapse; font-size: 14px; }
-    table.board th { text-align: left; font: 500 12px/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; padding: 0 16px 8px; }
-    table.board td { padding: 12px 16px; border-top: 1px solid var(--line); }
-    table.board tr.hard td { background: rgba(255,244,232,.85); }
     .column.wide { max-width: 1320px; }
-    .detail .reset-link { align-self: flex-start; }
     .confirm .column { max-width: 440px; justify-content: center; gap: 20px; }
     .confirm form { flex: none; gap: 20px; }
     .confirm h1 { font-size: 30px; line-height: 1.1; }
@@ -426,25 +387,18 @@
 </main>
 
 <div id="choose" class="view gone" hidden>
-  <header class="topbar"><span class="eyebrow">Apologetics Boot Camp</span><span class="topbar-end"><span id="allow-desk" class="mono"></span><button id="groups-open" class="pill-btn" type="button" aria-controls="groups-side" aria-expanded="true" hidden><svg class="icon s16"><use href="#i-panel"/></svg><span>Groups</span><span id="groups-open-name" class="name"></span></button></span></header>
   <div class="home">
-    <div class="main-col">
-      <div class="home-head">
-        <p id="today" class="mono"></p>
-        <p id="allow" class="mono" hidden></p>
-        <h1 style="margin-top:4px">Boot camp</h1>
-      </div>
-      <div id="why" class="banner" hidden></div>
-      <div id="detail" class="detail"></div>
+    <div class="home-head">
+      <p id="today" class="mono"></p>
+      <p id="allow" class="mono" hidden></p>
+      <h1 style="margin-top:4px">Boot camp</h1>
     </div>
-    <nav id="groups-side" class="groups-col" aria-labelledby="choose-title">
-      <div class="groups-area">
-        <div class="side-head"><h2 id="choose-title">Choose a group to start</h2><button id="groups-close" class="round-x" type="button" aria-label="Close groups" aria-controls="groups-side" aria-expanded="true"><svg class="icon s18"><use href="#i-x"/></svg></button></div>
-        <ul id="groups" aria-labelledby="choose-title"></ul>
-      </div>
-      <div id="bottom" class="bottom"></div>
-    </nav>
+    <div id="why" class="banner" hidden></div>
+    <h2 id="choose-title">Choose a group to train</h2>
+    <div id="bottom"></div>
+    <ul id="groups" aria-labelledby="choose-title"></ul>
   </div>
+  <nav id="bar" aria-label="Sections"></nav>
 </div>
 
 <main id="page" class="view" hidden></main>
@@ -1054,6 +1008,7 @@ const ui = {
   why: null,
   filter: "all",
   micHelp: false,
+  open: "",
   special: null,
   typed: "",
   asked: false,
@@ -1076,12 +1031,6 @@ function continueGroup() {
   const kept = Object.entries(keptSessions()).filter(([g, s]) => NAME[g] && s && s.at).sort((a, b) => b[1].at - a[1].at);
   return kept[0]?.[0] || activeGroup();
 }
-function selectedGroup() {
-  const kept = store.getItem("selected-group");
-  return NAME[kept] ? kept : activeGroup() || GROUPS[0][0];
-}
-const selectGroup = (g) => store.setItem("selected-group", g);
-
 async function loadCards(quiet = false) {
   const res = await fetch("/api/cards", { headers: auth() }).catch(() => null);
   if (res && res.status === 401) return askForToken(REVOKED);
@@ -1133,7 +1082,7 @@ const nextDay = () => { const n = new Date(); return new Date(Date.UTC(n.getUTCF
 const nextMonth = () => { const n = new Date(); return new Date(Date.UTC(n.getUTCFullYear(), n.getUTCMonth() + 1, 1)); };
 const at = (d) => d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
 const on = (d) => d.toLocaleDateString([], { month: "long", day: "numeric" }) + " at " + at(d);
-const goOn = () => (desktop.matches ? "press Start voice session" : "tap Continue by voice");
+const goOn = () => (desktop.matches ? "press Continue training" : "tap Continue training");
 const CARRY_ON = "you'll carry on where you left off";
 const OPEN = "Your progress is open meanwhile.";
 const STOPS = {
@@ -1298,9 +1247,8 @@ function nextCard(g) {
 
 function groupItem(g) {
   const i = info(g), f = i?.fields;
-  const current = desktop.matches && g === selectedGroup() ? ' aria-current="true"' : "";
   const chev = icon("next", "s16");
-  const a = (cls, inner) => `<li><a class="group ${cls}" href="#path/${g}" data-group="${g}"${current}>${inner}</a></li>`;
+  const a = (cls, inner) => `<li><a class="group ${cls}" href="#path/${g}" data-group="${g}">${inner}</a></li>`;
   if (!cardsLoaded()) return a("compact", `<span class="name">${NAME[g]}</span><span class="state">${DASH}</span>`);
   if (!i || !i.saved_at) return a("compact", `<span class="name">${NAME[g]}</span><span class="state">Not started${chev}</span>`);
   const active = g === activeGroup();
@@ -1329,96 +1277,50 @@ function renderBanner() {
   el.innerHTML = `${sign}<div><b id="why-title">${esc(why.title)}</b><span id="why-text">${esc(why.text)}</span></div>`;
 }
 
+const SIDES = [["train", "Training", "chart"], ["practice", "Practice", "mic"]];
+// The side of home last used on this device: training or practice.
+function homeSide() {
+  const kept = store.getItem("home-side");
+  return SIDES.some(([id]) => id === kept) ? kept : null;
+}
+function setSide(side) {
+  store.setItem("home-side", side);
+  ui.open = "";
+}
+
+function nextUp() {
+  const shut = shutReason();
+  const g = continueGroup();
+  if (shut) return `<div class="ink-card" style="display:flex;flex-direction:column;gap:10px"><p class="small">Voice training is closed for now. You can still look at your progress.</p>
+      <button class="btn wide" type="button" aria-disabled="true">${icon("lock")}<span>Continue training · ${esc(opensWhen(shut))}</span></button></div>`;
+  if (!g) return `<div class="ink-card"><p class="small">Pick the group you most want to reach. The coach teaches you first, then you practice by voice.</p></div>`;
+  const next = fieldsOf(g)?.next || "Carry on where you left off.";
+  return `<div class="ink-card" style="display:flex;flex-direction:column;gap:10px"><p class="small"><span class="eyebrow" style="display:block;margin-bottom:2px">Next up · ${esc(NAME[g])}</span>${esc(next)}</p>
+      <button class="btn inverse wide" type="button" data-act="continue">${icon("mic", "s18")}<span>Continue training</span></button></div>`;
+}
+
+function practiceItem(g) {
+  return `<li class="surface"><button type="button" class="group compact" data-act="topics" data-group="${g}"><span class="name">${NAME[g]}</span></button></li>`;
+}
+
 function renderHome() {
+  const side = homeSide() || "train";
+  const practice = side === "practice";
   $("today").textContent = new Date().toLocaleDateString([], { weekday: "long", day: "numeric", month: "long" });
   const sittings = sittingsText();
   $("allow").hidden = !sittings;
   $("allow").textContent = sittings;
-  $("allow-desk").textContent = sittings;
   renderBanner();
-  const failed = ui.cardsFailed
+  $("choose-title").textContent = practice ? "Choose a group to practice" : "Choose a group to train";
+  const failed = !practice && ui.cardsFailed
     ? `<li><div class="banner">${icon("info")}<div><b>Couldn't load your progress. Training still works.</b><button class="link retry" type="button" data-act="retry-cards">Try again</button></div></div></li>`
     : "";
-  $("groups").innerHTML = failed + GROUPS.map(([g]) => groupItem(g)).join("");
-  $("choose-title").textContent = desktop.matches ? "Your groups" : "Choose a group to start";
-  showSide(store.getItem("groups-closed") !== "1");
-  const shut = shutReason();
-  const g = continueGroup();
-  const firstVisit = cardsLoaded() && !GROUPS.some(([id]) => info(id)?.saved_at) && !g;
-  let bottom;
-  if (shut) bottom = `<div class="ink-card" style="display:flex;flex-direction:column;gap:10px"><p class="small">Voice training is closed for now. You can still look at your progress.</p>
-      <button class="btn wide" type="button" aria-disabled="true">${icon("lock")}<span>Continue by voice · ${esc(opensWhen(shut))}</span></button></div>`;
-  else if (firstVisit || !g) bottom = `<div class="ink-card"><p class="small">Welcome. Pick the group you most want to reach. The coach teaches you first, then you practise by voice.</p></div>`;
-  else {
-    const next = fieldsOf(g)?.next || "Carry on where you left off.";
-    bottom = `<div class="ink-card" style="display:flex;flex-direction:column;gap:10px"><p class="small"><span class="eyebrow" style="display:block;margin-bottom:2px">Next up · ${esc(NAME[g])}</span>${esc(next)}</p>
-      <button class="btn inverse wide" type="button" data-act="continue">${icon("mic", "s18")}<span>Continue by voice</span></button></div>`;
-  }
-  $("bottom").innerHTML = bottom;
-  $("detail").innerHTML = desktop.matches ? renderDetail(selectedGroup()) : "";
-}
-
-function showSide(open, focus = false) {
-  const closed = desktop.matches && !open;
-  $("choose").classList.toggle("side-closed", closed);
-  $("groups-open").hidden = !closed;
-  $("groups-open-name").textContent = NAME[selectedGroup()] || "";
-  for (const id of ["groups-open", "groups-close"]) $(id).setAttribute("aria-expanded", String(!closed));
-  if (focus) $(closed ? "groups-open" : "groups-close").focus();
-}
-for (const [id, open] of [["groups-close", false], ["groups-open", true]])
-  $(id).addEventListener("click", () => { store.setItem("groups-closed", open ? "0" : "1"); showSide(open, true); });
-
-function renderDetail(g) {
-  const f = fieldsOf(g), kind = pathKind(g);
-  const cur = f ? stageIndex(f) : -1;
-  const stageLine = f ? `Stage ${cur + 1} of 5 · ${STAGE_NAME[f.stage]}` : !cardsLoaded() ? DASH : "Not started";
-  const strip = STAGES.map(([id, name], i) => {
-    const state = !f ? (i === 0 ? "Not started" : "Locked") : i < cur ? "Done" : i === cur ? "Now" : "Locked";
-    const node = state === "Done" ? `<span class="node done">${icon("check", "s16")}</span>` : `<span class="node ${state === "Now" ? "now" : "locked"}">${i + 1}</span>`;
-    return `<div>${node}<b>${name}</b><span>${state}</span></div>`;
+  $("groups").innerHTML = failed + GROUPS.map(([g]) => (practice ? practiceItem(g) : groupItem(g))).join("");
+  $("bottom").innerHTML = practice ? `<p class="small muted">Tap a group to pick a topic and start. Nothing here counts toward your training.</p>` : nextUp();
+  $("bar").innerHTML = SIDES.map(([id, name, sign]) => {
+    const on = id === side;
+    return `<button type="button" data-act="side" data-side="${id}"${on ? ' aria-current="page"' : ""}>${icon(sign)}<span>${name}</span>${on ? '<span class="mark" aria-hidden="true"></span>' : ""}</button>`;
   }).join("");
-  let main;
-  if (kind === "path") {
-    const hard = f.hard_tactics?.[0];
-    const rows = tacticsFor(g).map((id) => {
-      const t = tacticOf(f, id) || { id, status: "not_taught", hits: 0, chances: 0 };
-      const s = tacticStatus(t);
-      return `<tr class="${t.status === "hard" ? "hard" : ""}"><td>${esc(TACTIC_NAME[id])}</td><td>${t.chances ? `${t.hits} of ${t.chances}` : DASH}</td><td${s.chip === "hard" ? ' style="color:var(--hard-ink);font-weight:600"' : ""}>${s.text}</td></tr>`;
-    }).join("");
-    main = `<section class="surface card-pad"><div class="head-row"><h3 class="eyebrow">Tactic board · last three rounds</h3><a href="#tactics/${g}" class="small">Open</a></div>
-      ${hard ? `<p class="small" style="color:var(--hard-ink);font-weight:600">Hard: ${esc(inSentence(TACTIC_NAME[hard]))}</p>` : ""}
-      <table class="board"><thead><tr><th>Tactic</th><th>Hits</th><th>Status</th></tr></thead><tbody>${rows}</tbody></table></section>`;
-  } else if (kind === "beginner") {
-    main = `<section class="surface card-pad"><h3 class="eyebrow">Lessons · ${esc(STAGE_NAME[f.stage])}</h3><div class="rows" style="margin:0">${stageRows(g, f, f.stage)}</div></section>`;
-  } else {
-    main = `<section class="surface card-pad"><h3 class="eyebrow">${kind === "old" ? "Your progress" : "Your first session"}</h3>
-      <p>${kind === "old" ? "Your progress appears after your next round." : "The coach asks where you start, then teaches or practises from there."}</p></section>`;
-  }
-  const next = kind === "path" ? `<div class="ink-card"><p class="eyebrow">Next session</p><p style="margin-top:4px">${esc(f.next || DASH)}</p>${(f.passages || []).length ? `<p class="mono muted" style="margin-top:6px;font-size:12px">Review: ${esc(f.passages.join(" · "))}</p>` : ""}</div>`
-    : kind === "beginner" ? `<div class="ink-card"><p class="eyebrow">When you come back</p><p style="margin-top:4px">${esc(nextCard(g).replace(/<[^>]+>/g, " ").replace(/^\s*When you come back\s*/, "").trim())}</p></div>` : "";
-  const stones = f ? milestoneSummary(g, f) : "";
-  return `<div class="head-row" style="align-items:flex-end;flex-wrap:wrap">
-      <div><p class="mono">${esc(stageLine)}</p><h2 style="font:700 30px/1.1 var(--sans);margin-top:4px">${NAME[g]}</h2></div>
-      <div style="min-width:260px">${startButton(g, START_LABEL[kind])}</div>
-    </div>
-    ${resetDone(g)}
-    <div class="stage-strip">${strip}</div>
-    <div class="cols"><div>${main}</div><div>${next}${stones}${resetLink(g)}</div></div>
-    <blockquote>“Everyone who is fully trained will be like his teacher.” Luke 6:40</blockquote>`;
-}
-function milestoneSummary(g, f) {
-  const ms = f.milestones || {};
-  const passed = (f.personas || []).filter((p) => p.passed).length;
-  const cleared = tacticsFor(g).filter((id) => tacticOf(f, id)?.status === "cleared").length;
-  // The name keeps its width, and a long count goes on two lines beside it, never over it.
-  const line = (name, text) => `<div class="row" style="padding:10px 0"><span style="font-weight:600;flex:none">${name}</span><span class="small" style="text-align:right">${text}</span></div>`;
-  const reached = (d) => `<span class="chip">${icon("check", "s16")}Reached ${shortDate(localDay(d))}</span>`;
-  return `<section class="surface card-pad"><div class="head-row"><h3 class="eyebrow">Milestones</h3><a href="#milestones/${g}" class="small">Open</a></div>
-    ${line("Street ready", ms.street_ready ? reached(ms.street_ready) : `${passed} of 3 members passed`)}
-    ${line("Capable", ms.capable ? reached(ms.capable) : ms.street_ready ? `${cleared} of ${tacticsFor(g).length} tactics<br>${f.real_conversations ?? 0} of 3 real talks` : "Locked")}
-    ${line("Master", ms.master ? reached(ms.master) : ms.capable ? `${f.coaching?.trainees_debriefed ?? 0} of 2 trained` : "Locked")}
-  </section>`;
 }
 
 function renderPath(g) {
@@ -1556,7 +1458,7 @@ function renderReset(g) {
   return `<div class="confirm">
     <header class="topbar"><span class="eyebrow">Apologetics Boot Camp</span><span class="mono">${esc(sittingsText())}</span></header>
     <div class="column">
-      <div class="head-row"><a class="back" href="#path/${g}">${icon("back")}${desktop.matches ? "Boot camp" : "Your path"}</a><span style="font-weight:600">${NAME[g]}</span></div>
+      <div class="head-row"><a class="back" href="#path/${g}">${icon("back")}Your path</a><span style="font-weight:600">${NAME[g]}</span></div>
       <form id="reset-form" data-group="${g}" novalidate>
         <div class="surface2 ask">
           <h1 tabindex="-1">Reset your ${NAME[g]} progress?</h1>
@@ -1631,8 +1533,7 @@ function render(focus = false) {
   if (ui.special === "saving") return showPage(renderSaving(live.group), focus);
   const [name, g0] = location.hash.slice(1).split("/");
   const g = NAME[g0] ? g0 : null;
-  if (name === "path" && g && desktop.matches) selectGroup(g);
-  if (name === "path" && g && !desktop.matches) return showPage(renderPath(g), focus);
+  if (name === "path" && g) return showPage(renderPath(g), focus);
   if (name === "tactics" && g) return showPage(renderTactics(g), focus);
   if (name === "milestones" && g) return showPage(renderMilestones(g), focus);
   if (name === "round" && g) return showPage(renderRound(g), focus);
@@ -1648,7 +1549,7 @@ function go(hash) {
   if (location.hash === hash) render(true);
   else location.hash = hash;
 }
-const goHome = (g) => go(desktop.matches && g ? `#path/${g}` : "#home");
+const goHome = () => go("#home");
 addEventListener("hashchange", () => {
   ui.special = null; scoresTrainingId++;
   ui.typed = ""; ui.asked = false; ui.resetError = "";
@@ -1782,12 +1683,11 @@ $("coaching-voice").addEventListener("click", () => {
 });
 $("coaching-home").addEventListener("click", () => {
   if (stopSpeaking) stopSpeaking();
-  const g = live.group || group;
   Object.assign(live, { coaching: null, practice: null });
   session = null;
   training = false;
   setMode(MODES.idle);
-  goHome(g);
+  goHome();
   loadCards();
   loadStatus();
 });
@@ -2162,12 +2062,11 @@ function sittingDone() {
   $("sitting-home").focus();
 }
 $("sitting-home").addEventListener("click", () => {
-  const g = live.group || group;
   live.done = false;
   session = null;
   closePanel(true);
   training = false;
-  goHome(g);
+  goHome();
   loadCards();
   loadStatus();
 });
@@ -2185,7 +2084,7 @@ function finish(reason, said, opts = {}) {
   if (reason === "ended" && opts.coached) return awaitScores(g);
   ui.why = whyFor(reason, said);
   announce(ui.why.title);
-  goHome(g);
+  goHome();
   loadCards();
   loadStatus();
 }
@@ -2206,7 +2105,7 @@ async function awaitScores(g) {
   if (mine !== scoresTrainingId) return;
   ui.special = null;
   ui.why = whyFor("ended");
-  goHome(g);
+  goHome();
   loadStatus();
 }
 
@@ -2242,6 +2141,7 @@ document.addEventListener("click", (e) => {
   const act = el.dataset.act;
   if (act === "leave") { e.preventDefault(); ui.special = null; scoresTrainingId++; go(el.getAttribute("href")); }
   if (act === "start") begin(el.dataset.group);
+  if (act === "side") { setSide(el.dataset.side); render(); }
   if (act === "continue") begin(continueGroup());
   if (act === "again") begin(el.dataset.group, { again: true });
   if (act === "practice") beginPractice(el.dataset.group, { topic: el.dataset.topic || "any", ...(el.dataset.member ? { member: el.dataset.member } : {}) });
