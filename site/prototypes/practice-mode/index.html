@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Practice mode: three home screens</title>
+<meta name="claude:search" content="Three working phone-sized versions of a boot camp home screen, side by side, each adding a practice conversation mode beside the training. Tap through each one: pick a group and a topic, start practice, and watch the two daily sittings count down.">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eaf3fc,#0b1626);--ink:light-dark(#0A1628,#e9f0f8);--muted:light-dark(#3D5573,#a9bad0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif}
+header{max-width:1280px;margin:0 auto;padding:28px 20px 8px}
+h1{font-size:34px;line-height:1.1;margin:0 0 8px}
+header p{margin:0;max-width:70ch;color:var(--muted)}
+.row{display:flex;gap:28px;overflow-x:auto;padding:20px;max-width:1300px;margin:0 auto;scroll-snap-type:x mandatory}
+figure{margin:0;flex:none;width:390px;scroll-snap-align:start;display:flex;flex-direction:column;gap:10px}
+figure h2{font-size:20px;margin:0}
+figure p{margin:0;font-size:15px;color:var(--muted)}
+iframe{width:390px;height:780px;border:0;border-radius:28px;box-shadow:0 0 0 8px var(--ink)}
+nav{display:flex;gap:16px;flex-wrap:wrap}
+nav a{font-weight:600;color:inherit;min-height:44px;display:inline-flex;align-items:center}
+</style></head><body>
+<header><h1>Practice mode: three home screens</h1>
+<p>Each phone below runs on its own. Pick a group and a topic, start practice or training, and watch the two daily sittings count down; at none left, the start buttons lock. Starting only shows what would start: the counting, the caps and the coach are not built in these.</p></header>
+<div class="row">
+<figure><h2>A. Practice card on home</h2><p>Practice sits above the training list on one screen: group, topic, Start.</p>
+<iframe id="fa" name="fa" src="a.html" title="Version A"></iframe><nav><a href="a.html" target="fa">Start over</a><a href="a.html?left=0" target="fa">With sittings used</a></nav></figure>
+<figure><h2>B. Train or Practice switch</h2><p>A switch at the top of home. Practice lists the groups; open one to pick a topic.</p>
+<iframe id="fb" name="fb" src="b.html?tab=practice" title="Version B"></iframe><nav><a href="b.html?tab=practice" target="fb">Start over</a><a href="b.html?tab=practice&left=0" target="fb">With sittings used</a></nav></figure>
+<figure><h2>C. Practice inside each group</h2><p>Home lists groups. A group offers training and practice; the topic is a page of its own.</p>
+<iframe id="fc" name="fc" src="c.html" title="Version C"></iframe><nav><a href="c.html" target="fc">Start over</a><a href="c.html?left=0" target="fc">With sittings used</a></nav></figure>
+</div>
+</body></html>
