@@ -1097,6 +1097,9 @@ function shutByStatus() {
   const d = ui.status;
   if (!d) return null;
   if (d.paused) return "paused";
+  const left = d.sittings_left;
+  if (left && left.month <= 0) return "sittings-month";
+  if (left && left.today <= 0) return "sittings-day";
   const a = allowance();
   if (!a) return null;
   if (d.spent_usd.site_month >= d.limits_usd.site_month) return "site-month";
@@ -1117,8 +1120,8 @@ const OPEN = "Your progress is open meanwhile.";
 const STOPS = {
   "user-day": () => ["Today's allowance is used up", `It renews at ${at(nextDay())}, and then ${CARRY_ON}. ${OPEN}`, true],
   "user-month": () => ["This month's allowance is used up", `It renews on ${on(nextMonth())}, and then ${CARRY_ON}. ${OPEN}`, true],
-  "sittings-day": () => ["Today's sittings are used", `They open again at ${at(nextDay())}, and then ${CARRY_ON}. ${OPEN}`, true],
-  "sittings-month": () => ["This month's sittings are used", `They open again on ${on(nextMonth())}, and then ${CARRY_ON}. ${OPEN}`, true],
+  "sittings-day": () => ["Today's two sittings are used", `Training and practice open again at ${at(nextDay())}. ${OPEN}`, true],
+  "sittings-month": () => ["This month's sittings are used", `Training and practice open again on ${on(nextMonth())}. ${OPEN}`, true],
   "sitting-closed": () => ["This sitting is done", `${goOn().replace(/^./, (c) => c.toUpperCase())} to start the next, and ${CARRY_ON}.`, false],
   "site-day": () => ["Training is closed for today", `The site has used today's budget. It opens again at ${at(nextDay())}. ${OPEN}`, true],
   "site-month": () => ["Training is closed for this month", `The site has used this month's budget. It opens again on ${on(nextMonth())}. ${OPEN}`, true],

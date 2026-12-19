@@ -232,3 +232,67 @@ describe("C27: a first visit opens on a welcome that asks once", () => {
     expect(text("#choose-title")).toBe("Choose a group to train");
   });
 });
+
+describe("C28: the side in use is marked three ways in the bar", () => {
+  it.each([["train", "Training", "Practice"], ["practice", "Practice", "Training"]])(
+    "on the %s side, marks %s with aria-current, weight, color and a line under it, and not %s",
+    async (side, current, other) => {
+      await open({ side });
+      const on = barButton(current), off = barButton(other);
+      expect(on.getAttribute("aria-current")).toBe("page");
+      expect(off.getAttribute("aria-current")).toBeNull();
+      expect(Number(style(on).fontWeight)).toBeGreaterThan(Number(style(off).fontWeight));
+      expect(style(on).color).not.toBe(style(off).color);
+      const line = on.querySelector(".mark");
+      expect(line).not.toBeNull();
+      expect(style(line).display).not.toBe("none");
+      expect(style(line).height).not.toBe("0px");
+      expect(off.querySelector(".mark")).toBeNull();
+    },
+  );
+});
+
+describe("C29: with no sittings left, home says so and every start button locks with the time they open", () => {
+  // Sittings are counted by the UTC day, so today's open again at the next UTC midnight, in his own time.
+  const opens = () => {
+    const n = new Date();
+    return new Date(Date.UTC(n.getUTCFullYear(), n.getUTCMonth(), n.getUTCDate() + 1)).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+  };
+  const USED = { ...STATUS, sittings_left: { today: 0, month: 28 } };
+  const kept = { sessions: JSON.stringify({ islam: { id: "t1", at: Date.now() } }) };
+
+  it("says today's two sittings are used, with the local time they open", async () => {
+    await open({ side: "train", status: USED, stored: kept });
+    expect(shown("#why")).toBe(true);
+    expect(text("#why-title")).toBe("Today's two sittings are used");
+    expect(text("#why-text")).toContain(opens());
+  });
+
+  it("locks the training button with that time, and it starts nothing", async () => {
+    await open({ side: "train", status: USED, stored: kept });
+    const button = q("#bottom button")!;
+    expect(button.getAttribute("aria-disabled")).toBe("true");
+    expect(button.textContent!.trim()).toBe(`Continue training · opens at ${opens()}`);
+    button.click();
+    await page.settle();
+    expect(turns()).toHaveLength(0);
+
+    page.click('#groups [data-group="islam"]');
+    await page.settle();
+    expect(q("#start")!.getAttribute("aria-disabled")).toBe("true");
+    expect(q("#start")!.textContent).toContain(`opens at ${opens()}`);
+  });
+
+  it("locks Start practice with that time, and it starts nothing", async () => {
+    await open({ side: "practice", status: USED });
+    expect(text("#why-title")).toBe("Today's two sittings are used");
+    page.click('#groups [data-group="islam"]');
+    await page.settle();
+    const start = all("#groups .btn").find((b) => b.textContent!.includes("Start practice"))!;
+    expect(start.getAttribute("aria-disabled")).toBe("true");
+    expect(start.textContent!.trim()).toBe(`Start practice · opens at ${opens()}`);
+    start.click();
+    await page.settle();
+    expect(turns()).toHaveLength(0);
+  });
+});
