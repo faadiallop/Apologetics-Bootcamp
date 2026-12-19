@@ -1,4 +1,4 @@
-import { CROSSINGS_COUNTED, CROSSINGS_NEEDED, TACTIC_NAMES } from "./card";
+import { CROSSINGS_COUNTED, CROSSINGS_NEEDED, TACTIC_NAMES, memberInHand } from "./card";
 import type { CardSave } from "./card";
 import { coachMessages } from "./round";
 import type { ChatMessage, SessionState } from "./round";
@@ -108,6 +108,8 @@ function countsNote(fields: Record<string, unknown> | null): string {
     .map((t) => `${TACTIC_NAMES[t.id as keyof typeof TACTIC_NAMES] ?? t.id}: ` + (t.sets_in_row === null || t.sets_in_row === undefined ? `${t.passes_in_row} of ${t.passes_needed} in a row` : `${t.sets_in_row} of 3 passing sets in a row`));
   const crossings = crossingsLine(fields);
   if (crossings) lines.push(crossings);
+  const members = membersLine(fields);
+  if (members) lines.push(members);
   return lines.length ? `\n\nThe website counts his rounds itself, from each round's result, and its count is the one to tell him, never a count of your own. Now: ${lines.join("; ")}.` : "";
 }
 
@@ -121,6 +123,19 @@ function crossingsLine(fields: Record<string, unknown> | null): string {
   const rounds = counted.length === 1 ? "his one crossing round" : `his last ${counted.length} crossing rounds`;
   return `crossing to Christ: ${hits} of ${rounds}, where ${CROSSINGS_NEEDED} of the last ${CROSSINGS_COUNTED} are needed` +
     (hits >= CROSSINGS_NEEDED ? ", so the crossing is done and no more crossing rounds are needed" : "");
+}
+
+// The member in hand, after a full conversation in the last stage: the coach had passed him against a gentler one.
+const ORDINAL = ["first", "second", "third"];
+function membersLine(fields: Record<string, unknown> | null): string {
+  const last = fields?.last_round as Record<string, unknown> | null | undefined;
+  if (last?.drill !== "full_conversation" || fields?.stage !== "turn_to_christ") return "";
+  const level = memberInHand(fields);
+  if (level === null) return "full conversations: all three members are passed, so he is street ready";
+  const passed = level - 1;
+  return `full conversations: ${passed} of the 3 members passed, one passing conversation each, in order. The member in hand is the ${ORDINAL[level - 1]} of his group's personas, at that persona's full difficulty: ` +
+    "run every full conversation against that kind of member until he passes one, never against an easier or a different kind, and tell him which member he is on. " +
+    "The website marks a member passed itself, from the round you save";
 }
 
 export const INVALID = (problems: string[], wordsKept: boolean) =>
