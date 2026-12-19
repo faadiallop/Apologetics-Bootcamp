@@ -1772,11 +1772,52 @@ function panelRow(t) {
   return `<div class="row sets"><div class="top"><span>${name}</span><span style="font-weight:600">Set ${sets} · round ${results.length % 3 + 1} of 3</span></div>
     <div class="sets-list">${lines}</div><span class="small muted">${t.sets_in_row} of 3 sets passed</span></div>`;
 }
+// The last stage has no tactic in hand: its three steps are shown, with the count of the one he is on, and
+// the tactics as one line. Once he is on full conversations, street ready leads, with its three members.
+const MEMBER_KINDS = ["gentle", "firmer", "hardest"];
+function lastStagePanel(g, f) {
+  const b = f.bridge || {}, ms = f.milestones || {}, personas = f.personas || [];
+  const passed = personas.filter((p) => p.passed).length;
+  const crossed = Boolean(ms.street_ready) || passed > 0 || (b.full_passes ?? 0) > 0 || (b.crossing_hits_last5 ?? 0) >= 4;
+  const told = crossed || (b.gospel_in_row ?? 0) >= 2;
+  const done = `<span style="font-weight:600">Done</span>`, locked = `<span class="muted">Locked</span>`;
+  const now = (text) => `<span style="font-weight:600;color:var(--accent-text)">${text}</span>`;
+  const step = (name, state) => `<div class="row"><span${state.includes("accent-text") ? ' style="font-weight:600"' : ""}>${name}</span>${state}</div>`;
+  const steps = step("Telling the gospel", told ? done : now(`${b.gospel_in_row ?? 0} of 2 in a row`))
+    + step("Crossing to Christ", crossed ? done : told ? now(`${b.crossing_hits_last5 ?? 0} of your last 5 · 4 needed`) : locked)
+    + step("Full conversations", ms.street_ready ? done : crossed ? now("Now") : locked);
+  const cleared = tacticsFor(g).filter((id) => tacticOf(f, id)?.status === "cleared").length;
+  const tactics = `<div class="rows"><div class="row"><span>Tactics</span><span class="muted">${cleared} of ${tacticsFor(g).length} cleared</span></div></div>`;
+  if (!crossed) return { top: "", rows: `<div class="rows">${steps}</div>${tactics}
+    <div class="rows"><div class="row"><span>Street ready</span><span class="muted">${passed} of 3 members passed</span></div></div>` };
+  const upNext = ms.street_ready ? -1 : MEMBER_KINDS.findIndex((_, i) => !personas[i]?.passed);
+  const members = MEMBER_KINDS.map((kind, i) => {
+    const state = ms.street_ready || personas[i]?.passed ? "done" : i === upNext ? "now" : "locked";
+    return `<div class="member"><span class="dot ${state}">${state === "done" ? icon("check", "s16") : ""}</span><span${state === "now" ? ' style="font-weight:600"' : ""}>Member ${i + 1} · ${kind}</span><span class="caption">${state === "done" ? "Passed" : state === "now" ? "Now" : "Locked"}</span></div>`;
+  }).join("");
+  const top = `<section class="street surface card-pad" style="border:2px solid var(--accent)">
+      <div class="head-row"><h3 style="font:700 18px/1.2 var(--sans)">Street ready</h3><span class="chip current">${ms.street_ready ? `Reached ${shortDate(localDay(ms.street_ready))}` : `${passed} of 3 members`}</span></div>
+      <p class="caption muted">Pass a full conversation with each member, in order.</p>
+      <div style="display:flex;flex-direction:column;gap:8px">${members}</div>
+    </section>`;
+  return { top, rows: `<div class="rows">${steps}</div>${tactics}` };
+}
 function renderPanel() {
   const g = live.group, f = fieldsOf(g);
   if (!f) {
     $("panel-body").innerHTML = `<div class="head-row"><h2 id="panel-title" tabindex="-1" style="font:700 26px/1.1 var(--sans)">Your progress</h2><span class="mono muted" style="font-size:12px">${NAME[g]}</span></div>
       <p class="small desk-only muted">Training keeps going while this is open.</p><p>Your progress appears after your next round.</p>`;
+    return;
+  }
+  if (f.stage === "turn_to_christ") {
+    const last = lastStagePanel(g, f);
+    $("panel-body").innerHTML = `
+    <div class="head-row"><h2 id="panel-title" tabindex="-1" style="font:700 26px/1.1 var(--sans)">Your progress</h2><span class="mono muted" style="font-size:12px">${NAME[g]}</span></div>
+    <p class="small desk-only muted">Training keeps going while this is open.</p>
+    ${last.top}
+    <div style="display:flex;flex-direction:column;gap:8px"><p class="eyebrow muted">Stage ${stageIndex(f) + 1} of 5 · ${esc(STAGE_NAME[f.stage].toLowerCase())}</p>${stageBar(f)}</div>
+    ${last.rows}
+    <p class="caption muted">This round's score comes after the coach finishes. Opening this screen doesn't pause or end the session.</p>`;
     return;
   }
   const all = tacticsFor(g).map((id) => tacticOf(f, id) || { id, status: "not_taught" });
