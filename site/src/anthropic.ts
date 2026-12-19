@@ -1,9 +1,11 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { note } from "./engine";
 import type { CoachReply, Models, Say } from "./engine";
-import { coachSystem } from "./materials";
+import { coachSystem, practiceSystem } from "./materials";
 import { DRILLS, SAVE_SCHEMAS, SAVE_TOOLS, combineSaves, forTheTool, saveFrom } from "./card";
-import type { SaveTool } from "./card";
+import type { GroupId, SaveTool } from "./card";
+import { PRACTICE_TOPICS, personas } from "./practice";
+import type { Mode } from "./sittings";
 import { COACH_MODEL } from "./pricing";
 import type { Usage } from "./pricing";
 import type { ChatMessage } from "./round";
@@ -87,19 +89,54 @@ export const TOOLS: Anthropic.Tool[] = [
   })),
 ];
 
+export function practiceTools(groupId: GroupId): Anthropic.Tool[] {
+  return [
+    {
+      name: "start_practice",
+      description:
+        "Tell the website that the practice conversation is beginning. Call it once, in your first turn, after you have set the scene and given the member's first line. " +
+        "It changes nothing they hear.",
+      strict: true,
+      input_schema: { type: "object", properties: {}, required: [], additionalProperties: false },
+    },
+    {
+      name: "end_practice",
+      description:
+        "Tell the website that the practice conversation is over, and what to show of your coaching. Call it once, in the turn you give the member's parting and the coaching, after you have said all of it. " +
+        "It changes nothing they hear.",
+      strict: true,
+      input_schema: {
+        type: "object",
+        properties: {
+          worked: { type: "string", description: "The line of theirs that worked, quoted in their own words." },
+          try_saying: { type: "string", description: "The better words you gave them to try, as a line they could say." },
+          next_topic: {
+            type: "string",
+            enum: PRACTICE_TOPICS[groupId].map((t) => t.id),
+            description: "The next practice's topic, by its id, one of the group's topics: " + PRACTICE_TOPICS[groupId].map((t) => `${t.id} (${t.name})`).join(", ") + ".",
+          },
+          next_member: { type: "string", enum: personas(groupId), description: "The next practice's kind of member: one of the group's personas, by name." },
+        },
+        required: ["worked", "try_saying", "next_topic", "next_member"],
+        additionalProperties: false,
+      },
+    },
+  ];
+}
+
 export const CARD_AND_THINKING_ROOM_TOKENS = 16000;
 
 const cachedForAnHour = (text: string) => ({ type: "text" as const, text, cache_control: { type: "ephemeral" as const, ttl: "1h" as const } });
 
-export function coachRequest(groupId: string) {
-  const [shared, own] = coachSystem(groupId);
+export function coachRequest(groupId: string, mode: Mode = "training") {
+  const [shared, own] = mode === "practice" ? practiceSystem(groupId) : coachSystem(groupId);
   return {
     model: COACH_MODEL,
     max_tokens: CARD_AND_THINKING_ROOM_TOKENS,
     output_config: { effort: "low" as const },
     thinking: { type: "adaptive" as const },
     system: [cachedForAnHour(shared), cachedForAnHour(own)],
-    tools: TOOLS,
+    tools: mode === "practice" ? practiceTools(groupId as GroupId) : TOOLS,
   };
 }
 
@@ -120,11 +157,14 @@ export interface CoachResponse {
 
 export type CallCoach = (messages: Anthropic.MessageParam[], onText: (delta: string) => void) => Promise<CoachResponse>;
 
-export function makeModels(apiKey: string, groupId: string, record: Record): Models {
+const offered = (request: ReturnType<typeof coachRequest>) => new Set(request.tools.map((t) => t.name));
+
+export function makeModels(apiKey: string, groupId: string, record: Record, mode: Mode = "training"): Models {
   const client = new Anthropic({ apiKey });
-  return coachWith(record, async (messages, onText) => {
+  const request = coachRequest(groupId, mode);
+  return coachWith(record, offered(request), async (messages, onText) => {
     const stream = client.messages.stream({
-      ...coachRequest(groupId),
+      ...request,
       // The conversation so far is cached as well, for five minutes, up to its last message, so each
       // turn pays full price only for what is new. (A one-hour entry must come before a five-minute one.)
       cache_control: { type: "ephemeral" },
@@ -142,11 +182,14 @@ export const TOOL_REPLIES = {
   save_progress: "Saved." + unheard("Say now what he is to hear, and nothing about the card."),
   save_round: "Saved." + unheard("Say now what he is to hear, and nothing about the card."),
   save_milestones: "Saved." + unheard("Say now what he is to hear, and nothing about the card."),
+  start_practice: "Noted." + unheard("Set the scene and give the member's first line now, in full."),
+  end_practice: "Noted." + unheard("Give the member's parting and the coaching now, in full."),
 };
 
-export function makeBridgeModels(url: string, sessionId: string, groupId: string, record: Record): Models {
-  const { system, model, tools } = coachRequest(groupId);
-  return coachWith(record, async (messages, onText) => {
+export function makeBridgeModels(url: string, sessionId: string, groupId: string, record: Record, mode: Mode = "training"): Models {
+  const request = coachRequest(groupId, mode);
+  const { system, model, tools } = request;
+  return coachWith(record, offered(request), async (messages, onText) => {
     const res = await fetch(url.replace(/\/$/, "") + "/coach", {
       method: "POST",
       headers: { "content-type": "application/json" },
@@ -176,7 +219,7 @@ export function makeBridgeModels(url: string, sessionId: string, groupId: string
   });
 }
 
-function coachWith(record: Record, call: CallCoach): Models {
+function coachWith(record: Record, tools: Set<string>, call: CallCoach): Models {
   return {
     async coach(history: ChatMessage[], say: Say = () => {}): Promise<CoachReply> {
       const messages: Anthropic.MessageParam[] = history.map((m) => ({ role: m.role, content: m.content }));
@@ -203,7 +246,11 @@ function coachWith(record: Record, call: CallCoach): Models {
             if ((SAVE_TOOLS as string[]).includes(block.name)) reply.cardCutOff = true;
             continue;
           }
-          const input = block.input as { drill?: string; how?: string; member?: unknown };
+          if (!tools.has(block.name)) {
+            results.push({ type: "tool_result", tool_use_id: block.id, content: "Unknown tool." });
+            continue;
+          }
+          const input = block.input as { drill?: string; how?: string; member?: unknown; worked?: unknown; try_saying?: unknown; next_topic?: unknown; next_member?: unknown };
           let content = "Unknown tool.";
           if (block.name === "start_round") {
             reply.roundStarted = true;
@@ -215,6 +262,16 @@ function coachWith(record: Record, call: CallCoach): Models {
             reply.roundEnded = typeof input.how === "string" ? input.how : "other";
             reply.roundStarted = undefined;
             content = TOOL_REPLIES.end_round;
+          } else if (block.name === "start_practice") {
+            reply.roundStarted = true;
+            reply.roundEnded = undefined;
+            content = TOOL_REPLIES.start_practice;
+          } else if (block.name === "end_practice") {
+            reply.roundEnded = "practice";
+            reply.roundStarted = undefined;
+            const text = (v: unknown) => (typeof v === "string" ? v : "");
+            reply.practiceEnd = { worked: text(input.worked), try_saying: text(input.try_saying), next_topic: text(input.next_topic), next_member: text(input.next_member) };
+            content = TOOL_REPLIES.end_practice;
           } else if ((SAVE_TOOLS as string[]).includes(block.name)) {
             const save = saveFrom(block.name as SaveTool, (block.input ?? {}) as { [key: string]: unknown });
             if (save) {

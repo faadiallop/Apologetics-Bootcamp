@@ -1,5 +1,6 @@
 import { CROSSINGS_COUNTED, CROSSINGS_NEEDED, TACTIC_NAMES, memberInHand } from "./card";
 import type { CardSave } from "./card";
+import type { Topic } from "./practice";
 import { coachMessages } from "./round";
 import type { Mode, Plan } from "./sittings";
 import type { ChatMessage, SessionState } from "./round";
@@ -12,9 +13,17 @@ export interface CoachReply {
   // Which of the first three personas the round is played against, as its start named it; null for none.
   member?: number | null;
   save?: CardSave;
+  practiceEnd?: PracticeEnd;
   cardCutOff?: boolean;
   cutOff?: boolean;
   refused?: boolean;
+}
+
+export interface PracticeEnd {
+  worked: string;
+  try_saying: string;
+  next_topic: string;
+  next_member: string;
 }
 
 export type Say = (text: string) => void;
@@ -28,6 +37,7 @@ export interface TurnResult {
   card?: string;
   kept?: Kept;
   round?: string;
+  practiceEnd?: PracticeEnd;
   cutOff?: boolean;
 }
 
@@ -85,6 +95,21 @@ export function newSession(card: string | null, today: string, fields: Record<st
     header: `[Site note, not said by the trainee: today is ${today}. He is training by voice: he speaks, and your words are read aloud to him. ${cardText}${fieldsText}]\n\n`,
   };
 }
+
+export function newPracticeSession(today: string, topic: Topic, member: string): Session {
+  return {
+    lines: [],
+    roundStart: null,
+    mode: "practice",
+    header:
+      `[Site note, not said by the trainee: today is ${today}. This is a practice conversation, by voice: they speak, and your words are read aloud to them. ` +
+      `Its topic: ${topic.name}, drawn from rows ${topic.rows.join(", ")} of the group's response bank. The kind of member you play: ${member}.]\n\n`,
+  };
+}
+
+export const PRACTICE_START = note(
+  "they have started the practice conversation. Set the scene in a sentence, bring the member in, and give his first line on the topic. They have not said anything yet.",
+).trim();
 
 function messagesFor(session: Session): ChatMessage[] {
   const messages = coachMessages(session);
@@ -205,5 +230,5 @@ export async function takeTurn(session: Session, text: string, models: Models, s
     session.pending.push(kept.problems.length ? INVALID(kept.problems, Boolean(coach.save.card)) : SAVED(kept.card, kept.fields, Boolean(coach.save.card)));
   } else if (coach.cardCutOff) session.pending.push(NOT_SAVED);
 
-  return { reply: said || REFUSED, card: kept?.card, kept, round, cutOff: coach.cutOff || coach.cardCutOff || undefined };
+  return { reply: said || REFUSED, card: kept?.card, kept, round, practiceEnd: coach.practiceEnd, cutOff: coach.cutOff || coach.cardCutOff || undefined };
 }

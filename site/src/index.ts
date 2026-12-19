@@ -3,11 +3,12 @@ import { makeBridgeModels, makeModels } from "./anthropic";
 import { generateCode, hashCode, openCode, sealCode, same } from "./auth";
 import { GROUP_IDS, checkCard, dayIn, endsAPart, freshCard, lessonUnderWay, mergeCard, withCounts, zoneOf } from "./card";
 import type { GroupId } from "./card";
-import { newSession, resumeTurn, sameDrillTurn, takeTurn } from "./engine";
+import { PRACTICE_START, newPracticeSession, newSession, resumeTurn, sameDrillTurn, takeTurn } from "./engine";
 import type { Keep, Session } from "./engine";
 import { lengthOf } from "./length";
 import { GROUPS } from "./materials";
 import { nameHashes } from "./names";
+import { nextPractice, practiceStart } from "./practice";
 import { END_OF_TURN_CONFIDENCE, END_OF_TURN_TIMEOUT_MS, HEARING_DAY, KEY_TERMS, STREAM_MODEL, STREAM_RATE, relay, usedUpToday } from "./stream";
 import type { Ending, Hello, Opened, Socket } from "./stream";
 import { HEAR_MODEL, LONGEST_BYTES, SHORTEST_BYTES, hear } from "./listen";
@@ -16,7 +17,7 @@ import { costMicros, hearCostMicros, streamCostMicros } from "./pricing";
 import type { Usage, UsageRole } from "./pricing";
 import { check, daysLeftInMonth, limitsFromEnv, siteDailyAllowance } from "./quota";
 import type { Spend } from "./quota";
-import { IDLE_MS, SITTINGS_A_DAY, closesAfter, ensureSittings, idle, latestSitting, listened, plan, refusal, sittingsLeft, sittingsStarted, utcDay } from "./sittings";
+import { CAPS, IDLE_MS, SITTINGS_A_DAY, closesAfter, ensureSittings, idle, latestSitting, listened, plan, refusal, sittingsLeft, sittingsStarted, utcDay } from "./sittings";
 import type { Plan, Sitting } from "./sittings";
 
 export interface Env {
@@ -32,6 +33,7 @@ export interface Env {
 }
 
 const MAX_MESSAGE = 1500;
+const PRACTICE_ID = "practice-";
 const SITTING_DONE = "This sitting is done. Start the next one from home; your card is saved.";
 
 const NO_KEY = "The site isn't set up yet: it has no key for the coach. Tell the person who runs it.";
@@ -168,8 +170,8 @@ async function listCards(env: Env, user: User): Promise<Response> {
   const cards = await env.DB.prepare("SELECT grp, fields, saved_at FROM cards WHERE user_id = ? ORDER BY saved_at DESC")
     .bind(user.id)
     .all<{ grp: string; fields: string | null; saved_at: number }>();
-  const turns = await env.DB.prepare("SELECT grp, MAX(updated_at) AS last FROM sessions WHERE user_id = ? GROUP BY grp")
-    .bind(user.id)
+  const turns = await env.DB.prepare("SELECT grp, MAX(updated_at) AS last FROM sessions WHERE user_id = ? AND id NOT LIKE ? GROUP BY grp")
+    .bind(user.id, PRACTICE_ID + "%")
     .all<{ grp: string; last: number }>();
   const groups: Record<string, { fields: Record<string, unknown> | null; saved_at: number | null; last_turn_at: number | null } | null> = {};
   for (const g of GROUP_IDS) {
@@ -240,14 +242,16 @@ function sittingWrites(
 
 async function turn(request: Request, env: Env, user: User, ctx: ExecutionContext): Promise<Response> {
   const body = (await request.json().catch(() => null)) as
-    | { session_id?: string; group?: string; text?: string; wait_ms?: unknown; resume?: unknown; again?: unknown; tz?: unknown; new_sitting?: unknown }
+    | { session_id?: string; group?: string; text?: string; wait_ms?: unknown; resume?: unknown; again?: unknown; tz?: unknown; new_sitting?: unknown;
+        practice?: { topic?: unknown; member?: unknown } }
     | null;
   const previousWait = typeof body?.wait_ms === "number" && body.wait_ms >= 0 && body.wait_ms < 600_000 ? Math.round(body.wait_ms) : undefined;
   let text = (body?.text ?? "").trim();
   const resuming = body?.resume === true && Boolean(body?.session_id);
   const again = resuming && body?.again === true;
   const zone = zoneOf(body?.tz);
-  if (!text && !resuming) return json({ error: "Say something first." }, 400);
+  const practice = !body?.session_id && body?.practice && typeof body.practice === "object" ? body.practice : null;
+  if (!text && !resuming && !practice) return json({ error: "Say something first." }, 400);
   if (text.length > MAX_MESSAGE) return json({ error: `Keep a message under ${MAX_MESSAGE} characters.` }, 400);
   if (await killed(env)) return json({ error: "Training is paused for now.", reason: "paused" }, 503);
   if (noKey(env, request)) return json({ error: NO_KEY, reason: "no key" }, 503);
@@ -268,6 +272,13 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
     if (again) text = sameDrillTurn(session);
     else if (resuming) text = resumeTurn(session, laterDay, today);
     else if (laterDay) text += `\n\n[Site note, not said by the trainee: today is ${today}. He has come back to this session after a break.]`;
+  } else if (practice) {
+    if (!GROUPS[group]) return json({ error: "Choose a group first.", groups: Object.keys(GROUPS) }, 400);
+    const start = practiceStart(group as GroupId, practice);
+    if ("error" in start) return json({ error: start.error }, 400);
+    id = PRACTICE_ID + crypto.randomUUID();
+    session = newPracticeSession(today, start.topic, start.member);
+    text = PRACTICE_START;
   } else {
     if (!GROUPS[group]) return json({ error: "Choose a group first.", groups: Object.keys(GROUPS) }, 400);
     id = crypto.randomUUID();
@@ -301,11 +312,12 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
         return json({ ...refused, session_id: body?.session_id }, 429);
       }
     }
-    const inProgress = session.roundStart !== null || (goesOn !== null && lessonUnderWay((await newestCard(env, user.id, group)).fields));
-    // A resume or an again turn carries none of his words, so it is not one of his turns.
-    const his = resuming ? 0 : 1;
+    const mode = session.mode ?? "training";
+    const inProgress = mode === "practice" || session.roundStart !== null || (goesOn !== null && lessonUnderWay((await newestCard(env, user.id, group)).fields));
+    // A resume, an again or a practice's start carries none of his words, so it is not one of his turns.
+    const his = resuming || practice ? 0 : 1;
     const counts = { turns: (goesOn?.turns ?? 0) + his, costMicros: goesOn?.cost_micros ?? 0, listenMs: goesOn?.listen_ms ?? 0, inProgress };
-    sitting = { mode: session.mode ?? "training", open: goesOn, idleOne: latest && !goesOn && latest.closed_at === null ? latest : null, his, plan: plan(counts),
+    sitting = { mode, open: goesOn, idleOne: latest && !goesOn && latest.closed_at === null ? latest : null, his, plan: plan(counts, CAPS[mode]),
       left: sittingsLeft(goesOn ? started : { today: started.today + 1, month: started.month + 1 }) };
   }
 
@@ -314,9 +326,10 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
   const used: { role: UsageRole; model: string; usage: Usage; cost: number; doneMs: number }[] = [];
   const record = (role: "coach", model: string, usage: Usage) =>
     used.push({ role, model, usage, cost: costMicros(model, usage), doneMs: Date.now() - began });
+  const mode = session.mode ?? "training";
   const models = onSubscription(env, request)
-    ? makeBridgeModels(env.COACH_BRIDGE_URL || "http://127.0.0.1:8788", id, group, record)
-    : makeModels(env.ANTHROPIC_API_KEY, group, record);
+    ? makeBridgeModels(env.COACH_BRIDGE_URL || "http://127.0.0.1:8788", id, group, record, mode)
+    : makeModels(env.ANTHROPIC_API_KEY, group, record, mode);
 
   const { readable, writable } = new TransformStream<Uint8Array, Uint8Array>();
   const writer = writable.getWriter();
@@ -357,7 +370,8 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
     }
 
     const spent = used.reduce((sum, u) => sum + u.cost, 0);
-    const closes = Boolean(sitting && result && closesAfter(sitting.plan, { partEnded, roundEnded: Boolean(result.round?.startsWith("ended")) }));
+    const roundEnded = Boolean(result?.round?.startsWith("ended"));
+    const closes = Boolean(sitting && result && (closesAfter(sitting.plan, { partEnded, roundEnded }) || (mode === "practice" && roundEnded)));
     const writes = used.map((u) =>
       env.DB.prepare(
         `INSERT INTO usage (user_id, session_id, day, at, role, model, input_tokens, output_tokens, cache_read_tokens, cache_write_tokens, cost_micros)
@@ -394,6 +408,7 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
       user: user.id,
       session: id,
       group,
+      mode,
       in_round: result ? session.roundStart !== null : undefined,
       words: length?.words,
       sentences: length?.sentences,
@@ -427,6 +442,10 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
       card_saved: Boolean(cardWrite),
       sitting_closed: closes,
       sittings_left: sitting?.left ?? null,
+      ...(result.practiceEnd
+        ? { practice_end: { worked: result.practiceEnd.worked, try_saying: result.practiceEnd.try_saying,
+            next: nextPractice(group as GroupId, result.practiceEnd.next_topic, result.practiceEnd.next_member) } }
+        : {}),
     };
   })()
     .catch((error) => {
