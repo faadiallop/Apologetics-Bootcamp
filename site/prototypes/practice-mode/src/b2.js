@@ -42,18 +42,19 @@ const live = (st, head, sub, extra = "", centre = "Time out") => `<div id="live"
       <div class="control"><button class="round-btn" type="button" aria-label="End" data-screen="coaching">${icon("x", "s22")}</button><span aria-hidden="true">End</span></div></div></div></div></div>`;
 const dotsLine = () => `${state.left} of 2 sittings left today`;
 const demo = (links) => q.get("screen") ? "" : `<nav aria-label="Try the flow" style="position:fixed;left:0;right:0;top:0;display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:8px;background:rgba(10,22,40,.85);z-index:5">${links.map(([s, l, extra = ""]) => `<button type="button" class="chip" style="height:36px;background:#fff" data-screen="${s}" ${extra}>${l}</button>`).join("")}</nav>`;
+const trainingCard = () => state.tab === "practice" ? `<section class="surface card-pad stack" aria-labelledby="tc"><h3 id="tc" class="eyebrow">The training</h3><p class="small">Learn a step-by-step way to ask questions that open these conversations, and to bring them to Christ. It uses the same two sittings a day.</p><button class="btn secondary wide" type="button" data-tab="train">See the training</button></section>` : "";
 function render() {
   const s = state.screen;
   if (s === "first") {
     $("app").innerHTML = `${head()}<h2 style="font:700 24px/1.2 var(--sans)">What would you like to do?</h2>
       <p class="small" style="color:var(--muted)">You can switch any time. Each day has two sittings, in any mix.</p>
       <button class="btn primary wide" type="button" data-choose="train" style="flex-direction:column;align-items:flex-start;min-height:96px;padding:14px 18px;text-align:left"><b style="font-size:18px">Learn the method</b><span style="font-weight:400;font-size:14px">The coach teaches you step by step, then you practise each step.</span></button>
-      <button class="btn secondary wide" type="button" data-choose="practice" style="flex-direction:column;align-items:flex-start;min-height:96px;padding:14px 18px;text-align:left"><b style="font-size:18px">Just practise</b><span style="font-weight:400;font-size:14px">Talk with a member of a group, your way. Short coaching at the end.</span></button>`;
+      <button class="btn secondary wide" type="button" data-choose="practice" style="flex-direction:column;align-items:flex-start;min-height:96px;padding:14px 18px;text-align:left"><b style="font-size:18px">Just practise</b><span style="font-weight:400;font-size:14px">Talk with a member of a group, your way. Short coaching at the end. The training stays one tap away.</span></button>`;
   } else if (s === "home") {
     $("app").innerHTML = `${head()}${state.left <= 0 ? shutCard() : ""}${seg()}
       <h2 style="font:700 20px/1.2 var(--sans)">${state.tab === "train" ? "Choose a group to train" : "Choose a group to practise"}</h2>
       ${state.tab === "practice" ? `<p class="small" style="color:var(--muted)">Nothing here counts toward your training.</p>` : ""}
-      <ul style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px">${GROUPS.map(([id, n]) => row(id, n)).join("")}</ul>`;
+      <ul style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px">${GROUPS.map(([id, n]) => row(id, n)).join("")}</ul>${trainingCard()}`;
   } else if (s === "live") {
     const left = 20 - state.turns;
     $("app").innerHTML = live("member", `${MEMBER} is speaking`, "A street apologist, outside the mosque",
@@ -65,7 +66,7 @@ function render() {
       + demo([["live", "Back to the conversation"]]);
   } else if (s === "coaching") {
     $("app").innerHTML = live("coaching", "Coach", `${MEMBER} has gone. Here's what to take with you.`,
-      `<div class="surface card-pad stack" style="text-align:left;max-width:350px;font-size:14px;max-height:52vh;overflow:auto"><p><b>What worked:</b> when he said the Bible was changed, you asked, "Changed when?" That made him pick a time.</p><p><b>The point you left open:</b> he said the Qur'an means only the Gospel given to Jesus. What Christians answer: the Qur'an told Christians of Muhammad's day to judge by the Gospel they had then (Qur'an 5:47).</p><p><b>Try saying:</b> "Which Gospel did the Christians of Muhammad's day have?"</p><p><b>Next time:</b> try "Was Jesus crucified?" with a calmer, more scholarly member.</p><p class="caption" style="color:var(--muted)">No score. Nothing saved to your training.</p></div>`, "Home")
+      `<div class="surface card-pad stack" style="text-align:left;max-width:350px;font-size:14px;max-height:52vh;overflow:auto"><p><b>What worked:</b> when he said the Bible was changed, you asked, "Changed when?" That made him pick a time.</p><p><b>The point you left open:</b> he said the Qur'an means only the Gospel given to Jesus. What Christians answer: the Qur'an told Christians of Muhammad's day to judge by the Gospel they had then (Qur'an 5:47).</p><p><b>Try saying:</b> "Which Gospel did the Christians of Muhammad's day have?"</p><p><b>Next time:</b> try "Was Jesus crucified?" with a calmer, more scholarly member.</p><p class="caption" style="color:var(--muted)">No score. Nothing saved to your training.</p><p class="small">Want to answer points like that step by step? <button type="button" class="link" data-screen="home" data-tab="train">See the training</button></p></div>`, "Home")
       + demo([["home", "Back home"]]);
   } else if (s === "training") {
     $("app").innerHTML = `${head()}<div class="ink-card stack"><p class="eyebrow">Training · ${esc(NAME[state.group])}</p><p>The training sitting opens here, as it does today.</p><button class="btn inverse wide" type="button" data-screen="home">Back home</button></div>`;
