@@ -296,3 +296,34 @@ describe("C29: with no sittings left, home says so and every start button locks 
     expect(turns()).toHaveLength(0);
   });
 });
+
+describe("C30: the coaching after a practice conversation ends with a link to the training", () => {
+  const COACHED = {
+    session_id: "practice-1",
+    reply: "<member>Peace be with you.</member> Coach here. Your question worked well.",
+    round: "ended: practice",
+    in_round: false,
+    sitting_closed: true,
+    sittings_left: { today: 1, month: 29 },
+    practice_end: { worked: "Which Injil do you mean?", try_saying: "Which Gospel did they have?", next: { topic: "crucifixion", topic_name: "Was Jesus crucified?", member: "Academic" } },
+  };
+
+  it("ends the coaching with See the training, which opens home on Training", async () => {
+    await open({ side: "practice", turns: [COACHED] });
+    page.click('#groups [data-group="islam"]');
+    await page.settle();
+    all("#groups button").find((b) => b.textContent!.trim() === "Start practice")!.click();
+    await page.settle();
+    expect(shown("#coaching")).toBe(true);
+
+    const last = q("#coaching")!.lastElementChild!;
+    expect(last.textContent!.trim()).toBe("See the training");
+    last.click();
+    await page.settle();
+    expect(shown("#live")).toBe(false);
+    expect(shown("#choose")).toBe(true);
+    expect(text("#choose-title")).toBe("Choose a group to train");
+    expect(barButton("Training").getAttribute("aria-current")).toBe("page");
+    expect(page.window.localStorage.getItem("home-side")).toBe("train");
+  });
+});

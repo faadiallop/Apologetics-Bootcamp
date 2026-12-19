@@ -472,6 +472,7 @@
           <p id="coaching-next"></p>
           <div id="coaching-start"></div>
         </section>
+        <button id="coaching-training" class="link" type="button" style="align-self:center">See the training</button>
       </section>
       <div class="controls">
         <div class="control">
@@ -1733,16 +1734,20 @@ $("coaching-voice").addEventListener("click", () => {
   if (mode === MODES.speaking) { if (stopSpeaking) stopSpeaking(); return; }
   say(coachingWords()).then(() => setMode(MODES.idle));
 });
-$("coaching-home").addEventListener("click", () => {
+// Home, from the coaching; "See the training" opens it on Training.
+function leaveCoaching(side = null) {
   if (stopSpeaking) stopSpeaking();
   Object.assign(live, { coaching: null, practice: null });
   session = null;
   training = false;
   setMode(MODES.idle);
+  if (side) setSide(side);
   goHome();
   loadCards();
   loadStatus();
-});
+}
+$("coaching-home").addEventListener("click", () => leaveCoaching());
+$("coaching-training").addEventListener("click", () => leaveCoaching("train"));
 function coachedFrom(data) {
   if (!data.practice_end) return;
   const first = !live.coaching;
