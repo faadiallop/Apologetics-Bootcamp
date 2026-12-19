@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Practice mode: three home screens</title>
-<meta name="claude:search" content="Three working phone-sized versions of a boot camp home screen, side by side, each adding a practice conversation mode beside the training. Tap through each one: pick a group and a topic, start practice, and watch the two daily sittings count down.">
+<meta name="claude:search" content="The chosen switch version of a boot camp home screen, screen by screen, plus three earlier working phone-sized versions of a boot camp home screen, side by side, each adding a practice conversation mode beside the training. Tap through each one: pick a group and a topic, start practice, and watch the two daily sittings count down.">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#eaf3fc,#0b1626);--ink:light-dark(#0A1628,#e9f0f8);--muted:light-dark(#3D5573,#a9bad0)}
@@ -19,14 +19,18 @@ iframe{width:390px;height:780px;border:0;border-radius:28px;box-shadow:0 0 0 8px
 nav{display:flex;gap:16px;flex-wrap:wrap}
 nav a{font-weight:600;color:inherit;min-height:44px;display:inline-flex;align-items:center}
 </style></head><body>
-<header><h1>Practice mode: three home screens</h1>
-<p>Each phone below runs on its own. Pick a group and a topic, start practice or training, and watch the two daily sittings count down; at none left, the start buttons lock. Starting only shows what would start: the counting, the caps and the coach are not built in these.</p></header>
+<header><h1>Practice mode: the switch version</h1>
+<p>Version B with your four changes, screen by screen. The first phone runs the whole flow; the others open on one step each. Starting only shows what would start: the counting, the caps and the coach are not built in these, and the coaching words are sample text.</p></header>
 <div class="row">
-<figure><h2>A. Practice card on home</h2><p>Practice sits above the training list on one screen: group, topic, Start.</p>
-<iframe id="fa" name="fa" src="a.html" title="Version A"></iframe><nav><a href="a.html" target="fa">Start over</a><a href="a.html?left=0" target="fa">With sittings used</a></nav></figure>
-<figure><h2>B. Train or Practice switch</h2><p>A switch at the top of home. Practice lists the groups; open one to pick a topic.</p>
-<iframe id="fb" name="fb" src="b.html?tab=practice" title="Version B"></iframe><nav><a href="b.html?tab=practice" target="fb">Start over</a><a href="b.html?tab=practice&left=0" target="fb">With sittings used</a></nav></figure>
-<figure><h2>C. Practice inside each group</h2><p>Home lists groups. A group offers training and practice; the topic is a page of its own.</p>
-<iframe id="fc" name="fc" src="c.html" title="Version C"></iframe><nav><a href="c.html" target="fc">Start over</a><a href="c.html?left=0" target="fc">With sittings used</a></nav></figure>
+<figure><h2>Try it: from a first visit</h2><p>The whole flow, live. Your choice of side is remembered on this device.</p><iframe src="b2.html" title="Try it: from a first visit" loading="lazy"></iframe></figure>
+<figure><h2>1. First visit</h2><p>Asked once: learn the method, or just practise.</p><iframe src="b2.html?screen=first" title="1. First visit" loading="lazy"></iframe></figure>
+<figure><h2>2. Practice side</h2><p>The chosen side is marked two ways: white background and bold, underlined label. Sittings sit above the switch.</p><iframe src="b2.html?screen=home&tab=practice&open=islam" title="2. Practice side" loading="lazy"></iframe></figure>
+<figure><h2>3. Train side</h2><p>The same group list, with each group's training state.</p><iframe src="b2.html?screen=home&tab=train&open=islam" title="3. Train side" loading="lazy"></iframe></figure>
+<figure><h2>4. A practice conversation</h2><p>The member speaks; Time out is where it is today.</p><iframe src="b2.html?screen=live&left=1" title="4. A practice conversation" loading="lazy"></iframe></figure>
+<figure><h2>5. Time out</h2><p>One hint, then back to the member.</p><iframe src="b2.html?screen=timeout&left=1" title="5. Time out" loading="lazy"></iframe></figure>
+<figure><h2>6. Winding down</h2><p>Five turns before the cap, a note shows, and the member heads for his parting.</p><iframe src="b2.html?screen=live&turns=15&left=1" title="6. Winding down" loading="lazy"></iframe></figure>
+<figure><h2>7. Short coaching</h2><p>What worked, one thing to try, better words. No score, nothing saved.</p><iframe src="b2.html?screen=coaching&left=1" title="7. Short coaching" loading="lazy"></iframe></figure>
+<figure><h2>8. Sittings used</h2><p>Both of today's sittings are used: start buttons lock until midnight.</p><iframe src="b2.html?screen=home&left=0&tab=practice&open=islam" title="8. Sittings used" loading="lazy"></iframe></figure>
 </div>
+<header><h2 style="margin:0">Earlier round: the three versions</h2><p>Kept for comparison. <a href="a.html">A, practice card on home</a> · <a href="b.html?tab=practice">B, the switch as first shown</a> · <a href="c.html">C, practice inside each group</a></p></header>
 </body></html>
