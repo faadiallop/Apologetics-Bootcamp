@@ -1,9 +1,9 @@
 import { usd } from "./quota";
 
-// A person's use is counted in sittings: a stretch of training (or, later, a practice conversation),
+// A person's use is counted in sittings: a stretch of training, or a practice conversation,
 // counted when it starts, on the same UTC day and month as the dollar limits under it.
 
-export type Mode = "training";
+export type Mode = "training" | "practice";
 
 export const SITTINGS_A_DAY = 2;
 export const SITTINGS_A_MONTH = 30;
@@ -15,11 +15,13 @@ export interface Caps {
   aimMicros: number;
   ceilingMicros: number;
   aimListenMs: number;
-  partTurns: number;
+  // Training closes at the end of a part once it has had this many of his turns; practice has no parts.
+  partTurns: number | null;
 }
 
 export const CAPS: Record<Mode, Caps> = {
   training: { aimTurns: 40, ceilingTurns: 45, aimMicros: usd(0.9), ceilingMicros: usd(1), aimListenMs: 25 * 60_000, partTurns: 20 },
+  practice: { aimTurns: 20, ceilingTurns: 25, aimMicros: usd(0.6), ceilingMicros: usd(0.7), aimListenMs: 12 * 60_000, partTurns: null },
 };
 
 const WIND_DOWN_TURNS_BEFORE = 5;
@@ -160,7 +162,7 @@ export function plan(c: Counts, caps: Caps = CAPS.training): Plan {
       c.turns >= caps.aimTurns - WIND_DOWN_TURNS_BEFORE ||
       c.costMicros > caps.aimMicros * WIND_DOWN_SHARE ||
       c.listenMs > caps.aimListenMs * WIND_DOWN_SHARE,
-    closeAtPartEnd: c.turns >= caps.partTurns || c.costMicros >= caps.aimMicros / 2,
+    closeAtPartEnd: caps.partTurns !== null && (c.turns >= caps.partTurns || c.costMicros >= caps.aimMicros / 2),
   };
 }
 
