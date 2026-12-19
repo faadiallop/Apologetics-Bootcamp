@@ -14,7 +14,7 @@ import { HEAR_MODEL, LONGEST_BYTES, SHORTEST_BYTES, hear } from "./listen";
 import type { SpeechModels } from "./listen";
 import { costMicros, hearCostMicros, streamCostMicros } from "./pricing";
 import type { Usage, UsageRole } from "./pricing";
-import { check, daysLeftInMonth, limitsFromEnv, nearing, siteDailyAllowance } from "./quota";
+import { check, daysLeftInMonth, limitsFromEnv, siteDailyAllowance } from "./quota";
 import type { Spend } from "./quota";
 import { IDLE_MS, SITTINGS_A_DAY, closesAfter, ensureSittings, idle, latestSitting, listened, plan, refusal, sittingsLeft, sittingsStarted, utcDay } from "./sittings";
 import type { Plan, Sitting } from "./sittings";
@@ -197,11 +197,6 @@ async function resetGroup(env: Env, user: User, group: string): Promise<Response
   return new Response(null, { status: 204 });
 }
 
-function allowanceLeft(limits: ReturnType<typeof limitsFromEnv>, spend: Spend): number {
-  const left = (used: number, of: number) => (of > 0 ? Math.max(0, 1 - used / of) : 1);
-  return Math.round(Math.min(left(spend.userDay, limits.userDaily), left(spend.userMonth, limits.userMonthly)) * 1000) / 1000;
-}
-
 const event = (body: unknown) => new TextEncoder().encode(`data: ${JSON.stringify(body)}\n\n`);
 
 type SessionRow = { grp: string; state: string; turns: number; updated_at: number };
@@ -221,7 +216,7 @@ async function sessionStands(env: Env, user: User, url: URL): Promise<Response> 
 }
 
 // What a turn writes of its sitting: the open one carried on, or a new one started, closing an idle one.
-type SittingTurn = { mode: string; open: Sitting | null; idleOne: Sitting | null; his: number; plan: Plan };
+type SittingTurn = { mode: string; open: Sitting | null; idleOne: Sitting | null; his: number; plan: Plan; left: { today: number; month: number } };
 
 function sittingWrites(
   env: Env,
@@ -298,8 +293,9 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
     if (latest && latest.closed_at !== null && body?.new_sitting !== true)
       return json({ error: SITTING_DONE, reason: "sitting-closed", session_id: body?.session_id }, 409);
     const goesOn = latest && latest.closed_at === null && !idle(latest, now.getTime()) ? latest : null;
+    const started = await sittingsStarted(env.DB, user.id, now);
     if (!goesOn) {
-      const refused = refusal(await sittingsStarted(env.DB, user.id, now), now, zone);
+      const refused = refusal(started, now, zone);
       if (refused) {
         console.warn(JSON.stringify({ event: "sittings used", user: user.id, reason: refused.reason }));
         return json({ ...refused, session_id: body?.session_id }, 429);
@@ -309,7 +305,8 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
     // A resume or an again turn carries none of his words, so it is not one of his turns.
     const his = resuming ? 0 : 1;
     const counts = { turns: (goesOn?.turns ?? 0) + his, costMicros: goesOn?.cost_micros ?? 0, listenMs: goesOn?.listen_ms ?? 0, inProgress };
-    sitting = { mode: session.mode ?? "training", open: goesOn, idleOne: latest && !goesOn && latest.closed_at === null ? latest : null, his, plan: plan(counts) };
+    sitting = { mode: session.mode ?? "training", open: goesOn, idleOne: latest && !goesOn && latest.closed_at === null ? latest : null, his, plan: plan(counts),
+      left: sittingsLeft(goesOn ? started : { today: started.today + 1, month: started.month + 1 }) };
   }
 
   const began = now.getTime();
@@ -354,7 +351,7 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
       result = await takeTurn(session, text, models, (words) => {
         if (firstWordMs === null && words.trim()) firstWordMs = Date.now() - began;
         void send({ say: words });
-      }, keep);
+      }, keep, sitting?.plan);
     } catch (error) {
       failure = error;
     }
@@ -419,7 +416,6 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
       if (failure instanceof Anthropic.APIError) return { status: 502, error: `The coach could not answer (${failure.status}).` };
       return { status: 500, error: "Something went wrong." };
     }
-    const after = { ...before, userDay: before.userDay + spent, userMonth: before.userMonth + spent };
     return {
       status: 200,
       session_id: id,
@@ -430,8 +426,7 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
       cost_usd: spent / 1_000_000,
       card_saved: Boolean(cardWrite),
       sitting_closed: closes,
-      allowance_left: user.owner ? null : allowanceLeft(limits, after),
-      warning: nearing(limits, before, after, user.owner),
+      sittings_left: sitting?.left ?? null,
     };
   })()
     .catch((error) => {
@@ -449,11 +444,22 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
   });
 }
 
+// Listening is billed by the minute, so it stops with the sitting.
+async function sittingClosed(env: Env, user: User, session: string): Promise<boolean> {
+  if (user.owner || !session) return false;
+  await ensureSittings(env.DB);
+  const latest = await latestSitting(env.DB, user.id, session);
+  return latest !== null && latest.closed_at !== null;
+}
+
 async function listen(request: Request, env: Env, user: User): Promise<Response> {
   if (await killed(env)) return json({ error: "Training is paused for now.", reason: "paused" }, 503);
   const now = new Date();
   const verdict = check(limitsFromEnv(env as Record<string, string | undefined>), await spendSoFar(env, user.id, now), daysLeftInMonth(now), user.owner);
   if (!verdict.ok) return json({ error: verdict.message, reason: verdict.reason }, 429);
+
+  const session = (request.headers.get("x-session") ?? "").slice(0, 64);
+  if (await sittingClosed(env, user, session)) return json({ error: SITTING_DONE, reason: "sitting-closed" }, 409);
 
   const pcm = new Uint8Array(await request.arrayBuffer());
   if (pcm.length > LONGEST_BYTES) return json({ error: "That was too long to hear in one piece." }, 413);
@@ -469,14 +475,10 @@ async function listen(request: Request, env: Env, user: User): Promise<Response>
     return json({ error: "The coach couldn't hear you just then.", reason: "unheard" }, 502);
   }
   const cost = hearCostMicros(heard.seconds);
-  const session = (request.headers.get("x-session") ?? "").slice(0, 64);
   await env.DB.prepare(
     "INSERT INTO usage (user_id, session_id, day, at, role, model, cost_micros) VALUES (?, ?, ?, ?, 'listen', ?, ?)",
   ).bind(user.id, session, day(now), now.getTime(), HEAR_MODEL, cost).run();
-  if (!user.owner && session) {
-    await ensureSittings(env.DB);
-    await listened(env.DB, user.id, session, heard.seconds * 1000, cost).run();
-  }
+  if (!user.owner && session) await listened(env.DB, user.id, session, heard.seconds * 1000, cost).run();
   console.log(JSON.stringify({
     event: "heard",
     user: user.id,
@@ -505,6 +507,8 @@ async function openStream(hello: Hello, request: Request, env: Env, ctx: Executi
   const now = new Date();
   const verdict = check(limitsFromEnv(env as Record<string, string | undefined>), await spendSoFar(env, user.id, now), daysLeftInMonth(now), user.owner);
   if (!verdict.ok) return { refused: { reason: verdict.reason, error: verdict.message } };
+  const session = hello.session_id.slice(0, 64);
+  if (await sittingClosed(env, user, session)) return { refused: { reason: "sitting-closed", error: SITTING_DONE } };
 
   const began = Date.now();
   let res: Response;
@@ -529,7 +533,6 @@ async function openStream(hello: Hello, request: Request, env: Env, ctx: Executi
   }
   upstream.accept();
   const connectMs = Date.now() - began;
-  const session = hello.session_id.slice(0, 64);
   return {
     upstream: upstream as unknown as Socket,
     spent: async ({ bytes, decidedMs }: Ending) => {
@@ -539,9 +542,7 @@ async function openStream(hello: Hello, request: Request, env: Env, ctx: Executi
         "INSERT INTO usage (user_id, session_id, day, at, role, model, cost_micros) VALUES (?, ?, ?, ?, 'listen', ?, ?)",
       ).bind(user.id, session, day(at), at.getTime(), STREAM_MODEL, cost);
       const seconds = bytes / (STREAM_RATE * 2);
-      const write = user.owner || !session
-        ? usage.run()
-        : ensureSittings(env.DB).then(() => env.DB.batch([usage, listened(env.DB, user.id, session, seconds * 1000, cost)]));
+      const write = user.owner || !session ? usage.run() : env.DB.batch([usage, listened(env.DB, user.id, session, seconds * 1000, cost)]);
       ctx.waitUntil(write);
       await write;
       console.log(JSON.stringify({

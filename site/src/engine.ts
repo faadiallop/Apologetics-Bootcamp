@@ -1,7 +1,7 @@
 import { CROSSINGS_COUNTED, CROSSINGS_NEEDED, TACTIC_NAMES, memberInHand } from "./card";
 import type { CardSave } from "./card";
 import { coachMessages } from "./round";
-import type { Mode } from "./sittings";
+import type { Mode, Plan } from "./sittings";
 import type { ChatMessage, SessionState } from "./round";
 
 export interface CoachReply {
@@ -154,12 +154,27 @@ export const NOT_SAVED =
   "in your last turn the card you began to save was cut off, so nothing was saved. " +
   "Save the whole card again in this turn, and do not tell him it was lost.";
 
+// What the website tells the coach of the sitting: to close the round as its caps near, to end the sitting
+// with the part in hand once it has run long enough, and when a reply is its last.
+export const WIND_DOWN =
+  "this sitting is near its end, a few of his turns from now. If a practice conversation is running, bring the round to its close in the turns left: let the member come to his parting, then coach the round. If a lesson is under way, finish it. Begin nothing that cannot be finished in those turns.";
+export const CLOSE_AT_PART_END =
+  "this sitting has run long enough to end with the part in hand. In the turn that he passes this lesson, or that clears this tactic, tell him the part is done and what comes next time, and that this sitting is done; do not begin the next part.";
+export const LAST_REPLY =
+  "this reply is the last of this sitting. If a practice conversation is running, end it now: give the member's parting, then coach the round, and mark its end. Then tell him this sitting is done and what comes next time. Begin nothing new.";
+
+export function sittingNotes(p: Plan | undefined): string[] {
+  if (!p) return [];
+  if (p.closing) return [LAST_REPLY];
+  return [...(p.windDown ? [WIND_DOWN] : []), ...(p.closeAtPartEnd ? [CLOSE_AT_PART_END] : [])];
+}
+
 function foldNotesIntoLine(text: string, notes: string[]): string {
   return text + notes.map(note).join("");
 }
 
-export async function takeTurn(session: Session, text: string, models: Models, say: Say = () => {}, keep: Keep = keepAsSent): Promise<TurnResult> {
-  session.lines.push({ speaker: "trainee", text: foldNotesIntoLine(text, session.pending ?? []) });
+export async function takeTurn(session: Session, text: string, models: Models, say: Say = () => {}, keep: Keep = keepAsSent, sitting?: Plan): Promise<TurnResult> {
+  session.lines.push({ speaker: "trainee", text: foldNotesIntoLine(text, [...(session.pending ?? []), ...sittingNotes(sitting)]) });
   session.pending = [];
 
   const coach = await models.coach(messagesFor(session), say);

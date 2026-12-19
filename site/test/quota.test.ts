@@ -89,8 +89,6 @@ describe("the live site's limits", () => {
     expect(live.userMonthly).toBeGreaterThanOrEqual(31 * session(0)));
   it("let five trainees each finish a session in one day", () =>
     expect(live.siteDaily).toBeGreaterThanOrEqual(trainees * session(0)));
-  it("let five trainees each use the month's allowance", () =>
-    expect(live.siteMonthly).toBeGreaterThanOrEqual(trainees * live.userMonthly));
   it("tighten the daily budget only once four fifths of the month's budget is spent", () =>
     expect(live.tightenAt).toBeGreaterThanOrEqual(0.8 * live.siteMonthly));
 });

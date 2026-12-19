@@ -420,3 +420,106 @@ describe("C6: a training sitting's caps, with a few turns to finish what is unde
     expect((await turn(env, { session_id: session })).status).toBe(409);
   });
 });
+
+describe("C10: the dollar limits stay underneath as a backstop", () => {
+  it("holds $2 a day and $30 a month for each person, and $4 and $105 for the site", () => {
+    expect(Number(LIVE_VARS.USER_DAILY_USD)).toBe(2);
+    expect(Number(LIVE_VARS.USER_MONTHLY_USD)).toBe(30);
+    expect(Number(LIVE_VARS.SITE_DAILY_USD)).toBe(4);
+    expect(Number(LIVE_VARS.SITE_MONTHLY_USD)).toBe(105);
+  });
+
+  it("refuses a person who has spent $2 today with the day's reason, though a sitting is left", async () => {
+    const { env } = await site();
+    await turn(env, { new_sitting: true }, CODE, { usd: 1.5 });
+    // Under $2, the day's dollars do not stop a sitting.
+    expect((await turn(env, { new_sitting: true }, CODE, { usd: 0.1 })).status).toBe(200);
+    const { env: env2 } = await site();
+    await turn(env2, { new_sitting: true }, CODE, { usd: 2.0 });
+    expect((await status(env2)).sittings_left?.today).toBe(1);
+    const refused = await turn(env2, { new_sitting: true });
+    expect(refused.status).toBe(429);
+    expect(refused.reason).toBe("user-day");
+  });
+});
+
+describe("C36: dollar warnings give way to sittings", () => {
+  it("gives no turn the four-fifths allowance warning, and tells the page the sittings left", async () => {
+    const { env } = await site();
+    const first = await turn(env, { new_sitting: true }, CODE, { usd: 1.5 });
+    // This turn takes the day past four fifths of its $2.
+    const crossing = await turn(env, { session_id: first.session_id }, CODE, { usd: 0.2 });
+    expect(crossing.status).toBe(200);
+    expect(crossing.warning ?? null).toBeNull();
+    expect(crossing.sittings_left).toEqual({ today: 1, month: 29 });
+    const second = await turn(env, { new_sitting: true });
+    expect(second.sittings_left).toEqual({ today: 0, month: 28 });
+  });
+});
+
+class FakeSocket {
+  binaryType = "blob";
+  sent: string[] = [];
+  private handlers: Record<string, ((e: { data?: unknown }) => void)[]> = {};
+  accept() {}
+  send(data: string) { this.sent.push(data); }
+  close() {}
+  addEventListener(type: string, handler: (e: { data?: unknown }) => void) { (this.handlers[type] ??= []).push(handler); }
+  fire(type: string, data?: unknown) { for (const h of this.handlers[type] ?? []) h({ data }); }
+}
+
+class WorkersResponse extends Response {
+  #switching: boolean;
+  constructor(body?: BodyInit | null, init?: ResponseInit) {
+    const switching = init?.status === 101;
+    super(body, switching ? { ...init, status: 200 } : init);
+    this.#switching = switching;
+  }
+  get status() { return this.#switching ? 101 : super.status; }
+}
+
+describe("C37: hearing stops with the sitting", () => {
+  async function closedSitting() {
+    const made = await site();
+    const session = await sittingOf(made.env, 19);
+    expect((await turn(made.env, { session_id: session }, CODE, { tools: [lessonPassed()] })).sitting_closed).toBe(true);
+    let heard = 0;
+    (made.env as unknown as { AI: { run: () => Promise<unknown> } }).AI = { run: async () => { heard++; return { webSocket: new FakeSocket(), text: "Hello." }; } };
+    return { ...made, session, heard: () => heard };
+  }
+
+  it("refuses the listening route for a session whose sitting has closed, recording nothing", async () => {
+    const { env, rows, session, heard } = await closedSitting();
+    const spent = usage(rows);
+    const res = await worker.fetch(
+      new Request(LOCAL + "/api/listen", {
+        method: "POST",
+        headers: { authorization: "Bearer " + CODE, "content-type": "application/octet-stream", "x-session": session },
+        body: new Uint8Array(32_000),
+      }),
+      env,
+      ctx,
+    );
+    expect(res.status).toBe(409);
+    expect(((await res.json()) as { reason: string }).reason).toBe("sitting-closed");
+    expect(heard()).toBe(0);
+    expect(usage(rows)).toBe(spent);
+  });
+
+  it("refuses the streamed listening route for that session, recording nothing", async () => {
+    const { env, rows, session, heard } = await closedSitting();
+    const spent = usage(rows);
+    let pair: { 0: FakeSocket; 1: FakeSocket } | undefined;
+    vi.stubGlobal("WebSocketPair", class { 0 = new FakeSocket(); 1 = new FakeSocket(); constructor() { pair = this; } });
+    vi.stubGlobal("Response", WorkersResponse);
+    (env as unknown as { HEARING: string }).HEARING = "flux";
+
+    const res = await worker.fetch(new Request(LOCAL + "/api/listen-stream", { headers: { upgrade: "websocket" } }), env, ctx);
+    expect(res.status).toBe(101);
+    pair![1].fire("message", JSON.stringify({ token: CODE, session_id: session }));
+    await vi.waitFor(() => expect(pair![1].sent).toHaveLength(1));
+    expect(JSON.parse(pair![1].sent[0])).toMatchObject({ type: "refused", reason: "sitting-closed" });
+    expect(heard()).toBe(0);
+    expect(usage(rows)).toBe(spent);
+  });
+});
