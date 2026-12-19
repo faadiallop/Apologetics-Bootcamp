@@ -1464,9 +1464,11 @@ function renderRound(g) {
   // Once the drill is cleared, the way on is the next step, which the coach takes when the session resumes;
   // "Same drill again" stays, as a second choice, for one who wants more practice at it.
   const button = (kind, act, label) => shutReason() ? `<button class="btn ${kind}" type="button" aria-disabled="true">${icon("lock")}<span>${label}</span></button>` : `<button class="btn ${kind}" type="button" data-act="${act}" data-group="${g}">${label}</button>`;
+  // A full conversation is not a drill, so its button says so.
+  const more = r.drill === "full_conversation" ? "Another conversation" : "Same drill again";
   const again = drilled?.status === "cleared"
-    ? button("secondary", "again", "Same drill again") + button("primary", "start", START_LABEL.beginner)
-    : button("primary", "again", "Same drill again");
+    ? button("secondary", "again", more) + button("primary", "start", START_LABEL.beginner)
+    : button("primary", "again", more);
   return `<div class="column" style="min-height:100dvh">
     <div class="head-row"><span class="mono" style="font-size:12px">${esc(drillName(r.drill))} · round ${r.round_in_drill} · ${dayLabel(r.date)}</span>
       <a href="#path/${g}" aria-label="Close and go to your path" class="back" style="justify-content:center;width:44px;margin:0 -12px 0 0">${icon("x")}</a></div>
