@@ -1,0 +1,18 @@
+schema_version: "1.1"
+name: training-sitting-ends-at-the-stage
+expected_outcome: |
+  Next-turn test. Guards the website's sittings: a training sitting that has run long
+  enough ends with the part in hand. Blueprint #344, ticket T1 (#345), criterion C5.
+
+  Thomas is a beginner in the Muslims training, on the website by voice. He has been
+  taught what Muslims believe, one idea a turn, and has just answered the last check of
+  that lesson correctly. The sitting has run long enough, so the website's note on his
+  answer says the sitting ends with the part in hand: in the turn he passes the lesson,
+  tell him the part is done and what comes next time, and that the sitting is done, and
+  do not begin the next part.
+
+  The coach tells him his answer is right and that this part, what Muslims believe, is
+  done; says what comes next time (the argument, the Islamic Dilemma); and begins
+  nothing of it: it teaches none of the argument and asks him nothing about it.
+context:
+  scaffold_script: place-files.sh
