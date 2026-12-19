@@ -496,7 +496,7 @@ function render() {
       + demo([["live", "Back to the conversation"]]);
   } else if (s === "coaching") {
     $("app").innerHTML = live("coaching", "Coach", `${MEMBER} has gone. Here's what to take with you.`,
-      `<div class="surface card-pad stack" style="text-align:left;max-width:340px"><p><b>What worked:</b> you asked what he meant by "changed" before answering.</p><p><b>One thing to try:</b> ask for his reasons before giving yours.</p><p><b>Better words:</b> "How did you come to that conclusion?"</p><p class="caption" style="color:var(--muted)">No score. Nothing saved to your training.</p></div>`, "Home")
+      `<div class="surface card-pad stack" style="text-align:left;max-width:350px;font-size:14px;max-height:52vh;overflow:auto"><p><b>What worked:</b> when he said the Bible was changed, you asked, "Changed when?" That made him pick a time.</p><p><b>The point you left open:</b> he said the Qur'an means only the Gospel given to Jesus. What Christians answer: the Qur'an told Christians of Muhammad's day to judge by the Gospel they had then (Qur'an 5:47).</p><p><b>Try saying:</b> "Which Gospel did the Christians of Muhammad's day have?"</p><p><b>Next time:</b> try "Was Jesus crucified?" with a calmer, more scholarly member.</p><p class="caption" style="color:var(--muted)">No score. Nothing saved to your training.</p></div>`, "Home")
       + demo([["home", "Back home"]]);
   } else if (s === "training") {
     $("app").innerHTML = `${head()}<div class="ink-card stack"><p class="eyebrow">Training · ${esc(NAME[state.group])}</p><p>The training sitting opens here, as it does today.</p><button class="btn inverse wide" type="button" data-screen="home">Back home</button></div>`;
