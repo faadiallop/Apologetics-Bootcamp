@@ -124,7 +124,7 @@ async function run() {
     const status = body.status ?? res.status();
     log(`Turn ${turns.length + 1}: ${status}`);
     turns.push({ status, sent, reply: body.reply ?? "", error: body.error ?? "", reason: body.reason ?? "" });
-    report.transcript.push({ speaker: "trainee", text: sent });
+    if (sent) report.transcript.push({ speaker: "trainee", text: sent });
     if (status === 200)
       report.transcript.push({ speaker: "site", text: body.reply ?? "", ...(body.round ? { round: body.round } : {}), ...(body.in_round ? { in_round: true } : {}) });
     else { failedTurn = `${status}: ${body.error ?? ""}`; report.transcript.push({ speaker: "site (refused)", text: body.error ?? "" }); }
@@ -148,18 +148,29 @@ async function run() {
   await page.goto(BASE + "/");
   await page.locator("#token").fill(code);
   await page.locator("#signin button").click();
+  const side = page.locator(`#welcome [data-side="${round.practiceTopic ? "practice" : "train"}"]`);
+  await side.waitFor({ timeout: 15_000 }).catch(() => {});
+  if (await side.isVisible()) await side.click();
   const groups = page.locator("#choose:not(.gone) #groups");
   await groups.waitFor({ timeout: 15_000 }).catch(() => {});
   check("The invite code signs in and the groups are shown", await groups.isVisible());
   if (!(await groups.isVisible())) return;
 
-  log(`Training on ${round.group}`);
-  await page.locator(`#groups [data-group="${round.group}"]`).click();
-  await page.locator("#start").click();
+  if (round.practiceTopic) {
+    log(`Practice on ${round.group}: ${round.practiceTopic}`);
+    await page.locator(`#groups [data-group="${round.group}"]`).click();
+    await page.locator(`#groups input[name="topic"][value="${round.practiceTopic}"]`).check();
+    await page.locator("#start-practice").click();
+  } else {
+    log(`Training on ${round.group}`);
+    await page.locator(`#groups [data-group="${round.group}"]`).click();
+    await page.locator("#start").click();
+  }
 
   let last = -1, since = Date.now();
   await waitFor(async () => {
     if (done || failedTurn) return true;
+    if (round.practiceTopic && (await page.locator("#coaching").isVisible())) { done = true; return true; }
     if (!(await page.locator("#choose").getAttribute("class"))?.includes("gone")) return true;
     if (turns.length !== last) { last = turns.length; since = Date.now(); }
     if (Date.now() - since > TURN_TIMEOUT_MS) throw new Error(`No turn finished within ${TURN_TIMEOUT_MS / 1000} seconds.`);
@@ -168,10 +179,11 @@ async function run() {
 
   const stoppedBySite = !(await page.locator("#choose").getAttribute("class"))?.includes("gone") && !done;
   const why = stoppedBySite ? (await page.locator("#why-title").textContent().catch(() => "")) : "";
-  if (done && !failedTurn) {
+  if (done && !failedTurn && !round.practiceTopic) {
     await page.locator("#end").click().catch(() => {});
   }
-  await page.locator("#choose:not(.gone), #page h1:text-matches('^(A pass|Not a pass yet)$')").first().waitFor({ timeout: 20_000 }).catch(() => {});
+  if (!round.practiceTopic)
+    await page.locator("#choose:not(.gone), #page h1:text-matches('^(A pass|Not a pass yet)$')").first().waitFor({ timeout: 20_000 }).catch(() => {});
   const roundShown = await page.locator("#page h1").filter({ hasText: /^(A pass|Not a pass yet)$/ }).isVisible().catch(() => false);
   const endedTitle = roundShown ? "the round's scores" : ((await page.locator("#why-title").textContent().catch(() => "")) ?? "");
 
@@ -179,7 +191,11 @@ async function run() {
     failedTurn ?? (stoppedBySite ? `The site stopped the training: ${why}` : `${turns.length} turns`));
   check("The trainee could finish the round", done && !stoppedBySite,
     stoppedBySite ? `Stopped by the site: ${why}` : `${traineeTurns} trainee turns of at most ${MAX_TURNS}`);
-  check("Ending the training shows the right reason", !done || endedTitle.includes("You ended the training") || roundShown, endedTitle);
+  if (round.practiceTopic) {
+    const items = await page.locator("#coaching .coaching-item").count();
+    const start = (await page.locator("#coaching .btn.primary").allTextContents()).join(" | ");
+    check("The coaching screen shows its three items and Start this practice", items === 3 && start.includes("Start this practice"), `${items} items; primary: ${start || "none"}`);
+  } else check("Ending the training shows the right reason", !done || endedTitle.includes("You ended the training") || roundShown, endedTitle);
   const heard = withoutSentenceMarks(spoken.join(" "));
   check("Every reply was spoken", turns.filter((t) => t.reply.trim()).every((t) => heard.includes(withoutSentenceMarks(t.reply).slice(0, 40))),
     `${spoken.length} pieces spoken`);
@@ -200,6 +216,13 @@ async function run() {
     saved ? `${saved.turns} turns saved, ${answered} answered` : "no session found");
 
   if (round.practice) for (const c of practiceChecks(logged, Boolean(saved?.card))) check(c.name, c.pass, c.detail);
+  if (round.practiceTopic) {
+    const ended = logged.find((t) => t.round === "ended: practice");
+    check("The coach marked the practice conversation's end", Boolean(ended), ended ? "" : `turns: ${logged.map((t) => t.round ?? "-").join(", ")}`);
+    const cards = await api("GET", "/api/cards", code);
+    check("Practice saved nothing to the card", !saved?.card && cards.ok && cards.body?.groups?.[round.group] === null,
+      saved?.card ? "the session has a card" : `the group on the cards endpoint: ${JSON.stringify(cards.body?.groups?.[round.group] ?? null)}`);
+  }
 
   const kept = saved ? await api("GET", `/api/admin/session?id=${encodeURIComponent(saved.id)}`, owner) : null;
   if (Array.isArray(kept?.body?.lines)) report.lines = kept.body.lines;

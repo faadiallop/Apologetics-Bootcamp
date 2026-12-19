@@ -19,12 +19,13 @@ export function parseRound(text) {
   const card = quoted(section("His card"));
   const cap = Number(text.match(/\*\*Cap:\*\*\s*\$?([\d.]+)/)?.[1] ?? NaN);
   const practice = /\*\*Reaches a practice conversation:\*\*\s*yes/i.test(text);
+  const practiceTopic = text.match(/\*\*Practice topic:\*\*\s*`([^`]+)`/)?.[1] ?? "";
   const statements = numbered(section("What the grader checks"));
   const questions = numbered(section("What the trainee is asked afterwards"));
   const name = trainee.match(/^You are ([A-Z][a-z]+)\b/)?.[1] ?? "";
   return {
     group, turns, trainee, statements, questions, name, tester: statements.length === 0,
-    card, cap: Number.isFinite(cap) ? cap : null, practice,
+    card, cap: Number.isFinite(cap) ? cap : null, practice, practiceTopic,
   };
 }
 

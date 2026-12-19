@@ -120,14 +120,34 @@
   #notice[open] .chev { transform: rotate(90deg); }
   #notice p { padding: 0 14px 14px 44px; font-size: 14px; color: var(--muted); }
 
-  #choose .home { display: flex; flex-direction: column; gap: 16px; padding: var(--pad-top) var(--pad) var(--pad-bottom); height: 100vh; height: 100dvh; max-width: 640px; margin: 0 auto; }
-  #choose .main-col { flex: none; display: flex; flex-direction: column; gap: 16px; }
-  #choose .groups-col { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 16px; }
-  #choose .side-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
-  #groups-close, #groups-open, #allow-desk { display: none; }
-  #choose .groups-area { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px; }
-  #groups { list-style: none; margin: 0 -4px; padding: 0 4px 16px; flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
-    display: flex; flex-direction: column; gap: 10px; -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 16px), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 16px), transparent); }
+  #choose .home { display: flex; flex-direction: column; gap: 16px; width: 100%; max-width: 640px; margin: 0 auto;
+    padding: var(--pad-top) var(--pad) calc(var(--pad-bottom) + 72px); }
+  #choose-title { font: 700 20px/1.2 var(--sans); }
+  #groups { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+  .welcome { min-height: 100vh; min-height: 100dvh; justify-content: center; gap: 20px; }
+  .welcome .lead { font-size: 17px; }
+  .choices { display: grid; grid-template-columns: 1fr; grid-auto-rows: 1fr; gap: 12px; }
+  .choice { display: flex; align-items: center; gap: 14px; width: 100%; height: 100%; min-height: 96px; padding: 16px; border-radius: 16px;
+    background: var(--s1); border: 1px solid var(--s1-edge); color: var(--ink); text-align: left; font: inherit; cursor: pointer; }
+  .choice:hover { background: rgba(255,255,255,.88); }
+  .choice:active { transform: scale(.98); }
+  .choice-sign { width: 44px; height: 44px; border-radius: 50%; background: var(--ink); color: #fff; display: flex; align-items: center; justify-content: center; flex: none; }
+  .choice-text { display: flex; flex-direction: column; gap: 4px; flex: 1; }
+  .choice-text b { font: 700 18px/1.25 var(--sans); }
+  .choice-text span { font-size: 14px; color: var(--muted); }
+  .practice-group .group { width: 100%; border: 0; background: transparent; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+  .practice-group .group[aria-expanded="true"] .icon { transform: rotate(90deg); }
+  .picks { border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; }
+  .picks legend { padding: 0 0 4px; }
+  .pick { display: flex; align-items: center; gap: 12px; min-height: 48px; font-size: 15px; cursor: pointer; }
+  .pick + .pick { border-top: 1px solid var(--line); }
+  .pick input { width: 20px; height: 20px; margin: 0; accent-color: var(--ink); flex: none; }
+  #bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 4; width: 100%; max-width: 640px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr;
+    background: #fff; border-top: 1px solid var(--line); padding: 6px 0 max(6px, env(safe-area-inset-bottom)); }
+  #bar button { border: 0; background: none; display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 52px;
+    font: 500 13px/1.2 var(--sans); color: var(--muted); cursor: pointer; }
+  #bar button[aria-current="page"] { font-weight: 700; color: var(--accent-text); }
+  #bar .mark { width: 24px; height: 3px; border-radius: 2px; background: var(--accent); }
   .group { display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 16px; background: var(--s1); border: 1px solid var(--s1-edge); color: var(--ink); text-decoration: none; }
   .group:hover { text-decoration: none; background: rgba(255,255,255,.85); }
   .group.compact { flex-direction: row; align-items: center; justify-content: space-between; min-height: 56px; padding: 0 14px; }
@@ -137,8 +157,6 @@
   .group .name { font: 600 17px/1.25 var(--sans); }
   .group .sub { font-size: 13px; color: var(--muted); }
   .group .state { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); white-space: nowrap; }
-  .bottom { flex: none; display: flex; flex-direction: column; gap: 12px; }
-  .detail { display: none; }
 
   .head-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
   .path { display: flex; flex-direction: column; list-style: none; margin: 0; padding: 0; }
@@ -260,6 +278,24 @@
   #live-head { font: 600 28px/1.2 var(--sans); letter-spacing: -.01em; transition: opacity .24s; }
   @media (min-width: 1024px) { #live-head { font-size: 34px; } }
   #live-sub { font-size: 15px; }
+  #coaching { flex: 1; display: flex; flex-direction: column; gap: 24px; padding: 8px 0 24px; overflow-y: auto; width: 100%; max-width: 640px; align-self: center; }
+  #coaching h2 { font: 700 28px/1.2 var(--sans); margin: 4px 0 0; }
+  .coaching-voice { display: flex; align-items: center; gap: 14px; }
+  .coaching-orb { width: 52px; height: 52px; border-radius: 50%; background: #fff; display: flex; gap: 3px; align-items: center; justify-content: center; flex: none; }
+  .coaching-orb i { display: block; width: 3px; height: 22px; border-radius: 2px; background: var(--accent); transform: scaleY(.3); }
+  #coaching.speaking .coaching-orb i { animation: say 1s ease-in-out infinite alternate; }
+  #coaching .coaching-orb i:nth-child(2n) { animation-delay: .3s; }
+  @keyframes say { from { transform: scaleY(.3); } to { transform: scaleY(1); } }
+  @media (prefers-reduced-motion: reduce) { #coaching.speaking .coaching-orb i { animation: none; transform: scaleY(.6); } }
+  #coaching-status b { display: block; font: 600 16px/1.3 var(--sans); }
+  #coaching-status small { font-size: 13px; opacity: .85; }
+  #coaching-voice { margin-left: auto; min-height: 44px; padding: 0 16px; border-radius: 22px; border: 0; background: #fff; color: var(--ink); font: 600 14px/1 var(--sans); display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+  .coaching-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 16px; }
+  .coaching-list .coaching-item { display: flex; flex-direction: column; gap: 4px; }
+  .coaching-list span { font: 600 13px/1.2 var(--sans); color: var(--muted); }
+  .coaching-list q { font: 600 19px/1.35 var(--sans); }
+  #coaching-next { margin: 0; font: 600 17px/1.35 var(--sans); }
+  #coaching-next small { display: block; font: 400 14px/1.4 var(--sans); color: var(--muted); margin-top: 2px; }
   .chips { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
   .chips span { height: 32px; padding: 0 12px; border-radius: 16px; display: inline-flex; align-items: center; font: 500 13px/1 var(--sans); background: rgba(255,255,255,.55); }
   .chips span.on { background: var(--ink); color: #fff; font-weight: 600; }
@@ -299,48 +335,9 @@
     #panel .live-bar { width: calc(100% - 2 * var(--pad)); }
   }
 
-  @media (min-width: 1024px) and (max-width: 1279px) { #choose .groups-col { width: 264px; } }
-
   @media (min-width: 1024px) {
     .topbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 16px 32px; border-bottom: 1px solid rgba(255,255,255,.45); }
-    #choose .home { height: auto; min-height: calc(100vh - 77px); max-width: none; flex-direction: row; align-items: stretch; gap: 0; padding: 0; }
-    #choose .main-col { flex: 1; min-width: 0; gap: 20px; padding: 28px 32px 40px; }
-    #choose .main-col > * { width: 100%; max-width: 1000px; margin: 0 auto; }
-    #choose .main-col > .home-head { position: absolute; }
-    #choose .groups-col { width: 300px; flex: none; gap: 0; background: rgba(255,255,255,.88); border-left: 1px solid rgba(255,255,255,.95); }
-    #choose .groups-area { position: sticky; top: 0; max-height: 100vh; gap: 6px; padding: 14px 12px 18px; }
-    #choose .side-head { padding: 0 0 0 10px; }
-    #choose .side-head h2 { font: 500 12px/1.3 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
-    #choose.side-closed .groups-col { display: none; }
-    #groups-close { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: transparent; color: var(--muted); cursor: pointer; }
-    #groups-close:hover { background: var(--inset); color: var(--ink); }
-    .topbar-end { display: flex; align-items: center; gap: 16px; }
-    #allow-desk { display: inline; }
-    #groups-open:not([hidden]) { display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 16px; border: 0; border-radius: 22px; background: var(--s2); font: 600 14px/1 var(--sans); cursor: pointer; }
-    #groups-open .name { padding: 4px 10px; border-radius: 999px; background: rgba(31,95,209,.12); color: var(--accent-text); font-size: 13px; }
-    #groups { gap: 2px; margin: 0; padding: 0; -webkit-mask-image: none; mask-image: none; }
-    #groups .group { gap: 4px; padding: 10px 12px 10px 11px; border-radius: 10px; background: transparent; border: 0; border-left: 3px solid transparent; }
-    #groups .group.compact { min-height: 48px; padding: 0 12px 0 11px; }
-    #groups .group:hover { background: var(--inset); }
-    #groups .group:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-    #groups .group[aria-current="true"] { background: rgba(31,95,209,.10); border-left-color: var(--ink); box-shadow: none; }
-    #groups .group .name { font-size: 15px; }
-    #groups .group .stages { display: none; }
-    #choose .bottom { display: none; }
-    #choose .home-head { width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-    .detail { display: flex; flex: 1; min-width: 0; flex-direction: column; gap: 20px; }
-    .detail .stage-strip { display: flex; gap: 12px; padding: 20px 22px; border-radius: 18px; background: rgba(255,255,255,.78); }
-    .detail .stage-strip div { flex: 1; display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
-    .detail .stage-strip b { font-size: 15px; }
-    .detail .cols { display: flex; gap: 20px; align-items: flex-start; flex-wrap: wrap; }
-    .detail .cols > :first-child { flex: 999 1 420px; min-width: 0; }
-    .detail .cols > :last-child { flex: 1 1 280px; display: flex; flex-direction: column; gap: 16px; }
-    table.board { width: 100%; border-collapse: collapse; font-size: 14px; }
-    table.board th { text-align: left; font: 500 12px/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; padding: 0 16px 8px; }
-    table.board td { padding: 12px 16px; border-top: 1px solid var(--line); }
-    table.board tr.hard td { background: rgba(255,244,232,.85); }
     .column.wide { max-width: 1320px; }
-    .detail .reset-link { align-self: flex-start; }
     .confirm .column { max-width: 440px; justify-content: center; gap: 20px; }
     .confirm form { flex: none; gap: 20px; }
     .confirm h1 { font-size: 30px; line-height: 1.1; }
@@ -408,25 +405,28 @@
 </main>
 
 <div id="choose" class="view gone" hidden>
-  <header class="topbar"><span class="eyebrow">Apologetics Boot Camp</span><span class="topbar-end"><span id="allow-desk" class="mono"></span><button id="groups-open" class="pill-btn" type="button" aria-controls="groups-side" aria-expanded="true" hidden><svg class="icon s16"><use href="#i-panel"/></svg><span>Groups</span><span id="groups-open-name" class="name"></span></button></span></header>
-  <div class="home">
-    <div class="main-col">
-      <div class="home-head">
-        <p id="today" class="mono"></p>
-        <p id="allow" class="mono" hidden></p>
-        <h1 style="margin-top:4px">Boot camp</h1>
-      </div>
-      <div id="why" class="banner" hidden></div>
-      <div id="detail" class="detail"></div>
+  <section id="welcome" class="column welcome" hidden aria-labelledby="welcome-title">
+    <p class="eyebrow">Apologetics Boot Camp</p>
+    <h1 id="welcome-title" class="display" tabindex="-1">Welcome</h1>
+    <p class="lead">Get ready to talk about Christ with people who believe differently. How would you like to start?</p>
+    <div class="choices" role="group" aria-label="How to start">
+      <button type="button" class="choice" data-act="choose" data-side="train"><span class="choice-sign" aria-hidden="true"><svg class="icon s22"><use href="#i-chart"/></svg></span><span class="choice-text"><b>Learn the method</b><span>Step-by-step lessons from the coach, then practice.</span></span><svg class="icon s18" aria-hidden="true"><use href="#i-next"/></svg></button>
+      <button type="button" class="choice" data-act="choose" data-side="practice"><span class="choice-sign" aria-hidden="true"><svg class="icon s22"><use href="#i-mic"/></svg></span><span class="choice-text"><b>Just practice</b><span>Conversations with a member, then quick coaching.</span></span><svg class="icon s18" aria-hidden="true"><use href="#i-next"/></svg></button>
     </div>
-    <nav id="groups-side" class="groups-col" aria-labelledby="choose-title">
-      <div class="groups-area">
-        <div class="side-head"><h2 id="choose-title">Choose a group to start</h2><button id="groups-close" class="round-x" type="button" aria-label="Close groups" aria-controls="groups-side" aria-expanded="true"><svg class="icon s18"><use href="#i-x"/></svg></button></div>
-        <ul id="groups" aria-labelledby="choose-title"></ul>
-      </div>
-      <div id="bottom" class="bottom"></div>
-    </nav>
+    <p class="caption muted">You get two sittings a day to use any way you like: two stretches of training, two practice conversations, or one of each. Switch any time from the bar at the bottom.</p>
+  </section>
+  <div class="home">
+    <div class="home-head">
+      <p id="today" class="mono"></p>
+      <p id="allow" class="mono" hidden></p>
+      <h1 style="margin-top:4px">Boot camp</h1>
+    </div>
+    <div id="why" class="banner" hidden></div>
+    <h2 id="choose-title" tabindex="-1">Choose a group to train</h2>
+    <div id="bottom"></div>
+    <ul id="groups" aria-labelledby="choose-title"></ul>
   </div>
+  <nav id="bar" aria-label="Sections"></nav>
 </div>
 
 <main id="page" class="view" hidden></main>
@@ -453,7 +453,27 @@
         <div id="chips" class="chips" aria-hidden="true" hidden><span id="chip-member"></span><span id="chip-coach">Coach</span></div>
         <button id="back-to-member" class="btn secondary" type="button" hidden></button>
         <p id="low" class="chip low" hidden></p>
+        <div id="sitting-done" hidden><button id="sitting-home" class="btn primary wide" type="button">Back to home</button></div>
       </div>
+      <section id="coaching" hidden aria-labelledby="coaching-title">
+        <button id="coaching-home" class="link" type="button" style="align-self:flex-start"><svg class="icon s16" aria-hidden="true"><use href="#i-back"/></svg>Home</button>
+        <h2 id="coaching-title" tabindex="-1">Coaching</h2>
+        <div class="ink-card coaching-voice">
+          <div class="coaching-orb" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+          <div id="coaching-status" role="status"><b></b><small></small></div>
+          <button id="coaching-voice" type="button"></button>
+        </div>
+        <ul class="coaching-list">
+          <li class="coaching-item"><span>What worked</span><q id="coaching-worked"></q></li>
+          <li class="coaching-item"><span>Try saying</span><q id="coaching-try"></q></li>
+        </ul>
+        <section class="surface card-pad coaching-item" aria-labelledby="coaching-next-label">
+          <span id="coaching-next-label" class="eyebrow">Next practice</span>
+          <p id="coaching-next"></p>
+          <div id="coaching-start"></div>
+        </section>
+        <button id="coaching-training" class="link" type="button" style="align-self:center">See the training</button>
+      </section>
       <div class="controls">
         <div class="control">
           <button id="mute" class="round-btn" type="button" aria-label="Mute"><svg class="icon s22"><use href="#i-mic"/></svg></button>
@@ -1017,6 +1037,8 @@ const ui = {
   why: null,
   filter: "all",
   micHelp: false,
+  open: "",
+  topic: "any",
   special: null,
   typed: "",
   asked: false,
@@ -1039,12 +1061,6 @@ function continueGroup() {
   const kept = Object.entries(keptSessions()).filter(([g, s]) => NAME[g] && s && s.at).sort((a, b) => b[1].at - a[1].at);
   return kept[0]?.[0] || activeGroup();
 }
-function selectedGroup() {
-  const kept = store.getItem("selected-group");
-  return NAME[kept] ? kept : activeGroup() || GROUPS[0][0];
-}
-const selectGroup = (g) => store.setItem("selected-group", g);
-
 async function loadCards(quiet = false) {
   const res = await fetch("/api/cards", { headers: auth() }).catch(() => null);
   if (res && res.status === 401) return askForToken(REVOKED);
@@ -1064,19 +1080,27 @@ async function loadStatus() {
   render();
 }
 
+// What is left of his dollar limits, which stay under his sittings as a backstop.
 function allowance() {
   const d = ui.status;
   if (!d || d.allowance === false || !d.spent_usd || !d.limits_usd) return null;
   const left = (used, of) => (of > 0 ? Math.max(0, 1 - used / of) : 1);
-  const day = left(d.spent_usd.you_today, d.limits_usd.you_today), month = left(d.spent_usd.you_month, d.limits_usd.you_month);
-  return { fraction: Math.min(day, month), label: month < day ? "This month's allowance" : "Today's allowance", day, month };
+  return { day: left(d.spent_usd.you_today, d.limits_usd.you_today), month: left(d.spent_usd.you_month, d.limits_usd.you_month) };
 }
-const allowText = (a) => `${a.label} · ${a.fraction <= 0 ? "used up" : Math.round(a.fraction * 100) + "% left"}`;
+// His sittings left today: the day's, or the month's when it has fewer. The owner has none.
+function sittingsText() {
+  const d = ui.status;
+  if (!d || !d.sittings_left) return "";
+  return `${Math.min(d.sittings_left.today, d.sittings_left.month)} of ${d.sittings_a_day ?? 2} sittings left today`;
+}
 
 function shutByStatus() {
   const d = ui.status;
   if (!d) return null;
   if (d.paused) return "paused";
+  const left = d.sittings_left;
+  if (left && left.month <= 0) return "sittings-month";
+  if (left && left.today <= 0) return "sittings-day";
   const a = allowance();
   if (!a) return null;
   if (d.spent_usd.site_month >= d.limits_usd.site_month) return "site-month";
@@ -1091,12 +1115,15 @@ const nextDay = () => { const n = new Date(); return new Date(Date.UTC(n.getUTCF
 const nextMonth = () => { const n = new Date(); return new Date(Date.UTC(n.getUTCFullYear(), n.getUTCMonth() + 1, 1)); };
 const at = (d) => d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
 const on = (d) => d.toLocaleDateString([], { month: "long", day: "numeric" }) + " at " + at(d);
-const goOn = () => (desktop.matches ? "press Start voice session" : "tap Continue by voice");
+const goOn = () => (desktop.matches ? "press Continue training" : "tap Continue training");
 const CARRY_ON = "you'll carry on where you left off";
 const OPEN = "Your progress is open meanwhile.";
 const STOPS = {
   "user-day": () => ["Today's allowance is used up", `It renews at ${at(nextDay())}, and then ${CARRY_ON}. ${OPEN}`, true],
   "user-month": () => ["This month's allowance is used up", `It renews on ${on(nextMonth())}, and then ${CARRY_ON}. ${OPEN}`, true],
+  "sittings-day": () => ["Today's two sittings are used", `Training and practice open again at ${at(nextDay())}. ${OPEN}`, true],
+  "sittings-month": () => ["This month's sittings are used", `Training and practice open again on ${on(nextMonth())}. ${OPEN}`, true],
+  "sitting-closed": () => ["This sitting is done", `${goOn().replace(/^./, (c) => c.toUpperCase())} to start the next, and ${CARRY_ON}.`, false],
   "site-day": () => ["Training is closed for today", `The site has used today's budget. It opens again at ${at(nextDay())}. ${OPEN}`, true],
   "site-month": () => ["Training is closed for this month", `The site has used this month's budget. It opens again on ${on(nextMonth())}. ${OPEN}`, true],
   paused: () => ["Training is paused", `The site's owner has paused training for everyone. Try again later. ${OPEN}`, true],
@@ -1253,9 +1280,8 @@ function nextCard(g) {
 
 function groupItem(g) {
   const i = info(g), f = i?.fields;
-  const current = desktop.matches && g === selectedGroup() ? ' aria-current="true"' : "";
   const chev = icon("next", "s16");
-  const a = (cls, inner) => `<li><a class="group ${cls}" href="#path/${g}" data-group="${g}"${current}>${inner}</a></li>`;
+  const a = (cls, inner) => `<li><a class="group ${cls}" href="#path/${g}" data-group="${g}">${inner}</a></li>`;
   if (!cardsLoaded()) return a("compact", `<span class="name">${NAME[g]}</span><span class="state">${DASH}</span>`);
   if (!i || !i.saved_at) return a("compact", `<span class="name">${NAME[g]}</span><span class="state">Not started${chev}</span>`);
   const active = g === activeGroup();
@@ -1284,96 +1310,69 @@ function renderBanner() {
   el.innerHTML = `${sign}<div><b id="why-title">${esc(why.title)}</b><span id="why-text">${esc(why.text)}</span></div>`;
 }
 
-function renderHome() {
-  $("today").textContent = new Date().toLocaleDateString([], { weekday: "long", day: "numeric", month: "long" });
-  const a = allowance();
-  $("allow").hidden = !a;
-  $("allow").textContent = a ? allowText(a) : "";
-  $("allow-desk").textContent = a ? allowText(a) : "";
-  renderBanner();
-  const failed = ui.cardsFailed
-    ? `<li><div class="banner">${icon("info")}<div><b>Couldn't load your progress. Training still works.</b><button class="link retry" type="button" data-act="retry-cards">Try again</button></div></div></li>`
-    : "";
-  $("groups").innerHTML = failed + GROUPS.map(([g]) => groupItem(g)).join("");
-  $("choose-title").textContent = desktop.matches ? "Your groups" : "Choose a group to start";
-  showSide(store.getItem("groups-closed") !== "1");
+const SIDES = [["train", "Training", "chart"], ["practice", "Practice", "mic"]];
+// The side of home last used on this device: training or practice.
+function homeSide() {
+  const kept = store.getItem("home-side");
+  return SIDES.some(([id]) => id === kept) ? kept : null;
+}
+function setSide(side) {
+  store.setItem("home-side", side);
+  ui.open = "";
+  ui.topic = "any";
+}
+
+function nextUp() {
   const shut = shutReason();
   const g = continueGroup();
-  const firstVisit = cardsLoaded() && !GROUPS.some(([id]) => info(id)?.saved_at) && !g;
-  let bottom;
-  if (shut) bottom = `<div class="ink-card" style="display:flex;flex-direction:column;gap:10px"><p class="small">Voice training is closed for now. You can still look at your progress.</p>
-      <button class="btn wide" type="button" aria-disabled="true">${icon("lock")}<span>Continue by voice · ${esc(opensWhen(shut))}</span></button></div>`;
-  else if (firstVisit || !g) bottom = `<div class="ink-card"><p class="small">Welcome. Pick the group you most want to reach. The coach teaches you first, then you practise by voice.</p></div>`;
-  else {
-    const next = fieldsOf(g)?.next || "Carry on where you left off.";
-    bottom = `<div class="ink-card" style="display:flex;flex-direction:column;gap:10px"><p class="small"><span class="eyebrow" style="display:block;margin-bottom:2px">Next up · ${esc(NAME[g])}</span>${esc(next)}</p>
-      <button class="btn inverse wide" type="button" data-act="continue">${icon("mic", "s18")}<span>Continue by voice</span></button></div>`;
-  }
-  $("bottom").innerHTML = bottom;
-  $("detail").innerHTML = desktop.matches ? renderDetail(selectedGroup()) : "";
+  if (shut) return `<div class="ink-card" style="display:flex;flex-direction:column;gap:10px"><p class="small">Voice training is closed for now. You can still look at your progress.</p>
+      <button class="btn wide" type="button" aria-disabled="true">${icon("lock")}<span>Continue training · ${esc(opensWhen(shut))}</span></button></div>`;
+  if (!g) return `<div class="ink-card"><p class="small">Pick the group you most want to reach. The coach teaches you first, then you practice by voice.</p></div>`;
+  const next = fieldsOf(g)?.next || "Carry on where you left off.";
+  return `<div class="ink-card" style="display:flex;flex-direction:column;gap:10px"><p class="small"><span class="eyebrow" style="display:block;margin-bottom:2px">Next up · ${esc(NAME[g])}</span>${esc(next)}</p>
+      <button class="btn inverse wide" type="button" data-act="continue">${icon("mic", "s18")}<span>Continue training</span></button></div>`;
 }
 
-function showSide(open, focus = false) {
-  const closed = desktop.matches && !open;
-  $("choose").classList.toggle("side-closed", closed);
-  $("groups-open").hidden = !closed;
-  $("groups-open-name").textContent = NAME[selectedGroup()] || "";
-  for (const id of ["groups-open", "groups-close"]) $(id).setAttribute("aria-expanded", String(!closed));
-  if (focus) $(closed ? "groups-open" : "groups-close").focus();
+const topicsOf = (g) => ui.status?.practice_topics?.[g] ?? [];
+function startPractice(g) {
+  const shut = shutReason();
+  if (shut) return `<button class="btn primary wide" type="button" aria-disabled="true">${icon("lock")}<span>Start practice · ${esc(opensWhen(shut))}</span></button>`;
+  return `<button id="start-practice" class="btn primary wide" type="button" data-act="practice" data-group="${g}" data-topic="${esc(ui.topic)}">${icon("mic")}<span>Start practice</span></button>`;
 }
-for (const [id, open] of [["groups-close", false], ["groups-open", true]])
-  $(id).addEventListener("click", () => { store.setItem("groups-closed", open ? "0" : "1"); showSide(open, true); });
+function practiceItem(g) {
+  const topics = topicsOf(g), open = ui.open === g;
+  const count = topics.length ? `${topics.length} topic${topics.length === 1 ? "" : "s"}` : "";
+  const choice = (id, name) => `<label class="pick"><input type="radio" name="topic" value="${esc(id)}"${ui.topic === id ? " checked" : ""}><span>${esc(name)}</span></label>`;
+  const body = open ? `<div id="topics-${g}" class="card-pad" style="padding-top:0">
+      <fieldset class="picks"><legend class="small muted">What should the member raise?</legend>
+        ${choice("any", "Any topic (surprise me)")}${topics.map((t) => choice(t.id, t.name)).join("")}</fieldset>
+      ${startPractice(g)}</div>` : "";
+  return `<li class="surface practice-group"><button type="button" class="group compact" data-act="topics" data-group="${g}" aria-expanded="${open}"${open ? ` aria-controls="topics-${g}"` : ""}>
+    <span class="name">${NAME[g]}</span><span class="state">${count}${icon("next", "s16")}</span></button>${body}</li>`;
+}
 
-function renderDetail(g) {
-  const f = fieldsOf(g), kind = pathKind(g);
-  const cur = f ? stageIndex(f) : -1;
-  const stageLine = f ? `Stage ${cur + 1} of 5 · ${STAGE_NAME[f.stage]}` : !cardsLoaded() ? DASH : "Not started";
-  const strip = STAGES.map(([id, name], i) => {
-    const state = !f ? (i === 0 ? "Not started" : "Locked") : i < cur ? "Done" : i === cur ? "Now" : "Locked";
-    const node = state === "Done" ? `<span class="node done">${icon("check", "s16")}</span>` : `<span class="node ${state === "Now" ? "now" : "locked"}">${i + 1}</span>`;
-    return `<div>${node}<b>${name}</b><span>${state}</span></div>`;
+function renderHome() {
+  const welcome = !homeSide();
+  $("welcome").hidden = !welcome;
+  document.querySelector("#choose .home").hidden = welcome;
+  $("bar").hidden = welcome;
+  const side = homeSide() || "train";
+  const practice = side === "practice";
+  $("today").textContent = new Date().toLocaleDateString([], { weekday: "long", day: "numeric", month: "long" });
+  const sittings = sittingsText();
+  $("allow").hidden = !sittings;
+  $("allow").textContent = sittings;
+  renderBanner();
+  $("choose-title").textContent = practice ? "Choose a group to practice" : "Choose a group to train";
+  const failed = !practice && ui.cardsFailed
+    ? `<li><div class="banner">${icon("info")}<div><b>Couldn't load your progress. Training still works.</b><button class="link retry" type="button" data-act="retry-cards">Try again</button></div></div></li>`
+    : "";
+  $("groups").innerHTML = failed + GROUPS.map(([g]) => (practice ? practiceItem(g) : groupItem(g))).join("");
+  $("bottom").innerHTML = practice ? `<p class="small muted">Tap a group to pick a topic and start. Nothing here counts toward your training.</p>` : nextUp();
+  $("bar").innerHTML = SIDES.map(([id, name, sign]) => {
+    const on = id === side;
+    return `<button type="button" data-act="side" data-side="${id}"${on ? ' aria-current="page"' : ""}>${icon(sign)}<span>${name}</span>${on ? '<span class="mark" aria-hidden="true"></span>' : ""}</button>`;
   }).join("");
-  let main;
-  if (kind === "path") {
-    const hard = f.hard_tactics?.[0];
-    const rows = tacticsFor(g).map((id) => {
-      const t = tacticOf(f, id) || { id, status: "not_taught", hits: 0, chances: 0 };
-      const s = tacticStatus(t);
-      return `<tr class="${t.status === "hard" ? "hard" : ""}"><td>${esc(TACTIC_NAME[id])}</td><td>${t.chances ? `${t.hits} of ${t.chances}` : DASH}</td><td${s.chip === "hard" ? ' style="color:var(--hard-ink);font-weight:600"' : ""}>${s.text}</td></tr>`;
-    }).join("");
-    main = `<section class="surface card-pad"><div class="head-row"><h3 class="eyebrow">Tactic board · last three rounds</h3><a href="#tactics/${g}" class="small">Open</a></div>
-      ${hard ? `<p class="small" style="color:var(--hard-ink);font-weight:600">Hard: ${esc(inSentence(TACTIC_NAME[hard]))}</p>` : ""}
-      <table class="board"><thead><tr><th>Tactic</th><th>Hits</th><th>Status</th></tr></thead><tbody>${rows}</tbody></table></section>`;
-  } else if (kind === "beginner") {
-    main = `<section class="surface card-pad"><h3 class="eyebrow">Lessons · ${esc(STAGE_NAME[f.stage])}</h3><div class="rows" style="margin:0">${stageRows(g, f, f.stage)}</div></section>`;
-  } else {
-    main = `<section class="surface card-pad"><h3 class="eyebrow">${kind === "old" ? "Your progress" : "Your first session"}</h3>
-      <p>${kind === "old" ? "Your progress appears after your next round." : "The coach asks where you start, then teaches or practises from there."}</p></section>`;
-  }
-  const next = kind === "path" ? `<div class="ink-card"><p class="eyebrow">Next session</p><p style="margin-top:4px">${esc(f.next || DASH)}</p>${(f.passages || []).length ? `<p class="mono muted" style="margin-top:6px;font-size:12px">Review: ${esc(f.passages.join(" · "))}</p>` : ""}</div>`
-    : kind === "beginner" ? `<div class="ink-card"><p class="eyebrow">When you come back</p><p style="margin-top:4px">${esc(nextCard(g).replace(/<[^>]+>/g, " ").replace(/^\s*When you come back\s*/, "").trim())}</p></div>` : "";
-  const stones = f ? milestoneSummary(g, f) : "";
-  return `<div class="head-row" style="align-items:flex-end;flex-wrap:wrap">
-      <div><p class="mono">${esc(stageLine)}</p><h2 style="font:700 30px/1.1 var(--sans);margin-top:4px">${NAME[g]}</h2></div>
-      <div style="min-width:260px">${startButton(g, START_LABEL[kind])}</div>
-    </div>
-    ${resetDone(g)}
-    <div class="stage-strip">${strip}</div>
-    <div class="cols"><div>${main}</div><div>${next}${stones}${resetLink(g)}</div></div>
-    <blockquote>“Everyone who is fully trained will be like his teacher.” Luke 6:40</blockquote>`;
-}
-function milestoneSummary(g, f) {
-  const ms = f.milestones || {};
-  const passed = (f.personas || []).filter((p) => p.passed).length;
-  const cleared = tacticsFor(g).filter((id) => tacticOf(f, id)?.status === "cleared").length;
-  // The name keeps its width, and a long count goes on two lines beside it, never over it.
-  const line = (name, text) => `<div class="row" style="padding:10px 0"><span style="font-weight:600;flex:none">${name}</span><span class="small" style="text-align:right">${text}</span></div>`;
-  const reached = (d) => `<span class="chip">${icon("check", "s16")}Reached ${shortDate(localDay(d))}</span>`;
-  return `<section class="surface card-pad"><div class="head-row"><h3 class="eyebrow">Milestones</h3><a href="#milestones/${g}" class="small">Open</a></div>
-    ${line("Street ready", ms.street_ready ? reached(ms.street_ready) : `${passed} of 3 members passed`)}
-    ${line("Capable", ms.capable ? reached(ms.capable) : ms.street_ready ? `${cleared} of ${tacticsFor(g).length} tactics<br>${f.real_conversations ?? 0} of 3 real talks` : "Locked")}
-    ${line("Master", ms.master ? reached(ms.master) : ms.capable ? `${f.coaching?.trainees_debriefed ?? 0} of 2 trained` : "Locked")}
-  </section>`;
 }
 
 function renderPath(g) {
@@ -1506,13 +1505,12 @@ function typedWord() {
   return { match: clean === RESET_WORD, wrong: clean !== RESET_WORD && (ui.asked || (clean.length > 0 && !RESET_WORD.startsWith(clean))) };
 }
 function renderReset(g) {
-  const a = allowance();
   const keep = `<a class="btn secondary wide" href="#path/${g}">Keep my progress</a>`;
   const reset = `<button id="do-reset" class="btn wide" type="submit" aria-disabled="true" aria-describedby="confirm-status">${icon("lock")}<span>Reset this group</span></button>`;
   return `<div class="confirm">
-    <header class="topbar"><span class="eyebrow">Apologetics Boot Camp</span><span class="mono">${a ? esc(allowText(a)) : ""}</span></header>
+    <header class="topbar"><span class="eyebrow">Apologetics Boot Camp</span><span class="mono">${esc(sittingsText())}</span></header>
     <div class="column">
-      <div class="head-row"><a class="back" href="#path/${g}">${icon("back")}${desktop.matches ? "Boot camp" : "Your path"}</a><span style="font-weight:600">${NAME[g]}</span></div>
+      <div class="head-row"><a class="back" href="#path/${g}">${icon("back")}Your path</a><span style="font-weight:600">${NAME[g]}</span></div>
       <form id="reset-form" data-group="${g}" novalidate>
         <div class="surface2 ask">
           <h1 tabindex="-1">Reset your ${NAME[g]} progress?</h1>
@@ -1587,8 +1585,7 @@ function render(focus = false) {
   if (ui.special === "saving") return showPage(renderSaving(live.group), focus);
   const [name, g0] = location.hash.slice(1).split("/");
   const g = NAME[g0] ? g0 : null;
-  if (name === "path" && g && desktop.matches) selectGroup(g);
-  if (name === "path" && g && !desktop.matches) return showPage(renderPath(g), focus);
+  if (name === "path" && g) return showPage(renderPath(g), focus);
   if (name === "tactics" && g) return showPage(renderTactics(g), focus);
   if (name === "milestones" && g) return showPage(renderMilestones(g), focus);
   if (name === "round" && g) return showPage(renderRound(g), focus);
@@ -1599,12 +1596,13 @@ function render(focus = false) {
   renderHome();
   showView("choose");
   if (focus) scrollTo(0, 0);
+  if (focus && !homeSide()) $("welcome-title").focus({ preventScroll: true });
 }
 function go(hash) {
   if (location.hash === hash) render(true);
   else location.hash = hash;
 }
-const goHome = (g) => go(desktop.matches && g ? `#path/${g}` : "#home");
+const goHome = () => go("#home");
 addEventListener("hashchange", () => {
   ui.special = null; scoresTrainingId++;
   ui.typed = ""; ui.asked = false; ui.resetError = "";
@@ -1614,21 +1612,21 @@ addEventListener("hashchange", () => {
 desktop.addEventListener("change", () => (training ? renderLive() : render()));
 
 const live = { group: "", drill: null, inRound: false, roundEnded: false, coached: false, member: "", scene: "", pending: null, floor: null,
-  lastReply: "", announced: "", centre: null, before: "null", left: null, sheetPushed: false };
+  lastReply: "", announced: "", centre: null, before: "null", done: false, sheetPushed: false, practice: null, coaching: null, left: null };
 let buttonTurn = null;
 let againPending = false;
 const SAY_AGAIN = Symbol("say again");
 
-function enterLive(g) {
+function enterLive(g, practice = null) {
   Object.assign(live, { group: g, drill: null, inRound: false, roundEnded: false, coached: false, member: "", scene: "", pending: null, floor: null,
-    lastReply: "", announced: "", centre: null, left: null, before: JSON.stringify(fieldsOf(g)?.last_round ?? null) });
+    lastReply: "", announced: "", centre: null, done: false, before: JSON.stringify(fieldsOf(g)?.last_round ?? null), practice, coaching: null, left: null });
   buttonTurn = null; againPending = false;
   training = true;
   $("low").hidden = true;
   showView("live");
   $("panel").hidden = true;
   $("progress-toggle").setAttribute("aria-expanded", "false");
-  if (desktop.matches && store.getItem("panel-open") === "1") openPanel(false);
+  if (!practice && desktop.matches && store.getItem("panel-open") === "1") openPanel(false);
   renderLive();
 }
 
@@ -1653,13 +1651,13 @@ function renderLive() {
   if ($("live").hidden) return;
   const st = liveState();
   const name = live.member || "The member";
-  $("live").dataset.state = st;
+  $("live").dataset.state = live.done ? "done" : st;
   $("live").classList.toggle("speaking", mode === MODES.speaking);
-  $("live-eyebrow").textContent = st === "timeout" ? "Time out" : st === "coaching" || (live.roundEnded && !live.inRound) ? "After the round" : live.inRound ? "Live" : "Lesson";
+  $("live-eyebrow").textContent = st === "timeout" ? "Time out" : live.practice ? "Practice" : st === "coaching" || (live.roundEnded && !live.inRound) ? "After the round" : live.inRound ? "Live" : "Lesson";
   $("live-title").textContent = live.drill ? drillName(live.drill) : NAME[live.group] || "";
   const f = fieldsOf(live.group);
   const at = f?.stopped_in;
-  const lesson = at?.kind === "lesson" && LESSON_NAME[at.id] ? `Lesson: ${inSentence(LESSON_NAME[at.id])}`
+  const lesson = live.practice ? "" : at?.kind === "lesson" && LESSON_NAME[at.id] ? `Lesson: ${inSentence(LESSON_NAME[at.id])}`
     // The drill of this session's round, as the title has it, before the card's: the coach may leave the card's behind.
     : at?.kind === "drill" && (live.drill || at.id) ? `Drill: ${inSentence(drillName(live.drill || cardDrill(f)))}` : "";
   const [head, sub] = {
@@ -1673,8 +1671,15 @@ function renderLive() {
     lesson: ["Coach is speaking", lesson],
     coaching: ["Coach is speaking", "Coaching your round"],
   }[st];
-  $("live-head").textContent = head;
-  $("live-sub").textContent = sub || "";
+  const [shownHead, shownSub] = live.done
+    ? ["This sitting is done", live.practice ? "This practice conversation is over." : "Your card is saved. The next sitting picks up where this one ends."] : [head, sub];
+  $("live-head").textContent = shownHead;
+  $("live-sub").textContent = shownSub || "";
+  $("sitting-done").hidden = !live.done;
+  document.querySelector("#live .controls").hidden = live.done || Boolean(live.coaching);
+  document.querySelector("#live .stage-area").hidden = Boolean(live.coaching);
+  $("progress-toggle").hidden = Boolean(live.practice);
+  renderCoaching();
   $("panel-state").textContent = head;
   const chips = live.inRound && !["lesson", "coaching"].includes(st);
   $("chips").hidden = !chips;
@@ -1705,6 +1710,52 @@ function renderLive() {
   if (!$("panel").hidden) renderPanel();
 }
 
+function renderCoaching() {
+  const c = live.coaching;
+  $("coaching").hidden = !c;
+  if (!c) return;
+  const speaking = mode === MODES.speaking;
+  $("coaching").classList.toggle("speaking", speaking);
+  // A screen reader announces a status each time it is written.
+  const status = speaking ? "<b>Coach is speaking</b><small>About a minute</small>" : "<b>Coaching finished</b><small>Tap Replay to hear it again</small>";
+  if ($("coaching-status").innerHTML !== status) $("coaching-status").innerHTML = status;
+  $("coaching-voice").innerHTML = speaking ? `${icon("x", "s16")}Stop` : `${icon("reset", "s16")}Replay`;
+  $("coaching-worked").textContent = c.worked;
+  $("coaching-try").textContent = c.try_saying;
+  const next = c.next;
+  $("coaching-next").innerHTML = next ? `${esc(next.topic_name)}<small>Member: ${esc(next.member)}</small>` : "Pick a topic from home.";
+  const left = live.left ? Math.min(live.left.today, live.left.month) : null;
+  $("coaching-start").innerHTML = !next ? ""
+    : left === 0 ? `<button class="btn primary wide" type="button" aria-disabled="true" aria-describedby="coaching-next">${icon("lock")}<span>Start this practice · ${esc(opensWhen(live.left.month === 0 ? "sittings-month" : "sittings-day"))}</span></button>`
+    : `<button class="btn primary wide" type="button" data-act="practice" data-group="${esc(live.group)}" data-topic="${esc(next.topic)}" data-member="${esc(next.member)}" aria-describedby="coaching-next">${icon("mic")}<span>Start this practice</span></button>`;
+}
+const coachingWords = () => live.lastReply.replace(/<member>[\s\S]*?<\/member>/gi, " ").trim();
+$("coaching-voice").addEventListener("click", () => {
+  if (mode === MODES.speaking) { if (stopSpeaking) stopSpeaking(); return; }
+  say(coachingWords()).then(() => setMode(MODES.idle));
+});
+// Home, from the coaching; "See the training" opens it on Training.
+function leaveCoaching(side = null) {
+  if (stopSpeaking) stopSpeaking();
+  Object.assign(live, { coaching: null, practice: null });
+  session = null;
+  training = false;
+  setMode(MODES.idle);
+  if (side) setSide(side);
+  goHome();
+  loadCards();
+  loadStatus();
+}
+$("coaching-home").addEventListener("click", () => leaveCoaching());
+$("coaching-training").addEventListener("click", () => leaveCoaching("train"));
+function coachedFrom(data) {
+  if (!data.practice_end) return;
+  const first = !live.coaching;
+  Object.assign(live, { coaching: data.practice_end, left: data.sittings_left ?? null });
+  renderLive();
+  if (first) $("coaching-title").focus();
+}
+
 function setupOf(before) {
   const text = before.replace(/<\/?member>/gi, "");
   const found = [...text.matchAll(/Here(?:'|’)s ([A-Z][\p{L}'’-]+)/gu)].pop();
@@ -1733,11 +1784,11 @@ function setMode(next) {
   renderLive();
 }
 
-function showLow(fraction) {
-  live.left = fraction;
-  const low = typeof fraction === "number" && fraction > 0 && fraction < 0.2;
-  $("low").hidden = !low;
-  if (low) $("low").textContent = `${allowance()?.label || "Today's allowance"}: ${Math.round(fraction * 100)}% left`;
+// During the day's last sitting, the chip says so.
+function showLast(left) {
+  const last = Math.min(left.today, left.month) === 0;
+  $("low").hidden = !last;
+  $("low").textContent = last ? "Last sitting today" : "";
 }
 
 function timeOut() {
@@ -1873,7 +1924,7 @@ let swipeFrom = null;
 $("panel-sheet").addEventListener("touchstart", (e) => { swipeFrom = $("panel-sheet").scrollTop <= 0 ? e.touches[0].clientY : null; }, { passive: true });
 $("panel-sheet").addEventListener("touchend", (e) => { if (swipeFrom !== null && e.changedTouches[0].clientY - swipeFrom > 80) closePanel(); swipeFrom = null; });
 
-async function send(text, resume = null) {
+async function send(text, resume = null, fresh = false) {
   setMode(MODES.thinking);
   let res;
   try {
@@ -1882,7 +1933,10 @@ async function send(text, resume = null) {
       headers: { ...auth(), "content-type": "application/json" },
       body: JSON.stringify({
         session_id: session, group, text: text.slice(0, 1500), wait_ms: takeWait(), tz: zone(),
+        ...(live.practice && !session ? { practice: live.practice } : {}),
         ...(resume ? { resume: true } : {}), ...(resume === "again" ? { again: true } : {}),
+        // Only his tap on Start or Continue starts a new sitting.
+        ...(fresh ? { new_sitting: true } : {}),
       }),
     });
   } catch {
@@ -1893,15 +1947,16 @@ async function send(text, resume = null) {
   const status = streamed ? data.status : res.status;
   if (status === 401) { askForToken(REVOKED); return { say: "", stop: true, signedOut: true }; }
   if (status === 0) return { say: "I couldn't reach the site. Check your connection.", stop: false };
-  if (status !== 200) return { say: data.error || "Something went wrong.", stop: [404, 410, 429, 503].includes(status), reason: data.reason };
+  if (status !== 200) return { say: data.error || "Something went wrong.", stop: [404, 409, 410, 429, 503].includes(status), reason: data.reason };
   holdSession(data.session_id);
   if (data.reply) live.lastReply = data.reply;
   if (data.drill) live.drill = data.drill;
   if (typeof data.round === "string" && data.round.startsWith("ended")) Object.assign(live, { inRound: false, roundEnded: true, coached: true });
-  if ("allowance_left" in data) showLow(data.allowance_left);
+  if (data.sittings_left) showLast(data.sittings_left);
   if (data.card_saved) loadCards(true).then(() => renderLive());
+  coachedFrom(data);
   renderLive();
-  return { say: streamed ? "" : data.reply, warn: data.warning, stop: false };
+  return { say: streamed ? "" : data.reply, closed: data.sitting_closed === true, stop: false };
 }
 
 async function hear(res) {
@@ -1928,6 +1983,7 @@ async function hear(res) {
         if (body.end) {
           end = body.end;
           if (end.status === 200 && end.session_id) holdSession(end.session_id);
+          if (end.status === 200) { live.lastReply = end.reply || live.lastReply; coachedFrom(end); }
         }
       }
     }
@@ -1947,7 +2003,8 @@ const keepDays = () => {
   return typeof siteDays === "number" && siteDays > 0 ? siteDays - 1 : 13;
 };
 const keptSessions = () => { try { return JSON.parse(store.getItem(SESSIONS)) || {}; } catch { return {}; } };
-function holdSession(id) { session = id; keepSession(group, id); }
+const PRACTICE_SESSION = "practice-session";
+function holdSession(id) { session = id; if (live.practice) store.setItem(PRACTICE_SESSION, id); else keepSession(group, id); }
 function keepSession(g, id) { store.setItem(SESSIONS, JSON.stringify({ ...keptSessions(), [g]: { id, at: Date.now() } })); }
 function dropSession(g) { const all = keptSessions(); delete all[g]; store.setItem(SESSIONS, JSON.stringify(all)); }
 function keptSession(g) { const s = keptSessions()[g]; return s && s.id && Date.now() - s.at < keepDays() * 86_400_000 ? s : null; }
@@ -1984,20 +2041,19 @@ async function nextWords(current, tries = 0) {
   }
 }
 
-async function converse(first, mine, resume = null) {
+async function converse(first, mine, resume = null, fresh = false) {
   const current = () => mine === trainingId;
   let text = first;
   for (;;) {
-    const answer = await send(text ?? "", resume);
+    const answer = await send(text ?? "", resume, fresh);
     resume = null;
+    fresh = false;
     if (!current() || answer.signedOut) return;
     if (answer.say) await say(answer.say);
     if (!current()) return;
     if (answer.stop) return finish(answer.reason, answer.say);
-    if (answer.warn) {
-      await say(answer.warn);
-      if (!current()) return;
-    }
+    if (live.coaching) return practiceDone();
+    if (answer.closed) return sittingDone();
     while (againPending && current()) { againPending = false; await say(live.lastReply); }
     if (!current()) return;
     if (buttonTurn) { text = buttonTurn; buttonTurn = null; continue; }
@@ -2027,9 +2083,50 @@ async function begin(g, opts = {}) {
   if (kept && !(await stands)) { dropSession(g); kept = null; }
   if (mine !== trainingId) return;
   session = kept ? kept.id : null;
-  if (kept) converse(null, mine, opts.again ? "again" : "resume");
-  else converse(`I want to train to talk with ${MEMBERS_OF[g]}. I'm training by voice.`, mine);
+  if (kept) converse(null, mine, opts.again ? "again" : "resume", true);
+  else converse(`I want to train to talk with ${MEMBERS_OF[g]}. I'm training by voice.`, mine, null, true);
 }
+
+async function beginPractice(g, practice) {
+  if (shutReason() || !NAME[g]) return;
+  if (stopSpeaking) stopSpeaking();
+  group = g;
+  const mine = ++trainingId;
+  ui.special = null;
+  ui.reset = null;
+  ui.why = null;
+  speechSynthesis.speak(new SpeechSynthesisUtterance(" "));
+  enterLive(g, practice);
+  keepScreenOn();
+  session = null;
+  converse("", mine, null, true);
+}
+
+function practiceDone() {
+  trainingId++;
+  if (listening) listening.answer(null);
+  setMode(MODES.idle);
+}
+
+// The sitting closed with the reply just heard: stop listening, and wait for his tap to go home.
+function sittingDone() {
+  trainingId++;
+  if (listening) listening.answer(null);
+  setMode(MODES.idle);
+  live.done = true;
+  renderLive();
+  announce("This sitting is done");
+  $("sitting-home").focus();
+}
+$("sitting-home").addEventListener("click", () => {
+  live.done = false;
+  session = null;
+  closePanel(true);
+  training = false;
+  goHome();
+  loadCards();
+  loadStatus();
+});
 
 function finish(reason, said, opts = {}) {
   trainingId++;
@@ -2044,7 +2141,7 @@ function finish(reason, said, opts = {}) {
   if (reason === "ended" && opts.coached) return awaitScores(g);
   ui.why = whyFor(reason, said);
   announce(ui.why.title);
-  goHome(g);
+  goHome();
   loadCards();
   loadStatus();
 }
@@ -2065,7 +2162,7 @@ async function awaitScores(g) {
   if (mine !== scoresTrainingId) return;
   ui.special = null;
   ui.why = whyFor("ended");
-  goHome(g);
+  goHome();
   loadStatus();
 }
 
@@ -2101,13 +2198,22 @@ document.addEventListener("click", (e) => {
   const act = el.dataset.act;
   if (act === "leave") { e.preventDefault(); ui.special = null; scoresTrainingId++; go(el.getAttribute("href")); }
   if (act === "start") begin(el.dataset.group);
+  if (act === "side") { setSide(el.dataset.side); render(); }
+  if (act === "choose") { setSide(el.dataset.side); render(true); $("choose-title").focus({ preventScroll: true }); }
+  if (act === "topics") { ui.open = ui.open === el.dataset.group ? "" : el.dataset.group; ui.topic = "any"; render(); document.querySelector(`[data-act="topics"][data-group="${el.dataset.group}"]`)?.focus(); }
   if (act === "continue") begin(continueGroup());
   if (act === "again") begin(el.dataset.group, { again: true });
+  if (act === "practice") beginPractice(el.dataset.group, { topic: el.dataset.topic || "any", ...(el.dataset.member ? { member: el.dataset.member } : {}) });
   if (act === "retry-cards") { ui.cardsFailed = false; ui.cards = null; render(); loadCards(); }
   if (act === "filter") { ui.filter = el.dataset.filter; render(); document.querySelector(`[data-filter="${ui.filter}"]`)?.focus(); }
   if (act === "mic-help") { ui.micHelp = !ui.micHelp; render(); document.querySelector('[data-act="mic-help"]')?.focus(); }
 });
 
+document.addEventListener("change", (e) => {
+  if (e.target.name !== "topic") return;
+  ui.topic = e.target.value;
+  $("start-practice")?.setAttribute("data-topic", ui.topic);
+});
 document.addEventListener("input", (e) => {
   if (e.target.id !== "confirm-word") return;
   ui.typed = e.target.value; ui.asked = false; ui.resetError = "";

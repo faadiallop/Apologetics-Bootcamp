@@ -62,3 +62,19 @@ CREATE TABLE IF NOT EXISTS signins (
   ip_tag  TEXT
 );
 CREATE INDEX IF NOT EXISTS signins_at ON signins (at);
+
+CREATE TABLE IF NOT EXISTS sittings (
+  id          INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id     TEXT    NOT NULL,
+  session_id  TEXT    NOT NULL,
+  mode        TEXT    NOT NULL,
+  day         TEXT    NOT NULL,
+  started_at  INTEGER NOT NULL,
+  last_at     INTEGER NOT NULL,
+  turns       INTEGER NOT NULL DEFAULT 0,
+  cost_micros INTEGER NOT NULL DEFAULT 0,
+  listen_ms   INTEGER NOT NULL DEFAULT 0,
+  closed_at   INTEGER
+);
+CREATE INDEX IF NOT EXISTS sittings_day ON sittings (user_id, day);
+CREATE INDEX IF NOT EXISTS sittings_session ON sittings (session_id);

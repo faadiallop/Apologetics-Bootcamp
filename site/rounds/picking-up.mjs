@@ -17,6 +17,7 @@ const OLD = { id: "old-session", last: "So what would you ask him next?" };
 
 const fake = `(() => {
   localStorage.setItem("invite-code", "code");
+  localStorage.setItem("home-side", "train");
   localStorage.setItem("sessions", JSON.stringify({ islam: { id: ${JSON.stringify(OLD.id)}, last: ${JSON.stringify(OLD.last)}, at: Date.now() } }));
   window.__spoken = [];
   if (!window.SpeechSynthesisUtterance) window.SpeechSynthesisUtterance = class { constructor(t) { this.text = t; } };
