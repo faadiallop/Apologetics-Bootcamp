@@ -47,6 +47,7 @@ const STATUS = { name: "Sam", owner: false, hearing: "whisper", allowance: true,
 
 const fake = (signedIn) => `(() => {
   ${signedIn ? 'localStorage.setItem("invite-code", "code");' : ""}
+  localStorage.setItem("home-side", "train");
   window.__spoken = [];
   if (!window.SpeechSynthesisUtterance) window.SpeechSynthesisUtterance = class { constructor(t) { this.text = t; } };
   let live = null;
@@ -111,11 +112,10 @@ for (const [name, width, height] of [["a phone", 390, 780], ["a short phone", 39
   const groups = await page.locator("#groups [data-group]").count();
   const jw = await text(page, '#groups [data-group="jehovahs-witnesses"]');
   const islam = await text(page, '#groups [data-group="islam"]');
-  const wide = width >= 1024;
-  const way = wide ? await text(page, "#detail #start") : await text(page, "#bottom");
+  const way = await text(page, "#bottom");
   await shot(page, `home-${width}x${height}`);
   const ok = before.join() === "signin-view" && after.join() === "choose" && groups === 5 && /Active/.test(jw) && /The method · working on the rescues/.test(jw)
-    && /Foundation · stopped part-way/.test(islam) && (wide ? /Start voice session/.test(way) : /Continue by voice/.test(way) && /rescues drill again/.test(way));
+    && /Foundation · stopped part-way/.test(islam) && /Continue training/.test(way) && /rescues drill again/.test(way);
   check(ok, `On ${name} (${width} by ${height}): one screen at a time, and home shows each group's progress`, { before, after, groups, jw, islam, way });
   await page.close();
 }
@@ -161,7 +161,8 @@ for (const [name, width, height] of [["a phone", 390, 780], ["a short phone", 39
       [["Time out. Coach here. She has just rescued her claim; ask her why she thinks so. Back to Sarah."], {}],
     ],
   });
-  await page.locator("#detail #start").click();
+  await page.locator('#groups [data-group="jehovahs-witnesses"]').click();
+  await page.locator("#start").click();
   await page.waitForFunction(() => document.getElementById("live-head").textContent === "Your turn: speak now", null, { timeout: 10_000 });
   const spoken = await page.evaluate(() => window.__spoken);
   await shot(page, "live-your-turn-wide");
@@ -195,7 +196,8 @@ for (const [name, width, height] of [["a phone", 390, 780], ["a short phone", 39
   const { page, site } = await open({
     turns: [[["Time out. Coach here. ", "That round ends here. Seven point seven out of ten; not a pass yet."], { round: "ended: goal met", drill: "rescues" }]],
   });
-  await page.locator("#detail #start").click();
+  await page.locator('#groups [data-group="jehovahs-witnesses"]').click();
+  await page.locator("#start").click();
   await page.waitForFunction(() => document.getElementById("live-head").textContent === "Your turn: speak now", null, { timeout: 10_000 });
   const eyebrow = await text(page, "#live-eyebrow");
   await page.click("#end");
@@ -219,7 +221,7 @@ for (const [name, width, height] of [["a phone", 390, 780], ["a short phone", 39
   await page.waitForFunction(() => document.getElementById("live-head").textContent === "Your turn: speak now", null, { timeout: 10_000 });
   await page.click("#end");
   await page.locator("#choose:not(.gone)").waitFor({ timeout: 5000 });
-  check((await text(page, "#why-title")) === "You ended the training" && /tap Continue by voice/.test(await text(page, "#why-text")), "End with no round: home, with “You ended the training”", await text(page, "#why"));
+  check((await text(page, "#why-title")) === "You ended the training" && /tap Continue training/.test(await text(page, "#why-text")), "End with no round: home, with “You ended the training”", await text(page, "#why"));
   await page.close();
 }
 {
@@ -302,26 +304,29 @@ for (const [name, width, height] of [["a phone", 390, 780], ["a short phone", 39
 
 {
   const { page, site } = await open();
-  await page.locator("#detail .reset-link").click();
+  await page.locator('#groups [data-group="jehovahs-witnesses"]').click();
+  await page.locator("#page .reset-link").click();
   await page.locator("#confirm-word").waitFor();
   const backTo = (await text(page, "#page .back")).trim();
   const order = await page.locator("#page .foot .btn").allInnerTexts();
   await page.fill("#confirm-word", "RESET");
   await shot(page, "reset-confirm-wide");
   await page.press("#confirm-word", "Enter");
-  await page.locator("#choose:not(.gone) #detail .banner").waitFor({ timeout: 5000 });
-  const detail = await text(page, "#detail");
-  const groups = [await text(page, '#groups [data-group="jehovahs-witnesses"]'), await text(page, '#groups [data-group="islam"]')];
+  await page.locator("#page .banner", { hasText: "Progress reset" }).waitFor({ timeout: 5000 });
+  const path = await text(page, "#page");
   await shot(page, "reset-done-wide");
-  check(backTo === "Boot camp" && order.join("|") === "Keep my progress|Reset this group" && site.deleted.join() === "jehovahs-witnesses" && /Progress reset/.test(detail)
-    && /Not started\s+Jehovah's Witnesses/.test(detail) && /Your first session/i.test(detail) && !/Reset this group's progress/.test(detail) && /Not started/.test(groups[0]) && /Active/.test(groups[1]),
-    "On a wide screen: Enter confirms, and the group is shown not started beside the list, with the notice", { backTo, order, deleted: site.deleted, groups, detail: detail.slice(0, 300) });
+  await page.goto(BASE + "#home");
+  await page.locator('#choose:not(.gone) [data-group="jehovahs-witnesses"]').waitFor();
+  const groups = [await text(page, '#groups [data-group="jehovahs-witnesses"]'), await text(page, '#groups [data-group="islam"]')];
+  check(backTo === "Your path" && order.join("|") === "Keep my progress|Reset this group" && site.deleted.join() === "jehovahs-witnesses" && /Progress reset/.test(path)
+    && /Your path\s+Not started/.test(path) && /Your first session/i.test(path) && !/Reset this group's progress/.test(path) && /Not started/.test(groups[0]) && /Active/.test(groups[1]),
+    "On a wide screen: Enter confirms, and the group's path shows it not started, with the notice", { backTo, order, deleted: site.deleted, groups, path: path.slice(0, 300) });
   await page.locator('#groups [data-group="islam"]').click();
-  await page.waitForFunction(() => /Islam/.test(document.querySelector("#detail h2")?.textContent ?? ""));
-  const islam = [await text(page, "#detail"), await page.locator("#detail .reset-link").getAttribute("href")];
-  await page.locator('#groups [data-group="atheism"]').click();
-  await page.waitForFunction(() => /Atheism/.test(document.querySelector("#detail h2")?.textContent ?? ""));
-  const none = await page.locator("#detail .reset-link").count();
+  await page.locator("h1", { hasText: "Your path" }).waitFor();
+  const islam = [await text(page, "#page"), await page.locator("#page .reset-link").getAttribute("href")];
+  await page.goto(BASE + "#path/atheism");
+  await page.waitForFunction(() => /Atheism/.test(document.querySelector("#page .head-row")?.textContent ?? ""));
+  const none = await page.locator("#page .reset-link").count();
   await page.goto(BASE + "#reset/atheism");
   await page.waitForFunction(() => location.hash === "#path/atheism", null, { timeout: 5000 }).catch(() => {});
   const turnedAway = [await page.evaluate(() => location.hash), await page.locator("#confirm-word").isVisible()];
