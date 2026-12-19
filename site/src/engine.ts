@@ -157,7 +157,7 @@ export const NOT_SAVED =
 // What the website tells the coach of the sitting: to close the round as its caps near, to end the sitting
 // with the part in hand once it has run long enough, and when a reply is its last.
 export const WIND_DOWN =
-  "this sitting is near its end, a few of his turns from now. If a practice conversation is running, bring the round to its close in the turns left: let the member come to his parting, then coach the round. If a lesson is under way, finish it. Begin nothing that cannot be finished in those turns.";
+  "this sitting is near its end, a few of his turns from now. If a practice conversation is running, bring the round to its close now: let the member, raising nothing new, come to his parting in this turn or the next, then coach the round. If a lesson is under way, finish it. Begin nothing that cannot be finished in those turns.";
 export const CLOSE_AT_PART_END =
   "this sitting has run long enough to end with the part in hand. In the turn that he passes this lesson, or that clears this tactic, tell him the part is done and what comes next time, and that this sitting is done; do not begin the next part.";
 export const LAST_REPLY =
