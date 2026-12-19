@@ -611,7 +611,9 @@ function speaker() {
   const said = (sentence) => sentence
     .replace(/([A-Z][a-z]+\.?\s)(\d{1,3}):(\d{1,3})\s?[–—-]\s?(\d{1,3})(?!\d)/g, "$1$2, verses $3 to $4")
     .replace(/([A-Z][a-z]+\.?\s)(\d{1,3}):(\d{1,3})(?!\d)/g, "$1$2, verse $3")
-    .replace(/[()]/g, "");
+    .replace(/[()]/g, "")
+    // A browser's voice spells "Isa" out letter by letter.
+    .replace(/\bIsa\b/g, "Eesa");
   const queue = (sentence) => {
     const clean = said(sentence).replace(/\s+/g, " ").trim();
     if (clean) parts.push(...pieces(clean).map((text) => ({ text, member })));
@@ -1648,7 +1650,8 @@ function renderLive() {
   const f = fieldsOf(live.group);
   const at = f?.stopped_in;
   const lesson = at?.kind === "lesson" && LESSON_NAME[at.id] ? `Lesson: ${inSentence(LESSON_NAME[at.id])}`
-    : at?.kind === "drill" && at.id ? `Drill: ${inSentence(drillName(at.id))}` : "";
+    // The drill of this session's round, as the title has it, before the card's: the coach may leave the card's behind.
+    : at?.kind === "drill" && (live.drill || at.id) ? `Drill: ${inSentence(drillName(live.drill || at.id))}` : "";
   const [head, sub] = {
     member: [`${name} is speaking`, live.scene || `${name} is the member in this round`],
     turn: ["Your turn: speak now", `${name} is listening`],
