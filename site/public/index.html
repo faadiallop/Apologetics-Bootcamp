@@ -324,10 +324,17 @@
   #panel .grab { width: 40px; height: 5px; border-radius: 3px; background: rgba(10,22,40,.2); align-self: center; flex: none; }
   #panel .rows { border: 1px solid var(--line); border-radius: 16px; margin: 0; padding: 0; }
   @keyframes rise { from { transform: translateY(100%); } }
+  #conversation-panel dl { margin: 0; display: flex; flex-direction: column; }
+  #conversation-panel dl div { display: flex; justify-content: space-between; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); }
+  #conversation-panel dt { color: var(--muted); font-size: 14px; }
+  #conversation-panel dd { margin: 0; font-weight: 600; font-size: 14px; text-align: right; }
   @media (min-width: 1024px) {
-    #panel { position: static; width: 360px; flex: none; }
+    /* Both side panels are rounded panels set off from the window's edges. */
+    #panel { position: static; width: 360px; flex: none; margin: 16px 16px 16px 0; }
     #panel .live-bar, #panel .grab, #panel-back { display: none; }
-    #panel .sheet { border-radius: 0; animation: fade .24s var(--ease); padding: 24px; }
+    #panel .sheet { border-radius: 24px; animation: fade .24s var(--ease); padding: 24px; }
+    #conversation-panel { width: 360px; flex: none; margin: 16px 16px 16px 0; border-radius: 24px; background: var(--s2); padding: 24px;
+      display: flex; flex-direction: column; gap: 16px; overflow-y: auto; animation: fade .24s var(--ease); }
   }
   @keyframes fade { from { opacity: 0; transform: translateX(16px); } }
   @media (min-width: 600px) and (max-width: 1023px) {
@@ -499,6 +506,12 @@
         <div id="panel-body" style="display:flex;flex-direction:column;gap:16px"></div>
         <button id="panel-back" class="btn primary wide" type="button" style="margin-top:auto">Back to training</button>
       </div>
+    </aside>
+    <aside id="conversation-panel" hidden aria-labelledby="conversation-title">
+      <h2 id="conversation-title" class="eyebrow">This conversation</h2>
+      <dl id="conversation-facts"></dl>
+      <p class="small">Stuck? Say “time out” or press Time out for one hint from the coach.</p>
+      <p class="caption muted">Nothing here counts toward your training.</p>
     </aside>
   </div>
 </div>
@@ -1708,6 +1721,18 @@ function renderLive() {
   if (said && said !== live.announced) announce(said);
   live.announced = said;
   if (!$("panel").hidden) renderPanel();
+  renderConversationPanel();
+}
+
+// On a desktop, a practice conversation's side panel holds its facts; there is no progress to show in practice.
+const topicName = (g, id) => (id === "any" ? "Any topic" : topicsOf(g).find((t) => t.id === id)?.name ?? "");
+function renderConversationPanel() {
+  const on = Boolean(live.practice) && desktop.matches && !live.coaching && !live.done;
+  $("conversation-panel").hidden = !on;
+  if (!on) return;
+  const fact = (term, value) => (value ? `<div><dt>${term}</dt><dd>${esc(value)}</dd></div>` : "");
+  const facts = fact("Member", live.member) + fact("Group", NAME[live.group]) + fact("Topic", topicName(live.group, live.practice.topic));
+  if ($("conversation-facts").innerHTML !== facts) $("conversation-facts").innerHTML = facts;
 }
 
 function renderCoaching() {
