@@ -10,3 +10,13 @@ Three competing versions of the home screen for practice mode (Mason, design ste
 - `index.html`: the second round, D first, then E, B and the conversation screens.
 
 Rebuild from `src/` with `node src/build.mjs ../../public/index.html` run in `src/` (it writes `out/`); `node src/smoke.cjs` renders each and starts a sitting.
+
+## Desktop (1024 pixels and wider)
+
+`desk.html` holds three versions of the desktop home and the screens they share (`?v=rail|tabs|both`, `&screen=first|home|group|live|timeout|coaching`, `&tab=`, `&left=`, `&sel=`):
+
+- `rail` (A): a side menu with Training and Practice; the groups beside the chosen one.
+- `tabs` (B): tabs at the top; the phone's single column, a little wider.
+- `both` (C): training and practice side by side, with no switch.
+
+Rebuild with `node build-desk.mjs` run in `src/` (it reads `../e.html`, `desk.css`, `shared.js` and `desk.js`); `node src/smoke-desk.cjs desk.html` (with jsdom installed) clicks through each version.

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Practice mode mock-ups</title>
-<meta name="claude:search" content="Working phone-sized mock-ups of a boot camp home screen that offers both training and practice conversations: two doors on home, a bottom bar, and a switch, side by side, plus the practice conversation screens. Tap through each one: pick a group and a topic, start practice, and watch the two daily sittings count down.">
+<meta name="claude:search" content="Working phone-sized mock-ups of a boot camp home screen that offers both training and practice conversations: two doors on home, a bottom bar, and a switch, side by side, plus the practice conversation screens, with three desktop layouts to pick from. Tap through each one: pick a group and a topic, start practice, and watch the two daily sittings count down.">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#eaf3fc,#0b1626);--ink:light-dark(#0A1628,#e9f0f8);--muted:light-dark(#3D5573,#a9bad0)}
@@ -17,11 +17,35 @@ figure h3{font-size:20px;margin:0}
 figure p{margin:0;font-size:15px;color:var(--muted)}
 iframe{width:390px;height:780px;border:0;border-radius:28px;box-shadow:0 0 0 8px var(--ink)}
 nav{display:flex;gap:16px;flex-wrap:wrap}
+.desk{max-width:1300px;margin:0 auto;padding:12px 20px 24px;display:flex;flex-direction:column;gap:32px}
+.desk figure{width:auto;flex:initial;gap:10px}
+.desk figure p{max-width:75ch}
+.dframe{width:100%;max-width:1024px;aspect-ratio:1280/800;overflow:hidden;border-radius:12px;box-shadow:0 0 0 6px var(--ink);background:#59BEFD}
+.dframe iframe{width:1280px;height:800px;border:0;border-radius:0;box-shadow:none;transform-origin:0 0}
+.desk .pair{display:grid;grid-template-columns:repeat(auto-fill,minmax(400px,1fr));gap:28px}
+.desk .pair .dframe{max-width:none}
+.rec{display:inline-block;margin-left:8px;padding:2px 10px;border-radius:999px;background:var(--ink);color:var(--bg);font-size:13px;vertical-align:middle}
 nav a{font-weight:600;color:inherit;min-height:44px;display:inline-flex;align-items:center}
 </style></head><body>
 <header><h1>Practice mode mock-ups</h1>
-<p>The phone layout you picked: a bottom bar with Training and Practice. Every phone runs; starting only shows what would start, and the coaching words are sample text. Desktop comes later.</p></header>
-<header><h2 style="margin:0 0 6px">The bottom bar (chosen)</h2><p>Training and Practice sit in a bar at the bottom of every home screen. The side in use is marked three ways: bold text, the accent color and a short line under it. The side last used opens first.</p></header>
+<p>The phone layout you picked: a bottom bar with Training and Practice. Desktop first, with three versions to pick from, then the phone screens you settled. Every screen runs; starting only shows what would start, and the coaching words are sample text.</p></header>
+<header><h2 style="margin:0 0 6px">Desktop: three ways to lay out home (to pick)</h2><p>For screens 1024 pixels wide or more, in place of the phone layout centered. Each one runs: click through it, or use the dark strip at the bottom right to jump to the welcome, a conversation or the coaching. <a href="desk.html?v=rail">Open A full size</a> · <a href="desk.html?v=tabs">B</a> · <a href="desk.html?v=both">C</a>.</p></header>
+<div class="desk">
+<figure><h3>A. A side menu, the groups beside the chosen one <span class="rec">Recommended</span></h3><p>Training and Practice sit in a menu down the left, where the phone has its bottom bar. The groups list on one side; the group you pick opens beside it, with its topics and Start practice, or its five stages and Continue training. One side at a time, as on the phone, and nothing to open or close.</p><div class="dframe"><iframe src="desk.html?v=rail" title="Version A: a side menu" tabindex="0"></iframe></div></figure>
+<figure><h3>B. Tabs at the top, the phone's single column</h3><p>The bottom bar becomes two tabs in a white bar at the top; the rest is the phone screen a little wider, with groups that open in place. Cheapest to build, but most of the screen stays empty.</p><div class="dframe"><iframe src="desk.html?v=tabs" title="Version B: tabs at the top" tabindex="0"></iframe></div></figure>
+<figure><h3>C. Training and practice side by side</h3><p>No switch at all: Training on the left, Practice on the right, each with its own start button. Both sides are always in view, but two start buttons compete for the eye, and a training group opens on a page of its own.</p><div class="dframe"><iframe src="desk.html?v=both" title="Version C: side by side" tabindex="0"></iframe></div></figure>
+</div>
+<header><h2 style="margin:0 0 6px">Desktop screens all three share</h2><p>The welcome shows its two choices side by side. The conversation keeps the site's desktop panel at the side, here holding the conversation's facts. Coaching sets the next practice beside what the coach said.</p></header>
+<div class="desk"><div class="pair">
+<figure><h3>Welcome</h3><div class="dframe"><iframe src="desk.html?v=rail&screen=first" title="Desktop welcome" tabindex="0"></iframe></div></figure>
+<figure><h3>Training in version A</h3><div class="dframe"><iframe src="desk.html?v=rail&screen=home&tab=train" title="Version A, training side" tabindex="0"></iframe></div></figure>
+<figure><h3>The conversation</h3><div class="dframe"><iframe src="desk.html?v=rail&screen=live&turns=15" title="Desktop conversation" tabindex="0"></iframe></div></figure>
+<figure><h3>Time out</h3><div class="dframe"><iframe src="desk.html?v=rail&screen=timeout" title="Desktop time out" tabindex="0"></iframe></div></figure>
+<figure><h3>Coaching</h3><div class="dframe"><iframe src="desk.html?v=rail&screen=coaching" title="Desktop coaching" tabindex="0"></iframe></div></figure>
+<figure><h3>Sittings used</h3><div class="dframe"><iframe src="desk.html?v=rail&screen=home&tab=practice&left=0" title="Version A, sittings used" tabindex="0"></iframe></div></figure>
+</div></div>
+<header><h2 style="margin:0 0 6px">Phone (chosen): the bottom bar</h2></header>
+<header><h2 style="margin:0 0 6px;font-size:18px">The bottom bar</h2><p>Training and Practice sit in a bar at the bottom of every home screen. The side in use is marked three ways: bold text, the accent color and a short line under it. The side last used opens first.</p></header>
 <div class="row">
 <figure><h3>Try it: from a first visit</h3><p>The whole flow, live. Your first choice and the side you last used are remembered on this device.</p><iframe src="e.html" title="Try it: from a first visit"></iframe></figure>
 <figure><h3>First visit</h3><p>A welcome with two equal choices, asked once: learn the method, or just practice. The bar shows both from then on.</p><iframe src="e.html?screen=first" title="First visit"></iframe></figure>
@@ -37,4 +61,7 @@ nav a{font-weight:600;color:inherit;min-height:44px;display:inline-flex;align-it
 <figure><h3>Winding down</h3><p>Five turns before the cap a note shows. If he is mid-point, up to 5 more turns let it finish, never past 25 turns or 70 cents.</p><iframe src="b2.html?screen=live&turns=15&left=1" title="Winding down"></iframe></figure>
 </div>
 <header><h2 style="margin:0">Earlier rounds</h2><p><a href="d.html">D, two doors on home</a> · <a href="b2.html?screen=home&amp;tab=practice">B, the switch with the training card</a> · <a href="a.html">A</a> · <a href="b.html?tab=practice">B as first shown</a> · <a href="c.html">C</a></p></header>
-</body></html>
+<script>
+const fit=()=>document.querySelectorAll('.dframe').forEach(f=>{f.querySelector('iframe').style.transform=`scale(${f.clientWidth/1280})`});
+addEventListener('resize',fit);fit();
+</script></body></html>
