@@ -371,7 +371,7 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
 
     const spent = used.reduce((sum, u) => sum + u.cost, 0);
     const roundEnded = Boolean(result?.round?.startsWith("ended"));
-    const closes = Boolean(sitting && result && (closesAfter(sitting.plan, { partEnded, roundEnded, spentMicros: spent }) || (mode === "practice" && roundEnded)));
+    const closes = Boolean(sitting && result && (closesAfter(sitting.plan, { partEnded, roundEnded }) || (mode === "practice" && roundEnded)));
     const writes = used.map((u) =>
       env.DB.prepare(
         `INSERT INTO usage (user_id, session_id, day, at, role, model, input_tokens, output_tokens, cache_read_tokens, cache_write_tokens, cost_micros)
