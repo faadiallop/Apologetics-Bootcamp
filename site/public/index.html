@@ -148,6 +148,27 @@
     font: 500 13px/1.2 var(--sans); color: var(--muted); cursor: pointer; }
   #bar button[aria-current="page"] { font-weight: 700; color: var(--accent-text); }
   #bar .mark { width: 24px; height: 3px; border-radius: 2px; background: var(--accent); }
+  /* From 1024 pixels: a rounded side menu, set off from the window's edges, in place of the bottom bar. */
+  @media (min-width: 1024px) {
+    #choose { display: flex; align-items: flex-start; }
+    #side { width: 240px; flex: none; position: sticky; top: 16px; height: calc(100vh - 32px); margin: 16px 0 16px 16px; padding: 24px 14px;
+      display: flex; flex-direction: column; gap: 8px; background: var(--s1); border: 1px solid var(--s1-edge); border-radius: 24px; box-shadow: 0 8px 24px rgba(10,22,40,.08); }
+    #side .brand { padding: 0 14px 16px; }
+    #side .items { display: flex; flex-direction: column; gap: 4px; }
+    #side button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; padding: 0 18px; border: 0; border-radius: 999px;
+      background: transparent; font: 500 15px/1 var(--sans); color: var(--muted); text-align: left; cursor: pointer; }
+    #side button:hover { background: var(--inset); color: var(--ink); }
+    #side button[aria-current="page"] { background: rgba(31,95,209,.14); color: var(--accent-text); font-weight: 700; }
+    #side .foot { margin-top: auto; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; border-radius: 18px; background: rgba(255,255,255,.6); }
+    #side .foot .dots { margin: 0; gap: 6px; }
+    #side .foot .dots i { width: 10px; height: 10px; }
+    #choose .home { flex: 1; min-width: 0; max-width: none; margin: 0; padding: 32px 40px 64px; }
+    #choose .home > * { max-width: 1080px; }
+    #choose .home #allow { display: none; }
+    .welcome { max-width: 780px; }
+    .choices { grid-template-columns: 1fr 1fr; gap: 16px; }
+    .choice { min-height: 112px; padding: 20px; }
+  }
   .group { display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 16px; background: var(--s1); border: 1px solid var(--s1-edge); color: var(--ink); text-decoration: none; }
   .group:hover { text-decoration: none; background: rgba(255,255,255,.85); }
   .group.compact { flex-direction: row; align-items: center; justify-content: space-between; min-height: 56px; padding: 0 14px; }
@@ -413,8 +434,9 @@
       <button type="button" class="choice" data-act="choose" data-side="train"><span class="choice-sign" aria-hidden="true"><svg class="icon s22"><use href="#i-chart"/></svg></span><span class="choice-text"><b>Learn the method</b><span>Step-by-step lessons from the coach, then practice.</span></span><svg class="icon s18" aria-hidden="true"><use href="#i-next"/></svg></button>
       <button type="button" class="choice" data-act="choose" data-side="practice"><span class="choice-sign" aria-hidden="true"><svg class="icon s22"><use href="#i-mic"/></svg></span><span class="choice-text"><b>Just practice</b><span>Conversations with a member, then quick coaching.</span></span><svg class="icon s18" aria-hidden="true"><use href="#i-next"/></svg></button>
     </div>
-    <p class="caption muted">You get two sittings a day to use any way you like: two stretches of training, two practice conversations, or one of each. Switch any time from the bar at the bottom.</p>
+    <p class="caption muted">You get two sittings a day to use any way you like: two stretches of training, two practice conversations, or one of each. <span id="switch-how">Switch any time from the bar at the bottom.</span></p>
   </section>
+  <nav id="side" aria-label="Sections" hidden></nav>
   <div class="home">
     <div class="home-head">
       <p id="today" class="mono"></p>
@@ -1373,6 +1395,24 @@ function renderHome() {
     const on = id === side;
     return `<button type="button" data-act="side" data-side="${id}"${on ? ' aria-current="page"' : ""}>${icon(sign)}<span>${name}</span>${on ? '<span class="mark" aria-hidden="true"></span>' : ""}</button>`;
   }).join("");
+  // From 1024 pixels the side menu takes the bar's place; one of the two shows, never both.
+  $("bar").hidden = welcome || desktop.matches;
+  $("side").hidden = welcome || !desktop.matches;
+  $("switch-how").textContent = desktop.matches ? "Switch any time from the menu on the left." : "Switch any time from the bar at the bottom.";
+  $("side").innerHTML = `<p class="eyebrow brand">Apologetics Boot Camp</p>
+    <div class="items">${SIDES.map(([id, name, sign]) => `<button type="button" data-act="side" data-side="${id}"${id === side ? ' aria-current="page"' : ""}>${icon(sign)}<span>${name}</span></button>`).join("")}</div>
+    ${sittingsFoot()}`;
+}
+
+// The side menu's foot: a dot for each of the day's sittings, filled while it is left, and the month's count.
+function sittingsFoot() {
+  const d = ui.status;
+  if (!d || !d.sittings_left) return "";
+  const of = d.sittings_a_day ?? 2;
+  const left = Math.max(0, Math.min(d.sittings_left.today, d.sittings_left.month));
+  const dots = `<span class="dots" aria-hidden="true">${Array.from({ length: of }, (_, i) => `<i class="${i < left ? "on" : ""}"></i>`).join("")}</span>`;
+  const line = left > 0 ? `${left} of ${of} sittings left` : `Sittings used · ${opensWhen(d.sittings_left.month <= 0 ? "sittings-month" : "sittings-day")}`;
+  return `<div class="foot"><p class="eyebrow">Today</p>${dots}<p class="small">${esc(line)}</p><p class="caption muted">${Math.max(0, d.sittings_left.month)} left this month</p></div>`;
 }
 
 function renderPath(g) {
