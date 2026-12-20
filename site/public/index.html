@@ -280,6 +280,17 @@
   #live-sub { font-size: 15px; }
   #coaching { flex: 1; display: flex; flex-direction: column; gap: 24px; padding: 8px 0 24px; overflow-y: auto; width: 100%; max-width: 640px; align-self: center; }
   #coaching h2 { font: 700 28px/1.2 var(--sans); margin: 4px 0 0; }
+  .coaching-said { display: flex; flex-direction: column; gap: 24px; }
+  /* On a wide screen the next practice, and the way to the training, sit beside what the coach said. */
+  @media (min-width: 1024px) {
+    #coaching { display: grid; max-width: 1040px; grid-template-columns: 3fr 2fr; grid-template-rows: auto auto auto auto 1fr; column-gap: 32px; row-gap: 24px; align-items: start;
+      grid-template-areas: "home home" "title title" "said then" "said training" "said ."; }
+    #coaching-home { grid-area: home; justify-self: start; }
+    #coaching-title { grid-area: title; }
+    .coaching-said { grid-area: said; }
+    #coaching-then { grid-area: then; }
+    #coaching-training { grid-area: training; justify-self: center; }
+  }
   .coaching-voice { display: flex; align-items: center; gap: 14px; }
   .coaching-orb { width: 52px; height: 52px; border-radius: 50%; background: #fff; display: flex; gap: 3px; align-items: center; justify-content: center; flex: none; }
   .coaching-orb i { display: block; width: 3px; height: 22px; border-radius: 2px; background: var(--accent); transform: scaleY(.3); }
@@ -465,21 +476,27 @@
       <section id="coaching" hidden aria-labelledby="coaching-title">
         <button id="coaching-home" class="link" type="button" style="align-self:flex-start"><svg class="icon s16" aria-hidden="true"><use href="#i-back"/></svg>Home</button>
         <h2 id="coaching-title" tabindex="-1">Coaching</h2>
-        <div class="ink-card coaching-voice">
-          <div class="coaching-orb" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
-          <div id="coaching-status" role="status"><b></b><small></small></div>
-          <button id="coaching-voice" type="button"></button>
+        <div class="coaching-said">
+          <div class="ink-card coaching-voice">
+            <div class="coaching-orb" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+            <div id="coaching-status" role="status"><b></b><small></small></div>
+            <button id="coaching-voice" type="button"></button>
+          </div>
+          <ul class="coaching-list">
+            <li class="coaching-item"><span>What worked</span><q id="coaching-worked"></q></li>
+            <li class="coaching-item"><span>Try saying</span><q id="coaching-try"></q></li>
+          </ul>
         </div>
-        <ul class="coaching-list">
-          <li class="coaching-item"><span>What worked</span><q id="coaching-worked"></q></li>
-          <li class="coaching-item"><span>Try saying</span><q id="coaching-try"></q></li>
-        </ul>
-        <section class="surface card-pad coaching-item" aria-labelledby="coaching-next-label">
+        <section id="coaching-then" class="surface card-pad coaching-item" aria-labelledby="coaching-next-label">
           <span id="coaching-next-label" class="eyebrow">Next practice</span>
           <p id="coaching-next"></p>
           <div id="coaching-start"></div>
         </section>
         <button id="coaching-training" class="link" type="button" style="align-self:center">See the training</button>
+      </section>
+            <button id="coaching-training" class="link" type="button" style="align-self:center">See the training</button>
+          </div>
+        </div>
       </section>
       <div class="controls">
         <div class="control">
