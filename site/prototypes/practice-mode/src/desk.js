@@ -8,14 +8,26 @@ let saved = null;
 try { saved = localStorage.getItem(KEY); } catch {}
 state.screen = q.get("screen") || (saved ? "home" : "first");
 state.tab = q.get("tab") || saved || "practice";
-state.sel = q.get("sel") || "islam";
 state.open = q.get("open") || "";
 state.turns = Number(q.get("turns") ?? 4);
 state.speaking = true;
 const remember = (s) => { try { localStorage.setItem(KEY, s); } catch {} };
 const MEMBER = "Karim";
 const STAGES = ["Foundation", "Know them", "The method", "Their answers", "Turn to Christ"];
-const STAGE_AT = { "islam": 5, "atheism": 1 };
+state.sel = q.get("sel") || (q.get("tab") === "train" ? "atheism" : "islam");
+const STAGE_AT = { "islam": 4, "atheism": 1 };
+// Fixture progress, in the shapes the site's own path, tactic board and milestones pages show.
+const STAGE_ROWS = {
+  "atheism": [["Who they are", "Done"], ["What they believe", "1 of 2 in a row"]],
+  "islam": [["Telling the gospel", "Done"], ["Crossing to Christ", "Done"], ["Full conversations", "Done"]],
+};
+const TACTICS = {
+  "islam": [["Gather", "cleared", 9, 10], ["Burden of proof", "cleared", 8, 9], ["The rescues", "cleared", 7, 8], ["Staying on topic", "cleared", 6, 6], ["Steamroller", "hard", 2, 6], ["Questions that make the point", "drilling", 5, 7], ["Turnabout", "cleared", 4, 5], ["Finding the flaws", "not_taught", 0, 0], ["Experts and facts", "not_taught", 0, 0]],
+  "atheism": [["Gather", "drilling", 3, 5], ["Burden of proof", "not_taught", 0, 0], ["The rescues", "not_taught", 0, 0], ["Staying on topic", "not_taught", 0, 0], ["Steamroller", "not_taught", 0, 0], ["Questions that make the point", "not_taught", 0, 0], ["Turnabout", "not_taught", 0, 0], ["Finding the flaws", "not_taught", 0, 0], ["Experts and facts", "not_taught", 0, 0]],
+};
+const MILESTONES = { "islam": { street: "Reached 4 Dec", members: 3, capable: true }, "atheism": { street: "", members: 0, capable: false } };
+state.group = q.get("group") || "islam";
+state.pane = q.get("pane") || "path";
 const topicText = () => state.topic === "any" ? "Any topic" : state.topic;
 
 start = function (kind, g, topic) {
@@ -26,7 +38,7 @@ start = function (kind, g, topic) {
 document.addEventListener("click", (e) => {
   const c = e.target.closest("[data-choose]"); if (c) { state.tab = c.dataset.choose; remember(state.tab); state.screen = "home"; state.focusSide = state.tab; render(); return; }
   const t = e.target.closest("[data-nav]"); if (t) { state.tab = t.dataset.nav; remember(state.tab); state.open = ""; state.screen = "home"; state.topic = "any"; render(); return; }
-  const s = e.target.closest("[data-sel]"); if (s) { e.preventDefault(); state.sel = s.dataset.sel; state.topic = "any"; render(); return; }
+  const s = e.target.closest("[data-sel]"); if (s) { e.preventDefault(); state.sel = s.dataset.sel; state.topic = "any"; state.pane = "path"; state.filter = "all"; render(); return; }
   const o = e.target.closest("[data-open]"); if (o) { e.preventDefault(); state.open = state.open === o.dataset.open ? "" : o.dataset.open; state.topic = "any"; render(); return; }
   const gp = e.target.closest("[data-group-page]"); if (gp) { e.preventDefault(); state.sel = gp.dataset.groupPage; state.screen = "group"; render(); return; }
   const sp = e.target.closest("[data-speak]"); if (sp) { state.speaking = !state.speaking; render(); return; }
@@ -39,29 +51,70 @@ document.addEventListener("change", (e) => { if (e.target.name === "dgroup") { s
 const lockedOr = (kind, g, label, cls) => state.left > 0
   ? `<button class="btn ${cls}" type="button" data-start="${kind}" data-group="${g}">${icon("mic")}<span>${label}</span></button>`
   : `<button class="btn" type="button" aria-disabled="true">${icon("lock")}<span>${label} · Opens at 12:00 AM</span></button>`;
-const rowSub = (g, tab) => tab === "practice" ? `${TOPICS[g].length} topics` : (TRAINING[g] ? esc(TRAINING[g].line.split(" · ")[0]) : "Not started");
+const rowSub = (g, tab) => tab === "practice" ? `${TOPICS[g].length} topics` : stageLine(g);
 const nextUp = (cls = "") => `<div class="ink-card stack ${cls}"><p class="small"><span class="eyebrow" style="display:block;margin-bottom:2px">Next up · Islam</span>${esc(TRAINING.islam.next)}</p><div>${lockedOr("training", "islam", "Continue training", "inverse")}</div></div>`;
 const topicList = (g) => `<fieldset class="list-picks"><legend class="eyebrow" style="margin-bottom:8px">What should the member raise?</legend>
   ${["any", ...TOPICS[g]].map((t) => `<label><input type="radio" name="topic" value="${esc(t)}" ${state.topic === t ? "checked" : ""}><span>${t === "any" ? "Any topic (surprise me)" : esc(t)}</span></label>`).join("")}</fieldset>`;
+const bar = (g) => { const at = STAGE_AT[g] ?? -1; return `<span class="stages" role="img" aria-label="${at < 0 ? "Not started" : `Stage ${at + 1} of 5`}">${STAGES.map((_, i) => `<i class="${i < at ? "done" : i === at ? "now" : ""}"></i>`).join("")}</span>`; };
+const stageLine = (g) => { const at = STAGE_AT[g] ?? -1; return at < 0 ? "Not started" : `Stage ${at + 1} of 5 · ${STAGES[at]}`; };
+const cleared = (g) => (TACTICS[g] || []).filter((t) => t[1] === "cleared").length;
+const counts = (g) => `<div class="surface rows"><div class="row"><span>Tactics</span><span class="muted">${cleared(g)} of 9 cleared</span></div><div class="row"><span>Street ready</span><span class="muted">${MILESTONES[g]?.street ? "Reached" : `${MILESTONES[g]?.members ?? 0} of 3 members passed`}</span></div></div>`;
+// The site's stage path: a node per stage, the current stage's rows under it.
 const path = (g) => {
   const at = STAGE_AT[g] ?? -1;
-  return `<ol class="dk-path">${STAGES.map((n, i) => {
-    const st = at < 0 ? "later" : i < at ? "done" : i === at ? "now" : "later";
-    const mark = st === "done" ? icon("check", "s16") : "";
-    const right = st === "done" ? "Passed" : st === "now" ? '<span class="chip current">In progress</span>' : "";
-    return `<li class="${st}"><span class="dk-node" aria-hidden="true">${mark}</span><span class="dk-stage">${i + 1}. ${n}</span><span class="dk-right">${right}</span></li>`;
-  }).join("")}${at === 5 ? `<li class="now"><span class="dk-node" aria-hidden="true">${icon("check", "s16")}</span><span class="dk-stage">Street ready</span><span class="dk-right"><span class="chip current">Full conversations</span></span></li>` : ""}</ol>`;
+  return `<ol class="path">${STAGES.map((n, i) => {
+    const st = at < 0 ? "locked" : i < at ? "done" : i === at ? "now" : "locked";
+    const node = st === "done" ? `<span class="node done">${icon("check", "s16")}</span>` : `<span class="node ${st}">${i + 1}</span>`;
+    const line = i < 4 ? `<span class="link-line${st === "done" ? " passed" : ""}"></span>` : "";
+    const sub = st === "done" ? `<div class="caption">Done</div>` : at < 0 && i === 0 ? `<div class="caption">Not started</div>` : "";
+    const rows = st === "now" ? `<div class="surface rows">${(STAGE_ROWS[g] || []).map(([a, b]) => `<div class="row"><span>${a}</span><span style="font-weight:600">${b}</span></div>`).join("")}<div class="row"><a href="#" data-pane="tactics" style="display:flex;justify-content:space-between;width:100%;align-items:center">All 9 tactics${icon("next", "s16")}</a></div></div>` : "";
+    return `<li><div class="rail">${node}${line}</div><div class="body"><div class="title">${n}</div>${sub}${rows}</div></li>`;
+  }).join("")}</ol>`;
 };
+const tacticBoard = (g) => {
+  const list = TACTICS[g] || TACTICS.atheism.map((t) => [t[0], "not_taught", 0, 0]);
+  const hard = list.find((t) => t[1] === "hard");
+  const rows = list.filter((t) => state.filter === "hard" ? t[1] === "hard" : state.filter === "cleared" ? t[1] === "cleared" : true).map(([n, st, h, c]) => {
+    if (st === "not_taught") return `<li class="tactic untaught"><div class="top"><span>${n}</span><span class="caption">Not yet taught</span></div></li>`;
+    const chip = st === "cleared" ? ["", "Cleared"] : st === "hard" ? ["hard", "Hard · 0 of 2"] : ["current", "Drilling · 1 of 2"];
+    return `<li class="tactic${st === "hard" ? " hard" : ""}"><div class="top"><span style="font-weight:600">${n}</span><span class="chip ${chip[0]}">${chip[1]}</span></div><div class="count"><div class="bar" role="img" aria-label="${h} hits of ${c} chances"><i class="${st === "cleared" ? "" : st === "hard" ? "hard" : "now"}" style="width:${Math.round(h / c * 100)}%"></i></div><span aria-hidden="true">${h} of ${c}</span></div></li>`;
+  }).join("");
+  const f = (id, n) => `<button type="button" data-filter="${id}" aria-pressed="${(state.filter || "all") === id}">${n}</button>`;
+  return `<a href="#" class="back" data-pane="path">${icon("back")}Your path</a><div><p class="eyebrow">Training · ${NAME[g]}</p><h2 class="dk-h2">Tactic board</h2></div>
+    ${hard ? `<div class="banner shut">${icon("info")}<div><b style="display:inline">Hard right now:</b> ${hard[0].toLowerCase()}. Missed ${hard[3] - hard[2]} of ${hard[3]} chances in your last three rounds.</div></div>` : ""}
+    <div class="seg dk-seg" role="group" aria-label="Show">${f("all", "All")}${f("hard", "Hard")}${f("cleared", "Cleared")}</div>
+    <ul class="surface" style="list-style:none;margin:0;padding:0">${rows || '<li class="tactic"><span class="muted">None yet.</span></li>'}</ul>
+    <p class="caption">Bars show hits out of chances in your last three rounds.</p>`;
+};
+const milestones = (g) => {
+  const m = MILESTONES[g] || { street: "", members: 0, capable: false };
+  const lock = `<svg class="icon s18" role="img" aria-label="Locked"><use href="#i-lock"/></svg>`;
+  const members = ["gentle", "firmer", "hardest"].map((k, i) => { const st = i < m.members ? "done" : i === m.members ? "now" : "locked"; return `<div class="member"><span class="dot ${st}">${st === "done" ? icon("check", "s16") : ""}</span><span${st === "now" ? ' style="font-weight:600"' : ""}>Member ${i + 1} · ${k}</span><span class="caption">${st === "done" ? "Passed" : st === "now" ? "Up next" : "Locked"}</span></div>`; }).join("");
+  return `<a href="#" class="back" data-pane="path">${icon("back")}Your path</a><div><p class="eyebrow">Training · ${NAME[g]}</p><h2 class="dk-h2">From trainee to trainer</h2></div>
+    <div class="dk-stones">
+    <section class="stone ${m.capable ? "current" : "locked"}"><div class="top"><h3 style="font:inherit">Master</h3>${lock}</div><p class="caption">Pass two practice rounds as the coach, then train two Christians and debrief each.</p></section>
+    <section class="stone ${m.capable ? "current" : "locked"}"><div class="top"><h3 style="font:inherit">Capable</h3>${m.capable ? '<span class="chip current">In progress</span>' : lock}</div><div class="facts"><div><span>Every tactic cleared</span><span>${cleared(g)} of 9</span></div><div><span>Rapid-fire answers</span><span>9 of 10 needed</span></div><div><span>Real conversations debriefed</span><span>1 of 3</span></div></div></section>
+    <section class="stone ${m.street ? "reached" : "current"}"><div class="top"><h3 style="font:inherit">Street ready</h3>${m.street ? `<span class="chip">${icon("check", "s16")}${m.street}</span>` : '<span class="chip current">In progress</span>'}</div><p class="caption muted">Pass a full conversation with each of the first three members, in order of difficulty.</p><div class="facts" style="gap:8px">${members}</div></section>
+    <section class="stone surface" style="flex-direction:row;justify-content:space-between;align-items:center"><h3 style="font-size:16px">Trainee</h3><span class="caption">Started 2 Nov</span></section></div>
+    <blockquote>“Every disciple who is fully trained will be like his teacher.” Luke 6:40</blockquote>`;
+};
+document.addEventListener("click", (e) => {
+  const pn = e.target.closest("[data-pane]"); if (pn) { e.preventDefault(); state.pane = pn.dataset.pane; render(); return; }
+  const fl = e.target.closest("[data-filter]"); if (fl) { state.filter = fl.dataset.filter; render(); }
+}, true);
 const practiceDetail = (g) => `<div class="dk-detail" aria-labelledby="dh">
   <div><p class="eyebrow">Practice</p><h2 id="dh" class="dk-h2">${NAME[g]}</h2><p class="small muted-ink" style="margin-top:6px">A member of this group talks with you about one topic. Short coaching at the end.</p></div>
   ${topicList(g)}
   <div class="dk-actions">${lockedOr("practice", g, "Start practice", "primary")}<span class="caption muted-ink">Nothing here counts toward your training.</span></div></div>`;
 const trainingDetail = (g) => {
   const t = TRAINING[g];
+  if (state.pane === "tactics") return `<div class="dk-detail">${tacticBoard(g)}</div>`;
+  if (state.pane === "milestones") return `<div class="dk-detail">${milestones(g)}</div>`;
+  const next = t ? `<div class="next"><b>Next session</b>${esc(t.next)}</div>` : `<div class="next"><b>Your first session</b>The coach asks where you start, then teaches or practices from there.</div>`;
   return `<div class="dk-detail" aria-labelledby="dh">
-  <div><p class="eyebrow">Training</p><h2 id="dh" class="dk-h2">${NAME[g]}</h2><p class="small muted-ink" style="margin-top:6px">${t ? esc(t.line) : "Not started. The coach asks where you start, then teaches from there."}</p></div>
-  ${t ? `<div class="ink-card stack"><p class="small"><span class="eyebrow" style="display:block;margin-bottom:2px">Next up</span>${esc(t.next)}</p><div>${lockedOr("training", g, "Continue training", "inverse")}</div></div>` : `<div>${lockedOr("training", g, "Start training", "primary")}</div>`}
-  <section aria-labelledby="ph"><h3 id="ph" class="eyebrow" style="margin-bottom:10px">The five stages</h3>${path(g)}</section></div>`;
+  <div><p class="eyebrow">Training · ${NAME[g]}</p><h2 id="dh" class="dk-h2">Your path</h2>
+    <div class="head-row" style="margin-top:4px"><p class="mono">${stageLine(g)}</p>${STAGE_AT[g] !== undefined ? `<a class="link" href="#" data-pane="milestones" style="color:var(--ink)">Milestones${icon("next", "s16")}</a>` : ""}</div></div>
+  <div class="dk-path-grid"><div>${path(g)}</div><div class="stack">${next}<div>${lockedOr("training", g, t ? "Continue training" : "Start training", "primary")}</div>${STAGE_AT[g] !== undefined ? counts(g) : ""}</div></div></div>`;
 };
 const used = () => state.left <= 0 ? shutCard() : "";
 const brand = `<span class="eyebrow">Apologetics Boot Camp</span>`;
@@ -76,14 +129,13 @@ function homeRail() {
   <nav class="dk-rail" aria-label="Sections">
     <div class="brand">${brand}</div>
     <div class="dk-nav">${[["train", "Training", "chart"], ["practice", "Practice", "mic"]].map(([id, n, ic]) => `<button type="button" data-nav="${id}" ${tab === id ? 'aria-current="page"' : ""}>${icon(ic)}${n}</button>`).join("")}</div>
-    <div class="foot"><p class="eyebrow">Today</p><p class="small">${state.left > 0 ? `${state.left} of 2 sittings left` : "Sittings used · open at 12:00 AM"}</p><p class="caption muted-ink">${state.month} left this month</p></div>
+    <div class="foot"><p class="eyebrow">Today</p><span class="dots" aria-hidden="true">${[0, 1].map((i) => `<i class="${i < state.left ? "" : "used"}"></i>`).join("")}</span><p class="small">${state.left > 0 ? `${state.left} of 2 sittings left` : "Sittings used · open at 12:00 AM"}</p><p class="caption muted-ink">${state.month} left this month</p></div>
   </nav>
   <main class="dk-main">
     <div class="dk-headrow"><div><p class="mono">Saturday, 19 December</p><h1 class="dk-h1">${tab === "train" ? "Choose a group to train" : "Choose a group to practice"}</h1></div></div>
     ${used()}
-    ${tab === "train" ? `<div class="dk-wide">${nextUp()}</div>` : ""}
     <div class="dk-ld">
-      <ul class="dk-list" aria-label="Groups">${GROUPS.map(([id, n]) => `<li><button type="button" class="dk-row" data-sel="${id}" ${state.sel === id ? 'aria-current="true"' : ""}><span><span class="name">${n}</span><span class="sub">${rowSub(id, tab)}</span></span>${icon("next", "s16")}</button></li>`).join("")}</ul>
+      <ul class="dk-list" aria-label="Groups">${GROUPS.map(([id, n]) => `<li><button type="button" class="dk-row" data-sel="${id}" ${state.sel === id ? 'aria-current="true"' : ""}><span><span class="name">${n}</span><span class="sub">${rowSub(id, tab)}</span>${tab === "train" ? bar(id) : ""}</span>${icon("next", "s16")}</button></li>`).join("")}</ul>
       ${tab === "train" ? trainingDetail(state.sel) : practiceDetail(state.sel)}
     </div>
   </main></div>`;
@@ -170,6 +222,25 @@ function live(st, head, sub, extra = "") {
   </div></div>`;
 }
 
+// A training sitting: the site's live screen, with its desktop progress panel at the side.
+function trainingLive() {
+  const g = STAGE_AT[state.group] !== undefined && STAGE_AT[state.group] < 5 ? state.group : "atheism";
+  return `<div id="live" data-state="timeout">
+  <header class="live-top"><div style="display:flex;flex-direction:column;gap:2px"><span class="eyebrow">Training · ${esc(NAME[g])}</span><span class="title">What they believe</span></div><span class="mono">${state.left} of 2 sittings left today</span></header>
+  <div class="live-body"><div class="voice-col"><div class="stage-area">
+    <div class="orb-wrap" aria-hidden="true"><span class="ring r1"></span><span class="ring r2"></span><span class="ring r3"></span><div class="orb"><i></i><i></i><i></i><i></i><i></i></div></div>
+    <div style="display:flex;flex-direction:column;gap:6px;align-items:center;padding:0 8px"><p id="live-head">Coach</p><p id="live-sub">Tell me in your own words what an atheist means by “reason”.</p></div></div>
+    <div class="controls"><div class="control"><button class="round-btn" type="button" aria-label="Mute">${icon("mic", "s22")}</button><span aria-hidden="true">Mute</span></div>
+      <div class="control"><button id="centre" type="button" aria-disabled="true">Your turn</button><span aria-hidden="true"></span></div>
+      <div class="control"><button class="round-btn" type="button" aria-label="End" data-screen="home">${icon("x", "s22")}</button><span aria-hidden="true">End</span></div></div></div>
+    <aside class="dk-panel" aria-labelledby="pp"><div class="head-row"><h2 id="pp" style="font:700 26px/1.1 var(--sans)">Your progress</h2><span class="mono muted" style="font-size:12px">${esc(NAME[g])}</span></div>
+      <p class="small muted">Training keeps going while this is open.</p>
+      <p class="mono">${stageLine(g)}</p>${bar(g)}
+      <div class="rows" style="border:1px solid var(--line);border-radius:16px;margin:0;padding:0">${(STAGE_ROWS[g] || []).map(([a, b]) => `<div class="row"><span>${a}</span><span style="font-weight:600">${b}</span></div>`).join("")}</div>
+      ${counts(g)}</aside>
+  </div></div>`;
+}
+
 function coaching() {
   const nextBtn = state.left > 0
     ? `<button class="btn primary wide" type="button" data-next="1">${icon("mic")}<span>Start this practice</span></button>`
@@ -201,7 +272,7 @@ function render() {
   else if (s === "live") html = live("member", `${MEMBER} is speaking`, "A street apologist, outside the mosque");
   else if (s === "timeout") html = live("timeout", "Coach", "He said the Gospel was lost. Ask him which Gospel the Qur'an told Christians to judge by.", `<button class="btn secondary" type="button" data-screen="live">Back to ${MEMBER}</button>`);
   else if (s === "coaching") html = coaching();
-  else if (s === "training") html = `<header class="dk-top">${brand}${sitLine()}</header><main class="dk-col"><div class="ink-card stack"><p class="eyebrow">Training · ${esc(NAME[state.group])}</p><p>The training sitting opens here, as it does today, with its progress panel at the side.</p><div><button class="btn inverse" type="button" data-screen="home">Back home</button></div></div></main>`;
+  else if (s === "training") html = trainingLive();
   $("app").innerHTML = html + demo();
   const f = document.querySelector("[data-focus] h2"); if (f) { f.focus({ preventScroll: true }); state.focusSide = ""; }
 }

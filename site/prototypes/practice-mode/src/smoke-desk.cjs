@@ -19,7 +19,17 @@ for (const v of ["rail", "tabs", "both"]) {
   ok(/Choose a group to practice|Start practice/.test(app()), v + " practice home");
   if (v === "tabs") { p.click('[data-open="islam"]'); ok(/Start practice/.test(app()), "tabs open row"); }
   if (v !== "both") { p.click('[data-nav="train"]'); ok(/Continue training/.test(app()), v + " training side"); p.click('[data-nav="practice"]'); }
-  if (v === "rail") { p.click('[data-sel="atheism"]'); ok(/Logic and reason/.test(app()), "rail selects atheism topics"); }
+  if (v === "rail") {
+    p.click('[data-sel="atheism"]'); ok(/Logic and reason/.test(app()), "rail selects atheism topics");
+    p.click('[data-nav="train"]'); p.click('[data-sel="islam"]');
+    ok(/Your path/.test(app()) && /class="path"/.test(app()) && /Milestones/.test(app()), "rail training pane shows the path");
+    ok(p.d.querySelectorAll(".dk-row .stages").length === 5, "stage bar on every training row");
+    p.click('[data-pane="milestones"]'); ok(/From trainee to trainer/.test(app()) && /Street ready/.test(app()), "milestones in pane");
+    p.click('[data-pane="path"]'); p.click('[data-pane="tactics"]'); ok(/Tactic board/.test(app()) && /Hard right now/.test(app()), "tactic board in pane");
+    p.click('[data-filter="cleared"]'); ok(!/Steamroller/.test(p.d.querySelector(".dk-detail ul").textContent), "filter cleared");
+    p.click('[data-sel="atheism"]'); ok(/Your path/.test(app()), "new group resets pane");
+    p.click('[data-nav="practice"]'); p.click('[data-sel="islam"]');
+  }
   if (v === "both") { const r = p.d.querySelector('input[name="dgroup"][value="atheism"]'); r.checked = true; r.dispatchEvent(new p.w.Event("change", { bubbles: true })); ok(/Logic and reason/.test(app()), "both picks atheism"); }
   if (v === "tabs") p.click('[data-open="islam"]');
   // Start a practice: live screen, time out, coaching, start next.
@@ -35,7 +45,7 @@ for (const v of ["rail", "tabs", "both"]) {
   ok(!p.d.querySelector('[data-start]'), v + " no live start buttons when used");
   ok(p.errs.length === 0, v + " no script errors " + p.errs.join(";"));
   // Every static frame the overview page uses renders without error.
-  for (const s of ["first", "home&tab=train", "home&tab=practice", "home&left=0&tab=practice", "group&sel=atheism", "live", "live&turns=15", "timeout", "coaching"]) {
+  for (const s of ["training&group=atheism", "home&tab=train&sel=islam&pane=milestones", "home&tab=train&sel=islam&pane=tactics", "first", "home&tab=train", "home&tab=practice", "home&left=0&tab=practice", "group&sel=atheism", "live", "live&turns=15", "timeout", "coaching"]) {
     const f = open(`?v=${v}&screen=${s}`);
     ok(f.errs.length === 0 && f.d.getElementById("app").innerHTML.length > 200, `${v} ${s} renders`);
     ok(!f.d.querySelector(".dk-demo"), `${v} ${s} has no demo strip`);
