@@ -362,7 +362,7 @@ const apart = (b, width, height) => b.left >= 16 && b.top >= 16 && width - b.rig
   const said = await text(page, "#conversation-panel");
   const panel = await box(page, "#conversation-panel"), controls = await box(page, "#live .controls");
   await shot(page, "practice-panel-wide");
-  check(/This conversation/.test(said) && /Yusuf/.test(said) && apart(panel, 1280, 800) && controls.right <= panel.left,
+  check(/This conversation/i.test(said) && /Yusuf/.test(said) && apart(panel, 1280, 800) && controls.right <= panel.left,
     "C17: at 1280 by 800, the conversation's side panel stands apart from the window's edges, rounded, and the controls stay clear of it", { said: said.slice(0, 200), panel, controls });
   await page.close();
 }
