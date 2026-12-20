@@ -168,6 +168,20 @@
     .welcome { max-width: 780px; }
     .choices { grid-template-columns: 1fr 1fr; gap: 16px; }
     .choice { min-height: 112px; padding: 20px; }
+    /* The group list beside a pane for the chosen group. */
+    .list-pane { display: grid; grid-template-columns: minmax(240px, 320px) 1fr; gap: 24px; align-items: start; }
+    .desk-row { flex-direction: row; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 60px; padding: 12px 16px;
+      font: inherit; text-align: left; cursor: pointer; }
+    .desk-row .text { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 0; }
+    .desk-row .sub { font-size: 13px; color: var(--muted); }
+    .desk-row .stages { max-width: 160px; margin-top: 4px; }
+    .desk-row[aria-current="true"] { background: #fff; box-shadow: 0 0 0 2px var(--ink); }
+    #pane { min-width: 0; display: flex; flex-direction: column; gap: 20px; padding: 28px; border-radius: 24px; background: var(--s2); }
+    #pane h2 { font: 700 24px/1.2 var(--sans); margin-top: 4px; }
+    #pane .next, #pane .surface, #pane .rows { background: #fff; }
+    #pane .pane-path { display: grid; grid-template-columns: 1fr minmax(240px, 300px); gap: 24px; align-items: start; }
+    #pane .pane-side, #pane .pane-actions { display: flex; flex-direction: column; gap: 12px; }
+    #pane .counts .rows { border: 1px solid var(--line); border-radius: 16px; }
   }
   .group { display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 16px; background: var(--s1); border: 1px solid var(--s1-edge); color: var(--ink); text-decoration: none; }
   .group:hover { text-decoration: none; background: rgba(255,255,255,.85); }
@@ -464,7 +478,10 @@
     <div id="why" class="banner" hidden></div>
     <h2 id="choose-title" tabindex="-1">Choose a group to train</h2>
     <div id="bottom"></div>
-    <ul id="groups" aria-labelledby="choose-title"></ul>
+    <div class="list-pane">
+      <ul id="groups" aria-labelledby="choose-title"></ul>
+      <section id="pane" aria-labelledby="pane-title" hidden></section>
+    </div>
   </div>
   <nav id="bar" aria-label="Sections"></nav>
 </div>
@@ -1368,6 +1385,16 @@ function setSide(side) {
   store.setItem("home-side", side);
   ui.open = "";
   ui.topic = "any";
+  chosen.train = chosen.practice = null;
+}
+
+// On a desktop, the group chosen in the list on each side. Until he chooses, Training opens on the group
+// Continue training would resume, Practice on the group last practiced on this device; failing those, the first.
+const PRACTICED = "practice-group";
+const chosen = { train: null, practice: null };
+function chosenGroup(side) {
+  const g = chosen[side] || (side === "practice" ? store.getItem(PRACTICED) : continueGroup());
+  return NAME[g] ? g : GROUPS[0][0];
 }
 
 function nextUp() {
@@ -1387,13 +1414,16 @@ function startPractice(g) {
   if (shut) return `<button class="btn primary wide" type="button" aria-disabled="true">${icon("lock")}<span>Start practice · ${esc(opensWhen(shut))}</span></button>`;
   return `<button id="start-practice" class="btn primary wide" type="button" data-act="practice" data-group="${g}" data-topic="${esc(ui.topic)}">${icon("mic")}<span>Start practice</span></button>`;
 }
-function practiceItem(g) {
-  const topics = topicsOf(g), open = ui.open === g;
-  const count = topics.length ? `${topics.length} topic${topics.length === 1 ? "" : "s"}` : "";
+const topicCount = (g) => { const n = topicsOf(g).length; return n ? `${n} topic${n === 1 ? "" : "s"}` : ""; };
+function topicPicks(g) {
   const choice = (id, name) => `<label class="pick"><input type="radio" name="topic" value="${esc(id)}"${ui.topic === id ? " checked" : ""}><span>${esc(name)}</span></label>`;
+  return `<fieldset class="picks"><legend class="small muted">What should the member raise?</legend>
+        ${choice("any", "Any topic (surprise me)")}${topicsOf(g).map((t) => choice(t.id, t.name)).join("")}</fieldset>`;
+}
+function practiceItem(g) {
+  const open = ui.open === g, count = topicCount(g);
   const body = open ? `<div id="topics-${g}" class="card-pad" style="padding-top:0">
-      <fieldset class="picks"><legend class="small muted">What should the member raise?</legend>
-        ${choice("any", "Any topic (surprise me)")}${topics.map((t) => choice(t.id, t.name)).join("")}</fieldset>
+      ${topicPicks(g)}
       ${startPractice(g)}</div>` : "";
   return `<li class="surface practice-group"><button type="button" class="group compact" data-act="topics" data-group="${g}" aria-expanded="${open}"${open ? ` aria-controls="topics-${g}"` : ""}>
     <span class="name">${NAME[g]}</span><span class="state">${count}${icon("next", "s16")}</span></button>${body}</li>`;
@@ -1415,7 +1445,12 @@ function renderHome() {
   const failed = !practice && ui.cardsFailed
     ? `<li><div class="banner">${icon("info")}<div><b>Couldn't load your progress. Training still works.</b><button class="link retry" type="button" data-act="retry-cards">Try again</button></div></div></li>`
     : "";
-  $("groups").innerHTML = failed + GROUPS.map(([g]) => (practice ? practiceItem(g) : groupItem(g))).join("");
+  const desk = desktop.matches && !welcome;
+  const picked = desk ? chosenGroup(side) : null;
+  $("groups").innerHTML = failed + GROUPS.map(([g]) => (desk ? deskItem(g, side, g === picked) : practice ? practiceItem(g) : groupItem(g))).join("");
+  $("pane").hidden = !desk;
+  $("pane").innerHTML = desk ? (practice ? practicePane(picked) : trainingPane(picked)) : "";
+  $("bottom").hidden = desk;
   $("bottom").innerHTML = practice ? `<p class="small muted">Tap a group to pick a topic and start. Nothing here counts toward your training.</p>` : nextUp();
   $("bar").innerHTML = SIDES.map(([id, name, sign]) => {
     const on = id === side;
@@ -1441,14 +1476,42 @@ function sittingsFoot() {
   return `<div class="foot"><p class="eyebrow">Today</p>${dots}<p class="small">${esc(line)}</p><p class="caption muted">${Math.max(0, d.sittings_left.month)} left this month</p></div>`;
 }
 
+function stageLine(g) {
+  const f = fieldsOf(g);
+  return f ? `Stage ${stageIndex(f) + 1} of 5 · ${STAGE_NAME[f.stage]}` : !cardsLoaded() ? DASH : pathKind(g) === "old" ? "Started" : "Not started";
+}
+
+// A desktop row: the group's name, its stage line and stage bar on Training, its topic count on Practice.
+function deskItem(g, side, on) {
+  const f = fieldsOf(g);
+  const sub = side === "practice" ? topicCount(g) : stageLine(g);
+  const bar = side === "train" && f ? stageBar(f) : "";
+  return `<li><button type="button" class="group desk-row" data-act="pick" data-group="${g}"${on ? ' aria-current="true"' : ""}>
+    <span class="text"><span class="name">${NAME[g]}</span><span class="sub">${esc(sub)}</span>${bar}</span>${icon("next", "s16")}</button></li>`;
+}
+function practicePane(g) {
+  return `<div><p class="eyebrow">Practice</p><h2 id="pane-title" tabindex="-1">${NAME[g]}</h2>
+      <p class="small muted" style="margin-top:6px">A member of this group talks with you about one topic. Short coaching at the end.</p></div>
+    ${topicPicks(g)}
+    <div class="pane-actions">${startPractice(g)}<p class="caption muted">Nothing here counts toward your training.</p></div>`;
+}
+// The group's path as its page shows it, beside the list.
+function trainingPane(g) {
+  const f = fieldsOf(g), kind = pathKind(g);
+  return `<div><p class="eyebrow">Training · ${NAME[g]}</p><h2 id="pane-title" tabindex="-1">Your path</h2>
+      <div class="head-row"><p class="mono">${esc(stageLine(g))}</p>${f ? `<a class="link" href="#milestones/${g}" style="color:var(--ink)">Milestones${icon("next", "s16")}</a>` : ""}</div></div>
+    ${kind === "old" ? `<div class="banner">${icon("info")}<div>Your progress appears after your next round.</div></div>` : ""}
+    <div class="pane-path">${stagePath(g, f)}
+      <div class="pane-side">${nextCard(g)}${startButton(g, info(g)?.saved_at ? "Continue training" : "Start training")}${f ? `<div class="counts">${panelCounts(g, f)}</div>` : ""}${resetLink(g)}</div></div>`;
+}
+
 function renderPath(g) {
   const f = fieldsOf(g), kind = pathKind(g);
-  const stageLine = f ? `Stage ${stageIndex(f) + 1} of 5 · ${STAGE_NAME[f.stage]}` : !cardsLoaded() ? DASH : kind === "old" ? "Started" : "Not started";
   return `<div class="column" style="min-height:100dvh">
     <div class="head-row"><a class="back" href="#home">${icon("back")}Home</a><span style="font-weight:600">${NAME[g]}</span></div>
     <div style="display:flex;flex-direction:column;gap:4px">
       <h1 tabindex="-1">Your path</h1>
-      <div class="head-row"><p class="mono">${esc(stageLine)}</p>${f ? `<a class="link" href="#milestones/${g}" style="color:var(--ink)">Milestones${icon("next", "s16")}</a>` : ""}</div>
+      <div class="head-row"><p class="mono">${esc(stageLine(g))}</p>${f ? `<a class="link" href="#milestones/${g}" style="color:var(--ink)">Milestones${icon("next", "s16")}</a>` : ""}</div>
     </div>
     ${resetDone(g)}
     ${kind === "old" ? `<div class="banner">${icon("info")}<div>Your progress appears after your next round.</div></div>` : ""}
@@ -2167,6 +2230,7 @@ async function begin(g, opts = {}) {
 
 async function beginPractice(g, practice) {
   if (shutReason() || !NAME[g]) return;
+  store.setItem(PRACTICED, g);
   if (stopSpeaking) stopSpeaking();
   group = g;
   const mine = ++trainingId;
@@ -2279,6 +2343,7 @@ document.addEventListener("click", (e) => {
   if (act === "side") { setSide(el.dataset.side); render(); }
   if (act === "choose") { setSide(el.dataset.side); render(true); $("choose-title").focus({ preventScroll: true }); }
   if (act === "topics") { ui.open = ui.open === el.dataset.group ? "" : el.dataset.group; ui.topic = "any"; render(); document.querySelector(`[data-act="topics"][data-group="${el.dataset.group}"]`)?.focus(); }
+  if (act === "pick") { chosen[homeSide() || "train"] = el.dataset.group; ui.topic = "any"; render(); $("pane-title")?.focus({ preventScroll: true }); }
   if (act === "continue") begin(continueGroup());
   if (act === "again") begin(el.dataset.group, { again: true });
   if (act === "practice") beginPractice(el.dataset.group, { topic: el.dataset.topic || "any", ...(el.dataset.member ? { member: el.dataset.member } : {}) });
