@@ -211,8 +211,8 @@ for (const [name, width, height] of [["a phone", 390, 780], ["a short phone", 39
   await page.click("#end");
   await page.locator("h1", { hasText: "Your scores are on their way" }).waitFor({ timeout: 5000 });
   site.cards = cardsOf({ ...JW, last_round: ROUND });
-  await page.locator("h1", { hasText: "Not a pass yet" }).waitFor({ timeout: 8000 });
-  const round = await text(page, "#page");
+  await page.locator("#pane h2", { hasText: "Not a pass yet" }).waitFor({ timeout: 8000 });
+  const round = await text(page, "#pane");
   await shot(page, "round-wide");
   check(/^After the round$/i.test(eyebrow) && /7\.7/.test(round) && /Passes in a row: 0 of 2/.test(round) && /The rescues\s+1 of 3 chances/.test(round) && /Try instead:/.test(round),
     "End after a coached round: the scores on their way, then the round's screen", { eyebrow, round: round.slice(0, 300) });

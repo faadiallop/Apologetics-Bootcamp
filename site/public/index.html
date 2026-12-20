@@ -35,7 +35,7 @@
   h1, h2, h3, p { margin: 0; }
   h1 { font: 700 30px/1.1 var(--sans); letter-spacing: -.01em; }
   @media (min-width: 1024px) { h1.display { font-size: 40px; } }
-  h2 { font: 600 18px/1.3 var(--sans); }
+  h2, h3 { font: 600 18px/1.3 var(--sans); }
   .mono { font-family: var(--mono); font-size: 13px; font-weight: 400; }
   .eyebrow { font: 500 12px/1.3 var(--mono); letter-spacing: .06em; text-transform: uppercase; }
   .small { font-size: 14px; } .caption { font-size: 13px; }
@@ -1429,7 +1429,7 @@ function practiceItem(g) {
     <span class="name">${NAME[g]}</span><span class="state">${count}${icon("next", "s16")}</span></button>${body}</li>`;
 }
 
-function renderHome() {
+function renderHome(view = null) {
   const welcome = !homeSide();
   $("welcome").hidden = !welcome;
   document.querySelector("#choose .home").hidden = welcome;
@@ -1449,7 +1449,7 @@ function renderHome() {
   const picked = desk ? chosenGroup(side) : null;
   $("groups").innerHTML = failed + GROUPS.map(([g]) => (desk ? deskItem(g, side, g === picked) : practice ? practiceItem(g) : groupItem(g))).join("");
   $("pane").hidden = !desk;
-  $("pane").innerHTML = desk ? (practice ? practicePane(picked) : trainingPane(picked)) : "";
+  $("pane").innerHTML = !desk ? "" : view ? PANE_VIEWS[view.name](view.g) : practice ? practicePane(picked) : trainingPane(picked);
   $("bottom").hidden = desk;
   $("bottom").innerHTML = practice ? `<p class="small muted">Tap a group to pick a topic and start. Nothing here counts toward your training.</p>` : nextUp();
   $("bar").innerHTML = SIDES.map(([id, name, sign]) => {
@@ -1500,9 +1500,30 @@ function trainingPane(g) {
   const f = fieldsOf(g), kind = pathKind(g);
   return `<div><p class="eyebrow">Training · ${NAME[g]}</p><h2 id="pane-title" tabindex="-1">Your path</h2>
       <div class="head-row"><p class="mono">${esc(stageLine(g))}</p>${f ? `<a class="link" href="#milestones/${g}" style="color:var(--ink)">Milestones${icon("next", "s16")}</a>` : ""}</div></div>
+    ${resetDone(g)}
     ${kind === "old" ? `<div class="banner">${icon("info")}<div>Your progress appears after your next round.</div></div>` : ""}
     <div class="pane-path">${stagePath(g, f)}
       <div class="pane-side">${nextCard(g)}${startButton(g, info(g)?.saved_at ? "Continue training" : "Start training")}${f ? `<div class="counts">${panelCounts(g, f)}</div>` : ""}${resetLink(g)}</div></div>`;
+}
+
+// The other views of a group's progress in the pane: each starts with a link back to the path, then the group
+// and the view's title; the headings inside take the level under the pane's own.
+const paneBack = (g) => `<a class="back" href="#path/${g}">${icon("back")}Your path</a>`;
+const paneHead = (g, title) => `${paneBack(g)}<div><p class="eyebrow">Training · ${NAME[g]}</p><h2 id="pane-title" tabindex="-1">${title}</h2></div>`;
+const tacticsPane = (g) => paneHead(g, "Tactic board") + tacticsBody(g);
+const milestonesPane = (g) => paneHead(g, "From trainee to trainer") + milestonesBody(g, "h3");
+function roundPane(g) {
+  if (!fieldsOf(g)?.last_round) return paneHead(g, "No round yet") + `<p>${NO_ROUND}</p>`;
+  const p = roundParts(g, "h3");
+  return `${paneBack(g)}<div class="head-row" style="align-items:flex-end"><div><p class="eyebrow">${p.line}</p><h2 id="pane-title" tabindex="-1">${p.title}</h2>${p.passes}</div>${p.score}</div>
+    ${p.body}`;
+}
+// The views of a group's progress that open in home's pane on a desktop, by the name in their address.
+const PANE_VIEWS = { path: trainingPane, tactics: tacticsPane, milestones: milestonesPane, round: roundPane };
+// The progress view the address names, when it opens in the pane: on a desktop only; on a phone it is a page.
+function paneView() {
+  const [name, g] = location.hash.slice(1).split("/");
+  return desktop.matches && PANE_VIEWS[name] && NAME[g] ? { name, g } : null;
 }
 
 function renderPath(g) {
@@ -1520,7 +1541,7 @@ function renderPath(g) {
   </div>`;
 }
 
-function renderTactics(g) {
+function tacticsBody(g) {
   const f = fieldsOf(g);
   const order = tacticsFor(g);
   const all = order.map((id) => tacticOf(f, id) || { id, status: "not_taught", hits: 0, chances: 0 });
@@ -1535,26 +1556,30 @@ function renderTactics(g) {
       <div class="count"><div class="bar" role="img" aria-label="${t.hits} hits of ${t.chances} chances"><i class="${fill}" style="width:${pct}%"></i></div><span aria-hidden="true">${t.chances ? `${t.hits} of ${t.chances}` : DASH}</span></div></li>`;
   }).join("");
   const filter = (id, name) => `<button type="button" data-act="filter" data-filter="${id}" aria-pressed="${ui.filter === id}">${name}</button>`;
-  return `<div class="column">
-    <div class="head-row"><a class="back" href="#path/${g}">${icon("back")}Your path</a><span class="small">${NAME[g]}</span></div>
-    <h1 tabindex="-1">Tactic board</h1>
-    ${!f ? `<div class="banner">${icon("info")}<div>Your progress appears after your next round.</div></div>` : ""}
+  return `${!f ? NO_PROGRESS : ""}
     ${hard ? `<div class="banner shut">${icon("info")}<div><b style="display:inline">Hard right now:</b> ${esc(inSentence(TACTIC_NAME[hard.id]))}. Missed ${hard.chances - hard.hits} of ${hard.chances} chances in your last three rounds.</div></div>` : ""}
     <div class="seg" role="group" aria-label="Show">${filter("all", "All")}${filter("hard", "Hard")}${filter("cleared", "Cleared")}</div>
     <ul class="surface" style="list-style:none;margin:0;padding:0">${rows || `<li class="tactic"><span class="muted">None yet.</span></li>`}</ul>
-    <p class="caption">Bars show hits out of chances in your last three rounds. Tactics are taken in this order; the hardest one gets most of each session.</p>
+    <p class="caption">Bars show hits out of chances in your last three rounds. Tactics are taken in this order; the hardest one gets most of each session.</p>`;
+}
+function renderTactics(g) {
+  return `<div class="column">
+    <div class="head-row"><a class="back" href="#path/${g}">${icon("back")}Your path</a><span class="small">${NAME[g]}</span></div>
+    <h1 tabindex="-1">Tactic board</h1>
+    ${tacticsBody(g)}
   </div>`;
 }
 
-function renderMilestones(g) {
+const NO_PROGRESS = `<div class="banner">${icon("info")}<div>Your progress appears after your next round.</div></div>`;
+function milestonesBody(g, h) {
   const f = fieldsOf(g);
-  if (!f) return `<div class="column"><a class="back" href="#path/${g}">${icon("back")}Your path</a><h1 tabindex="-1">From trainee to trainer</h1><div class="banner">${icon("info")}<div>Your progress appears after your next round.</div></div></div>`;
+  if (!f) return NO_PROGRESS;
   const ms = f.milestones || {};
   const reached = (d) => `<span class="chip">${icon("check", "s16")}Reached ${shortDate(localDay(d))}</span>`;
   const lock = `<svg class="icon s18" role="img" aria-label="Locked"><use href="#i-lock"/></svg>`;
   const n = tacticsFor(g).length;
   const cleared = tacticsFor(g).filter((id) => tacticOf(f, id)?.status === "cleared").length;
-  const stone = (cls, name, right, body) => `<section class="stone ${cls}"><div class="top"><h2 style="font:inherit">${name}</h2>${right}</div>${body}</section>`;
+  const stone = (cls, name, right, body) => `<section class="stone ${cls}"><div class="top"><${h} style="font:inherit">${name}</${h}>${right}</div>${body}</section>`;
   const master = stone(ms.master ? "reached" : ms.capable ? "current" : "locked", "Master", ms.master ? reached(ms.master) : ms.capable ? `<span class="chip current">In progress</span>` : lock,
     `<p class="caption">Pass two practice rounds as the coach, then train two Christians and debrief each.</p>` +
     (ms.capable ? `<div class="facts"><div><span>Practice rounds as the coach</span><span>${f.coaching?.passes_in_row ?? 0} of 2</span></div><div><span>Christians trained and debriefed</span><span>${f.coaching?.trainees_debriefed ?? 0} of 2</span></div></div>` : ""));
@@ -1571,20 +1596,26 @@ function renderMilestones(g) {
   }).join("");
   const street = stone(ms.street_ready ? "reached" : "current", "Street ready", ms.street_ready ? reached(ms.street_ready) : `<span class="chip current">In progress</span>`,
     `<p class="caption muted">Pass a full conversation with each of the first three members, in order of difficulty.</p><div class="facts" style="gap:8px">${members}</div>`);
+  return `${master}${capable}${street}
+    <section class="stone surface" style="flex-direction:row;justify-content:space-between;align-items:center"><${h} style="font-size:16px">Trainee</${h}><span class="caption">Started ${f.started_at ? shortDate(localDay(f.started_at)) : DASH}</span></section>
+    <blockquote style="margin-top:auto">“Everyone who is fully trained will be like his teacher.” Luke 6:40</blockquote>`;
+}
+function renderMilestones(g) {
+  if (!fieldsOf(g)) return `<div class="column"><a class="back" href="#path/${g}">${icon("back")}Your path</a><h1 tabindex="-1">From trainee to trainer</h1>${NO_PROGRESS}</div>`;
   return `<div class="column">
     <a class="back" href="#path/${g}">${icon("back")}Your path</a>
     <div><p class="small">${NAME[g]}</p><h1 tabindex="-1" style="margin-top:2px">From trainee to trainer</h1></div>
-    ${master}${capable}${street}
-    <section class="stone surface" style="flex-direction:row;justify-content:space-between;align-items:center"><h2 style="font-size:16px">Trainee</h2><span class="caption">Started ${f.started_at ? shortDate(localDay(f.started_at)) : DASH}</span></section>
-    <blockquote style="margin-top:auto">“Everyone who is fully trained will be like his teacher.” Luke 6:40</blockquote>
+    ${milestonesBody(g, "h2")}
   </div>`;
 }
 
 const dayLabel = (ymd) => (ymd === todayYmd() ? "today" : shortDate(localDay(ymd)));
 const scoreText = (n) => (Number.isInteger(n) ? String(n) : (Math.round(n * 10) / 10).toFixed(1));
-function renderRound(g) {
+// The last round's parts, shared by its page and the pane: the line naming the round, its title, the passes
+// in a row, the overall score, and the body under them, whose headings take level h.
+const NO_ROUND = "Your scores appear here after the coach coaches a round.";
+function roundParts(g, h) {
   const f = fieldsOf(g), r = f?.last_round;
-  if (!r) return `<div class="column"><a class="back" href="#path/${g}">${icon("back")}Your path</a><h1 tabindex="-1">No round yet</h1><p>Your scores appear here after the coach coaches a round.</p></div>`;
   const drilled = tacticOf(f, r.drill);
   const objection = (f.new_objections || []).slice(-1)[0];
   const issue = objection ? "https://github.com/faadiallop/Apologetics-Bootcamp/issues/new?title=" + encodeURIComponent("New objection: " + objection.text.slice(0, 80)) +
@@ -1599,19 +1630,27 @@ function renderRound(g) {
   const again = drilled?.status === "cleared"
     ? button("secondary", "again", more) + button("primary", "start", START_LABEL.beginner)
     : button("primary", "again", more);
-  return `<div class="column" style="min-height:100dvh">
-    <div class="head-row"><span class="mono" style="font-size:12px">${esc(drillName(r.drill))} · round ${r.round_in_drill} · ${dayLabel(r.date)}</span>
-      <a href="#path/${g}" aria-label="Close and go to your path" class="back" style="justify-content:center;width:44px;margin:0 -12px 0 0">${icon("x")}</a></div>
-    <div class="head-row" style="align-items:flex-end">
-      <div><h1 tabindex="-1">${r.passed ? "A pass" : "Not a pass yet"}</h1>${drilled && TACTIC_NAME[r.drill] ? `<p class="small" style="margin-top:4px">Passes in a row: ${passText(drilled)}</p>` : ""}</div>
-      <div style="text-align:right"><div class="score">${scoreText(r.overall)}</div><div class="caption">out of 10</div></div>
-    </div>
-    <section class="surface card-pad"><h2 class="sr">Scores</h2><div class="scores">${score("Knowledge", r.knowledge)}${score("Wisdom", r.wisdom)}${score("Character", r.character)}</div>${counts}
+  return {
+    line: `${esc(drillName(r.drill))} · round ${r.round_in_drill} · ${dayLabel(r.date)}`,
+    title: r.passed ? "A pass" : "Not a pass yet",
+    passes: drilled && TACTIC_NAME[r.drill] ? `<p class="small" style="margin-top:4px">Passes in a row: ${passText(drilled)}</p>` : "",
+    score: `<div style="text-align:right"><div class="score">${scoreText(r.overall)}</div><div class="caption">out of 10</div></div>`,
+    body: `<section class="surface card-pad"><${h} class="sr">Scores</${h}><div class="scores">${score("Knowledge", r.knowledge)}${score("Wisdom", r.wisdom)}${score("Character", r.character)}</div>${counts}
       ${objection ? `<div class="split"><span>New objection noted</span><a href="${esc(issue)}" target="_blank" rel="noopener" aria-label="Send it to the author (opens GitHub in a new tab)" class="link" style="text-decoration:underline">Send it to the author${icon("out", "s16")}</a></div>` : ""}
     </section>
-    <section class="surface card-pad"><h2 class="eyebrow">Done well</h2><p class="small">${esc(r.done_well)}</p></section>
-    ${r.to_change ? `<section class="surface card-pad"><h2 class="eyebrow" style="color:var(--hard-ink)">One thing to change</h2><p class="small muted">You said:</p><p class="quote">“${esc(r.to_change.said)}”</p><p class="small muted">Try instead:</p><p class="quote" style="background:rgba(10,22,40,.08)">“${esc(r.to_change.better)}”</p></section>` : ""}
-    <div class="actions${drilled?.status === "cleared" ? " three" : ""}"><a class="btn secondary" href="#path/${g}">Back to your path</a>${again}</div>
+    <section class="surface card-pad"><${h} class="eyebrow">Done well</${h}><p class="small">${esc(r.done_well)}</p></section>
+    ${r.to_change ? `<section class="surface card-pad"><${h} class="eyebrow" style="color:var(--hard-ink)">One thing to change</${h}><p class="small muted">You said:</p><p class="quote">“${esc(r.to_change.said)}”</p><p class="small muted">Try instead:</p><p class="quote" style="background:rgba(10,22,40,.08)">“${esc(r.to_change.better)}”</p></section>` : ""}
+    <div class="actions${drilled?.status === "cleared" ? " three" : ""}"><a class="btn secondary" href="#path/${g}">Back to your path</a>${again}</div>`,
+  };
+}
+function renderRound(g) {
+  if (!fieldsOf(g)?.last_round) return `<div class="column"><a class="back" href="#path/${g}">${icon("back")}Your path</a><h1 tabindex="-1">No round yet</h1><p>${NO_ROUND}</p></div>`;
+  const p = roundParts(g, "h2");
+  return `<div class="column" style="min-height:100dvh">
+    <div class="head-row"><span class="mono" style="font-size:12px">${p.line}</span>
+      <a href="#path/${g}" aria-label="Close and go to your path" class="back" style="justify-content:center;width:44px;margin:0 -12px 0 0">${icon("x")}</a></div>
+    <div class="head-row" style="align-items:flex-end"><div><h1 tabindex="-1">${p.title}</h1>${p.passes}</div>${p.score}</div>
+    ${p.body}
   </div>`;
 }
 function renderSaving(g) {
@@ -1709,9 +1748,20 @@ function showPage(html, focus) {
   showView("page");
   if (focus) { scrollTo(0, 0); $("page").querySelector("h1")?.focus({ preventScroll: true }); }
 }
+// A progress view opens in home's pane on the Training side, with its group chosen, so the menu and the list
+// stay in view; home then stays on Training with that group when he goes back to it.
+function showPane(view, focus) {
+  store.setItem("home-side", "train");
+  chosen.train = view.g;
+  renderHome(view);
+  showView("choose");
+  if (focus) { scrollTo(0, 0); $("pane-title")?.focus({ preventScroll: true }); }
+}
 function render(focus = false) {
   if (!token || training) return;
   if (ui.special === "saving") return showPage(renderSaving(live.group), focus);
+  const view = paneView();
+  if (view) return showPane(view, focus);
   const [name, g0] = location.hash.slice(1).split("/");
   const g = NAME[g0] ? g0 : null;
   if (name === "path" && g) return showPage(renderPath(g), focus);
@@ -2340,10 +2390,14 @@ document.addEventListener("click", (e) => {
   const act = el.dataset.act;
   if (act === "leave") { e.preventDefault(); ui.special = null; scoresTrainingId++; go(el.getAttribute("href")); }
   if (act === "start") begin(el.dataset.group);
-  if (act === "side") { setSide(el.dataset.side); render(); }
+  if (act === "side") { setSide(el.dataset.side); if (paneView()) go("#home"); else render(); }
   if (act === "choose") { setSide(el.dataset.side); render(true); $("choose-title").focus({ preventScroll: true }); }
   if (act === "topics") { ui.open = ui.open === el.dataset.group ? "" : el.dataset.group; ui.topic = "any"; render(); document.querySelector(`[data-act="topics"][data-group="${el.dataset.group}"]`)?.focus(); }
-  if (act === "pick") { chosen[homeSide() || "train"] = el.dataset.group; ui.topic = "any"; render(); $("pane-title")?.focus({ preventScroll: true }); }
+  if (act === "pick") {
+    chosen[homeSide() || "train"] = el.dataset.group; ui.topic = "any";
+    if (paneView()) go(`#path/${el.dataset.group}`);
+    else { render(); $("pane-title")?.focus({ preventScroll: true }); }
+  }
   if (act === "continue") begin(continueGroup());
   if (act === "again") begin(el.dataset.group, { again: true });
   if (act === "practice") beginPractice(el.dataset.group, { topic: el.dataset.topic || "any", ...(el.dataset.member ? { member: el.dataset.member } : {}) });
