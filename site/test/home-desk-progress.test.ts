@@ -56,6 +56,13 @@ const firstInPane = () => {
   const first = pane()?.firstElementChild ?? null;
   return { tag: first?.tagName.toLowerCase(), text: words(first), href: first?.getAttribute("href") };
 };
+// The milestones' stones as the pane shows them, top first: each stone's name and the rest of its words.
+const stones = () => all("#pane section.stone").map((s) => {
+  const name = words(s.querySelector("h3"));
+  return { name, rest: words(s).slice(name.length).trim() };
+});
+// Each member of Street ready: its name and its state, read from their own spans.
+const members = () => all("#pane section.stone .member").map((m) => all("span", m).map(words).filter(Boolean).join(" — "));
 const tacticNames = () => all("#pane li.tactic").map((li) => words(li.querySelector(".top span")));
 const follow = async (el: El | null) => { el!.click(); await page.settle(); };
 const filterButton = (name: string) => all("#pane [data-act=filter]").find((b) => words(b) === name) ?? null;
@@ -76,6 +83,12 @@ describe("C13: at desktop width a group's milestones open in home's pane, with a
     expectHomeWithPane();
     expect(paneHeading()).toBe("From trainee to trainer");
     expect(firstInPane()).toEqual({ tag: "a", text: "Your path", href: "#path/islam" });
+    // The milestones themselves, as the full page shows them for Islam: Street ready in progress with the first
+    // member passed and the second up next, Capable and Master still ahead, and the day the trainee started.
+    expect(stones().map((s) => s.name)).toEqual(["Master", "Capable", "Street ready", "Trainee"]);
+    expect(stones()[2].rest).toMatch(/^In progress/);
+    expect(members()).toEqual(["Member 1 · gentle — Passed", "Member 2 · firmer — Up next", "Member 3 · hardest — Locked"]);
+    expect(stones()[3].rest).toMatch(/^Started (2 Nov|Nov 2)$/);
 
     await follow(pane()!.firstElementChild);
     expect(page.window.location.hash).toBe("#path/islam");
