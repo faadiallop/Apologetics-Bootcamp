@@ -301,6 +301,17 @@
   #live-sub { font-size: 15px; }
   #coaching { flex: 1; display: flex; flex-direction: column; gap: 24px; padding: 8px 0 24px; overflow-y: auto; width: 100%; max-width: 640px; align-self: center; }
   #coaching h2 { font: 700 28px/1.2 var(--sans); margin: 4px 0 0; }
+  .coaching-said { display: flex; flex-direction: column; gap: 24px; }
+  /* On a wide screen the next practice, and the way to the training, sit beside what the coach said. */
+  @media (min-width: 1024px) {
+    #coaching { display: grid; max-width: 1040px; grid-template-columns: 3fr 2fr; grid-template-rows: auto auto auto auto 1fr; column-gap: 32px; row-gap: 24px; align-items: start;
+      grid-template-areas: "home home" "title title" "said then" "said training" "said ."; }
+    #coaching-home { grid-area: home; justify-self: start; }
+    #coaching-title { grid-area: title; }
+    .coaching-said { grid-area: said; }
+    #coaching-then { grid-area: then; }
+    #coaching-training { grid-area: training; justify-self: center; }
+  }
   .coaching-voice { display: flex; align-items: center; gap: 14px; }
   .coaching-orb { width: 52px; height: 52px; border-radius: 50%; background: #fff; display: flex; gap: 3px; align-items: center; justify-content: center; flex: none; }
   .coaching-orb i { display: block; width: 3px; height: 22px; border-radius: 2px; background: var(--accent); transform: scaleY(.3); }
@@ -345,10 +356,17 @@
   #panel .grab { width: 40px; height: 5px; border-radius: 3px; background: rgba(10,22,40,.2); align-self: center; flex: none; }
   #panel .rows { border: 1px solid var(--line); border-radius: 16px; margin: 0; padding: 0; }
   @keyframes rise { from { transform: translateY(100%); } }
+  #conversation-panel dl { margin: 0; display: flex; flex-direction: column; }
+  #conversation-panel dl div { display: flex; justify-content: space-between; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); }
+  #conversation-panel dt { color: var(--muted); font-size: 14px; }
+  #conversation-panel dd { margin: 0; font-weight: 600; font-size: 14px; text-align: right; }
   @media (min-width: 1024px) {
-    #panel { position: static; width: 360px; flex: none; }
+    /* Both side panels are rounded panels set off from the window's edges. */
+    #panel { position: static; width: 360px; flex: none; margin: 16px 16px 16px 0; }
     #panel .live-bar, #panel .grab, #panel-back { display: none; }
-    #panel .sheet { border-radius: 0; animation: fade .24s var(--ease); padding: 24px; }
+    #panel .sheet { border-radius: 24px; animation: fade .24s var(--ease); padding: 24px; }
+    #conversation-panel { width: 360px; flex: none; margin: 16px 16px 16px 0; border-radius: 24px; background: var(--s2); padding: 24px;
+      display: flex; flex-direction: column; gap: 16px; overflow-y: auto; animation: fade .24s var(--ease); }
   }
   @keyframes fade { from { opacity: 0; transform: translateX(16px); } }
   @media (min-width: 600px) and (max-width: 1023px) {
@@ -480,16 +498,18 @@
       <section id="coaching" hidden aria-labelledby="coaching-title">
         <button id="coaching-home" class="link" type="button" style="align-self:flex-start"><svg class="icon s16" aria-hidden="true"><use href="#i-back"/></svg>Home</button>
         <h2 id="coaching-title" tabindex="-1">Coaching</h2>
-        <div class="ink-card coaching-voice">
-          <div class="coaching-orb" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
-          <div id="coaching-status" role="status"><b></b><small></small></div>
-          <button id="coaching-voice" type="button"></button>
+        <div class="coaching-said">
+          <div class="ink-card coaching-voice">
+            <div class="coaching-orb" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+            <div id="coaching-status" role="status"><b></b><small></small></div>
+            <button id="coaching-voice" type="button"></button>
+          </div>
+          <ul class="coaching-list">
+            <li class="coaching-item"><span>What worked</span><q id="coaching-worked"></q></li>
+            <li class="coaching-item"><span>Try saying</span><q id="coaching-try"></q></li>
+          </ul>
         </div>
-        <ul class="coaching-list">
-          <li class="coaching-item"><span>What worked</span><q id="coaching-worked"></q></li>
-          <li class="coaching-item"><span>Try saying</span><q id="coaching-try"></q></li>
-        </ul>
-        <section class="surface card-pad coaching-item" aria-labelledby="coaching-next-label">
+        <section id="coaching-then" class="surface card-pad coaching-item" aria-labelledby="coaching-next-label">
           <span id="coaching-next-label" class="eyebrow">Next practice</span>
           <p id="coaching-next"></p>
           <div id="coaching-start"></div>
@@ -521,6 +541,12 @@
         <div id="panel-body" style="display:flex;flex-direction:column;gap:16px"></div>
         <button id="panel-back" class="btn primary wide" type="button" style="margin-top:auto">Back to training</button>
       </div>
+    </aside>
+    <aside id="conversation-panel" hidden aria-labelledby="conversation-title">
+      <h2 id="conversation-title" class="eyebrow">This conversation</h2>
+      <dl id="conversation-facts"></dl>
+      <p class="small">Stuck? Say “time out” or press Time out for one hint from the coach.</p>
+      <p class="caption muted">Nothing here counts toward your training.</p>
     </aside>
   </div>
 </div>
@@ -1748,6 +1774,18 @@ function renderLive() {
   if (said && said !== live.announced) announce(said);
   live.announced = said;
   if (!$("panel").hidden) renderPanel();
+  renderConversationPanel();
+}
+
+// On a desktop, a practice conversation's side panel holds its facts; there is no progress to show in practice.
+const topicName = (g, id) => (id === "any" ? "Any topic" : topicsOf(g).find((t) => t.id === id)?.name ?? "");
+function renderConversationPanel() {
+  const on = Boolean(live.practice) && desktop.matches && !live.coaching && !live.done;
+  $("conversation-panel").hidden = !on;
+  if (!on) return;
+  const fact = (term, value) => (value ? `<div><dt>${term}</dt><dd>${esc(value)}</dd></div>` : "");
+  const facts = fact("Member", live.member) + fact("Group", NAME[live.group]) + fact("Topic", topicName(live.group, live.practice.topic));
+  if ($("conversation-facts").innerHTML !== facts) $("conversation-facts").innerHTML = facts;
 }
 
 function renderCoaching() {

@@ -335,6 +335,70 @@ for (const [name, width, height] of [["a phone", 390, 780], ["a short phone", 39
   await page.close();
 }
 
+// Blueprint 349, T3 (#352): practice on a desktop.
+const PRACTICE_STATUS = { ...STATUS, sittings_left: { today: 2, month: 30 }, sittings_a_day: 2,
+  practice_topics: { islam: [{ id: "bible-changed", name: "Was the Bible changed?" }] } };
+// Starts a practice conversation from home's Practice side, as he would.
+async function practice(width, height, turns) {
+  const opened = await open({ width, height, status: PRACTICE_STATUS, turns });
+  const { page } = opened;
+  await page.locator('#bar [data-side="practice"]').click();
+  await page.locator('#groups [data-act="topics"][data-group="islam"]').click();
+  await page.locator('input[name="topic"][value="bible-changed"]').check();
+  await page.locator("#start-practice").click();
+  return opened;
+}
+// An element's box, and the smallest of its corner radii.
+const box = (page, sel) => page.evaluate((s) => {
+  const el = document.querySelector(s), r = el.getBoundingClientRect(), cs = getComputedStyle(el);
+  const radius = Math.min(...["borderTopLeftRadius", "borderTopRightRadius", "borderBottomLeftRadius", "borderBottomRightRadius"].map((k) => parseFloat(cs[k]) || 0));
+  return { left: r.left, top: r.top, right: r.right, bottom: r.bottom, radius };
+}, sel);
+const apart = (b, width, height) => b.left >= 16 && b.top >= 16 && width - b.right >= 16 && height - b.bottom >= 16 && b.radius >= 16;
+
+{
+  const { page } = await practice(1280, 800, [[["You're at a market stall. Here's Yusuf. ", "<member>Your Bible was changed.</member>"], {}]]);
+  await page.waitForFunction(() => document.getElementById("live-head").textContent === "Your turn: speak now", null, { timeout: 10_000 });
+  const said = await text(page, "#conversation-panel");
+  const panel = await box(page, "#conversation-panel"), controls = await box(page, "#live .controls");
+  await shot(page, "practice-panel-wide");
+  check(/This conversation/i.test(said) && /Yusuf/.test(said) && apart(panel, 1280, 800) && controls.right <= panel.left,
+    "C17: at 1280 by 800, the conversation's side panel stands apart from the window's edges, rounded, and the controls stay clear of it", { said: said.slice(0, 200), panel, controls });
+  await page.close();
+}
+{
+  const { page } = await open({ turns: [[["You're at a Witness's door. Here's Sarah. ", "<member>Good morning!</member>"], { round: "started", drill: "rescues" }]] });
+  await page.locator('#groups [data-group="jehovahs-witnesses"]').click();
+  await page.locator("#start").click();
+  await page.waitForFunction(() => document.getElementById("live-head").textContent === "Your turn: speak now", null, { timeout: 10_000 });
+  if (await page.locator("#panel").isHidden()) await page.click("#progress-toggle");
+  await page.locator("#panel-body h2").waitFor();
+  const panel = await box(page, "#panel .sheet"), controls = await box(page, "#live .controls");
+  await shot(page, "training-panel-wide");
+  check(apart(panel, 1280, 800) && controls.right <= panel.left,
+    "C17: at 1280 by 800, the training progress panel stands apart from the window's edges, rounded, and the controls stay clear of it", { panel, controls });
+  await page.close();
+}
+
+const COACHED = [["<member>I must go to prayer. Peace be with you.</member> ", "Coach here. Your question, which Injil he meant, worked well."], {
+  round: "ended: practice", in_round: false, sitting_closed: true, sittings_left: { today: 1, month: 29 },
+  practice_end: { worked: "Which Injil do you mean?", try_saying: "Which Gospel did the Christians of Muhammad's day have?",
+    next: { topic: "crucifixion", topic_name: "Was Jesus crucified?", member: "Academic" } },
+}];
+for (const [width, height] of [[1280, 800], [390, 844]]) {
+  const { page } = await practice(width, height, [COACHED]);
+  await page.locator("#coaching:not([hidden])").waitFor({ timeout: 10_000 });
+  const voice = await box(page, "#coaching .coaching-voice");
+  const trySaying = await box(page, "#coaching .coaching-list .coaching-item:nth-child(2)");
+  const next = await box(page, '#coaching section[aria-labelledby="coaching-next-label"]');
+  await shot(page, `coaching-${width}x${height}`);
+  const ok = width >= 1024 ? next.left >= voice.right && Math.abs(next.top - voice.top) <= 1 : next.top >= trySaying.bottom;
+  check(ok, width >= 1024
+    ? "C18: at 1280 by 800, the coaching's next practice sits to the right of the voice card, its top level with it"
+    : "C18: at 390 by 844, the coaching's next practice sits below Try saying", { voice, trySaying, next });
+  await page.close();
+}
+
 await browser.close();
 server.close();
 console.log(failed ? `\n${failed} failed` : "\nall passed");
