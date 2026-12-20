@@ -97,33 +97,25 @@ describe("C24: a bottom bar with Training and Practice on every home screen", ()
   });
 });
 
-describe("C26: a wide screen shows the same home, bar and lists, centered no wider than 640 pixels", () => {
-  it("shows the phone's home at 1280 pixels wide, centered and no wider than 640", async () => {
-    await open({ side: "train", width: 1280 });
-    expect(page.window.matchMedia("(min-width: 1024px)").matches).toBe(true);
+describe("C12: the phone's home, centered no wider than 640 pixels, from 600 to 1023 pixels wide; the side menu from 1024", () => {
+  const laidOut = (selector: string) => shown(selector) && style(q(selector)).display !== "none";
+
+  it("at 820 pixels shows the bottom bar and the phone's home, centered no wider than 640", async () => {
+    await open({ side: "train", width: 820 });
+    expect(laidOut("#bar")).toBe(true);
+    expect(all("#bar button").map((b) => b.textContent!.trim())).toEqual(["Training", "Practice"]);
     const home = q("#choose .home")!;
     expect(style(home).maxWidth).toBe("640px");
     expect(style(home).marginLeft).toBe("auto");
     expect(style(home).marginRight).toBe("auto");
-    expect(style(home).flexDirection).not.toBe("row");
-    expect(style(q("#bar")).display).not.toBe("none");
-    expect(style(q("#bar")).maxWidth).toBe("640px");
-    expect(style(q("#bar")).marginLeft).toBe("auto");
-    expect(all("#bar button").map((b) => b.textContent!.trim())).toEqual(["Training", "Practice"]);
-    expect(style(q("#allow")).display).not.toBe("none");
-    expect(style(q("#choose .home-head")).clipPath ?? "").toBe("");
-    expect(style(q("#bottom")).display).not.toBe("none");
-    expect(all("#groups > li")).toHaveLength(5);
-    expect(q("#detail")).toBeNull();
+    expect(laidOut("#side")).toBe(false);
   });
 
-  it("opens a group's path as the phone does", async () => {
+  it("at 1280 pixels shows the side menu and no bottom bar", async () => {
     await open({ side: "train", width: 1280 });
-    page.click('#groups [data-group="islam"]');
-    await page.settle();
-    expect(page.window.location.hash).toBe("#path/islam");
-    expect(shown("#page")).toBe(true);
-    expect(text("#page h1")).toBe("Your path");
+    expect(laidOut("#side")).toBe(true);
+    expect(laidOut("#bar")).toBe(false);
+    expect(style(q("#choose .home")).maxWidth).not.toBe("640px");
   });
 });
 
