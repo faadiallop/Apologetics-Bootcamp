@@ -161,7 +161,8 @@ export function plan(c: Counts, caps: Caps = CAPS.training): Plan {
       c.turns >= caps.aimTurns - WIND_DOWN_TURNS_BEFORE ||
       c.costMicros > caps.aimMicros * WIND_DOWN_SHARE ||
       c.listenMs > caps.aimListenMs * WIND_DOWN_SHARE,
-    closeAtPartEnd: caps.partTurns !== null && (c.turns >= caps.partTurns || c.costMicros >= caps.aimMicros / 2),
+    // In training, once a part's end would close the sitting: 20 turns, $0.45 before this turn, or past the aim.
+    closeAtPartEnd: caps.partTurns !== null && (c.turns >= caps.partTurns || c.costMicros >= caps.aimMicros / 2 || aimReached),
   };
 }
 

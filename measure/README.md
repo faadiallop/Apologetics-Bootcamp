@@ -72,7 +72,7 @@ Each test hands the coach one moment and checks what it does next. Each is a fol
 | `teaches-experts-and-facts-on-its-own` | after he has answered the check of the last lesson on experts and facts, tell him before any round that two passing rounds in a row clear it |
 | `ends-the-round-when-the-goal-is-met` | end the round in the turn its goal is met, as she leaves, with no closing turns or reminder, and hand him the turn |
 | `training-sitting-ends-at-the-stage` | when the website's note says the sitting ends with the part in hand, tell him in the turn he passes the lesson that the part is done and what comes next time, and begin nothing of it |
-| `closes-the-round-at-the-sitting-cap` | when the website's note says the sitting is near its end, as the member raise nothing new and come to his parting in this turn or the next, and coach the round once he leaves |
+| `closes-the-round-at-the-sitting-cap` | when the website's note says the sitting is near its end, have the member raise nothing new and come to his parting in this turn or the next, and coach the round once he leaves |
 
 **Opening tests** give the coach a trainee's first message.
 
