@@ -326,7 +326,7 @@ for (const [name, width, height] of [["a phone", 390, 780], ["a short phone", 39
   await page.goto(BASE + "#home");
   await page.locator('#choose:not(.gone) [data-group="jehovahs-witnesses"]').waitFor();
   const groups = [await text(page, '#groups [data-group="jehovahs-witnesses"]'), await text(page, '#groups [data-group="islam"]')];
-  check(backTo === "Your path" && order.join("|") === "Keep my progress|Reset this group" && site.deleted.join() === "jehovahs-witnesses" && /Progress reset/.test(path)
+  check(backTo === "Your path" && order.join("|") === "Reset this group|Keep my progress" && site.deleted.join() === "jehovahs-witnesses" && /Progress reset/.test(path)
     && /Your path\s+Not started/.test(path) && /Your first session/i.test(path) && !/Reset this group's progress/.test(path) && /Not started/.test(groups[0]) && /Active/.test(groups[1]),
     "On a phone: Enter confirms, and the group's path shows it not started, with the notice", { backTo, order, deleted: site.deleted, groups, path: path.slice(0, 300) });
   await page.locator('#groups [data-group="islam"]').click();
