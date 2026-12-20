@@ -30,6 +30,7 @@ import iconPlan from "../../skills/apologetics-boot-camp/sops/21-training-plans-
 import iconFixed from "../../skills/apologetics-boot-camp/fixed/icon-veneration.md";
 
 import coachPreamble from "../prompts/coach-on-the-site.md";
+import practicePreamble from "../prompts/practice-on-the-site.md";
 
 interface Group {
   name: string;
@@ -68,3 +69,21 @@ export function coachSystem(groupId: string): [string, string] {
   return [shared, own];
 }
 
+
+const THEIR_ANSWERS = "### B′. Their answers";
+
+function theirAnswers(sop: string): string {
+  const body = sop.slice(sop.indexOf(THEIR_ANSWERS) + THEIR_ANSWERS.length);
+  const end = body.search(/^#{1,3} /m);
+  return THEIR_ANSWERS + (end < 0 ? body : body.slice(0, end));
+}
+
+export function practiceSystem(groupId: string): [string, string] {
+  const g = GROUPS[groupId];
+  const shared = practicePreamble.trim() + file("thought-and-word-rules/SKILL.md", rules) + file("sops/20-response-bank.md", bank);
+  const own =
+    `The person has chosen this group: ${g.name}. Its materials follow.` +
+    file("sops/group-response-bank.md", g.bank) +
+    file("sops/group-sop-their-answers.md", theirAnswers(g.sop));
+  return [shared, own];
+}
