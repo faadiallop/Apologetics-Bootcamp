@@ -299,16 +299,15 @@ describe("C4: a training sitting closes at a part's end once it has run long eno
     expect((await turn(env, { session_id: session }, CODE, { tools: [lessonPassed()] })).sitting_closed).toBe(true);
   });
 
-  it("closes after a lesson passed in the turn whose own cost takes the sitting past $0.45", async () => {
+  it("counts the cost before the turn: a lesson passed in the turn that takes it past $0.45 leaves the sitting open, and the next part's end closes it", async () => {
     const { env, rows } = await site();
     const session = await sittingOf(env, 2, 0.15);
     const third = await turn(env, { session_id: session }, CODE, { tools: [lessonPassed()], usd: 0.2 });
     expect(rows("SELECT cost_micros FROM sittings")[0].cost_micros).toBe(500_000);
-    expect(third.sitting_closed).toBe(true);
+    expect(third.sitting_closed).toBeFalsy();
 
-    const next = await turn(env, { session_id: session, resume: true, new_sitting: true });
-    expect(next.status).toBe(200);
-    expect((await status(env)).sittings_left?.today).toBe(0);
+    const fourth = await turn(env, { session_id: session }, CODE, { tools: [lessonPassed("carry_yourself")] });
+    expect(fourth.sitting_closed).toBe(true);
   });
 
   it("goes on in the same sitting after a part that ends with fewer turns and less cost", async () => {
