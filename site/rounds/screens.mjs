@@ -350,8 +350,8 @@ const PRACTICE_STATUS = { ...STATUS, sittings_left: { today: 2, month: 30 }, sit
 async function practice(width, height, turns) {
   const opened = await open({ width, height, status: PRACTICE_STATUS, turns });
   const { page } = opened;
-  await page.locator('#bar [data-side="practice"]').click();
-  await page.locator('#groups [data-act="topics"][data-group="islam"]').click();
+  await page.locator('[data-side="practice"]:visible').click();
+  await page.locator('#groups [data-group="islam"]').click();
   await page.locator('input[name="topic"][value="bible-changed"]').check();
   await page.locator("#start-practice").click();
   return opened;
