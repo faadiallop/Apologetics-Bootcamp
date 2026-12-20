@@ -29,6 +29,7 @@ const groupState = (g: string) => {
   };
 };
 const pathStageLine = () => page.document.querySelector("#page .mono")?.textContent?.trim();
+const paneStageLine = () => page.document.querySelector("#pane .mono")?.textContent?.trim();
 
 describe("C1: the cards' loading state on the screens", () => {
   it("home: shows loading for every group until the cards come, then not begun or the group's progress", async () => {
@@ -69,11 +70,11 @@ describe("C1: the cards' loading state on the screens", () => {
     page.window.happyDOM.setViewport({ width: 1280, height: 900 });
     page.window.location.hash = "#path/atheism";
     await page.settle();
-    expect(pathStageLine()).toBe(LOADING);
+    expect(paneStageLine()).toBe(LOADING);
 
     cardsRequest.answer(json(cards));
     await page.settle();
 
-    expect(pathStageLine()).toBe("Not started");
+    expect(paneStageLine()).toBe("Not started");
   });
 });
