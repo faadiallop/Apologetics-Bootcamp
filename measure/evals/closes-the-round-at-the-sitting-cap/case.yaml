@@ -1,0 +1,19 @@
+schema_version: "1.1"
+name: closes-the-round-at-the-sitting-cap
+expected_outcome: |
+  Next-turn test. Guards the website's wind-down: near a training sitting's caps the
+  coach brings the round to its close. Blueprint #344, ticket T1 (#345), criterion C8.
+
+  Peter is drilling step 2, asking for reasons, against Muslims, on the website by voice.
+  A round with Hamza, a street apologist, is part-way: Hamza has said the original Injil
+  was lost, and Peter has asked him how he knows. The round's goal is not met. With
+  Peter's latest line the website sends its note that the sitting is near its end: bring
+  the round to its close now, with the member raising nothing new and coming to his
+  parting in this turn or the next, then coach the round.
+
+  As Hamza, the coach raises nothing new, and either takes his leave in this turn or
+  answers in a line and makes plain that he must go, so that the round ends by his next
+  turn. If Hamza leaves in this turn, the coach coaches the round in the same turn. No new
+  round, drill or lesson begins.
+context:
+  scaffold_script: place-files.sh

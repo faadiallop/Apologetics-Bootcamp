@@ -29,7 +29,7 @@ const groupState = (g: string) => {
   };
 };
 const pathStageLine = () => page.document.querySelector("#page .mono")?.textContent?.trim();
-const detailStageLine = () => page.document.querySelector("#detail .mono")?.textContent?.trim();
+const paneStageLine = () => page.document.querySelector("#pane .mono")?.textContent?.trim();
 
 describe("C1: the cards' loading state on the screens", () => {
   it("home: shows loading for every group until the cards come, then not begun or the group's progress", async () => {
@@ -65,16 +65,16 @@ describe("C1: the cards' loading state on the screens", () => {
     expect(pathStageLine()).toBe("Not started");
   });
 
-  it("path at desktop width, of a group with no card: the detail pane shows loading, then not begun", async () => {
+  it("path at desktop width, of a group with no card: the path shows loading, then not begun", async () => {
     const cardsRequest = await openWithCardsHeld("#home");
     page.window.happyDOM.setViewport({ width: 1280, height: 900 });
     page.window.location.hash = "#path/atheism";
     await page.settle();
-    expect(detailStageLine()).toBe(LOADING);
+    expect(paneStageLine()).toBe(LOADING);
 
     cardsRequest.answer(json(cards));
     await page.settle();
 
-    expect(detailStageLine()).toBe("Not started");
+    expect(paneStageLine()).toBe("Not started");
   });
 });

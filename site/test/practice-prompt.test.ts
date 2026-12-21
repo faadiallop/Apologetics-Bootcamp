@@ -1,0 +1,55 @@
+import { describe, expect, it } from "vitest";
+import { coachRequest } from "../src/anthropic";
+import { DRILLS, GROUP_IDS } from "../src/card";
+import { GROUPS } from "../src/materials";
+import practiceInstructions from "../prompts/practice-on-the-site.md";
+import sharedBank from "../../skills/apologetics-boot-camp/sops/20-response-bank.md";
+import plans from "../../skills/apologetics-boot-camp/sops/21-training-plans.md";
+import methodology from "../../skills/apologetics-boot-camp/sops/01-methodology-questioning-them-to-death.md";
+
+// Blueprint 344, T2: a practice turn's prompt and tools.
+
+const theirAnswers = (sop: string) => sop.slice(sop.indexOf("### B′. Their answers")).split(/^#{1,3} (?!B′)/m)[0].trim();
+
+describe("C12: a practice turn's system prompt holds the practice materials, and not the training's", () => {
+  it.each(GROUP_IDS)("for %s: the practice instructions, the persona rules, the group's bank and its SOP's answers section", (g) => {
+    const system = coachRequest(g, "practice").system.map((b) => b.text).join("\n");
+    expect(system).toContain(practiceInstructions.trim());
+    expect(system).toContain(sharedBank.trim());
+    expect(system).toContain(GROUPS[g].bank.trim());
+    expect(theirAnswers(GROUPS[g].sop)).toMatch(/^### B′. Their answers\n/);
+    expect(system).toContain(theirAnswers(GROUPS[g].sop));
+  });
+
+  it.each(GROUP_IDS)("for %s: no training plans and no methodology", (g) => {
+    const system = coachRequest(g, "practice").system.map((b) => b.text).join("\n");
+    expect(system).not.toContain(plans.trim());
+    expect(system).not.toContain(GROUPS[g].plan.trim());
+    expect(system).not.toContain(methodology.trim());
+  });
+
+  it("keeps the training's prompt as it was", () => {
+    const system = coachRequest("islam").system.map((b) => b.text).join("\n");
+    expect(system).toContain(plans.trim());
+    expect(system).toContain(methodology.trim());
+    expect(system).not.toContain(practiceInstructions.trim());
+  });
+});
+
+describe("C40: practice marks its conversation with its own start and end marks", () => {
+  const tools = coachRequest("islam", "practice").tools;
+
+  it("offers a start mark with no drill, and an end mark", () => {
+    expect(tools.map((t) => t.name)).toEqual(["start_practice", "end_practice"]);
+    const start = tools[0].input_schema as { properties?: Record<string, unknown> };
+    expect(Object.keys(start.properties ?? {})).not.toContain("drill");
+    expect(JSON.stringify(start)).not.toContain("full_conversation");
+  });
+
+  it("leaves the card's list of drills as it was", () => {
+    expect([...DRILLS]).toEqual([
+      "gather", "burden_of_proof", "rescues", "staying_on_topic", "steamroller", "questions_that_make_the_point",
+      "turnabout", "finding_the_flaws", "experts_and_facts", "full_conversation", "bridge",
+    ]);
+  });
+});

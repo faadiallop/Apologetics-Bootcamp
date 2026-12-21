@@ -25,10 +25,10 @@ export const held = () => {
   return { response, answer };
 };
 
-export async function openPage(site: Site, opts: { hash?: string; stored?: Record<string, string> } = {}): Promise<OpenedPage> {
+export async function openPage(site: Site, opts: { hash?: string; stored?: Record<string, string>; width?: number } = {}): Promise<OpenedPage> {
   const window = new Window({
     url: "https://bootcamp.test/" + (opts.hash ?? ""),
-    width: 390,
+    width: opts.width ?? 390,
     height: 844,
     settings: {
       enableJavaScriptEvaluation: true,

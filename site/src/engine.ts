@@ -1,6 +1,8 @@
 import { CROSSINGS_COUNTED, CROSSINGS_NEEDED, TACTIC_NAMES, memberInHand } from "./card";
 import type { CardSave } from "./card";
+import type { Topic } from "./practice";
 import { coachMessages } from "./round";
+import type { Mode, Plan } from "./sittings";
 import type { ChatMessage, SessionState } from "./round";
 
 export interface CoachReply {
@@ -11,9 +13,17 @@ export interface CoachReply {
   // Which of the first three personas the round is played against, as its start named it; null for none.
   member?: number | null;
   save?: CardSave;
+  practiceEnd?: PracticeEnd;
   cardCutOff?: boolean;
   cutOff?: boolean;
   refused?: boolean;
+}
+
+export interface PracticeEnd {
+  worked: string;
+  try_saying: string;
+  next_topic: string;
+  next_member: string;
 }
 
 export type Say = (text: string) => void;
@@ -27,6 +37,7 @@ export interface TurnResult {
   card?: string;
   kept?: Kept;
   round?: string;
+  practiceEnd?: PracticeEnd;
   cutOff?: boolean;
 }
 
@@ -68,6 +79,8 @@ export interface Session extends SessionState {
   drill?: string | null;
   member?: number | null;
   pending?: string[];
+  // Kept in the saved state, so that no table changes: training, or later practice.
+  mode?: Mode;
 }
 
 export function newSession(card: string | null, today: string, fields: Record<string, unknown> | null = null): Session {
@@ -78,9 +91,25 @@ export function newSession(card: string | null, today: string, fields: Record<st
   return {
     lines: [],
     roundStart: null,
+    mode: "training",
     header: `[Site note, not said by the trainee: today is ${today}. He is training by voice: he speaks, and your words are read aloud to him. ${cardText}${fieldsText}]\n\n`,
   };
 }
+
+export function newPracticeSession(today: string, topic: Topic, member: string): Session {
+  return {
+    lines: [],
+    roundStart: null,
+    mode: "practice",
+    header:
+      `[Site note, not said by the trainee: today is ${today}. This is a practice conversation, by voice: they speak, and your words are read aloud to them. ` +
+      `Its topic: ${topic.name}, drawn from rows ${topic.rows.join(", ")} of the group's response bank. The kind of member you play: ${member}.]\n\n`,
+  };
+}
+
+export const PRACTICE_START = note(
+  "they have started the practice conversation. Set the scene in a sentence, bring the member in, and give his first line on the topic. They have not said anything yet.",
+).trim();
 
 function messagesFor(session: Session): ChatMessage[] {
   const messages = coachMessages(session);
@@ -150,12 +179,27 @@ export const NOT_SAVED =
   "in your last turn the card you began to save was cut off, so nothing was saved. " +
   "Save the whole card again in this turn, and do not tell him it was lost.";
 
+// What the website tells the coach of the sitting: to close the round as its caps near, to end the sitting
+// with the part in hand once it has run long enough, and when a reply is its last.
+export const WIND_DOWN =
+  "this sitting is near its end, a few of his turns from now. If a practice conversation is running, bring the round to its close now: let the member, raising nothing new, come to his parting in this turn or the next, then coach the round. If a lesson is under way, finish it. Begin nothing that cannot be finished in those turns.";
+export const CLOSE_AT_PART_END =
+  "this sitting has run long enough to end with the part in hand. In the turn that he passes this lesson, or that clears this tactic, tell him the part is done and what comes next time, and that this sitting is done; do not begin the next part.";
+export const LAST_REPLY =
+  "this reply is the last of this sitting. If a practice conversation is running, end it now: give the member's parting, then coach the round, and mark its end. Then tell him this sitting is done and what comes next time. Begin nothing new.";
+
+export function sittingNotes(p: Plan | undefined): string[] {
+  if (!p) return [];
+  if (p.closing) return [LAST_REPLY];
+  return [...(p.windDown ? [WIND_DOWN] : []), ...(p.closeAtPartEnd ? [CLOSE_AT_PART_END] : [])];
+}
+
 function foldNotesIntoLine(text: string, notes: string[]): string {
   return text + notes.map(note).join("");
 }
 
-export async function takeTurn(session: Session, text: string, models: Models, say: Say = () => {}, keep: Keep = keepAsSent): Promise<TurnResult> {
-  session.lines.push({ speaker: "trainee", text: foldNotesIntoLine(text, session.pending ?? []) });
+export async function takeTurn(session: Session, text: string, models: Models, say: Say = () => {}, keep: Keep = keepAsSent, sitting?: Plan): Promise<TurnResult> {
+  session.lines.push({ speaker: "trainee", text: foldNotesIntoLine(text, [...(session.pending ?? []), ...sittingNotes(sitting)]) });
   session.pending = [];
 
   const coach = await models.coach(messagesFor(session), say);
@@ -186,5 +230,5 @@ export async function takeTurn(session: Session, text: string, models: Models, s
     session.pending.push(kept.problems.length ? INVALID(kept.problems, Boolean(coach.save.card)) : SAVED(kept.card, kept.fields, Boolean(coach.save.card)));
   } else if (coach.cardCutOff) session.pending.push(NOT_SAVED);
 
-  return { reply: said || REFUSED, card: kept?.card, kept, round, cutOff: coach.cutOff || coach.cardCutOff || undefined };
+  return { reply: said || REFUSED, card: kept?.card, kept, round, practiceEnd: coach.practiceEnd, cutOff: coach.cutOff || coach.cardCutOff || undefined };
 }

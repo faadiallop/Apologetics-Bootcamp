@@ -47,6 +47,7 @@ const STATUS = { name: "Sam", owner: false, hearing: "whisper", allowance: true,
 
 const fake = (signedIn) => `(() => {
   ${signedIn ? 'localStorage.setItem("invite-code", "code");' : ""}
+  localStorage.setItem("home-side", "train");
   window.__spoken = [];
   if (!window.SpeechSynthesisUtterance) window.SpeechSynthesisUtterance = class { constructor(t) { this.text = t; } };
   let live = null;
@@ -111,12 +112,19 @@ for (const [name, width, height] of [["a phone", 390, 780], ["a short phone", 39
   const groups = await page.locator("#groups [data-group]").count();
   const jw = await text(page, '#groups [data-group="jehovahs-witnesses"]');
   const islam = await text(page, '#groups [data-group="islam"]');
-  const wide = width >= 1024;
-  const way = wide ? await text(page, "#detail #start") : await text(page, "#bottom");
+  const way = await text(page, "#bottom");
   await shot(page, `home-${width}x${height}`);
-  const ok = before.join() === "signin-view" && after.join() === "choose" && groups === 5 && /Active/.test(jw) && /The method · working on the rescues/.test(jw)
-    && /Foundation · stopped part-way/.test(islam) && (wide ? /Start voice session/.test(way) : /Continue by voice/.test(way) && /rescues drill again/.test(way));
-  check(ok, `On ${name} (${width} by ${height}): one screen at a time, and home shows each group's progress`, { before, after, groups, jw, islam, way });
+  // From 1024 pixels (ticket #350): each training row shows its stage line with its stage bar, and the pane beside
+  // the list shows the next session and Continue training.
+  const desk = width >= 1024;
+  const bars = desk ? await page.evaluate(() => [...document.querySelectorAll("#groups [data-group]")].filter((r) => /Stage \d of 5/.test(r.innerText)).map((r) => r.querySelectorAll(".stages i").length)) : [];
+  const pane = desk ? await text(page, "#pane") : "";
+  const ok = before.join() === "signin-view" && after.join() === "choose" && groups === 5 && (desk
+    ? /Stage 3 of 5 · The method/.test(jw) && /Stage 1 of 5 · Foundation/.test(islam) && bars.join() === "5,5"
+      && /Next session/.test(pane) && /rescues drill again/.test(pane) && /Continue training/.test(pane)
+    : /Active/.test(jw) && /The method · working on the rescues/.test(jw)
+      && /Foundation · stopped part-way/.test(islam) && /Continue training/.test(way) && /rescues drill again/.test(way));
+  check(ok, `On ${name} (${width} by ${height}): one screen at a time, and home shows each group's progress`, { before, after, groups, jw, islam, way, bars, pane: pane.slice(0, 300) });
   await page.close();
 }
 
@@ -161,7 +169,8 @@ for (const [name, width, height] of [["a phone", 390, 780], ["a short phone", 39
       [["Time out. Coach here. She has just rescued her claim; ask her why she thinks so. Back to Sarah."], {}],
     ],
   });
-  await page.locator("#detail #start").click();
+  await page.locator('#groups [data-group="jehovahs-witnesses"]').click();
+  await page.locator("#start").click();
   await page.waitForFunction(() => document.getElementById("live-head").textContent === "Your turn: speak now", null, { timeout: 10_000 });
   const spoken = await page.evaluate(() => window.__spoken);
   await shot(page, "live-your-turn-wide");
@@ -195,14 +204,15 @@ for (const [name, width, height] of [["a phone", 390, 780], ["a short phone", 39
   const { page, site } = await open({
     turns: [[["Time out. Coach here. ", "That round ends here. Seven point seven out of ten; not a pass yet."], { round: "ended: goal met", drill: "rescues" }]],
   });
-  await page.locator("#detail #start").click();
+  await page.locator('#groups [data-group="jehovahs-witnesses"]').click();
+  await page.locator("#start").click();
   await page.waitForFunction(() => document.getElementById("live-head").textContent === "Your turn: speak now", null, { timeout: 10_000 });
   const eyebrow = await text(page, "#live-eyebrow");
   await page.click("#end");
   await page.locator("h1", { hasText: "Your scores are on their way" }).waitFor({ timeout: 5000 });
   site.cards = cardsOf({ ...JW, last_round: ROUND });
-  await page.locator("h1", { hasText: "Not a pass yet" }).waitFor({ timeout: 8000 });
-  const round = await text(page, "#page");
+  await page.locator("#pane h2", { hasText: "Not a pass yet" }).waitFor({ timeout: 8000 });
+  const round = await text(page, "#pane");
   await shot(page, "round-wide");
   check(/^After the round$/i.test(eyebrow) && /7\.7/.test(round) && /Passes in a row: 0 of 2/.test(round) && /The rescues\s+1 of 3 chances/.test(round) && /Try instead:/.test(round),
     "End after a coached round: the scores on their way, then the round's screen", { eyebrow, round: round.slice(0, 300) });
@@ -219,7 +229,7 @@ for (const [name, width, height] of [["a phone", 390, 780], ["a short phone", 39
   await page.waitForFunction(() => document.getElementById("live-head").textContent === "Your turn: speak now", null, { timeout: 10_000 });
   await page.click("#end");
   await page.locator("#choose:not(.gone)").waitFor({ timeout: 5000 });
-  check((await text(page, "#why-title")) === "You ended the training" && /tap Continue by voice/.test(await text(page, "#why-text")), "End with no round: home, with “You ended the training”", await text(page, "#why"));
+  check((await text(page, "#why-title")) === "You ended the training" && /tap Continue training/.test(await text(page, "#why-text")), "End with no round: home, with “You ended the training”", await text(page, "#why"));
   await page.close();
 }
 {
@@ -301,32 +311,115 @@ for (const [name, width, height] of [["a phone", 390, 780], ["a short phone", 39
 }
 
 {
-  const { page, site } = await open();
-  await page.locator("#detail .reset-link").click();
+  const { page, site } = await open({ width: 390, height: 844 });
+  await page.locator('#groups [data-group="jehovahs-witnesses"]').click();
+  await page.locator("#page .reset-link").click();
   await page.locator("#confirm-word").waitFor();
   const backTo = (await text(page, "#page .back")).trim();
   const order = await page.locator("#page .foot .btn").allInnerTexts();
   await page.fill("#confirm-word", "RESET");
-  await shot(page, "reset-confirm-wide");
+  await shot(page, "reset-confirm-enter-phone");
   await page.press("#confirm-word", "Enter");
-  await page.locator("#choose:not(.gone) #detail .banner").waitFor({ timeout: 5000 });
-  const detail = await text(page, "#detail");
+  await page.locator("#page .banner", { hasText: "Progress reset" }).waitFor({ timeout: 5000 });
+  const path = await text(page, "#page");
+  await shot(page, "reset-done-enter-phone");
+  await page.goto(BASE + "#home");
+  await page.locator('#choose:not(.gone) [data-group="jehovahs-witnesses"]').waitFor();
   const groups = [await text(page, '#groups [data-group="jehovahs-witnesses"]'), await text(page, '#groups [data-group="islam"]')];
-  await shot(page, "reset-done-wide");
-  check(backTo === "Boot camp" && order.join("|") === "Keep my progress|Reset this group" && site.deleted.join() === "jehovahs-witnesses" && /Progress reset/.test(detail)
-    && /Not started\s+Jehovah's Witnesses/.test(detail) && /Your first session/i.test(detail) && !/Reset this group's progress/.test(detail) && /Not started/.test(groups[0]) && /Active/.test(groups[1]),
-    "On a wide screen: Enter confirms, and the group is shown not started beside the list, with the notice", { backTo, order, deleted: site.deleted, groups, detail: detail.slice(0, 300) });
+  check(backTo === "Your path" && order.join("|") === "Reset this group|Keep my progress" && site.deleted.join() === "jehovahs-witnesses" && /Progress reset/.test(path)
+    && /Your path\s+Not started/.test(path) && /Your first session/i.test(path) && !/Reset this group's progress/.test(path) && /Not started/.test(groups[0]) && /Active/.test(groups[1]),
+    "On a phone: Enter confirms, and the group's path shows it not started, with the notice", { backTo, order, deleted: site.deleted, groups, path: path.slice(0, 300) });
   await page.locator('#groups [data-group="islam"]').click();
-  await page.waitForFunction(() => /Islam/.test(document.querySelector("#detail h2")?.textContent ?? ""));
-  const islam = [await text(page, "#detail"), await page.locator("#detail .reset-link").getAttribute("href")];
-  await page.locator('#groups [data-group="atheism"]').click();
-  await page.waitForFunction(() => /Atheism/.test(document.querySelector("#detail h2")?.textContent ?? ""));
-  const none = await page.locator("#detail .reset-link").count();
+  await page.locator("h1", { hasText: "Your path" }).waitFor();
+  const islam = [await text(page, "#page"), await page.locator("#page .reset-link").getAttribute("href")];
+  await page.goto(BASE + "#path/atheism");
+  await page.waitForFunction(() => /Atheism/.test(document.querySelector("#page .head-row")?.textContent ?? ""));
+  const none = await page.locator("#page .reset-link").count();
   await page.goto(BASE + "#reset/atheism");
   await page.waitForFunction(() => location.hash === "#path/atheism", null, { timeout: 5000 }).catch(() => {});
   const turnedAway = [await page.evaluate(() => location.hash), await page.locator("#confirm-word").isVisible()];
   check(!/Progress reset/.test(islam[0]) && islam[1] === "#reset/islam" && none === 0 && turnedAway[0] === "#path/atheism" && turnedAway[1] === false && site.deleted.length === 1,
     "Each group has its own reset, and a group never begun has none, even by its address", { islam: islam[1], none, turnedAway });
+  await page.close();
+}
+
+// Blueprint 349, T3 (#352): practice on a desktop.
+const PRACTICE_STATUS = { ...STATUS, sittings_left: { today: 2, month: 30 }, sittings_a_day: 2,
+  practice_topics: { islam: [{ id: "bible-changed", name: "Was the Bible changed?" }] } };
+// Starts a practice conversation from home's Practice side, as he would.
+async function practice(width, height, turns) {
+  const opened = await open({ width, height, status: PRACTICE_STATUS, turns });
+  const { page } = opened;
+  await page.locator('[data-side="practice"]:visible').click();
+  await page.locator('#groups [data-group="islam"]').click();
+  await page.locator('input[name="topic"][value="bible-changed"]').check();
+  await page.locator("#start-practice").click();
+  return opened;
+}
+// An element's box, and the smallest of its corner radii.
+const box = (page, sel) => page.evaluate((s) => {
+  const el = document.querySelector(s), r = el.getBoundingClientRect(), cs = getComputedStyle(el);
+  const radius = Math.min(...["borderTopLeftRadius", "borderTopRightRadius", "borderBottomLeftRadius", "borderBottomRightRadius"].map((k) => parseFloat(cs[k]) || 0));
+  return { left: r.left, top: r.top, right: r.right, bottom: r.bottom, radius };
+}, sel);
+const apart = (b, width, height) => b.left >= 16 && b.top >= 16 && width - b.right >= 16 && height - b.bottom >= 16 && b.radius >= 16;
+
+// Blueprint 349, T1 (#350), C4: at 1280 by 800, home's side menu stands apart and rounded, its items are pills,
+// every item and row can be pressed, and the menu, the list and the pane sit side by side.
+{
+  const { page } = await open();
+  await page.locator("#pane:not([hidden]) #start").waitFor();
+  const menu = await box(page, "#side"), list = await box(page, "#groups"), pane = await box(page, "#pane");
+  const sizes = (sel) => page.evaluate((s) => [...document.querySelectorAll(s)].map((el) => ({ height: el.getBoundingClientRect().height, radius: parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0 })), sel);
+  const items = await sizes("#side button"), rows = await sizes("#groups [data-group]");
+  await shot(page, "home-desk-wide");
+  check(apart(menu, 1280, 800) && items.length === 2 && items.every((i) => i.height >= 44 && i.radius >= i.height / 2) && rows.length === 5 && rows.every((r) => r.height >= 44)
+    && menu.right <= list.left && list.right <= pane.left,
+    "C4: at 1280 by 800, home's side menu stands apart from the edges, rounded; its items are pills; every item and row is at least 44 pixels high; menu, list and pane sit side by side",
+    { menu, list, pane, items, rows });
+  await page.close();
+}
+
+{
+  const { page } = await practice(1280, 800, [[["You're at a market stall. Here's Yusuf. ", "<member>Your Bible was changed.</member>"], {}]]);
+  await page.waitForFunction(() => document.getElementById("live-head").textContent === "Your turn: speak now", null, { timeout: 10_000 });
+  const said = await text(page, "#conversation-panel");
+  const panel = await box(page, "#conversation-panel"), controls = await box(page, "#live .controls");
+  await shot(page, "practice-panel-wide");
+  check(/This conversation/i.test(said) && /Yusuf/.test(said) && apart(panel, 1280, 800) && controls.right <= panel.left,
+    "C17: at 1280 by 800, the conversation's side panel stands apart from the window's edges, rounded, and the controls stay clear of it", { said: said.slice(0, 200), panel, controls });
+  await page.close();
+}
+{
+  const { page } = await open({ turns: [[["You're at a Witness's door. Here's Sarah. ", "<member>Good morning!</member>"], { round: "started", drill: "rescues" }]] });
+  await page.locator('#groups [data-group="jehovahs-witnesses"]').click();
+  await page.locator("#start").click();
+  await page.waitForFunction(() => document.getElementById("live-head").textContent === "Your turn: speak now", null, { timeout: 10_000 });
+  if (await page.locator("#panel").isHidden()) await page.click("#progress-toggle");
+  await page.locator("#panel-body h2").waitFor();
+  const panel = await box(page, "#panel .sheet"), controls = await box(page, "#live .controls");
+  await shot(page, "training-panel-wide");
+  check(apart(panel, 1280, 800) && controls.right <= panel.left,
+    "C17: at 1280 by 800, the training progress panel stands apart from the window's edges, rounded, and the controls stay clear of it", { panel, controls });
+  await page.close();
+}
+
+const COACHED = [["<member>I must go to prayer. Peace be with you.</member> ", "Coach here. Your question, which Injil he meant, worked well."], {
+  round: "ended: practice", in_round: false, sitting_closed: true, sittings_left: { today: 1, month: 29 },
+  practice_end: { worked: "Which Injil do you mean?", try_saying: "Which Gospel did the Christians of Muhammad's day have?",
+    next: { topic: "crucifixion", topic_name: "Was Jesus crucified?", member: "Academic" } },
+}];
+for (const [width, height] of [[1280, 800], [390, 844]]) {
+  const { page } = await practice(width, height, [COACHED]);
+  await page.locator("#coaching:not([hidden])").waitFor({ timeout: 10_000 });
+  const voice = await box(page, "#coaching .coaching-voice");
+  const trySaying = await box(page, "#coaching .coaching-list .coaching-item:nth-child(2)");
+  const next = await box(page, '#coaching section[aria-labelledby="coaching-next-label"]');
+  await shot(page, `coaching-${width}x${height}`);
+  const ok = width >= 1024 ? next.left >= voice.right && Math.abs(next.top - voice.top) <= 1 : next.top >= trySaying.bottom;
+  check(ok, width >= 1024
+    ? "C18: at 1280 by 800, the coaching's next practice sits to the right of the voice card, its top level with it"
+    : "C18: at 390 by 844, the coaching's next practice sits below Try saying", { voice, trySaying, next });
   await page.close();
 }
 
