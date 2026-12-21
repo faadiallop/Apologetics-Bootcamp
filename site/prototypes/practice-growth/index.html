@@ -31,7 +31,7 @@ p{margin:0}
 </style></head><body>
 <header>
   <h1>Practice page: room to grow</h1>
-  <p class="lead">Each version runs in two frames, a phone and a 1280-pixel desktop, with eleven sample groups and up to eighteen topics. Tap a group to open its topics. Every version but Today carries the fix for the uneven rows.</p>
+  <p class="lead">Each version runs in two frames, a phone and a 1280-pixel desktop, with eleven sample groups and up to eighteen topics. Tap a group to open its topics. Every version but Today carries the fix for the uneven rows. The site's colours and type stay; the reworking is in how the list and topics behave.</p>
   <nav class="tabs" aria-label="Versions" id="tabs"></nav>
 </header>
 <main>
@@ -47,26 +47,26 @@ p{margin:0}
   const VERSIONS = [
     { id: "today", mock: "before", name: "Today", title: "Today's page, with sample groups",
       lines: ["On a desktop each row is a centred column: the count sits under the name at a place that depends on the name's length, and the chevron takes a row of its own.",
-        "The pane beside the list stays at the top, so after picking a group low in a long list its topics are off screen.",
-        "On a phone the topics open inside the card, with Start practice after the last topic."] },
-    { id: "a", mock: "a", name: "A: grow in place", title: "A: today's design, fixed and made to grow",
-      lines: ["Rows fixed on both widths: name and count on the left, chevron on the right. Long names wrap.",
-        "Desktop: the pane stays in view beside a long list; its topics scroll inside it, with Start practice always at its foot.",
-        "Phone: as today, the topics open inside the card, so with many topics Start practice is a scroll away."] },
-    { id: "b", mock: "b", name: "B: a page per group", title: "B: each group opens its own page on the phone (recommended)",
-      lines: ["Desktop: the same as A.",
-        "Phone: tapping a group opens its own page, with Start practice held at the foot however many topics there are, and Back to the list.",
-        "This matches the Training side, where a group also opens a page of its own."] },
-    { id: "c", mock: "c", name: "C: find and chips", title: "C: a search box, and topics as chips",
-      lines: ["A Find a group box above the list filters it as you type.",
-        "Topics show as chips that wrap, so many fit in less height; long topics make tall chips.",
-        "Desktop: the pane does not stay in view, as today."] },
+        "Eleven separate cards make a long stack to scan, with no way to find a group by name.",
+        "Start practice sits after the last topic, so with many topics it is a long scroll away, and the pane on a desktop scrolls out of view."] },
+    { id: "a", mock: "a", name: "A: a page per group", title: "A: each group opens its own page on the phone (recommended)",
+      lines: ["All three versions share the groundwork: one list with dividers in place of separate cards, a Find a group box once there are eight or more groups, a clear message when nothing matches, the chosen topic highlighted, and Start practice always in reach, naming what it will start.",
+        "Phone: tapping a group opens a page of its own, with Back to the groups. This matches the Training side, where a group also opens a page.",
+        "Desktop (the same in all three): the group list beside a pane that stays in view; the topics scroll inside it, with Start practice at its foot."] },
+    { id: "b", mock: "b", name: "B: a sheet", title: "B: a group's topics slide up in a sheet over the list",
+      lines: ["The same groundwork as A.",
+        "Phone: tapping a group slides up a sheet with its topics and Start practice; closing it leaves you where you were in the list.",
+        "Quick for trying several groups; a long topic list scrolls inside the sheet."] },
+    { id: "c", mock: "c", name: "C: open in place", title: "C: the group opens in the list, with a floating Start bar",
+      lines: ["The same groundwork as A.",
+        "Phone: the group opens inside the list, as today, one at a time, and a Start practice bar floats above the bottom tabs while it is open.",
+        "Closest to today; a long topic list pushes the groups below it down the page."] },
   ];
   const $ = (id) => document.getElementById(id);
   const fit = () => { const s = $("box").clientWidth / 1280; $("desk").style.transform = `scale(${s})`; $("box").style.height = 800 * s + "px"; };
   new ResizeObserver(fit).observe($("box"));
   function show() {
-    const v = VERSIONS.find((x) => x.id === location.hash.slice(1)) || VERSIONS[2];
+    const v = VERSIONS.find((x) => x.id === location.hash.slice(1)) || VERSIONS[1];
     $("tabs").innerHTML = VERSIONS.map((x) => `<a href="#${x.id}"${x === v ? ' aria-current="page"' : ""}>${x.name}</a>`).join("");
     $("about").innerHTML = `<b>${v.title}</b><ul>${v.lines.map((l) => `<li>${l}</li>`).join("")}</ul>`;
     for (const id of ["phone", "desk"]) $(id).src = "mock.html#" + v.mock;

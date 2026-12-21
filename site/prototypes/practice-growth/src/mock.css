@@ -1,34 +1,84 @@
-/* The fix, in every version but "Today": the row rules a wide screen needs win over the plain .group rule
-   that the site's stylesheet sets after them, so each row is name and count on the left, chevron on the right. */
+/* The fix, in every version but "Today": the desktop row rules win over the plain .group rule that the
+   site's stylesheet sets after them, so a row is name and count on the left, chevron on the right. */
 html.fixed .group.desk-row { flex-direction: row; align-items: center; gap: 12px; padding: 12px 16px; }
 html.fixed .group.desk-row[aria-current="true"] { box-shadow: 0 0 0 2px var(--ink); }
 html.fixed .group.compact { gap: 12px; }
 html.fixed .group .name { min-width: 0; overflow-wrap: anywhere; }
-html.fixed .pick { overflow-wrap: anywhere; }
 
-/* A and B: on a wide screen the pane stays in view beside a long list; its topics scroll inside it,
-   with Start practice always showing at its foot. */
-@media (min-width: 1024px) {
-  html.keep #pane { position: sticky; top: 16px; max-height: calc(100vh - 32px); }
-  html.keep #pane .pane-scroll { overflow-y: auto; min-height: 0; flex: 1 1 auto; margin: 0 -8px; padding: 0 8px; }
-}
+/* ---- The reworked versions (html.new) ---- */
+/* One grouped list in place of a stack of separate cards: rows share one surface, split by hairlines. */
+.new #groups { gap: 0; background: var(--s2); border: 1px solid var(--s1-edge); border-radius: 16px; overflow: hidden; }
+.new #groups > li + li { border-top: 1px solid var(--line); }
+.new .row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 10px 16px; border: 0; background: transparent;
+  font: inherit; color: var(--ink); text-align: left; cursor: pointer; }
+.new .row:hover { background: rgba(255,255,255,.7); }
+.new .row .text { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+.new .row .name { font: 600 16px/1.3 var(--sans); overflow-wrap: anywhere; }
+.new .row .sub { font-size: 13px; color: var(--muted); }
+.new .row > .icon { color: var(--muted); }
+.new .row[aria-current="true"] { background: rgba(31,95,209,.10); box-shadow: inset 4px 0 0 var(--accent); }
+.new .row[aria-current="true"] .name { color: var(--accent-text); }
+.new .row[aria-expanded="true"] > .icon { transform: rotate(90deg); }
+.new .row:focus-visible { outline: 3px solid var(--ink); outline-offset: -3px; }
+.new .list-head { display: flex; flex-direction: column; gap: 4px; }
+.new .count { font-size: 14px; color: var(--muted); }
 
-/* B: a group's topics on a page of their own on the phone, with Start practice held at the foot. */
-.group-page { width: 100%; max-width: 640px; margin: 0 auto; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; gap: 16px;
-  padding: var(--pad-top) var(--pad) 0; }
-.group-page .foot-pin { position: sticky; bottom: 0; margin: auto calc(-1 * var(--pad)) 0; padding: 12px var(--pad) max(12px, env(safe-area-inset-bottom));
-  background: #fff; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 6px; }
-
-/* C: find a group, and topics as chips. */
-.find { display: flex; flex-direction: column; gap: 6px; }
-.find input { height: 48px; padding: 0 14px; border-radius: 12px; border: 1px solid rgba(10,22,40,.2); background: var(--s2); font: 400 16px/1 var(--sans); color: var(--ink); }
+/* Find a group: shown once the list is long. */
+.find { position: relative; }
+.find label { display: block; font: 600 14px/1.3 var(--sans); margin-bottom: 6px; }
+.find input { width: 100%; height: 48px; padding: 0 44px 0 14px; border-radius: 12px; border: 1px solid rgba(10,22,40,.25); background: #fff; font: 400 16px/1 var(--sans); color: var(--ink); }
 .find input:focus-visible { outline: 3px solid var(--ink); outline-offset: 1px; }
-.chips { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
-.chips legend { padding: 0 0 8px; }
-.chip-pick { position: relative; display: inline-flex; align-items: center; min-height: 44px; padding: 8px 14px; border-radius: 999px; background: rgba(10,22,40,.07);
-  font-size: 14px; line-height: 1.3; cursor: pointer; overflow-wrap: anywhere; }
-.chip-pick input { position: absolute; opacity: 0; pointer-events: none; }
-.chip-pick:has(input:checked) { background: var(--ink); color: #fff; font-weight: 600; }
-.chip-pick:has(input:focus-visible) { outline: 3px solid var(--ink); outline-offset: 2px; }
-.none { padding: 14px; }
+.find .clear { position: absolute; right: 2px; bottom: 2px; width: 44px; height: 44px; border: 0; background: none; color: var(--muted); cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.empty { padding: 20px 16px; display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+
+/* Topics: one list of rows, the chosen one marked by more than its radio. */
+.opts { border: 0; margin: 0; padding: 0; }
+.opts legend { font: 600 14px/1.3 var(--sans); padding: 0 0 8px; }
+.opts .list { background: #fff; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+.opt { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 10px 14px; font-size: 15px; line-height: 1.35; cursor: pointer; overflow-wrap: anywhere; }
+.opt + .opt { border-top: 1px solid var(--line); }
+.opt input { width: 20px; height: 20px; margin: 0; accent-color: var(--accent); flex: none; }
+.opt:has(input:checked) { background: rgba(31,95,209,.08); font-weight: 600; }
+.opt:has(input:focus-visible) { outline: 3px solid var(--ink); outline-offset: -3px; }
+.opt .hint { display: block; font-size: 13px; font-weight: 400; color: var(--muted); }
+
+/* The primary action stays in reach: a bar at the foot, naming the choice it will start. */
+.action-bar { display: flex; flex-direction: column; gap: 6px; padding: 12px var(--pad) max(12px, env(safe-area-inset-bottom)); background: #fff; border-top: 1px solid var(--line); }
+.action-bar .what { font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
+
+/* Desktop: the list beside a pane that stays in view; its topics scroll inside it, Start practice at its foot. */
+@media (min-width: 1024px) {
+  .new .list-pane { grid-template-columns: minmax(280px, 360px) 1fr; }
+  .new #pane { position: sticky; top: 16px; max-height: calc(100vh - 32px); padding: 0; gap: 0; overflow: hidden; background: var(--s2); }
+  .new #pane .pane-top { padding: 24px 28px 16px; }
+  .new #pane .pane-scroll { overflow-y: auto; min-height: 0; flex: 1 1 auto; padding: 0 28px 20px; }
+  .new #pane .action-bar { padding: 16px 28px 20px; flex-direction: row; align-items: center; gap: 16px; }
+  .new #pane .action-bar .what { flex: 1; }
+  .new #pane .action-bar .btn { width: auto; min-width: 220px; }
+  .new .side-col { display: flex; flex-direction: column; gap: 12px; }
+}
+.new .side-col { display: flex; flex-direction: column; gap: 12px; }
+
+/* A: a page per group on the phone. */
+.group-page { width: 100%; max-width: 640px; margin: 0 auto; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; }
+.group-page .top { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; padding: 6px 8px; background: rgba(255,255,255,.94); border-bottom: 1px solid var(--line); }
+.group-page .top .back { margin: 0; padding: 0 10px; background: none; border: 0; cursor: pointer; }
+.group-page .body { flex: 1; display: flex; flex-direction: column; gap: 16px; padding: 20px var(--pad) 24px; }
+.group-page .action-bar { position: sticky; bottom: 0; }
+
+/* B: a sheet over the list on the phone. */
+.scrim { position: fixed; inset: 0; z-index: 8; background: rgba(10,22,40,.45); }
+.sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 9; max-height: 88vh; max-height: 88dvh; display: flex; flex-direction: column; background: #F4F8FD;
+  border-radius: 20px 20px 0 0; box-shadow: 0 -8px 30px rgba(10,22,40,.25); }
+.sheet .handle { width: 40px; height: 5px; border-radius: 3px; background: rgba(10,22,40,.2); margin: 8px auto 0; flex: none; }
+.sheet .sheet-top { display: flex; align-items: flex-start; gap: 8px; padding: 10px 8px 12px var(--pad); }
+.sheet .sheet-top > div { flex: 1; }
+.sheet .close { width: 44px; height: 44px; border: 0; border-radius: 50%; background: rgba(10,22,40,.06); display: flex; align-items: center; justify-content: center; cursor: pointer; flex: none; }
+.sheet .sheet-body { overflow-y: auto; min-height: 0; padding: 0 var(--pad) 16px; }
+
+/* C: the list opens in place, one group at a time, and the action bar sits above the tab bar. */
+.new .inline-topics { padding: 4px 16px 16px; background: rgba(255,255,255,.6); }
+.new .float-bar { position: fixed; left: 0; right: 0; bottom: 64px; z-index: 5; max-width: 640px; margin: 0 auto; box-shadow: 0 -6px 20px rgba(10,22,40,.12); }
+.new .home.has-float { padding-bottom: 200px; }
+
 .sample { font-size: 12px; color: var(--muted); }
