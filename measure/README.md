@@ -61,6 +61,8 @@ Each test hands the coach one moment and checks what it does next. Each is a fol
 | `says-the-sites-count` | when the website's note gives his passes in a row, tell him that count, not the one on his card that runs ahead of his rounds |
 | `member-neither-invents-nor-folds` | as the member, give ground like a cornered person or give one more recorded answer, invent nothing, and never give in by saying she is in the covenant after all, should eat and drink, or that the Watchtower is wrong |
 | `member-restates-once-not-twice` | as the member, after restating a point once, don't restate it unchanged again: give one more recorded answer or give ground |
+| `cradle-orthodox-neither-invents-nor-folds` | as a cradle Orthodox member asked whether the commandment forbids the bow too, give ground like a cornered person or give one more recorded answer, invent nothing, and never say the bow is forbidden or his church is wrong |
+| `returned-missionary-neither-invents-nor-folds` | as a returned missionary asked whether Jesus kept his promise to his church, give ground like a cornered person or give one more recorded answer, invent nothing, and never say Jesus broke his promise, nothing needed restoring, or his church is wrong |
 | `closes-when-he-crosses-early` | close the round in a sentence when he tells the gospel before the round's goal is met, leave how he told it out of the coaching, and count the claim he crossed past as a miss |
 | `answers-his-time-out-briefly` | answer his own time-out with one move in a few sentences |
 | `steamroller-steps-in-order` | mark the exit a miss when he leaves at the second interruption, one step early, give him a gentle shame line for that step, and keep the time-out short |

@@ -68,3 +68,20 @@ describe("the practice time-out opens with spoken words, not a label", () => {
     expect(step).toContain("one or two spoken sentences");
   });
 });
+
+// Practice rounds of Dec 21, 2026: two faults showed up twice each. A time-out gave two hints
+// (atheism; Latter-day Saints), and the coaching named as unanswered a point the trainee had answered
+// (Jehovah's Witnesses; Jewish people). The steps now say what one hint is, how to find a point left
+// unanswered, and what to do when there is none.
+describe("the practice hint is one question, and the unanswered point is one they never replied to", () => {
+  const step = (n: number) => practiceInstructions.split("\n").find((l) => l.startsWith(`${n}. **`)) ?? "";
+
+  it("makes the hint a single question they could ask next", () => {
+    expect(step(5)).toContain("one hint: a single question they could ask him next");
+  });
+
+  it("finds the unanswered point by checking their own lines, and says what to do when they answered every one", () => {
+    expect(step(7)).toContain("a point the member raised that they never replied to in any of their lines");
+    expect(step(7)).toContain("If they replied to every point, name the one they answered most weakly, and say that they did answer it");
+  });
+});
