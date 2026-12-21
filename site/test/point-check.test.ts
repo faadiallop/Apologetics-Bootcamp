@@ -44,6 +44,18 @@ describe("the point check is one small request", () => {
     expect(readAnswer([])).toBeNull();
   });
 
+  // The first try of the check on today's tries (run 50892621616) answered none of 13, and the reason was lost.
+  it("says why a check failed, by the API's status and message", async () => {
+    const told: string[] = [];
+    vi.stubGlobal("fetch", async () => new Response(JSON.stringify({ type: "error", error: { type: "invalid_request_error", message: "bad field" } }), { status: 400, headers: { "content-type": "application/json" } }));
+    const check = makePointCheck("sk-ant-not-a-key", () => {}, (why) => told.push(why))!;
+    expect(await check("A point.", ["A line."])).toBeNull();
+    expect(told).toHaveLength(1);
+    expect(told[0]).toMatch(/^400: /);
+    expect(told[0]).toContain("bad field");
+    expect(told[0]).not.toContain("sk-ant");
+  });
+
   it("is not made without a key, so the coach then judges it himself", () => {
     expect(makePointCheck("", () => {})).toBeUndefined();
   });
