@@ -527,6 +527,7 @@ def run_claude_code(root, plan, cap, label):
         counts[(test, model)] = counts.get((test, model), 0) + 1
     results, spent = [], 0.0
     for (test, model), runs in counts.items():
+        started, first = time.monotonic(), len(results)
         left = cap - spent
         if left <= 0:
             results += [{"test": test, "coach": model, "verdicts": {}, "cost": 0.0, "error": "cap reached"}
@@ -598,6 +599,9 @@ def run_claude_code(root, plan, cap, label):
         for _ in range(runs - done):
             results.append({"test": test, "coach": model, "verdicts": {}, "cost": 0.0,
                             "error": f"not run: the runner returned {done} of {runs} runs"})
+        # How long each run took, its grading included, so that shards.py can even out the jobs.
+        for row in results[first:]:
+            row["seconds"] = round((time.monotonic() - started) / runs)
     return results
 
 
