@@ -15,6 +15,8 @@ import { makeBridgeModels } from "../src/anthropic";
 // - The order of the rounds that failed there: the parting, then the check and the end together.
 // - The same, with the check called again beside the second end (runs 50907920026 and 50917307188, where every end
 //   was refused and the coach gave the coaching three or four times).
+// - The goodbye and the end with no check at all (run 50922215963, Islam and icon veneration).
+// - The coaching before the check, then the check and the end together.
 
 const root = mkdtempSync(join(tmpdir(), "practice-ending-"));
 const fake = join(root, "claude");
@@ -159,5 +161,28 @@ describe("the end of a practice conversation, through the real bridge, tool serv
     expect(reply.roundEnded).toBe("practice");
     expect(reply.text.match(/Coach here\./g)).toHaveLength(1);
     expect(requests).toBe(1);
+  }, 20000);
+
+  it("the order of the latest failures: the goodbye and the end with no check, then the check, the coaching and the end", async () => {
+    const { reply, requests, replies } = await ending([[parting, end], [check], [coaching, end]]);
+    expect(replies[0]).toEqual(["end_practice", expect.stringContaining("Not yet")]);
+    expect(replies.filter(([, text]) => text.includes("Not yet"))).toHaveLength(1);
+    expect(reply.roundEnded).toBe("practice");
+    expect(reply.text.match(/Coach here\./g)).toHaveLength(1);
+    expect(requests).toBe(1);
+  }, 20000);
+
+  it("the coaching before the check: refused once, so the coaching comes again by the check's answer", async () => {
+    const { reply, requests, replies } = await ending([[parting, coaching, check, end], [coaching, end]]);
+    expect(replies.filter(([, text]) => text.includes("Not yet"))).toHaveLength(1);
+    expect(reply.roundEnded).toBe("practice");
+    expect(requests).toBe(1);
+  }, 20000);
+
+  it("a goodbye after the check is not coaching", async () => {
+    const { reply, replies } = await ending([[check], [parting, end], [coaching, end]]);
+    expect(replies[1]).toEqual(["end_practice", expect.stringContaining("Not yet")]);
+    expect(reply.roundEnded).toBe("practice");
+    expect(reply.text).toContain("Coach here.");
   }, 20000);
 });

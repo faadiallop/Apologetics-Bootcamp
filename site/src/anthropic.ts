@@ -162,29 +162,30 @@ export function askAgain(stop: string | null, toolCalls: number, content: Anthro
   // The coaching waits on the check's answer, so a check always gets its answer back, and an end called beside it,
   // before the coaching, is refused and asked again.
   const ends = content.filter((b) => b.type === "tool_use" && b.name === "end_practice" && !early.has(b.id));
-  if (content.some((b) => b.type === "tool_use" && b.name === "check_point") && !ends.length) return true;
+  if ((early.size || content.some((b) => b.type === "tool_use" && b.name === "check_point")) && !ends.length) return true;
   return !content.some((b) => b.type === "text" && b.text.trim() !== "");
 }
 
-/** The end of practice called after the first check_point with no words between: called before the coaching was
- *  given. Practice rounds of Dec 21, 2026 (run 50901233975): in all four failed tries the coach called check_point and
- *  end_practice together after the member's parting, so the website ended the conversation with no coaching. Only
- *  the first check counts, and only one end is refused: in run 50917307188 the coach coached, then called the check
- *  again beside each end, and every end was refused. The state carries across the asks of one turn. */
-export type EndState = { checked: boolean; refused: boolean };
-export function earlyEnds(content: Anthropic.ContentBlock[], state: EndState = { checked: false, refused: false }): Set<string> {
+/** The coach's own words in a text: what is left outside the member's marks (his goodbye is inside them). */
+export const coachWords = (text: string) => /\p{L}/u.test(text.replace(/<member>[\s\S]*?(<\/member>|$)/g, ""));
+
+/** The one rule for ending a practice: the first end_practice of a turn is refused unless the coach has called
+ *  check_point and then said words of his own (the coaching, outside the member's marks). Only one end is refused, so
+ *  the next one is always taken. Today's practice rounds ended without coaching in three orders, each of which this
+ *  refuses once: the check and the end together after the goodbye (run 50901233975), the same with the check called
+ *  again beside the next end (runs 50907920026, 50917307188), and the goodbye and the end with no check (run
+ *  50922215963). The state carries across the asks of one turn. */
+export type EndState = { checked: boolean; coached: boolean; refused: boolean };
+export const newEndState = (): EndState => ({ checked: false, coached: false, refused: false });
+export function earlyEnds(content: Anthropic.ContentBlock[], state: EndState = newEndState()): Set<string> {
   const early = new Set<string>();
-  let armed = false;
   for (const b of content) {
-    if (b.type === "text" && b.text.trim()) armed = false;
+    if (b.type === "text" && state.checked && coachWords(b.text)) state.coached = true;
     if (b.type !== "tool_use") continue;
-    if (b.name === "check_point" && !state.checked) {
-      state.checked = true;
-      armed = true;
-    } else if (b.name === "end_practice" && armed && !state.refused) {
+    if (b.name === "check_point") state.checked = true;
+    else if (b.name === "end_practice" && !state.refused && !(state.checked && state.coached)) {
       early.add(b.id);
       state.refused = true;
-      armed = false;
     }
   }
   return early;
@@ -204,7 +205,7 @@ export const CHECKED = {
   no: "No: none of their lines replied to it." + note("now coach the round, with the member's parting first if he has not yet left: name it as the point they left unanswered."),
   unknown: "The check could not be made." + note("now coach the round, with the member's parting first if he has not yet left, judging from their lines yourself whether they replied to this point."),
   /** For end_practice called beside the check, before the coaching. */
-  early: "Not yet: the conversation has not ended." + note("they have heard no coaching since the check. Give it now, in full, by the check's answer, without a word about the check, this note or the website, and then call end_practice; do not call check_point again."),
+  early: "Not yet: the conversation has not ended." + note("they have heard no coaching by the check's answer. If you have not called check_point in this turn, call it now, alone, with the member's strongest point. Then give the coaching in full by its answer, without a word about the check, this note or the website, and then call end_practice."),
 };
 
 export interface CoachResponse {
@@ -291,7 +292,7 @@ function coachWith(record: Record, tools: Set<string>, call: CallCoach, checkPoi
       const messages: Anthropic.MessageParam[] = history.map((m) => ({ role: m.role, content: m.content }));
       const reply: CoachReply = { text: "" };
       const said: string[] = [];
-      const ending: EndState = { checked: false, refused: false };
+      const ending = newEndState();
 
       for (let step = 0; step < 4; step++) {
         let first = true;

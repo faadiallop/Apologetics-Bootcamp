@@ -41,13 +41,13 @@ const claudeSessionBySiteSession = new Map();
 const spoken = new Map();
 // Each run's point check: the request the site built, with the point to put in its place (src/point-check.ts).
 const checks = new Map();
-// Runs whose coach has called check_point and said nothing since (src/anthropic.ts, earlyEnds), and for each run
-// whether each end_practice it called, in order, came early so. Practice rounds of Dec 21, 2026 (run 50907920026):
-// coach-tools asked before the bridge had read the coaching that came just before the end, so every end was refused.
-const afterCheck = new Set();
+// Each run's state for the one rule for ending a practice (src/anthropic.ts, earlyEnds), and its verdict on each
+// end_practice in order, for coach-tools.mjs. Practice rounds of Dec 21, 2026 (run 50907920026): coach-tools asked
+// before the bridge had read the coaching just before the end, so the bridge judges each end as it reads it.
+const endings = new Map();
 const endVerdicts = new Map();
-const checked = new Set();
-const refused = new Set();
+// The coach's own words in a text: what is left outside the member's marks.
+const coachWords = (text) => /\p{L}/u.test(text.replace(/<member>[\s\S]*?(<\/member>|$)/g, ""));
 
 function contentText(content) {
   return typeof content === "string" ? content : content.map((b) => (b.type === "text" ? b.text : "")).join("\n");
@@ -81,6 +81,7 @@ function runCoach(body, write) {
     const run = randomUUID();
     spoken.set(run, false);
     endVerdicts.set(run, []);
+    endings.set(run, { checked: false, coached: false, refused: false });
     checks.set(run, { request: body.check ?? null, replies: body.replies });
     const { words, resume } = promptFor(body.session, body.messages);
 
@@ -137,7 +138,7 @@ function runCoach(body, write) {
           continue;
         }
         if (event?.type === "content_block_delta" && event.delta?.type === "text_delta") {
-          if (event.delta.text.trim()) { spoken.set(run, true); afterCheck.delete(run); }
+          if (event.delta.text.trim()) spoken.set(run, true);
           write({ text: event.delta.text });
         }
         // Only a message's start says how long its cache writes are kept, which sets their price.
@@ -146,20 +147,20 @@ function runCoach(body, write) {
         if (m.type === "assistant") {
           for (const b of m.message?.content ?? []) {
             if (b.type === "text" && b.text) content.push({ type: "text", text: b.text, citations: null });
-            if (b.type === "text" && b.text?.trim()) afterCheck.delete(run);
+            const ending = endings.get(run);
+            if (b.type === "text" && ending?.checked && coachWords(b.text ?? "")) ending.coached = true;
             if (b.type === "tool_use" && b.name.startsWith(PREFIX)) {
               content.push({ type: "tool_use", id: b.id, name: b.name.slice(PREFIX.length), input: b.input });
-              // An end called beside the check, before the coaching, is refused (coach-tools.mjs), so the run goes on.
-              // Judged here, in the order Claude Code gives the blocks, since its tool may run before this is read.
-              // Only the first check counts, and only one end is refused (src/anthropic.ts, earlyEnds).
-              const early = b.name === PREFIX + "end_practice" && afterCheck.has(run) && !refused.has(run);
-              if (b.name === PREFIX + "end_practice") {
+              // The one rule for ending a practice (src/anthropic.ts, earlyEnds), judged here in the order Claude Code
+              // gives the blocks, since the tool can run before this is read; coach-tools.mjs gives the refusal.
+              let early = false;
+              if (ending && b.name === PREFIX + "check_point") ending.checked = true;
+              if (ending && b.name === PREFIX + "end_practice") {
+                early = !ending.refused && !(ending.checked && ending.coached);
+                if (early) ending.refused = true;
                 endVerdicts.get(run)?.push(early);
-                afterCheck.delete(run);
-                if (early) refused.add(run);
               }
-              if (b.name === PREFIX + "check_point") { if (!checked.has(run)) { checked.add(run); afterCheck.add(run); } }
-              else if (spoken.get(run) && !early) { lastMessage = true; stopReason = "tool_use"; }
+              if (b.name !== PREFIX + "check_point" && spoken.get(run) && !early) { lastMessage = true; stopReason = "tool_use"; }
             }
           }
         }
@@ -178,10 +179,8 @@ function runCoach(body, write) {
     child.on("close", (code) => {
       spoken.delete(run);
       checks.delete(run);
-      afterCheck.delete(run);
+      endings.delete(run);
       endVerdicts.delete(run);
-      checked.delete(run);
-      refused.delete(run);
       if (sessionId && (code === 0 || content.length)) claudeSessionBySiteSession.set(body.session, { id: sessionId, count: body.messages.length });
       if (!done) {
         if (code === 0) finish();
@@ -199,7 +198,7 @@ createServer(async (req, res) => {
   if (req.method === "GET" && url.pathname === "/spoken") {
     res.writeHead(200, { "content-type": "application/json" });
     const run = url.searchParams.get("run");
-    return res.end(JSON.stringify({ spoken: spoken.get(run) === true, afterCheck: afterCheck.has(run), ends: endVerdicts.get(run) ?? [] }));
+    return res.end(JSON.stringify({ spoken: spoken.get(run) === true, ends: endVerdicts.get(run) ?? [] }));
   }
   if (req.method === "GET" && url.pathname === "/") {
     res.writeHead(200, { "content-type": "text/plain" });
