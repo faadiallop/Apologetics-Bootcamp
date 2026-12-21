@@ -125,7 +125,7 @@ describe("C25: on Practice, a group opens its topics and Start practice", () => 
     page.click('#groups [data-group="islam"]');
     await page.settle();
   };
-  const choices = () => all("#groups input[type=radio]").map((r) => ({
+  const choices = () => all("#page input[type=radio]").map((r) => ({
     label: r.parentElement!.textContent!.replace(/\s+/g, " ").trim(),
     checked: (r as unknown as { checked: boolean }).checked,
   }));
@@ -143,14 +143,13 @@ describe("C25: on Practice, a group opens its topics and Start practice", () => 
       { label: "Does the Qur'an confirm the Gospel?", checked: false },
       { label: "Was Jesus crucified?", checked: false },
     ]);
-    const start = all("#groups button").filter((b) => b.textContent!.trim() === "Start practice");
+    const start = all("#page button").filter((b) => b.textContent!.trim() === "Start practice");
     expect(start).toHaveLength(1);
-    expect(q('#groups [data-group="islam"]')!.getAttribute("aria-expanded")).toBe("true");
   });
 
   it("starts a practice conversation on any topic, as a new sitting with no session", async () => {
     await openIslam();
-    all("#groups button").find((b) => b.textContent!.trim() === "Start practice")!.click();
+    all("#page button").find((b) => b.textContent!.trim() === "Start practice")!.click();
     await page.settle();
     expect(turns()).toHaveLength(1);
     expect(turns()[0]).toMatchObject({ group: "islam", practice: { topic: "any" }, new_sitting: true });
@@ -160,10 +159,10 @@ describe("C25: on Practice, a group opens its topics and Start practice", () => 
 
   it("starts a practice conversation on the topic chosen", async () => {
     await openIslam();
-    const crucified = all("#groups input[type=radio]").find((r) => r.parentElement!.textContent!.includes("Was Jesus crucified?"))!;
+    const crucified = all("#page input[type=radio]").find((r) => r.parentElement!.textContent!.includes("Was Jesus crucified?"))!;
     crucified.click();
     await page.settle();
-    all("#groups button").find((b) => b.textContent!.trim() === "Start practice")!.click();
+    all("#page button").find((b) => b.textContent!.trim() === "Start practice")!.click();
     await page.settle();
     expect(turns()[0]).toMatchObject({ group: "islam", practice: { topic: "crucifixion" }, new_sitting: true });
   });
@@ -280,7 +279,7 @@ describe("C29: with no sittings left, home says so and every start button locks 
     expect(text("#why-title")).toBe("Today's two sittings are used");
     page.click('#groups [data-group="islam"]');
     await page.settle();
-    const start = all("#groups .btn").find((b) => b.textContent!.includes("Start practice"))!;
+    const start = all("#page .btn").find((b) => b.textContent!.includes("Start practice"))!;
     expect(start.getAttribute("aria-disabled")).toBe("true");
     expect(start.textContent!.trim()).toBe(`Start practice · opens at ${opens()}`);
     start.click();
@@ -304,7 +303,7 @@ describe("C30: the coaching after a practice conversation ends with a link to th
     await open({ side: "practice", turns: [COACHED] });
     page.click('#groups [data-group="islam"]');
     await page.settle();
-    all("#groups button").find((b) => b.textContent!.trim() === "Start practice")!.click();
+    all("#page button").find((b) => b.textContent!.trim() === "Start practice")!.click();
     await page.settle();
     expect(shown("#coaching")).toBe(true);
 

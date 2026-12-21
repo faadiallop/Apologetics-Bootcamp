@@ -135,8 +135,48 @@
   .choice-text { display: flex; flex-direction: column; gap: 4px; flex: 1; }
   .choice-text b { font: 700 18px/1.25 var(--sans); }
   .choice-text span { font-size: 14px; color: var(--muted); }
-  .practice-group .group { width: 100%; border: 0; background: transparent; font: inherit; color: inherit; text-align: left; cursor: pointer; }
-  .practice-group .group[aria-expanded="true"] .icon { transform: rotate(90deg); }
+  /* The group rows. Set before the desktop rules below, so that a desktop row's own rules win over these. */
+  .group { display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 16px; background: var(--s1); border: 1px solid var(--s1-edge); color: var(--ink); text-decoration: none; }
+  .group:hover { text-decoration: none; background: rgba(255,255,255,.85); }
+  .group.compact { flex-direction: row; align-items: center; justify-content: space-between; min-height: 56px; padding: 0 14px; }
+  .group.active { border: 2px solid var(--accent); }
+  .group[aria-current="true"] { box-shadow: 0 0 0 3px var(--ink); }
+  .group .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .group .name { font: 600 17px/1.25 var(--sans); }
+  .group .sub { font-size: 13px; color: var(--muted); }
+  .group .state { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); white-space: nowrap; }
+  .group .name { overflow-wrap: anywhere; }
+  /* Practice: the groups as one list split by hairlines, which scans quicker than a stack of cards as it grows. */
+  #groups.group-list { gap: 0; background: var(--s2); border: 1px solid var(--s1-edge); border-radius: 16px; overflow: hidden; }
+  #groups.group-list > li + li { border-top: 1px solid var(--line); }
+  .group-row { display: flex; flex-direction: row; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 10px 16px; border: 0; background: transparent;
+    font: inherit; color: var(--ink); text-align: left; text-decoration: none; cursor: pointer; }
+  .group-row:hover { background: rgba(255,255,255,.7); text-decoration: none; }
+  .group-row .text { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+  .group-row .name { font: 600 16px/1.3 var(--sans); overflow-wrap: anywhere; }
+  .group-row .sub { font-size: 13px; color: var(--muted); }
+  .group-row > .icon { color: var(--muted); }
+  .group-row[aria-current="true"] { background: rgba(31,95,209,.10); box-shadow: inset 4px 0 0 var(--accent); }
+  .group-row[aria-current="true"] .name { color: var(--accent-text); }
+  .group-row:focus-visible { outline: 3px solid var(--ink); outline-offset: -3px; }
+  .list-col { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+  /* Find a group: shown once the list is long. */
+  .find label { display: block; font: 600 14px/1.3 var(--sans); margin-bottom: 6px; }
+  .find input { width: 100%; height: 48px; padding: 0 14px; border-radius: 12px; border: 1px solid rgba(10,22,40,.25); background: #fff;
+    font: 400 16px/1 var(--sans); color: var(--ink); }
+  .find input:focus-visible { outline: 3px solid var(--ink); outline-offset: 1px; }
+  #groups .empty { padding: 20px 16px; display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+  /* A group's topics: one white list, the chosen topic marked by more than its radio. */
+  .pick-list { background: #fff; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+  .pick-list .pick { padding: 10px 14px; line-height: 1.35; overflow-wrap: anywhere; }
+  .pick:has(input:checked) { background: rgba(31,95,209,.08); font-weight: 600; }
+  /* Start practice stays on screen, in a bar that names the group and topic it will start. */
+  .action-bar { display: flex; flex-direction: column; gap: 6px; padding: 12px var(--pad) max(12px, env(safe-area-inset-bottom)); background: #fff; border-top: 1px solid var(--line); }
+  .action-bar > * { width: 100%; max-width: 600px; margin: 0 auto; }
+  .action-bar .what { font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
+  .practice-page { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; }
+  .practice-page .column { flex: 1; padding-bottom: 24px; }
+  .practice-page .action-bar { position: sticky; bottom: 0; }
   .picks { border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; }
   .picks legend { padding: 0 0 4px; }
   .pick { display: flex; align-items: center; gap: 12px; min-height: 48px; font-size: 15px; cursor: pointer; }
@@ -182,16 +222,18 @@
     #pane .pane-path { display: grid; grid-template-columns: 1fr minmax(240px, 300px); gap: 24px; align-items: start; }
     #pane .pane-side, #pane .pane-actions { display: flex; flex-direction: column; gap: 12px; }
     #pane .counts .rows { border: 1px solid var(--line); border-radius: 16px; }
+    /* On Practice the pane stays in view beside a long list; its topics scroll inside it, Start practice at its foot. */
+    .list-pane:has(#pane.practice-pane) { grid-template-columns: minmax(280px, 360px) 1fr; }
+    /* Its height fits the window below home's heading, so the whole pane shows before any scrolling, and stays in view after. */
+    #pane.practice-pane { position: sticky; top: 16px; max-height: max(360px, calc(100vh - 184px)); padding: 0; gap: 0; overflow: hidden; }
+    #pane.practice-pane .pane-top { padding: 28px 28px 16px; }
+    #pane.practice-pane .pane-scroll { overflow-y: auto; min-height: 0; flex: 1 1 auto; padding: 0 28px 20px; }
+    #pane.practice-pane .action-bar { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 16px 28px 20px; }
+    #pane.practice-pane .action-bar > * { width: auto; max-width: none; margin: 0; }
+    #pane.practice-pane .action-bar .what { flex: 1 1 200px; }
+    #pane.practice-pane .action-bar .btn { min-width: 220px; }
+    #pane.practice-pane .action-bar .caption { flex-basis: 100%; }
   }
-  .group { display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 16px; background: var(--s1); border: 1px solid var(--s1-edge); color: var(--ink); text-decoration: none; }
-  .group:hover { text-decoration: none; background: rgba(255,255,255,.85); }
-  .group.compact { flex-direction: row; align-items: center; justify-content: space-between; min-height: 56px; padding: 0 14px; }
-  .group.active { border: 2px solid var(--accent); }
-  .group[aria-current="true"] { box-shadow: 0 0 0 3px var(--ink); }
-  .group .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
-  .group .name { font: 600 17px/1.25 var(--sans); }
-  .group .sub { font-size: 13px; color: var(--muted); }
-  .group .state { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); white-space: nowrap; }
 
   .head-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
   .path { display: flex; flex-direction: column; list-style: none; margin: 0; padding: 0; }
@@ -479,7 +521,10 @@
     <h2 id="choose-title" tabindex="-1">Choose a group to train</h2>
     <div id="bottom"></div>
     <div class="list-pane">
-      <ul id="groups" aria-labelledby="choose-title"></ul>
+      <div class="list-col">
+        <div id="find" class="find" hidden></div>
+        <ul id="groups" aria-labelledby="choose-title"></ul>
+      </div>
       <section id="pane" aria-labelledby="pane-title" hidden></section>
     </div>
   </div>
@@ -1102,7 +1147,8 @@ const ui = {
   why: null,
   filter: "all",
   micHelp: false,
-  open: "",
+  find: "",
+  page: "",
   topic: "any",
   special: null,
   typed: "",
@@ -1383,8 +1429,8 @@ function homeSide() {
 }
 function setSide(side) {
   store.setItem("home-side", side);
-  ui.open = "";
   ui.topic = "any";
+  ui.find = "";
   chosen.train = chosen.practice = null;
 }
 
@@ -1417,16 +1463,42 @@ function startPractice(g) {
 const topicCount = (g) => { const n = topicsOf(g).length; return n ? `${n} topic${n === 1 ? "" : "s"}` : ""; };
 function topicPicks(g) {
   const choice = (id, name) => `<label class="pick"><input type="radio" name="topic" value="${esc(id)}"${ui.topic === id ? " checked" : ""}><span>${esc(name)}</span></label>`;
-  return `<fieldset class="picks"><legend class="small muted">What should the member raise?</legend>
-        ${choice("any", "Any topic (surprise me)")}${topicsOf(g).map((t) => choice(t.id, t.name)).join("")}</fieldset>`;
+  return `<fieldset class="picks"><legend class="small muted">What should the member raise?</legend><div class="pick-list">
+        ${choice("any", "Any topic (surprise me)")}${topicsOf(g).map((t) => choice(t.id, t.name)).join("")}</div></fieldset>`;
 }
-function practiceItem(g) {
-  const open = ui.open === g, count = topicCount(g);
-  const body = open ? `<div id="topics-${g}" class="card-pad" style="padding-top:0">
+// What Start practice will start, as its bar names it: the group and the topic chosen.
+const practiceWhat = (g) => `${NAME[g]} · ${ui.topic === "any" ? "Any topic" : topicsOf(g).find((t) => t.id === ui.topic)?.name ?? "Any topic"}`;
+const practiceBar = (g) => `<div class="action-bar"><p class="what" id="practice-what" data-group="${g}">${esc(practiceWhat(g))}</p>${startPractice(g)}<p class="caption muted">Nothing here counts toward your training.</p></div>`;
+// A Practice row: on a phone a link to the group's own page; on a desktop a button that shows the group in the pane.
+function practiceRow(g, desk, on) {
+  const inner = `<span class="text"><span class="name">${NAME[g]}</span><span class="sub">${esc(topicCount(g))}</span></span>${icon("next", "s16")}`;
+  return desk
+    ? `<li><button type="button" class="group-row" data-act="pick" data-group="${g}"${on ? ' aria-current="true"' : ""}>${inner}</button></li>`
+    : `<li><a class="group-row" href="#practice/${g}" data-group="${g}">${inner}</a></li>`;
+}
+// From this many groups, Practice offers a box to find a group by name.
+const FIND_FROM = 8;
+const findMatches = () => GROUPS.filter(([, name]) => name.toLowerCase().includes(ui.find.trim().toLowerCase())).map(([g]) => g);
+function practiceRows(desk, picked) {
+  const gs = findMatches();
+  if (!gs.length) return `<li class="empty"><b>No group matches “${esc(ui.find.trim())}”</b><button class="link" type="button" data-act="find-clear">Show all groups</button></li>`;
+  return gs.map((g) => practiceRow(g, desk, g === picked)).join("");
+}
+function renderFind() {
+  const on = GROUPS.length >= FIND_FROM;
+  $("find").hidden = !on;
+  $("find").innerHTML = !on ? "" : `<label for="find-group">Find a group</label><input id="find-group" type="search" autocomplete="off" value="${esc(ui.find)}">`;
+}
+// A group's own page on a phone: its topics, and Start practice held at the foot.
+function renderPracticePage(g) {
+  return `<div class="practice-page">
+    <div class="column">
+      <div class="head-row"><a class="back" href="#home">${icon("back")}Home</a></div>
+      <div><p class="eyebrow">Practice · ${esc(topicCount(g))}</p><h1 tabindex="-1" style="margin-top:4px">${NAME[g]}</h1>
+        <p class="small muted" style="margin-top:8px">A member of this group talks with you about one topic. Short coaching at the end.</p></div>
       ${topicPicks(g)}
-      ${startPractice(g)}</div>` : "";
-  return `<li class="surface practice-group"><button type="button" class="group compact" data-act="topics" data-group="${g}" aria-expanded="${open}"${open ? ` aria-controls="topics-${g}"` : ""}>
-    <span class="name">${NAME[g]}</span><span class="state">${count}${icon("next", "s16")}</span></button>${body}</li>`;
+    </div>
+    ${practiceBar(g)}</div>`;
 }
 
 function renderHome(view = null) {
@@ -1447,8 +1519,11 @@ function renderHome(view = null) {
     : "";
   const desk = desktop.matches && !welcome;
   const picked = desk ? chosenGroup(side) : null;
-  $("groups").innerHTML = failed + GROUPS.map(([g]) => (desk ? deskItem(g, side, g === picked) : practice ? practiceItem(g) : groupItem(g))).join("");
+  $("groups").className = practice ? "group-list" : "";
+  if (practice) renderFind(); else { $("find").hidden = true; $("find").innerHTML = ""; }
+  $("groups").innerHTML = practice ? practiceRows(desk, picked) : failed + GROUPS.map(([g]) => (desk ? deskItem(g, side, g === picked) : groupItem(g))).join("");
   $("pane").hidden = !desk;
+  $("pane").className = desk && !view && practice ? "practice-pane" : "";
   $("pane").innerHTML = !desk ? "" : view ? PANE_VIEWS[view.name](view.g) : practice ? practicePane(picked) : trainingPane(picked);
   $("bottom").hidden = desk;
   $("bottom").innerHTML = practice ? `<p class="small muted">Tap a group to pick a topic and start. Nothing here counts toward your training.</p>` : nextUp();
@@ -1490,10 +1565,10 @@ function deskItem(g, side, on) {
     <span class="text"><span class="name">${NAME[g]}</span><span class="sub">${esc(sub)}</span>${bar}</span>${icon("next", "s16")}</button></li>`;
 }
 function practicePane(g) {
-  return `<div><p class="eyebrow">Practice</p><h2 id="pane-title" tabindex="-1">${NAME[g]}</h2>
+  return `<div class="pane-top"><p class="eyebrow">Practice · ${esc(topicCount(g))}</p><h2 id="pane-title" tabindex="-1">${NAME[g]}</h2>
       <p class="small muted" style="margin-top:6px">A member of this group talks with you about one topic. Short coaching at the end.</p></div>
-    ${topicPicks(g)}
-    <div class="pane-actions">${startPractice(g)}<p class="caption muted">Nothing here counts toward your training.</p></div>`;
+    <div class="pane-scroll">${topicPicks(g)}</div>
+    ${practiceBar(g)}`;
 }
 // The group's path as its page shows it, beside the list.
 function trainingPane(g) {
@@ -1764,6 +1839,17 @@ function render(focus = false) {
   if (view) return showPane(view, focus);
   const [name, g0] = location.hash.slice(1).split("/");
   const g = NAME[g0] ? g0 : null;
+  if (name === "practice" && g) {
+    if (ui.page !== g) { ui.page = g; ui.topic = "any"; }
+    // On a desktop the group shows in home's pane, on the Practice side, beside the list.
+    if (!desktop.matches) return showPage(renderPracticePage(g), focus);
+    if (homeSide() !== "practice") setSide("practice");
+    chosen.practice = g;
+    renderHome();
+    showView("choose");
+    if (focus) { scrollTo(0, 0); $("pane-title")?.focus({ preventScroll: true }); }
+    return;
+  }
   if (name === "path" && g) return showPage(renderPath(g), focus);
   if (name === "tactics" && g) return showPage(renderTactics(g), focus);
   if (name === "milestones" && g) return showPage(renderMilestones(g), focus);
@@ -1772,10 +1858,14 @@ function render(focus = false) {
     if (cardsLoaded() && !info(g)) return void location.replace(`#path/${g}`);
     return showReset(g, focus);
   }
+  const from = ui.page;
+  ui.page = "";
   renderHome();
   showView("choose");
   if (focus) scrollTo(0, 0);
   if (focus && !homeSide()) $("welcome-title").focus({ preventScroll: true });
+  // Back from a group's page: focus goes to that group's row in the list.
+  if (focus && from && homeSide() === "practice") document.querySelector(`#groups [data-group="${from}"]`)?.focus();
 }
 function go(hash) {
   if (location.hash === hash) render(true);
@@ -2392,7 +2482,7 @@ document.addEventListener("click", (e) => {
   if (act === "start") begin(el.dataset.group);
   if (act === "side") { setSide(el.dataset.side); if (paneView()) go("#home"); else render(); }
   if (act === "choose") { setSide(el.dataset.side); render(true); $("choose-title").focus({ preventScroll: true }); }
-  if (act === "topics") { ui.open = ui.open === el.dataset.group ? "" : el.dataset.group; ui.topic = "any"; render(); document.querySelector(`[data-act="topics"][data-group="${el.dataset.group}"]`)?.focus(); }
+  if (act === "find-clear") { ui.find = ""; render(); $("find-group")?.focus(); }
   if (act === "pick") {
     chosen[homeSide() || "train"] = el.dataset.group; ui.topic = "any";
     if (paneView()) go(`#path/${el.dataset.group}`);
@@ -2410,8 +2500,15 @@ document.addEventListener("change", (e) => {
   if (e.target.name !== "topic") return;
   ui.topic = e.target.value;
   $("start-practice")?.setAttribute("data-topic", ui.topic);
+  const what = $("practice-what");
+  if (what) what.textContent = practiceWhat(what.dataset.group);
 });
 document.addEventListener("input", (e) => {
+  if (e.target.id === "find-group") {
+    ui.find = e.target.value;
+    $("groups").innerHTML = practiceRows(desktop.matches, chosenGroup("practice"));
+    return;
+  }
   if (e.target.id !== "confirm-word") return;
   ui.typed = e.target.value; ui.asked = false; ui.resetError = "";
   showTyped();

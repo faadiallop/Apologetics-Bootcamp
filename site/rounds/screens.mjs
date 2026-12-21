@@ -423,6 +423,96 @@ for (const [width, height] of [[1280, 800], [390, 844]]) {
   await page.close();
 }
 
+// The practice page that can grow (version A of the practice page mock-ups), and the fault behind the uneven rows.
+// Six sample groups are added to the page's own list, one with a long name, and one group has eighteen topics.
+const SAMPLES = Array.from({ length: 6 }, (_, i) => [`sample-${i + 6}`, i === 1 ? "A sample group whose name runs long enough to wrap onto a second line" : `Sample group ${i + 6}`]);
+const MANY = Array.from({ length: 18 }, (_, i) => ({ id: `t${i}`, name: i % 3 ? `Sample topic ${i + 1}` : `A sample topic ${i + 1} whose question runs long enough to wrap onto a second line on a phone` }));
+const GROWN = { ...PRACTICE_STATUS, practice_topics: { ...PRACTICE_STATUS.practice_topics, "sample-6": MANY, "sample-7": MANY.slice(0, 5) } };
+async function grown(width, height) {
+  const opened = await open({ width, height, status: GROWN });
+  const { page } = opened;
+  let added = false;
+  const html = readFileSync(join(publicDir, "index.html"), "utf8").replace(/const GROUPS = \[(.*)\];/, (m, list) => { added = true; return `const GROUPS = [${list}, ${SAMPLES.map((s) => JSON.stringify(s)).join(", ")}];`; });
+  if (!added) throw new Error("The page's group list was not found, so the sample groups could not be added.");
+  await page.route(BASE, (route) => route.fulfill({ contentType: "text/html", body: html }));
+  await page.reload();
+  await page.locator('[data-side="practice"]:visible').click();
+  await page.locator('#groups [data-group="sample-11"]').waitFor();
+  return opened;
+}
+// Each row's parts: the name and its line set at one left edge, the line under the name, the chevron to their right,
+// level with the row.
+const laid = (page) => page.evaluate(() => [...document.querySelectorAll("#groups [data-group]")].map((r) => {
+  const b = r.getBoundingClientRect(), n = r.querySelector(".name").getBoundingClientRect(), s = r.querySelector(".sub").getBoundingClientRect();
+  const c = [...r.querySelectorAll("svg.icon")].pop().getBoundingClientRect();
+  return { group: r.dataset.group, top: b.top, bottom: b.bottom, nameLeft: n.left, nameBottom: n.bottom, subLeft: s.left, subTop: s.top,
+    textRight: Math.max(n.right, s.right), chevLeft: c.left, chevMid: (c.top + c.bottom) / 2 };
+}));
+const tidy = (rows) => rows.length > 0 && rows.every((r) => Math.abs(r.nameLeft - rows[0].nameLeft) <= 1 && Math.abs(r.subLeft - r.nameLeft) <= 1
+  && r.subTop >= r.nameBottom - 1 && r.chevLeft >= r.textRight && r.chevMid > r.top && r.chevMid < r.bottom);
+const wide = (page) => page.evaluate(() => document.documentElement.scrollWidth);
+const inView = (b, height) => b.top >= 0 && b.bottom <= height;
+
+{
+  const { page } = await open();
+  await page.locator("#pane:not([hidden]) #start").waitFor();
+  const rows = await laid(page);
+  await shot(page, "training-rows-wide");
+  check(rows.length === 5 && tidy(rows), "At 1280 by 800, each Training row is one row: name and stage line on the left, the chevron on the right", rows);
+  await page.close();
+}
+
+{
+  const { page } = await grown(390, 844);
+  const rows = await laid(page), width = await wide(page), find = await page.locator("#find-group").isVisible();
+  await shot(page, "practice-grown-phone");
+  check(rows.length === 11 && tidy(rows) && width <= 390 && find,
+    "At 390 by 844, eleven Practice groups make one tidy list with a Find a group box, and nothing runs off the side", { rows: rows.length, tidy: tidy(rows), width, find });
+
+  await page.fill("#find-group", "zzz");
+  const none = await text(page, "#groups .empty");
+  await page.locator('#groups [data-act="find-clear"]').click();
+  const back = await page.locator("#groups [data-group]").count();
+  await page.fill("#find-group", "group 9");
+  const found = await page.locator("#groups [data-group]").evaluateAll((els) => els.map((e) => e.dataset.group));
+  check(/No group matches “zzz”/.test(none) && back === 11 && found.join() === "sample-9",
+    "Find a group filters the list, says when nothing matches, and Show all groups brings every group back", { none, back, found });
+  await page.fill("#find-group", "");
+
+  await page.locator('#groups [data-group="sample-6"]').click();
+  await page.locator("#page h1").waitFor();
+  const start = await box(page, "#start-practice");
+  await page.locator('#page input[name="topic"][value="t17"]').check();
+  const startAfter = await box(page, "#start-practice"), what = await text(page, "#practice-what"), pageWidth = await wide(page);
+  await shot(page, "practice-group-page-phone");
+  check(inView(start, 844) && inView(startAfter, 844) && what === "Sample group 6 · Sample topic 18" && pageWidth <= 390,
+    "At 390 by 844, a group with eighteen topics opens its own page, with Start practice on screen before and after picking the last topic, naming it",
+    { start, startAfter, what, pageWidth });
+
+  await page.locator("#page .back").click();
+  await page.locator("#choose:not(.gone) #groups").waitFor();
+  const focused = await page.evaluate(() => document.activeElement?.dataset?.group);
+  check(focused === "sample-6", "Back from a group's page returns to the list with that group's row focused", { focused });
+  await page.close();
+}
+
+{
+  const { page } = await grown(1280, 800);
+  const rows = await laid(page), width = await wide(page);
+  await page.locator('#groups [data-group="sample-11"]').click();
+  await page.waitForFunction(() => document.querySelector("#pane h2")?.textContent === "Sample group 11");
+  const pane = await box(page, "#pane"), start = await box(page, "#start-practice");
+  await shot(page, "practice-grown-wide");
+  check(rows.length === 11 && tidy(rows) && width <= 1280 && pane.top >= 0 && inView(start, 800),
+    "At 1280 by 800, eleven Practice groups make one tidy list, and picking the last keeps its pane and Start practice in view",
+    { tidy: tidy(rows), width, pane, start });
+  await page.locator('#groups [data-group="sample-6"]').click();
+  await page.waitForFunction(() => document.querySelector("#pane h2")?.textContent === "Sample group 6");
+  const many = await box(page, "#pane"), start6 = await box(page, "#start-practice");
+  check(many.bottom <= 800 && inView(start6, 800), "At 1280 by 800, a group with eighteen topics keeps its pane within the window, Start practice at its foot", { many, start6 });
+  await page.close();
+}
+
 await browser.close();
 server.close();
 console.log(failed ? `\n${failed} failed` : "\nall passed");
