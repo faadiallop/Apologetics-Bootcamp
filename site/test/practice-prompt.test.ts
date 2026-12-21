@@ -39,8 +39,8 @@ describe("C12: a practice turn's system prompt holds the practice materials, and
 describe("C40: practice marks its conversation with its own start and end marks", () => {
   const tools = coachRequest("islam", "practice").tools;
 
-  it("offers a start mark with no drill, and an end mark", () => {
-    expect(tools.map((t) => t.name)).toEqual(["start_practice", "end_practice"]);
+  it("offers a start mark with no drill, the point check, and an end mark", () => {
+    expect(tools.map((t) => t.name)).toEqual(["start_practice", "check_point", "end_practice"]);
     const start = tools[0].input_schema as { properties?: Record<string, unknown> };
     expect(Object.keys(start.properties ?? {})).not.toContain("drill");
     expect(JSON.stringify(start)).not.toContain("full_conversation");
@@ -80,9 +80,13 @@ describe("the practice hint is one question, and the unanswered point is one the
     expect(step(5)).toContain("one hint: a single question they could ask him next");
   });
 
-  it("finds the unanswered point by checking their own lines, and says what to do when they answered every one", () => {
-    expect(step(7)).toContain("a point the member raised that they never replied to in any of their lines");
-    expect(step(7)).toContain("If they replied to every point, name the one they answered most weakly, and say that they did answer it");
+  // Practice rounds of Dec 21, 2026 (run 50874875467): the coaching still called an answered point unanswered in four
+  // of six failed tries. The coach now chooses the point, and a small separate check reads their lines and answers yes or no.
+  it("settles the member's strongest point with the check, and coaches by its answer", () => {
+    expect(step(7)).toContain("call `check_point` with it in one sentence");
+    expect(step(7)).toContain("If none did, name it as the point they left unanswered. If one did, say that they did answer it");
+    expect(step(7)).toContain("Go by that answer, not by your own reading of their lines.");
+    expect(step(9)).toContain("The one exception is `check_point`, which comes before any words");
   });
 });
 
@@ -119,7 +123,6 @@ describe("the practice steps name the faults the Dec 21 rounds showed", () => {
 
   it("quotes their own line, never a hint's words, and quotes their reply to a point they did answer", () => {
     expect(step(7)).toContain("never in the words of a hint you gave");
-    expect(step(7)).toContain("look for their reply to each among their lines");
     expect(step(7)).toContain("quoting a few words of their reply");
   });
 

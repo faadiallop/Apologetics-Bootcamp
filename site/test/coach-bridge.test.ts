@@ -11,8 +11,8 @@ const fakeScript = join(root, "fake-claude.mjs");
 const scriptedOutput = join(root, "scripted-output.json");
 const calls = join(root, "calls.jsonl");
 
-type Line = Record<string, unknown> | { checkSpoken: true } | { waitMs: number };
-type Call = { args: string[]; stdin: string; spoken: boolean | null };
+type Line = Record<string, unknown> | { checkSpoken: true } | { waitMs: number } | { checkPoint: string };
+type Call = { args: string[]; stdin: string; spoken: boolean | null; checked?: string };
 
 writeFileSync(
   fakeScript,
@@ -22,6 +22,7 @@ let stdin = "";
 for await (const chunk of process.stdin) stdin += chunk;
 const mcp = JSON.parse(readFileSync(args[args.indexOf("--mcp-config") + 1], "utf8")).mcpServers.coach.env;
 let spoken = null;
+let checked;
 for (const line of JSON.parse(readFileSync(${JSON.stringify(scriptedOutput)}, "utf8"))) {
   if (line.checkSpoken) {
     for (let i = 0; i < 40 && spoken !== true; i++) {
@@ -29,10 +30,13 @@ for (const line of JSON.parse(readFileSync(${JSON.stringify(scriptedOutput)}, "u
       const res = await fetch(mcp.COACH_BRIDGE + "/spoken?run=" + encodeURIComponent(mcp.COACH_RUN));
       spoken = (await res.json()).spoken;
     }
+  } else if (line.checkPoint) {
+    const res = await fetch(mcp.COACH_BRIDGE + "/check?run=" + encodeURIComponent(mcp.COACH_RUN), { method: "POST", body: JSON.stringify({ point: line.checkPoint }) });
+    checked = (await res.json()).text;
   } else if (line.waitMs) await new Promise((r) => setTimeout(r, line.waitMs));
   else process.stdout.write(JSON.stringify(line) + "\\n");
 }
-appendFileSync(${JSON.stringify(calls)}, JSON.stringify({ args, stdin, spoken }) + "\\n");
+appendFileSync(${JSON.stringify(calls)}, JSON.stringify({ args, stdin, spoken, checked }) + "\\n");
 `,
 );
 writeFileSync(fakeClaude, `#!/bin/sh\nexec ${JSON.stringify(process.execPath)} ${JSON.stringify(fakeScript)} "$@"\n`);
@@ -57,7 +61,7 @@ beforeAll(async () => {
   const bridgeTmp = join(root, "tmp");
   mkdirSync(bridgeTmp);
   bridge = spawn(process.execPath, [join(__dirname, "..", "local", "coach-bridge.mjs")], {
-    env: { ...process.env, COACH_BRIDGE_PORT: String(port), CLAUDE_BIN: fakeClaude, TMPDIR: bridgeTmp },
+    env: { ...process.env, COACH_BRIDGE_PORT: String(port), CLAUDE_BIN: fakeClaude, TMPDIR: bridgeTmp, POINT_CHECK_API_KEY: "", SITE_TEST_ANTHROPIC_API_KEY: "" },
     stdio: ["ignore", "pipe", "pipe"],
   });
   await new Promise<void>((resolve, reject) => {
@@ -83,7 +87,7 @@ function sayOnly(sessionId: string, text: string): Line[] {
 
 type Message = { role: "user" | "assistant"; content: string };
 
-async function turn(session: string, messages: Message[], output: Line[]) {
+async function turn(session: string, messages: Message[], output: Line[], more: Record<string, unknown> = {}) {
   writeFileSync(scriptedOutput, JSON.stringify(output));
   writeFileSync(calls, "");
   const res = await fetch(base + "/coach", {
@@ -96,6 +100,7 @@ async function turn(session: string, messages: Message[], output: Line[]) {
       tools: [{ name: "save_card", description: "Save a card.", input_schema: { type: "object", properties: {} } }],
       replies: { save_card: "Saved." },
       model: "claude-sonnet-5-5",
+      ...more,
     }),
   });
   const lines = (await res.text()).split("\n").filter(Boolean).map((l) => JSON.parse(l) as Record<string, any>);
@@ -226,5 +231,27 @@ describe("the local coach bridge (local/coach-bridge.mjs)", () => {
     const done = lines.find((l) => l.done)!.done;
     expect(done.stop_reason).toBe("end_turn");
     expect(done.usage).toEqual({ input_tokens: 1, output_tokens: 1 });
+  }, 20000);
+
+  // Practice, Dec 21, 2026: the coach calls check_point before he speaks in the ending turn. Inside Claude Code the
+  // tool asks the bridge, which sends the site's request with the point put in, and answers with the site's reply.
+  it("answers the point check within the run, and does not end the run on it", async () => {
+    const { lines, call } = await turn("site-session-check", [{ role: "user", content: "Goodbye." }], [
+      init("claude-session-check"),
+      delta("Farewell."),
+      { checkSpoken: true },
+      assistant({ type: "text", text: "Farewell." }),
+      assistant({ type: "tool_use", id: "tool-c", name: "mcp__coach__check_point", input: { point: "A point." } }),
+      { checkPoint: "A point." },
+      delta(" Coach here."),
+      assistant({ type: "text", text: " Coach here." }),
+      result("claude-session-check"),
+    ], {
+      replies: { check_point: "The check could not be made.", check_point_yes: "Yes.", check_point_no: "No." },
+      check: { model: "claude-haiku-5-5", messages: [{ role: "user", content: "The member's point: {{the member's point}}" }] },
+    });
+    // No key here, so the check cannot be made and the coach is told so.
+    expect(call.checked).toBe("The check could not be made.");
+    expect(lines.map((l) => l.text).filter(Boolean).join("")).toContain("Coach here.");
   }, 20000);
 });

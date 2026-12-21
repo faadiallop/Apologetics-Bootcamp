@@ -28,6 +28,15 @@ createInterface({ input: process.stdin }).on("line", async (line) => {
     const name = m.params?.name;
     const card = m.params?.arguments?.card;
     let text = replies[name] ?? "Unknown tool.";
+    if (name === "check_point") {
+      try {
+        const res = await fetch(`${bridge}/check?run=${encodeURIComponent(run)}`, {
+          method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ point: m.params?.arguments?.point ?? "" }),
+        });
+        text = (await res.json()).text ?? text;
+      } catch {}
+      return send({ id: m.id, result: { content: [{ type: "text", text }] } });
+    }
     if (name === "save_card" && !(typeof card === "string" && card.trim())) text = "The card was empty, so nothing was saved.";
     else if (await spokenYet()) text = name.startsWith("save_") ? "Saved." : "Noted.";
     return send({ id: m.id, result: { content: [{ type: "text", text }] } });

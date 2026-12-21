@@ -1,16 +1,12 @@
-// Text of a tool call that a model sometimes writes into its words ("</parameter></invoke>"): never spoken or
-// saved. The member's own marks (<member>) are left for the page, which reads them.
+// Markup a model sometimes writes into its words: text of a tool call ("</parameter></invoke>") or a garbled end
+// mark ("</responsive>", "</é>"), never spoken or saved. The member's own marks (<member>, </member>) are left
+// for the page, which reads them.
 
-const NAMES = ["parameter", "invoke", "function_calls", "antml:"];
-const TAG = /<\/?(?:parameter|invoke|function_calls|antml:[\w-]+)\b[^>]*>/gi;
+const TAG = /<\/?(?!member>)[A-Za-z\u00C0-\u024F_:][^<>\n]{0,40}>/gi;
+const MAY_BECOME_TAG = /^<\/?(?:[A-Za-z\u00C0-\u024F_:][^<>\s]{0,40})?$/;
 
 export function withoutToolMarkup(text: string): string {
   return text.replace(TAG, "");
-}
-
-function mayBecomeTag(tail: string): boolean {
-  const t = tail.toLowerCase().replace(/^<\/?/, "");
-  return NAMES.some((n) => n.startsWith(t) || t.startsWith(n));
 }
 
 export function toolMarkupFilter(say: (text: string) => void) {
@@ -20,7 +16,7 @@ export function toolMarkupFilter(say: (text: string) => void) {
       let text = held + delta;
       held = "";
       const lt = text.lastIndexOf("<");
-      if (lt >= 0 && !text.slice(lt).includes(">") && mayBecomeTag(text.slice(lt))) {
+      if (lt >= 0 && MAY_BECOME_TAG.test(text.slice(lt))) {
         held = text.slice(lt);
         text = text.slice(0, lt);
       }

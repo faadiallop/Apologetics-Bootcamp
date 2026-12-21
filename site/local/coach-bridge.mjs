@@ -5,6 +5,7 @@ import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { checkPoint } from "./point-check.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.COACH_BRIDGE_PORT || 8788);
@@ -38,6 +39,8 @@ const CLAUDE = findClaude();
 
 const claudeSessionBySiteSession = new Map();
 const spoken = new Map();
+// Each run's point check: the request the site built, with the point to put in its place (src/point-check.ts).
+const checks = new Map();
 
 function contentText(content) {
   return typeof content === "string" ? content : content.map((b) => (b.type === "text" ? b.text : "")).join("\n");
@@ -70,6 +73,7 @@ function runCoach(body, write) {
   return new Promise((resolve) => {
     const run = randomUUID();
     spoken.set(run, false);
+    checks.set(run, { request: body.check ?? null, replies: body.replies });
     const { words, resume } = promptFor(body.session, body.messages);
 
     const systemFile = join(WORK, `system-${run}.md`);
@@ -136,7 +140,7 @@ function runCoach(body, write) {
             if (b.type === "text" && b.text) content.push({ type: "text", text: b.text, citations: null });
             if (b.type === "tool_use" && b.name.startsWith(PREFIX)) {
               content.push({ type: "tool_use", id: b.id, name: b.name.slice(PREFIX.length), input: b.input });
-              if (spoken.get(run)) { lastMessage = true; stopReason = "tool_use"; }
+              if (spoken.get(run) && b.name !== PREFIX + "check_point") { lastMessage = true; stopReason = "tool_use"; }
             }
           }
         }
@@ -154,6 +158,7 @@ function runCoach(body, write) {
     child.on("error", (e) => { if (!done) { done = true; write({ error: `Claude Code could not be started (${e.message}).` }); } resolve(); });
     child.on("close", (code) => {
       spoken.delete(run);
+      checks.delete(run);
       if (sessionId && (code === 0 || content.length)) claudeSessionBySiteSession.set(body.session, { id: sessionId, count: body.messages.length });
       if (!done) {
         if (code === 0) finish();
@@ -175,6 +180,18 @@ createServer(async (req, res) => {
   if (req.method === "GET" && url.pathname === "/") {
     res.writeHead(200, { "content-type": "text/plain" });
     return res.end(`The coach bridge is running, with Claude Code at ${CLAUDE}.\n`);
+  }
+  if (req.method === "POST" && url.pathname === "/check") {
+    let raw = "";
+    for await (const chunk of req) raw += chunk;
+    const found = checks.get(url.searchParams.get("run"));
+    let point = "";
+    try { point = String(JSON.parse(raw).point ?? ""); } catch {}
+    const answer = await checkPoint(found?.request, point);
+    const replies = found?.replies ?? {};
+    const text = answer === true ? replies.check_point_yes : answer === false ? replies.check_point_no : replies.check_point;
+    res.writeHead(200, { "content-type": "application/json" });
+    return res.end(JSON.stringify({ text: text ?? "The check could not be made." }));
   }
   if (req.method !== "POST" || url.pathname !== "/coach") { res.writeHead(404); return res.end(); }
   let raw = "";
