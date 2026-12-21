@@ -72,6 +72,12 @@ class PracticeRoundsAtRelease(unittest.TestCase):
         self.assertNotIn("continue-on-error", job)
         self.assertIn('exit "$failed"', job)
 
+    def test_their_reports_reach_the_log(self):
+        """The run's page and its files can't be read everywhere the results are needed; the log can."""
+        job = self.job()
+        self.assertIn('tee -a "$GITHUB_STEP_SUMMARY" < "../practice-rounds/$group.md"', job)
+        self.assertIn("cat ../practice-rounds/summary.md", job)
+
     def test_the_release_record_names_them(self):
         self.assertIn("practice-rounds/summary.md", text("release.yml"))
 
