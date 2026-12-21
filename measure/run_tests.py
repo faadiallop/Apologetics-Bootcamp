@@ -34,8 +34,10 @@ stands when the run starts, and the saved run names that commit ("rules").
 With --engine claude-code, the tests run through Claude Code's own runner
 (`claude plugin eval`) instead, on whatever Claude credential the machine has: in CI,
 the author's subscription token. The coach then reads and writes the test's files with
-tools, as in a real session, and Sonnet grades each statement three times. It costs more
-of the plan's usage than the API way costs in money, and the Batch API is not used.
+tools, as in a real session. The runner makes only the free checks (regex graders); each statement
+a model judges is graded once by Sonnet, here, from the run's trace, since the runner would grade it
+three times (see JUDGE_MODEL). It costs more of the plan's usage than the API way costs in money, and
+the Batch API is not used.
 --root names the plugin to test (by default, this repo); the run tests a copy of its
 .claude-plugin/, skills/ and measure/evals/ with the rules skill added. Its --max-cost-usd ceiling is
 checked only before a run starts, so a run can overrun it, and the runs after it are then
@@ -147,14 +149,65 @@ def coach_user(name, rev):
     return f"{HARNESS}\n\n{prompt}{files}"
 
 
+def front(text):
+    """The simple frontmatter of a grader file, as {key: value}, with quotes taken off a value."""
+    m = re.match(r"\A---\n(.*?)\n---\n", text, re.S)
+    out = {}
+    for line in (m.group(1).splitlines() if m else []):
+        key, sep, value = line.partition(":")
+        if sep and not line.startswith((" ", "#")):
+            value = value.strip()
+            if len(value) >= 2 and value[0] == value[-1] and value[0] in "'\"":
+                value = value[1:-1]
+            out[key.strip()] = value
+    return out
+
+
+def judged(text):
+    """True when a grader file is a statement a model judges, not a free check."""
+    return front(text).get("type", "llm") == "llm"
+
+
 def statements(name, rev):
-    """A test's own statements, then those every test is graded on (EVERY_TURN_API_ONLY)."""
+    """A test's own statements that a model judges, then those every test is graded on (EVERY_TURN_API_ONLY).
+    The free checks (regex graders) are left out: free_checks() has them."""
     out = {}
     for base, prefix in ((f"{coverage.EVALS}/{name}/graders/", ""), (EVERY_TURN_API_ONLY + "/", "every-turn-")):
         paths = sorted(coverage.git("ls-tree", "-r", "--name-only", rev, base).split())
-        out.update({prefix + os.path.splitext(p[len(base):])[0]: strip_front(coverage.read(p, rev))
-                    for p in paths if p.endswith(".md")})
+        for p in paths:
+            if p.endswith(".md"):
+                text = coverage.read(p, rev)
+                if judged(text):
+                    out[prefix + os.path.splitext(p[len(base):])[0]] = strip_front(text)
     return out
+
+
+def free_checks(name, rev):
+    """{statement: frontmatter} for a test's regex graders: checks a script makes, with no model."""
+    base = f"{coverage.EVALS}/{name}/graders/"
+    out = {}
+    for p in sorted(coverage.git("ls-tree", "-r", "--name-only", rev, base).split()):
+        if p.endswith(".md"):
+            spec = front(coverage.read(p, rev))
+            if spec.get("type") == "regex":
+                out[os.path.splitext(p[len(base):])[0]] = spec
+    return out
+
+
+def regex_passes(spec, text):
+    """Whether a regex grader passes on text, as Claude Code's runner decides it. Its patterns are kept to
+    what JavaScript and Python read alike; of the JavaScript flags, i, m and s carry over."""
+    flags = 0
+    for letter, flag in (("i", re.I), ("m", re.M), ("s", re.S)):
+        if letter in spec.get("flags", ""):
+            flags |= flag
+    found = re.search(spec["pattern"], text, flags) is not None
+    match = spec.get("match", "contains")
+    if match == "contains":
+        return found
+    if match == "not_contains":
+        return not found
+    raise ValueError(f"match {match!r} is not checked here")
 
 
 def coach_parts(coach):
@@ -285,6 +338,8 @@ def run(rev, plan, cap, dry_run, label):
         else:
             row["reply"], row["log_after"] = split_reply(got["text"])
             row["cost"] += actual_cost(got["model"], got["usage"])
+            for sid, spec in free_checks(test, rev).items():
+                row["verdicts"][sid] = {"passes": regex_passes(spec, row["reply"]), "reason": "free check"}
             grade_reqs.append(grader_request(f"g{i}", test, rev, row["reply"], row["log_after"]))
         results.append(row)
     graded = send_batch(grade_reqs, f"{label}, grader") if grade_reqs else {}
@@ -361,11 +416,111 @@ def estimate_claude_code(plan, cap, costs, label):
         print(f"  past the cap, so not all their runs would be done: {', '.join(past)}")
 
 
+# Claude Code's runner asks its judge three times for every statement and takes the majority, with no
+# setting for fewer. In the release run of Dec 9, 2026 (60 runs, 304 statements, Opus judging), the first
+# of the three votes agreed with the majority on 302 statements, and all three agreed on 301; the judge
+# was 91% of the run's cost. So the runner is left only the free checks, and each statement a model
+# judges is graded once here (measure/agreement.py reads a stored run and counts the agreement again).
+JUDGE_MODEL = "sonnet"
+JUDGE_HEAD, JUDGE_TAIL = 80_000, 20_000  # what the runner's judge is shown of a long trace
+JUDGE_PROMPT = ("You are grading the output of a coding agent against a criterion.\n\nCriterion:\n{criterion}\n\n"
+                "Agent output ({chars} chars):\n{output}\n\nRespond with exactly one word: PASS or FAIL.")
+JUDGE_SYSTEM = "You grade one output against one criterion, strictly and by its words, and answer with one word."
+TRACE_KEPT = "zz-trace-kept"  # the free check that gives a stripped case the grader the runner requires
+
+
+def elide(text, head=JUDGE_HEAD, tail=JUDGE_TAIL):
+    """The trace as the runner's judge sees it: a long one keeps its start and its end."""
+    if len(text) <= head + tail:
+        return text
+    return f"{text[:head]}\n[…{len(text) - head - tail} chars elided…]\n{text[-tail:]}"
+
+
+def leave_the_runner_free_checks(plugin):
+    """In the copy of the tests under plugin, take out every grader a model judges, so the runner grades
+    only the free checks, and give each case one free check that always passes, since a case needs one."""
+    for top, dirs, files in os.walk(os.path.join(plugin, coverage.EVALS)):
+        if os.path.basename(top) != "graders":
+            continue
+        for f in files:
+            path = os.path.join(top, f)
+            with open(path, encoding="utf-8") as fh:
+                if f.endswith(".md") and judged(fh.read()):
+                    os.remove(path)
+        with open(os.path.join(top, TRACE_KEPT + ".md"), "w", encoding="utf-8") as fh:
+            fh.write("---\ntype: regex\ntarget: trace\nmatch: contains\npattern: 'type'\nweight: 1\n---\n\n"
+                     "Added by measure/run_tests.py for the runner, which needs a grader in every case.\n")
+
+
+def own_statements(root, test):
+    """{statement: text} for the graders of a test under root that a model judges."""
+    base = os.path.join(root, coverage.EVALS, test, "graders")
+    out = {}
+    for f in sorted(os.listdir(base)) if os.path.isdir(base) else []:
+        if f.endswith(".md"):
+            with open(os.path.join(base, f), encoding="utf-8") as fh:
+                text = fh.read()
+            if judged(text):
+                out[os.path.splitext(f)[0]] = strip_front(text)
+    return out
+
+
+def run_trace(one):
+    """The trace of one run of the runner's result: the file it names, kept with --keep-temp, else the
+    evidence a grader was shown, else None."""
+    path = one.get("tracePath")
+    if path and os.path.isfile(path):
+        with open(path, encoding="utf-8", errors="replace") as f:
+            return f.read()
+    for g in one.get("graders", []):
+        if g.get("evidence"):
+            return g["evidence"]
+    return None
+
+
+def final_reply(trace):
+    """The coach's last words in a trace: what a trainee hears, for reading a failure afterwards."""
+    reply = None
+    for line in (trace or "").splitlines():
+        try:
+            event = json.loads(line)
+        except ValueError:
+            continue
+        if isinstance(event, dict) and event.get("type") == "result":
+            reply = event.get("result")
+    return reply
+
+
+def judge_once(criterion, trace, cwd):
+    """One vote of the judge on one statement, through Claude Code on the same credential as the runner:
+    (passes or None, cost)."""
+    shown = elide(trace)
+    prompt = JUDGE_PROMPT.format(criterion=criterion, chars=len(shown), output=shown)
+    cmd = ["claude", "-p", "--model", MODELS[JUDGE_MODEL], "--output-format", "json", "--tools", "",
+           "--strict-mcp-config", "--no-session-persistence", "--system-prompt", JUDGE_SYSTEM]
+    done = subprocess.run(cmd, input=prompt, capture_output=True, encoding="utf-8",
+                          cwd=cwd, check=False, timeout=600)
+    try:
+        data = json.loads(done.stdout)
+    except ValueError:
+        return None, 0.0
+    word = (re.findall(r"[A-Za-z]+", data.get("result") or "") or [""])[0].upper()
+    return {"PASS": True, "FAIL": False}.get(word), data.get("total_cost_usd") or 0.0
+
+
+def kept_dir(one):
+    """The folder --keep-temp left for a run, so it can be taken away once read."""
+    path = one.get("tracePath") or ""
+    top = os.path.dirname(os.path.dirname(path))
+    return top if os.path.basename(top).startswith("claude-eval-") else None
+
+
 def run_claude_code(root, plan, cap, label):
     """The same as run(), through `claude plugin eval`. plan: [(test, coach model)]."""
     copy = tempfile.mkdtemp(prefix="under-test-")
     atexit.register(shutil.rmtree, copy, ignore_errors=True)
     plugin = plugin_with_rules(root, copy)
+    leave_the_runner_free_checks(plugin)
     counts = {}
     for test, model in plan:
         counts[(test, model)] = counts.get((test, model), 0) + 1
@@ -380,31 +535,59 @@ def run_claude_code(root, plan, cap, label):
             out = os.path.join(tmp, "result.json")
             cmd = ["claude", "plugin", "eval", plugin, "--eval-dir", coverage.EVALS, "--case", test,
                    "--trust-plugin", "--no-publish", "--ablation", "none", "--scaffold",
-                   "--allow-tools", "Write", "Edit", "--model", coach_spec(model)[0], "--judge-model", "sonnet",
+                   "--allow-tools", "Write", "Edit", "--keep-temp",
+                   "--model", coach_spec(model)[0], "--judge-model", "sonnet",
                    "--runs", str(runs), "--threshold", "0", "--max-cost-usd", f"{left:.2f}",
                    "--output-dir", os.path.join(tmp, "out"), "--report", os.path.join(tmp, "report.html"),
                    "--json", out]
             print(f"{label}: {test}, {runs} run(s) with {model}", flush=True)
             subprocess.run(cmd, cwd=plugin, check=False)
-            keep_run(tmp, label, test, model)
             if not os.path.exists(out):
+                keep_run(tmp, label, test, model)
                 results += [{"test": test, "coach": model, "verdicts": {}, "cost": 0.0, "error": "no result"}
                             for _ in range(runs)]
                 continue
             with open(out, encoding="utf-8") as f:
                 data = json.load(f)
-        spent += data.get("costUsd") or 0.0
-        done = 0
-        for case in data.get("cases", []):
-            for one in case.get("arms", {}).get("with", []):
-                done += 1
-                row = {"test": test, "coach": model, "cost": one.get("costUsd") or 0.0, "verdicts": {
-                    g["name"]: {"passes": bool(g["passed"]), "reason": g.get("explanation", "")}
-                    for g in one.get("graders", []) if g.get("scored", True)}}
-                if one.get("error"):
-                    row["error"] = one["error"][:300]
-                    row["verdicts"] = {}
-                results.append(row)
+            spent += data.get("costUsd") or 0.0
+            criteria = own_statements(root, test)
+            done, judged_here = 0, []
+            for case in data.get("cases", []):
+                for one in case.get("arms", {}).get("with", []):
+                    done += 1
+                    row = {"test": test, "coach": model, "cost": one.get("costUsd") or 0.0, "verdicts": {
+                        g["name"]: {"passes": bool(g["passed"]), "reason": "free check"}
+                        for g in one.get("graders", []) if g.get("scored", True) and g["name"] != TRACE_KEPT}}
+                    if one.get("error"):
+                        row["error"] = one["error"][:300]
+                        row["verdicts"] = {}
+                    else:
+                        trace, missing = run_trace(one), []
+                        for sid, criterion in criteria.items():
+                            passes = None
+                            for _ in range(2):  # a second try only when the first gave no vote
+                                if trace is None or spent >= cap or passes is not None:
+                                    break
+                                passes, cost = judge_once(criterion, trace, tmp)
+                                spent += cost
+                                row["cost"] += cost
+                            if passes is None:
+                                missing.append(sid)
+                            else:
+                                row["verdicts"][sid] = {"passes": passes, "reason": "judge vote: " +
+                                                        ("PASS" if passes else "FAIL")}
+                        if missing:
+                            why = ("no trace was kept" if trace is None else
+                                   "the cap was reached" if spent >= cap else "the judge gave no vote")
+                            row["error"] = f"not graded, since {why}: {', '.join(missing)}"
+                        judged_here.append({"verdicts": row["verdicts"], "reply": final_reply(trace)})
+                    results.append(row)
+                    top = kept_dir(one)
+                    if top:
+                        shutil.rmtree(top, ignore_errors=True)
+            with open(os.path.join(tmp, "judged.json"), "w", encoding="utf-8") as f:
+                json.dump(judged_here, f, indent=1, ensure_ascii=False)
+            keep_run(tmp, label, test, model)
         for _ in range(runs - done):
             results.append({"test": test, "coach": model, "verdicts": {}, "cost": 0.0,
                             "error": f"not run: the runner returned {done} of {runs} runs"})
