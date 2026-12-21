@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { CHECKED, makeBridgeModels } from "../src/anthropic";
+import { CHECKED, earlyEnds, makeBridgeModels } from "../src/anthropic";
 import { POINT_CHECK_MODEL, POINT_SLOT, conversationLines, makePointCheck, pointCheckRequest, readAnswer } from "../src/point-check";
 import { checkPoint } from "../local/point-check.mjs";
 
@@ -117,6 +117,38 @@ describe("the coach settles the point before he speaks, and coaches by the check
     await makeBridgeModels("http://bridge.test", "s1", "islam", () => {}, "training").coach(history);
     expect(sent[0].check).toEqual(pointCheckRequest(POINT_SLOT, conversationLines(history)));
     expect(sent[1].check).toBeNull();
+  });
+});
+
+// Practice rounds of Dec 21, 2026 (run 50901233975): in all four failed tries the coach gave the member's parting, then
+// called check_point and end_practice together, and the website ended the conversation before any coaching.
+describe("an end called beside the check, before the coaching, is refused", () => {
+  it("answers the check, refuses the end, and asks again until the coaching is said and the end comes after it", async () => {
+    const sent = bridgeAnswering([
+      [{ type: "text", text: "<member>I must go.</member>" }, check("A point."), end],
+      [{ type: "text", text: "Coach here. You answered it." }, { ...end, id: "e2" }],
+    ]);
+    const models = makeBridgeModels("http://bridge.test", "s1", "islam", () => {}, "practice", async () => true);
+    const reply = await models.coach(history);
+    expect(sent).toHaveLength(2);
+    const results = JSON.stringify(sent[1].messages.at(-1));
+    expect(results).toContain(JSON.stringify(CHECKED.yes).slice(1, -1));
+    expect(results).toContain(JSON.stringify(CHECKED.early).slice(1, -1));
+    expect(reply.roundEnded).toBe("practice");
+    expect(reply.text).toContain("Coach here.");
+  });
+
+  it("does not end the conversation on the early end alone", async () => {
+    bridgeAnswering([[check("A point."), end], [{ type: "text", text: "Still nothing." }], [{ type: "text", text: "x" }], [{ type: "text", text: "y" }]]);
+    const reply = await makeBridgeModels("http://bridge.test", "s1", "islam", () => {}, "practice", async () => false).coach(history);
+    expect(reply.roundEnded).toBeUndefined();
+  });
+
+  it("knows an end that follows words after the check from one beside it", () => {
+    const blocks = (...b: object[]) => b as never;
+    expect([...earlyEnds(blocks(check("p"), end))]).toEqual(["e1"]);
+    expect([...earlyEnds(blocks(check("p"), { type: "text", text: "Coaching." }, end))]).toEqual([]);
+    expect([...earlyEnds(blocks({ type: "text", text: "Bye." }, end))]).toEqual([]);
   });
 });
 

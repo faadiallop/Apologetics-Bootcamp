@@ -105,8 +105,9 @@ export function practiceTools(groupId: GroupId): Anthropic.Tool[] {
     {
       name: "check_point",
       description:
-        "Ask the website whether they replied to one point of the member's. Call it once, in the turn the conversation ends, before you say anything in that turn: " +
-        "give the member's strongest point in one sentence. It answers yes or no from their own lines, and you then coach by that answer.",
+        "Ask the website whether they replied to one point of the member's. Call it once, in the turn the conversation ends, before you say anything in that turn, " +
+        "and alone, with no other tool beside it: give the member's strongest point in one sentence. It answers yes or no from the conversation, " +
+        "and you then give the member's parting and the coaching by that answer, and only then call end_practice.",
       strict: true,
       input_schema: {
         type: "object",
@@ -158,11 +159,34 @@ export function coachRequest(groupId: string, mode: Mode = "training") {
 
 export function askAgain(stop: string | null, toolCalls: number, content: Anthropic.ContentBlock[]): boolean {
   if (stop !== "tool_use" || toolCalls === 0) return false;
-  // The coaching waits on the check's answer, so a check always gets its answer back.
-  const called = (name: string) => content.some((b) => b.type === "tool_use" && b.name === name);
-  if (called("check_point") && !called("end_practice")) return true;
+  // The coaching waits on the check's answer, so a check always gets its answer back, and an end called beside it,
+  // before the coaching, is refused and asked again.
+  const early = earlyEnds(content);
+  const ends = content.filter((b) => b.type === "tool_use" && b.name === "end_practice" && !early.has(b.id));
+  if (content.some((b) => b.type === "tool_use" && b.name === "check_point") && !ends.length) return true;
   return !content.some((b) => b.type === "text" && b.text.trim() !== "");
 }
+
+/** The ends of practice called after check_point with no words between: called before the coaching was given.
+ *  Practice rounds of Dec 21, 2026 (run 50901233975): in all four failed tries the coach called check_point and
+ *  end_practice together after the member's parting, so the website ended the conversation with no coaching. */
+export function earlyEnds(content: Anthropic.ContentBlock[]): Set<string> {
+  const early = new Set<string>();
+  let afterCheck = false;
+  for (const b of content) {
+    if (b.type === "text" && b.text.trim()) afterCheck = false;
+    if (b.type !== "tool_use") continue;
+    if (b.name === "check_point") afterCheck = true;
+    else if (b.name === "end_practice" && afterCheck) early.add(b.id);
+  }
+  return early;
+}
+
+/** Whether words follow the check in this content: the local bridge answered it within its run, so they did. */
+const answeredWithin = (content: Anthropic.ContentBlock[], id: string) => {
+  const at = content.findIndex((b) => b.type === "tool_use" && b.id === id);
+  return content.slice(at + 1).some((b) => b.type === "text" && b.text.trim() !== "");
+};
 
 export const unheard = (then: string) =>
   note(`he has heard nothing from you in this turn, because the tool was called before you spoke. ${then}`);
@@ -171,6 +195,8 @@ export const CHECKED = {
   yes: "Yes: they replied to it." + note("now coach the round, with the member's parting first if he has not yet left: say that they did answer this point, quote a few words of their reply, and give a fuller answer."),
   no: "No: none of their lines replied to it." + note("now coach the round, with the member's parting first if he has not yet left: name it as the point they left unanswered."),
   unknown: "The check could not be made." + note("now coach the round, with the member's parting first if he has not yet left, judging from their lines yourself whether they replied to this point."),
+  /** For end_practice called beside the check, before the coaching. */
+  early: "Not yet: the conversation has not ended." + note("they have heard no coaching. Give it now, in full, by the check's answer, and call end_practice once it has been said."),
 };
 
 export interface CoachResponse {
@@ -220,7 +246,7 @@ export function makeBridgeModels(url: string, sessionId: string, groupId: string
       headers: { "content-type": "application/json" },
       body: JSON.stringify({
         session: sessionId, model, system: system.map((s) => s.text), tools,
-        replies: { ...TOOL_REPLIES, check_point: CHECKED.unknown, check_point_yes: CHECKED.yes, check_point_no: CHECKED.no },
+        replies: { ...TOOL_REPLIES, check_point: CHECKED.unknown, check_point_yes: CHECKED.yes, check_point_no: CHECKED.no, end_practice_early: CHECKED.early },
         // The bridge answers the check itself, within the run: this request, with the point put in its place.
         check: mode === "practice" ? pointCheckRequest(POINT_SLOT, conversationLines(messages.map((m) => ({
           role: m.role === "user" ? "user" : "assistant", content: typeof m.content === "string" ? m.content : "" })))) : null,
@@ -273,6 +299,7 @@ function coachWith(record: Record, tools: Set<string>, call: CallCoach, checkPoi
         if (cutOff) reply.cutOff = true;
 
         const results: Anthropic.ToolResultBlockParam[] = [];
+        const early = earlyEnds(res.content);
         for (const block of res.content) {
           if (block.type === "text") said.push(withoutToolMarkup(block.text));
           if (block.type !== "tool_use") continue;
@@ -302,10 +329,12 @@ function coachWith(record: Record, tools: Set<string>, call: CallCoach, checkPoi
             content = TOOL_REPLIES.start_practice;
           } else if (block.name === "check_point") {
             const point = typeof (input as { point?: unknown }).point === "string" ? (input as { point: string }).point : "";
-            // A run that already reached its end answered the check within it (the local bridge does).
-            const ended = res.content.some((b) => b.type === "tool_use" && b.name === "end_practice");
-            const answer = ended || !point || !checkPoint ? null : await checkPoint(point, conversationLines(history));
-            content = ended ? "Noted." : answer === true ? CHECKED.yes : answer === false ? CHECKED.no : CHECKED.unknown;
+            // Words after the check in the same content mean it was answered within the run (the local bridge does).
+            const within = answeredWithin(res.content, block.id);
+            const answer = within || !point || !checkPoint ? null : await checkPoint(point, conversationLines(history));
+            content = within ? "Noted." : answer === true ? CHECKED.yes : answer === false ? CHECKED.no : CHECKED.unknown;
+          } else if (block.name === "end_practice" && early.has(block.id)) {
+            content = CHECKED.early;
           } else if (block.name === "end_practice") {
             reply.roundEnded = "practice";
             reply.roundStarted = undefined;

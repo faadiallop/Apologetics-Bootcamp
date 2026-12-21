@@ -7,12 +7,13 @@ const run = process.env.COACH_RUN;
 
 const send = (message) => process.stdout.write(JSON.stringify({ jsonrpc: "2.0", ...message }) + "\n");
 
-async function spokenYet() {
+async function spokenState() {
   try {
     const res = await fetch(`${bridge}/spoken?run=${encodeURIComponent(run)}`);
-    return (await res.json()).spoken === true;
+    const body = await res.json();
+    return { spoken: body.spoken === true, afterCheck: body.afterCheck === true };
   } catch {
-    return false;
+    return { spoken: false, afterCheck: false };
   }
 }
 
@@ -37,8 +38,11 @@ createInterface({ input: process.stdin }).on("line", async (line) => {
       } catch {}
       return send({ id: m.id, result: { content: [{ type: "text", text }] } });
     }
-    if (name === "save_card" && !(typeof card === "string" && card.trim())) text = "The card was empty, so nothing was saved.";
-    else if (await spokenYet()) text = name.startsWith("save_") ? "Saved." : "Noted.";
+    const state = await spokenState();
+    // An end called beside the check, before the coaching, is refused (src/anthropic.ts, earlyEnds).
+    if (name === "end_practice" && state.afterCheck) text = replies.end_practice_early ?? text;
+    else if (name === "save_card" && !(typeof card === "string" && card.trim())) text = "The card was empty, so nothing was saved.";
+    else if (state.spoken) text = name.startsWith("save_") ? "Saved." : "Noted.";
     return send({ id: m.id, result: { content: [{ type: "text", text }] } });
   }
   if (m.method === "ping") return send({ id: m.id, result: {} });
