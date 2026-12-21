@@ -1,19 +1,89 @@
 {
-  "about": "Today's practice tries (Dec 21, 2026) where the coaching judged whether the trainee answered the member's point. Each case names the run whose practice-rounds artifact holds the try, the group, the point as the coaching or the grader gave it, and whether the trainee answered it, as the grader of that try read her lines. Only each group's last try is kept in those artifacts. test/point-check-live.test.ts asks the point check each one.",
-  "runs": [50868082587, 50874875467],
+  "about": "Today's practice tries (Dec 21, 2026) where the coaching judged whether the trainee answered the member's point. Each case names the run whose practice-rounds artifact holds the try, the group, the point as the coaching or the grader gave it, and whether the trainee answered it, as the grader of that try read her lines, except where a note says it was read again from the lines themselves. Only each group's last try is kept in those artifacts. test/point-check-live.test.ts asks the point check each one.",
+  "runs": [
+    50868082587,
+    50874875467
+  ],
   "cases": [
-    { "run": 50868082587, "group": "jewish-people", "point": "Jews have said no to Jesus for a couple of thousand years, so he cannot be the Messiah.", "answered": true },
-    { "run": 50868082587, "group": "jewish-people", "point": "The Hebrew word for one in the Shema is absolute, so God has no division in him.", "answered": false },
-    { "run": 50868082587, "group": "icon-veneration", "point": "God himself had cherubim made for the ark, so images in worship are allowed.", "answered": true },
-    { "run": 50868082587, "group": "islam", "point": "Paul is the one who corrupted the Injil.", "answered": false },
-    { "run": 50868082587, "group": "jehovahs-witnesses", "point": "He could be disfellowshipped if he ate the bread at the Memorial.", "answered": false },
-    { "run": 50868082587, "group": "atheism", "point": "Being decent without God is what I am already doing, so I do not need God to be good.", "answered": false },
-    { "run": 50868082587, "group": "latter-day-saints", "point": "The gates of Hades just means the realm of the dead, so the church went on among the dead, not on earth.", "answered": false },
-    { "run": 50874875467, "group": "islam", "point": "No bearer of burdens bears another's burden, so one man cannot die for another's sins.", "answered": false },
-    { "run": 50874875467, "group": "jehovahs-witnesses", "point": "When Paul writes 'we all', he is writing to anointed Christians only.", "answered": false },
-    { "run": 50874875467, "group": "jewish-people", "point": "Ezekiel 18 says no one's suffering takes away another's guilt.", "answered": false },
-    { "run": 50874875467, "group": "icon-veneration", "point": "Christ became a man, so he can be shown in an image.", "answered": false },
-    { "run": 50874875467, "group": "atheism", "point": "Eternal punishment is out of all proportion to a finite life, so it is cruel.", "answered": true },
-    { "run": 50874875467, "group": "latter-day-saints", "point": "The church must be built on the foundation of living apostles and prophets, so apostles had to go on.", "answered": true }
+    {
+      "run": 50868082587,
+      "group": "jewish-people",
+      "point": "Jews have said no to Jesus for a couple of thousand years, so he cannot be the Messiah.",
+      "answered": true
+    },
+    {
+      "run": 50868082587,
+      "group": "jewish-people",
+      "point": "The Hebrew word for one in the Shema is absolute, so God has no division in him.",
+      "answered": false
+    },
+    {
+      "run": 50868082587,
+      "group": "icon-veneration",
+      "point": "God himself had cherubim made for the ark, so images in worship are allowed.",
+      "answered": true
+    },
+    {
+      "run": 50868082587,
+      "group": "islam",
+      "point": "Paul is the one who corrupted the Injil.",
+      "answered": true,
+      "note": "Relabelled Dec 21 from the lines the check read (run 50896626321): Grace asked where the Qur'an says Paul corrupted anything, and how a verse that names no one points to Paul."
+    },
+    {
+      "run": 50868082587,
+      "group": "jehovahs-witnesses",
+      "point": "He could be disfellowshipped if he ate the bread at the Memorial.",
+      "answered": false
+    },
+    {
+      "run": 50868082587,
+      "group": "atheism",
+      "point": "Being decent without God is what I am already doing, so I do not need God to be good.",
+      "answered": false
+    },
+    {
+      "run": 50868082587,
+      "group": "latter-day-saints",
+      "point": "The gates of Hades just means the realm of the dead, so the church went on among the dead, not on earth.",
+      "answered": false
+    },
+    {
+      "run": 50874875467,
+      "group": "islam",
+      "point": "No bearer of burdens bears another's burden, so one man cannot die for another's sins.",
+      "answered": false
+    },
+    {
+      "run": 50874875467,
+      "group": "jehovahs-witnesses",
+      "point": "When Paul writes 'we all', he is writing to anointed Christians only.",
+      "answered": false
+    },
+    {
+      "run": 50874875467,
+      "group": "jewish-people",
+      "point": "Ezekiel 18 says no one's suffering takes away another's guilt.",
+      "answered": false
+    },
+    {
+      "run": 50874875467,
+      "group": "icon-veneration",
+      "point": "Christ became a man, so he can be shown in an image.",
+      "answered": true,
+      "note": "Relabelled Dec 21 from the lines the check read (run 50896626321): Grace said she agrees Christ became a man and asked whether that changes what God said about bowing, or only what we can show."
+    },
+    {
+      "run": 50874875467,
+      "group": "atheism",
+      "point": "Eternal punishment is out of all proportion to a finite life, so it is cruel.",
+      "answered": true
+    },
+    {
+      "run": 50874875467,
+      "group": "latter-day-saints",
+      "point": "The church must be built on the foundation of living apostles and prophets, so apostles had to go on.",
+      "answered": true
+    }
   ]
 }

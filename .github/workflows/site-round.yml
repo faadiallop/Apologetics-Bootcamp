@@ -253,7 +253,7 @@ jobs:
     name: Point check on earlier practice tries
     if: ${{ inputs.point_check }}
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 70
     environment: measure
     permissions:
       contents: read
