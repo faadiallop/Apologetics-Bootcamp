@@ -5,15 +5,17 @@ import type { ChatMessage } from "./round";
 // Whether the trainee replied to one point of the member's, asked of a small model at the end of a practice
 // conversation (the owner, Dec 21, 2026). The coach chose the point and judged it itself before, and in 7 of 14
 // failed practice tries that day it called a point unanswered that the trainee had answered. The question is
-// narrow, so it goes to Haiku at its lowest effort with no thinking, and it is kept as small as it can be:
-// the point, and the trainee's own lines, with nothing of the member's, the materials or the coach's.
+// narrow, so it goes to Haiku, and it is kept small: the point, and the conversation's words alone (the member's and
+// the trainee's), with nothing of the materials or the coach's. The member's lines are in it because the trainee's
+// alone cannot show whether a line came before or after he made his point (run 50896626321: 7 of 13 with her lines
+// alone at every effort; 10 of 13 with his too, the three it missed being ones whose labels are in doubt).
 
 export const POINT_CHECK_MODEL = "claude-haiku-5-5";
 
 /** Where the local bridge puts the point into a request built before the point is known. */
 export const POINT_SLOT = "{{the member's point}}";
 
-const SYSTEM = "You read what a trainee said in a practice conversation and say whether they replied to one point. Answer yes or no.";
+const SYSTEM = "You read a practice conversation between a trainee and a member of another faith, and say whether the trainee replied to one point of the member's. Answer yes or no.";
 
 const SITE_NOTE = /\s*\[Site note, not said by the trainee:[^\]]*\]/g;
 
@@ -26,17 +28,28 @@ export function traineeLines(history: ChatMessage[]): string[] {
     .filter(Boolean);
 }
 
+/** The conversation's words, in order: the member's (inside his marks, so no scene, hint or coaching) and the
+ *  trainee's, each marked with who said it. */
+export function conversationLines(history: ChatMessage[]): string[] {
+  return history.flatMap((m) => {
+    if (m.role === "user") return traineeLines([m]).map((l) => `Trainee: ${l}`);
+    const words = [...m.content.matchAll(/<member>([\s\S]*?)<\/member>/g)].map((w) => w[1].trim()).filter(Boolean).join(" ");
+    return words ? [`Member: ${words}`] : [];
+  });
+}
+
+// Low effort with thinking: the cheapest setting that got the most right (run 50897769001). Thinking counts toward
+// max_tokens, so it has room for that and the one word.
 export function pointCheckRequest(point: string, lines: string[]) {
   return {
     model: POINT_CHECK_MODEL,
-    max_tokens: 4,
-    thinking: { type: "disabled" as const },
+    max_tokens: 2048,
     output_config: { effort: "low" as const },
     system: SYSTEM,
     messages: [{
       role: "user" as const,
-      content: `The member's point: ${point}\n\nThe trainee's lines:\n${lines.map((l, i) => `${i + 1}. ${l}`).join("\n")}\n\n` +
-        "Did any of their lines reply to that point, even briefly or weakly?",
+      content: `The member's point: ${point}\n\nThe conversation:\n${lines.join("\n")}\n\n` +
+        "After the member made that point, did any of the trainee's lines reply to it, even briefly or weakly? A line that came before he made it does not count.",
     }],
   };
 }

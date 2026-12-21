@@ -10,7 +10,7 @@ import { COACH_MODEL } from "./pricing";
 import type { Usage } from "./pricing";
 import type { ChatMessage } from "./round";
 import { toolMarkupFilter, withoutToolMarkup } from "./markup";
-import { POINT_SLOT, pointCheckRequest, traineeLines } from "./point-check";
+import { POINT_SLOT, conversationLines, pointCheckRequest } from "./point-check";
 import type { PointCheck } from "./point-check";
 
 export type Record = (role: "coach", model: string, usage: Usage) => void;
@@ -222,7 +222,7 @@ export function makeBridgeModels(url: string, sessionId: string, groupId: string
         session: sessionId, model, system: system.map((s) => s.text), tools,
         replies: { ...TOOL_REPLIES, check_point: CHECKED.unknown, check_point_yes: CHECKED.yes, check_point_no: CHECKED.no },
         // The bridge answers the check itself, within the run: this request, with the point put in its place.
-        check: mode === "practice" ? pointCheckRequest(POINT_SLOT, traineeLines(messages.map((m) => ({
+        check: mode === "practice" ? pointCheckRequest(POINT_SLOT, conversationLines(messages.map((m) => ({
           role: m.role === "user" ? "user" : "assistant", content: typeof m.content === "string" ? m.content : "" })))) : null,
         messages,
       }),
@@ -304,7 +304,7 @@ function coachWith(record: Record, tools: Set<string>, call: CallCoach, checkPoi
             const point = typeof (input as { point?: unknown }).point === "string" ? (input as { point: string }).point : "";
             // A run that already reached its end answered the check within it (the local bridge does).
             const ended = res.content.some((b) => b.type === "tool_use" && b.name === "end_practice");
-            const answer = ended || !point || !checkPoint ? null : await checkPoint(point, traineeLines(history));
+            const answer = ended || !point || !checkPoint ? null : await checkPoint(point, conversationLines(history));
             content = ended ? "Noted." : answer === true ? CHECKED.yes : answer === false ? CHECKED.no : CHECKED.unknown;
           } else if (block.name === "end_practice") {
             reply.roundEnded = "practice";

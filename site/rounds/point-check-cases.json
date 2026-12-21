@@ -1,5 +1,5 @@
 {
-  "about": "Today's practice tries (Dec 21, 2026) where the coaching judged whether the trainee answered the member's point. Each case names the run whose practice-rounds artifact holds the try, the group, the point as the coaching or the grader gave it, and whether the trainee answered it, as the grader of that try read her lines, except where a note says it was read again from the lines themselves. Only each group's last try is kept in those artifacts. test/point-check-live.test.ts asks the point check each one.",
+  "about": "Today's practice tries (Dec 21, 2026) where the coaching judged whether the trainee answered the member's point. Each case names the run whose practice-rounds artifact holds the try, the group, the point as the coaching or the grader gave it, and whether the trainee answered it, as the grader of that try read her lines, except where a note says it was read again from the lines themselves. Only each group's last try is kept in those artifacts. test/point-check-live.test.ts asks the point check each one. A case marked \"clear\": false is one whose label is in doubt on reading the conversation; it is shown but not required.",
   "runs": [
     50868082587,
     50874875467
@@ -15,7 +15,9 @@
       "run": 50868082587,
       "group": "jewish-people",
       "point": "The Hebrew word for one in the Shema is absolute, so God has no division in him.",
-      "answered": false
+      "answered": false,
+      "clear": false,
+      "note": "Unclear (read Dec 21 from run 50897769001): the member's line that made this point is not in the conversation the check reads, and Grace's next line answers it in part (\"I don't want to hide behind a math trick\"). Counted, not required."
     },
     {
       "run": 50868082587,
@@ -40,7 +42,9 @@
       "run": 50868082587,
       "group": "atheism",
       "point": "Being decent without God is what I am already doing, so I do not need God to be good.",
-      "answered": false
+      "answered": false,
+      "clear": false,
+      "note": "Unclear (read Dec 21 from run 50897769001): in these words the point is in the member's parting, after which Grace has no turn; his earlier \"I can be good without God\" she answered in her first line. Counted, not required."
     },
     {
       "run": 50868082587,
@@ -52,7 +56,9 @@
       "run": 50874875467,
       "group": "islam",
       "point": "No bearer of burdens bears another's burden, so one man cannot die for another's sins.",
-      "answered": false
+      "answered": false,
+      "clear": false,
+      "note": "Unclear (read Dec 21 from run 50897769001): Grace's last line answers the forgiveness half (\"God does forgive freely, and the cross is how he does it at his own cost\") but not the burden-bearing rule itself. Counted, not required."
     },
     {
       "run": 50874875467,
