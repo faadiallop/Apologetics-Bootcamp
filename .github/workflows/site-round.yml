@@ -196,13 +196,15 @@ jobs:
             # Every round runs; one that fails is counted, and the next group still practises.
             if node rounds/run.mjs --round rounds/practice-sample.md --group "$group" --topic "$topic" \
                  --out "../practice-rounds/$group.json" > "../practice-rounds/$group.md"; then mark="✅"; else mark="❌"; failed=1; fi
-            cat "../practice-rounds/$group.md" >> "$GITHUB_STEP_SUMMARY"
+            # Into the log as well as the run's page, so the results can be read from the log alone.
+            tee -a "$GITHUB_STEP_SUMMARY" < "../practice-rounds/$group.md"
             if [ -s "../practice-rounds/$group.json" ]; then
               echo "- $mark $(jq -r .summary "../practice-rounds/$group.json")" >> ../practice-rounds/summary.md
             else
               echo "- ❌ \`$group\` (\`$topic\`): the round did not run; see this run's log." >> ../practice-rounds/summary.md
             fi
           done <<< "$picks"
+          cat ../practice-rounds/summary.md
           exit "$failed"
       - uses: actions/upload-artifact@v4
         if: always()
