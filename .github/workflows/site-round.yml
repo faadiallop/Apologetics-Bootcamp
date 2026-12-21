@@ -9,23 +9,29 @@
 #   release changes what the site bundles. A round that fails runs once more, and one that
 #   fails twice stops the release.
 #
-# Who pays: the site's own replies use SITE_TEST_ANTHROPIC_API_KEY, the author's personal key,
-# never the site's, and the copy's spending limits are all set to the cap. The trainee and the
-# grader run through Claude Code on the author's subscription (CLAUDE_CODE_OAUTH_TOKEN).
-# Without both secrets in the "measure" environment, it says so and passes.
+# Who pays: all of it runs on the author's own Claude usage (the owner, Dec 21, 2026: "all testing
+# should run on my personal usage"). The copy has no API key: its coach runs through Claude Code
+# (COACH_ENGINE=claude-code), as do the trainee and the grader, on CLAUDE_CODE_OAUTH_TOKEN. The copy's
+# spending limits are all set to the cap, against what its replies would cost at API prices.
+# Without that secret in the "measure" environment, it says so and passes.
 #
 # The secrets are only ever beside main's or next's own code: this workflow has no pull
 # request trigger, and the measure environment should be limited to main and next.
 #
-# The tester rounds (site/rounds/testers/) run after it, in a job of their own: the same private
+# The training round, the practice rounds and the tester rounds run side by side, each round in a job of
+# its own (the owner, Dec 21, 2026: they took too long one after another). The first job, decide, checks
+# what was asked for and whether anything runs; the rest wait only for it. At most nine rounds run at once
+# (max-parallel below), and each makes one model call at a time. The number of rounds is the same as one
+# after another, so what they use of the plan is too.
+#
+# The tester rounds (site/rounds/testers/): the same private
 # copy and browser, each trained on by a simulated trainee of a kind the tests do not have. Their
-# sessions are read afterwards, not graded, so that job never fails this workflow or a release.
+# sessions are read afterwards, not graded, so those jobs never fail this workflow or a release.
 # They run with every other release (release.py testers), and by hand only when asked for, since
 # each costs what a round costs.
 # By hand, the "testers" box takes "all" or the names of the ones to run (rounds/pick-testers.mjs).
 #
-# The practice rounds (rounds/practice-sample.md) run after it too, in a job of their own: one practice
-# conversation for each group, half through the page's Any topic and half on a topic picked at random,
+# The practice rounds (rounds/practice-sample.md): one practice conversation for each group, half through the page's Any topic and half on a topic picked at random,
 # each report naming its group and topic, picked from the commit so that a run again picks the same.
 # Unlike the testers they are graded: one that fails runs once more on its topic, and one that fails
 # twice fails this workflow, so it stops a release. They run with a release, and by hand when the "practice" box
@@ -45,13 +51,17 @@ on:
         description: "Most trainee turns (blank: the round's own number)"
         default: ""
       testers:
-        description: "Tester rounds after it: blank for none, all, or names such as zealous,arguer (each may cost up to the cap)"
+        description: "Tester rounds beside it: blank for none, all, or names such as zealous,arguer (each may cost up to the cap)"
         type: string
         default: ""
       practice:
-        description: "Practice rounds after it: blank for none, all (every group: half through Any topic, half on a random topic), or group:topic such as islam:paul, jewish-people:any or atheism"
+        description: "Practice rounds beside it: blank for none, all (every group: half through Any topic, half on a random topic), or group:topic such as islam:paul, jewish-people:any or atheism"
         type: string
         default: ""
+      point_check:
+        description: "Only try the practice point check (Haiku) on earlier practice tries, site/rounds/point-check-cases.json, instead of any round (costs under a cent)"
+        type: boolean
+        default: false
   workflow_call:
     inputs:
       ref:
@@ -77,40 +87,48 @@ permissions:
   contents: read
 
 jobs:
-  round:
-    name: Site round
+  # Whether anything runs, and which practice and tester rounds: each becomes a job of its own below.
+  decide:
+    name: Decide what runs
+    if: ${{ !inputs.point_check }}
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 10
     environment: measure
     outputs:
       run: ${{ steps.go.outputs.run }}
+      practice: ${{ steps.picks.outputs.practice }}
+      testers: ${{ steps.picks.outputs.testers }}
     steps:
       - uses: actions/checkout@v4
         with:
           ref: ${{ inputs.ref || '' }}
           fetch-depth: 0
           persist-credentials: false
-      # A tester name that does not exist fails the run here, before anything is spent.
-      - name: Check the tester names
+      # A tester or a group that does not exist fails the run here, before anything is spent.
+      - name: Pick the practice and tester rounds
+        id: picks
         working-directory: site
         env:
           TESTERS: ${{ inputs.testers }}
-        run: node rounds/pick-testers.mjs "$TESTERS"
-      - name: Check the practice rounds asked for
-        working-directory: site
-        env:
           PRACTICE: ${{ inputs.practice }}
-        run: node rounds/practice-sample.mjs "$PRACTICE"
+          # The picks follow from the commit, so a run again on it picks the same (practice-sample.mjs).
+          PRACTICE_SEED: ${{ inputs.ref || github.sha }}
+        run: |
+          tester_files="$(node rounds/pick-testers.mjs "$TESTERS")"
+          practice_pairs="$(node rounds/practice-sample.mjs "$PRACTICE")"
+          {
+            echo "testers=$(jq -Rnc '[inputs | select(. != "")]' <<< "$tester_files")"
+            echo "practice=$(jq -Rnc '[inputs | select(. != "") | split(" ") | {group: .[0], topic: .[1]}]' <<< "$practice_pairs")"
+          } | tee -a "$GITHUB_OUTPUT"
       - name: Decide whether to run
         id: go
         env:
-          KEY: ${{ secrets.SITE_TEST_ANTHROPIC_API_KEY }}
           TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           BASE: ${{ inputs.base }}
           REF: ${{ inputs.ref || github.sha }}
         run: |
-          if [ -z "$KEY" ] || [ -z "$TOKEN" ]; then
-            echo "Site round not run: the measure environment needs both SITE_TEST_ANTHROPIC_API_KEY and CLAUDE_CODE_OAUTH_TOKEN." \
+          if [ -z "$TOKEN" ]; then
+            echo "Site round not run: the measure environment needs CLAUDE_CODE_OAUTH_TOKEN." \
               | tee -a "$GITHUB_STEP_SUMMARY" | tee site-round.md
             exit 0
           fi
@@ -119,21 +137,37 @@ jobs:
             exit 0
           fi
           echo "run=true" >> "$GITHUB_OUTPUT"
+      # The release's record says why nothing ran. When the round runs, its own job leaves this file.
+      - uses: actions/upload-artifact@v4
+        if: steps.go.outputs.run != 'true'
+        with:
+          name: site-round
+          path: site-round.md
+          retention-days: 90
+
+  round:
+    name: Site round
+    needs: decide
+    if: ${{ needs.decide.outputs.run == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    environment: measure
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || '' }}
+          persist-credentials: false
       - uses: actions/setup-node@v4
-        if: steps.go.outputs.run
         with:
           node-version: "22"
       - name: Install the site, the browser and Claude Code
-        if: steps.go.outputs.run
         run: |
           (cd site && npm ci --no-audit --no-fund)
           (cd site/rounds && npm ci --no-audit --no-fund && npx playwright install --with-deps chromium)
           npm install -g -s "@anthropic-ai/claude-code@$(jq -r .claude_code measure/pins.json)"
       - name: Train
-        if: steps.go.outputs.run
         working-directory: site
         env:
-          SITE_TEST_ANTHROPIC_API_KEY: ${{ secrets.SITE_TEST_ANTHROPIC_API_KEY }}
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           ROUND: ${{ inputs.round || 'rounds/short-round.md' }}
           CAP: ${{ inputs.cap }}
@@ -167,14 +201,20 @@ jobs:
   # Practice mode on the real site, for every group, each release (the owner, Dec 21, 2026): half the
   # groups, a different half each time, start through the page's Any topic, so that the site's own pick
   # is tested; the rest start on a topic picked at random from those the page offers. Each report names
-  # its group and topic, so a failure can be run again on the same topic. A failed practice round fails
-  # this job, and so stops a release, as a failed training round does.
+  # its group and topic, so a failure can be run again on the same topic. Each group practises in a job
+  # of its own, beside the others and the training round, and one group's failure leaves the rest running.
+  # A failed practice round fails its job, and so stops a release, as a failed training round does.
   practice:
-    name: Practice rounds
-    needs: round
-    if: ${{ !cancelled() && needs.round.outputs.run == 'true' && inputs.practice }}
+    name: Practice (${{ matrix.group }}, ${{ matrix.topic }})
+    needs: decide
+    if: ${{ needs.decide.outputs.run == 'true' && needs.decide.outputs.practice != '[]' }}
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        include: ${{ fromJSON(needs.decide.outputs.practice) }}
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 60
     environment: measure
     steps:
       - uses: actions/checkout@v4
@@ -189,14 +229,70 @@ jobs:
           (cd site && npm ci --no-audit --no-fund)
           (cd site/rounds && npm ci --no-audit --no-fund && npx playwright install --with-deps chromium)
           npm install -g -s "@anthropic-ai/claude-code@$(jq -r .claude_code measure/pins.json)"
-      - name: Practise once for each group
-        timeout-minutes: 100
+      - name: Practise
+        # A step that runs out of time still leaves the job to keep the first try's report below.
+        timeout-minutes: 45
         working-directory: site
         env:
-          SITE_TEST_ANTHROPIC_API_KEY: ${{ secrets.SITE_TEST_ANTHROPIC_API_KEY }}
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          # A random topic follows from the commit and the group, so a run again picks the same.
+          PRACTICE_SEED: ${{ inputs.ref || github.sha }}
+          group: ${{ matrix.group }}
+          topic: ${{ matrix.topic }}
+        run: |
+          mkdir -p ../practice-rounds
+          failed=0
+          practise() {
+            node rounds/run.mjs --round rounds/practice-sample.md --group "$1" --topic "$2" \
+              --out "../practice-rounds/$1.json" > "../practice-rounds/$1.md"
+          }
+          # A round that fails runs once more on the topic it had (through Any topic, the one the site
+          # picked), and fails only if it fails twice.
+          if practise "$group" "$topic"; then mark="✅"
+          else
+            again="$(node rounds/practice-sample.mjs --retry "../practice-rounds/$group.json" "$topic")"
+            # The first try's report is kept beside the second's, so a later check can read both.
+            cp "../practice-rounds/$group.json" "../practice-rounds/$group-first-try.json" 2>/dev/null || true
+            tee -a "$GITHUB_STEP_SUMMARY" < "../practice-rounds/$group.md"
+            if practise "$group" "$again"; then mark="✅ (second try)"; else mark="❌ (twice)"; failed=1; fi
+          fi
+          # Into the log as well as the run's page, so the results can be read from the log alone.
+          tee -a "$GITHUB_STEP_SUMMARY" < "../practice-rounds/$group.md"
+          # This group's line of the summary, which the next job puts together.
+          if [ -s "../practice-rounds/$group.json" ]; then
+            echo "- $mark $(jq -r .summary "../practice-rounds/$group.json")" > ../practice-rounds/line
+          fi
+          exit "$failed"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: practice-part-${{ strategy.job-index }}
+          path: practice-rounds/
+          if-no-files-found: ignore
+          retention-days: 7
+
+  # The groups' reports in one artifact with one summary, for the release's record and the point check. It
+  # works out for itself which groups should have practised, from the same commit, and a group whose job
+  # left no line (it broke, or ran out of time) is listed as not run, and fails this job.
+  practice-results:
+    name: Practice rounds
+    needs: [decide, practice]
+    if: ${{ !cancelled() && needs.decide.outputs.run == 'true' && needs.decide.outputs.practice != '[]' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || '' }}
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: practice-part-*
+          path: parts
+      - name: Put the practice rounds together
+        working-directory: site
+        env:
           PRACTICE: ${{ inputs.practice }}
-          # The picks follow from the commit, so a run again on it picks the same (practice-sample.mjs).
           PRACTICE_SEED: ${{ inputs.ref || github.sha }}
         run: |
           picks="$(node rounds/practice-sample.mjs "$PRACTICE")"
@@ -207,30 +303,22 @@ jobs:
             echo "One practice conversation for each group on a private copy of the site: \`any\` started through the page's Any topic, and the arrow names the topic the site picked; the others started on the topic named. One that fails runs once more on the same topic, and one that fails twice stops the release."
             echo
           } > ../practice-rounds/summary.md
-          failed=0
-          practise() {
-            node rounds/run.mjs --round rounds/practice-sample.md --group "$1" --topic "$2" \
-              --out "../practice-rounds/$1.json" > "../practice-rounds/$1.md"
-          }
+          failed=0; i=0
           while read -r group topic; do
             [ -n "$group" ] || continue
-            # Every round runs; one that fails runs once more on the topic it had (through Any topic, the one
-            # the site picked), and fails only if it fails twice. The next group still practises.
-            if practise "$group" "$topic"; then mark="✅"
-            else
-              again="$(node rounds/practice-sample.mjs --retry "../practice-rounds/$group.json" "$topic")"
-              tee -a "$GITHUB_STEP_SUMMARY" < "../practice-rounds/$group.md"
-              if practise "$group" "$again"; then mark="✅ (second try)"; else mark="❌ (twice)"; failed=1; fi
-            fi
-            # Into the log as well as the run's page, so the results can be read from the log alone.
-            tee -a "$GITHUB_STEP_SUMMARY" < "../practice-rounds/$group.md"
-            if [ -s "../practice-rounds/$group.json" ]; then
-              echo "- $mark $(jq -r .summary "../practice-rounds/$group.json")" >> ../practice-rounds/summary.md
+            part="../parts/practice-part-$i"; i=$((i + 1))
+            if [ -s "$part/line" ]; then
+              cat "$part/line" >> ../practice-rounds/summary.md
+              if grep -q '^- ❌' "$part/line"; then failed=1; fi
+              rm "$part/line"
             else
               echo "- ❌ \`$group\` (\`$topic\`): the round did not run; see this run's log." >> ../practice-rounds/summary.md
+              failed=1
             fi
+            if [ -d "$part" ]; then cp -r "$part/." ../practice-rounds/; fi
           done <<< "$picks"
           cat ../practice-rounds/summary.md
+          cat ../practice-rounds/summary.md >> "$GITHUB_STEP_SUMMARY"
           exit "$failed"
       - uses: actions/upload-artifact@v4
         if: always()
@@ -240,14 +328,65 @@ jobs:
           if-no-files-found: ignore
           retention-days: 90
 
-  # Whether the round above passed or failed, the testers still train: they are a separate matter.
+  # The practice point check (site/src/point-check.ts) tried on earlier practice tries, by hand only (the owner,
+  # Dec 21, 2026: test it cheaply first, and run the full practice rounds only if it gets them right). It reads
+  # the practice-rounds artifacts of the runs that rounds/point-check-cases.json names and asks Haiku each case,
+  # through Claude Code on the owner's own Claude usage.
+  point-check:
+    name: Point check on earlier practice tries
+    if: ${{ inputs.point_check }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 70
+    environment: measure
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install the site and Claude Code
+        run: |
+          (cd site && npm ci --no-audit --no-fund)
+          npm install -g -s "@anthropic-ai/claude-code@$(jq -r .claude_code measure/pins.json)"
+      - name: Fetch the practice tries
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for run in $(jq -r '.runs[]' site/rounds/point-check-cases.json); do
+            gh run download "$run" --repo "$GITHUB_REPOSITORY" --name practice-rounds --dir "practice-runs/$run"
+          done
+      - name: Ask the point check each case
+        working-directory: site
+        # On the owner's own Claude usage, through Claude Code, as the practice rounds' bridge asks it
+        # (the owner, Dec 21, 2026: "we should be testing with my personal usage").
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          POINT_CHECK_RUNS: ${{ github.workspace }}/practice-runs
+        run: |
+          if [ -z "$CLAUDE_CODE_OAUTH_TOKEN" ]; then
+            echo "Point check not run: the measure environment needs CLAUDE_CODE_OAUTH_TOKEN." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          npx vitest run test/point-check-live.test.ts
+
+  # The testers train whether the training round passes or fails: they are a separate matter.
   testers:
-    name: Tester rounds
-    needs: round
-    if: ${{ !cancelled() && needs.round.outputs.run == 'true' && inputs.testers }}
+    name: Tester (${{ matrix.file }})
+    needs: decide
+    if: ${{ needs.decide.outputs.run == 'true' && needs.decide.outputs.testers != '[]' }}
+    strategy:
+      fail-fast: false
+      # Nothing in them stops a release, so they take only two of the places beside the graded rounds.
+      max-parallel: 2
+      matrix:
+        file: ${{ fromJSON(needs.decide.outputs.testers) }}
     continue-on-error: true
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 60
     environment: measure
     steps:
       - uses: actions/checkout@v4
@@ -262,37 +401,64 @@ jobs:
           (cd site && npm ci --no-audit --no-fund)
           (cd site/rounds && npm ci --no-audit --no-fund && npx playwright install --with-deps chromium)
           npm install -g -s "@anthropic-ai/claude-code@$(jq -r .claude_code measure/pins.json)"
-      - name: Train as each tester
+      - name: Train as the tester
         # A step that runs out of time fails, which this job may do. A job that runs out of time
         # is cancelled instead, and that would show on the release.
-        timeout-minutes: 100
+        timeout-minutes: 45
         working-directory: site
         env:
-          SITE_TEST_ANTHROPIC_API_KEY: ${{ secrets.SITE_TEST_ANTHROPIC_API_KEY }}
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           CAP: ${{ inputs.cap || '1' }}
-          TESTERS: ${{ inputs.testers }}
+          FILE: ${{ matrix.file }}
         run: |
-          rounds="$(node rounds/pick-testers.mjs "$TESTERS")"
+          name="$(basename "$FILE" .md)"
           mkdir -p ../tester-rounds
-          shopt -s nullglob
+          # A round that fails its script checks exits 1; its session is kept all the same.
+          node rounds/run.mjs --round "$FILE" --cap "$CAP" --out "../tester-rounds/$name.json" > "../tester-rounds/$name.md" || true
+          cat "../tester-rounds/$name.md" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tester-part-${{ strategy.job-index }}
+          path: tester-rounds/
+          if-no-files-found: ignore
+          retention-days: 7
+
+  # Their sessions in one artifact, by the name the testers' judge looks for (measure/judge.py).
+  tester-results:
+    name: Tester rounds
+    needs: [decide, testers]
+    if: ${{ !cancelled() && needs.decide.outputs.run == 'true' && needs.decide.outputs.testers != '[]' }}
+    continue-on-error: true
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          pattern: tester-part-*
+          merge-multiple: true
+          path: tester-rounds
+      - name: Put the tester rounds together
+        env:
+          PICKS: ${{ needs.decide.outputs.testers }}
+        run: |
+          mkdir -p tester-rounds
           {
             echo "## Tester rounds"
             echo
             echo "Simulated trainees of kinds the tests do not have, each on a private copy of the site. Their sessions are read afterwards, and only what holds up is proposed to the author. Nothing here is graded, and none of it stops a release."
             echo
-          } > ../tester-rounds/summary.md
-          for file in $rounds; do
+          } > tester-rounds/summary.md
+          for file in $(jq -r '.[]' <<< "$PICKS"); do
             name="$(basename "$file" .md)"
-            # A round that fails its script checks exits 1; the next tester still trains.
-            node rounds/run.mjs --round "$file" --cap "$CAP" --out "../tester-rounds/$name.json" > "../tester-rounds/$name.md" || true
-            cat "../tester-rounds/$name.md" >> "$GITHUB_STEP_SUMMARY"
-            if [ -s "../tester-rounds/$name.json" ]; then
-              echo "- $(jq -r .summary "../tester-rounds/$name.json")" >> ../tester-rounds/summary.md
+            if [ -s "tester-rounds/$name.json" ]; then
+              echo "- $(jq -r .summary "tester-rounds/$name.json")" >> tester-rounds/summary.md
             else
-              echo "- \`$name\`: the round did not run; see this run's log." >> ../tester-rounds/summary.md
+              echo "- \`$name\`: the round did not run; see this run's log." >> tester-rounds/summary.md
             fi
           done
+          cat tester-rounds/summary.md
       - uses: actions/upload-artifact@v4
         if: always()
         with:
