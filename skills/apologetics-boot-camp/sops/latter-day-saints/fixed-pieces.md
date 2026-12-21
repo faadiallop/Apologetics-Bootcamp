@@ -8,7 +8,7 @@ Source: skill stamp 2a2b8002
 
 First, the method. We ask questions instead of making speeches, so their own Bible does the work. Christ silenced his opponents with questions, and Greg Koukl's book Tactics trains this skill.
 
-Next, the argument. Jesus promised that the gates of Hades would not prevail against his church, and that he would be with his people always, to the end of the age. Yet the Latter-day Saint church stands on the claim that his church was wholly lost after the apostles died. So either Jesus broke his promise, or nothing needed restoring.
+Next, the argument. Jesus promised that his church would never be overcome and that he would be with it to the end of the age, yet the Latter-day Saint church stands on the claim that his church was wholly lost; so either Jesus broke his promise, or nothing needed restoring.
 
 Why this way? Everything they teach rests on the restoration through Joseph Smith, and the restoration rests on the claim that Christ's church died. This way tests that one claim against Jesus' own words, in the Bible they already accept, on the very subject the missionaries raise in their first lesson. And it ends in the good news that Christ never let his gospel be lost.
 
@@ -20,7 +20,7 @@ Would you like to begin with some background on who the Latter-day Saints are?
 
 First, the method. We ask questions instead of making speeches, so their own Bible does the work. Christ silenced his opponents with questions, and Greg Koukl's book Tactics trains this skill.
 
-Next, the argument. Jesus promised that the gates of Hades would not prevail against his church, and that he would be with his people always, to the end of the age. Yet the Latter-day Saint church stands on the claim that his church was wholly lost after the apostles died. So either Jesus broke his promise, or nothing needed restoring.
+Next, the argument. Jesus promised that his church would never be overcome and that he would be with it to the end of the age, yet the Latter-day Saint church stands on the claim that his church was wholly lost; so either Jesus broke his promise, or nothing needed restoring.
 
 Why this way? It goes beneath every other subject, because everything they teach rests on that claim. It stays with Jesus' own words, in their own Bible, and ends in the gospel he kept.
 

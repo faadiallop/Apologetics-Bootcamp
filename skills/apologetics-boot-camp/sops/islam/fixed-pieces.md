@@ -8,7 +8,7 @@ Source: skill stamp 8afceae0
 
 First, the method. We ask questions instead of making speeches, so the Muslim's own book does the work. Christ silenced his opponents with questions, and Greg Koukl's book Tactics trains this skill.
 
-Next, the argument. It is called the Islamic Dilemma. The Qur'an says the Torah and the Gospel that Jews and Christians held came from God. Yet it denies what those books teach. So either the Qur'an contradicts itself, or a Muslim must deny what it says.
+Next, the argument. It is called the Islamic Dilemma. The Qur'an says the Torah and Gospel in Christian and Jewish hands came from God and bound them, yet it denies what those books teach; so either the Qur'an contradicts itself, or a Muslim must deny what the Qur'an says.
 
 Why this way? Talks with Muslims often stall on side questions, like whether the Bible is reliable. This way uses only the Qur'an, which every Muslim accepts. You set two of his own beliefs side by side: the Qur'an confirms the Gospel, and Jesus was not crucified. So you have nothing of your own to defend.
 
@@ -20,7 +20,7 @@ Would you like to begin with some background on who Muslims are?
 
 First, the method. We ask questions instead of making speeches, so the Muslim's own book does the work. Christ silenced his opponents with questions, and Greg Koukl's book Tactics trains this skill.
 
-Next, the argument. It is called the Islamic Dilemma. The Qur'an says the Torah and the Gospel that Jews and Christians held came from God. Yet it denies what those books teach. So either the Qur'an contradicts itself, or a Muslim must deny what it says.
+Next, the argument. It is called the Islamic Dilemma. The Qur'an says the Torah and Gospel in Christian and Jewish hands came from God and bound them, yet it denies what those books teach; so either the Qur'an contradicts itself, or a Muslim must deny what the Qur'an says.
 
 Why this way? It uses only the Qur'an, which every Muslim accepts, so you have nothing of your own to defend.
 

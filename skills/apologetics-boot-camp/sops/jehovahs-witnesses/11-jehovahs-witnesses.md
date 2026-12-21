@@ -12,7 +12,7 @@ Christ says that without eating his flesh and drinking his blood "you have no li
 
 ## Short version
 
-**The argument in one sentence.** Jesus says no one has life without eating his flesh and drinking his blood, and he told all his disciples to eat and drink; yet the Watchtower tells almost every Witness not to, so it keeps millions from what Christ says they need for life.
+**The argument in one sentence.** Jesus says no one has life without eating his flesh and drinking his blood, and he told all his disciples to eat and drink; yet the Watchtower tells almost every Jehovah's Witness not to, so it keeps millions from what Christ says they need for life.
 
 **Before you go: pray.** Pray for the Witnesses by name, that God would open their eyes and grant repentance, and for clear and bold words for yourself (Eph. 6:18–20; 2 Tim. 2:25–26; Col. 4:3–4).
 

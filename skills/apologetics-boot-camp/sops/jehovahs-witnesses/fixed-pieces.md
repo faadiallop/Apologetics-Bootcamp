@@ -8,7 +8,7 @@ Source: skill stamp 8afceae0
 
 First, the method. We ask questions instead of making speeches, so their own Bible does the work. Christ silenced his opponents with questions, and Greg Koukl's book Tactics trains this skill.
 
-Next, the argument. Jesus says no one has life unless they eat his flesh and drink his blood. He told all his disciples to eat and drink. Yet the Watchtower tells almost every Jehovah's Witness not to. So it keeps millions from what Christ says they need for life.
+Next, the argument. Jesus says no one has life without eating his flesh and drinking his blood, and he told all his disciples to eat and drink; yet the Watchtower tells almost every Jehovah's Witness not to, so it keeps millions from what Christ says they need for life.
 
 Why this way? Debates like the Trinity often end in a standoff over translation. This way stays with Jesus' own words, in their own New World Translation, about something they have all seen: the yearly Memorial, where nearly everyone passes the bread and wine on. And it ends in Christ's invitation to come and eat.
 
@@ -20,7 +20,7 @@ Would you like to begin with some background on who Jehovah's Witnesses are?
 
 First, the method. We ask questions instead of making speeches, so their own Bible does the work. Christ silenced his opponents with questions, and Greg Koukl's book Tactics trains this skill.
 
-Next, the argument. Jesus says no one has life unless they eat his flesh and drink his blood. He told all his disciples to eat and drink. Yet the Watchtower tells almost every Jehovah's Witness not to. So it keeps millions from what Christ says they need for life.
+Next, the argument. Jesus says no one has life without eating his flesh and drinking his blood, and he told all his disciples to eat and drink; yet the Watchtower tells almost every Jehovah's Witness not to, so it keeps millions from what Christ says they need for life.
 
 Why this way? It avoids the standoff over translation. It stays with Jesus' own words, in their own Bible, and ends in his invitation to come and eat.
 

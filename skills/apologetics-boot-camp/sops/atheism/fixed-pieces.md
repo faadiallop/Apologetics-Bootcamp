@@ -8,7 +8,7 @@ Source: skill stamp 8afceae0
 
 First, the method. We ask questions instead of making speeches, so what the atheist already uses does the work. Christ silenced his opponents with questions, and Greg Koukl's book Tactics trains this skill.
 
-Next, the argument. It is called Borrowed Ground. To argue against God, the atheist has to use things only God provides: logic that holds everywhere, a mind he can trust, a nature that stays orderly, and right and wrong that truly bind. So he stands on God's ground to deny him.
+Next, the argument. It is called Borrowed Ground. To argue against God, the atheist must stand on things only God provides: logic that holds everywhere, a mind that can be trusted, a nature that stays orderly, and right and wrong that truly bind; so he is standing on God's ground to deny him.
 
 Why this way? Arguments from evidence often stall, because he judges evidence by a standard that has already ruled God out. So we ask nothing new of him. We ask about four things he uses every time he argues, and show that his view can't account for them. That is how Scripture describes him: he knows God and pushes that knowledge away.
 
@@ -20,7 +20,7 @@ Would you like to begin with some background on who atheists are?
 
 First, the method. We ask questions instead of making speeches, so what the atheist already uses does the work. Christ silenced his opponents with questions, and Greg Koukl's book Tactics trains this skill.
 
-Next, the argument. It is called Borrowed Ground. To argue against God, the atheist has to use things only God provides: logic that holds everywhere, a mind he can trust, a nature that stays orderly, and right and wrong that truly bind. So he stands on God's ground to deny him.
+Next, the argument. It is called Borrowed Ground. To argue against God, the atheist must stand on things only God provides: logic that holds everywhere, a mind that can be trusted, a nature that stays orderly, and right and wrong that truly bind; so he is standing on God's ground to deny him.
 
 Why this way? Arguments from evidence often stall, because he judges evidence by a standard that has already ruled God out. So we ask about four things he already uses. Scripture says he knows God and pushes that knowledge away.
 
