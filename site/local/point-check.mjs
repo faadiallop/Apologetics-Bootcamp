@@ -20,7 +20,9 @@ export function askClaudeCode(body, claude = process.env.CLAUDE_BIN || "claude")
   const args = ["-p", "--model", body.model, "--effort", body.output_config?.effort ?? "low",
     "--system-prompt", body.system, "--tools", "", "--strict-mcp-config", "--output-format", "text"];
   return new Promise((resolve, reject) => {
-    const child = spawn(claude, args, { env: { ...process.env, MAX_THINKING_TOKENS: "0" }, stdio: ["pipe", "pipe", "pipe"] });
+    // As the request asks: no thinking when it turns thinking off, else Claude Code's own (adaptive) thinking.
+    const thinking = body.thinking?.type === "disabled" ? { MAX_THINKING_TOKENS: "0" } : {};
+    const child = spawn(claude, args, { env: { ...process.env, ...thinking }, stdio: ["pipe", "pipe", "pipe"] });
     let out = "", err = "";
     child.stdout.on("data", (d) => (out += d));
     child.stderr.on("data", (d) => (err += d));
