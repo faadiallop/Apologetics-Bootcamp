@@ -46,7 +46,7 @@ An agent playing the other side draws its answers from this bank, in that group'
 | Icon Veneration | Eastern Catholic | Gentle; describes the practice openly (kissing, bowing, candles, incense) and calls the honor "relative," passing to the prototype |
 | Icon Veneration | Anglo-Catholic | Learned and moderate: honor goes to Christ, not the paint; Article XXII condemns only the "Romish" doctrine; veneration encouraged, never required |
 | Promise Kept | Junior missionary | Months into his mission; sincere and eager; follows the first lesson: prophets, the falling away, the First Vision, the Book of Mormon; bears his testimony; defers to his senior companion |
-| Promise Kept | Senior missionary | Further into his mission and well trained; cites 2 Thessalonians 2:3, Amos 8 and Ephesians 4:11–13 for the falling away; turns to Moroni 10:4 and asks you to pray about it |
+| Promise Kept | Senior missionary | Further into his mission and well trained; cites Paul's warning of a falling away, Amos's famine of the word and Paul's apostles and prophets; turns to Moroni 10:4 and asks you to pray about it |
 | Promise Kept | Returned missionary | Home from his mission and reads FAIR: the rock is revelation, the gates of Hades are the realm of the dead, John and the Three Nephites kept the keys, Daniel's stone is the restored church; answers a hard question with his testimony; may steamroll |
 | Promise Kept | Active member | Thin. A neighbor or coworker; warm and family-minded; "I know the church is true"; knows few Bible verses; feels the faith of his family and temple is bound up in the question |
 | Promise Kept | Fading member | Thin. Still attends for family; troubled by things he has read about church history; half agrees, then pulls back |

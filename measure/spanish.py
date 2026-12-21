@@ -34,7 +34,7 @@ CODES = ("GEN EXO LEV NUM DEU JOS JDG RUT 1SA 2SA 1KI 2KI 1CH 2CH EZR NEH EST JO
          "MRK LUK JHN ACT ROM 1CO 2CO GAL EPH PHP COL 1TH 2TH 1TI 2TI TIT PHM HEB JAS 1PE "
          "2PE 1JN 2JN 3JN JUD REV").split()
 
-GROUPS = ["islam", "jehovahs-witnesses", "jewish-people", "atheism", "icon-veneration", "latter-day-saints"]
+GROUPS = ["islam", "jehovahs-witnesses", "jewish-people", "atheism", "icon-veneration"]
 SHARED = ["SKILL.md", "sops/00-overview-and-template.md",
           "sops/01-methodology-questioning-them-to-death.md",
           "sops/20-response-bank.md", "sops/21-training-plans.md"]
