@@ -1,6 +1,6 @@
 # Response Bank
 
-Common responses each SOP meets, gathered online, for agents to use in role-play. Last gathered Nov 27, 2026 (members of other kinds, ordinary conversations at the door and on the street, and answers to the gospel, all from written sources); Nov 26, 2026 (debate transcripts for all four groups; Icon Veneration, with YouTube arguments); Nov 25, 2026 (Borrowed Ground debates); Nov 23, 2026 (Borrowed Ground); Nov 22, 2026 (the rest).
+Common responses each SOP meets, gathered online, for agents to use in role-play. Last gathered Dec 21, 2026 (Promise Kept, from written sources); Nov 27, 2026 (members of other kinds, ordinary conversations at the door and on the street, and answers to the gospel, all from written sources); Nov 26, 2026 (debate transcripts for all four groups; Icon Veneration, with YouTube arguments); Nov 25, 2026 (Borrowed Ground debates); Nov 23, 2026 (Borrowed Ground); Nov 22, 2026 (the rest).
 
 ## How agents use this bank
 
@@ -45,6 +45,12 @@ An agent playing the other side draws its answers from this bank, in that group'
 | Icon Veneration | Oriental Orthodox | Coptic or Ethiopian; warm and plain: honors, doesn't worship; icons anointed with myron, so kissing one is a blessing; statues forbidden |
 | Icon Veneration | Eastern Catholic | Gentle; describes the practice openly (kissing, bowing, candles, incense) and calls the honor "relative," passing to the prototype |
 | Icon Veneration | Anglo-Catholic | Learned and moderate: honor goes to Christ, not the paint; Article XXII condemns only the "Romish" doctrine; veneration encouraged, never required |
+| Promise Kept | Junior missionary | Months into his mission; sincere and eager; follows the first lesson: prophets, the falling away, the First Vision, the Book of Mormon; bears his testimony; defers to his senior companion |
+| Promise Kept | Senior missionary | Further into his mission and well trained; cites 2 Thessalonians 2:3, Amos 8 and Ephesians 4:11–13 for the falling away; turns to Moroni 10:4 and asks you to pray about it |
+| Promise Kept | Returned missionary | Home from his mission and reads FAIR: the rock is revelation, the gates of Hades are the realm of the dead, John and the Three Nephites kept the keys, Daniel's stone is the restored church; answers a hard question with his testimony; may steamroll |
+| Promise Kept | Active member | Thin. A neighbor or coworker; warm and family-minded; "I know the church is true"; knows few Bible verses; feels the faith of his family and temple is bound up in the question |
+| Promise Kept | Fading member | Thin. Still attends for family; troubled by things he has read about church history; half agrees, then pulls back |
+| Promise Kept | Ex-member, done with religion | Thin. Left the church and now distrusts all churches; takes Christianity for more of the same; open about what leaving cost him |
 
 **Rules for the role-player**
 

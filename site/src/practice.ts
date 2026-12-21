@@ -33,6 +33,11 @@ export const PRACTICE_TOPICS: Record<GroupId, Topic[]> = {
     { id: "councils", name: "What the councils command", rows: [11, 15, 29, 30, 39, 40] },
     { id: "exodus-20", name: "Exodus 20 and images", rows: [4, 5, 6, 9, 12, 13, 16, 18, 21, 22, 28, 33] },
   ],
+  "latter-day-saints": [
+    { id: "church-lost", name: "Was Christ's church lost?", rows: [1, 2, 3, 4, 5, 6, 9, 11, 14, 20] },
+    { id: "restoring", name: "Did the church need restoring?", rows: [7, 8, 10, 12, 17] },
+    { id: "many-churches", name: "So many churches", rows: [13, 15, 16] },
+  ],
 };
 
 function memberRows(bank: string): Set<number> {
@@ -55,6 +60,7 @@ const SOP_NAMES: Record<GroupId, string> = {
   "jewish-people": "Suffering Servant",
   atheism: "Borrowed Ground",
   "icon-veneration": "Icon Veneration",
+  "latter-day-saints": "Promise Kept",
 };
 
 export function personas(group: GroupId): string[] {

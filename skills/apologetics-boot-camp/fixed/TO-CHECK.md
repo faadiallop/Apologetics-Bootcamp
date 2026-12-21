@@ -88,3 +88,9 @@ Three kinds of point recur in every group:
     - `bridge-1` quotes Acts 8:35 from the method material.
     - Greek words keep the SOP's macrons (proskynēseis, latreusēs, eidōlon), which a voice reader may stumble on.
 7. The answers use only the SOP's table. Not taught as pieces: the mezuzah, "a picture of God in your head," the Oriental Orthodox, Eastern Catholic and Anglo-Catholic lines, and the answers to the gospel in bank rows 42 to 46.
+
+## Latter-day Saints (`latter-day-saints.md`)
+
+1. **A first draft, thinner than the others.** It holds the two openings and a few pieces of background, argument, one tactic, the gospel and the bridge. The rest (foundation, know-them, the other tactics and their answers) is still for the coach to compose, until the pieces are written and approved.
+2. The opening calls the group "Latter-day Saints" and the church "the Latter-day Saint church," not "Mormons," which their church asks others not to use.
+3. `argument-2` quotes their missionary manual, *Preach My Gospel* (2023), lesson 1, word for word.

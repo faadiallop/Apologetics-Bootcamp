@@ -40,6 +40,7 @@ GROUPS = {
     "jewish-people": (r"\bJewish\b|\brabbi|\bTalmud|Isaiah 53", "Jewish people", "12"),
     "atheism": (r"\batheis", "Atheists", "13"),
     "icon-veneration": (r"\bicons?\b|\bvenerat", "Icon veneration", "14"),
+    "latter-day-saints": (r"Latter-day Saint|\bLDS\b|\bMormon", "Latter-day Saints", "15"),
 }
 SHARED = {SOPS + "00-overview-and-template.md", SOPS + "01-methodology-questioning-them-to-death.md",
           SOPS + "20-response-bank.md", SOPS + "21-training-plans.md"}

@@ -55,7 +55,7 @@ Every SOP opens with a header and a short version. The long version then runs th
 
 ## Index of groups
 
-Five SOPs are drafted so far. Further groups are added as new tabs in this same form.
+Six SOPs are drafted so far. Further groups are added as new tabs in this same form.
 
 | SOP name | Group | Core argument | Main source | Status | Tab |
 | --- | --- | --- | --- | --- | --- |
@@ -64,5 +64,6 @@ Five SOPs are drafted so far. Further groups are added as new tabs in this same 
 | The Suffering Servant | Jewish people | Isaiah's innocent servant dies for Israel's sins, so he is not Israel; Yeshua fits | Isaiah 52:13–53:12; Jews for Jesus; ONE FOR ISRAEL | Draft | Jewish people |
 | Borrowed Ground | Atheists | To argue against God he must use logic, reason, the order of nature and morality, which only God accounts for | Greg L. Bahnsen, *Always Ready* (1996); Bahnsen–Stein debate (1985) | Draft | Atheists |
 | Icon Veneration | Eastern Orthodox Christians and Roman Catholics | The commandment forbids the very bow their councils give images; calling it veneration, not worship, does not change the act | Joshua Schooping, *Disillusioned* (2022); Martin Chemnitz, *Examination of the Council of Trent*, Part IV | Draft | Icon Veneration |
+| The Promise Kept | Latter-day Saints | Jesus promised his church would never be overcome, yet their church rests on the claim that it was wholly lost; so either his promise failed or nothing needed restoring | Robert M. Bowman Jr., "The Great Apostasy: Did the Church Disappear?" (IRR, 2012); Christian Research Institute (2009) | Draft | Latter-day Saints |
 
 For agents: each SOP also has a section in Response Bank (role-play), which records the responses found online, and in Training Plans (role-play), which takes a trainee through the argument and Koukl's tactics stage by stage.
