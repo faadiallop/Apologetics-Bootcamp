@@ -53,3 +53,18 @@ describe("C40: practice marks its conversation with its own start and end marks"
     ]);
   });
 });
+
+// Practice rounds of Dec 21, 2026 (run 50825807024): in two of seven, the coach spoke the instruction's own
+// word as a label, "Hint: ...". The time-out now names the words that open it, the training's own
+// "Time out. Coach here.", and how long the hint runs.
+describe("the practice time-out opens with spoken words, not a label", () => {
+  const step = practiceInstructions.split("\n").find((l) => l.startsWith("5. **Time out.**")) ?? "";
+
+  it("names the opening words the coach says, as the training does", () => {
+    expect(step).toContain('say "Time out. Coach here."');
+  });
+
+  it("gives the hint a measured length, in spoken sentences", () => {
+    expect(step).toContain("one or two spoken sentences");
+  });
+});
