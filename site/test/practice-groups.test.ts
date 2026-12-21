@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
+import { GROUP_IDS } from "../src/card";
 import { json, openPage, type OpenedPage, type SiteRequest } from "./page-harness";
 
 // The practice page that can grow (version A of the practice page mock-ups): on a phone each group opens a page
@@ -76,7 +77,8 @@ describe("C2: on Practice, the groups are one list, each row its name and topic 
 
   it("shows no Find a group box while there are fewer than eight groups", async () => {
     await open({ side: "practice", width: 390 });
-    expect(rows()).toHaveLength(6);
+    expect(rows()).toHaveLength(GROUP_IDS.length);
+    expect(GROUP_IDS.length).toBeLessThan(8);
     expect(shown(q("#find"))).toBe(false);
   });
 });

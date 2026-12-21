@@ -57,7 +57,7 @@ FACTS = re.compile(r"\bFacts\b")
 
 
 def group_plans():
-    """{group: path} for the five group plans."""
+    """{group: path} for each group's plan."""
     out = {}
     for path in sorted(glob.glob(os.path.join(SOPS, "21-training-plans-*.md"))):
         out[GROUP_PLAN.search(os.path.basename(path)).group(1)] = path
@@ -95,7 +95,8 @@ class ExpertsAndFactsStage(unittest.TestCase):
         """#323, C1: stage "10. Experts and facts" follows "9. Find the flaw", names only the kinds the
         group's material uses, with a "Pass when" line of its own; Find the flaw names neither kind."""
         plans = group_plans()
-        self.assertEqual(len(plans), 6, "the six group plans")
+        sops = {re.match(r"1\d-(.+)\.md$", f).group(1) for f in os.listdir(SOPS) if re.match(r"1\d-.+\.md$", f)}
+        self.assertEqual(set(plans), sops, "a plan for every group's SOP")
         for group, path in plans.items():
             with self.subTest(group=group):
                 rows = stage_rows(path)
