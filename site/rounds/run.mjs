@@ -159,7 +159,7 @@ async function run() {
   if (round.practiceTopic) {
     log(`Practice on ${round.group}: ${round.practiceTopic}`);
     await page.locator(`#groups [data-group="${round.group}"]`).click();
-    await page.locator(`#groups input[name="topic"][value="${round.practiceTopic}"]`).check();
+    await page.locator(`#choose:not(.gone) input[name="topic"][value="${round.practiceTopic}"]`).check();
     await page.locator("#start-practice").click();
   } else {
     log(`Training on ${round.group}`);
@@ -183,8 +183,8 @@ async function run() {
     await page.locator("#end").click().catch(() => {});
   }
   if (!round.practiceTopic)
-    await page.locator("#choose:not(.gone), #page h1:text-matches('^(A pass|Not a pass yet)$')").first().waitFor({ timeout: 20_000 }).catch(() => {});
-  const roundShown = await page.locator("#page h1").filter({ hasText: /^(A pass|Not a pass yet)$/ }).isVisible().catch(() => false);
+    await page.locator("#choose:not(.gone), #page h1:text-matches('^(A pass|Not a pass yet)$'), #pane h2:text-matches('^(A pass|Not a pass yet)$')").first().waitFor({ timeout: 20_000 }).catch(() => {});
+  const roundShown = await page.locator("#page h1, #pane h2").filter({ hasText: /^(A pass|Not a pass yet)$/ }).first().isVisible().catch(() => false);
   const endedTitle = roundShown ? "the round's scores" : ((await page.locator("#why-title").textContent().catch(() => "")) ?? "");
 
   check("Every turn was answered", !failedTurn && turns.length > 0 && turns.every((t) => t.status === 200 && t.reply.trim()),
