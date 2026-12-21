@@ -119,7 +119,7 @@ for (const [name, width, height] of [["a phone", 390, 780], ["a short phone", 39
   const desk = width >= 1024;
   const bars = desk ? await page.evaluate(() => [...document.querySelectorAll("#groups [data-group]")].filter((r) => /Stage \d of 5/.test(r.innerText)).map((r) => r.querySelectorAll(".stages i").length)) : [];
   const pane = desk ? await text(page, "#pane") : "";
-  const ok = before.join() === "signin-view" && after.join() === "choose" && groups === 5 && (desk
+  const ok = before.join() === "signin-view" && after.join() === "choose" && groups === 6 && (desk
     ? /Stage 3 of 5 · The method/.test(jw) && /Stage 1 of 5 · Foundation/.test(islam) && bars.join() === "5,5"
       && /Next session/.test(pane) && /rescues drill again/.test(pane) && /Continue training/.test(pane)
     : /Active/.test(jw) && /The method · working on the rescues/.test(jw)
@@ -373,7 +373,7 @@ const apart = (b, width, height) => b.left >= 16 && b.top >= 16 && width - b.rig
   const sizes = (sel) => page.evaluate((s) => [...document.querySelectorAll(s)].map((el) => ({ height: el.getBoundingClientRect().height, radius: parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0 })), sel);
   const items = await sizes("#side button"), rows = await sizes("#groups [data-group]");
   await shot(page, "home-desk-wide");
-  check(apart(menu, 1280, 800) && items.length === 2 && items.every((i) => i.height >= 44 && i.radius >= i.height / 2) && rows.length === 5 && rows.every((r) => r.height >= 44)
+  check(apart(menu, 1280, 800) && items.length === 2 && items.every((i) => i.height >= 44 && i.radius >= i.height / 2) && rows.length === 6 && rows.every((r) => r.height >= 44)
     && menu.right <= list.left && list.right <= pane.left,
     "C4: at 1280 by 800, home's side menu stands apart from the edges, rounded; its items are pills; every item and row is at least 44 pixels high; menu, list and pane sit side by side",
     { menu, list, pane, items, rows });
