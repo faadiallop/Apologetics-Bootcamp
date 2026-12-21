@@ -1,4 +1,4 @@
-type Request = { model: string; system: string; output_config?: { effort?: string }; messages: { role: string; content: string }[] };
+type Request = { model: string; system: string; output_config?: { effort?: string }; thinking?: { type: string }; messages: { role: string; content: string }[] };
 export const POINT_SLOT: string;
 export const CHECK_KEY: string;
 export function askClaudeCode(body: Request, claude?: string): Promise<string>;

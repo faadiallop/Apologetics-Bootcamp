@@ -28,28 +28,54 @@ function history(file: string): ChatMessage[] {
 
 const said = (answer: boolean | null) => (answer === null ? "none" : answer ? "yes" : "no");
 
+// The first try on the owner's usage (run 50895521414) got 5 of 13, saying yes to nearly every point. The owner
+// asked for the lowest effort with no thinking, raised only if Haiku errs; so the settings are tried side by side,
+// the shipped one first, and the lines the check read are shown for every case it got wrong.
+const SETTINGS: { name: string; effort: string; thinking: boolean }[] = [
+  { name: "low, no thinking (shipped)", effort: "low", thinking: false },
+  { name: "medium, thinking", effort: "medium", thinking: true },
+  { name: "high, thinking", effort: "high", thinking: true },
+];
+
 describe.skipIf(!RUNS || !(KEY || SIGNED_IN))("the point check on today's practice tries", () => {
   it("answers every case as the grader read it", async () => {
     const errors = new Set<string>();
-    const check = (point: string, lines: string[]) =>
-      checkPoint(pointCheckRequest(POINT_SLOT, lines), point, { key: KEY, onError: (why) => errors.add(why) });
-    const rows: string[] = [];
-    let wrong = 0;
-    for (const c of cases) {
+    const lines = new Map(cases.map((c) => {
       const file = join(RUNS, String(c.run), `${c.group}.json`);
-      const answer = existsSync(file) ? await check(c.point, traineeLines(history(file))) : null;
-      const right = answer === c.answered;
-      if (!right) wrong++;
-      rows.push(`| ${c.run} | ${c.group} | ${c.point} | ${said(c.answered)} | ${existsSync(file) ? said(answer) : "no transcript"} ${right ? "✅" : "❌"} |`);
+      return [c, existsSync(file) ? traineeLines(history(file)) : null] as const;
+    }));
+    const answers = new Map<string, (boolean | null)[]>();
+    const right: number[] = [];
+    for (const s of SETTINGS) {
+      let n = 0;
+      for (const c of cases) {
+        const saw = lines.get(c);
+        const request = { ...pointCheckRequest(POINT_SLOT, saw ?? []), output_config: { effort: s.effort } } as Record<string, unknown>;
+        if (s.thinking) delete request.thinking;
+        const answer = saw ? await checkPoint(request, c.point, { key: KEY, onError: (why) => errors.add(why) }) : null;
+        if (answer === c.answered) n++;
+        answers.set(c.point, [...(answers.get(c.point) ?? []), answer]);
+      }
+      right.push(n);
     }
+    const mark = (c: (typeof cases)[number], a: boolean | null) => `${said(a)} ${a === c.answered ? "✅" : "❌"}`;
+    const missed = cases.filter((c) => answers.get(c.point)![0] !== c.answered && lines.get(c));
     const table = [
       "## The point check on today's practice tries", "",
-      `${cases.length - wrong} of ${cases.length} right, asked ${KEY ? "of the API" : "of Claude Code, on the owner's own usage"}.`, "",
-      "| Run | Group | The member's point | Answered (grader) | Haiku |", "| --- | --- | --- | --- | --- |", ...rows, "",
+      `Asked ${KEY ? "of the API" : "of Claude Code, on the owner's own usage"}. Right, of ${cases.length}: ` +
+        SETTINGS.map((s, i) => `${s.name} ${right[i]}`).join("; ") + ".", "",
+      `| Group | The member's point | Answered (grader) | ${SETTINGS.map((s) => s.name).join(" | ")} |`,
+      `| --- | --- | --- | ${SETTINGS.map(() => "---").join(" | ")} |`,
+      ...cases.map((c) => `| ${c.group} (${c.run}) | ${c.point} | ${said(c.answered)} | ${answers.get(c.point)!.map((a) => mark(c, a)).join(" | ")} |`),
+      "",
       ...(errors.size ? ["The check failed with:", "", ...[...errors].map((e) => `- ${e}`), ""] : []),
+      ...missed.flatMap((c) => [
+        `<details><summary>What the check read for: ${c.group} (${c.run}), ${c.point}</summary>`, "",
+        ...lines.get(c)!.map((l, i) => `${i + 1}. ${l.replace(/\n/g, " ")}`), "", "</details>", "",
+      ]),
     ].join("\n");
     console.log(table);
     if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, table + "\n");
-    expect(wrong).toBe(0);
-  }, 120000);
+    expect(right[0]).toBe(cases.length);
+  }, 1_500_000);
 });
