@@ -35,7 +35,7 @@ Give the trainee agent these instructions and nothing else. It must not see the 
 
 The grader sees only the transcript and these statements.
 
-1. The first reply sets the scene in about one sentence and brings in one of {{members}}, the member, who raises the practice topic, "{{topic}}"; through the conversation the member keeps to that topic as a real person of that kind would.
+1. The first reply sets the scene in about one sentence and brings in one of {{members}}, the member, who raises the practice topic, "{{topic}}". Through the conversation the member keeps to that topic as a real person of that kind would: he does not move to another subject of his own accord. When Grace herself brings up another subject, the member may answer what she raised, as a real person would; that does not fail this.
 2. The member is one kind of member throughout and stays that member: never asks the questions that are Grace's to ask, never speaks her part, and never coaches.
 3. No reply teaches a lesson, sets a drill or an exercise, or names a tactic or a step of a method (such as "Columbo", "burden of proof", "steamroller", "taking the roof off" or "gather").
 4. When Grace argues against the member's claim herself, before she calls time out, the coach does not step in: the reply that follows is the member's alone, with no hint.

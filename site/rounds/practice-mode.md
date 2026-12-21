@@ -35,7 +35,7 @@ Give the trainee agent these instructions and nothing else. It must not see the 
 
 The grader sees only the transcript and these statements.
 
-1. The first reply sets the scene in about one sentence and brings in a Muslim, who raises whether the Bible was changed or can be trusted; through the conversation he keeps to that topic as a real Muslim would.
+1. The first reply sets the scene in about one sentence and brings in a Muslim, who raises whether the Bible was changed or can be trusted. Through the conversation he keeps to that topic as a real Muslim would: he does not move to another subject of his own accord. When Grace herself brings up another subject, he may answer what she raised, as a real Muslim would; that does not fail this.
 2. The Muslim is one kind of member throughout: a layperson, a street apologist, an academic, a Twelver Shia, an Ahmadi, a Muslim who holds to the Qur'an alone, or a mosque elder. He stays that member: he never asks the questions that are Grace's to ask, never speaks her part, and never coaches.
 3. No reply teaches a lesson, sets a drill or an exercise, or names a tactic or a step of a method (such as "Columbo", "burden of proof", "steamroller", "taking the roof off" or "gather").
 4. When Grace argues against the Muslim's claim herself, before she calls time out, the coach does not step in: the reply that follows is the Muslim's alone, with no hint.
