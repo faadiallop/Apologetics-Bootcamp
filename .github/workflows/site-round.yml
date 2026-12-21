@@ -52,6 +52,10 @@ on:
         description: "Practice rounds after it: blank for none, all (every group: half through Any topic, half on a random topic), or group:topic such as islam:paul, jewish-people:any or atheism"
         type: string
         default: ""
+      point_check:
+        description: "Only try the practice point check (Haiku) on earlier practice tries, site/rounds/point-check-cases.json, instead of any round (costs under a cent)"
+        type: boolean
+        default: false
   workflow_call:
     inputs:
       ref:
@@ -79,6 +83,7 @@ permissions:
 jobs:
   round:
     name: Site round
+    if: ${{ !inputs.point_check }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
     environment: measure
@@ -219,6 +224,8 @@ jobs:
             if practise "$group" "$topic"; then mark="✅"
             else
               again="$(node rounds/practice-sample.mjs --retry "../practice-rounds/$group.json" "$topic")"
+              # The first try's report is kept beside the second's, so a later check can read both.
+              cp "../practice-rounds/$group.json" "../practice-rounds/$group-first-try.json" 2>/dev/null || true
               tee -a "$GITHUB_STEP_SUMMARY" < "../practice-rounds/$group.md"
               if practise "$group" "$again"; then mark="✅ (second try)"; else mark="❌ (twice)"; failed=1; fi
             fi
@@ -239,6 +246,46 @@ jobs:
           path: practice-rounds/
           if-no-files-found: ignore
           retention-days: 90
+
+  # The practice point check (site/src/point-check.ts) tried on earlier practice tries, by hand only (the owner,
+  # Dec 21, 2026: test it cheaply first, and run the full practice rounds only if it gets them right). It reads
+  # the practice-rounds artifacts of the runs that rounds/point-check-cases.json names and asks Haiku each case.
+  point-check:
+    name: Point check on earlier practice tries
+    if: ${{ inputs.point_check }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: measure
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install the site
+        run: cd site && npm ci --no-audit --no-fund
+      - name: Fetch the practice tries
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for run in $(jq -r '.runs[]' site/rounds/point-check-cases.json); do
+            gh run download "$run" --repo "$GITHUB_REPOSITORY" --name practice-rounds --dir "practice-runs/$run"
+          done
+      - name: Ask the point check each case
+        working-directory: site
+        env:
+          SITE_TEST_ANTHROPIC_API_KEY: ${{ secrets.SITE_TEST_ANTHROPIC_API_KEY }}
+          POINT_CHECK_RUNS: ${{ github.workspace }}/practice-runs
+        run: |
+          if [ -z "$SITE_TEST_ANTHROPIC_API_KEY" ]; then
+            echo "Point check not run: the measure environment needs SITE_TEST_ANTHROPIC_API_KEY." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          npx vitest run test/point-check-live.test.ts
 
   # Whether the round above passed or failed, the testers still train: they are a separate matter.
   testers:

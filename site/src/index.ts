@@ -1,5 +1,6 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { makeBridgeModels, makeModels } from "./anthropic";
+import { makePointCheck } from "./point-check";
 import { generateCode, hashCode, openCode, sealCode, same } from "./auth";
 import { GROUP_IDS, checkCard, dayIn, endsAPart, freshCard, lessonUnderWay, mergeCard, withCounts, zoneOf } from "./card";
 import type { GroupId } from "./card";
@@ -329,7 +330,7 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
   const mode = session.mode ?? "training";
   const models = onSubscription(env, request)
     ? makeBridgeModels(env.COACH_BRIDGE_URL || "http://127.0.0.1:8788", id, group, record, mode)
-    : makeModels(env.ANTHROPIC_API_KEY, group, record, mode);
+    : makeModels(env.ANTHROPIC_API_KEY, group, record, mode, mode === "practice" ? makePointCheck(env.ANTHROPIC_API_KEY, record) : undefined);
 
   const { readable, writable } = new TransformStream<Uint8Array, Uint8Array>();
   const writer = writable.getWriter();

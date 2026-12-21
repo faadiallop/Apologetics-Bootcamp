@@ -10,6 +10,8 @@ import { COACH_MODEL } from "./pricing";
 import type { Usage } from "./pricing";
 import type { ChatMessage } from "./round";
 import { toolMarkupFilter, withoutToolMarkup } from "./markup";
+import { POINT_SLOT, pointCheckRequest, traineeLines } from "./point-check";
+import type { PointCheck } from "./point-check";
 
 export type Record = (role: "coach", model: string, usage: Usage) => void;
 
@@ -101,6 +103,19 @@ export function practiceTools(groupId: GroupId): Anthropic.Tool[] {
       input_schema: { type: "object", properties: {}, required: [], additionalProperties: false },
     },
     {
+      name: "check_point",
+      description:
+        "Ask the website whether they replied to one point of the member's. Call it once, in the turn the conversation ends, before you say anything in that turn: " +
+        "give the member's strongest point in one sentence. It answers yes or no from their own lines, and you then coach by that answer.",
+      strict: true,
+      input_schema: {
+        type: "object",
+        properties: { point: { type: "string", description: "The member's strongest point, in one sentence." } },
+        required: ["point"],
+        additionalProperties: false,
+      },
+    },
+    {
       name: "end_practice",
       description:
         "Tell the website that the practice conversation is over, and what to show of your coaching. Call it once, in the turn you give the member's parting and the coaching, after you have said all of it. " +
@@ -143,11 +158,20 @@ export function coachRequest(groupId: string, mode: Mode = "training") {
 
 export function askAgain(stop: string | null, toolCalls: number, content: Anthropic.ContentBlock[]): boolean {
   if (stop !== "tool_use" || toolCalls === 0) return false;
+  // The coaching waits on the check's answer, so a check always gets its answer back.
+  const called = (name: string) => content.some((b) => b.type === "tool_use" && b.name === name);
+  if (called("check_point") && !called("end_practice")) return true;
   return !content.some((b) => b.type === "text" && b.text.trim() !== "");
 }
 
 export const unheard = (then: string) =>
   note(`he has heard nothing from you in this turn, because the tool was called before you spoke. ${then}`);
+
+export const CHECKED = {
+  yes: "Yes: they replied to it." + note("now coach the round, with the member's parting first if he has not yet left: say that they did answer this point, quote a few words of their reply, and give a fuller answer."),
+  no: "No: none of their lines replied to it." + note("now coach the round, with the member's parting first if he has not yet left: name it as the point they left unanswered."),
+  unknown: "The check could not be made." + note("now coach the round, with the member's parting first if he has not yet left, judging from their lines yourself whether they replied to this point."),
+};
 
 export interface CoachResponse {
   model: string;
@@ -160,7 +184,7 @@ export type CallCoach = (messages: Anthropic.MessageParam[], onText: (delta: str
 
 const offered = (request: ReturnType<typeof coachRequest>) => new Set(request.tools.map((t) => t.name));
 
-export function makeModels(apiKey: string, groupId: string, record: Record, mode: Mode = "training"): Models {
+export function makeModels(apiKey: string, groupId: string, record: Record, mode: Mode = "training", checkPoint?: PointCheck): Models {
   const client = new Anthropic({ apiKey });
   const request = coachRequest(groupId, mode);
   return coachWith(record, offered(request), async (messages, onText) => {
@@ -173,7 +197,7 @@ export function makeModels(apiKey: string, groupId: string, record: Record, mode
     });
     stream.on("text", onText);
     return stream.finalMessage();
-  });
+  }, checkPoint);
 }
 
 export const TOOL_REPLIES = {
@@ -187,14 +211,21 @@ export const TOOL_REPLIES = {
   end_practice: "Noted." + unheard("Give the member's parting and the coaching now, in full."),
 };
 
-export function makeBridgeModels(url: string, sessionId: string, groupId: string, record: Record, mode: Mode = "training"): Models {
+export function makeBridgeModels(url: string, sessionId: string, groupId: string, record: Record, mode: Mode = "training", checkPoint?: PointCheck): Models {
   const request = coachRequest(groupId, mode);
   const { system, model, tools } = request;
   return coachWith(record, offered(request), async (messages, onText) => {
     const res = await fetch(url.replace(/\/$/, "") + "/coach", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ session: sessionId, model, system: system.map((s) => s.text), tools, replies: TOOL_REPLIES, messages }),
+      body: JSON.stringify({
+        session: sessionId, model, system: system.map((s) => s.text), tools,
+        replies: { ...TOOL_REPLIES, check_point: CHECKED.unknown, check_point_yes: CHECKED.yes, check_point_no: CHECKED.no },
+        // The bridge answers the check itself, within the run: this request, with the point put in its place.
+        check: mode === "practice" ? pointCheckRequest(POINT_SLOT, traineeLines(messages.map((m) => ({
+          role: m.role === "user" ? "user" : "assistant", content: typeof m.content === "string" ? m.content : "" })))) : null,
+        messages,
+      }),
     }).catch((error: unknown) => {
       throw new Error(`The local coach bridge at ${url} could not be reached (${String(error)}). Start it with "npm run local".`);
     });
@@ -217,10 +248,10 @@ export function makeBridgeModels(url: string, sessionId: string, groupId: string
       }
     }
     throw new Error("The local coach bridge closed before the coach finished.");
-  });
+  }, checkPoint);
 }
 
-function coachWith(record: Record, tools: Set<string>, call: CallCoach): Models {
+function coachWith(record: Record, tools: Set<string>, call: CallCoach, checkPoint?: PointCheck): Models {
   return {
     async coach(history: ChatMessage[], say: Say = () => {}): Promise<CoachReply> {
       const messages: Anthropic.MessageParam[] = history.map((m) => ({ role: m.role, content: m.content }));
@@ -269,6 +300,12 @@ function coachWith(record: Record, tools: Set<string>, call: CallCoach): Models 
             reply.roundStarted = true;
             reply.roundEnded = undefined;
             content = TOOL_REPLIES.start_practice;
+          } else if (block.name === "check_point") {
+            const point = typeof (input as { point?: unknown }).point === "string" ? (input as { point: string }).point : "";
+            // A run that already reached its end answered the check within it (the local bridge does).
+            const ended = res.content.some((b) => b.type === "tool_use" && b.name === "end_practice");
+            const answer = ended || !point || !checkPoint ? null : await checkPoint(point, traineeLines(history));
+            content = ended ? "Noted." : answer === true ? CHECKED.yes : answer === false ? CHECKED.no : CHECKED.unknown;
           } else if (block.name === "end_practice") {
             reply.roundEnded = "practice";
             reply.roundStarted = undefined;

@@ -26,3 +26,21 @@ describe("text of a tool call never reaches the trainee", () => {
     expect(heard.join("")).toBe("Is 3 < 4? Yes.");
   });
 });
+
+// Practice rounds of Dec 21, 2026 (run 50874875467): a member's line ended with a garbled end mark, "Why the
+// blood?</responsive>" (atheists) and "…keep going?</é>" (Latter-day Saints), which the trainee heard.
+describe("a garbled end mark never reaches the trainee either", () => {
+  it("leaves out any tag but the member's own marks", () => {
+    expect(withoutToolMarkup("<member>Why the blood?</responsive>")).toBe("<member>Why the blood?");
+    expect(withoutToolMarkup("<member>doesn't that mean apostles have to keep going?</é></member>"))
+      .toBe("<member>doesn't that mean apostles have to keep going?</member>");
+  });
+
+  it("holds a tag split across pieces, and lets the member's marks through whole", () => {
+    const heard: string[] = [];
+    const f = toolMarkupFilter((s) => heard.push(s));
+    for (const piece of ["<mem", "ber>Why the blood?</resp", "onsive></mem", "ber> Time out."]) f.push(piece);
+    f.flush();
+    expect(heard.join("")).toBe("<member>Why the blood?</member> Time out.");
+  });
+});
