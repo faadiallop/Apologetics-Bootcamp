@@ -14,7 +14,7 @@ WORD = re.compile(r"\bopponents?\b", re.IGNORECASE)
 class NoOpponent(unittest.TestCase):
     def test_c4_no_training_plan_file_uses_the_word_opponent(self):
         files = sorted(glob.glob(os.path.join(SOPS, "21-training-plans*.md")))
-        self.assertEqual(len(files), 6, "the shared plan and the five group plans")
+        self.assertEqual(len(files), 7, "the shared plan and the six group plans")
         found = []
         for path in files:
             with open(path, encoding="utf-8") as f:
@@ -42,7 +42,7 @@ class FlawShownByTheQuestion(unittest.TestCase):
                         rows += 1
                         if SAYS_THE_FLAW.search(line):
                             found.append(f"{os.path.basename(path)}:{n}")
-        self.assertEqual(rows, 5, "each group's plan has its Find the flaw row")
+        self.assertEqual(rows, 6, "each group's plan has its Find the flaw row")
         self.assertEqual(found, [])
 
 
@@ -95,7 +95,7 @@ class ExpertsAndFactsStage(unittest.TestCase):
         """#323, C1: stage "10. Experts and facts" follows "9. Find the flaw", names only the kinds the
         group's material uses, with a "Pass when" line of its own; Find the flaw names neither kind."""
         plans = group_plans()
-        self.assertEqual(len(plans), 5, "the five group plans")
+        self.assertEqual(len(plans), 6, "the six group plans")
         for group, path in plans.items():
             with self.subTest(group=group):
                 rows = stage_rows(path)

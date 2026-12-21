@@ -26,18 +26,21 @@ skills/
       12-jewish-people.md            The Suffering Servant
       13-atheism.md                  Borrowed Ground
       14-icon-veneration.md          Icon Veneration
+      15-latter-day-saints.md        The Promise Kept
       20-response-bank.md            Personas and rules for role-play, shared by every group
       20-response-bank-islam.md      What members actually say, one file for each group
       20-response-bank-jehovahs-witnesses.md
       20-response-bank-jewish-people.md
       20-response-bank-atheism.md
       20-response-bank-icon-veneration.md
+      20-response-bank-latter-day-saints.md
       21-training-plans.md           How training works and the rubric, shared by every group
       21-training-plans-islam.md     Stage-by-stage drills and pass lines, one file for each group
       21-training-plans-jehovahs-witnesses.md
       21-training-plans-jewish-people.md
       21-training-plans-atheism.md
       21-training-plans-icon-veneration.md
+      21-training-plans-latter-day-saints.md
     fixed/                 Drafts of what every trainee hears the same way (openings, lessons), one file for each group; the coach says a group's pieces as written once its file is approved
     VERSION                The stamp of SKILL.md, so a saved copy can tell whether it is current
 ```
@@ -82,7 +85,7 @@ The training is by voice only: you speak, and the coach answers aloud. The coach
 - **Not a beginner?** You go straight into practice conversations and are taught only what you miss.
 - **Practice goes where you struggle.** The coach marks each moment that called for one of Koukl's tactics, finds the ones you miss most, and drills them one at a time, in the order of his book, except that the steamroller is drilled with the rescues, since both keep control of the conversation.
 - **Voice only.** Start it in voice mode. Nothing is taught or practised in writing, because the conversations it trains for are spoken.
-- **Groups covered so far:** Muslims, Jehovah's Witnesses, Jewish people, atheists, and, in draft, Eastern Orthodox Christians and Roman Catholics on icon veneration. For any other group the coach will offer to draft a new SOP in the same template for your approval before training from it.
+- **Groups covered so far:** Muslims, Jehovah's Witnesses, Jewish people, atheists, and, in draft, Eastern Orthodox Christians and Roman Catholics on icon veneration, and Latter-day Saints. For any other group the coach will offer to draft a new SOP in the same template for your approval before training from it.
 - **Training log.** The coach keeps a short card for each session in plain words: what you learned, how you did, your count on each tactic, your hard tactics, what's next, and passages to review. It saves the card to your training log after each drill or conversation, without asking, so a call that ends early loses nothing, and reads your newest card there as soon as it knows the group. The author's log is the Training log tab of the *Apologetics SOPs* doc; anyone else's is a doc of his own, titled "Boot camp training log," which the coach creates with the first card. New objections you meet go on your card, and you can send them to the author as an issue on this repo. This repo's issues are kept for new objections only; the author keeps requests for changes to the boot camp elsewhere. A tactic you find hard stays on your list until you clear it.
 
 ## The training path

@@ -76,7 +76,7 @@ describe("C2: on Practice, the groups are one list, each row its name and topic 
 
   it("shows no Find a group box while there are fewer than eight groups", async () => {
     await open({ side: "practice", width: 390 });
-    expect(rows()).toHaveLength(5);
+    expect(rows()).toHaveLength(6);
     expect(shown(q("#find"))).toBe(false);
   });
 });
