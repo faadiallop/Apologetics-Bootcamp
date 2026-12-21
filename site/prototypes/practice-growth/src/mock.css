@@ -1,0 +1,34 @@
+/* The fix, in every version but "Today": the row rules a wide screen needs win over the plain .group rule
+   that the site's stylesheet sets after them, so each row is name and count on the left, chevron on the right. */
+html.fixed .group.desk-row { flex-direction: row; align-items: center; gap: 12px; padding: 12px 16px; }
+html.fixed .group.desk-row[aria-current="true"] { box-shadow: 0 0 0 2px var(--ink); }
+html.fixed .group.compact { gap: 12px; }
+html.fixed .group .name { min-width: 0; overflow-wrap: anywhere; }
+html.fixed .pick { overflow-wrap: anywhere; }
+
+/* A and B: on a wide screen the pane stays in view beside a long list; its topics scroll inside it,
+   with Start practice always showing at its foot. */
+@media (min-width: 1024px) {
+  html.keep #pane { position: sticky; top: 16px; max-height: calc(100vh - 32px); }
+  html.keep #pane .pane-scroll { overflow-y: auto; min-height: 0; flex: 1 1 auto; margin: 0 -8px; padding: 0 8px; }
+}
+
+/* B: a group's topics on a page of their own on the phone, with Start practice held at the foot. */
+.group-page { width: 100%; max-width: 640px; margin: 0 auto; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; gap: 16px;
+  padding: var(--pad-top) var(--pad) 0; }
+.group-page .foot-pin { position: sticky; bottom: 0; margin: auto calc(-1 * var(--pad)) 0; padding: 12px var(--pad) max(12px, env(safe-area-inset-bottom));
+  background: #fff; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 6px; }
+
+/* C: find a group, and topics as chips. */
+.find { display: flex; flex-direction: column; gap: 6px; }
+.find input { height: 48px; padding: 0 14px; border-radius: 12px; border: 1px solid rgba(10,22,40,.2); background: var(--s2); font: 400 16px/1 var(--sans); color: var(--ink); }
+.find input:focus-visible { outline: 3px solid var(--ink); outline-offset: 1px; }
+.chips { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.chips legend { padding: 0 0 8px; }
+.chip-pick { position: relative; display: inline-flex; align-items: center; min-height: 44px; padding: 8px 14px; border-radius: 999px; background: rgba(10,22,40,.07);
+  font-size: 14px; line-height: 1.3; cursor: pointer; overflow-wrap: anywhere; }
+.chip-pick input { position: absolute; opacity: 0; pointer-events: none; }
+.chip-pick:has(input:checked) { background: var(--ink); color: #fff; font-weight: 600; }
+.chip-pick:has(input:focus-visible) { outline: 3px solid var(--ink); outline-offset: 2px; }
+.none { padding: 14px; }
+.sample { font-size: 12px; color: var(--muted); }

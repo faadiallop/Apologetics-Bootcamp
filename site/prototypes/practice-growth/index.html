@@ -1,0 +1,78 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Practice page mock-ups</title>
+<meta name="claude:search" content="Clickable mock-ups of a practice page in a training site, shown at phone and desktop widths with eleven sample groups and up to eighteen topics each. Switch between today's page and three versions that hold many more groups and topics, and tap the groups to open their topics.">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1220);--ink:light-dark(#0a1628,#e8eef8);--muted:light-dark(#3d5573,#a9b8cc);--line:light-dark(rgba(10,22,40,.12),rgba(255,255,255,.14));--accent:light-dark(#1f5fd1,#7fb0ff);--sky:linear-gradient(180deg,#64c5fc,#3a86eb)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+header,main{max-width:1240px;margin:0 auto;padding:0 20px}
+header{padding-top:28px}
+h1{font:700 clamp(30px,5vw,44px)/1.05 Inter,system-ui,sans-serif;margin:0 0 10px}
+p{margin:0}
+.lead{max-width:70ch;color:var(--muted)}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 14px}
+.tabs a{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);color:var(--ink);text-decoration:none;font-weight:600}
+.tabs a[aria-current=page]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tabs a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.about{max-width:80ch;margin-bottom:18px}
+.about b{display:block;font-size:19px;margin-bottom:4px}
+.about ul{margin:8px 0 0;padding-left:20px;color:var(--muted)}
+.stage{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px;align-items:start;padding:20px;border-radius:24px;background:var(--sky);margin-bottom:28px}
+@media(max-width:900px){.stage{grid-template-columns:minmax(0,1fr)}}
+.frame{display:flex;flex-direction:column;gap:8px}
+.frame span{font-size:13px;font-weight:600;color:#0a1628}
+.phone iframe{width:390px;max-width:100%;height:780px;border:0;border-radius:28px;background:#fff;box-shadow:0 10px 30px rgba(10,22,40,.25)}
+.wide .box{width:100%;overflow:hidden;border-radius:14px;box-shadow:0 10px 30px rgba(10,22,40,.25);background:#fff}
+.wide iframe{width:1280px;height:800px;border:0;transform-origin:0 0;display:block}
+.note{font-size:14px;color:var(--muted);margin:-12px 0 28px}
+</style></head><body>
+<header>
+  <h1>Practice page: room to grow</h1>
+  <p class="lead">Each version runs in two frames, a phone and a 1280-pixel desktop, with eleven sample groups and up to eighteen topics. Tap a group to open its topics. Every version but Today carries the fix for the uneven rows.</p>
+  <nav class="tabs" aria-label="Versions" id="tabs"></nav>
+</header>
+<main>
+  <section class="about" id="about" aria-live="polite"></section>
+  <div class="stage">
+    <div class="frame phone"><span>Phone, 390 wide</span><iframe id="phone" title="Phone mock-up"></iframe></div>
+    <div class="frame wide"><span>Desktop, 1280 wide (shrunk to fit)</span><div class="box" id="box"><iframe id="desk" title="Desktop mock-up"></iframe></div></div>
+  </div>
+  <p class="note">The groups and topics are samples for testing the layout, not real content. Start practice only shows where it would start.</p>
+</main>
+<script>
+{
+  const VERSIONS = [
+    { id: "today", mock: "before", name: "Today", title: "Today's page, with sample groups",
+      lines: ["On a desktop each row is a centred column: the count sits under the name at a place that depends on the name's length, and the chevron takes a row of its own.",
+        "The pane beside the list stays at the top, so after picking a group low in a long list its topics are off screen.",
+        "On a phone the topics open inside the card, with Start practice after the last topic."] },
+    { id: "a", mock: "a", name: "A: grow in place", title: "A: today's design, fixed and made to grow",
+      lines: ["Rows fixed on both widths: name and count on the left, chevron on the right. Long names wrap.",
+        "Desktop: the pane stays in view beside a long list; its topics scroll inside it, with Start practice always at its foot.",
+        "Phone: as today, the topics open inside the card, so with many topics Start practice is a scroll away."] },
+    { id: "b", mock: "b", name: "B: a page per group", title: "B: each group opens its own page on the phone (recommended)",
+      lines: ["Desktop: the same as A.",
+        "Phone: tapping a group opens its own page, with Start practice held at the foot however many topics there are, and Back to the list.",
+        "This matches the Training side, where a group also opens a page of its own."] },
+    { id: "c", mock: "c", name: "C: find and chips", title: "C: a search box, and topics as chips",
+      lines: ["A Find a group box above the list filters it as you type.",
+        "Topics show as chips that wrap, so many fit in less height; long topics make tall chips.",
+        "Desktop: the pane does not stay in view, as today."] },
+  ];
+  const $ = (id) => document.getElementById(id);
+  const fit = () => { const s = $("box").clientWidth / 1280; $("desk").style.transform = `scale(${s})`; $("box").style.height = 800 * s + "px"; };
+  new ResizeObserver(fit).observe($("box"));
+  function show() {
+    const v = VERSIONS.find((x) => x.id === location.hash.slice(1)) || VERSIONS[2];
+    $("tabs").innerHTML = VERSIONS.map((x) => `<a href="#${x.id}"${x === v ? ' aria-current="page"' : ""}>${x.name}</a>`).join("");
+    $("about").innerHTML = `<b>${v.title}</b><ul>${v.lines.map((l) => `<li>${l}</li>`).join("")}</ul>`;
+    for (const id of ["phone", "desk"]) $(id).src = "mock.html#" + v.mock;
+    fit();
+  }
+  addEventListener("hashchange", show);
+  show();
+}
+</script></body></html>
