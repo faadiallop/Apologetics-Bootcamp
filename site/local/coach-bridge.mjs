@@ -48,6 +48,16 @@ const endings = new Map();
 const endVerdicts = new Map();
 // The coach's own words in a text: what is left outside the member's marks.
 const coachWords = (text) => /\p{L}/u.test(text.replace(/<member>[\s\S]*?(<\/member>|$)/g, ""));
+// The record of what the coach did and what the site answered, in the order it happened, for each round's
+// report (rounds/coach-steps.mjs). Practice rounds of Dec 21, 2026 failed at the end of a practice in ways no
+// report could show, since none kept the coach's tool calls; GET /trace gives this record.
+const traces = [];
+const TRACE_LIMIT = 4000;
+function trace(run, kind, fields = {}) {
+  traces.push({ at: Date.now(), run: String(run).slice(0, 8), kind, ...fields });
+  if (traces.length > TRACE_LIMIT) traces.splice(0, traces.length - TRACE_LIMIT);
+}
+const clip = (text, n = 120) => String(text ?? "").replace(/\s+/g, " ").trim().slice(0, n);
 
 function contentText(content) {
   return typeof content === "string" ? content : content.map((b) => (b.type === "text" ? b.text : "")).join("\n");
@@ -84,6 +94,8 @@ function runCoach(body, write) {
     endings.set(run, { checked: false, coached: false, refused: false });
     checks.set(run, { request: body.check ?? null, replies: body.replies });
     const { words, resume } = promptFor(body.session, body.messages);
+    trace(run, "start", { session: String(body.session).slice(0, 8), messages: body.messages.length, resumed: Boolean(resume),
+      last: clip(contentText(body.messages[body.messages.length - 1].content)) });
 
     const systemFile = join(WORK, `system-${run}.md`);
     writeFileSync(systemFile, body.system.join("\n\n") +
@@ -149,6 +161,7 @@ function runCoach(body, write) {
             if (b.type === "text" && b.text) content.push({ type: "text", text: b.text, citations: null });
             const ending = endings.get(run);
             if (b.type === "text" && ending?.checked && coachWords(b.text ?? "")) ending.coached = true;
+            if (b.type === "text" && b.text) trace(run, "text", { coach: coachWords(b.text), said: clip(b.text) });
             if (b.type === "tool_use" && b.name.startsWith(PREFIX)) {
               content.push({ type: "tool_use", id: b.id, name: b.name.slice(PREFIX.length), input: b.input });
               // The one rule for ending a practice (src/anthropic.ts, earlyEnds), judged here in the order Claude Code
@@ -161,6 +174,8 @@ function runCoach(body, write) {
                 endVerdicts.get(run)?.push(early);
               }
               if (b.name !== PREFIX + "check_point" && spoken.get(run) && !early) { lastMessage = true; stopReason = "tool_use"; }
+              trace(run, "tool", { name: b.name.slice(PREFIX.length), ...(b.name === PREFIX + "end_practice" ? { refused: early } : {}),
+                ...(b.input?.point ? { point: clip(b.input.point) } : {}), last: lastMessage });
             }
           }
         }
@@ -177,6 +192,7 @@ function runCoach(body, write) {
     child.stderr.on("data", (d) => { err = (err + d).slice(-2000); });
     child.on("error", (e) => { if (!done) { done = true; write({ error: `Claude Code could not be started (${e.message}).` }); } resolve(); });
     child.on("close", (code) => {
+      trace(run, "end", { code, stopped: lastMessage ? "after his last message" : "by itself", stop_reason: stopReason });
       spoken.delete(run);
       checks.delete(run);
       endings.delete(run);
@@ -213,8 +229,23 @@ createServer(async (req, res) => {
     const answer = await checkPoint(found?.request, point, { ask: (b) => askClaudeCode(b, CLAUDE) });
     const replies = found?.replies ?? {};
     const text = answer === true ? replies.check_point_yes : answer === false ? replies.check_point_no : replies.check_point;
+    trace(url.searchParams.get("run") ?? "", "check", { answer: answer === true ? "yes" : answer === false ? "no" : "none" });
     res.writeHead(200, { "content-type": "application/json" });
     return res.end(JSON.stringify({ text: text ?? "The check could not be made." }));
+  }
+  if (req.method === "GET" && url.pathname === "/trace") {
+    res.writeHead(200, { "content-type": "application/json" });
+    return res.end(JSON.stringify(traces));
+  }
+  if (req.method === "POST" && url.pathname === "/trace") {
+    let raw = "";
+    for await (const chunk of req) raw += chunk;
+    try {
+      const said = JSON.parse(raw);
+      trace(said.run ?? "", "reply", { name: clip(said.name, 40), text: clip(said.text) });
+    } catch {}
+    res.writeHead(204);
+    return res.end();
   }
   if (req.method !== "POST" || url.pathname !== "/coach") { res.writeHead(404); return res.end(); }
   let raw = "";
