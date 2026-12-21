@@ -144,6 +144,24 @@ describe("an end called beside the check, before the coaching, is refused", () =
     expect(reply.roundEnded).toBeUndefined();
   });
 
+  // Run 50917307188: the coach coached, then called the check again beside each end, and every end was refused, so it
+  // gave the coaching three or four times and told the trainee the site had not registered it.
+  it("counts only the first check, and refuses one end at most", async () => {
+    const sent = bridgeAnswering([
+      [{ type: "text", text: "<member>I must go.</member>" }, check("A point."), end],
+      [{ type: "text", text: "Coach here. You answered it." }, { ...check("A point."), id: "c2" }, { ...end, id: "e2" }],
+    ]);
+    const reply = await makeBridgeModels("http://bridge.test", "s1", "islam", () => {}, "practice", async () => true).coach(history);
+    expect(sent).toHaveLength(2);
+    expect(reply.roundEnded).toBe("practice");
+    const blocks = (...b: object[]) => b as never;
+    expect([...earlyEnds(blocks(check("p"), end, { ...check("p"), id: "c2" }, { ...end, id: "e2" }))]).toEqual(["e1"]);
+    expect([...earlyEnds(blocks({ type: "text", text: "Coaching." }, check("p"), end))]).toEqual(["e1"]);
+    const state = { checked: false, refused: false };
+    expect([...earlyEnds(blocks(check("p"), end), state)]).toEqual(["e1"]);
+    expect([...earlyEnds(blocks({ ...check("p"), id: "c2" }, { ...end, id: "e2" }), state)]).toEqual([]);
+  });
+
   it("knows an end that follows words after the check from one beside it", () => {
     const blocks = (...b: object[]) => b as never;
     expect([...earlyEnds(blocks(check("p"), end))]).toEqual(["e1"]);
