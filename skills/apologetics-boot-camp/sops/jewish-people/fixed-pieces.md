@@ -8,7 +8,7 @@ Source: skill stamp 8afceae0
 
 First, the method. We ask questions instead of making speeches, so their own Scripture does the work. Christ silenced his opponents with questions, and Greg Koukl's book Tactics trains this skill.
 
-Next, the argument, from the prophet Isaiah. Isaiah's servant is innocent. He dies for the sins of God's people, and then he lives and is lifted up. So he can't be the sinful nation he dies for. Israel's early interpreters saw the Messiah here. And the one who fits is Yeshua, which is Jesus' Hebrew name.
+Next, the argument, from the prophet Isaiah. Isaiah's servant is innocent, dies for the sins of God's people and then lives and is exalted; he cannot be the sinful nation he dies for, Israel's early interpreters saw the Messiah here, and Yeshua is the one who fits. Yeshua is Jesus' Hebrew name.
 
 Why this way? Many Jewish people expect a Christian to start with the New Testament, which they don't accept. This way starts in their own Hebrew Bible, with a passage their own early tradition read of the Messiah. They read it and say who fits, so the text makes the case.
 
@@ -20,7 +20,7 @@ If you know little about Jewish people, would you like to begin with some backgr
 
 First, the method. We ask questions instead of making speeches, so their own Scripture does the work. Christ silenced his opponents with questions, and Greg Koukl's book Tactics trains this skill.
 
-Next, the argument, from the prophet Isaiah. Isaiah's servant is innocent. He dies for the sins of God's people, and then he lives and is lifted up. So he can't be the sinful nation he dies for. Israel's early interpreters saw the Messiah here. And the one who fits is Yeshua, which is Jesus' Hebrew name.
+Next, the argument, from the prophet Isaiah. Isaiah's servant is innocent, dies for the sins of God's people and then lives and is exalted; he cannot be the sinful nation he dies for, Israel's early interpreters saw the Messiah here, and Yeshua is the one who fits. Yeshua is Jesus' Hebrew name.
 
 Why this way? It starts in their own Hebrew Bible, not the New Testament. They read it and say who fits, so the text makes the case.
 

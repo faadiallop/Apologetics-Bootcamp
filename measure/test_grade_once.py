@@ -94,7 +94,7 @@ class TheRunnerKeepsOnlyFreeChecks(unittest.TestCase):
 class GradedOnce(unittest.TestCase):
     """A stand-in runner and judge: nothing is sent."""
 
-    def run_with(self, answers, runs=1):
+    def run_with(self, answers, runs=1, keep=None):
         calls = {"eval": 0, "judge": []}
         with tempfile.TemporaryDirectory() as root:
             graders = os.path.join(root, run_tests.coverage.EVALS, "t", "graders")
@@ -128,6 +128,7 @@ class GradedOnce(unittest.TestCase):
 
             with mock.patch.object(run_tests, "plugin_with_rules", lambda r, dest: dest), \
                     mock.patch.object(run_tests.subprocess, "run", fake), \
+                    mock.patch.dict(os.environ, {"MEASURE_KEEP": keep} if keep else {}), \
                     contextlib.redirect_stdout(io.StringIO()):
                 results = run_tests.run_claude_code(root, [("t", "sonnet")] * runs, 100.0, "test")
             self.assertFalse([d for d in os.listdir(root) if d.startswith("claude-eval-")])
@@ -154,6 +155,18 @@ class GradedOnce(unittest.TestCase):
         self.assertEqual(len(calls["judge"]), 3)
         self.assertEqual(results[0]["error"], "not graded, since the judge gave no vote: 01-a")
         self.assertEqual(sorted(results[0]["verdicts"]), ["02-b", "09-free"])
+
+    def kept_files(self, answers):
+        with tempfile.TemporaryDirectory() as keep:
+            self.run_with(answers, keep=keep)
+            return {f for top, dirs, files in os.walk(keep) for f in files}
+
+    def test_a_run_with_a_failing_statement_keeps_its_trace(self):
+        """The last words alone can't show a fault in the card he saved, or in an earlier tool call."""
+        self.assertEqual(self.kept_files(["PASS", "FAIL"]), {"judged.json", "result.json", "trace-1.jsonl"})
+
+    def test_a_run_that_passes_keeps_only_its_last_words(self):
+        self.assertEqual(self.kept_files(["PASS"]), {"judged.json", "result.json"})
 
 
 if __name__ == "__main__":

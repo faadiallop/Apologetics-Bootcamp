@@ -35,7 +35,7 @@ Three kinds of point recur in every group:
 5. `tactic-rescues` has a group example only for the hot seat (an elder pressing the covenant arguments). For the professor's ploy it uses the method's general line.
 6. The gospel is thin on sin, the resurrection and the call to believe. `gospel-6` uses Taleah Hall's story from the coach-only table of what moved former JWs; `gospel-10` uses Romans 10:9 from bank row 45. The call to repent has no quoted verse.
 7. `gospel-4` says aloud that "of five former JWs whose accounts we have, four were moved by who Jesus is." That table is marked for the coach. Is saying it to trainees acceptable?
-8. In the one-sentence argument, "almost every Witness" became "almost every Jehovah's Witness."
+8. The one-sentence argument now says "almost every Jehovah's Witness" in the SOP too, so the opening says the SOP's sentence whole (Dec 21, 2026: every group's opening now gives its argument as the one sentence of its SOP, which the skill asks for).
 9. `their-answers-5` says "the Spirit's assurance," not "the Spirit's witness," to keep that word for the group.
 10. **Two quotations in the SOP were not King James wording:** "my blood of the covenant" (Matt. 26:28) and "Do this" (Luke 22:19). Both are BSB wording, and the pieces now quote the BSB, so the SOP and the pieces agree.
 11. Scripture copied from the response bank, not the SOP: Romans 8:14, Zechariah 8:23, Romans 10:9, and the "one flock" wording of John 10:16. Acts 8:35 is from the method material.

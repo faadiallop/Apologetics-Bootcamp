@@ -75,6 +75,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 120
     environment: measure
+    # The coach runs here with tools and secrets, so its token can't push (the share job below pushes).
+    permissions:
+      contents: read
+      actions: read
     steps:
       - uses: actions/checkout@v4
         with:
@@ -145,6 +149,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 120
     environment: measure
+    permissions:
+      contents: read
+      actions: read
     steps:
       - uses: actions/checkout@v4
         with:
@@ -186,3 +193,43 @@ jobs:
           name: confirm-runs
           path: runs/
           retention-days: 90
+
+  # The kept runs (the coach's replies and the cards he saved), pushed to the branch measure-runs in a
+  # folder named for this run, where any session can read them with git: the artifacts above are served
+  # from a storage host that many sessions can't reach (measure/share_runs.py). It holds no secret and
+  # runs no model, so it alone may push; the release grants it that (release.yml).
+  share:
+    needs: [full, confirm]
+    if: ${{ !cancelled() }}
+    name: Share the kept runs
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || '' }}
+          persist-credentials: false
+      # A run that kept nothing (no token, say) has no artifact, and there is then nothing to share.
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          pattern: "*-runs"
+          path: kept
+      - name: Push them to the branch measure-runs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN: ${{ github.run_id }}-${{ github.run_attempt }}
+          REV: ${{ inputs.ref || github.sha }}
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for kind in measure-runs confirm-runs; do
+            [ -d "kept/$kind" ] || { echo "No $kind kept in this run."; continue; }
+            python3 measure/share_runs.py "kept/$kind" --remote "https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git" \
+              --branch measure-runs --name "$RUN-${kind%-runs}" --message "Kept runs of run $RUN ($kind, commit ${REV:0:8})" \
+              | tee -a "$GITHUB_STEP_SUMMARY"
+          done

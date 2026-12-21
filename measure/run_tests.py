@@ -582,6 +582,12 @@ def run_claude_code(root, plan, cap, label):
                                    "the cap was reached" if spent >= cap else "the judge gave no vote")
                             row["error"] = f"not graded, since {why}: {', '.join(missing)}"
                         judged_here.append({"verdicts": row["verdicts"], "reply": final_reply(trace)})
+                        # A failing run keeps its whole trace, since its last words can't show a fault
+                        # in the card he saved or in an earlier tool call; the folder below is removed.
+                        if trace is not None and (missing or not all(
+                                v["passes"] for v in row["verdicts"].values())):
+                            with open(os.path.join(tmp, f"trace-{done}.jsonl"), "w", encoding="utf-8") as f:
+                                f.write(trace)
                     results.append(row)
                     top = kept_dir(one)
                     if top:

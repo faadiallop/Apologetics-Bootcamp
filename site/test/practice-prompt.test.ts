@@ -64,8 +64,8 @@ describe("the practice time-out opens with spoken words, not a label", () => {
     expect(step).toContain('say "Time out. Coach here."');
   });
 
-  it("gives the hint a measured length, in spoken sentences", () => {
-    expect(step).toContain("one or two spoken sentences");
+  it("gives the hint a measured length: one spoken sentence", () => {
+    expect(step).toContain("said in one spoken sentence");
   });
 });
 
@@ -83,5 +83,25 @@ describe("the practice hint is one question, and the unanswered point is one the
   it("finds the unanswered point by checking their own lines, and says what to do when they answered every one", () => {
     expect(step(7)).toContain("a point the member raised that they never replied to in any of their lines");
     expect(step(7)).toContain("If they replied to every point, name the one they answered most weakly, and say that they did answer it");
+  });
+});
+
+// Practice rounds of Dec 21, 2026 (run 50855167272): in five of eight failed tries the hint still held more than
+// one question, most often a second step after the first ("Then ask what God called their bowing"; "Then listen to
+// what he says before..."). The hint is now one sentence that ends with its question, and the hand-back follows it.
+describe("the practice hint ends with its one question, and the hand-back follows straight away", () => {
+  const step = practiceInstructions.split("\n").find((l) => l.startsWith("5. **Time out.**")) ?? "";
+
+  it("shows the hint's shape: a few words leading in, then the question", () => {
+    expect(step).toContain('ends with the question, as in: Try asking him, "What makes you sure of that?"');
+  });
+
+  it("hands back straight after the question, and keeps anything more for the coaching", () => {
+    expect(step).toContain('Then say "Back to" and the member\'s name straight away');
+    expect(step).toContain("keep any further question or advice for the coaching");
+  });
+
+  it("no longer allows a second sentence", () => {
+    expect(step).not.toContain("one or two spoken sentences");
   });
 });

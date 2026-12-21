@@ -8,7 +8,7 @@ Source: skill stamp 8afceae0
 
 First, the method. We ask questions instead of making speeches, so their own Bible does the work. Christ silenced his opponents with questions, and Greg Koukl's book Tactics trains this skill.
 
-Next, the argument. God's commandment forbids bowing down to images, and their own councils command that bow. Scripture shows that calling it a lesser honor, or aiming it at the true God, doesn't change the act. So bowing to images and kissing them is what God forbids.
+Next, the argument. The commandment forbids bowing to images, and their own councils command that bow; Scripture shows that neither a lower name for the honor nor an aim at the true God changes the act, so bowing to and kissing images is what God forbids.
 
 Why this way? They are trained to answer "you worship statues" by saying veneration is not worship, and those talks stall. This way grants what they mean and asks what God forbids. It stays in their own Bibles, needs no church history, and ends with Christ, the true image of God.
 
@@ -20,7 +20,7 @@ If you know little about these two churches, would you like to begin with who th
 
 First, the method. We ask questions instead of making speeches, so their own Bible does the work. Christ silenced his opponents with questions, and Greg Koukl's book Tactics trains this skill.
 
-Next, the argument. God's commandment forbids bowing down to images, and their own councils command that bow. Scripture shows that calling it a lesser honor, or aiming it at the true God, doesn't change the act. So bowing to images and kissing them is what God forbids.
+Next, the argument. The commandment forbids bowing to images, and their own councils command that bow; Scripture shows that neither a lower name for the honor nor an aim at the true God changes the act, so bowing to and kissing images is what God forbids.
 
 Why this way? It grants what they mean by veneration and asks what God forbids. It stays in their own Bibles and ends with Christ, the true image of God.
 
