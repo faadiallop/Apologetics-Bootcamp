@@ -8,6 +8,7 @@ import { chromium } from "playwright";
 import { everyTurnStatements, parseRound, roundProblems } from "./round-file.mjs";
 import { claudeCommand } from "./claude-cli.mjs";
 import { practiceChecks, turnLogReader, waits } from "./turn-log.mjs";
+import { practiceShapeChecks } from "./practice-shape.mjs";
 import { heardLines } from "./heard.mjs";
 import { chance, fillPractice, membersOf, pickTopic, sitePicked } from "./practice-sample.mjs";
 import { saysEnd, withoutSentenceMarks } from "./reply-marks.mjs";
@@ -131,7 +132,7 @@ async function run() {
     const body = await turnBody(res);
     const status = body.status ?? res.status();
     log(`Turn ${turns.length + 1}: ${status}`);
-    turns.push({ status, sent, reply: body.reply ?? "", error: body.error ?? "", reason: body.reason ?? "" });
+    turns.push({ status, sent, reply: body.reply ?? "", error: body.error ?? "", reason: body.reason ?? "", practiceEnd: body.practice_end });
     if (sent) report.transcript.push({ speaker: "trainee", text: sent });
     if (status === 200)
       report.transcript.push({ speaker: "site", text: body.reply ?? "", ...(body.round ? { round: body.round } : {}), ...(body.in_round ? { in_round: true } : {}) });
@@ -240,6 +241,7 @@ async function run() {
     saved ? `${saved.turns} turns saved, ${answered} answered` : "no session found");
 
   if (round.practice) for (const c of practiceChecks(logged, Boolean(saved?.card))) check(c.name, c.pass, c.detail);
+  if (round.practiceTopic) for (const c of practiceShapeChecks(turns)) check(c.name, c.pass, c.detail);
   if (round.practiceTopic) {
     const ended = logged.find((t) => t.round === "ended: practice");
     check("The coach marked the practice conversation's end", Boolean(ended), ended ? "" : `turns: ${logged.map((t) => t.round ?? "-").join(", ")}`);

@@ -105,3 +105,25 @@ describe("the practice hint ends with its one question, and the hand-back follow
     expect(step).not.toContain("one or two spoken sentences");
   });
 });
+
+// Practice rounds of Dec 21, 2026 (run 50868082587): the hint joined two of the material's questions with "and";
+// the coaching quoted a hint's words as the trainee's line and called answered points unanswered; and a member made
+// the trainee's case for her. The site also gives the hint's shape as a site note when time out is called (engine).
+describe("the practice steps name the faults the Dec 21 rounds showed", () => {
+  const step = (n: number) => practiceInstructions.split("\n").find((l) => l.startsWith(`${n}. **`)) ?? "";
+
+  it("gives only the first of the material's questions, asking one thing", () => {
+    expect(step(5)).toContain('The question asks one thing, with no second question joined to it by "and"');
+    expect(step(5)).toContain("give only the first");
+  });
+
+  it("quotes their own line, never a hint's words, and quotes their reply to a point they did answer", () => {
+    expect(step(7)).toContain("never in the words of a hint you gave");
+    expect(step(7)).toContain("look for their reply to each among their lines");
+    expect(step(7)).toContain("quoting a few words of their reply");
+  });
+
+  it("keeps the member from making their case for them", () => {
+    expect(step(4)).toContain("The member never makes their case for them");
+  });
+});
