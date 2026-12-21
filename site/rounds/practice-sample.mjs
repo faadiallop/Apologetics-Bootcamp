@@ -41,6 +41,36 @@ export function pickPractice(asked, groups, rand = Math.random) {
   return { pairs };
 }
 
+// A chance that follows from its text, the same every time (FNV-1a, then mulberry32): with the commit as
+// its text, a run again on the same commit makes the same picks (the owner, Dec 21, 2026).
+export function seeded(text) {
+  let h = 2166136261;
+  for (const ch of String(text)) h = Math.imul(h ^ ch.codePointAt(0), 16777619);
+  let a = h >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+// The chance a run picks by: from PRACTICE_SEED (and the group, for its topic) when the run names one.
+export function chance(...parts) {
+  const seed = process.env.PRACTICE_SEED;
+  return seed ? seeded([seed, ...parts].join(" ")) : Math.random;
+}
+
+// The topic to run a failed round again on: the one it had, and through Any topic the one the site picked
+// ("any → paul" is run again on paul). A round that left no report is run again as it was asked.
+export function retryTopic(report, asked) {
+  const topic = String(report?.topic ?? "");
+  if (!topic) return asked;
+  const picked = topic.match(/^any → (.+)$/)?.[1];
+  return picked ?? (topic.startsWith("any") ? asked : topic);
+}
+
 // One of the topics offered, by the chance given (Math.random in a run).
 export function pickTopic(offered, rand = Math.random) {
   if (!offered.length) return null;
@@ -79,9 +109,14 @@ export function sitePicked(sessions, offered) {
   return null;
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1] && process.argv[2] === "--retry") {
+  // node rounds/practice-sample.mjs --retry REPORT.json TOPIC: the topic to run a failed round again on.
+  let report = null;
+  try { report = JSON.parse(readFileSync(process.argv[3], "utf8")); } catch {}
+  console.log(retryTopic(report, process.argv[4]));
+} else if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const page = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "..", "public", "index.html"), "utf8");
-  const { pairs, error } = pickPractice(process.argv[2], groupsOf(page).map(([id]) => id));
+  const { pairs, error } = pickPractice(process.argv[2], groupsOf(page).map(([id]) => id), chance());
   if (error) {
     console.error(error);
     process.exit(1);

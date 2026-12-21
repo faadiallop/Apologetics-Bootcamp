@@ -16,8 +16,9 @@ Sonnet then grades each statement. Both steps go through the Batch API at half p
 `verdict` reads a saved run and exits 1 if any statement does not pass or any run did not finish, so
 a workflow can end red on a failing measure.
 `run` is the full measure of rule 7 (by default one run, Sonnet; --coaches sonnet,sonnet runs it twice).
-`screen` runs each test once with Sonnet, compares it with a stored full run, and runs
-a test twice more (Sonnet, then Opus) only where a statement comes out differently.
+`screen` runs each test once more with Sonnet and compares it with a stored run: at a release, the
+statements that failed, as passing, so that what fails there is what failed twice (the owner, Dec 21,
+2026; before it, a test that came out differently ran twice more, on Sonnet and then Opus).
 Every command takes --dry-run, which prints the requests' most possible cost (with
 --engine claude-code, an estimate from the costs a stored run recorded) and sends nothing.
 Before sending, the most possible cost is checked against --cap, since a batch cannot be
@@ -380,7 +381,8 @@ def run_claude_code(root, plan, cap, label):
             out = os.path.join(tmp, "result.json")
             cmd = ["claude", "plugin", "eval", plugin, "--eval-dir", coverage.EVALS, "--case", test,
                    "--trust-plugin", "--no-publish", "--ablation", "none", "--scaffold",
-                   "--allow-tools", "Write", "Edit", "--model", coach_spec(model)[0], "--judge-model", "sonnet",
+                   "--allow-tools", "Write", "Edit", "--model", MODELS[coach_spec(model)[0]],
+                   "--judge-model", MODELS["sonnet"],
                    "--runs", str(runs), "--threshold", "0", "--max-cost-usd", f"{left:.2f}",
                    "--output-dir", os.path.join(tmp, "out"), "--report", os.path.join(tmp, "report.html"),
                    "--json", out]
@@ -531,17 +533,9 @@ def main():
 
     with open(args.baseline, encoding="utf-8") as f:
         base = json.load(f)["verdicts"]
-    first = go([(t, "sonnet") for t in tests], args.cap, args.dry_run, "screen")
-    if first is None:
+    results = go([(t, "sonnet") for t in tests], args.cap, args.dry_run, "screen")
+    if results is None:
         return 0
-    spent = sum(r["cost"] for r in first)
-    differ = sorted({r["test"] for r in first for s, v in r["verdicts"].items()
-                     if base.get(r["test"], {}).get(s) != ("pass" if v["passes"] else "fail")})
-    results = first
-    if differ:
-        more = go([(t, m) for t in differ for m in ("sonnet", "opus")], args.cap - spent, False,
-                  "screen, again where it differs")
-        results = first + more
     data = save(args.out, args.rev, "screen", results)
     now = data["verdicts"]
     regressions = [(t, s) for t in tests for s, v in now.get(t, {}).items()

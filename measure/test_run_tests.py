@@ -149,7 +149,7 @@ class SonnetGrades(unittest.TestCase):
             run_tests.run_claude_code(".", [("t", "sonnet"), ("u", "opus")], 100.0, "test")
         self.assertEqual(len(seen), 2)
         for cmd in seen:
-            self.assertEqual(cmd[cmd.index("--judge-model") + 1], "sonnet")
+            self.assertEqual(cmd[cmd.index("--judge-model") + 1], run_tests.MODELS["sonnet"])
 
     def test_c2_every_grading_request_names_sonnet(self):
         params = run_tests.grader_request("g", "opens-for-a-beginner", "HEAD", "An answer.", None)["params"]

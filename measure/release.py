@@ -15,14 +15,28 @@ Run from the repo:
   python3 measure/release.py due [WHEN] [--now ISO]
       Whether a scheduled run prepares a release, given when the last one went
       out: prints "yes" unless one went out since Monday (UTC), else "no".
-  python3 measure/release.py compare ISSUES.json MAIN RESULTS.json --baseline-out F
-      The tests holding a statement that passed at the last release and fails
-      now, comma-separated, to be run again; and F, the last release's measure
-      as run_tests.py's screen reads a stored run. Prints nothing if there are none.
-  python3 measure/release.py gate ISSUES.json MAIN RESULTS.json ROUND [--confirm SCREEN.json]
-      Whether a prepared release goes, from the measure's results, the last
-      release's record, the site round's result and the run again: exits 0 to
-      go, 1 to stop, and prints the reasons to stop, or the notes on going.
+  python3 measure/release.py compare RESULTS.json --rev SHA --open OPEN --baseline-out F --cap-out F
+      The tests holding a statement that fails, comma-separated, to be run again
+      once on Sonnet, leaving out a statement waiting on a fix whose issue is still
+      open (measure/waiting.json at SHA; OPEN lists the open issues' numbers); F, those
+      statements as passing, as run_tests.py's screen reads a stored run; and the
+      most the run again may cost. Prints nothing if there are none.
+  python3 measure/release.py gate RESULTS.json ROUND --rev SHA --open OPEN [--confirm SCREEN.json]
+      Whether a prepared release goes, from the measure's results, the site
+      round's result and the run again: exits 0 to go, 1 to stop, and prints the
+      reasons to stop, or the notes on going.
+  python3 measure/release.py waiting-issues --rev SHA
+      The issues that measure/waiting.json at SHA names, one a line.
+  python3 measure/release.py testers ISSUES.json MAIN
+      "true" if the last release did not run the tester rounds, so this one does.
+  python3 measure/release.py reuse-source FAILED.json MAIN NEXT
+      After a release that the gate stopped, the run whose measure a release may
+      reuse from, and its commit ("RUN SHA"); nothing if there is none.
+  python3 measure/release.py reuse-plan OLD.json OLD_SHA NEW_SHA --kept-out F
+      The tests to run at NEW_SHA ("all", or comma-separated, or nothing), and F,
+      the passing results of OLD.json that nothing they read has changed under.
+  python3 measure/release.py merge --tests T --source SHA [--new NEW.json] [--kept KEPT.json] --out F
+      The measure the release judges: the new run and the reused results together.
   python3 measure/release.py failure STAGE SHA BASE RUN_URL [--reasons F] [--moved yes] [--why W]
       The issue the release files in this repo when STAGE (look, checks,
       gate, publish or schema) went wrong: prints its title, then its body.
@@ -42,11 +56,18 @@ sys.path.insert(0, HERE)
 from coverage import EVALS, ROOT, git  # noqa: E402
 
 SITE_PATHS = ("site/", "skills/apologetics-boot-camp/SKILL.md", "skills/apologetics-boot-camp/sops/",
-              "skills/apologetics-boot-camp/fixed/")
+              "skills/apologetics-boot-camp/fixed/", "measure/pins.json")  # the pins name the rules the site bundles
 SCHEMA = "site/schema.sql"
 MARK = "<!-- release {sha} from {base} -->"
 MARK_RE = re.compile(r"<!-- release ([0-9a-f]{40}) from ([0-9a-f]{40}) -->")
-FAILING_RE = re.compile(r"^- `([^`/]+)/([^`]+)`$")
+WAITING = "measure/waiting.json"
+PINS = "measure/pins.json"
+RETRY_COST_USD = 3  # the most one run again of one test should cost, with room (most cost about $2)
+# What every conversation test reads, besides its own folder: a change to any of it runs every test again.
+READ_BY_EVERY_TEST = ("skills/", ".claude-plugin/", "measure/every-turn/", "measure/run_tests.py",
+                      "measure/coverage.py", PINS)
+FAILURE_RE = re.compile(r"<!-- release-failure (\w+) ([0-9a-f]{40}) -->")
+RUN_RE = re.compile(r"/actions/runs/(\d+)")
 
 
 def changed(base, head):
@@ -103,6 +124,11 @@ def measure_lines(path):
     n_runs = max(runs.values(), default=0)
     times = {1: "once", 2: "twice", 3: "three times"}.get(n_runs, f"{n_runs} times")
     lines = [f"Every test, {times} (cost ${data['cost']:.2f}):", ""]
+    reused = data.get("reused")
+    if reused and reused.get("tests"):
+        lines = [f"Every test, {times} (cost ${data['cost']:.2f}); "
+                 f"{len(reused['tests'])} of them reused from the stopped release of `{reused['from'][:8]}`, "
+                 f"since nothing they read changed: {', '.join(f'`{t}`' for t in reused['tests'])}.", ""]
     lines += [f"- {model}: {p} of {n} statements pass" for model, (p, n) in by_model.items()]
     bad = [(t, s, v) for t, stmts in data["verdicts"].items() for s, v in stmts.items() if v != "pass"]
     if bad:
@@ -142,9 +168,9 @@ def summary(base, head, measure):
         "none": "Nothing the site bundles changed, so it is not deployed.",
     }[s])
     lines += ["", "## The measure", ""] + measure_lines(measure)
-    lines += ["", "The owner started it, and it went out once the script checks, the site checks and the site round passed on this "
-              "commit, and no statement of the measure that passed at the last release fails now "
-              "(`measure/PLAN.md`, section 7).", "", MARK.format(sha=head, base=base)]
+    lines += ["", "The owner started it, and it went out once the script checks, the site checks and the site rounds passed on this "
+              "commit, and every statement of the measure passed, or passed when run again, or waits on a fix whose issue is "
+              "open (`measure/PLAN.md`, section 7).", "", MARK.format(sha=head, base=base)]
     return "\n".join(lines)
 
 
@@ -176,57 +202,46 @@ def due(last_out, now):
     return when(last_out) < monday
 
 
-def measured_failing(body):
-    """The statements a release's record lists as not passing, or None if its measure did not run."""
-    section = re.search(r"^## The measure\n(.*?)(?=^## |\Z)", body or "", re.M | re.S)
-    if not section or "**Not run.**" in section.group(1):
-        return None
-    return {(m.group(1), m.group(2)) for m in (FAILING_RE.match(l.strip()) for l in section.group(1).splitlines())
-            if m}
-
-
-def statements_at(rev):
-    """{(test, statement)} that the conversation tests held at a commit, as run_tests.py finds them."""
+def waiting_at(rev):
+    """{(test, statement): issue} from measure/waiting.json at a commit: statements written to fail until a fix
+    lands (PLAN.md, section 5), each with the issue of that fix. {} if the commit has none."""
     try:
-        paths = git("ls-tree", "-r", "--name-only", rev, EVALS + "/").split("\n")
-    except subprocess.CalledProcessError:
-        return set()
-    out, tests = set(), set()
-    for p in paths:
-        parts = p[len(EVALS) + 1:].split("/") if p.startswith(EVALS + "/") else []
-        if len(parts) >= 3 and parts[1] == "graders":
-            tests.add(parts[0])
-            if p.endswith(".md"):
-                out.add((parts[0], os.path.splitext("/".join(parts[2:]))[0]))
-    shared = [os.path.splitext(p.split("/")[-1])[0] for p in
-              git("ls-tree", "--name-only", rev, "measure/every-turn/").split("\n") if p.endswith(".md")]
-    return out | {(t, "every-turn-" + s) for t in tests for s in shared}
+        marks = json.loads(git("show", f"{rev}:{WAITING}"))
+    except (subprocess.CalledProcessError, ValueError):
+        return {}
+    return {tuple(k.split("/", 1)): int(v) for k, v in marks.items() if "/" in k}
 
 
-def baseline(releases, held_at=statements_at):
-    """What the last release with a measure found: (its failing statements, the statements it held), or None."""
-    for r in releases:
-        failing = measured_failing(r["body"])
-        if failing is not None:
-            return failing, held_at(r["sha"])
-    return None
+def retry_list(results, waiting, open_issues):
+    """([(test, statement)] to run again, [(test, statement, issue)] waiting on a fix whose issue is open).
+    Every statement that fails is run again, whether or not it passed at the last release; a waiting mark
+    counts only while its issue is open."""
+    if results is None:
+        return [], []
+    retry, waited = [], []
+    for t, stmts in sorted(results["verdicts"].items()):
+        for s, v in sorted(stmts.items()):
+            if v not in ("fail", "unsteady"):
+                continue
+            issue = waiting.get((t, s))
+            if issue is not None and issue in open_issues:
+                waited.append((t, s, issue))
+            else:
+                retry.append((t, s))
+    return retry, waited
 
 
-def candidates(results, base):
-    """[(test, statement)] that passed at the last release and fail now ("fail": in its one run, or in two runs or more)."""
-    if results is None or base is None:
-        return []
-    failing, held = base
-    return sorted((t, s) for t, stmts in results["verdicts"].items() for s, v in stmts.items()
-                  if v == "fail" and (t, s) in held and (t, s) not in failing)
+def retry_cap(n_tests):
+    """The most the run again may cost: room for every test it runs, and never less than $30."""
+    return max(30, RETRY_COST_USD * n_tests)
 
 
-def baseline_verdicts(base):
-    """The last release's measure as run_tests.py's screen reads a stored run: {"verdicts": ...}."""
-    failing, held = base
+def retry_baseline(retry):
+    """The statements to run again, as passing, as run_tests.py's screen reads a stored run: what fails there
+    is what failed twice."""
     out = {}
-    for t, s in sorted(held):
-        out.setdefault(t, {})[s] = "fail" if (t, s) in failing else "pass"
+    for t, s in retry:
+        out.setdefault(t, {})[s] = "pass"
     return {"verdicts": out}
 
 
@@ -234,17 +249,17 @@ def listed(pairs):
     return ", ".join(f"`{t}/{s}`" for t, s in pairs)
 
 
-def gate(results, base, round_result, confirm=None):
-    """(reasons to stop, notes on going). The release goes only when the site round passed, the measure
-    finished, and no statement that passed at the last release fails now.
+def gate(results, round_result, confirm=None, waiting=None, open_issues=()):
+    """(reasons to stop, notes on going). The release goes only when the site rounds passed, the measure
+    finished, and no statement failed twice.
 
-    One run of each test is noisy: between one release's run and the next, several statements change with
-    no change to what they test. So a statement that fell back is run again, as a screen that runs a
-    test again where it differs (run_tests.py screen; CONFIRM is its saved run), and it
-    stops the release only if it fails again there. A statement the run again could not judge still
-    stops it. One that fails but did not exist at the last release does not, as a test waiting on its
-    fix must not (PLAN.md, section 5)."""
+    One run of each test is noisy: between one run and the next, several statements change with no change
+    to what they test. So every statement that fails is run again, once, on Sonnet (run_tests.py screen;
+    CONFIRM is its saved run), and it stops the release only if it fails there too. A statement the run
+    again could not judge still stops it. One that waits on a fix whose issue is still open does not, as a
+    test written before its fix must not (PLAN.md, section 5); once that issue is closed, it counts."""
     reasons, notes = [], []
+    waiting, open_issues = waiting or {}, set(open_issues)
     if round_result != "success":
         reasons.append(f"The site round did not pass (it ended: {round_result}).")
     if results is None:
@@ -254,27 +269,85 @@ def gate(results, base, round_result, confirm=None):
     if unfinished:
         shown = "; ".join(f"`{r['test']}` ({r['coach']}): {r['error']}" for r in unfinished[:10])
         reasons.append(f"{len(unfinished)} runs of the measure did not finish: {shown}.")
-    if base is None:
-        notes.append("No earlier release has a measure to compare with, so the measure's failures did not "
-                     "decide this release.")
-        return reasons, notes
-    fell = candidates(results, base)
+    retry, waited = retry_list(results, waiting, open_issues)
     again = (confirm or {}).get("verdicts", {})
     if confirm is None or any(r.get("error") for r in confirm.get("results", [])):
         again = {}
-    cleared = [(t, s) for t, s in fell if again.get(t, {}).get(s) in ("pass", "unsteady")]
-    fell = [x for x in fell if x not in cleared]
-    if fell:
-        reasons.append(f"Statements that passed at the last release now fail: {listed(fell)}.")
+    cleared = [(t, s) for t, s in retry if again.get(t, {}).get(s) == "pass"]
+    failed = [x for x in retry if x not in cleared]
+    if failed:
+        reasons.append(f"Statements that failed, and failed again when run again: {listed(failed)}.")
     if cleared:
-        notes.append(f"Statements that failed in the full measure but not when run again: {listed(cleared)}.")
-    held = base[1]
-    new = sorted((t, s) for t, stmts in results["verdicts"].items() for s, v in stmts.items()
-                 if v == "fail" and (t, s) not in held)
-    if new:
-        notes.append("New statements that fail, which did not stop it since they did not exist at the last "
-                     f"release: {listed(new)}.")
+        notes.append(f"Statements that failed in the full measure but passed when run again: {listed(cleared)}.")
+    if waited:
+        notes.append("Statements waiting on a fix whose issue is still open, which did not stop it: "
+                     + ", ".join(f"`{t}/{s}` (#{i})" for t, s, i in waited) + ".")
+    passing = sorted((t, s) for (t, s), i in waiting.items()
+                     if results["verdicts"].get(t, {}).get(s) == "pass")
+    if passing:
+        notes.append(f"Statements marked as waiting on a fix that now pass, so their mark can come off: {listed(passing)}.")
     return reasons, notes
+
+
+def testers_due(releases):
+    """The tester rounds never stop a release, so they run every other one: when the last release's record
+    holds none."""
+    return not releases or "## Tester rounds" not in (releases[0].get("body") or "")
+
+
+def reuse_source(failed_issues, main, nxt, ancestor=is_ancestor):
+    """(run, commit) of the newest release the gate stopped since the last release went out, whose measure a
+    release of next may reuse from; or None. Its commit must be on next and not yet on main."""
+    for issue in sorted(failed_issues, key=lambda i: i["number"], reverse=True):
+        body = issue.get("body") or ""
+        mark, run = FAILURE_RE.search(body), RUN_RE.search(body)
+        if not mark or not run or mark.group(1) != "gate":
+            continue
+        sha = mark.group(2)
+        if ancestor(sha, nxt) and not ancestor(sha, main):
+            return run.group(1), sha
+    return None
+
+
+def reuse_plan(old, files, tests):
+    """([rows of old kept], [tests to run]). A test's result is reused only when every statement of it passed
+    in a run that finished, nothing every test reads changed (READ_BY_EVERY_TEST, the pins among it), and its
+    own folder did not change. The coach reads the whole skill in every test, so any change to skills/ runs
+    every test again."""
+    if old is None or any(f.startswith(READ_BY_EVERY_TEST) for f in files):
+        return [], list(tests)
+    rows = {}
+    for r in old["results"]:
+        rows.setdefault(r["test"], []).append(r)
+    kept, run = [], []
+    for t in tests:
+        mine = rows.get(t, [])
+        clean = mine and all(not r.get("error") and r["verdicts"] and all(v["passes"] for v in r["verdicts"].values())
+                             for r in mine)
+        touched = any(f.startswith(f"{EVALS}/{t}/") for f in files)
+        if clean and not touched:
+            kept += mine
+        else:
+            run.append(t)
+    return kept, run
+
+
+def merge(new, kept, due, source):
+    """The measure the release judges: the new run's rows and the reused ones, with which were reused and from
+    where. None when tests were due and no new run came, so that the gate stops."""
+    if due and new is None:
+        return None
+    sys.path.insert(0, HERE)
+    from run_tests import verdicts  # noqa: E402
+    rows = list(kept) + list((new or {}).get("results", []))
+    data = dict(new or {})
+    spent = sum(r.get("cost") or 0.0 for r in (new or {}).get("results", []))
+    data.update({"results": rows, "verdicts": verdicts(rows), "cost": round(spent, 4)})
+    data.setdefault("kind", "full run")
+    reused = sorted({r["test"] for r in kept})
+    if reused:
+        data["reused"] = {"from": source, "tests": reused}
+    return data
 
 
 WAIT_NOTE = ("No release starts while this issue is open. Once it is closed, the release tries again on "
@@ -323,6 +396,14 @@ def failure(stage, sha, base, run_url, reasons=None, moved=False, why=""):
     return title, f"{text}\n\nThe run: {run_url}\n\n{WAIT_NOTE}\n\n<!-- release-failure {stage} {sha} -->"
 
 
+def open_issues(path):
+    """The open issues' numbers, one a line in the file at path; none without one."""
+    if not path or not os.path.exists(path):
+        return set()
+    with open(path, encoding="utf-8") as f:
+        return {int(l) for l in f.read().split() if l.strip().isdigit()}
+
+
 def load_json(path):
     if not path or not os.path.exists(path):
         return None
@@ -350,16 +431,37 @@ def main():
     d.add_argument("last_out", nargs="?", default="")
     d.add_argument("--now")
     c = sub.add_parser("compare")
-    c.add_argument("issues")
-    c.add_argument("main")
     c.add_argument("results")
+    c.add_argument("--rev", required=True)
+    c.add_argument("--open")
     c.add_argument("--baseline-out", required=True)
+    c.add_argument("--cap-out", required=True)
     g = sub.add_parser("gate")
-    g.add_argument("issues")
-    g.add_argument("main")
     g.add_argument("results")
     g.add_argument("round")
+    g.add_argument("--rev", required=True)
+    g.add_argument("--open")
     g.add_argument("--confirm")
+    wi = sub.add_parser("waiting-issues")
+    wi.add_argument("--rev", required=True)
+    te = sub.add_parser("testers")
+    te.add_argument("issues")
+    te.add_argument("main")
+    rs = sub.add_parser("reuse-source")
+    rs.add_argument("failed")
+    rs.add_argument("main")
+    rs.add_argument("next")
+    rp = sub.add_parser("reuse-plan")
+    rp.add_argument("old")
+    rp.add_argument("old_sha")
+    rp.add_argument("new_sha")
+    rp.add_argument("--kept-out", required=True)
+    m = sub.add_parser("merge")
+    m.add_argument("--tests", default="")
+    m.add_argument("--source", default="")
+    m.add_argument("--new")
+    m.add_argument("--kept")
+    m.add_argument("--out", required=True)
     f = sub.add_parser("failure")
     f.add_argument("stage")
     f.add_argument("sha")
@@ -382,18 +484,44 @@ def main():
         now = when(a.now) if a.now else datetime.datetime.now(datetime.timezone.utc)
         print("yes" if due(a.last_out, now) else "no")
     elif a.cmd == "compare":
-        base = baseline(released(load_json(a.issues) or [], a.main))
-        fell = candidates(load_json(a.results), base)
-        if fell:
+        retry, _ = retry_list(load_json(a.results), waiting_at(a.rev), open_issues(a.open))
+        if retry:
             with open(a.baseline_out, "w", encoding="utf-8") as fh:
-                json.dump(baseline_verdicts(base), fh, indent=1)
-            print(",".join(sorted({t for t, _ in fell})))
+                json.dump(retry_baseline(retry), fh, indent=1)
+            tests = sorted({t for t, _ in retry})
+            with open(a.cap_out, "w", encoding="utf-8") as fh:
+                fh.write(str(retry_cap(len(tests))))
+            print(",".join(tests))
     elif a.cmd == "gate":
-        reasons, notes = gate(load_json(a.results), baseline(released(load_json(a.issues) or [], a.main)), a.round,
-                              load_json(a.confirm))
+        reasons, notes = gate(load_json(a.results), a.round, load_json(a.confirm), waiting_at(a.rev),
+                              open_issues(a.open))
         for line in reasons or notes:
             print(f"- {line}")
         return 1 if reasons else 0
+    elif a.cmd == "waiting-issues":
+        for issue in sorted(set(waiting_at(a.rev).values())):
+            print(issue)
+    elif a.cmd == "testers":
+        print("true" if testers_due(released(load_json(a.issues) or [], a.main)) else "false")
+    elif a.cmd == "reuse-source":
+        found = reuse_source(load_json(a.failed) or [], a.main, a.next)
+        if found:
+            print(*found)
+    elif a.cmd == "reuse-plan":
+        from coverage import tests as tests_at
+        tests = tests_at(a.new_sha)
+        kept, run = reuse_plan(load_json(a.old), changed(a.old_sha, a.new_sha), tests)
+        with open(a.kept_out, "w", encoding="utf-8") as fh:
+            json.dump(kept, fh, indent=1, ensure_ascii=False)
+        print("all" if run == tests else ",".join(run))
+    elif a.cmd == "merge":
+        due = [t for t in a.tests.split(",") if t] if a.tests != "all" else ["all"]
+        data = merge(load_json(a.new), load_json(a.kept) or [], due, a.source)
+        if data is None:
+            print("Tests were due and no run of them came, so there is no measure to judge.")
+            return 1
+        with open(a.out, "w", encoding="utf-8") as fh:
+            json.dump(data, fh, indent=1, ensure_ascii=False)
     elif a.cmd == "failure":
         reasons = None
         if a.reasons and os.path.exists(a.reasons):

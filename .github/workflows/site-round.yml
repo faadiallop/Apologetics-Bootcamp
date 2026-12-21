@@ -6,7 +6,8 @@
 #   round file: the short round, or rounds/practice-round.md, which reaches a practice
 #   conversation and costs more, and so runs only by hand.
 # - From the release (release.yml), on the commit it is about to release, and only when that
-#   release changes what the site bundles. A round that fails stops the release.
+#   release changes what the site bundles. A round that fails runs once more, and one that
+#   fails twice stops the release.
 #
 # Who pays: the site's own replies use SITE_TEST_ANTHROPIC_API_KEY, the author's personal key,
 # never the site's, and the copy's spending limits are all set to the cap. The trainee and the
@@ -19,13 +20,15 @@
 # The tester rounds (site/rounds/testers/) run after it, in a job of their own: the same private
 # copy and browser, each trained on by a simulated trainee of a kind the tests do not have. Their
 # sessions are read afterwards, not graded, so that job never fails this workflow or a release.
-# They run with a release, and by hand only when asked for, since each costs what a round costs.
+# They run with every other release (release.py testers), and by hand only when asked for, since
+# each costs what a round costs.
 # By hand, the "testers" box takes "all" or the names of the ones to run (rounds/pick-testers.mjs).
 #
 # The practice rounds (rounds/practice-sample.md) run after it too, in a job of their own: one practice
 # conversation for each group, half through the page's Any topic and half on a topic picked at random,
-# each report naming its group and topic. Unlike the testers they are graded, and a failed one fails
-# this workflow, so it stops a release. They run with a release, and by hand when the "practice" box
+# each report naming its group and topic, picked from the commit so that a run again picks the same.
+# Unlike the testers they are graded: one that fails runs once more on its topic, and one that fails
+# twice fails this workflow, so it stops a release. They run with a release, and by hand when the "practice" box
 # asks: "all", or group:topic pairs to run one again (rounds/practice-sample.mjs).
 name: site round
 
@@ -125,7 +128,7 @@ jobs:
         run: |
           (cd site && npm ci --no-audit --no-fund)
           (cd site/rounds && npm ci --no-audit --no-fund && npx playwright install --with-deps chromium)
-          npm install -g -s @anthropic-ai/claude-code
+          npm install -g -s "@anthropic-ai/claude-code@$(jq -r .claude_code measure/pins.json)"
       - name: Train
         if: steps.go.outputs.run
         working-directory: site
@@ -136,9 +139,21 @@ jobs:
           CAP: ${{ inputs.cap }}
           TURNS: ${{ inputs.turns }}
         run: |
-          set -o pipefail
-          node rounds/run.mjs --round "$ROUND" ${CAP:+--cap "$CAP"} ${TURNS:+--turns "$TURNS"} --out ../site-round.json \
-            | tee ../site-round.md | tee -a "$GITHUB_STEP_SUMMARY"
+          train() {
+            node rounds/run.mjs --round "$ROUND" ${CAP:+--cap "$CAP"} ${TURNS:+--turns "$TURNS"} --out ../site-round.json \
+              > ../site-round.md
+          }
+          # One run is noisy, so a failed round runs once more, and fails only if it fails twice (the owner,
+          # Dec 21, 2026). The first try's report stays in the log.
+          if train; then status=0
+          else
+            { echo "### First try (failed)"; echo; cat ../site-round.md; echo; } | tee -a "$GITHUB_STEP_SUMMARY"
+            if train; then status=0; note="Passed on its second try; the first failed."
+            else status=1; note="Failed twice."; fi
+            { echo "$note"; echo; cat ../site-round.md; } > ../site-round.tmp && mv ../site-round.tmp ../site-round.md
+          fi
+          tee -a "$GITHUB_STEP_SUMMARY" < ../site-round.md
+          exit "$status"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -173,7 +188,7 @@ jobs:
         run: |
           (cd site && npm ci --no-audit --no-fund)
           (cd site/rounds && npm ci --no-audit --no-fund && npx playwright install --with-deps chromium)
-          npm install -g -s @anthropic-ai/claude-code
+          npm install -g -s "@anthropic-ai/claude-code@$(jq -r .claude_code measure/pins.json)"
       - name: Practise once for each group
         timeout-minutes: 100
         working-directory: site
@@ -181,21 +196,32 @@ jobs:
           SITE_TEST_ANTHROPIC_API_KEY: ${{ secrets.SITE_TEST_ANTHROPIC_API_KEY }}
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           PRACTICE: ${{ inputs.practice }}
+          # The picks follow from the commit, so a run again on it picks the same (practice-sample.mjs).
+          PRACTICE_SEED: ${{ inputs.ref || github.sha }}
         run: |
           picks="$(node rounds/practice-sample.mjs "$PRACTICE")"
           mkdir -p ../practice-rounds
           {
             echo "## Practice rounds"
             echo
-            echo "One practice conversation for each group on a private copy of the site: \`any\` started through the page's Any topic, and the arrow names the topic the site picked; the others started on the topic named. A failed one stops the release."
+            echo "One practice conversation for each group on a private copy of the site: \`any\` started through the page's Any topic, and the arrow names the topic the site picked; the others started on the topic named. One that fails runs once more on the same topic, and one that fails twice stops the release."
             echo
           } > ../practice-rounds/summary.md
           failed=0
+          practise() {
+            node rounds/run.mjs --round rounds/practice-sample.md --group "$1" --topic "$2" \
+              --out "../practice-rounds/$1.json" > "../practice-rounds/$1.md"
+          }
           while read -r group topic; do
             [ -n "$group" ] || continue
-            # Every round runs; one that fails is counted, and the next group still practises.
-            if node rounds/run.mjs --round rounds/practice-sample.md --group "$group" --topic "$topic" \
-                 --out "../practice-rounds/$group.json" > "../practice-rounds/$group.md"; then mark="✅"; else mark="❌"; failed=1; fi
+            # Every round runs; one that fails runs once more on the topic it had (through Any topic, the one
+            # the site picked), and fails only if it fails twice. The next group still practises.
+            if practise "$group" "$topic"; then mark="✅"
+            else
+              again="$(node rounds/practice-sample.mjs --retry "../practice-rounds/$group.json" "$topic")"
+              tee -a "$GITHUB_STEP_SUMMARY" < "../practice-rounds/$group.md"
+              if practise "$group" "$again"; then mark="✅ (second try)"; else mark="❌ (twice)"; failed=1; fi
+            fi
             # Into the log as well as the run's page, so the results can be read from the log alone.
             tee -a "$GITHUB_STEP_SUMMARY" < "../practice-rounds/$group.md"
             if [ -s "../practice-rounds/$group.json" ]; then
@@ -235,7 +261,7 @@ jobs:
         run: |
           (cd site && npm ci --no-audit --no-fund)
           (cd site/rounds && npm ci --no-audit --no-fund && npx playwright install --with-deps chromium)
-          npm install -g -s @anthropic-ai/claude-code
+          npm install -g -s "@anthropic-ai/claude-code@$(jq -r .claude_code measure/pins.json)"
       - name: Train as each tester
         # A step that runs out of time fails, which this job may do. A job that runs out of time
         # is cancelled instead, and that would show on the release.

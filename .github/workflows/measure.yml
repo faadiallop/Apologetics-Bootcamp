@@ -6,10 +6,15 @@
 # - From the release (release.yml), the same full run of the commit it is about
 #   to release. Without the subscription token below, it says so and passes,
 #   and the release stops, since nothing showed that the teaching still holds.
-# - From the release again, a run again: where a statement that passed at the
-#   last release failed in the full run, those tests alone, as a screen against
-#   what that release found, so that one unlucky run does not stop a
-#   release (measure/PLAN.md, section 7).
+#   After a release the gate stopped, the release may ask for only some tests,
+#   reusing the rest (release.py reuse-plan).
+# - From the release again, a run again: every test with a statement that failed
+#   in the full run, once more on Sonnet, so that one unlucky run does not stop
+#   a release, while a statement that fails twice does (measure/PLAN.md, section 7).
+#
+# Claude Code is installed at the version measure/pins.json names, which also names
+# the commit of the thought-and-word rules the coach has; both move only by a pull
+# request.
 #
 # Pull requests get no run of the conversation tests: the release's full run is the
 # measure (idea #243, Dec 14, 2026, which dropped the pull-request screen).
@@ -50,6 +55,10 @@ on:
       coaches:
         type: string
         default: "sonnet"
+      tests:
+        description: "Only these tests, comma-separated (all: every test)"
+        type: string
+        default: "all"
       confirm:
         description: "Instead of the full run, run these tests again (comma-separated), as a screen against the run's artifact release-baseline"
         type: string
@@ -83,7 +92,7 @@ jobs:
           COACHES: ${{ inputs.coaches || 'sonnet' }}
           REV: ${{ inputs.ref || github.sha }}
           MEASURE_KEEP: ${{ github.workspace }}/runs
-          TESTS: ${{ github.event_name == 'workflow_dispatch' && inputs.tests || 'all' }}
+          TESTS: ${{ inputs.tests || 'all' }}
           ENGINE: ${{ github.event_name == 'workflow_dispatch' && inputs.engine || '' }}
           SITE_TEST_ANTHROPIC_API_KEY: ${{ secrets.SITE_TEST_ANTHROPIC_API_KEY }}
         run: |
@@ -104,7 +113,7 @@ jobs:
           fi
           # Claude Code would bill an API key in its environment instead of the plan.
           unset ANTHROPIC_API_KEY
-          npm install -g -s @anthropic-ai/claude-code
+          npm install -g -s "@anthropic-ai/claude-code@$(jq -r .claude_code measure/pins.json)"
           python3 measure/run_tests.py run --engine claude-code --rev "$REV" --tests "$TESTS" --out results.json --cap "$CAP" --coaches "$COACHES" \
             | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
@@ -127,12 +136,12 @@ jobs:
         if: hashFiles('results.json') != '' && !inputs.ref
         run: python3 measure/run_tests.py verdict results.json
 
-  # From the release only: the tests that fell back since the last release, run again as a screen
-  # against what that release found (release.py compare wrote it). A statement passes there if one
-  # run with Sonnet agrees with the stored run, or fails in at most one of three (run_tests.py).
+  # From the release only: every test with a statement that failed in the full run, once more with
+  # Sonnet, as a screen against those statements as passing (release.py compare wrote it). What fails
+  # there has failed twice, and stops the release (release.py gate).
   confirm:
     if: inputs.confirm
-    name: Conversation tests (run again where the release fell back)
+    name: Conversation tests (run again what failed)
     runs-on: ubuntu-latest
     timeout-minutes: 120
     environment: measure
@@ -162,7 +171,7 @@ jobs:
             exit 0
           fi
           # The screen exits 1 when a statement still fails; the release's gate reads its file either way.
-          npm install -g -s @anthropic-ai/claude-code
+          npm install -g -s "@anthropic-ai/claude-code@$(jq -r .claude_code measure/pins.json)"
           python3 measure/run_tests.py screen --engine claude-code --rev "$REV" --tests "$TESTS" \
             --baseline baseline/baseline.json --out confirm.json --cap "$CAP" | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4

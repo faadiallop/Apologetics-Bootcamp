@@ -9,7 +9,7 @@ import { everyTurnStatements, parseRound, roundProblems } from "./round-file.mjs
 import { claudeCommand } from "./claude-cli.mjs";
 import { practiceChecks, turnLogReader, waits } from "./turn-log.mjs";
 import { heardLines } from "./heard.mjs";
-import { fillPractice, membersOf, pickTopic, sitePicked } from "./practice-sample.mjs";
+import { chance, fillPractice, membersOf, pickTopic, sitePicked } from "./practice-sample.mjs";
 import { saysEnd, withoutSentenceMarks } from "./reply-marks.mjs";
 
 const SITE = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -175,7 +175,7 @@ async function run() {
       // The site picks the topic; it is read from the saved session once the conversation is over.
       log(`Practice on ${round.group}: Any topic`);
     } else {
-      const topic = round.practiceTopic === "random" ? pickTopic(offered) : offered.find((t) => t.id === round.practiceTopic);
+      const topic = round.practiceTopic === "random" ? pickTopic(offered, chance(round.group)) : offered.find((t) => t.id === round.practiceTopic);
       check("The practice topic is one the page offers", Boolean(topic),
         topic ? `${topic.id}, of ${offered.length}` : `${round.practiceTopic}, not among: ${offered.map((t) => t.id).join(", ") || "none"}`);
       if (!topic) return;
