@@ -22,12 +22,15 @@ const ISLAM = {
     knowledge: 6, wisdom: 5, character: 7, overall: 6, passed: false, done_well: "You asked before you answered.", to_change: null,
   },
 };
+// Atheism has a card too, saved before Islam's, so Continue training resumes Islam and an Atheism address must
+// choose Atheism's row itself.
+const ATHEISM = { ...ISLAM, group: "atheism", next: null, tactics: [], hard_tactics: [], last_round: null };
 const STATUS = { sittings_left: { today: 2, month: 30 }, sittings_a_day: 2, practice_topics: {} };
 
 async function open(hash: string, width: number) {
   page = await openPage(
     (r: SiteRequest) => {
-      if (r.path === "/api/cards") return json({ groups: { islam: { fields: ISLAM, saved_at: 5, last_turn_at: 5 } } });
+      if (r.path === "/api/cards") return json({ groups: { islam: { fields: ISLAM, saved_at: 5, last_turn_at: 5 }, atheism: { fields: ATHEISM, saved_at: 3, last_turn_at: 3 } } });
       if (r.path === "/api/status") return json(STATUS);
       return json({});
     },
@@ -67,13 +70,13 @@ const tacticNames = () => all("#pane li.tactic").map((li) => words(li.querySelec
 const follow = async (el: El | null) => { el!.click(); await page.settle(); };
 const filterButton = (name: string) => all("#pane [data-act=filter]").find((b) => words(b) === name) ?? null;
 
-// Home, as it shows a progress view in its pane: the side menu on Training and Islam's row chosen.
-function expectHomeWithPane() {
+// Home, as it shows a progress view in its pane: the side menu on Training and the group's row chosen, alone.
+function expectHomeWithPane(group = "islam") {
   expect(shown(q("#choose"))).toBe(true);
   expect(shown(q("#page"))).toBe(false);
   expect(shown(q("#side"))).toBe(true);
   expect(sideOn()).toBe("Training");
-  expect(chosenRows()).toEqual(["islam"]);
+  expect(chosenRows()).toEqual([group]);
   expect(shown(pane())).toBe(true);
 }
 
@@ -131,6 +134,22 @@ describe("C14: at desktop width the tactic board and the last round open in the 
     expectHomeWithPane();
     expect(paneHeading()).toBe("Not a pass yet");
     expect(firstInPane()).toEqual({ tag: "a", text: "Your path", href: "#path/islam" });
+    // The round itself, as its full page shows it for Islam: the overall score, the passes in a row at the drill,
+    // the three scores, the rescues' count, and what was done well.
+    expect(words(pane()!.querySelector(".score"))).toBe("6");
+    expect(words(pane()!.querySelector(".score")?.parentElement ?? null)).toMatch(/^6\s*out of 10$/);
+    expect(words(pane())).toContain("Passes in a row: 0 of 2");
+    expect(all("#pane .scores [role=img]").map((b) => b.getAttribute("aria-label"))).toEqual(["Knowledge: 6 out of 10", "Wisdom: 5 out of 10", "Character: 7 out of 10"]);
+    expect(words(pane())).toContain("1 of 4 chances");
+    const doneWell = all("#pane section").find((s) => words(s.querySelector("h3")) === "Done well") ?? null;
+    expect(words(doneWell?.querySelector("p") ?? null)).toBe("You asked before you answered.");
+  });
+
+  it("chooses the row of the group the address names, not the group Continue training resumes", async () => {
+    await open("#tactics/atheism", DESK);
+    expectHomeWithPane("atheism");
+    expect(paneHeading()).toBe("Tactic board");
+    expect(firstInPane()).toEqual({ tag: "a", text: "Your path", href: "#path/atheism" });
   });
 });
 
