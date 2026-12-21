@@ -458,7 +458,7 @@ const inView = (b, height) => b.top >= 0 && b.bottom <= height;
   await page.locator("#pane:not([hidden]) #start").waitFor();
   const rows = await laid(page);
   await shot(page, "training-rows-wide");
-  check(rows.length === 5 && tidy(rows), "At 1280 by 800, each Training row is one row: name and stage line on the left, the chevron on the right", rows);
+  check(rows.length === 6 && tidy(rows), "At 1280 by 800, each Training row is one row: name and stage line on the left, the chevron on the right", rows);
   await page.close();
 }
 
@@ -466,8 +466,8 @@ const inView = (b, height) => b.top >= 0 && b.bottom <= height;
   const { page } = await grown(390, 844);
   const rows = await laid(page), width = await wide(page), find = await page.locator("#find-group").isVisible();
   await shot(page, "practice-grown-phone");
-  check(rows.length === 11 && tidy(rows) && width <= 390 && find,
-    "At 390 by 844, eleven Practice groups make one tidy list with a Find a group box, and nothing runs off the side", { rows: rows.length, tidy: tidy(rows), width, find });
+  check(rows.length === 12 && tidy(rows) && width <= 390 && find,
+    "At 390 by 844, twelve Practice groups make one tidy list with a Find a group box, and nothing runs off the side", { rows: rows.length, tidy: tidy(rows), width, find });
 
   await page.fill("#find-group", "zzz");
   const none = await text(page, "#groups .empty");
@@ -475,7 +475,7 @@ const inView = (b, height) => b.top >= 0 && b.bottom <= height;
   const back = await page.locator("#groups [data-group]").count();
   await page.fill("#find-group", "group 9");
   const found = await page.locator("#groups [data-group]").evaluateAll((els) => els.map((e) => e.dataset.group));
-  check(/No group matches “zzz”/.test(none) && back === 11 && found.join() === "sample-9",
+  check(/No group matches “zzz”/.test(none) && back === 12 && found.join() === "sample-9",
     "Find a group filters the list, says when nothing matches, and Show all groups brings every group back", { none, back, found });
   await page.fill("#find-group", "");
 
@@ -503,8 +503,8 @@ const inView = (b, height) => b.top >= 0 && b.bottom <= height;
   await page.waitForFunction(() => document.querySelector("#pane h2")?.textContent === "Sample group 11");
   const pane = await box(page, "#pane"), start = await box(page, "#start-practice");
   await shot(page, "practice-grown-wide");
-  check(rows.length === 11 && tidy(rows) && width <= 1280 && pane.top >= 0 && inView(start, 800),
-    "At 1280 by 800, eleven Practice groups make one tidy list, and picking the last keeps its pane and Start practice in view",
+  check(rows.length === 12 && tidy(rows) && width <= 1280 && pane.top >= 0 && inView(start, 800),
+    "At 1280 by 800, twelve Practice groups make one tidy list, and picking the last keeps its pane and Start practice in view",
     { tidy: tidy(rows), width, pane, start });
   await page.locator('#groups [data-group="sample-6"]').click();
   await page.waitForFunction(() => document.querySelector("#pane h2")?.textContent === "Sample group 6");
