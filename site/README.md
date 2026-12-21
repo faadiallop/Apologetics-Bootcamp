@@ -216,7 +216,7 @@ It uses the author's Claude subscription, so it never runs on a schedule or a pu
 
 On this machine, from `site`, with `claude` signed in: `cd rounds; npm.cmd install; npx.cmd playwright install chromium; cd ..`, then `node rounds/run.mjs --cap 0.5`. Started from a session of the Claude desktop app, it uses the copy of Claude Code that app runs.
 
-**The testers.** The same script also trains as each tester in `rounds/testers/`: simulated trainees of kinds the tests do not have, such as one who argues well and mocks. A tester's round is not graded. Its session is kept whole and read afterwards, and only what holds up is proposed to the author (`rounds/testers/README.md`). The testers train with each release that changes what the site bundles, after the round above, and by hand when the "site round" is started with "all", or the names of the testers to run (such as `zealous,arguer`), in its "testers" box. Each may cost up to the cap; nothing in them can fail a release.
+**The testers.** The same script also trains as each tester in `rounds/testers/`: simulated trainees of kinds the tests do not have, such as one who argues well and mocks. A tester's round is not graded. Its session is kept whole and read afterwards, and only what holds up is proposed to the author (`rounds/testers/README.md`). The testers train with every other release that changes what the site bundles, beside the round above, and by hand when the "site round" is started with "all", or the names of the testers to run (such as `zealous,arguer`), in its "testers" box. Each may cost up to the cap; nothing in them can fail a release.
 
 ## Not built yet
 
