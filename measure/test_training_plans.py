@@ -13,7 +13,7 @@ WORD = re.compile(r"\bopponents?\b", re.IGNORECASE)
 
 class NoOpponent(unittest.TestCase):
     def test_c4_no_training_plan_file_uses_the_word_opponent(self):
-        files = sorted(glob.glob(os.path.join(SOPS, "21-training-plans*.md")))
+        files = sorted(glob.glob(os.path.join(SOPS, "21-training-plans*.md")) + glob.glob(os.path.join(SOPS, "*", "21-training-plans*.md")))
         self.assertEqual(len(files), 7, "the shared plan and the six group plans")
         found = []
         for path in files:
@@ -32,7 +32,7 @@ SAYS_THE_FLAW = re.compile(
 class FlawShownByTheQuestion(unittest.TestCase):
     def test_c18_no_plan_asks_him_to_say_the_flaw_before_the_question(self):
         """D2, C18: the flaw is shown by the question he asks; no plan has him say it to the coach first."""
-        files = sorted(glob.glob(os.path.join(SOPS, "21-training-plans*.md")))
+        files = sorted(glob.glob(os.path.join(SOPS, "21-training-plans*.md")) + glob.glob(os.path.join(SOPS, "*", "21-training-plans*.md")))
         found = []
         rows = 0
         for path in files:
@@ -59,7 +59,7 @@ FACTS = re.compile(r"\bFacts\b")
 def group_plans():
     """{group: path} for each group's plan."""
     out = {}
-    for path in sorted(glob.glob(os.path.join(SOPS, "21-training-plans-*.md"))):
+    for path in sorted(glob.glob(os.path.join(SOPS, "*", "21-training-plans-*.md"))):
         out[GROUP_PLAN.search(os.path.basename(path)).group(1)] = path
     return out
 
@@ -79,7 +79,7 @@ def stage_rows(path):
 def kinds_the_material_uses(group):
     """The kinds of Experts and facts the group's material uses, read from its fixed teaching pieces
     (a group has a piece only for the tactics its material uses)."""
-    with open(os.path.join(ROOT, "skills", "apologetics-boot-camp", "fixed", f"{group}.md"),
+    with open(os.path.join(SOPS, group, "fixed-pieces.md"),
               encoding="utf-8") as f:
         text = f.read()
     kinds = set()
@@ -95,7 +95,7 @@ class ExpertsAndFactsStage(unittest.TestCase):
         """#323, C1: stage "10. Experts and facts" follows "9. Find the flaw", names only the kinds the
         group's material uses, with a "Pass when" line of its own; Find the flaw names neither kind."""
         plans = group_plans()
-        sops = {re.match(r"1\d-(.+)\.md$", f).group(1) for f in os.listdir(SOPS) if re.match(r"1\d-.+\.md$", f)}
+        sops = {re.match(r"1\d-(.+)\.md$", os.path.basename(f)).group(1) for f in glob.glob(os.path.join(SOPS, "*", "1[0-9]-*.md"))}
         self.assertEqual(set(plans), sops, "a plan for every group's SOP")
         for group, path in plans.items():
             with self.subTest(group=group):

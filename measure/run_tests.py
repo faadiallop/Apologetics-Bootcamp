@@ -120,12 +120,12 @@ def coach_system(rev, group):
     parts = [{"type": "text", "text": shared, "cache_control": {"type": "ephemeral"}}]
     if group:
         _, name, number = coverage.GROUPS[group]
-        fixed = coverage.read(f"{coverage.FIXED}{group}.md", rev)
+        fixed = coverage.read(f"{coverage.group_folder(group)}fixed-pieces.md", rev)
         own = (f"The trainee's group is {name}. Its materials follow." +
-               "".join(file_block("sops/" + f, coverage.read(sops + f, rev))
+               "".join(file_block(f"sops/{group}/" + f, coverage.read(coverage.group_folder(group) + f, rev))
                        for f in (f"{number}-{group}.md", f"20-response-bank-{group}.md",
                                  f"21-training-plans-{group}.md")))
-        own += (file_block(f"fixed/{group}.md", fixed) if re.search(r"^Status: approved\s*$", fixed, re.M)
+        own += (file_block(f"sops/{group}/fixed-pieces.md", fixed) if re.search(r"^Status: approved\s*$", fixed, re.M)
                 else "\n\nThis group has no approved fixed pieces, so compose those parts yourself.")
         parts.append({"type": "text", "text": own, "cache_control": {"type": "ephemeral"}})
     return parts
