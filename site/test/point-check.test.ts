@@ -116,7 +116,7 @@ describe("the local bridge's check", () => {
       calls.push({ url, body: JSON.parse(init.body), key: init.headers["x-api-key"] });
       return new Response(JSON.stringify({ content: [{ type: "text", text: "Yes" }] }));
     };
-    const answer = await checkPoint(pointCheckRequest(POINT_SLOT, ["Which Injil?"]), "Paul corrupted it.", "k", fake);
+    const answer = await checkPoint(pointCheckRequest(POINT_SLOT, ["Which Injil?"]), "Paul corrupted it.", { key: "k", call: fake });
     expect(answer).toBe(true);
     expect(calls[0].url).toBe("https://api.anthropic.com/v1/messages");
     expect(calls[0].key).toBe("k");
@@ -124,8 +124,29 @@ describe("the local bridge's check", () => {
     expect(calls[0].body.messages[0].content).not.toContain(POINT_SLOT);
   });
 
-  it("answers nothing without a key, or when the call fails", async () => {
-    expect(await checkPoint(pointCheckRequest(POINT_SLOT, []), "p", "", fetch)).toBeNull();
-    expect(await checkPoint(pointCheckRequest(POINT_SLOT, []), "p", "k", async () => { throw new Error("down"); })).toBeNull();
+  // Dec 21, 2026: the test key ran out of credit, and the owner asked that tests run on his own Claude usage.
+  // Without a key named for the check, it is asked of Claude Code, with the request's model, effort, system and question.
+  it("without a key, asks Claude Code the same question on the request's model and effort", async () => {
+    const asked: { model: string; system: string; output_config?: { effort?: string }; messages: { content: string }[] }[] = [];
+    const answer = await checkPoint(pointCheckRequest(POINT_SLOT, ["Which Injil?"]), "Paul corrupted it.", {
+      key: "", ask: async (body) => (asked.push(body), "No."),
+    });
+    expect(answer).toBe(false);
+    expect(asked[0].model).toBe("claude-haiku-5-5");
+    expect(asked[0].output_config?.effort).toBe("low");
+    expect(asked[0].system).toContain("Answer yes or no.");
+    expect(asked[0].messages[0].content).toContain("The member's point: Paul corrupted it.");
+  });
+
+  it("answers nothing, and says why, when the call fails", async () => {
+    const told: string[] = [];
+    const onError = (why: string) => told.push(why);
+    expect(await checkPoint(pointCheckRequest(POINT_SLOT, []), "p", { key: "k", call: async () => { throw new Error("down"); }, onError })).toBeNull();
+    expect(await checkPoint(pointCheckRequest(POINT_SLOT, []), "p", { key: "", ask: async () => { throw new Error("signed out"); }, onError })).toBeNull();
+    expect(await checkPoint(pointCheckRequest(POINT_SLOT, []), "p", {
+      key: "k", onError,
+      call: async () => new Response(JSON.stringify({ error: { message: "Your credit balance is too low" } }), { status: 400 }),
+    })).toBeNull();
+    expect(told).toEqual(["down", "signed out", "400: Your credit balance is too low"]);
   });
 });

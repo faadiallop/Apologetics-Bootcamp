@@ -9,10 +9,11 @@
 #   release changes what the site bundles. A round that fails runs once more, and one that
 #   fails twice stops the release.
 #
-# Who pays: the site's own replies use SITE_TEST_ANTHROPIC_API_KEY, the author's personal key,
-# never the site's, and the copy's spending limits are all set to the cap. The trainee and the
-# grader run through Claude Code on the author's subscription (CLAUDE_CODE_OAUTH_TOKEN).
-# Without both secrets in the "measure" environment, it says so and passes.
+# Who pays: all of it runs on the author's own Claude usage (the owner, Dec 21, 2026: "all testing
+# should run on my personal usage"). The copy has no API key: its coach runs through Claude Code
+# (COACH_ENGINE=claude-code), as do the trainee and the grader, on CLAUDE_CODE_OAUTH_TOKEN. The copy's
+# spending limits are all set to the cap, against what its replies would cost at API prices.
+# Without that secret in the "measure" environment, it says so and passes.
 #
 # The secrets are only ever beside main's or next's own code: this workflow has no pull
 # request trigger, and the measure environment should be limited to main and next.
@@ -109,13 +110,12 @@ jobs:
       - name: Decide whether to run
         id: go
         env:
-          KEY: ${{ secrets.SITE_TEST_ANTHROPIC_API_KEY }}
           TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           BASE: ${{ inputs.base }}
           REF: ${{ inputs.ref || github.sha }}
         run: |
-          if [ -z "$KEY" ] || [ -z "$TOKEN" ]; then
-            echo "Site round not run: the measure environment needs both SITE_TEST_ANTHROPIC_API_KEY and CLAUDE_CODE_OAUTH_TOKEN." \
+          if [ -z "$TOKEN" ]; then
+            echo "Site round not run: the measure environment needs CLAUDE_CODE_OAUTH_TOKEN." \
               | tee -a "$GITHUB_STEP_SUMMARY" | tee site-round.md
             exit 0
           fi
@@ -138,7 +138,6 @@ jobs:
         if: steps.go.outputs.run
         working-directory: site
         env:
-          SITE_TEST_ANTHROPIC_API_KEY: ${{ secrets.SITE_TEST_ANTHROPIC_API_KEY }}
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           ROUND: ${{ inputs.round || 'rounds/short-round.md' }}
           CAP: ${{ inputs.cap }}
@@ -198,7 +197,6 @@ jobs:
         timeout-minutes: 100
         working-directory: site
         env:
-          SITE_TEST_ANTHROPIC_API_KEY: ${{ secrets.SITE_TEST_ANTHROPIC_API_KEY }}
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           PRACTICE: ${{ inputs.practice }}
           # The picks follow from the commit, so a run again on it picks the same (practice-sample.mjs).
@@ -249,7 +247,8 @@ jobs:
 
   # The practice point check (site/src/point-check.ts) tried on earlier practice tries, by hand only (the owner,
   # Dec 21, 2026: test it cheaply first, and run the full practice rounds only if it gets them right). It reads
-  # the practice-rounds artifacts of the runs that rounds/point-check-cases.json names and asks Haiku each case.
+  # the practice-rounds artifacts of the runs that rounds/point-check-cases.json names and asks Haiku each case,
+  # through Claude Code on the owner's own Claude usage.
   point-check:
     name: Point check on earlier practice tries
     if: ${{ inputs.point_check }}
@@ -266,8 +265,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Install the site
-        run: cd site && npm ci --no-audit --no-fund
+      - name: Install the site and Claude Code
+        run: |
+          (cd site && npm ci --no-audit --no-fund)
+          npm install -g -s "@anthropic-ai/claude-code@$(jq -r .claude_code measure/pins.json)"
       - name: Fetch the practice tries
         env:
           GH_TOKEN: ${{ github.token }}
@@ -277,12 +278,14 @@ jobs:
           done
       - name: Ask the point check each case
         working-directory: site
+        # On the owner's own Claude usage, through Claude Code, as the practice rounds' bridge asks it
+        # (the owner, Dec 21, 2026: "we should be testing with my personal usage").
         env:
-          SITE_TEST_ANTHROPIC_API_KEY: ${{ secrets.SITE_TEST_ANTHROPIC_API_KEY }}
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           POINT_CHECK_RUNS: ${{ github.workspace }}/practice-runs
         run: |
-          if [ -z "$SITE_TEST_ANTHROPIC_API_KEY" ]; then
-            echo "Point check not run: the measure environment needs SITE_TEST_ANTHROPIC_API_KEY." | tee -a "$GITHUB_STEP_SUMMARY"
+          if [ -z "$CLAUDE_CODE_OAUTH_TOKEN" ]; then
+            echo "Point check not run: the measure environment needs CLAUDE_CODE_OAUTH_TOKEN." | tee -a "$GITHUB_STEP_SUMMARY"
             exit 1
           fi
           npx vitest run test/point-check-live.test.ts
@@ -315,7 +318,6 @@ jobs:
         timeout-minutes: 100
         working-directory: site
         env:
-          SITE_TEST_ANTHROPIC_API_KEY: ${{ secrets.SITE_TEST_ANTHROPIC_API_KEY }}
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           CAP: ${{ inputs.cap || '1' }}
           TESTERS: ${{ inputs.testers }}
