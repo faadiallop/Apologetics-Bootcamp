@@ -46,5 +46,35 @@ class ReleasePublishJob(unittest.TestCase):
         self.assertIn("!cancelled()", condition)
 
 
+class PracticeRoundsAtRelease(unittest.TestCase):
+    """Every release runs a practice round for each group, and a failed one stops it (the owner, Dec 21, 2026)."""
+
+    def job(self):
+        t = text("site-round.yml")
+        start = t.index("\n  practice:\n")
+        end = t.index("\n  testers:\n", start)
+        return t[start:end]
+
+    def test_a_release_asks_for_them(self):
+        t = text("site-round.yml")
+        call = t[t.index("  workflow_call:"):t.index("\npermissions:")]
+        practice = call[call.index("      practice:"):]
+        self.assertRegex(practice, r"type: boolean\s+default: true")
+        self.assertNotIn("practice:", text("release.yml").split("uses: ./.github/workflows/site-round.yml")[1].split("secrets:")[0])
+
+    def test_they_run_every_group_from_the_practice_sample(self):
+        job = self.job()
+        self.assertIn('node rounds/practice-sample.mjs "$PRACTICE"', job)
+        self.assertIn("--round rounds/practice-sample.md", job)
+
+    def test_a_failed_round_fails_the_job(self):
+        job = self.job()
+        self.assertNotIn("continue-on-error", job)
+        self.assertIn('exit "$failed"', job)
+
+    def test_the_release_record_names_them(self):
+        self.assertIn("practice-rounds/summary.md", text("release.yml"))
+
+
 if __name__ == "__main__":
     unittest.main()

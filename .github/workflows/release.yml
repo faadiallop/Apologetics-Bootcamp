@@ -215,6 +215,11 @@ jobs:
         with:
           name: tester-rounds
           path: tester-rounds
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: practice-rounds
+          path: practice-rounds
       - id: gate
         env:
           GH_TOKEN: ${{ github.token }}
@@ -232,6 +237,8 @@ jobs:
             if [ -s verdict.md ]; then { echo; echo "## Notes"; echo; cat verdict.md; } >> record.md; fi
           fi
           if [ -s site-round/site-round.md ]; then { echo; cat site-round/site-round.md; } >> record.md; fi
+          # One line for each practice round, naming its group and topic.
+          if [ -s practice-rounds/summary.md ]; then { echo; cat practice-rounds/summary.md; } >> record.md; fi
           # One line for each tester round; the sessions themselves stay in the run's files.
           if [ -s tester-rounds/summary.md ]; then
             { echo; cat tester-rounds/summary.md; } >> record.md
