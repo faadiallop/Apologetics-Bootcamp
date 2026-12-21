@@ -1,0 +1,104 @@
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { describe, expect, it } from "vitest";
+import { parseRound, roundProblems } from "./round-file.mjs";
+import { fillPractice, groupsOf, membersOf, pickPractice, pickTopic, sitePicked } from "./practice-sample.mjs";
+import { GROUP_IDS } from "../src/card";
+import { newPracticeSession } from "../src/engine";
+
+// Every release runs one practice conversation for each group, so that practice mode is tested on the real
+// site each time (the owner, Dec 21, 2026). Half the groups, a different half each release, go through the
+// page's "Any topic" choice, so the site's own pick is tested; the rest start on a topic the round picks at
+// random from those the page offers. The round names its group and topic, so a failure can be run again.
+
+const here = dirname(fileURLToPath(import.meta.url));
+const page = readFileSync(join(here, "..", "public", "index.html"), "utf8");
+const template = parseRound(readFileSync(join(here, "practice-sample.md"), "utf8"));
+
+describe("the practice sample round", () => {
+  it("is graded, picks its topic at random, and brings no card", () => {
+    expect(roundProblems(template)).toEqual([]);
+    expect(template.tester).toBe(false);
+    expect(template.practiceTopic).toBe("random");
+    expect(template.card).toBe("");
+    expect(template.statements.length).toBeGreaterThanOrEqual(7);
+  });
+
+  it("is filled in for any group and topic, leaving no blank to fill", () => {
+    const started = fillPractice(template, { group: "atheism", members: "atheists" });
+    expect(started.group).toBe("atheism");
+    expect(started.trainee).toContain("atheists");
+    expect(started.trainee).not.toMatch(/\{\{|\}\}/); // the trainee needs no topic, which Any topic leaves unknown until the site picks
+    const filled = fillPractice(started, { topicName: "Why does God allow evil?" });
+    expect(filled.statements.join("\n")).toContain("Why does God allow evil?");
+    expect([filled.trainee, ...filled.statements].join("\n")).not.toMatch(/\{\{|\}\}/);
+    expect(template.trainee).toMatch(/\{\{members\}\}/); // the template itself is left as it was
+  });
+});
+
+describe("the topic the site picked for Any topic", () => {
+  const offered = [{ id: "evil", name: "Why does God allow evil?" }, { id: "logic", name: "Logic and reason" }];
+
+  it("is read from the practice session the site saved", () => {
+    const session = newPracticeSession("2026-12-21", { id: "logic", name: "Logic and reason", rows: [2, 3] }, "A philosophy student");
+    const state = JSON.stringify(session);
+    expect(sitePicked([{ id: "training-1", state: "{}" }, { id: "practice-1", state }], offered)).toEqual(offered[1]);
+  });
+
+  it("is none when no practice session names one of the topics offered", () => {
+    const state = JSON.stringify(newPracticeSession("2026-12-21", { id: "x", name: "Something else", rows: [1] }, "A member"));
+    expect(sitePicked([{ id: "practice-1", state }], offered)).toBeNull();
+    expect(sitePicked([], offered)).toBeNull();
+  });
+});
+
+describe("the page's groups and their members", () => {
+  it("reads every group the site has, each with the words for its members", () => {
+    const groups = groupsOf(page);
+    expect(groups.map(([id]) => id)).toEqual([...GROUP_IDS]);
+    const members = membersOf(page);
+    for (const id of GROUP_IDS) expect(members[id]).toMatch(/\w/);
+  });
+});
+
+describe("which practice rounds to run", () => {
+  const groups = [...GROUP_IDS];
+
+  it("runs every group when asked for all, as a release asks: half through the page's Any topic, half on a topic it picks", () => {
+    for (const asked of ["all", "true"]) {
+      const { pairs } = pickPractice(asked, groups, () => 0.5);
+      expect(pairs.map((p) => p.group).sort()).toEqual([...groups].sort());
+      expect(pairs.filter((p) => p.topic === "any")).toHaveLength(3);
+      expect(pairs.filter((p) => p.topic === "random")).toHaveLength(3);
+    }
+  });
+
+  it("changes which groups go through Any topic from one release to the next", () => {
+    const draws = (list) => { let i = 0; return () => list[i++ % list.length]; };
+    const viaAny = (r) => pickPractice("all", groups, r).pairs.filter((p) => p.topic === "any").map((p) => p.group);
+    expect(viaAny(draws([0.1, 0.2, 0.3, 0.7, 0.8, 0.9]))).toEqual(groups.slice(0, 3));
+    expect(viaAny(draws([0.9, 0.8, 0.7, 0.3, 0.2, 0.1]))).toEqual(groups.slice(3));
+  });
+
+  it("runs none when asked for none", () => {
+    for (const asked of ["", "none", "false", undefined]) expect(pickPractice(asked, groups)).toEqual({ pairs: [] });
+  });
+
+  it("runs a named topic again, Any topic when named, or a random one for a group named alone", () => {
+    expect(pickPractice("islam:paul, jewish-people:any, atheism", groups)).toEqual({
+      pairs: [{ group: "islam", topic: "paul" }, { group: "jewish-people", topic: "any" }, { group: "atheism", topic: "random" }],
+    });
+  });
+
+  it("refuses a group the site does not have, before anything is spent", () => {
+    expect(pickPractice("hindus:karma", groups).error).toMatch(/hindus/);
+  });
+
+  it("picks the topic by the chance it is given, from the topics offered", () => {
+    const offered = [{ id: "a", name: "A" }, { id: "b", name: "B" }, { id: "c", name: "C" }];
+    expect(pickTopic(offered, () => 0)).toEqual(offered[0]);
+    expect(pickTopic(offered, () => 0.99)).toEqual(offered[2]);
+    expect(pickTopic([], () => 0)).toBeNull();
+  });
+});

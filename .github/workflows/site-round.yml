@@ -21,6 +21,12 @@
 # sessions are read afterwards, not graded, so that job never fails this workflow or a release.
 # They run with a release, and by hand only when asked for, since each costs what a round costs.
 # By hand, the "testers" box takes "all" or the names of the ones to run (rounds/pick-testers.mjs).
+#
+# The practice rounds (rounds/practice-sample.md) run after it too, in a job of their own: one practice
+# conversation for each group, half through the page's Any topic and half on a topic picked at random,
+# each report naming its group and topic. Unlike the testers they are graded, and a failed one fails
+# this workflow, so it stops a release. They run with a release, and by hand when the "practice" box
+# asks: "all", or group:topic pairs to run one again (rounds/practice-sample.mjs).
 name: site round
 
 on:
@@ -39,6 +45,10 @@ on:
         description: "Tester rounds after it: blank for none, all, or names such as zealous,arguer (each may cost up to the cap)"
         type: string
         default: ""
+      practice:
+        description: "Practice rounds after it: blank for none, all (every group: half through Any topic, half on a random topic), or group:topic such as islam:paul, jewish-people:any or atheism"
+        type: string
+        default: ""
   workflow_call:
     inputs:
       ref:
@@ -53,6 +63,10 @@ on:
         default: "1"
       testers:
         description: "Also run the tester rounds (site/rounds/testers/)"
+        type: boolean
+        default: true
+      practice:
+        description: "Also run a practice round for every group (site/rounds/practice-sample.md)"
         type: boolean
         default: true
 
@@ -79,6 +93,11 @@ jobs:
         env:
           TESTERS: ${{ inputs.testers }}
         run: node rounds/pick-testers.mjs "$TESTERS"
+      - name: Check the practice rounds asked for
+        working-directory: site
+        env:
+          PRACTICE: ${{ inputs.practice }}
+        run: node rounds/practice-sample.mjs "$PRACTICE"
       - name: Decide whether to run
         id: go
         env:
@@ -127,6 +146,69 @@ jobs:
           path: |
             site-round.md
             site-round.json
+          if-no-files-found: ignore
+          retention-days: 90
+
+  # Practice mode on the real site, for every group, each release (the owner, Dec 21, 2026): half the
+  # groups, a different half each time, start through the page's Any topic, so that the site's own pick
+  # is tested; the rest start on a topic picked at random from those the page offers. Each report names
+  # its group and topic, so a failure can be run again on the same topic. A failed practice round fails
+  # this job, and so stops a release, as a failed training round does.
+  practice:
+    name: Practice rounds
+    needs: round
+    if: ${{ !cancelled() && needs.round.outputs.run == 'true' && inputs.practice }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    environment: measure
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || '' }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install the site, the browser and Claude Code
+        run: |
+          (cd site && npm ci --no-audit --no-fund)
+          (cd site/rounds && npm ci --no-audit --no-fund && npx playwright install --with-deps chromium)
+          npm install -g -s @anthropic-ai/claude-code
+      - name: Practise once for each group
+        timeout-minutes: 100
+        working-directory: site
+        env:
+          SITE_TEST_ANTHROPIC_API_KEY: ${{ secrets.SITE_TEST_ANTHROPIC_API_KEY }}
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          PRACTICE: ${{ inputs.practice }}
+        run: |
+          picks="$(node rounds/practice-sample.mjs "$PRACTICE")"
+          mkdir -p ../practice-rounds
+          {
+            echo "## Practice rounds"
+            echo
+            echo "One practice conversation for each group on a private copy of the site: \`any\` started through the page's Any topic, and the arrow names the topic the site picked; the others started on the topic named. A failed one stops the release."
+            echo
+          } > ../practice-rounds/summary.md
+          failed=0
+          while read -r group topic; do
+            [ -n "$group" ] || continue
+            # Every round runs; one that fails is counted, and the next group still practises.
+            if node rounds/run.mjs --round rounds/practice-sample.md --group "$group" --topic "$topic" \
+                 --out "../practice-rounds/$group.json" > "../practice-rounds/$group.md"; then mark="✅"; else mark="❌"; failed=1; fi
+            cat "../practice-rounds/$group.md" >> "$GITHUB_STEP_SUMMARY"
+            if [ -s "../practice-rounds/$group.json" ]; then
+              echo "- $mark $(jq -r .summary "../practice-rounds/$group.json")" >> ../practice-rounds/summary.md
+            else
+              echo "- ❌ \`$group\` (\`$topic\`): the round did not run; see this run's log." >> ../practice-rounds/summary.md
+            fi
+          done <<< "$picks"
+          exit "$failed"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: practice-rounds
+          path: practice-rounds/
           if-no-files-found: ignore
           retention-days: 90
 
