@@ -31,6 +31,12 @@ async function endCameEarly() {
   return false;
 }
 
+// What the tool answered goes into the bridge's record (coach-bridge.mjs, /trace); a lost note loses only the record.
+function answer(id, name, text) {
+  fetch(`${bridge}/trace`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ run, name, text }) }).catch(() => {});
+  return send({ id, result: { content: [{ type: "text", text }] } });
+}
+
 createInterface({ input: process.stdin }).on("line", async (line) => {
   let m;
   try { m = JSON.parse(line); } catch { return; }
@@ -50,7 +56,7 @@ createInterface({ input: process.stdin }).on("line", async (line) => {
         });
         text = (await res.json()).text ?? text;
       } catch {}
-      return send({ id: m.id, result: { content: [{ type: "text", text }] } });
+      return answer(m.id, name, text);
     }
     const early = name === "end_practice" && (await endCameEarly());
     const state = await spokenState();
@@ -58,7 +64,7 @@ createInterface({ input: process.stdin }).on("line", async (line) => {
     if (early) text = replies.end_practice_early ?? text;
     else if (name === "save_card" && !(typeof card === "string" && card.trim())) text = "The card was empty, so nothing was saved.";
     else if (state.spoken) text = name.startsWith("save_") ? "Saved." : "Noted.";
-    return send({ id: m.id, result: { content: [{ type: "text", text }] } });
+    return answer(m.id, name, text);
   }
   if (m.method === "ping") return send({ id: m.id, result: {} });
   send({ id: m.id, error: { code: -32601, message: "Method not found" } });

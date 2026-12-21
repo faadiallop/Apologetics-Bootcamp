@@ -12,6 +12,7 @@ import { practiceShapeChecks } from "./practice-shape.mjs";
 import { heardLines } from "./heard.mjs";
 import { chance, fillPractice, membersOf, pickTopic, sitePicked } from "./practice-sample.mjs";
 import { saysEnd, withoutSentenceMarks } from "./reply-marks.mjs";
+import { coachStepsReport } from "./coach-steps.mjs";
 
 const SITE = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const args = parseArgs(process.argv.slice(2));
@@ -202,6 +203,7 @@ async function run() {
     return false;
   }, 60 * 60_000, "the training to end", 500);
 
+  report.coachSteps = await fetch(BRIDGE + "/trace").then((r) => r.json()).catch(() => null);
   const stoppedBySite = !(await page.locator("#choose").getAttribute("class"))?.includes("gone") && !done;
   const why = stoppedBySite ? (await page.locator("#why-title").textContent().catch(() => "")) : "";
   if (done && !failedTurn && !round.practiceTopic) {
@@ -568,6 +570,7 @@ function finish() {
     const words = report.timing.map((t) => t.first_word_ms ?? "none").join(", ");
     lines.push("**Timing**", "", `First word, each turn (ms): ${words}.`, "");
   }
+  if (report.coachSteps !== undefined) lines.push("**The coach's steps**", "", ...coachStepsReport(report.coachSteps), "");
   if (report.afterwards?.length) lines.push("**The trainee, afterwards**", "", ...report.afterwards.map((a) => `- ${a.question}<br>${a.answer.replace(/\n/g, " ")}`), "");
   console.log(lines.join("\n"));
   process.exit(report.pass ? 0 : 1);
