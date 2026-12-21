@@ -168,6 +168,11 @@ jobs:
   measure:
     needs: [look, checks, prior]
     if: needs.look.outputs.prepare == 'true' && needs.prior.outputs.tests != 'none'
+    # A called workflow gets no more than this: the measure's share job pushes its kept runs to the
+    # branch measure-runs, and its jobs that run the coach keep a read-only token (measure.yml).
+    permissions:
+      contents: write
+      actions: read
     uses: ./.github/workflows/measure.yml
     with:
       ref: ${{ needs.look.outputs.sha }}
@@ -273,6 +278,9 @@ jobs:
   confirm:
     needs: [look, compare]
     if: ${{ !cancelled() && needs.compare.outputs.tests != '' }}
+    permissions:
+      contents: write
+      actions: read
     uses: ./.github/workflows/measure.yml
     with:
       ref: ${{ needs.look.outputs.sha }}

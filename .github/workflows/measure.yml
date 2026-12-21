@@ -12,6 +12,11 @@
 #   in the full run, once more on Sonnet, so that one unlucky run does not stop
 #   a release, while a statement that fails twice does (measure/PLAN.md, section 7).
 #
+# The full run is split over four jobs side by side (the owner, Dec 21, 2026: it took too long one test
+# after another), as even in time as past runs' times make them (measure/shards.py). Each job has its part of
+# the cap, so the whole run keeps to one cap. A last job joins their results into the one file the release
+# reads, and a test whose job left nothing counts there as a run that did not finish, which stops a release.
+#
 # Claude Code is installed at the version measure/pins.json names, which also names
 # the commit of the thought-and-word rules the coach has; both move only by a pull
 # request.
@@ -25,8 +30,9 @@
 # even when an API key is there too, since only Claude Code tests the coach's
 # fetching and saving with tools; Claude Code is not handed the API key, which
 # it would bill instead of the plan. The API way (cheaper, through the Batch API,
-# on the secret ANTHROPIC_API_KEY or else the site round's key) is used only by
-# a full run by hand with the engine set to "api".
+# on the secret ANTHROPIC_API_KEY only) is used only by a full run by hand with
+# the engine set to "api"; it never falls back to the site round's key, since all
+# testing runs on the owner's own Claude usage (the owner, Dec 21, 2026).
 name: measure
 
 on:
@@ -42,7 +48,7 @@ on:
         description: "Only these tests, comma-separated (blank: all)"
         default: ""
       engine:
-        description: "api: straight to the API (on ANTHROPIC_API_KEY, or else the site round's key), graded once each; a coach may then name an effort, as in haiku:medium. Blank: through Claude Code on the author's plan."
+        description: "api: straight to the API (on ANTHROPIC_API_KEY only), graded once each; a coach may then name an effort, as in haiku:medium. Blank: through Claude Code on the author's plan."
         default: ""
   workflow_call:
     inputs:
@@ -71,10 +77,18 @@ permissions:
 jobs:
   full:
     if: ${{ !inputs.confirm }}
-    name: Conversation tests (full run)
+    name: Conversation tests (part ${{ matrix.part }} of 4)
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4]
     runs-on: ubuntu-latest
     timeout-minutes: 120
     environment: measure
+    # The coach runs here with tools and secrets, so its token can't push (the share job below pushes).
+    permissions:
+      contents: read
+      actions: read
     steps:
       - uses: actions/checkout@v4
         with:
@@ -84,21 +98,34 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"
+      # Each job works out the same split from the same commit and takes its own part. The API way sends its
+      # tests in one batch, so there the first job takes them all.
+      - name: Take this job's part of the tests
+        id: part
+        env:
+          TESTS: ${{ inputs.tests || 'all' }}
+          WHOLE_CAP: ${{ inputs.cap }}
+          REV: ${{ inputs.ref || github.sha }}
+          PART: ${{ matrix.part }}
+          OF: ${{ github.event_name == 'workflow_dispatch' && inputs.engine == 'api' && '1' || '4' }}
+        run: |
+          if [ "$PART" -gt "$OF" ]; then echo "The first job takes every test."; exit 0; fi
+          python3 measure/shards.py share --part "$PART" --of "$OF" --rev "$REV" --tests "$TESTS" --cap "$WHOLE_CAP" > part.txt
+          tee -a "$GITHUB_OUTPUT" < part.txt
       - name: Full run
+        if: steps.part.outputs.tests != ''
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
-          CAP: ${{ inputs.cap }}
+          CAP: ${{ steps.part.outputs.cap }}
           COACHES: ${{ inputs.coaches || 'sonnet' }}
           REV: ${{ inputs.ref || github.sha }}
           MEASURE_KEEP: ${{ github.workspace }}/runs
-          TESTS: ${{ inputs.tests || 'all' }}
+          TESTS: ${{ steps.part.outputs.tests }}
           ENGINE: ${{ github.event_name == 'workflow_dispatch' && inputs.engine || '' }}
-          SITE_TEST_ANTHROPIC_API_KEY: ${{ secrets.SITE_TEST_ANTHROPIC_API_KEY }}
         run: |
-          # By hand, "api" sends the tests straight to the API, on the measure key or else the site round's.
+          # By hand, "api" sends the tests straight to the API, on the measure key alone.
           if [ "$ENGINE" = "api" ]; then
-            if [ -z "$ANTHROPIC_API_KEY" ]; then export ANTHROPIC_API_KEY="$SITE_TEST_ANTHROPIC_API_KEY"; fi
             if [ -z "$ANTHROPIC_API_KEY" ]; then
               echo "Not run: no API key for the tests." | tee -a "$GITHUB_STEP_SUMMARY"
               exit 0
@@ -116,13 +143,53 @@ jobs:
           npm install -g -s "@anthropic-ai/claude-code@$(jq -r .claude_code measure/pins.json)"
           python3 measure/run_tests.py run --engine claude-code --rev "$REV" --tests "$TESTS" --out results.json --cap "$CAP" --coaches "$COACHES" \
             | tee -a "$GITHUB_STEP_SUMMARY"
+      # This part's results, and the coach's replies and the graders' reasons, which results.json leaves out
+      # (Claude Code engine). The next job joins the parts.
+      - uses: actions/upload-artifact@v4
+        if: always() && (hashFiles('results.json') != '' || hashFiles('runs/**') != '')
+        with:
+          name: measure-part-${{ matrix.part }}
+          path: |
+            results.json
+            runs/
+          retention-days: 7
+
+  join:
+    name: Conversation tests (full run)
+    needs: full
+    if: ${{ !cancelled() && !inputs.confirm }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || '' }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: measure-part-*
+          path: parts
+      - name: Join the parts
+        env:
+          TESTS: ${{ inputs.tests || 'all' }}
+          COACHES: ${{ inputs.coaches || 'sonnet' }}
+          REV: ${{ inputs.ref || github.sha }}
+        run: |
+          python3 measure/shards.py join parts --rev "$REV" --tests "$TESTS" --coaches "$COACHES" --out results.json --runs runs > joined.txt
+          tee -a "$GITHUB_STEP_SUMMARY" < joined.txt
       - uses: actions/upload-artifact@v4
         if: hashFiles('results.json') != ''
         with:
           name: measure-results
           path: results.json
           retention-days: 90
-      # The coach's replies and the graders' reasons, which results.json leaves out (Claude Code engine).
       - uses: actions/upload-artifact@v4
         if: always() && hashFiles('runs/**') != ''
         with:
@@ -145,6 +212,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 120
     environment: measure
+    permissions:
+      contents: read
+      actions: read
     steps:
       - uses: actions/checkout@v4
         with:
@@ -186,3 +256,43 @@ jobs:
           name: confirm-runs
           path: runs/
           retention-days: 90
+
+  # The kept runs (the coach's replies and the cards he saved), pushed to the branch measure-runs in a
+  # folder named for this run, where any session can read them with git: the artifacts above are served
+  # from a storage host that many sessions can't reach (measure/share_runs.py). It holds no secret and
+  # runs no model, so it alone may push; the release grants it that (release.yml).
+  share:
+    needs: [join, confirm]
+    if: ${{ !cancelled() }}
+    name: Share the kept runs
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || '' }}
+          persist-credentials: false
+      # A run that kept nothing (no token, say) has no artifact, and there is then nothing to share.
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          pattern: "*-runs"
+          path: kept
+      - name: Push them to the branch measure-runs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN: ${{ github.run_id }}-${{ github.run_attempt }}
+          REV: ${{ inputs.ref || github.sha }}
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for kind in measure-runs confirm-runs; do
+            [ -d "kept/$kind" ] || { echo "No $kind kept in this run."; continue; }
+            python3 measure/share_runs.py "kept/$kind" --remote "https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git" \
+              --branch measure-runs --name "$RUN-${kind%-runs}" --message "Kept runs of run $RUN ($kind, commit ${REV:0:8})" \
+              | tee -a "$GITHUB_STEP_SUMMARY"
+          done
