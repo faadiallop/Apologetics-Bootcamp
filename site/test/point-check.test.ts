@@ -1,40 +1,51 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { CHECKED, makeBridgeModels } from "../src/anthropic";
-import { POINT_CHECK_MODEL, POINT_SLOT, makePointCheck, pointCheckRequest, readAnswer, traineeLines } from "../src/point-check";
+import { POINT_CHECK_MODEL, POINT_SLOT, conversationLines, makePointCheck, pointCheckRequest, readAnswer } from "../src/point-check";
 import { checkPoint } from "../local/point-check.mjs";
 
 // Practice rounds of Dec 21, 2026 (run 50874875467): in four of six failed tries the coaching called a point unanswered
 // that the trainee had answered. The coach now chooses the member's strongest point and calls check_point; a small
-// request to Haiku reads the trainee's own lines and answers yes or no, and the coaching goes by that answer.
+// request to Haiku reads the conversation and answers yes or no, and the coaching goes by that answer.
 
 afterEach(() => vi.unstubAllGlobals());
 
 const history = [
   { role: "user" as const, content: "Hi, I'm Grace.\n\n[Site note, not said by the trainee: today is 2026-12-21. This is a practice conversation.]" },
-  { role: "assistant" as const, content: "<member>The Injil was corrupted by Paul.</member>" },
+  { role: "assistant" as const, content: "You meet at a cafe. Here's Hassan. <member>The Injil was corrupted by Paul.</member>" },
   { role: "user" as const, content: "Which Injil do you mean?\n\nPaul's letters came before the Gospels were set down." },
   { role: "assistant" as const, content: "<member>Well, God does not let one soul bear another's burden.</member>" },
   { role: "user" as const, content: "Okay, goodbye." },
 ];
 
 describe("the point check is one small request", () => {
-  const req = pointCheckRequest("No bearer of burdens bears another's burden.", traineeLines(history));
+  const req = pointCheckRequest("No bearer of burdens bears another's burden.", conversationLines(history));
 
-  it("goes to Haiku at its lowest effort, with no thinking, for a one-word answer", () => {
+  // Run 50897769001: low effort with thinking, on the conversation, got the most right of the settings tried.
+  it("goes to Haiku at low effort, with room for its thinking and a one-word answer", () => {
     expect(req.model).toBe(POINT_CHECK_MODEL);
     expect(POINT_CHECK_MODEL).toBe("claude-haiku-5-5");
-    expect(req.max_tokens).toBe(4);
-    expect(req.thinking).toEqual({ type: "disabled" });
+    expect(req.max_tokens).toBe(2048);
+    expect("thinking" in req).toBe(false);
     expect(req.output_config).toEqual({ effort: "low" });
   });
 
-  it("holds the point and the trainee's own lines only, without the site's notes or the member's words", () => {
+  // Run 50896626321: with the trainee's lines alone, the check could not tell whether a line came before or after
+  // the member made his point, and said yes to one Grace had only quoted before he spoke.
+  it("holds the point and the conversation's words, the member's and the trainee's in order, without notes or scene", () => {
     const asked = req.messages[0].content;
     expect(req.messages).toHaveLength(1);
     expect(asked).toContain("The member's point: No bearer of burdens bears another's burden.");
-    expect(asked).toContain("1. Hi, I'm Grace.\n2. Which Injil do you mean?\n3. Paul's letters came before the Gospels were set down.\n4. Okay, goodbye.");
+    expect(asked).toContain([
+      "Trainee: Hi, I'm Grace.",
+      "Member: The Injil was corrupted by Paul.",
+      "Trainee: Which Injil do you mean?",
+      "Trainee: Paul's letters came before the Gospels were set down.",
+      "Member: Well, God does not let one soul bear another's burden.",
+      "Trainee: Okay, goodbye.",
+    ].join("\n"));
+    expect(asked).toContain("A line that came before he made it does not count.");
     expect(asked).not.toContain("Site note");
-    expect(asked).not.toContain("corrupted");
+    expect(asked).not.toContain("cafe");
   });
 
   it("reads yes, no, or neither from the first word", () => {
@@ -86,7 +97,7 @@ describe("the coach settles the point before he speaks, and coaches by the check
       return false;
     });
     await models.coach(history);
-    expect(asked).toEqual([["No bearer of burdens bears another's burden.", traineeLines(history)]]);
+    expect(asked).toEqual([["No bearer of burdens bears another's burden.", conversationLines(history)]]);
     expect(sent).toHaveLength(2);
     expect(JSON.stringify(sent[1].messages.at(-1))).toContain(JSON.stringify(CHECKED.no).slice(1, -1));
   });
@@ -104,7 +115,7 @@ describe("the coach settles the point before he speaks, and coaches by the check
     const sent = bridgeAnswering([[{ type: "text", text: "Go on." }], [{ type: "text", text: "Go on." }]]);
     await makeBridgeModels("http://bridge.test", "s1", "islam", () => {}, "practice").coach(history);
     await makeBridgeModels("http://bridge.test", "s1", "islam", () => {}, "training").coach(history);
-    expect(sent[0].check).toEqual(pointCheckRequest(POINT_SLOT, traineeLines(history)));
+    expect(sent[0].check).toEqual(pointCheckRequest(POINT_SLOT, conversationLines(history)));
     expect(sent[1].check).toBeNull();
   });
 });
