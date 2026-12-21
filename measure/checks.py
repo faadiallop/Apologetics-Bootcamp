@@ -512,6 +512,16 @@ def check_fixed(report):
         report.add("INSPECT", "fixed-pieces", "written from an older copy of the skill", notes)
 
 
+# The Spanish verses are checked only on request (--scripture) while Spanish training is set
+# aside (issue #362). Set SPANISH_ON to True to check them on every run again.
+SPANISH_ON = False
+
+
+def spanish_wanted(scripture_flag):
+    """Whether this run checks the Spanish verses: always when SPANISH_ON, else only with --scripture."""
+    return SPANISH_ON or scripture_flag
+
+
 def check_spanish(report, write_first=False):
     """The Spanish verses (spanish.py): written first with --scripture, then checked."""
     import spanish
@@ -556,7 +566,10 @@ def main():
     if bible:
         check_quotations(report, bible)
         check_references(report, bible)
-    check_spanish(report, args.scripture)
+    if spanish_wanted(args.scripture):
+        check_spanish(report, args.scripture)
+    else:
+        report.add("SKIP", "spanish-scripture", "off while Spanish training is set aside (issue #362); --scripture runs it")
     check_named_files(report)
     check_rows_and_personas(report)
     check_saved_skills(report, args.saved)
