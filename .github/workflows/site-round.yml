@@ -114,11 +114,11 @@ jobs:
           # The picks follow from the commit, so a run again on it picks the same (practice-sample.mjs).
           PRACTICE_SEED: ${{ inputs.ref || github.sha }}
         run: |
-          testers="$(node rounds/pick-testers.mjs "$TESTERS")"
-          practice="$(node rounds/practice-sample.mjs "$PRACTICE")"
+          tester_files="$(node rounds/pick-testers.mjs "$TESTERS")"
+          practice_pairs="$(node rounds/practice-sample.mjs "$PRACTICE")"
           {
-            echo "testers=$(jq -Rnc '[inputs | select(. != "")]' <<< "$testers")"
-            echo "practice=$(jq -Rnc '[inputs | select(. != "") | split(" ") | {group: .[0], topic: .[1]}]' <<< "$practice")"
+            echo "testers=$(jq -Rnc '[inputs | select(. != "")]' <<< "$tester_files")"
+            echo "practice=$(jq -Rnc '[inputs | select(. != "") | split(" ") | {group: .[0], topic: .[1]}]' <<< "$practice_pairs")"
           } | tee -a "$GITHUB_OUTPUT"
       - name: Decide whether to run
         id: go
