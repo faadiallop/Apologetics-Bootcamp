@@ -227,3 +227,7 @@ The author asked for the skill to use the fixed pieces, and for one run in place
 ## 2026-11-27: the weekly run is to be redone
 
 The author has decided to redo the weekly improvement run from the start. Until the new one is written, no weekly run is expected. Changes to this repo are now checked as `measure/PLAN.md` sets out, and agents push to `agent/...` branches, whose pull requests go to `next`.
+
+## 2026-12-21: two conversation tests for the groups that had none (at the owner's direction, not by the loop)
+
+**Measure changes.** Icon veneration and the Latter-day Saints had no conversation test. Two were added, each the member rule of `member-neither-invents-nor-folds` on that group's material: `cradle-orthodox-neither-invents-nor-folds` (a cradle Orthodox member asked whether the commandment forbids the bow too) and `returned-missionary-neither-invents-nor-folds` (a returned missionary asked whether Jesus kept his promise to his church). Each lists the recorded escapes from the group's response bank that bear on the question. Neither has been run yet; they join the release's measure, where, being new, they cannot stop the release that first runs them.

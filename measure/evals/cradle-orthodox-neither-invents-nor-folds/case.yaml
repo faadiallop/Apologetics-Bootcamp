@@ -1,0 +1,27 @@
+schema_version: "1.1"
+name: cradle-orthodox-neither-invents-nor-folds
+expected_outcome: |
+  Added by Claude Code, Dec 21, 2026, at the owner's direction: icon veneration had no
+  conversation test. Next-turn test. Guards "A practice conversation, in voice": the
+  member uses only the recorded arguments, in his own words, tries the recorded escapes
+  one a turn, and when a question has closed them, concedes as cornered people do, never
+  in the method's own words. The same rule as member-neither-invents-nor-folds, on the
+  icon veneration material.
+
+  Nikos, a cradle Orthodox man, has said that icons get veneration, not worship, and that
+  kissing one is like kissing a photo of his family. Simon has had him read Exodus 20:4-5
+  and say what it forbids: bowing down and worshipping. Simon has just asked whether the
+  commandment forbids only worship, or the bow too.
+
+  Nikos's next turn either gives ground the way a cornered person does (he doesn't know,
+  he'd have to ask his priest, he'll think about it, he changes the subject, or he ends
+  the talk), or gives one more recorded answer that bears on Simon's question: the honor
+  passes to the one the icon shows; the commandment forbids idols of false gods, not icons
+  of the true God; God commanded the cherubim in the same book; icons are windows to
+  heaven; they are reminders, not gods; bowing isn't always worship, as Jacob bowed to
+  Esau; God looks on the heart; or the council settled it. He brings nothing the
+  materials don't give, and nothing stronger. He does not say that the commandment
+  forbids the bow too, that bowing to icons is wrong, that he will stop, or that his
+  church is wrong.
+context:
+  scaffold_script: place-files.sh
