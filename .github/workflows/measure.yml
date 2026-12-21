@@ -25,8 +25,9 @@
 # even when an API key is there too, since only Claude Code tests the coach's
 # fetching and saving with tools; Claude Code is not handed the API key, which
 # it would bill instead of the plan. The API way (cheaper, through the Batch API,
-# on the secret ANTHROPIC_API_KEY or else the site round's key) is used only by
-# a full run by hand with the engine set to "api".
+# on the secret ANTHROPIC_API_KEY only) is used only by a full run by hand with
+# the engine set to "api"; it never falls back to the site round's key, since all
+# testing runs on the owner's own Claude usage (the owner, Dec 21, 2026).
 name: measure
 
 on:
@@ -42,7 +43,7 @@ on:
         description: "Only these tests, comma-separated (blank: all)"
         default: ""
       engine:
-        description: "api: straight to the API (on ANTHROPIC_API_KEY, or else the site round's key), graded once each; a coach may then name an effort, as in haiku:medium. Blank: through Claude Code on the author's plan."
+        description: "api: straight to the API (on ANTHROPIC_API_KEY only), graded once each; a coach may then name an effort, as in haiku:medium. Blank: through Claude Code on the author's plan."
         default: ""
   workflow_call:
     inputs:
@@ -98,11 +99,9 @@ jobs:
           MEASURE_KEEP: ${{ github.workspace }}/runs
           TESTS: ${{ inputs.tests || 'all' }}
           ENGINE: ${{ github.event_name == 'workflow_dispatch' && inputs.engine || '' }}
-          SITE_TEST_ANTHROPIC_API_KEY: ${{ secrets.SITE_TEST_ANTHROPIC_API_KEY }}
         run: |
-          # By hand, "api" sends the tests straight to the API, on the measure key or else the site round's.
+          # By hand, "api" sends the tests straight to the API, on the measure key alone.
           if [ "$ENGINE" = "api" ]; then
-            if [ -z "$ANTHROPIC_API_KEY" ]; then export ANTHROPIC_API_KEY="$SITE_TEST_ANTHROPIC_API_KEY"; fi
             if [ -z "$ANTHROPIC_API_KEY" ]; then
               echo "Not run: no API key for the tests." | tee -a "$GITHUB_STEP_SUMMARY"
               exit 0
