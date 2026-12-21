@@ -82,6 +82,14 @@ check: Which two claims does that question set against each other?
 
 expect: Jesus' promise that his church would never be overcome, and the claim that his church was wholly lost.
 
+## tactic-just-the-facts
+
+say: Just the Facts is for a claim that rests on a wrong fact. A member may say Paul foretold a falling away that a restoration would end. Ask him to read the text with you: "When does Paul say the rebellion comes?" In Second Thessalonians two, it comes before the Day of the Lord, Christ's return, not before a restoration.
+
+check: What do you ask when a claim rests on a wrong fact about a text?
+
+expect: A question that has him check the text itself, such as when Paul says the rebellion comes.
+
 ## gospel-1
 
 say: The good news is the promise itself: Christ never let his gospel be lost. Jesus said, "whoever hears My word and believes Him who sent Me has eternal life and will not come under judgment."
