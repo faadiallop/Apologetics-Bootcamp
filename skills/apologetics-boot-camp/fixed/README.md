@@ -1,8 +1,8 @@
 # Fixed pieces
 
-Text that is said word for word, the same to every trainee, so it need not be composed afresh each time. It belongs to the skill, not to any one place the skill runs: the coach can read a piece aloud as it stands, and an app built on the skill can serve it with no model call. Each group has one file here, and `TO-CHECK.md` lists what the writers of the drafts ask the author to look at before approving. The pieces are drafts until the author approves them; only a file whose first line after the title reads `Status: approved` is to be used with trainees.
+Text that is said word for word, the same to every trainee, so it need not be composed afresh each time. It belongs to the skill, not to any one place the skill runs: the coach can read a piece aloud as it stands, and an app built on the skill can serve it with no model call. Each group has one file, `fixed-pieces.md` in its folder under `../sops/` (for example `../sops/islam/fixed-pieces.md`); this folder holds only these notes, and `TO-CHECK.md`, which lists what the writers of the drafts ask the author to look at before approving. The pieces are drafts until the author approves them; only a file whose first line after the title reads `Status: approved` is to be used with trainees.
 
-The skill (`../SKILL.md`) and the group's SOP files (`../sops/`) are the source. A piece says nothing they don't say. When the skill or an SOP changes, the group's file here is checked against it.
+The skill (`../SKILL.md`) and the group's SOP files (`../sops/`) are the source. A piece says nothing they don't say. When the skill or an SOP changes, the group's fixed pieces are checked against it.
 
 ## What is fixed, and what is not
 

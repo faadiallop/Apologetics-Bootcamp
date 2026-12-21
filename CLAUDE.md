@@ -24,7 +24,7 @@ Then do what the next section requires.
 Changes merge into `next`, and reach `main` only through a release (`measure/PLAN.md`, section 7). The copies follow `main`, not `next`, so update them when a release has moved `main` (the release closes its issue, labelled `release`, saying so), not when you push to `next`. A Claude routine starts by itself when the release closes that issue, and does what this section says (`measure/PLAN.md`, section 9, has its settings); any session the author asks does the same. Compare `main` with the commit the copies were last brought up to, which is named in the last such issue's "Copies updated" comment, and then:
 
 1. **The user's saved skills.** For every `skills/<name>/SKILL.md` that changed, propose the same change to the user's saved copy of that skill with `propose_skills`, so the saved copy matches GitHub once he saves the card. Phone and voice sessions load the saved copy first. A session with no `propose_skills` (the routine has none) instead sends the user a notification naming each changed file and the commit, for him to save by hand.
-2. **The *Apologetics SOPs* doc** (https://claude.ai/artifact/QNCnLJ2zj8F7bYETwZpLEa). For every file that changed in `skills/apologetics-boot-camp/sops/`, make its tab in the doc match the file. Add a tab for a new SOP, placed after the other group tabs. The tabs are:
+2. **The *Apologetics SOPs* doc** (https://claude.ai/artifact/QNCnLJ2zj8F7bYETwZpLEa). For every file that changed in `skills/apologetics-boot-camp/sops/`, make its tab in the doc match the file. The shared files are in `sops/` itself, and each group's own files in its folder there (`sops/islam/` and so on); the table names them by file. A group's `fixed-pieces.md` has no tab. Add a tab for a new SOP, placed after the other group tabs. The tabs are:
 
    | File | Tab |
    | --- | --- |
@@ -39,7 +39,7 @@ Changes merge into `next`, and reach `main` only through a release (`measure/PLA
    | `20-response-bank.md`, then `20-response-bank-islam.md`, `20-response-bank-jehovahs-witnesses.md`, `20-response-bank-jewish-people.md`, `20-response-bank-atheism.md`, `20-response-bank-icon-veneration.md`, `20-response-bank-latter-day-saints.md` | Response Bank (role-play) |
    | `21-training-plans.md`, then `21-training-plans-islam.md`, `21-training-plans-jehovahs-witnesses.md`, `21-training-plans-jewish-people.md`, `21-training-plans-atheism.md`, `21-training-plans-icon-veneration.md`, `21-training-plans-latter-day-saints.md` | Training Plans (role-play) |
 
-   The Response Bank and the Training Plans are each kept as one shared file and one file for each group, so that a training session loads only its own group's. Their tab holds those files joined in the order given. A new group gets its own two files, named after its SOP.
+   The Response Bank and the Training Plans are each kept as one shared file and one file for each group, so that a training session loads only its own group's. Their tab holds those files joined in the order given. A new group gets a folder of its own, named for it, holding its SOP, its own two files named after the SOP, and its fixed pieces.
 
    Leave the Training log tab alone; the boot camp itself writes there.
 

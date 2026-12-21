@@ -62,6 +62,7 @@ MARK = "<!-- release {sha} from {base} -->"
 MARK_RE = re.compile(r"<!-- release ([0-9a-f]{40}) from ([0-9a-f]{40}) -->")
 WAITING = "measure/waiting.json"
 PINS = "measure/pins.json"
+GROUPS_FILE = "measure/test-groups.json"  # the groups each test reads
 RETRY_COST_USD = 3  # the most one run again of one test should cost, with room (most cost about $2)
 # What every conversation test reads, besides its own folder: a change to any of it runs every test again.
 READ_BY_EVERY_TEST = ("skills/", ".claude-plugin/", "measure/every-turn/", "measure/run_tests.py",
@@ -309,12 +310,23 @@ def reuse_source(failed_issues, main, nxt, ancestor=is_ancestor):
     return None
 
 
-def reuse_plan(old, files, tests):
+def touched_groups(files):
+    """The groups whose own files changed (their folder under sops/, or their Spanish Scripture)."""
+    from coverage import GROUPS, group_paths
+    return {g for f in files for g in GROUPS if group_paths(f, g)}
+
+
+def reuse_plan(old, files, tests, groups=None):
     """([rows of old kept], [tests to run]). A test's result is reused only when every statement of it passed
-    in a run that finished, nothing every test reads changed (READ_BY_EVERY_TEST, the pins among it), and its
-    own folder did not change. The coach reads the whole skill in every test, so any change to skills/ runs
-    every test again."""
-    if old is None or any(f.startswith(READ_BY_EVERY_TEST) for f in files):
+    in a run that finished, nothing every test reads changed (READ_BY_EVERY_TEST, the pins among it), its own
+    folder did not change, and no group it reads changed. Each group's own files are in a folder of their own
+    (the owner, Dec 21, 2026), so a change there runs only the tests that read that group (GROUPS_FILE names
+    them; a test it does not name, or names as "all", reads every group). The coach reads the whole skill in
+    every test, so any other change to skills/ runs every test again."""
+    groups = groups or {}
+    hit = touched_groups(files)
+    own = {f for f in files if touched_groups([f])}
+    if old is None or any(f.startswith(READ_BY_EVERY_TEST) for f in files if f not in own):
         return [], list(tests)
     rows = {}
     for r in old["results"]:
@@ -325,11 +337,21 @@ def reuse_plan(old, files, tests):
         clean = mine and all(not r.get("error") and r["verdicts"] and all(v["passes"] for v in r["verdicts"].values())
                              for r in mine)
         touched = any(f.startswith(f"{EVALS}/{t}/") for f in files)
-        if clean and not touched:
+        reads = groups.get(t, "all")
+        grouped = bool(hit) and (reads == "all" or bool(hit & set(reads)))
+        if clean and not touched and not grouped:
             kept += mine
         else:
             run.append(t)
     return kept, run
+
+
+def groups_at(rev):
+    """{test: [groups] or "all"} from measure/test-groups.json at a commit; {} if it has none."""
+    try:
+        return json.loads(git("show", f"{rev}:{GROUPS_FILE}"))
+    except (subprocess.CalledProcessError, ValueError):
+        return {}
 
 
 def merge(new, kept, due, source):
@@ -510,7 +532,7 @@ def main():
     elif a.cmd == "reuse-plan":
         from coverage import tests as tests_at
         tests = tests_at(a.new_sha)
-        kept, run = reuse_plan(load_json(a.old), changed(a.old_sha, a.new_sha), tests)
+        kept, run = reuse_plan(load_json(a.old), changed(a.old_sha, a.new_sha), tests, groups_at(a.new_sha))
         with open(a.kept_out, "w", encoding="utf-8") as fh:
             json.dump(kept, fh, indent=1, ensure_ascii=False)
         print("all" if run == tests else ",".join(run))

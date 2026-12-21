@@ -4,35 +4,35 @@ import methodology from "../../skills/apologetics-boot-camp/sops/01-methodology-
 import bank from "../../skills/apologetics-boot-camp/sops/20-response-bank.md";
 import plans from "../../skills/apologetics-boot-camp/sops/21-training-plans.md";
 
-import islamSop from "../../skills/apologetics-boot-camp/sops/10-islam.md";
-import islamBank from "../../skills/apologetics-boot-camp/sops/20-response-bank-islam.md";
-import islamPlan from "../../skills/apologetics-boot-camp/sops/21-training-plans-islam.md";
-import islamFixed from "../../skills/apologetics-boot-camp/fixed/islam.md";
+import islamSop from "../../skills/apologetics-boot-camp/sops/islam/10-islam.md";
+import islamBank from "../../skills/apologetics-boot-camp/sops/islam/20-response-bank-islam.md";
+import islamPlan from "../../skills/apologetics-boot-camp/sops/islam/21-training-plans-islam.md";
+import islamFixed from "../../skills/apologetics-boot-camp/sops/islam/fixed-pieces.md";
 
-import jwSop from "../../skills/apologetics-boot-camp/sops/11-jehovahs-witnesses.md";
-import jwBank from "../../skills/apologetics-boot-camp/sops/20-response-bank-jehovahs-witnesses.md";
-import jwPlan from "../../skills/apologetics-boot-camp/sops/21-training-plans-jehovahs-witnesses.md";
-import jwFixed from "../../skills/apologetics-boot-camp/fixed/jehovahs-witnesses.md";
+import jwSop from "../../skills/apologetics-boot-camp/sops/jehovahs-witnesses/11-jehovahs-witnesses.md";
+import jwBank from "../../skills/apologetics-boot-camp/sops/jehovahs-witnesses/20-response-bank-jehovahs-witnesses.md";
+import jwPlan from "../../skills/apologetics-boot-camp/sops/jehovahs-witnesses/21-training-plans-jehovahs-witnesses.md";
+import jwFixed from "../../skills/apologetics-boot-camp/sops/jehovahs-witnesses/fixed-pieces.md";
 
-import jewishSop from "../../skills/apologetics-boot-camp/sops/12-jewish-people.md";
-import jewishBank from "../../skills/apologetics-boot-camp/sops/20-response-bank-jewish-people.md";
-import jewishPlan from "../../skills/apologetics-boot-camp/sops/21-training-plans-jewish-people.md";
-import jewishFixed from "../../skills/apologetics-boot-camp/fixed/jewish-people.md";
+import jewishSop from "../../skills/apologetics-boot-camp/sops/jewish-people/12-jewish-people.md";
+import jewishBank from "../../skills/apologetics-boot-camp/sops/jewish-people/20-response-bank-jewish-people.md";
+import jewishPlan from "../../skills/apologetics-boot-camp/sops/jewish-people/21-training-plans-jewish-people.md";
+import jewishFixed from "../../skills/apologetics-boot-camp/sops/jewish-people/fixed-pieces.md";
 
-import atheismSop from "../../skills/apologetics-boot-camp/sops/13-atheism.md";
-import atheismBank from "../../skills/apologetics-boot-camp/sops/20-response-bank-atheism.md";
-import atheismPlan from "../../skills/apologetics-boot-camp/sops/21-training-plans-atheism.md";
-import atheismFixed from "../../skills/apologetics-boot-camp/fixed/atheism.md";
+import atheismSop from "../../skills/apologetics-boot-camp/sops/atheism/13-atheism.md";
+import atheismBank from "../../skills/apologetics-boot-camp/sops/atheism/20-response-bank-atheism.md";
+import atheismPlan from "../../skills/apologetics-boot-camp/sops/atheism/21-training-plans-atheism.md";
+import atheismFixed from "../../skills/apologetics-boot-camp/sops/atheism/fixed-pieces.md";
 
-import iconSop from "../../skills/apologetics-boot-camp/sops/14-icon-veneration.md";
-import iconBank from "../../skills/apologetics-boot-camp/sops/20-response-bank-icon-veneration.md";
-import iconPlan from "../../skills/apologetics-boot-camp/sops/21-training-plans-icon-veneration.md";
-import iconFixed from "../../skills/apologetics-boot-camp/fixed/icon-veneration.md";
+import iconSop from "../../skills/apologetics-boot-camp/sops/icon-veneration/14-icon-veneration.md";
+import iconBank from "../../skills/apologetics-boot-camp/sops/icon-veneration/20-response-bank-icon-veneration.md";
+import iconPlan from "../../skills/apologetics-boot-camp/sops/icon-veneration/21-training-plans-icon-veneration.md";
+import iconFixed from "../../skills/apologetics-boot-camp/sops/icon-veneration/fixed-pieces.md";
 
-import ldsSop from "../../skills/apologetics-boot-camp/sops/15-latter-day-saints.md";
-import ldsBank from "../../skills/apologetics-boot-camp/sops/20-response-bank-latter-day-saints.md";
-import ldsPlan from "../../skills/apologetics-boot-camp/sops/21-training-plans-latter-day-saints.md";
-import ldsFixed from "../../skills/apologetics-boot-camp/fixed/latter-day-saints.md";
+import ldsSop from "../../skills/apologetics-boot-camp/sops/latter-day-saints/15-latter-day-saints.md";
+import ldsBank from "../../skills/apologetics-boot-camp/sops/latter-day-saints/20-response-bank-latter-day-saints.md";
+import ldsPlan from "../../skills/apologetics-boot-camp/sops/latter-day-saints/21-training-plans-latter-day-saints.md";
+import ldsFixed from "../../skills/apologetics-boot-camp/sops/latter-day-saints/fixed-pieces.md";
 
 import coachPreamble from "../prompts/coach-on-the-site.md";
 import practicePreamble from "../prompts/practice-on-the-site.md";

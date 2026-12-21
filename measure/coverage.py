@@ -29,8 +29,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.environ.get("GATE_REPO") or os.path.dirname(HERE))
 EVALS = "measure/evals"
 SKILL_MD = "skills/apologetics-boot-camp/SKILL.md"
-SOPS = "skills/apologetics-boot-camp/sops/"
-FIXED = "skills/apologetics-boot-camp/fixed/"
+SOPS = "skills/apologetics-boot-camp/sops/"  # the shared files; each group's own are in SOPS + group + "/"
+FIXED = "skills/apologetics-boot-camp/fixed/"  # notes on the fixed pieces; each group's are in its folder
+SCRIPTURE = "skills/apologetics-boot-camp/scripture/"
 RULES_REPO = "https://github.com/faadiallop/foundations"
 RULES_SKILL = "plugins/thought-and-word/skills/thought-and-word-rules"
 
@@ -166,6 +167,16 @@ def guards(name, skill, rev=None):
     return found
 
 
+def group_folder(group):
+    """The folder that holds a group's own SOP, responses, training plan and fixed pieces."""
+    return f"{SOPS}{group}/"
+
+
+def group_paths(path, group):
+    """[path] if path is one of a group's own files (its folder, or its Spanish Scripture), else []."""
+    return [path] if path.startswith(group_folder(group)) or path == f"{SCRIPTURE}es-{group}.md" else []
+
+
 def group_of(name, rev=None):
     text = test_text(name, rev)
     return sorted(g for g, (pattern, _, _) in GROUPS.items() if re.search(pattern, text, re.I))
@@ -211,7 +222,7 @@ def reached(base, head):
                 add(test, f"every group reads {f}")
             continue
         for g in GROUPS:
-            if f.startswith((SOPS, FIXED)) and g in os.path.basename(f):
+            if f in group_paths(f, g):
                 for test, info in maps["head"].items():
                     if g in info["groups"]:
                         add(test, f"its group's {os.path.basename(f)} changed")
