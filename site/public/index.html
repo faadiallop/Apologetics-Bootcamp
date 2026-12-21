@@ -35,7 +35,7 @@
   h1, h2, h3, p { margin: 0; }
   h1 { font: 700 30px/1.1 var(--sans); letter-spacing: -.01em; }
   @media (min-width: 1024px) { h1.display { font-size: 40px; } }
-  h2 { font: 600 18px/1.3 var(--sans); }
+  h2, h3 { font: 600 18px/1.3 var(--sans); }
   .mono { font-family: var(--mono); font-size: 13px; font-weight: 400; }
   .eyebrow { font: 500 12px/1.3 var(--mono); letter-spacing: .06em; text-transform: uppercase; }
   .small { font-size: 14px; } .caption { font-size: 13px; }
@@ -148,6 +148,41 @@
     font: 500 13px/1.2 var(--sans); color: var(--muted); cursor: pointer; }
   #bar button[aria-current="page"] { font-weight: 700; color: var(--accent-text); }
   #bar .mark { width: 24px; height: 3px; border-radius: 2px; background: var(--accent); }
+  /* From 1024 pixels: a rounded side menu, set off from the window's edges, in place of the bottom bar. */
+  @media (min-width: 1024px) {
+    #choose { display: flex; align-items: flex-start; }
+    #side { width: 240px; flex: none; position: sticky; top: 16px; height: calc(100vh - 32px); margin: 16px 0 16px 16px; padding: 24px 14px;
+      display: flex; flex-direction: column; gap: 8px; background: var(--s1); border: 1px solid var(--s1-edge); border-radius: 24px; box-shadow: 0 8px 24px rgba(10,22,40,.08); }
+    #side .brand { padding: 0 14px 16px; }
+    #side .items { display: flex; flex-direction: column; gap: 4px; }
+    #side button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; padding: 0 18px; border: 0; border-radius: 999px;
+      background: transparent; font: 500 15px/1 var(--sans); color: var(--muted); text-align: left; cursor: pointer; }
+    #side button:hover { background: var(--inset); color: var(--ink); }
+    #side button[aria-current="page"] { background: rgba(31,95,209,.14); color: var(--accent-text); font-weight: 700; }
+    #side .foot { margin-top: auto; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; border-radius: 18px; background: rgba(255,255,255,.6); }
+    #side .foot .dots { margin: 0; gap: 6px; }
+    #side .foot .dots i { width: 10px; height: 10px; }
+    #choose .home { flex: 1; min-width: 0; max-width: none; margin: 0; padding: 32px 40px 64px; }
+    #choose .home > * { max-width: 1080px; }
+    #choose .home #allow { display: none; }
+    .welcome { max-width: 780px; }
+    .choices { grid-template-columns: 1fr 1fr; gap: 16px; }
+    .choice { min-height: 112px; padding: 20px; }
+    /* The group list beside a pane for the chosen group. */
+    .list-pane { display: grid; grid-template-columns: minmax(240px, 320px) 1fr; gap: 24px; align-items: start; }
+    .desk-row { flex-direction: row; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 60px; padding: 12px 16px;
+      font: inherit; text-align: left; cursor: pointer; }
+    .desk-row .text { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 0; }
+    .desk-row .sub { font-size: 13px; color: var(--muted); }
+    .desk-row .stages { max-width: 160px; margin-top: 4px; }
+    .desk-row[aria-current="true"] { background: #fff; box-shadow: 0 0 0 2px var(--ink); }
+    #pane { min-width: 0; display: flex; flex-direction: column; gap: 20px; padding: 28px; border-radius: 24px; background: var(--s2); }
+    #pane h2 { font: 700 24px/1.2 var(--sans); margin-top: 4px; }
+    #pane .next, #pane .surface, #pane .rows { background: #fff; }
+    #pane .pane-path { display: grid; grid-template-columns: 1fr minmax(240px, 300px); gap: 24px; align-items: start; }
+    #pane .pane-side, #pane .pane-actions { display: flex; flex-direction: column; gap: 12px; }
+    #pane .counts .rows { border: 1px solid var(--line); border-radius: 16px; }
+  }
   .group { display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 16px; background: var(--s1); border: 1px solid var(--s1-edge); color: var(--ink); text-decoration: none; }
   .group:hover { text-decoration: none; background: rgba(255,255,255,.85); }
   .group.compact { flex-direction: row; align-items: center; justify-content: space-between; min-height: 56px; padding: 0 14px; }
@@ -280,6 +315,17 @@
   #live-sub { font-size: 15px; }
   #coaching { flex: 1; display: flex; flex-direction: column; gap: 24px; padding: 8px 0 24px; overflow-y: auto; width: 100%; max-width: 640px; align-self: center; }
   #coaching h2 { font: 700 28px/1.2 var(--sans); margin: 4px 0 0; }
+  .coaching-said { display: flex; flex-direction: column; gap: 24px; }
+  /* On a wide screen the next practice, and the way to the training, sit beside what the coach said. */
+  @media (min-width: 1024px) {
+    #coaching { display: grid; max-width: 1040px; grid-template-columns: 3fr 2fr; grid-template-rows: auto auto auto auto 1fr; column-gap: 32px; row-gap: 24px; align-items: start;
+      grid-template-areas: "home home" "title title" "said then" "said training" "said ."; }
+    #coaching-home { grid-area: home; justify-self: start; }
+    #coaching-title { grid-area: title; }
+    .coaching-said { grid-area: said; }
+    #coaching-then { grid-area: then; }
+    #coaching-training { grid-area: training; justify-self: center; }
+  }
   .coaching-voice { display: flex; align-items: center; gap: 14px; }
   .coaching-orb { width: 52px; height: 52px; border-radius: 50%; background: #fff; display: flex; gap: 3px; align-items: center; justify-content: center; flex: none; }
   .coaching-orb i { display: block; width: 3px; height: 22px; border-radius: 2px; background: var(--accent); transform: scaleY(.3); }
@@ -324,10 +370,17 @@
   #panel .grab { width: 40px; height: 5px; border-radius: 3px; background: rgba(10,22,40,.2); align-self: center; flex: none; }
   #panel .rows { border: 1px solid var(--line); border-radius: 16px; margin: 0; padding: 0; }
   @keyframes rise { from { transform: translateY(100%); } }
+  #conversation-panel dl { margin: 0; display: flex; flex-direction: column; }
+  #conversation-panel dl div { display: flex; justify-content: space-between; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); }
+  #conversation-panel dt { color: var(--muted); font-size: 14px; }
+  #conversation-panel dd { margin: 0; font-weight: 600; font-size: 14px; text-align: right; }
   @media (min-width: 1024px) {
-    #panel { position: static; width: 360px; flex: none; }
+    /* Both side panels are rounded panels set off from the window's edges. */
+    #panel { position: static; width: 360px; flex: none; margin: 16px 16px 16px 0; }
     #panel .live-bar, #panel .grab, #panel-back { display: none; }
-    #panel .sheet { border-radius: 0; animation: fade .24s var(--ease); padding: 24px; }
+    #panel .sheet { border-radius: 24px; animation: fade .24s var(--ease); padding: 24px; }
+    #conversation-panel { width: 360px; flex: none; margin: 16px 16px 16px 0; border-radius: 24px; background: var(--s2); padding: 24px;
+      display: flex; flex-direction: column; gap: 16px; overflow-y: auto; animation: fade .24s var(--ease); }
   }
   @keyframes fade { from { opacity: 0; transform: translateX(16px); } }
   @media (min-width: 600px) and (max-width: 1023px) {
@@ -413,8 +466,9 @@
       <button type="button" class="choice" data-act="choose" data-side="train"><span class="choice-sign" aria-hidden="true"><svg class="icon s22"><use href="#i-chart"/></svg></span><span class="choice-text"><b>Learn the method</b><span>Step-by-step lessons from the coach, then practice.</span></span><svg class="icon s18" aria-hidden="true"><use href="#i-next"/></svg></button>
       <button type="button" class="choice" data-act="choose" data-side="practice"><span class="choice-sign" aria-hidden="true"><svg class="icon s22"><use href="#i-mic"/></svg></span><span class="choice-text"><b>Just practice</b><span>Conversations with a member, then quick coaching.</span></span><svg class="icon s18" aria-hidden="true"><use href="#i-next"/></svg></button>
     </div>
-    <p class="caption muted">You get two sittings a day to use any way you like: two stretches of training, two practice conversations, or one of each. Switch any time from the bar at the bottom.</p>
+    <p class="caption muted">You get two sittings a day to use any way you like: two stretches of training, two practice conversations, or one of each. <span id="switch-how">Switch any time from the bar at the bottom.</span></p>
   </section>
+  <nav id="side" aria-label="Sections" hidden></nav>
   <div class="home">
     <div class="home-head">
       <p id="today" class="mono"></p>
@@ -424,7 +478,10 @@
     <div id="why" class="banner" hidden></div>
     <h2 id="choose-title" tabindex="-1">Choose a group to train</h2>
     <div id="bottom"></div>
-    <ul id="groups" aria-labelledby="choose-title"></ul>
+    <div class="list-pane">
+      <ul id="groups" aria-labelledby="choose-title"></ul>
+      <section id="pane" aria-labelledby="pane-title" hidden></section>
+    </div>
   </div>
   <nav id="bar" aria-label="Sections"></nav>
 </div>
@@ -458,16 +515,18 @@
       <section id="coaching" hidden aria-labelledby="coaching-title">
         <button id="coaching-home" class="link" type="button" style="align-self:flex-start"><svg class="icon s16" aria-hidden="true"><use href="#i-back"/></svg>Home</button>
         <h2 id="coaching-title" tabindex="-1">Coaching</h2>
-        <div class="ink-card coaching-voice">
-          <div class="coaching-orb" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
-          <div id="coaching-status" role="status"><b></b><small></small></div>
-          <button id="coaching-voice" type="button"></button>
+        <div class="coaching-said">
+          <div class="ink-card coaching-voice">
+            <div class="coaching-orb" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+            <div id="coaching-status" role="status"><b></b><small></small></div>
+            <button id="coaching-voice" type="button"></button>
+          </div>
+          <ul class="coaching-list">
+            <li class="coaching-item"><span>What worked</span><q id="coaching-worked"></q></li>
+            <li class="coaching-item"><span>Try saying</span><q id="coaching-try"></q></li>
+          </ul>
         </div>
-        <ul class="coaching-list">
-          <li class="coaching-item"><span>What worked</span><q id="coaching-worked"></q></li>
-          <li class="coaching-item"><span>Try saying</span><q id="coaching-try"></q></li>
-        </ul>
-        <section class="surface card-pad coaching-item" aria-labelledby="coaching-next-label">
+        <section id="coaching-then" class="surface card-pad coaching-item" aria-labelledby="coaching-next-label">
           <span id="coaching-next-label" class="eyebrow">Next practice</span>
           <p id="coaching-next"></p>
           <div id="coaching-start"></div>
@@ -499,6 +558,12 @@
         <div id="panel-body" style="display:flex;flex-direction:column;gap:16px"></div>
         <button id="panel-back" class="btn primary wide" type="button" style="margin-top:auto">Back to training</button>
       </div>
+    </aside>
+    <aside id="conversation-panel" hidden aria-labelledby="conversation-title">
+      <h2 id="conversation-title" class="eyebrow">This conversation</h2>
+      <dl id="conversation-facts"></dl>
+      <p class="small">Stuck? Say “time out” or press Time out for one hint from the coach.</p>
+      <p class="caption muted">Nothing here counts toward your training.</p>
     </aside>
   </div>
 </div>
@@ -1320,6 +1385,16 @@ function setSide(side) {
   store.setItem("home-side", side);
   ui.open = "";
   ui.topic = "any";
+  chosen.train = chosen.practice = null;
+}
+
+// On a desktop, the group chosen in the list on each side. Until he chooses, Training opens on the group
+// Continue training would resume, Practice on the group last practiced on this device; failing those, the first.
+const PRACTICED = "practice-group";
+const chosen = { train: null, practice: null };
+function chosenGroup(side) {
+  const g = chosen[side] || (side === "practice" ? store.getItem(PRACTICED) : continueGroup());
+  return NAME[g] ? g : GROUPS[0][0];
 }
 
 function nextUp() {
@@ -1339,19 +1414,22 @@ function startPractice(g) {
   if (shut) return `<button class="btn primary wide" type="button" aria-disabled="true">${icon("lock")}<span>Start practice · ${esc(opensWhen(shut))}</span></button>`;
   return `<button id="start-practice" class="btn primary wide" type="button" data-act="practice" data-group="${g}" data-topic="${esc(ui.topic)}">${icon("mic")}<span>Start practice</span></button>`;
 }
-function practiceItem(g) {
-  const topics = topicsOf(g), open = ui.open === g;
-  const count = topics.length ? `${topics.length} topic${topics.length === 1 ? "" : "s"}` : "";
+const topicCount = (g) => { const n = topicsOf(g).length; return n ? `${n} topic${n === 1 ? "" : "s"}` : ""; };
+function topicPicks(g) {
   const choice = (id, name) => `<label class="pick"><input type="radio" name="topic" value="${esc(id)}"${ui.topic === id ? " checked" : ""}><span>${esc(name)}</span></label>`;
+  return `<fieldset class="picks"><legend class="small muted">What should the member raise?</legend>
+        ${choice("any", "Any topic (surprise me)")}${topicsOf(g).map((t) => choice(t.id, t.name)).join("")}</fieldset>`;
+}
+function practiceItem(g) {
+  const open = ui.open === g, count = topicCount(g);
   const body = open ? `<div id="topics-${g}" class="card-pad" style="padding-top:0">
-      <fieldset class="picks"><legend class="small muted">What should the member raise?</legend>
-        ${choice("any", "Any topic (surprise me)")}${topics.map((t) => choice(t.id, t.name)).join("")}</fieldset>
+      ${topicPicks(g)}
       ${startPractice(g)}</div>` : "";
   return `<li class="surface practice-group"><button type="button" class="group compact" data-act="topics" data-group="${g}" aria-expanded="${open}"${open ? ` aria-controls="topics-${g}"` : ""}>
     <span class="name">${NAME[g]}</span><span class="state">${count}${icon("next", "s16")}</span></button>${body}</li>`;
 }
 
-function renderHome() {
+function renderHome(view = null) {
   const welcome = !homeSide();
   $("welcome").hidden = !welcome;
   document.querySelector("#choose .home").hidden = welcome;
@@ -1367,22 +1445,94 @@ function renderHome() {
   const failed = !practice && ui.cardsFailed
     ? `<li><div class="banner">${icon("info")}<div><b>Couldn't load your progress. Training still works.</b><button class="link retry" type="button" data-act="retry-cards">Try again</button></div></div></li>`
     : "";
-  $("groups").innerHTML = failed + GROUPS.map(([g]) => (practice ? practiceItem(g) : groupItem(g))).join("");
+  const desk = desktop.matches && !welcome;
+  const picked = desk ? chosenGroup(side) : null;
+  $("groups").innerHTML = failed + GROUPS.map(([g]) => (desk ? deskItem(g, side, g === picked) : practice ? practiceItem(g) : groupItem(g))).join("");
+  $("pane").hidden = !desk;
+  $("pane").innerHTML = !desk ? "" : view ? PANE_VIEWS[view.name](view.g) : practice ? practicePane(picked) : trainingPane(picked);
+  $("bottom").hidden = desk;
   $("bottom").innerHTML = practice ? `<p class="small muted">Tap a group to pick a topic and start. Nothing here counts toward your training.</p>` : nextUp();
   $("bar").innerHTML = SIDES.map(([id, name, sign]) => {
     const on = id === side;
     return `<button type="button" data-act="side" data-side="${id}"${on ? ' aria-current="page"' : ""}>${icon(sign)}<span>${name}</span>${on ? '<span class="mark" aria-hidden="true"></span>' : ""}</button>`;
   }).join("");
+  // From 1024 pixels the side menu takes the bar's place; one of the two shows, never both.
+  $("bar").hidden = welcome || desktop.matches;
+  $("side").hidden = welcome || !desktop.matches;
+  $("switch-how").textContent = desktop.matches ? "Switch any time from the menu on the left." : "Switch any time from the bar at the bottom.";
+  $("side").innerHTML = `<p class="eyebrow brand">Apologetics Boot Camp</p>
+    <div class="items">${SIDES.map(([id, name, sign]) => `<button type="button" data-act="side" data-side="${id}"${id === side ? ' aria-current="page"' : ""}>${icon(sign)}<span>${name}</span></button>`).join("")}</div>
+    ${sittingsFoot()}`;
+}
+
+// The side menu's foot: a dot for each of the day's sittings, filled while it is left, and the month's count.
+function sittingsFoot() {
+  const d = ui.status;
+  if (!d || !d.sittings_left) return "";
+  const of = d.sittings_a_day ?? 2;
+  const left = Math.max(0, Math.min(d.sittings_left.today, d.sittings_left.month));
+  const dots = `<span class="dots" aria-hidden="true">${Array.from({ length: of }, (_, i) => `<i class="${i < left ? "on" : ""}"></i>`).join("")}</span>`;
+  const line = left > 0 ? `${left} of ${of} sittings left` : `Sittings used · ${opensWhen(d.sittings_left.month <= 0 ? "sittings-month" : "sittings-day")}`;
+  return `<div class="foot"><p class="eyebrow">Today</p>${dots}<p class="small">${esc(line)}</p><p class="caption muted">${Math.max(0, d.sittings_left.month)} left this month</p></div>`;
+}
+
+function stageLine(g) {
+  const f = fieldsOf(g);
+  return f ? `Stage ${stageIndex(f) + 1} of 5 · ${STAGE_NAME[f.stage]}` : !cardsLoaded() ? DASH : pathKind(g) === "old" ? "Started" : "Not started";
+}
+
+// A desktop row: the group's name, its stage line and stage bar on Training, its topic count on Practice.
+function deskItem(g, side, on) {
+  const f = fieldsOf(g);
+  const sub = side === "practice" ? topicCount(g) : stageLine(g);
+  const bar = side === "train" && f ? stageBar(f) : "";
+  return `<li><button type="button" class="group desk-row" data-act="pick" data-group="${g}"${on ? ' aria-current="true"' : ""}>
+    <span class="text"><span class="name">${NAME[g]}</span><span class="sub">${esc(sub)}</span>${bar}</span>${icon("next", "s16")}</button></li>`;
+}
+function practicePane(g) {
+  return `<div><p class="eyebrow">Practice</p><h2 id="pane-title" tabindex="-1">${NAME[g]}</h2>
+      <p class="small muted" style="margin-top:6px">A member of this group talks with you about one topic. Short coaching at the end.</p></div>
+    ${topicPicks(g)}
+    <div class="pane-actions">${startPractice(g)}<p class="caption muted">Nothing here counts toward your training.</p></div>`;
+}
+// The group's path as its page shows it, beside the list.
+function trainingPane(g) {
+  const f = fieldsOf(g), kind = pathKind(g);
+  return `<div><p class="eyebrow">Training · ${NAME[g]}</p><h2 id="pane-title" tabindex="-1">Your path</h2>
+      <div class="head-row"><p class="mono">${esc(stageLine(g))}</p>${f ? `<a class="link" href="#milestones/${g}" style="color:var(--ink)">Milestones${icon("next", "s16")}</a>` : ""}</div></div>
+    ${resetDone(g)}
+    ${kind === "old" ? `<div class="banner">${icon("info")}<div>Your progress appears after your next round.</div></div>` : ""}
+    <div class="pane-path">${stagePath(g, f)}
+      <div class="pane-side">${nextCard(g)}${startButton(g, info(g)?.saved_at ? "Continue training" : "Start training")}${f ? `<div class="counts">${panelCounts(g, f)}</div>` : ""}${resetLink(g)}</div></div>`;
+}
+
+// The other views of a group's progress in the pane: each starts with a link back to the path, then the group
+// and the view's title; the headings inside take the level under the pane's own.
+const paneBack = (g) => `<a class="back" href="#path/${g}">${icon("back")}Your path</a>`;
+const paneHead = (g, title) => `${paneBack(g)}<div><p class="eyebrow">Training · ${NAME[g]}</p><h2 id="pane-title" tabindex="-1">${title}</h2></div>`;
+const tacticsPane = (g) => paneHead(g, "Tactic board") + tacticsBody(g);
+const milestonesPane = (g) => paneHead(g, "From trainee to trainer") + milestonesBody(g, "h3");
+function roundPane(g) {
+  if (!fieldsOf(g)?.last_round) return paneHead(g, "No round yet") + `<p>${NO_ROUND}</p>`;
+  const p = roundParts(g, "h3");
+  return `${paneBack(g)}<div class="head-row" style="align-items:flex-end"><div><p class="eyebrow">${p.line}</p><h2 id="pane-title" tabindex="-1">${p.title}</h2>${p.passes}</div>${p.score}</div>
+    ${p.body}`;
+}
+// The views of a group's progress that open in home's pane on a desktop, by the name in their address.
+const PANE_VIEWS = { path: trainingPane, tactics: tacticsPane, milestones: milestonesPane, round: roundPane };
+// The progress view the address names, when it opens in the pane: on a desktop only; on a phone it is a page.
+function paneView() {
+  const [name, g] = location.hash.slice(1).split("/");
+  return desktop.matches && PANE_VIEWS[name] && NAME[g] ? { name, g } : null;
 }
 
 function renderPath(g) {
   const f = fieldsOf(g), kind = pathKind(g);
-  const stageLine = f ? `Stage ${stageIndex(f) + 1} of 5 · ${STAGE_NAME[f.stage]}` : !cardsLoaded() ? DASH : kind === "old" ? "Started" : "Not started";
   return `<div class="column" style="min-height:100dvh">
     <div class="head-row"><a class="back" href="#home">${icon("back")}Home</a><span style="font-weight:600">${NAME[g]}</span></div>
     <div style="display:flex;flex-direction:column;gap:4px">
       <h1 tabindex="-1">Your path</h1>
-      <div class="head-row"><p class="mono">${esc(stageLine)}</p>${f ? `<a class="link" href="#milestones/${g}" style="color:var(--ink)">Milestones${icon("next", "s16")}</a>` : ""}</div>
+      <div class="head-row"><p class="mono">${esc(stageLine(g))}</p>${f ? `<a class="link" href="#milestones/${g}" style="color:var(--ink)">Milestones${icon("next", "s16")}</a>` : ""}</div>
     </div>
     ${resetDone(g)}
     ${kind === "old" ? `<div class="banner">${icon("info")}<div>Your progress appears after your next round.</div></div>` : ""}
@@ -1391,7 +1541,7 @@ function renderPath(g) {
   </div>`;
 }
 
-function renderTactics(g) {
+function tacticsBody(g) {
   const f = fieldsOf(g);
   const order = tacticsFor(g);
   const all = order.map((id) => tacticOf(f, id) || { id, status: "not_taught", hits: 0, chances: 0 });
@@ -1406,26 +1556,30 @@ function renderTactics(g) {
       <div class="count"><div class="bar" role="img" aria-label="${t.hits} hits of ${t.chances} chances"><i class="${fill}" style="width:${pct}%"></i></div><span aria-hidden="true">${t.chances ? `${t.hits} of ${t.chances}` : DASH}</span></div></li>`;
   }).join("");
   const filter = (id, name) => `<button type="button" data-act="filter" data-filter="${id}" aria-pressed="${ui.filter === id}">${name}</button>`;
-  return `<div class="column">
-    <div class="head-row"><a class="back" href="#path/${g}">${icon("back")}Your path</a><span class="small">${NAME[g]}</span></div>
-    <h1 tabindex="-1">Tactic board</h1>
-    ${!f ? `<div class="banner">${icon("info")}<div>Your progress appears after your next round.</div></div>` : ""}
+  return `${!f ? NO_PROGRESS : ""}
     ${hard ? `<div class="banner shut">${icon("info")}<div><b style="display:inline">Hard right now:</b> ${esc(inSentence(TACTIC_NAME[hard.id]))}. Missed ${hard.chances - hard.hits} of ${hard.chances} chances in your last three rounds.</div></div>` : ""}
     <div class="seg" role="group" aria-label="Show">${filter("all", "All")}${filter("hard", "Hard")}${filter("cleared", "Cleared")}</div>
     <ul class="surface" style="list-style:none;margin:0;padding:0">${rows || `<li class="tactic"><span class="muted">None yet.</span></li>`}</ul>
-    <p class="caption">Bars show hits out of chances in your last three rounds. Tactics are taken in this order; the hardest one gets most of each session.</p>
+    <p class="caption">Bars show hits out of chances in your last three rounds. Tactics are taken in this order; the hardest one gets most of each session.</p>`;
+}
+function renderTactics(g) {
+  return `<div class="column">
+    <div class="head-row"><a class="back" href="#path/${g}">${icon("back")}Your path</a><span class="small">${NAME[g]}</span></div>
+    <h1 tabindex="-1">Tactic board</h1>
+    ${tacticsBody(g)}
   </div>`;
 }
 
-function renderMilestones(g) {
+const NO_PROGRESS = `<div class="banner">${icon("info")}<div>Your progress appears after your next round.</div></div>`;
+function milestonesBody(g, h) {
   const f = fieldsOf(g);
-  if (!f) return `<div class="column"><a class="back" href="#path/${g}">${icon("back")}Your path</a><h1 tabindex="-1">From trainee to trainer</h1><div class="banner">${icon("info")}<div>Your progress appears after your next round.</div></div></div>`;
+  if (!f) return NO_PROGRESS;
   const ms = f.milestones || {};
   const reached = (d) => `<span class="chip">${icon("check", "s16")}Reached ${shortDate(localDay(d))}</span>`;
   const lock = `<svg class="icon s18" role="img" aria-label="Locked"><use href="#i-lock"/></svg>`;
   const n = tacticsFor(g).length;
   const cleared = tacticsFor(g).filter((id) => tacticOf(f, id)?.status === "cleared").length;
-  const stone = (cls, name, right, body) => `<section class="stone ${cls}"><div class="top"><h2 style="font:inherit">${name}</h2>${right}</div>${body}</section>`;
+  const stone = (cls, name, right, body) => `<section class="stone ${cls}"><div class="top"><${h} style="font:inherit">${name}</${h}>${right}</div>${body}</section>`;
   const master = stone(ms.master ? "reached" : ms.capable ? "current" : "locked", "Master", ms.master ? reached(ms.master) : ms.capable ? `<span class="chip current">In progress</span>` : lock,
     `<p class="caption">Pass two practice rounds as the coach, then train two Christians and debrief each.</p>` +
     (ms.capable ? `<div class="facts"><div><span>Practice rounds as the coach</span><span>${f.coaching?.passes_in_row ?? 0} of 2</span></div><div><span>Christians trained and debriefed</span><span>${f.coaching?.trainees_debriefed ?? 0} of 2</span></div></div>` : ""));
@@ -1442,20 +1596,26 @@ function renderMilestones(g) {
   }).join("");
   const street = stone(ms.street_ready ? "reached" : "current", "Street ready", ms.street_ready ? reached(ms.street_ready) : `<span class="chip current">In progress</span>`,
     `<p class="caption muted">Pass a full conversation with each of the first three members, in order of difficulty.</p><div class="facts" style="gap:8px">${members}</div>`);
+  return `${master}${capable}${street}
+    <section class="stone surface" style="flex-direction:row;justify-content:space-between;align-items:center"><${h} style="font-size:16px">Trainee</${h}><span class="caption">Started ${f.started_at ? shortDate(localDay(f.started_at)) : DASH}</span></section>
+    <blockquote style="margin-top:auto">“Everyone who is fully trained will be like his teacher.” Luke 6:40</blockquote>`;
+}
+function renderMilestones(g) {
+  if (!fieldsOf(g)) return `<div class="column"><a class="back" href="#path/${g}">${icon("back")}Your path</a><h1 tabindex="-1">From trainee to trainer</h1>${NO_PROGRESS}</div>`;
   return `<div class="column">
     <a class="back" href="#path/${g}">${icon("back")}Your path</a>
     <div><p class="small">${NAME[g]}</p><h1 tabindex="-1" style="margin-top:2px">From trainee to trainer</h1></div>
-    ${master}${capable}${street}
-    <section class="stone surface" style="flex-direction:row;justify-content:space-between;align-items:center"><h2 style="font-size:16px">Trainee</h2><span class="caption">Started ${f.started_at ? shortDate(localDay(f.started_at)) : DASH}</span></section>
-    <blockquote style="margin-top:auto">“Everyone who is fully trained will be like his teacher.” Luke 6:40</blockquote>
+    ${milestonesBody(g, "h2")}
   </div>`;
 }
 
 const dayLabel = (ymd) => (ymd === todayYmd() ? "today" : shortDate(localDay(ymd)));
 const scoreText = (n) => (Number.isInteger(n) ? String(n) : (Math.round(n * 10) / 10).toFixed(1));
-function renderRound(g) {
+// The last round's parts, shared by its page and the pane: the line naming the round, its title, the passes
+// in a row, the overall score, and the body under them, whose headings take level h.
+const NO_ROUND = "Your scores appear here after the coach coaches a round.";
+function roundParts(g, h) {
   const f = fieldsOf(g), r = f?.last_round;
-  if (!r) return `<div class="column"><a class="back" href="#path/${g}">${icon("back")}Your path</a><h1 tabindex="-1">No round yet</h1><p>Your scores appear here after the coach coaches a round.</p></div>`;
   const drilled = tacticOf(f, r.drill);
   const objection = (f.new_objections || []).slice(-1)[0];
   const issue = objection ? "https://github.com/faadiallop/Apologetics-Bootcamp/issues/new?title=" + encodeURIComponent("New objection: " + objection.text.slice(0, 80)) +
@@ -1470,19 +1630,27 @@ function renderRound(g) {
   const again = drilled?.status === "cleared"
     ? button("secondary", "again", more) + button("primary", "start", START_LABEL.beginner)
     : button("primary", "again", more);
-  return `<div class="column" style="min-height:100dvh">
-    <div class="head-row"><span class="mono" style="font-size:12px">${esc(drillName(r.drill))} · round ${r.round_in_drill} · ${dayLabel(r.date)}</span>
-      <a href="#path/${g}" aria-label="Close and go to your path" class="back" style="justify-content:center;width:44px;margin:0 -12px 0 0">${icon("x")}</a></div>
-    <div class="head-row" style="align-items:flex-end">
-      <div><h1 tabindex="-1">${r.passed ? "A pass" : "Not a pass yet"}</h1>${drilled && TACTIC_NAME[r.drill] ? `<p class="small" style="margin-top:4px">Passes in a row: ${passText(drilled)}</p>` : ""}</div>
-      <div style="text-align:right"><div class="score">${scoreText(r.overall)}</div><div class="caption">out of 10</div></div>
-    </div>
-    <section class="surface card-pad"><h2 class="sr">Scores</h2><div class="scores">${score("Knowledge", r.knowledge)}${score("Wisdom", r.wisdom)}${score("Character", r.character)}</div>${counts}
+  return {
+    line: `${esc(drillName(r.drill))} · round ${r.round_in_drill} · ${dayLabel(r.date)}`,
+    title: r.passed ? "A pass" : "Not a pass yet",
+    passes: drilled && TACTIC_NAME[r.drill] ? `<p class="small" style="margin-top:4px">Passes in a row: ${passText(drilled)}</p>` : "",
+    score: `<div style="text-align:right"><div class="score">${scoreText(r.overall)}</div><div class="caption">out of 10</div></div>`,
+    body: `<section class="surface card-pad"><${h} class="sr">Scores</${h}><div class="scores">${score("Knowledge", r.knowledge)}${score("Wisdom", r.wisdom)}${score("Character", r.character)}</div>${counts}
       ${objection ? `<div class="split"><span>New objection noted</span><a href="${esc(issue)}" target="_blank" rel="noopener" aria-label="Send it to the author (opens GitHub in a new tab)" class="link" style="text-decoration:underline">Send it to the author${icon("out", "s16")}</a></div>` : ""}
     </section>
-    <section class="surface card-pad"><h2 class="eyebrow">Done well</h2><p class="small">${esc(r.done_well)}</p></section>
-    ${r.to_change ? `<section class="surface card-pad"><h2 class="eyebrow" style="color:var(--hard-ink)">One thing to change</h2><p class="small muted">You said:</p><p class="quote">“${esc(r.to_change.said)}”</p><p class="small muted">Try instead:</p><p class="quote" style="background:rgba(10,22,40,.08)">“${esc(r.to_change.better)}”</p></section>` : ""}
-    <div class="actions${drilled?.status === "cleared" ? " three" : ""}"><a class="btn secondary" href="#path/${g}">Back to your path</a>${again}</div>
+    <section class="surface card-pad"><${h} class="eyebrow">Done well</${h}><p class="small">${esc(r.done_well)}</p></section>
+    ${r.to_change ? `<section class="surface card-pad"><${h} class="eyebrow" style="color:var(--hard-ink)">One thing to change</${h}><p class="small muted">You said:</p><p class="quote">“${esc(r.to_change.said)}”</p><p class="small muted">Try instead:</p><p class="quote" style="background:rgba(10,22,40,.08)">“${esc(r.to_change.better)}”</p></section>` : ""}
+    <div class="actions${drilled?.status === "cleared" ? " three" : ""}"><a class="btn secondary" href="#path/${g}">Back to your path</a>${again}</div>`,
+  };
+}
+function renderRound(g) {
+  if (!fieldsOf(g)?.last_round) return `<div class="column"><a class="back" href="#path/${g}">${icon("back")}Your path</a><h1 tabindex="-1">No round yet</h1><p>${NO_ROUND}</p></div>`;
+  const p = roundParts(g, "h2");
+  return `<div class="column" style="min-height:100dvh">
+    <div class="head-row"><span class="mono" style="font-size:12px">${p.line}</span>
+      <a href="#path/${g}" aria-label="Close and go to your path" class="back" style="justify-content:center;width:44px;margin:0 -12px 0 0">${icon("x")}</a></div>
+    <div class="head-row" style="align-items:flex-end"><div><h1 tabindex="-1">${p.title}</h1>${p.passes}</div>${p.score}</div>
+    ${p.body}
   </div>`;
 }
 function renderSaving(g) {
@@ -1580,9 +1748,20 @@ function showPage(html, focus) {
   showView("page");
   if (focus) { scrollTo(0, 0); $("page").querySelector("h1")?.focus({ preventScroll: true }); }
 }
+// A progress view opens in home's pane on the Training side, with its group chosen, so the menu and the list
+// stay in view; home then stays on Training with that group when he goes back to it.
+function showPane(view, focus) {
+  store.setItem("home-side", "train");
+  chosen.train = view.g;
+  renderHome(view);
+  showView("choose");
+  if (focus) { scrollTo(0, 0); $("pane-title")?.focus({ preventScroll: true }); }
+}
 function render(focus = false) {
   if (!token || training) return;
   if (ui.special === "saving") return showPage(renderSaving(live.group), focus);
+  const view = paneView();
+  if (view) return showPane(view, focus);
   const [name, g0] = location.hash.slice(1).split("/");
   const g = NAME[g0] ? g0 : null;
   if (name === "path" && g) return showPage(renderPath(g), focus);
@@ -1708,6 +1887,18 @@ function renderLive() {
   if (said && said !== live.announced) announce(said);
   live.announced = said;
   if (!$("panel").hidden) renderPanel();
+  renderConversationPanel();
+}
+
+// On a desktop, a practice conversation's side panel holds its facts; there is no progress to show in practice.
+const topicName = (g, id) => (id === "any" ? "Any topic" : topicsOf(g).find((t) => t.id === id)?.name ?? "");
+function renderConversationPanel() {
+  const on = Boolean(live.practice) && desktop.matches && !live.coaching && !live.done;
+  $("conversation-panel").hidden = !on;
+  if (!on) return;
+  const fact = (term, value) => (value ? `<div><dt>${term}</dt><dd>${esc(value)}</dd></div>` : "");
+  const facts = fact("Member", live.member) + fact("Group", NAME[live.group]) + fact("Topic", topicName(live.group, live.practice.topic));
+  if ($("conversation-facts").innerHTML !== facts) $("conversation-facts").innerHTML = facts;
 }
 
 function renderCoaching() {
@@ -2089,6 +2280,7 @@ async function begin(g, opts = {}) {
 
 async function beginPractice(g, practice) {
   if (shutReason() || !NAME[g]) return;
+  store.setItem(PRACTICED, g);
   if (stopSpeaking) stopSpeaking();
   group = g;
   const mine = ++trainingId;
@@ -2198,9 +2390,14 @@ document.addEventListener("click", (e) => {
   const act = el.dataset.act;
   if (act === "leave") { e.preventDefault(); ui.special = null; scoresTrainingId++; go(el.getAttribute("href")); }
   if (act === "start") begin(el.dataset.group);
-  if (act === "side") { setSide(el.dataset.side); render(); }
+  if (act === "side") { setSide(el.dataset.side); if (paneView()) go("#home"); else render(); }
   if (act === "choose") { setSide(el.dataset.side); render(true); $("choose-title").focus({ preventScroll: true }); }
   if (act === "topics") { ui.open = ui.open === el.dataset.group ? "" : el.dataset.group; ui.topic = "any"; render(); document.querySelector(`[data-act="topics"][data-group="${el.dataset.group}"]`)?.focus(); }
+  if (act === "pick") {
+    chosen[homeSide() || "train"] = el.dataset.group; ui.topic = "any";
+    if (paneView()) go(`#path/${el.dataset.group}`);
+    else { render(); $("pane-title")?.focus({ preventScroll: true }); }
+  }
   if (act === "continue") begin(continueGroup());
   if (act === "again") begin(el.dataset.group, { again: true });
   if (act === "practice") beginPractice(el.dataset.group, { topic: el.dataset.topic || "any", ...(el.dataset.member ? { member: el.dataset.member } : {}) });
