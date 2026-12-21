@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { CHECKED, earlyEnds, makeBridgeModels } from "../src/anthropic";
+import { CHECKED, coachWords, earlyEnds, makeBridgeModels, newEndState } from "../src/anthropic";
 import { POINT_CHECK_MODEL, POINT_SLOT, conversationLines, makePointCheck, pointCheckRequest, readAnswer } from "../src/point-check";
 import { checkPoint } from "../local/point-check.mjs";
 
@@ -157,16 +157,36 @@ describe("an end called beside the check, before the coaching, is refused", () =
     const blocks = (...b: object[]) => b as never;
     expect([...earlyEnds(blocks(check("p"), end, { ...check("p"), id: "c2" }, { ...end, id: "e2" }))]).toEqual(["e1"]);
     expect([...earlyEnds(blocks({ type: "text", text: "Coaching." }, check("p"), end))]).toEqual(["e1"]);
-    const state = { checked: false, refused: false };
+    const state = newEndState();
     expect([...earlyEnds(blocks(check("p"), end), state)]).toEqual(["e1"]);
     expect([...earlyEnds(blocks({ ...check("p"), id: "c2" }, { ...end, id: "e2" }), state)]).toEqual([]);
   });
 
-  it("knows an end that follows words after the check from one beside it", () => {
+  // The one rule: the first end of a turn is refused unless the check came and then the coach's own words, outside the
+  // member's marks. Run 50922215963: the coach gave the goodbye and ended with no check and no coaching.
+  it("asks again after an end with no check, until the check, the coaching and the end come", async () => {
+    const sent = bridgeAnswering([
+      [{ type: "text", text: "<member>I must go.</member>" }, end],
+      [check("A point.")],
+      [{ type: "text", text: "Coach here. You answered it." }, { ...end, id: "e2" }],
+    ]);
+    const reply = await makeBridgeModels("http://bridge.test", "s1", "islam", () => {}, "practice", async () => true).coach(history);
+    expect(sent).toHaveLength(3);
+    expect(JSON.stringify(sent[1].messages.at(-1))).toContain(JSON.stringify(CHECKED.early).slice(1, -1));
+    expect(reply.roundEnded).toBe("practice");
+  });
+
+  it("takes the first end only after the check and then the coach's own words", () => {
     const blocks = (...b: object[]) => b as never;
+    const text = (t: string) => ({ type: "text", text: t });
     expect([...earlyEnds(blocks(check("p"), end))]).toEqual(["e1"]);
-    expect([...earlyEnds(blocks(check("p"), { type: "text", text: "Coaching." }, end))]).toEqual([]);
-    expect([...earlyEnds(blocks({ type: "text", text: "Bye." }, end))]).toEqual([]);
+    expect([...earlyEnds(blocks(check("p"), text("Coach here. Well done."), end))]).toEqual([]);
+    expect([...earlyEnds(blocks(check("p"), text("<member>Goodbye, my friend.</member>"), end))]).toEqual(["e1"]);
+    expect([...earlyEnds(blocks(check("p"), text("<member>Goodbye.</member> Coach here. Well done."), end))]).toEqual([]);
+    expect([...earlyEnds(blocks(text("<member>Goodbye.</member>"), end))]).toEqual(["e1"]);
+    expect([...earlyEnds(blocks(text("Coach here. Well done."), end))]).toEqual(["e1"]);
+    expect(coachWords("<member>Bye, bye.</member>  ")).toBe(false);
+    expect(coachWords("<member>Bye.</member> Coach here.")).toBe(true);
   });
 });
 

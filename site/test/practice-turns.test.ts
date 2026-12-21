@@ -59,7 +59,7 @@ async function site() {
 }
 
 type Tool = { name: string; input: Record<string, unknown> };
-type Coach = { text?: string; tools?: Tool[]; usd?: number };
+type Coach = { text?: string; tools?: Tool[]; usd?: number; first?: Tool[] };
 type Asked = { messages: { role: string; content: string }[]; tools: { name: string; input_schema: Record<string, unknown> }[]; system: string[] };
 let coach: Coach = {};
 let asked: Asked[] = [];
@@ -72,7 +72,11 @@ function stubCoach() {
       model: "claude-sonnet-5-5",
       usage: { input_tokens: Math.round(((coach.usd ?? 0.005) * 1_000_000) / 2), output_tokens: 0 },
       stop_reason: coach.tools?.length ? "tool_use" : "end_turn",
-      content: [{ type: "text", text }, ...(coach.tools ?? []).map((t, i) => ({ type: "tool_use", id: "t" + i, name: t.name, input: t.input }))],
+      content: [
+        ...(coach.first ?? []).map((t, i) => ({ type: "tool_use", id: "f" + i, name: t.name, input: t.input })),
+        { type: "text", text },
+        ...(coach.tools ?? []).map((t, i) => ({ type: "tool_use", id: "t" + i, name: t.name, input: t.input })),
+      ],
     };
     return new Response(JSON.stringify({ text }) + "\n" + JSON.stringify({ done: answer }) + "\n");
   });
@@ -120,6 +124,10 @@ const end = (next_topic = "crucifixion", next_member = "Academic"): Tool => ({
   input: { worked: "Which Injil do you mean?", try_saying: "Which Gospel did the Christians of Muhammad's day have?", next_topic, next_member },
 });
 
+// A practice ends after the point check and then the coaching (src/anthropic.ts, earlyEnds), so an ending turn
+// calls the check first.
+const checked: Tool = { name: "check_point", input: { point: "Which Injil do you mean?" } };
+
 const at = (iso: string) => vi.setSystemTime(new Date(iso));
 
 beforeEach(() => {
@@ -163,7 +171,7 @@ describe("C11: a practice conversation is one sitting", () => {
     const { env } = await site();
     const id = (await startPractice(env, {}, { tools: [{ name: "start_practice", input: {} }] })).session_id!;
     expect((await turn(env, said({ session_id: id }))).sitting_closed).toBe(false);
-    expect((await turn(env, said({ session_id: id }), { tools: [end()] })).sitting_closed).toBe(true);
+    expect((await turn(env, said({ session_id: id }), { first: [checked], tools: [end()] })).sitting_closed).toBe(true);
     expect((await turn(env, said({ session_id: id }))).status).toBe(409);
   });
 });
@@ -173,7 +181,7 @@ describe("C13: practice saves nothing to the card", () => {
     const { env } = await site();
     const id = (await startPractice(env)).session_id!;
     await turn(env, said({ session_id: id }));
-    await turn(env, said({ session_id: id }), { tools: [end()] });
+    await turn(env, said({ session_id: id }), { first: [checked], tools: [end()] });
     expect(asked).toHaveLength(3);
     for (const a of asked) for (const name of SAVE_TOOLS) expect(a.tools.map((t) => t.name)).not.toContain(name);
   });
@@ -187,7 +195,7 @@ describe("C13: practice saves nothing to the card", () => {
 
     const id = (await startPractice(env)).session_id!;
     await turn(env, said({ session_id: id }), { tools: [{ name: "save_card", input: { card: "A practice card" } }, { ...begun, input: { ...begun.input, next: "Changed." } }] });
-    await turn(env, said({ session_id: id }), { tools: [end()] });
+    await turn(env, said({ session_id: id }), { first: [checked], tools: [end()] });
 
     expect(rows("SELECT * FROM cards")).toEqual(before);
   });
@@ -258,7 +266,7 @@ describe("C21: the closing turn names the next practice, and the reply carries i
   it("carries the next practice's topic and member, with what to show, so the page can start it", async () => {
     const { env } = await site();
     const id = (await startPractice(env)).session_id!;
-    const closing = await turn(env, said({ session_id: id }), { text: "Go in peace. Coach here. That question worked.", tools: [end("crucifixion", "Academic")] });
+    const closing = await turn(env, said({ session_id: id }), { first: [checked], text: "Go in peace. Coach here. That question worked.", tools: [end("crucifixion", "Academic")] });
     expect(closing.status).toBe(200);
     expect(closing.practice_end).toEqual({
       worked: "Which Injil do you mean?",
@@ -270,14 +278,14 @@ describe("C21: the closing turn names the next practice, and the reply carries i
   it("carries no next practice that is not a covered topic and a member of the group", async () => {
     const { env } = await site();
     const id = (await startPractice(env)).session_id!;
-    const closing = await turn(env, said({ session_id: id }), { tools: [end("the-trinity", "Academic")] });
+    const closing = await turn(env, said({ session_id: id }), { first: [checked], tools: [end("the-trinity", "Academic")] });
     expect((closing.practice_end as { next: unknown }).next).toBeNull();
   });
 
   it("carries no next practice for a covered topic with a member not of the group", async () => {
     const { env } = await site();
     const id = (await startPractice(env)).session_id!;
-    const closing = await turn(env, said({ session_id: id }), { tools: [end("crucifixion", "Sufi mystic")] });
+    const closing = await turn(env, said({ session_id: id }), { first: [checked], tools: [end("crucifixion", "Sufi mystic")] });
     expect((closing.practice_end as { next: unknown }).next).toBeNull();
   });
 });
@@ -342,7 +350,7 @@ describe("C19: a practice conversation's caps", () => {
   it("runs on past 20 turns until the member has left and the coaching is given", async () => {
     const { env } = await site();
     const id = await practiceOf(env, 22);
-    expect((await turn(env, said({ session_id: id }), { tools: [end()] })).sitting_closed).toBe(true);
+    expect((await turn(env, said({ session_id: id }), { first: [checked], tools: [end()] })).sitting_closed).toBe(true);
   });
 
   it("allows one closing reply at 25 turns, then refuses further turns", async () => {
@@ -381,7 +389,7 @@ describe("C39: a practice conversation leaves the group's training as it was", (
     at("2026-12-19T16:00:00Z");
     const id = (await startPractice(env)).session_id!;
     await turn(env, said({ session_id: id }));
-    await turn(env, said({ session_id: id }), { tools: [end()] });
+    await turn(env, said({ session_id: id }), { first: [checked], tools: [end()] });
 
     expect(await cards()).toEqual(before);
     expect(rows("SELECT * FROM sessions WHERE id = ?", training)).toEqual(session);
