@@ -11,10 +11,24 @@ async function spokenState() {
   try {
     const res = await fetch(`${bridge}/spoken?run=${encodeURIComponent(run)}`);
     const body = await res.json();
-    return { spoken: body.spoken === true, afterCheck: body.afterCheck === true };
+    return { spoken: body.spoken === true, ends: Array.isArray(body.ends) ? body.ends : [] };
   } catch {
-    return { spoken: false, afterCheck: false };
+    return { spoken: false, ends: [] };
   }
+}
+
+// Whether this end_practice came beside the check, before any coaching, as the bridge judged it in the order the
+// coach spoke. The tool can run before the bridge has read that far, so it waits a little for the bridge's verdict,
+// and with none counts the end as on time (Dec 21, 2026, run 50907920026: asking at once refused every end).
+let endsAnswered = 0;
+async function endCameEarly() {
+  for (let i = 0; i < 60; i++) {
+    const { ends } = await spokenState();
+    if (ends.length > endsAnswered) return ends[endsAnswered++] === true;
+    await new Promise((r) => setTimeout(r, 50));
+  }
+  endsAnswered++;
+  return false;
 }
 
 createInterface({ input: process.stdin }).on("line", async (line) => {
@@ -38,9 +52,10 @@ createInterface({ input: process.stdin }).on("line", async (line) => {
       } catch {}
       return send({ id: m.id, result: { content: [{ type: "text", text }] } });
     }
+    const early = name === "end_practice" && (await endCameEarly());
     const state = await spokenState();
     // An end called beside the check, before the coaching, is refused (src/anthropic.ts, earlyEnds).
-    if (name === "end_practice" && state.afterCheck) text = replies.end_practice_early ?? text;
+    if (early) text = replies.end_practice_early ?? text;
     else if (name === "save_card" && !(typeof card === "string" && card.trim())) text = "The card was empty, so nothing was saved.";
     else if (state.spoken) text = name.startsWith("save_") ? "Saved." : "Noted.";
     return send({ id: m.id, result: { content: [{ type: "text", text }] } });
