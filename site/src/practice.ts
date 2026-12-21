@@ -13,25 +13,47 @@ export const PRACTICE_TOPICS: Record<GroupId, Topic[]> = {
     { id: "bible-changed", name: "Was the Bible changed?", rows: [4, 8, 10, 15, 18, 20, 26, 31, 32, 33, 34, 41, 42, 46] },
     { id: "quran-confirms-gospel", name: "Does the Qur'an confirm the Gospel?", rows: [1, 2, 3, 5, 6, 7, 9, 13, 14, 17, 19, 23, 24, 25, 27, 28, 38] },
     { id: "crucifixion", name: "Was Jesus crucified?", rows: [16, 35, 36, 37, 52, 56, 62] },
+    { id: "bear-sins", name: "Can Jesus pay for my sins?", rows: [44, 55, 57, 58, 73] },
+    { id: "jesus-god", name: "Is Jesus God, the Son of God?", rows: [43, 60, 63, 64, 65, 66, 67, 68] },
+    { id: "paul", name: "Did Paul change Jesus' message?", rows: [39, 51, 69, 70, 71, 72] },
+    { id: "jesus-muslim", name: "Was Jesus a Muslim?", rows: [74, 75, 76, 77, 78] },
   ],
   "jehovahs-witnesses": [
     { id: "memorial", name: "The Memorial bread and wine", rows: [1, 2, 8, 11, 12, 15, 20, 21, 22, 24] },
     { id: "john-6", name: "Eating his flesh (John 6)", rows: [3, 5, 25] },
     { id: "anointed", name: "Who are the anointed?", rows: [4, 6, 7, 9, 10, 13, 16, 19, 23, 30, 31, 32, 33] },
+    { id: "jesus-michael", name: "Is Jesus Almighty God, or Michael?", rows: [35, 41, 42, 45, 46, 59, 60] },
+    { id: "organization", name: "Trust the organization or the Bible?", rows: [17, 34, 47, 48, 55, 56, 57, 58] },
+    { id: "soul-hell", name: "Is there a soul and a hell?", rows: [49, 50, 51, 52, 53, 54] },
   ],
   "jewish-people": [
     { id: "isaiah-53", name: "Who is the servant of Isaiah 53?", rows: [1, 2, 3, 4, 5, 8, 12, 13, 14, 15, 16, 17, 19, 23, 24, 25, 26] },
     { id: "messiah", name: "Is Jesus the Messiah?", rows: [6, 9, 10, 11, 18, 20, 36, 37, 39, 42] },
+    { id: "jewish-believer", name: "Can a Jew believe in Jesus?", rows: [34, 35, 40, 41, 43, 50, 51] },
+    { id: "shema", name: "Does the Trinity break the Shema?", rows: [36, 42, 44, 45, 46, 47, 48, 49] },
+    { id: "rabbis-forbid", name: "My rabbi says not to read it", rows: [7, 21, 22, 32] },
   ],
   atheism: [
     { id: "logic", name: "Logic and reason", rows: [2, 3, 4, 5, 6, 7, 10, 11, 23, 29, 34, 42, 43] },
     { id: "morality", name: "Right and wrong", rows: [17, 20, 24, 25, 32, 33, 39, 40, 41, 45, 53, 54, 60, 61, 62] },
     { id: "order-of-nature", name: "The order of nature", rows: [8, 12, 29, 31] },
+    { id: "burden-of-proof", name: "Lack of belief and the burden of proof", rows: [1, 13, 14, 15, 19, 35, 48] },
+    { id: "cross-immoral", name: "Is the cross immoral? Sacrifice and hell", rows: [49, 69, 70, 71, 72, 80] },
+    { id: "evil", name: "Why does God allow evil?", rows: [18, 66, 74, 75, 76, 77, 78, 79] },
   ],
   "icon-veneration": [
     { id: "veneration-or-worship", name: "Veneration or worship?", rows: [1, 2, 3, 7, 8, 10, 19, 20, 24, 26, 27, 31, 32, 35, 36, 37, 38, 41] },
     { id: "councils", name: "What the councils command", rows: [11, 15, 29, 30, 39, 40] },
     { id: "exodus-20", name: "Exodus 20 and images", rows: [4, 5, 6, 9, 12, 13, 16, 18, 21, 22, 28, 33] },
+    { id: "crosses-relics", name: "You have crosses and relics too", rows: [14, 23, 25, 34] },
+    { id: "incarnation", name: "Does God becoming man allow images of Christ?", rows: [9, 47, 48, 49, 50, 51] },
+    { id: "wonder-icons", name: "Do weeping and wonder-working icons prove God approves?", rows: [6, 52, 53, 54, 55] },
+    { id: "books-unlearned", name: "Are images books for the unlearned?", rows: [16, 31, 56, 57, 58, 59] },
+  ],
+  "latter-day-saints": [
+    { id: "church-lost", name: "Was Christ's church lost?", rows: [1, 2, 3, 4, 5, 6, 9, 11, 14, 20] },
+    { id: "restoring", name: "Did the church need restoring?", rows: [7, 8, 10, 12, 17] },
+    { id: "many-churches", name: "So many churches", rows: [13, 15, 16] },
   ],
 };
 
@@ -55,6 +77,7 @@ const SOP_NAMES: Record<GroupId, string> = {
   "jewish-people": "Suffering Servant",
   atheism: "Borrowed Ground",
   "icon-veneration": "Icon Veneration",
+  "latter-day-saints": "Promise Kept",
 };
 
 export function personas(group: GroupId): string[] {
