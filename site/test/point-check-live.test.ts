@@ -28,9 +28,10 @@ const said = (answer: boolean | null) => (answer === null ? "none" : answer ? "y
 describe.skipIf(!RUNS || !KEY)("the point check on today's practice tries", () => {
   it("answers every case as the grader read it", async () => {
     let spent = 0;
+    const errors = new Set<string>();
     const check = makePointCheck(KEY, (_role, _model, usage) => {
       spent += (usage.input_tokens ?? 0) * 0.1e-6 + (usage.output_tokens ?? 0) * 0.5e-6;
-    })!;
+    }, (why) => errors.add(why))!;
     const rows: string[] = [];
     let wrong = 0;
     for (const c of cases) {
@@ -44,6 +45,7 @@ describe.skipIf(!RUNS || !KEY)("the point check on today's practice tries", () =
       "## The point check on today's practice tries", "",
       `${cases.length - wrong} of ${cases.length} right, for $${spent.toFixed(4)}.`, "",
       "| Run | Group | The member's point | Answered (grader) | Haiku |", "| --- | --- | --- | --- | --- |", ...rows, "",
+      ...(errors.size ? ["The check failed with:", "", ...[...errors].map((e) => `- ${e}`), ""] : []),
     ].join("\n");
     console.log(table);
     if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, table + "\n");

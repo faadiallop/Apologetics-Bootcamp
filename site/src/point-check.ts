@@ -50,8 +50,19 @@ export function readAnswer(content: { type: string; text?: string }[]): boolean 
 
 export type PointCheck = (point: string, lines: string[]) => Promise<boolean | null>;
 
-/** A check through the API, or none without a key (the coach then judges it from their lines itself). */
-export function makePointCheck(apiKey: string | undefined, record: (role: "coach", model: string, usage: Usage) => void): PointCheck | undefined {
+/** Why a check failed, in a line: the API's status and message, never the key. */
+export function failure(error: unknown): string {
+  const e = error as { status?: number; message?: string };
+  return `${e?.status ?? "no status"}: ${String(e?.message ?? error).slice(0, 300)}`;
+}
+
+/** A check through the API, or none without a key (the coach then judges it from their lines itself). A check that
+ *  fails answers nothing, so the coach judges it himself, and the failure is logged, since it would pass unseen. */
+export function makePointCheck(
+  apiKey: string | undefined,
+  record: (role: "coach", model: string, usage: Usage) => void,
+  onError: (why: string) => void = (why) => console.error(`The point check failed (${why}).`),
+): PointCheck | undefined {
   if (!(apiKey ?? "").trim()) return undefined;
   const client = new Anthropic({ apiKey });
   return async (point, lines) => {
@@ -59,7 +70,8 @@ export function makePointCheck(apiKey: string | undefined, record: (role: "coach
       const res = await client.messages.create(pointCheckRequest(point, lines) as Anthropic.MessageCreateParamsNonStreaming);
       record("coach", res.model, res.usage);
       return readAnswer(res.content);
-    } catch {
+    } catch (error) {
+      onError(failure(error));
       return null;
     }
   };
