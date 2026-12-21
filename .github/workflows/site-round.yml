@@ -249,7 +249,8 @@ jobs:
 
   # The practice point check (site/src/point-check.ts) tried on earlier practice tries, by hand only (the owner,
   # Dec 21, 2026: test it cheaply first, and run the full practice rounds only if it gets them right). It reads
-  # the practice-rounds artifacts of the runs that rounds/point-check-cases.json names and asks Haiku each case.
+  # the practice-rounds artifacts of the runs that rounds/point-check-cases.json names and asks Haiku each case,
+  # through Claude Code on the owner's own Claude usage.
   point-check:
     name: Point check on earlier practice tries
     if: ${{ inputs.point_check }}
@@ -266,8 +267,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Install the site
-        run: cd site && npm ci --no-audit --no-fund
+      - name: Install the site and Claude Code
+        run: |
+          (cd site && npm ci --no-audit --no-fund)
+          npm install -g -s "@anthropic-ai/claude-code@$(jq -r .claude_code measure/pins.json)"
       - name: Fetch the practice tries
         env:
           GH_TOKEN: ${{ github.token }}
@@ -277,12 +280,14 @@ jobs:
           done
       - name: Ask the point check each case
         working-directory: site
+        # On the owner's own Claude usage, through Claude Code, as the practice rounds' bridge asks it
+        # (the owner, Dec 21, 2026: "we should be testing with my personal usage").
         env:
-          SITE_TEST_ANTHROPIC_API_KEY: ${{ secrets.SITE_TEST_ANTHROPIC_API_KEY }}
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           POINT_CHECK_RUNS: ${{ github.workspace }}/practice-runs
         run: |
-          if [ -z "$SITE_TEST_ANTHROPIC_API_KEY" ]; then
-            echo "Point check not run: the measure environment needs SITE_TEST_ANTHROPIC_API_KEY." | tee -a "$GITHUB_STEP_SUMMARY"
+          if [ -z "$CLAUDE_CODE_OAUTH_TOKEN" ]; then
+            echo "Point check not run: the measure environment needs CLAUDE_CODE_OAUTH_TOKEN." | tee -a "$GITHUB_STEP_SUMMARY"
             exit 1
           fi
           npx vitest run test/point-check-live.test.ts

@@ -5,7 +5,7 @@ import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { checkPoint } from "./point-check.mjs";
+import { askClaudeCode, checkPoint } from "./point-check.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.COACH_BRIDGE_PORT || 8788);
@@ -187,7 +187,7 @@ createServer(async (req, res) => {
     const found = checks.get(url.searchParams.get("run"));
     let point = "";
     try { point = String(JSON.parse(raw).point ?? ""); } catch {}
-    const answer = await checkPoint(found?.request, point);
+    const answer = await checkPoint(found?.request, point, { ask: (b) => askClaudeCode(b, CLAUDE) });
     const replies = found?.replies ?? {};
     const text = answer === true ? replies.check_point_yes : answer === false ? replies.check_point_no : replies.check_point;
     res.writeHead(200, { "content-type": "application/json" });
