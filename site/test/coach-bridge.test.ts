@@ -254,4 +254,23 @@ describe("the local coach bridge (local/coach-bridge.mjs)", () => {
     expect(call.checked).toBe("The check could not be made.");
     expect(lines.map((l) => l.text).filter(Boolean).join("")).toContain("Coach here.");
   }, 20000);
+
+  // Run 50901233975: the coach called check_point and end_practice together, before the coaching. The bridge does not
+  // end the run on that end, and tells coach-tools to refuse it, so the coaching that follows is passed on.
+  it("goes on past an end called beside the check, and reports it as early", async () => {
+    const { lines, call } = await turn("site-session-early", [{ role: "user", content: "Goodbye." }], [
+      init("claude-session-early"),
+      delta("Farewell."),
+      assistant({ type: "text", text: "Farewell." }),
+      assistant({ type: "tool_use", id: "tool-c", name: "mcp__coach__check_point", input: { point: "A point." } }),
+      assistant({ type: "tool_use", id: "tool-e", name: "mcp__coach__end_practice", input: {} }),
+      event("message_stop"),
+      { checkSpoken: true },
+      delta(" Coach here."),
+      assistant({ type: "text", text: " Coach here." }),
+      result("claude-session-early"),
+    ]);
+    expect(lines.map((l) => l.text).filter(Boolean).join("")).toContain("Coach here.");
+    expect(call).not.toBeNull();
+  }, 20000);
 });

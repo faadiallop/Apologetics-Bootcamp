@@ -41,6 +41,8 @@ const claudeSessionBySiteSession = new Map();
 const spoken = new Map();
 // Each run's point check: the request the site built, with the point to put in its place (src/point-check.ts).
 const checks = new Map();
+// Runs whose coach has called check_point and said nothing since (src/anthropic.ts, earlyEnds).
+const afterCheck = new Set();
 
 function contentText(content) {
   return typeof content === "string" ? content : content.map((b) => (b.type === "text" ? b.text : "")).join("\n");
@@ -129,7 +131,7 @@ function runCoach(body, write) {
           continue;
         }
         if (event?.type === "content_block_delta" && event.delta?.type === "text_delta") {
-          if (event.delta.text.trim()) spoken.set(run, true);
+          if (event.delta.text.trim()) { spoken.set(run, true); afterCheck.delete(run); }
           write({ text: event.delta.text });
         }
         // Only a message's start says how long its cache writes are kept, which sets their price.
@@ -140,7 +142,10 @@ function runCoach(body, write) {
             if (b.type === "text" && b.text) content.push({ type: "text", text: b.text, citations: null });
             if (b.type === "tool_use" && b.name.startsWith(PREFIX)) {
               content.push({ type: "tool_use", id: b.id, name: b.name.slice(PREFIX.length), input: b.input });
-              if (spoken.get(run) && b.name !== PREFIX + "check_point") { lastMessage = true; stopReason = "tool_use"; }
+              // An end called beside the check, before the coaching, is refused (coach-tools.mjs), so the run goes on.
+              const early = b.name === PREFIX + "end_practice" && afterCheck.has(run);
+              if (b.name === PREFIX + "check_point") afterCheck.add(run);
+              else if (spoken.get(run) && !early) { lastMessage = true; stopReason = "tool_use"; }
             }
           }
         }
@@ -159,6 +164,7 @@ function runCoach(body, write) {
     child.on("close", (code) => {
       spoken.delete(run);
       checks.delete(run);
+      afterCheck.delete(run);
       if (sessionId && (code === 0 || content.length)) claudeSessionBySiteSession.set(body.session, { id: sessionId, count: body.messages.length });
       if (!done) {
         if (code === 0) finish();
@@ -175,7 +181,8 @@ createServer(async (req, res) => {
   const url = new URL(req.url, SELF);
   if (req.method === "GET" && url.pathname === "/spoken") {
     res.writeHead(200, { "content-type": "application/json" });
-    return res.end(JSON.stringify({ spoken: spoken.get(url.searchParams.get("run")) === true }));
+    const run = url.searchParams.get("run");
+    return res.end(JSON.stringify({ spoken: spoken.get(run) === true, afterCheck: afterCheck.has(run) }));
   }
   if (req.method === "GET" && url.pathname === "/") {
     res.writeHead(200, { "content-type": "text/plain" });
