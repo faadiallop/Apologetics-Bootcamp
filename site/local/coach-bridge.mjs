@@ -46,6 +46,8 @@ const checks = new Map();
 // coach-tools asked before the bridge had read the coaching that came just before the end, so every end was refused.
 const afterCheck = new Set();
 const endVerdicts = new Map();
+const checked = new Set();
+const refused = new Set();
 
 function contentText(content) {
   return typeof content === "string" ? content : content.map((b) => (b.type === "text" ? b.text : "")).join("\n");
@@ -149,9 +151,14 @@ function runCoach(body, write) {
               content.push({ type: "tool_use", id: b.id, name: b.name.slice(PREFIX.length), input: b.input });
               // An end called beside the check, before the coaching, is refused (coach-tools.mjs), so the run goes on.
               // Judged here, in the order Claude Code gives the blocks, since its tool may run before this is read.
-              const early = b.name === PREFIX + "end_practice" && afterCheck.has(run);
-              if (b.name === PREFIX + "end_practice") endVerdicts.get(run)?.push(early);
-              if (b.name === PREFIX + "check_point") afterCheck.add(run);
+              // Only the first check counts, and only one end is refused (src/anthropic.ts, earlyEnds).
+              const early = b.name === PREFIX + "end_practice" && afterCheck.has(run) && !refused.has(run);
+              if (b.name === PREFIX + "end_practice") {
+                endVerdicts.get(run)?.push(early);
+                afterCheck.delete(run);
+                if (early) refused.add(run);
+              }
+              if (b.name === PREFIX + "check_point") { if (!checked.has(run)) { checked.add(run); afterCheck.add(run); } }
               else if (spoken.get(run) && !early) { lastMessage = true; stopReason = "tool_use"; }
             }
           }
@@ -173,6 +180,8 @@ function runCoach(body, write) {
       checks.delete(run);
       afterCheck.delete(run);
       endVerdicts.delete(run);
+      checked.delete(run);
+      refused.delete(run);
       if (sessionId && (code === 0 || content.length)) claudeSessionBySiteSession.set(body.session, { id: sessionId, count: body.messages.length });
       if (!done) {
         if (code === 0) finish();

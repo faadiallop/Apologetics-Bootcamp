@@ -157,27 +157,35 @@ export function coachRequest(groupId: string, mode: Mode = "training") {
   };
 }
 
-export function askAgain(stop: string | null, toolCalls: number, content: Anthropic.ContentBlock[]): boolean {
+export function askAgain(stop: string | null, toolCalls: number, content: Anthropic.ContentBlock[], early = earlyEnds(content)): boolean {
   if (stop !== "tool_use" || toolCalls === 0) return false;
   // The coaching waits on the check's answer, so a check always gets its answer back, and an end called beside it,
   // before the coaching, is refused and asked again.
-  const early = earlyEnds(content);
   const ends = content.filter((b) => b.type === "tool_use" && b.name === "end_practice" && !early.has(b.id));
   if (content.some((b) => b.type === "tool_use" && b.name === "check_point") && !ends.length) return true;
   return !content.some((b) => b.type === "text" && b.text.trim() !== "");
 }
 
-/** The ends of practice called after check_point with no words between: called before the coaching was given.
- *  Practice rounds of Dec 21, 2026 (run 50901233975): in all four failed tries the coach called check_point and
- *  end_practice together after the member's parting, so the website ended the conversation with no coaching. */
-export function earlyEnds(content: Anthropic.ContentBlock[]): Set<string> {
+/** The end of practice called after the first check_point with no words between: called before the coaching was
+ *  given. Practice rounds of Dec 21, 2026 (run 50901233975): in all four failed tries the coach called check_point and
+ *  end_practice together after the member's parting, so the website ended the conversation with no coaching. Only
+ *  the first check counts, and only one end is refused: in run 50917307188 the coach coached, then called the check
+ *  again beside each end, and every end was refused. The state carries across the asks of one turn. */
+export type EndState = { checked: boolean; refused: boolean };
+export function earlyEnds(content: Anthropic.ContentBlock[], state: EndState = { checked: false, refused: false }): Set<string> {
   const early = new Set<string>();
-  let afterCheck = false;
+  let armed = false;
   for (const b of content) {
-    if (b.type === "text" && b.text.trim()) afterCheck = false;
+    if (b.type === "text" && b.text.trim()) armed = false;
     if (b.type !== "tool_use") continue;
-    if (b.name === "check_point") afterCheck = true;
-    else if (b.name === "end_practice" && afterCheck) early.add(b.id);
+    if (b.name === "check_point" && !state.checked) {
+      state.checked = true;
+      armed = true;
+    } else if (b.name === "end_practice" && armed && !state.refused) {
+      early.add(b.id);
+      state.refused = true;
+      armed = false;
+    }
   }
   return early;
 }
@@ -196,7 +204,7 @@ export const CHECKED = {
   no: "No: none of their lines replied to it." + note("now coach the round, with the member's parting first if he has not yet left: name it as the point they left unanswered."),
   unknown: "The check could not be made." + note("now coach the round, with the member's parting first if he has not yet left, judging from their lines yourself whether they replied to this point."),
   /** For end_practice called beside the check, before the coaching. */
-  early: "Not yet: the conversation has not ended." + note("they have heard no coaching. Give it now, in full, by the check's answer, and call end_practice once it has been said."),
+  early: "Not yet: the conversation has not ended." + note("they have heard no coaching since the check. Give it now, in full, by the check's answer, without a word about the check, this note or the website, and then call end_practice; do not call check_point again."),
 };
 
 export interface CoachResponse {
@@ -283,6 +291,7 @@ function coachWith(record: Record, tools: Set<string>, call: CallCoach, checkPoi
       const messages: Anthropic.MessageParam[] = history.map((m) => ({ role: m.role, content: m.content }));
       const reply: CoachReply = { text: "" };
       const said: string[] = [];
+      const ending: EndState = { checked: false, refused: false };
 
       for (let step = 0; step < 4; step++) {
         let first = true;
@@ -299,7 +308,7 @@ function coachWith(record: Record, tools: Set<string>, call: CallCoach, checkPoi
         if (cutOff) reply.cutOff = true;
 
         const results: Anthropic.ToolResultBlockParam[] = [];
-        const early = earlyEnds(res.content);
+        const early = earlyEnds(res.content, ending);
         for (const block of res.content) {
           if (block.type === "text") said.push(withoutToolMarkup(block.text));
           if (block.type !== "tool_use") continue;
@@ -350,7 +359,7 @@ function coachWith(record: Record, tools: Set<string>, call: CallCoach, checkPoi
           }
           results.push({ type: "tool_result", tool_use_id: block.id, content });
         }
-        if (!askAgain(res.stop_reason, results.length, res.content)) break;
+        if (!askAgain(res.stop_reason, results.length, res.content, early)) break;
         messages.push({ role: "assistant", content: res.content });
         messages.push({ role: "user", content: results });
       }

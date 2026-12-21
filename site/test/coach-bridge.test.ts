@@ -273,4 +273,31 @@ describe("the local coach bridge (local/coach-bridge.mjs)", () => {
     expect(lines.map((l) => l.text).filter(Boolean).join("")).toContain("Coach here.");
     expect(call).not.toBeNull();
   }, 20000);
+
+  // Run 50917307188: the coach called the check again beside each end after coaching, and every end was refused.
+  it("refuses one early end at most, and ends the run on the next", async () => {
+    const tool = (id: string, name: string) => assistant({ type: "tool_use", id, name: `mcp__coach__${name}`, input: {} });
+    const { lines, call } = await turn("site-session-again", [{ role: "user", content: "Goodbye." }], [
+      init("claude-session-again"),
+      delta("Farewell."),
+      assistant({ type: "text", text: "Farewell." }),
+      tool("c1", "check_point"),
+      tool("e1", "end_practice"),
+      event("message_stop"),
+      delta(" Coach here."),
+      assistant({ type: "text", text: " Coach here." }),
+      tool("c2", "check_point"),
+      tool("e2", "end_practice"),
+      event("message_stop"),
+      event("message_start"),
+      { waitMs: 1500 },
+      delta("AFTER THE END"),
+      result("claude-session-again"),
+    ]);
+    const said = lines.map((l) => l.text).filter(Boolean).join("");
+    expect(said).toContain("Coach here.");
+    expect(said).not.toContain("AFTER THE END");
+    expect(lines.find((l) => l.done)!.done.content.filter((b: { name?: string }) => b.name === "end_practice")).toHaveLength(2);
+    expect(call).toBeNull();
+  }, 20000);
 });
