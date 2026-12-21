@@ -81,14 +81,19 @@ When he picks the same group again, he carries on in the same session: the page 
 
 ## Home
 
-Home has two sides, Training and Practice, with a bar at the bottom to switch between them on every home screen (blueprint #344; the picked design is `site/prototypes/practice-mode/e.html` on the branch `mason/prototypes-344`). Both show the sittings left at the top and the same list of groups.
+Home has two sides, Training and Practice, with the same list of groups. On a screen narrower than 1024 pixels, a bar at the bottom switches between them on every home screen, and both show the sittings left at the top (blueprint #344; the picked design is `site/prototypes/practice-mode/e.html` on the branch `mason/prototypes-344`). From 600 to 1023 pixels wide this phone layout is centered, no wider than 640 pixels.
 
 - **Training** leads with the next-up card and Continue training, and each group opens its path, as before.
 - **Practice** says to tap a group to pick a topic and start. A group opens "Any topic (surprise me)", chosen, and its topics as radio choices, with Start practice.
 - **The side in use** is marked three ways in the bar: `aria-current="page"`, bold accent-colored text, and a short line under it.
 - **The side last used is kept on the device** (`home-side` in its storage). With none kept, home opens on a welcome that asks once, "Learn the method" or "Just practice", with no bar; the choice opens home on that side.
 
-Until a desktop design is settled, a screen 1024 pixels wide or more shows the same home, bar and lists, centered no wider than 640 pixels, and a group opens its path as on a phone.
+On a screen 1024 pixels wide or more, home has its own layout (blueprint #349; the picked design is `site/prototypes/practice-mode/desk.html?v=rail` on the branch `mason/prototypes-349`):
+
+- **A side menu** down the left takes the bar's place: a rounded panel with Training and Practice as pill-shaped items, the side in use marked by `aria-current="page"`, bold text and a soft accent fill, and the day's sittings at its foot.
+- **The chosen group sits beside the list.** On Practice it shows the group's topics and Start practice. On Training it shows the group's path, its next session, Continue training (or Start training) and the counts of tactics cleared and members passed; each training row shows its stage bar.
+- **A group's path, milestones, tactic board and last round** open in that same space, with a link back to the path. Their addresses are the same as on a phone, so links and the back button work.
+- **The welcome** shows its two choices side by side, and says to switch from the menu on the left.
 
 ## His progress
 
