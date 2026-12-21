@@ -51,17 +51,29 @@ def git(*args):
     return subprocess.run(["git", *args], cwd=ROOT, capture_output=True, encoding="utf-8", check=True).stdout
 
 
+PINS = "measure/pins.json"
+
+
+def pins():
+    """The versions every run is pinned to (measure/pins.json): Claude Code, and the foundations commit
+    whose thought-and-word rules the coach has. Each is moved on purpose, by a pull request."""
+    with open(os.path.join(ROOT, PINS), encoding="utf-8") as f:
+        return json.load(f)
+
+
 @functools.lru_cache(maxsize=None)
 def rules():
-    """(commit, folder): the thought-and-word-rules skill (SKILL.md and references/) as foundations'
-    main holds it when the run starts, fetched once a run. No revision of this repo holds it, so
-    each run records the commit."""
+    """(commit, folder): the thought-and-word-rules skill (SKILL.md and references/) at the commit the pins
+    name, fetched once a run, so that a run is judged against the same rules as the site it releases."""
+    commit = pins()["rules"]
     dest = tempfile.mkdtemp(prefix="thought-and-word-")
     atexit.register(shutil.rmtree, dest, ignore_errors=True)
     run = functools.partial(subprocess.run, capture_output=True, encoding="utf-8", check=True)
-    run(["git", "clone", "-q", "--depth", "1", "--filter=blob:none", "--sparse", RULES_REPO, dest])
+    run(["git", "init", "-q", dest])
+    run(["git", "-C", dest, "remote", "add", "origin", RULES_REPO])
     run(["git", "-C", dest, "sparse-checkout", "set", RULES_SKILL])
-    commit = run(["git", "-C", dest, "rev-parse", "HEAD"]).stdout.strip()
+    run(["git", "-C", dest, "fetch", "-q", "--depth", "1", "--filter=blob:none", "origin", commit])
+    run(["git", "-C", dest, "checkout", "-q", commit])
     return commit, os.path.join(dest, RULES_SKILL)
 
 

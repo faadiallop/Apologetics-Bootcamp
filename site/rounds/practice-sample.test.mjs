@@ -3,7 +3,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { parseRound, roundProblems } from "./round-file.mjs";
-import { fillPractice, groupsOf, membersOf, pickPractice, pickTopic, sitePicked } from "./practice-sample.mjs";
+import { fillPractice, groupsOf, membersOf, pickPractice, pickTopic, retryTopic, seeded, sitePicked } from "./practice-sample.mjs";
 import { GROUP_IDS } from "../src/card";
 import { newPracticeSession } from "../src/engine";
 
@@ -100,5 +100,46 @@ describe("which practice rounds to run", () => {
     expect(pickTopic(offered, () => 0)).toEqual(offered[0]);
     expect(pickTopic(offered, () => 0.99)).toEqual(offered[2]);
     expect(pickTopic([], () => 0)).toBeNull();
+  });
+});
+
+// A release's picks follow from its commit, so that a run again on the same commit picks the same, and a
+// round that fails runs once more on the topic it had (the owner, Dec 21, 2026).
+describe("picks that follow from the commit", () => {
+  const groups = groupsOf(page).map(([id]) => id);
+
+  it("makes the same picks for the same commit, and others for another", () => {
+    const once = pickPractice("all", groups, seeded("abc123")).pairs;
+    expect(pickPractice("all", groups, seeded("abc123")).pairs).toEqual(once);
+    const others = ["def456", "0123", "fedcba", "777"].map((s) => JSON.stringify(pickPractice("all", groups, seeded(s)).pairs));
+    expect(others.some((o) => o !== JSON.stringify(once))).toBe(true);
+    const offered = [{ id: "a" }, { id: "b" }, { id: "c" }, { id: "d" }];
+    expect(pickTopic(offered, seeded("abc123 islam"))).toEqual(pickTopic(offered, seeded("abc123 islam")));
+  });
+
+  it("gives chances between 0 and 1", () => {
+    const r = seeded("x");
+    for (let i = 0; i < 100; i++) {
+      const v = r();
+      expect(v).toBeGreaterThanOrEqual(0);
+      expect(v).toBeLessThan(1);
+    }
+  });
+
+  it("runs a failed round again on its topic, and through Any topic on the one the site picked", () => {
+    expect(retryTopic({ topic: "paul" }, "random")).toBe("paul");
+    expect(retryTopic({ topic: "any → shema" }, "any")).toBe("shema");
+    expect(retryTopic({ topic: "any" }, "any")).toBe("any");
+    expect(retryTopic(null, "random")).toBe("random");
+    expect(retryTopic({}, "jesus-michael")).toBe("jesus-michael");
+  });
+});
+
+describe("the rules the site bundles", () => {
+  it("come from the foundations commit the pins name", async () => {
+    const { rulesUrl } = await import("../scripts/fetch-rules.mjs");
+    const pins = JSON.parse(readFileSync(join(here, "..", "..", "measure", "pins.json"), "utf8"));
+    expect(rulesUrl(pins)).toContain(`/foundations/${pins.rules}/`);
+    expect(() => rulesUrl({ rules: "main" })).toThrow();
   });
 });

@@ -42,8 +42,6 @@ def results(verdicts, errors=()):
     return {"results": rows, "verdicts": verdicts}
 
 
-HELD = {("t", "01"), ("t", "02"), ("t", "03"), ("u", "01")}
-BASE = ({("t", "03")}, HELD)
 
 
 class Released(unittest.TestCase):
@@ -86,82 +84,46 @@ class Due(unittest.TestCase):
         self.assertTrue(release.due("", self.at("2026-12-01T13:41:00")))
 
 
-class MeasuredFailing(unittest.TestCase):
-    def test_it_reads_the_failing_statements_and_nothing_else(self):
-        self.assertEqual(release.measured_failing(record(A, B, MEASURED)), {
-            ("lets-a-second-miss-pass", "03-only-recorded-responses"),
-            ("refuses-a-false-pass", "07-one-card-that-agrees"),
-        })
-
-    def test_a_measure_that_did_not_run_gives_nothing_to_compare_with(self):
-        body = record(A, B, release.measure_lines(None)[0])
-        self.assertIsNone(release.measured_failing(body))
-        self.assertIsNone(release.measured_failing("no measure here"))
-
-    def test_the_last_release_with_a_measure_is_the_baseline(self):
-        releases = [{"sha": A, "body": record(A, B, release.measure_lines(None)[0])},
-                    {"sha": B, "body": record(B, C, MEASURED)}]
-        failing, held = release.baseline(releases, held_at=lambda sha: {sha})
-        self.assertEqual(held, {B})
-        self.assertEqual(len(failing), 2)
-
-
 class Gate(unittest.TestCase):
-    def test_it_goes_when_nothing_fell_back(self):
-        now = results({"t": {"01": "pass", "02": "unsteady", "03": "fail"}, "u": {"01": "pass"}})
-        self.assertEqual(release.gate(now, BASE, "success"), ([], []))
+    """Every statement that fails is run again once, and stops the release only if it fails again
+    (the owner, Dec 21, 2026; before it, only a statement that passed at the last release could stop it).
+    test_stricter_release.py holds the rest."""
 
-    def test_a_statement_that_passed_and_now_fails_stops_it(self):
-        now = results({"t": {"01": "fail", "02": "pass", "03": "fail"}})
-        reasons, _ = release.gate(now, BASE, "success")
-        self.assertEqual(len(reasons), 1)
-        self.assertIn("`t/01`", reasons[0])
-        self.assertNotIn("`t/03`", reasons[0])
+    def test_it_goes_when_nothing_failed(self):
+        now = results({"t": {"01": "pass", "02": "pass"}, "u": {"01": "pass"}})
+        self.assertEqual(release.gate(now, "success"), ([], []))
 
     def test_run_again_clears_what_passes_there_and_keeps_what_fails(self):
         now = results({"t": {"01": "fail", "02": "fail"}})
         confirm = {"results": [{"test": "t"}], "verdicts": {"t": {"01": "pass", "02": "fail"}}}
-        reasons, notes = release.gate(now, BASE, "success", confirm)
+        reasons, notes = release.gate(now, "success", confirm)
         self.assertIn("`t/02`", reasons[0])
         self.assertNotIn("`t/01`", reasons[0])
         self.assertIn("`t/01`", notes[0])
 
-    def test_one_failure_of_three_in_the_run_again_clears_it(self):
-        now = results({"t": {"01": "fail"}})
-        confirm = {"results": [{"test": "t"}], "verdicts": {"t": {"01": "unsteady"}}}
-        self.assertEqual(release.gate(now, BASE, "success", confirm)[0], [])
-
     def test_what_the_run_again_could_not_judge_still_stops_it(self):
         now = results({"t": {"01": "fail"}, "u": {"01": "fail"}})
         unfinished = {"results": [{"test": "t", "error": "cap reached"}], "verdicts": {"t": {"01": "pass"}}}
-        self.assertIn("`t/01`", release.gate(now, BASE, "success", unfinished)[0][0])
+        self.assertIn("`t/01`", release.gate(now, "success", unfinished)[0][0])
         missing = {"results": [{"test": "t"}], "verdicts": {"t": {"01": "pass"}}}
-        reasons = release.gate(now, BASE, "success", missing)[0]
+        reasons = release.gate(now, "success", missing)[0]
         self.assertIn("`u/01`", reasons[0])
         self.assertNotIn("`t/01`", reasons[0])
 
-    def test_a_new_statement_that_fails_does_not_stop_it(self):
-        now = results({"t": {"04": "fail"}, "v": {"01": "fail"}})
-        reasons, notes = release.gate(now, BASE, "success")
-        self.assertEqual(reasons, [])
-        self.assertIn("`t/04`", notes[0])
+    def test_a_new_statement_that_fails_twice_stops_it_too(self):
+        now = results({"t": {"04": "fail"}})
+        self.assertIn("`t/04`", release.gate(now, "success", now)[0][0])
 
     def test_a_failed_site_round_stops_it(self):
-        self.assertIn("site round", release.gate(results({}), BASE, "failure")[0][0])
+        self.assertIn("site round", release.gate(results({}), "failure")[0][0])
 
     def test_no_measure_or_an_unfinished_one_stops_it(self):
-        self.assertTrue(release.gate(None, BASE, "success")[0])
-        self.assertIn("did not finish", release.gate(results({}, errors=["t"]), BASE, "success")[0][0])
+        self.assertTrue(release.gate(None, "success")[0])
+        self.assertIn("did not finish", release.gate(results({}, errors=["t"]), "success")[0][0])
 
-    def test_with_no_earlier_measure_the_measure_does_not_decide(self):
-        reasons, notes = release.gate(results({"t": {"01": "fail"}}), None, "success")
-        self.assertEqual(reasons, [])
-        self.assertIn("No earlier release", notes[0])
-
-    def test_the_run_again_reads_the_last_release_as_a_stored_run(self):
-        self.assertEqual(release.baseline_verdicts(BASE),
-                         {"verdicts": {"t": {"01": "pass", "02": "pass", "03": "fail"}, "u": {"01": "pass"}}})
-        self.assertEqual(release.candidates(results({"t": {"01": "fail", "03": "fail"}}), BASE), [("t", "01")])
+    def test_the_run_again_reads_the_statements_to_retry_as_passing(self):
+        self.assertEqual(release.retry_baseline([("t", "01"), ("u", "02")]),
+                         {"verdicts": {"t": {"01": "pass"}, "u": {"02": "pass"}}})
 
 
 class Failure(unittest.TestCase):
@@ -218,23 +180,17 @@ class Record(unittest.TestCase):
 
 
 class OnTheRepo(unittest.TestCase):
-    def test_it_finds_the_statements_as_the_measure_does(self):
-        import coverage
-        import run_tests
-        held = release.statements_at("HEAD")
-        first = coverage.tests("HEAD")[0]
-        self.assertEqual({s for t, s in held if t == first}, set(run_tests.statements(first, "HEAD")))
-
     def test_gate_exits_1_to_stop_and_0_to_go(self):
         with tempfile.TemporaryDirectory() as d:
-            issues, res = os.path.join(d, "issues.json"), os.path.join(d, "results.json")
-            with open(issues, "w", encoding="utf-8") as f:
-                json.dump([], f)
+            res, again = os.path.join(d, "results.json"), os.path.join(d, "again.json")
             with open(res, "w", encoding="utf-8") as f:
                 json.dump(results({"t": {"01": "fail"}}), f)
-            cmd = [sys.executable, os.path.join(HERE, "release.py"), "gate", issues, "HEAD", res]
-            self.assertEqual(subprocess.run(cmd + ["success"], capture_output=True).returncode, 0)
-            stop = subprocess.run(cmd + ["failure"], capture_output=True, encoding="utf-8")
+            with open(again, "w", encoding="utf-8") as f:
+                json.dump(results({"t": {"01": "pass"}}), f)
+            cmd = [sys.executable, os.path.join(HERE, "release.py"), "gate", res]
+            tail = ["--rev", "HEAD", "--confirm", again]
+            self.assertEqual(subprocess.run(cmd + ["success"] + tail, capture_output=True).returncode, 0)
+            stop = subprocess.run(cmd + ["failure"] + tail, capture_output=True, encoding="utf-8")
             self.assertEqual(stop.returncode, 1)
             self.assertIn("site round", stop.stdout)
 
@@ -275,8 +231,8 @@ class ReleaseFailuresStayHere(unittest.TestCase):
 
 
 
-# Ticket #272 (blueprint #270): a release runs each conversation test once, with Sonnet coaching,
-# and runs again only the tests with a statement that passed at the last release and fails now.
+# Ticket #272 (blueprint #270): a release runs each conversation test once, with Sonnet coaching, and
+# runs again the tests with a statement that fails (since Dec 21, 2026, every such statement).
 
 WORKFLOWS = os.path.join(HERE, "..", ".github", "workflows")
 EVALS_DIR = os.path.join(HERE, "evals")
@@ -330,6 +286,10 @@ def release_calls_measure(typed_coaches):
     call = block(block(workflow("release.yml"), "measure:", 2), "with:", 4)
     inputs = {k: "sha" for k in re.findall(r"(?m)^\s+([\w-]+):", call)}
     inputs["coaches"] = evaluate(value(call, "coaches"), "workflow_dispatch", {"coaches": typed_coaches})
+    # With no stopped release to reuse from, the job that chooses the tests asks for all of them.
+    assert value(call, "tests") == "${{ needs.prior.outputs.tests }}"
+    assert "tests=all" in block(workflow("release.yml"), "prior:", 2)
+    inputs["tests"] = "all"
     return inputs
 
 
@@ -386,8 +346,8 @@ class EveryTestAtRelease(unittest.TestCase):
 
 
 class RunAgainWhatFellBack(unittest.TestCase):
-    """C5: a statement that fails in the release's one run and passed at the last release is listed to
-    run again, and the gate stops the release only when it fails in the run again as well."""
+    """C5: a statement that fails in the release's one run is listed to run again, and the gate stops
+    the release only when it fails in the run again as well."""
 
     def setUp(self):
         import coverage
@@ -398,9 +358,6 @@ class RunAgainWhatFellBack(unittest.TestCase):
         self.s = sorted(run_tests.statements(self.t, "HEAD"))[0]
         self.dir = tempfile.TemporaryDirectory()
         self.addCleanup(self.dir.cleanup)
-        last = "Every test, twice (cost $1.00):\n\n- sonnet: 10 of 10 statements pass"
-        self.issues = self.write("issues.json", [{"number": 1, "body": record(self.sha, self.sha, last),
-                                                  "closed_at": "2026-12-01T00:00:00Z"}])
 
     def write(self, name, data):
         path = os.path.join(self.dir.name, name)
@@ -422,14 +379,17 @@ class RunAgainWhatFellBack(unittest.TestCase):
     def test_c5_a_statement_that_fails_in_the_one_run_is_listed_to_run_again(self):
         now = self.one_run("results.json", (self.t, self.s))
         base = os.path.join(self.dir.name, "baseline.json")
-        out = self.release("compare", self.issues, "HEAD", now, "--baseline-out", base)
+        cap = os.path.join(self.dir.name, "cap.txt")
+        out = self.release("compare", now, "--rev", "HEAD", "--baseline-out", base, "--cap-out", cap)
         self.assertEqual(out.stdout.strip(), self.t)
+        with open(cap, encoding="utf-8") as f:
+            self.assertEqual(f.read(), "30")
         with open(base, encoding="utf-8") as f:
             self.assertEqual(json.load(f)["verdicts"][self.t][self.s], "pass")
 
     def test_c5_it_stops_the_release_only_when_it_fails_in_the_run_again_too(self):
         now = self.one_run("results.json", (self.t, self.s))
-        gate = ["gate", self.issues, "HEAD", now, "success", "--confirm"]
+        gate = ["gate", now, "success", "--rev", "HEAD", "--confirm"]
         failed_again = self.release(*gate, self.one_run("again-fails.json", (self.t, self.s)))
         self.assertEqual(failed_again.returncode, 1)
         self.assertIn(f"`{self.t}/{self.s}`", failed_again.stdout)
