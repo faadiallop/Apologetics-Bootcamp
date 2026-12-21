@@ -121,7 +121,7 @@ class GradedOnce(unittest.TestCase):
                         json.dump({"costUsd": 0.3 * runs, "cases": [{"arms": {"with": arms}}]}, f)
                     return None
                 self.assertEqual(cmd[:2], ["claude", "-p"])
-                self.assertEqual(cmd[cmd.index("--model") + 1], "sonnet")
+                self.assertEqual(cmd[cmd.index("--model") + 1], run_tests.MODELS["sonnet"])
                 calls["judge"].append(kw["input"])
                 answer = answers[(len(calls["judge"]) - 1) % len(answers)]
                 return mock.Mock(stdout=json.dumps({"result": answer, "total_cost_usd": 0.05}))

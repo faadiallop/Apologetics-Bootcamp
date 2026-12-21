@@ -496,7 +496,7 @@ def judge_once(criterion, trace, cwd):
     (passes or None, cost)."""
     shown = elide(trace)
     prompt = JUDGE_PROMPT.format(criterion=criterion, chars=len(shown), output=shown)
-    cmd = ["claude", "-p", "--model", JUDGE_MODEL, "--output-format", "json", "--tools", "",
+    cmd = ["claude", "-p", "--model", MODELS[JUDGE_MODEL], "--output-format", "json", "--tools", "",
            "--strict-mcp-config", "--no-session-persistence", "--system-prompt", JUDGE_SYSTEM]
     done = subprocess.run(cmd, input=prompt, capture_output=True, encoding="utf-8",
                           cwd=cwd, check=False, timeout=600)
