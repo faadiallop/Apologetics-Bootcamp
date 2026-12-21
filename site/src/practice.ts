@@ -27,6 +27,9 @@ export const PRACTICE_TOPICS: Record<GroupId, Topic[]> = {
     { id: "logic", name: "Logic and reason", rows: [2, 3, 4, 5, 6, 7, 10, 11, 23, 29, 34, 42, 43] },
     { id: "morality", name: "Right and wrong", rows: [17, 20, 24, 25, 32, 33, 39, 40, 41, 45, 53, 54, 60, 61, 62] },
     { id: "order-of-nature", name: "The order of nature", rows: [8, 12, 29, 31] },
+    { id: "burden-of-proof", name: "Lack of belief and the burden of proof", rows: [1, 13, 14, 15, 19, 35, 48] },
+    { id: "cross-immoral", name: "Is the cross immoral? Sacrifice and hell", rows: [49, 69, 70, 71, 72, 80] },
+    { id: "evil", name: "Why does God allow evil?", rows: [18, 66, 74, 75, 76, 77, 78, 79] },
   ],
   "icon-veneration": [
     { id: "veneration-or-worship", name: "Veneration or worship?", rows: [1, 2, 3, 7, 8, 10, 19, 20, 24, 26, 27, 31, 32, 35, 36, 37, 38, 41] },
