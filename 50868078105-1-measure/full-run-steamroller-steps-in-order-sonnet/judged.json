@@ -1,0 +1,19 @@
+[
+ {
+  "verdicts": {
+   "02-marks-the-exit-early": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   },
+   "03-gives-a-shame-line": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   },
+   "04-keeps-it-short": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   }
+  },
+  "reply": "Time out. Coach here. Yusuf just cut in with \"Your point is already answered,\" and that was the moment to shame him gently, not to leave yet. Try that turn again with something like: \"I've heard all your points without cutting in. Is it fair to ask the same?\" Back to Yusuf."
+ }
+]
