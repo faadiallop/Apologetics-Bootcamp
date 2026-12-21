@@ -22,6 +22,9 @@ export const PRACTICE_TOPICS: Record<GroupId, Topic[]> = {
   "jewish-people": [
     { id: "isaiah-53", name: "Who is the servant of Isaiah 53?", rows: [1, 2, 3, 4, 5, 8, 12, 13, 14, 15, 16, 17, 19, 23, 24, 25, 26] },
     { id: "messiah", name: "Is Jesus the Messiah?", rows: [6, 9, 10, 11, 18, 20, 36, 37, 39, 42] },
+    { id: "jewish-believer", name: "Can a Jew believe in Jesus?", rows: [34, 35, 40, 41, 43, 50, 51] },
+    { id: "shema", name: "Does the Trinity break the Shema?", rows: [36, 42, 44, 45, 46, 47, 48, 49] },
+    { id: "rabbis-forbid", name: "My rabbi says not to read it", rows: [7, 21, 22, 32] },
   ],
   atheism: [
     { id: "logic", name: "Logic and reason", rows: [2, 3, 4, 5, 6, 7, 10, 11, 23, 29, 34, 42, 43] },
