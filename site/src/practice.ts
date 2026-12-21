@@ -18,6 +18,9 @@ export const PRACTICE_TOPICS: Record<GroupId, Topic[]> = {
     { id: "memorial", name: "The Memorial bread and wine", rows: [1, 2, 8, 11, 12, 15, 20, 21, 22, 24] },
     { id: "john-6", name: "Eating his flesh (John 6)", rows: [3, 5, 25] },
     { id: "anointed", name: "Who are the anointed?", rows: [4, 6, 7, 9, 10, 13, 16, 19, 23, 30, 31, 32, 33] },
+    { id: "jesus-michael", name: "Is Jesus Almighty God, or Michael?", rows: [35, 41, 42, 45, 46, 59, 60] },
+    { id: "organization", name: "Trust the organization or the Bible?", rows: [17, 34, 47, 48, 55, 56, 57, 58] },
+    { id: "soul-hell", name: "Is there a soul and a hell?", rows: [49, 50, 51, 52, 53, 54] },
   ],
   "jewish-people": [
     { id: "isaiah-53", name: "Who is the servant of Isaiah 53?", rows: [1, 2, 3, 4, 5, 8, 12, 13, 14, 15, 16, 17, 19, 23, 24, 25, 26] },
