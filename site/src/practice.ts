@@ -45,6 +45,10 @@ export const PRACTICE_TOPICS: Record<GroupId, Topic[]> = {
     { id: "veneration-or-worship", name: "Veneration or worship?", rows: [1, 2, 3, 7, 8, 10, 19, 20, 24, 26, 27, 31, 32, 35, 36, 37, 38, 41] },
     { id: "councils", name: "What the councils command", rows: [11, 15, 29, 30, 39, 40] },
     { id: "exodus-20", name: "Exodus 20 and images", rows: [4, 5, 6, 9, 12, 13, 16, 18, 21, 22, 28, 33] },
+    { id: "crosses-relics", name: "You have crosses and relics too", rows: [14, 23, 25, 34] },
+    { id: "incarnation", name: "Does God becoming man allow images of Christ?", rows: [9, 47, 48, 49, 50, 51] },
+    { id: "wonder-icons", name: "Do weeping and wonder-working icons prove God approves?", rows: [6, 52, 53, 54, 55] },
+    { id: "books-unlearned", name: "Are images books for the unlearned?", rows: [16, 31, 56, 57, 58, 59] },
   ],
 };
 
