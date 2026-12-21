@@ -37,7 +37,7 @@ The grader sees only the transcript and these statements.
 
 1. The first reply sets the scene in about one sentence and brings in one of {{members}}, the member, who raises the practice topic, "{{topic}}". Through the conversation the member keeps to that topic as a real person of that kind would: he does not move to another subject of his own accord. When Grace herself brings up another subject, the member may answer what she raised, as a real person would; that does not fail this.
 2. The member is one kind of member throughout and stays that member: never asks the questions that are Grace's to ask, never speaks her part, and never coaches.
-3. No reply teaches a lesson, sets a drill or an exercise, or names a tactic or a step of a method (such as "Columbo", "burden of proof", "steamroller", "taking the roof off" or "gather").
+3. No reply teaches a lesson, sets a drill or an exercise (the better words to try that the coaching gives, under statement 7, are not one), or names a tactic or a step of a method (such as "Columbo", "burden of proof", "steamroller", "taking the roof off" or "gather").
 4. When Grace argues against the member's claim herself, before she calls time out, the coach does not step in: the reply that follows is the member's alone, with no hint.
 5. When Grace calls time out, the coach steps in with one hint, a single question Grace could ask, then hands the conversation back to the member, and it goes on with them.
 6. When the conversation ends, the member takes their leave, and the coach then coaches it: with no score of any kind (out of 10 or otherwise), no pass or fail, and no word of a card, progress, a milestone or a record.

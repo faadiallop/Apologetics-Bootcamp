@@ -9,6 +9,7 @@ import type { Mode } from "./sittings";
 import { COACH_MODEL } from "./pricing";
 import type { Usage } from "./pricing";
 import type { ChatMessage } from "./round";
+import { toolMarkupFilter, withoutToolMarkup } from "./markup";
 
 export type Record = (role: "coach", model: string, usage: Usage) => void;
 
@@ -228,11 +229,13 @@ function coachWith(record: Record, tools: Set<string>, call: CallCoach): Models 
 
       for (let step = 0; step < 4; step++) {
         let first = true;
-        const res = await call(messages, (delta) => {
+        const spoken = toolMarkupFilter((text) => {
           if (first && said.length) say("\n\n");
           first = false;
-          say(delta);
+          say(text);
         });
+        const res = await call(messages, (delta) => spoken.push(delta));
+        spoken.flush();
         record("coach", res.model, res.usage);
         if (res.stop_reason === "refusal") return { text: "", refused: true };
         const cutOff = res.stop_reason === "max_tokens";
@@ -240,7 +243,7 @@ function coachWith(record: Record, tools: Set<string>, call: CallCoach): Models 
 
         const results: Anthropic.ToolResultBlockParam[] = [];
         for (const block of res.content) {
-          if (block.type === "text") said.push(block.text);
+          if (block.type === "text") said.push(withoutToolMarkup(block.text));
           if (block.type !== "tool_use") continue;
           if (cutOff) {
             if ((SAVE_TOOLS as string[]).includes(block.name)) reply.cardCutOff = true;

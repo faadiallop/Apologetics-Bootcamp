@@ -194,12 +194,26 @@ export function sittingNotes(p: Plan | undefined): string[] {
   return [...(p.windDown ? [WIND_DOWN] : []), ...(p.closeAtPartEnd ? [CLOSE_AT_PART_END] : [])];
 }
 
+// A practice time-out: the hint's shape, given at the turn it applies. Its material lists questions in pairs, and
+// with the rule only among the practice prompt's steps the hint went on asking two things (Dec 21, 2026).
+export const TIME_OUT_HINT =
+  'they called time out. Say "Time out. Coach here.", then give one hint, a few words leading into one question that asks one thing ' +
+  '(Try asking him, "What makes you sure of that?"), with no second question joined to it by "and". Where the group\'s material ' +
+  'puts two or more questions together, give only the first: they will ask the next once the member has answered. ' +
+  'Then say "Back to" and the member\'s name, and nothing more.';
+
+const CALLS_TIME_OUT = /\btime[\s-]?out\b/i;
+
+export function practiceNotes(session: Session, text: string): string[] {
+  return session.mode === "practice" && CALLS_TIME_OUT.test(text) ? [TIME_OUT_HINT] : [];
+}
+
 function foldNotesIntoLine(text: string, notes: string[]): string {
   return text + notes.map(note).join("");
 }
 
 export async function takeTurn(session: Session, text: string, models: Models, say: Say = () => {}, keep: Keep = keepAsSent, sitting?: Plan): Promise<TurnResult> {
-  session.lines.push({ speaker: "trainee", text: foldNotesIntoLine(text, [...(session.pending ?? []), ...sittingNotes(sitting)]) });
+  session.lines.push({ speaker: "trainee", text: foldNotesIntoLine(text, [...(session.pending ?? []), ...sittingNotes(sitting), ...practiceNotes(session, text)]) });
   session.pending = [];
 
   const coach = await models.coach(messagesFor(session), say);
