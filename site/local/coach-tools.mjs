@@ -5,6 +5,9 @@ const replies = JSON.parse(process.env.COACH_REPLIES || "{}");
 const bridge = process.env.COACH_BRIDGE;
 const run = process.env.COACH_RUN;
 
+// Coaching that end_practice carries, which the website says for him (src/anthropic.ts, coachingToSay).
+const carriesCoaching = (input) => typeof input?.coaching === "string" && /\p{L}/u.test(input.coaching.replace(/<member>[\s\S]*?(<\/member>|$)/g, ""));
+
 const send = (message) => process.stdout.write(JSON.stringify({ jsonrpc: "2.0", ...message }) + "\n");
 
 async function spokenState() {
@@ -64,7 +67,7 @@ createInterface({ input: process.stdin }).on("line", async (line) => {
     // An end called beside the check, before the coaching, is refused (src/anthropic.ts, earlyEnds).
     if (early) text = replies.end_practice_early ?? text;
     else if (name === "save_card" && !(typeof card === "string" && card.trim())) text = "The card was empty, so nothing was saved.";
-    else if (state.spoken) text = name.startsWith("save_") ? "Saved." : "Noted.";
+    else if (state.spoken || (name === "end_practice" && carriesCoaching(m.params?.arguments))) text = name.startsWith("save_") ? "Saved." : "Noted.";
     return answer(m.id, name, text);
   }
   if (m.method === "ping") return send({ id: m.id, result: {} });
