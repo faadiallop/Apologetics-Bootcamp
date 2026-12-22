@@ -132,7 +132,8 @@ export function practiceTools(groupId: GroupId): Anthropic.Tool[] {
           },
           coaching: {
             type: "string",
-            description: "The coaching in full, in your own voice, word for word as it is said aloud, with none of the member's words. " +
+            description: "The coaching in full, in your own voice, word for word as it is said aloud, with none of the member's words, " +
+              "in plain spoken sentences that run on as speech, with no heading and no labels (not \"Coaching.\" or \"A line that worked:\"). " +
               "If you have not said the parting and the coaching in this turn after the check's answer, the website says them for them, the parting in his voice.",
           },
           worked: { type: "string", description: "The line of theirs that worked, quoted in their own words." },
@@ -206,7 +207,23 @@ export function earlyEnds(content: Anthropic.ContentBlock[], state: EndState = n
  *  and again after its refusal, so he never coached; the website says the coaching the end carries in that case. */
 export function coachingToSay(input: unknown): string {
   const text = typeof (input as { coaching?: unknown } | null)?.coaching === "string" ? (input as { coaching: string }).coaching.trim() : "";
-  return text && coachWords(text) ? withoutToolMarkup(text).trim() : "";
+  return text && coachWords(text) ? spokenCoaching(withoutToolMarkup(text)) : "";
+}
+
+/** The carried coaching as speech: run 50951048960 (Jehovah's Witnesses, the release's second try) carried it as a
+ *  form, opening with the heading "Coaching." and the label "A line that worked:", and the website said both aloud.
+ *  A heading before it, and the labels of the coaching's parts, are left out; the lines run on as speech. */
+const COACHING_LABEL = new RegExp(
+  "(^|[.!?]\\s+)(?:\\*\\*)?(?:(?:a\\s+)?lines?\\s+that\\s+worked|what\\s+worked|(?:his\\s+|the\\s+member's\\s+)?strongest\\s+point|" +
+    "better\\s+words(?:\\s+to\\s+try)?|words\\s+to\\s+try|(?:the\\s+)?next\\s+practice)(?:\\*\\*)?\\s*:\\s*", "gi");
+export function spokenCoaching(text: string): string {
+  return text
+    .replace(/^\s*(?:the\s+)?coaching\s*[.:\-\u2013\u2014]\s*/i, "")
+    .split("\n")
+    .map((line) => line.replace(/^\s*[-*\u2022]\s*/, "").replace(COACHING_LABEL, "$1").trim())
+    .filter(Boolean)
+    .join(" ")
+    .trim();
 }
 
 /** The member's parting that end_practice carries, in his marks, when he has said nothing in this turn. */
