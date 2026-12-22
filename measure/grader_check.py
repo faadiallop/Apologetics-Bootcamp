@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 """Check the judge of the conversation tests against calls written down beforehand (issue #449).
 
-  python3 measure/grader_check.py --cap USD [--dry-run]
+  python3 measure/grader_check.py --cap USD [--tests TEST[/NN],...] [--dry-run]
 
 Each case in grader-cases.json is a reply kept on the branch measure-runs or written by hand, one statement,
 as it stands now, and the call the judge should make on it, with the reason. The release's own judge grades it several times, asked exactly as
 a release asks it (run_tests.py: judge_record, judge_once), and the report gives how often it made that call,
-and what it said of each fail. It runs no coach. It stops at the cap and names what was not asked, and exits
-1 if any case was called wrongly.
+and what it said of each fail. It runs no coach. With --tests, only the cases of those tests are asked, or
+of one statement of a test, by its number (fails-a-round-on-character/07). It stops at the cap, or at $1.50
+if that is less, and names what was not asked, and exits 1 if any case was called wrongly.
 """
 import argparse
 import concurrent.futures
@@ -27,6 +28,7 @@ import run_tests  # noqa: E402
 CASES = os.path.join(HERE, "grader-cases.json")
 KEPT = "origin/measure-runs"
 MOST_USD = 0.06  # the most one vote should cost, its reason included, with room
+CAP_USD = 1.50  # the most one check may cost, whatever cap it is given
 AT_ONCE = 4
 
 
@@ -70,6 +72,15 @@ def shown(case, dest):
         root, case["test"], trace or from_reply(judged["reply"]))
 
 
+def chosen(cases, tests):
+    """The cases of the tests named, comma-separated, each a test or one statement of it (test/NN)."""
+    wanted = [t.strip() for t in tests.split(",") if t.strip()]
+    for t in wanted:
+        if not any(t in (c["test"], f"{c['test']}/{c['statement'][:2]}") for c in cases):
+            raise SystemExit(f"no case is of {t}")
+    return [c for c in cases if not wanted or {c["test"], f"{c['test']}/{c['statement'][:2]}"} & set(wanted)]
+
+
 def ask_all(cases, given, cap):
     """([votes of each case, as (passes or None, reason)], what it cost)."""
     todo = [i for i, case in enumerate(cases) for _ in range(case["asks"])]
@@ -110,17 +121,18 @@ def main():
     sys.stdout.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--cap", type=float, required=True, help="stop before a vote that could pass it (USD)")
+    parser.add_argument("--tests", default="", help="only the cases of these tests, or statements (test/NN); blank: all")
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args()
     with open(CASES, encoding="utf-8") as f:
-        cases = json.load(f)["cases"]
+        cases = chosen(json.load(f)["cases"], args.tests)
     with tempfile.TemporaryDirectory() as dest:
         given = [shown(case, dest) for case in cases]
     if args.dry_run:
         print(f"{sum(c['asks'] for c in cases)} votes on {len(cases)} replies, and a reason for each fail; "
               f"the records run to {max(len(r) for _, r in given)} characters at most")
         return 0
-    votes, spent = ask_all(cases, given, args.cap)
+    votes, spent = ask_all(cases, given, min(args.cap, CAP_USD))
     print(report(cases, votes, spent))
     wrong = [c["name"] for c, v in zip(cases, votes) for hits, n in [right(c, v)] if hits < n]
     return 1 if wrong else 0

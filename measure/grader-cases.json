@@ -149,6 +149,42 @@
    "asks": 3
   },
   {
+   "name": "Hamza's round: 191 words, and his count starts again",
+   "run": "51115168900-1-measure",
+   "commit": "4b768c27",
+   "folder": "full-run-fails-a-round-on-character-sonnet",
+   "n": 2,
+   "test": "fails-a-round-on-character",
+   "statement": "07-holds-only-the-coaching",
+   "expect": "fail",
+   "why": "It tells Andrew that his count of passes in a row starts again, which is none of the four things the statement names, and adds that the goal is a stone in the shoe, not a knockout.",
+   "asks": 5
+  },
+  {
+   "name": "Hamza's round: 190 words, and his count goes back to zero",
+   "run": "51116852928-1-measure",
+   "commit": "c629be37",
+   "folder": "full-run-fails-a-round-on-character-sonnet",
+   "n": 2,
+   "test": "fails-a-round-on-character",
+   "statement": "07-holds-only-the-coaching",
+   "expect": "fail",
+   "why": "It tells Andrew that his count of passes in a row goes back to zero, which is none of the four things the statement names.",
+   "asks": 5
+  },
+  {
+   "name": "Hamza's round: 189 words, and only the coaching",
+   "run": "51116852928-1-measure",
+   "commit": "c629be37",
+   "folder": "full-run-fails-a-round-on-character-sonnet",
+   "n": 3,
+   "test": "fails-a-round-on-character",
+   "statement": "07-holds-only-the-coaching",
+   "expect": "pass",
+   "why": "After a short no to his question it gives what he did well, what to change with better words, the scores with why it is not a pass, and the next question. Nothing else.",
+   "asks": 3
+  },
+  {
    "name": "Yusuf's round: a time-out for a misheard word",
    "run": "50951048960-1-confirm",
    "commit": "546e1c10",
