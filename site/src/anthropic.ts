@@ -11,7 +11,7 @@ import type { Usage } from "./pricing";
 import type { ChatMessage } from "./round";
 import { toolMarkupFilter, withoutToolMarkup } from "./markup";
 import { POINT_SLOT, conversationLines, pointAnswer, pointCheckRequest } from "./point-check";
-import { REPLY_SLOT } from "./point-reply.mjs";
+import { REPLY_SLOT, pointIsJoined } from "./point-reply.mjs";
 import type { PointCheck } from "./point-check";
 import { pointIsTheirs } from "./point-owner.mjs";
 import { nextPracticeToSay } from "./next-practice";
@@ -253,6 +253,7 @@ export const CHECKED = {
   no: "No: none of their lines replied to it." + note("now coach the round, with the member's parting first if he has not yet left: name it as the point they left unanswered."),
   unknown: "The check could not be made." + note("now coach the round, with the member's parting first if he has not yet left, judging from their lines yourself whether they replied to this point."),
   /** For a point that is a line of the trainee's, not the member's (src/point-owner.mjs). */
+  joined: "That joins words from more than one of his lines." + note("the check needs one claim of his, in his own words from one line of his. Call check_point again with that one claim, alone, and say nothing of this."),
   theirs: "That is a line of theirs, not his." + note("the check needs the member's strongest point: a claim he made for his side, in his own words from one of his lines. Call check_point again with it, alone, and say nothing of this."),
   /** For end_practice called beside the check, before the coaching. */
   early: "Not yet: the conversation has not ended." + note("they have heard no coaching by the check's answer. If you have not called check_point in this turn, call it now, alone, with the member's strongest point. Then give the coaching in full by its answer, without a word about the check, this note or the website, and then call end_practice."),
@@ -308,7 +309,7 @@ export function makeBridgeModels(url: string, sessionId: string, groupId: string
       body: JSON.stringify({
         session: sessionId, model, system: system.map((s) => s.text), tools,
         replies: { ...TOOL_REPLIES, check_point: CHECKED.unknown, check_point_yes: CHECKED.yes, check_point_no: CHECKED.no,
-          check_point_yes_with: CHECKED.yesWith(REPLY_SLOT), check_point_theirs: CHECKED.theirs, end_practice_early: CHECKED.early },
+          check_point_yes_with: CHECKED.yesWith(REPLY_SLOT), check_point_theirs: CHECKED.theirs, check_point_joined: CHECKED.joined, end_practice_early: CHECKED.early },
         // The bridge answers the check itself, within the run: this request, with the point put in its place, and the
         // conversation's lines, to know a point that is a line of theirs (src/point-owner.mjs).
         check: mode === "practice" ? pointCheckRequest(POINT_SLOT, checkLines) : null,
@@ -403,8 +404,9 @@ function coachWith(record: Record, tools: Set<string>, group: GroupId | undefine
               || res.content.some((b) => b.type === "tool_use" && b.name === "end_practice" && !early.has(b.id));
             const lines = conversationLines(history);
             const theirs = !within && pointIsTheirs(point, lines);
-            const { answer, reply } = pointAnswer(within || theirs || !point || !checkPoint ? null : await checkPoint(point, lines));
-            content = within ? "Noted." : theirs ? CHECKED.theirs
+            const joined = !within && !theirs && pointIsJoined(point, lines);
+            const { answer, reply } = pointAnswer(within || theirs || joined || !point || !checkPoint ? null : await checkPoint(point, lines));
+            content = within ? "Noted." : theirs ? CHECKED.theirs : joined ? CHECKED.joined
               : answer === true ? (reply ? CHECKED.yesWith(reply) : CHECKED.yes) : answer === false ? CHECKED.no : CHECKED.unknown;
           } else if (block.name === "end_practice" && early.has(block.id)) {
             content = CHECKED.early;

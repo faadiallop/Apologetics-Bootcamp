@@ -279,6 +279,24 @@ describe("the local coach bridge (local/coach-bridge.mjs)", () => {
     expect(call.checked).toBe("That is a line of theirs.");
   }, 20000);
 
+  // Release run 51136006893: the coach's point joined two lines of his, and her question between them passed as her
+  // reply to the later one. The bridge answers a joined point with the site's reply for it, without asking the check.
+  it("answers a point joined from two of his lines with the site's reply for it", async () => {
+    const point = "Either he was wrong or we're reading it wrong, but Joseph Smith's whole story kind of depends on it being gone";
+    const { call } = await turn("site-session-joined", [{ role: "user", content: "Good night." }], [
+      init("claude-session-joined"),
+      assistant({ type: "tool_use", id: "tool-c", name: "mcp__coach__check_point", input: { point } }),
+      { checkPoint: point },
+      result("claude-session-joined"),
+    ], {
+      replies: { check_point: "The check could not be made.", check_point_yes: "Yes.", check_point_no: "No.", check_point_theirs: "That is a line of theirs.", check_point_joined: "That joins two lines." },
+      check: { model: "claude-haiku-5-5", messages: [{ role: "user", content: "The member's point: {{the member's point}}" }] },
+      checkLines: ["Member: If he said it wouldn't fail, then either he was wrong or we're reading it wrong.", "Trainee: What do you think he meant?",
+        "Member: Joseph Smith's whole story kind of depends on it being gone."],
+    });
+    expect(call.checked).toBe("That joins two lines.");
+  }, 20000);
+
   // Run 51051093906: told only yes, the coach quoted a hint's words as hers. The bridge puts her reply in the site's
   // answer when it is in one of her lines after his point, and gives the plain yes when it is not.
   it("answers a yes with her reply when it is in her lines after his point, and with the plain yes else", async () => {

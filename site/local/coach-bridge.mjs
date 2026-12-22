@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { askClaudeCode, checkPointAnswer } from "./point-check.mjs";
-import { REPLY_SLOT } from "../src/point-reply.mjs";
+import { REPLY_SLOT, pointIsJoined } from "../src/point-reply.mjs";
 import { pointIsTheirs } from "../src/point-owner.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -236,13 +236,15 @@ createServer(async (req, res) => {
     const replies = found?.replies ?? {};
     // A line of theirs given as his point is not asked about (src/point-owner.mjs, release run 51044175882).
     const theirs = Boolean(replies.check_point_theirs) && pointIsTheirs(point, found?.lines ?? []);
-    const { answer, reply } = theirs ? { answer: null, reply: null }
+    // Nor is a point joined from more than one of his lines (src/point-reply.mjs, release run 51136006893).
+    const joined = !theirs && Boolean(replies.check_point_joined) && pointIsJoined(point, found?.lines ?? []);
+    const { answer, reply } = theirs || joined ? { answer: null, reply: null }
       : await checkPointAnswer(found?.request, point, { ask: (b) => askClaudeCode(b, CLAUDE), lines: found?.lines ?? [] });
     // A yes with her reply, confirmed in one of her lines (src/point-reply.mjs), when the site sent a reply for it.
     const withReply = answer === true && reply && replies.check_point_yes_with ? replies.check_point_yes_with.replace(REPLY_SLOT, () => reply) : null;
-    const text = theirs ? replies.check_point_theirs
+    const text = theirs ? replies.check_point_theirs : joined ? replies.check_point_joined
       : withReply ?? (answer === true ? replies.check_point_yes : answer === false ? replies.check_point_no : replies.check_point);
-    trace(url.searchParams.get("run") ?? "", "check", { answer: theirs ? "theirs" : answer === true ? (withReply ? "yes, with her reply" : "yes") : answer === false ? "no" : "none", ...(withReply ? { reply } : {}) });
+    trace(url.searchParams.get("run") ?? "", "check", { answer: theirs ? "theirs" : joined ? "joined" : answer === true ? (withReply ? "yes, with her reply" : "yes") : answer === false ? "no" : "none", ...(withReply ? { reply } : {}) });
     res.writeHead(200, { "content-type": "application/json" });
     return res.end(JSON.stringify({ text: text ?? "The check could not be made." }));
   }
