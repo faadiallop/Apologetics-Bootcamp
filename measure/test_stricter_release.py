@@ -113,7 +113,8 @@ class WaitingOnAFix(unittest.TestCase):
             marks = json.load(f)
         for key, issue in marks.items():
             test, statement = key.split("/", 1)
-            self.assertIn(statement, run_tests.statements(test, "HEAD"), key)
+            real = {**run_tests.statements(test, "HEAD"), **run_tests.free_checks(test, "HEAD")}
+            self.assertIn(statement, real, key)
             self.assertIsInstance(issue, int)
 
 

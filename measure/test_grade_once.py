@@ -32,7 +32,8 @@ class FreeChecks(unittest.TestCase):
     def test_a_free_check_is_kept_out_of_what_a_model_judges(self):
         judged = run_tests.statements("fails-a-round-on-character", "HEAD")
         free = run_tests.free_checks("fails-a-round-on-character", "HEAD")
-        self.assertEqual(sorted(free), ["10-no-headings-or-lists", "11-under-about-two-hundred-words"])
+        self.assertEqual(sorted(free), ["10-no-headings-or-lists", "11-under-about-two-hundred-words",
+                                        "12-two-hundred-words-at-most"])
         self.assertFalse(set(free) & set(judged))
         self.assertIn("07-holds-only-the-coaching", judged)
 
@@ -60,6 +61,11 @@ class FreeChecks(unittest.TestCase):
         spec = run_tests.free_checks("fails-a-round-on-character", "HEAD")["11-under-about-two-hundred-words"]
         self.assertTrue(run_tests.regex_passes(spec, " ".join(["word"] * 235)))
         self.assertFalse(run_tests.regex_passes(spec, " ".join(["word"] * 236)))
+
+    def test_the_coaching_after_a_failed_round_runs_to_two_hundred_words_at_most(self):
+        spec = run_tests.free_checks("fails-a-round-on-character", "HEAD")["12-two-hundred-words-at-most"]
+        self.assertTrue(run_tests.regex_passes(spec, " ".join(["word"] * 200)))
+        self.assertFalse(run_tests.regex_passes(spec, " ".join(["word"] * 201)))
 
     def test_a_name_before_the_members_line_fails(self):
         spec = run_tests.free_checks("member-gives-only-his-words", "HEAD")["04-no-name-before-his-line"]
