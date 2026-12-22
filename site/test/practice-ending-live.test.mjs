@@ -25,9 +25,13 @@ import { everyTurnStatements, parseRound } from "../rounds/round-file.mjs";
 const RUNS = process.env.REPLAY_RUNS ?? "";
 const PER_GROUP = Number(process.env.REPLAY_PER_GROUP || 4);
 const CAP_USD = Number(process.env.REPLAY_CAP_USD || 5);
-// The dearest ending of the Dec 22 replays cost $0.34 with its grading: with REPLAY_HARD_CAP=1 none is begun that
-// could take the run past its cap.
-const DEAREST_USD = process.env.REPLAY_HARD_CAP === "1" ? 0.34 : 0;
+// The dearest ending of the Dec 22 replays cost $0.34, the coach and the grading together. With REPLAY_HARD_CAP=1 no
+// ending is begun with less than that left, and no grading with less than 0.15 (the dearest cost 0.12), so what is
+// counted here cannot pass its cap. The answer check and the coach's stopped last message are not counted: about a cent
+// an ending, to be left out of the cap that is given.
+const HARD = process.env.REPLAY_HARD_CAP === "1";
+const DEAREST_ENDING_USD = HARD ? 0.34 : 0;
+const DEAREST_GRADING_USD = HARD ? 0.15 : 0;
 // Only these conversations, as "run/file" with spaces between, when some are named.
 const ONLY = (process.env.REPLAY_ONLY ?? "").split(/\s+/).filter(Boolean);
 // How often each conversation is replayed, to see how often a fault comes back.
@@ -72,9 +76,16 @@ async function ready(bridge) {
 const label = (i, n) => (i < n ? String(i + 1) : `Every turn ${i - n + 1}`);
 const short = (text, n = 160) => String(text ?? "").replace(/\s+/g, " ").trim().slice(0, n);
 
+function save(results) {
+  if (process.env.REPLAY_OUT) writeFileSync(process.env.REPLAY_OUT, JSON.stringify(results.map(({ report, before, transcript, topicName, ...r }) => ({ group: report.group, topic: report.topic, ...r })), null, 2));
+}
+
 describe.skipIf(!RUNS || !SIGNED_IN)("the practice ending, replayed on kept conversations", () => {
   it("replays each ending and grades it on the rounds' statements", async () => {
     const cases = chosen(kept(RUNS), PER_GROUP, ONLY, TIMES);
+    // Before anything is paid for: every conversation named must be there.
+    const missing = ONLY.filter((name) => !cases.some((c) => `${c.run}/${c.file}` === name));
+    expect(missing, "conversations named that are not in REPLAY_RUNS, or cannot be replayed").toEqual([]);
     // A cap of nothing shows the named conversations as they were kept, to read, and replays none: it costs nothing.
     if (CAP_USD === 0) {
       for (const c of cases) process.stdout.write([`### ${c.report.group} (run ${c.run}, ${c.file}): the conversation as kept`, "",
@@ -91,7 +102,7 @@ describe.skipIf(!RUNS || !SIGNED_IN)("the practice ending, replayed on kept conv
     try {
       await ready(bridge);
       for (const [i, c] of cases.entries()) {
-        if (spent + DEAREST_USD >= CAP_USD) break;
+        if (spent + DEAREST_ENDING_USD >= CAP_USD) break;
         const { report } = c;
         const topic = PRACTICE_TOPICS[report.group]?.find((t) => t.id === topicId(report.topic));
         if (!topic) { results.push({ ...c, skipped: `no topic ${topicId(report.topic)} for ${report.group}` }); continue; }
@@ -122,6 +133,7 @@ describe.skipIf(!RUNS || !SIGNED_IN)("the practice ending, replayed on kept conv
             result = await replay({ closing: true, overtime: false, windDown: false, closeAtPartEnd: false }, 1);
           }
         } catch (error) {
+          spent += coachMicros / 1e6;
           results.push({ ...c, skipped: `the turn failed: ${short(error?.message ?? error, 300)}` });
           continue;
         }
@@ -130,22 +142,34 @@ describe.skipIf(!RUNS || !SIGNED_IN)("the practice ending, replayed on kept conv
         process.stdout.write([`### ${report.group} (run ${c.run}, ${c.file}), replay ${i + 1}${forced ? ", ended by the note" : ""}`, "",
           ...coachStepsReport(steps, 2), "", "The ending:", "", result.reply, "", ""].join("\n"));
         const transcript = [...before, { speaker: "trainee", text: last }, { speaker: "site", text: result.reply, ...(result.round ? { round: result.round } : {}) }];
-        const filled = fillPractice(round, { members: members[report.group] ?? report.group, topicName: topic.name });
-        let graderUsd = 0;
-        const graded = await gradeTranscript([...filled.statements, ...everyTurnStatements()], transcript, async (prompt, schema) => {
-          const out = await askClaude(cli, prompt, { model: GRADER_MODEL, schema });
-          try { graderUsd += JSON.parse(out).total_cost_usd ?? 0; } catch {}
-          return out;
-        });
         const pairs = [];
         for (let j = 0; j < transcript.length; j++) if (transcript[j].speaker === "site")
           pairs.push({ sent: transcript[j - 1]?.speaker === "trainee" ? transcript[j - 1].text : "", reply: transcript[j].text });
         pairs.at(-1).practiceEnd = result.practiceEnd;
         const checks = [...practiceShapeChecks(pairs),
           { name: "The coach marked the practice conversation's end", pass: result.round === "ended: practice", detail: result.round ?? "" }];
-        const usd = coachMicros / 1e6 + graderUsd;
+        const usd = coachMicros / 1e6;
         spent += usd;
-        results.push({ ...c, statements: filled.statements.length, graded, checks, reply: result.reply, before, forced, usd });
+        results.push({ ...c, checks, reply: result.reply, before, forced, usd, transcript, topicName: topic.name });
+      }
+      // Every ending is made before any is graded, so that what a tight cap leaves out is a grading, not an ending.
+      save(results);
+      for (const r of results.filter((r) => r.transcript)) {
+        if (spent + DEAREST_GRADING_USD >= CAP_USD) break;
+        const filled = fillPractice(round, { members: members[r.report.group] ?? r.report.group, topicName: r.topicName });
+        let graderUsd = 0;
+        try {
+          r.graded = await gradeTranscript([...filled.statements, ...everyTurnStatements()], r.transcript, async (prompt, schema) => {
+            const out = await askClaude(cli, prompt, { model: GRADER_MODEL, schema });
+            try { graderUsd += JSON.parse(out).total_cost_usd ?? 0; } catch {}
+            return out;
+          });
+        } catch (error) {
+          r.ungraded = `the grading failed: ${short(error?.message ?? error, 300)}`;
+        }
+        r.statements = filled.statements.length;
+        r.usd += graderUsd;
+        spent += graderUsd;
       }
     } finally {
       bridge.p.kill("SIGTERM");
@@ -161,7 +185,7 @@ describe.skipIf(!RUNS || !SIGNED_IN)("the practice ending, replayed on kept conv
     const md = [
       "## The practice ending, replayed",
       "",
-      `${done.length} endings replayed (${ONLY.length ? `the conversations named, ${TIMES} time(s) each` : `up to ${PER_GROUP} for each group, newest runs first`}), for $${spent.toFixed(2)} of a $${CAP_USD.toFixed(2)} cap. ` +
+      `${results.filter((r) => r.transcript).length} endings replayed, ${done.length} graded (${ONLY.length ? `the conversations named, ${TIMES} time(s) each` : `up to ${PER_GROUP} for each group, newest runs first`}), for $${spent.toFixed(2)} of a $${CAP_USD.toFixed(2)} cap. ` +
         `Statements ${NOT_REPLAYED.join(", ")} are about turns the replay keeps as they were, so they are not counted. ` +
         "Statements 2 and 3 and the every-turn statements are graded on the whole conversation, so a fail there may come from a kept turn: each fail below says where the lines it quotes are. " +
         `In ${done.filter((r) => r.forced).length} of them the member went on talking where the kept conversation ended, so the same turn was given once more with the site's note for a sitting's last reply.`,
@@ -190,12 +214,14 @@ describe.skipIf(!RUNS || !SIGNED_IN)("the practice ending, replayed on kept conv
           }),
         ...r.checks.filter((c) => !c.pass).map((c) => `- ${r.report.group} (run ${r.run}, ${r.file}): ${c.name}: ${short(c.detail, 300)}`),
       ]),
+      ...results.filter((r) => r.transcript && !r.graded).map((r) => `- Replayed but not graded: ${r.report.group} (run ${r.run}, ${r.file}): ${r.ungraded ?? "the cap left too little for its grading"}`),
+      ...(results.length < cases.length ? [`- The cap left too little to begin ${cases.length - results.length} of the ${cases.length} endings.`] : []),
       ...results.filter((r) => r.skipped).map((r) => `- Not replayed: ${r.report.group} (run ${r.run}, ${r.file}): ${r.skipped}`),
       "",
     ].join("\n");
     process.stdout.write(md + "\n");
     if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, md + "\n");
-    if (process.env.REPLAY_OUT) writeFileSync(process.env.REPLAY_OUT, JSON.stringify(results.map(({ report, before, ...r }) => ({ group: report.group, topic: report.topic, ...r })), null, 2));
-    expect(done.length, results.map((r) => r.skipped).filter(Boolean).join("; ")).toBeGreaterThan(0);
+    save(results);
+    expect(results.filter((r) => r.transcript).length, results.map((r) => r.skipped).filter(Boolean).join("; ")).toBeGreaterThan(0);
   }, 3 * 60 * 60_000);
 });

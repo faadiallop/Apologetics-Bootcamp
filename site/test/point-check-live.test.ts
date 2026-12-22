@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { ANSWER_SLOT, LINES_SLOT, POINT_CHECK_MODEL, answerCheckRequest } from "../src/point-check";
 import { askClaudeCode, findAnswer } from "../local/point-check.mjs";
+import { claudeCommand } from "../rounds/claude-cli.mjs";
 import { outcomeOf } from "../src/ending-parts.mjs";
 
 // The answer check asked its cases (rounds/point-check-cases.json), before any whole ending is tried. It asks the
@@ -26,6 +27,7 @@ const { cases, talks } = JSON.parse(readFileSync(join(__dirname, "..", "rounds",
 
 describe.skipIf(!SIGNED_IN)("the answer check on its cases", () => {
   it("finds every answer she gave, and credits her with no more than 2 of 20 that she did not", async () => {
+    const claudeBin = process.env.CLAUDE_BIN || claudeCommand().command;
     const request = answerCheckRequest(ANSWER_SLOT, [LINES_SLOT]);
     const asked: Asked[] = [];
     let spent = 0;
@@ -36,7 +38,7 @@ describe.skipIf(!SIGNED_IN)("the answer check on its cases", () => {
         let said = "", error: string | undefined;
         const found = await findAnswer(request, c.answer, lines, {
           key: "",
-          ask: async (body) => (said = await askClaudeCode(body, process.env.CLAUDE_BIN || "claude", (usd) => (spent += usd))),
+          ask: async (body) => (said = await askClaudeCode(body, claudeBin, (usd) => (spent += usd))),
           onError: (why) => (error = why),
         });
         // From before his first line, every line of hers comes after: found, in a line of hers, is then "met" or "hinted".
@@ -55,7 +57,7 @@ describe.skipIf(!SIGNED_IN)("the answer check on its cases", () => {
       `- Answers she did not give that it credited to her, each round of asking: ${credited.join(", ")} (at most ${MOST_CREDITED})`, "",
       ...wrong.map((a) => `- Round ${a.time}, ${a.talk}: "${a.answer}" She ${a.gave ? "gave" : "did not give"} it; the check ${a.got === "found" ? `found "${a.words}"` : a.got === "none" ? "found none" : `gave no line of hers (${a.error ?? a.said.replace(/\s+/g, " ").slice(0, 200)})`}.`), "",
     ].join("\n");
-    console.log(md);
+    process.stdout.write(md + "\n");
     if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, md + "\n");
     if (process.env.ANSWER_CHECK_OUT) writeFileSync(process.env.ANSWER_CHECK_OUT, JSON.stringify({ pass, spent, asked }, null, 2));
     expect({ whole, missed: missed.length, credited }).toEqual({ whole: true, missed: 0, credited: credited.map((n) => Math.min(n, MOST_CREDITED)) });

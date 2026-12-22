@@ -98,7 +98,7 @@ describe("the practice hint is one question, and the coaching is one claim whose
     const tools = coachRequest("islam", "practice").tools;
     const required = (name: string) => (tools.find((t) => t.name === name)!.input_schema as { required: string[] }).required;
     expect(required("check_point")).toEqual(["claim", "row", "next_words", "answer", "try_saying"]);
-    expect(required("end_practice")).toEqual(["parting", "worked", "next_topic", "next_member"]);
+    expect(required("end_practice")).toEqual(["reply_to_them", "worked", "next_topic", "next_member"]);
   });
 });
 

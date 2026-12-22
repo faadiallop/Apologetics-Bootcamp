@@ -15,9 +15,10 @@ export function nearestHers(quoted: string | null | undefined, lines: string[]):
 export function isHers(quoted: string | null | undefined, lines: string[]): boolean;
 export type ClaimInput = { claim?: unknown; row?: unknown; next_words?: unknown; answer?: unknown; try_saying?: unknown };
 export type Claim = Place & { row: number; next: string; answer: string; trySaying: string };
-export type EndInput = { parting?: unknown; worked?: unknown; next_topic?: unknown; next_member?: unknown };
-export type EndingState = { claim: Claim | false | null; rows: Set<number>; claimBack: boolean; endBack: boolean; workedBack: boolean; partingBack: boolean; member: string; end: (EndInput & { worked: string }) | null };
-export function newEnding(member?: string, rows?: Iterable<number>): EndingState;
+export type EndInput = { reply_to_them?: unknown; worked?: unknown; next_topic?: unknown; next_member?: unknown };
+export type EndingState = { claim: Claim | false | null; rows: Set<number>; claimBack: boolean; endBack: boolean; workedBack: boolean; replyBack: boolean; member: string; scene: string; end: (EndInput & { worked: string; reply_to_them: string }) | null };
+export function newEnding(member?: string, scene?: string, rows?: Iterable<number>): EndingState;
 export function judgeClaim(state: EndingState, input: ClaimInput | null | undefined, lines: string[]): "taken" | "not his" | "too late" | "no row" | "none";
-export function judgeEnd(state: EndingState, input: EndInput, lines: string[]): "taken" | "early" | "not hers" | "named";
+export function judgeEnd(state: EndingState, input: EndInput, lines: string[]): "taken" | "early" | "not hers" | "not his";
 export const CLAIM_REPLIES: { taken: "taken"; "not his": "notHis"; "too late": "tooLate"; "no row": "noRow"; none: "noClaim" };
+export function notHisToSay(reply: unknown, member?: string, scene?: string): "thanks" | "goodbye" | "leaving" | "name" | "scene" | null;

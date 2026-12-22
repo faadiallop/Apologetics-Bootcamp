@@ -259,7 +259,7 @@ describe("the local coach bridge (local/coach-bridge.mjs)", () => {
   const tool = (id: string, name: string, input: Record<string, unknown> = {}) => assistant({ type: "tool_use", id, name: `mcp__coach__${name}`, input });
   const POINT = { claim: "The Injil we have today was corrupted by Paul", row: 69, next_words: "Which Injil do you mean?", answer: "Paul preached what the eyewitnesses preached.", try_saying: "x" };
   const CLAIM = { at: 0, quote: POINT.claim, row: 69, next: POINT.next_words, answer: POINT.answer, trySaying: "x" };
-  const END = { parting: "Salaam.", worked: "Which Injil do you mean?", next_topic: "paul", next_member: "Academic" };
+  const END = { reply_to_them: "", worked: "Which Injil do you mean?", next_topic: "paul", next_member: "Academic" };
 
   // Release run 51136006893 (Latter-day Saints): a point joined from two of his lines passed her question between
   // them as her reply.

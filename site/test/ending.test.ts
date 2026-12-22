@@ -94,7 +94,7 @@ describe("the whole ending", () => {
   const ended: Ended = {
     claim: { at: 0, quote: "Joseph Smith's whole story kind of depends on it being gone", row: 14, next: "What is it about that one that bugs you most?", answer: "Then it can be tested by what Jesus said.", trySaying: "May we test it by what Jesus said?" },
     outcome: { kind: "left", words: "" },
-    end: { parting: "Thanks. You too.\nGood night.", worked: "What do you think Jesus meant by his promise?", next_topic: "church-lost", next_member: "Fading member" },
+    end: { reply_to_them: "Yes, I'll read Matthew sixteen\nagain", worked: "What do you think Jesus meant by his promise?", next_topic: "church-lost", next_member: "Fading member" },
   };
 
   it("gives the page the better words only when the ending says them", () => {
@@ -105,20 +105,25 @@ describe("the whole ending", () => {
 
   // A check that could not be asked, as on a site with no key, finds nothing out.
   it("says nothing of what she left out when there is no outcome", () => {
-    expect(endingToSay("latter-day-saints", { ...ended, outcome: null }, [])).toMatch(new RegExp(oneOf("ready")));
+    expect(endingToSay("latter-day-saints", { ...ended, outcome: null })).toMatch(new RegExp(oneOf("ready")));
   });
 
-  it("gives his parting in his marks first, unless he has spoken in this turn", () => {
-    const said = endingToSay("latter-day-saints", ended, []);
-    expect(said).toMatch(/^<member>Thanks\. You too\. Good night\.<\/member> Coach here\. /);
+  // The owner, Dec 22, 2026: the website says his goodbye itself, from three plain lines that fit any place and hour.
+  it("says in his marks his answer to her last words, when there is one, then one of the website's goodbyes, then the coaching", () => {
+    const said = endingToSay("latter-day-saints", ended);
+    expect(said).toMatch(new RegExp(`^<member>Yes, I'll read Matthew sixteen again\\. ${oneOf("goodbye")}</member> Coach here\\. `));
     expect(said).toMatch(new RegExp(`${oneOf("next", "Was Christ's church lost?", "a Fading member")}$`));
-    expect(endingToSay("latter-day-saints", ended, ["<member>Good night.</member>"])).toMatch(/^Coach here\. /);
-    expect(endingToSay("latter-day-saints", { ...ended, end: { ...ended.end, parting: "" } }, [])).toMatch(/^Coach here\. /);
+    expect(endingToSay("latter-day-saints", { ...ended, end: { ...ended.end, reply_to_them: "" } })).toMatch(new RegExp(`^<member>${oneOf("goodbye")}</member> Coach here\\. `));
+    expect(WORDINGS.goodbye.map((g) => g())).toEqual([
+      "I'll leave it there for today. Thank you for talking with me. Take care.",
+      "Let's leave it there for now. Thanks for the talk. Take care.",
+      "That's all I have for today. Thank you for talking it over with me. Take care.",
+    ]);
   });
 
   it("names no next practice that is not one of the group's", () => {
-    expect(endingToSay("latter-day-saints", { ...ended, end: { ...ended.end, next_topic: "nothing" } }, [])).not.toMatch(/practic/);
-    expect(endingToSay("latter-day-saints", { ...ended, end: { ...ended.end, next_member: "Layperson" } }, [])).not.toMatch(/practic/);
+    expect(endingToSay("latter-day-saints", { ...ended, end: { ...ended.end, next_topic: "nothing" } })).not.toMatch(/practic/);
+    expect(endingToSay("latter-day-saints", { ...ended, end: { ...ended.end, next_member: "Layperson" } })).not.toMatch(/practic/);
   });
 });
 

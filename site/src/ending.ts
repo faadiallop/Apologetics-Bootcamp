@@ -9,7 +9,7 @@ import type { Claim, EndInput, Outcome } from "./ending-parts.mjs";
 
 /** What the website needs to say the ending: the claim taken, what the check found of her answer to it
  *  (src/ending-parts.mjs, outcomeOf), and the end as judged. */
-export type Ended = { claim: Claim | null; outcome: Outcome | null; end: EndInput & { worked: string } };
+export type Ended = { claim: Claim | null; outcome: Outcome | null; end: EndInput & { worked: string; reply_to_them?: string } };
 
 export type EndingParts = {
   claim: string;
@@ -53,6 +53,10 @@ export const WORDINGS = {
   hinted: [(q: string) => `After your time-out, you met it when you said, ${q} There's nothing to fix there.`, (q: string) => `After your time-out, you answered that when you said, ${q} There's nothing to fix there.`],
   ready: [() => "Here's one answer to have ready.", () => "This is a good answer to have ready."],
   trySaying: [(q: string) => `Next time, you could try saying, ${q}`, (q: string) => `Next time, try something like, ${q}`],
+  // His goodbye, said by the website in his voice, in place of one the coach wrote (the owner, Dec 22, 2026): lines that
+  // fit any place and hour, since a goodbye the coach wrote thanked a fellow guest for the dinner, left a cart he was
+  // standing at, and came out garbled once his name was taken out.
+  goodbye: [() => "I'll leave it there for today. Thank you for talking with me. Take care.", () => "Let's leave it there for now. Thanks for the talk. Take care.", () => "That's all I have for today. Thank you for talking it over with me. Take care."],
   next: [(t: string, k: string) => `For your next practice, try "${t}" with ${k}.`, (t: string, k: string) => `Next, try practicing "${t}" with ${k}.`, (t: string, k: string) => `A good next practice would be "${t}" with ${k}.`],
 };
 
@@ -108,12 +112,12 @@ export function coaching(parts: EndingParts, pick: Pick = pickBy(parts)): string
   return out.join(" ");
 }
 
-/** The whole ending as the website says it: the member's parting in his marks, unless he has already spoken in this
- *  turn, then the coaching. */
-export function endingToSay(group: GroupId, ended: Ended, said: string[]): string {
-  const parting = text(ended.end.parting);
+/** The whole ending as the website says it: in his marks, his answer to her last words, when he gave one that code
+ *  took (src/ending-parts.mjs), and the website's own goodbye; then the coaching. */
+export function endingToSay(group: GroupId, ended: Ended): string {
+  const reply = text(ended.end.reply_to_them);
   const next = nextPractice(group, String(ended.end.next_topic ?? ""), String(ended.end.next_member ?? ""));
-  const words = coaching({
+  const parts = {
     claim: text(ended.claim?.quote),
     told: ended.claim ? ended.outcome?.kind ?? "unsure" : null,
     hers: text(ended.outcome?.words),
@@ -122,8 +126,9 @@ export function endingToSay(group: GroupId, ended: Ended, said: string[]): strin
     trySaying: text(ended.claim?.trySaying),
     worked: text(ended.end.worked),
     next: next && { topic: next.topic_name, member: next.member },
-  });
-  return (/\p{L}/u.test(parting) && !said.some((t) => t.includes("<member>")) ? `<member>${parting}</member> ` : "") + words;
+  };
+  const goodbye = WORDINGS.goodbye[pickBy(parts)("goodbye", WORDINGS.goodbye.length)]();
+  return `<member>${/\p{L}/u.test(reply) ? sentence(reply) + " " : ""}${goodbye}</member> ` + coaching(parts);
 }
 
 /** The better words the ending said, for the page to show; "" when it said none. */

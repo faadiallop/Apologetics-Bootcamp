@@ -150,13 +150,42 @@ export function nearestHers(quoted, lines) {
   return best.s;
 }
 
-/** The state of one turn's ending: the claim taken, or false when none was, null before any; and which parts went back. */
-export const newEnding = (member = "", rows = []) => ({ claim: null, rows: new Set(rows), member, claimBack: false, endBack: false, workedBack: false, partingBack: false, end: null });
+/** The state of one turn's ending: the claim taken, or false when none was, null before any; and which parts went back.
+ *  member: his name; scene: the words that set the scene, from the site's first reply, outside his marks; rows: the
+ *  bank's row numbers. */
+export const newEnding = (member = "", scene = "", rows = []) => ({ claim: null, rows: new Set(rows), member, scene, claimBack: false, endBack: false, workedBack: false, replyBack: false, end: null });
 
-/** Whether his goodbye names him: written as a narrator would ("Colin's got a bus to catch"), it is not his own voice,
- *  and taking the name out garbled it (the replays of Dec 22: "my got a bus to catch", "Well here has a class"). */
-const namesHim = (parting, member) =>
-  Boolean(member) && new RegExp(`\\b${member.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`).test(String(parting ?? ""));
+// His goodbye is said by the website (src/ending.ts), so the coach gives only his answer to her last words. Of the 42
+// endings replayed on Dec 22, six failed on a goodbye the coach wrote, all in the thanks or the reason for leaving:
+// three garbled once his name was taken out ("Well, my got to refill his plate"), three that did not fit the scene
+// (thanking a fellow guest for the dinner, twice; "get back to the cart" while at it). The owner's wording (Dec 22):
+// "give no thanks, no goodbye and no reason for leaving, and name nothing in the scene".
+const THANKS = /\b(?:thank|thanks|thankful|grateful|appreciate)/i;
+const GOODBYE = /\b(?:good ?bye|bye|farewell|take care|good night|goodnight|see you|so long|have a (?:good|great|nice|blessed)|shalom|salaam|peace be (?:with|upon) you|god (?:be with|keep|bless) you|may god)\b/i;
+const LEAVING = /\b(?:must|need to|have to|got to|gotta|should|better|'d better|going to|have got to)\s+(?:go|get going|get back|get home|head|run|leave|be off|be going|be on my way|get to)\b|\b(?:getting (?:late|dark)|it'?s late|is waiting|are waiting|waiting for me|waiting on me|on my way)\b/i;
+const COMMON = new Set("about after again against also another around because been before being between both could does doing down during each even every from have having here into just like made make many more most much must only other over said same should since some such than that their them then there these they thing think this those through till time today told under until very want well were what when where which while will with without would your you're you've they're there's that's it's isn't don't".split(" "));
+
+/** The words of the scene a reply of his must not name: its words of four letters or more, other than common ones and
+ *  his name. */
+function sceneWords(scene, member) {
+  const name = String(member ?? "").toLowerCase();
+  return new Set(words(String(scene ?? "").replace(/\bHere's\s+\S+/g, "")).map((w) => w.replace(/'s$/, ""))
+    .filter((w) => w.length >= 4 && !COMMON.has(w) && w !== name));
+}
+
+/** What in his answer to her last words is not his to say there, or null: a thanks, a goodbye, a reason for leaving,
+ *  his own name, or a thing from the scene. */
+export function notHisToSay(reply, member = "", scene = "") {
+  const text = String(reply ?? "");
+  if (!text.trim()) return null;
+  if (THANKS.test(text)) return "thanks";
+  if (GOODBYE.test(text)) return "goodbye";
+  if (LEAVING.test(text)) return "leaving";
+  if (member && new RegExp(`\\b${member.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "i").test(text)) return "name";
+  const scenic = sceneWords(scene, member);
+  if (words(text).some((w) => scenic.has(w.replace(/'s$/, "")))) return "scene";
+  return null;
+}
 
 const string = (v) => (typeof v === "string" ? v.replace(/\s+/g, " ").trim() : "");
 
@@ -181,8 +210,9 @@ export function judgeClaim(state, input, lines) {
 export const CLAIM_REPLIES = { taken: "taken", "not his": "notHis", "too late": "tooLate", "no row": "noRow", none: "noClaim" };
 
 /** end_practice: "early" once when no claim was handed over before it, "not hers" once when the line that worked is
- *  not hers word for word, "named" once when his goodbye names him, else "taken", with the end in state, and when its line is still not hers, the sentence of
- *  hers nearest to it in its place. */
+ *  not hers word for word, "not his" once when his answer to her last words holds what notHisToSay finds, else
+ *  "taken", with the end in state: a line that worked still not hers replaced by the sentence of hers nearest to it,
+ *  and an answer still not his to say left out. */
 export function judgeEnd(state, input, lines) {
   if (state.claim === null && !state.endBack) {
     state.endBack = true;
@@ -194,10 +224,12 @@ export function judgeEnd(state, input, lines) {
     state.workedBack = true;
     return "not hers";
   }
-  if (namesHim(input?.parting, state.member) && !state.partingBack) {
-    state.partingBack = true;
-    return "named";
+  const reply = typeof input?.reply_to_them === "string" ? input.reply_to_them : "";
+  const wrong = notHisToSay(reply, state.member, state.scene);
+  if (wrong && !state.replyBack) {
+    state.replyBack = true;
+    return "not his";
   }
-  state.end = { ...input, worked: hers ? worked : nearestHers(worked, lines) };
+  state.end = { ...input, worked: hers ? worked : nearestHers(worked, lines), reply_to_them: wrong ? "" : reply };
   return "taken";
 }

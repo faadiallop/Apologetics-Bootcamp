@@ -135,15 +135,15 @@ export function practiceTools(groupId: GroupId): Anthropic.Tool[] {
       name: "end_practice",
       description:
         "Hand the website the parts of the ending, after check_point has been answered. The website checks them and says the whole ending itself: " +
-        "the member's parting in his voice, then the coaching. Say nothing yourself in that turn.",
+        "the member's answer to their last words and his goodbye, in his voice, then the coaching. Say nothing yourself in that turn.",
       strict: true,
       input_schema: {
         type: "object",
         properties: {
-          parting: {
+          reply_to_them: {
             type: "string",
-            description: "The member's goodbye, his own spoken words only, fitting who he is and the scene, raising nothing new; " +
-              "if their last words asked him something, he answers it briefly as he leaves.",
+            description: "His answer to their last words, in one sentence, only if they asked him something, else empty; the website says his " +
+              "goodbye itself, so give no thanks, no goodbye and no reason for leaving, and name nothing in the scene.",
           },
           worked: { type: "string", description: "One line of theirs that worked, copied exactly as they said it in one of their lines, never the words of a hint." },
           next_topic: {
@@ -153,7 +153,7 @@ export function practiceTools(groupId: GroupId): Anthropic.Tool[] {
           },
           next_member: { type: "string", enum: practiceMembers(groupId), description: "The next practice's kind of member: one of the group's personas, by name." },
         },
-        required: ["parting", "worked", "next_topic", "next_member"],
+        required: ["reply_to_them", "worked", "next_topic", "next_member"],
         additionalProperties: false,
       },
     },
@@ -195,7 +195,8 @@ export const CHECKED = {
   noRow: "That row is not in the group's response bank." + note("choose a claim of his that a row of the bank answers, and call check_point again with it, that row's number and its answer. Say nothing yourself."),
   noClaim: "That claim can't be used either, so the coaching goes on without one." + note("now call end_practice with the parts of the ending. Say nothing yourself: the website says the ending."),
   early: "Not yet." + note("call check_point first, with one claim of his, and then end_practice. Say nothing yourself."),
-  named: "That goodbye names him." + note("call end_practice again, with his parting in his own voice, saying I and never his name. Say nothing yourself."),
+  notHisToSay: "His answer to their last words holds a thanks, a goodbye, a reason for leaving, his name or a thing from the scene." +
+    note("call end_practice again, with reply_to_them only his answer to what they asked, in one sentence, or empty; the website says his goodbye. Say nothing yourself."),
   notHers: "That line is not one of theirs word for word." + note("call end_practice again, with worked copied exactly from one of their lines. Say nothing yourself."),
   ended: "Noted. The website says the ending now.",
 };
@@ -259,6 +260,7 @@ export function makeBridgeModels(url: string, sessionId: string, groupId: string
         checkLines: mode === "practice" ? checkLines : null,
         rows: practiceGroup(groupId, mode) ? bankRows(groupId as GroupId) : [],
         member: mode === "practice" ? memberName(String(messages.find((m) => m.role === "assistant")?.content ?? "")) ?? "" : "",
+        scene: mode === "practice" ? sceneOf(String(messages.find((m) => m.role === "assistant")?.content ?? "")) : "",
         messages,
       }),
     }).catch((error: unknown) => {
@@ -286,6 +288,9 @@ export function makeBridgeModels(url: string, sessionId: string, groupId: string
   }, undefined, true);
 }
 
+/** The words that set the scene: the site's first reply in a practice, outside the member's marks. */
+const sceneOf = (opening: string) => opening.replace(/<member>[\s\S]*?(?:<\/member>|$)/g, " ").trim();
+
 const practiceGroup = (groupId: string, mode: Mode): GroupId | undefined =>
   mode === "practice" && groupId in PRACTICE_TOPICS ? (groupId as GroupId) : undefined;
 
@@ -299,7 +304,8 @@ export function coachWith(record: Record, tools: Set<string>, group: GroupId | u
       const reply: CoachReply = { text: "" };
       const said: string[] = [];
       const lines = group ? conversationLines(history) : [];
-      const ending = newEnding(memberName(history.find((m) => m.role === "assistant")?.content ?? "") ?? "", group ? bankRows(group) : []);
+      const opening = history.find((m) => m.role === "assistant")?.content ?? "";
+      const ending = newEnding(memberName(opening) ?? "", sceneOf(opening), group ? bankRows(group) : []);
       let found: Promise<Found> = Promise.resolve(null);
       let ended: Ended | undefined;
 
@@ -365,7 +371,7 @@ export function coachWith(record: Record, tools: Set<string>, group: GroupId | u
               const claim = ending.claim || null;
               ended = { claim, outcome: claim && outcomeOf(await found, lines, claim.at), end: ending.end };
             }
-            content = verdict === "taken" ? CHECKED.ended : verdict === "early" ? CHECKED.early : verdict === "named" ? CHECKED.named : CHECKED.notHers;
+            content = verdict === "taken" ? CHECKED.ended : verdict === "early" ? CHECKED.early : verdict === "not his" ? CHECKED.notHisToSay : CHECKED.notHers;
           } else if ((SAVE_TOOLS as string[]).includes(block.name)) {
             const save = saveFrom(block.name as SaveTool, (block.input ?? {}) as { [key: string]: unknown });
             if (save) {
@@ -381,7 +387,7 @@ export function coachWith(record: Record, tools: Set<string>, group: GroupId | u
       }
 
       if (ended && group) {
-        const words = endingToSay(group, ended, said);
+        const words = endingToSay(group, ended);
         if (said.length) say("\n\n");
         say(words);
         said.push(words);

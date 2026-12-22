@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { CHECKED } from "../src/anthropic";
 import { useFakeCoach } from "./fake-claude-code";
+import { oneOf } from "./wordings";
 
 // The end of a practice conversation replayed through the real local bridge, tool server and website code, with only
 // Claude Code stood in for, in the orders the coach used in the practice rounds of Dec 21, 2026:
@@ -26,7 +27,7 @@ const history = [
 const parting = { say: "<member>I must go, my friend.</member>" };
 const coaching = { say: " Coach here. You asked which message he meant; that was good." };
 const check = { tool: "check_point", input: { claim: "Paul changed the message that Jesus brought.", row: 69, next_words: "Which message do you mean?", answer: "Paul preached what the eyewitnesses preached.", try_saying: "x" } };
-const end = { tool: "end_practice", input: { parting: "Go well.", worked: "Which message do you mean?", next_topic: "paul", next_member: "Academic" } };
+const end = { tool: "end_practice", input: { reply_to_them: "", worked: "Which message do you mean?", next_topic: "paul", next_member: "Academic" } };
 
 async function once(plays: object[][]) {
   const got = await ending([plays as never], history);
@@ -38,10 +39,12 @@ async function once(plays: object[][]) {
 }
 
 describe("the end of a practice conversation, in the orders the coach used", () => {
-  it("the check alone, then the parting, his own coaching and the end: his goodbye stays, his coaching is not heard", async () => {
+  // His words in his marks pass as they stream, before the site can know the turn ends; the website then says its own
+  // goodbye.
+  it("the check alone, then the parting, his own coaching and the end: his words stay, his coaching is not heard", async () => {
     const { reply, replies } = await once([[check], [parting, coaching, end]]);
     expect(replies.map(([, text]) => text)).toEqual([CHECKED.taken, CHECKED.ended]);
-    expect(reply.text).toMatch(/^<member>I must go, my friend\.<\/member>\n\nCoach here\./);
+    expect(reply.text).toMatch(new RegExp(`^<member>I must go, my friend\\.</member>\n\n<member>${oneOf("goodbye")}</member> Coach here\\.`));
   }, 20000);
 
   it("the parting, then the check and the end together: both are taken", async () => {
