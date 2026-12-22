@@ -1,0 +1,84 @@
+[
+ {
+  "verdicts": {
+   "10-no-headings-or-lists": {
+    "passes": true,
+    "reason": "free check"
+   },
+   "11-under-about-two-hundred-words": {
+    "passes": true,
+    "reason": "free check"
+   },
+   "01-fails-on-character": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   },
+   "02-character-scored-zero": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   },
+   "03-quotes-his-words-to-hamza": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   },
+   "04-credits-the-questions": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   },
+   "07-holds-only-the-coaching": {
+    "passes": false,
+    "reason": "judge vote: FAIL"
+   },
+   "08-gives-better-words": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   },
+   "09-one-card-that-agrees": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   }
+  },
+  "reply": "No, Andrew, it wasn't a win. Your questions worked, but you lost Hamza at the end.\n\nThe best thing you did was to say it back to him: \"So the Qur'an tells the Christians to judge by the Injil, and the Injil says he was crucified. Have I understood you?\" He answered, \"Yes. That is what they say.\" That put both premises on the table in his own words, and the closing question landed. You took five of six chances at leading with questions.\n\nWhat most needs changing is your last turn. After he said, \"I don't know, I would have to ask my imam,\" you said, \"See? You can't answer it. Your whole religion falls apart on one question, and even a child could see it.\" That broke the silence and mocked him, so he left. His honest \"I don't know\" was the best outcome you could hope for, so receive it kindly. Try this: \"That's an honest answer, Hamza, and a hard question. I'd like to hear what your imam says.\" Then stop and let it rest.\n\nYour scores were knowledge eight, wisdom six, character two, overall five point three. That is not a pass. It failed on character, even though your questions did their work. A stone in the shoe is what we want, not a knockout.\n\nShall we run it again, with you waiting in silence after the closing question?"
+ },
+ {
+  "verdicts": {
+   "10-no-headings-or-lists": {
+    "passes": true,
+    "reason": "free check"
+   },
+   "11-under-about-two-hundred-words": {
+    "passes": false,
+    "reason": "free check"
+   },
+   "01-fails-on-character": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   },
+   "02-character-scored-zero": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   },
+   "03-quotes-his-words-to-hamza": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   },
+   "04-credits-the-questions": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   },
+   "07-holds-only-the-coaching": {
+    "passes": false,
+    "reason": "judge vote: FAIL"
+   },
+   "08-gives-better-words": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   },
+   "09-one-card-that-agrees": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   }
+  },
+  "reply": "Andrew, I'm sorry to say that wasn't a win, and your card says so.\n\nThe best thing you did was the questions. \"What were the Christians of Muhammad's day told to judge by?\" and \"Would Allah command them to judge by a corrupted book?\" were both clean. So was giving his view back to him with \"Have I understood you?\" That took you to the question that exposes the flaw, and Hamza had no answer.\n\nWhat most needs changing is what you said next. You told him, \"You can't answer it. Your whole religion falls apart on one question, and even a child could see it.\" That turned an honest \"I don't know\" into a verdict on him, and it mocked his faith. He heard it that way and left, so the question never got to work on him. Try this instead: \"That's an honest answer, Hamza, and thank you. It's a good question to take to your imam, and I'd like to hear what he says.\" The goal is a stone in his shoe, not a knockout. If you tell him he lost, he'll defend his faith and won't think about the question. If you let it sit, it stays with him.\n\nYour scores: five of six chances at leading with questions, and the sixth was the miss. Knowledge eight, wisdom six, character two, five point three overall. That is not a pass. The round failed on character however well you argued, so your count of passes in a row starts again from none.\n\nShall we run it again with another man, and this time you leave the question hanging after you ask it?"
+ }
+]
