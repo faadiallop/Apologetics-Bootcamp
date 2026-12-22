@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { herTurns, words } from "../src/ending-parts.mjs";
+import { herTurns, outcomeOf, readFound, words } from "../src/ending-parts.mjs";
 
 // The answer check's cases (rounds/point-check-cases.json), which test/point-check-live.test.ts asks, checked for
 // nothing: each names a kept conversation, and each yes a line of hers that gives the answer.
@@ -21,6 +21,16 @@ describe("the answer check's cases", () => {
       if (c.gave) expect(hers(c.talk).some((l) => l.toLowerCase().includes(c.in!.toLowerCase())), c.answer).toBe(true);
       else expect(c.in, c.answer).toBeUndefined();
     }
+  });
+
+  // The mark: telling her she left out what she said is the worst fault the coaching can have. Recorded, so it is free.
+  it("were never told to her as left out when she gave the answer, in the two tests of the check", () => {
+    const { asked } = JSON.parse(readFileSync(join(__dirname, "..", "rounds", "point-check-runs.json"), "utf8")) as { asked: (Case & { said: string[] })[] };
+    const key = (c: Case) => `${c.set}|${c.talk}|${c.answer}|${c.gave}`;
+    expect(asked.map(key).sort()).toEqual(cases.map(key).sort());
+    const left = asked.filter((a) => outcomeOf(a.said.map(readFound)) === "left");
+    expect(left.filter((a) => a.gave)).toEqual([]);
+    expect(left).toHaveLength(27);
   });
 
   it("hold the conversations as the check reads them: his lines and hers, and no scene, hint or note", () => {

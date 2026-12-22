@@ -37,7 +37,7 @@ describe("the record of the coach's steps", () => {
     expect(seen.filter((s) => s.startsWith("reply"))).toEqual(["reply end_practice", "reply check_point", "reply end_practice"]);
     const refusal = mine.find((s) => s.kind === "reply" && s.name === "end_practice")!;
     expect(String(refusal.text)).toContain("Not yet");
-    expect(mine.find((s) => s.kind === "check")).toMatchObject({ answer: "met", reply: "Which message do you mean?" });
+    expect(mine.find((s) => s.kind === "check")).toMatchObject({ answer: "unsure", reply: "Which message do you mean? | Which message do you mean?" });
   }, 20000);
 
   it("sets out as the report shows it", async () => {

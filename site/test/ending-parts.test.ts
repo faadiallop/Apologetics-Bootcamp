@@ -35,7 +35,7 @@ describe("the claim's place", () => {
 describe("her turns", () => {
   it("leave out time-outs, join her lines with none of his between them, and mark the one after a time-out", () => {
     const lines = ["Member: One.", "Trainee: A.", "Trainee: B.", "Member: Two.", "Trainee: Time out. What could I ask here?", "Trainee: C?", "Member: Three.", "Trainee: D."];
-    expect(herTurns(lines).map((t) => [t.at, t.hinted, t.lines.length])).toEqual([[1, false, 2], [5, true, 1], [7, false, 1]]);
+    expect(herTurns(lines).map((t) => [t.at, t.lines.length])).toEqual([[1, 2], [5, 1], [7, 1]]);
   });
 });
 
@@ -92,62 +92,15 @@ describe("what the check found", () => {
 });
 
 describe("what she is told of the claim", () => {
-  const twice = (found: string[] | null) => [found, found];
-  const promise = "I believe Jesus promised in Matthew 28:20 to be with his disciples always, to the end of the age";
-
-  // Release run 51136006893, Latter-day Saints: she had quoted Matthew 28:20 before he spoke of Hades, so "you left
-  // it out" would have been false.
-  it("is that she had the answer earlier, when her line stands only before his claim", () => {
-    const at = claimPlace(HADES, KEYS)!.at;
-    expect(outcomeOf(twice([promise]), KEYS, at)).toEqual({ kind: "earlier", words: promise });
+  it("is what she left out only when both askings found none", () => {
+    expect(outcomeOf([[], []])).toBe("left");
   });
 
-  // Release run 51090601260, Latter-day Saints, the first try.
-  it("is that she met it, when her line comes after his claim, whatever else she said before it", () => {
-    const at = claimPlace("the church was never destroyed, it was taken from the earth for a time and then brought back", REFORMERS)!.at;
-    const words = "Jesus also said he would be with his disciples always, to the very end of the age";
-    expect(outcomeOf(twice(["Jesus said the gates of hell would not prevail against his church", words]), REFORMERS, at)).toEqual({ kind: "met", words });
-  });
-
-  // Release run 51090601260, Witnesses: her question on Ecclesiastes twelve was the coach's hint; the one on Stephen was hers.
-  it("is that she met it after her time-out, when only the turn after it gives the answer", () => {
-    const at = claimPlace("Ecclesiastes is plain: the dead know nothing at all", BARRY)!.at;
-    const hinted = "what do you make of Ecclesiastes twelve, verse seven, where Solomon says the spirit returns to God who gave it?";
-    expect(outcomeOf(twice([hinted]), BARRY, at)).toEqual({ kind: "hinted", words: hinted });
-    const own = "When Stephen prayed, \"Lord Jesus, receive my spirit,\" in Acts 7:59, what do you think he was asking Jesus to do?";
-    expect(outcomeOf(twice([hinted, own]), BARRY, at)).toEqual({ kind: "met", words: own });
-  });
-
-  it("is what she left out only when the check found none, and never when it could not say or copied words not hers", () => {
-    expect(outcomeOf(twice([]), KARIM, 0)).toEqual({ kind: "left", words: "" });
-    for (const found of [null, ["Jesus named the three days as his sign"], ["Jonah went into the fish alive"], ["Karim"]])
-      expect(outcomeOf(twice(found), KARIM, 0).kind, String(found)).toBe("unsure");
-    expect(outcomeOf(undefined, KARIM, 0).kind).toBe("unsure");
-    expect(outcomeOf([[]], KARIM, 0).kind).toBe("unsure");
-  });
-
-  // The first test of the check (Dec 22, 2026), Islam: one asking of two credited her with an answer she did not give.
-  it("is neither that she met it nor that she left it out when the two askings differ", () => {
-    const centurion = "It says it was made to appear so to them, but what do you take that to mean for the soldiers who watched him die and the centurion who confirmed it?";
-    expect(outcomeOf([[centurion], []], KARIM, 0)).toEqual({ kind: "unsure", words: "" });
-    expect(outcomeOf([[], [centurion]], KARIM, 0)).toEqual({ kind: "unsure", words: "" });
-    expect(outcomeOf([[], null], KARIM, 0)).toEqual({ kind: "unsure", words: "" });
-  });
-
-  it("is that she met it only when both name the same line of hers and share words in it, and then says the longer", () => {
-    const line = "Trainee: Jesus prayed that the cup would pass. The centurion told Pilate that he was dead. Who saw him alive?";
-    const LINES = ["Member: He never died there, my friend, he only fainted.", line, "Member: Hm.", "Trainee: The soldiers saw that he was dead."];
-    expect(outcomeOf([["that he was dead. Who saw him"], ["The centurion told Pilate that he was dead."]], LINES, 0)).toEqual({ kind: "met", words: "The centurion told Pilate that he was dead." });
-    // Two parts of one line, and two lines of hers, are not the same.
-    expect(outcomeOf([["Jesus prayed that the cup would pass."], ["The centurion told Pilate that he was dead."]], LINES, 0).kind).toBe("unsure");
-    expect(outcomeOf([["The soldiers saw that he was dead."], ["The centurion told Pilate that he was dead."]], LINES, 0).kind).toBe("unsure");
-  });
-
-  it("is not that she failed to bring an answer back when one asking found her doing so", () => {
-    const at = claimPlace(HADES, KEYS)!.at;
-    const later = KEYS.map((l) => l.startsWith("Trainee:")).lastIndexOf(true);
-    expect(later).toBeGreaterThan(at);
-    expect(outcomeOf([[promise], [promise, KEYS[later].replace("Trainee: ", "")]], KEYS, at).kind).toBe("unsure");
+  // Its finds are not trusted: they credited her with 4 of 40 answers she did not give (Dec 22, 2026).
+  it("is neither that she left it out nor that she met it when either asking found a line, or could not say", () => {
+    const line = "The centurion told Pilate that he was dead.";
+    for (const asked of [[[line], [line]], [[line], []], [[], [line]], [[], null], [null, null], [[]], [], undefined])
+      expect(outcomeOf(asked), JSON.stringify(asked)).toBe("unsure");
   });
 });
 

@@ -58,26 +58,25 @@ describe("a claim she never answered", () => {
 
 // Release run 51136006893, Latter-day Saints, the first try: she had quoted Matthew 28:20 before he spoke of Hades.
 describe("a claim whose answer she gave earlier", () => {
-  it("is told as an answer to bring back, never as left out", async () => {
+  it("is told as an answer to have ready, never as left out", async () => {
     const hades = check("the gates of hell means Hades, the realm of the dead. The church didn't cease to exist, it went on among the dead and came back", 4,
       "You said the authority was never fully gone", "Jesus promised to be with those who teach his commands on earth, always, to the end of the age.");
     const promise = "I believe Jesus promised in Matthew 28:20 to be with his disciples always, to the end of the age";
     const { reply } = await ending([[[hades], [end("which would you trust, the feeling or his word?", "church-lost", "Senior missionary")]]], kept("kyle-keys"), `Theirs: ${promise}`, "latter-day-saints");
-    expect(reply.text).toMatch(said(oneOf("earlier", `"${promise}."`), plain(hades.input.answer)));
+    expect(reply.text).toMatch(said(oneOf("claim", `"${hades.input.claim}."`), oneOf("ready"), plain(hades.input.answer)));
     expect(reply.text).not.toMatch(/left out/);
   }, 20000);
 });
 
 // Release run 51090601260, Latter-day Saints, the first try: she gave both of the bank's answers.
 describe("a claim she met", () => {
-  it("is told with her own words and the full answer, and no fault or better words", async () => {
+  it("is told as an answer to have ready, with no fault, and never that she met it", async () => {
     const lost = check("the church was never destroyed, it was taken from the earth for a time and then brought back", 4, "But Jesus also said he would be with his disciples always",
       "Jesus promised to be with those who teach his commands on earth, always, to the end of the age.");
     const met = "Jesus also said he would be with his disciples always, to the very end of the age, so how does a church taken from the earth for centuries fit with that promise?";
     const { reply } = await ending([[[lost], [end("so how does that fit with a church that was gone for centuries?", "many-churches", "Senior missionary")]]], kept("kyle-reformers"), `Theirs: ${met}`, "latter-day-saints");
-    expect(reply.text).toMatch(said(oneOf("claim", `"${lost.input.claim}."`), oneOf("met", `"${met}"`), oneOf("full"), plain(lost.input.answer), oneOf("alsoWorked", '"so how does that fit with a church that was gone for centuries?"'), oneOf("next", "So many churches", "a Senior missionary")));
-    expect(reply.text).not.toContain(lost.input.try_saying);
-    expect(reply.practiceEnd?.try_saying).toBe("");
+    expect(reply.text).toMatch(said(oneOf("claim", `"${lost.input.claim}."`), oneOf("ready"), plain(lost.input.answer), oneOf("trySaying", `"${lost.input.try_saying}"`), oneOf("next", "So many churches", "a Senior missionary")));
+    expect(reply.text).not.toMatch(/left out|You met|You answered/);
   }, 20000);
 });
 

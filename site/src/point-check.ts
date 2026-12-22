@@ -43,8 +43,7 @@ export function conversationLines(history: ChatMessage[]): string[] {
 // 50897769001). Thinking counts toward max_tokens, so it has room for that and the short answer.
 //
 // It reads the whole conversation, since she may have given the answer before he made his claim (release run
-// 51136006893, Latter-day Saints: she quoted Matthew 28:20 early on), and code tells before from after by where the
-// copied line stands (src/ending-parts.mjs, outcomeOf). A doubt counts for her: telling her that she left out
+// 51136006893, Latter-day Saints: she quoted Matthew 28:20 early on), and then she did not leave it out. A doubt counts for her: telling her that she left out
 // something she said is the worst fault this coaching can have.
 export function answerCheckRequest(answer: string, lines: string[]) {
   return {

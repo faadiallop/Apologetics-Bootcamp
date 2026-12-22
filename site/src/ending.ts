@@ -14,9 +14,7 @@ export type Ended = { claim: Claim | null; outcome: Outcome | null; end: EndInpu
 export type EndingParts = {
   claim: string;
   /** What she is told of the claim; null when the ending names none. */
-  told: Outcome["kind"] | null;
-  /** Her line that gives the answer, when the check found one. */
-  hers: string;
+  told: Outcome | null;
   /** Her words that came next after his claim. */
   nextWords: string;
   answer: string;
@@ -43,15 +41,10 @@ const spokenKind = (member: string) => member.replace(/\s*\([^)]*\)/g, "").trim(
  *  picks one of each by the ending's own parts, so the same ending is always said the same way. */
 export const WORDINGS = {
   worked: [(q: string) => `One thing you said that worked well was, ${q}`, (q: string) => `Something that worked well was when you said, ${q}`, (q: string) => `A line of yours that worked well was, ${q}`],
-  alsoWorked: [(q: string) => `Something else that worked well was, ${q}`, (q: string) => `Another line of yours that worked well was, ${q}`],
   toWorkOn: [(q: string) => `Here's the one thing to work on. He said, ${q}`, (q: string) => `There's one thing to work on. He said, ${q}`],
   claim: [(q: string) => `One claim he made was, ${q}`, (q: string) => `He made this claim. He said, ${q}`],
   nextWords: [(q: string) => `Your next words were, ${q}`, (q: string) => `What you said next was, ${q}`],
   left: [() => "Here's what you left out.", () => "This is what you left out."],
-  earlier: [(q: string) => `You already had an answer to that. Earlier, you said, ${q} That was the moment to bring it back.`, (q: string) => `You had an answer to that already. Before then, you said, ${q} That was the time to bring it back.`],
-  met: [(q: string) => `You met it when you said, ${q}`, (q: string) => `You answered that when you said, ${q}`],
-  hinted: [(q: string) => `After your time-out, you met it when you said, ${q}`, (q: string) => `After your time-out, you answered that when you said, ${q}`],
-  full: [() => "Here's the full answer, so you have it.", () => "Here's the whole answer, to keep ready."],
   ready: [() => "Here's one answer to have ready.", () => "This is a good answer to have ready."],
   trySaying: [(q: string) => `Next time, you could try saying, ${q}`, (q: string) => `Next time, try something like, ${q}`],
   // His goodbye, said by the website in his voice, in place of one the coach wrote (the owner, Dec 22, 2026): lines that
@@ -79,11 +72,8 @@ const flat = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 /** Whether one line quoted from her holds the other, so that it is said once. */
 const sameLine = (a: string, b: string) => !!flat(a) && !!flat(b) && (flat(a).includes(flat(b)) || flat(b).includes(flat(a)));
 
-/** Whether better words to try are said: not when she met his claim, since then nothing is found to fix. */
-export const saysTry = (told: EndingParts["told"]) => told === "left" || told === "earlier" || told === "unsure";
-
 /** The coaching, in the coach's voice, as plain spoken sentences in one line: a line of hers that worked, one claim of
- *  his with what she left out, or that she met it, and the next practice (the owner approved its shape and the
+ *  his with what she left out, or its answer to have ready, and the next practice (the owner approved its shape and the
  *  cases, Dec 22, 2026: "Build both"). */
 export function coaching(parts: EndingParts, pick: Pick = pickBy(parts)): string {
   const say = <F extends Frame>(frame: F, ...args: string[]) => {
@@ -92,22 +82,14 @@ export function coaching(parts: EndingParts, pick: Pick = pickBy(parts)): string
   };
   const out = ["Coach here."];
   const told = parts.claim ? parts.told : null;
-  const met = told === "met" || told === "hinted";
-  // A line of hers is said once: her answer to him, or the line that worked, or her next words.
-  const worked = parts.worked && !sameLine(parts.worked, parts.hers) ? parts.worked : "";
-  if (worked && !met) out.push(say("worked", quoted(worked)));
-  if (told) out.push(say(met || told === "unsure" ? "claim" : "toWorkOn", quoted(parts.claim)));
-  // She hears the answer in full even when she met his claim, so that a check that was wrong about her leaves her with
-  // it all the same (the owner, Dec 22, 2026).
-  if (met) out.push(say(told, quoted(parts.hers)), say("full"), sentence(parts.answer));
-  if (told === "earlier") out.push(say("earlier", quoted(parts.hers)), sentence(parts.answer));
+  if (parts.worked) out.push(say("worked", quoted(parts.worked)));
+  if (told) out.push(say(told === "left" ? "toWorkOn" : "claim", quoted(parts.claim)));
   if (told === "left") {
-    if (parts.nextWords && !sameLine(parts.nextWords, worked)) out.push(say("nextWords", quoted(parts.nextWords)));
+    if (parts.nextWords && !sameLine(parts.nextWords, parts.worked)) out.push(say("nextWords", quoted(parts.nextWords)));
     out.push(say("left"), sentence(parts.answer));
   }
   if (told === "unsure") out.push(say("ready"), sentence(parts.answer));
-  if (worked && met) out.push(say("alsoWorked", quoted(worked)));
-  if (saysTry(told) && parts.trySaying) out.push(say("trySaying", quoted(parts.trySaying)));
+  if (told && parts.trySaying) out.push(say("trySaying", quoted(parts.trySaying)));
   if (parts.next) {
     const kind = spokenKind(parts.next.member);
     out.push(say("next", parts.next.topic, `${/^[aeiou]/i.test(kind) ? "an" : "a"} ${kind}`));
@@ -122,8 +104,7 @@ export function endingToSay(group: GroupId, ended: Ended): string {
   const next = nextPractice(group, String(ended.end.next_topic ?? ""), String(ended.end.next_member ?? ""));
   const parts = {
     claim: text(ended.claim?.quote),
-    told: ended.claim ? ended.outcome?.kind ?? "unsure" : null,
-    hers: text(ended.outcome?.words),
+    told: ended.claim ? ended.outcome ?? "unsure" : null,
     nextWords: text(ended.claim?.next),
     answer: text(ended.claim?.answer),
     trySaying: text(ended.claim?.trySaying),
@@ -135,7 +116,7 @@ export function endingToSay(group: GroupId, ended: Ended): string {
 }
 
 /** The better words the ending said, for the page to show; "" when it said none. */
-export const triedWords = (ended: Ended) => (ended.claim && saysTry(ended.outcome?.kind ?? "unsure") ? text(ended.claim.trySaying) : "");
+export const triedWords = (ended: Ended) => (ended.claim ? text(ended.claim.trySaying) : "");
 
 /** The coach's words in a practice turn, passed on as they stream while they are the member's (inside his marks),
  *  and held from the coach's first words outside them, with the space before them, until the call ends, since only

@@ -31,7 +31,7 @@ export function stepLine(step, began) {
         + (step.refused === true ? ", and the site refused it as too early" : step.refused === false ? ", and the site took it" : "")
         + (step.last ? "; the site ends his turn after this message" : "");
     case "check":
-      return `${at} the answer check on the claim gave ${step.answer}${step.reply ? `: "${String(step.reply).slice(0, 120)}"` : ""}`;
+      return `${at} the answer check on the claim gave ${step.answer}${step.reply ? `: "${String(step.reply).slice(0, 600)}"` : ""}`;
     case "reply":
       return `${at} the tool ${step.name} answered: ${quote(step.text)}`;
     case "end":

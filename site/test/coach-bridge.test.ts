@@ -288,7 +288,7 @@ describe("the local coach bridge (local/coach-bridge.mjs)", () => {
           result(`claude-session-${why}`),
         ], practice);
         expect(call.answered).toEqual([why, "Taken.", "Ended."]);
-        expect(lines.find((l) => l.done)!.done.ended).toEqual({ claim: CLAIM, outcome: { kind: "met", words: "Did he preach another message than the ones who had?" }, end: END });
+        expect(lines.find((l) => l.done)!.done.ended).toEqual({ claim: CLAIM, outcome: "unsure", end: END });
       }
     } finally {
       unlinkSync(checkAnswer);
@@ -308,7 +308,7 @@ describe("the local coach bridge (local/coach-bridge.mjs)", () => {
         result("claude-session-taken"),
       ], practice);
       expect(lines.map((l) => l.text).filter(Boolean).join("")).not.toContain("AFTER THE END");
-      expect(lines.find((l) => l.done)!.done.ended).toEqual({ claim: CLAIM, outcome: { kind: "left", words: "" }, end: END });
+      expect(lines.find((l) => l.done)!.done.ended).toEqual({ claim: CLAIM, outcome: "left", end: END });
       expect(call).toBeNull();
     } finally {
       unlinkSync(checkAnswer);
@@ -326,7 +326,7 @@ describe("the local coach bridge (local/coach-bridge.mjs)", () => {
     ], practice);
     expect(call.answered).toEqual(["Not yet.", "Taken.", "Ended."]);
     // The check failed here, so nothing is known of what she left out.
-    expect(lines.find((l) => l.done)!.done.ended.outcome).toEqual({ kind: "unsure", words: "" });
+    expect(lines.find((l) => l.done)!.done.ended.outcome).toBe("unsure");
   }, 20000);
 
   it("sends a line that worked back once when it is not hers word for word, then takes her sentence nearest to it", async () => {

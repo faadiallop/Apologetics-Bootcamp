@@ -228,8 +228,10 @@ createServer(async (req, res) => {
       const verdict = judgeEnd(found.state, args, found.lines);
       if (verdict === "taken") {
         const claim = found.state.claim || null;
-        const outcome = claim && outcomeOf(await found.found, found.lines, claim.at);
-        trace(run, "check", { answer: outcome?.kind ?? "no claim", ...(outcome?.words ? { reply: outcome.words } : {}) });
+        const outcome = claim && outcomeOf(await found.found);
+        // What each asking found, for whoever reads the round: the site says nothing of it (outcomeOf).
+        const said = (await found.found).map((f) => (f ? f.join(" / ") || "none" : "no answer")).join(" | ");
+        trace(run, "check", { answer: outcome ?? "no claim", ...(said ? { reply: said } : {}) });
         found.finish?.({ claim, outcome, end: found.state.end });
       }
       text = verdict === "taken" ? found.checked.ended : verdict === "early" ? found.checked.early : verdict === "not his" ? found.checked.notHisToSay : found.checked.notHers;

@@ -9,7 +9,6 @@ import type { Ended } from "../src/ending";
 const parts: EndingParts = {
   claim: "Jonah went into the fish alive and came out alive, so Jesus must have been alive in the tomb too.",
   told: "left",
-  hers: "",
   nextWords: "The soldier pierced Jesus' side and John says blood and water came out",
   answer: "The sign Jesus named was the three days and three nights, and he also said he would be killed, and after three days rise again.",
   trySaying: "Karim, if we take Jesus' word on Jonah, do we take it when he says he'll be killed?",
@@ -35,26 +34,11 @@ describe("the coaching the website says", () => {
     );
   });
 
-  it("says that she had the answer earlier, with her own words, and never that she left it out", () => {
-    const said = coaching({ ...parts, told: "earlier", hers: HERS }, first);
-    expect(said).toContain("in the tomb too.\" You already had an answer to that. Earlier, you said, \"Jesus also said he would be 'with his disciples' always.\" That was the moment to bring it back. The sign Jesus named");
-    expect(said).toContain("Next time, you could try saying");
-    expect(said).not.toMatch(/left out|Your next words/);
-  });
-
-  it.each(["met", "hinted"] as const)("gives the answer in full and finds no fault when she met it (%s): no better words", (told) => {
-    const said = coaching({ ...parts, told, hers: HERS }, first);
-    expect(said).toMatch(/^Coach here\. One claim he made was, "Jonah/);
-    expect(said).toContain(`${told === "hinted" ? "After your time-out, you met it" : "You met it"} when you said, "Jesus also said he would be 'with his disciples' always." Here's the full answer, so you have it. ${parts.answer} Something else that worked well was, "You said you trust`);
-    expect(said).not.toMatch(/left out|to work on|Next time|to fix/);
-    expect(said).toMatch(/with a Street apologist\.$/);
-  });
-
-  it("says nothing of what she left out when the check could not say", () => {
+  it("gives her the answer to have ready, and says neither that she left it out nor that she met it, when it is unsure", () => {
     const said = coaching({ ...parts, told: "unsure" }, first);
     expect(said).toContain("One claim he made was, \"Jonah went into the fish alive and came out alive, so Jesus must have been alive in the tomb too.\" Here's one answer to have ready. The sign Jesus named");
     expect(said).toContain("Next time, you could try saying");
-    expect(said).not.toMatch(/left out|to work on|You met|already had|Your next words/);
+    expect(said).not.toMatch(/left out|to work on|You met|answered|already had|Your next words/);
   });
 
   it("with no claim, says only the line that worked and the next practice, and only the practice when she had no such line", () => {
@@ -63,9 +47,8 @@ describe("the coaching the website says", () => {
     expect(coaching({ ...parts, claim: "", told: null, worked: "" }, first)).toMatch(/^Coach here\. For your next practice/);
   });
 
-  it("says a line of hers once when it is both the line that worked and her answer or her next words", () => {
-    for (const got of [coaching({ ...parts, told: "met", hers: HERS, worked: HERS }), coaching({ ...parts, told: "earlier", hers: HERS, worked: HERS }), coaching({ ...parts, nextWords: HERS, worked: HERS })])
-      expect(got.match(/with his disciples/g)).toHaveLength(1);
+  it("says a line of hers once when it is both the line that worked and her next words", () => {
+    expect(coaching({ ...parts, nextWords: HERS, worked: HERS }).match(/with his disciples/g)).toHaveLength(1);
   });
 
   // Every ending shared the same frames, so each sounded like the last read from a form (Dec 22).
@@ -93,13 +76,13 @@ describe("the coaching the website says", () => {
 describe("the whole ending", () => {
   const ended: Ended = {
     claim: { at: 0, quote: "Joseph Smith's whole story kind of depends on it being gone", row: 14, next: "What is it about that one that bugs you most?", answer: "Then it can be tested by what Jesus said.", trySaying: "May we test it by what Jesus said?" },
-    outcome: { kind: "left", words: "" },
+    outcome: "left",
     end: { reply_to_them: "Yes, I'll read Matthew sixteen\nagain", worked: "What do you think Jesus meant by his promise?", next_topic: "church-lost", next_member: "Fading member" },
   };
 
   it("gives the page the better words only when the ending says them", () => {
     expect(triedWords(ended)).toBe("May we test it by what Jesus said?");
-    expect(triedWords({ ...ended, outcome: { kind: "met", words: "x y z" } })).toBe("");
+    expect(triedWords({ ...ended, outcome: "unsure" })).toBe("May we test it by what Jesus said?");
     expect(triedWords({ ...ended, claim: null, outcome: null })).toBe("");
   });
 

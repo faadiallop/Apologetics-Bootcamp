@@ -369,7 +369,7 @@ export function coachWith(record: Record, tools: Set<string>, group: GroupId | u
             const verdict = judgeEnd(ending, block.input as object, lines);
             if (verdict === "taken" && ending.end) {
               const claim = ending.claim || null;
-              ended = { claim, outcome: claim && outcomeOf(await found, lines, claim.at), end: ending.end };
+              ended = { claim, outcome: claim && outcomeOf(await found), end: ending.end };
             }
             content = verdict === "taken" ? CHECKED.ended : verdict === "early" ? CHECKED.early : verdict === "not his" ? CHECKED.notHisToSay : CHECKED.notHers;
           } else if ((SAVE_TOOLS as string[]).includes(block.name)) {

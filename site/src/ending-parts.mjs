@@ -22,7 +22,6 @@ export const LINES_SLOT = "{{the conversation}}";
 
 /** The fewest words in a row that place his claim in a line of his; the fewest that place a line of hers. */
 const RUN = 6;
-const FEWEST = 3;
 /** The fewest of her turns after his claim for her to be told of it. */
 export const TURNS_AFTER = 2;
 
@@ -69,18 +68,17 @@ export function claimPlace(claim, lines) {
 /** Whether a line of hers only calls time out. */
 export const isTimeOut = (text) => /^\W*time[\s-]?out\b/i.test(String(text ?? ""));
 
-/** Her turns, in order, each { at, hinted, lines: [{ at, text }] }: her lines with none of his between them, and
- *  time-outs left out. A turn is hinted when it is her first after a time-out, so it may use the coach's hint. */
+/** Her turns, in order, each { at, lines: [{ at, text }] }: her lines with none of his between them, and time-outs left
+ *  out. */
 export function herTurns(lines) {
   const turns = [];
-  let turn = null, hinted = false;
+  let turn = null;
   (lines ?? []).forEach((line, at) => {
     const m = String(line).match(/^(Trainee|Member):\s*([\s\S]*)$/);
     if (!m) return;
     if (m[1] === "Member") { turn = null; return; }
-    if (isTimeOut(m[2])) { turn = null; hinted = true; return; }
-    if (!turn) turns.push((turn = { at, hinted, lines: [] }));
-    hinted = false;
+    if (isTimeOut(m[2])) { turn = null; return; }
+    if (!turn) turns.push((turn = { at, lines: [] }));
     turn.lines.push({ at, text: m[2] });
   });
   return turns;
@@ -106,42 +104,16 @@ export function readFound(text) {
   return /(?:^|\n)[\s*_"'“]*(?:Theirs[\s*_]*:[\s*_]*)?none\b/i.test(all) ? [] : null;
 }
 
-/** Her words that a check copied, each with where it stands: the turn, the line, and its first and last word there.
- *  Words that are in no line of hers are left out. */
-function placesOf(found, lines) {
-  const places = [];
-  for (const copied of found) {
-    const w = words(copied);
-    if (w.length < FEWEST) continue;
-    for (const turn of herTurns(lines)) for (const line of turn.lines) {
-      const from = find(spans(line.text), w);
-      if (from >= 0) places.push({ turn, at: line.at, from, to: from + w.length - 1, words: copied });
-    }
-  }
-  return places;
-}
-
-/** What she is told of his claim at line `at`, from the check asked twice (asked: what each asking found). The first
- *  test of the check (Dec 22, 2026) credited her with 4 of 20 answers she did not give in one round and 2 in the next,
- *  mostly in one asking of the two, while every answer she gave was found in both. So something is said of her only
- *  where both askings agree. That catches a check that wavers, not one that is steadily wrong: asking the same model
- *  again is no second witness, which is why she hears the answer whatever she is told.
- *  "met" (both found it in the same line of hers, after his claim), "hinted" (the same, but only in her turn after a
- *  time-out), "earlier" (the same line in both, before his claim, and neither found one after it), "left" (both found
- *  none), else "unsure". Two finds are the same line when they stand in one line of hers and share words there; words:
- *  the longer of the two. */
-export function outcomeOf(asked, lines, at) {
-  const unsure = { kind: "unsure", words: "" };
-  if (!Array.isArray(asked) || asked.length < 2 || !asked.every(Array.isArray)) return unsure;
-  if (asked.every((found) => !found.length)) return { kind: "left", words: "" };
-  const [one, other] = asked.map((found) => placesOf(found, lines));
-  const same = one.flatMap((a) => other.filter((b) => a.at === b.at && a.from <= b.to && b.from <= a.to).map((b) => (b.to - b.from > a.to - a.from ? b : a)));
-  const after = same.filter((h) => h.turn.at > at);
-  const own = after.find((h) => !h.turn.hinted);
-  if (own) return { kind: "met", words: own.words };
-  if (after.length) return { kind: "hinted", words: after[0].words };
-  if (!same.length || [...one, ...other].some((h) => h.turn.at > at)) return unsure;
-  return { kind: "earlier", words: same.at(-1).words };
+/** What she is told of his claim, from the check asked twice (asked: what each asking found): "left", that she left the
+ *  answer out, only when both askings found no line of hers that gives it; else "unsure", when nothing is said of her
+ *  and she hears the answer to have ready.
+ *  The check is never used to say that she met his claim. In its two tests (Dec 22, 2026, 40 questions each,
+ *  rounds/point-check-cases.json) it never said "none" of an answer she gave (0 of 40 answers, 80 askings), but it
+ *  credited her with 4 of the 40 she did not give, even with both askings in agreement: it is told to count a doubt for
+ *  her, so its "none" can be trusted and its finds cannot. The owner dropped "you met it" for that (Dec 22, 2026). */
+export function outcomeOf(asked) {
+  const none = Array.isArray(asked) && asked.length >= 2 && asked.every((found) => Array.isArray(found) && !found.length);
+  return none ? "left" : "unsure";
 }
 
 const plain = (s) => String(s ?? "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();

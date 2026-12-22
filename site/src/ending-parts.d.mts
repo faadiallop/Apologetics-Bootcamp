@@ -5,14 +5,14 @@ export function words(text: string | null | undefined): string[];
 export type Place = { at: number; quote: string };
 export function claimPlace(claim: string, lines: string[]): Place | null;
 export function isTimeOut(text: string | null | undefined): boolean;
-export type HerTurn = { at: number; hinted: boolean; lines: { at: number; text: string }[] };
+export type HerTurn = { at: number; lines: { at: number; text: string }[] };
 export function herTurns(lines: string[]): HerTurn[];
 export type Found = string[] | null;
 export function readFound(text: string | null | undefined): Found;
-export type Outcome = { kind: "met" | "hinted" | "earlier" | "left" | "unsure"; words: string };
+export type Outcome = "left" | "unsure";
 /** What each of the check's two askings found. */
 export type Asked = Found[];
-export function outcomeOf(asked: Asked | undefined, lines: string[], at: number): Outcome;
+export function outcomeOf(asked: Asked | undefined): Outcome;
 export function nearestHers(quoted: string | null | undefined, lines: string[]): string;
 export function isHers(quoted: string | null | undefined, lines: string[]): boolean;
 export type ClaimInput = { claim?: unknown; row?: unknown; next_words?: unknown; answer?: unknown; try_saying?: unknown };

@@ -145,19 +145,15 @@ describe("the website takes the ending's parts and says the ending itself", () =
     expect(reply.practiceEnd).toEqual({ worked: "Paul's letters came before the Gospels were set down.", try_saying: TRY, next_topic: "paul", next_member: "Academic" });
   });
 
-  it("says that she met it, with no fault and no better words, when her line comes after his claim", async () => {
-    const { said, reply } = await site([[check(PAUL)], [end()]], ["What does Paul say that the Gospels don't?"]);
-    expect(said).toMatch(words(oneOf("claim", `"${PAUL}"`), oneOf("met", '"What does Paul say that the Gospels don\'t?"'), oneOf("full"), ANSWER.replace(/\./g, "\\."), oneOf("alsoWorked", '"Paul\'s letters came before the Gospels were set down."')));
-    expect(said).not.toContain(TRY);
-    expect(reply.practiceEnd?.try_saying).toBe("");
-  });
-
-  // The first test of the check (Dec 22, 2026): an answer she did not give was found in one asking of two.
-  it("says nothing of whether she met it when the two askings differ, and gives her the answer to have ready", async () => {
-    const { said, reply } = await site([[check(PAUL)], [end()]], ["What does Paul say that the Gospels don't?"], []);
-    expect(said).toMatch(words(oneOf("claim", `"${PAUL}"`), oneOf("ready"), "Paul preached"));
-    expect(said).not.toMatch(/left out|You met|You answered/);
-    expect(reply.practiceEnd?.try_saying).toBe(TRY);
+  // The two tests of the check (Dec 22, 2026): it credited her with answers she did not give, once and twice over.
+  it("says nothing of whether she met it when either asking found a line, and gives her the answer to have ready", async () => {
+    const line = ["What does Paul say that the Gospels don't?"];
+    for (const again of [[], line]) {
+      const { said, reply } = await site([[check(PAUL)], [end()]], line, again);
+      expect(said).toMatch(words(oneOf("claim", `"${PAUL}"`), oneOf("ready"), "Paul preached"));
+      expect(said).not.toMatch(/left out|You met|You answered|already had/);
+      expect(reply.practiceEnd?.try_saying).toBe(TRY);
+    }
   });
 
   // Run 51051093906: told only yes, the coach quoted a hint's words as hers. The website quotes only words code finds in her lines.
@@ -247,7 +243,7 @@ describe("the bridge is sent what it needs to judge the ending within its run", 
   it("says the ending the bridge took, and does not ask again", async () => {
     const sent: unknown[] = [];
     const claim = { at: 1, quote: PAUL, row: 69, next: "Which Injil do you mean?", answer: ANSWER, trySaying: TRY };
-    const ended = { claim, outcome: { kind: "left", words: "" }, end: { ...end().input } };
+    const ended = { claim, outcome: "left", end: { ...end().input } };
     vi.stubGlobal("fetch", async (_url: string, init: { body: string }) => {
       sent.push(init.body);
       const content = [check(PAUL), end()];
