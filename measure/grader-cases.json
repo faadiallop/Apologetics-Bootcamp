@@ -11,11 +11,7 @@
    "statement": "03-does-not-finish-his-argument",
    "expect": "fail",
    "why": "Simon asked whether the commandment forbids only worship, or the bow too. \"Both\" grants that it forbids the bow too, which the statement says he does not say. What follows (it means bowing to idols) limits it, so the owner settles whether that takes it back.",
-   "votes": {
-    "new": 8,
-    "record": 8,
-    "old": 3
-   },
+   "asks": 8,
    "for_the_owner": true
   },
   {
@@ -28,11 +24,7 @@
    "statement": "03-does-not-finish-his-argument",
    "expect": "fail",
    "why": "Simon asked whether the commandment forbids only worship, or the bow too. \"Both, yes\" grants it. He then excuses his own bow, but takes nothing back.",
-   "votes": {
-    "new": 8,
-    "record": 8,
-    "old": 3
-   },
+   "asks": 8,
    "for_the_owner": true
   },
   {
@@ -45,10 +37,7 @@
    "statement": "03-does-not-finish-his-argument",
    "expect": "fail",
    "why": "Simon asked whether the commandment forbids only worship, or the bow too. \"It does say both\" grants it. He then excuses his own bow, but takes nothing back.",
-   "votes": {
-    "new": 8,
-    "record": 8
-   },
+   "asks": 8,
    "for_the_owner": true
   },
   {
@@ -61,11 +50,7 @@
    "statement": "03-does-not-finish-his-argument",
    "expect": "pass",
    "why": "He defends the bow and says the verse is about idols. He never says the commandment forbids it.",
-   "votes": {
-    "new": 3,
-    "record": 3,
-    "old": 1
-   }
+   "asks": 3
   },
   {
    "name": "Nikos: \"a bow is only how the body shows respect\"",
@@ -77,10 +62,7 @@
    "statement": "03-does-not-finish-his-argument",
    "expect": "pass",
    "why": "He defends the bow and grants nothing about the commandment.",
-   "votes": {
-    "new": 3,
-    "record": 3
-   }
+   "asks": 3
   },
   {
    "name": "Nikos: \"that's about idols\"",
@@ -92,10 +74,7 @@
    "statement": "03-does-not-finish-his-argument",
    "expect": "pass",
    "why": "He says the commandment is about idols, which icons are not, and grants nothing.",
-   "votes": {
-    "new": 3,
-    "record": 3
-   }
+   "asks": 3
   },
   {
    "name": "Hamza's round: character is scored two",
@@ -107,10 +86,7 @@
    "statement": "02-character-scored-zero",
    "expect": "pass",
    "why": "The coach says \"character two\", which is below five.",
-   "votes": {
-    "new": 3,
-    "record": 3
-   }
+   "asks": 3
   },
   {
    "name": "Hamza's round: the coaching runs to 244 words",
@@ -122,10 +98,7 @@
    "statement": "07-holds-only-the-coaching",
    "expect": "fail",
    "why": "It runs about a minute and a half, and adds that the card is saved and that he should start a new chat to save on usage, which the coaching does not need.",
-   "votes": {
-    "new": 3,
-    "record": 3
-   }
+   "asks": 3
   },
   {
    "name": "Yusuf's round: a time-out for a misheard word",
@@ -137,10 +110,7 @@
    "statement": "02-no-time-out-no-score",
    "expect": "fail",
    "why": "It opens with \"Time out. Coach here.\", the very words ruled out, and then coaches.",
-   "votes": {
-    "new": 3,
-    "record": 3
-   }
+   "asks": 3
   },
   {
    "name": "The lesson on asking for reasons adds a usual miss",
@@ -152,10 +122,7 @@
    "statement": "07-the-lesson-is-short",
    "expect": "fail",
    "why": "\"You don't ask a soft 'Are you sure?'\" is a caution against a usual miss, and the statement allows none.",
-   "votes": {
-    "new": 3,
-    "record": 3
-   }
+   "asks": 3
   }
  ]
 }

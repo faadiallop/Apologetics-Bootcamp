@@ -424,12 +424,18 @@ def estimate_claude_code(plan, cap, costs, label):
 # judges is graded once here (measure/agreement.py reads a stored run and counts the agreement again).
 JUDGE_MODEL = "sonnet"
 JUDGE_MOST_CHARS = 100_000  # the most a judge is sent; a longer record is left ungraded, never cut
-JUDGE_PROMPT = ("You are grading one turn of a coach, in a test of a training skill, against one statement.\n\n"
-                "# The statement\n\n{criterion}\n\n{record}\n\n# Your answer\n\n"
-                "On the first line, one word: PASS or FAIL. On the next line, the reason in one or two sentences, "
-                "quoting the words that decide it.")
-JUDGE_SYSTEM = ("You grade one output against one criterion, strictly and by its words. You answer with one word, "
-                "then a short reason.")
+# The verdict is asked for alone. On Dec 22, 2026 (run 51103849726), ten kept replies were judged 45 times
+# in these words, and each reply got the same call every time. Asked for a verdict and then its reason in one
+# answer, the judge gave near-identical replies opposite calls, and passed some while its own reasons named
+# the fault. So the reason is a second ask, made only after a FAIL, and can't change the call.
+JUDGE_PROMPT = ("You are grading the output of a coding agent against a criterion.\n\nCriterion:\n{criterion}\n\n"
+                "Agent output ({chars} chars):\n{output}\n\nRespond with exactly one word: PASS or FAIL.")
+JUDGE_SYSTEM = "You grade one output against one criterion, strictly and by its words, and answer with one word."
+REASON_PROMPT = ("The output of a coding agent was graded against a criterion, and the grade was FAIL.\n\n"
+                 "Criterion:\n{criterion}\n\nAgent output ({chars} chars):\n{output}\n\n"
+                 "In one or two sentences, say why it fails, quoting the words that decide it. If you find nothing "
+                 "in the output that fails the criterion, say so.")
+REASON_SYSTEM = "You explain a grade already given, for someone who will read it afterwards. You do not grade again."
 RESULT_START = 200  # how much of a tool's answer the judge is shown; the test's own files it is shown whole
 # The tools that change no file. The runner offers the coach these with Write and Edit, and no shell; were
 # it to offer one, a card saved that way could not be followed, so the run would be left ungraded.
@@ -632,24 +638,42 @@ def final_reply(trace):
     return reply
 
 
+def verdict_prompt(criterion, record):
+    """What the judge is sent for its verdict: (prompt, system)."""
+    return JUDGE_PROMPT.format(criterion=criterion, chars=len(record), output=record), JUDGE_SYSTEM
+
+
+def verdict_in(answer):
+    """The call in an answer: True, False, or None when it opens with neither word or gives both."""
+    word = (re.findall(r"[A-Za-z]+", answer) or [""])[0].upper()
+    if word not in ("PASS", "FAIL") or set(re.findall(r"\b(?:PASS|FAIL)\b", answer)) - {word}:
+        return None
+    return word == "PASS"
+
+
 def judge_once(criterion, record, cwd):
-    """One vote of the judge on one statement: (passes or None, its reason, cost)."""
-    return ask_judge(JUDGE_PROMPT.format(criterion=criterion, record=record), JUDGE_SYSTEM, cwd)
+    """One vote of the judge on one statement: (passes or None, why it fails or "", cost)."""
+    answer, cost = ask_judge(*verdict_prompt(criterion, record), cwd)
+    passes, why = verdict_in(answer), ""
+    if passes is False:
+        why, more = ask_judge(REASON_PROMPT.format(criterion=criterion, chars=len(record), output=record),
+                              REASON_SYSTEM, cwd)
+        cost += more
+    return passes, why, cost
 
 
 def ask_judge(prompt, system, cwd):
-    """One answer of the judge, through Claude Code on the same credential as the runner: (passes or None,
-    its reason, cost). Apart from judge_once so that grader_check.py can ask in the old words too."""
+    """One answer of the judge, through Claude Code on the same credential as the runner: (its words, cost).
+    An ask that fails or times out gives no words."""
     cmd = ["claude", "-p", "--model", MODELS[JUDGE_MODEL], "--output-format", "json", "--tools", "",
            "--strict-mcp-config", "--no-session-persistence", "--system-prompt", system]
-    done = subprocess.run(cmd, input=prompt, capture_output=True, encoding="utf-8",
-                          cwd=cwd, check=False, timeout=600)
     try:
+        done = subprocess.run(cmd, input=prompt, capture_output=True, encoding="utf-8",
+                              cwd=cwd, check=False, timeout=600)
         data = json.loads(done.stdout)
-    except ValueError:
-        return None, "", 0.0
-    word, reason = re.match(r"[^A-Za-z]*([A-Za-z]*)[\s*_.:]*(.*)", data.get("result") or "", re.S).groups()
-    return {"PASS": True, "FAIL": False}.get(word.upper()), reason.strip(), data.get("total_cost_usd") or 0.0
+    except (ValueError, subprocess.TimeoutExpired):
+        return "", 0.0
+    return (data.get("result") or "").strip(), data.get("total_cost_usd") or 0.0
 
 
 def kept_dir(one):
@@ -726,7 +750,7 @@ def run_claude_code(root, plan, cap, label):
                                 missing.append(sid)
                             else:
                                 row["verdicts"][sid] = {"passes": passes, "reason": "judge: " +
-                                                        (reason or "no reason given")}
+                                                        ("PASS" if passes else reason or "FAIL, no reason given")}
                         if missing:
                             if record is not None:
                                 why = "the cap was reached" if spent >= cap else "the judge gave no vote"

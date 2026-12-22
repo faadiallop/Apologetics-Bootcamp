@@ -116,6 +116,8 @@ class GradedOnce(unittest.TestCase):
                     return None
                 self.assertEqual(cmd[:2], ["claude", "-p"])
                 self.assertEqual(cmd[cmd.index("--model") + 1], run_tests.MODELS["sonnet"])
+                if run_tests.REASON_SYSTEM in cmd:  # asked after a fail, and no vote
+                    return mock.Mock(stdout=json.dumps({"result": "Why.", "total_cost_usd": 0.0}))
                 calls["judge"].append(kw["input"])
                 answer = answers[(len(calls["judge"]) - 1) % len(answers)]
                 return mock.Mock(stdout=json.dumps({"result": answer, "total_cost_usd": 0.05}))
