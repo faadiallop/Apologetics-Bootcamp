@@ -75,7 +75,7 @@ on:
         type: string
         default: "1"
       replay_cap:
-        description: "With replay: most it may cost, in US dollars"
+        description: "With replay: most it may cost, in US dollars (0: only show the conversations named, as kept, for nothing)"
         type: string
         default: "5"
   workflow_call:

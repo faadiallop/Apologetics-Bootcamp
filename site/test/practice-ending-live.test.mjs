@@ -71,6 +71,13 @@ const short = (text, n = 160) => String(text ?? "").replace(/\s+/g, " ").trim().
 describe.skipIf(!RUNS || !SIGNED_IN)("the practice ending, replayed on kept conversations", () => {
   it("replays each ending and grades it on the rounds' statements", async () => {
     const cases = chosen(kept(RUNS), PER_GROUP, ONLY, TIMES);
+    // A cap of nothing shows the named conversations as they were kept, to read, and replays none: it costs nothing.
+    if (CAP_USD === 0) {
+      for (const c of cases) process.stdout.write([`### ${c.report.group} (run ${c.run}, ${c.file}): the conversation as kept`, "",
+        ...c.report.transcript.map((l, j) => `${j + 1}. ${l.speaker.toUpperCase()}: ${l.text}`), "", ""].join("\n"));
+      expect(cases.length).toBeGreaterThan(0);
+      return;
+    }
     const round = parseRound(readFileSync(join(SITE, "rounds", "practice-sample.md"), "utf8"));
     const members = membersOf(readFileSync(join(SITE, "public", "index.html"), "utf8"));
     const cli = claudeCommand();
