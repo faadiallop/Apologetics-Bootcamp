@@ -1,7 +1,8 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { CHECKED, coachWords, earlyEnds, makeBridgeModels, newEndState } from "../src/anthropic";
 import { POINT_CHECK_MODEL, POINT_SLOT, conversationLines, makePointCheck, pointCheckRequest, readAnswer } from "../src/point-check";
-import { checkPoint } from "../local/point-check.mjs";
+import { checkPoint, checkPointAnswer } from "../local/point-check.mjs";
+import { REPLY_SLOT } from "../src/point-reply.mjs";
 
 // Practice rounds of Dec 21, 2026 (run 50874875467): in four of six failed tries the coaching called a point unanswered
 // that the trainee had answered. The coach now chooses the member's strongest point and calls check_point; a small
@@ -21,7 +22,7 @@ describe("the point check is one small request", () => {
   const req = pointCheckRequest("No bearer of burdens bears another's burden.", conversationLines(history));
 
   // Run 50897769001: low effort with thinking, on the conversation, got the most right of the settings tried.
-  it("goes to Haiku at low effort, with room for its thinking and a one-word answer", () => {
+  it("goes to Haiku at low effort, with room for its thinking and a short answer", () => {
     expect(req.model).toBe(POINT_CHECK_MODEL);
     expect(POINT_CHECK_MODEL).toBe("claude-haiku-5-5");
     expect(req.max_tokens).toBe(2048);
@@ -46,6 +47,34 @@ describe("the point check is one small request", () => {
     expect(asked).toContain("A line that came before he made it does not count.");
     expect(asked).not.toContain("Site note");
     expect(asked).not.toContain("cafe");
+  });
+
+  // Run 51051093906, Islam: the point given in his later words, her reply between the two times he made it.
+  it("counts from the first time he made the same claim, and asks for his first line and her reply after a yes", () => {
+    const asked = req.messages[0].content;
+    expect(asked).toContain("count from the first line where he made this same claim, not a different claim that is only like it");
+    expect(asked).toContain('one starting "His:"');
+    expect(asked).toContain('one starting "Theirs:"');
+    expect(req.system).toContain("Answer yes or no on the first line");
+  });
+
+  it("gives her reply with the yes only when it is in one of her lines after his point", async () => {
+    // The client takes fetch when it is made, so each answer gets a check of its own.
+    const answer = (text: string) => {
+      vi.stubGlobal("fetch", async () => new Response(JSON.stringify({
+        model: POINT_CHECK_MODEL, usage: { input_tokens: 1, output_tokens: 1 }, content: [{ type: "text", text }],
+      }), { status: 200, headers: { "content-type": "application/json" } }));
+      return makePointCheck("sk-ant-not-a-key", () => {}, (why) => { throw new Error(why); })!;
+    };
+    const lines = conversationLines(history);
+    let check = answer("Yes\nHis: The Injil was corrupted by Paul\nTheirs: Which Injil do you mean?");
+    expect(await check("The Injil was corrupted by Paul.", lines)).toEqual({ answer: true, reply: "Which Injil do you mean?" });
+    check = answer("Yes\nHis: The Injil was corrupted by Paul\nTheirs: The Gospels were written by Jesus himself");
+    expect(await check("The Injil was corrupted by Paul.", lines)).toEqual({ answer: true, reply: null });
+    check = answer("Yes");
+    expect(await check("The Injil was corrupted by Paul.", lines)).toEqual({ answer: true, reply: null });
+    check = answer("No");
+    expect(await check("The Injil was corrupted by Paul.", lines)).toEqual({ answer: false, reply: null });
   });
 
   it("reads yes, no, or neither from the first word", () => {
@@ -112,6 +141,30 @@ describe("the coach settles the point before he speaks, and coaches by the check
     await models.coach(history);
     expect(calls).toBe(0);
     expect(JSON.stringify(sent[1].messages.at(-1))).toContain(JSON.stringify(CHECKED.theirs).slice(1, -1));
+  });
+
+  // Run 51051093906: the coach quoted a hint's words as hers, and claimed a second point answered.
+  it("hands the coach her confirmed reply with the yes, and keeps the yes to that point alone", async () => {
+    const sent = bridgeAnswering([[check("The Injil was corrupted by Paul.")], [{ type: "text", text: "Coach here." }, end]]);
+    const models = makeBridgeModels("http://bridge.test", "s1", "islam", () => {}, "practice", async () => ({ answer: true, reply: "Which Injil do you mean?" }));
+    await models.coach(history);
+    const result = JSON.stringify(sent[1].messages.at(-1));
+    expect(result).toContain(JSON.stringify(CHECKED.yesWith("Which Injil do you mean?")).slice(1, -1));
+    expect(CHECKED.yesWith("x")).toContain("The yes is for this point alone");
+    expect(CHECKED.yes).toContain("The yes is for this point alone");
+  });
+
+  it("gives the plain yes when the check found no reply of hers it could confirm", async () => {
+    const sent = bridgeAnswering([[check("The Injil was corrupted by Paul.")], [{ type: "text", text: "Coach here." }, end]]);
+    const models = makeBridgeModels("http://bridge.test", "s1", "islam", () => {}, "practice", async () => ({ answer: true, reply: null }));
+    await models.coach(history);
+    expect(JSON.stringify(sent[1].messages.at(-1))).toContain(JSON.stringify(CHECKED.yes).slice(1, -1));
+  });
+
+  it("sends the bridge the yes with a place for her reply", async () => {
+    const sent = bridgeAnswering([[{ type: "text", text: "Coach here." }]]) as unknown as { replies: Record<string, string> }[];
+    await makeBridgeModels("http://bridge.test", "s1", "islam", () => {}, "practice").coach(history);
+    expect(sent[0].replies.check_point_yes_with).toBe(CHECKED.yesWith(REPLY_SLOT));
   });
 
   it("sends the bridge their lines and the reply for a line of theirs", async () => {
@@ -234,8 +287,21 @@ describe("the local bridge's check", () => {
     expect(answer).toBe(false);
     expect(asked[0].model).toBe("claude-haiku-5-5");
     expect(asked[0].output_config?.effort).toBe("low");
-    expect(asked[0].system).toContain("Answer yes or no.");
+    expect(asked[0].system).toBe(pointCheckRequest(POINT_SLOT, []).system);
     expect(asked[0].messages[0].content).toContain("The member's point: Paul corrupted it.");
+  });
+
+  it("on the bridge, gives her reply only when it is in her lines after his point, and the yes or no alone else", async () => {
+    const lines = ["Member: The Injil was corrupted by Paul.", "Trainee: Which Injil do you mean?"];
+    const ask = (text: string) => async () => text;
+    const request = pointCheckRequest(POINT_SLOT, lines);
+    expect(await checkPointAnswer(request, "Paul corrupted it.", { key: "", lines, ask: ask("yes\nHis: The Injil was corrupted by Paul\nTheirs: Which Injil do you mean") }))
+      .toEqual({ answer: true, reply: "Which Injil do you mean" });
+    expect(await checkPointAnswer(request, "Paul corrupted it.", { key: "", lines, ask: ask("yes\nHis: The Injil was corrupted by Paul\nTheirs: something she never said") }))
+      .toEqual({ answer: true, reply: null });
+    expect(await checkPointAnswer(request, "Paul corrupted it.", { key: "", lines, ask: ask("yes, she asked which Injil") }))
+      .toEqual({ answer: true, reply: null });
+    expect(await checkPoint(request, "Paul corrupted it.", { key: "", lines, ask: ask("no") })).toBe(false);
   });
 
   it("answers nothing, and says why, when the call fails", async () => {
