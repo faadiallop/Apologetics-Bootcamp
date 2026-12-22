@@ -3,7 +3,8 @@
   "runs": [
     50868082587,
     50874875467,
-    51051093906
+    51051093906,
+    51070823652
   ],
   "cases": [
     {
@@ -107,6 +108,21 @@
       "point": "Allah tests people, and he knows why. I do not question his wisdom.",
       "answered": false,
       "note": "A point he raised for the first time in his last line before her goodbye (Dec 22), so none of her lines could reply to it: kept so that counting from the first time he made a point does not make every late point a yes."
+    },
+    {
+      "run": 51070823652,
+      "group": "jewish-people",
+      "file": "jewish-people-first-try",
+      "point": "I always thought people pay for their own sins.",
+      "answered": false,
+      "note": "Dec 22: the check said yes on \"good question about why God would let that happen\", a line that only acknowledged his point; the coaching itself said it \"only acknowledged the question\", and the grader found none of Grace's lines replied to it. The point in the coach's words for it."
+    },
+    {
+      "run": 51070823652,
+      "group": "jewish-people",
+      "point": "He says it's missionary material, and that's enough for me. I trust him. He's very smart and studies all the time.",
+      "answered": true,
+      "note": "Dec 22, the second try: Grace's reply opens by acknowledging him and then answers (\"I respect that, but I think you're wrong about this one: the page has only Isaiah's own words...\"), and the grader passed the coaching that called it answered. Kept so that an opening acknowledgement does not make a real answer a no."
     }
   ]
 }
