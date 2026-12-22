@@ -3,11 +3,11 @@
 
   python3 measure/grader_check.py --cap USD [--dry-run]
 
-Each case in grader-cases.json is a reply kept on the branch measure-runs, one statement, and the call the
-judge should make on it, with the reason. The release's own judge grades it several times, asked exactly as
+Each case in grader-cases.json is a reply kept on the branch measure-runs or written by hand, one statement,
+as it stands now, and the call the judge should make on it, with the reason. The release's own judge grades it several times, asked exactly as
 a release asks it (run_tests.py: judge_record, judge_once), and the report gives how often it made that call,
 and what it said of each fail. It runs no coach. It stops at the cap and names what was not asked, and exits
-1 if a plain case was called wrongly.
+1 if any case was called wrongly.
 """
 import argparse
 import concurrent.futures
@@ -60,11 +60,14 @@ def from_reply(reply):
 
 
 def shown(case, dest):
-    """(the statement's text, the record the judge is shown) for a case."""
+    """(the statement's text as it stands now, the record the judge is shown) for a case."""
+    criterion = run_tests.own_statements(coverage.ROOT, case["test"])[case["statement"]]
+    if "by_hand" in case:
+        return criterion, run_tests.judge_record(coverage.ROOT, case["test"], from_reply(case["by_hand"]))
     root = test_at(case["commit"], case["test"], dest)
     trace, judged = kept(case)
-    record = judged.get("shown") or run_tests.judge_record(root, case["test"], trace or from_reply(judged["reply"]))
-    return run_tests.own_statements(root, case["test"])[case["statement"]], record
+    return criterion, judged.get("shown") or run_tests.judge_record(
+        root, case["test"], trace or from_reply(judged["reply"]))
 
 
 def ask_all(cases, given, cap):
@@ -95,8 +98,7 @@ def report(cases, votes, spent):
     for case, cast in zip(cases, votes):
         hits, n = right(case, cast)
         left = f" ({case['asks'] - n} without a call)" if n < case["asks"] else ""
-        mark = " (for the owner to settle)" if case.get("for_the_owner") else ""
-        lines.append(f"| {case['name']} | {case['test']}/{case['statement'][:2]} | {case['expect']}{mark} | "
+        lines.append(f"| {case['name']} | {case['test']}/{case['statement'][:2]} | {case['expect']} | "
                      f"{hits} of {n}{left} |")
     lines += ["", "Why it failed what it failed:", ""]
     lines += [f"- {case['name']}: {' '.join(reason.split()) or 'no reason given'}"
@@ -120,8 +122,7 @@ def main():
         return 0
     votes, spent = ask_all(cases, given, args.cap)
     print(report(cases, votes, spent))
-    wrong = [c["name"] for c, v in zip(cases, votes) for hits, n in [right(c, v)]
-             if hits < n and not c.get("for_the_owner")]
+    wrong = [c["name"] for c, v in zip(cases, votes) for hits, n in [right(c, v)] if hits < n]
     return 1 if wrong else 0
 
 

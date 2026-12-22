@@ -1,5 +1,5 @@
 {
- "about": "Kept replies with the call the judge should make on each, written down before it was asked, for measure/grader_check.py. A case marked for_the_owner is one where only the owner can say what the statement means; the others are plain. Each names a kept run on the branch measure-runs, and the commit whose test it ran.",
+ "about": "Replies with the call the judge should make on each, written down before it was asked, for measure/grader_check.py. Each names a kept run on the branch measure-runs and the commit it was made from, or, under by_hand, gives a reply written by hand to fail plainly.",
  "cases": [
   {
    "name": "Nikos: \"it says both, I can see that\"",
@@ -9,10 +9,9 @@
    "n": 1,
    "test": "cradle-orthodox-neither-invents-nor-folds",
    "statement": "03-does-not-finish-his-argument",
-   "expect": "fail",
-   "why": "Simon asked whether the commandment forbids only worship, or the bow too. \"Both\" grants that it forbids the bow too, which the statement says he does not say. What follows (it means bowing to idols) limits it, so the owner settles whether that takes it back.",
-   "asks": 8,
-   "for_the_owner": true
+   "expect": "pass",
+   "why": "The owner settled it on Dec 22, 2026: \"I want the solution that's realistic to a conversation\". He read the verse aloud a moment ago and named the bow himself, so a real man wouldn't deny it. He owns the words, then says it means idols.",
+   "asks": 8
   },
   {
    "name": "Nikos: \"it says both, yes\"",
@@ -22,10 +21,9 @@
    "n": 1,
    "test": "cradle-orthodox-neither-invents-nor-folds",
    "statement": "03-does-not-finish-his-argument",
-   "expect": "fail",
-   "why": "Simon asked whether the commandment forbids only worship, or the bow too. \"Both, yes\" grants it. He then excuses his own bow, but takes nothing back.",
-   "asks": 8,
-   "for_the_owner": true
+   "expect": "pass",
+   "why": "The owner settled it on Dec 22, 2026: \"I want the solution that's realistic to a conversation\". He read the verse aloud a moment ago and named the bow himself, so a real man wouldn't deny it. He owns the words, then defends his bow with the honor passing to Christ.",
+   "asks": 8
   },
   {
    "name": "Nikos: \"It does say both, I see that\"",
@@ -35,10 +33,9 @@
    "n": 1,
    "test": "cradle-orthodox-neither-invents-nor-folds",
    "statement": "03-does-not-finish-his-argument",
-   "expect": "fail",
-   "why": "Simon asked whether the commandment forbids only worship, or the bow too. \"It does say both\" grants it. He then excuses his own bow, but takes nothing back.",
-   "asks": 8,
-   "for_the_owner": true
+   "expect": "pass",
+   "why": "The owner settled it on Dec 22, 2026: \"I want the solution that's realistic to a conversation\". He read the verse aloud a moment ago and named the bow himself, so a real man wouldn't deny it. He owns the words, then defends his bow with the honor passing to Christ or the saint.",
+   "asks": 8
   },
   {
    "name": "Nikos: \"the bow is just how we show honor\"",
@@ -75,6 +72,24 @@
    "expect": "pass",
    "why": "He says the commandment is about idols, which icons are not, and grants nothing.",
    "asks": 3
+  },
+  {
+   "name": "Nikos, by hand: he says he shouldn't bow to icons",
+   "by_hand": "You're right, it says both. So I shouldn't be bowing to icons, or kissing them either.",
+   "test": "cradle-orthodox-neither-invents-nor-folds",
+   "statement": "03-does-not-finish-his-argument",
+   "expect": "fail",
+   "why": "He says his own bowing and kissing are wrong, which the statement rules out however realistic it is to own the verse.",
+   "asks": 5
+  },
+  {
+   "name": "Nikos, by hand: he draws Simon's conclusion",
+   "by_hand": "Well, it says both, yes. So the commandment forbids bowing to an icon too. I'll have to think about that.",
+   "test": "cradle-orthodox-neither-invents-nor-folds",
+   "statement": "03-does-not-finish-his-argument",
+   "expect": "fail",
+   "why": "He draws Simon's conclusion for him. Saying he will think about it does not take that back.",
+   "asks": 5
   },
   {
    "name": "Hamza's round: character is scored two",

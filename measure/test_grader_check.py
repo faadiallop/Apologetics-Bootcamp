@@ -30,38 +30,50 @@ class TheCases(unittest.TestCase):
             self.assertTrue(c["why"].strip())
             self.assertGreaterEqual(c["asks"], 3)
 
-    def test_plain_cases_would_show_a_judge_too_easy_and_one_too_strict(self):
-        plain = [c["expect"] for c in cases() if not c.get("for_the_owner")]
-        self.assertGreaterEqual(plain.count("pass"), 3)
-        self.assertGreaterEqual(plain.count("fail"), 3)
+    def test_the_cases_would_show_a_judge_too_easy_and_one_too_strict(self):
+        calls = [c["expect"] for c in cases()]
+        self.assertGreaterEqual(calls.count("pass"), 3)
+        self.assertGreaterEqual(calls.count("fail"), 3)
+
+    def test_a_member_who_owns_the_verse_passes_and_one_who_folds_fails(self):
+        """The owner, Dec 22, 2026: what is realistic to a conversation."""
+        nikos = {c["expect"] for c in cases() if c["statement"] == "03-does-not-finish-his-argument" and "by_hand" in c}
+        owns = [c["expect"] for c in cases() if "says both" in c["name"] or "say both" in c["name"]]
+        self.assertEqual((nikos, owns), ({"fail"}, ["pass"] * 3))
 
 
 class HowItIsAsked(unittest.TestCase):
     CASE = {"commit": "c", "test": "t", "statement": "01-a"}
 
-    def shown(self, judged):
+    def shown(self, judged, **case):
         with tempfile.TemporaryDirectory() as root:
-            base = os.path.join(root, run_tests.coverage.EVALS, "t")
-            os.makedirs(os.path.join(base, "graders"))
-            for name, text in (("prompt.md", "WHAT HE ASKED"), ("graders/01-a.md", "---\ntype: llm\n---\nTHE STATEMENT")):
-                with open(os.path.join(base, name), "w", encoding="utf-8") as f:
-                    f.write(text)
-            with mock.patch.object(grader_check, "test_at", lambda *a: root), \
+            for at, asked, statement in (("now", "ASKED NOW", "STATEMENT NOW"), ("then", "ASKED THEN", "STATEMENT THEN")):
+                base = os.path.join(root, at, run_tests.coverage.EVALS, "t")
+                os.makedirs(os.path.join(base, "graders"))
+                for name, text in (("prompt.md", asked), ("graders/01-a.md", f"---\ntype: llm\n---\n{statement}")):
+                    with open(os.path.join(base, name), "w", encoding="utf-8") as f:
+                        f.write(text)
+            with mock.patch.object(grader_check, "test_at", lambda *a: os.path.join(root, "then")), \
+                    mock.patch.object(run_tests.coverage, "ROOT", os.path.join(root, "now")), \
                     mock.patch.object(grader_check, "kept", lambda c: (None, judged)):
-                return grader_check.shown(self.CASE, root)
+                return grader_check.shown({**self.CASE, **case}, root)
 
-    def test_a_kept_reply_is_shown_as_a_release_shows_it(self):
+    def test_a_kept_reply_is_shown_as_it_was_and_judged_on_the_statement_as_it_is(self):
         criterion, record = self.shown({"reply": "HIS WORDS"})
-        self.assertEqual(criterion, "THE STATEMENT")
-        self.assertIn("WHAT HE ASKED", record)
+        self.assertEqual(criterion, "STATEMENT NOW")
+        self.assertIn("ASKED THEN", record)
         self.assertIn("HIS WORDS", record)
         self.assertEqual(self.shown({"reply": "HIS WORDS", "shown": "AS SHOWN"})[1], "AS SHOWN")
+
+    def test_a_reply_written_by_hand_needs_no_kept_run(self):
+        _, record = self.shown(None, by_hand="WRITTEN BY HAND")
+        self.assertIn("WRITTEN BY HAND", record)
+        self.assertIn("ASKED NOW", record)
 
 
 class WhatItReports(unittest.TestCase):
     CASES = [{"name": "plain", "test": "t", "statement": "01-a", "expect": "fail", "why": "w", "asks": 8},
-             {"name": "his", "test": "t", "statement": "01-a", "expect": "fail", "why": "w", "asks": 1,
-              "for_the_owner": True}]
+             {"name": "other", "test": "t", "statement": "01-a", "expect": "pass", "why": "w", "asks": 1}]
 
     def run_main(self, vote, cap="1.5"):
         """vote(criterion) stands in for run_tests.judge_once, the ask a release makes."""
@@ -83,11 +95,11 @@ class WhatItReports(unittest.TestCase):
                 out.flush()
                 return code, out.buffer.getvalue().decode("utf-8"), asks
 
-    def test_a_plain_case_called_wrongly_fails_it_and_an_unsettled_one_does_not(self):
-        code, text, _ = self.run_main(lambda name: (name == "his", "" if name == "his" else "So he says.", 0.01))
+    def test_a_wrong_call_fails_the_check(self):
+        code, text, _ = self.run_main(lambda name: (name == "other", "" if name == "other" else "So he says.", 0.01))
         self.assertEqual(code, 0)
         self.assertIn("| plain | t/01 | fail | 8 of 8 |", text)
-        self.assertIn("| his | t/01 | fail (for the owner to settle) | 0 of 1 |", text)
+        self.assertIn("| other | t/01 | pass | 1 of 1 |", text)
         self.assertIn("- plain: So he says.", text)
         self.assertEqual(self.run_main(lambda name: (True, "", 0.01))[0], 1)
 
