@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
+import { CHECKED } from "../src/anthropic";
 import { pointIsJoined } from "../src/point-reply.mjs";
+import { useFakeCoach } from "./fake-claude-code";
 
 // Release run 51136006893 (Latter-day Saints, the second try): the coach's point joined Tyler's "either he was wrong or
 // we're reading it wrong" to his later "Joseph Smith's whole story kind of depends on it being gone", the check said
@@ -37,4 +39,21 @@ describe("a point joined from more than one of his lines", () => {
     expect(pointIsJoined("Reading it wrong.", lds)).toBe(false);
     expect(pointIsJoined("A feeling from the Holy Ghost settles which church is true for everyone.", lds)).toBe(false);
   });
+});
+
+const { ending } = useFakeCoach();
+
+describe("the coach's check of a joined point", () => {
+  it("is answered with the site's reply for a joined point, and the check is not asked", async () => {
+    const history = [
+      { role: "user" as const, content: "Hi." },
+      { role: "assistant" as const, content: "Here's Tyler. <member>If he said it wouldn't fail, then either he was wrong or we're reading it wrong.</member>" },
+      { role: "user" as const, content: "What do you think he meant?" },
+      { role: "assistant" as const, content: "<member>Joseph Smith's whole story kind of depends on it being gone.</member>" },
+      { role: "user" as const, content: "Good night, Tyler." },
+    ];
+    const point = "Either he was wrong or we're reading it wrong, but Joseph Smith's whole story kind of depends on it being gone";
+    const { replies } = await ending([[[{ tool: "check_point", input: { point } }], [{ say: "Coach here." }]]], history);
+    expect(replies.find(([name]) => name === "check_point")?.[1]).toBe(CHECKED.joined);
+  }, 20000);
 });
