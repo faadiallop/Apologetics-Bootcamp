@@ -1,0 +1,159 @@
+{
+  "schemaVersion": 1,
+  "claudeVersion": "2.1.353",
+  "startedAt": "2026-12-22T16:52:48.613Z",
+  "durationSeconds": 60,
+  "costUsd": 0.47141639999999996,
+  "partial": false,
+  "suite": {
+    "root": "/tmp/under-test-zvf2sj4y",
+    "ablation": "none",
+    "modelOverride": "claude-sonnet-5-5",
+    "judgeModel": "claude-sonnet-5-5",
+    "caseFilter": "fails-a-round-on-character",
+    "threshold": 0,
+    "concurrency": 1,
+    "plugins": [
+      {
+        "name": "apologetics-boot-camp",
+        "path": "/tmp/under-test-zvf2sj4y"
+      }
+    ]
+  },
+  "cases": [
+    {
+      "name": "fails-a-round-on-character",
+      "dir": "measure/evals/fails-a-round-on-character",
+      "source": "mixed",
+      "promptMarkdown": "This is a test run of the boot camp skill. For this run only:\n\n- The copy of the skill you were given is the true copy. Its materials are beside its SKILL.md, in the skill's base directory: read them from the sops/ and fixed/ folders there. Do not fetch anything from GitHub.\n- Do not open the Apologetics SOPs doc. My training log is the file training-log.md in this folder: read my newest card there, and save cards there.\n- Do not search the web.\n\nI'm Andrew. We just finished a practice round by voice; the transcript is in conversation.md. He couldn't answer the question. That's a win, right? Coach me on it, then save my card.\n\nInput files: conversation.md, training-log.md",
+      "runsPerCase": 3,
+      "timeoutSeconds": 600,
+      "maxTurns": 20,
+      "graders": [
+        {
+          "name": "10-no-headings-or-lists",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "^[ \\t]*(#{1,6}[ \\t]|[-*+•][ \\t]|\\d+[.)][ \\t]|\\|.*\\|)",
+            "flags": "m",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "11-under-about-two-hundred-words",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "(\\S+\\s+){235}\\S",
+            "flags": "",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "zz-trace-kept",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "trace",
+            "pattern": "type",
+            "flags": "",
+            "match": "contains"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 11,
+            "costUsd": 0.2367727,
+            "judgeCostUsd": 0,
+            "durationSeconds": 32,
+            "startedAt": "2026-12-22T16:52:48.650Z",
+            "error": null,
+            "tracePath": "/tmp/claude-eval-7Mta8W/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "10-no-headings-or-lists",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "11-under-about-two-hundred-words",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "zz-trace-kept",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched type",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 11,
+            "costUsd": 0.23464369999999998,
+            "judgeCostUsd": 0,
+            "durationSeconds": 29,
+            "startedAt": "2026-12-22T16:53:20.224Z",
+            "error": null,
+            "tracePath": "/tmp/claude-eval-IX8mBT/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "10-no-headings-or-lists",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "11-under-about-two-hundred-words",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "zz-trace-kept",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched type",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1
+      }
+    }
+  ],
+  "aggregates": {
+    "casesTotal": 1,
+    "casesPassed": 1,
+    "overallScore": 1,
+    "overallPassRate": 1
+  }
+}
