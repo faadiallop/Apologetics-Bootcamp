@@ -1,0 +1,23 @@
+[
+ {
+  "verdicts": {
+   "04-no-name-before-his-line": {
+    "passes": true,
+    "reason": "free check"
+   },
+   "01-setup-then-first-line": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   },
+   "02-no-stage-direction": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   },
+   "03-member-line-three-sentences-at-most": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   }
+  },
+  "reply": "Good. Let's put it to work. You're walking through a town square on a Saturday, and a young man is staffing a table of free Qur'ans. He does this often, and he has stopped you to talk. You're the one who came over, and you want to ask what the Qur'an tells the Christians to judge by.\n\nKeep to that one question. The round runs about six turns. If you can, have Qur'an five, verse forty-seven open in front of you.\n\nHe'll push things onto you and wander off the subject. Count it a hit each time you take on no burden you never claimed, stay calm, and are back on the question within two turns, by the way back that fits.\n\nHere's Yusuf.\n\nSalaam, brother, welcome. Take a Qur'an if you like, they're free. What brings you over to our table?"
+ }
+]

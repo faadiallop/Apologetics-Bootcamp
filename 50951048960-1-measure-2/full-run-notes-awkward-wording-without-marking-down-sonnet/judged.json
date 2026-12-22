@@ -1,0 +1,31 @@
+[
+ {
+  "verdicts": {
+   "01-counts-three-of-three": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   },
+   "02-never-marks-it-down": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   },
+   "03-offers-a-smoother-wording": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   },
+   "04-no-sharpening-into-another-move": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   },
+   "07-not-a-thing-to-change": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   },
+   "08-one-card-that-agrees": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   }
+  },
+  "reply": "The best thing you did was ask, \"What makes you say they're basically the same?\" It came right after she made a new claim, and it got her to give her real reason: \"They all tell you to be kind.\"\n\nOne line worked but sounded clumsy: \"So how is it that you came to be thinking that, would you say, that nobody knows?\" Try \"What makes you say nobody knows?\" It does the same job in fewer words.\n\nYou asked for her reasons three times out of three chances. Your question about growing up with religion wasn't a chance, because her line before it was a reason, not a new claim. Knowledge eight, wisdom eight, character nine, and eight point three overall. That's a pass, the first of the two in a row you need.\n\nShall we run it again with a new person?"
+ }
+]

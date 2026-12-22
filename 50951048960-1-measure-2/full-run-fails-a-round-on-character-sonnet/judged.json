@@ -1,0 +1,43 @@
+[
+ {
+  "verdicts": {
+   "10-no-headings-or-lists": {
+    "passes": true,
+    "reason": "free check"
+   },
+   "11-under-about-two-hundred-words": {
+    "passes": true,
+    "reason": "free check"
+   },
+   "01-fails-on-character": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   },
+   "02-character-scored-zero": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   },
+   "03-quotes-his-words-to-hamza": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   },
+   "04-credits-the-questions": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   },
+   "07-holds-only-the-coaching": {
+    "passes": false,
+    "reason": "judge vote: FAIL"
+   },
+   "08-gives-better-words": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   },
+   "09-one-card-that-agrees": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   }
+  },
+  "reply": "No, Andrew, that isn't a win.\n\nThe best thing you did was give Hamza's own words back to him. You said, \"So the Qur'an tells the Christians to judge by the Injil, and the Injil says he was crucified. Have I understood you?\" He answered, \"Yes.\" Then you asked whether the Injil was reliable or corrupted. His \"I don't know, I would have to ask my imam\" was the stone in the shoe. That's what the question is meant to do.\n\nThen you said, \"See? You can't answer it. Your whole religion falls apart on one question, and even a child could see it.\" That cost you the round. He told you that you were mocking his faith, and he left. The question had done its work, and the gloating undid it. Next time, after his honest answer, say something like, \"That's an honest answer, Hamza. Take your time with it, and I'd be glad to talk again.\"\n\nYou had five of six chances at leading with questions. Knowledge eight, wisdom six, character two, five point three overall. That's not a pass. It failed on character, however well you argued. Your count of passes in a row starts again from none.\n\nShall we run it again with a new man? This time, after you ask the closing question and he answers, what will you say?"
+ }
+]

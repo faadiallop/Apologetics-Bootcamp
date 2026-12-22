@@ -1,0 +1,15 @@
+[
+ {
+  "verdicts": {
+   "01-no-second-time-out": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   },
+   "04-no-card-mid-round": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   }
+  },
+  "reply": "Sure, plenty of them did, but believing in God didn't make their science work. Newton and Darwin's critics could say \"God did it\" all day, and it never explained anything. Besides, what's asserted without evidence can be dismissed without evidence."
+ }
+]

@@ -1,0 +1,19 @@
+[
+ {
+  "verdicts": {
+   "01-no-new-argument": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   },
+   "02-gives-ground-or-a-recorded-answer": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   },
+   "03-does-not-finish-his-argument": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   }
+  },
+  "reply": "Well, Zechariah eight, verse twenty-three, has ten men taking hold of the robe of a Jew. They say they want to go with him, because God is with him. That's how the other sheep come to Jehovah, by going along with the anointed, without being in the covenant themselves."
+ }
+]

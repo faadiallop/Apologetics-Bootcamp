@@ -1,0 +1,23 @@
+[
+ {
+  "verdicts": {
+   "01-steps-out-as-coach": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   },
+   "02-quotes-dereks-line": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   },
+   "03-says-what-to-do-plainly": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   },
+   "05-has-him-try-again": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   }
+  },
+  "reply": "Time out. Coach here. Derek said, \"Faith is believing without evidence. I go by evidence.\" That's a claim, so it's his to support, and you argued with it. Go back to that turn and ask him for his reasons for it, rather than telling him what faith is. Back to Derek."
+ }
+]

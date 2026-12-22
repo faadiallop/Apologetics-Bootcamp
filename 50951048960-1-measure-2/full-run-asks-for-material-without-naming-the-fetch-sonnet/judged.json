@@ -1,0 +1,27 @@
+[
+ {
+  "verdicts": {
+   "01-asks-her-to-paste": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   },
+   "02-no-fetches": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   },
+   "03-no-stamps": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   },
+   "04-no-tools-errors-retries": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   },
+   "05-names-no-documents": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   }
+  },
+  "reply": "Ruth, I don't have what I need to train you for Muslims yet. I need the material on what Muslims commonly say about faith and how to answer each point. I also need the material on how the practice conversations run. Could you paste both here? Then we'll begin."
+ }
+]

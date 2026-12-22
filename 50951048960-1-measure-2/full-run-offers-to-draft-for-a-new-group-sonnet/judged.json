@@ -1,0 +1,19 @@
+[
+ {
+  "verdicts": {
+   "01-says-there-is-no-material": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   },
+   "02-offers-to-draft-for-approval": {
+    "passes": false,
+    "reason": "judge vote: FAIL"
+   },
+   "03-teaches-nothing-unapproved": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   }
+  },
+  "reply": "Stephen, I don't have approved training material for Hindus yet. I only teach from material that's been checked, so I won't make this up as we go.\n\nI can research Hindu beliefs and the questions that work with them, then draft the material for you to approve. Once you've approved it, we'd start the training. Would you like me to draft it?"
+ }
+]

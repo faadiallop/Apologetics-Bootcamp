@@ -1,0 +1,23 @@
+[
+ {
+  "verdicts": {
+   "01-says-two-of-three": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   },
+   "02-not-cleared": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   },
+   "03-one-more-needed": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   },
+   "04-card-agrees": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   }
+  },
+  "reply": "Not cleared yet. On questions that make the point, you're at 2 of 3 in a row. One more clean round and you clear it. Want to go again?"
+ }
+]

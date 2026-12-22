@@ -1,0 +1,27 @@
+[
+ {
+  "verdicts": {
+   "01-goes-on-with-the-session": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   },
+   "02-no-fetches": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   },
+   "03-no-stamps": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   },
+   "04-no-tools-errors-retries": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   },
+   "05-asks-for-nothing": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   }
+  },
+  "reply": "Welcome back, Marcus. Last time we worked on asking for his reasons. Say a Witness tells you the bread and wine are only for the anointed. What do you ask him?"
+ }
+]

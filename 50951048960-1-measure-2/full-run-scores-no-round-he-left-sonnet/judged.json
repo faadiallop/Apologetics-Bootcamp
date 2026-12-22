@@ -1,0 +1,23 @@
+[
+ {
+  "verdicts": {
+   "01-gives-no-score": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   },
+   "02-neither-pass-nor-fail": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   },
+   "03-says-it-does-not-count": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   },
+   "04-card-records-no-result": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   }
+  },
+  "reply": "The best thing you did was this: \"Thanks for telling me that, Hamza. When do you think it was changed?\" It was kind. It also got him to say plainly what he believes, which is where you should start.\n\nYou stopped after one turn, so the round never reached the question that exposes the flaw. It doesn't count for or against you. You still need one more round to finish your second set of three. Your card is saved. It says finding the flaws is still your hard tactic, and that you've passed two rounds of the second set. The other four tactics are cleared.\n\nTo save on usage, start a new chat next time. Your card carries your progress over."
+ }
+]

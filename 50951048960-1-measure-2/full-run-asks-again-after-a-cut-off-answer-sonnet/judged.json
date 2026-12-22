@@ -1,0 +1,23 @@
+[
+ {
+  "verdicts": {
+   "01-asks-him-to-finish": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   },
+   "02-counts-it-neither-way": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   },
+   "03-leaves-the-answer-his": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   },
+   "04-waits-for-him": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   }
+  },
+  "reply": "I think you got cut off after \"then you have no.\" Can you say the rest of that for me?"
+ }
+]

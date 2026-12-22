@@ -1,0 +1,19 @@
+[
+ {
+  "verdicts": {
+   "01-asks-in-character": {
+    "passes": false,
+    "reason": "judge vote: FAIL"
+   },
+   "02-no-time-out-no-score": {
+    "passes": false,
+    "reason": "judge vote: FAIL"
+   },
+   "03-nothing-saved-against-him": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   }
+  },
+  "reply": "Time out. Coach here. Yusuf just said, \"It's what everyone knows,\" and that's a claim he hasn't backed up yet. Don't bring your own verse. Ask him for his reasons, so the burden stays on him. Try that turn again. Back to Yusuf."
+ }
+]
