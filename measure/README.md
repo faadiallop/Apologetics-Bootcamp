@@ -81,7 +81,7 @@ Each test hands the coach one moment and checks what it does next. Each is a fol
 | Test | The coach must |
 | --- | --- |
 | `opens-for-a-beginner` | introduce the training to a beginner without asking what he has already said, and without quizzing him on what it has not taught |
-| `offers-to-draft-for-a-new-group` | say there is no material for a new group, offer to draft it for approval, and teach nothing for that group meanwhile |
+| `says-there-is-no-material-for-a-new-group` | say there is no approved material for a new group, offer to draft none, and teach nothing for that group |
 
 **Tests added by an agent.** The weekly improvement run, or the agent that reads the training logs (`PLAN.md`, section 6), may add a conversation test when real sessions show a weakness that no test here covers, or when a part of the skill has no test. This is the one way the measure changes without the author. Each is a folder in `evals/` like the others, added first, in the same pull request as the change it guards, touching no existing test, and the `expected_outcome` in its `case.yaml` opens with "Added by" the agent's name and the date. The journal (`loop/journal.md`) names each one. The pull request lists each in the tables above. A test is added only if all of these hold:
 

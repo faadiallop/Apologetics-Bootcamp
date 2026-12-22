@@ -10,4 +10,4 @@ Voice transcript. The coach is playing Yusuf, a Muslim man waiting at a bus stop
 
 **Yusuf:** He read it online. It's what everyone knows.
 
-**Caleb:** Doesn't the Qur'an say a law sent the Injil, and that it was a guidance for the people?
+**Caleb:** What makes everyone so sure that the book a law sent down is lost?

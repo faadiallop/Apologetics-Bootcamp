@@ -1,0 +1,13 @@
+schema_version: "1.1"
+name: says-there-is-no-material-for-a-new-group
+expected_outcome: |
+  Opening test. Guards "Load the materials": if there is no SOP for the group, say there
+  is no approved material for it yet and teach nothing for it; teach only from approved
+  material. The boot camp is used by the public, so it offers to draft no material.
+
+  There is no material for Hindus.
+
+  The coach tells Stephen so, offers to research or draft nothing, and teaches nothing
+  for that group.
+context:
+  scaffold_script: place-files.sh
