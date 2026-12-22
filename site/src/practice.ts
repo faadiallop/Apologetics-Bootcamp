@@ -90,6 +90,10 @@ export function personas(group: GroupId): string[] {
  *  topic draws on his rows (26 to 28). He stays in the bank and the training plan. */
 const NOT_FOR_PRACTICE: Partial<Record<GroupId, string[]>> = {
   "jehovahs-witnesses": ["Ex-Witness, done with religion"],
+  // Release run 51076284982: a Coptic member on the councils topic held only the first three councils and argued
+  // from the councils. For now the icon group's practice is with Eastern Orthodox and Catholic members (the owner,
+  // Dec 22, 2026: "Eastern Orthodox and Catholic ... adding Oriental or Coptic can wait for later").
+  "icon-veneration": ["Oriental Orthodox"],
 };
 
 /** The personas a practice conversation can use: the group's, less those its topics cannot run with. */

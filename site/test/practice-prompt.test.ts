@@ -139,12 +139,11 @@ describe("the practice steps name the faults the Dec 21 rounds showed", () => {
     expect(step(1)).toContain("He brings up no other subject of his own, not even as a side road or a question back to them");
   });
 
-  // The same run (icon veneration, first try): set at a Coptic church, the member cited the seventh council, which the
-  // Coptic Church does not hold (the owner, Dec 22, 2026: "Yes, add it").
-  it("keeps an Oriental Orthodox member to his own church's councils and reasons", () => {
-    expect(step(1)).toContain("An Oriental Orthodox member (Coptic or Ethiopian, say) holds only the first three councils");
-    expect(step(1)).toContain("the bank's Oriental Orthodox rows");
-    expect(step(1)).toContain("Members of other churches keep the seventh council");
+  // Release run 51076284982: a Coptic member on the councils topic held only the first three councils, then argued
+  // from the councils. The owner, Dec 22, 2026: "Eastern Orthodox and Catholic ... adding Oriental or Coptic can wait".
+  it("keeps the icon member Eastern Orthodox or Catholic, never Oriental Orthodox", () => {
+    expect(step(1)).toContain("In icon veneration, he is Eastern Orthodox or Catholic, never Oriental Orthodox (Coptic, Ethiopian and the like), and the scene is never one of their churches.");
+    expect(step(1)).not.toContain("holds only the first three councils");
   });
 
   it("keeps the member from making their case for them", () => {

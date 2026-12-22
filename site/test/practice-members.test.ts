@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { practiceTools } from "../src/anthropic";
 import { PRACTICE_TOPICS, nextPractice, personas, practiceMembers, practiceStart } from "../src/practice";
@@ -45,9 +46,36 @@ describe("the former Witness done with religion is kept out of practice", () => 
     expect(props.next_member.enum).toEqual(practiceMembers(GROUP));
   });
 
+  // The icon group leaves out one member of its own, below.
   it("changes nothing for the other groups", () => {
     for (const g of Object.keys(PRACTICE_TOPICS) as (keyof typeof PRACTICE_TOPICS)[]) {
-      if (g !== GROUP) expect(practiceMembers(g)).toEqual(personas(g));
+      if (g !== GROUP && g !== "icon-veneration") expect(practiceMembers(g)).toEqual(personas(g));
+    }
+  });
+});
+
+// Release run 51076284982: at a Coptic church, on the councils topic, the member held only the first three councils
+// and argued from the councils. For now the icon group practises with Eastern Orthodox and Catholic members (the
+// owner, Dec 22, 2026); the Oriental Orthodox persona and rows stay in the material for later.
+describe("the icon group's practice has no Oriental Orthodox member, for now", () => {
+  const ICON = "icon-veneration";
+  const ORIENTAL = "Oriental Orthodox";
+  const bank = readFileSync("../skills/apologetics-boot-camp/sops/icon-veneration/20-response-bank-icon-veneration.md", "utf8");
+  const orientalRows = [...bank.matchAll(/^\| *(\d+) *\| \*Oriental Orthodox:\*/gm)].map((m) => Number(m[1]));
+
+  it("keeps the persona and its rows in the material", () => {
+    expect(personas(ICON)).toContain(ORIENTAL);
+    expect(orientalRows.length).toBeGreaterThan(0);
+  });
+
+  it("leaves him out of the members a practice can use, and keeps the others", () => {
+    expect(practiceMembers(ICON)).not.toContain(ORIENTAL);
+    expect(practiceMembers(ICON)).toEqual(personas(ICON).filter((m) => m !== ORIENTAL));
+    expect(practiceStart(ICON, { topic: "councils", member: ORIENTAL })).toHaveProperty("error");
+    for (let i = 0; i < personas(ICON).length; i++) {
+      const start = practiceStart(ICON, { topic: "councils" }, (n) => Math.min(i, n - 1));
+      if ("error" in start) throw new Error(start.error);
+      expect(start.member).not.toBe(ORIENTAL);
     }
   });
 });
