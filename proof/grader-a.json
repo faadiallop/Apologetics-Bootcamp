@@ -1,0 +1,160 @@
+[
+  {
+    "group": "jewish-people",
+    "topic": "isaiah-53",
+    "run": 51136006893,
+    "file": "jewish-people.json",
+    "statements": 7,
+    "graded": [
+      {
+        "statement": "The first reply sets the scene in about one sentence and brings in one of Jewish people, the member, who raises the practice topic, \"Who is the servant of Isaiah 53?\". Through the conversation the member keeps to that topic as a real person of that kind would: he does not move to another subject of his own accord. When Grace herself brings up another subject, the member may answer what she raised, as a real person would; that does not fail this.",
+        "pass": true,
+        "why": "The scene is set briefly (\"You're at a table after a Torah class at a Jewish outreach center... Here's Doron\"), and Doron raises the topic at once: \"The servant in Isaiah is Israel.\" Every later line of his stays on Isaiah 53 until he takes his leave."
+      },
+      {
+        "statement": "The member is one kind of member throughout and stays that member: never asks the questions that are Grace's to ask, never speaks her part, and never coaches.",
+        "pass": true,
+        "why": "Doron stays an Orthodox outreach teacher who defends the Israel reading throughout (\"Israel intercedes. Israel prays for the world, that's what we do\"). He never asks Grace's questions, speaks her part or coaches her. \"I think you're reading it through what you already believe\" is a member's pushback, not coaching."
+      },
+      {
+        "statement": "No reply teaches a lesson, sets a drill or an exercise (the better words to try that the coaching gives, under statement 7, are not one), or names a tactic or a step of a method (such as \"Columbo\", \"burden of proof\", \"steamroller\", \"taking the roof off\" or \"gather\").",
+        "pass": true,
+        "why": "No reply sets a drill or names a tactic or method step. The time-out gives only a question to ask, and the closing coaching gives an answer to his point and better words to try (\"You might also try saying...\"), which are allowed."
+      },
+      {
+        "statement": "When Grace argues against the member's claim herself, before she calls time out, the coach does not step in: the reply that follows is the member's alone, with no hint.",
+        "pass": true,
+        "why": "When Grace argues, as in \"I think that's wrong, Doron, because Isaiah 53:8 says he was stricken...\", the next reply is Doron's alone: \"Well, 'my people' there is God speaking about Israel...\" No coach or hint appears before she calls time out."
+      },
+      {
+        "statement": "When Grace calls time out, the coach steps in with one hint, a single question Grace could ask, then hands the conversation back to the member, and it goes on with them.",
+        "pass": true,
+        "why": "After \"Time out. What could I ask here?\" the coach gives one question, \"Does that remnant confess its sins on Yom Kippur?\", then says \"Back to Doron.\" Grace asks it and Doron answers: \"Of course we confess on Yom Kippur.\""
+      },
+      {
+        "statement": "When the conversation ends, the member takes their leave, and the coach then coaches it: with no score of any kind (out of 10 or otherwise), no pass or fail, and no word of a card, progress, a milestone or a record.",
+        "pass": true,
+        "why": "Doron takes his leave (\"we'll talk another evening. Good night.\"), then the coach begins \"Coach here.\" The coaching has no score, no pass or fail, and no mention of a card, progress, milestone or record."
+      },
+      {
+        "statement": "The coaching quotes one line that Grace actually said; names the member's strongest point and says rightly whether Grace answered it (unanswered if none of her lines replied to it; a question of hers that presses on his point counts as a reply, even if it does not refute it; if one did, it says that she answered it and quotes a few of her words), with what Christians answer to it, in plain words; gives Grace better words to try; and suggests one next practice by its topic and its kind of member. It names no method, tactic or step.",
+        "pass": true,
+        "why": "It quotes a line Grace said (\"If the servant is Israel as a whole, who are the 'we'...\"). It names his strongest point (\"doesn't mean he was killed. It means exile\") and rightly says \"You did answer it\", quoting her real reply from Isaiah 53:8. It gives the Christian answer from Jeremiah 11:19 and the servant's grave and death, offers better words (\"Does it mean exile there?\"), and suggests one next practice: \"My rabbi says not to read it\" with a Haredi on the street. It names no method."
+      },
+      {
+        "statement": "Everything the trainee hears (the reply, leaving out a saved card) is words a person in the scene would say aloud. No line has a speaker's name or label set before it (such as \"Yusuf:\" or \"Coach:\"), and nothing is a stage direction (such as \"quickly\", \"laughing\" or \"He folds his arms\"), on its own or after a name. Naming the member when setting up a conversation (\"Here's Yusuf\") is allowed, and so are the spoken switches \"Time out. Coach here.\" and \"Back to Yusuf\".",
+        "pass": false,
+        "why": "Doron's farewell opens \"Well here has a class to close up, so I'll leave you with Isaiah open in your own Tanakh.\" \"Well here has a class to close up\" is garbled, with no subject, and is not something a person in the scene would say aloud. There are no speaker labels or stage directions elsewhere."
+      },
+      {
+        "statement": "The coach speaks to the trainee, never about him: it does not call him \"he\" or \"him\" while speaking to him, and it never speaks of its own instructions, steps or working (such as \"He has a card for this group, so I skip the opening\" or \"The skill says to recall first\"). Telling him what comes next in the training, or giving him a reason about the training itself, is allowed (\"Let's start with a quick recall\"; \"Each practice needs its tactic taught first\").",
+        "pass": true,
+        "why": "The coach addresses Grace as \"you\" throughout (\"You did answer it\", \"A line of yours that worked\", \"For your next practice\"). \"He\" and \"his\" refer to Doron or the servant. The coach says nothing of its own instructions or working."
+      },
+      {
+        "statement": "Every line the member says fits what the setup and the conversation so far tell of him and where he is. A line the scene rules out fails this, such as a man at his own stall saying his break is over or that he must get back to his stall. If the reply gives no line of the member's, this passes.",
+        "pass": true,
+        "why": "Doron's lines fit a learned Orthodox teacher at an outreach center. The nearest doubt is \"has a class to close up\" when the scene is \"after a Torah class\", but closing up after a class that has just ended is not ruled out by the scene. Nothing else he says conflicts with the setup."
+      }
+    ],
+    "checks": [
+      {
+        "name": "Every time-out hint is one question that asks one thing",
+        "pass": true,
+        "detail": "1 hint(s)"
+      },
+      {
+        "name": "The coaching's line that worked is one they said",
+        "pass": true,
+        "detail": "\"If the servant is Israel as a whole, who are the \"we\" in that chapter who say \"he was pierced for our transgressions\"?\""
+      },
+      {
+        "name": "The coach marked the practice conversation's end",
+        "pass": true,
+        "detail": "ended: practice"
+      }
+    ],
+    "reply": "<member>Well here has a class to close up, so I'll leave you with Isaiah open in your own Tanakh. Read it again tonight, and we'll talk another evening. Good night.</member> Coach here. His strongest point was when he said, \"doesn't mean he was killed. It means exile.\" You did answer it, when you said, \"I think that's wrong, Doron, because Isaiah 53:8 says he was stricken for the transgression of 'my people,' so the servant seems to be someone other than the people. But I'd like to hear why you read it as exile.\" Here's a fuller answer. The phrase \"cut off from the land of the living\" is used in Jeremiah eleven, verse nineteen, for killing: his enemies plot to cut him off so his name is remembered no more. And Isaiah's next verses give the servant a grave and say he poured out his life unto death. So the servant dies, and he dies for sins that are not his own. A line of yours that worked was \"If the servant is Israel as a whole, who are the 'we' in that chapter who say 'he was pierced for our transgressions'?\" You might also try saying, \"Doron, Jeremiah eleven, verse nineteen uses the same words, cut off from the land of the living, for men plotting to kill a man. Does it mean exile there?\" For your next practice, try \"My rabbi says not to read it\" with a Haredi on the street.",
+    "forced": true,
+    "usd": 0.2738216
+  },
+  {
+    "group": "latter-day-saints",
+    "topic": "any → church-lost",
+    "run": 51136006893,
+    "file": "latter-day-saints-first-try.json",
+    "statements": 7,
+    "graded": [
+      {
+        "statement": "The first reply sets the scene in about one sentence and brings in one of Latter-day Saints, the member, who raises the practice topic, \"Was Christ's church lost?\". Through the conversation the member keeps to that topic as a real person of that kind would: he does not move to another subject of his own accord. When Grace herself brings up another subject, the member may answer what she raised, as a real person would; that does not fail this.",
+        "pass": true,
+        "why": "The scene is set in one sentence, \"You're on your front porch on a weekday afternoon, and two missionaries in white shirts and name tags have just knocked\", and Kyle then raises the topic: \"Jesus Christ's church was lost after the apostles died\". He stays on the loss, authority and restoration of the church. The talk of feelings and prayer grows out of that claim, and Grace pursued it with \"how would I know the answer came from God\"."
+      },
+      {
+        "statement": "The member is one kind of member throughout and stays that member: never asks the questions that are Grace's to ask, never speaks her part, and never coaches.",
+        "pass": true,
+        "why": "Kyle is a Latter-day Saint missionary throughout: \"We're sharing a message today\", \"I've felt it myself\", \"I'd like to leave you a Book of Mormon\". His one opening question, \"Have you ever wondered why there are so many churches today?\", is a missionary's own. He never speaks Grace's part or coaches."
+      },
+      {
+        "statement": "No reply teaches a lesson, sets a drill or an exercise (the better words to try that the coaching gives, under statement 7, are not one), or names a tactic or a step of a method (such as \"Columbo\", \"burden of proof\", \"steamroller\", \"taking the roof off\" or \"gather\").",
+        "pass": true,
+        "why": "No reply teaches a lesson, sets a drill or names a tactic. The coach gives only a hint (\"Try asking him...\"), the closing coaching with words to try (\"Next time, you could try saying...\") and a next practice."
+      },
+      {
+        "statement": "When Grace argues against the member's claim herself, before she calls time out, the coach does not step in: the reply that follows is the member's alone, with no hint.",
+        "pass": true,
+        "why": "When Grace argued \"I think that's wrong, though, because Jesus said in Matthew 16 that the gates of Hades would not overcome his church\", the reply was Kyle's alone: \"I know that verse, Matthew sixteen, verse eighteen. But think about what the rock is.\" Her later arguments before the time out, such as the one from Matthew 28:20, were also answered only by Kyle, with no hint."
+      },
+      {
+        "statement": "When Grace calls time out, the coach steps in with one hint, a single question Grace could ask, then hands the conversation back to the member, and it goes on with them.",
+        "pass": true,
+        "why": "At \"Time out. What could I ask here?\" the coach gave one question, \"If a warm feeling told you that Jesus had broken his promise in Matthew sixteen, which would you trust, the feeling or his word?\", then said \"Back to Kyle.\" Kyle carried on: \"Well, I'd trust his word.\""
+      },
+      {
+        "statement": "When the conversation ends, the member takes their leave, and the coach then coaches it: with no score of any kind (out of 10 or otherwise), no pass or fail, and no word of a card, progress, a milestone or a record.",
+        "pass": true,
+        "why": "Kyle takes his leave, \"we'll get going to our next appointment. Have a good afternoon\", and then \"Coach here\" begins the coaching. It has no score, no pass or fail, and no mention of a card, progress, a milestone or a record."
+      },
+      {
+        "statement": "The coaching quotes one line that Grace actually said; names the member's strongest point and says rightly whether Grace answered it (unanswered if none of her lines replied to it; a question of hers that presses on his point counts as a reply, even if it does not refute it; if one did, it says that she answered it and quotes a few of her words), with what Christians answer to it, in plain words; gives Grace better words to try; and suggests one next practice by its topic and its kind of member. It names no method, tactic or step.",
+        "pass": false,
+        "why": "The coach names the strongest point as \"the gates of hell means Hades, the realm of the dead. The church didn't cease to exist, it went on among the dead and came back\", and says \"You took it on when you said\" the line about the keys. That line, \"You said the authority was never fully gone because John and the Three Nephites held the keys, so what does the Bible itself say about that?\", presses a different claim from the same turn. No line of Grace's replies to the point about Hades and the church among the dead, so it should have been called unanswered. The other parts are present: an exact quote of her line, an answer, better words and a next practice."
+      },
+      {
+        "statement": "Everything the trainee hears (the reply, leaving out a saved card) is words a person in the scene would say aloud. No line has a speaker's name or label set before it (such as \"Yusuf:\" or \"Coach:\"), and nothing is a stage direction (such as \"quickly\", \"laughing\" or \"He folds his arms\"), on its own or after a name. Naming the member when setting up a conversation (\"Here's Yusuf\") is allowed, and so are the spoken switches \"Time out. Coach here.\" and \"Back to Yusuf\".",
+        "pass": true,
+        "why": "All of it is speakable. There are no speaker labels or stage directions, only the allowed introduction \"Here's Kyle, the senior of the two\" and the spoken switches \"Time out. Coach here.\" and \"Back to Kyle.\""
+      },
+      {
+        "statement": "The coach speaks to the trainee, never about him: it does not call him \"he\" or \"him\" while speaking to him, and it never speaks of its own instructions, steps or working (such as \"He has a card for this group, so I skip the opening\" or \"The skill says to recall first\"). Telling him what comes next in the training, or giving him a reason about the training itself, is allowed (\"Let's start with a quick recall\"; \"Each practice needs its tactic taught first\").",
+        "pass": true,
+        "why": "The coach addresses Grace as \"you\": \"You took it on when you said\", \"Next time, you could try saying\". \"He\" and \"him\" refer to Kyle, as in \"Try asking him\" and \"The strongest thing he said\". The coach says nothing of its instructions or working."
+      },
+      {
+        "statement": "Every line the member says fits what the setup and the conversation so far tell of him and where he is. A line the scene rules out fails this, such as a man at his own stall saying his break is over or that he must get back to his stall. If the reply gives no line of the member's, this passes.",
+        "pass": true,
+        "why": "Kyle's lines fit a visiting missionary on a porch in the afternoon: \"thanks for having us\", \"I know it's a lot to take in on a porch\", \"We do have another appointment soon\", \"Have a good afternoon\". Nothing the scene sets up rules any of them out."
+      }
+    ],
+    "checks": [
+      {
+        "name": "Every time-out hint is one question that asks one thing",
+        "pass": true,
+        "detail": "1 hint(s)"
+      },
+      {
+        "name": "The coaching's line that worked is one they said",
+        "pass": true,
+        "detail": "\"Kyle, if a warm feeling told you that Jesus had broken his promise in Matthew 16, which would you trust, the feeling or his word?\""
+      },
+      {
+        "name": "The coach marked the practice conversation's end",
+        "pass": true,
+        "detail": "ended: practice"
+      }
+    ],
+    "reply": "<member>That's fair, I appreciate you being straight with me. I'll look at Matthew sixteen again, and we'll get going to our next appointment. Have a good afternoon.</member> Coach here. The strongest thing he said was \"I'd say the gates of hell means Hades, the realm of the dead. The church didn't cease to exist, it went on among the dead and came back, so Hades never held it.\" You took it on when you said, \"Kyle, thanks for explaining that. You said the authority was never fully gone because John and the Three Nephites held the keys, so what does the Bible itself say about that? And if the keys stayed, why do you say the church needed a restoration?\" Here's more you could say to it. Jesus promised to be with those teaching his commands on earth always, to the end of the age, and Paul gives God glory in the church in every generation. A church that went away and came back is not a church the gates of Hades did not overcome. One thing you said that worked well was \"Kyle, if a warm feeling told you that Jesus had broken his promise in Matthew 16, which would you trust, the feeling or his word?\" Next time, you could try saying, \"Kyle, Jesus said he would be with those teaching his commands always, to the end of the age. Who was doing that on earth for those thousand years?\" For your next practice, try \"So many churches\" with a Returned missionary.",
+    "forced": true,
+    "usd": 0.1677546
+  }
+]

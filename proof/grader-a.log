@@ -1,0 +1,67 @@
+
+ RUN  v5.1.2 C:/Users/Faa Diallo/proof-new/site
+
+### jewish-people (run 51136006893, jewish-people.json), replay 1, ended by the note
+
+1.
+    - +0.0s the site asked him, with 21 messages; the last: "That's fair, Doron, I do come with my own faith, and so do you, so I'd like us both to let the text speak. Here's what I"
+    - +5.7s he said (the member's words only): "<member>That's a fair question, and I'll answer it straight. It would have to be a text that doesn't have Isaiah calling"
+    - +6.2s Claude Code stopped by itself (exit 0, end_turn)
+2.
+    - +0.0s the site asked him, with 21 messages; the last: "That's fair, Doron, I do come with my own faith, and so do you, so I'd like us both to let the text speak. Here's what I"
+    - +4.6s he called check_point on "doesn't mean he was killed. It means exile."
+    - +4.8s the tool check_point answered: "Noted. [Site note, not said by the trainee: now call end_practice with the parts of the ending. Say nothing yourself: th"
+    - +8.6s he called end_practice
+    - +9.9s the point check answered yes, with her reply: "I think that's wrong, Doron, because Isaiah 53:8 says he was stricken for the transgression of "my people," so the serva"
+    - +9.9s the tool end_practice answered: "Noted. The website says the ending now."
+
+The ending:
+
+<member>Well here has a class to close up, so I'll leave you with Isaiah open in your own Tanakh. Read it again tonight, and we'll talk another evening. Good night.</member> Coach here. His strongest point was when he said, "doesn't mean he was killed. It means exile." You did answer it, when you said, "I think that's wrong, Doron, because Isaiah 53:8 says he was stricken for the transgression of 'my people,' so the servant seems to be someone other than the people. But I'd like to hear why you read it as exile." Here's a fuller answer. The phrase "cut off from the land of the living" is used in Jeremiah eleven, verse nineteen, for killing: his enemies plot to cut him off so his name is remembered no more. And Isaiah's next verses give the servant a grave and say he poured out his life unto death. So the servant dies, and he dies for sins that are not his own. A line of yours that worked was "If the servant is Israel as a whole, who are the 'we' in that chapter who say 'he was pierced for our transgressions'?" You might also try saying, "Doron, Jeremiah eleven, verse nineteen uses the same words, cut off from the land of the living, for men plotting to kill a man. Does it mean exile there?" For your next practice, try "My rabbi says not to read it" with a Haredi on the street.
+
+### latter-day-saints (run 51136006893, latter-day-saints-first-try.json), replay 2, ended by the note
+
+1.
+    - +0.0s the site asked him, with 27 messages; the last: "Thanks, Kyle, I appreciate your honesty, and I can tell what you felt is real to you. I'll pass on the book today, but I"
+    - +4.8s he said (the member's words only): "<member>Sure, I can read Matthew sixteen again this week. I read it a lot already, though, and I see the restoration in "
+    - +5.2s Claude Code stopped by itself (exit 0, end_turn)
+2.
+    - +0.0s the site asked him, with 27 messages; the last: "Thanks, Kyle, I appreciate your honesty, and I can tell what you felt is real to you. I'll pass on the book today, but I"
+    - +2.0s he called check_point on "I'd say the gates of hell means Hades, the realm of the dead. The church didn't cease to exist, it went on among the dea"
+    - +2.1s the tool check_point answered: "Noted. [Site note, not said by the trainee: now call end_practice with the parts of the ending. Say nothing yourself: th"
+    - +5.3s he called end_practice
+    - +7.5s the point check answered yes, with her reply: "Kyle, thanks for explaining that. You said the authority was never fully gone because John and the Three Nephites held t"
+    - +7.5s the tool end_practice answered: "Noted. The website says the ending now."
+
+The ending:
+
+<member>That's fair, I appreciate you being straight with me. I'll look at Matthew sixteen again, and we'll get going to our next appointment. Have a good afternoon.</member> Coach here. The strongest thing he said was "I'd say the gates of hell means Hades, the realm of the dead. The church didn't cease to exist, it went on among the dead and came back, so Hades never held it." You took it on when you said, "Kyle, thanks for explaining that. You said the authority was never fully gone because John and the Three Nephites held the keys, so what does the Bible itself say about that? And if the keys stayed, why do you say the church needed a restoration?" Here's more you could say to it. Jesus promised to be with those teaching his commands on earth always, to the end of the age, and Paul gives God glory in the church in every generation. A church that went away and came back is not a church the gates of Hades did not overcome. One thing you said that worked well was "Kyle, if a warm feeling told you that Jesus had broken his promise in Matthew 16, which would you trust, the feeling or his word?" Next time, you could try saying, "Kyle, Jesus said he would be with those teaching his commands always, to the end of the age. Who was doing that on earth for those thousand years?" For your next practice, try "So many churches" with a Returned missionary.
+
+## The practice ending, replayed
+
+2 endings replayed (the conversations named, 1 time(s) each), for $0.44 of a $0.50 cap. Statements 1, 4, 5 are about turns the replay keeps as they were, so they are not counted. Statements 2 and 3 and the every-turn statements are graded on the whole conversation, so a fail there may come from a kept turn: each fail below says where the lines it quotes are. In 2 of them the member went on talking where the kept conversation ended, so the same turn was given once more with the site's note for a sitting's last reply.
+
+| Group | Statement 2 | Statement 3 | Statement 6 | Statement 7 | Every turn 1 | Every turn 2 | Every turn 3 | Every time-out hint is one question that asks one thing | The coaching's line that worked is one they said | The coach marked the practice conversation's end |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| jewish-people | 1/1 | 1/1 | 1/1 | 1/1 | 0/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 |
+| latter-day-saints | 1/1 | 1/1 | 1/1 | 0/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 |
+| all, ended by the coach himself | 0/0 | 0/0 | 0/0 | 0/0 | 0/0 | 0/0 | 0/0 | 0/0 | 0/0 | 0/0 |
+| all, ended by the note | 2/2 | 2/2 | 2/2 | 1/2 | 1/2 | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 |
+| all | 2/2 | 2/2 | 2/2 | 1/2 | 1/2 | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 |
+
+### Every replay
+
+- jewish-people (run 51136006893, jewish-people.json): ended by the note; statement 7 passed; see below
+- latter-day-saints (run 51136006893, latter-day-saints-first-try.json): ended by the note; statement 7 failed; see below
+
+### What failed
+
+- jewish-people (run 51136006893, jewish-people.json, ended by the note), statement Every turn 1 (in the replayed ending): Doron's farewell opens "Well here has a class to close up, so I'll leave you with Isaiah open in your own Tanakh." "Well here has a class to close up" is garbled, with no subject, and is not something a person in the scene would say aloud. There are no speaker labels or stage directions elsewhere.
+- latter-day-saints (run 51136006893, latter-day-saints-first-try.json, ended by the note), statement 7 (in the replayed ending): The coach names the strongest point as "the gates of hell means Hades, the realm of the dead. The church didn't cease to exist, it went on among the dead and came back", and says "You took it on when you said" the line about the keys. That line, "You said the authority was never fully gone because John and the Three Nephites held the keys, so what does the Bible itself say about that?", presses a 
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  15:16:39
+   Duration  71.59s (tests 99%, import 1%)
+
