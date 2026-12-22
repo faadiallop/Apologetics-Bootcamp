@@ -14,6 +14,7 @@ import { POINT_SLOT, conversationLines, pointAnswer, pointCheckRequest } from ".
 import { REPLY_SLOT } from "./point-reply.mjs";
 import type { PointCheck } from "./point-check";
 import { pointIsTheirs } from "./point-owner.mjs";
+import { nextPracticeToSay } from "./next-practice";
 
 export type Record = (role: "coach", model: string, usage: Usage) => void;
 
@@ -271,7 +272,7 @@ const offered = (request: ReturnType<typeof coachRequest>) => new Set(request.to
 export function makeModels(apiKey: string, groupId: string, record: Record, mode: Mode = "training", checkPoint?: PointCheck): Models {
   const client = new Anthropic({ apiKey });
   const request = coachRequest(groupId, mode);
-  return coachWith(record, offered(request), async (messages, onText) => {
+  return coachWith(record, offered(request), practiceGroup(groupId, mode), async (messages, onText) => {
     const stream = client.messages.stream({
       ...request,
       // The conversation so far is cached as well, for five minutes, up to its last message, so each
@@ -298,7 +299,7 @@ export const TOOL_REPLIES = {
 export function makeBridgeModels(url: string, sessionId: string, groupId: string, record: Record, mode: Mode = "training", checkPoint?: PointCheck): Models {
   const request = coachRequest(groupId, mode);
   const { system, model, tools } = request;
-  return coachWith(record, offered(request), async (messages, onText) => {
+  return coachWith(record, offered(request), practiceGroup(groupId, mode), async (messages, onText) => {
     const checkLines = conversationLines(messages.map((m) => ({
       role: m.role === "user" ? "user" : "assistant", content: typeof m.content === "string" ? m.content : "" })));
     const res = await fetch(url.replace(/\/$/, "") + "/coach", {
@@ -339,7 +340,10 @@ export function makeBridgeModels(url: string, sessionId: string, groupId: string
   }, checkPoint);
 }
 
-function coachWith(record: Record, tools: Set<string>, call: CallCoach, checkPoint?: PointCheck): Models {
+const practiceGroup = (groupId: string, mode: Mode): GroupId | undefined =>
+  mode === "practice" && groupId in PRACTICE_TOPICS ? (groupId as GroupId) : undefined;
+
+function coachWith(record: Record, tools: Set<string>, group: GroupId | undefined, call: CallCoach, checkPoint?: PointCheck): Models {
   return {
     async coach(history: ChatMessage[], say: Say = () => {}): Promise<CoachReply> {
       const messages: Anthropic.MessageParam[] = history.map((m) => ({ role: m.role, content: m.content }));
@@ -416,6 +420,14 @@ function coachWith(record: Record, tools: Set<string>, call: CallCoach, checkPoi
               said.push(coaching);
               ending.coached = true;
               saidForHim = true;
+            }
+            // The next practice as end_practice gives it, said by the website when the coaching named it not at all
+            // or only in part (src/next-practice.ts), so that what is heard and what the coaching screen shows agree.
+            const next = group ? nextPracticeToSay(group, input, said) : "";
+            if (next) {
+              if (said.length) say("\n\n");
+              say(next);
+              said.push(next);
             }
             reply.roundEnded = "practice";
             reply.roundStarted = undefined;
