@@ -12,7 +12,7 @@ import type { ChatMessage } from "./round";
 import { toolMarkupFilter } from "./markup";
 import { ANSWER_SLOT, LINES_SLOT, answerCheckRequest, conversationLines } from "./point-check";
 import type { AnswerCheck } from "./point-check";
-import { CLAIM_REPLIES, judgeClaim, judgeEnd, newEnding, outcomeOf } from "./ending-parts.mjs";
+import { CLAIM_REPLIES, END_REPLIES, judgeClaim, judgeEnd, newEnding, outcomeOf } from "./ending-parts.mjs";
 import type { Asked } from "./ending-parts.mjs";
 import { endingToSay, heldWords, triedWords } from "./ending";
 import { memberName } from "./member-name";
@@ -198,6 +198,7 @@ export const CHECKED = {
   notHisToSay: "His answer to their last words holds a thanks, a goodbye, a reason for leaving, his name or a thing from the scene." +
     note("call end_practice again, with reply_to_them only his answer to what they asked, in one sentence, or empty; the website says his goodbye. Say nothing yourself."),
   notHers: "That line is not one of theirs word for word." + note("call end_practice again, with worked copied exactly from one of their lines. Say nothing yourself."),
+  hints: "That line is from their first turn after a time-out, where the words are your own hint." + note("call end_practice again, with worked copied exactly from another turn of theirs. Say nothing yourself."),
   ended: "Noted. The website says the ending now.",
 };
 
@@ -371,7 +372,7 @@ export function coachWith(record: Record, tools: Set<string>, group: GroupId | u
               const claim = ending.claim || null;
               ended = { claim, outcome: claim && outcomeOf(await found), end: ending.end };
             }
-            content = verdict === "taken" ? CHECKED.ended : verdict === "early" ? CHECKED.early : verdict === "not his" ? CHECKED.notHisToSay : CHECKED.notHers;
+            content = CHECKED[END_REPLIES[verdict]];
           } else if ((SAVE_TOOLS as string[]).includes(block.name)) {
             const save = saveFrom(block.name as SaveTool, (block.input ?? {}) as { [key: string]: unknown });
             if (save) {

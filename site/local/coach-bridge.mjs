@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { askClaudeCode, findAnswer } from "./point-check.mjs";
-import { CLAIM_REPLIES, judgeClaim, judgeEnd, newEnding, outcomeOf } from "../src/ending-parts.mjs";
+import { CLAIM_REPLIES, END_REPLIES, judgeClaim, judgeEnd, newEnding, outcomeOf } from "../src/ending-parts.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.COACH_BRIDGE_PORT || 8788);
@@ -234,7 +234,7 @@ createServer(async (req, res) => {
         trace(run, "check", { answer: outcome ?? "no claim", ...(said ? { reply: said } : {}) });
         found.finish?.({ claim, outcome, end: found.state.end });
       }
-      text = verdict === "taken" ? found.checked.ended : verdict === "early" ? found.checked.early : verdict === "not his" ? found.checked.notHisToSay : found.checked.notHers;
+      text = found.checked[END_REPLIES[verdict]] ?? text;
     }
     res.writeHead(200, { "content-type": "application/json" });
     return res.end(JSON.stringify({ text }));

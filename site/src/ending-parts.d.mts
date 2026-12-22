@@ -5,7 +5,7 @@ export function words(text: string | null | undefined): string[];
 export type Place = { at: number; quote: string };
 export function claimPlace(claim: string, lines: string[]): Place | null;
 export function isTimeOut(text: string | null | undefined): boolean;
-export type HerTurn = { at: number; lines: { at: number; text: string }[] };
+export type HerTurn = { at: number; hinted: boolean; lines: { at: number; text: string }[] };
 export function herTurns(lines: string[]): HerTurn[];
 export type Found = string[] | null;
 export function readFound(text: string | null | undefined): Found;
@@ -21,6 +21,7 @@ export type EndInput = { reply_to_them?: unknown; worked?: unknown; next_topic?:
 export type EndingState = { claim: Claim | false | null; rows: Set<number>; claimBack: boolean; endBack: boolean; workedBack: boolean; replyBack: boolean; member: string; scene: string; end: (EndInput & { worked: string; reply_to_them: string }) | null };
 export function newEnding(member?: string, scene?: string, rows?: Iterable<number>): EndingState;
 export function judgeClaim(state: EndingState, input: ClaimInput | null | undefined, lines: string[]): "taken" | "not his" | "too late" | "no row" | "none";
-export function judgeEnd(state: EndingState, input: EndInput, lines: string[]): "taken" | "early" | "not hers" | "not his";
+export function judgeEnd(state: EndingState, input: EndInput, lines: string[]): "taken" | "early" | "not hers" | "the hint's" | "not his";
+export const END_REPLIES: { taken: "ended"; early: "early"; "not hers": "notHers"; "the hint's": "hints"; "not his": "notHisToSay" };
 export const CLAIM_REPLIES: { taken: "taken"; "not his": "notHis"; "too late": "tooLate"; "no row": "noRow"; none: "noClaim" };
 export function notHisToSay(reply: unknown, member?: string, scene?: string): "thanks" | "goodbye" | "leaving" | "name" | "scene" | null;

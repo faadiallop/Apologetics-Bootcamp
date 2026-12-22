@@ -27,8 +27,11 @@ const text = (v: unknown) => (typeof v === "string" ? v.replace(/<\/?member>/g, 
 
 /** Words said as a quote, with the mark that ends the sentence inside it. */
 function quoted(words: string): string {
-  const w = words.replace(/^["'“”‘’\s]+|["'“”‘’\s]+$/g, "").replace(/[,;:]+$/, "").replace(/["“”]/g, "'");
-  return /[.?!]$/.test(w) ? `"${w}"` : `"${w}."`;
+  let w = words.replace(/^["'“”‘’\s]+|["'“”‘’\s]+$/g, "").replace(/[,;:]+$/, "");
+  // A quote within it that opened or closed at its edge lost that mark: give it back.
+  if ((w.match(/["“”]/g) ?? []).length % 2) w = /["”]\s*$/.test(words) ? `${w}"` : `"${w}`;
+  w = w.replace(/["“”]/g, "'");
+  return /[.?!]'?$/.test(w) ? `"${w}"` : `"${w}."`;
 }
 
 const sentence = (words: string) => (/[.?!]["'”’]?$/.test(words) ? words : words + ".");

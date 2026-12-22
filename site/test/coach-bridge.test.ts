@@ -243,7 +243,7 @@ describe("the local coach bridge (local/coach-bridge.mjs)", () => {
 
   // The ending's parts, judged within the run by the website's own rule (src/ending-parts.mjs): the site sends its
   // answers, the check's request with places for the answer and the conversation, the lines and the bank's rows.
-  const CHECKED = { taken: "Taken.", notHis: "Not his.", tooLate: "Too late.", noRow: "No row.", noClaim: "No claim.", early: "Not yet.", notHers: "Not hers.", ended: "Ended." };
+  const CHECKED = { taken: "Taken.", notHis: "Not his.", tooLate: "Too late.", noRow: "No row.", noClaim: "No claim.", early: "Not yet.", notHers: "Not hers.", hints: "The hint's.", ended: "Ended." };
   const LINES = [
     "Member: The Injil we have today was corrupted by Paul, that much is plain.",
     "Trainee: Which Injil do you mean?",
@@ -258,7 +258,7 @@ describe("the local coach bridge (local/coach-bridge.mjs)", () => {
   };
   const tool = (id: string, name: string, input: Record<string, unknown> = {}) => assistant({ type: "tool_use", id, name: `mcp__coach__${name}`, input });
   const POINT = { claim: "The Injil we have today was corrupted by Paul", row: 69, next_words: "Which Injil do you mean?", answer: "Paul preached what the eyewitnesses preached.", try_saying: "x" };
-  const CLAIM = { at: 0, quote: POINT.claim, row: 69, next: POINT.next_words, answer: POINT.answer, trySaying: "x" };
+  const CLAIM = { at: 0, quote: "The Injil we have today was corrupted by Paul, that much is plain.", row: 69, next: POINT.next_words, answer: POINT.answer, trySaying: "x" };
   const END = { reply_to_them: "", worked: "Which Injil do you mean?", next_topic: "paul", next_member: "Academic" };
 
   // Release run 51136006893 (Latter-day Saints): a point joined from two of his lines passed her question between

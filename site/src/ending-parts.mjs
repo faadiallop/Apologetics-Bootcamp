@@ -12,8 +12,9 @@
 // (outcomeOf). A claim that fails is sent back once for another; a second failure leaves the claim out, and the
 // ending still goes out.
 //
-// The line that worked goes back once when it is not hers word for word; the second time, the sentence of hers
-// nearest to it takes its place, so that what is said is hers.
+// The line that worked goes back once when it is not hers word for word, or is the coach's hint said again; the second
+// time, the sentence of hers nearest to it takes its place, or none does when it is the hint still. Quotes of either of
+// them are said in whole sentences.
 
 /** Where the site puts the answer and the conversation into a check request built before either is known
  *  (src/point-check.ts; the local bridge fills them in). */
@@ -46,13 +47,29 @@ function find(sp, w) {
   return -1;
 }
 
-/** His words from the i-th to the j-th, as he said them, with the mark that ends them. */
-function cut(text, sp, i, j) {
-  const tail = String(text).slice(sp[j].end).match(/^[.?!]*/)[0];
-  return String(text).slice(sp[i].start, sp[j].end) + tail;
+/** The whole sentences that hold the words from the i-th to the j-th, as they were said. A quote cut mid-sentence can
+ *  say what the speaker did not: her rebuttal came out as "I respect that you take the cross seriously", and his claim
+ *  as "Isaiah says it himself, over and over" (the eight endings of Dec 22, 2026). */
+function sentences(text, sp, i, j) {
+  const t = String(text);
+  const ends = [...t.matchAll(/[.?!\u2026]+["'\u201d\u2019)\]]*(?=\s+["'\u201c\u2018([]*[\p{Lu}\d]|\s*$)/gu)].map((m) => m.index + m[0].length);
+  const from = ends.filter((e) => e <= sp[i].start).at(-1) ?? 0;
+  return t.slice(from, ends.find((e) => e >= sp[j].end) ?? t.length).trim();
 }
 
-/** The claim's place, { at, quote }, when its words stand in a row in one line of his, at least six of them; the first
+/** Words quoted from one line, widened to the whole sentences that hold them; as they were quoted when they stand in a
+ *  row in none of the lines. */
+function whole(quoted, texts) {
+  const w = words(quoted);
+  for (const text of w.length ? texts : []) {
+    const sp = spans(text);
+    const i = find(sp, w);
+    if (i >= 0) return sentences(text, sp, i, i + w.length - 1);
+  }
+  return String(quoted ?? "").trim();
+}
+
+/** The claim's place, { at, quote }, quote being the whole sentences it stands in, when its words stand in a row in one line of his, at least six of them; the first
  *  such line, so that a claim he made again is counted from the first time. Else null. */
 export function claimPlace(claim, lines) {
   const w = words(claim);
@@ -60,7 +77,7 @@ export function claimPlace(claim, lines) {
   for (const line of linesOf(lines, "Member")) {
     const sp = spans(line.text);
     const i = find(sp, w);
-    if (i >= 0) return { at: line.at, quote: cut(line.text, sp, i, i + w.length - 1) };
+    if (i >= 0) return { at: line.at, quote: sentences(line.text, sp, i, i + w.length - 1) };
   }
   return null;
 }
@@ -68,29 +85,30 @@ export function claimPlace(claim, lines) {
 /** Whether a line of hers only calls time out. */
 export const isTimeOut = (text) => /^\W*time[\s-]?out\b/i.test(String(text ?? ""));
 
-/** Her turns, in order, each { at, lines: [{ at, text }] }: her lines with none of his between them, and time-outs left
- *  out. */
+/** Her turns, in order, each { at, hinted, lines: [{ at, text }] }: her lines with none of his between them, and
+ *  time-outs left out. A turn is hinted when it is her first after a time-out, where she uses the coach's hint. */
 export function herTurns(lines) {
   const turns = [];
-  let turn = null;
+  let turn = null, hinted = false;
   (lines ?? []).forEach((line, at) => {
     const m = String(line).match(/^(Trainee|Member):\s*([\s\S]*)$/);
     if (!m) return;
     if (m[1] === "Member") { turn = null; return; }
-    if (isTimeOut(m[2])) { turn = null; return; }
-    if (!turn) turns.push((turn = { at, lines: [] }));
+    if (isTimeOut(m[2])) { turn = null; hinted = true; return; }
+    if (!turn) turns.push((turn = { at, hinted, lines: [] }));
+    hinted = false;
     turn.lines.push({ at, text: m[2] });
   });
   return turns;
 }
 
-/** Her words that came next after the line at `at`, as the coach copied them when they stand in that turn of hers,
- *  else the sentence of that turn nearest to them, so that what is said is always hers. */
+/** Her words that came next after the line at `at`: the whole sentences the coach copied from when they stand in that
+ *  turn of hers, else the sentence of that turn nearest to them, so that what is said is always hers. */
 function nextWords(quoted, lines, at) {
   const turn = herTurns(lines).find((t) => t.at > at);
   if (!turn) return "";
   const own = turn.lines.map((l) => `Trainee: ${l.text}`);
-  return isHers(quoted, own) ? String(quoted).trim() : nearestHers(quoted, own) || turn.lines[0].text;
+  return isHers(quoted, own) ? whole(quoted, turn.lines.map((l) => l.text)) : nearestHers(quoted, own) || turn.lines[0].text;
 }
 
 /** What the check found: her lines that give the answer, as it copied them; [] when it said there is none; null when
@@ -200,19 +218,23 @@ export function judgeClaim(state, input, lines) {
 export const CLAIM_REPLIES = { taken: "taken", "not his": "notHis", "too late": "tooLate", "no row": "noRow", none: "noClaim" };
 
 /** end_practice: "early" once when no claim was handed over before it, "not hers" once when the line that worked is
- *  not hers word for word, "not his" once when his answer to her last words holds what notHisToSay finds, else
- *  "taken", with the end in state: a line that worked still not hers replaced by the sentence of hers nearest to it,
- *  and an answer still not his to say left out. */
+ *  not hers word for word, or "the hint's" when it is from her first turn after a time-out, where the words are the
+ *  coach's own hint (four of the eight endings of Dec 22, 2026, praised her for one), "not his" once when his answer to her last words holds what notHisToSay finds, else
+ *  "taken", with the end in state: the line that worked in whole sentences; one still not hers replaced by the
+ *  sentence of hers nearest to it; the hint's words, and an answer still not his to say, left out. */
 export function judgeEnd(state, input, lines) {
   if (state.claim === null && !state.endBack) {
     state.endBack = true;
     return "early";
   }
   const worked = typeof input?.worked === "string" ? input.worked : "";
-  const hers = isHers(worked, lines);
+  const own = herTurns(lines).filter((t) => !t.hinted).flatMap((t) => t.lines);
+  const ownLines = own.map((l) => `Trainee: ${l.text}`);
+  const hers = isHers(worked, ownLines);
+  const hint = !hers && isHers(worked, lines);
   if (!hers && !state.workedBack) {
     state.workedBack = true;
-    return "not hers";
+    return hint ? "the hint's" : "not hers";
   }
   const reply = typeof input?.reply_to_them === "string" ? input.reply_to_them : "";
   const wrong = notHisToSay(reply, state.member, state.scene);
@@ -220,6 +242,9 @@ export function judgeEnd(state, input, lines) {
     state.replyBack = true;
     return "not his";
   }
-  state.end = { ...input, worked: hers ? worked : nearestHers(worked, lines), reply_to_them: wrong ? "" : reply };
+  state.end = { ...input, worked: hers ? whole(worked, own.map((l) => l.text)) : hint ? "" : nearestHers(worked, ownLines), reply_to_them: wrong ? "" : reply };
   return "taken";
 }
+
+/** The site's answer to each verdict on an end, by its name in CHECKED (src/anthropic.ts). */
+export const END_REPLIES = { taken: "ended", early: "early", "not hers": "notHers", "the hint's": "hints", "not his": "notHisToSay" };

@@ -42,10 +42,10 @@ describe("her turns", () => {
 describe("check_point", () => {
   const begin = () => newEnding("Karim", "", [35, 36]);
 
-  it("takes his words from one line, a row of the bank, and her next words as she said them", () => {
+  it("takes his words from one line, a row of the bank, and her next words as she said them, each in whole sentences", () => {
     const state = begin();
     expect(judgeClaim(state, jonah, KARIM)).toBe("taken");
-    expect(state.claim).toEqual({ at: 0, quote: JONAH, row: 36, next: "The soldier pierced Jesus' side", answer: jonah.answer, trySaying: jonah.try_saying });
+    expect(state.claim).toEqual({ at: 0, quote: `Think of the sign of Jonah: ${JONAH}`, row: 36, next: "The soldier pierced Jesus' side and John says blood and water came out, which tells me he was already dead.", answer: jonah.answer, trySaying: jonah.try_saying });
   });
 
   it("puts her own sentence in place of next words she did not say, or said elsewhere", () => {
