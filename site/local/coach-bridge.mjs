@@ -89,7 +89,7 @@ function runCoach(body, write) {
     const run = randomUUID();
     spoken.set(run, false);
     const ending = { request: body.check ?? null, checked: body.checked ?? {}, lines: body.checkLines ?? [], state: newEnding(body.member ?? "", body.scene ?? "", body.rows ?? []),
-      found: Promise.resolve(null), finish: null };
+      found: Promise.resolve([]), finish: null };
     endings.set(run, ending);
     const { words, resume } = promptFor(body.session, body.messages);
     trace(run, "start", { session: String(body.session).slice(0, 8), messages: body.messages.length, resumed: Boolean(resume),

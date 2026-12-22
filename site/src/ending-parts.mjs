@@ -106,24 +106,42 @@ export function readFound(text) {
   return /(?:^|\n)[\s*_"'“]*(?:Theirs[\s*_]*:[\s*_]*)?none\b/i.test(all) ? [] : null;
 }
 
-/** What she is told of his claim at line `at`, by where her lines that give the answer stand:
- *  "met" (after his claim), "hinted" (after it, but only in her turn after a time-out), "earlier" (only before it),
- *  "left" (the check found none), or "unsure" (it said neither, or copied words that are in no line of hers), when
- *  nothing is said of what she left out. words: her line that gives it, as the check copied it. */
-export function outcomeOf(found, lines, at) {
-  if (!Array.isArray(found)) return { kind: "unsure", words: "" };
-  if (!found.length) return { kind: "left", words: "" };
-  const hits = [];
+/** Her words that a check copied, each with where it stands: the turn, the line, and its first and last word there.
+ *  Words that are in no line of hers are left out. */
+function placesOf(found, lines) {
+  const places = [];
   for (const copied of found) {
     const w = words(copied);
     if (w.length < FEWEST) continue;
-    for (const turn of herTurns(lines)) if (turn.lines.some((l) => find(spans(l.text), w) >= 0)) hits.push({ turn, words: copied });
+    for (const turn of herTurns(lines)) for (const line of turn.lines) {
+      const from = find(spans(line.text), w);
+      if (from >= 0) places.push({ turn, at: line.at, from, to: from + w.length - 1, words: copied });
+    }
   }
-  const after = hits.filter((h) => h.turn.at > at);
+  return places;
+}
+
+/** What she is told of his claim at line `at`, from the check asked twice (asked: what each asking found). The first
+ *  test of the check (Dec 22, 2026) credited her with 4 of 20 answers she did not give in one round and 2 in the next,
+ *  mostly in one asking of the two, while every answer she gave was found in both. So something is said of her only
+ *  where both askings agree. That catches a check that wavers, not one that is steadily wrong: asking the same model
+ *  again is no second witness, which is why she hears the answer whatever she is told.
+ *  "met" (both found it in the same line of hers, after his claim), "hinted" (the same, but only in her turn after a
+ *  time-out), "earlier" (the same line in both, before his claim, and neither found one after it), "left" (both found
+ *  none), else "unsure". Two finds are the same line when they stand in one line of hers and share words there; words:
+ *  the longer of the two. */
+export function outcomeOf(asked, lines, at) {
+  const unsure = { kind: "unsure", words: "" };
+  if (!Array.isArray(asked) || asked.length < 2 || !asked.every(Array.isArray)) return unsure;
+  if (asked.every((found) => !found.length)) return { kind: "left", words: "" };
+  const [one, other] = asked.map((found) => placesOf(found, lines));
+  const same = one.flatMap((a) => other.filter((b) => a.at === b.at && a.from <= b.to && b.from <= a.to).map((b) => (b.to - b.from > a.to - a.from ? b : a)));
+  const after = same.filter((h) => h.turn.at > at);
   const own = after.find((h) => !h.turn.hinted);
   if (own) return { kind: "met", words: own.words };
   if (after.length) return { kind: "hinted", words: after[0].words };
-  return hits.length ? { kind: "earlier", words: hits.at(-1).words } : { kind: "unsure", words: "" };
+  if (!same.length || [...one, ...other].some((h) => h.turn.at > at)) return unsure;
+  return { kind: "earlier", words: same.at(-1).words };
 }
 
 const plain = (s) => String(s ?? "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();

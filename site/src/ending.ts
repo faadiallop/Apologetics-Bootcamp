@@ -49,8 +49,9 @@ export const WORDINGS = {
   nextWords: [(q: string) => `Your next words were, ${q}`, (q: string) => `What you said next was, ${q}`],
   left: [() => "Here's what you left out.", () => "This is what you left out."],
   earlier: [(q: string) => `You already had an answer to that. Earlier, you said, ${q} That was the moment to bring it back.`, (q: string) => `You had an answer to that already. Before then, you said, ${q} That was the time to bring it back.`],
-  met: [(q: string) => `You met it when you said, ${q} There's nothing to fix there.`, (q: string) => `You answered that when you said, ${q} There's nothing to fix there.`],
-  hinted: [(q: string) => `After your time-out, you met it when you said, ${q} There's nothing to fix there.`, (q: string) => `After your time-out, you answered that when you said, ${q} There's nothing to fix there.`],
+  met: [(q: string) => `You met it when you said, ${q}`, (q: string) => `You answered that when you said, ${q}`],
+  hinted: [(q: string) => `After your time-out, you met it when you said, ${q}`, (q: string) => `After your time-out, you answered that when you said, ${q}`],
+  full: [() => "Here's the full answer, so you have it.", () => "Here's the whole answer, to keep ready."],
   ready: [() => "Here's one answer to have ready.", () => "This is a good answer to have ready."],
   trySaying: [(q: string) => `Next time, you could try saying, ${q}`, (q: string) => `Next time, try something like, ${q}`],
   // His goodbye, said by the website in his voice, in place of one the coach wrote (the owner, Dec 22, 2026): lines that
@@ -96,7 +97,9 @@ export function coaching(parts: EndingParts, pick: Pick = pickBy(parts)): string
   const worked = parts.worked && !sameLine(parts.worked, parts.hers) ? parts.worked : "";
   if (worked && !met) out.push(say("worked", quoted(worked)));
   if (told) out.push(say(met || told === "unsure" ? "claim" : "toWorkOn", quoted(parts.claim)));
-  if (met) out.push(say(told, quoted(parts.hers)));
+  // She hears the answer in full even when she met his claim, so that a check that was wrong about her leaves her with
+  // it all the same (the owner, Dec 22, 2026).
+  if (met) out.push(say(told, quoted(parts.hers)), say("full"), sentence(parts.answer));
   if (told === "earlier") out.push(say("earlier", quoted(parts.hers)), sentence(parts.answer));
   if (told === "left") {
     if (parts.nextWords && !sameLine(parts.nextWords, worked)) out.push(say("nextWords", quoted(parts.nextWords)));

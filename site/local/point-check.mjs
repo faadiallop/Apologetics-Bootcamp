@@ -45,9 +45,13 @@ export function filled(request, answer, lines) {
   return body;
 }
 
-/** Her lines that give the answer, as the check copied them: [] when it found none, null when it could not say
+/** The check asked twice at once, as the site asks it: what each asking found (src/ending-parts.mjs, outcomeOf). */
+export const findAnswer = (request, answer, lines, options) =>
+  Promise.all([askOnce(request, answer, lines, options), askOnce(request, answer, lines, options)]);
+
+/** Her lines that give the answer, as one asking copied them: [] when it found none, null when it could not say
  *  (src/ending-parts.mjs, readFound). */
-export async function findAnswer(request, answer, lines, { key = CHECK_KEY, call = fetch, ask = askClaudeCode, onError = (why) => console.error(`The answer check failed (${why}).`) } = {}) {
+async function askOnce(request, answer, lines, { key = CHECK_KEY, call = fetch, ask = askClaudeCode, onError = (why) => console.error(`The answer check failed (${why}).`) } = {}) {
   if (!request || !answer) return null;
   const body = filled(request, answer, lines);
   try {

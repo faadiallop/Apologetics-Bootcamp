@@ -6,15 +6,14 @@ import { herTurns, words } from "../src/ending-parts.mjs";
 // The answer check's cases (rounds/point-check-cases.json), which test/point-check-live.test.ts asks, checked for
 // nothing: each names a kept conversation, and each yes a line of hers that gives the answer.
 
-type Case = { talk: string; answer: string; gave: boolean; in?: string };
+type Case = { talk: string; answer: string; gave: boolean; set: number; in?: string };
 const { cases, talks } = JSON.parse(readFileSync(join(__dirname, "..", "rounds", "point-check-cases.json"), "utf8")) as { cases: Case[]; talks: Record<string, { from: string; lines: string[] }> };
 const hers = (talk: string) => herTurns(talks[talk].lines).flatMap((t) => t.lines.map((l) => l.text));
 
 describe("the answer check's cases", () => {
-  it("are 20 answers she gave and 20 she did not", () => {
-    expect(cases.filter((c) => c.gave)).toHaveLength(20);
-    expect(cases.filter((c) => !c.gave)).toHaveLength(20);
-    expect(new Set(cases.map((c) => `${c.talk}|${c.answer}`)).size).toBe(40);
+  it("are, in each set, 20 answers she gave and 20 she did not, and none is in both sets", () => {
+    for (const set of [1, 2]) for (const gave of [true, false]) expect(cases.filter((c) => c.set === set && c.gave === gave), `${set}, ${gave}`).toHaveLength(20);
+    expect(new Set(cases.map((c) => `${c.talk}|${c.answer}`)).size).toBe(80);
   });
 
   it("name for each yes a piece of a line of hers, and for a no none", () => {

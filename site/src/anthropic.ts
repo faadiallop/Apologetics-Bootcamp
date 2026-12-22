@@ -13,7 +13,7 @@ import { toolMarkupFilter } from "./markup";
 import { ANSWER_SLOT, LINES_SLOT, answerCheckRequest, conversationLines } from "./point-check";
 import type { AnswerCheck } from "./point-check";
 import { CLAIM_REPLIES, judgeClaim, judgeEnd, newEnding, outcomeOf } from "./ending-parts.mjs";
-import type { Found } from "./ending-parts.mjs";
+import type { Asked } from "./ending-parts.mjs";
 import { endingToSay, heldWords, triedWords } from "./ending";
 import { memberName } from "./member-name";
 import type { Ended } from "./ending";
@@ -306,7 +306,7 @@ export function coachWith(record: Record, tools: Set<string>, group: GroupId | u
       const lines = group ? conversationLines(history) : [];
       const opening = history.find((m) => m.role === "assistant")?.content ?? "";
       const ending = newEnding(memberName(opening) ?? "", sceneOf(opening), group ? bankRows(group) : []);
-      let found: Promise<Found> = Promise.resolve(null);
+      let found: Promise<Asked> = Promise.resolve([]);
       let ended: Ended | undefined;
 
       for (let step = 0; step < 6; step++) {

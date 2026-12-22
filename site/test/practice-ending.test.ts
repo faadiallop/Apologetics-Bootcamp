@@ -47,7 +47,8 @@ describe("a claim she never answered", () => {
     const { reply, replies, checks } = await ending([[[jonah], [karimEnd]]], kept("karim"), "none", "islam");
     expect(answers(replies)).toEqual([CHECKED.taken, CHECKED.ended]);
     // The bridge asks the check the very question the check's cases ask (test/point-check-live.test.ts).
-    expect(checks).toEqual([answerCheckRequest(jonah.input.answer, talks.karim.lines).messages[0].content]);
+    const asked = answerCheckRequest(jonah.input.answer, talks.karim.lines).messages[0].content;
+    expect(checks).toEqual([asked, asked]);
     expect(checks[0]).toBe(filled(answerCheckRequest(ANSWER_SLOT, [LINES_SLOT]), jonah.input.answer, talks.karim.lines).messages[0].content);
     expect(reply.text).toMatch(new RegExp("^" + said(`<member>${oneOf("goodbye")}</member> Coach here\\.`,
       oneOf("worked", `"${karimEnd.input.worked}"`), oneOf("toWorkOn", `"${jonah.input.claim}"`), oneOf("nextWords", `"${jonah.input.next_words}."`),
@@ -69,12 +70,12 @@ describe("a claim whose answer she gave earlier", () => {
 
 // Release run 51090601260, Latter-day Saints, the first try: she gave both of the bank's answers.
 describe("a claim she met", () => {
-  it("is told with her own words, and no fault or better words", async () => {
+  it("is told with her own words and the full answer, and no fault or better words", async () => {
     const lost = check("the church was never destroyed, it was taken from the earth for a time and then brought back", 4, "But Jesus also said he would be with his disciples always",
       "Jesus promised to be with those who teach his commands on earth, always, to the end of the age.");
     const met = "Jesus also said he would be with his disciples always, to the very end of the age, so how does a church taken from the earth for centuries fit with that promise?";
     const { reply } = await ending([[[lost], [end("so how does that fit with a church that was gone for centuries?", "many-churches", "Senior missionary")]]], kept("kyle-reformers"), `Theirs: ${met}`, "latter-day-saints");
-    expect(reply.text).toMatch(said(oneOf("claim", `"${lost.input.claim}."`), oneOf("met", `"${met}"`), oneOf("alsoWorked", '"so how does that fit with a church that was gone for centuries?"'), oneOf("next", "So many churches", "a Senior missionary")));
+    expect(reply.text).toMatch(said(oneOf("claim", `"${lost.input.claim}."`), oneOf("met", `"${met}"`), oneOf("full"), plain(lost.input.answer), oneOf("alsoWorked", '"so how does that fit with a church that was gone for centuries?"'), oneOf("next", "So many churches", "a Senior missionary")));
     expect(reply.text).not.toContain(lost.input.try_saying);
     expect(reply.practiceEnd?.try_saying).toBe("");
   }, 20000);

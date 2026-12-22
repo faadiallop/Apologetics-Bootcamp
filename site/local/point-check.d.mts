@@ -8,4 +8,4 @@ type Options = {
   ask?: (body: Request) => Promise<string>;
   onError?: (why: string) => void;
 };
-export function findAnswer(request: unknown, answer: string, lines: string[], options?: Options): Promise<string[] | null>;
+export function findAnswer(request: unknown, answer: string, lines: string[], options?: Options): Promise<(string[] | null)[]>;

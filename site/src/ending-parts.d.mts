@@ -10,7 +10,9 @@ export function herTurns(lines: string[]): HerTurn[];
 export type Found = string[] | null;
 export function readFound(text: string | null | undefined): Found;
 export type Outcome = { kind: "met" | "hinted" | "earlier" | "left" | "unsure"; words: string };
-export function outcomeOf(found: Found | undefined, lines: string[], at: number): Outcome;
+/** What each of the check's two askings found. */
+export type Asked = Found[];
+export function outcomeOf(asked: Asked | undefined, lines: string[], at: number): Outcome;
 export function nearestHers(quoted: string | null | undefined, lines: string[]): string;
 export function isHers(quoted: string | null | undefined, lines: string[]): boolean;
 export type ClaimInput = { claim?: unknown; row?: unknown; next_words?: unknown; answer?: unknown; try_saying?: unknown };

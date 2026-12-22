@@ -2,7 +2,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import type { Usage } from "./pricing";
 import type { ChatMessage } from "./round";
 import { readFound } from "./ending-parts.mjs";
-import type { Found } from "./ending-parts.mjs";
+import type { Asked, Found } from "./ending-parts.mjs";
 
 export { ANSWER_SLOT, LINES_SLOT } from "./ending-parts.mjs";
 
@@ -66,9 +66,9 @@ export function answerCheckRequest(answer: string, lines: string[]) {
   };
 }
 
-/** Looks for her lines that give an answer, in the conversation's lines: her lines as it copied them, [] when it
- *  found none, null when it could not say. */
-export type AnswerCheck = (answer: string, lines: string[]) => Promise<Found>;
+/** Looks for her lines that give an answer, in the conversation's lines, asked twice at once: for each asking, her
+ *  lines as it copied them, [] when it found none, null when it could not say (outcomeOf reads the two together). */
+export type AnswerCheck = (answer: string, lines: string[]) => Promise<Asked>;
 
 /** Why a check failed, in a line: the API's status and message, never the key. */
 export function failure(error: unknown): string {
@@ -85,7 +85,7 @@ export function makeAnswerCheck(
 ): AnswerCheck | undefined {
   if (!(apiKey ?? "").trim()) return undefined;
   const client = new Anthropic({ apiKey });
-  return async (answer, lines) => {
+  const once = async (answer: string, lines: string[]): Promise<Found> => {
     try {
       const res = await client.messages.create(answerCheckRequest(answer, lines) as Anthropic.MessageCreateParamsNonStreaming);
       record("coach", res.model, res.usage);
@@ -95,4 +95,5 @@ export function makeAnswerCheck(
       return null;
     }
   };
+  return (answer, lines) => Promise.all([once(answer, lines), once(answer, lines)]);
 }

@@ -42,11 +42,11 @@ describe("the coaching the website says", () => {
     expect(said).not.toMatch(/left out|Your next words/);
   });
 
-  it.each(["met", "hinted"] as const)("finds no fault when she met it (%s): no answer, no better words", (told) => {
+  it.each(["met", "hinted"] as const)("gives the answer in full and finds no fault when she met it (%s): no better words", (told) => {
     const said = coaching({ ...parts, told, hers: HERS }, first);
     expect(said).toMatch(/^Coach here\. One claim he made was, "Jonah/);
-    expect(said).toContain(`${told === "hinted" ? "After your time-out, you met it" : "You met it"} when you said, "Jesus also said he would be 'with his disciples' always." There's nothing to fix there. Something else that worked well was, "You said you trust`);
-    expect(said).not.toMatch(/left out|to work on|Next time|The sign Jesus named/);
+    expect(said).toContain(`${told === "hinted" ? "After your time-out, you met it" : "You met it"} when you said, "Jesus also said he would be 'with his disciples' always." Here's the full answer, so you have it. ${parts.answer} Something else that worked well was, "You said you trust`);
+    expect(said).not.toMatch(/left out|to work on|Next time|to fix/);
     expect(said).toMatch(/with a Street apologist\.$/);
   });
 

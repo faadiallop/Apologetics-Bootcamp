@@ -76,9 +76,10 @@ describe("the answer check is one small request", () => {
       }), { status: 200, headers: { "content-type": "application/json" } }));
       return makeAnswerCheck("sk-ant-not-a-key", () => {}, (why) => { throw new Error(why); })!(ANSWER, conversationLines(history));
     };
-    expect(await check("Theirs: Which Injil do you mean?")).toEqual(["Which Injil do you mean?"]);
-    expect(await check("none")).toEqual([]);
-    expect(await check("Perhaps.")).toBeNull();
+    // Asked twice, so two finds.
+    expect(await check("Theirs: Which Injil do you mean?")).toEqual([["Which Injil do you mean?"], ["Which Injil do you mean?"]]);
+    expect(await check("none")).toEqual([[], []]);
+    expect(await check("Perhaps.")).toEqual([null, null]);
   });
 
   // The first try of the check on today's tries (run 50892621616) answered none of 13, and the reason was lost.
@@ -86,8 +87,8 @@ describe("the answer check is one small request", () => {
     const told: string[] = [];
     vi.stubGlobal("fetch", async () => new Response(JSON.stringify({ type: "error", error: { type: "invalid_request_error", message: "bad field" } }), { status: 400, headers: { "content-type": "application/json" } }));
     const check = makeAnswerCheck("sk-ant-not-a-key", () => {}, (why) => told.push(why))!;
-    expect(await check("An answer.", ["A line."])).toBeNull();
-    expect(told).toHaveLength(1);
+    expect(await check("An answer.", ["A line."])).toEqual([null, null]);
+    expect(told).toHaveLength(2);
     expect(told[0]).toMatch(/^400: /);
     expect(told[0]).toContain("bad field");
     expect(told[0]).not.toContain("sk-ant");
@@ -122,11 +123,11 @@ const resultsOf = (messages: Anthropic.MessageParam[]) => JSON.stringify(message
 const holds = (text: string) => JSON.stringify(text).slice(1, -1);
 
 /** The site's own turn, with the check finding as given; what it said, the reply, what the coach was sent, and the checks asked. */
-async function site(turns: Block[][], found: string[] | null) {
+async function site(turns: Block[][], found: string[] | null, again = found) {
   const { sent, call } = scripted(turns);
   const asked: [string, string[]][] = [];
   let said = "";
-  const reply = await coachWith(() => {}, practiceTools, "islam", call, async (answer, lines) => (asked.push([answer, lines]), found)).coach(history, (t) => (said += t));
+  const reply = await coachWith(() => {}, practiceTools, "islam", call, async (answer, lines) => (asked.push([answer, lines]), [found, again])).coach(history, (t) => (said += t));
   return { said, reply, sent, asked };
 }
 
@@ -146,9 +147,17 @@ describe("the website takes the ending's parts and says the ending itself", () =
 
   it("says that she met it, with no fault and no better words, when her line comes after his claim", async () => {
     const { said, reply } = await site([[check(PAUL)], [end()]], ["What does Paul say that the Gospels don't?"]);
-    expect(said).toMatch(words(oneOf("claim", `"${PAUL}"`), oneOf("met", '"What does Paul say that the Gospels don\'t?"'), oneOf("alsoWorked", '"Paul\'s letters came before the Gospels were set down."')));
+    expect(said).toMatch(words(oneOf("claim", `"${PAUL}"`), oneOf("met", '"What does Paul say that the Gospels don\'t?"'), oneOf("full"), ANSWER.replace(/\./g, "\\."), oneOf("alsoWorked", '"Paul\'s letters came before the Gospels were set down."')));
     expect(said).not.toContain(TRY);
     expect(reply.practiceEnd?.try_saying).toBe("");
+  });
+
+  // The first test of the check (Dec 22, 2026): an answer she did not give was found in one asking of two.
+  it("says nothing of whether she met it when the two askings differ, and gives her the answer to have ready", async () => {
+    const { said, reply } = await site([[check(PAUL)], [end()]], ["What does Paul say that the Gospels don't?"], []);
+    expect(said).toMatch(words(oneOf("claim", `"${PAUL}"`), oneOf("ready"), "Paul preached"));
+    expect(said).not.toMatch(/left out|You met|You answered/);
+    expect(reply.practiceEnd?.try_saying).toBe(TRY);
   });
 
   // Run 51051093906: told only yes, the coach quoted a hint's words as hers. The website quotes only words code finds in her lines.
@@ -266,27 +275,28 @@ describe("the local bridge's check", () => {
       calls.push({ url, body: JSON.parse(init.body), key: init.headers["x-api-key"] });
       return new Response(JSON.stringify({ content: [{ type: "text", text: "Theirs: Which Injil?" }] }));
     };
-    expect(await findAnswer(request, ANSWER, LINES, { key: "k", call })).toEqual(["Which Injil?"]);
-    expect(calls).toEqual([{ url: "https://api.anthropic.com/v1/messages", body: answerCheckRequest(ANSWER, LINES), key: "k" }]);
+    expect(await findAnswer(request, ANSWER, LINES, { key: "k", call })).toEqual([["Which Injil?"], ["Which Injil?"]]);
+    const one = { url: "https://api.anthropic.com/v1/messages", body: answerCheckRequest(ANSWER, LINES), key: "k" };
+    expect(calls).toEqual([one, one]);
   });
 
   // Dec 21, 2026: the test key ran out of credit, and the owner asked that tests run on his own Claude usage.
   // Without a key named for the check, it is asked of Claude Code, with the request's model, effort, system and question.
   it("without a key, asks Claude Code the same question on the request's model and effort", async () => {
     const asked: unknown[] = [];
-    expect(await findAnswer(request, ANSWER, LINES, { key: "", ask: async (body) => (asked.push(body), "none") })).toEqual([]);
-    expect(asked).toEqual([answerCheckRequest(ANSWER, LINES)]);
+    expect(await findAnswer(request, ANSWER, LINES, { key: "", ask: async (body) => (asked.push(body), "none") })).toEqual([[], []]);
+    expect(asked).toEqual([answerCheckRequest(ANSWER, LINES), answerCheckRequest(ANSWER, LINES)]);
   });
 
   it("finds nothing out, and says why, when the call fails", async () => {
     const told: string[] = [];
     const onError = (why: string) => told.push(why);
-    expect(await findAnswer(request, "a", [], { key: "k", call: async () => { throw new Error("down"); }, onError })).toBeNull();
-    expect(await findAnswer(request, "a", [], { key: "", ask: async () => { throw new Error("signed out"); }, onError })).toBeNull();
+    expect(await findAnswer(request, "a", [], { key: "k", call: async () => { throw new Error("down"); }, onError })).toEqual([null, null]);
+    expect(await findAnswer(request, "a", [], { key: "", ask: async () => { throw new Error("signed out"); }, onError })).toEqual([null, null]);
     expect(await findAnswer(request, "a", [], {
       key: "k", onError,
       call: async () => new Response(JSON.stringify({ error: { message: "Your credit balance is too low" } }), { status: 400 }),
-    })).toBeNull();
-    expect(told).toEqual(["down", "signed out", "400: Your credit balance is too low"]);
+    })).toEqual([null, null]);
+    expect(told).toEqual(["down", "down", "signed out", "signed out", "400: Your credit balance is too low", "400: Your credit balance is too low"]);
   });
 });
