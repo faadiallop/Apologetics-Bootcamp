@@ -125,6 +125,10 @@ export function practiceTools(groupId: GroupId): Anthropic.Tool[] {
       input_schema: {
         type: "object",
         properties: {
+          coaching: {
+            type: "string",
+            description: "The coaching, in full and word for word as it is said aloud. If you have not said it in this turn after the check's answer, the website says it for them.",
+          },
           worked: { type: "string", description: "The line of theirs that worked, quoted in their own words." },
           try_saying: { type: "string", description: "The better words you gave them to try, as a line they could say." },
           next_topic: {
@@ -134,7 +138,7 @@ export function practiceTools(groupId: GroupId): Anthropic.Tool[] {
           },
           next_member: { type: "string", enum: personas(groupId), description: "The next practice's kind of member: one of the group's personas, by name." },
         },
-        required: ["worked", "try_saying", "next_topic", "next_member"],
+        required: ["coaching", "worked", "try_saying", "next_topic", "next_member"],
         additionalProperties: false,
       },
     },
@@ -183,12 +187,20 @@ export function earlyEnds(content: Anthropic.ContentBlock[], state: EndState = n
     if (b.type === "text" && state.checked && coachWords(b.text)) state.coached = true;
     if (b.type !== "tool_use") continue;
     if (b.name === "check_point") state.checked = true;
-    else if (b.name === "end_practice" && !state.refused && !(state.checked && state.coached)) {
+    else if (b.name === "end_practice" && !state.refused && !(state.checked && (state.coached || coachingToSay(b.input)))) {
       early.add(b.id);
       state.refused = true;
     }
   }
   return early;
+}
+
+/** The coaching that end_practice carries, when it has words of the coach's own. Practice rounds of Dec 21, 2026 (run
+ *  50929761888, both tries): after the member's parting and the check, the coach called end_practice with no words,
+ *  and again after its refusal, so he never coached; the website says the coaching the end carries in that case. */
+export function coachingToSay(input: unknown): string {
+  const text = typeof (input as { coaching?: unknown } | null)?.coaching === "string" ? (input as { coaching: string }).coaching.trim() : "";
+  return text && coachWords(text) ? withoutToolMarkup(text).trim() : "";
 }
 
 /** Whether words follow the check in this content: the local bridge answered it within its run, so they did. */
@@ -293,6 +305,7 @@ function coachWith(record: Record, tools: Set<string>, call: CallCoach, checkPoi
       const reply: CoachReply = { text: "" };
       const said: string[] = [];
       const ending = newEndState();
+      let saidForHim = false;
 
       for (let step = 0; step < 4; step++) {
         let first = true;
@@ -340,12 +353,23 @@ function coachWith(record: Record, tools: Set<string>, call: CallCoach, checkPoi
           } else if (block.name === "check_point") {
             const point = typeof (input as { point?: unknown }).point === "string" ? (input as { point: string }).point : "";
             // Words after the check in the same content mean it was answered within the run (the local bridge does).
-            const within = answeredWithin(res.content, block.id);
+            // So does an end taken after it: the coaching is in hand, and nothing waits on this answer.
+            const within = answeredWithin(res.content, block.id)
+              || res.content.some((b) => b.type === "tool_use" && b.name === "end_practice" && !early.has(b.id));
             const answer = within || !point || !checkPoint ? null : await checkPoint(point, conversationLines(history));
             content = within ? "Noted." : answer === true ? CHECKED.yes : answer === false ? CHECKED.no : CHECKED.unknown;
           } else if (block.name === "end_practice" && early.has(block.id)) {
             content = CHECKED.early;
           } else if (block.name === "end_practice") {
+            // Said for him only when he gave no coaching of his own after the check's answer.
+            const coaching = ending.coached ? "" : coachingToSay(input);
+            if (coaching) {
+              if (said.length) say("\n\n");
+              say(coaching);
+              said.push(coaching);
+              ending.coached = true;
+              saidForHim = true;
+            }
             reply.roundEnded = "practice";
             reply.roundStarted = undefined;
             const text = (v: unknown) => (typeof v === "string" ? v : "");
@@ -360,7 +384,7 @@ function coachWith(record: Record, tools: Set<string>, call: CallCoach, checkPoi
           }
           results.push({ type: "tool_result", tool_use_id: block.id, content });
         }
-        if (!askAgain(res.stop_reason, results.length, res.content, early)) break;
+        if (saidForHim || !askAgain(res.stop_reason, results.length, res.content, early)) break;
         messages.push({ role: "assistant", content: res.content });
         messages.push({ role: "user", content: results });
       }
