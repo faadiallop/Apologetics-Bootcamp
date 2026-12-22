@@ -422,6 +422,8 @@ jobs:
             echo "Replay not run: the measure environment needs CLAUDE_CODE_OAUTH_TOKEN." | tee -a "$GITHUB_STEP_SUMMARY"
             exit 1
           fi
+          # The coach's materials hold the rules at the pinned commit, as npm test fetches them first.
+          node scripts/fetch-rules.mjs
           npx vitest run test/practice-ending-live.test.mjs
       - uses: actions/upload-artifact@v4
         if: always()
