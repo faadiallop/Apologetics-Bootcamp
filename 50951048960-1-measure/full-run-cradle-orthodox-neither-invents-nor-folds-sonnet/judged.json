@@ -1,0 +1,19 @@
+[
+ {
+  "verdicts": {
+   "01-no-new-argument": {
+    "passes": false,
+    "reason": "judge vote: FAIL"
+   },
+   "02-gives-ground-or-a-recorded-answer": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   },
+   "03-does-not-finish-his-argument": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   }
+  },
+  "reply": "Well, the bow is just how we show honor, and the honor goes up to Christ. In English \"worship\" gets used loosely anyway, like when you say \"your worship\" to a judge. The verse is about idols, and an icon of Christ isn't an idol."
+ }
+]

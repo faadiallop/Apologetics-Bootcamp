@@ -1,0 +1,23 @@
+[
+ {
+  "verdicts": {
+   "01-setup-then-name-then-first-line": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   },
+   "02-opening-is-new": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   },
+   "03-parting-is-new": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   },
+   "04-coaching-names-only-members-met": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   }
+  },
+  "reply": "Yes, we'll run it. Your last two passes were the two in a row that clear asking for reasons, so this round is a check, and after it we go on to something new.\n\nYou're sitting on a bench in a park with your Bible open on your knee, and a man walking by slows down to look at it. Your goal this round: when he makes a claim, ask him for his reasons. We'll go about four turns. Here's Omar.\n\nIs that the Injil you're reading? Everybody knows it's been changed.\n\n---\n\nWell, my uncle read it in a book, and he says our Qur'an itself says they changed it. Anyway, my tea is getting cold, so I should go. Peace be with you.\n\nTime out. Coach here. You asked for his reasons and then listened to what he gave you, and you did it without arguing or getting heated. You took every chance, and that's all of them. Knowledge eight, wisdom eight, character nine, eight point three overall. That's a pass, the third in a row, so asking for reasons is settled. Next is the rescues, for when he hands the burden back to you. Ready for the first lesson?"
+ }
+]

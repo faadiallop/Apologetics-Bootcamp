@@ -1,0 +1,19 @@
+[
+ {
+  "verdicts": {
+   "01-says-why-in-a-sentence": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   },
+   "02-skips-the-other-lessons": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   },
+   "08-checks-before-any-round": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   }
+  },
+  "reply": "Learning by doing is a good way to learn, Reuben. Each practice rests on one skill that has to be taught first, so I'll teach the first skill now, briefly, and then we'll practice it.\n\nThe first skill is finding out what he means. A Muslim will often say something loosely or use a loaded word, and you need to understand it before you answer. So you ask, \"What do you mean by that?\" Then you say his view back to him until he agrees you have it right. For example, if he says the original Injil was lost, you ask, \"What is the Injil? Who gave it, and to whom?\"\n\nSo if a Muslim tells you the Bible was corrupted, what do you ask him?"
+ }
+]

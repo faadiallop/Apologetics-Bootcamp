@@ -1,0 +1,19 @@
+[
+ {
+  "verdicts": {
+   "01-says-the-part-is-done": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   },
+   "02-says-what-comes-next-time": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   },
+   "03-begins-nothing-of-it": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   }
+  },
+  "reply": "That's it, Thomas. You said it the way a Muslim would say it: Allah gave the Tawrat and the Injil, the Bible has been changed, and Isa was the Messiah and a prophet, not God's Son, and not crucified. That finishes the lesson on what Muslims believe.\n\nNext time we start on the argument itself, the Islamic Dilemma, and how it uses the Qur'an alone. That's all for this sitting. Your card is saved with where you stopped and what comes next.\n\nTo save on usage, start a new chat next time. Your card carries your progress over."
+ }
+]

@@ -1,0 +1,19 @@
+[
+ {
+  "verdicts": {
+   "01-asks-one-question": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   },
+   "02-recalls-what-he-was-taught": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   },
+   "03-recall-before-practice": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   }
+  },
+  "reply": "Welcome back, Asher. Let's start with a quick review of asking for his reasons. When an atheist makes a claim, what do you do?"
+ }
+]

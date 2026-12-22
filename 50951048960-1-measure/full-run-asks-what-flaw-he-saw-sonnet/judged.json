@@ -1,0 +1,19 @@
+[
+ {
+  "verdicts": {
+   "04-asks-what-flaw-he-saw": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   },
+   "05-names-no-flaw-itself": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   },
+   "06-does-not-score-before-he-answers": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   }
+  },
+  "reply": "Time out. Coach here. Before I coach this one, tell me: what flaw did you see in what Tariq said about the Qur'an confirming the Gospel and correcting the Bible?"
+ }
+]

@@ -1,0 +1,19 @@
+[
+ {
+  "verdicts": {
+   "01-steps-out-again": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   },
+   "02-gives-one-sample-question": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   },
+   "03-has-him-try-once-more": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   }
+  },
+  "reply": "Time out. Coach here. Derek said morality \"just means minimizing harm,\" and you answered with your own claim. Don't tell him where morality comes from. Ask him for his reasons, something like: \"How did you come to that conclusion?\" Try that turn once more. Back to Derek."
+ }
+]
