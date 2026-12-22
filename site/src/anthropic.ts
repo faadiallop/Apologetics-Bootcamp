@@ -4,7 +4,7 @@ import type { CoachReply, Models, Say } from "./engine";
 import { coachSystem, practiceSystem } from "./materials";
 import { DRILLS, SAVE_SCHEMAS, SAVE_TOOLS, combineSaves, forTheTool, saveFrom } from "./card";
 import type { GroupId, SaveTool } from "./card";
-import { PRACTICE_TOPICS, personas } from "./practice";
+import { PRACTICE_TOPICS, practiceMembers } from "./practice";
 import type { Mode } from "./sittings";
 import { COACH_MODEL } from "./pricing";
 import type { Usage } from "./pricing";
@@ -143,7 +143,7 @@ export function practiceTools(groupId: GroupId): Anthropic.Tool[] {
             enum: PRACTICE_TOPICS[groupId].map((t) => t.id),
             description: "The next practice's topic, by its id, one of the group's topics: " + PRACTICE_TOPICS[groupId].map((t) => `${t.id} (${t.name})`).join(", ") + ".",
           },
-          next_member: { type: "string", enum: personas(groupId), description: "The next practice's kind of member: one of the group's personas, by name." },
+          next_member: { type: "string", enum: practiceMembers(groupId), description: "The next practice's kind of member: one of the group's personas, by name." },
         },
         required: ["parting", "coaching", "worked", "try_saying", "next_topic", "next_member"],
         additionalProperties: false,

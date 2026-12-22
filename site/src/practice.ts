@@ -84,13 +84,26 @@ export function personas(group: GroupId): string[] {
   return [...sharedBank.matchAll(/^\| ([^|]+?) \| ([^|]+?) \| [^|]+\|$/gm)].filter((m) => m[1] === SOP_NAMES[group]).map((m) => m[2]);
 }
 
+/** Personas the group's material says its practice topics cannot run with. The Witness bank says the
+ *  Bread of Life cannot run with the former Witness who is done with religion (row 28), and no Witness
+ *  topic draws on his rows (26 to 28). He stays in the bank and the training plan. */
+const NOT_FOR_PRACTICE: Partial<Record<GroupId, string[]>> = {
+  "jehovahs-witnesses": ["Ex-Witness, done with religion"],
+};
+
+/** The personas a practice conversation can use: the group's, less those its topics cannot run with. */
+export function practiceMembers(group: GroupId): string[] {
+  const out = NOT_FOR_PRACTICE[group] ?? [];
+  return personas(group).filter((m) => !out.includes(m));
+}
+
 export type Start = { topic: Topic; member: string } | { error: string };
 
 export function practiceStart(group: GroupId, asked: { topic?: unknown; member?: unknown }, pick = (n: number) => Math.floor(Math.random() * n)): Start {
   const topics = PRACTICE_TOPICS[group];
   const topic = asked.topic === undefined || asked.topic === "any" ? topics[pick(topics.length)] : topics.find((t) => t.id === asked.topic);
   if (!topic) return { error: "That topic is not one of this group's practice topics." };
-  const members = personas(group);
+  const members = practiceMembers(group);
   const member = asked.member === undefined ? members[pick(members.length)] : members.find((m) => m === asked.member);
   if (!member) return { error: "That kind of member is not one of this group's." };
   return { topic, member };
@@ -104,5 +117,5 @@ export interface NextPractice {
 
 export function nextPractice(group: GroupId, topicId: string, member: string): NextPractice | null {
   const topic = PRACTICE_TOPICS[group].find((t) => t.id === topicId);
-  return topic && personas(group).includes(member) ? { topic: topic.id, topic_name: topic.name, member } : null;
+  return topic && practiceMembers(group).includes(member) ? { topic: topic.id, topic_name: topic.name, member } : null;
 }
