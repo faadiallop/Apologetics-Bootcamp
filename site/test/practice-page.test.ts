@@ -106,6 +106,14 @@ describe("C23: the coaching screen after a practice conversation", () => {
     expect(shown("#sitting-done")).toBe(false);
   });
 
+  // The coaching gives no better words when they met his claim, and no line that worked when they only said goodbye.
+  it("shows no item for words the coaching did not give", async () => {
+    await open([{ ...COACHED, practice_end: { ...COACHED.practice_end, try_saying: "" } }]);
+    await startPractice({ group: "islam", topic: "paul" });
+    expect(shown("#coaching-worked")).toBe(true);
+    expect(shown("#coaching-try")).toBe(false);
+  });
+
   it("stops the voice with Stop, and says the coaching again with Replay", async () => {
     await open([COACHED]);
     await startPractice({ group: "islam", topic: "any" });

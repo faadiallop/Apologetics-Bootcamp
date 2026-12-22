@@ -69,28 +69,36 @@ describe("the practice time-out opens with spoken words, not a label", () => {
   });
 });
 
-// Practice rounds of Dec 21, 2026: two faults showed up twice each. A time-out gave two hints
-// (atheism; Latter-day Saints), and the coaching named as unanswered a point the trainee had answered
-// (Jehovah's Witnesses; Jewish people). The steps now say what one hint is, how to find a point left
-// unanswered, and what to do when there is none.
-describe("the practice hint is one question, and the unanswered point is one they never replied to", () => {
+// Practice rounds of Dec 21, 2026: two faults showed up twice each. A time-out gave two hints (atheism; Latter-day
+// Saints), and the coaching named as unanswered a point the trainee had answered (Jehovah's Witnesses; Jewish people).
+describe("the practice hint is one question, and the coaching is one claim whose answer the website looks for itself", () => {
   const step = (n: number) => practiceInstructions.split("\n").find((l) => l.startsWith(`${n}. **`)) ?? "";
 
   it("makes the hint a single question they could ask next", () => {
     expect(step(5)).toContain("one hint: a single question they could ask him next");
   });
 
-  // Practice rounds of Dec 21, 2026 (run 50874875467): the coaching still called an answered point unanswered in four
-  // of six failed tries. The coach now chooses the point, and a small separate check reads their lines and answers yes or no.
-  // The owner, Dec 22, 2026: the coach hands over checked parts and the website says the ending (src/ending.ts), so
-  // the steps say what each part is for and that the coach says nothing in that turn, and no longer how to quote,
-  // in what order, or how to go by the check's answer, which code now carries.
-  it("hands the member's strongest point to the check, copied from one line of his, and says nothing in the ending turn", () => {
-    expect(step(7)).toContain("First call `check_point` with the member's strongest point: a claim he made for his side, copied word for word from the first of his lines where he made it, at least six words in a row.");
+  // The owner, Dec 22, 2026: the coach hands over checked parts and the website says the ending (src/ending.ts); and
+  // then "I like them to be told what exactly the issue was", and "Build both" to this wording.
+  it("hands over one claim of his, from the whole conversation, with the bank's answer, and never says whether they gave it", () => {
+    expect(step(7)).toContain("Look back over the whole conversation and choose one claim he made for his side: one he opened with, leaned on or came back to, never one he only mentioned in passing.");
+    expect(step(7)).toContain("At least two of their lines, time-outs aside, must come after it.");
+    expect(step(7)).toContain("First call `check_point` with that claim, copied word for word from the first of his lines where he made it, at least six words in a row; the number of the bank row that answers it;");
+    expect(step(7)).toContain("that row's answer in one or two plain sentences, adding nothing to it");
+    expect(step(7)).toContain("Do not say whether they gave the answer: the website looks for it in their lines.");
+    for (const gone of ["strongest point", "whether they answered it", "unanswered"]) expect(practiceInstructions).not.toContain(gone);
+  });
+
+  it("says nothing in the ending turn", () => {
     expect(step(6)).toContain("In that turn you say nothing yourself");
     expect(step(9)).toContain("there you say nothing, and only call `check_point` and then `end_practice`");
-    for (const gone of ["Go by that answer", "quoting a few words of their reply", "say nothing of the check", "Name its topic by its name", "The answer is for that point alone", "word for word as you said them"])
-      expect(practiceInstructions).not.toContain(gone);
+  });
+
+  it("asks for the claim's parts with check_point, and no answer or better words with end_practice", () => {
+    const tools = coachRequest("islam", "practice").tools;
+    const required = (name: string) => (tools.find((t) => t.name === name)!.input_schema as { required: string[] }).required;
+    expect(required("check_point")).toEqual(["claim", "row", "next_words", "answer", "try_saying"]);
+    expect(required("end_practice")).toEqual(["parting", "worked", "next_topic", "next_member"]);
   });
 });
 

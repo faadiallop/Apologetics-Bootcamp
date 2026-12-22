@@ -1,6 +1,10 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { CHECKED, coachRequest } from "../src/anthropic";
-import { LDS_HISTORY, SHEMA_HISTORY } from "./kept-endings";
+import { ANSWER_SLOT, LINES_SLOT, answerCheckRequest } from "../src/point-check";
+import { filled } from "../local/point-check.mjs";
+import { LDS_HISTORY } from "./kept-endings";
 import { useFakeCoach } from "./fake-claude-code";
 import { oneOf, said } from "./wordings";
 
@@ -10,53 +14,90 @@ import { oneOf, said } from "./wordings";
 
 const { ending } = useFakeCoach();
 
+const { talks } = JSON.parse(readFileSync(join(__dirname, "..", "rounds", "point-check-cases.json"), "utf8")) as { talks: Record<string, { lines: string[] }> };
+/** A kept conversation as the site holds it, from its lines. */
+const kept = (talk: string) => {
+  const history: { role: "user" | "assistant"; content: string }[] = [{ role: "user", content: "[Site note, not said by the trainee: the practice begins.]" }];
+  for (const line of talks[talk].lines) {
+    const [, who, text] = line.match(/^(Trainee|Member): ([\s\S]*)$/)!;
+    if (who === "Member") history.push({ role: "assistant", content: `<member>${text}</member>` });
+    // The hint between a time-out and her next line is the coach's, so it is in no line of the talk's.
+    else if (history.at(-1)!.role === "user") history.push({ role: "assistant", content: "Time out. Coach here. Try asking him, \"Why?\"" }, { role: "user", content: text });
+    else history.push({ role: "user", content: text });
+  }
+  return history;
+};
+const plain = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
 const JOINED = "If Jesus said his church wouldn't fail, then either he was wrong or we're reading it wrong, but Joseph Smith's whole story kind of depends on it being gone";
-const ldsEnd = (worked = "What is it about that one that bugs you most?") => ({
-  tool: "end_practice",
-  input: {
-    parting: "Thanks. You too. Good night.",
-    worked,
-    answer: "Jesus promised in Matthew sixteen that the gates of Hades would not prevail against his church, so it was never lost.",
-    try_saying: "If Jesus kept his promise, what does that mean for a great falling away?",
-    next_topic: "restoring",
-    next_member: "Fading member",
-  },
-});
-const check = (point: string) => ({ tool: "check_point", input: { point } });
+const check = (claim: string, row: number, next_words: string, answer: string, try_saying = "What would you say to that?") => ({ tool: "check_point", input: { claim, row, next_words, answer, try_saying } });
+const end = (worked: string, next_topic: string, next_member: string, parting = "Thanks. You too. Good night.") => ({ tool: "end_practice", input: { parting, worked, next_topic, next_member } });
 const answers = (replies: [string, string][]) => replies.map(([, text]) => text);
 
-describe("release run 51136006893, Latter-day Saints: a point joined from two of his lines", () => {
-  it("is sent back once, and on a second failure the site takes one line, counts her replies from it, and says the ending", async () => {
-    const { reply, replies, checks } = await ending([[[check(JOINED)], [check(JOINED)], [ldsEnd()]]], LDS_HISTORY,
-      "Yes\nTheirs: When you say \"we're reading it wrong,\" what do you think Jesus meant by his promise?", "latter-day-saints");
-    expect(answers(replies)).toEqual([CHECKED.notHis, CHECKED.taken, CHECKED.ended]);
-    expect(reply.roundEnded).toBe("practice");
-    // The check reads the conversation with his line that the site took (line 9 of the kept conversation) marked.
-    expect(checks).toHaveLength(1);
-    expect(checks[0]).toContain("The member's point: wouldn't fail, then either he was wrong or we're reading it wrong.");
-    expect(checks[0]).toContain("Member (his point in brackets): I think it's that I always just accepted both things together");
-    expect(checks[0]).toContain("If he said it [wouldn't fail, then either he was wrong or we're reading it wrong.]");
-    expect(reply.text).toMatch(new RegExp("^" + said(
-      "<member>Thanks\\. You too\\. Good night\\.</member> Coach here\\.",
-      oneOf("point", "\"wouldn't fail, then either he was wrong or we're reading it wrong.\""),
-      oneOf("answered", "\"When you say 'we're reading it wrong,' what do you think Jesus meant by his promise?\""),
-      oneOf("fuller"), "Jesus promised in Matthew sixteen that the gates of Hades would not prevail against his church, so it was never lost\\.",
-      oneOf("worked", "\"What is it about that one that bugs you most?\""),
-      oneOf("trySaying", "\"If Jesus kept his promise, what does that mean for a great falling away?\""),
-      oneOf("next", "Did the church need restoring?", "a Fading member"),
-    ).source + "$"));
-  }, 20000);
+const jonah = check("Jonah went into the fish alive and came out alive, so Jesus must have been alive in the tomb too.", 36,
+  "The soldier pierced Jesus' side and John says blood and water came out",
+  "The sign Jesus named was the three days and three nights, and he also said he would be killed, and after three days rise again.",
+  "Karim, if we take Jesus' word on Jonah, do we take it when he says he'll be killed?");
+const karimEnd = end("so why trust your own putting-together of the pieces over what the Gospels plainly say, that he died and rose?", "crucifixion", "Street apologist (dawah)");
 
-  it("quotes no reply of hers from before his line", async () => {
-    const { reply } = await ending([[[check(JOINED)], [check(JOINED)], [ldsEnd()]]], LDS_HISTORY,
-      "Yes\nTheirs: What is it about that one that bugs you most?", "latter-day-saints");
-    expect(reply.text).toMatch(said("we're reading it wrong\\.\"", oneOf("answeredPlain"), oneOf("fuller")));
-  }, 20000);
-
-  it("takes his words from one line at once, and says a no as the point left unanswered", async () => {
-    const { reply, replies } = await ending([[[check("Joseph Smith's whole story kind of depends on it being gone")], [ldsEnd()]]], LDS_HISTORY, "No", "latter-day-saints");
+// Release run 51090601260, Islam: he opened with the sign of Jonah, and she never came back to it. The coaching that
+// day did not say so.
+describe("a claim she never answered", () => {
+  it("is told as what she left out, with the bank's answer and better words", async () => {
+    const { reply, replies, checks } = await ending([[[jonah], [karimEnd]]], kept("karim"), "none", "islam");
     expect(answers(replies)).toEqual([CHECKED.taken, CHECKED.ended]);
-    expect(reply.text).toMatch(said(oneOf("point", "\"Joseph Smith's whole story kind of depends on it being gone.\""), oneOf("unanswered"), oneOf("christian")));
+    // The bridge asks the check the very question the check's cases ask (test/point-check-live.test.ts).
+    expect(checks).toEqual([answerCheckRequest(jonah.input.answer, talks.karim.lines).messages[0].content]);
+    expect(checks[0]).toBe(filled(answerCheckRequest(ANSWER_SLOT, [LINES_SLOT]), jonah.input.answer, talks.karim.lines).messages[0].content);
+    expect(reply.text).toMatch(new RegExp("^" + said("<member>Thanks\\. You too\\. Good night\\.</member> Coach here\\.",
+      oneOf("worked", `"${karimEnd.input.worked}"`), oneOf("toWorkOn", `"${jonah.input.claim}"`), oneOf("nextWords", `"${jonah.input.next_words}."`),
+      oneOf("left"), plain(jonah.input.answer), oneOf("trySaying", `"${jonah.input.try_saying}"`), oneOf("next", "Was Jesus crucified?", "a Street apologist")).source + "$"));
+  }, 20000);
+});
+
+// Release run 51136006893, Latter-day Saints, the first try: she had quoted Matthew 28:20 before he spoke of Hades.
+describe("a claim whose answer she gave earlier", () => {
+  it("is told as an answer to bring back, never as left out", async () => {
+    const hades = check("the gates of hell means Hades, the realm of the dead. The church didn't cease to exist, it went on among the dead and came back", 4,
+      "You said the authority was never fully gone", "Jesus promised to be with those who teach his commands on earth, always, to the end of the age.");
+    const promise = "I believe Jesus promised in Matthew 28:20 to be with his disciples always, to the end of the age";
+    const { reply } = await ending([[[hades], [end("which would you trust, the feeling or his word?", "church-lost", "Senior missionary")]]], kept("kyle-keys"), `Theirs: ${promise}`, "latter-day-saints");
+    expect(reply.text).toMatch(said(oneOf("earlier", `"${promise}."`), plain(hades.input.answer)));
+    expect(reply.text).not.toMatch(/left out/);
+  }, 20000);
+});
+
+// Release run 51090601260, Latter-day Saints, the first try: she gave both of the bank's answers.
+describe("a claim she met", () => {
+  it("is told with her own words, and no fault or better words", async () => {
+    const lost = check("the church was never destroyed, it was taken from the earth for a time and then brought back", 4, "But Jesus also said he would be with his disciples always",
+      "Jesus promised to be with those who teach his commands on earth, always, to the end of the age.");
+    const met = "Jesus also said he would be with his disciples always, to the very end of the age, so how does a church taken from the earth for centuries fit with that promise?";
+    const { reply } = await ending([[[lost], [end("so how does that fit with a church that was gone for centuries?", "many-churches", "Senior missionary")]]], kept("kyle-reformers"), `Theirs: ${met}`, "latter-day-saints");
+    expect(reply.text).toMatch(said(oneOf("claim", `"${lost.input.claim}."`), oneOf("met", `"${met}"`), oneOf("alsoWorked", '"so how does that fit with a church that was gone for centuries?"'), oneOf("next", "So many churches", "a Senior missionary")));
+    expect(reply.text).not.toContain(lost.input.try_saying);
+    expect(reply.practiceEnd?.try_saying).toBe("");
+  }, 20000);
+});
+
+// Run 50868082587, Witnesses: his fear of being disfellowshipped came as he left; all she could do was say goodbye.
+describe("a claim in his parting words", () => {
+  it("is sent back for another, and the ending never faults her for it", async () => {
+    const fear = check("I've been taught my whole life that's not for me, and I could be disfellowshipped if I did.", 48, "Of course, Daniel", "When the man born blind was cast out, Jesus went and found him.");
+    const { reply, replies, checks } = await ending([[[fear], [fear], [end("what do you think that means for you, and for the Memorial?", "memorial", "Elder")]]], kept("daniel"), "none", "jehovahs-witnesses");
+    expect(answers(replies)).toEqual([CHECKED.tooLate, CHECKED.noClaim, CHECKED.ended]);
+    expect(checks).toHaveLength(0);
+    expect(reply.text).not.toMatch(/disfellowshipped|left out|blind/);
+    expect(reply.text).toMatch(said("Coach here\\.", oneOf("worked", '"what do you think that means for you, and for the Memorial?"'), oneOf("next", "The Memorial bread and wine", "an Elder")));
+  }, 20000);
+});
+
+describe("release run 51136006893, Latter-day Saints: a point joined from two of his lines", () => {
+  it("is sent back once, and the next claim is taken", async () => {
+    const one = check("Joseph Smith said the rock was revelation, and it made sense when I was younger.", 3, "It's not wrong to ask, Tyler", "The rock may be revelation, but what Jesus said Hades would not prevail against is his church, built on that rock.");
+    const { reply, replies } = await ending([[[check(JOINED, 14, "x", "x")], [one], [end("What is it about that one that bugs you most?", "restoring", "Fading member")]]], LDS_HISTORY, "none", "latter-day-saints");
+    expect(answers(replies)).toEqual([CHECKED.notHis, CHECKED.taken, CHECKED.ended]);
+    expect(reply.text).toMatch(new RegExp(oneOf("toWorkOn", `"${one.input.claim}"`)));
   }, 20000);
 });
 
@@ -66,28 +107,28 @@ const atheism = [
   { role: "user" as const, content: "[Site note, not said by the trainee: the practice begins.]" },
   { role: "assistant" as const, content: "You're at a coffee shop. Here's Sam. <member>Honestly, evolution explains everything about us, no God needed.</member>" },
   { role: "user" as const, content: "What do you think would count as evidence against it?" },
-  { role: "assistant" as const, content: "<member>A rabbit in the Cambrian, I suppose. Anyway, I should head off.</member>" },
+  { role: "assistant" as const, content: "<member>A rabbit in the Cambrian, I suppose.</member>" },
+  { role: "user" as const, content: "And why is there anything at all?" },
+  { role: "assistant" as const, content: "<member>No idea. Anyway, I should head off.</member>" },
   { role: "user" as const, content: "Thanks for talking, Sam." },
 ];
-const atheismEnd = (worked: string) => ({
-  tool: "end_practice",
-  input: { parting: "Take care.", worked, answer: "Evolution, even if true, would describe how life changes, not why there is a world at all.", try_saying: "What would explain why there is anything at all?", next_topic: "order-of-nature", next_member: "Online atheist" },
-});
+const evolution = check("evolution explains everything about us, no God needed", 8, "What do you think would count as evidence against it?", "Evolution, even if true, would describe how life changes, not why there is a world at all.");
+const worked = "What do you think would count as evidence against it?";
+const atheismEnd = (line: string, parting = "Take care.") => end(line, "order-of-nature", "Online atheist", parting);
 
 describe("release run 51136006893, atheism: a line that worked, misquoted", () => {
   it("is sent back once, then replaced by her own words nearest to it, and the ending goes out", async () => {
     const misquoted = "What would count as evidence against it?";
-    const { reply, replies } = await ending([[[check("evolution explains everything about us, no God needed")], [atheismEnd(misquoted)], [atheismEnd(misquoted)]]], atheism, "Yes", "atheism");
+    const { reply, replies } = await ending([[[evolution], [atheismEnd(misquoted)], [atheismEnd(misquoted)]]], atheism, "none", "atheism");
     expect(answers(replies)).toEqual([CHECKED.taken, CHECKED.notHers, CHECKED.ended]);
     expect(reply.roundEnded).toBe("practice");
     expect(reply.text).not.toContain(`"${misquoted}"`);
-    expect(reply.text).toMatch(said(oneOf("worked", '"What do you think would count as evidence against it?"')));
-    expect(reply.practiceEnd?.worked).toBe("What do you think would count as evidence against it?");
+    expect(reply.text).toMatch(said(oneOf("worked", `"${worked}"`)));
+    expect(reply.practiceEnd?.worked).toBe(worked);
   }, 20000);
 
   it("is said when it is hers word for word", async () => {
-    const worked = "What do you think would count as evidence against it?";
-    const { reply, replies } = await ending([[[check("evolution explains everything about us, no God needed")], [atheismEnd(worked)]]], atheism, "Yes", "atheism");
+    const { reply, replies } = await ending([[[evolution], [atheismEnd(worked)]]], atheism, "none", "atheism");
     expect(answers(replies)).toEqual([CHECKED.taken, CHECKED.ended]);
     expect(reply.text).toMatch(said(oneOf("worked", `"${worked}"`)));
     expect(reply.practiceEnd?.worked).toBe(worked);
@@ -98,62 +139,35 @@ describe("release run 51136006893, atheism: a line that worked, misquoted", () =
 describe("the coach in the turn that ends the practice", () => {
   // Release rounds before this: "Ronen has already said goodbye, so I'll go straight to the coaching."
   it("is not heard in his own voice: what he says before the check is not passed on", async () => {
-    const { reply, said } = await ending([[[{ say: "Sam has already said goodbye, so I'll go straight to the coaching." }, check("evolution explains everything about us, no God needed")],
-      [atheismEnd("What do you think would count as evidence against it?")]]], atheism, "Yes", "atheism");
+    const { reply, said } = await ending([[[{ say: "Sam has already said goodbye, so I'll go straight to the coaching." }, evolution], [atheismEnd(worked)]]], atheism, "none", "atheism");
     expect(said).not.toContain("straight to the coaching");
     expect(reply.text).not.toContain("straight to the coaching");
     expect(said).toMatch(/^<member>Take care\.<\/member> Coach here\./);
   }, 20000);
 
   it("may give the member's goodbye in his marks, and the site then gives no second parting", async () => {
-    const { reply } = await ending([[[{ say: "<member>See you, Grace.</member>" }, check("evolution explains everything about us, no God needed")],
-      [atheismEnd("What do you think would count as evidence against it?")]]], atheism, "Yes", "atheism");
+    const { reply } = await ending([[[{ say: "<member>See you, Grace.</member>" }, evolution], [atheismEnd(worked)]]], atheism, "none", "atheism");
     expect(reply.text).toMatch(/^<member>See you, Grace\.<\/member>\n\nCoach here\./);
     expect(reply.text).not.toContain("Take care.");
   }, 20000);
 
-  it("has an end with no check before it refused once, and the next taken after the check", async () => {
-    const worked = "What do you think would count as evidence against it?";
-    const { reply, replies } = await ending([[[atheismEnd(worked)], [check("evolution explains everything about us, no God needed")], [atheismEnd(worked)]]], atheism, "Yes", "atheism");
+  it("has an end with no claim before it refused once, and the next taken after it", async () => {
+    const { reply, replies } = await ending([[[atheismEnd(worked)], [evolution], [atheismEnd(worked)]]], atheism, "none", "atheism");
     expect(answers(replies)).toEqual([CHECKED.early, CHECKED.taken, CHECKED.ended]);
     expect(reply.roundEnded).toBe("practice");
   }, 20000);
 
   it("is asked for the parts, not for a coaching of his own", () => {
-    const tools = coachRequest("atheism", "practice").tools;
-    const end = tools.find((t) => t.name === "end_practice")!.input_schema as { required: string[]; properties: Record<string, unknown> };
-    expect(end.required).toEqual(["parting", "worked", "answer", "try_saying", "next_topic", "next_member"]);
-    expect(end.properties.coaching).toBeUndefined();
+    for (const tool of coachRequest("atheism", "practice").tools) expect((tool.input_schema as { properties: Record<string, unknown> }).properties.coaching).toBeUndefined();
   });
-});
-
-// Run 51060881359, Jewish people, the first try, and its replay of Dec 22: the check copied an earlier line of his as
-// where the point started, and her question before the point was quoted as her answer to it.
-describe("run 51060881359, Jewish people: her question before his point", () => {
-  const history = [...SHEMA_HISTORY];
-  const shemaEnd = {
-    tool: "end_practice",
-    input: { parting: "Good coffee, good talk. Shabbat shalom.", worked: "How many times does that verse name the LORD, and how do you understand it?",
-      answer: "Christians do not believe in three gods: Father, Son and Spirit are one God, and the Tanakh shows the LORD acting from the LORD.",
-      try_saying: "Is one God speaking with himself in Genesis nineteen?", next_topic: "isaiah-53", next_member: "Orthodox outreach" },
-  };
-  const before = "I agree with Maimonides that God isn't made of parts or pieces, and I don't believe he is.";
-
-  it("is never quoted as her answer, whatever line of his the check names", async () => {
-    const { reply } = await ending([[[check("Father is a someone, Son is a someone, Spirit is a someone.")], [shemaEnd]]], history,
-      `Yes\nHis: Well, it rules out parts. God isn't made of pieces, he isn't divided, he isn't a committee.\nTheirs: ${before}`, "jewish-people");
-    expect(reply.text).not.toContain(before);
-    expect(reply.text).toMatch(new RegExp(`${oneOf("answeredPlain")} ${oneOf("fuller")}`));
-  }, 20000);
 });
 
 describe("his goodbye, written as a narrator would", () => {
   // Replays of Dec 22: "Colin's got a bus to catch" came out "my got a bus to catch" once his name was taken out.
   it("is sent back once, and his own words are said", async () => {
-    const named = { ...atheismEnd("What do you think would count as evidence against it?") };
-    named.input = { ...named.input, parting: "Well, that's given me something to chew on, Sam's got a bus to catch." };
-    const own = { ...named, input: { ...named.input, parting: "Well, that's given me something to chew on. I've got a bus to catch." } };
-    const { reply, replies } = await ending([[[check("evolution explains everything about us, no God needed")], [named], [own]]], atheism, "Yes", "atheism");
+    const named = atheismEnd(worked, "Well, that's given me something to chew on, Sam's got a bus to catch.");
+    const own = atheismEnd(worked, "Well, that's given me something to chew on. I've got a bus to catch.");
+    const { reply, replies } = await ending([[[evolution], [named], [own]]], atheism, "none", "atheism");
     expect(answers(replies)).toEqual([CHECKED.taken, CHECKED.named, CHECKED.ended]);
     expect(reply.text).toMatch(/^<member>Well, that's given me something to chew on\. I've got a bus to catch\.<\/member> Coach here\./);
   }, 20000);

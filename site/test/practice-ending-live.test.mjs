@@ -25,6 +25,9 @@ import { everyTurnStatements, parseRound } from "../rounds/round-file.mjs";
 const RUNS = process.env.REPLAY_RUNS ?? "";
 const PER_GROUP = Number(process.env.REPLAY_PER_GROUP || 4);
 const CAP_USD = Number(process.env.REPLAY_CAP_USD || 5);
+// The dearest ending of the Dec 22 replays cost $0.34 with its grading: with REPLAY_HARD_CAP=1 none is begun that
+// could take the run past its cap.
+const DEAREST_USD = process.env.REPLAY_HARD_CAP === "1" ? 0.34 : 0;
 // Only these conversations, as "run/file" with spaces between, when some are named.
 const ONLY = (process.env.REPLAY_ONLY ?? "").split(/\s+/).filter(Boolean);
 // How often each conversation is replayed, to see how often a fault comes back.
@@ -88,7 +91,7 @@ describe.skipIf(!RUNS || !SIGNED_IN)("the practice ending, replayed on kept conv
     try {
       await ready(bridge);
       for (const [i, c] of cases.entries()) {
-        if (spent >= CAP_USD) break;
+        if (spent + DEAREST_USD >= CAP_USD) break;
         const { report } = c;
         const topic = PRACTICE_TOPICS[report.group]?.find((t) => t.id === topicId(report.topic));
         if (!topic) { results.push({ ...c, skipped: `no topic ${topicId(report.topic)} for ${report.group}` }); continue; }

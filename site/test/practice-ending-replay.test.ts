@@ -18,13 +18,15 @@ const { ending } = useFakeCoach();
 const history = [
   { role: "user" as const, content: "Hi, I'm Grace." },
   { role: "assistant" as const, content: "You meet at a cafe. Here's Omar. <member>Paul changed the message that Jesus brought.</member>" },
-  { role: "user" as const, content: "Which message do you mean? Thanks for talking, goodbye." },
+  { role: "user" as const, content: "Which message do you mean?" },
+  { role: "assistant" as const, content: "<member>That Jesus is a prophet, and no more.</member>" },
+  { role: "user" as const, content: "Did the ones who walked with him say that? Thanks for talking, goodbye." },
 ];
 
 const parting = { say: "<member>I must go, my friend.</member>" };
 const coaching = { say: " Coach here. You asked which message he meant; that was good." };
-const check = { tool: "check_point", input: { point: "Paul changed the message that Jesus brought." } };
-const end = { tool: "end_practice", input: { parting: "Go well.", worked: "Which message do you mean?", answer: "Paul preached the Jesus the apostles knew.", try_saying: "x", next_topic: "paul", next_member: "Academic" } };
+const check = { tool: "check_point", input: { claim: "Paul changed the message that Jesus brought.", row: 69, next_words: "Which message do you mean?", answer: "Paul preached what the eyewitnesses preached.", try_saying: "x" } };
+const end = { tool: "end_practice", input: { parting: "Go well.", worked: "Which message do you mean?", next_topic: "paul", next_member: "Academic" } };
 
 async function once(plays: object[][]) {
   const got = await ending([plays as never], history);

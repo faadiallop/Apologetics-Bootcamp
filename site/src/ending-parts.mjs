@@ -2,38 +2,29 @@
 // judged in code before the website says the ending itself (src/ending.ts). Plain JavaScript, so that the website and
 // the local bridge (local/coach-bridge.mjs), which answers the coach's tools inside Claude Code, use the one rule.
 //
-// Of 21 failed practice tries in the release rounds before this (the owner, Dec 22, 2026), 12 failed in the ending:
-// the coach misquoted her, named his point by joining two of his lines, so that her question between them passed as
-// her answer (release run 51136006893, Latter-day Saints), left out a part, or spoke of its own working. So the coach
-// now copies his point from one of his lines and her line that worked from one of hers, code checks each, and a part
-// that fails goes back to the coach once. A second failure never stops the ending: the point takes the line of his
-// that shares six words in a row with it, or, with none, the ending goes out without his point and asks no check;
-// the line that worked takes the sentence of hers nearest to it, so that what is said is hers.
+// The coaching tells her one thing, and it must be true (the owner, Dec 22, 2026: "I like them to be told what exactly
+// the issue was"; then "Build both"). So the coach never says whether she answered him. He hands over one claim of
+// his, copied from one of his lines, the row of the group's response bank that answers it, and that answer in plain
+// words. Code checks that the words are his, that the row is in the bank, and that she had a turn to answer: at least
+// two of her turns after his line, since a claim in his parting words can't be held against her (release run
+// 51090601260, Jewish people: the old coaching faulted her over his last line). A small check then only looks for a
+// line of hers that gives that answer (src/point-check.ts), and where that line stands decides what she is told
+// (outcomeOf). A claim that fails is sent back once for another; a second failure leaves the claim out, and the
+// ending still goes out.
+//
+// The line that worked goes back once when it is not hers word for word; the second time, the sentence of hers
+// nearest to it takes its place, so that what is said is hers.
 
-/** Where the site puts the point, and the conversation from the point's line on, into a check request built before
- *  either is known (src/point-check.ts; the local bridge fills them in). */
-export const POINT_SLOT = "{{the member's point}}";
-export const LINES_SLOT = "{{the conversation, with the member's point marked}}";
+/** Where the site puts the answer and the conversation into a check request built before either is known
+ *  (src/point-check.ts; the local bridge fills them in). */
+export const ANSWER_SLOT = "{{the answer to the member's claim}}";
+export const LINES_SLOT = "{{the conversation}}";
 
-/** How the line of his that holds the point is marked in the conversation the check reads. */
-export const MARKED = "Member (his point in brackets):";
-
-/** The conversation with the line of his at `at` marked, and in it the point's own words in brackets, so that the
- *  check is handed one claim, not a whole line. Release run 51136006893, Latter-day Saints, and its replay: his line
- *  made two claims, the gates of Hades and the keys John held, and her reply to the keys passed as her reply to the
- *  point. */
-export function markPoint(lines, at, quote = "") {
-  return (lines ?? []).map((line, i) => {
-    if (i !== at) return line;
-    const text = String(line).replace(/^Member:\s*/, "");
-    const k = quote ? text.indexOf(quote) : -1;
-    const bracketed = k < 0 ? text : `${text.slice(0, k)}[${quote}]${text.slice(k + quote.length)}`;
-    return `${MARKED} ${bracketed}`;
-  });
-}
-
+/** The fewest words in a row that place his claim in a line of his; the fewest that place a line of hers. */
 const RUN = 6;
 const FEWEST = 3;
+/** The fewest of her turns after his claim for her to be told of it. */
+export const TURNS_AFTER = 2;
 
 function spans(text) {
   const t = String(text ?? "").replace(/[\u2018\u2019]/g, "'");
@@ -42,17 +33,10 @@ function spans(text) {
 
 export const words = (text) => spans(text).map((s) => s.w);
 
-export function runs(text) {
-  const w = words(text);
-  const out = new Set();
-  for (let i = 0; i + RUN <= w.length; i++) out.add(w.slice(i, i + RUN).join(" "));
-  return out;
-}
-
 /** The lines of one speaker, "Member" or "Trainee", with their places: lines as src/point-check.ts gives them. */
 function linesOf(lines, speaker) {
   return (lines ?? []).map((line, at) => {
-    const m = String(line).match(/^(Trainee|Member)(?: \(his point in brackets\))?:\s*([\s\S]*)$/);
+    const m = String(line).match(/^(Trainee|Member):\s*([\s\S]*)$/);
     return m && m[1] === speaker ? { at, text: m[2] } : null;
   }).filter(Boolean);
 }
@@ -69,10 +53,10 @@ function cut(text, sp, i, j) {
   return String(text).slice(sp[i].start, sp[j].end) + tail;
 }
 
-/** The point's place, { at, quote }, when its words stand in a row in one line of his, at least six of them; the first
+/** The claim's place, { at, quote }, when its words stand in a row in one line of his, at least six of them; the first
  *  such line, so that a claim he made again is counted from the first time. Else null. */
-export function pointPlace(point, lines) {
-  const w = words(point);
+export function claimPlace(claim, lines) {
+  const w = words(claim);
   if (w.length < RUN) return null;
   for (const line of linesOf(lines, "Member")) {
     const sp = spans(line.text);
@@ -82,53 +66,64 @@ export function pointPlace(point, lines) {
   return null;
 }
 
-/** The line of his nearest the point, { at, quote }, when its words are in no one line of his: the line with most of
- *  the point's six-word runs, then most of its words, then the first. The quote is the longest run of words the two
- *  share, six or more, so that what the check is handed is his own words of his own claim. Null when no line of his
- *  shares six words in a row with it: a point in other words than his matches the wrong line of his (the point
- *  check's cases in the coaching's words, Dec 22: "we all" and the Memorial each took another line). */
-export function nearestPlace(point, lines) {
-  const pw = words(point);
-  const pr = runs(point);
-  const pwSet = new Set(pw);
-  let best = null;
-  for (const line of linesOf(lines, "Member")) {
-    const lw = words(line.text);
-    const score = [[...runs(line.text)].filter((r) => pr.has(r)).length, lw.filter((x) => pwSet.has(x)).length];
-    if (!best || score[0] > best.score[0] || (score[0] === best.score[0] && score[1] > best.score[1])) best = { line, score };
-  }
-  if (!best) return null;
-  const { text, at } = best.line;
-  const sp = spans(text);
-  let longest = { i: 0, n: 0 };
-  for (let i = 0; i < sp.length; i++)
-    for (let k = 0; k < pw.length; k++) {
-      let n = 0;
-      while (i + n < sp.length && k + n < pw.length && sp[i + n].w === pw[k + n]) n++;
-      if (n > longest.n) longest = { i, n };
-    }
-  return longest.n >= RUN ? { at, quote: cut(text, sp, longest.i, longest.i + longest.n - 1) } : null;
+/** Whether a line of hers only calls time out. */
+export const isTimeOut = (text) => /^\W*time[\s-]?out\b/i.test(String(text ?? ""));
+
+/** Her turns, in order, each { at, hinted, lines: [{ at, text }] }: her lines with none of his between them, and
+ *  time-outs left out. A turn is hinted when it is her first after a time-out, so it may use the coach's hint. */
+export function herTurns(lines) {
+  const turns = [];
+  let turn = null, hinted = false;
+  (lines ?? []).forEach((line, at) => {
+    const m = String(line).match(/^(Trainee|Member):\s*([\s\S]*)$/);
+    if (!m) return;
+    if (m[1] === "Member") { turn = null; return; }
+    if (isTimeOut(m[2])) { turn = null; hinted = true; return; }
+    if (!turn) turns.push((turn = { at, hinted, lines: [] }));
+    hinted = false;
+    turn.lines.push({ at, text: m[2] });
+  });
+  return turns;
 }
 
-/** { answer: true | false | null, theirs }: the point check's yes or no from its first word, and her reply it copied. */
-export function readCheck(text) {
+/** Her words that came next after the line at `at`, as the coach copied them when they stand in that turn of hers,
+ *  else the sentence of that turn nearest to them, so that what is said is always hers. */
+function nextWords(quoted, lines, at) {
+  const turn = herTurns(lines).find((t) => t.at > at);
+  if (!turn) return "";
+  const own = turn.lines.map((l) => `Trainee: ${l.text}`);
+  return isHers(quoted, own) ? String(quoted).trim() : nearestHers(quoted, own) || turn.lines[0].text;
+}
+
+/** What the check found: her lines that give the answer, as it copied them; [] when it said there is none; null when
+ *  it said neither. */
+export function readFound(text) {
   const all = String(text ?? "").trim();
-  const word = all.toLowerCase().match(/[a-z]+/)?.[0];
-  const answer = word === "yes" ? true : word === "no" ? false : null;
-  const m = answer === true ? all.match(/^[\s*_]*Theirs[\s*_]*:[\s*_]*(.+)$/im) : null;
-  const theirs = m ? m[1].replace(/^[\s*_"'“”‘’]+|[\s*_"'“”‘’]+$/g, "").trim() : "";
-  return { answer, theirs: theirs || null };
+  const theirs = [...all.matchAll(/^[\s*_-]*Theirs[\s*_]*:[\s*_]*(.+)$/gim)]
+    .map((m) => m[1].replace(/^[\s*_"'“”‘’]+|[\s*_"'“”‘’]+$/g, "").trim())
+    .filter((t) => t && !/^none\W*$/i.test(t));
+  if (theirs.length) return theirs;
+  return /(?:^|\n)[\s*_"'“]*(?:Theirs[\s*_]*:[\s*_]*)?none\b/i.test(all) ? [] : null;
 }
 
-/** Her reply as the check copied it, when it stands word for word in one of her lines after the marked line of his
- *  (markPoint); else null. Nothing before that line counts: run 51060881359, Jewish people, and its replay, where the
- *  check was let count from an earlier line of his, her question before the point passed as her reply. */
-export function confirmedReply(check, lines) {
-  if (check?.answer !== true || !check.theirs) return null;
-  const hers = words(check.theirs);
-  if (hers.length < FEWEST) return null;
-  const marked = (lines ?? []).findIndex((l) => String(l).startsWith(MARKED));
-  return linesOf(lines, "Trainee").some((l) => l.at > marked && find(spans(l.text), hers) >= 0) ? check.theirs : null;
+/** What she is told of his claim at line `at`, by where her lines that give the answer stand:
+ *  "met" (after his claim), "hinted" (after it, but only in her turn after a time-out), "earlier" (only before it),
+ *  "left" (the check found none), or "unsure" (it said neither, or copied words that are in no line of hers), when
+ *  nothing is said of what she left out. words: her line that gives it, as the check copied it. */
+export function outcomeOf(found, lines, at) {
+  if (!Array.isArray(found)) return { kind: "unsure", words: "" };
+  if (!found.length) return { kind: "left", words: "" };
+  const hits = [];
+  for (const copied of found) {
+    const w = words(copied);
+    if (w.length < FEWEST) continue;
+    for (const turn of herTurns(lines)) if (turn.lines.some((l) => find(spans(l.text), w) >= 0)) hits.push({ turn, words: copied });
+  }
+  const after = hits.filter((h) => h.turn.at > at);
+  const own = after.find((h) => !h.turn.hinted);
+  if (own) return { kind: "met", words: own.words };
+  if (after.length) return { kind: "hinted", words: after[0].words };
+  return hits.length ? { kind: "earlier", words: hits.at(-1).words } : { kind: "unsure", words: "" };
 }
 
 const plain = (s) => String(s ?? "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
@@ -143,11 +138,11 @@ export function isHers(quoted, lines) {
 }
 
 /** The sentence of hers, word for word from one of her lines, sharing most words with a line quoted as hers; the first
- *  such. "" when she has no line. */
+ *  such. "" when none shares a word with it. */
 export function nearestHers(quoted, lines) {
   const qw = new Set(words(quoted));
-  let best = { n: -1, s: "" };
-  for (const line of linesOf(lines, "Trainee"))
+  let best = { n: 0, s: "" };
+  for (const line of linesOf(lines, "Trainee").filter((l) => !isTimeOut(l.text)))
     for (const s of String(line.text).split(/(?<=[.?!])\s+/).map((x) => x.trim()).filter(Boolean)) {
       const n = words(s).filter((x) => qw.has(x)).length;
       if (n > best.n) best = { n, s };
@@ -155,33 +150,41 @@ export function nearestHers(quoted, lines) {
   return best.s;
 }
 
-/** The state of one turn's ending: the point's place once a check is taken, and which parts went back already. */
-export const newEnding = (member = "") => ({ at: null, quote: "", member, pointBack: false, endBack: false, workedBack: false, partingBack: false, end: null });
+/** The state of one turn's ending: the claim taken, or false when none was, null before any; and which parts went back. */
+export const newEnding = (member = "", rows = []) => ({ claim: null, rows: new Set(rows), member, claimBack: false, endBack: false, workedBack: false, partingBack: false, end: null });
 
 /** Whether his goodbye names him: written as a narrator would ("Colin's got a bus to catch"), it is not his own voice,
  *  and taking the name out garbled it (the replays of Dec 22: "my got a bus to catch", "Well here has a class"). */
 const namesHim = (parting, member) =>
   Boolean(member) && new RegExp(`\\b${member.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`).test(String(parting ?? ""));
 
-/** check_point: "taken", with the point's place in state, or "back" once when its words are in no one line of his. The
- *  second time, the place is the line nearest it, or none, with no quote, when no line of his shares six words in a
- *  row with it: then no check is asked and the ending names no point. */
-export function judgeCheck(state, point, lines) {
-  const place = pointPlace(point, lines) ?? (state.pointBack ? nearestPlace(point, lines) ?? { at: 0, quote: "" } : null);
-  if (!place) {
-    state.pointBack = true;
-    return "back";
+const string = (v) => (typeof v === "string" ? v.replace(/\s+/g, " ").trim() : "");
+
+/** check_point: "taken", with the claim in state, or why it goes back: "not his" (its words are in no one line of
+ *  his), "too late" (fewer than two of her turns come after it) or "no row" (the bank has no such row). It goes back
+ *  once; the second time it is "none": the ending names no claim. */
+export function judgeClaim(state, input, lines) {
+  const place = claimPlace(string(input?.claim), lines);
+  const why = !place ? "not his"
+    : herTurns(lines).filter((t) => t.at > place.at).length < TURNS_AFTER ? "too late"
+    : !state.rows.has(input?.row) || !string(input?.answer) ? "no row" : null;
+  if (why) {
+    if (state.claimBack) { state.claim = false; return "none"; }
+    state.claimBack = true;
+    return why;
   }
-  state.at = place.at;
-  state.quote = place.quote;
+  state.claim = { ...place, row: input.row, next: nextWords(string(input.next_words), lines, place.at), answer: string(input.answer), trySaying: string(input.try_saying) };
   return "taken";
 }
 
-/** end_practice: "early" once when no check has been taken before it, "not hers" once when the line that worked is
+/** The site's answer to each verdict on a claim, by its name in CHECKED (src/anthropic.ts). */
+export const CLAIM_REPLIES = { taken: "taken", "not his": "notHis", "too late": "tooLate", "no row": "noRow", none: "noClaim" };
+
+/** end_practice: "early" once when no claim was handed over before it, "not hers" once when the line that worked is
  *  not hers word for word, "named" once when his goodbye names him, else "taken", with the end in state, and when its line is still not hers, the sentence of
  *  hers nearest to it in its place. */
 export function judgeEnd(state, input, lines) {
-  if (state.at === null && !state.endBack) {
+  if (state.claim === null && !state.endBack) {
     state.endBack = true;
     return "early";
   }

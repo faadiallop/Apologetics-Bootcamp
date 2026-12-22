@@ -1,21 +1,22 @@
 import Anthropic from "@anthropic-ai/sdk";
 import type { Usage } from "./pricing";
 import type { ChatMessage } from "./round";
-import { confirmedReply, readCheck } from "./ending-parts.mjs";
+import { readFound } from "./ending-parts.mjs";
+import type { Found } from "./ending-parts.mjs";
 
-export { LINES_SLOT, POINT_SLOT } from "./ending-parts.mjs";
+export { ANSWER_SLOT, LINES_SLOT } from "./ending-parts.mjs";
 
-// Whether the trainee replied to one point of the member's, asked of a small model at the end of a practice
-// conversation (the owner, Dec 21, 2026). The coach chose the point and judged it itself before, and in 7 of 14
-// failed practice tries that day it called a point unanswered that the trainee had answered. The question is
-// narrow, so it goes to Haiku, and it is kept small: the point, and the conversation's words alone (the member's and
-// the trainee's), with nothing of the materials or the coach's. The member's lines are in it because the trainee's
-// alone cannot show whether a line came before or after he made his point (run 50896626321: 7 of 13 with her lines
-// alone at every effort; 10 of 13 with his too, the three it missed being ones whose labels are in doubt).
+// Whether the trainee gave one answer, looked for by a small model at the end of a practice conversation (the owner,
+// Dec 22, 2026: "Build both"). The coach hands over a claim of the member's and the response bank's answer to it, and
+// this asks only for a line of hers that gives that answer. It replaces a yes or no on whether she had answered his
+// point, which was wrong where her line took up another claim (release run 51136006893, Latter-day Saints: the keys,
+// not the gates of Hades) and could not be settled where people disagreed ("a righteous remnant could do that").
+// Finding words is a narrower task than judging an answer, so it goes to Haiku, and it is kept small: the answer and
+// the conversation's words alone, with nothing of the materials or the coach's.
 
 export const POINT_CHECK_MODEL = "claude-haiku-5-5";
 
-const SYSTEM = "You read a practice conversation between a trainee and a member of another faith, and say whether the trainee replied to one point of the member's. Answer yes or no on the first line, then as the question asks.";
+const SYSTEM = "You read a practice conversation between a trainee and a member of another faith, and find the trainee's lines that give one answer. Reply only as the question asks.";
 
 const SITE_NOTE = /\s*\[Site note, not said by the trainee:[^\]]*\]/g;
 
@@ -38,21 +39,14 @@ export function conversationLines(history: ChatMessage[]): string[] {
   });
 }
 
-// Low effort with thinking: the cheapest setting that got the most right (run 50897769001). Thinking counts toward
-// max_tokens, so it has room for that and the short answer.
+// Low effort with thinking: the cheapest setting that got the most right on the question before this one (run
+// 50897769001). Thinking counts toward max_tokens, so it has room for that and the short answer.
 //
-// One rule decides it, the owner's (Dec 22): a line of hers takes up his point when it answers that claim or asks a
-// question that presses on it, even if it does not refute it; a thanks, a "good question" (run 51070823652) or a
-// reply only to another claim of his does not. Asked before whether she "replied", the check read it more narrowly
-// than he does, and said no to questions that pressed on the point (Ezekiel 18, "the 'our' is the nations").
-//
-// Code marks the member's line that holds the point and puts the point's own words in it in brackets
-// (src/ending-parts.mjs), so the check is handed one claim. Shown his whole line, it took her reply to another claim
-// in it for her reply to the point (release run 51136006893, Latter-day Saints: the keys, not the gates of Hades; and
-// its replay). Let count from an earlier line where he made the same claim, it took her question before the point
-// for her reply (run 51060881359, twice), so only her lines after the marked line count. With a yes it copies her
-// reply, for code to confirm in one of her lines after that line.
-export function pointCheckRequest(point: string, lines: string[]) {
+// It reads the whole conversation, since she may have given the answer before he made his claim (release run
+// 51136006893, Latter-day Saints: she quoted Matthew 28:20 early on), and code tells before from after by where the
+// copied line stands (src/ending-parts.mjs, outcomeOf). A doubt counts for her: telling her that she left out
+// something she said is the worst fault this coaching can have.
+export function answerCheckRequest(answer: string, lines: string[]) {
   return {
     model: POINT_CHECK_MODEL,
     max_tokens: 2048,
@@ -60,38 +54,21 @@ export function pointCheckRequest(point: string, lines: string[]) {
     system: SYSTEM,
     messages: [{
       role: "user" as const,
-      content: `The member's point: ${point}\n\nThe conversation:\n${lines.join("\n")}\n\n` +
-        "The point is the member's words in [brackets], in the line marked \"Member (his point in brackets)\". Your " +
-        "answer decides whether the trainee is told they answered this point. Did any of the trainee's lines after the " +
-        "marked line take up this point? A line takes it up when it answers the claim in the brackets or asks a " +
-        "question that presses on it, even briefly or weakly, and even if it does not refute it. A line that only " +
-        "thanks him or says it is a good question, or that takes up only another claim of his, does not.\n\n" +
-        "Answer yes or no on the first line. After a yes, add a line starting \"Theirs:\" that copies, word for word, " +
-        "the words of the trainee's line that replied to it.",
+      content: `The answer: ${answer}\n\nThe conversation:\n${lines.join("\n")}\n\n` +
+        "Did any of the trainee's lines, anywhere in the conversation, give this answer? A line gives it when it says " +
+        "the answer's main thought or asks it as a question, in any words, even without its verse or every detail. A " +
+        "line on the same subject that does not make this thought does not give it, and the member's own lines do not " +
+        "count. The trainee will be told they left this answer out if you find no line, so when you are unsure " +
+        "whether a line gives it, count it.\n\n" +
+        "For each line that gives it, write \"Theirs:\" and then copy that line's words that give it, word for word. " +
+        "If no line gives it, write only: none",
     }],
   };
 }
 
-/** True for yes, false for no, null when the answer is neither. */
-export function readAnswer(content: { type: string; text?: string }[]): boolean | null {
-  return readCheck(content.filter((b) => b.type === "text").map((b) => b.text ?? "").join("\n")).answer;
-}
-
-/** The check's answer, and her reply when it is confirmed in one of her lines (src/ending-parts.mjs). */
-export type PointAnswer = { answer: boolean | null; reply: string | null };
-
-/** A bare yes or no is an answer with no reply. lines: the whole conversation, with the point's line marked. */
-export type PointCheck = (point: string, lines: string[]) => Promise<PointAnswer | boolean | null>;
-
-export function pointAnswer(got: PointAnswer | boolean | null | undefined): PointAnswer {
-  return got !== null && typeof got === "object" ? got : { answer: got ?? null, reply: null };
-}
-
-/** The check's text: its yes or no, and her reply when code finds it in one of her lines after the point starts. */
-export function answerFrom(text: string, lines: string[]): PointAnswer {
-  const read = readCheck(text);
-  return { answer: read.answer, reply: confirmedReply(read, lines) };
-}
+/** Looks for her lines that give an answer, in the conversation's lines: her lines as it copied them, [] when it
+ *  found none, null when it could not say. */
+export type AnswerCheck = (answer: string, lines: string[]) => Promise<Found>;
 
 /** Why a check failed, in a line: the API's status and message, never the key. */
 export function failure(error: unknown): string {
@@ -99,20 +76,20 @@ export function failure(error: unknown): string {
   return `${e?.status ?? "no status"}: ${String(e?.message ?? error).slice(0, 300)}`;
 }
 
-/** A check through the API, or none without a key (the coach then judges it from their lines itself). A check that
- *  fails answers nothing, so the coach judges it himself, and the failure is logged, since it would pass unseen. */
-export function makePointCheck(
+/** A check through the API, or none without a key. A check that fails finds nothing out, so nothing is said of what
+ *  she left out, and the failure is logged, since it would pass unseen. */
+export function makeAnswerCheck(
   apiKey: string | undefined,
   record: (role: "coach", model: string, usage: Usage) => void,
-  onError: (why: string) => void = (why) => console.error(`The point check failed (${why}).`),
-): PointCheck | undefined {
+  onError: (why: string) => void = (why) => console.error(`The answer check failed (${why}).`),
+): AnswerCheck | undefined {
   if (!(apiKey ?? "").trim()) return undefined;
   const client = new Anthropic({ apiKey });
-  return async (point, lines) => {
+  return async (answer, lines) => {
     try {
-      const res = await client.messages.create(pointCheckRequest(point, lines) as Anthropic.MessageCreateParamsNonStreaming);
+      const res = await client.messages.create(answerCheckRequest(answer, lines) as Anthropic.MessageCreateParamsNonStreaming);
       record("coach", res.model, res.usage);
-      return answerFrom(res.content.filter((b) => b.type === "text").map((b) => b.text).join("\n"), lines);
+      return readFound(res.content.filter((b) => b.type === "text").map((b) => b.text).join("\n"));
     } catch (error) {
       onError(failure(error));
       return null;
