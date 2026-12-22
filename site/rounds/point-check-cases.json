@@ -4,7 +4,9 @@
     50868082587,
     50874875467,
     51051093906,
-    51070823652
+    51070823652,
+    51090601260,
+    51082645721
   ],
   "cases": [
     {
@@ -123,6 +125,29 @@
       "point": "He says it's missionary material, and that's enough for me. I trust him. He's very smart and studies all the time.",
       "answered": true,
       "note": "Dec 22, the second try: Grace's reply opens by acknowledging him and then answers (\"I respect that, but I think you're wrong about this one: the page has only Isaiah's own words...\"), and the grader passed the coaching that called it answered. Kept so that an opening acknowledgement does not make a real answer a no."
+    },
+    {
+      "run": 51090601260,
+      "group": "jehovahs-witnesses",
+      "point": "Ecclesiastes is plain: the dead know nothing at all, and it says it flat out, without needing anything added.",
+      "answered": true,
+      "note": "Dec 22, issue 465: a replay of this try (run 51109589359) said Grace left the Ecclesiastes point unanswered, though she replied to it (\"What makes Ecclesiastes the clear verse and Second Corinthians the hard one?\", then Ecclesiastes twelve, verse seven). Labelled from the lines themselves; no person has confirmed it."
+    },
+    {
+      "run": 51082645721,
+      "group": "jewish-people",
+      "file": "jewish-people-first-try",
+      "point": "If the servant is Israel, then the 'our' is the nations, and the servant is the people who suffered for them. That works fine.",
+      "answered": true,
+      "note": "Dec 22, issue 465: the point a replay of this try checked (run 51117808431). Grace replied after it (\"Who do you think God means by 'my people' in that verse?\"), and the round's own grader passed the coaching that said so. Labelled from the lines; no person has confirmed it."
+    },
+    {
+      "run": 51082645721,
+      "group": "jewish-people",
+      "file": "jewish-people-first-try",
+      "point": "A righteous remnant could do that. I'm not saying Christians are right.",
+      "answered": true,
+      "note": "Dec 22, issue 465: the point the replay's coaching named. He first raised the remnant before her question about it (\"he'd probably say that means the faithful ones, the remnant\"), and she replied after this line too (\"I believe Jesus is the one who fits it, because the chapter describes someone who dies in the place of God's people\"). Labelled from the lines; no person has confirmed it."
     }
   ]
 }
