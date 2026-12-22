@@ -132,6 +132,21 @@ describe("the practice steps name the faults the Dec 21 rounds showed", () => {
     expect(step(7)).toContain("say no other point of his was answered");
   });
 
+  // Release run 51065757865 (Jewish people, first try): the member left his rabbi to ask, of his own accord, why the
+  // Gospels have Jesus breaking the Sabbath, and called it "a side road" himself.
+  it("keeps the member from raising another subject of his own, even as a side road", () => {
+    expect(step(1)).toContain("Keep him on that topic as a real member would");
+    expect(step(1)).toContain("He brings up no other subject of his own, not even as a side road or a question back to them");
+  });
+
+  // The same run (icon veneration, first try): set at a Coptic church, the member cited the seventh council, which the
+  // Coptic Church does not hold (the owner, Dec 22, 2026: "Yes, add it").
+  it("keeps an Oriental Orthodox member to his own church's councils and reasons", () => {
+    expect(step(1)).toContain("An Oriental Orthodox member (Coptic or Ethiopian, say) holds only the first three councils");
+    expect(step(1)).toContain("the bank's Oriental Orthodox rows");
+    expect(step(1)).toContain("Members of other churches keep the seventh council");
+  });
+
   it("keeps the member from making their case for them", () => {
     expect(step(4)).toContain("The member never makes their case for them");
   });

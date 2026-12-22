@@ -11,7 +11,7 @@ import { practiceChecks, turnLogReader, waits } from "./turn-log.mjs";
 import { practiceShapeChecks } from "./practice-shape.mjs";
 import { heardLines } from "./heard.mjs";
 import { chance, fillPractice, membersOf, pickTopic, sitePicked } from "./practice-sample.mjs";
-import { saysEnd, withoutSentenceMarks } from "./reply-marks.mjs";
+import { saysEnd, unheardReply, withoutSentenceMarks } from "./reply-marks.mjs";
 import { coachStepsReport } from "./coach-steps.mjs";
 
 const SITE = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -223,9 +223,9 @@ async function run() {
     const start = (await page.locator("#coaching .btn.primary").allTextContents()).join(" | ");
     check("The coaching screen shows its three items and Start this practice", items === 3 && start.includes("Start this practice"), `${items} items; primary: ${start || "none"}`);
   } else check("Ending the training shows the right reason", !done || endedTitle.includes("You ended the training") || roundShown, endedTitle);
-  const heard = withoutSentenceMarks(spoken.join(" "));
-  check("Every reply was spoken", turns.filter((t) => t.reply.trim()).every((t) => heard.includes(withoutSentenceMarks(t.reply).slice(0, 40))),
-    `${spoken.length} pieces spoken`);
+  const unheard = unheardReply(turns.map((t) => t.reply), spoken);
+  check("Every reply was spoken", !unheard, `${spoken.length} pieces spoken` +
+    (unheard ? `; turn ${unheard.turn} was not heard as it opens: "${unheard.reply.replace(/\s+/g, " ").slice(0, 200)}"` : ""));
   check("The page threw no errors", pageErrors.length === 0, pageErrors.join(" | "));
 
   const status = await api("GET", "/api/status", code);
