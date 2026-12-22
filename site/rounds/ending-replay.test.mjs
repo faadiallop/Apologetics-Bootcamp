@@ -61,10 +61,15 @@ test("tells whether a grader's quote is in the replayed ending or a kept turn", 
   expect(whereQuoted('He says "Well, Isaac, Jonah was in the fish".', "Coach here.", kept)).toBe("kept");
   expect(whereQuoted("It says “I slipped in that last line.”", "Coach here. I slipped in that last line.", kept)).toBe("ending");
   expect(whereQuoted("There is no coaching.", "Coach here.", kept)).toBe(null);
+  // Run 51109589359: the grader's quote held quote marks of its own, and the summary said it quoted no line found.
+  const slip = [{ speaker: "site", text: 'I slipped in that last line. You haven\'t told Garrett your name, so he wouldn\'t have used one. Please ignore "Ryan." Garrett\'s answer stands otherwise.' }];
+  expect(whereQuoted('The coach talks about its own working: "I slipped in that last line. You haven\'t told Garrett your name, so he wouldn\'t have used one. Please ignore \\"Ryan.\\""', "Coach here.", slip)).toBe("kept");
 });
 
 test("takes only the cases named, when some are", () => {
   const found = [{ run: 2, file: "islam.json", report: report("islam") }, { run: 2, file: "atheism.json", report: report("atheism") }];
   expect(chosen(found, 4, ["2/islam.json"]).map((c) => c.file)).toEqual(["islam.json"]);
   expect(chosen(found, 4).length).toBe(2);
+  expect(chosen(found, 4, ["2/atheism.json", "2/islam.json", "9/none.json"], 2).map((c) => c.file))
+    .toEqual(["atheism.json", "atheism.json", "islam.json", "islam.json"]);
 });

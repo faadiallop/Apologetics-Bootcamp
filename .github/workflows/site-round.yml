@@ -66,6 +66,18 @@ on:
         description: "Only replay the practice ending on the practice conversations kept by these runs (run ids, space between), instead of any round: up to 4 for each group, at most $5"
         type: string
         default: ""
+      replay_only:
+        description: "With replay: only these conversations, as run/file such as 51090601260/latter-day-saints.json, space between (blank: up to 4 for each group)"
+        type: string
+        default: ""
+      replay_times:
+        description: "With replay: how often each conversation is replayed"
+        type: string
+        default: "1"
+      replay_cap:
+        description: "With replay: most it may cost, in US dollars"
+        type: string
+        default: "5"
   workflow_call:
     inputs:
       ref:
@@ -417,6 +429,9 @@ jobs:
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           REPLAY_RUNS: ${{ github.workspace }}/practice-runs
           REPLAY_OUT: ${{ github.workspace }}/replay.json
+          REPLAY_ONLY: ${{ inputs.replay_only }}
+          REPLAY_TIMES: ${{ inputs.replay_times }}
+          REPLAY_CAP_USD: ${{ inputs.replay_cap }}
         run: |
           if [ -z "$CLAUDE_CODE_OAUTH_TOKEN" ]; then
             echo "Replay not run: the measure environment needs CLAUDE_CODE_OAUTH_TOKEN." | tee -a "$GITHUB_STEP_SUMMARY"

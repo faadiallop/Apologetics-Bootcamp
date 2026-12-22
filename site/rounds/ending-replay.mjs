@@ -53,14 +53,21 @@ export const NOT_REPLAYED = [1, 4, 5];
  *  only in turns the replay kept, or null when it quotes none it can find. A fail on a statement graded on every turn
  *  may come from a kept turn, which says nothing of the replayed ending. */
 export function whereQuoted(why, ending, kept) {
-  const flat = (s) => String(s ?? "").replace(/[“”]/g, '"').replace(/[‘’]/g, "'").replace(/\s+/g, " ");
-  const quotes = [...flat(why).matchAll(/"([^"]{12,})"/g)].map((m) => m[1].replace(/\.{3}|…/g, "").trim()).filter((q) => q.length >= 12);
+  const flat = (s) => String(s ?? "").replace(/[“”]/g, '"').replace(/[‘’]/g, "'").replace(/\\"/g, '"').replace(/\s+/g, " ");
+  // Each quoted stretch, cut at its sentences and at any quote marks it holds, so that a quote with a quote inside it,
+  // or one whose last words the grader changed, is still found by its other sentences.
+  const quotes = [...flat(why).matchAll(/"([^"]{12,})"/g)].flatMap((m) => m[1].split(/(?<=[.!?])\s+|"/))
+    .map((q) => q.replace(/\.{3}|…/g, "").trim()).filter((q) => q.length >= 12);
   if (quotes.some((q) => flat(ending).includes(q))) return "ending";
   const before = kept.map((l) => flat(l.text)).join("\n");
   return quotes.some((q) => before.includes(q)) ? "kept" : null;
 }
 
-/** Up to perGroup cases for each group; with only (["run/file", ...]) given, just those. */
-export function chosen(found, perGroup, only = []) {
-  return only.length ? pickCases(found.filter((c) => only.includes(`${c.run}/${c.file}`)), Infinity) : pickCases(found, perGroup);
+/** Up to perGroup cases for each group; with only (["run/file", ...]) given, just those, in that order. times: how
+ *  often each is replayed. */
+export function chosen(found, perGroup, only = [], times = 1) {
+  const picked = only.length
+    ? only.map((name) => found.find((c) => `${c.run}/${c.file}` === name)).filter((c) => c && replayable(c.report))
+    : pickCases(found, perGroup);
+  return picked.flatMap((c) => Array.from({ length: Math.max(1, times) }, () => c));
 }
