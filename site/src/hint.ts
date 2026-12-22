@@ -17,7 +17,8 @@ function joinedAsk(hint: string): RegExpExecArray | null {
   if (!m) return null;
   const before = hint.slice(0, m.index);
   const clause = before.slice((before.match(CLAUSE_START)?.[0] ?? "").length).trim();
-  return ASKS.test(clause) ? m : null;
+  // The ask may follow a lead-in set off by a comma ("In verse nine, was the nation ...").
+  return clause.split(/,\s*/).some((part) => ASKS.test(part)) ? m : null;
 }
 const START = "Time out. Coach here.";
 const END = /\bBack to\b/;
