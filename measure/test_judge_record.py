@@ -181,6 +181,18 @@ class TheRecord(Case):
         with self.assertRaises(run_tests.CannotShow):
             self.record(text)
 
+    def test_a_card_saved_through_a_shell_is_never_called_unchanged(self):
+        saved = (use(4, "Bash", command="echo 'A pass.' >> training-log.md"), came(4, ""))
+        for tools in ({}, {"tools": ["Read", "Bash"]}):
+            with self.assertRaisesRegex(run_tests.CannotShow, "used Bash"):
+                self.record(trace({"type": "system", **tools}, *saved, says(REPLY), ends()))
+
+    def test_a_call_to_a_tool_he_was_not_offered_changed_nothing(self):
+        text = trace({"type": "system", "tools": ["Read"]}, use(4, "Bash", command="ls"),
+                     came(4, "No such tool available: Bash", error=True), says(REPLY), ends())
+        self.assertIn("failed: No such tool available", self.record(text))
+        self.assertIn("the coach changed no file", self.record(text))
+
     def test_each_reading_is_listed_by_name_before_the_words_that_followed_it(self):
         shown = self.record(long_run())
         bank = shown.index("skills/apologetics-boot-camp/sops/islam/20-response-bank-islam.md")

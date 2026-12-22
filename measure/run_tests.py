@@ -431,6 +431,9 @@ JUDGE_PROMPT = ("You are grading one turn of a coach, in a test of a training sk
 JUDGE_SYSTEM = ("You grade one output against one criterion, strictly and by its words. You answer with one word, "
                 "then a short reason.")
 RESULT_START = 200  # how much of a tool's answer the judge is shown; the test's own files it is shown whole
+# The tools that change no file. The runner offers the coach these with Write and Edit, and no shell; were
+# it to offer one, a card saved that way could not be followed, so the run would be left ungraded.
+CHANGE_NOTHING = ("Read", "Glob", "Grep", "Skill", "Task", "TaskStop", "ToolSearch")
 TRACE_KEPT = "zz-trace-kept"  # the free check that gives a stripped case the grader the runner requires
 
 
@@ -514,6 +517,7 @@ def judge_record(root, test, trace):
     if not ends:
         raise CannotShow("the run's record has no end")
     cwd = next((e["cwd"] for e in events if e.get("cwd")), None)
+    offered = next((e["tools"] for e in events if "tools" in e), None)  # a call to any other tool never ran
     answers = {b["tool_use_id"]: (b, e.get("tool_use_result")) for e in events for b in blocks(e, "tool_result")}
 
     def short(path):
@@ -530,6 +534,8 @@ def judge_record(root, test, trace):
                 said.append(b["text"].strip())
                 steps.append(f"Spoke: words {len(said)}, given below")
             elif b.get("type") == "tool_use":
+                if b["name"] not in ("Write", "Edit", *CHANGE_NOTHING) and (offered is None or b["name"] in offered):
+                    raise CannotShow(f"the coach used {b['name']}, which may have changed a file unseen")
                 call = {k: short(v) if isinstance(v, str) and k in ("file_path", "path", "pattern") else v
                         for k, v in b.get("input", {}).items()}
                 block, answer = answers.get(b["id"], (None, None))
