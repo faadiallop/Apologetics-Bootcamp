@@ -45,7 +45,7 @@ function cleanChosen(line: string, name: string): string {
     .replace(new RegExp(`\\b${n}(?:\\s+here)?(?=\\s+${MODAL}\\b|['\u2019](?:d|ll)\\b)`, "g"), "I")
     .replace(new RegExp(`\\b${n}(?:\\s+here)?(?=['\u2019](?:d|ll)\\b)`, "g"), "I")
     .replace(new RegExp(`,\\s*${n}\\b(?=\\s*[.,!?…;:]|\\s|$)`, "g"), "")
-    .replace(new RegExp(`(^|[.!?…]\\s+)${n},?\\s*(\\p{Ll})?`, "gu"), (_, before: string, c?: string) => before + (c ? c.toUpperCase() : ""))
+    .replace(new RegExp(`(^|[.!?…]\\s+)${n}\\b,?\\s*(\\p{Ll})?`, "gu"), (_, before: string, c?: string) => before + (c ? c.toUpperCase() : ""))
     .replace(new RegExp(`\\s+${n}\\b`, "g"), "")
     .replace(new RegExp(`\\b${n}\\b\\s*`, "g"), "");
 }
@@ -81,9 +81,17 @@ export function withoutOwnName(text: string, name: string | null): string {
 function heldFrom(text: string, name: string): number {
   const narrow = heldNarrow(text, name);
   if (!CHOSEN.has(name)) return narrow;
-  // A chosen name is held, with a comma before it, until two more words show how it is used ("Gary here would").
-  const after = text.match(new RegExp(`(?:,\\s*)?\\b${escape(name)}\\b(?:\\s+[\\p{L}'\u2019]*){0,2}$`, "u"));
-  return after?.index !== undefined ? Math.min(narrow, after.index) : narrow;
+  // A chosen name can go from anywhere in a sentence, and what is taken out can reach back over the comma or space
+  // before it, so the sentence it is in, or may be starting in ("Da", "'Da"), is held until the sentence ends.
+  let from = 0;
+  for (const m of text.matchAll(/([.!?\u2026]['"\u2019\u201D)]*)\s+|<\/?member>/g)) from = m.index! + (m[1] ?? m[0]).length;
+  const tail = text.slice(from);
+  const n = escape(name);
+  const inIt = new RegExp(`(?<![\\p{L}\\p{N}])${n}(?![\\p{L}\\p{N}])`, "u").test(tail);
+  let starting = false;
+  for (let k = 1; k <= name.length && !starting; k++)
+    starting = tail.endsWith(name.slice(0, k)) && !/[\p{L}\p{N}]/u.test(tail[tail.length - k - 1] ?? "");
+  return inIt || starting ? Math.min(narrow, from) : narrow;
 }
 
 function heldNarrow(text: string, name: string): number {
