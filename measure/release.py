@@ -250,6 +250,29 @@ def listed(pairs):
     return ", ".join(f"`{t}/{s}`" for t, s in pairs)
 
 
+UNGRADED = re.compile(r"^not graded, since [^:]*: (.+)$")
+
+
+def judged_again(confirm):
+    """{test: {statement: verdict}} that the run again judged. A test whose run did not finish counts as not
+    judged at all; a run that finished but left some statements ungraded (run_tests.py names them in its
+    error) loses only those statements, so one missing vote does not undo the rest of the run again."""
+    if confirm is None:
+        return {}
+    out = {t: dict(v) for t, v in confirm.get("verdicts", {}).items()}
+    for r in confirm.get("results", []):
+        err = r.get("error")
+        if not err:
+            continue
+        m = UNGRADED.match(err)
+        if m:
+            for s in m.group(1).split(","):
+                out.get(r["test"], {}).pop(s.strip(), None)
+        else:
+            out.pop(r["test"], None)
+    return out
+
+
 def gate(results, round_result, confirm=None, waiting=None, open_issues=()):
     """(reasons to stop, notes on going). The release goes only when the site rounds passed, the measure
     finished, and no statement failed twice.
@@ -271,9 +294,7 @@ def gate(results, round_result, confirm=None, waiting=None, open_issues=()):
         shown = "; ".join(f"`{r['test']}` ({r['coach']}): {r['error']}" for r in unfinished[:10])
         reasons.append(f"{len(unfinished)} runs of the measure did not finish: {shown}.")
     retry, waited = retry_list(results, waiting, open_issues)
-    again = (confirm or {}).get("verdicts", {})
-    if confirm is None or any(r.get("error") for r in confirm.get("results", [])):
-        again = {}
+    again = judged_again(confirm)
     cleared = [(t, s) for t, s in retry if again.get(t, {}).get(s) == "pass"]
     failed = [x for x in retry if x not in cleared]
     if failed:
