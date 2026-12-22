@@ -7,7 +7,8 @@
 // her answer (release run 51136006893, Latter-day Saints), left out a part, or spoke of its own working. So the coach
 // now copies his point from one of his lines and her line that worked from one of hers, code checks each, and a part
 // that fails goes back to the coach once. A second failure never stops the ending: the point takes the line of his
-// nearest to it, and the line that worked takes the sentence of hers nearest to it, so that what is said is hers.
+// that shares six words in a row with it, or, with none, the ending goes out without his point and asks no check;
+// the line that worked takes the sentence of hers nearest to it, so that what is said is hers.
 
 /** Where the site puts the point, and the conversation from the point's line on, into a check request built before
  *  either is known (src/point-check.ts; the local bridge fills them in). */
@@ -83,7 +84,9 @@ export function pointPlace(point, lines) {
 
 /** The line of his nearest the point, { at, quote }, when its words are in no one line of his: the line with most of
  *  the point's six-word runs, then most of its words, then the first. The quote is the longest run of words the two
- *  share, if it is six or more, else the sentence of that line sharing most of the point's words. Null with no line of his. */
+ *  share, six or more, so that what the check is handed is his own words of his own claim. Null when no line of his
+ *  shares six words in a row with it: a point in other words than his matches the wrong line of his (the point
+ *  check's cases in the coaching's words, Dec 22: "we all" and the Memorial each took another line). */
 export function nearestPlace(point, lines) {
   const pw = words(point);
   const pr = runs(point);
@@ -104,10 +107,7 @@ export function nearestPlace(point, lines) {
       while (i + n < sp.length && k + n < pw.length && sp[i + n].w === pw[k + n]) n++;
       if (n > longest.n) longest = { i, n };
     }
-  if (longest.n >= RUN) return { at, quote: cut(text, sp, longest.i, longest.i + longest.n - 1) };
-  const sentences = String(text).split(/(?<=[.?!])\s+/).map((s) => s.trim()).filter(Boolean);
-  const shared = (s) => words(s).filter((x) => pwSet.has(x)).length;
-  return { at, quote: sentences.reduce((a, b) => (shared(b) > shared(a) ? b : a), sentences[0] ?? text.trim()) };
+  return longest.n >= RUN ? { at, quote: cut(text, sp, longest.i, longest.i + longest.n - 1) } : null;
 }
 
 /** { answer: true | false | null, theirs }: the point check's yes or no from its first word, and her reply it copied. */
@@ -163,7 +163,9 @@ export const newEnding = (member = "") => ({ at: null, quote: "", member, pointB
 const namesHim = (parting, member) =>
   Boolean(member) && new RegExp(`\\b${member.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`).test(String(parting ?? ""));
 
-/** check_point: "taken", with the point's place in state, or "back" once when its words are in no one line of his. */
+/** check_point: "taken", with the point's place in state, or "back" once when its words are in no one line of his. The
+ *  second time, the place is the line nearest it, or none, with no quote, when no line of his shares six words in a
+ *  row with it: then no check is asked and the ending names no point. */
 export function judgeCheck(state, point, lines) {
   const place = pointPlace(point, lines) ?? (state.pointBack ? nearestPlace(point, lines) ?? { at: 0, quote: "" } : null);
   if (!place) {

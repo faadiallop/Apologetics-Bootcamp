@@ -41,8 +41,10 @@ export function conversationLines(history: ChatMessage[]): string[] {
 // Low effort with thinking: the cheapest setting that got the most right (run 50897769001). Thinking counts toward
 // max_tokens, so it has room for that and the short answer.
 //
-// Run 51070823652, Jewish people: it took "good question about why God would let that happen", which only
-// acknowledged his point, for a reply. A thanks or an acknowledgement alone is not one.
+// One rule decides it, the owner's (Dec 22): a line of hers takes up his point when it answers that claim or asks a
+// question that presses on it, even if it does not refute it; a thanks, a "good question" (run 51070823652) or a
+// reply only to another claim of his does not. Asked before whether she "replied", the check read it more narrowly
+// than he does, and said no to questions that pressed on the point (Ezekiel 18, "the 'our' is the nations").
 //
 // Code marks the member's line that holds the point and puts the point's own words in it in brackets
 // (src/ending-parts.mjs), so the check is handed one claim. Shown his whole line, it took her reply to another claim
@@ -59,11 +61,11 @@ export function pointCheckRequest(point: string, lines: string[]) {
     messages: [{
       role: "user" as const,
       content: `The member's point: ${point}\n\nThe conversation:\n${lines.join("\n")}\n\n` +
-        "The point is the member's words in [brackets], in the line marked \"Member (his point in brackets)\". That line " +
-        "and his others may make other claims too; a reply to another claim of his is not a reply to this point. Did " +
-        "any of the trainee's lines after the marked line reply to this point, even briefly or weakly? A line that only thanks him or acknowledges the point (\"good question\", \"I hear " +
-        "you\"), without saying anything to it, is not a reply; a brief or weak answer, or a question that presses the " +
-        "point, is.\n\n" +
+        "The point is the member's words in [brackets], in the line marked \"Member (his point in brackets)\". Your " +
+        "answer decides whether the trainee is told they answered this point. Did any of the trainee's lines after the " +
+        "marked line take up this point? A line takes it up when it answers the claim in the brackets or asks a " +
+        "question that presses on it, even briefly or weakly, and even if it does not refute it. A line that only " +
+        "thanks him or says it is a good question, or that takes up only another claim of his, does not.\n\n" +
         "Answer yes or no on the first line. After a yes, add a line starting \"Theirs:\" that copies, word for word, " +
         "the words of the trainee's line that replied to it.",
     }],

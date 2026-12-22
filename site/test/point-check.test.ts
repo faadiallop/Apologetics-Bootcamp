@@ -57,13 +57,11 @@ describe("the point check is one small request", () => {
   it("is handed one claim, in brackets in his marked line, and counts only her lines after that line", () => {
     const asked = req.messages[0].content;
     expect(asked).toContain('The point is the member\'s words in [brackets], in the line marked "Member (his point in brackets)".');
-    expect(asked).toContain("a reply to another claim of his is not a reply to this point.");
-    expect(asked).toContain("Did any of the trainee's lines after the marked line reply to this point, even briefly or weakly?");
+    // The owner's line (Dec 22): a question that presses on his point counts, even if it does not refute it.
+    expect(asked).toContain("Did any of the trainee's lines after the marked line take up this point? A line takes it up when it answers the claim in the brackets or asks a question that presses on it, even briefly or weakly, and even if it does not refute it.");
+    expect(asked).toContain("A line that only thanks him or says it is a good question, or that takes up only another claim of his, does not.");
     expect(asked).not.toContain('"His:"');
     // Run 51070823652: "good question about why God would let that happen" was taken for a reply.
-    expect(asked).toContain('A line that only thanks him or acknowledges the point ("good question", "I hear you"), without saying anything to it, is not a reply');
-    expect(asked).toContain("a brief or weak answer, or a question that presses the point, is.");
-    expect(asked).toContain("even briefly or weakly");
     expect(asked).toContain('a line starting "Theirs:"');
     expect(req.system).toContain("Answer yes or no on the first line");
   });
@@ -168,12 +166,14 @@ describe("the website takes the ending's parts and says the ending itself", () =
   });
 
   // Release run 51044175882: the coach gave the check a line of the trainee's as the member's point.
-  it("sends back a point that is not in one line of his, once, asking no check for it", async () => {
+  it("sends back a point that is not in one line of his, once, then asks no check and names no point when no line of his holds six of its words in a row", async () => {
     const theirs = "Paul's letters came before the Gospels were set down.";
     const { sent, asked, reply } = await site([[check(theirs)], [check(theirs, "c2")], [end()]], false);
     expect(resultsOf(sent[1])).toContain(JSON.stringify(CHECKED.notHis).slice(1, -1));
-    expect(asked).toHaveLength(1);
+    expect(asked).toHaveLength(0);
     expect(reply.roundEnded).toBe("practice");
+    expect(reply.text).not.toContain(theirs);
+    expect(reply.text).toMatch(new RegExp(oneOf("christianNoPoint")));
   });
 
   it("refuses an end with no check before it once, and takes the next after the check", async () => {

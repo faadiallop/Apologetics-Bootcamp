@@ -35,20 +35,27 @@ function history(file: string): ChatMessage[] {
 
 const said = (answer: boolean | null) => (answer === null ? "none" : answer ? "yes" : "no");
 
-// The point's place as the website takes it (src/ending-parts.mjs): the cases' points are the coaching's own words,
-// so most are in no one line of his, and the site, as on a second try, takes the line of his nearest each.
-const placeOf = (point: string, lines: string[]) => pointPlace(point, lines) ?? nearestPlace(point, lines) ?? { at: 0, quote: point };
+// The point's place as the website takes it (src/ending-parts.mjs): the cases give his own words from his line, as a
+// practice hands them to the check. A case whose words are in no line of his is asked nothing, as on the site.
+const placeOf = (point: string, lines: string[]) => pointPlace(point, lines) ?? nearestPlace(point, lines);
 
 // The owner, Dec 21, 2026: "we want to test with thinking and without thinking on the different efforts", on low,
 // medium and high for now ("if they are inadequate we'll use others"). The shipped setting comes first.
 type Setting = { name: string; effort: string; thinking: boolean };
-const SETTINGS: Setting[] = [
+const ALL_SETTINGS: Setting[] = [
   { name: "low, thinking (shipped)", effort: "low", thinking: true },
   { name: "low, no thinking", effort: "low", thinking: false },
   ...["medium", "high"].flatMap((effort) => [true, false].map((thinking) => ({
     name: `${effort}, ${thinking ? "thinking" : "no thinking"}`, effort, thinking,
   }))),
 ];
+// POINT_CHECK_SHIPPED=1: the shipped setting alone, POINT_CHECK_TIMES times (default 1), to see how often it holds;
+// POINT_CHECK_TRY_MODEL: the same question on another model, to see whether the question or the model falls short.
+const TIMES = Number(process.env.POINT_CHECK_TIMES || 1);
+const TRY_MODEL = process.env.POINT_CHECK_TRY_MODEL || "";
+const SETTINGS: Setting[] = process.env.POINT_CHECK_SHIPPED === "1"
+  ? Array.from({ length: TIMES }, (_, k) => ({ ...ALL_SETTINGS[0], name: `${ALL_SETTINGS[0].name}, run ${k + 1}` }))
+  : ALL_SETTINGS;
 
 describe.skipIf(!RUNS || !(KEY || SIGNED_IN))("the point check on today's practice tries", () => {
   it("answers every clear case as it was read", async () => {
@@ -67,9 +74,10 @@ describe.skipIf(!RUNS || !(KEY || SIGNED_IN))("the point check on today's practi
         const lines = found.get(c);
         const request = pointCheckRequest(POINT_SLOT, [LINES_SLOT]) as Record<string, unknown>;
         request.output_config = { effort: s.effort };
+        if (TRY_MODEL) request.model = TRY_MODEL;
         if (!s.thinking) request.thinking = { type: "disabled" };
         const place = lines && placeOf(c.point, lines);
-        const got = lines && place ? await checkPointAnswer(request, place.quote, { key: KEY, lines: markPoint(lines, place.at), onError: (why) => errors.add(why) }) : null;
+        const got = lines && place ? await checkPointAnswer(request, place.quote, { key: KEY, lines: markPoint(lines, place.at, place.quote), onError: (why) => errors.add(why) }) : null;
         const answer = got?.answer ?? null;
         if (s === SETTINGS[0]) replies.set(c, got?.reply ?? null);
         if (answer === c.answered && c.clear !== false) n++;
@@ -84,12 +92,12 @@ describe.skipIf(!RUNS || !(KEY || SIGNED_IN))("the point check on today's practi
     // reading the lines again, so each one no person has confirmed is shown with her lines from his point on.
     const herLinesAfter = (c: Case) => {
       const lines = found.get(c) ?? [];
-      return lines.slice(placeOf(c.point, lines).at).filter((l) => l.startsWith("Trainee:"));
+      return lines.slice(placeOf(c.point, lines)?.at ?? 0).filter((l) => l.startsWith("Trainee:"));
     };
     const unconfirmed = cases.filter((c) => !c.confirmed_by && found.get(c));
     const table = [
       "## The point check on today's practice tries", "",
-      `Model ${POINT_CHECK_MODEL}, asked ${KEY ? "of the API" : "of Claude Code, on the owner's own usage"}, on the conversation. ` +
+      `Model ${TRY_MODEL || POINT_CHECK_MODEL}, asked ${KEY ? "of the API" : "of Claude Code, on the owner's own usage"}, on the conversation. ` +
         `Right, of the ${clear.length} clear cases (${cases.length - clear.length} more are shown but their labels are in doubt):`, "",
       ...SETTINGS.map((s, i) => `- ${i + 1}. ${s.name}: ${right[i]}`), "",
       `| Group | The member's point | Answered (label) | ${SETTINGS.map((_, i) => i + 1).join(" | ")} | Her reply, confirmed (1) |`,

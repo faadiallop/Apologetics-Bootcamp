@@ -44,6 +44,7 @@ export const WORDINGS = {
   unanswered: [() => "You left that one unanswered.", () => "That one went unanswered.", () => "You didn't get to answer that one."],
   fuller: [() => "Here's a fuller answer.", () => "Here's more you could say to it.", () => "A fuller answer goes like this."],
   christian: [() => "Here's what Christians say to it.", () => "Here's how Christians answer it.", () => "Christians answer it this way."],
+  christianNoPoint: [() => "Here's what Christians say to his strongest point.", () => "Here's how Christians answer his strongest point."],
   worked: [(q: string) => `One thing you said that worked well was ${q}`, (q: string) => `Something that worked well was when you said, ${q}`, (q: string) => `A line of yours that worked was ${q}`],
   trySaying: [(q: string) => `Next time, you could try saying, ${q}`, (q: string) => `Next time, try something like, ${q}`, (q: string) => `You might also try saying, ${q}`],
   next: [(t: string, k: string) => `For your next practice, try "${t}" with ${k}.`, (t: string, k: string) => `Next, try practicing "${t}" with ${k}.`, (t: string, k: string) => `A good next practice would be "${t}" with ${k}.`],
@@ -79,7 +80,7 @@ export function coaching(parts: EndingParts, pick: Pick = pickBy(parts)): string
     if (parts.answered === true) out.push(parts.reply ? say(same ? "answeredWell" : "answered", quoted(parts.reply)) : say("answeredPlain"));
     if (parts.answered === false) out.push(say("unanswered"));
   }
-  if (parts.answer) out.push(say(parts.answered === true ? "fuller" : "christian"), sentence(parts.answer));
+  if (parts.answer) out.push(say(!parts.point ? "christianNoPoint" : parts.answered === true ? "fuller" : "christian"), sentence(parts.answer));
   if (parts.worked && !same) out.push(say("worked", quoted(parts.worked)));
   if (parts.trySaying) out.push(say("trySaying", quoted(parts.trySaying)));
   if (parts.next) {

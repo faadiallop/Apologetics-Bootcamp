@@ -30,11 +30,11 @@ describe("the point's place", () => {
     expect(pointPlace("Reading it wrong.", LDS)).toBeNull();
   });
 
-  it("is, at need, the line of his nearest the point, quoted by the words the two share", () => {
+  it("is, at need, the line of his sharing six words in a row with the point, quoted by those words, and none for a paraphrase", () => {
     expect(nearestPlace(JOINED, LDS)).toEqual({ at: 8, quote: "wouldn't fail, then either he was wrong or we're reading it wrong." });
-    // A paraphrase shares no six words with any line: its quote is the sentence nearest it.
-    expect(nearestPlace("The true church was taken from the earth.", ["Member: Hi there. The church went away from the earth for a time.", "Trainee: Why?"]))
-      .toEqual({ at: 0, quote: "The church went away from the earth for a time." });
+    // A paraphrase shares no six words with any line: no line is guessed for it, since the nearest by words can be
+    // another claim of his (the point check's cases in the coaching's words, Dec 22).
+    expect(nearestPlace("The true church was taken from the earth.", ["Member: Hi there. The church went away from the earth for a time.", "Trainee: Why?"])).toBeNull();
     expect(nearestPlace("Anything at all.", ["Trainee: Hello."])).toBeNull();
   });
 });
