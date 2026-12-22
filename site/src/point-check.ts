@@ -1,6 +1,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import type { Usage } from "./pricing";
 import type { ChatMessage } from "./round";
+import { confirmedReply, readCheck } from "./point-reply.mjs";
 
 // Whether the trainee replied to one point of the member's, asked of a small model at the end of a practice
 // conversation (the owner, Dec 21, 2026). The coach chose the point and judged it itself before, and in 7 of 14
@@ -15,7 +16,7 @@ export const POINT_CHECK_MODEL = "claude-haiku-5-5";
 /** Where the local bridge puts the point into a request built before the point is known. */
 export const POINT_SLOT = "{{the member's point}}";
 
-const SYSTEM = "You read a practice conversation between a trainee and a member of another faith, and say whether the trainee replied to one point of the member's. Answer yes or no.";
+const SYSTEM = "You read a practice conversation between a trainee and a member of another faith, and say whether the trainee replied to one point of the member's. Answer yes or no on the first line, then as the question asks.";
 
 const SITE_NOTE = /\s*\[Site note, not said by the trainee:[^\]]*\]/g;
 
@@ -39,7 +40,11 @@ export function conversationLines(history: ChatMessage[]): string[] {
 }
 
 // Low effort with thinking: the cheapest setting that got the most right (run 50897769001). Thinking counts toward
-// max_tokens, so it has room for that and the one word.
+// max_tokens, so it has room for that and the short answer.
+//
+// Run 51051093906, Islam: the coach gave the point in the words the member said it again later, and the check, told to
+// count from when he made it, did not count the trainee's reply between the two. So it counts from the first time he
+// made the same claim. With a yes it copies his first line and her reply, for src/point-reply.mjs to confirm.
 export function pointCheckRequest(point: string, lines: string[]) {
   return {
     model: POINT_CHECK_MODEL,
@@ -49,19 +54,36 @@ export function pointCheckRequest(point: string, lines: string[]) {
     messages: [{
       role: "user" as const,
       content: `The member's point: ${point}\n\nThe conversation:\n${lines.join("\n")}\n\n` +
-        "After the member made that point, did any of the trainee's lines reply to it, even briefly or weakly? A line that came before he made it does not count.",
+        "Did any of the trainee's lines reply to it, even briefly or weakly, after the member first made it? He may have made it " +
+        "more than once, in other words: count from the first line where he made this same claim, not a different claim " +
+        "that is only like it. A line that came before he made it does not count.\n\n" +
+        "Answer yes or no on the first line. After a yes, add two lines: one starting \"His:\" that copies, word for word, " +
+        "a few words of the member's line where he first made the point, and one starting \"Theirs:\" that copies, word for " +
+        "word, the words of the trainee's line that replied to it.",
     }],
   };
 }
 
 /** True for yes, false for no, null when the answer is neither. */
 export function readAnswer(content: { type: string; text?: string }[]): boolean | null {
-  const text = content.filter((b) => b.type === "text").map((b) => b.text ?? "").join(" ").trim().toLowerCase();
-  const word = text.match(/[a-z]+/)?.[0];
-  return word === "yes" ? true : word === "no" ? false : null;
+  return readCheck(content.filter((b) => b.type === "text").map((b) => b.text ?? "").join("\n")).answer;
 }
 
-export type PointCheck = (point: string, lines: string[]) => Promise<boolean | null>;
+/** The check's answer, and her reply when it is confirmed in one of her lines (src/point-reply.mjs). */
+export type PointAnswer = { answer: boolean | null; reply: string | null };
+
+/** A bare yes or no is an answer with no reply. */
+export type PointCheck = (point: string, lines: string[]) => Promise<PointAnswer | boolean | null>;
+
+export function pointAnswer(got: PointAnswer | boolean | null | undefined): PointAnswer {
+  return got !== null && typeof got === "object" ? got : { answer: got ?? null, reply: null };
+}
+
+/** The check's text: its yes or no, and her reply when code finds it where it should be. */
+export function answerFrom(text: string, point: string, lines: string[]): PointAnswer {
+  const read = readCheck(text);
+  return { answer: read.answer, reply: confirmedReply(read, point, lines) };
+}
 
 /** Why a check failed, in a line: the API's status and message, never the key. */
 export function failure(error: unknown): string {
@@ -82,7 +104,7 @@ export function makePointCheck(
     try {
       const res = await client.messages.create(pointCheckRequest(point, lines) as Anthropic.MessageCreateParamsNonStreaming);
       record("coach", res.model, res.usage);
-      return readAnswer(res.content);
+      return answerFrom(res.content.filter((b) => b.type === "text").map((b) => b.text).join("\n"), point, lines);
     } catch (error) {
       onError(failure(error));
       return null;

@@ -1,8 +1,9 @@
 {
-  "about": "Today's practice tries (Dec 21, 2026) where the coaching judged whether the trainee answered the member's point. Each case names the run whose practice-rounds artifact holds the try, the group, the point as the coaching or the grader gave it, and whether the trainee answered it, as the grader of that try read her lines, except where a note says it was read again from the lines themselves. Only each group's last try is kept in those artifacts. test/point-check-live.test.ts asks the point check each one. A case marked \"clear\": false is one whose label is in doubt on reading the conversation; it is shown but not required.",
+  "about": "Today's practice tries (Dec 21, 2026) where the coaching judged whether the trainee answered the member's point. Each case names the run whose practice-rounds artifact holds the try, the group, the point as the coaching or the grader gave it, and whether the trainee answered it, as the grader of that try read her lines, except where a note says it was read again from the lines themselves. Only each group's last try is kept in those artifacts. test/point-check-live.test.ts asks the point check each one. A case marked \"clear\": false is one whose label is in doubt on reading the conversation; it is shown but not required. A case with \"file\" names the report in that artifact to read, such as a first try kept beside its second (\"islam-first-try\").",
   "runs": [
     50868082587,
-    50874875467
+    50874875467,
+    51051093906
   ],
   "cases": [
     {
@@ -90,6 +91,22 @@
       "group": "latter-day-saints",
       "point": "The church must be built on the foundation of living apostles and prophets, so apostles had to go on.",
       "answered": true
+    },
+    {
+      "run": 51051093906,
+      "group": "islam",
+      "file": "islam-first-try",
+      "point": "Allah can simply forgive the one who repents, with no sacrifice, and no one bears another's burden.",
+      "answered": true,
+      "note": "The point in the coaching's words (Dec 22): Bilal made it more than once, and the coach gave the check his later words (\"A man may choose to give up his life... Allah can forgive without any of this\"). Grace replied between the two: \"I think you're wrong that forgiveness needs no sacrifice, because a good judge who simply lets evil go unanswered isn't being fully just.\" The check answered no, counting from his later words."
+    },
+    {
+      "run": 51051093906,
+      "group": "islam",
+      "file": "islam-first-try",
+      "point": "Allah tests people, and he knows why. I do not question his wisdom.",
+      "answered": false,
+      "note": "A point he raised for the first time in his last line before her goodbye (Dec 22), so none of her lines could reply to it: kept so that counting from the first time he made a point does not make every late point a yes."
     }
   ]
 }

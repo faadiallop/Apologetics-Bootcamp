@@ -1,4 +1,5 @@
 import { spawn } from "node:child_process";
+import { confirmedReply, readCheck } from "../src/point-reply.mjs";
 
 // The point check of a practice round run through the local bridge (src/point-check.ts builds the request;
 // the bridge puts the point in and sends it, since the coach's tools run inside Claude Code there).
@@ -9,11 +10,6 @@ import { spawn } from "node:child_process";
 
 export const POINT_SLOT = "{{the member's point}}";
 export const CHECK_KEY = process.env.POINT_CHECK_API_KEY || "";
-
-const firstWord = (text) => {
-  const word = String(text ?? "").trim().toLowerCase().match(/[a-z]+/)?.[0];
-  return word === "yes" ? true : word === "no" ? false : null;
-};
 
 /** Asks Claude Code the request's one question and gives back what it said. */
 export function askClaudeCode(body, claude = process.env.CLAUDE_BIN || "claude") {
@@ -32,22 +28,35 @@ export function askClaudeCode(body, claude = process.env.CLAUDE_BIN || "claude")
   });
 }
 
-export async function checkPoint(request, point, { key = CHECK_KEY, call = fetch, ask = askClaudeCode, onError = (why) => console.error(`The point check failed (${why}).`) } = {}) {
-  if (!request || !point) return null;
+/** The check's answer, { answer, reply }: yes, no or null, and her reply when src/point-reply.mjs confirms it in
+ *  the conversation's lines (options.lines, as the site sent them). */
+export async function checkPointAnswer(request, point, { key = CHECK_KEY, call = fetch, ask = askClaudeCode, lines = [], onError = (why) => console.error(`The point check failed (${why}).`) } = {}) {
+  const none = { answer: null, reply: null };
+  if (!request || !point) return none;
   const body = JSON.parse(JSON.stringify(request));
-  for (const m of body.messages) if (typeof m.content === "string") m.content = m.content.replace(POINT_SLOT, point);
+  for (const m of body.messages) if (typeof m.content === "string") m.content = m.content.replace(POINT_SLOT, () => point);
   try {
-    if (!key) return firstWord(await ask(body));
-    const res = await call("https://api.anthropic.com/v1/messages", {
-      method: "POST",
-      headers: { "content-type": "application/json", "x-api-key": key, "anthropic-version": "2023-06-01" },
-      body: JSON.stringify(body),
-    });
-    const data = await res.json();
-    if (!res.ok) throw new Error(`${res.status}: ${data?.error?.message ?? ""}`);
-    return firstWord((data.content ?? []).filter((b) => b.type === "text").map((b) => b.text).join(" "));
+    let text;
+    if (!key) text = await ask(body);
+    else {
+      const res = await call("https://api.anthropic.com/v1/messages", {
+        method: "POST",
+        headers: { "content-type": "application/json", "x-api-key": key, "anthropic-version": "2023-06-01" },
+        body: JSON.stringify(body),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(`${res.status}: ${data?.error?.message ?? ""}`);
+      text = (data.content ?? []).filter((b) => b.type === "text").map((b) => b.text).join("\n");
+    }
+    const read = readCheck(text);
+    return { answer: read.answer, reply: confirmedReply(read, point, lines) };
   } catch (error) {
     onError(String(error?.message ?? error).slice(0, 300));
-    return null;
+    return none;
   }
+}
+
+/** The check's yes, no or null alone. */
+export async function checkPoint(request, point, options = {}) {
+  return (await checkPointAnswer(request, point, options)).answer;
 }

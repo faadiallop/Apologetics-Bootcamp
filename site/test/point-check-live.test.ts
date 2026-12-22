@@ -2,7 +2,7 @@ import { appendFileSync, existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { POINT_CHECK_MODEL, POINT_SLOT, conversationLines, pointCheckRequest } from "../src/point-check";
-import { checkPoint } from "../local/point-check.mjs";
+import { checkPointAnswer } from "../local/point-check.mjs";
 import type { ChatMessage } from "../src/round";
 
 // The point check tried on today's practice tries (the owner, Dec 21, 2026: "test it out first, and if it works,
@@ -14,7 +14,7 @@ import type { ChatMessage } from "../src/round";
 const RUNS = process.env.POINT_CHECK_RUNS ?? "";
 const KEY = process.env.POINT_CHECK_API_KEY ?? "";
 const SIGNED_IN = Boolean(process.env.CLAUDE_CODE_OAUTH_TOKEN);
-type Case = { run: number; group: string; point: string; answered: boolean; clear?: boolean };
+type Case = { run: number; group: string; file?: string; point: string; answered: boolean; clear?: boolean };
 const { cases } = JSON.parse(readFileSync(join(__dirname, "..", "rounds", "point-check-cases.json"), "utf8")) as { cases: Case[] };
 const clear = cases.filter((c) => c.clear !== false);
 
@@ -48,10 +48,12 @@ describe.skipIf(!RUNS || !(KEY || SIGNED_IN))("the point check on today's practi
   it("answers every clear case as it was read", async () => {
     const errors = new Set<string>();
     const found = new Map(cases.map((c) => {
-      const file = join(RUNS, String(c.run), `${c.group}.json`);
+      const file = join(RUNS, String(c.run), `${c.file ?? c.group}.json`);
       return [c, existsSync(file) ? conversationLines(history(file)) : null] as const;
     }));
     const answers = new Map<Case, (boolean | null)[]>();
+    // Her reply as the shipped setting gave it with a yes, when src/point-reply.mjs confirmed it in her lines.
+    const replies = new Map<Case, string | null>();
     const right: number[] = [];
     for (const s of SETTINGS) {
       let n = 0;
@@ -60,7 +62,9 @@ describe.skipIf(!RUNS || !(KEY || SIGNED_IN))("the point check on today's practi
         const request = pointCheckRequest(POINT_SLOT, lines ?? []) as Record<string, unknown>;
         request.output_config = { effort: s.effort };
         if (!s.thinking) request.thinking = { type: "disabled" };
-        const answer = lines ? await checkPoint(request, c.point, { key: KEY, onError: (why) => errors.add(why) }) : null;
+        const got = lines ? await checkPointAnswer(request, c.point, { key: KEY, lines, onError: (why) => errors.add(why) }) : null;
+        const answer = got?.answer ?? null;
+        if (s === SETTINGS[0]) replies.set(c, got?.reply ?? null);
         if (answer === c.answered && c.clear !== false) n++;
         answers.set(c, [...(answers.get(c) ?? []), answer]);
       }
@@ -74,9 +78,9 @@ describe.skipIf(!RUNS || !(KEY || SIGNED_IN))("the point check on today's practi
       `Model ${POINT_CHECK_MODEL}, asked ${KEY ? "of the API" : "of Claude Code, on the owner's own usage"}, on the conversation. ` +
         `Right, of the ${clear.length} clear cases (${cases.length - clear.length} more are shown but their labels are in doubt):`, "",
       ...SETTINGS.map((s, i) => `- ${i + 1}. ${s.name}: ${right[i]}`), "",
-      `| Group | The member's point | Answered (label) | ${SETTINGS.map((_, i) => i + 1).join(" | ")} |`,
-      `| --- | --- | --- | ${SETTINGS.map(() => "---").join(" | ")} |`,
-      ...cases.map((c) => `| ${c.group} (${c.run}) | ${c.point} | ${said(c.answered)}${c.clear === false ? " (unclear)" : ""} | ${answers.get(c)!.map((a) => mark(c, a)).join(" | ")} |`),
+      `| Group | The member's point | Answered (label) | ${SETTINGS.map((_, i) => i + 1).join(" | ")} | Her reply, confirmed (1) |`,
+      `| --- | --- | --- | ${SETTINGS.map(() => "---").join(" | ")} | --- |`,
+      ...cases.map((c) => `| ${c.group} (${c.run}) | ${c.point} | ${said(c.answered)}${c.clear === false ? " (unclear)" : ""} | ${answers.get(c)!.map((a) => mark(c, a)).join(" | ")} | ${replies.get(c) ? `"${replies.get(c)!.replace(/\|/g, "/")}"` : "none"} |`),
       "",
       ...(errors.size ? ["The check failed with:", "", ...[...errors].map((e) => `- ${e}`), ""] : []),
       ...missed.flatMap((c) => [

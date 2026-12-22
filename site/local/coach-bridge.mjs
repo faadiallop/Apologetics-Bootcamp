@@ -5,7 +5,8 @@ import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { askClaudeCode, checkPoint } from "./point-check.mjs";
+import { askClaudeCode, checkPointAnswer } from "./point-check.mjs";
+import { REPLY_SLOT } from "../src/point-reply.mjs";
 import { pointIsTheirs } from "../src/point-owner.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -235,10 +236,13 @@ createServer(async (req, res) => {
     const replies = found?.replies ?? {};
     // A line of theirs given as his point is not asked about (src/point-owner.mjs, release run 51044175882).
     const theirs = Boolean(replies.check_point_theirs) && pointIsTheirs(point, found?.lines ?? []);
-    const answer = theirs ? null : await checkPoint(found?.request, point, { ask: (b) => askClaudeCode(b, CLAUDE) });
+    const { answer, reply } = theirs ? { answer: null, reply: null }
+      : await checkPointAnswer(found?.request, point, { ask: (b) => askClaudeCode(b, CLAUDE), lines: found?.lines ?? [] });
+    // A yes with her reply, confirmed in one of her lines (src/point-reply.mjs), when the site sent a reply for it.
+    const withReply = answer === true && reply && replies.check_point_yes_with ? replies.check_point_yes_with.replace(REPLY_SLOT, () => reply) : null;
     const text = theirs ? replies.check_point_theirs
-      : answer === true ? replies.check_point_yes : answer === false ? replies.check_point_no : replies.check_point;
-    trace(url.searchParams.get("run") ?? "", "check", { answer: theirs ? "theirs" : answer === true ? "yes" : answer === false ? "no" : "none" });
+      : withReply ?? (answer === true ? replies.check_point_yes : answer === false ? replies.check_point_no : replies.check_point);
+    trace(url.searchParams.get("run") ?? "", "check", { answer: theirs ? "theirs" : answer === true ? (withReply ? "yes, with her reply" : "yes") : answer === false ? "no" : "none", ...(withReply ? { reply } : {}) });
     res.writeHead(200, { "content-type": "application/json" });
     return res.end(JSON.stringify({ text: text ?? "The check could not be made." }));
   }

@@ -1,5 +1,5 @@
 import { spawn, type ChildProcess } from "node:child_process";
-import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, unlinkSync, writeFileSync } from "node:fs";
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -10,16 +10,23 @@ const fakeClaude = join(root, "claude");
 const fakeScript = join(root, "fake-claude.mjs");
 const scriptedOutput = join(root, "scripted-output.json");
 const calls = join(root, "calls.jsonl");
+// What the point check answers, when it is asked of this fake Claude Code (no MCP config): with no file, it fails.
+const checkAnswer = join(root, "check-answer.txt");
 
 type Line = Record<string, unknown> | { checkSpoken: true } | { waitMs: number } | { checkPoint: string };
 type Call = { args: string[]; stdin: string; spoken: boolean | null; checked?: string };
 
 writeFileSync(
   fakeScript,
-  `import { appendFileSync, readFileSync } from "node:fs";
+  `import { appendFileSync, existsSync, readFileSync } from "node:fs";
 const args = process.argv.slice(2);
 let stdin = "";
 for await (const chunk of process.stdin) stdin += chunk;
+if (!args.includes("--mcp-config")) {
+  if (!existsSync(${JSON.stringify(checkAnswer)})) process.exit(1);
+  process.stdout.write(readFileSync(${JSON.stringify(checkAnswer)}, "utf8"));
+  process.exit(0);
+}
 const mcp = JSON.parse(readFileSync(args[args.indexOf("--mcp-config") + 1], "utf8")).mcpServers.coach.env;
 let spoken = null;
 let checked;
@@ -271,6 +278,33 @@ describe("the local coach bridge (local/coach-bridge.mjs)", () => {
     });
     expect(call.checked).toBe("That is a line of theirs.");
   }, 20000);
+
+  // Run 51051093906: told only yes, the coach quoted a hint's words as hers. The bridge puts her reply in the site's
+  // answer when it is in one of her lines after his point, and gives the plain yes when it is not.
+  it("answers a yes with her reply when it is in her lines after his point, and with the plain yes else", async () => {
+    const ask = async (said: string, session: string) => {
+      writeFileSync(checkAnswer, said);
+      try {
+        const { call } = await turn(session, [{ role: "user", content: "Goodbye." }], [
+          init(`claude-${session}`),
+          assistant({ type: "tool_use", id: "tool-c", name: "mcp__coach__check_point", input: { point: "The Injil was corrupted by Paul." } }),
+          { checkPoint: "The Injil was corrupted by Paul." },
+          result(`claude-${session}`),
+        ], {
+          replies: { check_point: "The check could not be made.", check_point_yes: "Yes.", check_point_no: "No.",
+            check_point_yes_with: "Yes, in their line \"{{their reply}}\"." },
+          check: { model: "claude-haiku-5-5", system: "Check.", messages: [{ role: "user", content: "The member's point: {{the member's point}}" }] },
+          checkLines: ["Member: The Injil was corrupted by Paul.", "Trainee: Which Injil do you mean, $1 or $&?"],
+        });
+        return call.checked;
+      } finally {
+        unlinkSync(checkAnswer);
+      }
+    };
+    expect(await ask("Yes\nHis: The Injil was corrupted by Paul\nTheirs: Which Injil do you mean, $1 or $&?", "site-session-with")).toBe('Yes, in their line "Which Injil do you mean, $1 or $&?".');
+    expect(await ask("Yes\nHis: The Injil was corrupted by Paul\nTheirs: Paul never met Jesus at all", "site-session-unseen")).toBe("Yes.");
+    expect(await ask("No", "site-session-no")).toBe("No.");
+  }, 30000);
 
   // Run 50901233975: the coach called check_point and end_practice together, before the coaching. The bridge does not
   // end the run on that end, and tells coach-tools to refuse it, so the coaching that follows is passed on.

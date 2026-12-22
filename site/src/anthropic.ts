@@ -10,7 +10,8 @@ import { COACH_MODEL } from "./pricing";
 import type { Usage } from "./pricing";
 import type { ChatMessage } from "./round";
 import { toolMarkupFilter, withoutToolMarkup } from "./markup";
-import { POINT_SLOT, conversationLines, pointCheckRequest } from "./point-check";
+import { POINT_SLOT, conversationLines, pointAnswer, pointCheckRequest } from "./point-check";
+import { REPLY_SLOT } from "./point-reply.mjs";
 import type { PointCheck } from "./point-check";
 import { pointIsTheirs } from "./point-owner.mjs";
 
@@ -245,7 +246,9 @@ export const unheard = (then: string) =>
   note(`he has heard nothing from you in this turn, because the tool was called before you spoke. ${then}`);
 
 export const CHECKED = {
-  yes: "Yes: they replied to it." + note("now coach the round, with the member's parting first if he has not yet left: say that they did answer this point, quote a few words of their reply, and give a fuller answer."),
+  yes: "Yes: they replied to it." + note("now coach the round, with the member's parting first if he has not yet left: say that they did answer this point, quote a few words of their reply exactly as they said them, and give a fuller answer. The yes is for this point alone: say no other point of his was answered."),
+  /** A yes with her reply, confirmed in one of her lines (src/point-reply.mjs, run 51051093906). */
+  yesWith: (reply: string) => `Yes: they replied to it, in their line "${reply}".` + note("now coach the round, with the member's parting first if he has not yet left: say that they did answer this point, quote a few of those words of theirs exactly, and give a fuller answer. The yes is for this point alone: say no other point of his was answered."),
   no: "No: none of their lines replied to it." + note("now coach the round, with the member's parting first if he has not yet left: name it as the point they left unanswered."),
   unknown: "The check could not be made." + note("now coach the round, with the member's parting first if he has not yet left, judging from their lines yourself whether they replied to this point."),
   /** For a point that is a line of the trainee's, not the member's (src/point-owner.mjs). */
@@ -304,7 +307,7 @@ export function makeBridgeModels(url: string, sessionId: string, groupId: string
       body: JSON.stringify({
         session: sessionId, model, system: system.map((s) => s.text), tools,
         replies: { ...TOOL_REPLIES, check_point: CHECKED.unknown, check_point_yes: CHECKED.yes, check_point_no: CHECKED.no,
-          check_point_theirs: CHECKED.theirs, end_practice_early: CHECKED.early },
+          check_point_yes_with: CHECKED.yesWith(REPLY_SLOT), check_point_theirs: CHECKED.theirs, end_practice_early: CHECKED.early },
         // The bridge answers the check itself, within the run: this request, with the point put in its place, and the
         // conversation's lines, to know a point that is a line of theirs (src/point-owner.mjs).
         check: mode === "practice" ? pointCheckRequest(POINT_SLOT, checkLines) : null,
@@ -396,8 +399,9 @@ function coachWith(record: Record, tools: Set<string>, call: CallCoach, checkPoi
               || res.content.some((b) => b.type === "tool_use" && b.name === "end_practice" && !early.has(b.id));
             const lines = conversationLines(history);
             const theirs = !within && pointIsTheirs(point, lines);
-            const answer = within || theirs || !point || !checkPoint ? null : await checkPoint(point, lines);
-            content = within ? "Noted." : theirs ? CHECKED.theirs : answer === true ? CHECKED.yes : answer === false ? CHECKED.no : CHECKED.unknown;
+            const { answer, reply } = pointAnswer(within || theirs || !point || !checkPoint ? null : await checkPoint(point, lines));
+            content = within ? "Noted." : theirs ? CHECKED.theirs
+              : answer === true ? (reply ? CHECKED.yesWith(reply) : CHECKED.yes) : answer === false ? CHECKED.no : CHECKED.unknown;
           } else if (block.name === "end_practice" && early.has(block.id)) {
             content = CHECKED.early;
           } else if (block.name === "end_practice") {

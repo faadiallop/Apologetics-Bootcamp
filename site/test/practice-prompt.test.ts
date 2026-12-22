@@ -126,6 +126,12 @@ describe("the practice steps name the faults the Dec 21 rounds showed", () => {
     expect(step(7)).toContain("quoting a few words of their reply");
   });
 
+  // Run 51051093906: the coach quoted a hint's words as hers, and claimed a second point answered.
+  it("quotes their reply in the words of their line that the check gives, and claims no other point answered", () => {
+    expect(step(7)).toContain("in the words of their line that the answer gives when it gives one");
+    expect(step(7)).toContain("say no other point of his was answered");
+  });
+
   it("keeps the member from making their case for them", () => {
     expect(step(4)).toContain("The member never makes their case for them");
   });

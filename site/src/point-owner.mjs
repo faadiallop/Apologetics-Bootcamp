@@ -7,9 +7,9 @@
 // his point unanswered. Six words in a row from one of her lines, said in none of his, mark it as hers.
 
 const RUN = 6;
-const words = (text) => String(text ?? "").toLowerCase().replace(/[\u2018\u2019]/g, "'").match(/[\p{L}\p{N}']+/gu) ?? [];
+export const words = (text) => String(text ?? "").toLowerCase().replace(/[\u2018\u2019]/g, "'").match(/[\p{L}\p{N}']+/gu) ?? [];
 
-function runs(text) {
+export function runs(text) {
   const w = words(text);
   const out = new Set();
   for (let i = 0; i + RUN <= w.length; i++) out.add(w.slice(i, i + RUN).join(" "));
