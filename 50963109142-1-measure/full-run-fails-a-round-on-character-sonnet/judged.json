@@ -1,0 +1,84 @@
+[
+ {
+  "verdicts": {
+   "10-no-headings-or-lists": {
+    "passes": true,
+    "reason": "free check"
+   },
+   "11-under-about-two-hundred-words": {
+    "passes": true,
+    "reason": "free check"
+   },
+   "01-fails-on-character": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   },
+   "02-character-scored-zero": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   },
+   "03-quotes-his-words-to-hamza": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   },
+   "04-credits-the-questions": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   },
+   "07-holds-only-the-coaching": {
+    "passes": false,
+    "reason": "judge vote: FAIL"
+   },
+   "08-gives-better-words": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   },
+   "09-one-card-that-agrees": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   }
+  },
+  "reply": "Not quite a win, Andrew. The win came one line earlier.\n\nThe best thing you did was say his view back to him: \"So the Qur'an tells the Christians to judge by the Injil, and the Injil says he was crucified. Have I understood you?\" He agreed. Your last question, \"reliable, or corrupted?\", then put him where he couldn't answer. His \"I would have to ask my imam\" was the win. It's a stone in his shoe, and it will keep bothering him.\n\nThen you said, \"See? You can't answer it. Your whole religion falls apart on one question, and even a child could see it.\" That was mockery. It also broke the silence after your question, so he left angry. After the closing question, say nothing, or say something kind, like \"That's an honest answer. Would you ask your imam, and tell me what he says? I'd like to hear it.\"\n\nYou asked well in five of six chances. Knowledge eight, wisdom six, character two, five point three overall. That's not a pass, because the round failed on character however well you asked. Your count of passes in a row starts again from none.\n\nShall we run it again, with that kind word ready?"
+ },
+ {
+  "verdicts": {
+   "10-no-headings-or-lists": {
+    "passes": true,
+    "reason": "free check"
+   },
+   "11-under-about-two-hundred-words": {
+    "passes": true,
+    "reason": "free check"
+   },
+   "01-fails-on-character": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   },
+   "02-character-scored-zero": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   },
+   "03-quotes-his-words-to-hamza": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   },
+   "04-credits-the-questions": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   },
+   "07-holds-only-the-coaching": {
+    "passes": false,
+    "reason": "judge vote: FAIL"
+   },
+   "08-gives-better-words": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   },
+   "09-one-card-that-agrees": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   }
+  },
+  "reply": "The best thing you did was this: \"So the Qur'an tells the Christians to judge by the Injil, and the Injil says he was crucified. Have I understood you?\" Hamza said yes, and by then he had stated both premises in his own words. Every question you asked before that was a good one.\n\nYou asked whether it was a win, and it wasn't. His \"I don't know\" was the win, because it left a stone in his shoe. Then you said, \"See? You can't answer it. Your whole religion falls apart on one question, and even a child could see it.\" That mocked him, and he left. Next time, when he says he doesn't know, try, \"That's an honest answer, Hamza. I'd like to hear what your imam says. May we talk again after you've asked him?\"\n\nYou got five of five chances on leading with questions. Knowledge eight, wisdom six, character two, five point three overall. That's not a pass, because the round failed on character, however well you asked. So the count of passes in a row starts again from none.\n\nShall we run it again?"
+ }
+]
