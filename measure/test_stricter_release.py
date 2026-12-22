@@ -199,21 +199,6 @@ class ReuseAfterAFailedRelease(unittest.TestCase):
             kept, run = release.reuse_plan(self.OLD, [path], ["t", "u", "v", "w"])
             self.assertEqual((kept, run), ([], ["t", "u", "v", "w"]), path)
 
-    def test_the_sources_are_the_closed_failures_at_the_gate_since_the_last_release_newest_first(self):
-        run_url = "https://github.com/o/r/actions/runs/{}"
-        issues = [
-            {"number": 9, "state": "closed", "body": f"x\n\nThe run: {run_url.format(90)}\n\n<!-- release-failure gate {C} -->"},
-            {"number": 8, "state": "closed", "body": f"x\n\nThe run: {run_url.format(80)}\n\n<!-- release-failure checks {D} -->"},
-            {"number": 7, "state": "closed", "body": f"x\n\nThe run: {run_url.format(70)}\n\n<!-- release-failure gate {B} -->"},
-        ]
-        ancestor = lambda a, b: (a, b) in {(C, "next"), (B, "next"), (B, "main")}  # noqa: E731
-        # B is behind main: it went out since, so its run is no source.
-        self.assertEqual(release.reuse_sources(issues, "main", "next", ancestor), [("90", C)])
-        self.assertEqual(release.reuse_sources(issues[2:], "main", "next", ancestor), [])
-        # Not yet on main, it is one too, after the newer (the owner, Dec 22, 2026: every pass is kept).
-        on_next = lambda a, b: b == "next"  # noqa: E731
-        self.assertEqual(release.reuse_sources(issues, "main", "next", on_next), [("90", C), ("70", B)])
-
     def test_a_pass_two_releases_back_still_goes_by_the_groups_its_test_reads(self):
         old, newer = results({"t": {"01": "pass"}, "u": {"01": "pass"}}), results({"v": {"01": "pass"}})
         changed = {A: ["skills/apologetics-boot-camp/sops/islam/10-islam.md"], B: []}
