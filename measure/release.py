@@ -30,11 +30,13 @@ Run from the repo:
   python3 measure/release.py testers ISSUES.json MAIN
       "true" if the last release did not run the tester rounds, so this one does.
   python3 measure/release.py reuse-source FAILED.json MAIN NEXT
-      After a release that the gate stopped, the run whose measure a release may
-      reuse from, and its commit ("RUN SHA"); nothing if there is none.
-  python3 measure/release.py reuse-plan OLD.json OLD_SHA NEW_SHA --kept-out F
-      The tests to run at NEW_SHA ("all", or comma-separated, or nothing), and F,
-      the passing results of OLD.json that nothing they read has changed under.
+      Every release stopped since the last one went out, newest first, whose
+      passing results a release may reuse: its run and its commit ("RUN SHA"), one
+      a line; nothing if there is none.
+  python3 measure/release.py reuse-plan NEW_SHA [--from SHA RESULTS.json ...] --kept-out F --from-out F
+      The tests to run at NEW_SHA ("all", or comma-separated, or nothing), given
+      the results of the stopped releases, newest first; the passing results that
+      nothing they read has changed under; and the commits those came from.
   python3 measure/release.py merge --tests T --source SHA [--new NEW.json] [--kept KEPT.json] --out F
       The measure the release judges: the new run and the reused results together.
   python3 measure/release.py failure STAGE SHA BASE RUN_URL [--reasons F] [--moved yes] [--why W]
@@ -109,9 +111,8 @@ def changes(base, head):
 
 def measure_lines(path):
     if not path or not os.path.exists(path):
-        return ["**Not run.** No key for the tests is in the `measure` environment yet, so the "
-                "conversation tests did not run on this release. Read the changes to the skill above "
-                "with that in mind."]
+        return ["**Not run.** The conversation tests left no results on this release. Read the changes to the "
+                "skill above with that in mind."]
     with open(path, encoding="utf-8") as f:
         data = json.load(f)
     by_model = {}
@@ -127,8 +128,10 @@ def measure_lines(path):
     lines = [f"Every test, {times} (cost ${data['cost']:.2f}):", ""]
     reused = data.get("reused")
     if reused and reused.get("tests"):
+        came_from = [f"`{sha[:8]}`" for sha in reused["from"].split(",")]
         lines = [f"Every test, {times} (cost ${data['cost']:.2f}); "
-                 f"{len(reused['tests'])} of them reused from the stopped release of `{reused['from'][:8]}`, "
+                 f"{len(reused['tests'])} of them reused from the stopped release{'s' if len(came_from) > 1 else ''} "
+                 f"of {', '.join(came_from)}, "
                  f"since nothing they read changed: {', '.join(f'`{t}`' for t in reused['tests'])}.", ""]
     lines += [f"- {model}: {p} of {n} statements pass" for model, (p, n) in by_model.items()]
     bad = [(t, s, v) for t, stmts in data["verdicts"].items() for s, v in stmts.items() if v != "pass"]
@@ -292,7 +295,11 @@ def gate(results, round_result, confirm=None, waiting=None, open_issues=()):
     reasons, notes = [], []
     waiting, open_issues = waiting or {}, set(open_issues)
     if round_result != "success":
-        reasons.append(f"The site round did not pass (it ended: {round_result}).")
+        unmeasured = (" So the measure did not run, and nothing was spent on it; the next release still reuses what "
+                      "passed in earlier stopped releases." if results is None else "")
+        reasons.append(f"The site round or a practice round did not pass (they ended: {round_result}).{unmeasured}")
+        if results is None:
+            return reasons, notes
     if results is None:
         reasons.append("The measure left no results, so nothing showed that the teaching still holds.")
         return reasons, notes
@@ -324,18 +331,21 @@ def testers_due(releases):
     return not releases or "## Tester rounds" not in (releases[0].get("body") or "")
 
 
-def reuse_source(failed_issues, main, nxt, ancestor=is_ancestor):
-    """(run, commit) of the newest release the gate stopped since the last release went out, whose measure a
-    release of next may reuse from; or None. Its commit must be on next and not yet on main."""
+def reuse_sources(failed_issues, main, nxt, ancestor=is_ancestor):
+    """[(run, commit)] of every release stopped since the last one went out, by the gate or while going out,
+    newest first: those whose measure a release of next may reuse from. Each commit must be on next and not
+    yet on main. One stopped by its checks ran no test. One stopped by its rounds ran none either, so its run
+    holds no results, and the workflow passes it over."""
+    found = []
     for issue in sorted(failed_issues, key=lambda i: i["number"], reverse=True):
         body = issue.get("body") or ""
         mark, run = FAILURE_RE.search(body), RUN_RE.search(body)
-        if not mark or not run or mark.group(1) != "gate":
+        if not mark or not run or mark.group(1) not in ("gate", "publish"):
             continue
         sha = mark.group(2)
         if ancestor(sha, nxt) and not ancestor(sha, main):
-            return run.group(1), sha
-    return None
+            found.append((run.group(1), sha))
+    return found
 
 
 def touched_groups(files):
@@ -372,6 +382,23 @@ def reuse_plan(old, files, tests, groups=None):
         else:
             run.append(t)
     return kept, run
+
+
+def keep_passes(sources, files_since, tests, groups=None):
+    """({commit: rows kept from its run}, [tests to run]), from every stopped release's own run, newest first
+    (the owner, Dec 22, 2026: a pass is kept through any number of stopped releases). SOURCES is
+    [(commit, results)], each holding only the tests that run itself ran, and FILES_SINCE gives the files changed
+    since a commit. A test's newest result decides, and it is judged by reuse_plan against everything changed
+    since the commit it was run at, so a pass is never carried on another release's word."""
+    kept, left = {}, list(tests)
+    for sha, old in sources:
+        ran = {r["test"] for r in old["results"]}
+        rows, _ = reuse_plan(old, files_since(sha), [t for t in left if t in ran], groups)
+        if rows:
+            kept[sha] = rows
+        left = [t for t in left if t not in ran]
+    passed = {r["test"] for rows in kept.values() for r in rows}
+    return kept, [t for t in tests if t not in passed]
 
 
 def groups_at(rev):
@@ -502,10 +529,10 @@ def main():
     rs.add_argument("main")
     rs.add_argument("next")
     rp = sub.add_parser("reuse-plan")
-    rp.add_argument("old")
-    rp.add_argument("old_sha")
     rp.add_argument("new_sha")
+    rp.add_argument("--from", dest="sources", nargs=2, action="append", default=[], metavar=("SHA", "RESULTS"))
     rp.add_argument("--kept-out", required=True)
+    rp.add_argument("--from-out", required=True)
     m = sub.add_parser("merge")
     m.add_argument("--tests", default="")
     m.add_argument("--source", default="")
@@ -554,15 +581,17 @@ def main():
     elif a.cmd == "testers":
         print("true" if testers_due(released(load_json(a.issues) or [], a.main)) else "false")
     elif a.cmd == "reuse-source":
-        found = reuse_source(load_json(a.failed) or [], a.main, a.next)
-        if found:
-            print(*found)
+        for run, sha in reuse_sources(load_json(a.failed) or [], a.main, a.next):
+            print(run, sha)
     elif a.cmd == "reuse-plan":
         from coverage import tests as tests_at
         tests = tests_at(a.new_sha)
-        kept, run = reuse_plan(load_json(a.old), changed(a.old_sha, a.new_sha), tests, groups_at(a.new_sha))
+        kept, run = keep_passes([(sha, load_json(path)) for sha, path in a.sources],
+                                lambda sha: changed(sha, a.new_sha), tests, groups_at(a.new_sha))
         with open(a.kept_out, "w", encoding="utf-8") as fh:
-            json.dump(kept, fh, indent=1, ensure_ascii=False)
+            json.dump([r for rows in kept.values() for r in rows], fh, indent=1, ensure_ascii=False)
+        with open(a.from_out, "w", encoding="utf-8") as fh:
+            fh.write(",".join(kept))
         print("all" if run == tests else ",".join(run))
     elif a.cmd == "merge":
         due = [t for t in a.tests.split(",") if t] if a.tests != "all" else ["all"]

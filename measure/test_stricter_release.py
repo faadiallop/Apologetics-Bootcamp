@@ -199,7 +199,7 @@ class ReuseAfterAFailedRelease(unittest.TestCase):
             kept, run = release.reuse_plan(self.OLD, [path], ["t", "u", "v", "w"])
             self.assertEqual((kept, run), ([], ["t", "u", "v", "w"]), path)
 
-    def test_the_source_is_the_newest_closed_failure_at_the_gate_since_the_last_release(self):
+    def test_the_sources_are_the_closed_failures_at_the_gate_since_the_last_release_newest_first(self):
         run_url = "https://github.com/o/r/actions/runs/{}"
         issues = [
             {"number": 9, "state": "closed", "body": f"x\n\nThe run: {run_url.format(90)}\n\n<!-- release-failure gate {C} -->"},
@@ -207,9 +207,20 @@ class ReuseAfterAFailedRelease(unittest.TestCase):
             {"number": 7, "state": "closed", "body": f"x\n\nThe run: {run_url.format(70)}\n\n<!-- release-failure gate {B} -->"},
         ]
         ancestor = lambda a, b: (a, b) in {(C, "next"), (B, "next"), (B, "main")}  # noqa: E731
-        self.assertEqual(release.reuse_source(issues, "main", "next", ancestor), ("90", C))
         # B is behind main: it went out since, so its run is no source.
-        self.assertIsNone(release.reuse_source(issues[2:], "main", "next", ancestor))
+        self.assertEqual(release.reuse_sources(issues, "main", "next", ancestor), [("90", C)])
+        self.assertEqual(release.reuse_sources(issues[2:], "main", "next", ancestor), [])
+        # Not yet on main, it is one too, after the newer (the owner, Dec 22, 2026: every pass is kept).
+        on_next = lambda a, b: b == "next"  # noqa: E731
+        self.assertEqual(release.reuse_sources(issues, "main", "next", on_next), [("90", C), ("70", B)])
+
+    def test_a_pass_two_releases_back_still_goes_by_the_groups_its_test_reads(self):
+        old, newer = results({"t": {"01": "pass"}, "u": {"01": "pass"}}), results({"v": {"01": "pass"}})
+        changed = {A: ["skills/apologetics-boot-camp/sops/islam/10-islam.md"], B: []}
+        groups = {"t": ["islam"], "u": ["atheism"], "v": ["islam"]}
+        kept, run = release.keep_passes([(B, newer), (A, old)], changed.get, ["t", "u", "v"], groups)
+        self.assertEqual({sha: [r["test"] for r in rows] for sha, rows in kept.items()}, {A: ["u"], B: ["v"]})
+        self.assertEqual(run, ["t"])
 
     def test_merge_keeps_the_reused_rows_and_names_where_they_came_from(self):
         kept = [r for r in self.OLD["results"] if r["test"] == "t"]
