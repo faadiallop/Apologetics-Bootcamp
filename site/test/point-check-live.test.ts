@@ -14,7 +14,8 @@ import { markPoint, nearestPlace, pointPlace } from "../src/ending-parts.mjs";
 
 const RUNS = process.env.POINT_CHECK_RUNS ?? "";
 const KEY = process.env.POINT_CHECK_API_KEY ?? "";
-const SIGNED_IN = Boolean(process.env.CLAUDE_CODE_OAUTH_TOKEN);
+// Signed in by the token in CI, or on the owner's own computer by his own Claude Code sign-in (REPLAY_LOCAL=1).
+const SIGNED_IN = Boolean(process.env.CLAUDE_CODE_OAUTH_TOKEN) || process.env.REPLAY_LOCAL === "1";
 type Case = { run: number; group: string; file?: string; point: string; answered: boolean; clear?: boolean; confirmed_by?: string };
 const { cases } = JSON.parse(readFileSync(join(__dirname, "..", "rounds", "point-check-cases.json"), "utf8")) as { cases: Case[] };
 const clear = cases.filter((c) => c.clear !== false);
