@@ -5,8 +5,8 @@ import { afterEach, describe, expect, it } from "vitest";
 
 // The local bridge's tool server (local/coach-tools.mjs), with a stand-in bridge. Practice rounds of Dec 21, 2026
 // (run 50907920026): it asked the bridge whether the coach had spoken since the check before the bridge had read the
-// coaching just said, so it refused every end_practice and the coach gave the coaching three or four times. It now
-// waits for the bridge's verdict on each end, judged in the order the coach spoke.
+// coaching just said, so it refused every end_practice and the coach gave the coaching three or four times. Since
+// the refusal was taken out (Dec 22, 2026) it refuses none.
 
 let server: Server | undefined;
 afterEach(() => server?.close());
@@ -56,12 +56,14 @@ async function ends(url: string, times: number): Promise<string[]> {
   return replies;
 }
 
-describe("the tool server refuses an end only as the bridge judged it", () => {
-  it("waits for the bridge's verdict instead of asking once, so the end after the coaching is taken", async () => {
+// From #390 to #404 the tool server refused an end the bridge judged early; the refusal was taken out (the owner,
+// Dec 22, 2026), so it takes every end, and asks the bridge only whether the coach has spoken.
+describe("the tool server takes every end", () => {
+  it("takes the end once the coach has spoken", async () => {
     expect(await ends(await bridge([false], 3), 1)).toEqual(["Noted."]);
   }, 10000);
 
-  it("refuses an end the bridge judged early, and takes the next one", async () => {
-    expect(await ends(await bridge([true, false], 0), 2)).toEqual(["Not yet.", "Noted."]);
+  it("takes a second end as it took the first, with no refusal", async () => {
+    expect(await ends(await bridge([true, false], 0), 2)).toEqual(["Noted.", "Noted."]);
   }, 10000);
 });

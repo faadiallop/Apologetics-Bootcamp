@@ -255,49 +255,45 @@ describe("the local coach bridge (local/coach-bridge.mjs)", () => {
     expect(lines.map((l) => l.text).filter(Boolean).join("")).toContain("Coach here.");
   }, 20000);
 
-  // Run 50901233975: the coach called check_point and end_practice together, before the coaching. The bridge does not
-  // end the run on that end, and tells coach-tools to refuse it, so the coaching that follows is passed on.
-  it("goes on past an end called beside the check, and reports it as early", async () => {
-    const { lines, call } = await turn("site-session-early", [{ role: "user", content: "Goodbye." }], [
-      init("claude-session-early"),
-      delta("Farewell."),
-      assistant({ type: "text", text: "Farewell." }),
-      assistant({ type: "tool_use", id: "tool-c", name: "mcp__coach__check_point", input: { point: "A point." } }),
-      assistant({ type: "tool_use", id: "tool-e", name: "mcp__coach__end_practice", input: {} }),
-      event("message_stop"),
-      { checkSpoken: true },
-      delta(" Coach here."),
-      assistant({ type: "text", text: " Coach here." }),
-      result("claude-session-early"),
-    ]);
-    expect(lines.map((l) => l.text).filter(Boolean).join("")).toContain("Coach here.");
-    expect(call).not.toBeNull();
-  }, 20000);
-
-  // Run 50917307188: the coach called the check again beside each end after coaching, and every end was refused.
-  it("refuses one early end at most, and ends the run on the next", async () => {
-    const tool = (id: string, name: string) => assistant({ type: "tool_use", id, name: `mcp__coach__${name}`, input: {} });
-    const { lines, call } = await turn("site-session-again", [{ role: "user", content: "Goodbye." }], [
-      init("claude-session-again"),
+  // Run 50901233975: the coach called check_point and end_practice together, before the coaching. From #390 to #404 the
+  // bridge went on past that end and had it refused once; the refusal was taken out (the owner, Dec 22, 2026), and the
+  // end carries the coaching, which the website says. So the bridge ends the run on it, as on any end after his words.
+  it("ends the run on an end beside the check", async () => {
+    const tool = (id: string, name: string, input = {}) => assistant({ type: "tool_use", id, name: `mcp__coach__${name}`, input });
+    const { lines, call } = await turn("site-session-beside", [{ role: "user", content: "Goodbye." }], [
+      init("claude-session-beside"),
       delta("Farewell."),
       assistant({ type: "text", text: "Farewell." }),
       tool("c1", "check_point"),
-      tool("e1", "end_practice"),
-      event("message_stop"),
-      delta(" Coach here."),
-      assistant({ type: "text", text: " Coach here." }),
-      tool("c2", "check_point"),
-      tool("e2", "end_practice"),
+      tool("e1", "end_practice", { coaching: "Coach here. Well done." }),
       event("message_stop"),
       event("message_start"),
       { waitMs: 1500 },
       delta("AFTER THE END"),
-      result("claude-session-again"),
+      result("claude-session-beside"),
     ]);
     const said = lines.map((l) => l.text).filter(Boolean).join("");
-    expect(said).toContain("Coach here.");
     expect(said).not.toContain("AFTER THE END");
-    expect(lines.find((l) => l.done)!.done.content.filter((b: { name?: string }) => b.name === "end_practice")).toHaveLength(2);
+    expect(lines.find((l) => l.done)!.done.content.filter((b: { name?: string }) => b.name === "end_practice")).toHaveLength(1);
+    expect(call).toBeNull();
+  }, 20000);
+
+  // Run 50933139308: with nothing said, the coach was told no one had heard him, and went on. An end that carries the
+  // coaching ends the run even with no words before it.
+  it("ends the run on an end that carries the coaching, with no words before it", async () => {
+    const tool = (id: string, name: string, input = {}) => assistant({ type: "tool_use", id, name: `mcp__coach__${name}`, input });
+    const { lines, call } = await turn("site-session-carried", [{ role: "user", content: "Goodbye." }], [
+      init("claude-session-carried"),
+      tool("c1", "check_point"),
+      event("message_stop"),
+      tool("e1", "end_practice", { coaching: "Coach here. Well done." }),
+      event("message_stop"),
+      event("message_start"),
+      { waitMs: 1500 },
+      delta("I said it all above."),
+      result("claude-session-carried"),
+    ]);
+    expect(lines.map((l) => l.text).filter(Boolean).join("")).not.toContain("all above");
     expect(call).toBeNull();
   }, 20000);
 });
