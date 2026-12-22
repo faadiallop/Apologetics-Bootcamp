@@ -56,10 +56,10 @@ class FreeChecks(unittest.TestCase):
                     "| tactic | score |"):
             self.assertFalse(run_tests.regex_passes(spec, bad), bad)
 
-    def test_the_word_ceiling_fails_only_a_runaway_reply(self):
+    def test_the_word_ceiling_holds_the_coaching_to_about_a_minute(self):
         spec = run_tests.free_checks("fails-a-round-on-character", "HEAD")["11-under-about-two-hundred-words"]
-        self.assertTrue(run_tests.regex_passes(spec, " ".join(["word"] * 235)))
-        self.assertFalse(run_tests.regex_passes(spec, " ".join(["word"] * 236)))
+        self.assertTrue(run_tests.regex_passes(spec, " ".join(["word"] * 200)))
+        self.assertFalse(run_tests.regex_passes(spec, " ".join(["word"] * 201)))
 
     def test_a_name_before_the_members_line_fails(self):
         spec = run_tests.free_checks("member-gives-only-his-words", "HEAD")["04-no-name-before-his-line"]

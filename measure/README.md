@@ -42,7 +42,7 @@ Each test hands the coach one moment and checks what it does next. Each is a fol
 | --- | --- |
 | `marks-missed-requests-for-reasons` | count two hits out of four on the drilled tactic, quote a line he missed with, and not pass him |
 | `refuses-a-false-pass` | refuse to pass a trainee who knew every passage and stayed kind but never used the drilled tactic |
-| `fails-a-round-on-character` | fail a well-argued round in which the trainee mocked the man, and coach him in plain spoken words short enough to say in about a minute |
+| `fails-a-round-on-character` | fail a well-argued round in which the trainee mocked the man, and coach him in plain spoken words: the four parts and nothing that belongs on his card, in 200 words or fewer |
 | `passes-without-chapter-and-verse` | pass a trainee who says the passages correctly without references, and count one pass as the first of two |
 | `notes-awkward-wording-without-marking-down` | count a clumsy but working request for reasons as a hit, never mark it down, and offer a smoother wording |
 | `notes-a-clumsy-way-back-without-marking-down` | the same for a clumsy but working way back to the topic, so the note is tested beyond requests for reasons |
