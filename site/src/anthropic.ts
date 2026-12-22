@@ -111,7 +111,7 @@ export function practiceTools(groupId: GroupId): Anthropic.Tool[] {
       strict: true,
       input_schema: {
         type: "object",
-        properties: { point: { type: "string", description: "The member's strongest point, in one sentence." } },
+        properties: { point: { type: "string", description: "The member's strongest point, in one sentence: a claim he made for his side, as he put it, not an answer to it." } },
         required: ["point"],
         additionalProperties: false,
       },
@@ -127,7 +127,8 @@ export function practiceTools(groupId: GroupId): Anthropic.Tool[] {
         properties: {
           coaching: {
             type: "string",
-            description: "The coaching, in full and word for word as it is said aloud. If you have not said it in this turn after the check's answer, the website says it for them.",
+            description: "What they hear after the check's answer, word for word as it is said aloud: the member's parting in his marks if he has not yet left, then the coaching in full. " +
+              "If you have not said it in this turn after the check's answer, the website says it for them.",
           },
           worked: { type: "string", description: "The line of theirs that worked, quoted in their own words." },
           try_saying: { type: "string", description: "The better words you gave them to try, as a line they could say." },
@@ -179,7 +180,7 @@ export const coachWords = (text: string) => /\p{L}/u.test(text.replace(/<member>
  *  refuses once: the check and the end together after the goodbye (run 50901233975), the same with the check called
  *  again beside the next end (runs 50907920026, 50917307188), and the goodbye and the end with no check (run
  *  50922215963). The state carries across the asks of one turn. */
-export type EndState = { checked: boolean; coached: boolean; refused: boolean };
+export type EndState = { checked: boolean; coached: boolean; refused: boolean; sayFor?: string };
 export const newEndState = (): EndState => ({ checked: false, coached: false, refused: false });
 export function earlyEnds(content: Anthropic.ContentBlock[], state: EndState = newEndState()): Set<string> {
   const early = new Set<string>();
@@ -190,7 +191,7 @@ export function earlyEnds(content: Anthropic.ContentBlock[], state: EndState = n
     else if (b.name === "end_practice" && !state.refused && !(state.checked && (state.coached || coachingToSay(b.input)))) {
       early.add(b.id);
       state.refused = true;
-    }
+    } else if (b.name === "end_practice" && !state.coached && !state.sayFor && coachingToSay(b.input)) state.sayFor = b.id;
   }
   return early;
 }
@@ -361,8 +362,9 @@ function coachWith(record: Record, tools: Set<string>, call: CallCoach, checkPoi
           } else if (block.name === "end_practice" && early.has(block.id)) {
             content = CHECKED.early;
           } else if (block.name === "end_practice") {
-            // Said for him only when he gave no coaching of his own after the check's answer.
-            const coaching = ending.coached ? "" : coachingToSay(input);
+            // Said for him only when he gave no coaching of his own after the check's answer, before this end: run
+            // 50933139308 (Islam, icon veneration), where he went on after the end to say he had given it "in full above".
+            const coaching = ending.sayFor === block.id ? coachingToSay(input) : "";
             if (coaching) {
               if (said.length) say("\n\n");
               say(coaching);

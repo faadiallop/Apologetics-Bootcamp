@@ -175,7 +175,10 @@ function runCoach(body, write) {
                 if (early) ending.refused = true;
                 endVerdicts.get(run)?.push(early);
               }
-              if (b.name !== PREFIX + "check_point" && spoken.get(run) && !early) { lastMessage = true; stopReason = "tool_use"; }
+              // An end taken that carries the coaching is his last message too, said or not: the website says it for him
+              // (src/anthropic.ts). Run 50933139308: with nothing said, he was told he had been heard, and went on.
+              const carried = b.name === PREFIX + "end_practice" && !early && carriesCoaching(b.input);
+              if (b.name !== PREFIX + "check_point" && (spoken.get(run) || carried) && !early) { lastMessage = true; stopReason = "tool_use"; }
               trace(run, "tool", { name: b.name.slice(PREFIX.length), ...(b.name === PREFIX + "end_practice" ? { refused: early } : {}),
                 ...(b.input?.point ? { point: clip(b.input.point) } : {}), last: lastMessage });
             }
