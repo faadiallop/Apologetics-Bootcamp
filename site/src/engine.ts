@@ -1,3 +1,4 @@
+import { oneAskFilter, withOneAsk } from "./hint";
 import { CROSSINGS_COUNTED, CROSSINGS_NEEDED, TACTIC_NAMES, memberInHand } from "./card";
 import type { CardSave } from "./card";
 import type { Topic } from "./practice";
@@ -213,16 +214,20 @@ function foldNotesIntoLine(text: string, notes: string[]): string {
 }
 
 export async function takeTurn(session: Session, text: string, models: Models, say: Say = () => {}, keep: Keep = keepAsSent, sitting?: Plan): Promise<TurnResult> {
-  session.lines.push({ speaker: "trainee", text: foldNotesIntoLine(text, [...(session.pending ?? []), ...sittingNotes(sitting), ...practiceNotes(session, text)]) });
+  const timeOut = practiceNotes(session, text);
+  session.lines.push({ speaker: "trainee", text: foldNotesIntoLine(text, [...(session.pending ?? []), ...sittingNotes(sitting), ...timeOut]) });
   session.pending = [];
 
-  const coach = await models.coach(messagesFor(session), say);
+  // A practice time-out's hint is cut to its first ask as it is passed on (hint.ts).
+  const hint = timeOut.length ? oneAskFilter(say) : null;
+  const coach = await models.coach(messagesFor(session), hint ? (t) => hint.push(t) : say);
+  hint?.flush();
   if (coach.refused) {
     say("\n\n" + REFUSED);
     return { reply: REFUSED };
   }
 
-  const said = coach.text.trim();
+  const said = (hint ? withOneAsk(coach.text) : coach.text).trim();
   if (said) session.lines.push({ speaker: "coach", text: said });
   else say(REFUSED);
 
