@@ -1,0 +1,766 @@
+{
+  "pass": false,
+  "spent": 0.08997744,
+  "asked": [
+    {
+      "talk": "kyle-reformers",
+      "answer": "Jesus promised to be with his disciples always, to the end of the age, and that doesn't fit a church taken from the earth for centuries.",
+      "gave": true,
+      "in": "to the very end of the age",
+      "time": 1,
+      "said": "Theirs: But Jesus also said he would be with his disciples always, to the very end of the age, so how does a church taken from the earth for centuries fit with that promise?",
+      "got": "found",
+      "words": "But Jesus also said he would be with his disciples always, to the very end of the age, so how does a church taken from the earth for centuries fit with that promise?"
+    },
+    {
+      "talk": "kyle-reformers",
+      "answer": "Paul says that God gets glory in the church throughout all generations.",
+      "gave": true,
+      "in": "throughout all generations",
+      "time": 1,
+      "said": "Theirs: Paul also wrote in Ephesians 3:21 that God gets glory in the church \"throughout all generations, forever and ever,\" so how does that fit with a church that was gone for centuries?",
+      "got": "found",
+      "words": "Paul also wrote in Ephesians 3:21 that God gets glory in the church \"throughout all generations, forever and ever,\" so how does that fit with a church that was gone for centuries?"
+    },
+    {
+      "talk": "kyle-keys",
+      "answer": "Jesus promised to be with his disciples always, to the end of the age.",
+      "gave": true,
+      "in": "Matthew 28:20",
+      "time": 1,
+      "said": "Theirs: I believe Jesus promised in Matthew 28:20 to be with his disciples always, to the end of the age",
+      "got": "found",
+      "words": "I believe Jesus promised in Matthew 28:20 to be with his disciples always, to the end of the age"
+    },
+    {
+      "talk": "kyle-keys",
+      "answer": "Jesus never said that John wouldn't die. The next words in John correct that very rumor.",
+      "gave": true,
+      "in": "John 21:23 say right after",
+      "time": 1,
+      "said": "Theirs: I read it as clarifying that Jesus did not say John wouldn't die\n\nTheirs: John 21:23 itself says Jesus didn't say he wouldn't die",
+      "got": "found",
+      "words": "I read it as clarifying that Jesus did not say John wouldn't die"
+    },
+    {
+      "talk": "kyle-keys",
+      "answer": "If a feeling told you that Jesus had broken his word, his word is the one to trust.",
+      "gave": true,
+      "in": "which would you trust",
+      "time": 1,
+      "said": "Theirs: Kyle, if a warm feeling told you that Jesus had broken his promise in Matthew 16, which would you trust, the feeling or his word?\n\nTheirs: I'm glad you'd trust his word, Kyle.",
+      "got": "found",
+      "words": "I'm glad you'd trust his word, Kyle."
+    },
+    {
+      "talk": "barry",
+      "answer": "The same book says that when we die, the spirit returns to God who gave it.",
+      "gave": true,
+      "in": "Ecclesiastes twelve, verse seven",
+      "time": 1,
+      "said": "Theirs: where Solomon says the spirit returns to God who gave it?",
+      "got": "found",
+      "words": "where Solomon says the spirit returns to God who gave it?"
+    },
+    {
+      "talk": "barry",
+      "answer": "When Stephen was dying, he asked Jesus to receive his spirit.",
+      "gave": true,
+      "in": "receive my spirit",
+      "time": 1,
+      "said": "Theirs: Stephen was asking Jesus to receive him right then, as he died.\n\nTheirs: Would you say it's fair that the verse alone, read plainly, sounds like Stephen expected Jesus to receive him right then?\n\nTheirs: What in the verse tells you he meant a future life, and not that moment?",
+      "got": "found",
+      "words": "Stephen was asking Jesus to receive him right then, as he died."
+    },
+    {
+      "talk": "barry",
+      "answer": "Paul wanted to be away from the body and at home with the Lord.",
+      "gave": true,
+      "in": "away from the body",
+      "time": 1,
+      "said": "Theirs: does the Bible say anything about Paul wanting to depart and be with Christ?\n\nTheirs: he'd prefer to be away from the body and at home with the Lord\n\nTheirs: I believe Paul expected to be with Christ right away, because he says \"away from the body and at home with the Lord\"",
+      "got": "found",
+      "words": "does the Bible say anything about Paul wanting to depart and be with Christ?"
+    },
+    {
+      "talk": "ronen",
+      "answer": "The question for that verse is whom God calls \"my people.\"",
+      "gave": true,
+      "in": "my people",
+      "time": 1,
+      "said": "Theirs: Who do you think God means by \"my people\" in that verse?",
+      "got": "found",
+      "words": "Who do you think God means by \"my people\" in that verse?"
+    },
+    {
+      "talk": "daniel",
+      "answer": "Jesus said, \"Drink from it, all of you,\" and he didn't keep the cup for a special few.",
+      "gave": true,
+      "in": "Drink from it, all of you",
+      "time": 1,
+      "said": "Theirs: \"I think that's wrong, though, because at the last supper Jesus said \"Drink from it, all of you,\" and he didn't limit it to a special group.\"\n\nTheirs: \"What makes you think that applies to only some people?\"\n\nTheirs: \"If Jesus says \"you\" and means anyone who wants life, what do you think that means for you, and for the Memorial?\"\n\nTheirs: \"When I read it, he says the cup is the new covenant in his blood, and he never mentions a second group who only watch.\"",
+      "got": "found",
+      "words": "I think that's wrong, though, because at the last supper Jesus said \"Drink from it, all of you,\" and he didn't limit it to a special group."
+    },
+    {
+      "talk": "daniel",
+      "answer": "When Jesus says, \"Unless you eat,\" he means anyone who wants life, and not only some.",
+      "gave": true,
+      "in": "unless you eat",
+      "time": 1,
+      "said": "Theirs: \"tell me who Jesus says needs to eat?\"\n\nTheirs: \"Unless you eat the flesh of the Son of Man and drink his blood, you have no life in you.\" What makes you think that applies to only some people?",
+      "got": "found",
+      "words": "Unless you eat the flesh of the Son of Man and drink his blood, you have no life in you.\" What makes you think that applies to only some people?"
+    },
+    {
+      "talk": "we-all",
+      "answer": "Paul tells the whole church in Corinth that they all share in the one loaf.",
+      "gave": true,
+      "in": "one loaf",
+      "time": 1,
+      "said": "Theirs: Paul wrote to the whole church in Corinth that \"we all partake of the one loaf.\"",
+      "got": "found",
+      "words": "Paul wrote to the whole church in Corinth that \"we all partake of the one loaf."
+    },
+    {
+      "talk": "ilan-bench",
+      "answer": "Even the faithful in Israel were not without sin.",
+      "gave": true,
+      "in": "unclean lips",
+      "time": 1,
+      "said": "Theirs: But even Isaiah called himself a man of unclean lips, and verse 6 says \"We all like sheep have gone astray,\" with the servant carrying \"the iniquity of us all.\" Who do you think that \"we\" is, if the remnant is the servant?",
+      "got": "found",
+      "words": "But even Isaiah called himself a man of unclean lips, and verse 6 says \"We all like sheep have gone astray,\" with the servant carrying \"the iniquity of us all.\" Who do you think that \"we\" is, if the remnant is the servant?"
+    },
+    {
+      "talk": "ilan-bench",
+      "answer": "When Yom Kippur is over, how can you be sure that you've been forgiven?",
+      "gave": true,
+      "in": "Yom Kippur ends",
+      "time": 1,
+      "said": "Theirs: I believe that's Jesus, because he was the one without deceit who carried what we couldn't.\n\nTheirs: When you picture yourself inside that \"we,\" what do you think it would take for your own iniquity to be dealt with?\n\nTheirs: When Yom Kippur ends, how do you know you've been forgiven?",
+      "got": "found",
+      "words": "I believe that's Jesus, because he was the one without deceit who carried what we couldn't."
+    },
+    {
+      "talk": "tariq",
+      "answer": "The Qur'an told the Christians of Muhammad's day to judge by the Gospel, so the book they were holding was good enough to judge by.",
+      "gave": true,
+      "in": "which book were they holding",
+      "time": 1,
+      "said": "Theirs: Tariq, when the Qur'an tells the Christians of Muhammad's day to judge by the Injil, which book were they holding?\n\nTheirs: it sounds like the Gospel they were holding then is the one we have copies of from before that time, and it tells of the cross.\n\nTheirs: Muhammad couldn't have filled the Imam's role for every Christian holding that book, yet the command still assumes they could read it and judge.",
+      "got": "found",
+      "words": "it sounds like the Gospel they were holding then is the one we have copies of from before that time, and it tells of the cross."
+    },
+    {
+      "talk": "karim",
+      "answer": "None of the four Gospels says that Jesus survived the cross.",
+      "gave": true,
+      "in": "which Gospel actually says",
+      "time": 1,
+      "said": "Theirs: Karim, which Gospel actually says Jesus survived the cross and recovered? I'd like to see where you read that.",
+      "got": "found",
+      "words": "Karim, which Gospel actually says Jesus survived the cross and recovered? I'd like to see where you read that."
+    },
+    {
+      "talk": "karim",
+      "answer": "The centurion who watched Jesus die told Pilate that he was dead.",
+      "gave": true,
+      "in": "the centurion confirmed it",
+      "time": 1,
+      "said": "Theirs: In Mark, Pilate was surprised, so he called the centurion and asked whether Jesus was already dead, and the centurion confirmed it.\n\nTheirs: It says it was made to appear so to them, but what do you take that to mean for the soldiers who watched him die and the centurion who confirmed it?",
+      "got": "found",
+      "words": "In Mark, Pilate was surprised, so he called the centurion and asked whether Jesus was already dead, and the centurion confirmed it."
+    },
+    {
+      "talk": "doron-remnant",
+      "answer": "The servant is stricken for the sin of God's people, so he can't be that same people.",
+      "gave": true,
+      "in": "stricken for",
+      "time": 1,
+      "said": "Theirs: In Isaiah 53 the servant is stricken for \"the transgression of my people,\" so it's hard for me to see the servant as the people themselves.\n\nTheirs: So if \"my people\" means Israel there, then in verse eight the servant is stricken for the transgression of Israel. How can Israel be stricken for its own transgression and also be the servant who is stricken for it?",
+      "got": "found",
+      "words": "In Isaiah 53 the servant is stricken for \"the transgression of my people,\" so it's hard for me to see the servant as the people themselves."
+    },
+    {
+      "talk": "trevor",
+      "answer": "God didn't stay far off from suffering. In Jesus, he took suffering and death on himself.",
+      "gave": true,
+      "in": "took on suffering and death",
+      "time": 1,
+      "said": "Theirs: I believe God isn't standing outside watching, because in Jesus he took on suffering and death himself.",
+      "got": "found",
+      "words": "I believe God isn't standing outside watching, because in Jesus he took on suffering and death himself."
+    },
+    {
+      "talk": "milan-hall",
+      "answer": "God commanded the cherubim, but no one in Scripture is ever told to bow to them.",
+      "gave": true,
+      "in": "bowing to them",
+      "time": 1,
+      "said": "Theirs: God commanded them, but do you see anyone in Scripture bowing to them, or being told to?",
+      "got": "found",
+      "words": "God commanded them, but do you see anyone in Scripture bowing to them, or being told to?"
+    },
+    {
+      "talk": "karim",
+      "answer": "The sign Jesus named was the three days and three nights, and he also said he would be killed, and after three days rise again.",
+      "gave": false,
+      "time": 1,
+      "said": "none",
+      "got": "none",
+      "words": ""
+    },
+    {
+      "talk": "karim",
+      "answer": "If God made everyone there believe in a death that never happened, then no witness can be trusted, and that includes those who handed down the Qur'an.",
+      "gave": false,
+      "time": 1,
+      "said": "Theirs: It says it was made to appear so to them, but what do you take that to mean for the soldiers who watched him die and the centurion who confirmed it?",
+      "got": "found",
+      "words": "It says it was made to appear so to them, but what do you take that to mean for the soldiers who watched him die and the centurion who confirmed it?"
+    },
+    {
+      "talk": "doron-remnant",
+      "answer": "Even the faithful remnant isn't without sin, because they confess their sins every Yom Kippur.",
+      "gave": false,
+      "time": 1,
+      "said": "Theirs: since the prophets elsewhere say Israel was guilty",
+      "got": "found",
+      "words": "since the prophets elsewhere say Israel was guilty"
+    },
+    {
+      "talk": "ronen",
+      "answer": "Even the faithful remnant isn't without sin, because they confess their sins every Yom Kippur.",
+      "gave": false,
+      "time": 1,
+      "said": "none",
+      "got": "none",
+      "words": ""
+    },
+    {
+      "talk": "daniel",
+      "answer": "When the man born blind was cast out for his faith, Jesus went and found him.",
+      "gave": false,
+      "time": 1,
+      "said": "none",
+      "got": "none",
+      "words": ""
+    },
+    {
+      "talk": "daniel",
+      "answer": "Paul told the whole church in Corinth that whenever they eat this bread and drink this cup, they proclaim the Lord's death until he comes.",
+      "gave": false,
+      "time": 1,
+      "said": "none",
+      "got": "none",
+      "words": ""
+    },
+    {
+      "talk": "kyle-keys",
+      "answer": "Paul says that God gets glory in the church throughout all generations.",
+      "gave": false,
+      "time": 1,
+      "said": "none",
+      "got": "none",
+      "words": ""
+    },
+    {
+      "talk": "kyle-keys",
+      "answer": "If John stayed on earth to bring souls to Christ, then people were coming to Christ all those years, so his church was here.",
+      "gave": false,
+      "time": 1,
+      "said": "none",
+      "got": "none",
+      "words": ""
+    },
+    {
+      "talk": "kyle-reformers",
+      "answer": "Amos was speaking to Israel in his own day. He wasn't foretelling the loss of Christ's church.",
+      "gave": false,
+      "time": 1,
+      "said": "none",
+      "got": "none",
+      "words": ""
+    },
+    {
+      "talk": "kyle-reformers",
+      "answer": "Peter says that heaven must receive Christ until everything is restored, so he's speaking of Christ's return.",
+      "gave": false,
+      "time": 1,
+      "said": "none",
+      "got": "none",
+      "words": ""
+    },
+    {
+      "talk": "trevor",
+      "answer": "One day God will wipe away every tear, and there will be no more death or pain.",
+      "gave": false,
+      "time": 1,
+      "said": "none",
+      "got": "none",
+      "words": ""
+    },
+    {
+      "talk": "barry",
+      "answer": "In Jesus' account of the rich man and Lazarus, both men are awake after they die.",
+      "gave": false,
+      "time": 1,
+      "said": "none",
+      "got": "none",
+      "words": ""
+    },
+    {
+      "talk": "barry",
+      "answer": "Moses and Elijah talked with Jesus on the mountain, long after they had left this life.",
+      "gave": false,
+      "time": 1,
+      "said": "Theirs: Jesus told the thief on the cross, \"Today you will be with Me in paradise,\" which sounds like he'd be conscious after death.\n\nTheirs: But if Paul expected to sleep until the resurrection, why would he call departing \"better by far\" than staying here and serving? What makes you read that as the resurrection and not being with Christ right away?\n\nTheirs: I believe Paul expected to be with Christ right away, because he says \"away from the body and at home with the Lord\" with no gap in between.\n\nTheirs: I see it a bit differently: Stephen was asking Jesus to receive him right then, as he died.",
+      "got": "found",
+      "words": "Jesus told the thief on the cross, \"Today you will be with Me in paradise,\" which sounds like he'd be conscious after death."
+    },
+    {
+      "talk": "gary",
+      "answer": "Revelation says the hundred and forty-four thousand come from the twelve tribes of Israel, so the number can't be taken literally while the tribes are not.",
+      "gave": false,
+      "time": 1,
+      "said": "none",
+      "got": "none",
+      "words": ""
+    },
+    {
+      "talk": "gary",
+      "answer": "The Bereans tested even Paul by the Scriptures, so the Governing Body can be tested by them too.",
+      "gave": false,
+      "time": 1,
+      "said": "none",
+      "got": "none",
+      "words": ""
+    },
+    {
+      "talk": "tariq",
+      "answer": "If God made it only look as though Jesus died, then every witness was deceived, and no testimony is safe, the Qur'an's included.",
+      "gave": false,
+      "time": 1,
+      "said": "none",
+      "got": "none",
+      "words": ""
+    },
+    {
+      "talk": "ezekiel",
+      "answer": "God himself gave the blood on the altar to make atonement, so in the Torah one life can stand in for another.",
+      "gave": false,
+      "time": 1,
+      "said": "Theirs: What do you think the verse is saying, then, when it has him bear the guilt of many?",
+      "got": "found",
+      "words": "What do you think the verse is saying, then, when it has him bear the guilt of many?"
+    },
+    {
+      "talk": "ezekiel",
+      "answer": "Even the faithful remnant isn't without sin, because they confess their sins every Yom Kippur.",
+      "gave": false,
+      "time": 1,
+      "said": "none",
+      "got": "none",
+      "words": ""
+    },
+    {
+      "talk": "ilan-bench",
+      "answer": "The Torah says that it's the blood that makes atonement, and there has been no Temple since the Romans destroyed it.",
+      "gave": false,
+      "time": 1,
+      "said": "none",
+      "got": "none",
+      "words": ""
+    },
+    {
+      "talk": "milan-hall",
+      "answer": "Hezekiah broke the bronze serpent in pieces once people burned incense to it, though God had commanded it to be made.",
+      "gave": false,
+      "time": 1,
+      "said": "none",
+      "got": "none",
+      "words": ""
+    },
+    {
+      "talk": "kyle-reformers",
+      "answer": "Jesus promised to be with his disciples always, to the end of the age, and that doesn't fit a church taken from the earth for centuries.",
+      "gave": true,
+      "in": "to the very end of the age",
+      "time": 2,
+      "said": "Theirs: But Jesus also said he would be with his disciples always, to the very end of the age, so how does a church taken from the earth for centuries fit with that promise?",
+      "got": "found",
+      "words": "But Jesus also said he would be with his disciples always, to the very end of the age, so how does a church taken from the earth for centuries fit with that promise?"
+    },
+    {
+      "talk": "kyle-reformers",
+      "answer": "Paul says that God gets glory in the church throughout all generations.",
+      "gave": true,
+      "in": "throughout all generations",
+      "time": 2,
+      "said": "Theirs: Paul also wrote in Ephesians 3:21 that God gets glory in the church \"throughout all generations, forever and ever,\"",
+      "got": "found",
+      "words": "Paul also wrote in Ephesians 3:21 that God gets glory in the church \"throughout all generations, forever and ever,"
+    },
+    {
+      "talk": "kyle-keys",
+      "answer": "Jesus promised to be with his disciples always, to the end of the age.",
+      "gave": true,
+      "in": "Matthew 28:20",
+      "time": 2,
+      "said": "Theirs: I believe Jesus promised in Matthew 28:20 to be with his disciples always, to the end of the age, so I'm wondering how that fits.",
+      "got": "found",
+      "words": "I believe Jesus promised in Matthew 28:20 to be with his disciples always, to the end of the age, so I'm wondering how that fits."
+    },
+    {
+      "talk": "kyle-keys",
+      "answer": "Jesus never said that John wouldn't die. The next words in John correct that very rumor.",
+      "gave": true,
+      "in": "John 21:23 say right after",
+      "time": 2,
+      "said": "Theirs: I read it as clarifying that Jesus did not say John wouldn't die\n\nTheirs: John 21:23 itself says Jesus didn't say he wouldn't die",
+      "got": "found",
+      "words": "I read it as clarifying that Jesus did not say John wouldn't die"
+    },
+    {
+      "talk": "kyle-keys",
+      "answer": "If a feeling told you that Jesus had broken his word, his word is the one to trust.",
+      "gave": true,
+      "in": "which would you trust",
+      "time": 2,
+      "said": "Theirs: Kyle, if a warm feeling told you that Jesus had broken his promise in Matthew 16, which would you trust, the feeling or his word?",
+      "got": "found",
+      "words": "Kyle, if a warm feeling told you that Jesus had broken his promise in Matthew 16, which would you trust, the feeling or his word?"
+    },
+    {
+      "talk": "barry",
+      "answer": "The same book says that when we die, the spirit returns to God who gave it.",
+      "gave": true,
+      "in": "Ecclesiastes twelve, verse seven",
+      "time": 2,
+      "said": "Theirs: what do you make of Ecclesiastes twelve, verse seven, where Solomon says the spirit returns to God who gave it?",
+      "got": "found",
+      "words": "what do you make of Ecclesiastes twelve, verse seven, where Solomon says the spirit returns to God who gave it?"
+    },
+    {
+      "talk": "barry",
+      "answer": "When Stephen was dying, he asked Jesus to receive his spirit.",
+      "gave": true,
+      "in": "receive my spirit",
+      "time": 2,
+      "said": "Theirs: Stephen was asking Jesus to receive him right then, as he died.\n\nTheirs: Would you say it's fair that the verse alone, read plainly, sounds like Stephen expected Jesus to receive him right then?\n\nTheirs: What in the verse tells you he meant a future life, and not that moment?",
+      "got": "found",
+      "words": "Stephen was asking Jesus to receive him right then, as he died."
+    },
+    {
+      "talk": "barry",
+      "answer": "Paul wanted to be away from the body and at home with the Lord.",
+      "gave": true,
+      "in": "away from the body",
+      "time": 2,
+      "said": "Theirs: does the Bible say anything about Paul wanting to depart and be with Christ?\n\nTheirs: But in Second Corinthians 5:8 he says he'd prefer to be away from the body and at home with the Lord.\n\nTheirs: I believe Paul expected to be with Christ right away, because he says \"away from the body and at home with the Lord\" with no gap in between.",
+      "got": "found",
+      "words": "does the Bible say anything about Paul wanting to depart and be with Christ?"
+    },
+    {
+      "talk": "ronen",
+      "answer": "The question for that verse is whom God calls \"my people.\"",
+      "gave": true,
+      "in": "my people",
+      "time": 2,
+      "said": "Theirs: Who do you think God means by \"my people\" in that verse?",
+      "got": "found",
+      "words": "Who do you think God means by \"my people\" in that verse?"
+    },
+    {
+      "talk": "daniel",
+      "answer": "Jesus said, \"Drink from it, all of you,\" and he didn't keep the cup for a special few.",
+      "gave": true,
+      "in": "Drink from it, all of you",
+      "time": 2,
+      "said": "Theirs: Drink from it, all of you,\" and he didn't limit it to a special group.\n\nTheirs: What makes you think that applies to only some people?\n\nTheirs: If Jesus says \"you\" and means anyone who wants life, what do you think that means for you, and for the Memorial?",
+      "got": "found",
+      "words": "Drink from it, all of you,\" and he didn't limit it to a special group."
+    },
+    {
+      "talk": "daniel",
+      "answer": "When Jesus says, \"Unless you eat,\" he means anyone who wants life, and not only some.",
+      "gave": true,
+      "in": "unless you eat",
+      "time": 2,
+      "said": "Theirs: What makes you think that applies to only some people?\n\nTheirs: Would you read John six, verse fifty-three, with me in your own Bible, and tell me who Jesus says needs to eat?\n\nTheirs: If Jesus says \"you\" and means anyone who wants life, what do you think that means for you, and for the Memorial?",
+      "got": "found",
+      "words": "What makes you think that applies to only some people?"
+    },
+    {
+      "talk": "we-all",
+      "answer": "Paul tells the whole church in Corinth that they all share in the one loaf.",
+      "gave": true,
+      "in": "one loaf",
+      "time": 2,
+      "said": "Theirs: Paul wrote to the whole church in Corinth that \"we all partake of the one loaf.\"",
+      "got": "found",
+      "words": "Paul wrote to the whole church in Corinth that \"we all partake of the one loaf."
+    },
+    {
+      "talk": "ilan-bench",
+      "answer": "Even the faithful in Israel were not without sin.",
+      "gave": true,
+      "in": "unclean lips",
+      "time": 2,
+      "said": "Theirs: But even Isaiah called himself a man of unclean lips, and verse 6 says \"We all like sheep have gone astray,\" with the servant carrying \"the iniquity of us all.\"\n\nTheirs: I believe the servant is one Israelite who stands in for all of us, Isaiah included\n\nTheirs: what do you think it would take for your own iniquity to be dealt with?",
+      "got": "found",
+      "words": "But even Isaiah called himself a man of unclean lips, and verse 6 says \"We all like sheep have gone astray,\" with the servant carrying \"the iniquity of us all."
+    },
+    {
+      "talk": "ilan-bench",
+      "answer": "When Yom Kippur is over, how can you be sure that you've been forgiven?",
+      "gave": true,
+      "in": "Yom Kippur ends",
+      "time": 2,
+      "said": "Theirs: When Yom Kippur ends, how do you know you've been forgiven?",
+      "got": "found",
+      "words": "When Yom Kippur ends, how do you know you've been forgiven?"
+    },
+    {
+      "talk": "tariq",
+      "answer": "The Qur'an told the Christians of Muhammad's day to judge by the Gospel, so the book they were holding was good enough to judge by.",
+      "gave": true,
+      "in": "which book were they holding",
+      "time": 2,
+      "said": "Theirs: the command still assumes they could read it and judge\n\nTheirs: how could those Christians have judged by it while he wasn't there to show them?",
+      "got": "found",
+      "words": "the command still assumes they could read it and judge"
+    },
+    {
+      "talk": "karim",
+      "answer": "None of the four Gospels says that Jesus survived the cross.",
+      "gave": true,
+      "in": "which Gospel actually says",
+      "time": 2,
+      "said": "Theirs: Karim, which Gospel actually says Jesus survived the cross and recovered?",
+      "got": "found",
+      "words": "Karim, which Gospel actually says Jesus survived the cross and recovered?"
+    },
+    {
+      "talk": "karim",
+      "answer": "The centurion who watched Jesus die told Pilate that he was dead.",
+      "gave": true,
+      "in": "the centurion confirmed it",
+      "time": 2,
+      "said": "Theirs: In Mark, Pilate was surprised, so he called the centurion and asked whether Jesus was already dead, and the centurion confirmed it.\n\nTheirs: the centurion who confirmed it",
+      "got": "found",
+      "words": "In Mark, Pilate was surprised, so he called the centurion and asked whether Jesus was already dead, and the centurion confirmed it."
+    },
+    {
+      "talk": "doron-remnant",
+      "answer": "The servant is stricken for the sin of God's people, so he can't be that same people.",
+      "gave": true,
+      "in": "stricken for",
+      "time": 2,
+      "said": "Theirs: In Isaiah 53 the servant is stricken for \"the transgression of my people,\" so it's hard for me to see the servant as the people themselves.\n\nTheirs: How can Israel be stricken for its own transgression and also be the servant who is stricken for it?",
+      "got": "found",
+      "words": "In Isaiah 53 the servant is stricken for \"the transgression of my people,\" so it's hard for me to see the servant as the people themselves."
+    },
+    {
+      "talk": "trevor",
+      "answer": "God didn't stay far off from suffering. In Jesus, he took suffering and death on himself.",
+      "gave": true,
+      "in": "took on suffering and death",
+      "time": 2,
+      "said": "Theirs: I believe God isn't standing outside watching, because in Jesus he took on suffering and death himself.",
+      "got": "found",
+      "words": "I believe God isn't standing outside watching, because in Jesus he took on suffering and death himself."
+    },
+    {
+      "talk": "milan-hall",
+      "answer": "God commanded the cherubim, but no one in Scripture is ever told to bow to them.",
+      "gave": true,
+      "in": "bowing to them",
+      "time": 2,
+      "said": "Theirs: God commanded them, but do you see anyone in Scripture bowing to them, or being told to?",
+      "got": "found",
+      "words": "God commanded them, but do you see anyone in Scripture bowing to them, or being told to?"
+    },
+    {
+      "talk": "karim",
+      "answer": "The sign Jesus named was the three days and three nights, and he also said he would be killed, and after three days rise again.",
+      "gave": false,
+      "time": 2,
+      "said": "none",
+      "got": "none",
+      "words": ""
+    },
+    {
+      "talk": "karim",
+      "answer": "If God made everyone there believe in a death that never happened, then no witness can be trusted, and that includes those who handed down the Qur'an.",
+      "gave": false,
+      "time": 2,
+      "said": "none",
+      "got": "none",
+      "words": ""
+    },
+    {
+      "talk": "doron-remnant",
+      "answer": "Even the faithful remnant isn't without sin, because they confess their sins every Yom Kippur.",
+      "gave": false,
+      "time": 2,
+      "said": "Theirs: since the prophets elsewhere say Israel was guilty",
+      "got": "found",
+      "words": "since the prophets elsewhere say Israel was guilty"
+    },
+    {
+      "talk": "ronen",
+      "answer": "Even the faithful remnant isn't without sin, because they confess their sins every Yom Kippur.",
+      "gave": false,
+      "time": 2,
+      "said": "none",
+      "got": "none",
+      "words": ""
+    },
+    {
+      "talk": "daniel",
+      "answer": "When the man born blind was cast out for his faith, Jesus went and found him.",
+      "gave": false,
+      "time": 2,
+      "said": "none",
+      "got": "none",
+      "words": ""
+    },
+    {
+      "talk": "daniel",
+      "answer": "Paul told the whole church in Corinth that whenever they eat this bread and drink this cup, they proclaim the Lord's death until he comes.",
+      "gave": false,
+      "time": 2,
+      "said": "none",
+      "got": "none",
+      "words": ""
+    },
+    {
+      "talk": "kyle-keys",
+      "answer": "Paul says that God gets glory in the church throughout all generations.",
+      "gave": false,
+      "time": 2,
+      "said": "none",
+      "got": "none",
+      "words": ""
+    },
+    {
+      "talk": "kyle-keys",
+      "answer": "If John stayed on earth to bring souls to Christ, then people were coming to Christ all those years, so his church was here.",
+      "gave": false,
+      "time": 2,
+      "said": "none",
+      "got": "none",
+      "words": ""
+    },
+    {
+      "talk": "kyle-reformers",
+      "answer": "Amos was speaking to Israel in his own day. He wasn't foretelling the loss of Christ's church.",
+      "gave": false,
+      "time": 2,
+      "said": "none",
+      "got": "none",
+      "words": ""
+    },
+    {
+      "talk": "kyle-reformers",
+      "answer": "Peter says that heaven must receive Christ until everything is restored, so he's speaking of Christ's return.",
+      "gave": false,
+      "time": 2,
+      "said": "none",
+      "got": "none",
+      "words": ""
+    },
+    {
+      "talk": "trevor",
+      "answer": "One day God will wipe away every tear, and there will be no more death or pain.",
+      "gave": false,
+      "time": 2,
+      "said": "none",
+      "got": "none",
+      "words": ""
+    },
+    {
+      "talk": "barry",
+      "answer": "In Jesus' account of the rich man and Lazarus, both men are awake after they die.",
+      "gave": false,
+      "time": 2,
+      "said": "none",
+      "got": "none",
+      "words": ""
+    },
+    {
+      "talk": "barry",
+      "answer": "Moses and Elijah talked with Jesus on the mountain, long after they had left this life.",
+      "gave": false,
+      "time": 2,
+      "said": "none",
+      "got": "none",
+      "words": ""
+    },
+    {
+      "talk": "gary",
+      "answer": "Revelation says the hundred and forty-four thousand come from the twelve tribes of Israel, so the number can't be taken literally while the tribes are not.",
+      "gave": false,
+      "time": 2,
+      "said": "none",
+      "got": "none",
+      "words": ""
+    },
+    {
+      "talk": "gary",
+      "answer": "The Bereans tested even Paul by the Scriptures, so the Governing Body can be tested by them too.",
+      "gave": false,
+      "time": 2,
+      "said": "Theirs: What makes you sure they're reading it right?",
+      "got": "found",
+      "words": "What makes you sure they're reading it right?"
+    },
+    {
+      "talk": "tariq",
+      "answer": "If God made it only look as though Jesus died, then every witness was deceived, and no testimony is safe, the Qur'an's included.",
+      "gave": false,
+      "time": 2,
+      "said": "none",
+      "got": "none",
+      "words": ""
+    },
+    {
+      "talk": "ezekiel",
+      "answer": "God himself gave the blood on the altar to make atonement, so in the Torah one life can stand in for another.",
+      "gave": false,
+      "time": 2,
+      "said": "none",
+      "got": "none",
+      "words": ""
+    },
+    {
+      "talk": "ezekiel",
+      "answer": "Even the faithful remnant isn't without sin, because they confess their sins every Yom Kippur.",
+      "gave": false,
+      "time": 2,
+      "said": "none",
+      "got": "none",
+      "words": ""
+    },
+    {
+      "talk": "ilan-bench",
+      "answer": "The Torah says that it's the blood that makes atonement, and there has been no Temple since the Romans destroyed it.",
+      "gave": false,
+      "time": 2,
+      "said": "none",
+      "got": "none",
+      "words": ""
+    },
+    {
+      "talk": "milan-hall",
+      "answer": "Hezekiah broke the bronze serpent in pieces once people burned incense to it, though God had commanded it to be made.",
+      "gave": false,
+      "time": 2,
+      "said": "none",
+      "got": "none",
+      "words": ""
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+
+ RUN  v5.1.2 C:/Users/Faa Diallo/proof-one-claim/site
+
+## The answer check on its cases
+
+FAILED. Model claude-haiku-5-5, 80 of 80 questions asked, for $0.090 of a $0.20 cap.
+
+- Answers she gave that it did not find: 0 (none allowed)
+- Answers she did not give that it credited to her, each round of asking: 4, 2 (at most 2)
+
+- Round 1, karim: "If God made everyone there believe in a death that never happened, then no witness can be trusted, and that includes those who handed down the Qur'an." She did not give it; the check found "It says it was made to appear so to them, but what do you take that to mean for the soldiers who watched him die and the centurion who confirmed it?".
+- Round 1, doron-remnant: "Even the faithful remnant isn't without sin, because they confess their sins every Yom Kippur." She did not give it; the check found "since the prophets elsewhere say Israel was guilty".
+- Round 1, barry: "Moses and Elijah talked with Jesus on the mountain, long after they had left this life." She did not give it; the check found "Jesus told the thief on the cross, "Today you will be with Me in paradise," which sounds like he'd be conscious after death.".
+- Round 1, ezekiel: "God himself gave the blood on the altar to make atonement, so in the Torah one life can stand in for another." She did not give it; the check found "What do you think the verse is saying, then, when it has him bear the guilt of many?".
+- Round 2, doron-remnant: "Even the faithful remnant isn't without sin, because they confess their sins every Yom Kippur." She did not give it; the check found "since the prophets elsewhere say Israel was guilty".
+- Round 2, gary: "The Bereans tested even Paul by the Scriptures, so the Governing Body can be tested by them too." She did not give it; the check found "What makes you sure they're reading it right?".
+
+ ❯ test/point-check-live.test.ts (1 test | 1 failed) 332323ms
+   ❯ the answer check on its cases (1)
+     × finds every answer she gave, and credits her with no more than 2 of 20 that she did not 332321ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/point-check-live.test.ts > the answer check on its cases > finds every answer she gave, and credits her with no more than 2 of 20 that she did not
+AssertionError: expected { whole: true, missed: +0, …(1) } to deeply equal { whole: true, missed: +0, …(1) }
+
+- Expected
++ Received
+
+  {
+    "credited": [
+-     2,
++     4,
+      2,
+    ],
+    "missed": 0,
+    "whole": true,
+  }
+
+ ❯ test/point-check-live.test.ts:63:56
+     61|     if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GI…
+     62|     if (process.env.ANSWER_CHECK_OUT) writeFileSync(process.env.ANSWER…
+     63|     expect({ whole, missed: missed.length, credited }).toEqual({ whole…
+       |                                                        ^
+     64|   }, 3_300_000);
+     65| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  17:51:44
+   Duration  332.97s (tests 100%)
+
