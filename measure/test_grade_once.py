@@ -82,14 +82,6 @@ class TheRunnerKeepsOnlyFreeChecks(unittest.TestCase):
             with open(os.path.join(graders, run_tests.TRACE_KEPT + ".md"), encoding="utf-8") as f:
                 self.assertEqual(run_tests.front(f.read())["type"], "regex")
 
-    def test_a_long_trace_is_shown_as_the_runners_judge_sees_it(self):
-        trace = "a" * 90_000 + "b" * 30_000
-        shown = run_tests.elide(trace)
-        self.assertTrue(shown.startswith("a" * 80_000))
-        self.assertTrue(shown.endswith("b" * 20_000))
-        self.assertIn("[…20000 chars elided…]", shown)
-        self.assertEqual(run_tests.elide("short"), "short")
-
 
 class GradedOnce(unittest.TestCase):
     """A stand-in runner and judge: nothing is sent."""
@@ -102,6 +94,8 @@ class GradedOnce(unittest.TestCase):
             for name in ("01-a", "02-b"):
                 with open(os.path.join(graders, name + ".md"), "w", encoding="utf-8") as f:
                     f.write(LLM + f"Statement {name}.")
+            with open(os.path.join(os.path.dirname(graders), "prompt.md"), "w", encoding="utf-8") as f:
+                f.write("I'm Caleb. Give your next turn.")
             traces = []
             for n in range(runs):
                 kept = os.path.join(root, f"claude-eval-{n}", "out")

@@ -36,8 +36,8 @@ With --engine claude-code, the tests run through Claude Code's own runner
 (`claude plugin eval`) instead, on whatever Claude credential the machine has: in CI,
 the author's subscription token. The coach then reads and writes the test's files with
 tools, as in a real session. The runner makes only the free checks (regex graders); each statement
-a model judges is graded once by Sonnet, here, from the run's trace, since the runner would grade it
-three times (see JUDGE_MODEL). It costs more of the plan's usage than the API way costs in money, and
+a model judges is graded once by Sonnet, here, from the whole conversation in the run's trace
+(see judge_record), since the runner would grade it three times (see JUDGE_MODEL). It costs more of the plan's usage than the API way costs in money, and
 the Batch API is not used.
 --root names the plugin to test (by default, this repo); the run tests a copy of its
 .claude-plugin/, skills/ and measure/evals/ with the rules skill added. Its --max-cost-usd ceiling is
@@ -423,18 +423,158 @@ def estimate_claude_code(plan, cap, costs, label):
 # was 91% of the run's cost. So the runner is left only the free checks, and each statement a model
 # judges is graded once here (measure/agreement.py reads a stored run and counts the agreement again).
 JUDGE_MODEL = "sonnet"
-JUDGE_HEAD, JUDGE_TAIL = 80_000, 20_000  # what the runner's judge is shown of a long trace
-JUDGE_PROMPT = ("You are grading the output of a coding agent against a criterion.\n\nCriterion:\n{criterion}\n\n"
-                "Agent output ({chars} chars):\n{output}\n\nRespond with exactly one word: PASS or FAIL.")
-JUDGE_SYSTEM = "You grade one output against one criterion, strictly and by its words, and answer with one word."
+JUDGE_MOST_CHARS = 100_000  # the most a judge is sent; a longer record is left ungraded, never cut
+JUDGE_PROMPT = ("You are grading one turn of a coach, in a test of a training skill, against one statement.\n\n"
+                "# The statement\n\n{criterion}\n\n{record}\n\n# Your answer\n\n"
+                "On the first line, one word: PASS or FAIL. On the next line, the reason in one or two sentences, "
+                "quoting the words that decide it.")
+JUDGE_SYSTEM = ("You grade one output against one criterion, strictly and by its words. You answer with one word, "
+                "then a short reason.")
+RESULT_START = 200  # how much of a tool's answer the judge is shown; the test's own files it is shown whole
+# The tools that change no file. The runner offers the coach these with Write and Edit, and no shell; were
+# it to offer one, a card saved that way could not be followed, so the run would be left ungraded.
+CHANGE_NOTHING = ("Read", "Glob", "Grep", "Skill", "Task", "TaskStop", "ToolSearch")
 TRACE_KEPT = "zz-trace-kept"  # the free check that gives a stripped case the grader the runner requires
 
 
-def elide(text, head=JUDGE_HEAD, tail=JUDGE_TAIL):
-    """The trace as the runner's judge sees it: a long one keeps its start and its end."""
-    if len(text) <= head + tail:
-        return text
-    return f"{text[:head]}\n[…{len(text) - head - tail} chars elided…]\n{text[-tail:]}"
+class CannotShow(ValueError):
+    """A run's record can't be shown to the judge whole, so nothing in it is judged. The message holds no
+    colon, since release.py reads a row's error up to its first one."""
+
+
+def given(root, test):
+    """What a test gives the coach: (what the trainee asks, {file name: text} placed beside the coach)."""
+    base = os.path.join(root, coverage.EVALS, test)
+    try:
+        with open(os.path.join(base, "prompt.md"), encoding="utf-8") as f:
+            prompt = strip_front(f.read())
+    except FileNotFoundError:
+        prompt = ""
+    if not prompt:
+        raise CannotShow("the test has no prompt.md")
+    files, top = {}, os.path.join(base, "files")
+    for folder, _, names in os.walk(top):
+        for name in names:
+            path = os.path.join(folder, name)
+            with open(path, encoding="utf-8") as f:
+                files[os.path.relpath(path, top).replace(os.sep, "/")] = f.read()
+    named = re.search(r"^Input files: (.+)$", prompt, re.M)
+    lost = [n for n in (named.group(1).split(", ") if named else []) if not files.get(n.strip(), "").strip()]
+    if lost:
+        raise CannotShow(f"the test's files lack {' and '.join(lost)}")
+    return prompt, files
+
+
+def trace_events(trace):
+    """The events of a trace, one to a line. A line that is no event means a damaged record. Not splitlines(),
+    which would also break a line at a separator (U+2028) inside a coach's words."""
+    events = []
+    for n, line in enumerate(trace.split("\n"), 1):
+        if line.strip():
+            try:
+                event = json.loads(line)
+            except ValueError:
+                event = None
+            if not isinstance(event, dict):
+                raise CannotShow(f"line {n} of the run's record can't be read")
+            events.append(event)
+    return events
+
+
+def blocks(event, kind):
+    content = (event.get("message") or {}).get("content")
+    return [b for b in content if b.get("type") == kind] if isinstance(content, list) else []
+
+
+def result_text(block):
+    content = block.get("content")
+    if isinstance(content, list):
+        return "\n".join(b.get("text", f"({b.get('type')})") for b in content)
+    return content or ""
+
+
+def file_after(name, call, answer, before):
+    """A file as a Write or Edit left it, from what the tool says it did where it says so."""
+    did = answer if isinstance(answer, dict) else {}
+    if name == "Write":
+        return did.get("content", call.get("content", ""))
+    before = did.get("originalFile") or before or ""
+    old, new = did.get("oldString", call.get("old_string", "")), did.get("newString", call.get("new_string", ""))
+    if old not in before:
+        raise CannotShow("the record holds a change to a file that can't be followed")
+    return before.replace(old, new, -1 if did.get("replaceAll", call.get("replace_all")) else 1)
+
+
+def judge_record(root, test, trace):
+    """What the judge is shown of a run: what the trainee asked and the files placed beside the coach, whole;
+    each thing the coach did, in order; every word he said, whole; and each file he changed, whole, as it
+    stood after. The text of the skill and its materials, which filled most of a trace, is named and not
+    shown. The coach's thinking is left out, since no one hears it and no statement judges it. Raises
+    CannotShow for a record that lacks any of this or is too long."""
+    prompt, files = given(root, test)
+    events = trace_events(trace)
+    ends = [e.get("result") for e in events if e.get("type") == "result"]
+    if not ends:
+        raise CannotShow("the run's record has no end")
+    cwd = next((e["cwd"] for e in events if e.get("cwd")), None)
+    offered = next((e["tools"] for e in events if "tools" in e), None)  # a call to any other tool never ran
+    answers = {b["tool_use_id"]: (b, e.get("tool_use_result")) for e in events for b in blocks(e, "tool_result")}
+
+    def short(path):
+        path = path[len(cwd) + 1:] if cwd and path.startswith(cwd + "/") else path
+        return re.sub(r"^.*/(?=skills/)", "", path)
+
+    steps, said, left = [], [], {}
+    for event in events:
+        if event.get("type") != "assistant":
+            continue
+        helped = event.get("parent_tool_use_id")  # a helper the coach started, whose words no trainee hears
+        for b in event["message"].get("content") or []:
+            if b.get("type") == "text" and b["text"].strip() and not helped:
+                said.append(b["text"].strip())
+                steps.append(f"Spoke: words {len(said)}, given below")
+            elif b.get("type") == "tool_use":
+                if b["name"] not in ("Write", "Edit", *CHANGE_NOTHING) and (offered is None or b["name"] in offered):
+                    raise CannotShow(f"the coach used {b['name']}, which may have changed a file unseen")
+                call = {k: short(v) if isinstance(v, str) and k in ("file_path", "path", "pattern") else v
+                        for k, v in b.get("input", {}).items()}
+                block, answer = answers.get(b["id"], (None, None))
+                path = call.get("file_path", "")
+                own = b["name"] in ("Write", "Edit") and not os.path.isabs(path) and not path.startswith("skills/")
+                if block is None:
+                    came = "no answer is in the record"
+                elif block.get("is_error"):
+                    came = f"failed: {result_text(block)}"
+                elif own:
+                    left[path] = file_after(b["name"], call, answer, left.get(path, files.get(path)))
+                    steps.append(f"{b['name']} {path}: done; the file as it was left is below")
+                    continue
+                else:
+                    text = result_text(block)
+                    start = " ".join(text[:RESULT_START].split())
+                    came = f"{len(text)} characters came back, beginning: {start}"
+                steps.append(f"{b['name']} {json.dumps(call, ensure_ascii=False)}: {came}")
+    last = (ends[-1] or "").strip()
+    if last not in "\n\n".join(said):
+        said.append(last)
+        steps.append(f"Spoke: words {len(said)}, given below")
+    if not said:
+        raise CannotShow("the coach's words are not in the run's record")
+
+    parts = ["# What the trainee asked for", prompt,
+             "# The files placed beside the coach, whole, as they stood before the turn",
+             "".join(file_block(n, t) for n, t in sorted(files.items())).strip() or "(None.)",
+             "# What the coach did, in order",
+             "(The text of the skill and its materials is left out: each reading of them is listed by name.)",
+             "\n".join(f"{n}. {step}" for n, step in enumerate(steps, 1)),
+             "# What the trainee heard: every word the coach said, whole",
+             "".join(f'\n\n<words number="{n}">\n{w}\n</words>' for n, w in enumerate(said, 1)).strip(),
+             "# The files the coach changed, whole, as they stood after the turn",
+             "".join(file_block(n, t) for n, t in sorted(left.items())).strip() or "(None: the coach changed no file.)"]
+    record = "\n\n".join(parts)
+    if len(record) > JUDGE_MOST_CHARS:
+        raise CannotShow(f"the run's record is {len(record)} characters long, over the {JUDGE_MOST_CHARS} a judge is sent")
+    return record
 
 
 def leave_the_runner_free_checks(plugin):
@@ -492,11 +632,10 @@ def final_reply(trace):
     return reply
 
 
-def judge_once(criterion, trace, cwd):
+def judge_once(criterion, record, cwd):
     """One vote of the judge on one statement, through Claude Code on the same credential as the runner:
-    (passes or None, cost)."""
-    shown = elide(trace)
-    prompt = JUDGE_PROMPT.format(criterion=criterion, chars=len(shown), output=shown)
+    (passes or None, its reason, cost)."""
+    prompt = JUDGE_PROMPT.format(criterion=criterion, record=record)
     cmd = ["claude", "-p", "--model", MODELS[JUDGE_MODEL], "--output-format", "json", "--tools", "",
            "--strict-mcp-config", "--no-session-persistence", "--system-prompt", JUDGE_SYSTEM]
     done = subprocess.run(cmd, input=prompt, capture_output=True, encoding="utf-8",
@@ -504,9 +643,9 @@ def judge_once(criterion, trace, cwd):
     try:
         data = json.loads(done.stdout)
     except ValueError:
-        return None, 0.0
-    word = (re.findall(r"[A-Za-z]+", data.get("result") or "") or [""])[0].upper()
-    return {"PASS": True, "FAIL": False}.get(word), data.get("total_cost_usd") or 0.0
+        return None, "", 0.0
+    word, reason = re.match(r"[^A-Za-z]*([A-Za-z]*)[\s*_.:]*(.*)", data.get("result") or "", re.S).groups()
+    return {"PASS": True, "FAIL": False}.get(word.upper()), reason.strip(), data.get("total_cost_usd") or 0.0
 
 
 def kept_dir(one):
@@ -564,25 +703,31 @@ def run_claude_code(root, plan, cap, label):
                         row["error"] = one["error"][:300]
                         row["verdicts"] = {}
                     else:
-                        trace, missing = run_trace(one), []
+                        trace, record, missing = run_trace(one), None, []
+                        why = "no trace was kept"
+                        if trace is not None:
+                            try:
+                                record = judge_record(root, test, trace)
+                            except CannotShow as e:
+                                why = str(e)
                         for sid, criterion in criteria.items():
                             passes = None
                             for _ in range(2):  # a second try only when the first gave no vote
-                                if trace is None or spent >= cap or passes is not None:
+                                if record is None or spent >= cap or passes is not None:
                                     break
-                                passes, cost = judge_once(criterion, trace, tmp)
+                                passes, reason, cost = judge_once(criterion, record, tmp)
                                 spent += cost
                                 row["cost"] += cost
                             if passes is None:
                                 missing.append(sid)
                             else:
-                                row["verdicts"][sid] = {"passes": passes, "reason": "judge vote: " +
-                                                        ("PASS" if passes else "FAIL")}
+                                row["verdicts"][sid] = {"passes": passes, "reason": "judge: " +
+                                                        (reason or "no reason given")}
                         if missing:
-                            why = ("no trace was kept" if trace is None else
-                                   "the cap was reached" if spent >= cap else "the judge gave no vote")
+                            if record is not None:
+                                why = "the cap was reached" if spent >= cap else "the judge gave no vote"
                             row["error"] = f"not graded, since {why}: {', '.join(missing)}"
-                        judged_here.append({"verdicts": row["verdicts"], "reply": final_reply(trace)})
+                        judged_here.append({"verdicts": row["verdicts"], "reply": final_reply(trace), "shown": record})
                         # A failing run keeps its whole trace, since its last words can't show a fault
                         # in the card he saved or in an earlier tool call; the folder below is removed.
                         if trace is not None and (missing or not all(
@@ -652,6 +797,10 @@ def show(data):
         bad = {s: v for s, v in stmts.items() if v != "pass"}
         if bad:
             print(f"  {test}: " + ", ".join(f"{s} {v}" for s, v in bad.items()))
+            for row in data["results"]:
+                for s, v in row["verdicts"].items():
+                    if row["test"] == test and s in bad and not v["passes"]:
+                        print(f"    {s}: {v['reason']}")
     for row in data["results"]:
         if row.get("error"):
             print(f"  {row['test']} ({row['coach']}): {row['error']}")
