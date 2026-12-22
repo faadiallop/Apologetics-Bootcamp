@@ -54,6 +54,10 @@ describe("the point check is one small request", () => {
     const asked = req.messages[0].content;
     expect(asked).toContain("count from the first line where he made this same claim, not a different claim that is only like it");
     expect(asked).toContain('one starting "His:"');
+    // Run 51070823652: "good question about why God would let that happen" was taken for a reply.
+    expect(asked).toContain('A line that only thanks him or acknowledges the point ("good question", "I hear you"), without saying anything to it, is not a reply');
+    expect(asked).toContain("a brief or weak answer, or a question that presses the point, is.");
+    expect(asked).toContain("even briefly or weakly");
     expect(asked).toContain('one starting "Theirs:"');
     expect(req.system).toContain("Answer yes or no on the first line");
   });

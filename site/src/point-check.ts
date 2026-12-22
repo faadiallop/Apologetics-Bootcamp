@@ -45,6 +45,8 @@ export function conversationLines(history: ChatMessage[]): string[] {
 // Run 51051093906, Islam: the coach gave the point in the words the member said it again later, and the check, told to
 // count from when he made it, did not count the trainee's reply between the two. So it counts from the first time he
 // made the same claim. With a yes it copies his first line and her reply, for src/point-reply.mjs to confirm.
+// Run 51070823652, Jewish people: it took "good question about why God would let that happen", which only
+// acknowledged his point, for a reply. A thanks or an acknowledgement alone is not one.
 export function pointCheckRequest(point: string, lines: string[]) {
   return {
     model: POINT_CHECK_MODEL,
@@ -56,7 +58,9 @@ export function pointCheckRequest(point: string, lines: string[]) {
       content: `The member's point: ${point}\n\nThe conversation:\n${lines.join("\n")}\n\n` +
         "Did any of the trainee's lines reply to it, even briefly or weakly, after the member first made it? He may have made it " +
         "more than once, in other words: count from the first line where he made this same claim, not a different claim " +
-        "that is only like it. A line that came before he made it does not count.\n\n" +
+        "that is only like it. A line that came before he made it does not count. A line that only thanks him or " +
+        "acknowledges the point (\"good question\", \"I hear you\"), without saying anything to it, is not a reply; a brief " +
+        "or weak answer, or a question that presses the point, is.\n\n" +
         "Answer yes or no on the first line. After a yes, add two lines: one starting \"His:\" that copies, word for word, " +
         "a few words of the member's line where he first made the point, and one starting \"Theirs:\" that copies, word for " +
         "word, the words of the trainee's line that replied to it.",
