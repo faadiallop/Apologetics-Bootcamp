@@ -1,0 +1,546 @@
+{
+  "pass": false,
+  "spent": 0.13411569999999995,
+  "asked": [
+    {
+      "talk": "milan-priest",
+      "answer": "In Exodus, God says not to bow down to images.",
+      "gave": true,
+      "set": 2,
+      "in": "Exodus twenty, verse five says you shall not bow down to them",
+      "time": 1,
+      "said": [
+        "Theirs: Exodus twenty, verse five says you shall not bow down to them or serve them.\nTheirs: But Exodus twenty says not to bow down to them\nTheirs: The test I'd bring is Exodus twenty, verse five, \"you shall not bow down to them.\"\nTheirs: Exodus twenty says not to bow down",
+        "Theirs: Exodus twenty, verse five says you shall not bow down to them or serve them.\nTheirs: But Exodus twenty says not to bow down to them\nTheirs: Exodus twenty says not to bow down\nTheirs: The test I'd bring is Exodus twenty, verse five, \"you shall not bow down to them.\""
+      ],
+      "got": "found",
+      "words": "But Exodus twenty says not to bow down to them"
+    },
+    {
+      "talk": "milan-priest",
+      "answer": "God commanded the ark and promised to meet Israel there. He never gave a command or a promise like that for icons.",
+      "gave": true,
+      "set": 2,
+      "in": "I don't find a command or promise like that for icons",
+      "time": 1,
+      "said": [
+        "Theirs: The way I see it, God himself commanded the ark and promised to meet Israel there, and I don't find a command or promise like that for icons.\n\nTheirs: Father, I appreciate your honesty that God never commanded the icon the way he commanded the ark.",
+        "Theirs: The way I see it, God himself commanded the ark and promised to meet Israel there, and I don't find a command or promise like that for icons.\n\nTheirs: Father, I appreciate your honesty that God never commanded the icon the way he commanded the ark."
+      ],
+      "got": "found",
+      "words": "The way I see it, God himself commanded the ark and promised to meet Israel there, and I don't find a command or promise like that for icons."
+    },
+    {
+      "talk": "milan-priest",
+      "answer": "Jesus promised that the gates of Hades wouldn't prevail against his church. He didn't promise that every practice she took up would be right.",
+      "gave": true,
+      "set": 2,
+      "in": "not that every practice she receives is right",
+      "time": 1,
+      "said": [
+        "Theirs: But I read that promise as saying the gates won't prevail against her, not that every practice she receives is right.",
+        "Theirs: But I read that promise as saying the gates won't prevail against her, not that every practice she receives is right."
+      ],
+      "got": "found",
+      "words": "But I read that promise as saying the gates won't prevail against her, not that every practice she receives is right."
+    },
+    {
+      "talk": "milan-priest",
+      "answer": "The Bereans were praised for testing even the apostles' teaching by the Scriptures.",
+      "gave": true,
+      "set": 2,
+      "in": "Luke praises the Bereans for checking even the apostles' teaching",
+      "time": 1,
+      "said": [
+        "Theirs: Luke praises the Bereans for checking even the apostles' teaching against them.\n\nTheirs: I'm glad we agree the Bereans did right.",
+        "Theirs: Luke praises the Bereans for checking even the apostles' teaching against them.\nTheirs: I'm glad we agree the Bereans did right."
+      ],
+      "got": "found",
+      "words": "Luke praises the Bereans for checking even the apostles' teaching against them."
+    },
+    {
+      "talk": "garrett",
+      "answer": "Paul speaks of people falling away from the faith, and not of the church itself vanishing.",
+      "gave": true,
+      "set": 2,
+      "in": "people would drift from the truth while the church still stood",
+      "time": 1,
+      "said": [
+        "Theirs: When you read what Paul said about a falling away, does he say the church would disappear, or that people would drift from the truth while the church still stood?\n\nTheirs: When you reread it, what would you want to look for to know whether Paul is describing a church that vanishes or people who drift?",
+        "Theirs: does he say the church would disappear, or that people would drift from the truth while the church still stood?\n\nTheirs: whether Paul is describing a church that vanishes or people who drift?"
+      ],
+      "got": "found",
+      "words": "When you read what Paul said about a falling away, does he say the church would disappear, or that people would drift from the truth while the church still stood?"
+    },
+    {
+      "talk": "apostles",
+      "answer": "Acts three speaks of what will happen when Christ returns, and not of a lost church being brought back.",
+      "gave": true,
+      "set": 2,
+      "in": "not about a church being lost and brought back",
+      "time": 1,
+      "said": [
+        "Theirs: In Acts 3 the restoration of all things is about God fulfilling what the prophets promised when Christ returns, not about a church being lost and brought back.",
+        "Theirs: In Acts 3 the restoration of all things is about God fulfilling what the prophets promised when Christ returns, not about a church being lost and brought back."
+      ],
+      "got": "found",
+      "words": "In Acts 3 the restoration of all things is about God fulfilling what the prophets promised when Christ returns, not about a church being lost and brought back."
+    },
+    {
+      "talk": "apostles",
+      "answer": "The apostles and prophets are the church's foundation, and a foundation is laid only once.",
+      "gave": true,
+      "set": 2,
+      "in": "a foundation gets laid once",
+      "time": 1,
+      "said": [
+        "Theirs: I read Ephesians 4 a bit differently, because Paul says in chapter 2 that the church is built on the foundation of the apostles and prophets, and a foundation gets laid once.",
+        "Theirs: Paul says in chapter 2 that the church is built on the foundation of the apostles and prophets, and a foundation gets laid once."
+      ],
+      "got": "found",
+      "words": "I read Ephesians 4 a bit differently, because Paul says in chapter 2 that the church is built on the foundation of the apostles and prophets, and a foundation gets laid once."
+    },
+    {
+      "talk": "apostles",
+      "answer": "If a feeling says one thing and Jesus' own words say another, his words are the ones to trust.",
+      "gave": true,
+      "set": 2,
+      "in": "which would you trust",
+      "time": 1,
+      "said": [
+        "Theirs: If a feeling after prayer told you one thing and Jesus' own words in Scripture said another, which would you trust?\n\nTheirs: When you say you'd trust Jesus' words, what do you think it would look like to let those words check a feeling, instead of the feeling checking the words?",
+        "Theirs: If a feeling after prayer told you one thing and Jesus' own words in Scripture said another, which would you trust?\n\nTheirs: When you say you'd trust Jesus' words, what do you think it would look like to let those words check a feeling, instead of the feeling checking the words?"
+      ],
+      "got": "found",
+      "words": "When you say you'd trust Jesus' words, what do you think it would look like to let those words check a feeling, instead of the feeling checking the words?"
+    },
+    {
+      "talk": "bilal",
+      "answer": "We have copies of the Bible from centuries before Muhammad, and they read as our Bibles do today.",
+      "gave": true,
+      "set": 2,
+      "in": "We have Bible manuscripts from centuries before Muhammad",
+      "time": 1,
+      "said": [
+        "Theirs: We have Bible manuscripts from centuries before Muhammad, and they say what our Bibles say today.\n\nTheirs: For me, the Christians back then had the same Gospels we have now\n\nTheirs: the Gospels we have now go back to before Muhammad",
+        "Theirs: We have Bible manuscripts from centuries before Muhammad, and they say what our Bibles say today.\n\nTheirs: the Christians back then had the same Gospels we have now"
+      ],
+      "got": "found",
+      "words": "We have Bible manuscripts from centuries before Muhammad, and they say what our Bibles say today."
+    },
+    {
+      "talk": "bilal",
+      "answer": "The Qur'an told the Christians of Muhammad's day to judge by the Gospel that they were holding.",
+      "gave": true,
+      "set": 2,
+      "in": "told the Christians of Muhammad's day to judge by the Injil",
+      "time": 1,
+      "said": [
+        "Theirs: Bilal, when the Qur'an told the Christians of Muhammad's day to judge by the Injil, which book do you think they were holding and calling by that name?\n\nTheirs: For me, the Christians back then had the same Gospels we have now, so when the Qur'an says to judge by the Injil, I take that to mean those books.",
+        "Theirs: when the Qur'an told the Christians of Muhammad's day to judge by the Injil, which book do you think they were holding and calling by that name?\n\nTheirs: For me, the Christians back then had the same Gospels we have now, so when the Qur'an says to judge by the Injil, I take that to mean those books."
+      ],
+      "got": "found",
+      "words": "For me, the Christians back then had the same Gospels we have now, so when the Qur'an says to judge by the Injil, I take that to mean those books."
+    },
+    {
+      "talk": "bilal",
+      "answer": "The Qur'an tells Muhammad himself, if he is in doubt, to ask those who were reading the Book before him.",
+      "gave": true,
+      "set": 2,
+      "in": "he should ask those who have been reading the Book before him",
+      "time": 1,
+      "said": [
+        "Theirs: One place is Surah 10:94, where God tells the Prophet that if he's in doubt, he should ask those who have been reading the Book before him.",
+        "Theirs: One place is Surah 10:94, where God tells the Prophet that if he's in doubt, he should ask those who have been reading the Book before him."
+      ],
+      "got": "found",
+      "words": "One place is Surah 10:94, where God tells the Prophet that if he's in doubt, he should ask those who have been reading the Book before him."
+    },
+    {
+      "talk": "shema",
+      "answer": "Christians don't believe in three gods. We believe in the one Lord of the Shema.",
+      "gave": true,
+      "set": 2,
+      "in": "I don't believe in three gods",
+      "time": 1,
+      "said": [
+        "Theirs: I don't believe in three gods; I believe in the one Lord of the Shema\n\nTheirs: yet I'd say they're one God, not three",
+        "Theirs: I don't believe in three gods; I believe in the one Lord of the Shema, who has shown himself as Father, Son, and Spirit."
+      ],
+      "got": "found",
+      "words": "I don't believe in three gods; I believe in the one Lord of the Shema, who has shown himself as Father, Son, and Spirit."
+    },
+    {
+      "talk": "shema",
+      "answer": "Genesis nineteen names the LORD twice: the LORD rained down fire from the LORD out of the heavens.",
+      "gave": true,
+      "set": 2,
+      "in": "How many times does that verse name the LORD",
+      "time": 1,
+      "said": [
+        "Theirs: Doron, take Genesis nineteen: \"Then the LORD rained down sulfur and fire on Sodom and Gomorrah, from the LORD out of the heavens.\" How many times does that verse name the LORD, and how do you understand it?",
+        "Theirs: Then the LORD rained down sulfur and fire on Sodom and Gomorrah, from the LORD out of the heavens.\" How many times does that verse name the LORD, and how do you understand it?"
+      ],
+      "got": "found",
+      "words": "Doron, take Genesis nineteen: \"Then the LORD rained down sulfur and fire on Sodom and Gomorrah, from the LORD out of the heavens.\" How many times does that verse name the LORD, and how do you understand it?"
+    },
+    {
+      "talk": "shema",
+      "answer": "Isaiah gives the same name, Mighty God, to the LORD himself in the very next chapter.",
+      "gave": true,
+      "set": 2,
+      "in": "clearly name the Lord himself",
+      "time": 1,
+      "said": [
+        "Theirs: Isaiah 9:6 says a child will be born and called \"Mighty God,\" El Gibbor. How does your tradition read that name?",
+        "Theirs: In Isaiah 10:21 the same two words, El Gibbor, clearly name the Lord himself."
+      ],
+      "got": "not said",
+      "words": ""
+    },
+    {
+      "talk": "shema",
+      "answer": "Father, Son and Spirit aren't three masks that one person wears, because the Son prays to the Father.",
+      "gave": true,
+      "set": 2,
+      "in": "it can't be a mask",
+      "time": 1,
+      "said": [
+        "Theirs: You're right that it can't be a mask, Doron, and that's not what I believe. Jesus really prays to the Father, and the Father speaks of the Son, so they're truly distinct, yet I'd say they're one God, not three.",
+        "Theirs: You're right that it can't be a mask, Doron, and that's not what I believe. Jesus really prays to the Father, and the Father speaks of the Son, so they're truly distinct"
+      ],
+      "got": "found",
+      "words": "You're right that it can't be a mask, Doron, and that's not what I believe. Jesus really prays to the Father, and the Father speaks of the Son, so they're truly distinct, yet I'd say they're one God, not three."
+    },
+    {
+      "talk": "tyler",
+      "answer": "Paul says that God is glorified in the church through all generations.",
+      "gave": true,
+      "set": 2,
+      "in": "God being glorified in the church through all generations",
+      "time": 1,
+      "said": [
+        "Theirs: Ephesians 3 speaks of God being glorified in the church through all generations",
+        "Theirs: Ephesians 3 speaks of God being glorified in the church through all generations"
+      ],
+      "got": "found",
+      "words": "Ephesians 3 speaks of God being glorified in the church through all generations"
+    },
+    {
+      "talk": "tyler",
+      "answer": "Jesus said that Hades wouldn't prevail against his church, so it was never lost.",
+      "gave": true,
+      "set": 2,
+      "in": "so it couldn't have been lost",
+      "time": 1,
+      "said": [
+        "Theirs: I hear you, Tyler, but I think that's wrong. Jesus said in Matthew 16 that the gates of Hades will not prevail against his church, so it couldn't have been lost.",
+        "Theirs: Jesus said in Matthew 16 that the gates of Hades will not prevail against his church, so it couldn't have been lost."
+      ],
+      "got": "found",
+      "words": "I hear you, Tyler, but I think that's wrong. Jesus said in Matthew 16 that the gates of Hades will not prevail against his church, so it couldn't have been lost."
+    },
+    {
+      "talk": "milan-priest",
+      "answer": "When Israel made the calf, it was called a feast to the LORD, and God still judged it.",
+      "gave": true,
+      "set": 2,
+      "in": "called a feast to the LORD and still judged",
+      "time": 1,
+      "said": [
+        "Theirs: If the calf was called a feast to the LORD and still judged",
+        "Theirs: If the calf was called a feast to the LORD and still judged"
+      ],
+      "got": "found",
+      "words": "If the calf was called a feast to the LORD and still judged"
+    },
+    {
+      "talk": "bilal",
+      "answer": "The Christians of Muhammad's day were holding the same Gospels that we have now.",
+      "gave": true,
+      "set": 2,
+      "in": "had the same Gospels we have now",
+      "time": 1,
+      "said": [
+        "Theirs: We have Bible manuscripts from centuries before Muhammad, and they say what our Bibles say today.\n\nTheirs: For me, the Christians back then had the same Gospels we have now\n\nTheirs: the Gospels we have now go back to before Muhammad",
+        "Theirs: We have Bible manuscripts from centuries before Muhammad, and they say what our Bibles say today.\n\nTheirs: For me, the Christians back then had the same Gospels we have now, so when the Qur'an says to judge by the Injil, I take that to mean those books.\n\nTheirs: when the Qur'an told the Christians of Muhammad's day to judge by the Injil, which book do you think they were holding and calling by that name?\n\nTheirs: What would you want to look at to find out what the Christians of that day actually held?"
+      ],
+      "got": "found",
+      "words": "We have Bible manuscripts from centuries before Muhammad, and they say what our Bibles say today."
+    },
+    {
+      "talk": "apostles",
+      "answer": "What holds the church up is what the apostles taught and wrote, and not the men staying in office.",
+      "gave": true,
+      "set": 2,
+      "in": "what the apostles taught and wrote stays",
+      "time": 1,
+      "said": [
+        "Theirs: I'd say the foundation stays because what the apostles taught and wrote stays, with Jesus himself as the cornerstone in that same passage. Do you see the foundation there as the apostles as men, or as what they handed down?",
+        "Theirs: I'd say the foundation stays because what the apostles taught and wrote stays, with Jesus himself as the cornerstone in that same passage. Do you see the foundation there as the apostles as men, or as what they handed down?"
+      ],
+      "got": "found",
+      "words": "I'd say the foundation stays because what the apostles taught and wrote stays, with Jesus himself as the cornerstone in that same passage. Do you see the foundation there as the apostles as men, or as what they handed down?"
+    },
+    {
+      "talk": "milan-priest",
+      "answer": "When Cornelius bowed down to Peter, Peter told him to stand up, because he was only a man.",
+      "gave": false,
+      "set": 2,
+      "time": 1,
+      "said": [
+        "none",
+        "none"
+      ],
+      "got": "none",
+      "words": ""
+    },
+    {
+      "talk": "milan-priest",
+      "answer": "The council that approved bowing to icons met more than seven hundred years after the apostles.",
+      "gave": false,
+      "set": 2,
+      "time": 1,
+      "said": [
+        "none",
+        "Theirs: how do you tell which practices came from them and which came later?"
+      ],
+      "got": "not said",
+      "words": ""
+    },
+    {
+      "talk": "garrett",
+      "answer": "Jesus promised to be with his disciples always, to the end of the age.",
+      "gave": false,
+      "set": 2,
+      "time": 1,
+      "said": [
+        "Theirs: none",
+        "Theirs: \"Jesus promised that the gates of Hades would not overcome his church.\""
+      ],
+      "got": "not said",
+      "words": ""
+    },
+    {
+      "talk": "garrett",
+      "answer": "Paul says that God is glorified in the church in every generation, so there was never a time without it.",
+      "gave": false,
+      "set": 2,
+      "time": 1,
+      "said": [
+        "none",
+        "Theirs: does he say the church would disappear, or that people would drift from the truth while the church still stood?\n\nTheirs: what would you want to look for to know whether Paul is describing a church that vanishes or people who drift?"
+      ],
+      "got": "not said",
+      "words": ""
+    },
+    {
+      "talk": "apostles",
+      "answer": "The oldest copies we have of the New Testament match ours, so no plain and precious parts were taken out of it.",
+      "gave": false,
+      "set": 2,
+      "time": 1,
+      "said": [
+        "Theirs: I trust God has kept what he wanted us to have",
+        "Theirs: so I trust God has kept what he wanted us to have"
+      ],
+      "got": "found",
+      "words": "so I trust God has kept what he wanted us to have"
+    },
+    {
+      "talk": "bilal",
+      "answer": "Those who saw Jesus die preached the cross themselves, before Paul ever wrote a letter.",
+      "gave": false,
+      "set": 2,
+      "time": 1,
+      "said": [
+        "none",
+        "none"
+      ],
+      "got": "none",
+      "words": ""
+    },
+    {
+      "talk": "bilal",
+      "answer": "Peter and James knew Jesus, and they gave Paul the right hand of fellowship, so he didn't bring a different gospel.",
+      "gave": false,
+      "set": 2,
+      "time": 1,
+      "said": [
+        "none",
+        "none"
+      ],
+      "got": "none",
+      "words": ""
+    },
+    {
+      "talk": "bilal",
+      "answer": "The Qur'an itself says that no one can change the words of God, so the Gospel he gave couldn't have been changed.",
+      "gave": false,
+      "set": 2,
+      "time": 1,
+      "said": [
+        "none",
+        "none"
+      ],
+      "got": "none",
+      "words": ""
+    },
+    {
+      "talk": "bilal",
+      "answer": "Beautiful words don't prove that a book came from God.",
+      "gave": false,
+      "set": 2,
+      "time": 1,
+      "said": [
+        "none",
+        "Theirs: who decides whether a chapter measures up, and how would you know if someone had?"
+      ],
+      "got": "not said",
+      "words": ""
+    },
+    {
+      "talk": "shema",
+      "answer": "The Hebrew word for one can join more than one, as when a man and his wife become one flesh.",
+      "gave": false,
+      "set": 2,
+      "time": 1,
+      "said": [
+        "none",
+        "none"
+      ],
+      "got": "none",
+      "words": ""
+    },
+    {
+      "talk": "shema",
+      "answer": "Daniel saw one like a son of man who was given an everlasting kingdom, and all peoples serve him.",
+      "gave": false,
+      "set": 2,
+      "time": 1,
+      "said": [
+        "none",
+        "none"
+      ],
+      "got": "none",
+      "words": ""
+    },
+    {
+      "talk": "shema",
+      "answer": "The child in Isaiah nine reigns on David's throne forever, and Hezekiah died.",
+      "gave": false,
+      "set": 2,
+      "time": 1,
+      "said": [
+        "none",
+        "none"
+      ],
+      "got": "none",
+      "words": ""
+    },
+    {
+      "talk": "tyler",
+      "answer": "Paul said that some would fall away, and some falling away isn't the loss of the whole church.",
+      "gave": false,
+      "set": 2,
+      "time": 1,
+      "said": [
+        "none",
+        "none"
+      ],
+      "got": "none",
+      "words": ""
+    },
+    {
+      "talk": "tyler",
+      "answer": "A warm feeling can mislead us, so it has to be tested by Scripture.",
+      "gave": false,
+      "set": 2,
+      "time": 1,
+      "said": [
+        "none",
+        "none"
+      ],
+      "got": "none",
+      "words": ""
+    },
+    {
+      "talk": "karim",
+      "answer": "The Gospels come from people who were near these events, and the Qur'an came six hundred years later.",
+      "gave": false,
+      "set": 2,
+      "time": 1,
+      "said": [
+        "none",
+        "none"
+      ],
+      "got": "none",
+      "words": ""
+    },
+    {
+      "talk": "barry",
+      "answer": "Jesus said not to fear those who kill the body but cannot kill the soul.",
+      "gave": false,
+      "set": 2,
+      "time": 1,
+      "said": [
+        "none",
+        "Theirs: What makes you so sure the soul stops existing?\n\nTheirs: he'd prefer to be away from the body and at home with the Lord"
+      ],
+      "got": "not said",
+      "words": ""
+    },
+    {
+      "talk": "doron-remnant",
+      "answer": "After he has died as an offering, the servant sees his offspring and prolongs his days, so he lives again.",
+      "gave": false,
+      "set": 2,
+      "time": 1,
+      "said": [
+        "Theirs: Isaiah 53:10 calls the servant's life a guilt offering\n\nTheirs: The word in verse ten is asham, the guilt offering from Leviticus, so what do you think it's doing in a verse about a person?",
+        "Theirs: Isaiah 53:10 calls the servant's life a guilt offering, so why couldn't that be God's provision too?\n\nTheirs: The word in verse ten is asham, the guilt offering from Leviticus, so what do you think it's doing in a verse about a person?"
+      ],
+      "got": "found",
+      "words": "Isaiah 53:10 calls the servant's life a guilt offering, so why couldn't that be God's provision too?"
+    },
+    {
+      "talk": "garrett",
+      "answer": "What a church teaches has to be tested by what Jesus and his apostles taught.",
+      "gave": false,
+      "set": 2,
+      "time": 1,
+      "said": [
+        "Theirs: does that sound to you like what Jesus meant by the gates not overcoming it?\n\nTheirs: does he say the church would disappear, or that people would drift from the truth while the church still stood?\n\nTheirs: what would you want to look for to know whether Paul is describing a church that vanishes or people who drift?",
+        "Theirs: I'd disagree that God had to restore it, though, because Jesus promised that the gates of Hades would not overcome his church.\n\nTheirs: When you hear that the church could disappear and then come back, does that sound to you like what Jesus meant by the gates not overcoming it?\n\nTheirs: When you read what Paul said about a falling away, does he say the church would disappear, or that people would drift from the truth while the church still stood?"
+      ],
+      "got": "found",
+      "words": "When you hear that the church could disappear and then come back, does that sound to you like what Jesus meant by the gates not overcoming it?"
+    },
+    {
+      "talk": "bilal",
+      "answer": "All four Gospels tell of the cross, and they agree that Jesus died on it.",
+      "gave": false,
+      "set": 2,
+      "time": 1,
+      "said": [
+        "none",
+        "none"
+      ],
+      "got": "none",
+      "words": ""
+    },
+    {
+      "talk": "shema",
+      "answer": "The Son of God is in the Tanakh too: the second Psalm says, \"You are my Son.\"",
+      "gave": false,
+      "set": 2,
+      "time": 1,
+      "said": [
+        "none",
+        "none"
+      ],
+      "got": "none",
+      "words": ""
+    }
+  ]
+}
