@@ -113,7 +113,7 @@ export function practiceTools(groupId: GroupId): Anthropic.Tool[] {
       strict: true,
       input_schema: {
         type: "object",
-        properties: { point: { type: "string", description: "The member's strongest point, in one sentence: a claim he made for his side and held to, as he put it, never something he granted her, and not an answer to it. Quote his own words from one of his lines." } },
+        properties: { point: { type: "string", description: "The member's strongest point, in one sentence: a claim he made for his side, as he put it, not an answer to it. Quote his own words from one of his lines." } },
         required: ["point"],
         additionalProperties: false,
       },
@@ -252,7 +252,7 @@ export const CHECKED = {
   no: "No: none of their lines replied to it." + note("now coach the round, with the member's parting first if he has not yet left: name it as the point they left unanswered."),
   unknown: "The check could not be made." + note("now coach the round, with the member's parting first if he has not yet left, judging from their lines yourself whether they replied to this point."),
   /** For a point that is a line of the trainee's, not the member's (src/point-owner.mjs). */
-  theirs: "That is a line of theirs, not his." + note("the check needs the member's strongest point: a claim he made for his side and held to, never something he granted her, in his own words from one of his lines. Call check_point again with it, alone, and say nothing of this."),
+  theirs: "That is a line of theirs, not his." + note("the check needs the member's strongest point: a claim he made for his side, in his own words from one of his lines. Call check_point again with it, alone, and say nothing of this."),
   /** For end_practice called beside the check, before the coaching. */
   early: "Not yet: the conversation has not ended." + note("they have heard no coaching by the check's answer. If you have not called check_point in this turn, call it now, alone, with the member's strongest point. Then give the coaching in full by its answer, without a word about the check, this note or the website, and then call end_practice."),
 };
