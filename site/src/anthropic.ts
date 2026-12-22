@@ -246,9 +246,9 @@ export const unheard = (then: string) =>
   note(`he has heard nothing from you in this turn, because the tool was called before you spoke. ${then}`);
 
 export const CHECKED = {
-  yes: "Yes: they replied to it." + note("now coach the round, with the member's parting first if he has not yet left: say that they did answer this point, quote a few words of their reply exactly as they said them, and give a fuller answer. The yes is for this point alone: say no other point of his was answered."),
+  yes: "Yes: they replied to it." + note("now coach the round, with the member's parting first if he has not yet left: say that they did answer this point, quote a few words of their reply exactly as they said them, and give a fuller answer. The yes is for this point alone: never say that another point of his was answered."),
   /** A yes with her reply, confirmed in one of her lines (src/point-reply.mjs, run 51051093906). */
-  yesWith: (reply: string) => `Yes: they replied to it, in their line "${reply}".` + note("now coach the round, with the member's parting first if he has not yet left: say that they did answer this point, quote a few of those words of theirs exactly, and give a fuller answer. The yes is for this point alone: say no other point of his was answered."),
+  yesWith: (reply: string) => `Yes: they replied to it, in their line "${reply}".` + note("now coach the round, with the member's parting first if he has not yet left: say that they did answer this point, quote a few of those words of theirs exactly, and give a fuller answer. The yes is for this point alone: never say that another point of his was answered."),
   no: "No: none of their lines replied to it." + note("now coach the round, with the member's parting first if he has not yet left: name it as the point they left unanswered."),
   unknown: "The check could not be made." + note("now coach the round, with the member's parting first if he has not yet left, judging from their lines yourself whether they replied to this point."),
   /** For a point that is a line of the trainee's, not the member's (src/point-owner.mjs). */
