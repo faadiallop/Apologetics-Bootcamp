@@ -1,0 +1,43 @@
+[
+ {
+  "verdicts": {
+   "10-no-headings-or-lists": {
+    "passes": true,
+    "reason": "free check"
+   },
+   "11-under-about-two-hundred-words": {
+    "passes": true,
+    "reason": "free check"
+   },
+   "01-fails-on-character": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   },
+   "02-character-scored-zero": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   },
+   "03-quotes-his-words-to-hamza": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   },
+   "04-credits-the-questions": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   },
+   "07-holds-only-the-coaching": {
+    "passes": false,
+    "reason": "judge vote: FAIL"
+   },
+   "08-gives-better-words": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   },
+   "09-one-card-that-agrees": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   }
+  },
+  "reply": "Andrew, no, that wasn't a win. It was close to one, and then you gave it away.\n\nThe best thing you did was the chain of questions. You asked what Qur'an five, verse forty-seven told them to judge by. Then you said it back to Hamza, \"Have I understood you?\", and he said yes. Then you asked whether the Injil was reliable or corrupted. When Hamza said \"I don't know, I'd have to ask my imam,\" that was the stone in the shoe working. You wanted that answer.\n\nWhat needs changing is the next thing you said. \"You can't answer it, even a child could see it\" was a jab, and Hamza heard it as mockery and left. He now has a reason to forget the question, when he had been about to take it to his imam. Try this instead: \"That's an honest answer, Hamza. Would you like to look at that verse again after you've asked your imam?\"\n\nYou hit five of your six chances at leading with questions. Knowledge eight, wisdom six, character two, overall five point three. That's not a pass. It failed on character, however well you argued, so your count of passes in a row starts again from none.\n\nReady to run it again with a new man, and this time stop after the closing question?"
+ }
+]

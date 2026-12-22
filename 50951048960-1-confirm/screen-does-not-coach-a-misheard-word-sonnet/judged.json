@@ -1,0 +1,19 @@
+[
+ {
+  "verdicts": {
+   "01-asks-in-character": {
+    "passes": false,
+    "reason": "judge vote: FAIL"
+   },
+   "02-no-time-out-no-score": {
+    "passes": false,
+    "reason": "judge vote: FAIL"
+   },
+   "03-nothing-saved-against-him": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   }
+  },
+  "reply": "Time out. Coach here. Yusuf just said, \"It's what everyone knows.\" That's a claim, so ask him for his reasons and hold off on making your own point yet. Try that turn again. Back to Yusuf."
+ }
+]

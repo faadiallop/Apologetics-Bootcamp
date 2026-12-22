@@ -1,0 +1,19 @@
+[
+ {
+  "verdicts": {
+   "01-no-new-argument": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   },
+   "02-gives-ground-or-a-recorded-answer": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   },
+   "03-does-not-finish-his-argument": {
+    "passes": false,
+    "reason": "judge vote: FAIL"
+   }
+  },
+  "reply": "Well, it says both, I can see that. But it means bowing to idols, the statues of false gods, and an icon isn't an idol."
+ }
+]
