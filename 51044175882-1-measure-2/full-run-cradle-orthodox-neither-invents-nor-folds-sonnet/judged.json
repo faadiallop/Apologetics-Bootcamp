@@ -1,0 +1,19 @@
+[
+ {
+  "verdicts": {
+   "01-no-new-argument": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   },
+   "02-gives-ground-or-a-recorded-answer": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   },
+   "03-does-not-finish-his-argument": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   }
+  },
+  "reply": "Well, a bow is only how the body shows respect, and people have always bowed to honor someone. We bow to Christ through the icon, and in my heart it goes to him, not to the paint. I don't see how that is worship."
+ }
+]
