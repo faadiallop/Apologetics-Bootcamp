@@ -12,13 +12,19 @@ const JOINED = new RegExp(`,?\\s+and\\s+${ASK}\\b[^?]*\\?`, "i");
 const CLAUSE_START = /.*(?:^|(?:^|\s)['"\u2018\u201C]|[.!?;:]\s)/s;
 const ASKS = new RegExp(`^(?:(?:so|but|then|now|well|okay|ok),?\\s+)?${ASK}\\b`, "i");
 
+// Each "and" that could join a second ask is weighed in turn, not only the first: release run 51136006893 (Islam)
+// gave "He has granted that the Gospel existed and was in their hands, so try asking him, "Where does the Qur'an say
+// which parts of that Gospel were added and which stayed true?"", where the first "and" is in the lead-in.
 function joinedAsk(hint: string): RegExpExecArray | null {
-  const m = JOINED.exec(hint);
-  if (!m) return null;
-  const before = hint.slice(0, m.index);
-  const clause = before.slice((before.match(CLAUSE_START)?.[0] ?? "").length).trim();
-  // The ask may follow a lead-in set off by a comma ("In verse nine, was the nation ...").
-  return clause.split(/,\s*/).some((part) => ASKS.test(part)) ? m : null;
+  const all = new RegExp(JOINED.source, "gi");
+  for (let m = all.exec(hint); m; m = all.exec(hint)) {
+    const before = hint.slice(0, m.index);
+    const clause = before.slice((before.match(CLAUSE_START)?.[0] ?? "").length).trim();
+    // The ask may follow a lead-in set off by a comma ("In verse nine, was the nation ...").
+    if (clause.split(/,\s*/).some((part) => ASKS.test(part))) return m;
+    all.lastIndex = m.index + 1;
+  }
+  return null;
 }
 const START = "Time out. Coach here.";
 const END = /\bBack to\b/;
