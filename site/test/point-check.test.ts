@@ -102,6 +102,25 @@ describe("the coach settles the point before he speaks, and coaches by the check
     expect(JSON.stringify(sent[1].messages.at(-1))).toContain(JSON.stringify(CHECKED.no).slice(1, -1));
   });
 
+  // Release run 51044175882: the coach gave the check a line of the trainee's as the member's point.
+  it("does not ask the check about a line of theirs, and tells the coach to give his point", async () => {
+    const theirs = "Paul's letters came before the Gospels were set down.";
+    expect(theirs.split(/\s+/).length).toBeGreaterThanOrEqual(6);
+    const sent = bridgeAnswering([[check(theirs)], [{ type: "text", text: "Coach here." }, end]]);
+    let calls = 0;
+    const models = makeBridgeModels("http://bridge.test", "s1", "islam", () => {}, "practice", async () => (calls++, true));
+    await models.coach(history);
+    expect(calls).toBe(0);
+    expect(JSON.stringify(sent[1].messages.at(-1))).toContain(JSON.stringify(CHECKED.theirs).slice(1, -1));
+  });
+
+  it("sends the bridge their lines and the reply for a line of theirs", async () => {
+    const sent = bridgeAnswering([[{ type: "text", text: "Coach here." }]]) as unknown as { replies: Record<string, string>; checkLines: string[] }[];
+    await makeBridgeModels("http://bridge.test", "s1", "islam", () => {}, "practice").coach(history);
+    expect(sent[0].replies.check_point_theirs).toBe(CHECKED.theirs);
+    expect(sent[0].checkLines).toEqual(conversationLines(history));
+  });
+
   it("does not ask again when the run already reached its end (the local bridge answered the check within it)", async () => {
     const sent = bridgeAnswering([[check("A point."), { type: "text", text: "Coach here." }, end]]);
     let calls = 0;

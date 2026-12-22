@@ -6,6 +6,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { askClaudeCode, checkPoint } from "./point-check.mjs";
+import { pointIsTheirs } from "../src/point-owner.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.COACH_BRIDGE_PORT || 8788);
@@ -94,7 +95,7 @@ function runCoach(body, write) {
     spoken.set(run, false);
     endVerdicts.set(run, []);
     endings.set(run, { checked: false, coached: false, refused: false });
-    checks.set(run, { request: body.check ?? null, replies: body.replies });
+    checks.set(run, { request: body.check ?? null, replies: body.replies, lines: body.checkLines ?? [] });
     const { words, resume } = promptFor(body.session, body.messages);
     trace(run, "start", { session: String(body.session).slice(0, 8), messages: body.messages.length, resumed: Boolean(resume),
       last: clip(contentText(body.messages[body.messages.length - 1].content)) });
@@ -231,10 +232,13 @@ createServer(async (req, res) => {
     const found = checks.get(url.searchParams.get("run"));
     let point = "";
     try { point = String(JSON.parse(raw).point ?? ""); } catch {}
-    const answer = await checkPoint(found?.request, point, { ask: (b) => askClaudeCode(b, CLAUDE) });
     const replies = found?.replies ?? {};
-    const text = answer === true ? replies.check_point_yes : answer === false ? replies.check_point_no : replies.check_point;
-    trace(url.searchParams.get("run") ?? "", "check", { answer: answer === true ? "yes" : answer === false ? "no" : "none" });
+    // A line of theirs given as his point is not asked about (src/point-owner.mjs, release run 51044175882).
+    const theirs = Boolean(replies.check_point_theirs) && pointIsTheirs(point, found?.lines ?? []);
+    const answer = theirs ? null : await checkPoint(found?.request, point, { ask: (b) => askClaudeCode(b, CLAUDE) });
+    const text = theirs ? replies.check_point_theirs
+      : answer === true ? replies.check_point_yes : answer === false ? replies.check_point_no : replies.check_point;
+    trace(url.searchParams.get("run") ?? "", "check", { answer: theirs ? "theirs" : answer === true ? "yes" : answer === false ? "no" : "none" });
     res.writeHead(200, { "content-type": "application/json" });
     return res.end(JSON.stringify({ text: text ?? "The check could not be made." }));
   }

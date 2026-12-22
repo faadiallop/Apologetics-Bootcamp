@@ -6,11 +6,25 @@
 
 const ASK = "(?:who|whom|whose|what|when|where|why|how|which|did|does|do|is|are|was|were|can|could|would|will|should|has|have|had)";
 const JOINED = new RegExp(`,?\\s+and\\s+${ASK}\\b[^?]*\\?`, "i");
+// The clause an "and" follows: from the last opening quote, or the last sentence break, before it. Only when that
+// clause is itself an ask is the "and" joining a second ask (release run 51044175882: "I agree his body was real,
+// and what ...?" was cut to "I agree his body was real?").
+const CLAUSE_START = /.*(?:^|(?:^|\s)['"\u2018\u201C]|[.!?;:]\s)/s;
+const ASKS = new RegExp(`^(?:(?:so|but|then|now|well|okay|ok),?\\s+)?${ASK}\\b`, "i");
+
+function joinedAsk(hint: string): RegExpExecArray | null {
+  const m = JOINED.exec(hint);
+  if (!m) return null;
+  const before = hint.slice(0, m.index);
+  const clause = before.slice((before.match(CLAUSE_START)?.[0] ?? "").length).trim();
+  return ASKS.test(clause) ? m : null;
+}
 const START = "Time out. Coach here.";
 const END = /\bBack to\b/;
 
 function oneAsk(hint: string): string {
-  let h = hint.replace(JOINED, "?");
+  const joined = joinedAsk(hint);
+  let h = joined ? hint.slice(0, joined.index) + "?" + hint.slice(joined.index + joined[0].length) : hint;
   const first = h.indexOf("?");
   if (first >= 0) {
     const rest = h.slice(first + 1);
