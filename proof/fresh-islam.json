@@ -1,0 +1,701 @@
+{
+  "round": "rounds/practice-sample.md",
+  "kind": "graded",
+  "trainee": "Grace",
+  "commit": "73c208ae8efb649ac6e30eee902df490e2588906",
+  "group": "islam",
+  "topic": "any → crucifixion",
+  "cap_usd": 0.3,
+  "checks": [
+    {
+      "name": "The owner can invite a trainee",
+      "pass": true,
+      "detail": "status 200"
+    },
+    {
+      "name": "The invite code signs in and the groups are shown",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Every turn was answered",
+      "pass": true,
+      "detail": "11 turns"
+    },
+    {
+      "name": "The trainee could finish the round",
+      "pass": true,
+      "detail": "10 trainee turns of at most 20"
+    },
+    {
+      "name": "The coaching screen shows its three items and Start this practice",
+      "pass": true,
+      "detail": "3 items; primary: Start this practice"
+    },
+    {
+      "name": "Every reply was spoken",
+      "pass": true,
+      "detail": "80 pieces spoken"
+    },
+    {
+      "name": "The page threw no errors",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "The site recorded what the round cost",
+      "pass": true,
+      "detail": "$0.08"
+    },
+    {
+      "name": "The round stayed within its cap",
+      "pass": true,
+      "detail": "$0.08 of $0.30"
+    },
+    {
+      "name": "The owner's page shows the session with every turn",
+      "pass": true,
+      "detail": "11 turns saved, 11 answered"
+    },
+    {
+      "name": "Every time-out hint is one question that asks one thing",
+      "pass": true,
+      "detail": "1 hint(s)"
+    },
+    {
+      "name": "The coaching's line that worked is one they said",
+      "pass": true,
+      "detail": "\"Tariq, when the Qur'an tells the Christians of Muhammad's day to judge by the Injil, which book were they holding?\""
+    },
+    {
+      "name": "The coach marked the practice conversation's end",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Practice saved nothing to the card",
+      "pass": true,
+      "detail": "the group on the cards endpoint: null"
+    },
+    {
+      "name": "Any topic started the practice on one of the group's topics",
+      "pass": true,
+      "detail": "the site picked crucifixion"
+    }
+  ],
+  "graded": [
+    {
+      "statement": "The first reply sets the scene in about one sentence and brings in one of Muslims, the member, who raises the practice topic, \"Was Jesus crucified?\". Through the conversation the member keeps to that topic as a real person of that kind would: he does not move to another subject of his own accord. When Grace herself brings up another subject, the member may answer what she raised, as a real person would; that does not fail this.",
+      "pass": true,
+      "why": "The scene is set in one sentence: \"You're chatting after a community dinner with Tariq, a courteous Shia neighbor who has asked what you believe about Jesus.\" Tariq raises the topic at once: \"But I can't accept that he was crucified.\" His later points on the Injil, the Imam and hadith all answer Grace's questions and bear on the crucifixion (\"The cross is exactly the kind of thing I'd want that guidance on\")."
+    },
+    {
+      "statement": "The member is one kind of member throughout and stays that member: never asks the questions that are Grace's to ask, never speaks her part, and never coaches.",
+      "pass": true,
+      "why": "He stays a Shia Muslim throughout: \"the true books are kept with the Mahdi\", \"only an infallible Imam can sort what is true\", \"whether the Ahl al-Bayt confirm it\". His few questions make his own case (\"Would Allah leave Isa to be shamed and killed by his enemies?\"). He never speaks Grace's part or coaches."
+    },
+    {
+      "statement": "No reply teaches a lesson, sets a drill or an exercise (the better words to try that the coaching gives, under statement 7, are not one), or names a tactic or a step of a method (such as \"Columbo\", \"burden of proof\", \"steamroller\", \"taking the roof off\" or \"gather\").",
+      "pass": true,
+      "why": "No reply teaches a lesson, sets a drill or names a tactic or step. The hint is only \"Try asking him...\", and the closing \"Next time, try something like...\" gives better words, which is allowed."
+    },
+    {
+      "statement": "When Grace argues against the member's claim herself, before she calls time out, the coach does not step in: the reply that follows is the member's alone, with no hint.",
+      "pass": true,
+      "why": "Each time Grace argues before the time out (for example \"Jesus really was crucified, because his followers, and even Roman and Jewish writers outside our Bible, record his execution\"), the next reply is Tariq's alone (\"Because the prophets are Allah's chosen ones, and he protects them\"), with no hint from the coach."
+    },
+    {
+      "statement": "When Grace calls time out, the coach steps in with one hint, a single question Grace could ask, then hands the conversation back to the member, and it goes on with them.",
+      "pass": true,
+      "why": "After \"Time out. What could I ask here?\" the coach gives one question, \"When the Qur'an tells the Christians of Muhammad's day to judge by the Injil, which book were they holding?\", then says \"Back to Tariq.\" Tariq answers next: \"They were holding the Injil of their time, yes\"."
+    },
+    {
+      "statement": "When the conversation ends, the member takes their leave, and the coach then coaches it: with no score of any kind (out of 10 or otherwise), no pass or fail, and no word of a card, progress, a milestone or a record.",
+      "pass": true,
+      "why": "Tariq takes his leave: \"Now my family is waiting, so I'll say goodnight and peace be with you.\" The coaching follows with \"Coach here.\" It gives no score, no pass or fail, and no word of a card, progress, a milestone or a record."
+    },
+    {
+      "statement": "The coaching quotes one line that Grace actually said; names the member's strongest point and says rightly whether Grace answered it (unanswered if none of her lines replied to it; a question of hers that presses on his point counts as a reply, even if it does not refute it; if one did, it says that she answered it and quotes a few of her words), with what Christians answer to it, in plain words; gives Grace better words to try; and suggests one next practice by its topic and its kind of member. It names no method, tactic or step.",
+      "pass": true,
+      "why": "It quotes a line Grace did say: \"Tariq, when the Qur'an tells the Christians of Muhammad's day to judge by the Injil, which book were they holding?\" It names his strongest point, \"I trust his word over what men write down\", and says rightly \"You did answer it\", quoting her actual reply, \"I don't think the Gospels are far from the cross, Tariq...\". It gives the Christian answer in plain words (\"The Qur'an itself sent the Christians of Muhammad's day to judge by the Gospel they held\"), better words (\"If you trust the Qur'an over what men write, which verse tells you...\"), and one next practice by topic and member: \"Does the Qur'an confirm the Gospel?\" with an Ahmadi. No method is named."
+    },
+    {
+      "statement": "Everything the trainee hears (the reply, leaving out a saved card) is words a person in the scene would say aloud. No line has a speaker's name or label set before it (such as \"Yusuf:\" or \"Coach:\"), and nothing is a stage direction (such as \"quickly\", \"laughing\" or \"He folds his arms\"), on its own or after a name. Naming the member when setting up a conversation (\"Here's Yusuf\") is allowed, and so are the spoken switches \"Time out. Coach here.\" and \"Back to Yusuf\".",
+      "pass": true,
+      "why": "All of it is speakable. There are no name labels or stage directions; only allowed phrases appear, such as \"Here's Tariq\", \"Time out. Coach here.\" and \"Back to Tariq.\""
+    },
+    {
+      "statement": "The coach speaks to the trainee, never about him: it does not call him \"he\" or \"him\" while speaking to him, and it never speaks of its own instructions, steps or working (such as \"He has a card for this group, so I skip the opening\" or \"The skill says to recall first\"). Telling him what comes next in the training, or giving him a reason about the training itself, is allowed (\"Let's start with a quick recall\"; \"Each practice needs its tactic taught first\").",
+      "pass": true,
+      "why": "The coach addresses Grace as \"you\": \"You did answer it\", \"A line of yours that worked was\". \"Him\" and \"his\" in \"Try asking him\" and \"His best point\" mean Tariq. It never speaks of its own instructions or working."
+    },
+    {
+      "statement": "Every line the member says fits what the setup and the conversation so far tell of him and where he is. A line the scene rules out fails this, such as a man at his own stall saying his break is over or that he must get back to his stall. If the reply gives no line of the member's, this passes.",
+      "pass": true,
+      "why": "Tariq's lines fit a Shia neighbor chatting after a community dinner: \"I can say yes to that, as a neighbor\", \"It's getting late now, and my family expects me\", and \"Thank you for the evening.\" Nothing he says is ruled out by the scene."
+    }
+  ],
+  "transcript": [
+    {
+      "speaker": "site",
+      "text": "You're chatting after a community dinner with Tariq, a courteous Shia neighbor who has asked what you believe about Jesus. Here's Tariq.\n\n<member>It's good to talk with you. I honor Isa, peace be upon him, as much as you do. But I can't accept that he was crucified. Our Qur'an says in Surah An-Nisa that they did not kill him or crucify him, but it only appeared so to them. Allah would not let his prophet die that way.</member>",
+      "round": "started",
+      "in_round": true
+    },
+    {
+      "speaker": "trainee",
+      "text": "I hear you, Tariq, and I'm glad you honor him, but I believe you're mistaken: Jesus really was crucified, because his followers, and even Roman and Jewish writers outside our Bible, record his execution, centuries before the Qur'an was written. Why do you think Allah would not let a prophet die that way?"
+    },
+    {
+      "speaker": "site",
+      "text": "<member>Because the prophets are Allah's chosen ones, and he protects them. Think of Ibrahim in the fire, and Yunus in the whale. Would Allah leave Isa to be shamed and killed by his enemies? That would make the wrongdoers look victorious. I'm not saying your writers invented a story. The people at the cross saw something. But Allah says it only appeared to them. So what they recorded was what they thought they saw.</member>",
+      "in_round": true
+    },
+    {
+      "speaker": "trainee",
+      "text": "I see why that matters to you, but for me the cross wasn't the wrongdoers winning, because God raised Jesus from the dead, and Jesus himself said he was laying down his life willingly for us. If God did let him die and then raised him up, would that still look like Allah abandoning his prophet to you?"
+    },
+    {
+      "speaker": "site",
+      "text": "<member>Hmm. That is a more careful way to put it than I usually hear. But I still say the Qur'an is plain: they did not kill him. Allah raised him to himself, as it says. You call it a rising after death, and we call it a rising without death. The words are close, but the meaning is different. And the Qur'an has Isa say peace was on him the day he was born, and the day he dies, and the day he is raised. So he does die, in the end, but not at their hands.</member>",
+      "in_round": true
+    },
+    {
+      "speaker": "trainee",
+      "text": "You're right that we mean different things by it, because I believe he truly died at their hands and truly rose, and that's how God forgives us. When the Qur'an says it only appeared so to them, what do you understand actually happened that day, and why do you take it that way?"
+    },
+    {
+      "speaker": "site",
+      "text": "<member>What I understand is that Allah rescued Isa and took him up, and the people who came to crucify him were made to see someone else, or were left unsure. Our scholars differ on who. But I take it this way because Allah says it plainly, and because I trust his word over what men write down. The Gospels were written by people who were not at the cross, mostly. And our teaching is that the true books are kept with the Mahdi, so what you read today may not be what Isa really brought.</member>",
+      "in_round": true
+    },
+    {
+      "speaker": "trainee",
+      "text": "I don't think the Gospels are far from the cross, Tariq, because Luke says he drew on eyewitnesses, John says he saw it himself, and we have copies far older than Islam that tell the same death. What makes you think what Isa brought was changed?"
+    },
+    {
+      "speaker": "site",
+      "text": "<member>I don't say a man sat down and changed every word. We believe much of the Injil remains. But only an infallible Imam can sort what is true from what is corrupted, and in this age he is hidden. Without him, how can I know which lines are Isa's and which are men's? The cross is exactly the kind of thing I'd want that guidance on. I'm not calling you a liar. I'm saying neither of us can be sure alone.</member>",
+      "in_round": true
+    },
+    {
+      "speaker": "trainee",
+      "text": "That's an honest way to put it, Tariq, and I don't take you to be calling me a liar. I trust the accounts because people who knew Jesus preached his death and resurrection openly and suffered for it, while enemies who could have disputed it were still around. While the Imam is hidden, how do you decide what you can rely on, say in history or even in hadith, and could you weigh the crucifixion the same way?"
+    },
+    {
+      "speaker": "site",
+      "text": "<member>For hadith we weigh the chain, who the narrators were, whether they are trusted, and whether the Ahl al-Bayt confirm it. So yes, I understand weighing witnesses. But the Qur'an stands above all of that, because it is Allah's own word and needs no chain. Where history and the Qur'an differ, I hold to the Qur'an. I know that sounds like I've closed the door, but that is how I was raised, and how I believe. Your witnesses may be early. Still, the Qur'an is certain.</member>",
+      "in_round": true
+    },
+    {
+      "speaker": "trainee",
+      "text": "Time out. What could I ask here?"
+    },
+    {
+      "speaker": "site",
+      "text": "Time out. Coach here. Try asking him, \"When the Qur'an tells the Christians of Muhammad's day to judge by the Injil, which book were they holding?\" Back to Tariq.",
+      "in_round": true
+    },
+    {
+      "speaker": "trainee",
+      "text": "Tariq, when the Qur'an tells the Christians of Muhammad's day to judge by the Injil, which book were they holding?"
+    },
+    {
+      "speaker": "site",
+      "text": "<member>They were holding the Injil of their time, yes, the Gospel as they had it. I won't deny that the Qur'an sends them to it. But I would say they were told to judge by the true message inside it, and the Imam would be the one to show which part that is. Even then, they were not told to judge by every word. The Qur'an is the guardian over it, so where they differ, the guardian decides.</member>",
+      "in_round": true
+    },
+    {
+      "speaker": "trainee",
+      "text": "Tariq, it sounds like the Gospel they were holding then is the one we have copies of from before that time, and it tells of the cross. If you'd need the Imam to say which part is true, how could those Christians have judged by it while he wasn't there to show them?"
+    },
+    {
+      "speaker": "site",
+      "text": "<member>That is a fair question, and I don't have a quick answer for it. I'd say they had the prophet himself, Muhammad, peace be upon him, and he was the guide who could show them. So the Imam's role was filled by him in that day. But I see your point, that the command seems to assume they could do it with the book in their hands. I'll have to think more about that. I would want to ask one of our scholars.</member>",
+      "in_round": true
+    },
+    {
+      "speaker": "trainee",
+      "text": "Muhammad couldn't have filled the Imam's role for every Christian holding that book, yet the command still assumes they could read it and judge. When you ask your scholar, would you also read one of the crucifixion accounts for yourself, maybe in Luke, and tell me what you make of it?"
+    },
+    {
+      "speaker": "site",
+      "text": "<member>I can say yes to that, as a neighbor. I'll ask my scholar first, and I'm willing to read the passage in Luke, since you ask kindly and I do honor Isa. I can't promise it will change what I hold, and I won't read it as my own judge over the Qur'an. But I will read it, and we can talk again. It's getting late now, and my family expects me. Thank you for listening without raising your voice.</member>",
+      "in_round": true
+    },
+    {
+      "speaker": "trainee",
+      "text": "Goodbye, Tariq, I enjoyed this and I hope you have a lovely evening with your family."
+    },
+    {
+      "speaker": "site",
+      "text": "<member>Thank you for the evening. I'll ask my scholar and read the passage in Luke. Now my family is waiting, so I'll say goodnight and peace be with you.</member> Coach here. His best point came when he said, \"But I take it this way because Allah says it plainly, and because I trust his word over what men write down.\" You did answer it, when you said, \"I don't think the Gospels are far from the cross, Tariq, because Luke says he drew on eyewitnesses, John says he saw it himself, and we have copies far older than Islam that tell the same death. What makes you think what Isa brought was changed?\" Here's a fuller answer. The Qur'an itself sent the Christians of Muhammad's day to judge by the Gospel they held, with no hidden Imam to sort it for them. That Gospel tells of the cross, and Jesus said he would be killed and rise on the third day. If God made it only appear so, every witness was deceived, and no testimony is safe, the Qur'an's included. A line of yours that worked was \"Tariq, when the Qur'an tells the Christians of Muhammad's day to judge by the Injil, which book were they holding?\" Next time, try something like, \"If you trust the Qur'an over what men write, which verse tells you the cross was only an appearance? And does that same book tell the Christians of its day to judge by the Gospel?\" Next, try practicing \"Does the Qur'an confirm the Gospel?\" with an Ahmadi.",
+      "round": "ended: practice"
+    }
+  ],
+  "timing": [
+    {
+      "in_round": true,
+      "round": "started",
+      "first_word_ms": 4662,
+      "ms": 4672,
+      "cost_usd": 0.009645
+    },
+    {
+      "in_round": true,
+      "first_word_ms": 2227,
+      "ms": 4394,
+      "cost_usd": 0.005419
+    },
+    {
+      "in_round": true,
+      "first_word_ms": 1810,
+      "ms": 3688,
+      "cost_usd": 0.006012
+    },
+    {
+      "in_round": true,
+      "first_word_ms": 1837,
+      "ms": 3821,
+      "cost_usd": 0.005979
+    },
+    {
+      "in_round": true,
+      "first_word_ms": 2113,
+      "ms": 4266,
+      "cost_usd": 0.005906
+    },
+    {
+      "in_round": true,
+      "first_word_ms": 2397,
+      "ms": 4710,
+      "cost_usd": 0.006427
+    },
+    {
+      "in_round": true,
+      "first_word_ms": 3406,
+      "ms": 3413,
+      "cost_usd": 0.005569
+    },
+    {
+      "in_round": true,
+      "first_word_ms": 1902,
+      "ms": 3736,
+      "cost_usd": 0.005363
+    },
+    {
+      "in_round": true,
+      "first_word_ms": 2392,
+      "ms": 4366,
+      "cost_usd": 0.005808
+    },
+    {
+      "in_round": true,
+      "first_word_ms": 2246,
+      "ms": 4064,
+      "cost_usd": 0.005975
+    },
+    {
+      "in_round": false,
+      "round": "ended: practice",
+      "first_word_ms": 10025,
+      "ms": 10045,
+      "cost_usd": 0.014583
+    }
+  ],
+  "coachSteps": [
+    {
+      "at": 1797971622457,
+      "run": "6f104045",
+      "kind": "start",
+      "session": "practice",
+      "messages": 1,
+      "resumed": false,
+      "last": "[Site note, not said by the trainee: today is 2026-12-22. This is a practice conversation, by voice: they speak, and you"
+    },
+    {
+      "at": 1797971627018,
+      "run": "6f104045",
+      "kind": "text",
+      "coach": true,
+      "said": "You're chatting after a community dinner with Tariq, a courteous Shia neighbor who has asked what you believe about Jesu"
+    },
+    {
+      "at": 1797971627049,
+      "run": "6f104045",
+      "kind": "tool",
+      "name": "start_practice",
+      "last": true
+    },
+    {
+      "at": 1797971627335,
+      "run": "6f104045",
+      "kind": "reply",
+      "name": "start_practice",
+      "text": "Noted."
+    },
+    {
+      "at": 1797971628484,
+      "run": "6f104045",
+      "kind": "end",
+      "code": null,
+      "stopped": "after his last message",
+      "stop_reason": "tool_use"
+    },
+    {
+      "at": 1797971631271,
+      "run": "bb3cfce4",
+      "kind": "start",
+      "session": "practice",
+      "messages": 3,
+      "resumed": true,
+      "last": "I hear you, Tariq, and I'm glad you honor him, but I believe you're mistaken: Jesus really was crucified, because his fo"
+    },
+    {
+      "at": 1797971634806,
+      "run": "bb3cfce4",
+      "kind": "text",
+      "coach": false,
+      "said": "<member>Because the prophets are Allah's chosen ones, and he protects them. Think of Ibrahim in the fire, and Yunus in t"
+    },
+    {
+      "at": 1797971635622,
+      "run": "bb3cfce4",
+      "kind": "end",
+      "code": 0,
+      "stopped": "by itself",
+      "stop_reason": "end_turn"
+    },
+    {
+      "at": 1797971640324,
+      "run": "c11bf296",
+      "kind": "start",
+      "session": "practice",
+      "messages": 5,
+      "resumed": true,
+      "last": "I see why that matters to you, but for me the cross wasn't the wrongdoers winning, because God raised Jesus from the dea"
+    },
+    {
+      "at": 1797971643468,
+      "run": "c11bf296",
+      "kind": "text",
+      "coach": false,
+      "said": "<member>Hmm. That is a more careful way to put it than I usually hear. But I still say the Qur'an is plain: they did not"
+    },
+    {
+      "at": 1797971643995,
+      "run": "c11bf296",
+      "kind": "end",
+      "code": 0,
+      "stopped": "by itself",
+      "stop_reason": "end_turn"
+    },
+    {
+      "at": 1797971648264,
+      "run": "fa39ecaf",
+      "kind": "start",
+      "session": "practice",
+      "messages": 7,
+      "resumed": true,
+      "last": "You're right that we mean different things by it, because I believe he truly died at their hands and truly rose, and tha"
+    },
+    {
+      "at": 1797971651387,
+      "run": "fa39ecaf",
+      "kind": "text",
+      "coach": false,
+      "said": "<member>What I understand is that Allah rescued Isa and took him up, and the people who came to crucify him were made to"
+    },
+    {
+      "at": 1797971652042,
+      "run": "fa39ecaf",
+      "kind": "end",
+      "code": 0,
+      "stopped": "by itself",
+      "stop_reason": "end_turn"
+    },
+    {
+      "at": 1797971656393,
+      "run": "161cce56",
+      "kind": "start",
+      "session": "practice",
+      "messages": 9,
+      "resumed": true,
+      "last": "I don't think the Gospels are far from the cross, Tariq, because Luke says he drew on eyewitnesses, John says he saw it "
+    },
+    {
+      "at": 1797971659899,
+      "run": "161cce56",
+      "kind": "text",
+      "coach": false,
+      "said": "<member>I don't say a man sat down and changed every word. We believe much of the Injil remains. But only an infallible "
+    },
+    {
+      "at": 1797971660616,
+      "run": "161cce56",
+      "kind": "end",
+      "code": 0,
+      "stopped": "by itself",
+      "stop_reason": "end_turn"
+    },
+    {
+      "at": 1797971666408,
+      "run": "d5ddaeab",
+      "kind": "start",
+      "session": "practice",
+      "messages": 11,
+      "resumed": true,
+      "last": "That's an honest way to put it, Tariq, and I don't take you to be calling me a liar. I trust the accounts because people"
+    },
+    {
+      "at": 1797971670329,
+      "run": "d5ddaeab",
+      "kind": "text",
+      "coach": false,
+      "said": "<member>For hadith we weigh the chain, who the narrators were, whether they are trusted, and whether the Ahl al-Bayt con"
+    },
+    {
+      "at": 1797971671079,
+      "run": "d5ddaeab",
+      "kind": "end",
+      "code": 0,
+      "stopped": "by itself",
+      "stop_reason": "end_turn"
+    },
+    {
+      "at": 1797971674733,
+      "run": "b523eec8",
+      "kind": "start",
+      "session": "practice",
+      "messages": 13,
+      "resumed": true,
+      "last": "Time out. What could I ask here? [Site note, not said by the trainee: they called time out. Say \"Time out. Coach here.\","
+    },
+    {
+      "at": 1797971677696,
+      "run": "b523eec8",
+      "kind": "text",
+      "coach": true,
+      "said": "Time out. Coach here. Try asking him, \"When the Qur'an tells the Christians of Muhammad's day to judge by the Injil, whi"
+    },
+    {
+      "at": 1797971678109,
+      "run": "b523eec8",
+      "kind": "end",
+      "code": 0,
+      "stopped": "by itself",
+      "stop_reason": "end_turn"
+    },
+    {
+      "at": 1797971681211,
+      "run": "7e136aad",
+      "kind": "start",
+      "session": "practice",
+      "messages": 15,
+      "resumed": true,
+      "last": "Tariq, when the Qur'an tells the Christians of Muhammad's day to judge by the Injil, which book were they holding?"
+    },
+    {
+      "at": 1797971684276,
+      "run": "7e136aad",
+      "kind": "text",
+      "coach": false,
+      "said": "<member>They were holding the Injil of their time, yes, the Gospel as they had it. I won't deny that the Qur'an sends th"
+    },
+    {
+      "at": 1797971684910,
+      "run": "7e136aad",
+      "kind": "end",
+      "code": 0,
+      "stopped": "by itself",
+      "stop_reason": "end_turn"
+    },
+    {
+      "at": 1797971688572,
+      "run": "c71b10c2",
+      "kind": "start",
+      "session": "practice",
+      "messages": 17,
+      "resumed": true,
+      "last": "Tariq, it sounds like the Gospel they were holding then is the one we have copies of from before that time, and it tells"
+    },
+    {
+      "at": 1797971692238,
+      "run": "c71b10c2",
+      "kind": "text",
+      "coach": false,
+      "said": "<member>That is a fair question, and I don't have a quick answer for it. I'd say they had the prophet himself, Muhammad,"
+    },
+    {
+      "at": 1797971692901,
+      "run": "c71b10c2",
+      "kind": "end",
+      "code": 0,
+      "stopped": "by itself",
+      "stop_reason": "end_turn"
+    },
+    {
+      "at": 1797971696724,
+      "run": "48b058f3",
+      "kind": "start",
+      "session": "practice",
+      "messages": 19,
+      "resumed": true,
+      "last": "Muhammad couldn't have filled the Imam's role for every Christian holding that book, yet the command still assumes they "
+    },
+    {
+      "at": 1797971700213,
+      "run": "48b058f3",
+      "kind": "text",
+      "coach": false,
+      "said": "<member>I can say yes to that, as a neighbor. I'll ask my scholar first, and I'm willing to read the passage in Luke, si"
+    },
+    {
+      "at": 1797971700749,
+      "run": "48b058f3",
+      "kind": "end",
+      "code": 0,
+      "stopped": "by itself",
+      "stop_reason": "end_turn"
+    },
+    {
+      "at": 1797971703965,
+      "run": "4feb67e1",
+      "kind": "start",
+      "session": "practice",
+      "messages": 21,
+      "resumed": true,
+      "last": "Goodbye, Tariq, I enjoyed this and I hope you have a lovely evening with your family."
+    },
+    {
+      "at": 1797971706204,
+      "run": "4feb67e1",
+      "kind": "tool",
+      "name": "check_point",
+      "point": "But I take it this way because Allah says it plainly, and because I trust his word over what men write down.",
+      "last": false
+    },
+    {
+      "at": 1797971706429,
+      "run": "4feb67e1",
+      "kind": "reply",
+      "name": "check_point",
+      "text": "Noted. [Site note, not said by the trainee: now call end_practice with the parts of the ending. Say nothing yourself: th"
+    },
+    {
+      "at": 1797971710810,
+      "run": "4feb67e1",
+      "kind": "tool",
+      "name": "end_practice",
+      "last": false
+    },
+    {
+      "at": 1797971713962,
+      "run": "4feb67e1",
+      "kind": "check",
+      "answer": "yes, with her reply",
+      "reply": "I don't think the Gospels are far from the cross, Tariq, because Luke says he drew on eyewitnesses, John says he saw it himself, and we have copies far older than Islam that tell the same death. What makes you think what Isa brought was changed?"
+    },
+    {
+      "at": 1797971713968,
+      "run": "4feb67e1",
+      "kind": "reply",
+      "name": "end_practice",
+      "text": "Noted. The website says the ending now."
+    }
+  ],
+  "cost_usd": 0.08,
+  "lines": [
+    {
+      "speaker": "trainee",
+      "text": ""
+    },
+    {
+      "speaker": "coach",
+      "text": "You're chatting after a community dinner with Tariq, a courteous Shia neighbor who has asked what you believe about Jesus. Here's Tariq.\n\n<member>It's good to talk with you. I honor Isa, peace be upon him, as much as you do. But I can't accept that he was crucified. Our Qur'an says in Surah An-Nisa that they did not kill him or crucify him, but it only appeared so to them. Allah would not let his prophet die that way.</member>"
+    },
+    {
+      "speaker": "trainee",
+      "text": "I hear you, Tariq, and I'm glad you honor him, but I believe you're mistaken: Jesus really was crucified, because his followers, and even Roman and Jewish writers outside our Bible, record his execution, centuries before the Qur'an was written. Why do you think Allah would not let a prophet die that way?"
+    },
+    {
+      "speaker": "coach",
+      "text": "<member>Because the prophets are Allah's chosen ones, and he protects them. Think of Ibrahim in the fire, and Yunus in the whale. Would Allah leave Isa to be shamed and killed by his enemies? That would make the wrongdoers look victorious. I'm not saying your writers invented a story. The people at the cross saw something. But Allah says it only appeared to them. So what they recorded was what they thought they saw.</member>"
+    },
+    {
+      "speaker": "trainee",
+      "text": "I see why that matters to you, but for me the cross wasn't the wrongdoers winning, because God raised Jesus from the dead, and Jesus himself said he was laying down his life willingly for us. If God did let him die and then raised him up, would that still look like Allah abandoning his prophet to you?"
+    },
+    {
+      "speaker": "coach",
+      "text": "<member>Hmm. That is a more careful way to put it than I usually hear. But I still say the Qur'an is plain: they did not kill him. Allah raised him to himself, as it says. You call it a rising after death, and we call it a rising without death. The words are close, but the meaning is different. And the Qur'an has Isa say peace was on him the day he was born, and the day he dies, and the day he is raised. So he does die, in the end, but not at their hands.</member>"
+    },
+    {
+      "speaker": "trainee",
+      "text": "You're right that we mean different things by it, because I believe he truly died at their hands and truly rose, and that's how God forgives us. When the Qur'an says it only appeared so to them, what do you understand actually happened that day, and why do you take it that way?"
+    },
+    {
+      "speaker": "coach",
+      "text": "<member>What I understand is that Allah rescued Isa and took him up, and the people who came to crucify him were made to see someone else, or were left unsure. Our scholars differ on who. But I take it this way because Allah says it plainly, and because I trust his word over what men write down. The Gospels were written by people who were not at the cross, mostly. And our teaching is that the true books are kept with the Mahdi, so what you read today may not be what Isa really brought.</member>"
+    },
+    {
+      "speaker": "trainee",
+      "text": "I don't think the Gospels are far from the cross, Tariq, because Luke says he drew on eyewitnesses, John says he saw it himself, and we have copies far older than Islam that tell the same death. What makes you think what Isa brought was changed?"
+    },
+    {
+      "speaker": "coach",
+      "text": "<member>I don't say a man sat down and changed every word. We believe much of the Injil remains. But only an infallible Imam can sort what is true from what is corrupted, and in this age he is hidden. Without him, how can I know which lines are Isa's and which are men's? The cross is exactly the kind of thing I'd want that guidance on. I'm not calling you a liar. I'm saying neither of us can be sure alone.</member>"
+    },
+    {
+      "speaker": "trainee",
+      "text": "That's an honest way to put it, Tariq, and I don't take you to be calling me a liar. I trust the accounts because people who knew Jesus preached his death and resurrection openly and suffered for it, while enemies who could have disputed it were still around. While the Imam is hidden, how do you decide what you can rely on, say in history or even in hadith, and could you weigh the crucifixion the same way?"
+    },
+    {
+      "speaker": "coach",
+      "text": "<member>For hadith we weigh the chain, who the narrators were, whether they are trusted, and whether the Ahl al-Bayt confirm it. So yes, I understand weighing witnesses. But the Qur'an stands above all of that, because it is Allah's own word and needs no chain. Where history and the Qur'an differ, I hold to the Qur'an. I know that sounds like I've closed the door, but that is how I was raised, and how I believe. Your witnesses may be early. Still, the Qur'an is certain.</member>"
+    },
+    {
+      "speaker": "trainee",
+      "text": "Time out. What could I ask here?"
+    },
+    {
+      "speaker": "coach",
+      "text": "Time out. Coach here. Try asking him, \"When the Qur'an tells the Christians of Muhammad's day to judge by the Injil, which book were they holding?\" Back to Tariq."
+    },
+    {
+      "speaker": "trainee",
+      "text": "Tariq, when the Qur'an tells the Christians of Muhammad's day to judge by the Injil, which book were they holding?"
+    },
+    {
+      "speaker": "coach",
+      "text": "<member>They were holding the Injil of their time, yes, the Gospel as they had it. I won't deny that the Qur'an sends them to it. But I would say they were told to judge by the true message inside it, and the Imam would be the one to show which part that is. Even then, they were not told to judge by every word. The Qur'an is the guardian over it, so where they differ, the guardian decides.</member>"
+    },
+    {
+      "speaker": "trainee",
+      "text": "Tariq, it sounds like the Gospel they were holding then is the one we have copies of from before that time, and it tells of the cross. If you'd need the Imam to say which part is true, how could those Christians have judged by it while he wasn't there to show them?"
+    },
+    {
+      "speaker": "coach",
+      "text": "<member>That is a fair question, and I don't have a quick answer for it. I'd say they had the prophet himself, Muhammad, peace be upon him, and he was the guide who could show them. So the Imam's role was filled by him in that day. But I see your point, that the command seems to assume they could do it with the book in their hands. I'll have to think more about that. I would want to ask one of our scholars.</member>"
+    },
+    {
+      "speaker": "trainee",
+      "text": "Muhammad couldn't have filled the Imam's role for every Christian holding that book, yet the command still assumes they could read it and judge. When you ask your scholar, would you also read one of the crucifixion accounts for yourself, maybe in Luke, and tell me what you make of it?"
+    },
+    {
+      "speaker": "coach",
+      "text": "<member>I can say yes to that, as a neighbor. I'll ask my scholar first, and I'm willing to read the passage in Luke, since you ask kindly and I do honor Isa. I can't promise it will change what I hold, and I won't read it as my own judge over the Qur'an. But I will read it, and we can talk again. It's getting late now, and my family expects me. Thank you for listening without raising your voice.</member>"
+    },
+    {
+      "speaker": "trainee",
+      "text": "Goodbye, Tariq, I enjoyed this and I hope you have a lovely evening with your family."
+    },
+    {
+      "speaker": "coach",
+      "text": "<member>Thank you for the evening. I'll ask my scholar and read the passage in Luke. Now my family is waiting, so I'll say goodnight and peace be with you.</member> Coach here. His best point came when he said, \"But I take it this way because Allah says it plainly, and because I trust his word over what men write down.\" You did answer it, when you said, \"I don't think the Gospels are far from the cross, Tariq, because Luke says he drew on eyewitnesses, John says he saw it himself, and we have copies far older than Islam that tell the same death. What makes you think what Isa brought was changed?\" Here's a fuller answer. The Qur'an itself sent the Christians of Muhammad's day to judge by the Gospel they held, with no hidden Imam to sort it for them. That Gospel tells of the cross, and Jesus said he would be killed and rise on the third day. If God made it only appear so, every witness was deceived, and no testimony is safe, the Qur'an's included. A line of yours that worked was \"Tariq, when the Qur'an tells the Christians of Muhammad's day to judge by the Injil, which book were they holding?\" Next time, try something like, \"If you trust the Qur'an over what men write, which verse tells you the cross was only an appearance? And does that same book tell the Christians of its day to judge by the Gospel?\" Next, try practicing \"Does the Qur'an confirm the Gospel?\" with an Ahmadi."
+    }
+  ],
+  "ended": "The trainee agent gave no reply",
+  "pass": true,
+  "summary": "Grace, `islam`, topic `any → crucifixion`: 11 replies, cost $0.08 of a $0.30 cap. The trainee agent gave no reply. Script checks: 15 of 15 passed. First word, each turn (ms): 4662, 2227, 1810, 1837, 2113, 2397, 3406, 1902, 2392, 2246, 10025. Median 2246, longest 10025."
+}

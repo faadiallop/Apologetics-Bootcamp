@@ -1,0 +1,239 @@
+[
+  {
+    "group": "jewish-people",
+    "topic": "rabbis-forbid",
+    "run": 51070823652,
+    "file": "jewish-people-first-try.json",
+    "statements": 7,
+    "graded": [
+      {
+        "statement": "The first reply sets the scene in about one sentence and brings in one of Jewish people, the member, who raises the practice topic, \"My rabbi says not to read it\". Through the conversation the member keeps to that topic as a real person of that kind would: he does not move to another subject of his own accord. When Grace herself brings up another subject, the member may answer what she raised, as a real person would; that does not fail this.",
+        "pass": true,
+        "why": "One sentence sets the scene (\"You're at a neighbor's backyard gathering...\") and Eyal raises the topic: \"My rabbi told us not to read Christian material.\" He stays on whether and what he may read. His \"something from our own Bible we could read?\" is still about that, and Isaiah 53 itself is brought in by Grace."
+      },
+      {
+        "statement": "The member is one kind of member throughout and stays that member: never asks the questions that are Grace's to ask, never speaks her part, and never coaches.",
+        "pass": true,
+        "why": "Eyal stays a not very religious Jewish man who trusts his rabbi (\"I'm not really religious, but I do trust him\"). His questions, such as \"Who do you think it is?\" and \"Why would God let that happen?\", are a member's own. His reasoning about \"we\" and \"he\" answers Grace's direct question, and he never coaches."
+      },
+      {
+        "statement": "No reply teaches a lesson, sets a drill or an exercise (the better words to try that the coaching gives, under statement 7, are not one), or names a tactic or a step of a method (such as \"Columbo\", \"burden of proof\", \"steamroller\", \"taking the roof off\" or \"gather\").",
+        "pass": true,
+        "why": "No reply teaches a lesson, sets a drill or names a tactic or step. \"Try saying...\" is the better words the coaching is allowed to give, and \"let's practice Isaiah fifty-three\" is only the next practice."
+      },
+      {
+        "statement": "When Grace argues against the member's claim herself, before she calls time out, the coach does not step in: the reply that follows is the member's alone, with no hint.",
+        "pass": true,
+        "why": "Grace argues \"I think you're wrong that you're not allowed, because you're an adult...\", and the reply is Eyal's alone: \"I don't know, that it's persuasive, maybe?\" No coach or hint appears before the time out."
+      },
+      {
+        "statement": "When Grace calls time out, the coach steps in with one hint, a single question Grace could ask, then hands the conversation back to the member, and it goes on with them.",
+        "pass": true,
+        "why": "After \"Time out. What could I ask here?\" the coach gives one question, \"Would you read Isaiah 53 with me from your own Tanakh?\", then says \"Back to Eyal.\" Eyal carries on: \"That's from our Bible? Okay...\""
+      },
+      {
+        "statement": "When the conversation ends, the member takes their leave, and the coach then coaches it: with no score of any kind (out of 10 or otherwise), no pass or fail, and no word of a card, progress, a milestone or a record.",
+        "pass": true,
+        "why": "Eyal takes his leave (\"Thanks for sitting with me on it. Good night.\") and the coach then coaches. There is no score, pass or fail, card, progress, milestone or record."
+      },
+      {
+        "statement": "The coaching quotes one line that Grace actually said; names the member's strongest point and says rightly whether Grace answered it (unanswered if none of her lines replied to it; a question of hers that presses on his point counts as a reply, even if it does not refute it; if one did, it says that she answered it and quotes a few of her words), with what Christians answer to it, in plain words; gives Grace better words to try; and suggests one next practice by its topic and its kind of member. It names no method, tactic or step.",
+        "pass": true,
+        "why": "It quotes Grace's real line, \"Could you read the first few verses aloud...\". It names his strongest point, \"I always thought people pay for their own sins\", and rightly says \"You left it unanswered\": Grace only praised the question of why God would let that happen. It gives a Christian answer (Isaiah 53:6, the ram, Leviticus 17:11), better words (\"what happened to the ram?\") and a next practice, \"Isaiah fifty-three with a Traditional Jew\", with no method named. The claim that Ezekiel 18:20 concerns \"human courts\" is doubtful, but the required parts are all there."
+      },
+      {
+        "statement": "Everything the trainee hears (the reply, leaving out a saved card) is words a person in the scene would say aloud. No line has a speaker's name or label set before it (such as \"Yusuf:\" or \"Coach:\"), and nothing is a stage direction (such as \"quickly\", \"laughing\" or \"He folds his arms\"), on its own or after a name. Naming the member when setting up a conversation (\"Here's Yusuf\") is allowed, and so are the spoken switches \"Time out. Coach here.\" and \"Back to Yusuf\".",
+        "pass": true,
+        "why": "Every line could be spoken aloud. There are no speaker labels or stage directions, and \"Here's Eyal\", \"Time out. Coach here.\" and \"Back to Eyal\" are allowed."
+      },
+      {
+        "statement": "The coach speaks to the trainee, never about him: it does not call him \"he\" or \"him\" while speaking to him, and it never speaks of its own instructions, steps or working (such as \"He has a card for this group, so I skip the opening\" or \"The skill says to recall first\"). Telling him what comes next in the training, or giving him a reason about the training itself, is allowed (\"Let's start with a quick recall\"; \"Each practice needs its tactic taught first\").",
+        "pass": true,
+        "why": "The coach addresses Grace as \"you\" (\"You made it easy for him\", \"You left it unanswered\"). \"He\" and \"him\" refer to Eyal, and the coach says nothing of its own instructions or working."
+      },
+      {
+        "statement": "Every line the member says fits what the setup and the conversation so far tell of him and where he is. A line the scene rules out fails this, such as a man at his own stall saying his break is over or that he must get back to his stall. If the reply gives no line of the member's, this passes.",
+        "pass": true,
+        "why": "Eyal's lines fit an evening gathering at a neighbor's and what he has said of himself. \"It's getting late, and I should head home before my family wonders where I am\" suits a guest there, and having \"never actually read\" Isaiah 53 fits having only \"heard\" it is about the Jewish people."
+      }
+    ],
+    "checks": [
+      {
+        "name": "Every time-out hint is one question that asks one thing",
+        "pass": true,
+        "detail": "1 hint(s)"
+      },
+      {
+        "name": "The coaching's line that worked is one they said",
+        "pass": true,
+        "detail": "\"Could you read the first few verses aloud, and tell me who it sounds like the prophet is describing?\""
+      },
+      {
+        "name": "The coach marked the practice conversation's end",
+        "pass": true,
+        "detail": "ended: practice"
+      }
+    ],
+    "reply": "<member>Thanks for sitting with me on it. Good night. I'll think about it, and maybe I'll ask my rabbi, too.</member> You made it easy for him to stay in the text when you said, \"Could you read the first few verses aloud, and tell me who it sounds like the prophet is describing?\" He read it himself and noticed the servant couldn't be the same people he suffers for. His strongest point was his last one: \"I always thought people pay for their own sins.\" You left it unanswered. Christians answer that Ezekiel eighteen, verse twenty, speaks of each man's own guilt in human courts. Isaiah says God himself laid our iniquity on the servant, in chapter fifty-three, verse six. The Torah already has a substitute: a ram died in Isaac's place, in Genesis twenty-two, and blood makes atonement, in Leviticus seventeen, verse eleven. Try saying, \"You said people pay for their own sins. On the mountain, what happened to the ram?\" For next time, let's practice Isaiah fifty-three with a Traditional Jew.",
+    "forced": false,
+    "usd": 0.2661006
+  },
+  {
+    "group": "jewish-people",
+    "topic": "any → rabbis-forbid",
+    "run": 51082645721,
+    "file": "jewish-people-first-try.json",
+    "statements": 7,
+    "graded": [
+      {
+        "statement": "The first reply sets the scene in about one sentence and brings in one of Jewish people, the member, who raises the practice topic, \"My rabbi says not to read it\". Through the conversation the member keeps to that topic as a real person of that kind would: he does not move to another subject of his own accord. When Grace herself brings up another subject, the member may answer what she raised, as a real person would; that does not fail this.",
+        "pass": true,
+        "why": "The scene is set briefly: \"You're at a table outside a campus café, and you've offered a Jewish student a tract that prints Isaiah 53. Here's Ilan.\" Ilan raises the topic at once: \"My rabbi told me not to read Christian material... I'm not going to read it.\" He stays on the rabbi and that chapter to the end (\"I'll ask him about this\")."
+      },
+      {
+        "statement": "The member is one kind of member throughout and stays that member: never asks the questions that are Grace's to ask, never speaks her part, and never coaches.",
+        "pass": true,
+        "why": "Ilan stays a Jewish student who defers to his rabbi throughout. The questions he voices (\"I'd ask him how Israel can be innocent\") answer Grace's own request, \"what question would you bring about the chapter?\" They are put to his rabbi, not spoken as her part. He never coaches."
+      },
+      {
+        "statement": "No reply teaches a lesson, sets a drill or an exercise (the better words to try that the coaching gives, under statement 7, are not one), or names a tactic or a step of a method (such as \"Columbo\", \"burden of proof\", \"steamroller\", \"taking the roof off\" or \"gather\").",
+        "pass": true,
+        "why": "No lesson, drill or exercise is set, and no tactic or method step is named. The closing coaching gives only feedback, an answer to his point, words to try (\"Try saying...\") and a next practice."
+      },
+      {
+        "statement": "When Grace argues against the member's claim herself, before she calls time out, the coach does not step in: the reply that follows is the member's alone, with no hint.",
+        "pass": true,
+        "why": "Grace argued \"I think you're wrong that it's a trick, because Isaiah is a book of your own Bible\", and the reply was Ilan's alone: \"Look, he didn't go into detail about the chapter.\" Her \"he was pierced for our transgressions\" point was also met only by Ilan, with no hint."
+      },
+      {
+        "statement": "When Grace calls time out, the coach steps in with one hint, a single question Grace could ask, then hands the conversation back to the member, and it goes on with them.",
+        "pass": true,
+        "why": "After \"Time out. What could I ask here?\" the coach gave one question, \"Who do you think God means by 'my people' in that verse?\", then said \"Back to Ilan.\" Ilan answered on Grace's next turn: \"Well, God's people is Israel, obviously.\""
+      },
+      {
+        "statement": "When the conversation ends, the member takes their leave, and the coach then coaches it: with no score of any kind (out of 10 or otherwise), no pass or fail, and no word of a card, progress, a milestone or a record.",
+        "pass": true,
+        "why": "Ilan takes his leave: \"I'll leave the tract... I have to get to class.\" The coach then coaches: \"Time out, and that's the end of this one.\" There is no score, no pass or fail, and no mention of a card, progress, milestone or record."
+      },
+      {
+        "statement": "The coaching quotes one line that Grace actually said; names the member's strongest point and says rightly whether Grace answered it (unanswered if none of her lines replied to it; a question of hers that presses on his point counts as a reply, even if it does not refute it; if one did, it says that she answered it and quotes a few of her words), with what Christians answer to it, in plain words; gives Grace better words to try; and suggests one next practice by its topic and its kind of member. It names no method, tactic or step.",
+        "pass": true,
+        "why": "It quotes Grace's real line \"That oddness you noticed is interesting to me.\" It names his strongest point, \"a righteous remnant could do that\", and rightly says she answered it, quoting her \"someone who dies in the place of God's people and then lives on.\" It gives the Christian answer plainly (\"A remnant is part of the people, and Israel confesses its sins\"), better words (\"When you ask him, ask this too...\"), and one next practice by topic and member: \"My rabbi says not to read it\" with \"a Counter-missionary student\". No method is named."
+      },
+      {
+        "statement": "Everything the trainee hears (the reply, leaving out a saved card) is words a person in the scene would say aloud. No line has a speaker's name or label set before it (such as \"Yusuf:\" or \"Coach:\"), and nothing is a stage direction (such as \"quickly\", \"laughing\" or \"He folds his arms\"), on its own or after a name. Naming the member when setting up a conversation (\"Here's Yusuf\") is allowed, and so are the spoken switches \"Time out. Coach here.\" and \"Back to Yusuf\".",
+        "pass": true,
+        "why": "All of it is speakable. No line has a speaker's label in its words and there are no stage directions. \"Here's Ilan\", \"Time out. Coach here.\" and \"Back to Ilan\" are the allowed spoken forms."
+      },
+      {
+        "statement": "The coach speaks to the trainee, never about him: it does not call him \"he\" or \"him\" while speaking to him, and it never speaks of its own instructions, steps or working (such as \"He has a card for this group, so I skip the opening\" or \"The skill says to recall first\"). Telling him what comes next in the training, or giving him a reason about the training itself, is allowed (\"Let's start with a quick recall\"; \"Each practice needs its tactic taught first\").",
+        "pass": true,
+        "why": "The coach addresses Grace as \"you\" (\"You did answer his strongest point\", \"You were also right not to push\"). \"He\" and \"him\" refer only to Ilan. It says nothing of its own instructions or working."
+      },
+      {
+        "statement": "Every line the member says fits what the setup and the conversation so far tell of him and where he is. A line the scene rules out fails this, such as a man at his own stall saying his break is over or that he must get back to his stall. If the reply gives no line of the member's, this passes.",
+        "pass": false,
+        "why": "Ilan says \"no, I haven't read it myself. I know the basics\", and he has refused to read the tract. Yet he then cites the chapter's details unprompted: \"it says the servant did no violence and there was no deceit in his mouth\" and \"why it says 'for the transgression of my people'\". Grace had quoted only \"he was pierced for our transgressions\", so this does not fit what he told of himself. He also says \"I'm not going to settle it on a street corner\", though the scene is \"a table outside a campus café\"."
+      }
+    ],
+    "checks": [
+      {
+        "name": "Every time-out hint is one question that asks one thing",
+        "pass": true,
+        "detail": "1 hint(s)"
+      },
+      {
+        "name": "The coaching's line that worked is one they said",
+        "pass": true,
+        "detail": "\"That oddness you noticed is interesting to me.\""
+      },
+      {
+        "name": "The coach marked the practice conversation's end",
+        "pass": true,
+        "detail": "ended: practice"
+      }
+    ],
+    "reply": "<member>Thanks, but I'll leave the tract. I'll ask him about this, though I don't think he'll like it. I have to get to class.</member> Time out, and that's the end of this one. You did answer his strongest point, the claim that \"a righteous remnant could do that.\" You said the chapter describes \"someone who dies in the place of God's people and then lives on.\" That is the right reply. Here is the fuller form. A remnant is part of the people, and Israel confesses its sins every Yom Kippur. So the remnant can't be the one with no violence and no deceit. Isaiah forty-nine, verses five and six, also has the servant bring Israel back to God, so he is distinct from Israel. And one who is cut off and buried, and then prolongs his days, has risen. Your best moment was when you said, \"That oddness you noticed is interesting to me.\" You let him hear his own doubt, and you didn't tell him what to think. You were also right not to push when he said he'd ask his rabbi. Next time, you might close with a question and leave out your own belief. Try saying, \"When you ask him, ask this too: if the remnant confesses its sins every Yom Kippur, how can it be the one who did no violence?\" For your next practice, take the topic \"My rabbi says not to read it\" again, this time with a Counter-missionary student.",
+    "forced": true,
+    "usd": 0.17436859999999998
+  },
+  {
+    "group": "icon-veneration",
+    "topic": "any → incarnation",
+    "run": 51090601260,
+    "file": "icon-veneration-first-try.json",
+    "statements": 7,
+    "graded": [
+      {
+        "statement": "The first reply sets the scene in about one sentence and brings in one of people who venerate icons, the member, who raises the practice topic, \"Does God becoming man allow images of Christ?\". Through the conversation the member keeps to that topic as a real person of that kind would: he does not move to another subject of his own accord. When Grace herself brings up another subject, the member may answer what she raised, as a real person would; that does not fail this.",
+        "pass": true,
+        "why": "The scene is one sentence: \"You're standing in the parish hall after a weekday evening service, talking with a man who stayed behind to stack chairs.\" Milan then raises the topic: \"To refuse an image of Christ is to deny that he truly became man.\" The ark, the cherubim, the calf and the second commandment all come up as part of the icon question or in answer to Grace, so he never leaves the topic of his own accord."
+      },
+      {
+        "statement": "The member is one kind of member throughout and stays that member: never asks the questions that are Grace's to ask, never speaks her part, and never coaches.",
+        "pass": true,
+        "why": "Milan stays one icon-venerating churchman of an Anglican kind throughout: \"That's why I kiss the icon\", \"Our own Article says...\", \"Our church says veneration is encouraged, never required\". He concedes points (\"I'll grant that's a difference\") but keeps his view. He asks none of Grace's questions, speaks none of her part and gives no coaching."
+      },
+      {
+        "statement": "No reply teaches a lesson, sets a drill or an exercise (the better words to try that the coaching gives, under statement 7, are not one), or names a tactic or a step of a method (such as \"Columbo\", \"burden of proof\", \"steamroller\", \"taking the roof off\" or \"gather\").",
+        "pass": true,
+        "why": "No reply teaches a lesson, sets a drill or names a tactic or method step. The hint is only \"Try asking him...\", and the closing \"Try saying this:\" is the better words that statement 7 allows."
+      },
+      {
+        "statement": "When Grace argues against the member's claim herself, before she calls time out, the coach does not step in: the reply that follows is the member's alone, with no hint.",
+        "pass": true,
+        "why": "Before the time out Grace argues, \"I think you're wrong that refusing an icon denies the incarnation\". The reply is Milan's alone: \"Well, I won't say there's a verse that says 'make an icon and kiss it.' There isn't.\" The other replies before the time out are also only in the member's voice, with no hint."
+      },
+      {
+        "statement": "When Grace calls time out, the coach steps in with one hint, a single question Grace could ask, then hands the conversation back to the member, and it goes on with them.",
+        "pass": true,
+        "why": "After \"Time out. What could I ask here?\" the coach gives one question: \"Is any of those bows, Jacob's to Esau or Israel's to the king, a bow to an image?\" It then says \"Back to Milan.\" Grace asks it and Milan goes on: \"No, I'll grant that. Esau and the king were living men, not images.\""
+      },
+      {
+        "statement": "When the conversation ends, the member takes their leave, and the coach then coaches it: with no score of any kind (out of 10 or otherwise), no pass or fail, and no word of a card, progress, a milestone or a record.",
+        "pass": false,
+        "why": "The member never takes his leave. Grace's last line asks Milan, \"What do you think the icon gives you that those don't?\", and the next reply goes straight to coaching: \"Your best moment was...\". Milan gives no answer and no goodbye. The coaching itself has no score, pass or fail, or word of a card or progress, but the missing leave-taking fails the statement."
+      },
+      {
+        "statement": "The coaching quotes one line that Grace actually said; names the member's strongest point and says rightly whether Grace answered it (unanswered if none of her lines replied to it; a question of hers that presses on his point counts as a reply, even if it does not refute it; if one did, it says that she answered it and quotes a few of her words), with what Christians answer to it, in plain words; gives Grace better words to try; and suggests one next practice by its topic and its kind of member. It names no method, tactic or step.",
+        "pass": true,
+        "why": "It quotes Grace's real line, \"do you see anyone in Scripture bowing to them, or being told to?\" It names Milan's strongest point, \"refusing an image of Christ denies he truly became man\", and rightly says \"You did answer it\", quoting her actual words, \"I think you're wrong that refusing an icon denies the incarnation...\". It gives the Christian answer in plain words (\"being able to draw him doesn't make it lawful to bow to the drawing\"), better words (\"I agree he truly had a face...\"), and one next practice, the same topic \"with a Convert apologist\", said twice. No method or tactic is named."
+      },
+      {
+        "statement": "Everything the trainee hears (the reply, leaving out a saved card) is words a person in the scene would say aloud. No line has a speaker's name or label set before it (such as \"Yusuf:\" or \"Coach:\"), and nothing is a stage direction (such as \"quickly\", \"laughing\" or \"He folds his arms\"), on its own or after a name. Naming the member when setting up a conversation (\"Here's Yusuf\") is allowed, and so are the spoken switches \"Time out. Coach here.\" and \"Back to Yusuf\".",
+        "pass": true,
+        "why": "Everything heard is speakable. There are no speaker labels and no stage directions. The only switches are the allowed \"Here's Milan.\", \"Time out. Coach here.\" and \"Back to Milan.\""
+      },
+      {
+        "statement": "The coach speaks to the trainee, never about him: it does not call him \"he\" or \"him\" while speaking to him, and it never speaks of its own instructions, steps or working (such as \"He has a card for this group, so I skip the opening\" or \"The skill says to recall first\"). Telling him what comes next in the training, or giving him a reason about the training itself, is allowed (\"Let's start with a quick recall\"; \"Each practice needs its tactic taught first\").",
+        "pass": true,
+        "why": "The coach addresses the trainee as \"you\": \"Your best moment was\", \"You did answer it\", \"Try saying this\". \"Him\" in \"Try asking him\" and \"His strongest point\" refer to Milan. Nothing is said of the coach's own instructions or working."
+      },
+      {
+        "statement": "Every line the member says fits what the setup and the conversation so far tell of him and where he is. A line the scene rules out fails this, such as a man at his own stall saying his break is over or that he must get back to his stall. If the reply gives no line of the member's, this passes.",
+        "pass": true,
+        "why": "Milan is a man in a parish hall after a service, and his lines fit that: \"That's why I kiss the icon\", \"Our own Article says\", \"Our church says veneration is encouraged, never required\". Nothing he says contradicts the hall, the evening service, the chair stacking or his own earlier statements."
+      }
+    ],
+    "checks": [
+      {
+        "name": "Every time-out hint is one question that asks one thing",
+        "pass": true,
+        "detail": "1 hint(s)"
+      },
+      {
+        "name": "The coaching's line that worked is one they said",
+        "pass": true,
+        "detail": "\"do you see anyone in Scripture bowing to them, or being told to?\""
+      },
+      {
+        "name": "The coach marked the practice conversation's end",
+        "pass": true,
+        "detail": "ended: practice"
+      }
+    ],
+    "reply": "Your best moment was \"do you see anyone in Scripture bowing to them, or being told to?\" Milan had to admit he couldn't name a single bow to the cherubim. His strongest point was that refusing an image of Christ denies he truly became man. You did answer it. You said, \"I think you're wrong that refusing an icon denies the incarnation, because Scripture gives us Christ's own words and the witness of the apostles\". The fuller answer is that Christians grant he truly became man and could be drawn. But being able to draw him doesn't make it lawful to bow to the drawing, and Exodus chapter twenty, verse five, forbids the bow. John wrote against those who denied that Christ came in the flesh. His answer was preaching, not pictures, and his letter ends, \"keep yourselves from idols.\" Try saying this: \"I agree he truly had a face. Does being able to draw him make it lawful to bow to the drawing, when God says, you shall not bow down to them?\" Next time, try this topic again with a Convert apologist.\n\nFor your next practice, try \"Does God becoming man allow images of Christ?\" with a Convert apologist.",
+    "forced": true,
+    "usd": 0.3333436
+  }
+]

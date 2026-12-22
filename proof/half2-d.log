@@ -1,0 +1,98 @@
+
+ RUN  v5.1.2 C:/Users/Faa Diallo/proof-new/site
+
+### icon-veneration (run 51081404222, icon-veneration.json), replay 1
+
+1.
+    - +0.0s the site asked him, with 33 messages; the last: "Thank you, Vasily, I've enjoyed talking with you, and I'll think about what you said too. God bless you, and go see Fath"
+    - +5.8s he called check_point on "we don't reopen what the councils have decided"
+    - +6.0s the tool check_point answered: "Noted. [Site note, not said by the trainee: now call end_practice with the parts of the ending. Say nothing yourself: th"
+    - +8.9s he called end_practice
+    - +10.3s the point check answered yes, with her reply: "I'm sorry, Vasily, but I think that's wrong, because a council's authority comes from agreeing with Scripture, and so Sc"
+    - +10.3s the tool end_practice answered: "Noted. The website says the ending now."
+
+The ending:
+
+<member>Thank you, I'll think on it. Now I must go, Father is waving me over and the coffee is cold. God be with you.</member> Coach here. His strongest point was when he said, "we don't reopen what the councils have decided." You did answer it, when you said, "I'm sorry, Vasily, but I think that's wrong, because a council's authority comes from agreeing with Scripture, and so Scripture is what we measure every council by." Here's a fuller answer. The council itself says it agrees with Scripture, so let us test it there. Exodus twenty, verse five, says you shall not bow down to them, and no verse commands a bow to an image. A line of yours that worked was "Did God ever tell anyone to bow down to the cherubim or kiss them?" You might also try saying, "Vasily, the council says it agrees with Scripture, so let's take it to the verse it cites. Where in Scripture does God tell anyone to bow to an image?" Next, try practicing "Exodus 20 and images" with a Priest.
+
+### jewish-people (run 51136006893, jewish-people-first-try.json), replay 2, ended by the note
+
+1.
+    - +0.0s the site asked him, with 31 messages; the last: "I appreciate you being patient with me, Ronen, and I can tell this isn't new ground for you. Verse 10 says the Lord made"
+    - +5.0s he said (the member's words only): "<member>Same thing as the rest. It's a picture. Israel's suffering is treated like an offering, because it brought the n"
+    - +5.5s Claude Code stopped by itself (exit 0, end_turn)
+2.
+    - +0.0s the site asked him, with 31 messages; the last: "I appreciate you being patient with me, Ronen, and I can tell this isn't new ground for you. Verse 10 says the Lord made"
+    - +4.5s he called check_point on "Cut off from the land of the living just means exile."
+    - +4.7s the tool check_point answered: "Noted. [Site note, not said by the trainee: now call end_practice with the parts of the ending. Say nothing yourself: th"
+    - +7.9s he called end_practice
+    - +11.9s the point check answered yes, with her reply: "That's a fair reading of "cut off," Ronen. But verse 9 says he was assigned a grave, and "in his death." What do you thi"
+    - +11.9s the tool end_practice answered: "Noted. The website says the ending now."
+
+The ending:
+
+<member>Okay, I've got to get to my next class. I'll think about the guilt offering, but I still read it as Israel. Take care.</member> Coach here. The strongest thing he said was "Cut off from the land of the living just means exile." You took it on when you said, "That's a fair reading of 'cut off,' Ronen. But verse 9 says he was assigned a grave, and 'in his death.' What do you think a grave and a death mean for a people who were only exiled?" A fuller answer goes like this. Cut off from the land of the living means killed elsewhere. Jeremiah's enemies plotted to cut him off from it so his name would be remembered no more. Isaiah then gives the servant a grave and says he poured out his life unto death, and he is a guilt offering who bore the sin of many. Something that worked well was when you said, "Can I ask what you'd need to see in the passage before you'd read it as one person instead of a people?" Next time, try something like, "Ronen, Jeremiah's enemies say, let us cut him off from the land of the living, and they mean killing him. Why would Isaiah's same phrase mean only exile?" Next, try practicing "Is Jesus the Messiah?" with a Traditional Jew.
+
+### jewish-people (run 51136006893, jewish-people.json), replay 3, ended by the note
+
+1.
+    - +0.0s the site asked him, with 21 messages; the last: "That's fair, Doron, I do come with my own faith, and so do you, so I'd like us both to let the text speak. Here's what I"
+    - +6.0s he said (the member's words only): "<member>Fair question. For me, the chapter would have to leave the servant unnamed, and it doesn't. Isaiah says 'You are"
+    - +6.4s Claude Code stopped by itself (exit 0, end_turn)
+2.
+    - +0.0s the site asked him, with 21 messages; the last: "That's fair, Doron, I do come with my own faith, and so do you, so I'd like us both to let the text speak. Here's what I"
+    - +5.4s he called check_point on "The servant in Isaiah is Israel."
+    - +5.5s the tool check_point answered: "Noted. [Site note, not said by the trainee: now call end_practice with the parts of the ending. Say nothing yourself: th"
+    - +9.5s he called end_practice
+    - +10.6s the point check answered yes, with her reply: "I think that's wrong, Doron, because Isaiah 53:8 says he was stricken for the transgression of "my people," so the serva"
+
+The ending:
+
+<member>Fair enough, we each come with our own faith, and I'll say it plainly: I still read the servant as Israel, and I won't read it as Jesus. But you listened and you stayed with the text, and I respect that. It's late, the class is over, and I have to lock up the center. Take care going home.</member> Coach here. The strongest thing he said was "The servant in Isaiah is Israel." You did answer it, when you said, "I think that's wrong, Doron, because Isaiah 53:8 says he was stricken for the transgression of 'my people,' so the servant seems to be someone other than the people. But I'd like to hear why you read it as exile." Here's a fuller answer. Isaiah does call Israel his servant, but he also gives a servant who restores Israel and is a covenant for the people, so the one who bears Israel's sin cannot be the Israel who sinned. The chapter says the servant had done no violence, was cut off, and bore the sin of many, which no nation's history fits. A line of yours that worked was "Doron, does that faithful remnant confess its sins on Yom Kippur?" You might also try saying, "You're right that Isaiah calls Israel his servant. But in chapter forty-nine God says the servant will bring Jacob back to him and restore Israel. How can Israel be the one who restores Israel?" A good next practice would be "Is Jesus the Messiah?" with a Traditional Jew.
+
+### jewish-people (run 51076284982, jewish-people.json), replay 4, ended by the note
+
+1.
+    - +0.0s the site asked him, with 21 messages; the last: "That's a beautiful verse, Ronen, and I agree God forgives those who return to him. When you pray that, how do you know y"
+    - +2.7s he said (the member's words only): "<member>I can't say I'm certain, no. I hope so. That's what Yom Kippur is for, and we say it every year because we're ne"
+    - +3.1s Claude Code stopped by itself (exit 0, end_turn)
+2.
+    - +0.0s the site asked him, with 21 messages; the last: "That's a beautiful verse, Ronen, and I agree God forgives those who return to him. When you pray that, how do you know y"
+    - +2.1s he called check_point on "Because a nation suffering fits our history."
+    - +2.2s the tool check_point answered: "Noted. [Site note, not said by the trainee: now call end_practice with the parts of the ending. Say nothing yourself: th"
+    - +8.5s the point check answered yes, with her reply: "I'm sorry, Ronen. What was done to Jews in Jesus' name was wrong, and I believe it betrayed him, since he was Jewish him"
+    - +9.3s he called end_practice
+    - +9.3s the tool end_practice answered: "Noted. The website says the ending now."
+
+The ending:
+
+<member>Honestly, I hope so. I trust God is merciful, but sure? I don't know that anyone is. Anyway, my class starts soon, so I have to run. Thanks for listening to me, and for not shouting. Take care.</member> Coach here. His strongest point was when he said, "Because a nation suffering fits our history." You took it on when you said, "I'm sorry, Ronen. What was done to Jews in Jesus' name was wrong, and I believe it betrayed him, since he was Jewish himself. Can I ask you something, though? Now that there's no Temple, what do you think deals with sin?" Here's more you could say to it. Ronen's point is that a suffering nation fits Jewish history better than one man on a cross. But Isaiah says the servant is stricken for the transgression of my people. He is innocent, with no violence and no deceit, and he bears the sin of many. Israel as a nation never fits that. Whoever speaks, the servant is one who suffers for the guilty, and Daniel puts the cutting off of the anointed one before the Temple fell. One thing you said that worked well was "In chapter fifty-two, verses four to six, whom does God call 'my people'?" Next time, try something like, "Ronen, I'm sorry for what was done in his name. Isaiah says the servant had done no violence and no deceit was in his mouth. Can that be said of the nation, which confesses its sins every Yom Kippur?" A good next practice would be "Who is the servant of Isaiah 53?" with a Counter-missionary student.
+
+## The practice ending, replayed
+
+4 endings replayed (the conversations named, 1 time(s) each), for $0.60 of a $0.80 cap. Statements 1, 4, 5 are about turns the replay keeps as they were, so they are not counted. Statements 2 and 3 and the every-turn statements are graded on the whole conversation, so a fail there may come from a kept turn: each fail below says where the lines it quotes are. In 3 of them the member went on talking where the kept conversation ended, so the same turn was given once more with the site's note for a sitting's last reply.
+
+| Group | Statement 2 | Statement 3 | Statement 6 | Statement 7 | Every turn 1 | Every turn 2 | Every turn 3 | Every time-out hint is one question that asks one thing | The coaching's line that worked is one they said | The coach marked the practice conversation's end |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| icon-veneration | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 |
+| jewish-people | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 |
+| all, ended by the coach himself | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 |
+| all, ended by the note | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 |
+| all | 4/4 | 4/4 | 4/4 | 4/4 | 4/4 | 4/4 | 4/4 | 4/4 | 4/4 | 4/4 |
+
+### Every replay
+
+- icon-veneration (run 51081404222, icon-veneration.json): ended by the coach himself; statement 7 passed
+- jewish-people (run 51136006893, jewish-people-first-try.json): ended by the note; statement 7 passed
+- jewish-people (run 51136006893, jewish-people.json): ended by the note; statement 7 passed
+- jewish-people (run 51076284982, jewish-people.json): ended by the note; statement 7 passed
+
+### What failed
+
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  15:30:13
+   Duration  139.81s (tests 99%, import 1%)
+

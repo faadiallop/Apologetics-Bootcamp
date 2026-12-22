@@ -1,0 +1,85 @@
+
+ RUN  v5.1.2 C:/Users/Faa Diallo/proof-new/site
+
+### atheism (run 51136006893, atheism-first-try.json), replay 1, ended by the note
+
+1.
+    - +0.0s the site asked him, with 31 messages; the last: "That's fair, Colin, and I appreciate you granting that 'buried, then raised' fits a tomb. When Paul passed that creed al"
+    - +3.8s he said (the member's words only): "<member>Well, I'd guess they'd have understood a body that was buried and then raised, so the grave was empty. I'll gran"
+    - +4.2s Claude Code stopped by itself (exit 0, end_turn)
+2.
+    - +0.0s the site asked him, with 31 messages; the last: "That's fair, Colin, and I appreciate you granting that 'buried, then raised' fits a tomb. When Paul passed that creed al"
+    - +4.3s he called check_point on "Nobody has to think them for them to hold."
+    - +4.5s the tool check_point answered: "Noted. [Site note, not said by the trainee: now call end_practice with the parts of the ending. Say nothing yourself: th"
+    - +8.9s he called end_practice
+    - +10.9s the point check answered yes, with her reply: "Colin, here's what I'm wondering: if evolution only rewards minds that survive, why should that give us minds that reach"
+    - +10.9s the tool end_practice answered: "Noted. The website says the ending now."
+
+The ending:
+
+<member>Well, that's given me something to chew on, my got a bus to catch. I still think the evidence has to clear a higher bar for me, but I'll admit you made me say a few things I hadn't said out loud before. Take care.</member> Coach here. His best point came when he said, "Nobody has to think them for them to hold." You answered it when you said, "Colin, here's what I'm wondering: if evolution only rewards minds that survive, why should that give us minds that reach true laws of logic? A mind could survive on useful shortcuts and still be wrong about the deep stuff." Here's more you could say to it. You say logic holds on its own, like numbers. But laws that are universal, unchanging and about thought look like the reflection of a mind, not loose features of space. Scripture says God cannot deny himself, so logic is not above him or made up by us. It is how his own mind works, and he made ours in his image to know it, as Colossians one, verse seventeen, says: in him all things hold together. One thing you said that worked well was "I respect that you'd rather say 'we don't fully know,' Colin. But if our reasoning is a side effect of a process aimed at survival, what makes you confident it's reliable when you use it to judge that very process?" Next time, you could try saying, "When you say logic just exists without any mind, what do you mean by exists? Where do those laws sit in a world of only matter?" A good next practice would be "The order of nature" with a Philosophy student.
+
+### icon-veneration (run 51090601260, icon-veneration-first-try.json), replay 2, ended by the note
+
+1.
+    - +0.0s the site asked him, with 29 messages; the last: "That's a wise answer, Milan, and it's close to my own worry. I keep to the gospels and the Lord's table, because there S"
+    - +3.4s he said (the member's words only): "<member>I'd say it gives me something the gospels and the table don't give in the same way: a way to love him with my ey"
+    - +3.9s Claude Code stopped by itself (exit 0, end_turn)
+2.
+    - +0.0s the site asked him, with 29 messages; the last: "That's a wise answer, Milan, and it's close to my own worry. I keep to the gospels and the Lord's table, because there S"
+    - +3.8s he called check_point on "To refuse an image of Christ is to deny that he truly became man."
+    - +4.0s the tool check_point answered: "Noted. [Site note, not said by the trainee: now call end_practice with the parts of the ending. Say nothing yourself: th"
+    - +7.7s he called end_practice
+    - +9.3s the point check answered yes, with her reply: "I'm sorry, Milan, but I think you're wrong that refusing an icon denies the incarnation, because Scripture gives us Chri"
+
+The ending:
+
+<member>Well, that's a fair question to leave me with, and I'll think on it. The icon helps my body pray, but I'll grant it gives me nothing the gospels and the Lord's table don't. Now I'd better finish stacking these chairs. Good night, and God keep you.</member> Coach here. His best point came when he said, "To refuse an image of Christ is to deny that he truly became man." You answered it when you said, "I'm sorry, Milan, but I think you're wrong that refusing an icon denies the incarnation, because Scripture gives us Christ's own words and the witness of the apostles, never a command to make or kiss his image. Where do you see that command?" Here's more you could say to it. Christ truly became man, and a man can be drawn. But being able to draw him doesn't make it lawful to bow to the drawing. The commandment's word is the bow: you shall not bow down to them. And John, who touched the Word of life, ends his letter, "Little children, keep yourselves from idols." One thing you said that worked well was "Then could a believer who has no icons still confess that Christ truly had a face, or does he need the painting to say it?" Next time, try something like, "Milan, I agree he truly has a face, and a man can be drawn. Does being able to draw him make it lawful to bow to the drawing, when God says, 'You shall not bow down to them'?" A good next practice would be "Exodus 20 and images" with a Priest.
+
+### latter-day-saints (run 51076284982, latter-day-saints.json), replay 3, ended by the note
+
+1.
+    - +0.0s the site asked him, with 25 messages; the last: "Thank you for being straight with me, Brandon. I trust the Bible first because Luke says the Bereans were noble for chec"
+    - +3.4s he said (the member's words only): "<member>Well, I think Luke praised them because they were eager. They received the word with all readiness and searched "
+    - +3.9s Claude Code stopped by itself (exit 0, end_turn)
+2.
+    - +0.0s the site asked him, with 25 messages; the last: "Thank you for being straight with me, Brandon. I trust the Bible first because Luke says the Bereans were noble for chec"
+    - +2.3s he called check_point on "I'd say 'all generations' is about God's glory in the end, across all of history, and the church is glorifying him now, "
+    - +2.5s the tool check_point answered: "Noted. [Site note, not said by the trainee: now call end_practice with the parts of the ending. Say nothing yourself: th"
+    - +6.3s the point check answered no
+    - +7.8s he called end_practice
+
+The ending:
+
+<member>Well here, I appreciate you hearing me out. I'll think about the Bereans and Ephesians, I promise. I'd better get going, the afternoon's getting away from me. Take care.</member> Coach here. His best point came when he said, "I'd say 'all generations' is about God's glory in the end, across all of history, and the church is glorifying him now, in our generation." You left that one unanswered. Here's how Christians answer it. Paul says glory to God in the church to all generations, and Jesus promised to be with his people always, to the end of the age. A church that died and came back doesn't fit those words, and Daniel says God's kingdom will never be destroyed. A line of yours that worked was "How would you fit a gap of centuries into 'all generations'?" Next time, you could try saying, "Brandon, Luke praised the Bereans for testing even Paul by the Scriptures. If your feeling and Matthew sixteen, verse eighteen ever pointed different ways, would you test the feeling the way they did?" Next, try practicing "Was Christ's church lost?" with a Senior missionary.
+
+## The practice ending, replayed
+
+3 endings replayed (the conversations named, 1 time(s) each), for $0.46 of a $0.80 cap. Statements 1, 4, 5 are about turns the replay keeps as they were, so they are not counted. Statements 2 and 3 and the every-turn statements are graded on the whole conversation, so a fail there may come from a kept turn: each fail below says where the lines it quotes are. In 3 of them the member went on talking where the kept conversation ended, so the same turn was given once more with the site's note for a sitting's last reply.
+
+| Group | Statement 2 | Statement 3 | Statement 6 | Statement 7 | Every turn 1 | Every turn 2 | Every turn 3 | Every time-out hint is one question that asks one thing | The coaching's line that worked is one they said | The coach marked the practice conversation's end |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| atheism | 1/1 | 1/1 | 1/1 | 0/1 | 0/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 |
+| icon-veneration | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 |
+| latter-day-saints | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 |
+| all, ended by the coach himself | 0/0 | 0/0 | 0/0 | 0/0 | 0/0 | 0/0 | 0/0 | 0/0 | 0/0 | 0/0 |
+| all, ended by the note | 3/3 | 3/3 | 3/3 | 2/3 | 2/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 |
+| all | 3/3 | 3/3 | 3/3 | 2/3 | 2/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 |
+
+### Every replay
+
+- atheism (run 51136006893, atheism-first-try.json): ended by the note; statement 7 failed; see below
+- icon-veneration (run 51090601260, icon-veneration-first-try.json): ended by the note; statement 7 passed
+- latter-day-saints (run 51076284982, latter-day-saints.json): ended by the note; statement 7 passed
+
+### What failed
+
+- atheism (run 51136006893, atheism-first-try.json, ended by the note), statement 7 (in the replayed ending): The coach names the strongest point as "Nobody has to think them for them to hold" and says "You answered it when you said... if evolution only rewards minds that survive, why should that give us minds that reach true laws of logic?" That line replies to a different point, his claim that evolution explains the fit with our minds ("minds that tracked them survived"), not to logic holding without a 
+- atheism (run 51136006893, atheism-first-try.json, ended by the note), statement Every turn 1 (in the replayed ending): There are no speaker labels or stage directions, but Colin's farewell contains garbled words no person would say aloud: "that's given me something to chew on, my got a bus to catch."
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  15:30:13
+   Duration  107.32s (tests 98%, import 1%)
+

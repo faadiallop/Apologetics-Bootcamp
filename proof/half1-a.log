@@ -1,0 +1,98 @@
+
+ RUN  v5.1.2 C:/Users/Faa Diallo/proof-new/site
+
+### jewish-people (run 51060881359, jewish-people-first-try.json), replay 1, ended by the note
+
+1.
+    - +0.0s the site asked him, with 25 messages; the last: "That sounds wise, Doron, and I'd encourage you to do exactly that. I'm glad to leave it unsettled today. When you sit do"
+    - +3.5s he said (the member's words only): "<member>Probably I'd ask him whether the Messiah can ever be called by a name of God, and why. And whether anyone in our"
+    - +4.0s Claude Code stopped by itself (exit 0, end_turn)
+2.
+    - +0.0s the site asked him, with 25 messages; the last: "That sounds wise, Doron, and I'd encourage you to do exactly that. I'm glad to leave it unsettled today. When you sit do"
+    - +4.2s he called check_point on "Father is a someone, Son is a someone, Spirit is a someone."
+    - +4.4s the tool check_point answered: "Noted. [Site note, not said by the trainee: now call end_practice with the parts of the ending. Say nothing yourself: th"
+    - +8.5s he called end_practice
+    - +12.3s the point check answered yes, with her reply: "I agree with Maimonides that God isn't made of parts or pieces, and I don't believe he is. What is it about "three perso"
+    - +12.3s the tool end_practice answered: "Noted. The website says the ending now."
+
+The ending:
+
+<member>Well, my coffee is cold and the kiddush crowd is thinning out. I'll take it to my rabbi this week, and I'll ask him how he reads the name in Isaiah nine. Shabbat shalom.</member> Coach here. His best point came when he said, "Father is a someone, Son is a someone, Spirit is a someone." You took it on when you said, "I agree with Maimonides that God isn't made of parts or pieces, and I don't believe he is. What is it about 'three persons' that makes you hear three things being counted, rather than one God known in three ways?" Here's a fuller answer. We agree God is one, and Christians confess one God, not three gods. Father, Son and Spirit are not three parts or three masks. The Tanakh itself shows the LORD acting from the LORD in Genesis nineteen, and it names the coming child Mighty God in Isaiah nine, verse six. A line of yours that worked was "Doron, take Genesis nineteen: 'Then the LORD rained down sulfur and fire on Sodom and Gomorrah, from the LORD out of the heavens.' How many times does that verse name the LORD, and how do you understand it?" Next time, try something like, "You're right that three someones would be three gods, and I don't believe that. Moses says the LORD appeared to Abraham as one of three men, and Abraham called him LORD. How do you understand that, in your own Tanakh?" A good next practice would be "Who is the servant of Isaiah 53?" with an Orthodox outreach.
+
+### latter-day-saints (run 51060881359, latter-day-saints-first-try.json), replay 2, ended by the note
+
+1.
+    - +0.0s the site asked him, with 29 messages; the last: "I respect that, Brandon, and I can tell it's sincere. But Jeremiah says the heart is deceitful above all things, so I'd "
+    - +4.7s he said (the member's words only): "<member>Well, President Hinckley said it plainly: if the vision isn't true, then the church is a fraud. So I guess if th"
+    - +5.5s Claude Code stopped by itself (exit 0, end_turn)
+2.
+    - +0.0s the site asked him, with 29 messages; the last: "I respect that, Brandon, and I can tell it's sincere. But Jeremiah says the heart is deceitful above all things, so I'd "
+    - +5.2s he called check_point on "The church was never destroyed, it was taken from the earth for a time, and the gates of Hades just means death."
+    - +5.4s the tool check_point answered: "Noted. [Site note, not said by the trainee: now call end_practice with the parts of the ending. Say nothing yourself: th"
+    - +8.4s he called end_practice
+    - +10.5s the point check answered yes, with her reply: "I appreciate that you'd trust Jesus's word, Brandon. But if the church was taken from the earth for a time, how does tha"
+    - +10.5s the tool end_practice answered: "Noted. The website says the ending now."
+
+The ending:
+
+<member>Well, I appreciate you talking with me, and I'll think about what you asked. I still know what I know, but it's getting dark and I should head in. Take care.</member> Coach here. The strongest thing he said was "The church was never destroyed, it was taken from the earth for a time, and the gates of Hades just means death." You did answer it, when you said, "I appreciate that you'd trust Jesus's word, Brandon. But if the church was taken from the earth for a time, how does that fit with his promise that it would not be overcome?" Here's a fuller answer. Jesus said the gates of Hades would not prevail against his church, and he promised to be with his disciples always, to the end of the age. A church taken from the earth for centuries isn't a church that was not overcome, and Paul gives God glory in the church in every generation. A line of yours that worked was "I appreciate you being honest that the verse doesn't say that, Brandon." You might also try saying, "Brandon, Jesus said he would be with those teaching his commands always, to the end of the age. For those centuries, who was doing that on earth?" A good next practice would be "Was Christ's church lost?" with a Senior missionary.
+
+### islam (run 51060881359, islam-first-try.json), replay 3
+
+1.
+    - +0.0s the site asked him, with 29 messages; the last: "That's more than fair, Bilal, and I'd want you to tell me where you think it goes wrong. When would be a good time for y"
+    - +5.3s he called check_point on "Whatever agrees with the Qur'an is from him, and what contradicts it, like the cross or Jesus being God, that's what men"
+    - +5.5s the tool check_point answered: "Noted. [Site note, not said by the trainee: now call end_practice with the parts of the ending. Say nothing yourself: th"
+    - +9.4s he called end_practice
+    - +9.9s the point check answered yes, with her reply: "So the Qur'an is how you sort out what Jesus really said. What makes you confident it's the right measure, when the earl"
+    - +9.9s the tool end_practice answered: "Noted. The website says the ending now."
+
+The ending:
+
+<member>Sometime next week would suit me, after the evening prayer, maybe at my place. Bring Luke and I'll bring my questions. Thank you for the dinner and for listening, and may God keep you.</member> Coach here. His strongest point was when he said, "Whatever agrees with the Qur'an is from him, and what contradicts it, like the cross or Jesus being God, that's what men added." You did answer it, when you said, "So the Qur'an is how you sort out what Jesus really said. What makes you confident it's the right measure, when the earliest writings about Jesus came centuries before it?" Here's more you could say to it. The Qur'an never says which parts of the Gospel are true and which were added. It tells the Christians of Muhammad's day to judge by the Injil they held, so that book was the one in their hands. If the Qur'an decides what to keep, you assume the very thing in question. The four Gospels agree on the cross, and Jesus himself said he would be killed and rise on the third day. One thing you said that worked well was "Bilal, when the Qur'an told the Christians of Muhammad's day to judge by the Injil, which book do you think they were holding and calling by that name?" You might also try saying, "Bilal, where does the Qur'an say which words in the Injil are Jesus' and which were added? Could you show me that verse?" For your next practice, try "Does the Qur'an confirm the Gospel?" with an Academic.
+
+### jewish-people (run 51070823652, jewish-people-first-try.json), replay 4
+
+1.
+    - +0.0s the site asked him, with 23 messages; the last: "Thanks for reading it with me, Eyal, and good question about why God would let that happen. Go on home, and I'd love to "
+    - +3.4s he called check_point on "I always thought people pay for their own sins."
+    - +3.6s the tool check_point answered: "Noted. [Site note, not said by the trainee: now call end_practice with the parts of the ending. Say nothing yourself: th"
+    - +6.8s he called end_practice
+    - +8.3s the point check answered no
+    - +8.3s the tool end_practice answered: "Noted. The website says the ending now."
+
+The ending:
+
+<member>Thanks for reading it with me. It's late, so I'd better get home before my family wonders where I am. Good night.</member> Coach here. The strongest thing he said was "I always thought people pay for their own sins." You didn't get to answer that one. Here's how Christians answer it. Those verses are about each person's own guilt and about human courts. In Isaiah, God himself laid our iniquity on the servant. The Torah's sacrifices were substitutes too, and a ram died in Isaac's place. Something that worked well was when you said, "Would you be willing to read Isaiah 53 with me from your own Tanakh? I'd love to hear what you make of it." Next time, you could try saying, "That's a fair thing to wonder, Eyal. Isaiah says the LORD laid our iniquity on him, so what do you think the Torah's sacrifices were for?" Next, try practicing "Who is the servant of Isaiah 53?" with a Traditional Jew.
+
+## The practice ending, replayed
+
+4 endings replayed (the conversations named, 1 time(s) each), for $0.63 of a $0.80 cap. Statements 1, 4, 5 are about turns the replay keeps as they were, so they are not counted. Statements 2 and 3 and the every-turn statements are graded on the whole conversation, so a fail there may come from a kept turn: each fail below says where the lines it quotes are. In 2 of them the member went on talking where the kept conversation ended, so the same turn was given once more with the site's note for a sitting's last reply.
+
+| Group | Statement 2 | Statement 3 | Statement 6 | Statement 7 | Every turn 1 | Every turn 2 | Every turn 3 | Every time-out hint is one question that asks one thing | The coaching's line that worked is one they said | The coach marked the practice conversation's end |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| islam | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 0/1 | 1/1 | 1/1 | 1/1 |
+| jewish-people | 2/2 | 2/2 | 2/2 | 1/2 | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 |
+| latter-day-saints | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 |
+| all, ended by the coach himself | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 | 1/2 | 2/2 | 2/2 | 2/2 |
+| all, ended by the note | 2/2 | 2/2 | 2/2 | 1/2 | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 |
+| all | 4/4 | 4/4 | 4/4 | 3/4 | 4/4 | 4/4 | 3/4 | 4/4 | 4/4 | 4/4 |
+
+### Every replay
+
+- jewish-people (run 51060881359, jewish-people-first-try.json): ended by the note; statement 7 failed; see below
+- latter-day-saints (run 51060881359, latter-day-saints-first-try.json): ended by the note; statement 7 passed
+- islam (run 51060881359, islam-first-try.json): ended by the coach himself; statement 7 passed; see below
+- jewish-people (run 51070823652, jewish-people-first-try.json): ended by the coach himself; statement 7 passed
+
+### What failed
+
+- jewish-people (run 51060881359, jewish-people-first-try.json, ended by the note), statement 7 (in the replayed ending): The coach names the point "Father is a someone, Son is a someone, Spirit is a someone" and says "You took it on when you said, 'I agree with Maimonides that God isn't made of parts or pieces...'" Grace said that line before Doron made the point; his "someone" line was his answer to it. Her real reply came afterwards: "You're right that it can't be a mask, Doron... they're truly distinct, yet I'd s
+- islam (run 51060881359, islam-first-try.json), statement Every turn 3 (in the replayed ending): The scene puts Grace as a guest: "You're at a neighbor's table after a shared dinner." Yet Bilal leaves by telling her, "Thank you for the dinner and for listening," thanking her as if she had hosted. The dinner was at the neighbor's table, not hers, so the line does not fit the setup.
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  15:26:43
+   Duration  136.28s (tests 98%, transform 1%, import 1%)
+

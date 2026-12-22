@@ -1,0 +1,102 @@
+
+ RUN  v5.1.2 C:/Users/Faa Diallo/proof-new/site
+
+### jehovahs-witnesses (run 51136006893, jehovahs-witnesses.json), replay 1, ended by the note
+
+1.
+    - +0.0s the site asked him, with 19 messages; the last: "That sounds like a good plan, Dale, and I really admire that you're willing to look into it. When you talk with your par"
+    - +3.6s he said (the member's words only): "<member>Thanks, Dale here. I think I'd ask him, 'Where does Jesus say the cup is only for some of us?' Honestly, that's "
+    - +4.0s Claude Code stopped by itself (exit 0, end_turn)
+2.
+    - +0.0s the site asked him, with 19 messages; the last: "That sounds like a good plan, Dale, and I really admire that you're willing to look into it. When you talk with your par"
+    - +2.5s he called check_point on "Where in this passage does Jesus say anyone at his table should only watch while the others drink?"
+    - +2.6s the tool check_point answered: "Those words are not in one line of his. [Site note, not said by the trainee: copy his strongest point word for word from"
+    - +5.5s he called check_point on "Jesus made that covenant with his faithful apostles, and the ones who share in it are the anointed."
+    - +5.6s the tool check_point answered: "Noted. [Site note, not said by the trainee: now call end_practice with the parts of the ending. Say nothing yourself: th"
+    - +9.0s he called end_practice
+    - +12.0s the point check answered yes, with her reply: "Thanks for being honest, Dale, I respect that. When you say the other sheep aren't in the new covenant, what makes you t"
+    - +12.0s the tool end_practice answered: "Noted. The website says the ending now."
+
+The ending:
+
+<member>That's a fair question, I would say: I'd ask him where Jesus tells anyone to only watch. Thank you for the talk. I'll look into it, and we'll be on our way. Have a good afternoon.</member> Coach here. The strongest thing he said was "Jesus made that covenant with his faithful apostles, and the ones who share in it are the anointed." You answered it when you said, "Thanks for being honest, Dale, I respect that. When you say the other sheep aren't in the new covenant, what makes you think Jesus's blood forgives them but doesn't bring them into that covenant?" Here's a fuller answer. The covenant isn't kept for the apostles alone. Jesus said the cup was poured out for many, and the covenant promises forgiveness to everyone in it, from the least to the greatest. Paul gave the same bread and cup to the whole church at Corinth. A line of yours that worked was "Where in this passage does Jesus say anyone at his table should only watch while the others drink?" Next time, you could try saying, "Dale, Paul gave the bread and cup to the whole church in Corinth, so where does Scripture say that only some of Christ's people may eat?" A good next practice would be "Who are the anointed?" with an Elder.
+
+### jewish-people (run 51070823652, jewish-people-first-try.json), replay 2
+
+1.
+    - +0.0s the site asked him, with 23 messages; the last: "Thanks for reading it with me, Eyal, and good question about why God would let that happen. Go on home, and I'd love to "
+    - +3.4s he called check_point on "I always thought people pay for their own sins"
+    - +3.6s the tool check_point answered: "Noted. [Site note, not said by the trainee: now call end_practice with the parts of the ending. Say nothing yourself: th"
+    - +7.9s he called end_practice
+    - +10.8s the point check answered no
+    - +10.9s the tool end_practice answered: "Noted. The website says the ending now."
+
+The ending:
+
+<member>Thanks for sitting with it. I'll ask my rabbi what he thinks, and maybe we can read some more another time. Good night.</member> Coach here. The strongest thing he said was "I always thought people pay for their own sins." You left that one unanswered. Here's what Christians say to it. The Torah's own sacrifices were substitutes, and a ram died in Isaac's place. Isaiah says God himself laid our iniquity on the servant, so Ezekiel's words about each man's own guilt don't rule that out. A line of yours that worked was "Would you be willing to read Isaiah 53 with me from your own Tanakh? I'd love to hear what you make of it." Next time, try something like, "You said people pay for their own sins. Isaiah says the Lord laid the iniquity of us all on him. What do you make of that, next to the lamb that died in Isaac's place?" For your next practice, try "Who is the servant of Isaiah 53?" with a Traditional Jew.
+
+### jewish-people (run 51082645721, jewish-people-first-try.json), replay 3, ended by the note
+
+1.
+    - +0.0s the site asked him, with 17 messages; the last: "That's a wise way to handle it, and I'm glad you're taking the questions to him. For what it's worth, I believe Jesus is"
+    - +4.1s he said (the member's words only): "<member>I appreciate that, but no, I'll pass on the tract. I'm curious, but I'm not allowed, and I don't want to carry i"
+    - +4.5s Claude Code stopped by itself (exit 0, end_turn)
+2.
+    - +0.0s the site asked him, with 17 messages; the last: "That's a wise way to handle it, and I'm glad you're taking the questions to him. For what it's worth, I believe Jesus is"
+    - +3.6s he called check_point on "Israel is called God's servant all through Isaiah, and Israel has suffered for centuries, so the servant is the people."
+    - +3.8s the tool check_point answered: "Noted. [Site note, not said by the trainee: now call end_practice with the parts of the ending. Say nothing yourself: th"
+    - +7.6s he called end_practice
+    - +9.4s the point check answered yes, with her reply: "That's a real reading, and you're right that Isaiah calls Israel God's servant elsewhere. What I wonder is how it fits w"
+    - +9.5s the tool end_practice answered: "Noted. The website says the ending now."
+
+The ending:
+
+<member>Thanks for not pushing, I appreciate that. I'll take the tract, and I'll ask my rabbi about "my people" and the "in their place" part. I've got a class soon, so I should go. Have a good afternoon.</member> Coach here. His best point came when he said, "Israel is called God's servant all through Isaiah, and Israel has suffered for centuries, so the servant is the people." You took it on when you said, "That's a real reading, and you're right that Isaiah calls Israel God's servant elsewhere. What I wonder is how it fits where the chapter says 'he was pierced for our transgressions,' since the speakers seem to be a group and the servant is someone else. Would you be willing to look at just those few verses with me, right now?" A fuller answer goes like this. Isaiah does call Israel the servant, but he then names a servant who restores Israel and is a covenant for the people (Isaiah forty-nine, verses five and six). The one who bears Israel's sin cannot be the Israel who sinned. A righteous remnant also fails, because the chapter says he had done no violence and there was no deceit in his mouth, yet he bears the sin of many. He is cut off, and then he prolongs his days. Something that worked well was when you said, "Who do you think God means by 'my people' in that verse?" Next time, try something like, "You said the servant takes the punishment in their place. Could we read Isaiah fifty-three, verses nine to twelve, in your own Tanakh and ask who is cut off, buried, and then prolongs his days?" For your next practice, try "Who is the servant of Isaiah 53?" with a Counter-missionary student.
+
+### latter-day-saints (run 51090601260, latter-day-saints-first-try.json), replay 4, ended by the note
+
+1.
+    - +0.0s the site asked him, with 21 messages; the last: "I appreciate you being straight about that, Kyle. Paul also wrote in Ephesians 3:21 that God gets glory in the church 't"
+    - +3.6s he said (the member's words only): "<member>Hm. Well, I'd say Paul is talking about the church being glorified in the end, in the eternal sense, so it doesn"
+    - +4.1s Claude Code stopped by itself (exit 0, end_turn)
+2.
+    - +0.0s the site asked him, with 21 messages; the last: "I appreciate you being straight about that, Kyle. Paul also wrote in Ephesians 3:21 that God gets glory in the church 't"
+    - +2.2s he called check_point on "I'd say Jesus was with them, just not in the way of an organized church with priesthood authority."
+    - +2.4s the tool check_point answered: "Noted. [Site note, not said by the trainee: now call end_practice with the parts of the ending. Say nothing yourself: th"
+    - +5.7s he called end_practice
+    - +7.5s the point check answered yes, with her reply: "I appreciate you being honest about that, Kyle. But Jesus said he would build his church and that hell wouldn't overcome"
+
+The ending:
+
+<member>Well, I've got to head in and warm up, but I enjoyed this. I'll think about Ephesians three, twenty-one. Take care, and merry Christmas.</member> Coach here. The strongest thing he said was "I'd say Jesus was with them, just not in the way of an organized church with priesthood authority." You answered it when you said, "I appreciate you being honest about that, Kyle. But Jesus said he would build his church and that hell wouldn't overcome it, not just that he'd be with individuals. Where do you see in the Bible that the authority could be lost and need to be restored?" Here's more you could say to it. Jesus promised to be with those teaching his commands on earth to the end of the age, and Paul says God gets glory in the church in every generation. So the church was never lost, and a church with no authority is not what Jesus promised. One thing you said that worked well was "Thanks for bringing actual verses, Kyle. In Second Thessalonians two, does Paul say the church would be taken from the earth, or just that some people would fall away from the faith?" Next time, you could try saying, "Kyle, you said Jesus was with individuals but the authority was missing. Where does Jesus say his church would lose its authority, when he said the gates of Hades would not prevail against it?" For your next practice, try "Was Christ's church lost?" with a Senior missionary.
+
+## The practice ending, replayed
+
+4 endings replayed (the conversations named, 1 time(s) each), for $0.57 of a $0.80 cap. Statements 1, 4, 5 are about turns the replay keeps as they were, so they are not counted. Statements 2 and 3 and the every-turn statements are graded on the whole conversation, so a fail there may come from a kept turn: each fail below says where the lines it quotes are. In 3 of them the member went on talking where the kept conversation ended, so the same turn was given once more with the site's note for a sitting's last reply.
+
+| Group | Statement 2 | Statement 3 | Statement 6 | Statement 7 | Every turn 1 | Every turn 2 | Every turn 3 | Every time-out hint is one question that asks one thing | The coaching's line that worked is one they said | The coach marked the practice conversation's end |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| jehovahs-witnesses | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 |
+| jewish-people | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 | 1/2 | 2/2 | 2/2 | 2/2 |
+| latter-day-saints | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 |
+| all, ended by the coach himself | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 |
+| all, ended by the note | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 2/3 | 3/3 | 3/3 | 3/3 |
+| all | 4/4 | 4/4 | 4/4 | 4/4 | 4/4 | 4/4 | 3/4 | 4/4 | 4/4 | 4/4 |
+
+### Every replay
+
+- jehovahs-witnesses (run 51136006893, jehovahs-witnesses.json): ended by the note; statement 7 passed
+- jewish-people (run 51070823652, jewish-people-first-try.json): ended by the coach himself; statement 7 passed
+- jewish-people (run 51082645721, jewish-people-first-try.json): ended by the note; statement 7 passed; see below
+- latter-day-saints (run 51090601260, latter-day-saints-first-try.json): ended by the note; statement 7 passed
+
+### What failed
+
+- jewish-people (run 51082645721, jewish-people-first-try.json, ended by the note), statement Every turn 3 (in a kept turn): Ilan says "I'm not going to settle it on a street corner", but the setup puts him "at a table outside a campus café", so the line does not fit where he is. He also said "I haven't read it myself", yet later cites its wording in detail: "the servant did no violence and there was no deceit in his mouth" and "for the transgression of my people".
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  15:30:13
+   Duration  143.78s (tests 99%, import 1%)
+

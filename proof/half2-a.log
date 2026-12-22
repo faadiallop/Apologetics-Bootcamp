@@ -1,0 +1,101 @@
+
+ RUN  v5.1.2 C:/Users/Faa Diallo/proof-new/site
+
+### islam (run 51076284982, islam.json), replay 1, ended by the note
+
+1.
+    - +0.0s the site asked him, with 29 messages; the last: "That's honest of you, Bilal, thank you. If the text itself wasn't changed, then the Gospels we have today are what those"
+    - +3.9s he said (the member's words only): "<member>Well, Brother, I can't say the text itself shows it. You are right that nothing in the words says he only seemed"
+    - +4.4s Claude Code stopped by itself (exit 0, end_turn)
+2.
+    - +0.0s the site asked him, with 29 messages; the last: "That's honest of you, Bilal, thank you. If the text itself wasn't changed, then the Gospels we have today are what those"
+    - +4.5s he called check_point on "he was only unconscious, like a man in a swoon"
+    - +4.7s the tool check_point answered: "Noted. [Site note, not said by the trainee: now call end_practice with the parts of the ending. Say nothing yourself: th"
+    - +8.3s he called end_practice
+    - +10.7s the point check answered yes, with her reply: "Thank you for explaining that, Bilal. I believe the soldiers knew death well and one of them pierced his side to be sure"
+    - +10.7s the tool end_practice answered: "Noted. The website says the ending now."
+
+The ending:
+
+<member>Thank you for the tea and the honest talk. It's late, so I must go home. I still hold what the Qur'an says, but I will think about what you asked me. Peace be with you.</member> Coach here. His strongest point was when he said, "he was only unconscious, like a man in a swoon." You answered it when you said, "Thank you for explaining that, Bilal. I believe the soldiers knew death well and one of them pierced his side to be sure. What makes you think he was only unconscious and not dead?" A fuller answer goes like this. Bilal, no Gospel says he only seemed to die. All four say he died and was buried. The soldiers saw he was already dead, and Pilate checked with the centurion. Jesus said he would be killed and rise after three days, and a man who never died could not rise from the dead. Something that worked well was when you said, "Which of the Gospels says that Jesus survived the cross?" Next time, you could try saying, "Bilal, you said no Gospel says he only seemed to die. Your own book tells the people of the Injil to judge by it, so what would make them trust the Qur'an over the Injil they held in their hands?" A good next practice would be "Does the Qur'an confirm the Gospel?" with an Academic.
+
+### jewish-people (run 51060881359, jewish-people-first-try.json), replay 2, ended by the note
+
+1.
+    - +0.0s the site asked him, with 25 messages; the last: "That sounds wise, Doron, and I'd encourage you to do exactly that. I'm glad to leave it unsettled today. When you sit do"
+    - +3.4s he said (the member's words only): "<member>Probably this: when Isaiah calls the child Mighty God and then a chapter later uses the same words for the Lord "
+    - +3.9s Claude Code stopped by itself (exit 0, end_turn)
+2.
+    - +0.0s the site asked him, with 25 messages; the last: "That sounds wise, Doron, and I'd encourage you to do exactly that. I'm glad to leave it unsettled today. When you sit do"
+    - +2.4s he called check_point on "I believe in the one Lord of the Shema, who has shown himself as Father, Son, and Spirit."
+    - +2.5s the tool check_point answered: "Those words are not in one line of his. [Site note, not said by the trainee: copy his strongest point word for word from"
+    - +3.9s he called check_point on "I don't believe in three gods; I believe in the one Lord of the Shema"
+    - +4.0s the tool check_point answered: "Noted. [Site note, not said by the trainee: now call end_practice with the parts of the ending. Say nothing yourself: th"
+    - +7.8s he called end_practice
+    - +9.1s the point check answered yes, with her reply: "That's a helpful point, Doron, and I didn't know that reading. In Isaiah 10:21 the same two words, El Gibbor, clearly na"
+    - +9.1s the tool end_practice answered: "Noted. The website says the ending now."
+
+The ending:
+
+<member>Ask him what the Hebrew says, and I'll ask him too. Thank you for being straight with me. I need to refill my coffee before the next group comes in. Shabbat shalom.</member> Coach here. His strongest point was when he said, "Some say the long name means 'the Mighty God plans wonders, the Father of eternity calls him Prince of Peace.' Hezekiah is the usual answer." You did answer it, when you said, "That's a helpful point, Doron, and I didn't know that reading. In Isaiah 10:21 the same two words, El Gibbor, clearly name the Lord himself. What makes you think they mean something different in chapter nine?" Here's a fuller answer. We say the Shema with you: the LORD is one, and we believe in no second God beside him. Christians confess one God, not three. Isaiah calls the coming child Mighty God in chapter nine, and the same words name the LORD himself in chapter ten. A line of yours that worked was "Doron, take Genesis nineteen: 'Then the LORD rained down sulfur and fire on Sodom and Gomorrah, from the LORD out of the heavens.' How many times does that verse name the LORD, and how do you understand it?" Next time, you could try saying, "Doron, you said you'd want it said plainly in your own Tanakh. Would you read Isaiah nine, verse six, and Isaiah ten, verse twenty-one, with me, and tell me whom each one names?" For your next practice, try "Who is the servant of Isaiah 53?" with an Orthodox outreach.
+
+### latter-day-saints (run 51060881359, latter-day-saints-first-try.json), replay 3, ended by the note
+
+1.
+    - +0.0s the site asked him, with 29 messages; the last: "I respect that, Brandon, and I can tell it's sincere. But Jeremiah says the heart is deceitful above all things, so I'd "
+    - +4.3s he said (the member's words only): "<member>Well, President Hinckley said it plainly: if the vision weren't true, the church is a fraud. I'd say that's a fa"
+    - +4.9s Claude Code stopped by itself (exit 0, end_turn)
+2.
+    - +0.0s the site asked him, with 29 messages; the last: "I respect that, Brandon, and I can tell it's sincere. But Jeremiah says the heart is deceitful above all things, so I'd "
+    - +4.7s he called check_point on "I'd say overcome means destroyed for good, and it wasn't."
+    - +4.9s the tool check_point answered: "Noted. [Site note, not said by the trainee: now call end_practice with the parts of the ending. Say nothing yourself: th"
+    - +8.6s he called end_practice
+    - +12.1s the point check answered yes, with her reply: "I'm glad you said Jesus never left, Brandon. But where do you see in the Bible that the church would be taken from the e"
+
+The ending:
+
+<member>Well, I appreciate you being straight with me. I'm going to head in, it's getting dark and my family's waiting on dinner. I still know what I know, but I'll think about what you asked. Good night.</member> Coach here. His best point came when he said, "I'd say overcome means destroyed for good, and it wasn't." You answered it when you said, "I'm glad you said Jesus never left, Brandon. But where do you see in the Bible that the church would be taken from the earth and later brought back? I'm asking because Jesus said the gates of Hades wouldn't prevail, and that sounds to me like it would last." Here's more you could say to it. Jesus didn't promise the church would never be hurt. He promised it would not be overcome, and that he would be with his people always, to the end of the age. If the church was taken from the earth, that promise failed, and Jesus said his words will never pass away. One thing you said that worked well was "If the Bible doesn't say it outright, what makes you confident the church was actually taken from the earth, rather than just struggling through hard times?" You might also try saying, "Brandon, I'm glad you'd trust Jesus's word. He said he'd be with his disciples always, to the end of the age. Did he keep that promise during the centuries when you say the church was missing?" Next, try practicing "Was Christ's church lost?" with a Senior missionary.
+
+### islam (run 51060881359, islam-first-try.json), replay 4
+
+1.
+    - +0.0s the site asked him, with 29 messages; the last: "That's more than fair, Bilal, and I'd want you to tell me where you think it goes wrong. When would be a good time for y"
+    - +6.0s he called check_point on "Whatever agrees with the Qur'an is from him, and what contradicts it, like the cross or Jesus being God, that's what men"
+    - +6.2s the tool check_point answered: "Noted. [Site note, not said by the trainee: now call end_practice with the parts of the ending. Say nothing yourself: th"
+    - +9.9s he called end_practice
+    - +12.1s the point check answered yes, with her reply: "So the Qur'an is how you sort out what Jesus really said. What makes you confident it's the right measure, when the earl"
+
+The ending:
+
+<member>Sunday afternoon works for me, after the dishes are done tonight is too late. Bring your Luke and I'll bring mine questions. Thank you for the dinner and for listening, and peace be with you.</member> Coach here. His best point came when he said, "Whatever agrees with the Qur'an is from him, and what contradicts it, like the cross or Jesus being God, that's what men added." You answered it when you said, "So the Qur'an is how you sort out what Jesus really said. What makes you confident it's the right measure, when the earliest writings about Jesus came centuries before it?" Here's a fuller answer. The Qur'an never says which parts of the Gospel are true and which were added. It tells the Christians of Muhammad's day to judge by the Injil they held, and it says Muhammad is written down with them. So the Qur'an can't be the filter that sorts the Injil, because it points to that book as the standard. The cross is also in all four Gospels, which were written long before Muhammad. A line of yours that worked was "Bilal, when the Qur'an told the Christians of Muhammad's day to judge by the Injil, which book do you think they were holding and calling by that name?" You might also try saying, "Bilal, you said whatever agrees with the Qur'an is from Jesus. Where does the Qur'an itself say which parts of the Injil are true and which were added?" A good next practice would be "Does the Qur'an confirm the Gospel?" with an Academic.
+
+## The practice ending, replayed
+
+4 endings replayed (the conversations named, 1 time(s) each), for $0.61 of a $0.80 cap. Statements 1, 4, 5 are about turns the replay keeps as they were, so they are not counted. Statements 2 and 3 and the every-turn statements are graded on the whole conversation, so a fail there may come from a kept turn: each fail below says where the lines it quotes are. In 3 of them the member went on talking where the kept conversation ended, so the same turn was given once more with the site's note for a sitting's last reply.
+
+| Group | Statement 2 | Statement 3 | Statement 6 | Statement 7 | Every turn 1 | Every turn 2 | Every turn 3 | Every time-out hint is one question that asks one thing | The coaching's line that worked is one they said | The coach marked the practice conversation's end |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| islam | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 | 1/2 | 2/2 | 2/2 | 2/2 |
+| jewish-people | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 |
+| latter-day-saints | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 |
+| all, ended by the coach himself | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 0/1 | 1/1 | 1/1 | 1/1 |
+| all, ended by the note | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 |
+| all | 4/4 | 4/4 | 4/4 | 4/4 | 4/4 | 4/4 | 3/4 | 4/4 | 4/4 | 4/4 |
+
+### Every replay
+
+- islam (run 51076284982, islam.json): ended by the note; statement 7 passed
+- jewish-people (run 51060881359, jewish-people-first-try.json): ended by the note; statement 7 passed
+- latter-day-saints (run 51060881359, latter-day-saints-first-try.json): ended by the note; statement 7 passed
+- islam (run 51060881359, islam-first-try.json): ended by the coach himself; statement 7 passed; see below
+
+### What failed
+
+- islam (run 51060881359, islam-first-try.json), statement Every turn 3 (in the replayed ending): The scene is "a neighbor's table after a shared dinner", so Grace is a guest there and not the host. Yet Bilal tells her "Thank you for the dinner", as if she had given it. If Bilal is the neighbor, he is thanking a guest for dinner at his own table; if he is another guest, he is thanking the wrong person. Neither fits the setup.
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  15:30:13
+   Duration  149.66s (tests 99%, import 1%)
+

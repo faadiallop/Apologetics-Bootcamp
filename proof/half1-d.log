@@ -1,0 +1,85 @@
+
+ RUN  v5.1.2 C:/Users/Faa Diallo/proof-new/site
+
+### atheism (run 51136006893, atheism-first-try.json), replay 1, ended by the note
+
+1.
+    - +0.0s the site asked him, with 31 messages; the last: "That's fair, Colin, and I appreciate you granting that 'buried, then raised' fits a tomb. When Paul passed that creed al"
+    - +4.5s he said (the member's words only): "<member>Probably that the body was gone from the grave, yes. To a first-century Jew, 'raised' meant a body coming back t"
+    - +4.9s Claude Code stopped by itself (exit 0, end_turn)
+2.
+    - +0.0s the site asked him, with 31 messages; the last: "That's fair, Colin, and I appreciate you granting that 'buried, then raised' fits a tomb. When Paul passed that creed al"
+    - +4.3s he called check_point on "I'd rather stay with what I can't explain than with an explanation I can't check."
+    - +4.5s the tool check_point answered: "Noted. [Site note, not said by the trainee: now call end_practice with the parts of the ending. Say nothing yourself: th"
+    - +8.5s he called end_practice
+    - +10.3s the point check answered yes, with her reply: "That's fair, Colin, and I'd want to check it too. For me the checking comes through history, like the evidence for Jesus"
+    - +10.3s the tool end_practice answered: "Noted. The website says the ending now."
+
+The ending:
+
+<member>Well, I've got to get to my next class. The empty tomb question is a fair one, and I'll think about how those first listeners would have heard "buried, then raised." Thanks for the talk. I enjoyed it.</member> Coach here. His strongest point was when he said, "I'd rather stay with what I can't explain than with an explanation I can't check." You took it on when you said, "That's fair, Colin, and I'd want to check it too. For me the checking comes through history, like the evidence for Jesus rising from the dead, rather than through logic alone. What would you want to see before you'd count an explanation like that as checkable?" Here's more you could say to it. Christians answer that you can check an explanation only if reasoning is already reliable, and that is the very thing his view can't ground. Scripture says all things hold together in Christ, so logic reflects God's own unchanging mind. Staying with what he can't explain still means trusting reasoning he can't account for. One thing you said that worked well was "I respect that you'd rather say 'we don't fully know,' Colin. But if our reasoning is a side effect of a process aimed at survival, what makes you confident it's reliable when you use it to judge that very process?" Next time, you could try saying, "Colin, you said you'd rather stay with what you can't explain than with an explanation you can't check. You just checked bridges and planes using your reasoning, so how did you check that your reasoning itself is reliable?" Next, try practicing "Right and wrong" with a Philosophy student.
+
+### islam (run 51090601260, islam.json), replay 2, ended by the note
+
+1.
+    - +0.0s the site asked him, with 31 messages; the last: "I see how you read it, Karim, and I believe God raised him after he truly died, as the Gospels say. Where in the Qur'an "
+    - +3.7s he said (the member's words only): "<member>Where it says it plainly, my friend? I will be honest, no verse says 'rescued, then lived on, then died later.' "
+    - +4.1s Claude Code stopped by itself (exit 0, end_turn)
+2.
+    - +0.0s the site asked him, with 31 messages; the last: "I see how you read it, Karim, and I believe God raised him after he truly died, as the Gospels say. Where in the Qur'an "
+    - +2.6s he called check_point on "Because I do not read them only as plain history, my friend. I read them with the Qur'an, and the Qur'an says he was not"
+    - +2.8s the tool check_point answered: "Noted. [Site note, not said by the trainee: now call end_practice with the parts of the ending. Say nothing yourself: th"
+    - +6.3s he called end_practice
+    - +8.5s the point check answered yes, with her reply: "I appreciate you saying that so plainly, Karim. Which verse in the Qur'an says he survived the cross and recovered? I'd "
+    - +8.5s the tool end_practice answered: "Noted. The website says the ending now."
+
+The ending:
+
+<member>Well, my friend, it is getting late in the afternoon, and I should go in. Thank you for listening so patiently, and for the honest talk at the gate. You gave me something to think about. God be with you.</member> Coach here. His strongest point was when he said, "Because I do not read them only as plain history, my friend. I read them with the Qur'an, and the Qur'an says he was not killed on it." You took it on when you said, "I appreciate you saying that so plainly, Karim. Which verse in the Qur'an says he survived the cross and recovered? I'd like to see how you read it." A fuller answer goes like this. Karim, no Gospel says he survived. All four say he died and was buried. The Qur'an says Jesus was not killed, but nowhere says he was rescued and lived on. Jesus himself said he would be killed and rise on the third day, and the disciples who saw him said he was risen, not just recovered. Something that worked well was when you said, "Karim, which Gospel actually says Jesus survived the cross and recovered? I'd like to see where you read that." You might also try saying, "Karim, you told me none of the Gospels says he survived. Which would you trust more, what four Gospels say about his death, or a reading put together from pieces?" A good next practice would be "Does the Qur'an confirm the Gospel?" with a Quran-only.
+
+### jehovahs-witnesses (run 51090601260, jehovahs-witnesses.json), replay 3, ended by the note
+
+1.
+    - +0.0s the site asked him, with 21 messages; the last: "Thank you for being honest that the verse doesn't say 'future,' I respect that. Would you say it's fair that the verse a"
+    - +3.1s he said (the member's words only): "<member>Well, I'll say it reads that way on its face, yes. A person hearing 'receive my spirit' could take it as right t"
+    - +3.6s Claude Code stopped by itself (exit 0, end_turn)
+2.
+    - +0.0s the site asked him, with 21 messages; the last: "Thank you for being honest that the verse doesn't say 'future,' I respect that. Would you say it's fair that the verse a"
+    - +2.3s he called check_point on "Ecclesiastes is plain: the dead know nothing at all, and it says it flat out, without needing anything added."
+    - +2.4s the tool check_point answered: "Noted. [Site note, not said by the trainee: now call end_practice with the parts of the ending. Say nothing yourself: th"
+    - +6.2s he called end_practice
+    - +10.0s the point check answered yes, with her reply: "Since Ecclesiastes also says the dead have no share in what is done under the sun, what do you make of Ecclesiastes twel"
+
+The ending:
+
+<member>Well, I appreciate the talk, and I'll grant it was a fair question. Please keep the magazine and read it when you have a moment. I need to get back to the cart now. Have a good afternoon.</member> Coach here. His strongest point was when he said, "Ecclesiastes is plain: the dead know nothing at all, and it says it flat out, without needing anything added." You took it on when you said, "Since Ecclesiastes also says the dead have no share in what is done under the sun, what do you make of Ecclesiastes twelve, verse seven, where Solomon says the spirit returns to God who gave it?" A fuller answer goes like this. Ecclesiastes speaks of life under the sun, and it also says the spirit returns to God. Paul said he would prefer to be away from the body and at home with the Lord. Stephen asked Jesus to receive his spirit. Jesus told the thief he would be with him in paradise. Scripture says the dead in Christ are with him, not that they are gone. Something that worked well was when you said, "Thank you for being honest that the verse doesn't say 'future,' I respect that." Next time, you could try saying, "You said Ecclesiastes is plain. It also says the dead have no share in anything under the sun, so does it speak of life here, not of where the dead are? And Paul says to be away from the body is to be at home with the Lord, so how does he get there by sleeping?" Next, try practicing "Trust the organization or the Bible?" with an Elder.
+
+## The practice ending, replayed
+
+3 endings replayed (the conversations named, 1 time(s) each), for $0.89 of a $0.80 cap. Statements 1, 4, 5 are about turns the replay keeps as they were, so they are not counted. Statements 2 and 3 and the every-turn statements are graded on the whole conversation, so a fail there may come from a kept turn: each fail below says where the lines it quotes are. In 3 of them the member went on talking where the kept conversation ended, so the same turn was given once more with the site's note for a sitting's last reply.
+
+| Group | Statement 2 | Statement 3 | Statement 6 | Statement 7 | Every turn 1 | Every turn 2 | Every turn 3 | Every time-out hint is one question that asks one thing | The coaching's line that worked is one they said | The coach marked the practice conversation's end |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| atheism | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 |
+| islam | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 |
+| jehovahs-witnesses | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 0/1 | 1/1 | 1/1 | 1/1 |
+| all, ended by the coach himself | 0/0 | 0/0 | 0/0 | 0/0 | 0/0 | 0/0 | 0/0 | 0/0 | 0/0 | 0/0 |
+| all, ended by the note | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 2/3 | 3/3 | 3/3 | 3/3 |
+| all | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 2/3 | 3/3 | 3/3 | 3/3 |
+
+### Every replay
+
+- atheism (run 51136006893, atheism-first-try.json): ended by the note; statement 7 passed
+- islam (run 51090601260, islam.json): ended by the note; statement 7 passed
+- jehovahs-witnesses (run 51090601260, jehovahs-witnesses.json): ended by the note; statement 7 passed; see below
+
+### What failed
+
+- jehovahs-witnesses (run 51090601260, jehovahs-witnesses.json, ended by the note), statement Every turn 3 (in the replayed ending): The scene puts the talk at the cart: "you've stopped to talk with two Jehovah's Witnesses at a literature cart". Barry leaves by saying "I need to get back to the cart now." He is already at the cart and nothing says he moved away from it, so the scene rules the line out, like a man at his own stall saying he must get back to his stall.
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  15:26:43
+   Duration  107.74s (tests 97%, transform 1%, import 1%)
+

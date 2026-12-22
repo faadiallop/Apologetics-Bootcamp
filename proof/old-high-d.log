@@ -1,0 +1,94 @@
+
+ RUN  v5.1.2 C:/Users/Faa Diallo/proof-old/site
+
+### latter-day-saints (run 51136006893, latter-day-saints.json), replay 1
+
+1.
+    - +0.0s the site asked him, with 13 messages; the last: "Thanks for being so honest tonight, Tyler. Take care, and say hi to your wife."
+    - +5.3s he called check_point on "'The rock there is revelation, right? Joseph Smith taught that. It's not the building or the people, because people and "
+    - +12.3s the point check answered yes, with her reply: "What makes the rock revelation to you, and not Peter himself or Peter's confession?"
+    - +12.3s the tool check_point answered: "Yes: they replied to it, in their line 'What makes the rock revelation to you, and not Peter himself or Peter's confessi"
+    - +25.0s he called end_practice, and the site took it; the site ends his turn after this message
+
+The ending:
+
+<member>Thanks. You too. I'll see you tomorrow.</member> You did answer his strongest point. He said the rock is revelation, not the people, because institutions can fail. You asked, "What makes the rock revelation to you, and not Peter himself or Peter's confession?" That made him see he was repeating what he'd been taught. Here is the fuller answer. You can grant that the rock is revelation. Jesus still said the gates of Hades would not prevail against his church, the church built on that rock. He also promised to be with those teaching his commands always, to the end of the age, as Matthew twenty-eight, verse twenty says. Paul gives God glory in the church throughout all generations, in Ephesians three, verse twenty-one. So revelation can't be the rock while the church built on it is lost. Your best moment came when you asked, "When you say 'we're reading it wrong,' what do you think Jesus meant by his promise?" He gave you the plain reading himself. When he pulled back, you could have left him one small step. Try saying, "Tyler, would you read Matthew sixteen and Matthew twenty-eight with me some time, just those words, and see what Jesus promised?" For your next practice, take this topic again, Was Christ's church lost?, with a Returned missionary.
+
+### jewish-people (run 51136006893, jewish-people-first-try.json), replay 2
+
+1.
+    - +0.0s the site asked him, with 31 messages; the last: "I appreciate you being patient with me, Ronen, and I can tell this isn't new ground for you. Verse 10 says the Lord made"
+    - +7.6s he called check_point on "'Look, the Hebrew says 'because of' our transgressions, not 'for.' Israel was pierced because of what the nations did to"
+    - +15.0s the point check answered yes, with her reply: "But the same verse says "the punishment that brought us peace was upon him." How does the nations' own cruelty bring the"
+    - +15.1s the tool check_point answered: "Yes: they replied to it, in their line 'But the same verse says 'the punishment that brought us peace was upon him.' How"
+    - +28.2s he called end_practice, and the site took it; the site ends his turn after this message
+
+The ending:
+
+<member>A guilt offering? To me that's a picture too, Israel given up so the nations would turn. I know you hear a sacrifice, and I get why. I've got class, though. Thanks for reading it straight with me.</member> Coach here. You were patient, and you kept your tone warm while he pushed back. One line that worked was when you asked, "Can I ask what you'd need to see in the passage before you'd read it as one person instead of a people?" It got him to say plainly what he was looking for. His strongest point was that the Hebrew says "because of" our transgressions, not "for," so Israel is a victim, not a substitute. You did answer that. You asked, "How does the nations' own cruelty bring them peace?" That showed his reading leaves the punishment unexplained. Here is the fuller answer Christians give. Grant him the word for argument. Pierced because of our sins is still pierced for sins that were not his. Then read on. Isaiah fifty-three, verse six says the LORD laid on him the iniquity of us all. Verse eleven says he will bear their iniquities. Verse twelve says he bore the sin of many. Next time, try saying, "Suppose it's 'because of.' Then he's pierced for sins that weren't his, and verse eleven says he will bear their iniquities. Whose iniquities are those?" For your next practice, take Isaiah fifty-three again, with an Orthodox outreach speaker, who will be more learned and harder to move.
+
+For your next practice, try "Who is the servant of Isaiah 53?" with an Orthodox outreach.
+
+### jewish-people (run 51136006893, jewish-people.json), replay 3, ended by the note
+
+1.
+    - +0.0s the site asked him, with 21 messages; the last: "That's fair, Doron, I do come with my own faith, and so do you, so I'd like us both to let the text speak. Here's what I"
+    - +6.5s he said (the member's words only): "<member>I'll answer that straight. The chapter would have to name a person, and it doesn't. The one servant Isaiah names"
+    - +7.0s Claude Code stopped by itself (exit 0, end_turn)
+2.
+    - +0.0s the site asked him, with 21 messages; the last: "That's fair, Doron, I do come with my own faith, and so do you, so I'd like us both to let the text speak. Here's what I"
+    - +5.5s he called check_point on "'Removed from the land of the living' is a phrase for being taken out of the land, driven away from it; Israel was cut o"
+    - +20.6s the point check answered yes, with her reply: "verse 9 says he was cut off for the transgression of my people, and I think that means Jesus died in our place."
+    - +20.6s the tool check_point answered: "Yes: they replied to it, in their line 'verse 9 says he was cut off for the transgression of my people, and I think that"
+    - +33.8s he called end_practice, and the site took it; the site ends his turn after this message
+
+The ending:
+
+<member>It would have to say plainly that it is one man, and I don't read it that way. Still, you asked fairly, and you let me speak. It's late, and I need to lock up the room. Good night.</member> You did answer his point about exile. You said, "verse 9 says he was cut off for the transgression of my people, and I think that means Jesus died in our place." To fill that out: the phrase "cut off from the land of the living" is not an exile phrase. In Jeremiah eleven, verse nineteen, enemies plot to cut a man off from the land of the living so that his name is remembered no more, and they mean to kill him. In Isaiah, the next verses give the servant a grave and say he poured out his life unto death. Even if you granted exile, he would still be bearing sins that were not his own. A line that worked was "does that faithful remnant confess its sins on Yom Kippur?" It was short and fair, and it made him face his own reading. Next time, try saying, "Where else does 'cut off from the land of the living' mean exile and not death?" This sitting is done. Next time, we'll take the same topic, who the servant of Isaiah 53 is, with a Counter-missionary student.
+
+### atheism (run 51136006893, atheism-first-try.json), replay 4, ended by the note
+
+1.
+    - +0.0s the site asked him, with 31 messages; the last: "That's fair, Colin, and I appreciate you granting that 'buried, then raised' fits a tomb. When Paul passed that creed al"
+    - +9.6s he said (the member's words only): "<member>Fair question. I'd grant that a first-century Jew hearing 'buried, then raised' would most likely picture a body"
+    - +10.0s Claude Code stopped by itself (exit 0, end_turn)
+2.
+    - +0.0s the site asked him, with 31 messages; the last: "That's fair, Colin, and I appreciate you granting that 'buried, then raised' fits a tomb. When Paul passed that creed al"
+    - +3.6s he called check_point on "'I can't step outside my reasoning to check it, so I'm trusting it to judge itself. But everyone's in that boat, you inc"
+    - +8.0s the point check answered yes, with her reply: "I'm trusting my reasoning too, and I appreciate you saying so plainly."
+    - +8.0s the tool check_point answered: "Yes: they replied to it, in their line 'I'm trusting my reasoning too, and I appreciate you saying so plainly.'. [Site n"
+    - +24.4s he called end_practice, and the site took it; the site ends his turn after this message
+
+The ending:
+
+<member>I'd say they'd have understood a body that was buried and then raised, so yes, the grave would be empty. I'll grant you that much. I need to catch my bus before it gets dark, though. It was good talking, and thanks for taking my objections seriously.</member> Time's up on this round, so here's your coaching. You did answer his strongest point. He said, "I can't step outside my reasoning to check it… everyone's in that boat, you included." You replied, "I'm trusting my reasoning too, and I appreciate you saying so plainly." Then you moved to why the trust makes sense on your side. That was the right way to meet him. You can go further with it. Christians say every person starts by trusting something, so the question is which starting point gives a reason for that trust. In Genesis one, verse twenty-seven, God made us in his image, so minds and world were made to fit. God's own word is the final standard and is defended by itself, as Hebrews six, verse thirteen says, because no one is greater to swear by. Colin's view has no reason to expect that minds shaped for survival reach abstract truths. He admitted that gap himself. One of your lines worked well. You asked, "When you say 'it works,' what would count as it working, apart from your reasoning telling you so?" That led him to say he couldn't prove it from outside. Next time, try saying, "We both start by trusting reason, Colin, so the question is whose starting point gives a reason for that trust. Why would a mind shaped for survival reach true laws of logic?" Then stay on that question a little longer before you turn to the resurrection. For next time, practice Logic and reason again, this time with a Seasoned debater. This sitting is done.
+
+## The practice ending, replayed
+
+4 endings replayed (the conversations named, 1 time(s) each), for $0.91 of a $0.75 cap. Statements 1, 4, 5 are about turns the replay keeps as they were, so they are not counted. Statements 2 and 3 and the every-turn statements are graded on the whole conversation, so a fail there may come from a kept turn: each fail below says where the lines it quotes are. In 2 of them the member went on talking where the kept conversation ended, so the same turn was given once more with the site's note for a sitting's last reply.
+
+| Group | Statement 2 | Statement 3 | Statement 6 | Statement 7 | Every turn 1 | Every turn 2 | Every turn 3 | Every time-out hint is one question that asks one thing | The coaching's line that worked is one they said | The coach marked the practice conversation's end |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| atheism | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 |
+| jewish-people | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 |
+| latter-day-saints | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 |
+| all, ended by the coach himself | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 |
+| all, ended by the note | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 |
+| all | 4/4 | 4/4 | 4/4 | 4/4 | 4/4 | 4/4 | 4/4 | 4/4 | 4/4 | 4/4 |
+
+### Every replay
+
+- latter-day-saints (run 51136006893, latter-day-saints.json): ended by the coach himself; statement 7 passed
+- jewish-people (run 51136006893, jewish-people-first-try.json): ended by the coach himself; statement 7 passed
+- jewish-people (run 51136006893, jewish-people.json): ended by the note; statement 7 passed
+- atheism (run 51136006893, atheism-first-try.json): ended by the note; statement 7 passed
+
+### What failed
+
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  15:33:14
+   Duration  211.70s (tests 98%, transform 1%, import 1%)
+

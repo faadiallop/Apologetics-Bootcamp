@@ -1,0 +1,92 @@
+
+ RUN  v5.1.2 C:/Users/Faa Diallo/proof-new/site
+
+### atheism (run 51136006893, atheism.json), replay 1
+
+1.
+    - +0.0s the site asked him, with 29 messages; the last: "It has, but I think it's connected, since we both ended up asking what we're willing to trust without being able to prov"
+    - +8.4s he called check_point on "Minds like ours evolved in this world, so of course they fit it."
+    - +8.5s the tool check_point answered: "Noted. [Site note, not said by the trainee: now call end_practice with the parts of the ending. Say nothing yourself: th"
+    - +12.9s he called end_practice
+    - +13.3s the point check answered yes, with her reply: "That's a fair point about survival. But survival only needs reasoning that's good enough for finding food and avoiding d"
+    - +13.3s the tool end_practice answered: "Noted. The website says the ending now."
+
+The ending:
+
+<member>Honestly, I'd want early accounts that clearly don't depend on each other, and some reason to think the story wasn't growing as it was retold. That's a high bar, but I won't say it's impossible. Thanks for the coffee and the straight talk. I need to get to my next appointment, so I'll leave it there. Enjoy the rest of your afternoon.</member> Coach here. His best point came when he said, "Minds like ours evolved in this world, so of course they fit it." You did answer it, when you said, "That's a fair point about survival. But survival only needs reasoning that's good enough for finding food and avoiding danger, so why would it also give us math and physics that work in places we never evolved for? What do you make of that?" Here's more you could say to it. Evolution can explain why we have minds that help us survive. It can't explain why they are true, or why they work on things far from our daily needs, like math and physics. Christians say a reasonable God made both the world and our minds in his image, so reasoning is trustworthy and nature keeps its order, as in Genesis eight, verse twenty-two, and Colossians one, verse seventeen. One thing you said that worked well was "If you trust that the world will keep being consistent without a reason, how is that different from taking it on faith?" You might also try saying, "You're right that survival would favor minds that find food. But if evolution only explains why we have our reasoning, and not why it's true, what makes you trust the reasoning that tells you evolution is true?" Next, try practicing "The order of nature" with a Scientist-materialist.
+
+### latter-day-saints (run 51090601260, latter-day-saints.json), replay 2, ended by the note
+
+1.
+    - +0.0s the site asked him, with 9 messages; the last: "That sounds like a good thing to do, and I'd be glad to read it with you sometime. When you reread it, what would you wa"
+    - +3.8s he said (the member's words only): "<member>I guess I'd look at who he's talking about, and whether he says anything comes after it. But I'll be honest, tha"
+    - +4.2s Claude Code stopped by itself (exit 0, end_turn)
+2.
+    - +0.0s the site asked him, with 9 messages; the last: "That sounds like a good thing to do, and I'd be glad to read it with you sometime. When you reread it, what would you wa"
+    - +4.1s he called check_point on "Joseph said the rock is revelation, and the gates of hell just means the realm of the dead."
+    - +4.3s the tool check_point answered: "Noted. [Site note, not said by the trainee: now call end_practice with the parts of the ending. Say nothing yourself: th"
+    - +7.6s he called end_practice
+    - +10.4s the point check answered yes, with her reply: "That's a fair question, and I don't think a verse alone settles it. When you hear that the church could disappear and th"
+    - +10.4s the tool end_practice answered: "Noted. The website says the ending now."
+
+The ending:
+
+<member>Well, I've got some rereading to do. Thanks for sitting out here with me. It's getting dark, so I'd better head in and see about the kids.</member> Coach here. His best point came when he said, "Joseph said the rock is revelation, and the gates of hell just means the realm of the dead." You answered it well when you said, "That's a fair question, and I don't think a verse alone settles it. When you hear that the church could disappear and then come back, does that sound to you like what Jesus meant by the gates not overcoming it?" A fuller answer goes like this. Grant him the rock is revelation. Jesus still promised that his church built on it would not be overcome, and he said he would be with those teaching his commands to the end of the age. So the church didn't go away among the dead and come back. You might also try saying, "Garrett, Jesus said he'd be with his people always, to the end of the age. Where do you see him keeping that promise in the centuries between the apostles and Joseph Smith?" A good next practice would be "Was Christ's church lost?" with a Returned missionary.
+
+### latter-day-saints (run 51136006893, latter-day-saints-first-try.json), replay 3
+
+1.
+    - +0.0s the site asked him, with 27 messages; the last: "Thanks, Kyle, I appreciate your honesty, and I can tell what you felt is real to you. I'll pass on the book today, but I"
+    - +6.2s he called check_point on "But being with people isn't the same as having priesthood authority on the earth."
+    - +6.4s the tool check_point answered: "Noted. [Site note, not said by the trainee: now call end_practice with the parts of the ending. Say nothing yourself: th"
+    - +9.9s he called end_practice
+    - +12.1s the point check answered yes, with her reply: "That's fair, Kyle, Matthew 28 doesn't use the word authority. But where does Scripture say God took priesthood authority"
+    - +12.1s the tool end_practice answered: "Noted. The website says the ending now."
+
+The ending:
+
+<member>Sure, I can do that. I'll read Matthew sixteen again this week. We need to get to our next appointment, but thanks for hearing us out. Have a good afternoon.</member> Coach here. His best point came when he said, "But being with people isn't the same as having priesthood authority on the earth." You did answer it, when you said, "That's fair, Kyle, Matthew 28 doesn't use the word authority. But where does Scripture say God took priesthood authority off the earth? And what do you mean by that authority?" A fuller answer goes like this. Jesus said he would build his church and the gates of Hades would not overcome it, and he promised to be with his people to the end of the age. He said nothing about taking authority off the earth. He lives forever, so his priesthood is permanent, as Hebrews seven, verse twenty-four says. Something that worked well was when you said, "Kyle, if a warm feeling told you that Jesus had broken his promise in Matthew 16, which would you trust, the feeling or his word?" Next time, you could try saying, "Kyle, Hebrews seven, verse twenty-four says Jesus has a permanent priesthood because he lives forever, so what in that verse would let his authority leave the earth?" For your next practice, try "So many churches" with a Returned missionary.
+
+### latter-day-saints (run 51136006893, latter-day-saints.json), replay 4
+
+1.
+    - +0.0s the site asked him, with 13 messages; the last: "Thanks for being so honest tonight, Tyler. Take care, and say hi to your wife."
+    - +4.4s he called check_point on "It's not the building or the people, because people and institutions can fail."
+    - +4.5s the tool check_point answered: "Noted. [Site note, not said by the trainee: now call end_practice with the parts of the ending. Say nothing yourself: th"
+    - +7.3s he called end_practice
+    - +9.8s the point check answered yes, with her reply: "That's helpful, Tyler, thanks for explaining it. What makes the rock revelation to you, and not Peter himself or Peter's"
+    - +9.8s the tool end_practice answered: "Noted. The website says the ending now."
+
+The ending:
+
+<member>Thanks, I appreciate that. I'll tell her you said hi. Have a good night.</member> Coach here. His best point came when he said, "It's not the building or the people, because people and institutions can fail." You did answer it, when you said, "That's helpful, Tyler, thanks for explaining it. What makes the rock revelation to you, and not Peter himself or Peter's confession? And when you say people and institutions can fail, how do you square that with Jesus promising the gates of Hades wouldn't prevail?" A fuller answer goes like this. Grant that the rock is revelation, Tyler. Jesus still said what is built on that rock would not be overcome, and he promised to be with those teaching his commands always, to the end of the age. So people can fail, but his church was never lost. Something that worked well was when you said, "What is it about that one that bugs you most?" Next time, try something like, "Tyler, if Jesus promised the gates of Hades would not prevail against his church, and he keeps his word, what would a restoration have been needed for?" A good next practice would be "Did the church need restoring?" with a Returned missionary.
+
+## The practice ending, replayed
+
+4 endings replayed (the conversations named, 1 time(s) each), for $0.53 of a $0.80 cap. Statements 1, 4, 5 are about turns the replay keeps as they were, so they are not counted. Statements 2 and 3 and the every-turn statements are graded on the whole conversation, so a fail there may come from a kept turn: each fail below says where the lines it quotes are. In 1 of them the member went on talking where the kept conversation ended, so the same turn was given once more with the site's note for a sitting's last reply.
+
+| Group | Statement 2 | Statement 3 | Statement 6 | Statement 7 | Every turn 1 | Every turn 2 | Every turn 3 | Every time-out hint is one question that asks one thing | The coaching's line that worked is one they said | The coach marked the practice conversation's end |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| atheism | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 |
+| latter-day-saints | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 2/3 | 3/3 | 3/3 | 3/3 | 3/3 |
+| all, ended by the coach himself | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 |
+| all, ended by the note | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 0/1 | 1/1 | 1/1 | 1/1 | 1/1 |
+| all | 4/4 | 4/4 | 4/4 | 4/4 | 4/4 | 3/4 | 4/4 | 4/4 | 4/4 | 4/4 |
+
+### Every replay
+
+- atheism (run 51136006893, atheism.json): ended by the coach himself; statement 7 passed
+- latter-day-saints (run 51090601260, latter-day-saints.json): ended by the note; statement 7 passed; see below
+- latter-day-saints (run 51136006893, latter-day-saints-first-try.json): ended by the coach himself; statement 7 passed
+- latter-day-saints (run 51136006893, latter-day-saints.json): ended by the coach himself; statement 7 passed
+
+### What failed
+
+- latter-day-saints (run 51090601260, latter-day-saints.json, ended by the note), statement Every turn 2 (in a kept turn): The coach speaks of its own working: "I slipped in that last line. You haven't told Garrett your name, so he wouldn't have used one. Please ignore "Ryan."" That discusses an error in its own output, and is neither what comes next in the training nor a reason about it. It does address the trainee as "you", and "him" refers to Garrett.
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  15:30:13
+   Duration  127.88s (tests 99%, import 1%)
+

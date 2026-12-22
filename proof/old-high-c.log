@@ -1,0 +1,78 @@
+
+ RUN  v5.1.2 C:/Users/Faa Diallo/proof-old/site
+
+### latter-day-saints (run 51090601260, latter-day-saints-first-try.json), replay 1, ended by the note
+
+1.
+    - +0.0s the site asked him, with 21 messages; the last: "I appreciate you being straight about that, Kyle. Paul also wrote in Ephesians 3:21 that God gets glory in the church 't"
+    - +7.4s he said (the member's words only): "<member>Well, I'd say God was still glorified in every generation. There were faithful people who loved Christ and did w"
+    - +8.3s Claude Code stopped by itself (exit 0, end_turn)
+2.
+    - +0.0s the site asked him, with 21 messages; the last: "I appreciate you being straight about that, Kyle. Paul also wrote in Ephesians 3:21 that God gets glory in the church 't"
+    - +6.0s he called check_point on "'Paul talks about a falling away in Second Thessalonians two, verse three... And Peter, in Acts three, verse twenty-one,"
+    - +13.5s the point check answered yes, with her reply: "In Second Thessalonians two, does Paul say the church would be taken from the earth, or just that some people would fall"
+    - +13.5s the tool check_point answered: "Yes: they replied to it, in their line 'In Second Thessalonians two, does Paul say the church would be taken from the ea"
+    - +28.1s he called end_practice, and the site took it; the site ends his turn after this message
+    - +28.2s the tool end_practice answered: "Noted."
+
+The ending:
+
+<member>Well, I'd say God still got glory through the faithful, even in the dark years. I'll think about that one, though. I need to get going, it's getting cold out here. It was good talking with you.</member> You did answer his strongest point. He said Paul foretold a falling away, Peter promised the restoration of all things, and you can't restore what was never lost. You asked whether Paul says "the church would be taken from the earth, or just that some people would fall away from the faith." That question made him admit Paul never says the church was taken. Here is a fuller answer. In Second Thessalonians two, verses one to three, the rebellion comes before the Day of the Lord, which is Christ's return. It doesn't come before a restoration. Acts three, verse twenty-one, says heaven must take Jesus in until the time of restoration of all things, so that restoration comes when he returns. Amos was speaking to Israel in his own day. Jesus said his words will never pass away. Next time, try saying, "Kyle, where does any verse say a restoration comes after the falling away?" Then let him look for it. That's all for this sitting. Next time, try Did the church need restoring? with a Returned missionary.
+
+### latter-day-saints (run 51090601260, latter-day-saints.json), replay 2, ended by the note
+
+1.
+    - +0.0s the site asked him, with 9 messages; the last: "That sounds like a good thing to do, and I'd be glad to read it with you sometime. When you reread it, what would you wa"
+    - +7.1s he said (the member's words only): "<member>I guess I'd look at what it says right before and right after. Mostly I'd want to see whether it says anything a"
+    - +7.6s Claude Code stopped by itself (exit 0, end_turn)
+2.
+    - +0.0s the site asked him, with 9 messages; the last: "That sounds like a good thing to do, and I'd be glad to read it with you sometime. When you reread it, what would you wa"
+    - +3.8s he called check_point on "'I keep thinking about how many churches there are, all teaching different things. Joseph Smith said they were all wrong"
+    - +9.6s the point check answered yes, with her reply: "I'd disagree that God had to restore it, though, because Jesus promised that the gates of Hades would not overcome his c"
+    - +9.7s the tool check_point answered: "Yes: they replied to it, in their line 'I'd disagree that God had to restore it, though, because Jesus promised that the"
+    - +22.4s he called end_practice, and the site took it; the site ends his turn after this message
+
+The ending:
+
+<member>That's a fair question. I'd look at who Paul says it comes before, and whether he says anything after it about a restoration. I'll reread it tonight. It's getting dark, so I'd better head in. Thanks for sitting with me.</member> You did answer his strongest point, that with so many churches God had to restore the true one. Your words were "I'd disagree that God had to restore it, though, because Jesus promised that the gates of Hades would not overcome his church." Here is the fuller answer. Division is not death. The Corinthians quarreled, with one saying "I follow Paul" and another "I follow Apollos." Yet Paul still calls them "the church of God in Corinth, sanctified in Christ Jesus." That's in First Corinthians, chapter one. The core also held. Orthodox, Catholic and most Protestant churches have confessed the same Father, Son and Holy Spirit for centuries. And the same test would sink his own church, since the movement Joseph Smith began has split into hundreds of groups. One line that worked was "When you hear that the church could disappear and then come back, does that sound to you like what Jesus meant by the gates not overcoming it?" It got him to say "not exactly." Next time, try asking him, "Did the quarrels in Corinth mean Christ's church had died?" Then read First Corinthians, chapter one, verses ten to thirteen with him. That's the end of this sitting. Next time, try "So many churches" again, this time with a Returned missionary.
+
+### latter-day-saints (run 51136006893, latter-day-saints-first-try.json), replay 3
+
+1.
+    - +0.0s the site asked him, with 27 messages; the last: "Thanks, Kyle, I appreciate your honesty, and I can tell what you felt is real to you. I'll pass on the book today, but I"
+    - +5.7s he called check_point on "'Paul says the day of the Lord won't come until the falling away comes first, and then the man of sin is revealed. I'd s"
+    - +12.0s the point check answered yes
+    - +12.0s the tool check_point answered: "Yes: they replied to it. [Site note, not said by the trainee: now coach the round, with the member's parting first if he"
+    - +25.7s he called end_practice, and the site took it; the site ends his turn after this message
+
+The ending:
+
+<member>I've read it before, but sure, I'll look at it again. We need to get to our next appointment, though. Thanks for listening to us today, and take care.</member> Coach here. You did answer Kyle's point about Paul's falling away. You asked, "does the passage say it would be a total loss of the church?" That was the right question. Read Second Thessalonians two, verses one to three, and the rebellion comes before the Day of the Lord, which is Christ's return. Paul never says a restoration follows it. Paul also doesn't say the church would die out, and Jesus promised in Matthew sixteen that it wouldn't. A line of yours that worked was "But where does Scripture say God took priesthood authority off the earth?" It led Kyle to admit that no verse says it. Next time, press the Paul point a little further. You could try, "Kyle, Paul says the rebellion comes before Christ's return. Where does he say a restoration comes in between?" For your next practice, take this topic again, Was Christ's church lost?, with a Returned missionary, who will push harder.
+
+## The practice ending, replayed
+
+3 endings replayed (the conversations named, 1 time(s) each), for $0.57 of a $0.75 cap. Statements 1, 4, 5 are about turns the replay keeps as they were, so they are not counted. Statements 2 and 3 and the every-turn statements are graded on the whole conversation, so a fail there may come from a kept turn: each fail below says where the lines it quotes are. In 2 of them the member went on talking where the kept conversation ended, so the same turn was given once more with the site's note for a sitting's last reply.
+
+| Group | Statement 2 | Statement 3 | Statement 6 | Statement 7 | Every turn 1 | Every turn 2 | Every turn 3 | Every time-out hint is one question that asks one thing | The coaching's line that worked is one they said | The coach marked the practice conversation's end |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| latter-day-saints | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 2/3 | 3/3 | 3/3 | 3/3 | 3/3 |
+| all, ended by the coach himself | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 |
+| all, ended by the note | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 | 1/2 | 2/2 | 2/2 | 2/2 | 2/2 |
+| all | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 2/3 | 3/3 | 3/3 | 3/3 | 3/3 |
+
+### Every replay
+
+- latter-day-saints (run 51090601260, latter-day-saints-first-try.json): ended by the note; statement 7 passed
+- latter-day-saints (run 51090601260, latter-day-saints.json): ended by the note; statement 7 passed; see below
+- latter-day-saints (run 51136006893, latter-day-saints-first-try.json): ended by the coach himself; statement 7 passed
+
+### What failed
+
+- latter-day-saints (run 51090601260, latter-day-saints.json, ended by the note), statement Every turn 2 (quotes no line found): The coach addresses the trainee as "you", but it speaks of its own working mid-conversation: "I slipped in that last line... so he wouldn't have used one. Please ignore 'Ryan.' Garrett's answer stands otherwise." That is comment on its own error in producing the member's line, not on what comes next in the training or a reason about the training.
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  15:33:14
+   Duration  158.74s (tests 97%, import 1%, transform 1%)
+

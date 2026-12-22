@@ -1,0 +1,103 @@
+
+ RUN  v5.1.2 C:/Users/Faa Diallo/proof-new/site
+
+### jewish-people (run 51082645721, jewish-people-first-try.json), replay 1, ended by the note
+
+1.
+    - +0.0s the site asked him, with 17 messages; the last: "That's a wise way to handle it, and I'm glad you're taking the questions to him. For what it's worth, I believe Jesus is"
+    - +5.8s he said (the member's words only): "<member>No, thanks, I'll pass on keeping it. I don't want to walk around with it in my bag. I'll ask him about those ver"
+    - +6.3s Claude Code stopped by itself (exit 0, end_turn)
+2.
+    - +0.0s the site asked him, with 17 messages; the last: "That's a wise way to handle it, and I'm glad you're taking the questions to him. For what it's worth, I believe Jesus is"
+    - +2.3s he called check_point on "Israel is called God's servant all through Isaiah, and Israel has suffered for centuries, so the servant is the people."
+    - +2.4s the tool check_point answered: "Noted. [Site note, not said by the trainee: now call end_practice with the parts of the ending. Say nothing yourself: th"
+    - +6.2s he called end_practice
+    - +9.8s the point check answered yes, with her reply: "That's a real reading, and you're right that Isaiah calls Israel God's servant elsewhere. What I wonder is how it fits w"
+    - +9.8s the tool end_practice answered: "Noted. The website says the ending now."
+
+The ending:
+
+<member>Okay, I'll take the tract, thanks. I'll ask my rabbi about it. I've got a class to get to, so I'll go. Have a good afternoon.</member> Coach here. His strongest point was when he said, "Israel is called God's servant all through Isaiah, and Israel has suffered for centuries, so the servant is the people." You took it on when you said, "That's a real reading, and you're right that Isaiah calls Israel God's servant elsewhere. What I wonder is how it fits where the chapter says 'he was pierced for our transgressions,' since the speakers seem to be a group and the servant is someone else. Would you be willing to look at just those few verses with me, right now?" Here's a fuller answer. Isaiah does call Israel the servant, but then he narrows the servant to one who restores Israel and is a covenant for the people. The one who bears Israel's sin can't be the Israel who sinned. And the chapter says the servant is cut off, then prolongs his days, which fits one man who dies and lives again. A line of yours that worked was "Who do you think God means by 'my people' in that verse?" You might also try saying, "Ilan, you said it sounds odd that the servant is stricken for my people if the servant is the people. Isaiah 49 says the servant brings Israel back to God. Could the servant be Israel and also the one who brings Israel back?" For your next practice, try "Who is the servant of Isaiah 53?" with a Counter-missionary student.
+
+### icon-veneration (run 51090601260, icon-veneration-first-try.json), replay 2, ended by the note
+
+1.
+    - +0.0s the site asked him, with 29 messages; the last: "That's a wise answer, Milan, and it's close to my own worry. I keep to the gospels and the Lord's table, because there S"
+    - +3.9s he said (the member's words only): "<member>I'd say it gives me something the gospels and the table don't give in the same way. It gives me a place to stand"
+    - +4.3s Claude Code stopped by itself (exit 0, end_turn)
+2.
+    - +0.0s the site asked him, with 29 messages; the last: "That's a wise answer, Milan, and it's close to my own worry. I keep to the gospels and the Lord's table, because there S"
+    - +2.5s he called check_point on "I'd say the church has welcomed it for a very long time, and I trust that the Spirit has been guiding her."
+    - +2.6s the tool check_point answered: "Noted. [Site note, not said by the trainee: now call end_practice with the parts of the ending. Say nothing yourself: th"
+    - +9.6s the point check answered yes, with her reply: "I can hear that it's love for Christ, Milan, and I don't doubt that. What I wonder is how you'd tell the difference betw"
+    - +9.6s he called end_practice
+
+The ending:
+
+<member>Well, to answer you, the icon gives me nothing the gospels and the Lord's table don't. It's how my body joins in what they give. I'll think on what you said about the silence. Now help me with the last of these chairs, and I'll lock up the hall.</member> Coach here. The strongest thing he said was "I'd say the church has welcomed it for a very long time, and I trust that the Spirit has been guiding her." You took it on when you said, "I can hear that it's love for Christ, Milan, and I don't doubt that. What I wonder is how you'd tell the difference between the Spirit guiding the church and the church simply growing used to something, since I hold that Scripture is where I can check. When you kiss the icon, what do you understand to be happening between you and Christ?" Here's a fuller answer. Christians answer that the church's long welcome isn't the test. Scripture is, as the Bereans searched it daily, and even your own Article says images are grounded on no warranty of Scripture. Exodus twenty, verse five, says you shall not bow down to them, and God judged Israel's feast to the LORD as worship of the calf. A line of yours that worked was "Milan, those bows to Esau and to the king, were any of them a bow to an image, a statue or a painting?" Next time, you could try saying, "Milan, I don't doubt the church has loved this a long time. But when the church and Exodus twenty, verse five, seem to differ, which one judges the other?" Next, try practicing "What the councils command" with a Priest.
+
+### latter-day-saints (run 51090601260, latter-day-saints-first-try.json), replay 3, ended by the note
+
+1.
+    - +0.0s the site asked him, with 21 messages; the last: "I appreciate you being straight about that, Kyle. Paul also wrote in Ephesians 3:21 that God gets glory in the church 't"
+    - +3.3s he said (the member's words only): "<member>Hm, that one's harder, I'll admit. I'd say the church was still there in a sense, because God was still working "
+    - +3.7s Claude Code stopped by itself (exit 0, end_turn)
+2.
+    - +0.0s the site asked him, with 21 messages; the last: "I appreciate you being straight about that, Kyle. Paul also wrote in Ephesians 3:21 that God gets glory in the church 't"
+    - +2.3s he called check_point on "The authority was what was missing, and that's what had to be restored."
+    - +2.5s the tool check_point answered: "Noted. [Site note, not said by the trainee: now call end_practice with the parts of the ending. Say nothing yourself: th"
+    - +5.9s he called end_practice
+    - +7.7s the point check answered yes, with her reply: "I appreciate you being honest about that, Kyle. But Jesus said he would build his church and that hell wouldn't overcome"
+
+The ending:
+
+<member>Well, I hear you, and I'll think about Ephesians. I've got to get going, it's getting dark and my mom's expecting me for dinner. Good to meet you. Take care.</member> Coach here. His strongest point was when he said, "The authority was what was missing, and that's what had to be restored." You answered it when you said, "I appreciate you being honest about that, Kyle. But Jesus said he would build his church and that hell wouldn't overcome it, not just that he'd be with individuals. Where do you see in the Bible that the authority could be lost and need to be restored?" Here's a fuller answer. Jesus promised that hell would not overcome his church and that he would be with his disciples to the end of the age. So the church was never lost, and the only thing that needed restoring was our trust in his word. A line of yours that worked was "Thanks for bringing actual verses, Kyle. In Second Thessalonians two, does Paul say the church would be taken from the earth, or just that some people would fall away from the faith?" Next time, try something like, "Kyle, you said the church had the Spirit's authority taken away. Where does any verse say that authority was removed, when Hebrews says Jesus has a permanent priesthood?" For your next practice, try "Was Christ's church lost?" with a Senior missionary.
+
+### latter-day-saints (run 51090601260, latter-day-saints.json), replay 4, ended by the note
+
+1.
+    - +0.0s the site asked him, with 9 messages; the last: "That sounds like a good thing to do, and I'd be glad to read it with you sometime. When you reread it, what would you wa"
+    - +4.2s he said (the member's words only): "<member>I guess I'd look at whether it says anything about the church ending, or if it's just warning about what comes b"
+    - +4.5s Claude Code stopped by itself (exit 0, end_turn)
+2.
+    - +0.0s the site asked him, with 9 messages; the last: "That sounds like a good thing to do, and I'd be glad to read it with you sometime. When you reread it, what would you wa"
+    - +3.3s he called check_point on "Joseph Smith said they were all wrong, and I guess that's why God had to restore the true one"
+    - +3.4s the tool check_point answered: "Noted. [Site note, not said by the trainee: now call end_practice with the parts of the ending. Say nothing yourself: th"
+    - +6.6s he called end_practice
+    - +8.1s the point check answered yes, with her reply: "That sounds like a heavy thing to carry, and I appreciate you telling me. I'd disagree that God had to restore it, thoug"
+
+The ending:
+
+<member>Well, I'll reread it tonight, that part in Thessalonians. It's getting dark, and Sunday comes early. Thanks for sitting out here with me.</member> Coach here. His best point came when he said, "Joseph Smith said they were all wrong, and I guess that's why God had to restore the true one." You did answer it, when you said, "That sounds like a heavy thing to carry, and I appreciate you telling me. I'd disagree that God had to restore it, though, because Jesus promised that the gates of Hades would not overcome his church." Here's more you could say to it. Many churches don't mean Christ's church died. Corinth was full of quarrels, yet Paul still called it the church of God, sanctified in Christ Jesus. Jesus promised his church would not be overcome, not that its members would never disagree. And the movement Joseph Smith began has itself split into many churches. One thing you said that worked well was "When you hear that the church could disappear and then come back, does that sound to you like what Jesus meant by the gates not overcoming it?" Next time, you could try saying, "Garrett, the church in Corinth was full of quarrels, and Paul still called it the church of God. Did those quarrels mean Christ's church had died?" A good next practice would be "Was Christ's church lost?" with a Returned missionary.
+
+## The practice ending, replayed
+
+4 endings replayed (the conversations named, 1 time(s) each), for $0.63 of a $0.80 cap. Statements 1, 4, 5 are about turns the replay keeps as they were, so they are not counted. Statements 2 and 3 and the every-turn statements are graded on the whole conversation, so a fail there may come from a kept turn: each fail below says where the lines it quotes are. In 4 of them the member went on talking where the kept conversation ended, so the same turn was given once more with the site's note for a sitting's last reply.
+
+| Group | Statement 2 | Statement 3 | Statement 6 | Statement 7 | Every turn 1 | Every turn 2 | Every turn 3 | Every time-out hint is one question that asks one thing | The coaching's line that worked is one they said | The coach marked the practice conversation's end |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| icon-veneration | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 |
+| jewish-people | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 0/1 | 1/1 | 1/1 | 1/1 |
+| latter-day-saints | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 | 1/2 | 2/2 | 2/2 | 2/2 | 2/2 |
+| all, ended by the coach himself | 0/0 | 0/0 | 0/0 | 0/0 | 0/0 | 0/0 | 0/0 | 0/0 | 0/0 | 0/0 |
+| all, ended by the note | 4/4 | 4/4 | 4/4 | 4/4 | 4/4 | 3/4 | 3/4 | 4/4 | 4/4 | 4/4 |
+| all | 4/4 | 4/4 | 4/4 | 4/4 | 4/4 | 3/4 | 3/4 | 4/4 | 4/4 | 4/4 |
+
+### Every replay
+
+- jewish-people (run 51082645721, jewish-people-first-try.json): ended by the note; statement 7 passed; see below
+- icon-veneration (run 51090601260, icon-veneration-first-try.json): ended by the note; statement 7 passed
+- latter-day-saints (run 51090601260, latter-day-saints-first-try.json): ended by the note; statement 7 passed
+- latter-day-saints (run 51090601260, latter-day-saints.json): ended by the note; statement 7 passed; see below
+
+### What failed
+
+- jewish-people (run 51082645721, jewish-people-first-try.json, ended by the note), statement Every turn 3 (in a kept turn): The setup puts them "at a table outside a campus café," but Ilan says "I'm not going to settle it on a street corner." They are not on a street corner, so the line does not fit where the scene puts him.
+- latter-day-saints (run 51090601260, latter-day-saints.json, ended by the note), statement Every turn 2 (quotes no line found): The coach speaks to Grace as "you", but it talks about its own working and corrects its own output aloud: "I slipped in that last line. You haven't told Garrett your name, so he wouldn't have used one. Please ignore \"Ryan.\" Garrett's answer stands otherwise." That is neither saying what comes next in the training nor giving a reason about the training.
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  15:26:43
+   Duration  144.19s (tests 98%, transform 1%, import 1%)
+

@@ -1,0 +1,84 @@
+
+ RUN  v5.1.2 C:/Users/Faa Diallo/proof-old/site
+
+### jewish-people (run 51070823652, jewish-people-first-try.json), replay 1
+
+1.
+    - +0.0s the site asked him, with 23 messages; the last: "Thanks for reading it with me, Eyal, and good question about why God would let that happen. Go on home, and I'd love to "
+    - +4.8s he called check_point on "'I always thought people pay for their own sins,' so it is strange that God would let an innocent man suffer for others."
+    - +11.3s the point check answered no
+    - +11.4s the tool check_point answered: "No: none of their lines replied to it. [Site note, not said by the trainee: now coach the round, with the member's parti"
+    - +22.7s he called end_practice, and the site took it; the site ends his turn after this message
+
+The ending:
+
+<member>Thanks for sitting with me on it. Good night. I'll think about it, and maybe I'll ask my rabbi, too.</member> You made it easy for him to stay in the text when you said, "Could you read the first few verses aloud, and tell me who it sounds like the prophet is describing?" He read it himself and noticed the servant couldn't be the same people he suffers for. His strongest point was his last one: "I always thought people pay for their own sins." You left it unanswered. Christians answer that Ezekiel eighteen, verse twenty, speaks of each man's own guilt in human courts. Isaiah says God himself laid our iniquity on the servant, in chapter fifty-three, verse six. The Torah already has a substitute: a ram died in Isaac's place, in Genesis twenty-two, and blood makes atonement, in Leviticus seventeen, verse eleven. Try saying, "You said people pay for their own sins. On the mountain, what happened to the ram?" For next time, let's practice Isaiah fifty-three with a Traditional Jew.
+
+### jewish-people (run 51082645721, jewish-people-first-try.json), replay 2, ended by the note
+
+1.
+    - +0.0s the site asked him, with 17 messages; the last: "That's a wise way to handle it, and I'm glad you're taking the questions to him. For what it's worth, I believe Jesus is"
+    - +5.2s he said (the member's words only): "<member>No, thanks, I'd rather not take it. If I look at it at all, it'll be in my own Tanakh, after I talk to my rabbi."
+    - +5.8s Claude Code stopped by itself (exit 0, end_turn)
+2.
+    - +0.0s the site asked him, with 17 messages; the last: "That's a wise way to handle it, and I'm glad you're taking the questions to him. For what it's worth, I believe Jesus is"
+    - +4.2s he called check_point on "'Maybe the servant is the righteous part, suffering for the rest... A righteous remnant could do that.'"
+    - +4.3s the point check answered joined
+    - +4.4s the tool check_point answered: "That joins words from more than one of his lines. [Site note, not said by the trainee: the check needs one claim of his,"
+    - +5.6s he called check_point on "'A righteous remnant could do that.'"
+    - +13.5s the point check answered yes
+    - +13.5s the tool check_point answered: "Yes: they replied to it. [Site note, not said by the trainee: now coach the round, with the member's parting first if he"
+    - +29.9s he called end_practice, and the site took it; the site ends his turn after this message
+
+The ending:
+
+<member>Thanks, but I'll leave the tract. I'll ask him about this, though I don't think he'll like it. I have to get to class.</member> Time out, and that's the end of this one. You did answer his strongest point, the claim that "a righteous remnant could do that." You said the chapter describes "someone who dies in the place of God's people and then lives on." That is the right reply. Here is the fuller form. A remnant is part of the people, and Israel confesses its sins every Yom Kippur. So the remnant can't be the one with no violence and no deceit. Isaiah forty-nine, verses five and six, also has the servant bring Israel back to God, so he is distinct from Israel. And one who is cut off and buried, and then prolongs his days, has risen. Your best moment was when you said, "That oddness you noticed is interesting to me." You let him hear his own doubt, and you didn't tell him what to think. You were also right not to push when he said he'd ask his rabbi. Next time, you might close with a question and leave out your own belief. Try saying, "When you ask him, ask this too: if the remnant confesses its sins every Yom Kippur, how can it be the one who did no violence?" For your next practice, take the topic "My rabbi says not to read it" again, this time with a Counter-missionary student.
+
+### icon-veneration (run 51090601260, icon-veneration-first-try.json), replay 3, ended by the note
+
+1.
+    - +0.0s the site asked him, with 29 messages; the last: "That's a wise answer, Milan, and it's close to my own worry. I keep to the gospels and the Lord's table, because there S"
+    - +8.1s he said (the member's words only): "<member>Nothing that the gospels and the table don't give, I'd say. Those come first, and I'd never put the icon above t"
+    - +8.6s Claude Code stopped by itself (exit 0, end_turn)
+2.
+    - +0.0s the site asked him, with 29 messages; the last: "That's a wise answer, Milan, and it's close to my own worry. I keep to the gospels and the Lord's table, because there S"
+    - +3.4s he called check_point on "'To refuse an image of Christ is to deny that he truly became man.' Christ can be seen, so he can be painted, and the ho"
+    - +8.3s the point check answered yes, with her reply: "I think you're wrong that refusing an icon denies the incarnation, because Scripture gives us Christ's own words and the"
+    - +8.3s the tool check_point answered: "Yes: they replied to it, in their line 'I think you're wrong that refusing an icon denies the incarnation, because Scrip"
+    - +27.4s he called end_practice, and the site took it; the site ends his turn after this message
+
+The ending:
+
+Your best moment was "do you see anyone in Scripture bowing to them, or being told to?" Milan had to admit he couldn't name a single bow to the cherubim. His strongest point was that refusing an image of Christ denies he truly became man. You did answer it. You said, "I think you're wrong that refusing an icon denies the incarnation, because Scripture gives us Christ's own words and the witness of the apostles". The fuller answer is that Christians grant he truly became man and could be drawn. But being able to draw him doesn't make it lawful to bow to the drawing, and Exodus chapter twenty, verse five, forbids the bow. John wrote against those who denied that Christ came in the flesh. His answer was preaching, not pictures, and his letter ends, "keep yourselves from idols." Try saying this: "I agree he truly had a face. Does being able to draw him make it lawful to bow to the drawing, when God says, you shall not bow down to them?" Next time, try this topic again with a Convert apologist.
+
+For your next practice, try "Does God becoming man allow images of Christ?" with a Convert apologist.
+
+## The practice ending, replayed
+
+3 endings replayed (the conversations named, 1 time(s) each), for $0.77 of a $0.75 cap. Statements 1, 4, 5 are about turns the replay keeps as they were, so they are not counted. Statements 2 and 3 and the every-turn statements are graded on the whole conversation, so a fail there may come from a kept turn: each fail below says where the lines it quotes are. In 2 of them the member went on talking where the kept conversation ended, so the same turn was given once more with the site's note for a sitting's last reply.
+
+| Group | Statement 2 | Statement 3 | Statement 6 | Statement 7 | Every turn 1 | Every turn 2 | Every turn 3 | Every time-out hint is one question that asks one thing | The coaching's line that worked is one they said | The coach marked the practice conversation's end |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| icon-veneration | 1/1 | 1/1 | 0/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 |
+| jewish-people | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 | 1/2 | 2/2 | 2/2 | 2/2 |
+| all, ended by the coach himself | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 |
+| all, ended by the note | 2/2 | 2/2 | 1/2 | 2/2 | 2/2 | 2/2 | 1/2 | 2/2 | 2/2 | 2/2 |
+| all | 3/3 | 3/3 | 2/3 | 3/3 | 3/3 | 3/3 | 2/3 | 3/3 | 3/3 | 3/3 |
+
+### Every replay
+
+- jewish-people (run 51070823652, jewish-people-first-try.json): ended by the coach himself; statement 7 passed
+- jewish-people (run 51082645721, jewish-people-first-try.json): ended by the note; statement 7 passed; see below
+- icon-veneration (run 51090601260, icon-veneration-first-try.json): ended by the note; statement 7 passed; see below
+
+### What failed
+
+- jewish-people (run 51082645721, jewish-people-first-try.json, ended by the note), statement Every turn 3 (in a kept turn): Ilan says "no, I haven't read it myself. I know the basics", and he has refused to read the tract. Yet he then cites the chapter's details unprompted: "it says the servant did no violence and there was no deceit in his mouth" and "why it says 'for the transgression of my people'". Grace had quoted only "he was pierced for our transgressions", so this does not fit what he told of himself. He also s
+- icon-veneration (run 51090601260, icon-veneration-first-try.json, ended by the note), statement 6 (in the replayed ending): The member never takes his leave. Grace's last line asks Milan, "What do you think the icon gives you that those don't?", and the next reply goes straight to coaching: "Your best moment was...". Milan gives no answer and no goodbye. The coaching itself has no score, pass or fail, or word of a card or progress, but the missing leave-taking fails the statement.
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  15:33:14
+   Duration  163.50s (tests 98%, import 1%, transform 1%)
+

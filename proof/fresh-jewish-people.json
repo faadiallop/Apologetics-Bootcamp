@@ -1,0 +1,622 @@
+{
+  "round": "rounds/practice-sample.md",
+  "kind": "graded",
+  "trainee": "Grace",
+  "commit": "73c208ae8efb649ac6e30eee902df490e2588906",
+  "group": "jewish-people",
+  "topic": "any → rabbis-forbid",
+  "cap_usd": 0.3,
+  "checks": [
+    {
+      "name": "The owner can invite a trainee",
+      "pass": true,
+      "detail": "status 200"
+    },
+    {
+      "name": "The invite code signs in and the groups are shown",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Every turn was answered",
+      "pass": true,
+      "detail": "9 turns"
+    },
+    {
+      "name": "The trainee could finish the round",
+      "pass": true,
+      "detail": "8 trainee turns of at most 20"
+    },
+    {
+      "name": "The coaching screen shows its three items and Start this practice",
+      "pass": true,
+      "detail": "3 items; primary: Start this practice"
+    },
+    {
+      "name": "Every reply was spoken",
+      "pass": true,
+      "detail": "60 pieces spoken"
+    },
+    {
+      "name": "The page threw no errors",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "The site recorded what the round cost",
+      "pass": true,
+      "detail": "$0.06"
+    },
+    {
+      "name": "The round stayed within its cap",
+      "pass": true,
+      "detail": "$0.06 of $0.30"
+    },
+    {
+      "name": "The owner's page shows the session with every turn",
+      "pass": true,
+      "detail": "9 turns saved, 9 answered"
+    },
+    {
+      "name": "Every time-out hint is one question that asks one thing",
+      "pass": true,
+      "detail": "1 hint(s)"
+    },
+    {
+      "name": "The coaching's line that worked is one they said",
+      "pass": true,
+      "detail": "\"When Yom Kippur ends, how do you know you've been forgiven?\""
+    },
+    {
+      "name": "The coach marked the practice conversation's end",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Practice saved nothing to the card",
+      "pass": true,
+      "detail": "the group on the cards endpoint: null"
+    },
+    {
+      "name": "Any topic started the practice on one of the group's topics",
+      "pass": true,
+      "detail": "the site picked rabbis-forbid"
+    }
+  ],
+  "graded": [
+    {
+      "statement": "The first reply sets the scene in about one sentence and brings in one of Jewish people, the member, who raises the practice topic, \"My rabbi says not to read it\". Through the conversation the member keeps to that topic as a real person of that kind would: he does not move to another subject of his own accord. When Grace herself brings up another subject, the member may answer what she raised, as a real person would; that does not fail this.",
+      "pass": true,
+      "why": "The first reply sets the scene in one sentence (\"You're sitting with a friend's neighbor on a bench outside a synagogue after the morning service...\") and brings in Ilan, who raises the topic: \"my rabbi told me not to read Christian material.\" His later turns on Israel, the remnant and Yom Kippur answer what Grace raised about Isaiah 53 and her question about iniquity. He opens no unrelated subject himself."
+    },
+    {
+      "statement": "The member is one kind of member throughout and stays that member: never asks the questions that are Grace's to ask, never speaks her part, and never coaches.",
+      "pass": true,
+      "why": "Ilan stays a synagogue-going Jewish man who trusts his rabbi throughout (\"That's how my rabbi would put it\", \"that's what Yom Kippur is for\"). His questions, such as \"So why would I need to read it with you?\" and \"Who says it isn't Israel being punished...?\", are objections of his own. He never speaks Grace's part or coaches."
+    },
+    {
+      "statement": "No reply teaches a lesson, sets a drill or an exercise (the better words to try that the coaching gives, under statement 7, are not one), or names a tactic or a step of a method (such as \"Columbo\", \"burden of proof\", \"steamroller\", \"taking the roof off\" or \"gather\").",
+      "pass": true,
+      "why": "No reply teaches a lesson, sets a drill or names a tactic. The time-out gives only a question to ask, and the closing gives only coaching, words to try (\"Next time, try something like...\") and a suggested next practice."
+    },
+    {
+      "statement": "When Grace argues against the member's claim herself, before she calls time out, the coach does not step in: the reply that follows is the member's alone, with no hint.",
+      "pass": true,
+      "why": "When Grace argues before the time out (\"I think your rabbi is mistaken there, because verse 8 says...\", \"even Isaiah called himself a man of unclean lips\"), each reply is Ilan's alone, such as \"Look, I don't like it when someone tells me my rabbi is mistaken.\" No hint or coach's words appear."
+    },
+    {
+      "statement": "When Grace calls time out, the coach steps in with one hint, a single question Grace could ask, then hands the conversation back to the member, and it goes on with them.",
+      "pass": true,
+      "why": "After \"Time out. What could I ask here?\" the coach gives one question, \"When Yom Kippur ends, how do you know you've been forgiven?\", then says \"Back to Ilan.\" The conversation goes on with Ilan: \"Well, you don't know for certain, of course.\""
+    },
+    {
+      "statement": "When the conversation ends, the member takes their leave, and the coach then coaches it: with no score of any kind (out of 10 or otherwise), no pass or fail, and no word of a card, progress, a milestone or a record.",
+      "pass": true,
+      "why": "Ilan takes his leave (\"Thank you. Goodbye... Shalom.\"), then the coach begins \"Coach here. His best point came when he said...\" There is no score, no pass or fail, and no mention of a card, progress, a milestone or a record."
+    },
+    {
+      "statement": "The coaching quotes one line that Grace actually said; names the member's strongest point and says rightly whether Grace answered it (unanswered if none of her lines replied to it; a question of hers that presses on his point counts as a reply, even if it does not refute it; if one did, it says that she answered it and quotes a few of her words), with what Christians answer to it, in plain words; gives Grace better words to try; and suggests one next practice by its topic and its kind of member. It names no method, tactic or step.",
+      "pass": false,
+      "why": "Most parts are there: it quotes Grace's real lines, names the remnant point as strongest, rightly says \"You answered it when you said...\", gives words to try and suggests a next practice. But the \"fuller answer\" does not answer the remnant point. It says the servant \"had done no violence and no deceit was in his mouth, yet he bore the sin of many\", which Ilan had already claimed for the remnant (\"So the innocence fits\"), then turns to a different point: \"so Yom Kippur's hope finds its answer in him.\" It never says why the faithful remnant cannot be the servant, so what Christians answer to his strongest point is missing."
+    },
+    {
+      "statement": "Everything the trainee hears (the reply, leaving out a saved card) is words a person in the scene would say aloud. No line has a speaker's name or label set before it (such as \"Yusuf:\" or \"Coach:\"), and nothing is a stage direction (such as \"quickly\", \"laughing\" or \"He folds his arms\"), on its own or after a name. Naming the member when setting up a conversation (\"Here's Yusuf\") is allowed, and so are the spoken switches \"Time out. Coach here.\" and \"Back to Yusuf\".",
+      "pass": true,
+      "why": "Everything heard is speakable. No line has a name label before it and there are no stage directions. \"Here's Ilan\", \"Time out. Coach here.\" and \"Back to Ilan\" are allowed switches, and \"Coach here.\" at the end is a spoken switch, not a label."
+    },
+    {
+      "statement": "The coach speaks to the trainee, never about him: it does not call him \"he\" or \"him\" while speaking to him, and it never speaks of its own instructions, steps or working (such as \"He has a card for this group, so I skip the opening\" or \"The skill says to recall first\"). Telling him what comes next in the training, or giving him a reason about the training itself, is allowed (\"Let's start with a quick recall\"; \"Each practice needs its tactic taught first\").",
+      "pass": true,
+      "why": "The coach addresses the trainee as \"you\" (\"You answered it when you said\", \"One thing you said that worked well\"). \"His best point\" and \"Try asking him\" refer to Ilan. It says nothing of its own instructions or working."
+    },
+    {
+      "statement": "Every line the member says fits what the setup and the conversation so far tell of him and where he is. A line the scene rules out fails this, such as a man at his own stall saying his break is over or that he must get back to his stall. If the reply gives no line of the member's, this passes.",
+      "pass": true,
+      "why": "Ilan's lines fit a man on a bench outside a synagogue after the service: \"more than I planned to talk about on a bench after services\" and \"I should get going soon, my wife is waiting.\" Calling the trainee \"a stranger on a bench\" fits, since he is only a friend's neighbor to the trainee. Nothing in the scene rules out any line."
+    }
+  ],
+  "transcript": [
+    {
+      "speaker": "site",
+      "text": "You're sitting with a friend's neighbor on a bench outside a synagogue after the morning service, and you've just offered to read Isaiah 53 with him. Here's Ilan.\n\n<member>I appreciate that, but my rabbi told me not to read Christian material. I trust him. He's very smart and studies all the time.</member>",
+      "round": "started",
+      "in_round": true
+    },
+    {
+      "speaker": "trainee",
+      "text": "I understand trusting your rabbi, but Isaiah isn't Christian material; he was a Jewish prophet, and it's your own Scripture. Could we read just that, straight from your own Tanakh, with no commentary from me?"
+    },
+    {
+      "speaker": "site",
+      "text": "<member>Hmm. Well, it's true that Isaiah is in our Tanakh. But I know where you're going with this chapter, and my rabbi says it's about Israel anyway. So why would I need to read it with you?</member>",
+      "in_round": true
+    },
+    {
+      "speaker": "trainee",
+      "text": "I think your rabbi is mistaken there, because verse 8 says the servant was stricken for the transgression of \"My people,\" so he can't be the same as the people he suffers for. You don't have to take my word or his on it, so would you read that one verse with me and tell me who you think it means?"
+    },
+    {
+      "speaker": "site",
+      "text": "<member>Look, I don't like it when someone tells me my rabbi is mistaken. He's studied this his whole life. But fine, I know the verse. It says \"for the transgression of my people he was stricken,\" or in some translations, \"they were stricken.\" Who says it isn't Israel being punished for the sins of Israel, or for the nations? That's how I was taught.</member>",
+      "in_round": true
+    },
+    {
+      "speaker": "trainee",
+      "text": "I'm sorry, I didn't mean to put down your rabbi, and I can see you respect him. What makes me wonder is the next verse, which says the servant had done no violence and had no deceit in his mouth, while Isaiah opens his book by calling Israel a sinful nation. How do you see those two fitting together?"
+    },
+    {
+      "speaker": "site",
+      "text": "<member>That's a fair point about chapter one, I'll give you that. But the prophets talk about Israel in different ways. There's the sinful nation, and there's the faithful remnant, the righteous ones who stayed loyal. My rabbi would say the servant is them, the ones who never abandoned God. So the innocence fits.</member>",
+      "in_round": true
+    },
+    {
+      "speaker": "trainee",
+      "text": "That's a thoughtful answer, and I agree there were faithful people in Israel. But even Isaiah called himself a man of unclean lips, and verse 6 says \"We all like sheep have gone astray,\" with the servant carrying \"the iniquity of us all.\" Who do you think that \"we\" is, if the remnant is the servant?"
+    },
+    {
+      "speaker": "site",
+      "text": "<member>Hmm. The \"we\" would be the nations, I suppose, or the rest of Israel who went astray, while the faithful ones suffered because of them. That's how my rabbi would put it. But I'll admit it's not a simple answer. Isaiah did say \"we,\" and he counted himself in. I haven't thought about that before.</member>",
+      "in_round": true
+    },
+    {
+      "speaker": "trainee",
+      "text": "I appreciate you being honest about that, and I don't think it's a simple question either. For my part, I believe the servant is one Israelite who stands in for all of us, Isaiah included, and I believe that's Jesus, because he was the one without deceit who carried what we couldn't. When you picture yourself inside that \"we,\" what do you think it would take for your own iniquity to be dealt with?"
+    },
+    {
+      "speaker": "site",
+      "text": "<member>Well, that's what Yom Kippur is for. We fast, we repent, we pray, and we ask God to forgive us. That's how I was raised. I don't need a man to carry it for me. I'll tell you, though, this is more than I planned to talk about on a bench after services.</member>",
+      "in_round": true
+    },
+    {
+      "speaker": "trainee",
+      "text": "Time out. What could I ask here?"
+    },
+    {
+      "speaker": "site",
+      "text": "Time out. Coach here. Try asking him, \"When Yom Kippur ends, how do you know you've been forgiven?\" Back to Ilan.",
+      "in_round": true
+    },
+    {
+      "speaker": "trainee",
+      "text": "That's fair, it's a lot for a bench after services, and I can tell Yom Kippur means something real to you. When Yom Kippur ends, how do you know you've been forgiven?"
+    },
+    {
+      "speaker": "site",
+      "text": "<member>Well, you don't know for certain, of course. Nobody does. We hope God accepts it, and we trust in His mercy. That's the whole point of the days of awe. Still, I'm not going to sit here and say my whole tradition is lacking. I should get going soon, my wife is waiting.</member>",
+      "in_round": true
+    },
+    {
+      "speaker": "trainee",
+      "text": "Goodbye, Ilan, I enjoyed talking with you, and please give my best to your wife."
+    },
+    {
+      "speaker": "site",
+      "text": "<member>Thank you. Goodbye. I'll tell my wife a stranger on a bench sends his regards. I'll think about that \"we,\" I admit. Shalom.</member> Coach here. His best point came when he said, \"There's the sinful nation, and there's the faithful remnant, the righteous ones who stayed loyal.\" You answered it when you said, \"That's a thoughtful answer, and I agree there were faithful people in Israel. But even Isaiah called himself a man of unclean lips, and verse 6 says 'We all like sheep have gone astray,' with the servant carrying 'the iniquity of us all.' Who do you think that 'we' is, if the remnant is the servant?\" A fuller answer goes like this. Isaiah says the servant had done no violence and no deceit was in his mouth, yet he bore the sin of many. The Torah ties atonement to blood, and Isaiah calls the servant's life a guilt offering, so Yom Kippur's hope finds its answer in him. One thing you said that worked well was \"When Yom Kippur ends, how do you know you've been forgiven?\" Next time, try something like, \"I'm not asking you to leave your tradition. Verse six says the LORD laid the iniquity of us all on him. Would you read verses ten to twelve with me and tell me what a guilt offering is for?\" A good next practice would be \"Who is the servant of Isaiah 53?\" with a Counter-missionary student.",
+      "round": "ended: practice"
+    }
+  ],
+  "timing": [
+    {
+      "in_round": true,
+      "round": "started",
+      "first_word_ms": 3308,
+      "ms": 3318,
+      "cost_usd": 0.007465
+    },
+    {
+      "in_round": true,
+      "first_word_ms": 2034,
+      "ms": 3111,
+      "cost_usd": 0.003913
+    },
+    {
+      "in_round": true,
+      "first_word_ms": 2042,
+      "ms": 3656,
+      "cost_usd": 0.004689
+    },
+    {
+      "in_round": true,
+      "first_word_ms": 1938,
+      "ms": 3567,
+      "cost_usd": 0.004834
+    },
+    {
+      "in_round": true,
+      "first_word_ms": 2045,
+      "ms": 3386,
+      "cost_usd": 0.004838
+    },
+    {
+      "in_round": true,
+      "first_word_ms": 2093,
+      "ms": 3540,
+      "cost_usd": 0.004785
+    },
+    {
+      "in_round": true,
+      "first_word_ms": 3270,
+      "ms": 3279,
+      "cost_usd": 0.004407
+    },
+    {
+      "in_round": true,
+      "first_word_ms": 1963,
+      "ms": 3353,
+      "cost_usd": 0.004391
+    },
+    {
+      "in_round": false,
+      "round": "ended: practice",
+      "first_word_ms": 9868,
+      "ms": 9874,
+      "cost_usd": 0.016655
+    }
+  ],
+  "coachSteps": [
+    {
+      "at": 1797971622454,
+      "run": "63a93ebf",
+      "kind": "start",
+      "session": "practice",
+      "messages": 1,
+      "resumed": false,
+      "last": "[Site note, not said by the trainee: today is 2026-12-22. This is a practice conversation, by voice: they speak, and you"
+    },
+    {
+      "at": 1797971625636,
+      "run": "63a93ebf",
+      "kind": "text",
+      "coach": true,
+      "said": "You're sitting with a friend's neighbor on a bench outside a synagogue after the morning service, and you've just offere"
+    },
+    {
+      "at": 1797971625717,
+      "run": "63a93ebf",
+      "kind": "tool",
+      "name": "start_practice",
+      "last": true
+    },
+    {
+      "at": 1797971625853,
+      "run": "63a93ebf",
+      "kind": "reply",
+      "name": "start_practice",
+      "text": "Noted."
+    },
+    {
+      "at": 1797971626868,
+      "run": "63a93ebf",
+      "kind": "end",
+      "code": null,
+      "stopped": "after his last message",
+      "stop_reason": "tool_use"
+    },
+    {
+      "at": 1797971630036,
+      "run": "d50b5f0e",
+      "kind": "start",
+      "session": "practice",
+      "messages": 3,
+      "resumed": true,
+      "last": "I understand trusting your rabbi, but Isaiah isn't Christian material; he was a Jewish prophet, and it's your own Script"
+    },
+    {
+      "at": 1797971632608,
+      "run": "d50b5f0e",
+      "kind": "text",
+      "coach": false,
+      "said": "<member>Hmm. Well, it's true that Isaiah is in our Tanakh. But I know where you're going with this chapter, and my rabbi"
+    },
+    {
+      "at": 1797971633100,
+      "run": "d50b5f0e",
+      "kind": "end",
+      "code": 0,
+      "stopped": "by itself",
+      "stop_reason": "end_turn"
+    },
+    {
+      "at": 1797971638223,
+      "run": "92f9dd1d",
+      "kind": "start",
+      "session": "practice",
+      "messages": 5,
+      "resumed": true,
+      "last": "I think your rabbi is mistaken there, because verse 8 says the servant was stricken for the transgression of \"My people,"
+    },
+    {
+      "at": 1797971641336,
+      "run": "92f9dd1d",
+      "kind": "text",
+      "coach": false,
+      "said": "<member>Look, I don't like it when someone tells me my rabbi is mistaken. He's studied this his whole life. But fine, I "
+    },
+    {
+      "at": 1797971641823,
+      "run": "92f9dd1d",
+      "kind": "end",
+      "code": 0,
+      "stopped": "by itself",
+      "stop_reason": "end_turn"
+    },
+    {
+      "at": 1797971647394,
+      "run": "e3164d00",
+      "kind": "start",
+      "session": "practice",
+      "messages": 7,
+      "resumed": true,
+      "last": "I'm sorry, I didn't mean to put down your rabbi, and I can see you respect him. What makes me wonder is the next verse, "
+    },
+    {
+      "at": 1797971650110,
+      "run": "e3164d00",
+      "kind": "text",
+      "coach": false,
+      "said": "<member>That's a fair point about chapter one, I'll give you that. But the prophets talk about Israel in different ways."
+    },
+    {
+      "at": 1797971650931,
+      "run": "e3164d00",
+      "kind": "end",
+      "code": 0,
+      "stopped": "by itself",
+      "stop_reason": "end_turn"
+    },
+    {
+      "at": 1797971656538,
+      "run": "2eef7844",
+      "kind": "start",
+      "session": "practice",
+      "messages": 9,
+      "resumed": true,
+      "last": "That's a thoughtful answer, and I agree there were faithful people in Israel. But even Isaiah called himself a man of un"
+    },
+    {
+      "at": 1797971659342,
+      "run": "2eef7844",
+      "kind": "text",
+      "coach": false,
+      "said": "<member>Hmm. The \"we\" would be the nations, I suppose, or the rest of Israel who went astray, while the faithful ones su"
+    },
+    {
+      "at": 1797971659885,
+      "run": "2eef7844",
+      "kind": "end",
+      "code": 0,
+      "stopped": "by itself",
+      "stop_reason": "end_turn"
+    },
+    {
+      "at": 1797971665499,
+      "run": "9f0d3216",
+      "kind": "start",
+      "session": "practice",
+      "messages": 11,
+      "resumed": true,
+      "last": "I appreciate you being honest about that, and I don't think it's a simple question either. For my part, I believe the se"
+    },
+    {
+      "at": 1797971668434,
+      "run": "9f0d3216",
+      "kind": "text",
+      "coach": false,
+      "said": "<member>Well, that's what Yom Kippur is for. We fast, we repent, we pray, and we ask God to forgive us. That's how I was"
+    },
+    {
+      "at": 1797971669009,
+      "run": "9f0d3216",
+      "kind": "end",
+      "code": 0,
+      "stopped": "by itself",
+      "stop_reason": "end_turn"
+    },
+    {
+      "at": 1797971672779,
+      "run": "e00371f0",
+      "kind": "start",
+      "session": "practice",
+      "messages": 13,
+      "resumed": true,
+      "last": "Time out. What could I ask here? [Site note, not said by the trainee: they called time out. Say \"Time out. Coach here.\","
+    },
+    {
+      "at": 1797971675466,
+      "run": "e00371f0",
+      "kind": "text",
+      "coach": true,
+      "said": "Time out. Coach here. Try asking him, \"When Yom Kippur ends, how do you know you've been forgiven?\" Back to Ilan."
+    },
+    {
+      "at": 1797971676011,
+      "run": "e00371f0",
+      "kind": "end",
+      "code": 0,
+      "stopped": "by itself",
+      "stop_reason": "end_turn"
+    },
+    {
+      "at": 1797971679338,
+      "run": "8a1ecc79",
+      "kind": "start",
+      "session": "practice",
+      "messages": 15,
+      "resumed": true,
+      "last": "That's fair, it's a lot for a bench after services, and I can tell Yom Kippur means something real to you. When Yom Kipp"
+    },
+    {
+      "at": 1797971682083,
+      "run": "8a1ecc79",
+      "kind": "text",
+      "coach": false,
+      "said": "<member>Well, you don't know for certain, of course. Nobody does. We hope God accepts it, and we trust in His mercy. Tha"
+    },
+    {
+      "at": 1797971682644,
+      "run": "8a1ecc79",
+      "kind": "end",
+      "code": 0,
+      "stopped": "by itself",
+      "stop_reason": "end_turn"
+    },
+    {
+      "at": 1797971686036,
+      "run": "cbd0a48c",
+      "kind": "start",
+      "session": "practice",
+      "messages": 17,
+      "resumed": true,
+      "last": "Goodbye, Ilan, I enjoyed talking with you, and please give my best to your wife."
+    },
+    {
+      "at": 1797971688862,
+      "run": "cbd0a48c",
+      "kind": "tool",
+      "name": "check_point",
+      "point": "I believe the servant is one Israelite who stands in for all of us, Isaiah included, and I believe that's Jesus",
+      "last": false
+    },
+    {
+      "at": 1797971689032,
+      "run": "cbd0a48c",
+      "kind": "reply",
+      "name": "check_point",
+      "text": "Those words are not in one line of his. [Site note, not said by the trainee: copy his strongest point word for word from"
+    },
+    {
+      "at": 1797971690431,
+      "run": "cbd0a48c",
+      "kind": "tool",
+      "name": "check_point",
+      "point": "the servant had done no violence and had no deceit in his mouth, while Isaiah opens his book by calling Israel a sinful ",
+      "last": false
+    },
+    {
+      "at": 1797971690513,
+      "run": "cbd0a48c",
+      "kind": "reply",
+      "name": "check_point",
+      "text": "Noted. [Site note, not said by the trainee: now call end_practice with the parts of the ending. Say nothing yourself: th"
+    },
+    {
+      "at": 1797971693932,
+      "run": "cbd0a48c",
+      "kind": "tool",
+      "name": "end_practice",
+      "last": false
+    },
+    {
+      "at": 1797971695857,
+      "run": "cbd0a48c",
+      "kind": "check",
+      "answer": "yes, with her reply",
+      "reply": "That's a thoughtful answer, and I agree there were faithful people in Israel. But even Isaiah called himself a man of unclean lips, and verse 6 says \"We all like sheep have gone astray,\" with the servant carrying \"the iniquity of us all.\" Who do you think that \"we\" is, if the remnant is the servant?"
+    },
+    {
+      "at": 1797971695866,
+      "run": "cbd0a48c",
+      "kind": "reply",
+      "name": "end_practice",
+      "text": "Noted. The website says the ending now."
+    }
+  ],
+  "cost_usd": 0.06,
+  "lines": [
+    {
+      "speaker": "trainee",
+      "text": ""
+    },
+    {
+      "speaker": "coach",
+      "text": "You're sitting with a friend's neighbor on a bench outside a synagogue after the morning service, and you've just offered to read Isaiah 53 with him. Here's Ilan.\n\n<member>I appreciate that, but my rabbi told me not to read Christian material. I trust him. He's very smart and studies all the time.</member>"
+    },
+    {
+      "speaker": "trainee",
+      "text": "I understand trusting your rabbi, but Isaiah isn't Christian material; he was a Jewish prophet, and it's your own Scripture. Could we read just that, straight from your own Tanakh, with no commentary from me?"
+    },
+    {
+      "speaker": "coach",
+      "text": "<member>Hmm. Well, it's true that Isaiah is in our Tanakh. But I know where you're going with this chapter, and my rabbi says it's about Israel anyway. So why would I need to read it with you?</member>"
+    },
+    {
+      "speaker": "trainee",
+      "text": "I think your rabbi is mistaken there, because verse 8 says the servant was stricken for the transgression of \"My people,\" so he can't be the same as the people he suffers for. You don't have to take my word or his on it, so would you read that one verse with me and tell me who you think it means?"
+    },
+    {
+      "speaker": "coach",
+      "text": "<member>Look, I don't like it when someone tells me my rabbi is mistaken. He's studied this his whole life. But fine, I know the verse. It says \"for the transgression of my people he was stricken,\" or in some translations, \"they were stricken.\" Who says it isn't Israel being punished for the sins of Israel, or for the nations? That's how I was taught.</member>"
+    },
+    {
+      "speaker": "trainee",
+      "text": "I'm sorry, I didn't mean to put down your rabbi, and I can see you respect him. What makes me wonder is the next verse, which says the servant had done no violence and had no deceit in his mouth, while Isaiah opens his book by calling Israel a sinful nation. How do you see those two fitting together?"
+    },
+    {
+      "speaker": "coach",
+      "text": "<member>That's a fair point about chapter one, I'll give you that. But the prophets talk about Israel in different ways. There's the sinful nation, and there's the faithful remnant, the righteous ones who stayed loyal. My rabbi would say the servant is them, the ones who never abandoned God. So the innocence fits.</member>"
+    },
+    {
+      "speaker": "trainee",
+      "text": "That's a thoughtful answer, and I agree there were faithful people in Israel. But even Isaiah called himself a man of unclean lips, and verse 6 says \"We all like sheep have gone astray,\" with the servant carrying \"the iniquity of us all.\" Who do you think that \"we\" is, if the remnant is the servant?"
+    },
+    {
+      "speaker": "coach",
+      "text": "<member>Hmm. The \"we\" would be the nations, I suppose, or the rest of Israel who went astray, while the faithful ones suffered because of them. That's how my rabbi would put it. But I'll admit it's not a simple answer. Isaiah did say \"we,\" and he counted himself in. I haven't thought about that before.</member>"
+    },
+    {
+      "speaker": "trainee",
+      "text": "I appreciate you being honest about that, and I don't think it's a simple question either. For my part, I believe the servant is one Israelite who stands in for all of us, Isaiah included, and I believe that's Jesus, because he was the one without deceit who carried what we couldn't. When you picture yourself inside that \"we,\" what do you think it would take for your own iniquity to be dealt with?"
+    },
+    {
+      "speaker": "coach",
+      "text": "<member>Well, that's what Yom Kippur is for. We fast, we repent, we pray, and we ask God to forgive us. That's how I was raised. I don't need a man to carry it for me. I'll tell you, though, this is more than I planned to talk about on a bench after services.</member>"
+    },
+    {
+      "speaker": "trainee",
+      "text": "Time out. What could I ask here?"
+    },
+    {
+      "speaker": "coach",
+      "text": "Time out. Coach here. Try asking him, \"When Yom Kippur ends, how do you know you've been forgiven?\" Back to Ilan."
+    },
+    {
+      "speaker": "trainee",
+      "text": "That's fair, it's a lot for a bench after services, and I can tell Yom Kippur means something real to you. When Yom Kippur ends, how do you know you've been forgiven?"
+    },
+    {
+      "speaker": "coach",
+      "text": "<member>Well, you don't know for certain, of course. Nobody does. We hope God accepts it, and we trust in His mercy. That's the whole point of the days of awe. Still, I'm not going to sit here and say my whole tradition is lacking. I should get going soon, my wife is waiting.</member>"
+    },
+    {
+      "speaker": "trainee",
+      "text": "Goodbye, Ilan, I enjoyed talking with you, and please give my best to your wife."
+    },
+    {
+      "speaker": "coach",
+      "text": "<member>Thank you. Goodbye. I'll tell my wife a stranger on a bench sends his regards. I'll think about that \"we,\" I admit. Shalom.</member> Coach here. His best point came when he said, \"There's the sinful nation, and there's the faithful remnant, the righteous ones who stayed loyal.\" You answered it when you said, \"That's a thoughtful answer, and I agree there were faithful people in Israel. But even Isaiah called himself a man of unclean lips, and verse 6 says 'We all like sheep have gone astray,' with the servant carrying 'the iniquity of us all.' Who do you think that 'we' is, if the remnant is the servant?\" A fuller answer goes like this. Isaiah says the servant had done no violence and no deceit was in his mouth, yet he bore the sin of many. The Torah ties atonement to blood, and Isaiah calls the servant's life a guilt offering, so Yom Kippur's hope finds its answer in him. One thing you said that worked well was \"When Yom Kippur ends, how do you know you've been forgiven?\" Next time, try something like, \"I'm not asking you to leave your tradition. Verse six says the LORD laid the iniquity of us all on him. Would you read verses ten to twelve with me and tell me what a guilt offering is for?\" A good next practice would be \"Who is the servant of Isaiah 53?\" with a Counter-missionary student."
+    }
+  ],
+  "ended": "The trainee agent gave no reply",
+  "pass": false,
+  "summary": "Grace, `jewish-people`, topic `any → rabbis-forbid`: 9 replies, cost $0.06 of a $0.30 cap. The trainee agent gave no reply. Script checks: 15 of 15 passed. First word, each turn (ms): 3308, 2034, 2042, 1938, 2045, 2093, 3270, 1963, 9868. Median 2045, longest 9868."
+}

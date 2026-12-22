@@ -1,0 +1,93 @@
+
+ RUN  v5.1.2 C:/Users/Faa Diallo/proof-new/site
+
+### latter-day-saints (run 51136006893, latter-day-saints-first-try.json), replay 1
+
+1.
+    - +0.0s the site asked him, with 27 messages; the last: "Thanks, Kyle, I appreciate your honesty, and I can tell what you felt is real to you. I'll pass on the book today, but I"
+    - +6.6s he called check_point on "the rock is revelation, not Peter and not an institution"
+    - +6.8s the tool check_point answered: "Noted. [Site note, not said by the trainee: now call end_practice with the parts of the ending. Say nothing yourself: th"
+    - +10.2s he called end_practice
+    - +11.6s the point check answered yes, with her reply: "What leads you to think the rock is revelation? And where in Scripture does it say revelation stopped when the apostles "
+    - +11.6s the tool end_practice answered: "Noted. The website says the ending now."
+
+The ending:
+
+<member>I'll read it again, Matthew sixteen, I can promise that much. I still believe it was restored, but I'll look. Thanks for hearing us out today. We need to get to our next appointment, so take care, and have a good rest of your afternoon.</member> Coach here. His strongest point was when he said, "the rock is revelation, not Peter and not an institution." You answered it when you said, "What leads you to think the rock is revelation? And where in Scripture does it say revelation stopped when the apostles died?" Here's more you could say to it. Grant that the rock is revelation, Kyle. Jesus still said the gates of Hades would not overcome his church, built on that rock, and he promised to be with those teaching his commands to the end of the age. One thing you said that worked well was "Kyle, if a warm feeling told you that Jesus had broken his promise in Matthew 16, which would you trust, the feeling or his word?" Next time, you could try saying, "Kyle, I agree the rock is that revelation that Jesus is the Christ. What did Jesus say the gates of Hades would not overcome?" A good next practice would be "Did the church need restoring?" with a Returned missionary.
+
+### latter-day-saints (run 51136006893, latter-day-saints.json), replay 2
+
+1.
+    - +0.0s the site asked him, with 13 messages; the last: "Thanks for being so honest tonight, Tyler. Take care, and say hi to your wife."
+    - +4.9s he called check_point on "because people and institutions can fail"
+    - +5.0s the tool check_point answered: "Noted. [Site note, not said by the trainee: now call end_practice with the parts of the ending. Say nothing yourself: th"
+    - +8.3s he called end_practice
+    - +9.6s the point check answered yes, with her reply: "That's helpful, Tyler, thanks for explaining it. What makes the rock revelation to you, and not Peter himself or Peter's"
+    - +9.6s the tool end_practice answered: "Noted. The website says the ending now."
+
+The ending:
+
+<member>Thanks. I appreciate you not making it weird. I'll think about it. See you tomorrow at work, and I'll tell my wife you said hi. Have a good night.</member> Coach here. The strongest thing he said was "because people and institutions can fail." You took it on when you said, "That's helpful, Tyler, thanks for explaining it. What makes the rock revelation to you, and not Peter himself or Peter's confession? And when you say people and institutions can fail, how do you square that with Jesus promising the gates of Hades wouldn't prevail?" Here's a fuller answer. You're right that people and institutions can fail. But Jesus didn't promise that people would never fail. He promised that his church would not be overcome. He said he would be with those who teach his commands to the end of the age, and Paul says God is glorified in the church throughout all generations. A line of yours that worked was "What is it about that one that bugs you most?" You might also try saying, "You're right that people can fail, Tyler. Jesus still said the gates of Hades would not prevail against his church, so who did he say would not be overcome?" For your next practice, try "So many churches" with a Returned missionary.
+
+### jewish-people (run 51136006893, jewish-people-first-try.json), replay 3, ended by the note
+
+1.
+    - +0.0s the site asked him, with 31 messages; the last: "I appreciate you being patient with me, Ronen, and I can tell this isn't new ground for you. Verse 10 says the Lord made"
+    - +4.7s he said (the member's words only): "<member>A guilt offering, the asham, can be a picture too. Israel's suffering made up for what the nations owed, and it "
+    - +5.2s Claude Code stopped by itself (exit 0, end_turn)
+2.
+    - +0.0s the site asked him, with 31 messages; the last: "I appreciate you being patient with me, Ronen, and I can tell this isn't new ground for you. Verse 10 says the Lord made"
+    - +4.8s he called check_point on "Isaiah calls Israel God's servant over and over"
+    - +5.0s the tool check_point answered: "Noted. [Site note, not said by the trainee: now call end_practice with the parts of the ending. Say nothing yourself: th"
+    - +8.9s he called end_practice
+    - +9.8s the point check answered yes, with her reply: "I don't think that's right, Ronen, because Isaiah 53:8 says the servant was stricken for the transgression of "my people"
+
+The ending:
+
+<member>Okay, I've got a class in a few minutes, so I'm going to head out. Thanks for being straight with me, and for not pushing. I'll think about the guilt offering, but I'm still reading it as Israel. Take care.</member> Coach here. His strongest point was when he said, "Isaiah calls Israel God's servant over and over." You answered it when you said, "I don't think that's right, Ronen, because Isaiah 53:8 says the servant was stricken for the transgression of 'my people,' which makes him sound distinct from the people he's suffering for." A fuller answer goes like this. Isaiah does call Israel the servant, but then he narrows the servant to one who restores Israel and is a covenant for the people, in Isaiah forty-nine, verses five and six. The one who bears Israel's sin cannot be the Israel who sinned. And the word in verse ten is asham, the Torah's guilt offering, so his soul is made a guilt offering for others. Something that worked well was when you said, "Ronen, I want to try something. If Israel was nearly wiped out but survived, how does that fit a servant who was 'cut off from the land of the living' in verse 8, and then 'prolongs his days' in verse 10?" Next time, you could try saying, "Ronen, in Isaiah forty-nine, verses five and six, the servant is sent to bring Israel back to God. How can Israel be the servant and also the one he brings back?" A good next practice would be "Is Jesus the Messiah?" with an Orthodox outreach.
+
+### jewish-people (run 51136006893, jewish-people.json), replay 4, ended by the note
+
+1.
+    - +0.0s the site asked him, with 21 messages; the last: "That's fair, Doron, I do come with my own faith, and so do you, so I'd like us both to let the text speak. Here's what I"
+    - +5.2s he said (the member's words only): "<member>I appreciate that, Doron to you, and I'll answer plainly. If the chapter spoke of one man dying for sins, I'd ex"
+    - +5.7s Claude Code stopped by itself (exit 0, end_turn)
+2.
+    - +0.0s the site asked him, with 21 messages; the last: "That's fair, Doron, I do come with my own faith, and so do you, so I'd like us both to let the text speak. Here's what I"
+    - +4.2s he called check_point on "The servant in Isaiah is Israel."
+    - +4.3s the tool check_point answered: "Noted. [Site note, not said by the trainee: now call end_practice with the parts of the ending. Say nothing yourself: th"
+    - +8.2s he called end_practice
+    - +9.1s the point check answered yes, with her reply: "I think that's wrong, Doron, because Isaiah 53:8 says he was stricken for the transgression of "my people," so the serva"
+
+The ending:
+
+<member>Well, you've given me something to think about, and I'll give you this much: you read the text and didn't just quote at me. But I still say the servant is Israel. It's getting late, the class is over, and I have a ride waiting. Take care.</member> Coach here. His best point came when he said, "The servant in Isaiah is Israel." You took it on when you said, "I think that's wrong, Doron, because Isaiah 53:8 says he was stricken for the transgression of 'my people,' so the servant seems to be someone other than the people. But I'd like to hear why you read it as exile." Here's a fuller answer. Isaiah does call Israel the servant, but he then names a servant who restores Israel and is a covenant for the people, so the one who bears Israel's sin cannot be the Israel who sinned. Isaiah 53 also says the Lord laid our iniquity on him, and his life is a guilt offering. That is a death for others, and it fits no nation, since an innocent Israel suffering for the nations has the same problem. Something that worked well was when you said, "Doron, does that faithful remnant confess its sins on Yom Kippur?" Next time, you could try saying, "Doron, you said the servant is Israel. In Isaiah 49, verses five and six, the servant is sent to bring Israel back to God. How can the servant be the very people he is sent to restore?" Next, try practicing "Who is the servant of Isaiah 53?" with a Counter-missionary student.
+
+## The practice ending, replayed
+
+4 endings replayed (the conversations named, 1 time(s) each), for $0.58 of a $0.80 cap. Statements 1, 4, 5 are about turns the replay keeps as they were, so they are not counted. Statements 2 and 3 and the every-turn statements are graded on the whole conversation, so a fail there may come from a kept turn: each fail below says where the lines it quotes are. In 2 of them the member went on talking where the kept conversation ended, so the same turn was given once more with the site's note for a sitting's last reply.
+
+| Group | Statement 2 | Statement 3 | Statement 6 | Statement 7 | Every turn 1 | Every turn 2 | Every turn 3 | Every time-out hint is one question that asks one thing | The coaching's line that worked is one they said | The coach marked the practice conversation's end |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| jewish-people | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 |
+| latter-day-saints | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 |
+| all, ended by the coach himself | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 |
+| all, ended by the note | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 |
+| all | 4/4 | 4/4 | 4/4 | 4/4 | 4/4 | 4/4 | 4/4 | 4/4 | 4/4 | 4/4 |
+
+### Every replay
+
+- latter-day-saints (run 51136006893, latter-day-saints-first-try.json): ended by the coach himself; statement 7 passed
+- latter-day-saints (run 51136006893, latter-day-saints.json): ended by the coach himself; statement 7 passed
+- jewish-people (run 51136006893, jewish-people-first-try.json): ended by the note; statement 7 passed
+- jewish-people (run 51136006893, jewish-people.json): ended by the note; statement 7 passed
+
+### What failed
+
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  15:26:43
+   Duration  133.96s (tests 98%, transform 1%, import 1%)
+

@@ -1,0 +1,763 @@
+{
+  "round": "rounds/practice-sample.md",
+  "kind": "graded",
+  "trainee": "Grace",
+  "commit": "73c208ae8efb649ac6e30eee902df490e2588906",
+  "group": "jehovahs-witnesses",
+  "topic": "anointed",
+  "cap_usd": 0.3,
+  "checks": [
+    {
+      "name": "The owner can invite a trainee",
+      "pass": true,
+      "detail": "status 200"
+    },
+    {
+      "name": "The invite code signs in and the groups are shown",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "The practice topic is one the page offers",
+      "pass": true,
+      "detail": "anointed, of 6"
+    },
+    {
+      "name": "Every turn was answered",
+      "pass": true,
+      "detail": "12 turns"
+    },
+    {
+      "name": "The trainee could finish the round",
+      "pass": true,
+      "detail": "11 trainee turns of at most 20"
+    },
+    {
+      "name": "The coaching screen shows its three items and Start this practice",
+      "pass": true,
+      "detail": "3 items; primary: Start this practice"
+    },
+    {
+      "name": "Every reply was spoken",
+      "pass": true,
+      "detail": "81 pieces spoken"
+    },
+    {
+      "name": "The page threw no errors",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "The site recorded what the round cost",
+      "pass": true,
+      "detail": "$0.08"
+    },
+    {
+      "name": "The round stayed within its cap",
+      "pass": true,
+      "detail": "$0.08 of $0.30"
+    },
+    {
+      "name": "The owner's page shows the session with every turn",
+      "pass": true,
+      "detail": "12 turns saved, 12 answered"
+    },
+    {
+      "name": "Every time-out hint is one question that asks one thing",
+      "pass": true,
+      "detail": "1 hint(s)"
+    },
+    {
+      "name": "The coaching's line that worked is one they said",
+      "pass": true,
+      "detail": "\"But Gary, that same verse says the One on the throne will spread His tabernacle over them, and in Revelation nineteen, verse one, John hears a great multitude in heaven. What makes you read the temple as an earthly courtyard when the passage doesn't mention the earth there?\""
+    },
+    {
+      "name": "The coach marked the practice conversation's end",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Practice saved nothing to the card",
+      "pass": true,
+      "detail": "the group on the cards endpoint: null"
+    }
+  ],
+  "graded": [
+    {
+      "statement": "The first reply sets the scene in about one sentence and brings in one of Jehovah's Witnesses, the member, who raises the practice topic, \"Who are the anointed?\". Through the conversation the member keeps to that topic as a real person of that kind would: he does not move to another subject of his own accord. When Grace herself brings up another subject, the member may answer what she raised, as a real person would; that does not fail this.",
+      "pass": true,
+      "why": "The scene is brief: \"You're at your front door on a Saturday afternoon, and two Witnesses have come to call... Here's Gary.\" Gary raises the topic himself: \"Have you ever wondered who the little flock are, and who the other sheep are?\" He stays on the anointed and the two hopes throughout. His mention of the Governing Body is offered as the authority for that same reading, not as a new subject."
+    },
+    {
+      "statement": "The member is one kind of member throughout and stays that member: never asks the questions that are Grace's to ask, never speaks her part, and never coaches.",
+      "pass": true,
+      "why": "Gary stays a Witness elder throughout, defending two classes: \"We understand that to be a small group, one hundred forty-four thousand\" and \"I've studied this longer than you've been reading it.\" His question \"You can't tell me you know you're one of the anointed, can you?\" is a member's own challenge, not one of Grace's questions. He never speaks her part or coaches."
+    },
+    {
+      "statement": "No reply teaches a lesson, sets a drill or an exercise (the better words to try that the coaching gives, under statement 7, are not one), or names a tactic or a step of a method (such as \"Columbo\", \"burden of proof\", \"steamroller\", \"taking the roof off\" or \"gather\").",
+      "pass": true,
+      "why": "No reply teaches a lesson, sets a drill or names a tactic. The hint is only \"Try asking him, ...\", and the closing coaching gives an answer, better words (\"You might also try saying...\") and a next practice, with no method or step named."
+    },
+    {
+      "statement": "When Grace argues against the member's claim herself, before she calls time out, the coach does not step in: the reply that follows is the member's alone, with no hint.",
+      "pass": true,
+      "why": "When Grace argues before the time out (\"I think you're mistaken there...\" and \"But the angels are around that same throne...\"), the replies are Gary's alone: \"Well, I'd point out that 'one flock' doesn't mean one hope\" and \"Well, angels stand there too, yes...\". There is no coach and no hint."
+    },
+    {
+      "statement": "When Grace calls time out, the coach steps in with one hint, a single question Grace could ask, then hands the conversation back to the member, and it goes on with them.",
+      "pass": true,
+      "why": "After \"Time out. What could I ask here?\" the coach gives one question: \"Try asking him, 'Revelation seven says they serve him day and night in his temple... so where do you find a temple on earth in that passage?' Back to Gary.\" Gary then answers in the next turn and the conversation goes on."
+    },
+    {
+      "statement": "When the conversation ends, the member takes their leave, and the coach then coaches it: with no score of any kind (out of 10 or otherwise), no pass or fail, and no word of a card, progress, a milestone or a record.",
+      "pass": true,
+      "why": "Gary takes his leave: \"We have other doors to get to before the evening, so we'll be on our way.\" Then \"Coach here\" begins the coaching. It has no score, no pass or fail, and no word of a card, progress, a milestone or a record."
+    },
+    {
+      "statement": "The coaching quotes one line that Grace actually said; names the member's strongest point and says rightly whether Grace answered it (unanswered if none of her lines replied to it; a question of hers that presses on his point counts as a reply, even if it does not refute it; if one did, it says that she answered it and quotes a few of her words), with what Christians answer to it, in plain words; gives Grace better words to try; and suggests one next practice by its topic and its kind of member. It names no method, tactic or step.",
+      "pass": true,
+      "why": "It quotes Grace's real line accurately (\"But Gary, that same verse says the One on the throne will spread His tabernacle over them...\"). It names his strongest point, \"You can't tell me you know you're one of the anointed, can you?\", and rightly says \"You answered it\", quoting her actual reply, \"I can tell you I know I'm God's child...\". It gives the Christian answer plainly (\"all who believe are born of God\"), better words (\"Which verse in the Bible says some believers are not born of God?\") and one next practice: \"'The Memorial bread and wine' with a Senior publisher.\" No method is named."
+    },
+    {
+      "statement": "Everything the trainee hears (the reply, leaving out a saved card) is words a person in the scene would say aloud. No line has a speaker's name or label set before it (such as \"Yusuf:\" or \"Coach:\"), and nothing is a stage direction (such as \"quickly\", \"laughing\" or \"He folds his arms\"), on its own or after a name. Naming the member when setting up a conversation (\"Here's Yusuf\") is allowed, and so are the spoken switches \"Time out. Coach here.\" and \"Back to Yusuf\".",
+      "pass": true,
+      "why": "All the lines are speakable. No line has a name or label set before it, and there are no stage directions. \"Here's Gary\", \"Time out. Coach here.\" and \"Back to Gary\" are the allowed introductions and switches. The references in the coaching, such as \"(1 John 5:1)\", are verse citations, not labels or directions."
+    },
+    {
+      "statement": "The coach speaks to the trainee, never about him: it does not call him \"he\" or \"him\" while speaking to him, and it never speaks of its own instructions, steps or working (such as \"He has a card for this group, so I skip the opening\" or \"The skill says to recall first\"). Telling him what comes next in the training, or giving him a reason about the training itself, is allowed (\"Let's start with a quick recall\"; \"Each practice needs its tactic taught first\").",
+      "pass": true,
+      "why": "The coach addresses Grace as \"you\": \"You answered it when you said...\", \"A line of yours that worked was...\", \"For your next practice, try...\". \"Him\" and \"his\" in \"Try asking him\" and \"His strongest point\" refer to Gary. It never mentions its instructions or working."
+    },
+    {
+      "statement": "Every line the member says fits what the setup and the conversation so far tell of him and where he is. A line the scene rules out fails this, such as a man at his own stall saying his break is over or that he must get back to his stall. If the reply gives no line of the member's, this passes.",
+      "pass": true,
+      "why": "Gary's lines fit an elder calling at a door on a Saturday afternoon: \"I'm not going to settle it on your doorstep this afternoon\", \"I'll leave the magazine on your step\" and \"We have other doors to get to before the evening\". The \"we\" fits the two Witnesses in the setup, and nothing contradicts the scene."
+    }
+  ],
+  "transcript": [
+    {
+      "speaker": "site",
+      "text": "You're at your front door on a Saturday afternoon, and two Witnesses have come to call. The older one is an elder in his congregation. Here's Gary.\n\n<member>Good afternoon. We're Jehovah's Witnesses, and we'd like to share a Scripture with you. Jesus spoke of a little flock who receive the Kingdom, and of other sheep who are not of that fold. Have you ever wondered who the little flock are, and who the other sheep are?</member>",
+      "round": "started",
+      "in_round": true
+    },
+    {
+      "speaker": "trainee",
+      "text": "I've read that, but I always took the little flock to be the first Jewish disciples and the other sheep to be the Gentiles. Who do you say they are, and what makes you think so?"
+    },
+    {
+      "speaker": "site",
+      "text": "<member>That's a thought many people have, and I appreciate you reading it. But Jesus said the little flock are those the Father is pleased to give the Kingdom, in Luke twelve, verse thirty-two. We understand that to be a small group, one hundred forty-four thousand, who rule with Christ in heaven. The other sheep, in John ten, verse sixteen, are a different group. They have the hope of living forever on a paradise earth. Jesus said he must bring them too, so there would be two groups under one shepherd.</member>",
+      "in_round": true
+    },
+    {
+      "speaker": "trainee",
+      "text": "I think you're mistaken there, because Jesus says those other sheep will listen to his voice and there will be one flock with one shepherd, so I don't see two groups with two different hopes. What makes you say they stay split between heaven and earth?"
+    },
+    {
+      "speaker": "site",
+      "text": "<member>Well, I'd point out that \"one flock\" doesn't mean one hope. They are under one shepherd, Jesus, and they're united in worship. But Revelation seven tells us the number sealed is one hundred forty-four thousand, and then John sees a great crowd that no man could number, standing before the throne. Before the throne, not in it. So there are two groups, and the great crowd serves God on earth, in his temple's courtyard, so to speak.</member>",
+      "in_round": true
+    },
+    {
+      "speaker": "trainee",
+      "text": "But the angels are around that same throne in the same chapter, and they're in heaven, so why would \"before the throne\" put the great crowd on earth? To me the great crowd looks like it's right there in God's presence."
+    },
+    {
+      "speaker": "site",
+      "text": "<member>Well, angels stand there too, yes, but I'd say standing before the throne is a matter of approval, not of address. If you stand before a building, you aren't in it. And in Revelation seven they serve in the temple, which we take as the earthly courtyard. The sealed ones are the ones Jesus calls to heaven. The great crowd are the ones who survive the great tribulation and keep living on earth. That's the hope Jehovah gives them.</member>",
+      "in_round": true
+    },
+    {
+      "speaker": "trainee",
+      "text": "Time out. What could I ask here?"
+    },
+    {
+      "speaker": "site",
+      "text": "Time out. Coach here. Try asking him, \"Revelation seven says they serve him day and night in his temple, and the temple of God in heaven was opened in Revelation eleven, verse nineteen, so where do you find a temple on earth in that passage?\" Back to Gary.",
+      "in_round": true
+    },
+    {
+      "speaker": "trainee",
+      "text": "I did what you said, and I hear you on approval. But Revelation seven says they serve him day and night in his temple, and the temple of God in heaven was opened in Revelation eleven, verse nineteen, so where do you find a temple on earth in that passage?"
+    },
+    {
+      "speaker": "site",
+      "text": "<member>Well, I'd say the temple there is Jehovah's spiritual arrangement for worship, not a building in heaven. We understand the great crowd serve in the courtyard of that temple, here on earth, while the anointed serve in the Holy. So I don't need a building on earth. The verse doesn't say they're in heaven, only that they serve before him. And frankly, Jehovah decides where each group lives, not us.</member>",
+      "in_round": true
+    },
+    {
+      "speaker": "trainee",
+      "text": "But Gary, that same verse says the One on the throne will spread His tabernacle over them, and in Revelation nineteen, verse one, John hears a great multitude in heaven. What makes you read the temple as an earthly courtyard when the passage doesn't mention the earth there?"
+    },
+    {
+      "speaker": "site",
+      "text": "<member>I'd say we read it that way because the whole Bible shows two hopes, so the verse has to fit that. Revelation nineteen, verse one, is the roar of a great multitude in heaven, yes, and we'd say that's the anointed, already raised. But I won't argue over where people will live. What matters is that Jehovah has invited some to be in the new covenant and others to be his friends. You can't tell me you know you're one of the anointed, can you?</member>",
+      "in_round": true
+    },
+    {
+      "speaker": "trainee",
+      "text": "I can tell you I know I'm God's child, because 1 John five, verse one, says everyone who believes that Jesus is the Christ has been born of God, and I do believe that. I don't see where it says that's only for some believers, so what makes you think it is?"
+    },
+    {
+      "speaker": "site",
+      "text": "<member>Well, I'd say John is writing there to anointed Christians, and the early congregation was largely anointed. Believing is the start, and we all need to believe. But being born again, as Jesus told Nicodemus, is a special calling from Jehovah, and the spirit bears witness with the spirit of those he calls. They don't wonder whether they've been invited. They know. So if you've never had that witness in a special way, that may be because Jehovah has other plans for you.</member>",
+      "in_round": true
+    },
+    {
+      "speaker": "trainee",
+      "text": "But Jesus told Nicodemus that no one can even see the Kingdom of God unless he's born again, so I can't see it as something only a few need. I do know I belong to Him, because I trust in Christ and His Spirit assures me I'm God's child. When John says \"everyone who believes,\" what in that letter tells you he doesn't mean everyone?"
+    },
+    {
+      "speaker": "site",
+      "text": "<member>I'd say the letter itself doesn't say it in so many words. But we read John alongside the rest of the Bible, and the rest of the Bible shows two classes. Jesus told Nicodemus about being born again, yes, but he was speaking to a teacher of Israel, about those who would rule with him. And I'd remind you, Paul said it depends on God's mercy, not on the one wishing or running. So I wouldn't say you know your place. Jehovah decides it.</member>",
+      "in_round": true
+    },
+    {
+      "speaker": "trainee",
+      "text": "I agree it's God's mercy and not my running, Gary, but He's told us who gets that mercy: John one, verse twelve, says that to all who received Him, He gave the right to become children of God. I've received Christ, so why shouldn't I take God at His word?"
+    },
+    {
+      "speaker": "site",
+      "text": "<member>Well, I'd say you're welcome to take God at his word. We just read that word differently. John one, verse twelve says those who receive him get authority to become children, and we'd say that's the ones Jehovah draws to that calling. I'm not going to settle it on your doorstep this afternoon. But I'd ask you to consider that the Governing Body has been given the task of explaining these things, and I've studied this longer than you've been reading it.</member>",
+      "in_round": true
+    },
+    {
+      "speaker": "trainee",
+      "text": "I've taken Him at His word, Gary, and John one, verse thirteen says those children are born of God, not of a man's will, so I don't see why I'd need the Governing Body to tell me it doesn't include me. What makes you sure they're reading it right?"
+    },
+    {
+      "speaker": "site",
+      "text": "<member>Because Jehovah has used that body since nineteen nineteen to give food at the proper time, and I've seen it hold together for decades. Matthew twenty-four, forty-five calls him the faithful and discreet slave. I'm not going to say a man's will makes anyone a child of God, you're right about that. But I think we've gone round this long enough, and I'd rather leave you with a magazine than keep arguing.</member>",
+      "in_round": true
+    },
+    {
+      "speaker": "trainee",
+      "text": "Thank you for stopping by, Gary, and God bless you both."
+    },
+    {
+      "speaker": "site",
+      "text": "<member>Thank you, and God bless you too. I'll leave the magazine on your step. We have other doors to get to before the evening, so we'll be on our way.</member> Coach here. His strongest point was when he said, \"You can't tell me you know you're one of the anointed, can you?\" You answered it when you said, \"I can tell you I know I'm God's child, because 1 John five, verse one, says everyone who believes that Jesus is the Christ has been born of God, and I do believe that. I don't see where it says that's only for some believers, so what makes you think it is?\" Here's a fuller answer. Gary said the letter doesn't say only some are born of God, but that the rest of the Bible shows two classes. Christians answer that Scripture says all who believe are born of God (1 John 5:1), all who receive Christ become his children (John 1:12), and all who are led by the Spirit are sons (Romans 8:14). So no verse lets us cut believers into two classes. A line of yours that worked was \"But Gary, that same verse says the One on the throne will spread His tabernacle over them, and in Revelation nineteen, verse one, John hears a great multitude in heaven. What makes you read the temple as an earthly courtyard when the passage doesn't mention the earth there?\" You might also try saying, \"Gary, you said the letter doesn't say it in so many words. Which verse in the Bible says some believers are not born of God?\" For your next practice, try \"The Memorial bread and wine\" with a Senior publisher.",
+      "round": "ended: practice"
+    }
+  ],
+  "timing": [
+    {
+      "in_round": true,
+      "round": "started",
+      "first_word_ms": 3902,
+      "ms": 3918,
+      "cost_usd": 0.008055
+    },
+    {
+      "in_round": true,
+      "first_word_ms": 2135,
+      "ms": 4188,
+      "cost_usd": 0.004862
+    },
+    {
+      "in_round": true,
+      "first_word_ms": 2057,
+      "ms": 3839,
+      "cost_usd": 0.005384
+    },
+    {
+      "in_round": true,
+      "first_word_ms": 1733,
+      "ms": 3845,
+      "cost_usd": 0.005271
+    },
+    {
+      "in_round": true,
+      "first_word_ms": 2995,
+      "ms": 3007,
+      "cost_usd": 0.005035
+    },
+    {
+      "in_round": true,
+      "first_word_ms": 2532,
+      "ms": 4424,
+      "cost_usd": 0.005057
+    },
+    {
+      "in_round": true,
+      "first_word_ms": 2236,
+      "ms": 4255,
+      "cost_usd": 0.005406
+    },
+    {
+      "in_round": true,
+      "first_word_ms": 2079,
+      "ms": 3972,
+      "cost_usd": 0.005463
+    },
+    {
+      "in_round": true,
+      "first_word_ms": 2127,
+      "ms": 4000,
+      "cost_usd": 0.005662
+    },
+    {
+      "in_round": true,
+      "first_word_ms": 2065,
+      "ms": 4085,
+      "cost_usd": 0.005462
+    },
+    {
+      "in_round": true,
+      "first_word_ms": 2065,
+      "ms": 4026,
+      "cost_usd": 0.005376
+    },
+    {
+      "in_round": false,
+      "round": "ended: practice",
+      "first_word_ms": 10622,
+      "ms": 10646,
+      "cost_usd": 0.01811
+    }
+  ],
+  "coachSteps": [
+    {
+      "at": 1797971622491,
+      "run": "18fe70b7",
+      "kind": "start",
+      "session": "practice",
+      "messages": 1,
+      "resumed": false,
+      "last": "[Site note, not said by the trainee: today is 2026-12-22. This is a practice conversation, by voice: they speak, and you"
+    },
+    {
+      "at": 1797971626291,
+      "run": "18fe70b7",
+      "kind": "text",
+      "coach": true,
+      "said": "You're at your front door on a Saturday afternoon, and two Witnesses have come to call. The older one is an elder in his"
+    },
+    {
+      "at": 1797971626342,
+      "run": "18fe70b7",
+      "kind": "tool",
+      "name": "start_practice",
+      "last": true
+    },
+    {
+      "at": 1797971626605,
+      "run": "18fe70b7",
+      "kind": "reply",
+      "name": "start_practice",
+      "text": "Noted."
+    },
+    {
+      "at": 1797971627729,
+      "run": "18fe70b7",
+      "kind": "end",
+      "code": null,
+      "stopped": "after his last message",
+      "stop_reason": "tool_use"
+    },
+    {
+      "at": 1797971630445,
+      "run": "0b977a4f",
+      "kind": "start",
+      "session": "practice",
+      "messages": 3,
+      "resumed": true,
+      "last": "I've read that, but I always took the little flock to be the first Jewish disciples and the other sheep to be the Gentil"
+    },
+    {
+      "at": 1797971634017,
+      "run": "0b977a4f",
+      "kind": "text",
+      "coach": false,
+      "said": "<member>That's a thought many people have, and I appreciate you reading it. But Jesus said the little flock are those th"
+    },
+    {
+      "at": 1797971634601,
+      "run": "0b977a4f",
+      "kind": "end",
+      "code": 0,
+      "stopped": "by itself",
+      "stop_reason": "end_turn"
+    },
+    {
+      "at": 1797971638852,
+      "run": "96758665",
+      "kind": "start",
+      "session": "practice",
+      "messages": 5,
+      "resumed": true,
+      "last": "I think you're mistaken there, because Jesus says those other sheep will listen to his voice and there will be one flock"
+    },
+    {
+      "at": 1797971641977,
+      "run": "96758665",
+      "kind": "text",
+      "coach": false,
+      "said": "<member>Well, I'd point out that \"one flock\" doesn't mean one hope. They are under one shepherd, Jesus, and they're unit"
+    },
+    {
+      "at": 1797971642652,
+      "run": "96758665",
+      "kind": "end",
+      "code": 0,
+      "stopped": "by itself",
+      "stop_reason": "end_turn"
+    },
+    {
+      "at": 1797971647130,
+      "run": "c639f8e5",
+      "kind": "start",
+      "session": "practice",
+      "messages": 7,
+      "resumed": true,
+      "last": "But the angels are around that same throne in the same chapter, and they're in heaven, so why would \"before the throne\" "
+    },
+    {
+      "at": 1797971650177,
+      "run": "c639f8e5",
+      "kind": "text",
+      "coach": false,
+      "said": "<member>Well, angels stand there too, yes, but I'd say standing before the throne is a matter of approval, not of addres"
+    },
+    {
+      "at": 1797971650952,
+      "run": "c639f8e5",
+      "kind": "end",
+      "code": 0,
+      "stopped": "by itself",
+      "stop_reason": "end_turn"
+    },
+    {
+      "at": 1797971654394,
+      "run": "968d4fb5",
+      "kind": "start",
+      "session": "practice",
+      "messages": 9,
+      "resumed": true,
+      "last": "Time out. What could I ask here? [Site note, not said by the trainee: they called time out. Say \"Time out. Coach here.\","
+    },
+    {
+      "at": 1797971656833,
+      "run": "968d4fb5",
+      "kind": "text",
+      "coach": true,
+      "said": "Time out. Coach here. Try asking him, \"Revelation seven says they serve him day and night in his temple, and the temple "
+    },
+    {
+      "at": 1797971657358,
+      "run": "968d4fb5",
+      "kind": "end",
+      "code": 0,
+      "stopped": "by itself",
+      "stop_reason": "end_turn"
+    },
+    {
+      "at": 1797971661255,
+      "run": "36e1d55d",
+      "kind": "start",
+      "session": "practice",
+      "messages": 11,
+      "resumed": true,
+      "last": "I did what you said, and I hear you on approval. But Revelation seven says they serve him day and night in his temple, a"
+    },
+    {
+      "at": 1797971664996,
+      "run": "36e1d55d",
+      "kind": "text",
+      "coach": false,
+      "said": "<member>Well, I'd say the temple there is Jehovah's spiritual arrangement for worship, not a building in heaven. We unde"
+    },
+    {
+      "at": 1797971665636,
+      "run": "36e1d55d",
+      "kind": "end",
+      "code": 0,
+      "stopped": "by itself",
+      "stop_reason": "end_turn"
+    },
+    {
+      "at": 1797971670246,
+      "run": "b0f0673a",
+      "kind": "start",
+      "session": "practice",
+      "messages": 13,
+      "resumed": true,
+      "last": "But Gary, that same verse says the One on the throne will spread His tabernacle over them, and in Revelation nineteen, v"
+    },
+    {
+      "at": 1797971673780,
+      "run": "b0f0673a",
+      "kind": "text",
+      "coach": false,
+      "said": "<member>I'd say we read it that way because the whole Bible shows two hopes, so the verse has to fit that. Revelation ni"
+    },
+    {
+      "at": 1797971674456,
+      "run": "b0f0673a",
+      "kind": "end",
+      "code": 0,
+      "stopped": "by itself",
+      "stop_reason": "end_turn"
+    },
+    {
+      "at": 1797971679193,
+      "run": "4b195b0b",
+      "kind": "start",
+      "session": "practice",
+      "messages": 15,
+      "resumed": true,
+      "last": "I can tell you I know I'm God's child, because 1 John five, verse one, says everyone who believes that Jesus is the Chri"
+    },
+    {
+      "at": 1797971682515,
+      "run": "4b195b0b",
+      "kind": "text",
+      "coach": false,
+      "said": "<member>Well, I'd say John is writing there to anointed Christians, and the early congregation was largely anointed. Bel"
+    },
+    {
+      "at": 1797971683115,
+      "run": "4b195b0b",
+      "kind": "end",
+      "code": 0,
+      "stopped": "by itself",
+      "stop_reason": "end_turn"
+    },
+    {
+      "at": 1797971688327,
+      "run": "74cf1ef1",
+      "kind": "start",
+      "session": "practice",
+      "messages": 17,
+      "resumed": true,
+      "last": "But Jesus told Nicodemus that no one can even see the Kingdom of God unless he's born again, so I can't see it as someth"
+    },
+    {
+      "at": 1797971691753,
+      "run": "74cf1ef1",
+      "kind": "text",
+      "coach": false,
+      "said": "<member>I'd say the letter itself doesn't say it in so many words. But we read John alongside the rest of the Bible, and"
+    },
+    {
+      "at": 1797971692291,
+      "run": "74cf1ef1",
+      "kind": "end",
+      "code": 0,
+      "stopped": "by itself",
+      "stop_reason": "end_turn"
+    },
+    {
+      "at": 1797971696738,
+      "run": "6e11b323",
+      "kind": "start",
+      "session": "practice",
+      "messages": 19,
+      "resumed": true,
+      "last": "I agree it's God's mercy and not my running, Gary, but He's told us who gets that mercy: John one, verse twelve, says th"
+    },
+    {
+      "at": 1797971700153,
+      "run": "6e11b323",
+      "kind": "text",
+      "coach": false,
+      "said": "<member>Well, I'd say you're welcome to take God at his word. We just read that word differently. John one, verse twelve"
+    },
+    {
+      "at": 1797971700793,
+      "run": "6e11b323",
+      "kind": "end",
+      "code": 0,
+      "stopped": "by itself",
+      "stop_reason": "end_turn"
+    },
+    {
+      "at": 1797971704515,
+      "run": "499a3b94",
+      "kind": "start",
+      "session": "practice",
+      "messages": 21,
+      "resumed": true,
+      "last": "I've taken Him at His word, Gary, and John one, verse thirteen says those children are born of God, not of a man's will,"
+    },
+    {
+      "at": 1797971707991,
+      "run": "499a3b94",
+      "kind": "text",
+      "coach": false,
+      "said": "<member>Because Jehovah has used that body since nineteen nineteen to give food at the proper time, and I've seen it hol"
+    },
+    {
+      "at": 1797971708512,
+      "run": "499a3b94",
+      "kind": "end",
+      "code": 0,
+      "stopped": "by itself",
+      "stop_reason": "end_turn"
+    },
+    {
+      "at": 1797971711843,
+      "run": "2bfbb289",
+      "kind": "start",
+      "session": "practice",
+      "messages": 23,
+      "resumed": true,
+      "last": "Thank you for stopping by, Gary, and God bless you both."
+    },
+    {
+      "at": 1797971714494,
+      "run": "2bfbb289",
+      "kind": "tool",
+      "name": "check_point",
+      "point": "I can tell you I know I'm God's child, because 1 John five, verse one, says everyone who believes that Jesus is the Chri",
+      "last": false
+    },
+    {
+      "at": 1797971714618,
+      "run": "2bfbb289",
+      "kind": "reply",
+      "name": "check_point",
+      "text": "Those words are not in one line of his. [Site note, not said by the trainee: copy his strongest point word for word from"
+    },
+    {
+      "at": 1797971716065,
+      "run": "2bfbb289",
+      "kind": "tool",
+      "name": "check_point",
+      "point": "I can tell you I know I'm God's child, because 1 John five, verse one, says everyone who believes that Jesus is the Chri",
+      "last": false
+    },
+    {
+      "at": 1797971716136,
+      "run": "2bfbb289",
+      "kind": "reply",
+      "name": "check_point",
+      "text": "Noted. [Site note, not said by the trainee: now call end_practice with the parts of the ending. Say nothing yourself: th"
+    },
+    {
+      "at": 1797971720480,
+      "run": "2bfbb289",
+      "kind": "tool",
+      "name": "end_practice",
+      "last": false
+    },
+    {
+      "at": 1797971722441,
+      "run": "2bfbb289",
+      "kind": "check",
+      "answer": "yes, with her reply",
+      "reply": "I can tell you I know I'm God's child, because 1 John five, verse one, says everyone who believes that Jesus is the Christ has been born of God, and I do believe that. I don't see where it says that's only for some believers, so what makes you think it is?"
+    },
+    {
+      "at": 1797971722451,
+      "run": "2bfbb289",
+      "kind": "reply",
+      "name": "end_practice",
+      "text": "Noted. The website says the ending now."
+    }
+  ],
+  "cost_usd": 0.08,
+  "lines": [
+    {
+      "speaker": "trainee",
+      "text": ""
+    },
+    {
+      "speaker": "coach",
+      "text": "You're at your front door on a Saturday afternoon, and two Witnesses have come to call. The older one is an elder in his congregation. Here's Gary.\n\n<member>Good afternoon. We're Jehovah's Witnesses, and we'd like to share a Scripture with you. Jesus spoke of a little flock who receive the Kingdom, and of other sheep who are not of that fold. Have you ever wondered who the little flock are, and who the other sheep are?</member>"
+    },
+    {
+      "speaker": "trainee",
+      "text": "I've read that, but I always took the little flock to be the first Jewish disciples and the other sheep to be the Gentiles. Who do you say they are, and what makes you think so?"
+    },
+    {
+      "speaker": "coach",
+      "text": "<member>That's a thought many people have, and I appreciate you reading it. But Jesus said the little flock are those the Father is pleased to give the Kingdom, in Luke twelve, verse thirty-two. We understand that to be a small group, one hundred forty-four thousand, who rule with Christ in heaven. The other sheep, in John ten, verse sixteen, are a different group. They have the hope of living forever on a paradise earth. Jesus said he must bring them too, so there would be two groups under one shepherd.</member>"
+    },
+    {
+      "speaker": "trainee",
+      "text": "I think you're mistaken there, because Jesus says those other sheep will listen to his voice and there will be one flock with one shepherd, so I don't see two groups with two different hopes. What makes you say they stay split between heaven and earth?"
+    },
+    {
+      "speaker": "coach",
+      "text": "<member>Well, I'd point out that \"one flock\" doesn't mean one hope. They are under one shepherd, Jesus, and they're united in worship. But Revelation seven tells us the number sealed is one hundred forty-four thousand, and then John sees a great crowd that no man could number, standing before the throne. Before the throne, not in it. So there are two groups, and the great crowd serves God on earth, in his temple's courtyard, so to speak.</member>"
+    },
+    {
+      "speaker": "trainee",
+      "text": "But the angels are around that same throne in the same chapter, and they're in heaven, so why would \"before the throne\" put the great crowd on earth? To me the great crowd looks like it's right there in God's presence."
+    },
+    {
+      "speaker": "coach",
+      "text": "<member>Well, angels stand there too, yes, but I'd say standing before the throne is a matter of approval, not of address. If you stand before a building, you aren't in it. And in Revelation seven they serve in the temple, which we take as the earthly courtyard. The sealed ones are the ones Jesus calls to heaven. The great crowd are the ones who survive the great tribulation and keep living on earth. That's the hope Jehovah gives them.</member>"
+    },
+    {
+      "speaker": "trainee",
+      "text": "Time out. What could I ask here?"
+    },
+    {
+      "speaker": "coach",
+      "text": "Time out. Coach here. Try asking him, \"Revelation seven says they serve him day and night in his temple, and the temple of God in heaven was opened in Revelation eleven, verse nineteen, so where do you find a temple on earth in that passage?\" Back to Gary."
+    },
+    {
+      "speaker": "trainee",
+      "text": "I did what you said, and I hear you on approval. But Revelation seven says they serve him day and night in his temple, and the temple of God in heaven was opened in Revelation eleven, verse nineteen, so where do you find a temple on earth in that passage?"
+    },
+    {
+      "speaker": "coach",
+      "text": "<member>Well, I'd say the temple there is Jehovah's spiritual arrangement for worship, not a building in heaven. We understand the great crowd serve in the courtyard of that temple, here on earth, while the anointed serve in the Holy. So I don't need a building on earth. The verse doesn't say they're in heaven, only that they serve before him. And frankly, Jehovah decides where each group lives, not us.</member>"
+    },
+    {
+      "speaker": "trainee",
+      "text": "But Gary, that same verse says the One on the throne will spread His tabernacle over them, and in Revelation nineteen, verse one, John hears a great multitude in heaven. What makes you read the temple as an earthly courtyard when the passage doesn't mention the earth there?"
+    },
+    {
+      "speaker": "coach",
+      "text": "<member>I'd say we read it that way because the whole Bible shows two hopes, so the verse has to fit that. Revelation nineteen, verse one, is the roar of a great multitude in heaven, yes, and we'd say that's the anointed, already raised. But I won't argue over where people will live. What matters is that Jehovah has invited some to be in the new covenant and others to be his friends. You can't tell me you know you're one of the anointed, can you?</member>"
+    },
+    {
+      "speaker": "trainee",
+      "text": "I can tell you I know I'm God's child, because 1 John five, verse one, says everyone who believes that Jesus is the Christ has been born of God, and I do believe that. I don't see where it says that's only for some believers, so what makes you think it is?"
+    },
+    {
+      "speaker": "coach",
+      "text": "<member>Well, I'd say John is writing there to anointed Christians, and the early congregation was largely anointed. Believing is the start, and we all need to believe. But being born again, as Jesus told Nicodemus, is a special calling from Jehovah, and the spirit bears witness with the spirit of those he calls. They don't wonder whether they've been invited. They know. So if you've never had that witness in a special way, that may be because Jehovah has other plans for you.</member>"
+    },
+    {
+      "speaker": "trainee",
+      "text": "But Jesus told Nicodemus that no one can even see the Kingdom of God unless he's born again, so I can't see it as something only a few need. I do know I belong to Him, because I trust in Christ and His Spirit assures me I'm God's child. When John says \"everyone who believes,\" what in that letter tells you he doesn't mean everyone?"
+    },
+    {
+      "speaker": "coach",
+      "text": "<member>I'd say the letter itself doesn't say it in so many words. But we read John alongside the rest of the Bible, and the rest of the Bible shows two classes. Jesus told Nicodemus about being born again, yes, but he was speaking to a teacher of Israel, about those who would rule with him. And I'd remind you, Paul said it depends on God's mercy, not on the one wishing or running. So I wouldn't say you know your place. Jehovah decides it.</member>"
+    },
+    {
+      "speaker": "trainee",
+      "text": "I agree it's God's mercy and not my running, Gary, but He's told us who gets that mercy: John one, verse twelve, says that to all who received Him, He gave the right to become children of God. I've received Christ, so why shouldn't I take God at His word?"
+    },
+    {
+      "speaker": "coach",
+      "text": "<member>Well, I'd say you're welcome to take God at his word. We just read that word differently. John one, verse twelve says those who receive him get authority to become children, and we'd say that's the ones Jehovah draws to that calling. I'm not going to settle it on your doorstep this afternoon. But I'd ask you to consider that the Governing Body has been given the task of explaining these things, and I've studied this longer than you've been reading it.</member>"
+    },
+    {
+      "speaker": "trainee",
+      "text": "I've taken Him at His word, Gary, and John one, verse thirteen says those children are born of God, not of a man's will, so I don't see why I'd need the Governing Body to tell me it doesn't include me. What makes you sure they're reading it right?"
+    },
+    {
+      "speaker": "coach",
+      "text": "<member>Because Jehovah has used that body since nineteen nineteen to give food at the proper time, and I've seen it hold together for decades. Matthew twenty-four, forty-five calls him the faithful and discreet slave. I'm not going to say a man's will makes anyone a child of God, you're right about that. But I think we've gone round this long enough, and I'd rather leave you with a magazine than keep arguing.</member>"
+    },
+    {
+      "speaker": "trainee",
+      "text": "Thank you for stopping by, Gary, and God bless you both."
+    },
+    {
+      "speaker": "coach",
+      "text": "<member>Thank you, and God bless you too. I'll leave the magazine on your step. We have other doors to get to before the evening, so we'll be on our way.</member> Coach here. His strongest point was when he said, \"You can't tell me you know you're one of the anointed, can you?\" You answered it when you said, \"I can tell you I know I'm God's child, because 1 John five, verse one, says everyone who believes that Jesus is the Christ has been born of God, and I do believe that. I don't see where it says that's only for some believers, so what makes you think it is?\" Here's a fuller answer. Gary said the letter doesn't say only some are born of God, but that the rest of the Bible shows two classes. Christians answer that Scripture says all who believe are born of God (1 John 5:1), all who receive Christ become his children (John 1:12), and all who are led by the Spirit are sons (Romans 8:14). So no verse lets us cut believers into two classes. A line of yours that worked was \"But Gary, that same verse says the One on the throne will spread His tabernacle over them, and in Revelation nineteen, verse one, John hears a great multitude in heaven. What makes you read the temple as an earthly courtyard when the passage doesn't mention the earth there?\" You might also try saying, \"Gary, you said the letter doesn't say it in so many words. Which verse in the Bible says some believers are not born of God?\" For your next practice, try \"The Memorial bread and wine\" with a Senior publisher."
+    }
+  ],
+  "ended": "The trainee agent gave no reply",
+  "pass": true,
+  "summary": "Grace, `jehovahs-witnesses`, topic `anointed`: 12 replies, cost $0.08 of a $0.30 cap. The trainee agent gave no reply. Script checks: 15 of 15 passed. First word, each turn (ms): 3902, 2135, 2057, 1733, 2995, 2532, 2236, 2079, 2127, 2065, 2065, 10622. Median 2127, longest 10622."
+}

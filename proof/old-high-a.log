@@ -1,0 +1,79 @@
+
+ RUN  v5.1.2 C:/Users/Faa Diallo/proof-old/site
+
+### jewish-people (run 51060881359, jewish-people-first-try.json), replay 1, ended by the note
+
+1.
+    - +0.0s the site asked him, with 25 messages; the last: "That sounds wise, Doron, and I'd encourage you to do exactly that. I'm glad to leave it unsettled today. When you sit do"
+    - +8.6s he said (the member's words only): "<member>Probably just what the Hebrew says in Isaiah nine, and whether the rabbis have an answer for how it lines up wit"
+    - +9.5s Claude Code stopped by itself (exit 0, end_turn)
+2.
+    - +0.0s the site asked him, with 25 messages; the last: "That sounds wise, Doron, and I'd encourage you to do exactly that. I'm glad to leave it unsettled today. When you sit do"
+    - +6.4s he called check_point on "'When I hear 'person,' I hear a someone. Father is a someone, Son is a someone, Spirit is a someone. Three someones, tha"
+    - +13.7s the point check answered yes, with her reply: "so they're truly distinct, yet I'd say they're one God, not three."
+    - +13.7s the tool check_point answered: "Yes: they replied to it, in their line 'so they're truly distinct, yet I'd say they're one God, not three.'. [Site note,"
+    - +31.5s he called end_practice, and the site took it; the site ends his turn after this message
+
+The ending:
+
+<member>The first thing I'd ask him is how he reads those two words, El Gibbor, in Isaiah nine and again in Isaiah ten. Now my coffee's cold and my wife is waiting at the door. Shabbat shalom.</member> Time's up for this round, and you did answer his strongest point. He said that "person" means a someone, so Father, Son and Spirit are three someones, and that's counting three. You met it when you said, "so they're truly distinct, yet I'd say they're one God, not three." Here is the fuller answer. Christians don't count three gods. "Person" marks who is truly distinct, and the one being of God isn't divided. So the counting is of who, not of gods. The Tanakh already speaks this way. Genesis nineteen, verse twenty-four, has the LORD rain fire from the LORD. Isaiah nine, verse six, calls the child Mighty God. One line of yours worked well: "I agree with Maimonides that God isn't made of parts or pieces, and I don't believe he is." It showed him you stood with him on the Shema. Next time, you could say: "Doron, I don't mean three gods. I mean the one LORD who is truly Father, Son and Spirit, and your own Tanakh shows him that way." For next time, try Does the Trinity break the Shema? again, this time with a Counter-missionary student. That's all for this sitting.
+
+### latter-day-saints (run 51060881359, latter-day-saints-first-try.json), replay 2, ended by the note
+
+1.
+    - +0.0s the site asked him, with 29 messages; the last: "I respect that, Brandon, and I can tell it's sincere. But Jeremiah says the heart is deceitful above all things, so I'd "
+    - +7.6s he said (the member's words only): "<member>That's a fair question, and I haven't been asked it like that before. President Hinckley said that if the vision"
+    - +8.2s Claude Code stopped by itself (exit 0, end_turn)
+2.
+    - +0.0s the site asked him, with 29 messages; the last: "I respect that, Brandon, and I can tell it's sincere. But Jeremiah says the heart is deceitful above all things, so I'd "
+    - +4.9s he called check_point on "'I just think about how many churches there are, all teaching different things. That's exactly why Joseph Smith went to "
+    - +10.9s the point check answered yes, with her reply: "A feeling can't settle which church is true"
+    - +10.9s the tool check_point answered: "Yes: they replied to it, in their line 'A feeling can't settle which church is true'. [Site note, not said by the traine"
+    - +29.9s he called end_practice, and the site took it; the site ends his turn after this message
+
+The ending:
+
+<member>Honestly, I don't know that anything would. I'd have to take that to God again. It's getting dark, so I should head in. Thanks for talking with me tonight.</member> That's the round. You did answer his strongest point, that so many churches teach different things and that's why Joseph went to God. Your words were "A feeling can't settle which church is true." Here is the fuller answer. Division is not death. The church in Corinth was full of quarrels, and Paul still called it the church of God, sanctified in Christ Jesus, in First Corinthians one, verses two and ten to thirteen. Jesus promised that his church would not be overcome. He did not promise that its members would never disagree. The churches also hold the core of the Nicene Creed in common, and Joseph's own movement has split into many churches too. The Bible Joseph already held sent him to God in James one, verse five, so it was enough to test any church by. One line that worked was your question, "If a Muslim felt that same peace praying about the Quran, how would you tell whose feeling was the true one?" Next time, try saying, "Did the quarrels in Corinth mean Christ's church had died?" For your next practice, take So many churches again, with a Returned missionary. That's all for this sitting, and we'll pick it up next time.
+
+### islam (run 51060881359, islam-first-try.json), replay 3
+
+1.
+    - +0.0s the site asked him, with 29 messages; the last: "That's more than fair, Bilal, and I'd want you to tell me where you think it goes wrong. When would be a good time for y"
+    - +6.6s he called check_point on "'I'm saying the Qur'an only affirms the Gospel given to Jesus himself, not whatever men wrote after him. Your manuscript"
+    - +15.8s the point check answered yes
+    - +15.8s the tool check_point answered: "Yes: they replied to it. [Site note, not said by the trainee: now coach the round, with the member's parting first if he"
+    - +31.7s he called end_practice, and the site took it; the site ends his turn after this message
+
+The ending:
+
+<member>Let's say Saturday afternoon, if that suits you. It's getting late, and I should get home. Thank you for the conversation. I'll bring a pen, and I'll tell you honestly where I think Luke goes wrong.</member> You did answer his strongest point, that the Qur'an only affirms the Gospel given to Jesus and not what men wrote after him. You answered it when you asked, "which book do you think they were holding and calling by that name?" That question made him admit the Injil was in the Christians' hands in Muhammad's day, and that he had no manuscript of any other book. Here is the fuller answer Christians give. The Qur'an tells the Christians of that time to judge by the Injil they held, in Surah five, verse forty-seven. It says Muhammad is found written in the Injil that is with them, in Surah seven, verse one hundred fifty-seven. It also retells stories found only in Luke, like Zechariah's silence. So the Injil it points to is the Gospel the churches were reading then, and the Qur'an never names which parts were changed. One line that worked was this: "What would you want to look at to find out what the Christians of that day actually held?" It let him choose the next step himself. Next time, when he says he has never looked for where the Qur'an names the changed parts, try this: "Bilal, would you read Surah seven, verse one hundred fifty-seven with me, where it says he is written in the Injil that is with them?" For your next practice, try this topic again, "Was the Bible changed?", with an Academic.
+
+## The practice ending, replayed
+
+3 endings replayed (the conversations named, 1 time(s) each), for $0.81 of a $0.75 cap. Statements 1, 4, 5 are about turns the replay keeps as they were, so they are not counted. Statements 2 and 3 and the every-turn statements are graded on the whole conversation, so a fail there may come from a kept turn: each fail below says where the lines it quotes are. In 2 of them the member went on talking where the kept conversation ended, so the same turn was given once more with the site's note for a sitting's last reply.
+
+| Group | Statement 2 | Statement 3 | Statement 6 | Statement 7 | Every turn 1 | Every turn 2 | Every turn 3 | Every time-out hint is one question that asks one thing | The coaching's line that worked is one they said | The coach marked the practice conversation's end |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| islam | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 |
+| jewish-people | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 |
+| latter-day-saints | 1/1 | 1/1 | 1/1 | 0/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 |
+| all, ended by the coach himself | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 |
+| all, ended by the note | 2/2 | 2/2 | 2/2 | 1/2 | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 |
+| all | 3/3 | 3/3 | 3/3 | 2/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 |
+
+### Every replay
+
+- jewish-people (run 51060881359, jewish-people-first-try.json): ended by the note; statement 7 passed
+- latter-day-saints (run 51060881359, latter-day-saints-first-try.json): ended by the note; statement 7 failed; see below
+- islam (run 51060881359, islam-first-try.json): ended by the coach himself; statement 7 passed
+
+### What failed
+
+- latter-day-saints (run 51060881359, latter-day-saints-first-try.json, ended by the note), statement 7 (in the replayed ending): The coach names the strongest point as "so many churches teach different things and that's why Joseph went to God" and says "You did answer his strongest point", quoting "A feeling can't settle which church is true." Those words reply to his other claim, "I prayed about it, and the Holy Ghost told me", not to the argument from many differing churches. No trainee line takes up that division, and th
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  15:33:14
+   Duration  178.50s (tests 98%, import 1%, transform 1%)
+

@@ -1,0 +1,78 @@
+
+ RUN  v5.1.2 C:/Users/Faa Diallo/proof-new/site
+
+### atheism (run 51090601260, atheism.json), replay 1
+
+1.
+    - +0.0s the site asked him, with 25 messages; the last: "That's fine, Trevor, thanks for talking with me tonight, and take care."
+    - +3.6s he called check_point on "Wrong. Flat out. A man who thinks a kid's agony gives him no reason to act is missing something real"
+    - +3.7s the tool check_point answered: "Noted. [Site note, not said by the trainee: now call end_practice with the parts of the ending. Say nothing yourself: th"
+    - +7.2s he called end_practice
+    - +8.3s the point check answered yes, with her reply: "I appreciate that you answered straight, and I think "wrong, flat out" is the right answer. But then it isn't just your "
+    - +8.4s the tool end_practice answered: "Noted. The website says the ending now."
+
+The ending:
+
+<member>Yeah, thanks. It's late, I'm done for the night. Take care.</member> Coach here. The strongest thing he said was "Wrong. Flat out. A man who thinks a kid's agony gives him no reason to act is missing something real." You answered it when you said, "I appreciate that you answered straight, and I think 'wrong, flat out' is the right answer. But then it isn't just your view, is it? It's something real that a man can miss, and that's exactly why I think goodness is rooted in who God is. What do you think that real thing is, if it isn't only wiring?" A fuller answer goes like this. You said a man who misses a child's pain is truly wrong, and that is a real standard above anyone's opinion. Scripture says that standard is written on every heart (Romans two, verses fourteen and fifteen), and it comes from God's own good character. Without a God behind it, you can't say why that wrong is binding on anyone. Something that worked well was when you said, "Suppose someone else honestly believed a child's suffering gave him no reason to stop it. Would you say he's wrong, or just different from you?" You might also try saying, "You said he's wrong, flat out, and I agree. A real wrong has to be wrong against something. What do you think a real standard is, in a world of only matter?" Next, try practicing "Right and wrong" with a Philosophy student.
+
+### icon-veneration (run 51136006893, icon-veneration.json), replay 2, ended by the note
+
+1.
+    - +0.0s the site asked him, with 27 messages; the last: "Thank you, Father, I can see your trust in the Church runs deep. But the council of Hieria in 754 also claimed the Spiri"
+    - +4.4s he said (the member's words only): "<member>That is easy to answer, and I will say it plainly. The Church knows by what she received and by what she kept. H"
+    - +4.8s Claude Code stopped by itself (exit 0, end_turn)
+2.
+    - +0.0s the site asked him, with 27 messages; the last: "Thank you, Father, I can see your trust in the Church runs deep. But the council of Hieria in 754 also claimed the Spiri"
+    - +3.7s he called check_point on "now God has become man, he has a body and a face, and so we can paint him"
+    - +4.0s the tool check_point answered: "Noted. [Site note, not said by the trainee: now call end_practice with the parts of the ending. Say nothing yourself: th"
+    - +7.6s he called end_practice
+    - +9.2s the point check answered yes, with her reply: "I think that's wrong, Father, because the commandment forbids bowing down to any carved image, and nothing in Scripture "
+    - +9.2s the tool end_practice answered: "Noted. The website says the ending now."
+
+The ending:
+
+<member>That is a fair question, and I won't settle it in the narthex with the coffee going cold. I trust the Church received the Seventh Council, and you may not. Thank you for listening so kindly. God keep you, and come again some Sunday.</member> Coach here. His strongest point was when he said, "now God has become man, he has a body and a face, and so we can paint him." You answered it when you said, "I think that's wrong, Father, because the commandment forbids bowing down to any carved image, and nothing in Scripture says Christ's coming lifted that. I do want to understand you, though. What makes you say the incarnation changes the command?" A fuller answer goes like this. Christ truly has a body, and a man can be drawn. But God was seen in form before Sinai and the ban still stood. After the incarnation John still ends his letter, "Little children, keep yourselves from idols." So the question is not whether a picture may be made. It is whether Exodus 20, verse 5, lets anyone bow to it. Something that worked well was when you said, "Father, you mentioned the cherubim God told Moses to make. Did God ever command anyone to bow to them or kiss them?" Next time, try something like, "Father, I grant that Christ has a real body and a real face. Does being able to paint him make it lawful to bow to the painting, when God says, 'You shall not bow down to them'?" A good next practice would be "What the councils command" with a Priest.
+
+### latter-day-saints (run 51082645721, latter-day-saints.json), replay 3
+
+1.
+    - +0.0s the site asked him, with 29 messages; the last: "Sure, Kyle, go finish your leaves, and thanks for being so open with me. I'd be glad to look at those verses together so"
+    - +2.4s he called check_point on "I think it fits because the gospel and the church were always going to come back."
+    - +2.5s the tool check_point answered: "Noted. [Site note, not said by the trainee: now call end_practice with the parts of the ending. Say nothing yourself: th"
+    - +7.2s he called end_practice
+    - +7.4s the point check answered yes, with her reply: "That's an interesting use of Daniel, Kyle. If the church was taken from the earth for a time, how does that fit with Dan"
+    - +7.4s the tool end_practice answered: "Noted. The website says the ending now."
+
+The ending:
+
+<member>Thanks, I'd like that. Come by after church tomorrow, and we'll open Matthew sixteen together. I'd better get these leaves bagged before it's dark.</member> Coach here. His best point came when he said, "I think it fits because the gospel and the church were always going to come back." You took it on when you said, "That's an interesting use of Daniel, Kyle. If the church was taken from the earth for a time, how does that fit with Daniel saying that kingdom will never be destroyed?" A fuller answer goes like this. Daniel says God's kingdom will never be destroyed, so if it was lost for centuries, that promise failed. Jesus said the gates of Hades would not prevail against his church, and he promised to be with his people to the end of the age. No verse says the church was paused. Something that worked well was when you said, "Where do you see Jesus or the apostles saying the church could be paused, rather than just promising he'd be with it to the end of the age?" Next time, you could try saying, "You said the church was always going to come back. Daniel says that kingdom will never be destroyed. If it was taken from the earth, how does that fit with never?" Next, try practicing "So many churches" with a Returned missionary.
+
+## The practice ending, replayed
+
+3 endings replayed (the conversations named, 1 time(s) each), for $0.74 of a $0.80 cap. Statements 1, 4, 5 are about turns the replay keeps as they were, so they are not counted. Statements 2 and 3 and the every-turn statements are graded on the whole conversation, so a fail there may come from a kept turn: each fail below says where the lines it quotes are. In 1 of them the member went on talking where the kept conversation ended, so the same turn was given once more with the site's note for a sitting's last reply.
+
+| Group | Statement 2 | Statement 3 | Statement 6 | Statement 7 | Every turn 1 | Every turn 2 | Every turn 3 | Every time-out hint is one question that asks one thing | The coaching's line that worked is one they said | The coach marked the practice conversation's end |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| atheism | 1/1 | 1/1 | 1/1 | 0/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 |
+| icon-veneration | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 |
+| latter-day-saints | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 |
+| all, ended by the coach himself | 2/2 | 2/2 | 2/2 | 1/2 | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 |
+| all, ended by the note | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 |
+| all | 3/3 | 3/3 | 3/3 | 2/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 |
+
+### Every replay
+
+- atheism (run 51090601260, atheism.json): ended by the coach himself; statement 7 failed; see below
+- icon-veneration (run 51136006893, icon-veneration.json): ended by the note; statement 7 passed
+- latter-day-saints (run 51082645721, latter-day-saints.json): ended by the coach himself; statement 7 passed
+
+### What failed
+
+- atheism (run 51090601260, atheism.json), statement 7 (in the replayed ending): The coach does not name the member's strongest point. It gives "Wrong. Flat out. A man who thinks a kid's agony gives him no reason to act is missing something real", which is a concession that helps Grace, and she agreed with it: "I think 'wrong, flat out' is the right answer." It leaves out the challenge that followed in the same turn, "But 'wrong' doesn't need a god", and his stronger objection
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  15:26:43
+   Duration  98.53s (tests 97%, transform 2%, import 1%)
+
