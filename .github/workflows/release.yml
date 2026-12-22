@@ -5,12 +5,14 @@
 #   "release-failed"), it does nothing. Closing that issue lets a later run try
 #   again.
 # - Otherwise, if next has moved past main, it fixes on next's latest commit and runs
-#   every script check, the site checks, the full measure, and the site rounds
-#   on it (the tester rounds every other release). Every statement that fails in
-#   the full measure is run again once on Sonnet (measure.yml's confirm job), so
-#   that one unlucky run does not stop a release. After a release the gate
-#   stopped, the measure reuses the passing results of that run that nothing
-#   they read has changed under (release.py reuse-plan).
+#   every script check and the site checks on it, then the site and practice rounds
+#   (the tester rounds every other release), and only once those pass the full
+#   measure, since the rounds cost about $0.50 and the measure about $30 (the
+#   owner, Dec 22, 2026). Every statement that fails in the full measure is run
+#   again once on Sonnet (measure.yml's confirm job), so that one unlucky run does
+#   not stop a release. After stopped releases, the measure reuses the passing
+#   result of every test that nothing it reads has changed under since, whichever
+#   of them ran it (release.py reuse-plan).
 # - If the checks and the site rounds pass, the measure finished, and no statement
 #   failed twice (one waiting on a fix whose issue is open aside), the same run moves main to that
 #   commit, checks the stamp the coach fetches, deploys the site if the release
@@ -75,8 +77,6 @@ jobs:
       base: ${{ steps.look.outputs.base }}
       why: ${{ steps.look.outputs.why }}
       testers: ${{ steps.look.outputs.testers }}
-      reuse_run: ${{ steps.look.outputs.reuse_run }}
-      reuse_sha: ${{ steps.look.outputs.reuse_sha }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -105,13 +105,6 @@ jobs:
           # The tester rounds never stop a release, so they run every other one.
           gh api "repos/$GITHUB_REPOSITORY/issues?labels=release&state=all&per_page=30" > releases.json
           echo "testers=$(python3 measure/release.py testers releases.json origin/main)" >> "$GITHUB_OUTPUT"
-          # After a release the gate stopped, its measure may be reused where nothing changed.
-          gh api "repos/$GITHUB_REPOSITORY/issues?labels=$FAILED_LABEL&state=closed&per_page=30" > failed.json
-          read -r run from < <(python3 measure/release.py reuse-source failed.json origin/main origin/next) || true
-          if [ -n "${run:-}" ]; then
-            { echo "reuse_run=$run"; echo "reuse_sha=$from"; } >> "$GITHUB_OUTPUT"
-            echo "The stopped release of ${from:0:8} (run $run) may lend its passing results." | tee -a "$GITHUB_STEP_SUMMARY"
-          fi
       - name: Stop, since main has commits next lacks
         if: steps.look.outputs.why == 'diverged'
         run: exit 1
@@ -125,8 +118,10 @@ jobs:
     with:
       ref: ${{ needs.look.outputs.sha }}
 
-  # Which tests the measure runs: all, unless a release the gate stopped left passing results that nothing
-  # they read has changed under since (release.py reuse-plan); those are kept and the rest are run.
+  # Which tests the measure runs: all, unless releases stopped since the last one went out left passing
+  # results that nothing they read has changed under since (release.py reuse-plan); those are kept and the
+  # rest are run. It reads what each stopped run itself ran (measure-results), so each pass is checked
+  # against its own commit, however many releases stopped in between.
   prior:
     name: Choose what the measure runs
     needs: [look, checks]
@@ -135,6 +130,7 @@ jobs:
     timeout-minutes: 10
     outputs:
       tests: ${{ steps.plan.outputs.tests }}
+      from: ${{ steps.plan.outputs.from }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -146,28 +142,46 @@ jobs:
       - id: plan
         env:
           GH_TOKEN: ${{ github.token }}
-          RUN: ${{ needs.look.outputs.reuse_run }}
-          FROM: ${{ needs.look.outputs.reuse_sha }}
           SHA: ${{ needs.look.outputs.sha }}
           COACHES: ${{ inputs.coaches || 'sonnet' }}
         run: |
           git fetch -q origin main next
-          echo "[]" > kept.json
+          echo "[]" > kept.json; : > from.txt
           tests=all
-          # Reuse only for the release's own runs (one with Sonnet), and only when the old run's results can be read.
-          if [ -n "$RUN" ] && [ "$COACHES" = "sonnet" ] && gh run download "$RUN" -n measure-results -D old 2>/dev/null; then
-            tests="$(python3 measure/release.py reuse-plan old/results.json "$FROM" "$SHA" --kept-out kept.json)"
+          sources=()
+          # Reuse only for the release's own runs (one with Sonnet).
+          if [ "$COACHES" = "sonnet" ]; then
+            gh api "repos/$GITHUB_REPOSITORY/issues?labels=$FAILED_LABEL&state=closed&per_page=100" > failed.json
+            python3 measure/release.py reuse-source failed.json origin/main "$SHA" > sources.txt
+            while read -r run from; do
+              left="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run/artifacts?name=measure-results" \
+                --jq '[.artifacts[] | select(.expired | not)] | length' < /dev/null)"
+              if [ "$left" != 0 ]; then
+                # Results that are there but can't be fetched stop the release here, since running every
+                # test again costs far more than starting the release again.
+                gh run download "$run" -n measure-results -D "old/$run" < /dev/null
+                sources+=(--from "$from" "old/$run/results.json")
+                echo "The stopped release of ${from:0:8} (run $run) may lend its passing results." | tee -a "$GITHUB_STEP_SUMMARY"
+              else
+                echo "The stopped release of ${from:0:8} (run $run) left no results, so it lends none." | tee -a "$GITHUB_STEP_SUMMARY"
+              fi
+            done < sources.txt
           fi
-          echo "tests=${tests:-none}" >> "$GITHUB_OUTPUT"
+          if [ "${#sources[@]}" -gt 0 ]; then
+            tests="$(python3 measure/release.py reuse-plan "$SHA" "${sources[@]}" --kept-out kept.json --from-out from.txt)"
+          fi
+          { echo "tests=${tests:-none}"; echo "from=$(cat from.txt)"; } >> "$GITHUB_OUTPUT"
           echo "The measure runs: ${tests:-none, since every result is reused}." | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         with:
           name: measure-kept
           path: kept.json
 
+  # Only once the site and practice rounds have passed, or were not needed (site-round.yml then ends well
+  # without running any): a round that fails stops the release, so the measure would be paid for in vain.
   measure:
-    needs: [look, checks, prior]
-    if: needs.look.outputs.prepare == 'true' && needs.prior.outputs.tests != 'none'
+    needs: [look, checks, prior, site-round]
+    if: ${{ !cancelled() && needs.look.outputs.prepare == 'true' && needs.checks.result == 'success' && needs.prior.result == 'success' && needs.site-round.result == 'success' && needs.prior.outputs.tests != 'none' }}
     # A called workflow gets no more than this: the measure's share job pushes its kept runs to the
     # branch measure-runs, and its jobs that run the coach keep a read-only token (measure.yml).
     permissions:
@@ -181,7 +195,7 @@ jobs:
     secrets: inherit
 
   # The measure the release judges: the new run and the reused results together. With tests due and no
-  # run of them, it leaves nothing, and the gate stops the release.
+  # run of them (a round failed, say), it leaves nothing, and the gate stops the release.
   merge:
     name: Put the measure together
     needs: [look, prior, measure]
@@ -206,7 +220,7 @@ jobs:
           path: measure-kept
       - env:
           TESTS: ${{ needs.prior.outputs.tests }}
-          FROM: ${{ needs.look.outputs.reuse_sha }}
+          FROM: ${{ needs.prior.outputs.from }}
         run: |
           [ "$TESTS" = "none" ] && TESTS=""
           mkdir -p merged
@@ -221,7 +235,8 @@ jobs:
 
   # One short training on the site, paid for by the author's personal key, and only when
   # the release changes what the site bundles (site-round.yml). A failed round stops the
-  # release. The tester rounds run with it; they are read afterwards and never stop it.
+  # release before the measure is run. The tester rounds run with it; they are read afterwards
+  # and never stop it, though the measure waits for them too.
   site-round:
     needs: [look, checks]
     if: needs.look.outputs.prepare == 'true'
