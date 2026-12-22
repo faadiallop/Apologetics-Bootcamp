@@ -128,7 +128,7 @@ function scripted(turns: Block[][]) {
 const practiceTools = new Set(coachRequest("islam", "practice").tools.map((t) => t.name));
 const check = (point: string, id = "c1") => ({ type: "tool_use", id, name: "check_point", input: { point } });
 const end = (id = "e1", worked = "Which Injil do you mean?") => ({ type: "tool_use", id, name: "end_practice", input: {
-  parting: "I must get back to work.", worked, answer: "The Gospels and Paul's letters agree on who Jesus is.", try_saying: "Which verse shows Paul changed it?", next_topic: "paul", next_member: "Academic" } });
+  reply_to_them: "", worked, answer: "The Gospels and Paul's letters agree on who Jesus is.", try_saying: "Which verse shows Paul changed it?", next_topic: "paul", next_member: "Academic" } });
 const resultsOf = (messages: Anthropic.MessageParam[]) => JSON.stringify(messages.at(-1));
 
 /** The site's own turn, with the check answering as given; what it said, the reply, what the coach was sent, and the checks asked. */
@@ -148,7 +148,7 @@ describe("the website takes the ending's parts and says the ending itself", () =
     expect(sent).toHaveLength(2);
     expect(reply.roundEnded).toBe("practice");
     expect(said).toBe(reply.text);
-    expect(said).toMatch(new RegExp(`^<member>I must get back to work\\.</member> Coach here\\. ${oneOf("point", '"God does not let one soul bear another\'s burden."')} ${oneOf("unanswered")} `));
+    expect(said).toMatch(new RegExp(`^<member>${oneOf("goodbye")}</member> Coach here\\. ${oneOf("point", '"God does not let one soul bear another\'s burden."')} ${oneOf("unanswered")} `));
     expect(reply.practiceEnd).toEqual({ worked: "Which Injil do you mean?", try_saying: "Which verse shows Paul changed it?", next_topic: "paul", next_member: "Academic" });
   });
 
@@ -194,7 +194,7 @@ describe("the website takes the ending's parts and says the ending itself", () =
   it("passes on none of the coach's own words in the turn that ends the practice", async () => {
     const { said } = await site([[{ type: "text", text: "Hassan has gone, so I'll go straight to the coaching." }, check("The Injil was corrupted by Paul.")], [end()]], false);
     expect(said).not.toContain("straight to the coaching");
-    expect(said).toMatch(/^<member>I must get back to work\.<\/member> Coach here\./);
+    expect(said).toMatch(new RegExp(`^<member>${oneOf("goodbye")}</member> Coach here\\.`));
   });
 
   it("passes on the coach's words in a turn that ends nothing, once the call ends", async () => {

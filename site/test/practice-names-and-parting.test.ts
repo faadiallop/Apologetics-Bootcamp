@@ -11,12 +11,14 @@ describe("names, and the member's parting", () => {
     expect(step).toContain("If they have not told him their name, he calls them by none.");
   });
 
-  // The website now says the parting itself, unless he has spoken in this turn (src/ending.ts), so the coach is no
-  // longer asked to leave it empty.
-  it("asks for the parting, answering a last question briefly", () => {
+  // The owner, Dec 22, 2026: the website says his goodbye itself (src/ending.ts), so the coach gives only his answer
+  // to their last words.
+  it("asks for his answer to their last words alone, in one sentence, with no goodbye", () => {
     const end = coachRequest("islam", "practice").tools.find((t) => t.name === "end_practice")!;
-    const parting = (end.input_schema as { properties: { parting: { description: string } } }).properties.parting.description;
-    expect(parting).not.toContain("Leave it empty");
-    expect(parting).toContain("he answers it briefly as he leaves");
+    const reply = (end.input_schema as { properties: { reply_to_them: { description: string } } }).properties.reply_to_them.description;
+    expect(reply).toContain("in one sentence, only if they asked him something");
+    expect(reply).toContain("give no thanks, no goodbye and no reason for leaving, and name nothing in the scene");
+    const step = practice.split("\n").find((l: string) => l.startsWith("7. "))!;
+    expect(step).toContain("his answer to their last words, in one sentence, only if they asked him something; the website says his goodbye itself, so give no thanks, no goodbye and no reason for leaving, and name nothing in the scene;");
   });
 });

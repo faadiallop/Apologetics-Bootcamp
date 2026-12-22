@@ -88,7 +88,7 @@ function runCoach(body, write) {
   return new Promise((resolve) => {
     const run = randomUUID();
     spoken.set(run, false);
-    const ending = { request: body.check ?? null, checked: body.checked ?? {}, lines: body.checkLines ?? [], state: newEnding(body.member ?? ""),
+    const ending = { request: body.check ?? null, checked: body.checked ?? {}, lines: body.checkLines ?? [], state: newEnding(body.member ?? "", body.scene ?? ""),
       answer: Promise.resolve({ answer: null, reply: null }), finish: null };
     endings.set(run, ending);
     const { words, resume } = promptFor(body.session, body.messages);
@@ -231,7 +231,7 @@ createServer(async (req, res) => {
     } else if (found) {
       const verdict = judgeEnd(found.state, args, found.lines);
       if (verdict === "taken") found.finish?.({ point: found.state.quote, ...(await found.answer), end: found.state.end });
-      text = verdict === "taken" ? found.checked.ended : verdict === "early" ? found.checked.early : verdict === "named" ? found.checked.named : found.checked.notHers;
+      text = verdict === "taken" ? found.checked.ended : verdict === "early" ? found.checked.early : verdict === "not his" ? found.checked.notHisToSay : found.checked.notHers;
     }
     res.writeHead(200, { "content-type": "application/json" });
     return res.end(JSON.stringify({ text }));

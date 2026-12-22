@@ -11,7 +11,10 @@ describe("the member's voice and his leaving", () => {
     expect(step(3)).toContain('He speaks of himself as "I", never by his own name, and calls them by their name, never by his.');
   });
 
-  it("takes his leave as the scene allows, where he is and when", () => {
-    expect(step(7)).toContain("a goodbye that fits who he is and the scene you set, where he is and the time of day, raising nothing new");
+  // The owner, Dec 22, 2026: a goodbye the coach wrote to fit the scene still did not fit it in the replays, so the
+  // website says his goodbye (src/ending.ts), and the coach names nothing in the scene.
+  it("leaves his goodbye to the website, and names nothing in the scene", () => {
+    expect(step(7)).toContain("the website says his goodbye itself, so give no thanks, no goodbye and no reason for leaving, and name nothing in the scene");
+    expect(step(7)).not.toContain("a goodbye that fits who he is");
   });
 });

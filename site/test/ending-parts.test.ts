@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { confirmedReply, isHers, judgeCheck, judgeEnd, markPoint, nearestPlace, newEnding, pointPlace, readCheck } from "../src/ending-parts.mjs";
-import { LDS, SHEMA } from "./kept-endings";
+import { confirmedReply, isHers, judgeCheck, judgeEnd, markPoint, nearestPlace, newEnding, notHisToSay, pointPlace, readCheck } from "../src/ending-parts.mjs";
+import { BAD_GOODBYES, LDS, SHEMA } from "./kept-endings";
 
 // The parts of a practice's ending, judged in code (src/ending-parts.mjs): the point copied from one line of his, the
 // line that worked copied from one of hers, each sent back once, and the ending never stopped by a second failure.
@@ -73,7 +73,7 @@ describe("check_point", () => {
 // Release run 51136006893, atheism: the coaching's line that worked was "What would count as evidence against it?",
 // where she said "What do you think would count as evidence against it?".
 const ATHEISM = ["Member: Evolution explains all of it.", "Trainee: What do you think would count as evidence against it?", "Member: A rabbit in the Cambrian."];
-const fields = { parting: "Good talk.", answer: "x", try_saying: "x", next_topic: "x", next_member: "x" };
+const fields = { reply_to_them: "", answer: "x", try_saying: "x", next_topic: "x", next_member: "x" };
 
 describe("end_practice", () => {
   it("sends a misquoted line back once, then takes her sentence nearest to it, so the ending goes on with her own words", () => {
@@ -144,16 +144,38 @@ describe("the point as the check is handed it", () => {
   });
 });
 
-describe("his goodbye", () => {
-  // Replays of Dec 22: written as a narrator would, "Colin's got a bus to catch" came out "my got a bus to catch".
-  it("is sent back once when it names him, then taken", () => {
-    const state = newEnding("Colin");
+describe("his answer to her last words", () => {
+  const checked = (member: string) => {
+    const state = newEnding(member, BAD_GOODBYES.find((g) => g.member === member)!.scene);
     judgeCheck(state, "Evolution explains all of it, every bit.", ["Member: Evolution explains all of it, every bit."]);
-    const named = { ...fields, parting: "Well, that's given me something to chew on, Colin's got a bus to catch.", worked: "What do you think would count as evidence against it?" };
-    expect(judgeEnd(state, named, ATHEISM)).toBe("named");
-    expect(judgeEnd(state, named, ATHEISM)).toBe("taken");
-    const own = newEnding("Colin");
-    judgeCheck(own, "Evolution explains all of it, every bit.", ["Member: Evolution explains all of it, every bit."]);
-    expect(judgeEnd(own, { ...named, parting: "Well, that's given me something to chew on. I've got a bus to catch." }, ATHEISM)).toBe("taken");
+    return state;
+  };
+  const end = (reply_to_them: string) => ({ ...fields, reply_to_them, worked: "What do you think would count as evidence against it?" });
+
+  it("finds in each goodbye the coach wrote in the replays a thanks, a goodbye or a reason for leaving", () => {
+    for (const g of BAD_GOODBYES) expect(notHisToSay(g.parting, g.member, g.scene), g.parting).toBe(g.why);
+  });
+
+  it("sends each of those back once, then leaves it out, so none of its words is said", () => {
+    for (const g of BAD_GOODBYES) {
+      const state = checked(g.member);
+      expect(judgeEnd(state, end(g.parting), ATHEISM)).toBe("not his");
+      expect(judgeEnd(state, end(g.parting), ATHEISM)).toBe("taken");
+      expect(state.end?.reply_to_them).toBe("");
+    }
+  });
+
+  it("finds his name, and a thing from the scene, in an answer that holds neither a thanks nor a goodbye", () => {
+    expect(notHisToSay("Colin will think about it.", "Colin", "")).toBe("name");
+    expect(notHisToSay("Yes, I'll read it at the cart tonight.", "Barry", BAD_GOODBYES[3].scene)).toBe("scene");
+    expect(notHisToSay("Yes, I'll read Isaiah again.", "Doron", BAD_GOODBYES[2].scene)).toBeNull();
+  });
+
+  it("takes an answer that is only his answer, and an empty one", () => {
+    for (const reply of ["Yes, I'll read Isaiah fifty-three again before we talk next.", ""]) {
+      const state = checked("Doron");
+      expect(judgeEnd(state, end(reply), ATHEISM)).toBe("taken");
+      expect(state.end?.reply_to_them).toBe(reply);
+    }
   });
 });

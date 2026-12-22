@@ -15,7 +15,7 @@ const history = [
 ];
 const parting = { say: "<member>I must go, my friend.</member>" };
 const check = { tool: "check_point", input: { point: "Paul changed the message that Jesus brought." } };
-const end = { tool: "end_practice", input: { parting: "", worked: "Which message do you mean?", answer: "x", try_saying: "x", next_topic: "paul", next_member: "Academic" } };
+const end = { tool: "end_practice", input: { reply_to_them: "", worked: "Which message do you mean?", answer: "x", try_saying: "x", next_topic: "paul", next_member: "Academic" } };
 
 type Step = { run: string; kind: string; [k: string]: unknown };
 

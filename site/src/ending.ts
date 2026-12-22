@@ -8,7 +8,7 @@ import type { EndInput } from "./ending-parts.mjs";
 // failed practice tries before this). The sentences are written here, once, as one person speaking.
 
 /** What the website needs to say the ending: the point's place and the check's answer, and the end as judged. */
-export type Ended = { point: string; answer: boolean | null; reply: string | null; end: EndInput & { worked: string } };
+export type Ended = { point: string; answer: boolean | null; reply: string | null; end: EndInput & { worked: string; reply_to_them?: string } };
 
 export type EndingParts = {
   point: string;
@@ -47,6 +47,10 @@ export const WORDINGS = {
   christianNoPoint: [() => "Here's what Christians say to his strongest point.", () => "Here's how Christians answer his strongest point."],
   worked: [(q: string) => `One thing you said that worked well was ${q}`, (q: string) => `Something that worked well was when you said, ${q}`, (q: string) => `A line of yours that worked was ${q}`],
   trySaying: [(q: string) => `Next time, you could try saying, ${q}`, (q: string) => `Next time, try something like, ${q}`, (q: string) => `You might also try saying, ${q}`],
+  // His goodbye, said by the website in his voice, in place of one the coach wrote (the owner, Dec 22, 2026): lines that
+  // fit any place and hour, since a goodbye the coach wrote thanked a fellow guest for the dinner, left a cart he was
+  // standing at, and came out garbled once his name was taken out.
+  goodbye: [() => "I'll leave it there for today. Thank you for talking with me. Take care.", () => "Let's leave it there for now. Thanks for the talk. Take care.", () => "That's all I have for today. Thank you for talking it over with me. Take care."],
   next: [(t: string, k: string) => `For your next practice, try "${t}" with ${k}.`, (t: string, k: string) => `Next, try practicing "${t}" with ${k}.`, (t: string, k: string) => `A good next practice would be "${t}" with ${k}.`],
 };
 
@@ -90,12 +94,12 @@ export function coaching(parts: EndingParts, pick: Pick = pickBy(parts)): string
   return out.join(" ");
 }
 
-/** The whole ending as the website says it: the member's parting in his marks, unless he has already spoken in this
- *  turn, then the coaching. */
-export function endingToSay(group: GroupId, ended: Ended, said: string[]): string {
-  const parting = text(ended.end.parting);
+/** The whole ending as the website says it: in his marks, his answer to her last words, when he gave one that code
+ *  took (src/ending-parts.mjs), and the website's own goodbye; then the coaching. */
+export function endingToSay(group: GroupId, ended: Ended): string {
+  const reply = text(ended.end.reply_to_them);
   const next = nextPractice(group, String(ended.end.next_topic ?? ""), String(ended.end.next_member ?? ""));
-  const words = coaching({
+  const parts = {
     point: ended.point,
     answered: ended.answer,
     reply: ended.reply,
@@ -103,8 +107,9 @@ export function endingToSay(group: GroupId, ended: Ended, said: string[]): strin
     worked: text(ended.end.worked),
     trySaying: text(ended.end.try_saying),
     next: next && { topic: next.topic_name, member: next.member },
-  });
-  return (/\p{L}/u.test(parting) && !said.some((t) => t.includes("<member>")) ? `<member>${parting}</member> ` : "") + words;
+  };
+  const goodbye = WORDINGS.goodbye[pickBy(parts)("goodbye", WORDINGS.goodbye.length)]();
+  return `<member>${/\p{L}/u.test(reply) ? sentence(reply) + " " : ""}${goodbye}</member> ` + coaching(parts);
 }
 
 /** The coach's words in a practice turn, passed on as they stream while they are the member's (inside his marks),

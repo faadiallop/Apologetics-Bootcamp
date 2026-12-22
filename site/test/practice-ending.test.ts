@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { CHECKED, coachRequest } from "../src/anthropic";
-import { LDS_HISTORY, SHEMA_HISTORY } from "./kept-endings";
+import { BAD_GOODBYES, LDS_HISTORY, SHEMA_HISTORY } from "./kept-endings";
 import { useFakeCoach } from "./fake-claude-code";
 import { oneOf, said } from "./wordings";
 
@@ -14,7 +14,7 @@ const JOINED = "If Jesus said his church wouldn't fail, then either he was wrong
 const ldsEnd = (worked = "What is it about that one that bugs you most?") => ({
   tool: "end_practice",
   input: {
-    parting: "Thanks. You too. Good night.",
+    reply_to_them: "",
     worked,
     answer: "Jesus promised in Matthew sixteen that the gates of Hades would not prevail against his church, so it was never lost.",
     try_saying: "If Jesus kept his promise, what does that mean for a great falling away?",
@@ -37,7 +37,7 @@ describe("release run 51136006893, Latter-day Saints: a point joined from two of
     expect(checks[0]).toContain("Member (his point in brackets): I think it's that I always just accepted both things together");
     expect(checks[0]).toContain("If he said it [wouldn't fail, then either he was wrong or we're reading it wrong.]");
     expect(reply.text).toMatch(new RegExp("^" + said(
-      "<member>Thanks\\. You too\\. Good night\\.</member> Coach here\\.",
+      `<member>${oneOf("goodbye")}</member> Coach here\\.`,
       oneOf("point", "\"wouldn't fail, then either he was wrong or we're reading it wrong.\""),
       oneOf("answered", "\"When you say 'we're reading it wrong,' what do you think Jesus meant by his promise?\""),
       oneOf("fuller"), "Jesus promised in Matthew sixteen that the gates of Hades would not prevail against his church, so it was never lost\\.",
@@ -71,7 +71,7 @@ const atheism = [
 ];
 const atheismEnd = (worked: string) => ({
   tool: "end_practice",
-  input: { parting: "Take care.", worked, answer: "Evolution, even if true, would describe how life changes, not why there is a world at all.", try_saying: "What would explain why there is anything at all?", next_topic: "order-of-nature", next_member: "Online atheist" },
+  input: { reply_to_them: "", worked, answer: "Evolution, even if true, would describe how life changes, not why there is a world at all.", try_saying: "What would explain why there is anything at all?", next_topic: "order-of-nature", next_member: "Online atheist" },
 });
 
 describe("release run 51136006893, atheism: a line that worked, misquoted", () => {
@@ -102,14 +102,15 @@ describe("the coach in the turn that ends the practice", () => {
       [atheismEnd("What do you think would count as evidence against it?")]]], atheism, "Yes", "atheism");
     expect(said).not.toContain("straight to the coaching");
     expect(reply.text).not.toContain("straight to the coaching");
-    expect(said).toMatch(/^<member>Take care\.<\/member> Coach here\./);
+    expect(said).toMatch(new RegExp(`^<member>${oneOf("goodbye")}</member> Coach here\\.`));
   }, 20000);
 
-  it("may give the member's goodbye in his marks, and the site then gives no second parting", async () => {
+  // His words in his marks pass as they stream, before the site can know the turn ends (0 of the 44 endings replayed
+  // on Dec 22 had any); the website's own goodbye then follows.
+  it("may give words of the member's in his marks, and the site then says his goodbye", async () => {
     const { reply } = await ending([[[{ say: "<member>See you, Grace.</member>" }, check("evolution explains everything about us, no God needed")],
       [atheismEnd("What do you think would count as evidence against it?")]]], atheism, "Yes", "atheism");
-    expect(reply.text).toMatch(/^<member>See you, Grace\.<\/member>\n\nCoach here\./);
-    expect(reply.text).not.toContain("Take care.");
+    expect(reply.text).toMatch(new RegExp(`^<member>See you, Grace\\.</member>\n\n<member>${oneOf("goodbye")}</member> Coach here\\.`));
   }, 20000);
 
   it("has an end with no check before it refused once, and the next taken after the check", async () => {
@@ -122,7 +123,7 @@ describe("the coach in the turn that ends the practice", () => {
   it("is asked for the parts, not for a coaching of his own", () => {
     const tools = coachRequest("atheism", "practice").tools;
     const end = tools.find((t) => t.name === "end_practice")!.input_schema as { required: string[]; properties: Record<string, unknown> };
-    expect(end.required).toEqual(["parting", "worked", "answer", "try_saying", "next_topic", "next_member"]);
+    expect(end.required).toEqual(["reply_to_them", "worked", "answer", "try_saying", "next_topic", "next_member"]);
     expect(end.properties.coaching).toBeUndefined();
   });
 });
@@ -133,7 +134,7 @@ describe("run 51060881359, Jewish people: her question before his point", () => 
   const history = [...SHEMA_HISTORY];
   const shemaEnd = {
     tool: "end_practice",
-    input: { parting: "Good coffee, good talk. Shabbat shalom.", worked: "How many times does that verse name the LORD, and how do you understand it?",
+    input: { reply_to_them: "", worked: "How many times does that verse name the LORD, and how do you understand it?",
       answer: "Christians do not believe in three gods: Father, Son and Spirit are one God, and the Tanakh shows the LORD acting from the LORD.",
       try_saying: "Is one God speaking with himself in Genesis nineteen?", next_topic: "isaiah-53", next_member: "Orthodox outreach" },
   };
@@ -147,14 +148,25 @@ describe("run 51060881359, Jewish people: her question before his point", () => 
   }, 20000);
 });
 
-describe("his goodbye, written as a narrator would", () => {
-  // Replays of Dec 22: "Colin's got a bus to catch" came out "my got a bus to catch" once his name was taken out.
-  it("is sent back once, and his own words are said", async () => {
-    const named = { ...atheismEnd("What do you think would count as evidence against it?") };
-    named.input = { ...named.input, parting: "Well, that's given me something to chew on, Sam's got a bus to catch." };
-    const own = { ...named, input: { ...named.input, parting: "Well, that's given me something to chew on. I've got a bus to catch." } };
-    const { reply, replies } = await ending([[[check("evolution explains everything about us, no God needed")], [named], [own]]], atheism, "Yes", "atheism");
-    expect(answers(replies)).toEqual([CHECKED.taken, CHECKED.named, CHECKED.ended]);
-    expect(reply.text).toMatch(/^<member>Well, that's given me something to chew on\. I've got a bus to catch\.<\/member> Coach here\./);
+describe("his goodbye, said by the website", () => {
+  // The owner, Dec 22, 2026: the website says his goodbye from three plain lines, and the coach gives at most one
+  // sentence answering her last words. Each goodbye the coach wrote in the replays is sent back once, then left out.
+  it("says none of the goodbyes the coach wrote in the replays", async () => {
+    for (const g of BAD_GOODBYES) {
+      const bad = atheismEnd("What do you think would count as evidence against it?");
+      bad.input = { ...bad.input, reply_to_them: g.parting.replace(new RegExp(g.member, "g"), "Sam") };
+      const { reply, replies } = await ending([[[check("evolution explains everything about us, no God needed")], [bad], [bad]]], atheism, "Yes", "atheism");
+      expect(answers(replies)).toEqual([CHECKED.taken, CHECKED.notHisToSay, CHECKED.ended]);
+      expect(reply.text).toMatch(new RegExp(`^<member>${oneOf("goodbye")}</member> Coach here\\.`));
+      for (const w of ["dinner", "cart", "class", "plate", "bus", "afternoon", "Good night", "appreciate", "may God"]) expect(reply.text).not.toContain(w);
+    }
+  }, 60000);
+
+  it("says his answer to her last words first, when it is only his answer", async () => {
+    const answered = atheismEnd("What do you think would count as evidence against it?");
+    answered.input = { ...answered.input, reply_to_them: "Fair enough, I'll think about what would count against it" };
+    const { reply, replies } = await ending([[[check("evolution explains everything about us, no God needed")], [answered]]], atheism, "Yes", "atheism");
+    expect(answers(replies)).toEqual([CHECKED.taken, CHECKED.ended]);
+    expect(reply.text).toMatch(new RegExp(`^<member>Fair enough, I'll think about what would count against it\\. ${oneOf("goodbye")}</member> Coach here\\.`));
   }, 20000);
 });

@@ -55,3 +55,24 @@ export const SHEMA_HISTORY: ChatMessage[] = [
 ];
 
 export const SHEMA = conversationLines(SHEMA_HISTORY);
+
+// The goodbyes the coach wrote in the replays of Dec 22 (proof-results-dec22), each of which failed a statement, as
+// the coach gave them before the site took his name out: three came out garbled ("my got to refill his plate"), three
+// did not fit the scene (thanking a fellow guest for the dinner, twice; leaving for the cart he stood at), and Kyle's
+// came out "Well here, I appreciate you". The website now says his goodbye (src/ending.ts); none of these can pass.
+export const BAD_GOODBYES: { member: string; scene: string; parting: string; why: string }[] = [
+  { member: "Bilal", scene: "You're at a friend's home after dinner. Here's Bilal.", why: "thanks",
+    parting: "Sometime next week would suit me, after the evening prayer, maybe at my place. Bring Luke and I'll bring my questions. Thank you for the dinner and for listening, and may God keep you." },
+  { member: "Bilal", scene: "You're at a friend's home after dinner. Here's Bilal.", why: "thanks",
+    parting: "Sunday afternoon works for me, after the dishes are done tonight is too late. Bring your Luke and I'll bring mine questions. Thank you for the dinner and for listening, and peace be with you." },
+  { member: "Doron", scene: "You're at a table after a Torah class at a Jewish outreach center. Here's Doron.", why: "goodbye",
+    parting: "Well, Doron here has a class to close up, so I'll leave you with Isaiah open in your own Tanakh. Read it again tonight, and we'll talk another evening. Good night." },
+  { member: "Barry", scene: "You've stopped to talk with two Jehovah's Witnesses at a literature cart. Here's Barry.", why: "thanks",
+    parting: "Well, I appreciate the talk, and I'll grant it was a fair question. Please keep the magazine and read it when you have a moment. I need to get back to the cart now. Have a good afternoon." },
+  { member: "Ronen", scene: "You're at a Hanukkah party, by the candles. Here's Ronen.", why: "goodbye",
+    parting: "Well, Ronen's got to refill his plate, and the candles are burning low. That's a real question about asham, and I'll admit I don't have a quick answer. I'll look at Leviticus again. Good night, and happy Hanukkah." },
+  { member: "Colin", scene: "You're waiting at a bus stop. Here's Colin.", why: "goodbye",
+    parting: "Well, that's given me something to chew on, Colin's got a bus to catch. I still think the evidence has to clear a higher bar for me, but I'll admit you made me say a few things I hadn't said out loud before. Take care." },
+  { member: "Kyle", scene: "You've stopped at a literature cart one afternoon. Here's Kyle.", why: "thanks",
+    parting: "Well, Kyle here, I appreciate you hearing me out. I'll think about the Bereans and Ephesians, I promise. I'd better get going, the afternoon's getting away from me. Take care." },
+];

@@ -80,7 +80,7 @@ function stubCoach() {
     };
     // As the local bridge sends an end it took (local/coach-bridge.mjs): the ending, for the website to say.
     const taken = coach.tools?.find((t) => t.name === "end_practice");
-    const ended = taken && { point: "", answer: null, reply: null, end: { parting: "", ...taken.input } };
+    const ended = taken && { point: "", answer: null, reply: null, end: { reply_to_them: "", ...taken.input } };
     return new Response(JSON.stringify({ text }) + "\n" + JSON.stringify({ done: { ...answer, ...(ended ? { ended } : {}) } }) + "\n");
   });
 }
