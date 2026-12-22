@@ -19,6 +19,10 @@ const midSentence: [string, string][] = [
   ["<member>I know you read them differently, Jordan, but I see a restoration there.</member>", "<member>I know you read them differently, but I see a restoration there.</member>"],
   ["<member>I'll be honest, Jordan, I felt it before I could explain it.</member>", "<member>I'll be honest, I felt it before I could explain it.</member>"],
   ["<member>Mostly it's the rest of what I know, Jordan. Joseph Smith saw the Father and the Son.</member>", "<member>Mostly it's the rest of what I know. Joseph Smith saw the Father and the Son.</member>"],
+  // Release run 51082645721 (Islam, first try): the member called Grace "Isaac". Each line begins as the grader
+  // quoted it; the end of the sentence is filled in.
+  ["<member>Well, Isaac, Jonah was in the fish three days and came out alive.</member>", "<member>Well, Jonah was in the fish three days and came out alive.</member>"],
+  ["<member>I suppose he might have said 'die,' Isaac. But he did not.</member>", "<member>I suppose he might have said 'die'. But he did not.</member>"],
   // The same, after a word that opens his sentence.
   ["<member>Look, Jordan, I know how it sounds.</member>", "<member>Look, I know how it sounds.</member>"],
   ["<member>Thanks, Jordan. Take care.</member>", "<member>Thanks. Take care.</member>"],
@@ -53,6 +57,10 @@ describe("names the trainee never gave, taken out of the member's lines", () => 
       "<member>Even the Lord's brother, Jude, wrote of it.</member>",
       '<member>Jesus said, "I tell you, Peter, you will deny me three times."</member>',
       "<member>They crossed the river, Jordan, and then the desert.</member>",
+      // Kept: after a word in capitals, a name may end a list ("Abraham, Isaac."), so "about Sheol, Isaac." stays too.
+      "<member>That is an interesting point about Sheol, Isaac.</member>",
+      "<member>God of Abraham, Isaac.</member>",
+      "<member>Peter, James and John saw it.</member>",
     ]) {
       expect(withoutUngivenNames(text, ["Grace"])).toBe(text);
       for (const size of [1, 3, 1000]) expect(streamed(text, ["Grace"], size)).toBe(text);
@@ -79,7 +87,7 @@ describe("names the trainee never gave, taken out of the member's lines", () => 
 
   it("streamed in pieces, comes out as it would whole", () => {
     const words = ["Mark.", "Mark,", "memory,", "Grace.", "Matthew,", "know,", "Marcus...", "you", "Lord.", "I", "so?", "and", "Tom", "Tom.",
-      "you,", "Jordan,", "but", "honest,", "\"", "butter", "I'm"];
+      "you,", "Jordan,", "but", "honest,", "\"", "butter", "I'm", "Isaac,", "Well,", "'die,'", "'", "Sheol,", "Jonah"];
     let seed = 11;
     const next = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
     for (let i = 0; i < 300; i++) {
