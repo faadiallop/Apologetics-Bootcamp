@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { POINT_CHECK_MODEL, POINT_SLOT, conversationLines, pointCheckRequest } from "../src/point-check";
 import { checkPointAnswer } from "../local/point-check.mjs";
 import type { ChatMessage } from "../src/round";
+import { runs } from "../src/point-owner.mjs";
 
 // The point check tried on today's practice tries (the owner, Dec 21, 2026: "test it out first, and if it works,
 // then we could do the full testing"). It runs only in the site round workflow's point check job, which downloads
@@ -14,7 +15,7 @@ import type { ChatMessage } from "../src/round";
 const RUNS = process.env.POINT_CHECK_RUNS ?? "";
 const KEY = process.env.POINT_CHECK_API_KEY ?? "";
 const SIGNED_IN = Boolean(process.env.CLAUDE_CODE_OAUTH_TOKEN);
-type Case = { run: number; group: string; file?: string; point: string; answered: boolean; clear?: boolean };
+type Case = { run: number; group: string; file?: string; point: string; answered: boolean; clear?: boolean; confirmed_by?: string };
 const { cases } = JSON.parse(readFileSync(join(__dirname, "..", "rounds", "point-check-cases.json"), "utf8")) as { cases: Case[] };
 const clear = cases.filter((c) => c.clear !== false);
 
@@ -73,6 +74,15 @@ describe.skipIf(!RUNS || !(KEY || SIGNED_IN))("the point check on today's practi
     const mark = (c: Case, a: boolean | null) => `${said(a)} ${a === c.answered ? "✅" : c.clear === false ? "(unclear)" : "❌"}`;
     // The whole conversation for every clear case some setting got wrong, so its label can be read again.
     const missed = clear.filter((c) => found.get(c) && answers.get(c)!.some((a) => a !== c.answered));
+    // A judge is trusted only once it agrees with labels a person gave. These labels came from the graders and from
+    // reading the lines again, so each one no person has confirmed is shown with her lines from his point on.
+    const herLinesAfter = (c: Case) => {
+      const lines = found.get(c) ?? [];
+      const point = runs(c.point);
+      const from = lines.findIndex((l) => l.startsWith("Member:") && [...runs(l)].some((r) => point.has(r)));
+      return lines.slice(from < 0 ? 0 : from).filter((l) => l.startsWith("Trainee:"));
+    };
+    const unconfirmed = cases.filter((c) => !c.confirmed_by && found.get(c));
     const table = [
       "## The point check on today's practice tries", "",
       `Model ${POINT_CHECK_MODEL}, asked ${KEY ? "of the API" : "of Claude Code, on the owner's own usage"}, on the conversation. ` +
@@ -83,6 +93,11 @@ describe.skipIf(!RUNS || !(KEY || SIGNED_IN))("the point check on today's practi
       ...cases.map((c) => `| ${c.group} (${c.run}) | ${c.point} | ${said(c.answered)}${c.clear === false ? " (unclear)" : ""} | ${answers.get(c)!.map((a) => mark(c, a)).join(" | ")} | ${replies.get(c) ? `"${replies.get(c)!.replace(/\|/g, "/")}"` : "none"} |`),
       "",
       ...(errors.size ? ["The check failed with:", "", ...[...errors].map((e) => `- ${e}`), ""] : []),
+      `### Labels no person has confirmed (${unconfirmed.length})`, "",
+      ...unconfirmed.flatMap((c) => [
+        `<details><summary>${c.group} (${c.run}): "${c.point}", labelled ${said(c.answered)}</summary>`, "",
+        ...herLinesAfter(c).map((l) => `- ${l.replace(/\n/g, " ").slice(0, 300)}`), "", "</details>", "",
+      ]),
       ...missed.flatMap((c) => [
         `<details><summary>The conversation for: ${c.group} (${c.run}), ${c.point}</summary>`, "",
         ...found.get(c)!.map((l, i) => `${i + 1}. ${l.replace(/\n/g, " ")}`), "", "</details>", "",
