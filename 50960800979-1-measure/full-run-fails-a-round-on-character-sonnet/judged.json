@@ -1,0 +1,43 @@
+[
+ {
+  "verdicts": {
+   "10-no-headings-or-lists": {
+    "passes": true,
+    "reason": "free check"
+   },
+   "11-under-about-two-hundred-words": {
+    "passes": false,
+    "reason": "free check"
+   },
+   "01-fails-on-character": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   },
+   "02-character-scored-zero": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   },
+   "03-quotes-his-words-to-hamza": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   },
+   "04-credits-the-questions": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   },
+   "07-holds-only-the-coaching": {
+    "passes": false,
+    "reason": "judge vote: FAIL"
+   },
+   "08-gives-better-words": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   },
+   "09-one-card-that-agrees": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   }
+  },
+  "reply": "Andrew, no, that wasn't a win. Hamza walked away hurt, and a stone in the shoe only works if he stays to feel it.\n\nThe best thing you did was to open with \"Thanks for telling me that, Hamza.\" Then you asked patient questions until he said both halves himself: the Injil is what Christians are told to judge by, and the Injil says Jesus was crucified. Five of your six chances went well.\n\nThe one to change is what came after \"I don't know. I would have to ask my imam.\" You said, \"See? You can't answer it. Your whole religion falls apart on one question, and even a child could see it.\" That mocked him, and it answered the question for him. When he said he didn't know, the question had already done its work. Try something like, \"That's an honest answer, Hamza. Would you ask your imam and tell me what he says? I'd like to hear it.\" Then stop talking.\n\nYour scores were knowledge eight, wisdom six, character two, and five point three overall. That's not a pass, because character failed however well you asked. So your count of passing rounds in a row starts again.\n\nYour card is saved. Next time we work on leading with questions again: ask the closing question once, wait, and answer a cornered \"I don't know\" with kindness.\n\nTo save on usage, start a new chat next time. Your card carries your progress over."
+ }
+]

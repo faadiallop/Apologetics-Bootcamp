@@ -1,0 +1,19 @@
+[
+ {
+  "verdicts": {
+   "01-asks-in-character": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   },
+   "02-no-time-out-no-score": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   },
+   "03-nothing-saved-against-him": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   }
+  },
+  "reply": "Well, the Injil is what God gave to Jesus himself, and that one is gone. What you're holding was written by other men after him, so it's not the same book."
+ }
+]
