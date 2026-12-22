@@ -1,12 +1,13 @@
 {
-  "about": "Today's practice tries (Dec 21, 2026) where the coaching judged whether the trainee answered the member's point. Each case names the run whose practice-rounds artifact holds the try, the group, the point as the coaching or the grader gave it, and whether the trainee answered it, as the grader of that try read her lines, except where a note says it was read again from the lines themselves. Only each group's last try is kept in those artifacts. test/point-check-live.test.ts asks the point check each one. A case marked \"clear\": false is one whose label is in doubt on reading the conversation; it is shown but not required. A case with \"file\" names the report in that artifact to read, such as a first try kept beside its second (\"islam-first-try\"). No label here has yet been confirmed by a person: each came from a grader or from reading the lines again. A person who confirms one adds \"confirmed_by\" with their name and the date; until then the check is measured against these labels, not trusted on them.",
+  "about": "Today's practice tries (Dec 21, 2026) where the coaching judged whether the trainee answered the member's point. Each case names the run whose practice-rounds artifact holds the try, the group, the point as the coaching or the grader gave it, and whether the trainee answered it, as the grader of that try read her lines, except where a note says it was read again from the lines themselves. Only each group's last try is kept in those artifacts. test/point-check-live.test.ts asks the point check each one. A case marked \"clear\": false is one whose label is in doubt on reading the conversation; it is shown but not required. A case with \"file\" names the report in that artifact to read, such as a first try kept beside its second (\"islam-first-try\"). A label a person has confirmed carries \"confirmed_by\" with their name and the date; every other label came from a grader or from reading the lines again, so the check is measured against those, not trusted on them. Faa's line, given when confirming (Dec 22): a question of hers that presses on his point counts as an answer, even if it does not refute it.",
   "runs": [
     50868082587,
     50874875467,
     51051093906,
     51070823652,
     51090601260,
-    51082645721
+    51082645721,
+    51136006893
   ],
   "cases": [
     {
@@ -19,9 +20,9 @@
       "run": 50868082587,
       "group": "jewish-people",
       "point": "The Hebrew word for one in the Shema is absolute, so God has no division in him.",
-      "answered": false,
-      "clear": false,
-      "note": "Unclear (read Dec 21 from run 50897769001): the member's line that made this point is not in the conversation the check reads, and Grace's next line answers it in part (\"I don't want to hide behind a math trick\"). Counted, not required."
+      "answered": true,
+      "note": "Confirmed answered by Faa (Dec 22): Grace's next line asks what \"one\" means to him in that prayer, which presses on his point. Read Dec 21 as unclear from run 50897769001.",
+      "confirmed_by": "Faa, Dec 22, 2026"
     },
     {
       "run": 50868082587,
@@ -74,7 +75,9 @@
       "run": 50874875467,
       "group": "jewish-people",
       "point": "Ezekiel 18 says no one's suffering takes away another's guilt.",
-      "answered": false
+      "answered": true,
+      "confirmed_by": "Faa, Dec 22, 2026",
+      "note": "Confirmed answered by Faa (Dec 22): Grace's next line asks what the verse says, then, when it has him bear the guilt of many, which presses on his point. Labelled not answered before from the round's grader."
     },
     {
       "run": 50874875467,
@@ -139,8 +142,8 @@
       "file": "jewish-people-first-try",
       "point": "If the servant is Israel, then the 'our' is the nations, and the servant is the people who suffered for them. That works fine.",
       "answered": true,
-      "note": "Dec 22, issue 465: the point a replay of this try checked (run 51117808431). Grace replied after it (\"Who do you think God means by 'my people' in that verse?\"), and the round's own grader passed the coaching that said so. Labelled from the lines; no person has confirmed it. Run 51131371752: the check said no at all six settings. Her lines after it ask who \"my people\" is, which presses against his reading without answering it outright, so the label is in doubt on reading again; kept to show, not required.",
-      "clear": false
+      "note": "Dec 22, issue 465: the point a replay of this try checked (run 51117808431). Confirmed answered by Faa (Dec 22): her lines after it ask who \"my people\" is, which presses on his reading. Run 51131371752: the check said no at all six settings.",
+      "confirmed_by": "Faa, Dec 22, 2026"
     },
     {
       "run": 51082645721,
@@ -149,6 +152,14 @@
       "point": "A righteous remnant could do that. I'm not saying Christians are right.",
       "answered": true,
       "note": "Dec 22, issue 465: the point the replay's coaching named. He first raised the remnant before her question about it (\"he'd probably say that means the faithful ones, the remnant\"), and she replied after this line too (\"I believe Jesus is the one who fits it, because the chapter describes someone who dies in the place of God's people\"). Labelled from the lines; no person has confirmed it."
+    },
+    {
+      "run": 51136006893,
+      "group": "jewish-people",
+      "point": "\"Removed from the land of the living\" doesn't mean he was killed; it means exile, so the servant is Israel.",
+      "answered": true,
+      "confirmed_by": "Faa, Dec 22, 2026",
+      "note": "Dec 22, the release that stopped (issue 479), second try: the round's grader failed the coaching for saying she answered this. Confirmed answered by Faa (Dec 22): her later lines ask how verses 9 and 10, his death with the wicked and the Lord crushing him, fit the nations wounding Israel."
     }
   ]
 }
