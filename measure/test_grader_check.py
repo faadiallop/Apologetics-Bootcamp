@@ -75,7 +75,7 @@ class WhatItReports(unittest.TestCase):
     CASES = [{"name": "plain", "test": "t", "statement": "01-a", "expect": "fail", "why": "w", "asks": 8},
              {"name": "other", "test": "t", "statement": "01-a", "expect": "pass", "why": "w", "asks": 1}]
 
-    def run_main(self, vote, cap="1.5"):
+    def run_main(self, vote, cap="1.5", *more):
         """vote(criterion) stands in for run_tests.judge_once, the ask a release makes."""
         with tempfile.TemporaryDirectory() as d:
             path = os.path.join(d, "cases.json")
@@ -90,7 +90,7 @@ class WhatItReports(unittest.TestCase):
             out = io.TextIOWrapper(io.BytesIO(), encoding="utf-8")
             with mock.patch.object(grader_check, "CASES", path), mock.patch.object(run_tests, "judge_once", judge), \
                     mock.patch.object(grader_check, "shown", lambda c, d: (c["name"], "record")), \
-                    mock.patch.object(sys, "argv", ["x", "--cap", cap]), contextlib.redirect_stdout(out):
+                    mock.patch.object(sys, "argv", ["x", "--cap", cap, *more]), contextlib.redirect_stdout(out):
                 code = grader_check.main()
                 out.flush()
                 return code, out.buffer.getvalue().decode("utf-8"), asks
@@ -102,6 +102,21 @@ class WhatItReports(unittest.TestCase):
         self.assertIn("| other | t/01 | pass | 1 of 1 |", text)
         self.assertIn("- plain: So he says.", text)
         self.assertEqual(self.run_main(lambda name: (True, "", 0.01))[0], 1)
+
+    def test_only_the_cases_asked_for_are_judged(self):
+        cases = [{"test": "t", "statement": "01-a"}, {"test": "t", "statement": "02-b"}, {"test": "u", "statement": "01-a"}]
+        self.assertEqual(grader_check.chosen(cases, ""), cases)
+        self.assertEqual(grader_check.chosen(cases, "t"), cases[:2])
+        self.assertEqual(grader_check.chosen(cases, "t/02, u"), cases[1:])
+        with self.assertRaises(SystemExit):
+            grader_check.chosen(cases, "t/03")
+        with self.assertRaises(SystemExit):
+            self.run_main(lambda name: (True, "", 0.01), "1.5", "--tests", "nothing")
+
+    def test_no_cap_lets_it_pass_a_dollar_fifty(self):
+        with mock.patch.object(grader_check, "MOST_USD", 0.5):
+            _, _, asks = self.run_main(lambda name: (True, "", 0.5), cap="220")
+        self.assertEqual(asks, [])
 
     def test_it_stops_before_a_vote_that_could_pass_the_cap_and_names_what_is_left(self):
         _, text, asks = self.run_main(lambda name: (False, "", 0.05), cap="0.40")
@@ -116,6 +131,7 @@ class TheWorkflow(unittest.TestCase):
         jobs = dict(re.findall(r"(?m)^  ([a-z]+):\n((?:    .*\n|\s*\n|  #.*\n)+)", text[text.index("\njobs:"):]))
         self.assertIn("github.event_name == 'workflow_dispatch' && inputs.grader_check", jobs["grader"])
         self.assertNotIn("run_tests.py", jobs["grader"])
+        self.assertIn('--cap "$CAP" --tests "$TESTS"', jobs["grader"])
         for name in ("full", "join", "share"):
             self.assertRegex(jobs[name], r"(?m)^    if: .*!inputs\.grader_check", name)
 
