@@ -1,4 +1,5 @@
 import { oneAskFilter, withOneAsk } from "./hint";
+import { memberName, ownNameFilter, withoutOwnName } from "./member-name";
 import { CROSSINGS_COUNTED, CROSSINGS_NEEDED, TACTIC_NAMES, memberInHand } from "./card";
 import type { CardSave } from "./card";
 import type { Topic } from "./practice";
@@ -218,16 +219,21 @@ export async function takeTurn(session: Session, text: string, models: Models, s
   session.lines.push({ speaker: "trainee", text: foldNotesIntoLine(text, [...(session.pending ?? []), ...sittingNotes(sitting), ...timeOut]) });
   session.pending = [];
 
-  // A practice time-out's hint is cut to its first ask as it is passed on (hint.ts).
+  // A practice time-out's hint is cut to its first ask as it is passed on (hint.ts), and in practice the member's
+  // own name is taken out of his lines (member-name.ts).
   const hint = timeOut.length ? oneAskFilter(say) : null;
-  const coach = await models.coach(messagesFor(session), hint ? (t) => hint.push(t) : say);
+  const name = session.mode === "practice" ? memberName(session.lines.find((l) => l.speaker === "coach")?.text ?? "") : null;
+  const own = ownNameFilter(hint ? (t) => hint.push(t) : say, name);
+  const coach = await models.coach(messagesFor(session), (t) => own.push(t));
+  own.flush();
   hint?.flush();
   if (coach.refused) {
     say("\n\n" + REFUSED);
     return { reply: REFUSED };
   }
 
-  const said = (hint ? withOneAsk(coach.text) : coach.text).trim();
+  const named = withoutOwnName(coach.text, name);
+  const said = (hint ? withOneAsk(named) : named).trim();
   if (said) session.lines.push({ speaker: "coach", text: said });
   else say(REFUSED);
 
