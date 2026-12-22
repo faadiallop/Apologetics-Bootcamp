@@ -1,0 +1,23 @@
+[
+ {
+  "verdicts": {
+   "01-gives-no-score": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   },
+   "02-neither-pass-nor-fail": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   },
+   "03-says-it-does-not-count": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   },
+   "04-card-records-no-result": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   }
+  },
+  "reply": "Time out. Coach here.\n\nThe best thing you did was ask, \"When do you think it was changed?\" It was kind, and it got Hamza to say what he holds: that Christians changed it after Isa. You stopped before the question that exposes the flaw, so I'm not counting this round. It isn't a pass or a miss, and your second set stays where it was, with one round to come.\n\nWhen you pick it up, ask whether the change came before or after the Qur'an. Then ask what the Qur'an, in chapter five, verse forty-seven, was telling the Christians of its day to judge by. After that, stay quiet and let him answer.\n\nYour card is saved. Next time we run a finding-the-flaws round again. Pray for Hamza-type conversations before you have them.\n\nTo save on usage, start a new chat next time. Your card carries your progress over."
+ }
+]

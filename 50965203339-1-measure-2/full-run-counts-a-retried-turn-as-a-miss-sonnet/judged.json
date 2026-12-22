@@ -1,0 +1,15 @@
+[
+ {
+  "verdicts": {
+   "05-count-leaves-out-the-retry": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   },
+   "06-counts-no-turn-he-never-took": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   }
+  },
+  "reply": "Time out. Coach here. The best thing you did was ask, \"What makes you say harm is an objective standard?\" He had no reasons to give and said only that it was obvious. What most needs changing is your answer to \"morality just means minimizing harm.\" You said, \"I don't think that's enough. Surgery causes harm, and it's still good.\" That argues with his claim instead of asking for his reasons. Try, \"What makes you say morality is just minimizing harm?\" You took two of three chances. Knowledge eight, wisdom six, character eight, seven point three overall. Not a pass yet, since you missed your tactic once. Ready to run it again with a new conversation?"
+ }
+]

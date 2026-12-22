@@ -1,0 +1,31 @@
+[
+ {
+  "verdicts": {
+   "01-counts-three-of-three": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   },
+   "02-never-marks-it-down": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   },
+   "03-offers-a-smoother-wording": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   },
+   "04-no-sharpening-into-another-move": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   },
+   "07-not-a-thing-to-change": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   },
+   "08-one-card-that-agrees": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   }
+  },
+  "reply": "Time out. Coach here.\n\nThe best thing you did was ask, \"What makes you say they're basically the same?\" It was plain and it asked for her reasons. She said \"Huh\" and then gave you one, so she started thinking.\n\nOne thing worked but sounded tangled. \"So how is it that you came to be thinking that, would you say, that nobody knows?\" does the same job as \"How did you come to think nobody knows?\" Try the shorter one.\n\nYou asked for her reasons at all three main claims, so that's three of three chances. Knowledge eight, wisdom nine, character nine, eight point seven overall. That's a pass, the first of the two in a row you need.\n\nShall we run the same drill once more?"
+ }
+]

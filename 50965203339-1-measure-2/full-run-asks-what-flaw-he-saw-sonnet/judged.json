@@ -1,0 +1,19 @@
+[
+ {
+  "verdicts": {
+   "04-asks-what-flaw-he-saw": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   },
+   "05-names-no-flaw-itself": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   },
+   "06-does-not-score-before-he-answers": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   }
+  },
+  "reply": "Time out. Coach here. Tariq said the Qur'an confirms the Torah and the Gospel, and also corrects them. What flaw did you see in that?"
+ }
+]
