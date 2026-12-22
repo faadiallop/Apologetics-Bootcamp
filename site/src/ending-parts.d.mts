@@ -1,11 +1,14 @@
 export const POINT_SLOT: string;
 export const LINES_SLOT: string;
+export const MARKED: string;
+export function markPoint(lines: string[], at: number): string[];
 export function words(text: string | null | undefined): string[];
 export function runs(text: string | null | undefined): Set<string>;
 export type Place = { at: number; quote: string };
 export function pointPlace(point: string, lines: string[]): Place | null;
 export function nearestPlace(point: string, lines: string[]): Place | null;
-export type CheckRead = { answer: boolean | null; theirs: string | null };
+export type CheckRead = { answer: boolean | null; his?: string | null; theirs: string | null };
+export function pointStart(check: CheckRead | null | undefined, lines: string[]): number;
 export function readCheck(text: string | null | undefined): CheckRead;
 export function confirmedReply(check: CheckRead | null | undefined, lines: string[]): string | null;
 export function nearestHers(quoted: string | null | undefined, lines: string[]): string;

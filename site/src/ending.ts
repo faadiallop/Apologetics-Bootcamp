@@ -33,24 +33,58 @@ const sentence = (words: string) => (/[.?!]["'”’]?$/.test(words) ? words : w
 /** The kind of member as said aloud: "Street apologist (dawah)" is said "street apologist". */
 const spokenKind = (member: string) => member.replace(/\s*\([^)]*\)/g, "").trim();
 
+/** The words around the checked parts, two or three wordings of each, so that one ending does not sound like the
+ *  last one read from a form (the owner's coordinator, Dec 22, 2026: every ending shared the same frames). The site
+ *  picks one of each by the ending's own parts, so the same ending is always said the same way. */
+export const WORDINGS = {
+  point: [(q: string) => `His strongest point was when he said, ${q}`, (q: string) => `The strongest thing he said was ${q}`, (q: string) => `His best point came when he said, ${q}`],
+  answered: [(q: string) => `You answered it when you said, ${q}`, (q: string) => `You took it on when you said, ${q}`, (q: string) => `You did answer it, when you said, ${q}`],
+  answeredWell: [(q: string) => `You answered it well when you said, ${q}`, (q: string) => `You took it on well when you said, ${q}`],
+  answeredPlain: [() => "You answered it.", () => "You did answer it."],
+  unanswered: [() => "You left that one unanswered.", () => "That one went unanswered.", () => "You didn't get to answer that one."],
+  fuller: [() => "Here's a fuller answer.", () => "Here's more you could say to it.", () => "A fuller answer goes like this."],
+  christian: [() => "Here's what Christians say to it.", () => "Here's how Christians answer it.", () => "Christians answer it this way."],
+  worked: [(q: string) => `One thing you said that worked well was ${q}`, (q: string) => `Something that worked well was when you said, ${q}`, (q: string) => `A line of yours that worked was ${q}`],
+  trySaying: [(q: string) => `Next time, you could try saying, ${q}`, (q: string) => `Next time, try something like, ${q}`, (q: string) => `You might also try saying, ${q}`],
+  next: [(t: string, k: string) => `For your next practice, try "${t}" with ${k}.`, (t: string, k: string) => `Next, try practicing "${t}" with ${k}.`, (t: string, k: string) => `A good next practice would be "${t}" with ${k}.`],
+};
+
+export type Frame = keyof typeof WORDINGS;
+/** Which wording of a frame to say, by its place in WORDINGS. */
+export type Pick = (frame: Frame, count: number) => number;
+
+/** The wordings picked by the ending's own parts: the same parts, the same words. */
+export function pickBy(parts: EndingParts): Pick {
+  const seed = `${parts.point}|${parts.worked}|${parts.trySaying}`;
+  return (frame, count) => {
+    let h = 0;
+    for (const ch of `${seed}|${frame}`) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+    return h % count;
+  };
+}
+
 /** The coaching, in the coach's voice, as plain spoken sentences in one line. */
-export function coaching(parts: EndingParts): string {
+export function coaching(parts: EndingParts, pick: Pick = pickBy(parts)): string {
+  const say = <F extends Frame>(frame: F, ...args: string[]) => {
+    const ways = WORDINGS[frame] as ((...a: string[]) => string)[];
+    return ways[pick(frame, ways.length) % ways.length](...args);
+  };
   const out = ["Coach here."];
   // When the line that worked is her answer to his point, it is said once.
   const flat = (s: string | null) => (s ?? "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
   const same = parts.answered === true && !!parts.reply && !!parts.worked &&
     (flat(parts.reply).includes(flat(parts.worked)) || flat(parts.worked).includes(flat(parts.reply)));
   if (parts.point) {
-    out.push(`His strongest point was when he said, ${quoted(parts.point)}`);
-    if (parts.answered === true) out.push(parts.reply ? `You answered it${same ? " well" : ""} when you said, ${quoted(parts.reply)}` : "You answered it.");
-    if (parts.answered === false) out.push("You left that one unanswered.");
+    out.push(say("point", quoted(parts.point)));
+    if (parts.answered === true) out.push(parts.reply ? say(same ? "answeredWell" : "answered", quoted(parts.reply)) : say("answeredPlain"));
+    if (parts.answered === false) out.push(say("unanswered"));
   }
-  if (parts.answer) out.push(parts.answered === true ? "Here's a fuller answer." : "Here's what Christians say to it.", sentence(parts.answer));
-  if (parts.worked && !same) out.push(`One thing you said that worked well was ${quoted(parts.worked)}`);
-  if (parts.trySaying) out.push(`Next time, you could try saying, ${quoted(parts.trySaying)}`);
+  if (parts.answer) out.push(say(parts.answered === true ? "fuller" : "christian"), sentence(parts.answer));
+  if (parts.worked && !same) out.push(say("worked", quoted(parts.worked)));
+  if (parts.trySaying) out.push(say("trySaying", quoted(parts.trySaying)));
   if (parts.next) {
     const kind = spokenKind(parts.next.member);
-    out.push(`For your next practice, try "${parts.next.topic}" with ${/^[aeiou]/i.test(kind) ? "an" : "a"} ${kind}.`);
+    out.push(say("next", parts.next.topic, `${/^[aeiou]/i.test(kind) ? "an" : "a"} ${kind}`));
   }
   return out.join(" ");
 }

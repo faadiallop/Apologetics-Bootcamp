@@ -22,3 +22,23 @@ export const LDS_HISTORY: ChatMessage[] = [
 ];
 
 export const LDS = conversationLines(LDS_HISTORY);
+
+/** Run 51051093906, Islam, the first try (practice-rounds artifact, islam-first-try.json), to his restatement (line
+ *  10, "Allah can forgive without any of this"); he first made the claim in his opening line, and her reply came
+ *  between the two. */
+export const ISLAM_HISTORY: ChatMessage[] = [
+  {"role": "user", "content": "[Site note, not said by the trainee: the practice begins.]"},
+  {"role": "assistant", "content": "It's a cool evening after Friday prayer, and you've stopped on the sidewalk outside the mosque to talk with one of the older men as the crowd thins out.\nHere's Bilal.\n<member>You may talk about Jesus, peace be upon him, that is fine. But you Christians say he died for everyone's sins. I say each person answers for his own actions, and no one bears another's burden. Allah forgives the one who repents. Why would God need a sacrifice?</member>"},
+  {"role": "user", "content": "Respectfully, I think you're wrong that forgiveness needs no sacrifice, because a good judge who simply lets evil go unanswered isn't being fully just. But I'd like to hear you out: when Allah forgives the one who repents, what happens to the wrong that was done?"},
+  {"role": "assistant", "content": "<member>Nothing needs to happen to it. Allah is the Most Merciful. He says in the Qur'an that he forgives all sins for the one who turns back to him. The wrong is wiped away, and that is his mercy. Why do you make it so complicated?</member>"},
+  {"role": "user", "content": "I don't mean to make it complicated, and I respect how deeply you trust God's mercy. I just wonder, when someone is wronged and Allah wipes it away, is justice still done for the person who was hurt?"},
+  {"role": "assistant", "content": "<member>Allah is the most just judge as well. On the Day, he settles accounts between people. The one who wronged must make it right, or the good deeds are taken from him and given to the one he hurt. So justice is done. We do not need a man to die for it.</member>"},
+  {"role": "user", "content": "Thank you, that helps me understand. When a man's good deeds are taken to pay those he wronged, how can he know he'll have enough left for himself?"},
+  {"role": "assistant", "content": "<member>He cannot know for sure. No one does. That is why we fear Allah and hope in him, and we keep praying and doing good until the end. In sha' Allah he forgives us. A man who is sure of himself is already proud. Your way is too easy.</member>"},
+  {"role": "user", "content": "I don't think it's easy, since I believe it cost Jesus his life. But I'd like to understand you better: when you live not knowing where you'll stand, how does that feel to carry day to day?"},
+  {"role": "assistant", "content": "<member>It is not a burden, brother. It keeps a man humble and awake. I have prayed five times a day for fifty years, and I do not carry it as a weight. But yes, there are nights a man wonders. Still, that is better than false comfort. Tell me, why should one man die for another's sins? It is unjust to punish the innocent.</member>"},
+  {"role": "user", "content": "That's a fair concern, and I'd agree it would be unjust if an innocent man were dragged to it against his will. But I believe Jesus laid down his life freely, as God taking on our debt himself. Does it change how it looks to you if he chose it, rather than being punished against his will?"},
+  {"role": "assistant", "content": "<member>A man may choose to give up his life, yes, I can see that. But this is your claim, that he is God, that he chose it. Our book says he was not killed, nor crucified, but it was made to appear so. And a prophet does not need to die for me. Allah can forgive without any of this.</member>"},
+];
+
+export const ISLAM = conversationLines(ISLAM_HISTORY);

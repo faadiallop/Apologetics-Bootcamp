@@ -44,9 +44,12 @@ export function conversationLines(history: ChatMessage[]): string[] {
 // Run 51070823652, Jewish people: it took "good question about why God would let that happen", which only
 // acknowledged his point, for a reply. A thanks or an acknowledgement alone is not one.
 //
-// The conversation it reads starts at the member's line that holds the point (src/ending-parts.mjs), so code, not
-// the check, says where he made it: run 51060881359, told to count from where he first made it, it counted her
-// question before the point as her reply. With a yes it copies her reply, for code to confirm in one of her lines.
+// Code marks the member's line that holds the point (src/ending-parts.mjs). He may have made the same claim earlier
+// in other words (run 51051093906, Islam: the point was copied from his restatement, and her reply came between), so
+// the check may name that earlier line; but told only to count from where he first made it, it once counted her
+// question before the point as her reply (run 51060881359), so a line that leads up to it or makes another claim
+// does not count. With a yes it copies his line where the point starts and her reply, and code takes each only
+// when it is word for word in the conversation, the earlier line before the marked one, her reply after it.
 export function pointCheckRequest(point: string, lines: string[]) {
   return {
     model: POINT_CHECK_MODEL,
@@ -56,12 +59,14 @@ export function pointCheckRequest(point: string, lines: string[]) {
     messages: [{
       role: "user" as const,
       content: `The member's point: ${point}\n\nThe conversation:\n${lines.join("\n")}\n\n` +
-        "The conversation starts at the member's line where he made the point. Did any of the trainee's lines reply to " +
-        "it, even briefly or weakly? A line that only thanks him or acknowledges the point (\"good question\", \"I hear " +
+        "The line marked \"Member (his point)\" is where he made the point. If he made the same claim in an earlier line " +
+        "of his, in other words, the point starts there; a line that only leads up to it, or makes another claim, does " +
+        "not count. Did any of the trainee's lines after the point starts reply to it, even briefly or weakly? A line that only thanks him or acknowledges the point (\"good question\", \"I hear " +
         "you\"), without saying anything to it, is not a reply; a brief or weak answer, or a question that presses the " +
         "point, is.\n\n" +
-        "Answer yes or no on the first line. After a yes, add a line starting \"Theirs:\" that copies, word for word, " +
-        "the words of the trainee's line that replied to it.",
+        "Answer yes or no on the first line. After a yes, add a line starting \"His:\" that copies, word for word, the " +
+        "member's line where the point starts, and a line starting \"Theirs:\" that copies, word for word, the words of " +
+        "the trainee's line that replied to it.",
     }],
   };
 }
@@ -74,14 +79,14 @@ export function readAnswer(content: { type: string; text?: string }[]): boolean 
 /** The check's answer, and her reply when it is confirmed in one of her lines (src/ending-parts.mjs). */
 export type PointAnswer = { answer: boolean | null; reply: string | null };
 
-/** A bare yes or no is an answer with no reply. lines: the conversation from the point's line on. */
+/** A bare yes or no is an answer with no reply. lines: the whole conversation, with the point's line marked. */
 export type PointCheck = (point: string, lines: string[]) => Promise<PointAnswer | boolean | null>;
 
 export function pointAnswer(got: PointAnswer | boolean | null | undefined): PointAnswer {
   return got !== null && typeof got === "object" ? got : { answer: got ?? null, reply: null };
 }
 
-/** The check's text: its yes or no, and her reply when code finds it in one of her lines from the point on. */
+/** The check's text: its yes or no, and her reply when code finds it in one of her lines after the point starts. */
 export function answerFrom(text: string, lines: string[]): PointAnswer {
   const read = readCheck(text);
   return { answer: read.answer, reply: confirmedReply(read, lines) };

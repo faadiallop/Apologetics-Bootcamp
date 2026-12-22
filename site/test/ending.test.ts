@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { coaching, endingToSay, heldWords } from "../src/ending";
+import { WORDINGS, coaching, endingToSay, heldWords, pickBy } from "../src/ending";
+import type { Frame } from "../src/ending";
+import { oneOf } from "./wordings";
 import type { Ended } from "../src/ending";
 
 // The ending of a practice as the website says it (src/ending.ts), from the parts the coach handed over.
@@ -15,8 +17,10 @@ const parts = {
 };
 
 describe("the coaching the website says", () => {
+  const first = () => 0;
+
   it("reads as one person speaking: plain sentences in one line, no labels, the next practice by its topic's name and its kind", () => {
-    const said = coaching(parts);
+    const said = coaching(parts, first);
     expect(said).not.toMatch(/\n/);
     expect(said).not.toMatch(/\b(?:Coaching|A line that worked|What worked|Strongest point|Better words(?: to try)?|Words to try|Next practice)\s*:/i);
     expect(said).not.toMatch(/[\u2013\u2014]/);
@@ -32,18 +36,37 @@ describe("the coaching the website says", () => {
   });
 
   it("says the point was left unanswered on a no, and neither on no answer", () => {
-    expect(coaching({ ...parts, answered: false, reply: null })).toContain("being gone.\" You left that one unanswered. Here's what Christians say to it. Jesus promised");
-    const none = coaching({ ...parts, answered: null, reply: null });
+    expect(coaching({ ...parts, answered: false, reply: null }, first)).toContain("being gone.\" You left that one unanswered. Here's what Christians say to it. Jesus promised");
+    const none = coaching({ ...parts, answered: null, reply: null }, first);
     expect(none).not.toMatch(/answered it|unanswered/);
     expect(none).toContain("being gone.\" Here's what Christians say to it.");
   });
 
   it("says a plain yes with no reply it could confirm", () => {
-    expect(coaching({ ...parts, reply: null })).toContain("being gone.\" You answered it. Here's a fuller answer.");
+    expect(coaching({ ...parts, reply: null }, first)).toContain("being gone.\" You answered it. Here's a fuller answer.");
   });
 
   it("leaves out a line that worked that was not hers", () => {
     expect(coaching({ ...parts, worked: "" })).not.toContain("worked");
+  });
+
+  // Every ending shared the same frames, so each sounded like the last read from a form (Dec 22).
+  it("says each part in one of two or three plain wordings, picked by the ending's own parts", () => {
+    for (const [frame, ways] of Object.entries(WORDINGS)) {
+      expect(ways.length, frame).toBeGreaterThanOrEqual(2);
+      for (const way of ways as ((...a: string[]) => string)[]) {
+        const words = way('"x."', "y");
+        expect(words, frame).not.toMatch(/\n|[\u2013\u2014]|\b\w+(?: \w+)?\s*:\s/);
+      }
+    }
+    // The same ending is said the same way; other endings in other words.
+    expect(coaching(parts)).toBe(coaching({ ...parts }));
+    const many = ["a", "b", "c", "d", "e", "f", "g", "h"].map((k) => coaching({ ...parts, worked: `${parts.worked} ${k}` }));
+    for (const frame of ["point", "answered", "fuller", "trySaying", "next"] as Frame[]) {
+      const used = new Set(many.map((m) => (WORDINGS[frame] as ((...a: string[]) => string)[]).findIndex((w) => m.includes(w("", "").split('""')[0].trim().slice(0, 18)))));
+      expect(used.size, frame).toBeGreaterThan(1);
+    }
+    expect(pickBy(parts)("point", 3)).toBe(pickBy({ ...parts })("point", 3));
   });
 });
 
@@ -56,14 +79,14 @@ describe("the whole ending", () => {
   it("gives his parting in his marks first, unless he has spoken in this turn", () => {
     const said = endingToSay("latter-day-saints", ended, []);
     expect(said).toMatch(/^<member>Thanks\. You too\. Good night\.<\/member> Coach here\. /);
-    expect(said).toMatch(/For your next practice, try "Was Christ's church lost\?" with a Fading member\.$/);
+    expect(said).toMatch(new RegExp(`${oneOf("next", "Was Christ's church lost?", "a Fading member")}$`));
     expect(endingToSay("latter-day-saints", ended, ["<member>Good night.</member>"])).toMatch(/^Coach here\. /);
     expect(endingToSay("latter-day-saints", { ...ended, end: { ...ended.end, parting: "" } }, [])).toMatch(/^Coach here\. /);
   });
 
   it("names no next practice that is not one of the group's", () => {
-    expect(endingToSay("latter-day-saints", { ...ended, end: { ...ended.end, next_topic: "nothing" } }, [])).not.toContain("next practice");
-    expect(endingToSay("latter-day-saints", { ...ended, end: { ...ended.end, next_member: "Layperson" } }, [])).not.toContain("next practice");
+    expect(endingToSay("latter-day-saints", { ...ended, end: { ...ended.end, next_topic: "nothing" } }, [])).not.toMatch(/practic/);
+    expect(endingToSay("latter-day-saints", { ...ended, end: { ...ended.end, next_member: "Layperson" } }, [])).not.toMatch(/practic/);
   });
 });
 

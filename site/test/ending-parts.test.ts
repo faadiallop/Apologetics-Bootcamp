@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { confirmedReply, isHers, judgeCheck, judgeEnd, nearestPlace, newEnding, pointPlace, readCheck } from "../src/ending-parts.mjs";
-import { LDS } from "./kept-endings";
+import { confirmedReply, isHers, judgeCheck, judgeEnd, markPoint, nearestPlace, newEnding, pointPlace, pointStart, readCheck } from "../src/ending-parts.mjs";
+import { ISLAM, LDS } from "./kept-endings";
 
 // The parts of a practice's ending, judged in code (src/ending-parts.mjs): the point copied from one line of his, the
 // line that worked copied from one of hers, each sent back once, and the ending never stopped by a second failure.
@@ -103,11 +103,11 @@ describe("end_practice", () => {
 });
 
 describe("the check's answer", () => {
-  it("reads yes or no from its first word, and her reply after a yes", () => {
-    expect(readCheck("Yes\nTheirs: forgiveness needs no sacrifice")).toEqual({ answer: true, theirs: "forgiveness needs no sacrifice" });
-    expect(readCheck("**Yes.**\n\n**Theirs:** “d e f”")).toEqual({ answer: true, theirs: "d e f" });
-    expect(readCheck("no\nTheirs: a b c")).toEqual({ answer: false, theirs: null });
-    expect(readCheck("Maybe")).toEqual({ answer: null, theirs: null });
+  it("reads yes or no from its first word, and after a yes his line where the point starts and her reply", () => {
+    expect(readCheck("Yes\nHis: no one bears another's burden\nTheirs: forgiveness needs no sacrifice")).toEqual({ answer: true, his: "no one bears another's burden", theirs: "forgiveness needs no sacrifice" });
+    expect(readCheck("**Yes.**\n\n**Theirs:** “d e f”")).toEqual({ answer: true, his: null, theirs: "d e f" });
+    expect(readCheck("no\nHis: x y z\nTheirs: a b c")).toEqual({ answer: false, his: null, theirs: null });
+    expect(readCheck("Maybe")).toEqual({ answer: null, his: null, theirs: null });
   });
 
   it("keeps her reply only when it is word for word in one of her lines from the point on", () => {
@@ -121,3 +121,30 @@ describe("the check's answer", () => {
     expect(confirmedReply({ answer: false, theirs: asked }, from)).toBeNull();
   });
 });
+
+// Run 51051093906, Islam: the point was copied from his restatement (line 10), in other words than his opening line
+// (line 0), and her reply came between the two (line 1).
+describe("where the point starts", () => {
+  const marked = markPoint(ISLAM, 10);
+  const first = "I say each person answers for his own actions, and no one bears another's burden. Allah forgives the one who repents.";
+  const reply = "Respectfully, I think you're wrong that forgiveness needs no sacrifice";
+
+  it("is the marked line of his, unless the check copies an earlier line of his where he made it", () => {
+    expect(marked[10]).toMatch(/^Member \(his point\): A man may choose/);
+    expect(pointStart({ answer: true, his: null, theirs: reply }, marked)).toBe(10);
+    expect(pointStart({ answer: true, his: first, theirs: reply }, marked)).toBe(0);
+  });
+
+  it("takes her reply after his earlier line, when the check copied that line word for word", () => {
+    expect(confirmedReply({ answer: true, his: first, theirs: reply }, marked)).toBe(reply);
+    // Without it, her reply before the marked line is not hers to the point.
+    expect(confirmedReply({ answer: true, his: null, theirs: reply }, marked)).toBeNull();
+  });
+
+  it("takes no earlier line that is not his word for word, nor fewer than six words, nor one after the marked line", () => {
+    expect(pointStart({ answer: true, his: "Allah forgives anyone who repents of his sins, always.", theirs: reply }, marked)).toBe(10);
+    expect(pointStart({ answer: true, his: "no one bears another's burden", theirs: reply }, marked)).toBe(10);
+    expect(pointStart({ answer: true, his: "It is unjust to punish the innocent.", theirs: reply }, markPoint(ISLAM, 0))).toBe(0);
+  });
+});
+

@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { LINES_SLOT, POINT_CHECK_MODEL, POINT_SLOT, conversationLines, pointCheckRequest } from "../src/point-check";
 import { checkPointAnswer } from "../local/point-check.mjs";
 import type { ChatMessage } from "../src/round";
-import { nearestPlace, pointPlace } from "../src/ending-parts.mjs";
+import { markPoint, nearestPlace, pointPlace } from "../src/ending-parts.mjs";
 
 // The point check tried on today's practice tries (the owner, Dec 21, 2026: "test it out first, and if it works,
 // then we could do the full testing"). It runs only in the site round workflow's point check job, which downloads
@@ -68,7 +68,7 @@ describe.skipIf(!RUNS || !(KEY || SIGNED_IN))("the point check on today's practi
         request.output_config = { effort: s.effort };
         if (!s.thinking) request.thinking = { type: "disabled" };
         const place = lines && placeOf(c.point, lines);
-        const got = lines && place ? await checkPointAnswer(request, place.quote, { key: KEY, lines: lines.slice(place.at), onError: (why) => errors.add(why) }) : null;
+        const got = lines && place ? await checkPointAnswer(request, place.quote, { key: KEY, lines: markPoint(lines, place.at), onError: (why) => errors.add(why) }) : null;
         const answer = got?.answer ?? null;
         if (s === SETTINGS[0]) replies.set(c, got?.reply ?? null);
         if (answer === c.answered && c.clear !== false) n++;

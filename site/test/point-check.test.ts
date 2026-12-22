@@ -4,6 +4,8 @@ import { CHECKED, coachRequest, coachWith, makeBridgeModels } from "../src/anthr
 import type { CoachResponse } from "../src/anthropic";
 import { LINES_SLOT, POINT_CHECK_MODEL, POINT_SLOT, conversationLines, makePointCheck, pointCheckRequest, readAnswer } from "../src/point-check";
 import { checkPoint, checkPointAnswer } from "../local/point-check.mjs";
+import { markPoint } from "../src/ending-parts.mjs";
+import { oneOf, said as words } from "./wordings";
 
 // Practice rounds of Dec 21, 2026 (run 50874875467): in four of six failed tries the coaching called a point unanswered
 // that the trainee had answered. The coach now hands over the member's strongest point with check_point; a small
@@ -50,12 +52,13 @@ describe("the point check is one small request", () => {
     expect(asked).not.toContain("cafe");
   });
 
-  // Run 51060881359: told to count from where he first made it, the check counted her question before the point as
-  // her reply. It now reads the conversation from his line that holds the point, and code finds that line.
-  it("is told the conversation starts at his line, and asks for her reply after a yes", () => {
+  // Run 51051093906: the point was copied from his restatement, and her reply came between; run 51060881359: told
+  // only to count from where he first made it, the check counted her question before the point as her reply.
+  it("is told which line of his holds the point, that it may start at an earlier line making the same claim, and asks for both lines after a yes", () => {
     const asked = req.messages[0].content;
-    expect(asked).toContain("The conversation starts at the member's line where he made the point.");
-    expect(asked).not.toContain('"His:"');
+    expect(asked).toContain('The line marked "Member (his point)" is where he made the point.');
+    expect(asked).toContain("If he made the same claim in an earlier line of his, in other words, the point starts there; a line that only leads up to it, or makes another claim, does not count.");
+    expect(asked).toContain('a line starting "His:"');
     // Run 51070823652: "good question about why God would let that happen" was taken for a reply.
     expect(asked).toContain('A line that only thanks him or acknowledges the point ("good question", "I hear you"), without saying anything to it, is not a reply');
     expect(asked).toContain("a brief or weak answer, or a question that presses the point, is.");
@@ -139,14 +142,14 @@ async function site(turns: Block[][], answer: Awaited<ReturnType<NonNullable<Par
 }
 
 describe("the website takes the ending's parts and says the ending itself", () => {
-  it("asks the check with his words from one line and the conversation from that line on, and says a no as left unanswered", async () => {
+  it("asks the check with his words from one line and the whole conversation, that line marked, and says a no as left unanswered", async () => {
     const { said, reply, sent, asked } = await site([[check("God does not let one soul bear another's burden.")], [end()]], false);
-    expect(asked).toEqual([["God does not let one soul bear another's burden.", conversationLines(history).slice(4)]]);
+    expect(asked).toEqual([["God does not let one soul bear another's burden.", markPoint(conversationLines(history), 4)]]);
     expect(resultsOf(sent[1])).toContain(JSON.stringify(CHECKED.taken).slice(1, -1));
     expect(sent).toHaveLength(2);
     expect(reply.roundEnded).toBe("practice");
     expect(said).toBe(reply.text);
-    expect(said).toMatch(/^<member>I must get back to work\.<\/member> Coach here\. His strongest point was when he said, "God does not let one soul bear another's burden\." You left that one unanswered\. /);
+    expect(said).toMatch(new RegExp(`^<member>I must get back to work\\.</member> Coach here\\. ${oneOf("point", '"God does not let one soul bear another\'s burden."')} ${oneOf("unanswered")} `));
     expect(reply.practiceEnd).toEqual({ worked: "Which Injil do you mean?", try_saying: "Which verse shows Paul changed it?", next_topic: "paul", next_member: "Academic" });
   });
 
@@ -155,12 +158,12 @@ describe("the website takes the ending's parts and says the ending itself", () =
   it("quotes her confirmed reply with a yes, and says a plain yes without one", async () => {
     let { said } = await site([[check("The Injil was corrupted by Paul.")], [end()]], { answer: true, reply: "Which Injil do you mean?" });
     // Here the line that worked is her reply itself, so it is said once.
-    expect(said).toContain('"The Injil was corrupted by Paul." You answered it well when you said, "Which Injil do you mean?" Here\'s a fuller answer.');
-    expect(said).not.toContain("worked well");
+    expect(said).toMatch(words(oneOf("point", '"The Injil was corrupted by Paul."'), oneOf("answeredWell", '"Which Injil do you mean?"'), oneOf("fuller")));
+    expect(said.match(/Which Injil do you mean\?/g)).toHaveLength(1);
     ({ said } = await site([[check("The Injil was corrupted by Paul.")], [end()]], { answer: true, reply: null }));
-    expect(said).toContain('"The Injil was corrupted by Paul." You answered it. Here\'s a fuller answer.');
+    expect(said).toMatch(words(oneOf("point", '"The Injil was corrupted by Paul."'), oneOf("answeredPlain"), oneOf("fuller")));
     ({ said } = await site([[check("The Injil was corrupted by Paul.")], [end()]], null));
-    expect(said).toContain('"The Injil was corrupted by Paul." Here\'s what Christians say to it.');
+    expect(said).toMatch(words(oneOf("point", '"The Injil was corrupted by Paul."'), oneOf("christian")));
   });
 
   // Release run 51044175882: the coach gave the check a line of the trainee's as the member's point.
@@ -233,7 +236,7 @@ describe("the bridge is sent what it needs to judge the ending within its run", 
     const reply = await makeBridgeModels("http://bridge.test", "s1", "islam", () => {}, "practice").coach(history);
     expect(sent).toHaveLength(1);
     expect(reply.roundEnded).toBe("practice");
-    expect(reply.text).toContain("You left that one unanswered.");
+    expect(reply.text).toMatch(new RegExp(oneOf("unanswered")));
   });
 });
 

@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { CHECKED, coachRequest } from "../src/anthropic";
-import { LDS_HISTORY } from "./kept-endings";
+import { ISLAM_HISTORY, LDS_HISTORY } from "./kept-endings";
 import { useFakeCoach } from "./fake-claude-code";
+import { oneOf, said } from "./wordings";
 
 // The ending of a practice, turn by turn, through the real local bridge, tool server and website code with Claude
 // Code stood in for (test/fake-claude-code.ts). The coach says nothing in its own voice in that turn: it hands over
@@ -30,31 +31,31 @@ describe("release run 51136006893, Latter-day Saints: a point joined from two of
       "Yes\nTheirs: When you say \"we're reading it wrong,\" what do you think Jesus meant by his promise?", "latter-day-saints");
     expect(answers(replies)).toEqual([CHECKED.notHis, CHECKED.taken, CHECKED.ended]);
     expect(reply.roundEnded).toBe("practice");
-    // The check reads the conversation from his line that the site took (line 9 of the kept conversation) on.
+    // The check reads the conversation with his line that the site took (line 9 of the kept conversation) marked.
     expect(checks).toHaveLength(1);
     expect(checks[0]).toContain("The member's point: wouldn't fail, then either he was wrong or we're reading it wrong.");
-    expect(checks[0]).toContain("Member: I think it's that I always just accepted both things together");
-    expect(checks[0]).not.toContain("What is it about that one that bugs you most?");
-    expect(reply.text).toBe(
-      "<member>Thanks. You too. Good night.</member> Coach here. His strongest point was when he said, \"wouldn't fail, then either he was wrong or we're reading it wrong.\" " +
-        "You answered it when you said, \"When you say 'we're reading it wrong,' what do you think Jesus meant by his promise?\" " +
-        "Here's a fuller answer. Jesus promised in Matthew sixteen that the gates of Hades would not prevail against his church, so it was never lost. " +
-        "One thing you said that worked well was \"What is it about that one that bugs you most?\" " +
-        "Next time, you could try saying, \"If Jesus kept his promise, what does that mean for a great falling away?\" " +
-        'For your next practice, try "Did the church need restoring?" with a Fading member.',
-    );
+    expect(checks[0]).toContain("Member (his point): I think it's that I always just accepted both things together");
+    expect(reply.text).toMatch(new RegExp("^" + said(
+      "<member>Thanks\\. You too\\. Good night\\.</member> Coach here\\.",
+      oneOf("point", "\"wouldn't fail, then either he was wrong or we're reading it wrong.\""),
+      oneOf("answered", "\"When you say 'we're reading it wrong,' what do you think Jesus meant by his promise?\""),
+      oneOf("fuller"), "Jesus promised in Matthew sixteen that the gates of Hades would not prevail against his church, so it was never lost\\.",
+      oneOf("worked", "\"What is it about that one that bugs you most?\""),
+      oneOf("trySaying", "\"If Jesus kept his promise, what does that mean for a great falling away?\""),
+      oneOf("next", "Did the church need restoring?", "a Fading member"),
+    ).source + "$"));
   }, 20000);
 
   it("quotes no reply of hers from before his line", async () => {
     const { reply } = await ending([[[check(JOINED)], [check(JOINED)], [ldsEnd()]]], LDS_HISTORY,
       "Yes\nTheirs: What is it about that one that bugs you most?", "latter-day-saints");
-    expect(reply.text).toContain("we're reading it wrong.\" You answered it. Here's a fuller answer.");
+    expect(reply.text).toMatch(said("we're reading it wrong\\.\"", oneOf("answeredPlain"), oneOf("fuller")));
   }, 20000);
 
   it("takes his words from one line at once, and says a no as the point left unanswered", async () => {
     const { reply, replies } = await ending([[[check("Joseph Smith's whole story kind of depends on it being gone")], [ldsEnd()]]], LDS_HISTORY, "No", "latter-day-saints");
     expect(answers(replies)).toEqual([CHECKED.taken, CHECKED.ended]);
-    expect(reply.text).toContain("\"Joseph Smith's whole story kind of depends on it being gone.\" You left that one unanswered. Here's what Christians say to it.");
+    expect(reply.text).toMatch(said(oneOf("point", "\"Joseph Smith's whole story kind of depends on it being gone.\""), oneOf("unanswered"), oneOf("christian")));
   }, 20000);
 });
 
@@ -79,7 +80,7 @@ describe("release run 51136006893, atheism: a line that worked, misquoted", () =
     expect(answers(replies)).toEqual([CHECKED.taken, CHECKED.notHers, CHECKED.ended]);
     expect(reply.roundEnded).toBe("practice");
     expect(reply.text).not.toContain(`"${misquoted}"`);
-    expect(reply.text).toContain('One thing you said that worked well was "What do you think would count as evidence against it?"');
+    expect(reply.text).toMatch(said(oneOf("worked", '"What do you think would count as evidence against it?"')));
     expect(reply.practiceEnd?.worked).toBe("What do you think would count as evidence against it?");
   }, 20000);
 
@@ -87,9 +88,9 @@ describe("release run 51136006893, atheism: a line that worked, misquoted", () =
     const worked = "What do you think would count as evidence against it?";
     const { reply, replies } = await ending([[[check("evolution explains everything about us, no God needed")], [atheismEnd(worked)]]], atheism, "Yes", "atheism");
     expect(answers(replies)).toEqual([CHECKED.taken, CHECKED.ended]);
-    expect(reply.text).toContain(`One thing you said that worked well was "${worked}"`);
+    expect(reply.text).toMatch(said(oneOf("worked", `"${worked}"`)));
     expect(reply.practiceEnd?.worked).toBe(worked);
-    expect(reply.text).toMatch(/For your next practice, try "The order of nature" with an Online atheist\.$/);
+    expect(reply.text).toMatch(new RegExp(`${oneOf("next", "The order of nature", "an Online atheist")}$`));
   }, 20000);
 });
 
@@ -124,3 +125,32 @@ describe("the coach in the turn that ends the practice", () => {
     expect(end.properties.coaching).toBeUndefined();
   });
 });
+
+// Run 51051093906, Islam, the first try: the coach gave his restatement as the point ("Allah can forgive without any
+// of this"), in other words than his opening line, and her reply came between the two. The check said no, counting
+// from the restatement.
+describe("run 51051093906, Islam: a point he made first in other words", () => {
+  const history = [...ISLAM_HISTORY, { role: "user" as const, content: "Thank you for your time, Bilal; peace be with you." }];
+  const restated = "And a prophet does not need to die for me. Allah can forgive without any of this.";
+  const islamEnd = {
+    tool: "end_practice",
+    input: { parting: "Peace be with you too, brother.", worked: "when you live not knowing where you'll stand, how does that feel to carry day to day?",
+      answer: "God forgives without calling sin nothing, because at the cross he pays the debt himself.", try_saying: "How does Allah stay just when he forgives?",
+      next_topic: "crucifixion", next_member: "Street apologist (dawah)" },
+  };
+  const reply = "Respectfully, I think you're wrong that forgiveness needs no sacrifice";
+
+  it("counts her reply from his first line of it, when the check copies that line", async () => {
+    const { reply: said, checks } = await ending([[[check(restated)], [islamEnd]]], history,
+      `Yes\nHis: I say each person answers for his own actions, and no one bears another's burden.\nTheirs: ${reply}`, "islam");
+    expect(checks[0]).toContain("Member (his point): A man may choose to give up his life");
+    expect(checks[0]).toContain("Member: You may talk about Jesus");
+    expect(said.text).toMatch(new RegExp(oneOf("answered", `"${reply}."`)));
+  }, 20000);
+
+  it("quotes no reply before his restatement when the check copies no line of his", async () => {
+    const { reply: said } = await ending([[[check(restated)], [islamEnd]]], history, `Yes\nTheirs: ${reply}`, "islam");
+    expect(said.text).toMatch(new RegExp(`${oneOf("answeredPlain")} ${oneOf("fuller")}`));
+  }, 20000);
+});
+

@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { askClaudeCode, checkPointAnswer } from "./point-check.mjs";
-import { judgeCheck, judgeEnd, newEnding } from "../src/ending-parts.mjs";
+import { judgeCheck, judgeEnd, markPoint, newEnding } from "../src/ending-parts.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.COACH_BRIDGE_PORT || 8788);
@@ -224,7 +224,7 @@ createServer(async (req, res) => {
       const taken = judgeCheck(found.state, String(args.point ?? ""), found.lines) === "taken";
       const { at, quote } = found.state;
       if (taken && quote) {
-        found.answer = checkPointAnswer(found.request, quote, { ask: (b) => askClaudeCode(b, CLAUDE), lines: found.lines.slice(at) });
+        found.answer = checkPointAnswer(found.request, quote, { ask: (b) => askClaudeCode(b, CLAUDE), lines: markPoint(found.lines, at) });
         found.answer.then(({ answer, reply }) => trace(run, "check", { answer: answer === true ? (reply ? "yes, with her reply" : "yes") : answer === false ? "no" : "none", ...(reply ? { reply } : {}) }));
       }
       text = taken ? found.checked.taken : found.checked.notHis;

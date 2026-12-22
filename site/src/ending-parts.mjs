@@ -12,7 +12,15 @@
 /** Where the site puts the point, and the conversation from the point's line on, into a check request built before
  *  either is known (src/point-check.ts; the local bridge fills them in). */
 export const POINT_SLOT = "{{the member's point}}";
-export const LINES_SLOT = "{{the conversation from the member's point}}";
+export const LINES_SLOT = "{{the conversation, with the member's point marked}}";
+
+/** How the line of his that holds the point is marked in the conversation the check reads. */
+export const MARKED = "Member (his point):";
+
+/** The conversation with the line of his at `at` marked as where he made the point. */
+export function markPoint(lines, at) {
+  return (lines ?? []).map((line, i) => (i === at ? String(line).replace(/^Member:/, MARKED) : line));
+}
 
 const RUN = 6;
 const FEWEST = 3;
@@ -34,7 +42,7 @@ export function runs(text) {
 /** The lines of one speaker, "Member" or "Trainee", with their places: lines as src/point-check.ts gives them. */
 function linesOf(lines, speaker) {
   return (lines ?? []).map((line, at) => {
-    const m = String(line).match(/^(Trainee|Member):\s*([\s\S]*)$/);
+    const m = String(line).match(/^(Trainee|Member)(?: \(his point\))?:\s*([\s\S]*)$/);
     return m && m[1] === speaker ? { at, text: m[2] } : null;
   }).filter(Boolean);
 }
@@ -93,23 +101,39 @@ export function nearestPlace(point, lines) {
   return { at, quote: sentences.reduce((a, b) => (shared(b) > shared(a) ? b : a), sentences[0] ?? text.trim()) };
 }
 
-/** { answer: true | false | null, theirs }: the point check's yes or no from its first word, and her reply it copied. */
+/** { answer: true | false | null, his, theirs }: the point check's yes or no from its first word, and after a yes
+ *  the line of his where it says the point starts and her reply, as it copied them. */
 export function readCheck(text) {
   const all = String(text ?? "").trim();
   const word = all.toLowerCase().match(/[a-z]+/)?.[0];
   const answer = word === "yes" ? true : word === "no" ? false : null;
-  const m = answer === true ? all.match(/^[\s*_]*Theirs[\s*_]*:[\s*_]*(.+)$/im) : null;
-  const theirs = m ? m[1].replace(/^[\s*_"'“”‘’]+|[\s*_"'“”‘’]+$/g, "").trim() : "";
-  return { answer, theirs: theirs || null };
+  const copied = (label) => {
+    const m = answer === true ? all.match(new RegExp(`^[\\s*_]*${label}[\\s*_]*:[\\s*_]*(.+)$`, "im")) : null;
+    return (m ? m[1].replace(/^[\s*_"'“”‘’]+|[\s*_"'“”‘’]+$/g, "").trim() : "") || null;
+  };
+  return { answer, his: copied("His"), theirs: copied("Theirs") };
 }
 
-/** Her reply as the check copied it, when it stands word for word in one of her lines; else null. lines: the
- *  conversation from the point's line on, so that her reply came after it. */
+/** Where her reply may start: after the marked line of his, or after an earlier line of his where the check says
+ *  he made the same claim, when it copied that line word for word, at least six words of it. Run 51051093906, Islam:
+ *  the point was copied from his later restatement, in other words than his first, and her reply came between. */
+export function pointStart(check, lines) {
+  const at = (lines ?? []).findIndex((l) => String(l).startsWith(MARKED));
+  const marked = at < 0 ? 0 : at;
+  const his = words(check?.his);
+  if (his.length < RUN) return marked;
+  const earlier = linesOf(lines, "Member").find((l) => l.at < marked && find(spans(l.text), his) >= 0);
+  return earlier ? earlier.at : marked;
+}
+
+/** Her reply as the check copied it, when it stands word for word in one of her lines after the point's start
+ *  (pointStart); else null. lines: the whole conversation, with the point's line marked (markPoint). */
 export function confirmedReply(check, lines) {
   if (check?.answer !== true || !check.theirs) return null;
   const hers = words(check.theirs);
   if (hers.length < FEWEST) return null;
-  return linesOf(lines, "Trainee").some((l) => find(spans(l.text), hers) >= 0) ? check.theirs : null;
+  const start = pointStart(check, lines);
+  return linesOf(lines, "Trainee").some((l) => l.at > start && find(spans(l.text), hers) >= 0) ? check.theirs : null;
 }
 
 const plain = (s) => String(s ?? "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();

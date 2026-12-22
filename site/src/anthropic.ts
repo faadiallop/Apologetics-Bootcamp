@@ -12,7 +12,7 @@ import type { ChatMessage } from "./round";
 import { toolMarkupFilter } from "./markup";
 import { LINES_SLOT, POINT_SLOT, conversationLines, pointAnswer, pointCheckRequest } from "./point-check";
 import type { PointAnswer, PointCheck } from "./point-check";
-import { judgeCheck, judgeEnd, newEnding } from "./ending-parts.mjs";
+import { judgeCheck, judgeEnd, markPoint, newEnding } from "./ending-parts.mjs";
 import { endingToSay, heldWords } from "./ending";
 import type { Ended } from "./ending";
 
@@ -349,7 +349,7 @@ export function coachWith(record: Record, tools: Set<string>, group: GroupId | u
           } else if (block.name === "check_point") {
             const taken = judgeCheck(ending, typeof input.point === "string" ? input.point : "", lines) === "taken";
             // The check runs while the coach goes on to end_practice; the ending waits on its answer.
-            if (taken && ending.quote && checkPoint) answer = checkPoint(ending.quote, lines.slice(ending.at ?? 0)).then(pointAnswer);
+            if (taken && ending.quote && checkPoint) answer = checkPoint(ending.quote, markPoint(lines, ending.at ?? 0)).then(pointAnswer);
             content = taken ? CHECKED.taken : CHECKED.notHis;
           } else if (block.name === "end_practice") {
             const verdict = judgeEnd(ending, block.input as object, lines);
