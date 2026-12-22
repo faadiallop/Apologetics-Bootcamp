@@ -325,15 +325,4 @@ describe("the local coach bridge (local/coach-bridge.mjs)", () => {
     expect(call.answered).toEqual(["Taken.", "Not hers.", "Ended."]);
     expect(lines.find((l) => l.done)!.done.ended.end.worked).toBe("Which Injil do you mean?");
   }, 20000);
-
-  it("runs the coach at the effort the site asks for, low unless one of low, medium or high is given", async () => {
-    const effortOf = async (more: Record<string, unknown>, session: string) => {
-      const { call } = await turn(session, [{ role: "user", content: "Hi." }], sayOnly(`claude-${session}`, "Hello."), more);
-      return call.args[call.args.indexOf("--effort") + 1];
-    };
-    expect(await effortOf({}, "site-effort-none")).toBe("low");
-    expect(await effortOf({ effort: "high" }, "site-effort-high")).toBe("high");
-    expect(await effortOf({ effort: "medium" }, "site-effort-medium")).toBe("medium");
-    expect(await effortOf({ effort: "max" }, "site-effort-max")).toBe("low");
-  }, 20000);
 });

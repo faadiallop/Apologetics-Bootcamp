@@ -233,9 +233,9 @@ export const TOOL_REPLIES = {
   start_practice: "Noted." + unheard("Set the scene and give the member's first line now, in full."),
 };
 
-/** The coach through the local bridge (local/coach-bridge.mjs), which runs it in Claude Code at effort, low unless
- *  given, and answers the ending's tools itself, within the run. */
-export function makeBridgeModels(url: string, sessionId: string, groupId: string, record: Record, mode: Mode = "training", effort?: "low" | "medium" | "high"): Models {
+/** The coach through the local bridge (local/coach-bridge.mjs), which runs it in Claude Code and answers the
+ *  ending's tools itself, within the run. */
+export function makeBridgeModels(url: string, sessionId: string, groupId: string, record: Record, mode: Mode = "training"): Models {
   const request = coachRequest(groupId, mode);
   const { system, model, tools } = request;
   return coachWith(record, offered(request), practiceGroup(groupId, mode), async (messages, onText) => {
@@ -245,7 +245,7 @@ export function makeBridgeModels(url: string, sessionId: string, groupId: string
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({
-        session: sessionId, model, system: system.map((s) => s.text), tools, ...(effort ? { effort } : {}),
+        session: sessionId, model, system: system.map((s) => s.text), tools,
         replies: TOOL_REPLIES, checked: CHECKED,
         // The bridge judges the ending's parts and runs the check itself, within the run: this request, with the point
         // and the conversation from its line put in their places, and the conversation's lines (src/ending-parts.mjs).

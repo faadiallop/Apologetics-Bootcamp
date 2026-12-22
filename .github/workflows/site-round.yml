@@ -78,11 +78,6 @@ on:
         description: "With replay: most it may cost, in US dollars (0: only show the conversations named, as kept, for nothing)"
         type: string
         default: "5"
-      replay_effort:
-        description: "With replay: the coach's effort for the replayed turn"
-        type: choice
-        options: [low, medium, high]
-        default: "low"
   workflow_call:
     inputs:
       ref:
@@ -437,7 +432,6 @@ jobs:
           REPLAY_ONLY: ${{ inputs.replay_only }}
           REPLAY_TIMES: ${{ inputs.replay_times }}
           REPLAY_CAP_USD: ${{ inputs.replay_cap }}
-          REPLAY_EFFORT: ${{ inputs.replay_effort }}
         run: |
           if [ -z "$CLAUDE_CODE_OAUTH_TOKEN" ]; then
             echo "Replay not run: the measure environment needs CLAUDE_CODE_OAUTH_TOKEN." | tee -a "$GITHUB_STEP_SUMMARY"

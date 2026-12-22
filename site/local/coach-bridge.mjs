@@ -38,8 +38,6 @@ export function findClaude() {
 
 const CLAUDE = findClaude();
 
-const EFFORTS = ["low", "medium", "high"];
-
 const claudeSessionBySiteSession = new Map();
 const spoken = new Map();
 // Each run's ending (src/ending-parts.mjs): the check's request the site built, with places for the point and the
@@ -107,8 +105,7 @@ function runCoach(body, write) {
       env: { COACH_TOOLS: JSON.stringify(body.tools), COACH_REPLIES: JSON.stringify(body.replies), COACH_BRIDGE: SELF, COACH_RUN: run },
     } } }));
 
-    const effort = EFFORTS.includes(body.effort) ? body.effort : "low";
-    const args = ["-p", "--model", body.model, "--effort", effort, "--system-prompt-file", systemFile,
+    const args = ["-p", "--model", body.model, "--effort", "low", "--system-prompt-file", systemFile,
       "--tools", "", "--mcp-config", mcpFile, "--strict-mcp-config",
       "--allowedTools", body.tools.map((t) => PREFIX + t.name).join(","),
       "--setting-sources", "", "--disable-slash-commands",
