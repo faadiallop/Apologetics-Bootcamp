@@ -5,33 +5,15 @@ const replies = JSON.parse(process.env.COACH_REPLIES || "{}");
 const bridge = process.env.COACH_BRIDGE;
 const run = process.env.COACH_RUN;
 
-// Coaching that end_practice carries, which the website says for him (src/anthropic.ts, coachingToSay).
-const carriesCoaching = (input) => typeof input?.coaching === "string" && /\p{L}/u.test(input.coaching.replace(/<member>[\s\S]*?(<\/member>|$)/g, ""));
-
 const send = (message) => process.stdout.write(JSON.stringify({ jsonrpc: "2.0", ...message }) + "\n");
 
-async function spokenState() {
+async function spoken() {
   try {
     const res = await fetch(`${bridge}/spoken?run=${encodeURIComponent(run)}`);
-    const body = await res.json();
-    return { spoken: body.spoken === true, ends: Array.isArray(body.ends) ? body.ends : [] };
+    return (await res.json()).spoken === true;
   } catch {
-    return { spoken: false, ends: [] };
+    return false;
   }
-}
-
-// Whether this end_practice came beside the check, before any coaching, as the bridge judged it in the order the
-// coach spoke. The tool can run before the bridge has read that far, so it waits a little for the bridge's verdict,
-// and with none counts the end as on time (Dec 21, 2026, run 50907920026: asking at once refused every end).
-let endsAnswered = 0;
-async function endCameEarly() {
-  for (let i = 0; i < 60; i++) {
-    const { ends } = await spokenState();
-    if (ends.length > endsAnswered) return ends[endsAnswered++] === true;
-    await new Promise((r) => setTimeout(r, 50));
-  }
-  endsAnswered++;
-  return false;
 }
 
 // What the tool answered goes into the bridge's record (coach-bridge.mjs, /trace) before the answer is sent, so the
@@ -53,21 +35,18 @@ createInterface({ input: process.stdin }).on("line", async (line) => {
     const name = m.params?.name;
     const card = m.params?.arguments?.card;
     let text = replies[name] ?? "Unknown tool.";
-    if (name === "check_point") {
+    // The ending's parts are judged by the bridge, by the website's own rule (src/ending-parts.mjs).
+    if (name === "check_point" || name === "end_practice") {
       try {
-        const res = await fetch(`${bridge}/check?run=${encodeURIComponent(run)}`, {
-          method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ point: m.params?.arguments?.point ?? "" }),
+        const res = await fetch(`${bridge}/${name === "check_point" ? "check" : "end"}?run=${encodeURIComponent(run)}`, {
+          method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(m.params?.arguments ?? {}),
         });
         text = (await res.json()).text ?? text;
       } catch {}
       return answer(m.id, name, text);
     }
-    const early = name === "end_practice" && (await endCameEarly());
-    const state = await spokenState();
-    // An end called beside the check, before the coaching, is refused (src/anthropic.ts, earlyEnds).
-    if (early) text = replies.end_practice_early ?? text;
-    else if (name === "save_card" && !(typeof card === "string" && card.trim())) text = "The card was empty, so nothing was saved.";
-    else if (state.spoken || (name === "end_practice" && carriesCoaching(m.params?.arguments))) text = name.startsWith("save_") ? "Saved." : "Noted.";
+    if (name === "save_card" && !(typeof card === "string" && card.trim())) text = "The card was empty, so nothing was saved.";
+    else if (await spoken()) text = name.startsWith("save_") ? "Saved." : "Noted.";
     return answer(m.id, name, text);
   }
   if (m.method === "ping") return send({ id: m.id, result: {} });

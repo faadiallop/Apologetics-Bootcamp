@@ -12,6 +12,6 @@ describe("the member's voice and his leaving", () => {
   });
 
   it("takes his leave as the scene allows, where he is and when", () => {
-    expect(step(6)).toContain("fits who he is and the scene you set, where he is and the time of day");
+    expect(step(7)).toContain("a goodbye that fits who he is and the scene you set, where he is and the time of day, raising nothing new");
   });
 });

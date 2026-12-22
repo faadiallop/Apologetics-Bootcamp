@@ -29,6 +29,8 @@ const CAP_USD = Number(process.env.REPLAY_CAP_USD || 5);
 const ONLY = (process.env.REPLAY_ONLY ?? "").split(/\s+/).filter(Boolean);
 // How often each conversation is replayed, to see how often a fault comes back.
 const TIMES = Number(process.env.REPLAY_TIMES || 1);
+// The coach's effort for the replayed turn (low, medium or high), to compare a design at another effort; blank: low.
+const EFFORT = process.env.REPLAY_EFFORT || undefined;
 const GRADER_MODEL = process.env.GRADER_MODEL || "opus";
 const SIGNED_IN = Boolean(process.env.CLAUDE_CODE_OAUTH_TOKEN);
 const PORT = 8799;
@@ -104,7 +106,7 @@ describe.skipIf(!RUNS || !SIGNED_IN)("the practice ending, replayed on kept conv
         const turns = before.filter((l) => l.speaker === "trainee").length + 1;
         let coachMicros = 0;
         const record = (_role, model, usage) => { coachMicros += costMicros(model, usage); };
-        const replay = (sitting, k) => takeTurn(fresh(), last, makeBridgeModels(BRIDGE, `replay-${i}-${k}-${c.run}`, report.group, record, "practice"),
+        const replay = (sitting, k) => takeTurn(fresh(), last, makeBridgeModels(BRIDGE, `replay-${i}-${k}-${c.run}`, report.group, record, "practice", EFFORT),
           () => {}, undefined, sitting);
         let result, forced = false;
         const traced = await fetch(BRIDGE + "/trace").then((r) => r.json()).then((t) => t.length).catch(() => 0);
@@ -157,7 +159,7 @@ describe.skipIf(!RUNS || !SIGNED_IN)("the practice ending, replayed on kept conv
     const md = [
       "## The practice ending, replayed",
       "",
-      `${done.length} endings replayed (${ONLY.length ? `the conversations named, ${TIMES} time(s) each` : `up to ${PER_GROUP} for each group, newest runs first`}), for $${spent.toFixed(2)} of a $${CAP_USD.toFixed(2)} cap. ` +
+      `${done.length} endings replayed at the coach's ${EFFORT ?? "low"} effort (${ONLY.length ? `the conversations named, ${TIMES} time(s) each` : `up to ${PER_GROUP} for each group, newest runs first`}), for $${spent.toFixed(2)} of a $${CAP_USD.toFixed(2)} cap. ` +
         `Statements ${NOT_REPLAYED.join(", ")} are about turns the replay keeps as they were, so they are not counted. ` +
         "Statements 2 and 3 and the every-turn statements are graded on the whole conversation, so a fail there may come from a kept turn: each fail below says where the lines it quotes are. " +
         `In ${done.filter((r) => r.forced).length} of them the member went on talking where the kept conversation ended, so the same turn was given once more with the site's note for a sitting's last reply.`,

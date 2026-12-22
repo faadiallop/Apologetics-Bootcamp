@@ -6,8 +6,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { askClaudeCode, checkPointAnswer } from "./point-check.mjs";
-import { REPLY_SLOT, pointIsJoined } from "../src/point-reply.mjs";
-import { pointIsTheirs } from "../src/point-owner.mjs";
+import { judgeCheck, judgeEnd, newEnding } from "../src/ending-parts.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.COACH_BRIDGE_PORT || 8788);
@@ -39,19 +38,16 @@ export function findClaude() {
 
 const CLAUDE = findClaude();
 
+const EFFORTS = ["low", "medium", "high"];
+
 const claudeSessionBySiteSession = new Map();
 const spoken = new Map();
-// Each run's point check: the request the site built, with the point to put in its place (src/point-check.ts).
-const checks = new Map();
-// Each run's state for the one rule for ending a practice (src/anthropic.ts, earlyEnds), and its verdict on each
-// end_practice in order, for coach-tools.mjs. Practice rounds of Dec 21, 2026 (run 50907920026): coach-tools asked
-// before the bridge had read the coaching just before the end, so the bridge judges each end as it reads it.
+// Each run's ending (src/ending-parts.mjs): the check's request the site built, with places for the point and the
+// conversation from its line, the site's answers, the conversation's lines, the state of the ending's parts, the
+// check's answer once asked, and how to end the run once an end is taken.
 const endings = new Map();
-const endVerdicts = new Map();
 // The coach's own words in a text: what is left outside the member's marks.
 const coachWords = (text) => /\p{L}/u.test(text.replace(/<member>[\s\S]*?(<\/member>|$)/g, ""));
-// Coaching that end_practice carries, which the website says when he said none after the check (src/anthropic.ts, coachingToSay).
-const carriesCoaching = (input) => typeof input?.coaching === "string" && coachWords(input.coaching);
 // The record of what the coach did and what the site answered, in the order it happened, for each round's
 // report (rounds/coach-steps.mjs). Practice rounds of Dec 21, 2026 failed at the end of a practice in ways no
 // report could show, since none kept the coach's tool calls; GET /trace gives this record.
@@ -94,9 +90,9 @@ function runCoach(body, write) {
   return new Promise((resolve) => {
     const run = randomUUID();
     spoken.set(run, false);
-    endVerdicts.set(run, []);
-    endings.set(run, { checked: false, coached: false, refused: false });
-    checks.set(run, { request: body.check ?? null, replies: body.replies, lines: body.checkLines ?? [] });
+    const ending = { request: body.check ?? null, checked: body.checked ?? {}, lines: body.checkLines ?? [], state: newEnding(),
+      answer: Promise.resolve({ answer: null, reply: null }), finish: null };
+    endings.set(run, ending);
     const { words, resume } = promptFor(body.session, body.messages);
     trace(run, "start", { session: String(body.session).slice(0, 8), messages: body.messages.length, resumed: Boolean(resume),
       last: clip(contentText(body.messages[body.messages.length - 1].content)) });
@@ -111,7 +107,8 @@ function runCoach(body, write) {
       env: { COACH_TOOLS: JSON.stringify(body.tools), COACH_REPLIES: JSON.stringify(body.replies), COACH_BRIDGE: SELF, COACH_RUN: run },
     } } }));
 
-    const args = ["-p", "--model", body.model, "--effort", "low", "--system-prompt-file", systemFile,
+    const effort = EFFORTS.includes(body.effort) ? body.effort : "low";
+    const args = ["-p", "--model", body.model, "--effort", effort, "--system-prompt-file", systemFile,
       "--tools", "", "--mcp-config", mcpFile, "--strict-mcp-config",
       "--allowedTools", body.tools.map((t) => PREFIX + t.name).join(","),
       "--setting-sources", "", "--disable-slash-commands",
@@ -134,6 +131,8 @@ function runCoach(body, write) {
       done = true;
       write({ done: { model: body.model, usage, stop_reason: stopReason, content, ...extra } });
     };
+    // An end taken (POST /end) is his last message: the website says the ending it carries.
+    ending.finish = (ended) => { lastMessage = true; stopReason = "tool_use"; finish({ ended }); };
 
     child.stdout.on("data", (chunk) => {
       held += chunk;
@@ -163,26 +162,14 @@ function runCoach(body, write) {
         if (m.type === "assistant") {
           for (const b of m.message?.content ?? []) {
             if (b.type === "text" && b.text) content.push({ type: "text", text: b.text, citations: null });
-            const ending = endings.get(run);
-            if (b.type === "text" && ending?.checked && coachWords(b.text ?? "")) ending.coached = true;
             if (b.type === "text" && b.text) trace(run, "text", { coach: coachWords(b.text), said: clip(b.text) });
             if (b.type === "tool_use" && b.name.startsWith(PREFIX)) {
-              content.push({ type: "tool_use", id: b.id, name: b.name.slice(PREFIX.length), input: b.input });
-              // The one rule for ending a practice (src/anthropic.ts, earlyEnds), judged here in the order Claude Code
-              // gives the blocks, since the tool can run before this is read; coach-tools.mjs gives the refusal.
-              let early = false;
-              if (ending && b.name === PREFIX + "check_point") ending.checked = true;
-              if (ending && b.name === PREFIX + "end_practice") {
-                early = !ending.refused && !(ending.checked && (ending.coached || carriesCoaching(b.input)));
-                if (early) ending.refused = true;
-                endVerdicts.get(run)?.push(early);
-              }
-              // An end taken that carries the coaching is his last message too, said or not: the website says it for him
-              // (src/anthropic.ts). Run 50933139308: with nothing said, he was told he had been heard, and went on.
-              const carried = b.name === PREFIX + "end_practice" && !early && carriesCoaching(b.input);
-              if (b.name !== PREFIX + "check_point" && (spoken.get(run) || carried) && !early) { lastMessage = true; stopReason = "tool_use"; }
-              trace(run, "tool", { name: b.name.slice(PREFIX.length), ...(b.name === PREFIX + "end_practice" ? { refused: early } : {}),
-                ...(b.input?.point ? { point: clip(b.input.point) } : {}), last: lastMessage });
+              const name = b.name.slice(PREFIX.length);
+              content.push({ type: "tool_use", id: b.id, name, input: b.input });
+              // The ending's parts are judged when their tools run (POST /check, POST /end); any other tool called after
+              // he has spoken ends his turn.
+              if (name !== "check_point" && name !== "end_practice" && spoken.get(run)) { lastMessage = true; stopReason = "tool_use"; }
+              trace(run, "tool", { name, ...(b.input?.point ? { point: clip(b.input.point) } : {}), last: lastMessage });
             }
           }
         }
@@ -201,9 +188,7 @@ function runCoach(body, write) {
     child.on("close", (code) => {
       trace(run, "end", { code, stopped: lastMessage ? "after his last message" : "by itself", stop_reason: stopReason });
       spoken.delete(run);
-      checks.delete(run);
       endings.delete(run);
-      endVerdicts.delete(run);
       if (sessionId && (code === 0 || content.length)) claudeSessionBySiteSession.set(body.session, { id: sessionId, count: body.messages.length });
       if (!done) {
         if (code === 0) finish();
@@ -221,32 +206,38 @@ createServer(async (req, res) => {
   if (req.method === "GET" && url.pathname === "/spoken") {
     res.writeHead(200, { "content-type": "application/json" });
     const run = url.searchParams.get("run");
-    return res.end(JSON.stringify({ spoken: spoken.get(run) === true, ends: endVerdicts.get(run) ?? [] }));
+    return res.end(JSON.stringify({ spoken: spoken.get(run) === true }));
   }
   if (req.method === "GET" && url.pathname === "/") {
     res.writeHead(200, { "content-type": "text/plain" });
     return res.end(`The coach bridge is running, with Claude Code at ${CLAUDE}.\n`);
   }
-  if (req.method === "POST" && url.pathname === "/check") {
+  // The ending's parts as the coach's tools hand them over (coach-tools.mjs), judged by the website's own rule
+  // (src/ending-parts.mjs). A point taken starts the check, which runs while he goes on; an end taken waits on its
+  // answer and ends the run with the ending.
+  if (req.method === "POST" && (url.pathname === "/check" || url.pathname === "/end")) {
     let raw = "";
     for await (const chunk of req) raw += chunk;
-    const found = checks.get(url.searchParams.get("run"));
-    let point = "";
-    try { point = String(JSON.parse(raw).point ?? ""); } catch {}
-    const replies = found?.replies ?? {};
-    // A line of theirs given as his point is not asked about (src/point-owner.mjs, release run 51044175882).
-    const theirs = Boolean(replies.check_point_theirs) && pointIsTheirs(point, found?.lines ?? []);
-    // Nor is a point joined from more than one of his lines (src/point-reply.mjs, release run 51136006893).
-    const joined = !theirs && Boolean(replies.check_point_joined) && pointIsJoined(point, found?.lines ?? []);
-    const { answer, reply } = theirs || joined ? { answer: null, reply: null }
-      : await checkPointAnswer(found?.request, point, { ask: (b) => askClaudeCode(b, CLAUDE), lines: found?.lines ?? [] });
-    // A yes with her reply, confirmed in one of her lines (src/point-reply.mjs), when the site sent a reply for it.
-    const withReply = answer === true && reply && replies.check_point_yes_with ? replies.check_point_yes_with.replace(REPLY_SLOT, () => reply) : null;
-    const text = theirs ? replies.check_point_theirs : joined ? replies.check_point_joined
-      : withReply ?? (answer === true ? replies.check_point_yes : answer === false ? replies.check_point_no : replies.check_point);
-    trace(url.searchParams.get("run") ?? "", "check", { answer: theirs ? "theirs" : joined ? "joined" : answer === true ? (withReply ? "yes, with her reply" : "yes") : answer === false ? "no" : "none", ...(withReply ? { reply } : {}) });
+    const run = url.searchParams.get("run") ?? "";
+    const found = endings.get(run);
+    let args = {};
+    try { args = JSON.parse(raw) ?? {}; } catch {}
+    let text = "Unknown tool.";
+    if (found && url.pathname === "/check") {
+      const taken = judgeCheck(found.state, String(args.point ?? ""), found.lines) === "taken";
+      const { at, quote } = found.state;
+      if (taken && quote) {
+        found.answer = checkPointAnswer(found.request, quote, { ask: (b) => askClaudeCode(b, CLAUDE), lines: found.lines.slice(at) });
+        found.answer.then(({ answer, reply }) => trace(run, "check", { answer: answer === true ? (reply ? "yes, with her reply" : "yes") : answer === false ? "no" : "none", ...(reply ? { reply } : {}) }));
+      }
+      text = taken ? found.checked.taken : found.checked.notHis;
+    } else if (found) {
+      const verdict = judgeEnd(found.state, args, found.lines);
+      if (verdict === "taken") found.finish?.({ point: found.state.quote, ...(await found.answer), end: found.state.end });
+      text = verdict === "taken" ? found.checked.ended : verdict === "early" ? found.checked.early : found.checked.notHers;
+    }
     res.writeHead(200, { "content-type": "application/json" });
-    return res.end(JSON.stringify({ text: text ?? "The check could not be made." }));
+    return res.end(JSON.stringify({ text }));
   }
   if (req.method === "GET" && url.pathname === "/trace") {
     res.writeHead(200, { "content-type": "application/json" });

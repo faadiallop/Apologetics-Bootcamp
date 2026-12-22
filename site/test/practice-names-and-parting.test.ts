@@ -11,10 +11,12 @@ describe("names, and the member's parting", () => {
     expect(step).toContain("If they have not told him their name, he calls them by none.");
   });
 
-  it("asks for the parting unless he has already said goodbye, answering a last question briefly", () => {
+  // The website now says the parting itself, unless he has spoken in this turn (src/ending.ts), so the coach is no
+  // longer asked to leave it empty.
+  it("asks for the parting, answering a last question briefly", () => {
     const end = coachRequest("islam", "practice").tools.find((t) => t.name === "end_practice")!;
     const parting = (end.input_schema as { properties: { parting: { description: string } } }).properties.parting.description;
-    expect(parting).toContain("Leave it empty only if he has already said goodbye in this turn");
+    expect(parting).not.toContain("Leave it empty");
     expect(parting).toContain("he answers it briefly as he leaves");
   });
 });

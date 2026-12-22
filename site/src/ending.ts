@@ -1,0 +1,101 @@
+import type { GroupId } from "./card";
+import { nextPractice } from "./practice";
+import type { EndInput } from "./ending-parts.mjs";
+
+// The ending of a practice, said by the website from the parts the coach hands over in end_practice, each checked in
+// code first (src/ending-parts.mjs). The coach says nothing in its own voice in that turn: when it spoke the ending
+// itself, it misquoted her, left out parts, named a wrong next practice and spoke of its own working (12 of the 21
+// failed practice tries before this). The sentences are written here, once, as one person speaking.
+
+/** What the website needs to say the ending: the point's place and the check's answer, and the end as judged. */
+export type Ended = { point: string; answer: boolean | null; reply: string | null; end: EndInput & { worked: string } };
+
+export type EndingParts = {
+  point: string;
+  answered: boolean | null;
+  reply: string | null;
+  answer: string;
+  worked: string;
+  trySaying: string;
+  next: { topic: string; member: string } | null;
+};
+
+const text = (v: unknown) => (typeof v === "string" ? v.replace(/<\/?member>/g, "").replace(/\s+/g, " ").trim() : "");
+
+/** Words said as a quote, with the mark that ends the sentence inside it. */
+function quoted(words: string): string {
+  const w = words.replace(/^["'“”‘’\s]+|["'“”‘’\s]+$/g, "").replace(/[,;:]+$/, "");
+  return /[.?!]$/.test(w) ? `"${w}"` : `"${w}."`;
+}
+
+const sentence = (words: string) => (/[.?!]["'”’]?$/.test(words) ? words : words + ".");
+
+/** The kind of member as said aloud: "Street apologist (dawah)" is said "street apologist". */
+const spokenKind = (member: string) => member.replace(/\s*\([^)]*\)/g, "").trim();
+
+/** The coaching, in the coach's voice, as plain spoken sentences in one line. */
+export function coaching(parts: EndingParts): string {
+  const out = ["Coach here."];
+  if (parts.point) {
+    out.push(`His strongest point was when he said, ${quoted(parts.point)}`);
+    if (parts.answered === true) out.push(parts.reply ? `You answered it when you said, ${quoted(parts.reply)}` : "You answered it.");
+    if (parts.answered === false) out.push("You left that one unanswered.");
+  }
+  if (parts.answer) out.push(parts.answered === true ? "Here's a fuller answer." : "Here's what Christians say to it.", sentence(parts.answer));
+  if (parts.worked) out.push(`One thing you said that worked well was ${quoted(parts.worked)}`);
+  if (parts.trySaying) out.push(`Next time, you could try saying, ${quoted(parts.trySaying)}`);
+  if (parts.next) {
+    const kind = spokenKind(parts.next.member);
+    out.push(`For your next practice, try "${parts.next.topic}" with ${/^[aeiou]/i.test(kind) ? "an" : "a"} ${kind}.`);
+  }
+  return out.join(" ");
+}
+
+/** The whole ending as the website says it: the member's parting in his marks, unless he has already spoken in this
+ *  turn, then the coaching. */
+export function endingToSay(group: GroupId, ended: Ended, said: string[]): string {
+  const parting = text(ended.end.parting);
+  const next = nextPractice(group, String(ended.end.next_topic ?? ""), String(ended.end.next_member ?? ""));
+  const words = coaching({
+    point: ended.point,
+    answered: ended.answer,
+    reply: ended.reply,
+    answer: text(ended.end.answer),
+    worked: text(ended.end.worked),
+    trySaying: text(ended.end.try_saying),
+    next: next && { topic: next.topic_name, member: next.member },
+  });
+  return (/\p{L}/u.test(parting) && !said.some((t) => t.includes("<member>")) ? `<member>${parting}</member> ` : "") + words;
+}
+
+/** The coach's words in a practice turn, passed on as they stream while they are the member's (inside his marks),
+ *  and held from the coach's first words outside them, with the space before them, until the call ends, since only
+ *  then is it known whether the call ends the practice: end(true) says what was held, end(false) drops it. */
+export function heldWords(emit: (text: string) => void) {
+  const OPEN = "<member>", CLOSE = "</member>";
+  let inside = false, live = true, pending = "", tail = "", held = "";
+  return {
+    push(delta: string) {
+      if (!live) { held += delta; return; }
+      let out = "";
+      for (let i = 0; i < delta.length && live; i++) {
+        const ch = delta[i];
+        if (inside) {
+          out += ch;
+          tail = (tail + ch).slice(-CLOSE.length);
+          if (tail === CLOSE) inside = false;
+          continue;
+        }
+        pending += ch;
+        const tag = pending.trimStart();
+        if (tag === OPEN) { out += pending; pending = ""; inside = true; tail = ""; }
+        else if (tag && !OPEN.startsWith(tag)) { live = false; held = pending + delta.slice(i + 1); pending = ""; }
+      }
+      if (out) emit(out);
+    },
+    end(say: boolean) {
+      if (say) emit(pending + held);
+      pending = held = "";
+    },
+  };
+}

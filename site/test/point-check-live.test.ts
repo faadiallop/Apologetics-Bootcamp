@@ -1,10 +1,10 @@
 import { appendFileSync, existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { POINT_CHECK_MODEL, POINT_SLOT, conversationLines, pointCheckRequest } from "../src/point-check";
+import { LINES_SLOT, POINT_CHECK_MODEL, POINT_SLOT, conversationLines, pointCheckRequest } from "../src/point-check";
 import { checkPointAnswer } from "../local/point-check.mjs";
 import type { ChatMessage } from "../src/round";
-import { runs } from "../src/point-owner.mjs";
+import { nearestPlace, pointPlace } from "../src/ending-parts.mjs";
 
 // The point check tried on today's practice tries (the owner, Dec 21, 2026: "test it out first, and if it works,
 // then we could do the full testing"). It runs only in the site round workflow's point check job, which downloads
@@ -34,6 +34,10 @@ function history(file: string): ChatMessage[] {
 
 const said = (answer: boolean | null) => (answer === null ? "none" : answer ? "yes" : "no");
 
+// The point's place as the website takes it (src/ending-parts.mjs): the cases' points are the coaching's own words,
+// so most are in no one line of his, and the site, as on a second try, takes the line of his nearest each.
+const placeOf = (point: string, lines: string[]) => pointPlace(point, lines) ?? nearestPlace(point, lines) ?? { at: 0, quote: point };
+
 // The owner, Dec 21, 2026: "we want to test with thinking and without thinking on the different efforts", on low,
 // medium and high for now ("if they are inadequate we'll use others"). The shipped setting comes first.
 type Setting = { name: string; effort: string; thinking: boolean };
@@ -53,17 +57,18 @@ describe.skipIf(!RUNS || !(KEY || SIGNED_IN))("the point check on today's practi
       return [c, existsSync(file) ? conversationLines(history(file)) : null] as const;
     }));
     const answers = new Map<Case, (boolean | null)[]>();
-    // Her reply as the shipped setting gave it with a yes, when src/point-reply.mjs confirmed it in her lines.
+    // Her reply as the shipped setting gave it with a yes, when src/ending-parts.mjs confirmed it in her lines.
     const replies = new Map<Case, string | null>();
     const right: number[] = [];
     for (const s of SETTINGS) {
       let n = 0;
       for (const c of cases) {
         const lines = found.get(c);
-        const request = pointCheckRequest(POINT_SLOT, lines ?? []) as Record<string, unknown>;
+        const request = pointCheckRequest(POINT_SLOT, [LINES_SLOT]) as Record<string, unknown>;
         request.output_config = { effort: s.effort };
         if (!s.thinking) request.thinking = { type: "disabled" };
-        const got = lines ? await checkPointAnswer(request, c.point, { key: KEY, lines, onError: (why) => errors.add(why) }) : null;
+        const place = lines && placeOf(c.point, lines);
+        const got = lines && place ? await checkPointAnswer(request, place.quote, { key: KEY, lines: lines.slice(place.at), onError: (why) => errors.add(why) }) : null;
         const answer = got?.answer ?? null;
         if (s === SETTINGS[0]) replies.set(c, got?.reply ?? null);
         if (answer === c.answered && c.clear !== false) n++;
@@ -78,9 +83,7 @@ describe.skipIf(!RUNS || !(KEY || SIGNED_IN))("the point check on today's practi
     // reading the lines again, so each one no person has confirmed is shown with her lines from his point on.
     const herLinesAfter = (c: Case) => {
       const lines = found.get(c) ?? [];
-      const point = runs(c.point);
-      const from = lines.findIndex((l) => l.startsWith("Member:") && [...runs(l)].some((r) => point.has(r)));
-      return lines.slice(from < 0 ? 0 : from).filter((l) => l.startsWith("Trainee:"));
+      return lines.slice(placeOf(c.point, lines).at).filter((l) => l.startsWith("Trainee:"));
     };
     const unconfirmed = cases.filter((c) => !c.confirmed_by && found.get(c));
     const table = [

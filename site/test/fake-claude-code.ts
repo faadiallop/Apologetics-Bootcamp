@@ -5,6 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, beforeAll } from "vitest";
 import { makeBridgeModels } from "../src/anthropic";
+import type { GroupId } from "../src/card";
 
 // A stand-in for Claude Code under the real local bridge (local/coach-bridge.mjs), its real tool server
 // (local/coach-tools.mjs) and the website's own code (makeBridgeModels), for tests that replay the coach's steps.
@@ -22,6 +23,7 @@ export function useFakeCoach() {
   const runs = join(root, "runs.jsonl");
   const counter = join(root, "counter.txt");
   const checkAnswer = join(root, "check.txt");
+  const checksAsked = join(root, "checks-asked.txt");
 
   writeFileSync(
     fakeScript,
@@ -31,7 +33,7 @@ export function useFakeCoach() {
   let stdin = "";
   for await (const chunk of process.stdin) stdin += chunk;
   // The point check asks Claude Code with no tool server: answer it.
-  if (!args.includes("--mcp-config")) { let a = "Yes"; try { a = readFileSync(${JSON.stringify(checkAnswer)}, "utf8") || a; } catch {} process.stdout.write(a + "\\n"); process.exit(0); }
+  if (!args.includes("--mcp-config")) { appendFileSync(${JSON.stringify(checksAsked)}, stdin + "\\n\\f\\n"); let a = "Yes"; try { a = readFileSync(${JSON.stringify(checkAnswer)}, "utf8") || a; } catch {} process.stdout.write(a + "\\n"); process.exit(0); }
   const server = JSON.parse(readFileSync(args[args.indexOf("--mcp-config") + 1], "utf8")).mcpServers.coach;
   const tools = spawn(server.command, server.args, { env: { ...process.env, ...server.env }, stdio: ["pipe", "pipe", "inherit"] });
   let held = "", waiting = new Map(), next = 1;
@@ -107,8 +109,11 @@ export function useFakeCoach() {
 
 
   // Each item of plays is what the stand-in does on one run: its messages, each a list of words and tool calls.
-  async function ending(plays: Block[][][], history: { role: "user" | "assistant"; content: string }[], check = "Yes") {
+  // check: what the point check answers. Gives back what the site said, how often it asked the bridge, what each tool
+  // answered on the last run, the bridge's record, and each point check's question.
+  async function ending(plays: Block[][][], history: { role: "user" | "assistant"; content: string }[], check = "Yes", group: GroupId = "islam") {
     writeFileSync(checkAnswer, check);
+    writeFileSync(checksAsked, "");
     writeFileSync(script, JSON.stringify(plays));
     writeFileSync(runs, "");
     writeFileSync(counter, "0");
@@ -119,12 +124,14 @@ export function useFakeCoach() {
       return realFetch(url, init);
     }) as typeof fetch;
     try {
-      const reply = await makeBridgeModels(state.base, "site-" + Math.random(), "islam", () => {}, "practice").coach(history);
+      const said: string[] = [];
+      const reply = await makeBridgeModels(state.base, "site-" + Math.random(), group, () => {}, "practice").coach(history, (t) => said.push(t));
       // The website goes on once the bridge has the end; the stand-in's last tool reply comes just after.
       await new Promise((r) => setTimeout(r, 700));
       const replies = readFileSync(runs, "utf8").trim().split("\n").filter(Boolean).map((l) => JSON.parse(l).replies as [string, string][]).at(-1) ?? [];
       const trace = await (await realFetch(state.base + "/trace")).json();
-      return { reply, requests: asked.length, replies, trace };
+      const checks = readFileSync(checksAsked, "utf8").split("\n\f\n").filter(Boolean);
+      return { reply, said: said.join(""), requests: asked.length, replies, trace, checks };
     } finally {
       globalThis.fetch = realFetch;
     }

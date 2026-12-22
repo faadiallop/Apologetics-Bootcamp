@@ -1,14 +1,15 @@
 import { spawn } from "node:child_process";
-import { confirmedReply, readCheck } from "../src/point-reply.mjs";
+import { LINES_SLOT, POINT_SLOT, confirmedReply, readCheck } from "../src/ending-parts.mjs";
 
 // The point check of a practice round run through the local bridge (src/point-check.ts builds the request;
-// the bridge puts the point in and sends it, since the coach's tools run inside Claude Code there).
+// the bridge puts the point and the conversation from its line in and sends it, since the coach's tools run inside
+// Claude Code there).
 //
 // The tests run on the owner's own Claude usage, not on an API key (the owner, Dec 21, 2026: "we should be
 // testing with my personal usage"). So, unless POINT_CHECK_API_KEY names a key, the check is asked of Claude
 // Code, signed in as the owner, with the same model, effort, system prompt and question, and no tools.
 
-export const POINT_SLOT = "{{the member's point}}";
+export { POINT_SLOT };
 export const CHECK_KEY = process.env.POINT_CHECK_API_KEY || "";
 
 /** Asks Claude Code the request's one question and gives back what it said. */
@@ -28,13 +29,14 @@ export function askClaudeCode(body, claude = process.env.CLAUDE_BIN || "claude")
   });
 }
 
-/** The check's answer, { answer, reply }: yes, no or null, and her reply when src/point-reply.mjs confirms it in
- *  the conversation's lines (options.lines, as the site sent them). */
+/** The check's answer, { answer, reply }: yes, no or null, and her reply when src/ending-parts.mjs confirms it in
+ *  the conversation's lines (options.lines: from the point's line on, as src/point-check.ts gives them). */
 export async function checkPointAnswer(request, point, { key = CHECK_KEY, call = fetch, ask = askClaudeCode, lines = [], onError = (why) => console.error(`The point check failed (${why}).`) } = {}) {
   const none = { answer: null, reply: null };
   if (!request || !point) return none;
   const body = JSON.parse(JSON.stringify(request));
-  for (const m of body.messages) if (typeof m.content === "string") m.content = m.content.replace(POINT_SLOT, () => point);
+  for (const m of body.messages)
+    if (typeof m.content === "string") m.content = m.content.replace(POINT_SLOT, () => point).replace(LINES_SLOT, () => lines.join("\n"));
   try {
     let text;
     if (!key) text = await ask(body);
@@ -49,7 +51,7 @@ export async function checkPointAnswer(request, point, { key = CHECK_KEY, call =
       text = (data.content ?? []).filter((b) => b.type === "text").map((b) => b.text).join("\n");
     }
     const read = readCheck(text);
-    return { answer: read.answer, reply: confirmedReply(read, point, lines) };
+    return { answer: read.answer, reply: confirmedReply(read, lines) };
   } catch (error) {
     onError(String(error?.message ?? error).slice(0, 300));
     return none;

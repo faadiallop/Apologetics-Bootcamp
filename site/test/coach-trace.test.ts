@@ -10,19 +10,18 @@ const { ending } = useFakeCoach();
 
 const history = [
   { role: "user" as const, content: "Hi, I'm Grace." },
-  { role: "assistant" as const, content: "You meet at a cafe. Here's Omar. <member>Paul changed the message.</member>" },
+  { role: "assistant" as const, content: "You meet at a cafe. Here's Omar. <member>Paul changed the message that Jesus brought.</member>" },
   { role: "user" as const, content: "Which message do you mean? Thanks for talking, goodbye." },
 ];
 const parting = { say: "<member>I must go, my friend.</member>" };
-const coaching = { say: " Coach here. You asked which message he meant; that was good." };
-const check = { tool: "check_point", input: { point: "Paul changed the message." } };
-const end = { tool: "end_practice", input: { worked: "x", try_saying: "x", next_topic: "paul", next_member: "Academic" } };
+const check = { tool: "check_point", input: { point: "Paul changed the message that Jesus brought." } };
+const end = { tool: "end_practice", input: { parting: "", worked: "Which message do you mean?", answer: "x", try_saying: "x", next_topic: "paul", next_member: "Academic" } };
 
 type Step = { run: string; kind: string; [k: string]: unknown };
 
 describe("the record of the coach's steps", () => {
-  it("keeps what was sent, said, called and answered, in order, with each end's verdict", async () => {
-    const { trace } = await ending([[[parting, end], [check], [coaching, end]]], history);
+  it("keeps what was sent, said, called and answered, in order, with each end's verdict in its answer", async () => {
+    const { trace } = await ending([[[parting, end], [check], [end]]], history);
     const steps = trace as Step[];
     const run = steps.at(-1)!.run;
     const mine = steps.filter((s) => s.run === run);
@@ -31,7 +30,7 @@ describe("the record of the coach's steps", () => {
       : s.kind === "text" ? `text ${s.coach ? "coach" : "member"}` : s.kind === "reply" ? `reply ${s.name}` : s.kind);
     // A tool's answer is noted when the tool server sends it, so it may come after the next message's words.
     expect(seen.filter((s) => !s.startsWith("reply") && s !== "check")).toEqual(
-      ["start", "text member", "tool end_practice refused", "tool check_point", "text coach", "tool end_practice taken", "end"]);
+      ["start", "text member", "tool end_practice", "tool check_point", "tool end_practice", "end"]);
     expect(seen).toContain("check");
     expect(seen.filter((s) => s.startsWith("reply"))).toEqual(["reply end_practice", "reply check_point", "reply end_practice"]);
     const refusal = mine.find((s) => s.kind === "reply" && s.name === "end_practice")!;
@@ -40,11 +39,12 @@ describe("the record of the coach's steps", () => {
   }, 20000);
 
   it("sets out as the report shows it", async () => {
-    const { trace } = await ending([[[check], [parting, coaching, end]]], history, "No");
+    const { trace } = await ending([[[check], [parting, end]]], history, "No");
     const lines: string[] = coachStepsReport(trace);
     const text = lines.join("\n");
     expect(text).toContain("the site asked him, with 3 messages");
     expect(text).toContain("the point check answered no");
-    expect(text).toContain("he called end_practice, and the site took it; the site ends his turn after this message");
+    expect(text).toContain("he called end_practice");
+    expect(text).toContain('the tool end_practice answered: "Noted. The website says the ending now."');
   }, 20000);
 });

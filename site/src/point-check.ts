@@ -1,7 +1,9 @@
 import Anthropic from "@anthropic-ai/sdk";
 import type { Usage } from "./pricing";
 import type { ChatMessage } from "./round";
-import { confirmedReply, readCheck } from "./point-reply.mjs";
+import { confirmedReply, readCheck } from "./ending-parts.mjs";
+
+export { LINES_SLOT, POINT_SLOT } from "./ending-parts.mjs";
 
 // Whether the trainee replied to one point of the member's, asked of a small model at the end of a practice
 // conversation (the owner, Dec 21, 2026). The coach chose the point and judged it itself before, and in 7 of 14
@@ -12,9 +14,6 @@ import { confirmedReply, readCheck } from "./point-reply.mjs";
 // alone at every effort; 10 of 13 with his too, the three it missed being ones whose labels are in doubt).
 
 export const POINT_CHECK_MODEL = "claude-haiku-5-5";
-
-/** Where the local bridge puts the point into a request built before the point is known. */
-export const POINT_SLOT = "{{the member's point}}";
 
 const SYSTEM = "You read a practice conversation between a trainee and a member of another faith, and say whether the trainee replied to one point of the member's. Answer yes or no on the first line, then as the question asks.";
 
@@ -42,11 +41,12 @@ export function conversationLines(history: ChatMessage[]): string[] {
 // Low effort with thinking: the cheapest setting that got the most right (run 50897769001). Thinking counts toward
 // max_tokens, so it has room for that and the short answer.
 //
-// Run 51051093906, Islam: the coach gave the point in the words the member said it again later, and the check, told to
-// count from when he made it, did not count the trainee's reply between the two. So it counts from the first time he
-// made the same claim. With a yes it copies his first line and her reply, for src/point-reply.mjs to confirm.
 // Run 51070823652, Jewish people: it took "good question about why God would let that happen", which only
 // acknowledged his point, for a reply. A thanks or an acknowledgement alone is not one.
+//
+// The conversation it reads starts at the member's line that holds the point (src/ending-parts.mjs), so code, not
+// the check, says where he made it: run 51060881359, told to count from where he first made it, it counted her
+// question before the point as her reply. With a yes it copies her reply, for code to confirm in one of her lines.
 export function pointCheckRequest(point: string, lines: string[]) {
   return {
     model: POINT_CHECK_MODEL,
@@ -56,14 +56,12 @@ export function pointCheckRequest(point: string, lines: string[]) {
     messages: [{
       role: "user" as const,
       content: `The member's point: ${point}\n\nThe conversation:\n${lines.join("\n")}\n\n` +
-        "Did any of the trainee's lines reply to it, even briefly or weakly, after the member first made it? He may have made it " +
-        "more than once, in other words: count from the first line where he made this same claim, not a different claim " +
-        "that is only like it. A line that came before he made it does not count. A line that only thanks him or " +
-        "acknowledges the point (\"good question\", \"I hear you\"), without saying anything to it, is not a reply; a brief " +
-        "or weak answer, or a question that presses the point, is.\n\n" +
-        "Answer yes or no on the first line. After a yes, add two lines: one starting \"His:\" that copies, word for word, " +
-        "a few words of the member's line where he first made the point, and one starting \"Theirs:\" that copies, word for " +
-        "word, the words of the trainee's line that replied to it.",
+        "The conversation starts at the member's line where he made the point. Did any of the trainee's lines reply to " +
+        "it, even briefly or weakly? A line that only thanks him or acknowledges the point (\"good question\", \"I hear " +
+        "you\"), without saying anything to it, is not a reply; a brief or weak answer, or a question that presses the " +
+        "point, is.\n\n" +
+        "Answer yes or no on the first line. After a yes, add a line starting \"Theirs:\" that copies, word for word, " +
+        "the words of the trainee's line that replied to it.",
     }],
   };
 }
@@ -73,20 +71,20 @@ export function readAnswer(content: { type: string; text?: string }[]): boolean 
   return readCheck(content.filter((b) => b.type === "text").map((b) => b.text ?? "").join("\n")).answer;
 }
 
-/** The check's answer, and her reply when it is confirmed in one of her lines (src/point-reply.mjs). */
+/** The check's answer, and her reply when it is confirmed in one of her lines (src/ending-parts.mjs). */
 export type PointAnswer = { answer: boolean | null; reply: string | null };
 
-/** A bare yes or no is an answer with no reply. */
+/** A bare yes or no is an answer with no reply. lines: the conversation from the point's line on. */
 export type PointCheck = (point: string, lines: string[]) => Promise<PointAnswer | boolean | null>;
 
 export function pointAnswer(got: PointAnswer | boolean | null | undefined): PointAnswer {
   return got !== null && typeof got === "object" ? got : { answer: got ?? null, reply: null };
 }
 
-/** The check's text: its yes or no, and her reply when code finds it where it should be. */
-export function answerFrom(text: string, point: string, lines: string[]): PointAnswer {
+/** The check's text: its yes or no, and her reply when code finds it in one of her lines from the point on. */
+export function answerFrom(text: string, lines: string[]): PointAnswer {
   const read = readCheck(text);
-  return { answer: read.answer, reply: confirmedReply(read, point, lines) };
+  return { answer: read.answer, reply: confirmedReply(read, lines) };
 }
 
 /** Why a check failed, in a line: the API's status and message, never the key. */
@@ -108,7 +106,7 @@ export function makePointCheck(
     try {
       const res = await client.messages.create(pointCheckRequest(point, lines) as Anthropic.MessageCreateParamsNonStreaming);
       record("coach", res.model, res.usage);
-      return answerFrom(res.content.filter((b) => b.type === "text").map((b) => b.text).join("\n"), point, lines);
+      return answerFrom(res.content.filter((b) => b.type === "text").map((b) => b.text).join("\n"), lines);
     } catch (error) {
       onError(failure(error));
       return null;
