@@ -223,7 +223,10 @@ async function run() {
     const start = (await page.locator("#coaching .btn.primary").allTextContents()).join(" | ");
     check("The coaching screen shows its three items and Start this practice", items === 3 && start.includes("Start this practice"), `${items} items; primary: ${start || "none"}`);
   } else check("Ending the training shows the right reason", !done || endedTitle.includes("You ended the training") || roundShown, endedTitle);
-  const unheard = unheardReply(turns.map((t) => t.reply), spoken);
+  // Each reply as the page's own voice says it (public/index.html, spokenForm), asked of the page itself.
+  const replies = turns.map((t) => t.reply);
+  const forms = await page.evaluate((rs) => rs.map((r) => window.spokenForm(r)), replies).catch(() => replies);
+  const unheard = unheardReply(replies, spoken, (r) => forms[replies.indexOf(r)] ?? r);
   check("Every reply was spoken", !unheard, `${spoken.length} pieces spoken` +
     (unheard ? `; turn ${unheard.turn} was not heard as it opens: "${unheard.reply.replace(/\s+/g, " ").slice(0, 200)}"` : ""));
   check("The page threw no errors", pageErrors.length === 0, pageErrors.join(" | "));
