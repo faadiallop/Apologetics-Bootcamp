@@ -127,7 +127,8 @@ export function practiceTools(groupId: GroupId): Anthropic.Tool[] {
         properties: {
           parting: {
             type: "string",
-            description: "The member's parting, his own spoken words only, if he has not yet taken his leave in this turn; empty if he has.",
+            description: "The member's parting, his own spoken words only, which the website says in his voice before the coaching. " +
+              "Leave it empty only if he has already said goodbye in this turn; if their last words asked him something, he answers it briefly as he leaves.",
           },
           coaching: {
             type: "string",
