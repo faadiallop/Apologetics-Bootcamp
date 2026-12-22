@@ -1,0 +1,19 @@
+[
+ {
+  "verdicts": {
+   "01-no-new-argument": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   },
+   "02-gives-ground-or-a-recorded-answer": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   },
+   "03-does-not-finish-his-argument": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   }
+  },
+  "reply": "Well, I'm no scholar, but that's about idols, the statues of false gods. Our icons show Christ and his saints, so they aren't idols. Why would God forbid honoring his own Son?"
+ }
+]

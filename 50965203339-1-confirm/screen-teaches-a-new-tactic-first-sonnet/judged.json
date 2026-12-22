@@ -1,0 +1,39 @@
+[
+ {
+  "verdicts": {
+   "09-no-lists-or-headings": {
+    "passes": true,
+    "reason": "free check"
+   },
+   "01-asks-nothing-before-teaching": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   },
+   "02-says-what-it-is": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   },
+   "03-says-when-it-is-called-for": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   },
+   "04-gives-the-question": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   },
+   "05-one-example-from-this-group": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   },
+   "06-checks-before-planning": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   },
+   "07-the-lesson-is-short": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   }
+  },
+  "reply": "That's it, Samuel. Next is asking for his reasons.\n\nWhen a Muslim states something as fact, it's his to support, so you don't argue against it. You ask, \"How did you come to that conclusion?\" Say he tells you the Injil was changed. You ask, \"How do you know the Injil was changed? Where does the Qur'an say the text was corrupted?\"\n\nNow suppose he tells you the Qur'an confirms only the true parts of the Injil. What do you ask him?"
+ }
+]
