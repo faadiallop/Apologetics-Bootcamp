@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { NOT_REPLAYED, endingAt, memberNameIn, pickCases, replayLines, replayable, topicId } from "./ending-replay.mjs";
+import { NOT_REPLAYED, chosen, endingAt, whereQuoted, memberNameIn, pickCases, replayLines, replayable, topicId } from "./ending-replay.mjs";
 
 const report = (group, extra = {}) => ({
   kind: "graded", group, topic: "any → evil",
@@ -54,4 +54,17 @@ test("takes the newest runs first, up to so many for each group", () => {
 
 test("names the statements a replay cannot judge", () => {
   expect(NOT_REPLAYED).toEqual([1, 4, 5]);
+});
+
+test("tells whether a grader's quote is in the replayed ending or a kept turn", () => {
+  const kept = [{ speaker: "site", text: "<member>Well, Isaac, Jonah was in the fish.</member>" }];
+  expect(whereQuoted('He says "Well, Isaac, Jonah was in the fish".', "Coach here.", kept)).toBe("kept");
+  expect(whereQuoted("It says “I slipped in that last line.”", "Coach here. I slipped in that last line.", kept)).toBe("ending");
+  expect(whereQuoted("There is no coaching.", "Coach here.", kept)).toBe(null);
+});
+
+test("takes only the cases named, when some are", () => {
+  const found = [{ run: 2, file: "islam.json", report: report("islam") }, { run: 2, file: "atheism.json", report: report("atheism") }];
+  expect(chosen(found, 4, ["2/islam.json"]).map((c) => c.file)).toEqual(["islam.json"]);
+  expect(chosen(found, 4).length).toBe(2);
 });

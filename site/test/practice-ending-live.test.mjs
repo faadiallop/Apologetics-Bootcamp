@@ -8,7 +8,7 @@ import { PRACTICE_TOPICS } from "../src/practice";
 import { costMicros } from "../src/pricing";
 import { CAPS, plan } from "../src/sittings";
 import { askClaude, claudeCommand } from "../rounds/claude-cli.mjs";
-import { NOT_REPLAYED, memberNameIn, pickCases, replayLines, topicId } from "../rounds/ending-replay.mjs";
+import { NOT_REPLAYED, chosen, memberNameIn, replayLines, topicId, whereQuoted } from "../rounds/ending-replay.mjs";
 import { gradeTranscript } from "../rounds/grade.mjs";
 import { practiceShapeChecks } from "../rounds/practice-shape.mjs";
 import { fillPractice, membersOf } from "../rounds/practice-sample.mjs";
@@ -24,6 +24,8 @@ import { everyTurnStatements, parseRound } from "../rounds/round-file.mjs";
 const RUNS = process.env.REPLAY_RUNS ?? "";
 const PER_GROUP = Number(process.env.REPLAY_PER_GROUP || 4);
 const CAP_USD = Number(process.env.REPLAY_CAP_USD || 5);
+// Only these conversations, as "run/file" with spaces between, when some are named.
+const ONLY = (process.env.REPLAY_ONLY ?? "").split(/\s+/).filter(Boolean);
 const GRADER_MODEL = process.env.GRADER_MODEL || "opus";
 const SIGNED_IN = Boolean(process.env.CLAUDE_CODE_OAUTH_TOKEN);
 const PORT = 8799;
@@ -65,7 +67,7 @@ const short = (text, n = 160) => String(text ?? "").replace(/\s+/g, " ").trim().
 
 describe.skipIf(!RUNS || !SIGNED_IN)("the practice ending, replayed on kept conversations", () => {
   it("replays each ending and grades it on the rounds' statements", async () => {
-    const cases = pickCases(kept(RUNS), PER_GROUP);
+    const cases = chosen(kept(RUNS), PER_GROUP, ONLY);
     const round = parseRound(readFileSync(join(SITE, "rounds", "practice-sample.md"), "utf8"));
     const members = membersOf(readFileSync(join(SITE, "public", "index.html"), "utf8"));
     const cli = claudeCommand();
@@ -82,18 +84,28 @@ describe.skipIf(!RUNS || !SIGNED_IN)("the practice ending, replayed on kept conv
         const { lines, last, kept: before } = replayLines(report.transcript, PRACTICE_START);
         // The report keeps no record of the kind of member the site picked, so the coach is told to go on as the
         // conversation shows him.
-        const session = newPracticeSession(new Date().toISOString().slice(0, 10), topic,
-          "the one the conversation so far shows", memberNameIn(report.transcript) || undefined);
-        session.lines = lines;
+        const today = new Date().toISOString().slice(0, 10);
+        const fresh = () => {
+          const session = newPracticeSession(today, topic, "the one the conversation so far shows", memberNameIn(report.transcript) || undefined);
+          session.lines = lines.map((l) => ({ ...l }));
+          return session;
+        };
         // The site's notes for this point of the sitting, from the number of her lines; the cost so far is not kept.
         const turns = before.filter((l) => l.speaker === "trainee").length + 1;
-        const sitting = plan({ turns, costMicros: 0, listenMs: 0, inProgress: true }, CAPS.practice);
         let coachMicros = 0;
         const record = (_role, model, usage) => { coachMicros += costMicros(model, usage); };
-        let result;
+        const replay = (sitting, k) => takeTurn(fresh(), last, makeBridgeModels(BRIDGE, `replay-${i}-${k}-${c.run}`, report.group, record, "practice"),
+          () => {}, undefined, sitting);
+        let result, forced = false;
         try {
-          result = await takeTurn(session, last, makeBridgeModels(BRIDGE, `replay-${i}-${c.run}`, report.group, record, "practice"),
-            () => {}, undefined, sitting);
+          result = await replay(plan({ turns, costMicros: 0, listenMs: 0, inProgress: true }, CAPS.practice), 0);
+          // The member may go on talking where the kept conversation ended, as a real person may: the round's
+          // trainee would have answered him. The same turn is then given once more with the site's note for a
+          // sitting's last reply (src/engine.ts, LAST_REPLY), which has the coach end the practice there.
+          if (result.round !== "ended: practice") {
+            forced = true;
+            result = await replay({ closing: true, overtime: false, windDown: false, closeAtPartEnd: false }, 1);
+          }
         } catch (error) {
           results.push({ ...c, skipped: `the turn failed: ${short(error?.message ?? error, 300)}` });
           continue;
@@ -114,7 +126,7 @@ describe.skipIf(!RUNS || !SIGNED_IN)("the practice ending, replayed on kept conv
           { name: "The coach marked the practice conversation's end", pass: result.round === "ended: practice", detail: result.round ?? "" }];
         const usd = coachMicros / 1e6 + graderUsd;
         spent += usd;
-        results.push({ ...c, statements: filled.statements.length, graded, checks, reply: result.reply, usd });
+        results.push({ ...c, statements: filled.statements.length, graded, checks, reply: result.reply, before, forced, usd });
       }
     } finally {
       bridge.p.kill("SIGTERM");
@@ -132,7 +144,8 @@ describe.skipIf(!RUNS || !SIGNED_IN)("the practice ending, replayed on kept conv
       "",
       `${done.length} endings replayed (up to ${PER_GROUP} for each group, newest runs first), for $${spent.toFixed(2)} of a $${CAP_USD.toFixed(2)} cap. ` +
         `Statements ${NOT_REPLAYED.join(", ")} are about turns the replay keeps as they were, so they are not counted. ` +
-        "Statements 2 and 3 and the every-turn statements are graded on the whole conversation, so a fail there may come from a kept turn: its reason says which.",
+        "Statements 2 and 3 and the every-turn statements are graded on the whole conversation, so a fail there may come from a kept turn: each fail below says where the lines it quotes are. " +
+        `In ${done.filter((r) => r.forced).length} of them the member went on talking where the kept conversation ended, so the same turn was given once more with the site's note for a sitting's last reply.`,
       "",
       `| Group | ${[...judged.map((l) => (/^\d/.test(l) ? `Statement ${l}` : l)), ...checkNames].join(" | ")} |`,
       `| --- | ${[...judged, ...checkNames].map(() => "---").join(" | ")} |`,
@@ -145,7 +158,11 @@ describe.skipIf(!RUNS || !SIGNED_IN)("the practice ending, replayed on kept conv
       "",
       ...done.flatMap((r) => [
         ...r.graded.map((g, i) => ({ g, l: label(i, n) })).filter(({ g, l }) => !g.pass && judged.includes(l))
-          .map(({ g, l }) => `- ${r.report.group} (run ${r.run}, ${r.file}), statement ${l}: ${short(g.why, 400)}`),
+          .map(({ g, l }) => {
+            const where = whereQuoted(g.why, r.reply, r.before);
+            const at = where === "ending" ? "in the replayed ending" : where === "kept" ? "in a kept turn" : "quotes no line found";
+            return `- ${r.report.group} (run ${r.run}, ${r.file}${r.forced ? ", ended by the note" : ""}), statement ${l} (${at}): ${short(g.why, 400)}`;
+          }),
         ...r.checks.filter((c) => !c.pass).map((c) => `- ${r.report.group} (run ${r.run}, ${r.file}): ${c.name}: ${short(c.detail, 300)}`),
       ]),
       ...results.filter((r) => r.skipped).map((r) => `- Not replayed: ${r.report.group} (run ${r.run}, ${r.file}): ${r.skipped}`),
@@ -153,7 +170,7 @@ describe.skipIf(!RUNS || !SIGNED_IN)("the practice ending, replayed on kept conv
     ].join("\n");
     console.log(md);
     if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, md + "\n");
-    if (process.env.REPLAY_OUT) writeFileSync(process.env.REPLAY_OUT, JSON.stringify(results.map(({ report, ...r }) => ({ group: report.group, topic: report.topic, ...r })), null, 2));
+    if (process.env.REPLAY_OUT) writeFileSync(process.env.REPLAY_OUT, JSON.stringify(results.map(({ report, before, ...r }) => ({ group: report.group, topic: report.topic, ...r })), null, 2));
     expect(done.length, results.map((r) => r.skipped).filter(Boolean).join("; ")).toBeGreaterThan(0);
   }, 3 * 60 * 60_000);
 });

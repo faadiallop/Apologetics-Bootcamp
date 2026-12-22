@@ -48,3 +48,19 @@ export function pickCases(found, perGroup) {
  *  coaching are new, but statement 1 (the opening), 4 (when she argues herself) and 5 (the time-out) are about turns
  *  the replay keeps as they were, so it cannot judge them. */
 export const NOT_REPLAYED = [1, 4, 5];
+
+/** Where the lines a grader's reason quotes are: "ending" when one is in the replayed ending, "kept" when they are
+ *  only in turns the replay kept, or null when it quotes none it can find. A fail on a statement graded on every turn
+ *  may come from a kept turn, which says nothing of the replayed ending. */
+export function whereQuoted(why, ending, kept) {
+  const flat = (s) => String(s ?? "").replace(/[“”]/g, '"').replace(/[‘’]/g, "'").replace(/\s+/g, " ");
+  const quotes = [...flat(why).matchAll(/"([^"]{12,})"/g)].map((m) => m[1].replace(/\.{3}|…/g, "").trim()).filter((q) => q.length >= 12);
+  if (quotes.some((q) => flat(ending).includes(q))) return "ending";
+  const before = kept.map((l) => flat(l.text)).join("\n");
+  return quotes.some((q) => before.includes(q)) ? "kept" : null;
+}
+
+/** Up to perGroup cases for each group; with only (["run/file", ...]) given, just those. */
+export function chosen(found, perGroup, only = []) {
+  return only.length ? pickCases(found.filter((c) => only.includes(`${c.run}/${c.file}`)), Infinity) : pickCases(found, perGroup);
+}
