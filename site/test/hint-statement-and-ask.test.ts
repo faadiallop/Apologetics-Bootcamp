@@ -24,6 +24,14 @@ describe("a statement joined to one ask is not cut", () => {
     for (const size of [1, 3, 7, 50, 1000]) expect(streamed(reply(hint), size)).toBe(reply(hint));
   });
 
+  // Site round 51051093906 (Jewish people, isaiah-53): the clause before the "and" was an ask behind a lead-in
+  // ("In verse nine, was the nation ..."), and the second ask was left joined to it.
+  it("cuts a second ask after a first that has a lead-in", () => {
+    const two = reply("In verse nine, was the nation ever without violence or deceit, and does Israel confess its sins on Yom Kippur?");
+    expect(withOneAsk(two)).toBe(reply("In verse nine, was the nation ever without violence or deceit?"));
+    for (const size of [1, 3, 7, 50, 1000]) expect(streamed(two, size)).toBe(reply("In verse nine, was the nation ever without violence or deceit?"));
+  });
+
   it("still cuts a second ask joined to a first", () => {
     const two = reply("Who bears the cost of that, and what does it cost him?");
     expect(withOneAsk(two)).toBe(reply("Who bears the cost of that?"));
