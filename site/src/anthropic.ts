@@ -111,7 +111,7 @@ export function practiceTools(groupId: GroupId): Anthropic.Tool[] {
       strict: true,
       input_schema: {
         type: "object",
-        properties: { point: { type: "string", description: "The member's strongest point, in one sentence: a claim he made for his side, as he put it, not an answer to it." } },
+        properties: { point: { type: "string", description: "The member's strongest point, in one sentence: a claim he made for his side, as he put it, not an answer to it. Quote his own words from one of his lines." } },
         required: ["point"],
         additionalProperties: false,
       },
@@ -125,10 +125,14 @@ export function practiceTools(groupId: GroupId): Anthropic.Tool[] {
       input_schema: {
         type: "object",
         properties: {
+          parting: {
+            type: "string",
+            description: "The member's parting, his own spoken words only, if he has not yet taken his leave in this turn; empty if he has.",
+          },
           coaching: {
             type: "string",
-            description: "What they hear after the check's answer, word for word as it is said aloud: the member's parting in his marks if he has not yet left, then the coaching in full. " +
-              "If you have not said it in this turn after the check's answer, the website says it for them.",
+            description: "The coaching in full, in your own voice, word for word as it is said aloud, with none of the member's words. " +
+              "If you have not said the parting and the coaching in this turn after the check's answer, the website says them for them, the parting in his voice.",
           },
           worked: { type: "string", description: "The line of theirs that worked, quoted in their own words." },
           try_saying: { type: "string", description: "The better words you gave them to try, as a line they could say." },
@@ -139,7 +143,7 @@ export function practiceTools(groupId: GroupId): Anthropic.Tool[] {
           },
           next_member: { type: "string", enum: personas(groupId), description: "The next practice's kind of member: one of the group's personas, by name." },
         },
-        required: ["coaching", "worked", "try_saying", "next_topic", "next_member"],
+        required: ["parting", "coaching", "worked", "try_saying", "next_topic", "next_member"],
         additionalProperties: false,
       },
     },
@@ -202,6 +206,14 @@ export function earlyEnds(content: Anthropic.ContentBlock[], state: EndState = n
 export function coachingToSay(input: unknown): string {
   const text = typeof (input as { coaching?: unknown } | null)?.coaching === "string" ? (input as { coaching: string }).coaching.trim() : "";
   return text && coachWords(text) ? withoutToolMarkup(text).trim() : "";
+}
+
+/** The member's parting that end_practice carries, in his marks, when he has said nothing in this turn. */
+export function partingToSay(input: unknown, said: string[]): string {
+  const raw = (input as { parting?: unknown } | null)?.parting;
+  const words = typeof raw === "string" ? raw.replace(/<\/?member>/g, "").trim() : "";
+  if (!/\p{L}/u.test(words) || said.some((t) => t.includes("<member>"))) return "";
+  return `<member>${words}</member> `;
 }
 
 /** Whether words follow the check in this content: the local bridge answered it within its run, so they did. */
@@ -364,7 +376,9 @@ function coachWith(record: Record, tools: Set<string>, call: CallCoach, checkPoi
           } else if (block.name === "end_practice") {
             // Said for him only when he gave no coaching of his own after the check's answer, before this end: run
             // 50933139308 (Islam, icon veneration), where he went on after the end to say he had given it "in full above".
-            const coaching = ending.sayFor === block.id ? coachingToSay(input) : "";
+            // The parting goes in his voice, unless he has already spoken in this turn (run 50937120742: carried with the
+            // coaching, his goodbye was heard in the coach's voice).
+            const coaching = ending.sayFor === block.id ? partingToSay(input, said) + coachingToSay(input) : "";
             if (coaching) {
               if (said.length) say("\n\n");
               say(coaching);
