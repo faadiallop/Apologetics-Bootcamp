@@ -213,22 +213,32 @@ def waiting_at(rev):
     return {tuple(k.split("/", 1)): int(v) for k, v in marks.items() if "/" in k}
 
 
+UNGRADED = re.compile(r"^not graded, since [^:]*: (.+)$")
+
+
+def ungraded(row):
+    """The statements a run finished but left without a vote (run_tests.py names them in its error), or None
+    when the row has no such error."""
+    m = UNGRADED.match(row.get("error") or "")
+    return [s.strip() for s in m.group(1).split(",")] if m else None
+
+
 def retry_list(results, waiting, open_issues):
     """([(test, statement)] to run again, [(test, statement, issue)] waiting on a fix whose issue is open).
     Every statement that fails is run again, whether or not it passed at the last release; a waiting mark
     counts only while its issue is open."""
     if results is None:
         return [], []
+    due = {(t, s) for t, stmts in results["verdicts"].items() for s, v in stmts.items() if v in ("fail", "unsteady")}
+    # A statement the judge left without a vote is run again with the failures, and counts as judged only there.
+    due |= {(r["test"], s) for r in results["results"] for s in (ungraded(r) or [])}
     retry, waited = [], []
-    for t, stmts in sorted(results["verdicts"].items()):
-        for s, v in sorted(stmts.items()):
-            if v not in ("fail", "unsteady"):
-                continue
-            issue = waiting.get((t, s))
-            if issue is not None and issue in open_issues:
-                waited.append((t, s, issue))
-            else:
-                retry.append((t, s))
+    for t, s in sorted(due):
+        issue = waiting.get((t, s))
+        if issue is not None and issue in open_issues:
+            waited.append((t, s, issue))
+        else:
+            retry.append((t, s))
     return retry, waited
 
 
@@ -250,9 +260,6 @@ def listed(pairs):
     return ", ".join(f"`{t}/{s}`" for t, s in pairs)
 
 
-UNGRADED = re.compile(r"^not graded, since [^:]*: (.+)$")
-
-
 def judged_again(confirm):
     """{test: {statement: verdict}} that the run again judged. A test whose run did not finish counts as not
     judged at all; a run that finished but left some statements ungraded (run_tests.py names them in its
@@ -264,10 +271,10 @@ def judged_again(confirm):
         err = r.get("error")
         if not err:
             continue
-        m = UNGRADED.match(err)
-        if m:
-            for s in m.group(1).split(","):
-                out.get(r["test"], {}).pop(s.strip(), None)
+        left = ungraded(r)
+        if left is not None:
+            for s in left:
+                out.get(r["test"], {}).pop(s, None)
         else:
             out.pop(r["test"], None)
     return out
@@ -289,7 +296,7 @@ def gate(results, round_result, confirm=None, waiting=None, open_issues=()):
     if results is None:
         reasons.append("The measure left no results, so nothing showed that the teaching still holds.")
         return reasons, notes
-    unfinished = [r for r in results["results"] if r.get("error")]
+    unfinished = [r for r in results["results"] if r.get("error") and ungraded(r) is None]
     if unfinished:
         shown = "; ".join(f"`{r['test']}` ({r['coach']}): {r['error']}" for r in unfinished[:10])
         reasons.append(f"{len(unfinished)} runs of the measure did not finish: {shown}.")
