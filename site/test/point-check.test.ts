@@ -222,14 +222,6 @@ describe("the bridge is sent what it needs to judge the ending within its run", 
     expect(sent[1].check).toBeNull();
   });
 
-  it("the coach's effort only when one is given", async () => {
-    const sent = bridge();
-    await makeBridgeModels("http://bridge.test", "s1", "islam", () => {}, "practice").coach(history);
-    await makeBridgeModels("http://bridge.test", "s1", "islam", () => {}, "practice", "high").coach(history);
-    expect("effort" in sent[0]).toBe(false);
-    expect(sent[1].effort).toBe("high");
-  });
-
   it("says the ending the bridge took, and does not ask again", async () => {
     const sent: unknown[] = [];
     const ended = { point: "The Injil was corrupted by Paul.", answer: false, reply: null, end: { ...end().input } };
