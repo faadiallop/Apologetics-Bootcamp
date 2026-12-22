@@ -30,7 +30,8 @@ const ONLY = (process.env.REPLAY_ONLY ?? "").split(/\s+/).filter(Boolean);
 // How often each conversation is replayed, to see how often a fault comes back.
 const TIMES = Number(process.env.REPLAY_TIMES || 1);
 const GRADER_MODEL = process.env.GRADER_MODEL || "opus";
-const SIGNED_IN = Boolean(process.env.CLAUDE_CODE_OAUTH_TOKEN);
+// Signed in by the token in CI, or, on the owner's own computer, by his own Claude Code sign-in (REPLAY_LOCAL=1).
+const SIGNED_IN = Boolean(process.env.CLAUDE_CODE_OAUTH_TOKEN) || process.env.REPLAY_LOCAL === "1";
 const PORT = 8799;
 const BRIDGE = `http://127.0.0.1:${PORT}`;
 const SITE = join(__dirname, "..");
