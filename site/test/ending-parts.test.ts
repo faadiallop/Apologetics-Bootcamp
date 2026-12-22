@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { confirmedReply, isHers, judgeCheck, judgeEnd, markPoint, nearestPlace, newEnding, pointPlace, pointStart, readCheck } from "../src/ending-parts.mjs";
-import { ISLAM, LDS } from "./kept-endings";
+import { confirmedReply, isHers, judgeCheck, judgeEnd, markPoint, nearestPlace, newEnding, pointPlace, readCheck } from "../src/ending-parts.mjs";
+import { LDS, SHEMA } from "./kept-endings";
 
 // The parts of a practice's ending, judged in code (src/ending-parts.mjs): the point copied from one line of his, the
 // line that worked copied from one of hers, each sent back once, and the ending never stopped by a second failure.
@@ -103,11 +103,11 @@ describe("end_practice", () => {
 });
 
 describe("the check's answer", () => {
-  it("reads yes or no from its first word, and after a yes his line where the point starts and her reply", () => {
-    expect(readCheck("Yes\nHis: no one bears another's burden\nTheirs: forgiveness needs no sacrifice")).toEqual({ answer: true, his: "no one bears another's burden", theirs: "forgiveness needs no sacrifice" });
-    expect(readCheck("**Yes.**\n\n**Theirs:** “d e f”")).toEqual({ answer: true, his: null, theirs: "d e f" });
-    expect(readCheck("no\nHis: x y z\nTheirs: a b c")).toEqual({ answer: false, his: null, theirs: null });
-    expect(readCheck("Maybe")).toEqual({ answer: null, his: null, theirs: null });
+  it("reads yes or no from its first word, and her reply after a yes", () => {
+    expect(readCheck("Yes\nTheirs: forgiveness needs no sacrifice")).toEqual({ answer: true, theirs: "forgiveness needs no sacrifice" });
+    expect(readCheck("**Yes.**\n\n**Theirs:** “d e f”")).toEqual({ answer: true, theirs: "d e f" });
+    expect(readCheck("no\nTheirs: a b c")).toEqual({ answer: false, theirs: null });
+    expect(readCheck("Maybe")).toEqual({ answer: null, theirs: null });
   });
 
   it("keeps her reply only when it is word for word in one of her lines from the point on", () => {
@@ -122,29 +122,38 @@ describe("the check's answer", () => {
   });
 });
 
-// Run 51051093906, Islam: the point was copied from his restatement (line 10), in other words than his opening line
-// (line 0), and her reply came between the two (line 1).
-describe("where the point starts", () => {
-  const marked = markPoint(ISLAM, 10);
-  const first = "I say each person answers for his own actions, and no one bears another's burden. Allah forgives the one who repents.";
-  const reply = "Respectfully, I think you're wrong that forgiveness needs no sacrifice";
-
-  it("is the marked line of his, unless the check copies an earlier line of his where he made it", () => {
-    expect(marked[10]).toMatch(/^Member \(his point\): A man may choose/);
-    expect(pointStart({ answer: true, his: null, theirs: reply }, marked)).toBe(10);
-    expect(pointStart({ answer: true, his: first, theirs: reply }, marked)).toBe(0);
+// The check is handed one claim: his marked line, with the point's own words in brackets, and only her lines after it.
+describe("the point as the check is handed it", () => {
+  // Release run 51136006893, Latter-day Saints, the first try, and its replay of Dec 22: his line made two claims, and
+  // her reply to the keys passed as her reply to the gates of Hades.
+  it("brackets the point's own words in his line, leaving his other claim in it outside", () => {
+    const line = "Member: Well, I'd say the gates of hell means Hades, the realm of the dead. The church didn't cease to exist, it went on among the dead and came back, so Hades never held it. And John and the Three Nephites stayed on earth and held the keys.";
+    const quote = "I'd say the gates of hell means Hades, the realm of the dead. The church didn't cease to exist, it went on among the dead and came back";
+    expect(markPoint(["Trainee: Hi.", line, "Trainee: Who held the keys?"], 1, quote)[1]).toBe(
+      "Member (his point in brackets): Well, [I'd say the gates of hell means Hades, the realm of the dead. The church didn't cease to exist, it went on among the dead and came back], so Hades never held it. And John and the Three Nephites stayed on earth and held the keys.");
   });
 
-  it("takes her reply after his earlier line, when the check copied that line word for word", () => {
-    expect(confirmedReply({ answer: true, his: first, theirs: reply }, marked)).toBe(reply);
-    // Without it, her reply before the marked line is not hers to the point.
-    expect(confirmedReply({ answer: true, his: null, theirs: reply }, marked)).toBeNull();
-  });
-
-  it("takes no earlier line that is not his word for word, nor fewer than six words, nor one after the marked line", () => {
-    expect(pointStart({ answer: true, his: "Allah forgives anyone who repents of his sins, always.", theirs: reply }, marked)).toBe(10);
-    expect(pointStart({ answer: true, his: "no one bears another's burden", theirs: reply }, marked)).toBe(10);
-    expect(pointStart({ answer: true, his: "It is unjust to punish the innocent.", theirs: reply }, markPoint(ISLAM, 0))).toBe(0);
+  // Run 51060881359, Jewish people, and its replay of Dec 22: let count from an earlier line of his, the check took
+  // her question before the point (line 5) for her reply to it (line 6).
+  it("counts only her lines after his marked line", () => {
+    const marked = markPoint(SHEMA, 6, "Father is a someone, Son is a someone, Spirit is a someone.");
+    const before = "I agree with Maimonides that God isn't made of parts or pieces, and I don't believe he is.";
+    const after = "You're right that it can't be a mask, Doron, and that's not what I believe.";
+    expect(confirmedReply({ answer: true, theirs: before }, marked)).toBeNull();
+    expect(confirmedReply({ answer: true, theirs: after }, marked)).toBe(after);
   });
 });
 
+describe("his goodbye", () => {
+  // Replays of Dec 22: written as a narrator would, "Colin's got a bus to catch" came out "my got a bus to catch".
+  it("is sent back once when it names him, then taken", () => {
+    const state = newEnding("Colin");
+    judgeCheck(state, "Evolution explains all of it, every bit.", ["Member: Evolution explains all of it, every bit."]);
+    const named = { ...fields, parting: "Well, that's given me something to chew on, Colin's got a bus to catch.", worked: "What do you think would count as evidence against it?" };
+    expect(judgeEnd(state, named, ATHEISM)).toBe("named");
+    expect(judgeEnd(state, named, ATHEISM)).toBe("taken");
+    const own = newEnding("Colin");
+    judgeCheck(own, "Evolution explains all of it, every bit.", ["Member: Evolution explains all of it, every bit."]);
+    expect(judgeEnd(own, { ...named, parting: "Well, that's given me something to chew on. I've got a bus to catch." }, ATHEISM)).toBe("taken");
+  });
+});

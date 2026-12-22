@@ -44,12 +44,12 @@ export function conversationLines(history: ChatMessage[]): string[] {
 // Run 51070823652, Jewish people: it took "good question about why God would let that happen", which only
 // acknowledged his point, for a reply. A thanks or an acknowledgement alone is not one.
 //
-// Code marks the member's line that holds the point (src/ending-parts.mjs). He may have made the same claim earlier
-// in other words (run 51051093906, Islam: the point was copied from his restatement, and her reply came between), so
-// the check may name that earlier line; but told only to count from where he first made it, it once counted her
-// question before the point as her reply (run 51060881359), so a line that leads up to it or makes another claim
-// does not count. With a yes it copies his line where the point starts and her reply, and code takes each only
-// when it is word for word in the conversation, the earlier line before the marked one, her reply after it.
+// Code marks the member's line that holds the point and puts the point's own words in it in brackets
+// (src/ending-parts.mjs), so the check is handed one claim. Shown his whole line, it took her reply to another claim
+// in it for her reply to the point (release run 51136006893, Latter-day Saints: the keys, not the gates of Hades; and
+// its replay). Let count from an earlier line where he made the same claim, it took her question before the point
+// for her reply (run 51060881359, twice), so only her lines after the marked line count. With a yes it copies her
+// reply, for code to confirm in one of her lines after that line.
 export function pointCheckRequest(point: string, lines: string[]) {
   return {
     model: POINT_CHECK_MODEL,
@@ -59,14 +59,13 @@ export function pointCheckRequest(point: string, lines: string[]) {
     messages: [{
       role: "user" as const,
       content: `The member's point: ${point}\n\nThe conversation:\n${lines.join("\n")}\n\n` +
-        "The line marked \"Member (his point)\" is where he made the point. If he made the same claim in an earlier line " +
-        "of his, in other words, the point starts there; a line that only leads up to it, or makes another claim, does " +
-        "not count. Did any of the trainee's lines after the point starts reply to it, even briefly or weakly? A line that only thanks him or acknowledges the point (\"good question\", \"I hear " +
+        "The point is the member's words in [brackets], in the line marked \"Member (his point in brackets)\". That line " +
+        "and his others may make other claims too; a reply to another claim of his is not a reply to this point. Did " +
+        "any of the trainee's lines after the marked line reply to this point, even briefly or weakly? A line that only thanks him or acknowledges the point (\"good question\", \"I hear " +
         "you\"), without saying anything to it, is not a reply; a brief or weak answer, or a question that presses the " +
         "point, is.\n\n" +
-        "Answer yes or no on the first line. After a yes, add a line starting \"His:\" that copies, word for word, the " +
-        "member's line where the point starts, and a line starting \"Theirs:\" that copies, word for word, the words of " +
-        "the trainee's line that replied to it.",
+        "Answer yes or no on the first line. After a yes, add a line starting \"Theirs:\" that copies, word for word, " +
+        "the words of the trainee's line that replied to it.",
     }],
   };
 }

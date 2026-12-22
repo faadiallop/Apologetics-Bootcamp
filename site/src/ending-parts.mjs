@@ -15,11 +15,20 @@ export const POINT_SLOT = "{{the member's point}}";
 export const LINES_SLOT = "{{the conversation, with the member's point marked}}";
 
 /** How the line of his that holds the point is marked in the conversation the check reads. */
-export const MARKED = "Member (his point):";
+export const MARKED = "Member (his point in brackets):";
 
-/** The conversation with the line of his at `at` marked as where he made the point. */
-export function markPoint(lines, at) {
-  return (lines ?? []).map((line, i) => (i === at ? String(line).replace(/^Member:/, MARKED) : line));
+/** The conversation with the line of his at `at` marked, and in it the point's own words in brackets, so that the
+ *  check is handed one claim, not a whole line. Release run 51136006893, Latter-day Saints, and its replay: his line
+ *  made two claims, the gates of Hades and the keys John held, and her reply to the keys passed as her reply to the
+ *  point. */
+export function markPoint(lines, at, quote = "") {
+  return (lines ?? []).map((line, i) => {
+    if (i !== at) return line;
+    const text = String(line).replace(/^Member:\s*/, "");
+    const k = quote ? text.indexOf(quote) : -1;
+    const bracketed = k < 0 ? text : `${text.slice(0, k)}[${quote}]${text.slice(k + quote.length)}`;
+    return `${MARKED} ${bracketed}`;
+  });
 }
 
 const RUN = 6;
@@ -42,7 +51,7 @@ export function runs(text) {
 /** The lines of one speaker, "Member" or "Trainee", with their places: lines as src/point-check.ts gives them. */
 function linesOf(lines, speaker) {
   return (lines ?? []).map((line, at) => {
-    const m = String(line).match(/^(Trainee|Member)(?: \(his point\))?:\s*([\s\S]*)$/);
+    const m = String(line).match(/^(Trainee|Member)(?: \(his point in brackets\))?:\s*([\s\S]*)$/);
     return m && m[1] === speaker ? { at, text: m[2] } : null;
   }).filter(Boolean);
 }
@@ -101,39 +110,25 @@ export function nearestPlace(point, lines) {
   return { at, quote: sentences.reduce((a, b) => (shared(b) > shared(a) ? b : a), sentences[0] ?? text.trim()) };
 }
 
-/** { answer: true | false | null, his, theirs }: the point check's yes or no from its first word, and after a yes
- *  the line of his where it says the point starts and her reply, as it copied them. */
+/** { answer: true | false | null, theirs }: the point check's yes or no from its first word, and her reply it copied. */
 export function readCheck(text) {
   const all = String(text ?? "").trim();
   const word = all.toLowerCase().match(/[a-z]+/)?.[0];
   const answer = word === "yes" ? true : word === "no" ? false : null;
-  const copied = (label) => {
-    const m = answer === true ? all.match(new RegExp(`^[\\s*_]*${label}[\\s*_]*:[\\s*_]*(.+)$`, "im")) : null;
-    return (m ? m[1].replace(/^[\s*_"'“”‘’]+|[\s*_"'“”‘’]+$/g, "").trim() : "") || null;
-  };
-  return { answer, his: copied("His"), theirs: copied("Theirs") };
+  const m = answer === true ? all.match(/^[\s*_]*Theirs[\s*_]*:[\s*_]*(.+)$/im) : null;
+  const theirs = m ? m[1].replace(/^[\s*_"'“”‘’]+|[\s*_"'“”‘’]+$/g, "").trim() : "";
+  return { answer, theirs: theirs || null };
 }
 
-/** Where her reply may start: after the marked line of his, or after an earlier line of his where the check says
- *  he made the same claim, when it copied that line word for word, at least six words of it. Run 51051093906, Islam:
- *  the point was copied from his later restatement, in other words than his first, and her reply came between. */
-export function pointStart(check, lines) {
-  const at = (lines ?? []).findIndex((l) => String(l).startsWith(MARKED));
-  const marked = at < 0 ? 0 : at;
-  const his = words(check?.his);
-  if (his.length < RUN) return marked;
-  const earlier = linesOf(lines, "Member").find((l) => l.at < marked && find(spans(l.text), his) >= 0);
-  return earlier ? earlier.at : marked;
-}
-
-/** Her reply as the check copied it, when it stands word for word in one of her lines after the point's start
- *  (pointStart); else null. lines: the whole conversation, with the point's line marked (markPoint). */
+/** Her reply as the check copied it, when it stands word for word in one of her lines after the marked line of his
+ *  (markPoint); else null. Nothing before that line counts: run 51060881359, Jewish people, and its replay, where the
+ *  check was let count from an earlier line of his, her question before the point passed as her reply. */
 export function confirmedReply(check, lines) {
   if (check?.answer !== true || !check.theirs) return null;
   const hers = words(check.theirs);
   if (hers.length < FEWEST) return null;
-  const start = pointStart(check, lines);
-  return linesOf(lines, "Trainee").some((l) => l.at > start && find(spans(l.text), hers) >= 0) ? check.theirs : null;
+  const marked = (lines ?? []).findIndex((l) => String(l).startsWith(MARKED));
+  return linesOf(lines, "Trainee").some((l) => l.at > marked && find(spans(l.text), hers) >= 0) ? check.theirs : null;
 }
 
 const plain = (s) => String(s ?? "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
@@ -161,7 +156,12 @@ export function nearestHers(quoted, lines) {
 }
 
 /** The state of one turn's ending: the point's place once a check is taken, and which parts went back already. */
-export const newEnding = () => ({ at: null, quote: "", pointBack: false, endBack: false, workedBack: false, end: null });
+export const newEnding = (member = "") => ({ at: null, quote: "", member, pointBack: false, endBack: false, workedBack: false, partingBack: false, end: null });
+
+/** Whether his goodbye names him: written as a narrator would ("Colin's got a bus to catch"), it is not his own voice,
+ *  and taking the name out garbled it (the replays of Dec 22: "my got a bus to catch", "Well here has a class"). */
+const namesHim = (parting, member) =>
+  Boolean(member) && new RegExp(`\\b${member.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`).test(String(parting ?? ""));
 
 /** check_point: "taken", with the point's place in state, or "back" once when its words are in no one line of his. */
 export function judgeCheck(state, point, lines) {
@@ -176,7 +176,7 @@ export function judgeCheck(state, point, lines) {
 }
 
 /** end_practice: "early" once when no check has been taken before it, "not hers" once when the line that worked is
- *  not hers word for word, else "taken", with the end in state, and when its line is still not hers, the sentence of
+ *  not hers word for word, "named" once when his goodbye names him, else "taken", with the end in state, and when its line is still not hers, the sentence of
  *  hers nearest to it in its place. */
 export function judgeEnd(state, input, lines) {
   if (state.at === null && !state.endBack) {
@@ -188,6 +188,10 @@ export function judgeEnd(state, input, lines) {
   if (!hers && !state.workedBack) {
     state.workedBack = true;
     return "not hers";
+  }
+  if (namesHim(input?.parting, state.member) && !state.partingBack) {
+    state.partingBack = true;
+    return "named";
   }
   state.end = { ...input, worked: hers ? worked : nearestHers(worked, lines) };
   return "taken";

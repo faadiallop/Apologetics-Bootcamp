@@ -14,6 +14,7 @@ import { LINES_SLOT, POINT_SLOT, conversationLines, pointAnswer, pointCheckReque
 import type { PointAnswer, PointCheck } from "./point-check";
 import { judgeCheck, judgeEnd, markPoint, newEnding } from "./ending-parts.mjs";
 import { endingToSay, heldWords } from "./ending";
+import { memberName } from "./member-name";
 import type { Ended } from "./ending";
 
 export type Record = (role: "coach", model: string, usage: Usage) => void;
@@ -190,6 +191,7 @@ export const CHECKED = {
   taken: "Noted." + note("now call end_practice with the parts of the ending. Say nothing yourself: the website says the ending."),
   notHis: "Those words are not in one line of his." + note("copy his strongest point word for word from one of his lines, at least six words in a row, and call check_point again with them. Say nothing yourself."),
   early: "Not yet." + note("call check_point first, with the member's strongest point, and then end_practice. Say nothing yourself."),
+  named: "That goodbye names him." + note("call end_practice again, with his parting in his own voice, saying I and never his name. Say nothing yourself."),
   notHers: "That line is not one of theirs word for word." + note("call end_practice again, with worked copied exactly from one of their lines. Say nothing yourself."),
   ended: "Noted. The website says the ending now.",
 };
@@ -251,6 +253,7 @@ export function makeBridgeModels(url: string, sessionId: string, groupId: string
         // and the conversation from its line put in their places, and the conversation's lines (src/ending-parts.mjs).
         check: mode === "practice" ? pointCheckRequest(POINT_SLOT, [LINES_SLOT]) : null,
         checkLines: mode === "practice" ? checkLines : null,
+        member: mode === "practice" ? memberName(String(messages.find((m) => m.role === "assistant")?.content ?? "")) ?? "" : "",
         messages,
       }),
     }).catch((error: unknown) => {
@@ -291,7 +294,7 @@ export function coachWith(record: Record, tools: Set<string>, group: GroupId | u
       const reply: CoachReply = { text: "" };
       const said: string[] = [];
       const lines = group ? conversationLines(history) : [];
-      const ending = newEnding();
+      const ending = newEnding(memberName(history.find((m) => m.role === "assistant")?.content ?? "") ?? "");
       let answer: Promise<PointAnswer> = Promise.resolve(pointAnswer(null));
       let ended: Ended | undefined;
 
@@ -349,12 +352,12 @@ export function coachWith(record: Record, tools: Set<string>, group: GroupId | u
           } else if (block.name === "check_point") {
             const taken = judgeCheck(ending, typeof input.point === "string" ? input.point : "", lines) === "taken";
             // The check runs while the coach goes on to end_practice; the ending waits on its answer.
-            if (taken && ending.quote && checkPoint) answer = checkPoint(ending.quote, markPoint(lines, ending.at ?? 0)).then(pointAnswer);
+            if (taken && ending.quote && checkPoint) answer = checkPoint(ending.quote, markPoint(lines, ending.at ?? 0, ending.quote)).then(pointAnswer);
             content = taken ? CHECKED.taken : CHECKED.notHis;
           } else if (block.name === "end_practice") {
             const verdict = judgeEnd(ending, block.input as object, lines);
             if (verdict === "taken" && ending.end) ended = { point: ending.quote, ...(await answer), end: ending.end };
-            content = verdict === "taken" ? CHECKED.ended : verdict === "early" ? CHECKED.early : CHECKED.notHers;
+            content = verdict === "taken" ? CHECKED.ended : verdict === "early" ? CHECKED.early : verdict === "named" ? CHECKED.named : CHECKED.notHers;
           } else if ((SAVE_TOOLS as string[]).includes(block.name)) {
             const save = saveFrom(block.name as SaveTool, (block.input ?? {}) as { [key: string]: unknown });
             if (save) {

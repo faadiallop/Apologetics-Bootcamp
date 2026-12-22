@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { CHECKED, coachRequest } from "../src/anthropic";
-import { ISLAM_HISTORY, LDS_HISTORY } from "./kept-endings";
+import { LDS_HISTORY, SHEMA_HISTORY } from "./kept-endings";
 import { useFakeCoach } from "./fake-claude-code";
 import { oneOf, said } from "./wordings";
 
@@ -34,7 +34,8 @@ describe("release run 51136006893, Latter-day Saints: a point joined from two of
     // The check reads the conversation with his line that the site took (line 9 of the kept conversation) marked.
     expect(checks).toHaveLength(1);
     expect(checks[0]).toContain("The member's point: wouldn't fail, then either he was wrong or we're reading it wrong.");
-    expect(checks[0]).toContain("Member (his point): I think it's that I always just accepted both things together");
+    expect(checks[0]).toContain("Member (his point in brackets): I think it's that I always just accepted both things together");
+    expect(checks[0]).toContain("If he said it [wouldn't fail, then either he was wrong or we're reading it wrong.]");
     expect(reply.text).toMatch(new RegExp("^" + said(
       "<member>Thanks\\. You too\\. Good night\\.</member> Coach here\\.",
       oneOf("point", "\"wouldn't fail, then either he was wrong or we're reading it wrong.\""),
@@ -126,31 +127,34 @@ describe("the coach in the turn that ends the practice", () => {
   });
 });
 
-// Run 51051093906, Islam, the first try: the coach gave his restatement as the point ("Allah can forgive without any
-// of this"), in other words than his opening line, and her reply came between the two. The check said no, counting
-// from the restatement.
-describe("run 51051093906, Islam: a point he made first in other words", () => {
-  const history = [...ISLAM_HISTORY, { role: "user" as const, content: "Thank you for your time, Bilal; peace be with you." }];
-  const restated = "And a prophet does not need to die for me. Allah can forgive without any of this.";
-  const islamEnd = {
+// Run 51060881359, Jewish people, the first try, and its replay of Dec 22: the check copied an earlier line of his as
+// where the point started, and her question before the point was quoted as her answer to it.
+describe("run 51060881359, Jewish people: her question before his point", () => {
+  const history = [...SHEMA_HISTORY];
+  const shemaEnd = {
     tool: "end_practice",
-    input: { parting: "Peace be with you too, brother.", worked: "when you live not knowing where you'll stand, how does that feel to carry day to day?",
-      answer: "God forgives without calling sin nothing, because at the cross he pays the debt himself.", try_saying: "How does Allah stay just when he forgives?",
-      next_topic: "crucifixion", next_member: "Street apologist (dawah)" },
+    input: { parting: "Good coffee, good talk. Shabbat shalom.", worked: "How many times does that verse name the LORD, and how do you understand it?",
+      answer: "Christians do not believe in three gods: Father, Son and Spirit are one God, and the Tanakh shows the LORD acting from the LORD.",
+      try_saying: "Is one God speaking with himself in Genesis nineteen?", next_topic: "isaiah-53", next_member: "Orthodox outreach" },
   };
-  const reply = "Respectfully, I think you're wrong that forgiveness needs no sacrifice";
+  const before = "I agree with Maimonides that God isn't made of parts or pieces, and I don't believe he is.";
 
-  it("counts her reply from his first line of it, when the check copies that line", async () => {
-    const { reply: said, checks } = await ending([[[check(restated)], [islamEnd]]], history,
-      `Yes\nHis: I say each person answers for his own actions, and no one bears another's burden.\nTheirs: ${reply}`, "islam");
-    expect(checks[0]).toContain("Member (his point): A man may choose to give up his life");
-    expect(checks[0]).toContain("Member: You may talk about Jesus");
-    expect(said.text).toMatch(new RegExp(oneOf("answered", `"${reply}."`)));
-  }, 20000);
-
-  it("quotes no reply before his restatement when the check copies no line of his", async () => {
-    const { reply: said } = await ending([[[check(restated)], [islamEnd]]], history, `Yes\nTheirs: ${reply}`, "islam");
-    expect(said.text).toMatch(new RegExp(`${oneOf("answeredPlain")} ${oneOf("fuller")}`));
+  it("is never quoted as her answer, whatever line of his the check names", async () => {
+    const { reply } = await ending([[[check("Father is a someone, Son is a someone, Spirit is a someone.")], [shemaEnd]]], history,
+      `Yes\nHis: Well, it rules out parts. God isn't made of pieces, he isn't divided, he isn't a committee.\nTheirs: ${before}`, "jewish-people");
+    expect(reply.text).not.toContain(before);
+    expect(reply.text).toMatch(new RegExp(`${oneOf("answeredPlain")} ${oneOf("fuller")}`));
   }, 20000);
 });
 
+describe("his goodbye, written as a narrator would", () => {
+  // Replays of Dec 22: "Colin's got a bus to catch" came out "my got a bus to catch" once his name was taken out.
+  it("is sent back once, and his own words are said", async () => {
+    const named = { ...atheismEnd("What do you think would count as evidence against it?") };
+    named.input = { ...named.input, parting: "Well, that's given me something to chew on, Sam's got a bus to catch." };
+    const own = { ...named, input: { ...named.input, parting: "Well, that's given me something to chew on. I've got a bus to catch." } };
+    const { reply, replies } = await ending([[[check("evolution explains everything about us, no God needed")], [named], [own]]], atheism, "Yes", "atheism");
+    expect(answers(replies)).toEqual([CHECKED.taken, CHECKED.named, CHECKED.ended]);
+    expect(reply.text).toMatch(/^<member>Well, that's given me something to chew on\. I've got a bus to catch\.<\/member> Coach here\./);
+  }, 20000);
+});

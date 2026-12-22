@@ -88,7 +88,7 @@ function runCoach(body, write) {
   return new Promise((resolve) => {
     const run = randomUUID();
     spoken.set(run, false);
-    const ending = { request: body.check ?? null, checked: body.checked ?? {}, lines: body.checkLines ?? [], state: newEnding(),
+    const ending = { request: body.check ?? null, checked: body.checked ?? {}, lines: body.checkLines ?? [], state: newEnding(body.member ?? ""),
       answer: Promise.resolve({ answer: null, reply: null }), finish: null };
     endings.set(run, ending);
     const { words, resume } = promptFor(body.session, body.messages);
@@ -224,14 +224,14 @@ createServer(async (req, res) => {
       const taken = judgeCheck(found.state, String(args.point ?? ""), found.lines) === "taken";
       const { at, quote } = found.state;
       if (taken && quote) {
-        found.answer = checkPointAnswer(found.request, quote, { ask: (b) => askClaudeCode(b, CLAUDE), lines: markPoint(found.lines, at) });
+        found.answer = checkPointAnswer(found.request, quote, { ask: (b) => askClaudeCode(b, CLAUDE), lines: markPoint(found.lines, at, quote) });
         found.answer.then(({ answer, reply }) => trace(run, "check", { answer: answer === true ? (reply ? "yes, with her reply" : "yes") : answer === false ? "no" : "none", ...(reply ? { reply } : {}) }));
       }
       text = taken ? found.checked.taken : found.checked.notHis;
     } else if (found) {
       const verdict = judgeEnd(found.state, args, found.lines);
       if (verdict === "taken") found.finish?.({ point: found.state.quote, ...(await found.answer), end: found.state.end });
-      text = verdict === "taken" ? found.checked.ended : verdict === "early" ? found.checked.early : found.checked.notHers;
+      text = verdict === "taken" ? found.checked.ended : verdict === "early" ? found.checked.early : verdict === "named" ? found.checked.named : found.checked.notHers;
     }
     res.writeHead(200, { "content-type": "application/json" });
     return res.end(JSON.stringify({ text }));

@@ -52,13 +52,14 @@ describe("the point check is one small request", () => {
     expect(asked).not.toContain("cafe");
   });
 
-  // Run 51051093906: the point was copied from his restatement, and her reply came between; run 51060881359: told
-  // only to count from where he first made it, the check counted her question before the point as her reply.
-  it("is told which line of his holds the point, that it may start at an earlier line making the same claim, and asks for both lines after a yes", () => {
+  // Release run 51136006893 and its replay: shown his whole line, the check took her reply to another claim in it;
+  // run 51060881359, twice: let count from an earlier line, it took her question before the point.
+  it("is handed one claim, in brackets in his marked line, and counts only her lines after that line", () => {
     const asked = req.messages[0].content;
-    expect(asked).toContain('The line marked "Member (his point)" is where he made the point.');
-    expect(asked).toContain("If he made the same claim in an earlier line of his, in other words, the point starts there; a line that only leads up to it, or makes another claim, does not count.");
-    expect(asked).toContain('a line starting "His:"');
+    expect(asked).toContain('The point is the member\'s words in [brackets], in the line marked "Member (his point in brackets)".');
+    expect(asked).toContain("a reply to another claim of his is not a reply to this point.");
+    expect(asked).toContain("Did any of the trainee's lines after the marked line reply to this point, even briefly or weakly?");
+    expect(asked).not.toContain('"His:"');
     // Run 51070823652: "good question about why God would let that happen" was taken for a reply.
     expect(asked).toContain('A line that only thanks him or acknowledges the point ("good question", "I hear you"), without saying anything to it, is not a reply');
     expect(asked).toContain("a brief or weak answer, or a question that presses the point, is.");
@@ -144,7 +145,7 @@ async function site(turns: Block[][], answer: Awaited<ReturnType<NonNullable<Par
 describe("the website takes the ending's parts and says the ending itself", () => {
   it("asks the check with his words from one line and the whole conversation, that line marked, and says a no as left unanswered", async () => {
     const { said, reply, sent, asked } = await site([[check("God does not let one soul bear another's burden.")], [end()]], false);
-    expect(asked).toEqual([["God does not let one soul bear another's burden.", markPoint(conversationLines(history), 4)]]);
+    expect(asked).toEqual([["God does not let one soul bear another's burden.", markPoint(conversationLines(history), 4, "God does not let one soul bear another's burden.")]]);
     expect(resultsOf(sent[1])).toContain(JSON.stringify(CHECKED.taken).slice(1, -1));
     expect(sent).toHaveLength(2);
     expect(reply.roundEnded).toBe("practice");
