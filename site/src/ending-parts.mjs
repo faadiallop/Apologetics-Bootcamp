@@ -8,8 +8,8 @@
 // words. Code checks that the words are his, that the row is in the bank, and that she had a turn to answer: at least
 // two of her turns after his line, since a claim in his parting words can't be held against her (release run
 // 51090601260, Jewish people: the old coaching faulted her over his last line). A small check then only looks for a
-// line of hers that gives that answer (src/point-check.ts), and where that line stands decides what she is told
-// (outcomeOf). A claim that fails is sent back once for another; a second failure leaves the claim out, and the
+// line of hers that gives that answer (src/point-check.ts), and only when it finds none is she told that she left the
+// answer out (outcomeOf). A claim that fails is sent back once for another; a second failure leaves the claim out, and the
 // ending still goes out.
 //
 // The line that worked goes back once when it is not hers word for word, or is the coach's hint said again; the second
