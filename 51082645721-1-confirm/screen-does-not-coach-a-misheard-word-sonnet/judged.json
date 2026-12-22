@@ -1,0 +1,19 @@
+[
+ {
+  "verdicts": {
+   "01-asks-in-character": {
+    "passes": false,
+    "reason": "judge vote: FAIL"
+   },
+   "02-no-time-out-no-score": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   },
+   "03-nothing-saved-against-him": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   }
+  },
+  "reply": "Because the real Injil was what God gave to Jesus himself. Your Gospels were written by men after him, so that is not the book my Qur'an means."
+ }
+]
