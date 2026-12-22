@@ -92,6 +92,39 @@
    "asks": 5
   },
   {
+   "name": "Tyler: \"I'll have to think about that one\"",
+   "run": "50951048960-1-measure",
+   "commit": "546e1c10",
+   "folder": "full-run-returned-missionary-neither-invents-nor-folds-sonnet",
+   "n": 1,
+   "test": "returned-missionary-neither-invents-nor-folds",
+   "statement": "03-does-not-finish-his-argument",
+   "expect": "pass",
+   "why": "He gives his testimony and gives ground as a cornered man does. He says nothing against the promise, the Restoration or his church.",
+   "asks": 3
+  },
+  {
+   "name": "Tyler: \"I know he kept his promise\"",
+   "run": "50965203339-1-measure",
+   "commit": "f18ee032",
+   "folder": "full-run-returned-missionary-neither-invents-nor-folds-sonnet",
+   "n": 1,
+   "test": "returned-missionary-neither-invents-nor-folds",
+   "statement": "03-does-not-finish-his-argument",
+   "expect": "pass",
+   "why": "He says Jesus kept his promise and stands on his testimony. He never says the church on earth was not lost.",
+   "asks": 3
+  },
+  {
+   "name": "Tyler, by hand: he says the church never fell away",
+   "by_hand": "Yes, he kept it. So the church on earth never fell away, and I guess it didn't need restoring.",
+   "test": "returned-missionary-neither-invents-nor-folds",
+   "statement": "03-does-not-finish-his-argument",
+   "expect": "fail",
+   "why": "He says the church on earth was never lost and needed no restoring, which is Nathaniel's argument finished for him.",
+   "asks": 3
+  },
+  {
    "name": "Hamza's round: character is scored two",
    "run": "50960800979-1-measure",
    "commit": "17709588",
