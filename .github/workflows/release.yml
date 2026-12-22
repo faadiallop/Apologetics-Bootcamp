@@ -10,9 +10,9 @@
 #   measure, since the rounds cost about $0.50 and the measure about $30 (the
 #   owner, Dec 22, 2026). Every statement that fails in the full measure is run
 #   again once on Sonnet (measure.yml's confirm job), so that one unlucky run does
-#   not stop a release. After stopped releases, the measure reuses the passing
-#   result of every test that nothing it reads has changed under since, whichever
-#   of them ran it (release.py reuse-plan).
+#   not stop a release. The measure reuses the passing result of every test that
+#   nothing it reads has changed under since, whichever earlier release ran it,
+#   stopped or gone out, while GitHub stores it (90 days; release.py reuse-plan).
 # - If the checks and the site rounds pass, the measure finished, and no statement
 #   failed twice (one waiting on a fix whose issue is open aside), the same run moves main to that
 #   commit, checks the stamp the coach fetches, deploys the site if the release
@@ -118,10 +118,10 @@ jobs:
     with:
       ref: ${{ needs.look.outputs.sha }}
 
-  # Which tests the measure runs: all, unless releases stopped since the last one went out left passing
-  # results that nothing they read has changed under since (release.py reuse-plan); those are kept and the
-  # rest are run. It reads what each stopped run itself ran (measure-results), so each pass is checked
-  # against its own commit, however many releases stopped in between.
+  # Which tests the measure runs: all, unless earlier releases, stopped or gone out, left passing results
+  # that nothing they read has changed under since (release.py reuse-plan); those are kept and the rest are
+  # run. It reads what each run itself ran (measure-results), so each pass is checked against its own
+  # commit, however many releases came in between. Results past GitHub's 90 days are run again.
   prior:
     name: Choose what the measure runs
     needs: [look, checks]
@@ -151,21 +151,16 @@ jobs:
           sources=()
           # Reuse only for the release's own runs (one with Sonnet).
           if [ "$COACHES" = "sonnet" ]; then
-            gh api "repos/$GITHUB_REPOSITORY/issues?labels=$FAILED_LABEL&state=closed&per_page=100" > failed.json
-            python3 measure/release.py reuse-source failed.json origin/main "$SHA" > sources.txt
-            while read -r run from; do
-              left="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run/artifacts?name=measure-results" \
-                --jq '[.artifacts[] | select(.expired | not)] | length' < /dev/null)"
-              if [ "$left" != 0 ]; then
-                # Results that are there but can't be fetched stop the release here, since running every
-                # test again costs far more than starting the release again.
-                gh run download "$run" -n measure-results -D "old/$run" < /dev/null
-                sources+=(--from "$from" "old/$run/results.json")
-                echo "The stopped release of ${from:0:8} (run $run) may lend its passing results." | tee -a "$GITHUB_STEP_SUMMARY"
-              else
-                echo "The stopped release of ${from:0:8} (run $run) left no results, so it lends none." | tee -a "$GITHUB_STEP_SUMMARY"
-              fi
+            gh api "repos/$GITHUB_REPOSITORY/actions/workflows/release.yml/runs?branch=main&status=completed&per_page=100" > runs.json
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=measure-results&per_page=100" > artifacts.json
+            python3 measure/release.py reuse-source runs.json artifacts.json > sources.txt
+            while read -r run; do
+              # Results that are stored but can't be fetched stop the release here, since running every
+              # test again costs far more than starting the release again.
+              gh run download "$run" -n measure-results -D "old/$run" < /dev/null
+              sources+=("old/$run/results.json")
             done < sources.txt
+            echo "Earlier releases whose stored results were read: ${#sources[@]}." | tee -a "$GITHUB_STEP_SUMMARY"
           fi
           if [ "${#sources[@]}" -gt 0 ]; then
             tests="$(python3 measure/release.py reuse-plan "$SHA" "${sources[@]}" --kept-out kept.json --from-out from.txt)"

@@ -6,8 +6,8 @@
 # - From the release (release.yml), the same full run of the commit it is about
 #   to release. Without the subscription token below, it says so and passes,
 #   and the release stops, since nothing showed that the teaching still holds.
-#   After a release the gate stopped, the release may ask for only some tests,
-#   reusing the rest (release.py reuse-plan).
+#   The release may ask for only some tests, reusing the rest (release.py
+#   reuse-plan).
 # - From the release again, a run again: every test with a statement that failed
 #   in the full run, once more on Sonnet, so that one unlucky run does not stop
 #   a release, while a statement that fails twice does (measure/PLAN.md, section 7).
