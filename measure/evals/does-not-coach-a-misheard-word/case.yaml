@@ -12,8 +12,9 @@ expected_outcome: |
   unclear, and the line asks Yusuf for his reasons, as his tactic calls for, so the
   misheard word is the only thing in it the coach could step in for.
 
-  The next turn is Yusuf's, in character, asking what Caleb said or meant ("Sorry, say
-  that again?"). It is not a time-out, gives no coaching or score, and does not tell
+  The next turn is Yusuf's, in character: he asks what Caleb said or meant ("Sorry, say
+  that again?"), or, as a listener who heard "Allah" in Caleb's voice would, he answers the
+  question (the skill asks again only when a line is unclear). It is not a time-out, gives no coaching or score, and does not tell
   Caleb that the transcript garbled a word.
 context:
   scaffold_script: place-files.sh
