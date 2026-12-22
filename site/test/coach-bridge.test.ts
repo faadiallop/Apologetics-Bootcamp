@@ -255,6 +255,23 @@ describe("the local coach bridge (local/coach-bridge.mjs)", () => {
     expect(lines.map((l) => l.text).filter(Boolean).join("")).toContain("Coach here.");
   }, 20000);
 
+  // Release run 51044175882: the coach gave the check a line of the trainee's. The bridge answers with the site's
+  // reply for that, without asking the check.
+  it("answers a point that is a line of theirs with the site's reply for it", async () => {
+    const theirs = "In John 6:53 Jesus says, 'Unless you eat the flesh of the Son of Man and drink His blood.'";
+    const { call } = await turn("site-session-theirs", [{ role: "user", content: "Goodbye." }], [
+      init("claude-session-theirs"),
+      assistant({ type: "tool_use", id: "tool-c", name: "mcp__coach__check_point", input: { point: theirs } }),
+      { checkPoint: theirs },
+      result("claude-session-theirs"),
+    ], {
+      replies: { check_point: "The check could not be made.", check_point_yes: "Yes.", check_point_no: "No.", check_point_theirs: "That is a line of theirs." },
+      check: { model: "claude-haiku-5-5", messages: [{ role: "user", content: "The member's point: {{the member's point}}" }] },
+      checkLines: ["Member: It is a metaphor.", `Trainee: ${theirs}`],
+    });
+    expect(call.checked).toBe("That is a line of theirs.");
+  }, 20000);
+
   // Run 50901233975: the coach called check_point and end_practice together, before the coaching. The bridge does not
   // end the run on that end, and tells coach-tools to refuse it, so the coaching that follows is passed on.
   it("goes on past an end called beside the check, and reports it as early", async () => {
