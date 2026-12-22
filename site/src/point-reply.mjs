@@ -4,7 +4,8 @@
 // Run 51051093906: told only yes, the coach quoted a hint's words as the trainee's (Witnesses, the Memorial) and said a
 // second point was answered too (atheism, evil). So with a yes the check copies the member's line where he first made
 // the point and the trainee's line that replied (the owner, Dec 22, 2026), and the site hands the coach her words only
-// when they are in one of her lines, word for word, after the line where he first made the point. Anything else
+// when they are in one of her lines, word for word, after both his line the check copied and the first line the
+// coach's words for the point come from. Anything else
 // keeps the yes or no and leaves the reply out, so the check never gives the coach words she did not say.
 
 import { runs, words } from "./point-owner.mjs";
@@ -42,8 +43,8 @@ function said(lines, speaker) {
   }).filter(Boolean);
 }
 
-/** Her reply as the check copied it, when it is in one of her lines after the line where he first made the point;
- *  else null. check: what readCheck gave. lines: the conversation as point-check.ts gives it. */
+/** Her reply as the check copied it, when it is in one of her lines after both the line where the check says he
+ *  first made the point and the first line the coach's words for it come from; else null. check: what readCheck gave. lines: the conversation as point-check.ts gives it. */
 export function confirmedReply(check, point, lines) {
   if (check?.answer !== true || !check.theirs) return null;
   const hers = words(check.theirs);
@@ -56,7 +57,10 @@ export function confirmedReply(check, point, lines) {
   const pointRuns = runs(point);
   const byPoint = pointWords.length >= FEWEST && pointWords.length < 6 ? firstWith((t) => has(t, pointWords))
     : firstWith((t) => [...runs(t)].some((r) => pointRuns.has(r)));
-  const first = Math.min(byCopy, byPoint);
-  if (first === Infinity) return null;
-  return said(lines, "Trainee").some((l) => l.at > first && has(l.text, hers)) ? check.theirs : null;
+  // After both: where the check says he first made it, and where the coach's words for it are (run 51060881359:
+  // the check copied an earlier line of his, and her question before the point passed as her reply).
+  const found = [byCopy, byPoint].filter((at) => at !== Infinity);
+  if (!found.length) return null;
+  const after = Math.max(...found);
+  return said(lines, "Trainee").some((l) => l.at > after && has(l.text, hers)) ? check.theirs : null;
 }

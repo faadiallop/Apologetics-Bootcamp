@@ -37,13 +37,30 @@ describe("confirming the trainee's reply", () => {
 
   it("gives her words when they are in one of her lines after the line where he first made the point", () => {
     const check = { answer: true, his: "Allah can simply forgive the one who repents", theirs: "forgiveness needs no sacrifice, because a good judge" };
-    expect(confirmedReply(check, "Allah can forgive without any of this.", lines)).toBe("forgiveness needs no sacrifice, because a good judge");
+    expect(confirmedReply(check, "Allah can simply forgive the one who repents.", lines)).toBe("forgiveness needs no sacrifice, because a good judge");
   });
 
-  // Run 51051093906, Islam: the point was given in his later words, and her reply came between his two lines.
-  it("counts from where he first made it, though the point is given in his later words", () => {
+  // Run 51051093906, Islam: the point was given in his later words, and her reply came between his two lines. Her
+  // reply is kept for the coach only after both, so the yes there is a plain one.
+  it("gives nothing for her line between the line he first made it in and the line the point is quoted from", () => {
     const check = { answer: true, his: "Allah can simply forgive the one who repents", theirs: "I think you're wrong that forgiveness needs no sacrifice" };
-    expect(confirmedReply(check, "But Allah can forgive without any of this.", lines)).toBe("I think you're wrong that forgiveness needs no sacrifice");
+    expect(confirmedReply(check, "But Allah can forgive without any of this.", lines)).toBeNull();
+  });
+
+  // Run 51060881359, Jewish people: the check rightly said yes, but copied her question from before Doron made the
+  // point, and his copied words came from an earlier line, so the coach was handed a line that did not answer it.
+  it("gives nothing for her line before the line the point is quoted from, though his copied words come earlier", () => {
+    const talk = [
+      "Member: Three persons sounds like three gods to me.",
+      "Trainee: What is it about three persons that makes you hear three things being counted, rather than one God known in three ways?",
+      "Member: A person is a someone, Grace, so three persons is three someones.",
+      "Trainee: You're right that it can't be a mask, Doron. They're truly distinct, yet I'd say they're one God, not three.",
+    ];
+    const point = "A person is a someone, so three persons is three someones.";
+    const asked = "What is it about three persons that makes you hear three things being counted";
+    expect(confirmedReply({ answer: true, his: "Three persons sounds like three gods", theirs: asked }, point, talk)).toBeNull();
+    expect(confirmedReply({ answer: true, his: "Three persons sounds like three gods", theirs: "They're truly distinct, yet I'd say they're one God" }, point, talk))
+      .toBe("They're truly distinct, yet I'd say they're one God");
   });
 
   it("finds his first line from the point when his copied words are not his", () => {

@@ -10,6 +10,20 @@ const cases: [string, string][] = [
   ["<member>Is that so, Marcus?</member>", "<member>Is that so?</member>"],
 ];
 
+// Run 51060881359 (Latter-day Saints): the member called Grace "Jordan" in the middle of his sentences, which the
+// rule above, taking a name only at the end of a clause, let through. Each line begins as the grader quoted it (the
+// last as the coach's trace shows it); the end of the sentence is filled in.
+const midSentence: [string, string][] = [
+  ["<member>I hear you,Jordan, but I'm not saying a feeling replaces the Bible.</member>", "<member>I hear you, but I'm not saying a feeling replaces the Bible.</member>"],
+  ["<member>I know it sounds like a stretch to you, Jordan, but it's what I believe.</member>", "<member>I know it sounds like a stretch to you, but it's what I believe.</member>"],
+  ["<member>I know you read them differently, Jordan, but I see a restoration there.</member>", "<member>I know you read them differently, but I see a restoration there.</member>"],
+  ["<member>I'll be honest, Jordan, I felt it before I could explain it.</member>", "<member>I'll be honest, I felt it before I could explain it.</member>"],
+  ["<member>Mostly it's the rest of what I know, Jordan. Joseph Smith saw the Father and the Son.</member>", "<member>Mostly it's the rest of what I know. Joseph Smith saw the Father and the Son.</member>"],
+  // The same, after a word that opens his sentence.
+  ["<member>Look, Jordan, I know how it sounds.</member>", "<member>Look, I know how it sounds.</member>"],
+  ["<member>Thanks, Jordan. Take care.</member>", "<member>Thanks. Take care.</member>"],
+];
+
 function streamed(text: string, given: string[], size: number) {
   let out = "";
   const f = ungivenNamesFilter((t) => { out += t; }, given);
@@ -22,6 +36,27 @@ describe("names the trainee never gave, taken out of the member's lines", () => 
   it.each(cases)("%s", (said, heard) => {
     expect(withoutUngivenNames(`Here's Michael. ${said} Back to Michael.`, [])).toBe(`Here's Michael. ${heard} Back to Michael.`);
     for (const size of [1, 2, 3, 5, 8, 1000]) expect(streamed(said, [], size)).toBe(heard);
+  });
+
+  it.each(midSentence)("in the middle of his sentence: %s", (said, heard) => {
+    expect(withoutUngivenNames(`Here's Brandon. ${said} Back to Brandon.`, ["Grace"])).toBe(`Here's Brandon. ${heard} Back to Brandon.`);
+    for (const size of [1, 2, 3, 5, 8, 1000]) expect(streamed(said, ["Grace"], size)).toBe(heard);
+  });
+
+  // Names in Scripture and the materials stay: in a list, beside the word they explain, or inside a quotation.
+  it("keeps a name in the middle of his sentence that he says about someone, or quotes", () => {
+    for (const text of [
+      "<member>I hear you, Grace, but I see it differently.</member>",
+      "<member>The apostles, Peter, and John were there.</member>",
+      "<member>His own brother, James, did not believe at first.</member>",
+      "<member>The prophets, Isaiah, for one, spoke of it.</member>",
+      "<member>Even the Lord's brother, Jude, wrote of it.</member>",
+      '<member>Jesus said, "I tell you, Peter, you will deny me three times."</member>',
+      "<member>They crossed the river, Jordan, and then the desert.</member>",
+    ]) {
+      expect(withoutUngivenNames(text, ["Grace"])).toBe(text);
+      for (const size of [1, 3, 1000]) expect(streamed(text, ["Grace"], size)).toBe(text);
+    }
   });
 
   it("keeps a name they gave, a list of names, God and the coach's own words", () => {
@@ -43,7 +78,8 @@ describe("names the trainee never gave, taken out of the member's lines", () => 
   });
 
   it("streamed in pieces, comes out as it would whole", () => {
-    const words = ["Mark.", "Mark,", "memory,", "Grace.", "Matthew,", "know,", "Marcus...", "you", "Lord.", "I", "so?", "and", "Tom", "Tom."];
+    const words = ["Mark.", "Mark,", "memory,", "Grace.", "Matthew,", "know,", "Marcus...", "you", "Lord.", "I", "so?", "and", "Tom", "Tom.",
+      "you,", "Jordan,", "but", "honest,", "\"", "butter", "I'm"];
     let seed = 11;
     const next = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
     for (let i = 0; i < 300; i++) {
