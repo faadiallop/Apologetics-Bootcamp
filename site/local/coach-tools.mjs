@@ -31,9 +31,10 @@ async function endCameEarly() {
   return false;
 }
 
-// What the tool answered goes into the bridge's record (coach-bridge.mjs, /trace); a lost note loses only the record.
-function answer(id, name, text) {
-  fetch(`${bridge}/trace`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ run, name, text }) }).catch(() => {});
+// What the tool answered goes into the bridge's record (coach-bridge.mjs, /trace) before the answer is sent, so the
+// record has it by the time the coach does; a lost note loses only the record.
+async function answer(id, name, text) {
+  await fetch(`${bridge}/trace`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ run, name, text }) }).catch(() => {});
   return send({ id, result: { content: [{ type: "text", text }] } });
 }
 

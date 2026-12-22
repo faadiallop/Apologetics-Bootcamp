@@ -48,6 +48,8 @@ const endings = new Map();
 const endVerdicts = new Map();
 // The coach's own words in a text: what is left outside the member's marks.
 const coachWords = (text) => /\p{L}/u.test(text.replace(/<member>[\s\S]*?(<\/member>|$)/g, ""));
+// Coaching that end_practice carries, which the website says when he said none after the check (src/anthropic.ts, coachingToSay).
+const carriesCoaching = (input) => typeof input?.coaching === "string" && coachWords(input.coaching);
 // The record of what the coach did and what the site answered, in the order it happened, for each round's
 // report (rounds/coach-steps.mjs). Practice rounds of Dec 21, 2026 failed at the end of a practice in ways no
 // report could show, since none kept the coach's tool calls; GET /trace gives this record.
@@ -169,7 +171,7 @@ function runCoach(body, write) {
               let early = false;
               if (ending && b.name === PREFIX + "check_point") ending.checked = true;
               if (ending && b.name === PREFIX + "end_practice") {
-                early = !ending.refused && !(ending.checked && ending.coached);
+                early = !ending.refused && !(ending.checked && (ending.coached || carriesCoaching(b.input)));
                 if (early) ending.refused = true;
                 endVerdicts.get(run)?.push(early);
               }
