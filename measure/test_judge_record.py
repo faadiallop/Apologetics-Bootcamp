@@ -85,7 +85,7 @@ class Case(unittest.TestCase):
 class WhatTheJudgeIsSent(Case):
     """Through the whole runner, with a stand-in for Claude Code: nothing is sent."""
 
-    def grade(self, text, answer="PASS\nHe says \"Everyone knows it.\""):
+    def grade(self, text, answer="PASS", why=""):
         kept = os.path.join(self.root, "claude-eval-0", "out")
         os.makedirs(kept, exist_ok=True)
         with open(os.path.join(kept, "trace.jsonl"), "w", encoding="utf-8") as f:
@@ -98,6 +98,8 @@ class WhatTheJudgeIsSent(Case):
                     json.dump({"costUsd": 0.3, "cases": [{"arms": {"with": [
                         {"costUsd": 0.3, "tracePath": os.path.join(kept, "trace.jsonl"), "graders": []}]}}]}, f)
                 return None
+            if run_tests.REASON_SYSTEM in cmd:
+                return mock.Mock(stdout=json.dumps({"result": why, "total_cost_usd": 0.01}))
             sent.append(kw["input"])
             return mock.Mock(stdout=json.dumps({"result": answer, "total_cost_usd": 0.01}))
 
@@ -122,13 +124,13 @@ class WhatTheJudgeIsSent(Case):
         self.assertNotIn("SKILL TEXT SKILL TEXT", sent[0])
 
     def test_the_judges_reason_and_what_it_was_shown_are_kept(self):
-        row, sent, judged = self.grade(long_run(), "**FAIL**\n\nHe says \"Everyone knows it.\"")
+        row, sent, judged = self.grade(long_run(), "FAIL", 'He says "Everyone knows it."')
         self.assertEqual(row["verdicts"], {"01-a": {"passes": False, "reason": 'judge: He says "Everyone knows it."'}})
         self.assertEqual(judged["verdicts"], row["verdicts"])
         self.assertIn(judged["shown"], sent[0])
 
     def test_the_reason_of_a_failing_statement_is_printed(self):
-        row, _, _ = self.grade(long_run(), "FAIL. He explains it himself.")
+        row, _, _ = self.grade(long_run(), "FAIL", "He explains it himself.")
         out = io.StringIO()
         with contextlib.redirect_stdout(out):
             run_tests.show({"kind": "full run", "rev": "0" * 40, "cost": 0.3, "results": [row],

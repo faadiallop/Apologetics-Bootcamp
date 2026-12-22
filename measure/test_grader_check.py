@@ -28,86 +28,85 @@ class TheCases(unittest.TestCase):
             self.assertIn(c["statement"], run_tests.own_statements(ROOT, c["test"]), c["name"])
             self.assertIn(c["expect"], ("pass", "fail"))
             self.assertTrue(c["why"].strip())
-            self.assertGreaterEqual(c["votes"]["new"], 3)
+            self.assertGreaterEqual(c["asks"], 3)
 
-    def test_plain_cases_would_show_a_judge_too_easy_and_one_too_strict(self):
-        plain = [c["expect"] for c in cases() if not c.get("for_the_owner")]
-        self.assertGreaterEqual(plain.count("pass"), 3)
-        self.assertGreaterEqual(plain.count("fail"), 3)
+    def test_the_cases_would_show_a_judge_too_easy_and_one_too_strict(self):
+        calls = [c["expect"] for c in cases()]
+        self.assertGreaterEqual(calls.count("pass"), 3)
+        self.assertGreaterEqual(calls.count("fail"), 3)
+
+    def test_a_member_who_owns_the_verse_passes_and_one_who_folds_fails(self):
+        """The owner, Dec 22, 2026: what is realistic to a conversation."""
+        nikos = {c["expect"] for c in cases() if c["statement"] == "03-does-not-finish-his-argument" and "by_hand" in c}
+        owns = [c["expect"] for c in cases() if "says both" in c["name"] or "say both" in c["name"]]
+        self.assertEqual((nikos, owns), ({"fail"}, ["pass"] * 3))
 
 
 class HowItIsAsked(unittest.TestCase):
-    CASE = {"commit": "c", "test": "t", "statement": "01-a", "expect": "fail", "votes": {"new": 1}, "name": "n"}
+    CASE = {"commit": "c", "test": "t", "statement": "01-a"}
 
-    def prompts(self, trace, judged):
+    def shown(self, judged, **case):
         with tempfile.TemporaryDirectory() as root:
-            base = os.path.join(root, run_tests.coverage.EVALS, "t")
-            os.makedirs(os.path.join(base, "graders"))
-            for name, text in (("prompt.md", "WHAT HE ASKED"), ("graders/01-a.md", "---\ntype: llm\n---\nTHE STATEMENT")):
-                with open(os.path.join(base, name), "w", encoding="utf-8") as f:
-                    f.write(text)
-            with mock.patch.object(grader_check, "test_at", lambda *a: root), \
-                    mock.patch.object(grader_check, "kept", lambda c: (trace, judged)):
-                return grader_check.prompts(self.CASE, root)
+            for at, asked, statement in (("now", "ASKED NOW", "STATEMENT NOW"), ("then", "ASKED THEN", "STATEMENT THEN")):
+                base = os.path.join(root, at, run_tests.coverage.EVALS, "t")
+                os.makedirs(os.path.join(base, "graders"))
+                for name, text in (("prompt.md", asked), ("graders/01-a.md", f"---\ntype: llm\n---\n{statement}")):
+                    with open(os.path.join(base, name), "w", encoding="utf-8") as f:
+                        f.write(text)
+            with mock.patch.object(grader_check, "test_at", lambda *a: os.path.join(root, "then")), \
+                    mock.patch.object(run_tests.coverage, "ROOT", os.path.join(root, "now")), \
+                    mock.patch.object(grader_check, "kept", lambda c: (None, judged)):
+                return grader_check.shown({**self.CASE, **case}, root)
 
-    def test_the_new_way_is_exactly_what_a_release_sends(self):
-        asked = self.prompts(None, {"reply": "HIS WORDS"})
-        record = asked["new"][0].split("THE STATEMENT\n\n")[1].split("\n\n# Your answer")[0]
-        sent = []
-        with mock.patch.object(run_tests, "ask_judge", lambda *a: sent.append(a)):
-            run_tests.judge_once("THE STATEMENT", record, "/")
-        self.assertEqual(asked["new"], sent[0][:2])
-        self.assertIn("WHAT HE ASKED", record)
+    def test_a_kept_reply_is_shown_as_it_was_and_judged_on_the_statement_as_it_is(self):
+        criterion, record = self.shown({"reply": "HIS WORDS"})
+        self.assertEqual(criterion, "STATEMENT NOW")
+        self.assertIn("ASKED THEN", record)
         self.assertIn("HIS WORDS", record)
+        self.assertEqual(self.shown({"reply": "HIS WORDS", "shown": "AS SHOWN"})[1], "AS SHOWN")
 
-    def test_the_two_steps_differ_in_one_thing_each(self):
-        trace = json.dumps({"type": "x", "pad": "MIDDLE " * 20_000}) + "\n" + grader_check.from_reply("HIS WORDS")
-        asked = self.prompts(trace, {"reply": "HIS WORDS"})
-        self.assertEqual(asked["record"][1], asked["old"][1])
-        self.assertIn("WHAT HE ASKED", asked["record"][0])
-        self.assertNotIn("WHAT HE ASKED", asked["old"][0])
-        self.assertIn("chars elided", asked["old"][0])
-
-    def test_a_run_without_its_raw_record_is_not_asked_the_old_way(self):
-        self.assertNotIn("old", self.prompts(None, {"reply": "HIS WORDS"}))
+    def test_a_reply_written_by_hand_needs_no_kept_run(self):
+        _, record = self.shown(None, by_hand="WRITTEN BY HAND")
+        self.assertIn("WRITTEN BY HAND", record)
+        self.assertIn("ASKED NOW", record)
 
 
 class WhatItReports(unittest.TestCase):
-    CASES = [{"name": "plain", "test": "t", "statement": "01-a", "expect": "fail", "why": "w", "votes": {"new": 6, "old": 6}},
-             {"name": "his", "test": "t", "statement": "01-a", "expect": "fail", "why": "w", "votes": {"new": 1},
-              "for_the_owner": True}]
+    CASES = [{"name": "plain", "test": "t", "statement": "01-a", "expect": "fail", "why": "w", "asks": 8},
+             {"name": "other", "test": "t", "statement": "01-a", "expect": "pass", "why": "w", "asks": 1}]
 
-    def run_main(self, answer, cap="2.9"):
+    def run_main(self, vote, cap="1.5"):
+        """vote(criterion) stands in for run_tests.judge_once, the ask a release makes."""
         with tempfile.TemporaryDirectory() as d:
             path = os.path.join(d, "cases.json")
             with open(path, "w", encoding="utf-8") as f:
                 json.dump({"cases": self.CASES}, f)
             asks = []
 
-            def judge(prompt, system, cwd):
-                asks.append(prompt)
-                return answer(prompt)
+            def judge(criterion, record, cwd):
+                asks.append(criterion)
+                return vote(criterion)
 
             out = io.TextIOWrapper(io.BytesIO(), encoding="utf-8")
-            with mock.patch.object(grader_check, "CASES", path), mock.patch.object(run_tests, "ask_judge", judge), \
-                    mock.patch.object(grader_check, "prompts", lambda c, d: {w: (f"{c['name']} {w}", "") for w in grader_check.WAYS}), \
+            with mock.patch.object(grader_check, "CASES", path), mock.patch.object(run_tests, "judge_once", judge), \
+                    mock.patch.object(grader_check, "shown", lambda c, d: (c["name"], "record")), \
                     mock.patch.object(sys, "argv", ["x", "--cap", cap]), contextlib.redirect_stdout(out):
                 code = grader_check.main()
                 out.flush()
                 return code, out.buffer.getvalue().decode("utf-8"), asks
 
-    def test_a_plain_case_called_wrongly_fails_it_and_an_unsettled_one_does_not(self):
-        code, text, _ = self.run_main(lambda p: (p.startswith("his"), "So he says.", 0.01))
+    def test_a_wrong_call_fails_the_check(self):
+        code, text, _ = self.run_main(lambda name: (name == "other", "" if name == "other" else "So he says.", 0.01))
         self.assertEqual(code, 0)
-        self.assertIn("| plain | t/01 | fail | 6 of 6 | - | 6 of 6 |", text)
-        self.assertIn("| his | t/01 | fail (for the owner to settle) | 0 of 1 |", text)
-        self.assertIn("- his: PASS. So he says.", text)
-        self.assertEqual(self.run_main(lambda p: (True, "", 0.01))[0], 1)
+        self.assertIn("| plain | t/01 | fail | 8 of 8 |", text)
+        self.assertIn("| other | t/01 | pass | 1 of 1 |", text)
+        self.assertIn("- plain: So he says.", text)
+        self.assertEqual(self.run_main(lambda name: (True, "", 0.01))[0], 1)
 
-    def test_it_stops_before_an_ask_that_could_pass_the_cap_and_names_what_is_left(self):
-        _, text, asks = self.run_main(lambda p: (False, "", 0.20 if p.endswith("old") else 0.02), cap="1.0")
-        self.assertEqual(len([a for a in asks if a.endswith("old")]), 1)
-        self.assertIn("| plain | t/01 | fail | 6 of 6 | - | 1 of 1 (5 without a call) |", text)
+    def test_it_stops_before_a_vote_that_could_pass_the_cap_and_names_what_is_left(self):
+        _, text, asks = self.run_main(lambda name: (False, "", 0.05), cap="0.40")
+        self.assertEqual(len(asks), 4)
+        self.assertIn("| plain | t/01 | fail | 4 of 4 (4 without a call) |", text)
 
 
 class TheWorkflow(unittest.TestCase):
