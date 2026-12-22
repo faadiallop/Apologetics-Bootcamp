@@ -167,31 +167,38 @@ export function coachRequest(groupId: string, mode: Mode = "training") {
   };
 }
 
-export function askAgain(stop: string | null, toolCalls: number, content: Anthropic.ContentBlock[]): boolean {
+export function askAgain(stop: string | null, toolCalls: number, content: Anthropic.ContentBlock[], early = earlyEnds(content)): boolean {
   if (stop !== "tool_use" || toolCalls === 0) return false;
-  // The coaching waits on the check's answer, so a check always gets its answer back, unless the end came with it.
-  const ends = content.some((b) => b.type === "tool_use" && b.name === "end_practice");
-  if (content.some((b) => b.type === "tool_use" && b.name === "check_point") && !ends) return true;
+  // The coaching waits on the check's answer, so a check always gets its answer back, and an end called beside it,
+  // before the coaching, is refused and asked again.
+  const ends = content.filter((b) => b.type === "tool_use" && b.name === "end_practice" && !early.has(b.id));
+  if ((early.size || content.some((b) => b.type === "tool_use" && b.name === "check_point")) && !ends.length) return true;
   return !content.some((b) => b.type === "text" && b.text.trim() !== "");
 }
 
 /** The coach's own words in a text: what is left outside the member's marks (his goodbye is inside them). */
 export const coachWords = (text: string) => /\p{L}/u.test(text.replace(/<member>[\s\S]*?(<\/member>|$)/g, ""));
 
-/** How a practice's end goes: every end_practice is taken, and the website says the parting and the coaching that the
- *  first one carries when the coach said no coaching of his own after the check and before it (sayFor). The refusal
- *  that stood here from #390 to #404 (an end with no check and no coaching after it was refused once) fired in none of
- *  the thirty-odd practice endings after the end came to carry the coaching (#406 to #412), so it was taken out at the
- *  owner's word (Dec 22, 2026). The state carries across the asks of one turn. */
-export type EndState = { checked: boolean; coached: boolean; sayFor?: string };
-export const newEndState = (): EndState => ({ checked: false, coached: false });
-export function followEnding(content: Anthropic.ContentBlock[], state: EndState = newEndState()): void {
+/** The one rule for ending a practice: the first end_practice of a turn is refused unless the coach has called
+ *  check_point and then said words of his own (the coaching, outside the member's marks). Only one end is refused, so
+ *  the next one is always taken. Today's practice rounds ended without coaching in three orders, each of which this
+ *  refuses once: the check and the end together after the goodbye (run 50901233975), the same with the check called
+ *  again beside the next end (runs 50907920026, 50917307188), and the goodbye and the end with no check (run
+ *  50922215963). The state carries across the asks of one turn. */
+export type EndState = { checked: boolean; coached: boolean; refused: boolean; sayFor?: string };
+export const newEndState = (): EndState => ({ checked: false, coached: false, refused: false });
+export function earlyEnds(content: Anthropic.ContentBlock[], state: EndState = newEndState()): Set<string> {
+  const early = new Set<string>();
   for (const b of content) {
     if (b.type === "text" && state.checked && coachWords(b.text)) state.coached = true;
     if (b.type !== "tool_use") continue;
     if (b.name === "check_point") state.checked = true;
-    else if (b.name === "end_practice" && !state.coached && !state.sayFor && coachingToSay(b.input)) state.sayFor = b.id;
+    else if (b.name === "end_practice" && !state.refused && !(state.checked && (state.coached || coachingToSay(b.input)))) {
+      early.add(b.id);
+      state.refused = true;
+    } else if (b.name === "end_practice" && !state.coached && !state.sayFor && coachingToSay(b.input)) state.sayFor = b.id;
   }
+  return early;
 }
 
 /** The coaching that end_practice carries, when it has words of the coach's own. Practice rounds of Dec 21, 2026 (run
@@ -223,6 +230,8 @@ export const CHECKED = {
   yes: "Yes: they replied to it." + note("now coach the round, with the member's parting first if he has not yet left: say that they did answer this point, quote a few words of their reply, and give a fuller answer."),
   no: "No: none of their lines replied to it." + note("now coach the round, with the member's parting first if he has not yet left: name it as the point they left unanswered."),
   unknown: "The check could not be made." + note("now coach the round, with the member's parting first if he has not yet left, judging from their lines yourself whether they replied to this point."),
+  /** For end_practice called beside the check, before the coaching. */
+  early: "Not yet: the conversation has not ended." + note("they have heard no coaching by the check's answer. If you have not called check_point in this turn, call it now, alone, with the member's strongest point. Then give the coaching in full by its answer, without a word about the check, this note or the website, and then call end_practice."),
 };
 
 export interface CoachResponse {
@@ -272,7 +281,7 @@ export function makeBridgeModels(url: string, sessionId: string, groupId: string
       headers: { "content-type": "application/json" },
       body: JSON.stringify({
         session: sessionId, model, system: system.map((s) => s.text), tools,
-        replies: { ...TOOL_REPLIES, check_point: CHECKED.unknown, check_point_yes: CHECKED.yes, check_point_no: CHECKED.no },
+        replies: { ...TOOL_REPLIES, check_point: CHECKED.unknown, check_point_yes: CHECKED.yes, check_point_no: CHECKED.no, end_practice_early: CHECKED.early },
         // The bridge answers the check itself, within the run: this request, with the point put in its place.
         check: mode === "practice" ? pointCheckRequest(POINT_SLOT, conversationLines(messages.map((m) => ({
           role: m.role === "user" ? "user" : "assistant", content: typeof m.content === "string" ? m.content : "" })))) : null,
@@ -327,7 +336,7 @@ function coachWith(record: Record, tools: Set<string>, call: CallCoach, checkPoi
         if (cutOff) reply.cutOff = true;
 
         const results: Anthropic.ToolResultBlockParam[] = [];
-        followEnding(res.content, ending);
+        const early = earlyEnds(res.content, ending);
         for (const block of res.content) {
           if (block.type === "text") said.push(withoutToolMarkup(block.text));
           if (block.type !== "tool_use") continue;
@@ -360,9 +369,11 @@ function coachWith(record: Record, tools: Set<string>, call: CallCoach, checkPoi
             // Words after the check in the same content mean it was answered within the run (the local bridge does).
             // So does an end taken after it: the coaching is in hand, and nothing waits on this answer.
             const within = answeredWithin(res.content, block.id)
-              || res.content.some((b) => b.type === "tool_use" && b.name === "end_practice");
+              || res.content.some((b) => b.type === "tool_use" && b.name === "end_practice" && !early.has(b.id));
             const answer = within || !point || !checkPoint ? null : await checkPoint(point, conversationLines(history));
             content = within ? "Noted." : answer === true ? CHECKED.yes : answer === false ? CHECKED.no : CHECKED.unknown;
+          } else if (block.name === "end_practice" && early.has(block.id)) {
+            content = CHECKED.early;
           } else if (block.name === "end_practice") {
             // Said for him only when he gave no coaching of his own after the check's answer, before this end: run
             // 50933139308 (Islam, icon veneration), where he went on after the end to say he had given it "in full above".
@@ -390,7 +401,7 @@ function coachWith(record: Record, tools: Set<string>, call: CallCoach, checkPoi
           }
           results.push({ type: "tool_result", tool_use_id: block.id, content });
         }
-        if (saidForHim || !askAgain(res.stop_reason, results.length, res.content)) break;
+        if (saidForHim || !askAgain(res.stop_reason, results.length, res.content, early)) break;
         messages.push({ role: "assistant", content: res.content });
         messages.push({ role: "user", content: results });
       }

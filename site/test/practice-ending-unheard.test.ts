@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { followEnding, newEndState } from "../src/anthropic";
+import { earlyEnds, newEndState } from "../src/anthropic";
 import { useFakeCoach } from "./fake-claude-code";
 
 // The end of a practice as the bridge's record showed it in run 50933139308 (icon veneration's first try and Islam's
@@ -49,13 +49,13 @@ describe("which end has its coaching said for him", () => {
 
   it("the end taken after the check with no coaching of his own before it", () => {
     const state = newEndState();
-    followEnding(blocks(check, end, { type: "text", text: "I've said it all above." }), state);
+    earlyEnds(blocks(check, end, { type: "text", text: "I've said it all above." }), state);
     expect(state.sayFor).toBe("e1");
   });
 
   it("none, when he coached aloud after the check", () => {
     const state = newEndState();
-    followEnding(blocks(check, { type: "text", text: "Coach here. Well done." }, end), state);
+    earlyEnds(blocks(check, { type: "text", text: "Coach here. Well done." }, end), state);
     expect(state.sayFor).toBeUndefined();
   });
 });

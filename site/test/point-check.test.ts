@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { CHECKED, coachWords, followEnding, makeBridgeModels, newEndState } from "../src/anthropic";
+import { CHECKED, coachWords, earlyEnds, makeBridgeModels, newEndState } from "../src/anthropic";
 import { POINT_CHECK_MODEL, POINT_SLOT, conversationLines, makePointCheck, pointCheckRequest, readAnswer } from "../src/point-check";
 import { checkPoint } from "../local/point-check.mjs";
 
@@ -121,47 +121,70 @@ describe("the coach settles the point before he speaks, and coaches by the check
 });
 
 // Practice rounds of Dec 21, 2026 (run 50901233975): in all four failed tries the coach gave the member's parting, then
-// called check_point and end_practice together, and the website ended the conversation before any coaching. From #390
-// to #404 such an end was refused once; since #406 the end carries the coaching and the website says it, and the
-// refusal fired in none of the endings after that, so it was taken out (the owner, Dec 22, 2026). These tests stood
-// for the refusal and now say what happens in its place.
-describe("an end called beside the check is taken, and the coaching it carries is said", () => {
-  const carrying = { ...end, input: { ...end.input, parting: "", coaching: "Coach here. You answered it." } };
-
-  it("takes the end beside the check at once, and says the coaching it carries", async () => {
-    const sent = bridgeAnswering([[{ type: "text", text: "<member>I must go.</member>" }, check("A point."), carrying]]);
-    const reply = await makeBridgeModels("http://bridge.test", "s1", "islam", () => {}, "practice", async () => true).coach(history);
-    expect(sent).toHaveLength(1);
-    expect(reply.roundEnded).toBe("practice");
-    expect(reply.text).toBe("<member>I must go.</member>\n\nCoach here. You answered it.");
-  });
-
-  // What the refusal guarded: an end that carries no coaching, after the goodbye, now closes the practice with none.
-  it("takes an end that carries no coaching too, so the practice closes with none (the refusal no longer asks again)", async () => {
-    const sent = bridgeAnswering([[{ type: "text", text: "<member>I must go.</member>" }, check("A point."), end]]);
-    const reply = await makeBridgeModels("http://bridge.test", "s1", "islam", () => {}, "practice", async () => true).coach(history);
-    expect(sent).toHaveLength(1);
-    expect(reply.roundEnded).toBe("practice");
-    expect(reply.text).toBe("<member>I must go.</member>");
-  });
-
-  it("takes an end with no check before it", async () => {
-    const sent = bridgeAnswering([[{ type: "text", text: "<member>I must go.</member>" }, carrying]]);
-    const reply = await makeBridgeModels("http://bridge.test", "s1", "islam", () => {}, "practice", async () => true).coach(history);
-    expect(sent).toHaveLength(1);
+// called check_point and end_practice together, and the website ended the conversation before any coaching.
+describe("an end called beside the check, before the coaching, is refused", () => {
+  it("answers the check, refuses the end, and asks again until the coaching is said and the end comes after it", async () => {
+    const sent = bridgeAnswering([
+      [{ type: "text", text: "<member>I must go.</member>" }, check("A point."), end],
+      [{ type: "text", text: "Coach here. You answered it." }, { ...end, id: "e2" }],
+    ]);
+    const models = makeBridgeModels("http://bridge.test", "s1", "islam", () => {}, "practice", async () => true);
+    const reply = await models.coach(history);
+    expect(sent).toHaveLength(2);
+    const results = JSON.stringify(sent[1].messages.at(-1));
+    expect(results).toContain(JSON.stringify(CHECKED.yes).slice(1, -1));
+    expect(results).toContain(JSON.stringify(CHECKED.early).slice(1, -1));
     expect(reply.roundEnded).toBe("practice");
     expect(reply.text).toContain("Coach here.");
   });
 
-  it("says the carried coaching only when he coached none aloud after the check and before the end", () => {
+  it("does not end the conversation on the early end alone", async () => {
+    bridgeAnswering([[check("A point."), end], [{ type: "text", text: "Still nothing." }], [{ type: "text", text: "x" }], [{ type: "text", text: "y" }]]);
+    const reply = await makeBridgeModels("http://bridge.test", "s1", "islam", () => {}, "practice", async () => false).coach(history);
+    expect(reply.roundEnded).toBeUndefined();
+  });
+
+  // Run 50917307188: the coach coached, then called the check again beside each end, and every end was refused, so it
+  // gave the coaching three or four times and told the trainee the site had not registered it.
+  it("counts only the first check, and refuses one end at most", async () => {
+    const sent = bridgeAnswering([
+      [{ type: "text", text: "<member>I must go.</member>" }, check("A point."), end],
+      [{ type: "text", text: "Coach here. You answered it." }, { ...check("A point."), id: "c2" }, { ...end, id: "e2" }],
+    ]);
+    const reply = await makeBridgeModels("http://bridge.test", "s1", "islam", () => {}, "practice", async () => true).coach(history);
+    expect(sent).toHaveLength(2);
+    expect(reply.roundEnded).toBe("practice");
+    const blocks = (...b: object[]) => b as never;
+    expect([...earlyEnds(blocks(check("p"), end, { ...check("p"), id: "c2" }, { ...end, id: "e2" }))]).toEqual(["e1"]);
+    expect([...earlyEnds(blocks({ type: "text", text: "Coaching." }, check("p"), end))]).toEqual(["e1"]);
+    const state = newEndState();
+    expect([...earlyEnds(blocks(check("p"), end), state)]).toEqual(["e1"]);
+    expect([...earlyEnds(blocks({ ...check("p"), id: "c2" }, { ...end, id: "e2" }), state)]).toEqual([]);
+  });
+
+  // The one rule: the first end of a turn is refused unless the check came and then the coach's own words, outside the
+  // member's marks. Run 50922215963: the coach gave the goodbye and ended with no check and no coaching.
+  it("asks again after an end with no check, until the check, the coaching and the end come", async () => {
+    const sent = bridgeAnswering([
+      [{ type: "text", text: "<member>I must go.</member>" }, end],
+      [check("A point.")],
+      [{ type: "text", text: "Coach here. You answered it." }, { ...end, id: "e2" }],
+    ]);
+    const reply = await makeBridgeModels("http://bridge.test", "s1", "islam", () => {}, "practice", async () => true).coach(history);
+    expect(sent).toHaveLength(3);
+    expect(JSON.stringify(sent[1].messages.at(-1))).toContain(JSON.stringify(CHECKED.early).slice(1, -1));
+    expect(reply.roundEnded).toBe("practice");
+  });
+
+  it("takes the first end only after the check and then the coach's own words", () => {
     const blocks = (...b: object[]) => b as never;
     const text = (t: string) => ({ type: "text", text: t });
-    const said = (...b: object[]) => { const state = newEndState(); followEnding(blocks(...b), state); return state.sayFor; };
-    expect(said(check("p"), carrying)).toBe("e1");
-    expect(said(check("p"), text("Coach here. Well done."), carrying)).toBeUndefined();
-    expect(said(check("p"), text("<member>Goodbye, my friend.</member>"), carrying)).toBe("e1");
-    expect(said(check("p"), text("<member>Goodbye.</member> Coach here. Well done."), carrying)).toBeUndefined();
-    expect(said(check("p"), end)).toBeUndefined();
+    expect([...earlyEnds(blocks(check("p"), end))]).toEqual(["e1"]);
+    expect([...earlyEnds(blocks(check("p"), text("Coach here. Well done."), end))]).toEqual([]);
+    expect([...earlyEnds(blocks(check("p"), text("<member>Goodbye, my friend.</member>"), end))]).toEqual(["e1"]);
+    expect([...earlyEnds(blocks(check("p"), text("<member>Goodbye.</member> Coach here. Well done."), end))]).toEqual([]);
+    expect([...earlyEnds(blocks(text("<member>Goodbye.</member>"), end))]).toEqual(["e1"]);
+    expect([...earlyEnds(blocks(text("Coach here. Well done."), end))]).toEqual(["e1"]);
     expect(coachWords("<member>Bye, bye.</member>  ")).toBe(false);
     expect(coachWords("<member>Bye.</member> Coach here.")).toBe(true);
   });

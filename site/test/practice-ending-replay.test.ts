@@ -145,45 +145,44 @@ describe("the end of a practice conversation, through the real bridge, tool serv
     expect(replies.map(([t]) => t)).toEqual(["check_point", "end_practice"]);
   }, 20000);
 
-  // The orders below ended with no coaching before #390. From #390 to #404 the end in each was refused once and the
-  // coaching came after; the refusal was taken out (the owner, Dec 22, 2026), since the end came to carry the coaching
-  // (#406) and the refusal fired in none of the endings after that. Each end here carries no coaching, as before #406,
-  // so each now shows what the refusal had guarded: the practice closes on the first end, with no coaching said.
-  it("the order that failed first: the check and the end together after the parting close it with no coaching", async () => {
+  it("the order that failed first: the check and the end together after the parting, then the coaching and the end", async () => {
     const { reply, requests, replies } = await ending([[parting, check, end], [coaching, end]]);
-    expect(replies.map(([tool]) => tool)).toEqual(["check_point", "end_practice"]);
-    expect(replies.some(([, text]) => text.includes("Not yet"))).toBe(false);
-    expect(reply.roundEnded).toBe("practice");
-    expect(reply.text).not.toContain("Coach here.");
-    expect(requests).toBe(1);
-  }, 20000);
-
-  it("the order of the later failures: the same, with the check called again beside the second end", async () => {
-    const { reply, replies } = await ending([[parting, check, end], [coaching, check, end]]);
-    expect(replies.filter(([tool]) => tool === "end_practice")).toHaveLength(1);
-    expect(reply.roundEnded).toBe("practice");
-    expect(reply.text).not.toContain("Coach here.");
-  }, 20000);
-
-  it("the order of the latest failures: the goodbye and the end with no check close it with no coaching", async () => {
-    const { reply, replies } = await ending([[parting, end], [check], [coaching, end]]);
-    expect(replies).toEqual([["end_practice", expect.not.stringContaining("Not yet")]]);
-    expect(reply.roundEnded).toBe("practice");
-    expect(reply.text).not.toContain("Coach here.");
-  }, 20000);
-
-  it("the coaching before the check: taken at the end beside the check, the coaching said once", async () => {
-    const { reply, requests, replies } = await ending([[parting, coaching, check, end], [coaching, end]]);
-    expect(replies.some(([, text]) => text.includes("Not yet"))).toBe(false);
+    expect(replies[1]).toEqual(["end_practice", expect.stringContaining("Not yet")]);
+    expect(replies[2][0]).toBe("end_practice");
+    expect(replies[2][1]).not.toContain("Not yet");
     expect(reply.roundEnded).toBe("practice");
     expect(reply.text.match(/Coach here\./g)).toHaveLength(1);
     expect(requests).toBe(1);
   }, 20000);
 
-  it("a goodbye after the check, then the end: closes it with no coaching", async () => {
-    const { reply, replies } = await ending([[check], [parting, end], [coaching, end]]);
-    expect(replies.map(([tool]) => tool)).toEqual(["check_point", "end_practice"]);
+  it("the order of the later failures: the check called again beside the second end", async () => {
+    const { reply, requests, replies } = await ending([[parting, check, end], [coaching, check, end]]);
+    expect(replies.filter(([, text]) => text.includes("Not yet"))).toHaveLength(1);
     expect(reply.roundEnded).toBe("practice");
-    expect(reply.text).not.toContain("Coach here.");
+    expect(reply.text.match(/Coach here\./g)).toHaveLength(1);
+    expect(requests).toBe(1);
+  }, 20000);
+
+  it("the order of the latest failures: the goodbye and the end with no check, then the check, the coaching and the end", async () => {
+    const { reply, requests, replies } = await ending([[parting, end], [check], [coaching, end]]);
+    expect(replies[0]).toEqual(["end_practice", expect.stringContaining("Not yet")]);
+    expect(replies.filter(([, text]) => text.includes("Not yet"))).toHaveLength(1);
+    expect(reply.roundEnded).toBe("practice");
+    expect(reply.text.match(/Coach here\./g)).toHaveLength(1);
+    expect(requests).toBe(1);
+  }, 20000);
+
+  it("the coaching before the check: refused once, so the coaching comes again by the check's answer", async () => {
+    const { reply, requests, replies } = await ending([[parting, coaching, check, end], [coaching, end]]);
+    expect(replies.filter(([, text]) => text.includes("Not yet"))).toHaveLength(1);
+    expect(reply.roundEnded).toBe("practice");
+    expect(requests).toBe(1);
+  }, 20000);
+
+  it("a goodbye after the check is not coaching", async () => {
+    const { reply, replies } = await ending([[check], [parting, end], [coaching, end]]);
+    expect(replies[1]).toEqual(["end_practice", expect.stringContaining("Not yet")]);
+    expect(reply.roundEnded).toBe("practice");
+    expect(reply.text).toContain("Coach here.");
   }, 20000);
 });

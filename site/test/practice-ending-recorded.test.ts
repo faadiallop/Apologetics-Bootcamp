@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { coachRequest, coachingToSay, followEnding, newEndState } from "../src/anthropic";
+import { coachRequest, coachingToSay, earlyEnds, newEndState } from "../src/anthropic";
 import { useFakeCoach } from "./fake-claude-code";
 
 // The end of a practice as the bridge's record showed it in the practice rounds of Dec 21, 2026 (run 50929761888,
@@ -46,11 +46,9 @@ describe("the end of a practice in the orders the record showed", () => {
     expect(reply.text.match(/opened him up/g)).toHaveLength(1);
   }, 20000);
 
-  // Until Dec 22, 2026 such an end was refused once, so the check came first; with the refusal taken out it is taken,
-  // and the coaching it carries goes unchecked.
-  it("an end that carries the coaching with no check is taken, and the coaching it carries is said", async () => {
+  it("an end that carries the coaching with no check is still refused once, and the check comes first", async () => {
     const { reply, replies } = await ending([[[parting, endCarrying], [check], [endCarrying]]], history);
-    expect(replies).toEqual([["end_practice", "Noted."]]);
+    expect(replies[0]).toEqual(["end_practice", expect.stringContaining("Not yet")]);
     expect(reply.roundEnded).toBe("practice");
     expect(reply.text.match(/opened him up/g)).toHaveLength(1);
   }, 20000);
@@ -71,17 +69,13 @@ describe("the coaching that end_practice carries", () => {
     expect(coachingToSay({})).toBe("");
   });
 
-  it("is said for him after the check, with no words between, and an end that carries none has none said", () => {
+  it("lets the end through after the check, with no words between", () => {
     const content = [
       { type: "tool_use", id: "c", name: "check_point", input: { point: "x" } },
       { type: "tool_use", id: "e", name: "end_practice", input: { coaching: "Coach here. Well done.", ...fields } },
-    ] as Parameters<typeof followEnding>[0];
-    const state = newEndState();
-    followEnding(content, state);
-    expect(state.sayFor).toBe("e");
+    ] as Parameters<typeof earlyEnds>[0];
+    expect(earlyEnds(content, newEndState()).size).toBe(0);
     const without = content.map((b) => (b.type === "tool_use" && b.name === "end_practice" ? { ...b, input: fields } : b)) as typeof content;
-    const none = newEndState();
-    followEnding(without, none);
-    expect(none.sayFor).toBeUndefined();
+    expect(earlyEnds(without, newEndState()).has("e")).toBe(true);
   });
 });

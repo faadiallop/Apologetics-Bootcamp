@@ -21,20 +21,21 @@ const end = { tool: "end_practice", input: { worked: "x", try_saying: "x", next_
 type Step = { run: string; kind: string; [k: string]: unknown };
 
 describe("the record of the coach's steps", () => {
-  // The end's verdict went with the refusal (Dec 22, 2026): the end after the goodbye is taken, and the run ends on it.
-  it("keeps what was sent, said, called and answered, in order", async () => {
-    const { trace } = await ending([[[parting, check], [coaching, end]]], history);
+  it("keeps what was sent, said, called and answered, in order, with each end's verdict", async () => {
+    const { trace } = await ending([[[parting, end], [check], [coaching, end]]], history);
     const steps = trace as Step[];
     const run = steps.at(-1)!.run;
     const mine = steps.filter((s) => s.run === run);
     expect(mine[0]).toMatchObject({ kind: "start", messages: 3, last: expect.stringContaining("goodbye") });
-    const seen = mine.map((s) => s.kind === "tool" ? `tool ${s.name}`
+    const seen = mine.map((s) => s.kind === "tool" ? `tool ${s.name}${s.refused === undefined ? "" : s.refused ? " refused" : " taken"}`
       : s.kind === "text" ? `text ${s.coach ? "coach" : "member"}` : s.kind === "reply" ? `reply ${s.name}` : s.kind);
     // A tool's answer is noted when the tool server sends it, so it may come after the next message's words.
     expect(seen.filter((s) => !s.startsWith("reply") && s !== "check")).toEqual(
-      ["start", "text member", "tool check_point", "text coach", "tool end_practice", "end"]);
+      ["start", "text member", "tool end_practice refused", "tool check_point", "text coach", "tool end_practice taken", "end"]);
     expect(seen).toContain("check");
-    expect(seen.filter((s) => s.startsWith("reply"))).toEqual(["reply check_point", "reply end_practice"]);
+    expect(seen.filter((s) => s.startsWith("reply"))).toEqual(["reply end_practice", "reply check_point", "reply end_practice"]);
+    const refusal = mine.find((s) => s.kind === "reply" && s.name === "end_practice")!;
+    expect(String(refusal.text)).toContain("Not yet");
     expect(mine.find((s) => s.kind === "check")).toMatchObject({ answer: "yes" });
   }, 20000);
 
@@ -44,6 +45,6 @@ describe("the record of the coach's steps", () => {
     const text = lines.join("\n");
     expect(text).toContain("the site asked him, with 3 messages");
     expect(text).toContain("the point check answered no");
-    expect(text).toContain("he called end_practice; the site ends his turn after this message");
+    expect(text).toContain("he called end_practice, and the site took it; the site ends his turn after this message");
   }, 20000);
 });

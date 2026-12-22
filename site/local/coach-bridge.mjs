@@ -41,6 +41,11 @@ const claudeSessionBySiteSession = new Map();
 const spoken = new Map();
 // Each run's point check: the request the site built, with the point to put in its place (src/point-check.ts).
 const checks = new Map();
+// Each run's state for the one rule for ending a practice (src/anthropic.ts, earlyEnds), and its verdict on each
+// end_practice in order, for coach-tools.mjs. Practice rounds of Dec 21, 2026 (run 50907920026): coach-tools asked
+// before the bridge had read the coaching just before the end, so the bridge judges each end as it reads it.
+const endings = new Map();
+const endVerdicts = new Map();
 // The coach's own words in a text: what is left outside the member's marks.
 const coachWords = (text) => /\p{L}/u.test(text.replace(/<member>[\s\S]*?(<\/member>|$)/g, ""));
 // Coaching that end_practice carries, which the website says when he said none after the check (src/anthropic.ts, coachingToSay).
@@ -87,6 +92,8 @@ function runCoach(body, write) {
   return new Promise((resolve) => {
     const run = randomUUID();
     spoken.set(run, false);
+    endVerdicts.set(run, []);
+    endings.set(run, { checked: false, coached: false, refused: false });
     checks.set(run, { request: body.check ?? null, replies: body.replies });
     const { words, resume } = promptFor(body.session, body.messages);
     trace(run, "start", { session: String(body.session).slice(0, 8), messages: body.messages.length, resumed: Boolean(resume),
@@ -154,14 +161,25 @@ function runCoach(body, write) {
         if (m.type === "assistant") {
           for (const b of m.message?.content ?? []) {
             if (b.type === "text" && b.text) content.push({ type: "text", text: b.text, citations: null });
+            const ending = endings.get(run);
+            if (b.type === "text" && ending?.checked && coachWords(b.text ?? "")) ending.coached = true;
             if (b.type === "text" && b.text) trace(run, "text", { coach: coachWords(b.text), said: clip(b.text) });
             if (b.type === "tool_use" && b.name.startsWith(PREFIX)) {
               content.push({ type: "tool_use", id: b.id, name: b.name.slice(PREFIX.length), input: b.input });
-              // An end that carries the coaching is his last message too, said or not: the website says it for him
+              // The one rule for ending a practice (src/anthropic.ts, earlyEnds), judged here in the order Claude Code
+              // gives the blocks, since the tool can run before this is read; coach-tools.mjs gives the refusal.
+              let early = false;
+              if (ending && b.name === PREFIX + "check_point") ending.checked = true;
+              if (ending && b.name === PREFIX + "end_practice") {
+                early = !ending.refused && !(ending.checked && (ending.coached || carriesCoaching(b.input)));
+                if (early) ending.refused = true;
+                endVerdicts.get(run)?.push(early);
+              }
+              // An end taken that carries the coaching is his last message too, said or not: the website says it for him
               // (src/anthropic.ts). Run 50933139308: with nothing said, he was told he had been heard, and went on.
-              const carried = b.name === PREFIX + "end_practice" && carriesCoaching(b.input);
-              if (b.name !== PREFIX + "check_point" && (spoken.get(run) || carried)) { lastMessage = true; stopReason = "tool_use"; }
-              trace(run, "tool", { name: b.name.slice(PREFIX.length),
+              const carried = b.name === PREFIX + "end_practice" && !early && carriesCoaching(b.input);
+              if (b.name !== PREFIX + "check_point" && (spoken.get(run) || carried) && !early) { lastMessage = true; stopReason = "tool_use"; }
+              trace(run, "tool", { name: b.name.slice(PREFIX.length), ...(b.name === PREFIX + "end_practice" ? { refused: early } : {}),
                 ...(b.input?.point ? { point: clip(b.input.point) } : {}), last: lastMessage });
             }
           }
@@ -182,6 +200,8 @@ function runCoach(body, write) {
       trace(run, "end", { code, stopped: lastMessage ? "after his last message" : "by itself", stop_reason: stopReason });
       spoken.delete(run);
       checks.delete(run);
+      endings.delete(run);
+      endVerdicts.delete(run);
       if (sessionId && (code === 0 || content.length)) claudeSessionBySiteSession.set(body.session, { id: sessionId, count: body.messages.length });
       if (!done) {
         if (code === 0) finish();
@@ -199,7 +219,7 @@ createServer(async (req, res) => {
   if (req.method === "GET" && url.pathname === "/spoken") {
     res.writeHead(200, { "content-type": "application/json" });
     const run = url.searchParams.get("run");
-    return res.end(JSON.stringify({ spoken: spoken.get(run) === true }));
+    return res.end(JSON.stringify({ spoken: spoken.get(run) === true, ends: endVerdicts.get(run) ?? [] }));
   }
   if (req.method === "GET" && url.pathname === "/") {
     res.writeHead(200, { "content-type": "text/plain" });
