@@ -110,6 +110,48 @@ class Gate(unittest.TestCase):
         self.assertIn("`u/01`", reasons[0])
         self.assertNotIn("`t/01`", reasons[0])
 
+    def test_one_unjudged_statement_does_not_throw_away_the_rest_of_the_run_again(self):
+        # Release run 50965203339: the judge gave no vote on one statement of one test, and the gate then
+        # counted three statements that had passed when run again as failing again.
+        now = results({"t": {"03": "fail"}, "u": {"01": "fail"}, "v": {"02": "fail"}})
+        again = {"results": [{"test": "t", "error": "not graded, since the judge gave no vote: 08, 09"},
+                             {"test": "u"}, {"test": "v"}],
+                 "verdicts": {"t": {"03": "pass"}, "u": {"01": "pass"}, "v": {"02": "fail"}}}
+        reasons, notes = release.gate(now, "success", again)
+        self.assertEqual(len(reasons), 1)
+        self.assertIn("`v/02`", reasons[0])
+        self.assertNotIn("`t/03`", reasons[0])
+        self.assertNotIn("`u/01`", reasons[0])
+        self.assertIn("`t/03`", notes[0])
+
+    def test_a_statement_the_run_again_left_unjudged_still_stops_it(self):
+        now = results({"t": {"08": "fail"}})
+        again = {"results": [{"test": "t", "error": "not graded, since the judge gave no vote: 08"}],
+                 "verdicts": {"t": {"08": "pass"}}}
+        self.assertIn("`t/08`", release.gate(now, "success", again)[0][0])
+
+    def test_a_statement_the_first_run_left_ungraded_is_run_again_not_counted_unfinished(self):
+        # Release run 50951048960: teaches-experts-and-facts-on-its-own/05 got no judge vote, and the gate
+        # stopped on it as a run that did not finish, without running it again.
+        now = {"results": [{"test": "t", "coach": "sonnet", "verdicts": {"01": {"passes": True}},
+                            "error": "not graded, since the judge gave no vote: 05"}],
+               "verdicts": {"t": {"01": "pass"}}}
+        self.assertEqual(release.retry_list(now, {}, [])[0], [("t", "05")])
+        passed = {"results": [{"test": "t"}], "verdicts": {"t": {"05": "pass"}}}
+        reasons, notes = release.gate(now, "success", passed)
+        self.assertEqual(reasons, [])
+        self.assertIn("`t/05`", notes[0])
+        failed = {"results": [{"test": "t"}], "verdicts": {"t": {"05": "fail"}}}
+        self.assertIn("`t/05`", release.gate(now, "success", failed)[0][0])
+        unjudged = {"results": [{"test": "t", "error": "not graded, since the judge gave no vote: 05"}],
+                    "verdicts": {"t": {}}}
+        self.assertIn("`t/05`", release.gate(now, "success", unjudged)[0][0])
+        self.assertIn("`t/05`", release.gate(now, "success", None)[0][0])
+
+    def test_a_run_that_did_not_finish_still_stops_it(self):
+        now = results({"t": {"01": "pass"}}, errors=["u"])
+        self.assertIn("did not finish", release.gate(now, "success", {"results": [], "verdicts": {}})[0][0])
+
     def test_a_new_statement_that_fails_twice_stops_it_too(self):
         now = results({"t": {"04": "fail"}})
         self.assertIn("`t/04`", release.gate(now, "success", now)[0][0])
