@@ -243,6 +243,30 @@ def allowed_strings():
     return set(re.findall(r'^- "(.*)"\s*$', read(path), flags=re.M))
 
 
+MEMBER_NAMES_FILE = os.path.join(ROOT, "site", "src", "member-name.ts")
+
+
+def member_names():
+    """The names the website gives the member in practice, from site/src/member-name.ts."""
+    text = read(MEMBER_NAMES_FILE)
+    block = text.split("export const MEMBER_NAMES", 1)[1].split("} as const", 1)[0]
+    return sorted(set(re.findall(r'"([A-Z][a-z]+)"', block)))
+
+
+def check_member_names(report, bible):
+    """The website takes every use of the member's chosen name out of his lines (site/src/member-name.ts), which is
+    safe only while no name is one Scripture or the materials use: a verse or a source that names someone must keep
+    the name."""
+    whole = " ".join(v for book in bible.values() for chapter in book for v in chapter)
+    material = "\n".join(read(p) for p in glob.glob(os.path.join(SKILL, "**", "*.md"), recursive=True))
+    names = member_names()
+    found = [n for n in names if re.search(rf"\b{n}\b", whole) or re.search(rf"\b{n}\b", material)]
+    if found:
+        report.add("FAIL", "member-names", "names the website gives the member that Scripture or the materials use: " + ", ".join(found))
+    else:
+        report.add("PASS", "member-names", f"{len(names)} member names, none in the BSB or the materials")
+
+
 def check_quotations(report, bible):
     """Two passes. A quoted line followed by its reference in brackets must match
     the BSB text, or the check fails. A quoted line that comes after a
@@ -569,6 +593,7 @@ def main():
     if bible:
         check_quotations(report, bible)
         check_references(report, bible)
+        check_member_names(report, bible)
     if spanish_wanted(args.scripture):
         check_spanish(report, args.scripture)
     else:

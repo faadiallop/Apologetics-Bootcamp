@@ -275,10 +275,10 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
     else if (laterDay) text += `\n\n[Site note, not said by the trainee: today is ${today}. He has come back to this session after a break.]`;
   } else if (practice) {
     if (!GROUPS[group]) return json({ error: "Choose a group first.", groups: Object.keys(GROUPS) }, 400);
-    const start = practiceStart(group as GroupId, practice);
+    const start = practiceStart(group as GroupId, practice, undefined, user.name);
     if ("error" in start) return json({ error: start.error }, 400);
     id = PRACTICE_ID + crypto.randomUUID();
-    session = newPracticeSession(today, start.topic, start.member);
+    session = newPracticeSession(today, start.topic, start.member, start.name);
     text = PRACTICE_START;
   } else {
     if (!GROUPS[group]) return json({ error: "Choose a group first.", groups: Object.keys(GROUPS) }, 400);

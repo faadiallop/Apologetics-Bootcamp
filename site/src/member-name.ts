@@ -4,6 +4,29 @@
 // the website takes his own name out of his lines: as a word of address it goes, and as "Tom's" it becomes "my".
 // The reply is passed on as it streams, holding back only a tail that could still become his name.
 
+// Release run 51044175882 let two more through ("Well, Daniel here would say ...", "Thanks, Tom to you too"). No rule
+// can take every use of a name out while the name may be a real reference (Witnesses quote the book of Daniel). So the
+// website chooses his name, from these, which are in none of the group's material (test/member-chosen-name.test.ts)
+// and nowhere in Scripture (measure/checks.py, member-names), and takes every use of a chosen name out of his lines.
+export const MEMBER_NAMES = {
+  islam: ["Tariq", "Bilal", "Faisal", "Karim"],
+  "jehovahs-witnesses": ["Gary", "Craig", "Dale", "Barry"],
+  "jewish-people": ["Doron", "Eyal", "Ilan", "Ronen"],
+  atheism: ["Trevor", "Colin", "Derek", "Shane"],
+  "icon-veneration": ["Kostas", "Bogdan", "Vasily", "Milan"],
+  "latter-day-saints": ["Tyler", "Brandon", "Kyle", "Garrett"],
+} as const;
+const CHOSEN = new Set<string>(Object.values(MEMBER_NAMES).flat());
+
+/** One of the group's names, never the trainee's own first name. */
+export function chooseMemberName(group: keyof typeof MEMBER_NAMES, traineeName = "", pick = (n: number) => Math.floor(Math.random() * n)): string {
+  const theirs = traineeName.trim().split(/\s+/)[0]?.toLowerCase() ?? "";
+  const names = MEMBER_NAMES[group].filter((n) => n.toLowerCase() !== theirs);
+  return names[pick(names.length)];
+}
+
+const MODAL = "(?:would|will|can|could|should|might|must|'d|\u2019d|'ll|\u2019ll)";
+
 const MARK_OPEN = "<member>";
 const MARK_CLOSE = "</member>";
 const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -13,7 +36,22 @@ export function memberName(firstReply: string): string | null {
   return firstReply.match(/\bHere's ([A-Z][a-z'\u2019-]{1,20})\b/)?.[1] ?? null;
 }
 
+/** A chosen name: every use of it goes. As the subject before a modal ("Gary here would say") it becomes "I"; anywhere
+ *  else it goes with the comma that sets it off, and a sentence it began starts with a capital. */
+function cleanChosen(line: string, name: string): string {
+  const n = escape(name);
+  return line
+    .replace(new RegExp(`\\b${n}['\u2019]s\\b`, "g"), "my")
+    .replace(new RegExp(`\\b${n}(?:\\s+here)?(?=\\s+${MODAL}\\b|['\u2019](?:d|ll)\\b)`, "g"), "I")
+    .replace(new RegExp(`\\b${n}(?:\\s+here)?(?=['\u2019](?:d|ll)\\b)`, "g"), "I")
+    .replace(new RegExp(`,\\s*${n}\\b(?=\\s*[.,!?…;:]|\\s|$)`, "g"), "")
+    .replace(new RegExp(`(^|[.!?…]\\s+)${n},?\\s*(\\p{Ll})?`, "gu"), (_, before: string, c?: string) => before + (c ? c.toUpperCase() : ""))
+    .replace(new RegExp(`\\s+${n}\\b`, "g"), "")
+    .replace(new RegExp(`\\b${n}\\b\\s*`, "g"), "");
+}
+
 function cleanLine(line: string, name: string): string {
+  if (CHOSEN.has(name)) return cleanChosen(line, name);
   const n = escape(name);
   let out = line
     .replace(new RegExp(`\\b${n}['\u2019]s\\b`, "g"), "my")
@@ -41,6 +79,14 @@ export function withoutOwnName(text: string, name: string | null): string {
 
 /** Where the tail of the text might still become his name, or a mark: held back until it is known. */
 function heldFrom(text: string, name: string): number {
+  const narrow = heldNarrow(text, name);
+  if (!CHOSEN.has(name)) return narrow;
+  // A chosen name is held, with a comma before it, until two more words show how it is used ("Gary here would").
+  const after = text.match(new RegExp(`(?:,\\s*)?\\b${escape(name)}\\b(?:\\s+[\\p{L}'\u2019]*){0,2}$`, "u"));
+  return after?.index !== undefined ? Math.min(narrow, after.index) : narrow;
+}
+
+function heldNarrow(text: string, name: string): number {
   const window = name.length + 12;
   for (let p = Math.max(0, text.length - window); p < text.length; p++) {
     const tail = text.slice(p);

@@ -1,5 +1,6 @@
 import type { GroupId } from "./card";
 import { GROUPS } from "./materials";
+import { chooseMemberName } from "./member-name";
 import sharedBank from "../../skills/apologetics-boot-camp/sops/20-response-bank.md";
 
 export interface Topic {
@@ -97,16 +98,16 @@ export function practiceMembers(group: GroupId): string[] {
   return personas(group).filter((m) => !out.includes(m));
 }
 
-export type Start = { topic: Topic; member: string } | { error: string };
+export type Start = { topic: Topic; member: string; name: string } | { error: string };
 
-export function practiceStart(group: GroupId, asked: { topic?: unknown; member?: unknown }, pick = (n: number) => Math.floor(Math.random() * n)): Start {
+export function practiceStart(group: GroupId, asked: { topic?: unknown; member?: unknown }, pick = (n: number) => Math.floor(Math.random() * n), traineeName = ""): Start {
   const topics = PRACTICE_TOPICS[group];
   const topic = asked.topic === undefined || asked.topic === "any" ? topics[pick(topics.length)] : topics.find((t) => t.id === asked.topic);
   if (!topic) return { error: "That topic is not one of this group's practice topics." };
   const members = practiceMembers(group);
   const member = asked.member === undefined ? members[pick(members.length)] : members.find((m) => m === asked.member);
   if (!member) return { error: "That kind of member is not one of this group's." };
-  return { topic, member };
+  return { topic, member, name: chooseMemberName(group, traineeName, pick) };
 }
 
 export interface NextPractice {
