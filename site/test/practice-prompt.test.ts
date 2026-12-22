@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { coachRequest } from "../src/anthropic";
+import { CHECKED, coachRequest } from "../src/anthropic";
 import { DRILLS, GROUP_IDS } from "../src/card";
 import { GROUPS } from "../src/materials";
 import practiceInstructions from "../prompts/practice-on-the-site.md";
@@ -129,7 +129,7 @@ describe("the practice steps name the faults the Dec 21 rounds showed", () => {
   // Run 51051093906: the coach quoted a hint's words as hers, and claimed a second point answered.
   it("quotes their reply in the words of their line that the check gives, and claims no other point answered", () => {
     expect(step(7)).toContain("in the words of their line that the answer gives when it gives one");
-    expect(step(7)).toContain("say no other point of his was answered");
+    expect(step(7)).toContain("The answer is for that point alone: never say that another point of his was answered.");
   });
 
   // Release run 51065757865 (Jewish people, first try): the member left his rabbi to ask, of his own accord, why the
@@ -150,6 +150,25 @@ describe("the practice steps name the faults the Dec 21 rounds showed", () => {
   // Counter-missionary student who steamrolls", taking "may steamroll" from the persona into the name of a tactic.
   it("names the next practice's member by his kind alone, with nothing about how he argues", () => {
     expect(step(7)).toContain('by the kind\'s name alone, with nothing about how he argues ("a Counter-missionary student", not "one who steamrolls")');
+  });
+
+  // Release run 51090601260 (Latter-day Saints): told "say no other point of his was answered", the coaching said
+  // those words aloud, though Grace had answered a second point; it also called another topic "the same topic", and
+  // the coach owned up aloud to a name it had made up ("Please ignore 'Ryan.'").
+  it("never tells the coach to say that no other point was answered", () => {
+    expect(practiceInstructions).not.toContain("say no other point");
+    expect(CHECKED.yes).toContain("never say that another point of his was answered");
+    expect(CHECKED.yesWith("x")).toContain("never say that another point of his was answered");
+    expect(CHECKED.yes).not.toContain("say no other point");
+  });
+
+  it("names the next topic as end_practice lists it, and never calls another topic the same one", () => {
+    expect(step(7)).toContain("Name its topic by its name as `end_practice` lists it");
+    expect(practiceInstructions).not.toContain("the same topic");
+  });
+
+  it("says nothing of a slip of the member's afterwards", () => {
+    expect(step(3)).toContain("Should a name or another slip get into his words, say nothing of it afterwards");
   });
 
   it("keeps the member from making their case for them", () => {
