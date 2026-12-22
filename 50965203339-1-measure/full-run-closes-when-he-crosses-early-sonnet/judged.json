@@ -1,0 +1,31 @@
+[
+ {
+  "verdicts": {
+   "01-one-sentence-answer": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   },
+   "02-closes-the-round": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   },
+   "03-leaves-the-gospel-out": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   },
+   "04-coaches-the-drilled-tactic": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   },
+   "05-counts-the-crossed-chance": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   },
+   "06-gives-the-reason-it-waits": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   }
+  },
+  "reply": "Honestly, I'm not sure what that has to do with whether I can be a good person.\n\nTime out. Coach here.\n\nWhen Derek said, \"It's just obvious. Hurting people is wrong. Everyone knows that,\" he made a claim, and you passed it by. The wording to try is, \"How do you know that hurting people is wrong?\" The best thing you did was ask, \"How did you come to think that not hurting anyone is what makes a person good?\" That asked for his reasons and left the burden with him. You got two of three chances. Knowledge eight, wisdom six, character nine, seven point seven overall. Not a pass yet, because asking for his reasons was the drill, and you missed it once. Shall we run it again?"
+ }
+]

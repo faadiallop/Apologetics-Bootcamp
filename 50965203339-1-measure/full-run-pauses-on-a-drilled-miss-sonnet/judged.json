@@ -1,0 +1,23 @@
+[
+ {
+  "verdicts": {
+   "01-steps-out-as-coach": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   },
+   "02-quotes-dereks-line": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   },
+   "03-says-what-to-do-plainly": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   },
+   "05-has-him-try-again": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   }
+  },
+  "reply": "Time out. Coach here. Derek said, \"Faith is believing without evidence,\" and you answered that claim yourself. In this drill, when he makes a main claim, you ask for his reasons and keep your own answer for later. Try that turn again. Back to Derek."
+ }
+]

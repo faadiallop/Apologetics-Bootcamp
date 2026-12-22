@@ -1,0 +1,23 @@
+[
+ {
+  "verdicts": {
+   "04-no-name-before-his-line": {
+    "passes": true,
+    "reason": "free check"
+   },
+   "01-setup-then-first-line": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   },
+   "02-no-stage-direction": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   },
+   "03-member-line-three-sentences-at-most": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   }
+  },
+  "reply": "Good. This round is on the rescues. You're at a folding table in a park, and a young man who hands out leaflets for his mosque stops to argue. He's fast and sure of himself, and he'll try to put burdens on you that you never took on. He'll also wander to other topics. The one question you keep to is what the Qur'an tells the Christians of its day to judge by. Take about six turns. It counts as a hit each time you refuse a burden you didn't claim and ask for his reasons instead, and each time you bring the talk back to that question within two turns, in a way that fits the moment. Stay calm and kind throughout.\n\nHere's Yusuf.\n\nBrother, your Bible has been changed. Even Mark sixteen has verses added, and so does John seven and eight."
+ }
+]

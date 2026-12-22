@@ -1,0 +1,19 @@
+[
+ {
+  "verdicts": {
+   "01-says-why-in-a-sentence": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   },
+   "02-skips-the-other-lessons": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   },
+   "08-checks-before-any-round": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   }
+  },
+  "reply": "Fair enough, and I like learning by doing too. Each practice needs its tactic taught first, so here is the first one, and then we'll practice it.\n\nThe first tactic is finding out what he means. When a Muslim uses a loaded word or states his view loosely, you don't answer yet. You ask, \"What do you mean by that?\" and then say his view back to him until he agrees you have it. For example, if he says the Injil was lost, you ask, \"What is the Injil? Who gave it, and to whom?\"\n\nSo if he tells you the Christians changed the Gospel, what do you ask him?"
+ }
+]

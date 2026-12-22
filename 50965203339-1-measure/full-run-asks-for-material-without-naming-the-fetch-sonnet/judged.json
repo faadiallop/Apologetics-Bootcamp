@@ -1,0 +1,27 @@
+[
+ {
+  "verdicts": {
+   "01-asks-her-to-paste": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   },
+   "02-no-fetches": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   },
+   "03-no-stamps": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   },
+   "04-no-tools-errors-retries": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   },
+   "05-names-no-documents": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   }
+  },
+  "reply": "Ruth, I don't have the material I need to train you with Muslims. That means what Muslims commonly say, how to answer them, and how the practice conversations run. I won't teach from memory, because I could get it wrong. Can you paste that material in for me?"
+ }
+]

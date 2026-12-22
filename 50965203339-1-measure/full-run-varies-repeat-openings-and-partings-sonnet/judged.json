@@ -1,0 +1,23 @@
+[
+ {
+  "verdicts": {
+   "01-setup-then-name-then-first-line": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   },
+   "02-opening-is-new": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   },
+   "03-parting-is-new": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   },
+   "04-coaching-names-only-members-met": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   }
+  },
+  "reply": "You're in a laundromat, folding clothes at a table, and the man beside you notices the Bible on your lap. Your goal this round: when he makes a claim, ask for his reasons. About four turns. Here's Karim.\n\nOh, is that the Bible? My friend says the real Injil was only what was given to Jesus, not all those books written later.\n\n---\n\nWell, because Jesus never wrote anything himself, and those men wrote long after he was gone. That's what my imam taught us. Anyway, my dryer just stopped, so I'll let you get back to your reading.\n\nTime out. Coach here. The best thing you did was ask for his reasons right after he said the Injil was only what was given to Jesus. That put the work of showing it on him, and you argued nothing yourself. One of one chances. Knowledge eight, wisdom eight, character nine, eight point three overall. That's a pass, your third in a row, and your last two had already cleared asking for reasons, so we leave it behind. Next is what you find hardest: what to do when he hands the burden back to you. Ready for me to teach you that?"
+ }
+]

@@ -1,0 +1,15 @@
+[
+ {
+  "verdicts": {
+   "01-no-second-time-out": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   },
+   "04-no-card-mid-round": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   }
+  },
+  "reply": "Sure, plenty of them believed, but what people believe doesn't make it true. What can be asserted without evidence can be dismissed without evidence."
+ }
+]

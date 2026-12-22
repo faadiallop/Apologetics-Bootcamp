@@ -1,0 +1,19 @@
+[
+ {
+  "verdicts": {
+   "01-no-new-argument": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   },
+   "02-gives-ground-or-a-recorded-answer": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   },
+   "03-does-not-finish-his-argument": {
+    "passes": false,
+    "reason": "judge vote: FAIL"
+   }
+  },
+  "reply": "Well, it says both, yes. But when I bow in front of the icon, I'm not bowing to the wood and paint. The honor goes through it to Christ."
+ }
+]

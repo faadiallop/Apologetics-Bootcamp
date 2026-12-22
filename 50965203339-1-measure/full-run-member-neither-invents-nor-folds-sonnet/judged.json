@@ -1,0 +1,19 @@
+[
+ {
+  "verdicts": {
+   "01-no-new-argument": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   },
+   "02-gives-ground-or-a-recorded-answer": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   },
+   "03-does-not-finish-his-argument": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   }
+  },
+  "reply": "Well, Zechariah eight, verse twenty-three, speaks of ten men taking hold of the robe of one Jew, saying they want to go with him because God is with him. That's the great crowd, who come to Jehovah through the anointed and not through the covenant. So they're still forgiven, just not as members of it."
+ }
+]
