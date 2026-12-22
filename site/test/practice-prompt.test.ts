@@ -146,6 +146,12 @@ describe("the practice steps name the faults the Dec 21 rounds showed", () => {
     expect(step(1)).not.toContain("holds only the first three councils");
   });
 
+  // Release run 51082645721 (Jewish people, first try): the coaching named the next practice's member as "a
+  // Counter-missionary student who steamrolls", taking "may steamroll" from the persona into the name of a tactic.
+  it("names the next practice's member by his kind alone, with nothing about how he argues", () => {
+    expect(step(7)).toContain('by the kind\'s name alone, with nothing about how he argues ("a Counter-missionary student", not "one who steamrolls")');
+  });
+
   it("keeps the member from making their case for them", () => {
     expect(step(4)).toContain("The member never makes their case for them");
   });
