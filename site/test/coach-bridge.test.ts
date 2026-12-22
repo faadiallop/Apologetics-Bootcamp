@@ -13,8 +13,8 @@ const calls = join(root, "calls.jsonl");
 // What the point check answers, when it is asked of this fake Claude Code (no MCP config): with no file, it fails.
 const checkAnswer = join(root, "check-answer.txt");
 
-type Line = Record<string, unknown> | { checkSpoken: true } | { waitMs: number } | { checkPoint: string };
-type Call = { args: string[]; stdin: string; spoken: boolean | null; checked?: string };
+type Line = Record<string, unknown> | { checkSpoken: true } | { waitMs: number } | { checkPoint: string } | { endPractice: Record<string, unknown> };
+type Call = { args: string[]; stdin: string; spoken: boolean | null; answered: string[] };
 
 writeFileSync(
   fakeScript,
@@ -29,7 +29,7 @@ if (!args.includes("--mcp-config")) {
 }
 const mcp = JSON.parse(readFileSync(args[args.indexOf("--mcp-config") + 1], "utf8")).mcpServers.coach.env;
 let spoken = null;
-let checked;
+const answered = [];
 for (const line of JSON.parse(readFileSync(${JSON.stringify(scriptedOutput)}, "utf8"))) {
   if (line.checkSpoken) {
     for (let i = 0; i < 40 && spoken !== true; i++) {
@@ -37,13 +37,14 @@ for (const line of JSON.parse(readFileSync(${JSON.stringify(scriptedOutput)}, "u
       const res = await fetch(mcp.COACH_BRIDGE + "/spoken?run=" + encodeURIComponent(mcp.COACH_RUN));
       spoken = (await res.json()).spoken;
     }
-  } else if (line.checkPoint) {
-    const res = await fetch(mcp.COACH_BRIDGE + "/check?run=" + encodeURIComponent(mcp.COACH_RUN), { method: "POST", body: JSON.stringify({ point: line.checkPoint }) });
-    checked = (await res.json()).text;
+  } else if (line.checkPoint || line.endPractice) {
+    const [path, body] = line.checkPoint ? ["/check", { point: line.checkPoint }] : ["/end", line.endPractice];
+    const res = await fetch(mcp.COACH_BRIDGE + path + "?run=" + encodeURIComponent(mcp.COACH_RUN), { method: "POST", body: JSON.stringify(body) });
+    answered.push((await res.json()).text);
   } else if (line.waitMs) await new Promise((r) => setTimeout(r, line.waitMs));
   else process.stdout.write(JSON.stringify(line) + "\\n");
 }
-appendFileSync(${JSON.stringify(calls)}, JSON.stringify({ args, stdin, spoken, checked }) + "\\n");
+appendFileSync(${JSON.stringify(calls)}, JSON.stringify({ args, stdin, spoken, answered }) + "\\n");
 `,
 );
 writeFileSync(fakeClaude, `#!/bin/sh\nexec ${JSON.stringify(process.execPath)} ${JSON.stringify(fakeScript)} "$@"\n`);
@@ -240,115 +241,88 @@ describe("the local coach bridge (local/coach-bridge.mjs)", () => {
     expect(done.usage).toEqual({ input_tokens: 1, output_tokens: 1 });
   }, 20000);
 
-  // Practice, Dec 21, 2026: the coach calls check_point before he speaks in the ending turn. Inside Claude Code the
-  // tool asks the bridge, which sends the site's request with the point put in, and answers with the site's reply.
-  it("answers the point check within the run, and does not end the run on it", async () => {
-    const { lines, call } = await turn("site-session-check", [{ role: "user", content: "Goodbye." }], [
-      init("claude-session-check"),
-      delta("Farewell."),
-      { checkSpoken: true },
-      assistant({ type: "text", text: "Farewell." }),
-      assistant({ type: "tool_use", id: "tool-c", name: "mcp__coach__check_point", input: { point: "A point." } }),
-      { checkPoint: "A point." },
-      delta(" Coach here."),
-      assistant({ type: "text", text: " Coach here." }),
-      result("claude-session-check"),
-    ], {
-      replies: { check_point: "The check could not be made.", check_point_yes: "Yes.", check_point_no: "No." },
-      check: { model: "claude-haiku-5-5", messages: [{ role: "user", content: "The member's point: {{the member's point}}" }] },
-    });
-    // No key here, so the check cannot be made and the coach is told so.
-    expect(call.checked).toBe("The check could not be made.");
-    expect(lines.map((l) => l.text).filter(Boolean).join("")).toContain("Coach here.");
+  // The ending's parts, judged within the run by the website's own rule (src/ending-parts.mjs): the site sends its
+  // answers, the check's request with places for the point and the conversation from its line, and the lines.
+  const CHECKED = { taken: "Taken.", notHis: "Not his.", early: "Not yet.", notHers: "Not hers.", ended: "Ended." };
+  const LINES = [
+    "Member: The Injil we have today was corrupted by Paul, that much is plain.",
+    "Trainee: Which Injil do you mean?",
+    "Member: Paul never even met Jesus, you know.",
+  ];
+  const practice = {
+    checked: CHECKED,
+    check: { model: "claude-haiku-5-5", system: "Check.", messages: [{ role: "user", content: "The member's point: {{the member's point}}\n{{the conversation from the member's point}}" }] },
+    checkLines: LINES,
+  };
+  const tool = (id: string, name: string, input: Record<string, unknown> = {}) => assistant({ type: "tool_use", id, name: `mcp__coach__${name}`, input });
+  const POINT = "The Injil we have today was corrupted by Paul";
+  const END = { reply_to_them: "", worked: "Which Injil do you mean?", answer: "x", try_saying: "x", next_topic: "paul", next_member: "Academic" };
+
+  // Release run 51136006893 (Latter-day Saints): a point joined from two of his lines passed her question between
+  // them as her reply.
+  it("sends back a point in no one line of his, once, then takes the line nearest it and asks the check from there", async () => {
+    writeFileSync(checkAnswer, "Yes\nTheirs: Which Injil do you mean?");
+    try {
+      const joined = "corrupted by Paul, that much is plain. Paul never even met Jesus";
+      const { lines, call } = await turn("site-session-joined", [{ role: "user", content: "Goodbye." }], [
+        init("claude-session-joined"),
+        tool("c1", "check_point", { point: joined }), { checkPoint: joined },
+        tool("c2", "check_point", { point: joined }), { checkPoint: joined },
+        tool("e1", "end_practice", END), event("message_stop"), { endPractice: END },
+        result("claude-session-joined"),
+      ], practice);
+      expect(call.answered).toEqual(["Not his.", "Taken.", "Ended."]);
+      const done = lines.find((l) => l.done)!.done;
+      expect(done.ended).toEqual({ point: "corrupted by Paul, that much is plain.", answer: true, reply: "Which Injil do you mean?", end: END });
+    } finally {
+      unlinkSync(checkAnswer);
+    }
   }, 20000);
 
-  // Release run 51044175882: the coach gave the check a line of the trainee's. The bridge answers with the site's
-  // reply for that, without asking the check.
-  it("answers a point that is a line of theirs with the site's reply for it", async () => {
-    const theirs = "In John 6:53 Jesus says, 'Unless you eat the flesh of the Son of Man and drink His blood.'";
-    const { call } = await turn("site-session-theirs", [{ role: "user", content: "Goodbye." }], [
-      init("claude-session-theirs"),
-      assistant({ type: "tool_use", id: "tool-c", name: "mcp__coach__check_point", input: { point: theirs } }),
-      { checkPoint: theirs },
-      result("claude-session-theirs"),
-    ], {
-      replies: { check_point: "The check could not be made.", check_point_yes: "Yes.", check_point_no: "No.", check_point_theirs: "That is a line of theirs." },
-      check: { model: "claude-haiku-5-5", messages: [{ role: "user", content: "The member's point: {{the member's point}}" }] },
-      checkLines: ["Member: It is a metaphor.", `Trainee: ${theirs}`],
-    });
-    expect(call.checked).toBe("That is a line of theirs.");
+  it("ends the run on an end taken, with the check's answer, and passes on nothing after it", async () => {
+    writeFileSync(checkAnswer, "No");
+    try {
+      const { lines, call } = await turn("site-session-taken", [{ role: "user", content: "Goodbye." }], [
+        init("claude-session-taken"),
+        tool("c1", "check_point", { point: POINT }), { checkPoint: POINT },
+        tool("e1", "end_practice", END), event("message_stop"), { endPractice: END },
+        event("message_start"),
+        { waitMs: 1500 },
+        delta("AFTER THE END"),
+        result("claude-session-taken"),
+      ], practice);
+      expect(lines.map((l) => l.text).filter(Boolean).join("")).not.toContain("AFTER THE END");
+      expect(lines.find((l) => l.done)!.done.ended).toEqual({ point: `${POINT}`, answer: false, reply: null, end: END });
+      expect(call).toBeNull();
+    } finally {
+      unlinkSync(checkAnswer);
+    }
   }, 20000);
 
-  // Run 51051093906: told only yes, the coach quoted a hint's words as hers. The bridge puts her reply in the site's
-  // answer when it is in one of her lines after his point, and gives the plain yes when it is not.
-  it("answers a yes with her reply when it is in her lines after his point, and with the plain yes else", async () => {
-    const ask = async (said: string, session: string) => {
-      writeFileSync(checkAnswer, said);
-      try {
-        const { call } = await turn(session, [{ role: "user", content: "Goodbye." }], [
-          init(`claude-${session}`),
-          assistant({ type: "tool_use", id: "tool-c", name: "mcp__coach__check_point", input: { point: "The Injil was corrupted by Paul." } }),
-          { checkPoint: "The Injil was corrupted by Paul." },
-          result(`claude-${session}`),
-        ], {
-          replies: { check_point: "The check could not be made.", check_point_yes: "Yes.", check_point_no: "No.",
-            check_point_yes_with: "Yes, in their line \"{{their reply}}\"." },
-          check: { model: "claude-haiku-5-5", system: "Check.", messages: [{ role: "user", content: "The member's point: {{the member's point}}" }] },
-          checkLines: ["Member: The Injil was corrupted by Paul.", "Trainee: Which Injil do you mean, $1 or $&?"],
-        });
-        return call.checked;
-      } finally {
-        unlinkSync(checkAnswer);
-      }
-    };
-    expect(await ask("Yes\nHis: The Injil was corrupted by Paul\nTheirs: Which Injil do you mean, $1 or $&?", "site-session-with")).toBe('Yes, in their line "Which Injil do you mean, $1 or $&?".');
-    expect(await ask("Yes\nHis: The Injil was corrupted by Paul\nTheirs: Paul never met Jesus at all", "site-session-unseen")).toBe("Yes.");
-    expect(await ask("No", "site-session-no")).toBe("No.");
-  }, 30000);
-
-  // Run 50901233975: the coach called check_point and end_practice together, before the coaching. The bridge does not
-  // end the run on that end, and tells coach-tools to refuse it, so the coaching that follows is passed on.
-  it("goes on past an end called beside the check, and reports it as early", async () => {
+  // Run 50922215963: the coach gave the goodbye and ended with no check.
+  it("refuses an end with no check before it once, and goes on to the check and the end", async () => {
     const { lines, call } = await turn("site-session-early", [{ role: "user", content: "Goodbye." }], [
       init("claude-session-early"),
-      delta("Farewell."),
-      assistant({ type: "text", text: "Farewell." }),
-      assistant({ type: "tool_use", id: "tool-c", name: "mcp__coach__check_point", input: { point: "A point." } }),
-      assistant({ type: "tool_use", id: "tool-e", name: "mcp__coach__end_practice", input: {} }),
-      event("message_stop"),
-      { checkSpoken: true },
-      delta(" Coach here."),
-      assistant({ type: "text", text: " Coach here." }),
+      tool("e1", "end_practice", END), event("message_stop"), { endPractice: END },
+      tool("c1", "check_point", { point: POINT }), { checkPoint: POINT },
+      tool("e2", "end_practice", END), event("message_stop"), { endPractice: END },
       result("claude-session-early"),
-    ]);
-    expect(lines.map((l) => l.text).filter(Boolean).join("")).toContain("Coach here.");
-    expect(call).not.toBeNull();
+    ], practice);
+    expect(call.answered).toEqual(["Not yet.", "Taken.", "Ended."]);
+    // With no answer to be had, the check gave none.
+    expect(lines.find((l) => l.done)!.done.ended).toMatchObject({ answer: null, reply: null });
   }, 20000);
 
-  // Run 50917307188: the coach called the check again beside each end after coaching, and every end was refused.
-  it("refuses one early end at most, and ends the run on the next", async () => {
-    const tool = (id: string, name: string) => assistant({ type: "tool_use", id, name: `mcp__coach__${name}`, input: {} });
-    const { lines, call } = await turn("site-session-again", [{ role: "user", content: "Goodbye." }], [
-      init("claude-session-again"),
-      delta("Farewell."),
-      assistant({ type: "text", text: "Farewell." }),
-      tool("c1", "check_point"),
-      tool("e1", "end_practice"),
-      event("message_stop"),
-      delta(" Coach here."),
-      assistant({ type: "text", text: " Coach here." }),
-      tool("c2", "check_point"),
-      tool("e2", "end_practice"),
-      event("message_stop"),
-      event("message_start"),
-      { waitMs: 1500 },
-      delta("AFTER THE END"),
-      result("claude-session-again"),
-    ]);
-    const said = lines.map((l) => l.text).filter(Boolean).join("");
-    expect(said).toContain("Coach here.");
-    expect(said).not.toContain("AFTER THE END");
-    expect(lines.find((l) => l.done)!.done.content.filter((b: { name?: string }) => b.name === "end_practice")).toHaveLength(2);
-    expect(call).toBeNull();
+  it("sends a line that worked back once when it is not hers word for word, then takes her sentence nearest to it", async () => {
+    const misquoted = { ...END, worked: "Which Gospel do you mean?" };
+    const { lines, call } = await turn("site-session-worked", [{ role: "user", content: "Goodbye." }], [
+      init("claude-session-worked"),
+      tool("c1", "check_point", { point: POINT }), { checkPoint: POINT },
+      tool("e1", "end_practice", misquoted), event("message_stop"), { endPractice: misquoted },
+      tool("e2", "end_practice", misquoted), event("message_stop"), { endPractice: misquoted },
+      result("claude-session-worked"),
+    ], practice);
+    expect(call.answered).toEqual(["Taken.", "Not hers.", "Ended."]);
+    expect(lines.find((l) => l.done)!.done.ended.end.worked).toBe("Which Injil do you mean?");
   }, 20000);
 });

@@ -1,10 +1,10 @@
 import { appendFileSync, existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { POINT_CHECK_MODEL, POINT_SLOT, conversationLines, pointCheckRequest } from "../src/point-check";
+import { LINES_SLOT, POINT_CHECK_MODEL, POINT_SLOT, conversationLines, pointCheckRequest } from "../src/point-check";
 import { checkPointAnswer } from "../local/point-check.mjs";
 import type { ChatMessage } from "../src/round";
-import { runs } from "../src/point-owner.mjs";
+import { markPoint, nearestPlace, pointPlace } from "../src/ending-parts.mjs";
 
 // The point check tried on today's practice tries (the owner, Dec 21, 2026: "test it out first, and if it works,
 // then we could do the full testing"). It runs only in the site round workflow's point check job, which downloads
@@ -14,7 +14,8 @@ import { runs } from "../src/point-owner.mjs";
 
 const RUNS = process.env.POINT_CHECK_RUNS ?? "";
 const KEY = process.env.POINT_CHECK_API_KEY ?? "";
-const SIGNED_IN = Boolean(process.env.CLAUDE_CODE_OAUTH_TOKEN);
+// Signed in by the token in CI, or on the owner's own computer by his own Claude Code sign-in (REPLAY_LOCAL=1).
+const SIGNED_IN = Boolean(process.env.CLAUDE_CODE_OAUTH_TOKEN) || process.env.REPLAY_LOCAL === "1";
 type Case = { run: number; group: string; file?: string; point: string; answered: boolean; clear?: boolean; confirmed_by?: string };
 const { cases } = JSON.parse(readFileSync(join(__dirname, "..", "rounds", "point-check-cases.json"), "utf8")) as { cases: Case[] };
 const clear = cases.filter((c) => c.clear !== false);
@@ -34,16 +35,27 @@ function history(file: string): ChatMessage[] {
 
 const said = (answer: boolean | null) => (answer === null ? "none" : answer ? "yes" : "no");
 
+// The point's place as the website takes it (src/ending-parts.mjs): the cases give his own words from his line, as a
+// practice hands them to the check. A case whose words are in no line of his is asked nothing, as on the site.
+const placeOf = (point: string, lines: string[]) => pointPlace(point, lines) ?? nearestPlace(point, lines);
+
 // The owner, Dec 21, 2026: "we want to test with thinking and without thinking on the different efforts", on low,
 // medium and high for now ("if they are inadequate we'll use others"). The shipped setting comes first.
 type Setting = { name: string; effort: string; thinking: boolean };
-const SETTINGS: Setting[] = [
+const ALL_SETTINGS: Setting[] = [
   { name: "low, thinking (shipped)", effort: "low", thinking: true },
   { name: "low, no thinking", effort: "low", thinking: false },
   ...["medium", "high"].flatMap((effort) => [true, false].map((thinking) => ({
     name: `${effort}, ${thinking ? "thinking" : "no thinking"}`, effort, thinking,
   }))),
 ];
+// POINT_CHECK_SHIPPED=1: the shipped setting alone, POINT_CHECK_TIMES times (default 1), to see how often it holds;
+// POINT_CHECK_TRY_MODEL: the same question on another model, to see whether the question or the model falls short.
+const TIMES = Number(process.env.POINT_CHECK_TIMES || 1);
+const TRY_MODEL = process.env.POINT_CHECK_TRY_MODEL || "";
+const SETTINGS: Setting[] = process.env.POINT_CHECK_SHIPPED === "1"
+  ? Array.from({ length: TIMES }, (_, k) => ({ ...ALL_SETTINGS[0], name: `${ALL_SETTINGS[0].name}, run ${k + 1}` }))
+  : ALL_SETTINGS;
 
 describe.skipIf(!RUNS || !(KEY || SIGNED_IN))("the point check on today's practice tries", () => {
   it("answers every clear case as it was read", async () => {
@@ -53,17 +65,19 @@ describe.skipIf(!RUNS || !(KEY || SIGNED_IN))("the point check on today's practi
       return [c, existsSync(file) ? conversationLines(history(file)) : null] as const;
     }));
     const answers = new Map<Case, (boolean | null)[]>();
-    // Her reply as the shipped setting gave it with a yes, when src/point-reply.mjs confirmed it in her lines.
+    // Her reply as the shipped setting gave it with a yes, when src/ending-parts.mjs confirmed it in her lines.
     const replies = new Map<Case, string | null>();
     const right: number[] = [];
     for (const s of SETTINGS) {
       let n = 0;
       for (const c of cases) {
         const lines = found.get(c);
-        const request = pointCheckRequest(POINT_SLOT, lines ?? []) as Record<string, unknown>;
+        const request = pointCheckRequest(POINT_SLOT, [LINES_SLOT]) as Record<string, unknown>;
         request.output_config = { effort: s.effort };
+        if (TRY_MODEL) request.model = TRY_MODEL;
         if (!s.thinking) request.thinking = { type: "disabled" };
-        const got = lines ? await checkPointAnswer(request, c.point, { key: KEY, lines, onError: (why) => errors.add(why) }) : null;
+        const place = lines && placeOf(c.point, lines);
+        const got = lines && place ? await checkPointAnswer(request, place.quote, { key: KEY, lines: markPoint(lines, place.at, place.quote), onError: (why) => errors.add(why) }) : null;
         const answer = got?.answer ?? null;
         if (s === SETTINGS[0]) replies.set(c, got?.reply ?? null);
         if (answer === c.answered && c.clear !== false) n++;
@@ -78,14 +92,12 @@ describe.skipIf(!RUNS || !(KEY || SIGNED_IN))("the point check on today's practi
     // reading the lines again, so each one no person has confirmed is shown with her lines from his point on.
     const herLinesAfter = (c: Case) => {
       const lines = found.get(c) ?? [];
-      const point = runs(c.point);
-      const from = lines.findIndex((l) => l.startsWith("Member:") && [...runs(l)].some((r) => point.has(r)));
-      return lines.slice(from < 0 ? 0 : from).filter((l) => l.startsWith("Trainee:"));
+      return lines.slice(placeOf(c.point, lines)?.at ?? 0).filter((l) => l.startsWith("Trainee:"));
     };
     const unconfirmed = cases.filter((c) => !c.confirmed_by && found.get(c));
     const table = [
       "## The point check on today's practice tries", "",
-      `Model ${POINT_CHECK_MODEL}, asked ${KEY ? "of the API" : "of Claude Code, on the owner's own usage"}, on the conversation. ` +
+      `Model ${TRY_MODEL || POINT_CHECK_MODEL}, asked ${KEY ? "of the API" : "of Claude Code, on the owner's own usage"}, on the conversation. ` +
         `Right, of the ${clear.length} clear cases (${cases.length - clear.length} more are shown but their labels are in doubt):`, "",
       ...SETTINGS.map((s, i) => `- ${i + 1}. ${s.name}: ${right[i]}`), "",
       `| Group | The member's point | Answered (label) | ${SETTINGS.map((_, i) => i + 1).join(" | ")} | Her reply, confirmed (1) |`,

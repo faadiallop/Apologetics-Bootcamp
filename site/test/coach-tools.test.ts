@@ -3,33 +3,35 @@ import { createServer, type Server } from "node:http";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 
-// The local bridge's tool server (local/coach-tools.mjs), with a stand-in bridge. Practice rounds of Dec 21, 2026
-// (run 50907920026): it asked the bridge whether the coach had spoken since the check before the bridge had read the
-// coaching just said, so it refused every end_practice and the coach gave the coaching three or four times. It now
-// waits for the bridge's verdict on each end, judged in the order the coach spoke.
+// The local bridge's tool server (local/coach-tools.mjs), with a stand-in bridge. The ending's parts, check_point and
+// end_practice, are judged by the bridge by the website's own rule (src/ending-parts.mjs), so the tool server hands
+// them over as they come and answers with what the bridge says. It once polled the bridge for its verdict on each end
+// instead (Dec 21, 2026, run 50907920026), which this replaces.
 
-let server: Server | undefined;
-afterEach(() => server?.close());
+const servers: Server[] = [];
+afterEach(() => servers.splice(0).forEach((s) => s.close()));
 
-/** A stand-in bridge whose /spoken answers with the ends judged so far, after `lag` asks for each. */
-async function bridge(verdicts: boolean[], lag: number): Promise<string> {
-  let asked = 0;
-  server = createServer((req, res) => {
-    asked++;
-    const known = verdicts.slice(0, Math.floor(asked / (lag + 1)));
+/** A stand-in bridge that answers /check and /end with what it was sent, and /spoken with spoken. */
+async function bridge(spoken: boolean, got: { path: string; body: unknown }[]): Promise<string> {
+  const server = createServer(async (req, res) => {
+    let raw = "";
+    for await (const chunk of req) raw += chunk;
+    const path = new URL(req.url!, "http://x").pathname;
+    if (path === "/trace") { res.writeHead(204); return res.end(); }
+    got.push({ path, body: raw ? JSON.parse(raw) : null });
     res.writeHead(200, { "content-type": "application/json" });
-    // Until the bridge has read the coaching, it still has the coach just after the check, as in that run.
-    res.end(JSON.stringify({ spoken: true, afterCheck: known.length < verdicts.length, ends: known }));
+    res.end(JSON.stringify(path === "/spoken" ? { spoken } : { text: `judged at ${path}` }));
   });
-  await new Promise<void>((r) => server!.listen(0, "127.0.0.1", r));
+  servers.push(server);
+  await new Promise<void>((r) => server.listen(0, "127.0.0.1", r));
   const { port } = server.address() as { port: number };
   return `http://127.0.0.1:${port}`;
 }
 
-/** Calls end_practice `times` times on a fresh tool server and gives back each reply's text. */
-async function ends(url: string, times: number): Promise<string[]> {
+/** Calls each tool in turn on a fresh tool server and gives back each reply's text. */
+async function call(url: string, calls: [string, Record<string, unknown>][]): Promise<string[]> {
   const child = spawn(process.execPath, [join(__dirname, "..", "local", "coach-tools.mjs")], {
-    env: { ...process.env, COACH_BRIDGE: url, COACH_RUN: "r1", COACH_TOOLS: "[]", COACH_REPLIES: JSON.stringify({ end_practice: "Noted, unheard.", end_practice_early: "Not yet." }) },
+    env: { ...process.env, COACH_BRIDGE: url, COACH_RUN: "r1", COACH_TOOLS: "[]", COACH_REPLIES: JSON.stringify({ start_practice: "Noted, unheard." }) },
     stdio: ["pipe", "pipe", "inherit"],
   });
   const replies: string[] = [];
@@ -42,26 +44,28 @@ async function ends(url: string, times: number): Promise<string[]> {
         const line = held.slice(0, at);
         held = held.slice(at + 1);
         replies.push(JSON.parse(line).result.content[0].text);
-        if (replies.length === times) resolve();
+        if (replies.length === calls.length) resolve();
       }
     });
   });
-  for (let i = 0; i < times; i++) {
-    child.stdin.write(JSON.stringify({ jsonrpc: "2.0", id: i + 1, method: "tools/call", params: { name: "end_practice", arguments: {} } }) + "\n");
-    // One call at a time, as Claude Code makes them.
-    await new Promise((r) => setTimeout(r, 400));
-  }
+  for (const [i, [name, args]] of calls.entries())
+    child.stdin.write(JSON.stringify({ jsonrpc: "2.0", id: i + 1, method: "tools/call", params: { name, arguments: args } }) + "\n");
   await done;
   child.kill();
   return replies;
 }
 
-describe("the tool server refuses an end only as the bridge judged it", () => {
-  it("waits for the bridge's verdict instead of asking once, so the end after the coaching is taken", async () => {
-    expect(await ends(await bridge([false], 3), 1)).toEqual(["Noted."]);
+describe("the tool server", () => {
+  it("hands the ending's parts to the bridge and answers with its judgement", async () => {
+    const got: { path: string; body: unknown }[] = [];
+    const url = await bridge(true, got);
+    const end = { reply_to_them: "", worked: "Which one?" };
+    expect(await call(url, [["check_point", { point: "A point of his." }], ["end_practice", end]])).toEqual(["judged at /check", "judged at /end"]);
+    expect(got).toEqual([{ path: "/check", body: { point: "A point of his." } }, { path: "/end", body: end }]);
   }, 10000);
 
-  it("refuses an end the bridge judged early, and takes the next one", async () => {
-    expect(await ends(await bridge([true, false], 0), 2)).toEqual(["Not yet.", "Noted."]);
+  it("answers any other tool with its reply, or Noted once he has spoken", async () => {
+    expect(await call(await bridge(false, []), [["start_practice", {}]])).toEqual(["Noted, unheard."]);
+    expect(await call(await bridge(true, []), [["start_practice", {}]])).toEqual(["Noted."]);
   }, 10000);
 });

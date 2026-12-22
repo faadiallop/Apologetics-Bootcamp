@@ -82,11 +82,15 @@ describe("the practice hint is one question, and the unanswered point is one the
 
   // Practice rounds of Dec 21, 2026 (run 50874875467): the coaching still called an answered point unanswered in four
   // of six failed tries. The coach now chooses the point, and a small separate check reads their lines and answers yes or no.
-  it("settles the member's strongest point with the check, and coaches by its answer", () => {
-    expect(step(7)).toContain("call `check_point` with it in one sentence");
-    expect(step(7)).toContain("If none did, name it as the point they left unanswered. If one did, say that they did answer it");
-    expect(step(7)).toContain("Go by that answer, not by your own reading of their lines.");
-    expect(step(9)).toContain("The one exception is `check_point`, which comes before any words");
+  // The owner, Dec 22, 2026: the coach hands over checked parts and the website says the ending (src/ending.ts), so
+  // the steps say what each part is for and that the coach says nothing in that turn, and no longer how to quote,
+  // in what order, or how to go by the check's answer, which code now carries.
+  it("hands the member's strongest point to the check, copied from one line of his, and says nothing in the ending turn", () => {
+    expect(step(7)).toContain("First call `check_point` with the member's strongest point: a claim he made for his side, copied word for word from the first of his lines where he made it, at least six words in a row.");
+    expect(step(6)).toContain("In that turn you say nothing yourself");
+    expect(step(9)).toContain("there you say nothing, and only call `check_point` and then `end_practice`");
+    for (const gone of ["Go by that answer", "quoting a few words of their reply", "say nothing of the check", "Name its topic by its name", "The answer is for that point alone", "word for word as you said them"])
+      expect(practiceInstructions).not.toContain(gone);
   });
 });
 
@@ -121,15 +125,8 @@ describe("the practice steps name the faults the Dec 21 rounds showed", () => {
     expect(step(5)).toContain("give only the first");
   });
 
-  it("quotes their own line, never a hint's words, and quotes their reply to a point they did answer", () => {
-    expect(step(7)).toContain("never in the words of a hint you gave");
-    expect(step(7)).toContain("quoting a few words of their reply");
-  });
-
-  // Run 51051093906: the coach quoted a hint's words as hers, and claimed a second point answered.
-  it("quotes their reply in the words of their line that the check gives, and claims no other point answered", () => {
-    expect(step(7)).toContain("in the words of their line that the answer gives when it gives one");
-    expect(step(7)).toContain("The answer is for that point alone: never say that another point of his was answered.");
+  it("copies the line of theirs that worked exactly, never a hint's words", () => {
+    expect(step(7)).toContain("one line of theirs that worked, copied exactly as they said it, never the words of a hint you gave");
   });
 
   // Release run 51065757865 (Jewish people, first try): the member left his rabbi to ask, of his own accord, why the
@@ -146,24 +143,15 @@ describe("the practice steps name the faults the Dec 21 rounds showed", () => {
     expect(step(1)).not.toContain("holds only the first three councils");
   });
 
-  // Release run 51082645721 (Jewish people, first try): the coaching named the next practice's member as "a
-  // Counter-missionary student who steamrolls", taking "may steamroll" from the persona into the name of a tactic.
-  it("names the next practice's member by his kind alone, with nothing about how he argues", () => {
-    expect(step(7)).toContain('by the kind\'s name alone, with nothing about how he argues ("a Counter-missionary student", not "one who steamrolls")');
-  });
-
   // Release run 51090601260 (Latter-day Saints): told "say no other point of his was answered", the coaching said
   // those words aloud, though Grace had answered a second point; it also called another topic "the same topic", and
   // the coach owned up aloud to a name it had made up ("Please ignore 'Ryan.'").
   it("never tells the coach to say that no other point was answered", () => {
     expect(practiceInstructions).not.toContain("say no other point");
-    expect(CHECKED.yes).toContain("never say that another point of his was answered");
-    expect(CHECKED.yesWith("x")).toContain("never say that another point of his was answered");
-    expect(CHECKED.yes).not.toContain("say no other point");
+    for (const answer of Object.values(CHECKED)) expect(answer).not.toContain("say no other point");
   });
 
-  it("names the next topic as end_practice lists it, and never calls another topic the same one", () => {
-    expect(step(7)).toContain("Name its topic by its name as `end_practice` lists it");
+  it("never calls another topic the same one", () => {
     expect(practiceInstructions).not.toContain("the same topic");
   });
 

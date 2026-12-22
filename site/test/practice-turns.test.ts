@@ -78,7 +78,10 @@ function stubCoach() {
         ...(coach.tools ?? []).map((t, i) => ({ type: "tool_use", id: "t" + i, name: t.name, input: t.input })),
       ],
     };
-    return new Response(JSON.stringify({ text }) + "\n" + JSON.stringify({ done: answer }) + "\n");
+    // As the local bridge sends an end it took (local/coach-bridge.mjs): the ending, for the website to say.
+    const taken = coach.tools?.find((t) => t.name === "end_practice");
+    const ended = taken && { point: "", answer: null, reply: null, end: { reply_to_them: "", ...taken.input } };
+    return new Response(JSON.stringify({ text }) + "\n" + JSON.stringify({ done: { ...answer, ...(ended ? { ended } : {}) } }) + "\n");
   });
 }
 
@@ -124,8 +127,7 @@ const end = (next_topic = "crucifixion", next_member = "Academic"): Tool => ({
   input: { worked: "Which Injil do you mean?", try_saying: "Which Gospel did the Christians of Muhammad's day have?", next_topic, next_member },
 });
 
-// A practice ends after the point check and then the coaching (src/anthropic.ts, earlyEnds), so an ending turn
-// calls the check first.
+// A practice ends after the point check (src/ending-parts.mjs), so an ending turn calls the check first.
 const checked: Tool = { name: "check_point", input: { point: "Which Injil do you mean?" } };
 
 const at = (iso: string) => vi.setSystemTime(new Date(iso));
