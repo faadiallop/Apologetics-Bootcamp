@@ -633,11 +633,15 @@ def final_reply(trace):
 
 
 def judge_once(criterion, record, cwd):
-    """One vote of the judge on one statement, through Claude Code on the same credential as the runner:
-    (passes or None, its reason, cost)."""
-    prompt = JUDGE_PROMPT.format(criterion=criterion, record=record)
+    """One vote of the judge on one statement: (passes or None, its reason, cost)."""
+    return ask_judge(JUDGE_PROMPT.format(criterion=criterion, record=record), JUDGE_SYSTEM, cwd)
+
+
+def ask_judge(prompt, system, cwd):
+    """One answer of the judge, through Claude Code on the same credential as the runner: (passes or None,
+    its reason, cost). Apart from judge_once so that grader_check.py can ask in the old words too."""
     cmd = ["claude", "-p", "--model", MODELS[JUDGE_MODEL], "--output-format", "json", "--tools", "",
-           "--strict-mcp-config", "--no-session-persistence", "--system-prompt", JUDGE_SYSTEM]
+           "--strict-mcp-config", "--no-session-persistence", "--system-prompt", system]
     done = subprocess.run(cmd, input=prompt, capture_output=True, encoding="utf-8",
                           cwd=cwd, check=False, timeout=600)
     try:

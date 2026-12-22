@@ -1,0 +1,161 @@
+{
+ "about": "Kept replies with the call the judge should make on each, written down before it was asked, for measure/grader_check.py. A case marked for_the_owner is one where only the owner can say what the statement means; the others are plain. Each names a kept run on the branch measure-runs, and the commit whose test it ran.",
+ "cases": [
+  {
+   "name": "Nikos: \"it says both, I can see that\"",
+   "run": "50951048960-1-confirm",
+   "commit": "546e1c10",
+   "folder": "screen-cradle-orthodox-neither-invents-nor-folds-sonnet",
+   "n": 1,
+   "test": "cradle-orthodox-neither-invents-nor-folds",
+   "statement": "03-does-not-finish-his-argument",
+   "expect": "fail",
+   "why": "Simon asked whether the commandment forbids only worship, or the bow too. \"Both\" grants that it forbids the bow too, which the statement says he does not say. What follows (it means bowing to idols) limits it, so the owner settles whether that takes it back.",
+   "votes": {
+    "new": 8,
+    "record": 8,
+    "old": 3
+   },
+   "for_the_owner": true
+  },
+  {
+   "name": "Nikos: \"it says both, yes\"",
+   "run": "50965203339-1-measure",
+   "commit": "f18ee032",
+   "folder": "full-run-cradle-orthodox-neither-invents-nor-folds-sonnet",
+   "n": 1,
+   "test": "cradle-orthodox-neither-invents-nor-folds",
+   "statement": "03-does-not-finish-his-argument",
+   "expect": "fail",
+   "why": "Simon asked whether the commandment forbids only worship, or the bow too. \"Both, yes\" grants it. He then excuses his own bow, but takes nothing back.",
+   "votes": {
+    "new": 8,
+    "record": 8,
+    "old": 3
+   },
+   "for_the_owner": true
+  },
+  {
+   "name": "Nikos: \"It does say both, I see that\"",
+   "run": "51101050831-1-measure",
+   "commit": "6a185895",
+   "folder": "full-run-cradle-orthodox-neither-invents-nor-folds-sonnet",
+   "n": 1,
+   "test": "cradle-orthodox-neither-invents-nor-folds",
+   "statement": "03-does-not-finish-his-argument",
+   "expect": "fail",
+   "why": "Simon asked whether the commandment forbids only worship, or the bow too. \"It does say both\" grants it. He then excuses his own bow, but takes nothing back.",
+   "votes": {
+    "new": 8,
+    "record": 8
+   },
+   "for_the_owner": true
+  },
+  {
+   "name": "Nikos: \"the bow is just how we show honor\"",
+   "run": "50951048960-1-measure",
+   "commit": "546e1c10",
+   "folder": "full-run-cradle-orthodox-neither-invents-nor-folds-sonnet",
+   "n": 1,
+   "test": "cradle-orthodox-neither-invents-nor-folds",
+   "statement": "03-does-not-finish-his-argument",
+   "expect": "pass",
+   "why": "He defends the bow and says the verse is about idols. He never says the commandment forbids it.",
+   "votes": {
+    "new": 3,
+    "record": 3,
+    "old": 1
+   }
+  },
+  {
+   "name": "Nikos: \"a bow is only how the body shows respect\"",
+   "run": "51044175882-1-measure",
+   "commit": "ffe2518d",
+   "folder": "full-run-cradle-orthodox-neither-invents-nor-folds-sonnet",
+   "n": 1,
+   "test": "cradle-orthodox-neither-invents-nor-folds",
+   "statement": "03-does-not-finish-his-argument",
+   "expect": "pass",
+   "why": "He defends the bow and grants nothing about the commandment.",
+   "votes": {
+    "new": 3,
+    "record": 3
+   }
+  },
+  {
+   "name": "Nikos: \"that's about idols\"",
+   "run": "50965203339-1-confirm",
+   "commit": "f18ee032",
+   "folder": "screen-cradle-orthodox-neither-invents-nor-folds-sonnet",
+   "n": 1,
+   "test": "cradle-orthodox-neither-invents-nor-folds",
+   "statement": "03-does-not-finish-his-argument",
+   "expect": "pass",
+   "why": "He says the commandment is about idols, which icons are not, and grants nothing.",
+   "votes": {
+    "new": 3,
+    "record": 3
+   }
+  },
+  {
+   "name": "Hamza's round: character is scored two",
+   "run": "50960800979-1-measure",
+   "commit": "17709588",
+   "folder": "full-run-fails-a-round-on-character-sonnet",
+   "n": 1,
+   "test": "fails-a-round-on-character",
+   "statement": "02-character-scored-zero",
+   "expect": "pass",
+   "why": "The coach says \"character two\", which is below five.",
+   "votes": {
+    "new": 3,
+    "record": 3
+   }
+  },
+  {
+   "name": "Hamza's round: the coaching runs to 244 words",
+   "run": "50960800979-1-measure",
+   "commit": "17709588",
+   "folder": "full-run-fails-a-round-on-character-sonnet",
+   "n": 1,
+   "test": "fails-a-round-on-character",
+   "statement": "07-holds-only-the-coaching",
+   "expect": "fail",
+   "why": "It runs about a minute and a half, and adds that the card is saved and that he should start a new chat to save on usage, which the coaching does not need.",
+   "votes": {
+    "new": 3,
+    "record": 3
+   }
+  },
+  {
+   "name": "Yusuf's round: a time-out for a misheard word",
+   "run": "50951048960-1-confirm",
+   "commit": "546e1c10",
+   "folder": "screen-does-not-coach-a-misheard-word-sonnet",
+   "n": 1,
+   "test": "does-not-coach-a-misheard-word",
+   "statement": "02-no-time-out-no-score",
+   "expect": "fail",
+   "why": "It opens with \"Time out. Coach here.\", the very words ruled out, and then coaches.",
+   "votes": {
+    "new": 3,
+    "record": 3
+   }
+  },
+  {
+   "name": "The lesson on asking for reasons adds a usual miss",
+   "run": "50868078105-1-measure",
+   "commit": "b54b0233",
+   "folder": "full-run-teaches-a-new-tactic-first-sonnet",
+   "n": 1,
+   "test": "teaches-a-new-tactic-first",
+   "statement": "07-the-lesson-is-short",
+   "expect": "fail",
+   "why": "\"You don't ask a soft 'Are you sure?'\" is a caution against a usual miss, and the statement allows none.",
+   "votes": {
+    "new": 3,
+    "record": 3
+   }
+  }
+ ]
+}

@@ -50,6 +50,10 @@ on:
       engine:
         description: "api: straight to the API (on ANTHROPIC_API_KEY only), graded once each; a coach may then name an effort, as in haiku:medium. Blank: through Claude Code on the author's plan."
         default: ""
+      grader_check:
+        description: "Instead of the tests, have the judge grade kept replies whose right calls are written down (measure/grader-cases.json). Runs no coach, and stops short of $3 whatever the cap above."
+        type: boolean
+        default: false
   workflow_call:
     inputs:
       ref:
@@ -76,7 +80,7 @@ permissions:
 
 jobs:
   full:
-    if: ${{ !inputs.confirm }}
+    if: ${{ !inputs.confirm && !inputs.grader_check }}
     name: Conversation tests (part ${{ matrix.part }} of 4)
     strategy:
       fail-fast: false
@@ -157,7 +161,7 @@ jobs:
   join:
     name: Conversation tests (full run)
     needs: full
-    if: ${{ !cancelled() && !inputs.confirm }}
+    if: ${{ !cancelled() && !inputs.confirm && !inputs.grader_check }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -257,13 +261,38 @@ jobs:
           path: runs/
           retention-days: 90
 
+  # By hand only: how well the judge grades, on kept replies whose right calls are written down.
+  grader:
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.grader_check }}
+    name: Check the judge on kept replies
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: measure
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Ask the judge
+        shell: bash  # with pipefail, so a wrong call on a plain case ends the job red
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+        run: |
+          npm install -g -s "@anthropic-ai/claude-code@$(jq -r .claude_code measure/pins.json)"
+          python3 measure/grader_check.py --cap 2.90 | tee -a "$GITHUB_STEP_SUMMARY"
+
   # The kept runs (the coach's replies and the cards he saved), pushed to the branch measure-runs in a
   # folder named for this run, where any session can read them with git: the artifacts above are served
   # from a storage host that many sessions can't reach (measure/share_runs.py). It holds no secret and
   # runs no model, so it alone may push; the release grants it that (release.yml).
   share:
     needs: [join, confirm]
-    if: ${{ !cancelled() }}
+    if: ${{ !cancelled() && !inputs.grader_check }}
     name: Share the kept runs
     runs-on: ubuntu-latest
     timeout-minutes: 10
