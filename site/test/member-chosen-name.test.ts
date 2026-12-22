@@ -1,0 +1,80 @@
+import { describe, expect, it } from "vitest";
+import { MEMBER_NAMES, ownNameFilter, withoutOwnName } from "../src/member-name";
+import { newPracticeSession } from "../src/engine";
+import { PRACTICE_TOPICS, practiceStart } from "../src/practice";
+import { GROUPS } from "../src/materials";
+import { GROUP_IDS } from "../src/card";
+
+// Release run 51044175882: the member said his own name twice in ways the website let through, "Well, Daniel here
+// would say the 'all of you' meant all the ones at the table" and "Thanks, Tom to you too". No rule can take every
+// use of a name out while the name may be a real reference (the Witness member was Daniel, and Witnesses quote the
+// book of Daniel). So the website now chooses his name, from names in none of the group's material (and, by
+// measure/checks.py, none in Scripture), and then takes every use of it out of his lines.
+
+function streamed(text: string, name: string, size: number) {
+  let out = "";
+  const f = ownNameFilter((t) => { out += t; }, name);
+  for (let i = 0; i < text.length; i += size) f.push(text.slice(i, i + size));
+  f.flush();
+  return out;
+}
+
+// The failed rounds' lines with the name the website would now have given him, and earlier ones (member-own-name).
+const cases: [string, string][] = [
+  ["<member>Well, Gary here would say the 'all of you' meant all the ones at the table.</member>",
+    "<member>Well, I would say the 'all of you' meant all the ones at the table.</member>"],
+  ["<member>Thanks, Kostas to you too.</member>", "<member>Thanks to you too.</member>"],
+  ["<member>Thanks, Kostas, to you too.</member>", "<member>Thanks, to you too.</member>"],
+  ["<member>I'd look to the Church for that, Kostas.</member>", "<member>I'd look to the Church for that.</member>"],
+  ["<member>Kostas would say the councils settled it.</member>", "<member>I would say the councils settled it.</member>"],
+  ["<member>Kostas, you're making me think.</member>", "<member>You're making me think.</member>"],
+  ["<member>I have to go, Kostas's wife is waiting.</member>", "<member>I have to go, my wife is waiting.</member>"],
+  ["<member>Good night Kostas and God bless.</member>", "<member>Good night and God bless.</member>"],
+];
+
+describe("a name the website chose comes out of every line of his", () => {
+  it.each(cases)("%s", (said, heard) => {
+    const name = said.includes("Gary") ? "Gary" : "Kostas";
+    const reply = `Here's ${name}. ${said} Back to ${name}.`;
+    const want = `Here's ${name}. ${heard} Back to ${name}.`;
+    expect(withoutOwnName(reply, name)).toBe(want);
+    for (const size of [1, 2, 3, 5, 8, 13, 1000]) expect(streamed(reply, name, size)).toBe(want);
+  });
+
+  it("leaves a name the coach chose himself to the narrow rule, so the book of Daniel stays", () => {
+    const text = "<member>Daniel here would say what Daniel 7 says.</member>";
+    expect(withoutOwnName(text, "Daniel")).toBe(text);
+  });
+
+  it("comes out the same streamed in pieces as whole, for many lines", () => {
+    const words = ["Gary", "Gary,", "Gary's", "Gary...", "Gary.", "here", "would", "you", "I", "think", "Grace,", "Garyson", "well.", "so?", "and"];
+    let seed = 11;
+    const next = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
+    for (let i = 0; i < 300; i++) {
+      const line = Array.from({ length: 3 + Math.floor(next() * 10) }, () => words[Math.floor(next() * words.length)]).join(" ");
+      const reply = `Here's Gary. <member>${line}</member> Back to Gary.`;
+      const whole = withoutOwnName(reply, "Gary");
+      expect(whole.slice(whole.indexOf("<member>"), whole.indexOf("</member>"))).not.toMatch(/\bGary\b/);
+      for (const size of [1, 2, 4, 9]) expect(streamed(reply, "Gary", size)).toBe(whole);
+    }
+  });
+});
+
+describe("the website chooses his name", () => {
+  it("has names for every group, none of them in the group's material", () => {
+    for (const g of GROUP_IDS) {
+      expect(MEMBER_NAMES[g].length).toBeGreaterThanOrEqual(3);
+      const material = Object.values(GROUPS[g]).filter((v) => typeof v === "string").join("\n");
+      for (const n of MEMBER_NAMES[g]) expect(material, `${g}: ${n}`).not.toMatch(new RegExp(`\\b${n}\\b`));
+    }
+  });
+
+  it("gives the coach the name, and not the trainee's own", () => {
+    const start = practiceStart("islam", {}, () => 0, "Tariq Smith");
+    if ("error" in start) throw new Error(start.error);
+    expect(start.name).not.toBe("Tariq");
+    expect(MEMBER_NAMES.islam).toContain(start.name);
+    const session = newPracticeSession("2026-12-22", PRACTICE_TOPICS.islam[0], start.member, start.name);
+    expect(session.header).toContain(`Here's ${start.name}`);
+  });
+});

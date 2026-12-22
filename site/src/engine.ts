@@ -99,14 +99,15 @@ export function newSession(card: string | null, today: string, fields: Record<st
   };
 }
 
-export function newPracticeSession(today: string, topic: Topic, member: string): Session {
+export function newPracticeSession(today: string, topic: Topic, member: string, name?: string): Session {
   return {
     lines: [],
     roundStart: null,
     mode: "practice",
     header:
       `[Site note, not said by the trainee: today is ${today}. This is a practice conversation, by voice: they speak, and your words are read aloud to them. ` +
-      `Its topic: ${topic.name}, drawn from rows ${topic.rows.join(", ")} of the group's response bank. The kind of member you play: ${member}.]\n\n`,
+      `Its topic: ${topic.name}, drawn from rows ${topic.rows.join(", ")} of the group's response bank. The kind of member you play: ${member}.` +
+      (name ? ` His name is ${name}: bring him in with "Here's ${name}".` : "") + "]\n\n",
   };
 }
 
