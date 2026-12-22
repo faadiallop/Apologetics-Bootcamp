@@ -1,84 +1,122 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { confirmedReply, isHers, judgeCheck, judgeEnd, markPoint, nearestPlace, newEnding, notHisToSay, pointPlace, readCheck } from "../src/ending-parts.mjs";
-import { BAD_GOODBYES, LDS, SHEMA } from "./kept-endings";
+import { claimPlace, herTurns, isHers, judgeClaim, judgeEnd, nearestHers, newEnding, notHisToSay, outcomeOf, readFound } from "../src/ending-parts.mjs";
+import { BAD_GOODBYES, LDS } from "./kept-endings";
 
-// The parts of a practice's ending, judged in code (src/ending-parts.mjs): the point copied from one line of his, the
-// line that worked copied from one of hers, each sent back once, and the ending never stopped by a second failure.
+// The parts of a practice's ending, judged in code (src/ending-parts.mjs): one claim copied from one line of his, with
+// a bank row that answers it and a turn of hers to answer it in; the line that worked copied from one of hers; and
+// where her line that gives the answer stands. Each part goes back once, and a second failure never stops the ending.
 
-// Release run 51136006893 (Latter-day Saints, the second try): the coach's point joined his "either he was wrong or
-// we're reading it wrong" (line 8) to his later "Joseph Smith's whole story kind of depends on it being gone" (line
-// 10), and her question between the two (line 9) passed as her reply to the later claim.
+const { talks } = JSON.parse(readFileSync(join(__dirname, "..", "rounds", "point-check-cases.json"), "utf8")) as { talks: Record<string, { lines: string[] }> };
+const KARIM = talks.karim.lines, KEYS = talks["kyle-keys"].lines, REFORMERS = talks["kyle-reformers"].lines, BARRY = talks.barry.lines, DANIEL = talks.daniel.lines;
+
+// Release run 51136006893 (Latter-day Saints, the second try): the coach joined two of his lines into one point.
 const JOINED = "If Jesus said his church wouldn't fail, then either he was wrong or we're reading it wrong, but Joseph Smith's whole story kind of depends on it being gone";
+const JONAH = "Jonah went into the fish alive and came out alive, so Jesus must have been alive in the tomb too.";
+const HADES = "I'd say the gates of hell means Hades, the realm of the dead. The church didn't cease to exist, it went on among the dead and came back";
+const jonah = { claim: JONAH, row: 36, next_words: "The soldier pierced Jesus' side", answer: "The sign Jesus named was the three days.", try_saying: "If we take his word on Jonah, do we take it on being killed?" };
 
-describe("the point's place", () => {
-  it("is the one line of his that holds the point's words in a row, quoted as he said them", () => {
-    expect(pointPlace("Joseph Smith's whole story kind of depends on it being gone", LDS)).toEqual({
-      at: 10, quote: "Joseph Smith's whole story kind of depends on it being gone",
-    });
-    expect(pointPlace("the church was lost and that Jesus promised it wouldn't be", LDS)?.at).toBe(8);
-  });
-
-  it("is the first line that holds it, when he said it again", () => {
+describe("the claim's place", () => {
+  it("is the one line of his that holds the claim's words in a row, quoted as he said them, the first such", () => {
+    expect(claimPlace("the church was lost and that Jesus promised it wouldn't be", LDS)?.at).toBe(8);
     const again = ["Member: The dead know nothing at all, it says.", "Trainee: What about Paul?", "Member: Like I said, the dead know nothing at all, it says."];
-    expect(pointPlace("The dead know nothing at all, it says.", again)).toEqual({ at: 0, quote: "The dead know nothing at all, it says." });
+    expect(claimPlace("The dead know nothing at all, it says.", again)).toEqual({ at: 0, quote: "The dead know nothing at all, it says." });
   });
 
   it("is none for words joined from two of his lines, words of hers, a paraphrase or fewer than six words", () => {
-    expect(pointPlace(JOINED, LDS)).toBeNull();
-    expect(pointPlace("When you say we're reading it wrong, what do you think Jesus meant by his promise?", LDS)).toBeNull();
-    expect(pointPlace("The true church was taken from the earth after the apostles died.", LDS)).toBeNull();
-    expect(pointPlace("Reading it wrong.", LDS)).toBeNull();
-  });
-
-  it("is, at need, the line of his sharing six words in a row with the point, quoted by those words, and none for a paraphrase", () => {
-    expect(nearestPlace(JOINED, LDS)).toEqual({ at: 8, quote: "wouldn't fail, then either he was wrong or we're reading it wrong." });
-    // A paraphrase shares no six words with any line: no line is guessed for it, since the nearest by words can be
-    // another claim of his (the point check's cases in the coaching's words, Dec 22).
-    expect(nearestPlace("The true church was taken from the earth.", ["Member: Hi there. The church went away from the earth for a time.", "Trainee: Why?"])).toBeNull();
-    expect(nearestPlace("Anything at all.", ["Trainee: Hello."])).toBeNull();
+    expect(claimPlace(JOINED, LDS)).toBeNull();
+    expect(claimPlace("When you say we're reading it wrong, what do you think Jesus meant by his promise?", LDS)).toBeNull();
+    expect(claimPlace("The true church was taken from the earth after the apostles died.", LDS)).toBeNull();
+    expect(claimPlace("Reading it wrong.", LDS)).toBeNull();
   });
 });
 
-// Release run 51044175882 (Witnesses, first try): the coach gave a line of the trainee's as the member's point, and
-// the coaching told her she had left his point unanswered.
-const WITNESSES = [
-  "Member: Jesus said in John chapter six that we must eat his flesh and drink his blood. But that was a metaphor.",
-  "Trainee: Daniel, in John 6:53 Jesus says, 'Unless you eat the flesh of the Son of Man and drink His blood, you have no life in you,' and where does he tell only some to eat?",
-  "Member: Yes, 'unless you eat the flesh of the Son of Man and drink His blood' is what it says, but by faith.",
-];
+describe("her turns", () => {
+  it("leave out time-outs, join her lines with none of his between them, and mark the one after a time-out", () => {
+    const lines = ["Member: One.", "Trainee: A.", "Trainee: B.", "Member: Two.", "Trainee: Time out. What could I ask here?", "Trainee: C?", "Member: Three.", "Trainee: D."];
+    expect(herTurns(lines).map((t) => [t.at, t.lines.length])).toEqual([[1, 2], [5, 1], [7, 1]]);
+  });
+});
 
 describe("check_point", () => {
-  it("sends back a line of hers given as his point, and takes a verse both said from his line", () => {
-    expect(judgeCheck(newEnding(), "In John 6:53 Jesus says, 'Unless you eat the flesh of the Son of Man and drink His blood, you have no life in you,'", WITNESSES)).toBe("back");
-    const state = newEnding();
-    expect(judgeCheck(state, "'unless you eat the flesh of the Son of Man and drink His blood' is what it says, but by faith.", WITNESSES)).toBe("taken");
-    expect(state.at).toBe(2);
+  const begin = () => newEnding("Karim", "", [35, 36]);
+
+  it("takes his words from one line, a row of the bank, and her next words as she said them, each in whole sentences", () => {
+    const state = begin();
+    expect(judgeClaim(state, jonah, KARIM)).toBe("taken");
+    expect(state.claim).toEqual({ at: 0, quote: `Think of the sign of Jonah: ${JONAH}`, row: 36, next: "The soldier pierced Jesus' side and John says blood and water came out, which tells me he was already dead.", answer: jonah.answer, trySaying: jonah.try_saying });
   });
 
-  it("sends a joined point back once, then takes the line of his nearest it, so the ending goes on", () => {
-    const state = newEnding();
-    expect(judgeCheck(state, JOINED, LDS)).toBe("back");
-    expect(state.at).toBeNull();
-    expect(judgeCheck(state, JOINED, LDS)).toBe("taken");
-    expect(state).toMatchObject({ at: 8, quote: "wouldn't fail, then either he was wrong or we're reading it wrong." });
+  it("puts her own sentence in place of next words she did not say, or said elsewhere", () => {
+    for (const next_words of ["The soldier stabbed him in his side, says John", "which Gospel actually says Jesus survived the cross"]) {
+      const state = begin();
+      expect(judgeClaim(state, { ...jonah, next_words }, KARIM)).toBe("taken");
+      expect(isHers((state.claim as { next: string }).next, [KARIM[1]]), next_words).toBe(true);
+    }
   });
 
-  it("takes his own words from one line at once", () => {
-    const state = newEnding();
-    expect(judgeCheck(state, "Joseph Smith's whole story kind of depends on it being gone", LDS)).toBe("taken");
-    expect(state.at).toBe(10);
+  it("sends back, once, words in no one line of his and a row the bank does not hold, and then goes on with no claim", () => {
+    for (const [input, why] of [[{ ...jonah, claim: JOINED }, "not his"], [{ ...jonah, row: 400 }, "no row"], [{ ...jonah, row: "36" }, "no row"], [{ ...jonah, answer: " " }, "no row"]] as const) {
+      const state = begin();
+      expect(judgeClaim(state, input, KARIM)).toBe(why);
+      expect(state.claim).toBeNull();
+      expect(judgeClaim(state, input, KARIM)).toBe("none");
+      expect(state.claim).toBe(false);
+      expect(judgeEnd(state, { worked: "What makes you think he was only wounded and recovered" }, KARIM)).toBe("taken");
+    }
+    const mended = begin();
+    judgeClaim(mended, { ...jonah, row: 400 }, KARIM);
+    expect(judgeClaim(mended, jonah, KARIM)).toBe("taken");
+  });
+
+  // Release run 51090601260, Jewish people: the coaching faulted her over a claim in his parting line. Run 50868082587,
+  // Witnesses: "I could be disfellowshipped if I did" was said as he left, and all she could do was say goodbye.
+  it("sends back a claim that fewer than two of her turns follow, time-outs aside", () => {
+    const fear = { ...jonah, claim: "I've been taught my whole life that's not for me, and I could be disfellowshipped if I did.", row: 48 };
+    expect(judgeClaim(newEnding("Daniel", "", [48]), fear, DANIEL)).toBe("too late");
+    const lines = ["Member: The dead know nothing at all, it says.", "Trainee: Time out.", "Trainee: Which verse is that?", "Member: Ecclesiastes nine.", "Trainee: Goodbye."];
+    const claim = { ...jonah, claim: "The dead know nothing at all, it says." };
+    expect(judgeClaim(newEnding("", "", [36]), claim, lines)).toBe("taken");
+    expect(judgeClaim(newEnding("", "", [36]), claim, lines.slice(0, 4))).toBe("too late");
+  });
+});
+
+describe("what the check found", () => {
+  it("is her lines as it copied them, none when it says so, and nothing when it says neither", () => {
+    expect(readFound("Theirs: a b c")).toEqual(["a b c"]);
+    expect(readFound("**Theirs:** \u201ca b c\u201d\n\n- Theirs: \"d e f\"")).toEqual(["a b c", "d e f"]);
+    for (const none of ["none", "None.", "**none**", "Theirs: none", "No line gives it.\n\nnone"]) expect(readFound(none), none).toEqual([]);
+    for (const neither of ["", "I can't tell.", "Yes", undefined]) expect(readFound(neither), String(neither)).toBeNull();
+  });
+});
+
+describe("what she is told of the claim", () => {
+  it("is what she left out only when both askings found none", () => {
+    expect(outcomeOf([[], []])).toBe("left");
+  });
+
+  // Its finds are not trusted: they credited her with 4 of 40 answers she did not give (Dec 22, 2026).
+  it("is neither that she left it out nor that she met it when either asking found a line, or could not say", () => {
+    const line = "The centurion told Pilate that he was dead.";
+    for (const asked of [[[line], [line]], [[line], []], [[], [line]], [[], null], [null, null], [[]], [], undefined])
+      expect(outcomeOf(asked), JSON.stringify(asked)).toBe("unsure");
   });
 });
 
 // Release run 51136006893, atheism: the coaching's line that worked was "What would count as evidence against it?",
 // where she said "What do you think would count as evidence against it?".
 const ATHEISM = ["Member: Evolution explains all of it.", "Trainee: What do you think would count as evidence against it?", "Member: A rabbit in the Cambrian."];
-const fields = { reply_to_them: "", answer: "x", try_saying: "x", next_topic: "x", next_member: "x" };
+const fields = { reply_to_them: "", next_topic: "x", next_member: "x" };
+const handed = (member = "", scene = "") => {
+  const state = newEnding(member, scene);
+  state.claim = false;
+  return state;
+};
 
 describe("end_practice", () => {
   it("sends a misquoted line back once, then takes her sentence nearest to it, so the ending goes on with her own words", () => {
-    const state = newEnding();
-    judgeCheck(state, "Evolution explains all of it, every bit.", ["Member: Evolution explains all of it, every bit."]);
+    const state = handed();
     const misquoted = { ...fields, worked: "What would count as evidence against it?" };
     expect(judgeEnd(state, misquoted, ATHEISM)).toBe("not hers");
     expect(state.end).toBeNull();
@@ -87,69 +125,27 @@ describe("end_practice", () => {
   });
 
   it("takes her exact words at once", () => {
-    const state = newEnding();
-    judgeCheck(state, "Evolution explains all of it, every bit.", ["Member: Evolution explains all of it, every bit."]);
+    const state = handed();
     const worked = "What do you think would count as evidence against it?";
     expect(judgeEnd(state, { ...fields, worked }, ATHEISM)).toBe("taken");
     expect(state.end?.worked).toBe(worked);
   });
 
-  it("is refused once with no check taken before it, and taken the next time", () => {
+  it("is refused once with no claim handed over before it, and taken the next time", () => {
     const state = newEnding();
     const worked = "What do you think would count as evidence against it?";
     expect(judgeEnd(state, { ...fields, worked }, ATHEISM)).toBe("early");
     expect(judgeEnd(state, { ...fields, worked }, ATHEISM)).toBe("taken");
   });
-});
 
-describe("the check's answer", () => {
-  it("reads yes or no from its first word, and her reply after a yes", () => {
-    expect(readCheck("Yes\nTheirs: forgiveness needs no sacrifice")).toEqual({ answer: true, theirs: "forgiveness needs no sacrifice" });
-    expect(readCheck("**Yes.**\n\n**Theirs:** “d e f”")).toEqual({ answer: true, theirs: "d e f" });
-    expect(readCheck("no\nTheirs: a b c")).toEqual({ answer: false, theirs: null });
-    expect(readCheck("Maybe")).toEqual({ answer: null, theirs: null });
-  });
-
-  it("keeps her reply only when it is word for word in one of her lines from the point on", () => {
-    const from = LDS.slice(8);
-    const asked = "When you say \"we're reading it wrong,\" what do you think Jesus meant by his promise?";
-    expect(confirmedReply({ answer: true, theirs: asked }, from)).toBe(asked);
-    // Her line before the point's line is not in the lines from it.
-    expect(confirmedReply({ answer: true, theirs: "What is it about that one that bugs you most?" }, from)).toBeNull();
-    expect(confirmedReply({ answer: true, theirs: "what Jesus really meant" }, from)).toBeNull();
-    expect(confirmedReply({ answer: true, theirs: "his promise" }, from)).toBeNull();
-    expect(confirmedReply({ answer: false, theirs: asked }, from)).toBeNull();
-  });
-});
-
-// The check is handed one claim: his marked line, with the point's own words in brackets, and only her lines after it.
-describe("the point as the check is handed it", () => {
-  // Release run 51136006893, Latter-day Saints, the first try, and its replay of Dec 22: his line made two claims, and
-  // her reply to the keys passed as her reply to the gates of Hades.
-  it("brackets the point's own words in his line, leaving his other claim in it outside", () => {
-    const line = "Member: Well, I'd say the gates of hell means Hades, the realm of the dead. The church didn't cease to exist, it went on among the dead and came back, so Hades never held it. And John and the Three Nephites stayed on earth and held the keys.";
-    const quote = "I'd say the gates of hell means Hades, the realm of the dead. The church didn't cease to exist, it went on among the dead and came back";
-    expect(markPoint(["Trainee: Hi.", line, "Trainee: Who held the keys?"], 1, quote)[1]).toBe(
-      "Member (his point in brackets): Well, [I'd say the gates of hell means Hades, the realm of the dead. The church didn't cease to exist, it went on among the dead and came back], so Hades never held it. And John and the Three Nephites stayed on earth and held the keys.");
-  });
-
-  // Run 51060881359, Jewish people, and its replay of Dec 22: let count from an earlier line of his, the check took
-  // her question before the point (line 5) for her reply to it (line 6).
-  it("counts only her lines after his marked line", () => {
-    const marked = markPoint(SHEMA, 6, "Father is a someone, Son is a someone, Spirit is a someone.");
-    const before = "I agree with Maimonides that God isn't made of parts or pieces, and I don't believe he is.";
-    const after = "You're right that it can't be a mask, Doron, and that's not what I believe.";
-    expect(confirmedReply({ answer: true, theirs: before }, marked)).toBeNull();
-    expect(confirmedReply({ answer: true, theirs: after }, marked)).toBe(after);
+  it("puts no line of hers in place of one that shares no word with it, nor a time-out", () => {
+    expect(nearestHers("Splendid!", ATHEISM)).toBe("");
+    expect(nearestHers("What could I ask?", ["Trainee: Time out. What could I ask here?", "Trainee: What is it?"])).toBe("What is it?");
   });
 });
 
 describe("his answer to her last words", () => {
-  const checked = (member: string) => {
-    const state = newEnding(member, BAD_GOODBYES.find((g) => g.member === member)!.scene);
-    judgeCheck(state, "Evolution explains all of it, every bit.", ["Member: Evolution explains all of it, every bit."]);
-    return state;
-  };
+  const checked = (member: string) => handed(member, BAD_GOODBYES.find((g) => g.member === member)!.scene);
   const end = (reply_to_them: string) => ({ ...fields, reply_to_them, worked: "What do you think would count as evidence against it?" });
 
   it("finds in each goodbye the coach wrote in the replays a thanks, a goodbye or a reason for leaving", () => {

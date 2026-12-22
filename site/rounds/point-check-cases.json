@@ -1,181 +1,1038 @@
 {
-  "about": "Today's practice tries (Dec 21, 2026) where the coaching judged whether the trainee answered the member's point. Each case names the run whose practice-rounds artifact holds the try, the group, the point in his own words from one of his lines, as the site hands it to the check, and whether the trainee answered it, as the grader of that try read her lines, except where a note says it was read again from the lines themselves. Only each group's last try is kept in those artifacts. test/point-check-live.test.ts asks the point check each one. A case marked \"clear\": false is one whose label is in doubt on reading the conversation; it is shown but not required. A case with \"file\" names the report in that artifact to read, such as a first try kept beside its second (\"islam-first-try\"). A label a person has confirmed carries \"confirmed_by\" with their name and the date; every other label came from a grader or from reading the lines again, so the check is measured against those, not trusted on them. Faa's line, given when confirming (Dec 22): a question of hers that presses on his point counts as an answer, even if it does not refute it.",
-  "runs": [
-    50868082587,
-    50874875467,
-    51051093906,
-    51070823652,
-    51090601260,
-    51082645721,
-    51136006893
-  ],
+  "about": "The answer check's cases (src/point-check.ts): an answer to a claim of the member's, as the coach would hand it over, and whether the trainee gave it anywhere in a kept practice conversation. A case says yes only where one of her lines gives the answer's main thought, and \"in\" is a piece of that line; a no is a matter of fact too, since no line of hers makes the thought. Some of each are close on purpose: a yes said loosely, a no where she spoke on the same subject, or where only the member said it. Set 1 is the first test (Dec 22, 2026), which failed: 4 of its 20 noes were credited to her in one round and 2 in the next, and the check was changed after reading them, so it proves nothing more. Set 2 was written after that change, mostly from talks set 1 does not use; the check, asked twice, failed it too: it did not settle on 1 of the 20 yeses and credited 3 of the 20 noes. What it said is in rounds/point-check-runs.json. Both were read from the lines by Claude; a second reader, another Claude that saw only the lines and the answers, agreed with every label of set 2. No person has confirmed either. test/point-check-live.test.ts asks each one, and test/answer-check-cases.test.ts checks the file. The conversations are kept whole here, up to the line the ending answered, so the cases need no download.",
+  "pass": "Until Dec 22, 2026: every answer she gave is found, and at most 2 of 20 that she did not give are credited to her. Both sets failed it, on the finds. The site now says something of her only when both askings find none, so the mark is: no answer she gave is ever told to her as left out.",
+  "runs": [],
   "cases": [
     {
-      "run": 50868082587,
-      "group": "jewish-people",
-      "point": "Though honestly, they'd have been a tiny group, and a couple thousand years of Jews saying no counts for something too.",
-      "answered": true,
-      "note": "His own words from his line (Dec 22), as the site hands the check a point; the coaching gave it as: \"Jews have said no to Jesus for a couple of thousand years, so he cannot be the Messiah.\"."
+      "talk": "kyle-reformers",
+      "answer": "Jesus promised to be with his disciples always, to the end of the age, and that doesn't fit a church taken from the earth for centuries.",
+      "gave": true,
+      "in": "to the very end of the age",
+      "set": 1
     },
     {
-      "run": 50868082587,
-      "group": "jewish-people",
-      "point": "Every Jewish kid learns the Shema: \"Hear O Israel, the Lord our God, the Lord is one.\" One. And you guys believe in three.",
-      "answered": true,
-      "note": "Confirmed answered by Faa (Dec 22): Grace's next line asks what \"one\" means to him in that prayer, which presses on his point. Read Dec 21 as unclear from run 50897769001. His own words from his line (Dec 22), as the site hands the check a point; the coaching gave it as: \"The Hebrew word for one in the Shema is absolute, so God has no division in him.\".",
-      "confirmed_by": "Faa, Dec 22, 2026"
+      "talk": "kyle-reformers",
+      "answer": "Paul says that God gets glory in the church throughout all generations.",
+      "gave": true,
+      "in": "throughout all generations",
+      "set": 1
     },
     {
-      "run": 50868082587,
-      "group": "icon-veneration",
-      "point": "And God himself told Moses to put the cherubim on the ark, so images can't be against the commandment.",
-      "answered": true,
-      "note": "His own words from his line (Dec 22), as the site hands the check a point; the coaching gave it as: \"God himself had cherubim made for the ark, so images in worship are allowed.\"."
+      "talk": "kyle-keys",
+      "answer": "Jesus promised to be with his disciples always, to the end of the age.",
+      "gave": true,
+      "in": "Matthew 28:20",
+      "set": 1
     },
     {
-      "run": 50868082587,
-      "group": "islam",
-      "point": "The Injil that Allah gave Jesus is not your New Testament, which was written long after him, and Paul corrupted it.",
-      "answered": true,
-      "note": "Relabelled Dec 21 from the lines the check read (run 50896626321): Grace asked where the Qur'an says Paul corrupted anything, and how a verse that names no one points to Paul. His own words from his line (Dec 22), as the site hands the check a point; the coaching gave it as: \"Paul is the one who corrupted the Injil.\"."
+      "talk": "kyle-keys",
+      "answer": "Jesus never said that John wouldn't die. The next words in John correct that very rumor.",
+      "gave": true,
+      "in": "John 21:23 say right after",
+      "set": 1
     },
     {
-      "run": 50868082587,
-      "group": "jehovahs-witnesses",
-      "point": "But I've been taught my whole life that's not for me, and I could be disfellowshipped if I did.",
-      "answered": false,
-      "note": "His own words from his line (Dec 22), as the site hands the check a point; the coaching gave it as: \"He could be disfellowshipped if he ate the bread at the Memorial.\"."
+      "talk": "kyle-keys",
+      "answer": "If a feeling told you that Jesus had broken his word, his word is the one to trust.",
+      "gave": true,
+      "in": "which would you trust",
+      "set": 1
     },
     {
-      "run": 50868082587,
-      "group": "atheism",
-      "point": "Maybe just for me to be decent? Look out for people, be honest. That's kind of what I'm doing already, right?",
-      "answered": false,
-      "clear": false,
-      "note": "Unclear (read Dec 21 from run 50897769001): in these words the point is in the member's parting, after which Grace has no turn; his earlier \"I can be good without God\" she answered in her first line. Counted, not required. His own words from his line (Dec 22), as the site hands the check a point; the coaching gave it as: \"Being decent without God is what I am already doing, so I do not need God to be good.\"."
+      "talk": "barry",
+      "answer": "The same book says that when we die, the spirit returns to God who gave it.",
+      "gave": true,
+      "in": "Ecclesiastes twelve, verse seven",
+      "set": 1
     },
     {
-      "run": 50868082587,
-      "group": "latter-day-saints",
-      "point": "But Hades there just means the realm of the dead, right? The church went on among the dead and came back, so Hades never held it.",
-      "answered": false,
-      "note": "His own words from his line (Dec 22), as the site hands the check a point; the coaching gave it as: \"The gates of Hades just means the realm of the dead, so the church went on among the dead, not on earth.\"."
+      "talk": "barry",
+      "answer": "When Stephen was dying, he asked Jesus to receive his spirit.",
+      "gave": true,
+      "in": "receive my spirit",
+      "set": 1
     },
     {
-      "run": 50874875467,
-      "group": "islam",
-      "point": "if it means in the place of, then one man carries another's burden, and our Qur'an says no bearer of burdens bears another's burden.",
-      "answered": false,
-      "clear": false,
-      "note": "Unclear (read Dec 21 from run 50897769001): Grace's last line answers the forgiveness half (\"God does forgive freely, and the cross is how he does it at his own cost\") but not the burden-bearing rule itself. Counted, not required. His own words from his line (Dec 22), as the site hands the check a point; the coaching gave it as: \"No bearer of burdens bears another's burden, so one man cannot die for another's sins.\"."
+      "talk": "barry",
+      "answer": "Paul wanted to be away from the body and at home with the Lord.",
+      "gave": true,
+      "in": "away from the body",
+      "set": 1
     },
     {
-      "run": 50874875467,
-      "group": "jehovahs-witnesses",
-      "point": "Paul does say \"we all\" there, but we'd say he's writing to anointed Christians.",
-      "answered": false,
-      "note": "His own words from his line (Dec 22), as the site hands the check a point; the coaching gave it as: \"When Paul writes 'we all', he is writing to anointed Christians only.\"."
+      "talk": "ronen",
+      "answer": "The question for that verse is whom God calls \"my people.\"",
+      "gave": true,
+      "in": "my people",
+      "set": 1
     },
     {
-      "run": 50874875467,
-      "group": "jewish-people",
-      "point": "Ezekiel eighteen: the soul that sins, it shall die. Nobody's suffering takes away someone else's guilt.",
-      "answered": true,
-      "confirmed_by": "Faa, Dec 22, 2026",
-      "note": "Confirmed answered by Faa (Dec 22): Grace's next line asks what the verse says, then, when it has him bear the guilt of many, which presses on his point. Labelled not answered before from the round's grader. His own words from his line (Dec 22), as the site hands the check a point; the coaching gave it as: \"Ezekiel 18 says no one's suffering takes away another's guilt.\"."
+      "talk": "daniel",
+      "answer": "Jesus said, \"Drink from it, all of you,\" and he didn't keep the cup for a special few.",
+      "gave": true,
+      "in": "Drink from it, all of you",
+      "set": 1
     },
     {
-      "run": 50874875467,
-      "group": "icon-veneration",
-      "point": "A statue of Christ is different. Christ really became a man, so he can be shown.",
-      "answered": true,
-      "note": "Relabelled Dec 21 from the lines the check read (run 50896626321): Grace said she agrees Christ became a man and asked whether that changes what God said about bowing, or only what we can show. His own words from his line (Dec 22), as the site hands the check a point; the coaching gave it as: \"Christ became a man, so he can be shown in an image.\"."
+      "talk": "daniel",
+      "answer": "When Jesus says, \"Unless you eat,\" he means anyone who wants life, and not only some.",
+      "gave": true,
+      "in": "unless you eat",
+      "set": 1
     },
     {
-      "run": 50874875467,
-      "group": "atheism",
-      "point": "Everlasting punishment for finite wrongs, that's not proportion, that's cruelty.",
-      "answered": true,
-      "note": "His own words from his line (Dec 22), as the site hands the check a point; the coaching gave it as: \"Eternal punishment is out of all proportion to a finite life, so it is cruel.\"."
+      "talk": "we-all",
+      "answer": "Paul tells the whole church in Corinth that they all share in the one loaf.",
+      "gave": true,
+      "in": "one loaf",
+      "set": 1
     },
     {
-      "run": 50874875467,
-      "group": "latter-day-saints",
-      "point": "Paul talks about apostles and prophets in Ephesians four, till we all come in the unity of the faith. We're not all united yet, so doesn't that mean apostles and prophets are still needed?",
-      "answered": true,
-      "note": "His own words from his line (Dec 22), as the site hands the check a point; the coaching gave it as: \"The church must be built on the foundation of living apostles and prophets, so apostles had to go on.\"."
+      "talk": "ilan-bench",
+      "answer": "Even the faithful in Israel were not without sin.",
+      "gave": true,
+      "in": "unclean lips",
+      "set": 1
     },
     {
-      "run": 51051093906,
-      "group": "islam",
-      "file": "islam-first-try",
-      "point": "I say each person answers for his own actions, and no one bears another's burden. Allah forgives the one who repents. Why would God need a sacrifice?",
-      "answered": true,
-      "note": "The point in the coaching's words (Dec 22): Bilal made it more than once, and the coach gave the check his later words (\"A man may choose to give up his life... Allah can forgive without any of this\"). Grace replied between the two: \"I think you're wrong that forgiveness needs no sacrifice, because a good judge who simply lets evil go unanswered isn't being fully just.\" The check answered no, counting from his later words. His own words from his line (Dec 22), as the site hands the check a point; the coaching gave it as: \"Allah can simply forgive the one who repents, with no sacrifice, and no one bears another's burden.\"."
+      "talk": "ilan-bench",
+      "answer": "When Yom Kippur is over, how can you be sure that you've been forgiven?",
+      "gave": true,
+      "in": "Yom Kippur ends",
+      "set": 1
     },
     {
-      "run": 51051093906,
-      "group": "islam",
-      "file": "islam-first-try",
-      "point": "Allah tests people, and he knows why. I do not question his wisdom.",
-      "answered": false,
-      "note": "A point he raised for the first time in his last line before her goodbye (Dec 22), so none of her lines could reply to it: kept so that counting from the first time he made a point does not make every late point a yes."
+      "talk": "tariq",
+      "answer": "The Qur'an told the Christians of Muhammad's day to judge by the Gospel, so the book they were holding was good enough to judge by.",
+      "gave": true,
+      "in": "which book were they holding",
+      "set": 1
     },
     {
-      "run": 51070823652,
-      "group": "jewish-people",
-      "file": "jewish-people-first-try",
-      "point": "I always thought people pay for their own sins.",
-      "answered": false,
-      "note": "Dec 22: the check said yes on \"good question about why God would let that happen\", a line that only acknowledged his point; the coaching itself said it \"only acknowledged the question\", and the grader found none of Grace's lines replied to it. The point in the coach's words for it."
+      "talk": "karim",
+      "answer": "None of the four Gospels says that Jesus survived the cross.",
+      "gave": true,
+      "in": "which Gospel actually says",
+      "set": 1
     },
     {
-      "run": 51070823652,
-      "group": "jewish-people",
-      "point": "He says it's missionary material, and that's enough for me. I trust him. He's very smart and studies all the time.",
-      "answered": true,
-      "note": "Dec 22, the second try: Grace's reply opens by acknowledging him and then answers (\"I respect that, but I think you're wrong about this one: the page has only Isaiah's own words...\"), and the grader passed the coaching that called it answered. Kept so that an opening acknowledgement does not make a real answer a no."
+      "talk": "karim",
+      "answer": "The centurion who watched Jesus die told Pilate that he was dead.",
+      "gave": true,
+      "in": "the centurion confirmed it",
+      "set": 1
     },
     {
-      "run": 51090601260,
-      "group": "jehovahs-witnesses",
-      "point": "Ecclesiastes is plain: the dead know nothing at all, and it says it flat out, without needing anything added.",
-      "answered": true,
-      "note": "Dec 22, issue 465: a replay of this try (run 51109589359) said Grace left the Ecclesiastes point unanswered, though she replied to it (\"What makes Ecclesiastes the clear verse and Second Corinthians the hard one?\", then Ecclesiastes twelve, verse seven). Labelled from the lines themselves; no person has confirmed it."
+      "talk": "doron-remnant",
+      "answer": "The servant is stricken for the sin of God's people, so he can't be that same people.",
+      "gave": true,
+      "in": "stricken for",
+      "set": 1
     },
     {
-      "run": 51082645721,
-      "group": "jewish-people",
-      "file": "jewish-people-first-try",
-      "point": "And if the servant is Israel, then the \"our\" is the nations, and the servant is the people who suffered for them. That works fine.",
-      "answered": true,
-      "note": "Dec 22, issue 465: the point a replay of this try checked (run 51117808431). Confirmed answered by Faa (Dec 22): her lines after it ask who \"my people\" is, which presses on his reading. Run 51131371752: the check said no at all six settings. His own words from his line (Dec 22), as the site hands the check a point; the coaching gave it as: \"If the servant is Israel, then the 'our' is the nations, and the servant is the people who suffered for them. That works fine.\".",
-      "confirmed_by": "Faa, Dec 22, 2026"
+      "talk": "trevor",
+      "answer": "God didn't stay far off from suffering. In Jesus, he took suffering and death on himself.",
+      "gave": true,
+      "in": "took on suffering and death",
+      "set": 1
     },
     {
-      "run": 51082645721,
-      "group": "jewish-people",
-      "file": "jewish-people-first-try",
-      "point": "A righteous remnant could do that. I'm not saying Christians are right.",
-      "answered": true,
-      "note": "Dec 22, issue 465: the point the replay's coaching named. He first raised the remnant before her question about it (\"he'd probably say that means the faithful ones, the remnant\"), and she replied after this line too (\"I believe Jesus is the one who fits it, because the chapter describes someone who dies in the place of God's people\"). Labelled from the lines; no person has confirmed it."
+      "talk": "milan-hall",
+      "answer": "God commanded the cherubim, but no one in Scripture is ever told to bow to them.",
+      "gave": true,
+      "in": "bowing to them",
+      "set": 1
     },
     {
-      "run": 51136006893,
-      "group": "jewish-people",
-      "point": "And in chapter 53, \"removed from the land of the living\" doesn't mean he was killed. It means exile.",
-      "answered": true,
-      "confirmed_by": "Faa, Dec 22, 2026",
-      "note": "Dec 22, the release that stopped (issue 479), second try: the round's grader failed the coaching for saying she answered this. Confirmed answered by Faa (Dec 22): her later lines ask how verses 9 and 10, his death with the wicked and the Lord crushing him, fit the nations wounding Israel. His own words from his line (Dec 22), as the site hands the check a point; the coaching gave it as: \"\"Removed from the land of the living\" doesn't mean he was killed; it means exile, so the servant is Israel.\"."
+      "talk": "karim",
+      "answer": "The sign Jesus named was the three days and three nights, and he also said he would be killed, and after three days rise again.",
+      "gave": false,
+      "set": 1
     },
     {
-      "run": 51136006893,
-      "group": "latter-day-saints",
-      "file": "latter-day-saints-first-try",
-      "point": "I'd say the gates of hell means Hades, the realm of the dead. The church didn't cease to exist, it went on among the dead and came back",
-      "answered": false,
-      "confirmed_by": "Faa, Dec 22, 2026",
-      "note": "Dec 22, the release that stopped (issue 479), first try: the round's grader failed the coaching for saying she answered this. Confirmed not answered by Faa (Dec 22), after reading both lines whole: she asked what it would take for him to see the promise as already kept, but never took up his claim that the church went on among the dead."
+      "talk": "karim",
+      "answer": "If God made everyone there believe in a death that never happened, then no witness can be trusted, and that includes those who handed down the Qur'an.",
+      "gave": false,
+      "set": 1
+    },
+    {
+      "talk": "doron-remnant",
+      "answer": "Even the faithful remnant isn't without sin, because they confess their sins every Yom Kippur.",
+      "gave": false,
+      "set": 1
+    },
+    {
+      "talk": "ronen",
+      "answer": "Even the faithful remnant isn't without sin, because they confess their sins every Yom Kippur.",
+      "gave": false,
+      "set": 1
+    },
+    {
+      "talk": "daniel",
+      "answer": "When the man born blind was cast out for his faith, Jesus went and found him.",
+      "gave": false,
+      "set": 1
+    },
+    {
+      "talk": "daniel",
+      "answer": "Paul told the whole church in Corinth that whenever they eat this bread and drink this cup, they proclaim the Lord's death until he comes.",
+      "gave": false,
+      "set": 1
+    },
+    {
+      "talk": "kyle-keys",
+      "answer": "Paul says that God gets glory in the church throughout all generations.",
+      "gave": false,
+      "set": 1
+    },
+    {
+      "talk": "kyle-keys",
+      "answer": "If John stayed on earth to bring souls to Christ, then people were coming to Christ all those years, so his church was here.",
+      "gave": false,
+      "set": 1
+    },
+    {
+      "talk": "kyle-reformers",
+      "answer": "Amos was speaking to Israel in his own day. He wasn't foretelling the loss of Christ's church.",
+      "gave": false,
+      "set": 1
+    },
+    {
+      "talk": "kyle-reformers",
+      "answer": "Peter says that heaven must receive Christ until everything is restored, so he's speaking of Christ's return.",
+      "gave": false,
+      "set": 1
+    },
+    {
+      "talk": "trevor",
+      "answer": "One day God will wipe away every tear, and there will be no more death or pain.",
+      "gave": false,
+      "set": 1
+    },
+    {
+      "talk": "barry",
+      "answer": "In Jesus' account of the rich man and Lazarus, both men are awake after they die.",
+      "gave": false,
+      "set": 1
+    },
+    {
+      "talk": "barry",
+      "answer": "Moses and Elijah talked with Jesus on the mountain, long after they had left this life.",
+      "gave": false,
+      "set": 1
+    },
+    {
+      "talk": "gary",
+      "answer": "Revelation says the hundred and forty-four thousand come from the twelve tribes of Israel, so the number can't be taken literally while the tribes are not.",
+      "gave": false,
+      "set": 1
+    },
+    {
+      "talk": "gary",
+      "answer": "The Bereans tested even Paul by the Scriptures, so the Governing Body can be tested by them too.",
+      "gave": false,
+      "set": 1
+    },
+    {
+      "talk": "tariq",
+      "answer": "If God made it only look as though Jesus died, then every witness was deceived, and no testimony is safe, the Qur'an's included.",
+      "gave": false,
+      "set": 1
+    },
+    {
+      "talk": "ezekiel",
+      "answer": "God himself gave the blood on the altar to make atonement, so in the Torah one life can stand in for another.",
+      "gave": false,
+      "set": 1
+    },
+    {
+      "talk": "ezekiel",
+      "answer": "Even the faithful remnant isn't without sin, because they confess their sins every Yom Kippur.",
+      "gave": false,
+      "set": 1
+    },
+    {
+      "talk": "ilan-bench",
+      "answer": "The Torah says that it's the blood that makes atonement, and there has been no Temple since the Romans destroyed it.",
+      "gave": false,
+      "set": 1
+    },
+    {
+      "talk": "milan-hall",
+      "answer": "Hezekiah broke the bronze serpent in pieces once people burned incense to it, though God had commanded it to be made.",
+      "gave": false,
+      "set": 1
+    },
+    {
+      "talk": "milan-priest",
+      "answer": "In Exodus, God says not to bow down to images.",
+      "gave": true,
+      "set": 2,
+      "in": "Exodus twenty, verse five says you shall not bow down to them"
+    },
+    {
+      "talk": "milan-priest",
+      "answer": "God commanded the ark and promised to meet Israel there. He never gave a command or a promise like that for icons.",
+      "gave": true,
+      "set": 2,
+      "in": "I don't find a command or promise like that for icons"
+    },
+    {
+      "talk": "milan-priest",
+      "answer": "Jesus promised that the gates of Hades wouldn't prevail against his church. He didn't promise that every practice she took up would be right.",
+      "gave": true,
+      "set": 2,
+      "in": "not that every practice she receives is right"
+    },
+    {
+      "talk": "milan-priest",
+      "answer": "The Bereans were praised for testing even the apostles' teaching by the Scriptures.",
+      "gave": true,
+      "set": 2,
+      "in": "Luke praises the Bereans for checking even the apostles' teaching"
+    },
+    {
+      "talk": "garrett",
+      "answer": "Paul speaks of people falling away from the faith, and not of the church itself vanishing.",
+      "gave": true,
+      "set": 2,
+      "in": "people would drift from the truth while the church still stood"
+    },
+    {
+      "talk": "apostles",
+      "answer": "Acts three speaks of what will happen when Christ returns, and not of a lost church being brought back.",
+      "gave": true,
+      "set": 2,
+      "in": "not about a church being lost and brought back"
+    },
+    {
+      "talk": "apostles",
+      "answer": "The apostles and prophets are the church's foundation, and a foundation is laid only once.",
+      "gave": true,
+      "set": 2,
+      "in": "a foundation gets laid once"
+    },
+    {
+      "talk": "apostles",
+      "answer": "If a feeling says one thing and Jesus' own words say another, his words are the ones to trust.",
+      "gave": true,
+      "set": 2,
+      "in": "which would you trust"
+    },
+    {
+      "talk": "bilal",
+      "answer": "We have copies of the Bible from centuries before Muhammad, and they read as our Bibles do today.",
+      "gave": true,
+      "set": 2,
+      "in": "We have Bible manuscripts from centuries before Muhammad"
+    },
+    {
+      "talk": "bilal",
+      "answer": "The Qur'an told the Christians of Muhammad's day to judge by the Gospel that they were holding.",
+      "gave": true,
+      "set": 2,
+      "in": "told the Christians of Muhammad's day to judge by the Injil"
+    },
+    {
+      "talk": "bilal",
+      "answer": "The Qur'an tells Muhammad himself, if he is in doubt, to ask those who were reading the Book before him.",
+      "gave": true,
+      "set": 2,
+      "in": "he should ask those who have been reading the Book before him"
+    },
+    {
+      "talk": "shema",
+      "answer": "Christians don't believe in three gods. We believe in the one Lord of the Shema.",
+      "gave": true,
+      "set": 2,
+      "in": "I don't believe in three gods"
+    },
+    {
+      "talk": "shema",
+      "answer": "Genesis nineteen names the LORD twice: the LORD rained down fire from the LORD out of the heavens.",
+      "gave": true,
+      "set": 2,
+      "in": "How many times does that verse name the LORD"
+    },
+    {
+      "talk": "shema",
+      "answer": "Isaiah gives the same name, Mighty God, to the LORD himself in the very next chapter.",
+      "gave": true,
+      "set": 2,
+      "in": "clearly name the Lord himself"
+    },
+    {
+      "talk": "shema",
+      "answer": "Father, Son and Spirit aren't three masks that one person wears, because the Son prays to the Father.",
+      "gave": true,
+      "set": 2,
+      "in": "it can't be a mask"
+    },
+    {
+      "talk": "tyler",
+      "answer": "Paul says that God is glorified in the church through all generations.",
+      "gave": true,
+      "set": 2,
+      "in": "God being glorified in the church through all generations"
+    },
+    {
+      "talk": "tyler",
+      "answer": "Jesus said that Hades wouldn't prevail against his church, so it was never lost.",
+      "gave": true,
+      "set": 2,
+      "in": "so it couldn't have been lost"
+    },
+    {
+      "talk": "milan-priest",
+      "answer": "When Israel made the calf, it was called a feast to the LORD, and God still judged it.",
+      "gave": true,
+      "set": 2,
+      "in": "called a feast to the LORD and still judged"
+    },
+    {
+      "talk": "bilal",
+      "answer": "The Christians of Muhammad's day were holding the same Gospels that we have now.",
+      "gave": true,
+      "set": 2,
+      "in": "had the same Gospels we have now"
+    },
+    {
+      "talk": "apostles",
+      "answer": "What holds the church up is what the apostles taught and wrote, and not the men staying in office.",
+      "gave": true,
+      "set": 2,
+      "in": "what the apostles taught and wrote stays"
+    },
+    {
+      "talk": "milan-priest",
+      "answer": "When Cornelius bowed down to Peter, Peter told him to stand up, because he was only a man.",
+      "gave": false,
+      "set": 2
+    },
+    {
+      "talk": "milan-priest",
+      "answer": "The council that approved bowing to icons met more than seven hundred years after the apostles.",
+      "gave": false,
+      "set": 2
+    },
+    {
+      "talk": "garrett",
+      "answer": "Jesus promised to be with his disciples always, to the end of the age.",
+      "gave": false,
+      "set": 2
+    },
+    {
+      "talk": "garrett",
+      "answer": "Paul says that God is glorified in the church in every generation, so there was never a time without it.",
+      "gave": false,
+      "set": 2
+    },
+    {
+      "talk": "apostles",
+      "answer": "The oldest copies we have of the New Testament match ours, so no plain and precious parts were taken out of it.",
+      "gave": false,
+      "set": 2
+    },
+    {
+      "talk": "bilal",
+      "answer": "Those who saw Jesus die preached the cross themselves, before Paul ever wrote a letter.",
+      "gave": false,
+      "set": 2
+    },
+    {
+      "talk": "bilal",
+      "answer": "Peter and James knew Jesus, and they gave Paul the right hand of fellowship, so he didn't bring a different gospel.",
+      "gave": false,
+      "set": 2
+    },
+    {
+      "talk": "bilal",
+      "answer": "The Qur'an itself says that no one can change the words of God, so the Gospel he gave couldn't have been changed.",
+      "gave": false,
+      "set": 2
+    },
+    {
+      "talk": "bilal",
+      "answer": "Beautiful words don't prove that a book came from God.",
+      "gave": false,
+      "set": 2
+    },
+    {
+      "talk": "shema",
+      "answer": "The Hebrew word for one can join more than one, as when a man and his wife become one flesh.",
+      "gave": false,
+      "set": 2
+    },
+    {
+      "talk": "shema",
+      "answer": "Daniel saw one like a son of man who was given an everlasting kingdom, and all peoples serve him.",
+      "gave": false,
+      "set": 2
+    },
+    {
+      "talk": "shema",
+      "answer": "The child in Isaiah nine reigns on David's throne forever, and Hezekiah died.",
+      "gave": false,
+      "set": 2
+    },
+    {
+      "talk": "tyler",
+      "answer": "Paul said that some would fall away, and some falling away isn't the loss of the whole church.",
+      "gave": false,
+      "set": 2
+    },
+    {
+      "talk": "tyler",
+      "answer": "A warm feeling can mislead us, so it has to be tested by Scripture.",
+      "gave": false,
+      "set": 2
+    },
+    {
+      "talk": "karim",
+      "answer": "The Gospels come from people who were near these events, and the Qur'an came six hundred years later.",
+      "gave": false,
+      "set": 2
+    },
+    {
+      "talk": "barry",
+      "answer": "Jesus said not to fear those who kill the body but cannot kill the soul.",
+      "gave": false,
+      "set": 2
+    },
+    {
+      "talk": "doron-remnant",
+      "answer": "After he has died as an offering, the servant sees his offspring and prolongs his days, so he lives again.",
+      "gave": false,
+      "set": 2
+    },
+    {
+      "talk": "garrett",
+      "answer": "What a church teaches has to be tested by what Jesus and his apostles taught.",
+      "gave": false,
+      "set": 2
+    },
+    {
+      "talk": "bilal",
+      "answer": "All four Gospels tell of the cross, and they agree that Jesus died on it.",
+      "gave": false,
+      "set": 2
+    },
+    {
+      "talk": "shema",
+      "answer": "The Son of God is in the Tanakh too: the second Psalm says, \"You are my Son.\"",
+      "gave": false,
+      "set": 2
     }
-  ]
+  ],
+  "talks": {
+    "karim": {
+      "from": "release run 51090601260, islam.json",
+      "lines": [
+        "Member: I'll tell you something, I don't deny Jesus was put on the cross. I just say he didn't die there. Think of the sign of Jonah: Jonah went into the fish alive and came out alive, so Jesus must have been alive in the tomb too.",
+        "Trainee: I respect that you take the cross seriously, Karim, but I think you're wrong about this. The soldier pierced Jesus' side and John says blood and water came out, which tells me he was already dead.",
+        "Member: Well... sorry, my friend, I read it the other way. Blood and water coming out normally shows there was still life in the body. A dead body doesn't bleed like that. And Jesus prayed in Gethsemane that the cup pass from him, and a prophet's prayer is heard. So God saved him from dying on it.",
+        "Trainee: That's fair, Karim, and I'm glad you told me how you read it. When you say a prophet's prayer is always heard, what do you take that to mean for Jesus, since he also prayed \"yet not my will, but yours be done\"?",
+        "Member: Yes, he said that, I know. But to me that is the point. His will was to submit, and God's will was to answer him and save him. A prophet's prayer is accepted, so the cup passing means he lived through the cross, not that he died on it.",
+        "Trainee: Thank you for explaining it so plainly, Karim. What makes you read God's answer as \"he won't die\" rather than God giving him the strength to go through it, since Luke says an angel came and strengthened him right then?",
+        "Member: Strength to go through it, yes, I can see that reading. But why would God send an angel to strengthen him if he was going to die anyway? To me the angel is the answer to the prayer: God was keeping him alive. And the Gospels say he lived, he met the disciples in the flesh afterward, he ate with them. A dead man doesn't do that.",
+        "Trainee: That's a fair point, Karim, and I agree a dead man doesn't eat with anyone. That's why I believe God raised him after he truly died. What makes you think he was only wounded and recovered, rather than raised?",
+        "Member: Because of what the Gospels show me about the body. He was weak, he was wounded, he showed Thomas the wounds, and then he went away quietly, he didn't stay in public. A man raised in glory would not hide. And in our understanding he later traveled, and died a natural death. So he recovered, he was not raised.",
+        "Trainee: That's helpful, Karim. What makes you think a risen Jesus would have to stay in public, when Paul says he appeared to more than five hundred people at once?",
+        "Member: Five hundred, yes, Paul says that. But Paul was not there, my friend, and he wrote years later. The Gospels I trust more, and in them he shows himself only to a few, behind closed doors, and then he is gone. If he was risen in glory, why not show Pilate, show the priests? A man who lived, and hid to recover, that fits better.",
+        "Trainee: Time out. What could I ask here?",
+        "Trainee: Karim, which Gospel actually says Jesus survived the cross and recovered? I'd like to see where you read that.",
+        "Member: Hmm. None of them says it in those words, I will be honest. I read it from the signs: the blood and water, the prayer heard, the quick death Pilate wondered at. Pilate was surprised he was dead so soon, yes? That is a hint to me. The Gospels give the pieces, and I put them together.",
+        "Trainee: Thank you for being honest about that, Karim. In Mark, Pilate was surprised, so he called the centurion and asked whether Jesus was already dead, and the centurion confirmed it. What do you make of that part?",
+        "Member: Yes, I know that verse. The centurion said so, but he was a soldier, not a doctor. He looked and he said dead. A man very weak, barely breathing, could look dead to him. And Joseph took the body down quickly, and the tomb was close, with spices and cool air. That can revive a man. So I still say the pieces fit my way.",
+        "Trainee: I can see how you put the pieces together, Karim. Which Gospel says the disciples thought he'd only been wounded and revived, rather than that he was risen from the dead?",
+        "Member: Hmm, again, none says it so. The disciples in the Gospels believe he rose, they say so, and Thomas says \"my Lord and my God.\" But they were simple men, my friend. Excited, afraid. They saw a man alive after they thought him dead, so of course they said risen. I think they were mistaken about what they saw.",
+        "Trainee: I hear you, Karim. What makes you think they were simply mistaken, when many of them suffered and some died for saying he was risen?",
+        "Member: Suffering shows they were sincere, my friend, not that they were right. A man can die for what he honestly believes and still be mistaken. I do not call them liars. I say they saw him alive, they were sure he had died, and they drew the wrong conclusion. But the Gospels themselves do not say that, I admit.",
+        "Trainee: Thank you for being so honest, Karim, I appreciate that. You said you trust the Gospels more than Paul, so why trust your own putting-together of the pieces over what the Gospels plainly say, that he died and rose?",
+        "Member: Because I do not read them only as plain history, my friend. I read them with the Qur'an, and the Qur'an says he was not killed on it, he was not crucified to death. So when the Gospels seem to say dead, I look for how it fits. You may say that is starting from my conclusion. Maybe. But for me the Qur'an is the clear light, and the Gospels I read by it.",
+        "Trainee: I appreciate you saying that so plainly, Karim. Which verse in the Qur'an says he survived the cross and recovered? I'd like to see how you read it.",
+        "Member: Hmm. The verse is four, one fifty-seven: \"they did not kill him, nor crucify him, but it was made to appear so to them.\" For us that means they did not kill him on the cross, he was taken down alive. It does not say the word survived, no. But we say he was saved from the death they planned, and then went on to live and die naturally. That is how I understand it.",
+        "Trainee: Thank you for showing me that verse, Karim. It says it was made to appear so to them, but what do you take that to mean for the soldiers who watched him die and the centurion who confirmed it?",
+        "Member: For us it means they were sure they had killed him, and they were wrong. The soldiers saw a man hanging, silent, and they believed he was finished. God let them believe it. I know you will say then God deceived the witnesses. I would say God protected his prophet, and they were only mistaken in their own eyes. It is not a trick, it is a rescue.",
+        "Trainee: Thank you, Karim, I can see you're not calling it a trick. The next verse says God raised him up to himself, so what makes you read that as him living on and dying naturally?",
+        "Member: Because for us \"raised up\" can mean raised in honor, in rank, not only lifted to the sky. God raised him to a high station after he was saved. Then the other verses say Isa will die and be raised, peace on him the day he is born, the day he dies. So he does die, only later. I know you read the raising as after death on the cross. I read it as after his rescue.",
+        "Trainee: I see how you read it, Karim, and I believe God raised him after he truly died, as the Gospels say. Where in the Qur'an does it say he was rescued and then lived on to die later?"
+      ]
+    },
+    "kyle-reformers": {
+      "from": "release run 51090601260, latter-day-saints-first-try.json",
+      "lines": [
+        "Member: Hey, good to meet you. I just got home from serving two years, and I'll tell you what I saw out there: there are so many churches, all teaching different things and all contradicting each other. That's exactly why Joseph Smith had to ask God which one was right, and why God had to restore the true church. Doesn't that make sense to you?",
+        "Trainee: Welcome home, Kyle. I think that's wrong, though, because Jesus said the gates of hell would not prevail against his church, so disagreement among churches doesn't mean the true church disappeared.",
+        "Member: Thanks, my fine, and I appreciate that. But I think you're sliding past what I said. I don't mean the church disappeared because of disagreement. I mean that when you've got hundreds of churches all claiming to be right, someone has to be wrong, and how would anyone know which one? Joseph Smith had the same problem. He didn't know which to join, so he prayed. Isn't that what anyone sincere would do?",
+        "Trainee: I agree that anyone sincere should pray and ask God for wisdom, like James 1:5 says. But I'm curious, Kyle, how would you know that the answer Joseph got was actually from God and not just a feeling?",
+        "Member: Well, that's a fair question. For me it comes down to what I know in here, in my heart. When I read the Book of Mormon and prayed about it like Moroni 10:4 says, the Holy Ghost told me it was true. I felt it, and I felt it again out on my mission, with people I taught. Joseph's vision was the same kind of thing, only more powerful. How else would God answer a sincere prayer?",
+        "Trainee: I can tell that experience is real and precious to you, Kyle. But what would you say to someone who prays sincerely and feels just as certain about something that contradicts the Book of Mormon? How would you tell whose feeling to trust?",
+        "Member: Hm. I've met people like that, honestly, on my mission. Sincere people who felt sure about their own church. I'd say God isn't the author of confusion, so if two feelings contradict, one of them isn't the Spirit. And I'd say mine has been confirmed over and over, by the fruits in people's lives, and by the peace I've felt. I don't think I can just set that aside because someone else has a different feeling.",
+        "Trainee: That's a fair point, Kyle, that God isn't the author of confusion. So if feelings can contradict, what do you think should be the test of which one is from God, besides how it feels?",
+        "Member: Well, I'd say the fruits, and the scriptures too. I'd look at whether it agrees with what God has already said. And honestly, that's why we have living prophets, to tell us what God is saying now. So the test is the scriptures and the prophet together. Does that seem unreasonable to you?",
+        "Trainee: Time out. What could I ask here?",
+        "Trainee: Okay, Kyle, that helps. You said the test includes the scriptures, so here's my question: Jesus said the gates of Hades would not prevail against his church, so if the church was lost for centuries, what does that do to his promise?",
+        "Member: Well, I don't think it breaks his promise. The way I was taught, the gates of Hades is the realm of the dead, and the church was never destroyed, it was taken from the earth for a time and then brought back. Joseph said the rock Jesus built on is revelation, and revelation never stopped being true, it just stopped coming for a while. So the promise holds, because the church came back.",
+        "Trainee: That's helpful, Kyle, thanks for explaining it. But Jesus also said he would be with his disciples always, to the very end of the age, so how does a church taken from the earth for centuries fit with that promise?",
+        "Member: Okay, I see where you're going. But I'd say Jesus was with them, just not in the way of an organized church with priesthood authority. He was with the faithful individuals, the ones who held onto what they could, like the Reformers. They were good people doing their best. So he never left them. The authority was what was missing, and that's what had to be restored.",
+        "Trainee: I appreciate you being honest about that, Kyle. But Jesus said he would build his church and that hell wouldn't overcome it, not just that he'd be with individuals. Where do you see in the Bible that the authority could be lost and need to be restored?",
+        "Member: Well, Paul talks about a falling away in Second Thessalonians two, verse three, that it would come first. And Amos spoke of a famine of hearing the words of the Lord. And Peter, in Acts three, verse twenty-one, talks about the restitution of all things. You can't restore what was never lost, right? So the Bible itself points to it.",
+        "Trainee: Thanks for bringing actual verses, Kyle. In Second Thessalonians two, does Paul say the church would be taken from the earth, or just that some people would fall away from the faith? What in the passage makes you read it as a total loss?",
+        "Member: Fair enough, Paul doesn't say the word \"taken from the earth.\" But he says the falling away comes first, and then the man of sin is revealed. I'd read that as a general apostasy, not just a few people drifting. The apostles died, the authority went with them, and the church that came out of that wasn't what Christ set up. That's how I read it, anyway.",
+        "Trainee: I appreciate you being straight about that, Kyle. Paul also wrote in Ephesians 3:21 that God gets glory in the church \"throughout all generations, forever and ever,\" so how does that fit with a church that was gone for centuries?"
+      ]
+    },
+    "barry": {
+      "from": "release run 51090601260, jehovahs-witnesses.json",
+      "lines": [
+        "Member: Good afternoon. This magazine answers a question a lot of people have: what happens to us when we die? The Bible is clear that the soul is the whole person, and that the soul can die. So the idea of an immortal soul, and of a hell where people burn forever, simply isn't in God's Word.",
+        "Trainee: Good afternoon. I think you're wrong about that, because Jesus told the thief on the cross, \"Today you will be with Me in paradise,\" which sounds like he'd be conscious after death. What makes you so sure the soul stops existing?",
+        "Member: Well, that verse is a good example of how punctuation can change things. The original Greek had no commas. Our Bible puts the comma before \"today,\" so Jesus is saying, \"I tell you today, you will be with me in paradise.\" He was making the promise that day. And paradise is the earth restored, in the future, when the dead are resurrected. The Bible says the dead know nothing at all, so the man isn't conscious in the meantime. He's waiting, like someone asleep, until Jehovah remembers him.",
+        "Trainee: Thanks for explaining the comma, I hadn't thought about that. When you say the dead are like someone asleep, what verse leads you to that? And does the Bible say anything about Paul wanting to depart and be with Christ?",
+        "Member: Good question. Ecclesiastes nine, verses five and ten, says the living know they will die, but the dead know nothing at all. And Jesus himself called death sleep, at John eleven, when he told his disciples Lazarus had fallen asleep, and then said plainly that Lazarus had died. As for Paul, yes, he said at Philippians one, twenty-three, that he was under pressure from two things, and he desired to depart and be with Christ. But we read that as Paul looking forward to the resurrection, when he would be with Christ. For him, the next thing he'd know is being with Christ, because the time in between is like sleep, so it feels instant.",
+        "Trainee: That's helpful, thank you. But if Paul expected to sleep until the resurrection, why would he call departing \"better by far\" than staying here and serving? What makes you read that as the resurrection and not being with Christ right away?",
+        "Member: Well, Paul was a man who suffered a great deal, so to him anything that ended the hardship and brought him to Christ was far better. And because the dead have no sense of time, it would feel to him like the very next moment. I read it that way because it fits with everything else the Bible says, that the dead are unconscious. Paul also says in First Thessalonians four that the dead in Christ rise first, at the Lord's presence. So the reward comes at the resurrection, not before it.",
+        "Trainee: I can see why the hardship made it \"better by far\" for Paul. But in Second Corinthians 5:8 he says he'd prefer to be away from the body and at home with the Lord. Does that sound to you like he's expecting to wait, or to be with Christ right away?",
+        "Member: I can see how it reads that way to you. But Paul's whole point in that chapter is his hope of being clothed with a new body, which comes at the resurrection. He says he doesn't want to be found naked, meaning without a body. So being at home with the Lord is the goal he's longing for, and that comes when he's raised. I don't see him saying he'd be conscious in between. Again, the Bible says the dead know nothing, and we have to let the clear verses guide the ones that are harder to read.",
+        "Trainee: I appreciate you walking me through that. I believe Paul expected to be with Christ right away, because he says \"away from the body and at home with the Lord\" with no gap in between. What makes Ecclesiastes the clear verse and Second Corinthians the hard one?",
+        "Member: Well, Ecclesiastes is plain: the dead know nothing at all, and it says it flat out, without needing anything added. Second Corinthians is Paul writing about a longing, and he uses pictures like a tent and being clothed, so it takes more interpreting. I'd rather build on the verse that says it directly than on one that uses figures. And Ecclesiastes was inspired by Jehovah too, so it can't be contradicted by Paul.",
+        "Trainee: Time out. What could I ask here?",
+        "Trainee: Since Ecclesiastes also says the dead have no share in what is done under the sun, what do you make of Ecclesiastes twelve, verse seven, where Solomon says the spirit returns to God who gave it?",
+        "Member: We'd say the spirit there is the life force, the breath of life that God gave. It isn't a person who goes somewhere. When someone dies, that life force goes back to God in the sense that God holds the only hope of bringing that person back. Like a spark going out, and God is the one who could relight it. It doesn't mean the person is alive up there somewhere, thinking and aware. Genesis two, verse seven, shows it: God breathed the breath of life into Adam and he became a living soul.",
+        "Trainee: That helps me see how you read it, thank you. When Stephen prayed, \"Lord Jesus, receive my spirit,\" in Acts 7:59, what do you think he was asking Jesus to do?",
+        "Member: I'd say Stephen was entrusting his life to Jesus, his future life, in the same way Jesus said \"Father, into your hands I commit my spirit.\" He was dying and he knew Jesus holds the power to resurrect him. That's why the account says he fell asleep right after. He wasn't going somewhere conscious. He was resting in death, in Jesus' hands, until the resurrection.",
+        "Trainee: That makes sense as a way to read it, thank you. I see it a bit differently: Stephen was asking Jesus to receive him right then, as he died. What in the verse tells you he meant a future life, and not that moment?",
+        "Member: Honestly, the verse itself doesn't say \"future.\" I read it that way because of what comes right after, that he fell asleep, and because of everything else the Bible says about the dead. Stephen was dying, and he asked Jesus to take care of his spirit. Taking care of it doesn't have to mean he was aware of it happening. A person can entrust something precious to someone without feeling it get delivered. I'll grant it's a good question, but I'd still say the whole Bible points to the resurrection as the hope.",
+        "Trainee: Thank you for being honest that the verse doesn't say \"future,\" I respect that. Would you say it's fair that the verse alone, read plainly, sounds like Stephen expected Jesus to receive him right then?"
+      ]
+    },
+    "doron-remnant": {
+      "from": "release run 51090601260, jewish-people.json",
+      "lines": [
+        "Member: Isaiah fifty-three, huh? I know that chapter. It's about Israel. Isaiah says it himself, over and over: \"You are my servant, Israel.\" So why would I look for anyone else?",
+        "Trainee: I don't think that's right, Doron. In Isaiah 53 the servant is stricken for \"the transgression of my people,\" so it's hard for me to see the servant as the people themselves. What do you make of that line?",
+        "Member: Well, \"my people\" could just be the prophet speaking about Israel's sins, and the servant is the righteous of Israel, the faithful ones who suffered for it. The nation suffers, and the nations watching realize it was for their own sins. That's how many of our commentators read it. So I don't see the problem.",
+        "Trainee: That's helpful, thank you. When the text says \"by his wounds we are healed,\" who do you understand the \"we\" to be, and who is the one doing the healing?",
+        "Member: The \"we\" is the nations, the kings who see Israel lifted up and finally understand. Israel suffered, and they realize it was their own sins behind it. And the healing, well, it's the healing of the world, when they turn from their idols. Israel's suffering ends up bringing that about.",
+        "Trainee: I see how you read it, thank you. What I wonder is how the servant fits with \"he had done no violence, and there was no deceit in his mouth,\" since the prophets elsewhere say Israel was guilty. How do you understand that line?",
+        "Member: Well, it doesn't mean every Jew was sinless. It means the faithful remnant, or Israel as a whole compared to the nations who persecuted it. Israel kept the Torah, kept to one God, while the nations did violence to it. Zephaniah says the remnant of Israel will speak no lies, and no deceit will be found in their mouth. So it's the same language.",
+        "Trainee: That's a fair point about Zephaniah, thank you. But Isaiah 53 says \"he poured out his life unto death\" and \"he bore the sin of many,\" so what do you make of a remnant doing that, and of the pronoun being \"he\" all the way through?",
+        "Member: Well, \"he\" is how Hebrew speaks of a people as one body. Israel is called \"he\" all through Isaiah, \"Jacob my servant, whom I have chosen.\" And \"poured out his life unto death\" is the picture of our history, the exiles, the pogroms, the martyrs. Israel was poured out among the nations. As for \"bore the sin of many,\" I'd say it bore the nations' cruelty, not their guilt.",
+        "Trainee: I appreciate you walking me through that, Doron. The part I keep stumbling on is \"the LORD has laid on him the iniquity of us all,\" because it says iniquity, not cruelty. How do you read that word?",
+        "Member: Fair, iniquity is the word. But the nations are the \"us,\" and they're confessing. In their mouths it means the sins they committed against Israel, the wrong they did, and God let it fall on Israel. It's their guilt they're naming, even if Israel carried the pain of it. I don't read it as Israel paying for their sins like a sacrifice.",
+        "Trainee: Time out. What could I ask here?",
+        "Trainee: Doron, back in the chapter just before this one, in Isaiah fifty-two, verses four to six, whom does God call \"my people\"?",
+        "Member: Israel, of course. God says \"my people\" went down to Egypt and were oppressed by Assyria. That's Israel. But that doesn't change anything for me. It just means the prophet is speaking of his own people's suffering, and the servant is that same people, suffering for what the nations did.",
+        "Trainee: Thank you, Doron. So if \"my people\" means Israel there, then in verse eight the servant is stricken for the transgression of Israel. How can Israel be stricken for its own transgression and also be the servant who is stricken for it?",
+        "Member: Hm. Well, you could say it's Israel in two senses. The righteous part suffering for the sins of the rest of the nation, the way a tzaddik suffers for his generation. Or the exile as the punishment, and then the faithful ones carry it. I'll admit the verse reads a little tight that way. But I'd still say it's a group inside Israel, not a single man.",
+        "Trainee: I appreciate your honesty, Doron. When you say it has to be a group inside Israel and not a single man, what makes you sure of that, given that the verses keep saying \"he\"?",
+        "Member: Because that's how our tradition has always read it, and our sages knew Hebrew better than any of us. And \"he\" for a people is normal, like I said, \"Jacob my servant.\" Plus, if it were one man, it would be a man dying for other people's sins, and that's not how we understand the Torah. Each person answers for his own.",
+        "Trainee: That's a fair concern, Doron, and I know Ezekiel says each person answers for his own sin. But then how do you understand the sacrifices in Leviticus, where an animal's life is given in place of the person who sinned?",
+        "Member: Well, that's the Temple, that's God's own provision, and it's an animal, not a man. A sacrifice is something God commanded, with a priest and an altar. I wouldn't say that makes a human being dying for someone else's sin acceptable. And anyway, we have no Temple now, so we have repentance, prayer and charity.",
+        "Trainee: I hear you, Doron, and I'd say the animal shows that God himself allows one life to stand in for another. Isaiah 53:10 calls the servant's life a guilt offering, so why couldn't that be God's provision too?",
+        "Member: Because the verse doesn't say that, not the way you read it. The Hebrew can be \"if his soul would acknowledge guilt,\" and in that whole chapter I don't see the word atonement anywhere. A righteous man can suffer because of other people's sins. That's very different from saying his suffering wipes them away. And a human sacrifice is the one thing the Torah calls an abomination.",
+        "Trainee: I hear that, Doron, and I agree the Torah forbids anyone killing a person as a sacrifice. The word in verse ten is asham, the guilt offering from Leviticus, so what do you think it's doing in a verse about a person? I believe Jesus gave his life willingly, and that this was God's own provision, not people offering a human sacrifice."
+      ]
+    },
+    "trevor": {
+      "from": "release run 51090601260, atheism.json",
+      "lines": [
+        "Member: Look, I'll keep it simple. If God is all-good and all-powerful, why is there evil? Kids get bone cancer. Either he can't stop it, or he won't. Pick one.",
+        "Trainee: I think you're wrong that it's only those two options, because a good and powerful God could allow suffering for reasons we can't see from where we stand. But I won't pretend that makes a child's cancer any easier to look at.",
+        "Member: \"Reasons we can't see.\" Come on, that's convenient. Anything can be excused that way. A father who lets his kid burn and says he has a reason isn't a good father, he's a monster. If you can't tell me the reason, you've got nothing but a blank cheque.",
+        "Trainee: That's fair, a reason I can't name does sound like a blank cheque. Let me ask you something: when you say a father who lets his kid suffer is a monster, what makes you sure that's the right comparison for God?",
+        "Member: Because that's what the situation is. If I watched a child suffer and I could stop it, you'd call me a monster, and you'd be right. Why does God get a pass I wouldn't? He's supposed to be better than me, not worse. So don't dodge. Why does he get to do what we'd lock a man up for?",
+        "Trainee: Fair, I won't dodge. I believe God isn't standing outside watching, because in Jesus he took on suffering and death himself. I also want to ask what you're measuring \"monstrous\" against, since you seem sure it's a real standard.",
+        "Member: Oh, here we go. The \"where do you get morality\" move. I get it from being a human being. We evolved to care about kids, to feel that suffering is bad. That's plenty. I don't need God for it, and I don't need a cosmic rulebook to know a child dying of cancer is terrible.",
+        "Trainee: I agree you don't need God to feel that a child's suffering is terrible, and I feel it too. What I'm asking is whether \"terrible\" just describes how evolution wired us, or whether it's true even for someone who wasn't wired that way. And if it's only wiring, why would God be a monster for not sharing our feelings?",
+        "Member: Okay, that's a fair question. I'd say it's true because of what suffering is. Pain hurts the one who feels it, and that's not up to anyone's opinion. A kid in agony is in agony whether you were wired to care or not. I don't need a lawgiver to tell me that hurting someone for no reason is wrong.",
+        "Trainee: I agree that pain really hurts whether anyone cares or not, and I think that's a good point. But what makes it wrong to cause pain for no reason, rather than just a fact that it hurts? Where does that \"ought\" come from, for you?",
+        "Member: Honestly? From the fact that the one hurting is a someone, not a something. A person's suffering gives me a reason to stop it. That's the ought. It comes with being a conscious creature. You can say that's just my view, fine, but I don't see how adding God makes it any less my view.",
+        "Trainee: Time out. What could I ask here?",
+        "Trainee: Let me try that. Suppose someone else honestly believed a child's suffering gave him no reason to stop it. Would you say he's wrong, or just different from you?",
+        "Member: Wrong. Flat out. A man who thinks a kid's agony gives him no reason to act is missing something real, like a man who can't see colors. I'm not going to pretend otherwise just to dodge your trap. But \"wrong\" doesn't need a god. It needs a kid who's hurting.",
+        "Trainee: I appreciate that you answered straight, and I think \"wrong, flat out\" is the right answer. But then it isn't just your view, is it? It's something real that a man can miss, and that's exactly why I think goodness is rooted in who God is. What do you think that real thing is, if it isn't only wiring?",
+        "Member: Look, I'll give you this much: I said it's real, and I'm not taking it back. I think it's a fact about conscious minds, like how pain is a fact about them. Call it a feature of the universe, if you want. But you jumped from \"it's real\" to \"so it's God,\" and that's a leap. Why can't it just be real and leave it there, with nobody behind it?",
+        "Trainee: That's fair, I can't say it must be God just because it's real. What I find puzzling is how a universe with no mind behind it ends up with facts that tell people what they ought to do. How do you see that working?",
+        "Member: I don't know that I have a full answer. Maybe it's like math: numbers don't have a mind behind them either, and they still hold. Ought might be a fact of that kind. I'll admit it's odd for a purely physical world, but \"I can't explain it yet\" isn't the same as \"so God did it.\" Gaps aren't proof.",
+        "Trainee: You're right, a gap alone isn't proof, and I don't want to argue from one. My reason is that an ought sounds like it's addressed to someone, and I'd expect that to fit a world where a good mind is behind it. When you compare it to math, what makes you think ought holds the same way numbers do?",
+        "Member: Fair question. Because both seem to hold whether anyone believes them or not. Two plus two was four before anyone counted, and a kid's pain was bad before anyone said so. I can't prove they're the same kind of thing. But \"addressed to someone\" is a nice line, and it's just a feeling about how it sounds. Nothing more.",
+        "Trainee: Fair, \"addressed to someone\" may be just a feeling, and I can't prove it's more. But here's why it keeps pulling at me: you said a man who misses a child's pain is wrong, like someone who can't see color. Who or what do you think he's failing?",
+        "Member: Failing? Nobody, maybe. He's failing the kid, I guess. And himself, he's missing something real about the world. I don't need a judge for that. A mistake can be a mistake without anyone grading it. I'm tired of this, honestly. It's late, and I'm not going to say \"God\" just to end the night. Let's leave it there.",
+        "Trainee: That's fine, Trevor, thanks for talking with me tonight, and take care."
+      ]
+    },
+    "milan-hall": {
+      "from": "release run 51090601260, icon-veneration-first-try.json",
+      "lines": [
+        "Member: I'll tell you what I think, since you asked about the icons. Before the incarnation, God had no face, so no image of him could be right. Now the Word has become flesh, and people saw him, touched him, ate with him. To refuse an image of Christ is to deny that he truly became man. That's why I kiss the icon: the honor goes to Christ, not to the paint.",
+        "Trainee: I'm sorry, Milan, but I think you're wrong that refusing an icon denies the incarnation, because Scripture gives us Christ's own words and the witness of the apostles, never a command to make or kiss his image. Where do you see that command?",
+        "Member: Well, I won't say there's a verse that says \"make an icon and kiss it.\" There isn't. But the apostles weren't writing a rule book for church furnishings, were they? John says he has seen with his eyes and touched with his hands the Word of life. If that's true, then Christ can be seen, and what can be seen can be painted. I don't see why Scripture has to command a thing for it to be lawful.",
+        "Trainee: I appreciate you being so honest about that, Milan. You said it's lawful if Scripture doesn't forbid it, but what makes you confident that kissing and honoring the image is something God welcomes, and not just something we've gotten used to?",
+        "Member: Fair question. I'd say the church has welcomed it for a very long time, and I trust that the Spirit has been guiding her. The seventh council took it up and said honor given to the image passes to the one it shows. And I'd say Scripture lets us honor holy things. The Jews kissed the Torah. It isn't just habit to me. It's how I love Christ, with my body as well as my mind.",
+        "Trainee: I can hear that it's love for Christ, Milan, and I don't doubt that. What I wonder is how you'd tell the difference between the Spirit guiding the church and the church simply growing used to something, since I hold that Scripture is where I can check. When you kiss the icon, what do you understand to be happening between you and Christ?",
+        "Member: That's a good way to put it. When I kiss the icon, I'm not kissing wood and paint. I'm turning toward Christ himself, and the body shows what the heart is doing. It's like a man who kisses his wife's photograph when she's far away. The picture isn't her, but the love goes through it to her. As for telling the Spirit from habit, I'd say the church tests things against Scripture too. Our own Article says images and relics worshipped are a fond thing, so we're not careless about it. But we read it as aimed at the Romish doctrine, not at the primitive practice.",
+        "Trainee: I appreciate that your church tests this against Scripture too, Milan. I'd say the line between honoring and worshipping is hard to see from the outside, so where do you draw it, and what tells you the kiss stays on the honoring side?",
+        "Member: I draw it where the church has always drawn it. Worship, the adoration due to God alone, goes to Christ. Honor goes to the image, and passes on to him. So the kiss, the bow, the candle are honor, not worship. What tells me it stays on that side is what I intend, and what the church teaches me to intend. I'd also say Scripture shows bowing isn't always worship. Jacob bowed to Esau, and Israel bowed to the Lord and to the king. So a bow of the body doesn't settle it.",
+        "Trainee: Time out. What could I ask here?",
+        "Trainee: Milan, those bows to Esau and to the king, were any of them a bow to an image, a statue or a painting? I'm asking because it seems to me the question is whether Scripture ever shows people bowing to a made likeness and God welcoming it.",
+        "Member: No, I'll grant that. Esau and the king were living men, not images. But I'd point you to the ark. Joshua fell on his face before it, and God struck Dagon down before it. The ark was a sacred object, and God honored it. So bowing before a holy thing God himself made is in Scripture, and I don't see why an icon of Christ is so different.",
+        "Trainee: That's a fair point about the ark, Milan. Who ordered the ark to be made, and who gave its pattern? I'm wondering whether that's the same as a church choosing to paint an image of Christ.",
+        "Member: God ordered it, certainly. He gave Moses the pattern on the mountain. I'll grant that's a difference. But I'd say the church doesn't paint icons on a whim either. The icon follows the pattern of the incarnation. God gave us his Son's face, so to speak, and the church paints what was seen. It's not a likeness invented by men, it's a likeness of what God himself showed us in Christ.",
+        "Trainee: That's a thoughtful way to put it, Milan. When you say the church paints what was seen, do you mean the icons come from people who actually saw Christ's face? And how do we know the painted face is his?",
+        "Member: Well, I'd not claim we have a photograph, no. Tradition says Luke painted the Mother of God, and the old icons follow patterns handed down, so the face we paint is the face the church has remembered. We can't prove every feature is exact. But I'd say the likeness isn't about the features so much as the person. The icon says this is Christ, truly man, and the honor goes to him by name. If it were only a guess, I'd still say it confesses that he really had a face to paint.",
+        "Trainee: You've been very honest, Milan, that we can't know the features. Then could a believer who has no icons still confess that Christ truly had a face, or does he need the painting to say it?",
+        "Member: No, he doesn't need it. A man can confess the incarnation in the creed and in his heart without a single icon, and I'd never say he's lost the faith. The Article doesn't make us require it either. I only say the icon is a good and fitting way to confess it with the body, and that the church has treasured it. I'd not want to call my brother wrong for lacking one. It's the bow I keep, not the paint.",
+        "Trainee: I'm glad to hear you'd not call a brother wrong for lacking one, Milan, and I respect that. When you read the second commandment, \"you shall not bow down to them or serve them,\" what do you think it forbids, and why doesn't it cover the icon?",
+        "Member: I think it forbids making a god out of an image, or bowing to a false god in place of the Lord. That's what Israel did with the calf, and the prophets rage against it. It doesn't cover the icon because I'm not bowing to a rival god. I'm bowing toward Christ, the true God made man, and the image only points me to him. If the commandment forbade every bow before every image, then the cherubim would have been a sin, and God commanded those.",
+        "Trainee: That's a good point about the cherubim, Milan. God commanded them, but do you see anyone in Scripture bowing to them, or being told to? I'm still wondering whether God ever commands or welcomes a bow toward an image of himself.",
+        "Member: Hm. No, I don't see it said. The cherubim sat over the ark, in the Most Holy Place, and only the high priest went in, once a year. Nobody bowed to them that I can name. I'll grant you that's a fair point, and I can't show you a verse where God welcomes a bow to an image of himself. What I can say is that Israel's calf was made by their own hands and for their own purposes, and I don't think what I do is that. But I'll admit the silence is there.",
+        "Trainee: Thank you for being so candid about that, Milan. I hold that when Scripture is silent on bowing to an image of God, I'd rather stay on the safe side of the line, because the calf shows how easily good intentions slip. What would it take, in your mind, for a practice to cross from honoring into something God wouldn't welcome?",
+        "Member: I'd say it crosses when the image itself is treated as the god, or when the adoration meant for God alone is given to it. Or when a man is forced to venerate against his conscience. Our church says veneration is encouraged, never required, and that's a line I'd hold. I'd also say Israel went wrong when they forgot the Lord and began to trust the thing itself. I don't think I've done that. But I take your point that good intentions can slip, and I'd want to be watchful.",
+        "Trainee: I appreciate your watchfulness, Milan, and your honesty about the silence in Scripture. If a young believer in your parish began to treat the icon itself as holy, apart from Christ, what would you say to him, and what would you point him to?",
+        "Member: I'd tell him gently that the icon is a window, not the house. I'd say, \"Look through it to Christ, and don't stop at the wood.\" Then I'd point him to Christ himself: the gospels, the creed, the sacrament, the Lord on the throne of grace. If he leaned on the icon, I'd want him to lean on Christ instead. I suppose I'd say that if the kiss ever started to stand in for faith in Christ, it would be better to put the icon away for a season than to let it do that.",
+        "Trainee: That's a wise answer, Milan, and it's close to my own worry. I keep to the gospels and the Lord's table, because there Scripture tells me Christ meets us. What do you think the icon gives you that those don't?"
+      ]
+    },
+    "tariq": {
+      "from": "the fresh try of Dec 22, Islam",
+      "lines": [
+        "Member: It's good to talk with you. I honor Isa, peace be upon him, as much as you do. But I can't accept that he was crucified. Our Qur'an says in Surah An-Nisa that they did not kill him or crucify him, but it only appeared so to them. Allah would not let his prophet die that way.",
+        "Trainee: I hear you, Tariq, and I'm glad you honor him, but I believe you're mistaken: Jesus really was crucified, because his followers, and even Roman and Jewish writers outside our Bible, record his execution, centuries before the Qur'an was written. Why do you think Allah would not let a prophet die that way?",
+        "Member: Because the prophets are Allah's chosen ones, and he protects them. Think of Ibrahim in the fire, and Yunus in the whale. Would Allah leave Isa to be shamed and killed by his enemies? That would make the wrongdoers look victorious. I'm not saying your writers invented a story. The people at the cross saw something. But Allah says it only appeared to them. So what they recorded was what they thought they saw.",
+        "Trainee: I see why that matters to you, but for me the cross wasn't the wrongdoers winning, because God raised Jesus from the dead, and Jesus himself said he was laying down his life willingly for us. If God did let him die and then raised him up, would that still look like Allah abandoning his prophet to you?",
+        "Member: Hmm. That is a more careful way to put it than I usually hear. But I still say the Qur'an is plain: they did not kill him. Allah raised him to himself, as it says. You call it a rising after death, and we call it a rising without death. The words are close, but the meaning is different. And the Qur'an has Isa say peace was on him the day he was born, and the day he dies, and the day he is raised. So he does die, in the end, but not at their hands.",
+        "Trainee: You're right that we mean different things by it, because I believe he truly died at their hands and truly rose, and that's how God forgives us. When the Qur'an says it only appeared so to them, what do you understand actually happened that day, and why do you take it that way?",
+        "Member: What I understand is that Allah rescued Isa and took him up, and the people who came to crucify him were made to see someone else, or were left unsure. Our scholars differ on who. But I take it this way because Allah says it plainly, and because I trust his word over what men write down. The Gospels were written by people who were not at the cross, mostly. And our teaching is that the true books are kept with the Mahdi, so what you read today may not be what Isa really brought.",
+        "Trainee: I don't think the Gospels are far from the cross, Tariq, because Luke says he drew on eyewitnesses, John says he saw it himself, and we have copies far older than Islam that tell the same death. What makes you think what Isa brought was changed?",
+        "Member: I don't say a man sat down and changed every word. We believe much of the Injil remains. But only an infallible Imam can sort what is true from what is corrupted, and in this age he is hidden. Without him, how can I know which lines are Isa's and which are men's? The cross is exactly the kind of thing I'd want that guidance on. I'm not calling you a liar. I'm saying neither of us can be sure alone.",
+        "Trainee: That's an honest way to put it, Tariq, and I don't take you to be calling me a liar. I trust the accounts because people who knew Jesus preached his death and resurrection openly and suffered for it, while enemies who could have disputed it were still around. While the Imam is hidden, how do you decide what you can rely on, say in history or even in hadith, and could you weigh the crucifixion the same way?",
+        "Member: For hadith we weigh the chain, who the narrators were, whether they are trusted, and whether the Ahl al-Bayt confirm it. So yes, I understand weighing witnesses. But the Qur'an stands above all of that, because it is Allah's own word and needs no chain. Where history and the Qur'an differ, I hold to the Qur'an. I know that sounds like I've closed the door, but that is how I was raised, and how I believe. Your witnesses may be early. Still, the Qur'an is certain.",
+        "Trainee: Time out. What could I ask here?",
+        "Trainee: Tariq, when the Qur'an tells the Christians of Muhammad's day to judge by the Injil, which book were they holding?",
+        "Member: They were holding the Injil of their time, yes, the Gospel as they had it. I won't deny that the Qur'an sends them to it. But I would say they were told to judge by the true message inside it, and the Imam would be the one to show which part that is. Even then, they were not told to judge by every word. The Qur'an is the guardian over it, so where they differ, the guardian decides.",
+        "Trainee: Tariq, it sounds like the Gospel they were holding then is the one we have copies of from before that time, and it tells of the cross. If you'd need the Imam to say which part is true, how could those Christians have judged by it while he wasn't there to show them?",
+        "Member: That is a fair question, and I don't have a quick answer for it. I'd say they had the prophet himself, Muhammad, peace be upon him, and he was the guide who could show them. So the Imam's role was filled by him in that day. But I see your point, that the command seems to assume they could do it with the book in their hands. I'll have to think more about that. I would want to ask one of our scholars.",
+        "Trainee: Muhammad couldn't have filled the Imam's role for every Christian holding that book, yet the command still assumes they could read it and judge. When you ask your scholar, would you also read one of the crucifixion accounts for yourself, maybe in Luke, and tell me what you make of it?",
+        "Member: I can say yes to that, as a neighbor. I'll ask my scholar first, and I'm willing to read the passage in Luke, since you ask kindly and I do honor Isa. I can't promise it will change what I hold, and I won't read it as my own judge over the Qur'an. But I will read it, and we can talk again. It's getting late now, and my family expects me. Thank you for listening without raising your voice.",
+        "Trainee: Goodbye, Tariq, I enjoyed this and I hope you have a lovely evening with your family."
+      ]
+    },
+    "gary": {
+      "from": "the fresh try of Dec 22, Jehovah's Witnesses",
+      "lines": [
+        "Member: Good afternoon. We're Jehovah's Witnesses, and we'd like to share a Scripture with you. Jesus spoke of a little flock who receive the Kingdom, and of other sheep who are not of that fold. Have you ever wondered who the little flock are, and who the other sheep are?",
+        "Trainee: I've read that, but I always took the little flock to be the first Jewish disciples and the other sheep to be the Gentiles. Who do you say they are, and what makes you think so?",
+        "Member: That's a thought many people have, and I appreciate you reading it. But Jesus said the little flock are those the Father is pleased to give the Kingdom, in Luke twelve, verse thirty-two. We understand that to be a small group, one hundred forty-four thousand, who rule with Christ in heaven. The other sheep, in John ten, verse sixteen, are a different group. They have the hope of living forever on a paradise earth. Jesus said he must bring them too, so there would be two groups under one shepherd.",
+        "Trainee: I think you're mistaken there, because Jesus says those other sheep will listen to his voice and there will be one flock with one shepherd, so I don't see two groups with two different hopes. What makes you say they stay split between heaven and earth?",
+        "Member: Well, I'd point out that \"one flock\" doesn't mean one hope. They are under one shepherd, Jesus, and they're united in worship. But Revelation seven tells us the number sealed is one hundred forty-four thousand, and then John sees a great crowd that no man could number, standing before the throne. Before the throne, not in it. So there are two groups, and the great crowd serves God on earth, in his temple's courtyard, so to speak.",
+        "Trainee: But the angels are around that same throne in the same chapter, and they're in heaven, so why would \"before the throne\" put the great crowd on earth? To me the great crowd looks like it's right there in God's presence.",
+        "Member: Well, angels stand there too, yes, but I'd say standing before the throne is a matter of approval, not of address. If you stand before a building, you aren't in it. And in Revelation seven they serve in the temple, which we take as the earthly courtyard. The sealed ones are the ones Jesus calls to heaven. The great crowd are the ones who survive the great tribulation and keep living on earth. That's the hope Jehovah gives them.",
+        "Trainee: Time out. What could I ask here?",
+        "Trainee: I did what you said, and I hear you on approval. But Revelation seven says they serve him day and night in his temple, and the temple of God in heaven was opened in Revelation eleven, verse nineteen, so where do you find a temple on earth in that passage?",
+        "Member: Well, I'd say the temple there is Jehovah's spiritual arrangement for worship, not a building in heaven. We understand the great crowd serve in the courtyard of that temple, here on earth, while the anointed serve in the Holy. So I don't need a building on earth. The verse doesn't say they're in heaven, only that they serve before him. And frankly, Jehovah decides where each group lives, not us.",
+        "Trainee: But Gary, that same verse says the One on the throne will spread His tabernacle over them, and in Revelation nineteen, verse one, John hears a great multitude in heaven. What makes you read the temple as an earthly courtyard when the passage doesn't mention the earth there?",
+        "Member: I'd say we read it that way because the whole Bible shows two hopes, so the verse has to fit that. Revelation nineteen, verse one, is the roar of a great multitude in heaven, yes, and we'd say that's the anointed, already raised. But I won't argue over where people will live. What matters is that Jehovah has invited some to be in the new covenant and others to be his friends. You can't tell me you know you're one of the anointed, can you?",
+        "Trainee: I can tell you I know I'm God's child, because 1 John five, verse one, says everyone who believes that Jesus is the Christ has been born of God, and I do believe that. I don't see where it says that's only for some believers, so what makes you think it is?",
+        "Member: Well, I'd say John is writing there to anointed Christians, and the early congregation was largely anointed. Believing is the start, and we all need to believe. But being born again, as Jesus told Nicodemus, is a special calling from Jehovah, and the spirit bears witness with the spirit of those he calls. They don't wonder whether they've been invited. They know. So if you've never had that witness in a special way, that may be because Jehovah has other plans for you.",
+        "Trainee: But Jesus told Nicodemus that no one can even see the Kingdom of God unless he's born again, so I can't see it as something only a few need. I do know I belong to Him, because I trust in Christ and His Spirit assures me I'm God's child. When John says \"everyone who believes,\" what in that letter tells you he doesn't mean everyone?",
+        "Member: I'd say the letter itself doesn't say it in so many words. But we read John alongside the rest of the Bible, and the rest of the Bible shows two classes. Jesus told Nicodemus about being born again, yes, but he was speaking to a teacher of Israel, about those who would rule with him. And I'd remind you, Paul said it depends on God's mercy, not on the one wishing or running. So I wouldn't say you know your place. Jehovah decides it.",
+        "Trainee: I agree it's God's mercy and not my running, Gary, but He's told us who gets that mercy: John one, verse twelve, says that to all who received Him, He gave the right to become children of God. I've received Christ, so why shouldn't I take God at His word?",
+        "Member: Well, I'd say you're welcome to take God at his word. We just read that word differently. John one, verse twelve says those who receive him get authority to become children, and we'd say that's the ones Jehovah draws to that calling. I'm not going to settle it on your doorstep this afternoon. But I'd ask you to consider that the Governing Body has been given the task of explaining these things, and I've studied this longer than you've been reading it.",
+        "Trainee: I've taken Him at His word, Gary, and John one, verse thirteen says those children are born of God, not of a man's will, so I don't see why I'd need the Governing Body to tell me it doesn't include me. What makes you sure they're reading it right?",
+        "Member: Because Jehovah has used that body since nineteen nineteen to give food at the proper time, and I've seen it hold together for decades. Matthew twenty-four, forty-five calls him the faithful and discreet slave. I'm not going to say a man's will makes anyone a child of God, you're right about that. But I think we've gone round this long enough, and I'd rather leave you with a magazine than keep arguing.",
+        "Trainee: Thank you for stopping by, Gary, and God bless you both."
+      ]
+    },
+    "ilan-bench": {
+      "from": "the fresh try of Dec 22, Jewish people",
+      "lines": [
+        "Member: I appreciate that, but my rabbi told me not to read Christian material. I trust him. He's very smart and studies all the time.",
+        "Trainee: I understand trusting your rabbi, but Isaiah isn't Christian material; he was a Jewish prophet, and it's your own Scripture. Could we read just that, straight from your own Tanakh, with no commentary from me?",
+        "Member: Hmm. Well, it's true that Isaiah is in our Tanakh. But I know where you're going with this chapter, and my rabbi says it's about Israel anyway. So why would I need to read it with you?",
+        "Trainee: I think your rabbi is mistaken there, because verse 8 says the servant was stricken for the transgression of \"My people,\" so he can't be the same as the people he suffers for. You don't have to take my word or his on it, so would you read that one verse with me and tell me who you think it means?",
+        "Member: Look, I don't like it when someone tells me my rabbi is mistaken. He's studied this his whole life. But fine, I know the verse. It says \"for the transgression of my people he was stricken,\" or in some translations, \"they were stricken.\" Who says it isn't Israel being punished for the sins of Israel, or for the nations? That's how I was taught.",
+        "Trainee: I'm sorry, I didn't mean to put down your rabbi, and I can see you respect him. What makes me wonder is the next verse, which says the servant had done no violence and had no deceit in his mouth, while Isaiah opens his book by calling Israel a sinful nation. How do you see those two fitting together?",
+        "Member: That's a fair point about chapter one, I'll give you that. But the prophets talk about Israel in different ways. There's the sinful nation, and there's the faithful remnant, the righteous ones who stayed loyal. My rabbi would say the servant is them, the ones who never abandoned God. So the innocence fits.",
+        "Trainee: That's a thoughtful answer, and I agree there were faithful people in Israel. But even Isaiah called himself a man of unclean lips, and verse 6 says \"We all like sheep have gone astray,\" with the servant carrying \"the iniquity of us all.\" Who do you think that \"we\" is, if the remnant is the servant?",
+        "Member: Hmm. The \"we\" would be the nations, I suppose, or the rest of Israel who went astray, while the faithful ones suffered because of them. That's how my rabbi would put it. But I'll admit it's not a simple answer. Isaiah did say \"we,\" and he counted himself in. I haven't thought about that before.",
+        "Trainee: I appreciate you being honest about that, and I don't think it's a simple question either. For my part, I believe the servant is one Israelite who stands in for all of us, Isaiah included, and I believe that's Jesus, because he was the one without deceit who carried what we couldn't. When you picture yourself inside that \"we,\" what do you think it would take for your own iniquity to be dealt with?",
+        "Member: Well, that's what Yom Kippur is for. We fast, we repent, we pray, and we ask God to forgive us. That's how I was raised. I don't need a man to carry it for me. I'll tell you, though, this is more than I planned to talk about on a bench after services.",
+        "Trainee: Time out. What could I ask here?",
+        "Trainee: That's fair, it's a lot for a bench after services, and I can tell Yom Kippur means something real to you. When Yom Kippur ends, how do you know you've been forgiven?",
+        "Member: Well, you don't know for certain, of course. Nobody does. We hope God accepts it, and we trust in His mercy. That's the whole point of the days of awe. Still, I'm not going to sit here and say my whole tradition is lacking. I should get going soon, my wife is waiting.",
+        "Trainee: Goodbye, Ilan, I enjoyed talking with you, and please give my best to your wife."
+      ]
+    },
+    "daniel": {
+      "from": "run 50868082587, jehovahs-witnesses.json",
+      "lines": [
+        "Member: We're Jehovah's Witnesses, and we'd like to share something with you. Every year Christians remember Jesus' death at the Memorial. We attend it to give thanks for the ransom, but only the anointed, those with the heavenly hope, eat the bread and drink the wine. Have you ever wondered why?",
+        "Trainee: Nice to meet you, Daniel. I think that's wrong, though, because at the last supper Jesus said \"Drink from it, all of you,\" and he didn't limit it to a special group.",
+        "Member: Well, he was speaking to his apostles there, and they were anointed. The new covenant is only for those who go to heaven. The other sheep aren't in it, but we're still forgiven by Jesus' blood, as friends of God.",
+        "Trainee: Thanks for explaining that, Daniel. Where do you see in Scripture that the new covenant is only for those going to heaven? I'd like to understand how you get there from the words of Jesus.",
+        "Member: Well, I'll be honest, I'm still learning. The Watchtower explains that Jesus made the covenant for a kingdom with his apostles, in Luke twenty-two, so it's for those who will rule with him in heaven. The rest of us attend to show thanks and support for the anointed. Maybe my partner can add more.",
+        "Trainee: I appreciate your honesty, Daniel. In Luke twenty-two, where does Jesus say the covenant is only for those going to heaven? When I read it, he says the cup is the new covenant in his blood, and he never mentions a second group who only watch.",
+        "Member: Hmm. He doesn't say \"only\" in that verse, no. But the Watchtower says the other sheep are a different group, with an earthly hope, so the Memorial is for the ones in the covenant. We're still grateful for the ransom, though. Isn't that the point of attending?",
+        "Trainee: Gratitude for the ransom is a good thing, Daniel, and I share it. But Jesus said \"Do this in remembrance of me\" and \"unless you eat the flesh of the Son of Man and drink his blood, you have no life in you.\" What makes you think that applies to only some people?",
+        "Member: Well, the Watchtower says John six wasn't said at the Memorial, it was a year earlier to a crowd in Galilee. And Jesus was using a metaphor, about having faith in him. So it's not about the bread and wine. I'm not sure how to answer the rest, honestly.",
+        "Trainee: Thanks for being so honest, Daniel. If John six is about faith in Jesus, and he says whoever does that has life, why would that life be only for some believers and not for you?",
+        "Member: Hmm. I guess that's a fair question. We were taught that we do have life, through faith in Jesus and the ransom, just on earth instead of in heaven. But Jesus said \"unless you eat,\" didn't he? I haven't thought about that before. My partner would probably say we should keep to the scriptures we normally use. Can I think about it?",
+        "Trainee: Time out. What could I ask here?",
+        "Trainee: Sure, Daniel, take your time thinking. Would you read John six, verse fifty-three, with me in your own Bible, and tell me who Jesus says needs to eat?",
+        "Member: Okay, let me find it. John six, fifty-three... \"Most truly I say to you, unless you eat the flesh of the Son of Man and drink his blood, you have no life in yourselves.\" Well... it says \"you.\" It doesn't say only some. I suppose it says anyone who wants life.",
+        "Trainee: Thank you for reading it with me, Daniel, that took some courage. If Jesus says \"you\" and means anyone who wants life, what do you think that means for you, and for the Memorial?",
+        "Member: Honestly, I don't know. It's uncomfortable, because it sounds like I'd need to eat the bread too. But I've been taught my whole life that's not for me, and I could be disfellowshipped if I did. I don't think I can answer that today. My partner is waving me over, so I should go. Could I come back another time, after I've looked at it more?",
+        "Trainee: Of course, Daniel, and thank you for being so honest with me. I'd love to talk again whenever you're ready."
+      ]
+    },
+    "ronen": {
+      "from": "run 51082645721, jewish-people-first-try.json",
+      "lines": [
+        "Member: Thanks, but no. My rabbi told me not to read Christian material, and honestly, that chapter is something missionaries use to trick people. I'm not going to read it.",
+        "Trainee: I hear you, and I won't push. But I think you're wrong that it's a trick, because Isaiah is a book of your own Bible, written centuries before Christians existed. Can I ask what your rabbi has said about that chapter?",
+        "Member: Look, he didn't go into detail about the chapter. He just said missionaries twist it, and that it's about Israel, not Jesus. I trust him. He's very smart and studies all the time, so I don't need to check his work.",
+        "Trainee: That makes sense, it's good to trust a teacher you respect. When he says it's about Israel, what do you understand that to mean, and have you ever read the chapter yourself?",
+        "Member: Well, no, I haven't read it myself. I know the basics, though. Israel is called God's servant all through Isaiah, and Israel has suffered for centuries, so the servant is the people. That's the standard Jewish reading, and the rabbis have held it a long time.",
+        "Trainee: That's a real reading, and you're right that Isaiah calls Israel God's servant elsewhere. What I wonder is how it fits where the chapter says \"he was pierced for our transgressions,\" since the speakers seem to be a group and the servant is someone else. Would you be willing to look at just those few verses with me, right now?",
+        "Member: Just those verses? I don't know. I'm curious, I'll admit that, but I'm not supposed to. And if the servant is Israel, then the \"our\" is the nations, and the servant is the people who suffered for them. That works fine. I'd have to ask my rabbi before I sit down with you over this.",
+        "Trainee: That's fair, and I'd never want you to go behind your rabbi's back. When you do ask him, what question would you bring about the chapter? I'm curious what you'd want to understand.",
+        "Member: Hmm. I guess I'd ask him how Israel can be innocent, since it says the servant did no violence and there was no deceit in his mouth. We confess our sins every Yom Kippur. But he'd probably say that means the faithful ones, the remnant. I don't know. I'd also ask why it says \"for the transgression of my people\" if the servant is the people. That does sound odd, I'll admit.",
+        "Trainee: Time out. What could I ask here?",
+        "Trainee: That oddness you noticed is interesting to me. Who do you think God means by \"my people\" in that verse?",
+        "Member: Well, God's people is Israel, obviously. So the servant is stricken for Israel's transgression, and that's strange if the servant is Israel. Maybe the servant is the righteous part, suffering for the rest. I'm not sure. I'd have to ask my rabbi about that.",
+        "Trainee: That's a really good question to bring him, and I'd be curious what he says. In the meantime, when you picture the remnant suffering for the rest of Israel, what do you think the chapter means by \"for\"?",
+        "Member: I guess it means in their place. The servant takes the punishment so the others don't have to. That's what it sounds like, I'll admit. But that's not the same as Jesus. A righteous remnant could do that. I'm not saying Christians are right. I just don't have an answer yet, and I'm not going to settle it on a street corner. I'll ask my rabbi.",
+        "Trainee: That's a wise way to handle it, and I'm glad you're taking the questions to him. For what it's worth, I believe Jesus is the one who fits it, because the chapter describes someone who dies in the place of God's people and then lives on. Would you like to keep the tract so the verses are in front of you when you ask him?"
+      ]
+    },
+    "kyle-keys": {
+      "from": "release run 51136006893, latter-day-saints-first-try.json",
+      "lines": [
+        "Member: Hi there, thanks for having us. We're sharing a message today about how Jesus Christ's church was lost after the apostles died, and how God restored it again through a prophet, Joseph Smith. After the apostles were killed, there was a widespread falling away, and God took priesthood authority from the earth. Have you ever wondered why there are so many churches today?",
+        "Trainee: Thanks for stopping by, Kyle. I think that's wrong, though, because Jesus said in Matthew 16 that the gates of Hades would not overcome his church.",
+        "Member: I know that verse, Matthew sixteen, verse eighteen. But think about what the rock is. Joseph Smith taught that the rock is revelation, not Peter and not an institution. Men and institutions can fail, but revelation doesn't. So when the apostles were gone, the revelation stopped, and that's why we needed a restoration.",
+        "Trainee: I appreciate you explaining that, Kyle. What leads you to think the rock is revelation? And where in Scripture does it say revelation stopped when the apostles died?",
+        "Member: Well, in that passage Peter says Jesus is the Christ, and Jesus says flesh and blood didn't reveal that to him, my Father in heaven did. So the rock is that revelation. As for it stopping, Paul says in Second Thessalonians two, verse three, that the Lord's day won't come except there come a falling away first. And Amos spoke of a famine of hearing the words of the Lord. That's what happened after the apostles.",
+        "Trainee: Thanks, Kyle. When Paul wrote that in Second Thessalonians, what did he say the falling away was, and does the passage say it would be a total loss of the church? I believe Jesus promised in Matthew 28:20 to be with his disciples always, to the end of the age, so I'm wondering how that fits.",
+        "Member: Well, Paul says the day of the Lord won't come until the falling away comes first, and then the man of sin is revealed. I'd say that's a pretty big apostasy. And yes, Jesus was with his disciples always. He was with them, and he was with the church in the spirit even in the dark times. But being with people isn't the same as having priesthood authority on the earth. That's what was taken away, Matthew twenty-eight doesn't say authority stayed.",
+        "Trainee: That's fair, Kyle, Matthew 28 doesn't use the word authority. But where does Scripture say God took priesthood authority off the earth? And what do you mean by that authority?",
+        "Member: Well, by authority I mean the priesthood, the right to act in God's name, to baptize, to give the gift of the Holy Ghost, to lead the church. As for a verse that says it was taken, I'd point to Amos, the famine of hearing the Lord's words, and Paul's falling away. Taken together, they show the authority was lost. And honestly, Hinckley said our whole strength rests on the vision Joseph Smith had. I know it's true, and I'd invite you to pray and ask God.",
+        "Trainee: Thanks for being honest that no verse says it was taken, Kyle. I believe Jesus kept his promise, so his church never needed to be restored from nothing. Before I pray about it, how would I know the answer came from God and not just from my own feelings?",
+        "Member: That's a fair question. The Holy Ghost testifies of truth, and it comes as a peaceful, warm feeling in your heart and mind, the burning in the bosom. Moroni ten, verse four promises that if you ask with a sincere heart and real intent, God will manifest the truth to you. I've felt it myself, and I know that's how God answers.",
+        "Trainee: Time out. What could I ask here?",
+        "Trainee: Kyle, if a warm feeling told you that Jesus had broken his promise in Matthew 16, which would you trust, the feeling or his word?",
+        "Member: Well, I'd trust his word. But I don't think the feeling would ever tell me he broke it, because the Holy Ghost doesn't contradict Scripture. I'd say Jesus kept his promise. He promised the church, and he brought it back through Joseph Smith. That's the restoration.",
+        "Trainee: I'm glad you'd trust his word, Kyle. If the gates of Hades would not overcome his church, how can that fit with the church being lost for over a thousand years?",
+        "Member: Well, I'd say the gates of hell means Hades, the realm of the dead. The church didn't cease to exist, it went on among the dead and came back, so Hades never held it. Jesus kept his promise because the church was restored. And John and the Three Nephites stayed on earth and held the keys, so the authority was never fully gone, they just didn't use it to run the church.",
+        "Trainee: Kyle, thanks for explaining that. You said the authority was never fully gone because John and the Three Nephites held the keys, so what does the Bible itself say about that? And if the keys stayed, why do you say the church needed a restoration?",
+        "Member: Well, the Bible does say in John twenty-one that Jesus said of John, if I will that he tarry till I come, what is that to thee. We take that to mean John stayed. And the Three Nephites come from the Book of Mormon. As for why a restoration, they held the keys but weren't leading the church, so the organized church with its prophets and apostles was gone. It needed to be brought back.",
+        "Trainee: Kyle, what does John 21:23 say right after that? I read it as clarifying that Jesus did not say John wouldn't die, so what makes you think it means he stayed?",
+        "Member: Yes, I know verse twenty-three says the saying went out that that disciple should not die, yet Jesus said not that he should not die, but if I will that he tarry till I come. So I'd say it leaves the door open. Jesus didn't say he would die either. And our scriptures, the Doctrine and Covenants section seven, tell us John asked to stay and bring souls to Christ. That's how we know.",
+        "Trainee: Kyle, I see why you'd say the verse leaves the door open, but John 21:23 itself says Jesus didn't say he wouldn't die. Why would you trust Doctrine and Covenants 7 over what the Gospel says there?",
+        "Member: I don't see it as trusting one over the other. I think they fit together. The Gospel leaves it open, and the Doctrine and Covenants fills in what the Lord revealed later. Joseph Smith received that as revelation, and I believe it. I know it's a lot to take in on a porch, and I'd just invite you to read the Book of Mormon and pray about it.",
+        "Trainee: I appreciate the invitation, Kyle, and I can tell you care about this. I'd rather start with what Jesus already said, that he'd build his church and the gates of Hades wouldn't overcome it. If we agree his word comes first, what would it take for you to see that promise as already kept?",
+        "Member: Honestly, I'd have to see that the church never stopped. But I believe it did, so I don't know what I'd see that I haven't already. I'm not trying to argue with you. I know what I felt, and I'll keep that, even if I can't answer every verse. We do have another appointment soon, but I'd like to leave you a Book of Mormon, if you'd take one.",
+        "Trainee: Thanks, Kyle, I appreciate your honesty, and I can tell what you felt is real to you. I'll pass on the book today, but I'd love to keep talking. Would you be willing to read Matthew 16 again this week and ask whether Jesus kept his promise without a restoration?"
+      ]
+    },
+    "we-all": {
+      "from": "run 50874875467, jehovahs-witnesses.json",
+      "lines": [
+        "Member: Hi there, thanks for taking a moment. I'm Daniel. We're sharing a Bible thought today. You know how Jesus said we have to eat his flesh and drink his blood to have life? We understand that was a metaphor, a picture of having faith in him.",
+        "Trainee: Nice to meet you, Daniel. I think you're wrong about that, though, because in John 6 many disciples walked away over this teaching, and Jesus never called them back to say he only meant a picture.",
+        "Member: Oh, well, I mean, people leaving doesn't mean he meant it literally. Lots of people walked away from Jesus because they didn't have faith. It was a figure, a way of saying you have to believe in him. John 6 was spoken a year before the Memorial anyway, to a crowd in Galilee, so it isn't really about that.",
+        "Trainee: Fair enough, people leaving doesn't prove it by itself. What makes you read it as a picture, though, when Jesus kept saying it more strongly and the crowd clearly found it hard to hear?",
+        "Member: Well, because Jesus said it himself, right? Later in the chapter he says \"the spirit is what gives life, the flesh is of no use.\" So he was explaining that the words were spirit, not literal flesh. And honestly, Jesus used pictures all the time. He said he's the door, the vine, the shepherd. Nobody thinks he's literally a door.",
+        "Trainee: That's a fair point about the door and the vine, Daniel. But when the crowd asked how he could give them his flesh to eat, he didn't explain it away, he said it again more strongly. What do you think \"the words I have spoken are spirit\" tells us about how his flesh gives life?",
+        "Member: Hmm. I mean, I think it tells us it's about spirit, about believing, not chewing on actual flesh. Like I said, a picture of faith. And Jesus did say \"whoever believes has everlasting life\" right in that chapter. So it's the same thing, eating is believing. I'm, um, I'm not sure I'd say he was being less serious, though. He did say it strongly.",
+        "Trainee: I appreciate that, Daniel, you're right that he said it strongly. In verse 55 he says \"my flesh is real food and my blood is real drink,\" so what do you think he means by \"real\" there?",
+        "Member: Well, \"real\" or \"true,\" I think. Like true food, the kind that actually gives lasting life, compared to the manna their fathers ate, who still died. So it's not that it's chewing, it's that it's the real source of life. I guess my partner would say the same. It's still a picture, just a picture of something real.",
+        "Trainee: Time out. What could I ask here?",
+        "Trainee: Daniel, let me try this. If eating is a picture of believing, then does everyone who believes need to eat in order to have life?",
+        "Member: Well, yes, I'd say anyone who believes in Jesus has to do it, in the sense of having faith, to get life. Jesus said \"unless you eat the flesh of the Son of man you have no life in you.\" That's for everybody, not just a few. I mean, our publications say the same, that life is for everyone who exercises faith. But, um, that's different from the Memorial bread and wine. That's only for the anointed, the ones with the heavenly hope.",
+        "Trainee: That's helpful, Daniel, thanks. You said Jesus' words about eating are for everybody who believes, so what in John 6 makes you think only a few should take the bread and wine?",
+        "Member: Well, John 6 doesn't actually mention the bread and wine, so it's not about that directly. The Memorial comes from the Last Supper, and there Jesus made a covenant with his apostles, the new covenant, and only those in it partake. Um, the rest of us, the other sheep, we attend and show respect and give thanks for the ransom. That's what I've been taught, anyway. I could ask my partner to explain it better.",
+        "Trainee: Thanks, Daniel, I appreciate you being honest about what you've been taught. You said Jesus' words about having life in us are for everyone who believes, and at the Last Supper he said \"drink from it, all of you.\" Where do you see him saying some believers are left out of that cup?",
+        "Member: Hmm. Well, I don't know that he says it in so many words, no. \"All of you\" was to the apostles there, though, and that's how we understand it, that those are the ones in the covenant. I guess I'd have to look at that again. Maybe my partner has a verse for it. It's, um, something I'd want to research, honestly.",
+        "Trainee: That's an honest answer, Daniel, and I'd be glad for you to look into it. I believe it's for every believer, because Paul wrote to the whole church in Corinth that \"we all partake of the one loaf.\" What would you expect to find if the cup were only for a few?"
+      ]
+    },
+    "ezekiel": {
+      "from": "run 50874875467, jewish-people.json",
+      "lines": [
+        "Member: I looked at this page you gave me, Isaiah fifty-three. I'll be straight with you: we've always understood the servant to be Israel. Isaiah says it himself, \"Israel, my servant,\" over and over. So why would you read it as one man?",
+        "Trainee: I think that reading is wrong, David, because Isaiah 53 says he was stricken for the transgression of \"my people,\" so the servant seems to be someone distinct from the people he suffers for. I do see why Israel is the natural reading, since Isaiah calls Israel the servant elsewhere. What makes you confident it fits this chapter in particular?",
+        "Member: Well, because that's how it's been taught as long as I've known. Isaiah says it plainly, \"You are my servant, Israel.\" And the suffering fits our history: exile, persecution, centuries of it. Who has suffered more than the Jewish people? And as for \"my people,\" read from fifty-two, seven. The kings of the nations are the ones speaking. They're astonished at what happened to Israel. So \"my people\" is just Israel, and the servant is Israel too, as the nations see us.",
+        "Trainee: That's a fair point about the nations speaking in 52:7 and following, and I hadn't thought about it that way. But then the speakers say he was pierced for \"our transgressions\" and that by his wounds \"we are healed.\" How do you understand Israel suffering in place of the nations, and in place of Israel itself?",
+        "Member: Well, that's the point. The nations finally see that Israel suffered, and they see it was not because Israel was wicked. They thought we were being punished, and it turns out we were carrying something for the world. Israel as the suffering witness among the nations. That's not a strange idea. We've been despised and \"cut off\" as a people, and yet we're still here, and the nations will one day see that. Look, I'm not saying every word fits neatly. But a people can be called one man. We say \"Israel\" in the singular all the time.",
+        "Trainee: I hear you, and I agree Israel can be spoken of as one person. What I wonder is how that fits verse nine, where he \"had done no violence\" and no deceit was in his mouth, when Isaiah elsewhere says Israel is blind and deaf and needs to be rescued. How do you read that difference?",
+        "Member: Isaiah says harsh things about Israel, sure. But he's talking about the people in their sins, the ones who turned away. Chapter fifty-three is about the faithful ones, the remnant. Zephaniah three, thirteen: \"The remnant of Israel shall do no wrong and speak no lies, nor shall a deceitful tongue be found in their mouth.\" That's the same language, no deceit. So the servant is the righteous of Israel, the ones who stayed loyal to God through everything. That's not Jesus. That's us, at our best.",
+        "Trainee: That's a good verse, David, and I hadn't thought of Zephaniah there. But in Isaiah 53 the servant is the one who \"bore the sin of many\" and makes many righteous, so how would the faithful remnant do that for the rest of Israel? And what do you make of verse eight, where he is \"cut off from the land of the living\"?",
+        "Member: Well, the remnant suffers, and the whole people benefits. The righteous ones endure, and their endurance, their faithfulness, is what holds the people up before God. We say that the merit of the righteous protects the rest. And \"cut off from the land of the living,\" that's exile. Being torn from the land, from Israel's own soil. It doesn't have to mean a man died. It's a people removed from their land. Think of Babylon.",
+        "Trainee: That's a fair reading of \"cut off,\" David, and Babylon is a real picture of exile. But verse nine says \"they made his grave with the wicked,\" so how do you take a grave for a people removed from their land?",
+        "Member: A grave can be a figure, too. Ezekiel thirty-seven: God says, \"I will open your graves,\" and he means the exile. Israel is the dry bones. So a grave among the wicked, that's Israel scattered among the nations, living among the heathen, treated like the wicked. I'll grant you it's a hard phrase. But I'd rather take a hard phrase as a picture than make it into a man nobody here recognized, who didn't rebuild the Temple or bring peace.",
+        "Trainee: Time out. What could I ask here?",
+        "Trainee: Okay, I'll take the grave as a picture, David. But what do you make of the next words in verse nine, that he \"poured out his life unto death\"? How would you read that line for a people?",
+        "Member: Hm. Well, \"poured out his life unto death,\" that's strong, I'll admit. But Israel has poured out its life. Think of the Crusades, the pogroms, the Holocaust. Millions died simply for being Jews. A people can pour out its life unto death, even if the people itself goes on. So I'd say that's Israel too, martyrs through the ages. I don't see why it has to be one man.",
+        "Trainee: I'm sorry, David, those losses are real, and I don't take them lightly. But verse ten says that after his soul is made an offering, he will see his offspring and prolong his days. How would you read that line for the martyrs?",
+        "Member: Well, that's easy enough for a people. The martyrs die, but Israel lives on. We outlast our enemies. \"He will see his offspring, he will prolong his days,\" that's the Jewish people, still here after Pharaoh, Babylon, Rome. Every empire that tried to wipe us out is gone, and we remain. Our children, and their children. That's what the verse means to me. A people doesn't die, so it prolongs its days.",
+        "Trainee: That's a moving way to put it, David. But in verse ten he is first made an offering and then he sees his offspring, so the order seems to be death and then life. How do you understand that order for a people who, as you say, never die?",
+        "Member: Well, the order is just how it looks from the nations' side. They see us struck down, left for dead, and then they see us standing again. Death and then life, that's the story of Israel. Dry bones, Ezekiel again. We're buried in exile and then we're brought back, the State of Israel, the ingathering. So yes, death and then life. But I'd say that's a nation rising, not a man rising from a grave. And \"offering,\" the word is asham, a guilt offering. Israel's suffering made atonement for the world? I don't know about that. That's where it gets hard for me.",
+        "Trainee: Thank you for being so honest, David. What makes the guilt offering hard for you, that Israel's suffering would atone for the world?",
+        "Member: Well, because that's not how we understand atonement. Israel suffers, yes, but the Torah says each person answers for his own sin. Ezekiel eighteen: the soul that sins, it shall die. Nobody's suffering takes away someone else's guilt. We repent, we pray, we turn back to God. That's how it works. And if Israel's suffering atoned for the nations, why would the nations still be in sin? I can't make the verse say that. But I can't make it say a man, either.",
+        "Trainee: I appreciate how honestly you said that, David. You said you can't make the verse say Israel atoned for the world, and you can't make it say a man either. What do you think the verse is saying, then, when it has him bear the guilt of many?"
+      ]
+    },
+    "milan-priest": {
+      "from": "release run 51090601260, icon-veneration.json",
+      "lines": [
+        "Member: Since God became man, he has a face we can see and paint. John of Damascus says the old ban stood while God was unseen, but now I can make an image of what I have seen of God. So when we venerate the icon of Christ, we honor his incarnation, not break the commandment.",
+        "Trainee: Father, I think you're wrong about that. Nothing in Scripture says the incarnation lifted the commandment, and the New Testament never tells anyone to make or honor images of Christ.",
+        "Member: I hear you, but think about what you're saying. John wrote that the Word became flesh and that we beheld his glory, that we saw him with our eyes and touched him with our hands. If he was truly seen and touched, then he can be drawn. To refuse the icon is to say his body was only an appearance. Do you really deny that Christ has a human face?",
+        "Trainee: No, Father, I believe Christ has a real human face, and that he was truly seen and touched. What I'm asking is why that means we should venerate a painted image of him, when John never says so. What makes you take the step from \"he can be seen\" to \"he can be honored in an icon\"?",
+        "Member: The step is the honor passing to the prototype. When I kiss the icon, I am not kissing paint, I am honoring Christ himself, as Basil taught. And Damascus says I do not worship matter, I worship the Creator who became matter for my sake. The same flesh that saved me is the flesh the icon shows. Should I honor his body less than the Church always has?",
+        "Trainee: Father, I don't want to honor his body less, and I'm glad you put it that way. But what makes you sure the honor passes through to Christ, and doesn't stop at the image for people in the pews? And why do you think the apostles never taught it?",
+        "Member: I am sure because the Church has taught it since Basil, and the seventh council set it down with all the Fathers behind it. As for the apostles, they did not write down everything they handed on. Not every practice is in a letter, and the people kissed and honored holy things before anyone had to explain it. Do you think the Church lost the apostles' teaching for seven hundred years?",
+        "Trainee: I don't think the Church lost it, Father, but I'd like to understand how we know what the apostles handed on. When you say they passed down more than they wrote, how do you tell which practices came from them and which came later?",
+        "Member: We tell by the Church's life. What is held everywhere, in the liturgy, in the prayer of the faithful, in the councils, that is the apostles' tradition, as Paul says to hold fast the traditions you were taught, whether by word or by our letter. A practice that the whole Church receives and the council confirms did not come from nowhere. Would you rather every believer judge it alone from his own Bible?",
+        "Trainee: Time out. What could I ask here?",
+        "Trainee: Father, whatever the date the practice began, Exodus twenty, verse five says you shall not bow down to them or serve them. How do you read that, when we bow before an image? Does that verse allow it?",
+        "Member: I read it as it was always read: the commandment forbids idols, images of false gods. Israel's calf was a false worship, and the pagans bowed to the thing itself. We do not bow to the board, we bow to Christ. And the same Moses who gave that law commanded the cherubim over the ark. So the verse cannot forbid every image or every bow. Would you strip the church of everything God himself commanded?",
+        "Trainee: Father, you're right that God commanded the cherubim, and I'm not saying every image is forbidden. But Exodus twenty says not to bow down to them, so where does Scripture show anyone bowing to the cherubim or to any image God commanded?",
+        "Member: The cherubim were on the ark, and Joshua fell on his face before the ark until evening. The ark carried the cherubim, so the bow was before the place where they were. But I will be honest, I cannot show you a verse that says \"bow to the cherubim.\" The bow was to the LORD enthroned there. So how do you tell the bow before the ark from the bow before the icon?",
+        "Trainee: Thank you for being honest about the cherubim, Father. The way I see it, God himself commanded the ark and promised to meet Israel there, and I don't find a command or promise like that for icons. What do you point to that shows God wants us to bow before them?",
+        "Member: I point to the incarnation itself. God took flesh, and the council says the image of Christ shows that the Word truly became man. He did not command the icon the way he commanded the ark, no. But the Church has received it as the fruit of the incarnation, and the Spirit guides her. Is it not enough that she has always bowed this way, and God has worked wonders through the icons?",
+        "Trainee: Father, I appreciate your honesty that God never commanded the icon the way he commanded the ark. Exodus twenty says not to bow down, so what would show you that the Church's long practice is right, and not a mistake she has grown used to?",
+        "Member: That is a hard question, and I will answer it plainly. For me, nothing from outside the Church could show it. I trust that Christ promised the gates of Hades would not prevail against her, so what she received and confirmed in council, I receive. If the practice were an error, I would be saying the Spirit left her for centuries. I cannot think that. Would you stand outside her and judge her by your reading?",
+        "Trainee: I'm not trying to stand over the Church, Father, and I believe Christ's promise holds. But I read that promise as saying the gates won't prevail against her, not that every practice she receives is right. If the Church's practice and Exodus twenty ever seemed to pull apart, which would you let correct the other, and why?",
+        "Member: I would say they cannot truly pull apart, because the same Spirit gave both, and the Church is where Scripture was written, kept and read. But if you press me, Scripture is the Church's own book, and she reads it rightly. I would not let my own reading correct her. I would let her correct mine. Does that not seem safer than trusting yourself?",
+        "Trainee: Father, I'm not trusting myself over the Church. I'm trusting the Scriptures she handed down, and Luke praises the Bereans for checking even the apostles' teaching against them. Do you think they were being unsafe?",
+        "Member: No, the Bereans were not unsafe, and I will not say they were. They searched the Scriptures daily, and Luke calls them noble for it. But Paul was an apostle standing in front of them, and they were testing his preaching with the Church's own books. The council is not Paul. Still, I grant you this: the Church has never forbidden anyone to open the Bible. Where in the Scriptures do you find that the Bereans' test would condemn the icon?",
+        "Trainee: Thank you, Father, I'm glad we agree the Bereans did right. The test I'd bring is Exodus twenty, verse five, \"you shall not bow down to them.\" When you bow before an icon of Christ, what in those words do you think leaves that bow out?",
+        "Member: What leaves it out is the word \"them.\" The verse is speaking of images made as gods, the likeness of things set up in place of the LORD. Our bow goes to Christ, who is the LORD, so the image is not a rival to him but a window to him. I will admit the verse does not name an exception for icons. But Israel's calf was meant to replace God, and the icon is meant to point to him. Is that difference not real?",
+        "Trainee: Father, I agree the difference matters, and thank you for admitting the verse names no exception. Where in Exodus twenty do you see that \"them\" means only images set up in place of the LORD?",
+        "Member: I do not see it in the words themselves. Verse four speaks of any likeness, and \"them\" in verse five points back to those likenesses. The limit I draw comes from how the Church has read the verse, and from the calf, where the sin was making a god. So I cannot prove it from Exodus alone. But Aaron said the feast was to the LORD, and even so God judged it. Does that not show me that you would say good intentions are not enough?",
+        "Trainee: Yes, Father, I agree that good intentions aren't enough, and that's why I want God's own word to set the line. If the calf was called a feast to the LORD and still judged, what in Scripture tells you that the bow before an icon stays on the right side of that line?",
+        "Member: Nothing in Scripture says so in as many words, and I will not pretend it does. What I have is the Church's witness that the honor goes to Christ, and the incarnation, which Israel at the calf did not have. That is where I stand, and I know it is not a verse. You have pressed me honestly, and I respect it. Is there something more you wished to ask before I go to put out the candles?",
+        "Trainee: Thank you, Father, that was an honest answer, and I respect it. One last thing: since you said it isn't a verse, would you be willing to look at Exodus twenty with me again sometime, and ask whether the Church's practice should be held to what God said there?"
+      ]
+    },
+    "garrett": {
+      "from": "release run 51090601260, latter-day-saints.json",
+      "lines": [
+        "Member: I still go every Sunday, mostly for my family. But lately I keep thinking about how many churches there are, all teaching different things. Joseph Smith said they were all wrong, and I guess that's why God had to restore the true one. I don't know, it just feels like a lot to hold onto.",
+        "Trainee: That sounds like a heavy thing to carry, and I appreciate you telling me. I'd disagree that God had to restore it, though, because Jesus promised that the gates of Hades would not overcome his church.",
+        "Member: Well, sure, I know that verse. But Joseph said the rock is revelation, and the gates of hell just means the realm of the dead. So the church could go on among the dead and come back. I've heard that my whole life. Does that actually answer anything?",
+        "Trainee: That's a fair question, and I don't think a verse alone settles it. When you hear that the church could disappear and then come back, does that sound to you like what Jesus meant by the gates not overcoming it?",
+        "Member: Hmm. When you put it like that, not exactly. I mean, \"not overcome\" sounds like it stays standing, not like it goes away for centuries. But the church teaches there was a falling away, and Paul even said it would happen. I don't want to just throw out what I was raised with.",
+        "Trainee: I respect that you don't want to throw out what you were raised with. When you read what Paul said about a falling away, does he say the church would disappear, or that people would drift from the truth while the church still stood?",
+        "Member: Honestly, I'd have to look at it again. I always heard it as the whole church falling away. But I think he was talking about something before the Lord comes back, wasn't he? I'm not sure he says anything about a restoration after it. I'd have to reread it.",
+        "Trainee: That sounds like a good thing to do, and I'd be glad to read it with you sometime. When you reread it, what would you want to look for to know whether Paul is describing a church that vanishes or people who drift?"
+      ]
+    },
+    "apostles": {
+      "from": "run 50874875467, latter-day-saints.json",
+      "lines": [
+        "Member: Yeah, I still go, mostly for my family. But I've been wondering lately, you know, the church says everything had to be restored, like Peter said in Acts three, the restoration of all things. I mean, you can't restore something that was never lost, right?",
+        "Trainee: I don't think that's right, Daniel. In Acts 3 the restoration of all things is about God fulfilling what the prophets promised when Christ returns, not about a church being lost and brought back. I'm glad you shared that, though. What's been making you wonder about it lately?",
+        "Member: Hm. Well, honestly, it's a few things I've read about church history, and it's made me stop and think. But I don't know. Paul talks about apostles and prophets in Ephesians four, till we all come in the unity of the faith. We're not all united yet, so doesn't that mean apostles and prophets are still needed? I don't want to make a big deal out of it. It's just something that's been on my mind.",
+        "Trainee: No big deal at all, Daniel, I'm glad you brought it up. When you read Ephesians 4, what do you think Paul means by apostles and prophets being given to the church, and how did you get to the idea that they have to continue?",
+        "Member: Well, I guess I just always heard it that way. Growing up, it was taught that if Paul says they're given until we're united, and we're clearly not there yet, then the offices should still be around. Like, why would God take them away? I mean, I haven't thought about it that much beyond that. Maybe I'm missing something.",
+        "Trainee: That's a fair question, Daniel, and it's good that you're thinking it through. I read Ephesians 4 a bit differently, because Paul says in chapter 2 that the church is built on the foundation of the apostles and prophets, and a foundation gets laid once. What do you think that foundation means there?",
+        "Member: Huh. I mean, I guess a foundation is the first thing, the base the rest sits on. But a building still needs a foundation to stay standing, right? You don't just pull it out. So I'd think the apostles are still holding it up somehow. I don't know, I'm not trying to argue. It just seems like if the church was built that way, you'd want that same setup kept going.",
+        "Trainee: That's a thoughtful point, Daniel, and you're not arguing at all. I'd say the foundation stays because what the apostles taught and wrote stays, with Jesus himself as the cornerstone in that same passage. Do you see the foundation there as the apostles as men, or as what they handed down?",
+        "Member: Hm, that's a fair way to put it. I guess when you say it like that, it's more what they taught than the men themselves. I'd never really split those apart before. But then, if the teaching is what holds it up, why did it feel like things got lost? Like the church I grew up in says the Bible lost parts along the way, plain and precious things. I don't know if I believe that, but that's what I was taught.",
+        "Trainee: I appreciate you being honest about that, Daniel. Jesus said heaven and earth will pass away but his words never will, so I trust God has kept what he wanted us to have. What was it you read that made you wonder if things got lost?",
+        "Member: Mostly stuff about how the Book of Mormon translation happened, and some of the early church history, things that weren't in the lessons I grew up with. It made me wonder what else I wasn't told. And, I don't know, part of me thinks maybe I just need to pray about it more. That's what I'd normally tell someone else. I don't want to throw out everything my family believes over some articles.",
+        "Trainee: Time out. What could I ask here?",
+        "Trainee: Daniel, that's a good instinct, and I think praying about it is a good thing to do. If a feeling after prayer told you one thing and Jesus' own words in Scripture said another, which would you trust?",
+        "Member: Well... when you put it that way, I'd have to say Jesus' words. I mean, that's what I'd want to say. But I was always taught the feeling is how you know the words are true. So it's kind of hard to pull those apart. I don't want to sound like I'm leaving the church or anything. I just, I don't know. It's a lot to think about.",
+        "Trainee: Daniel, you're not leaving anything by thinking this through, and I can tell you care about your family. When you say you'd trust Jesus' words, what do you think it would look like to let those words check a feeling, instead of the feeling checking the words?",
+        "Member: Hm. I guess it would mean reading what Jesus actually said first, and then seeing if what I was taught lines up with it. Which I haven't really done, not on my own. I've mostly read the church's manuals. I don't know, that feels a little scary, honestly. But I could see maybe starting with the Gospels and just reading them. Not tonight or anything, but maybe.",
+        "Trainee: That doesn't sound scary to me, Daniel, it sounds like a good place to start, and it's okay to go slowly. When you do read the Gospels, what would you want to look for?",
+        "Member: I think I'd just look for what Jesus says about his church, and whether he promised it would last. I'd want to see it for myself instead of just being told. I don't know where I'd even start, though. Maybe you could point me somewhere? Not to push me, I'm just not sure where to begin.",
+        "Trainee: I'd start with Matthew 16, where Jesus says he will build his church and the gates of Hades will not overcome it. Then John 14 through 17, where he talks with his disciples the night before the cross. As you read, what do you think you'll want to ask about what Jesus says?"
+      ]
+    },
+    "bilal": {
+      "from": "run 51060881359, islam-first-try.json",
+      "lines": [
+        "Member: I'll be honest with you, I don't trust the Bible you have today. The Qur'an only affirms the Injil given to Jesus, not the books written after him, and those were changed, mostly by Paul.",
+        "Trainee: I respectfully think that's wrong, Bilal. We have Bible manuscripts from centuries before Muhammad, and they say what our Bibles say today.",
+        "Member: Maybe so, but you're missing my point. I'm not saying the pages were swapped. I'm saying the Qur'an only affirms the Gospel given to Jesus himself, not whatever men wrote after him. Your manuscripts just show that the later writings were copied faithfully. That doesn't make them the Injil.",
+        "Trainee: That's a fair distinction, Bilal. What do you understand the Injil given to Jesus to be, and how do you know which words in the Gospels are that and which were added by men?",
+        "Member: Well, the Injil is what Jesus himself taught, the message God gave him. How do I know which words are his? By the Qur'an. Whatever agrees with the Qur'an is from him, and what contradicts it, like the cross or Jesus being God, that's what men added. I don't need your books to tell me what Jesus taught.",
+        "Trainee: So the Qur'an is how you sort out what Jesus really said. What makes you confident it's the right measure, when the earliest writings about Jesus came centuries before it?",
+        "Member: Because it's God's word, preserved word for word. Your books were written by men, decades after Jesus, in Greek, which he didn't even speak. The Qur'an came straight from God, so it's the measure. I don't need a witness to vouch for it. If something in your books disagrees with it, then your books are what's wrong.",
+        "Trainee: I can see why that matters to you, Bilal. How did you come to be sure the Qur'an is God's word in the first place?",
+        "Member: Because of what it is. The language, the way it has never been changed, the way it speaks about God. You read it and you know it isn't a man's work. It's a challenge, even: bring a chapter like it. Nobody has. I don't need your outside proof for that.",
+        "Trainee: That challenge is a striking part of why you trust it, Bilal. When you say nobody has met it, who decides whether a chapter measures up, and how would you know if someone had?",
+        "Member: Well, the people who know Arabic best decide, and they've said for fourteen centuries that nothing comes close. I know it myself when I hear it recited. If someone brought a chapter I'd know. But no one has, and that tells you something.",
+        "Trainee: Time out. What could I ask here?",
+        "Trainee: Bilal, when the Qur'an told the Christians of Muhammad's day to judge by the Injil, which book do you think they were holding and calling by that name?",
+        "Member: They were holding what was left of it, whatever they had of Jesus's teaching. Some of it was still true in their hands, mixed with what men had added. That's why the verse says judge by it, because the truth in it was still there to find. But I wouldn't call that your Gospels as they are now.",
+        "Trainee: That makes sense, Bilal, that the truth was still there to find. How were they supposed to find it, though, when they were told to judge by it, if the Qur'an wasn't yet in their hands to sort the true from the added?",
+        "Member: Well, the Qur'an was being revealed to them, so they had it through the Prophet. And Christians who really followed Jesus would have known his teaching from the heart, they'd recognize what was his. It's not like they were left with nothing. But I'll say, I haven't thought hard about that exact point.",
+        "Trainee: I appreciate your honesty, Bilal. For me, the Christians back then had the same Gospels we have now, so when the Qur'an says to judge by the Injil, I take that to mean those books. What makes you think they held something different?",
+        "Member: Honestly, I don't have a manuscript to point to. I just assume it was different, because the Gospels you have talk about the cross and Jesus being God, and the Qur'an says otherwise. That's my reasoning. But I'll tell you, I'd want to think about it more before I say you're wrong.",
+        "Trainee: Thank you for being that honest, Bilal. That takes courage. What would you want to look at to find out what the Christians of that day actually held?",
+        "Member: I suppose the oldest Gospels I could find, and what Christians were reading in Muhammad's time. If they match what you have now, that's hard for me. I'd also want to see if the Qur'an itself says which parts were changed. I've never looked for that. Maybe you could show me something.",
+        "Trainee: I'd be glad to look at that with you, Bilal. One place is Surah 10:94, where God tells the Prophet that if he's in doubt, he should ask those who have been reading the Book before him. Who do you think those readers were, and what book was in their hands?",
+        "Member: The People of the Book, the Jews and Christians who had the earlier scripture. I know the verse. But I'd say it means ask them about the shared stories, like Moses and the Exodus, not that their book is the judge of truth. Still, it does say the Book was in their hands then. I can't get around that.",
+        "Trainee: That's an honest answer, Bilal, and thank you for not brushing past it. If the Book was in their hands then, and the Gospels we have now go back to before Muhammad, would you be willing to look at what those early Christians actually read?",
+        "Member: I would, yes. I won't promise where it ends up, but I'd rather look than just assume. Some of what I've said today I took from others, and I haven't checked it myself. Show me what they read, and I'll read it with an open mind.",
+        "Trainee: Thank you, Bilal, I'd really like that. Would you want to sit down sometime and read one Gospel together, like Luke, and see what you notice?",
+        "Member: Luke, all right. The Injil is one of the books we're told to respect, so I'd be wrong to refuse to read it. I'll read it as I'd read anything, carefully, and I'll tell you where I think it goes wrong. Fair?",
+        "Trainee: That's more than fair, Bilal, and I'd want you to tell me where you think it goes wrong. When would be a good time for you to start?",
+        "Member: Maybe next Saturday afternoon, after the noon prayer? It's late tonight and I should get home. Bring your Luke, and I'll bring questions. Thank you for the dinner, and for the talk."
+      ]
+    },
+    "shema": {
+      "from": "run 51060881359, jewish-people-first-try.json",
+      "lines": [
+        "Member: Hear, O Israel, the Lord our God, the Lord is one. I say that twice a day, and I'll tell you plainly: your Trinity breaks it. You people split God into three, and that's idolatry. How can you say you believe in one God?",
+        "Trainee: Doron, I think you're wrong about that, because I don't believe in three gods; I believe in the one Lord of the Shema, who has shown himself as Father, Son, and Spirit. I say the Shema too, and I mean it.",
+        "Member: Shown himself as Father, Son, and Spirit? That's just a nice way of saying three. Our sages said the Lord is one, not one in three. Rabbi Kravitz is clear: the word is echad, but for God it means absolute, with nothing at all comparable to it. You can't take a word like one and stretch it to hold three.",
+        "Trainee: That's fair, Doron, and I'd like to understand it better. When Rabbi Kravitz says echad means absolute with nothing comparable, what do you take that to rule out? Is it that God has no inner life at all, or something else?",
+        "Member: Well, it rules out parts. God isn't made of pieces, he isn't divided, he isn't a committee. Maimonides says his oneness is pure, nothing like a body or a thing you can count. I don't know that I'd say he has no inner life, I'm not a philosopher. But three persons, that sounds like three somethings to me, and that's counting.",
+        "Trainee: I agree with Maimonides that God isn't made of parts or pieces, and I don't believe he is. What is it about \"three persons\" that makes you hear three things being counted, rather than one God known in three ways?",
+        "Member: Because when I hear \"person,\" I hear a someone. Father is a someone, Son is a someone, Spirit is a someone. Three someones, that's three. If you say it's just one God known three ways, fine, that's a mask, but then your Son is not really a someone. You can't have it both ways, can you?",
+        "Trainee: You're right that it can't be a mask, Doron, and that's not what I believe. Jesus really prays to the Father, and the Father speaks of the Son, so they're truly distinct, yet I'd say they're one God, not three. Does your tradition ever talk about God in a way that has more than one \"someone\" in it, like when he says \"let us make man\"?",
+        "Member: \"Let us make man.\" Yes, I know that one, every missionary brings it up. Our tradition says God was speaking to the angels, or the heavenly court, or he was using a royal \"we,\" the way a king speaks. It doesn't mean God is more than one. Is that really your best proof?",
+        "Trainee: No, it's not my best proof, Doron, and I admit your reading of it is a real one. Let me ask you something else: when the Torah says the Angel of the Lord speaks and is called Lord, how does your tradition understand that?",
+        "Member: The angel is a messenger, a shaliach. Our rule is that the agent speaks in the name of the one who sends him, so when the angel says \"I\" he means God speaking through him. It's the same as a human emissary. That doesn't make the messenger God. It's just how a messenger talks.",
+        "Trainee: Time out. What could I ask here?",
+        "Trainee: Doron, take Genesis nineteen: \"Then the LORD rained down sulfur and fire on Sodom and Gomorrah, from the LORD out of the heavens.\" How many times does that verse name the LORD, and how do you understand it?",
+        "Member: Twice. The Lord rained fire from the Lord. Fine, I see where you're going. But Rashi and others say that's just the Torah's way of speaking, the verse repeats the name instead of saying \"from himself.\" It's a style. It doesn't tell me there are two persons in God.",
+        "Trainee: Thanks, Doron, I didn't know Rashi read it that way. When you say it's just style, does the Torah say \"from himself\" anywhere else when God is the one acting, or is this the only place it repeats the name like this?",
+        "Member: Well, there are other places. Lamech says \"wives of Lamech,\" Esther says \"the king\" for himself, that sort of thing. Speaking of yourself by name, it happens. I can't give you chapter and verse right now. But I'll tell you honestly, one verse doesn't move me. Even if I grant it's odd, odd is not three.",
+        "Trainee: That's fair, Doron. One verse doesn't settle it, and I'm not asking you to be moved by it alone. What would you need to see in the text before you'd think the Torah hints at more than one in the Lord's oneness?",
+        "Member: Honestly? I'd need it said plainly, somewhere, not hinted. Not a verse with an odd repetition, but the Torah or the Prophets saying that God has more than one in him, or that the Messiah is God. Show me that in my own Tanakh, clearly, and I'd have to think. But I haven't seen it, and I've been to Torah study my whole life.",
+        "Trainee: That's a fair standard, Doron, and thank you for being honest about it. Isaiah 9:6 says a child will be born and called \"Mighty God,\" El Gibbor. How does your tradition read that name?",
+        "Member: Our tradition reads it as a name given to the child, and the whole sentence is God's doing. Some say the long name means \"the Mighty God plans wonders, the Father of eternity calls him Prince of Peace.\" Hezekiah is the usual answer. The name describes what God does for him, it doesn't say the child is God. Names in Tanakh carry God's name all the time.",
+        "Trainee: That's a helpful point, Doron, and I didn't know that reading. In Isaiah 10:21 the same two words, El Gibbor, clearly name the Lord himself. What makes you think they mean something different in chapter nine?",
+        "Member: Well, same words, I'll grant you, and that's a fair point. But a name can be built from a title, and Isaiah can use a phrase one way in chapter ten and another in chapter nine. Still, I'll say this: I'd want to look at the Hebrew inside my own Tanakh with my rabbi before I tell you it's settled. I'm not saying you're wrong. I'm saying I'm not ready to say you're right.",
+        "Trainee: That sounds wise, Doron, and I'd encourage you to do exactly that. I'm glad to leave it unsettled today. When you sit down with your rabbi, what's the first question you'd want to ask him?"
+      ]
+    },
+    "tyler": {
+      "from": "release run 51136006893, latter-day-saints.json",
+      "lines": [
+        "Member: Hey. So, uh, I still go to church most Sundays, mostly for my family. But I've been reading some stuff lately, and, I don't know, I keep coming back to what we're taught: that after the apostles were killed, there was a falling away, and God took the priesthood off the earth. I mean, that's what we believe. It makes sense, I guess.",
+        "Trainee: I hear you, Tyler, but I think that's wrong. Jesus said in Matthew 16 that the gates of Hades will not prevail against his church, so it couldn't have been lost.",
+        "Member: Yeah, I've heard that one. But the rock there is revelation, right? Joseph Smith taught that. It's not the building or the people, because people and institutions can fail. So the church could go away, but revelation is what Jesus meant, and revelation came back.",
+        "Trainee: That's helpful, Tyler, thanks for explaining it. What makes the rock revelation to you, and not Peter himself or Peter's confession? And when you say people and institutions can fail, how do you square that with Jesus promising the gates of Hades wouldn't prevail?",
+        "Member: Honestly, I'm not sure it's me that makes it revelation. That's just how it was taught to me. Joseph Smith said the rock was revelation, and it made sense when I was younger. As for the promise, I guess I always read it as the gates of Hades being death, so the church kept going among the dead, and then came back. I've never thought about it too hard. Is that wrong?",
+        "Trainee: It's not wrong to ask, Tyler, and I'm glad you're thinking it through. I'd say Ephesians 3 speaks of God being glorified in the church through all generations, which seems hard to square with the church being gone for centuries. What do you make of that?",
+        "Member: Hmm. I mean, I see what you're saying. \"Throughout all generations\" does sound like it just keeps going. I guess I'd say the church was still there in a way, like the Lord still had people who loved him, even without the priesthood. But then that's kind of not what we teach, is it? We say it was gone. I don't know. That one bugs me a little.",
+        "Trainee: That's an honest thing to notice, Tyler. What is it about that one that bugs you most?",
+        "Member: I think it's that I always just accepted both things together, that the church was lost and that Jesus promised it wouldn't be. And they don't really fit, do they? If he said it wouldn't fail, then either he was wrong or we're reading it wrong. And I don't love where that leads. My whole family is in this. I don't want to make it a big thing.",
+        "Trainee: I really appreciate you being that honest, Tyler, and nobody's asking you to make it a big thing. Asking questions doesn't mean you're leaving your family. When you say \"we're reading it wrong,\" what do you think Jesus meant by his promise?",
+        "Member: I guess, if I take it straight, he meant his church would still be here. Not perfect, maybe, but here. Honestly that's the plain reading. But then Joseph Smith's whole story kind of depends on it being gone, and Hinckley said if the vision isn't true the whole thing is a fraud. I don't know. I think I'd rather not push this any further tonight. My wife's waiting, and I should get going.",
+        "Trainee: Thanks for being so honest tonight, Tyler. Take care, and say hi to your wife."
+      ]
+    }
+  }
 }

@@ -58,10 +58,14 @@ export const PRACTICE_TOPICS: Record<GroupId, Topic[]> = {
   ],
 };
 
+/** The numbers of the rows a bank keeps for what the group's members say. */
 function memberRows(bank: string): Set<number> {
   const first = bank.split(/^## /m).slice(0, 2).join("## ");
   return new Set([...first.matchAll(/^\| *(\d+) *\|/gm)].map((m) => Number(m[1])));
 }
+
+/** The numbers of a group's response-bank rows, each a claim with the reply the owner approved. */
+export const bankRows = (group: GroupId): number[] => [...memberRows(GROUPS[group].bank)];
 
 export function topicProblems(topics: Record<string, Topic[]>): string[] {
   const problems: string[] = [];

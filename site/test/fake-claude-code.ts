@@ -32,8 +32,8 @@ export function useFakeCoach() {
   const args = process.argv.slice(2);
   let stdin = "";
   for await (const chunk of process.stdin) stdin += chunk;
-  // The point check asks Claude Code with no tool server: answer it.
-  if (!args.includes("--mcp-config")) { appendFileSync(${JSON.stringify(checksAsked)}, stdin + "\\n\\f\\n"); let a = "Yes"; try { a = readFileSync(${JSON.stringify(checkAnswer)}, "utf8") || a; } catch {} process.stdout.write(a + "\\n"); process.exit(0); }
+  // The answer check asks Claude Code with no tool server: answer it.
+  if (!args.includes("--mcp-config")) { appendFileSync(${JSON.stringify(checksAsked)}, stdin + "\\n\\f\\n"); let a = "none"; try { a = readFileSync(${JSON.stringify(checkAnswer)}, "utf8") || a; } catch {} process.stdout.write(a + "\\n"); process.exit(0); }
   const server = JSON.parse(readFileSync(args[args.indexOf("--mcp-config") + 1], "utf8")).mcpServers.coach;
   const tools = spawn(server.command, server.args, { env: { ...process.env, ...server.env }, stdio: ["pipe", "pipe", "inherit"] });
   let held = "", waiting = new Map(), next = 1;
@@ -109,9 +109,9 @@ export function useFakeCoach() {
 
 
   // Each item of plays is what the stand-in does on one run: its messages, each a list of words and tool calls.
-  // check: what the point check answers. Gives back what the site said, how often it asked the bridge, what each tool
-  // answered on the last run, the bridge's record, and each point check's question.
-  async function ending(plays: Block[][][], history: { role: "user" | "assistant"; content: string }[], check = "Yes", group: GroupId = "islam") {
+  // check: what the answer check answers. Gives back what the site said, how often it asked the bridge, what each tool
+  // answered on the last run, the bridge's record, and each answer check's question.
+  async function ending(plays: Block[][][], history: { role: "user" | "assistant"; content: string }[], check = "none", group: GroupId = "islam") {
     writeFileSync(checkAnswer, check);
     writeFileSync(checksAsked, "");
     writeFileSync(script, JSON.stringify(plays));

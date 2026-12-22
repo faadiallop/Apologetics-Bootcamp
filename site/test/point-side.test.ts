@@ -7,8 +7,8 @@ import { coachRequest } from "../src/anthropic";
 describe("the point the check asks for", () => {
   it("is a claim the member made for his side, not an answer to it", () => {
     const tool = coachRequest("islam", "practice").tools.find((t) => t.name === "check_point")!;
-    const point = (tool.input_schema as { properties: { point: { description: string } } }).properties.point;
-    expect(point.description).toContain("a claim he made for his side");
-    expect(point.description).toContain("not an answer to it");
+    const claim = (tool.input_schema as { properties: { claim: { description: string } } }).properties.claim;
+    expect(claim.description).toContain("a claim he made for his side");
+    expect(claim.description).toContain("not an answer to it");
   });
 });

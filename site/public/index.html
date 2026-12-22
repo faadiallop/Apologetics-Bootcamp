@@ -2009,6 +2009,8 @@ function renderCoaching() {
   $("coaching-voice").innerHTML = speaking ? `${icon("x", "s16")}Stop` : `${icon("reset", "s16")}Replay`;
   $("coaching-worked").textContent = c.worked;
   $("coaching-try").textContent = c.try_saying;
+  // The coaching gives no better words when she met his claim, and no line that worked when she only said goodbye.
+  for (const id of ["coaching-worked", "coaching-try"]) $(id).closest("li").hidden = !$(id).textContent;
   const next = c.next;
   $("coaching-next").innerHTML = next ? `${esc(next.topic_name)}<small>Member: ${esc(next.member)}</small>` : "Pick a topic from home.";
   const left = live.left ? Math.min(live.left.today, live.left.month) : null;

@@ -58,6 +58,7 @@ async function site() {
   return { db, env, rows };
 }
 
+const TRY = "Which Gospel did the Christians of Muhammad's day have?";
 type Tool = { name: string; input: Record<string, unknown> };
 type Coach = { text?: string; tools?: Tool[]; usd?: number; first?: Tool[] };
 type Asked = { messages: { role: string; content: string }[]; tools: { name: string; input_schema: Record<string, unknown> }[]; system: string[] };
@@ -80,7 +81,8 @@ function stubCoach() {
     };
     // As the local bridge sends an end it took (local/coach-bridge.mjs): the ending, for the website to say.
     const taken = coach.tools?.find((t) => t.name === "end_practice");
-    const ended = taken && { point: "", answer: null, reply: null, end: { reply_to_them: "", ...taken.input } };
+    const claim = { at: 0, quote: "The Injil was changed after Jesus was gone.", row: 1, next: "", answer: "The Qur'an sends them to it.", trySaying: TRY };
+    const ended = taken && { claim, outcome: "left", end: { reply_to_them: "", ...taken.input } };
     return new Response(JSON.stringify({ text }) + "\n" + JSON.stringify({ done: { ...answer, ...(ended ? { ended } : {}) } }) + "\n");
   });
 }
@@ -124,11 +126,11 @@ const sittings = (rows: (sql: string) => Row[]) => rows("SELECT COUNT(*) AS n FR
 
 const end = (next_topic = "crucifixion", next_member = "Academic"): Tool => ({
   name: "end_practice",
-  input: { worked: "Which Injil do you mean?", try_saying: "Which Gospel did the Christians of Muhammad's day have?", next_topic, next_member },
+  input: { worked: "Which Injil do you mean?", next_topic, next_member },
 });
 
-// A practice ends after the point check (src/ending-parts.mjs), so an ending turn calls the check first.
-const checked: Tool = { name: "check_point", input: { point: "Which Injil do you mean?" } };
+// A practice ends after a claim is handed over (src/ending-parts.mjs), so an ending turn calls check_point first.
+const checked: Tool = { name: "check_point", input: { claim: "The Injil was changed after Jesus was gone.", row: 1 } };
 
 const at = (iso: string) => vi.setSystemTime(new Date(iso));
 
@@ -272,7 +274,7 @@ describe("C21: the closing turn names the next practice, and the reply carries i
     expect(closing.status).toBe(200);
     expect(closing.practice_end).toEqual({
       worked: "Which Injil do you mean?",
-      try_saying: "Which Gospel did the Christians of Muhammad's day have?",
+      try_saying: TRY,
       next: { topic: "crucifixion", topic_name: "Was Jesus crucified?", member: "Academic" },
     });
   });

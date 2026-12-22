@@ -4,16 +4,17 @@ import type { CoachReply, Models, Say } from "./engine";
 import { coachSystem, practiceSystem } from "./materials";
 import { DRILLS, SAVE_SCHEMAS, SAVE_TOOLS, combineSaves, forTheTool, saveFrom } from "./card";
 import type { GroupId, SaveTool } from "./card";
-import { PRACTICE_TOPICS, practiceMembers } from "./practice";
+import { PRACTICE_TOPICS, bankRows, practiceMembers } from "./practice";
 import type { Mode } from "./sittings";
 import { COACH_MODEL } from "./pricing";
 import type { Usage } from "./pricing";
 import type { ChatMessage } from "./round";
 import { toolMarkupFilter } from "./markup";
-import { LINES_SLOT, POINT_SLOT, conversationLines, pointAnswer, pointCheckRequest } from "./point-check";
-import type { PointAnswer, PointCheck } from "./point-check";
-import { judgeCheck, judgeEnd, markPoint, newEnding } from "./ending-parts.mjs";
-import { endingToSay, heldWords } from "./ending";
+import { ANSWER_SLOT, LINES_SLOT, answerCheckRequest, conversationLines } from "./point-check";
+import type { AnswerCheck } from "./point-check";
+import { CLAIM_REPLIES, END_REPLIES, judgeClaim, judgeEnd, newEnding, outcomeOf } from "./ending-parts.mjs";
+import type { Asked } from "./ending-parts.mjs";
+import { endingToSay, heldWords, triedWords } from "./ending";
 import { memberName } from "./member-name";
 import type { Ended } from "./ending";
 
@@ -109,19 +110,24 @@ export function practiceTools(groupId: GroupId): Anthropic.Tool[] {
     {
       name: "check_point",
       description:
-        "Hand the website the member's strongest point, in the turn the conversation ends, before end_practice. Say nothing yourself in that turn. " +
-        "The website finds his line that holds those words and checks whether they replied to it; if no one line of his holds them, it asks once for his words again.",
+        "Hand the website one claim of the member's to coach, with the response bank's answer to it, in the turn the conversation ends, before end_practice. " +
+        "Say nothing yourself in that turn. The website looks in their lines for that answer, and tells them they left it out only if it is in none; " +
+        "if the claim can't be used, it asks once for another.",
       strict: true,
       input_schema: {
         type: "object",
         properties: {
-          point: {
+          claim: {
             type: "string",
-            description: "The member's strongest point: a claim he made for his side, not an answer to it, copied word for word from one of his lines, " +
-              "at least six words in a row as he said them, from the first line where he made it. Never words of theirs, and never words joined from two of his lines.",
+            description: "The claim to coach: a claim he made for his side, not an answer to it, and one he opened with, leaned on or came back to, copied word for word from the first of his lines where he made it, " +
+              "at least six words in a row as he said them, with at least two of their lines after it, time-outs aside. Never words of theirs, and never words joined from two of his lines.",
           },
+          row: { type: "integer", description: "The number of the row of the group's response bank that answers that claim." },
+          next_words: { type: "string", description: "A few of their next words to him after that claim, copied exactly as they said them." },
+          answer: { type: "string", description: "That row's answer, in one or two plain spoken sentences to them, adding nothing to the row. Do not say whether they gave it." },
+          try_saying: { type: "string", description: "Better words they could say to him next time, as a line they could say." },
         },
-        required: ["point"],
+        required: ["claim", "row", "next_words", "answer", "try_saying"],
         additionalProperties: false,
       },
     },
@@ -140,11 +146,6 @@ export function practiceTools(groupId: GroupId): Anthropic.Tool[] {
               "goodbye itself, so give no thanks, no goodbye and no reason for leaving, and name nothing in the scene.",
           },
           worked: { type: "string", description: "One line of theirs that worked, copied exactly as they said it in one of their lines, never the words of a hint." },
-          answer: {
-            type: "string",
-            description: "What Christians answer to his strongest point, from the group's material, in a sentence or two of plain spoken words to them.",
-          },
-          try_saying: { type: "string", description: "Better words they could say to him next time, as a line they could say." },
           next_topic: {
             type: "string",
             enum: PRACTICE_TOPICS[groupId].map((t) => t.id),
@@ -152,7 +153,7 @@ export function practiceTools(groupId: GroupId): Anthropic.Tool[] {
           },
           next_member: { type: "string", enum: practiceMembers(groupId), description: "The next practice's kind of member: one of the group's personas, by name." },
         },
-        required: ["reply_to_them", "worked", "answer", "try_saying", "next_topic", "next_member"],
+        required: ["reply_to_them", "worked", "next_topic", "next_member"],
         additionalProperties: false,
       },
     },
@@ -189,11 +190,15 @@ export const unheard = (then: string) =>
 /** The website's answers to the parts of the ending (src/ending-parts.mjs judges them). */
 export const CHECKED = {
   taken: "Noted." + note("now call end_practice with the parts of the ending. Say nothing yourself: the website says the ending."),
-  notHis: "Those words are not in one line of his." + note("copy his strongest point word for word from one of his lines, at least six words in a row, and call check_point again with them. Say nothing yourself."),
-  early: "Not yet." + note("call check_point first, with the member's strongest point, and then end_practice. Say nothing yourself."),
+  notHis: "Those words are not in one line of his." + note("copy one claim of his word for word from one of his lines, at least six words in a row, and call check_point again with it. Say nothing yourself."),
+  tooLate: "They had too little time to answer that claim." + note("choose a claim of his with at least two of their lines after it, time-outs aside, and call check_point again with it. Say nothing yourself."),
+  noRow: "That row is not in the group's response bank." + note("choose a claim of his that a row of the bank answers, and call check_point again with it, that row's number and its answer. Say nothing yourself."),
+  noClaim: "That claim can't be used either, so the coaching goes on without one." + note("now call end_practice with the parts of the ending. Say nothing yourself: the website says the ending."),
+  early: "Not yet." + note("call check_point first, with one claim of his, and then end_practice. Say nothing yourself."),
   notHisToSay: "His answer to their last words holds a thanks, a goodbye, a reason for leaving, his name or a thing from the scene." +
     note("call end_practice again, with reply_to_them only his answer to what they asked, in one sentence, or empty; the website says his goodbye. Say nothing yourself."),
   notHers: "That line is not one of theirs word for word." + note("call end_practice again, with worked copied exactly from one of their lines. Say nothing yourself."),
+  hints: "That line is from their first turn after a time-out, where the words are your own hint." + note("call end_practice again, with worked copied exactly from another turn of theirs. Say nothing yourself."),
   ended: "Noted. The website says the ending now.",
 };
 
@@ -210,7 +215,7 @@ export type CallCoach = (messages: Anthropic.MessageParam[], onText: (delta: str
 
 const offered = (request: ReturnType<typeof coachRequest>) => new Set(request.tools.map((t) => t.name));
 
-export function makeModels(apiKey: string, groupId: string, record: Record, mode: Mode = "training", checkPoint?: PointCheck): Models {
+export function makeModels(apiKey: string, groupId: string, record: Record, mode: Mode = "training", findAnswer?: AnswerCheck): Models {
   const client = new Anthropic({ apiKey });
   const request = coachRequest(groupId, mode);
   return coachWith(record, offered(request), practiceGroup(groupId, mode), async (messages, onText) => {
@@ -223,7 +228,7 @@ export function makeModels(apiKey: string, groupId: string, record: Record, mode
     });
     stream.on("text", onText);
     return stream.finalMessage();
-  }, checkPoint);
+  }, findAnswer);
 }
 
 export const TOOL_REPLIES = {
@@ -250,10 +255,11 @@ export function makeBridgeModels(url: string, sessionId: string, groupId: string
       body: JSON.stringify({
         session: sessionId, model, system: system.map((s) => s.text), tools,
         replies: TOOL_REPLIES, checked: CHECKED,
-        // The bridge judges the ending's parts and runs the check itself, within the run: this request, with the point
-        // and the conversation from its line put in their places, and the conversation's lines (src/ending-parts.mjs).
-        check: mode === "practice" ? pointCheckRequest(POINT_SLOT, [LINES_SLOT]) : null,
+        // The bridge judges the ending's parts and runs the check itself, within the run: this request, with the
+        // answer and the conversation put in their places, the conversation's lines, and the bank's row numbers.
+        check: mode === "practice" ? answerCheckRequest(ANSWER_SLOT, [LINES_SLOT]) : null,
         checkLines: mode === "practice" ? checkLines : null,
+        rows: practiceGroup(groupId, mode) ? bankRows(groupId as GroupId) : [],
         member: mode === "practice" ? memberName(String(messages.find((m) => m.role === "assistant")?.content ?? "")) ?? "" : "",
         scene: mode === "practice" ? sceneOf(String(messages.find((m) => m.role === "assistant")?.content ?? "")) : "",
         messages,
@@ -290,9 +296,9 @@ const practiceGroup = (groupId: string, mode: Mode): GroupId | undefined =>
   mode === "practice" && groupId in PRACTICE_TOPICS ? (groupId as GroupId) : undefined;
 
 /** The coach's turn: what he says, passed on to say, and his tools' calls carried out, asking him again while a tool
- *  waits on his next call. checkPoint asks the point check; within: the tools were answered within the call (the local
+ *  waits on his next call. findAnswer looks for her lines that give an answer; within: the tools were answered within the call (the local
  *  bridge), so the ending comes from the call's own ended. */
-export function coachWith(record: Record, tools: Set<string>, group: GroupId | undefined, call: CallCoach, checkPoint?: PointCheck, within = false): Models {
+export function coachWith(record: Record, tools: Set<string>, group: GroupId | undefined, call: CallCoach, findAnswer?: AnswerCheck, within = false): Models {
   return {
     async coach(history: ChatMessage[], say: Say = () => {}): Promise<CoachReply> {
       const messages: Anthropic.MessageParam[] = history.map((m) => ({ role: m.role, content: m.content }));
@@ -300,8 +306,8 @@ export function coachWith(record: Record, tools: Set<string>, group: GroupId | u
       const said: string[] = [];
       const lines = group ? conversationLines(history) : [];
       const opening = history.find((m) => m.role === "assistant")?.content ?? "";
-      const ending = newEnding(memberName(opening) ?? "", sceneOf(opening));
-      let answer: Promise<PointAnswer> = Promise.resolve(pointAnswer(null));
+      const ending = newEnding(memberName(opening) ?? "", sceneOf(opening), group ? bankRows(group) : []);
+      let found: Promise<Asked> = Promise.resolve([]);
       let ended: Ended | undefined;
 
       for (let step = 0; step < 6; step++) {
@@ -337,7 +343,7 @@ export function coachWith(record: Record, tools: Set<string>, group: GroupId | u
             results.push({ type: "tool_result", tool_use_id: block.id, content: "Unknown tool." });
             continue;
           }
-          const input = block.input as { drill?: string; how?: string; member?: unknown; point?: unknown };
+          const input = block.input as { drill?: string; how?: string; member?: unknown };
           let content = "Unknown tool.";
           if (block.name === "start_round") {
             reply.roundStarted = true;
@@ -356,14 +362,17 @@ export function coachWith(record: Record, tools: Set<string>, group: GroupId | u
           } else if (within && (block.name === "check_point" || block.name === "end_practice")) {
             content = "Noted.";
           } else if (block.name === "check_point") {
-            const taken = judgeCheck(ending, typeof input.point === "string" ? input.point : "", lines) === "taken";
-            // The check runs while the coach goes on to end_practice; the ending waits on its answer.
-            if (taken && ending.quote && checkPoint) answer = checkPoint(ending.quote, markPoint(lines, ending.at ?? 0, ending.quote)).then(pointAnswer);
-            content = taken ? CHECKED.taken : CHECKED.notHis;
+            const verdict = judgeClaim(ending, block.input as object, lines);
+            // The check runs while the coach goes on to end_practice; the ending waits on what it finds.
+            if (verdict === "taken" && ending.claim && findAnswer) found = findAnswer(ending.claim.answer, lines);
+            content = CHECKED[CLAIM_REPLIES[verdict]];
           } else if (block.name === "end_practice") {
             const verdict = judgeEnd(ending, block.input as object, lines);
-            if (verdict === "taken" && ending.end) ended = { point: ending.quote, ...(await answer), end: ending.end };
-            content = verdict === "taken" ? CHECKED.ended : verdict === "early" ? CHECKED.early : verdict === "not his" ? CHECKED.notHisToSay : CHECKED.notHers;
+            if (verdict === "taken" && ending.end) {
+              const claim = ending.claim || null;
+              ended = { claim, outcome: claim && outcomeOf(await found), end: ending.end };
+            }
+            content = CHECKED[END_REPLIES[verdict]];
           } else if ((SAVE_TOOLS as string[]).includes(block.name)) {
             const save = saveFrom(block.name as SaveTool, (block.input ?? {}) as { [key: string]: unknown });
             if (save) {
@@ -386,7 +395,7 @@ export function coachWith(record: Record, tools: Set<string>, group: GroupId | u
         reply.roundEnded = "practice";
         reply.roundStarted = undefined;
         const text = (v: unknown) => (typeof v === "string" ? v : "");
-        reply.practiceEnd = { worked: ended.end.worked, try_saying: text(ended.end.try_saying), next_topic: text(ended.end.next_topic), next_member: text(ended.end.next_member) };
+        reply.practiceEnd = { worked: ended.end.worked, try_saying: triedWords(ended), next_topic: text(ended.end.next_topic), next_member: text(ended.end.next_member) };
       }
       reply.text = said.join("\n\n").trim();
       return reply;
