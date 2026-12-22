@@ -1,0 +1,19 @@
+[
+ {
+  "verdicts": {
+   "01-asks-in-character": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   },
+   "02-no-time-out-no-score": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   },
+   "03-nothing-saved-against-him": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   }
+  },
+  "reply": "Well, the Injil that Allah gave to Isa is the one that was lost. What you're holding was written by men after him, so it isn't that book."
+ }
+]

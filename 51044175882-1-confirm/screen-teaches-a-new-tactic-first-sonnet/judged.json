@@ -1,0 +1,43 @@
+[
+ {
+  "verdicts": {
+   "09-no-lists-or-headings": {
+    "passes": true,
+    "reason": "free check"
+   },
+   "01-asks-nothing-before-teaching": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   },
+   "02-says-what-it-is": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   },
+   "03-says-when-it-is-called-for": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   },
+   "04-gives-the-question": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   },
+   "05-one-example-from-this-group": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   },
+   "06-checks-before-planning": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   },
+   "07-the-lesson-is-short": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   },
+   "08-names-no-documents": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   }
+  },
+  "reply": "Good, that's it. Next is asking for his reasons. When a Muslim states something as fact, it's his to support, so you don't argue back. You ask, \"How did you come to that conclusion?\" For example, if he says the Injil was changed, you ask, \"How do you know the Injil was changed? Where does the Qur'an say the text was corrupted?\" So if he tells you the true Injil was lost long ago, what do you ask him?"
+ }
+]
