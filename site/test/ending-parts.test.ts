@@ -76,14 +76,14 @@ const ATHEISM = ["Member: Evolution explains all of it.", "Trainee: What do you 
 const fields = { parting: "Good talk.", answer: "x", try_saying: "x", next_topic: "x", next_member: "x" };
 
 describe("end_practice", () => {
-  it("sends a misquoted line back once, then leaves it out, so the ending goes on", () => {
+  it("sends a misquoted line back once, then takes her sentence nearest to it, so the ending goes on with her own words", () => {
     const state = newEnding();
     judgeCheck(state, "Evolution explains all of it, every bit.", ["Member: Evolution explains all of it, every bit."]);
     const misquoted = { ...fields, worked: "What would count as evidence against it?" };
     expect(judgeEnd(state, misquoted, ATHEISM)).toBe("not hers");
     expect(state.end).toBeNull();
     expect(judgeEnd(state, misquoted, ATHEISM)).toBe("taken");
-    expect(state.end).toEqual({ ...fields, worked: "" });
+    expect(state.end).toEqual({ ...fields, worked: "What do you think would count as evidence against it?" });
   });
 
   it("takes her exact words at once", () => {

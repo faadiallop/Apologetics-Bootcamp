@@ -7,7 +7,7 @@
 // her answer (release run 51136006893, Latter-day Saints), left out a part, or spoke of its own working. So the coach
 // now copies his point from one of his lines and her line that worked from one of hers, code checks each, and a part
 // that fails goes back to the coach once. A second failure never stops the ending: the point takes the line of his
-// nearest to it, and the line that worked is left out.
+// nearest to it, and the line that worked takes the sentence of hers nearest to it, so that what is said is hers.
 
 /** Where the site puts the point, and the conversation from the point's line on, into a check request built before
  *  either is known (src/point-check.ts; the local bridge fills them in). */
@@ -123,6 +123,19 @@ export function isHers(quoted, lines) {
   return parts.length > 0 && said.some((s) => parts.every((p) => s.includes(p)));
 }
 
+/** The sentence of hers, word for word from one of her lines, sharing most words with a line quoted as hers; the first
+ *  such. "" when she has no line. */
+export function nearestHers(quoted, lines) {
+  const qw = new Set(words(quoted));
+  let best = { n: -1, s: "" };
+  for (const line of linesOf(lines, "Trainee"))
+    for (const s of String(line.text).split(/(?<=[.?!])\s+/).map((x) => x.trim()).filter(Boolean)) {
+      const n = words(s).filter((x) => qw.has(x)).length;
+      if (n > best.n) best = { n, s };
+    }
+  return best.s;
+}
+
 /** The state of one turn's ending: the point's place once a check is taken, and which parts went back already. */
 export const newEnding = () => ({ at: null, quote: "", pointBack: false, endBack: false, workedBack: false, end: null });
 
@@ -139,7 +152,8 @@ export function judgeCheck(state, point, lines) {
 }
 
 /** end_practice: "early" once when no check has been taken before it, "not hers" once when the line that worked is
- *  not hers word for word, else "taken", with the end in state, its line left out when it is still not hers. */
+ *  not hers word for word, else "taken", with the end in state, and when its line is still not hers, the sentence of
+ *  hers nearest to it in its place. */
 export function judgeEnd(state, input, lines) {
   if (state.at === null && !state.endBack) {
     state.endBack = true;
@@ -151,6 +165,6 @@ export function judgeEnd(state, input, lines) {
     state.workedBack = true;
     return "not hers";
   }
-  state.end = { ...input, worked: hers ? worked : "" };
+  state.end = { ...input, worked: hers ? worked : nearestHers(worked, lines) };
   return "taken";
 }

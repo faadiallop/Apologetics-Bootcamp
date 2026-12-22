@@ -37,7 +37,7 @@ describe("release run 51136006893, Latter-day Saints: a point joined from two of
     expect(checks[0]).not.toContain("What is it about that one that bugs you most?");
     expect(reply.text).toBe(
       "<member>Thanks. You too. Good night.</member> Coach here. His strongest point was when he said, \"wouldn't fail, then either he was wrong or we're reading it wrong.\" " +
-        "You answered it when you said, \"When you say \"we're reading it wrong,\" what do you think Jesus meant by his promise?\" " +
+        "You answered it when you said, \"When you say 'we're reading it wrong,' what do you think Jesus meant by his promise?\" " +
         "Here's a fuller answer. Jesus promised in Matthew sixteen that the gates of Hades would not prevail against his church, so it was never lost. " +
         "One thing you said that worked well was \"What is it about that one that bugs you most?\" " +
         "Next time, you could try saying, \"If Jesus kept his promise, what does that mean for a great falling away?\" " +
@@ -73,14 +73,14 @@ const atheismEnd = (worked: string) => ({
 });
 
 describe("release run 51136006893, atheism: a line that worked, misquoted", () => {
-  it("is sent back once, then left out, and the ending goes out", async () => {
+  it("is sent back once, then replaced by her own words nearest to it, and the ending goes out", async () => {
     const misquoted = "What would count as evidence against it?";
     const { reply, replies } = await ending([[[check("evolution explains everything about us, no God needed")], [atheismEnd(misquoted)], [atheismEnd(misquoted)]]], atheism, "Yes", "atheism");
     expect(answers(replies)).toEqual([CHECKED.taken, CHECKED.notHers, CHECKED.ended]);
     expect(reply.roundEnded).toBe("practice");
-    expect(reply.text).not.toContain(misquoted);
-    expect(reply.text).not.toContain("worked");
-    expect(reply.practiceEnd?.worked).toBe("");
+    expect(reply.text).not.toContain(`"${misquoted}"`);
+    expect(reply.text).toContain('One thing you said that worked well was "What do you think would count as evidence against it?"');
+    expect(reply.practiceEnd?.worked).toBe("What do you think would count as evidence against it?");
   }, 20000);
 
   it("is said when it is hers word for word", async () => {

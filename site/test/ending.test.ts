@@ -23,7 +23,7 @@ describe("the coaching the website says", () => {
     expect(said).toContain('For your next practice, try "The Great Apostasy" with a Struggling member.');
     expect(said).toBe(
       "Coach here. His strongest point was when he said, \"Joseph Smith's whole story kind of depends on it being gone.\" " +
-        "You answered it when you said, \"When you say \"we're reading it wrong,\" what do you think Jesus meant by his promise?\" " +
+        "You answered it when you said, \"When you say 'we're reading it wrong,' what do you think Jesus meant by his promise?\" " +
         "Here's a fuller answer. Jesus promised in Matthew sixteen that the gates of Hades would not prevail against his church, so it was never lost. " +
         "One thing you said that worked well was \"What is it about that one that bugs you most?\" " +
         "Next time, you could try saying, \"If Jesus kept his promise, what does that mean for the story of a great falling away?\" " +

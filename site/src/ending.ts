@@ -24,7 +24,7 @@ const text = (v: unknown) => (typeof v === "string" ? v.replace(/<\/?member>/g, 
 
 /** Words said as a quote, with the mark that ends the sentence inside it. */
 function quoted(words: string): string {
-  const w = words.replace(/^["'“”‘’\s]+|["'“”‘’\s]+$/g, "").replace(/[,;:]+$/, "");
+  const w = words.replace(/^["'“”‘’\s]+|["'“”‘’\s]+$/g, "").replace(/[,;:]+$/, "").replace(/["“”]/g, "'");
   return /[.?!]$/.test(w) ? `"${w}"` : `"${w}."`;
 }
 
@@ -36,13 +36,17 @@ const spokenKind = (member: string) => member.replace(/\s*\([^)]*\)/g, "").trim(
 /** The coaching, in the coach's voice, as plain spoken sentences in one line. */
 export function coaching(parts: EndingParts): string {
   const out = ["Coach here."];
+  // When the line that worked is her answer to his point, it is said once.
+  const flat = (s: string | null) => (s ?? "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+  const same = parts.answered === true && !!parts.reply && !!parts.worked &&
+    (flat(parts.reply).includes(flat(parts.worked)) || flat(parts.worked).includes(flat(parts.reply)));
   if (parts.point) {
     out.push(`His strongest point was when he said, ${quoted(parts.point)}`);
-    if (parts.answered === true) out.push(parts.reply ? `You answered it when you said, ${quoted(parts.reply)}` : "You answered it.");
+    if (parts.answered === true) out.push(parts.reply ? `You answered it${same ? " well" : ""} when you said, ${quoted(parts.reply)}` : "You answered it.");
     if (parts.answered === false) out.push("You left that one unanswered.");
   }
   if (parts.answer) out.push(parts.answered === true ? "Here's a fuller answer." : "Here's what Christians say to it.", sentence(parts.answer));
-  if (parts.worked) out.push(`One thing you said that worked well was ${quoted(parts.worked)}`);
+  if (parts.worked && !same) out.push(`One thing you said that worked well was ${quoted(parts.worked)}`);
   if (parts.trySaying) out.push(`Next time, you could try saying, ${quoted(parts.trySaying)}`);
   if (parts.next) {
     const kind = spokenKind(parts.next.member);

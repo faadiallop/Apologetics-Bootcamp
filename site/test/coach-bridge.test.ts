@@ -313,7 +313,7 @@ describe("the local coach bridge (local/coach-bridge.mjs)", () => {
     expect(lines.find((l) => l.done)!.done.ended).toMatchObject({ answer: null, reply: null });
   }, 20000);
 
-  it("sends a line that worked back once when it is not hers word for word, then takes the end without it", async () => {
+  it("sends a line that worked back once when it is not hers word for word, then takes her sentence nearest to it", async () => {
     const misquoted = { ...END, worked: "Which Gospel do you mean?" };
     const { lines, call } = await turn("site-session-worked", [{ role: "user", content: "Goodbye." }], [
       init("claude-session-worked"),
@@ -323,7 +323,7 @@ describe("the local coach bridge (local/coach-bridge.mjs)", () => {
       result("claude-session-worked"),
     ], practice);
     expect(call.answered).toEqual(["Taken.", "Not hers.", "Ended."]);
-    expect(lines.find((l) => l.done)!.done.ended.end.worked).toBe("");
+    expect(lines.find((l) => l.done)!.done.ended.end.worked).toBe("Which Injil do you mean?");
   }, 20000);
 
   it("runs the coach at the effort the site asks for, low unless one of low, medium or high is given", async () => {

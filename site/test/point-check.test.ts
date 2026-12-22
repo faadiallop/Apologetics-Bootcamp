@@ -154,7 +154,9 @@ describe("the website takes the ending's parts and says the ending itself", () =
   // check gave it and code confirmed it.
   it("quotes her confirmed reply with a yes, and says a plain yes without one", async () => {
     let { said } = await site([[check("The Injil was corrupted by Paul.")], [end()]], { answer: true, reply: "Which Injil do you mean?" });
-    expect(said).toContain('"The Injil was corrupted by Paul." You answered it when you said, "Which Injil do you mean?" Here\'s a fuller answer.');
+    // Here the line that worked is her reply itself, so it is said once.
+    expect(said).toContain('"The Injil was corrupted by Paul." You answered it well when you said, "Which Injil do you mean?" Here\'s a fuller answer.');
+    expect(said).not.toContain("worked well");
     ({ said } = await site([[check("The Injil was corrupted by Paul.")], [end()]], { answer: true, reply: null }));
     expect(said).toContain('"The Injil was corrupted by Paul." You answered it. Here\'s a fuller answer.');
     ({ said } = await site([[check("The Injil was corrupted by Paul.")], [end()]], null));
@@ -177,11 +179,11 @@ describe("the website takes the ending's parts and says the ending itself", () =
     expect(reply.roundEnded).toBe("practice");
   });
 
-  it("sends a line that worked back once when it is not hers word for word, then leaves it out", async () => {
+  it("sends a line that worked back once when it is not hers word for word, then takes her sentence nearest to it", async () => {
     const { sent, said, reply } = await site([[check("The Injil was corrupted by Paul.")], [end("e1", "Which Gospel?")], [end("e2", "Which Gospel?")]], false);
     expect(resultsOf(sent[2])).toContain(JSON.stringify(CHECKED.notHers).slice(1, -1));
     expect(said).not.toContain("Which Gospel?");
-    expect(reply.practiceEnd?.worked).toBe("");
+    expect(reply.practiceEnd?.worked).toBe("Which Injil do you mean?");
   });
 
   // Release rounds before this: "Ronen has already said goodbye, so I'll go straight to the coaching."

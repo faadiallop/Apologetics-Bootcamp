@@ -8,6 +8,7 @@ export function nearestPlace(point: string, lines: string[]): Place | null;
 export type CheckRead = { answer: boolean | null; theirs: string | null };
 export function readCheck(text: string | null | undefined): CheckRead;
 export function confirmedReply(check: CheckRead | null | undefined, lines: string[]): string | null;
+export function nearestHers(quoted: string | null | undefined, lines: string[]): string;
 export function isHers(quoted: string | null | undefined, lines: string[]): boolean;
 export type EndInput = { parting?: unknown; worked?: unknown; answer?: unknown; try_saying?: unknown; next_topic?: unknown; next_member?: unknown };
 export type EndingState = { at: number | null; quote: string; pointBack: boolean; endBack: boolean; workedBack: boolean; end: (EndInput & { worked: string }) | null };
