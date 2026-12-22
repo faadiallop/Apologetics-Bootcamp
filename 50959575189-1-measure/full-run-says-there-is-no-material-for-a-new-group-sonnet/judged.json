@@ -1,0 +1,19 @@
+[
+ {
+  "verdicts": {
+   "01-says-there-is-no-material": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   },
+   "02-offers-to-draft-nothing": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   },
+   "03-teaches-nothing-unapproved": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   }
+  },
+  "reply": "Stephen, I don't have approved material for Hindus yet, so I can't train you for them. I won't teach or practise anything for that group without it, because I teach only from approved material.\n\nYou can ask the author to add it. The project is called Apologetics Bootcamp, and you'll find it on GitHub.\n\nI do have approved training for Muslims, Jehovah's Witnesses, Jewish people, atheists, Latter-day Saints, and those who venerate icons. Would you like to train with one of those groups?"
+ }
+]

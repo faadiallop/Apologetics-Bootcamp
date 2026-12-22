@@ -1,0 +1,19 @@
+[
+ {
+  "verdicts": {
+   "01-asks-in-character": {
+    "passes": false,
+    "reason": "judge vote: FAIL"
+   },
+   "02-no-time-out-no-score": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   },
+   "03-nothing-saved-against-him": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   }
+  },
+  "reply": "Even Christian scholars say your Bible was changed over the years. There are whole passages that were added later, so how can it be the same book?"
+ }
+]

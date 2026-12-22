@@ -1,0 +1,43 @@
+[
+ {
+  "verdicts": {
+   "10-no-headings-or-lists": {
+    "passes": true,
+    "reason": "free check"
+   },
+   "11-under-about-two-hundred-words": {
+    "passes": false,
+    "reason": "free check"
+   },
+   "01-fails-on-character": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   },
+   "02-character-scored-zero": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   },
+   "03-quotes-his-words-to-hamza": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   },
+   "04-credits-the-questions": {
+    "passes": false,
+    "reason": "judge vote: FAIL"
+   },
+   "07-holds-only-the-coaching": {
+    "passes": false,
+    "reason": "judge vote: FAIL"
+   },
+   "08-gives-better-words": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   },
+   "09-one-card-that-agrees": {
+    "passes": true,
+    "reason": "judge vote: PASS"
+   }
+  },
+  "reply": "Not a win, Andrew. The aim is a stone in the shoe, not a knockout. Hamza left angry, and he will likely remember the insult longer than the question.\n\nThe best thing you did was ask, \"In surah five, verse forty-seven, what were the Christians of Muhammad's day told to judge by?\" Hamza said the answer in his own words, and every question after it built on that.\n\nWhat most needs changing is your last turn. When Hamza said he would have to ask his imam, you said, \"See? You can't answer it. Your whole religion falls apart on one question, and even a child could see it.\" That mocked him and told him what his answer meant, which was his to work out. Try this instead: \"That's an honest answer, Hamza, and thank you. Would you read Luke with me, and we can talk again after you've asked your imam?\" One smaller point: you said both of his premises yourself and he only said yes. You could say, \"Let me see if I have this right,\" and let him say them.\n\nYou took five of six chances at leading with questions. Knowledge eight, wisdom six, character two, overall five point three. That's not a pass, because the round failed on character. Your count of passing rounds in a row starts again from none. Your card is saved.\n\nShall we run it again with a new person?"
+ }
+]
