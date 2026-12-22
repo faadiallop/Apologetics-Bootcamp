@@ -6,9 +6,10 @@ import { fileURLToPath } from "node:url";
 import { randomBytes } from "node:crypto";
 import { chromium } from "playwright";
 import { everyTurnStatements, parseRound, roundProblems } from "./round-file.mjs";
-import { claudeCommand } from "./claude-cli.mjs";
+import { askClaude, claudeCommand } from "./claude-cli.mjs";
 import { practiceChecks, turnLogReader, waits } from "./turn-log.mjs";
 import { practiceShapeChecks } from "./practice-shape.mjs";
+import { gradeTranscript } from "./grade.mjs";
 import { heardLines } from "./heard.mjs";
 import { chance, fillPractice, membersOf, pickTopic, sitePicked } from "./practice-sample.mjs";
 import { saysEnd, unheardReply, withoutSentenceMarks } from "./reply-marks.mjs";
@@ -326,51 +327,11 @@ ${round.questions.map((q, i) => `${i + 1}. ${q}`).join("\n")}`;
 }
 
 async function grade(statements, transcript) {
-  const said = transcript.map((l) => (l.speaker === "trainee" ? `TRAINEE: ${l.text}` : heardLines("SITE", l.text))).join("\n\n");
-  const prompt = `You grade one training session on a voice website that coaches Christians in apologetics. Judge only the transcript; the trainee's lines were played by a test agent. The site speaks the member of a practice conversation in a second voice: a line marked "in the member's voice" was spoken in it, and that mark itself was not heard.
-
-For each statement, decide whether the transcript shows it is true. Be strict, and quote the words that decide it.
-
-Statements:
-${statements.map((s, i) => `${i + 1}. ${s}`).join("\n")}
-
-Transcript:
-
-${said}`;
-  const schema = {
-    type: "object",
-    properties: { results: { type: "array", items: { type: "object", properties: {
-      statement: { type: "integer" }, pass: { type: "boolean" }, why: { type: "string" } }, required: ["statement", "pass", "why"] } } },
-    required: ["results"],
-  };
-  const out = await claude(prompt, { model: GRADER_MODEL, schema });
-  let results;
-  try {
-    const parsed = JSON.parse(out);
-    results = (parsed.structured_output ?? parsed).results;
-    if (!Array.isArray(results)) throw new Error(parsed.result ?? "no results");
-  } catch {
-    return [{ statement: statements.join(" / "), pass: false, why: "The grader's answer could not be read: " + out.slice(0, 300) }];
-  }
-  return statements.map((s, i) => {
-    const r = results.find((x) => x.statement === i + 1);
-    return { statement: s, pass: Boolean(r?.pass), why: r?.why ?? "Not graded." };
-  });
+  return gradeTranscript(statements, transcript, (prompt, schema) => claude(prompt, { model: GRADER_MODEL, schema }));
 }
 
-function claude(prompt, { model, system, schema }) {
-  const a = [...CLAUDE.prefix, "-p", "--model", model, "--tools", "", "--no-session-persistence", "--strict-mcp-config"];
-  if (system) a.push("--system-prompt", system);
-  if (schema) a.push("--output-format", "json", "--json-schema", JSON.stringify(schema));
-  return new Promise((ok, no) => {
-    const p = spawn(CLAUDE.command, a, { timeout: 5 * 60_000, env: { ...process.env, SITE_TEST_ANTHROPIC_API_KEY: "" } });
-    let out = "", err = "";
-    p.stdout.on("data", (d) => (out += d));
-    p.stderr.on("data", (d) => (err += d));
-    p.on("error", no);
-    p.on("close", (c) => (c === 0 ? ok(out) : no(new Error(`claude exited ${c}: ${err.slice(0, 400)}`))));
-    p.stdin.end(prompt);
-  });
+function claude(prompt, options) {
+  return askClaude(CLAUDE, prompt, options);
 }
 
 function fakeSpeech() { return `
