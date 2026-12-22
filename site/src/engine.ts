@@ -1,5 +1,6 @@
 import { oneAskFilter, withOneAsk } from "./hint";
 import { memberName, ownNameFilter, withoutOwnName } from "./member-name";
+import { givenNames, ungivenNamesFilter, withoutUngivenNames } from "./given-names";
 import { CROSSINGS_COUNTED, CROSSINGS_NEEDED, TACTIC_NAMES, memberInHand } from "./card";
 import type { CardSave } from "./card";
 import type { Topic } from "./practice";
@@ -223,16 +224,21 @@ export async function takeTurn(session: Session, text: string, models: Models, s
   // own name is taken out of his lines (member-name.ts).
   const hint = timeOut.length ? oneAskFilter(say) : null;
   const name = session.mode === "practice" ? memberName(session.lines.find((l) => l.speaker === "coach")?.text ?? "") : null;
-  const own = ownNameFilter(hint ? (t) => hint.push(t) : say, name);
+  // So are names the trainee never gave, where the member uses them as words of address (given-names.ts).
+  const given = session.mode === "practice" ? givenNames(session.lines.filter((l) => l.speaker === "trainee").map((l) => l.text)) : null;
+  const ungiven = given ? ungivenNamesFilter(hint ? (t) => hint.push(t) : say, given) : null;
+  const own = ownNameFilter(ungiven ? (t) => ungiven.push(t) : hint ? (t) => hint.push(t) : say, name);
   const coach = await models.coach(messagesFor(session), (t) => own.push(t));
   own.flush();
+  ungiven?.flush();
   hint?.flush();
   if (coach.refused) {
     say("\n\n" + REFUSED);
     return { reply: REFUSED };
   }
 
-  const named = withoutOwnName(coach.text, name);
+  const owned = withoutOwnName(coach.text, name);
+  const named = given ? withoutUngivenNames(owned, given) : owned;
   const said = (hint ? withOneAsk(named) : named).trim();
   if (said) session.lines.push({ speaker: "coach", text: said });
   else say(REFUSED);
