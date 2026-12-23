@@ -100,6 +100,12 @@ async function practised(opts: { as?: string; member?: string; says?: string[]; 
 }
 const kept = () => { try { return db.prepare("SELECT * FROM own_answers ORDER BY id").all() as Record<string, unknown>[]; } catch { return []; } };
 
+describe("C23: the Worker makes the own_answers table, so schema.sql holds none and the release needs no database step", () => {
+  it("leaves the table out of schema.sql", () => {
+    expect(readFileSync("schema.sql", "utf8")).not.toMatch(/own_answers/);
+  });
+});
+
 describe("C22: an answer of the coach's own is given as an answer to have ready", () => {
   const tools = new Set(coachRequest("islam", "practice").tools.map((t) => t.name));
   const history = [
