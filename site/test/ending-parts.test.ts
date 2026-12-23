@@ -288,3 +288,45 @@ describe("what the row's member says", () => {
     expect(judgeClaim(state, { claim: JONAH, row: 36, next_words: "The soldier pierced Jesus' side", answer: "An answer.", try_saying: "Try this?" }, KARIM)).toBe("taken");
   });
 });
+
+// Blueprint #511, T1 (C1): the coaching never tells her that he said what stands only in the bank row's words. Row 58
+// of the Islam bank has its member say Allah "will in sha' Allah forgive the wrong we have done."
+describe("C1: words the member did not say", () => {
+  const cell = new Map(bankClaims("islam")).get(58)!;
+  const talk = (said: string) => [
+    `Member: Everyone answers for their own deeds, and ${said}, so nobody needs a sacrifice.`,
+    "Trainee: What do you mean by forgiven?",
+    "Member: I mean God simply forgives the one who repents.",
+    "Trainee: How can you know that you are forgiven?",
+  ];
+  const claim = "Everyone answers for their own deeds";
+  const input = (extra: Record<string, string>) => ({ claim, row: 58, row_says: cell, next_words: "How can you know that you are forgiven?", answer: "John wrote that you may know that you have eternal life.", try_saying: "Do you know that you will be forgiven?", ...extra });
+  const lines = (said: string) => talk(said).map((l, i) => (i === 0 ? l.replace(/Allah will forgive the wrong we have done/, said) : l));
+
+  it("sends back, once, an answer or a line to try that says he said it when he never did, and takes it when he did", () => {
+    const never = lines("Allah will forgive the wrong we have done");
+    for (const field of ["answer", "try_saying"]) {
+      const bad = input({ [field]: "You said Allah will forgive in sha' Allah, so how do you know?" });
+      const state = newEnding("", "", bankClaims("islam"));
+      expect(judgeClaim(state, bad, never), field).toBe("never said");
+      expect(state.claim).toBeNull();
+      expect(judgeClaim(state, input({}), never)).toBe("taken");
+    }
+    const did = lines("Allah will in sha' Allah forgive the wrong we have done");
+    expect(judgeClaim(newEnding("", "", bankClaims("islam")), input({ answer: "You said Allah will forgive in sha' Allah, so how do you know?" }), did)).toBe("taken");
+  });
+
+  it("takes an answer that gives the row's words without saying that he said them", () => {
+    const never = lines("Allah will forgive the wrong we have done");
+    expect(judgeClaim(newEnding("", "", bankClaims("islam")), input({ answer: "Tawfiq's answer says Allah will in sha' Allah forgive. Ask kindly if they know." }), never)).toBe("taken");
+  });
+
+  it("goes on with no claim when the words come a second time", () => {
+    const state = newEnding("", "", bankClaims("islam"));
+    const bad = input({ answer: "He said Allah will forgive in sha' Allah." });
+    const never = lines("Allah will forgive the wrong we have done");
+    expect(judgeClaim(state, bad, never)).toBe("never said");
+    expect(judgeClaim(state, bad, never)).toBe("none");
+    expect(state.claim).toBe(false);
+  });
+});

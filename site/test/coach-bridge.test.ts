@@ -341,4 +341,19 @@ describe("the local coach bridge (local/coach-bridge.mjs)", () => {
     expect(call.answered).toEqual(["Taken.", "Not hers.", "Ended."]);
     expect(lines.find((l) => l.done)!.done.ended.end.worked).toBe("Which Injil do you mean?");
   }, 20000);
+
+  // Blueprint #511, C3: the bridge refuses, then drops, words the member did not say.
+  it("C3: sends back words he did not say, once, then ends with no claim", async () => {
+    const said = { ...POINT, row_says: "The Injil we have today was corrupted by Paul, in sha' Allah that is plain", answer: "You said the Injil was corrupted by Paul in sha' Allah, so which Injil?" };
+    const row = { ...practice, checked: { ...CHECKED, notSaid: "Never said." }, rows: [[69, "The Injil we have today was corrupted by Paul, in sha' Allah that is plain"]] };
+    const { lines, call } = await turn("site-session-notsaid", [{ role: "user", content: "Goodbye." }], [
+      init("claude-session-notsaid"),
+      tool("c1", "check_point", said), { checkPoint: said },
+      tool("c2", "check_point", said), { checkPoint: said },
+      tool("e1", "end_practice", END), event("message_stop"), { endPractice: END },
+      result("claude-session-notsaid"),
+    ], row);
+    expect(call.answered).toEqual(["Never said.", "No claim.", "Ended."]);
+    expect(lines.find((l) => l.done)!.done.ended).toEqual({ claim: null, outcome: null, end: END });
+  }, 20000);
 });
