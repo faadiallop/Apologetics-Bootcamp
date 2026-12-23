@@ -219,6 +219,9 @@ class TheWorkflow(unittest.TestCase):
         self.assertIn("github.event_name == 'workflow_dispatch' && inputs.grader_check", jobs["grader"])
         self.assertNotIn("run_tests.py", jobs["grader"])
         self.assertIn('--cap "$CAP" --tests "$TESTS"', jobs["grader"])
+        # Run by hand on next, the check a release runs only once main's workflow has its job (release run 42, Dec 23).
+        self.assertIn("WHOLE: ${{ inputs.whole && '--whole' || '' }}", jobs["grader"])
+        self.assertIn('grader_check.py $WHOLE --cap', jobs["grader"])
         for name in ("full", "join", "share"):
             self.assertRegex(jobs[name], r"(?m)^    if: .*!inputs\.grader_check", name)
 

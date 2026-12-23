@@ -3,7 +3,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { parseRound, roundProblems } from "./round-file.mjs";
-import { fillPractice, groupsOf, membersOf, pickPractice, pickTopic, retryTopic, seeded, sitePicked } from "./practice-sample.mjs";
+import { fillPractice, groupsOf, membersOf, pickPractice, pickTopic, retryTopic, seeded, sitePicked, topicsOffered } from "./practice-sample.mjs";
 import { GROUP_IDS } from "../src/card";
 import { newPracticeSession } from "../src/engine";
 
@@ -141,5 +141,42 @@ describe("the rules the site bundles", () => {
     const pins = JSON.parse(readFileSync(join(here, "..", "..", "measure", "pins.json"), "utf8"));
     expect(rulesUrl(pins)).toContain(`/foundations/${pins.rules}/`);
     expect(() => rulesUrl({ rules: "main" })).toThrow();
+  });
+});
+
+// Release run 51334558064, Jewish people: the round read the topics as soon as it clicked the group, before the page
+// had them, so its list was empty and the final check could not find the topic the site picked.
+describe("the topics the page offers", () => {
+  // A page whose named topics come in after `late` milliseconds, as they do when /api/status answers; "Any topic" is
+  // there from the start.
+  const slowPage = (late) => {
+    const start = Date.now();
+    const inputs = () => [{ value: "any", label: "Any topic (surprise me)" },
+      ...(Date.now() - start >= late ? [{ value: "messiah", label: "Is Jesus the Messiah?" }, { value: "shema", label: "Does the Trinity break the Shema?" }] : [])];
+    const asInputs = (list) => list.map((i) => ({ value: i.value, closest: () => ({ textContent: ` ${i.label} ` }) }));
+    return {
+      locator: (selector) => ({
+        first: () => ({
+          waitFor: async ({ timeout }) => {
+            const end = Date.now() + timeout;
+            while (Date.now() < end) {
+              if (inputs().some((i) => !selector.includes(':not([value="any"])') || i.value !== "any")) return;
+              await new Promise((r) => setTimeout(r, 5));
+            }
+            throw new Error("timed out");
+          },
+        }),
+        evaluateAll: async (fn) => fn(asInputs(inputs())),
+      }),
+    };
+  };
+
+  it("waits for the named topics, so a slow page still gives them all", async () => {
+    expect(await topicsOffered(slowPage(60), 2000)).toEqual([
+      { id: "messiah", name: "Is Jesus the Messiah?" }, { id: "shema", name: "Does the Trinity break the Shema?" }]);
+  });
+
+  it("gives none when the page never offers them, rather than waiting for ever", async () => {
+    expect(await topicsOffered(slowPage(10_000), 50)).toEqual([]);
   });
 });

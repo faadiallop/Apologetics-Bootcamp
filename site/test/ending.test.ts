@@ -37,8 +37,7 @@ describe("the coaching the website says", () => {
   it("gives her the answer to have ready, and says neither that she left it out nor that she met it, when it is unsure", () => {
     const said = coaching({ ...parts, told: "unsure" }, first);
     expect(said).toContain("One claim he made was, \"Jonah went into the fish alive and came out alive, so Jesus must have been alive in the tomb too.\" Here's one answer to have ready. The sign Jesus named");
-    expect(said).toContain("Next time, you could try saying");
-    expect(said).not.toMatch(/left out|to work on|You met|answered|already had|Your next words/);
+    expect(said).not.toMatch(/left out|to work on|You met|answered|already had|Your next words|Next time|try something like/);
   });
 
   it("with no claim, says only the line that worked and the next practice, and only the practice when she had no such line", () => {
@@ -82,7 +81,8 @@ describe("the whole ending", () => {
 
   it("gives the page the better words only when the ending says them", () => {
     expect(triedWords(ended)).toBe("May we test it by what Jesus said?");
-    expect(triedWords({ ...ended, outcome: "unsure" })).toBe("May we test it by what Jesus said?");
+    expect(triedWords({ ...ended, outcome: "unsure" })).toBe("");
+    expect(triedWords({ ...ended, outcome: null })).toBe("");
     expect(triedWords({ ...ended, claim: null, outcome: null })).toBe("");
   });
 
@@ -137,5 +137,27 @@ describe("the coach's words held in a practice turn", () => {
   it("drops them when the call ends the practice, keeping the member's goodbye said before them", () => {
     expect(run(["Ronen has already said goodbye, so I'll go straight to the coaching."], false).out).toBe("");
     expect(run(["<member>Shalom.</member> Coach here. ", "Well done."], false).out).toBe("<member>Shalom.</member>");
+  });
+});
+
+// Release run 51334558064 (Dec 23, 2026), Jewish people, "Can a Jew believe in Jesus?": the answer check found her line
+// on Numbers 23:19 in both askings, so it was unsure, and the ending still told her to try nearly the question she had
+// asked; the round failed statement 7. Her line and the words to try are as the run's log and its grader give them.
+describe("the ending of release run 51334558064", () => {
+  const hers = "In Numbers twenty-three, nineteen, the verse says God is not a man that he should lie, so do you read that as saying God is unable to take human form, or as saying he never lies or changes his word?";
+  const tryWords = "It says he is not a man who lies or changes his mind, so does it forbid him to appear as one?";
+  const eyal: Ended = {
+    claim: { at: 0, quote: "Those were angels, messengers sent by God. The Torah says three men came", row: 46, next: hers,
+      answer: "Numbers twenty-three, nineteen says God is not a man that he should lie; it sets God against men's lies.", trySaying: tryWords },
+    outcome: "unsure",
+    end: { worked: "I take that seriously, especially what your grandparents went through.", next_topic: "shema", next_member: "Rabbi" },
+  };
+
+  it("gives her no words to try, since the check could not say she left the answer out", () => {
+    const said = endingToSay("jewish-people", eyal);
+    expect(said).not.toContain(tryWords);
+    expect(said).not.toMatch(/Next time|try something like/);
+    expect(said).toMatch(new RegExp(oneOf("ready")));
+    expect(triedWords(eyal)).toBe("");
   });
 });

@@ -151,8 +151,9 @@ describe("the website takes the ending's parts and says the ending itself", () =
     for (const again of [[], line]) {
       const { said, reply } = await site([[check(PAUL)], [end()]], line, again);
       expect(said).toMatch(words(oneOf("claim", `"${PAUL}"`), oneOf("ready"), "Paul preached"));
-      expect(said).not.toMatch(/left out|You met|You answered|already had/);
-      expect(reply.practiceEnd?.try_saying).toBe(TRY);
+      expect(said).not.toMatch(/left out|You met|You answered|already had|Next time|try something like/);
+      // Words to try would tell her to say what she may have said (release run 51334558064).
+      expect(reply.practiceEnd?.try_saying).toBe("");
     }
   });
 

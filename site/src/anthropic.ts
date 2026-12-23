@@ -122,7 +122,7 @@ export function practiceTools(groupId: GroupId): Anthropic.Tool[] {
             description: "The claim to coach: a claim he made for his side, not an answer to it, and one he opened with, leaned on or came back to, copied word for word from the first of his lines where he made it, " +
               "at least six words in a row as he said them, with at least two of their lines after it, time-outs aside. Never words of theirs, and never words joined from two of his lines.",
           },
-          row: { type: "integer", description: "The number of the row of the group's response bank that answers that claim." },
+          row: { type: "integer", description: "The number of the row of the group's response bank that answers that claim: a row whose member's words make that same claim, never a row on another point of his." },
           next_words: { type: "string", description: "A few of their next words to him after that claim, copied exactly as they said them." },
           answer: { type: "string", description: "That row's answer, in one or two plain spoken sentences to them, adding nothing to the row. Do not say whether they gave it." },
           try_saying: { type: "string", description: "Better words they could say to him next time, as a line they could say." },
