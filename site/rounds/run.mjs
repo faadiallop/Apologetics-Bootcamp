@@ -11,7 +11,7 @@ import { practiceChecks, turnLogReader, waits } from "./turn-log.mjs";
 import { practiceShapeChecks } from "./practice-shape.mjs";
 import { gradeTranscript } from "./grade.mjs";
 import { heardLines } from "./heard.mjs";
-import { chance, fillPractice, membersOf, pickTopic, sitePicked } from "./practice-sample.mjs";
+import { chance, fillPractice, membersOf, pickTopic, sitePicked, topicsOffered } from "./practice-sample.mjs";
 import { saysEnd, unheardReply, withoutSentenceMarks } from "./reply-marks.mjs";
 import { coachStepsReport } from "./coach-steps.mjs";
 import { roundCost } from "./round-cost.mjs";
@@ -170,9 +170,10 @@ async function run() {
 
   if (round.practiceTopic) {
     await page.locator(`#groups [data-group="${round.group}"]`).click();
-    offered = await page.locator('#choose:not(.gone) input[name="topic"]').evaluateAll((inputs) => inputs
-      .map((i) => ({ id: i.value, name: i.closest("label")?.textContent?.trim() ?? i.value }))
-      .filter((t) => t.id !== "any"));
+    offered = await topicsOffered(page);
+    report.offered = offered.map((t) => t.id);
+    check("The page offers the group's topics", offered.length > 0, offered.length ? `${offered.length} topics` : "none came in 15 seconds");
+    if (!offered.length) return;
     const members = membersOf(readFileSync(join(SITE, "public", "index.html"), "utf8"))[round.group] ?? round.group;
     Object.assign(round, fillPractice(round, { members }));
     if (round.practiceTopic === "any") {

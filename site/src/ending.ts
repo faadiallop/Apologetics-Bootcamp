@@ -75,6 +75,13 @@ const flat = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 /** Whether one line quoted from her holds the other, so that it is said once. */
 const sameLine = (a: string, b: string) => !!flat(a) && !!flat(b) && (flat(a).includes(flat(b)) || flat(b).includes(flat(a)));
 
+/** Whether the ending gives her better words to try: only when it tells her what she left out. When the check is
+ *  unsure, one of her lines may already give the answer, and "Next time, try saying" would tell her to say what she said
+ *  (release run 51334558064, Jewish people: she had asked of Numbers 23:19 whether it rules out God appearing as a man,
+ *  and the ending told her to try nearly that question). Statement 7 of rounds/practice-sample.md gives the better words
+ *  to what she left out alone, and the answer to have ready says nothing of her (the owner, Dec 22, 2026). */
+export const saysTry = (told: EndingParts["told"]) => told === "left";
+
 /** The coaching, in the coach's voice, as plain spoken sentences in one line: a line of hers that worked, one claim of
  *  his with what she left out, or its answer to have ready, and the next practice (the owner approved its shape and the
  *  cases, Dec 22, 2026: "Build both"). */
@@ -92,7 +99,7 @@ export function coaching(parts: EndingParts, pick: Pick = pickBy(parts)): string
     out.push(say("left"), sentence(parts.answer));
   }
   if (told === "unsure") out.push(say("ready"), sentence(parts.answer));
-  if (told && parts.trySaying) out.push(say("trySaying", quoted(parts.trySaying)));
+  if (saysTry(told) && parts.trySaying) out.push(say("trySaying", quoted(parts.trySaying)));
   if (parts.next) {
     const kind = spokenKind(parts.next.member);
     out.push(say("next", parts.next.topic, `${/^[aeiou]/i.test(kind) ? "an" : "a"} ${kind}`));
@@ -119,7 +126,7 @@ export function endingToSay(group: GroupId, ended: Ended): string {
 }
 
 /** The better words the ending said, for the page to show; "" when it said none. */
-export const triedWords = (ended: Ended) => (ended.claim ? text(ended.claim.trySaying) : "");
+export const triedWords = (ended: Ended) => (ended.claim && saysTry(ended.outcome ?? "unsure") ? text(ended.claim.trySaying) : "");
 
 /** The coach's words in a practice turn, passed on as they stream while they are the member's (inside his marks),
  *  and held from the coach's first words outside them, with the space before them, until the call ends, since only

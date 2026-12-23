@@ -90,6 +90,18 @@ export function fillPractice(round, { group = round.group, members, topicName })
   return { ...round, group, trainee: fill(round.trainee), statements: round.statements.map(fill) };
 }
 
+// The topics the page offers for the group just clicked, read once its named topics are there. "Any topic" is drawn
+// at once and the named ones only when /api/status has answered, so a list read straight after the click can be
+// "Any topic" alone (release run 51334558064, Jewish people: read 1.7 seconds after the browser opened, it was empty,
+// and the round could not find the topic the site picked). page: a Playwright page; [] when none came in time.
+export async function topicsOffered(page, timeout = 15_000) {
+  const named = page.locator('#choose:not(.gone) input[name="topic"]:not([value="any"])');
+  await named.first().waitFor({ state: "attached", timeout }).catch(() => {});
+  return page.locator('#choose:not(.gone) input[name="topic"]').evaluateAll((inputs) => inputs
+    .map((i) => ({ id: i.value, name: i.closest("label")?.textContent?.trim() ?? i.value }))
+    .filter((t) => t.id !== "any"));
+}
+
 // The topic the site picked for a practice started by Any topic, from its saved sessions ([{id, state}]):
 // the site's note at the head of a practice session names it ("Its topic: ..., drawn from rows ...").
 export function sitePicked(sessions, offered) {

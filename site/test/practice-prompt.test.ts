@@ -81,7 +81,7 @@ describe("the practice hint is one question, and the coaching is one claim whose
   // The owner, Dec 22, 2026: the coach hands over checked parts and the website says the ending (src/ending.ts); and
   // then "I like them to be told what exactly the issue was", and "Build both" to this wording.
   it("hands over one claim of his, from the whole conversation, with the bank's answer, and never says whether they gave it", () => {
-    expect(step(7)).toContain("Look back over the whole conversation and choose one claim he made for his side: one he opened with, leaned on or came back to, never one he only mentioned in passing.");
+    expect(step(7)).toContain("Look back over the whole conversation and choose one claim he made for his side: one he opened with, leaned on or came back to, never one he only mentioned in passing, and one that a row of the response bank answers: a row whose member's words make that same claim.");
     expect(step(7)).toContain("At least two of their lines, time-outs aside, must come after it.");
     expect(step(7)).toContain("First call `check_point` with that claim, copied word for word from the first of his lines where he made it, at least six words in a row; the number of the bank row that answers it;");
     expect(step(7)).toContain("that row's answer in one or two plain sentences, adding nothing to it");

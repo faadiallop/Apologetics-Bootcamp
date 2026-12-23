@@ -87,8 +87,9 @@ describe("a claim she met", () => {
       "Jesus promised to be with those who teach his commands on earth, always, to the end of the age.");
     const met = "Jesus also said he would be with his disciples always, to the very end of the age, so how does a church taken from the earth for centuries fit with that promise?";
     const { reply } = await ending([[[lost], [end("so how does that fit with a church that was gone for centuries?", "many-churches", "Senior missionary")]]], kept("kyle-reformers"), `Theirs: ${met}`, "latter-day-saints");
-    expect(reply.text).toMatch(said(oneOf("claim", `"The way I was taught, the gates of Hades is the realm of the dead, and ${lost.input.claim}."`), oneOf("ready"), plain(lost.input.answer), oneOf("trySaying", `"${lost.input.try_saying}"`), oneOf("next", "So many churches", "a Senior missionary")));
-    expect(reply.text).not.toMatch(/left out|You met|You answered/);
+    expect(reply.text).toMatch(said(oneOf("claim", `"The way I was taught, the gates of Hades is the realm of the dead, and ${lost.input.claim}."`), oneOf("ready"), plain(lost.input.answer), oneOf("next", "So many churches", "a Senior missionary")));
+    // She asked nearly these words; telling her to try them next time would not be true (release run 51334558064).
+    expect(reply.text).not.toMatch(/left out|You met|You answered|Next time|try something like/);
   }, 20000);
 });
 
