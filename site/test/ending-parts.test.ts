@@ -1,14 +1,14 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { claimPlace, herTurns, isHers, judgeClaim, judgeEnd, nearestHers, newEnding, notHisToSay, outcomeOf, readFound } from "../src/ending-parts.mjs";
+import { claimPlace, herSentences, herTurns, hintsIn, isHers, judgeClaim, judgeEnd, nearestHers, newEnding, notHisToSay, outcomeOf, readFound } from "../src/ending-parts.mjs";
 import { BAD_GOODBYES, LDS } from "./kept-endings";
 
 // The parts of a practice's ending, judged in code (src/ending-parts.mjs): one claim copied from one line of his, with
 // a bank row that answers it and a turn of hers to answer it in; the line that worked copied from one of hers; and
 // where her line that gives the answer stands. Each part goes back once, and a second failure never stops the ending.
 
-const { talks } = JSON.parse(readFileSync(join(__dirname, "..", "rounds", "point-check-cases.json"), "utf8")) as { talks: Record<string, { lines: string[] }> };
+const { talks } = JSON.parse(readFileSync(join(__dirname, "..", "rounds", "point-check-cases.json"), "utf8")) as { talks: Record<string, { lines: string[]; hints?: string[] }> };
 const KARIM = talks.karim.lines, KEYS = talks["kyle-keys"].lines, REFORMERS = talks["kyle-reformers"].lines, BARRY = talks.barry.lines, DANIEL = talks.daniel.lines;
 
 // Release run 51136006893 (Latter-day Saints, the second try): the coach joined two of his lines into one point.
@@ -173,5 +173,80 @@ describe("his answer to her last words", () => {
       expect(judgeEnd(state, end(reply), ATHEISM)).toBe("taken");
       expect(state.end?.reply_to_them).toBe(reply);
     }
+  });
+});
+
+// One account of her sentences, which the line that worked is judged by: whether each is hers or the coach's hint.
+describe("her sentences", () => {
+  const marked = (talk: string) => herSentences(talks[talk].lines, talks[talk].hints).map((s) => [s.text.slice(0, 40), s.hint]);
+
+  it("marks as the hint's only the sentences that repeat it, not the whole turn she used it in", () => {
+    expect(marked("karim")).toContainEqual(["Karim, which Gospel actually says Jesus ", true]);
+    expect(marked("karim")).toContainEqual(["I'd like to see where you read that.", false]);
+  });
+
+  // Run 51090601260 (Latter-day Saints, the first try): the hint took her own earlier words, "would not prevail against
+  // his church"; what she said before the time-out is hers.
+  it("leaves hers a sentence she said before the time-out, though the hint repeats its words", () => {
+    expect(marked("kyle-reformers")).toContainEqual(["I think that's wrong, though, because Je", false]);
+    expect(marked("kyle-reformers")).toContainEqual(["You said the test includes the scripture", true]);
+  });
+
+  it("marks none as the hint's when no hint was given", () => {
+    expect(herSentences(talks.karim.lines).every((s) => !s.hint)).toBe(true);
+  });
+
+  it("finds the hints in the coach's replies to her time-outs, without his words in the member's marks", () => {
+    const messages = [
+      { role: "user", content: "Hello." },
+      { role: "assistant", content: "Here's Karim. <member>Jonah came out alive.</member>" },
+      { role: "user", content: "Time out. What could I ask here?" },
+      { role: "assistant", content: "Time out. Coach here. Try asking him, \"Which Gospel says so?\" Back to Karim." },
+      { role: "user", content: "Which Gospel says so?" },
+      { role: "assistant", content: "<member>None, I suppose.</member>" },
+    ];
+    expect(hintsIn(messages)).toEqual(["Time out. Coach here. Try asking him, \"Which Gospel says so?\" Back to Karim."]);
+  });
+});
+
+// Release run 51202183594 (Dec 22, 2026), Latter-day Saints, the first try, as its report and grader quoted it (the
+// grader cut the hint and the words to try with "..."): the words to try repeated the hint she had just used, and the
+// round failed statement 7.
+describe("words to try", () => {
+  const claim = "If the apostles were gone by about AD 134, who was left with authority to hold it together?";
+  const hint = "Time out. Coach here. Try asking him, \"Hebrews seven, verse twenty-four says Jesus has a permanent priesthood, so did that priesthood end when the apostles died?\" Back to Tyler.";
+  const lines = [
+    `Member: I keep thinking about it. ${claim}`,
+    "Trainee: That's a fair question, Tyler.",
+    "Trainee: Time out. What could I ask here?",
+    "Trainee: Tyler, Hebrews 7:24 says Jesus holds his priesthood permanently because he lives forever. Did that priesthood ever leave the earth, or does it continue through him?",
+    "Member: I never thought of it that way.",
+    "Trainee: Thanks for being honest about that, Tyler.",
+  ];
+  const repeated = "Hebrews seven says Jesus has a permanent priesthood, so did that priesthood end when the apostles died?";
+  const input = (try_saying: string) => ({ claim, row: 9, next_words: "That's a fair question", answer: "Jesus holds his priesthood permanently, so it never left the earth.", try_saying });
+  const state = () => newEnding("Tyler", "", [9], [hint]);
+
+  it("go back once when they say again what the hint said, and are left out if they still do", () => {
+    const s = state();
+    expect(judgeClaim(s, input(repeated), lines)).toBe("said before");
+    expect(judgeClaim(s, input(repeated), lines)).toBe("taken");
+    expect(s.claim && s.claim.trySaying).toBe("");
+  });
+
+  it("are kept when they are new, the first time or after going back", () => {
+    const fresh = "If the priesthood never left the earth, what was there to restore?";
+    const first = state();
+    expect(judgeClaim(first, input(fresh), lines)).toBe("taken");
+    expect(first.claim && first.claim.trySaying).toBe(fresh);
+    const second = state();
+    judgeClaim(second, input(repeated), lines);
+    expect(judgeClaim(second, input(fresh), lines)).toBe("taken");
+    expect(second.claim && second.claim.trySaying).toBe(fresh);
+  });
+
+  it("go back when they say again a line of hers, though no hint was given", () => {
+    const s = newEnding("Tyler", "", [9]);
+    expect(judgeClaim(s, input("Did that priesthood ever leave the earth, or does it continue through him?"), lines)).toBe("said before");
   });
 });

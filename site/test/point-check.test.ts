@@ -296,3 +296,10 @@ describe("the local bridge's check", () => {
     expect(told).toEqual(["down", "down", "signed out", "signed out", "400: Your credit balance is too low", "400: Your credit balance is too low"]);
   });
 });
+
+describe("the site's answers to the ending's parts", () => {
+  it("have a reply for every verdict on a claim or an end", async () => {
+    const { CLAIM_REPLIES, END_REPLIES } = await import("../src/ending-parts.mjs");
+    for (const name of [...Object.values(CLAIM_REPLIES), ...Object.values(END_REPLIES)]) expect(CHECKED[name as keyof typeof CHECKED], name).toMatch(/\S/);
+  });
+});

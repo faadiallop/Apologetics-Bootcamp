@@ -14,15 +14,16 @@ import { oneOf, said } from "./wordings";
 
 const { ending } = useFakeCoach();
 
-const { talks } = JSON.parse(readFileSync(join(__dirname, "..", "rounds", "point-check-cases.json"), "utf8")) as { talks: Record<string, { lines: string[] }> };
+const { talks } = JSON.parse(readFileSync(join(__dirname, "..", "rounds", "point-check-cases.json"), "utf8")) as { talks: Record<string, { lines: string[]; hints?: string[] }> };
 /** A kept conversation as the site holds it, from its lines. */
 const kept = (talk: string) => {
   const history: { role: "user" | "assistant"; content: string }[] = [{ role: "user", content: "[Site note, not said by the trainee: the practice begins.]" }];
   for (const line of talks[talk].lines) {
     const [, who, text] = line.match(/^(Trainee|Member): ([\s\S]*)$/)!;
     if (who === "Member") history.push({ role: "assistant", content: `<member>${text}</member>` });
-    // The hint between a time-out and her next line is the coach's, so it is in no line of the talk's.
-    else if (history.at(-1)!.role === "user") history.push({ role: "assistant", content: "Time out. Coach here. Try asking him, \"Why?\"" }, { role: "user", content: text });
+    // The hint between a time-out and her next line is the coach's, so it is in no line of the talk's: the one kept
+    // with the talk, where there is one.
+    else if (history.at(-1)!.role === "user") history.push({ role: "assistant", content: talks[talk].hints?.[0] ?? "Time out. Coach here. Try asking him, \"Why?\"" }, { role: "user", content: text });
     else history.push({ role: "user", content: text });
   }
   return history;

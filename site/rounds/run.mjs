@@ -14,6 +14,7 @@ import { heardLines } from "./heard.mjs";
 import { chance, fillPractice, membersOf, pickTopic, sitePicked } from "./practice-sample.mjs";
 import { saysEnd, unheardReply, withoutSentenceMarks } from "./reply-marks.mjs";
 import { coachStepsReport } from "./coach-steps.mjs";
+import { roundCost } from "./round-cost.mjs";
 
 const SITE = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const args = parseArgs(process.argv.slice(2));
@@ -232,16 +233,14 @@ async function run() {
     (unheard ? `; turn ${unheard.turn} was not heard as it opens: "${unheard.reply.replace(/\s+/g, " ").slice(0, 200)}"` : ""));
   check("The page threw no errors", pageErrors.length === 0, pageErrors.join(" | "));
 
-  const status = await api("GET", "/api/status", code);
-  const cost = status.body?.spent_usd?.you_today ?? 0;
-  report.cost_usd = cost;
-  check("The site recorded what the round cost", status.ok && cost > 0, `$${cost.toFixed(2)}`);
-  check("The round stayed within its cap", cost <= CAP, `$${cost.toFixed(2)} of $${CAP.toFixed(2)}`);
-
   const users = await api("GET", "/api/admin/users", owner);
   const me = users.body?.users?.find?.((u) => u.name === "Site round");
   const sessions = me ? await api("GET", `/api/admin/sessions?user=${encodeURIComponent(me.id)}`, owner) : null;
   const saved = sessions?.body?.sessions?.[0];
+  const cost = roundCost(sessions?.body?.sessions);
+  report.cost_usd = cost;
+  check("The site recorded what the round cost", Boolean(sessions?.ok) && cost > 0, `$${cost.toFixed(2)}`);
+  check("The round stayed within its cap", cost <= CAP, `$${cost.toFixed(2)} of $${CAP.toFixed(2)}`);
   const answered = turns.filter((t) => t.status === 200).length;
   check("The owner's page shows the session with every turn", saved && saved.turns === answered,
     saved ? `${saved.turns} turns saved, ${answered} answered` : "no session found");
