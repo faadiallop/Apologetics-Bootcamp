@@ -78,13 +78,3 @@ CREATE TABLE IF NOT EXISTS sittings (
 );
 CREATE INDEX IF NOT EXISTS sittings_day ON sittings (user_id, day);
 CREATE INDEX IF NOT EXISTS sittings_session ON sittings (session_id);
-
-CREATE TABLE IF NOT EXISTS own_answers (
-  id          INTEGER PRIMARY KEY AUTOINCREMENT,
-  day         TEXT    NOT NULL,
-  grp         TEXT    NOT NULL,
-  member_line TEXT    NOT NULL,
-  answer      TEXT    NOT NULL,
-  try_saying  TEXT    NOT NULL,
-  rests_on    TEXT    NOT NULL
-);
