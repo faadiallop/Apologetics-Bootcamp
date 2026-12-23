@@ -53,15 +53,15 @@ Work filed here for Mason is built by the workflow `.github/workflows/mason.yml`
 
 Watch it, and handle its checks and review comments, without asking first.
 
-Who merges a pull request follows the merge rule in the `domain-principles` skill of faadiallop/foundations ("Who merges a change"): it counts this whole repo as machinery, the skill's teaching, the SOPs, the fixed pieces, the existing tests and the CI configuration included. So a change merges once its review has nothing left to mend and every check is green, and only a release waits for the owner's yes. What that rule leaves to this repo (`measure/PLAN.md`, section 2):
+Who merges a pull request follows the merge rule in the `domain-principles` skill of faadiallop/foundations ("Who merges a change"), which counts this whole repo as machinery. What that rule leaves to this repo (`measure/PLAN.md`, section 2):
 
-- Changes merge into `next`. Leave `main` to releases.
+- Changes merge into `next`. Leave `main` to releases, which only the owner starts.
 - There is no size cap.
 - No check fails a skill change for lacking a conversation test; the report of which tests reach a change is a report only. Every criterion in a blueprint names its cheapest proof.
 - Write the tests first, in the same pull request as the change. New tests join the standing set when it merges.
 - A builder may change an existing test where a criterion changes what it guards, and reports the test as it was and as it is.
-- A review of a change here names the `domain-principles` reference files it opened. For each file the check "Standing measure" names, it says whether that file now asks for less. A broken principle of those reference files, or a test that asks for less with no criterion calling for it, must be mended.
-- A blueprint that changes what a coach says names the conversation tests that judge it (`python3 measure/coverage.py BASE HEAD` lists what a change reaches) and its `Spending cap:`. They can run only on `next`, so whoever merges the change starts them once it is in, with `measure.yml` on `next`, its `tests` those names and its `cap` that amount. The owner's yes to the blueprint covers them. A change with no blueprint has no agreed amount, so its paid tests wait for his word. Run a test that fails once more, within the same cap; one that fails both times is filed as an issue, and its fix goes through Mason like any other change.
+- A review of a change here names the `domain-principles` reference files it opened. It runs `python3 measure/standing.py origin/next HEAD` and says of each file named whether it now asks for less. A broken principle of those reference files, or a test that asks for less with no criterion calling for it, must be mended.
+- No builder, lead or reviewer starts the paid conversation tests. `.github/workflows/coaching-tests.yml` runs the ones a change can reach once it is on `next`, up to the `Spending cap:` line of the blueprint its pull request closes. A blueprint that changes what a coach says carries that line: $0.27 a test, plus $0.60 for each of up to four tests that run at once, so $6 for 13 tests. `python3 measure/coverage.py`, with no arguments, lists which tests guard which part. With no blueprint nothing paid runs until the release.
 
 ## When you change the boot camp's SKILL.md
 
