@@ -16,7 +16,7 @@ Run from the repo:
       Whether a scheduled run prepares a release, given when the last one went
       out: prints "yes" unless one went out since Monday (UTC), else "no".
   python3 measure/release.py unread ISSUES.json MAIN NEXT
-      The teaching files changed since the owner was last told what changed, from
+      The teaching files changed since the owner was last shown them before a release, from
       the issues labelled "mason-digest": a release starts only when it prints none.
   python3 measure/release.py compare RESULTS.json --rev SHA --open OPEN --baseline-out F --cap-out F
       The tests holding a statement that fails, comma-separated, to be run again
@@ -195,20 +195,21 @@ def summary(base, head, measure):
     return "\n".join(lines)
 
 
-DIGEST_MARK = re.compile(r"<!-- mason-digest ([0-9a-f]{40}) -->")
+SHOWN = re.compile(r"<!-- shown-before-release ([0-9a-f]{40}) -->")
 
 
 def unread(issues, base, head):
-    """The teaching files changed on the way to head since the owner was last told what changed: by the newest
-    digest (the issues labelled mason-digest that its workflow opened), or else since base, the last release."""
+    """The teaching files that differ from base, the last release, and that changed since the owner was last shown,
+    before a release, what it would bring (the issues labelled mason-digest that the digest's workflow opened)."""
     start = base
     for issue in sorted(issues or [], key=lambda i: i["number"], reverse=True):
-        found = DIGEST_MARK.search(issue.get("body") or "")
+        found = SHOWN.search(issue.get("body") or "")
         if found and (issue.get("user") or {}).get("login") == "github-actions[bot]":
             if is_ancestor(base, found.group(1)) and is_ancestor(found.group(1), head):
                 start = found.group(1)
             break
-    return teaching.among(changed(start, head))
+    differ = [set(git("diff", "--name-only", "--no-renames", a, head).splitlines()) for a in (base, start)]
+    return teaching.among(sorted(differ[0] & differ[1]))
 
 
 def when(text):
