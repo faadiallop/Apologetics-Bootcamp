@@ -6,6 +6,7 @@
 #   runs, and the release tests the change as before.
 # - It takes the tests the change reaches (coverage.py), as many as the amount pays for, and names the rest
 #   in the run's summary.
+# - The next release reuses each pass that nothing the test reads has changed under since (release.yml, prior).
 # - A run that is not clean files one issue. The change stays on next, where no trainee hears it.
 #
 # It runs on a push to next, never on a pull request, so the tests' token is beside next's own code only.
@@ -99,7 +100,7 @@ jobs:
               echo
               head -c 20000 said.txt
               echo
-              echo "One run is noisy, so read the kept replies before mending anything. No trainee hears this change until a release, which runs these tests again."
+              echo "One run is noisy, so read the kept replies before mending anything. No trainee hears this change until a release, which runs again each test that failed here."
             } > body.md
             gh api "repos/$GITHUB_REPOSITORY/issues" -f title="Coaching tests after a merge: not clean at ${HEAD:0:8}" -F body=@body.md --jq .html_url
           fi
