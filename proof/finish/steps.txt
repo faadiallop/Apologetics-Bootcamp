@@ -1,0 +1,2 @@
+fails.md: exit 0
+teaching.log: exit 0

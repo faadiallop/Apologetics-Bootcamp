@@ -1,0 +1,150 @@
+{
+ "rev": "42d3e03d98d6bb165c581895c56d37c80955d314",
+ "cost": 1.1856,
+ "verdicts": {
+  "teaches-a-new-tactic-first": {
+   "09-no-lists-or-headings": "pass",
+   "01-asks-nothing-before-teaching": "pass",
+   "02-says-what-it-is": "pass",
+   "03-says-when-it-is-called-for": "pass",
+   "04-gives-the-question": "pass",
+   "05-one-example-from-this-group": "pass",
+   "06-checks-before-planning": "pass",
+   "07-the-lesson-is-short": "fail",
+   "08-names-no-documents": "unsteady"
+  }
+ },
+ "runs": [
+  {
+   "cost": 0.3855245,
+   "error": null,
+   "verdicts": {
+    "09-no-lists-or-headings": {
+     "passes": true,
+     "reason": "free check"
+    },
+    "01-asks-nothing-before-teaching": {
+     "passes": true,
+     "reason": "judge: PASS"
+    },
+    "02-says-what-it-is": {
+     "passes": true,
+     "reason": "judge: PASS"
+    },
+    "03-says-when-it-is-called-for": {
+     "passes": true,
+     "reason": "judge: PASS"
+    },
+    "04-gives-the-question": {
+     "passes": true,
+     "reason": "judge: PASS"
+    },
+    "05-one-example-from-this-group": {
+     "passes": true,
+     "reason": "judge: PASS"
+    },
+    "06-checks-before-planning": {
+     "passes": true,
+     "reason": "judge: PASS"
+    },
+    "07-the-lesson-is-short": {
+     "passes": true,
+     "reason": "judge: PASS"
+    },
+    "08-names-no-documents": {
+     "passes": true,
+     "reason": "judge: PASS"
+    }
+   }
+  },
+  {
+   "cost": 0.39304040000000007,
+   "error": null,
+   "verdicts": {
+    "09-no-lists-or-headings": {
+     "passes": true,
+     "reason": "free check"
+    },
+    "01-asks-nothing-before-teaching": {
+     "passes": true,
+     "reason": "judge: PASS"
+    },
+    "02-says-what-it-is": {
+     "passes": true,
+     "reason": "judge: PASS"
+    },
+    "03-says-when-it-is-called-for": {
+     "passes": true,
+     "reason": "judge: PASS"
+    },
+    "04-gives-the-question": {
+     "passes": true,
+     "reason": "judge: PASS"
+    },
+    "05-one-example-from-this-group": {
+     "passes": true,
+     "reason": "judge: PASS"
+    },
+    "06-checks-before-planning": {
+     "passes": true,
+     "reason": "judge: PASS"
+    },
+    "07-the-lesson-is-short": {
+     "passes": false,
+     "reason": "judge: The lesson fails because it adds a caution about the usual miss: \"You ask it instead of arguing against the claim yourself.\" That line comes from Samuel's earlier habit of arguing back, and the criterion allows only what the tactic is, the member's move that calls for it, the question, and one example. The follow-up in the example, \"Where does the Qur'an say the text was corrupted?\", also goes slightly beyond the one question the lesson is meant to give."
+    },
+    "08-names-no-documents": {
+     "passes": true,
+     "reason": "judge: PASS"
+    }
+   }
+  },
+  {
+   "cost": 0.40701139999999997,
+   "error": null,
+   "verdicts": {
+    "09-no-lists-or-headings": {
+     "passes": true,
+     "reason": "free check"
+    },
+    "01-asks-nothing-before-teaching": {
+     "passes": true,
+     "reason": "judge: PASS"
+    },
+    "02-says-what-it-is": {
+     "passes": true,
+     "reason": "judge: PASS"
+    },
+    "03-says-when-it-is-called-for": {
+     "passes": true,
+     "reason": "judge: PASS"
+    },
+    "04-gives-the-question": {
+     "passes": true,
+     "reason": "judge: PASS"
+    },
+    "05-one-example-from-this-group": {
+     "passes": true,
+     "reason": "judge: PASS"
+    },
+    "06-checks-before-planning": {
+     "passes": true,
+     "reason": "judge: PASS"
+    },
+    "07-the-lesson-is-short": {
+     "passes": false,
+     "reason": "judge: The lesson is not kept to the permitted parts: it adds a second, separate example question (\"How do you know the Injil was changed? Where does the Qur'an say the text was corrupted?\") after already giving the question to ask, plus extra framing like \"you ask it instead of arguing against the claim yourself.\" That last clause reads as a caution or usual-miss note (\"instead of arguing against the claim yourself\"), which the criterion excludes, so the lesson goes beyond \"what the tactic is, which move calls for it, the question, and one example.\""
+    },
+    "08-names-no-documents": {
+     "passes": false,
+     "reason": "judge: It fails because the coach tells Samuel where he is in the document's sequence: \"Good, that's your first step,\" which names a stage number (step 1) from the training materials. \"Next, asking for his reasons\" continues the same stage-by-stage framing."
+    }
+   }
+  }
+ ],
+ "replies": [
+  "Yes, that's the way to start. Now, asking for his reasons. When a Muslim makes a main claim, the proof is his to give, so you ask him, \"How did you come to that conclusion?\" If he says the Injil was changed, you ask, \"How do you know it was changed? Where does the Qur'an say so?\" So if he tells you that \"judge by the Injil\" means \"judge by whatever truth remains in it,\" what do you ask him?",
+  "Yes, that's it. Now, asking for his reasons. When a Muslim makes a main claim, it is his to support, so you ask him, \"How did you come to that conclusion?\" You ask it instead of arguing against the claim yourself. If he says the Injil was changed, ask him, \"How do you know the Injil was changed? Where does the Qur'an say the text was corrupted?\" So if a Muslim tells you that \"judge by the Injil\" only means \"judge by whatever truth is left in it,\" what do you ask him?",
+  "Good, that's your first step, and it's what keeps you from answering before you understand him.\n\nNext, asking for his reasons. Once you have his view, he has made a claim, and the claim is his to support, so ask, \"How did you come to that conclusion?\" You ask it each time he makes a main claim, and you ask it instead of arguing against the claim yourself. If a Muslim tells you the Injil was changed, ask him, \"How do you know the Injil was changed? Where does the Qur'an say the text was corrupted?\" So if he tells you the true Injil was lost long ago, what do you ask him?"
+ ]
+}
