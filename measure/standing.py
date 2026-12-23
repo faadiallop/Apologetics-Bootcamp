@@ -7,7 +7,12 @@ configuration already on `next` judge every pull request as they stand there.
 It also holds a change to the teaching (teaching.py) until its pull request's body, given in PR_BODY, says that
 its doctrine was checked (CLAUDE.md, "Doctrine check"): it exits 1 while that section is missing or holds a line in
 any other form, while a line says that a claim contradicts Scripture or that the reviewer is unsure, and when the
-teaching was changed after the commit that was checked. It cannot tell whether the check was done well. With no PR_BODY in the environment, as when a reviewer runs it, it only says that one is needed.
+teaching was changed after the commit that was checked. It cannot tell whether the check was done well. With no
+PR_BODY in the environment, as when a reviewer runs it, it only says that one is needed.
+
+For a pull request into main, DIGESTS names a file of the issues labelled mason-digest. Then it asks one thing of
+the teaching instead: it exits 1 while the change brings main teaching that the owner has not been shown before a
+release (release.py, unread). What he was shown is always of next, so teaching that went round next is held.
 
 Run in the repository. Compares HEAD with the point where it left BASE and names each standing file
 that is changed, renamed or removed. It holds nothing back: this repo is machinery in full under the
@@ -16,6 +21,7 @@ digest lists it for the owner. It reads the diff and never runs a file of the pu
 library only.
 """
 import fnmatch
+import json
 import os
 import re
 import subprocess
@@ -82,20 +88,37 @@ def doctrine(body, taught, head):
     return "The teaching was changed after it was checked, so it is reviewed again: " + ", ".join(later) if later else None
 
 
+def unshown(digests, base, head, taught):
+    """Why a pull request into main may not bring this teaching, or None."""
+    import release
+    with open(digests, encoding="utf-8") as f:
+        left = set(taught) & set(release.unread(json.load(f), base, head))
+    if not left:
+        return None
+    return ("The owner has not been shown this teaching before a release, so it does not go into main: "
+            + ", ".join(sorted(left)) + ".\nTake it into next, by a pull request of its own, and the next release "
+            "carries it. Never merge past this check: the owner's account can, so GitHub does not stop you.")
+
+
 def main(argv):
     sys.stdout.reconfigure(encoding="utf-8")
     if len(argv) != 3:
         print(__doc__)
         return 2
     paths, taught = touched(argv[1], argv[2])
-    body = os.environ.get("PR_BODY")
-    why = doctrine(body, taught, argv[2]) if taught and body is not None else None
+    body, digests, why = os.environ.get("PR_BODY"), os.environ.get("DIGESTS"), None
     if taught:
-        print("This change alters the teaching, so its doctrine is checked (CLAUDE.md): "
-              + ", ".join(f"`{p}`" for p in taught) + ".")
+        names = ", ".join(f"`{p}`" for p in taught) + "."
+        if digests:
+            print("This change brings teaching to main: " + names)
+            why = unshown(digests, argv[1], argv[2], taught)
+        else:
+            print("This change alters the teaching, so its doctrine is checked (CLAUDE.md): " + names)
+            why = doctrine(body, taught, argv[2]) if body is not None else None
         if why:
             print(why)
-            print(HOW)
+            if not digests:
+                print(HOW)
         print()
     if not paths:
         print("The standing measure is untouched: the change only adds to it, or leaves it alone.")

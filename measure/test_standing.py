@@ -1,5 +1,6 @@
 """Tests of the standing-measure guard (measure/standing.py), through its command line, on made-up
 changes in a throwaway git repository. Run: python3 -m unittest discover -s measure -p 'test_*.py'"""
+import json
 import os
 import subprocess
 import sys
@@ -168,6 +169,90 @@ class Guard(unittest.TestCase):
         write(self.repo, "skills/x/SKILL.md", "edited\n")
         got = self.run_guard()
         self.assertEqual(got.returncode, 0, got.stdout + got.stderr)
+
+
+class IntoMain(unittest.TestCase):
+    """A pull request into main brings no teaching that the owner was not shown before a release (the owner,
+    Dec 23, 2026). The guard runs from main's own copy, as on GitHub."""
+
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.repo = folder.name
+        git(self.repo, "init", "-q", "-b", "main")
+        for name in ("standing.py", "teaching.py", "release.py", "coverage.py"):
+            with open(os.path.join(HERE, name), encoding="utf-8") as f:
+                write(self.repo, f"measure/{name}", f.read())
+        with open(os.path.join(HERE, "..", ".github", "workflows", "mason-digest.yml"), encoding="utf-8") as f:
+            write(self.repo, ".github/workflows/mason-digest.yml", f.read())
+        self.commit("site/src/index.ts", "source\n", "skills/x/SKILL.md", "one\n")
+
+    def commit(self, *files):
+        for path, text in zip(files[0::2], files[1::2]):
+            write(self.repo, path, text)
+        git(self.repo, "add", "-A")
+        git(self.repo, "commit", "-q", "-m", "x")
+        return git(self.repo, "rev-parse", "HEAD")
+
+    def branch(self, name, start="main"):
+        git(self.repo, "checkout", "-q", "-b", name, start)
+
+    def held(self, *shown, mark="shown-before-release", body="", head="HEAD"):
+        """Whether the guard holds the branch that is checked out, given the commits he was shown."""
+        issues = [{"number": n, "user": {"login": "github-actions[bot]"}, "body": f"<!-- {mark} {sha} -->"}
+                  for n, sha in enumerate(shown)]
+        path = os.path.join(self.repo, ".git", "digests.json")
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump(issues, f)
+        got = subprocess.run([sys.executable, "-I", "measure/standing.py", "main", head], cwd=self.repo, encoding="utf-8",
+                             capture_output=True, env={**os.environ, "PR_BODY": body, "DIGESTS": path})
+        self.assertIn(got.returncode, (0, 1), got.stderr)
+        self.assertEqual(got.stderr, "")
+        self.assertEqual("does not go into main" in got.stdout, got.returncode == 1, got.stdout)
+        return got.returncode == 1
+
+    def test_a_site_fix_goes_straight_in(self):
+        self.branch("fix")
+        self.commit("site/src/index.ts", "mended\n", "measure/PLAN.md", "said\n")
+        self.assertFalse(self.held())
+
+    def test_teaching_that_went_round_next_is_held_whatever_its_body_says(self):
+        self.branch("hotfix")
+        at = self.commit("skills/x/SKILL.md", "two\n", "site/src/index.ts", "mended\n")
+        self.assertTrue(self.held())
+        self.assertTrue(self.held(body=f"## Doctrine check\n\nChecked at {at}\n- No claim changed: a comma\n"))
+        git(self.repo, "rm", "-q", "skills/x/SKILL.md")
+        self.commit()
+        self.assertTrue(self.held(), "teaching taken away")
+
+    def test_next_goes_into_main_once_its_teaching_was_shown(self):
+        self.branch("next")
+        shown = self.commit("skills/x/SKILL.md", "two\n")
+        self.assertTrue(self.held())
+        self.assertTrue(self.held(shown, mark="mason-digest"), "a weekly digest is not the list before a release")
+        self.assertFalse(self.held(shown))
+        self.commit("skills/x/SKILL.md", "three\n")
+        self.assertTrue(self.held(shown), "teaching changed since he was shown it")
+
+    def test_a_hotfix_is_held_even_when_he_was_shown_something_of_next(self):
+        self.branch("next")
+        shown = self.commit("skills/x/SKILL.md", "two\n")
+        self.branch("hotfix")
+        self.commit("skills/x/SKILL.md", "another two\n")
+        self.assertTrue(self.held(shown))
+
+    def test_a_site_fix_cut_before_a_release_is_not_held_for_what_the_release_brought(self):
+        self.branch("fix")
+        self.commit("site/src/index.ts", "mended\n")
+        git(self.repo, "checkout", "-q", "main")
+        self.commit("skills/x/SKILL.md", "released\n")
+        self.assertFalse(self.held(head="fix"))
+
+    def test_the_workflow_runs_for_main_and_hands_it_what_he_was_shown(self):
+        with open(os.path.join(HERE, "..", ".github", "workflows", "standing.yml"), encoding="utf-8") as f:
+            text = f.read()
+        self.assertIn("branches: [next, main]", text)
+        self.assertIn("DIGESTS: ${{ github.event.pull_request.base.ref == 'main' && 'digests.json' || '' }}", text)
 
 
 if __name__ == "__main__":

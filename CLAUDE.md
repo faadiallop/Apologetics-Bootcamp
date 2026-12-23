@@ -56,7 +56,7 @@ Watch it, and handle its checks and review comments, without asking first.
 
 Who merges a pull request follows the merge rule in the `domain-principles` skill of faadiallop/foundations ("Who merges a change"), which counts this whole repo as machinery. What that rule leaves to this repo (`measure/PLAN.md`, section 2):
 
-- Changes merge into `next`. Leave `main` to releases, which only the owner starts.
+- Changes merge into `next`. Leave `main` to releases, which only the owner starts. A fix to the site or the machinery may also go straight into `main`, by a pull request, when he asks for it. Teaching may not: on a pull request into `main`, the check "Standing measure" is red while it brings teaching that he has not been shown before a release. His account can merge into `main` past any check, so GitHub does not stop you there: read the checks yourself, and never merge past a red one.
 - There is no size cap.
 - No check fails a skill change for lacking a conversation test; the report of which tests reach a change is a report only. Every criterion in a blueprint names its cheapest proof.
 - Write the tests first, in the same pull request as the change. New tests join the standing set when it merges.
