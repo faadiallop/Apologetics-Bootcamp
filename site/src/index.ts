@@ -214,6 +214,17 @@ async function ownSession(env: Env, user: User, id: string): Promise<SessionRow 
   return row;
 }
 
+async function newestTraining(env: Env, user: User, id: string): Promise<string> {
+  const newest = await env.DB.prepare(
+    `SELECT id FROM sessions
+     WHERE user_id = ?1 AND grp = (SELECT grp FROM sessions WHERE user_id = ?1 AND id = ?2) AND id NOT LIKE ?3 AND state != ''
+     ORDER BY updated_at DESC LIMIT 1`,
+  )
+    .bind(user.id, id, PRACTICE_ID + "%")
+    .first<{ id: string }>();
+  return newest?.id ?? id;
+}
+
 async function sessionStands(env: Env, user: User, url: URL): Promise<Response> {
   const found = await ownSession(env, user, url.searchParams.get("id") ?? "");
   return found instanceof Response ? found : json({ group: found.grp });
@@ -265,6 +276,7 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
   let session: Session;
 
   if (id) {
+    if (resuming && !id.startsWith(PRACTICE_ID)) id = await newestTraining(env, user, id);
     const found = await ownSession(env, user, id);
     if (found instanceof Response) return found;
     const row = found;
