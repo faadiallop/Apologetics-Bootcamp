@@ -13,9 +13,10 @@ This repo is the true copy of the apologetics boot camp skill and its SOPs. Two 
 
 A release goes out only when the author starts one. In the run that prepares it, `main` moves once its checks, its measure and its site round pass (`measure/PLAN.md`, section 7). When the author tells you to release now, do this, and never move `main` or deploy the site by hand:
 
-1. **Start it.** Start the release workflow by hand: `gh workflow run release.yml --ref main`. A run started by hand prepares a release even when one has gone out this week.
-2. **Watch it to the end.** It takes as long as the measure, which can be hours. Then tell the author whether `main` moved, whether the site was deployed, and whether the live site passed its check and its coach could answer, and link the release's record (the issue labelled `release` that the run opened and closed).
-3. **If it did not go out,** give the reason from the run's summary, and link the issue it filed in this repo, labelled `release-failed`. If the run says a failure already waits, it starts nothing until that issue is closed: tell the author which issue it is.
+1. **Show him the teaching first.** Run `gh workflow run mason-digest.yml --ref main -f before_release=true`. When it ends, give him in the chat what its issue (labelled `mason-digest`) says changed in the teaching since the last release, with the link, and wait for his yes. When you are the one asking whether to release, show this with the question, so that one yes does. If the run succeeded and shows no change to the teaching, say so and go on. His yes stands for a second start, after a release that did not go out, while the teaching has not changed since. The release starts nothing while `next` holds a change to the teaching that no such issue has shown him.
+2. **Start it** on that yes: `gh workflow run release.yml --ref main`. A run started by hand prepares a release even when one has gone out this week.
+3. **Watch it to the end.** It takes as long as the measure, which can be hours. Then tell the author whether `main` moved, whether the site was deployed, and whether the live site passed its check and its coach could answer, and link the release's record (the issue labelled `release` that the run opened and closed).
+4. **If it did not go out,** give the reason from the run's summary, and link the issue it filed in this repo, labelled `release-failed`. If the run says a failure already waits, it starts nothing until that issue is closed: tell the author which issue it is.
 
 Then do what the next section requires.
 
@@ -53,12 +54,24 @@ Work filed here for Mason is built by the workflow `.github/workflows/mason.yml`
 
 Watch it, and handle its checks and review comments, without asking first.
 
-Who merges a pull request follows the merge rule in the `domain-principles` skill of faadiallop/foundations ("Who merges a change"): machinery merges once every check and eval is green; meaning waits for the owner's yes. Here meaning includes the skill's teaching, the SOPs, the fixed pieces, a change to an existing test and a change to the CI configuration. What that rule leaves to this repo (`measure/PLAN.md`, section 2):
+Who merges a pull request follows the merge rule in the `domain-principles` skill of faadiallop/foundations ("Who merges a change"), which counts this whole repo as machinery. What that rule leaves to this repo (`measure/PLAN.md`, section 2):
 
-- Changes merge into `next`. Leave `main` to releases.
+- Changes merge into `next`. Leave `main` to releases, which only the owner starts.
 - There is no size cap.
 - No check fails a skill change for lacking a conversation test; the report of which tests reach a change is a report only. Every criterion in a blueprint names its cheapest proof.
-- Write the tests first, in the same pull request as the change. The tests and checking code already on `next` judge every pull request as they stand; new tests join the standing set when it merges.
+- Write the tests first, in the same pull request as the change. New tests join the standing set when it merges.
+- A builder may change an existing test where a criterion changes what it guards, and reports the test as it was and as it is.
+- A review of a change here names the `domain-principles` reference files it opened. It runs `python3 measure/standing.py origin/next HEAD` and says of each file named whether it now asks for less. A broken principle of those reference files, or a test that asks for less with no criterion calling for it, must be mended.
+- **Doctrine check.** For a change to a file whose words a trainee hears (the `teaching` list in `.github/workflows/mason-digest.yml`), the reviewer opens `references/theology.md` of `domain-principles` and finds each claim that the change makes or alters about God, Christ, Scripture or what a group believes. It reads the passages in their context (the BSB is at `measure/.cache/bsb.txt` once `checks.py` has run), looks for the strongest passage against the claim, and judges by that file's points. A reading that faithful interpreters dispute agrees only if the text says it is disputed. A line spoken as a group's member is held only to what the group teaches, by the group's own source. The report ends with a section that holds these lines and no others:
+  - `Checked at <commit>`: the commit reviewed.
+  - `- Agrees: the claim (the passages, or the source and its date; against: the strongest passage, or none found)`
+  - `- Contradicts: the claim, and why`. The builder mends it, and it is reviewed again.
+  - `- Unsure: the claim, and what is open`. It is never guessed at: it goes on the bench for the owner.
+  - `- Settled by the owner: the claim, with the link to his answer`. The lead gives his answers to each later reviewer, so that none asks him twice.
+  - `- No claim changed: what changed instead`, when the change makes or alters no such claim.
+
+  Whoever opens the pull request copies the section into its body under `## Doctrine check`, and never writes it for the reviewer. The check "Standing measure" is red while the section is missing, holds any other line, or is older than the teaching it covers.
+- No builder, lead or reviewer starts the paid conversation tests. `.github/workflows/coaching-tests.yml` runs the ones a change can reach once it is on `next`, up to the `Spending cap:` line of the blueprint its pull request closes. A blueprint that changes what a coach says carries that line: $0.27 a test, plus $0.60 for each of up to four tests that run at once, so $6 for 13 tests. `python3 measure/coverage.py`, with no arguments, lists which tests guard which part. With no blueprint nothing paid runs until the release.
 
 ## When you change the boot camp's SKILL.md
 

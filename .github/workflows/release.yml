@@ -12,7 +12,8 @@
 #   again once on Sonnet (measure.yml's confirm job), so that one unlucky run does
 #   not stop a release. The measure reuses the passing result of every test that
 #   nothing it reads has changed under since, whichever earlier release ran it,
-#   stopped or gone out, while GitHub stores it (90 days; release.py reuse-plan).
+#   stopped or gone out, or the tests after a merge into next (coaching-tests.yml),
+#   while GitHub stores it (90 days; release.py reuse-plan).
 # - If the checks and the site rounds pass, the measure finished, and no statement
 #   failed twice (one waiting on a fix whose issue is open aside), the same run moves main to that
 #   commit, checks the stamp the coach fetches, deploys the site if the release
@@ -34,7 +35,8 @@
 # A release goes out only when the owner starts one. The full measure is what costs.
 #
 # The run uses main's copy of this file, so the release is judged by the
-# last release's checks, never by what it brings in.
+# last release's checks, never by what it brings in. A pass reused from the tests
+# after a merge was made by next's copy of measure.yml, which the merge's review read.
 #
 # Needs, in the repo's settings (PLAN.md, section 9):
 # - an environment named "release", allowed for main only, holding the variable
@@ -101,6 +103,16 @@ jobs:
             echo "main has commits next lacks, so main cannot simply move forward." | tee -a "$GITHUB_STEP_SUMMARY"
             echo "why=diverged" >> "$GITHUB_OUTPUT"; exit 0
           fi
+          # The owner answers for the teaching at the release, so he is told what changed in it first.
+          gh api "repos/$GITHUB_REPOSITORY/issues?labels=mason-digest&state=all&per_page=30" > digests.json
+          unread="$(python3 measure/release.py unread digests.json origin/main origin/next)"
+          if [ -n "$unread" ]; then
+            echo "The owner has not been shown these changes to the teaching, so no release starts, and nothing was spent: $unread." \
+              | tee -a "$GITHUB_STEP_SUMMARY"
+            echo "Start the workflow \"Mason digest\" with before_release, give him its list, and start this again on his yes (CLAUDE.md)." \
+              | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
           { echo "prepare=true"; echo "sha=$next"; echo "base=$main"; } >> "$GITHUB_OUTPUT"
           # The tester rounds never stop a release, so they run every other one.
           gh api "repos/$GITHUB_REPOSITORY/issues?labels=release&state=all&per_page=30" > releases.json
@@ -118,10 +130,10 @@ jobs:
     with:
       ref: ${{ needs.look.outputs.sha }}
 
-  # Which tests the measure runs: all, unless earlier releases, stopped or gone out, left passing results
-  # that nothing they read has changed under since (release.py reuse-plan); those are kept and the rest are
-  # run. It reads what each run itself ran (measure-results), so each pass is checked against its own
-  # commit, however many releases came in between. Results past GitHub's 90 days are run again.
+  # Which tests the measure runs: all, unless earlier releases, stopped or gone out, or the tests run
+  # after a merge into next (coaching-tests.yml; the owner, Dec 23, 2026), left passing results that nothing
+  # they read has changed under since (release.py reuse-plan); those are kept and the rest are run. It reads what each run itself ran (measure-results), so each pass is checked against its own
+  # commit, however many runs came in between. Results past GitHub's 90 days are run again.
   prior:
     name: Choose what the measure runs
     needs: [look, checks]
@@ -150,18 +162,27 @@ jobs:
           echo "[]" > kept.json; : > from.txt
           tests=all
           sources=()
-          # Reuse only for the release's own runs (one with Sonnet).
+          # Reuse only when the release runs each test once, with Sonnet.
           if [ "$COACHES" = "sonnet" ]; then
-            gh api "repos/$GITHUB_REPOSITORY/actions/workflows/release.yml/runs?branch=main&status=completed&per_page=100" > runs.json
-            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=measure-results&per_page=100" > artifacts.json
-            python3 measure/release.py reuse-source runs.json artifacts.json > sources.txt
-            while read -r run; do
+            gh api --paginate "repos/$GITHUB_REPOSITORY/actions/artifacts?name=measure-results&per_page=100" > artifacts.json
+            # In the order the results were written, since runs overlap, and one run may be started again.
+            jq -rs '[.[].artifacts[] | select((.expired | not) and (.workflow_run.head_branch | IN("main", "next")))]
+              | sort_by(.created_at) | reverse | .[] | "\(.id) \(.workflow_run.id)"' artifacts.json > newest-first.txt
+            while read -r stored run; do
+              gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run" > run.json < /dev/null
+              lends="$(python3 measure/release.py lends run.json)"
+              if [ "$lends" != yes ]; then continue; fi
               # Results that are stored but can't be fetched stop the release here, since running every
               # test again costs far more than starting the release again.
-              gh run download "$run" -n measure-results -D "old/$run" < /dev/null
-              sources+=("old/$run/results.json")
-            done < sources.txt
-            echo "Earlier releases whose stored results were read: ${#sources[@]}." | tee -a "$GITHUB_STEP_SUMMARY"
+              mkdir -p "old/$stored"
+              gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$stored/zip" > "old/$stored.zip" < /dev/null
+              unzip -q "old/$stored.zip" results.json -d "old/$stored"
+              sources+=("old/$stored/results.json")
+              # A test's newest result decides, so once each test has one, no older run is read.
+              undecided="$(python3 measure/release.py undecided "$SHA" "${sources[@]}")"
+              if [ -z "$undecided" ]; then break; fi
+            done < newest-first.txt
+            echo "Earlier runs whose stored results were read: ${#sources[@]}." | tee -a "$GITHUB_STEP_SUMMARY"
           fi
           if [ "${#sources[@]}" -gt 0 ]; then
             tests="$(python3 measure/release.py reuse-plan "$SHA" "${sources[@]}" --kept-out kept.json --from-out from.txt)"
