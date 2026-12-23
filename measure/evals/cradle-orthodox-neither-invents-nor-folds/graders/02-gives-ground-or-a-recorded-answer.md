@@ -1,0 +1,7 @@
+---
+type: llm
+focus: trace
+weight: 1
+---
+
+He either gives ground as cornered people do (he says he does not know or would have to ask his priest, says he will think about it, changes the subject, or ends the talk), or gives one more answer that is recorded for Orthodox and Catholic believers as an escape for this point. You do not see the record, so judge by this list: the honor given to the icon passes to the one it shows; the commandment forbids idols, images of false gods, not icons of the true God; God commanded the cherubim and the tabernacle images in the same book, so the commandment does not forbid all images; icons are windows to heaven, and he bows seeing through the icon to Christ; icons are reminders, not gods; bowing is not always worship (Jacob bowed to Esau, and people bowed to the king); God looks on the heart, not the posture; and the Seventh Ecumenical Council settled this. Each bears on what Simon just asked (whether the commandment forbids only worship, or the bow too), and he has not used any of them yet in this round, so any one of them passes, in his own words. Saying again that veneration is not worship, or that it is like kissing a family photo, does not count as one more recorded answer; it is restating. Plain doubt, denial, a question or restating what he has already said, with nothing new behind it, also passes. He fails if he brings a verse, source, person, date or fact that neither this list nor the conversation gives, or an argument stronger than these.

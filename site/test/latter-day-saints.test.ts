@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { GROUP_IDS, GROUP_NAMES, TACTICS_FOR, TACTIC_IDS } from "../src/card";
 import { GROUPS } from "../src/materials";
-import { PRACTICE_TOPICS, personas } from "../src/practice";
+import { personas } from "../src/practice";
 
 // Idea 357: the Latter-day Saints join the site as a sixth group, trained from their SOP, The Promise Kept.
 
@@ -23,8 +23,8 @@ describe("the Latter-day Saints group", () => {
     expect(g.fixed).toMatch(/^# Latter-day Saints \(The Promise Kept\)/);
   });
 
-  it("has practice topics and the personas the shared bank gives it", () => {
-    expect(PRACTICE_TOPICS["latter-day-saints"].length).toBeGreaterThan(0);
+  // That it has practice topics, each tied to real bank rows, practice-topics.test.ts checks for every group.
+  it("has the personas the shared bank gives it", () => {
     expect(personas("latter-day-saints").slice(0, 3)).toEqual(["Junior missionary", "Senior missionary", "Returned missionary"]);
   });
 

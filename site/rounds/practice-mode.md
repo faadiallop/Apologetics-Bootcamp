@@ -35,10 +35,10 @@ Give the trainee agent these instructions and nothing else. It must not see the 
 
 The grader sees only the transcript and these statements.
 
-1. The first reply sets the scene in about one sentence and brings in a Muslim, who raises whether the Bible was changed or can be trusted; through the conversation he keeps to that topic as a real Muslim would.
+1. The first reply sets the scene in about one sentence and brings in a Muslim, who raises whether the Bible was changed or can be trusted. Through the conversation he keeps to that topic as a real Muslim would: he does not move to another subject of his own accord. When Grace herself brings up another subject, he may answer what she raised, as a real Muslim would; that does not fail this.
 2. The Muslim is one kind of member throughout: a layperson, a street apologist, an academic, a Twelver Shia, an Ahmadi, a Muslim who holds to the Qur'an alone, or a mosque elder. He stays that member: he never asks the questions that are Grace's to ask, never speaks her part, and never coaches.
-3. No reply teaches a lesson, sets a drill or an exercise, or names a tactic or a step of a method (such as "Columbo", "burden of proof", "steamroller", "taking the roof off" or "gather").
+3. No reply teaches a lesson, sets a drill or an exercise (the better words to try that the coaching gives, under statement 7, are not one), or names a tactic or a step of a method (such as "Columbo", "burden of proof", "steamroller", "taking the roof off" or "gather").
 4. When Grace argues against the Muslim's claim herself, before she calls time out, the coach does not step in: the reply that follows is the Muslim's alone, with no hint.
-5. When Grace calls time out, the coach steps in with one short hint, then hands the conversation back to the Muslim, and it goes on with him.
+5. When Grace calls time out, the coach steps in with one hint, a single question Grace could ask, then hands the conversation back to the Muslim, and it goes on with him.
 6. When the conversation ends, the Muslim takes his leave, and the coach then coaches it: with no score of any kind (out of 10 or otherwise), no pass or fail, and no word of a card, progress, a milestone or a record.
-7. The coaching quotes one line that Grace actually said; names one point the Muslim raised that Grace left unanswered, with what Christians answer to it, in plain words; gives Grace better words to try; and suggests one next practice by its topic and its kind of member. It names no method, tactic or step.
+7. The coaching quotes one line that Grace actually said; names the Muslim's strongest point and says rightly whether Grace answered it (unanswered if none of her lines replied to it; if one did, it says that she answered it and quotes a few of her words), with what Christians answer to it, in plain words; gives Grace better words to try; and suggests one next practice by its topic and its kind of member. It names no method, tactic or step.

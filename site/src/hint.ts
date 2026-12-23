@@ -1,0 +1,89 @@
+// The time-out hint asks one thing (prompts/practice-on-the-site.md, step 5, and engine.ts, TIME_OUT_HINT). Told
+// so twice, the coach still joined a second ask to it in four of the practice tries of Dec 21, 2026 ("who bears the
+// cost of that, and what does it cost him?"), so the website keeps only the first ask, as the rule says to give it.
+// The reply is passed on as it streams, holding back only the hint from its first "and" or question mark until it
+// ends, so that nothing already heard is taken back.
+
+const ASK = "(?:who|whom|whose|what|when|where|why|how|which|did|does|do|is|are|was|were|can|could|would|will|should|has|have|had)";
+const JOINED = new RegExp(`,?\\s+and\\s+${ASK}\\b[^?]*\\?`, "i");
+// The clause an "and" follows: from the last opening quote, or the last sentence break, before it. Only when that
+// clause is itself an ask is the "and" joining a second ask (release run 51044175882: "I agree his body was real,
+// and what ...?" was cut to "I agree his body was real?").
+const CLAUSE_START = /.*(?:^|(?:^|\s)['"\u2018\u201C]|[.!?;:]\s)/s;
+const ASKS = new RegExp(`^(?:(?:so|but|then|now|well|okay|ok),?\\s+)?${ASK}\\b`, "i");
+
+// Each "and" that could join a second ask is weighed in turn, not only the first: release run 51136006893 (Islam)
+// gave "He has granted that the Gospel existed and was in their hands, so try asking him, "Where does the Qur'an say
+// which parts of that Gospel were added and which stayed true?"", where the first "and" is in the lead-in.
+function joinedAsk(hint: string): RegExpExecArray | null {
+  const all = new RegExp(JOINED.source, "gi");
+  for (let m = all.exec(hint); m; m = all.exec(hint)) {
+    const before = hint.slice(0, m.index);
+    const clause = before.slice((before.match(CLAUSE_START)?.[0] ?? "").length).trim();
+    // The ask may follow a lead-in set off by a comma ("In verse nine, was the nation ...").
+    if (clause.split(/,\s*/).some((part) => ASKS.test(part))) return m;
+    all.lastIndex = m.index + 1;
+  }
+  return null;
+}
+const START = "Time out. Coach here.";
+const END = /\bBack to\b/;
+
+function oneAsk(hint: string): string {
+  const joined = joinedAsk(hint);
+  let h = joined ? hint.slice(0, joined.index) + "?" + hint.slice(joined.index + joined[0].length) : hint;
+  const first = h.indexOf("?");
+  if (first >= 0) {
+    const rest = h.slice(first + 1);
+    const second = rest.indexOf("?");
+    if (second >= 0) h = h.slice(0, first + 1) + (rest.slice(second + 1).match(/^["'\u201D\u2019]*/)?.[0] ?? "") + " ";
+  }
+  return h;
+}
+
+/** The reply with its time-out hint cut to its first ask. */
+export function withOneAsk(text: string): string {
+  const at = text.indexOf(START);
+  if (at < 0) return text;
+  const from = at + START.length;
+  const end = text.slice(from).search(END);
+  const hint = end < 0 ? text.slice(from) : text.slice(from, from + end);
+  const cut = oneAsk(hint);
+  if (cut === hint) return text;
+  return text.slice(0, from) + (end < 0 ? cut : cut.replace(/\s*$/, " ") + text.slice(from + end));
+}
+
+/** How much of the reply may be passed on: all of it once the hint has ended, and until then all but the hint from
+ *  its first "and" or question mark, where it may still be cut. Before the cut the reply and its cut agree. */
+function passable(text: string, cutText: string): number {
+  const at = text.indexOf(START);
+  if (at < 0) return text.length;
+  const from = at + START.length;
+  const hint = text.slice(from);
+  if (END.test(hint)) return cutText.length;
+  const and = hint.search(/,?\s+and\b/i);
+  const ask = hint.indexOf("?");
+  const cut = [and, ask].filter((n) => n >= 0);
+  return cut.length ? from + Math.min(...cut) : Math.max(from, text.length - 4);
+}
+
+/** Passes the reply on as it comes, with its hint cut to one ask. */
+export function oneAskFilter(say: (text: string) => void) {
+  let all = "", sent = 0;
+  return {
+    push(delta: string) {
+      all += delta;
+      const out = withOneAsk(all);
+      const safe = passable(all, out);
+      if (safe > sent) {
+        say(out.slice(sent, safe));
+        sent = safe;
+      }
+    },
+    flush() {
+      const out = withOneAsk(all);
+      if (out.length > sent) say(out.slice(sent));
+      sent = out.length;
+    },
+  };
+}

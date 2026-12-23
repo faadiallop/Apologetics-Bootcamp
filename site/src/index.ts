@@ -1,5 +1,6 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { makeBridgeModels, makeModels } from "./anthropic";
+import { makeAnswerCheck } from "./point-check";
 import { generateCode, hashCode, openCode, sealCode, same } from "./auth";
 import { GROUP_IDS, checkCard, dayIn, endsAPart, freshCard, lessonUnderWay, mergeCard, withCounts, zoneOf } from "./card";
 import type { GroupId } from "./card";
@@ -274,10 +275,10 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
     else if (laterDay) text += `\n\n[Site note, not said by the trainee: today is ${today}. He has come back to this session after a break.]`;
   } else if (practice) {
     if (!GROUPS[group]) return json({ error: "Choose a group first.", groups: Object.keys(GROUPS) }, 400);
-    const start = practiceStart(group as GroupId, practice);
+    const start = practiceStart(group as GroupId, practice, undefined, user.name);
     if ("error" in start) return json({ error: start.error }, 400);
     id = PRACTICE_ID + crypto.randomUUID();
-    session = newPracticeSession(today, start.topic, start.member);
+    session = newPracticeSession(today, start.topic, start.member, start.name);
     text = PRACTICE_START;
   } else {
     if (!GROUPS[group]) return json({ error: "Choose a group first.", groups: Object.keys(GROUPS) }, 400);
@@ -329,7 +330,7 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
   const mode = session.mode ?? "training";
   const models = onSubscription(env, request)
     ? makeBridgeModels(env.COACH_BRIDGE_URL || "http://127.0.0.1:8788", id, group, record, mode)
-    : makeModels(env.ANTHROPIC_API_KEY, group, record, mode);
+    : makeModels(env.ANTHROPIC_API_KEY, group, record, mode, mode === "practice" ? makeAnswerCheck(env.ANTHROPIC_API_KEY, record) : undefined);
 
   const { readable, writable } = new TransformStream<Uint8Array, Uint8Array>();
   const writer = writable.getWriter();

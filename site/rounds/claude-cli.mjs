@@ -5,7 +5,7 @@
 // argument (a trainee's instructions, a JSON schema) into words and drops the rest. So the
 // program the shim points at is started directly instead: a .js file through Node, or an .exe.
 
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { win32 } from "node:path";
 
@@ -34,4 +34,21 @@ export function claudeCommand(platform = process.platform, where = findOnPath, r
     if (target) return { command: target, prefix: [] };
   }
   throw new Error("Claude Code was not found on the path as an .exe or an npm .cmd shim; install it, or run the round on Linux.");
+}
+
+// One question to Claude Code with no tools, on the owner's own sign-in (the owner, Dec 21, 2026: "all testing
+// should run on my personal usage"), as the rounds ask their trainee and their grader. cli: claudeCommand()'s answer.
+export function askClaude(cli, prompt, { model, system, schema }) {
+  const a = [...cli.prefix, "-p", "--model", model, "--tools", "", "--no-session-persistence", "--strict-mcp-config"];
+  if (system) a.push("--system-prompt", system);
+  if (schema) a.push("--output-format", "json", "--json-schema", JSON.stringify(schema));
+  return new Promise((ok, no) => {
+    const p = spawn(cli.command, a, { timeout: 5 * 60_000, env: { ...process.env, SITE_TEST_ANTHROPIC_API_KEY: "" } });
+    let out = "", err = "";
+    p.stdout.on("data", (d) => (out += d));
+    p.stderr.on("data", (d) => (err += d));
+    p.on("error", no);
+    p.on("close", (c) => (c === 0 ? ok(out) : no(new Error(`claude exited ${c}: ${err.slice(0, 400)}`))));
+    p.stdin.end(prompt);
+  });
 }

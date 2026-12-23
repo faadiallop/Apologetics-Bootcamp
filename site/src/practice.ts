@@ -1,5 +1,6 @@
 import type { GroupId } from "./card";
 import { GROUPS } from "./materials";
+import { chooseMemberName } from "./member-name";
 import sharedBank from "../../skills/apologetics-boot-camp/sops/20-response-bank.md";
 
 export interface Topic {
@@ -57,9 +58,21 @@ export const PRACTICE_TOPICS: Record<GroupId, Topic[]> = {
   ],
 };
 
+/** The numbers of the rows a bank keeps for what the group's members say. */
 function memberRows(bank: string): Set<number> {
   const first = bank.split(/^## /m).slice(0, 2).join("## ");
   return new Set([...first.matchAll(/^\| *(\d+) *\|/gm)].map((m) => Number(m[1])));
+}
+
+/** The numbers of a group's response-bank rows, each a claim with the reply the owner approved. */
+export const bankRows = (group: GroupId): number[] => [...memberRows(GROUPS[group].bank)];
+
+/** Each member row of a group's bank with what the member says there, its first cell: [row, his words]. The ending
+ *  shows the coach the words of the row he named, so that he can see whether they make the claim he quoted (release
+ *  run 51334558064: "Those were angels" was given row 46, on "God is not a man"). */
+export function bankClaims(group: GroupId): [number, string][] {
+  const first = GROUPS[group].bank.split(/^## /m).slice(0, 2).join("## ");
+  return [...first.matchAll(/^\| *(\d+) *\| *(.*?) *\|/gm)].map((m) => [Number(m[1]), m[2]]);
 }
 
 export function topicProblems(topics: Record<string, Topic[]>): string[] {
@@ -84,16 +97,33 @@ export function personas(group: GroupId): string[] {
   return [...sharedBank.matchAll(/^\| ([^|]+?) \| ([^|]+?) \| [^|]+\|$/gm)].filter((m) => m[1] === SOP_NAMES[group]).map((m) => m[2]);
 }
 
-export type Start = { topic: Topic; member: string } | { error: string };
+/** Personas the group's material says its practice topics cannot run with. The Witness bank says the
+ *  Bread of Life cannot run with the former Witness who is done with religion (row 28), and no Witness
+ *  topic draws on his rows (26 to 28). He stays in the bank and the training plan. */
+const NOT_FOR_PRACTICE: Partial<Record<GroupId, string[]>> = {
+  "jehovahs-witnesses": ["Ex-Witness, done with religion"],
+  // Release run 51076284982: a Coptic member on the councils topic held only the first three councils and argued
+  // from the councils. For now the icon group's practice is with Eastern Orthodox and Catholic members (the owner,
+  // Dec 22, 2026: "Eastern Orthodox and Catholic ... adding Oriental or Coptic can wait for later").
+  "icon-veneration": ["Oriental Orthodox"],
+};
 
-export function practiceStart(group: GroupId, asked: { topic?: unknown; member?: unknown }, pick = (n: number) => Math.floor(Math.random() * n)): Start {
+/** The personas a practice conversation can use: the group's, less those its topics cannot run with. */
+export function practiceMembers(group: GroupId): string[] {
+  const out = NOT_FOR_PRACTICE[group] ?? [];
+  return personas(group).filter((m) => !out.includes(m));
+}
+
+export type Start = { topic: Topic; member: string; name: string } | { error: string };
+
+export function practiceStart(group: GroupId, asked: { topic?: unknown; member?: unknown }, pick = (n: number) => Math.floor(Math.random() * n), traineeName = ""): Start {
   const topics = PRACTICE_TOPICS[group];
   const topic = asked.topic === undefined || asked.topic === "any" ? topics[pick(topics.length)] : topics.find((t) => t.id === asked.topic);
   if (!topic) return { error: "That topic is not one of this group's practice topics." };
-  const members = personas(group);
+  const members = practiceMembers(group);
   const member = asked.member === undefined ? members[pick(members.length)] : members.find((m) => m === asked.member);
   if (!member) return { error: "That kind of member is not one of this group's." };
-  return { topic, member };
+  return { topic, member, name: chooseMemberName(group, traineeName, pick) };
 }
 
 export interface NextPractice {
@@ -104,5 +134,5 @@ export interface NextPractice {
 
 export function nextPractice(group: GroupId, topicId: string, member: string): NextPractice | null {
   const topic = PRACTICE_TOPICS[group].find((t) => t.id === topicId);
-  return topic && personas(group).includes(member) ? { topic: topic.id, topic_name: topic.name, member } : null;
+  return topic && practiceMembers(group).includes(member) ? { topic: topic.id, topic_name: topic.name, member } : null;
 }

@@ -1,0 +1,151 @@
+import { bankClaims } from "../src/practice";
+import { type ChildProcess, spawn } from "node:child_process";
+import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { createServer } from "node:net";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { afterAll, beforeAll } from "vitest";
+import { makeBridgeModels } from "../src/anthropic";
+import type { GroupId } from "../src/card";
+
+// A stand-in for Claude Code under the real local bridge (local/coach-bridge.mjs), its real tool server
+// (local/coach-tools.mjs) and the website's own code (makeBridgeModels), for tests that replay the coach's steps.
+// Each run of the stand-in plays the next list of messages it is given: so a test can play what the coach did
+// each time the site asked him, as the bridge's record of a round shows it (GET /trace, rounds/coach-steps.mjs).
+// Taken from test/practice-ending-replay.test.ts, which keeps its own copy.
+
+export type Block = { say: string } | { tool: string; input?: Record<string, unknown> };
+
+export function useFakeCoach() {
+  const root = mkdtempSync(join(tmpdir(), "practice-ending-"));
+  const fake = join(root, "claude");
+  const fakeScript = join(root, "fake-claude.mjs");
+  const script = join(root, "script.json");
+  const runs = join(root, "runs.jsonl");
+  const counter = join(root, "counter.txt");
+  const checkAnswer = join(root, "check.txt");
+  const checksAsked = join(root, "checks-asked.txt");
+
+  writeFileSync(
+    fakeScript,
+    `import { appendFileSync, readFileSync, writeFileSync } from "node:fs";
+  import { spawn } from "node:child_process";
+  const args = process.argv.slice(2);
+  let stdin = "";
+  for await (const chunk of process.stdin) stdin += chunk;
+  // The answer check asks Claude Code with no tool server: answer it.
+  if (!args.includes("--mcp-config")) { appendFileSync(${JSON.stringify(checksAsked)}, stdin + "\\n\\f\\n"); let a = "none"; try { a = readFileSync(${JSON.stringify(checkAnswer)}, "utf8") || a; } catch {} process.stdout.write(a + "\\n"); process.exit(0); }
+  const server = JSON.parse(readFileSync(args[args.indexOf("--mcp-config") + 1], "utf8")).mcpServers.coach;
+  const tools = spawn(server.command, server.args, { env: { ...process.env, ...server.env }, stdio: ["pipe", "pipe", "inherit"] });
+  let held = "", waiting = new Map(), next = 1;
+  tools.stdout.on("data", (d) => {
+    held += d;
+    let at;
+    while ((at = held.indexOf("\\n")) >= 0) {
+      const m = JSON.parse(held.slice(0, at)); held = held.slice(at + 1);
+      waiting.get(m.id)?.(m); waiting.delete(m.id);
+    }
+  });
+  const ask = (method, params) => new Promise((r) => { const id = next++; waiting.set(id, r); tools.stdin.write(JSON.stringify({ jsonrpc: "2.0", id, method, params }) + "\\n"); });
+  const out = (o) => process.stdout.write(JSON.stringify(o) + "\\n");
+  await ask("initialize", {});
+  out({ type: "system", subtype: "init", session_id: "fake-session" });
+  const replies = [];
+  const plays = JSON.parse(readFileSync(${JSON.stringify(script)}, "utf8"));
+  const n = Number(readFileSync(${JSON.stringify(counter)}, "utf8") || "0");
+  writeFileSync(${JSON.stringify(counter)}, String(n + 1));
+  for (const message of plays[Math.min(n, plays.length - 1)] ?? []) {
+    out({ type: "stream_event", event: { type: "message_start", message: { usage: {} } } });
+    const calls = [];
+    for (const b of message) {
+      if (b.say) {
+        out({ type: "stream_event", event: { type: "content_block_delta", delta: { type: "text_delta", text: b.say } } });
+        out({ type: "assistant", message: { content: [{ type: "text", text: b.say }] } });
+      } else {
+        const id = "t" + Math.random().toString(36).slice(2);
+        out({ type: "assistant", message: { content: [{ type: "tool_use", id, name: "mcp__coach__" + b.tool, input: b.input ?? {} }] } });
+        calls.push([id, b]);
+      }
+    }
+    out({ type: "stream_event", event: { type: "message_delta", usage: { input_tokens: 1, output_tokens: 1 } } });
+    out({ type: "stream_event", event: { type: "message_stop" } });
+    for (const [id, b] of calls) {
+      const r = await ask("tools/call", { name: b.tool, arguments: b.input ?? {} });
+      replies.push([b.tool, r.result.content[0].text]);
+      appendFileSync(${JSON.stringify(runs)}, JSON.stringify({ replies }) + "\\n");
+      out({ type: "user", message: { content: [{ type: "tool_result", tool_use_id: id }] } });
+    }
+  }
+  out({ type: "result", session_id: "fake-session", usage: { input_tokens: 1, output_tokens: 1 } });
+  tools.kill();
+  `,
+  );
+  writeFileSync(fake, `#!/bin/sh\nexec ${JSON.stringify(process.execPath)} ${JSON.stringify(fakeScript)} "$@"\n`);
+  chmodSync(fake, 0o755);
+
+  let bridge: ChildProcess;
+    const state = { base: "" };
+
+  beforeAll(async () => {
+    const port = await new Promise<number>((resolve) => {
+      const s = createServer();
+      s.listen(0, "127.0.0.1", () => { const { port } = s.address() as { port: number }; s.close(() => resolve(port)); });
+    });
+    state.base = `http://127.0.0.1:${port}`;
+    mkdirSync(join(root, "tmp"));
+    bridge = spawn(process.execPath, [join(__dirname, "..", "local", "coach-bridge.mjs")], {
+      env: { ...process.env, COACH_BRIDGE_PORT: String(port), CLAUDE_BIN: fake, TMPDIR: join(root, "tmp"), POINT_CHECK_API_KEY: "" },
+      stdio: ["ignore", "pipe", "pipe"],
+    });
+    await new Promise<void>((resolve, reject) => {
+      bridge.stdout!.on("data", (d) => { if (String(d).includes("listening")) resolve(); });
+      bridge.on("exit", (code) => reject(new Error(`the bridge exited (${code})`)));
+    });
+  }, 20000);
+
+  afterAll(() => {
+    bridge?.kill();
+    rmSync(root, { recursive: true, force: true });
+  });
+
+
+  // The stand-in copies, beside each row it names, what that row's member says, as the coach is asked to, unless the
+  // play gives other words.
+  const withRowWords = (plays: Block[][][], group: GroupId) => {
+    const words = new Map(bankClaims(group));
+    return plays.map((run) => run.map((message) => message.map((b) =>
+      "tool" in b && b.tool === "check_point" && b.input && !("row_says" in b.input) && words.has(b.input.row as number)
+        ? { ...b, input: { ...b.input, row_says: words.get(b.input.row as number) } } : b)));
+  };
+
+  // Each item of plays is what the stand-in does on one run: its messages, each a list of words and tool calls.
+  // check: what the answer check answers. Gives back what the site said, how often it asked the bridge, what each tool
+  // answered on the last run, the bridge's record, and each answer check's question.
+  async function ending(plays: Block[][][], history: { role: "user" | "assistant"; content: string }[], check = "none", group: GroupId = "islam") {
+    writeFileSync(checkAnswer, check);
+    writeFileSync(checksAsked, "");
+    writeFileSync(script, JSON.stringify(withRowWords(plays, group)));
+    writeFileSync(runs, "");
+    writeFileSync(counter, "0");
+    const asked: string[] = [];
+    const realFetch = globalThis.fetch;
+    globalThis.fetch = (async (url: string, init?: RequestInit) => {
+      if (String(url).endsWith("/coach")) asked.push(String(init?.body ?? ""));
+      return realFetch(url, init);
+    }) as typeof fetch;
+    try {
+      const said: string[] = [];
+      const reply = await makeBridgeModels(state.base, "site-" + Math.random(), group, () => {}, "practice").coach(history, (t) => said.push(t));
+      // The website goes on once the bridge has the end; the stand-in's last tool reply comes just after.
+      await new Promise((r) => setTimeout(r, 700));
+      const replies = readFileSync(runs, "utf8").trim().split("\n").filter(Boolean).map((l) => JSON.parse(l).replies as [string, string][]).at(-1) ?? [];
+      const trace = await (await realFetch(state.base + "/trace")).json();
+      const checks = readFileSync(checksAsked, "utf8").split("\n\f\n").filter(Boolean);
+      return { reply, said: said.join(""), requests: asked.length, replies, trace, checks };
+    } finally {
+      globalThis.fetch = realFetch;
+    }
+  }
+
+  return { ending, base: () => state.base };
+}

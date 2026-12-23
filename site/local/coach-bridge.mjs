@@ -5,6 +5,8 @@ import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { askClaudeCode, findAnswer } from "./point-check.mjs";
+import { CLAIM_REPLIES, END_REPLIES, hintsIn, judgeClaim, judgeEnd, newEnding, outcomeOf } from "../src/ending-parts.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.COACH_BRIDGE_PORT || 8788);
@@ -38,6 +40,22 @@ const CLAUDE = findClaude();
 
 const claudeSessionBySiteSession = new Map();
 const spoken = new Map();
+// Each run's ending (src/ending-parts.mjs): the check's request the site built, with places for the answer and the
+// conversation, the site's answers, the conversation's lines, the state of the ending's parts, what the check found
+// once asked, and how to end the run once an end is taken.
+const endings = new Map();
+// The coach's own words in a text: what is left outside the member's marks.
+const coachWords = (text) => /\p{L}/u.test(text.replace(/<member>[\s\S]*?(<\/member>|$)/g, ""));
+// The record of what the coach did and what the site answered, in the order it happened, for each round's
+// report (rounds/coach-steps.mjs). Practice rounds of Dec 21, 2026 failed at the end of a practice in ways no
+// report could show, since none kept the coach's tool calls; GET /trace gives this record.
+const traces = [];
+const TRACE_LIMIT = 4000;
+function trace(run, kind, fields = {}) {
+  traces.push({ at: Date.now(), run: String(run).slice(0, 8), kind, ...fields });
+  if (traces.length > TRACE_LIMIT) traces.splice(0, traces.length - TRACE_LIMIT);
+}
+const clip = (text, n = 120) => String(text ?? "").replace(/\s+/g, " ").trim().slice(0, n);
 
 function contentText(content) {
   return typeof content === "string" ? content : content.map((b) => (b.type === "text" ? b.text : "")).join("\n");
@@ -70,7 +88,12 @@ function runCoach(body, write) {
   return new Promise((resolve) => {
     const run = randomUUID();
     spoken.set(run, false);
+    const ending = { request: body.check ?? null, checked: body.checked ?? {}, lines: body.checkLines ?? [], state: newEnding(body.member ?? "", body.scene ?? "", body.rows ?? [], hintsIn(body.messages ?? [])),
+      found: Promise.resolve([]), finish: null };
+    endings.set(run, ending);
     const { words, resume } = promptFor(body.session, body.messages);
+    trace(run, "start", { session: String(body.session).slice(0, 8), messages: body.messages.length, resumed: Boolean(resume),
+      last: clip(contentText(body.messages[body.messages.length - 1].content)) });
 
     const systemFile = join(WORK, `system-${run}.md`);
     writeFileSync(systemFile, body.system.join("\n\n") +
@@ -105,6 +128,8 @@ function runCoach(body, write) {
       done = true;
       write({ done: { model: body.model, usage, stop_reason: stopReason, content, ...extra } });
     };
+    // An end taken (POST /end) is his last message: the website says the ending it carries.
+    ending.finish = (ended) => { lastMessage = true; stopReason = "tool_use"; finish({ ended }); };
 
     child.stdout.on("data", (chunk) => {
       held += chunk;
@@ -134,9 +159,14 @@ function runCoach(body, write) {
         if (m.type === "assistant") {
           for (const b of m.message?.content ?? []) {
             if (b.type === "text" && b.text) content.push({ type: "text", text: b.text, citations: null });
+            if (b.type === "text" && b.text) trace(run, "text", { coach: coachWords(b.text), said: clip(b.text) });
             if (b.type === "tool_use" && b.name.startsWith(PREFIX)) {
-              content.push({ type: "tool_use", id: b.id, name: b.name.slice(PREFIX.length), input: b.input });
-              if (spoken.get(run)) { lastMessage = true; stopReason = "tool_use"; }
+              const name = b.name.slice(PREFIX.length);
+              content.push({ type: "tool_use", id: b.id, name, input: b.input });
+              // The ending's parts are judged when their tools run (POST /check, POST /end); any other tool called after
+              // he has spoken ends his turn.
+              if (name !== "check_point" && name !== "end_practice" && spoken.get(run)) { lastMessage = true; stopReason = "tool_use"; }
+              trace(run, "tool", { name, ...(b.input?.claim ? { claim: clip(b.input.claim), row: b.input.row } : {}), last: lastMessage });
             }
           }
         }
@@ -153,7 +183,9 @@ function runCoach(body, write) {
     child.stderr.on("data", (d) => { err = (err + d).slice(-2000); });
     child.on("error", (e) => { if (!done) { done = true; write({ error: `Claude Code could not be started (${e.message}).` }); } resolve(); });
     child.on("close", (code) => {
+      trace(run, "end", { code, stopped: lastMessage ? "after his last message" : "by itself", stop_reason: stopReason });
       spoken.delete(run);
+      endings.delete(run);
       if (sessionId && (code === 0 || content.length)) claudeSessionBySiteSession.set(body.session, { id: sessionId, count: body.messages.length });
       if (!done) {
         if (code === 0) finish();
@@ -170,11 +202,56 @@ createServer(async (req, res) => {
   const url = new URL(req.url, SELF);
   if (req.method === "GET" && url.pathname === "/spoken") {
     res.writeHead(200, { "content-type": "application/json" });
-    return res.end(JSON.stringify({ spoken: spoken.get(url.searchParams.get("run")) === true }));
+    const run = url.searchParams.get("run");
+    return res.end(JSON.stringify({ spoken: spoken.get(run) === true }));
   }
   if (req.method === "GET" && url.pathname === "/") {
     res.writeHead(200, { "content-type": "text/plain" });
     return res.end(`The coach bridge is running, with Claude Code at ${CLAUDE}.\n`);
+  }
+  // The ending's parts as the coach's tools hand them over (coach-tools.mjs), judged by the website's own rule
+  // (src/ending-parts.mjs). A claim taken starts the check, which runs while he goes on; an end taken waits on what it
+  // finds and ends the run with the ending.
+  if (req.method === "POST" && (url.pathname === "/check" || url.pathname === "/end")) {
+    let raw = "";
+    for await (const chunk of req) raw += chunk;
+    const run = url.searchParams.get("run") ?? "";
+    const found = endings.get(run);
+    let args = {};
+    try { args = JSON.parse(raw) ?? {}; } catch {}
+    let text = "Unknown tool.";
+    if (found && url.pathname === "/check") {
+      const verdict = judgeClaim(found.state, args, found.lines);
+      if (verdict === "taken") found.found = findAnswer(found.request, found.state.claim.answer, found.lines, { ask: (b) => askClaudeCode(b, CLAUDE) });
+      text = found.checked[CLAIM_REPLIES[verdict]] ?? text;
+    } else if (found) {
+      const verdict = judgeEnd(found.state, args, found.lines);
+      if (verdict === "taken") {
+        const claim = found.state.claim || null;
+        const outcome = claim && outcomeOf(await found.found);
+        // What each asking found, for whoever reads the round: the site says nothing of it (outcomeOf).
+        const said = (await found.found).map((f) => (f ? f.join(" / ") || "none" : "no answer")).join(" | ");
+        trace(run, "check", { answer: outcome ?? "no claim", ...(said ? { reply: said } : {}) });
+        found.finish?.({ claim, outcome, end: found.state.end });
+      }
+      text = found.checked[END_REPLIES[verdict]] ?? text;
+    }
+    res.writeHead(200, { "content-type": "application/json" });
+    return res.end(JSON.stringify({ text }));
+  }
+  if (req.method === "GET" && url.pathname === "/trace") {
+    res.writeHead(200, { "content-type": "application/json" });
+    return res.end(JSON.stringify(traces));
+  }
+  if (req.method === "POST" && url.pathname === "/trace") {
+    let raw = "";
+    for await (const chunk of req) raw += chunk;
+    try {
+      const said = JSON.parse(raw);
+      trace(said.run ?? "", "reply", { name: clip(said.name, 40), text: clip(said.text) });
+    } catch {}
+    res.writeHead(204);
+    return res.end();
   }
   if (req.method !== "POST" || url.pathname !== "/coach") { res.writeHead(404); return res.end(); }
   let raw = "";

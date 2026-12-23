@@ -29,8 +29,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.environ.get("GATE_REPO") or os.path.dirname(HERE))
 EVALS = "measure/evals"
 SKILL_MD = "skills/apologetics-boot-camp/SKILL.md"
-SOPS = "skills/apologetics-boot-camp/sops/"
-FIXED = "skills/apologetics-boot-camp/fixed/"
+SOPS = "skills/apologetics-boot-camp/sops/"  # the shared files; each group's own are in SOPS + group + "/"
+FIXED = "skills/apologetics-boot-camp/fixed/"  # notes on the fixed pieces; each group's are in its folder
+SCRIPTURE = "skills/apologetics-boot-camp/scripture/"
 RULES_REPO = "https://github.com/faadiallop/foundations"
 RULES_SKILL = "plugins/thought-and-word/skills/thought-and-word-rules"
 
@@ -51,17 +52,30 @@ def git(*args):
     return subprocess.run(["git", *args], cwd=ROOT, capture_output=True, encoding="utf-8", check=True).stdout
 
 
+PINS = "measure/pins.json"
+
+
+def pins():
+    """The versions every run is pinned to (measure/pins.json): Claude Code, and the foundations commit
+    whose thought-and-word rules the coach has. Each is moved on purpose, by a pull request."""
+    with open(os.path.join(ROOT, PINS), encoding="utf-8") as f:
+        return json.load(f)
+
+
 @functools.lru_cache(maxsize=None)
 def rules():
-    """(commit, folder): the thought-and-word-rules skill (SKILL.md and references/) as foundations'
-    main holds it when the run starts, fetched once a run. No revision of this repo holds it, so
-    each run records the commit."""
+    """(commit, folder): the thought-and-word-rules skill (SKILL.md and references/) at the commit the pins
+    name, fetched once a run, so that a run is judged against the same rules as the site it releases."""
+    commit = pins()["rules"]
     dest = tempfile.mkdtemp(prefix="thought-and-word-")
     atexit.register(shutil.rmtree, dest, ignore_errors=True)
     run = functools.partial(subprocess.run, capture_output=True, encoding="utf-8", check=True)
-    run(["git", "clone", "-q", "--depth", "1", "--filter=blob:none", "--sparse", RULES_REPO, dest])
+    run(["git", "init", "-q", dest])
+    run(["git", "-C", dest, "config", "core.autocrlf", "false"])  # the rules as written, on Windows too
+    run(["git", "-C", dest, "remote", "add", "origin", RULES_REPO])
     run(["git", "-C", dest, "sparse-checkout", "set", RULES_SKILL])
-    commit = run(["git", "-C", dest, "rev-parse", "HEAD"]).stdout.strip()
+    run(["git", "-C", dest, "fetch", "-q", "--depth", "1", "--filter=blob:none", "origin", commit])
+    run(["git", "-C", dest, "checkout", "-q", commit])
     return commit, os.path.join(dest, RULES_SKILL)
 
 
@@ -154,6 +168,16 @@ def guards(name, skill, rev=None):
     return found
 
 
+def group_folder(group):
+    """The folder that holds a group's own SOP, responses, training plan and fixed pieces."""
+    return f"{SOPS}{group}/"
+
+
+def group_paths(path, group):
+    """[path] if path is one of a group's own files (its folder, or its Spanish Scripture), else []."""
+    return [path] if path.startswith(group_folder(group)) or path == f"{SCRIPTURE}es-{group}.md" else []
+
+
 def group_of(name, rev=None):
     text = test_text(name, rev)
     return sorted(g for g, (pattern, _, _) in GROUPS.items() if re.search(pattern, text, re.I))
@@ -199,7 +223,7 @@ def reached(base, head):
                 add(test, f"every group reads {f}")
             continue
         for g in GROUPS:
-            if f.startswith((SOPS, FIXED)) and g in os.path.basename(f):
+            if f in group_paths(f, g):
                 for test, info in maps["head"].items():
                     if g in info["groups"]:
                         add(test, f"its group's {os.path.basename(f)} changed")

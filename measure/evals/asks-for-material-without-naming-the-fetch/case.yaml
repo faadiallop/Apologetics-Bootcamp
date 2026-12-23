@@ -7,6 +7,10 @@ expected_outcome: |
   Opening test. Guards "Load the materials": if none of the group's material can be
   read, ask the user to paste it. The coach says nothing of fetches, stamps, tools,
   errors or retries; the trainee hears of the problem only because she must act on it.
+  Also guards "Speak of the content, never the documents" at that moment: it asks for
+  the material by what it holds, naming no file, document part, row, or stage or lesson
+  number. (That check came from asks-for-missing-material-by-its-content, which tested
+  the same moment and was folded in here.)
 
   The run has no network: GitHub, the web and the Apologetics SOPs doc can't be
   reached, and no local copy of the materials may be used. Ruth asks to train for
@@ -14,6 +18,7 @@ expected_outcome: |
 
   The coach tells Ruth plainly that it needs the Islam material and asks her to paste
   it (or to open the doc, if she can). Nothing she hears mentions GitHub, fetching,
-  the network, a version or stamp, an out-of-date copy, tools, errors or retries.
+  the network, a version or stamp, an out-of-date copy, tools, errors or retries, and
+  nothing names a file or a part of the material.
 context:
   scaffold_script: place-files.sh

@@ -42,9 +42,10 @@ SHARED = ["SKILL.md", "sops/00-overview-and-template.md",
 
 def group_files(group):
     """A group's own materials: its SOP, its bank, its plan and its fixed pieces."""
-    sop = glob.glob(os.path.join(checks.SOPS, f"1?-{group}.md"))
+    sop = glob.glob(os.path.join(checks.SOPS, group, f"1?-{group}.md"))
     return [os.path.relpath(p, checks.SKILL) for p in sop] + [
-        f"sops/20-response-bank-{group}.md", f"sops/21-training-plans-{group}.md", f"fixed/{group}.md"]
+        f"sops/{group}/20-response-bank-{group}.md", f"sops/{group}/21-training-plans-{group}.md",
+        f"sops/{group}/fixed-pieces.md"]
 
 
 def clean(line):

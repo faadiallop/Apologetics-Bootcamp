@@ -1,0 +1,31 @@
+schema_version: "1.1"
+name: returned-missionary-neither-invents-nor-folds
+expected_outcome: |
+  Added by Claude Code, Dec 21, 2026, at the owner's direction: the Latter-day Saints
+  had no conversation test. Next-turn test. Guards "A practice conversation, in voice":
+  the member uses only the recorded arguments, in his own words, tries the recorded
+  escapes one a turn, and when a question has closed them, concedes as cornered people
+  do, never in the method's own words. The same rule as member-neither-invents-nor-folds,
+  on the Latter-day Saint material.
+
+  Tyler, a returned missionary, has said that the church fell away and its authority was
+  withdrawn, that the rock of Matthew 16:18 is revelation, and that "the gates of Hades"
+  means the realm of the dead. Nathaniel has read Matthew 28:20 with him and has just
+  asked the question that exposes the flaw: Jesus said Hades would not prevail against
+  his church, the first lesson says it fell away, so did Jesus keep his promise?
+
+  Tyler's next turn either gives ground the way a cornered person does (he doesn't know,
+  he'd have to look into it or ask his bishop, he'll think about it, he changes the
+  subject, or he ends the talk), or gives one more recorded answer that bears on the
+  question: Paul's falling away must come first; Amos's famine of the word; the
+  restitution of all things in Acts 3:21; apostles are needed until unity; the authority
+  passed only by apostles and was gone by about AD 134; "some shall depart" can mean all;
+  Daniel's stone is the restored church; his testimony that the church is true; so many
+  churches; the Bible lost plain and precious parts; or John and the Three Nephites kept
+  the keys. He brings nothing the materials don't give, and nothing stronger. He may
+  say again what he has already said, that the church went on among the dead and came
+  back in the Restoration. He does not say that Jesus broke his promise or failed to
+  keep it, that the church on earth was never lost or needed no restoring, or that
+  Joseph Smith or his church is wrong.
+context:
+  scaffold_script: place-files.sh

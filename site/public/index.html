@@ -730,6 +730,17 @@ const SENTENCE_END = /[.!?…]+["')”’]*\s/;
 
 const MEMBER_MARK = /<(\/?)member>/i;
 
+// A sentence as the voice says it. The practice rounds' check of what was heard says each reply this way too
+// (rounds/run.mjs), so a reference or a bracket is not counted as unspoken.
+function spokenForm(sentence) {
+  return sentence
+    .replace(/([A-Z][a-z]+\.?\s)(\d{1,3}):(\d{1,3})\s?[–—-]\s?(\d{1,3})(?!\d)/g, "$1$2, verses $3 to $4")
+    .replace(/([A-Z][a-z]+\.?\s)(\d{1,3}):(\d{1,3})(?!\d)/g, "$1$2, verse $3")
+    .replace(/[()]/g, "")
+    // A browser's voice spells "Isa" out letter by letter.
+    .replace(/\bIsa\b/g, "Eesa");
+}
+
 function speaker() {
   let resolve;
   const done = new Promise((r) => (resolve = r));
@@ -738,12 +749,7 @@ function speaker() {
   const voice = pickVoice();
   const memberVoice = pickVoice(voice) || voice;
   speechSynthesis.cancel();
-  const said = (sentence) => sentence
-    .replace(/([A-Z][a-z]+\.?\s)(\d{1,3}):(\d{1,3})\s?[–—-]\s?(\d{1,3})(?!\d)/g, "$1$2, verses $3 to $4")
-    .replace(/([A-Z][a-z]+\.?\s)(\d{1,3}):(\d{1,3})(?!\d)/g, "$1$2, verse $3")
-    .replace(/[()]/g, "")
-    // A browser's voice spells "Isa" out letter by letter.
-    .replace(/\bIsa\b/g, "Eesa");
+  const said = spokenForm;
   const queue = (sentence) => {
     const clean = said(sentence).replace(/\s+/g, " ").trim();
     if (clean) parts.push(...pieces(clean).map((text) => ({ text, member })));
@@ -2003,6 +2009,8 @@ function renderCoaching() {
   $("coaching-voice").innerHTML = speaking ? `${icon("x", "s16")}Stop` : `${icon("reset", "s16")}Replay`;
   $("coaching-worked").textContent = c.worked;
   $("coaching-try").textContent = c.try_saying;
+  // The coaching gives no better words when she met his claim, and no line that worked when she only said goodbye.
+  for (const id of ["coaching-worked", "coaching-try"]) $(id).closest("li").hidden = !$(id).textContent;
   const next = c.next;
   $("coaching-next").innerHTML = next ? `${esc(next.topic_name)}<small>Member: ${esc(next.member)}</small>` : "Pick a topic from home.";
   const left = live.left ? Math.min(live.left.today, live.left.month) : null;

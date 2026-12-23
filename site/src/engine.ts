@@ -1,3 +1,6 @@
+import { oneAskFilter, withOneAsk } from "./hint";
+import { memberName, ownNameFilter, withoutOwnName } from "./member-name";
+import { givenNames, ungivenNamesFilter, withoutUngivenNames } from "./given-names";
 import { CROSSINGS_COUNTED, CROSSINGS_NEEDED, TACTIC_NAMES, memberInHand } from "./card";
 import type { CardSave } from "./card";
 import type { Topic } from "./practice";
@@ -96,14 +99,15 @@ export function newSession(card: string | null, today: string, fields: Record<st
   };
 }
 
-export function newPracticeSession(today: string, topic: Topic, member: string): Session {
+export function newPracticeSession(today: string, topic: Topic, member: string, name?: string): Session {
   return {
     lines: [],
     roundStart: null,
     mode: "practice",
     header:
       `[Site note, not said by the trainee: today is ${today}. This is a practice conversation, by voice: they speak, and your words are read aloud to them. ` +
-      `Its topic: ${topic.name}, drawn from rows ${topic.rows.join(", ")} of the group's response bank. The kind of member you play: ${member}.]\n\n`,
+      `Its topic: ${topic.name}, drawn from rows ${topic.rows.join(", ")} of the group's response bank. The kind of member you play: ${member}.` +
+      (name ? ` His name is ${name}: bring him in with "Here's ${name}".` : "") + "]\n\n",
   };
 }
 
@@ -194,21 +198,49 @@ export function sittingNotes(p: Plan | undefined): string[] {
   return [...(p.windDown ? [WIND_DOWN] : []), ...(p.closeAtPartEnd ? [CLOSE_AT_PART_END] : [])];
 }
 
+// A practice time-out: the hint's shape, given at the turn it applies. Its material lists questions in pairs, and
+// with the rule only among the practice prompt's steps the hint went on asking two things (Dec 21, 2026).
+export const TIME_OUT_HINT =
+  'they called time out. Say "Time out. Coach here.", then give one hint, a few words leading into one question that asks one thing ' +
+  '(Try asking him, "What makes you sure of that?"), with no second question joined to it by "and". Where the group\'s material ' +
+  'puts two or more questions together, give only the first: they will ask the next once the member has answered. ' +
+  'Then say "Back to" and the member\'s name, and nothing more.';
+
+const CALLS_TIME_OUT = /\btime[\s-]?out\b/i;
+
+export function practiceNotes(session: Session, text: string): string[] {
+  return session.mode === "practice" && CALLS_TIME_OUT.test(text) ? [TIME_OUT_HINT] : [];
+}
+
 function foldNotesIntoLine(text: string, notes: string[]): string {
   return text + notes.map(note).join("");
 }
 
 export async function takeTurn(session: Session, text: string, models: Models, say: Say = () => {}, keep: Keep = keepAsSent, sitting?: Plan): Promise<TurnResult> {
-  session.lines.push({ speaker: "trainee", text: foldNotesIntoLine(text, [...(session.pending ?? []), ...sittingNotes(sitting)]) });
+  const timeOut = practiceNotes(session, text);
+  session.lines.push({ speaker: "trainee", text: foldNotesIntoLine(text, [...(session.pending ?? []), ...sittingNotes(sitting), ...timeOut]) });
   session.pending = [];
 
-  const coach = await models.coach(messagesFor(session), say);
+  // A practice time-out's hint is cut to its first ask as it is passed on (hint.ts), and in practice the member's
+  // own name is taken out of his lines (member-name.ts).
+  const hint = timeOut.length ? oneAskFilter(say) : null;
+  const name = session.mode === "practice" ? memberName(session.lines.find((l) => l.speaker === "coach")?.text ?? "") : null;
+  // So are names the trainee never gave, where the member uses them as words of address (given-names.ts).
+  const given = session.mode === "practice" ? givenNames(session.lines.filter((l) => l.speaker === "trainee").map((l) => l.text)) : null;
+  const ungiven = given ? ungivenNamesFilter(hint ? (t) => hint.push(t) : say, given) : null;
+  const own = ownNameFilter(ungiven ? (t) => ungiven.push(t) : hint ? (t) => hint.push(t) : say, name);
+  const coach = await models.coach(messagesFor(session), (t) => own.push(t));
+  own.flush();
+  ungiven?.flush();
+  hint?.flush();
   if (coach.refused) {
     say("\n\n" + REFUSED);
     return { reply: REFUSED };
   }
 
-  const said = coach.text.trim();
+  const owned = withoutOwnName(coach.text, name);
+  const named = given ? withoutUngivenNames(owned, given) : owned;
+  const said = (hint ? withOneAsk(named) : named).trim();
   if (said) session.lines.push({ speaker: "coach", text: said });
   else say(REFUSED);
 

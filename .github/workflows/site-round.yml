@@ -62,6 +62,22 @@ on:
         description: "Only try the practice point check (Haiku) on earlier practice tries, site/rounds/point-check-cases.json, instead of any round (costs under a cent)"
         type: boolean
         default: false
+      replay:
+        description: "Only replay the practice ending on the practice conversations kept by these runs (run ids, space between), instead of any round: up to 4 for each group, at most $5"
+        type: string
+        default: ""
+      replay_only:
+        description: "With replay: only these conversations, as run/file such as 51090601260/latter-day-saints.json, space between (blank: up to 4 for each group)"
+        type: string
+        default: ""
+      replay_times:
+        description: "With replay: how often each conversation is replayed"
+        type: string
+        default: "1"
+      replay_cap:
+        description: "With replay: most it may cost, in US dollars (0: only show the conversations named, as kept, for nothing)"
+        type: string
+        default: "5"
   workflow_call:
     inputs:
       ref:
@@ -90,7 +106,7 @@ jobs:
   # Whether anything runs, and which practice and tester rounds: each becomes a job of its own below.
   decide:
     name: Decide what runs
-    if: ${{ !inputs.point_check }}
+    if: ${{ !inputs.point_check && !inputs.replay }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment: measure
@@ -372,6 +388,65 @@ jobs:
             exit 1
           fi
           npx vitest run test/point-check-live.test.ts
+
+  # The practice ending replayed (site/test/practice-ending-live.test.mjs), by hand only (the owner, Dec 22, 2026:
+  # "Yes, build it"): each kept conversation up to her line that the ending answered goes to the site's own turn
+  # code and the default coach once more, and the new ending is graded on the practice rounds' own statements, by
+  # their own grader, through Claude Code on the owner's own Claude usage.
+  replay:
+    name: Practice ending replayed
+    if: ${{ inputs.replay }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    environment: measure
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install the site and Claude Code
+        run: |
+          (cd site && npm ci --no-audit --no-fund)
+          npm install -g -s "@anthropic-ai/claude-code@$(jq -r .claude_code measure/pins.json)"
+      - name: Fetch the practice conversations
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUNS: ${{ inputs.replay }}
+        run: |
+          for run in $RUNS; do
+            case "$run" in *[!0-9]*) echo "Not a run id: $run"; exit 1 ;; esac
+            gh run download "$run" --repo "$GITHUB_REPOSITORY" --name practice-rounds --dir "practice-runs/$run" \
+              || echo "- Run $run kept no practice conversations." | tee -a "$GITHUB_STEP_SUMMARY"
+          done
+      - name: Replay each ending
+        working-directory: site
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          REPLAY_RUNS: ${{ github.workspace }}/practice-runs
+          REPLAY_OUT: ${{ github.workspace }}/replay.json
+          REPLAY_ONLY: ${{ inputs.replay_only }}
+          REPLAY_TIMES: ${{ inputs.replay_times }}
+          REPLAY_CAP_USD: ${{ inputs.replay_cap }}
+        run: |
+          if [ -z "$CLAUDE_CODE_OAUTH_TOKEN" ]; then
+            echo "Replay not run: the measure environment needs CLAUDE_CODE_OAUTH_TOKEN." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          # The coach's materials hold the rules at the pinned commit, as npm test fetches them first.
+          node scripts/fetch-rules.mjs
+          npx vitest run test/practice-ending-live.test.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: practice-replay
+          path: replay.json
+          if-no-files-found: ignore
+          retention-days: 90
 
   # The testers train whether the training round passes or fails: they are a separate matter.
   testers:

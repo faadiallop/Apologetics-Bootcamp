@@ -178,8 +178,8 @@ def check_scripts(base, head, holds):
     for status, check, item in sorted(after - before):
         if status not in ("FAIL", "INSPECT"):
             continue
-        m = re.match(r"([a-z-]+\.md): written from skill stamp", item)
-        if m and "Status: draft" in (show(head, f"skills/apologetics-boot-camp/fixed/{m.group(1)}") or ""):
+        m = re.match(r"([a-z-]+/fixed-pieces\.md): written from skill stamp", item)
+        if m and "Status: draft" in (show(head, f"skills/apologetics-boot-camp/sops/{m.group(1)}") or ""):
             continue
         holds.append(f"script check {check} gives a new {status}: {item}")
 

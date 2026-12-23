@@ -6,10 +6,15 @@ import { fileURLToPath } from "node:url";
 import { randomBytes } from "node:crypto";
 import { chromium } from "playwright";
 import { everyTurnStatements, parseRound, roundProblems } from "./round-file.mjs";
-import { claudeCommand } from "./claude-cli.mjs";
+import { askClaude, claudeCommand } from "./claude-cli.mjs";
 import { practiceChecks, turnLogReader, waits } from "./turn-log.mjs";
+import { practiceShapeChecks } from "./practice-shape.mjs";
+import { gradeTranscript } from "./grade.mjs";
 import { heardLines } from "./heard.mjs";
-import { saysEnd, withoutSentenceMarks } from "./reply-marks.mjs";
+import { chance, fillPractice, membersOf, pickTopic, sitePicked, topicsOffered } from "./practice-sample.mjs";
+import { saysEnd, unheardReply, withoutSentenceMarks } from "./reply-marks.mjs";
+import { coachStepsReport } from "./coach-steps.mjs";
+import { roundCost } from "./round-cost.mjs";
 
 const SITE = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const args = parseArgs(process.argv.slice(2));
@@ -30,6 +35,11 @@ let CLAUDE;
 try { CLAUDE = claudeCommand(); } catch (error) { fail(error.message); }
 
 const round = readRound(ROUND);
+// A practice round can be pointed at any group and topic: --group islam --topic paul; --topic random to
+// pick one of the topics the page offers; or --topic any to start through the page's Any topic, so that
+// the site picks (rounds/practice-sample.md).
+if (typeof args.group === "string") round.group = args.group;
+if (typeof args.topic === "string") round.practiceTopic = args.topic;
 const CAP = Number(args.cap ?? round.cap ?? 1);
 if (!(CAP > 0 && CAP <= 5)) fail("--cap must be more than 0 and at most 5 (US dollars).");
 const MAX_TURNS = Number(args.turns ?? round.turns);
@@ -38,7 +48,8 @@ const HEARD = round.tester ? "You hear" : "Coach";
 const report = {
   round: ROUND.startsWith(SITE) ? ROUND.slice(SITE.length + 1).replaceAll("\\", "/") : ROUND,
   kind: round.tester ? "tester" : "graded", trainee: round.name, commit: commit(),
-  group: round.group, cap_usd: CAP, checks: [], graded: [], transcript: [], timing: [],
+  group: round.group, ...(round.practiceTopic ? { topic: round.practiceTopic } : {}),
+  cap_usd: CAP, checks: [], graded: [], transcript: [], timing: [],
 };
 const logged = [];
 const check = (name, pass, detail = "") => { report.checks.push({ name, pass: Boolean(pass), detail }); };
@@ -115,6 +126,7 @@ async function run() {
 
   const turns = [];
   let asked = 0;
+  let offered = [];
   page.on("request", (req) => { if (req.url().endsWith("/api/turn")) asked++; });
   let traineeTurns = 0, done = false, failedTurn = null, stoppedHimself = false;
   page.on("response", async (res) => {
@@ -123,7 +135,7 @@ async function run() {
     const body = await turnBody(res);
     const status = body.status ?? res.status();
     log(`Turn ${turns.length + 1}: ${status}`);
-    turns.push({ status, sent, reply: body.reply ?? "", error: body.error ?? "", reason: body.reason ?? "" });
+    turns.push({ status, sent, reply: body.reply ?? "", error: body.error ?? "", reason: body.reason ?? "", practiceEnd: body.practice_end });
     if (sent) report.transcript.push({ speaker: "trainee", text: sent });
     if (status === 200)
       report.transcript.push({ speaker: "site", text: body.reply ?? "", ...(body.round ? { round: body.round } : {}), ...(body.in_round ? { in_round: true } : {}) });
@@ -157,8 +169,25 @@ async function run() {
   if (!(await groups.isVisible())) return;
 
   if (round.practiceTopic) {
-    log(`Practice on ${round.group}: ${round.practiceTopic}`);
     await page.locator(`#groups [data-group="${round.group}"]`).click();
+    offered = await topicsOffered(page);
+    report.offered = offered.map((t) => t.id);
+    check("The page offers the group's topics", offered.length > 0, offered.length ? `${offered.length} topics` : "none came in 15 seconds");
+    if (!offered.length) return;
+    const members = membersOf(readFileSync(join(SITE, "public", "index.html"), "utf8"))[round.group] ?? round.group;
+    Object.assign(round, fillPractice(round, { members }));
+    if (round.practiceTopic === "any") {
+      // The site picks the topic; it is read from the saved session once the conversation is over.
+      log(`Practice on ${round.group}: Any topic`);
+    } else {
+      const topic = round.practiceTopic === "random" ? pickTopic(offered, chance(round.group)) : offered.find((t) => t.id === round.practiceTopic);
+      check("The practice topic is one the page offers", Boolean(topic),
+        topic ? `${topic.id}, of ${offered.length}` : `${round.practiceTopic}, not among: ${offered.map((t) => t.id).join(", ") || "none"}`);
+      if (!topic) return;
+      round.practiceTopic = report.topic = topic.id;
+      Object.assign(round, fillPractice(round, { topicName: topic.name }));
+      log(`Practice on ${round.group}: ${round.practiceTopic}`);
+    }
     await page.locator(`#choose:not(.gone) input[name="topic"][value="${round.practiceTopic}"]`).check();
     await page.locator("#start-practice").click();
   } else {
@@ -177,6 +206,7 @@ async function run() {
     return false;
   }, 60 * 60_000, "the training to end", 500);
 
+  report.coachSteps = await fetch(BRIDGE + "/trace").then((r) => r.json()).catch(() => null);
   const stoppedBySite = !(await page.locator("#choose").getAttribute("class"))?.includes("gone") && !done;
   const why = stoppedBySite ? (await page.locator("#why-title").textContent().catch(() => "")) : "";
   if (done && !failedTurn && !round.practiceTopic) {
@@ -196,26 +226,28 @@ async function run() {
     const start = (await page.locator("#coaching .btn.primary").allTextContents()).join(" | ");
     check("The coaching screen shows its three items and Start this practice", items === 3 && start.includes("Start this practice"), `${items} items; primary: ${start || "none"}`);
   } else check("Ending the training shows the right reason", !done || endedTitle.includes("You ended the training") || roundShown, endedTitle);
-  const heard = withoutSentenceMarks(spoken.join(" "));
-  check("Every reply was spoken", turns.filter((t) => t.reply.trim()).every((t) => heard.includes(withoutSentenceMarks(t.reply).slice(0, 40))),
-    `${spoken.length} pieces spoken`);
+  // Each reply as the page's own voice says it (public/index.html, spokenForm), asked of the page itself.
+  const replies = turns.map((t) => t.reply);
+  const forms = await page.evaluate((rs) => rs.map((r) => window.spokenForm(r)), replies).catch(() => replies);
+  const unheard = unheardReply(replies, spoken, (r) => forms[replies.indexOf(r)] ?? r);
+  check("Every reply was spoken", !unheard, `${spoken.length} pieces spoken` +
+    (unheard ? `; turn ${unheard.turn} was not heard as it opens: "${unheard.reply.replace(/\s+/g, " ").slice(0, 200)}"` : ""));
   check("The page threw no errors", pageErrors.length === 0, pageErrors.join(" | "));
-
-  const status = await api("GET", "/api/status", code);
-  const cost = status.body?.spent_usd?.you_today ?? 0;
-  report.cost_usd = cost;
-  check("The site recorded what the round cost", status.ok && cost > 0, `$${cost.toFixed(2)}`);
-  check("The round stayed within its cap", cost <= CAP, `$${cost.toFixed(2)} of $${CAP.toFixed(2)}`);
 
   const users = await api("GET", "/api/admin/users", owner);
   const me = users.body?.users?.find?.((u) => u.name === "Site round");
   const sessions = me ? await api("GET", `/api/admin/sessions?user=${encodeURIComponent(me.id)}`, owner) : null;
   const saved = sessions?.body?.sessions?.[0];
+  const cost = roundCost(sessions?.body?.sessions);
+  report.cost_usd = cost;
+  check("The site recorded what the round cost", Boolean(sessions?.ok) && cost > 0, `$${cost.toFixed(2)}`);
+  check("The round stayed within its cap", cost <= CAP, `$${cost.toFixed(2)} of $${CAP.toFixed(2)}`);
   const answered = turns.filter((t) => t.status === 200).length;
   check("The owner's page shows the session with every turn", saved && saved.turns === answered,
     saved ? `${saved.turns} turns saved, ${answered} answered` : "no session found");
 
   if (round.practice) for (const c of practiceChecks(logged, Boolean(saved?.card))) check(c.name, c.pass, c.detail);
+  if (round.practiceTopic) for (const c of practiceShapeChecks(turns)) check(c.name, c.pass, c.detail);
   if (round.practiceTopic) {
     const ended = logged.find((t) => t.round === "ended: practice");
     check("The coach marked the practice conversation's end", Boolean(ended), ended ? "" : `turns: ${logged.map((t) => t.round ?? "-").join(", ")}`);
@@ -234,6 +266,20 @@ async function run() {
     : "The trainee agent gave no reply";
 
   if (!report.transcript.some((l) => l.speaker === "site")) return;
+  if (round.practiceTopic === "any") {
+    // Read straight from the copy's database: the owner's session view leaves out the site's notes.
+    let picked = null, why = "";
+    try {
+      const out = await shOut([WRANGLER, "d1", "execute", "bootcamp-site", "--config", configFile, "--local", "--persist-to", state,
+        "--json", "--command", "SELECT id, state FROM sessions"]);
+      picked = sitePicked(JSON.parse(out)?.[0]?.results ?? [], offered);
+    } catch (error) { why = String(error?.message ?? error).slice(0, 200); }
+    check("Any topic started the practice on one of the group's topics", Boolean(picked),
+      picked ? `the site picked ${picked.id}` : why || "no practice session names one of the topics offered");
+    if (!picked) return;
+    report.topic = `any → ${picked.id}`;
+    Object.assign(round, fillPractice(round, { topicName: picked.name }));
+  }
   if (round.statements.length) {
     log("Grading");
     report.graded = await grade([...round.statements, ...everyTurnStatements()], report.transcript);
@@ -281,51 +327,11 @@ ${round.questions.map((q, i) => `${i + 1}. ${q}`).join("\n")}`;
 }
 
 async function grade(statements, transcript) {
-  const said = transcript.map((l) => (l.speaker === "trainee" ? `TRAINEE: ${l.text}` : heardLines("SITE", l.text))).join("\n\n");
-  const prompt = `You grade one training session on a voice website that coaches Christians in apologetics. Judge only the transcript; the trainee's lines were played by a test agent. The site speaks the member of a practice conversation in a second voice: a line marked "in the member's voice" was spoken in it, and that mark itself was not heard.
-
-For each statement, decide whether the transcript shows it is true. Be strict, and quote the words that decide it.
-
-Statements:
-${statements.map((s, i) => `${i + 1}. ${s}`).join("\n")}
-
-Transcript:
-
-${said}`;
-  const schema = {
-    type: "object",
-    properties: { results: { type: "array", items: { type: "object", properties: {
-      statement: { type: "integer" }, pass: { type: "boolean" }, why: { type: "string" } }, required: ["statement", "pass", "why"] } } },
-    required: ["results"],
-  };
-  const out = await claude(prompt, { model: GRADER_MODEL, schema });
-  let results;
-  try {
-    const parsed = JSON.parse(out);
-    results = (parsed.structured_output ?? parsed).results;
-    if (!Array.isArray(results)) throw new Error(parsed.result ?? "no results");
-  } catch {
-    return [{ statement: statements.join(" / "), pass: false, why: "The grader's answer could not be read: " + out.slice(0, 300) }];
-  }
-  return statements.map((s, i) => {
-    const r = results.find((x) => x.statement === i + 1);
-    return { statement: s, pass: Boolean(r?.pass), why: r?.why ?? "Not graded." };
-  });
+  return gradeTranscript(statements, transcript, (prompt, schema) => claude(prompt, { model: GRADER_MODEL, schema }));
 }
 
-function claude(prompt, { model, system, schema }) {
-  const a = [...CLAUDE.prefix, "-p", "--model", model, "--tools", "", "--no-session-persistence", "--strict-mcp-config"];
-  if (system) a.push("--system-prompt", system);
-  if (schema) a.push("--output-format", "json", "--json-schema", JSON.stringify(schema));
-  return new Promise((ok, no) => {
-    const p = spawn(CLAUDE.command, a, { timeout: 5 * 60_000, env: { ...process.env, SITE_TEST_ANTHROPIC_API_KEY: "" } });
-    let out = "", err = "";
-    p.stdout.on("data", (d) => (out += d));
-    p.stderr.on("data", (d) => (err += d));
-    p.on("error", no);
-    p.on("close", (c) => (c === 0 ? ok(out) : no(new Error(`claude exited ${c}: ${err.slice(0, 400)}`))));
-    p.stdin.end(prompt);
-  });
+function claude(prompt, options) {
+  return askClaude(CLAUDE, prompt, options);
 }
 
 function fakeSpeech() { return `
@@ -503,7 +509,7 @@ function finish() {
   report.pass = all.length > 0 && all.every((c) => c.pass);
   const cost = report.cost_usd === undefined ? "cost not read" : `cost $${report.cost_usd.toFixed(2)} of a $${CAP.toFixed(2)} cap`;
   const wait = waits(logged);
-  report.summary = `${report.trainee || report.round}, \`${report.group}\`: ${report.transcript.filter((l) => l.speaker === "site").length} replies, ${cost}. `
+  report.summary = `${report.trainee || report.round}, \`${report.group}\`${report.topic ? `, topic \`${report.topic}\`` : ""}: ${report.transcript.filter((l) => l.speaker === "site").length} replies, ${cost}. `
     + `${report.ended ?? "The round did not run to its end"}. `
     + `Script checks: ${report.checks.filter((c) => c.pass).length} of ${report.checks.length} passed.`
     + (wait ? ` ${wait}` : "");
@@ -511,7 +517,11 @@ function finish() {
   const mark = (p) => (p ? "✅" : "❌");
   const lines = round.tester
     ? [`## Tester round: ${report.round}`, "", report.summary, "", "Read afterwards, not graded: nothing below passes or fails a release.", ""]
-    : [`## Site round: ${report.round}`, "", `${report.pass ? "Passed" : "Failed"}. Group \`${report.group}\`, ${cost}.`, ""];
+    : [`## Site round: ${report.round}`, "", `${report.pass ? "Passed" : "Failed"}. Group \`${report.group}\`${report.topic ? `, topic \`${report.topic}\`` : ""}, ${cost}.`, ""];
+  if (report.topic && !report.pass && !round.tester) {
+    const again = report.topic.startsWith("any") ? "any" : report.topic;
+    lines.push(`To run it again${again === "any" ? " through Any topic" : " on the same topic"}: \`node rounds/run.mjs --round ${report.round} --group ${report.group} --topic ${again}\`.`, "");
+  }
   lines.push(
     "**The site**",
     "",
@@ -524,6 +534,7 @@ function finish() {
     const words = report.timing.map((t) => t.first_word_ms ?? "none").join(", ");
     lines.push("**Timing**", "", `First word, each turn (ms): ${words}.`, "");
   }
+  if (report.coachSteps !== undefined) lines.push("**The coach's steps**", "", ...coachStepsReport(report.coachSteps), "");
   if (report.afterwards?.length) lines.push("**The trainee, afterwards**", "", ...report.afterwards.map((a) => `- ${a.question}<br>${a.answer.replace(/\n/g, " ")}`), "");
   console.log(lines.join("\n"));
   process.exit(report.pass ? 0 : 1);

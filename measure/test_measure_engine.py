@@ -180,5 +180,26 @@ class TheTestsRunThroughClaudeCode(unittest.TestCase):
         self.assertEqual(api_key, "api-key")
 
 
+class NoTestRunsOnTheSiteKey(unittest.TestCase):
+    """The owner, Dec 21, 2026: "all testing should run on my personal usage". The site round's key
+    (SITE_TEST_ANTHROPIC_API_KEY) ran out of credit; no test falls back to it, even the API way by hand."""
+
+    def test_the_api_way_without_its_own_key_does_not_take_the_site_key(self):
+        inputs = {"cap": "220", "coaches": "sonnet", "tests": "", "engine": "api"}
+        saved = SECRETS.pop("ANTHROPIC_API_KEY")
+        try:
+            calls = run_step("full", "Full run", "workflow_dispatch", inputs)
+        finally:
+            SECRETS["ANTHROPIC_API_KEY"] = saved
+        self.assertFalse([c for c in calls if "site-key" in c[2]], calls)
+        self.assertFalse([c for c in calls if c[0] == "python3" and "measure/run_tests.py" in c[1]], calls)
+
+    def test_no_workflow_hands_a_test_the_site_key(self):
+        root = os.path.join(HERE, "..", ".github", "workflows")
+        for name in sorted(os.listdir(root)):
+            with open(os.path.join(root, name), encoding="utf-8") as f:
+                self.assertNotIn("secrets.SITE_TEST_ANTHROPIC_API_KEY", f.read(), name)
+
+
 if __name__ == "__main__":
     unittest.main()

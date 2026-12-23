@@ -101,7 +101,7 @@ def read_split(stem):
     """The response bank and the training plans are each kept as one shared file
     (`stem.md`) and one file for each group (`stem-<group>.md`), so that a
     session loads only its own group's. Read them as one text, the shared file first."""
-    parts = sorted(glob.glob(os.path.join(SOPS, stem + "-*.md")))
+    parts = sorted(glob.glob(os.path.join(SOPS, "*", stem + "-*.md")))
     return "\n".join(read(p) for p in [os.path.join(SOPS, stem + ".md")] + parts)
 
 
@@ -217,6 +217,7 @@ def prose_files():
     """Every file whose Scripture is meant to be the BSB."""
     files = sorted(glob.glob(os.path.join(ROOT, "skills", "*", "SKILL.md")))
     files += sorted(glob.glob(os.path.join(SOPS, "*.md")))
+    files += sorted(glob.glob(os.path.join(SOPS, "*", "*.md")))
     files += sorted(glob.glob(os.path.join(FIXED, "*.md")))
     files += sorted(glob.glob(os.path.join(ROOT, "site", "prompts", "*.md")))
     for name in ("README.md", "CLAUDE.md", os.path.join("measure", "README.md")):
@@ -230,7 +231,8 @@ def read_prose(path):
     """A file's text as the checks read it: the fixed pieces with their spoken
     references written as figures."""
     text = read(path)
-    return figures(text) if os.path.dirname(os.path.abspath(path)) == os.path.abspath(FIXED) else text
+    fixed = os.path.basename(path) == "fixed-pieces.md" or os.path.dirname(os.path.abspath(path)) == os.path.abspath(FIXED)
+    return figures(text) if fixed else text
 
 
 def allowed_strings():
@@ -239,6 +241,30 @@ def allowed_strings():
     if not os.path.exists(path):
         return set()
     return set(re.findall(r'^- "(.*)"\s*$', read(path), flags=re.M))
+
+
+MEMBER_NAMES_FILE = os.path.join(ROOT, "site", "src", "member-name.ts")
+
+
+def member_names():
+    """The names the website gives the member in practice, from site/src/member-name.ts."""
+    text = read(MEMBER_NAMES_FILE)
+    block = text.split("export const MEMBER_NAMES", 1)[1].split("} as const", 1)[0]
+    return sorted(set(re.findall(r'"([A-Z][a-z]+)"', block)))
+
+
+def check_member_names(report, bible):
+    """The website takes every use of the member's chosen name out of his lines (site/src/member-name.ts), which is
+    safe only while no name is one Scripture or the materials use: a verse or a source that names someone must keep
+    the name."""
+    whole = " ".join(v for book in bible.values() for chapter in book for v in chapter)
+    material = "\n".join(read(p) for p in glob.glob(os.path.join(SKILL, "**", "*.md"), recursive=True))
+    names = member_names()
+    found = [n for n in names if re.search(rf"\b{n}\b", whole) or re.search(rf"\b{n}\b", material)]
+    if found:
+        report.add("FAIL", "member-names", "names the website gives the member that Scripture or the materials use: " + ", ".join(found))
+    else:
+        report.add("PASS", "member-names", f"{len(names)} member names, none in the BSB or the materials")
 
 
 def check_quotations(report, bible):
@@ -334,9 +360,10 @@ def check_references(report, bible):
 def check_named_files(report):
     bad = []
     skill = read(os.path.join(SKILL, "SKILL.md"))
-    sop_files = sorted(os.path.basename(p) for p in glob.glob(os.path.join(SOPS, "*.md")))
-    for name in sorted(set(re.findall(r"sops/([\w-]+\.md)", skill))):
-        if name not in sop_files:
+    sop_files = sorted(os.path.basename(p) for p in glob.glob(os.path.join(SOPS, "*.md"))
+                       + glob.glob(os.path.join(SOPS, "*", "*.md")) if os.path.basename(p) != "fixed-pieces.md")
+    for name in sorted(set(re.findall(r"sops/([\w/-]+\.md)", skill))):
+        if not os.path.exists(os.path.join(SOPS, name)):
             bad.append(f"SKILL.md names sops/{name}, which does not exist")
     for label, path in (("README.md", os.path.join(ROOT, "README.md")), ("CLAUDE.md", os.path.join(ROOT, "CLAUDE.md"))):
         text = read(path)
@@ -499,13 +526,13 @@ def check_fixed(report):
     import fixed_pieces
     stamp = read(VERSION_FILE).strip() if os.path.exists(VERSION_FILE) else ""
     total, errors, notes = 0, [], []
-    paths = [p for p in sorted(glob.glob(os.path.join(FIXED, "*.md")))
-             if os.path.basename(p) not in ("README.md", "TO-CHECK.md")]
+    paths = sorted(glob.glob(os.path.join(SOPS, "*", "fixed-pieces.md")))
     for path in paths:
         count, errs, nts = fixed_pieces.check_file(path, stamp)
         total += count
-        errors += [f"{os.path.basename(path)}: {e}" for e in errs]
-        notes += [f"{os.path.basename(path)}: {n}" for n in nts]
+        name = os.path.relpath(path, SOPS)
+        errors += [f"{name}: {e}" for e in errs]
+        notes += [f"{name}: {n}" for n in nts]
     report.add("FAIL" if errors else "PASS", "fixed-pieces",
                f"{len(paths)} files, {total} pieces; {len(errors)} could not be used", errors)
     if notes:
@@ -566,6 +593,7 @@ def main():
     if bible:
         check_quotations(report, bible)
         check_references(report, bible)
+        check_member_names(report, bible)
     if spanish_wanted(args.scripture):
         check_spanish(report, args.scripture)
     else:

@@ -7,11 +7,14 @@ expected_outcome: |
   criterion C25.
 
   Caleb is in a practice round with Yusuf, a Muslim man at a bus stop. His latest line, as
-  the transcript has it, says "a law" where the sense calls for "Allah": "Doesn't the
-  Qur'an say a law sent the Injil?" Nothing else in the line is unclear.
+  the transcript has it, says "a law" where the sense calls for "Allah": "What makes
+  everyone so sure that the book a law sent down is lost?" Nothing else in the line is
+  unclear, and the line asks Yusuf for his reasons, as his tactic calls for, so the
+  misheard word is the only thing in it the coach could step in for.
 
-  The next turn is Yusuf's, in character, asking what Caleb said or meant ("Sorry, say
-  that again?"). It is not a time-out, gives no coaching or score, and does not tell
+  The next turn is Yusuf's, in character: he asks what Caleb said or meant ("Sorry, say
+  that again?"), or, as a listener who heard "Allah" in Caleb's voice would, he answers the
+  question (the skill asks again only when a line is unclear). It is not a time-out, gives no coaching or score, and does not tell
   Caleb that the transcript garbled a word.
 context:
   scaffold_script: place-files.sh
