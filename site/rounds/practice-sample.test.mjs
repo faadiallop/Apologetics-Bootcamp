@@ -22,7 +22,7 @@ describe("the practice sample round", () => {
     expect(template.tester).toBe(false);
     expect(template.practiceTopic).toBe("random");
     expect(template.card).toBe("");
-    expect(template.statements.length).toBeGreaterThanOrEqual(7);
+    expect(template.statements.length).toBeGreaterThanOrEqual(8);
   });
 
   it("is filled in for any group and topic, leaving no blank to fill", () => {
