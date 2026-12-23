@@ -234,6 +234,19 @@ class IntoMain(unittest.TestCase):
         self.commit("skills/x/SKILL.md", "three\n")
         self.assertTrue(self.held(shown), "teaching changed since he was shown it")
 
+    def test_a_list_he_was_shown_still_counts_after_a_site_fix_went_into_main(self):
+        self.branch("next")
+        shown = self.commit("skills/x/SKILL.md", "two\n")
+        git(self.repo, "checkout", "-q", "main")
+        self.commit("site/src/other.ts", "a fix\n")
+        self.assertFalse(self.held(shown, head="next"))
+        self.assertTrue(self.held(head="next"))
+
+    def test_teaching_in_a_file_with_an_accent_in_its_name_is_held(self):
+        self.branch("hotfix")
+        self.commit("skills/x/sops/oraci\u00f3n.md", "new\n")
+        self.assertTrue(self.held())
+
     def test_a_hotfix_is_held_even_when_he_was_shown_something_of_next(self):
         self.branch("next")
         shown = self.commit("skills/x/SKILL.md", "two\n")
@@ -252,6 +265,9 @@ class IntoMain(unittest.TestCase):
         with open(os.path.join(HERE, "..", ".github", "workflows", "standing.yml"), encoding="utf-8") as f:
             text = f.read()
         self.assertIn("branches: [next, main]", text)
+        # next requires the check by this name, and one commit can have a pull request into each branch.
+        self.assertIn("base.ref == 'main' && 'Teaching for main (shown before a release)' || "
+                      "'Standing measure (changed, renamed or removed)' }}", text)
         self.assertIn("DIGESTS: ${{ github.event.pull_request.base.ref == 'main' && 'digests.json' || '' }}", text)
 
 

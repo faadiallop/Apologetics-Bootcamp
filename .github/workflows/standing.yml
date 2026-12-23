@@ -7,6 +7,8 @@
 # On a pull request into main it holds teaching that the owner has not been shown before a release, as
 # release.yml does, so that none reaches trainees by going round next (the owner, Dec 23, 2026). Anything
 # else goes straight in. The release pushes to main and opens no pull request, so this never meets it.
+# There the job has a name of its own, since one commit can have a pull request into each branch, and
+# next requires the first name.
 #
 # Like privacy.yml, this runs on pull_request_target. GitHub takes such a workflow, and
 # the commit it checks out, from the default branch (main), whatever branch the pull request targets.
@@ -26,7 +28,7 @@ permissions:
 
 jobs:
   standing:
-    name: Standing measure (changed, renamed or removed)
+    name: ${{ github.event.pull_request.base.ref == 'main' && 'Teaching for main (shown before a release)' || 'Standing measure (changed, renamed or removed)' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

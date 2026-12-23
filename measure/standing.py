@@ -88,16 +88,19 @@ def doctrine(body, taught, head):
     return "The teaching was changed after it was checked, so it is reviewed again: " + ", ".join(later) if later else None
 
 
-def unshown(digests, base, head, taught):
-    """Why a pull request into main may not bring this teaching, or None."""
+def unshown(digests, base, head):
+    """Why a pull request into main may not bring its teaching, or None. It is judged from the point where it left
+    main, so a fix that went into main since does not make a list he was shown count for nothing."""
     import release
     with open(digests, encoding="utf-8") as f:
-        left = set(taught) & set(release.unread(json.load(f), base, head))
+        left = release.unread(json.load(f), git("merge-base", base, head).strip(), head)
     if not left:
         return None
     return ("The owner has not been shown this teaching before a release, so it does not go into main: "
-            + ", ".join(sorted(left)) + ".\nTake it into next, by a pull request of its own, and the next release "
-            "carries it. Never merge past this check: the owner's account can, so GitHub does not stop you.")
+            + ", ".join(left) + ".\nIf it is not in next, take it there by a pull request of its own, and the next "
+            "release carries it. If this brings next itself, start the workflow \"Mason digest\" with before_release, "
+            "give him its list, and on his yes run this check again. Never merge past this check: the owner's account "
+            "can, so GitHub does not stop you.")
 
 
 def main(argv):
@@ -111,7 +114,7 @@ def main(argv):
         names = ", ".join(f"`{p}`" for p in taught) + "."
         if digests:
             print("This change brings teaching to main: " + names)
-            why = unshown(digests, argv[1], argv[2], taught)
+            why = unshown(digests, argv[1], argv[2])
         else:
             print("This change alters the teaching, so its doctrine is checked (CLAUDE.md): " + names)
             why = doctrine(body, taught, argv[2]) if body is not None else None

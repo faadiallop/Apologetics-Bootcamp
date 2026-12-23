@@ -56,7 +56,7 @@ Watch it, and handle its checks and review comments, without asking first.
 
 Who merges a pull request follows the merge rule in the `domain-principles` skill of faadiallop/foundations ("Who merges a change"), which counts this whole repo as machinery. What that rule leaves to this repo (`measure/PLAN.md`, section 2):
 
-- Changes merge into `next`. Leave `main` to releases, which only the owner starts. A fix to the site or the machinery may also go straight into `main`, by a pull request, when he asks for it. Teaching may not: on a pull request into `main`, the check "Standing measure" is red while it brings teaching that he has not been shown before a release. His account can merge into `main` past any check, so GitHub does not stop you there: read the checks yourself, and never merge past a red one.
+- Changes merge into `next`. Leave `main` to releases, which only the owner starts. A fix to the site or the machinery may also go straight into `main`, by a pull request, when he asks for it. Teaching may not: on a pull request into `main`, the check "Teaching for main" is red while it brings teaching that he has not been shown before a release. His account can merge into `main` past any check, so GitHub does not stop you there: read the checks yourself, and never merge past a red one.
 - There is no size cap.
 - No check fails a skill change for lacking a conversation test; the report of which tests reach a change is a report only. Every criterion in a blueprint names its cheapest proof.
 - Write the tests first, in the same pull request as the change. New tests join the standing set when it merges.
@@ -70,7 +70,7 @@ Who merges a pull request follows the merge rule in the `domain-principles` skil
   - `- Settled by the owner: the claim, with the link to his answer`. The lead gives his answers to each later reviewer, so that none asks him twice.
   - `- No claim changed: what changed instead`, when the change makes or alters no such claim.
 
-  Whoever opens the pull request copies the section into its body under `## Doctrine check`, and never writes it for the reviewer. The check "Standing measure" is red while the section is missing, holds any other line, or is older than the teaching it covers.
+  Whoever opens the pull request copies the section into its body under `## Doctrine check`, and never writes it for the reviewer. On a pull request into `next`, the check "Standing measure" is red while the section is missing, holds any other line, or is older than the teaching it covers.
 - No builder, lead or reviewer starts the paid conversation tests. `.github/workflows/coaching-tests.yml` runs the ones a change can reach once it is on `next`, up to the `Spending cap:` line of the blueprint its pull request closes. A blueprint that changes what a coach says carries that line: $0.27 a test, plus $0.60 for each of up to four tests that run at once, so $6 for 13 tests. `python3 measure/coverage.py`, with no arguments, lists which tests guard which part. With no blueprint nothing paid runs until the release.
 
 ## When you change the boot camp's SKILL.md

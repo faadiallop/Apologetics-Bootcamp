@@ -218,7 +218,7 @@ def unread(issues, base, head):
             if is_ancestor(base, found.group(1)) and is_ancestor(found.group(1), head):
                 start = found.group(1)
             break
-    differ = [set(git("diff", "--name-only", "--no-renames", a, head).splitlines()) for a in (base, start)]
+    differ = [set(git("diff", "--name-only", "--no-renames", "-z", a, head).split("\0")) - {""} for a in (base, start)]
     return teaching.among(sorted(differ[0] & differ[1]))
 
 
