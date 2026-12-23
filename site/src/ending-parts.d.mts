@@ -21,10 +21,11 @@ export function isHers(quoted: string | null | undefined, lines: string[]): bool
 export type ClaimInput = { claim?: unknown; row?: unknown; next_words?: unknown; answer?: unknown; try_saying?: unknown };
 export type Claim = Place & { row: number; next: string; answer: string; trySaying: string };
 export type EndInput = { reply_to_them?: unknown; worked?: unknown; next_topic?: unknown; next_member?: unknown };
-export type EndingState = { claim: Claim | false | null; rows: Set<number>; claimBack: boolean; endBack: boolean; workedBack: boolean; replyBack: boolean; member: string; scene: string; hints: string[]; end: (EndInput & { worked: string; reply_to_them: string }) | null };
+export type EndingState = { claim: Claim | false | null; rows: Set<number>; claimBack: boolean; tryBack: boolean; endBack: boolean; workedBack: boolean; replyBack: boolean; member: string; scene: string; hints: string[]; end: (EndInput & { worked: string; reply_to_them: string }) | null };
 export function newEnding(member?: string, scene?: string, rows?: Iterable<number>, hints?: string[]): EndingState;
-export function judgeClaim(state: EndingState, input: ClaimInput | null | undefined, lines: string[]): "taken" | "not his" | "too late" | "no row" | "none";
+export function judgeClaim(state: EndingState, input: ClaimInput | null | undefined, lines: string[]): "taken" | "not his" | "too late" | "no row" | "said before" | "none";
 export function judgeEnd(state: EndingState, input: EndInput, lines: string[]): "taken" | "early" | "not hers" | "the hint's" | "not his";
 export const END_REPLIES: { taken: "ended"; early: "early"; "not hers": "notHers"; "the hint's": "hints"; "not his": "notHisToSay" };
-export const CLAIM_REPLIES: { taken: "taken"; "not his": "notHis"; "too late": "tooLate"; "no row": "noRow"; none: "noClaim" };
+export const CLAIM_REPLIES: { taken: "taken"; "not his": "notHis"; "too late": "tooLate"; "no row": "noRow"; "said before": "saidBefore"; none: "noClaim" };
 export function notHisToSay(reply: unknown, member?: string, scene?: string): "thanks" | "goodbye" | "leaving" | "name" | "scene" | null;
+export function saidBefore(words: string, lines: string[], hints?: string[]): boolean;

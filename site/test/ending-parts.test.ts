@@ -208,3 +208,45 @@ describe("her sentences", () => {
     expect(hintsIn(messages)).toEqual(["Time out. Coach here. Try asking him, \"Which Gospel says so?\" Back to Karim."]);
   });
 });
+
+// Release run 51202183594 (Dec 22, 2026), Latter-day Saints, the first try, as its report and grader quoted it (the
+// grader cut the hint and the words to try with "..."): the words to try repeated the hint she had just used, and the
+// round failed statement 7.
+describe("words to try", () => {
+  const claim = "If the apostles were gone by about AD 134, who was left with authority to hold it together?";
+  const hint = "Time out. Coach here. Try asking him, \"Hebrews seven, verse twenty-four says Jesus has a permanent priesthood, so did that priesthood end when the apostles died?\" Back to Tyler.";
+  const lines = [
+    `Member: I keep thinking about it. ${claim}`,
+    "Trainee: That's a fair question, Tyler.",
+    "Trainee: Time out. What could I ask here?",
+    "Trainee: Tyler, Hebrews 7:24 says Jesus holds his priesthood permanently because he lives forever. Did that priesthood ever leave the earth, or does it continue through him?",
+    "Member: I never thought of it that way.",
+    "Trainee: Thanks for being honest about that, Tyler.",
+  ];
+  const repeated = "Hebrews seven says Jesus has a permanent priesthood, so did that priesthood end when the apostles died?";
+  const input = (try_saying: string) => ({ claim, row: 9, next_words: "That's a fair question", answer: "Jesus holds his priesthood permanently, so it never left the earth.", try_saying });
+  const state = () => newEnding("Tyler", "", [9], [hint]);
+
+  it("go back once when they say again what the hint said, and are left out if they still do", () => {
+    const s = state();
+    expect(judgeClaim(s, input(repeated), lines)).toBe("said before");
+    expect(judgeClaim(s, input(repeated), lines)).toBe("taken");
+    expect(s.claim && s.claim.trySaying).toBe("");
+  });
+
+  it("are kept when they are new, the first time or after going back", () => {
+    const fresh = "If the priesthood never left the earth, what was there to restore?";
+    const first = state();
+    expect(judgeClaim(first, input(fresh), lines)).toBe("taken");
+    expect(first.claim && first.claim.trySaying).toBe(fresh);
+    const second = state();
+    judgeClaim(second, input(repeated), lines);
+    expect(judgeClaim(second, input(fresh), lines)).toBe("taken");
+    expect(second.claim && second.claim.trySaying).toBe(fresh);
+  });
+
+  it("go back when they say again a line of hers, though no hint was given", () => {
+    const s = newEnding("Tyler", "", [9]);
+    expect(judgeClaim(s, input("Did that priesthood ever leave the earth, or does it continue through him?"), lines)).toBe("said before");
+  });
+});

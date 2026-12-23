@@ -201,7 +201,7 @@ export function nearestHers(quoted, lines) {
 /** The state of one turn's ending: the claim taken, or false when none was, null before any; and which parts went back.
  *  member: his name; scene: the words that set the scene, from the site's first reply, outside his marks; rows: the
  *  bank's row numbers. */
-export const newEnding = (member = "", scene = "", rows = [], hints = []) => ({ claim: null, rows: new Set(rows), member, scene, hints, claimBack: false, endBack: false, workedBack: false, replyBack: false, end: null });
+export const newEnding = (member = "", scene = "", rows = [], hints = []) => ({ claim: null, rows: new Set(rows), member, scene, hints, claimBack: false, tryBack: false, endBack: false, workedBack: false, replyBack: false, end: null });
 
 // His goodbye is said by the website (src/ending.ts), so the coach gives only his answer to her last words. Of the 42
 // endings replayed on Dec 22, six failed on a goodbye the coach wrote, all in the thanks or the reason for leaving:
@@ -237,9 +237,17 @@ export function notHisToSay(reply, member = "", scene = "") {
 
 const string = (v) => (typeof v === "string" ? v.replace(/\s+/g, " ").trim() : "");
 
+/** Whether words to try say again what was said: six words in a row, or all of them when fewer, from a line of hers or
+ *  a hint of the coach's. In the release run of Dec 22, 2026 (51202183594, Latter-day Saints), "Next time, try
+ *  something like, 'Hebrews seven says Jesus has a permanent priesthood'" repeated the hint she had just used, and the
+ *  round failed statement 7. */
+export const saidBefore = (words, lines, hints = []) =>
+  fromHint(words, [...hints, ...linesOf(lines, "Trainee").map((l) => l.text)]);
+
 /** check_point: "taken", with the claim in state, or why it goes back: "not his" (its words are in no one line of
  *  his), "too late" (fewer than two of her turns come after it) or "no row" (the bank has no such row). It goes back
- *  once; the second time it is "none": the ending names no claim. */
+ *  once; the second time it is "none": the ending names no claim. Its words to try go back once, as "said before",
+ *  when they say again what she or a hint said; if they still do, the claim is taken without them. */
 export function judgeClaim(state, input, lines) {
   const place = claimPlace(string(input?.claim), lines);
   const why = !place ? "not his"
@@ -250,12 +258,17 @@ export function judgeClaim(state, input, lines) {
     state.claimBack = true;
     return why;
   }
-  state.claim = { ...place, row: input.row, next: nextWords(string(input.next_words), lines, place.at), answer: string(input.answer), trySaying: string(input.try_saying) };
+  const repeated = saidBefore(string(input.try_saying), lines, state.hints);
+  if (repeated && !state.tryBack) {
+    state.tryBack = true;
+    return "said before";
+  }
+  state.claim = { ...place, row: input.row, next: nextWords(string(input.next_words), lines, place.at), answer: string(input.answer), trySaying: repeated ? "" : string(input.try_saying) };
   return "taken";
 }
 
 /** The site's answer to each verdict on a claim, by its name in CHECKED (src/anthropic.ts). */
-export const CLAIM_REPLIES = { taken: "taken", "not his": "notHis", "too late": "tooLate", "no row": "noRow", none: "noClaim" };
+export const CLAIM_REPLIES = { taken: "taken", "not his": "notHis", "too late": "tooLate", "no row": "noRow", "said before": "saidBefore", none: "noClaim" };
 
 /** end_practice: "early" once when no claim was handed over before it, "not hers" once when the line that worked is
  *  not hers word for word, or "the hint's" when its words are the coach's own hint (four of the eight endings of Dec 22,

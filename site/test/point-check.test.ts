@@ -146,13 +146,13 @@ describe("the website takes the ending's parts and says the ending itself", () =
   });
 
   // The two tests of the check (Dec 22, 2026): it credited her with answers she did not give, once and twice over.
-  it("says nothing of whether she met it when either asking found a line, and gives her the answer to have ready with no words to try", async () => {
+  it("says nothing of whether she met it when either asking found a line, and gives her the answer to have ready", async () => {
     const line = ["What does Paul say that the Gospels don't?"];
     for (const again of [[], line]) {
       const { said, reply } = await site([[check(PAUL)], [end()]], line, again);
       expect(said).toMatch(words(oneOf("claim", `"${PAUL}"`), oneOf("ready"), "Paul preached"));
-      expect(said).not.toMatch(/left out|You met|You answered|already had|Next time/);
-      expect(reply.practiceEnd?.try_saying).toBe("");
+      expect(said).not.toMatch(/left out|You met|You answered|already had/);
+      expect(reply.practiceEnd?.try_saying).toBe(TRY);
     }
   });
 
@@ -294,5 +294,12 @@ describe("the local bridge's check", () => {
       call: async () => new Response(JSON.stringify({ error: { message: "Your credit balance is too low" } }), { status: 400 }),
     })).toEqual([null, null]);
     expect(told).toEqual(["down", "down", "signed out", "signed out", "400: Your credit balance is too low", "400: Your credit balance is too low"]);
+  });
+});
+
+describe("the site's answers to the ending's parts", () => {
+  it("have a reply for every verdict on a claim or an end", async () => {
+    const { CLAIM_REPLIES, END_REPLIES } = await import("../src/ending-parts.mjs");
+    for (const name of [...Object.values(CLAIM_REPLIES), ...Object.values(END_REPLIES)]) expect(CHECKED[name as keyof typeof CHECKED], name).toMatch(/\S/);
   });
 });

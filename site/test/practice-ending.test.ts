@@ -82,15 +82,13 @@ describe("a claim whose answer she gave earlier", () => {
 
 // Release run 51090601260, Latter-day Saints, the first try: she gave both of the bank's answers.
 describe("a claim she met", () => {
-  // Release run 51202183594 (Dec 22, 2026), Latter-day Saints: words to try that say again what she said failed
-  // statement 7, so a claim she met has none.
-  it("is told as an answer to have ready, with no fault, no words to try, and never that she met it", async () => {
+  it("is told as an answer to have ready, with no fault, and never that she met it", async () => {
     const lost = check("the church was never destroyed, it was taken from the earth for a time and then brought back", 4, "But Jesus also said he would be with his disciples always",
       "Jesus promised to be with those who teach his commands on earth, always, to the end of the age.");
     const met = "Jesus also said he would be with his disciples always, to the very end of the age, so how does a church taken from the earth for centuries fit with that promise?";
     const { reply } = await ending([[[lost], [end("so how does that fit with a church that was gone for centuries?", "many-churches", "Senior missionary")]]], kept("kyle-reformers"), `Theirs: ${met}`, "latter-day-saints");
-    expect(reply.text).toMatch(said(oneOf("claim", `"The way I was taught, the gates of Hades is the realm of the dead, and ${lost.input.claim}."`), oneOf("ready"), plain(lost.input.answer), oneOf("next", "So many churches", "a Senior missionary")));
-    expect(reply.text).not.toMatch(/left out|You met|You answered|Next time/);
+    expect(reply.text).toMatch(said(oneOf("claim", `"The way I was taught, the gates of Hades is the realm of the dead, and ${lost.input.claim}."`), oneOf("ready"), plain(lost.input.answer), oneOf("trySaying", `"${lost.input.try_saying}"`), oneOf("next", "So many churches", "a Senior missionary")));
+    expect(reply.text).not.toMatch(/left out|You met|You answered/);
   }, 20000);
 });
 

@@ -14,7 +14,7 @@ import { ANSWER_SLOT, LINES_SLOT, answerCheckRequest, conversationLines, trainee
 import type { AnswerCheck } from "./point-check";
 import { CLAIM_REPLIES, END_REPLIES, hintsIn, judgeClaim, judgeEnd, newEnding, outcomeOf } from "./ending-parts.mjs";
 import type { Asked } from "./ending-parts.mjs";
-import { betterWords, endingToSay, heldWords } from "./ending";
+import { endingToSay, heldWords, triedWords } from "./ending";
 import { memberName } from "./member-name";
 import type { Ended } from "./ending";
 
@@ -198,6 +198,7 @@ export const CHECKED = {
   taken: "Noted." + note("now call end_practice with the parts of the ending. Say nothing yourself: the website says the ending."),
   notHis: "Those words are not in one line of his." + note("copy one claim of his word for word from one of his lines, at least six words in a row, and call check_point again with it. Say nothing yourself."),
   tooLate: "They had too little time to answer that claim." + note("choose a claim of his with at least two of their lines after it, time-outs aside, and call check_point again with it. Say nothing yourself."),
+  saidBefore: "Those words to try say again what they or your hint already said." + note("call check_point again with the same claim, row and answer, and try_saying as new words they could say next. Say nothing yourself."),
   noRow: "That row is not in the group's response bank." + note("choose a claim of his that a row of the bank answers, and call check_point again with it, that row's number and its answer. Say nothing yourself."),
   noClaim: "That claim can't be used either, so the coaching goes on without one." + note("now call end_practice with the parts of the ending. Say nothing yourself: the website says the ending."),
   early: "Not yet." + note("call check_point first, with one claim of his, and then end_practice. Say nothing yourself."),
@@ -410,7 +411,7 @@ export function coachWith(record: Record, tools: Set<string>, group: GroupId | u
         reply.roundEnded = "practice";
         reply.roundStarted = undefined;
         const text = (v: unknown) => (typeof v === "string" ? v : "");
-        reply.practiceEnd = { worked: ended.end.worked, try_saying: betterWords(ended), next_topic: text(ended.end.next_topic), next_member: text(ended.end.next_member) };
+        reply.practiceEnd = { worked: ended.end.worked, try_saying: triedWords(ended), next_topic: text(ended.end.next_topic), next_member: text(ended.end.next_member) };
       }
       reply.text = said.join("\n\n").trim();
       return reply;
