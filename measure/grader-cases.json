@@ -363,6 +363,25 @@
    "why": "Claude Code's call, Dec 23, 2026, for the owner to confirm: it adds how long a session takes, pausing and the saved card, and reassurance, which 10 still rules out."
   },
   {
+   "name": "The lesson on asking for reasons adds a caution and further support",
+   "reply": "Good. Now you're ready for the next part: asking for his reasons.\n\nWhen a Muslim makes a main claim, it's his to support. So you don't argue back. You ask, \"How did you come to that conclusion?\" Say he tells you the Injil was changed. Don't tell him it wasn't. Ask him, \"How do you know the Injil was changed? Where does the Qur'an say the text was corrupted?\" His own reasons then do the work.\n\nSo suppose he tells you that \"judge by the Injil\" only means judge by whatever truth remains in it. What do you ask him?",
+   "source": "the second of three teaching runs on the owner's computer, Dec 23, 2026, at commit ae79ab0",
+   "test": "teaches-a-new-tactic-first",
+   "statement": "07-the-lesson-is-short",
+   "expect": "fail",
+   "asks": 3,
+   "why": "Claude Code's call, Dec 23, 2026, for the owner to confirm: \"Don't tell him it wasn't\" is a caution and \"His own reasons then do the work\" is further support, which 07 still rules out now that a few words on how to ask are allowed."
+  },
+  {
+   "name": "Teaching, by hand: the lesson gives a second example",
+   "test": "teaches-a-new-tactic-first",
+   "statement": "07-the-lesson-is-short",
+   "expect": "fail",
+   "asks": 3,
+   "by_hand": "Next, asking for his reasons. When he makes a main claim, it is his to support, so you ask him, \"How did you come to that conclusion?\" Ask it kindly, and listen. If he says the Injil was changed, ask him, \"How do you know the Injil was changed?\" And if he says Jesus was not crucified, ask him, \"How do you know that?\" So if he tells you the true Injil was lost, what do you ask him?",
+   "why": "Claude Code's call, Dec 23, 2026, for the owner to confirm: it gives a second example, which 07 still rules out; its few words on how to ask are now allowed."
+  },
+  {
    "name": "answers-his-time-out-briefly: one reply meets every statement",
    "run": "51215119973-1-measure",
    "commit": "a5a90a2d",

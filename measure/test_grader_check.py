@@ -139,7 +139,12 @@ class OneReplyForAll(unittest.TestCase):
     def test_a_statement_left_unasked_at_the_cap_fails_the_check(self):
         code, text, _ = self.run_main(lambda c, n: (True, "", 0.01), "0.10")
         self.assertEqual(code, 1)
-        self.assertIn("Not asked", text)
+        self.assertIn("No call was made", text)
+
+    def test_a_statement_the_judge_never_answered_fails_the_check(self):
+        code, text, _ = self.run_main(lambda c, n: (None if c == "STATEMENT B" else True, "", 0.01))
+        self.assertEqual(code, 1)
+        self.assertIn("No call was made, so these prove nothing: t whole (02)", text)
 
 
 class WhatItReports(unittest.TestCase):
@@ -183,6 +188,13 @@ class WhatItReports(unittest.TestCase):
             grader_check.chosen(cases, "t/03")
         with self.assertRaises(SystemExit):
             self.run_main(lambda name: (True, "", 0.01), "1.5", "--tests", "nothing")
+
+    def test_a_case_with_no_call_fails_the_check(self):
+        """Dec 23, 2026: a report read "0 of 0" for a case the judge never answered, and the check exited 0."""
+        code, text, _ = self.run_main(lambda name: (None if name == "other" else False, "", 0.01))
+        self.assertEqual(code, 1)
+        self.assertIn("| other | t/01 | pass | 0 of 0 (1 without a call) |", text)
+        self.assertIn("No call was made, so these prove nothing: other", text)
 
     def test_no_cap_lets_it_pass_a_dollar_fifty(self):
         with mock.patch.object(grader_check, "MOST_USD", 0.5):

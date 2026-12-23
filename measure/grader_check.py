@@ -178,13 +178,15 @@ def main():
             votes[i] += v
         spent += extra
     print(report(cases, votes, spent))
+    # A case the judge made no call on proves nothing, so it fails the check: never asked, as the cap was
+    # reached, or asked and answered with neither word (Dec 23, 2026: a report read "0 of 0" and exited 0).
+    uncalled = [c["name"] for c, v in zip(cases, votes) if not any(p is not None for p, _ in v)]
+    if uncalled:
+        print(f"\nNo call was made, so these prove nothing: {', '.join(uncalled)}")
     if args.whole:
-        unasked = [c["name"] for c, v in zip(cases, votes) if not v]
-        if unasked:
-            print(f"\nNot asked, as the cap was reached: {', '.join(unasked)}")
-        return 1 if unasked or any(wrong_whole(v) for v in votes) else 0
+        return 1 if uncalled or any(wrong_whole(v) for v in votes) else 0
     wrong = [c["name"] for c, v in zip(cases, votes) for hits, n in [right(c, v)] if hits < n]
-    return 1 if wrong else 0
+    return 1 if wrong or uncalled else 0
 
 
 if __name__ == "__main__":
