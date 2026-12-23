@@ -88,7 +88,7 @@ function runCoach(body, write) {
   return new Promise((resolve) => {
     const run = randomUUID();
     spoken.set(run, false);
-    const ending = { request: body.check ?? null, checked: body.checked ?? {}, lines: body.checkLines ?? [], state: newEnding(body.member ?? "", body.scene ?? "", body.rows ?? [], hintsIn(body.messages ?? [])),
+    const ending = { request: body.check ?? null, checked: body.checked ?? {}, lines: body.checkLines ?? [], state: newEnding(body.member ?? "", body.scene ?? "", body.rows ?? [], hintsIn(body.messages ?? []), body.own ?? {}),
       found: Promise.resolve([]), finish: null, answered: null, touched: false, over: false };
     endings.set(run, ending);
     const { words, resume } = promptFor(body.session, body.messages);
@@ -235,7 +235,7 @@ createServer(async (req, res) => {
       text = backReply(found.state, verdict, found.checked, ANSWER_REPLIES) || text;
     } else if (found && url.pathname === "/check") {
       const verdict = judgeClaim(found.state, args, found.lines);
-      if (verdict === "taken" && found.state.claim.answer) found.found = findAnswer(found.request, found.state.claim.answer, found.lines, { ask: (b) => askClaudeCode(b, CLAUDE) });
+      if (verdict === "taken" && found.state.claim.answer && !found.state.claim.own) found.found = findAnswer(found.request, found.state.claim.answer, found.lines, { ask: (b) => askClaudeCode(b, CLAUDE) });
       text = backReply(found.state, verdict, found.checked, CLAIM_REPLIES) || text;
     } else if (found) {
       const verdict = judgeEnd(found.state, args, found.lines);

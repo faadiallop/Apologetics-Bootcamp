@@ -78,7 +78,7 @@ export function coachSystem(groupId: string): [string, string] {
 
 const THEIR_ANSWERS = "### B′. Their answers";
 
-function theirAnswers(sop: string): string {
+export function theirAnswers(sop: string): string {
   const body = sop.slice(sop.indexOf(THEIR_ANSWERS) + THEIR_ANSWERS.length);
   const end = body.search(/^#{1,3} /m);
   return THEIR_ANSWERS + (end < 0 ? body : body.slice(0, end));

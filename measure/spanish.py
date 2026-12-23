@@ -1,4 +1,6 @@
-"""The Spanish Bible text the coach quotes when he trains in Spanish.
+"""The Bible text the coach quotes: the Spanish lists for training in Spanish, and the Berean Standard Bible's list
+that the website speaks a verse from when the coach hands it only a reference (site/verses/bsb.json; blueprint #511, C19
+and C20).
 
 Used by measure/checks.py. `python3 measure/checks.py --scripture` writes the
 files in skills/apologetics-boot-camp/scripture/, and the spanish-scripture check
@@ -11,6 +13,7 @@ that names the translation. Standard library only.
 import glob
 import hashlib
 import io
+import json
 import os
 import re
 import urllib.request
@@ -35,6 +38,9 @@ CODES = ("GEN EXO LEV NUM DEU JOS JDG RUT 1SA 2SA 1KI 2KI 1CH 2CH EZR NEH EST JO
          "2PE 1JN 2JN 3JN JUD REV").split()
 
 GROUPS = ["islam", "jehovahs-witnesses", "jewish-people", "atheism", "icon-veneration"]
+# The Berean list is kept for all six groups, the Spanish lists only for the five that have them.
+BSB_GROUPS = GROUPS + ["latter-day-saints"]
+BSB_OUT = os.path.join(checks.ROOT, "site", "verses", "bsb.json")
 SHARED = ["SKILL.md", "sops/00-overview-and-template.md",
           "sops/01-methodology-questioning-them-to-death.md",
           "sops/20-response-bank.md", "sops/21-training-plans.md"]
@@ -206,3 +212,77 @@ def check(report, bible):
     if missing:
         report.add("INSPECT", "spanish-scripture",
                    f"cited, but not in the {SOURCE['name']} under that number", missing)
+
+
+# The Berean Standard Bible's list, kept with the site and not under skills/. The website speaks a verse from it when the
+# coach hands over only its reference, so the words cannot be misquoted. The shared materials' verses are kept once, and
+# each group's own beside them; a group's list is both.
+def bsb_dict(bible):
+    """The BSB as the Spanish text is held, {book: {chapter: {verse: text}}}, so that cited() and expand() read both."""
+    return {book: {c + 1: {v + 1: text for v, text in enumerate(verses) if text} for c, verses in enumerate(chapters)}
+            for book, chapters in bible.items()}
+
+
+def bsb_lists(bible):
+    """({ref: text} of the shared materials' verses, {group: {ref: text} of its own}, [refs the BSB lacks])."""
+    held = bsb_dict(bible)
+    missing = []
+
+    def words(refs):
+        out = {}
+        for book, c, v in sorted(refs, key=order):
+            text = held.get(book, {}).get(c, {}).get(v)
+            if text is None:
+                missing.append(f"{book} {c}:{v}")
+            else:
+                out[f"{book} {c}:{v}"] = text
+        return out
+
+    shared = cited(SHARED, held)
+    return words(shared), {g: words(cited(group_files(g), held) - shared) for g in BSB_GROUPS}, missing
+
+
+def bsb_file(bible):
+    shared, groups, missing = bsb_lists(bible)
+    data = {"about": "The Berean Standard Bible's text of every verse that the materials cite by number: the shared "
+                     "materials' in shared, and each group's own in groups. A group's list is its own and the shared. "
+                     "Written by `python3 measure/checks.py --scripture`. Don't change it by hand.",
+            "shared": shared, "groups": groups}
+    return json.dumps(data, ensure_ascii=False, indent=1) + "\n", missing
+
+
+def write_bsb(bible, path=BSB_OUT):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
+        f.write(bsb_file(bible)[0])
+
+
+def check_bsb(report, bible, path=BSB_OUT):
+    """The list holds, word for word from the BSB, every verse the shared and each group's materials cite: it fails
+    when a verse is lacking, differs by a word, or a group is missing."""
+    shared, groups, missing = bsb_lists(bible)
+    problems = []
+    try:
+        with open(path, encoding="utf-8") as f:
+            kept = json.load(f)
+    except (OSError, ValueError):
+        kept = None
+        problems.append(f"{checks.rel(path)}: not there, or not JSON; run python3 measure/checks.py --scripture")
+    if kept is not None:
+        for label, want, have in [("shared", shared, kept.get("shared", {}))] + [
+                (g, groups[g], (kept.get("groups") or {}).get(g)) for g in BSB_GROUPS]:
+            if have is None:
+                problems.append(f"{label}: no list")
+                continue
+            problems += [f"{label}: lacks {ref}" for ref in want if ref not in have]
+            problems += [f"{label}: {ref} differs from the Berean Standard Bible" for ref, text in want.items() if ref in have and have[ref] != text]
+            problems += [f"{label}: {ref} is cited by no material" for ref in have if ref not in want]
+        if not problems and checks.read(path) != bsb_file(bible)[0]:
+            problems.append(f"{checks.rel(path)}: out of order or not as the script writes it; run python3 measure/checks.py --scripture")
+    total = len(shared) + sum(len(v) for v in groups.values())
+    report.add("FAIL" if problems else "PASS", "bsb-verses",
+               f"{total} verses, word for word from the Berean Standard Bible, for the shared materials and six groups" if not problems
+               else "the list the website speaks verses from is out of date with the materials or the text; run python3 measure/checks.py --scripture",
+               problems)
+    if missing:
+        report.add("INSPECT", "bsb-verses", "cited, but not in the Berean Standard Bible under that number", sorted(set(missing)))

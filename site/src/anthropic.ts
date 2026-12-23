@@ -4,7 +4,7 @@ import type { CoachReply, Models, Say } from "./engine";
 import { coachSystem, practiceSystem } from "./materials";
 import { DRILLS, SAVE_SCHEMAS, SAVE_TOOLS, combineSaves, forTheTool, saveFrom } from "./card";
 import type { GroupId, SaveTool } from "./card";
-import { PRACTICE_TOPICS, bankClaims, practiceMembers } from "./practice";
+import { PRACTICE_TOPICS, bankClaims, ownMaterial, practiceMembers } from "./practice";
 import type { Mode } from "./sittings";
 import { COACH_MODEL } from "./pricing";
 import type { Usage } from "./pricing";
@@ -132,7 +132,9 @@ export function practiceTools(groupId: GroupId): Anthropic.Tool[] {
         "Hand the website how the talk went, in the turn the conversation ends, after answer_last_words and before end_practice: the one moment that stalled, with the response bank's answer to it, " +
         "and, where one moved him, the line of theirs that did. " + STALLED_MOMENT + " " +
         "Say nothing yourself in that turn. The website looks in their lines for that answer, and tells them they left it out only if it is in none and at least two of their turns came after the moment; " +
-        "a pair of lines that is not theirs and his, or a row it cannot find your words in, it asks for once more, and then leaves out.",
+        "a pair of lines that is not theirs and his, or a row it cannot find your words in, it asks for once more, and then leaves out. " +
+        "Where no row answers the moment, give row 0 and an answer of your own in own_answer, from the bank's nearest rows and from Scripture first, and name what it rests on in rests_on; " +
+        "give a verse only by its reference, since the website says its words itself. An answer that rests on nothing, or on what is not there, it asks for once more, and then leaves out.",
       strict: true,
       input_schema: {
         type: "object",
@@ -144,13 +146,15 @@ export function practiceTools(groupId: GroupId): Anthropic.Tool[] {
             description: "The moment that stalled: a claim he made for his side, or a question, not an answer to it, copied word for word from the first of his lines where he made it, " +
               "at least six words in a row as he said them. Never words of theirs, and never words joined from two of his lines.",
           },
-          row: { type: "integer", description: "The number of the row of the group's response bank that answers that moment: a row whose member's words make that same claim, never a row on another point of his." },
+          row: { type: "integer", description: "The number of the row of the group's response bank that answers that moment: a row whose member's words make that same claim, never a row on another point of his. 0 when no row answers it." },
           row_says: { type: "string", description: "What the member says in that row, the bank's first cell, copied word for word: at least six words in a row, or all of it when it is shorter. Those words make the claim you quoted; if they make another point of his, choose the row whose words make it, or another moment that a row makes." },
           next_words: { type: "string", description: "A few of their next words to him after that moment, copied exactly as they said them from their first turn after it. Empty when they said none." },
-          answer: { type: "string", description: "That row's answer, in one or two plain spoken sentences to them, adding nothing to the row. Do not say whether they gave it." },
+          answer: { type: "string", description: "That row's answer, in one or two plain spoken sentences to them, adding nothing to the row. Do not say whether they gave it. Empty when no row answers the moment and you give your own in own_answer." },
+          own_answer: { type: "string", description: "When no row of the bank answers the moment, your own answer to it from the bank's nearest rows and from Scripture first, and from their answers only where it fits, in one or two plain spoken sentences to them. Use no quotation marks and write no chapter and verse: name each verse in rests_on, and the website says its words. Empty when a row answers it." },
+          rests_on: { type: "string", description: "What your own answer rests on, at least one, one to a line: a row of the response bank as \"row 12\", a row of their answers as \"their answers\" and the words of its first cell copied exactly, a verse by its reference with the full book name as the group's materials give it, such as \"Isaiah 53:5\" or \"1 Corinthians 15:3\". A verse must be one the materials cite; the website says its words from the Berean Standard Bible's text in its list. Empty when a row answers the moment." },
           try_saying: { type: "string", description: "Better words they could say to him next time, as a line they could say." },
         },
-        required: ["moved", "moved_then", "claim", "row", "row_says", "next_words", "answer", "try_saying"],
+        required: ["moved", "moved_then", "claim", "row", "row_says", "next_words", "answer", "own_answer", "rests_on", "try_saying"],
         additionalProperties: false,
       },
     },
@@ -222,6 +226,9 @@ export const CHECKED = {
   saidBefore: "Those words to try say again what they or your hint already said." + note("call check_point again with the same claim, row and answer, and try_saying as new words they could say next. Say nothing yourself."),
   notThatRow: "Those words are not what the member says in that row." + note("find the row whose member's words make the claim you quoted, or choose another claim of his that a row makes, and call check_point again with the claim, that row, its member's words copied word for word, its answer and words to try. Say nothing yourself."),
   notSaid: "Those words tell them he said what he never said." + note("call check_point again with the same claim and row, and an answer and words to try that give the row's words only as the bank's, never as something he said. Say nothing yourself."),
+  noBasis: "That answer names nothing it rests on, or a row that is not there." + note("call check_point again with the same moment and own_answer, and in rests_on the bank rows, rows of their answers and verses it rests on, each one there; or choose another moment of his that a row of the bank answers. Say nothing yourself."),
+  noVerse: "A verse you named is not in the list of verses." + note("call check_point again with the same moment, and in rests_on only references that are in the group's materials, written with the full book name, as in the list: for example Isaiah 53:5. Say nothing yourself."),
+  ownWords: "That answer holds quotation marks or a chapter and verse." + note("call check_point again with the same moment and own_answer in plain words: no quotation marks, and no chapter and verse that is not in rests_on, since the website says each verse's words itself. Say nothing yourself."),
   noRow: "That row is not in the group's response bank." + note("call check_point again with the same claim and the number of the row that answers it, that row's member's words copied word for word, and its answer; if no row answers it, choose another claim of his that a row answers. Say nothing yourself."),
   noClaim: "That claim can't be used either, so the coaching goes on without one." + note("now call end_practice with the parts of the ending. Say nothing yourself: the website says the ending."),
   early: "Not yet." + note("call check_point first, with one claim of his, and then end_practice. Say nothing yourself."),
@@ -308,6 +315,7 @@ export function makeBridgeModels(url: string, sessionId: string, groupId: string
         check: mode === "practice" ? answerCheckRequest(ANSWER_SLOT, [LINES_SLOT]) : null,
         checkLines: mode === "practice" ? checkLines : null,
         rows: practiceGroup(groupId, mode) ? bankClaims(groupId as GroupId) : [],
+        own: practiceGroup(groupId, mode) ? ownMaterial(groupId as GroupId) : {},
         member: mode === "practice" ? memberName(String(messages.find((m) => m.role === "assistant")?.content ?? "")) ?? "" : "",
         scene: mode === "practice" ? sceneOf(String(messages.find((m) => m.role === "assistant")?.content ?? "")) : "",
         messages,
@@ -355,7 +363,7 @@ export function coachWith(record: Record, tools: Set<string>, group: GroupId | u
       const said: string[] = [];
       const lines = group ? conversationLines(history) : [];
       const opening = history.find((m) => m.role === "assistant")?.content ?? "";
-      const ending = newEnding(memberName(opening) ?? "", sceneOf(opening), group ? bankClaims(group) : [], hintsIn(history));
+      const ending = newEnding(memberName(opening) ?? "", sceneOf(opening), group ? bankClaims(group) : [], hintsIn(history), group ? ownMaterial(group) : {});
       let found: Promise<Asked> = Promise.resolve([]);
       let ended: Ended | undefined;
       // His answer and goodbye, said as soon as his answer is taken, before the coaching; and whether any part of the
@@ -435,7 +443,7 @@ export function coachWith(record: Record, tools: Set<string>, group: GroupId | u
             touched = true;
             const verdict = judgeClaim(ending, block.input as object, lines);
             // The check runs while the coach goes on to end_practice; the ending waits on what it finds.
-            if (verdict === "taken" && ending.claim && ending.claim.answer && findAnswer) found = findAnswer(ending.claim.answer, lines);
+            if (verdict === "taken" && ending.claim && ending.claim.answer && !ending.claim.own && findAnswer) found = findAnswer(ending.claim.answer, lines);
             content = backReply(ending, verdict, CHECKED, CLAIM_REPLIES);
           } else if (block.name === "end_practice") {
             touched = true;

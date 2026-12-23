@@ -18,6 +18,6 @@ describe("the point the check asks for", () => {
     const tool = coachRequest("islam", "practice").tools.find((t) => t.name === "check_point")!;
     const row = (tool.input_schema as { properties: { row: { description: string } } }).properties.row;
     expect(row.description).toContain("a row whose member's words make that same claim, never a row on another point of his");
-    expect(JSON.stringify(coachRequest("islam", "practice").system)).toContain("A claim that no row makes has no answer in the bank to coach");
+    expect(JSON.stringify(coachRequest("islam", "practice").system)).toContain("A row on another point of his, even a near one, is not its answer. Where no row answers the moment you chose, coach it all the same");
   });
 });

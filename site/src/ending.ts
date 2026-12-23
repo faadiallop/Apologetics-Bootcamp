@@ -21,6 +21,8 @@ export type EndingParts = {
   moved?: string;
   movedThen?: string;
   answer: string;
+  /** The verses an answer of the coach's own rests on, each said in the Berean Standard Bible's words from the site's list. */
+  verses?: { ref: string; text: string }[];
   trySaying: string;
   worked: string;
   next: { topic: string; member: string } | null;
@@ -95,6 +97,7 @@ export const WORDINGS = {
   nextWords: [(q: string) => `Your next words were, ${q}`, (q: string) => `What you said next was, ${q}`],
   left: [() => "Here's what you left out.", () => "This is what you left out."],
   ready: [() => "Here's one answer to have ready.", () => "This is a good answer to have ready."],
+  verse: [(r: string, q: string) => `${r} says, ${q}`, (r: string, q: string) => `Here is ${r}. ${q}`],
   trySaying: [(q: string) => `Next time, you could try saying, ${q}`, (q: string) => `Next time, try something like, ${q}`],
   // His goodbye, said by the website in his voice, in place of one the coach wrote (the owner, Dec 22, 2026): lines that
   // fit any place and hour, since a goodbye the coach wrote thanked a fellow guest for the dinner, left a cart he was
@@ -145,7 +148,10 @@ export function coaching(parts: EndingParts, pick: Pick = pickBy(parts)): string
     if (parts.nextWords && !sameLine(parts.nextWords, parts.worked)) out.push(say("nextWords", quoted(cleanQuote(parts.nextWords))));
     out.push(say("left"), sentence(parts.answer));
   }
-  if (told === "unsure" && parts.answer) out.push(say("ready"), sentence(parts.answer));
+  if (told === "unsure" && parts.answer) {
+    out.push(say("ready"), sentence(parts.answer));
+    for (const verse of parts.verses ?? []) out.push(say("verse", verse.ref, quoted(verse.text)));
+  }
   if (saysTry(told) && parts.trySaying) out.push(say("trySaying", quoted(parts.trySaying)));
   if (parts.next) {
     out.push(say("next", parts.next.topic, spokenKind(parts.next.member)));
@@ -173,6 +179,7 @@ export function coachingToSay(group: GroupId, ended: Ended): string {
     moved: text(ended.claim?.moved),
     movedThen: text(ended.claim?.movedThen),
     answer: text(ended.claim?.answer),
+    verses: (ended.claim?.verses ?? []).map((v) => ({ ref: text(v.ref), text: text(v.text) })),
     trySaying: text(ended.claim?.trySaying),
     worked: text(ended.end.worked),
     next: next && { topic: next.topic_name, member: next.member },
