@@ -4,7 +4,7 @@ import type { CoachReply, Models, Say } from "./engine";
 import { coachSystem, practiceSystem } from "./materials";
 import { DRILLS, SAVE_SCHEMAS, SAVE_TOOLS, combineSaves, forTheTool, saveFrom } from "./card";
 import type { GroupId, SaveTool } from "./card";
-import { PRACTICE_TOPICS, bankRows, practiceMembers } from "./practice";
+import { PRACTICE_TOPICS, bankClaims, practiceMembers } from "./practice";
 import type { Mode } from "./sittings";
 import { COACH_MODEL } from "./pricing";
 import type { Usage } from "./pricing";
@@ -123,11 +123,12 @@ export function practiceTools(groupId: GroupId): Anthropic.Tool[] {
               "at least six words in a row as he said them, with at least two of their lines after it, time-outs aside. Never words of theirs, and never words joined from two of his lines.",
           },
           row: { type: "integer", description: "The number of the row of the group's response bank that answers that claim: a row whose member's words make that same claim, never a row on another point of his." },
+          row_says: { type: "string", description: "What the member says in that row, the bank's first cell, copied word for word: at least six words in a row, or all of it when it is shorter. Those words make the claim you quoted; if they make another point of his, choose the row whose words make it, or another claim of his that a row makes." },
           next_words: { type: "string", description: "A few of their next words to him after that claim, copied exactly as they said them." },
           answer: { type: "string", description: "That row's answer, in one or two plain spoken sentences to them, adding nothing to the row. Do not say whether they gave it." },
           try_saying: { type: "string", description: "Better words they could say to him next time, as a line they could say." },
         },
-        required: ["claim", "row", "next_words", "answer", "try_saying"],
+        required: ["claim", "row", "row_says", "next_words", "answer", "try_saying"],
         additionalProperties: false,
       },
     },
@@ -199,6 +200,7 @@ export const CHECKED = {
   notHis: "Those words are not in one line of his." + note("copy one claim of his word for word from one of his lines, at least six words in a row, and call check_point again with it. Say nothing yourself."),
   tooLate: "They had too little time to answer that claim." + note("choose a claim of his with at least two of their lines after it, time-outs aside, and call check_point again with it. Say nothing yourself."),
   saidBefore: "Those words to try say again what they or your hint already said." + note("call check_point again with the same claim, row and answer, and try_saying as new words they could say next. Say nothing yourself."),
+  notThatRow: "Those words are not what the member says in that row." + note("find the row whose member's words make the claim you quoted, or choose another claim of his that a row makes, and call check_point again with the claim, that row, its member's words copied word for word, its answer and words to try. Say nothing yourself."),
   noRow: "That row is not in the group's response bank." + note("choose a claim of his that a row of the bank answers, and call check_point again with it, that row's number and its answer. Say nothing yourself."),
   noClaim: "That claim can't be used either, so the coaching goes on without one." + note("now call end_practice with the parts of the ending. Say nothing yourself: the website says the ending."),
   early: "Not yet." + note("call check_point first, with one claim of his, and then end_practice. Say nothing yourself."),
@@ -274,7 +276,7 @@ export function makeBridgeModels(url: string, sessionId: string, groupId: string
         // answer and the conversation put in their places, the conversation's lines, and the bank's row numbers.
         check: mode === "practice" ? answerCheckRequest(ANSWER_SLOT, [LINES_SLOT]) : null,
         checkLines: mode === "practice" ? checkLines : null,
-        rows: practiceGroup(groupId, mode) ? bankRows(groupId as GroupId) : [],
+        rows: practiceGroup(groupId, mode) ? bankClaims(groupId as GroupId) : [],
         member: mode === "practice" ? memberName(String(messages.find((m) => m.role === "assistant")?.content ?? "")) ?? "" : "",
         scene: mode === "practice" ? sceneOf(String(messages.find((m) => m.role === "assistant")?.content ?? "")) : "",
         messages,
@@ -321,7 +323,7 @@ export function coachWith(record: Record, tools: Set<string>, group: GroupId | u
       const said: string[] = [];
       const lines = group ? conversationLines(history) : [];
       const opening = history.find((m) => m.role === "assistant")?.content ?? "";
-      const ending = newEnding(memberName(opening) ?? "", sceneOf(opening), group ? bankRows(group) : [], hintsIn(history));
+      const ending = newEnding(memberName(opening) ?? "", sceneOf(opening), group ? bankClaims(group) : [], hintsIn(history));
       let found: Promise<Asked> = Promise.resolve([]);
       let ended: Ended | undefined;
       const replies = toolReplies(lastWords(history));

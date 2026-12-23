@@ -1,7 +1,8 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { claimPlace, herSentences, herTurns, hintsIn, isHers, judgeClaim, judgeEnd, nearestHers, newEnding, notHisToSay, outcomeOf, readFound } from "../src/ending-parts.mjs";
+import { claimPlace, herSentences, herTurns, hintsIn, isHers, judgeClaim, judgeEnd, nearestHers, newEnding, notHisToSay, outcomeOf, readFound, rowSays } from "../src/ending-parts.mjs";
+import { bankClaims } from "../src/practice";
 import { BAD_GOODBYES, LDS } from "./kept-endings";
 
 // The parts of a practice's ending, judged in code (src/ending-parts.mjs): one claim copied from one line of his, with
@@ -248,5 +249,42 @@ describe("words to try", () => {
   it("go back when they say again a line of hers, though no hint was given", () => {
     const s = newEnding("Tyler", "", [9]);
     expect(judgeClaim(s, input("Did that priesthood ever leave the earth, or does it continue through him?"), lines)).toBe("said before");
+  });
+});
+
+// Of the 25 endings kept on Dec 22 and 23, 3 gave a row on another point of his: "Those were angels, messengers sent by
+// God" with row 46 of the Jewish people's bank, on "God is not a man" (release run 51334558064), and, after the
+// instructions alone asked for the row that makes the claim, "It's Israel, the people Israel, the servant" with row 6,
+// on Ezekiel 18 (run 51348834141). Beside the row he names, the coach now copies what its member says there.
+describe("what the row's member says", () => {
+  const rows = new Map(bankClaims("jewish-people"));
+
+  it("is copied from that row's first cell: six words in a row, or all of a shorter cell", () => {
+    expect(rowSays(rows.get(46)!, rows.get(46)!)).toBe(true);
+    expect(rowSays("Gd is Gd and Human Beings are Human Beings", rows.get(46)!)).toBe(true);
+    expect(rowSays("God is not a man", rows.get(46)!)).toBe(false);
+    expect(rowSays(rows.get(1)!, rows.get(6)!)).toBe(false);
+    expect(rowSays("", rows.get(6)!)).toBe(false);
+  });
+
+  it("sends a row back once when its words are another row's, and takes it when they are its own", () => {
+    const state = newEnding("", "", bankClaims("islam"), []);
+    const words = new Map(bankClaims("islam"));
+    const input = (row_says: string) => ({ claim: JONAH, row: 36, row_says, next_words: "The soldier pierced Jesus' side", answer: "The sign Jesus named was the three days.", try_saying: "Do we take his word on being killed?" });
+    expect(judgeClaim(state, input(words.get(1)!), KARIM)).toBe("not that row");
+    expect(state.claim).toBe(null);
+    expect(judgeClaim(state, input(words.get(36)!), KARIM)).toBe("taken");
+  });
+
+  it("is taken as given the second time, so that the ending still goes out", () => {
+    const state = newEnding("", "", bankClaims("islam"), []);
+    const input = { claim: JONAH, row: 36, row_says: "not the row's words", next_words: "The soldier pierced Jesus' side", answer: "The sign Jesus named was the three days.", try_saying: "Do we take his word on being killed?" };
+    expect(judgeClaim(state, input, KARIM)).toBe("not that row");
+    expect(judgeClaim(state, input, KARIM)).toBe("taken");
+  });
+
+  it("is not asked for when the site gives only the rows' numbers", () => {
+    const state = newEnding("", "", [36], []);
+    expect(judgeClaim(state, { claim: JONAH, row: 36, next_words: "The soldier pierced Jesus' side", answer: "An answer.", try_saying: "Try this?" }, KARIM)).toBe("taken");
   });
 });

@@ -200,8 +200,27 @@ export function nearestHers(quoted, lines) {
 
 /** The state of one turn's ending: the claim taken, or false when none was, null before any; and which parts went back.
  *  member: his name; scene: the words that set the scene, from the site's first reply, outside his marks; rows: the
- *  bank's row numbers. */
-export const newEnding = (member = "", scene = "", rows = [], hints = []) => ({ claim: null, rows: new Set(rows), member, scene, hints, claimBack: false, tryBack: false, endBack: false, workedBack: false, replyBack: false, end: null });
+ *  bank's row numbers, or [row, what its member says] (bankClaims), when what he copies from the row is checked. */
+export const newEnding = (member = "", scene = "", rows = [], hints = []) => {
+  const list = [...rows];
+  return { claim: null, rows: new Set(list.map((r) => (Array.isArray(r) ? r[0] : r))), claims: new Map(list.filter(Array.isArray)),
+    member, scene, hints, claimBack: false, rowBack: false, tryBack: false, endBack: false, workedBack: false, replyBack: false, end: null };
+};
+
+/** Whether words given as what a row's member says are copied from that row's first cell: six words in a row, or all
+ *  of the cell when it is shorter. The coach copies them beside the claim he quoted, so that he names a row only after
+ *  reading what its member says: of the 25 endings kept on Dec 22 and 23, 3 gave a row on another point of his
+ *  ("Those were angels, messengers sent by God" with row 46, on "God is not a man"; release run 51334558064 twice, and
+ *  run 51348834141 after the instructions alone asked for the row that makes the claim). */
+export function rowSays(given, cell) {
+  const w = words(given), c = words(cell);
+  if (!w.length || !c.length) return false;
+  const n = Math.min(RUN, c.length);
+  if (w.length < n) return false;
+  const sp = spans(String(cell));
+  for (let i = 0; i + n <= w.length; i++) if (find(sp, w.slice(i, i + n)) >= 0) return true;
+  return false;
+}
 
 // His goodbye is said by the website (src/ending.ts), so the coach gives only his answer to her last words. Of the 42
 // endings replayed on Dec 22, six failed on a goodbye the coach wrote, all in the thanks or the reason for leaving:
@@ -258,6 +277,11 @@ export function judgeClaim(state, input, lines) {
     state.claimBack = true;
     return why;
   }
+  // The row goes back once when what he copied as its member's words is not in it; the second time it is taken as given.
+  if (state.claims.has(input.row) && !rowSays(string(input.row_says), state.claims.get(input.row)) && !state.rowBack) {
+    state.rowBack = true;
+    return "not that row";
+  }
   const repeated = saidBefore(string(input.try_saying), lines, state.hints);
   if (repeated && !state.tryBack) {
     state.tryBack = true;
@@ -268,7 +292,7 @@ export function judgeClaim(state, input, lines) {
 }
 
 /** The site's answer to each verdict on a claim, by its name in CHECKED (src/anthropic.ts). */
-export const CLAIM_REPLIES = { taken: "taken", "not his": "notHis", "too late": "tooLate", "no row": "noRow", "said before": "saidBefore", none: "noClaim" };
+export const CLAIM_REPLIES = { taken: "taken", "not his": "notHis", "too late": "tooLate", "no row": "noRow", "not that row": "notThatRow", "said before": "saidBefore", none: "noClaim" };
 
 /** end_practice: "early" once when no claim was handed over before it, "not hers" once when the line that worked is
  *  not hers word for word, or "the hint's" when its words are the coach's own hint (four of the eight endings of Dec 22,
