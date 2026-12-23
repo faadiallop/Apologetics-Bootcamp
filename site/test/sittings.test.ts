@@ -433,11 +433,11 @@ describe("C6: a training sitting's caps, with a few turns to finish what is unde
 });
 
 describe("C10: the dollar limits stay underneath as a backstop", () => {
-  it("holds $2 a day and $30 a month for each person, and $4 and $105 for the site", () => {
+  it("holds $2 a day and $30 a month for each person, and $15 and $200 for the site", () => {
     expect(Number(LIVE_VARS.USER_DAILY_USD)).toBe(2);
     expect(Number(LIVE_VARS.USER_MONTHLY_USD)).toBe(30);
-    expect(Number(LIVE_VARS.SITE_DAILY_USD)).toBe(4);
-    expect(Number(LIVE_VARS.SITE_MONTHLY_USD)).toBe(105);
+    expect(Number(LIVE_VARS.SITE_DAILY_USD)).toBe(15);
+    expect(Number(LIVE_VARS.SITE_MONTHLY_USD)).toBe(200);
   });
 
   it("refuses a person who has spent $2 today with the day's reason, though a sitting is left", async () => {
