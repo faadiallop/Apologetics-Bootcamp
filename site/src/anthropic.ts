@@ -241,21 +241,21 @@ export function makeModels(apiKey: string, groupId: string, record: Record, mode
 }
 
 /** The site's answers to the tools that change nothing he hears, for a turn whose trainee last said `last`; underWay
- *  says whether a practice conversation was already running when that turn began. */
+ *  says whether a practice conversation was already running when that turn began. A training round's start is answered
+ *  for both cases, since there the coach may forget to mark a round's opening, or its end. */
 export const toolReplies = (last = "", underWay = false) => {
   const saved = "Saved." + unheard("Say now, in full, all he is to hear in this turn, and nothing about the card.", last);
   return {
-    start_round: "Noted." + unheard(underWay
-      ? "The website has a practice conversation already under way. If it is still going on, its setup and first line have been said: do not say them again, and go on with it, in full. " +
-        "If it is over and you are beginning another, say the new one's setup and its member's first line, in full."
-      : "Give the setup and the member's first line now, in full.", last),
+    start_round: "Noted." + unheard(
+      "If you are beginning a practice conversation, give its setup and the member's first line now, in full. " +
+        "If you have already said them for the one you are in, do not say them again: take your turn in it now, in full, and do what any site note with his last words asks.", last),
     end_round: "Noted." + unheard("Close the conversation and coach it now, in full.", last),
     save_card: saved,
     save_progress: saved,
     save_round: saved,
     save_milestones: saved,
     start_practice: "Noted." + unheard(underWay
-      ? "The practice conversation is already under way, and its scene and first line have been said: do not say them again, and go on with it, in full."
+      ? "The practice conversation is already under way, and its scene and first line have been said: do not say them again. Take your turn in it now, in full, and do what any site note with his last words asks."
       : "Set the scene and give the member's first line now, in full.", last),
   };
 };

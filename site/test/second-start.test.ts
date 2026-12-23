@@ -34,7 +34,7 @@ function standInCoach(steps: Step[], tools: Anthropic.Tool[], group?: "islam") {
 const practiceCoach = (...steps: Step[]) => standInCoach(steps, practiceTools("islam"), "islam");
 const trainingCoach = (...steps: Step[]) => standInCoach(steps, TOOLS);
 
-const doesAsTold = (toolAnswer: string) => [says(/Set the scene and give|Give the setup and/.test(toolAnswer) ? SCENE : ANSWER)];
+const doesAsTold = (toolAnswer: string) => [says(toolAnswer.includes("Set the scene and give") ? SCENE : ANSWER)];
 
 const practice = () => newPracticeSession("2026-12-23", PRACTICE_TOPICS.islam[0], "Academic");
 const begin = (session: Session, models: Models) => takeTurn(session, PRACTICE_START, models);
@@ -106,29 +106,37 @@ describe("what the coach is told when the trainee first speaks", () => {
   });
 });
 
-describe("a training round's start marked again", () => {
-  it("has the member answer while the round runs", async () => {
+describe("a training round's start marked before a word is said", () => {
+  const cases: [string, Step[], string[]][] = [
+    ["while the round runs", [[says(SCENE), startRound]], ["Ready."]],
+    ["when the round's opening was never marked", [[says(SCENE)]], ["Ready."]],
+    ["when the round before was never marked as ended", [[says(SCENE), startRound], [says("Coach here. That's a pass.")]], ["Ready.", "Thanks for your time."]],
+    ["when no round has begun", [], []],
+  ];
+  it.each(cases)("is answered for a round begun and for a new one, %s", async (_when, before, lines) => {
     const session = newSession(null, "2026-12-23");
-    const { models, last } = trainingCoach([says(SCENE), startRound], [startRound], doesAsTold);
+    const { models, last } = trainingCoach(...before, [startRound], [says(ANSWER)]);
+    for (const line of lines) await takeTurn(session, line, models);
+    await takeTurn(session, NEXT_WORDS, models);
+    const told = last(before.length + 1);
+    expect(told).toContain("If you are beginning a practice conversation, give its setup and the member's first line now");
+    expect(told).toContain("If you have already said them for the one you are in, do not say them again");
+    expect(told).toContain(NEXT_WORDS);
+  });
+
+  it("needs no second mark once marked, as his first words after it say", async () => {
+    const session = newSession(null, "2026-12-23");
+    const { models, last } = trainingCoach([says(SCENE), startRound], [says(ANSWER)]);
     await takeTurn(session, "Ready.", models);
-    expect((await takeTurn(session, NEXT_WORDS, models)).reply).toBe(ANSWER);
+    await takeTurn(session, NEXT_WORDS, models);
     expect(last(1)).toContain(START_MARKED);
-    expect(last(2)).toContain("already under way");
   });
 
-  it("asks for the setup once the round before has ended", async () => {
+  it("needs a new mark when he comes back to a session left just after an opening", async () => {
     const session = newSession(null, "2026-12-23");
-    const { models } = trainingCoach([says(SCENE), startRound], [says("Coach here."), calls("end_round", { how: "goal met" })], [startRound], doesAsTold);
+    const { models, last } = trainingCoach([says(SCENE), startRound], [says(SCENE), startRound]);
     await takeTurn(session, "Ready.", models);
-    await takeTurn(session, "Thanks for your time.", models);
-    expect((await takeTurn(session, "Another.", models)).reply).toBe(SCENE);
-  });
-
-  it("asks for the setup of a new round when he comes back to a session left just after an opening", async () => {
-    const session = newSession(null, "2026-12-23");
-    const { models, last } = trainingCoach([says(SCENE), startRound], [startRound], doesAsTold);
-    await takeTurn(session, "Ready.", models);
-    expect((await takeTurn(session, resumeTurn(session), models)).reply).toBe(SCENE);
+    await takeTurn(session, resumeTurn(session), models);
     expect(last(1)).not.toContain(START_MARKED);
   });
 });
