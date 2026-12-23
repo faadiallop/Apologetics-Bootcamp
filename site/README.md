@@ -136,19 +136,19 @@ Anyone signed in can hold a practice conversation with a member of a group, whet
 
 ## Limits
 
-Set in `wrangler.jsonc` under `vars`, in US dollars. Each person's limits are a backstop under his sittings, set at two and thirty sittings at their $1.00 ceiling. The site's own budget stays as it was, sized so that five invited trainees can each finish a sitting every day; raising it is a later decision. The coach's calls on the live site (Nov 27 to 30, 2026) put a whole session at about $0.52: $0.15 to $0.17 for the first turn, when the coach reads the materials, then about $0.01 a turn. Then, each time more than five minutes passed between the coach's turns, as they may during a long practice conversation, he read the materials afresh, for about $0.15 more. The materials are now kept for an hour instead (`cachedForAnHour` in `src/anthropic.ts`), which costs more to write: worked out from those figures, and not yet measured, the first turn comes to about $0.26 and a whole session to about $0.61, and the materials are read afresh, for about $0.24, only after a break of over an hour. So the daily allowance covers a session with two such breaks, and the monthly one a session every day of a 31-day month.
+Set in `wrangler.jsonc` under `vars`, in US dollars. Each person's limits are a backstop under his sittings, set at two and thirty sittings at their $1.00 ceiling. The site's own budget was raised on Dec 23, 2026, so that as many testers as possible can train: its daily limit lets ten invited trainees each finish both of the day's sittings, at the cost of a session worked out below. Thirteen days that full would spend four fifths of its monthly limit, so in a busy month the monthly limit is the one that holds. The coach's calls on the live site (Nov 27 to 30, 2026) put a whole session at about $0.52: $0.15 to $0.17 for the first turn, when the coach reads the materials, then about $0.01 a turn. Then, each time more than five minutes passed between the coach's turns, as they may during a long practice conversation, he read the materials afresh, for about $0.15 more. The materials are now kept for an hour instead (`cachedForAnHour` in `src/anthropic.ts`), which costs more to write: worked out from those figures, and not yet measured, the first turn comes to about $0.26 and a whole session to about $0.61, and the materials are read afresh, for about $0.24, only after a break of over an hour. So the daily allowance covers a session with two such breaks, and the monthly one a session every day of a 31-day month.
 
 | Limit | Value |
 | --- | --- |
 | One trainee, a day | $2 |
 | One trainee, a month | $30 |
-| The whole site, a day | $4.00 |
-| The whole site, a month | $105 |
+| The whole site, a day | $15 |
+| The whole site, a month | $200 |
 | Messages a minute | 6 |
 
 No turn speaks of the dollars any more: the sittings are what a person sees. When a limit is reached, see [When training ends](#when-training-ends).
 
-Once the site has spent $84 in a month, the daily budget shrinks to what is left divided by the days left. The site's key is the author's personal one, so the only backstop behind these limits is whatever limit that account has.
+Once the site has spent $160 in a month, four fifths of its monthly limit, the daily budget shrinks to what is left divided by the days left. The site's key is the author's personal one, so the only backstop behind these limits is whatever limit that account has.
 
 The owner has no allowance and no sittings. Signed in with the owner token, he is held only by the six messages a minute; what he spends is limited by his own Anthropic account alone, and is left out of the site's daily and monthly totals, so his training never uses up the budget of the people he invites. The owner's page still lists what he has spent.
 
