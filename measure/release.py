@@ -15,6 +15,9 @@ Run from the repo:
   python3 measure/release.py due [WHEN] [--now ISO]
       Whether a scheduled run prepares a release, given when the last one went
       out: prints "yes" unless one went out since Monday (UTC), else "no".
+  python3 measure/release.py unread ISSUES.json MAIN NEXT
+      The teaching files changed since the owner was last told what changed, from
+      the issues labelled "mason-digest": a release starts only when it prints none.
   python3 measure/release.py compare RESULTS.json --rev SHA --open OPEN --baseline-out F --cap-out F
       The tests holding a statement that fails, comma-separated, to be run again
       once on Sonnet, leaving out a statement waiting on a fix whose issue is still
@@ -55,6 +58,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+import teaching  # noqa: E402
 from coverage import EVALS, ROOT, git  # noqa: E402
 
 SITE_PATHS = ("site/", "skills/apologetics-boot-camp/SKILL.md", "skills/apologetics-boot-camp/sops/",
@@ -189,6 +193,22 @@ def summary(base, head, measure):
               "commit, and every statement of the measure passed, or passed when run again, or waits on a fix whose issue is "
               "open (`measure/PLAN.md`, section 7).", "", MARK.format(sha=head, base=base)]
     return "\n".join(lines)
+
+
+DIGEST_MARK = re.compile(r"<!-- mason-digest ([0-9a-f]{40}) -->")
+
+
+def unread(issues, base, head):
+    """The teaching files changed on the way to head since the owner was last told what changed: by the newest
+    digest (the issues labelled mason-digest that its workflow opened), or else since base, the last release."""
+    start = base
+    for issue in sorted(issues or [], key=lambda i: i["number"], reverse=True):
+        found = DIGEST_MARK.search(issue.get("body") or "")
+        if found and (issue.get("user") or {}).get("login") == "github-actions[bot]":
+            if is_ancestor(base, found.group(1)) and is_ancestor(found.group(1), head):
+                start = found.group(1)
+            break
+    return teaching.among(changed(start, head))
 
 
 def when(text):
@@ -528,6 +548,10 @@ def main():
     g.add_argument("--rev", required=True)
     g.add_argument("--open")
     g.add_argument("--confirm")
+    un = sub.add_parser("unread")
+    un.add_argument("issues")
+    un.add_argument("base")
+    un.add_argument("head")
     wi = sub.add_parser("waiting-issues")
     wi.add_argument("--rev", required=True)
     te = sub.add_parser("testers")
@@ -585,6 +609,8 @@ def main():
         for line in reasons or notes:
             print(f"- {line}")
         return 1 if reasons else 0
+    elif a.cmd == "unread":
+        print(", ".join(unread(load_json(a.issues), a.base, a.head)))
     elif a.cmd == "waiting-issues":
         for issue in sorted(set(waiting_at(a.rev).values())):
             print(issue)

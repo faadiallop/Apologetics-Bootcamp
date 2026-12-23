@@ -7,6 +7,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -235,6 +236,34 @@ class OnTheRepo(unittest.TestCase):
             stop = subprocess.run(cmd + ["failure"] + tail, capture_output=True, encoding="utf-8")
             self.assertEqual(stop.returncode, 1)
             self.assertIn("site round", stop.stdout)
+
+
+class UnreadTeaching(unittest.TestCase):
+    """No release starts while the teaching holds a change the owner was not told of (the owner, Dec 23, 2026)."""
+    ORDER = {"base": 0, "a" * 40: 1, "b" * 40: 2, "next": 3}
+    CHANGED = {"base": ["skills/x/SKILL.md", "site/app.ts"], "a" * 40: ["skills/x/VERSION", "site/prompts/coach.md"],
+               "b" * 40: ["measure/checks.py"]}
+
+    def unread(self, *issues):
+        def before(a, b):
+            return self.ORDER.get(a, 9) <= self.ORDER.get(b, -1)
+        with mock.patch.object(release, "is_ancestor", before), \
+             mock.patch.object(release, "changed", lambda a, b: self.CHANGED[a]):
+            return release.unread(list(issues), "base", "next")
+
+    def digest(self, number, sha, login="github-actions[bot]"):
+        return {"number": number, "user": {"login": login}, "body": f"Words.\n\n<!-- mason-digest {sha} -->"}
+
+    def test_with_no_digest_everything_since_the_last_release_is_unread(self):
+        self.assertEqual(self.unread(), ["skills/x/SKILL.md"])
+
+    def test_only_what_changed_after_the_newest_digest_is_unread(self):
+        self.assertEqual(self.unread(self.digest(1, "a" * 40)), ["site/prompts/coach.md"])
+        self.assertEqual(self.unread(self.digest(1, "a" * 40), self.digest(2, "b" * 40)), [])
+
+    def test_a_digest_someone_else_wrote_or_of_a_commit_not_here_counts_for_nothing(self):
+        self.assertEqual(self.unread(self.digest(1, "b" * 40, login="someone")), ["skills/x/SKILL.md"])
+        self.assertEqual(self.unread(self.digest(1, "f" * 40)), ["skills/x/SKILL.md"])
 
 
 class ReleaseWorkflowTrigger(unittest.TestCase):
