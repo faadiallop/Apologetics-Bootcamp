@@ -4,6 +4,12 @@
 # It does hold a change to the teaching until the pull request's body carries a doctrine check with nothing
 # left open (CLAUDE.md), so it runs again when the body is edited.
 #
+# On a pull request into main it holds teaching that the owner has not been shown before a release, as
+# release.yml does, so that none reaches trainees by going round next (the owner, Dec 23, 2026). Anything
+# else goes straight in. The release pushes to main and opens no pull request, so this never meets it.
+# There the job has a name of its own, since one commit can have a pull request into each branch, and
+# next requires the first name.
+#
 # Like privacy.yml, this runs on pull_request_target. GitHub takes such a workflow, and
 # the commit it checks out, from the default branch (main), whatever branch the pull request targets.
 # So main's copy of this workflow and of the script judge, and a change to either takes effect only
@@ -13,15 +19,16 @@ name: standing
 
 on:
   pull_request_target:
-    branches: [next]
+    branches: [next, main]
     types: [opened, synchronize, reopened, edited]
 
 permissions:
   contents: read
+  issues: read   # the lists he was shown (issues labelled mason-digest)
 
 jobs:
   standing:
-    name: Standing measure (changed, renamed or removed)
+    name: ${{ github.event.pull_request.base.ref == 'main' && 'Teaching for main (shown before a release)' || 'Standing measure (changed, renamed or removed)' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -34,9 +41,15 @@ jobs:
           python-version: "3.13"
       - name: Fetch the pull request's commits, as data
         run: git fetch -q origin "+refs/pull/${{ github.event.pull_request.number }}/head:refs/remotes/pr/head"
-      - name: Compare with the point where it left next
+      - name: Fetch what the owner has been shown before a release
+        if: github.event.pull_request.base.ref == 'main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api "repos/$GITHUB_REPOSITORY/issues?labels=mason-digest&state=all&per_page=30" > digests.json
+      - name: Compare with the point where it left its base
         env:
           BASE: ${{ github.event.pull_request.base.sha }}
           HEAD: ${{ github.event.pull_request.head.sha }}
           PR_BODY: ${{ github.event.pull_request.body }}
+          DIGESTS: ${{ github.event.pull_request.base.ref == 'main' && 'digests.json' || '' }}
         run: python3 -I measure/standing.py "$BASE" "$HEAD" | tee -a "$GITHUB_STEP_SUMMARY"; exit "${PIPESTATUS[0]}"
