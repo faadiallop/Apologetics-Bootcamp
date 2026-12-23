@@ -14,7 +14,7 @@ import { ANSWER_SLOT, LINES_SLOT, answerCheckRequest, conversationLines, trainee
 import type { AnswerCheck } from "./point-check";
 import { ANSWER_REPLIES, CLAIM_REPLIES, STALLED_MOMENT, END_REPLIES, backReply, endFrom, hintsIn, judgeAnswer, judgeClaim, judgeEnd, newEnding, outcomeOf } from "./ending-parts.mjs";
 import type { Asked } from "./ending-parts.mjs";
-import { coachingToSay, heldWords, memberSays, triedWords } from "./ending";
+import { coachingToSay, heldWords, memberSays, secondTryOf, triedWords } from "./ending";
 import { memberName } from "./member-name";
 import type { Ended } from "./ending";
 import type { Claim } from "./ending-parts.mjs";
@@ -367,7 +367,7 @@ const practiceGroup = (groupId: string, mode: Mode): GroupId | undefined =>
  *  bridge), so the ending comes from the call's own ended. */
 export function coachWith(record: Record, tools: Set<string>, group: GroupId | undefined, call: CallCoach, findAnswer?: AnswerCheck, within = false): Models {
   return {
-    async coach(history: ChatMessage[], say: Say = () => {}, underWay = false): Promise<CoachReply> {
+    async coach(history: ChatMessage[], say: Say = () => {}, underWay = false, canTry: () => boolean = () => false): Promise<CoachReply> {
       const messages: Anthropic.MessageParam[] = history.map((m) => ({ role: m.role, content: m.content }));
       const reply: CoachReply = { text: "" };
       const said: string[] = [];
@@ -487,7 +487,10 @@ export function coachWith(record: Record, tools: Set<string>, group: GroupId | u
       if (ended && group) {
         const text = (v: unknown) => (typeof v === "string" ? v : "");
         sayMember(text(ended.end.reply_to_them));
-        const words = coachingToSay(group, ended);
+        // A second try is offered only when the sitting has the turn and the money for it, and the ending gives an answer
+        // and a line to say (blueprint #511, C25, C30).
+        const again = canTry() ? secondTryOf(ended) : null;
+        const words = coachingToSay(group, ended, again);
         if (said[said.length - 1] === member) {
           say(" " + words);
           said[said.length - 1] += " " + words;
@@ -497,7 +500,8 @@ export function coachWith(record: Record, tools: Set<string>, group: GroupId | u
         }
         reply.roundEnded = "practice";
         reply.roundStarted = undefined;
-        reply.practiceEnd = { worked: ended.end.worked, try_saying: triedWords(ended), next_topic: text(ended.end.next_topic), next_member: text(ended.end.next_member),
+        reply.practiceEnd = { worked: ended.end.worked, try_saying: triedWords(ended, again), next_topic: text(ended.end.next_topic), next_member: text(ended.end.next_member),
+          ...(again ? { again } : {}),
           ...(ended.claim?.own && ended.claim.answer ? { own: ownKept(ended.claim) } : {}) };
       }
       reply.text = said.join("\n\n").trim();
