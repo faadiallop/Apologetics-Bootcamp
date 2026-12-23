@@ -175,7 +175,9 @@ describe("C11: a practice conversation is one sitting", () => {
     const { env } = await site();
     const id = (await startPractice(env, {}, { tools: [{ name: "start_practice", input: {} }] })).session_id!;
     expect((await turn(env, said({ session_id: id }))).sitting_closed).toBe(false);
-    expect((await turn(env, said({ session_id: id }), { first: [checked], tools: [end()] })).sitting_closed).toBe(true);
+    // Blueprint #511, C28, C29: the ending offers a second try, so the sitting stays open for it and closes after it.
+    expect((await turn(env, said({ session_id: id }), { first: [checked], tools: [end()] })).sitting_closed).toBe(false);
+    expect((await turn(env, said({ session_id: id }))).sitting_closed).toBe(true);
     expect((await turn(env, said({ session_id: id }))).status).toBe(409);
   });
 });
@@ -322,9 +324,10 @@ async function practiceOf(env: Env, turns: number, usd = 0.005): Promise<string>
 }
 
 describe("C19: a practice conversation's caps", () => {
-  it("carries the note to close on his 15th turn, and not on his 14th", async () => {
+  // Blueprint #511, C33: the talk winds down one turn sooner in practice, so the 25th turn is left for the second try.
+  it("carries the note to close on his 14th turn, and not on his 13th", async () => {
     const { env } = await site();
-    const id = await practiceOf(env, 13);
+    const id = await practiceOf(env, 12);
     await turn(env, said({ session_id: id }));
     expect(lastToCoach()).not.toContain(WIND_DOWN);
     await turn(env, said({ session_id: id }));
@@ -354,12 +357,14 @@ describe("C19: a practice conversation's caps", () => {
   it("runs on past 20 turns until the member has left and the coaching is given", async () => {
     const { env } = await site();
     const id = await practiceOf(env, 22);
-    expect((await turn(env, said({ session_id: id }), { first: [checked], tools: [end()] })).sitting_closed).toBe(true);
+    // The ending offers a second try (blueprint #511, C28, C29): the sitting stays open for it, and the try closes it.
+    expect((await turn(env, said({ session_id: id }), { first: [checked], tools: [end()] })).sitting_closed).toBe(false);
+    expect((await turn(env, said({ session_id: id }))).sitting_closed).toBe(true);
   });
 
-  it("allows one closing reply at 25 turns, then refuses further turns", async () => {
+  it("allows one closing reply at 24 turns, then refuses further turns", async () => {
     const { env } = await site();
-    const id = await practiceOf(env, 24);
+    const id = await practiceOf(env, 23);
     const closing = await turn(env, said({ session_id: id }));
     expect(closing.status).toBe(200);
     expect(closing.sitting_closed).toBe(true);

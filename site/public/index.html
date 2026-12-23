@@ -1923,14 +1923,14 @@ addEventListener("hashchange", () => {
 desktop.addEventListener("change", () => (training ? renderLive() : render()));
 
 const live = { group: "", drill: null, inRound: false, roundEnded: false, coached: false, member: "", scene: "", pending: null, floor: null,
-  lastReply: "", announced: "", centre: null, before: "null", done: false, sheetPushed: false, practice: null, coaching: null, left: null };
+  lastReply: "", announced: "", centre: null, before: "null", done: false, sheetPushed: false, practice: null, coaching: null, left: null, tryOffer: null };
 let buttonTurn = null;
 let againPending = false;
 const SAY_AGAIN = Symbol("say again");
 
 function enterLive(g, practice = null) {
   Object.assign(live, { group: g, drill: null, inRound: false, roundEnded: false, coached: false, member: "", scene: "", pending: null, floor: null,
-    lastReply: "", announced: "", centre: null, done: false, before: JSON.stringify(fieldsOf(g)?.last_round ?? null), practice, coaching: null, left: null });
+    lastReply: "", announced: "", centre: null, done: false, before: JSON.stringify(fieldsOf(g)?.last_round ?? null), practice, coaching: null, left: null, tryOffer: null });
   buttonTurn = null; againPending = false;
   training = true;
   $("low").hidden = true;
@@ -2006,15 +2006,17 @@ function renderLive() {
   $("mute-cap").textContent = muted ? "Unmute" : "Mute";
   $("mute").classList.toggle("on", muted);
   $("mute").querySelector("use").setAttribute("href", muted ? "#i-mic-off" : "#i-mic");
-  let kind = ["member", "turn", "sending", "muted"].includes(st) && live.inRound ? "timeout" : COACH_STATES.includes(st) ? "again" : null;
+  // While the second try at the stalled moment is open, the middle button skips it in place of calling time out.
+  const tryOpen = Boolean(live.tryOffer) && ["member", "turn", "sending", "muted", "turn-no-round", "muted-no-round"].includes(st);
+  let kind = tryOpen ? "skip" : ["member", "turn", "sending", "muted"].includes(st) && live.inRound ? "timeout" : COACH_STATES.includes(st) ? "again" : null;
   const centre = $("centre"), focused = document.activeElement === centre;
   if (!kind && focused) kind = live.centre;
   centre.hidden = !kind;
   centre.closest(".control").style.visibility = kind ? "" : "hidden";
   if (kind) {
     live.centre = kind;
-    centre.textContent = kind === "timeout" ? "Time out" : "Again";
-    $("centre-cap").textContent = kind === "timeout" ? "Or say “time out”" : "Hear that again";
+    centre.textContent = kind === "skip" ? "Skip" : kind === "timeout" ? "Time out" : "Again";
+    $("centre-cap").textContent = kind === "skip" ? "Skip the second try" : kind === "timeout" ? "Or say “time out”" : "Hear that again";
     centre.setAttribute("aria-disabled", String(st === "thinking" || (kind === "again" && !live.lastReply)));
   }
   const said = st === "turn" || st === "turn-no-round" ? "Your turn: speak now" : st === "sending" || st.startsWith("muted") ? head : COACH_STATES.includes(st) ? "Coach is speaking" : "";
@@ -2064,7 +2066,7 @@ $("coaching-voice").addEventListener("click", () => {
 // Home, from the coaching; "See the training" opens it on Training.
 function leaveCoaching(side = null) {
   if (stopSpeaking) stopSpeaking();
-  Object.assign(live, { coaching: null, practice: null });
+  Object.assign(live, { coaching: null, practice: null, tryOffer: null });
   session = null;
   training = false;
   setMode(MODES.idle);
@@ -2076,7 +2078,8 @@ function leaveCoaching(side = null) {
 $("coaching-home").addEventListener("click", () => leaveCoaching());
 $("coaching-training").addEventListener("click", () => leaveCoaching("train"));
 function coachedFrom(data) {
-  if (!data.practice_end) return;
+  // With a second try offered, the coaching screen waits for the try (or its skip).
+  if (!data.practice_end || data.second_try) return;
   const first = !live.coaching;
   Object.assign(live, { coaching: data.practice_end, left: data.sittings_left ?? null });
   renderLive();
@@ -2129,7 +2132,7 @@ function sayAgain() {
 }
 $("centre").addEventListener("click", () => {
   if ($("centre").getAttribute("aria-disabled") === "true") return;
-  (live.centre === "timeout" ? timeOut : sayAgain)();
+  (live.centre === "timeout" ? timeOut : live.centre === "skip" ? skipTry : sayAgain)();
 });
 $("mute").addEventListener("click", () => { setMic(!micOn); renderLive(); });
 $("back-to-member").addEventListener("click", () => { if (mode === MODES.speaking && stopSpeaking) stopSpeaking(); });
@@ -2251,7 +2254,7 @@ let swipeFrom = null;
 $("panel-sheet").addEventListener("touchstart", (e) => { swipeFrom = $("panel-sheet").scrollTop <= 0 ? e.touches[0].clientY : null; }, { passive: true });
 $("panel-sheet").addEventListener("touchend", (e) => { if (swipeFrom !== null && e.changedTouches[0].clientY - swipeFrom > 80) closePanel(); swipeFrom = null; });
 
-async function send(text, resume = null, fresh = false) {
+async function send(text, resume = null, fresh = false, skip = false) {
   const mine = trainingId;
   setMode(MODES.thinking);
   let res;
@@ -2265,15 +2268,19 @@ async function send(text, resume = null, fresh = false) {
         ...(resume ? { resume: true } : {}), ...(resume === "again" ? { again: true } : {}),
         // Only his tap on Start or Continue starts a new sitting.
         ...(fresh ? { new_sitting: true } : {}),
+        ...(skip ? { skip: true } : {}),
       }),
     });
   } catch {
+    // A second try already offered finishes with the line held, and says nothing of the failure.
+    if (live.tryOffer) return { say: "", stop: false, tryRefused: true };
     return { say: "I couldn't reach the site. Check your connection.", stop: false };
   }
   const streamed = (res.headers.get("content-type") || "").startsWith("text/event-stream");
   const data = streamed ? await hear(res, mine) : await res.json().catch(() => ({}));
   const status = streamed ? data.status : res.status;
   if (status === 401) { askForToken(REVOKED); return { say: "", stop: true, signedOut: true }; }
+  if (live.tryOffer && status !== 200) return { say: "", stop: false, tryRefused: true };
   if (status === 0) return { say: "I couldn't reach the site. Check your connection.", stop: false };
   if (status !== 200) {
     const reason = data.reason ?? (status >= 500 ? "coach-down" : undefined);
@@ -2284,6 +2291,8 @@ async function send(text, resume = null, fresh = false) {
   if (data.drill) live.drill = data.drill;
   if (typeof data.round === "string" && data.round.startsWith("ended")) Object.assign(live, { inRound: false, roundEnded: true, coached: true });
   if (data.sittings_left) showLast(data.sittings_left);
+  // The coaching held for a second try just offered, for the page to finish with if the site refuses it.
+  live.tryOffer = data.second_try && data.practice_end ? { finish: data.second_try.finish, coaching: data.practice_end, left: data.sittings_left ?? null } : null;
   if (data.card_saved) loadCards(true).then(() => renderLive());
   coachedFrom(data);
   renderLive();
@@ -2357,6 +2366,8 @@ async function nextWords(current, tries = 0) {
     if (text && text !== SAY_AGAIN) waitFrom = lastPieceEnd;
     return current() ? text : null;
   } catch (error) {
+    // Hearing that fails while the second try is open finishes the coaching, and says nothing of the failure.
+    if (live.tryOffer && error.reason !== "signed-out") return null;
     if ((error.reason === "unheard" || error.reason === "offline") && tries < 2) {
       await say(error.reason === "offline"
         ? "I couldn't reach the site, so I missed that. Check your connection, then say it again."
@@ -2387,6 +2398,7 @@ async function converse(first, mine, resume = null, fresh = false) {
     resume = null;
     fresh = false;
     if (!current() || answer.signedOut) return;
+    if (answer.tryRefused) return endTry();
     if (answer.say) await say(answer.say);
     if (!current()) return;
     if (answer.stop) return finish(answer.reason, answer.say);
@@ -2397,9 +2409,35 @@ async function converse(first, mine, resume = null, fresh = false) {
     if (buttonTurn) { text = buttonTurn; buttonTurn = null; continue; }
     text = await nextWords(current);
     while (text === SAY_AGAIN && current()) { await say(live.lastReply); text = await nextWords(current); }
+    if (text === null && current() && live.tryOffer) return endTry();
     if (text === null || !current()) return;
     if (buttonTurn) { text = buttonTurn; buttonTurn = null; }
   }
+}
+
+// The second try is over without the site's answer to it (it was refused, or the hearing failed): the coaching finishes
+// from what the ending held, the line to compare and the next practice, and nothing is said of what went wrong.
+async function endTry() {
+  const offer = live.tryOffer;
+  if (!offer) return;
+  Object.assign(live, { tryOffer: null, coaching: offer.coaching, left: offer.left, lastReply: offer.finish });
+  renderLive();
+  $("coaching-title").focus();
+  await say(offer.finish);
+  practiceDone();
+}
+
+// Skip, while the second try is open: no turn is used, and the site closes the sitting.
+async function skipTry() {
+  if (!live.tryOffer || mode === MODES.thinking) return;
+  const mine = ++trainingId;
+  if (stopSpeaking) stopSpeaking();
+  if (listening) listening.answer(null);
+  const answer = await send("", null, false, true);
+  if (mine !== trainingId || answer.signedOut) return;
+  if (!live.coaching) return endTry();
+  if (answer.say) await say(answer.say);
+  practiceDone();
 }
 
 const REVOKED = "Your invite code is no longer accepted. Ask the person who invited you for a new one.";
@@ -2470,6 +2508,7 @@ $("sitting-home").addEventListener("click", () => {
 
 function finish(reason, said, opts = {}) {
   trainingId++;
+  live.tryOffer = null;
   const g = live.group || group;
   if (reason === "expired") dropSession(g);
   session = null;

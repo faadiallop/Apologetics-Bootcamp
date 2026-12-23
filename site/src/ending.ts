@@ -1,6 +1,7 @@
 import type { GroupId } from "./card";
 import { nextPractice } from "./practice";
-import type { Claim, EndInput, Outcome } from "./ending-parts.mjs";
+import { isHers } from "./ending-parts.mjs";
+import type { Asked, Claim, EndInput, Outcome } from "./ending-parts.mjs";
 
 // The ending of a practice, said by the website from the parts the coach hands over in end_practice, each checked in
 // code first (src/ending-parts.mjs). The coach says nothing in its own voice in that turn: when it spoke the ending
@@ -99,6 +100,13 @@ export const WORDINGS = {
   ready: [() => "Here's one answer to have ready.", () => "This is a good answer to have ready."],
   verse: [(r: string, q: string) => `${r} says, ${q}`, (r: string, q: string) => `Here is ${r}. ${q}`],
   trySaying: [(q: string) => `Next time, you could try saying, ${q}`, (q: string) => `Next time, try something like, ${q}`],
+  // The second try at the stalled moment (blueprint #511, D3, D6): the invitation, said before the member's line is said
+  // again; then, once the try is made or skipped, the trainee's own words quoted back and the line to compare. A miss is
+  // never called a failure, and a hit is never called right: the compare line is given the same way for both.
+  again: [() => "Now try that moment once more. Here it is again.", () => "Let's try that moment once more. He says it again."],
+  youSaid: [(q: string) => `You said, ${q}`, (q: string) => `Here is what you said, ${q}`],
+  compare: [(q: string) => `Here is a line to compare with yours, ${q}`, (q: string) => `Compare it with this line, ${q}`],
+  goodWay: [(q: string) => `A good way to say it is, ${q}`, (q: string) => `Here is a good way to say it, ${q}`],
   // His goodbye, said by the website in his voice, in place of one the coach wrote (the owner, Dec 22, 2026): lines that
   // fit any place and hour, since a goodbye the coach wrote thanked a fellow guest for the dinner, left a cart he was
   // standing at, and came out garbled once his name was taken out.
@@ -134,7 +142,7 @@ export const saysTry = (told: EndingParts["told"]) => told === "left";
 /** The coaching, in the coach's voice, as plain spoken sentences in one line: a line of hers that worked, one claim of
  *  his with what she left out, or its answer to have ready, and the next practice (the owner approved its shape and the
  *  cases, Dec 22, 2026: "Build both"). */
-export function coaching(parts: EndingParts, pick: Pick = pickBy(parts)): string {
+export function coaching(parts: EndingParts, pick: Pick = pickBy(parts), again = false): string {
   const say = <F extends Frame>(frame: F, ...args: string[]) => {
     const ways = WORDINGS[frame] as ((...a: string[]) => string)[];
     return ways[pick(frame, ways.length) % ways.length](...args);
@@ -152,6 +160,11 @@ export function coaching(parts: EndingParts, pick: Pick = pickBy(parts)): string
     out.push(say("ready"), sentence(parts.answer));
     for (const verse of parts.verses ?? []) out.push(say("verse", verse.ref, quoted(verse.text)));
   }
+  // With a second try offered, the line to say and the next practice come after the try (tryFinish).
+  if (again) {
+    out.push(say("again"));
+    return out.join(" ");
+  }
   if (saysTry(told) && parts.trySaying) out.push(say("trySaying", quoted(parts.trySaying)));
   if (parts.next) {
     out.push(say("next", parts.next.topic, spokenKind(parts.next.member)));
@@ -168,11 +181,31 @@ export function memberSays(reply: string): string {
   return `<member>${/\p{L}/u.test(said) ? sentence(said) + " " : ""}${goodbye}</member>`;
 }
 
+/** What the second try rests on, kept in the session between the ending and the try (blueprint #511, D3, D6): the
+ *  member's line to say again, the answer the search looks for, the line to compare, what worked, and the next practice. */
+export interface SecondTry {
+  quote: string;
+  answer: string;
+  line: string;
+  worked: string;
+  next_topic: string;
+  next_member: string;
+}
+
+/** The second try an ending offers, from the parts it holds: only when it gives an answer and a line to say. */
+export function secondTryOf(ended: Ended): SecondTry | null {
+  const claim = ended.claim;
+  if (!claim || !text(claim.answer) || !text(claim.trySaying) || !text(claim.quote)) return null;
+  return { quote: text(claim.quote), answer: text(claim.answer), line: text(claim.trySaying), worked: text(ended.end.worked),
+    next_topic: text(ended.end.next_topic), next_member: text(ended.end.next_member) };
+}
+
 /** The ending as the website says it, in two parts: his answer and goodbye (memberSays), then the coaching, from the
- *  parts the coach handed over. */
-export function coachingToSay(group: GroupId, ended: Ended): string {
+ *  parts the coach handed over. With again, the coaching ends in the invitation to try the moment once more, and the
+ *  member says his line again, in his marks. */
+export function coachingToSay(group: GroupId, ended: Ended, again: SecondTry | null = null): string {
   const next = nextPractice(group, String(ended.end.next_topic ?? ""), String(ended.end.next_member ?? ""));
-  return coaching({
+  const words = coaching({
     claim: text(ended.claim?.quote),
     told: ended.claim ? ended.outcome ?? "unsure" : null,
     nextWords: text(ended.claim?.next),
@@ -183,14 +216,42 @@ export function coachingToSay(group: GroupId, ended: Ended): string {
     trySaying: text(ended.claim?.trySaying),
     worked: text(ended.end.worked),
     next: next && { topic: next.topic_name, member: next.member },
-  });
+  }, undefined, Boolean(again));
+  return again ? `${words} <member>${sentence(again.quote)}</member>` : words;
+}
+
+/** The words of her try that the search found, when it found them in both askings and they are hers, said as she said
+ *  them but for her stumbles (cleanQuote); "" otherwise, which is also what a skip gives. */
+function foundIn(tried: string, asked: Asked): string {
+  const lines = [`Trainee: ${tried}`];
+  const hers = (found: Asked[number]) => Array.isArray(found) && found.length > 0 && found.every((w) => isHers(w, lines));
+  return asked.length >= 2 && asked.every(hers) ? cleanQuote(asked[0]![0]) : "";
+}
+
+/** What the website says once the second try is made (tried: her words, and what the search found of them in two askings)
+ *  or skipped (no tried): her own words quoted back when the search found the answer in them, then the line to compare,
+ *  and the next practice. It never says the try was right, and never that it failed (blueprint #511, C26, C28). */
+export function tryFinish(group: GroupId, second: SecondTry, tried?: { said: string; asked: Asked }): string {
+  const pick = pickBy({ claim: second.quote, told: null, nextWords: "", answer: "", trySaying: second.line, worked: second.worked, next: null });
+  const say = (frame: "youSaid" | "compare" | "goodWay" | "next", ...args: string[]) => {
+    const ways = WORDINGS[frame] as ((...a: string[]) => string)[];
+    return ways[pick(frame, ways.length) % ways.length](...args);
+  };
+  const hers = tried ? foundIn(tried.said, tried.asked) : "";
+  const out = ["Coach here."];
+  if (hers) out.push(say("youSaid", quoted(hers)), say("compare", quoted(second.line)));
+  else out.push(say("goodWay", quoted(second.line)));
+  const next = nextPractice(group, second.next_topic, second.next_member);
+  if (next) out.push(say("next", next.topic_name, spokenKind(next.member)));
+  return out.join(" ");
 }
 
 /** The whole ending as the website says it: his marks, his answer and goodbye, then the coaching. */
 export const endingToSay = (group: GroupId, ended: Ended) => `${memberSays(text(ended.end.reply_to_them))} ${coachingToSay(group, ended)}`;
 
 /** The better words the ending said, for the page to show; "" when it said none. */
-export const triedWords = (ended: Ended) => (ended.claim && saysTry(ended.outcome ?? "unsure") ? text(ended.claim.trySaying) : "");
+export const triedWords = (ended: Ended, again: SecondTry | null = null) =>
+  again ? again.line : ended.claim && saysTry(ended.outcome ?? "unsure") ? text(ended.claim.trySaying) : "";
 
 /** The coach's words in a practice turn, passed on as they stream while they are the member's (inside his marks),
  *  and held from the coach's first words outside them, with the space before them, until the call ends, since only
