@@ -531,6 +531,17 @@ jobs:
             [ "$page" = 200 ] && [ "$refused" = 401 ] && exit 0
           done
           exit 1
+      # The rounds before this ran on the owner's Claude plan, so this is the first call on the site's own key: one
+      # small real one, about two cents, which the site makes itself. A request Anthropic refuses undoes the release;
+      # an account out of credit does not, since the version before would fail the same way, and is said instead.
+      - name: Ask whether the live site's coach can answer
+        id: coach
+        if: steps.site.outputs.site == 'deploy'
+        run: |
+          go=0; line="$(python3 measure/release.py coach "$SITE_URL")" || go=1
+          echo "$line" | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "line=$line" >> "$GITHUB_OUTPUT"
+          exit "$go"
       # Only a deploy that went through is rolled back; one that failed left the old version live.
       - name: Put the site back
         if: failure() && steps.deploy.outcome == 'success'
@@ -547,13 +558,14 @@ jobs:
         continue-on-error: true
         env:
           SITE: ${{ steps.site.outputs.site }}
+          COACH: ${{ steps.coach.outputs.line }}
         run: |
           gh label create release --repo "$GITHUB_REPOSITORY" --color 5319e7 \
             --description "The record of a release that moved main (measure/PLAN.md, section 7)" 2>/dev/null || true
           title="Release $(git log -1 --format=%cs "$SHA"): main to ${SHA:0:8}"
           url="$(gh issue create --repo "$GITHUB_REPOSITORY" --label release --title "$title" --body-file record/record.md)"
           gh issue close "${url##*/}" --repo "$GITHUB_REPOSITORY" --reason completed \
-            --comment "Released: main is at \`${SHA:0:8}\`. Site: $SITE. The saved skills and the SOPs doc are brought up to main next (CLAUDE.md)."
+            --comment "Released: main is at \`${SHA:0:8}\`. Site: $SITE. ${COACH:+$COACH }The saved skills and the SOPs doc are brought up to main next (CLAUDE.md)."
 
   # ---------------------------------------------------------------- judge
 

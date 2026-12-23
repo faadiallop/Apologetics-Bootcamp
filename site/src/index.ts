@@ -1,5 +1,5 @@
-import Anthropic from "@anthropic-ai/sdk";
 import { makeBridgeModels, makeModels } from "./anthropic";
+import { coachCheck, downAnswer, keepTrouble, troubleNow, whyDown } from "./coach-down";
 import { makeAnswerCheck } from "./point-check";
 import { generateCode, hashCode, openCode, sealCode, same } from "./auth";
 import { GROUP_IDS, checkCard, dayIn, endsAPart, freshCard, lessonUnderWay, mergeCard, withCounts, zoneOf } from "./card";
@@ -27,6 +27,7 @@ export interface Env {
   ANTHROPIC_API_KEY: string;
   OWNER_TOKEN: string;
   NAMES_TOKEN?: string;
+  VERSION?: { id: string };
   HEARING?: string;
   COACH_ENGINE?: string;
   COACH_BRIDGE_URL?: string;
@@ -427,10 +428,9 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
     }));
 
     if (!result) {
-      if (failure instanceof Anthropic.RateLimitError) return { status: 503, error: "The coach is busy. Try again in a moment.", reason: "busy" };
-      if (failure instanceof Anthropic.AuthenticationError) return { status: 500, error: "The site's key was refused." };
-      if (failure instanceof Anthropic.APIError) return { status: 502, error: `The coach could not answer (${failure.status}).` };
-      return { status: 500, error: "Something went wrong." };
+      const why = whyDown(failure);
+      await keepTrouble(env.DB, why, failure, Date.now());
+      return downAnswer(why);
     }
     return {
       status: 200,
@@ -451,7 +451,7 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
   })()
     .catch((error) => {
       console.error(JSON.stringify({ event: "turn failed", user: user.id, session: id, error: String(error).slice(0, 300) }));
-      return { status: 500, error: "Something went wrong." };
+      return downAnswer("site");
     })
     .then(async (end) => {
       await send({ end });
@@ -596,6 +596,7 @@ async function status(env: Env, user: User): Promise<Response> {
     hearing: hearing(env),
     allowance: !user.owner,
     paused: await killed(env),
+    ...(user.owner ? { coach_trouble: await troubleNow(env.DB) } : {}),
     spent_usd: { you_today: dollars(spend.userDay), you_month: dollars(spend.userMonth), site_today: dollars(spend.siteDay), site_month: dollars(spend.siteMonth) },
     limits_usd: {
       you_today: dollars(limits.userDaily),
@@ -737,6 +738,9 @@ export default {
     // A browser can't put a header on a WebSocket, so the page says who it is in the socket's first message.
     if (pathname === "/api/listen-stream") return listenStreamed(request, env, ctx);
     if (pathname === "/api/name-hashes") return nameHashesFor(request, env);
+    // The release asks this after a deploy, with no sign-in: the site's secrets never enter GitHub (measure/PLAN.md, 7).
+    if (pathname === "/api/coach-check" && request.method === "POST" && !onSubscription(env, request))
+      return json(noKey(env, request) ? { ok: false, why: "key" } : await coachCheck(env.DB, env.ANTHROPIC_API_KEY, env.VERSION?.id ?? "local"));
     const user = await whoIs(request, env);
     if (!user) {
       if (request.headers.get("authorization") && (await refused(request, env)))
