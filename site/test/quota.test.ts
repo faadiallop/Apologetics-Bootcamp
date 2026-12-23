@@ -81,14 +81,14 @@ describe("the live site's limits", () => {
   const config = readFileSync(fileURLToPath(new URL("../wrangler.jsonc", import.meta.url).href), "utf8");
   const live = limitsFromEnv(Object.fromEntries([...config.matchAll(/"([A-Z_]+)": "([^"]*)"/g)].map((m) => [m[1], m[2]])));
   const session = (breaks: number) => usd(0.26 + 39 * 0.009 + 0.24 * breaks);
-  const trainees = 5;
+  const trainees = 10;
 
   it("let a trainee finish a whole session in a day, with two breaks of over an hour", () =>
     expect(live.userDaily).toBeGreaterThanOrEqual(session(2)));
   it("let a trainee finish a session every day of a 31-day month, with no break of over an hour", () =>
     expect(live.userMonthly).toBeGreaterThanOrEqual(31 * session(0)));
-  it("let five trainees each finish a session in one day", () =>
-    expect(live.siteDaily).toBeGreaterThanOrEqual(trainees * session(0)));
+  it("let ten trainees each finish both of the day's sessions", () =>
+    expect(live.siteDaily).toBeGreaterThanOrEqual(trainees * 2 * session(0)));
   it("tighten the daily budget only once four fifths of the month's budget is spent", () =>
     expect(live.tightenAt).toBeGreaterThanOrEqual(0.8 * live.siteMonthly));
 });
