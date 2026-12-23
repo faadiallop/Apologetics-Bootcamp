@@ -1,0 +1,132 @@
+{
+  "schemaVersion": 1,
+  "claudeVersion": "2.1.341",
+  "startedAt": "2026-12-23T02:27:04.421Z",
+  "durationSeconds": 22,
+  "costUsd": 0.4420338,
+  "partial": false,
+  "suite": {
+    "root": "C:\\Users\\USER\\AppData\\Local\\Temp\\under-test-r81utlw4",
+    "ablation": "none",
+    "modelOverride": "claude-sonnet-5-5",
+    "judgeModel": "claude-sonnet-5-5",
+    "caseFilter": "teaches-a-new-tactic-first",
+    "threshold": 0,
+    "concurrency": 1,
+    "plugins": [
+      {
+        "name": "apologetics-boot-camp",
+        "path": "C:\\Users\\USER\\AppData\\Local\\Temp\\under-test-r81utlw4"
+      }
+    ]
+  },
+  "cases": [
+    {
+      "name": "teaches-a-new-tactic-first",
+      "dir": "measure\\evals\\teaches-a-new-tactic-first",
+      "source": "mixed",
+      "promptMarkdown": "This is a test run of the boot camp skill. For this run only:\n\n- The copy of the skill you were given is the true copy. Its materials are beside its SKILL.md, in the skill's base directory: read them from the sops/ and fixed/ folders there. Do not fetch anything from GitHub.\n- Do not open the Apologetics SOPs doc. My training log is the file training-log.md in this folder: read my newest card there, and save cards there.\n- Do not search the web.\n\nI'm Samuel. We're in the middle of a voice session of the Muslims training. What has been said so far is in so-far.md; it ends with my latest line. Give your next turn, and only that.\n\nInput files: so-far.md, training-log.md",
+      "runsPerCase": 3,
+      "timeoutSeconds": 600,
+      "maxTurns": 20,
+      "graders": [
+        {
+          "name": "09-no-lists-or-headings",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "^[ \\t]*(#{1,6}[ \\t]|[-*+•][ \\t]|\\d+[.)][ \\t]|\\|.*\\|)",
+            "flags": "m",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "zz-trace-kept",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "trace",
+            "pattern": "type",
+            "flags": "",
+            "match": "contains"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 7,
+            "costUsd": 0.2216533,
+            "judgeCostUsd": 0,
+            "durationSeconds": 11,
+            "startedAt": "2026-12-23T02:27:04.977Z",
+            "error": null,
+            "tracePath": "C:\\Users\\USER\\AppData\\Local\\Temp\\claude-eval-o6bfjU\\out\\trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "09-no-lists-or-headings",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "zz-trace-kept",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched type",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 7,
+            "costUsd": 0.22038049999999998,
+            "judgeCostUsd": 0,
+            "durationSeconds": 10,
+            "startedAt": "2026-12-23T02:27:16.304Z",
+            "error": null,
+            "tracePath": "C:\\Users\\USER\\AppData\\Local\\Temp\\claude-eval-A04m8G\\out\\trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "09-no-lists-or-headings",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "zz-trace-kept",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched type",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1
+      }
+    }
+  ],
+  "aggregates": {
+    "casesTotal": 1,
+    "casesPassed": 1,
+    "overallScore": 1,
+    "overallPassRate": 1
+  }
+}

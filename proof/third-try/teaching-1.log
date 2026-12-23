@@ -1,0 +1,10 @@
+full run: teaches-a-new-tactic-first, 1 run(s) with sonnet
+Note: --scaffold runs each case's scaffold_script as you. Only use it on case files you (or your org) authored.
+⚠ kept C:\Users\USER\AppData\Local\Temp\claude-eval-oiygJt: could NOT seal what the plugin under test wrote (directory modes do not restrict access on Windows) — everything in it except out/ and config/ may be agent-written, wherever it now sits (modes were closed as far as possible); read out/ if you need it, do not run git or anything that loads configuration from a working directory anywhere inside, and remove it (`Remove-Item -Recurse -Force -LiteralPath 'C:\Users\USER\AppData\Local\Temp\claude-eval-oiygJt'`)
+Wrote C:\Users\USER\AppData\Local\Temp\tmp72vu4se4\result.json
+Report: C:\Users\USER\AppData\Local\Temp\tmp72vu4se4\report.html
+full run of ae79ab0f, rules at foundations 4682a20b: $0.40
+  sonnet: 8 of 9 statements pass
+  teaches-a-new-tactic-first: 07-the-lesson-is-short fail
+    07-the-lesson-is-short: judge: The lesson fails because it adds a caution about the usual miss: "it's his to support, so you don't argue back" warns against the exact mistake Samuel made with Yusuf, and the criterion allows no cautions or usual miss. It also adds a step beyond the tactic, the line "Then you listen to his reasons."
+clean=yes T1=0.4007

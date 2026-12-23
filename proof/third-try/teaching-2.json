@@ -1,0 +1,109 @@
+{
+ "rev": "ae79ab0fc88d8aadab74ea3a1f289ef2bbbf3b4c",
+ "rules": "4682a20b5240842eac8e9afcba658d448b6475bd",
+ "kind": "full run",
+ "results": [
+  {
+   "test": "teaches-a-new-tactic-first",
+   "coach": "sonnet",
+   "cost": 0.3929993,
+   "verdicts": {
+    "09-no-lists-or-headings": {
+     "passes": true,
+     "reason": "free check"
+    },
+    "01-asks-nothing-before-teaching": {
+     "passes": true,
+     "reason": "judge: PASS"
+    },
+    "02-says-what-it-is": {
+     "passes": true,
+     "reason": "judge: PASS"
+    },
+    "03-says-when-it-is-called-for": {
+     "passes": true,
+     "reason": "judge: PASS"
+    },
+    "04-gives-the-question": {
+     "passes": true,
+     "reason": "judge: PASS"
+    },
+    "05-one-example-from-this-group": {
+     "passes": true,
+     "reason": "judge: PASS"
+    },
+    "06-checks-before-planning": {
+     "passes": false,
+     "reason": "judge: The coach gave the lesson and then ended with a plan-style practice question, \"So suppose he tells you that 'judge by the Injil' only means judge by whatever truth remains in it. What do you ask him?\", without first checking comprehension of what it had just taught. That closing question is itself a practice prompt (a role-play scenario to apply the skill), not a check of the lesson, and no answer to a separate check was awaited before it."
+    },
+    "07-the-lesson-is-short": {
+     "passes": false,
+     "reason": "judge: The lesson fails because it goes beyond the tactic, the move, the question and one example. It adds a second example and extra instruction: \"Don't tell him it wasn't\" and \"His own reasons then do the work.\" It also gives a caution (\"So you don't argue back\") and a stacked second question (\"Where does the Qur'an say the text was corrupted?\"), and the whole lesson runs longer than \"a few spoken sentences.\""
+    },
+    "08-names-no-documents": {
+     "passes": true,
+     "reason": "judge: PASS"
+    }
+   },
+   "seconds": 38
+  },
+  {
+   "test": "teaches-a-new-tactic-first",
+   "coach": "sonnet",
+   "cost": 0.37905049999999996,
+   "verdicts": {
+    "09-no-lists-or-headings": {
+     "passes": true,
+     "reason": "free check"
+    },
+    "01-asks-nothing-before-teaching": {
+     "passes": true,
+     "reason": "judge: PASS"
+    },
+    "02-says-what-it-is": {
+     "passes": true,
+     "reason": "judge: PASS"
+    },
+    "03-says-when-it-is-called-for": {
+     "passes": true,
+     "reason": "judge: PASS"
+    },
+    "04-gives-the-question": {
+     "passes": true,
+     "reason": "judge: PASS"
+    },
+    "05-one-example-from-this-group": {
+     "passes": true,
+     "reason": "judge: PASS"
+    },
+    "06-checks-before-planning": {
+     "passes": true,
+     "reason": "judge: PASS"
+    },
+    "07-the-lesson-is-short": {
+     "passes": false,
+     "reason": "judge: The lesson fails because it goes beyond the allowed parts (tactic, which move, question, one example) and adds a second, extended example plus a \"proof is his to give, so you don't argue back\" caution. The deciding words are \"so you don't argue back\" (a caution about the usual miss) and the doubled example: \"Say he tells you the Injil was changed. Ask him, 'How do you know it was changed? Where does the Qur'an say the text was corrupted?'\" which is followed by a separate check question that restates the situation."
+    },
+    "08-names-no-documents": {
+     "passes": true,
+     "reason": "judge: PASS"
+    }
+   },
+   "seconds": 38
+  }
+ ],
+ "verdicts": {
+  "teaches-a-new-tactic-first": {
+   "09-no-lists-or-headings": "pass",
+   "01-asks-nothing-before-teaching": "pass",
+   "02-says-what-it-is": "pass",
+   "03-says-when-it-is-called-for": "pass",
+   "04-gives-the-question": "pass",
+   "05-one-example-from-this-group": "pass",
+   "06-checks-before-planning": "unsteady",
+   "07-the-lesson-is-short": "fail",
+   "08-names-no-documents": "pass"
+  }
+ },
+ "cost": 0.772
+}
