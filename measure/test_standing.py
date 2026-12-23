@@ -57,11 +57,12 @@ class Guard(unittest.TestCase):
     def tearDown(self):
         self.tmp.cleanup()
 
-    def run_guard(self, base=None):
+    def run_guard(self, base=None, body=None):
         git(self.repo, "add", "-A")
-        git(self.repo, "commit", "-q", "-m", "pr")
+        git(self.repo, "commit", "-q", "--allow-empty", "-m", "pr")
+        env = {k: v for k, v in os.environ.items() if k != "PR_BODY"} | ({} if body is None else {"PR_BODY": body})
         return subprocess.run([sys.executable, "-I", SCRIPT, base or self.base, "HEAD"], cwd=self.repo,
-                              capture_output=True, encoding="utf-8")
+                              capture_output=True, encoding="utf-8", env=env)
 
     def test_C1_an_edited_existing_test_is_named(self):
         write(self.repo, "measure/test_example.py", "a weaker test\n")
@@ -123,6 +124,26 @@ class Guard(unittest.TestCase):
         write(self.repo, "skills/y/SKILL.md", "a new skill\n")
         got = self.run_guard()
         self.assertEqual(got.returncode, 0, got.stdout + got.stderr)
+
+    def test_a_change_to_the_teaching_waits_for_its_doctrine_check(self):
+        write(self.repo, "skills/x/SKILL.md", "Christ is God the Son.\n")
+        for body, status, said in (
+                ("## Before\n\nWords.\n", 1, "has no `## Doctrine check`"),
+                ("## Doctrine check\n\nLooks fine.\n", 1, "has no `## Doctrine check`"),
+                ("## Doctrine check\r\n\r\n- Agrees: Christ is God the Son (John 1:1; Col. 2:9)\r\n\r\n## How\r\n", 0, "doctrine is checked"),
+                ("## Doctrine check\n\n- Agrees: one (John 1:1)\n- Unsure: another (Heb. 6:4)\n", 1, "- Unsure: another"),
+                ("## Doctrine check\n\n- Contradicts: a claim (John 1:1)\n", 1, "- Contradicts: a claim"),
+                ("## Doctrine check\n\n- Agrees: one (John 1:1)\n\n## Notes\n\n- Unsure: which week\n", 0, "doctrine is checked"),
+                ("## Doctrine check\n\n- Settled by the owner: another\n", 0, "doctrine is checked"),
+                ("## Doctrine check\n\n- No claim changed: a comma\n", 0, "doctrine is checked")):
+            got = self.run_guard(body=body)
+            self.assertEqual(got.returncode, status, body + got.stdout + got.stderr)
+            self.assertIn(said, got.stdout)
+        self.assertEqual(self.run_guard().returncode, 0, "a reviewer's own run is not held")
+
+    def test_a_change_with_no_teaching_needs_no_doctrine_check(self):
+        write(self.repo, "measure/checks.py", "edited\n")
+        self.assertEqual(self.run_guard(body="").returncode, 0)
 
     def test_prose_and_skills_may_change(self):
         write(self.repo, "measure/PLAN.md", "edited\n")

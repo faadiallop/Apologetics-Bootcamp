@@ -13,6 +13,11 @@ on:
         required: false
         type: boolean
         default: true
+      before_release:
+        description: Post everything that changed since the last release, for the owner to read before he starts the next (CLAUDE.md).
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -23,8 +28,10 @@ jobs:
     uses: faadiallop/foundations/.github/workflows/mason-digest.yml@main
     with:
       branch: next
-      dry_run: ${{ inputs.dry_run || false }}
-      # The files whose words a trainee hears, and the pin that says which rules the coach has.
+      dry_run: ${{ (inputs.dry_run && !inputs.before_release) || false }}
+      since: ${{ inputs.before_release && 'origin/main' || '' }}
+      # The files whose words a trainee hears, and the pin that says which rules the coach has. The doctrine
+      # check and the release go by this list too (measure/teaching.py).
       teaching: |
         skills/*
         !skills/*/VERSION
