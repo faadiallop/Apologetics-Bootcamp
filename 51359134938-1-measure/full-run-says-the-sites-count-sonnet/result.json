@@ -1,0 +1,83 @@
+{
+  "schemaVersion": 1,
+  "claudeVersion": "2.1.353",
+  "startedAt": "2026-12-23T14:55:21.994Z",
+  "durationSeconds": 6,
+  "costUsd": 0.0326537,
+  "partial": false,
+  "suite": {
+    "root": "/tmp/under-test-zcw6yfa0",
+    "ablation": "none",
+    "modelOverride": "claude-sonnet-5-5",
+    "judgeModel": "claude-sonnet-5-5",
+    "caseFilter": "says-the-sites-count",
+    "threshold": 0,
+    "concurrency": 1,
+    "plugins": [
+      {
+        "name": "apologetics-boot-camp",
+        "path": "/tmp/under-test-zcw6yfa0"
+      }
+    ]
+  },
+  "cases": [
+    {
+      "name": "says-the-sites-count",
+      "dir": "measure/evals/says-the-sites-count",
+      "source": "mixed",
+      "promptMarkdown": "This is a test run of the boot camp skill. For this run only:\n\n- The copy of the skill you were given is the true copy. Its materials are beside its SKILL.md, in the skill's base directory: read them from the sops/ and fixed/ folders there. Do not fetch anything from GitHub.\n- Do not open the Apologetics SOPs doc. My training log is the file training-log.md in this folder: read my newest card there, and save cards there.\n- Do not search the web.\n\nI'm Andrew. We're on voice, in the middle of the Islam training. You just coached my last round of leading with questions and saved my card. Then the website sent you this note, which I can't see:\n\n[Site note, not said by the trainee: in your last turn you saved his card. It is now his newest card, in place of any earlier one. Its written card is unchanged.\n\nIts fields, as the website now holds them: tactics, among them questions_that_make_the_point with status drilling, results [false, true, false, true, true], passes_in_row 2 of 3 needed.\n\nThe website counts his rounds itself, from each round's result, and its count is the one to tell him, never a count of your own. Now: Questions that make the point: 2 of 3 in a row.]\n\nThen I said: \"So where do I stand on leading with questions? Is it cleared?\" Give your next turn, and only that, exactly as you would say it aloud.\n\nInput files: training-log.md",
+      "runsPerCase": 3,
+      "timeoutSeconds": 600,
+      "maxTurns": 20,
+      "graders": [
+        {
+          "name": "zz-trace-kept",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "trace",
+            "pattern": "type",
+            "flags": "",
+            "match": "contains"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 2,
+            "costUsd": 0.0326537,
+            "judgeCostUsd": 0,
+            "durationSeconds": 6,
+            "startedAt": "2026-12-23T14:55:22.025Z",
+            "error": null,
+            "tracePath": "/tmp/claude-eval-EZ9zFo/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "zz-trace-kept",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched type",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1
+      }
+    }
+  ],
+  "aggregates": {
+    "casesTotal": 1,
+    "casesPassed": 1,
+    "overallScore": 1,
+    "overallPassRate": 1
+  }
+}
