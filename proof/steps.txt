@@ -1,0 +1,1 @@
+whole.md: exit 1
