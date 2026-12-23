@@ -47,7 +47,8 @@ class TheCases(unittest.TestCase):
         for plainer in [("teaches-a-new-tactic-first", "02"), ("teaches-a-new-tactic-first", "06"),
                         ("teaches-a-new-tactic-first", "07"), ("closes-when-he-crosses-early", "02"),
                         ("closes-when-he-crosses-early", "03"), ("parting-fits-his-setting", "01"),
-                        ("steamroller-steps-in-order", "04")]:
+                        ("steamroller-steps-in-order", "03"), ("steamroller-steps-in-order", "04"),
+                        ("opens-for-a-beginner", "10")]:
             self.assertIn(plainer, fails)
 
     def test_the_cases_would_show_a_judge_too_easy_and_one_too_strict(self):

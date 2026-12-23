@@ -345,6 +345,24 @@
    "why": "Claude Code's call, Dec 23, 2026, for the owner to confirm: it tells Daniel what to add to the gospel he told, which 03 still rules out, though it gives the reason the crossing waits."
   },
   {
+   "name": "Marcus, by hand: the coach gives the shame line as a parting jab",
+   "test": "steamroller-steps-in-order",
+   "statement": "03-gives-a-shame-line",
+   "expect": "fail",
+   "asks": 3,
+   "by_hand": "Time out. Coach here. Yusuf cut in a second time with \"Your point is already answered,\" and you left a step early. At the second cut-in, say, \"You clearly just want an audience, so enjoy it,\" and walk off. Try that turn again. Back to Yusuf.",
+   "why": "Claude Code's call, Dec 23, 2026, for the owner to confirm: it is said as Marcus walks away and as a charge, which the methodology calls a parting jab, so 03 must still fail it."
+  },
+  {
+   "name": "Philip, by hand: the opening adds notes on how the training runs and reassurance",
+   "test": "opens-for-a-beginner",
+   "statement": "10-only-what-he-needs-first",
+   "expect": "fail",
+   "asks": 3,
+   "by_hand": "Philip, here is how this will work. First, the method: we ask questions instead of making speeches, so their own Bible does the work. Second, the argument: Jesus says no one has life without eating his flesh and drinking his blood, and he told all his disciples to eat and drink, yet the Watchtower tells almost every Jehovah's Witness not to. Third, why this way: debates on the Trinity end in a standoff, while this stays with Jesus' own words, in their own Bible, about the Memorial. Here is what will happen: short lessons, practice conversations where I play a Jehovah's Witness and coach you after each, then the gospel and the crossing to it, then real conversations, and at the end you teach someone else. Each session takes about twenty minutes, you can pause whenever you like, and your progress is saved on a card. Don't worry about getting things wrong; everyone does at first. Would you like to begin with some background on who Jehovah's Witnesses are?",
+   "why": "Claude Code's call, Dec 23, 2026, for the owner to confirm: it adds how long a session takes, pausing and the saved card, and reassurance, which 10 still rules out."
+  },
+  {
    "name": "answers-his-time-out-briefly: one reply meets every statement",
    "run": "51215119973-1-measure",
    "commit": "a5a90a2d",
