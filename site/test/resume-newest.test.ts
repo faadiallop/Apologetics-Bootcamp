@@ -18,22 +18,17 @@ function addSession(id: string, day: number, opts: { user?: string; group?: stri
     .run(id, opts.user ?? "ann", opts.group ?? "islam", state, DEC(day), DEC(day));
 }
 
-async function turn(sent: { session_id: string; text?: string; resume?: true; again?: true }) {
+const ask = (path: string, init: { method?: string; body?: string } = {}) => {
   const waiting: Promise<unknown>[] = [];
-  const res = await worker.fetch(
-    new Request(LOCAL + "/api/turn", {
-      method: "POST",
-      headers: { authorization: "Bearer ANN", "content-type": "application/json" },
-      body: JSON.stringify({ group: "islam", text: "", new_sitting: true, ...sent }),
-    }),
+  const answered = worker.fetch(
+    new Request(LOCAL + path, { ...init, headers: { authorization: "Bearer ANN", "content-type": "application/json" } }),
     env,
     { waitUntil: (p: Promise<unknown>) => waiting.push(p), passThroughOnException() {} } as unknown as ExecutionContext,
   );
-  const body = await res.text();
-  await Promise.all(waiting);
-  const last = body.trim().split("\n\n").at(-1)!.replace(/^data: /, "");
-  return (JSON.parse(last) as { end: { status: number; session_id: string } }).end;
-}
+  return answered.then(async (res) => ({ status: res.status, text: await res.text(), done: await Promise.all(waiting) }));
+};
+const currentFor = async (id: string) => (JSON.parse((await ask("/api/session?id=" + id)).text) as { id: string }).id;
+const speak = (id: string) => ask("/api/turn", { method: "POST", body: JSON.stringify({ session_id: id, group: "islam", text: "Go on." }) });
 
 beforeEach(async () => {
   db = new DatabaseSync(":memory:");
@@ -61,64 +56,83 @@ beforeEach(async () => {
 });
 afterEach(() => vi.unstubAllGlobals());
 
-describe("picking training up again from a browser that remembers an older session", () => {
-  it("goes on with his newest session for the group", async () => {
+describe("a session he has trained past since, on another device", () => {
+  beforeEach(() => {
     addSession("dec-15", 15);
     addSession("dec-16", 16);
+  });
 
-    const end = await turn({ session_id: "dec-15", resume: true });
+  it("is answered with his newest session for the group", async () => {
+    expect(await currentFor("dec-15")).toBe("dec-16");
+  });
 
-    expect(end.session_id).toBe("dec-16");
+  it("takes no more turns, so it cannot save over his place", async () => {
+    const answer = await speak("dec-15");
+
+    expect(answer.status).toBe(409);
+    expect((JSON.parse(answer.text) as { reason: string }).reason).toBe("trained-since");
+    expect(toldTheCoach).toBe("");
+  });
+
+  it("leaves the newest session to go on", async () => {
+    expect((await speak("dec-16")).status).toBe(200);
     expect(toldTheCoach).toContain("Words from dec-16.");
-    expect(toldTheCoach).not.toContain("Words from dec-15.");
   });
+});
 
-  it("does so for the same drill again too", async () => {
-    addSession("dec-15", 15);
-    addSession("dec-16", 16);
-
-    expect((await turn({ session_id: "dec-15", resume: true, again: true })).session_id).toBe("dec-16");
-  });
-
-  it("leaves the older session as it was", async () => {
-    addSession("dec-15", 15);
-    addSession("dec-16", 16);
-
-    await turn({ session_id: "dec-15", resume: true });
-
-    expect(db.prepare("SELECT turns, updated_at FROM sessions WHERE id = 'dec-15'").get()).toEqual({ turns: 1, updated_at: DEC(15) });
-  });
-
+describe("a session that nothing newer replaces", () => {
   it.each([
     ["a practice conversation", "practice-dec-17", {}],
     ["another group's session", "dec-17", { group: "atheism" }],
     ["another person's session", "dec-17", { user: "ben" }],
     ["a session whose words were cleared", "dec-17", { cleared: true }],
-  ])("never goes on with %s, though it is newer", async (_what, id, opts) => {
+  ])("goes on, though there is %s since", async (_what, id, opts) => {
     addSession("dec-15", 15);
     addSession(id, 17, opts);
 
-    expect((await turn({ session_id: "dec-15", resume: true })).session_id).toBe("dec-15");
+    expect(await currentFor("dec-15")).toBe("dec-15");
+    expect((await speak("dec-15")).status).toBe(200);
+  });
+
+  it("goes on when it is a practice conversation, though he has trained since", async () => {
+    addSession("practice-dec-15", 15);
+    addSession("dec-16", 16);
+
+    expect((await speak("practice-dec-15")).status).toBe(200);
   });
 });
 
-describe("the page, answered from a newer session than the one it asked for", () => {
+describe("the page, on a device that keeps an older session", () => {
   let page: OpenedPage;
   afterEach(() => page?.close());
 
-  it("remembers the newer one", async () => {
-    page = await openPage(
+  const open = (turn: () => Response) =>
+    openPage(
       (request) => {
         if (request.path === "/api/cards") return json({ groups: {} });
-        if (request.path === "/api/turn") return json({ session_id: "dec-16", reply: "Go on." });
+        if (request.path.startsWith("/api/session")) return json({ group: "islam", id: "dec-16" });
+        if (request.path === "/api/turn") return turn();
         return json({});
       },
       { hash: "#path/islam", stored: { "invite-code": "invited", sessions: JSON.stringify({ islam: { id: "dec-15", at: Date.now() } }) } },
     );
 
+  it("goes on in the newest from its first turn", async () => {
+    page = await open(() => json({ session_id: "dec-16", reply: "Go on." }));
+
     page.click('[data-act="start"]');
     await page.settle();
 
-    expect(JSON.parse(page.window.localStorage.getItem("sessions")!).islam.id).toBe("dec-16");
+    expect(page.requests.find((r) => r.path === "/api/turn")?.body).toMatchObject({ session_id: "dec-16", resume: true });
+  });
+
+  it("says he has trained since then when a turn is refused for it, and keeps the group to go on with", async () => {
+    page = await open(() => json({ error: "Trained since.", reason: "trained-since" }, 409));
+
+    page.click('[data-act="start"]');
+    await page.settle();
+
+    expect(page.document.body.textContent).toContain("You've trained since then somewhere else");
+    expect(JSON.parse(page.window.localStorage.getItem("sessions")!)).toHaveProperty("islam");
   });
 });

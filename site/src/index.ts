@@ -36,6 +36,7 @@ export interface Env {
 
 const MAX_MESSAGE = 1500;
 const PRACTICE_ID = "practice-";
+const TRAINED_SINCE = "You've trained since then somewhere else. Continue from home to carry on from there.";
 const SITTING_DONE = "This sitting is done. Start the next one from home; your card is saved.";
 
 const NO_KEY = "The site isn't set up yet: it has no key for the coach. Tell the person who runs it.";
@@ -214,20 +215,22 @@ async function ownSession(env: Env, user: User, id: string): Promise<SessionRow 
   return row;
 }
 
-async function newestTraining(env: Env, user: User, id: string): Promise<string> {
-  const newest = await env.DB.prepare(
-    `SELECT id FROM sessions
-     WHERE user_id = ?1 AND grp = (SELECT grp FROM sessions WHERE user_id = ?1 AND id = ?2) AND id NOT LIKE ?3 AND state != ''
-     ORDER BY updated_at DESC LIMIT 1`,
+async function newerTraining(env: Env, user: User, id: string): Promise<string | null> {
+  const newer = await env.DB.prepare(
+    `SELECT newer.id FROM sessions AS newer JOIN sessions AS own ON own.user_id = newer.user_id AND own.grp = newer.grp
+     WHERE own.id = ?1 AND own.user_id = ?2 AND newer.updated_at > own.updated_at AND newer.state != ''
+       AND own.id NOT LIKE ?3 AND newer.id NOT LIKE ?3
+     ORDER BY newer.updated_at DESC LIMIT 1`,
   )
-    .bind(user.id, id, PRACTICE_ID + "%")
+    .bind(id, user.id, PRACTICE_ID + "%")
     .first<{ id: string }>();
-  return newest?.id ?? id;
+  return newer?.id ?? null;
 }
 
 async function sessionStands(env: Env, user: User, url: URL): Promise<Response> {
-  const found = await ownSession(env, user, url.searchParams.get("id") ?? "");
-  return found instanceof Response ? found : json({ group: found.grp });
+  const id = url.searchParams.get("id") ?? "";
+  const found = await ownSession(env, user, id);
+  return found instanceof Response ? found : json({ group: found.grp, id: (await newerTraining(env, user, id)) ?? id });
 }
 
 // What a turn writes of its sitting: the open one carried on, or a new one started, closing an idle one.
@@ -276,9 +279,9 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
   let session: Session;
 
   if (id) {
-    if (resuming && !id.startsWith(PRACTICE_ID)) id = await newestTraining(env, user, id);
     const found = await ownSession(env, user, id);
     if (found instanceof Response) return found;
+    if (await newerTraining(env, user, id)) return json({ error: TRAINED_SINCE, reason: "trained-since", session_id: id }, 409);
     const row = found;
     group = row.grp;
     session = JSON.parse(row.state) as Session;
