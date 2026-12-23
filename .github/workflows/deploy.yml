@@ -57,6 +57,14 @@ jobs:
             [ "$page" = 200 ] && [ "$refused" = 401 ] && exit 0
           done
           exit 1
+      # The rounds before this ran on the owner's Claude plan, so this is the first call on the site's own key: one
+      # small real one, about two cents, which the site makes itself. A request Anthropic refuses undoes the deploy;
+      # an account out of credit does not, since the version before would fail the same way, and is said instead.
+      - name: Ask whether the live site's coach can answer
+        run: |
+          go=0; line="$(python3 ../measure/release.py coach "$SITE_URL")" || go=1
+          echo "$line" | tee -a "$GITHUB_STEP_SUMMARY"
+          exit "$go"
       # Only a deploy that went through is rolled back; one that failed left the old version live.
       - name: Put the site back
         if: failure() && steps.deploy.outcome == 'success'
