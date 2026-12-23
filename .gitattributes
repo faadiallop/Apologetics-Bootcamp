@@ -1,0 +1,5 @@
+# The skill and the tests are read by bash and by the coach as they are on Linux, so a Windows
+# checkout keeps their line endings as they are: a script with CRLF does not run under bash.
+*.sh text eol=lf
+skills/** text eol=lf
+measure/evals/** text eol=lf

@@ -40,8 +40,9 @@ a model judges is graded once by Sonnet, here, from the whole conversation in th
 (see judge_record), since the runner would grade it three times (see JUDGE_MODEL). It costs more of the plan's usage than the API way costs in money, and
 the Batch API is not used.
 --root names the plugin to test (by default, this repo); the run tests a copy of its
-.claude-plugin/, skills/ and measure/evals/ with the rules skill added. Its --max-cost-usd ceiling is
-checked only before a run starts, so a run can overrun it, and the runs after it are then
+.claude-plugin/, skills/ and measure/evals/ with the rules skill added. The runner checks its --max-cost-usd ceiling
+only before a run starts, so it is given the cap less the dearest run (COACH_RUN_MOST_USD), and the judge
+asks a vote only while the dearest vote still fits: the cap is never passed, and the runs or votes past it are
 not done. Each run not done is kept as a row marked "not run", and a statement judged on
 fewer runs than its test was given comes out "incomplete", never pass or fail.
 """
@@ -74,6 +75,11 @@ THINKING = ("between_tools",)
 GRADER_EFFORT = "high"
 
 CLAUDE_CODE_RUN_ESTIMATE_USD = 6.0
+# The cap holds before each step: a coach's run starts only with room left for the dearest run, and a vote of
+# the judge only with room for the dearest vote, so a run never passes its cap (Dec 23, 2026: a run capped at
+# $1.20 spent $1.2054, since it checked only that the cap was not yet reached).
+COACH_RUN_MOST_USD = 0.60  # the dearest run of one test kept on Dec 23 cost $0.47
+JUDGE_VOTE_MOST_USD = 0.06  # a vote with its reason cost about $0.022 on Dec 23
 
 HARNESS = (
     "This is a test, and you have no tools. The files the trainee names are given below, in full. "
@@ -368,7 +374,11 @@ def keep_run(tmp, label, test, model):
     while os.path.exists(dest):
         n += 1
         dest = f"{base}-{n}"
-    shutil.copytree(tmp, dest)
+    try:
+        shutil.copytree(tmp, dest)
+    except (shutil.Error, OSError) as e:  # a path too long for Windows, say: what was copied stays
+        lost = e.args[0] if isinstance(e, shutil.Error) and e.args and isinstance(e.args[0], list) else [e]
+        print(f"{label}: {len(lost)} file(s) of {test} could not be kept: {str(lost[0])[:300]}", flush=True)
 
 
 def plugin_with_rules(root, dest):
@@ -527,8 +537,19 @@ def judge_record(root, test, trace):
     answers = {b["tool_use_id"]: (b, e.get("tool_use_result")) for e in events for b in blocks(e, "tool_result")}
 
     def short(path):
-        path = path[len(cwd) + 1:] if cwd and path.startswith(cwd + "/") else path
-        return re.sub(r"^.*/(?=skills/)", "", path)
+        """A path as the judge is shown it: the test's own files by name, the skill's from skills/. On
+        Windows a path has backslashes, and the folder may be named short (such as SOMEON~1) in one place and long in
+        another, so a path that is not plainly under the folder is matched by its end to a file of the test."""
+        path = path.replace("\\", "/")
+        here = (cwd or "").replace("\\", "/").rstrip("/")
+        if here and path.lower().startswith(here.lower() + "/"):
+            return re.sub(r"^.*/(?=skills/)", "", path[len(here) + 1:])
+        path = re.sub(r"^.*/(?=skills/)", "", path)
+        if os.path.isabs(path) or re.match(r"[A-Za-z]:/", path):
+            for name in files:
+                if path.lower().endswith("/" + name.lower()):
+                    return name
+        return path
 
     steps, said, left = [], [], {}
     for event in events:
@@ -546,7 +567,8 @@ def judge_record(root, test, trace):
                         for k, v in b.get("input", {}).items()}
                 block, answer = answers.get(b["id"], (None, None))
                 path = call.get("file_path", "")
-                own = b["name"] in ("Write", "Edit") and not os.path.isabs(path) and not path.startswith("skills/")
+                own = (b["name"] in ("Write", "Edit") and not os.path.isabs(path) and not re.match(r"[A-Za-z]:/", path)
+                       and not path.startswith("skills/"))
                 if block is None:
                     came = "no answer is in the record"
                 elif block.get("is_error"):
@@ -592,9 +614,10 @@ def leave_the_runner_free_checks(plugin):
         for f in files:
             path = os.path.join(top, f)
             with open(path, encoding="utf-8") as fh:
-                if f.endswith(".md") and judged(fh.read()):
-                    os.remove(path)
-        with open(os.path.join(top, TRACE_KEPT + ".md"), "w", encoding="utf-8") as fh:
+                text = fh.read()
+            if f.endswith(".md") and judged(text):
+                os.remove(path)  # once closed: Windows will not remove a file that is open
+        with open(os.path.join(top, TRACE_KEPT + ".md"), "w", encoding="utf-8", newline="\n") as fh:
             fh.write("---\ntype: regex\ntarget: trace\nmatch: contains\npattern: 'type'\nweight: 1\n---\n\n"
                      "Added by measure/run_tests.py for the runner, which needs a grader in every case.\n")
 
@@ -662,10 +685,18 @@ def judge_once(criterion, record, cwd):
     return passes, why, cost
 
 
+def claude():
+    """Claude Code's command. On Windows it may be claude.cmd or claude.exe, which only a search of PATH
+    with its endings finds; a bare "claude" is found there only as claude.exe, so it stays bare then, as
+    it is everywhere else."""
+    found = shutil.which("claude") if os.name == "nt" else None
+    return found if found and not found.lower().endswith(".exe") else "claude"
+
+
 def ask_judge(prompt, system, cwd):
     """One answer of the judge, through Claude Code on the same credential as the runner: (its words, cost).
     An ask that fails or times out gives no words."""
-    cmd = ["claude", "-p", "--model", MODELS[JUDGE_MODEL], "--output-format", "json", "--tools", "",
+    cmd = [claude(), "-p", "--model", MODELS[JUDGE_MODEL], "--output-format", "json", "--tools", "",
            "--strict-mcp-config", "--no-session-persistence", "--system-prompt", system]
     try:
         done = subprocess.run(cmd, input=prompt, capture_output=True, encoding="utf-8",
@@ -695,14 +726,16 @@ def run_claude_code(root, plan, cap, label):
     results, spent = [], 0.0
     for (test, model), runs in counts.items():
         started, first = time.monotonic(), len(results)
-        left = cap - spent
+        left = cap - spent - COACH_RUN_MOST_USD  # the runner checks its ceiling only before each run
         if left <= 0:
             results += [{"test": test, "coach": model, "verdicts": {}, "cost": 0.0, "error": "cap reached"}
                         for _ in range(runs)]
             continue
-        with tempfile.TemporaryDirectory() as tmp:
+        # A folder Windows will not let go of (a file still held by a process just ended) is left behind,
+        # rather than lose the run's results on the way out.
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
             out = os.path.join(tmp, "result.json")
-            cmd = ["claude", "plugin", "eval", plugin, "--eval-dir", coverage.EVALS, "--case", test,
+            cmd = [claude(), "plugin", "eval", plugin, "--eval-dir", coverage.EVALS, "--case", test,
                    "--trust-plugin", "--no-publish", "--ablation", "none", "--scaffold",
                    "--allow-tools", "Write", "Edit", "--keep-temp",
                    "--model", MODELS[coach_spec(model)[0]], "--judge-model", MODELS["sonnet"],
@@ -741,7 +774,7 @@ def run_claude_code(root, plan, cap, label):
                         for sid, criterion in criteria.items():
                             passes = None
                             for _ in range(2):  # a second try only when the first gave no vote
-                                if record is None or spent >= cap or passes is not None:
+                                if record is None or spent + JUDGE_VOTE_MOST_USD > cap or passes is not None:
                                     break
                                 passes, reason, cost = judge_once(criterion, record, tmp)
                                 spent += cost
@@ -753,7 +786,8 @@ def run_claude_code(root, plan, cap, label):
                                                         ("PASS" if passes else reason or "FAIL, no reason given")}
                         if missing:
                             if record is not None:
-                                why = "the cap was reached" if spent >= cap else "the judge gave no vote"
+                                why = ("the cap was reached" if spent + JUDGE_VOTE_MOST_USD > cap
+                                       else "the judge gave no vote")
                             row["error"] = f"not graded, since {why}: {', '.join(missing)}"
                         judged_here.append({"verdicts": row["verdicts"], "reply": final_reply(trace), "shown": record})
                         # A failing run keeps its whole trace, since its last words can't show a fault
