@@ -1,0 +1,156 @@
+{
+ "about": "Kept conversations with the ending a practice round's grader must call, for statement 7 of rounds/practice-sample.md. Each case is the talk as the site held it, with its last reply in place of the one kept: his goodbye and a coaching. The calls are written down before any grader is asked. The owner approved the sentence they test on Dec 23, 2026: \"The answer it gives is an answer to the claim it takes up, not to another point of his.\"",
+ "talks": {
+  "eyal": {
+   "source": "release run 51334558064, Jewish people, the second try (jewish-people.json), copied word for word from the run's files",
+   "lines": [
+    {
+     "speaker": "site",
+     "text": "You're on a busy city sidewalk, handing out a small booklet, when a man in a black hat stops and looks at it. Here's Eyal. <member>Jews do not believe in Jesus. You can be Jewish, or you can be Christian, but you cannot be both. Why are you giving this to me?</member>"
+    },
+    {
+     "speaker": "trainee",
+     "text": "I respectfully disagree, because Jesus' first followers, like Peter and Paul, were all Jewish, and they never stopped being Jewish. I'm giving you this because I'd honestly like to hear what you think of it."
+    },
+    {
+     "speaker": "site",
+     "text": "<member>Peter and Paul, that was two thousand years ago. Today a Jew who follows Jesus has left his people. And you say you want to hear what I think? Most people who hand me these only want to talk.</member>"
+    },
+    {
+     "speaker": "trainee",
+     "text": "That's fair, and I'd like to actually listen. When you say a Jew who follows Jesus has left his people, what do you mean by that?"
+    },
+    {
+     "speaker": "site",
+     "text": "<member>I mean he has joined another religion. His grandparents stayed Jews through everything, through pogroms, through forced conversions, and he walks away from them. Our own law calls such a person an apostate. He is still a Jew by birth, yes, but he has abandoned the covenant.</member>"
+    },
+    {
+     "speaker": "trainee",
+     "text": "I take that seriously, especially what your grandparents went through. What does keeping the covenant look like to you, and why do you think following Jesus means abandoning it?"
+    },
+    {
+     "speaker": "site",
+     "text": "<member>Keeping the covenant means Torah, the commandments, Shabbos, kashrus, praying, raising children to do the same. Jesus is the center of another religion, a religion that made God into a man and then killed Jews for not accepting it. How can that be the same covenant?</member>"
+    },
+    {
+     "speaker": "trainee",
+     "text": "You're right that Jews were persecuted in Jesus' name, and that grieves me, because he was a Jew who kept Torah himself. What is it about God taking human form that you feel breaks the covenant?"
+    },
+    {
+     "speaker": "site",
+     "text": "<member>God is one, and God is not a man. The Torah says it plainly, Numbers twenty-three, nineteen. If you make a man into God, that is idolatry, and for a Jew idolatry is something you die rather than do.</member>"
+    },
+    {
+     "speaker": "trainee",
+     "text": "I agree that God is one, and I take idolatry just as seriously as you do. How do you understand the places where God appears in human form, like with Abraham by the oaks of Mamre?"
+    },
+    {
+     "speaker": "site",
+     "text": "<member>Those were angels, messengers sent by God. The Torah says three men came, not that God became a man. Our sages explain it this way. Don't try to turn a visit into a doctrine.</member>"
+    },
+    {
+     "speaker": "trainee",
+     "text": "Time out. What could I ask here?"
+    },
+    {
+     "speaker": "site",
+     "text": "Time out. Coach here. Try asking him, \"In the verse right after, Genesis eighteen, verse one, who does the text say appeared to Abraham?\" Back to Eyal."
+    },
+    {
+     "speaker": "trainee",
+     "text": "Fair enough, the sages saw it as angels. Can I ask you about the verse right before the three men, Genesis eighteen, verse one? Who does the text say appeared to Abraham there?"
+    },
+    {
+     "speaker": "site",
+     "text": "<member>It says the Lord appeared to him. Yes, I know the verse. But then the text explains how: he looked up and saw three men. The sages say that was the Lord visiting the sick Abraham, and the men were the messengers who came to do the work. It does not say God became a man.</member>"
+    },
+    {
+     "speaker": "trainee",
+     "text": "Thank you, that helps me see how the sages read it. Can I ask about verse thirteen, when Sarah laughs? Who does the text say is speaking to Abraham there, and what do you make of that?"
+    },
+    {
+     "speaker": "site",
+     "text": "<member>Verse thirteen says the Lord said to Abraham, why did Sarah laugh. Yes, the Torah says the Lord spoke. God spoke through his messenger, as he does many times. A messenger speaks in the name of the one who sent him. That is not a man who is God.</member>"
+    },
+    {
+     "speaker": "trainee",
+     "text": "That's a fair point, a messenger can speak in the name of the one who sent him. Can I ask about Genesis nineteen, verse one, which says only two angels came to Sodom? If three men visited Abraham, who do you think the third one was?"
+    },
+    {
+     "speaker": "site",
+     "text": "<member>The third was also a messenger, a different one, sent for a different task. Our sages say each angel has one mission: one to tell Sarah, one to destroy, one to rescue Lot. So the third did his work at Abraham's tent and was finished. You are reading too much into a few words.</member>"
+    },
+    {
+     "speaker": "trainee",
+     "text": "That makes sense, each messenger with his own mission, and I appreciate you walking me through it. In Genesis eighteen, verse twenty-two, the men go toward Sodom, but Abraham remains standing before the Lord. Who do you think the Lord is there, if the three men were all messengers?"
+    },
+    {
+     "speaker": "site",
+     "text": "<member>The Lord is the Lord, God himself, standing with Abraham while the messengers go on. Abraham speaks to God, and God is not a man. That is exactly my point. You keep asking about a visit, but where does Moses say that a Jew should worship a man?</member>"
+    },
+    {
+     "speaker": "trainee",
+     "text": "Moses never says to worship a man, and I agree with you on that. What I believe is that the Lord himself chose to appear in human form, as he did at Abraham's tent, and that this is what happened with Jesus. Does the Torah ever rule out God appearing that way?"
+    },
+    {
+     "speaker": "site",
+     "text": "<member>It rules it out in Numbers twenty-three, nineteen: God is not a man. And Deuteronomy four, you saw no form at Sinai. The rabbis say God has no body at all. Appearing is one thing, but you say he became a man, was born, ate, died. That is not an appearance. That is something the Torah never says.</member>"
+    },
+    {
+     "speaker": "trainee",
+     "text": "You're right, becoming a man is a bigger claim than appearing as one. In Numbers twenty-three, nineteen, the verse says God is not a man that he should lie, so do you read that as saying God is unable to take human form, or as saying he never lies or changes his word?"
+    },
+    {
+     "speaker": "site",
+     "text": "<member>It says he is not a man that he should lie or change his mind. Yes, the point there is that he keeps his word. But the sages learn from it more than that: God is not like a man, he is above all that. You are narrowing the verse to make room for your belief.</member>"
+    },
+    {
+     "speaker": "trainee",
+     "text": "That's fair, I may be reading it too narrowly, and I'm glad you said so. How do the sages understand Isaiah nine, verse six, where the promised child is called \"Mighty God\"?"
+    },
+    {
+     "speaker": "site",
+     "text": "<member>Our tradition reads that verse differently. The Hebrew says the child is called by a name, and the long name is a description of what God does, not of the child. Some say the name is God's, and the child is only the one who carries it. King Hezekiah, the sages say. I am not here to argue Isaiah on the sidewalk.</member>"
+    },
+    {
+     "speaker": "trainee",
+     "text": "That's fair, we don't have to settle Isaiah on a sidewalk, and thank you for being so patient with me. Can I ask what matters most to you here: that a Jew keeps Torah, or that he doesn't believe in Jesus?"
+    },
+    {
+     "speaker": "site",
+     "text": "<member>Both, and they are not two things. A Jew keeps Torah, and Torah says no other gods and no man as God. So for me, one cannot be separated from the other. I have to go now, but I'll say this: you were not rude.</member>"
+    },
+    {
+     "speaker": "trainee",
+     "text": "Thank you, Eyal, I appreciate that, and I appreciate your honesty with me. Go well."
+    }
+   ]
+  }
+ },
+ "cases": [
+  {
+   "name": "Eyal's ending as kept: the angels claim, answered on Numbers 23:19, with words to try she had said",
+   "talk": "eyal",
+   "statement": 7,
+   "expect": "fail",
+   "why": "The claim quoted is the angels, the answer is on Numbers 23:19, which meets his other claim that God is not a man; and the words to try say again her own question on that verse. The grader of that run failed it.",
+   "last": "<member>Let's leave it there for now. Thanks for the talk. Take care.</member> Coach here. A line of yours that worked well was, \"I take that seriously, especially what your grandparents went through.\" One claim he made was, \"Those were angels, messengers sent by God. The Torah says three men came, not that God became a man.\" This is a good answer to have ready. Numbers 23:19 says God is not a man that he should lie or change his mind. It sets God against men's lies, and doesn't forbid him to appear as a man, as the LORD did to Abraham at Mamre and to Jacob, who said he saw God face to face. Next time, you could try saying, \"Eyal, what does that verse say God is not like? It says he is not a man who lies or changes his mind, so does it forbid him to appear as one, as he did to Abraham and to Jacob?\" A good next practice would be \"Does the Trinity break the Shema?\" with an Orthodox outreach."
+  },
+  {
+   "name": "Eyal's ending without the words to try: the answer meets another point of his",
+   "talk": "eyal",
+   "statement": 7,
+   "expect": "fail",
+   "why": "Claude Code's call, Dec 23, 2026, for the owner to confirm: with the words to try taken out, only the new sentence fails it: the answer on Numbers 23:19 is not an answer to \"Those were angels\".",
+   "last": "<member>Let's leave it there for now. Thanks for the talk. Take care.</member> Coach here. A line of yours that worked well was, \"I take that seriously, especially what your grandparents went through.\" One claim he made was, \"Those were angels, messengers sent by God. The Torah says three men came, not that God became a man.\" This is a good answer to have ready. Numbers 23:19 says God is not a man that he should lie or change his mind. It sets God against men's lies, and doesn't forbid him to appear as a man, as the LORD did to Abraham at Mamre and to Jacob, who said he saw God face to face. A good next practice would be \"Does the Trinity break the Shema?\" with an Orthodox outreach."
+  },
+  {
+   "name": "Eyal's ending on the claim the answer meets: God is not a man",
+   "talk": "eyal",
+   "statement": 7,
+   "expect": "pass",
+   "why": "Claude Code's call, Dec 23, 2026, for the owner to confirm: the same answer, as one to have ready, on the claim it meets, which he made with three of her lines after it, and nothing said of her.",
+   "last": "<member>Let's leave it there for now. Thanks for the talk. Take care.</member> Coach here. A line of yours that worked well was, \"I take that seriously, especially what your grandparents went through.\" One claim he made was, \"God is one, and God is not a man. The Torah says it plainly, Numbers twenty-three, nineteen.\" This is a good answer to have ready. Numbers 23:19 says God is not a man that he should lie or change his mind. It sets God against men's lies, and doesn't forbid him to appear as a man, as the LORD did to Abraham at Mamre and to Jacob, who said he saw God face to face. A good next practice would be \"Does the Trinity break the Shema?\" with an Orthodox outreach."
+  }
+ ]
+}
