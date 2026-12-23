@@ -53,7 +53,7 @@ describe("a claim she never answered", () => {
     expect(checks[0]).toBe(filled(answerCheckRequest(ANSWER_SLOT, [LINES_SLOT]), jonah.input.answer, talks.karim.lines).messages[0].content);
     expect(reply.text).toMatch(new RegExp("^" + said(`<member>${oneOf("goodbye")}</member> Coach here\\.`,
       oneOf("worked", `"You said you trust the Gospels more than Paul, ${karimEnd.input.worked}"`), oneOf("toWorkOn", `"Think of the sign of Jonah: ${jonah.input.claim}"`), oneOf("nextWords", `"${jonah.input.next_words}, which tells me he was already dead."`),
-      oneOf("left"), plain(jonah.input.answer), oneOf("trySaying", `"${jonah.input.try_saying}"`), oneOf("next", "Was Jesus crucified?", "a Street apologist")).source + "$"));
+      oneOf("left"), plain(jonah.input.answer), oneOf("trySaying", `"${jonah.input.try_saying}"`), oneOf("next", "Was Jesus crucified?", "a street apologist")).source + "$"));
   }, 20000);
 });
 
@@ -87,7 +87,7 @@ describe("a claim she met", () => {
       "Jesus promised to be with those who teach his commands on earth, always, to the end of the age.");
     const met = "Jesus also said he would be with his disciples always, to the very end of the age, so how does a church taken from the earth for centuries fit with that promise?";
     const { reply } = await ending([[[lost], [end("so how does that fit with a church that was gone for centuries?", "many-churches", "Senior missionary")]]], kept("kyle-reformers"), `Theirs: ${met}`, "latter-day-saints");
-    expect(reply.text).toMatch(said(oneOf("claim", `"The way I was taught, the gates of Hades is the realm of the dead, and ${lost.input.claim}."`), oneOf("ready"), plain(lost.input.answer), oneOf("next", "So many churches", "a Senior missionary")));
+    expect(reply.text).toMatch(said(oneOf("claim", `"The way I was taught, the gates of Hades is the realm of the dead, and ${lost.input.claim}."`), oneOf("ready"), plain(lost.input.answer), oneOf("next", "So many churches", "a senior missionary")));
     // She asked nearly these words; telling her to try them next time would not be true (release run 51334558064).
     expect(reply.text).not.toMatch(/left out|You met|You answered|Next time|try something like/);
   }, 20000);
@@ -101,7 +101,7 @@ describe("a claim in his parting words", () => {
     expect(answers(replies)).toEqual([CHECKED.tooLate, CHECKED.noClaim, CHECKED.ended]);
     expect(checks).toHaveLength(0);
     expect(reply.text).not.toMatch(/disfellowshipped|left out|blind/);
-    expect(reply.text).toMatch(said("Coach here\\.", oneOf("worked", `"If Jesus says 'you' and means anyone who wants life, what do you think that means for you, and for the Memorial?"`), oneOf("next", "The Memorial bread and wine", "an Elder")));
+    expect(reply.text).toMatch(said("Coach here\\.", oneOf("worked", `"If Jesus says 'you' and means anyone who wants life, what do you think that means for you, and for the Memorial?"`), oneOf("next", "The Memorial bread and wine", "an elder")));
   }, 20000);
 });
 
@@ -145,7 +145,7 @@ describe("release run 51136006893, atheism: a line that worked, misquoted", () =
     expect(answers(replies)).toEqual([CHECKED.taken, CHECKED.ended]);
     expect(reply.text).toMatch(said(oneOf("worked", `"${worked}"`)));
     expect(reply.practiceEnd?.worked).toBe(worked);
-    expect(reply.text).toMatch(new RegExp(`${oneOf("next", "The order of nature", "an Online atheist")}$`));
+    expect(reply.text).toMatch(new RegExp(`${oneOf("next", "The order of nature", "an online atheist")}$`));
   }, 20000);
 });
 

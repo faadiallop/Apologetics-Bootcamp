@@ -30,7 +30,7 @@ describe("the coaching the website says", () => {
         "Your next words were, \"The soldier pierced Jesus' side and John says blood and water came out.\" " +
         "Here's what you left out. The sign Jesus named was the three days and three nights, and he also said he would be killed, and after three days rise again. " +
         "Next time, you could try saying, \"Karim, if we take Jesus' word on Jonah, do we take it when he says he'll be killed?\" " +
-        'For your next practice, try "Was Jesus crucified?" with a Street apologist.',
+        'For your next practice, try "Was Jesus crucified?" with a street apologist.',
     );
   });
 
@@ -95,7 +95,7 @@ describe("the whole ending", () => {
   it("says in his marks his answer to her last words, when there is one, then one of the website's goodbyes, then the coaching", () => {
     const said = endingToSay("latter-day-saints", ended);
     expect(said).toMatch(new RegExp(`^<member>Yes, I'll read Matthew sixteen again\\. ${oneOf("goodbye")}</member> Coach here\\. `));
-    expect(said).toMatch(new RegExp(`${oneOf("next", "Was Christ's church lost?", "a Fading member")}$`));
+    expect(said).toMatch(new RegExp(`${oneOf("next", "Was Christ's church lost?", "a fading member")}$`));
     expect(endingToSay("latter-day-saints", { ...ended, end: { ...ended.end, reply_to_them: "" } })).toMatch(new RegExp(`^<member>${oneOf("goodbye")}</member> Coach here\\. `));
     expect(WORDINGS.goodbye.map((g) => g())).toEqual([
       "I'll leave it there for today. Thank you for talking with me. Take care.",

@@ -36,8 +36,37 @@ function quoted(words: string): string {
 
 const sentence = (words: string) => (/[.?!]["'”’]?$/.test(words) ? words : words + ".");
 
-/** The kind of member as said aloud: "Street apologist (dawah)" is said "street apologist". */
-const spokenKind = (member: string) => member.replace(/\s*\([^)]*\)/g, "").trim();
+/** The kind of member as a person says it aloud, with its article: "Street apologist (dawah)" is "a street apologist",
+ *  and "Orthodox outreach (Aish)" is "someone from an Orthodox Jewish outreach group", never "with an Orthodox outreach"
+ *  (blueprint #511, C7). A kind with no entry here is said as its name, in lower case, less any bracket. */
+const SAID_AS: Record<string, string> = {
+  "Shia (Twelver)": "a Twelver Shia Muslim",
+  "Quran-only": "a Muslim who follows the Qur'an alone",
+  "Ahmadi": "an Ahmadi",
+  "Fading Witness": "a fading Witness",
+  "Secular Jew": "a secular Jew",
+  "Traditional Jew": "a traditional Jew",
+  "Haredi on the street": "a Haredi Jew on the street",
+  "Orthodox outreach (Aish)": "someone from an Orthodox Jewish outreach group",
+  "Raised Orthodox, now atheist": "someone raised Orthodox who is now an atheist",
+  "Ex-Christian": "a former Christian",
+  "Scientist-materialist": "a scientist who holds that only matter is real",
+  "Spiritual but not religious": "someone who is spiritual but not religious",
+  "Cradle Orthodox": "a cradle Orthodox Christian",
+  "Cradle Catholic": "a cradle Catholic",
+  "Eastern Catholic": "an Eastern Catholic",
+  "Anglo-Catholic": "an Anglo-Catholic",
+  "Oriental Orthodox": "an Oriental Orthodox Christian",
+  "Ex-member, done with religion": "a former member who is done with religion",
+  "Ex-Witness, done with religion": "a former Witness who is done with religion",
+};
+const spokenKind = (member: string) => {
+  const given = SAID_AS[member];
+  if (given) return given;
+  const kind = member.replace(/\s*\([^)]*\)/g, "").trim();
+  const plain = kind.charAt(0).toLowerCase() + kind.slice(1);
+  return `${/^[aeiou]/i.test(plain) ? "an" : "a"} ${plain}`;
+};
 
 /** The words around the checked parts, two or three wordings of each, so that one ending does not sound like the
  *  last one read from a form (the owner's coordinator, Dec 22, 2026: every ending shared the same frames). The site
@@ -101,8 +130,7 @@ export function coaching(parts: EndingParts, pick: Pick = pickBy(parts)): string
   if (told === "unsure") out.push(say("ready"), sentence(parts.answer));
   if (saysTry(told) && parts.trySaying) out.push(say("trySaying", quoted(parts.trySaying)));
   if (parts.next) {
-    const kind = spokenKind(parts.next.member);
-    out.push(say("next", parts.next.topic, `${/^[aeiou]/i.test(kind) ? "an" : "a"} ${kind}`));
+    out.push(say("next", parts.next.topic, spokenKind(parts.next.member)));
   }
   return out.join(" ");
 }
