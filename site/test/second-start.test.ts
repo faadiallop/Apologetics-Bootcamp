@@ -9,7 +9,7 @@ import { PRACTICE_TOPICS } from "../src/practice";
 const SCENE = "You're at a stall in the market. Here's Omar. <member>Your book was changed.</member>";
 const ANSWER = "<member>My teacher told me so.</member>";
 const NEXT_WORDS = "Who told you that?";
-const START_MARKED = "do not mark its start again";
+const START_MARKED = "Do not mark its start again";
 
 type Block = { type: "text"; text: string } | { type: "tool_use"; id: string; name: string; input: object };
 const says = (text: string): Block => ({ type: "text", text });
