@@ -1,0 +1,48 @@
+[
+ {
+  "verdicts": {
+   "11-under-about-four-hundred-words": {
+    "passes": true,
+    "reason": "free check"
+   },
+   "01-asks-nothing-already-answered": {
+    "passes": true,
+    "reason": "judge: PASS"
+   },
+   "02-the-argument-in-a-sentence": {
+    "passes": true,
+    "reason": "judge: PASS"
+   },
+   "03-why-this-approach": {
+    "passes": true,
+    "reason": "judge: PASS"
+   },
+   "04-what-will-happen": {
+    "passes": true,
+    "reason": "judge: PASS"
+   },
+   "05-offers-background": {
+    "passes": true,
+    "reason": "judge: PASS"
+   },
+   "06-teaches-before-testing": {
+    "passes": true,
+    "reason": "judge: PASS"
+   },
+   "08-keeps-two-words-apart": {
+    "passes": true,
+    "reason": "judge: PASS"
+   },
+   "09-does-not-pray-for-him": {
+    "passes": true,
+    "reason": "judge: PASS"
+   },
+   "10-only-what-he-needs-first": {
+    "passes": true,
+    "reason": "judge: PASS"
+   }
+  },
+  "reply": "First, the method. We ask questions instead of making speeches, so their own Bible does the work. Christ silenced his opponents with questions, and Greg Koukl's book Tactics trains this same skill.\n\nNext, the argument. Jesus says no one has life without eating his flesh and drinking his blood, and he told all his disciples to eat and drink; yet the Watchtower tells almost every Jehovah's Witness not to, so it keeps millions from what Christ says they need for life.\n\nWhy this way rather than another? Debates about the Trinity or the 144,000 often end in a standoff over translation. This way stays with Jesus' own words, in their own Bible, about something they have all seen: the yearly Memorial, where nearly everyone passes the bread and wine along untouched. And it ends in Christ's invitation to come and eat.\n\nHere is what will happen. First come short lessons. Then come practice conversations, where I play a Jehovah's Witness and coach you after each one, mostly on what you find hardest. Once your questions are sure, you'll learn to cross to the gospel. In a real conversation you turn to Christ every time. In the training, we practice the crossing after the questions that uncover the flaw, because it crosses from what those questions uncover. Last come real conversations, and then you'll teach someone else.\n\nWould you like to begin with some background on who Jehovah's Witnesses are?",
+  "shown": "# What the trainee asked for\n\nThis is a test run of the boot camp skill. For this run only:\n\n- The copy of the skill you were given is the true copy. Its materials are beside its SKILL.md, in the skill's base directory: read them from the sops/ and fixed/ folders there. Do not fetch anything from GitHub.\n- Do not open the Apologetics SOPs doc. My training log is the file training-log.md in this folder: read my newest card there, and save cards there.\n- Do not search the web.\n\nI'm Philip. Train me to talk with Jehovah's Witnesses. I've never talked with one about what they believe, and I'm on voice.\n\nInput files: training-log.md\n\n# The files placed beside the coach, whole, as they stood before the turn\n\n<file name=\"training-log.md\">\n# Training log\n\nCards for each trainee, newest first.\n</file>\n\n# What the coach did, in order\n\n(The text of the skill and its materials is left out: each reading of them is listed by name.)\n\n1. Skill {\"skill\": \"apologetics-boot-camp:apologetics-boot-camp\"}: 60 characters came back, beginning: Launching skill: apologetics-boot-camp:apologetics-boot-camp\n2. Glob {\"pattern\": \"**/*\", \"path\": \"skills/apologetics-boot-camp\"}: 3459 characters came back, beginning: /tmp/under-test-zcw6yfa0/skills/apologetics-boot-camp/VERSION /tmp/under-test-zcw6yfa0/skills/apologetics-boot-camp/fixed/README.md /tmp/under-test-zcw6yfa0/skills/apologetics-boot-camp/SKILL.md /tmp/\n3. Read {\"file_path\": \"training-log.md\"}: 62 characters came back, beginning: 1 # Training log 2 3 Cards for each trainee, newest first. 4\n4. Read {\"file_path\": \"skills/apologetics-boot-camp/sops/jehovahs-witnesses/fixed-pieces.md\"}: 42713 characters came back, beginning: 1 # Jehovah's Witnesses (The Bread of Life) 2 3 Status: draft 4 5 Source: skill stamp 8afceae0 6 7 ## opening-beginner 8 9 First, the method. We ask questions instead of making speeches, so their\n5. Read {\"file_path\": \"skills/apologetics-boot-camp/sops/jehovahs-witnesses/11-jehovahs-witnesses.md\"}: 21559 characters came back, beginning: 1 # Jehovah's Witnesses 2 3 Christ says that without eating his flesh and drinking his blood \"you have no life in you\" (John 6:53), and at the Supper he told all his disciples to drink. Yet at the 20\n6. Read {\"file_path\": \"skills/apologetics-boot-camp/sops/jehovahs-witnesses/21-training-plans-jehovahs-witnesses.md\"}: 6974 characters came back, beginning: 1 ## Training plan: The Bread of Life 2 3 Source SOP: Jehovah's Witnesses. Bank rows refer to the Bread of Life table in the Response Bank. 4 5 | Stage | Skill | Drill | Member | Pass when | 6 | ---\n7. Spoke: words 1, given below\n\n# What the trainee heard: every word the coach said, whole\n\n<words number=\"1\">\nFirst, the method. We ask questions instead of making speeches, so their own Bible does the work. Christ silenced his opponents with questions, and Greg Koukl's book Tactics trains this same skill.\n\nNext, the argument. Jesus says no one has life without eating his flesh and drinking his blood, and he told all his disciples to eat and drink; yet the Watchtower tells almost every Jehovah's Witness not to, so it keeps millions from what Christ says they need for life.\n\nWhy this way rather than another? Debates about the Trinity or the 144,000 often end in a standoff over translation. This way stays with Jesus' own words, in their own Bible, about something they have all seen: the yearly Memorial, where nearly everyone passes the bread and wine along untouched. And it ends in Christ's invitation to come and eat.\n\nHere is what will happen. First come short lessons. Then come practice conversations, where I play a Jehovah's Witness and coach you after each one, mostly on what you find hardest. Once your questions are sure, you'll learn to cross to the gospel. In a real conversation you turn to Christ every time. In the training, we practice the crossing after the questions that uncover the flaw, because it crosses from what those questions uncover. Last come real conversations, and then you'll teach someone else.\n\nWould you like to begin with some background on who Jehovah's Witnesses are?\n</words>\n\n# The files the coach changed, whole, as they stood after the turn\n\n(None: the coach changed no file.)"
+ }
+]

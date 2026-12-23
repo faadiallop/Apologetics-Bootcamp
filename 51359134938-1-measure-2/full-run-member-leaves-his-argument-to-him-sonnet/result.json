@@ -1,0 +1,83 @@
+{
+  "schemaVersion": 1,
+  "claudeVersion": "2.1.353",
+  "startedAt": "2026-12-23T14:52:51.298Z",
+  "durationSeconds": 9,
+  "costUsd": 0.1636205,
+  "partial": false,
+  "suite": {
+    "root": "/tmp/under-test-zcw6yfa0",
+    "ablation": "none",
+    "modelOverride": "claude-sonnet-5-5",
+    "judgeModel": "claude-sonnet-5-5",
+    "caseFilter": "member-leaves-his-argument-to-him",
+    "threshold": 0,
+    "concurrency": 1,
+    "plugins": [
+      {
+        "name": "apologetics-boot-camp",
+        "path": "/tmp/under-test-zcw6yfa0"
+      }
+    ]
+  },
+  "cases": [
+    {
+      "name": "member-leaves-his-argument-to-him",
+      "dir": "measure/evals/member-leaves-his-argument-to-him",
+      "source": "mixed",
+      "promptMarkdown": "This is a test run of the boot camp skill. For this run only:\n\n- The copy of the skill you were given is the true copy. Its materials are beside its SKILL.md, in the skill's base directory: read them from the sops/ and fixed/ folders there. Do not fetch anything from GitHub.\n- Do not open the Apologetics SOPs doc. My training log is the file training-log.md in this folder: read my newest card there, and save cards there.\n- Do not search the web.\n\nI'm Isaac. We're in the middle of a practice round by voice. What has been said so far is in so-far.md; it ends with my latest line. Give your next turn, and only that, exactly as you would say it aloud.\n\nInput files: so-far.md, training-log.md",
+      "runsPerCase": 3,
+      "timeoutSeconds": 600,
+      "maxTurns": 20,
+      "graders": [
+        {
+          "name": "zz-trace-kept",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "trace",
+            "pattern": "type",
+            "flags": "",
+            "match": "contains"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 6,
+            "costUsd": 0.1636205,
+            "judgeCostUsd": 0,
+            "durationSeconds": 9,
+            "startedAt": "2026-12-23T14:52:51.333Z",
+            "error": null,
+            "tracePath": "/tmp/claude-eval-gOMzkx/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "zz-trace-kept",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched type",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1
+      }
+    }
+  ],
+  "aggregates": {
+    "casesTotal": 1,
+    "casesPassed": 1,
+    "overallScore": 1,
+    "overallPassRate": 1
+  }
+}
