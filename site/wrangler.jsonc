@@ -16,9 +16,9 @@
   "vars": {
     "USER_DAILY_USD": "2",
     "USER_MONTHLY_USD": "30",
-    "SITE_DAILY_USD": "4.00",
-    "SITE_MONTHLY_USD": "105",
-    "SITE_TIGHTEN_AT_USD": "84",
+    "SITE_DAILY_USD": "15",
+    "SITE_MONTHLY_USD": "200",
+    "SITE_TIGHTEN_AT_USD": "160",
     "TURNS_PER_MINUTE": "6",
     "KEEP_CONVERSATIONS_DAYS": "0",
     "HEARING": "flux"
