@@ -27,7 +27,7 @@ const history = [
 const parting = { say: "<member>I must go, my friend.</member>" };
 const coaching = { say: " Coach here. You asked which message he meant; that was good." };
 const check = { tool: "check_point", input: { claim: "Paul changed the message that Jesus brought.", row: 69, next_words: "Which message do you mean?", answer: "Paul preached what the eyewitnesses preached.", try_saying: "x" } };
-const end = { tool: "end_practice", input: { reply_to_them: "", worked: "Which message do you mean?", next_topic: "paul", next_member: "Academic" } };
+const end = { tool: "end_practice", input: { worked: "Which message do you mean?", next_topic: "paul", next_member: "Academic" } };
 
 async function once(plays: object[][]) {
   const got = await ending([plays as never], history);

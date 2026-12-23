@@ -32,7 +32,8 @@ const plain = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 const JOINED = "If Jesus said his church wouldn't fail, then either he was wrong or we're reading it wrong, but Joseph Smith's whole story kind of depends on it being gone";
 const check = (claim: string, row: number, next_words: string, answer: string, try_saying = "What would you say to that?") => ({ tool: "check_point", input: { claim, row, next_words, answer, try_saying } });
-const end = (worked: string, next_topic: string, next_member: string, reply_to_them = "") => ({ tool: "end_practice", input: { reply_to_them, worked, next_topic, next_member } });
+const end = (worked: string, next_topic: string, next_member: string) => ({ tool: "end_practice", input: { worked, next_topic, next_member } });
+const answer = (reply: string) => ({ tool: "answer_last_words", input: { reply } });
 const answers = (replies: [string, string][]) => replies.map(([, text]) => text);
 
 const jonah = check("Jonah went into the fish alive and came out alive, so Jesus must have been alive in the tomb too.", 36,
@@ -127,7 +128,7 @@ const atheism = [
 ];
 const evolution = check("evolution explains everything about us, no God needed", 8, "What do you think would count as evidence against it?", "Evolution, even if true, would describe how life changes, not why there is a world at all.");
 const worked = "What do you think would count as evidence against it?";
-const atheismEnd = (line: string, reply = "") => end(line, "order-of-nature", "Online atheist", reply);
+const atheismEnd = (line: string) => end(line, "order-of-nature", "Online atheist");
 
 describe("release run 51136006893, atheism: a line that worked, misquoted", () => {
   it("is sent back once, then replaced by her own words nearest to it, and the ending goes out", async () => {
@@ -174,7 +175,7 @@ describe("the coach in the turn that ends the practice", () => {
   it("is asked for the parts, not for a coaching of his own", () => {
     const tools = coachRequest("atheism", "practice").tools;
     const end = tools.find((t) => t.name === "end_practice")!.input_schema as { required: string[]; properties: Record<string, unknown> };
-    expect(end.required).toEqual(["reply_to_them", "worked", "next_topic", "next_member"]);
+    expect(end.required).toEqual(["worked", "next_topic", "next_member"]);
     expect(end.properties.coaching).toBeUndefined();
   });
 });
@@ -184,18 +185,17 @@ describe("his goodbye, said by the website", () => {
   // sentence answering her last words. Each goodbye the coach wrote in the replays is sent back once, then left out.
   it("says none of the goodbyes the coach wrote in the replays", async () => {
     for (const g of BAD_GOODBYES) {
-      const bad = atheismEnd(worked, g.parting.replace(new RegExp(g.member, "g"), "Sam"));
-      const { reply, replies } = await ending([[[evolution], [bad], [bad]]], atheism, "none", "atheism");
-      expect(answers(replies)).toEqual([CHECKED.taken, CHECKED.notHisToSay, CHECKED.ended]);
+      const bad = answer(g.parting.replace(new RegExp(g.member, "g"), "Sam"));
+      const { reply, replies } = await ending([[[bad], [bad], [evolution], [atheismEnd(worked)]]], atheism, "none", "atheism");
+      expect(answers(replies)).toEqual([CHECKED.notHisToSay, CHECKED.answered, CHECKED.taken, CHECKED.ended]);
       expect(reply.text).toMatch(new RegExp(`^<member>${oneOf("goodbye")}</member> Coach here\\.`));
       for (const w of ["dinner", "cart", "class", "plate", "bus", "afternoon", "Good night", "appreciate", "may God"]) expect(reply.text).not.toContain(w);
     }
   }, 60000);
 
   it("says his answer to her last words first, when it is only his answer", async () => {
-    const answered = atheismEnd(worked, "Fair enough, I'll think about what would count against it");
-    const { reply, replies } = await ending([[[evolution], [answered]]], atheism, "none", "atheism");
-    expect(answers(replies)).toEqual([CHECKED.taken, CHECKED.ended]);
+    const { reply, replies } = await ending([[[answer("Fair enough, I'll think about what would count against it")], [evolution], [atheismEnd(worked)]]], atheism, "none", "atheism");
+    expect(answers(replies)).toEqual([CHECKED.answered, CHECKED.taken, CHECKED.ended]);
     expect(reply.text).toMatch(new RegExp(`^<member>Fair enough, I'll think about what would count against it\\. ${oneOf("goodbye")}</member> Coach here\\.`));
   }, 20000);
 });

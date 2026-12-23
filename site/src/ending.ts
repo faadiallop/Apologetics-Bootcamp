@@ -34,6 +34,18 @@ function quoted(words: string): string {
   return /[.?!]'?$/.test(w) ? `"${w}"` : `"${w}."`;
 }
 
+/** A quote of the trainee as it is spoken (blueprint #511, D2, C11): without "um", "uh", "er", "erm", "ah" and "hmm",
+ *  and with "the", "a", "to", "and" or "of" said once where it ran twice with no comma between. Every other word
+ *  stays, so "Truly, truly" is spoken whole. The check that the words are hers reads them as she said them
+ *  (src/ending-parts.mjs, isHers), before this. */
+export function cleanQuote(words: string): string {
+  return words
+    .replace(/(^|[.?!]["')]*\s+)?\b(?:um|uh|erm|er|ah|hmm)\b[,.\u2026]*\s*([a-z]?)/gi, (_m, pre: string | undefined, next: string) => (pre ?? "") + (pre !== undefined ? next.toUpperCase() : next))
+    .replace(/\s+([,.?!;:])/g, "$1")
+    .replace(/\b(the|a|to|and|of)(?:\s+\1\b)+/gi, "$1")
+    .trim();
+}
+
 const sentence = (words: string) => (/[.?!]["'”’]?$/.test(words) ? words : words + ".");
 
 /** The kind of member as a person says it aloud, with its article: "Street apologist (dawah)" is "a street apologist",
@@ -121,10 +133,10 @@ export function coaching(parts: EndingParts, pick: Pick = pickBy(parts)): string
   };
   const out = ["Coach here."];
   const told = parts.claim ? parts.told : null;
-  if (parts.worked) out.push(say("worked", quoted(parts.worked)));
+  if (parts.worked) out.push(say("worked", quoted(cleanQuote(parts.worked))));
   if (told) out.push(say(told === "left" ? "toWorkOn" : "claim", quoted(parts.claim)));
   if (told === "left") {
-    if (parts.nextWords && !sameLine(parts.nextWords, parts.worked)) out.push(say("nextWords", quoted(parts.nextWords)));
+    if (parts.nextWords && !sameLine(parts.nextWords, parts.worked)) out.push(say("nextWords", quoted(cleanQuote(parts.nextWords))));
     out.push(say("left"), sentence(parts.answer));
   }
   if (told === "unsure") out.push(say("ready"), sentence(parts.answer));
@@ -135,12 +147,20 @@ export function coaching(parts: EndingParts, pick: Pick = pickBy(parts)): string
   return out.join(" ");
 }
 
-/** The whole ending as the website says it: in his marks, his answer to her last words, when he gave one that code
- *  took (src/ending-parts.mjs), and the website's own goodbye; then the coaching. */
-export function endingToSay(group: GroupId, ended: Ended): string {
-  const reply = text(ended.end.reply_to_them);
+/** His answer to her last words, when he gave one that code took (src/ending-parts.mjs), and the website's own goodbye,
+ *  in his marks: said as soon as the answer is taken, before any of the coaching is known (blueprint #511, C12). The
+ *  goodbye is picked by his answer alone, so that it is the same whenever it is said. */
+export function memberSays(reply: string): string {
+  const said = text(reply);
+  const goodbye = WORDINGS.goodbye[pickBy({ claim: "", told: null, nextWords: "", answer: "", trySaying: said, worked: "", next: null })("goodbye", WORDINGS.goodbye.length)]();
+  return `<member>${/\p{L}/u.test(said) ? sentence(said) + " " : ""}${goodbye}</member>`;
+}
+
+/** The ending as the website says it, in two parts: his answer and goodbye (memberSays), then the coaching, from the
+ *  parts the coach handed over. */
+export function coachingToSay(group: GroupId, ended: Ended): string {
   const next = nextPractice(group, String(ended.end.next_topic ?? ""), String(ended.end.next_member ?? ""));
-  const parts = {
+  return coaching({
     claim: text(ended.claim?.quote),
     told: ended.claim ? ended.outcome ?? "unsure" : null,
     nextWords: text(ended.claim?.next),
@@ -148,10 +168,11 @@ export function endingToSay(group: GroupId, ended: Ended): string {
     trySaying: text(ended.claim?.trySaying),
     worked: text(ended.end.worked),
     next: next && { topic: next.topic_name, member: next.member },
-  };
-  const goodbye = WORDINGS.goodbye[pickBy(parts)("goodbye", WORDINGS.goodbye.length)]();
-  return `<member>${/\p{L}/u.test(reply) ? sentence(reply) + " " : ""}${goodbye}</member> ` + coaching(parts);
+  });
 }
+
+/** The whole ending as the website says it: his marks, his answer and goodbye, then the coaching. */
+export const endingToSay = (group: GroupId, ended: Ended) => `${memberSays(text(ended.end.reply_to_them))} ${coachingToSay(group, ended)}`;
 
 /** The better words the ending said, for the page to show; "" when it said none. */
 export const triedWords = (ended: Ended) => (ended.claim && saysTry(ended.outcome ?? "unsure") ? text(ended.claim.trySaying) : "");

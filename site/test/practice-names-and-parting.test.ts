@@ -14,11 +14,12 @@ describe("names, and the member's parting", () => {
   // The owner, Dec 22, 2026: the website says his goodbye itself (src/ending.ts), so the coach gives only his answer
   // to their last words.
   it("asks for his answer to their last words alone, in one sentence, with no goodbye", () => {
-    const end = coachRequest("islam", "practice").tools.find((t) => t.name === "end_practice")!;
-    const reply = (end.input_schema as { properties: { reply_to_them: { description: string } } }).properties.reply_to_them.description;
-    expect(reply).toContain("in one sentence, only if they asked him something");
+    const end = coachRequest("islam", "practice").tools.find((t) => t.name === "answer_last_words")!;
+    const reply = (end.input_schema as { properties: { reply: { description: string } } }).properties.reply.description;
+    expect(reply).toContain("in one sentence, whether or not it was a question");
     expect(reply).toContain("give no thanks, no goodbye and no reason for leaving, and name nothing in the scene");
     const step = practice.split("\n").find((l: string) => l.startsWith("7. "))!;
-    expect(step).toContain("his answer to their last words, in one sentence, only if they asked him something; the website says his goodbye itself, so give no thanks, no goodbye and no reason for leaving, and name nothing in the scene;");
+    expect(step).toContain("First call `answer_last_words` with his answer to the point they made in their last words, in one sentence, a question or not");
+    expect(step).toContain("so give no thanks, no goodbye and no reason for leaving, and name nothing in the scene");
   });
 });
