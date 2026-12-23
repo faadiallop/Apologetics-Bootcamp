@@ -42,9 +42,9 @@ async function setUp() {
   const says = (event: string, transcript: string, more = {}) => model.fire("message", JSON.stringify({ event, transcript, ...more }));
   // What the model was sent after his last voiced sound, in milliseconds of silence.
   const silenceMs = () => {
-    const heard = model.sent.map((d) => new Int16Array(d as ArrayBuffer));
-    const after = heard.slice(heard.findLastIndex((s) => s.some((v) => v !== 0)) + 1);
-    return (after.reduce((n, s) => n + s.length, 0) / STREAM_RATE) * 1000;
+    const loud = model.sent.map((d) => new Int16Array(d as ArrayBuffer).some((v) => v !== 0));
+    const after = model.sent.slice(loud.lastIndexOf(true) + 1) as ArrayBuffer[];
+    return (after.reduce((bytes, sound) => bytes + sound.byteLength, 0) / 2 / STREAM_RATE) * 1000;
   };
   return { page, model, spent, open: async () => { open(); await tick(); }, pass, says, silenceMs };
 }
