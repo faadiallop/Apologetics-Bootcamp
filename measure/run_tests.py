@@ -538,7 +538,7 @@ def judge_record(root, test, trace):
 
     def short(path):
         """A path as the judge is shown it: the test's own files by name, the skill's from skills/. On
-        Windows a path has backslashes, and the folder may be named short (FAADIA~1) in one place and long in
+        Windows a path has backslashes, and the folder may be named short (such as SOMEON~1) in one place and long in
         another, so a path that is not plainly under the folder is matched by its end to a file of the test."""
         path = path.replace("\\", "/")
         here = (cwd or "").replace("\\", "/").rstrip("/")

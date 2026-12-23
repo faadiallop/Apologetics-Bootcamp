@@ -67,7 +67,7 @@ class OpenFilesStay(unittest.TestCase):
 
 class WindowsPaths(Case):
     """Claude Code on Windows names files with backslashes, and the temporary folder may be named short
-    (FAADIA~1) in the run's folder and long in the coach's own calls."""
+    (ATRAIN~1) in the run's folder and long in the coach's own calls."""
 
     def changed(self, cwd, path):
         text = long_run(use(4, "Write", file_path=path, content="A new log."), came(4, "written"))
@@ -76,14 +76,14 @@ class WindowsPaths(Case):
         return record, record.split("# The files the coach changed")[1]
 
     def test_a_card_saved_under_the_runs_folder_is_shown_as_it_was_left(self):
-        cwd = "C:\\Users\\FAADIA~1\\AppData\\Local\\Temp\\claude-eval-1\\cwd"
+        cwd = "C:\\Users\\ATRAIN~1\\AppData\\Local\\Temp\\claude-eval-1\\cwd"
         record, changed = self.changed(cwd, cwd + "\\training-log.md")
         self.assertIn("Write training-log.md: done", record)
         self.assertIn("A new log.", changed)
 
     def test_a_card_saved_under_the_folders_long_name_is_still_his_card(self):
-        cwd = "C:\\Users\\FAADIA~1\\AppData\\Local\\Temp\\claude-eval-1\\cwd"
-        path = "C:\\Users\\Faa Diallo\\AppData\\Local\\Temp\\claude-eval-1\\cwd\\training-log.md"
+        cwd = "C:\\Users\\ATRAIN~1\\AppData\\Local\\Temp\\claude-eval-1\\cwd"
+        path = "C:\\Users\\A Trainee\\AppData\\Local\\Temp\\claude-eval-1\\cwd\\training-log.md"
         record, changed = self.changed(cwd, path)
         self.assertIn("Write training-log.md: done", record)
         self.assertIn("A new log.", changed)
@@ -94,7 +94,7 @@ class WindowsPaths(Case):
         self.assertIn('"file_path": "skills/apologetics-boot-camp/SKILL.md"', self.record(text))
 
     def test_a_file_outside_the_tests_own_is_never_taken_for_one(self):
-        text = long_run(use(4, "Write", file_path="C:\\Users\\Faa Diallo\\notes.md", content="x"), came(4, "written"))
+        text = long_run(use(4, "Write", file_path="C:\\Users\\A Trainee\\notes.md", content="x"), came(4, "written"))
         self.assertNotIn("Write notes.md: done", self.record(text))
         self.assertIn(LOG.strip(), self.record(text))
 
