@@ -71,6 +71,7 @@ def rules():
     atexit.register(shutil.rmtree, dest, ignore_errors=True)
     run = functools.partial(subprocess.run, capture_output=True, encoding="utf-8", check=True)
     run(["git", "init", "-q", dest])
+    run(["git", "-C", dest, "config", "core.autocrlf", "false"])  # the rules as written, on Windows too
     run(["git", "-C", dest, "remote", "add", "origin", RULES_REPO])
     run(["git", "-C", dest, "sparse-checkout", "set", RULES_SKILL])
     run(["git", "-C", dest, "fetch", "-q", "--depth", "1", "--filter=blob:none", "origin", commit])

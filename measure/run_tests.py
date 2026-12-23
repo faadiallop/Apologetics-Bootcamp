@@ -368,7 +368,11 @@ def keep_run(tmp, label, test, model):
     while os.path.exists(dest):
         n += 1
         dest = f"{base}-{n}"
-    shutil.copytree(tmp, dest)
+    try:
+        shutil.copytree(tmp, dest)
+    except (shutil.Error, OSError) as e:  # a path too long for Windows, say: what was copied stays
+        lost = e.args[0] if isinstance(e, shutil.Error) and e.args and isinstance(e.args[0], list) else [e]
+        print(f"{label}: {len(lost)} file(s) of {test} could not be kept: {str(lost[0])[:300]}", flush=True)
 
 
 def plugin_with_rules(root, dest):
@@ -527,8 +531,19 @@ def judge_record(root, test, trace):
     answers = {b["tool_use_id"]: (b, e.get("tool_use_result")) for e in events for b in blocks(e, "tool_result")}
 
     def short(path):
-        path = path[len(cwd) + 1:] if cwd and path.startswith(cwd + "/") else path
-        return re.sub(r"^.*/(?=skills/)", "", path)
+        """A path as the judge is shown it: the test's own files by name, the skill's from skills/. On
+        Windows a path has backslashes, and the folder may be named short (FAADIA~1) in one place and long in
+        another, so a path that is not plainly under the folder is matched by its end to a file of the test."""
+        path = path.replace("\\", "/")
+        here = (cwd or "").replace("\\", "/").rstrip("/")
+        if here and path.lower().startswith(here.lower() + "/"):
+            return re.sub(r"^.*/(?=skills/)", "", path[len(here) + 1:])
+        path = re.sub(r"^.*/(?=skills/)", "", path)
+        if os.path.isabs(path) or re.match(r"[A-Za-z]:/", path):
+            for name in files:
+                if path.lower().endswith("/" + name.lower()):
+                    return name
+        return path
 
     steps, said, left = [], [], {}
     for event in events:
@@ -546,7 +561,8 @@ def judge_record(root, test, trace):
                         for k, v in b.get("input", {}).items()}
                 block, answer = answers.get(b["id"], (None, None))
                 path = call.get("file_path", "")
-                own = b["name"] in ("Write", "Edit") and not os.path.isabs(path) and not path.startswith("skills/")
+                own = (b["name"] in ("Write", "Edit") and not os.path.isabs(path) and not re.match(r"[A-Za-z]:/", path)
+                       and not path.startswith("skills/"))
                 if block is None:
                     came = "no answer is in the record"
                 elif block.get("is_error"):
@@ -592,9 +608,10 @@ def leave_the_runner_free_checks(plugin):
         for f in files:
             path = os.path.join(top, f)
             with open(path, encoding="utf-8") as fh:
-                if f.endswith(".md") and judged(fh.read()):
-                    os.remove(path)
-        with open(os.path.join(top, TRACE_KEPT + ".md"), "w", encoding="utf-8") as fh:
+                text = fh.read()
+            if f.endswith(".md") and judged(text):
+                os.remove(path)  # once closed: Windows will not remove a file that is open
+        with open(os.path.join(top, TRACE_KEPT + ".md"), "w", encoding="utf-8", newline="\n") as fh:
             fh.write("---\ntype: regex\ntarget: trace\nmatch: contains\npattern: 'type'\nweight: 1\n---\n\n"
                      "Added by measure/run_tests.py for the runner, which needs a grader in every case.\n")
 
@@ -662,10 +679,18 @@ def judge_once(criterion, record, cwd):
     return passes, why, cost
 
 
+def claude():
+    """Claude Code's command. On Windows it may be claude.cmd or claude.exe, which only a search of PATH
+    with its endings finds; a bare "claude" is found there only as claude.exe, so it stays bare then, as
+    it is everywhere else."""
+    found = shutil.which("claude") if os.name == "nt" else None
+    return found if found and not found.lower().endswith(".exe") else "claude"
+
+
 def ask_judge(prompt, system, cwd):
     """One answer of the judge, through Claude Code on the same credential as the runner: (its words, cost).
     An ask that fails or times out gives no words."""
-    cmd = ["claude", "-p", "--model", MODELS[JUDGE_MODEL], "--output-format", "json", "--tools", "",
+    cmd = [claude(), "-p", "--model", MODELS[JUDGE_MODEL], "--output-format", "json", "--tools", "",
            "--strict-mcp-config", "--no-session-persistence", "--system-prompt", system]
     try:
         done = subprocess.run(cmd, input=prompt, capture_output=True, encoding="utf-8",
@@ -700,9 +725,11 @@ def run_claude_code(root, plan, cap, label):
             results += [{"test": test, "coach": model, "verdicts": {}, "cost": 0.0, "error": "cap reached"}
                         for _ in range(runs)]
             continue
-        with tempfile.TemporaryDirectory() as tmp:
+        # A folder Windows will not let go of (a file still held by a process just ended) is left behind,
+        # rather than lose the run's results on the way out.
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
             out = os.path.join(tmp, "result.json")
-            cmd = ["claude", "plugin", "eval", plugin, "--eval-dir", coverage.EVALS, "--case", test,
+            cmd = [claude(), "plugin", "eval", plugin, "--eval-dir", coverage.EVALS, "--case", test,
                    "--trust-plugin", "--no-publish", "--ablation", "none", "--scaffold",
                    "--allow-tools", "Write", "Edit", "--keep-temp",
                    "--model", MODELS[coach_spec(model)[0]], "--judge-model", MODELS["sonnet"],

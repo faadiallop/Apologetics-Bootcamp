@@ -85,7 +85,7 @@ def ask_all(cases, given, cap):
     """([votes of each case, as (passes or None, reason)], what it cost)."""
     todo = [i for i, case in enumerate(cases) for _ in range(case["asks"])]
     votes, spent = [[] for _ in cases], 0.0
-    with tempfile.TemporaryDirectory() as cwd, concurrent.futures.ThreadPoolExecutor(AT_ONCE) as pool:
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as cwd, concurrent.futures.ThreadPoolExecutor(AT_ONCE) as pool:
         for start in range(0, len(todo), AT_ONCE):
             batch = todo[start:start + AT_ONCE]
             if spent + MOST_USD * len(batch) > cap:
@@ -126,7 +126,7 @@ def main():
     args = parser.parse_args()
     with open(CASES, encoding="utf-8") as f:
         cases = chosen(json.load(f)["cases"], args.tests)
-    with tempfile.TemporaryDirectory() as dest:
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as dest:
         given = [shown(case, dest) for case in cases]
     if args.dry_run:
         print(f"{sum(c['asks'] for c in cases)} votes on {len(cases)} replies, and a reason for each fail; "
