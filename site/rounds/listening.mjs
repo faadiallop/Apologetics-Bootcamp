@@ -24,9 +24,10 @@ const fake = (phrases, opts) => `(() => {
 
   window.vad = { MicVAD: { async new(options) {
     if (BLOCKED) throw Object.assign(new Error("Permission denied"), { name: "NotAllowedError" });
-    let timers = [];
+    let timers = [], listening = false;
     return {
       async start() {
+        listening = true;
         if (t0 === null) t0 = performance.now();
         log("start()");
         const from = now(), gap = options.redemptionMs;
@@ -45,7 +46,8 @@ const fake = (phrases, opts) => `(() => {
       },
       async pause() {
         log("pause()"); timers.forEach(clearTimeout); timers = [];
-        const half = phrases.find((p) => p.start < now() && now() < p.end);
+        const half = listening && phrases.find((p) => p.start < now() && now() < p.end);
+        listening = false;
         if (half && options.submitUserSpeechOnPause) { said.push({ ...half, text: half.text.split(" ").slice(0, 2).join(" ") }); options.onSpeechEnd(new Float32Array(1600)); }
       },
     };

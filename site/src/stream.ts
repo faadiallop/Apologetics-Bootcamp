@@ -19,6 +19,8 @@ const FINISH_MS = 30_000;
 // sound not yet written down, and Cloudflare's pages do not say it is passed on (both read Dec 23, 2026).
 const FINISH_SILENCE_MS = END_OF_TURN_TIMEOUT_MS + 400;
 const WORDS_SETTLED_MS = 2000;
+// A short answer has waited several seconds after a slow connection to the model (timed Dec 1, 2026).
+const CATCH_UP_MS = 5000;
 const FRAME_MS = 80;
 const MOST_HELD = STREAM_RATE * 2 * 10;
 // Workers AI error 4006: the account's free neurons for the day are spent.
@@ -54,7 +56,7 @@ export function relay(client: Socket, open: (hello: Hello) => Promise<Opened>, w
   let spent: ((ending: Ending) => Promise<void>) | null = null;
   let hello = false, over = false, bytes = 0;
   let decidedMs: number | null = null;
-  let inTurn = false, atLimit = false, asked = false, finishing = false;
+  let inTurn = false, atLimit = false, asked = false, finishing = false, catchingUp = true;
   let words = "";
   const held: ArrayBuffer[] = [];
   let heldBytes = 0;
@@ -67,6 +69,7 @@ export function relay(client: Socket, open: (hello: Hello) => Promise<Opened>, w
     cancelLongest();
     cancelFinish();
     cancelSettle();
+    cancelCatchUp();
     try { upstream?.close(1000); } catch {}
     try { client.close(1000); } catch {}
     if (spent && bytes) void spent({ bytes, decidedMs });
@@ -80,10 +83,12 @@ export function relay(client: Socket, open: (hello: Hello) => Promise<Opened>, w
   };
   let cancelLongest = wait(LONGEST_STREAM_MS, stopAtLimit);
 
-  let cancelSettle = () => {};
+  let cancelSettle = () => {}, cancelCatchUp = () => {};
   const sendWords = () => { say(words ? { type: "heard", text: words } : { type: "quiet" }); end(); };
-  const settle = () => { cancelSettle(); cancelSettle = wait(WORDS_SETTLED_MS, sendWords); };
+  const settle = () => { cancelSettle(); cancelSettle = wait(!words && catchingUp ? CATCH_UP_MS : WORDS_SETTLED_MS, sendWords); };
   const finishTurn = () => {
+    cancelLongest();
+    cancelFinish();
     for (let ms = 0; ms < FINISH_SILENCE_MS && !over; ms += FRAME_MS) pass(new ArrayBuffer((STREAM_RATE * 2 * FRAME_MS) / 1000));
     if (!over) settle();
   };
@@ -120,6 +125,7 @@ export function relay(client: Socket, open: (hello: Hello) => Promise<Opened>, w
         upstream.addEventListener("message", (e) => heardFromModel(e.data));
         upstream.addEventListener("close", () => { if (!over) { say({ type: "lost" }); end(); } });
         upstream.addEventListener("error", () => { if (!over) { say({ type: "lost" }); end(); } });
+        cancelCatchUp = wait(CATCH_UP_MS, () => { catchingUp = false; });
         held.splice(0).forEach(pass);
         if (finishing) finishTurn();
       },

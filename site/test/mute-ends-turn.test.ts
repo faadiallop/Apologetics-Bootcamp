@@ -16,13 +16,15 @@ class FakeSocket {
   static OPEN = 1;
   static CLOSED = 3;
   static made: FakeSocket[] = [];
+  static reachable = true;
   readyState = FakeSocket.CONNECTING;
   binaryType = "";
   sent: unknown[] = [];
   onopen: (() => void) | null = null;
   onmessage: ((e: { data: string }) => void) | null = null;
   onclose: (() => void) | null = null;
-  constructor() { FakeSocket.made.push(this); setTimeout(() => { this.readyState = FakeSocket.OPEN; this.onopen?.(); }, 0); }
+  constructor() { FakeSocket.made.push(this); if (FakeSocket.reachable) setTimeout(() => this.open(), 0); }
+  open() { this.readyState = FakeSocket.OPEN; this.onopen?.(); }
   send(data: unknown) { this.sent.push(data); }
   close() { this.readyState = FakeSocket.CLOSED; }
   says(message: object) { this.onmessage?.({ data: JSON.stringify(message) }); }
@@ -32,10 +34,11 @@ class FakeSocket {
 let page: OpenedPage;
 let voice: Utterance[] = [];
 let cut = 0;
+let minuteOfQuiet: (() => void) | null = null;
 let capture: { port: { onmessage?: (e: { data: { pcm: ArrayBuffer; loud: number } }) => void } } | null = null;
 let ears: Ears | null = null, inSpeech = false;
 let heardPieces: { text: string; complete: boolean }[] = [];
-afterEach(() => page?.close());
+afterEach(() => { FakeSocket.reachable = true; return page?.close(); });
 
 const MEMBER_SPEAKS = "Here's Ahmed. <member>Peace be with you, friend.</member>";
 
@@ -54,7 +57,13 @@ async function converse(kind: "training" | "practice", hearing: "flux" | "whispe
   );
   const w = page.window as unknown as Record<string, any>;
   const wait = w.setTimeout.bind(w);
-  w.setTimeout = (then: () => void, ms = 0, ...rest: unknown[]) => wait(then, ms / FASTER, ...rest);
+  const clear = w.clearTimeout.bind(w);
+  const MINUTE = -1;
+  w.setTimeout = (then: () => void, ms = 0, ...rest: unknown[]) => {
+    if (ms === 60_000) { minuteOfQuiet = then; return MINUTE; }
+    return wait(then, ms / FASTER, ...rest);
+  };
+  w.clearTimeout = (id: unknown) => { if (id === MINUTE) minuteOfQuiet = null; else clear(id); };
   w.WebSocket = FakeSocket;
   w.AudioContext = class {
     audioWorklet = { addModule: async () => {} };
@@ -241,6 +250,35 @@ describe("while his words are being sent (streamed hearing)", () => {
     await until("the turn is sent", () => turns().length > 1);
     await page.settle();
     expect(turns().slice(1)).toEqual(["Time out."]);
+  });
+
+  it("End sends nothing", async () => {
+    await sending();
+    const listening = socket();
+    page.click("#end");
+    listening.says({ type: "heard", text: "How do you know?" });
+    await page.settle();
+    expect(turns()).toHaveLength(1);
+  });
+
+  it("the minute of quiet that turns the microphone off does not drop them", async () => {
+    await hisTurn("training");
+    expect(minuteOfQuiet).not.toBeNull();
+    sound(VOICE);
+    mute();
+    minuteOfQuiet?.();
+    await page.settle();
+    expect(state()).toBe("sending");
+  });
+
+  it("on a connection still opening, the finish is kept however much he said", async () => {
+    FakeSocket.reachable = false;
+    await hisTurn("training");
+    for (let i = 0; i < 200; i++) sound(VOICE);
+    mute();
+    await new Promise((r) => setTimeout(r, 100));
+    socket().open();
+    expect(socket().kinds().at(-1)).toBe("finish");
   });
 
   it("with no answer from the hearing, he is asked to say it again rather than left waiting", async () => {

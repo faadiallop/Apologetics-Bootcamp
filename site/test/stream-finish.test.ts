@@ -86,6 +86,7 @@ describe("the page says he has finished", () => {
   it("says so within two seconds when there were no words", async () => {
     const { page, open, pass } = await setUp();
     await open();
+    pass(5000);
     page.fire("message", voiced());
     page.fire("message", finish);
     pass(1999);
@@ -106,5 +107,29 @@ describe("the page says he has finished", () => {
     expect(silenceMs()).toBeGreaterThan(END_OF_TURN_TIMEOUT_MS);
     says("EndOfTurn", "Yes");
     expect(page.json()).toEqual([{ type: "heard", text: "Yes" }]);
+  });
+
+  it("after a slow connection, waits for the model to catch up before it says there were no words", async () => {
+    const { page, open, pass, says } = await setUp();
+    page.fire("message", voiced());
+    page.fire("message", finish);
+    pass(3500);
+    await open();
+    pass(4500);
+    expect(page.closed).toBe(false);
+    says("StartOfTurn", "Yes");
+    pass(2000);
+    expect(page.json()).toEqual([{ type: "speech" }, { type: "heard", text: "Yes" }]);
+  });
+
+  it("just before the longest an answer may take, still passes on what he said", async () => {
+    const { page, open, pass, says } = await setUp();
+    await open();
+    page.fire("message", voiced());
+    says("StartOfTurn", "How do you know?");
+    pass(3 * 60_000 + 29_000);
+    page.fire("message", finish);
+    pass(2000);
+    expect(page.json().at(-1)).toEqual({ type: "heard", text: "How do you know?" });
   });
 });
