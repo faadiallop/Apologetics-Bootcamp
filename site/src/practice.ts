@@ -67,6 +67,14 @@ function memberRows(bank: string): Set<number> {
 /** The numbers of a group's response-bank rows, each a claim with the reply the owner approved. */
 export const bankRows = (group: GroupId): number[] => [...memberRows(GROUPS[group].bank)];
 
+/** Each member row of a group's bank with what the member says there, its first cell: [row, his words]. The ending
+ *  shows the coach the words of the row he named, so that he can see whether they make the claim he quoted (release
+ *  run 51334558064: "Those were angels" was given row 46, on "God is not a man"). */
+export function bankClaims(group: GroupId): [number, string][] {
+  const first = GROUPS[group].bank.split(/^## /m).slice(0, 2).join("## ");
+  return [...first.matchAll(/^\| *(\d+) *\| *(.*?) *\|/gm)].map((m) => [Number(m[1]), m[2]]);
+}
+
 export function topicProblems(topics: Record<string, Topic[]>): string[] {
   const problems: string[] = [];
   for (const [g, list] of Object.entries(topics)) {

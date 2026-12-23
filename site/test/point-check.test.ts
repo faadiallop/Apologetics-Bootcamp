@@ -3,7 +3,7 @@ import type Anthropic from "@anthropic-ai/sdk";
 import { CHECKED, coachRequest, coachWith, makeBridgeModels } from "../src/anthropic";
 import type { CoachResponse } from "../src/anthropic";
 import { ANSWER_SLOT, LINES_SLOT, POINT_CHECK_MODEL, answerCheckRequest, conversationLines, makeAnswerCheck } from "../src/point-check";
-import { bankRows } from "../src/practice";
+import { bankRows, bankClaims } from "../src/practice";
 import { filled, findAnswer } from "../local/point-check.mjs";
 import { oneOf, said as words } from "./wordings";
 
@@ -116,7 +116,9 @@ function scripted(turns: Block[][]) {
 const practiceTools = new Set(coachRequest("islam", "practice").tools.map((t) => t.name));
 const PAUL = "The Injil was corrupted by Paul.";
 const TRY = "Which thing in Paul's message do the Gospels lack?";
-const check = (claim: string, id = "c1", more = {}) => ({ type: "tool_use", id, name: "check_point", input: { claim, row: 69, next_words: "Which Injil do you mean?", answer: ANSWER, try_saying: TRY, ...more } });
+// The coach copies, beside the row, what its member says there, as the site asks.
+const ROW_69 = new Map(bankClaims("islam")).get(69)!;
+const check = (claim: string, id = "c1", more = {}) => ({ type: "tool_use", id, name: "check_point", input: { claim, row: 69, row_says: ROW_69, next_words: "Which Injil do you mean?", answer: ANSWER, try_saying: TRY, ...more } });
 const end = (id = "e1", worked = "Paul's letters came before the Gospels were set down.") => ({ type: "tool_use", id, name: "end_practice", input: {
   reply_to_them: "", worked, next_topic: "paul", next_member: "Academic" } });
 const resultsOf = (messages: Anthropic.MessageParam[]) => JSON.stringify(messages.at(-1));
@@ -235,7 +237,8 @@ describe("the bridge is sent what it needs to judge the ending within its run", 
     expect(sent[0].check).toEqual(answerCheckRequest(ANSWER_SLOT, [LINES_SLOT]));
     expect(sent[0].checked).toEqual(CHECKED);
     expect(sent[0].checkLines).toEqual(conversationLines(history));
-    expect(sent[0].rows).toEqual(bankRows("islam"));
+    expect(sent[0].rows).toEqual(bankClaims("islam"));
+    expect(bankClaims("islam").map(([row]) => row)).toEqual(bankRows("islam"));
     expect(bankRows("islam")).toContain(69);
     expect(sent[1].check).toBeNull();
     expect(sent[1].rows).toEqual([]);

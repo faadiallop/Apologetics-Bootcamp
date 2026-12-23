@@ -83,7 +83,7 @@ describe("the practice hint is one question, and the coaching is one claim whose
   it("hands over one claim of his, from the whole conversation, with the bank's answer, and never says whether they gave it", () => {
     expect(step(7)).toContain("Look back over the whole conversation and choose one claim he made for his side: one he opened with, leaned on or came back to, never one he only mentioned in passing, and one that a row of the response bank answers: a row whose member's words make that same claim.");
     expect(step(7)).toContain("At least two of their lines, time-outs aside, must come after it.");
-    expect(step(7)).toContain("First call `check_point` with that claim, copied word for word from the first of his lines where he made it, at least six words in a row; the number of the bank row that answers it;");
+    expect(step(7)).toContain("First call `check_point` with that claim, copied word for word from the first of his lines where he made it, at least six words in a row; the number of the bank row that answers it, and what its member says there, copied word for word from the row, so that you see the row makes his claim;");
     expect(step(7)).toContain("that row's answer in one or two plain sentences, adding nothing to it");
     expect(step(7)).toContain("Do not say whether they gave the answer: the website looks for it in their lines.");
     for (const gone of ["strongest point", "whether they answered it", "unanswered"]) expect(practiceInstructions).not.toContain(gone);
@@ -97,7 +97,7 @@ describe("the practice hint is one question, and the coaching is one claim whose
   it("asks for the claim's parts with check_point, and no answer or better words with end_practice", () => {
     const tools = coachRequest("islam", "practice").tools;
     const required = (name: string) => (tools.find((t) => t.name === name)!.input_schema as { required: string[] }).required;
-    expect(required("check_point")).toEqual(["claim", "row", "next_words", "answer", "try_saying"]);
+    expect(required("check_point")).toEqual(["claim", "row", "row_says", "next_words", "answer", "try_saying"]);
     expect(required("end_practice")).toEqual(["reply_to_them", "worked", "next_topic", "next_member"]);
   });
 });

@@ -1,3 +1,4 @@
+import { bankClaims } from "../src/practice";
 import { type ChildProcess, spawn } from "node:child_process";
 import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createServer } from "node:net";
@@ -108,13 +109,22 @@ export function useFakeCoach() {
   });
 
 
+  // The stand-in copies, beside each row it names, what that row's member says, as the coach is asked to, unless the
+  // play gives other words.
+  const withRowWords = (plays: Block[][][], group: GroupId) => {
+    const words = new Map(bankClaims(group));
+    return plays.map((run) => run.map((message) => message.map((b) =>
+      "tool" in b && b.tool === "check_point" && b.input && !("row_says" in b.input) && words.has(b.input.row as number)
+        ? { ...b, input: { ...b.input, row_says: words.get(b.input.row as number) } } : b)));
+  };
+
   // Each item of plays is what the stand-in does on one run: its messages, each a list of words and tool calls.
   // check: what the answer check answers. Gives back what the site said, how often it asked the bridge, what each tool
   // answered on the last run, the bridge's record, and each answer check's question.
   async function ending(plays: Block[][][], history: { role: "user" | "assistant"; content: string }[], check = "none", group: GroupId = "islam") {
     writeFileSync(checkAnswer, check);
     writeFileSync(checksAsked, "");
-    writeFileSync(script, JSON.stringify(plays));
+    writeFileSync(script, JSON.stringify(withRowWords(plays, group)));
     writeFileSync(runs, "");
     writeFileSync(counter, "0");
     const asked: string[] = [];
