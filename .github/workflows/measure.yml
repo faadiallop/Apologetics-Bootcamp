@@ -206,7 +206,7 @@ jobs:
           path: runs/
           retention-days: 90
       # By hand, the run ends red when a statement fails or a run did not finish, so green means a clean
-      # measure. From the release (the only caller that passes a ref), the release's gate job decides,
+      # measure. From a caller that passes a ref, that caller decides (the release's gate, coaching-tests.yml's report),
       # since some statement always fails and a red run would hide whether the release went out.
       - name: End red if the measure found failures
         if: hashFiles('results.json') != '' && !inputs.ref

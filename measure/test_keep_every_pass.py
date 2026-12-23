@@ -128,17 +128,17 @@ class TheStepThatChooses(unittest.TestCase):
     """The release's own step, run on a small repo with a stand-in for gh."""
 
     GH = """#!/usr/bin/env python3
-import os, shutil, sys
-if sys.argv[1] == "api":
-    path = sys.argv[-1]
+import os, sys, zipfile
+path = sys.argv[-1]
+if path.endswith("/zip"):
+    stored = path.split("/")[-2]
+    with zipfile.ZipFile(sys.stdout.buffer, "w") as z:
+        z.write(f"{os.environ['STAND_IN']}/{stored}.json", "results.json")
+else:
     what = "artifacts" if "/actions/artifacts?name=measure-results&" in path else "run-" + path.split("/actions/runs/")[1]
     with open(f"{os.environ['STAND_IN']}/asked", "a") as f:
         f.write(what + "\\n")
     print(open(f"{os.environ['STAND_IN']}/{what}.json").read())
-elif sys.argv[1:3] == ["run", "download"]:
-    run, to = sys.argv[3], sys.argv[sys.argv.index("-D") + 1]
-    os.makedirs(to)
-    shutil.copy(os.path.join(os.environ["STAND_IN"], run + ".json"), os.path.join(to, "results.json"))
 """
 
     def setUp(self):
@@ -186,15 +186,16 @@ elif sys.argv[1:3] == ["run", "download"]:
 
     def choose(self, releases, coaches="sonnet", expired=()):
         """(the step's outputs, the tests kept), after runs [(commit, results or None, the run if it is
-        not a release)], oldest first."""
+        not a release)], in the order their results were written. A run's id says nothing of that order."""
         shutil.rmtree(os.path.join(self.repo, "old"), ignore_errors=True)  # each release has a fresh checkout
         artifacts = []
-        for i, (sha, results, *other) in enumerate(releases, 9):  # so that the order of 9 and 10 is by number
-            run = {"id": i, **(other[0] if other else a_run())}
-            with open(os.path.join(self.stand_in, f"run-{i}.json"), "w", encoding="utf-8") as f:
+        for i, (sha, results, *other) in enumerate(releases, 9):
+            run = {"id": 100 - i, **(other[0] if other else a_run())}
+            with open(os.path.join(self.stand_in, f"run-{100 - i}.json"), "w", encoding="utf-8") as f:
                 json.dump(run, f)
             if results is not None:
-                artifacts.append({"expired": i in expired, "workflow_run": {"id": i, "head_branch": run["head_branch"]}})
+                artifacts.append({"id": i, "expired": i in expired, "created_at": f"2026-12-23T{i:02}:00:00Z",
+                                  "workflow_run": {"id": 100 - i, "head_branch": run["head_branch"]}})
                 if i not in expired:
                     with open(os.path.join(self.stand_in, f"{i}.json"), "w", encoding="utf-8") as f:
                         json.dump({"rev": sha, **results}, f)
@@ -296,7 +297,7 @@ elif sys.argv[1:3] == ["run", "download"]:
         every = ran(t=True, u=True, v=True, w=True)
         self.choose([(one, every), (two, every), (three, ran(t=True), AFTER_A_MERGE)])
         with open(os.path.join(self.stand_in, "asked"), encoding="utf-8") as f:
-            self.assertEqual(f.read().split(), ["artifacts", "run-11", "run-10"])
+            self.assertEqual(f.read().split(), ["artifacts", "run-89", "run-90"])
 
     def test_results_that_name_no_commit_on_next_lend_nothing(self):
         self.commit("one")
