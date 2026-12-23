@@ -6,6 +6,7 @@ Run: python3 -m unittest discover -s measure -p 'test_*.py'"""
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -52,19 +53,22 @@ def runs_when(name, cancelled=False, prepare="true", tests="all", **results):
     return eval(e.replace("&&", " and ").replace("||", " or "), {"__builtins__": {}})  # noqa: S307 (our own file)
 
 
+def a_run(path="release.yml", branch="main", event="workflow_dispatch"):
+    return {"path": f".github/workflows/{path}", "head_branch": branch, "event": event}
+
+
+AFTER_A_MERGE = a_run("coaching-tests.yml", "next", "push")
+
+
 class WhichRunsLend(unittest.TestCase):
-    def test_every_finished_release_run_whose_results_are_still_stored_newest_first(self):
+    def test_a_release_and_the_tests_after_a_merge_into_next_lend_and_nothing_else_does(self):
         # Whether each went out or was stopped does not matter: a pass is judged by its files alone.
-        runs = [{"id": 30, "run_number": 3, "status": "completed", "conclusion": "failure", "head_branch": "main"},
-                {"id": 40, "run_number": 4, "status": "completed", "conclusion": "success", "head_branch": "main"},
-                {"id": 50, "run_number": 5, "status": "completed", "conclusion": "failure", "head_branch": "main"},
-                {"id": 60, "run_number": 6, "status": "in_progress", "conclusion": None, "head_branch": "main"},
-                {"id": 70, "run_number": 7, "status": "completed", "conclusion": "success", "head_branch": "claude/x"},
-                {"id": 20, "run_number": 2, "status": "completed", "conclusion": "success", "head_branch": "main"}]
-        # 50 stopped before its measure, 20's results have expired, and 99 is a run of another workflow.
-        stored = [{"expired": run == 20, "workflow_run": {"id": run}} for run in (20, 30, 40, 60, 70, 99)]
-        self.assertEqual(release.reuse_runs(runs, stored), [40, 30])
-        self.assertEqual(release.reuse_runs(runs, []), [])
+        for run in (a_run(), a_run(event="schedule"), AFTER_A_MERGE):
+            self.assertTrue(release.lends(run), run)
+        for run in (a_run(branch="next"), a_run(branch="claude/x"), a_run("measure.yml", "next"), a_run("measure.yml"),
+                    a_run("coaching-tests.yml", "next"), a_run("coaching-tests.yml", "next", "pull_request"),
+                    a_run("coaching-tests.yml", "claude/x", "push"), a_run("coaching-tests.yml", "main", "push")):
+            self.assertFalse(release.lends(run), run)
 
 
 class KeepEveryPass(unittest.TestCase):
@@ -124,14 +128,17 @@ class TheStepThatChooses(unittest.TestCase):
     """The release's own step, run on a small repo with a stand-in for gh."""
 
     GH = """#!/usr/bin/env python3
-import os, shutil, sys
-if sys.argv[1] == "api":
-    what = "artifacts" if "/actions/artifacts?name=measure-results&" in sys.argv[2] else "runs"
+import os, sys, zipfile
+path = sys.argv[-1]
+if path.endswith("/zip"):
+    stored = path.split("/")[-2]
+    with zipfile.ZipFile(sys.stdout.buffer, "w") as z:
+        z.write(f"{os.environ['STAND_IN']}/{stored}.json", "results.json")
+else:
+    what = "artifacts" if "/actions/artifacts?name=measure-results&" in path else "run-" + path.split("/actions/runs/")[1]
+    with open(f"{os.environ['STAND_IN']}/asked", "a") as f:
+        f.write(what + "\\n")
     print(open(f"{os.environ['STAND_IN']}/{what}.json").read())
-elif sys.argv[1:3] == ["run", "download"]:
-    run, to = sys.argv[3], sys.argv[sys.argv.index("-D") + 1]
-    os.makedirs(to)
-    shutil.copy(os.path.join(os.environ["STAND_IN"], run + ".json"), os.path.join(to, "results.json"))
 """
 
     def setUp(self):
@@ -178,18 +185,24 @@ elif sys.argv[1:3] == ["run", "download"]:
         self.git("branch", "-f", "main", "next")
 
     def choose(self, releases, coaches="sonnet", expired=()):
-        """(the step's outputs, the tests kept), after releases [(commit, results or None)], oldest first."""
-        runs, artifacts = [], []
-        for i, (sha, results) in enumerate(releases, 1):
-            runs.insert(0, {"id": i, "run_number": i, "status": "completed", "head_branch": "main"})
+        """(the step's outputs, the tests kept), after runs [(commit, results or None, the run if it is
+        not a release)], in the order their results were written. A run's id says nothing of that order."""
+        shutil.rmtree(os.path.join(self.repo, "old"), ignore_errors=True)  # each release has a fresh checkout
+        artifacts = []
+        for i, (sha, results, *other) in enumerate(releases, 9):
+            run = {"id": 100 - i, **(other[0] if other else a_run())}
+            with open(os.path.join(self.stand_in, f"run-{100 - i}.json"), "w", encoding="utf-8") as f:
+                json.dump(run, f)
             if results is not None:
-                artifacts.append({"expired": i in expired, "workflow_run": {"id": i}})
+                artifacts.append({"id": i, "expired": i in expired, "created_at": f"2026-12-23T{i:02}:00:00Z",
+                                  "workflow_run": {"id": 100 - i, "head_branch": run["head_branch"]}})
                 if i not in expired:
                     with open(os.path.join(self.stand_in, f"{i}.json"), "w", encoding="utf-8") as f:
                         json.dump({"rev": sha, **results}, f)
-        for name, data in (("runs", {"workflow_runs": runs}), ("artifacts", {"artifacts": artifacts})):
-            with open(os.path.join(self.stand_in, f"{name}.json"), "w", encoding="utf-8") as f:
-                json.dump(data, f)
+        # As gh gives more than one page: one JSON object after another.
+        with open(os.path.join(self.stand_in, "artifacts.json"), "w", encoding="utf-8") as f:
+            for page in (artifacts[:1], artifacts[1:]):
+                f.write(json.dumps({"artifacts": page}) + "\n")
         lines = job("prior").split("        run: |\n", 1)[1].splitlines()
         body = []
         for line in lines:
@@ -257,10 +270,34 @@ elif sys.argv[1:3] == ["run", "download"]:
         two = self.commit("two")
         self.go_out()
         self.commit("three")
-        out, kept = self.choose([(one, ran(t=True, u=True)), (two, ran(v=True, w=True))], expired=(1,))
+        out, kept = self.choose([(one, ran(t=True, u=True)), (two, ran(v=True, w=True))], expired=(9,))
         self.assertEqual((out["tests"], kept), ("t,u", ["v", "w"]))
-        out, kept = self.choose([(one, ran(t=True, u=True, v=True, w=True))], expired=(1,))
+        out, kept = self.choose([(one, ran(t=True, u=True, v=True, w=True))], expired=(9,))
         self.assertEqual((out["tests"], kept), ("all", []))
+
+    def test_a_pass_from_the_tests_after_a_merge_is_kept_and_a_failure_there_runs_again(self):
+        one = self.commit("one")
+        two = self.commit("two")
+        self.commit("three")
+        out, kept = self.choose([(one, ran(t=True, u=True, v=True, w=False)), (two, ran(u=False, w=True), AFTER_A_MERGE)])
+        self.assertEqual((out["tests"], kept, out["from"]), ("u", ["t", "v", "w"], f"{two},{one}"))
+        # A test that has changed since its pass runs again, whichever run the pass is from.
+        self.write(f"{coverage.EVALS}/w/prompt.md", "harder")
+        self.commit("four")
+        out, kept = self.choose([(one, ran(t=True, u=True, v=True)), (two, ran(w=True), AFTER_A_MERGE)])
+        self.assertEqual((out["tests"], kept), ("w", ["t", "u", "v"]))
+
+    def test_a_run_by_hand_or_of_a_pull_request_lends_nothing(self):
+        one = self.commit("one")
+        for run in (a_run("measure.yml", "next"), a_run("coaching-tests.yml", "next", "pull_request")):
+            self.assertEqual(self.choose([(one, ran(t=True, u=True, v=True, w=True), run)])[0]["tests"], "all")
+
+    def test_no_run_older_than_every_tests_newest_result_is_read(self):
+        one, two, three = self.commit("one"), self.commit("two"), self.commit("three")
+        every = ran(t=True, u=True, v=True, w=True)
+        self.choose([(one, every), (two, every), (three, ran(t=True), AFTER_A_MERGE)])
+        with open(os.path.join(self.stand_in, "asked"), encoding="utf-8") as f:
+            self.assertEqual(f.read().split(), ["artifacts", "run-89", "run-90"])
 
     def test_results_that_name_no_commit_on_next_lend_nothing(self):
         self.commit("one")

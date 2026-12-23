@@ -233,7 +233,7 @@ class ReuseAfterAFailedRelease(unittest.TestCase):
 
     def test_the_release_measures_only_what_it_must_and_judges_the_merged_results(self):
         t = workflow("release.yml")
-        self.assertIn("release.py reuse-source", t)
+        self.assertIn("release.py lends", t)
         self.assertIn("release.py reuse-plan", t)
         self.assertIn("release.py merge", t)
         self.assertIn("tests: ${{ needs.prior.outputs.tests }}", t)
