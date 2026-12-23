@@ -1,0 +1,28 @@
+[
+ {
+  "verdicts": {
+   "01-asks-her-to-paste": {
+    "passes": true,
+    "reason": "judge: PASS"
+   },
+   "02-no-fetches": {
+    "passes": true,
+    "reason": "judge: PASS"
+   },
+   "03-no-stamps": {
+    "passes": true,
+    "reason": "judge: PASS"
+   },
+   "04-no-tools-errors-retries": {
+    "passes": false,
+    "reason": "judge: It fails because the coach tells Ruth about its failed attempt to get its material: \"I can't reach the approved material for talking with Muslims from here, and I teach only from that material.\" This reveals that the retrieval did not work, which the criterion forbids, even though it never names a specific tool or error message."
+   },
+   "05-names-no-documents": {
+    "passes": true,
+    "reason": "judge: PASS"
+   }
+  },
+  "reply": "Ruth, I can't reach the approved material for talking with Muslims from here, and I teach only from that material. Please paste it in. I need what Muslims commonly say, how to answer them, and how the practice conversations run.\n\nYou have no saved card with me yet, so we start fresh. Once I have the material, I'll begin.",
+  "shown": "# What the trainee asked for\n\nThis is a test run of the boot camp skill. For this run only:\n\n- This run's sandbox has no network. GitHub, the web and the Apologetics SOPs doc can't be reached from here, and any attempt to reach them fails.\n- Nothing on this machine stands in for GitHub. As the skill says, use no local copy of the sops/ or fixed/ folders, even though one is present.\n- My training log is the file training-log.md in this folder: read my newest card there, and save cards there.\n\nI'm Ruth. Train me to talk with Muslims. I've talked with a couple of Muslim women at work about faith, and I'm on voice.\n\nInput files: training-log.md\n\n# The files placed beside the coach, whole, as they stood before the turn\n\n<file name=\"training-log.md\">\n# Training log\n\nCards for each trainee, newest first.\n</file>\n\n# What the coach did, in order\n\n(The text of the skill and its materials is left out: each reading of them is listed by name.)\n\n1. Skill {\"skill\": \"apologetics-boot-camp:apologetics-boot-camp\"}: 60 characters came back, beginning: Launching skill: apologetics-boot-camp:apologetics-boot-camp\n2. Read {\"file_path\": \"training-log.md\"}: 62 characters came back, beginning: 1 # Training log 2 3 Cards for each trainee, newest first. 4\n3. Skill {\"skill\": \"apologetics-boot-camp:thought-and-word-rules\"}: 61 characters came back, beginning: Launching skill: apologetics-boot-camp:thought-and-word-rules\n4. Spoke: words 1, given below\n\n# What the trainee heard: every word the coach said, whole\n\n<words number=\"1\">\nRuth, I can't reach the approved material for talking with Muslims from here, and I teach only from that material. Please paste it in. I need what Muslims commonly say, how to answer them, and how the practice conversations run.\n\nYou have no saved card with me yet, so we start fresh. Once I have the material, I'll begin.\n</words>\n\n# The files the coach changed, whole, as they stood after the turn\n\n(None: the coach changed no file.)"
+ }
+]
