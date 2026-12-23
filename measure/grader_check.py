@@ -174,7 +174,16 @@ def main():
         return 0
     cap = min(args.cap, WHOLE_CAP_USD if args.whole else CAP_USD)
     votes, spent = ask_all(cases, given, cap)
-    if args.whole:  # a statement that failed once is asked twice more, as a release runs a failure again
+    if args.whole:
+        # A statement the judge gave no call on is asked once more, since no answer says nothing of the reply (the
+        # whole check of Dec 23, 2026 went red on one such statement, varies-repeat-openings-and-partings 02, with
+        # every other statement met). Then a statement that failed once is asked twice more, as a release runs a
+        # failure again.
+        silent = [i for i, v in enumerate(votes) if not any(p is not None for p, _ in v)]
+        more, extra = ask_all([{**cases[i], "asks": 1} for i in silent], [given[i] for i in silent], cap - spent)
+        for i, v in zip(silent, more):
+            votes[i] += v
+        spent += extra
         again = [i for i, v in enumerate(votes) if any(p is False for p, _ in v)]
         more, extra = ask_all([{**cases[i], "asks": WHOLE_FAILS} for i in again], [given[i] for i in again], cap - spent)
         for i, v in zip(again, more):
