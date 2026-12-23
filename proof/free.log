@@ -1,17 +1,2 @@
-Traceback (most recent call last):
-  File "C:\Users\USER\proof-four-tests\measure\grader_check.py", line 142, in <module>
-    sys.exit(main())
-             ^^^^^^
-  File "C:\Users\USER\proof-four-tests\measure\grader_check.py", line 130, in main
-    given = [shown(case, dest) for case in cases]
-            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "C:\Users\USER\proof-four-tests\measure\grader_check.py", line 130, in <listcomp>
-    given = [shown(case, dest) for case in cases]
-             ^^^^^^^^^^^^^^^^^
-  File "C:\Users\USER\proof-four-tests\measure\grader_check.py", line 69, in shown
-    root = test_at(case["commit"], case["test"], dest)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "C:\Users\USER\proof-four-tests\measure\grader_check.py", line 44, in test_at
-    tar.extractall(root, filter="data")
-TypeError: TarFile.extractall() got an unexpected keyword argument 'filter'
+27 votes on 9 replies, and a reason for each fail; the records run to 9847 characters at most
 1

@@ -1,0 +1,15 @@
+Traceback (most recent call last):
+  File "C:\Users\USER\proof-four-tests\measure\run_tests.py", line 923, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "C:\Users\USER\proof-four-tests\measure\run_tests.py", line 898, in main
+    results = go(plan, args.cap, args.dry_run, "full run")
+  File "C:\Users\USER\proof-four-tests\measure\run_tests.py", line 891, in go
+    return run_claude_code(args.root, plan, cap, label)
+  File "C:\Users\USER\proof-four-tests\measure\run_tests.py", line 691, in run_claude_code
+    leave_the_runner_free_checks(plugin)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^
+  File "C:\Users\USER\proof-four-tests\measure\run_tests.py", line 596, in leave_the_runner_free_checks
+    os.remove(path)
+    ~~~~~~~~~^^^^^^
+PermissionError: [WinError 32] The process cannot access the file because it is being used by another process: 'C:\\Users\\USER\\AppData\\Local\\Temp\\under-test-bflvk2qs\\measure/evals\\answers-his-time-out-briefly\\graders\\01-keeps-it-short.md'
