@@ -75,6 +75,21 @@ def changed(base, head):
     return [p for p in git("diff", "--name-only", base, head).splitlines() if p]
 
 
+# What the judge reads besides a test's own folder: its words and record (run_tests.py) and its model and
+# Claude Code's version (the pins). A change to either asks the judge again about every test.
+READ_BY_THE_JUDGE = ("measure/run_tests.py", PINS)
+
+
+def whole(base, head):
+    """The tests whose statements the release asks one kept reply to meet together before the measure is
+    paid for (grader_check.py --whole): each whose folder changed, or every test when the judge changed."""
+    files = changed(base, head)
+    if any(f.startswith(READ_BY_THE_JUDGE) for f in files):
+        return "all"
+    tests = sorted({f.split("/")[2] for f in files if f.startswith(EVALS + "/") and f.count("/") >= 3})
+    return ",".join(tests) or "none"
+
+
 def site(base, head):
     files = changed(base, head)
     if SCHEMA in files:
@@ -492,6 +507,9 @@ def main():
     w = sub.add_parser("site")
     w.add_argument("base")
     w.add_argument("head")
+    wh = sub.add_parser("whole")
+    wh.add_argument("base")
+    wh.add_argument("head")
     la = sub.add_parser("last")
     la.add_argument("issues")
     la.add_argument("main")
@@ -542,6 +560,8 @@ def main():
         print(summary(git("rev-parse", a.base).strip(), git("rev-parse", a.head).strip(), a.measure))
     elif a.cmd == "site":
         print(site(a.base, a.head))
+    elif a.cmd == "whole":
+        print(whole(a.base, a.head))
     elif a.cmd == "last":
         found = released(load_json(a.issues) or [], a.main)
         if not found:

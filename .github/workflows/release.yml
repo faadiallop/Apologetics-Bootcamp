@@ -131,6 +131,7 @@ jobs:
     outputs:
       tests: ${{ steps.plan.outputs.tests }}
       from: ${{ steps.plan.outputs.from }}
+      whole: ${{ steps.plan.outputs.whole }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -165,18 +166,53 @@ jobs:
           if [ "${#sources[@]}" -gt 0 ]; then
             tests="$(python3 measure/release.py reuse-plan "$SHA" "${sources[@]}" --kept-out kept.json --from-out from.txt)"
           fi
-          { echo "tests=${tests:-none}"; echo "from=$(cat from.txt)"; } >> "$GITHUB_OUTPUT"
+          # The tests whose statements one kept reply must meet together before the measure is paid for.
+          whole="$(python3 measure/release.py whole origin/main "$SHA")"
+          { echo "tests=${tests:-none}"; echo "from=$(cat from.txt)"; echo "whole=$whole"; } >> "$GITHUB_OUTPUT"
           echo "The measure runs: ${tests:-none, since every result is reused}." | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         with:
           name: measure-kept
           path: kept.json
 
+  # Before any coach runs: whether one kept reply meets every statement of each test whose folder changed,
+  # or of every test when the judge changed (release.py whole; grader_check.py --whole). Two statements of one
+  # test that ask for opposite things stop the release here, for cents, before the measure is paid for
+  # (Dec 23, 2026: three such tests were each found by a paid run).
+  whole:
+    name: One reply meets every statement
+    needs: [look, checks, prior]
+    if: ${{ needs.look.outputs.prepare == 'true' && needs.prior.outputs.whole != 'none' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: measure
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.look.outputs.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Ask the judge
+        shell: bash  # with pipefail, so a statement no reply can meet ends the job red
+        env:
+          WHOLE: ${{ needs.prior.outputs.whole }}
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+        run: |
+          npm install -g -s "@anthropic-ai/claude-code@$(jq -r .claude_code measure/pins.json)"
+          tests="$WHOLE"; [ "$tests" = "all" ] && tests=""
+          python3 measure/grader_check.py --whole --cap 6 --tests "$tests" | tee -a "$GITHUB_STEP_SUMMARY"
+
   # Only once the site and practice rounds have passed, or were not needed (site-round.yml then ends well
   # without running any): a round that fails stops the release, so the measure would be paid for in vain.
+  # So does a test whose statements one reply can't meet together (the job whole, above).
   measure:
-    needs: [look, checks, prior, site-round]
-    if: ${{ !cancelled() && needs.look.outputs.prepare == 'true' && needs.checks.result == 'success' && needs.prior.result == 'success' && needs.site-round.result == 'success' && needs.prior.outputs.tests != 'none' }}
+    needs: [look, checks, prior, whole, site-round]
+    if: ${{ !cancelled() && needs.look.outputs.prepare == 'true' && needs.checks.result == 'success' && needs.prior.result == 'success' && (needs.whole.result == 'success' || needs.whole.result == 'skipped') && needs.site-round.result == 'success' && needs.prior.outputs.tests != 'none' }}
     # A called workflow gets no more than this: the measure's share job pushes its kept runs to the
     # branch measure-runs, and its jobs that run the coach keep a read-only token (measure.yml).
     permissions:

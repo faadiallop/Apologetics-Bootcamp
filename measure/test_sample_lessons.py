@@ -1,5 +1,5 @@
-"""The skill's sample lessons keep its own rule (Dec 23, 2026): "cautions, the usual miss and further support
-wait for the coaching after a round." The sample for asking for his reasons said "so you don't argue back",
+"""The skill's sample lessons keep its own rule (Dec 23, 2026): the lesson is four things, and only those, and his
+misses are named in the coaching after a round. The sample for asking for his reasons said "so you don't argue back",
 the usual miss the skill's table names for that tactic, and in three runs of three the coach copied it and
 failed teaches-a-new-tactic-first/07.
 

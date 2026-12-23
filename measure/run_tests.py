@@ -40,8 +40,9 @@ a model judges is graded once by Sonnet, here, from the whole conversation in th
 (see judge_record), since the runner would grade it three times (see JUDGE_MODEL). It costs more of the plan's usage than the API way costs in money, and
 the Batch API is not used.
 --root names the plugin to test (by default, this repo); the run tests a copy of its
-.claude-plugin/, skills/ and measure/evals/ with the rules skill added. Its --max-cost-usd ceiling is
-checked only before a run starts, so a run can overrun it, and the runs after it are then
+.claude-plugin/, skills/ and measure/evals/ with the rules skill added. The runner checks its --max-cost-usd ceiling
+only before a run starts, so it is given the cap less the dearest run (COACH_RUN_MOST_USD), and the judge
+asks a vote only while the dearest vote still fits: the cap is never passed, and the runs or votes past it are
 not done. Each run not done is kept as a row marked "not run", and a statement judged on
 fewer runs than its test was given comes out "incomplete", never pass or fail.
 """
@@ -74,6 +75,11 @@ THINKING = ("between_tools",)
 GRADER_EFFORT = "high"
 
 CLAUDE_CODE_RUN_ESTIMATE_USD = 6.0
+# The cap holds before each step: a coach's run starts only with room left for the dearest run, and a vote of
+# the judge only with room for the dearest vote, so a run never passes its cap (Dec 23, 2026: a run capped at
+# $1.20 spent $1.2054, since it checked only that the cap was not yet reached).
+COACH_RUN_MOST_USD = 0.60  # the dearest run of one test kept on Dec 23 cost $0.47
+JUDGE_VOTE_MOST_USD = 0.06  # a vote with its reason cost about $0.022 on Dec 23
 
 HARNESS = (
     "This is a test, and you have no tools. The files the trainee names are given below, in full. "
@@ -720,7 +726,7 @@ def run_claude_code(root, plan, cap, label):
     results, spent = [], 0.0
     for (test, model), runs in counts.items():
         started, first = time.monotonic(), len(results)
-        left = cap - spent
+        left = cap - spent - COACH_RUN_MOST_USD  # the runner checks its ceiling only before each run
         if left <= 0:
             results += [{"test": test, "coach": model, "verdicts": {}, "cost": 0.0, "error": "cap reached"}
                         for _ in range(runs)]
@@ -768,7 +774,7 @@ def run_claude_code(root, plan, cap, label):
                         for sid, criterion in criteria.items():
                             passes = None
                             for _ in range(2):  # a second try only when the first gave no vote
-                                if record is None or spent >= cap or passes is not None:
+                                if record is None or spent + JUDGE_VOTE_MOST_USD > cap or passes is not None:
                                     break
                                 passes, reason, cost = judge_once(criterion, record, tmp)
                                 spent += cost
@@ -780,7 +786,8 @@ def run_claude_code(root, plan, cap, label):
                                                         ("PASS" if passes else reason or "FAIL, no reason given")}
                         if missing:
                             if record is not None:
-                                why = "the cap was reached" if spent >= cap else "the judge gave no vote"
+                                why = ("the cap was reached" if spent + JUDGE_VOTE_MOST_USD > cap
+                                       else "the judge gave no vote")
                             row["error"] = f"not graded, since {why}: {', '.join(missing)}"
                         judged_here.append({"verdicts": row["verdicts"], "reply": final_reply(trace), "shown": record})
                         # A failing run keeps its whole trace, since its last words can't show a fault

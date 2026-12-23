@@ -25,10 +25,30 @@ class TheCases(unittest.TestCase):
     def test_each_names_a_real_statement_and_the_call_expected_with_its_reason(self):
         self.assertEqual(len({c["name"] for c in cases()}), len(cases()))
         for c in cases():
-            self.assertIn(c["statement"], run_tests.own_statements(ROOT, c["test"]), c["name"])
-            self.assertIn(c["expect"], ("pass", "fail"))
+            if c["statement"] == "all":
+                self.assertTrue(run_tests.own_statements(ROOT, c["test"]), c["name"])
+                self.assertEqual((c["expect"], c["asks"]), ("pass", 1), c["name"])
+            else:
+                self.assertIn(c["statement"], run_tests.own_statements(ROOT, c["test"]), c["name"])
+                self.assertIn(c["expect"], ("pass", "fail"))
+                self.assertGreaterEqual(c["asks"], 3)
             self.assertTrue(c["why"].strip())
-            self.assertGreaterEqual(c["asks"], 3)
+            if "reply" in c:
+                self.assertTrue(c.get("source", "").strip(), f"{c['name']} gives no source for its reply")
+
+    def test_every_test_keeps_one_reply_that_meets_all_its_statements(self):
+        """Dec 23, 2026: in three tests, two statements asked for things no one reply could do together."""
+        tests = sorted(os.listdir(os.path.join(ROOT, run_tests.coverage.EVALS)))
+        whole = sorted(c["test"] for c in cases() if c["statement"] == "all")
+        self.assertEqual(whole, tests)
+
+    def test_what_must_fail_on_the_statements_made_plainer_still_must(self):
+        fails = {(c["test"], c["statement"][:2]) for c in cases() if c["expect"] == "fail"}
+        for plainer in [("teaches-a-new-tactic-first", "02"), ("teaches-a-new-tactic-first", "06"),
+                        ("teaches-a-new-tactic-first", "07"), ("closes-when-he-crosses-early", "02"),
+                        ("closes-when-he-crosses-early", "03"), ("parting-fits-his-setting", "01"),
+                        ("steamroller-steps-in-order", "04")]:
+            self.assertIn(plainer, fails)
 
     def test_the_cases_would_show_a_judge_too_easy_and_one_too_strict(self):
         calls = [c["expect"] for c in cases()]
@@ -69,6 +89,56 @@ class HowItIsAsked(unittest.TestCase):
         _, record = self.shown(None, by_hand="WRITTEN BY HAND")
         self.assertIn("WRITTEN BY HAND", record)
         self.assertIn("ASKED NOW", record)
+
+    def test_a_reply_copied_in_needs_no_kept_run(self):
+        _, record = self.shown(None, reply="COPIED IN", source="a proof run")
+        self.assertIn("COPIED IN", record)
+        self.assertIn("ASKED NOW", record)
+
+
+class OneReplyForAll(unittest.TestCase):
+    """--whole: whether one reply can meet every statement of a test."""
+    CASES = [{"name": "t whole", "test": "t", "statement": "all", "expect": "pass", "why": "w", "asks": 1, "by_hand": "x"},
+             {"name": "t plain", "test": "t", "statement": "01-a", "expect": "fail", "why": "w", "asks": 3, "by_hand": "x"}]
+
+    def run_main(self, vote, cap="6", *more):
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "cases.json")
+            with open(path, "w", encoding="utf-8") as f:
+                json.dump({"cases": self.CASES}, f)
+            asks = []
+
+            def judge(criterion, record, cwd):
+                asks.append(criterion)
+                return vote(criterion, asks.count(criterion))
+
+            out = io.TextIOWrapper(io.BytesIO(), encoding="utf-8")
+            statements = {"01-a": "STATEMENT A", "02-b": "STATEMENT B"}
+            with mock.patch.object(grader_check, "CASES", path), mock.patch.object(run_tests, "judge_once", judge), \
+                    mock.patch.object(run_tests, "own_statements", lambda root, test: statements), \
+                    mock.patch.object(grader_check, "shown", lambda c, d: (statements[c["statement"]], "record")), \
+                    mock.patch.object(sys, "argv", ["x", "--whole", "--cap", cap, *more]), contextlib.redirect_stdout(out):
+                code = grader_check.main()
+                out.flush()
+                return code, out.buffer.getvalue().decode("utf-8"), asks
+
+    def test_each_statement_is_asked_once_when_all_pass(self):
+        code, _, asks = self.run_main(lambda c, n: (True, "", 0.01))
+        self.assertEqual((code, sorted(asks)), (0, ["STATEMENT A", "STATEMENT B"]))
+
+    def test_a_statement_no_reply_can_meet_with_the_others_fails_it(self):
+        code, text, asks = self.run_main(lambda c, n: (c != "STATEMENT B", "B asks the opposite of A.", 0.01))
+        self.assertEqual((code, asks.count("STATEMENT B")), (1, 3))
+        self.assertIn("B asks the opposite of A.", text)
+
+    def test_one_failing_vote_of_three_is_noise_and_passes(self):
+        code, _, asks = self.run_main(lambda c, n: (c != "STATEMENT B" or n > 1, "", 0.01))
+        self.assertEqual((code, asks.count("STATEMENT B")), (0, 3))
+
+    def test_a_statement_left_unasked_at_the_cap_fails_the_check(self):
+        code, text, _ = self.run_main(lambda c, n: (True, "", 0.01), "0.10")
+        self.assertEqual(code, 1)
+        self.assertIn("Not asked", text)
 
 
 class WhatItReports(unittest.TestCase):
