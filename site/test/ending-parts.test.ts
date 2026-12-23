@@ -46,26 +46,27 @@ describe("check_point", () => {
   it("takes his words from one line, a row of the bank, and her next words as she said them, each in whole sentences", () => {
     const state = begin();
     expect(judgeClaim(state, jonah, KARIM)).toBe("taken");
-    expect(state.claim).toEqual({ at: 0, quote: `Think of the sign of Jonah: ${JONAH}`, row: 36, next: "The soldier pierced Jesus' side and John says blood and water came out, which tells me he was already dead.", answer: jonah.answer, trySaying: jonah.try_saying });
+    expect(state.claim).toEqual({ at: 0, turnsAfter: 14, moved: "", movedThen: "", quote: `Think of the sign of Jonah: ${JONAH}`, row: 36, next: "The soldier pierced Jesus' side and John says blood and water came out, which tells me he was already dead.", answer: jonah.answer, trySaying: jonah.try_saying });
   });
 
-  it("puts her own sentence in place of next words she did not say, or said elsewhere", () => {
-    for (const next_words of ["The soldier stabbed him in his side, says John", "which Gospel actually says Jesus survived the cross"]) {
-      const state = begin();
-      expect(judgeClaim(state, { ...jonah, next_words }, KARIM)).toBe("taken");
-      expect(isHers((state.claim as { next: string }).next, [KARIM[1]]), next_words).toBe(true);
-    }
+  it("sends back, once, words in no one line of his, and then goes on with no claim", () => {
+    const state = begin();
+    expect(judgeClaim(state, { ...jonah, claim: JOINED }, KARIM)).toBe("not his");
+    expect(state.claim).toBeNull();
+    expect(judgeClaim(state, { ...jonah, claim: JOINED }, KARIM)).toBe("none");
+    expect(state.claim).toBe(false);
+    state.answer = { reply: "" };
+    expect(judgeEnd(state, { worked: "What makes you think he was only wounded and recovered" }, KARIM)).toBe("taken");
   });
 
-  it("sends back, once, words in no one line of his and a row the bank does not hold, and then goes on with no claim", () => {
-    for (const [input, why] of [[{ ...jonah, claim: JOINED }, "not his"], [{ ...jonah, row: 400 }, "no row"], [{ ...jonah, row: "36" }, "no row"], [{ ...jonah, answer: " " }, "no row"]] as const) {
+  // Blueprint #511, C16: a row that is not there leaves the answer out the second time; the claim stays.
+  it("sends back, once, a row the bank does not hold, and then leaves the answer out and keeps the claim", () => {
+    for (const input of [{ ...jonah, row: 400 }, { ...jonah, row: "36" }, { ...jonah, answer: " " }]) {
       const state = begin();
-      expect(judgeClaim(state, input, KARIM)).toBe(why);
+      expect(judgeClaim(state, input, KARIM)).toBe("no row");
       expect(state.claim).toBeNull();
-      expect(judgeClaim(state, input, KARIM)).toBe("none");
-      expect(state.claim).toBe(false);
-      state.answer = { reply: "" };
-      expect(judgeEnd(state, { worked: "What makes you think he was only wounded and recovered" }, KARIM)).toBe("taken");
+      expect(judgeClaim(state, input, KARIM)).toBe("taken");
+      expect(state.claim).toMatchObject({ answer: "", trySaying: "", quote: `Think of the sign of Jonah: ${JONAH}` });
     }
     const mended = begin();
     judgeClaim(mended, { ...jonah, row: 400 }, KARIM);
@@ -74,13 +75,22 @@ describe("check_point", () => {
 
   // Release run 51090601260, Jewish people: the coaching faulted her over a claim in his parting line. Run 50868082587,
   // Witnesses: "I could be disfellowshipped if I did" was said as he left, and all she could do was say goodbye.
-  it("sends back a claim that fewer than two of her turns follow, time-outs aside", () => {
+  // Blueprint #511, C17: such a claim is taken now, and she is told nothing of leaving it out (outcomeOf).
+  it("takes a claim that fewer than two of her turns follow, and counts her turns after it, time-outs aside", () => {
     const fear = { ...jonah, claim: "I've been taught my whole life that's not for me, and I could be disfellowshipped if I did.", row: 48 };
-    expect(judgeClaim(newEnding("Daniel", "", [48]), fear, DANIEL)).toBe("too late");
+    const state = newEnding("Daniel", "", [48]);
+    expect(judgeClaim(state, { ...fear, next_words: "" }, DANIEL)).toBe("taken");
+    expect(state.claim).toMatchObject({ turnsAfter: 1 });
     const lines = ["Member: The dead know nothing at all, it says.", "Trainee: Time out.", "Trainee: Which verse is that?", "Member: Ecclesiastes nine.", "Trainee: Goodbye."];
-    const claim = { ...jonah, claim: "The dead know nothing at all, it says." };
-    expect(judgeClaim(newEnding("", "", [36]), claim, lines)).toBe("taken");
-    expect(judgeClaim(newEnding("", "", [36]), claim, lines.slice(0, 4))).toBe("too late");
+    const claim = { ...jonah, claim: "The dead know nothing at all, it says.", next_words: "Which verse is that?" };
+    const two = newEnding("", "", [36]);
+    expect(judgeClaim(two, claim, lines)).toBe("taken");
+    expect(two.claim).toMatchObject({ turnsAfter: 2 });
+    const one = newEnding("", "", [36]);
+    expect(judgeClaim(one, claim, lines.slice(0, 4))).toBe("taken");
+    expect(one.claim).toMatchObject({ turnsAfter: 1 });
+    expect(outcomeOf([[], []], 1)).toBe("unsure");
+    expect(outcomeOf([[], []], 2)).toBe("left");
   });
 });
 
@@ -305,7 +315,7 @@ describe("C1: words the member did not say", () => {
     "Trainee: How can you know that you are forgiven?",
   ];
   const claim = "Everyone answers for their own deeds";
-  const input = (extra: Record<string, string>) => ({ claim, row: 58, row_says: cell, next_words: "How can you know that you are forgiven?", answer: "John wrote that you may know that you have eternal life.", try_saying: "Do you know that you will be forgiven?", ...extra });
+  const input = (extra: Record<string, string>) => ({ claim, row: 58, row_says: cell, next_words: "What do you mean by forgiven?", answer: "John wrote that you may know that you have eternal life.", try_saying: "Do you know that you will be forgiven?", ...extra });
   const lines = (said: string) => talk(said).map((l, i) => (i === 0 ? l.replace(/Allah will forgive the wrong we have done/, said) : l));
 
   it("sends back, once, an answer or a line to try that says he said it when he never did, and takes it when he did", () => {

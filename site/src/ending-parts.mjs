@@ -23,6 +23,12 @@
 export const ANSWER_SLOT = "{{the answer to the member's claim}}";
 export const LINES_SLOT = "{{the conversation}}";
 
+/** What a stalled moment is, in the coach's own words (check_point's description, src/anthropic.ts) and given to the
+ *  blind readers who pick theirs (rounds/stalled-readers.mjs; blueprint #511, C14). */
+export const STALLED_MOMENT =
+  "The moment that stalled is one line of his, a claim or a question for his side, after which what they said did not move him: he held his ground, said it again or turned aside. " +
+  "Choose the one where a good answer would most have changed the talk.";
+
 /** The fewest words in a row that place his claim in a line of his; the fewest that place a line of hers. */
 const RUN = 6;
 /** The fewest of her turns after his claim for her to be told of it. */
@@ -142,13 +148,37 @@ export function herSentences(lines, hints = []) {
   return out;
 }
 
-/** Her words that came next after the line at `at`: the whole sentences the coach copied from when they stand in that
- *  turn of hers, else the sentence of that turn nearest to them, so that what is said is always hers. */
-function nextWords(quoted, lines, at) {
+/** Her words that came next after the line at `at` (the claim's), in whole sentences: "" when none were given, null when
+ *  they are not hers word for word in her first turn after it, with none of his lines between. */
+function nextPair(quoted, lines, at) {
+  if (!words(quoted).length) return "";
   const turn = herTurns(lines).find((t) => t.at > at);
-  if (!turn) return "";
-  const own = turn.lines.map((l) => `Trainee: ${l.text}`);
-  return isHers(quoted, own) ? whole(quoted, turn.lines.map((l) => l.text)) : nearestHers(quoted, own) || turn.lines[0].text;
+  const between = (lines ?? []).slice(at + 1, turn?.at).some((l) => /^Member:/.test(l));
+  if (!turn || between || !isHers(quoted, turn.lines.map((l) => `Trainee: ${l.text}`))) return null;
+  return whole(quoted, turn.lines.map((l) => l.text));
+}
+
+/** Whether the quoted words stand, each part between any marks of a cut, in the one text. */
+const standsIn = (quoted, text) => {
+  const parts = String(quoted ?? "").split(/\.\.\.|\u2026/).map((p) => p.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim()).filter(Boolean);
+  const flat = String(text ?? "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+  return parts.length > 0 && parts.every((p) => flat.includes(p));
+};
+
+/** The line of hers that moved him and his words straight after it, { moved, movedThen }, in whole sentences: both
+ *  empty when none was given, null when the line is not one of hers (and not the coach's hint) word for word, or his
+ *  words are not in the first line of his after it. */
+function movedPair(moved, movedThen, lines, hints) {
+  const said = string(moved), then = string(movedThen);
+  if (!said && !then) return { moved: "", movedThen: "" };
+  if (!said || !then) return null;
+  const own = new Map();
+  for (const s of herSentences(lines, hints).filter((x) => !x.hint)) own.set(s.at, [...(own.get(s.at) ?? []), s.text]);
+  const at = [...own].find(([, texts]) => standsIn(said, texts.join(" ")))?.[0];
+  if (at === undefined) return null;
+  const his = linesOf(lines, "Member").find((l) => l.at > at);
+  if (!his || !standsIn(then, his.text)) return null;
+  return { moved: whole(said, own.get(at)), movedThen: whole(then, [his.text]) };
 }
 
 /** What the check found: her lines that give the answer, as it copied them; [] when it said there is none; null when
@@ -164,13 +194,14 @@ export function readFound(text) {
 
 /** What she is told of his claim, from the check asked twice (asked: what each asking found): "left", that she left the
  *  answer out, only when both askings found no line of hers that gives it; else "unsure", when nothing is said of her
- *  and she hears the answer to have ready.
+ *  and she hears the answer to have ready. She is told it only when at least two of her turns came after his moment
+ *  (turnsAfter, time-outs aside): with fewer, she had no time to give it (blueprint #511, C17).
  *  The check is never used to say that she met his claim. In its two tests (Dec 22, 2026, 40 questions each,
  *  rounds/point-check-cases.json) it never said "none" of an answer she gave (0 of 40 answers, 80 askings), but it
  *  credited her with 4 of the 40 she did not give, even with both askings in agreement: it is told to count a doubt for
  *  her, so its "none" can be trusted and its finds cannot. The owner dropped "you met it" for that (Dec 22, 2026). */
-export function outcomeOf(asked) {
-  const none = Array.isArray(asked) && asked.length >= 2 && asked.every((found) => Array.isArray(found) && !found.length);
+export function outcomeOf(asked, turnsAfter = TURNS_AFTER) {
+  const none = turnsAfter >= TURNS_AFTER && Array.isArray(asked) && asked.length >= 2 && asked.every((found) => Array.isArray(found) && !found.length);
   return none ? "left" : "unsure";
 }
 
@@ -281,20 +312,26 @@ export function notSaid(text, cell, lines) {
 }
 
 /** check_point: "taken", with the claim in state, or why it goes back, with every fault found named together in
- *  state.faults and the first returned: "not his" (its words are in no one line of his), "too late" (fewer than two of
- *  her turns come after it), "no row" (the bank has no such row), "not that row" (the words he copied are not that
- *  row's), "never said" (he is said to have said what only the row's member says) or "said before" (its words to try
- *  say again what she or a hint said). It goes back once. The second time, a claim that is not his, came too late, has
- *  no row or tells her he said what he never said is "none": the ending names no claim; the other two are taken as
- *  they are, the words to try left out when they say again what was said. */
+ *  state.faults and the first returned: "not his" (its words are in no one line of his), "no row" (the bank has no such
+ *  row), "not that row" (the words he copied are not that row's), "never said" (he is said to have said what only the
+ *  row's member says), "not theirs" (a pair of lines, her line that moved him with his words straight after it, or his
+ *  claim with her next words, is not theirs and his, side by side) or "said before" (its words to try say again what
+ *  she or a hint said). It goes back once. The second time, a claim that is not his or tells her he said what he never
+ *  said is "none": the ending names no claim; a pair that is not theirs is left out, an answer whose row is not there
+ *  or not copied from is left out (blueprint #511, C15 and C16), and the words to try are left out when they say again
+ *  what was said. Her turns after the claim are counted, for what she is told of it (outcomeOf). */
 export function judgeClaim(state, input, lines) {
   const place = claimPlace(string(input?.claim), lines);
   const cell = state.claims.get(input?.row);
   const faults = [];
   if (!place) faults.push("not his");
-  else if (herTurns(lines).filter((t) => t.at > place.at).length < TURNS_AFTER) faults.push("too late");
-  if (!state.rows.has(input?.row) || !string(input?.answer)) faults.push("no row");
-  else if (state.claims.has(input.row) && !rowSays(string(input.row_says), cell)) faults.push("not that row");
+  const next = place ? nextPair(string(input?.next_words), lines, place.at) : "";
+  const pair = movedPair(input?.moved, input?.moved_then, lines, state.hints);
+  if (next === null || pair === null) faults.push("not theirs");
+  const noRow = !state.rows.has(input?.row) || !string(input?.answer);
+  const notThat = !noRow && state.claims.has(input.row) && !rowSays(string(input.row_says), cell);
+  if (noRow) faults.push("no row");
+  else if (notThat) faults.push("not that row");
   if (notSaid(string(input?.answer), cell, lines) || notSaid(string(input?.try_saying), cell, lines)) faults.push("never said");
   const repeated = saidBefore(string(input?.try_saying), lines, state.hints);
   if (repeated) faults.push("said before");
@@ -304,13 +341,16 @@ export function judgeClaim(state, input, lines) {
     return faults[0];
   }
   state.faults = [];
-  if (faults.some((f) => f !== "not that row" && f !== "said before")) { state.claim = false; return "none"; }
-  state.claim = { ...place, row: input.row, next: nextWords(string(input.next_words), lines, place.at), answer: string(input.answer), trySaying: repeated ? "" : string(input.try_saying) };
+  if (faults.some((f) => f === "not his" || f === "never said")) { state.claim = false; return "none"; }
+  const noAnswer = noRow || notThat;
+  state.claim = { ...place, row: noAnswer ? 0 : input.row, turnsAfter: herTurns(lines).filter((t) => t.at > place.at).length,
+    next: next ?? "", moved: pair?.moved ?? "", movedThen: pair?.movedThen ?? "",
+    answer: noAnswer ? "" : string(input.answer), trySaying: repeated || noAnswer ? "" : string(input.try_saying) };
   return "taken";
 }
 
 /** The site's answer to each verdict on a claim, by its name in CHECKED (src/anthropic.ts). */
-export const CLAIM_REPLIES = { taken: "taken", "not his": "notHis", "too late": "tooLate", "no row": "noRow", "not that row": "notThatRow", "never said": "notSaid", "said before": "saidBefore", none: "noClaim" };
+export const CLAIM_REPLIES = { taken: "taken", "not his": "notHis", "not theirs": "notTheirs", "no row": "noRow", "not that row": "notThatRow", "never said": "notSaid", "said before": "saidBefore", none: "noClaim" };
 
 /** The words her last turn said, when nothing of his comes after them: "" when his line is last. */
 function lastWords(lines) {

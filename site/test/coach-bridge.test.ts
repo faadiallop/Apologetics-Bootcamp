@@ -277,10 +277,10 @@ describe("the local coach bridge (local/coach-bridge.mjs)", () => {
     expect(lines.find((l) => l.done)!.done.ended).toEqual({ claim: null, outcome: null, end: { ...END, reply_to_them: "" } });
   }, 20000);
 
-  it("sends back a claim she had too few turns to answer, and a row not in the bank, and asks the check of the next", async () => {
+  it("sends back a row not in the bank, and asks the check of the next", async () => {
     writeFileSync(checkAnswer, "Theirs: Did he preach another message than the ones who had?");
     try {
-      for (const [bad, why] of [[{ ...POINT, claim: "Paul never even met Jesus, you know." }, "Too late."], [{ ...POINT, row: 5 }, "No row."]] as const) {
+      for (const [bad, why] of [[{ ...POINT, row: 5 }, "No row."]] as const) {
         const { lines, call } = await turn(`site-session-${why}`, [{ role: "user", content: "Goodbye." }], [
           init(`claude-session-${why}`),
           tool("c1", "check_point", bad), { checkPoint: bad },
@@ -289,7 +289,7 @@ describe("the local coach bridge (local/coach-bridge.mjs)", () => {
           result(`claude-session-${why}`),
         ], practice);
         expect(call.answered).toEqual([why, "Taken.", "Ended."]);
-        expect(lines.find((l) => l.done)!.done.ended).toEqual({ claim: CLAIM, outcome: "unsure", end: { ...END, reply_to_them: "" } });
+        expect(lines.find((l) => l.done)!.done.ended).toEqual({ claim: { ...CLAIM, turnsAfter: expect.any(Number), moved: "", movedThen: "" }, outcome: "unsure", end: { ...END, reply_to_them: "" } });
       }
     } finally {
       unlinkSync(checkAnswer);
@@ -309,7 +309,7 @@ describe("the local coach bridge (local/coach-bridge.mjs)", () => {
         result("claude-session-taken"),
       ], practice);
       expect(lines.map((l) => l.text).filter(Boolean).join("")).not.toContain("AFTER THE END");
-      expect(lines.find((l) => l.done)!.done.ended).toEqual({ claim: CLAIM, outcome: "left", end: { ...END, reply_to_them: "" } });
+      expect(lines.find((l) => l.done)!.done.ended).toEqual({ claim: { ...CLAIM, turnsAfter: expect.any(Number), moved: "", movedThen: "" }, outcome: "left", end: { ...END, reply_to_them: "" } });
       expect(call).toBeNull();
     } finally {
       unlinkSync(checkAnswer);

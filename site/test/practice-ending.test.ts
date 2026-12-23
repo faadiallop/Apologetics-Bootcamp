@@ -98,11 +98,13 @@ describe("a claim she met", () => {
 describe("a claim in his parting words", () => {
   it("is sent back for another, and the ending never faults her for it", async () => {
     const fear = check("I've been taught my whole life that's not for me, and I could be disfellowshipped if I did.", 48, "Of course, Daniel", "When the man born blind was cast out, Jesus went and found him.");
-    const { reply, replies, checks } = await ending([[[fear], [fear], [end("what do you think that means for you, and for the Memorial?", "memorial", "Elder")]]], kept("daniel"), "none", "jehovahs-witnesses");
-    expect(answers(replies)).toEqual([CHECKED.tooLate, CHECKED.noClaim, CHECKED.ended]);
-    expect(checks).toHaveLength(0);
-    expect(reply.text).not.toMatch(/disfellowshipped|left out|blind/);
-    expect(reply.text).toMatch(said("Coach here\\.", oneOf("worked", `"If Jesus says 'you' and means anyone who wants life, what do you think that means for you, and for the Memorial?"`), oneOf("next", "The Memorial bread and wine", "an elder")));
+    const { reply, replies } = await ending([[[fear], [end("what do you think that means for you, and for the Memorial?", "memorial", "Elder")]]], kept("daniel"), "none", "jehovahs-witnesses");
+    // Blueprint #511, C17: the claim is taken, and with fewer than two of her turns after it she is told nothing of leaving it out.
+    expect(answers(replies)).toEqual([CHECKED.taken, CHECKED.ended]);
+    expect(reply.text).not.toMatch(/left out/);
+    expect(reply.text).toMatch(new RegExp(oneOf("ready")));
+    expect(reply.text).toMatch(said("Coach here\\.", oneOf("worked", `"If Jesus says 'you' and means anyone who wants life, what do you think that means for you, and for the Memorial?"`)));
+    expect(reply.text).toMatch(new RegExp(oneOf("next", "The Memorial bread and wine", "an elder")));
   }, 20000);
 });
 
@@ -212,7 +214,7 @@ describe("C2: words the member did not say, handed over twice", () => {
       { role: "assistant" as const, content: "<member>I hope so. I should go.</member>" },
       { role: "user" as const, content: "Goodbye." },
     ];
-    const bad = check("Everyone answers for their own deeds, and Allah will forgive the wrong we have done", 58, "How can you know that you are forgiven?",
+    const bad = check("Everyone answers for their own deeds, and Allah will forgive the wrong we have done", 58, "What do you mean by forgiven?",
       "You said Allah will forgive in sha' Allah, and John wrote that you may know that you have eternal life.");
     const finish = end("How can you know that you are forgiven?", "crucifixion", "Street apologist (dawah)");
     const { reply, replies } = await ending([[[bad], [bad], [finish]]], history, "none", "islam");
