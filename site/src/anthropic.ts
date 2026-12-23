@@ -17,6 +17,8 @@ import type { Asked } from "./ending-parts.mjs";
 import { coachingToSay, heldWords, memberSays, triedWords } from "./ending";
 import { memberName } from "./member-name";
 import type { Ended } from "./ending";
+import type { Claim } from "./ending-parts.mjs";
+import type { OwnKept } from "./own-answers";
 
 export type Record = (role: "coach", model: string, usage: Usage) => void;
 
@@ -346,6 +348,14 @@ export function makeBridgeModels(url: string, sessionId: string, groupId: string
   }, undefined, true);
 }
 
+/** An answer of his own as it is kept for the owner (src/own-answers.ts): what it rests on, one to a line. */
+const ownKept = (claim: Claim): OwnKept => ({
+  member_line: claim.quote,
+  answer: claim.answer,
+  try_saying: claim.trySaying,
+  rests_on: [...(claim.rests?.rows ?? []).map((r) => `row ${r}`), ...(claim.rests?.theirs ?? []).map((t) => `their answers: ${t}`), ...(claim.verses ?? []).map((v) => v.ref)].join("\n"),
+});
+
 /** The words that set the scene: the site's first reply in a practice, outside the member's marks. */
 const sceneOf = (opening: string) => opening.replace(/<member>[\s\S]*?(?:<\/member>|$)/g, " ").trim();
 
@@ -487,7 +497,8 @@ export function coachWith(record: Record, tools: Set<string>, group: GroupId | u
         }
         reply.roundEnded = "practice";
         reply.roundStarted = undefined;
-        reply.practiceEnd = { worked: ended.end.worked, try_saying: triedWords(ended), next_topic: text(ended.end.next_topic), next_member: text(ended.end.next_member) };
+        reply.practiceEnd = { worked: ended.end.worked, try_saying: triedWords(ended), next_topic: text(ended.end.next_topic), next_member: text(ended.end.next_member),
+          ...(ended.claim?.own && ended.claim.answer ? { own: ownKept(ended.claim) } : {}) };
       }
       reply.text = said.join("\n\n").trim();
       return reply;

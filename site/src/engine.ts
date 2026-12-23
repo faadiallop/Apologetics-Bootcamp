@@ -6,6 +6,7 @@ import { CROSSINGS_COUNTED, CROSSINGS_NEEDED, TACTIC_NAMES, memberInHand } from 
 import type { CardSave } from "./card";
 import type { Topic } from "./practice";
 import { coachMessages } from "./round";
+import type { OwnKept } from "./own-answers";
 import type { Mode, Plan } from "./sittings";
 import type { ChatMessage, SessionState } from "./round";
 
@@ -28,6 +29,8 @@ export interface PracticeEnd {
   try_saying: string;
   next_topic: string;
   next_member: string;
+  /** The answer of the coach's own that the ending gave, to be kept for the owner (src/own-answers.ts). */
+  own?: OwnKept;
 }
 
 export type Say = (text: string) => void;

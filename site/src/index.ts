@@ -20,6 +20,8 @@ import { check, daysLeftInMonth, limitsFromEnv, siteDailyAllowance } from "./quo
 import type { Spend } from "./quota";
 import { CAPS, IDLE_MS, SITTINGS_A_DAY, closesAfter, ensureSittings, idle, latestSitting, listened, plan, refusal, sittingsLeft, sittingsStarted, utcDay } from "./sittings";
 import type { Plan, Sitting } from "./sittings";
+import { ensureOwnAnswers, keepOwnAnswer, newestOwnAnswers, withoutNames } from "./own-answers";
+import { givenNames } from "./given-names";
 
 export interface Env {
   DB: D1Database;
@@ -421,6 +423,19 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
     }
     if (writes.length) await env.DB.batch(writes);
 
+    // An answer of the coach's own that was spoken is kept for the owner, with nothing of the trainee's. If it can't be
+    // kept, the coaching has been spoken all the same, and the log says so (blueprint #511, C23).
+    const own = result?.practiceEnd?.own;
+    if (own) {
+      try {
+        await ensureOwnAnswers(env.DB);
+        const names = [user.name, ...givenNames(session.lines.filter((l) => l.speaker === "trainee").map((l) => l.text))];
+        await keepOwnAnswer(env.DB, day(now), group, { ...own, member_line: withoutNames(own.member_line, names) }).run();
+      } catch (error) {
+        console.error(JSON.stringify({ event: "own answer not kept", user: user.id, session: id, group, error: String(error).slice(0, 300) }));
+      }
+    }
+
     const length = result ? lengthOf(result.reply) : undefined;
     console.log(JSON.stringify({
       event: result ? "turn" : "turn failed",
@@ -780,6 +795,7 @@ export default {
       if (pathname === "/api/admin/users" && request.method === "POST") return invite(request, env);
       if (pathname === "/api/admin/users/active" && request.method === "POST") return setActive(request, env);
       if (pathname === "/api/admin/signins" && request.method === "GET") return listSignins(env);
+      if (pathname === "/api/admin/own-answers" && request.method === "GET") return json({ answers: await newestOwnAnswers(env.DB) });
       if (pathname === "/api/admin/sessions" && request.method === "GET") return listSessions(env, new URL(request.url));
       if (pathname === "/api/admin/session" && request.method === "GET") return readSession(env, new URL(request.url));
       if (pathname === "/api/admin/pause" && request.method === "POST") {

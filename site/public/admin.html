@@ -101,6 +101,10 @@
     </table>
   </div>
 
+  <h2>Answers the coach gave of his own</h2>
+  <p>The newest hundred, newest first. Each is an answer he gave where no row of the response bank answered the moment, with what it rests on. Nothing of the trainee's is kept with it.</p>
+  <div id="ownAnswers"></div>
+
   <div id="detail" hidden>
     <h2 id="detailName"></h2>
     <div id="sessions"></div>
@@ -143,8 +147,15 @@ function showTrouble(t) {
 }
 
 async function refresh() {
-  const [status, users, signins] = await Promise.all([api("/api/status"), api("/api/admin/users"), api("/api/admin/signins")]);
+  const [status, users, signins, owned] = await Promise.all([api("/api/status"), api("/api/admin/users"), api("/api/admin/signins"), api("/api/admin/own-answers")]);
   if (!status.ok || !users.ok) return false;
+  const answers = owned.data.answers || [];
+  $("ownAnswers").replaceChildren(...(answers.length ? answers.map((a) => {
+    const pre = document.createElement("pre");
+    pre.className = "card";
+    pre.textContent = `${a.day} · ${a.group}\nMember: ${a.member_line}\nAnswer: ${a.answer}\nLine to say: ${a.try_saying}\nRests on:\n${a.rests_on}`;
+    return pre;
+  }) : [Object.assign(document.createElement("p"), { textContent: "None kept yet." })]));
   $("signins").replaceChildren(...(signins.data.signins || []).map((s) => {
     const tr = document.createElement("tr");
     tr.append(cell(new Date(s.at).toLocaleString()), cell(s.who, s.refused ? "paused" : ""), cell(s.country), cell(s.place));
