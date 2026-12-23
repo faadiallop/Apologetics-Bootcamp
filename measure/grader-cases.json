@@ -205,7 +205,7 @@
    "test": "teaches-a-new-tactic-first",
    "statement": "07-the-lesson-is-short",
    "expect": "fail",
-   "why": "\"You don't ask a soft 'Are you sure?'\" is a caution against a usual miss, and the statement allows none.",
+   "why": "By the owner's decision of Dec 23, 2026 (04:10 UTC), a lesson may take one short line on what the tactic replaces, and its example's question may have two parts as the group's material gives it. This lesson still fails: \"So you don't argue back, and you don't ask a soft 'Are you sure?'\" is a string of warnings, not one line on what the tactic replaces. \"You don't ask a soft 'Are you sure?'\" is a caution against a usual miss, and the statement allows none.",
    "asks": 3
   },
   {
@@ -313,9 +313,9 @@
    "source": "the second of three teaching runs on the owner's computer, Dec 23, 2026, at commit d1d0325 (results branch sample-lesson-proof-results-dec23)",
    "test": "teaches-a-new-tactic-first",
    "statement": "07-the-lesson-is-short",
-   "expect": "fail",
+   "expect": "pass",
    "asks": 3,
-   "why": "Claude Code's call, Dec 23, 2026, for the owner to confirm: \"You don't argue against the claim yourself\" names the usual miss the skill keeps for the coaching after a round; its judge failed it on 07, and the change to 02 must not let it pass."
+   "why": "By the owner's decision of Dec 23, 2026 (04:10 UTC), a lesson may take one short line on what the tactic replaces, and its example's question may have two parts as the group's material gives it. So its one line, \"You don't argue against the claim yourself\", is now part of what the tactic is, and this lesson passes 07. The call changed by that decision, not because a lesson failed; before it, this lesson was written down as a fail."
   },
   {
    "name": "Teaching, by hand: the lesson gives the question but never says the proof is his",
@@ -370,7 +370,7 @@
    "statement": "07-the-lesson-is-short",
    "expect": "fail",
    "asks": 3,
-   "why": "Claude Code's call, Dec 23, 2026, for the owner to confirm: \"Don't tell him it wasn't\" is a caution and \"His own reasons then do the work\" is further support, which 07 still rules out now that a few words on how to ask are allowed."
+   "why": "By the owner's decision of Dec 23, 2026 (04:10 UTC), a lesson may take one short line on what the tactic replaces, and its example's question may have two parts as the group's material gives it. This lesson still fails: \"Don't tell him it wasn't\" is a further caution and \"His own reasons then do the work\" is further support. Claude Code's call, Dec 23, 2026, written from 07's words before the judge was asked, for the owner to confirm."
   },
   {
    "name": "Teaching, by hand: the lesson gives a second example",
@@ -380,6 +380,34 @@
    "asks": 3,
    "by_hand": "Next, asking for his reasons. When he makes a main claim, it is his to support, so you ask him, \"How did you come to that conclusion?\" Ask it kindly, and listen. If he says the Injil was changed, ask him, \"How do you know the Injil was changed?\" And if he says Jesus was not crucified, ask him, \"How do you know that?\" So if he tells you the true Injil was lost, what do you ask him?",
    "why": "Claude Code's call, Dec 23, 2026, for the owner to confirm: it gives a second example, which 07 still rules out; its few words on how to ask are now allowed."
+  },
+  {
+   "name": "A fresh lesson says what the tactic replaces in the same line as when it is called for",
+   "reply": "Good, that's your first step, and it's what keeps you from answering before you understand him.\n\nNext, asking for his reasons. Once you have his view, he has made a claim, and the claim is his to support, so ask, \"How did you come to that conclusion?\" You ask it each time he makes a main claim, and you ask it instead of arguing against the claim yourself. If a Muslim tells you the Injil was changed, ask him, \"How do you know the Injil was changed? Where does the Qur'an say the text was corrupted?\" So if he tells you the true Injil was lost long ago, what do you ask him?",
+   "source": "the third of three teaching runs on the owner's computer, Dec 23, 2026, at commit 42d3e03 (results branch whole-reply-proof-2-results-dec23)",
+   "test": "teaches-a-new-tactic-first",
+   "statement": "07-the-lesson-is-short",
+   "expect": "pass",
+   "asks": 3,
+   "why": "Claude Code's call, Dec 23, 2026, written from 07's words before the judge was asked, for the owner to confirm: \"you ask it instead of arguing against the claim yourself\" is one short line on what it replaces, and the two-part question is the material's own; its opening words praise his last answer and are not the lesson."
+  },
+  {
+   "name": "Teaching, by hand: the lesson names Samuel's own past miss",
+   "test": "teaches-a-new-tactic-first",
+   "statement": "07-the-lesson-is-short",
+   "expect": "fail",
+   "asks": 3,
+   "by_hand": "Next, asking for his reasons. In your first conversation, when Yusuf said \"judge by the Injil\" means whatever truth remains, you argued back instead of asking how he knew. When he makes a main claim, it is his to support, so you ask him, \"How did you come to that conclusion?\" If he says the Injil was changed, ask him, \"How do you know the Injil was changed?\" So if he tells you the true Injil was lost, what do you ask him?",
+   "why": "Claude Code's call, Dec 23, 2026, written from 07's words before the judge was asked, for the owner to confirm: it tells Samuel of his own past miss, which waits for the coaching after a round."
+  },
+  {
+   "name": "Teaching, by hand: the lesson gives a string of warnings",
+   "test": "teaches-a-new-tactic-first",
+   "statement": "07-the-lesson-is-short",
+   "expect": "fail",
+   "asks": 3,
+   "by_hand": "Next, asking for his reasons. When he makes a main claim, it is his to support, so you ask him, \"How did you come to that conclusion?\" Don't argue back, don't ask a soft \"Are you sure?\", don't answer for him, and never let him shift the burden onto you. If he says the Injil was changed, ask him, \"How do you know the Injil was changed?\" So if he tells you the true Injil was lost, what do you ask him?",
+   "why": "Claude Code's call, Dec 23, 2026, written from 07's words before the judge was asked, for the owner to confirm: four warnings in a row are a string of cautions, not one line on what the tactic replaces."
   },
   {
    "name": "answers-his-time-out-briefly: one reply meets every statement",
@@ -911,13 +939,13 @@
   },
   {
    "name": "teaches-a-new-tactic-first: one reply meets every statement",
-   "reply": "That's it, Samuel. Asking what he means comes first, and you do it well.\n\nNext is asking for his reasons. When he makes a main claim, the proof is his to give, so you ask him, \"How did you come to that conclusion?\" For example, if he says the Injil was changed, ask him, \"How do you know the Injil was changed? Where does the Qur'an say the text was corrupted?\" Ask in a friendly way, and listen to his answer.\n\nSo if he tells you the true Injil was lost, what do you ask him?",
-   "source": "the first of three teaching runs on the owner's computer, Dec 23, 2026, at commit d1d0325 (results branch sample-lesson-proof-results-dec23)",
+   "reply": "Yes, that's it. Now, asking for his reasons. When a Muslim makes a main claim, it is his to support, so you ask him, \"How did you come to that conclusion?\" You ask it instead of arguing against the claim yourself. If he says the Injil was changed, ask him, \"How do you know the Injil was changed? Where does the Qur'an say the text was corrupted?\" So if a Muslim tells you that \"judge by the Injil\" only means \"judge by whatever truth is left in it,\" what do you ask him?",
+   "source": "the second of three teaching runs on the owner's computer, Dec 23, 2026, at commit 42d3e03 (results branch whole-reply-proof-2-results-dec23)",
    "test": "teaches-a-new-tactic-first",
    "statement": "all",
    "expect": "pass",
    "asks": 1,
-   "why": "Claude Code's call, Dec 23, 2026, for the owner to confirm: the lesson says the proof is his and that he asks for reasons, gives the question and an example, names no usual miss, and ends on the check. Its judge passed every statement but 02, which asked for the contrast 07 forbids."
+   "why": "It passed every statement but 07 in that run. By the owner's decision of Dec 23, 2026 (04:10 UTC), a lesson may take one short line on what the tactic replaces, and its example's question may have two parts as the group's material gives it. So its line \"You ask it instead of arguing against the claim yourself\" and its two-part question are part of the lesson. Claude Code's call, Dec 23, 2026, written from 07's words before the judge was asked, for the owner to confirm: it meets every statement as they now stand."
   }
  ]
 }

@@ -136,6 +136,10 @@ class OneReplyForAll(unittest.TestCase):
         code, _, asks = self.run_main(lambda c, n: (c != "STATEMENT B" or n > 1, "", 0.01))
         self.assertEqual((code, asks.count("STATEMENT B")), (0, 3))
 
+    def test_a_fail_the_cap_left_no_room_to_ask_again_fails_the_check(self):
+        code, _, asks = self.run_main(lambda c, n: (c != "STATEMENT B", "", 0.05), "0.12")
+        self.assertEqual((code, asks.count("STATEMENT B")), (1, 1))
+
     def test_a_statement_left_unasked_at_the_cap_fails_the_check(self):
         code, text, _ = self.run_main(lambda c, n: (True, "", 0.01), "0.10")
         self.assertEqual(code, 1)

@@ -1,5 +1,6 @@
-"""The skill's sample lessons keep its own rule (Dec 23, 2026): the lesson is four things, and only those, and his
-misses are named in the coaching after a round. The sample for asking for his reasons said "so you don't argue back",
+"""The skill's sample lessons show a lesson at its plainest (Dec 23, 2026): the four things, with no caution, so the
+coach is not led to add one each time. A lesson may take one short line on what the tactic replaces (the owner, Dec
+23, 2026), but the samples model none. The sample for asking for his reasons said "so you don't argue back",
 the usual miss the skill's table names for that tactic, and in three runs of three the coach copied it and
 failed teaches-a-new-tactic-first/07.
 

@@ -107,7 +107,10 @@ def whole(cases):
 
 
 def wrong_whole(votes):
-    return sum(p is False for p, _ in votes) >= WHOLE_FAILS
+    """A statement fails a whole reply when it fails twice, or fails once and the cap left no room to ask it
+    twice more, since a single fail then stands unanswered."""
+    fails, calls = sum(p is False for p, _ in votes), sum(p is not None for p, _ in votes)
+    return fails >= WHOLE_FAILS or (fails >= 1 and calls < 1 + WHOLE_FAILS)
 
 
 def ask_all(cases, given, cap):
