@@ -58,6 +58,11 @@ class TheRelease(unittest.TestCase):
         measure = job(text, "measure")
         self.assertRegex(measure, r"needs: \[[^\]]*\bwhole\b")
         self.assertIn("(needs.whole.result == 'success' || needs.whole.result == 'skipped')", measure)
+        # The gate names the whole check when it stopped the release, rather than a measure that never ran.
+        gate = job(text, "gate")
+        self.assertRegex(gate, r"needs: \[[^\]]*\bwhole\b")
+        self.assertIn("WHOLE: ${{ needs.whole.result }}", gate)
+        self.assertIn('if [ "$WHOLE" != "success" ] && [ "$WHOLE" != "skipped" ]; then', gate)
 
 if __name__ == "__main__":
     unittest.main()

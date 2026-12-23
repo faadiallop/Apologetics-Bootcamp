@@ -336,7 +336,7 @@ jobs:
 
   gate:
     name: Decide whether the release goes
-    needs: [look, checks, merge, site-round, compare, confirm]
+    needs: [look, checks, whole, merge, site-round, compare, confirm]
     if: ${{ !cancelled() && needs.look.outputs.prepare == 'true' && needs.checks.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -381,6 +381,7 @@ jobs:
           SHA: ${{ needs.look.outputs.sha }}
           BASE: ${{ needs.look.outputs.base }}
           ROUND: ${{ needs.site-round.result }}
+          WHOLE: ${{ needs.whole.result }}
         run: |
           git fetch -q origin main next
           # Run main's copy of the scripts, reading the release's commits as data.
@@ -388,7 +389,11 @@ jobs:
             if [ "$(gh api "repos/$GITHUB_REPOSITORY/issues/$n" --jq .state)" = "open" ]; then echo "$n"; fi
           done > open.txt
           python3 measure/release.py summary "$BASE" "$SHA" --measure measure-merged/results.json > record.md
-          if python3 measure/release.py gate measure-merged/results.json "$ROUND" --rev "$SHA" --open open.txt \
+          # A test whose statements no kept reply met together stops the release before the measure, so say
+          # that, not only that the measure left no results.
+          if [ "$WHOLE" != "success" ] && [ "$WHOLE" != "skipped" ]; then
+            echo "- No kept reply met every statement of a test together (the job whole: $WHOLE), so the measure was not run." > verdict.md
+          elif python3 measure/release.py gate measure-merged/results.json "$ROUND" --rev "$SHA" --open open.txt \
                --confirm confirm-results/confirm.json > verdict.md; then
             echo "go=true" >> "$GITHUB_OUTPUT"
             if [ -s verdict.md ]; then { echo; echo "## Notes"; echo; cat verdict.md; } >> record.md; fi
