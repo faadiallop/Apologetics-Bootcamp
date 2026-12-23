@@ -220,8 +220,8 @@ class TheWorkflow(unittest.TestCase):
         self.assertNotIn("run_tests.py", jobs["grader"])
         self.assertIn('--cap "$CAP" --tests "$TESTS"', jobs["grader"])
         # Run by hand on next, the check a release runs only once main's workflow has its job (release run 42, Dec 23).
-        self.assertIn("WHOLE: ${{ inputs.whole }}", jobs["grader"])
-        self.assertIn('if [ "$WHOLE" = "true" ]; then whole=(--whole); fi', jobs["grader"])
+        self.assertIn("ONE_REPLY_FOR_ALL: ${{ inputs.whole }}", jobs["grader"])
+        self.assertIn('if [ "$ONE_REPLY_FOR_ALL" = "true" ]; then whole=(--whole); fi', jobs["grader"])
         self.assertIn('grader_check.py "${whole[@]}" --cap', jobs["grader"])
         for name in ("full", "join", "share"):
             self.assertRegex(jobs[name], r"(?m)^    if: .*!inputs\.grader_check", name)
