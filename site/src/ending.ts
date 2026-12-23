@@ -17,6 +17,9 @@ export type EndingParts = {
   told: Outcome | null;
   /** Her words that came next after his claim. */
   nextWords: string;
+  /** Her line that moved him, and his words straight after it; "" when none moved him or the pair was left out. */
+  moved?: string;
+  movedThen?: string;
   answer: string;
   trySaying: string;
   worked: string;
@@ -84,6 +87,8 @@ const spokenKind = (member: string) => {
  *  last one read from a form (the owner's coordinator, Dec 22, 2026: every ending shared the same frames). The site
  *  picks one of each by the ending's own parts, so the same ending is always said the same way. */
 export const WORDINGS = {
+  moved: [(q: string) => `What moved him was when you said, ${q}`, (q: string) => `He was moved when you said, ${q}`],
+  movedThen: [(q: string) => `Right after, he said, ${q}`, (q: string) => `Straight after that, he said, ${q}`],
   worked: [(q: string) => `One thing you said that worked well was, ${q}`, (q: string) => `Something that worked well was when you said, ${q}`, (q: string) => `A line of yours that worked well was, ${q}`],
   toWorkOn: [(q: string) => `Here's the one thing to work on. He said, ${q}`, (q: string) => `There's one thing to work on. He said, ${q}`],
   claim: [(q: string) => `One claim he made was, ${q}`, (q: string) => `He made this claim. He said, ${q}`],
@@ -133,13 +138,14 @@ export function coaching(parts: EndingParts, pick: Pick = pickBy(parts)): string
   };
   const out = ["Coach here."];
   const told = parts.claim ? parts.told : null;
-  if (parts.worked) out.push(say("worked", quoted(cleanQuote(parts.worked))));
+  if (parts.moved && parts.movedThen) out.push(say("moved", quoted(cleanQuote(parts.moved))), say("movedThen", quoted(parts.movedThen)));
+  else if (parts.worked) out.push(say("worked", quoted(cleanQuote(parts.worked))));
   if (told) out.push(say(told === "left" ? "toWorkOn" : "claim", quoted(parts.claim)));
   if (told === "left") {
     if (parts.nextWords && !sameLine(parts.nextWords, parts.worked)) out.push(say("nextWords", quoted(cleanQuote(parts.nextWords))));
     out.push(say("left"), sentence(parts.answer));
   }
-  if (told === "unsure") out.push(say("ready"), sentence(parts.answer));
+  if (told === "unsure" && parts.answer) out.push(say("ready"), sentence(parts.answer));
   if (saysTry(told) && parts.trySaying) out.push(say("trySaying", quoted(parts.trySaying)));
   if (parts.next) {
     out.push(say("next", parts.next.topic, spokenKind(parts.next.member)));
@@ -152,7 +158,7 @@ export function coaching(parts: EndingParts, pick: Pick = pickBy(parts)): string
  *  goodbye is picked by his answer alone, so that it is the same whenever it is said. */
 export function memberSays(reply: string): string {
   const said = text(reply);
-  const goodbye = WORDINGS.goodbye[pickBy({ claim: "", told: null, nextWords: "", answer: "", trySaying: said, worked: "", next: null })("goodbye", WORDINGS.goodbye.length)]();
+  const goodbye = WORDINGS.goodbye[pickBy({ claim: "", told: null, nextWords: "", answer: "", trySaying: said, moved: "", movedThen: "", worked: "", next: null })("goodbye", WORDINGS.goodbye.length)]();
   return `<member>${/\p{L}/u.test(said) ? sentence(said) + " " : ""}${goodbye}</member>`;
 }
 
@@ -164,6 +170,8 @@ export function coachingToSay(group: GroupId, ended: Ended): string {
     claim: text(ended.claim?.quote),
     told: ended.claim ? ended.outcome ?? "unsure" : null,
     nextWords: text(ended.claim?.next),
+    moved: text(ended.claim?.moved),
+    movedThen: text(ended.claim?.movedThen),
     answer: text(ended.claim?.answer),
     trySaying: text(ended.claim?.trySaying),
     worked: text(ended.end.worked),

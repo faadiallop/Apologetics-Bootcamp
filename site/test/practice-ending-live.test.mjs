@@ -13,6 +13,7 @@ import { coachStepsReport } from "../rounds/coach-steps.mjs";
 import { gradeTranscript } from "../rounds/grade.mjs";
 import { practiceShapeChecks } from "../rounds/practice-shape.mjs";
 import { fillPractice, membersOf } from "../rounds/practice-sample.mjs";
+import { EIGHT_TALKS, READERS, READER_SCHEMA, coachMoment, passes, picksOf, readerPrompt, talkLines } from "../rounds/stalled-readers.mjs";
 import { everyTurnStatements, parseRound } from "../rounds/round-file.mjs";
 
 // The ending of kept practice conversations replayed (the owner, Dec 22, 2026: "Yes, build it"): each conversation
@@ -36,6 +37,10 @@ const DEAREST_GRADING_USD = HARD ? 0.15 : 0;
 const ONLY = (process.env.REPLAY_ONLY ?? "").split(/\s+/).filter(Boolean);
 // How often each conversation is replayed, to see how often a fault comes back.
 const TIMES = Number(process.env.REPLAY_TIMES || 1);
+// Unless REPLAY_READERS=0, two blind readers (Opus and Haiku, each with at most two picks and the coach's own definition of
+// a stalled moment) also pick the moment from each talk without seeing the coach's, and the table says how many of the
+// talks the coach's moment was picked in (blueprint #511, C14; the eight talks: rounds/stalled-readers.mjs).
+const READERS_ON = process.env.REPLAY_READERS !== "0";
 const GRADER_MODEL = process.env.GRADER_MODEL || "opus";
 // Signed in by the token in CI, or, on the owner's own computer, by his own Claude Code sign-in (REPLAY_LOCAL=1).
 const SIGNED_IN = Boolean(process.env.CLAUDE_CODE_OAUTH_TOKEN) || process.env.REPLAY_LOCAL === "1";
@@ -171,6 +176,21 @@ describe.skipIf(!RUNS || !SIGNED_IN)("the practice ending, replayed on kept conv
         r.usd += graderUsd;
         spent += graderUsd;
       }
+      if (READERS_ON) {
+        for (const r of results.filter((r) => r.transcript)) {
+          if (spent + 0.3 >= CAP_USD) break;
+          const talk = talkLines(r.transcript.slice(0, -1));
+          r.coachAt = coachMoment(r.reply, talk);
+          r.picks = [];
+          for (const reader of READERS) {
+            try {
+              const out = await askClaude(cli, readerPrompt(talk), { model: reader.model, schema: READER_SCHEMA });
+              try { spent += JSON.parse(out).total_cost_usd ?? 0; } catch {}
+              r.picks.push(picksOf(out, talk));
+            } catch { r.picks.push([]); }
+          }
+        }
+      }
     } finally {
       bridge.p.kill("SIGTERM");
     }
@@ -198,6 +218,13 @@ describe.skipIf(!RUNS || !SIGNED_IN)("the practice ending, replayed on kept conv
         return `| ${g} | ${[...judged.map((l) => cell(rs, (r) => r.graded[names.indexOf(l)]?.pass)), ...checkNames.map((name) => cell(rs, (r) => r.checks.find((c) => c.name === name)?.pass))].join(" | ")} |`;
       }),
       "",
+      ...(READERS_ON ? (() => {
+        const read = results.filter((r) => r.picks);
+        return ["### The stalled moment, read blind", "",
+          `The coach's moment was picked by at least one of two readers (Opus and Haiku, at most two picks each) in ${read.filter((r) => r.picks.some((p) => p.includes(r.coachAt))).length} of ${read.length} talks; it passes at 7 of ${EIGHT_TALKS.length}: ${passes(read.map((r) => ({ coach: r.coachAt, readers: r.picks }))) ? "passed" : "not passed"}. ` +
+          "That nothing said of either speaker is false in any is the statements' grading above.", "",
+          ...read.map((r) => `- ${r.report.group} (run ${r.run}, ${r.file}): coach line ${r.coachAt ?? "none found"}; Opus ${JSON.stringify(r.picks[0])}, Haiku ${JSON.stringify(r.picks[1])}`), ""];
+      })() : []),
       "### Every replay",
       "",
       ...done.map((r) => `- ${r.report.group} (run ${r.run}, ${r.file}): ended ${r.forced ? "by the note" : "by the coach himself"}; ` +

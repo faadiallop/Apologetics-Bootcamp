@@ -193,7 +193,7 @@ function runCoach(body, write) {
         // The coach stopped before the end was taken: the website still says his goodbye and the coaching made of the
         // parts that were taken.
         const claim = ending.state.claim || null;
-        finish({ ended: { claim, outcome: claim && outcomeOf(await ending.found), end: endFrom(ending.state) } });
+        finish({ ended: { claim, outcome: claim && outcomeOf(await ending.found, claim.turnsAfter), end: endFrom(ending.state) } });
       }
       if (!done) {
         if (code === 0) finish();
@@ -235,13 +235,13 @@ createServer(async (req, res) => {
       text = backReply(found.state, verdict, found.checked, ANSWER_REPLIES) || text;
     } else if (found && url.pathname === "/check") {
       const verdict = judgeClaim(found.state, args, found.lines);
-      if (verdict === "taken") found.found = findAnswer(found.request, found.state.claim.answer, found.lines, { ask: (b) => askClaudeCode(b, CLAUDE) });
+      if (verdict === "taken" && found.state.claim.answer) found.found = findAnswer(found.request, found.state.claim.answer, found.lines, { ask: (b) => askClaudeCode(b, CLAUDE) });
       text = backReply(found.state, verdict, found.checked, CLAIM_REPLIES) || text;
     } else if (found) {
       const verdict = judgeEnd(found.state, args, found.lines);
       if (verdict === "taken") {
         const claim = found.state.claim || null;
-        const outcome = claim && outcomeOf(await found.found);
+        const outcome = claim && outcomeOf(await found.found, claim.turnsAfter);
         // What each asking found, for whoever reads the round: the site says nothing of it (outcomeOf).
         const said = (await found.found).map((f) => (f ? f.join(" / ") || "none" : "no answer")).join(" | ");
         trace(run, "check", { answer: outcome ?? "no claim", ...(said ? { reply: said } : {}) });

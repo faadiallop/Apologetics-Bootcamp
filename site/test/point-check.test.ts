@@ -178,13 +178,13 @@ describe("the website takes the ending's parts and says the ending itself", () =
     expect(reply.text).toMatch(new RegExp(`Coach here\\. ${oneOf("worked", `"${theirs}"`)} ${oneOf("next", "Did Paul change Jesus' message?", "an academic")}$`));
   });
 
-  it("sends back a claim she had too few turns to answer, and a row the bank does not hold, and takes the next claim", async () => {
-    const late = await site([[check("Well, God does not let one soul bear another's burden.")], [check(PAUL, "c2")], [end()]], []);
+  it("takes a claim she had too few turns to answer, and sends back a row the bank does not hold", async () => {
+    const late = await site([[check("Well, God does not let one soul bear another's burden.", "c1", { next_words: "" })], [check(PAUL, "c2")], [end()]], []);
     // Two turns of hers follow that claim, so it is taken; only his last line comes too late.
     expect(resultsOf(late.sent[1])).toContain(holds(CHECKED.taken));
-    const last = await site([[check("That he died for sins. I should get back to work.")], [check(PAUL, "c2")], [end()]], []);
-    expect(resultsOf(last.sent[1])).toContain(holds(CHECKED.tooLate));
-    expect(resultsOf(last.sent[2])).toContain(holds(CHECKED.taken));
+    const last = await site([[check("That he died for sins. I should get back to work.", "c1", { next_words: "" })], [check(PAUL, "c2")], [end()]], []);
+    // Blueprint #511, C17: a claim with too little time after it is taken, and she is told nothing of leaving it out.
+    expect(resultsOf(last.sent[1])).toContain(holds(CHECKED.taken));
     const row = await site([[check(PAUL, "c1", { row: 999 })], [check(PAUL, "c2")], [end()]], []);
     expect(resultsOf(row.sent[1])).toContain(holds(CHECKED.noRow));
     expect(row.said).toMatch(new RegExp(oneOf("toWorkOn", `"${PAUL}"`)));
