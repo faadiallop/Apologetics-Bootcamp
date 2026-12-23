@@ -32,7 +32,8 @@ export interface PracticeEnd {
 export type Say = (text: string) => void;
 
 export interface Models {
-  coach(messages: ChatMessage[], say?: Say): Promise<CoachReply>;
+  /** underWay: a practice conversation is already running as this turn begins. */
+  coach(messages: ChatMessage[], say?: Say, underWay?: boolean): Promise<CoachReply>;
 }
 
 export interface TurnResult {
@@ -212,13 +213,22 @@ export function practiceNotes(session: Session, text: string): string[] {
   return session.mode === "practice" && CALLS_TIME_OUT.test(text) ? [TIME_OUT_HINT] : [];
 }
 
+export const START_MARKED = "the start of this practice conversation is marked, and it is under way. Do not mark its start again.";
+
+function startNotes(session: Session): string[] {
+  const openedLastTurn = session.roundStart !== null && session.roundStart === session.lines.length - 1;
+  return openedLastTurn ? [START_MARKED] : [];
+}
+
 function foldNotesIntoLine(text: string, notes: string[]): string {
   return text + notes.map(note).join("");
 }
 
 export async function takeTurn(session: Session, text: string, models: Models, say: Say = () => {}, keep: Keep = keepAsSent, sitting?: Plan): Promise<TurnResult> {
   const timeOut = practiceNotes(session, text);
-  session.lines.push({ speaker: "trainee", text: foldNotesIntoLine(text, [...(session.pending ?? []), ...sittingNotes(sitting), ...timeOut]) });
+  const underWay = session.roundStart !== null;
+  const opensPractice = session.mode === "practice" && !session.lines.some((l) => l.speaker === "coach");
+  session.lines.push({ speaker: "trainee", text: foldNotesIntoLine(text, [...startNotes(session), ...(session.pending ?? []), ...sittingNotes(sitting), ...timeOut]) });
   session.pending = [];
 
   // A practice time-out's hint is cut to its first ask as it is passed on (hint.ts), and in practice the member's
@@ -229,7 +239,7 @@ export async function takeTurn(session: Session, text: string, models: Models, s
   const given = session.mode === "practice" ? givenNames(session.lines.filter((l) => l.speaker === "trainee").map((l) => l.text)) : null;
   const ungiven = given ? ungivenNamesFilter(hint ? (t) => hint.push(t) : say, given) : null;
   const own = ownNameFilter(ungiven ? (t) => ungiven.push(t) : hint ? (t) => hint.push(t) : say, name);
-  const coach = await models.coach(messagesFor(session), (t) => own.push(t));
+  const coach = await models.coach(messagesFor(session), (t) => own.push(t), underWay);
   own.flush();
   ungiven?.flush();
   hint?.flush();
@@ -245,7 +255,7 @@ export async function takeTurn(session: Session, text: string, models: Models, s
   else say(REFUSED);
 
   let round: string | undefined;
-  if (coach.roundStarted) {
+  if (said && (coach.roundStarted || opensPractice)) {
     session.roundStart = session.lines.length - 1;
     if (coach.drill) session.drill = coach.drill;
     session.member = coach.member ?? null;

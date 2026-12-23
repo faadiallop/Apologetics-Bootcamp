@@ -220,7 +220,7 @@ export interface CoachResponse {
   ended?: Ended;
 }
 
-export type CallCoach = (messages: Anthropic.MessageParam[], onText: (delta: string) => void) => Promise<CoachResponse>;
+export type CallCoach = (messages: Anthropic.MessageParam[], onText: (delta: string) => void, replies: ReturnType<typeof toolReplies>) => Promise<CoachResponse>;
 
 const offered = (request: ReturnType<typeof coachRequest>) => new Set(request.tools.map((t) => t.name));
 
@@ -240,17 +240,23 @@ export function makeModels(apiKey: string, groupId: string, record: Record, mode
   }, findAnswer);
 }
 
-/** The site's answers to the tools that change nothing he hears, for a turn whose trainee last said `last`. */
-export const toolReplies = (last = "") => {
+/** The site's answers to the tools that change nothing he hears, for a turn whose trainee last said `last`; underWay
+ *  says whether a practice conversation was already running when that turn began. A training round's start is answered
+ *  for both cases, since there the coach may forget to mark a round's opening, or its end. */
+export const toolReplies = (last = "", underWay = false) => {
   const saved = "Saved." + unheard("Say now, in full, all he is to hear in this turn, and nothing about the card.", last);
   return {
-    start_round: "Noted." + unheard("Give the setup and the member's first line now, in full.", last),
+    start_round: "Noted." + unheard(
+      "If you are beginning a practice conversation, give its setup and the member's first line now, in full. " +
+        "If you have already said them for the one you are in, do not say them again: take your turn in it now, in full, and do what any site note with his last words asks.", last),
     end_round: "Noted." + unheard("Close the conversation and coach it now, in full.", last),
     save_card: saved,
     save_progress: saved,
     save_round: saved,
     save_milestones: saved,
-    start_practice: "Noted." + unheard("Set the scene and give the member's first line now, in full.", last),
+    start_practice: "Noted." + unheard(underWay
+      ? "The practice conversation is already under way, and its scene and first line have been said: do not say them again. Take your turn in it now, in full, and do what any site note with his last words asks."
+      : "Set the scene and give the member's first line now, in full.", last),
   };
 };
 
@@ -263,7 +269,7 @@ const lastWords = (history: { role: string; content: string }[]) =>
 export function makeBridgeModels(url: string, sessionId: string, groupId: string, record: Record, mode: Mode = "training"): Models {
   const request = coachRequest(groupId, mode);
   const { system, model, tools } = request;
-  return coachWith(record, offered(request), practiceGroup(groupId, mode), async (messages, onText) => {
+  return coachWith(record, offered(request), practiceGroup(groupId, mode), async (messages, onText, replies) => {
     const checkLines = conversationLines(messages.map((m) => ({
       role: m.role === "user" ? "user" : "assistant", content: typeof m.content === "string" ? m.content : "" })));
     const res = await fetch(url.replace(/\/$/, "") + "/coach", {
@@ -271,7 +277,7 @@ export function makeBridgeModels(url: string, sessionId: string, groupId: string
       headers: { "content-type": "application/json" },
       body: JSON.stringify({
         session: sessionId, model, system: system.map((s) => s.text), tools,
-        replies: toolReplies(lastWords(messages as { role: string; content: string }[])), checked: CHECKED,
+        replies, checked: CHECKED,
         // The bridge judges the ending's parts and runs the check itself, within the run: this request, with the
         // answer and the conversation put in their places, the conversation's lines, and the bank's row numbers.
         check: mode === "practice" ? answerCheckRequest(ANSWER_SLOT, [LINES_SLOT]) : null,
@@ -317,7 +323,7 @@ const practiceGroup = (groupId: string, mode: Mode): GroupId | undefined =>
  *  bridge), so the ending comes from the call's own ended. */
 export function coachWith(record: Record, tools: Set<string>, group: GroupId | undefined, call: CallCoach, findAnswer?: AnswerCheck, within = false): Models {
   return {
-    async coach(history: ChatMessage[], say: Say = () => {}): Promise<CoachReply> {
+    async coach(history: ChatMessage[], say: Say = () => {}, underWay = false): Promise<CoachReply> {
       const messages: Anthropic.MessageParam[] = history.map((m) => ({ role: m.role, content: m.content }));
       const reply: CoachReply = { text: "" };
       const said: string[] = [];
@@ -326,7 +332,7 @@ export function coachWith(record: Record, tools: Set<string>, group: GroupId | u
       const ending = newEnding(memberName(opening) ?? "", sceneOf(opening), group ? bankClaims(group) : [], hintsIn(history));
       let found: Promise<Asked> = Promise.resolve([]);
       let ended: Ended | undefined;
-      const replies = toolReplies(lastWords(history));
+      const replies = toolReplies(lastWords(history), underWay);
 
       for (let step = 0; step < 6; step++) {
         let heard = "";
@@ -340,7 +346,7 @@ export function coachWith(record: Record, tools: Set<string>, group: GroupId | u
         // turn ends: so his own words are held until the call ends, and dropped if it called a part of the ending.
         const hold = group ? heldWords(emit) : null;
         const spoken = toolMarkupFilter(hold ? hold.push : emit);
-        const res = await call(messages, (delta) => spoken.push(delta));
+        const res = await call(messages, (delta) => spoken.push(delta), replies);
         spoken.flush();
         hold?.end(!res.content.some((b) => b.type === "tool_use" && (b.name === "check_point" || b.name === "end_practice")));
         if (heard) said.push(heard);
