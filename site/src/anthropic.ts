@@ -12,9 +12,9 @@ import type { ChatMessage } from "./round";
 import { toolMarkupFilter } from "./markup";
 import { ANSWER_SLOT, LINES_SLOT, answerCheckRequest, conversationLines, traineeLines } from "./point-check";
 import type { AnswerCheck } from "./point-check";
-import { CLAIM_REPLIES, END_REPLIES, hintsIn, judgeClaim, judgeEnd, newEnding, outcomeOf } from "./ending-parts.mjs";
+import { ANSWER_REPLIES, CLAIM_REPLIES, END_REPLIES, backReply, endFrom, hintsIn, judgeAnswer, judgeClaim, judgeEnd, newEnding, outcomeOf } from "./ending-parts.mjs";
 import type { Asked } from "./ending-parts.mjs";
-import { endingToSay, heldWords, triedWords } from "./ending";
+import { coachingToSay, heldWords, memberSays, triedWords } from "./ending";
 import { memberName } from "./member-name";
 import type { Ended } from "./ending";
 
@@ -108,9 +108,28 @@ export function practiceTools(groupId: GroupId): Anthropic.Tool[] {
       input_schema: { type: "object", properties: {}, required: [], additionalProperties: false },
     },
     {
+      name: "answer_last_words",
+      description:
+        "Hand the website the member's answer to their last words, FIRST in the turn the conversation ends, before check_point. " +
+        "The website says it at once, in his marks, with his goodbye. Say nothing yourself in that turn.",
+      strict: true,
+      input_schema: {
+        type: "object",
+        properties: {
+          reply: {
+            type: "string",
+            description: "His answer to the point they made in their last words, in one sentence, whether or not it was a question. Leave it empty only if their last words were only a goodbye. " +
+              "The website says his goodbye itself, so give no thanks, no goodbye and no reason for leaving, and name nothing in the scene.",
+          },
+        },
+        required: ["reply"],
+        additionalProperties: false,
+      },
+    },
+    {
       name: "check_point",
       description:
-        "Hand the website one claim of the member's to coach, with the response bank's answer to it, in the turn the conversation ends, before end_practice. " +
+        "Hand the website one claim of the member's to coach, with the response bank's answer to it, in the turn the conversation ends, after answer_last_words and before end_practice. " +
         "Say nothing yourself in that turn. The website looks in their lines for that answer, and tells them they left it out only if it is in none; " +
         "if the claim can't be used, it asks once for another.",
       strict: true,
@@ -136,16 +155,11 @@ export function practiceTools(groupId: GroupId): Anthropic.Tool[] {
       name: "end_practice",
       description:
         "Hand the website the parts of the ending, after check_point has been answered. The website checks them and says the whole ending itself: " +
-        "the member's answer to their last words and his goodbye, in his voice, then the coaching. Say nothing yourself in that turn.",
+        "his goodbye and then the coaching. Say nothing yourself in that turn.",
       strict: true,
       input_schema: {
         type: "object",
         properties: {
-          reply_to_them: {
-            type: "string",
-            description: "His answer to their last words, in one sentence, only if they asked him something, else empty; the website says his " +
-              "goodbye itself, so give no thanks, no goodbye and no reason for leaving, and name nothing in the scene.",
-          },
           worked: { type: "string", description: "One line of theirs that worked, copied exactly as they said it in one of their lines, never the words of a hint." },
           next_topic: {
             type: "string",
@@ -154,7 +168,7 @@ export function practiceTools(groupId: GroupId): Anthropic.Tool[] {
           },
           next_member: { type: "string", enum: practiceMembers(groupId), description: "The next practice's kind of member: one of the group's personas, by name." },
         },
-        required: ["reply_to_them", "worked", "next_topic", "next_member"],
+        required: ["worked", "next_topic", "next_member"],
         additionalProperties: false,
       },
     },
@@ -177,11 +191,14 @@ export function coachRequest(groupId: string, mode: Mode = "training") {
   };
 }
 
+/** The tools that hand the website the parts of a practice's ending. */
+export const ENDING_TOOLS = ["answer_last_words", "check_point", "end_practice"];
+
 /** Whether to give the coach his tools' results and ask him again: after a tool call with nothing said, and after a
  *  part of the ending (check_point, or an end that went back), since the ending waits on the next part. */
 export function askAgain(stop: string | null, toolCalls: number, content: Anthropic.ContentBlock[]): boolean {
   if (stop !== "tool_use" || toolCalls === 0) return false;
-  if (content.some((b) => b.type === "tool_use" && (b.name === "check_point" || b.name === "end_practice"))) return true;
+  if (content.some((b) => b.type === "tool_use" && ENDING_TOOLS.includes(b.name))) return true;
   return !content.some((b) => b.type === "text" && b.text.trim() !== "");
 }
 
@@ -206,7 +223,10 @@ export const CHECKED = {
   noClaim: "That claim can't be used either, so the coaching goes on without one." + note("now call end_practice with the parts of the ending. Say nothing yourself: the website says the ending."),
   early: "Not yet." + note("call check_point first, with one claim of his, and then end_practice. Say nothing yourself."),
   notHisToSay: "His answer to their last words holds a thanks, a goodbye, a reason for leaving, his name or a thing from the scene." +
-    note("call end_practice again, with reply_to_them only his answer to what they asked, in one sentence, or empty; the website says his goodbye. Say nothing yourself."),
+    note("call answer_last_words again, with reply only his answer to the point they made, in one sentence; the website says his goodbye. Say nothing yourself."),
+  noAnswer: "That is no answer to their last words." + note("call answer_last_words again, with reply his answer to the point they made in their last words, in one sentence, whether or not it was a question. Say nothing yourself."),
+  noAnswerYet: "His answer to their last words has not been handed over." + note("call answer_last_words with his answer to the point they made in their last words, in one sentence, then call end_practice again. Say nothing yourself."),
+  answered: "Noted." + note("now call check_point with one claim of his. Say nothing yourself: the website has said his answer and his goodbye."),
   notHers: "That line is not one of theirs word for word." + note("call end_practice again, with worked copied exactly from one of their lines. Say nothing yourself."),
   hints: "That line is from their first turn after a time-out, where the words are your own hint." + note("call end_practice again, with worked copied exactly from another turn of theirs. Say nothing yourself."),
   ended: "Noted. The website says the ending now.",
@@ -221,7 +241,8 @@ export interface CoachResponse {
   ended?: Ended;
 }
 
-export type CallCoach = (messages: Anthropic.MessageParam[], onText: (delta: string) => void, replies: ReturnType<typeof toolReplies>) => Promise<CoachResponse>;
+/** onAnswered: his answer to their last words was taken within the call (the local bridge), to be said at once. */
+export type CallCoach = (messages: Anthropic.MessageParam[], onText: (delta: string) => void, replies: ReturnType<typeof toolReplies>, onAnswered: (reply: string) => void) => Promise<CoachResponse>;
 
 const offered = (request: ReturnType<typeof coachRequest>) => new Set(request.tools.map((t) => t.name));
 
@@ -270,7 +291,7 @@ const lastWords = (history: { role: string; content: string }[]) =>
 export function makeBridgeModels(url: string, sessionId: string, groupId: string, record: Record, mode: Mode = "training"): Models {
   const request = coachRequest(groupId, mode);
   const { system, model, tools } = request;
-  return coachWith(record, offered(request), practiceGroup(groupId, mode), async (messages, onText, replies) => {
+  return coachWith(record, offered(request), practiceGroup(groupId, mode), async (messages, onText, replies, onAnswered) => {
     const checkLines = conversationLines(messages.map((m) => ({
       role: m.role === "user" ? "user" : "assistant", content: typeof m.content === "string" ? m.content : "" })));
     const res = await fetch(url.replace(/\/$/, "") + "/coach", {
@@ -303,8 +324,9 @@ export function makeBridgeModels(url: string, sessionId: string, groupId: string
         const line = held.slice(0, at).trim();
         held = held.slice(at + 1);
         if (!line) continue;
-        const m = JSON.parse(line) as { text?: string; done?: CoachResponse; error?: string };
+        const m = JSON.parse(line) as { text?: string; answered?: string; done?: CoachResponse; error?: string };
         if (m.error) throw new Error("The local coach failed: " + m.error);
+        if (typeof m.answered === "string") onAnswered(m.answered);
         if (typeof m.text === "string") onText(m.text);
         if (m.done) return m.done;
       }
@@ -333,24 +355,39 @@ export function coachWith(record: Record, tools: Set<string>, group: GroupId | u
       const ending = newEnding(memberName(opening) ?? "", sceneOf(opening), group ? bankClaims(group) : [], hintsIn(history));
       let found: Promise<Asked> = Promise.resolve([]);
       let ended: Ended | undefined;
+      // His answer and goodbye, said as soon as his answer is taken, before the coaching; and whether any part of the
+      // ending was handed over, so that the ending is said though the coach never ends it.
+      let member = "";
+      let touched = false;
+      const sayMember = (reply: string) => {
+        if (member) return;
+        touched = true;
+        member = memberSays(reply);
+        if (said.length) say("\n\n");
+        say(member);
+        said.push(member);
+      };
       const replies = toolReplies(lastWords(history), underWay);
 
       for (let step = 0; step < 6; step++) {
-        let heard = "";
+        let heard = "", at = -1;
         const emit = (text: string) => {
           if (!text) return;
-          if (!heard && said.length) say("\n\n");
+          if (!heard) {
+            if (said.length) say("\n\n");
+            at = said.push("") - 1;
+          }
           heard += text;
+          said[at] = heard;
           say(text);
         };
         // In practice the coach says nothing in the turn that ends it, and the website cannot know in advance that a
         // turn ends: so his own words are held until the call ends, and dropped if it called a part of the ending.
         const hold = group ? heldWords(emit) : null;
         const spoken = toolMarkupFilter(hold ? hold.push : emit);
-        const res = await call(messages, (delta) => spoken.push(delta), replies);
+        const res = await call(messages, (delta) => spoken.push(delta), replies, sayMember);
         spoken.flush();
-        hold?.end(!res.content.some((b) => b.type === "tool_use" && (b.name === "check_point" || b.name === "end_practice")));
-        if (heard) said.push(heard);
+        hold?.end(!res.content.some((b) => b.type === "tool_use" && ENDING_TOOLS.includes(b.name)));
         record("coach", res.model, res.usage);
         if (res.stop_reason === "refusal") return { text: "", refused: true };
         const cutOff = res.stop_reason === "max_tokens";
@@ -384,20 +421,27 @@ export function coachWith(record: Record, tools: Set<string>, group: GroupId | u
             reply.roundStarted = true;
             reply.roundEnded = undefined;
             content = replies.start_practice;
-          } else if (within && (block.name === "check_point" || block.name === "end_practice")) {
+          } else if (within && ENDING_TOOLS.includes(block.name)) {
             content = "Noted.";
+          } else if (block.name === "answer_last_words") {
+            touched = true;
+            const verdict = judgeAnswer(ending, block.input as object, lines);
+            if (verdict === "taken") sayMember(ending.answer?.reply ?? "");
+            content = backReply(ending, verdict, CHECKED, ANSWER_REPLIES) || CHECKED[ANSWER_REPLIES[verdict]];
           } else if (block.name === "check_point") {
+            touched = true;
             const verdict = judgeClaim(ending, block.input as object, lines);
             // The check runs while the coach goes on to end_practice; the ending waits on what it finds.
             if (verdict === "taken" && ending.claim && findAnswer) found = findAnswer(ending.claim.answer, lines);
-            content = CHECKED[CLAIM_REPLIES[verdict]];
+            content = backReply(ending, verdict, CHECKED, CLAIM_REPLIES);
           } else if (block.name === "end_practice") {
+            touched = true;
             const verdict = judgeEnd(ending, block.input as object, lines);
             if (verdict === "taken" && ending.end) {
               const claim = ending.claim || null;
               ended = { claim, outcome: claim && outcomeOf(await found), end: ending.end };
             }
-            content = CHECKED[END_REPLIES[verdict]];
+            content = backReply(ending, verdict, CHECKED, END_REPLIES);
           } else if ((SAVE_TOOLS as string[]).includes(block.name)) {
             const save = saveFrom(block.name as SaveTool, (block.input ?? {}) as { [key: string]: unknown });
             if (save) {
@@ -412,14 +456,26 @@ export function coachWith(record: Record, tools: Set<string>, group: GroupId | u
         messages.push({ role: "user", content: results });
       }
 
+      // Whatever was sent back, the trainee hears the goodbye and the coaching made of the parts that were taken
+      // (blueprint #511, C13): a coach that never ended, or ran out of steps, leaves the rest out.
+      if (group && touched && !ended) {
+        const claim = ending.claim || null;
+        ended = { claim, outcome: claim && outcomeOf(await found), end: endFrom(ending) };
+      }
+
       if (ended && group) {
-        const words = endingToSay(group, ended);
-        if (said.length) say("\n\n");
-        say(words);
-        said.push(words);
+        const text = (v: unknown) => (typeof v === "string" ? v : "");
+        sayMember(text(ended.end.reply_to_them));
+        const words = coachingToSay(group, ended);
+        if (said[said.length - 1] === member) {
+          say(" " + words);
+          said[said.length - 1] += " " + words;
+        } else {
+          say("\n\n" + words);
+          said.push(words);
+        }
         reply.roundEnded = "practice";
         reply.roundStarted = undefined;
-        const text = (v: unknown) => (typeof v === "string" ? v : "");
         reply.practiceEnd = { worked: ended.end.worked, try_saying: triedWords(ended), next_topic: text(ended.end.next_topic), next_member: text(ended.end.next_member) };
       }
       reply.text = said.join("\n\n").trim();

@@ -204,7 +204,7 @@ export function nearestHers(quoted, lines) {
 export const newEnding = (member = "", scene = "", rows = [], hints = []) => {
   const list = [...rows];
   return { claim: null, rows: new Set(list.map((r) => (Array.isArray(r) ? r[0] : r))), claims: new Map(list.filter(Array.isArray)),
-    member, scene, hints, claimBack: false, saidBack: false, rowBack: false, tryBack: false, endBack: false, workedBack: false, replyBack: false, end: null };
+    member, scene, hints, claimBack: false, answerBack: false, endBack: false, answer: null, faults: [], end: null };
 };
 
 /** Whether words given as what a row's member says are copied from that row's first cell: six words in a row, or all
@@ -280,37 +280,31 @@ export function notSaid(text, cell, lines) {
   return false;
 }
 
-/** check_point: "taken", with the claim in state, or why it goes back: "not his" (its words are in no one line of
- *  his), "too late" (fewer than two of her turns come after it) or "no row" (the bank has no such row). It goes back
- *  once; the second time it is "none": the ending names no claim. Its words to try go back once, as "said before",
- *  when they say again what she or a hint said; if they still do, the claim is taken without them. */
+/** check_point: "taken", with the claim in state, or why it goes back, with every fault found named together in
+ *  state.faults and the first returned: "not his" (its words are in no one line of his), "too late" (fewer than two of
+ *  her turns come after it), "no row" (the bank has no such row), "not that row" (the words he copied are not that
+ *  row's), "never said" (he is said to have said what only the row's member says) or "said before" (its words to try
+ *  say again what she or a hint said). It goes back once. The second time, a claim that is not his, came too late, has
+ *  no row or tells her he said what he never said is "none": the ending names no claim; the other two are taken as
+ *  they are, the words to try left out when they say again what was said. */
 export function judgeClaim(state, input, lines) {
   const place = claimPlace(string(input?.claim), lines);
-  const why = !place ? "not his"
-    : herTurns(lines).filter((t) => t.at > place.at).length < TURNS_AFTER ? "too late"
-    : !state.rows.has(input?.row) || !string(input?.answer) ? "no row" : null;
-  if (why) {
-    if (state.claimBack) { state.claim = false; return "none"; }
+  const cell = state.claims.get(input?.row);
+  const faults = [];
+  if (!place) faults.push("not his");
+  else if (herTurns(lines).filter((t) => t.at > place.at).length < TURNS_AFTER) faults.push("too late");
+  if (!state.rows.has(input?.row) || !string(input?.answer)) faults.push("no row");
+  else if (state.claims.has(input.row) && !rowSays(string(input.row_says), cell)) faults.push("not that row");
+  if (notSaid(string(input?.answer), cell, lines) || notSaid(string(input?.try_saying), cell, lines)) faults.push("never said");
+  const repeated = saidBefore(string(input?.try_saying), lines, state.hints);
+  if (repeated) faults.push("said before");
+  if (faults.length && !state.claimBack) {
     state.claimBack = true;
-    return why;
+    state.faults = faults;
+    return faults[0];
   }
-  // The row goes back once when what he copied as its member's words is not in it; the second time it is taken as given.
-  if (state.claims.has(input.row) && !rowSays(string(input.row_says), state.claims.get(input.row)) && !state.rowBack) {
-    state.rowBack = true;
-    return "not that row";
-  }
-  // The answer and the words to try go back once when they say he said what only the row's member says.
-  const cell = state.claims.get(input.row);
-  if (notSaid(string(input.answer), cell, lines) || notSaid(string(input.try_saying), cell, lines)) {
-    if (state.saidBack) { state.claim = false; return "none"; }
-    state.saidBack = true;
-    return "never said";
-  }
-  const repeated = saidBefore(string(input.try_saying), lines, state.hints);
-  if (repeated && !state.tryBack) {
-    state.tryBack = true;
-    return "said before";
-  }
+  state.faults = [];
+  if (faults.some((f) => f !== "not that row" && f !== "said before")) { state.claim = false; return "none"; }
   state.claim = { ...place, row: input.row, next: nextWords(string(input.next_words), lines, place.at), answer: string(input.answer), trySaying: repeated ? "" : string(input.try_saying) };
   return "taken";
 }
@@ -318,34 +312,87 @@ export function judgeClaim(state, input, lines) {
 /** The site's answer to each verdict on a claim, by its name in CHECKED (src/anthropic.ts). */
 export const CLAIM_REPLIES = { taken: "taken", "not his": "notHis", "too late": "tooLate", "no row": "noRow", "not that row": "notThatRow", "never said": "notSaid", "said before": "saidBefore", none: "noClaim" };
 
-/** end_practice: "early" once when no claim was handed over before it, "not hers" once when the line that worked is
- *  not hers word for word, or "the hint's" when its words are the coach's own hint (four of the eight endings of Dec 22,
- *  2026, praised her for one), "not his" once when his answer to her last words holds what notHisToSay finds, else
- *  "taken", with the end in state: the line that worked in whole sentences; one still not her own, or still the
- *  hint's, replaced by the sentence of her own nearest to it; an answer still not his to say left out. */
-export function judgeEnd(state, input, lines) {
-  if (state.claim === null && !state.endBack) {
-    state.endBack = true;
-    return "early";
+/** The words her last turn said, when nothing of his comes after them: "" when his line is last. */
+function lastWords(lines) {
+  const out = [];
+  for (const line of [...(lines ?? [])].reverse()) {
+    const m = String(line).match(/^(Trainee|Member):\s*([\s\S]*)$/);
+    if (!m || m[1] === "Member") break;
+    if (!isTimeOut(m[2])) out.unshift(m[2]);
   }
+  return out.join(" ");
+}
+
+const FAREWELL = /\b(?:good ?bye|bye|take care|see you|talk (?:to you )?(?:later|soon)|thanks|thank you|have a (?:good|great|nice|blessed)|that'?s all|(?:i|we) (?:have|need|got) to go|gotta go|god bless)\b/i;
+
+/** Whether her last words need no answer from him: she said none, or only a goodbye (a farewell and no question, in a
+ *  line of fifteen words or fewer). */
+export function onlyGoodbye(lines) {
+  const said = lastWords(lines).trim();
+  return !said || (FAREWELL.test(said) && !said.includes("?") && words(said).length <= 15);
+}
+
+/** answer_last_words: his answer to her last words, the first part the coach hands over. "taken", with the answer in
+ *  state (state.answer.reply, empty when none was kept), or why it goes back once: "not his" (a thanks, a goodbye, a
+ *  reason for leaving, his name or a thing from the scene: notHisToSay) or "no answer" (empty, when her last words
+ *  were not only a goodbye). The second time it is taken with no answer when it still fails. */
+export function judgeAnswer(state, input, lines) {
+  const reply = string(input?.reply);
+  const wrong = notHisToSay(reply, state.member, state.scene);
+  const fault = wrong ? "not his" : !/\p{L}/u.test(reply) && !onlyGoodbye(lines) ? "no answer" : null;
+  if (fault && !state.answerBack) {
+    state.answerBack = true;
+    state.faults = [fault];
+    return fault;
+  }
+  state.faults = [];
+  state.answer = { reply: wrong ? "" : reply };
+  return "taken";
+}
+
+/** end_practice: "taken", with the end in state, or why it goes back, with every fault named together in state.faults
+ *  and the first returned: "early" (no claim was handed over before it), "no answer" (no answer to her last words
+ *  was handed over, and they were not only a goodbye), "not hers" (the line that worked is not hers word for word)
+ *  or "the hint's" (its words are the coach's own hint: four of the eight endings of Dec 22, 2026 praised her for
+ *  one). It goes back once; then the end is taken: the line that worked in whole sentences, or the sentence of her
+ *  own nearest to it when it is still not hers or still the hint's, and his answer as taken, else none. */
+export function judgeEnd(state, input, lines) {
   const worked = typeof input?.worked === "string" ? input.worked : "";
   const own = herSentences(lines, state.hints).filter((s) => !s.hint);
   const ownLines = own.map((l) => `Trainee: ${l.text}`);
   const hers = isHers(worked, ownLines);
   const hint = !hers && isHers(worked, lines);
-  if (!hers && !state.workedBack) {
-    state.workedBack = true;
-    return hint ? "the hint's" : "not hers";
+  const faults = [];
+  if (state.claim === null) faults.push("early");
+  if (state.answer === null && !state.answerBack && !onlyGoodbye(lines)) faults.push("no answer");
+  if (!hers) faults.push(hint ? "the hint's" : "not hers");
+  if (faults.length && !state.endBack) {
+    state.endBack = true;
+    if (faults.includes("no answer")) state.answerBack = true;
+    state.faults = faults;
+    return faults[0];
   }
-  const reply = typeof input?.reply_to_them === "string" ? input.reply_to_them : "";
-  const wrong = notHisToSay(reply, state.member, state.scene);
-  if (wrong && !state.replyBack) {
-    state.replyBack = true;
-    return "not his";
-  }
-  state.end = { ...input, worked: hers ? whole(worked, own.map((l) => l.text)) : nearestHers(worked, ownLines), reply_to_them: wrong ? "" : reply };
+  state.faults = [];
+  state.end = { ...input, worked: hers ? whole(worked, own.map((l) => l.text)) : nearestHers(worked, ownLines), reply_to_them: state.answer?.reply ?? "" };
   return "taken";
 }
 
+/** What the site tells the coach of a part that goes back: the answer to its first fault, or the answers to all of
+ *  them when it had several, so that the part goes back once with every fault named (table: CLAIM_REPLIES,
+ *  ANSWER_REPLIES or END_REPLIES; checked: the site's answers by name). */
+export function backReply(state, verdict, checked, table) {
+  const names = state.faults?.length > 1 ? state.faults : [verdict];
+  return [...new Set(names.map((f) => checked[table[f]]).filter(Boolean))].join("\n\n");
+}
+
 /** The site's answer to each verdict on an end, by its name in CHECKED (src/anthropic.ts). */
-export const END_REPLIES = { taken: "ended", early: "early", "not hers": "notHers", "the hint's": "hints", "not his": "notHisToSay" };
+export const END_REPLIES = { taken: "ended", early: "early", "no answer": "noAnswerYet", "not hers": "notHers", "the hint's": "hints" };
+
+/** The site's answer to each verdict on his answer to her last words, by its name in CHECKED (src/anthropic.ts). */
+export const ANSWER_REPLIES = { taken: "answered", "not his": "notHisToSay", "no answer": "noAnswer" };
+
+/** The ending as the website says it when the coach never handed it over, or stopped before it: the parts that were
+ *  taken, and none for the rest. */
+export function endFrom(state) {
+  return state.end ?? { worked: "", reply_to_them: state.answer?.reply ?? "", next_topic: "", next_member: "" };
+}

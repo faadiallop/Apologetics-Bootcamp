@@ -40,7 +40,7 @@ describe("C40: practice marks its conversation with its own start and end marks"
   const tools = coachRequest("islam", "practice").tools;
 
   it("offers a start mark with no drill, the point check, and an end mark", () => {
-    expect(tools.map((t) => t.name)).toEqual(["start_practice", "check_point", "end_practice"]);
+    expect(tools.map((t) => t.name)).toEqual(["start_practice", "answer_last_words", "check_point", "end_practice"]);
     const start = tools[0].input_schema as { properties?: Record<string, unknown> };
     expect(Object.keys(start.properties ?? {})).not.toContain("drill");
     expect(JSON.stringify(start)).not.toContain("full_conversation");
@@ -91,14 +91,14 @@ describe("the practice hint is one question, and the coaching is one claim whose
 
   it("says nothing in the ending turn", () => {
     expect(step(6)).toContain("In that turn you say nothing yourself");
-    expect(step(9)).toContain("there you say nothing, and only call `check_point` and then `end_practice`");
+    expect(step(9)).toContain("there you say nothing, and only call `answer_last_words`, then `check_point`, then `end_practice`");
   });
 
   it("asks for the claim's parts with check_point, and no answer or better words with end_practice", () => {
     const tools = coachRequest("islam", "practice").tools;
     const required = (name: string) => (tools.find((t) => t.name === name)!.input_schema as { required: string[] }).required;
     expect(required("check_point")).toEqual(["claim", "row", "row_says", "next_words", "answer", "try_saying"]);
-    expect(required("end_practice")).toEqual(["reply_to_them", "worked", "next_topic", "next_member"]);
+    expect(required("end_practice")).toEqual(["worked", "next_topic", "next_member"]);
   });
 });
 

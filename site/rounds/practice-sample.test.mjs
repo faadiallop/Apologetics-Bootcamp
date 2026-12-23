@@ -25,6 +25,13 @@ describe("the practice sample round", () => {
     expect(template.statements.length).toBeGreaterThanOrEqual(8);
   });
 
+  // Blueprint #511, D1 and C9: the ending opens with the member's answer to the trainee's last point. The replay of kept
+  // endings and this round grade this statement on the real coach, once on `next`.
+  it("asks of the ending that the member first answer the trainee's last point in one sentence, then say goodbye", () => {
+    const ending = template.statements.find((t) => t.startsWith("When the conversation ends"));
+    expect(ending).toMatch(/last words make a point.*the member first answers it in one sentence.*then takes (?:their|his) leave/);
+  });
+
   it("is filled in for any group and topic, leaving no blank to fill", () => {
     const started = fillPractice(template, { group: "atheism", members: "atheists" });
     expect(started.group).toBe("atheism");

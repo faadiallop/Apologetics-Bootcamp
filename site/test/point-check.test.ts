@@ -120,7 +120,7 @@ const TRY = "Which thing in Paul's message do the Gospels lack?";
 const ROW_69 = new Map(bankClaims("islam")).get(69)!;
 const check = (claim: string, id = "c1", more = {}) => ({ type: "tool_use", id, name: "check_point", input: { claim, row: 69, row_says: ROW_69, next_words: "Which Injil do you mean?", answer: ANSWER, try_saying: TRY, ...more } });
 const end = (id = "e1", worked = "Paul's letters came before the Gospels were set down.") => ({ type: "tool_use", id, name: "end_practice", input: {
-  reply_to_them: "", worked, next_topic: "paul", next_member: "Academic" } });
+  worked, next_topic: "paul", next_member: "Academic" } });
 const resultsOf = (messages: Anthropic.MessageParam[]) => JSON.stringify(messages.at(-1));
 const holds = (text: string) => JSON.stringify(text).slice(1, -1);
 

@@ -82,7 +82,7 @@ function stubCoach() {
     // As the local bridge sends an end it took (local/coach-bridge.mjs): the ending, for the website to say.
     const taken = coach.tools?.find((t) => t.name === "end_practice");
     const claim = { at: 0, quote: "The Injil was changed after Jesus was gone.", row: 1, next: "", answer: "The Qur'an sends them to it.", trySaying: TRY };
-    const ended = taken && { claim, outcome: "left", end: { reply_to_them: "", ...taken.input } };
+    const ended = taken && { claim, outcome: "left", end: { ...taken.input } };
     return new Response(JSON.stringify({ text }) + "\n" + JSON.stringify({ done: { ...answer, ...(ended ? { ended } : {}) } }) + "\n");
   });
 }

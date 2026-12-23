@@ -249,6 +249,7 @@ describe("the local coach bridge (local/coach-bridge.mjs)", () => {
     "Trainee: Which Injil do you mean?",
     "Member: Paul never even met Jesus, you know.",
     "Trainee: Did he preach another message than the ones who had?",
+    "Member: Well, I should be going.",
   ];
   const practice = {
     checked: CHECKED,
@@ -259,7 +260,7 @@ describe("the local coach bridge (local/coach-bridge.mjs)", () => {
   const tool = (id: string, name: string, input: Record<string, unknown> = {}) => assistant({ type: "tool_use", id, name: `mcp__coach__${name}`, input });
   const POINT = { claim: "The Injil we have today was corrupted by Paul", row: 69, next_words: "Which Injil do you mean?", answer: "Paul preached what the eyewitnesses preached.", try_saying: "x" };
   const CLAIM = { at: 0, quote: "The Injil we have today was corrupted by Paul, that much is plain.", row: 69, next: POINT.next_words, answer: POINT.answer, trySaying: "x" };
-  const END = { reply_to_them: "", worked: "Which Injil do you mean?", next_topic: "paul", next_member: "Academic" };
+  const END = { worked: "Which Injil do you mean?", next_topic: "paul", next_member: "Academic" };
 
   // Release run 51136006893 (Latter-day Saints): a point joined from two of his lines passed her question between
   // them as her reply.
@@ -273,7 +274,7 @@ describe("the local coach bridge (local/coach-bridge.mjs)", () => {
       result("claude-session-joined"),
     ], practice);
     expect(call.answered).toEqual(["Not his.", "No claim.", "Ended."]);
-    expect(lines.find((l) => l.done)!.done.ended).toEqual({ claim: null, outcome: null, end: END });
+    expect(lines.find((l) => l.done)!.done.ended).toEqual({ claim: null, outcome: null, end: { ...END, reply_to_them: "" } });
   }, 20000);
 
   it("sends back a claim she had too few turns to answer, and a row not in the bank, and asks the check of the next", async () => {
@@ -288,7 +289,7 @@ describe("the local coach bridge (local/coach-bridge.mjs)", () => {
           result(`claude-session-${why}`),
         ], practice);
         expect(call.answered).toEqual([why, "Taken.", "Ended."]);
-        expect(lines.find((l) => l.done)!.done.ended).toEqual({ claim: CLAIM, outcome: "unsure", end: END });
+        expect(lines.find((l) => l.done)!.done.ended).toEqual({ claim: CLAIM, outcome: "unsure", end: { ...END, reply_to_them: "" } });
       }
     } finally {
       unlinkSync(checkAnswer);
@@ -308,7 +309,7 @@ describe("the local coach bridge (local/coach-bridge.mjs)", () => {
         result("claude-session-taken"),
       ], practice);
       expect(lines.map((l) => l.text).filter(Boolean).join("")).not.toContain("AFTER THE END");
-      expect(lines.find((l) => l.done)!.done.ended).toEqual({ claim: CLAIM, outcome: "left", end: END });
+      expect(lines.find((l) => l.done)!.done.ended).toEqual({ claim: CLAIM, outcome: "left", end: { ...END, reply_to_them: "" } });
       expect(call).toBeNull();
     } finally {
       unlinkSync(checkAnswer);
@@ -354,6 +355,6 @@ describe("the local coach bridge (local/coach-bridge.mjs)", () => {
       result("claude-session-notsaid"),
     ], row);
     expect(call.answered).toEqual(["Never said.", "No claim.", "Ended."]);
-    expect(lines.find((l) => l.done)!.done.ended).toEqual({ claim: null, outcome: null, end: END });
+    expect(lines.find((l) => l.done)!.done.ended).toEqual({ claim: null, outcome: null, end: { ...END, reply_to_them: "" } });
   }, 20000);
 });

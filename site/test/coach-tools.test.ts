@@ -59,7 +59,7 @@ describe("the tool server", () => {
   it("hands the ending's parts to the bridge and answers with its judgement", async () => {
     const got: { path: string; body: unknown }[] = [];
     const url = await bridge(true, got);
-    const end = { reply_to_them: "", worked: "Which one?" };
+    const end = { worked: "Which one?" };
     expect(await call(url, [["check_point", { point: "A point of his." }], ["end_practice", end]])).toEqual(["judged at /check", "judged at /end"]);
     expect(got).toEqual([{ path: "/check", body: { point: "A point of his." } }, { path: "/end", body: end }]);
   }, 10000);

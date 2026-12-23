@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { claimPlace, herSentences, herTurns, hintsIn, isHers, judgeClaim, judgeEnd, nearestHers, newEnding, notHisToSay, outcomeOf, readFound, rowSays } from "../src/ending-parts.mjs";
+import { claimPlace, herSentences, herTurns, hintsIn, isHers, judgeAnswer, judgeClaim, judgeEnd, nearestHers, newEnding, notHisToSay, outcomeOf, readFound, rowSays } from "../src/ending-parts.mjs";
 import { bankClaims } from "../src/practice";
 import { BAD_GOODBYES, LDS } from "./kept-endings";
 
@@ -64,6 +64,7 @@ describe("check_point", () => {
       expect(state.claim).toBeNull();
       expect(judgeClaim(state, input, KARIM)).toBe("none");
       expect(state.claim).toBe(false);
+      state.answer = { reply: "" };
       expect(judgeEnd(state, { worked: "What makes you think he was only wounded and recovered" }, KARIM)).toBe("taken");
     }
     const mended = begin();
@@ -108,10 +109,12 @@ describe("what she is told of the claim", () => {
 // Release run 51136006893, atheism: the coaching's line that worked was "What would count as evidence against it?",
 // where she said "What do you think would count as evidence against it?".
 const ATHEISM = ["Member: Evolution explains all of it.", "Trainee: What do you think would count as evidence against it?", "Member: A rabbit in the Cambrian."];
-const fields = { reply_to_them: "", next_topic: "x", next_member: "x" };
+const fields = { next_topic: "x", next_member: "x" };
 const handed = (member = "", scene = "") => {
   const state = newEnding(member, scene);
   state.claim = false;
+  // His answer to her last words is handed over before the end (blueprint #511, C12).
+  state.answer = { reply: "" };
   return state;
 };
 
@@ -122,7 +125,7 @@ describe("end_practice", () => {
     expect(judgeEnd(state, misquoted, ATHEISM)).toBe("not hers");
     expect(state.end).toBeNull();
     expect(judgeEnd(state, misquoted, ATHEISM)).toBe("taken");
-    expect(state.end).toEqual({ ...fields, worked: "What do you think would count as evidence against it?" });
+    expect(state.end).toEqual({ ...fields, reply_to_them: "", worked: "What do you think would count as evidence against it?" });
   });
 
   it("takes her exact words at once", () => {
@@ -146,8 +149,8 @@ describe("end_practice", () => {
 });
 
 describe("his answer to her last words", () => {
-  const checked = (member: string) => handed(member, BAD_GOODBYES.find((g) => g.member === member)!.scene);
-  const end = (reply_to_them: string) => ({ ...fields, reply_to_them, worked: "What do you think would count as evidence against it?" });
+  const checked = (member: string) => newEnding(member, BAD_GOODBYES.find((g) => g.member === member)!.scene);
+  const SHE_ASKED = [...ATHEISM.slice(0, 2), "Member: Maybe.", "Trainee: Why do you say that?"];
 
   it("finds in each goodbye the coach wrote in the replays a thanks, a goodbye or a reason for leaving", () => {
     for (const g of BAD_GOODBYES) expect(notHisToSay(g.parting, g.member, g.scene), g.parting).toBe(g.why);
@@ -156,9 +159,9 @@ describe("his answer to her last words", () => {
   it("sends each of those back once, then leaves it out, so none of its words is said", () => {
     for (const g of BAD_GOODBYES) {
       const state = checked(g.member);
-      expect(judgeEnd(state, end(g.parting), ATHEISM)).toBe("not his");
-      expect(judgeEnd(state, end(g.parting), ATHEISM)).toBe("taken");
-      expect(state.end?.reply_to_them).toBe("");
+      expect(judgeAnswer(state, { reply: g.parting }, SHE_ASKED)).toBe("not his");
+      expect(judgeAnswer(state, { reply: g.parting }, SHE_ASKED)).toBe("taken");
+      expect(state.answer?.reply).toBe("");
     }
   });
 
@@ -168,12 +171,14 @@ describe("his answer to her last words", () => {
     expect(notHisToSay("Yes, I'll read Isaiah again.", "Doron", BAD_GOODBYES[2].scene)).toBeNull();
   });
 
-  it("takes an answer that is only his answer, and an empty one", () => {
-    for (const reply of ["Yes, I'll read Isaiah fifty-three again before we talk next.", ""]) {
-      const state = checked("Doron");
-      expect(judgeEnd(state, end(reply), ATHEISM)).toBe("taken");
-      expect(state.end?.reply_to_them).toBe(reply);
-    }
+  it("takes an answer that is only his answer, at once, and an empty one after one go back", () => {
+    const state = checked("Doron");
+    expect(judgeAnswer(state, { reply: "Yes, I'll read Isaiah fifty-three again before we talk next." }, SHE_ASKED)).toBe("taken");
+    expect(state.answer?.reply).toBe("Yes, I'll read Isaiah fifty-three again before we talk next.");
+    const empty = checked("Doron");
+    expect(judgeAnswer(empty, { reply: "" }, SHE_ASKED)).toBe("no answer");
+    expect(judgeAnswer(empty, { reply: "" }, SHE_ASKED)).toBe("taken");
+    expect(empty.answer?.reply).toBe("");
   });
 });
 

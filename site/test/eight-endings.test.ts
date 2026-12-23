@@ -45,9 +45,11 @@ const handed = (row: Row) => {
   const state = newEnding("", "", [1], hints);
   expect(judgeClaim(state, { claim: row.claim, row: 1, next_words: row.next ?? "", answer: "An answer.", try_saying: "Try this?" }, lines), row.talk).toBe("taken");
   if (!state.claim) throw new Error("no claim");
+  // His answer to her last words is handed over before the end (blueprint #511, C12).
+  state.answer = { reply: "" };
   return { state, lines, claim: state.claim };
 };
-const end = { reply_to_them: "", next_topic: "x", next_member: "x" };
+const end = { next_topic: "x", next_member: "x" };
 
 describe("the eight endings of Dec 22, through the website's code", () => {
   it("quote his claim in the whole sentence he said it in", () => {
