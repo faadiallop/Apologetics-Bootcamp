@@ -32,13 +32,16 @@ Run from the repo:
       The issues that measure/waiting.json at SHA names, one a line.
   python3 measure/release.py testers ISSUES.json MAIN
       "true" if the last release did not run the tester rounds, so this one does.
-  python3 measure/release.py reuse-source RUNS.json ARTIFACTS.json
-      The earlier releases whose passing results a release may reuse, newest first,
-      from the release workflow's runs and the repo's stored results (as GitHub's
-      REST API lists them): the run ids, one a line; nothing if there is none.
+  python3 measure/release.py lends RUN.json
+      "yes" if this workflow run (as GitHub's REST API gives it) is one whose
+      results a release may reuse: an earlier release, or the tests run after a
+      merge into next; else "no".
+  python3 measure/release.py undecided NEW_SHA [RESULTS.json ...]
+      The tests at NEW_SHA that none of these results ran, comma-separated: older
+      runs are read only while there are some.
   python3 measure/release.py reuse-plan NEW_SHA [RESULTS.json ...] --kept-out F --from-out F
       The tests to run at NEW_SHA ("all", or comma-separated, or nothing), given
-      the results of earlier releases, newest first; the passing results that
+      the results of earlier runs, newest first; the passing results that
       nothing they read has changed under; and the commits those came from.
   python3 measure/release.py merge --tests T --source SHA [--new NEW.json] [--kept KEPT.json] --out F
       The measure the release judges: the new run and the reused results together.
@@ -147,8 +150,8 @@ def measure_lines(path):
     if reused and reused.get("tests"):
         came_from = [f"`{sha[:8]}`" for sha in reused["from"].split(",")]
         lines = [f"Every test, {times} (cost ${data['cost']:.2f}); "
-                 f"{len(reused['tests'])} of them reused from the release{'s' if len(came_from) > 1 else ''} "
-                 f"of {', '.join(came_from)}, "
+                 f"{len(reused['tests'])} of them reused from the run{'s' if len(came_from) > 1 else ''} "
+                 f"at {', '.join(came_from)}, "
                  f"since nothing they read changed: {', '.join(f'`{t}`' for t in reused['tests'])}.", ""]
     lines += [f"- {model}: {p} of {n} statements pass" for model, (p, n) in by_model.items()]
     bad = [(t, s, v) for t, stmts in data["verdicts"].items() for s, v in stmts.items() if v != "pass"]
@@ -330,7 +333,7 @@ def gate(results, round_result, confirm=None, waiting=None, open_issues=()):
     waiting, open_issues = waiting or {}, set(open_issues)
     if round_result != "success":
         unmeasured = (" So the measure did not run, and nothing was spent on it; the next release still reuses what "
-                      "passed in earlier releases." if results is None else "")
+                      "already passed." if results is None else "")
         reasons.append(f"The site round or a practice round did not pass (they ended: {round_result}).{unmeasured}")
         if results is None:
             return reasons, notes
@@ -365,13 +368,28 @@ def testers_due(releases):
     return not releases or "## Tester rounds" not in (releases[0].get("body") or "")
 
 
-def reuse_runs(runs, artifacts):
-    """The ids of the releases whose passing results a release may reuse, newest first: every finished run of
-    main's copy of the release whose results GitHub still stores (90 days: measure.yml), stopped or gone out
-    alike. Without them, the tests they would have lent run again."""
-    stored = {a["workflow_run"]["id"] for a in artifacts if not a["expired"]}
-    return [r["id"] for r in sorted(runs, key=lambda r: r["run_number"], reverse=True)
-            if r["status"] == "completed" and r["head_branch"] == "main" and r["id"] in stored]
+# The runs whose results a release may reuse: its own, and the tests run after a merge into next
+# (coaching-tests.yml), which never run for a pull request.
+LENDERS = {".github/workflows/release.yml": ("main", ("workflow_dispatch", "schedule")),
+           ".github/workflows/coaching-tests.yml": ("next", ("push",))}
+
+
+def lends(run):
+    """Whether a workflow run is one whose stored results a release may reuse, stopped or gone out, clean or not:
+    a result that failed counts too, since a test's newest result decides (keep_passes)."""
+    branch, events = LENDERS.get(run["path"].split("@")[0], (None, ()))
+    return run["head_branch"] == branch and run["event"] in events
+
+
+def lenders(paths, new_sha):
+    """The results that lend. Each names the commit it was run at; one that is not behind NEW_SHA lends nothing."""
+    return [r for r in map(load_json, paths) if is_ancestor(r["rev"], new_sha)]
+
+
+def undecided(tests, results):
+    """The tests that none of these results ran, so that an older run may still lend its pass of them."""
+    ran = {r["test"] for data in results for r in data["results"]}
+    return [t for t in tests if t not in ran]
 
 
 def touched_groups(files):
@@ -412,7 +430,7 @@ def reuse_plan(old, files, tests, groups=None):
 
 
 def keep_passes(sources, files_since, tests, groups=None):
-    """({commit: rows kept from its run}, [tests to run]), from every earlier release's own run, newest first
+    """({commit: rows kept from its run}, [tests to run]), from every earlier run that lends, newest first
     (the owner, Dec 22, 2026: a pass is kept through any number of releases, stopped or gone out). SOURCES is
     [(commit, results)], each holding only the tests that run itself ran, and FILES_SINCE gives the files changed
     since a commit. A test's newest result decides, and it is judged by reuse_plan against everything changed
@@ -558,9 +576,11 @@ def main():
     te = sub.add_parser("testers")
     te.add_argument("issues")
     te.add_argument("main")
-    rs = sub.add_parser("reuse-source")
-    rs.add_argument("runs")
-    rs.add_argument("artifacts")
+    le = sub.add_parser("lends")
+    le.add_argument("run")
+    ud = sub.add_parser("undecided")
+    ud.add_argument("new_sha")
+    ud.add_argument("results", nargs="*")
     rp = sub.add_parser("reuse-plan")
     rp.add_argument("new_sha")
     rp.add_argument("results", nargs="*")
@@ -617,14 +637,15 @@ def main():
             print(issue)
     elif a.cmd == "testers":
         print("true" if testers_due(released(load_json(a.issues) or [], a.main)) else "false")
-    elif a.cmd == "reuse-source":
-        for run in reuse_runs(load_json(a.runs)["workflow_runs"], load_json(a.artifacts)["artifacts"]):
-            print(run)
+    elif a.cmd == "lends":
+        print("yes" if lends(load_json(a.run)) else "no")
+    elif a.cmd == "undecided":
+        from coverage import tests as tests_at
+        print(",".join(undecided(tests_at(a.new_sha), lenders(a.results, a.new_sha))))
     elif a.cmd == "reuse-plan":
         from coverage import tests as tests_at
         tests = tests_at(a.new_sha)
-        # Each run's results name the commit they were run at; one that is not behind NEW_SHA lends nothing.
-        sources = [(r["rev"], r) for r in map(load_json, a.results) if is_ancestor(r["rev"], a.new_sha)]
+        sources = [(r["rev"], r) for r in lenders(a.results, a.new_sha)]
         kept, run = keep_passes(sources, lambda sha: changed(sha, a.new_sha), tests, groups_at(a.new_sha))
         with open(a.kept_out, "w", encoding="utf-8") as fh:
             json.dump([r for rows in kept.values() for r in rows], fh, indent=1, ensure_ascii=False)
