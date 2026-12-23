@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { WORDINGS, coaching, endingToSay, heldWords, pickBy, triedWords } from "../src/ending";
+import { WORDINGS, betterWords, coaching, endingToSay, heldWords, pickBy } from "../src/ending";
 import type { EndingParts, Frame } from "../src/ending";
 import { oneOf } from "./wordings";
 import type { Ended } from "../src/ending";
@@ -80,10 +80,14 @@ describe("the whole ending", () => {
     end: { reply_to_them: "Yes, I'll read Matthew sixteen\nagain", worked: "What do you think Jesus meant by his promise?", next_topic: "church-lost", next_member: "Fading member" },
   };
 
-  it("gives the page the better words only when the ending says them", () => {
-    expect(triedWords(ended)).toBe("May we test it by what Jesus said?");
-    expect(triedWords({ ...ended, outcome: "unsure" })).toBe("May we test it by what Jesus said?");
-    expect(triedWords({ ...ended, claim: null, outcome: null })).toBe("");
+  // Release run 51202183594 (Dec 22, 2026), Latter-day Saints: words to try where the check had found her answer said
+  // again what she had said, and failed statement 7. They go with what she left out, and only with it.
+  it("gives better words, in the ending and on the page, only with what she left out", () => {
+    expect(betterWords(ended)).toBe("May we test it by what Jesus said?");
+    expect(betterWords({ ...ended, outcome: "unsure" })).toBe("");
+    expect(betterWords({ ...ended, claim: null, outcome: null })).toBe("");
+    expect(endingToSay("latter-day-saints", ended)).toContain("May we test it by what Jesus said?");
+    expect(endingToSay("latter-day-saints", { ...ended, outcome: "unsure" })).not.toMatch(/May we test it|Next time/);
   });
 
   // A check that could not be asked, as on a site with no key, finds nothing out.

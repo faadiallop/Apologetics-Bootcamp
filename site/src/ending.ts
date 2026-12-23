@@ -110,7 +110,7 @@ export function endingToSay(group: GroupId, ended: Ended): string {
     told: ended.claim ? ended.outcome ?? "unsure" : null,
     nextWords: text(ended.claim?.next),
     answer: text(ended.claim?.answer),
-    trySaying: text(ended.claim?.trySaying),
+    trySaying: betterWords(ended),
     worked: text(ended.end.worked),
     next: next && { topic: next.topic_name, member: next.member },
   };
@@ -118,8 +118,12 @@ export function endingToSay(group: GroupId, ended: Ended): string {
   return `<member>${/\p{L}/u.test(reply) ? sentence(reply) + " " : ""}${goodbye}</member> ` + coaching(parts);
 }
 
-/** The better words the ending said, for the page to show; "" when it said none. */
-export const triedWords = (ended: Ended) => (ended.claim ? text(ended.claim.trySaying) : "");
+/** The better words to try, said in the ending and shown on the page: only when she is told what she left out. When
+ *  the check found a line of hers that gives the answer, words to try would only say it again: in the release run of
+ *  Dec 22, 2026 (51202183594, Latter-day Saints), "Next time, try something like, 'Hebrews seven says Jesus has a
+ *  permanent priesthood'" stood where she had said "Hebrews 7:24 says Jesus holds his priesthood permanently", and the
+ *  round failed. Statement 7 of rounds/practice-sample.md asks for them only with what she left out. */
+export const betterWords = (ended: Ended) => (ended.claim && ended.outcome === "left" ? text(ended.claim.trySaying) : "");
 
 /** The coach's words in a practice turn, passed on as they stream while they are the member's (inside his marks),
  *  and held from the coach's first words outside them, with the space before them, until the call ends, since only

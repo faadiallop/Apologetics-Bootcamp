@@ -14,15 +14,16 @@ import { oneOf, said } from "./wordings";
 
 const { ending } = useFakeCoach();
 
-const { talks } = JSON.parse(readFileSync(join(__dirname, "..", "rounds", "point-check-cases.json"), "utf8")) as { talks: Record<string, { lines: string[] }> };
+const { talks } = JSON.parse(readFileSync(join(__dirname, "..", "rounds", "point-check-cases.json"), "utf8")) as { talks: Record<string, { lines: string[]; hints?: string[] }> };
 /** A kept conversation as the site holds it, from its lines. */
 const kept = (talk: string) => {
   const history: { role: "user" | "assistant"; content: string }[] = [{ role: "user", content: "[Site note, not said by the trainee: the practice begins.]" }];
   for (const line of talks[talk].lines) {
     const [, who, text] = line.match(/^(Trainee|Member): ([\s\S]*)$/)!;
     if (who === "Member") history.push({ role: "assistant", content: `<member>${text}</member>` });
-    // The hint between a time-out and her next line is the coach's, so it is in no line of the talk's.
-    else if (history.at(-1)!.role === "user") history.push({ role: "assistant", content: "Time out. Coach here. Try asking him, \"Why?\"" }, { role: "user", content: text });
+    // The hint between a time-out and her next line is the coach's, so it is in no line of the talk's: the one kept
+    // with the talk, where there is one.
+    else if (history.at(-1)!.role === "user") history.push({ role: "assistant", content: talks[talk].hints?.[0] ?? "Time out. Coach here. Try asking him, \"Why?\"" }, { role: "user", content: text });
     else history.push({ role: "user", content: text });
   }
   return history;
@@ -81,13 +82,15 @@ describe("a claim whose answer she gave earlier", () => {
 
 // Release run 51090601260, Latter-day Saints, the first try: she gave both of the bank's answers.
 describe("a claim she met", () => {
-  it("is told as an answer to have ready, with no fault, and never that she met it", async () => {
+  // Release run 51202183594 (Dec 22, 2026), Latter-day Saints: words to try that say again what she said failed
+  // statement 7, so a claim she met has none.
+  it("is told as an answer to have ready, with no fault, no words to try, and never that she met it", async () => {
     const lost = check("the church was never destroyed, it was taken from the earth for a time and then brought back", 4, "But Jesus also said he would be with his disciples always",
       "Jesus promised to be with those who teach his commands on earth, always, to the end of the age.");
     const met = "Jesus also said he would be with his disciples always, to the very end of the age, so how does a church taken from the earth for centuries fit with that promise?";
     const { reply } = await ending([[[lost], [end("so how does that fit with a church that was gone for centuries?", "many-churches", "Senior missionary")]]], kept("kyle-reformers"), `Theirs: ${met}`, "latter-day-saints");
-    expect(reply.text).toMatch(said(oneOf("claim", `"The way I was taught, the gates of Hades is the realm of the dead, and ${lost.input.claim}."`), oneOf("ready"), plain(lost.input.answer), oneOf("trySaying", `"${lost.input.try_saying}"`), oneOf("next", "So many churches", "a Senior missionary")));
-    expect(reply.text).not.toMatch(/left out|You met|You answered/);
+    expect(reply.text).toMatch(said(oneOf("claim", `"The way I was taught, the gates of Hades is the realm of the dead, and ${lost.input.claim}."`), oneOf("ready"), plain(lost.input.answer), oneOf("next", "So many churches", "a Senior missionary")));
+    expect(reply.text).not.toMatch(/left out|You met|You answered|Next time/);
   }, 20000);
 });
 

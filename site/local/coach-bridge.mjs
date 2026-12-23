@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { askClaudeCode, findAnswer } from "./point-check.mjs";
-import { CLAIM_REPLIES, END_REPLIES, judgeClaim, judgeEnd, newEnding, outcomeOf } from "../src/ending-parts.mjs";
+import { CLAIM_REPLIES, END_REPLIES, hintsIn, judgeClaim, judgeEnd, newEnding, outcomeOf } from "../src/ending-parts.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.COACH_BRIDGE_PORT || 8788);
@@ -88,7 +88,7 @@ function runCoach(body, write) {
   return new Promise((resolve) => {
     const run = randomUUID();
     spoken.set(run, false);
-    const ending = { request: body.check ?? null, checked: body.checked ?? {}, lines: body.checkLines ?? [], state: newEnding(body.member ?? "", body.scene ?? "", body.rows ?? []),
+    const ending = { request: body.check ?? null, checked: body.checked ?? {}, lines: body.checkLines ?? [], state: newEnding(body.member ?? "", body.scene ?? "", body.rows ?? [], hintsIn(body.messages ?? [])),
       found: Promise.resolve([]), finish: null };
     endings.set(run, ending);
     const { words, resume } = promptFor(body.session, body.messages);

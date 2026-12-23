@@ -10,11 +10,11 @@ import { COACH_MODEL } from "./pricing";
 import type { Usage } from "./pricing";
 import type { ChatMessage } from "./round";
 import { toolMarkupFilter } from "./markup";
-import { ANSWER_SLOT, LINES_SLOT, answerCheckRequest, conversationLines } from "./point-check";
+import { ANSWER_SLOT, LINES_SLOT, answerCheckRequest, conversationLines, traineeLines } from "./point-check";
 import type { AnswerCheck } from "./point-check";
-import { CLAIM_REPLIES, END_REPLIES, judgeClaim, judgeEnd, newEnding, outcomeOf } from "./ending-parts.mjs";
+import { CLAIM_REPLIES, END_REPLIES, hintsIn, judgeClaim, judgeEnd, newEnding, outcomeOf } from "./ending-parts.mjs";
 import type { Asked } from "./ending-parts.mjs";
-import { endingToSay, heldWords, triedWords } from "./ending";
+import { betterWords, endingToSay, heldWords } from "./ending";
 import { memberName } from "./member-name";
 import type { Ended } from "./ending";
 
@@ -184,8 +184,14 @@ export function askAgain(stop: string | null, toolCalls: number, content: Anthro
   return !content.some((b) => b.type === "text" && b.text.trim() !== "");
 }
 
-export const unheard = (then: string) =>
-  note(`he has heard nothing from you in this turn, because the tool was called before you spoke. ${then}`);
+/** The site's note when a tool came before any word of his: nothing was heard, so he says the whole reply now, from its
+ *  start, beginning with his answer to the trainee's last words, which it quotes. A static "Say now what he is to hear"
+ *  let him go on from where he had meant to be: in the release run of Dec 22, 2026 (51202183594), the coach saved
+ *  before speaking, then said only "Whenever you're ready, give me those three", leaving the trainee's question
+ *  unanswered and the three never set up. */
+export const unheard = (then: string, last = "") =>
+  note(`he has heard nothing from you in this turn, because the tool was called before you spoke. ${then}` +
+    (last ? ` Start from the beginning of your reply, with your answer to his last words: "${last.replace(/"/g, "'")}"` : ""));
 
 /** The website's answers to the parts of the ending (src/ending-parts.mjs judges them). */
 export const CHECKED = {
@@ -231,15 +237,23 @@ export function makeModels(apiKey: string, groupId: string, record: Record, mode
   }, findAnswer);
 }
 
-export const TOOL_REPLIES = {
-  start_round: "Noted." + unheard("Give the setup and the member's first line now, in full."),
-  end_round: "Noted." + unheard("Close the conversation and coach it now, in full."),
-  save_card: "Saved." + unheard("Say now what he is to hear, and nothing about the card."),
-  save_progress: "Saved." + unheard("Say now what he is to hear, and nothing about the card."),
-  save_round: "Saved." + unheard("Say now what he is to hear, and nothing about the card."),
-  save_milestones: "Saved." + unheard("Say now what he is to hear, and nothing about the card."),
-  start_practice: "Noted." + unheard("Set the scene and give the member's first line now, in full."),
+/** The site's answers to the tools that change nothing he hears, for a turn whose trainee last said `last`. */
+export const toolReplies = (last = "") => {
+  const saved = "Saved." + unheard("Say now, in full, all he is to hear in this turn, and nothing about the card.", last);
+  return {
+    start_round: "Noted." + unheard("Give the setup and the member's first line now, in full.", last),
+    end_round: "Noted." + unheard("Close the conversation and coach it now, in full.", last),
+    save_card: saved,
+    save_progress: saved,
+    save_round: saved,
+    save_milestones: saved,
+    start_practice: "Noted." + unheard("Set the scene and give the member's first line now, in full.", last),
+  };
 };
+
+/** What the trainee said last, as one line, without the site's notes. */
+const lastWords = (history: { role: string; content: string }[]) =>
+  traineeLines(history.filter((m) => m.role === "user").slice(-1) as ChatMessage[]).join(" ").replace(/\s+/g, " ").trim();
 
 /** The coach through the local bridge (local/coach-bridge.mjs), which runs it in Claude Code and answers the
  *  ending's tools itself, within the run. */
@@ -254,7 +268,7 @@ export function makeBridgeModels(url: string, sessionId: string, groupId: string
       headers: { "content-type": "application/json" },
       body: JSON.stringify({
         session: sessionId, model, system: system.map((s) => s.text), tools,
-        replies: TOOL_REPLIES, checked: CHECKED,
+        replies: toolReplies(lastWords(messages as { role: string; content: string }[])), checked: CHECKED,
         // The bridge judges the ending's parts and runs the check itself, within the run: this request, with the
         // answer and the conversation put in their places, the conversation's lines, and the bank's row numbers.
         check: mode === "practice" ? answerCheckRequest(ANSWER_SLOT, [LINES_SLOT]) : null,
@@ -306,9 +320,10 @@ export function coachWith(record: Record, tools: Set<string>, group: GroupId | u
       const said: string[] = [];
       const lines = group ? conversationLines(history) : [];
       const opening = history.find((m) => m.role === "assistant")?.content ?? "";
-      const ending = newEnding(memberName(opening) ?? "", sceneOf(opening), group ? bankRows(group) : []);
+      const ending = newEnding(memberName(opening) ?? "", sceneOf(opening), group ? bankRows(group) : [], hintsIn(history));
       let found: Promise<Asked> = Promise.resolve([]);
       let ended: Ended | undefined;
+      const replies = toolReplies(lastWords(history));
 
       for (let step = 0; step < 6; step++) {
         let heard = "";
@@ -350,15 +365,15 @@ export function coachWith(record: Record, tools: Set<string>, group: GroupId | u
             reply.roundEnded = undefined;
             if (typeof input.drill === "string") reply.drill = input.drill.toLowerCase();
             reply.member = input.member === 1 || input.member === 2 || input.member === 3 ? input.member : null;
-            content = TOOL_REPLIES.start_round;
+            content = replies.start_round;
           } else if (block.name === "end_round") {
             reply.roundEnded = typeof input.how === "string" ? input.how : "other";
             reply.roundStarted = undefined;
-            content = TOOL_REPLIES.end_round;
+            content = replies.end_round;
           } else if (block.name === "start_practice") {
             reply.roundStarted = true;
             reply.roundEnded = undefined;
-            content = TOOL_REPLIES.start_practice;
+            content = replies.start_practice;
           } else if (within && (block.name === "check_point" || block.name === "end_practice")) {
             content = "Noted.";
           } else if (block.name === "check_point") {
@@ -377,7 +392,7 @@ export function coachWith(record: Record, tools: Set<string>, group: GroupId | u
             const save = saveFrom(block.name as SaveTool, (block.input ?? {}) as { [key: string]: unknown });
             if (save) {
               reply.save = reply.save ? combineSaves(reply.save, save) : save;
-              content = TOOL_REPLIES[block.name as SaveTool];
+              content = replies[block.name as SaveTool];
             } else content = "The card was empty, so nothing was saved.";
           }
           results.push({ type: "tool_result", tool_use_id: block.id, content });
@@ -395,7 +410,7 @@ export function coachWith(record: Record, tools: Set<string>, group: GroupId | u
         reply.roundEnded = "practice";
         reply.roundStarted = undefined;
         const text = (v: unknown) => (typeof v === "string" ? v : "");
-        reply.practiceEnd = { worked: ended.end.worked, try_saying: triedWords(ended), next_topic: text(ended.end.next_topic), next_member: text(ended.end.next_member) };
+        reply.practiceEnd = { worked: ended.end.worked, try_saying: betterWords(ended), next_topic: text(ended.end.next_topic), next_member: text(ended.end.next_member) };
       }
       reply.text = said.join("\n\n").trim();
       return reply;

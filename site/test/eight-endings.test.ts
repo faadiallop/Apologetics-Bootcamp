@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { judgeClaim, judgeEnd, newEnding } from "../src/ending-parts.mjs";
+import { herSentences, judgeClaim, judgeEnd, newEnding } from "../src/ending-parts.mjs";
 import { endingToSay } from "../src/ending";
 
 // The parts the coach handed over in the eight whole endings of Dec 22, 2026 (branch one-claim-proof-3-results-dec22),
@@ -10,7 +10,7 @@ import { endingToSay } from "../src/ending";
 // this", and Doron's claim was only "Isaiah says it himself, over and over". And four of the eight praised, as hers, the
 // question the coach's own hint had given her.
 
-const { talks } = JSON.parse(readFileSync(join(__dirname, "..", "rounds", "point-check-cases.json"), "utf8")) as { talks: Record<string, { lines: string[] }> };
+const { talks } = JSON.parse(readFileSync(join(__dirname, "..", "rounds", "point-check-cases.json"), "utf8")) as { talks: Record<string, { lines: string[]; hints?: string[] }> };
 type Row = { talk: string; claim: string; whole: string; next?: string; nextWhole?: string; worked: string; praised: "taken" | "the hint's" };
 const EIGHT: Row[] = [
   { talk: "kyle-keys", claim: "that the Lord's day won't come except there come a falling away first",
@@ -41,8 +41,8 @@ const EIGHT: Row[] = [
     worked: "What would you want to look at to find out what the Christians of that day actually held?", praised: "taken" },
 ];
 const handed = (row: Row) => {
-  const { lines } = talks[row.talk];
-  const state = newEnding("", "", [1]);
+  const { lines, hints = [] } = talks[row.talk];
+  const state = newEnding("", "", [1], hints);
   expect(judgeClaim(state, { claim: row.claim, row: 1, next_words: row.next ?? "", answer: "An answer.", try_saying: "Try this?" }, lines), row.talk).toBe("taken");
   if (!state.claim) throw new Error("no claim");
   return { state, lines, claim: state.claim };
@@ -58,18 +58,28 @@ describe("the eight endings of Dec 22, through the website's code", () => {
     for (const row of EIGHT.filter((r) => r.next)) expect(handed(row).claim.next, row.talk).toBe(row.nextWhole);
   });
 
-  it("send back a line that worked when it is from her first turn after a time-out, and take the others", () => {
+  it("send back a line that worked when its words are the coach's hint, and take the others", () => {
     for (const row of EIGHT) {
       const { state, lines } = handed(row);
       expect(judgeEnd(state, { ...end, worked: row.worked }, lines), row.talk).toBe(row.praised);
     }
   });
 
-  it("praise no line, rather than the hint's, when the coach gives the hint's words again", () => {
+  // Release run 51202183594 (Dec 22, 2026), Islam: when the coach gave the hint's words a second time, the ending
+  // praised nothing, and the round failed statement 7 ("it never quotes a line Grace actually said"). A sentence of
+  // her own is praised instead, the one nearest to his pick.
+  it("praise a sentence of her own, not the hint's and never none, when the coach gives the hint's words again", () => {
     const { state, lines } = handed(EIGHT[4]);
     judgeEnd(state, { ...end, worked: EIGHT[4].worked }, lines);
     expect(judgeEnd(state, { ...end, worked: EIGHT[4].worked }, lines)).toBe("taken");
-    expect(state.end?.worked).toBe("");
+    const own = herSentences(lines, talks.karim.hints).filter((s) => !s.hint).map((s) => s.text);
+    expect(own).toContain(state.end?.worked);
+  });
+
+  it("take a sentence of her own that she said in the turn where she used the hint", () => {
+    const { state, lines } = handed(EIGHT[4]);
+    expect(judgeEnd(state, { ...end, worked: "I'd like to see where you read that." }, lines)).toBe("taken");
+    expect(state.end?.worked).toBe("I'd like to see where you read that.");
   });
 
   it("quote a line that worked in whole sentences, and take one from another turn once the hint's is sent back", () => {
