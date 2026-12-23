@@ -199,3 +199,26 @@ describe("his goodbye, said by the website", () => {
     expect(reply.text).toMatch(new RegExp(`^<member>Fair enough, I'll think about what would count against it\\. ${oneOf("goodbye")}</member> Coach here\\.`));
   }, 20000);
 });
+
+// Blueprint #511, T1 (C2): handed over twice, words he did not say are left out of the spoken ending, which goes on.
+describe("C2: words the member did not say, handed over twice", () => {
+  it("leaves the claim out of the spoken ending, which still goes out", async () => {
+    const history = [
+      { role: "user" as const, content: "[Site note, not said by the trainee: the practice begins.]" },
+      { role: "assistant" as const, content: "<member>Everyone answers for their own deeds, and Allah will forgive the wrong we have done, so nobody needs a sacrifice.</member>" },
+      { role: "user" as const, content: "What do you mean by forgiven?" },
+      { role: "assistant" as const, content: "<member>I mean God simply forgives the one who repents.</member>" },
+      { role: "user" as const, content: "How can you know that you are forgiven?" },
+      { role: "assistant" as const, content: "<member>I hope so. I should go.</member>" },
+      { role: "user" as const, content: "Goodbye." },
+    ];
+    const bad = check("Everyone answers for their own deeds, and Allah will forgive the wrong we have done", 58, "How can you know that you are forgiven?",
+      "You said Allah will forgive in sha' Allah, and John wrote that you may know that you have eternal life.");
+    const finish = end("How can you know that you are forgiven?", "crucifixion", "Street apologist (dawah)");
+    const { reply, replies } = await ending([[[bad], [bad], [finish]]], history, "none", "islam");
+    expect(answers(replies)).toEqual([CHECKED.notSaid, CHECKED.noClaim, CHECKED.ended]);
+    expect(reply.text).not.toMatch(/sha' Allah|sacrifice|eternal life/);
+    expect(reply.text).toMatch(/^<member>.*<\/member> Coach here\./);
+    expect(reply.text).toContain("Was Jesus crucified?");
+  }, 20000);
+});

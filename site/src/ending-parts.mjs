@@ -204,7 +204,7 @@ export function nearestHers(quoted, lines) {
 export const newEnding = (member = "", scene = "", rows = [], hints = []) => {
   const list = [...rows];
   return { claim: null, rows: new Set(list.map((r) => (Array.isArray(r) ? r[0] : r))), claims: new Map(list.filter(Array.isArray)),
-    member, scene, hints, claimBack: false, rowBack: false, tryBack: false, endBack: false, workedBack: false, replyBack: false, end: null };
+    member, scene, hints, claimBack: false, saidBack: false, rowBack: false, tryBack: false, endBack: false, workedBack: false, replyBack: false, end: null };
 };
 
 /** Whether words given as what a row's member says are copied from that row's first cell: six words in a row, or all
@@ -263,6 +263,23 @@ const string = (v) => (typeof v === "string" ? v.replace(/\s+/g, " ").trim() : "
 export const saidBefore = (words, lines, hints = []) =>
   fromHint(words, [...hints, ...linesOf(lines, "Trainee").map((l) => l.text)]);
 
+/** Words in his answer or her line to try that tell her he said something that stands in his words in the bank row
+ *  (its first cell) but in none of his lines: after "he said" or the like ("said", "says", "mentioned"...), three words in a
+ *  row that the row holds and no line of his does. In the release's Islam row 58, "in sha' Allah" is the bank's
+ *  member's; the coach told her he had said it when he had not. */
+export function notSaid(text, cell, lines) {
+  if (!cell) return false;
+  const row = spans(cell), his = linesOf(lines, "Member").map((l) => spans(l.text));
+  for (const m of String(text ?? "").matchAll(/\b(?:you|he|they|she|member)\s+(?:said|says|mentioned|mentions|claimed|claims|argued|argues|told (?:you|me|us)|added)\b([^.?!]*)/gi)) {
+    const w = words(m[1]);
+    for (let i = 0; i + 3 <= w.length; i++) {
+      const run = w.slice(i, i + 3);
+      if (find(row, run) >= 0 && !his.some((sp) => find(sp, run) >= 0)) return true;
+    }
+  }
+  return false;
+}
+
 /** check_point: "taken", with the claim in state, or why it goes back: "not his" (its words are in no one line of
  *  his), "too late" (fewer than two of her turns come after it) or "no row" (the bank has no such row). It goes back
  *  once; the second time it is "none": the ending names no claim. Its words to try go back once, as "said before",
@@ -282,6 +299,13 @@ export function judgeClaim(state, input, lines) {
     state.rowBack = true;
     return "not that row";
   }
+  // The answer and the words to try go back once when they say he said what only the row's member says.
+  const cell = state.claims.get(input.row);
+  if (notSaid(string(input.answer), cell, lines) || notSaid(string(input.try_saying), cell, lines)) {
+    if (state.saidBack) { state.claim = false; return "none"; }
+    state.saidBack = true;
+    return "never said";
+  }
   const repeated = saidBefore(string(input.try_saying), lines, state.hints);
   if (repeated && !state.tryBack) {
     state.tryBack = true;
@@ -292,7 +316,7 @@ export function judgeClaim(state, input, lines) {
 }
 
 /** The site's answer to each verdict on a claim, by its name in CHECKED (src/anthropic.ts). */
-export const CLAIM_REPLIES = { taken: "taken", "not his": "notHis", "too late": "tooLate", "no row": "noRow", "not that row": "notThatRow", "said before": "saidBefore", none: "noClaim" };
+export const CLAIM_REPLIES = { taken: "taken", "not his": "notHis", "too late": "tooLate", "no row": "noRow", "not that row": "notThatRow", "never said": "notSaid", "said before": "saidBefore", none: "noClaim" };
 
 /** end_practice: "early" once when no claim was handed over before it, "not hers" once when the line that worked is
  *  not hers word for word, or "the hint's" when its words are the coach's own hint (four of the eight endings of Dec 22,
