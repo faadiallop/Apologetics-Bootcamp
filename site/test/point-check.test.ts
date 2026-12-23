@@ -175,7 +175,7 @@ describe("the website takes the ending's parts and says the ending itself", () =
     expect(resultsOf(sent[1])).toContain(holds(CHECKED.notHis));
     expect(resultsOf(sent[2])).toContain(holds(CHECKED.noClaim));
     expect(asked).toHaveLength(0);
-    expect(reply.text).toMatch(new RegExp(`Coach here\\. ${oneOf("worked", `"${theirs}"`)} ${oneOf("next", "Did Paul change Jesus' message?", "an Academic")}$`));
+    expect(reply.text).toMatch(new RegExp(`Coach here\\. ${oneOf("worked", `"${theirs}"`)} ${oneOf("next", "Did Paul change Jesus' message?", "an academic")}$`));
   });
 
   it("sends back a claim she had too few turns to answer, and a row the bank does not hold, and takes the next claim", async () => {

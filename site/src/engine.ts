@@ -1,4 +1,5 @@
 import { oneAskFilter, withOneAsk } from "./hint";
+import { labelFilter, withoutLabel } from "./markup";
 import { memberName, ownNameFilter, withoutOwnName } from "./member-name";
 import { givenNames, ungivenNamesFilter, withoutUngivenNames } from "./given-names";
 import { CROSSINGS_COUNTED, CROSSINGS_NEEDED, TACTIC_NAMES, memberInHand } from "./card";
@@ -233,16 +234,19 @@ export async function takeTurn(session: Session, text: string, models: Models, s
 
   // A practice time-out's hint is cut to its first ask as it is passed on (hint.ts), and in practice the member's
   // own name is taken out of his lines (member-name.ts).
-  const hint = timeOut.length ? oneAskFilter(say) : null;
+  const label = opensPractice ? labelFilter(say) : null;
+  const spoken: Say = label ? (t) => label.push(t) : say;
+  const hint = timeOut.length ? oneAskFilter(spoken) : null;
   const name = session.mode === "practice" ? memberName(session.lines.find((l) => l.speaker === "coach")?.text ?? "") : null;
   // So are names the trainee never gave, where the member uses them as words of address (given-names.ts).
   const given = session.mode === "practice" ? givenNames(session.lines.filter((l) => l.speaker === "trainee").map((l) => l.text)) : null;
-  const ungiven = given ? ungivenNamesFilter(hint ? (t) => hint.push(t) : say, given) : null;
-  const own = ownNameFilter(ungiven ? (t) => ungiven.push(t) : hint ? (t) => hint.push(t) : say, name);
+  const ungiven = given ? ungivenNamesFilter(hint ? (t) => hint.push(t) : spoken, given) : null;
+  const own = ownNameFilter(ungiven ? (t) => ungiven.push(t) : hint ? (t) => hint.push(t) : spoken, name);
   const coach = await models.coach(messagesFor(session), (t) => own.push(t), underWay);
   own.flush();
   ungiven?.flush();
   hint?.flush();
+  label?.flush();
   if (coach.refused) {
     say("\n\n" + REFUSED);
     return { reply: REFUSED };
@@ -250,7 +254,8 @@ export async function takeTurn(session: Session, text: string, models: Models, s
 
   const owned = withoutOwnName(coach.text, name);
   const named = given ? withoutUngivenNames(owned, given) : owned;
-  const said = (hint ? withOneAsk(named) : named).trim();
+  const asked = hint ? withOneAsk(named) : named;
+  const said = (opensPractice ? withoutLabel(asked) : asked).trim();
   if (said) session.lines.push({ speaker: "coach", text: said });
   else say(REFUSED);
 
