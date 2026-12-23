@@ -42,12 +42,12 @@ describe("the training's states on the panel", () => {
 describe("the page's modes", () => {
   const script = [...readFileSync("public/index.html", "utf8").matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]).join("\n");
 
-  it("C1: MODES is a frozen object of exactly the five states", () => {
+  it("C1: MODES is a frozen object of exactly the six states", () => {
     const declared = script.match(/^const MODES = [^\n]*;$/m);
     expect(declared, "a one-line `const MODES = ...;` in the page's script").not.toBeNull();
     const MODES = new Function(`${declared![0]} return MODES;`)();
     expect(Object.isFrozen(MODES)).toBe(true);
-    expect(Object.values(MODES).sort()).toEqual(["idle", "listening", "speaking", "thinking", "waiting"]);
+    expect(Object.values(MODES).sort()).toEqual(["idle", "listening", "sending", "speaking", "thinking", "waiting"]);
   });
 
   it("C1: no assignment or comparison of mode uses a bare string", () => {
