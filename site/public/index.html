@@ -347,7 +347,7 @@
   #live[data-state="turn"] .r1, #live[data-state="turn-no-round"] .r1 { box-shadow: inset 0 0 0 2px rgba(255,255,255,.7); }
   #live[data-state="timeout"] .orb, #live[data-state="lesson"] .orb, #live[data-state="coaching"] .orb { background: var(--ink); }
   #live[data-state="timeout"] .orb i, #live[data-state="lesson"] .orb i, #live[data-state="coaching"] .orb i { background: #fff; }
-  #live[data-state="thinking"] .orb { opacity: .7; animation: breathe 1.2s ease-in-out infinite alternate; }
+  #live:is([data-state="thinking"], [data-state="sending"]) .orb { opacity: .7; animation: breathe 1.2s ease-in-out infinite alternate; }
   #live[data-state="muted"] .orb, #live[data-state="muted-no-round"] .orb { opacity: .45; }
   @keyframes breathe { from { opacity: .6; } to { opacity: .8; } }
   #live.speaking .r1 { animation: pulse 2.4s ease-in-out infinite; }
@@ -446,7 +446,7 @@
 
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none !important; transition: opacity .2s !important; }
-    #live[data-state="thinking"] .orb { opacity: .7; }
+    #live:is([data-state="thinking"], [data-state="sending"]) .orb { opacity: .7; }
   }
 </style>
 </head>
@@ -644,7 +644,7 @@ const store = (() => {
 let token = store.getItem("invite-code") || store.getItem("owner-token") || "";
 let session = null, group = "";
 let trainingId = 0;
-const MODES = Object.freeze({ idle: "idle", thinking: "thinking", speaking: "speaking", listening: "listening", waiting: "waiting" });
+const MODES = Object.freeze({ idle: "idle", thinking: "thinking", speaking: "speaking", listening: "listening", sending: "sending", waiting: "waiting" });
 let mode = MODES.idle;
 let micOn = true;
 let listening = null;
@@ -861,12 +861,15 @@ function say(text) {
 
 const PAUSE_MS = 600;
 const MORE_MS = 2000;
+// Sound still on its way from the microphone when he presses Mute; a wireless one takes about this long.
+const LAST_SOUND_MS = 250;
 const EARS = {
   model: "v5",
   startOnLoad: false,
   redemptionMs: PAUSE_MS,
   preSpeechPadMs: 400,
   minSpeechMs: 250,
+  submitUserSpeechOnPause: true,
   baseAssetPath: "https://cdn.jsdelivr.net/npm/@ricky0123/vad-web@0.0.31/dist/",
   onnxWASMBasePath: "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/",
 };
@@ -918,7 +921,7 @@ function waitForMic(listenAgain, resolve, reject) {
 function listen() {
   return new Promise((resolve, reject) => {
     const pieces = [];
-    let over = false, speaking = false, unheard = 0, wait = 0, heard = Promise.resolve();
+    let over = false, speaking = false, finishing = false, unheard = 0, wait = 0, heard = Promise.resolve();
     const stop = () => {
       over = true;
       clearTimeout(wait);
@@ -927,10 +930,25 @@ function listen() {
     };
     const done = (words) => { if (!over) { stop(); resolve(words); } };
     const fail = (error) => { if (!over) { stop(); reject(error); } };
-    const paused = () => { stop(); waitForMic(listen, resolve, reject); };
-    if (!micOn) return paused();
+    const listenAgain = () => { stop(); listen().then(resolve, reject); };
+    const finish = () => {
+      finishing = true;
+      setMode(MODES.sending);
+      setTimeout(() => {
+        if (over) return;
+        ears.then((e) => e.pause())
+          .then(() => heard)
+          .then(() => { if (!over) pieces.length ? done(pieces.join(" ")) : listenAgain(); })
+          .catch(fail);
+      }, LAST_SOUND_MS);
+    };
+    if (!micOn) { stop(); return waitForMic(listen, resolve, reject); }
     setMode(MODES.listening);
-    listening = { answer: done, pause: paused, resume() {} };
+    listening = {
+      answer: done,
+      pause() { if (!finishing) speaking || unheard || pieces.length ? finish() : listenAgain(); },
+      resume() {},
+    };
 
     onSpeech = () => { speaking = true; clearTimeout(wait); };
     onPiece = (sound) => {
@@ -961,6 +979,7 @@ function listen() {
 let hearingMode = "whisper";
 const RATE = 16000;
 const QUIET_MS = 60000;
+const FINISH_MS = 10000;
 const VOICED = 0.02;
 
 const CAPTURE = `
@@ -1025,7 +1044,7 @@ function streamSocket() {
     reached: false,
     send(chunk) {
       if (ws.readyState === WebSocket.OPEN) ws.send(chunk);
-      else if (ws.readyState === WebSocket.CONNECTING && early.length < 125) early.push(chunk);
+      else if (ws.readyState === WebSocket.CONNECTING && (early.length < 125 || typeof chunk === "string")) early.push(chunk);
     },
   };
   ws.onopen = () => {
@@ -1071,20 +1090,33 @@ function takeAhead() {
 
 function listenStreamed() {
   return new Promise((resolve, reject) => {
-    let over = false, ws = null, quiet = 0;
+    let over = false, ws = null, quiet = 0, lastSound = 0, giveUp = 0, speech = false, finishing = false;
+    const began = performance.now();
     const stop = () => {
       over = true;
-      clearTimeout(quiet);
+      [quiet, lastSound, giveUp].forEach(clearTimeout);
       streaming = listening = null;
       try { if (ws) ws.close(); } catch {}
     };
     const done = (words) => { if (!over) { stop(); resolve(words); } };
     const fail = (error) => { if (!over) { stop(); reject(error); } };
-    const paused = () => { stop(); waitForMic(listenStreamed, resolve, reject); };
-    const quietFor = () => { micOn = false; paused(); };
-    if (!micOn) { dropAhead(); return paused(); }
+    const lost = () => fail(socket.reached && navigator.onLine !== false ? Object.assign(new Error("unheard"), { reason: "unheard" }) : unreachable());
+    const listenAgain = () => { stop(); listenStreamed().then(resolve, reject); };
+    const quietFor = () => { micOn = false; listenAgain(); };
+    const finish = () => {
+      finishing = true;
+      clearTimeout(quiet);
+      setMode(MODES.sending);
+      lastSound = setTimeout(() => { streaming = null; socket.send(JSON.stringify({ type: "finish" })); }, LAST_SOUND_MS);
+      giveUp = setTimeout(lost, FINISH_MS);
+    };
+    if (!micOn) { dropAhead(); return waitForMic(listenStreamed, resolve, reject); }
     setMode(MODES.listening);
-    listening = { answer: done, pause: paused, resume() {} };
+    listening = {
+      answer: done,
+      pause() { if (!finishing) speech || lastPieceEnd > began ? finish() : listenAgain(); },
+      resume() {},
+    };
     quiet = setTimeout(quietFor, QUIET_MS);
     const opened = takeAhead();
     const socket = opened ? opened.socket : streamSocket();
@@ -1094,13 +1126,13 @@ function listenStreamed() {
     ws.onmessage = (e) => {
       let m = {};
       try { m = JSON.parse(e.data); } catch {}
-      if (m.type === "speech") clearTimeout(quiet);
+      if (m.type === "speech") { speech = true; clearTimeout(quiet); }
       if (m.type === "heard") done(m.text);
-      if (m.type === "quiet") { if (!over) quietFor(); }
+      if (m.type === "quiet") { if (!over) finishing ? listenAgain() : quietFor(); }
       if (m.type === "refused") fail(Object.assign(new Error(m.error || "refused"), { reason: m.reason }));
       if (m.type === "lost") fail(Object.assign(new Error("unheard"), { reason: "unheard" }));
     };
-    ws.onclose = () => fail(socket.reached && navigator.onLine !== false ? Object.assign(new Error("unheard"), { reason: "unheard" }) : unreachable());
+    ws.onclose = lost;
     if (opened) opened.heard.forEach((e) => ws.onmessage(e));
     openStreamMic().catch((error) => fail(new Error(error && (error.name === "NotAllowedError" || error.name === "SecurityError") ? "not-allowed" : "audio-capture")));
   });
@@ -1912,6 +1944,7 @@ function enterLive(g, practice = null) {
 function liveState() {
   if (mode === MODES.waiting) return live.inRound ? "muted" : "muted-no-round";
   if (mode === MODES.listening) return live.inRound ? "turn" : "turn-no-round";
+  if (mode === MODES.sending) return "sending";
   if (mode === MODES.speaking) {
     if (live.floor === "member") return "member";
     if (live.inRound) return "timeout";
@@ -1943,6 +1976,7 @@ function renderLive() {
     member: [`${name} is speaking`, live.scene || `${name} is the member in this round`],
     turn: ["Your turn: speak now", `${name} is listening`],
     "turn-no-round": ["Your turn: speak now", "The coach is listening"],
+    sending: ["Sending what you said…", "One moment"],
     thinking: ["Thinking…", "One moment"],
     muted: [`Mic off: ${name} can't hear you`, "Tap Unmute to answer"],
     "muted-no-round": ["Mic off: the coach can't hear you", "Tap Unmute to answer"],
@@ -1972,7 +2006,7 @@ function renderLive() {
   $("mute-cap").textContent = muted ? "Unmute" : "Mute";
   $("mute").classList.toggle("on", muted);
   $("mute").querySelector("use").setAttribute("href", muted ? "#i-mic-off" : "#i-mic");
-  let kind = ["member", "turn", "muted"].includes(st) && live.inRound ? "timeout" : COACH_STATES.includes(st) ? "again" : null;
+  let kind = ["member", "turn", "sending", "muted"].includes(st) && live.inRound ? "timeout" : COACH_STATES.includes(st) ? "again" : null;
   const centre = $("centre"), focused = document.activeElement === centre;
   if (!kind && focused) kind = live.centre;
   centre.hidden = !kind;
@@ -1983,7 +2017,7 @@ function renderLive() {
     $("centre-cap").textContent = kind === "timeout" ? "Or say “time out”" : "Hear that again";
     centre.setAttribute("aria-disabled", String(st === "thinking" || (kind === "again" && !live.lastReply)));
   }
-  const said = st === "turn" || st === "turn-no-round" ? "Your turn: speak now" : st.startsWith("muted") ? head : COACH_STATES.includes(st) ? "Coach is speaking" : "";
+  const said = st === "turn" || st === "turn-no-round" ? "Your turn: speak now" : st === "sending" || st.startsWith("muted") ? head : COACH_STATES.includes(st) ? "Coach is speaking" : "";
   if (said && said !== live.announced) announce(said);
   live.announced = said;
   if (!$("panel").hidden) renderPanel();
