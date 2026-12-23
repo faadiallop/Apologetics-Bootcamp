@@ -47,6 +47,9 @@
   #code { margin-top: .75rem; background: var(--panel); border: 2px solid var(--navy); border-radius: 1rem; padding: .75rem 1rem; }
   #code p { color: inherit; }
   #code code { font-size: 1.3rem; letter-spacing: .05em; user-select: all; }
+  #trouble { background: var(--panel); border: 2px solid var(--red); border-radius: 1rem; padding: .75rem 1rem; margin-bottom: .75rem; }
+  #trouble b { color: var(--red); }
+  #trouble small { display: block; margin-top: .35rem; color: var(--soft); overflow-wrap: anywhere; }
   .paused { color: var(--red); font-weight: 600; }
   #detail { background: var(--panel); border: 1px solid var(--line); border-radius: 1rem; padding: .25rem 1rem 1rem; margin-top: 1.5rem; }
   #sessions button { margin: .15rem .3rem .15rem 0; }
@@ -66,6 +69,7 @@
 </form>
 
 <div id="app" hidden>
+  <div id="trouble" role="status" hidden><b>The coach can't answer anyone.</b> <span id="troubleWhy"></span> <small id="troubleSaid"></small></div>
   <div id="totals"></div>
   <p><button id="pause" class="stop"></button> <span id="pausedNote" class="paused" hidden>Training is paused for everyone.</span></p>
 
@@ -123,6 +127,21 @@ function cell(text, cls) { const td = document.createElement("td"); td.textConte
 
 function codeCell(code) { const td = document.createElement("td"); const c = document.createElement("code"); c.textContent = code; c.style.userSelect = "all"; td.append(c); return td; }
 
+// Why the coach could not answer, as src/coach-down.ts names it, and what to do about it.
+const TROUBLE = {
+  credit: "The site's Anthropic account is out of credit. Add credit under Billing in the Claude Console.",
+  limit: "The site's Anthropic account has reached its spending limit. Raise it under Limits in the Claude Console, or wait until it resets.",
+  key: "Anthropic refused the site's key. Give the site a key that works (site/README.md, ANTHROPIC_API_KEY).",
+  request: "Anthropic could not accept what the site sent. That is a fault in the site's code.",
+  site: "The site itself failed. That is a fault in the site's code, and its log has more.",
+};
+function showTrouble(t) {
+  $("trouble").hidden = !t;
+  if (!t) return;
+  $("troubleWhy").textContent = TROUBLE[t.why] || TROUBLE.site;
+  $("troubleSaid").textContent = `Last seen ${new Date(t.at).toLocaleString()}. The message was: ${t.said}`;
+}
+
 async function refresh() {
   const [status, users, signins] = await Promise.all([api("/api/status"), api("/api/admin/users"), api("/api/admin/signins")]);
   if (!status.ok || !users.ok) return false;
@@ -133,6 +152,7 @@ async function refresh() {
   }));
   const s = status.data.spent_usd, l = status.data.limits_usd;
   paused = status.data.paused;
+  showTrouble(status.data.coach_trouble);
   $("pause").textContent = paused ? "Resume training" : "Pause all training";
   $("pausedNote").hidden = !paused;
   $("totals").replaceChildren(...[
