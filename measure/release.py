@@ -45,6 +45,11 @@ Run from the repo:
       nothing they read has changed under; and the commits those came from.
   python3 measure/release.py merge --tests T --source SHA [--new NEW.json] [--kept KEPT.json] --out F
       The measure the release judges: the new run and the reused results together.
+  python3 measure/release.py coach SITE_URL
+      Whether the deployed site's coach can answer, asked of the site itself, which
+      makes one small real call on its own key: exits 1 if what the site sent was
+      refused or the site gave no answer, so the deploy is undone; 0 otherwise, with
+      a line saying what is wrong with the account or the key, which no rollback mends.
   python3 measure/release.py failure STAGE SHA BASE RUN_URL [--reasons F] [--moved yes] [--why W]
       The issue the release files in this repo when STAGE (look, checks,
       gate, publish or schema) went wrong: prints its title, then its body.
@@ -58,6 +63,8 @@ import os
 import re
 import subprocess
 import sys
+import time
+import urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -476,6 +483,52 @@ WAIT_NOTE = ("No release starts while this issue is open. Once it is closed, the
               "`next` as it then stands, when the owner next starts one.")
 
 
+# What the site's own check answers (site/src/coach-down.ts), and what the owner does about it.
+COACH_TROUBLE = {
+    "credit": "The site's Anthropic account is out of credit: add credit under Billing in the Claude Console.",
+    "limit": "The site's Anthropic account has reached its spending limit: raise it in the Claude Console, or wait for it to reset.",
+    "key": "Anthropic refused the site's key: give the site one that works (site/README.md).",
+    "busy": "Anthropic's service was busy each time it was asked, so this could not be settled.",
+}
+
+
+def coach(answer):
+    """(go, line) from the site's answer to its coach check; go is None where asking again may settle it."""
+    if not isinstance(answer, dict) or "ok" not in answer:
+        return None, "The live site gave no answer to whether its coach can answer."
+    if answer["ok"] is True:
+        return True, "The live site's coach answered on the site's own key."
+    why = answer.get("why")
+    if why == "busy":
+        return None, "The coach on the live site can't answer yet. " + COACH_TROUBLE["busy"]
+    if why in COACH_TROUBLE:
+        return True, "**The coach on the live site can't answer anyone.** " + COACH_TROUBLE[why]
+    return False, "Anthropic could not accept what the live site sent, so its coach can't answer. The site's log has the reason."
+
+
+def ask_coach(url):
+    try:
+        with urllib.request.urlopen(urllib.request.Request(
+                url.rstrip("/") + "/api/coach-check", method="POST", headers={"User-Agent": "bootcamp-checks"}), timeout=90) as res:
+            return json.load(res)
+    except (OSError, ValueError):
+        return None
+
+
+def coach_on(url, ask=ask_coach, wait=time.sleep, tries=5):
+    """Asks until the answer settles it. A service still busy at the end lets the release go, with its line; a site
+    that never answered at all does not."""
+    answer = None
+    for i in range(tries):
+        if i:
+            wait(20)
+        answer = ask(url)
+        go, line = coach(answer)
+        if go is not None:
+            return go, line
+    return answer is not None and "ok" in answer, line
+
+
 def failure(stage, sha, base, run_url, reasons=None, moved=False, why=""):
     """(title, body) of the issue the release files in this repo, labelled `release-failed`."""
     short = sha[:8] if sha else ""
@@ -592,6 +645,8 @@ def main():
     m.add_argument("--new")
     m.add_argument("--kept")
     m.add_argument("--out", required=True)
+    co = sub.add_parser("coach")
+    co.add_argument("url")
     f = sub.add_parser("failure")
     f.add_argument("stage")
     f.add_argument("sha")
@@ -635,6 +690,10 @@ def main():
     elif a.cmd == "waiting-issues":
         for issue in sorted(set(waiting_at(a.rev).values())):
             print(issue)
+    elif a.cmd == "coach":
+        go, line = coach_on(a.url)
+        print(line)
+        return 0 if go else 1
     elif a.cmd == "testers":
         print("true" if testers_due(released(load_json(a.issues) or [], a.main)) else "false")
     elif a.cmd == "lends":

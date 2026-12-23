@@ -136,6 +136,20 @@ class OneReplyForAll(unittest.TestCase):
         code, _, asks = self.run_main(lambda c, n: (c != "STATEMENT B" or n > 1, "", 0.01))
         self.assertEqual((code, asks.count("STATEMENT B")), (0, 3))
 
+    def test_a_statement_with_no_call_is_asked_once_more(self):
+        # Dec 23, 2026: one statement of 150 came back with no call, and the check went red on it alone.
+        code, _, asks = self.run_main(lambda c, n: (None if (c, n) == ("STATEMENT B", 1) else True, "", 0.01))
+        self.assertEqual((code, asks.count("STATEMENT B")), (0, 2))
+
+    def test_a_statement_that_never_gets_a_call_still_fails_the_check(self):
+        code, text, asks = self.run_main(lambda c, n: (None if c == "STATEMENT B" else True, "", 0.01))
+        self.assertEqual((code, asks.count("STATEMENT B")), (1, 2))
+        self.assertIn("No call was made", text)
+
+    def test_a_statement_asked_again_for_no_call_that_then_fails_is_asked_twice_more(self):
+        code, _, asks = self.run_main(lambda c, n: (None if (c, n) == ("STATEMENT B", 1) else (c != "STATEMENT B" or n > 2), "", 0.01))
+        self.assertEqual((code, asks.count("STATEMENT B")), (0, 4))
+
     def test_a_fail_the_cap_left_no_room_to_ask_again_fails_the_check(self):
         code, _, asks = self.run_main(lambda c, n: (c != "STATEMENT B", "", 0.05), "0.12")
         self.assertEqual((code, asks.count("STATEMENT B")), (1, 1))
