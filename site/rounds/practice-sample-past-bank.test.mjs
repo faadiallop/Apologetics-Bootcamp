@@ -9,7 +9,7 @@ import { groupMaterial } from "./group-material.mjs";
 // Blueprint 511, T2, C5: the practice round that presses the member one point past his group's bank, run on `next`
 // once for Jewish people and once for Islam. The paid run is not made here; these checks cover what it needs.
 const here = dirname(fileURLToPath(import.meta.url));
-const round = parseRound(readFileSync(join(here, "practice-past-bank.md"), "utf8"));
+const round = parseRound(readFileSync(join(here, "practice-sample.md"), "utf8"));
 
 describe("C5: the round that presses the member past his bank", () => {
   it("is a graded practice round that gives the grader the group's material", () => {
