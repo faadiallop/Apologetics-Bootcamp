@@ -229,12 +229,67 @@ export function nearestHers(quoted, lines) {
   return best.s;
 }
 
+// Where no row of the bank answers his moment, the coach gives an answer of his own and names what it rests on: a row
+// of the bank ("row 12"), a row of "Their answers" ("their answers" and the words of its first cell), or a verse by its
+// reference. He hands over only the reference of a verse: the website says its words itself, from the list of the
+// Berean Standard Bible's text (site/verses/bsb.json), so that a verse cannot be misquoted (blueprint #511, D4, C18, C19).
+
+/** The names of the books the list holds, from its references ("Isaiah 53:5"). */
+const booksOf = (verses) => new Set(Object.keys(verses ?? {}).map((ref) => ref.replace(/ \d+:\d+$/, "")));
+
+/** The verses a reference names, [{ ref, text }] with each verse's words in order and the reference as it is written
+ *  ("Isaiah 53:4–5"), or null when the book is not one of the list's, the verse is not in the list, or it is no reference. */
+export function versesIn(reference, verses) {
+  const m = String(reference ?? "").trim().match(/^(.+?)\.?\s+(\d+):(\d+)(?:\s*[\u2013-]\s*(\d+))?$/);
+  if (!m) return null;
+  const given = m[1].toLowerCase() === "psalm" ? "psalms" : m[1].toLowerCase();
+  const book = [...booksOf(verses)].find((b) => b.toLowerCase() === given);
+  if (!book) return null;
+  const first = Number(m[3]), last = m[4] ? Number(m[4]) : first;
+  if (last < first || last - first > 30) return null;
+  const texts = [];
+  for (let v = first; v <= last; v++) {
+    const text = verses[`${book} ${m[2]}:${v}`];
+    if (!text) return null;
+    texts.push(text);
+  }
+  return { ref: `${book} ${m[2]}:${first}${last > first ? `\u2013${last}` : ""}`, text: texts.join(" ") };
+}
+
+/** What an answer of his own rests on, from what he named: { faults, rows, theirs, verses }. A fault is "no basis" (he
+ *  named none, or a row of the bank or of their answers that is not there) or "no verse" (a verse that is not in the
+ *  list, or no verse at all); "own words" when the answer holds quotation marks or a chapter and verse he did not hand over. */
+function ownBasis(state, input) {
+  // One to a line; a semicolon before the next row, their answers or verse also ends one.
+  const named = (Array.isArray(input?.rests_on) ? input.rests_on : String(input?.rests_on ?? "").split(/\n|;\s*(?=row\s+\d|their answers|\d? ?[A-Z][a-z]+ \d)/i))
+    .map((x) => string(x)).filter(Boolean);
+  const faults = new Set(), rows = [], theirs = [], verses = [];
+  if (!named.length) faults.add("no basis");
+  for (const item of named) {
+    const row = item.match(/^(?:bank )?row\s+(\d+)$/i);
+    const their = item.match(/^their answers\b[\s:,-]*(.+)$/i);
+    if (row) (state.rows.has(Number(row[1])) ? rows.push(Number(row[1])) : faults.add("no basis"));
+    else if (their) (state.theirs.some((cell) => rowSays(their[1], cell)) ? theirs.push(their[1]) : faults.add("no basis"));
+    else {
+      const verse = versesIn(item, state.verses);
+      if (verse) verses.push(verse); else faults.add("no verse");
+    }
+  }
+  const answer = string(input?.own_answer);
+  const handed = new Set(verses.map((v) => v.ref.replace(/^.* (\d+:\d+).*$/, "$1")));
+  if (/["\u201c\u201d]/.test(answer) || [...answer.matchAll(/\d+\s*:\s*\d+/g)].some((m) => !handed.has(m[0].replace(/\s+/g, "")))) faults.add("own words");
+  return { faults: [...faults], rows, theirs, verses };
+}
+
 /** The state of one turn's ending: the claim taken, or false when none was, null before any; and which parts went back.
  *  member: his name; scene: the words that set the scene, from the site's first reply, outside his marks; rows: the
- *  bank's row numbers, or [row, what its member says] (bankClaims), when what he copies from the row is checked. */
-export const newEnding = (member = "", scene = "", rows = [], hints = []) => {
+ *  bank's row numbers, or [row, what its member says] (bankClaims), when what he copies from the row is checked;
+ *  own: what an answer of his own may rest on, { verses: the list's references with their words, theirs: the first cells
+ *  of "Their answers" } (ownMaterial, src/practice.ts). */
+export const newEnding = (member = "", scene = "", rows = [], hints = [], own = {}) => {
   const list = [...rows];
   return { claim: null, rows: new Set(list.map((r) => (Array.isArray(r) ? r[0] : r))), claims: new Map(list.filter(Array.isArray)),
+    verses: own.verses ?? {}, theirs: own.theirs ?? [],
     member, scene, hints, claimBack: false, answerBack: false, endBack: false, answer: null, faults: [], end: null };
 };
 
@@ -328,11 +383,15 @@ export function judgeClaim(state, input, lines) {
   const next = place ? nextPair(string(input?.next_words), lines, place.at) : "";
   const pair = movedPair(input?.moved, input?.moved_then, lines, state.hints);
   if (next === null || pair === null) faults.push("not theirs");
-  const noRow = !state.rows.has(input?.row) || !string(input?.answer);
-  const notThat = !noRow && state.claims.has(input.row) && !rowSays(string(input.row_says), cell);
+  const rowGiven = state.rows.has(input?.row) && string(input?.answer);
+  // Where no row answers, an answer of his own that rests on something stands in its place.
+  const mine = !rowGiven && string(input?.own_answer) ? ownBasis(state, input) : null;
+  const noRow = !rowGiven && !mine;
+  const notThat = !noRow && !mine && state.claims.has(input.row) && !rowSays(string(input.row_says), cell);
   if (noRow) faults.push("no row");
   else if (notThat) faults.push("not that row");
-  if (notSaid(string(input?.answer), cell, lines) || notSaid(string(input?.try_saying), cell, lines)) faults.push("never said");
+  if (mine) faults.push(...mine.faults);
+  if (notSaid(string(input?.answer) || string(input?.own_answer), cell, lines) || notSaid(string(input?.try_saying), cell, lines)) faults.push("never said");
   const repeated = saidBefore(string(input?.try_saying), lines, state.hints);
   if (repeated) faults.push("said before");
   if (faults.length && !state.claimBack) {
@@ -342,15 +401,15 @@ export function judgeClaim(state, input, lines) {
   }
   state.faults = [];
   if (faults.some((f) => f === "not his" || f === "never said")) { state.claim = false; return "none"; }
-  const noAnswer = noRow || notThat;
-  state.claim = { ...place, row: noAnswer ? 0 : input.row, turnsAfter: herTurns(lines).filter((t) => t.at > place.at).length,
+  const noAnswer = noRow || notThat || Boolean(mine?.faults.length);
+  state.claim = { ...place, row: noAnswer || mine ? 0 : input.row, ...(mine && !noAnswer ? { own: true, rests: { rows: mine.rows, theirs: mine.theirs }, verses: mine.verses } : {}), turnsAfter: herTurns(lines).filter((t) => t.at > place.at).length,
     next: next ?? "", moved: pair?.moved ?? "", movedThen: pair?.movedThen ?? "",
-    answer: noAnswer ? "" : string(input.answer), trySaying: repeated || noAnswer ? "" : string(input.try_saying) };
+    answer: noAnswer ? "" : string(mine ? input.own_answer : input.answer), trySaying: repeated || noAnswer ? "" : string(input.try_saying) };
   return "taken";
 }
 
 /** The site's answer to each verdict on a claim, by its name in CHECKED (src/anthropic.ts). */
-export const CLAIM_REPLIES = { taken: "taken", "not his": "notHis", "not theirs": "notTheirs", "no row": "noRow", "not that row": "notThatRow", "never said": "notSaid", "said before": "saidBefore", none: "noClaim" };
+export const CLAIM_REPLIES = { taken: "taken", "not his": "notHis", "not theirs": "notTheirs", "no row": "noRow", "not that row": "notThatRow", "never said": "notSaid", "said before": "saidBefore", "no basis": "noBasis", "no verse": "noVerse", "own words": "ownWords", none: "noClaim" };
 
 /** The words her last turn said, when nothing of his comes after them: "" when his line is last. */
 function lastWords(lines) {

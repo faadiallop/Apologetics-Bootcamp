@@ -15,6 +15,8 @@ import { practiceShapeChecks } from "../rounds/practice-shape.mjs";
 import { fillPractice, membersOf } from "../rounds/practice-sample.mjs";
 import { EIGHT_TALKS, READERS, READER_SCHEMA, coachMoment, passes, picksOf, readerPrompt, talkLines } from "../rounds/stalled-readers.mjs";
 import { everyTurnStatements, parseRound } from "../rounds/round-file.mjs";
+import { MOMENTS, OWN_ANSWER_SCHEMA, momentTranscript, ownAnswerPrompt, ownAnswerVerdict } from "../rounds/own-moments.mjs";
+import { WORDINGS } from "../src/ending";
 
 // The ending of kept practice conversations replayed (the owner, Dec 22, 2026: "Yes, build it"): each conversation
 // up to her line that the ending answered goes to the site's own turn code and the default coach, through the local
@@ -41,6 +43,11 @@ const TIMES = Number(process.env.REPLAY_TIMES || 1);
 // a stalled moment) also pick the moment from each talk without seeing the coach's, and the table says how many of the
 // talks the coach's moment was picked in (blueprint #511, C14; the eight talks: rounds/stalled-readers.mjs).
 const READERS_ON = process.env.REPLAY_READERS !== "0";
+// With REPLAY_MOMENTS=1 the replay takes the six written moments that no bank row answers (rounds/own-moments.mjs, one for
+// each group) in place of kept talks, and a reader holds each answer of the coach's own against theology.md (the file
+// at THEOLOGY_FILE) for whether its verse or rows bear it out in their plain sense and it presents no disputed reading
+// as settled (blueprint #511, C21). It needs no REPLAY_RUNS.
+const MOMENTS_ON = process.env.REPLAY_MOMENTS === "1";
 const GRADER_MODEL = process.env.GRADER_MODEL || "opus";
 // Signed in by the token in CI, or, on the owner's own computer, by his own Claude Code sign-in (REPLAY_LOCAL=1).
 const SIGNED_IN = Boolean(process.env.CLAUDE_CODE_OAUTH_TOKEN) || process.env.REPLAY_LOCAL === "1";
@@ -251,4 +258,69 @@ describe.skipIf(!RUNS || !SIGNED_IN)("the practice ending, replayed on kept conv
     save(results);
     expect(results.filter((r) => r.transcript).length, results.map((r) => r.skipped).filter(Boolean).join("; ")).toBeGreaterThan(0);
   }, 3 * 60 * 60_000);
+});
+
+// The coach's answers of his own, on six written moments (blueprint #511, C21). Each moment is replayed once through the
+// site's own turn code and the default coach, as a kept talk is; the answer is the ending's answer "to have ready", with
+// each verse's words as the website spoke them; a reader then judges it against theology.md. A moment whose ending holds no
+// such answer fails: the coach did not give an answer of his own.
+describe.skipIf(!MOMENTS_ON || !SIGNED_IN)("the coach's answers of his own, on six written moments", () => {
+  it("gives an answer of his own to each, and a reader finds that its verse or rows bear it out", async () => {
+    const theology = readFileSync(process.env.THEOLOGY_FILE || join(SITE, "..", "mason-foundations", "plugins", "domain-principles", "skills", "domain-principles", "references", "theology.md"), "utf8");
+    const haveReady = WORDINGS.ready.map((w) => w());
+    const cli = claudeCommand();
+    const bridge = startBridge();
+    const found = [];
+    let spent = 0;
+    try {
+      await ready(bridge);
+      for (const [i, moment] of MOMENTS.entries()) {
+        const topic = PRACTICE_TOPICS[moment.group].find((t) => t.id === moment.topic);
+        const { lines, last } = replayLines(momentTranscript(moment), PRACTICE_START);
+        let coachMicros = 0;
+        const record = (_role, model, usage) => { coachMicros += costMicros(model, usage); };
+        const session = newPracticeSession(new Date().toISOString().slice(0, 10), topic, "the one the conversation so far shows", moment.name);
+        session.lines = lines.map((l) => ({ ...l }));
+        let result;
+        try {
+          // The same turn with the site's note for a sitting's last reply (src/engine.ts, LAST_REPLY): the coach ends the practice there.
+          result = await takeTurn(session, last, makeBridgeModels(BRIDGE, `moment-${i}-${Date.now()}`, moment.group, record, "practice"), () => {}, undefined,
+            { closing: true, overtime: false, windDown: false, closeAtPartEnd: false });
+        } catch (error) {
+          found.push({ moment, failed: `the turn failed: ${short(error?.message ?? error, 300)}` });
+          continue;
+        }
+        spent += coachMicros / 1e6;
+        const gave = haveReady.some((w) => result.reply.includes(w));
+        let verdict = null;
+        if (gave) {
+          try {
+            const out = await askClaude(cli, ownAnswerPrompt(moment, result.reply, theology), { model: "opus", schema: OWN_ANSWER_SCHEMA });
+            try { spent += JSON.parse(out).total_cost_usd ?? 0; } catch {}
+            verdict = ownAnswerVerdict(out);
+          } catch (error) {
+            verdict = { pass: false, why: `the reader failed: ${short(error?.message ?? error, 200)}` };
+          }
+        }
+        found.push({ moment, reply: result.reply, gave, verdict });
+        process.stdout.write([`### ${moment.group}: the answer of his own`, "", result.reply, "", ""].join("\n"));
+      }
+    } finally {
+      bridge.p.kill("SIGTERM");
+    }
+    const md = [
+      "## The coach's answers of his own, on six written moments",
+      "",
+      `Spent $${spent.toFixed(2)}.`,
+      "",
+      "| Group | Gave an answer of his own | A reader: bears out, and no disputed reading as settled |",
+      "| --- | --- | --- |",
+      ...found.map((f) => `| ${f.moment.group} | ${f.gave ? "yes" : "no"} | ${f.failed ?? (f.verdict ? `${f.verdict.pass ? "yes" : "no"}: ${short(f.verdict.why, 300)}` : "not read")} |`),
+      "",
+    ].join("\n");
+    process.stdout.write(md + "\n");
+    if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, md + "\n");
+    expect(found).toHaveLength(MOMENTS.length);
+    expect(found.filter((f) => !f.gave || !f.verdict?.pass).map((f) => f.moment.group), "moments where the coach gave no answer of his own, or a reader found it not borne out").toEqual([]);
+  }, 60 * 60_000);
 });

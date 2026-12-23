@@ -1,5 +1,6 @@
 import type { GroupId } from "./card";
-import { GROUPS } from "./materials";
+import { GROUPS, theirAnswers } from "./materials";
+import verseList from "../verses/bsb.json";
 import { chooseMemberName } from "./member-name";
 import sharedBank from "../../skills/apologetics-boot-camp/sops/20-response-bank.md";
 
@@ -73,6 +74,17 @@ export const bankRows = (group: GroupId): number[] => [...memberRows(GROUPS[grou
 export function bankClaims(group: GroupId): [number, string][] {
   const first = GROUPS[group].bank.split(/^## /m).slice(0, 2).join("## ");
   return [...first.matchAll(/^\| *(\d+) *\| *(.*?) *\|/gm)].map((m) => [Number(m[1]), m[2]]);
+}
+
+/** What an answer of the coach's own may rest on beside the bank's rows (blueprint #511, C18, C19): the Berean Standard
+ *  Bible's text of every verse the group's and the shared materials cite, by reference, and the first cell of each row
+ *  of the group's "Their answers" table, as written there less its marks. */
+export function ownMaterial(group: GroupId): { verses: Record<string, string>; theirs: string[] } {
+  const lists = verseList as { shared: Record<string, string>; groups: Record<string, Record<string, string>> };
+  const theirs = theirAnswers(GROUPS[group].sop).split("\n")
+    .filter((l) => /^\| /.test(l) && !/^\| (?:They say|---)/.test(l))
+    .map((l) => (l.split("|")[1] ?? "").replace(/[*_]/g, "").trim()).filter(Boolean);
+  return { verses: { ...lists.shared, ...lists.groups[group] }, theirs };
 }
 
 export function topicProblems(topics: Record<string, Topic[]>): string[] {
