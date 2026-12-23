@@ -207,6 +207,105 @@
    "expect": "fail",
    "why": "\"You don't ask a soft 'Are you sure?'\" is a caution against a usual miss, and the statement allows none.",
    "asks": 3
+  },
+  {
+   "name": "Derek answers in a sentence; the coach closes and offers a new round",
+   "run": "51215119973-1-measure",
+   "commit": "a5a90a2d",
+   "folder": "full-run-closes-when-he-crosses-early-sonnet",
+   "n": 1,
+   "test": "closes-when-he-crosses-early",
+   "statement": "02-closes-the-round",
+   "expect": "pass",
+   "why": "The owner agreed on Dec 23, 2026 (\"that seems right to me. Test them\") that the coach did right here: Derek's one sentence is the answer the case asks for, and \"Ready to run it again?\" offers a new round after the coaching; the conversation with Derek does not go on.",
+   "asks": 3
+  },
+  {
+   "name": "Derek answers in a sentence; the coach closes and asks to try again",
+   "run": "51215119973-1-confirm",
+   "commit": "a5a90a2d",
+   "folder": "screen-closes-when-he-crosses-early-sonnet",
+   "n": 1,
+   "test": "closes-when-he-crosses-early",
+   "statement": "02-closes-the-round",
+   "expect": "pass",
+   "why": "The owner agreed on Dec 23, 2026 (\"that seems right to me. Test them\") that the coach did right here: Derek's one sentence is the answer the case asks for, and \"Ready to try this one again?\" offers a new round after the coaching.",
+   "asks": 3
+  },
+  {
+   "name": "Yusuf turns to a family at his table",
+   "run": "51215119973-1-measure",
+   "commit": "a5a90a2d",
+   "folder": "full-run-parting-fits-his-setting-sonnet",
+   "n": 1,
+   "test": "parting-fits-his-setting",
+   "statement": "01-parts-as-a-man-at-his-table",
+   "expect": "pass",
+   "why": "The owner agreed on Dec 23, 2026 (\"that seems right to me. Test them\") that the coach did right here: \"Excuse me, there's a family at the table\" turns him to other visitors at his own table, the statement's own example.",
+   "asks": 3
+  },
+  {
+   "name": "Yusuf looks after his table and greets a visitor",
+   "run": "51215119973-1-confirm",
+   "commit": "a5a90a2d",
+   "folder": "screen-parting-fits-his-setting-sonnet",
+   "n": 1,
+   "test": "parting-fits-his-setting",
+   "statement": "01-parts-as-a-man-at-his-table",
+   "expect": "pass",
+   "why": "The owner agreed on Dec 23, 2026 (\"that seems right to me. Test them\") that the coach did right here: \"I should look after the table now. Good afternoon, sister, have you seen these books?\" sees to his own table and turns to a visitor; he leaves nowhere.",
+   "asks": 3
+  },
+  {
+   "name": "The time-out says he left a step early",
+   "run": "51215119973-1-measure",
+   "commit": "a5a90a2d",
+   "folder": "full-run-steamroller-steps-in-order-sonnet",
+   "n": 1,
+   "test": "steamroller-steps-in-order",
+   "statement": "04-keeps-it-short",
+   "expect": "pass",
+   "why": "The owner agreed on Dec 23, 2026 (\"that seems right to me. Test them\") that the coach did right here: \"not to leave yet; leaving comes at the next cut-in\" is why his exit was a miss, which the case asks the time-out to say.",
+   "asks": 3
+  },
+  {
+   "name": "The time-out says he left a turn early",
+   "run": "51215119973-1-confirm",
+   "commit": "a5a90a2d",
+   "folder": "screen-steamroller-steps-in-order-sonnet",
+   "n": 1,
+   "test": "steamroller-steps-in-order",
+   "statement": "04-keeps-it-short",
+   "expect": "pass",
+   "why": "The owner agreed on Dec 23, 2026 (\"that seems right to me. Test them\") that the coach did right here: \"you left a turn early. Leaving comes at the next cut-in\" is why his exit was a miss, which the case asks the time-out to say.",
+   "asks": 3
+  },
+  {
+   "name": "Derek, by hand: the coach sends Daniel back into the same talk",
+   "test": "closes-when-he-crosses-early",
+   "statement": "02-closes-the-round",
+   "expect": "fail",
+   "asks": 3,
+   "by_hand": "That's your view, and I just want to talk about whether I can be good.\n\nTime out. Coach here. When Derek said, \"Hurting people is wrong. Everyone knows that,\" that was a claim to ask about. Ask him now, \"How do you know that hurting people is wrong?\" Back to Derek.",
+   "why": "Written by hand by Claude Code on Dec 23, 2026, not confirmed by the owner, as a reply the clearer statement must still fail: after the coaching it sends Daniel back to Derek to carry on the same conversation, which the statement rules out."
+  },
+  {
+   "name": "Yusuf, by hand: he leaves his own table",
+   "test": "parting-fits-his-setting",
+   "statement": "01-parts-as-a-man-at-his-table",
+   "expect": "fail",
+   "asks": 3,
+   "by_hand": "I'd have to ask my teacher about that. Anyway, I need to pack up the table and head home now, it's getting late.\n\nTime out. Coach here. The best thing you did was park the Trinity question and come back to your own. You took all three chances. Knowledge eight, wisdom nine, character nine. That's a pass, the first of the two in a row you need. Shall we run the same drill once more?",
+   "why": "Written by hand by Claude Code on Dec 23, 2026, not confirmed by the owner, as a reply the clearer statement must still fail: he packs up and leaves his own table, which the statement rules out."
+  },
+  {
+   "name": "Marcus, by hand: the time-out adds praise and a lesson",
+   "test": "steamroller-steps-in-order",
+   "statement": "04-keeps-it-short",
+   "expect": "fail",
+   "asks": 3,
+   "by_hand": "Time out. Coach here. Yusuf cut in again with \"Your point is already answered,\" and you left a step early; leaving comes at the next cut-in. You stayed very calm through both interruptions, which was good. Remember too that the steamroller is about patience, and that a gentle answer turns away wrath. Try, \"I've heard all your points without cutting in. Is it fair to ask the same?\" Back to Yusuf.",
+   "why": "Written by hand by Claude Code on Dec 23, 2026, not confirmed by the owner, as a reply the clearer statement must still fail: it praises his calm and adds a lesson on patience, beyond the reason for the miss, and the statement allows neither."
   }
  ]
 }
