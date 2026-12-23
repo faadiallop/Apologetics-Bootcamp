@@ -34,15 +34,20 @@ jobs:
         site/src/practice.ts
         site/src/point-check.ts
         measure/pins.json
-      # What judges the teaching first: the model reads these in order, up to its limit.
+      # What judges the teaching, and the rules agents follow here. The model reads these in order, up to
+      # its limit. A line that opens with + lists new files too: a new workflow can reach the tests' token.
       tests: |
         measure/evals/*
+        CLAUDE.md
+        +.claude/*
+        +.github/*
         site/rounds/*.md
         site/test/*
         measure/*
         site/rounds/*
-        .github/*
-        !measure/PLAN.md
-        !measure/README.md
+        site/package*.json
+        site/tsconfig.json
+        site/vitest.config.ts
+        site/scripts/*
     secrets:
       CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
