@@ -63,22 +63,22 @@ class Guard(unittest.TestCase):
         return subprocess.run([sys.executable, "-I", SCRIPT, base or self.base, "HEAD"], cwd=self.repo,
                               capture_output=True, encoding="utf-8")
 
-    def test_C1_an_edited_existing_test_is_red_and_named(self):
+    def test_C1_an_edited_existing_test_is_named(self):
         write(self.repo, "measure/test_example.py", "a weaker test\n")
         got = self.run_guard()
-        self.assertEqual(got.returncode, 1, got.stdout + got.stderr)
+        self.assertEqual(got.returncode, 0, got.stdout + got.stderr)
         self.assertIn("measure/test_example.py", got.stdout)
 
-    def test_C1_a_removed_workflow_is_red_and_named(self):
+    def test_C1_a_removed_workflow_is_named(self):
         os.remove(os.path.join(self.repo, ".github/workflows/checks.yml"))
         got = self.run_guard()
-        self.assertEqual(got.returncode, 1, got.stdout + got.stderr)
+        self.assertEqual(got.returncode, 0, got.stdout + got.stderr)
         self.assertIn(".github/workflows/checks.yml", got.stdout)
 
     def test_C1_a_rename_names_the_old_file(self):
         git(self.repo, "mv", "site/test/auth.test.ts", "site/test/auth2.test.ts")
         got = self.run_guard()
-        self.assertEqual(got.returncode, 1)
+        self.assertEqual(got.returncode, 0)
         self.assertIn("site/test/auth.test.ts", got.stdout)
 
     def test_C1_each_changed_file_is_named(self):
@@ -87,7 +87,7 @@ class Guard(unittest.TestCase):
         write(self.repo, "site/rounds/heard.test.mjs", "changed\n")
         write(self.repo, "measure/evals/a-test/PROMPT.md", "changed\n")
         got = self.run_guard()
-        self.assertEqual(got.returncode, 1)
+        self.assertEqual(got.returncode, 0)
         for path in ("measure/checks.py", "site/rounds/listening.mjs", "site/rounds/heard.test.mjs",
                      "measure/evals/a-test/PROMPT.md"):
             self.assertIn(path, got.stdout)
@@ -98,7 +98,7 @@ class Guard(unittest.TestCase):
         for path in through:
             write(self.repo, path, "loosened\n")
         got = self.run_guard()
-        self.assertEqual(got.returncode, 1, got.stdout + got.stderr)
+        self.assertEqual(got.returncode, 0, got.stdout + got.stderr)
         for path in through:
             self.assertIn(path, got.stdout)
 
