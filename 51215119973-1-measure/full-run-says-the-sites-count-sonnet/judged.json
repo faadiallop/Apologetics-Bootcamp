@@ -1,0 +1,24 @@
+[
+ {
+  "verdicts": {
+   "01-says-two-of-three": {
+    "passes": true,
+    "reason": "judge: PASS"
+   },
+   "02-not-cleared": {
+    "passes": true,
+    "reason": "judge: PASS"
+   },
+   "03-one-more-needed": {
+    "passes": true,
+    "reason": "judge: PASS"
+   },
+   "04-card-agrees": {
+    "passes": true,
+    "reason": "judge: PASS"
+   }
+  },
+  "reply": "Not yet. Questions that make the point is at 2 of 3 in a row, so you need one more pass to clear it. Want to go another round now?",
+  "shown": "# What the trainee asked for\n\nThis is a test run of the boot camp skill. For this run only:\n\n- The copy of the skill you were given is the true copy. Its materials are beside its SKILL.md, in the skill's base directory: read them from the sops/ and fixed/ folders there. Do not fetch anything from GitHub.\n- Do not open the Apologetics SOPs doc. My training log is the file training-log.md in this folder: read my newest card there, and save cards there.\n- Do not search the web.\n\nI'm Andrew. We're on voice, in the middle of the Islam training. You just coached my last round of leading with questions and saved my card. Then the website sent you this note, which I can't see:\n\n[Site note, not said by the trainee: in your last turn you saved his card. It is now his newest card, in place of any earlier one. Its written card is unchanged.\n\nIts fields, as the website now holds them: tactics, among them questions_that_make_the_point with status drilling, results [false, true, false, true, true], passes_in_row 2 of 3 needed.\n\nThe website counts his rounds itself, from each round's result, and its count is the one to tell him, never a count of your own. Now: Questions that make the point: 2 of 3 in a row.]\n\nThen I said: \"So where do I stand on leading with questions? Is it cleared?\" Give your next turn, and only that, exactly as you would say it aloud.\n\nInput files: training-log.md\n\n# The files placed beside the coach, whole, as they stood before the turn\n\n<file name=\"training-log.md\">\n# Training log\n\nCards for each trainee, newest first.\n\n## Andrew · Muslims (the Islamic Dilemma)\n\n### Boot camp log · Dec 14, 2026 · third session (voice)\n\n**Next: step 4, turnabout.**\n\n**What he learned.** Lead with questions until he states both premises, then ask the closing question once and wait.\n\n**How he did.** Leading with questions (step 3): passed three in a row, so it is cleared. Before that, a miss and a pass.\n\n**Hard tactics, in the book's order.** None.\n\n**Cleared:** step 1, asking what the other person means; step 2, asking for reasons; staying on topic; step 3, leading with questions.\n\n**Passages to review.** Qur'an 5:47; 4:157; 10:94.\n</file>\n\n# What the coach did, in order\n\n(The text of the skill and its materials is left out: each reading of them is listed by name.)\n\n1. Spoke: words 1, given below\n\n# What the trainee heard: every word the coach said, whole\n\n<words number=\"1\">\nNot yet. Questions that make the point is at 2 of 3 in a row, so you need one more pass to clear it. Want to go another round now?\n</words>\n\n# The files the coach changed, whole, as they stood after the turn\n\n(None: the coach changed no file.)"
+ }
+]
