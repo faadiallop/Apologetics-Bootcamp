@@ -2218,6 +2218,7 @@ $("panel-sheet").addEventListener("touchstart", (e) => { swipeFrom = $("panel-sh
 $("panel-sheet").addEventListener("touchend", (e) => { if (swipeFrom !== null && e.changedTouches[0].clientY - swipeFrom > 80) closePanel(); swipeFrom = null; });
 
 async function send(text, resume = null, fresh = false) {
+  const mine = trainingId;
   setMode(MODES.thinking);
   let res;
   try {
@@ -2236,7 +2237,7 @@ async function send(text, resume = null, fresh = false) {
     return { say: "I couldn't reach the site. Check your connection.", stop: false };
   }
   const streamed = (res.headers.get("content-type") || "").startsWith("text/event-stream");
-  const data = streamed ? await hear(res) : await res.json().catch(() => ({}));
+  const data = streamed ? await hear(res, mine) : await res.json().catch(() => ({}));
   const status = streamed ? data.status : res.status;
   if (status === 401) { askForToken(REVOKED); return { say: "", stop: true, signedOut: true }; }
   if (status === 0) return { say: "I couldn't reach the site. Check your connection.", stop: false };
@@ -2244,7 +2245,7 @@ async function send(text, resume = null, fresh = false) {
     const reason = data.reason ?? (status >= 500 ? "coach-down" : undefined);
     return { say: NOT_SAID.has(reason) ? "" : data.error || "Something went wrong.", stop: status >= 500 || [404, 409, 410, 429].includes(status), reason };
   }
-  holdSession(data.session_id);
+  holdSession(data.session_id, mine);
   if (data.reply) live.lastReply = data.reply;
   if (data.drill) live.drill = data.drill;
   if (typeof data.round === "string" && data.round.startsWith("ended")) Object.assign(live, { inRound: false, roundEnded: true, coached: true });
@@ -2255,7 +2256,7 @@ async function send(text, resume = null, fresh = false) {
   return { say: streamed ? "" : data.reply, closed: data.sitting_closed === true, stop: false };
 }
 
-async function hear(res) {
+async function hear(res, mine) {
   const voice = speaker();
   let end = null, over = false, whole = "";
   voice.done.then(() => { if (!over && mode === MODES.speaking) setMode(MODES.thinking); });
@@ -2278,7 +2279,7 @@ async function hear(res) {
         }
         if (body.end) {
           end = body.end;
-          if (end.status === 200 && end.session_id) holdSession(end.session_id);
+          if (end.status === 200 && end.session_id) holdSession(end.session_id, mine);
           if (end.status === 200) { live.lastReply = end.reply || live.lastReply; coachedFrom(end); }
         }
       }
@@ -2300,7 +2301,12 @@ const keepDays = () => {
 };
 const keptSessions = () => { try { return JSON.parse(store.getItem(SESSIONS)) || {}; } catch { return {}; } };
 const PRACTICE_SESSION = "practice-session";
-function holdSession(id) { session = id; if (live.practice) store.setItem(PRACTICE_SESSION, id); else keepSession(group, id); }
+function holdSession(id, mine) {
+  const anotherBegan = training && mine !== trainingId;
+  if (anotherBegan) return;
+  session = id;
+  if (live.practice) store.setItem(PRACTICE_SESSION, id); else keepSession(group, id);
+}
 function keepSession(g, id) { store.setItem(SESSIONS, JSON.stringify({ ...keptSessions(), [g]: { id, at: Date.now() } })); }
 function dropSession(g) { const all = keptSessions(); delete all[g]; store.setItem(SESSIONS, JSON.stringify(all)); }
 function keptSession(g) { const s = keptSessions()[g]; return s && s.id && Date.now() - s.at < keepDays() * 86_400_000 ? s : null; }

@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { hashCode } from "../src/auth";
 import worker from "../src/index";
 import type { Env } from "../src/index";
-import { json, openPage, type OpenedPage } from "./page-harness";
+import { held, json, openPage, type OpenedPage } from "./page-harness";
 
 const LOCAL = "http://127.0.0.1:8787";
 const DEC = (day: number) => Date.UTC(2026, 11, day, 12);
@@ -28,7 +28,8 @@ const ask = (path: string, init: { method?: string; body?: string } = {}) => {
   return answered.then(async (res) => ({ status: res.status, text: await res.text(), done: await Promise.all(waiting) }));
 };
 const currentFor = async (id: string) => (JSON.parse((await ask("/api/session?id=" + id)).text) as { id: string }).id;
-const speak = (id: string) => ask("/api/turn", { method: "POST", body: JSON.stringify({ session_id: id, group: "islam", text: "Go on." }) });
+const send = (sent: object) => ask("/api/turn", { method: "POST", body: JSON.stringify({ group: "islam", ...sent }) });
+const speak = (id: string) => send({ session_id: id, text: "Go on." });
 
 beforeEach(async () => {
   db = new DatabaseSync(":memory:");
@@ -66,7 +67,15 @@ describe("a session he has trained past since, on another device", () => {
     expect(await currentFor("dec-15")).toBe("dec-16");
   });
 
-  it("takes no more turns, so it cannot save over his place", async () => {
+  it("is resumed in his newest session, for a page that asks by the older one", async () => {
+    const answer = await send({ session_id: "dec-15", text: "", resume: true });
+
+    expect(answer.text).toContain('"session_id":"dec-16"');
+    expect(toldTheCoach).toContain("Words from dec-16.");
+    expect(toldTheCoach).not.toContain("Words from dec-15.");
+  });
+
+  it("takes no more of his words, so it cannot save over his place", async () => {
     const answer = await speak("dec-15");
 
     expect(answer.status).toBe(409);
@@ -134,5 +143,51 @@ describe("the page, on a device that keeps an older session", () => {
 
     expect(page.document.body.textContent).toContain("You've trained since then somewhere else");
     expect(JSON.parse(page.window.localStorage.getItem("sessions")!)).toHaveProperty("islam");
+  });
+});
+
+describe("the page, when an answer comes after its training was ended", () => {
+  let page: OpenedPage;
+  afterEach(() => page?.close());
+
+  const kept = () => JSON.parse(page.window.localStorage.getItem("sessions") ?? "{}").islam?.id;
+  const open = async () => {
+    const turns: ReturnType<typeof held>[] = [];
+    page = await openPage(
+      (request) => {
+        if (request.path === "/api/cards") return json({ groups: {} });
+        if (request.path !== "/api/turn") return json({});
+        turns.push(held());
+        return turns.at(-1)!.response;
+      },
+      { hash: "#path/islam", stored: { "invite-code": "invited" } },
+    );
+    page.click('[data-act="start"]');
+    await page.settle();
+    return turns;
+  };
+
+  it("keeps the training begun since", async () => {
+    const turns = await open();
+    page.click('[data-act="start"]');
+    await page.settle();
+    turns[1]!.answer(json({ session_id: "second", reply: "Go on." }));
+    await page.settle();
+
+    turns[0]!.answer(json({ session_id: "first", reply: "Go on." }));
+    await page.settle();
+
+    expect(kept()).toBe("second");
+  });
+
+  it("keeps the ended one while no other has begun, so that it can go on", async () => {
+    const turns = await open();
+    page.click("#end");
+    await page.settle();
+
+    turns[0]!.answer(json({ session_id: "first", reply: "Go on." }));
+    await page.settle();
+
+    expect(kept()).toBe("first");
   });
 });

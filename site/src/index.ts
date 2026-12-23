@@ -279,9 +279,11 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
   let session: Session;
 
   if (id) {
+    const newer = await newerTraining(env, user, id);
+    if (newer && !resuming) return json({ error: TRAINED_SINCE, reason: "trained-since", session_id: id }, 409);
+    id = newer ?? id;
     const found = await ownSession(env, user, id);
     if (found instanceof Response) return found;
-    if (await newerTraining(env, user, id)) return json({ error: TRAINED_SINCE, reason: "trained-since", session_id: id }, 409);
     const row = found;
     group = row.grp;
     session = JSON.parse(row.state) as Session;
