@@ -14,11 +14,15 @@ concurrency:
   group: phone-trial
   cancel-in-progress: true
 
-env:
-  IMAGE: system-images;android-36;google_apis;x86_64
-
 jobs:
   phone:
+    name: Android ${{ matrix.android }}
+    strategy:
+      fail-fast: false
+      matrix:
+        android: ["36", "37.2"]
+    env:
+      IMAGE: system-images;android-${{ matrix.android }};google_apis;x86_64
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
@@ -44,7 +48,6 @@ jobs:
         run: |
           export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
           (yes || true) | sdkmanager --licenses > /dev/null
-          sdkmanager --list | grep -E 'system-images;android-3[5-9].*google_apis.*x86_64' | cut -c1-110 || true
           sdkmanager --install platform-tools emulator "$IMAGE" | grep -v '%' || true
       - name: Start the phone
         run: trial/phone/start.sh
@@ -53,6 +56,6 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
         with:
-          name: phone-trial
+          name: phone-trial-${{ matrix.android }}
           path: phone-out/
           retention-days: 14

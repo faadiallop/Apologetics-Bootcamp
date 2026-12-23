@@ -8,6 +8,8 @@ echo "XDG_RUNTIME_DIR=$XDG_RUNTIME_DIR" >> "$GITHUB_ENV"
 echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
 export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH"
 
+export ANDROID_AVD_HOME="$HOME/avd"
+mkdir -p "$ANDROID_AVD_HOME"
 pulseaudio --start --exit-idle-time=-1
 pactl load-module module-null-sink sink_name=mic_in
 pactl load-module module-remap-source master=mic_in.monitor source_name=phone_mic
@@ -16,7 +18,7 @@ pactl set-default-sink speaker
 pactl set-default-source phone_mic
 
 echo no | avdmanager create avd -n phone -k "$IMAGE" -d pixel_7 > /dev/null
-config="$(find ~/.android ~/.config/.android -path '*phone.avd/config.ini' 2>/dev/null | head -1)"
+config="$ANDROID_AVD_HOME/phone.avd/config.ini"
 printf 'hw.audioInput=yes\nhw.audioOutput=yes\nhw.keyboard=no\nhw.ramSize=4096\nhw.cpu.ncore=4\n' >> "$config"
 
 emulator -version | head -1
