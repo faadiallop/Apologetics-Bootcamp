@@ -130,6 +130,7 @@ for (const sc of scenarios) {
     const next = listen(); let settled = "pending"; next.then((x) => (settled = x));
     await new Promise((r) => setTimeout(r, 300));
     const waits = { settled, caption: document.getElementById("live-head").textContent };
+    await new Promise((r) => setTimeout(r, 1000));
     setMic(true);
     return { caption, sent, waits, resumed: await next };
   });
