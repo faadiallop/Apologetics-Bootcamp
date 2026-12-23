@@ -125,21 +125,38 @@ class Guard(unittest.TestCase):
         got = self.run_guard()
         self.assertEqual(got.returncode, 0, got.stdout + got.stderr)
 
+    def held(self, body):
+        got = self.run_guard(body=body)
+        self.assertIn(got.returncode, (0, 1), got.stderr)
+        return got.returncode == 1
+
     def test_a_change_to_the_teaching_waits_for_its_doctrine_check(self):
         write(self.repo, "skills/x/SKILL.md", "Christ is God the Son.\n")
-        for body, status, said in (
-                ("## Before\n\nWords.\n", 1, "has no `## Doctrine check`"),
-                ("## Doctrine check\n\nLooks fine.\n", 1, "has no `## Doctrine check`"),
-                ("## Doctrine check\r\n\r\n- Agrees: Christ is God the Son (John 1:1; Col. 2:9)\r\n\r\n## How\r\n", 0, "doctrine is checked"),
-                ("## Doctrine check\n\n- Agrees: one (John 1:1)\n- Unsure: another (Heb. 6:4)\n", 1, "- Unsure: another"),
-                ("## Doctrine check\n\n- Contradicts: a claim (John 1:1)\n", 1, "- Contradicts: a claim"),
-                ("## Doctrine check\n\n- Agrees: one (John 1:1)\n\n## Notes\n\n- Unsure: which week\n", 0, "doctrine is checked"),
-                ("## Doctrine check\n\n- Settled by the owner: another\n", 0, "doctrine is checked"),
-                ("## Doctrine check\n\n- No claim changed: a comma\n", 0, "doctrine is checked")):
-            got = self.run_guard(body=body)
-            self.assertEqual(got.returncode, status, body + got.stdout + got.stderr)
-            self.assertIn(said, got.stdout)
         self.assertEqual(self.run_guard().returncode, 0, "a reviewer's own run is not held")
+        at = f"## Doctrine check\n\nChecked at {git(self.repo, 'rev-parse', 'HEAD')}\n"
+        agrees = "- Agrees: Christ is God the Son (John 1:1; Col. 2:9)\n"
+        for settled in (agrees, (agrees + "\n## How\n\n- Unsure: which week\n").replace("\n", "\r\n"),
+                        "- No claim changed: a comma\n",
+                        "- Settled by the owner: a claim, https://github.com/o/r/issues/1#issuecomment-2\n"):
+            self.assertFalse(self.held("Words.\n\n" + at + settled), settled)
+        for open_ in ("", "Looks fine.\n", "- Agrees: the claim\n", "- Settled by the owner: a claim\n",
+                      "- Unsure: another (Heb. 6:4)\n", "- Contradicts: a claim (John 1:1)\n", "- **Unsure:** x\n",
+                      "- unsure: x\n", "- Unsure - x\n", "  - Unsure: x\n", "1. Unsure: x\n",
+                      "### Open\n\n- Unsure: x\n", "\n## Doctrine check\n\n- Contradicts: x\n"):
+            self.assertTrue(self.held("Words.\n\n" + at + (agrees if open_ else "") + open_), open_ or "no claims")
+        self.assertTrue(self.held("Words.\n"))
+        self.assertTrue(self.held("## Doctrine check\n\n" + agrees), "no commit named")
+
+    def test_teaching_changed_after_its_check_is_checked_again(self):
+        write(self.repo, "skills/x/SKILL.md", "Christ is God the Son.\n")
+        self.run_guard()
+        body = (f"## Doctrine check\n\nChecked at {git(self.repo, 'rev-parse', 'HEAD')[:10]}\n"
+                "- Agrees: Christ is God the Son (John 1:1; Col. 2:9)\n")
+        write(self.repo, "site/src/index.ts", "a mend elsewhere\n")
+        self.assertFalse(self.held(body))
+        write(self.repo, "skills/x/SKILL.md", "Christ is a creature.\n")
+        self.assertTrue(self.held(body))
+        self.assertTrue(self.held(body.replace("Checked at ", "Checked at 0")), "a commit that is not here")
 
     def test_a_change_with_no_teaching_needs_no_doctrine_check(self):
         write(self.repo, "measure/checks.py", "edited\n")

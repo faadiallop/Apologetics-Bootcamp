@@ -239,31 +239,56 @@ class OnTheRepo(unittest.TestCase):
 
 
 class UnreadTeaching(unittest.TestCase):
-    """No release starts while the teaching holds a change the owner was not told of (the owner, Dec 23, 2026)."""
-    ORDER = {"base": 0, "a" * 40: 1, "b" * 40: 2, "next": 3}
-    CHANGED = {"base": ["skills/x/SKILL.md", "site/app.ts"], "a" * 40: ["skills/x/VERSION", "site/prompts/coach.md"],
-               "b" * 40: ["measure/checks.py"]}
+    """No release starts while the teaching holds a change the owner was not shown (the owner, Dec 23, 2026)."""
 
-    def unread(self, *issues):
-        def before(a, b):
-            return self.ORDER.get(a, 9) <= self.ORDER.get(b, -1)
-        with mock.patch.object(release, "is_ancestor", before), \
-             mock.patch.object(release, "changed", lambda a, b: self.CHANGED[a]):
-            return release.unread(list(issues), "base", "next")
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.at = folder.name
+        self.git("init", "-q")
+        self.enterContext(mock.patch.object(release, "git", self.git))
+        self.enterContext(mock.patch.object(release, "ROOT", self.at))
+        self.base = self.commit({"skills/x/SKILL.md": "one\n", "site/app.ts": "code\n"})
 
-    def digest(self, number, sha, login="github-actions[bot]"):
-        return {"number": number, "user": {"login": login}, "body": f"Words.\n\n<!-- mason-digest {sha} -->"}
+    def git(self, *args):
+        return subprocess.run(["git", "-C", self.at, "-c", "user.name=t", "-c", "user.email=t@t", *args], check=True,
+                              capture_output=True, encoding="utf-8").stdout
 
-    def test_with_no_digest_everything_since_the_last_release_is_unread(self):
-        self.assertEqual(self.unread(), ["skills/x/SKILL.md"])
+    def commit(self, files):
+        for name, words in files.items():
+            path = os.path.join(self.at, name)
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            if words is None:
+                os.remove(path)
+            else:
+                with open(path, "w", encoding="utf-8") as f:
+                    f.write(words)
+        self.git("add", "-A")
+        self.git("commit", "-qm", "x")
+        return self.git("rev-parse", "HEAD").strip()
 
-    def test_only_what_changed_after_the_newest_digest_is_unread(self):
-        self.assertEqual(self.unread(self.digest(1, "a" * 40)), ["site/prompts/coach.md"])
-        self.assertEqual(self.unread(self.digest(1, "a" * 40), self.digest(2, "b" * 40)), [])
+    def shown(self, sha, login="github-actions[bot]", mark="shown-before-release"):
+        return {"number": 1, "user": {"login": login}, "body": f"Words.\n\n<!-- {mark} {sha} -->"}
 
-    def test_a_digest_someone_else_wrote_or_of_a_commit_not_here_counts_for_nothing(self):
-        self.assertEqual(self.unread(self.digest(1, "b" * 40, login="someone")), ["skills/x/SKILL.md"])
-        self.assertEqual(self.unread(self.digest(1, "f" * 40)), ["skills/x/SKILL.md"])
+    def test_a_change_is_unread_until_it_is_shown_before_a_release(self):
+        head = self.commit({"skills/x/SKILL.md": "two\n", "site/app.ts": "more\n"})
+        self.assertEqual(release.unread([], self.base, head), ["skills/x/SKILL.md"])
+        self.assertEqual(release.unread([self.shown(head)], self.base, head), [])
+        later = self.commit({"site/app.ts": "yet more\n"})
+        self.assertEqual(release.unread([self.shown(head)], self.base, later), [])
+        mended = self.commit({"skills/x/SKILL.md": "three\n"})
+        self.assertEqual(release.unread([self.shown(head)], self.base, mended), ["skills/x/SKILL.md"])
+
+    def test_a_weekly_digest_or_someone_elses_issue_shows_nothing(self):
+        head = self.commit({"skills/x/SKILL.md": "two\n"})
+        for issue in (self.shown(head, mark="mason-digest"), self.shown(head, login="someone"), self.shown("f" * 40)):
+            self.assertEqual(release.unread([issue], self.base, head), ["skills/x/SKILL.md"])
+
+    def test_teaching_moved_away_is_unread_and_teaching_put_back_is_not(self):
+        away = self.commit({"skills/x/SKILL.md": None, "old/SKILL.md": "one\n"})
+        self.assertEqual(release.unread([], self.base, away), ["skills/x/SKILL.md"])
+        back = self.commit({"skills/x/SKILL.md": "one\n"})
+        self.assertEqual(release.unread([self.shown(away)], self.base, back), [])
 
 
 class ReleaseWorkflowTrigger(unittest.TestCase):

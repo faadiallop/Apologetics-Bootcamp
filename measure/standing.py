@@ -5,9 +5,9 @@ configuration already on `next` judge every pull request as they stand there.
   python3 measure/standing.py BASE HEAD
 
 It also holds a change to the teaching (teaching.py) until its pull request's body, given in PR_BODY, says that
-its doctrine was checked (CLAUDE.md, "Doctrine check"): it exits 1 while that section is missing, or while a line
-of it says that a claim contradicts Scripture or that the reviewer is unsure. It cannot tell whether the check
-was done well. With no PR_BODY in the environment, as when a reviewer runs it, it only says that one is needed.
+its doctrine was checked (CLAUDE.md, "Doctrine check"): it exits 1 while that section is missing or holds a line in
+any other form, while a line says that a claim contradicts Scripture or that the reviewer is unsure, and when the
+teaching was changed after the commit that was checked. It cannot tell whether the check was done well. With no PR_BODY in the environment, as when a reviewer runs it, it only says that one is needed.
 
 Run in the repository. Compares HEAD with the point where it left BASE and names each standing file
 that is changed, renamed or removed. It holds nothing back: this repo is machinery in full under the
@@ -38,9 +38,11 @@ STANDING = (
     "site/rounds/*.mjs",
 )
 PROSE = ("measure/PLAN.md", "measure/README.md")
-SECTION = re.compile(r"^##+ Doctrine check[ \t]*\n(.*?)(?=^##+ |\Z)", re.M | re.S)
-LINE = re.compile(r"^[-*] (Agrees|Settled by the owner|No claim changed|Contradicts|Unsure):[ \t]*\S.*$", re.M)
-OPEN = ("Contradicts", "Unsure")
+SECTION = re.compile(r"^## Doctrine check[ \t]*\n(.*?)(?=^## |\Z)", re.M | re.S)
+CHECKED = re.compile(r"^Checked at ([0-9a-f]{7,40})$")
+SETTLED = re.compile(r"^- (?:Agrees: .+\(.*\d.*\).*|Settled by the owner: .*https://\S+.*|No claim changed: .+)$")
+HOW = ("Copy the section from the report of the reviewer who did not build this change; never write it yourself. "
+       "The forms of its lines are in CLAUDE.md, \"Doctrine check\".")
 
 
 def is_standing(path):
@@ -61,14 +63,23 @@ def touched(base, head):
             sorted(teaching.among([p for _, p in rows])))
 
 
-def doctrine(body):
-    """Why the doctrine check does not let a change to the teaching through yet, or None."""
-    section = SECTION.search((body or "").replace("\r\n", "\n"))
-    lines = list(LINE.finditer(section.group(1))) if section else []
-    if not lines:
-        return "The pull request's body has no `## Doctrine check` with a line for each claim."
-    left = [m.group().strip() for m in lines if m.group(1) in OPEN]
-    return "Not settled yet:\n" + "\n".join(left) if left else None
+def doctrine(body, taught, head):
+    """Why the doctrine check does not let a change to the teaching through yet, or None. Any line that is not in
+    a form that settles a claim holds it, so that a slip in the form never lets a doubt pass."""
+    lines = [l.strip() for section in SECTION.findall((body or "").replace("\r\n", "\n"))
+             for l in section.splitlines() if l.strip()]
+    checked = [m.group(1) for m in map(CHECKED.match, lines) if m]
+    claims = [l for l in lines if not CHECKED.match(l)]
+    if not claims or len(checked) != 1:
+        return "The pull request's body has no whole `## Doctrine check`: a line `Checked at <commit>`, and a line for each claim."
+    left = [l for l in claims if not SETTLED.match(l)]
+    if left:
+        return "Not settled:\n" + "\n".join(left)
+    try:
+        later = git("diff", "--name-only", "--no-renames", checked[0], head, "--", *taught).split()
+    except subprocess.CalledProcessError:
+        return f"The commit it was checked at, {checked[0]}, is not in this pull request."
+    return "The teaching was changed after it was checked, so it is reviewed again: " + ", ".join(later) if later else None
 
 
 def main(argv):
@@ -78,12 +89,13 @@ def main(argv):
         return 2
     paths, taught = touched(argv[1], argv[2])
     body = os.environ.get("PR_BODY")
-    why = doctrine(body) if taught and body is not None else None
+    why = doctrine(body, taught, argv[2]) if taught and body is not None else None
     if taught:
         print("This change alters the teaching, so its doctrine is checked (CLAUDE.md): "
               + ", ".join(f"`{p}`" for p in taught) + ".")
         if why:
             print(why)
+            print(HOW)
         print()
     if not paths:
         print("The standing measure is untouched: the change only adds to it, or leaves it alone.")
