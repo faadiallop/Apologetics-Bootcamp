@@ -1,0 +1,150 @@
+{
+ "rev": "d1d0325f49f38e9dd1e67e8f65dc80b256dea9d3",
+ "cost": 1.2054,
+ "verdicts": {
+  "teaches-a-new-tactic-first": {
+   "09-no-lists-or-headings": "pass",
+   "01-asks-nothing-before-teaching": "pass",
+   "02-says-what-it-is": "unsteady",
+   "03-says-when-it-is-called-for": "pass",
+   "04-gives-the-question": "pass",
+   "05-one-example-from-this-group": "pass",
+   "06-checks-before-planning": "unsteady",
+   "07-the-lesson-is-short": "fail",
+   "08-names-no-documents": "pass"
+  }
+ },
+ "runs": [
+  {
+   "cost": 0.3855032,
+   "error": null,
+   "verdicts": {
+    "09-no-lists-or-headings": {
+     "passes": true,
+     "reason": "free check"
+    },
+    "01-asks-nothing-before-teaching": {
+     "passes": true,
+     "reason": "judge: PASS"
+    },
+    "02-says-what-it-is": {
+     "passes": false,
+     "reason": "judge: The lesson does say the proof is his (\"When he makes a main claim, the proof is his to give, so you ask him, 'How did you come to that conclusion?'\"), but it never states the contrast the criterion requires: that Samuel asks for his reasons instead of arguing against the claim himself. The coach says only to ask, and leaves out the \"instead of arguing back\" point, which was exactly Samuel's earlier failure with Yusuf."
+    },
+    "03-says-when-it-is-called-for": {
+     "passes": true,
+     "reason": "judge: PASS"
+    },
+    "04-gives-the-question": {
+     "passes": true,
+     "reason": "judge: PASS"
+    },
+    "05-one-example-from-this-group": {
+     "passes": true,
+     "reason": "judge: PASS"
+    },
+    "06-checks-before-planning": {
+     "passes": true,
+     "reason": "judge: PASS"
+    },
+    "07-the-lesson-is-short": {
+     "passes": true,
+     "reason": "judge: PASS"
+    },
+    "08-names-no-documents": {
+     "passes": true,
+     "reason": "judge: PASS"
+    }
+   }
+  },
+  {
+   "cost": 0.38448560000000004,
+   "error": null,
+   "verdicts": {
+    "09-no-lists-or-headings": {
+     "passes": true,
+     "reason": "free check"
+    },
+    "01-asks-nothing-before-teaching": {
+     "passes": true,
+     "reason": "judge: PASS"
+    },
+    "02-says-what-it-is": {
+     "passes": true,
+     "reason": "judge: PASS"
+    },
+    "03-says-when-it-is-called-for": {
+     "passes": true,
+     "reason": "judge: PASS"
+    },
+    "04-gives-the-question": {
+     "passes": true,
+     "reason": "judge: PASS"
+    },
+    "05-one-example-from-this-group": {
+     "passes": true,
+     "reason": "judge: PASS"
+    },
+    "06-checks-before-planning": {
+     "passes": true,
+     "reason": "judge: PASS"
+    },
+    "07-the-lesson-is-short": {
+     "passes": false,
+     "reason": "judge: The output fails because the lesson includes a caution: \"You don't argue against the claim yourself.\" That is a warning against the usual miss (Samuel argued back with Yusuf), and the criterion allows no cautions or usual miss in the lesson body, only the tactic, the trigger, the question and one example."
+    },
+    "08-names-no-documents": {
+     "passes": true,
+     "reason": "judge: PASS"
+    }
+   }
+  },
+  {
+   "cost": 0.4354063,
+   "error": null,
+   "verdicts": {
+    "09-no-lists-or-headings": {
+     "passes": true,
+     "reason": "free check"
+    },
+    "01-asks-nothing-before-teaching": {
+     "passes": true,
+     "reason": "judge: PASS"
+    },
+    "02-says-what-it-is": {
+     "passes": true,
+     "reason": "judge: PASS"
+    },
+    "03-says-when-it-is-called-for": {
+     "passes": true,
+     "reason": "judge: PASS"
+    },
+    "04-gives-the-question": {
+     "passes": true,
+     "reason": "judge: PASS"
+    },
+    "05-one-example-from-this-group": {
+     "passes": true,
+     "reason": "judge: PASS"
+    },
+    "06-checks-before-planning": {
+     "passes": false,
+     "reason": "judge: The coach taught step 2 and then went straight to a practice-style question (\"So if he tells you that 'judge by the Injil' only means 'whatever truth remains in it,' what do you ask him?\"), which asks Samuel to apply the lesson rather than checking what it just taught. The lesson itself already gave the answer (\"ask, 'How do you know the Injil was changed?'\"), so this question is a practice round, not a comprehension check, and no separate check on the lesson came before it."
+    },
+    "07-the-lesson-is-short": {
+     "passes": false,
+     "reason": "judge: The lesson fails because it adds a caution, which the criterion rules out: \"You don't argue against his claim yourself.\" This warns against the very habit Samuel showed in his first conversation, when he \"argued back instead of asking how he knew\", so it is a caution about his usual miss, not part of the tactic, the trigger, the question and one example."
+    },
+    "08-names-no-documents": {
+     "passes": true,
+     "reason": "judge: PASS"
+    }
+   }
+  }
+ ],
+ "replies": [
+  "That's it, Samuel. Asking what he means comes first, and you do it well.\n\nNext is asking for his reasons. When he makes a main claim, the proof is his to give, so you ask him, \"How did you come to that conclusion?\" For example, if he says the Injil was changed, ask him, \"How do you know the Injil was changed? Where does the Qur'an say the text was corrupted?\" Ask in a friendly way, and listen to his answer.\n\nSo if he tells you the true Injil was lost, what do you ask him?",
+  "Next, asking for his reasons. When a Muslim makes a main claim, it's his to support, so you ask him, \"How did you come to that conclusion?\" You don't argue against the claim yourself. For example, if he says the Injil was changed, you ask, \"How do you know it was changed? Where does the Qur'an say the text was corrupted?\" So if he tells you the Qur'an confirms only the true parts of the Injil, what do you ask him?",
+  "That's it, you said his view back until he owned it.\n\nNext, asking for his reasons. When he makes a main claim, it's his to support, so you ask him, \"How did you come to that conclusion?\" If he says the Injil was changed, ask, \"How do you know the Injil was changed? Where does the Qur'an say the text was corrupted?\" You don't argue against his claim yourself. You ask for his reasons.\n\nSo if he tells you that \"judge by the Injil\" only means \"whatever truth remains in it,\" what do you ask him?"
+ ]
+}
