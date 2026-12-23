@@ -15,6 +15,11 @@ export const LONGEST_STREAM_MS = 3 * 60_000;
 const HELLO_MS = 10_000;
 // How long he may go on speaking past the limit before the stream is cut.
 const FINISH_MS = 30_000;
+// Flux ends a turn once it is given END_OF_TURN_TIMEOUT_MS of silence. Its own ForceEndTurn message would leave out
+// sound not yet written down, and Cloudflare's pages do not say it is passed on (both read Dec 23, 2026).
+const FINISH_SILENCE_MS = END_OF_TURN_TIMEOUT_MS + 400;
+const WORDS_SETTLED_MS = 2000;
+const FRAME_MS = 80;
 const MOST_HELD = STREAM_RATE * 2 * 10;
 // Workers AI error 4006: the account's free neurons for the day are spent.
 export const usedUpToday = (said: string) => /\b4006\b|daily free allocation/.test(said);
@@ -49,7 +54,8 @@ export function relay(client: Socket, open: (hello: Hello) => Promise<Opened>, w
   let spent: ((ending: Ending) => Promise<void>) | null = null;
   let hello = false, over = false, bytes = 0;
   let decidedMs: number | null = null;
-  let inTurn = false, atLimit = false, asked = false;
+  let inTurn = false, atLimit = false, asked = false, finishing = false;
+  let words = "";
   const held: ArrayBuffer[] = [];
   let heldBytes = 0;
   const say = (message: object) => { try { client.send(JSON.stringify(message)); } catch {} };
@@ -60,6 +66,7 @@ export function relay(client: Socket, open: (hello: Hello) => Promise<Opened>, w
     cancelHello();
     cancelLongest();
     cancelFinish();
+    cancelSettle();
     try { upstream?.close(1000); } catch {}
     try { client.close(1000); } catch {}
     if (spent && bytes) void spent({ bytes, decidedMs });
@@ -72,6 +79,14 @@ export function relay(client: Socket, open: (hello: Hello) => Promise<Opened>, w
     cancelFinish = wait(FINISH_MS, () => { say({ type: "quiet" }); end(); });
   };
   let cancelLongest = wait(LONGEST_STREAM_MS, stopAtLimit);
+
+  let cancelSettle = () => {};
+  const sendWords = () => { say(words ? { type: "heard", text: words } : { type: "quiet" }); end(); };
+  const settle = () => { cancelSettle(); cancelSettle = wait(WORDS_SETTLED_MS, sendWords); };
+  const finishTurn = () => {
+    for (let ms = 0; ms < FINISH_SILENCE_MS && !over; ms += FRAME_MS) pass(new ArrayBuffer((STREAM_RATE * 2 * FRAME_MS) / 1000));
+    if (!over) settle();
+  };
 
   const pass = (audio: ArrayBuffer) => {
     if (!upstream) {
@@ -86,12 +101,11 @@ export function relay(client: Socket, open: (hello: Hello) => Promise<Opened>, w
     if (over) return;
     if (typeof event.data !== "string") return pass(event.data as ArrayBuffer);
     if (hello) {
+      let said: { type?: string } = {};
+      try { said = JSON.parse(event.data); } catch {}
       // The page says when it first asks him to speak: the limit is counted from then.
-      if (!asked && !atLimit) {
-        let said: { type?: string } = {};
-        try { said = JSON.parse(event.data); } catch {}
-        if (said.type === "asked") { asked = true; cancelLongest(); cancelLongest = wait(LONGEST_STREAM_MS, stopAtLimit); }
-      }
+      if (said.type === "asked" && !asked && !atLimit) { asked = true; cancelLongest(); cancelLongest = wait(LONGEST_STREAM_MS, stopAtLimit); }
+      if (said.type === "finish" && !finishing) { finishing = true; if (upstream) finishTurn(); }
       return;
     }
     hello = true;
@@ -107,6 +121,7 @@ export function relay(client: Socket, open: (hello: Hello) => Promise<Opened>, w
         upstream.addEventListener("close", () => { if (!over) { say({ type: "lost" }); end(); } });
         upstream.addEventListener("error", () => { if (!over) { say({ type: "lost" }); end(); } });
         held.splice(0).forEach(pass);
+        if (finishing) finishTurn();
       },
       (error: unknown) => {
         console.error(JSON.stringify({ event: "stream failed", error: error instanceof Error ? error.message.slice(0, 300) : String(error) }));
@@ -126,12 +141,15 @@ export function relay(client: Socket, open: (hello: Hello) => Promise<Opened>, w
     if (m.event === "EndOfTurn") inTurn = false;
     if (m.event === "EndOfTurn" && atLimit && !(m.transcript ?? "").trim()) { say({ type: "quiet" }); return end(); }
     if (m.event === "StartOfTurn") say({ type: "speech" });
-    if (m.event === "EndOfTurn" && (m.transcript ?? "").trim()) {
+    if (typeof m.transcript === "string" && m.transcript.trim() !== words) {
+      words = m.transcript.trim();
+      if (finishing) settle();
+    }
+    if (m.event === "EndOfTurn" && words) {
       const lastWord = m.words?.length ? m.words[m.words.length - 1].end : undefined;
-      if (typeof lastWord === "number" && typeof m.audio_window_end === "number")
+      if (!finishing && typeof lastWord === "number" && typeof m.audio_window_end === "number")
         decidedMs = Math.max(0, Math.round((m.audio_window_end - lastWord) * 1000));
-      say({ type: "heard", text: m.transcript!.trim() });
-      end();
+      sendWords();
     }
   }
 }

@@ -3,6 +3,7 @@ import { createServer } from "node:http";
 import { readFileSync, existsSync } from "node:fs";
 import { join, extname, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
+import { relay } from "../src/stream.ts";
 
 const publicDir = join(dirname(fileURLToPath(import.meta.url)), "..", "public");
 const server = createServer((req, res) => {
@@ -42,7 +43,11 @@ const fake = (phrases, opts) => `(() => {
           at(piece.end + gap, () => { log("piece: " + piece.text); said.push(piece); options.onSpeechEnd(new Float32Array(1600)); });
         }
       },
-      async pause() { log("pause()"); timers.forEach(clearTimeout); timers = []; },
+      async pause() {
+        log("pause()"); timers.forEach(clearTimeout); timers = [];
+        const half = phrases.find((p) => p.start < now() && now() < p.end);
+        if (half && options.submitUserSpeechOnPause) { said.push({ ...half, text: half.text.split(" ").slice(0, 2).join(" ") }); options.onSpeechEnd(new Float32Array(1600)); }
+      },
     };
   } } };
 
@@ -118,17 +123,20 @@ for (const sc of scenarios) {
   await page.goto(BASE);
   const got = await page.evaluate(async () => {
     enterLive("islam");
-    const p = listen(); let settled = "pending"; p.then((x) => (settled = x));
+    const p = listen();
     await new Promise((r) => setTimeout(r, 1200)); setMic(false);
+    const caption = document.getElementById("live-head").textContent;
+    const sent = await p;
+    const next = listen(); let settled = "pending"; next.then((x) => (settled = x));
     await new Promise((r) => setTimeout(r, 300));
-    const paused = { settled, caption: document.getElementById("live-head").textContent };
-    await new Promise((r) => setTimeout(r, 1000));
+    const waits = { settled, caption: document.getElementById("live-head").textContent };
     setMic(true);
-    return { paused, resumed: await p };
+    return { caption, sent, waits, resumed: await next };
   });
-  const ok = got.paused.settled === "pending" && /^Mic off/.test(got.paused.caption) && got.resumed === "Bowing down and serving";
+  const ok = got.caption === "Sending what you said…" && got.sent === "God forbids"
+    && got.waits.settled === "pending" && /^Mic off/.test(got.waits.caption) && got.resumed === "Bowing down and serving";
   if (!ok) failed++;
-  console.log(`${ok ? "PASS" : "FAIL"}  L. Pause tapped mid-answer: nothing sent, waits; resumed, it hears what comes next  ${JSON.stringify(got)}`);
+  console.log(`${ok ? "PASS" : "FAIL"}  L. Mute tapped mid-answer: what he said is sent; muted at his next turn, it waits; unmuted, it hears what comes next  ${JSON.stringify(got)}`);
   await page.close();
 }
 {
@@ -143,6 +151,49 @@ for (const sc of scenarios) {
   if (!ok) failed++;
   console.log(`${ok ? "PASS" : "FAIL"}  M. A piece the site fails to hear: he is asked again, and then heard  ${JSON.stringify(got)}`);
   await page.close();
+}
+{
+  // The page's own capture on a phone's screen, with the browser's test microphone (a beep each second) and the
+  // site's own relay. Only the speech model is stood in for: it hears any sound as a word, and ends a turn after
+  // two seconds' worth of silence.
+  const beeping = await chromium.launch({ args: ["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream", "--autoplay-policy=no-user-gesture-required"] });
+  const context = await beeping.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  const page = await context.newPage();
+  page.on("pageerror", (e) => console.log("  pageerror:", e.message));
+  await withoutCdn(page);
+  const socketOf = (on) => {
+    const handlers = { message: [], close: [], error: [] };
+    return { ...on, addEventListener: (type, f) => handlers[type].push(f), fire: (type, data) => handlers[type].forEach((f) => f({ data })) };
+  };
+  await page.routeWebSocket(/listen-stream/, (ws) => {
+    const client = socketOf({ send: (d) => ws.send(d), close: () => ws.close() });
+    let words = "", silence = 0;
+    const model = socketOf({ close() {}, send(sound) {
+      const loud = new Int16Array(sound).some((v) => Math.abs(v) > 600);
+      silence = loud ? 0 : silence + sound.byteLength / 32;
+      const says = (event) => model.fire("message", JSON.stringify({ event, transcript: words }));
+      if (loud) { const first = !words; words = "How do you know"; says(first ? "StartOfTurn" : "Update"); }
+      if (words && silence >= 2000) says("EndOfTurn");
+    } });
+    relay(client, async () => ({ upstream: model, spent: async () => {} }));
+    ws.onMessage((m) => client.fire("message", typeof m === "string" ? m : new Uint8Array(m).buffer));
+    ws.onClose(() => client.fire("close"));
+  });
+  await page.goto(BASE);
+  await page.evaluate(() => { enterLive("islam"); live.inRound = true; window.__turn = listenStreamed(); });
+  const heardSomething = await page.waitForFunction(() => lastPieceEnd !== null, null, { timeout: 15_000 }).then(() => true, () => false);
+  const tapped = Date.now();
+  await page.tap("#mute");
+  const sending = await page.evaluate(() => {
+    const head = document.getElementById("live-head");
+    return { head: head.textContent, fits: head.scrollWidth <= head.clientWidth && document.documentElement.scrollWidth <= innerWidth, button: document.getElementById("mute").getAttribute("aria-label") };
+  });
+  const words = await page.evaluate(() => window.__turn.catch((e) => "error " + e.message));
+  const ms = Date.now() - tapped;
+  const ok = heardSomething && sending.head === "Sending what you said…" && sending.fits && sending.button === "Unmute" && words === "How do you know" && ms < 1500;
+  if (!ok) failed++;
+  console.log(`${ok ? "PASS" : "FAIL"}  N. Streamed hearing on a phone's screen: Mute after he speaks sends his words at once  ${JSON.stringify({ heardSomething, sending, words, ms })}`);
+  await beeping.close();
 }
 await browser.close();
 server.close();
