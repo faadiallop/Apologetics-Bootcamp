@@ -1,0 +1,2 @@
+whole.md: exit 0
+fails.md: exit 1
