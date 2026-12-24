@@ -17,21 +17,19 @@ installing=$!
 sudo apt-get update -q > /dev/null && sudo apt-get install -y -q pulseaudio pulseaudio-utils xvfb libxkbcommon-x11-0 libxcb-cursor0 libxcb-xinerama0 libxcb-xinput0 > /dev/null
 wait "$installing"
 
-pulseaudio --start --exit-idle-time=-1 -vvv --log-target="file:$PWD/phone-out/pulse.log"
+pulseaudio --start --exit-idle-time=-1
 pactl load-module module-null-sink sink_name=mic_in > /dev/null
 pactl load-module module-remap-source master=mic_in.monitor source_name=phone_mic > /dev/null
 pactl load-module module-null-sink sink_name=speaker > /dev/null
-pactl load-module module-native-protocol-tcp auth-anonymous=1 listen=127.0.0.1 > /dev/null
 pactl set-default-sink speaker
 pactl set-default-source phone_mic
 
 echo no | avdmanager create avd -n phone -k "$image" -d pixel_7 > /dev/null
 printf 'hw.audioInput=yes\nhw.audioOutput=yes\nhw.keyboard=no\nhw.ramSize=4096\nhw.cpu.ncore=4\n' >> "$ANDROID_AVD_HOME/phone.avd/config.ini"
 
-emulator -help-audio || true
-for b in qemu-system-x86_64-headless qemu-system-x86_64; do echo "== $b"; ldd "$ANDROID_HOME/emulator/qemu/linux-x86_64/$b" | grep -iE 'pulse|asound|not found' || true; grep -c libpulse "$ANDROID_HOME/emulator/qemu/linux-x86_64/$b" || true; done
+# Only the emulator with a window knows PulseAudio (the one for -no-window has no sound), so it gets a virtual screen.
 began=$SECONDS
-PULSE_LOG=4 nohup xvfb-run -a -s '-screen 0 1280x1024x24' emulator -avd phone -no-snapshot -no-boot-anim -gpu swiftshader_indirect -allow-host-audio \
+nohup xvfb-run -a -s '-screen 0 1280x1024x24' emulator -avd phone -no-snapshot -no-boot-anim -gpu swiftshader_indirect -allow-host-audio \
   > phone-out/emulator.log 2>&1 &
 adb wait-for-device
 until [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ]; do
@@ -43,7 +41,4 @@ adb shell svc power stayon true
 adb shell input keyevent 82
 adb shell pm grant com.android.chrome android.permission.RECORD_AUDIO
 adb shell dumpsys package com.android.chrome | grep -m1 versionName
-grep -iE "audio|PA context" phone-out/emulator.log || true
-pactl list short source-outputs; pactl list short sink-inputs
-grep -vE "module-|Loaded|sink.c|source.c" phone-out/pulse.log | tail -40; grep -iE "pulse|pa_|context" phone-out/emulator.log | head -20
-ldd "$ANDROID_HOME"/emulator/qemu/linux-x86_64/qemu-system-x86_64-headless | grep -iE "pulse|asound" || true; ls "$ANDROID_HOME"/emulator/lib64 | grep -iE "pulse|asound" || true
+pactl list source-outputs | grep -q qemu || { echo "The phone did not open the microphone; see emulator.log"; exit 1; }

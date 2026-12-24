@@ -89,7 +89,12 @@ export async function openPhone(kind = process.env.PHONE) {
     },
     async tap(selector) {
       const id = await phone.find(selector);
-      await phone.run((s) => document.querySelector(s).scrollIntoView({ block: "center" }), selector);
+      // The keyboard moves the page as it closes, and a tap at that moment misses, so it is closed first.
+      await phone.run(async (s) => {
+        const target = document.querySelector(s), typing = document.activeElement;
+        if (typing !== target && typing?.matches("input, textarea")) { typing.blur(); await new Promise((r) => setTimeout(r, 800)); }
+        target.scrollIntoView({ block: "center" });
+      }, selector);
       await call("POST", `${at}/element/${id}/click`, {});
     },
     async type(selector, text) { await call("POST", `${at}/element/${await phone.find(selector)}/value`, { text }); },
