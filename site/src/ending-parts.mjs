@@ -571,7 +571,7 @@ const WISHES = [
   "you too", "same to you", "peace (?:be )?(?:to|with|upon) you", "(?:may )?god bless(?: you)?(?: and your family)?", "god be with you", "merry christmas", "happy (?:new year|holidays|hanukkah|easter)",
   "(?:go )?enjoy (?:the|your|the rest of your|the rest of the) (?:party|day|evening|night|meal|dinner|service|holiday|weekend)",
 ];
-const THANKS = [
+const THANKED = [
   "(?:thank you|thanks)(?: so much| very much| a lot| again)?",
   "for (?:being|speaking|asking me|answering me|answering)(?: so)? (?:honest|honestly|open|openly|kind|patient)(?: with me| about it)?",
   `i (?:really |also )?appreciated? your (?:time|honesty|openness|patience|kindness)(?: and your (?:time|honesty|openness|patience|kindness))?${TODAY}`,
@@ -579,7 +579,7 @@ const THANKS = [
 // Words that carry the others and say nothing alone: "Yes." may be her answer to him.
 const FILLER = ["ok(?:ay)?", "of course", "sure", "yes", "well", "alright", "all right", "fair enough", "no problem", "and", "so", "then", "now", "too", "also", "again"];
 const phraseOf = (list) => new RegExp(`^(?:${list.join("|")})(?= |$)`);
-const PHRASES = [["parts", PARTS], ["unasked", PARTS_UNASKED], ["late", PARTS_LATE], ["wish", WISHES], ["thanks", THANKS], ["filler", FILLER]].map(([kind, list]) => [kind, phraseOf(list)]);
+const PHRASES = [["parts", PARTS], ["unasked", PARTS_UNASKED], ["late", PARTS_LATE], ["wish", WISHES], ["thanks", THANKED], ["filler", FILLER]].map(([kind, list]) => [kind, phraseOf(list)]);
 // She breaks off, with more to come.
 const UNFINISHED = /(?:^| )(?:and|so|then|(?<!go )well|but|or)$/;
 // A word set off by commas is taken for a name, as recognition may write his wrongly, but not one of these.
