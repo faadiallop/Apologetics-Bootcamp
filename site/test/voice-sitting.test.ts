@@ -436,3 +436,44 @@ describe("C24: a page that died while the new voice was loading or speaking", ()
     expect(t.heard.loads).toBe(1);
   });
 });
+
+describe("C25: the sentence cut off by leaving the page is said again", () => {
+  // Leaving an iPhone's page holds its sound where it was; coming back lets it go on.
+  async function leaveAndReturn(t: Awaited<ReturnType<typeof open>>, held: boolean, away = 500) {
+    if (held) t.heard.frozen = (t.page.window as unknown as { performance: { now(): number } }).performance.now() / 1000;
+    await t.visibility(true);
+    await t.wait(away);
+    await t.visibility(false);
+    t.heard.frozen = null;
+    await t.wait(100);
+  }
+
+  it("in the new voice, makes the sentence that was cut off again, and then the rest", async () => {
+    const t = await open({ seconds: 30 });
+    await t.start();
+    expect(t.heard.made).toEqual(SENTENCES);
+    await leaveAndReturn(t, true);
+    expect(t.heard.made).toEqual([...SENTENCES, ...SENTENCES]);
+    expect(t.words()).toEqual([]);
+  });
+
+  it("in the new voice, leaves alone a sentence that played on while the page was away", async () => {
+    const t = await open({ seconds: 30 });
+    await t.start();
+    await leaveAndReturn(t, false);
+    expect(t.heard.made).toEqual(SENTENCES);
+  });
+
+  it("in the browser's voice, says it again as before", async () => {
+    const t = await open({ stored: {} });
+    const speech = (t.page.window as unknown as Record<string, any>).speechSynthesis;
+    let playing: { text: string; onend?: () => void; onerror?: () => void } | null = null;
+    speech.speak = (u: NonNullable<typeof playing>) => { if (u.text.trim()) { t.heard.browser.push(u.text); playing = u; } };
+    await t.start();
+    await t.visibility(true);
+    playing!.onerror!();
+    await t.wait();
+    await t.visibility(false);
+    expect(t.words()).toEqual([SENTENCES[0], SENTENCES[0]]);
+  });
+});

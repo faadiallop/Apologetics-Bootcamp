@@ -1238,7 +1238,8 @@ function speaker() {
   // The new voice: each piece is made as soon as the one before it is made, while that one plays.
   let speak = mustTap ? stall : speakNext, silence = null;
   if (speaksNew()) {
-    const out = audioOut(), abort = new AbortController(), sounds = [], waits = [];
+    const out = audioOut(), sounds = [], waits = [];
+    let abort = new AbortController(), run = 0;
     // When the last sound scheduled ends, on the player's clock, and the head start the first sound is given.
     let until = 0;
     const LEAD = 0.1;
@@ -1250,7 +1251,7 @@ function speaker() {
       if (left > 0.005) waits.push(setTimeout(atSound, Math.max(10, left * 1000), at, then));
       else then();
     };
-    const play = (pcm, rate) => {
+    const play = (pcm, rate, index) => {
       const buffer = out.createBuffer(1, pcm.length, rate);
       buffer.getChannelData(0).set(pcm);
       const source = out.createBufferSource();
@@ -1258,8 +1259,8 @@ function speaker() {
       source.connect(out.destination);
       const at = until > out.currentTime ? until : out.currentTime + LEAD;
       source.start(at);
-      sounds.push(source);
       until = at + buffer.duration;
+      sounds.push({ source, index, end: until });
       return at;
     };
     const begins = (index, his) => {
@@ -1283,8 +1284,15 @@ function speaker() {
       signal.addEventListener("abort", stop);
       piece.then(resolve, reject).finally(stop);
     });
+    const stopSounds = () => {
+      waits.splice(0).forEach(clearTimeout);
+      sounds.splice(0).forEach(({ source }) => { source.stop(); source.disconnect(); });
+    };
     const make = async () => {
-      if (finished) return;
+      const mine = run;
+      // Set aside by a sentence being said again.
+      const over = () => finished || mine !== run;
+      if (over()) return;
       if (next >= parts.length) {
         idle = true;
         if (ended) atSound(until, finish);
@@ -1301,22 +1309,23 @@ function speaker() {
         if (!speaksNew()) throw new Error("the voice failed earlier in this sitting");
         const tts = await (voiceReady ? loadNewVoice() : sittingLoad || within(loadNewVoice(), 30000));
         loading = false;
-        if (finished) return;
+        if (over()) return;
         if (out.state !== "running") out.resume().catch(() => {});
         const made = tts.stream(text, { voice: his ? MEMBER_VOICE : COACH_VOICE, signal: abort.signal })[Symbol.asyncIterator]();
         for (;;) {
           const { done, value } = await soundOrSilence(made.next(), abort.signal);
-          if (finished) return;
+          if (over()) return;
           if (done) break;
-          const at = play(value, tts.sampleRate);
+          const at = play(value, tts.sampleRate, index);
           if (!heard) { heard = true; atSound(at, () => begins(index, his)); }
         }
       } catch {
-        if (finished) return;
+        if (over()) return;
         // The browser's voice says the rest, from the sentence that failed, once what was made has been heard.
         if (loading && speaksNew()) loadFailed();
         sittingFailed();
         abort.abort();
+        document.removeEventListener("visibilitychange", lookedAway);
         next = index;
         speak = mustTap ? stall : speakNext;
         return atSound(until, () => { newVoiceSpeaking(false); speak(); });
@@ -1324,11 +1333,32 @@ function speaker() {
       make();
     };
     speak = make;
+    // Leaving the page can cut a sentence off: the sound is held, or what was due went unheard. On coming back
+    // the page says that sentence again, and then the rest.
+    let left = null;
+    const lookedAway = () => {
+      if (document.hidden) return void (left ||= { sound: out.currentTime, clock: performance.now() });
+      const gone = left;
+      left = null;
+      if (!gone || speak !== make) return;
+      const lost = (performance.now() - gone.clock) / 1000 - (out.currentTime - gone.sound);
+      const cut = (out.state !== "running" || lost > 0.25) && sounds.find((s) => s.end > gone.sound);
+      if (!cut) return;
+      run++;
+      abort.abort();
+      abort = new AbortController();
+      stopSounds();
+      until = 0;
+      next = cut.index;
+      out.resume().catch(() => {});
+      make();
+    };
+    document.addEventListener("visibilitychange", lookedAway);
     silenceMade = silence = () => {
       silenceMade = null;
+      document.removeEventListener("visibilitychange", lookedAway);
       abort.abort();
-      waits.forEach(clearTimeout);
-      sounds.forEach((source) => { source.stop(); source.disconnect(); });
+      stopSounds();
       finish();
     };
   }
