@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { claimPlace, herSentences, herTurns, hintsIn, isHers, judgeAnswer, judgeClaim, judgeEnd, judgeFit, leadUp, nearestHers, newEnding, notHisToSay, outcomeOf, readFit, readFound, rowSays } from "../src/ending-parts.mjs";
+import { claimPlace, herSentences, herTurns, hintsIn, isHers, judgeAnswer, judgeClaim, judgeEnd, judgeFit, leadUp, nearestHers, newEnding, notHisToSay, outcomeOf, readFit, readFound, rowClaim, rowSays } from "../src/ending-parts.mjs";
 import { bankClaims } from "../src/practice";
 import { BAD_GOODBYES, LDS } from "./kept-endings";
 
@@ -379,6 +379,14 @@ describe("whether the answer is one to the words he quoted (judgeFit)", () => {
     expect(judgeClaim(state, hour, LINES)).toBe("taken");
     expect(judgeFit(state, [false, false])).toBe("taken");
     expect(state.claim).toMatchObject({ quote: hour.claim, row: 0, answer: "", trySaying: "" });
+  });
+
+  it("goes by the claim the answer was written for, what the row's member says less its marks, and by none for one of his own", () => {
+    const state = begin();
+    expect(rowClaim(state)).toMatch(/^Answer to the gospel \(Jesus as God\): Jesus didn't know the hour of the end/);
+    state.claim = { ...(state.claim as object), own: true, row: 0 } as typeof state.claim;
+    expect(rowClaim(state)).toBe("");
+    expect(rowClaim({ ...state, claim: null })).toBe("");
   });
 
   // The review of pull request 524: a right answer after the send-back, with the line to try that went with the stray one.

@@ -1,5 +1,5 @@
 import { spawn } from "node:child_process";
-import { ANSWER_SLOT, CLAIM_SLOT, LINES_SLOT, readFit, readFound } from "../src/ending-parts.mjs";
+import { ANSWER_SLOT, CLAIM_SLOT, LINES_SLOT, ROW_SLOT, readFit, readFound } from "../src/ending-parts.mjs";
 
 // The answer check of a practice round run through the local bridge (src/point-check.ts builds the request; the
 // bridge puts the answer and the conversation in and sends it, since the coach's tools run inside Claude Code there).
@@ -37,11 +37,12 @@ export function askClaudeCode(body, claude = process.env.CLAUDE_BIN || "claude",
   });
 }
 
-/** The request with the answer and the conversation in their places, and the member's words where it asks of them. */
-export function filled(request, answer, lines, claim = "") {
+/** The request with the answer and the conversation in their places, and the member's words and the row's claim where
+ *  it asks of them. */
+export function filled(request, answer, lines, claim = "", row = "") {
   const body = JSON.parse(JSON.stringify(request));
   for (const m of body.messages)
-    if (typeof m.content === "string") m.content = m.content.replace(/\{\{[^{}]*\}\}/g, (slot) => ({ [CLAIM_SLOT]: claim, [ANSWER_SLOT]: answer, [LINES_SLOT]: lines.join("\n") })[slot] ?? slot);
+    if (typeof m.content === "string") m.content = m.content.replace(/\{\{[^{}]*\}\}/g, (slot) => ({ [CLAIM_SLOT]: claim, [ANSWER_SLOT]: answer, [LINES_SLOT]: lines.join("\n"), [ROW_SLOT]: row })[slot] ?? slot);
   return body;
 }
 
@@ -53,8 +54,8 @@ export const findAnswer = (request, answer, lines, options) =>
 
 /** Whether the answer is one to the member's quoted words, asked twice at once, as the site asks it: what each asking
  *  said (src/ending-parts.mjs, judgeFit). */
-export const askFit = (request, claim, answer, lines, options) =>
-  twice(() => (request && answer ? askOnce(filled(request, answer, lines, claim), readFit, "fit check", options) : null));
+export const askFit = (request, claim, answer, lines, row, options) =>
+  twice(() => (request && answer ? askOnce(filled(request, answer, lines, claim, row), readFit, "fit check", options) : null));
 
 /** What read makes of one asking's answer, or null when it could not be asked. */
 async function askOnce(body, read, name, { key = CHECK_KEY, call = fetch, ask = askClaudeCode, onError = (why) => console.error(`The ${name} failed (${why}).`) } = {}) {

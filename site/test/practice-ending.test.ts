@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { CHECKED, coachRequest } from "../src/anthropic";
 import { ANSWER_SLOT, LINES_SLOT, answerCheckRequest, fitRequest, makeBridgeCheck } from "../src/point-check";
+import { bankClaims } from "../src/practice";
 import { filled } from "../local/point-check.mjs";
 import { BAD_GOODBYES, LDS_HISTORY } from "./kept-endings";
 import { useFakeCoach } from "./fake-claude-code";
@@ -242,8 +243,11 @@ describe("an answer to another claim than the one he quoted, through the bridge"
     expect(answers(replies)).toEqual([CHECKED.anotherClaims, CHECKED.taken, CHECKED.ended]);
     expect(reply.text).toContain(jonah.input.answer);
     expect(reply.text).not.toContain(other.input.answer);
+    // The claim row 36 was written for, less its marks.
+    const row = new Map(bankClaims("islam")).get(36)!.replace(/\*/g, "");
     const claim = `Think of the sign of Jonah: ${jonah.input.claim}`, first = [talks.karim.lines[0]];
-    const asked = [other, jonah].map((c) => fitRequest(claim, c.input.answer, first).messages[0].content);
+    const asked = [other, jonah].map((c) => fitRequest(claim, c.input.answer, first, row).messages[0].content);
+    expect(row).toContain("The sign of Jonah: Jonah went into the fish alive");
     expect(fits).toEqual([asked[0], asked[0], asked[1], asked[1]]);
     // Only the answer that was taken is looked for in her lines.
     expect(checks).toHaveLength(2);
