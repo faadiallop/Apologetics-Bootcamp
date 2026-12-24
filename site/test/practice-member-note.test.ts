@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { TIME_OUT_HINT, memberNote, newPracticeSession, newSession, takeTurn } from "../src/engine";
 import type { CoachReply, Models } from "../src/engine";
 import { givenNames } from "../src/given-names";
-import { memberRules, pressedRules } from "../src/materials";
+import { memberRules, pressedRules, topicRule } from "../src/materials";
 import { conversationLines, traineeLines } from "../src/point-check";
 import type { ChatMessage } from "../src/round";
 
@@ -65,6 +65,32 @@ describe("the member's rules, given at each line of his", () => {
     await takeTurn(session, "", models);
     await takeTurn(session, "What of Philippians one, verse twenty-three?", models);
     expect(last()).toMatch(/An explanation of their verse that no row gives is a reading of his own, so he gives none/);
+  });
+
+  // Site rounds 51592197311 and 51593639350: told to draw "another argument from the bank", the member drew rows of other
+  // topics (Isaiah 53's in a talk on whether Jesus is the Messiah; the council's decree in one on the incarnation), and
+  // said "let me go back to something" of a point he had never made.
+  it("keeps him on the topic he was given: step 1's rule, and the topic's rows by number", async () => {
+    expect(topicRule()).toBe("He brings up no other subject of his own, not even as a side road or a question back to them; another subject comes only from them, and he may answer it.");
+    const { models, last } = fake(["Here's Dale. <member>The dead know nothing.</member>", "<member>They sleep.</member>"]);
+    const session = newPracticeSession("2026-12-24", topic, "a senior publisher", "Dale");
+    await takeTurn(session, "", models);
+    await takeTurn(session, "Do they?", models);
+    await takeTurn(session, "But why?", models);
+    expect(last()).toContain(topicRule());
+    expect(last()).toContain('The topic is "Is there a soul and a hell?", and its rows are 49, 50: another argument, or a point he turns to unasked, comes from one of these.');
+    expect(last()).toContain("He says he goes back to a point only if he has already made it.");
+    expect(last()).toContain("draws another argument from the topic's rows, or gives ground");
+  });
+
+  it("still gives the other rules in a conversation begun before its topic was kept", async () => {
+    const { models, last } = fake(["Here's Dale. <member>The dead know nothing.</member>"]);
+    const session = newPracticeSession("2026-12-24", topic, "a senior publisher", "Dale");
+    delete session.topic;
+    await takeTurn(session, "", models);
+    await takeTurn(session, "But why?", models);
+    expect(last()).toContain(pressedRules());
+    expect(last()).not.toContain("undefined");
   });
 
   it("goes with their words once he has spoken, and quotes his last two lines, never the scene or a hint", async () => {

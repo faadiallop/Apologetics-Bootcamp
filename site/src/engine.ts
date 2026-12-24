@@ -4,7 +4,7 @@ import { memberName, ownNameFilter, withoutOwnName } from "./member-name";
 import { givenNames, ungivenNamesFilter, withoutUngivenNames } from "./given-names";
 import { CROSSINGS_COUNTED, CROSSINGS_NEEDED, TACTIC_NAMES, memberInHand } from "./card";
 import type { CardSave } from "./card";
-import { pressedRules } from "./materials";
+import { pressedRules, topicRule } from "./materials";
 import type { Topic } from "./practice";
 import { coachMessages } from "./round";
 import type { OwnKept } from "./own-answers";
@@ -97,6 +97,8 @@ export interface Session extends SessionState {
   pending?: string[];
   // Kept in the saved state, so that no table changes: training, or later practice.
   mode?: Mode;
+  // A practice conversation's topic, for the note at each line of the member's. One begun before this was kept has none.
+  topic?: Topic;
   // The second try the ending offered and the trainee has not yet made or skipped (blueprint #511, D6).
   second?: SecondTry | null;
 }
@@ -119,6 +121,7 @@ export function newPracticeSession(today: string, topic: Topic, member: string, 
     lines: [],
     roundStart: null,
     mode: "practice",
+    topic,
     header:
       `[Site note, not said by the trainee: today is ${today}. This is a practice conversation, by voice: they speak, and your words are read aloud to them. ` +
       `Its topic: ${topic.name}, drawn from rows ${topic.rows.join(", ")} of the group's response bank. The kind of member you play: ${member}.` +
@@ -234,10 +237,17 @@ export function memberNote(session: Session): string {
     .filter(Boolean)
     .slice(-2);
   if (!his.length) return "";
+  // Told to draw "another argument from the bank", he drew rows of other topics: Isaiah 53 in a talk on whether Jesus is
+  // the Messiah, a council's decree in one on the incarnation (site rounds 51592197311 and 51593639350).
+  const topic = session.topic;
+  const kept = topic
+    ? `${topicRule()} The topic is "${topic.name}", and its rows are ${topic.rows.join(", ")}: another argument, or a point he turns to unasked, comes from one of these. He says he goes back to a point only if he has already made it. `
+    : "";
   return `for the member's next line, if he has one. ${pressedRules()} ` +
     "An explanation of their verse that no row gives is a reading of his own, so he gives none. Asked for a verse, a source, a fact or a reason the material does not give, he makes none up, and each time he says he has none, he says it in new words. " +
+    kept +
     (his.length < 2 ? `His last line was "${his[0]}"`
-      : `His last two lines were "${his[0]}" and "${his[1]}" If the last of them only said again, with nothing new behind it, a point they had already answered, he does not say it again now: he tries a recorded escape for it that he has not used, draws another argument from the bank, or gives ground.`);
+      : `His last two lines were "${his[0]}" and "${his[1]}" If the last of them only said again, with nothing new behind it, a point they had already answered, he does not say it again now: he tries a recorded escape for it that he has not used, draws another argument from ${topic ? "the topic's rows" : "the bank"}, or gives ground.`);
 }
 
 export function practiceNotes(session: Session, text: string, closing = false): string[] {

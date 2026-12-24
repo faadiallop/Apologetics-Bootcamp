@@ -110,3 +110,10 @@ export const pressedRules = (): string =>
   [memberRules(), practicePreamble].flatMap((rules) => rules.split(/(?<=\.) (?=[A-Z])/))
     .filter((s) => [RESTATING, BRINGING, NO_READING].some((start) => s.startsWith(start)))
     .map((s) => s.replace(/ \([^)]*\)/, "")).join(" ");
+
+const ONE_SUBJECT = "He brings up no other subject";
+
+/** Practice's own rule that keeps the member on the topic, for the same note: the skill's rule lets a cornered member
+ *  change the subject and draw on the whole bank, and in practice step 1's rule wins. */
+export const topicRule = (): string =>
+  practicePreamble.split(/(?<=\.) (?=[A-Z])/).find((s) => s.startsWith(ONE_SUBJECT)) ?? "";
