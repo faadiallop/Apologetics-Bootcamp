@@ -54,6 +54,13 @@ const POINTS = [
   "Go on.",
   "Good talking point.",
   "See you don't have an answer.",
+  "Yes.",
+  "Of course.",
+  "Yes, we should go.",
+  "I have to go, and...",
+  "Thanks for listening. So...",
+  "Goodbye, I'd...",
+  "Take care, But...",
   "Thank you, Gary, I'd really like that. I'll look forward to hearing what you find.",
   VASILY,
 ];
@@ -66,8 +73,15 @@ describe("last words that only part from him", () => {
     expect(courtesies(after(words), "Vasily")).toBe(false);
   });
 
-  it.each(["Thank you.", "Okay.", "And so?", "Thank you for your honesty, Craig.", "God bless you.", "Peace be upon you, Karim.", "Shalom."])("are not a courtesy that goes on with the talk: %s", (words) =>
+  it.each(["Thank you.", "And so?", "Thank you for your honesty, Craig.", "God bless you.", "Peace be upon you, Karim.", "Shalom."])("are not a courtesy that goes on with the talk: %s", (words) =>
     expect(partsFromHim(after(words))).toBe(false));
+
+  it("are not her answer to what he has just asked", () => {
+    const asks = (question: string, words: string) => partsFromHim([...TALK.slice(0, 8), `Member: ${question}`, `Trainee: ${words}`], "Eyal");
+    expect(asks("And what did he tell the woman then?", "Go in peace.")).toBe(false);
+    expect(asks("Do you have to go to meetings to be saved?", "I have to go.")).toBe(false);
+    expect(asks("Will you come again?", "Thanks for talking with me, Eyal. Goodbye.")).toBe(true);
+  });
 
   it("are not a greeting that opens it, nor words before he has spoken", () => {
     for (const words of ["Thanks for talking with me, Karim.", "Peace be upon you, Karim.", "Shalom, Eyal.", "Merry Christmas, Shane.", "Nice meeting you."])

@@ -551,10 +551,14 @@ const TODAY = "(?: (?:today|tonight|this (?:morning|afternoon|evening)))?";
 const WITH_YOU = "(?: (?:with|to) (?:you|me|us)| you| me)?";
 const GOOD = "(?:good|nice|great|lovely|wonderful)";
 const PARTS = [
-  "good ?bye", "bye(?: bye)?(?: for now)?", "good ?night", "farewell", "take care(?: of yourself)?", "go well", "go in peace", "go with god",
+  "good ?bye", "bye(?: bye)?(?: for now)?", "good ?night", "take care(?: of yourself)?", "talk (?:to you )?(?:later|soon)", "until next time",
   `have (?:a|yourself a) (?:very |really )?(?:good|nice|great|lovely|wonderful|blessed) (?:day|night|evening|afternoon|morning|weekend|week|rest of your (?:day|evening|night)|time|one|christmas|holiday)`,
-  "see you(?: (?:later|soon|again|around|next (?:time|week)))?", "talk (?:to you )?(?:later|soon)", "until next time",
-  "(?:i|we)(?:ve| have)? (?:got to|have to|need to|must|should) (?:go|get going|be going|run|head out)(?: now)?", "(?:ive )?gotta (?:go|run)",
+];
+// Words that part from him too, unless he has just asked her something, which they could answer ("What did he tell the
+// woman?" "Go in peace.").
+const PARTS_UNASKED = [
+  "go well", "go in peace", "go with god", "see you(?: (?:later|soon|around|next (?:time|week)))?",
+  "i(?:ve| have)? (?:got to|have to|need to|must) (?:go|get going|be going|run|head out)(?: now)?", "(?:ive )?gotta (?:go|run)",
 ];
 // Words that part from him late in a talk, and can open one.
 const PARTS_LATE = [
@@ -568,40 +572,50 @@ const WISHES = [
   "(?:thank you |thanks )?(?:for )?(?:being|speaking|asking me|answering me|answering)(?: so)? (?:honest|honestly|open|openly|kind|patient)(?: with me| about it)?",
   `(?:and )?(?:i (?:really |also )?appreciate(?:d)? )?your (?:time|honesty|openness|patience|kindness)${TODAY}`,
   "(?:go )?enjoy (?:the|your|the rest of your|the rest of the) (?:party|day|evening|night|meal|dinner|service|holiday|weekend)",
-  "ok(?:ay)?", "of course", "sure", "yes", "well", "alright", "all right", "fair enough", "no problem", "and", "so", "then", "now", "too", "also", "again",
 ];
+// Words that carry the others and say nothing alone: "Yes." may be her answer to him.
+const FILLER = ["ok(?:ay)?", "of course", "sure", "yes", "well", "alright", "all right", "fair enough", "no problem", "and", "so", "then", "now", "too", "also", "again"];
 const phraseOf = (list) => new RegExp(`^(?:${list.join("|")})(?= |$)`);
-const PARTS_AT_ONCE = phraseOf(PARTS), PARTS_LATER = phraseOf(PARTS_LATE), WISHED = phraseOf(WISHES);
+const PHRASES = [["parts", PARTS], ["unasked", PARTS_UNASKED], ["late", PARTS_LATE], ["wish", WISHES], ["filler", FILLER]].map(([kind, list]) => [kind, phraseOf(list)]);
+// She breaks off, with more to come.
+const UNFINISHED = /(?:^| )(?:and|so|then|(?<!go )well|but|or)$/;
+// A word set off by commas is taken for a name, as recognition may write his wrongly, but not one of these.
+const NO_NAME = /^(?:i|wait|but|and|so|or|no|yes|if|sorry|also|now|then|well|yet|because|jesus|christ|god|israel)$/i;
 
-/** What her last words are made of when they are phrases of parting and courtesy and nothing else, or null: whether one
- *  parts from him, and whether one does so only late in a talk. His name, and one set off by commas, count for nothing. */
+/** The kinds of phrase her last words are made of, or null when any word is left over, she asks something, she breaks
+ *  off, or he has not spoken yet. His name, and one set off by commas, count for nothing. */
 function farewell(lines, member) {
   const said = lastWords(lines);
   if (!said.trim() || said.includes("?") || !(lines ?? []).some((l) => String(l).startsWith("Member:"))) return null;
   const plain = (s) => s.toLowerCase().replace(/['\u2019]/g, "").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
   const name = plain(String(member ?? ""));
-  let left = plain(said.replace(/,\s*\p{Lu}[\p{L}'-]+(?=\s*(?:[,.!]|$))/gu, ","));
+  let left = plain(said.replace(/,\s*(\p{Lu}\p{Ll}+)(?=\s*(?:[,.!]|$))/gu, (all, word) => (NO_NAME.test(word) ? all : ",")));
   if (name) left = left.split(" ").filter((w) => w !== name).join(" ");
-  const found = { parts: false, late: false };
+  if (UNFINISHED.test(left)) return null;
+  const kinds = new Set();
   while (left) {
     // The longest phrase first, so that "thanks" does not leave "for talking with me" over.
-    const [length, kind] = [[PARTS_AT_ONCE, "parts"], [PARTS_LATER, "late"], [WISHED, ""]]
-      .map(([list, k]) => [left.match(list)?.[0].length ?? 0, k]).sort((a, b) => b[0] - a[0])[0];
+    const [length, kind] = PHRASES.map(([k, list]) => [left.match(list)?.[0].length ?? 0, k]).sort((a, b) => b[0] - a[0])[0];
     if (!length) return null;
-    if (kind) found[kind] = true;
+    kinds.add(kind);
     left = left.slice(length).trim();
   }
-  return found;
+  return kinds;
 }
 
 /** Whether her last words are phrases of courtesy and parting and nothing else, so that he owes them no answer. */
-export const courtesies = (lines, member = "") => farewell(lines, member) !== null;
+export function courtesies(lines, member = "") {
+  const kinds = farewell(lines, member);
+  return kinds !== null && [...kinds].some((k) => k !== "filler");
+}
 
 /** Whether they also part from him: with a goodbye, or, once the talk has run four of her turns, with a thanks for it.
  *  The website then says his goodbye at once. In doubt the answer is no, and the coach is asked as ever. */
 export function partsFromHim(lines, member = "") {
-  const found = farewell(lines, member);
-  return found !== null && (found.parts || (found.late && herTurns(lines).length > 4));
+  const kinds = farewell(lines, member);
+  if (!kinds) return false;
+  const asked = String(lines.findLast((l) => String(l).startsWith("Member:"))).includes("?");
+  return kinds.has("parts") || (kinds.has("unasked") && !asked) || (kinds.has("late") && herTurns(lines).length > 4);
 }
 
 /** answer_last_words: his answer to her last words, the first part the coach hands over. "taken", with the answer in
