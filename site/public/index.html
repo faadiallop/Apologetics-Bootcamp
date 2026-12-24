@@ -900,9 +900,13 @@ function spokeInBrowser() {
   browserSpoke = true;
   paintVoice();
 }
-// The audio session says whether an iPhone's page is heard with the phone on silent.
+// The audio session says whether an iPhone's page is heard with the phone on silent. Safari gives no microphone
+// while it is set to anything that can't record, so a page that has set it keeps it right for later sittings too.
+let sessionSet = false;
 function audioSessionFor(type) {
-  if (onApple() && sitting === "new" && navigator.audioSession) navigator.audioSession.type = type;
+  if (!onApple() || !navigator.audioSession || (sitting !== "new" && !sessionSet)) return;
+  sessionSet = true;
+  navigator.audioSession.type = type;
 }
 // Whether this device has the new voice: stored, tried and found fast enough. It is asked at a tap, which
 // can come before the page has decided what to offer.
@@ -953,7 +957,7 @@ function settleVoice() {
   lastWait = null;
   sittingLoad = null;
   mustTap = false;
-  if (sitting !== "new") return;
+  if (sitting !== "new") return audioSessionFor("auto");
   audioSessionFor("play-and-record");
   audioOut();
   // An iPhone lets the microphone be opened only from a tap. A refusal is told when the coach comes to listen.
@@ -2736,7 +2740,8 @@ const coachingWords = () => live.lastReply.replace(/<member>[\s\S]*?<\/member>/g
 $("coaching-voice").addEventListener("click", () => {
   if (voiceStalled) return voiceStalled();
   if (mode === MODES.speaking) { if (stopSpeaking) stopSpeaking(); return; }
-  say(coachingWords()).then(() => setMode(MODES.idle));
+  // A practice started over the Replay ends it, and has left the coaching; nothing more is done for the Replay then.
+  say(coachingWords()).then(() => { if (live.coaching) setMode(MODES.idle); });
 });
 // Home, from the coaching; "See the training" opens it on Training.
 function leaveCoaching(side = null) {
@@ -2971,6 +2976,8 @@ async function send(text, resume = null, fresh = false, skip = false) {
     return { say: NOT_SAID.has(reason) ? "" : data.error || "Something went wrong.", stop: status >= 500 || [404, 409, 410, 429].includes(status), reason };
   }
   holdSession(data.session_id, mine);
+  // Another practice began while this reply was being said: what is left of it does nothing to that one.
+  if (mine !== trainingId) return { say: "", stop: false };
   if (data.reply) live.lastReply = data.reply;
   if (data.drill) live.drill = data.drill;
   if (typeof data.round === "string" && data.round.startsWith("ended")) Object.assign(live, { inRound: false, roundEnded: true, coached: true });
@@ -3106,11 +3113,12 @@ async function converse(first, mine, resume = null, fresh = false) {
 async function endTry() {
   const offer = live.tryOffer;
   if (!offer) return;
+  const mine = trainingId;
   Object.assign(live, { tryOffer: null, coaching: offer.coaching, left: offer.left, lastReply: offer.finish });
   renderLive();
   $("coaching-title").focus();
   await say(offer.finish);
-  practiceDone();
+  if (mine === trainingId) practiceDone();
 }
 
 // Skip, while the second try is open: no turn is used, and the site closes the sitting.
@@ -3123,7 +3131,7 @@ async function skipTry() {
   if (mine !== trainingId || answer.signedOut) return;
   if (!live.coaching) return endTry();
   if (answer.say) await say(answer.say);
-  practiceDone();
+  if (mine === trainingId) practiceDone();
 }
 
 const REVOKED = "Your invite code is no longer accepted. Ask the person who invited you for a new one.";

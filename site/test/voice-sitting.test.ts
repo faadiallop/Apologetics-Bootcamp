@@ -34,7 +34,7 @@ afterEach(async () => { for (const p of pages.splice(0)) await p.close(); });
 async function open({ stored = ON_DEVICE, iphone = false, load = async () => {}, turns = [], hearing, seconds = 0.01, fail = 0 }: Opts = {}) {
   const heard = {
     loads: 0, made: [] as string[], browser: [] as string[], cancels: 0, sessions: [] as string[], mics: 0, contexts: 0, reloads: 0, hidden: false, frozen: null as number | null,
-    long: [] as (() => void)[], answers: [...turns], fail,
+    long: [] as (() => void)[], answers: [...turns], fail, seconds, refused: 0, stopped: 0, now: () => 0,
   };
   const program = { PhononTTS: { load: async () => {
     heard.loads++;
@@ -44,7 +44,7 @@ async function open({ stored = ON_DEVICE, iphone = false, load = async () => {},
       synth: async () => new Float32Array(48000),
       async *stream(text: string) {
         if (heard.made.push(text) === heard.fail) throw new Error("the voice failed");
-        yield new Float32Array(Math.round(24000 * seconds));
+        yield new Float32Array(Math.round(24000 * heard.seconds));
       },
     };
   } } };
@@ -53,7 +53,10 @@ async function open({ stored = ON_DEVICE, iphone = false, load = async () => {},
       if (r.path.startsWith("https://huggingface.co/")) return new Response("voice bytes");
       if (r.path === "/api/cards") return json({ groups: {} });
       if (r.path === "/api/status") return json({ name: "Sam", allowance: true, hearing, sittings_left: { today: 2, month: 30 }, sittings_a_day: 2 });
-      if (r.path === "/api/turn") return json(heard.answers.shift() ?? { session_id: "s1", reply: REPLY });
+      if (r.path === "/api/turn") {
+        const answer = heard.answers.shift() ?? { session_id: "s1", reply: REPLY };
+        return typeof answer === "function" ? (answer as () => Response)() : json(answer);
+      }
       return json({});
     },
     {
@@ -78,12 +81,13 @@ async function open({ stored = ON_DEVICE, iphone = false, load = async () => {},
           cancel: () => heard.cancels++,
         };
         const began = performance.now();
+        heard.now = () => (performance.now() - began) / 1000;
         w.AudioContext = class {
           state = "running";
           destination = {};
           audioWorklet = { addModule: async () => {} };
           constructor() { heard.contexts++; }
-          get currentTime() { return heard.frozen ?? (performance.now() - began) / 1000; }
+          get currentTime() { return heard.frozen ?? heard.now(); }
           async resume() {}
           async close() {}
           createMediaStreamSource() { return { connect() {}, disconnect() {} }; }
@@ -95,7 +99,15 @@ async function open({ stored = ON_DEVICE, iphone = false, load = async () => {},
         w.URL.revokeObjectURL = () => {};
         w.WebSocket = class { static CONNECTING = 0; static OPEN = 1; readyState = 0; send() {} close() {} };
         w.TextDecoderStream = (globalThis as unknown as { TextDecoderStream: unknown }).TextDecoderStream;
-        (window.navigator as any).mediaDevices.getUserMedia = async () => { heard.mics++; return { getTracks: () => [{ stop() {} }] }; };
+        // Safari gives no microphone while the page's audio session is set to anything that can't record.
+        (window.navigator as any).mediaDevices.getUserMedia = async () => {
+          if (!["auto", "play-and-record"].includes(audioSession.type)) {
+            heard.refused++;
+            throw Object.assign(new Error("AudioSession category is not compatible with audio capture"), { name: "InvalidStateError" });
+          }
+          heard.mics++;
+          return { getTracks: () => [{ stop: () => heard.stopped++ }] };
+        };
         Object.defineProperty(window.document, "hidden", { get: () => heard.hidden, configurable: true });
         // The page's long waits are fired by the test, not waited out.
         const timer = w.setTimeout.bind(window);
@@ -252,6 +264,129 @@ describe("C20: the tap opens the page's own sound, and on an iPhone the micropho
   });
 });
 
+const startNext = (t: Awaited<ReturnType<typeof open>>) => t.page.click("#coaching-start button");
+
+describe("C20: a sitting in the browser's voice can open the microphone after the new voice was used", () => {
+  const HEARING = { iphone: true, hearing: "flux" } as const;
+
+  // The sitting that follows asks for the microphone, and Safari gives it.
+  async function givesTheMicrophone(t: Awaited<ReturnType<typeof open>>, tap: () => void) {
+    const before = t.heard.mics;
+    tap();
+    await t.wait(200);
+    expect(t.heard.refused).toBe(0);
+    expect(t.heard.mics).toBeGreaterThan(before);
+    expect(t.words().length).toBeGreaterThan(0);
+  }
+  async function startFromHome(t: Awaited<ReturnType<typeof open>>) {
+    t.page.window.location.hash = "#path/islam";
+    await t.wait();
+    await givesTheMicrophone(t, () => t.page.click('[data-act="start"]'));
+  }
+
+  it("after a sitting in the new voice, End and \"Use this device's own voice\"", async () => {
+    const t = await open(HEARING);
+    await t.start();
+    await t.end();
+    t.page.click('[data-voice="remove"]');
+    await t.wait();
+    await startFromHome(t);
+  });
+
+  it("after a Replay in which the new voice fails, and Replay again, at Start this practice", async () => {
+    const t = await open({ ...HEARING, fail: 4, turns: [COACHED] });
+    await startPractice(t);
+    await t.wait(200);
+    t.page.click("#coaching-voice");
+    await t.wait(200);
+    t.page.click("#coaching-voice");
+    await t.wait(200);
+    // Idle after the failure, the page is set to playback again.
+    expect(t.heard.sessions.at(-1)).toBe("playback");
+    await givesTheMicrophone(t, () => startNext(t));
+  });
+
+  it("after a sitting in the new voice, End, and the voice marked as died by a second window", async () => {
+    const t = await open(HEARING);
+    await t.start();
+    await t.end();
+    t.page.window.localStorage.setItem("voice-died", VERSION);
+    await startFromHome(t);
+  });
+});
+
+describe("C20: Start this practice, tapped while Replay speaks, keeps the microphone that tap opened", () => {
+  it("leaves it open, to play and record, while the practice speaks", async () => {
+    const t = await open({ iphone: true, hearing: "flux", turns: [COACHED] });
+    await startPractice(t);
+    await t.wait(200);
+    t.heard.seconds = 20;
+    t.page.click("#coaching-voice");
+    await t.wait(150);
+    const before = { mics: t.heard.mics, stopped: t.heard.stopped };
+    startNext(t);
+    await t.wait(200);
+    expect(t.heard.mics).toBe(before.mics + 1);
+    expect(t.heard.stopped).toBe(before.stopped);
+    expect(t.heard.sessions.at(-1)).toBe("play-and-record");
+  });
+});
+
+describe("C30: a practice started while the coach is still speaking goes on to the trainee's turn", () => {
+  const streamed = (answer: typeof COACHED) => () => new Response(
+    [{ say: answer.reply }, { end: { status: 200, ...answer } }].map((e) => `data: ${JSON.stringify(e)}\n\n`).join(""),
+    { headers: { "content-type": "text/event-stream" } },
+  );
+  const OFFERED = { ...COACHED, sitting_closed: false, second_try: { finish: "Keep that line. That is all for today." } };
+
+  // The next practice is started over the coach's words, and nothing left of them may move it from the trainee's turn.
+  async function goesOn(t: Awaited<ReturnType<typeof open>>) {
+    t.heard.seconds = 0.01;
+    const said = t.heard.made.length;
+    startNext(t);
+    await t.wait(300);
+    expect(t.heard.made.slice(said)).toEqual(SENTENCES);
+    expect(t.text("live-head")).toBe("Your turn: speak now");
+  }
+
+  it("at a practice's end", async () => {
+    const t = await open({ seconds: 20, turns: [streamed(COACHED)] });
+    await startPractice(t);
+    await goesOn(t);
+  });
+
+  it("in a Replay", async () => {
+    const t = await open({ turns: [COACHED] });
+    await startPractice(t);
+    await t.wait(200);
+    t.heard.seconds = 20;
+    t.page.click("#coaching-voice");
+    await t.wait(150);
+    await goesOn(t);
+  });
+
+  async function skip(t: Awaited<ReturnType<typeof open>>) {
+    await startPractice(t);
+    await t.wait(200);
+    expect(t.page.document.getElementById("centre")!.textContent).toBe("Skip");
+    t.heard.seconds = 20;
+    t.page.click("#centre");
+    await t.wait(200);
+  }
+
+  it("after a second try that was skipped", async () => {
+    const t = await open({ turns: [OFFERED, COACHED] });
+    await skip(t);
+    await goesOn(t);
+  });
+
+  it("after a second try that was cut short", async () => {
+    const t = await open({ turns: [OFFERED, () => json({ error: "no" }, 500)] });
+    await skip(t);
+    await goesOn(t);
+  });
+});
+
 const READY = "The new voices are ready.";
 describe("C21: an iPhone page that has spoken in the browser's voice keeps it until loaded afresh", () => {
   async function downloadAfterBrowserSitting(iphone: boolean) {
@@ -313,6 +448,11 @@ describe("C23: on an iPhone, where the browser's voice needs a tap, a new voice 
     expect(t.heard.browser).toEqual([SENTENCES[0]]);
     await t.wait(150);
     expect(t.words()).toEqual(SENTENCES);
+    expect(t.text("live-head")).toBe("Your turn: speak now");
+    // The reply to his answer is said with no tap.
+    t.page.click("#centre");
+    await t.wait(150);
+    expect(t.words()).toEqual([...SENTENCES, ...SENTENCES]);
     expect(t.text("live-head")).toBe("Your turn: speak now");
   });
 
@@ -456,7 +596,7 @@ describe("C24: a page that died while the new voice was loading or speaking", ()
 describe("C25: the sentence cut off by leaving the page is said again", () => {
   // Leaving an iPhone's page holds its sound where it was; coming back lets it go on.
   async function leaveAndReturn(t: Awaited<ReturnType<typeof open>>, held: boolean, away = 500) {
-    if (held) t.heard.frozen = (t.page.window as unknown as { performance: { now(): number } }).performance.now() / 1000;
+    if (held) t.heard.frozen = t.heard.now();
     await t.visibility(true);
     await t.wait(away);
     await t.visibility(false);
