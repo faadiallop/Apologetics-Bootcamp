@@ -390,13 +390,14 @@ export function coachWith(record: Record, tools: Set<string>, group: GroupId | u
         touched = true;
         member = memberSays(reply);
         if (said.length) say("\n\n");
-        say(member);
+        // The space lets the filters after this pass on his last sentence now, and not with the coaching.
+        say(member + " ");
         said.push(member);
       };
       const replies = toolReplies(lastWords(history), underWay);
       // Her goodbye needs no answer of his, and his goodbye is the website's own words, so it is said before the coach is
       // asked anything: waiting for him took from 1.3 to 10.7 seconds.
-      const parted = Boolean(group) && partsFromHim(lines);
+      const parted = Boolean(group) && partsFromHim(lines, ending.member);
       const newest = messages[messages.length - 1];
       if (parted && newest?.role === "user" && typeof newest.content === "string") {
         ending.answer = { reply: "" };
@@ -425,7 +426,10 @@ export function coachWith(record: Record, tools: Set<string>, group: GroupId | u
         spoken.flush();
         hold?.end(!res.content.some((b) => b.type === "tool_use" && ENDING_TOOLS.includes(b.name)));
         record("coach", res.model, res.usage);
-        if (res.stop_reason === "refusal") return { text: "", refused: true };
+        if (res.stop_reason === "refusal") {
+          if (parted) break;
+          return { text: "", refused: true };
+        }
         const cutOff = res.stop_reason === "max_tokens";
         if (cutOff) reply.cutOff = true;
         if (res.ended) ended = res.ended;
@@ -511,7 +515,7 @@ export function coachWith(record: Record, tools: Set<string>, group: GroupId | u
         const again = canTry() ? secondTryOf(ended) : null;
         const words = coachingToSay(group, ended, again);
         if (said[said.length - 1] === member) {
-          say(" " + words);
+          say(words);
           said[said.length - 1] += " " + words;
         } else {
           say("\n\n" + words);
