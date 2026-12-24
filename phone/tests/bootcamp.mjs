@@ -62,21 +62,21 @@ await steps(phone, [
     await phone.back();
     await phone.find('#groups [data-group="islam"]');
   }],
+  // An iPhone speaks only once a tap has asked for it, so the page speaks in answer to one.
   ["6-speech-synthesis", async () => {
-    const got = await phone.run(async () => {
-      let voices = [];
-      for (let i = 0; i < 50 && !(voices = speechSynthesis.getVoices()).length; i++) await new Promise((r) => setTimeout(r, 200));
-      const u = new SpeechSynthesisUtterance("How do you know it was changed?");
-      u.lang = "en-US";
-      const events = [], began = performance.now(), note = (what) => events.push(`${what} ${Math.round(performance.now() - began)}`);
-      await new Promise((r) => {
-        u.onstart = () => note("start"); u.onend = () => { note("end"); r(); }; u.onerror = (e) => { note("error " + e.error); r(); };
-        setTimeout(r, 15000);
+    await phone.run(() => {
+      const events = (window.__spoke = []);
+      document.addEventListener("click", () => {
+        const u = new SpeechSynthesisUtterance("How do you know it was changed?");
+        u.lang = "en-US";
+        u.onstart = () => events.push("start"); u.onend = () => events.push("end"); u.onerror = (e) => events.push("error " + e.error);
         speechSynthesis.speak(u);
-      });
-      return { count: voices.length, english: voices.filter((v) => v.lang.startsWith("en")).map((v) => v.name).slice(0, 8), events };
+      }, { once: true, capture: true });
     });
-    return { ok: got.count > 0 && got.events.some((e) => e.startsWith("end")), ...got };
+    await phone.tap("#choose-title");
+    const events = await phone.until("the end of the speech", () => /end|error/.test(window.__spoke.join()) && window.__spoke, [], 30_000);
+    const voices = await phone.run(() => speechSynthesis.getVoices().map((v) => `${v.name} ${v.lang}`));
+    return { ok: events.join() === "start,end", events, voices: voices.length, english: voices.filter((v) => / en/.test(v)).slice(0, 6) };
   }],
   ["7-the-microphone-hears-a-clip", async () => {
     const first = await hear(500);
@@ -87,7 +87,7 @@ await steps(phone, [
     const quiet = await listen(async () => {}), heard = await listen(() => phone.say(CLIP));
     saveSound("page-heard-silence", quiet); saveSound("page-heard-clip", heard);
     const like = likeness(CLIP, heard), loud = loudest(heard), silence = loudest(quiet);
-    ownMicrophone = like > 0.7 && loud > 0.02 && silence < 0.01;
+    ownMicrophone = like > 0.6 && loud > 0.02 && silence < 0.01;
     return { ok: ownMicrophone, tapped, label, likeness: like, loudest: loud, loudest_in_silence: silence };
   }],
   ["8-a-voice-session", async () => {

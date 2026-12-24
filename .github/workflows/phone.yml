@@ -1,4 +1,5 @@
-# Runs a test on a virtual Android phone and a virtual iPhone (phone/README.md). It uses no secret and makes no paid call.
+# Runs a test on a virtual Android phone and a virtual iPhone (phone/README.md). It uses no secret and makes no paid call:
+# GitHub's standard runners, macOS included, are free for a public repo.
 name: phone
 
 on:
@@ -15,27 +16,29 @@ on:
         type: choice
         options: [both, android, iphone]
         default: both
+      android:
+        description: "Android's API level: 34 hears clips every time; 36 has a newer Chrome"
+        default: "34"
 
 permissions:
   contents: read
 
 jobs:
   phone:
-    name: ${{ matrix.phone }} (${{ matrix.on }} ${{ matrix.v }})
+    name: ${{ matrix.phone }}
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - { phone: iphone, on: macos-26 }
-          - { phone: android, on: ubuntu-24.04 }
-    runs-on: ${{ matrix.on }}
+        phone: ${{ fromJSON(inputs.phones == 'android' && '["android"]' || inputs.phones == 'iphone' && '["iphone"]' || '["android","iphone"]') }}
+    # An Intel Mac came at once on each try; the Apple ones (macos-26) kept a run waiting 15 minutes and then dropped it (Dec 24, 2026).
+    runs-on: ${{ matrix.phone == 'iphone' && 'macos-26-intel' || 'ubuntu-24.04' }}
     timeout-minutes: 45
     concurrency:
-      group: phone-${{ matrix.on }}-${{ matrix.v }}-${{ github.ref }}
+      group: phone-${{ matrix.phone }}-${{ github.ref }}
       cancel-in-progress: true
     env:
       PHONE: ${{ matrix.phone }}
-      ANDROID_VERSION: ${{ matrix.v }}
+      ANDROID_VERSION: ${{ inputs.android || '34' }}
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
         with:
@@ -58,6 +61,6 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
         with:
-          name: phone-${{ matrix.on }}-${{ matrix.v }}
+          name: phone-${{ matrix.phone }}
           path: phone-out/
           retention-days: 14
