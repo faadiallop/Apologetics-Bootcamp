@@ -173,3 +173,65 @@ describe("C19: the voice is settled at the tap that starts a sitting", () => {
     expect(t.heard.made).toEqual(SENTENCES);
   });
 });
+
+const NEXT = { topic: "crucifixion", topic_name: "Was Jesus crucified?", member: "Academic" };
+const COACHED = {
+  session_id: "practice-1", reply: "<member>Peace be with you.</member> Coach here. That worked well.", round: "ended: practice", in_round: false,
+  sitting_closed: true, sittings_left: { today: 1, month: 29 },
+  practice_end: { worked: "Which Injil do you mean?", try_saying: "Which Gospel did they have?", next: NEXT },
+};
+async function startPractice(t: Awaited<ReturnType<typeof open>>) {
+  const b = t.page.document.createElement("button");
+  b.id = "try-practice";
+  b.dataset.act = "practice";
+  b.dataset.group = "islam";
+  t.page.document.body.appendChild(b);
+  t.page.click("#try-practice");
+  await t.wait();
+}
+
+describe("C20: the tap opens the page's own sound, and on an iPhone the microphone", () => {
+  for (const hearing of ["flux", "whisper"]) {
+    it(`on an iPhone, at the tap itself, opens sound and microphone to play and record (${hearing} hearing), and never touches the browser's speech`, async () => {
+      const loading = held();
+      const t = await open({ iphone: true, hearing, load: () => loading.promise });
+      let ears = 0;
+      (t.page.window as unknown as Record<string, any>).vad.MicVAD.new = async () => { ears++; return { start() {}, pause() {}, destroy() {} }; };
+      t.page.click('[data-act="start"]');
+      expect(t.heard.contexts).toBeGreaterThan(0);
+      expect(t.heard.sessions).toEqual(["play-and-record"]);
+      expect(hearing === "flux" ? t.heard.mics : ears).toBe(1);
+      loading.yes();
+      await t.wait(150);
+      t.page.click("#centre");
+      await t.wait(150);
+      await t.end();
+      expect(t.heard.browser).toEqual([]);
+      expect(t.heard.cancels).toBe(0);
+      expect(t.heard.sessions.at(-1)).toBe("playback");
+    });
+  }
+
+  it("on an iPhone, plays Replay after a practice with the microphone closed, to playback", async () => {
+    const t = await open({ iphone: true, hearing: "flux", turns: [COACHED] });
+    await startPractice(t);
+    await t.wait(150);
+    expect(t.heard.sessions.at(-1)).toBe("playback");
+    const before = t.heard.made.length;
+    t.page.click("#coaching-voice");
+    await t.wait(150);
+    expect(t.heard.made.length).toBeGreaterThan(before);
+    expect(t.heard.sessions.at(-1)).toBe("playback");
+    expect(t.heard.browser).toEqual([]);
+    expect(t.heard.cancels).toBe(0);
+  });
+
+  it("elsewhere, opens the page's sound at the tap and leaves the microphone and the audio session be", async () => {
+    const loading = held();
+    const t = await open({ hearing: "flux", load: () => loading.promise });
+    t.page.click('[data-act="start"]');
+    expect(t.heard.contexts).toBeGreaterThan(0);
+    expect(t.heard.sessions).toEqual([]);
+    expect(t.heard.mics).toBe(0);
+  });
+});

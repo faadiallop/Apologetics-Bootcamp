@@ -840,6 +840,20 @@ function loadFailed() {
   paintVoice();
   announce(VOICE_SAYS.cannot);
 }
+// An iPad says it is a Mac, but no Mac has a touch screen.
+const onApple = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+// An iPhone's own speech can silence the page's sound and mute the microphone, so a sitting in the new voice
+// makes no use of it there.
+const keepsBrowserSilent = () => onApple() && sitting === "new";
+const hush = () => { if (canSpeak && !keepsBrowserSilent()) speechSynthesis.cancel(); };
+// Some browsers refuse to speak later unless this happens inside the tap.
+function openBrowserSpeech() {
+  if (!keepsBrowserSilent()) speechSynthesis.speak(new SpeechSynthesisUtterance(" "));
+}
+// The audio session says whether an iPhone's page is heard with the phone on silent.
+function audioSessionFor(type) {
+  if (onApple() && sitting === "new" && navigator.audioSession) navigator.audioSession.type = type;
+}
 // Whether this device has the new voice: stored, tried and found fast enough. It is asked at a tap, which
 // can come before the page has decided what to offer.
 const newVoiceHere = () => Boolean(window.AudioContext && navigator.gpu) && voicePhase !== "cannot"
@@ -859,7 +873,10 @@ function settleVoice() {
   sitting = newVoiceHere() ? "new" : "browser";
   sittingLoad = null;
   if (sitting !== "new") return;
+  audioSessionFor("play-and-record");
   audioOut();
+  // An iPhone lets the microphone be opened only from a tap. A refusal is told when the coach comes to listen.
+  if (onApple()) (hearingMode === "flux" ? openStreamMic() : openEars()).catch(() => {});
   const mine = trainingId;
   // A sitting started before the voice has loaded waits for it, but not for ever.
   sittingLoad = within(loadNewVoice(), 30000);
@@ -1063,7 +1080,7 @@ function speaker() {
   let raw = "", buffer = "", member = false, ended = false, idle = true, started = false;
   const voice = pickVoice();
   const memberVoice = pickVoice(voice) || voice;
-  speechSynthesis.cancel();
+  hush();
   const said = spokenForm;
   const queue = (sentence) => {
     const clean = said(sentence).replace(/\s+/g, " ").trim();
@@ -1232,7 +1249,7 @@ function speaker() {
     };
     document.addEventListener("visibilitychange", shown);
   };
-  stopSpeaking = () => { current = null; speechSynthesis.cancel(); finish(); };
+  stopSpeaking = () => { current = null; hush(); finish(); };
   return {
     done,
     add(text) {
@@ -2549,7 +2566,7 @@ onVoice = (his) => {
 function setMode(next) {
   mode = next;
   if (next === MODES.idle && wakeLock) { wakeLock.release().catch(() => {}); wakeLock = null; }
-  if (next === MODES.idle) { listening = null; micOn = true; dropAhead(); closeStreamMic(); }
+  if (next === MODES.idle) { listening = null; micOn = true; dropAhead(); closeStreamMic(); audioSessionFor("playback"); }
   if (next !== MODES.speaking) live.floor = null;
   renderLive();
 }
@@ -2892,8 +2909,7 @@ async function begin(g, opts = {}) {
   const kept = keptSession(g);
   const current = kept ? currentSession(kept.id) : null;
   settleVoice();
-  // Some browsers refuse to speak later unless this happens inside the tap.
-  speechSynthesis.speak(new SpeechSynthesisUtterance(" "));
+  openBrowserSpeech();
   ui.why = null;
   enterLive(g);
   keepScreenOn();
@@ -2916,7 +2932,7 @@ async function beginPractice(g, practice) {
   ui.reset = null;
   ui.why = null;
   settleVoice();
-  speechSynthesis.speak(new SpeechSynthesisUtterance(" "));
+  openBrowserSpeech();
   enterLive(g, practice);
   keepScreenOn();
   session = null;
@@ -3111,7 +3127,7 @@ if (canSpeak) {
   // The voice takes some seconds to start, so it is started as the page opens.
   if (newVoiceHere()) loadNewVoice().catch(loadFailed);
 }
-addEventListener("pagehide", () => { if (canSpeak) speechSynthesis.cancel(); });
+addEventListener("pagehide", hush);
 </script>
 </body>
 </html>
