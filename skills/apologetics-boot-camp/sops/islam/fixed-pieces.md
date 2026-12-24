@@ -172,11 +172,11 @@ expect: No. It hardened around Ibn Hazm, about a thousand years ago; earlier Mus
 
 ## know-them-5
 
-say: The Qur'an calls Jesus, whom it names Isa, the son of Mary, born of a virgin, the Messiah, and "a Word from Allah." It says he was a prophet who worked miracles "with Allah's permission."
+say: The Qur'an calls Jesus, whom it names Isa, the son of Mary, born of a virgin, the Messiah, and "a Word" from Allah. It says he was a prophet who worked miracles "by Allah's leave."
 
 check: Besides Messiah, what does the Qur'an call Jesus?
 
-expect: A Word from Allah; also son of Mary, born of a virgin, a prophet who worked miracles with Allah's permission. Any of these, rightly stated.
+expect: A Word from Allah; also son of Mary, born of a virgin, a prophet who worked miracles by Allah's leave. Any of these, rightly stated.
 
 ## know-them-6
 
@@ -260,23 +260,23 @@ expect: Far more speak well of it than ill: about 119 to 21. The gist is enough.
 
 ## argument-6
 
-say: First, the Qur'an confirms them: the word for "confirming" is used of them in eighteen verses. Some of those speak of what is "with you" now.
+say: First, the Qur'an confirms them: the word for "confirming" is used of them in eighteen verses. Some of those speak of the books they had then, "what is with you."
 
 check: What is the first way the Qur'an affirms the earlier books?
 
-expect: It confirms them, in many verses, some speaking of what is with them now.
+expect: It confirms them, in many verses, some speaking of the books they had then.
 
 ## argument-7
 
-say: Second, it holds Jews and Christians accountable to them. Chapter five, verse forty-seven: "Let the followers of the Injeel judge by what Allah has revealed in it." And verse sixty-eight: "You follow no good till you keep up the Tawrat and the Injeel."
+say: Second, it holds Jews and Christians accountable to them. Chapter five, verse forty-seven: "So let the people of the Gospel rule according to what Allah revealed in it." Other translators say "judge" there. And verse sixty-eight: "You have no basis until you uphold the Torah, and the Gospel, and what is revealed to you from your Lord."
 
-check: What does chapter five, verse forty-seven tell the followers of the Injil to do?
+check: What does chapter five, verse forty-seven tell the people of the Gospel to do?
 
-expect: Judge by what Allah has revealed in it. The gist, not the exact words.
+expect: Rule, or judge, by what Allah revealed in it. The gist, not the exact words.
 
 ## argument-8
 
-say: Third, it sends people to them. Chapter ten, verse ninety-four: "If you are in doubt as to what We have revealed to you, ask those who read the Book before you."
+say: Third, it sends people to them. Chapter ten, verse ninety-four: "If you are in doubt about what We revealed to you, ask those who read the Scripture before you."
 
 check: Where does that verse send the one who is in doubt?
 
@@ -292,11 +292,11 @@ expect: He must believe in it.
 
 ## argument-10
 
-say: Fifth, it says the books were written and present among Jews and Christians. It calls Muhammad one "whom they find written down with them in the Tawrat and the Injeel."
+say: Fifth, it says the books were written and present among Jews and Christians. It calls Muhammad one "whom they find mentioned in the Torah and the Gospel in their possession." The Arabic for "mentioned" is maktub, which means written.
 
 check: What does the Qur'an say about where Muhammad is found written?
 
-expect: In the Tawrat and the Injil that were with them, written down; so the books were present in their hands.
+expect: In the Tawrat and the Injil that were in their possession; so the books were present in their hands.
 
 ## argument-11
 
@@ -308,7 +308,7 @@ expect: From manuscripts made before him, such as the Dead Sea Scrolls, Codex Si
 
 ## argument-12
 
-say: The second premise is that the Qur'an contradicts those same books. The clearest case is the cross: all four Gospels say Jesus was crucified and died, but the Qur'an says, "they did not kill him nor did they crucify him."
+say: The second premise is that the Qur'an contradicts those same books. The clearest case is the cross: all four Gospels say Jesus was crucified and died, but the Qur'an says, "they did not kill him, nor did they crucify him."
 
 check: What does the second premise say, and what is its clearest case?
 
@@ -396,11 +396,11 @@ expect: Any two of: hadith debates; arguing about manuscripts beyond their date;
 
 ## argument-23
 
-say: The questions run in this order. First ask, "When chapter five, verse sixty-eight tells the Jews and Christians of Muhammad's day to keep up the Tawrat and the Injil, which books did they have?" Then, "What do the Gospels say happened to Jesus? What does the Qur'an say?" and then, "Can a book confirm another book and deny its central event?"
+say: The questions run in this order. First ask, "When chapter five, verse sixty-eight tells the Jews and Christians of Muhammad's day to uphold the Tawrat and the Injil, which books did they have?" Then, "What do the Gospels say happened to Jesus? What does the Qur'an say?" and then, "Can a book confirm another book and deny its central event?"
 
 check: What is the first question you ask?
 
-expect: Which books the Jews and Christians of Muhammad's day had when the Qur'an told them to keep up the Tawrat and the Injil. The substance, in any wording.
+expect: Which books the Jews and Christians of Muhammad's day had when the Qur'an told them to uphold the Tawrat and the Injil. The substance, in any wording.
 
 ## argument-24
 
@@ -492,7 +492,7 @@ expect: That the Qur'an confirms the Injil, and that Jesus was not crucified, wh
 
 ## tactic-infanticide
 
-say: Infanticide is a claim that depends on the very thing it denies. Its moment comes when he calls the Gospel corrupt yet uses it to find Muhammad, who his book says is "written down with them in the Tawrat and the Injeel." Ask, "How can you use that source if it's unreliable?"
+say: Infanticide is a claim that depends on the very thing it denies. Its moment comes when he calls the Gospel corrupt yet uses it to find Muhammad, who his book says is "mentioned in the Torah and the Gospel in their possession." Ask, "How can you use that source if it's unreliable?"
 
 check: What does his claim depend on that it also denies?
 
@@ -532,19 +532,19 @@ expect: It fails against the Qur'an's own words or makes the dilemma worse.
 
 ## their-answers-2
 
-say: Some say the Qur'an's Injil is a different book, given to Jesus, not the four Gospels. But Injil comes from the word the church used for the four Gospels, and the Qur'an retells stories found only in them and names the Injil beside one. It says the Injil was written down "with them," and no other Gospel has ever been found.
+say: Some say the Qur'an's Injil is a different book, given to Jesus, not the four Gospels. But Injil comes from the word the church used for the four Gospels, and the Qur'an retells stories found only in them and names the Injil beside one. It says the Injil was "in their possession," and no other Gospel has ever been found.
 
 check: How do you show that the Qur'an's Injil is the Gospels the church held?
 
-expect: Any of: the name comes from the church's word for the Gospels; the Qur'an retells stories found only in them; it says the Injil was written down with them; no other Injil has been found.
+expect: Any of: the name comes from the church's word for the Gospels; the Qur'an retells stories found only in them; it says the Injil was in their possession; no other Injil has been found.
 
 ## their-answers-3
 
-say: Some say the Qur'an means the original books, not what Jews and Christians had then. But it speaks of what they have now, "That which is with you," and says "They have the Tawrat." Its Jesus confirmed the Torah of his own day, and manuscripts show what that Torah said.
+say: Some say the Qur'an means the original books, not what Jews and Christians had then. But it speaks of what they had then, "what is with you," and says, "they have the Torah." Its Jesus confirmed the Torah of his own day, and manuscripts show what that Torah said.
 
 check: What wording in the Qur'an answers the claim that it means only the original books?
 
-expect: It speaks of what is "with you" and says "they have the Tawrat": the books in their hands then.
+expect: It speaks of what is "with you" and says "they have the Torah": the books in their hands then.
 
 ## their-answers-4
 
@@ -564,19 +564,19 @@ expect: The Qur'an erred in confirming it.
 
 ## their-answers-6
 
-say: Some cite the verse that says they wrote the book with their own hands. But it speaks of a party of Jews, not all Jews or Christians, and the next verse quotes their claim that hellfire lasts only a few days. That claim is in rabbinic writings, not the Torah, so the book meant is more likely those writings.
+say: Some cite the verse that says they wrote the book with their own hands. But it speaks of some of the Jews, not all Jews or Christians, and the next verse quotes their claim that hellfire lasts only a few days. That claim is in rabbinic writings, not the Torah, so the book meant is more likely those writings.
 
 check: Whom does that verse speak of?
 
-expect: A party of Jews, not all Jews or Christians; and the book is more likely rabbinic writings than the Torah.
+expect: Some of the Jews, not all Jews or Christians; and the book is more likely rabbinic writings than the Torah.
 
 ## their-answers-7
 
-say: Some say the Qur'an is the corrector over the earlier books, using the Arabic word muhaymin. Most translations render it guardian or watcher, and authority over something is not the same as correcting it. The same verse tells each community to strive in good with what it was given.
+say: Some say the Qur'an is the corrector over the earlier books, using the Arabic word muhaymin. Pickthall, a Muslim translator, renders it "a watcher over it," and to watch over a book is not to correct it. Some translators say "superseding it," but that doesn't say its text is false either, and the same verse says the Qur'an confirms it.
 
-check: How do most translations render the word muhaymin?
+check: How does Pickthall render the word muhaymin, and why is that not a corrector?
 
-expect: Guardian or watcher, which is authority, not correction.
+expect: A watcher over it; to watch over a book is not to correct it.
 
 ## their-answers-8
 
@@ -620,7 +620,7 @@ expect: Which Gospel says he survived; the Gospels he relies on say he died.
 
 ## their-answers-13
 
-say: Some Shia say only an infallible Imam can sort the true parts from the corrupt. But the Christians whom the Qur'an told to judge by the Injil had no Imam to sort it for them, and it says the Injil was written "with them." Ask, "Was Allah commanding them to do what they could not do?"
+say: Some Shia say only an infallible Imam can sort the true parts from the corrupt. But the Christians whom the Qur'an told to judge by the Injil had no Imam to sort it for them, and it says the Injil was "in their possession." Ask, "Was Allah commanding them to do what they could not do?"
 
 check: What do you ask when he says only an infallible Imam can sort true from corrupt?
 
