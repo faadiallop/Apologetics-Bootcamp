@@ -373,3 +373,66 @@ describe("C23: on an iPhone, where the browser's voice needs a tap, a new voice 
     expect(t.text("live-head")).not.toBe(STOPPED);
   });
 });
+
+const DIDNT = "The new voices didn't work here, so you hear this device's own.";
+describe("C24: a page that died while the new voice was loading or speaking", () => {
+  const dies = { "while it was loading": { load: () => new Promise<void>(() => {}) }, "while it was speaking": { seconds: 30 } };
+  async function reopenedAfter(how: keyof typeof dies, before?: (t: Awaited<ReturnType<typeof open>>) => Promise<void>) {
+    const first = await open(dies[how]);
+    if (how === "while it was speaking") await first.start();
+    await before?.(first);
+    // Opened again with what the first page had stored, which never heard it was leaving.
+    return open({ stored: first.stored() });
+  }
+
+  for (const how of Object.keys(dies) as (keyof typeof dies)[]) {
+    it(`uses its own voice from the next opening when it died ${how}, and home says so`, async () => {
+      const t = await reopenedAfter(how);
+      expect(t.heard.loads).toBe(0);
+      expect(t.text("voice-home")).toBe(`${DIDNT}Try again`);
+      await t.start();
+      expect(t.heard.made).toEqual([]);
+      expect(t.words()).toEqual(SENTENCES);
+      await t.end();
+      const later = await open({ stored: t.stored() });
+      expect(later.text("voice-home")).toBe(`${DIDNT}Try again`);
+      later.page.click('#voice-home [data-voice="retry"]');
+      await later.wait();
+      expect(later.text("voice-home")).toBe("");
+      expect(later.heard.loads).toBe(1);
+      await later.start();
+      expect(later.heard.made).toEqual(SENTENCES);
+    });
+
+    it(`does not count as dying a page left, closed or locked ${how}`, async () => {
+      for (const leave of [
+        (t: Awaited<ReturnType<typeof open>>) => t.visibility(true),
+        async (t: Awaited<ReturnType<typeof open>>) => void t.page.window.dispatchEvent(new t.page.window.Event("pagehide")),
+      ]) {
+        const t = await reopenedAfter(how, leave);
+        expect(t.text("voice-home")).toBe("");
+        expect(t.heard.loads).toBe(1);
+      }
+    });
+  }
+
+  it("counts a page that died after it came back to the voice still loading", async () => {
+    const t = await reopenedAfter("while it was loading", async (first) => { await first.visibility(true); await first.visibility(false); });
+    expect(t.text("voice-home")).toBe(`${DIDNT}Try again`);
+  });
+
+  it("does not count a page that died once the voice had loaded and said its reply", async () => {
+    const first = await open();
+    await first.start();
+    await first.wait(100);
+    const t = await open({ stored: first.stored() });
+    expect(t.text("voice-home")).toBe("");
+    expect(t.heard.loads).toBe(1);
+  });
+
+  it("lasts only until a newer version of the voice ships", async () => {
+    const t = await open({ stored: { ...ON_DEVICE, "voice-died": "0.10.0/92741c5" } });
+    expect(t.text("voice-home")).toBe("");
+    expect(t.heard.loads).toBe(1);
+  });
+});
