@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 # Starts a virtual Android phone on a GitHub Linux runner. Its microphone hears what is played into the sound device "mic_in".
+# Android 14 (34) is the newest whose microphone passes the sound on every time: it gave a page 8 of 8 clips, Android 15 one of 8
+# and Android 16 three of 8 (tried Dec 24, 2026). For a newer Chrome where no voice is needed, set ANDROID_VERSION to 36.
 set -euo pipefail
 image="system-images;android-${ANDROID_VERSION:-34};google_apis;x86_64"
 mkdir -p phone-out

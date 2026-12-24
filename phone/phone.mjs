@@ -52,11 +52,13 @@ export async function openPhone(kind = process.env.PHONE) {
   const log = createWriteStream(join(OUT, "appium.log"));
   const appium = spawn(join(here, "node_modules", ".bin", "appium"), ["--log-no-colors", "--allow-insecure", "uiautomator2:chromedriver_autodownload"], { cwd: here });
   appium.stdout.pipe(log); appium.stderr.pipe(log);
-  for (let i = 0; !(await fetch(SERVER + "/status").then((r) => r.ok, () => false)); i++) {
-    if (i > 60) throw new Error("Appium did not start; see appium.log.");
+  const stuck = (why) => new Error(`${why}\n${readFileSync(join(OUT, "appium.log"), "utf8").slice(-4000)}`);
+  for (const end = Date.now() + 240_000; !(await fetch(SERVER + "/status").then((r) => r.ok, () => false));) {
+    if (appium.exitCode !== null || Date.now() > end) throw stuck("The driver did not start.");
     await sleep(1000);
   }
-  const { sessionId, capabilities } = await call("POST", "/session", { capabilities: { alwaysMatch: own.caps } }, 600_000);
+  const { sessionId, capabilities } = await call("POST", "/session", { capabilities: { alwaysMatch: own.caps } }, 600_000)
+    .catch((e) => { throw stuck(e.message); });
   const at = `/session/${sessionId}`;
   own.ready?.();
   await call("POST", at + "/timeouts", { script: 60_000, pageLoad: 60_000 });
