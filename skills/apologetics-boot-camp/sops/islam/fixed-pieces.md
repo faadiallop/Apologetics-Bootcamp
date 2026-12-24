@@ -260,7 +260,7 @@ expect: Far more speak well of it than ill: about 119 to 21. The gist is enough.
 
 ## argument-6
 
-say: First, the Qur'an confirms them: the word for "confirming" is used of them in eighteen verses. Some of those speak of the books they had then, "what is with you."
+say: First, the Qur'an confirms them: the word for "confirming" is used of them in eighteen verses. Some of those speak of the books they had then: "confirming what is with you."
 
 check: What is the first way the Qur'an affirms the earlier books?
 
@@ -572,7 +572,7 @@ expect: Some of the Jews, not all Jews or Christians; and the book is more likel
 
 ## their-answers-7
 
-say: Some say the Qur'an is the corrector over the earlier books, using the Arabic word muhaymin. Pickthall, a Muslim translator, renders it "a watcher over it," and to watch over a book is not to correct it. Some translators say "superseding it," but that doesn't say its text is false either, and the same verse says the Qur'an confirms it.
+say: Some say the Qur'an is the corrector over the earlier books, using the Arabic word muhaymin. Pickthall, a Muslim translator, renders it "a watcher over it," and to watch over a book is not to correct it. The translation we quote elsewhere has "superseding it," and another has "a criterion over it." But authority over a book is not the same as correcting it, and the same verse says the Qur'an confirms it.
 
 check: How does Pickthall render the word muhaymin, and why is that not a corrector?
 

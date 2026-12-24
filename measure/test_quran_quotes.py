@@ -23,14 +23,14 @@ def words(text):
 VERSES = json.loads(read(HERE, "quran-verses.json"))
 ITANI = {ref: words(v) for ref, v in VERSES["itani"].items()}
 
-# A quotation with the first verse named after it: "…" (Q 5:47).
-QUOTED = re.compile(r'"([^"]+)"\s*\((?:Q )(\d+:\d+)')
+# A quotation with the first verse named after it: "…" (Q 5:47), or in the table of Qur'an verses "…" (4:157).
+QUOTED = re.compile(r'"([^"]+)"\s*\((?:Q )?(\d+:\d+)')
 
 # What the fixed pieces quote, which are heard and so name no reference beside the words.
 FIXED = {
     "4:157": ["they did not kill him, nor did they crucify him"],
     "3:49": ["by Allah's leave"],
-    "2:41": ["what is with you"],
+    "2:41": ["confirming what is with you", "what is with you"],
     "5:43": ["they have the Torah"],
     "5:47": ["So let the people of the Gospel rule according to what Allah revealed in it"],
     "5:68": ["You have no basis until you uphold the Torah, and the Gospel, and what is revealed to you from your Lord"],
