@@ -93,7 +93,7 @@ async function unmute() { page.click("#mute"); await page.settle(); }
 const open = () => tracks.filter((t) => !t.stopped).length;
 const always = () => nextAsking = async (give) => { const stream = give(); tracks.at(-1)!.muted = true; return stream; };
 
-describe("C2: a muted microphone is asked for again at most once in his turn", () => {
+describe("C2: a muted microphone is asked for again at most once in his turn until the voice speaks", () => {
   it("asks once though the new one is muted too and the listening restarts, and once more on Unmute", async () => {
     await hisTurn();
     always();
@@ -110,7 +110,8 @@ describe("C2: a muted microphone is asked for again at most once in his turn", (
     expect(open()).toBe(1);
   });
 
-  it("does not ask again when the site's hearing fails and it listens again in the same turn", async () => {
+  // #548 (C5): each time the voice has spoken, his turn may ask afresh, so that he is heard after being asked to say it again.
+  it("asks afresh when the page has said the site's hearing failed and it listens again in the same turn", async () => {
     await hisTurn();
     always();
     await mutes();
@@ -120,7 +121,7 @@ describe("C2: a muted microphone is asked for again at most once in his turn", (
       await letHimFinishSpeaking();
       expect(state()).toBe("turn");
     }
-    expect(asked).toBe(2);
+    expect(asked).toBe(4);
   });
 
   it("does not ask twice over while the first asking is still unanswered", async () => {
