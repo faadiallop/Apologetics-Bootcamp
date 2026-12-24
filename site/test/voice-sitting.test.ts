@@ -277,3 +277,99 @@ describe("C21: an iPhone page that has spoken in the browser's voice keeps it un
     expect(t.text("voice-home")).toBe("");
   });
 });
+
+const STOPPED = "The coach's voice stopped";
+const TAP_AGAIN = "Tap Again to hear him in this device's own voice";
+describe("C23: on an iPhone, where the browser's voice needs a tap, a new voice that fails waits for one", () => {
+  const centre = (t: Awaited<ReturnType<typeof open>>) => t.page.document.getElementById("centre")!;
+
+  it("says so on the live screen and to a screen reader, and Again says his last reply over in the browser's voice, at the tap", async () => {
+    const t = await open({ iphone: true, fail: 2 });
+    await t.start();
+    await t.wait(150);
+    expect(t.text("live-head")).toBe(STOPPED);
+    expect(t.text("live-sub")).toBe(TAP_AGAIN);
+    expect(t.text("announce")).toBe(`${STOPPED}. ${TAP_AGAIN}`);
+    expect(t.heard.browser).toEqual([]);
+    expect(centre(t).textContent).toBe("Again");
+    expect(centre(t).getAttribute("aria-disabled")).toBe("false");
+    t.page.click("#centre");
+    expect(t.heard.browser).toEqual([SENTENCES[0]]);
+    await t.wait(150);
+    expect(t.words()).toEqual(SENTENCES);
+    expect(t.text("live-head")).toBe("Your turn: speak now");
+  });
+
+  it("shows Again in a round too, and the sitting goes on from there in that voice", async () => {
+    const t = await open({ iphone: true, fail: 3, turns: [{ session_id: "s1", reply: "Here's Bilal. <member>Peace to you.</member>" }, { session_id: "s1", reply: "<member>Sit down.</member>" }] });
+    await t.start();
+    await t.wait(150);
+    t.page.click("#centre");
+    await t.wait(150);
+    expect(t.heard.browser).toEqual([]);
+    expect(t.text("live-head")).toBe(STOPPED);
+    expect(centre(t).textContent).toBe("Again");
+    t.page.click("#centre");
+    await t.wait(150);
+    expect(t.words()).toEqual(["Sit down."]);
+    expect(t.text("live-head")).toBe("Your turn: speak now");
+  });
+
+  it("waits for the tap too when the voice is not ready in thirty seconds", async () => {
+    const t = await open({ iphone: true, load: () => new Promise(() => {}) });
+    await t.start();
+    for (const fire of t.heard.long.splice(0)) fire();
+    await t.wait(150);
+    expect(t.text("live-head")).toBe(STOPPED);
+    expect(t.words()).toEqual([]);
+    t.page.click("#centre");
+    await t.wait(150);
+    expect(t.words()).toEqual(SENTENCES);
+  });
+
+  it("does the same in practice, and the conversation goes on from there", async () => {
+    const t = await open({ iphone: true, fail: 1, turns: [{ session_id: "p1", reply: "Here's Bilal. <member>Peace to you.</member>" }] });
+    await startPractice(t);
+    await t.wait(150);
+    expect(t.text("live-head")).toBe(STOPPED);
+    expect(centre(t).textContent).toBe("Again");
+    t.page.click("#centre");
+    await t.wait(150);
+    expect(t.words()).toEqual(["Here's Bilal.", "Peace to you."]);
+    expect(t.text("live-head")).toBe("Your turn: speak now");
+  });
+
+  it("on the coaching screen, says the closing reply over on Replay, where it failed in saying it", async () => {
+    const t = await open({ iphone: true, fail: 1, turns: [COACHED] });
+    await startPractice(t);
+    await t.wait(150);
+    expect(t.text("coaching-status")).toContain(STOPPED);
+    t.page.click("#coaching-voice");
+    await t.wait(200);
+    expect(t.words()).toEqual(["Peace be with you.", "Coach here.", "That worked well."]);
+    expect(t.text("coaching-status")).toContain("Coaching finished");
+  });
+
+  it("on the coaching screen, Replay does the same", async () => {
+    const t = await open({ iphone: true, fail: 4, turns: [COACHED] });
+    await startPractice(t);
+    await t.wait(200);
+    t.page.click("#coaching-voice");
+    await t.wait(200);
+    expect(t.text("coaching-status")).toBe(`${STOPPED}Tap Replay to hear him in this device's own voice`);
+    expect(t.text("announce")).toBe(`${STOPPED}. Tap Replay to hear him in this device's own voice`);
+    expect(t.words()).toEqual([]);
+    t.page.click("#coaching-voice");
+    expect(t.words().length).toBe(1);
+    await t.wait(200);
+    expect(t.words()).toEqual(["Coach here.", "That worked well."]);
+  });
+
+  it("does not wait for a tap elsewhere: the browser's voice says the rest at once", async () => {
+    const t = await open({ fail: 2 });
+    await t.start();
+    await t.wait(150);
+    expect(t.words()).toEqual([SENTENCES[1]]);
+    expect(t.text("live-head")).not.toBe(STOPPED);
+  });
+});

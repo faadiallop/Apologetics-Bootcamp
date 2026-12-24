@@ -879,9 +879,13 @@ let sitting = null, sittingLoad = null;
 const speaksNew = () => (sitting ? sitting === "new" : newVoiceHere());
 // A new voice that fails leaves the rest of the sitting to the browser's, and is loaded afresh before the next.
 let reloadVoice = false;
+// On an iPhone the browser's voice needs a tap to start. So when the new voice fails there, the reply waits:
+// `voiceStalled` says it over in the browser's voice, and is called inside the tap.
+let mustTap = false, voiceStalled = null;
 function sittingFailed() {
   if (sitting === "browser") return;
   sitting = "browser";
+  mustTap = onApple();
   reloadVoice = true;
   dropVoice();
   renderLive();
@@ -894,6 +898,7 @@ function loadAfresh() {
 function settleVoice() {
   sitting = newVoiceHere() ? "new" : "browser";
   sittingLoad = null;
+  mustTap = false;
   if (sitting !== "new") return;
   audioSessionFor("play-and-record");
   audioOut();
@@ -1142,6 +1147,7 @@ function speaker() {
     clearTimeout(timer);
     current = null;
     stopSpeaking = null;
+    if (voiceStalled === sayOver) voiceStalled = null;
     silence?.();
     resolve();
   };
@@ -1182,8 +1188,25 @@ function speaker() {
     }, 6000 + part.length * 150);
     speechSynthesis.speak(u);
   };
+  // Says the reply over from its start, in the browser's voice.
+  const sayOver = () => {
+    voiceStalled = null;
+    mustTap = false;
+    next = 0;
+    started = false;
+    speak = speakNext;
+    speakNext();
+    renderLive();
+  };
+  const stall = () => {
+    if (finished || voiceStalled === sayOver) return;
+    if (next >= parts.length) return ended ? finish() : void (idle = true);
+    idle = false;
+    voiceStalled = sayOver;
+    setMode(MODES.thinking);
+  };
   // The new voice: each piece is made as soon as the one before it is made, while that one plays.
-  let speak = speakNext, silence = null;
+  let speak = mustTap ? stall : speakNext, silence = null;
   if (speaksNew()) {
     const out = audioOut(), abort = new AbortController(), sounds = [], waits = [];
     // When the last sound scheduled ends, on the player's clock, and the head start the first sound is given.
@@ -1263,8 +1286,8 @@ function speaker() {
         sittingFailed();
         abort.abort();
         next = index;
-        speak = speakNext;
-        return atSound(until, speakNext);
+        speak = mustTap ? stall : speakNext;
+        return atSound(until, speak);
       }
       make();
     };
@@ -2453,6 +2476,7 @@ const crossingDone = (f) => Boolean(f.milestones?.street_ready) || (f.personas |
 const cardDrill = (f) => (f.stopped_in.id === "bridge" && crossingDone(f) ? "full_conversation" : f.stopped_in.id);
 const COACH_STATES = ["timeout", "lesson", "coaching"];
 const GETTING_VOICE = "Getting the coach's voice ready…";
+const VOICE_STOPPED = "The coach's voice stopped";
 function renderLive() {
   if ($("live").hidden) return;
   const st = liveState();
@@ -2479,9 +2503,11 @@ function renderLive() {
     coaching: ["Coach is speaking", "Coaching your round"],
   }[st];
   const getting = st === "thinking" && sitting === "new" && !voiceReady;
+  const stopped = Boolean(voiceStalled);
+  const tapToHear = `Tap ${live.coaching ? "Replay" : "Again"} to hear him in this device's own voice`;
   const [shownHead, shownSub] = live.done
     ? ["This sitting is done", live.practice ? "This practice conversation is over." : "Your card is saved. The next sitting picks up where this one ends."]
-    : getting ? [GETTING_VOICE, "One moment"] : [head, sub];
+    : stopped ? [VOICE_STOPPED, tapToHear] : getting ? [GETTING_VOICE, "One moment"] : [head, sub];
   $("live-head").textContent = shownHead;
   $("live-sub").textContent = shownSub || "";
   $("sitting-done").hidden = !live.done;
@@ -2504,7 +2530,7 @@ function renderLive() {
   $("mute").querySelector("use").setAttribute("href", muted ? "#i-mic-off" : "#i-mic");
   // While the second try at the stalled moment is open, the middle button skips it in place of calling time out.
   const tryOpen = Boolean(live.tryOffer) && ["member", "turn", "sending", "muted", "turn-no-round", "muted-no-round"].includes(st);
-  let kind = tryOpen ? "skip" : ["member", "turn", "sending", "muted"].includes(st) && live.inRound ? "timeout" : COACH_STATES.includes(st) ? "again" : null;
+  let kind = stopped ? "again" : tryOpen ? "skip" : ["member", "turn", "sending", "muted"].includes(st) && live.inRound ? "timeout" : COACH_STATES.includes(st) ? "again" : null;
   const centre = $("centre"), focused = document.activeElement === centre;
   if (!kind && focused) kind = live.centre;
   centre.hidden = !kind;
@@ -2513,9 +2539,9 @@ function renderLive() {
     live.centre = kind;
     centre.textContent = kind === "skip" ? "Skip" : kind === "timeout" ? "Time out" : "Again";
     $("centre-cap").textContent = kind === "skip" ? "Skip the second try" : kind === "timeout" ? "Or say “time out”" : "Hear that again";
-    centre.setAttribute("aria-disabled", String(st === "thinking" || (kind === "again" && !live.lastReply)));
+    centre.setAttribute("aria-disabled", String(!stopped && (st === "thinking" || (kind === "again" && !live.lastReply))));
   }
-  const said = st === "turn" || st === "turn-no-round" ? "Your turn: speak now" : st === "sending" || st.startsWith("muted") ? head : COACH_STATES.includes(st) ? "Coach is speaking" : getting ? GETTING_VOICE : "";
+  const said = stopped ? `${VOICE_STOPPED}. ${tapToHear}` : st === "turn" || st === "turn-no-round" ? "Your turn: speak now" : st === "sending" || st.startsWith("muted") ? head : COACH_STATES.includes(st) ? "Coach is speaking" : getting ? GETTING_VOICE : "";
   if (said && said !== live.announced) announce(said);
   live.announced = said;
   if (!$("panel").hidden) renderPanel();
@@ -2540,7 +2566,8 @@ function renderCoaching() {
   const speaking = mode === MODES.speaking;
   $("coaching").classList.toggle("speaking", speaking);
   // A screen reader announces a status each time it is written.
-  const status = speaking ? "<b>Coach is speaking</b><small>About a minute</small>" : "<b>Coaching finished</b><small>Tap Replay to hear it again</small>";
+  const status = voiceStalled ? `<b>${VOICE_STOPPED}</b><small>Tap Replay to hear him in this device's own voice</small>`
+    : speaking ? "<b>Coach is speaking</b><small>About a minute</small>" : "<b>Coaching finished</b><small>Tap Replay to hear it again</small>";
   if ($("coaching-status").innerHTML !== status) $("coaching-status").innerHTML = status;
   $("coaching-voice").innerHTML = speaking ? `${icon("x", "s16")}Stop` : `${icon("reset", "s16")}Replay`;
   $("coaching-worked").textContent = c.worked;
@@ -2556,6 +2583,7 @@ function renderCoaching() {
 }
 const coachingWords = () => live.lastReply.replace(/<member>[\s\S]*?<\/member>/gi, " ").trim();
 $("coaching-voice").addEventListener("click", () => {
+  if (voiceStalled) return voiceStalled();
   if (mode === MODES.speaking) { if (stopSpeaking) stopSpeaking(); return; }
   say(coachingWords()).then(() => setMode(MODES.idle));
 });
@@ -2627,6 +2655,7 @@ function sayAgain() {
   else if (listening) listening.answer(SAY_AGAIN);
 }
 $("centre").addEventListener("click", () => {
+  if (voiceStalled) return voiceStalled();
   if ($("centre").getAttribute("aria-disabled") === "true") return;
   (live.centre === "timeout" ? timeOut : live.centre === "skip" ? skipTry : sayAgain)();
 });
