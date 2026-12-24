@@ -398,7 +398,7 @@ export const newEnding = (member = "", scene = "", rows = [], hints = [], own = 
   const list = [...rows];
   return { claim: null, rows: new Set(list.map((r) => (Array.isArray(r) ? r[0] : r))), claims: new Map(list.filter(Array.isArray)),
     verses: own.verses ?? {}, theirs: own.theirs ?? [],
-    member, scene, hints, claimBack: false, fitBack: false, stray: null, answerBack: false, endBack: false, answer: null, faults: [], end: null };
+    member, scene, hints, claimBack: false, fitBack: false, stray: null, answerBack: false, answerWaits: false, endBack: false, answer: null, faults: [], end: null };
 };
 
 /** Whether words given as what a row's member says are copied from that row's first cell: six words in a row, or all
@@ -555,6 +555,9 @@ export function judgeAnswer(state, input, lines) {
   const fault = wrong ? "not his" : !/\p{L}/u.test(reply) && !onlyGoodbye(lines) ? "no answer" : null;
   if (fault && !state.answerBack) {
     state.answerBack = true;
+    // He has an answer, whose other words went back: when it never comes again, the end asks for it once more, so that
+    // her last point is not left without one (site round 51583116712, Jehovah's Witnesses).
+    state.answerWaits = fault === "not his";
     state.faults = [fault];
     return fault;
   }
@@ -565,7 +568,7 @@ export function judgeAnswer(state, input, lines) {
 
 /** end_practice: "taken", with the end in state, or why it goes back, with every fault named together in state.faults
  *  and the first returned: "early" (no claim was handed over before it), "no answer" (no answer to her last words
- *  was handed over, and they were not only a goodbye), "not hers" (the line that worked is not hers word for word)
+ *  was handed over, or the one that went back never came again, and they were not only a goodbye), "not hers" (the line that worked is not hers word for word)
  *  or "the hint's" (its words are the coach's own hint: four of the eight endings of Dec 22, 2026 praised her for
  *  one). It goes back once; then the end is taken: the line that worked in whole sentences, or the sentence of her
  *  own nearest to it when it is still not hers or still the hint's, and his answer as taken, else none. */
@@ -577,7 +580,7 @@ export function judgeEnd(state, input, lines) {
   const hint = !hers && isHers(worked, lines);
   const faults = [];
   if (state.claim === null) faults.push("early");
-  if (state.answer === null && !state.answerBack && !onlyGoodbye(lines)) faults.push("no answer");
+  if (state.answer === null && (!state.answerBack || state.answerWaits) && !onlyGoodbye(lines)) faults.push("no answer");
   if (!hers) faults.push(hint ? "the hint's" : "not hers");
   if (faults.length && !state.endBack) {
     state.endBack = true;

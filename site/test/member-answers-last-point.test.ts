@@ -47,6 +47,19 @@ describe("C10: an ending with no answer to the trainee's last words", () => {
     expect(state.end?.reply_to_them).toBe("");
   });
 
+  // Site round 51583116712, Jehovah's Witnesses: asked to read Matthew 25 again together, his answer went back for its
+  // thanks, the coach went on to the end without it, and the member left her last point unanswered.
+  it("asks at the end, once, for the answer that went back and never came again", () => {
+    const state = newEnding("Karim");
+    state.claim = false;
+    expect(judgeAnswer(state, { reply: "I'm willing to look at it, and thanks for the talk." }, POINT)).toBe("not his");
+    const input = { worked: "Why trust Paul less than Luke?", next_topic: "x", next_member: "x" };
+    expect(judgeEnd(state, input, POINT)).toBe("no answer");
+    expect(judgeAnswer(state, { reply: "I'm willing to look at it." }, POINT)).toBe("taken");
+    expect(judgeEnd(state, input, POINT)).toBe("taken");
+    expect(state.end?.reply_to_them).toBe("I'm willing to look at it.");
+  });
+
   it("does not ask for an answer at the end when her last words were only a goodbye", () => {
     const state = newEnding("Karim");
     state.claim = false;

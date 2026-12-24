@@ -101,7 +101,12 @@ export function practiceSystem(groupId: string): [string, string] {
 const RESTATING = "Once the trainee has answered his point directly";
 const BRINGING = "He brings no verse, source";
 
-/** The two sentences of that rule he breaks when pressed, on restating a point and on what he may bring, for the note at
- *  his next line (engine.ts, memberNote). Taken from the rule itself, so that a change to it reaches both. */
-export const pressedRules = (rule = memberRules()): string =>
-  rule.split(/(?<=\.) (?=[A-Z])/).filter((s) => s.startsWith(RESTATING) || s.startsWith(BRINGING)).join(" ");
+const NO_READING = "When they press him on a verse or a question that no row";
+
+/** The sentences of his rules that he breaks when pressed, for the note at his next line (engine.ts, memberNote): the
+ *  skill's on restating a point and on what he may bring, and practice's on a verse no row speaks to, less its example,
+ *  which is one group's. Taken from the rules themselves, so that a change to them reaches the note. */
+export const pressedRules = (): string =>
+  [memberRules(), practicePreamble].flatMap((rules) => rules.split(/(?<=\.) (?=[A-Z])/))
+    .filter((s) => [RESTATING, BRINGING, NO_READING].some((start) => s.startsWith(start)))
+    .map((s) => s.replace(/ \([^)]*\)/, "")).join(" ");

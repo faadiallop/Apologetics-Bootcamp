@@ -235,7 +235,7 @@ export function memberNote(session: Session): string {
     .slice(-2);
   if (!his.length) return "";
   return `for the member's next line, if he has one. ${pressedRules()} ` +
-    "Pressed for a verse, a source, a fact or a reason the material does not give, he makes none up: he says he can't give one, doubts what they said, asks about it, or goes back to a point the rows give him, never the same way twice. " +
+    "An explanation of their verse that no row gives is a reading of his own, so he gives none. Asked for a verse, a source, a fact or a reason the material does not give, he makes none up; and he never owns to not having one the same way twice. " +
     (his.length < 2 ? `His last line was "${his[0]}"`
       : `His last two lines were "${his[0]}" and "${his[1]}" If the last of them only said again, with nothing new behind it, a point they had already answered, he does not say it again now: he tries a recorded escape for it that he has not used, draws another argument from the bank, or gives ground.`);
 }
