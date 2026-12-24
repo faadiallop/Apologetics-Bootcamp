@@ -84,10 +84,22 @@ describe("the practice hint is one question, and the coaching is one claim whose
     expect(step(7)).toContain("Look back over how the whole conversation went. Find the one moment that stalled.");
     expect(step(7)).toContain("a row whose member's words make that same claim");
     expect(step(7)).toContain("If a line of theirs moved him");
-    expect(step(7)).toContain("First call `check_point` with that moment, copied word for word from the first of his lines where he made it, at least six words in a row; the number of the bank row that answers it, and what its member says there, copied word for word from the row, so that you see the row makes his claim;");
+    expect(step(7)).toContain("First call `check_point` with that moment, copied word for word from the line of his where it stalled, at least six words in a row; the number of the bank row that answers it, and what its member says there, copied word for word from the row, so that you see the row makes his claim;");
     expect(step(7)).toContain("that row's answer in one or two plain sentences, adding nothing to it");
     expect(step(7)).toContain("Do not say whether they gave the answer: the website looks for it in their lines.");
     for (const gone of ["strongest point", "whether they answered it", "unanswered"]) expect(practiceInstructions).not.toContain(gone);
+  });
+
+  // Issue #522, the paid checks of blueprint #511.
+  it("takes the moment his case stands on, and holds an answer of the coach's own to the point he made and to what its verses say", () => {
+    expect(step(7)).toContain("the claim the rest of his case stands on, which is seldom an early one that the talk then left behind");
+    expect(step(7)).toContain("An answer of your own meets the very point he made, not one beside it, and rests on a verse only when that passage, read where it stands, bears on that point");
+    expect(step(7)).toContain("one from Matthew, Mark, Luke or John is from the Gospel, and one that Paul wrote is Paul's");
+  });
+
+  it("gives the member no reading of his own where no row speaks to what they press him on", () => {
+    expect(step(1)).toContain("When they press him on a verse or a question that no row of the bank speaks to, he has no reading of it to give");
+    expect(step(1)).toContain("What you know of his faith beyond the rows stays unsaid");
   });
 
   it("says nothing in the ending turn", () => {

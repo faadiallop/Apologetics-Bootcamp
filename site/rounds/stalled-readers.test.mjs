@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { expect, test } from "vitest";
 import { STALLED_MOMENT } from "../src/ending-parts.mjs";
+import { WORDINGS } from "../src/ending";
 import { EIGHT_TALKS, MAX_PICKS, READERS, coachMoment, passes, picksOf, readerPrompt, talkLines } from "./stalled-readers.mjs";
 
 // Blueprint #511, C14: eight kept practice talks, each ending on a point of the trainee's and named before the run; two
@@ -41,6 +42,13 @@ test("finds which of his lines the coaching's claim is quoted from", () => {
   const said = 'Coach here. One claim he made was, "Think of the sign of Jonah: Jonah went into the fish alive and came out alive, so Jesus must have been alive in the tomb too."';
   expect(coachMoment(said, lines)).toBe(1);
   expect(coachMoment("Coach here. Nothing quoted.", lines)).toBeNull();
+});
+
+// Issue #522: in run 51487970391 the words that showed him moved, quoted first, were read as the coach's moment.
+test("takes the claim and not what he said when a line moved him, in each wording the website brings a claim in with", () => {
+  const lines = ["Member: Blood and water coming out normally shows there was still life in the body.", "Trainee: Which Gospel says so?", "Member: Hmm, again, none says it so."];
+  for (const then of WORDINGS.movedThen) for (const claim of [...WORDINGS.claim, ...WORDINGS.toWorkOn])
+    expect(coachMoment(`Coach here. ${then('"Hmm, again, none says it so."')} ${claim('"Blood and water coming out normally shows there was still life in the body."')}`, lines)).toBe(1);
 });
 
 test("passes when, in at least seven of eight talks, at least one reader picked the coach's moment", () => {

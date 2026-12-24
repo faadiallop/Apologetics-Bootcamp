@@ -36,6 +36,6 @@ export function endFrom(state: EndingState): EndInput & { worked: string; reply_
 export const END_REPLIES: { taken: "ended"; early: "early"; "no answer": "noAnswerYet"; "not hers": "notHers"; "the hint's": "hints" };
 export const ANSWER_REPLIES: { taken: "answered"; "not his": "notHisToSay"; "no answer": "noAnswer" };
 export const CLAIM_REPLIES: { taken: "taken"; "not his": "notHis"; "not theirs": "notTheirs"; "no row": "noRow"; "not that row": "notThatRow"; "never said": "notSaid"; "said before": "saidBefore"; "no basis": "noBasis"; "no verse": "noVerse"; "own words": "ownWords"; none: "noClaim" };
-export function notHisToSay(reply: unknown, member?: string, scene?: string): "thanks" | "goodbye" | "leaving" | "name" | "scene" | null;
+export function notHisToSay(reply: unknown, member?: string, scene?: string, lines?: string[]): "thanks" | "goodbye" | "leaving" | "name" | "scene" | null;
 export function saidBefore(words: string, lines: string[], hints?: string[]): boolean;
 export function notSaid(text: string, cell: string | undefined, lines: string[]): boolean;

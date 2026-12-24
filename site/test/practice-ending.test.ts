@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { CHECKED, coachRequest } from "../src/anthropic";
-import { ANSWER_SLOT, LINES_SLOT, answerCheckRequest } from "../src/point-check";
+import { ANSWER_SLOT, LINES_SLOT, answerCheckRequest, makeBridgeCheck } from "../src/point-check";
 import { filled } from "../local/point-check.mjs";
 import { BAD_GOODBYES, LDS_HISTORY } from "./kept-endings";
 import { useFakeCoach } from "./fake-claude-code";
@@ -12,7 +12,16 @@ import { oneOf, said } from "./wordings";
 // Code stood in for (test/fake-claude-code.ts). The coach says nothing in its own voice in that turn: it hands over
 // checked parts with check_point and end_practice, and the website says the ending itself.
 
-const { ending } = useFakeCoach();
+const { ending, checkSays, base } = useFakeCoach();
+
+// Issue #522: the second try's search, which the website asks for itself, through the real bridge.
+it("finds the answer in a second try through the bridge, asked twice, and finds nothing when the bridge is gone", async () => {
+  checkSays("Theirs: he took a human body");
+  expect(await makeBridgeCheck(base())("God took a body.", ["Trainee: He is God, and he took a human body."])).toEqual([["he took a human body"], ["he took a human body"]]);
+  checkSays("none");
+  expect(await makeBridgeCheck(base() + "/")("God took a body.", ["Trainee: I don't know."])).toEqual([[], []]);
+  expect(await makeBridgeCheck(base() + "/nowhere", () => {})("God took a body.", ["Trainee: I don't know."])).toEqual([null, null]);
+}, 20000);
 
 const { talks } = JSON.parse(readFileSync(join(__dirname, "..", "rounds", "point-check-cases.json"), "utf8")) as { talks: Record<string, { lines: string[]; hints?: string[] }> };
 /** A kept conversation as the site holds it, from its lines. */

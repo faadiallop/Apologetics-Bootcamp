@@ -42,7 +42,7 @@ on:
   workflow_dispatch:
     inputs:
       round:
-        description: "The round file, from site/"
+        description: "The round file, from site/, or none: only the practice or tester rounds asked for below"
         default: "rounds/short-round.md"
       cap:
         description: "Most the site's replies may cost, in US dollars (blank: the round's own cap, or 1)"
@@ -164,7 +164,7 @@ jobs:
   round:
     name: Site round
     needs: decide
-    if: ${{ needs.decide.outputs.run == 'true' }}
+    if: ${{ needs.decide.outputs.run == 'true' && inputs.round != 'none' }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
     environment: measure

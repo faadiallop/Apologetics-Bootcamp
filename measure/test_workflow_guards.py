@@ -103,6 +103,13 @@ class PracticeRoundsAtRelease(unittest.TestCase):
         self.assertIn('node rounds/practice-sample.mjs "$PRACTICE"', job)
         self.assertIn("--round rounds/practice-sample.md", job)
 
+    def test_they_can_run_without_a_training_round_beside_them(self):
+        t = text("site-round.yml")
+        self.assertIn("\n    needs: decide\n    if: ${{ needs.decide.outputs.run == 'true' && inputs.round != 'none' }}\n", t[t.index("\n  round:\n"):t.index("\n  practice:\n")])
+        self.assertNotIn("inputs.round", self.job())
+        # A release passes no round, so its training round runs as before.
+        self.assertNotIn("      round:", t[t.index("  workflow_call:"):t.index("\npermissions:")])
+
     def test_a_failed_round_fails_the_job(self):
         job = self.job()
         self.assertNotIn("continue-on-error", job)

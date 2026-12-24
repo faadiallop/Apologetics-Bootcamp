@@ -27,7 +27,7 @@ export const LINES_SLOT = "{{the conversation}}";
  *  blind readers who pick theirs (rounds/stalled-readers.mjs; blueprint #511, C14). */
 export const STALLED_MOMENT =
   "The moment that stalled is one line of his, a claim or a question for his side, after which what they said did not move him: he held his ground, said it again or turned aside. " +
-  "Choose the one where a good answer would most have changed the talk.";
+  "Choose the one where a good answer would most have changed the talk: the claim the rest of his case stands on, which is seldom an early one that the talk then left behind.";
 
 /** The fewest words in a row that place his claim in a line of his; the fewest that place a line of hers. */
 const RUN = 6;
@@ -398,16 +398,19 @@ function sceneWords(scene, member) {
 }
 
 /** What in his answer to her last words is not his to say there, or null: a thanks, a goodbye, a reason for leaving,
- *  his own name, or a thing from the scene. */
-export function notHisToSay(reply, member = "", scene = "") {
+ *  his own name, or a thing from the scene. A word the talk itself has used is the talk's, though the scene holds it
+ *  too: a scene with "a man in a church-issued winter coat" made every answer on the church one "from the scene", and a
+ *  man "who has read the Gospels closely" every answer on the Gospels (issue #522, replay run 51487970391). */
+export function notHisToSay(reply, member = "", scene = "", lines = []) {
   const text = String(reply ?? "");
   if (!text.trim()) return null;
   if (THANKS.test(text)) return "thanks";
   if (GOODBYE.test(text)) return "goodbye";
   if (LEAVING.test(text)) return "leaving";
   if (member && new RegExp(`\\b${member.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "i").test(text)) return "name";
-  const scenic = sceneWords(scene, member);
-  if (words(text).some((w) => scenic.has(w.replace(/'s$/, "")))) return "scene";
+  const scenic = sceneWords(scene, member), bare = (w) => w.replace(/'s$/, "");
+  for (const line of lines ?? []) for (const w of words(String(line).replace(/^(?:Trainee|Member):/, ""))) scenic.delete(bare(w));
+  if (words(text).some((w) => scenic.has(bare(w)))) return "scene";
   return null;
 }
 
@@ -508,7 +511,7 @@ export function onlyGoodbye(lines) {
  *  were not only a goodbye). The second time it is taken with no answer when it still fails. */
 export function judgeAnswer(state, input, lines) {
   const reply = string(input?.reply);
-  const wrong = notHisToSay(reply, state.member, state.scene);
+  const wrong = notHisToSay(reply, state.member, state.scene, lines);
   const fault = wrong ? "not his" : !/\p{L}/u.test(reply) && !onlyGoodbye(lines) ? "no answer" : null;
   if (fault && !state.answerBack) {
     state.answerBack = true;

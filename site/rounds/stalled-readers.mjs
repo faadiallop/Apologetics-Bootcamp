@@ -39,11 +39,15 @@ export function picksOf(out, lines) {
   return picks.filter((n) => Number.isInteger(n) && n >= 1 && n <= lines.length && memberLine(lines[n - 1])).slice(0, MAX_PICKS);
 }
 
-/** The number of the member's line that the coaching's quoted claim stands in, or null: the first quoted stretch of six
- *  words or more that stands in one of his lines. */
+/** The words the website brings his claim in with (WORDINGS.claim and WORDINGS.toWorkOn, src/ending.ts). */
+const CLAIM_AFTER = /One claim he made was,|He made this claim\.|one thing to work on\./;
+
+/** The number of the member's line that the coaching's claim stands in, or null: the first quoted stretch of six words
+ *  or more that stands in one of his lines, after the words the website brings the claim in with. What he said when a
+ *  line moved him is quoted before it, and is not the moment that stalled. */
 export function coachMoment(said, lines) {
   const flat = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
-  const quotes = [...String(said).matchAll(/"([^"]+)"/g)].map((m) => flat(m[1])).filter((q) => q.split(" ").length >= 6);
+  const quotes = [...(String(said).split(CLAIM_AFTER)[1] ?? "").matchAll(/"([^"]+)"/g)].map((m) => flat(m[1])).filter((q) => q.split(" ").length >= 6);
   for (const q of quotes) {
     const at = lines.findIndex((l) => memberLine(l) && flat(l).includes(q));
     if (at >= 0) return at + 1;
