@@ -44,6 +44,8 @@ const cases: [string, string][] = [
   // What is said of God, and a question put to them, stay as they are.
   ["<member>Kostas believes God himself became man.</member>", "<member>I believe God himself became man.</member>"],
   ["<member>I go to the Father, Kostas said so.</member>", "<member>I go to the Father, I said so.</member>"],
+  ["<member>The Father Kostas prays to is the Father of Jesus.</member>", "<member>The Father I pray to is the Father of Jesus.</member>"],
+  ["<member>Tell me, Kostas does your Bible say that?</member>", "<member>Tell me does your Bible say that?</member>"],
   ["<member>Tell me, Kostas did you ever read it?</member>", "<member>Tell me did you ever read it?</member>"],
   ["<member>Kostas, is it wrong to kiss it?</member>", "<member>Is it wrong to kiss it?</member>"],
 ];

@@ -35,9 +35,9 @@ const PLAIN_S = "says|knows|thinks|believes|wants|needs|means|feels|holds|trusts
 const SAME_WITH_I = "said|told|went|came|heard|read|grew|had|did|didn['\u2019]t|never";
 const SUBJECT_VERB = `(\\s+(?:just|only|still|also|really|always))?\\s+(?:(is|was|has|does)n['\u2019]t|(is|was|has|does|goes|${PLAIN_S})|(${SAME_WITH_I}))(?![\\p{L}\\p{N}'\u2019])`;
 // A question put to them after his name, with its comma dropped ("Tell me, Kostas did you ever read it?"), is no claim of his.
-const ASKS_THEM = "(?!\\s+(?:is|was|has|does|did)(?:n['\u2019]t)?\\s+(?:you|he|she|it|we|they|this|that|there)(?![\\p{L}\\p{N}]))";
-// A priest may call himself by his title too ("Father Kostas has to go").
-const HIS_TITLE = "(?:Father\\s+)?";
+const ASKS_THEM = "(?!\\s+(?:is|was|has|does|did)(?:n['\u2019]t)?\\s+(?:you|he|she|it|we|they|this|that|there|your|anyone|anybody)(?![\\p{L}\\p{N}]))";
+// A priest may call himself by his title too ("Father Kostas has to go"), but God is not his title ("the Father Kostas prays to").
+const HIS_TITLE = "(?:(?<!(?<!\\p{L})(?:[Tt]he|[Oo]ur|[Mm]y|God|Heavenly)\\s+)Father\\s+)?";
 const MADE_I = "\u0001";
 
 /** "Gary here doesn't carry that in his head" as he would say it: "I don't carry that in my head". */
@@ -63,7 +63,7 @@ function cleanChosen(line: string, name: string): string {
   const n = escape(name);
   return subjectToI(line, n)
     .replace(new RegExp(`\\b${n}['\u2019]s\\b`, "g"), "my")
-    .replace(new RegExp(`\\b${HIS_TITLE}${n}(?:\\s+here)?(?=\\s+${MODAL}\\b|['\u2019](?:d|ll)\\b)`, "g"), "I")
+    .replace(new RegExp(`\\b${HIS_TITLE}${n}(?:\\s+here)?(?=\\s+${MODAL}\\b|['\u2019](?:d|ll)\\b)`, "gu"), "I")
     .replace(new RegExp(`\\b${n}(?:\\s+here)?(?=['\u2019](?:d|ll)\\b)`, "g"), "I")
     .replace(new RegExp(`,\\s*${n}\\b(?=\\s*[.,!?…;:]|\\s|$)`, "g"), "")
     .replace(new RegExp(`(^|[.!?…]\\s+)${n}\\b,?\\s*(\\p{Ll})?`, "gu"), (_, before: string, c?: string) => before + (c ? c.toUpperCase() : ""))

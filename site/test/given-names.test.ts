@@ -41,6 +41,7 @@ const namesGod = [
   "<member>He prayed, Father, if You are willing, take this cup from Me.</member>",
   "<member>So we cry, Father.</member>",
   "<member>So we cry out, Father.</member>",
+  "<member>He was saying, Father, I thank You that You have heard Me.</member>",
   "<member>He says to him, Father, if You are willing, take this cup.</member>",
   "<member>Yes, Father, for this was well-pleasing in Your sight.</member>",
   "<member>Now, Father, glorify Me in Your presence.</member>",
@@ -71,9 +72,11 @@ describe("names the trainee never gave, taken out of the member's lines", () => 
   });
 
   it("takes the title out only once they have called him by it", () => {
-    for (const line of ["Hello, Father.", "Father, why do you bow to them?", "I think that's wrong, Father, because Paul says so.", "thank you father"])
-      expect(keptNames(["Hi, I'm Grace.", line])).toEqual(["Grace"]);
-    for (const line of ["Jesus said to worship the Father.", "Is he God the Father?", "My father, who was a deacon, said so.", "He prayed, \"Father, forgive them.\"", "Why? [Site note, not said by the trainee: his last line was \"Yes, Father, I do\".]"])
+    for (const line of ["Hello, Father.", "Father, why do you bow to them?", "I think that's wrong, Father, because Paul says so.", "thank you father",
+      "Hello Father Kostas.", "Father Kostas, why do you kiss icons?"])
+      expect(keptNames(["Hi, I'm Grace.", line], "Kostas")).toEqual(["Grace"]);
+    for (const line of ["Jesus said to worship the Father.", "Is he God the Father?", "My father, who was a deacon, said so.", "He prayed, \"Father, forgive them.\"", "Jesus prayed, Father, forgive them.",
+      "Christians believe in one God in three persons: Father, Son and Holy Spirit.", "We believe in one God, Father, Son, and Holy Spirit.", "Why? [Site note, not said by the trainee: his last line was \"Yes, Father, I do\".]"])
       expect(keptNames(["Hi, I'm Grace.", line])).toEqual(["Grace", "Father"]);
     expect(withoutUngivenNames("<member>Jesus gave God a new name, Father.</member>", keptNames(["Did he?"]))).toBe("<member>Jesus gave God a new name, Father.</member>");
   });
