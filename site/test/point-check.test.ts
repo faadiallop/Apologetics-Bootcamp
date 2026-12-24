@@ -2,9 +2,9 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type Anthropic from "@anthropic-ai/sdk";
 import { CHECKED, coachRequest, coachWith, makeBridgeModels } from "../src/anthropic";
 import type { CoachResponse } from "../src/anthropic";
-import { ANSWER_SLOT, LINES_SLOT, POINT_CHECK_MODEL, answerCheckRequest, conversationLines, makeAnswerCheck } from "../src/point-check";
+import { ANSWER_SLOT, CLAIM_SLOT, LINES_SLOT, POINT_CHECK_MODEL, answerCheckRequest, conversationLines, fitRequest, makeAnswerCheck, makeFitCheck } from "../src/point-check";
 import { bankRows, bankClaims } from "../src/practice";
-import { filled, findAnswer } from "../local/point-check.mjs";
+import { askFit, filled, findAnswer } from "../local/point-check.mjs";
 import { oneOf, said as words } from "./wordings";
 
 // The answer check (src/point-check.ts): the coach hands over one claim of the member's with check_point, and the
@@ -305,5 +305,93 @@ describe("the site's answers to the ending's parts", () => {
   it("have a reply for every verdict on a claim or an end", async () => {
     const { CLAIM_REPLIES, END_REPLIES } = await import("../src/ending-parts.mjs");
     for (const name of [...Object.values(CLAIM_REPLIES), ...Object.values(END_REPLIES)]) expect(CHECKED[name as keyof typeof CHECKED], name).toMatch(/\S/);
+  });
+});
+
+// Issue #522: whether the coach's answer is one to the words he quoted (src/ending-parts.mjs, judgeFit).
+describe("the fit check", () => {
+  const CLAIM = "It still does not change that he slept like any other man.", HOUR = "Ask why it names the Son above the angels.";
+  const LINES = ["Trainee: What do they mean by Son of God?", `Member: ${CLAIM}`];
+  const answersWith = (text: string, seen: { system: string; messages: { content: string }[] }[] = []) =>
+    vi.stubGlobal("fetch", async (_url: string, init: { body: string }) => {
+      seen.push(JSON.parse(init.body));
+      return new Response(JSON.stringify({ model: POINT_CHECK_MODEL, usage: { input_tokens: 1, output_tokens: 1 }, content: [{ type: "text", text }] }), { status: 200, headers: { "content-type": "application/json" } });
+    });
+
+  it("asks a small request with his words, the lines they stand in and the answer, and counts a doubt for the answer", () => {
+    const { model, output_config, messages: [{ content }] } = fitRequest(CLAIM, HOUR, LINES);
+    expect(model).toBe("claude-haiku-5-5");
+    expect(output_config).toEqual({ effort: "low" });
+    for (const part of [LINES.join("\n"), `The member's words: ${CLAIM}`, `The coach's answer: ${HOUR}`, "Do not judge whether the answer is true or strong", "When you are unsure, count it as an answer to his words", '"Replies: yes" or "Replies: no"'])
+      expect(content).toContain(part);
+  });
+
+  it("is asked twice through the API, and each asking counts as what it cost", async () => {
+    const seen: { messages: { content: string }[] }[] = [];
+    let recorded = 0;
+    answersWith("Replies: no", seen as never);
+    expect(await makeFitCheck("sk-ant-not-a-key", () => recorded++)!(CLAIM, HOUR, LINES)).toEqual([false, false]);
+    expect(seen.map((s) => s.messages)).toEqual([fitRequest(CLAIM, HOUR, LINES).messages, fitRequest(CLAIM, HOUR, LINES).messages]);
+    expect(recorded).toBe(2);
+    vi.unstubAllGlobals();
+  });
+
+  it("is not made without a key", () => expect(makeFitCheck(" ", () => {})).toBeUndefined());
+
+  it("asks the same question through the bridge, and could not say when the call fails", async () => {
+    const asked: unknown[] = [], told: string[] = [];
+    const request = fitRequest(CLAIM_SLOT, ANSWER_SLOT, [LINES_SLOT]);
+    expect(await askFit(request, CLAIM, HOUR, LINES, { key: "", ask: async (body) => (asked.push(body), "Replies: yes") })).toEqual([true, true]);
+    expect(asked).toEqual([fitRequest(CLAIM, HOUR, LINES), fitRequest(CLAIM, HOUR, LINES)]);
+    expect(await askFit(request, CLAIM, HOUR, LINES, { key: "", ask: async () => { throw new Error("signed out"); }, onError: (why) => told.push(why) })).toEqual([null, null]);
+    expect(told).toEqual(["signed out", "signed out"]);
+  });
+
+  it("tells the coach all that a new answer needs", () => {
+    for (const part of ["another claim", "its member's words copied word for word", "its answer", "own_answer", "rests_on", "new words to try"]) expect(CHECKED.anotherClaims).toContain(part);
+  });
+
+  it("sends the coach back once for another answer, and then the ending goes out with none and nothing to try", async () => {
+    const asked: unknown[] = [];
+    const go = async (turns: Block[][], says: (boolean | null)[]) => {
+      const { sent, call } = scripted(turns);
+      let searched = 0;
+      const reply = await coachWith(() => {}, practiceTools, "islam", call, async () => (searched++, [[], []]), false, async (...a) => (asked.push(a), says)).coach(history, () => {});
+      return { sent, reply, searched };
+    };
+    const lines = conversationLines(history);
+    const twice = await go([[check(PAUL)], [check(PAUL, "c2")], [end()]], [false, false]);
+    expect(resultsOf(twice.sent[1])).toContain(holds(CHECKED.anotherClaims));
+    expect(resultsOf(twice.sent[2])).toContain(holds(CHECKED.taken));
+    expect(twice.reply.text).toContain(PAUL);
+    expect(twice.reply.text).not.toContain(ANSWER);
+    expect(twice.reply.text).not.toContain(TRY);
+    expect(twice.reply.practiceEnd?.again).toBeUndefined();
+    expect(twice.searched).toBe(0);
+    const [quote, answer, given] = asked[0] as [string, string, string[]];
+    expect([quote.includes(PAUL), answer]).toEqual([true, ANSWER]);
+    expect(given.at(-1)).toBe(lines.find((l) => l.startsWith("Member: ") && l.includes(PAUL)));
+    const fits = await go([[check(PAUL)], [end()]], [true, true]);
+    expect(resultsOf(fits.sent[1])).toContain(holds(CHECKED.taken));
+    expect(fits.reply.text).toContain(ANSWER);
+    expect(fits.searched).toBe(1);
+  });
+
+  it("says nothing of leaving out an answer that a claim taken before had, when the last one goes out with none", async () => {
+    const { call } = scripted([[check(PAUL)], [check(PAUL, "c2")], [check(PAUL, "c3")], [end()]]);
+    const says = [[true, true], [false, false], [false, false]];
+    const reply = await coachWith(() => {}, practiceTools, "islam", call, async () => [[], []], false, async () => says.shift()!).coach(history, () => {});
+    expect(reply.text).toContain(PAUL);
+    expect(reply.text).not.toMatch(/left out/);
+    expect(reply.text).not.toContain(ANSWER);
+  });
+
+  it("leaves the end its step when every part goes back once", async () => {
+    const early: Block[] = [end()];
+    const { sent, call } = scripted([[{ type: "tool_use", id: "a", name: "answer_last_words", input: { reply: "Thanks, goodbye." } }],
+      [{ type: "tool_use", id: "b", name: "answer_last_words", input: { reply: "I would ask what the Injil says." } }], early, [check("words he never said in any line")], [check(PAUL)], [check(PAUL, "c2")], [end()]]);
+    const reply = await coachWith(() => {}, practiceTools, "islam", call, async () => [[], []], false, async () => [false, false]).coach(history, () => {});
+    expect(sent).toHaveLength(7);
+    expect(reply.practiceEnd?.next_topic).toBe("paul");
   });
 });

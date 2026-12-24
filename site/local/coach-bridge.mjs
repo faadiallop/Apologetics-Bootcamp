@@ -5,8 +5,8 @@ import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { askClaudeCode, findAnswer } from "./point-check.mjs";
-import { ANSWER_REPLIES, CLAIM_REPLIES, END_REPLIES, backReply, endFrom, hintsIn, judgeAnswer, judgeClaim, judgeEnd, newEnding, outcomeOf } from "../src/ending-parts.mjs";
+import { askClaudeCode, askFit, findAnswer } from "./point-check.mjs";
+import { ANSWER_REPLIES, CLAIM_REPLIES, END_REPLIES, backReply, endFrom, hintsIn, judgeAnswer, judgeClaim, judgeEnd, judgeFit, leadUp, newEnding, outcomeOf } from "../src/ending-parts.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.COACH_BRIDGE_PORT || 8788);
@@ -88,7 +88,7 @@ function runCoach(body, write) {
   return new Promise((resolve) => {
     const run = randomUUID();
     spoken.set(run, false);
-    const ending = { request: body.check ?? null, checked: body.checked ?? {}, lines: body.checkLines ?? [], state: newEnding(body.member ?? "", body.scene ?? "", body.rows ?? [], hintsIn(body.messages ?? []), body.own ?? {}),
+    const ending = { request: body.check ?? null, fit: body.fit ?? null, checked: body.checked ?? {}, lines: body.checkLines ?? [], state: newEnding(body.member ?? "", body.scene ?? "", body.rows ?? [], hintsIn(body.messages ?? []), body.own ?? {}),
       found: Promise.resolve([]), finish: null, answered: null, touched: false, over: false };
     endings.set(run, ending);
     const { words, resume } = promptFor(body.session, body.messages);
@@ -189,6 +189,8 @@ function runCoach(body, write) {
       spoken.delete(run);
       endings.delete(run);
       if (sessionId && (code === 0 || content.length)) claudeSessionBySiteSession.set(body.session, { id: sessionId, count: body.messages.length });
+      // A part still being judged is settled before the ending is made of what was taken.
+      await ending.turn;
       if (!done && ending.touched && !ending.over && (code === 0 || content.length)) {
         // The coach stopped before the end was taken: the website still says his goodbye and the coaching made of the
         // parts that were taken.
@@ -227,17 +229,26 @@ createServer(async (req, res) => {
     const found = endings.get(run);
     let args = {};
     try { args = JSON.parse(raw) ?? {}; } catch {}
-    let text = "Unknown tool.";
     if (found) found.touched = true;
-    if (found && url.pathname === "/answer") {
-      const verdict = judgeAnswer(found.state, args, found.lines);
-      if (verdict === "taken") found.answered?.(found.state.answer.reply);
-      text = backReply(found.state, verdict, found.checked, ANSWER_REPLIES) || text;
-    } else if (found && url.pathname === "/check") {
-      const verdict = judgeClaim(found.state, args, found.lines);
-      if (verdict === "taken" && found.state.claim.answer && !found.state.claim.own) found.found = findAnswer(found.request, found.state.claim.answer, found.lines, { ask: (b) => askClaudeCode(b, CLAUDE) });
-      text = backReply(found.state, verdict, found.checked, CLAIM_REPLIES) || text;
-    } else if (found) {
+    const judged = async () => {
+      if (!found) return "Unknown tool.";
+      if (url.pathname === "/answer") {
+        const verdict = judgeAnswer(found.state, args, found.lines);
+        if (verdict === "taken") found.answered?.(found.state.answer.reply);
+        return backReply(found.state, verdict, found.checked, ANSWER_REPLIES);
+      }
+      if (url.pathname === "/check") {
+        let verdict = judgeClaim(found.state, args, found.lines);
+        const claim = found.state.claim;
+        if (verdict === "taken" && claim.answer && found.fit) {
+          const asked = await askFit(found.fit, claim.quote, claim.answer, leadUp(found.lines, claim.at), { ask: (b) => askClaudeCode(b, CLAUDE) });
+          verdict = judgeFit(found.state, asked);
+          trace(run, "fit", { claim: clip(claim.quote), said: asked.map((s) => (s === null ? "no answer" : s ? "yes" : "no")).join(" | ") });
+        }
+        // What the check found of a claim taken before this one is no word on this one.
+        if (verdict === "taken") found.found = found.state.claim.answer && !found.state.claim.own ? findAnswer(found.request, found.state.claim.answer, found.lines, { ask: (b) => askClaudeCode(b, CLAUDE) }) : Promise.resolve([]);
+        return backReply(found.state, verdict, found.checked, CLAIM_REPLIES);
+      }
       const verdict = judgeEnd(found.state, args, found.lines);
       if (verdict === "taken") {
         const claim = found.state.claim || null;
@@ -247,8 +258,13 @@ createServer(async (req, res) => {
         trace(run, "check", { answer: outcome ?? "no claim", ...(said ? { reply: said } : {}) });
         found.finish?.({ claim, outcome, end: found.state.end });
       }
-      text = backReply(found.state, verdict, found.checked, END_REPLIES) || text;
-    }
+      return backReply(found.state, verdict, found.checked, END_REPLIES);
+    };
+    // Parts called side by side are judged one after another, in the order they came, as the live site judges them: the
+    // fit check takes a moment, and a part judged meanwhile would go by a claim that is not settled.
+    const mine = (found?.turn ?? Promise.resolve()).then(judged);
+    if (found) found.turn = mine.catch(() => {});
+    const text = (await mine) || "Unknown tool.";
     res.writeHead(200, { "content-type": "application/json" });
     return res.end(JSON.stringify({ text }));
   }

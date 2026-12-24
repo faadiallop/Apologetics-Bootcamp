@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { claimPlace, herSentences, herTurns, hintsIn, isHers, judgeAnswer, judgeClaim, judgeEnd, nearestHers, newEnding, notHisToSay, outcomeOf, readFound, rowSays } from "../src/ending-parts.mjs";
+import { claimPlace, herSentences, herTurns, hintsIn, isHers, judgeAnswer, judgeClaim, judgeEnd, judgeFit, leadUp, nearestHers, newEnding, notHisToSay, outcomeOf, readFit, readFound, rowSays } from "../src/ending-parts.mjs";
 import { bankClaims } from "../src/practice";
 import { BAD_GOODBYES, LDS } from "./kept-endings";
 
@@ -356,5 +356,86 @@ describe("C1: words the member did not say", () => {
     expect(judgeClaim(state, bad, never)).toBe("never said");
     expect(judgeClaim(state, bad, never)).toBe("none");
     expect(state.claim).toBe(false);
+  });
+});
+
+// Issue #522, own answers run 51494955854: for "he slept like any other man" the coach gave bank row 66 and its answer,
+// on Jesus not knowing the hour. The words he copied were the row's, so code let it through.
+describe("whether the answer is one to the words he quoted (judgeFit)", () => {
+  const rows = bankClaims("islam");
+  const LINES = ["Member: They call many people sons of God. It still does not change that he slept like any other man.", "Trainee: I hear you."];
+  const hour = { claim: "It still does not change that he slept like any other man.", row: 66, row_says: new Map(rows).get(66), next_words: "", moved: "", moved_then: "",
+    answer: "Read the whole verse and ask why it names the Son above the angels.", try_saying: "Why does he name the Son above the angels?" };
+  const begin = () => {
+    const state = newEnding("Karim", "", rows);
+    expect(judgeClaim(state, hour, LINES)).toBe("taken");
+    return state;
+  };
+
+  it("sends back an answer that both askings say is another claim's, once, and then leaves it and the words to try out", () => {
+    const state = begin();
+    expect(judgeFit(state, [false, false])).toBe("another claim's");
+    expect(state.claim).toBeNull();
+    expect(judgeClaim(state, hour, LINES)).toBe("taken");
+    expect(judgeFit(state, [false, false])).toBe("taken");
+    expect(state.claim).toMatchObject({ quote: hour.claim, row: 0, answer: "", trySaying: "" });
+  });
+
+  // The review of pull request 524: a right answer after the send-back, with the line to try that went with the stray one.
+  it("leaves out the words to try that went with the answer sent back, unless that answer is given again to words it does take up", () => {
+    const state = begin();
+    expect(judgeFit(state, [false, false])).toBe("another claim's");
+    judgeClaim(state, { ...hour, row: 65, row_says: new Map(rows).get(65), answer: "Ask whether John is reliable when it says this." }, LINES);
+    expect(state.claim).toMatchObject({ row: 65, trySaying: "" });
+    judgeClaim(state, { ...hour, claim: "They call many people sons of God." }, LINES);
+    expect(state.claim).toMatchObject({ row: 66, trySaying: hour.try_saying });
+  });
+
+  it("leaves out an answer of his own the same way, with the verses it rests on", () => {
+    const own = { ...hour, row: 0, row_says: "", answer: "", own_answer: "He said he would rise again.", rests_on: "Mark 8:31" };
+    const state = newEnding("Karim", "", rows, [], { verses: { "Mark 8:31": "Then He began to teach them." } });
+    for (const verdict of ["another claim's", "taken"]) {
+      expect(judgeClaim(state, own, LINES)).toBe("taken");
+      expect(judgeFit(state, [false, false])).toBe(verdict);
+    }
+    expect(state.claim).toMatchObject({ answer: "", trySaying: "" });
+    expect(state.claim).not.toHaveProperty("own");
+    expect(state.claim).not.toHaveProperty("verses");
+  });
+
+  it("keeps his choice when either asking says yes or could not say, or none was asked", () => {
+    for (const asked of [[true, true], [false, true], [true, false], [false, null], [null, null], [false], [], undefined]) {
+      const state = begin();
+      expect(judgeFit(state, asked), JSON.stringify(asked)).toBe("taken");
+      expect(state.claim).toMatchObject({ row: 66, answer: hour.answer });
+    }
+  });
+
+  it("asks nothing more of a claim with no answer, or of none", () => {
+    for (const claim of [false, null] as const) expect(judgeFit({ ...newEnding(), claim }, [false, false])).toBe("taken");
+    const state = begin();
+    state.claim = { ...(state.claim as object), answer: "" } as typeof state.claim;
+    expect(judgeFit(state, [false, false])).toBe("taken");
+    expect(state.fitBack).toBe(false);
+  });
+
+  it("counts against nothing else that goes back: a claim sent back for its words still goes back once for its answer", () => {
+    const state = newEnding("Karim", "", rows);
+    expect(judgeClaim(state, { ...hour, row_says: "words that are not the row's at all" }, LINES)).toBe("not that row");
+    expect(judgeClaim(state, hour, LINES)).toBe("taken");
+    expect(judgeFit(state, [false, false])).toBe("another claim's");
+  });
+
+  it("reads each asking's last line, in its own marks or none", () => {
+    expect(readFit("He claims he slept.\nThe answer is on the hour.\nReplies: no")).toBe(false);
+    expect(readFit("**Replies: yes**")).toBe(true);
+    expect(readFit("Replies: no\nOn reflection:\nReplies: Yes.")).toBe(true);
+    for (const text of ['"Replies: no"', "> Replies: no", "2. Replies: no", "Replies: \"no\"", "\u201cReplies: no\u201d"]) expect(readFit(text), text).toBe(false);
+    for (const text of ["", "It replies.", "Replies: nothing here", null]) expect(readFit(text), String(text)).toBeNull();
+  });
+
+  it("is given his line and the two before it", () => {
+    expect(leadUp(["a", "b", "c", "d", "e"], 3)).toEqual(["b", "c", "d"]);
+    expect(leadUp(["a", "b"], 0)).toEqual(["a"]);
   });
 });

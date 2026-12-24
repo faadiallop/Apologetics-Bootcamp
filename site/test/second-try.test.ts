@@ -334,3 +334,26 @@ describe("C33: in practice the talk's last reply comes at turn 24, the sitting s
     expect(sitting()[0].turns).toBe(25);
   });
 });
+
+// Issue #522: the live site asks whether the coach's answer is one to the words he quoted, through the Worker's own turn.
+describe("an answer to another claim, on the live site", () => {
+  const go = (says: string) => practice(CODE, 3, ENDING, 0.005, 0.005, () => { search = says; plays.push([use("check_point", own), END]); });
+
+  it("goes back once, and then the ending goes out without it", async () => {
+    const { last } = await go("Replies: no");
+    expect(toCoach.at(-1)).toContain("That answer is to another claim");
+    expect(last.practice_end?.worked).toBe("What would count as an answer for you?");
+    expect(last.reply).toContain(MOMENT);
+    expect(last.reply).not.toContain("human body");
+    expect(last.second_try).toBeUndefined();
+    // Two short calls for each of the two answers, and the money for them is counted.
+    expect(calls.filter((m) => m.includes("haiku"))).toHaveLength(4);
+    expect(db.prepare("SELECT COUNT(*) AS n FROM usage WHERE model LIKE '%haiku%'").get()).toEqual({ n: 4 });
+  });
+
+  it("is said when the check says it is one to his words", async () => {
+    const { last } = await go("Replies: yes");
+    expect(last.reply).toContain("human body");
+    expect(calls.filter((m) => m.includes("haiku"))).toHaveLength(2);
+  });
+});

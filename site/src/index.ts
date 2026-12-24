@@ -1,6 +1,6 @@
 import { makeBridgeModels, makeModels } from "./anthropic";
 import { coachCheck, downAnswer, keepTrouble, troubleNow, whyDown } from "./coach-down";
-import { makeAnswerCheck, makeBridgeCheck } from "./point-check";
+import { makeAnswerCheck, makeBridgeCheck, makeFitCheck } from "./point-check";
 import { generateCode, hashCode, openCode, sealCode, same } from "./auth";
 import { GROUP_IDS, checkCard, dayIn, endsAPart, freshCard, lessonUnderWay, mergeCard, withCounts, zoneOf } from "./card";
 import type { GroupId } from "./card";
@@ -365,7 +365,7 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
   const findInTry = findAnswer ?? (mode === "practice" && onSubscription(env, request) ? makeBridgeCheck(bridgeUrl) : undefined);
   const models = onSubscription(env, request)
     ? makeBridgeModels(bridgeUrl, id, group, record, mode)
-    : makeModels(env.ANTHROPIC_API_KEY, group, record, mode, findAnswer);
+    : makeModels(env.ANTHROPIC_API_KEY, group, record, mode, findAnswer, mode === "practice" ? makeFitCheck(env.ANTHROPIC_API_KEY, record) : undefined);
   // A second try is offered only while the sitting has a turn left for it and its cost is under the practice's stop; the
   // owner has no sittings, so none of these limits (blueprint #511, C30).
   const canTry = () =>
