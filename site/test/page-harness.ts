@@ -73,7 +73,8 @@ export async function openPage(site: Site, opts: { hash?: string; stored?: Recor
     async settle() {
       for (let i = 0; i < 20; i++) await new Promise((r) => setTimeout(r, 0));
     },
-    close: () => window.happyDOM.close(),
+    // A turn still being sent is let finish first: the page would otherwise go on in a closed window.
+    close: async () => { await opened.settle(); await window.happyDOM.close(); },
   };
   await opened.settle();
   return opened;
