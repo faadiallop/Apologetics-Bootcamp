@@ -688,7 +688,8 @@ function draw(now) {
 requestAnimationFrame(draw);
 
 const VOICE_RANKS = [
-  /\b(Andrew|Brian)(Multilingual)? Online \(Natural\)/i,
+  /\bAndrew(Multilingual)? Online \(Natural\)/i,
+  /\bBrian(Multilingual)? Online \(Natural\)/i,
   /\b(Ava|Emma)(Multilingual)? Online \(Natural\)/i,
   /Online \(Natural\)|Neural/i,
   /\(Premium\)|\.premium\./i,
@@ -706,6 +707,13 @@ function pickVoice(other = null) {
   };
   const voices = speechSynthesis.getVoices().filter((v) => lang(v).startsWith("en") && !NOT_A_COACH.test(v.name) && !(other && speakerOf(v) === speakerOf(other)));
   return voices.reduce((best, v) => (best && rank(best) <= rank(v) ? best : v), null);
+}
+// A member's voice in the browser: on Edge, Ava for a woman and Brian for a man, where it lists them; else the best
+// voice left once the coach's speaker is set aside, or the coach's own where there is no other.
+function pickMemberVoice(coach, woman) {
+  const named = new RegExp(`\\b${woman ? "Ava" : "Brian"}(Multilingual)? Online \\(Natural\\)`, "i");
+  const listed = speechSynthesis.getVoices().find((v) => named.test(v.name) && !(coach && speakerOf(v) === speakerOf(coach)));
+  return listed || pickVoice(coach) || coach;
 }
 // Android's WebView has no speech synthesis, and touching it there would stop this script.
 const canSpeak = "speechSynthesis" in window;
@@ -972,7 +980,7 @@ const within = (promise, ms) => new Promise((resolve, reject) => {
 // Whether the browser's own best voice already sounds human: natural, neural or premium, as VOICE_RANKS ranks it.
 function hasNaturalVoice() {
   const best = pickVoice();
-  return Boolean(best) && VOICE_RANKS.slice(0, 4).some((r) => r.test(best.name + " " + best.voiceURI));
+  return Boolean(best) && VOICE_RANKS.slice(0, 5).some((r) => r.test(best.name + " " + best.voiceURI));
 }
 const mayOffer = () => trialOpened() || (offeredToAll && !hasNaturalVoice());
 
@@ -1181,7 +1189,7 @@ function speaker() {
   // The coach's words since the member last spoke, where a setup of the next conversation would be.
   let setup = "";
   const voice = pickVoice();
-  const memberVoice = pickVoice(voice) || voice;
+  const womanVoice = pickMemberVoice(voice, true), manVoice = pickMemberVoice(voice, false);
   hush();
   const said = spokenForm;
   const queue = (sentence) => {
@@ -1240,7 +1248,8 @@ function speaker() {
     if (next >= parts.length) return ended ? finish() : void (idle = true);
     idle = false;
     spokeInBrowser();
-    const { text: part, member: his } = parts[next++];
+    const { text: part, member: his, woman } = parts[next++];
+    const memberVoice = woman ? womanVoice : manVoice;
     heardInBrowser();
     onVoice(his);
     if (!started) { started = true; setMode(MODES.speaking); }
