@@ -735,8 +735,9 @@ const VOICE_BYTES = 65_819_497;
 const VOICE_CACHE = "phonon-tts-v1";
 // The version of the voice: its program and its model.
 const VOICE_VERSION = `${PROGRAM_VERSION}/92741c5`;
-// Who speaks for whom. Both are men's voices, and Miles speaks higher, so the ear tells them apart.
-const COACH_VOICE = "Preston", MEMBER_VOICE = "Miles";
+// Who speaks for whom: a member is a woman or a man, as the setup says (setupOf). Miles speaks higher than
+// Preston, so the ear tells the two men apart.
+const COACH_VOICE = "Preston", WOMAN_VOICE = "Hadley", MAN_VOICE = "Miles";
 const VOICE_SAYS = {
   offer: "Hear the coach and the members in more human voices. It's a 67 MB download.",
   failed: "The new voices didn't work here, so you hear this device's own.",
@@ -836,7 +837,7 @@ async function startVoice() {
   busyWithVoice(1);
   try {
     const { PhononTTS } = await window.importVoice(VOICE_PROGRAM);
-    return await PhononTTS.load({ lang: "en", model: VOICE_SPEC, voices: [COACH_VOICE, MEMBER_VOICE], device: "webgpu" });
+    return await PhononTTS.load({ lang: "en", model: VOICE_SPEC, voices: [COACH_VOICE, WOMAN_VOICE, MAN_VOICE], device: "webgpu" });
   } finally {
     busyWithVoice(-1);
   }
@@ -1177,13 +1178,15 @@ function speaker() {
   const done = new Promise((r) => (resolve = r));
   const parts = [];
   let raw = "", buffer = "", member = false, ended = false, idle = true, started = false;
+  // The coach's words since the member last spoke, where a setup of the next conversation would be.
+  let setup = "";
   const voice = pickVoice();
   const memberVoice = pickVoice(voice) || voice;
   hush();
   const said = spokenForm;
   const queue = (sentence) => {
     const clean = said(sentence).replace(/\s+/g, " ").trim();
-    if (clean) parts.push(...pieces(clean).map((text) => ({ text, member })));
+    if (clean) parts.push(...pieces(clean).map((text) => ({ text, member, woman: live.woman })));
   };
   const forTheEar = (text) => text.replace(/[*_#`<>\[\]]/g, "");
   const sentences = (whole) => {
@@ -1193,16 +1196,27 @@ function speaker() {
     }
     if (whole) { queue(buffer); buffer = ""; }
   };
+  const hearFirst = (text) => {
+    const words = forTheEar(text);
+    buffer += words;
+    if (!member) setup += words;
+  };
   const read = (last) => {
     for (let m; (m = MEMBER_MARK.exec(raw)); ) {
-      buffer += forTheEar(raw.slice(0, m.index));
+      hearFirst(raw.slice(0, m.index));
       sentences(true);
+      // His voice is known before his first word is queued, and holds until the next setup names a member.
+      if (!m[1]) {
+        const found = setupOf(setup);
+        if (found.name) live.woman = found.woman;
+        setup = "";
+      }
       member = !m[1];
       raw = raw.slice(m.index + m[0].length);
     }
     const lt = raw.lastIndexOf("<"), tail = raw.slice(lt).toLowerCase();
     const held = !last && lt >= 0 && ("<member>".startsWith(tail) || "</member>".startsWith(tail)) ? raw.slice(lt) : "";
-    buffer += forTheEar(raw.slice(0, raw.length - held.length));
+    hearFirst(raw.slice(0, raw.length - held.length));
     raw = held;
     sentences(last);
   };
@@ -1346,7 +1360,7 @@ function speaker() {
       idle = false;
       newVoiceSpeaking(true);
       const index = next++;
-      const { text, member: his } = parts[index];
+      const { text, member: his, woman } = parts[index];
       let heard = false;
       let loading = true;
       try {
@@ -1355,7 +1369,7 @@ function speaker() {
         loading = false;
         if (over()) return;
         if (out.state !== "running") out.resume().catch(() => {});
-        const made = tts.stream(text, { voice: his ? MEMBER_VOICE : COACH_VOICE, signal: abort.signal })[Symbol.asyncIterator]();
+        const made = tts.stream(text, { voice: !his ? COACH_VOICE : woman ? WOMAN_VOICE : MAN_VOICE, signal: abort.signal })[Symbol.asyncIterator]();
         for (;;) {
           const { done, value } = await soundOrSilence(made.next(), abort.signal);
           if (over()) return;
@@ -2545,14 +2559,14 @@ addEventListener("hashchange", () => {
 });
 desktop.addEventListener("change", () => (training ? renderLive() : render()));
 
-const live = { group: "", drill: null, inRound: false, roundEnded: false, coached: false, member: "", scene: "", pending: null, floor: null,
+const live = { group: "", drill: null, inRound: false, roundEnded: false, coached: false, member: "", woman: false, scene: "", pending: null, floor: null,
   lastReply: "", announced: "", centre: null, before: "null", done: false, sheetPushed: false, practice: null, coaching: null, left: null, tryOffer: null };
 let buttonTurn = null;
 let againPending = false;
 const SAY_AGAIN = Symbol("say again");
 
 function enterLive(g, practice = null) {
-  Object.assign(live, { group: g, drill: null, inRound: false, roundEnded: false, coached: false, member: "", scene: "", pending: null, floor: null,
+  Object.assign(live, { group: g, drill: null, inRound: false, roundEnded: false, coached: false, member: "", woman: false, scene: "", pending: null, floor: null,
     lastReply: "", announced: "", centre: null, done: false, before: JSON.stringify(fieldsOf(g)?.last_round ?? null), practice, coaching: null, left: null, tryOffer: null });
   buttonTurn = null; againPending = false;
   training = true;
@@ -2717,16 +2731,24 @@ function coachedFrom(data) {
   if (first) $("coaching-title").focus();
 }
 
+// Whether the member a setup brings in is a woman: its first word for a man or a woman, from the last
+// sentence that starts "You're" or "You are", which is where the scene opens. Without either, a man.
+const SCENE_OPENS = /(?:^|[.!?…]["'”’)]*\s+|\n)\s*["“]?You(?:['’]re| are)\b/g;
+function isWoman(before) {
+  const opens = [...before.matchAll(SCENE_OPENS)].pop();
+  const word = opens && before.slice(opens.index).match(/\b(?:he|him|his|himself|man|men|she|her|hers|herself|woman|women)\b/i)?.[0];
+  return /^(?:she|her|hers|herself|woman|women)$/i.test(word || "");
+}
 function setupOf(before) {
   const text = before.replace(/<\/?member>/gi, "");
   const found = [...text.matchAll(/Here(?:'|’)s ([A-Z][\p{L}'’-]+)/gu)].pop();
-  if (!found) return { name: "", scene: "" };
+  if (!found) return { name: "", scene: "", woman: false };
   // The scene is the setup's sentence that names him ("You're at a bus stop with Idris, ..."),
   // never whatever sentence the coach's turn happens to open with.
   const name = found[1], named = new RegExp(`(^|[^\\p{L}])${name}([^\\p{L}]|$)`, "u");
   const sentences = text.slice(0, found.index).replace(/[*_#`]/g, "").match(/[^.!?…]+[.!?…]+/g) || [];
   const scene = (sentences.find((s) => named.test(s)) || "").trim().replace(/[.!?…]+$/, "");
-  return { name, scene: scene.length <= 160 ? scene : "" };
+  return { name, scene: scene.length <= 160 ? scene : "", woman: isWoman(text.slice(0, found.index).replace(/[*_#`]/g, "")) };
 }
 onVoice = (his) => {
   live.floor = his ? "member" : "coach";
