@@ -63,7 +63,7 @@ on:
         type: boolean
         default: false
       replay:
-        description: "Only replay the practice ending on the practice conversations kept by these runs (run ids, space between), instead of any round: up to 4 for each group, at most $5"
+        description: "Only replay the practice ending on the practice conversations kept by these runs (run ids, space between), instead of any round: up to 4 for each group, at most $5. Or the word moments: only have the coach answer the six written moments that no bank row answers, and a reader judge each answer by theology.md (about $1.40)"
         type: string
         default: ""
       replay_only:
@@ -78,10 +78,6 @@ on:
         description: "With replay: most it may cost, in US dollars (0: only show the conversations named, as kept, for nothing)"
         type: string
         default: "5"
-      moments:
-        description: "Only have the coach answer the six written moments that no bank row answers, and a reader judge each answer by theology.md, instead of any round (about $1.40)"
-        type: boolean
-        default: false
   workflow_call:
     inputs:
       ref:
@@ -110,7 +106,7 @@ jobs:
   # Whether anything runs, and which practice and tester rounds: each becomes a job of its own below.
   decide:
     name: Decide what runs
-    if: ${{ !inputs.point_check && !inputs.replay && !inputs.moments }}
+    if: ${{ !inputs.point_check && !inputs.replay }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment: measure
@@ -354,7 +350,7 @@ jobs:
   # through Claude Code on the owner's own Claude usage.
   point-check:
     name: Point check on earlier practice tries
-    if: ${{ inputs.point_check && !inputs.moments }}
+    if: ${{ inputs.point_check }}
     runs-on: ubuntu-latest
     timeout-minutes: 70
     environment: measure
@@ -399,7 +395,7 @@ jobs:
   # their own grader, through Claude Code on the owner's own Claude usage.
   replay:
     name: Practice ending replayed
-    if: ${{ inputs.replay && !inputs.moments }}
+    if: ${{ inputs.replay && inputs.replay != 'moments' }}
     runs-on: ubuntu-latest
     timeout-minutes: 180
     environment: measure
@@ -452,13 +448,13 @@ jobs:
           if-no-files-found: ignore
           retention-days: 90
 
-  # The coach's answers of his own (blueprint #511, C21; site/rounds/own-moments.mjs), by hand only: six written moments
+  # The coach's answers of his own (blueprint #511, C21; site/rounds/own-moments.mjs), by hand only, when the replay box says moments: six written moments
   # that no bank row answers, one for each group, go to the site's own turn code and the default coach, and a reader holds
   # each answer against the domain-principles theology file, at the foundations commit measure/pins.json names. It runs
   # through Claude Code on the owner's own Claude usage, and fails when an answer is missing or not borne out.
   moments:
     name: The coach's own answers, judged
-    if: ${{ inputs.moments }}
+    if: ${{ inputs.replay == 'moments' }}
     runs-on: ubuntu-latest
     timeout-minutes: 70
     environment: measure

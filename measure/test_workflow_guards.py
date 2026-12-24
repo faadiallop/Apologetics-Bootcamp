@@ -55,26 +55,30 @@ class OwnAnswerMomentsByHand(unittest.TestCase):
         parts = re.split(r"(?m)^  ([a-z-]+):\n", body)
         return dict(zip(parts[1::2], parts[2::2]))
 
-    def test_the_box_is_off_by_default_and_only_by_hand(self):
-        t = text("site-round.yml")
-        by_hand, called = t[:t.index("  workflow_call:")], t[t.index("  workflow_call:"):t.index("\npermissions:")]
-        self.assertRegex(by_hand[by_hand.index("      moments:"):], r"type: boolean\s+default: false")
-        self.assertNotIn("moments:", called)
+    def condition(self, job):
+        return re.search(r"(?m)^    if:.*$", self.jobs()[job]).group().strip()
 
-    def test_it_starts_the_moments_and_nothing_else(self):
-        jobs = self.jobs()
-        self.assertIn("if: ${{ inputs.moments }}", jobs["moments"])
-        self.assertIn("!inputs.moments", re.search(r"(?m)^    if:.*$", jobs["decide"]).group())
-        for name in ("point-check", "replay"):
-            self.assertIn("!inputs.moments", re.search(r"(?m)^    if:.*$", jobs[name]).group())
+    def test_the_word_moments_in_the_replay_box_starts_them_and_nothing_else(self):
+        t = text("site-round.yml")
+        self.assertRegex(t[t.index("      replay:\n"):], r'type: string\s+default: ""')
+        self.assertNotIn("replay:", t[t.index("  workflow_call:"):t.index("\npermissions:")])
+        self.assertEqual(self.condition("moments"), "if: ${{ inputs.replay == 'moments' }}")
+        self.assertEqual(self.condition("replay"), "if: ${{ inputs.replay && inputs.replay != 'moments' }}")
+        self.assertEqual(self.condition("decide"), "if: ${{ !inputs.point_check && !inputs.replay }}")
+
+    def test_the_moments_run_signed_in_and_a_miss_fails_the_job(self):
+        job = self.jobs()["moments"]
+        self.assertIn("    environment: measure\n", job)
+        self.assertIn("CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}\n", job)
+        self.assertIn('REPLAY_MOMENTS: "1"\n', job)
+        self.assertRegex(job, r"(?m)^          npx vitest run test/practice-ending-live\.test\.mjs$")
+        self.assertNotIn("continue-on-error", job)
 
     def test_the_reader_gets_theology_at_the_pinned_commit(self):
         job = self.jobs()["moments"]
-        self.assertIn("jq -r .rules measure/pins.json", job)
-        self.assertIn("references/theology.md", job)
-        self.assertIn("THEOLOGY_FILE:", job)
-        self.assertIn('REPLAY_MOMENTS: "1"', job)
-        self.assertIn("environment: measure", job)
+        self.assertIn('at="$(jq -r .rules measure/pins.json)"\n', job)
+        self.assertIn("faadiallop/foundations/$at/plugins/domain-principles/skills/domain-principles/references/theology.md", job)
+        self.assertIn("THEOLOGY_FILE: ${{ runner.temp }}/theology.md\n", job)
 
 
 class PracticeRoundsAtRelease(unittest.TestCase):
