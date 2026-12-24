@@ -21,15 +21,18 @@ permissions:
 
 jobs:
   phone:
-    name: ${{ matrix.phone }}
+    name: ${{ matrix.phone }} (${{ matrix.on }})
     strategy:
       fail-fast: false
       matrix:
-        phone: ${{ fromJSON((inputs.phones || 'android') == 'both' && '["android","iphone"]' || format('["{0}"]', inputs.phones || 'android')) }}
-    runs-on: ${{ matrix.phone == 'iphone' && 'macos-26' || 'ubuntu-24.04' }}
+        include:
+          - { phone: android, on: ubuntu-24.04 }
+          - { phone: iphone, on: macos-26 }
+          - { phone: iphone, on: macos-26-intel }
+    runs-on: ${{ matrix.on }}
     timeout-minutes: 25
     concurrency:
-      group: phone-${{ matrix.phone }}-${{ github.ref }}
+      group: phone-${{ matrix.on }}-${{ github.ref }}
       cancel-in-progress: true
     env:
       PHONE: ${{ matrix.phone }}
@@ -52,6 +55,6 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
         with:
-          name: phone-${{ matrix.phone }}
+          name: phone-${{ matrix.on }}
           path: phone-out/
           retention-days: 14

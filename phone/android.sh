@@ -41,4 +41,4 @@ adb shell svc power stayon true
 adb shell input keyevent 82
 adb shell pm grant com.android.chrome android.permission.RECORD_AUDIO
 adb shell dumpsys package com.android.chrome | grep -m1 versionName
-pactl list source-outputs | grep -q qemu || { echo "The phone did not open the microphone; see emulator.log"; exit 1; }
+pactl list source-outputs | grep qemu > /dev/null || { echo "The phone did not open the microphone; see emulator.log"; exit 1; }
