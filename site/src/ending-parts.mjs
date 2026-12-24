@@ -24,6 +24,7 @@ export const ANSWER_SLOT = "{{the answer to the member's claim}}";
 export const LINES_SLOT = "{{the conversation}}";
 /** The same for the member's quoted words, in the check that the answer is one to them (src/point-check.ts, fitRequest). */
 export const CLAIM_SLOT = "{{the member's words}}";
+export const ROW_SLOT = "{{the claim the answer was written for}}";
 
 /** What a stalled moment is, in the coach's own words (check_point's description, src/anthropic.ts) and given to the
  *  blind readers who pick theirs (rounds/stalled-readers.mjs; blueprint #511, C14). */
@@ -212,6 +213,10 @@ export function readFit(text) {
   const said = [...String(text ?? "").matchAll(/^[\s*_>\d.)"'\u201c\u2018-]*Replies[\s*_]*:[\s*_"'\u201c\u2018]*(yes|no)\b/gim)].at(-1);
   return said ? said[1].toLowerCase() === "yes" : null;
 }
+
+/** The claim the answer taken was written for, when it is a bank row's: what the member says in that row, less its marks.
+ *  "" for an answer of his own. */
+export const rowClaim = (state) => (state.claim && !state.claim.own ? string(state.claims.get(state.claim.row)).replace(/\*/g, "") : "");
 
 /** The lines that make his quoted words clear: the line of his that holds them, and the two before it. */
 export const leadUp = (lines, at) => (lines ?? []).slice(Math.max(0, at - 2), at + 1);

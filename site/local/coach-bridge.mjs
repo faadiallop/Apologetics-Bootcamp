@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { askClaudeCode, askFit, findAnswer } from "./point-check.mjs";
-import { ANSWER_REPLIES, CLAIM_REPLIES, END_REPLIES, backReply, endFrom, hintsIn, judgeAnswer, judgeClaim, judgeEnd, judgeFit, leadUp, newEnding, outcomeOf } from "../src/ending-parts.mjs";
+import { ANSWER_REPLIES, CLAIM_REPLIES, END_REPLIES, backReply, endFrom, hintsIn, judgeAnswer, judgeClaim, judgeEnd, judgeFit, leadUp, newEnding, outcomeOf, rowClaim } from "../src/ending-parts.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.COACH_BRIDGE_PORT || 8788);
@@ -241,7 +241,8 @@ createServer(async (req, res) => {
         let verdict = judgeClaim(found.state, args, found.lines);
         const claim = found.state.claim;
         if (verdict === "taken" && claim.answer && found.fit) {
-          const asked = await askFit(found.fit, claim.quote, claim.answer, leadUp(found.lines, claim.at), { ask: (b) => askClaudeCode(b, CLAUDE) });
+          const row = rowClaim(found.state);
+          const asked = await askFit(row ? found.fit.row : found.fit.own, claim.quote, claim.answer, leadUp(found.lines, claim.at), row, { ask: (b) => askClaudeCode(b, CLAUDE) });
           verdict = judgeFit(found.state, asked);
           trace(run, "fit", { claim: clip(claim.quote), said: asked.map((s) => (s === null ? "no answer" : s ? "yes" : "no")).join(" | ") });
         }

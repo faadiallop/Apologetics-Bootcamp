@@ -10,9 +10,9 @@ import { COACH_MODEL } from "./pricing";
 import type { Usage } from "./pricing";
 import type { ChatMessage } from "./round";
 import { toolMarkupFilter } from "./markup";
-import { ANSWER_SLOT, CLAIM_SLOT, LINES_SLOT, answerCheckRequest, conversationLines, fitRequest, traineeLines } from "./point-check";
+import { ANSWER_SLOT, LINES_SLOT, answerCheckRequest, conversationLines, fitRequests, traineeLines } from "./point-check";
 import type { AnswerCheck, FitCheck } from "./point-check";
-import { ANSWER_REPLIES, CLAIM_REPLIES, STALLED_MOMENT, END_REPLIES, backReply, endFrom, hintsIn, judgeAnswer, judgeClaim, judgeEnd, judgeFit, leadUp, newEnding, outcomeOf } from "./ending-parts.mjs";
+import { ANSWER_REPLIES, CLAIM_REPLIES, STALLED_MOMENT, END_REPLIES, backReply, endFrom, hintsIn, judgeAnswer, judgeClaim, judgeEnd, judgeFit, leadUp, newEnding, outcomeOf, rowClaim } from "./ending-parts.mjs";
 import type { Asked } from "./ending-parts.mjs";
 import { coachingToSay, heldWords, memberSays, secondTryOf, triedWords } from "./ending";
 import { memberName } from "./member-name";
@@ -316,7 +316,7 @@ export function makeBridgeModels(url: string, sessionId: string, groupId: string
         // The bridge judges the ending's parts and runs the check itself, within the run: this request, with the
         // answer and the conversation put in their places, the conversation's lines, and the bank's row numbers.
         check: mode === "practice" ? answerCheckRequest(ANSWER_SLOT, [LINES_SLOT]) : null,
-        fit: mode === "practice" ? fitRequest(CLAIM_SLOT, ANSWER_SLOT, [LINES_SLOT]) : null,
+        fit: mode === "practice" ? fitRequests() : null,
         checkLines: mode === "practice" ? checkLines : null,
         rows: practiceGroup(groupId, mode) ? bankClaims(groupId as GroupId) : [],
         own: practiceGroup(groupId, mode) ? ownMaterial(groupId as GroupId) : {},
@@ -457,7 +457,7 @@ export function coachWith(record: Record, tools: Set<string>, group: GroupId | u
             let verdict: ReturnType<typeof judgeClaim> | ReturnType<typeof judgeFit> = judgeClaim(ending, block.input as object, lines);
             // Whether his answer is one to the words he quoted is asked before he goes on, while his goodbye is said.
             if (verdict === "taken" && ending.claim && ending.claim.answer && fits)
-              verdict = judgeFit(ending, await fits(ending.claim.quote, ending.claim.answer, leadUp(lines, ending.claim.at)));
+              verdict = judgeFit(ending, await fits(ending.claim.quote, ending.claim.answer, leadUp(lines, ending.claim.at), rowClaim(ending)));
             // The check runs while the coach goes on to end_practice; the ending waits on what it finds.
             // What it found of a claim taken before this one is no word on this one.
             if (verdict === "taken") found = ending.claim && ending.claim.answer && !ending.claim.own && findAnswer ? findAnswer(ending.claim.answer, lines) : Promise.resolve([]);

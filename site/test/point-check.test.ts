@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type Anthropic from "@anthropic-ai/sdk";
 import { CHECKED, coachRequest, coachWith, makeBridgeModels } from "../src/anthropic";
 import type { CoachResponse } from "../src/anthropic";
-import { ANSWER_SLOT, CLAIM_SLOT, LINES_SLOT, POINT_CHECK_MODEL, answerCheckRequest, conversationLines, fitRequest, makeAnswerCheck, makeFitCheck } from "../src/point-check";
+import { ANSWER_SLOT, LINES_SLOT, POINT_CHECK_MODEL, answerCheckRequest, conversationLines, fitRequest, fitRequests, makeAnswerCheck, makeFitCheck } from "../src/point-check";
 import { bankRows, bankClaims } from "../src/practice";
 import { askFit, filled, findAnswer } from "../local/point-check.mjs";
 import { oneOf, said as words } from "./wordings";
@@ -310,7 +310,7 @@ describe("the site's answers to the ending's parts", () => {
 
 // Issue #522: whether the coach's answer is one to the words he quoted (src/ending-parts.mjs, judgeFit).
 describe("the fit check", () => {
-  const CLAIM = "It still does not change that he slept like any other man.", HOUR = "Ask why it names the Son above the angels.";
+  const CLAIM = "It still does not change that he slept like any other man.", HOUR = "Ask why it names the Son above the angels.", ROW = "Jesus didn't know the hour of the end.";
   const LINES = ["Trainee: What do they mean by Son of God?", `Member: ${CLAIM}`];
   const answersWith = (text: string, seen: { system: string; messages: { content: string }[] }[] = []) =>
     vi.stubGlobal("fetch", async (_url: string, init: { body: string }) => {
@@ -324,14 +324,23 @@ describe("the fit check", () => {
     expect(output_config).toEqual({ effort: "low" });
     for (const part of [LINES.join("\n"), `The member's words: ${CLAIM}`, `The coach's answer: ${HOUR}`, "Do not judge whether the answer is true or strong", "When you are unsure, count it as an answer to his words", '"Replies: yes" or "Replies: no"'])
       expect(content).toContain(part);
+    expect(content).not.toContain("written for this claim");
+  });
+
+  // Run 51502472445: asked only whether the answer took up his words, the check reasoned the fault of issue #522 into a link.
+  it("compares his words with the claim the answer was written for, when it is a bank row's", () => {
+    const { content } = fitRequest(CLAIM, HOUR, LINES, ROW).messages[0];
+    for (const part of [LINES.join("\n"), `The member's words: ${CLAIM}`, `The coach's answer: ${HOUR}`, `written for this claim of another member's: ${ROW}`, "Do the member's words make that same claim",
+      "though it is on the same subject or leads to the same conclusion", "do not look for a link between them", "When you are unsure, say yes", '"Replies: yes" or "Replies: no"']) expect(content).toContain(part);
+    expect(content).not.toContain("that isn't what I said");
   });
 
   it("is asked twice through the API, and each asking counts as what it cost", async () => {
     const seen: { messages: { content: string }[] }[] = [];
     let recorded = 0;
     answersWith("Replies: no", seen as never);
-    expect(await makeFitCheck("sk-ant-not-a-key", () => recorded++)!(CLAIM, HOUR, LINES)).toEqual([false, false]);
-    expect(seen.map((s) => s.messages)).toEqual([fitRequest(CLAIM, HOUR, LINES).messages, fitRequest(CLAIM, HOUR, LINES).messages]);
+    expect(await makeFitCheck("sk-ant-not-a-key", () => recorded++)!(CLAIM, HOUR, LINES, ROW)).toEqual([false, false]);
+    expect(seen.map((s) => s.messages)).toEqual([fitRequest(CLAIM, HOUR, LINES, ROW).messages, fitRequest(CLAIM, HOUR, LINES, ROW).messages]);
     expect(recorded).toBe(2);
     vi.unstubAllGlobals();
   });
@@ -340,10 +349,13 @@ describe("the fit check", () => {
 
   it("asks the same question through the bridge, and could not say when the call fails", async () => {
     const asked: unknown[] = [], told: string[] = [];
-    const request = fitRequest(CLAIM_SLOT, ANSWER_SLOT, [LINES_SLOT]);
-    expect(await askFit(request, CLAIM, HOUR, LINES, { key: "", ask: async (body) => (asked.push(body), "Replies: yes") })).toEqual([true, true]);
-    expect(asked).toEqual([fitRequest(CLAIM, HOUR, LINES), fitRequest(CLAIM, HOUR, LINES)]);
-    expect(await askFit(request, CLAIM, HOUR, LINES, { key: "", ask: async () => { throw new Error("signed out"); }, onError: (why) => told.push(why) })).toEqual([null, null]);
+    const { row, own } = fitRequests();
+    const ask = async (body: unknown) => (asked.push(body), "Replies: yes");
+    expect(await askFit(row, CLAIM, HOUR, LINES, ROW, { key: "", ask })).toEqual([true, true]);
+    expect(await askFit(own, CLAIM, HOUR, LINES, "", { key: "", ask })).toEqual([true, true]);
+    const [ofRow, ofOwn] = [fitRequest(CLAIM, HOUR, LINES, ROW), fitRequest(CLAIM, HOUR, LINES)];
+    expect(asked).toEqual([ofRow, ofRow, ofOwn, ofOwn]);
+    expect(await askFit(row, CLAIM, HOUR, LINES, ROW, { key: "", ask: async () => { throw new Error("signed out"); }, onError: (why) => told.push(why) })).toEqual([null, null]);
     expect(told).toEqual(["signed out", "signed out"]);
   });
 
@@ -368,7 +380,9 @@ describe("the fit check", () => {
     expect(twice.reply.text).not.toContain(TRY);
     expect(twice.reply.practiceEnd?.again).toBeUndefined();
     expect(twice.searched).toBe(0);
-    const [quote, answer, given] = asked[0] as [string, string, string[]];
+    const [quote, answer, given, row] = asked[0] as [string, string, string[], string];
+    // The claim is the bank row's, less its marks (src/ending-parts.mjs, rowClaim).
+    expect(row).toBe(new Map(bankClaims("islam")).get(check(PAUL).input.row as number)!.replace(/\*/g, ""));
     expect([quote.includes(PAUL), answer]).toEqual([true, ANSWER]);
     expect(given.at(-1)).toBe(lines.find((l) => l.startsWith("Member: ") && l.includes(PAUL)));
     const fits = await go([[check(PAUL)], [end()]], [true, true]);

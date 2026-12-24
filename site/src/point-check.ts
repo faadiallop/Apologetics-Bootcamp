@@ -1,10 +1,10 @@
 import Anthropic from "@anthropic-ai/sdk";
 import type { Usage } from "./pricing";
 import type { ChatMessage } from "./round";
-import { ANSWER_SLOT, CLAIM_SLOT, LINES_SLOT, readFit, readFound } from "./ending-parts.mjs";
+import { ANSWER_SLOT, CLAIM_SLOT, LINES_SLOT, ROW_SLOT, readFit, readFound } from "./ending-parts.mjs";
 import type { Asked, Fit } from "./ending-parts.mjs";
 
-export { ANSWER_SLOT, CLAIM_SLOT, LINES_SLOT };
+export { ANSWER_SLOT, CLAIM_SLOT, LINES_SLOT, ROW_SLOT };
 
 // Whether the trainee gave one answer, looked for by a small model at the end of a practice conversation (the owner,
 // Dec 22, 2026: "Build both"). The coach hands over a claim of the member's and the response bank's answer to it, and
@@ -68,10 +68,28 @@ export function answerCheckRequest(answer: string, lines: string[]) {
 const FIT_SYSTEM = "You read a few lines of a practice conversation and an answer a coach picked for the member's words in them, and say whether it is an answer to those words. Reply only as the question asks.";
 
 // Whether the answer the coach hands over is one to the claim he quoted (src/ending-parts.mjs, judgeFit). It asks only
-// that, never whether the answer is true or strong, which is the bank's and the owner's to say. An answer often brings
-// in a verse he never named, which is no fault; the fault is an answer to another claim than the one he made. A doubt
-// counts for the coach's choice, since a good answer lost is a worse ending than a loose one.
-export function fitRequest(claim: string, answer: string, lines: string[]) {
+// that, never whether the answer is true or strong, which is the bank's and the owner's to say. A doubt counts for the
+// coach's choice, since a good answer lost is a worse ending than a loose one.
+//
+// An answer from the bank was written for the claim its row's member makes (row), so there the two claims are compared.
+// Asked only whether the answer takes up his words, the model reasoned most strays into a link: on its first cases (run
+// 51502472445) it let 4 of 10 through, the fault of issue #522 among them, and turned away one good answer. An answer of
+// the coach's own has no row, so there it is asked of the answer; that run turned away none of the six such answers.
+export function fitRequest(claim: string, answer: string, lines: string[], row = "") {
+  const question = row
+    ? `The coach's answer comes from a list of answers, where it was written for this claim of another member's: ${row}\n\n` +
+      "Do the member's words make that same claim, so that the answer written for it answers him too? They do when the point is the same " +
+      "in other words, or a part of it, or the same point taken further. They do not when he makes a different point, though it is on the same subject or leads to the same " +
+      "conclusion: \"that shop is too dear\" and \"that shop is too far away\" both say not to go there, and an answer about the price " +
+      "is no answer about the distance. Judge the points as they are said, and do not look for a link between them. Do not judge whether the answer is true or strong. When you are unsure, say yes.\n\n" +
+      "Write one line that says the member's point, and one line that says the point of the claim the answer was written for."
+    : "Is the coach's answer an answer to the member's words? It is one when it takes up the claim or question in those words: it grants it, " +
+      "denies it, gives a reason or a verse against it, or asks him about it, even if only in part. It is not one when it " +
+      "answers a different claim, one he does not make in those words, so that he could fairly say, \"But that isn't what I said.\" " +
+      "Being about the same subject is not enough. Do not judge whether the answer is true or strong. When you are " +
+      "unsure, count it as an answer to his words.\n\n" +
+      "Write one line that says what the member claims or asks in those words, and one line that says what claim the coach's answer " +
+      "is given to.";
   return {
     model: POINT_CHECK_MODEL,
     max_tokens: 2048,
@@ -80,20 +98,19 @@ export function fitRequest(claim: string, answer: string, lines: string[]) {
     messages: [{
       role: "user" as const,
       content: `Where the member's words stand in the conversation:\n${lines.join("\n")}\n\nThe member's words: ${claim}\n\nThe coach's answer: ${answer}\n\n` +
-        "Is the coach's answer an answer to the member's words? It is one when it takes up the claim or question in those words: it grants it, " +
-        "denies it, gives a reason or a verse against it, or asks him about it, even if only in part. It is not one when it " +
-        "answers a different claim, one he does not make in those words, so that he could fairly say, \"But that isn't what I said.\" " +
-        "Being about the same subject is not enough. Do not judge whether the answer is true or strong. When you are " +
-        "unsure, count it as an answer to his words.\n\n" +
-        "Write one line that says what the member claims or asks in those words, and one line that says what claim the coach's answer " +
-        "is given to. Then write only \"Replies: yes\" or \"Replies: no\".",
+        question + " Then write only \"Replies: yes\" or \"Replies: no\".",
     }],
   };
 }
 
-/** Asks whether an answer is one to his quoted words, given the lines they stand in, twice at once: what each asking
+/** The two questions with their slots, as the site gives them to the local bridge: for an answer from a row, and for
+ *  one of the coach's own. */
+export const fitRequests = () => ({ row: fitRequest(CLAIM_SLOT, ANSWER_SLOT, [LINES_SLOT], ROW_SLOT), own: fitRequest(CLAIM_SLOT, ANSWER_SLOT, [LINES_SLOT]) });
+
+/** Asks whether an answer is one to his quoted words, given the lines they stand in and the claim its row was written for
+ *  ("" for one of the coach's own), twice at once: what each asking
  *  said, null when it could not say (judgeFit reads the two together). */
-export type FitCheck = (claim: string, answer: string, lines: string[]) => Promise<Fit>;
+export type FitCheck = (claim: string, answer: string, lines: string[], row: string) => Promise<Fit>;
 
 /** Looks for her lines that give an answer, in the conversation's lines, asked twice at once: for each asking, her
  *  lines as it copied them, [] when it found none, null when it could not say (outcomeOf reads the two together). */
@@ -145,7 +162,7 @@ export function makeFitCheck(
 ): FitCheck | undefined {
   if (!(apiKey ?? "").trim()) return undefined;
   const ask = twice(apiKey!, record, onError, readFit);
-  return (claim, answer, lines) => ask(fitRequest(claim, answer, lines));
+  return (claim, answer, lines, row) => ask(fitRequest(claim, answer, lines, row));
 }
 
 /** The same check asked through the local bridge (local/coach-bridge.mjs, POST /find), where the coach runs on Claude

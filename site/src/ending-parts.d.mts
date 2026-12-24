@@ -1,6 +1,7 @@
 export const ANSWER_SLOT: string;
 export const LINES_SLOT: string;
 export const CLAIM_SLOT: string;
+export const ROW_SLOT: string;
 export const TURNS_AFTER: number;
 export function words(text: string | null | undefined): string[];
 export type Place = { at: number; quote: string };
@@ -20,6 +21,7 @@ export function outcomeOf(asked: Asked | undefined, turnsAfter?: number): Outcom
 /** What each of the fit check's two askings said: that the answer is one to his words, that it is not, or neither. */
 export type Fit = (boolean | null)[];
 export function readFit(text: string | null | undefined): boolean | null;
+export function rowClaim(state: EndingState): string;
 export function leadUp(lines: string[] | null | undefined, at: number): string[];
 export function judgeFit(state: EndingState, asked: Fit | null | undefined): "taken" | "another claim's";
 export const STALLED_MOMENT: string;
