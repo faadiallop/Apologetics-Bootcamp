@@ -14,8 +14,9 @@ type Ears = { onSpeechEnd(sound: Float32Array): void };
 let pages: OpenedPage[] = [];
 afterEach(async () => { for (const p of pages.splice(0)) await p.close(); });
 
-/** A practice conversation in the new voice, with a stand-in that notes who says each sentence. */
-async function practice(turns: (string | Response)[]) {
+/** A practice conversation, or with `training` a training session, in the new voice, with a stand-in that notes who
+ *  says each sentence. `stored` is what the browser holds from before. */
+async function practice(turns: (string | Response)[], { training = false, stored = {} as Record<string, string> } = {}) {
   const made: { text: string; voice: string }[] = [];
   const answers = [...turns];
   const program = { PhononTTS: { load: async () => ({
@@ -32,6 +33,7 @@ async function practice(turns: (string | Response)[]) {
       if (r.path.startsWith("https://huggingface.co/")) return new Response("voice bytes");
       if (r.path === "/api/cards") return json({ groups: {} });
       if (r.path === "/api/status") return json({ allowance: true, sittings_left: { today: 2, month: 30 }, sittings_a_day: 2 });
+      if (r.path.startsWith("/api/session")) return json({ group: "islam" });
       if (r.path === "/api/listen") return json({ text: "Why is that?", complete: true });
       if (r.path === "/api/turn") {
         const next = answers.shift() ?? "More.";
@@ -40,8 +42,8 @@ async function practice(turns: (string | Response)[]) {
       return json({});
     },
     {
-      hash: "#home",
-      stored: { "invite-code": "invited", ...ON_DEVICE },
+      hash: training ? "#path/islam" : "#home",
+      stored: { "invite-code": "invited", "home-side": "train", ...ON_DEVICE, ...stored },
       prepare: (window) => {
         const w = window as unknown as Record<string, any>;
         Object.defineProperty(window.navigator, "gpu", { value: { requestAdapter: async () => ({}) }, configurable: true });
@@ -65,13 +67,26 @@ async function practice(turns: (string | Response)[]) {
   );
   pages.push(page);
   const wait = async () => { await new Promise((r) => setTimeout(r, 200)); await page.settle(); };
-  const b = page.document.createElement("button");
-  b.id = "try-practice";
-  Object.assign(b.dataset, { act: "practice", group: "islam", topic: "any" });
-  page.document.body.appendChild(b);
-  page.click("#try-practice");
-  await wait();
+  /** His tap on Start or Continue. */
+  const start = async () => { page.click('[data-act="start"]'); await wait(); };
+  if (training) await start();
+  else {
+    const b = page.document.createElement("button");
+    b.id = "try-practice";
+    Object.assign(b.dataset, { act: "practice", group: "islam", topic: "any" });
+    page.document.body.appendChild(b);
+    page.click("#try-practice");
+    await wait();
+  }
   return {
+    start,
+    end: async () => { page.click("#end"); await wait(); },
+    /** What a page loaded afresh would find in the browser. */
+    stored: () => {
+      const s = page.window.localStorage;
+      return Object.fromEntries(Array.from({ length: s.length }, (_, i) => [s.key(i)!, s.getItem(s.key(i)!)!]));
+    },
+    resumed: () => page.requests.some((r) => r.path === "/api/turn" && (r.body as { resume?: boolean }).resume === true),
     /** The trainee says something, and the next reply is heard. */
     answer: async () => { ears!.onSpeechEnd(new Float32Array(16000)); await wait(); },
     voiceOf: (sentence: string) => made.filter((m) => m.text === sentence).map((m) => m.voice),
@@ -153,5 +168,37 @@ describe("C28: the setup's first word for a man or a woman, from where its scene
     expect(t.voiceOf("Who told you that?")).toEqual([WOMAN]);
     await t.answer();
     expect(t.voiceOf("Good morning.")).toEqual([MAN]);
+  });
+});
+
+describe("C28: a conversation picked up keeps the member's voice until the next setup", () => {
+  const woman = "You're at a bus stop, and a woman waits there. Here's Amina.";
+  const AGAIN = "Who told you that?";
+  const more = `<member>${AGAIN}</member>`;
+  const ways = [
+    ["sent whole", (reply: string): string | Response => reply],
+    ["streamed", (reply: string): string | Response => streamed([reply])],
+  ] as const;
+
+  it.each(ways)("by Continue after End, the setup %s", async (_, send) => {
+    const t = await practice([send(withLine(woman)), more], { training: true });
+    await t.end();
+    await t.start();
+    expect(t.resumed()).toBe(true);
+    expect(t.voiceOf(AGAIN)).toEqual([WOMAN]);
+  });
+
+  it.each(ways)("on a page loaded afresh, the setup %s", async (_, send) => {
+    const first = await practice([send(withLine(woman))], { training: true });
+    const t = await practice([more], { training: true, stored: first.stored() });
+    expect(t.resumed()).toBe(true);
+    expect(t.voiceOf(AGAIN)).toEqual([WOMAN]);
+  });
+
+  it("until the next setup, which is kept in its place", async () => {
+    const first = await practice([withLine(woman)], { training: true });
+    const second = await practice([withLine("Next round. You're at a stall, and a man waits there. Here's Yusuf.")], { training: true, stored: first.stored() });
+    const t = await practice([more], { training: true, stored: second.stored() });
+    expect(t.voiceOf(AGAIN)).toEqual([MAN]);
   });
 });

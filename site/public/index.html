@@ -1218,7 +1218,10 @@ function speaker() {
       // His voice is known before his first word is queued, and holds until the next setup names a member.
       if (!m[1]) {
         const found = setupOf(setup);
-        if (found.name) live.woman = found.woman;
+        if (found.name) {
+          live.woman = found.woman;
+          if (!live.practice && keptSessions()[live.group]) keepSession(live.group, keptSessions()[live.group].id);
+        }
         setup = "";
       }
       member = !m[1];
@@ -3015,7 +3018,8 @@ function holdSession(id, mine) {
   session = id;
   if (live.practice) store.setItem(PRACTICE_SESSION, id); else keepSession(group, id);
 }
-function keepSession(g, id) { store.setItem(SESSIONS, JSON.stringify({ ...keptSessions(), [g]: { id, at: Date.now() } })); }
+// With the session goes the voice its member has, so that one picked up is still heard in it.
+function keepSession(g, id) { store.setItem(SESSIONS, JSON.stringify({ ...keptSessions(), [g]: { id, at: Date.now(), woman: live.woman } })); }
 function dropSession(g) { const all = keptSessions(); delete all[g]; store.setItem(SESSIONS, JSON.stringify(all)); }
 function keptSession(g) { const s = keptSessions()[g]; return s && s.id && Date.now() - s.at < keepDays() * 86_400_000 ? s : null; }
 async function currentSession(id) {
@@ -3126,6 +3130,7 @@ async function begin(g, opts = {}) {
   if (kept && !id) dropSession(g);
   if (mine !== trainingId) return;
   session = id;
+  live.woman = Boolean(id && kept.woman);
   if (id) converse(null, mine, opts.again ? "again" : "resume", true);
   else converse(`I want to train to talk with ${MEMBERS_OF[g]}. I'm training by voice.`, mine, null, true);
 }
