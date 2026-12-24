@@ -181,6 +181,19 @@ describe("his answer to her last words", () => {
     expect(notHisToSay("Yes, I'll read Isaiah again.", "Doron", BAD_GOODBYES[2].scene)).toBeNull();
   });
 
+  // Issue #522, replay run 51487970391: Kyle's and Karim's answers were lost, each scene holding the very words of the talk.
+  const KYLE = "You're sitting on a bench outside a coffee shop, and a man in a church-issued winter coat, just home from his mission, has stopped to talk about faith. Here's Kyle.";
+  const KYLE_LINES = ["Member: God had to restore the true church.", "Trainee: Paul says God gets glory in the church throughout all generations, so how does that fit with a church that was gone?"];
+  it("takes a word the talk has used as the talk's, though the scene holds it, and still finds one only the scene holds", () => {
+    const reply = "I'd say God was glorified through the faithful, though the church itself was gone.";
+    expect(notHisToSay(reply, "Kyle", KYLE)).toBe("scene");
+    expect(notHisToSay(reply, "Kyle", KYLE, KYLE_LINES)).toBeNull();
+    expect(notHisToSay("I'll think about the church on this bench.", "Kyle", KYLE, KYLE_LINES)).toBe("scene");
+    const state = newEnding("Kyle", KYLE);
+    expect(judgeAnswer(state, { reply }, KYLE_LINES)).toBe("taken");
+    expect(state.answer).toEqual({ reply });
+  });
+
   it("takes an answer that is only his answer, at once, and an empty one after one go back", () => {
     const state = checked("Doron");
     expect(judgeAnswer(state, { reply: "Yes, I'll read Isaiah fifty-three again before we talk next." }, SHE_ASKED)).toBe("taken");
