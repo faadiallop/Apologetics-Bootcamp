@@ -167,7 +167,7 @@ const open = async (sent) => {
   await page.evaluate(async () => {
     const cache = await caches.open(VOICE_CACHE);
     for (const url of VOICE_FILES) await cache.put(url, new Response("voice bytes"));
-    for (const [key, value] of [["voice-trial", "1"], ["voice-kept", VOICE_VERSION], ["voice-tried", VOICE_VERSION]]) localStorage.setItem(key, value);
+    for (const [key, value] of [["voice-kept", VOICE_VERSION], ["voice-tried", VOICE_VERSION]]) localStorage.setItem(key, value);
   });
   await page.reload();
   await page.waitForFunction(() => !document.getElementById("voice-foot").hidden);

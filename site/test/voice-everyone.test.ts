@@ -1,12 +1,12 @@
 import { readFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
-import { Window } from "happy-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import worker from "../src/index";
 import type { Env } from "../src/index";
 import { json, openPage, type OpenedPage } from "./page-harness";
 
-// Blueprint #537, T4: every trainee is offered the new voice, when the owner says so.
+// Every trainee is offered the new voice, whatever voice his browser has of its own (the owner, Dec 24, 2026: "We want
+// all users to able to to use these voices and use the browser voice as a fall back").
 
 const OWNER = "o".repeat(40);
 let env: Env;
@@ -26,10 +26,9 @@ beforeEach(() => {
   } as unknown as Env;
 });
 
-let pages: OpenedPage[] = [], windows: Window[] = [];
+let pages: OpenedPage[] = [];
 afterEach(async () => {
   for (const p of pages.splice(0)) await p.close();
-  for (const w of windows.splice(0)) await w.happyDOM.close();
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
 });
@@ -45,61 +44,19 @@ const call = (path: string, body?: unknown, token = OWNER) =>
     { waitUntil() {}, passThroughOnException() {} } as unknown as ExecutionContext,
   );
 const invited = async () => ((await (await call("/api/admin/users", { name: "Sam" })).json()) as { code: string }).code;
-const offered = async (token: string) => ((await (await call("/api/status", undefined, token)).json()) as { new_voices: boolean }).new_voices;
-const settle = async () => { for (let i = 0; i < 40; i++) await new Promise((r) => setTimeout(r, 0)); };
-
-// The owner's page, signed in, talking to the site itself.
-async function ownersPage() {
-  const window = new Window({ url: "https://bootcamp.test/admin", settings: { enableJavaScriptEvaluation: true, suppressInsecureJavaScriptEnvironmentWarning: true, disableJavaScriptFileLoading: true, handleDisabledFileLoadingAsSuccess: true } });
-  windows.push(window);
-  window.sessionStorage.setItem("owner-token", OWNER);
-  (window as unknown as Record<string, unknown>).fetch = async (path: string, init: { body?: string; headers: Record<string, string> }) =>
-    call(path, init.body && JSON.parse(init.body), init.headers.authorization!.slice("Bearer ".length));
-  window.document.write(readFileSync("public/admin.html", "utf8"));
-  await settle();
-  const line = () => (window.document.getElementById("voices")?.textContent ?? "").replace(/\s+/g, " ").trim();
-  const press = async () => { (window.document.querySelector("#voices button") as unknown as { click(): void }).click(); await settle(); };
-  return { line, press };
-}
-
-describe("C26: the owner's button", () => {
-  it("starts at the trial link, offers the voices to everyone and takes them back", async () => {
-    const code = await invited();
-    const owner = await ownersPage();
-    expect(owner.line()).toBe("The new voices: offered only through the trial link Offer them to everyone");
-    expect(await offered(code)).toBe(false);
-    await owner.press();
-    expect(owner.line()).toBe("The new voices: offered to everyone Take them back");
-    expect(await offered(code)).toBe(true);
-    expect((await ownersPage()).line()).toBe(owner.line());
-    await owner.press();
-    expect(owner.line()).toBe("The new voices: offered only through the trial link Offer them to everyone");
-    expect(await offered(code)).toBe(false);
-  });
-
-  it("can be changed by the owner alone", async () => {
-    const code = await invited();
-    for (const token of [code, "nobody"]) {
-      const res = await call("/api/admin/new-voices", { offered: true }, token);
-      expect([401, 403]).toContain(res.status);
-    }
-    expect(await offered(code)).toBe(false);
-  });
-});
-
 const OFFER = "Hear the coach and the members in more human voices. It's a 67 MB download.";
 const VERSION = "0.10.1/92741c5";
 const DOWNLOADED = { "voice-kept": VERSION, "voice-tried": VERSION };
 
-// A trainee's page, opened in a browser that keeps `stored`, on a site that does or doesn't offer the voices.
-async function traineesPage(newVoices: boolean, stored: Record<string, string> = {}, voice = "Microsoft David", fails = false, gone?: { after: number }, wontStart = false, device: { iphone?: boolean; noAdapter?: boolean } = {}) {
+// A trainee's page, opened in a browser that keeps `stored`.
+async function traineesPage(stored: Record<string, string> = {}, voice = "Microsoft David", fails = false, gone?: { after: number }, wontStart = false, device: { iphone?: boolean; noAdapter?: boolean } = {}) {
   const heard = { loads: 0, made: [] as string[], browser: [] as string[], turns: [] as Record<string, unknown>[], speak: () => {} };
   const page = await openPage(
     (r) => {
       if (r.path.startsWith("https://huggingface.co/")) return new Response("voice bytes");
       if (r.path === "/api/listen") return json({ text: "Go on.", complete: true });
       if (r.path === "/api/cards") return json({ groups: {} });
-      if (r.path === "/api/status") return json({ name: "Sam", allowance: true, new_voices: newVoices });
+      if (r.path === "/api/status") return json({ name: "Sam", allowance: true });
       if (r.path === "/api/turn") heard.turns.push(r.body as Record<string, unknown>);
       if (r.path === "/api/turn") return json({ session_id: "s1", reply: "Welcome to training." });
       return json({});
@@ -156,42 +113,24 @@ async function traineesPage(newVoices: boolean, stored: Record<string, string> =
   return { page, heard, wait, text, stored: stored_, words: () => heard.browser.filter((t) => t.trim()), start: async () => { page.click('[data-act="start"]'); await wait(); } };
 }
 
-describe("C26: a trainee's page follows the next time it opens", () => {
-  it("offers the voice to a browser that never opened the trial link, once it is offered to everyone", async () => {
-    const t = await traineesPage(true);
-    expect(t.text("voice-home")).toContain(OFFER);
-  });
+describe("every trainee is offered the new voice", () => {
+  for (const voice of ["Microsoft David", "Microsoft Ava Online (Natural)", "Zoe (Premium)"]) {
+    it(`offers it to a browser whose own voice is ${voice}, and speaks in it once it is downloaded`, async () => {
+      const t = await traineesPage({}, voice);
+      expect(t.text("voice-home")).toContain(OFFER);
+      const later = await traineesPage(DOWNLOADED, voice);
+      expect(later.heard.loads).toBe(1);
+      await later.start();
+      expect(later.heard.made).toEqual(["Welcome to training."]);
+      expect(later.words()).toEqual([]);
+    });
+  }
 
-  it("speaks in the new voice once downloaded, and in the browser's own once they are taken back", async () => {
-    const first = await traineesPage(true, DOWNLOADED);
-    await first.start();
-    expect(first.heard.made).toEqual(["Welcome to training."]);
-
-    const later = await traineesPage(false, first.stored());
-    for (const id of ["voice-welcome", "voice-home", "voice-foot"]) expect(later.text(id)).toBe("");
-    await later.start();
-    expect(later.heard.made).toEqual([]);
-    expect(later.words()).toEqual(["Welcome to training."]);
-
-    const after = await traineesPage(false, later.stored());
-    expect(after.heard.loads).toBe(0);
-  });
-
-  it("loads the voice again at the opening where they are offered again", async () => {
-    const t = await traineesPage(true, DOWNLOADED);
-    expect(t.heard.loads).toBe(1);
-  });
-
-  it("takes the offer off a browser that had not downloaded them", async () => {
-    const first = await traineesPage(true);
-    const later = await traineesPage(false, first.stored());
-    expect(later.text("voice-home")).toBe("");
-  });
-
-  it("keeps the new voice in a browser that opened the trial link", async () => {
-    const t = await traineesPage(false, { ...DOWNLOADED, "voice-trial": "1" });
+  it("speaks in the browser's own voice until it is downloaded", async () => {
+    const t = await traineesPage({}, "Microsoft Ava Online (Natural)");
     await t.start();
-    expect(t.heard.made).toEqual(["Welcome to training."]);
+    expect(t.heard.made).toEqual([]);
+    expect(t.words()).toEqual(["Welcome to training."]);
   });
 });
 
@@ -232,13 +171,12 @@ async function secondTurn(t: Awaited<ReturnType<typeof traineesPage>>) {
 
 describe("C27: each turn's log line says which voice spoke the reply before it", () => {
   const cases: [string, Parameters<typeof traineesPage>, string, string | undefined][] = [
-    ["the new one", [false, { ...DOWNLOADED, "voice-trial": "1" }], "new", undefined],
-    ["the browser's, where it was not offered", [false, {}], "browser", "not offered"],
-    ["the browser's, where its own voice is natural", [true, {}, "Microsoft Ava Online (Natural)"], "browser", "not offered"],
-    ["the browser's, where it is not downloaded", [true, {}], "browser", "not downloaded"],
-    ["the browser's, where the device can't run it", [true, { "voice-cannot": VERSION }], "browser", "can't run"],
-    ["the browser's, where the browser has WebGPU but no graphics adapter", [true, {}, "Microsoft David", false, undefined, false, { noAdapter: true }], "browser", "can't run"],
-    ["the browser's, where the page died with it", [true, { ...DOWNLOADED, "voice-died": VERSION }], "browser", "failed"],
+    ["the new one", [DOWNLOADED], "new", undefined],
+    ["the browser's, where its own voice is natural and the new one is not downloaded", [{}, "Microsoft Ava Online (Natural)"], "browser", "not downloaded"],
+    ["the browser's, where it is not downloaded", [{}], "browser", "not downloaded"],
+    ["the browser's, where the device can't run it", [{ "voice-cannot": VERSION }], "browser", "can't run"],
+    ["the browser's, where the browser has WebGPU but no graphics adapter", [{}, "Microsoft David", false, undefined, false, { noAdapter: true }], "browser", "can't run"],
+    ["the browser's, where the page died with it", [{ ...DOWNLOADED, "voice-died": VERSION }], "browser", "failed"],
   ];
   for (const [name, args, voice, why] of cases) {
     it(`says ${name}`, async () => {
@@ -249,13 +187,13 @@ describe("C27: each turn's log line says which voice spoke the reply before it",
   }
 
   it("says the new voice failed, where the browser's took over", async () => {
-    const t = await traineesPage(false, { ...DOWNLOADED, "voice-trial": "1" }, "Microsoft David", true);
+    const t = await traineesPage(DOWNLOADED, "Microsoft David", true);
     const line = await logged(await secondTurn(t));
     expect([line.previous_voice, line.previous_voice_why]).toEqual(["browser", "failed"]);
   });
 
   it("says the new voice failed, where the silent try threw on this page", async () => {
-    const t = await traineesPage(false, { "voice-kept": VERSION, "voice-trial": "1" }, "Microsoft David", false, undefined, true);
+    const t = await traineesPage({ "voice-kept": VERSION }, "Microsoft David", false, undefined, true);
     const line = await logged(await secondTurn(t));
     expect([line.previous_voice, line.previous_voice_why]).toEqual(["browser", "failed"]);
   });
@@ -272,7 +210,7 @@ describe("C27: each turn's log line says which voice spoke the reply before it",
   const endSitting = async (t: Awaited<ReturnType<typeof traineesPage>>) => { t.page.click("#end"); await t.wait(); };
 
   it("says an iPhone page that only needs loading afresh has not downloaded it, not that the device can't run it", async () => {
-    const t = await traineesPage(true, {}, "Microsoft David", false, undefined, false, { iphone: true });
+    const t = await traineesPage({}, "Microsoft David", false, undefined, false, { iphone: true });
     await t.start();
     await endSitting(t);
     t.page.window.location.hash = "#home";
@@ -286,7 +224,7 @@ describe("C27: each turn's log line says which voice spoke the reply before it",
   });
 
   it("says the new voice failed in an iPhone's next sitting, where it failed on that page", async () => {
-    const t = await traineesPage(false, { ...DOWNLOADED, "voice-trial": "1" }, "Microsoft David", true, undefined, false, { iphone: true });
+    const t = await traineesPage(DOWNLOADED, "Microsoft David", true, undefined, false, { iphone: true });
     await t.start();
     // He taps Again, and hears him in the browser's voice.
     t.page.click("#centre");
@@ -299,7 +237,7 @@ describe("C27: each turn's log line says which voice spoke the reply before it",
   });
 
   it("says the new voice failed in an iPhone's next sitting, where it would not load on that page (C27)", async () => {
-    const t = await traineesPage(false, { ...DOWNLOADED, "voice-trial": "1" }, "Microsoft David", false, undefined, true, { iphone: true });
+    const t = await traineesPage(DOWNLOADED, "Microsoft David", false, undefined, true, { iphone: true });
     await t.start();
     // He taps Again, and hears him in the browser's voice.
     t.page.click("#centre");
@@ -312,7 +250,7 @@ describe("C27: each turn's log line says which voice spoke the reply before it",
   });
 
   it("says nothing of a voice on a sitting's first turn, which has no reply before it", async () => {
-    const t = await traineesPage(false);
+    const t = await traineesPage();
     await t.start();
     const line = await logged(t.heard.turns[0]!);
     expect(line).not.toHaveProperty("previous_voice");
@@ -332,11 +270,10 @@ describe("C27: each turn's log line says which voice spoke the reply before it",
 });
 
 describe("C2 and C27: a file of the voice that has gone missing", () => {
-  const trial = { ...DOWNLOADED, "voice-trial": "1" };
   const cases: [string, number][] = [["found as the page opens", 0], ["found once a sitting has begun", 300]];
   for (const [name, after] of cases) {
     it(`brings the offer back, ${name}, saying nothing of a device that can't run it, and logs it as not downloaded`, async () => {
-      const t = await traineesPage(false, trial, "Microsoft David", false, { after });
+      const t = await traineesPage(DOWNLOADED, "Microsoft David", false, { after });
       const announced: string[] = [];
       const status = t.page.document.getElementById("announce")!;
       const listen = setInterval(() => announced.push(status.textContent ?? ""), 10);

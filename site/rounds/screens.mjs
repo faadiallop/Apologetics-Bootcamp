@@ -49,6 +49,8 @@ const fake = (signedIn) => `(() => {
   ${signedIn ? 'localStorage.setItem("invite-code", "code");' : ""}
   localStorage.setItem("home-side", "train");
   window.__spoken = [];
+  // The browser can run the new voice, as most can, so home carries its offer.
+  Object.defineProperty(navigator, "gpu", { configurable: true, value: { requestAdapter: async () => ({}) } });
   if (!window.SpeechSynthesisUtterance) window.SpeechSynthesisUtterance = class { constructor(t) { this.text = t; } };
   let live = null;
   Object.defineProperty(window, "speechSynthesis", { configurable: true, value: {
@@ -113,7 +115,9 @@ for (const [name, width, height] of [["a phone", 390, 780], ["a short phone", 39
   const jw = await text(page, '#groups [data-group="jehovahs-witnesses"]');
   const islam = await text(page, '#groups [data-group="islam"]');
   const way = await text(page, "#bottom");
+  const offer = await text(page, "#voice-home"), across = await page.evaluate(() => document.documentElement.scrollWidth);
   await shot(page, `home-${width}x${height}`);
+  check(/more human voices/.test(offer) && /Download$/.test(offer) && across <= width, `On ${name}, home offers the new voices, and nothing runs off the side`, { offer, across });
   // From 1024 pixels (ticket #350): each training row shows its stage line with its stage bar, and the pane beside
   // the list shows the next session and Continue training.
   const desk = width >= 1024;
@@ -536,7 +540,6 @@ const hub = `(() => {
       if (!left) c.close();
     } }));
   };
-  Object.defineProperty(navigator, "gpu", { configurable: true, value: { requestAdapter: async () => ({}) } });
   const said = (window.__said = []);
   addEventListener("DOMContentLoaded", () => {
     const at = document.getElementById("announce");
@@ -556,7 +559,7 @@ for (const [name, side, box] of [["home", "train", "#voice-home"], ["the welcome
   await page.route(/cdn\.jsdelivr\.net|fonts\.(googleapis|gstatic)\.com/, (route) => route.fulfill({ contentType: "text/css", body: "" }));
   await page.route("**/api/**", (route) => route.fulfill(json(200, new URL(route.request().url()).pathname === "/api/cards" ? cardsOf() : STATUS)));
   await page.route("**/voice/*/index.js", (route) => route.fulfill({ contentType: "text/javascript", body: STAND_IN }));
-  await page.goto(BASE + "?voice=new");
+  await page.goto(BASE);
   const line = () => text(page, box);
   const until = (re) => page.waitForFunction(([sel, source]) => new RegExp(source).test(document.querySelector(sel).textContent), [box, re.source], { timeout: 5000 }).catch(() => {});
   const stored = () => page.evaluate(async () => ((await caches.has("phonon-tts-v1")) ? (await (await caches.open("phonon-tts-v1")).keys()).length : 0));
