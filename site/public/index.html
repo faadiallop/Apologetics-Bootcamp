@@ -810,6 +810,8 @@ async function voicesListed() {
     speechSynthesis.addEventListener?.("voiceschanged", come);
   });
 }
+// A browser may have WebGPU and still give no graphics adapter.
+let noAdapter = false;
 async function hasWebGpu() {
   try { return Boolean(await navigator.gpu?.requestAdapter()); } catch { return false; }
 }
@@ -927,18 +929,22 @@ const takeVoice = () => { const v = lastVoice; lastVoice = null; return v; };
 function whyBrowser() {
   if (!voiceAllowed() || (!trialOpened() && !store.getItem("voice-kept") && hasNaturalVoice())) return "not offered";
   if (voiceDied() || tryThrew) return "failed";
-  if (voiceFailed || voicePhase === "cannot" || store.getItem("voice-cannot") === VOICE_VERSION || !window.AudioContext || !navigator.gpu) return "can't run";
-  // On the device and still not spoken in: an iPhone page that has spoken in the browser's voice.
-  return voiceOnDevice() ? "can't run" : "not downloaded";
+  if (voiceFailed || voicePhase === "cannot" || store.getItem("voice-cannot") === VOICE_VERSION || !window.AudioContext || !navigator.gpu || noAdapter) return "can't run";
+  // On the device and still not spoken in, as on an iPhone page that only needs loading afresh: none of the four
+  // reasons says that, so it is logged by the nearest, unless the voice failed on this page.
+  return voiceOnDevice() && voiceBroke ? "failed" : "not downloaded";
 }
 const heardInBrowser = () => { lastVoice = { voice: "browser", voice_why: sitting === "browser" && sittingWhy ? sittingWhy : whyBrowser() }; };
 // On an iPhone the browser's voice needs a tap to start. So when the new voice fails there, the reply waits:
 // `voiceStalled` says it over in the browser's voice, and is called inside the tap.
 let mustTap = false, voiceStalled = null;
+// Whether the new voice has failed a sitting on this page.
+let voiceBroke = false;
 function sittingFailed(error) {
   if (sitting === "browser") return;
   sitting = "browser";
   sittingWhy = error === GONE ? "not downloaded" : "failed";
+  voiceBroke ||= error !== GONE;
   mustTap = onApple();
   reloadVoice = true;
   dropVoice();
@@ -997,6 +1003,7 @@ async function decideVoice() {
   if (!trialOpened() && !store.getItem("voice-kept") && !offeredToAll) return;
   await voicesListed();
   const gpu = await hasWebGpu();
+  noAdapter = !gpu;
   if (store.getItem("voice-cannot") === VOICE_VERSION) return showVoice("cannot");
   if (!gpu) return showVoice(trialOpened() || store.getItem("voice-kept") ? "cannot" : "");
   if (store.getItem("voice-kept") === VOICE_VERSION && (await allStored())) {
