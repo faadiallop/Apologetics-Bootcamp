@@ -54,6 +54,7 @@ const STAND_IN = `export class PhononTTS {
       async *stream(text, { voice, signal } = {}) {
         const made = { text, voice, began: performance.now(), done: null };
         const n = window.__made.push(made);
+        if (n === window.__fail) throw new Error("the voice failed");
         const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
         await sleep(window.__hold || 0);
         for (let left = Math.max(1, Math.round((window.__seconds || 0.16) / 0.08)), next = 1; left > 0; next = Math.min(8, next * 2)) {
@@ -345,6 +346,19 @@ for (const tap of taps) {
   }), at);
   report(got.before >= 1 && got.stillSounding === 0 && got.scheduledAfter === 0 && got.spokenAfter === 0,
     `C16: ${tap.name} silences the new voice at the tap`, got);
+  await page.close();
+}
+
+// A voice that fails as it speaks leaves the rest of the reply to the device's own voice.
+{
+  const page = await open();
+  const got = await page.evaluate(async () => {
+    window.__fail = 2;
+    await hear(window.__reply([[0, { say: "One is here. Two is here. Three is here. " }], [100, { end: { status: 200 } }]]));
+    return { made: window.__spoken.map((s) => s.text), browser: window.__browser, home: document.getElementById("voice-home").textContent };
+  });
+  report(same(got.made, ["One is here."]) && same(got.browser, ["Two is here.", "Three is here."]) && /can't run here/.test(got.home),
+    "C12: a voice that fails mid-reply leaves the rest to the device's own, and home says so", got);
   await page.close();
 }
 
