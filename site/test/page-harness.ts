@@ -25,7 +25,7 @@ export const held = () => {
   return { response, answer };
 };
 
-export async function openPage(site: Site, opts: { hash?: string; stored?: Record<string, string>; width?: number } = {}): Promise<OpenedPage> {
+export async function openPage(site: Site, opts: { hash?: string; stored?: Record<string, string>; width?: number; prepare?: (window: Window) => void } = {}): Promise<OpenedPage> {
   const window = new Window({
     url: "https://bootcamp.test/" + (opts.hash ?? ""),
     width: opts.width ?? 390,
@@ -58,6 +58,7 @@ export async function openPage(site: Site, opts: { hash?: string; stored?: Recor
   page.requestAnimationFrame = () => 0;
   Object.defineProperty(window.navigator, "mediaDevices", { value: { getUserMedia: async () => { throw new Error("no microphone"); } } });
 
+  opts.prepare?.(window);
   window.document.write(html);
   const opened: OpenedPage = {
     window,
@@ -72,7 +73,8 @@ export async function openPage(site: Site, opts: { hash?: string; stored?: Recor
     async settle() {
       for (let i = 0; i < 20; i++) await new Promise((r) => setTimeout(r, 0));
     },
-    close: () => window.happyDOM.close(),
+    // A turn still being sent is let finish first: the page would otherwise go on in a closed window.
+    close: async () => { await opened.settle(); await window.happyDOM.close(); },
   };
   await opened.settle();
   return opened;
