@@ -79,6 +79,9 @@ describe("C18: an answer of the coach's own names what it rests on", () => {
     const good = { tool: "check_point", input: own(["John 1:14"]) };
     const spoken = await ending([[[good], [end]]], history, "none", "islam");
     expect(spoken.replies[0][1]).toBe(CHECKED.taken);
+    // An answer of his own has no row, so the bridge asks the question that goes by the answer.
+    expect(spoken.fits).toHaveLength(2);
+    expect(spoken.fits[0]).toContain("Is the coach's answer an answer to the member's words?");
     expect(spoken.reply.text).toContain("human body");
     expect(spoken.reply.text).toContain("John 1:14");
     expect(spoken.reply.text).toContain("The Word became flesh");

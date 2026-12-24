@@ -1,6 +1,6 @@
 {
- "about": "The fit check's cases (src/point-check.ts, fitRequest): words of the member's, the line they stand in with the two before it, an answer a coach picked for them, the group and the bank row it is from (0 for an answer of the coach's own), and whether that answer is one to those words. In set 1 the answers that are come from the endings of the paid runs of Dec 24, 2026 where the reading of them found no fault, but for the one marked; the answers that are not are the one that run got wrong and nine drawn from other rows of the same group's bank. Set 2 was written after set 1's first run, before the question that compares the claims was asked of anything: words from the kept talks, each with a row that makes that claim or with one that makes another.",
- "pass": "Set before set 1's first run: no answer to his words is turned away (both askings saying no), the fault of run 51494955854 is, and at most two of the other nine are let through. Set 2, before its first run: none turned away, and at most two let through.",
+ "about": "The fit check's cases (src/point-check.ts, fitRequest): words of the member's, the line they stand in with the two before it, an answer a coach picked for them, the group and the bank row it is from (0 for an answer of the coach's own), and whether that answer is one to those words. In set 1 the answers that are come from the endings of the paid runs of Dec 24, 2026 where the reading of them found no fault, but for the one marked; the answers that are not are the one that run got wrong, nine drawn from other rows of the same group's bank, and one more from those endings, relabelled before the second question was asked because by that question it answers another claim. Set 2 was written after set 1's first run, before the question that compares the claims was asked of anything: words from the kept talks, each with a row that makes that claim or with one that makes another.",
+ "pass": "Set before set 1's first run: no answer to his words is turned away (both askings saying no), the fault of run 51494955854 is, and at most two of the others are let through (nine then, ten since one was relabelled). Set 2, before its first run: none turned away, and at most two let through.",
  "runs": "Set 1, run 51502472445, with one question for every answer: failed, 1 turned away and 4 let through, the fault among them.",
  "cases": [
   {
@@ -160,8 +160,8 @@
    ],
    "claim": "I read them with the Qur'an, and the Qur'an says he was not killed on it, he was not crucified to death.",
    "answer": "Then Allah deceived every eyewitness, including Jesus's own disciples. If God plants false memories, no testimony can be trusted, including the testimony that passed down the Qur'an.",
-   "replies": true,
-   "from": "replay run 51495420877"
+   "replies": false,
+   "from": "replay run 51495420877. Counted as an answer to his words in set 1's first run, by the first question; row 16 says that Jesus only seemed to be crucified, and he says that Jesus was put on the cross and lived (row 35)"
   },
   {
    "set": 1,

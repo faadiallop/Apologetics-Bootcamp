@@ -12,9 +12,9 @@ type Case = { set: number; group: GroupId; row: number; lines: string[]; claim: 
 const { cases } = JSON.parse(readFileSync(join(__dirname, "..", "rounds", "fit-cases.json"), "utf8")) as { cases: Case[] };
 
 describe("the fit check's cases", () => {
-  it("are, by set, 12 and 9 answers to his words and 10 and 11 to another claim, one of them the fault the check is for", () => {
+  it("are, by set, 11 and 9 answers to his words and 11 and 11 to another claim, one of them the fault the check is for", () => {
     const count = (set: number, replies: boolean) => cases.filter((c) => c.set === set && c.replies === replies).length;
-    expect([count(1, true), count(1, false), count(2, true), count(2, false)]).toEqual([12, 10, 9, 11]);
+    expect([count(1, true), count(1, false), count(2, true), count(2, false)]).toEqual([11, 11, 9, 11]);
     expect(cases.filter((c) => !c.replies && c.from.includes("the fault this check is for"))).toHaveLength(1);
   });
 

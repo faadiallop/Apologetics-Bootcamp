@@ -75,11 +75,12 @@ const FIT_SYSTEM = "You read a few lines of a practice conversation and an answe
 // Asked only whether the answer takes up his words, the model reasoned most strays into a link: on its first cases (run
 // 51502472445) it let 4 of 10 through, the fault of issue #522 among them, and turned away one good answer. An answer of
 // the coach's own has no row, so there it is asked of the answer; that run turned away none of the six such answers.
+// The claims alone are compared, so an answer that is not its own row's would pass; no kept ending has given one.
 export function fitRequest(claim: string, answer: string, lines: string[], row = "") {
   const question = row
     ? `The coach's answer comes from a list of answers, where it was written for this claim of another member's: ${row}\n\n` +
       "Do the member's words make that same claim, so that the answer written for it answers him too? They do when the point is the same " +
-      "in other words, or a part of it, or the same point taken further. They do not when he makes a different point, though it is on the same subject or leads to the same " +
+      "in other words, or the same point taken further, or one of the points that claim makes and not only its conclusion. They do not when he makes a different point, though it is on the same subject or leads to the same " +
       "conclusion: \"that shop is too dear\" and \"that shop is too far away\" both say not to go there, and an answer about the price " +
       "is no answer about the distance. Judge the points as they are said, and do not look for a link between them. Do not judge whether the answer is true or strong. When you are unsure, say yes.\n\n" +
       "Write one line that says the member's point, and one line that says the point of the claim the answer was written for."

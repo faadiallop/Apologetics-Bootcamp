@@ -381,7 +381,6 @@ describe("whether the answer is one to the words he quoted (judgeFit)", () => {
     expect(state.claim).toMatchObject({ quote: hour.claim, row: 0, answer: "", trySaying: "" });
   });
 
-  // The review of pull request 524: a right answer after the send-back, with the line to try that went with the stray one.
   it("goes by the claim the answer was written for, what the row's member says less its marks, and by none for one of his own", () => {
     const state = begin();
     expect(rowClaim(state)).toMatch(/^Answer to the gospel \(Jesus as God\): Jesus didn't know the hour of the end/);
@@ -390,6 +389,7 @@ describe("whether the answer is one to the words he quoted (judgeFit)", () => {
     expect(rowClaim({ ...state, claim: null })).toBe("");
   });
 
+  // The review of pull request 524: a right answer after the send-back, with the line to try that went with the stray one.
   it("leaves out the words to try that went with the answer sent back, unless that answer is given again to words it does take up", () => {
     const state = begin();
     expect(judgeFit(state, [false, false])).toBe("another claim's");
