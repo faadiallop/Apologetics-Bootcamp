@@ -102,7 +102,7 @@ export function practiceMaterials(bank: string, theirs: string): { his: string; 
   const four = rows.map(cells).filter((c) => c.length === 4);
   const claims = theirs.split("\n").map(cells).filter((c) => c.length === 3 && c[0] !== "They say" && !/^-+$/.test(c[0])).map((c) => `- ${c[0]}`);
   return {
-    his: rows.map((l) => (cells(l).length === 4 ? row(...cells(l).slice(0, 3)) : l)).join("\n").trim() + `\n\n### What else his people say\n\n${claims.join("\n")}`,
+    his: rows.map((l) => (cells(l).length === 4 ? row(...cells(l).slice(0, 3)) : l)).join("\n").trim() + `\n\n### What else his people say (the SOP's Section B′)\n\n${claims.join("\n")}`,
     replies: "For you as the coach, at a time-out and at the end. The member has heard none of this: he answers only what the trainee has said aloud.\n\n" +
       `## The trainee's reply to each row of the response bank\n\n${[four.map((c) => row(c[0], c[3])).join("\n"), ...rest, theirs].map((part) => part.trim()).join("\n\n")}`,
   };

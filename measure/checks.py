@@ -459,7 +459,7 @@ def check_rows_and_personas(report):
 
 # A member's line that counts Scripture ("six times", "in three places"), and so claims verses he can be asked for.
 COUNT_WORDS = {w: i for i, w in enumerate("two three four five six seven eight nine ten eleven twelve".split(), 2)}
-COUNTS_RE = re.compile(r"\b(?P<n>" + "|".join(COUNT_WORDS) + r"|\d{1,2})(?: [\w']+){0,2}? (?:times|passages|places|texts|prophecies|verses(?! (?:before|later|after|earlier)))\b", re.I)
+COUNTS_RE = re.compile(r"\b(?P<n>" + "|".join(COUNT_WORDS) + r"|\d{1,2})(?: [\w']+){0,2}? (?:times(?! an? )|passages|places|texts|prophecies|verses(?! (?:before|later|after|earlier)))\b", re.I)
 
 
 def uncounted_claims(name, text):

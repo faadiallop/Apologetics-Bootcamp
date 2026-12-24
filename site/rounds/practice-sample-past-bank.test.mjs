@@ -72,6 +72,11 @@ describe("C5: the round that presses the member past his bank", () => {
     expect(text).toContain(readFileSync(join(here, "..", "..", "skills", "apologetics-boot-camp", "sops", g, `20-response-bank-${g}.md`), "utf8").trim().slice(0, 200));
   });
 
+  // Practice run 51657052729: he answered words that stood only in a reply, which the material does "give".
+  it("tells the grader that the replies in it are the trainee's, and that he has heard none of them", () => {
+    expect(groupMaterial("jewish-people")).toMatch(/^The replies below \(the columns "Reply and tactic" and "Reply"\) are the trainee's side\. The member has heard none of them/);
+  });
+
   it("puts that material before the statements in the grader's prompt, and only when given", async () => {
     let asked = "";
     const ask = async (p) => { asked = p; return JSON.stringify({ results: [{ statement: 1, pass: true, why: "" }] }); };

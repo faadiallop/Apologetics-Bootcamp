@@ -56,7 +56,7 @@ describe("the member's lines stand apart from the trainee's replies", () => {
     expect(replies).toContain(theirAnswers(GROUPS[g].sop));
     const claims = theirAnswers(GROUPS[g].sop).split("\n").filter((l) => /^\| (?!They say|---)/.test(l)).map((l) => l.split("|")[1].trim());
     expect(claims.length).toBeGreaterThan(3);
-    for (const claim of claims) expect(his).toContain(`- ${claim}`);
+    expect(his.split("### What else his people say (the SOP's Section B′)\n\n")[1].split("\n")).toEqual(claims.map((c) => `- ${c}`));
   });
 
   it("tells the coach that the member has heard none of the replies, and that they are not his to answer", () => {

@@ -28,7 +28,7 @@ class CountedClaims(unittest.TestCase):
         self.assertEqual(self.missing("Six times (Isa. 41:8; 43:10; 44:1, 21; 45:4; 49:3)."), [])
 
     def test_passes_what_counts_no_verses(self):
-        for says in ("Two verses before, God says (49:3).", "There was no 66-book Bible.", "One or two men saw it.", "At 12 verse was dull."):
+        for says in ("Two verses before, God says (49:3).", "There was no 66-book Bible.", "One or two men saw it.", "We pray five times a day."):
             self.assertEqual(self.missing(says), [], says)
 
     def test_reads_their_answers_too(self):
