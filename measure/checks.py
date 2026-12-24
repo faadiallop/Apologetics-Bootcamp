@@ -466,7 +466,9 @@ OTHER_RE = re.compile(r"\d+:" + VERSES)
 
 
 def verses_named(ref):
-    """How many verses a list such as "44:1, 21; 45:4–6" names (here five); one for a whole chapter."""
+    """How many verses a list such as "44:1, 21; 45:4–6" names (here five); one for a whole chapter, and
+    two, its ends, for a range that runs from one chapter into another."""
+    ref = re.sub(r"(\d+:\d+)[–-](\d+:\d+)", r"\1; \2", ref)
     spans = [s for part in ref.split(";") for s in re.findall(r"(\d+)(?:[–-](\d+))?", part.split(":", 1)[-1])]
     return sum(max(int(end or first) - int(first), 0) + 1 for first, end in spans)
 

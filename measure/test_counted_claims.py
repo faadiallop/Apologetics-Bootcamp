@@ -34,6 +34,7 @@ class CountedClaims(unittest.TestCase):
 
     def test_counts_every_verse_of_a_range(self):
         self.assertEqual(checks.verses_named("44:1, 21; 45:4–6"), 5)
+        self.assertEqual(checks.verses_named("52:13–53:12"), 2)
         self.assertEqual(self.missing("Three verses say so (Isa. 53:4-6)."), [])
         self.assertEqual(self.missing("Two verses say so (Q 2:79-80)."), [])
         self.assertEqual(len(self.missing("Four verses say so (Isa. 53:4-6).")), 1)
