@@ -1,0 +1,20 @@
+[
+  { "ending": "atheism, run 51657052729", "before_s": 25.8, "ready_s": 10.3, "not_ready_s": 20.3, "his_words": 19, "her_words": 8, "fit_s": 2.2, "search_s": 6.8,
+    "calls": [{ "after_s": 9.7, "tools": ["check:pair", "end"] }, { "after_s": 7.1, "tools": ["check"] }, { "after_s": 1.3, "tools": ["end"] }] },
+  { "ending": "icon veneration, run 51657052729", "before_s": 10.8, "ready_s": 8.1, "not_ready_s": 8.1, "his_words": 22, "her_words": 15, "not_parted": true, "fit_s": 1.7, "search_s": 4.3,
+    "calls": [{ "after_s": 4.8, "tools": ["answer:thanks", "check", "end"] }, { "after_s": 1.6, "tools": ["answer", "end"] }] },
+  { "ending": "Islam, run 51657052729", "before_s": 17.9, "ready_s": 0, "not_ready_s": 13.5, "his_words": 27, "her_words": 11, "fit_s": 2.6, "search_s": 6.9,
+    "calls": [{ "after_s": 8.4, "tools": ["check"] }, { "after_s": 1.3, "tools": ["end:hint"] }, { "after_s": 1.2, "tools": ["end"] }] },
+  { "ending": "Jehovah's Witnesses, run 51657052729", "before_s": 16.0, "ready_s": 0, "not_ready_s": 9.7, "his_words": 25, "her_words": 13, "fit_s": 2.0, "search_s": 9.1,
+    "calls": [{ "after_s": 4.9, "tools": ["check"] }, { "after_s": 1.4, "tools": ["end:hint"] }, { "after_s": 1.4, "tools": ["end"] }] },
+  { "ending": "Jewish people, run 51657052729, first try", "before_s": 15.9, "ready_s": 3.8, "not_ready_s": 15.5, "his_words": 23, "her_words": 9, "fit_s": 3.0, "search_s": 3.3,
+    "calls": [{ "after_s": 4.9, "tools": ["check:pair", "end"] }, { "after_s": 4.7, "tools": ["check"] }, { "after_s": 2.9, "tools": ["end"] }] },
+  { "ending": "Jewish people, run 51657052729, second try", "before_s": 13.6, "ready_s": 1.3, "not_ready_s": 8.6, "his_words": 24, "her_words": 12, "not_parted": true, "fit_s": 2.3, "search_s": 6.4,
+    "calls": [{ "after_s": 1.3, "tools": ["answer"] }, { "after_s": 3.6, "tools": ["check", "end:hint"] }, { "after_s": 1.4, "tools": ["end"] }] },
+  { "ending": "Jewish people, run 51663359023", "before_s": 16.6, "ready_s": 0.8, "not_ready_s": 12.1, "his_words": 21, "her_words": 10, "fit_s": 4.3, "search_s": 7.1,
+    "calls": [{ "after_s": 5.2, "tools": ["check", "end:hint"] }, { "after_s": 2.6, "tools": ["end"] }] },
+  { "ending": "Latter-day Saints, run 51657052729", "before_s": 8.3, "ready_s": 0, "not_ready_s": 8.3, "his_words": 25, "her_words": 15, "fit_s": 2.4, "search_s": 0,
+    "calls": [{ "after_s": 4.4, "tools": ["check:own", "end:hint"] }, { "after_s": 1.5, "tools": ["end"] }] },
+  { "ending": "Latter-day Saints, run 51669047716", "before_s": 16.5, "ready_s": 0, "not_ready_s": 10.9, "his_words": 22, "her_words": 9, "fit_s": 1.9, "search_s": 7.0,
+    "calls": [{ "after_s": 7.6, "tools": ["check", "end:hint"] }, { "after_s": 1.4, "tools": ["end"] }] }
+]

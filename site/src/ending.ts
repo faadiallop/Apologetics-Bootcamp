@@ -139,18 +139,27 @@ const sameLine = (a: string, b: string) => !!flat(a) && !!flat(b) && (flat(a).in
  *  to what she left out alone, and the answer to have ready says nothing of her (the owner, Dec 22, 2026). */
 export const saysTry = (told: EndingParts["told"]) => told === "left";
 
+const sayer = (pick: Pick) => <F extends Frame>(frame: F, ...args: string[]) => {
+  const ways = WORDINGS[frame] as ((...a: string[]) => string)[];
+  return ways[pick(frame, ways.length) % ways.length](...args);
+};
+
+const COACH_HERE = "Coach here.";
+/** The coaching's first words: what moved him, or a line of hers that worked. They rest on what code has checked alone,
+ *  so they can be said while the search for the answer in her lines still runs. */
+function opening(parts: EndingParts, pick: Pick): string {
+  const say = sayer(pick);
+  if (parts.moved && parts.movedThen) return [COACH_HERE, say("moved", quoted(cleanQuote(parts.moved))), say("movedThen", quoted(parts.movedThen))].join(" ");
+  return parts.worked ? `${COACH_HERE} ${say("worked", quoted(cleanQuote(parts.worked)))}` : COACH_HERE;
+}
+
 /** The coaching, in the coach's voice, as plain spoken sentences in one line: a line of hers that worked, one claim of
  *  his with what she left out, or its answer to have ready, and the next practice (the owner approved its shape and the
  *  cases, Dec 22, 2026: "Build both"). */
 export function coaching(parts: EndingParts, pick: Pick = pickBy(parts), again = false): string {
-  const say = <F extends Frame>(frame: F, ...args: string[]) => {
-    const ways = WORDINGS[frame] as ((...a: string[]) => string)[];
-    return ways[pick(frame, ways.length) % ways.length](...args);
-  };
-  const out = ["Coach here."];
+  const say = sayer(pick);
+  const out = [opening(parts, pick)];
   const told = parts.claim ? parts.told : null;
-  if (parts.moved && parts.movedThen) out.push(say("moved", quoted(cleanQuote(parts.moved))), say("movedThen", quoted(parts.movedThen)));
-  else if (parts.worked) out.push(say("worked", quoted(cleanQuote(parts.worked))));
   if (told) out.push(say(told === "left" ? "toWorkOn" : "claim", quoted(parts.claim)));
   if (told === "left") {
     if (parts.nextWords && !sameLine(parts.nextWords, parts.worked)) out.push(say("nextWords", quoted(cleanQuote(parts.nextWords))));
@@ -200,12 +209,9 @@ export function secondTryOf(ended: Ended): SecondTry | null {
     next_topic: text(ended.end.next_topic), next_member: text(ended.end.next_member) };
 }
 
-/** The ending as the website says it, in two parts: his answer and goodbye (memberSays), then the coaching, from the
- *  parts the coach handed over. With again, the coaching ends in the invitation to try the moment once more, and the
- *  member says his line again, in his marks. */
-export function coachingToSay(group: GroupId, ended: Ended, again: SecondTry | null = null): string {
+const partsOf = (group: GroupId, ended: Ended): EndingParts => {
   const next = nextPractice(group, String(ended.end.next_topic ?? ""), String(ended.end.next_member ?? ""));
-  const words = coaching({
+  return {
     claim: text(ended.claim?.quote),
     told: ended.claim ? ended.outcome ?? "unsure" : null,
     nextWords: text(ended.claim?.next),
@@ -216,7 +222,21 @@ export function coachingToSay(group: GroupId, ended: Ended, again: SecondTry | n
     trySaying: text(ended.claim?.trySaying),
     worked: text(ended.end.worked),
     next: next && { topic: next.topic_name, member: next.member },
-  }, undefined, Boolean(again));
+  };
+};
+
+/** The words that begin coachingToSay whatever the search finds, or "" when they would say nothing of her. */
+export function openingToSay(group: GroupId, claim: Claim | null, end: Ended["end"]): string {
+  const parts = partsOf(group, { claim, outcome: null, end });
+  const words = opening(parts, pickBy(parts));
+  return words === COACH_HERE ? "" : words;
+}
+
+/** The ending as the website says it, in two parts: his answer and goodbye (memberSays), then the coaching, from the
+ *  parts the coach handed over. With again, the coaching ends in the invitation to try the moment once more, and the
+ *  member says his line again, in his marks. */
+export function coachingToSay(group: GroupId, ended: Ended, again: SecondTry | null = null): string {
+  const words = coaching(partsOf(group, ended), undefined, Boolean(again));
   return again ? `${words} <member>${sentence(again.quote)}</member>` : words;
 }
 
@@ -233,12 +253,9 @@ function foundIn(tried: string, asked: Asked): string {
  *  and the next practice. It never says the try was right, and never that it failed (blueprint #511, C26, C28). */
 export function tryFinish(group: GroupId, second: SecondTry, tried?: { said: string; asked: Asked }): string {
   const pick = pickBy({ claim: second.quote, told: null, nextWords: "", answer: "", trySaying: second.line, worked: second.worked, next: null });
-  const say = (frame: "youSaid" | "compare" | "goodWay" | "next", ...args: string[]) => {
-    const ways = WORDINGS[frame] as ((...a: string[]) => string)[];
-    return ways[pick(frame, ways.length) % ways.length](...args);
-  };
+  const say = sayer(pick);
   const hers = tried ? foundIn(tried.said, tried.asked) : "";
-  const out = ["Coach here."];
+  const out = [COACH_HERE];
   if (hers) out.push(say("youSaid", quoted(hers)), say("compare", quoted(second.line)));
   else out.push(say("goodWay", quoted(second.line)));
   const next = nextPractice(group, second.next_topic, second.next_member);

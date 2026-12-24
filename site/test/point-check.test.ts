@@ -379,7 +379,8 @@ describe("the fit check", () => {
     expect(twice.reply.text).not.toContain(ANSWER);
     expect(twice.reply.text).not.toContain(TRY);
     expect(twice.reply.practiceEnd?.again).toBeUndefined();
-    expect(twice.searched).toBe(0);
+    // Each answer is looked for in her lines while its fit is asked, and what was found of one that goes back is dropped.
+    expect(twice.searched).toBe(2);
     const [quote, answer, given, row] = asked[0] as [string, string, string[], string];
     // The claim is the bank row's, less its marks (src/ending-parts.mjs, rowClaim).
     expect(row).toBe(new Map(bankClaims("islam")).get(check(PAUL).input.row as number)!.replace(/\*/g, ""));

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { practiceChecks, turnLogReader, waits } from "./turn-log.mjs";
+import { coachingWaits, practiceChecks, turnLogReader, waits } from "./turn-log.mjs";
 
 const passed = (checks) => Object.fromEntries(checks.map((c) => [c.name, c.pass]));
 const turns = (...marks) => marks.map((m) => (m === "in" ? { in_round: true } : m ? { round: m, in_round: m === "started" } : {}));
@@ -47,5 +47,9 @@ describe("the site's log, as the copy prints it", () => {
     expect(waits([{ first_word_ms: 1200 }, { first_word_ms: null }, { first_word_ms: 7400 }, { first_word_ms: 900 }]))
       .toBe("First word, each turn (ms): 1200, none, 7400, 900. Median 1200, longest 7400.");
     expect(waits([])).toBe("");
+  });
+
+  it("says how long after her last words the coaching began", () => {
+    expect(coachingWaits([{ first_word_ms: 9 }, { first_word_ms: 7, coaching_ms: 120 }])).toEqual(["The coaching began 120 ms after the trainee's last words reached the site.", ""]);
   });
 });

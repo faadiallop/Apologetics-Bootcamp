@@ -7,7 +7,7 @@ import { randomBytes } from "node:crypto";
 import { chromium } from "playwright";
 import { everyTurnStatements, parseRound, roundProblems } from "./round-file.mjs";
 import { askClaude, claudeCommand } from "./claude-cli.mjs";
-import { practiceChecks, turnLogReader, waits } from "./turn-log.mjs";
+import { coachingWaits, practiceChecks, turnLogReader, waits } from "./turn-log.mjs";
 import { practiceShapeChecks } from "./practice-shape.mjs";
 import { gradeTranscript } from "./grade.mjs";
 import { groupMaterial } from "./group-material.mjs";
@@ -443,7 +443,7 @@ function timings() {
       if (at < 0) continue;
       try {
         const t = JSON.parse(line.slice(at));
-        report.timing.push({ in_round: t.in_round, round: t.round, first_word_ms: t.first_word_ms, ms: t.ms, cost_usd: t.cost_usd });
+        report.timing.push({ in_round: t.in_round, round: t.round, first_word_ms: t.first_word_ms, coaching_ms: t.coaching_ms, ms: t.ms, cost_usd: t.cost_usd });
       } catch {}
     }
   };
@@ -536,7 +536,7 @@ function finish() {
   if (report.graded.length) lines.push("**The grader**", "", ...report.graded.map((g) => `- ${mark(g.pass)} ${g.statement}<br>${g.why.replace(/\n/g, " ")}`), "");
   if (report.timing.length) {
     const words = report.timing.map((t) => t.first_word_ms ?? "none").join(", ");
-    lines.push("**Timing**", "", `First word, each turn (ms): ${words}.`, "");
+    lines.push("**Timing**", "", `First word, each turn (ms): ${words}.`, "", ...coachingWaits(report.timing));
   }
   if (report.coachSteps !== undefined) lines.push("**The coach's steps**", "", ...coachStepsReport(report.coachSteps), "");
   if (report.afterwards?.length) lines.push("**The trainee, afterwards**", "", ...report.afterwards.map((a) => `- ${a.question}<br>${a.answer.replace(/\n/g, " ")}`), "");

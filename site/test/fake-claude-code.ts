@@ -156,8 +156,8 @@ export function useFakeCoach() {
       const reply = await makeBridgeModels(state.base, "site-" + Math.random(), group, () => {}, "practice").coach(history, (t) => said.push(t));
       // The website goes on once the bridge has the end; the stand-in's last tool reply comes just after.
       await new Promise((r) => setTimeout(r, 700));
-      const replies = readFileSync(runs, "utf8").trim().split("\n").filter(Boolean).map((l) => JSON.parse(l).replies as [string, string][]).at(-1) ?? [];
-      const given = answeredFor ? replies : replies.filter(([name]) => name !== "answer_last_words");
+      const all = replies();
+      const given = answeredFor ? all : all.filter(([name]) => name !== "answer_last_words");
       const trace = await (await realFetch(state.base + "/trace")).json();
       const questions = (file: string) => readFileSync(file, "utf8").split("\n\f\n").filter(Boolean);
       const checks = questions(checksAsked), fits = questions(fitsAsked);
@@ -170,5 +170,14 @@ export function useFakeCoach() {
   /** What the answer check says from now on, for a question asked of the bridge with no ending about it. */
   const checkSays = (words: string) => writeFileSync(checkAnswer, words);
 
-  return { ending, checkSays, base: () => state.base };
+  /** Sets what the stand-in does on its next runs, for a test that asks the bridge itself; replies: what its tools answered. */
+  const play = (plays: Block[][][]) => {
+    writeFileSync(strays, "[]");
+    writeFileSync(script, JSON.stringify(plays));
+    writeFileSync(runs, "");
+    writeFileSync(counter, "0");
+  };
+  const replies = () => readFileSync(runs, "utf8").trim().split("\n").filter(Boolean).map((l) => JSON.parse(l).replies as [string, string][]).at(-1) ?? [];
+
+  return { ending, checkSays, play, replies, base: () => state.base };
 }
