@@ -251,8 +251,9 @@ describe("an answer to another claim than the one he quoted, through the bridge"
     const asked = [other, jonah].map((c) => fitRequest(claim, c.input.answer, first, row).messages[0].content);
     expect(row).toContain("The sign of Jonah: Jonah went into the fish alive");
     expect(fits).toEqual([asked[0], asked[0], asked[1], asked[1]]);
-    // Only the answer that was taken is looked for in her lines.
-    expect(checks).toHaveLength(2);
+    // Both answers are looked for in her lines, each beside its fit check; what was found of the first is dropped.
+    expect([other, jonah].map((c) => checks.filter((q) => q.includes(c.input.answer)).length)).toEqual([2, 2]);
+    expect(checks).toHaveLength(4);
     expect((trace as { kind: string; said: string }[]).filter((s) => s.kind === "fit").slice(-2).map((s) => s.said)).toEqual(["no | no", "yes | yes"]);
   }, 20000);
 

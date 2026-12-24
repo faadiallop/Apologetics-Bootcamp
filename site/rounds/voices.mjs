@@ -141,7 +141,7 @@ for (const [who, want] of [["woman", "Hadley"], ["man", "Miles"]]) {
   await page.evaluate(async () => {
     const cache = await caches.open(VOICE_CACHE);
     for (const url of VOICE_FILES) await cache.put(url, new Response("voice bytes"));
-    for (const [key, value] of [["voice-trial", "1"], ["voice-kept", VOICE_VERSION], ["voice-tried", VOICE_VERSION]]) localStorage.setItem(key, value);
+    for (const [key, value] of [["voice-kept", VOICE_VERSION], ["voice-tried", VOICE_VERSION]]) localStorage.setItem(key, value);
   });
   await page.reload();
   await page.waitForFunction(() => !document.getElementById("voice-foot").hidden);
@@ -153,46 +153,28 @@ for (const [who, want] of [["woman", "Hadley"], ["man", "Miles"]]) {
   console.log(`${ok ? "PASS" : "FAIL"}  C29: in the new voice a ${who} is ${want}${ok ? "" : "\n      got:  " + JSON.stringify(got)}`);
   await context.close();
 }
-// C6: who is offered the new voice. `list` is what the browser's list of voices holds, `after` how many
-// milliseconds it takes to come (never, if null), and `toAll` stands for the site offering the voice to everyone.
-const PLAIN = chromeWindows, NATURAL = edge, PREMIUM = iphoneWithDownloads;
-const NEURAL = [V("Azure Neural en-US", "en-US", true)];
+// Who is offered the new voice: every browser that can run it, whatever voices it has of its own.
 const offers = [
-  { name: "C6: offered to everyone, a browser with plain voices is offered it", list: PLAIN, toAll: true, want: true },
-  { name: "C6: a browser whose best voice is natural is not", list: NATURAL, toAll: true, want: false },
-  { name: "C6: nor one whose best is neural", list: NEURAL, toAll: true, want: false },
-  { name: "C6: nor one whose best is premium", list: PREMIUM, toAll: true, want: false },
-  { name: "C6: the trial link offers it where the voices are natural", list: NATURAL, search: "?voice=new", want: true },
-  { name: "C6: a browser without WebGPU is never offered it", list: PLAIN, search: "?voice=new", toAll: true, gpu: false, want: false },
-  { name: "C6: a natural list that comes late is waited for", list: NATURAL, after: 1500, toAll: true, want: false },
-  { name: "C6: a plain list that comes late is waited for", list: PLAIN, after: 1500, toAll: true, want: true },
-  { name: "C6: with no list, the page decides after three seconds", list: [], after: null, toAll: true, want: true, notBefore: 2500 },
+  { name: "a browser with plain voices is offered the new voice", list: chromeWindows, want: true },
+  { name: "so is Edge, with natural voices of its own", list: edge, want: true },
+  { name: "so is one with premium voices", list: iphoneWithDownloads, want: true },
+  { name: "so is one whose list of voices never comes", list: [], want: true },
+  { name: "a browser without WebGPU is not", list: chromeWindows, gpu: false, want: false },
 ];
 for (const c of offers) {
   const context = await browser.newContext({ locale: "en-US" });
   const page = await context.newPage();
   page.on("pageerror", (e) => console.log("  pageerror:", e.message));
-  await page.addInitScript(({ list, after, gpu }) => {
-    let come = after === undefined;
-    Object.defineProperty(window.speechSynthesis, "getVoices", { value: () => (come ? list : []) });
+  await page.addInitScript(({ list, gpu }) => {
+    Object.defineProperty(window.speechSynthesis, "getVoices", { value: () => list });
     Object.defineProperty(navigator, "gpu", { configurable: true, value: gpu === false ? undefined : { requestAdapter: async () => ({}) } });
-    window.__bring = () => { come = true; speechSynthesis.dispatchEvent(new Event("voiceschanged")); };
   }, c);
-  await page.goto(BASE + (c.search ?? ""));
-  const offered = () => page.evaluate(() => /more human voices/.test(document.getElementById("voice-home")?.textContent ?? ""));
-  const began = Date.now();
-  await page.evaluate((toAll) => { if (toAll) { offeredToAll = true; decideVoice(); } }, c.toAll);
-  let early = false;
-  if (c.after !== undefined) {
-    await page.waitForTimeout(c.after ?? c.notBefore);
-    early = await offered();
-    if (c.after !== null) await page.evaluate(() => window.__bring());
-  }
-  await page.waitForTimeout(c.after === null ? 3600 - (Date.now() - began) : 300);
-  const got = await offered();
-  const ok = got === c.want && !early;
+  await page.goto(BASE);
+  await page.waitForTimeout(300);
+  const got = await page.evaluate(() => /more human voices/.test(document.getElementById("voice-home").textContent));
+  const ok = got === c.want;
   if (!ok) failed++;
-  console.log(`${ok ? "PASS" : "FAIL"}  ${c.name}${ok ? "" : "\n      got:  " + JSON.stringify({ offered: got, early })}`);
+  console.log(`${ok ? "PASS" : "FAIL"}  ${c.name}${ok ? "" : "\n      got:  " + JSON.stringify({ offered: got })}`);
   await context.close();
 }
 // C7: the silent try, with a stand-in for the voice. The stand-in takes `takes[n]` milliseconds to make the n-th
@@ -231,7 +213,7 @@ for (const c of tries) {
   }, c);
   await page.route("https://huggingface.co/**", (route) => route.fulfill({ body: "voice bytes", headers: { "access-control-allow-origin": "*" } }));
   await page.route("**/voice/*/index.js", (route) => route.fulfill({ contentType: "text/javascript", body: STAND_IN }));
-  await page.goto(BASE + "?voice=new");
+  await page.goto(BASE);
   const see = () => page.evaluate(async () => ({
     offered: /more human voices/.test(document.getElementById("voice-home").textContent),
     stored: (await caches.has("phonon-tts-v1")) ? (await (await caches.open("phonon-tts-v1")).keys()).length : 0,

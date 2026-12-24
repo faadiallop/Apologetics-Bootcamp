@@ -10,6 +10,7 @@ const FILES = [
   VOICES + "qIxlZ7Ei8KvWlyQH.safetensors", VOICES + "d9XCyhjo4JhkHF1d.safetensors", VOICES + "bXwrkHhURL1VFJdG.safetensors",
 ];
 const version = JSON.parse(readFileSync("package.json", "utf8")).dependencies["phonon-tts"];
+const VERSION = `${version}/92741c5`;
 
 // What the device keeps and can do: the browser's Cache API, its WebGPU and its list of voices.
 type Device = { kept: Map<string, Map<string, unknown>>; gpu: boolean; hub: number };
@@ -30,10 +31,9 @@ const site = (d: Device): Site => (r) => {
 let pages: OpenedPage[] = [];
 afterEach(async () => { for (const p of pages.splice(0)) await p.close(); });
 
-type Opening = { search?: string; stored?: Record<string, string>; side?: "train" | "welcome"; imported?: string[]; program?: unknown; reloads?: string[] };
-async function open(d: Device, { search = "", stored = {}, side = "train", imported = [], program = standIn(), reloads = [] }: Opening = {}) {
+type Opening = { stored?: Record<string, string>; side?: "train" | "welcome"; imported?: string[]; program?: unknown; reloads?: string[] };
+async function open(d: Device, { stored = {}, side = "train", imported = [], program = standIn(), reloads = [] }: Opening = {}) {
   const page = await openPage(site(d), {
-    hash: search,
     stored: { "invite-code": "code", ...(side === "train" ? { "home-side": "train" } : {}), ...stored },
     prepare: (window) => {
       const w = window as unknown as Record<string, unknown>;
@@ -74,7 +74,7 @@ async function download(page: OpenedPage) {
 describe("C1: what the page asks for", () => {
   it("asks Hugging Face for each file by its own address at a fixed commit, and the site for the program", async () => {
     const d = device(), imported: string[] = [];
-    const page = await open(d, { search: "?voice=new", imported });
+    const page = await open(d, { imported });
     await download(page);
     expect([...asked(page)].sort()).toEqual([...FILES].sort());
     expect(imported).toEqual([`/voice/${version}/index.js`]);
@@ -85,7 +85,7 @@ describe("C2: the offer, and nothing fetched before the tap", () => {
   it("offers the download on the welcome screen and on home, fetching nothing and loading no program", async () => {
     for (const side of ["welcome", "train"] as const) {
       const imported: string[] = [];
-      const page = await open(device(), { search: "?voice=new", side, imported });
+      const page = await open(device(), { side, imported });
       const box = side === "welcome" ? "voice-welcome" : "voice-home";
       expect(text(page, box)).toContain(OFFER);
       expect(page.document.querySelector(`#${box} [data-voice="get"]`)?.textContent).toBe("Download");
@@ -96,7 +96,7 @@ describe("C2: the offer, and nothing fetched before the tap", () => {
 
   it("offers it again, fetching nothing, when a file has gone missing", async () => {
     const d = device();
-    const first = await open(d, { search: "?voice=new" });
+    const first = await open(d);
     await download(first);
     [...d.kept.values()][0]!.delete(FILES[0]!);
     const imported: string[] = [];
@@ -108,23 +108,16 @@ describe("C2: the offer, and nothing fetched before the tap", () => {
   });
 });
 
-describe("C8: the trial link", () => {
-  it("keeps offering the voice in a browser that opened the link once", async () => {
+describe("a browser that has the voice from the trial link", () => {
+  it("keeps it, with nothing to download again", async () => {
     const d = device();
-    const first = await open(d, { search: "?voice=new" });
-    const later = await open(d, { stored: stored(first) });
-    expect(text(later, "voice-home")).toContain(OFFER);
-  });
-
-  it("shows anyone who hasn't opened it what he sees today, and asks for nothing of the voice", async () => {
+    await download(await open(d));
     const imported: string[] = [];
-    for (const side of ["welcome", "train"] as const) {
-      const page = await open(device(), { side, imported });
-      for (const id of ["voice-welcome", "voice-home", "voice-foot"]) expect(text(page, id)).toBe("");
-      expect(page.document.getElementById("choose")!.textContent).not.toContain("more human voices");
-      expect(asked(page)).toEqual([]);
-    }
-    expect(imported).toEqual([]);
+    const later = await open(d, { stored: { "voice-trial": "1", "voice-kept": VERSION, "voice-tried": VERSION }, imported });
+    expect(text(later, "voice-foot")).toBe("Use this device's own voice");
+    expect(text(later, "voice-home")).toBe("");
+    expect(asked(later)).toEqual([]);
+    expect(imported.length).toBe(1);
   });
 });
 
@@ -133,7 +126,7 @@ const FAILED = "The new voices didn't work here, so you hear this device's own."
 describe("C3: where the files are kept", () => {
   it("is the cache the voice's program reads first", async () => {
     const d = device();
-    const page = await open(d, { search: "?voice=new" });
+    const page = await open(d);
     await download(page);
     const read = readFileSync("node_modules/phonon-tts/fetch.js", "utf8").match(/export const CACHE_NAME = '([^']+)'/)![1];
     expect([...d.kept.keys()]).toEqual([read]);
@@ -143,7 +136,7 @@ describe("C3: where the files are kept", () => {
 describe("C4: a download that fails", () => {
   it("says so, and Try again starts it afresh", async () => {
     const d = device({ hub: 503 });
-    const page = await open(d, { search: "?voice=new" });
+    const page = await open(d);
     await download(page);
     expect(text(page, "voice-home")).toContain(FAILED);
     await new Promise((r) => setTimeout(r, 100));
@@ -162,7 +155,7 @@ describe("C4: a download that fails", () => {
 describe("C5: going back to the device's own voice", () => {
   it("has a link at the foot of home that removes the files and brings the offer back", async () => {
     const d = device();
-    const page = await open(d, { search: "?voice=new" });
+    const page = await open(d);
     expect(text(page, "voice-foot")).toBe("");
     await download(page);
     expect(text(page, "voice-foot")).toBe("Use this device's own voice");
@@ -188,28 +181,21 @@ describe("C9: a device that can't run the voice", () => {
     synth: async () => { await new Promise((r) => setTimeout(r, 60)); return new Float32Array(2400); },
   }) });
 
-  it("says so on home where the trial link was opened and there is no WebGPU", async () => {
-    const page = await open(device({ gpu: false }), { search: "?voice=new" });
-    expect(text(page, "voice-home")).toBe(CANNOT);
-    expect(page.document.querySelector("[data-voice]")).toBeNull();
-    expect(asked(page)).toEqual([]);
-    expect(text(page, "voice-welcome")).toBe("");
-  });
-
   it("says so where the voice was downloaded and there is no WebGPU any more", async () => {
     const d = device();
-    const first = await open(d, { search: "?voice=new" });
+    const first = await open(d);
     await download(first);
     d.gpu = false;
-    const kept = stored(first);
-    delete kept["voice-trial"];
-    const later = await open(d, { stored: kept });
+    const later = await open(d, { stored: stored(first) });
     expect(text(later, "voice-home")).toBe(CANNOT);
+    expect(later.document.querySelector("[data-voice]")).toBeNull();
+    expect(asked(later)).toEqual([]);
+    expect(text(later, "voice-welcome")).toBe("");
   });
 
   it("says so when it is too slow in the silent try, then and at the next opening", async () => {
     const d = device();
-    const page = await open(d, { search: "?voice=new", program: tooSlow });
+    const page = await open(d, { program: tooSlow });
     await download(page);
     await new Promise((r) => setTimeout(r, 200));
     expect(text(page, "voice-home")).toBe(CANNOT);
@@ -222,7 +208,7 @@ describe("C9: a device that can't run the voice", () => {
 
   const throwsOnce = async (d: Device) => {
     const reloads: string[] = [];
-    const page = await open(d, { search: "?voice=new", program: wontStart, reloads });
+    const page = await open(d, { program: wontStart, reloads });
     await download(page);
     return { page, reloads };
   };
@@ -276,8 +262,11 @@ describe("C9: a device that can't run the voice", () => {
     expect(storedFiles(d).sort()).toEqual([...FILES].sort());
   });
 
-  it("says nothing to someone who neither opened the link nor downloaded it", async () => {
-    const page = await open(device({ gpu: false }));
-    expect(text(page, "voice-home")).toBe("");
+  it("offers nothing and says nothing where the voice was never downloaded and there is no WebGPU", async () => {
+    for (const side of ["welcome", "train"] as const) {
+      const page = await open(device({ gpu: false }), { side });
+      for (const id of ["voice-welcome", "voice-home", "voice-foot"]) expect(text(page, id)).toBe("");
+      expect(asked(page)).toEqual([]);
+    }
   });
 });
