@@ -25,6 +25,8 @@ export function useFakeCoach() {
   const counter = join(root, "counter.txt");
   const checkAnswer = join(root, "check.txt");
   const checksAsked = join(root, "checks-asked.txt");
+  const strays = join(root, "strays.json");
+  const fitsAsked = join(root, "fits-asked.txt");
 
   writeFileSync(
     fakeScript,
@@ -33,7 +35,9 @@ export function useFakeCoach() {
   const args = process.argv.slice(2);
   let stdin = "";
   for await (const chunk of process.stdin) stdin += chunk;
-  // The answer check asks Claude Code with no tool server: answer it.
+  // The fit check and the answer check ask Claude Code with no tool server: answer them. An answer is one to his words
+  // unless the test named it as another claim's.
+  if (!args.includes("--mcp-config") && stdin.includes("The member's words: ")) { appendFileSync(${JSON.stringify(fitsAsked)}, stdin + "\\n\\f\\n"); let s = []; try { s = JSON.parse(readFileSync(${JSON.stringify(strays)}, "utf8")); } catch {} process.stdout.write("Replies: " + (s.some((a) => stdin.includes("The coach's answer: " + a)) ? "no" : "yes") + "\\n"); process.exit(0); }
   if (!args.includes("--mcp-config")) { appendFileSync(${JSON.stringify(checksAsked)}, stdin + "\\n\\f\\n"); let a = "none"; try { a = readFileSync(${JSON.stringify(checkAnswer)}, "utf8") || a; } catch {} process.stdout.write(a + "\\n"); process.exit(0); }
   const server = JSON.parse(readFileSync(args[args.indexOf("--mcp-config") + 1], "utf8")).mcpServers.coach;
   const tools = spawn(server.command, server.args, { env: { ...process.env, ...server.env }, stdio: ["pipe", "pipe", "inherit"] });
@@ -128,9 +132,11 @@ export function useFakeCoach() {
       : [[[...plays[0][0].filter((b) => "say" in b), { tool: "answer_last_words", input: { reply: "" } }, ...plays[0][0].filter((b) => !("say" in b))], ...plays[0].slice(1)], ...plays.slice(1)];
 
   // Each item of plays is what the stand-in does on one run: its messages, each a list of words and tool calls.
-  // check: what the answer check answers. Gives back what the site said, how often it asked the bridge, what each tool
-  // answered on the last run, the bridge's record, and each answer check's question.
-  async function ending(plays: Block[][][], history: { role: "user" | "assistant"; content: string }[], check = "none", group: GroupId = "islam") {
+  // check: what the answer check answers; stray: the answers the fit check says are to another claim. Gives back what the site said, how often it asked the bridge, what each tool
+  // answered on the last run, the bridge's record, and each answer check's and fit check's question.
+  async function ending(plays: Block[][][], history: { role: "user" | "assistant"; content: string }[], check = "none", group: GroupId = "islam", stray: string[] = []) {
+    writeFileSync(strays, JSON.stringify(stray));
+    writeFileSync(fitsAsked, "");
     writeFileSync(checkAnswer, check);
     writeFileSync(checksAsked, "");
     writeFileSync(script, JSON.stringify(withRowWords(withAnswer(plays), group)));
@@ -151,8 +157,9 @@ export function useFakeCoach() {
       const replies = readFileSync(runs, "utf8").trim().split("\n").filter(Boolean).map((l) => JSON.parse(l).replies as [string, string][]).at(-1) ?? [];
       const given = answeredFor ? replies : replies.filter(([name]) => name !== "answer_last_words");
       const trace = await (await realFetch(state.base + "/trace")).json();
-      const checks = readFileSync(checksAsked, "utf8").split("\n\f\n").filter(Boolean);
-      return { reply, said: said.join(""), requests: asked.length, replies: given, trace, checks };
+      const questions = (file: string) => readFileSync(file, "utf8").split("\n\f\n").filter(Boolean);
+      const checks = questions(checksAsked), fits = questions(fitsAsked);
+      return { reply, said: said.join(""), requests: asked.length, replies: given, trace, checks, fits };
     } finally {
       globalThis.fetch = realFetch;
     }

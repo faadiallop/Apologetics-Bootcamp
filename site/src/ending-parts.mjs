@@ -10,7 +10,7 @@
 // 51090601260, Jewish people: the old coaching faulted her over his last line). A small check then only looks for a
 // line of hers that gives that answer (src/point-check.ts), and only when it finds none is she told that she left the
 // answer out (outcomeOf). A claim that fails is sent back once for another; a second failure leaves the claim out, and the
-// ending still goes out.
+// ending still goes out. A second small check asks whether the answer he picked is one to the words he quoted (judgeFit).
 //
 // The line that worked goes back once when it is not hers word for word, or is the coach's hint said again; the second
 // time, the sentence of her own nearest to it takes its place, so that the ending always names something she did well
@@ -22,6 +22,8 @@
  *  (src/point-check.ts; the local bridge fills them in). */
 export const ANSWER_SLOT = "{{the answer to the member's claim}}";
 export const LINES_SLOT = "{{the conversation}}";
+/** The same for the member's quoted words, in the check that the answer is one to them (src/point-check.ts, fitRequest). */
+export const CLAIM_SLOT = "{{the member's words}}";
 
 /** What a stalled moment is, in the coach's own words (check_point's description, src/anthropic.ts) and given to the
  *  blind readers who pick theirs (rounds/stalled-readers.mjs; blueprint #511, C14). */
@@ -205,6 +207,35 @@ export function outcomeOf(asked, turnsAfter = TURNS_AFTER) {
   return none ? "left" : "unsure";
 }
 
+/** What one asking said of whether his answer is one to the words he quoted: true, false, or null when it said neither. */
+export function readFit(text) {
+  const said = [...String(text ?? "").matchAll(/^[\s*_-]*Replies[\s*_]*:[\s*_]*(yes|no)\b/gim)].at(-1);
+  return said ? said[1].toLowerCase() === "yes" : null;
+}
+
+/** The lines that make his quoted words clear: the line of his that holds them, and the two before it. */
+export const leadUp = (lines, at) => (lines ?? []).slice(Math.max(0, at - 2), at + 1);
+
+/** Whether the answer taken with a claim is one to the words he quoted, from the check asked twice (asked: what each
+ *  asking said, readFit): "taken", or "another claim's", when it goes back once for another. It fails only when both
+ *  askings say no, so a check that fails or doubts leaves the coach's choice as it is. The second time, the answer and
+ *  the words to try are left out, and the ending goes out without them.
+ *  Code can check that he copied the row's words, not that the row speaks to the claim: for "he slept like any other
+ *  man" he gave bank row 66, on not knowing the hour, and its answer on that (issue #522, own answers run 51494955854). */
+export function judgeFit(state, asked) {
+  if (!state.claim || !state.claim.answer) return "taken";
+  if (!Array.isArray(asked) || asked.length < 2 || !asked.every((said) => said === false)) return "taken";
+  if (!state.fitBack) {
+    state.fitBack = true;
+    state.claim = null;
+    state.faults = ["another claim's"];
+    return "another claim's";
+  }
+  const { own, rests, verses, ...claim } = state.claim;
+  state.claim = { ...claim, row: 0, answer: "", trySaying: "" };
+  return "taken";
+}
+
 const plain = (s) => String(s ?? "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 
 /** Whether a line quoted as hers is one she said: each part of it, between any marks of a cut, word for word in one of
@@ -361,7 +392,7 @@ export const newEnding = (member = "", scene = "", rows = [], hints = [], own = 
   const list = [...rows];
   return { claim: null, rows: new Set(list.map((r) => (Array.isArray(r) ? r[0] : r))), claims: new Map(list.filter(Array.isArray)),
     verses: own.verses ?? {}, theirs: own.theirs ?? [],
-    member, scene, hints, claimBack: false, answerBack: false, endBack: false, answer: null, faults: [], end: null };
+    member, scene, hints, claimBack: false, fitBack: false, answerBack: false, endBack: false, answer: null, faults: [], end: null };
 };
 
 /** Whether words given as what a row's member says are copied from that row's first cell: six words in a row, or all
@@ -483,7 +514,7 @@ export function judgeClaim(state, input, lines) {
 }
 
 /** The site's answer to each verdict on a claim, by its name in CHECKED (src/anthropic.ts). */
-export const CLAIM_REPLIES = { taken: "taken", "not his": "notHis", "not theirs": "notTheirs", "no row": "noRow", "not that row": "notThatRow", "never said": "notSaid", "said before": "saidBefore", "no basis": "noBasis", "no verse": "noVerse", "own words": "ownWords", none: "noClaim" };
+export const CLAIM_REPLIES = { taken: "taken", "not his": "notHis", "not theirs": "notTheirs", "no row": "noRow", "not that row": "notThatRow", "never said": "notSaid", "said before": "saidBefore", "no basis": "noBasis", "no verse": "noVerse", "own words": "ownWords", "another claim's": "anotherClaims", none: "noClaim" };
 
 /** The words her last turn said, when nothing of his comes after them: "" when his line is last. */
 function lastWords(lines) {

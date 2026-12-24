@@ -1,5 +1,5 @@
 import { spawn } from "node:child_process";
-import { ANSWER_SLOT, LINES_SLOT, readFound } from "../src/ending-parts.mjs";
+import { ANSWER_SLOT, CLAIM_SLOT, LINES_SLOT, readFit, readFound } from "../src/ending-parts.mjs";
 
 // The answer check of a practice round run through the local bridge (src/point-check.ts builds the request; the
 // bridge puts the answer and the conversation in and sends it, since the coach's tools run inside Claude Code there).
@@ -37,25 +37,29 @@ export function askClaudeCode(body, claude = process.env.CLAUDE_BIN || "claude",
   });
 }
 
-/** The request with the answer and the conversation in their places. */
-export function filled(request, answer, lines) {
+/** The request with the answer and the conversation in their places, and the member's words where it asks of them. */
+export function filled(request, answer, lines, claim = "") {
   const body = JSON.parse(JSON.stringify(request));
   for (const m of body.messages)
-    if (typeof m.content === "string") m.content = m.content.replace(ANSWER_SLOT, () => answer).replace(LINES_SLOT, () => lines.join("\n"));
+    if (typeof m.content === "string") m.content = m.content.replace(/\{\{[^{}]*\}\}/g, (slot) => ({ [CLAIM_SLOT]: claim, [ANSWER_SLOT]: answer, [LINES_SLOT]: lines.join("\n") })[slot] ?? slot);
   return body;
 }
 
+const twice = (once) => Promise.all([once(), once()]);
+
 /** The check asked twice at once, as the site asks it: what each asking found (src/ending-parts.mjs, outcomeOf). */
 export const findAnswer = (request, answer, lines, options) =>
-  Promise.all([askOnce(request, answer, lines, options), askOnce(request, answer, lines, options)]);
+  twice(() => (request && answer ? askOnce(filled(request, answer, lines), readFound, "answer check", options) : null));
 
-/** Her lines that give the answer, as one asking copied them: [] when it found none, null when it could not say
- *  (src/ending-parts.mjs, readFound). */
-async function askOnce(request, answer, lines, { key = CHECK_KEY, call = fetch, ask = askClaudeCode, onError = (why) => console.error(`The answer check failed (${why}).`) } = {}) {
-  if (!request || !answer) return null;
-  const body = filled(request, answer, lines);
+/** Whether the answer is one to the member's quoted words, asked twice at once, as the site asks it: what each asking
+ *  said (src/ending-parts.mjs, judgeFit). */
+export const askFit = (request, claim, answer, lines, options) =>
+  twice(() => (request && answer ? askOnce(filled(request, answer, lines, claim), readFit, "fit check", options) : null));
+
+/** What read makes of one asking's answer, or null when it could not be asked. */
+async function askOnce(body, read, name, { key = CHECK_KEY, call = fetch, ask = askClaudeCode, onError = (why) => console.error(`The ${name} failed (${why}).`) } = {}) {
   try {
-    if (!key) return readFound(await ask(body));
+    if (!key) return read(await ask(body));
     const res = await call("https://api.anthropic.com/v1/messages", {
       method: "POST",
       headers: { "content-type": "application/json", "x-api-key": key, "anthropic-version": "2023-06-01" },
@@ -63,7 +67,7 @@ async function askOnce(request, answer, lines, { key = CHECK_KEY, call = fetch, 
     });
     const data = await res.json();
     if (!res.ok) throw new Error(`${res.status}: ${data?.error?.message ?? ""}`);
-    return readFound((data.content ?? []).filter((b) => b.type === "text").map((b) => b.text).join("\n"));
+    return read((data.content ?? []).filter((b) => b.type === "text").map((b) => b.text).join("\n"));
   } catch (error) {
     onError(String(error?.message ?? error).slice(0, 300));
     return null;

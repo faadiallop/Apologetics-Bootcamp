@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { CHECKED, coachRequest } from "../src/anthropic";
-import { ANSWER_SLOT, LINES_SLOT, answerCheckRequest, makeBridgeCheck } from "../src/point-check";
+import { ANSWER_SLOT, LINES_SLOT, answerCheckRequest, fitRequest, makeBridgeCheck } from "../src/point-check";
 import { filled } from "../local/point-check.mjs";
 import { BAD_GOODBYES, LDS_HISTORY } from "./kept-endings";
 import { useFakeCoach } from "./fake-claude-code";
@@ -231,5 +231,31 @@ describe("C2: words the member did not say, handed over twice", () => {
     expect(reply.text).not.toMatch(/sha' Allah|sacrifice|eternal life/);
     expect(reply.text).toMatch(/^<member>.*<\/member> Coach here\./);
     expect(reply.text).toContain("Was Jesus crucified?");
+  }, 20000);
+});
+
+// Issue #522: the bridge asks whether the answer is one to his words before it takes the claim.
+describe("an answer to another claim than the one he quoted, through the bridge", () => {
+  it("goes back once for another, and the ending gives that one", async () => {
+    const other = { ...jonah, input: { ...jonah.input, answer: "He was not abandoned. He lays down his life of his own accord." } };
+    const { reply, replies, fits, checks, trace } = await ending([[[other], [jonah], [karimEnd]]], kept("karim"), "none", "islam", [other.input.answer]);
+    expect(answers(replies)).toEqual([CHECKED.anotherClaims, CHECKED.taken, CHECKED.ended]);
+    expect(reply.text).toContain(jonah.input.answer);
+    expect(reply.text).not.toContain(other.input.answer);
+    const claim = `Think of the sign of Jonah: ${jonah.input.claim}`, first = [talks.karim.lines[0]];
+    const asked = [other, jonah].map((c) => fitRequest(claim, c.input.answer, first).messages[0].content);
+    expect(fits).toEqual([asked[0], asked[0], asked[1], asked[1]]);
+    // Only the answer that was taken is looked for in her lines.
+    expect(checks).toHaveLength(2);
+    expect(trace.filter((s: { kind: string }) => s.kind === "fit").slice(-2).map((s: { said: string }) => s.said)).toEqual(["no | no", "yes | yes"]);
+  }, 20000);
+
+  it("is left out the second time, and the ending still goes out", async () => {
+    const { reply, replies } = await ending([[[jonah], [jonah], [karimEnd]]], kept("karim"), "none", "islam", [jonah.input.answer]);
+    expect(answers(replies)).toEqual([CHECKED.anotherClaims, CHECKED.taken, CHECKED.ended]);
+    expect(reply.text).toContain(jonah.input.claim);
+    expect(reply.text).not.toContain(jonah.input.answer);
+    expect(reply.text).not.toContain(jonah.input.try_saying);
+    expect(reply.practiceEnd?.worked).toContain("so why trust your own putting-together of the pieces");
   }, 20000);
 });

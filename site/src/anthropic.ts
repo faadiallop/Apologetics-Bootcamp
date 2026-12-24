@@ -10,9 +10,9 @@ import { COACH_MODEL } from "./pricing";
 import type { Usage } from "./pricing";
 import type { ChatMessage } from "./round";
 import { toolMarkupFilter } from "./markup";
-import { ANSWER_SLOT, LINES_SLOT, answerCheckRequest, conversationLines, traineeLines } from "./point-check";
-import type { AnswerCheck } from "./point-check";
-import { ANSWER_REPLIES, CLAIM_REPLIES, STALLED_MOMENT, END_REPLIES, backReply, endFrom, hintsIn, judgeAnswer, judgeClaim, judgeEnd, newEnding, outcomeOf } from "./ending-parts.mjs";
+import { ANSWER_SLOT, CLAIM_SLOT, LINES_SLOT, answerCheckRequest, conversationLines, fitRequest, traineeLines } from "./point-check";
+import type { AnswerCheck, FitCheck } from "./point-check";
+import { ANSWER_REPLIES, CLAIM_REPLIES, STALLED_MOMENT, END_REPLIES, backReply, endFrom, hintsIn, judgeAnswer, judgeClaim, judgeEnd, judgeFit, leadUp, newEnding, outcomeOf } from "./ending-parts.mjs";
 import type { Asked } from "./ending-parts.mjs";
 import { coachingToSay, heldWords, memberSays, secondTryOf, triedWords } from "./ending";
 import { memberName } from "./member-name";
@@ -231,6 +231,7 @@ export const CHECKED = {
   noBasis: "That answer names nothing it rests on, or a row that is not there." + note("call check_point again with the same moment and own_answer, and in rests_on the bank rows, rows of their answers and verses it rests on, each one there; or choose another moment of his that a row of the bank answers. Say nothing yourself."),
   noVerse: "A verse you named is not in the list of verses." + note("call check_point again with the same moment, and in rests_on only references that are in the group's materials, written with the full book name, as in the list: for example Isaiah 53:5. Say nothing yourself."),
   ownWords: "That answer holds quotation marks or a chapter and verse." + note("call check_point again with the same moment, and own_answer and try_saying in plain words: no quotation marks in either, and no chapter and verse that is not in rests_on, since the website says each verse's words itself. Say nothing yourself."),
+  anotherClaims: "That answer is to another claim, not to the words you quoted." + note("choose again. If a row's member makes the claim in those words, call check_point with that row and its answer; if no row does, with row 0 and an own_answer to those very words, and what it rests on in rests_on; or quote the line of his that your answer does take up. Say nothing yourself."),
   noRow: "That row is not in the group's response bank." + note("call check_point again with the same claim and the number of the row that answers it, that row's member's words copied word for word, and its answer; if no row answers it, choose another claim of his that a row answers. Say nothing yourself."),
   noClaim: "That claim can't be used either, so the coaching goes on without one." + note("now call end_practice with the parts of the ending. Say nothing yourself: the website says the ending."),
   early: "Not yet." + note("call check_point first, with one claim of his, and then end_practice. Say nothing yourself."),
@@ -258,7 +259,7 @@ export type CallCoach = (messages: Anthropic.MessageParam[], onText: (delta: str
 
 const offered = (request: ReturnType<typeof coachRequest>) => new Set(request.tools.map((t) => t.name));
 
-export function makeModels(apiKey: string, groupId: string, record: Record, mode: Mode = "training", findAnswer?: AnswerCheck): Models {
+export function makeModels(apiKey: string, groupId: string, record: Record, mode: Mode = "training", findAnswer?: AnswerCheck, fits?: FitCheck): Models {
   const client = new Anthropic({ apiKey });
   const request = coachRequest(groupId, mode);
   return coachWith(record, offered(request), practiceGroup(groupId, mode), async (messages, onText) => {
@@ -271,7 +272,7 @@ export function makeModels(apiKey: string, groupId: string, record: Record, mode
     });
     stream.on("text", onText);
     return stream.finalMessage();
-  }, findAnswer);
+  }, findAnswer, false, fits);
 }
 
 /** The site's answers to the tools that change nothing he hears, for a turn whose trainee last said `last`; underWay
@@ -315,6 +316,7 @@ export function makeBridgeModels(url: string, sessionId: string, groupId: string
         // The bridge judges the ending's parts and runs the check itself, within the run: this request, with the
         // answer and the conversation put in their places, the conversation's lines, and the bank's row numbers.
         check: mode === "practice" ? answerCheckRequest(ANSWER_SLOT, [LINES_SLOT]) : null,
+        fit: mode === "practice" ? fitRequest(CLAIM_SLOT, ANSWER_SLOT, [LINES_SLOT]) : null,
         checkLines: mode === "practice" ? checkLines : null,
         rows: practiceGroup(groupId, mode) ? bankClaims(groupId as GroupId) : [],
         own: practiceGroup(groupId, mode) ? ownMaterial(groupId as GroupId) : {},
@@ -365,7 +367,7 @@ const practiceGroup = (groupId: string, mode: Mode): GroupId | undefined =>
 /** The coach's turn: what he says, passed on to say, and his tools' calls carried out, asking him again while a tool
  *  waits on his next call. findAnswer looks for her lines that give an answer; within: the tools were answered within the call (the local
  *  bridge), so the ending comes from the call's own ended. */
-export function coachWith(record: Record, tools: Set<string>, group: GroupId | undefined, call: CallCoach, findAnswer?: AnswerCheck, within = false): Models {
+export function coachWith(record: Record, tools: Set<string>, group: GroupId | undefined, call: CallCoach, findAnswer?: AnswerCheck, within = false, fits?: FitCheck): Models {
   return {
     async coach(history: ChatMessage[], say: Say = () => {}, underWay = false, canTry: () => boolean = () => false): Promise<CoachReply> {
       const messages: Anthropic.MessageParam[] = history.map((m) => ({ role: m.role, content: m.content }));
@@ -390,7 +392,8 @@ export function coachWith(record: Record, tools: Set<string>, group: GroupId | u
       };
       const replies = toolReplies(lastWords(history), underWay);
 
-      for (let step = 0; step < 6; step++) {
+      // One more where his answer went back as another claim's (judgeFit), so that the end still has its step.
+      for (let step = 0; step < 6 + Number(ending.fitBack); step++) {
         let heard = "", at = -1;
         const emit = (text: string) => {
           if (!text) return;
@@ -451,7 +454,10 @@ export function coachWith(record: Record, tools: Set<string>, group: GroupId | u
             content = backReply(ending, verdict, CHECKED, ANSWER_REPLIES) || CHECKED[ANSWER_REPLIES[verdict]];
           } else if (block.name === "check_point") {
             touched = true;
-            const verdict = judgeClaim(ending, block.input as object, lines);
+            let verdict: ReturnType<typeof judgeClaim> | ReturnType<typeof judgeFit> = judgeClaim(ending, block.input as object, lines);
+            // Whether his answer is one to the words he quoted is asked before he goes on, while his goodbye is said.
+            if (verdict === "taken" && ending.claim && ending.claim.answer && fits)
+              verdict = judgeFit(ending, await fits(ending.claim.quote, ending.claim.answer, leadUp(lines, ending.claim.at)));
             // The check runs while the coach goes on to end_practice; the ending waits on what it finds.
             if (verdict === "taken" && ending.claim && ending.claim.answer && !ending.claim.own && findAnswer) found = findAnswer(ending.claim.answer, lines);
             content = backReply(ending, verdict, CHECKED, CLAIM_REPLIES);

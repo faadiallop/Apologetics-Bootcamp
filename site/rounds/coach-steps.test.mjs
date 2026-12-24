@@ -16,6 +16,7 @@ describe("the record of the coach's steps in a round's report", () => {
       .toBe("+1.0s he called end_practice, and the site took it; the site ends his turn after this message");
     expect(stepLine(step("a", 0, "reply", { name: "end_practice", text: "Coach him first." }), 0)).toBe('+0.0s the tool end_practice answered: "Coach him first."');
     expect(stepLine(step("a", 0, "check", { answer: "left" }), 0)).toBe("+0.0s the answer check on the claim gave left");
+    expect(stepLine(step("a", 0, "fit", { claim: "He slept.", said: "no | yes" }), 0)).toBe('+0.0s the fit check, asked whether his answer is one to "He slept.", said no | yes');
   });
 
   it("marks words that were only the member's", () => {

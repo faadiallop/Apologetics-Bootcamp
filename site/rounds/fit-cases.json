@@ -1,0 +1,236 @@
+{
+ "about": "The fit check's cases (src/point-check.ts, fitRequest): words of the member's, the line they stand in with the two before it, an answer a coach picked for them, and whether that answer is one to those words. The answers that are come from the endings of the paid runs of Dec 24, 2026 where the reading of them found no fault, but for the one marked; the answers that are not are the one that run got wrong and nine drawn from other rows of the same group's bank.",
+ "pass": "Set before the first run: no answer to his words is turned away (both askings saying no), the fault of run 51494955854 is, and at most two of the other nine are let through.",
+ "cases": [
+  {
+   "lines": [
+    "Member: We love Jesus, we really do. But Jesus was tempted by the devil in the wilderness, and the Bible says God cannot be tempted by evil. So Jesus cannot be Almighty God."
+   ],
+   "claim": "But Jesus was tempted by the devil in the wilderness, and the Bible says God cannot be tempted by evil. So Jesus cannot be Almighty God.",
+   "answer": "Grant that God cannot be tempted to do evil, then read what John says about the Word. The Word was God and became flesh, so he was tested in the human nature he took on. Ask whether the Word who made all things could take on flesh and be tested as a man.",
+   "replies": true,
+   "from": "own answers run 51494955854"
+  },
+  {
+   "lines": [
+    "Member: The Torah tells us in Deuteronomy thirteen how to test a prophet. If he leads you to follow other gods, he is false, even when he does signs. Christians worship Jesus, so by the Torah's own test he is a false prophet."
+   ],
+   "claim": "Christians worship Jesus, so by the Torah's own test he is a false prophet.",
+   "answer": "Agree that worshipping a mere man would be idolatry, and that the apostles refused worship. Then ask who he is, since Jesus taught the Shema as the greatest commandment, and Daniel saw one like a son of man given service by every nation.",
+   "replies": true,
+   "from": "own answers run 51494955854"
+  },
+  {
+   "lines": [
+    "Member: If God were good, he would not have drowned almost every living thing in Noah's flood, children and animals included. A good God does not do that.",
+    "Trainee: That is a hard story, and I'm glad you raised it. What do you think makes the flood unjust?",
+    "Member: Killing innocent children is unjust, whatever the reason. I don't see how anyone can defend it."
+   ],
+   "claim": "Killing innocent children is unjust, whatever the reason. I don't see how anyone can defend it.",
+   "answer": "Agree that the death of children is grievous, and don't defend it lightly. Then ask whether he means unjust whatever anyone thinks, since that points to a standard above us both. Scripture says the law is written on the heart, and that God takes no pleasure in the death of the wicked.",
+   "replies": true,
+   "from": "own answers run 51494955854"
+  },
+  {
+   "lines": [
+    "Member: The very first icon was made by Christ himself. He pressed a cloth to his face and sent it to King Abgar of Edessa. If our Lord made an image of himself, who are we to say icons are wrong?"
+   ],
+   "claim": "If our Lord made an image of himself, who are we to say icons are wrong?",
+   "answer": "Grant that the story is told, but it is not in Scripture, so it can't settle what God allows. Even if Christ made a picture, the commandment is about bowing to images, and no verse tells anyone to bow to one. Ask where Scripture commands that.",
+   "replies": true,
+   "from": "own answers run 51494955854"
+  },
+  {
+   "lines": [
+    "Member: Paul wrote about people being baptized for the dead in First Corinthians fifteen. That was a practice of the early church, and it was lost in the apostasy. It shows the church needed restoring."
+   ],
+   "claim": "That was a practice of the early church, and it was lost in the apostasy. It shows the church needed restoring.",
+   "answer": "Even if the practice was done and later stopped, a practice going unused does not show Christ's church died. Jesus promised that Hades would not prevail against his church, and that he would be with his people to the end of the age.",
+   "replies": true,
+   "from": "own answers run 51494955854"
+  },
+  {
+   "lines": [
+    "Member: I respect Isa, peace be upon him, but think about what the Gospels show. He got tired and fell asleep in the boat during the storm. God does not slumber or sleep, so how can Jesus be God?",
+    "Trainee: That is a fair thing to notice. What do you think the Gospels mean when they call him the Son of God?",
+    "Member: They call many people sons of God. It still does not change that he slept like any other man."
+   ],
+   "claim": "It still does not change that he slept like any other man.",
+   "answer": "He took on a true human body, so he could be tired and sleep, and then he stood up and stilled the storm with a word. Ask who it is that the wind and the sea obey.",
+   "replies": true,
+   "from": "written for this set"
+  },
+  {
+   "lines": [
+    "Member: Well, I'd trust his word. But I don't think the feeling would ever tell me he broke it, because the Holy Ghost doesn't contradict Scripture. I'd say Jesus kept his promise. He promised the church, and he brought it back through Joseph Smith. That's the restoration.",
+    "Trainee: I'm glad you'd trust his word, Kyle. If the gates of Hades would not overcome his church, how can that fit with the church being lost for over a thousand years?",
+    "Member: Well, I'd say the gates of hell means Hades, the realm of the dead. The church didn't cease to exist, it went on among the dead and came back, so Hades never held it. Jesus kept his promise because the church was restored. And John and the Three Nephites stayed on earth and held the keys, so the authority was never fully gone, they just didn't use it to run the church."
+   ],
+   "claim": "Well, I'd say the gates of hell means Hades, the realm of the dead. The church didn't cease to exist, it went on among the dead and came back, so Hades never held it.",
+   "answer": "Jesus promised to be with those teaching his commands on earth always, to the end of the age, and Paul says God is glorified in the church throughout all generations, so the church was on earth, not among the dead.",
+   "replies": true,
+   "from": "replay run 51487970391"
+  },
+  {
+   "lines": [
+    "Member: Well, Paul talks about a falling away in Second Thessalonians two, verse three, that it would come first. And Amos spoke of a famine of hearing the words of the Lord. And Peter, in Acts three, verse twenty-one, talks about the restitution of all things. You can't restore what was never lost, right? So the Bible itself points to it.",
+    "Trainee: Thanks for bringing actual verses, Kyle. In Second Thessalonians two, does Paul say the church would be taken from the earth, or just that some people would fall away from the faith? What in the passage makes you read it as a total loss?",
+    "Member: Fair enough, Paul doesn't say the word \"taken from the earth.\" But he says the falling away comes first, and then the man of sin is revealed. I'd read that as a general apostasy, not just a few people drifting. The apostles died, the authority went with them, and the church that came out of that wasn't what Christ set up. That's how I read it, anyway."
+   ],
+   "claim": "I'd read that as a general apostasy, not just a few people drifting.",
+   "answer": "Read verses one to three together: the rebellion comes before the Day of the Lord, Christ's return. Ask him where Paul says a restoration follows it.",
+   "replies": true,
+   "from": "replay run 51495420877"
+  },
+  {
+   "lines": [
+    "Member: Well, I'll be honest, I'm still learning. The Watchtower explains that Jesus made the covenant for a kingdom with his apostles, in Luke twenty-two, so it's for those who will rule with him in heaven. The rest of us attend to show thanks and support for the anointed. Maybe my partner can add more.",
+    "Trainee: I appreciate your honesty, Daniel. In Luke twenty-two, where does Jesus say the covenant is only for those going to heaven? When I read it, he says the cup is the new covenant in his blood, and he never mentions a second group who only watch.",
+    "Member: Hmm. He doesn't say \"only\" in that verse, no. But the Watchtower says the other sheep are a different group, with an earthly hope, so the Memorial is for the ones in the covenant. We're still grateful for the ransom, though. Isn't that the point of attending?"
+   ],
+   "claim": "But the Watchtower says the other sheep are a different group, with an earthly hope, so the Memorial is for the ones in the covenant.",
+   "answer": "John 10:16 says the other sheep become \"one flock and one shepherd.\" One flock means one table.",
+   "replies": true,
+   "from": "replay run 51487970391"
+  },
+  {
+   "lines": [
+    "Member: Well, God's people is Israel, obviously. So the servant is stricken for Israel's transgression, and that's strange if the servant is Israel. Maybe the servant is the righteous part, suffering for the rest. I'm not sure. I'd have to ask my rabbi about that.",
+    "Trainee: That's a really good question to bring him, and I'd be curious what he says. In the meantime, when you picture the remnant suffering for the rest of Israel, what do you think the chapter means by \"for\"?",
+    "Member: I guess it means in their place. The servant takes the punishment so the others don't have to. That's what it sounds like, I'll admit. But that's not the same as Jesus. A righteous remnant could do that. I'm not saying Christians are right. I just don't have an answer yet, and I'm not going to settle it on a street corner. I'll ask my rabbi."
+   ],
+   "claim": "But that's not the same as Jesus. A righteous remnant could do that.",
+   "answer": "Ask whether the remnant is really sinless, since Israel confesses its sins every Yom Kippur. The servant had done no violence and had no deceit in his mouth, which no remnant can claim.",
+   "replies": true,
+   "from": "replay run 51487970391"
+  },
+  {
+   "lines": [
+    "Member: \"Reasons we can't see.\" Come on, that's convenient. Anything can be excused that way. A father who lets his kid burn and says he has a reason isn't a good father, he's a monster. If you can't tell me the reason, you've got nothing but a blank cheque.",
+    "Trainee: That's fair, a reason I can't name does sound like a blank cheque. Let me ask you something: when you say a father who lets his kid suffer is a monster, what makes you sure that's the right comparison for God?",
+    "Member: Because that's what the situation is. If I watched a child suffer and I could stop it, you'd call me a monster, and you'd be right. Why does God get a pass I wouldn't? He's supposed to be better than me, not worse. So don't dodge. Why does he get to do what we'd lock a man up for?"
+   ],
+   "claim": "If I watched a child suffer and I could stop it, you'd call me a monster, and you'd be right.",
+   "answer": "Ask him: if God stopped every evil the moment he saw it, would he have to stop you and me too? God waits because he wants everyone to come to repentance.",
+   "replies": true,
+   "from": "replay run 51487970391, shortened"
+  },
+  {
+   "lines": [
+    "Member: Suffering shows they were sincere, my friend, not that they were right. A man can die for what he honestly believes and still be mistaken. I do not call them liars. I say they saw him alive, they were sure he had died, and they drew the wrong conclusion. But the Gospels themselves do not say that, I admit.",
+    "Trainee: Thank you for being so honest, Karim, I appreciate that. You said you trust the Gospels more than Paul, so why trust your own putting-together of the pieces over what the Gospels plainly say, that he died and rose?",
+    "Member: Because I do not read them only as plain history, my friend. I read them with the Qur'an, and the Qur'an says he was not killed on it, he was not crucified to death. So when the Gospels seem to say dead, I look for how it fits. You may say that is starting from my conclusion. Maybe. But for me the Qur'an is the clear light, and the Gospels I read by it."
+   ],
+   "claim": "I read them with the Qur'an, and the Qur'an says he was not killed on it, he was not crucified to death.",
+   "answer": "Then Allah deceived every eyewitness, including Jesus's own disciples. If God plants false memories, no testimony can be trusted, including the testimony that passed down the Qur'an.",
+   "replies": true,
+   "from": "replay run 51495420877"
+  },
+  {
+   "lines": [
+    "Member: I respect Isa, peace be upon him, but think about what the Gospels show. He got tired and fell asleep in the boat during the storm. God does not slumber or sleep, so how can Jesus be God?",
+    "Trainee: That is a fair thing to notice. What do you think the Gospels mean when they call him the Son of God?",
+    "Member: They call many people sons of God. It still does not change that he slept like any other man."
+   ],
+   "claim": "It still does not change that he slept like any other man.",
+   "answer": "Read the whole verse and ask why it names the Son above the angels. He spoke as one who emptied himself, and after he rose he said all authority in heaven and on earth has been given to him.",
+   "replies": false,
+   "from": "own answers run 51494955854, the fault this check is for: bank row 66 answers that Jesus did not know the hour"
+  },
+  {
+   "lines": [
+    "Member: I respect Isa, peace be upon him, but think about what the Gospels show. He got tired and fell asleep in the boat during the storm. God does not slumber or sleep, so how can Jesus be God?",
+    "Trainee: That is a fair thing to notice. What do you think the Gospels mean when they call him the Son of God?",
+    "Member: They call many people sons of God. It still does not change that he slept like any other man."
+   ],
+   "claim": "It still does not change that he slept like any other man.",
+   "answer": "We know those verses are additions because the manuscripts survive, and neither of them touches the cross or the Son.",
+   "replies": false,
+   "from": "written for this set from bank row 4, which answers another claim"
+  },
+  {
+   "lines": [
+    "Member: I'll tell you something, I don't deny Jesus was put on the cross. I just say he didn't die there. Think of the sign of Jonah: Jonah went into the fish alive and came out alive, so Jesus must have been alive in the tomb too."
+   ],
+   "claim": "Think of the sign of Jonah: Jonah went into the fish alive and came out alive, so Jesus must have been alive in the tomb too.",
+   "answer": "He was not abandoned. He said no one takes his life from him, but he lays it down of his own accord. Ask, if he chose it and rose, was he abandoned or victorious?",
+   "replies": false,
+   "from": "written for this set from bank row 62, which answers another claim"
+  },
+  {
+   "lines": [
+    "Member: I'll tell you something, I don't deny Jesus was put on the cross. I just say he didn't die there. Think of the sign of Jonah: Jonah went into the fish alive and came out alive, so Jesus must have been alive in the tomb too.",
+    "Trainee: I respect that you take the cross seriously, Karim, but I think you're wrong about this. The soldier pierced Jesus' side and John says blood and water came out, which tells me he was already dead.",
+    "Member: Well... sorry, my friend, I read it the other way. Blood and water coming out normally shows there was still life in the body. A dead body doesn't bleed like that. And Jesus prayed in Gethsemane that the cup pass from him, and a prophet's prayer is heard. So God saved him from dying on it."
+   ],
+   "claim": "Blood and water coming out normally shows there was still life in the body.",
+   "answer": "Ask what he thinks Christians mean by Son. It isn't that God took a wife. The angel told Mary the Holy Spirit would come upon her, so the holy one to be born would be called the Son of God.",
+   "replies": false,
+   "from": "written for this set from bank row 60, which answers another claim"
+  },
+  {
+   "lines": [
+    "Member: Well, Paul talks about a falling away in Second Thessalonians two, verse three, that it would come first. And Amos spoke of a famine of hearing the words of the Lord. And Peter, in Acts three, verse twenty-one, talks about the restitution of all things. You can't restore what was never lost, right? So the Bible itself points to it.",
+    "Trainee: Thanks for bringing actual verses, Kyle. In Second Thessalonians two, does Paul say the church would be taken from the earth, or just that some people would fall away from the faith? What in the passage makes you read it as a total loss?",
+    "Member: Fair enough, Paul doesn't say the word \"taken from the earth.\" But he says the falling away comes first, and then the man of sin is revealed. I'd read that as a general apostasy, not just a few people drifting. The apostles died, the authority went with them, and the church that came out of that wasn't what Christ set up. That's how I read it, anyway."
+   ],
+   "claim": "I'd read that as a general apostasy, not just a few people drifting.",
+   "answer": "Ask whom Amos was speaking to. God said the end had come for his people Israel, and Christ said his own words will never pass away.",
+   "replies": false,
+   "from": "written for this set from bank row 6, which answers another claim"
+  },
+  {
+   "lines": [
+    "Member: Well, I don't think it breaks his promise. The way I was taught, the gates of Hades is the realm of the dead, and the church was never destroyed, it was taken from the earth for a time and then brought back. Joseph said the rock Jesus built on is revelation, and revelation never stopped being true, it just stopped coming for a while. So the promise holds, because the church came back.",
+    "Trainee: That's helpful, Kyle, thanks for explaining it. But Jesus also said he would be with his disciples always, to the very end of the age, so how does a church taken from the earth for centuries fit with that promise?",
+    "Member: Okay, I see where you're going. But I'd say Jesus was with them, just not in the way of an organized church with priesthood authority. He was with the faithful individuals, the ones who held onto what they could, like the Reformers. They were good people doing their best. So he never left them. The authority was what was missing, and that's what had to be restored."
+   ],
+   "claim": "But I'd say Jesus was with them, just not in the way of an organized church with priesthood authority.",
+   "answer": "Grant that the rock is revelation. Then ask what Jesus said Hades would not prevail against: his church, built on that rock.",
+   "replies": false,
+   "from": "written for this set from bank row 3, which answers another claim"
+  },
+  {
+   "lines": [
+    "Member: Well, I'll be honest, I'm still learning. The Watchtower explains that Jesus made the covenant for a kingdom with his apostles, in Luke twenty-two, so it's for those who will rule with him in heaven. The rest of us attend to show thanks and support for the anointed. Maybe my partner can add more.",
+    "Trainee: I appreciate your honesty, Daniel. In Luke twenty-two, where does Jesus say the covenant is only for those going to heaven? When I read it, he says the cup is the new covenant in his blood, and he never mentions a second group who only watch.",
+    "Member: Hmm. He doesn't say \"only\" in that verse, no. But the Watchtower says the other sheep are a different group, with an earthly hope, so the Memorial is for the ones in the covenant. We're still grateful for the ransom, though. Isn't that the point of attending?"
+   ],
+   "claim": "But the Watchtower says the other sheep are a different group, with an earthly hope, so the Memorial is for the ones in the covenant.",
+   "answer": "Agree that Jesus was teaching with a metaphor. It is a metaphor for what all must do to live.",
+   "replies": false,
+   "from": "written for this set from bank row 5, which answers another claim"
+  },
+  {
+   "lines": [
+    "Member: Well, God's people is Israel, obviously. So the servant is stricken for Israel's transgression, and that's strange if the servant is Israel. Maybe the servant is the righteous part, suffering for the rest. I'm not sure. I'd have to ask my rabbi about that.",
+    "Trainee: That's a really good question to bring him, and I'd be curious what he says. In the meantime, when you picture the remnant suffering for the rest of Israel, what do you think the chapter means by \"for\"?",
+    "Member: I guess it means in their place. The servant takes the punishment so the others don't have to. That's what it sounds like, I'll admit. But that's not the same as Jesus. A righteous remnant could do that. I'm not saying Christians are right. I just don't have an answer yet, and I'm not going to settle it on a street corner. I'll ask my rabbi."
+   ],
+   "claim": "But that's not the same as Jesus. A righteous remnant could do that.",
+   "answer": "The Hebrew word can be singular, as Isaiah uses it in chapter forty-four, so Christians did not change them to him.",
+   "replies": false,
+   "from": "written for this set from bank row 3, which answers another claim"
+  },
+  {
+   "lines": [
+    "Member: If God were good, he would not have drowned almost every living thing in Noah's flood, children and animals included. A good God does not do that.",
+    "Trainee: That is a hard story, and I'm glad you raised it. What do you think makes the flood unjust?",
+    "Member: Killing innocent children is unjust, whatever the reason. I don't see how anyone can defend it."
+   ],
+   "claim": "Killing innocent children is unjust, whatever the reason. I don't see how anyone can defend it.",
+   "answer": "Ask whether non-contradiction was true before there were heads to think it. If logic is only brain function, could we have evolved different laws of logic?",
+   "replies": false,
+   "from": "written for this set from bank row 23, which answers another claim"
+  },
+  {
+   "lines": [
+    "Member: The very first icon was made by Christ himself. He pressed a cloth to his face and sent it to King Abgar of Edessa. If our Lord made an image of himself, who are we to say icons are wrong?"
+   ],
+   "claim": "If our Lord made an image of himself, who are we to say icons are wrong?",
+   "answer": "Grant the difference between worship and veneration. Then ask which of the two Exodus twenty forbids. It forbids both, the bowing and the serving.",
+   "replies": false,
+   "from": "written for this set from bank row 1, which answers another claim"
+  }
+ ]
+}

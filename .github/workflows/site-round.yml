@@ -62,6 +62,10 @@ on:
         description: "Only try the practice point check (Haiku) on earlier practice tries, site/rounds/point-check-cases.json, instead of any round (costs under a cent)"
         type: boolean
         default: false
+      fit_only:
+        description: "With point_check: ask only the fit check's cases (site/rounds/fit-cases.json: is the coach's answer one to the member's words?), at most $0.15"
+        type: boolean
+        default: false
       replay:
         description: "Only replay the practice ending on the practice conversations kept by these runs (run ids, space between), instead of any round: up to 4 for each group, at most $5. Or the word moments: only have the coach answer the six written moments that no bank row answers, and a reader judge each answer by theology.md (about $1.40)"
         type: string
@@ -382,12 +386,13 @@ jobs:
         env:
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           POINT_CHECK_RUNS: ${{ github.workspace }}/practice-runs
+          TESTS: ${{ inputs.fit_only && 'test/fit-check-live.test.ts' || 'test/point-check-live.test.ts test/fit-check-live.test.ts' }}
         run: |
           if [ -z "$CLAUDE_CODE_OAUTH_TOKEN" ]; then
             echo "Point check not run: the measure environment needs CLAUDE_CODE_OAUTH_TOKEN." | tee -a "$GITHUB_STEP_SUMMARY"
             exit 1
           fi
-          npx vitest run test/point-check-live.test.ts
+          npx vitest run $TESTS
 
   # The practice ending replayed (site/test/practice-ending-live.test.mjs), by hand only (the owner, Dec 22, 2026:
   # "Yes, build it"): each kept conversation up to her line that the ending answered goes to the site's own turn

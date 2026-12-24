@@ -1,5 +1,6 @@
 export const ANSWER_SLOT: string;
 export const LINES_SLOT: string;
+export const CLAIM_SLOT: string;
 export const TURNS_AFTER: number;
 export function words(text: string | null | undefined): string[];
 export type Place = { at: number; quote: string };
@@ -16,6 +17,11 @@ export type Outcome = "left" | "unsure";
 /** What each of the check's two askings found. */
 export type Asked = Found[];
 export function outcomeOf(asked: Asked | undefined, turnsAfter?: number): Outcome;
+/** What each of the fit check's two askings said: that the answer is one to his words, that it is not, or neither. */
+export type Fit = (boolean | null)[];
+export function readFit(text: string | null | undefined): boolean | null;
+export function leadUp(lines: string[] | null | undefined, at: number): string[];
+export function judgeFit(state: EndingState, asked: Fit | null | undefined): "taken" | "another claim's";
 export const STALLED_MOMENT: string;
 export function nearestHers(quoted: string | null | undefined, lines: string[]): string;
 export function isHers(quoted: string | null | undefined, lines: string[]): boolean;
@@ -23,7 +29,7 @@ export type ClaimInput = { own_answer?: unknown; rests_on?: unknown; claim?: unk
 export type Verse = { ref: string; text: string };
 export type Claim = Place & { own?: boolean; rests?: { rows: number[]; theirs: string[] }; verses?: Verse[]; row: number; turnsAfter?: number; next: string; moved?: string; movedThen?: string; answer: string; trySaying: string };
 export type EndInput = { worked?: unknown; next_topic?: unknown; next_member?: unknown };
-export type EndingState = { claim: Claim | false | null; rows: Set<number>; verses: Record<string, string>; theirs: string[]; claims: Map<number, string>; claimBack: boolean; answerBack: boolean; endBack: boolean; answer: { reply: string } | null; faults: string[]; member: string; scene: string; hints: string[]; end: (EndInput & { worked: string; reply_to_them: string }) | null };
+export type EndingState = { claim: Claim | false | null; rows: Set<number>; verses: Record<string, string>; theirs: string[]; claims: Map<number, string>; claimBack: boolean; fitBack: boolean; answerBack: boolean; endBack: boolean; answer: { reply: string } | null; faults: string[]; member: string; scene: string; hints: string[]; end: (EndInput & { worked: string; reply_to_them: string }) | null };
 export function newEnding(member?: string, scene?: string, rows?: Iterable<number | [number, string]>, hints?: string[], own?: { verses?: Record<string, string>; theirs?: string[] }): EndingState;
 export function versesIn(reference: unknown, verses: Record<string, string> | undefined): Verse | null;
 export function rowSays(given: string, cell: string): boolean;
@@ -35,7 +41,7 @@ export function backReply(state: EndingState, verdict: string, checked: Record<s
 export function endFrom(state: EndingState): EndInput & { worked: string; reply_to_them: string };
 export const END_REPLIES: { taken: "ended"; early: "early"; "no answer": "noAnswerYet"; "not hers": "notHers"; "the hint's": "hints" };
 export const ANSWER_REPLIES: { taken: "answered"; "not his": "notHisToSay"; "no answer": "noAnswer" };
-export const CLAIM_REPLIES: { taken: "taken"; "not his": "notHis"; "not theirs": "notTheirs"; "no row": "noRow"; "not that row": "notThatRow"; "never said": "notSaid"; "said before": "saidBefore"; "no basis": "noBasis"; "no verse": "noVerse"; "own words": "ownWords"; none: "noClaim" };
+export const CLAIM_REPLIES: { taken: "taken"; "not his": "notHis"; "not theirs": "notTheirs"; "no row": "noRow"; "not that row": "notThatRow"; "never said": "notSaid"; "said before": "saidBefore"; "no basis": "noBasis"; "no verse": "noVerse"; "own words": "ownWords"; "another claim's": "anotherClaims"; none: "noClaim" };
 export function notHisToSay(reply: unknown, member?: string, scene?: string, lines?: string[]): "thanks" | "goodbye" | "leaving" | "name" | "scene" | null;
 export function saidBefore(words: string, lines: string[], hints?: string[]): boolean;
 export function notSaid(text: string, cell: string | undefined, lines: string[]): boolean;

@@ -1,10 +1,10 @@
 import Anthropic from "@anthropic-ai/sdk";
 import type { Usage } from "./pricing";
 import type { ChatMessage } from "./round";
-import { ANSWER_SLOT, LINES_SLOT, readFound } from "./ending-parts.mjs";
-import type { Asked, Found } from "./ending-parts.mjs";
+import { ANSWER_SLOT, CLAIM_SLOT, LINES_SLOT, readFit, readFound } from "./ending-parts.mjs";
+import type { Asked, Fit } from "./ending-parts.mjs";
 
-export { ANSWER_SLOT, LINES_SLOT };
+export { ANSWER_SLOT, CLAIM_SLOT, LINES_SLOT };
 
 // Whether the trainee gave one answer, looked for by a small model at the end of a practice conversation (the owner,
 // Dec 22, 2026: "Build both"). The coach hands over a claim of the member's and the response bank's answer to it, and
@@ -65,6 +65,36 @@ export function answerCheckRequest(answer: string, lines: string[]) {
   };
 }
 
+const FIT_SYSTEM = "You read a few lines of a practice conversation and an answer a coach picked for the member's words in them, and say whether it is an answer to those words. Reply only as the question asks.";
+
+// Whether the answer the coach hands over is one to the claim he quoted (src/ending-parts.mjs, judgeFit). It asks only
+// that, never whether the answer is true or strong, which is the bank's and the owner's to say. An answer often brings
+// in a verse he never named, which is no fault; the fault is an answer to another claim than the one he made. A doubt
+// counts for the coach's choice, since a good answer lost is a worse ending than a loose one.
+export function fitRequest(claim: string, answer: string, lines: string[]) {
+  return {
+    model: POINT_CHECK_MODEL,
+    max_tokens: 2048,
+    output_config: { effort: "low" as const },
+    system: FIT_SYSTEM,
+    messages: [{
+      role: "user" as const,
+      content: `Where the member's words stand in the conversation:\n${lines.join("\n")}\n\nThe member's words: ${claim}\n\nThe coach's answer: ${answer}\n\n` +
+        "Is the coach's answer an answer to the member's words? It is one when it takes up the claim or question in those words: it grants it, " +
+        "denies it, gives a reason or a verse against it, or asks him about it, even if only in part. It is not one when it " +
+        "answers a different claim, one he does not make in those words, so that he could fairly say, \"But that isn't what I said.\" " +
+        "Being about the same subject is not enough. Do not judge whether the answer is true or strong. When you are " +
+        "unsure, count it as an answer to his words.\n\n" +
+        "Write one line that says what the member claims or asks in those words, and one line that says what claim the coach's answer " +
+        "is given to. Then write only \"Replies: yes\" or \"Replies: no\".",
+    }],
+  };
+}
+
+/** Asks whether an answer is one to his quoted words, given the lines they stand in, twice at once: what each asking
+ *  said, null when it could not say (judgeFit reads the two together). */
+export type FitCheck = (claim: string, answer: string, lines: string[]) => Promise<Fit>;
+
 /** Looks for her lines that give an answer, in the conversation's lines, asked twice at once: for each asking, her
  *  lines as it copied them, [] when it found none, null when it could not say (outcomeOf reads the two together). */
 export type AnswerCheck = (answer: string, lines: string[]) => Promise<Asked>;
@@ -75,26 +105,47 @@ export function failure(error: unknown): string {
   return `${e?.status ?? "no status"}: ${String(e?.message ?? error).slice(0, 300)}`;
 }
 
-/** A check through the API, or none without a key. A check that fails finds nothing out, so nothing is said of what
- *  she left out, and the failure is logged, since it would pass unseen. */
-export function makeAnswerCheck(
-  apiKey: string | undefined,
-  record: (role: "coach", model: string, usage: Usage) => void,
-  onError: (why: string) => void = (why) => console.error(`The answer check failed (${why}).`),
-): AnswerCheck | undefined {
-  if (!(apiKey ?? "").trim()) return undefined;
+type Request = ReturnType<typeof answerCheckRequest> | ReturnType<typeof fitRequest>;
+type Record = (role: "coach", model: string, usage: Usage) => void;
+
+/** A question asked of the API twice at once, each answer as read makes of it: null for one that failed, which is
+ *  logged, since it would pass unseen. */
+function twice<T>(apiKey: string, record: Record, onError: (why: string) => void, read: (text: string) => T | null) {
   const client = new Anthropic({ apiKey });
-  const once = async (answer: string, lines: string[]): Promise<Found> => {
+  const once = async (request: Request): Promise<T | null> => {
     try {
-      const res = await client.messages.create(answerCheckRequest(answer, lines) as Anthropic.MessageCreateParamsNonStreaming);
+      const res = await client.messages.create(request as Anthropic.MessageCreateParamsNonStreaming);
       record("coach", res.model, res.usage);
-      return readFound(res.content.filter((b) => b.type === "text").map((b) => b.text).join("\n"));
+      return read(res.content.filter((b) => b.type === "text").map((b) => b.text).join("\n"));
     } catch (error) {
       onError(failure(error));
       return null;
     }
   };
-  return (answer, lines) => Promise.all([once(answer, lines), once(answer, lines)]);
+  return (request: Request) => Promise.all([once(request), once(request)]);
+}
+
+/** A check through the API, or none without a key. A check that fails finds nothing out, so nothing is said of what
+ *  she left out. */
+export function makeAnswerCheck(
+  apiKey: string | undefined,
+  record: Record,
+  onError: (why: string) => void = (why) => console.error(`The answer check failed (${why}).`),
+): AnswerCheck | undefined {
+  if (!(apiKey ?? "").trim()) return undefined;
+  const ask = twice(apiKey!, record, onError, readFound);
+  return (answer, lines) => ask(answerCheckRequest(answer, lines));
+}
+
+/** The fit check through the API, or none without a key. One that fails leaves the coach's answer as he gave it. */
+export function makeFitCheck(
+  apiKey: string | undefined,
+  record: Record,
+  onError: (why: string) => void = (why) => console.error(`The fit check failed (${why}).`),
+): FitCheck | undefined {
+  if (!(apiKey ?? "").trim()) return undefined;
+  const ask = twice(apiKey!, record, onError, readFit);
+  return (claim, answer, lines) => ask(fitRequest(claim, answer, lines));
 }
 
 /** The same check asked through the local bridge (local/coach-bridge.mjs, POST /find), where the coach runs on Claude
@@ -105,7 +156,7 @@ export const makeBridgeCheck = (url: string, onError: (why: string) => void = (w
     try {
       const res = await fetch(url.replace(/\/$/, "") + "/find", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ request: answerCheckRequest(ANSWER_SLOT, [LINES_SLOT]), answer, lines }) });
       if (!res.ok) throw new Error(String(res.status));
-      return ((await res.json()) as { found: Found[] }).found;
+      return ((await res.json()) as { found: Asked }).found;
     } catch (error) {
       onError(String((error as Error)?.message ?? error).slice(0, 300));
       return [null, null];
