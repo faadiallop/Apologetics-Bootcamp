@@ -150,10 +150,16 @@ describe("C19: the website says the verse's words from the list", () => {
         "John one twenty-nine calls him the Lamb.", "John one, one says he was God.", "Read John three sixteen.", "John one fourteen to eighteen says it.",
         "As Romans 1:14 says, he came.", "As Romans one, verse fourteen says, he came.", "Romans chapter one says it.", "Chapter one of Romans says it.", "First John one, verse fourteen says it.",
         "See First Corinthians fifteen.", "Read Psalm one hundred and nineteen.", "Psalm twenty-two pictures a man pierced.", "Psalm one ten calls him Lord.",
-        "The twenty-second Psalm pictures him.", "The 110th Psalm calls him Lord.", "The fifty-third chapter of Isaiah tells it.", "In the first chapter of Mark he is baptised.",
+        "The twenty-second Psalm pictures him.", "The 110th Psalm calls him Lord.", "The fifty-third chapter of Isaiah tells it.", "In the first chapter of Mark he is baptised.", "Read John chapters one and twenty.",
+        // The words that come after a place are any at all, not only a pause or "says".
+        "John twenty twenty-eight records Thomas calling him God.", "In John eight fifty-eight Jesus takes God's own name.", "In Hebrews one eight the Father calls the Son God.",
+        "Paul says in Colossians two nine that all the fullness lives in him.", "Isaiah nine six promises a child called Mighty God.", "In Mark four thirty-eight he sleeps, and then he stills the storm.",
+        "In Philippians two Paul says he emptied himself.", "Isaiah fifty-three was written seven hundred years before Jesus.", "Isaiah fifty-three foretold a servant who would be pierced.",
+        "In Mark four Jesus sleeps on a cushion.", "Hebrews two explains why he had to be made like us.", "First Corinthians fifteen lists them.", "In Genesis one God makes man in his image.",
       ],
       "Isaiah 53:5": [
         "Isaiah fifty-three, verses five and six, says it.", "Isaiah fifty-three, verses five to twelve, says it.", "Isaiah 53:5-12 says it.", "Read verses five, six and seven.", "The ninth chapter of Isaiah says it.",
+        "Isaiah fifty-three, verses five and six say he carried our sins.", "Verses five and six tell us he was pierced for us.", "Isaiah 53, verses 5 and 6 show it.",
       ],
     };
     for (const [rest, all] of Object.entries(others)) for (const words of all) expect(both(rest, words), words).toEqual(["own words", "own words"]);
@@ -181,7 +187,7 @@ describe("C19: the website says the verse's words from the list", () => {
       "Isaiah, seven hundred years before Jesus, described a servant who would be pierced for others.", "Isaiah, 700 years before Jesus, wrote it.", "In Isaiah one man bears the sin of many.",
       "In Daniel, one like a son of man is given a kingdom that never ends.", "Matthew, one of the twelve, was a Jew who believed.", "In Genesis, three men come to Abraham.",
       "In Acts, three thousand people believed in one day.", "In Acts three thousand believed.", "Daniel, one thing I'd like to ask is who he is.", "Mark, one question: who is he?",
-      "He's God's Son, and the disciples' boat was real.", "He was three days and three nights in the tomb.", "John was the one who saw him.", "He is one God in three persons.", "The first question is who he is.",
+      "He's God's Son, and the disciples' boat was real.", "He was three days and three nights in the tomb.", "John was the one who saw him.", "In Daniel one comes on the clouds.", "In Acts two men in white stand by them.", "In Genesis three visitors come to Abraham.", "Go back to that word one more time.", "He is one God in three persons.", "The first question is who he is.",
     ]) expect(both("John 1:14", words), words).toEqual(["taken", "taken"]);
   });
 

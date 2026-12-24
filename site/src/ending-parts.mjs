@@ -282,24 +282,33 @@ const figures = (text) => String(text)
 /** Whether words hold a quotation, in any of the marks one is written in; an apostrophe is none. */
 const quotes = (text) => /["\u201c-\u201f\u2018\u201a\u00ab\u00bb\u2039\u203a]|(?:^|[\s(,:;\u2014])'(?!(?:tis|twas|em|cause|til|n)\b|\d\ds)(?=\S).*?\S'(?=[\s).,:;!?\u2014]|$)/i.test(text);
 
-// What follows a number that names a place, where the number alone does not show it: "John eight says", not "In Isaiah one man".
-const PLACED = "(?!\\d)(?=\\s*(?:$|[.,;:!?)\\u2014])|\\s+(?:says|said|tells|shows|teaches|gives|speaks|reads|describes|calls|puts|makes|means|answers|is|has|does|where|when|with|and|or|for|to|on|in|as|at|again|too|also|about|itself|first|next|then|before|after)\\b)";
+// Whether a number said in words is a place or a count shows only in what follows it. After a book's name it is a place
+// ("In Philippians two Paul says") unless it counts something ("In Genesis three men come"). "One", and a number that only
+// trails a place, is more often a count, so it is a place only before a mark, a name or a word that goes with one.
+const COUNTED = "(?:or\\s+#|(?:hundred|thousand|million|years?|centur(?:y|ies)|generations?|months?|weeks?|days?|nights?|times?|hours?|more|other|others|another|of|m[ae]n|wom[ae]n|people|persons?|child|children|sons?|brothers?|sisters?|friends?|" +
+  "young|blind|faithful|disciples|apostles|witness(?:es)?|visitors?|angels?|thieves|robbers|criminals|kings?|kingdoms?|beasts?|prophets?|servants?|tribes|plagues|commandments|loaves|nations?|gods|natures?|names?|words?|" +
+  "books?|chapters|verses|things?|reasons?|questions?|points?|ways?|lines?|parts?|sides)\\b)";
+const PLACE = `(?!\\d|\\s+${COUNTED})`;
+const AFTER = "(?!\\d)(?=\\s*(?:$|[.,;:!?)\\u2014])|['\\u2019]s\\b|\\s+(?:[A-Z]|(?:says?|said|tells?|told|shows?|teach(?:es)?|gives?|gave|speaks?|spoke|reads?|describes?|calls?|names?|opens|begins|puts?|makes?|means?|answers|is|are|has|have|does|do|where|when|with|and|or|for|to|on|in|as|at|that|again|too|also|about|itself|first|next|then|before|after)\\b))" + PLACE;
 const NAMED = `(?:(?<nth>First|Second|Third|[123])\\s+)?\\b(?<book>${BOOK})`;
 const VERSE = "[Vv](?:erses?|v?\\.)\\s+";
-const MORE = `(?<more>(?:(?:\\s*[-\\u2013]\\s*|\\s+(?:to|through)\\s+)#?\\d+(?!\\d)|,?\\s+(?:and\\s+)?#?\\d+${PLACED})*)`;
+const RANGE = "(?:\\s*[-\\u2013]\\s*|\\s+(?:to|through)\\s+)#?\\d+(?!\\d)", ALSO = "(?:,\\s*(?:and\\s+)?|\\s+and\\s+)#?\\d+";
+const MANY = `(?<=[Vv](?:erses|v\\.)\\s+#?\\d+)(?!\\d)(?:${RANGE}|${ALSO}${PLACE}(?!\\s+(?:${BOOK})\\b))*`;
+const MORE = `(?<more>${MANY}|(?:${RANGE}|${ALSO}${AFTER}(?!\\s+(?:${BOOK})\\b))*)`;
 const PLACES = [
   // "John 1:14", "John one, verse fourteen", "chapter 8 verse 7", "Isaiah 53, verses 5 and 6"
   `(?:${NAMED},?\\s+)?(?:\\b[Cc]hapter\\s+)?(?<![\\d.])#?(?<chapter>\\d+)(?:\\s*:\\s*(?=\\d)|,?\\s+(?:and\\s+)?${VERSE}#?)(?<verse>\\d+)(?!\\d)${MORE}`,
-  // "John 8.7", "John one twenty-nine"
-  `${NAMED}\\s+#?(?<chapter>\\d+)(?:\\.|,?\\s+)#?(?<verse>\\d+)${PLACED}${MORE}`,
-  // "John eight says", "John 8", "Romans chapter one"
-  `${NAMED}\\s+#(?<chapter>\\d+)${PLACED}`,
-  `${NAMED}\\s+(?<chapter>\\d+)(?!\\d|\\s+(?:hundred|thousand|million|years?|centuries|days?|times|men|people|things|reasons|questions)\\b)`,
-  `${NAMED},?\\s+chapter\\s+#?(?<chapter>\\d+)`,
+  // "John 8.7", "John one twenty-nine", "John one, twenty-nine"
+  `${NAMED}\\s+#?(?<chapter>\\d+)(?:(?:\\.|\\s+)#?(?<verse>\\d+)${PLACE}|,\\s+#?(?<other>\\d+)${AFTER})${MORE}`,
+  // "In John eight he says", "John 8", "John one says", "Romans chapter one"
+  `${NAMED}\\s+(?!#1\\b)#?(?<chapter>\\d+)${PLACE}`,
+  `${NAMED}\\s+#(?<chapter>1)${AFTER}`,
+  `${NAMED},?\\s+chapters?\\s+#?(?<chapter>\\d+)`,
   `\\b[Cc]hapter\\s+#?(?<chapter>\\d+)(?:,?\\s+${VERSE}#?\\d+)?\\s+(?:of|in)\\s+${NAMED}`,
   // "chapter eight" and "verses five and six", with no book
-  "\\b[Cc]hapter\\s+#?(?<chapter>\\d+)",
-  `\\b${VERSE}#?(?<verse>\\d+)(?!\\d)${MORE}`,
+  "\\b[Cc]hapters?\\s+#?(?<chapter>\\d+)",
+  "\\b[Cc]hapters\\s+#?\\d+\\s+(?:to|through|and)\\s+#?(?<chapter>\\d+)",
+  `\\b${VERSE}#?(?<verse>\\d+)(?!\\d|\\s+more\\b)${MORE}`,
 ].map((place) => new RegExp(place, "g"));
 
 /** Whether words name a place in Scripture that he did not hand over, in figures or in words, as he is told to say one: a
@@ -309,12 +318,12 @@ function namesOther(text, verses) {
   const bare = (book) => book.toLowerCase().replace(/^psalms$/, "psalm");
   const handed = verses.map((v) => v.ref.match(/^(?:([123]) )?(.+) (\d+):(\d+)(?:\u2013(\d+))?$/)).filter(Boolean)
     .map((m) => ({ nth: Number(m[1] ?? 0), book: bare(m[2]), chapter: Number(m[3]), first: Number(m[4]), last: Number(m[5] ?? m[4]) }));
-  return PLACES.some((place) => [...said.matchAll(place)].some(({ groups: { nth, book, chapter, verse, more } }) => {
+  return PLACES.some((place) => [...said.matchAll(place)].some(({ groups: { nth, book, chapter, verse, other, more } }) => {
     const which = nth ? Number(nth) || ["First", "Second", "Third"].indexOf(nth) + 1 : 0;
     // The book's number may be left off, except for John, whose Gospel has none.
     const inBook = (h) => !book || (h.book === bare(book) && (h.nth === which || (!which && h.book !== "john")));
     const there = handed.filter((h) => inBook(h) && (!chapter || h.chapter === Number(chapter)));
-    return !there.length || [verse, ...(more ?? "").match(/\d+/g) ?? []].some((n) => n && !there.some((h) => Number(n) >= h.first && Number(n) <= h.last));
+    return !there.length || [verse ?? other, ...(more ?? "").match(/\d+/g) ?? []].some((n) => n && !there.some((h) => Number(n) >= h.first && Number(n) <= h.last));
   }));
 }
 
