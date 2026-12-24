@@ -247,7 +247,7 @@ describe("an answer to another claim than the one he quoted, through the bridge"
     expect(fits).toEqual([asked[0], asked[0], asked[1], asked[1]]);
     // Only the answer that was taken is looked for in her lines.
     expect(checks).toHaveLength(2);
-    expect(trace.filter((s: { kind: string }) => s.kind === "fit").slice(-2).map((s: { said: string }) => s.said)).toEqual(["no | no", "yes | yes"]);
+    expect((trace as { kind: string; said: string }[]).filter((s) => s.kind === "fit").slice(-2).map((s) => s.said)).toEqual(["no | no", "yes | yes"]);
   }, 20000);
 
   it("is left out the second time, and the ending still goes out", async () => {
@@ -258,4 +258,18 @@ describe("an answer to another claim than the one he quoted, through the bridge"
     expect(reply.text).not.toContain(jonah.input.try_saying);
     expect(reply.practiceEnd?.worked).toContain("so why trust your own putting-together of the pieces");
   }, 20000);
+
+  // Claude Code may run the tools of one message side by side; the live site takes them in order.
+  it("is judged before a part called beside it", async () => {
+    const other = { ...jonah, input: { ...jonah.input, answer: "He was not abandoned. He lays down his life of his own accord." } };
+    const beside = <T extends object>(b: T) => ({ ...b, beside: true });
+    const claims = await ending([[[beside(other), beside(jonah)], [karimEnd]]], kept("karim"), "none", "islam", [other.input.answer]);
+    expect(answers(claims.replies)).toEqual([CHECKED.anotherClaims, CHECKED.taken, CHECKED.ended]);
+    expect(claims.reply.text).toContain(jonah.input.answer);
+    const end = await ending([[[beside(other), beside(karimEnd)], [jonah], [karimEnd]]], kept("karim"), "none", "islam", [other.input.answer]);
+    const [first, second, ...rest] = answers(end.replies);
+    expect([first, ...rest]).toEqual([CHECKED.anotherClaims, CHECKED.taken, CHECKED.ended]);
+    expect(second).toContain(CHECKED.early);
+    expect(end.reply.text).not.toContain(other.input.answer);
+  }, 30000);
 });

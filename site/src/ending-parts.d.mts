@@ -29,7 +29,7 @@ export type ClaimInput = { own_answer?: unknown; rests_on?: unknown; claim?: unk
 export type Verse = { ref: string; text: string };
 export type Claim = Place & { own?: boolean; rests?: { rows: number[]; theirs: string[] }; verses?: Verse[]; row: number; turnsAfter?: number; next: string; moved?: string; movedThen?: string; answer: string; trySaying: string };
 export type EndInput = { worked?: unknown; next_topic?: unknown; next_member?: unknown };
-export type EndingState = { claim: Claim | false | null; rows: Set<number>; verses: Record<string, string>; theirs: string[]; claims: Map<number, string>; claimBack: boolean; fitBack: boolean; answerBack: boolean; endBack: boolean; answer: { reply: string } | null; faults: string[]; member: string; scene: string; hints: string[]; end: (EndInput & { worked: string; reply_to_them: string }) | null };
+export type EndingState = { claim: Claim | false | null; rows: Set<number>; verses: Record<string, string>; theirs: string[]; claims: Map<number, string>; claimBack: boolean; fitBack: boolean; stray: { answer: string; trySaying: string } | null; answerBack: boolean; endBack: boolean; answer: { reply: string } | null; faults: string[]; member: string; scene: string; hints: string[]; end: (EndInput & { worked: string; reply_to_them: string }) | null };
 export function newEnding(member?: string, scene?: string, rows?: Iterable<number | [number, string]>, hints?: string[], own?: { verses?: Record<string, string>; theirs?: string[] }): EndingState;
 export function versesIn(reference: unknown, verses: Record<string, string> | undefined): Verse | null;
 export function rowSays(given: string, cell: string): boolean;

@@ -14,7 +14,7 @@ import type { GroupId } from "../src/card";
 // each time the site asked him, as the bridge's record of a round shows it (GET /trace, rounds/coach-steps.mjs).
 // Taken from test/practice-ending-replay.test.ts, which keeps its own copy.
 
-export type Block = { say: string } | { tool: string; input?: Record<string, unknown> };
+export type Block = { say: string } | { tool: string; input?: Record<string, unknown>; beside?: boolean };
 
 export function useFakeCoach() {
   const root = mkdtempSync(join(tmpdir(), "practice-ending-"));
@@ -73,8 +73,10 @@ export function useFakeCoach() {
     }
     out({ type: "stream_event", event: { type: "message_delta", usage: { input_tokens: 1, output_tokens: 1 } } });
     out({ type: "stream_event", event: { type: "message_stop" } });
+    // Calls marked beside are all sent before any is answered, as Claude Code may do with one message's.
+    const besides = calls.filter(([, b]) => b.beside).map(([id, b]) => [id, ask("tools/call", { name: b.tool, arguments: b.input ?? {} })]);
     for (const [id, b] of calls) {
-      const r = await ask("tools/call", { name: b.tool, arguments: b.input ?? {} });
+      const r = await (besides.find(([x]) => x === id)?.[1] ?? ask("tools/call", { name: b.tool, arguments: b.input ?? {} }));
       replies.push([b.tool, r.result.content[0].text]);
       appendFileSync(${JSON.stringify(runs)}, JSON.stringify({ replies }) + "\\n");
       out({ type: "user", message: { content: [{ type: "tool_result", tool_use_id: id }] } });

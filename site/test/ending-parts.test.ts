@@ -381,6 +381,16 @@ describe("whether the answer is one to the words he quoted (judgeFit)", () => {
     expect(state.claim).toMatchObject({ quote: hour.claim, row: 0, answer: "", trySaying: "" });
   });
 
+  // The review of pull request 524: a right answer after the send-back, with the line to try that went with the stray one.
+  it("leaves out the words to try that went with the answer sent back, unless that answer is given again to words it does take up", () => {
+    const state = begin();
+    expect(judgeFit(state, [false, false])).toBe("another claim's");
+    judgeClaim(state, { ...hour, row: 65, row_says: new Map(rows).get(65), answer: "Ask whether John is reliable when it says this." }, LINES);
+    expect(state.claim).toMatchObject({ row: 65, trySaying: "" });
+    judgeClaim(state, { ...hour, claim: "They call many people sons of God." }, LINES);
+    expect(state.claim).toMatchObject({ row: 66, trySaying: hour.try_saying });
+  });
+
   it("leaves out an answer of his own the same way, with the verses it rests on", () => {
     const own = { ...hour, row: 0, row_says: "", answer: "", own_answer: "He said he would rise again.", rests_on: "Mark 8:31" };
     const state = newEnding("Karim", "", rows, [], { verses: { "Mark 8:31": "Then He began to teach them." } });
@@ -420,6 +430,7 @@ describe("whether the answer is one to the words he quoted (judgeFit)", () => {
     expect(readFit("He claims he slept.\nThe answer is on the hour.\nReplies: no")).toBe(false);
     expect(readFit("**Replies: yes**")).toBe(true);
     expect(readFit("Replies: no\nOn reflection:\nReplies: Yes.")).toBe(true);
+    for (const text of ['"Replies: no"', "> Replies: no", "2. Replies: no", "Replies: \"no\"", "\u201cReplies: no\u201d"]) expect(readFit(text), text).toBe(false);
     for (const text of ["", "It replies.", "Replies: nothing here", null]) expect(readFit(text), String(text)).toBeNull();
   });
 

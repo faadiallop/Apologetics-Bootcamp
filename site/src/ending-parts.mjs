@@ -209,7 +209,7 @@ export function outcomeOf(asked, turnsAfter = TURNS_AFTER) {
 
 /** What one asking said of whether his answer is one to the words he quoted: true, false, or null when it said neither. */
 export function readFit(text) {
-  const said = [...String(text ?? "").matchAll(/^[\s*_-]*Replies[\s*_]*:[\s*_]*(yes|no)\b/gim)].at(-1);
+  const said = [...String(text ?? "").matchAll(/^[\s*_>\d.)"'\u201c\u2018-]*Replies[\s*_]*:[\s*_"'\u201c\u2018]*(yes|no)\b/gim)].at(-1);
   return said ? said[1].toLowerCase() === "yes" : null;
 }
 
@@ -227,6 +227,7 @@ export function judgeFit(state, asked) {
   if (!Array.isArray(asked) || asked.length < 2 || !asked.every((said) => said === false)) return "taken";
   if (!state.fitBack) {
     state.fitBack = true;
+    state.stray = { answer: state.claim.answer, trySaying: state.claim.trySaying };
     state.claim = null;
     state.faults = ["another claim's"];
     return "another claim's";
@@ -392,7 +393,7 @@ export const newEnding = (member = "", scene = "", rows = [], hints = [], own = 
   const list = [...rows];
   return { claim: null, rows: new Set(list.map((r) => (Array.isArray(r) ? r[0] : r))), claims: new Map(list.filter(Array.isArray)),
     verses: own.verses ?? {}, theirs: own.theirs ?? [],
-    member, scene, hints, claimBack: false, fitBack: false, answerBack: false, endBack: false, answer: null, faults: [], end: null };
+    member, scene, hints, claimBack: false, fitBack: false, stray: null, answerBack: false, endBack: false, answer: null, faults: [], end: null };
 };
 
 /** Whether words given as what a row's member says are copied from that row's first cell: six words in a row, or all
@@ -507,9 +508,12 @@ export function judgeClaim(state, input, lines) {
   state.faults = [];
   if (faults.some((f) => f === "not his" || f === "never said")) { state.claim = false; return "none"; }
   const noAnswer = noRow || notThat || Boolean(mine?.faults.length);
+  const answer = noAnswer ? "" : string(mine ? input.own_answer : input.answer), trySaying = string(input.try_saying);
+  // The words to try that went with an answer sent back as another claim's (judgeFit) don't go with a new one.
+  const stray = state.stray && state.stray.trySaying === trySaying && state.stray.answer !== answer;
   state.claim = { ...place, row: noAnswer || mine ? 0 : input.row, ...(mine && !noAnswer ? { own: true, rests: { rows: mine.rows, theirs: mine.theirs }, verses: mine.verses } : {}), turnsAfter: herTurns(lines).filter((t) => t.at > place.at).length,
     next: next ?? "", moved: pair?.moved ?? "", movedThen: pair?.movedThen ?? "",
-    answer: noAnswer ? "" : string(mine ? input.own_answer : input.answer), trySaying: repeated || noAnswer ? "" : string(input.try_saying) };
+    answer, trySaying: repeated || noAnswer || stray ? "" : trySaying };
   return "taken";
 }
 

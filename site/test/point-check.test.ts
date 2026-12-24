@@ -347,6 +347,10 @@ describe("the fit check", () => {
     expect(told).toEqual(["signed out", "signed out"]);
   });
 
+  it("tells the coach all that a new answer needs", () => {
+    for (const part of ["another claim", "its member's words copied word for word", "its answer", "own_answer", "rests_on", "new words to try"]) expect(CHECKED.anotherClaims).toContain(part);
+  });
+
   it("sends the coach back once for another answer, and then the ending goes out with none and nothing to try", async () => {
     const asked: unknown[] = [];
     const go = async (turns: Block[][], says: (boolean | null)[]) => {
