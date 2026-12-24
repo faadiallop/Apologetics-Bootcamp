@@ -12,7 +12,7 @@ import type { ChatMessage } from "./round";
 import { toolMarkupFilter } from "./markup";
 import { ANSWER_SLOT, LINES_SLOT, answerCheckRequest, conversationLines, fitRequests, traineeLines } from "./point-check";
 import type { AnswerCheck, FitCheck } from "./point-check";
-import { ANSWER_REPLIES, CLAIM_REPLIES, STALLED_MOMENT, END_REPLIES, backReply, endFrom, hintsIn, judgeAnswer, judgeClaim, judgeEnd, judgeFit, leadUp, newEnding, outcomeOf, rowClaim } from "./ending-parts.mjs";
+import { CLAIM_REPLIES, STALLED_MOMENT, END_REPLIES, answerReply, backReply, endFrom, hintsIn, judgeAnswer, judgeClaim, judgeEnd, judgeFit, leadUp, newEnding, outcomeOf, rowClaim } from "./ending-parts.mjs";
 import type { Asked } from "./ending-parts.mjs";
 import { coachingToSay, heldWords, memberSays, secondTryOf, triedWords } from "./ending";
 import { memberName } from "./member-name";
@@ -451,7 +451,7 @@ export function coachWith(record: Record, tools: Set<string>, group: GroupId | u
             touched = true;
             const verdict = judgeAnswer(ending, block.input as object, lines);
             if (verdict === "taken") sayMember(ending.answer?.reply ?? "");
-            content = backReply(ending, verdict, CHECKED, ANSWER_REPLIES) || CHECKED[ANSWER_REPLIES[verdict]];
+            content = answerReply(ending, verdict, CHECKED);
           } else if (block.name === "check_point") {
             touched = true;
             let verdict: ReturnType<typeof judgeClaim> | ReturnType<typeof judgeFit> = judgeClaim(ending, block.input as object, lines);

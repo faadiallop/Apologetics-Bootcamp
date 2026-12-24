@@ -36,7 +36,7 @@ describe("the member's rules, given at each line of his", () => {
     await takeTurn(session, "Jesus says men can't kill the soul.", models);
     await takeTurn(session, "But why?", models);
     expect(last()).toMatch(/only said again, with nothing new behind it, a point they had already answered, he does not say it again now: he tries a recorded escape/);
-    expect(last()).toMatch(/he makes none up; and he never owns to not having one the same way twice/);
+    expect(last()).toMatch(/he makes none up, and each time he says he has none, he says it in new words/);
   });
 
   // givenNames read the note's quotation as the trainee's words: "this is Mark sixteen" made Mark a name they gave.

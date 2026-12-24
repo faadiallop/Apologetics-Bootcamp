@@ -42,6 +42,7 @@ export function judgeEnd(state: EndingState, input: EndInput, lines: string[]): 
 export function backReply(state: EndingState, verdict: string, checked: Record<string, string>, table: Record<string, string>): string;
 export function endFrom(state: EndingState): EndInput & { worked: string; reply_to_them: string };
 export const END_REPLIES: { taken: "ended"; early: "early"; "no answer": "noAnswerYet"; "not hers": "notHers"; "the hint's": "hints" };
+export function answerReply(state: EndingState, verdict: ReturnType<typeof judgeAnswer>, checked: Record<string, string>): string;
 export const ANSWER_REPLIES: { taken: "answered"; "not his": "notHisToSay"; "no answer": "noAnswer" };
 export const CLAIM_REPLIES: { taken: "taken"; "not his": "notHis"; "not theirs": "notTheirs"; "no row": "noRow"; "not that row": "notThatRow"; "never said": "notSaid"; "said before": "saidBefore"; "no basis": "noBasis"; "no verse": "noVerse"; "own words": "ownWords"; "another claim's": "anotherClaims"; none: "noClaim" };
 export function notHisToSay(reply: unknown, member?: string, scene?: string, lines?: string[]): "thanks" | "goodbye" | "leaving" | "name" | "scene" | null;

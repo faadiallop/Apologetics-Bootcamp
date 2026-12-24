@@ -165,6 +165,22 @@ describe("C13: the trainee always hears the goodbye and the coaching of the part
     expect(got.roundEnded).toBe("practice");
   });
 
+  // The review of the end's asking again: once the claim is settled, the answer's reply points to the end, not back to
+  // check_point, so that a claim that went back too still leaves a step for the end.
+  it("gives the whole coaching when his answer went back, the claim went back, and the end asked for the answer", async () => {
+    const plays = [bad.answer, bad.claim, () => reply(use("check_point", claim)), () => reply(use("end_practice", finish)),
+      () => reply(use("answer_last_words", { reply: "I would need to see a Gospel that says it." })), () => reply(use("end_practice", finish))];
+    const told: string[] = [];
+    let n = 0;
+    const got = await coachWith(() => {}, tools, "islam", async (messages) => { told.push(JSON.stringify(messages.at(-1)!.content)); return plays[n++](); })
+      .coach(history(POINT), () => {});
+    expect(told[5]).toContain("now call end_practice");
+    expect(told[5]).not.toContain("now call check_point");
+    expect(got.text).toMatch(new RegExp(`^<member>I would need to see a Gospel that says it\\. ${goodbye}</member> Coach here\\.`));
+    expect(got.practiceEnd?.worked).toBe(finish.worked);
+    expect(got.practiceEnd?.next_topic).toBe("crucifixion");
+  });
+
   it("sends a part back at most once, naming all its faults together", () => {
     const state = newEnding("Karim", "", [[36, words.get(36)!]]);
     const input = { ...claim, claim: "Words he never said at all in any of his lines here.", row: 999 };

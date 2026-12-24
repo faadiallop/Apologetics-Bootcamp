@@ -607,6 +607,11 @@ export const END_REPLIES = { taken: "ended", early: "early", "no answer": "noAns
 /** The site's answer to each verdict on his answer to her last words, by its name in CHECKED (src/anthropic.ts). */
 export const ANSWER_REPLIES = { taken: "answered", "not his": "notHisToSay", "no answer": "noAnswer" };
 
+/** What the site tells the coach of his answer to her last words. One taken after his claim was settled, as when the end
+ *  went back for it, leaves only the end to hand over: sent to check_point again, he would run out of steps. */
+export const answerReply = (state, verdict, checked) =>
+  verdict === "taken" && state.claim !== null ? checked.taken : backReply(state, verdict, checked, ANSWER_REPLIES);
+
 /** The ending as the website says it when the coach never handed it over, or stopped before it: the parts that were
  *  taken, and none for the rest. */
 export function endFrom(state) {

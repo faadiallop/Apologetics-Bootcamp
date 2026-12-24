@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { askClaudeCode, askFit, findAnswer } from "./point-check.mjs";
-import { ANSWER_REPLIES, CLAIM_REPLIES, END_REPLIES, backReply, endFrom, hintsIn, judgeAnswer, judgeClaim, judgeEnd, judgeFit, leadUp, newEnding, outcomeOf, rowClaim } from "../src/ending-parts.mjs";
+import { CLAIM_REPLIES, END_REPLIES, answerReply, backReply, endFrom, hintsIn, judgeAnswer, judgeClaim, judgeEnd, judgeFit, leadUp, newEnding, outcomeOf, rowClaim } from "../src/ending-parts.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.COACH_BRIDGE_PORT || 8788);
@@ -235,7 +235,7 @@ createServer(async (req, res) => {
       if (url.pathname === "/answer") {
         const verdict = judgeAnswer(found.state, args, found.lines);
         if (verdict === "taken") found.answered?.(found.state.answer.reply);
-        return backReply(found.state, verdict, found.checked, ANSWER_REPLIES);
+        return answerReply(found.state, verdict, found.checked);
       }
       if (url.pathname === "/check") {
         let verdict = judgeClaim(found.state, args, found.lines);
