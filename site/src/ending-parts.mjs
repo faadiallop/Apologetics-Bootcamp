@@ -539,21 +539,100 @@ function lastWords(lines) {
 const FAREWELL = /\b(?:good ?bye|bye|take care|see you|talk (?:to you )?(?:later|soon)|thanks|thank you|have a (?:good|great|nice|blessed)|that'?s all|(?:i|we) (?:have|need|got) to go|gotta go|god bless)\b/i;
 
 /** Whether her last words need no answer from him: she said none, or only a goodbye (a farewell and no question, in a
- *  line of fifteen words or fewer). */
-export function onlyGoodbye(lines) {
+ *  line of fifteen words or fewer), or nothing but courtesies. */
+export function onlyGoodbye(lines, member = "") {
   const said = lastWords(lines).trim();
-  return !said || (FAREWELL.test(said) && !said.includes("?") && words(said).length <= 15);
+  return !said || (FAREWELL.test(said) && !said.includes("?") && words(said).length <= 15) || courtesies(lines, member);
+}
+
+// The words people part with, as whole phrases: anything left over could be a point of hers, or no goodbye at all ("Take
+// care, the servant is one man"; "Thanks for listening, now let me answer"). Speech recognition may leave out the stops.
+const TODAY = "(?: (?:today|tonight|this (?:morning|afternoon|evening)))?";
+const WITH_YOU = "(?: (?:with|to) (?:you|me|us)| you| me)?";
+const GOOD = "(?:good|nice|great|lovely|wonderful)";
+const PARTS = [
+  "good ?bye", "bye(?: bye)?(?: for now)?", "good ?night", "take care(?: of yourself)?", "talk (?:to you )?(?:later|soon)", "until next time",
+  `have (?:a|yourself a) (?:very |really )?(?:good|nice|great|lovely|wonderful|blessed) (?:day|night|evening|afternoon|morning|weekend|week|rest of your (?:day|evening|night)|time|one|christmas|holiday)`,
+];
+// Words that part from him too, unless he has just asked her something, which they could answer ("What did he tell the
+// woman?" "Go in peace.").
+const PARTS_UNASKED = [
+  "go well", "go in peace", "go with god", "see you(?: (?:later|soon|around|next (?:time|week)))?",
+  "i(?:ve| have)? (?:got to|have to|need to|must) (?:go|get going|be going|run|head out)(?: now)?", "(?:ive )?gotta (?:go|run)",
+];
+// Words that part from him late in a talk, beside a wish or a goodbye; alone they may thank him for what he just said.
+const PARTS_LATE = [
+  `(?:thank you|thanks)(?: so much| very much| a lot| again)? for (?:talking|speaking|chatting|sitting(?: down)?|listening|meeting)${WITH_YOU}${TODAY}`,
+  `(?:thank you|thanks)(?: so much| very much| a lot| again)? for (?:your time|the (?:${GOOD} )?(?:talk|chat|conversation|time))${TODAY}`,
+  `(?:it was |its been |it has been )?(?:so |very |really )?(?:a )?(?:${GOOD}|pleasure) (?:talking|speaking|chatting|meeting)${WITH_YOU}${TODAY}`,
+  `(?:i|we)(?:ve| have)? (?:really )?enjoyed (?:(?:talking|speaking|chatting)${WITH_YOU}|(?:our|this|the) (?:talk|chat|conversation))${TODAY}`,
+];
+const WISHES = [
+  "you too", "same to you", "peace (?:be )?(?:to|with|upon) you", "(?:may )?god bless(?: you)?(?: and your family)?", "god be with you", "merry christmas", "happy (?:new year|holidays|hanukkah|easter)",
+  "(?:go )?enjoy (?:the|your|the rest of your|the rest of the) (?:party|day|evening|night|meal|dinner|service|holiday|weekend)",
+];
+const THANKED = [
+  "(?:thank you|thanks)(?: so much| very much| a lot| again)?",
+  "for (?:being|speaking|asking me|answering me|answering)(?: so)? (?:honest|honestly|open|openly|kind|patient)(?: with me| about it)?",
+  `i (?:really |also )?appreciated? your (?:time|honesty|openness|patience|kindness)(?: and your (?:time|honesty|openness|patience|kindness))?${TODAY}`,
+];
+// Words that carry the others and say nothing alone: "Yes." may be her answer to him.
+const FILLER = ["ok(?:ay)?", "of course", "sure", "yes", "well", "alright", "all right", "fair enough", "no problem", "and", "so", "then", "now", "too", "also", "again"];
+const phraseOf = (list) => new RegExp(`^(?:${list.join("|")})(?= |$)`);
+const PHRASES = [["parts", PARTS], ["unasked", PARTS_UNASKED], ["late", PARTS_LATE], ["wish", WISHES], ["thanks", THANKED], ["filler", FILLER]].map(([kind, list]) => [kind, phraseOf(list)]);
+// She breaks off, with more to come.
+const UNFINISHED = /(?:^| )(?:and|so|then|(?<!go )well|but|or)$/;
+// A word set off by commas is taken for a name, as recognition may write his wrongly, but not one of these.
+const NO_NAME = /^(?:i|wait|but|and|so|or|no|yes|if|sorry|also|now|then|well|yet|because|jesus|christ|god|israel)$/i;
+
+/** The kinds of phrase her last words are made of, or null when any word is left over, she asks something, she breaks
+ *  off, or he has not spoken yet. His name, and one set off by commas, count for nothing. */
+function farewell(lines, member) {
+  const said = lastWords(lines);
+  if (!said.trim() || said.includes("?") || !(lines ?? []).some((l) => String(l).startsWith("Member:"))) return null;
+  const plain = (s) => s.toLowerCase().replace(/['\u2019]/g, "").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+  const name = plain(String(member ?? ""));
+  let left = plain(said.replace(/,\s*(\p{Lu}\p{Ll}+)(?=\s*(?:[,.!]|$))/gu, (all, word) => (NO_NAME.test(word) ? all : ",")));
+  if (name) left = left.split(" ").filter((w) => w !== name).join(" ");
+  if (UNFINISHED.test(left)) return null;
+  const kinds = new Set();
+  while (left) {
+    // The longest phrase first, so that "thanks" does not leave "for talking with me" over.
+    const [length, kind] = PHRASES.map(([k, list]) => [left.match(list)?.[0].length ?? 0, k]).sort((a, b) => b[0] - a[0])[0];
+    if (!length) return null;
+    kinds.add(kind);
+    left = left.slice(length).trim();
+  }
+  return kinds;
+}
+
+/** Whether her last words are phrases of courtesy and parting and nothing else, so that he owes them no answer. */
+export function courtesies(lines, member = "") {
+  const kinds = farewell(lines, member);
+  return kinds !== null && [...kinds].some((k) => k !== "filler");
+}
+
+/** Whether they also part from him: with a goodbye, or, once the talk has run four of her turns, with a thanks for it
+ *  and a wish.
+ *  The website then says his goodbye at once. In doubt the answer is no, and the coach is asked as ever. */
+export function partsFromHim(lines, member = "") {
+  const kinds = farewell(lines, member);
+  if (!kinds) return false;
+  const asked = String(lines.findLast((l) => String(l).startsWith("Member:"))).includes("?");
+  return kinds.has("parts") || (kinds.has("unasked") && !asked) || (kinds.has("late") && kinds.has("wish") && herTurns(lines).length > 4);
 }
 
 /** answer_last_words: his answer to her last words, the first part the coach hands over. "taken", with the answer in
  *  state (state.answer.reply, empty when none was kept), or why it goes back once: "not his" (a thanks, a goodbye, a
  *  reason for leaving, his name or a thing from the scene: notHisToSay) or "no answer" (empty, when her last words
- *  were not only a goodbye). The second time it is taken with no answer when it still fails. */
+ *  were not only a goodbye). After courtesies alone he owes her no answer, so what is not his to say is left out at
+ *  once: sent back, it held up his goodbye by as much as nine seconds (practice run 51663359023), and nine of twenty endings
+ *  recorded on Dec 23 and 24, 2026 went back so, each after a plain goodbye. The second time it is taken with no answer when it still fails. */
 export function judgeAnswer(state, input, lines) {
   const reply = string(input?.reply);
   const wrong = notHisToSay(reply, state.member, state.scene, lines);
-  const fault = wrong ? "not his" : !/\p{L}/u.test(reply) && !onlyGoodbye(lines) ? "no answer" : null;
-  if (fault && !state.answerBack) {
+  const fault = wrong ? "not his" : !/\p{L}/u.test(reply) && !onlyGoodbye(lines, state.member) ? "no answer" : null;
+  if (fault && !state.answerBack && !courtesies(lines, state.member)) {
     state.answerBack = true;
     // He has an answer, whose other words went back: when it never comes again, the end asks for it once more, so that
     // her last point is not left without one (site round 51583116712, Jehovah's Witnesses).
@@ -580,7 +659,7 @@ export function judgeEnd(state, input, lines) {
   const hint = !hers && isHers(worked, lines);
   const faults = [];
   if (state.claim === null) faults.push("early");
-  if (state.answer === null && (!state.answerBack || state.answerWaits) && !onlyGoodbye(lines)) faults.push("no answer");
+  if (state.answer === null && (!state.answerBack || state.answerWaits) && !onlyGoodbye(lines, state.member)) faults.push("no answer");
   if (!hers) faults.push(hint ? "the hint's" : "not hers");
   if (faults.length && !state.endBack) {
     state.endBack = true;
