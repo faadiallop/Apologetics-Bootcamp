@@ -38,7 +38,7 @@ until [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ]
 done
 echo "Phone started in $((SECONDS - began)) seconds"
 adb shell svc power stayon true
-adb shell input keyevent 82
+adb shell input keyevent 82 || true
 adb shell dumpsys package com.android.chrome | grep -m1 versionName
 pactl list source-outputs | grep qemu > /dev/null || { echo "The phone did not open the microphone; see emulator.log"; exit 1; }
 [ -z "${HOSTMICON:-}" ] || adb emu avd hostmicon

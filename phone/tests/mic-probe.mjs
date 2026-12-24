@@ -28,26 +28,15 @@ const viaHost = (processed) => async () => {
   const host = await hostHears("phone_mic", () => phone.say(CLIP)); const heard = await got;
   return { host, heard: loudest(heard), likeness: likeness(CLIP, heard), max: heard.length ? new Int16Array(heard.buffer.slice(heard.byteOffset, heard.byteOffset + heard.length - heard.length % 2)).reduce((m, v) => Math.max(m, Math.abs(v)), 0) : -1, state };
 };
+const toggle = async () => { sh("adb emu avd hostmicoff"); await sleep(500); return sh("adb emu avd hostmicon").trim(); };
+const brief = async () => { const { heard, likeness: like, max } = await viaHost(false)(); return { heard, like, max }; };
 await steps(phone, [
   ["open", async () => { await phone.open("http://localhost:8787/"); }],
-  ["host-processed", viaHost(true)],
-  ["host-plain", viaHost(false)],
-  ["toggle-hostmicoff-on", async () => { sh("adb emu avd hostmicoff"); await sleep(500); const o = sh("adb emu avd hostmicon"); return { o, ...(await viaHost(false)()) }; }],
-  ["grpc-inject", async () => {
-    const require = createRequire(import.meta.url);
-    const grpc = require("@grpc/grpc-js"), loader = require("@grpc/proto-loader");
-    const proto = sh("find $ANDROID_HOME/emulator -name emulator_controller.proto | head -1").trim();
-    const def = grpc.loadPackageDefinition(loader.loadSync(proto, { includeDirs: [proto.replace(/\/[^/]+$/, "")], enums: String, longs: String }));
-    const client = new def.android.emulation.control.EmulatorController("127.0.0.1:8554", grpc.credentials.createInsecure());
-    const got = hear(6000, false); await sleep(1500);
-    const pcm = readFileSync(new URL(`../clips/${CLIP}.wav`, import.meta.url)).subarray(44);
-    const end = await new Promise((r) => {
-      const call = client.injectAudio((e, v) => r(e ? "error " + e.message : "ok"));
-      call.on("error", (e) => r("error " + e.message));
-      const format = { samplingRate: 16000, channels: "Mono", format: "AUD_FMT_S16" };
-      let at = 0; const next = () => { if (at >= pcm.length) return call.end(); call.write({ format, audio: pcm.subarray(at, at + 9600) }); at += 9600; setTimeout(next, 290); }; next();
-    });
-    const heard = await got;
-    return { proto, end, heard: loudest(heard), likeness: likeness(CLIP, heard) };
-  }],
+  ["untouched", brief],
+  ["toggled-once-1", async () => { await toggle(); return brief(); }],
+  ["toggled-once-2", brief], ["toggled-once-3", brief], ["toggled-once-4", brief],
+  ["toggled-each-1", async () => { await toggle(); return brief(); }],
+  ["toggled-each-2", async () => { await toggle(); return brief(); }],
+  ["toggled-each-3", async () => { await toggle(); return brief(); }],
+  ["processed", async () => { const { heard, likeness: like, max } = await viaHost(true)(); return { heard, like, max }; }],
 ]);

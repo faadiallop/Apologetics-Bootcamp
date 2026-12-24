@@ -28,7 +28,7 @@ jobs:
         include:
           - { phone: android, on: ubuntu-24.04, v: "36" }
           - { phone: android, on: ubuntu-24.04, v: "34" }
-          - { phone: android, on: ubuntu-24.04, v: "37.2" }
+          - { phone: android, on: ubuntu-24.04, v: "35" }
     runs-on: ${{ matrix.on }}
     timeout-minutes: 25
     concurrency:

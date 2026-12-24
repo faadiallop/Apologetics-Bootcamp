@@ -30,7 +30,7 @@ const PHONES = {
     reach: (port) => execFileSync("adb", ["reverse", `tcp:${port}`, `tcp:${port}`]),
     // The driver wipes Chrome as it opens it, permissions too, so the microphone is allowed after that.
     ready: () => execFileSync("adb", ["shell", "pm", "grant", "com.android.chrome", "android.permission.RECORD_AUDIO"]),
-    play: ["paplay", "--device=mic_in"],
+    play: ["paplay", "--device=mic_in", "--volume=26000"],
     named: (labels) => ({ using: "-android uiautomator", value: `new UiSelector().clickable(true).textMatches("(?i)(${labels})")` }),
   },
   iphone: {
