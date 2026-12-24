@@ -89,7 +89,7 @@ function runCoach(body, write) {
     const run = randomUUID();
     spoken.set(run, false);
     const ending = { request: body.check ?? null, fit: body.fit ?? null, checked: body.checked ?? {}, lines: body.checkLines ?? [], state: newEnding(body.member ?? "", body.scene ?? "", body.rows ?? [], hintsIn(body.messages ?? []), body.own ?? {}),
-      found: Promise.resolve([]), finish: null, answered: null, touched: false, over: false };
+      found: Promise.resolve([]), finish: null, answered: null, closing: null, touched: false, over: false };
     endings.set(run, ending);
     const { words, resume } = promptFor(body.session, body.messages);
     trace(run, "start", { session: String(body.session).slice(0, 8), messages: body.messages.length, resumed: Boolean(resume),
@@ -129,9 +129,11 @@ function runCoach(body, write) {
       write({ done: { model: body.model, usage, stop_reason: stopReason, content, ...extra } });
     };
     // An end taken (POST /end) is his last message: the website says the ending it carries.
-    ending.finish = (ended) => { lastMessage = true; stopReason = "tool_use"; ending.over = true; finish({ ended }); };
+    ending.finish = (ended, found) => { lastMessage = true; stopReason = "tool_use"; ending.over = true; finish({ ended, found }); };
     // His answer to her last words, taken: the website says it at once, with his goodbye.
     ending.answered = (reply) => { if (!done) write({ answered: reply }); };
+    // His claim and his end, taken: the website begins the coaching while the search still runs.
+    ending.closing = (taken) => { if (!done) write({ closing: taken }); };
 
     child.stdout.on("data", (chunk) => {
       held += chunk;
@@ -192,10 +194,10 @@ function runCoach(body, write) {
       trace(run, "end", { code, stopped: lastMessage ? "after his last message" : "by itself", stop_reason: stopReason });
       spoken.delete(run);
       endings.delete(run);
-      if (sessionId && (code === 0 || content.length)) claudeSessionBySiteSession.set(body.session, { id: sessionId, count: body.messages.length });
+      if (sessionId && !body.aside && (code === 0 || content.length)) claudeSessionBySiteSession.set(body.session, { id: sessionId, count: body.messages.length });
       // A part still being judged is settled before the ending is made of what was taken.
       await ending.turn;
-      if (!done && ending.touched && !ending.over && (code === 0 || content.length)) {
+      if (!done && ending.touched && !ending.over && !body.aside && (code === 0 || content.length)) {
         // The coach stopped before the end was taken: the website still says his goodbye and the coaching made of the
         // parts that were taken.
         const claim = ending.state.claim || null;
@@ -244,24 +246,28 @@ createServer(async (req, res) => {
       if (url.pathname === "/check") {
         let verdict = judgeClaim(found.state, args, found.lines);
         const claim = found.state.claim;
+        const ask = (b) => askClaudeCode(b, CLAUDE);
+        // The search runs beside the fit check, and what it found of an answer that goes back is dropped.
+        const search = verdict === "taken" && claim.answer && !claim.own ? findAnswer(found.request, claim.answer, found.lines, { ask }) : Promise.resolve([]);
         if (verdict === "taken" && claim.answer && found.fit) {
           const row = rowClaim(found.state);
-          const asked = await askFit(row ? found.fit.row : found.fit.own, claim.quote, claim.answer, leadUp(found.lines, claim.at), row, { ask: (b) => askClaudeCode(b, CLAUDE) });
+          const asked = await askFit(row ? found.fit.row : found.fit.own, claim.quote, claim.answer, leadUp(found.lines, claim.at), row, { ask });
           verdict = judgeFit(found.state, asked);
           trace(run, "fit", { claim: clip(claim.quote), said: asked.map((s) => (s === null ? "no answer" : s ? "yes" : "no")).join(" | ") });
         }
-        // What the check found of a claim taken before this one is no word on this one.
-        if (verdict === "taken") found.found = found.state.claim.answer && !found.state.claim.own ? findAnswer(found.request, found.state.claim.answer, found.lines, { ask: (b) => askClaudeCode(b, CLAUDE) }) : Promise.resolve([]);
+        if (verdict === "taken") found.found = found.state.claim.answer ? search : Promise.resolve([]);
         return backReply(found.state, verdict, found.checked, CLAIM_REPLIES);
       }
       const verdict = judgeEnd(found.state, args, found.lines);
       if (verdict === "taken") {
         const claim = found.state.claim || null;
-        const outcome = claim && outcomeOf(await found.found, claim.turnsAfter);
+        found.closing?.({ claim, end: found.state.end });
+        const asked = await found.found;
+        const outcome = claim && outcomeOf(asked, claim.turnsAfter);
         // What each asking found, for whoever reads the round: the site says nothing of it (outcomeOf).
-        const said = (await found.found).map((f) => (f ? f.join(" / ") || "none" : "no answer")).join(" | ");
+        const said = asked.map((f) => (f ? f.join(" / ") || "none" : "no answer")).join(" | ");
         trace(run, "check", { answer: outcome ?? "no claim", ...(said ? { reply: said } : {}) });
-        found.finish?.({ claim, outcome, end: found.state.end });
+        found.finish?.({ claim, outcome, end: found.state.end }, asked);
       }
       return backReply(found.state, verdict, found.checked, END_REPLIES);
     };
@@ -307,7 +313,7 @@ createServer(async (req, res) => {
   const write = (m) => res.write(JSON.stringify(m) + "\n");
   const before = turnQueues.get(body.session) ?? Promise.resolve();
   const mine = before.then(() => runCoach(body, write));
-  turnQueues.set(body.session, mine);
+  if (!body.aside) turnQueues.set(body.session, mine);
   const began = Date.now();
   await mine;
   console.log(`${new Date().toLocaleTimeString()}  coach turn for session ${String(body.session).slice(0, 8)}: ${((Date.now() - began) / 1000).toFixed(1)} s`);

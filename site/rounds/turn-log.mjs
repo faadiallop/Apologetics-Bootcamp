@@ -30,6 +30,9 @@ export function practiceChecks(logged, cardSaved) {
   return checks;
 }
 
+/** How long after the trainee's last words the coaching began, for each turn that ended a practice. */
+export const coachingWaits = (logged) => logged.filter((t) => typeof t.coaching_ms === "number").flatMap((t) => [`The coaching began ${t.coaching_ms} ms after the trainee's last words reached the site.`, ""]);
+
 export function waits(logged) {
   if (!logged.length) return "";
   const ms = (n) => (typeof n === "number" ? String(n) : "none");

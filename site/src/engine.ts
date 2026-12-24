@@ -12,6 +12,7 @@ import type { GroupId } from "./card";
 import type { AnswerCheck } from "./point-check";
 import { tryFinish } from "./ending";
 import type { SecondTry } from "./ending";
+import type { Prepared, Ready } from "./ending-parts.mjs";
 import type { Mode, Plan } from "./sittings";
 import type { ChatMessage, SessionState } from "./round";
 
@@ -44,8 +45,14 @@ export type Say = (text: string) => void;
 
 export interface Models {
   /** underWay: a practice conversation is already running as this turn begins. canTry: whether the sitting has a turn and
-   *  the money left for a second try, asked when the ending is said (blueprint #511, C30). */
-  coach(messages: ChatMessage[], say?: Say, underWay?: boolean, canTry?: () => boolean): Promise<CoachReply>;
+   *  the money left for a second try, asked when the ending is said (blueprint #511, C30). ready: asks for the
+   *  coaching made when the member took his leave, once his goodbye is said (src/prepared.ts). */
+  coach(messages: ChatMessage[], say?: Say, underWay?: boolean, canTry?: () => boolean, ready?: Ready): Promise<CoachReply>;
+  /** Makes the coaching of a practice whose member has just taken his leave, before the trainee's last words. made is
+   *  told of it when its parts are taken, and again when the search is done. */
+  prepare?(messages: ChatMessage[], made: (coaching: Prepared) => void): Promise<void>;
+  /** Waits for what a turn asked and did not wait for: its reply may be whole before all it asked is back. */
+  settled?(): Promise<unknown>;
 }
 
 export interface TurnResult {
@@ -101,6 +108,10 @@ export interface Session extends SessionState {
   topic?: Topic;
   // The second try the ending offered and the trainee has not yet made or skipped (blueprint #511, D6).
   second?: SecondTry | null;
+  // When the coaching began to be made ready, what came of it, and how often that was done (src/prepared.ts).
+  preparing?: number;
+  prepared?: string;
+  preparations?: number;
 }
 
 export function newSession(card: string | null, today: string, fields: Record<string, unknown> | null = null): Session {
@@ -133,7 +144,7 @@ export const PRACTICE_START = note(
   "they have started the practice conversation. Set the scene in a sentence, bring the member in, and give his first line on the topic. They have not said anything yet.",
 ).trim();
 
-function messagesFor(session: Session): ChatMessage[] {
+export function messagesFor(session: Session): ChatMessage[] {
   const messages = coachMessages(session);
   if (messages[0]?.role === "user") messages[0].content = session.header + messages[0].content;
   return messages;
@@ -270,7 +281,7 @@ function foldNotesIntoLine(text: string, notes: string[]): string {
   return text + notes.map(note).join("");
 }
 
-export async function takeTurn(session: Session, text: string, models: Models, say: Say = () => {}, keep: Keep = keepAsSent, sitting?: Plan, canTry?: () => boolean): Promise<TurnResult> {
+export async function takeTurn(session: Session, text: string, models: Models, say: Say = () => {}, keep: Keep = keepAsSent, sitting?: Plan, canTry?: () => boolean, ready?: Ready): Promise<TurnResult> {
   const forPractice = practiceNotes(session, text, sitting?.closing);
   const underWay = session.roundStart !== null;
   const opensPractice = session.mode === "practice" && !session.lines.some((l) => l.speaker === "coach");
@@ -287,7 +298,7 @@ export async function takeTurn(session: Session, text: string, models: Models, s
   const given = session.mode === "practice" ? keptNames(session.lines.filter((l) => l.speaker === "trainee").map((l) => l.text), name) : null;
   const ungiven = given ? ungivenNamesFilter(hint ? (t) => hint.push(t) : spoken, given) : null;
   const own = ownNameFilter(ungiven ? (t) => ungiven.push(t) : hint ? (t) => hint.push(t) : spoken, name);
-  const coach = await models.coach(messagesFor(session), (t) => own.push(t), underWay, canTry);
+  const coach = await models.coach(messagesFor(session), (t) => own.push(t), underWay, canTry, ready);
   own.flush();
   ungiven?.flush();
   hint?.flush();

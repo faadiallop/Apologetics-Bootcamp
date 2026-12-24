@@ -4,9 +4,11 @@ import { makeAnswerCheck, makeBridgeCheck, makeFitCheck } from "./point-check";
 import { generateCode, hashCode, openCode, sealCode, same } from "./auth";
 import { GROUP_IDS, checkCard, dayIn, endsAPart, freshCard, lessonUnderWay, mergeCard, withCounts, zoneOf } from "./card";
 import type { GroupId } from "./card";
-import { PRACTICE_START, newPracticeSession, newSession, resumeTurn, sameDrillTurn, takeTry, takeTurn } from "./engine";
+import { PRACTICE_START, messagesFor, newPracticeSession, newSession, resumeTurn, sameDrillTurn, takeTry, takeTurn } from "./engine";
+import { keepPrepared, markLeave, takePrepared } from "./prepared";
 import { tryFinish } from "./ending";
 import type { Keep, Session } from "./engine";
+import type { Prepared } from "./ending-parts.mjs";
 import { lengthOf } from "./length";
 import { GROUPS } from "./materials";
 import { nameHashes } from "./names";
@@ -361,25 +363,67 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
 
   const began = now.getTime();
   let firstWordMs: number | null = null;
-  const used: { role: UsageRole; model: string; usage: Usage; cost: number; doneMs: number }[] = [];
-  const record = (role: "coach", model: string, usage: Usage) =>
-    used.push({ role, model, usage, cost: costMicros(model, usage), doneMs: Date.now() - began });
+  type Call = { role: UsageRole; model: string; usage: Usage; cost: number; doneMs: number };
+  const used: Call[] = [];
+  const usageWrite = (u: Call) =>
+    env.DB.prepare(
+      `INSERT INTO usage (user_id, session_id, day, at, role, model, input_tokens, output_tokens, cache_read_tokens, cache_write_tokens, cost_micros)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    ).bind(
+      user.id, sessionId, day(now), now.getTime(), u.role, u.model,
+      u.usage.input_tokens ?? 0, u.usage.output_tokens ?? 0,
+      u.usage.cache_read_input_tokens ?? 0, u.usage.cache_creation_input_tokens ?? 0, u.cost,
+    );
+  // A turn's costs are written with it. A call that comes back later, one that makes the next coaching ready or one the
+  // turn did not wait for, is written as it comes, since Cloudflare may end that work at any moment.
+  let turnWritten = false;
+  const lateWrites: Promise<unknown>[] = [];
+  const record = (role: "coach", model: string, usage: Usage) => {
+    const call = { role, model, usage, cost: costMicros(model, usage), doneMs: Date.now() - began };
+    used.push(call);
+    if (turnWritten) lateWrites.push(env.DB.batch([
+      usageWrite(call),
+      env.DB.prepare("UPDATE sessions SET cost_micros = cost_micros + ? WHERE id = ?").bind(call.cost, sessionId),
+      ...(sitting ? [env.DB.prepare("UPDATE sittings SET cost_micros = cost_micros + ? WHERE id = (SELECT MAX(id) FROM sittings WHERE user_id = ? AND session_id = ?)").bind(call.cost, user.id, sessionId)] : []),
+    ]).catch((error) => console.error(JSON.stringify({ event: "cost not kept", user: user.id, session: sessionId, cost_usd: call.cost / 1_000_000, error: String(error).slice(0, 300) }))));
+  };
   const mode = session.mode ?? "training";
   const findAnswer = mode === "practice" && !onSubscription(env, request) ? makeAnswerCheck(env.ANTHROPIC_API_KEY, record) : undefined;
   const bridgeUrl = env.COACH_BRIDGE_URL || "http://127.0.0.1:8788";
   // The bridge asks the check itself for the ending's claim, so only the second try asks it from here (issue #522).
   const findInTry = findAnswer ?? (mode === "practice" && onSubscription(env, request) ? makeBridgeCheck(bridgeUrl) : undefined);
   const models = onSubscription(env, request)
-    ? makeBridgeModels(bridgeUrl, id, group, record, mode)
+    ? makeBridgeModels(bridgeUrl, id, group, record, mode, findInTry)
     : makeModels(env.ANTHROPIC_API_KEY, group, record, mode, findAnswer, mode === "practice" ? makeFitCheck(env.ANTHROPIC_API_KEY, record) : undefined);
   // A second try is offered only while the sitting has a turn left for it and its cost is under the practice's stop; the
   // owner has no sittings, so none of these limits (blueprint #511, C30).
   const canTry = () =>
     !sitting || (sitting.counts.turns < CAPS[mode].ceilingTurns && sitting.counts.costMicros + used.reduce((sum, u) => sum + u.cost, 0) < CAPS[mode].ceilingMicros);
 
+  const ready = takePrepared(env.DB, id, session);
+
   const { readable, writable } = new TransformStream<Uint8Array, Uint8Array>();
   const writer = writable.getWriter();
   const send = (body: unknown) => writer.write(event(body)).catch(() => {});
+
+  // The coaching made ready once the member has taken his leave and his line has been sent (src/prepared.ts).
+  const makeReady = async (begun: number) => {
+    const already = used.length, at = Date.now();
+    let kept: Promise<unknown> = Promise.resolve(), madeMs: number | null = null, error: string | undefined;
+    const keepIt = (coaching: Prepared | null) => { kept = kept.then(() => keepPrepared(env.DB, sessionId, begun, coaching).run()); };
+    try {
+      await models.prepare?.(messagesFor(session), (coaching) => {
+        madeMs ??= Date.now() - at;
+        keepIt(coaching);
+      });
+    } catch (e) {
+      error = String(e).slice(0, 300);
+    }
+    if (madeMs === null) keepIt(null);
+    await kept;
+    const calls = used.slice(already);
+    console.log(JSON.stringify({ event: "coaching made ready", user: user.id, session: sessionId, group, made_ms: madeMs, calls: calls.map((u) => u.role + ":" + u.model), ms: Date.now() - at, cost_usd: calls.reduce((sum, u) => sum + u.cost, 0) / 1_000_000, error }));
+  };
 
   let cardWrite: { body: string; fields: string | null } | null = null;
   let partEnded = false;
@@ -406,14 +450,17 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
   const work = (async () => {
     let result: Awaited<ReturnType<typeof takeTurn>> | null = null;
     let failure: unknown = null;
+    let spoken = "", coachingMs: number | null = null;
     try {
       const speak = (words: string) => {
         if (firstWordMs === null && words.trim()) firstWordMs = Date.now() - began;
+        spoken += words;
+        if (coachingMs === null && /<\/member>\s*Coach here\.\s/.test(spoken)) coachingMs = Date.now() - began;
         void send({ say: words });
       };
       result = trying
         ? await takeTry(session, group as GroupId, skipping ? "" : text, findInTry, speak)
-        : await takeTurn(session, text, models, speak, keep, sitting?.plan, canTry);
+        : await takeTurn(session, text, models, speak, keep, sitting?.plan, canTry, resuming ? undefined : ready);
     } catch (error) {
       failure = error;
     }
@@ -422,16 +469,9 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
     const roundEnded = Boolean(result?.round?.startsWith("ended"));
     // The sitting stays open for a second try just offered, and closes after the try or its skip.
     const closes = Boolean(sitting && result && (trying || (!session.second && (closesAfter(sitting.plan, { partEnded, roundEnded }) || (mode === "practice" && roundEnded)))));
-    const writes = used.map((u) =>
-      env.DB.prepare(
-        `INSERT INTO usage (user_id, session_id, day, at, role, model, input_tokens, output_tokens, cache_read_tokens, cache_write_tokens, cost_micros)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      ).bind(
-        user.id, id, day(now), now.getTime(), u.role, u.model,
-        u.usage.input_tokens ?? 0, u.usage.output_tokens ?? 0,
-        u.usage.cache_read_input_tokens ?? 0, u.usage.cache_creation_input_tokens ?? 0, u.cost,
-      ),
-    );
+    if (result && !closes) markLeave(session, Date.now());
+    const writes = used.map(usageWrite);
+    turnWritten = true;
     if (result) {
       writes.push(
         env.DB.prepare(
@@ -481,6 +521,7 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
       cut_off: result?.cutOff,
       calls: used.map((u) => u.role + ":" + u.model),
       first_word_ms: firstWordMs,
+      coaching_ms: result?.practiceEnd ? coachingMs : undefined,
       previous_wait_ms: previousWait,
       previous_voice: previousVoice,
       previous_voice_why: previousVoiceWhy,
@@ -520,6 +561,10 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
     .then(async (end) => {
       await send({ end });
       await writer.close().catch(() => {});
+      if (session.preparing !== undefined) await makeReady(session.preparing).catch((error) =>
+        console.error(JSON.stringify({ event: "coaching not made ready", user: user.id, session: id, error: String(error).slice(0, 300) })));
+      await models.settled?.();
+      await Promise.all(lateWrites);
     });
   ctx.waitUntil(work);
 

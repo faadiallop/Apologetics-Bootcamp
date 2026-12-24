@@ -95,10 +95,8 @@ function sayOnly(sessionId: string, text: string): Line[] {
 
 type Message = { role: "user" | "assistant"; content: string };
 
-async function turn(session: string, messages: Message[], output: Line[], more: Record<string, unknown> = {}) {
-  writeFileSync(scriptedOutput, JSON.stringify(output));
-  writeFileSync(calls, "");
-  const res = await fetch(base + "/coach", {
+const ask = (session: string, messages: Message[], more: Record<string, unknown> = {}) =>
+  fetch(base + "/coach", {
     method: "POST",
     headers: { "content-type": "application/json" },
     body: JSON.stringify({
@@ -111,6 +109,11 @@ async function turn(session: string, messages: Message[], output: Line[], more: 
       ...more,
     }),
   });
+
+async function turn(session: string, messages: Message[], output: Line[], more: Record<string, unknown> = {}) {
+  writeFileSync(scriptedOutput, JSON.stringify(output));
+  writeFileSync(calls, "");
+  const res = await ask(session, messages, more);
   const lines = (await res.text()).split("\n").filter(Boolean).map((l) => JSON.parse(l) as Record<string, any>);
   const ran = readFileSync(calls, "utf8").trim();
   return { lines, call: (ran ? JSON.parse(ran) : null) as Call };
@@ -133,6 +136,19 @@ describe("the local coach bridge (local/coach-bridge.mjs)", () => {
     const args = second.call.args;
     expect(args[args.indexOf("--resume") + 1]).toBe("claude-session-c1");
     expect(args).toContain("--fork-session");
+  }, 20000);
+
+  it("goes on from the talk itself after he is asked something aside from it, and a turn does not wait on that", async () => {
+    const said: Message[] = [{ role: "user", content: "Hello, coach." }, { role: "assistant", content: "Welcome." }];
+    await turn("site-session-aside", said.slice(0, 1), sayOnly("claude-session-talk", "Welcome."));
+    writeFileSync(scriptedOutput, JSON.stringify([{ waitMs: 1500 }, ...sayOnly("claude-session-aside", "Made.")]));
+    let over = false;
+    const aside = ask("site-session-aside", [...said, { role: "user", content: "[Site note: make the coaching.]" }], { aside: true }).then((r) => r.text()).then((made) => { over = true; return made; });
+    await new Promise((r) => setTimeout(r, 500));
+    const next = await turn("site-session-aside", [...said, { role: "user", content: "Shall we begin?" }], sayOnly("claude-session-next", "Yes."));
+    expect(over).toBe(false);
+    expect(next.call.args[next.call.args.indexOf("--resume") + 1]).toBe("claude-session-talk");
+    expect(await aside).toContain("Made.");
   }, 20000);
 
   it("C2: gives the coach the conversation so far for a site session it does not know", async () => {
