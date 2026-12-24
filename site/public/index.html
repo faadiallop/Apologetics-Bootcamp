@@ -736,6 +736,7 @@ const VOICE_VERSION = `${PROGRAM_VERSION}/92741c5`;
 const VOICE_SAYS = {
   offer: "Hear the coach and the members in more human voices. It's a 67 MB download.",
   failed: "The new voices didn't work here, so you hear this device's own.",
+  cannot: "The new voices can't run here, so you hear this device's own.",
 };
 
 // The program is loaded only once its files are on the device.
@@ -757,9 +758,11 @@ function paintVoice() {
   $("voice-foot").innerHTML = voicePhase === "on" ? `<button class="link" type="button" data-voice="remove">Use this device's own voice</button>` : "";
   $("voice-foot").hidden = voicePhase !== "on";
   for (const id of ["voice-welcome", "voice-home"]) {
-    $(id).innerHTML = html;
+    // That the device can't run the voice is said on home alone.
+    const here = voicePhase === "cannot" && id === "voice-home" ? `<div><span>${VOICE_SAYS.cannot}</span></div>` : html;
+    $(id).innerHTML = here;
     $(id).className = "voice-box banner";
-    $(id).hidden = !html;
+    $(id).hidden = !here;
   }
 }
 function showVoice(phase) {
@@ -805,8 +808,8 @@ async function decideVoice() {
   if (!trialOpened() && !store.getItem("voice-kept") && !offeredToAll) return;
   await voicesListed();
   const gpu = await hasWebGpu();
-  if (!gpu) return showVoice("");
-  if (store.getItem("voice-cannot") === VOICE_VERSION) return showVoice("");
+  if (store.getItem("voice-cannot") === VOICE_VERSION) return showVoice("cannot");
+  if (!gpu) return showVoice(trialOpened() || store.getItem("voice-kept") ? "cannot" : "");
   if (store.getItem("voice-kept") === VOICE_VERSION && (await allStored())) {
     showVoice("on");
     if (store.getItem("voice-tried") !== VOICE_VERSION) voiceWork = voiceWork.then(tryVoice);
@@ -881,7 +884,7 @@ async function tryVoice() {
     if (fast) return void store.setItem("voice-tried", VOICE_VERSION);
     store.setItem("voice-cannot", VOICE_VERSION);
     await forgetVoice();
-    return showVoice("");
+    return showVoice("cannot");
   }
 }
 

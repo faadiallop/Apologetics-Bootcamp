@@ -157,3 +157,52 @@ describe("C5: going back to the device's own voice", () => {
     expect(asked(later)).toEqual([]);
   });
 });
+
+const CANNOT = "The new voices can't run here, so you hear this device's own.";
+
+describe("C9: a device that can't run the voice", () => {
+  const wontStart = standIn({ load: async () => { throw new Error("no adapter"); } });
+  const tooSlow = standIn({ load: async () => ({
+    sampleRate: 24000, dispose() {},
+    synth: async () => { await new Promise((r) => setTimeout(r, 60)); return new Float32Array(2400); },
+  }) });
+
+  it("says so on home where the trial link was opened and there is no WebGPU", async () => {
+    const page = await open(device({ gpu: false }), { search: "?voice=new" });
+    expect(text(page, "voice-home")).toBe(CANNOT);
+    expect(page.document.querySelector("[data-voice]")).toBeNull();
+    expect(asked(page)).toEqual([]);
+    expect(text(page, "voice-welcome")).toBe("");
+  });
+
+  it("says so where the voice was downloaded and there is no WebGPU any more", async () => {
+    const d = device();
+    const first = await open(d, { search: "?voice=new" });
+    await download(first);
+    d.gpu = false;
+    const kept = stored(first);
+    delete kept["voice-trial"];
+    const later = await open(d, { stored: kept });
+    expect(text(later, "voice-home")).toBe(CANNOT);
+  });
+
+  for (const [name, program] of [["the voice won't start", wontStart], ["it is too slow in the silent try", tooSlow]] as const) {
+    it(`says so when ${name}, then and at the next opening`, async () => {
+      const d = device();
+      const page = await open(d, { search: "?voice=new", program });
+      await download(page);
+      await new Promise((r) => setTimeout(r, 200));
+      expect(text(page, "voice-home")).toBe(CANNOT);
+      expect(storedFiles(d)).toEqual([]);
+      expect(text(page, "voice-foot")).toBe("");
+      const later = await open(d, { stored: stored(page) });
+      expect(text(later, "voice-home")).toBe(CANNOT);
+      expect(asked(later)).toEqual([]);
+    });
+  }
+
+  it("says nothing to someone who neither opened the link nor downloaded it", async () => {
+    const page = await open(device({ gpu: false }));
+    expect(text(page, "voice-home")).toBe("");
+  });
+});
