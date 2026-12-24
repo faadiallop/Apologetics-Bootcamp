@@ -16,6 +16,11 @@ export interface ChatMessage {
   content: string;
 }
 
+const SITE_NOTE = /\s*\[Site note, not said by the trainee:[^\]]*\]/g;
+
+/** Their words in a saved line of theirs, less the site's notes folded into it, which may quote the member. */
+export const withoutSiteNotes = (line: string): string => line.replace(SITE_NOTE, "");
+
 export function coachMessages(state: SessionState): ChatMessage[] {
   const out: ChatMessage[] = [];
   for (const line of state.lines) {
