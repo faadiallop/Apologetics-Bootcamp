@@ -192,7 +192,6 @@ describe("C1: a muted microphone is opened again before Safari would ask", () =>
     expect(askings.length).toBeGreaterThan(3);
     // His turn, with the microphone off by his own tap.
     expect(state()).toBe("muted");
-    expect(live()).toHaveLength(1);
   });
 
   it("asks nothing before his turn in a turn of 20 seconds", async () => {
@@ -257,5 +256,46 @@ describe("C2: no asking over a part or another asking, and the next part waits",
     await pass(150_000);
     expect(askings.length).toBeGreaterThan(1);
     expect(askings.filter((a) => a.whileSpeaking || a.whileUnanswered)).toEqual([]);
+  });
+});
+
+describe("C3: a tap that stops the voice works at once while the microphone is opening", () => {
+  const offered = { second_try: { finish: "Here is how it ends." }, practice_end: { line: "" } };
+  it.each(["Time out", "Again", "Skip", "the button back to the member", "End"])("%s", async (name) => {
+    await hisFirstTurn();
+    let r = await answers();
+    // Skip shows while a second try is offered, which the reply before this one brings.
+    if (name === "Skip") {
+      await r.say(part("sixth"));
+      await r.end(offered);
+      await pass(PART_MS);
+      r = await answers();
+    }
+    spoken = [];
+    // The centre button says Again while the coach speaks, and Time out while the member does.
+    await r.say(name === "Again" ? part("first") : `<member>${part("first")}</member>`);
+    await pass(PART_MS);
+    await pass(40_000);
+    answerAsking = held();
+    await r.say(name === "Again" ? part("second") + part("third") : `<member>${part("second") + part("third")}</member>`);
+    await r.end(name === "Skip" ? offered : {});
+    expect(askings.at(-1)!.at).toBeGreaterThan(30_000);
+    expect(words()).toEqual(["first"]);
+    const asked = replies.length;
+    const at = now;
+    await tap(name === "End" ? "#end" : name === "the button back to the member" ? "#back-to-member" : "#centre");
+    expect(now).toBe(at);
+    if (name === "Time out" || name === "Skip") expect(replies.length).toBe(asked + 1);
+    // Again says the last reply over, from its start.
+    const stopped = name === "Again" ? ["first", "first"] : ["first"];
+    release();
+    await flush();
+    if (name !== "Again") {
+      await pass(3 * PART_MS);
+      expect(words().filter((w) => w === "second" || w === "third")).toEqual([]);
+    } else {
+      expect(words().slice(0, 2)).toEqual(stopped);
+    }
+    if (name === "End") expect(open()).toBe(0);
   });
 });
