@@ -156,10 +156,12 @@ describe("C19: the website says the verse's words from the list", () => {
         "Paul says in Colossians two nine that all the fullness lives in him.", "Isaiah nine six promises a child called Mighty God.", "In Mark four thirty-eight he sleeps, and then he stills the storm.",
         "In Philippians two Paul says he emptied himself.", "Isaiah fifty-three was written seven hundred years before Jesus.", "Isaiah fifty-three foretold a servant who would be pierced.",
         "In Mark four Jesus sleeps on a cushion.", "Hebrews two explains why he had to be made like us.", "First Corinthians fifteen lists them.", "In Genesis one God makes man in his image.",
+        "In Hebrews one the Father calls the Son God.", "In Colossians one he makes everything, so he was not made.", "James one doesn't say he can't be tested.", "Romans one explains why people deny God.",
+        "Read chapter eight with him.",
       ],
       "Isaiah 53:5": [
         "Isaiah fifty-three, verses five and six, says it.", "Isaiah fifty-three, verses five to twelve, says it.", "Isaiah 53:5-12 says it.", "Read verses five, six and seven.", "The ninth chapter of Isaiah says it.",
-        "Isaiah fifty-three, verses five and six say he carried our sins.", "Verses five and six tell us he was pierced for us.", "Isaiah 53, verses 5 and 6 show it.",
+        "Isaiah fifty-three, verses five and six say he carried our sins.", "Verses five and six promise that he was pierced for us.", "Isaiah 53, verses 5 and 6 show it.",
       ],
     };
     for (const [rest, all] of Object.entries(others)) for (const words of all) expect(both(rest, words), words).toEqual(["own words", "own words"]);
@@ -175,7 +177,7 @@ describe("C19: the website says the verse's words from the list", () => {
   it("C19: a place he handed over may be named, by its own book, in figures or in words", () => {
     const own: Record<string, string[]> = {
       "John 1:14": ["In John one, verse fourteen, the Word became flesh.", "John chapter one says it.", "John one fourteen says it.", "The first chapter of John says it.", "John 1:14 says it, and three men saw it."],
-      "Isaiah 53:4-6": ["In Isaiah fifty-three, verse five, he is pierced.", "Isaiah fifty-three, verses four to six, says it.", "The fifty-third chapter of Isaiah says it."],
+      "Isaiah 53:4-6": ["In Isaiah fifty-three, verse five, he is pierced.", "In Isaiah fifty-three one righteous servant suffers for many.", "Isaiah fifty-three, verses four to six, says it.", "The fifty-third chapter of Isaiah says it."],
       "Psalms 119:160": ["Psalm one hundred and nineteen, verse one hundred and sixty, says it.", "The hundred and nineteenth Psalm says it.", "Psalm one nineteen says it."],
       "1 John 5:13": ["First John five, verse thirteen says it."],
     };
@@ -187,7 +189,7 @@ describe("C19: the website says the verse's words from the list", () => {
       "Isaiah, seven hundred years before Jesus, described a servant who would be pierced for others.", "Isaiah, 700 years before Jesus, wrote it.", "In Isaiah one man bears the sin of many.",
       "In Daniel, one like a son of man is given a kingdom that never ends.", "Matthew, one of the twelve, was a Jew who believed.", "In Genesis, three men come to Abraham.",
       "In Acts, three thousand people believed in one day.", "In Acts three thousand believed.", "Daniel, one thing I'd like to ask is who he is.", "Mark, one question: who is he?",
-      "He's God's Son, and the disciples' boat was real.", "He was three days and three nights in the tomb.", "John was the one who saw him.", "In Daniel one comes on the clouds.", "In Acts two men in white stand by them.", "In Genesis three visitors come to Abraham.", "Go back to that word one more time.", "He is one God in three persons.", "The first question is who he is.",
+      "He's God's Son, and the disciples' boat was real.", "He was three days and three nights in the tomb.", "John was the one who saw him.", "In Daniel one comes on the clouds.", "In Acts two men in white stand by them.", "In Genesis three visitors come to Abraham.", "Go back to that verse one more time.", "In that verse two things are said of him.", "In this chapter two people speak.", "He is one God in three persons.", "The first question is who he is.",
     ]) expect(both("John 1:14", words), words).toEqual(["taken", "taken"]);
   });
 
