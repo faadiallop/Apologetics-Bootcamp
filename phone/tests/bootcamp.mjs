@@ -88,8 +88,8 @@ await steps(phone, [
     const listen = async (sound) => { const got = hear(7000); await sleep(1500); await sound(); return Buffer.from((await got).sound, "base64"); };
     const quiet = await listen(async () => {}), heard = await listen(() => phone.say(CLIP));
     saveSound("page-heard-silence", quiet); saveSound("page-heard-clip", heard);
-    const like = likeness(CLIP, heard), control = likeness(CLIP, quiet);
-    return { ok: like > 0.7 && control < 0.5, tapped, label, likeness: like, likeness_of_silence: control, loudest: loudest(heard), loudest_in_silence: loudest(quiet) };
+    const like = likeness(CLIP, heard), loud = loudest(heard), silence = loudest(quiet);
+    return { ok: like > 0.7 && loud > 0.02 && silence < 0.01, tapped, label, likeness: like, loudest: loud, loudest_in_silence: silence };
   }],
   ["8-a-voice-session", async () => {
     await phone.tap('#groups [data-group="islam"]');

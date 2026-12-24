@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Starts a virtual Android phone on a GitHub Linux runner. Its microphone hears what is played into the sound device "mic_in".
 set -euo pipefail
-image="system-images;android-${ANDROID_VERSION:-36};google_apis;x86_64"
+image="system-images;android-${ANDROID_VERSION:-34};google_apis;x86_64"
 mkdir -p phone-out
 export ANDROID_AVD_HOME="$HOME/avd" PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH"
 mkdir -p "$ANDROID_AVD_HOME"
@@ -29,7 +29,7 @@ printf 'hw.audioInput=yes\nhw.audioOutput=yes\nhw.keyboard=no\nhw.ramSize=4096\n
 
 # Only the emulator with a window knows PulseAudio (the one for -no-window has no sound), so it gets a virtual screen.
 began=$SECONDS
-nohup xvfb-run -a -s '-screen 0 1280x1024x24' emulator -avd phone -no-snapshot -no-boot-anim -gpu swiftshader_indirect -allow-host-audio -grpc 8554 \
+nohup xvfb-run -a -s '-screen 0 1280x1024x24' emulator -avd phone -no-snapshot -no-boot-anim -gpu swiftshader_indirect -allow-host-audio \
   > phone-out/emulator.log 2>&1 &
 adb wait-for-device
 until [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ]; do
@@ -41,11 +41,4 @@ adb shell svc power stayon true
 adb shell input keyevent 82 || true
 adb shell dumpsys package com.android.chrome | grep -m1 versionName
 pactl list source-outputs | grep qemu > /dev/null || { echo "The phone did not open the microphone; see emulator.log"; exit 1; }
-[ -z "${HOSTMICON:-}" ] || adb emu avd hostmicon
-adb shell getprop | grep -iE "audio|mic|snd" | head -30
-adb shell ls /vendor/bin /system/bin | grep -i tiny || true
-adb shell cat /proc/asound/cards /proc/asound/pcm || true
-grep -iE "audio|mic|snd" phone-out/emulator.log | head -20 || true
-cat "$ANDROID_AVD_HOME/phone.avd/hardware-qemu.ini" | grep -i audio || true
-pactl list source-outputs | grep -E "Source:|Corked|Mute|Volume|Sample Spec"
-pactl list short sources
+adb emu avd hostmicon
