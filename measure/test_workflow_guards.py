@@ -63,9 +63,9 @@ class OwnAnswerMomentsByHand(unittest.TestCase):
         self.assertRegex(t[t.index("      replay:\n"):], r'type: string\s+default: ""')
         self.assertNotIn("replay:", t[t.index("  workflow_call:"):t.index("\npermissions:")])
         self.assertEqual(self.condition("moments"), "if: ${{ inputs.replay == 'moments' }}")
-        self.assertEqual(self.condition("replay"), "if: ${{ inputs.replay && inputs.replay != 'moments' }}")
-        self.assertEqual(self.condition("point-check"), "if: ${{ inputs.point_check || inputs.fit_only }}")
-        self.assertEqual(self.condition("decide"), "if: ${{ !inputs.point_check && !inputs.fit_only && !inputs.replay }}")
+        self.assertEqual(self.condition("replay"), "if: ${{ inputs.replay && inputs.replay != 'moments' && inputs.replay != 'fit' }}")
+        self.assertEqual(self.condition("point-check"), "if: ${{ inputs.point_check || inputs.replay == 'fit' }}")
+        self.assertEqual(self.condition("decide"), "if: ${{ !inputs.point_check && !inputs.replay }}")
 
     def test_the_moments_run_signed_in_and_a_miss_fails_the_job(self):
         job = self.jobs()["moments"]

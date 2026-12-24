@@ -377,6 +377,15 @@ describe("the fit check", () => {
     expect(fits.searched).toBe(1);
   });
 
+  it("says nothing of leaving out an answer that a claim taken before had, when the last one goes out with none", async () => {
+    const { call } = scripted([[check(PAUL)], [check(PAUL, "c2")], [check(PAUL, "c3")], [end()]]);
+    const says = [[true, true], [false, false], [false, false]];
+    const reply = await coachWith(() => {}, practiceTools, "islam", call, async () => [[], []], false, async () => says.shift()!).coach(history, () => {});
+    expect(reply.text).toContain(PAUL);
+    expect(reply.text).not.toMatch(/left out/);
+    expect(reply.text).not.toContain(ANSWER);
+  });
+
   it("leaves the end its step when every part goes back once", async () => {
     const early: Block[] = [end()];
     const { sent, call } = scripted([[{ type: "tool_use", id: "a", name: "answer_last_words", input: { reply: "Thanks, goodbye." } }],

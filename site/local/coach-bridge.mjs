@@ -189,6 +189,8 @@ function runCoach(body, write) {
       spoken.delete(run);
       endings.delete(run);
       if (sessionId && (code === 0 || content.length)) claudeSessionBySiteSession.set(body.session, { id: sessionId, count: body.messages.length });
+      // A part still being judged is settled before the ending is made of what was taken.
+      await ending.turn;
       if (!done && ending.touched && !ending.over && (code === 0 || content.length)) {
         // The coach stopped before the end was taken: the website still says his goodbye and the coaching made of the
         // parts that were taken.
@@ -243,7 +245,8 @@ createServer(async (req, res) => {
           verdict = judgeFit(found.state, asked);
           trace(run, "fit", { claim: clip(claim.quote), said: asked.map((s) => (s === null ? "no answer" : s ? "yes" : "no")).join(" | ") });
         }
-        if (verdict === "taken" && found.state.claim.answer && !found.state.claim.own) found.found = findAnswer(found.request, found.state.claim.answer, found.lines, { ask: (b) => askClaudeCode(b, CLAUDE) });
+        // What the check found of a claim taken before this one is no word on this one.
+        if (verdict === "taken") found.found = found.state.claim.answer && !found.state.claim.own ? findAnswer(found.request, found.state.claim.answer, found.lines, { ask: (b) => askClaudeCode(b, CLAUDE) }) : Promise.resolve([]);
         return backReply(found.state, verdict, found.checked, CLAIM_REPLIES);
       }
       const verdict = judgeEnd(found.state, args, found.lines);

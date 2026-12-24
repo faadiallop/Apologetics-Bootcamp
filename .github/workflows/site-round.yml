@@ -62,12 +62,8 @@ on:
         description: "Only try the practice point check (Haiku) on earlier practice tries, site/rounds/point-check-cases.json, and the fit check's cases, instead of any round (at most $0.35)"
         type: boolean
         default: false
-      fit_only:
-        description: "Only try the fit check (is the coach's answer one to the member's words?) on its cases, site/rounds/fit-cases.json, instead of any round (at most $0.15)"
-        type: boolean
-        default: false
       replay:
-        description: "Only replay the practice ending on the practice conversations kept by these runs (run ids, space between), instead of any round: up to 4 for each group, at most $5. Or the word moments: only have the coach answer the six written moments that no bank row answers, and a reader judge each answer by theology.md (about $1.40)"
+        description: "Only replay the practice ending on the practice conversations kept by these runs (run ids, space between), instead of any round: up to 4 for each group, at most $5. Or the word moments: only have the coach answer the six written moments that no bank row answers, and a reader judge each answer by theology.md (about $1.40). Or the word fit: only try the fit check, whether the coach's answer is one to the member's words, on its cases, site/rounds/fit-cases.json (at most $0.15)"
         type: string
         default: ""
       replay_only:
@@ -110,7 +106,7 @@ jobs:
   # Whether anything runs, and which practice and tester rounds: each becomes a job of its own below.
   decide:
     name: Decide what runs
-    if: ${{ !inputs.point_check && !inputs.fit_only && !inputs.replay }}
+    if: ${{ !inputs.point_check && !inputs.replay }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment: measure
@@ -354,7 +350,7 @@ jobs:
   # through Claude Code on the owner's own Claude usage.
   point-check:
     name: Point check on earlier practice tries
-    if: ${{ inputs.point_check || inputs.fit_only }}
+    if: ${{ inputs.point_check || inputs.replay == 'fit' }}
     runs-on: ubuntu-latest
     timeout-minutes: 70
     environment: measure
@@ -386,13 +382,13 @@ jobs:
         env:
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           POINT_CHECK_RUNS: ${{ github.workspace }}/practice-runs
-          FIT_ONLY: ${{ inputs.fit_only }}
+          POINT_CHECK: ${{ inputs.point_check }}
         run: |
           if [ -z "$CLAUDE_CODE_OAUTH_TOKEN" ]; then
             echo "Point check not run: the measure environment needs CLAUDE_CODE_OAUTH_TOKEN." | tee -a "$GITHUB_STEP_SUMMARY"
             exit 1
           fi
-          if [ "$FIT_ONLY" != true ]; then npx vitest run test/point-check-live.test.ts; fi
+          if [ "$POINT_CHECK" = true ]; then npx vitest run test/point-check-live.test.ts; fi
           npx vitest run test/fit-check-live.test.ts
 
   # The practice ending replayed (site/test/practice-ending-live.test.mjs), by hand only (the owner, Dec 22, 2026:
@@ -401,7 +397,7 @@ jobs:
   # their own grader, through Claude Code on the owner's own Claude usage.
   replay:
     name: Practice ending replayed
-    if: ${{ inputs.replay && inputs.replay != 'moments' }}
+    if: ${{ inputs.replay && inputs.replay != 'moments' && inputs.replay != 'fit' }}
     runs-on: ubuntu-latest
     timeout-minutes: 180
     environment: measure

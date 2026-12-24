@@ -459,7 +459,8 @@ export function coachWith(record: Record, tools: Set<string>, group: GroupId | u
             if (verdict === "taken" && ending.claim && ending.claim.answer && fits)
               verdict = judgeFit(ending, await fits(ending.claim.quote, ending.claim.answer, leadUp(lines, ending.claim.at)));
             // The check runs while the coach goes on to end_practice; the ending waits on what it finds.
-            if (verdict === "taken" && ending.claim && ending.claim.answer && !ending.claim.own && findAnswer) found = findAnswer(ending.claim.answer, lines);
+            // What it found of a claim taken before this one is no word on this one.
+            if (verdict === "taken") found = ending.claim && ending.claim.answer && !ending.claim.own && findAnswer ? findAnswer(ending.claim.answer, lines) : Promise.resolve([]);
             content = backReply(ending, verdict, CHECKED, CLAIM_REPLIES);
           } else if (block.name === "end_practice") {
             touched = true;
