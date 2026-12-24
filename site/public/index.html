@@ -724,7 +724,7 @@ function pieces(sentence) {
   return out;
 }
 
-let stopSpeaking = null;
+let stopSpeaking = null, speakingPart = false;
 
 const SENTENCE_END = /[.!?…]+["')”’]*\s/;
 
@@ -783,14 +783,19 @@ function speaker() {
     finished = true;
     clearTimeout(timer);
     current = null;
+    speakingPart = false;
     stopSpeaking = null;
     resolve();
   };
   const speakNext = () => {
     clearTimeout(timer);
     if (finished) return;
+    speakingPart = false;
     if (next >= parts.length) return ended ? finish() : void (idle = true);
     idle = false;
+    // The page lets a part run this long before it gives up on it.
+    const longest = 6000 + parts[next].text.length * 150;
+    openBeforePart(longest);
     const { text: part, member: his } = parts[next++];
     onVoice(his);
     if (!started) { started = true; setMode(MODES.speaking); }
@@ -819,12 +824,14 @@ function speaker() {
       current = null;
       speechSynthesis.cancel();
       (document.hidden ? retryWhenShown : speakNext)();
-    }, 6000 + part.length * 150);
+    }, longest);
+    speakingPart = true;
     speechSynthesis.speak(u);
   };
   const retryWhenShown = () => {
     clearTimeout(timer);
     current = null;
+    speakingPart = false;
     next--;
     const shown = () => {
       if (document.hidden) return;
@@ -1008,6 +1015,10 @@ registerProcessor("capture", Capture);`;
 
 let streamAudio = null, soundPath = null, streaming = null;
 let mayReopenThisTurn = true;
+let heldMic = null, micTick = 0;
+// Safari puts up a box when it is asked for a microphone more than a minute after it was last live, so during the
+// coach's turn a muted one is opened again after this long, and never after the longer.
+const OPEN_AGAIN_MS = 50000, BOX_MS = 55000;
 const askForMic = () => navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
 const stopTracks = (stream) => stream.getTracks().forEach((t) => t.stop());
 function plugIn(mic, stream) {
@@ -1015,7 +1026,41 @@ function plugIn(mic, stream) {
   mic.stream = stream;
   mic.source = streamAudio.createMediaStreamSource(stream);
   mic.source.connect(mic.node);
-  stream.getTracks().forEach((t) => { t.onmute = reopenMutedMic; });
+  stream.getTracks().forEach((t) => { t.onmute = () => { mutedSince(mic); reopenMutedMic(); }; });
+}
+// When the held microphone was muted, or 0 while it is live.
+function mutedSince(mic) {
+  if (mic.stream && !mic.stream.getTracks().some((t) => t.muted)) return (mic.mutedAt = 0);
+  return mic.mutedAt || (mic.mutedAt = Date.now());
+}
+// The muting's time, if the page may still ask before his turn.
+function mayAskBeforeTurn(mic) {
+  const since = !mic.asking && !document.hidden && mutedSince(mic);
+  return since && Date.now() - since < BOX_MS ? since : 0;
+}
+async function openAgain(mic, path) {
+  mic.asking = true;
+  if (mic.stream) stopTracks(mic.stream);
+  mic.stream = null;
+  const stream = await askForMic().catch(() => null);
+  mic.asking = false;
+  if (!stream) return;
+  if (path !== soundPath) return stopTracks(stream);
+  plugIn(mic, stream);
+}
+// Whenever nothing is being spoken and it is not his turn, in a wait for a reply or for more of one.
+function openInTheWait() {
+  const mic = heldMic;
+  if (!mic || listening || speakingPart) return;
+  const since = mayAskBeforeTurn(mic);
+  if (since && Date.now() - since >= OPEN_AGAIN_MS) openAgain(mic, soundPath);
+}
+// Before a part, if by the end of the longest it may run the muting would be too old.
+function openBeforePart(longest) {
+  const mic = heldMic;
+  if (!mic) return;
+  const since = mayAskBeforeTurn(mic);
+  if (since && Date.now() + longest - since > BOX_MS) openAgain(mic, soundPath);
 }
 function openStreamMic() {
   if (!streamAudio) streamAudio = new AudioContext();
@@ -1042,6 +1087,12 @@ function openStreamMic() {
     }
   })();
   soundPath.catch(() => { soundPath = null; });
+  const path = soundPath;
+  path.then((mic) => {
+    if (path !== soundPath || heldMic === mic) return;
+    heldMic = mic;
+    micTick = setInterval(openInTheWait, 1000);
+  }, () => {});
   return soundPath;
 }
 document.addEventListener("visibilitychange", () => { if (!document.hidden) reopenMutedMic(); });
@@ -1055,18 +1106,13 @@ async function reopenMutedMic() {
   if (!mic || path !== soundPath || !hisTurn() || (mic.stream && !mic.stream.getTracks().some((t) => t.muted))) return;
   if (document.hidden || !mayReopenThisTurn || mic.asking) return;
   mayReopenThisTurn = false;
-  mic.asking = true;
-  if (mic.stream) stopTracks(mic.stream);
-  mic.stream = null;
-  const stream = await askForMic().catch(() => null);
-  mic.asking = false;
-  if (!stream) return;
-  if (path !== soundPath) return stopTracks(stream);
-  plugIn(mic, stream);
+  await openAgain(mic, path);
 }
 function closeStreamMic() {
   const was = soundPath;
   soundPath = null;
+  heldMic = null;
+  clearInterval(micTick);
   if (was) was.then((mic) => { if (mic.stream) stopTracks(mic.stream); }, () => {});
   if (streamAudio) { streamAudio.close().catch(() => {}); streamAudio = null; }
 }

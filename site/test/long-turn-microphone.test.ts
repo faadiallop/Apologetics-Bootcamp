@@ -1,0 +1,207 @@
+import { afterEach, describe, expect, it } from "vitest";
+import { json, openPage, type OpenedPage } from "./page-harness";
+
+// #548: Safari puts up a box when a page asks for the microphone more than a minute after it was last live, so the page
+// opens a muted one again while the coach's turn is still going on. The voice, the clock and the iPhone are stand-ins.
+
+type Utterance = { text: string; onstart?: () => void; onend?: () => void };
+class FakeTrack extends EventTarget {
+  muted = false;
+  stopped = false;
+  onmute: (() => void) | null = null;
+  constructor() { super(); this.addEventListener("mute", () => this.onmute?.()); }
+  stop() { this.stopped = true; }
+}
+class FakeSocket {
+  static CONNECTING = 0;
+  static OPEN = 1;
+  static CLOSED = 3;
+  static made: FakeSocket[] = [];
+  readyState = FakeSocket.CONNECTING;
+  binaryType = "";
+  onopen: (() => void) | null = null;
+  onmessage: ((e: { data: string }) => void) | null = null;
+  onclose: (() => void) | null = null;
+  constructor() { FakeSocket.made.push(this); setTimeout(() => { this.readyState = FakeSocket.OPEN; this.onopen?.(); }, 0); }
+  send() {}
+  close() { this.readyState = FakeSocket.CLOSED; }
+  says(message: object) { this.onmessage?.({ data: JSON.stringify(message) }); }
+}
+
+let page: OpenedPage;
+afterEach(() => page?.close());
+
+// The clock: the page's timers and its time of day move only when the test moves them.
+let now = 0, ids = 0;
+let timers = new Map<number, { at: number; run: () => void; every?: number }>();
+const flush = async () => { for (let i = 0; i < 8; i++) await new Promise((r) => setTimeout(r, 0)); };
+async function pass(ms: number) {
+  const until = now + ms;
+  await flush();
+  for (;;) {
+    let first: [number, { at: number; run: () => void; every?: number }] | null = null;
+    for (const t of timers) if (t[1].at <= until && (!first || t[1].at < first[1].at)) first = t;
+    if (!first) break;
+    const [id, t] = first;
+    now = Math.max(now, t.at);
+    if (t.every) t.at = now + t.every; else timers.delete(id);
+    t.run();
+    await flush();
+  }
+  now = until;
+}
+
+// The iPhone: it mutes a live microphone a second and a half after its voice starts.
+type Asking = { at: number; sinceMuting: number; whileSpeaking: boolean; whileUnanswered: boolean };
+let tracks: FakeTrack[] = [];
+let askings: Asking[] = [];
+let mutedAt = 0, unanswered = 0, hidden = false;
+let answerAsking: ((give: () => unknown) => Promise<unknown>) | null = null;
+let soundStopped = false;
+
+// The voice: each part takes PART_MS, unless its end is to go unreported.
+const PART_MS = 10_000;
+let spoken: { text: string; at: number }[] = [];
+let speaking: Utterance | null = null;
+let unreported: RegExp | null = null;
+
+type Reply = { say(words: string): Promise<void>; end(more?: object): Promise<void> };
+let replies: Reply[] = [];
+function reply() {
+  let controller!: ReadableStreamDefaultController<Uint8Array>;
+  const body = new ReadableStream<Uint8Array>({ start: (c) => void (controller = c) });
+  const event = async (data: object) => { controller.enqueue(new TextEncoder().encode(`data: ${JSON.stringify(data)}\n\n`)); await flush(); };
+  let whole = "";
+  replies.push({
+    say: (words) => { whole += words; return event({ say: words }); },
+    end: async (more = {}) => { await event({ end: { status: 200, session_id: "s1", reply: whole, ...more } }); controller.close(); await flush(); },
+  });
+  return new Response(body, { headers: { "content-type": "text/event-stream" } });
+}
+
+function mute(track: FakeTrack) { track.muted = true; mutedAt = now; track.dispatchEvent(new Event("mute")); }
+const live = () => tracks.filter((t) => !t.stopped && !t.muted);
+const open = () => tracks.filter((t) => !t.stopped).length;
+const fail = async () => { throw Object.assign(new Error("changing over"), { name: "NotReadableError" }); };
+const bringsMuted = async (give: () => unknown) => { const stream = give(); tracks.at(-1)!.muted = true; return stream; };
+let release: () => void = () => {};
+const held = (then: (give: () => unknown) => unknown = (give) => give()) => (give: () => unknown) =>
+  new Promise((resolve, reject) => (release = () => { Promise.resolve(then(give)).then(resolve, reject); }));
+
+async function begin() {
+  now = 0; timers = new Map(); tracks = []; askings = []; mutedAt = 0; unanswered = 0; hidden = false; answerAsking = null; soundStopped = false;
+  spoken = []; speaking = null; unreported = null; replies = []; FakeSocket.made = [];
+  page = await openPage(
+    (r) => {
+      if (r.path === "/api/cards") return json({ groups: {} });
+      if (r.path === "/api/status") return json({ hearing: "flux", sittings_left: { today: 2, month: 30 }, sittings_a_day: 2 });
+      if (r.path === "/api/turn") return reply();
+      return json({});
+    },
+    { hash: "#path/islam", stored: { "invite-code": "invited" } },
+  );
+  const w = page.window as unknown as Record<string, any>;
+  const later = (run: () => void, ms = 0, every?: number) => { timers.set(++ids, { at: now + ms, run, every }); return ids; };
+  w.setTimeout = (f: () => void, ms?: number) => later(f, ms);
+  w.setInterval = (f: () => void, ms: number) => later(f, ms, ms);
+  w.clearTimeout = w.clearInterval = (id: number) => { timers.delete(id); };
+  w.Date = class extends Date { static now() { return Date.UTC(2026, 11, 24) + now; } };
+  Object.defineProperty(w.performance, "now", { configurable: true, value: () => now });
+  w.TextDecoderStream = (globalThis as unknown as { TextDecoderStream: unknown }).TextDecoderStream;
+  w.WebSocket = FakeSocket;
+  w.AudioContext = class {
+    audioWorklet = { addModule: async () => {} };
+    createMediaStreamSource() { return { connect() {}, disconnect() {} }; }
+    async resume() { soundStopped = false; }
+    async close() {}
+  };
+  w.AudioWorkletNode = class { port = {}; };
+  w.URL.createObjectURL = () => "blob:capture";
+  w.URL.revokeObjectURL = () => {};
+  w.navigator.mediaDevices.getUserMedia = async () => {
+    askings.push({ at: now, sinceMuting: now - mutedAt, whileSpeaking: speaking !== null, whileUnanswered: unanswered > 0 });
+    const give = () => { const track = new FakeTrack(); tracks.push(track); return { getTracks: () => [track] }; };
+    unanswered++;
+    try { return await (answerAsking ? answerAsking(give) : give()); } finally { unanswered--; }
+  };
+  Object.defineProperty(w.document, "hidden", { configurable: true, get: () => hidden });
+  w.speechSynthesis = {
+    getVoices: () => [],
+    cancel: () => { speaking = null; },
+    speak(u: Utterance) {
+      if (!u.text.trim()) return;
+      speaking = u;
+      spoken.push({ text: u.text, at: now });
+      u.onstart?.();
+      later(() => { if (speaking === u) { soundStopped = true; live().forEach(mute); } }, 1500);
+      if (!unreported?.test(u.text)) later(() => { if (speaking === u) { speaking = null; u.onend?.(); } }, PART_MS);
+    },
+  };
+}
+
+const state = () => page.document.querySelector("#live")!.getAttribute("data-state");
+const tap = async (selector: string) => { page.click(selector); await flush(); };
+const socket = () => FakeSocket.made.at(-1)!;
+// A sentence of about a hundred characters, so that the page would let it run 21 seconds.
+const part = (word: string) => `The ${word} thing to weigh here is what he has said about the book, and how he came to think that it is so. `;
+const ORDINALS = ["first", "second", "third", "fourth", "fifth", "sixth"];
+const words = () => spoken.map((s) => ORDINALS.find((o) => s.text.includes(`The ${o} `)) ?? s.text);
+
+// The first turn: the member speaks, and at his turn the microphone is opened for the first time.
+async function hisFirstTurn() {
+  await begin();
+  await tap('[data-act="start"]');
+  await replies[0].say("Here is Ahmed. <member>Peace be with you, friend.</member>");
+  await replies[0].end();
+  await pass(2 * PART_MS);
+  expect(state()).toBe("turn");
+  expect(askings).toHaveLength(1);
+  spoken = [];
+}
+// He answers, and the coach's turn begins with a wait for the reply.
+async function answers() {
+  socket().says({ type: "heard", text: "How do you know" });
+  await flush();
+  return replies.at(-1)!;
+}
+const hisTurnAgain = () => expect(state()).toBe("turn");
+const lateAskings = () => askings.slice(1).filter((a) => a.sinceMuting > 55_000);
+
+describe("C1: a muted microphone is opened again before Safari would ask", () => {
+  it("asks no later than 55 seconds after a muting over a long turn of the coach's, tapped Mute or not", async () => {
+    await hisFirstTurn();
+    let r = await answers();
+    await tap("#mute");
+    unreported = /The second /;
+    await r.say(part("first") + part("second"));
+    await pass(40_000);
+    // A gap in the middle of the reply.
+    await pass(30_000);
+    await r.say(`<member>${part("third") + part("fourth") + part("fifth")}</member>`);
+    await r.end();
+    await pass(12_000);
+    await tap("#centre");
+    r = replies.at(-1)!;
+    expect(replies).toHaveLength(3);
+    await pass(30_000);
+    for (const o of ORDINALS) await r.say(part(o));
+    await r.end();
+    await pass(70_000);
+    expect(now).toBeGreaterThan(180_000);
+    expect(lateAskings()).toEqual([]);
+    expect(askings.length).toBeGreaterThan(3);
+    hisTurnAgain();
+    expect(live()).toHaveLength(1);
+  });
+
+  it("asks nothing before his turn in a turn of 20 seconds", async () => {
+    await hisFirstTurn();
+    const r = await answers();
+    await r.say(part("first") + part("second"));
+    await r.end();
+    await pass(2 * PART_MS - 1);
+    expect(askings).toHaveLength(1);
+    await pass(1);
+    hisTurnAgain();
+  });
+});
