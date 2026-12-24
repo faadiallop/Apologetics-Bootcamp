@@ -26,7 +26,7 @@ export const PRACTICE_TOPICS: Record<GroupId, Topic[]> = {
     { id: "anointed", name: "Who are the anointed?", rows: [4, 6, 7, 9, 10, 13, 16, 19, 23, 30, 31, 32, 33] },
     { id: "jesus-michael", name: "Is Jesus Almighty God, or Michael?", rows: [35, 41, 42, 45, 46, 59, 60] },
     { id: "organization", name: "Trust the organization or the Bible?", rows: [17, 34, 47, 48, 55, 56, 57, 58] },
-    { id: "soul-hell", name: "Is there a soul and a hell?", rows: [49, 50, 51, 52, 53, 54] },
+    { id: "soul-hell", name: "Is there a soul and a hell?", rows: [49, 50, 51, 52, 53, 54, 61, 62, 63, 64, 65, 66] },
   ],
   "jewish-people": [
     { id: "isaiah-53", name: "Who is the servant of Isaiah 53?", rows: [1, 2, 3, 4, 5, 8, 12, 13, 14, 15, 16, 17, 19, 23, 24, 25, 26] },
