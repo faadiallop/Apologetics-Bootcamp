@@ -112,3 +112,7 @@ You pass each drill on its tactic and on knowledge, wisdom and character, two co
 ## Editing the SOPs
 
 The files in `skills/apologetics-boot-camp/sops/` are the true copy. The *Apologetics SOPs* doc keeps a copy of each as a tab, for reading and comments; after a change here, update its tab there (`CLAUDE.md` says how). Every SOP follows the template in `00-overview-and-template.md` and quotes Scripture from the Berean Standard Bible (BSB); add a new group as a new file in that same form and list it in the overview's index.
+
+## Credits
+
+- Qur'an quotations: Translation by Talal Itani, [ClearQuran.com](https://clearquran.com), used under [CC BY-ND 4.0](https://creativecommons.org/licenses/by-nd/4.0/), which allows no change to its words. Q 5:48 is quoted from Marmaduke Pickthall's translation (1930).

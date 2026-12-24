@@ -125,11 +125,11 @@ const resultsOf = (messages: Anthropic.MessageParam[]) => JSON.stringify(message
 const holds = (text: string) => JSON.stringify(text).slice(1, -1);
 
 /** The site's own turn, with the check finding as given; what it said, the reply, what the coach was sent, and the checks asked. */
-async function site(turns: Block[][], found: string[] | null, again = found) {
+async function site(turns: Block[][], found: string[] | null, again = found, talk = history) {
   const { sent, call } = scripted(turns);
   const asked: [string, string[]][] = [];
   let said = "";
-  const reply = await coachWith(() => {}, practiceTools, "islam", call, async (answer, lines) => (asked.push([answer, lines]), [found, again])).coach(history, (t) => (said += t));
+  const reply = await coachWith(() => {}, practiceTools, "islam", call, async (answer, lines) => (asked.push([answer, lines]), [found, again])).coach(talk, (t) => (said += t));
   return { said, reply, sent, asked };
 }
 
@@ -213,7 +213,7 @@ describe("the website takes the ending's parts and says the ending itself", () =
 
   it("passes on the coach's words in a turn that ends nothing, once the call ends", async () => {
     const hint = "Time out. Coach here. Try asking him, \"Which verse?\" Back to Hassan.";
-    const { said, reply } = await site([[{ type: "text", text: hint }]], []);
+    const { said, reply } = await site([[{ type: "text", text: hint }]], [], [], [...history.slice(0, -1), { role: "user" as const, content: "Time out." }]);
     expect(said).toBe(hint);
     expect(reply.text).toBe(hint);
   });
