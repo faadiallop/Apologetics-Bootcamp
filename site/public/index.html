@@ -1006,32 +1006,71 @@ class Capture extends AudioWorkletProcessor {
 }
 registerProcessor("capture", Capture);`;
 
+// streamMic is the sound path to the site, kept from turn to turn, with the microphone plugged into it.
 let streamAudio = null, streamMic = null, streaming = null;
+// Once in his turn, and once more when he unmutes: one switched off elsewhere would be asked for over and over.
+let mayReopen = true;
+const askForMic = () => navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+const stopTracks = (stream) => stream.getTracks().forEach((t) => t.stop());
+function plugIn(mic, stream) {
+  if (mic.source) mic.source.disconnect();
+  mic.stream = stream;
+  mic.source = streamAudio.createMediaStreamSource(stream);
+  mic.source.connect(mic.node);
+  stream.getTracks().forEach((t) => { t.onmute = reopenMutedMic; });
+}
 function openStreamMic() {
   if (!streamAudio) streamAudio = new AudioContext();
   streamAudio.resume().catch(() => {});
   if (!streamMic) streamMic = (async () => {
-    const stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
-    const url = URL.createObjectURL(new Blob([CAPTURE], { type: "text/javascript" }));
-    await streamAudio.audioWorklet.addModule(url);
-    URL.revokeObjectURL(url);
-    const node = new AudioWorkletNode(streamAudio, "capture");
-    node.port.onmessage = (e) => {
-      if (!streaming) return;
-      if (e.data.loud >= VOICED) lastPieceEnd = performance.now();
-      micLevel = Math.max(micLevel, e.data.loud);
-      streaming.send(e.data.pcm);
-    };
-    streamAudio.createMediaStreamSource(stream).connect(node);
-    return stream;
+    const stream = await askForMic();
+    try {
+      const url = URL.createObjectURL(new Blob([CAPTURE], { type: "text/javascript" }));
+      await streamAudio.audioWorklet.addModule(url);
+      URL.revokeObjectURL(url);
+      const node = new AudioWorkletNode(streamAudio, "capture");
+      node.port.onmessage = (e) => {
+        if (!streaming) return;
+        if (e.data.loud >= VOICED) lastPieceEnd = performance.now();
+        micLevel = Math.max(micLevel, e.data.loud);
+        streaming.send(e.data.pcm);
+      };
+      const mic = { node, source: null, stream: null };
+      plugIn(mic, stream);
+      return mic;
+    } catch (error) {
+      // End tapped while it asked has closed the sound path, so nothing else would let the microphone go.
+      stopTracks(stream);
+      throw error;
+    }
   })();
   streamMic.catch(() => { streamMic = null; });
   return streamMic;
 }
+document.addEventListener("visibilitychange", () => { if (!document.hidden) reopenMutedMic(); });
+// An iPhone's browser may mute a microphone held open once its voice has spoken, until the page lets it go
+// and asks again (WebKit bug 218815).
+async function reopenMutedMic() {
+  const path = streamMic;
+  const hisTurn = () => listening && mode === MODES.listening;
+  if (!path || !hisTurn()) return;
+  const mic = await path.catch(() => null);
+  if (!mic || path !== streamMic || !hisTurn() || (mic.stream && !mic.stream.getTracks().some((t) => t.muted))) return;
+  if (document.hidden || !mayReopen || mic.asking) return;
+  mayReopen = false;
+  mic.asking = true;
+  if (mic.stream) stopTracks(mic.stream);
+  mic.stream = null;
+  const stream = await askForMic().catch(() => null);
+  mic.asking = false;
+  if (!stream) return;
+  if (path !== streamMic) return stopTracks(stream);
+  plugIn(mic, stream);
+}
 function closeStreamMic() {
   const was = streamMic;
   streamMic = null;
-  if (was) was.then((stream) => stream.getTracks().forEach((t) => t.stop()), () => {});
+  if (was) was.then((mic) => { if (mic.stream) stopTracks(mic.stream); }, () => {});
   if (streamAudio) { streamAudio.close().catch(() => {}); streamAudio = null; }
 }
 
@@ -1134,12 +1173,13 @@ function listenStreamed() {
     };
     ws.onclose = lost;
     if (opened) opened.heard.forEach((e) => ws.onmessage(e));
-    openStreamMic().catch((error) => fail(new Error(error && (error.name === "NotAllowedError" || error.name === "SecurityError") ? "not-allowed" : "audio-capture")));
+    openStreamMic().then(reopenMutedMic, (error) => fail(new Error(error && (error.name === "NotAllowedError" || error.name === "SecurityError") ? "not-allowed" : "audio-capture")));
   });
 }
 
 function setMic(on) {
   micOn = on;
+  if (on) mayReopen = true;
   if (on && streamAudio) streamAudio.resume().catch(() => {});
   if (!listening) return;
   if (on) listening.resume();
@@ -2361,6 +2401,7 @@ async function currentSession(id) {
 }
 
 async function nextWords(current, tries = 0) {
+  if (!tries) mayReopen = true;
   try {
     const text = await (hearingMode === "flux" ? listenStreamed() : listen());
     if (text && text !== SAY_AGAIN) waitFrom = lastPieceEnd;
