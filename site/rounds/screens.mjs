@@ -513,6 +513,8 @@ for (const [state, gpu] of [["with the new voices offered", true], ["with no off
     { offered, tidy: tidy(rows), width, pane, start });
   await page.locator('#groups [data-group="sample-6"]').click();
   await page.waitForFunction(() => document.querySelector("#pane h2")?.textContent === "Sample group 6");
+  // The click scrolled down to its row, and the pane is to fit where home opens.
+  await page.evaluate(() => scrollTo(0, 0));
   const many = await box(page, "#pane"), start6 = await box(page, "#start-practice");
   check(many.bottom <= 800 && inView(start6, 800), `At 1280 by 800, ${state}, a group with eighteen topics keeps its pane within the window, Start practice at its foot`, { many, start6 });
   await page.close();
