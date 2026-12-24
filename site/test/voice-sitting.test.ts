@@ -633,3 +633,23 @@ describe("C25: the sentence cut off by leaving the page is said again", () => {
     expect(t.words()).toEqual([SENTENCES[0], SENTENCES[0]]);
   });
 });
+
+describe("#547, C2: the microphone isn't asked for while the new voice speaks", () => {
+  it("waits, when something other than a voice has muted it", async () => {
+    const t = await open({ iphone: true, hearing: "flux", seconds: 20 });
+    const w = t.page.window as any, now = w.Date.now.bind(w.Date);
+    const track = { muted: false, onmute: null as (() => void) | null, stop() {} };
+    let asked = 0, ahead = 0;
+    w.Date.now = () => now() + ahead;
+    w.navigator.mediaDevices.getUserMedia = async () => { asked++; return { getTracks: () => [track] }; };
+    await t.start();
+    await t.wait(200);
+    expect(asked).toBe(1);
+    track.muted = true;
+    track.onmute!();
+    ahead = 51_000;
+    // The page looks once a second.
+    await t.wait(1200);
+    expect(asked).toBe(1);
+  });
+});

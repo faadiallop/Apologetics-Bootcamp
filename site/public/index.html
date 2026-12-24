@@ -1147,7 +1147,7 @@ function pieces(sentence) {
 
 // A new voice that gives no sound for this long, with a sentence still to say, has failed.
 const SILENCE_MS = 5000, SILENCE_STEP_MS = 100;
-let stopSpeaking = null;
+let stopSpeaking = null, speakingPart = false;
 // Stops the reply the new voice is saying, so that another can't sound over it.
 let silenceMade = null;
 
@@ -1226,17 +1226,26 @@ function speaker() {
     finished = true;
     clearTimeout(timer);
     current = null;
+    speakingPart = false;
     stopSpeaking = null;
     if (voiceStalled === sayOver) voiceStalled = null;
     newVoiceSpeaking(false);
     silence?.();
     resolve();
   };
-  const speakNext = () => {
+  const speakNext = async () => {
     clearTimeout(timer);
+    current = null;
     if (finished) return;
+    speakingPart = false;
     if (next >= parts.length) return ended ? finish() : void (idle = true);
     idle = false;
+    const longest = 6000 + parts[next].text.length * 150;
+    openBeforePart(longest);
+    if (opening) {
+      await Promise.race([opening.done, new Promise((r) => setTimeout(r, MIC_WAIT_MS))]);
+      if (finished) return;
+    }
     spokeInBrowser();
     const { text: part, member: his, woman } = parts[next++];
     const memberVoice = woman ? womanVoice : manVoice;
@@ -1268,12 +1277,14 @@ function speaker() {
       current = null;
       speechSynthesis.cancel();
       (document.hidden ? retryWhenShown : speakNext)();
-    }, 6000 + part.length * 150);
+    }, longest);
+    speakingPart = true;
+    mayReopenThisTurn = true;
     speechSynthesis.speak(u);
   };
   // Whether this reply is being said in the new voice, for the mark of it.
   let speaking = false;
-  const newVoiceSpeaking = (on) => { if (speaking !== on) busyWithVoice((speaking = on) ? 1 : -1); };
+  const newVoiceSpeaking = (on) => { if (speaking !== on) { speakingPart = on; busyWithVoice((speaking = on) ? 1 : -1); } };
   // Says the reply over from its start, in the browser's voice.
   const sayOver = () => {
     voiceStalled = null;
@@ -1422,6 +1433,7 @@ function speaker() {
   const retryWhenShown = () => {
     clearTimeout(timer);
     current = null;
+    speakingPart = false;
     next--;
     const shown = () => {
       if (document.hidden) return;
@@ -1606,20 +1618,92 @@ registerProcessor("capture", Capture);`;
 
 let streamAudio = null, soundPath = null, streaming = null;
 let mayReopenThisTurn = true;
+let heldMic = null, micTick = 0, opening = null;
+// Safari puts up a box when asked for a microphone more than a minute after it was last live.
+const OPEN_AGAIN_MS = 50000, BOX_MS = 55000, MIC_WAIT_MS = 2000, ASK_AGAIN_MS = 500;
 const askForMic = () => navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
 const stopTracks = (stream) => stream.getTracks().forEach((t) => t.stop());
+const micRefused = (error) => Boolean(error) && (error.name === "NotAllowedError" || error.name === "SecurityError");
 function plugIn(mic, stream) {
   if (mic.source) mic.source.disconnect();
   mic.stream = stream;
   mic.source = streamAudio.createMediaStreamSource(stream);
   mic.source.connect(mic.node);
-  stream.getTracks().forEach((t) => { t.onmute = reopenMutedMic; });
+  mic.openedAt = Date.now();
+  // An iPhone stops the sound path too while the voice speaks.
+  streamAudio.resume().catch(() => {});
+  stream.getTracks().forEach((t) => {
+    t.onmute = () => { mutedSince(mic); reopenMutedMic(); };
+    t.onunmute = () => { mic.mutedAt = 0; };
+  });
+  mutedSince(mic);
+}
+// A hidden page may report a muting only as it is shown again.
+const LATE_REPORT_MS = 1000;
+let hiddenAt = 0, shownAt = 0;
+function mutedSince(mic) {
+  if (mic.stream && !mic.stream.getTracks().some((t) => t.muted)) return (mic.mutedAt = 0);
+  if (!mic.mutedAt) {
+    const missed = hiddenAt >= mic.openedAt && (document.hidden || Date.now() - shownAt < LATE_REPORT_MS);
+    mic.mutedAt = missed ? hiddenAt : Date.now();
+  }
+  return mic.mutedAt;
+}
+function askableMutingSince(mic) {
+  const since = !opening && !mic.gaveUp && !document.hidden && mutedSince(mic);
+  return since && Date.now() - since < BOX_MS ? since : 0;
+}
+// Headphones may still be changing over when an asking fails.
+function openAgain(mic, path, forTurn = false) {
+  const mine = (opening = { forTurn, over: false, drop() {} });
+  mine.done = (async () => {
+    for (let second = false; ; second = true) {
+      if (mic.stream) stopTracks(mic.stream);
+      mic.stream = null;
+      const stream = await askForMic().catch(() => null);
+      if (stream) {
+        if (path !== soundPath) return stopTracks(stream);
+        plugIn(mic, stream);
+        if (stream.getTracks().some((t) => t.muted)) mic.gaveUp = true;
+        return;
+      }
+      if (second) break;
+      if (mine.over) return;
+      await new Promise((r) => { mine.drop = r; setTimeout(r, ASK_AGAIN_MS); });
+      if (path !== soundPath || speakingPart || document.hidden || mine.over) return;
+      if (!forTurn && !listening && Date.now() - mutedSince(mic) >= BOX_MS) return;
+    }
+    mic.gaveUp = true;
+  })().finally(() => { if (opening === mine) opening = null; });
+  return mine.done;
+}
+function turnOver() {
+  if (heldMic) heldMic.gaveUp = false;
+  if (opening && opening.forTurn) { opening.over = true; opening.drop(); }
+}
+function openInTheWait() {
+  const mic = heldMic;
+  if (!mic || listening || speakingPart) return;
+  const since = askableMutingSince(mic);
+  if (since && Date.now() - since >= OPEN_AGAIN_MS) openAgain(mic, soundPath);
+}
+function openBeforePart(longest) {
+  const mic = heldMic;
+  if (!mic) return;
+  const since = askableMutingSince(mic);
+  if (since && Date.now() + longest - since > BOX_MS) openAgain(mic, soundPath);
 }
 function openStreamMic() {
   if (!streamAudio) streamAudio = new AudioContext();
-  streamAudio.resume().catch(() => {});
+  const sound = streamAudio;
+  sound.resume().catch(() => {});
   if (!soundPath) soundPath = (async () => {
-    const stream = await askForMic();
+    const stream = await askForMic().catch(async (error) => {
+      if (micRefused(error)) throw error;
+      await new Promise((r) => setTimeout(r, ASK_AGAIN_MS));
+      if (sound !== streamAudio) throw error;
+      return askForMic();
+    });
     try {
       const url = URL.createObjectURL(new Blob([CAPTURE], { type: "text/javascript" }));
       await streamAudio.audioWorklet.addModule(url);
@@ -1640,9 +1724,20 @@ function openStreamMic() {
     }
   })();
   soundPath.catch(() => { soundPath = null; });
+  const path = soundPath;
+  path.then((mic) => {
+    if (path !== soundPath || heldMic === mic) return;
+    heldMic = mic;
+    micTick = setInterval(openInTheWait, 1000);
+  }, () => {});
   return soundPath;
 }
-document.addEventListener("visibilitychange", () => { if (!document.hidden) reopenMutedMic(); });
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) { hiddenAt = Date.now(); return; }
+  shownAt = Date.now();
+  if (heldMic) mutedSince(heldMic);
+  reopenMutedMic();
+});
 // An iPhone's browser may mute a microphone held open once its voice has spoken, until the page lets it go
 // and asks again (WebKit bug 218815).
 async function reopenMutedMic() {
@@ -1650,21 +1745,17 @@ async function reopenMutedMic() {
   const hisTurn = () => listening && mode === MODES.listening;
   if (!path || !hisTurn()) return;
   const mic = await path.catch(() => null);
-  if (!mic || path !== soundPath || !hisTurn() || (mic.stream && !mic.stream.getTracks().some((t) => t.muted))) return;
-  if (document.hidden || !mayReopenThisTurn || mic.asking) return;
+  if (mic && opening) await opening.done;
+  if (!mic || path !== soundPath || !hisTurn() || !mutedSince(mic)) return;
+  if (document.hidden || !mayReopenThisTurn || opening) return;
   mayReopenThisTurn = false;
-  mic.asking = true;
-  if (mic.stream) stopTracks(mic.stream);
-  mic.stream = null;
-  const stream = await askForMic().catch(() => null);
-  mic.asking = false;
-  if (!stream) return;
-  if (path !== soundPath) return stopTracks(stream);
-  plugIn(mic, stream);
+  await openAgain(mic, path, true);
 }
 function closeStreamMic() {
   const was = soundPath;
   soundPath = null;
+  heldMic = opening = null;
+  clearInterval(micTick);
   if (was) was.then((mic) => { if (mic.stream) stopTracks(mic.stream); }, () => {});
   if (streamAudio) { streamAudio.close().catch(() => {}); streamAudio = null; }
 }
@@ -1768,7 +1859,7 @@ function listenStreamed() {
     };
     ws.onclose = lost;
     if (opened) opened.heard.forEach((e) => ws.onmessage(e));
-    openStreamMic().then(reopenMutedMic, (error) => fail(new Error(error && (error.name === "NotAllowedError" || error.name === "SecurityError") ? "not-allowed" : "audio-capture")));
+    openStreamMic().then(reopenMutedMic, (error) => fail(new Error(micRefused(error) ? "not-allowed" : "audio-capture")));
   });
 }
 
@@ -3020,6 +3111,7 @@ async function nextWords(current, tries = 0) {
   if (!tries) mayReopenThisTurn = true;
   try {
     const text = await (hearingMode === "flux" ? listenStreamed() : listen());
+    turnOver();
     if (text && text !== SAY_AGAIN) waitFrom = lastPieceEnd;
     return current() ? text : null;
   } catch (error) {
