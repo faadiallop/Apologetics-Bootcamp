@@ -37,6 +37,8 @@ async function open(d: Device, { search = "", stored = {}, side = "train", impor
     stored: { "invite-code": "code", ...(side === "train" ? { "home-side": "train" } : {}), ...stored },
     prepare: (window) => {
       const w = window as unknown as Record<string, unknown>;
+      // Before the page's script runs, so that a load during its own startup is seen too.
+      w.importVoice = async (url: string) => { imported.push(url); return program; };
       (w.speechSynthesis as { getVoices: () => unknown[] }).getVoices = () => [{ name: "Microsoft David", lang: "en-US", voiceURI: "david", default: true }];
       if (d.gpu) Object.defineProperty(window.navigator, "gpu", { value: { requestAdapter: async () => ({}) }, configurable: true });
       w.caches = {
@@ -50,7 +52,6 @@ async function open(d: Device, { search = "", stored = {}, side = "train", impor
     },
   });
   pages.push(page);
-  (page.window as unknown as Record<string, unknown>).importVoice = async (url: string) => { imported.push(url); return program; };
   return page;
 }
 const text = (page: OpenedPage, id: string) => {
@@ -78,13 +79,15 @@ describe("C1: what the page asks for", () => {
 });
 
 describe("C2: the offer, and nothing fetched before the tap", () => {
-  it("offers the download on the welcome screen and on home, fetching nothing", async () => {
+  it("offers the download on the welcome screen and on home, fetching nothing and loading no program", async () => {
     for (const side of ["welcome", "train"] as const) {
-      const page = await open(device(), { search: "?voice=new", side });
+      const imported: string[] = [];
+      const page = await open(device(), { search: "?voice=new", side, imported });
       const box = side === "welcome" ? "voice-welcome" : "voice-home";
       expect(text(page, box)).toContain(OFFER);
       expect(page.document.querySelector(`#${box} [data-voice="get"]`)?.textContent).toBe("Download");
       expect(asked(page)).toEqual([]);
+      expect(imported).toEqual([]);
     }
   });
 
