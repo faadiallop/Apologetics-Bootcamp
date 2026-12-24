@@ -85,6 +85,106 @@ for (const c of cases) {
   console.log(`${ok ? "PASS" : "FAIL"}  ${c.name}\n      got:  ${JSON.stringify([got, member])}${ok ? "" : "\n      want: " + JSON.stringify([c.want, c.member])}`);
   await context.close();
 }
+// C6: who is offered the new voice. `list` is what the browser's list of voices holds, `after` how many
+// milliseconds it takes to come (never, if null), and `toAll` stands for the site offering the voice to everyone.
+const PLAIN = chromeWindows, NATURAL = edge, PREMIUM = iphoneWithDownloads;
+const NEURAL = [V("Azure Neural en-US", "en-US", true)];
+const offers = [
+  { name: "C6: offered to everyone, a browser with plain voices is offered it", list: PLAIN, toAll: true, want: true },
+  { name: "C6: a browser whose best voice is natural is not", list: NATURAL, toAll: true, want: false },
+  { name: "C6: nor one whose best is neural", list: NEURAL, toAll: true, want: false },
+  { name: "C6: nor one whose best is premium", list: PREMIUM, toAll: true, want: false },
+  { name: "C6: the trial link offers it where the voices are natural", list: NATURAL, search: "?voice=new", want: true },
+  { name: "C6: a browser without WebGPU is never offered it", list: PLAIN, search: "?voice=new", toAll: true, gpu: false, want: false },
+  { name: "C6: a natural list that comes late is waited for", list: NATURAL, after: 1500, toAll: true, want: false },
+  { name: "C6: a plain list that comes late is waited for", list: PLAIN, after: 1500, toAll: true, want: true },
+  { name: "C6: with no list, the page decides after three seconds", list: [], after: null, toAll: true, want: true, notBefore: 2500 },
+];
+for (const c of offers) {
+  const context = await browser.newContext({ locale: "en-US" });
+  const page = await context.newPage();
+  page.on("pageerror", (e) => console.log("  pageerror:", e.message));
+  await page.addInitScript(({ list, after, gpu }) => {
+    let come = after === undefined;
+    Object.defineProperty(window.speechSynthesis, "getVoices", { value: () => (come ? list : []) });
+    Object.defineProperty(navigator, "gpu", { configurable: true, value: gpu === false ? undefined : { requestAdapter: async () => ({}) } });
+    window.__bring = () => { come = true; speechSynthesis.dispatchEvent(new Event("voiceschanged")); };
+  }, c);
+  await page.goto(BASE + (c.search ?? ""));
+  const offered = () => page.evaluate(() => /more human voices/.test(document.getElementById("voice-home")?.textContent ?? ""));
+  const began = Date.now();
+  await page.evaluate((toAll) => { if (toAll) { offeredToAll = true; decideVoice(); } }, c.toAll);
+  let early = false;
+  if (c.after !== undefined) {
+    await page.waitForTimeout(c.after ?? c.notBefore);
+    early = await offered();
+    if (c.after !== null) await page.evaluate(() => window.__bring());
+  }
+  await page.waitForTimeout(c.after === null ? 3600 - (Date.now() - began) : 300);
+  const got = await offered();
+  const ok = got === c.want && !early;
+  if (!ok) failed++;
+  console.log(`${ok ? "PASS" : "FAIL"}  ${c.name}${ok ? "" : "\n      got:  " + JSON.stringify({ offered: got, early })}`);
+  await context.close();
+}
+// C7: the silent try, with a stand-in for the voice. The stand-in takes `takes[n]` milliseconds to make the n-th
+// sentence asked of it, each sentence lasting two seconds; `hide` hides the page during that sentence.
+const STAND_IN = `export class PhononTTS {
+  static async load(options) {
+    window.__loads.push(options);
+    return { sampleRate: 24000, dispose() {}, async synth(text) {
+      const n = window.__made.push(text) - 1;
+      if (n === window.__hide) { window.__setHidden(true); setTimeout(() => window.__setHidden(false), window.__plan[n] + 200); }
+      await new Promise((r) => setTimeout(r, window.__plan[n] ?? 0));
+      return new Float32Array(48000);
+    } };
+  }
+}`;
+const tries = [
+  { name: "C7: a second sentence made in under half the time it lasts keeps the voice", takes: [10, 600], kept: true, made: 2 },
+  { name: "C7: only the second sentence is timed", takes: [1600, 100], kept: true, made: 2 },
+  { name: "C7: one that takes more than half removes the files", takes: [10, 1400], kept: false, made: 2 },
+  { name: "C7: a try during which the page was hidden doesn't count, and is made again", takes: [10, 1400, 10, 100], hide: 1, kept: true, made: 4 },
+];
+for (const c of tries) {
+  const context = await browser.newContext({ locale: "en-US" });
+  const page = await context.newPage();
+  page.on("pageerror", (e) => console.log("  pageerror:", e.message));
+  await page.addInitScript(({ takes, hide }) => {
+    Object.defineProperty(navigator, "gpu", { configurable: true, value: { requestAdapter: async () => ({}) } });
+    Object.defineProperty(window.speechSynthesis, "getVoices", { value: () => [{ name: "Microsoft David", lang: "en-US", voiceURI: "david", default: true }] });
+    Object.assign(window, { __plan: takes, __hide: hide, __loads: [], __made: [], __played: 0 });
+    const speak = speechSynthesis.speak.bind(speechSynthesis);
+    speechSynthesis.speak = (u) => { window.__played++; speak(u); };
+    for (const name of ["AudioContext", "Audio"]) window[name] = class { constructor() { window.__played++; } };
+    let hidden = false;
+    Object.defineProperty(document, "hidden", { configurable: true, get: () => hidden });
+    window.__setHidden = (to) => { hidden = to; document.dispatchEvent(new Event("visibilitychange")); };
+  }, c);
+  await page.route("https://huggingface.co/**", (route) => route.fulfill({ body: "voice bytes", headers: { "access-control-allow-origin": "*" } }));
+  await page.route("**/voice/*/index.js", (route) => route.fulfill({ contentType: "text/javascript", body: STAND_IN }));
+  await page.goto(BASE + "?voice=new");
+  const see = () => page.evaluate(async () => ({
+    offered: /more human voices/.test(document.getElementById("voice-home").textContent),
+    stored: (await caches.has("phonon-tts-v1")) ? (await (await caches.open("phonon-tts-v1")).keys()).length : 0,
+    made: window.__made.length, played: window.__played,
+  }));
+  await page.locator('#voice-home [data-voice="get"]').evaluate((b) => b.click());
+  await page.waitForFunction((n) => window.__made.length >= n, c.made, { timeout: 8000 }).catch(() => {});
+  await page.waitForTimeout(2000);
+  const got = await see();
+  let ok = got.made === c.made && got.played === 0 && got.stored === (c.kept ? 6 : 0) && !got.offered;
+  if (!c.kept) {
+    await page.reload();
+    await page.waitForTimeout(500);
+    const later = await see();
+    ok = ok && !later.offered && later.stored === 0;
+    got.offeredLater = later.offered;
+  }
+  if (!ok) failed++;
+  console.log(`${ok ? "PASS" : "FAIL"}  ${c.name}${ok ? "" : "\n      got:  " + JSON.stringify(got)}`);
+  await context.close();
+}
 await browser.close();
 server.close();
 console.log(failed ? `\n${failed} failed` : "\nall passed");
