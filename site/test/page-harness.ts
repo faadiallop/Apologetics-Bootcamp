@@ -25,7 +25,7 @@ export const held = () => {
   return { response, answer };
 };
 
-export async function openPage(site: Site, opts: { hash?: string; stored?: Record<string, string>; width?: number } = {}): Promise<OpenedPage> {
+export async function openPage(site: Site, opts: { hash?: string; stored?: Record<string, string>; width?: number; prepare?: (window: Window) => void } = {}): Promise<OpenedPage> {
   const window = new Window({
     url: "https://bootcamp.test/" + (opts.hash ?? ""),
     width: opts.width ?? 390,
@@ -58,6 +58,7 @@ export async function openPage(site: Site, opts: { hash?: string; stored?: Recor
   page.requestAnimationFrame = () => 0;
   Object.defineProperty(window.navigator, "mediaDevices", { value: { getUserMedia: async () => { throw new Error("no microphone"); } } });
 
+  opts.prepare?.(window);
   window.document.write(html);
   const opened: OpenedPage = {
     window,
