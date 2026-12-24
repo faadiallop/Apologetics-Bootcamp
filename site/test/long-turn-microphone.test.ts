@@ -546,3 +546,164 @@ describe("C1, C7: a muting after an unmuting is dated from itself", () => {
     expect(askings).toHaveLength(2);
   });
 });
+
+describe("C1: a tap that stops the voice leaves the wait after it covered", () => {
+  it("opens the microphone in the wait after a Time out", async () => {
+    await hisFirstTurn();
+    const r = await answers();
+    await r.say(`<member>${part("first")}</member>`);
+    await r.end();
+    await pass(5000);
+    await tap("#centre");
+    expect(replies).toHaveLength(3);
+    await pass(60_000);
+    expect(askings).toHaveLength(2);
+    expect(askings[1].sinceMuting).toBeLessThanOrEqual(55_000);
+  });
+});
+
+describe("C1: asking goes on for as long as the turn needs", () => {
+  it("goes on asking before Safari would over a long reply that never waits", async () => {
+    await hisFirstTurn();
+    const r = await answers();
+    await r.say([...ORDINALS, ...ORDINALS, ...ORDINALS].map(part).join(""));
+    await r.end();
+    await pass(18 * PART_MS + 10_000);
+    hisTurnAgain();
+    expect(lateAskings()).toEqual([]);
+    expect(askings.length).toBeGreaterThan(3);
+  });
+});
+
+describe("C4: giving up lasts only until his turn is over", () => {
+  it("opens again in the next turn of the coach's after the asking failed twice in one", async () => {
+    const r = await inAWait(fail);
+    await pass(1000);
+    expect(askings).toHaveLength(3);
+    answerAsking = null;
+    await r.end();
+    await flush();
+    hisTurnAgain();
+    expect(askings).toHaveLength(4);
+    const next = await answers();
+    await next.say(part("second"));
+    await pass(PART_MS + 45_000);
+    expect(askings).toHaveLength(5);
+    expect(live()).toHaveLength(1);
+  });
+});
+
+describe("C7: the edge of the minute, and a muting reported while hidden", () => {
+  it("asks nothing 55 seconds after a muting", async () => {
+    await aWaitWithALiveMicrophone();
+    mute(tracks[0]);
+    sleeps(55_000);
+    await pass(3000);
+    expect(askings).toHaveLength(1);
+  });
+
+  it("counts from the hiding when the muting is reported while the page is hidden", async () => {
+    await aWaitWithALiveMicrophone();
+    await shown(false);
+    sleeps(30_000);
+    mute(tracks[0]);
+    sleeps(30_000);
+    await shown(true);
+    await pass(20_000);
+    expect(askings).toHaveLength(1);
+  });
+});
+
+describe("C4: the second asking, after End and at a late turn of his", () => {
+  it("asks nothing after End, though the first asking failed just before it", async () => {
+    await inAWait(held(fail));
+    release();
+    await flush();
+    await tap("#end");
+    await pass(2000);
+    expect(askings).toHaveLength(2);
+  });
+
+  it("tries twice at his turn however old the muting is", async () => {
+    await hisFirstTurn();
+    await shown(false);
+    mute(tracks[0]);
+    sleeps(60_000);
+    answerAsking = thenGood(fail);
+    await shown(true);
+    await pass(1000);
+    expect(askings).toHaveLength(3);
+    expect(live()).toHaveLength(1);
+  });
+});
+
+describe("after End, a new training starts clean", () => {
+  it("speaks at once when the last one ended with an asking unanswered", async () => {
+    await inAWait(held());
+    await tap("#end");
+    spoken = [];
+    await tap('[data-act="start"]');
+    await replies.at(-1)!.say(part("third"));
+    expect(words()).toEqual(["third"]);
+    expect(askings).toHaveLength(2);
+  });
+
+  it("asks nothing before his turn when the last one ended some time after a muting", async () => {
+    await hisFirstTurn();
+    const r = await answers();
+    await r.say(part("first"));
+    await pass(40_000);
+    await tap("#end");
+    spoken = [];
+    await tap('[data-act="start"]');
+    await replies.at(-1)!.say(part("third"));
+    await pass(PART_MS);
+    expect(words()).toEqual(["third"]);
+    expect(askings).toHaveLength(1);
+  });
+});
+
+describe("C5: once in his turn, however long it lasts", () => {
+  it("does not ask again from the clock while his turn goes on", async () => {
+    await hisFirstTurn();
+    mute(tracks[0]);
+    await flush();
+    mute(tracks[1]);
+    await pass(60_000);
+    expect(askings).toHaveLength(2);
+  });
+});
+
+describe("C4: the first asking of a sitting", () => {
+  // The coach's opening is said, and his first turn asks for the microphone.
+  async function firstAsking(answer: NonNullable<typeof answerAsking>) {
+    await begin();
+    answerAsking = answer;
+    await tap('[data-act="start"]');
+    await replies[0].say("Here is Ahmed. <member>Peace be with you, friend.</member>");
+    await replies[0].end();
+    while (!askings.length && now < 60_000) await pass(100);
+  }
+
+  it("is made once more half a second after it fails, and the training goes on", async () => {
+    await firstAsking(thenGood(fail));
+    await pass(1000);
+    expect(askings).toHaveLength(2);
+    expect(askings[1].at - askings[0].at).toBe(500);
+    hisTurnAgain();
+    expect(live()).toHaveLength(1);
+  });
+
+  it("is not made again once he has tapped End", async () => {
+    await firstAsking(fail);
+    await tap("#end");
+    await pass(2000);
+    expect(askings).toHaveLength(1);
+  });
+
+  it("is not made again when he has refused it", async () => {
+    await firstAsking(async () => { throw Object.assign(new Error("no"), { name: "NotAllowedError" }); });
+    await pass(2000);
+    expect(askings).toHaveLength(1);
+  });
+});

@@ -1326,7 +1326,7 @@ function speaker() {
   };
   // Whether this reply is being said in the new voice, for the mark of it.
   let speaking = false;
-  const newVoiceSpeaking = (on) => { if (speaking !== on) busyWithVoice((speaking = on) ? 1 : -1); };
+  const newVoiceSpeaking = (on) => { if (speaking !== on) { speakingPart = on; busyWithVoice((speaking = on) ? 1 : -1); } };
   // Says the reply over from its start, in the browser's voice.
   const sayOver = () => {
     voiceStalled = null;
@@ -1665,6 +1665,7 @@ let heldMic = null, micTick = 0, opening = null;
 const OPEN_AGAIN_MS = 50000, BOX_MS = 55000, MIC_WAIT_MS = 2000, ASK_AGAIN_MS = 500;
 const askForMic = () => navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
 const stopTracks = (stream) => stream.getTracks().forEach((t) => t.stop());
+const micRefused = (error) => Boolean(error) && (error.name === "NotAllowedError" || error.name === "SecurityError");
 function plugIn(mic, stream) {
   if (mic.source) mic.source.disconnect();
   mic.stream = stream;
@@ -1736,9 +1737,15 @@ function openBeforePart(longest) {
 }
 function openStreamMic() {
   if (!streamAudio) streamAudio = new AudioContext();
-  streamAudio.resume().catch(() => {});
+  const sound = streamAudio;
+  sound.resume().catch(() => {});
   if (!soundPath) soundPath = (async () => {
-    const stream = await askForMic();
+    const stream = await askForMic().catch(async (error) => {
+      if (micRefused(error)) throw error;
+      await new Promise((r) => setTimeout(r, ASK_AGAIN_MS));
+      if (sound !== streamAudio) throw error;
+      return askForMic();
+    });
     try {
       const url = URL.createObjectURL(new Blob([CAPTURE], { type: "text/javascript" }));
       await streamAudio.audioWorklet.addModule(url);
@@ -1894,7 +1901,7 @@ function listenStreamed() {
     };
     ws.onclose = lost;
     if (opened) opened.heard.forEach((e) => ws.onmessage(e));
-    openStreamMic().then(reopenMutedMic, (error) => fail(new Error(error && (error.name === "NotAllowedError" || error.name === "SecurityError") ? "not-allowed" : "audio-capture")));
+    openStreamMic().then(reopenMutedMic, (error) => fail(new Error(micRefused(error) ? "not-allowed" : "audio-capture")));
   });
 }
 
