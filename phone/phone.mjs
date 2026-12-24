@@ -24,7 +24,7 @@ const PHONES = {
     caps: {
       platformName: "Android", browserName: "Chrome", "appium:automationName": "UiAutomator2",
       "appium:nativeWebScreenshot": true, "appium:adbExecTimeout": 120_000, "appium:uiautomator2ServerLaunchTimeout": 120_000,
-      "goog:chromeOptions": { args: ["--disable-fre", "--no-first-run"] },
+      "goog:chromeOptions": { args: ["--disable-fre", "--no-first-run", "--use-fake-ui-for-media-stream"] },
     },
     shot: (file) => writeFileSync(file, execFileSync("adb", ["exec-out", "screencap", "-p"], { maxBuffer: 1 << 26 })),
     reach: (port) => execFileSync("adb", ["reverse", `tcp:${port}`, `tcp:${port}`]),
@@ -192,6 +192,7 @@ export async function steps(phone, list) {
     try { r = { ok: true, ...(await run()) }; } catch (e) { r = { ok: false, error: String(e.message).slice(0, 600) }; }
     results[name] = { ...r, seconds: Math.round((Date.now() - began) / 1000) };
     phone.shot(name);
+    if (!r.ok) r.page = results[name].page = await phone.run(() => location.href + " | " + document.body.innerText.replace(/\s+/g, " ").slice(0, 500)).catch(() => "?");
     console.log(`${r.ok ? "PASS" : "FAIL"}  ${name}  ${JSON.stringify(results[name])}`);
   }
   writeFileSync(join(OUT, "results.json"), JSON.stringify({ phone: phone.kind, ...phone.about, results }, null, 2));

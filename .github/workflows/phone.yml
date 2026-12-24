@@ -19,19 +19,18 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: phone-${{ github.ref }}
-  cancel-in-progress: true
-
 jobs:
   phone:
     name: ${{ matrix.phone }}
     strategy:
       fail-fast: false
       matrix:
-        phone: ${{ fromJSON((inputs.phones || 'both') == 'both' && '["android","iphone"]' || format('["{0}"]', inputs.phones)) }}
+        phone: ${{ fromJSON((inputs.phones || 'android') == 'both' && '["android","iphone"]' || format('["{0}"]', inputs.phones)) }}
     runs-on: ${{ matrix.phone == 'iphone' && 'macos-26' || 'ubuntu-24.04' }}
     timeout-minutes: 25
+    concurrency:
+      group: phone-${{ matrix.phone }}-${{ github.ref }}
+      cancel-in-progress: true
     env:
       PHONE: ${{ matrix.phone }}
     steps:

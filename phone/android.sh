@@ -17,7 +17,7 @@ installing=$!
 sudo apt-get update -q > /dev/null && sudo apt-get install -y -q pulseaudio pulseaudio-utils > /dev/null
 wait "$installing"
 
-pulseaudio --start --exit-idle-time=-1
+pulseaudio --start --exit-idle-time=-1 -vvv --log-target="file:$PWD/phone-out/pulse.log"
 pactl load-module module-null-sink sink_name=mic_in > /dev/null
 pactl load-module module-remap-source master=mic_in.monitor source_name=phone_mic > /dev/null
 pactl load-module module-null-sink sink_name=speaker > /dev/null
@@ -28,8 +28,9 @@ pactl set-default-source phone_mic
 echo no | avdmanager create avd -n phone -k "$image" -d pixel_7 > /dev/null
 printf 'hw.audioInput=yes\nhw.audioOutput=yes\nhw.keyboard=no\nhw.ramSize=4096\nhw.cpu.ncore=4\n' >> "$ANDROID_AVD_HOME/phone.avd/config.ini"
 
+emulator -help-audio || true
 began=$SECONDS
-PULSE_SERVER=tcp:127.0.0.1:4713 nohup emulator -avd phone -no-window -no-snapshot -no-boot-anim -gpu swiftshader_indirect -allow-host-audio \
+PULSE_LOG=4 PULSE_SERVER=tcp:127.0.0.1:4713 nohup emulator -avd phone -no-window -no-snapshot -no-boot-anim -gpu swiftshader_indirect -allow-host-audio \
   > phone-out/emulator.log 2>&1 &
 adb wait-for-device
 until [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ]; do
@@ -39,6 +40,9 @@ done
 echo "Phone started in $((SECONDS - began)) seconds"
 adb shell svc power stayon true
 adb shell input keyevent 82
+adb shell pm grant com.android.chrome android.permission.RECORD_AUDIO
 adb shell dumpsys package com.android.chrome | grep -m1 versionName
 grep -iE "audio|PA context" phone-out/emulator.log || true
 pactl list short source-outputs; pactl list short sink-inputs
+grep -vE "module-|Loaded|sink.c|source.c" phone-out/pulse.log | tail -40; grep -iE "pulse|pa_|context" phone-out/emulator.log | head -20
+ldd "$ANDROID_HOME"/emulator/qemu/linux-x86_64/qemu-system-x86_64-headless | grep -iE "pulse|asound" || true; ls "$ANDROID_HOME"/emulator/lib64 | grep -iE "pulse|asound" || true

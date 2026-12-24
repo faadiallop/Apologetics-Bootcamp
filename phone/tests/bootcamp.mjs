@@ -44,6 +44,9 @@ await steps(phone, [
   }],
   ["3-home", async () => {
     await phone.tap("#signin > button");
+    await phone.find('#welcome [data-side="train"]');
+    phone.shot("3-welcome");
+    await phone.tap('#welcome [data-side="train"]');
     await phone.find('#groups [data-group="islam"]');
     await sleep(800);
     return { groups: await phone.run(() => document.querySelectorAll("#groups [data-group]").length) };
