@@ -39,6 +39,16 @@ export async function sayLine(version, given, asking) {
   return { line: STOCK, move: "unsure", first: waited, whole: waited, usd, again, stock: true };
 }
 
+/** Notes when the member's first and last words came. The site's filter gives out his closing mark only when Claude Code has
+ *  stopped, so a piece that holds no word moves neither time. */
+export function wordTimes(now = Date.now) {
+  const times = { first: 0, end: 0 };
+  return { times, say: (text) => { if (/\p{L}/u.test(text.replace(/<\/?m?e?m?b?e?r?>?/g, ""))) { times.end = now(); times.first ||= times.end; } } };
+}
+
+/** The member's own words in a turn of today's coach, who may end the practice after them and coach. */
+export const memberWords = (reply) => ([...reply.matchAll(/<member>([\s\S]*?)(?:<\/member>|$)/g)].map((m) => m[1]).join(" ") || reply).trim();
+
 export const median = (numbers) => {
   const s = [...numbers].sort((a, b) => a - b);
   return s.length ? (s[(s.length - 1) >> 1] + s[s.length >> 1]) / 2 : 0;

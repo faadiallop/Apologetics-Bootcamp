@@ -17,7 +17,8 @@ export function given(moment) {
     material: materialFor({ claims, theirs, kinds, topicRows: topic.rows, member: moment.member }),
     // Every line is judged by all his group has recorded, since today's member is given all of it.
     recorded: { topic: cells(([n]) => on.has(n)), asides: [], wider: [...cells(([n]) => !on.has(n)), ...theirs.map((words, i) => ({ code: `A${i + 1}`, words }))] },
-    // The site's own filter, which reads the member's marks, and Father at the head of a sentence, which the filter leaves.
+    // A line as the site lets it be heard, and whether it calls them by a name or title not given: the site's own filters, which
+    // read the member's marks, and Father at the head of a sentence, which they leave.
     heard: (line) => { const said = withoutUngivenNames(withoutOwnName(`<member>${line}</member>`, moment.name), names); return said.slice(8, -9).trim(); },
     callsThem: (line) => withoutUngivenNames(`<member>${line}</member>`, names) !== `<member>${line}</member>` || (!names.includes("Father") && /(?:^|[.!?]\s+)Father,/.test(line)),
   };

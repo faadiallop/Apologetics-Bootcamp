@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { JUDGE_SCHEMA, RULES, judgePrompt, shuffled, verdicts } from "../rounds/member-trial/judge.mjs";
 import { given, playTalk } from "../rounds/member-trial/given.mjs";
 import { MOMENTS } from "../rounds/member-trial/moments.mjs";
-import { inTurn, sayLine, tally } from "../rounds/member-trial/run.mjs";
+import { inTurn, memberWords, sayLine, tally, wordTimes } from "../rounds/member-trial/run.mjs";
 import { STOCK, VERSIONS, brief, faultsIn, readMove, recordOf, refuseMove, talk } from "../rounds/member-trial/versions.mjs";
 import { PRACTICE_START, newPracticeSession, takeTurn } from "../src/engine";
 import { practiceMembers } from "../src/practice";
@@ -132,6 +132,17 @@ describe("a line as each version has it said", () => {
     const two = await sayLine("checked", g, asked([bad, bad]).asking);
     expect(two).toMatchObject({ line: STOCK, stock: true });
     expect((await sayLine("move", g, asked([bad]).asking)).line).toContain("Jeremiah");
+  });
+});
+
+describe("what today's member is timed and judged by", () => {
+  it("is his words alone, not the closing mark that comes when Claude Code has stopped", () => {
+    let now = 0;
+    const { times, say } = wordTimes(() => now);
+    for (const [t, text] of [[100, "<member>"], [200, "Well,"], [400, " no."], [1900, "</member>"]]) { now = t; say(text); }
+    expect(times).toEqual({ first: 200, end: 400 });
+    expect(memberWords("<member>Another time.</member> You did well there.")).toBe("Another time.");
+    expect(memberWords("Another time.")).toBe("Another time.");
   });
 });
 
