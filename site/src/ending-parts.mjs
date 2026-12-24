@@ -258,7 +258,7 @@ export function versesIn(reference, verses) {
 
 /** What an answer of his own rests on, from what he named: { faults, rows, theirs, verses }. A fault is "no basis" (he
  *  named none, or a row of the bank or of their answers that is not there) or "no verse" (a verse that is not in the
- *  list, or no verse at all); "own words" when the answer holds quotation marks or a chapter and verse he did not hand over. */
+ *  list, or no verse at all); "own words" when the answer or the line to say holds quotation marks or a chapter and verse he did not hand over. */
 function ownBasis(state, input) {
   // One to a line; a semicolon before the next row, their answers or verse also ends one.
   const named = (Array.isArray(input?.rests_on) ? input.rests_on : String(input?.rests_on ?? "").split(/\n|;\s*(?=row\s+\d|their answers|\d? ?[A-Z][a-z]+ \d)/i))
@@ -275,9 +275,10 @@ function ownBasis(state, input) {
       if (verse) verses.push(verse); else faults.add("no verse");
     }
   }
-  const answer = string(input?.own_answer);
+  // The answer and the line to say that goes with it are held to one rule (blueprint #511, C19).
   const handed = new Set(verses.map((v) => v.ref.replace(/^.* (\d+:\d+).*$/, "$1")));
-  if (/["\u201c\u201d]/.test(answer) || [...answer.matchAll(/\d+\s*:\s*\d+/g)].some((m) => !handed.has(m[0].replace(/\s+/g, "")))) faults.add("own words");
+  for (const words of [string(input?.own_answer), string(input?.try_saying)])
+    if (/["\u201c\u201d]/.test(words) || [...words.matchAll(/\d+\s*:\s*\d+/g)].some((m) => !handed.has(m[0].replace(/\s+/g, "")))) faults.add("own words");
   return { faults: [...faults], rows, theirs, verses };
 }
 

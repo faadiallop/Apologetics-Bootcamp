@@ -223,6 +223,11 @@ def bsb_dict(bible):
             for book, chapters in bible.items()}
 
 
+# Mark 16:9-20 and John 7:53-8:11 are disputed in the manuscripts, so the website does not speak them: naming one goes
+# back like any verse outside the list (blueprint #511, C19 and C20).
+DISPUTED = ({("Mark", 16, v) for v in range(9, 21)} | {("John", 7, 53)} | {("John", 8, v) for v in range(1, 12)})
+
+
 def bsb_lists(bible):
     """({ref: text} of the shared materials' verses, {group: {ref: text} of its own}, [refs the BSB lacks])."""
     held = bsb_dict(bible)
@@ -231,6 +236,8 @@ def bsb_lists(bible):
     def words(refs):
         out = {}
         for book, c, v in sorted(refs, key=order):
+            if (book, c, v) in DISPUTED:
+                continue
             text = held.get(book, {}).get(c, {}).get(v)
             if text is None:
                 missing.append(f"{book} {c}:{v}")

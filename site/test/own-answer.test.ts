@@ -140,6 +140,22 @@ describe("C19: the website says the verse's words from the list", () => {
     expect(named.text).toContain("The Word became flesh and made His dwelling");
   });
 
+  it("C19 and C21: holds the line to say to the same rule as the answer when the answer is his own: an invented verse or quotation marks in it goes back once, then the coaching goes on with no answer and no second try", async () => {
+    for (const bad of ["Ask him what John 3:16 says about the Word.", 'Ask him, "What does tired mean?"', "Try Philippians 2:7 with him."]) {
+      const { text, sent } = await whole(own(["Isaiah 53:5"], { try_saying: bad }), own(["Isaiah 53:5"], { try_saying: bad }));
+      expect(sent.join("\n"), bad).toContain(CHECKED.ownWords.split("[")[0]);
+      expect(text, bad).not.toContain("human body");
+      expect(text, bad).not.toMatch(/John 3:16|Philippians 2:7|What does tired mean/);
+      expect(text, bad).not.toMatch(/once more|try that moment/i);
+    }
+    // Once sent back, a line of his that is clean is taken with the answer, and the second try is offered.
+    const mended = await whole(own(["Isaiah 53:5"], { try_saying: "Ask him John 3:16." }), own(["Isaiah 53:5"], { try_saying: "Ask him what tired means." }));
+    expect(mended.text).toContain("human body");
+    // A line that names only a verse he handed over is not sent back.
+    const handed = await whole(own(["John 1:14"], { try_saying: "Ask him what John 1:14 means by flesh." }));
+    expect(handed.sent.join("\n")).not.toContain(CHECKED.ownWords.split("[")[0]);
+  });
+
   it("asks for each reference in full, as the list writes it", () => {
     const tool = coachRequest("islam", "practice").tools.find((t) => t.name === "check_point")!;
     const schema = tool.input_schema as { properties: Record<string, { description?: string }>; required: string[] };
