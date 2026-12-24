@@ -371,3 +371,47 @@ describe("C4: an asking that fails is made once more half a second later", () =>
     expect(state()).not.toBe("turn");
   });
 });
+
+describe("C5: a turn that begins while the microphone is opening", () => {
+  async function turnWhileOpening(then: (give: () => unknown) => unknown) {
+    const r = await beforeAPartThatNeedsTheMicrophone(held(then));
+    await r.end();
+    await pass(2000 + PART_MS);
+    hisTurnAgain();
+    expect(askings).toHaveLength(2);
+    answerAsking = null;
+    release();
+    await flush();
+  }
+
+  it("waits for it and starts no second opening", async () => {
+    await turnWhileOpening((give) => give());
+    await pass(2000);
+    expect(askings).toHaveLength(2);
+    expect(live()).toHaveLength(1);
+  });
+
+  it.each([["fails", fail], ["brings a muted microphone", bringsMuted]])("asks for itself when that opening %s", async (_, then) => {
+    await turnWhileOpening(then);
+    await pass(1000);
+    expect(askings.length).toBeGreaterThan(2);
+    expect(live()).toHaveLength(1);
+    hisTurnAgain();
+  });
+
+  it("asks afresh after the page has asked him to say his words again", async () => {
+    await hisFirstTurn();
+    answerAsking = bringsMuted;
+    mute(tracks[0]);
+    await flush();
+    expect(askings).toHaveLength(2);
+    answerAsking = null;
+    socket().says({ type: "lost" });
+    await flush();
+    expect(words().at(-1)).toMatch(/hearing failed/);
+    await pass(2 * PART_MS);
+    hisTurnAgain();
+    expect(askings).toHaveLength(3);
+    expect(live()).toHaveLength(1);
+  });
+});

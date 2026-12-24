@@ -832,6 +832,8 @@ function speaker() {
       (document.hidden ? retryWhenShown : speakNext)();
     }, longest);
     speakingPart = true;
+    // Once the voice has spoken, his turn may ask afresh.
+    mayReopenThisTurn = true;
     speechSynthesis.speak(u);
   };
   const retryWhenShown = () => {
@@ -1130,7 +1132,9 @@ async function reopenMutedMic() {
   const hisTurn = () => listening && mode === MODES.listening;
   if (!path || !hisTurn()) return;
   const mic = await path.catch(() => null);
-  if (!mic || path !== soundPath || !hisTurn() || (mic.stream && !mic.stream.getTracks().some((t) => t.muted))) return;
+  // A turn that begins while the microphone is still opening waits for it.
+  if (mic && opening) await opening.done;
+  if (!mic || path !== soundPath || !hisTurn() || !mutedSince(mic)) return;
   if (document.hidden || !mayReopenThisTurn || opening) return;
   mayReopenThisTurn = false;
   await openAgain(mic, path, true);
