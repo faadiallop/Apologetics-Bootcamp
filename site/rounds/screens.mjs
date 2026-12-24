@@ -597,7 +597,9 @@ for (const [name, side, box] of [["home", "train", "#voice-home"], ["the welcome
   await page.reload();
   await page.waitForTimeout(800);
   const asked = await page.evaluate(() => window.__hub.asked);
-  check(asked.length === 0 && fetched.length === 0 && (await line()) === "",
+  // The page starts loading the voice as it opens (C19), so it asks the site for the program, and no one for a file.
+  const files = fetched.filter((url) => url.includes("huggingface.co"));
+  check(asked.length === 0 && files.length === 0 && (await line()) === "",
     `C3: on ${name}, a later opening fetches nothing of the voice`, { asked, fetched });
   await context.close();
 }

@@ -827,7 +827,8 @@ const voiceDied = () => store.getItem("voice-died") === VOICE_VERSION;
 
 // The new voice, started once on the page and kept. Nothing is fetched for it here: a file the browser has
 // thrown away brings the offer back.
-let loaded = null, voiceReady = false, voiceFailed = false;
+// `loads` counts the voices let go, so that one that arrives after it was let go changes nothing.
+let loaded = null, voiceReady = false, voiceFailed = false, loads = 0;
 async function startVoice() {
   busyWithVoice(1);
   try {
@@ -838,20 +839,22 @@ async function startVoice() {
   }
 }
 function loadNewVoice() {
+  const mine = loads;
   return (loaded ||= (async () => {
     if (await allStored()) return startVoice();
     await forgetVoice();
     showVoice(mayOffer() ? "offer" : "");
     throw new Error("a file of the voice has gone");
   })().then(
-    (tts) => { voiceReady = true; voiceFailed = false; paintVoice(); renderLive(); return tts; },
-    (error) => { loaded = null; throw error; },
+    (tts) => { if (mine === loads) { voiceReady = true; voiceFailed = false; paintVoice(); renderLive(); } return tts; },
+    (error) => { if (mine === loads) loaded = null; throw error; },
   ));
 }
 function dropVoice() {
   loaded?.then((tts) => tts.dispose(), () => {});
   loaded = null;
   voiceReady = false;
+  loads++;
 }
 // A voice that won't start: home says so, until it starts after all.
 function loadFailed() {

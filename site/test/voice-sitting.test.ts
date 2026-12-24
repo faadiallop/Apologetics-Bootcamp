@@ -156,6 +156,22 @@ describe("C19: the voice is settled at the tap that starts a sitting", () => {
     expect(t.text("live-head")).not.toBe(GETTING);
   });
 
+  it("waits again at the next sitting for a voice that came too late", async () => {
+    const loads = [held(), held()];
+    let n = 0;
+    const t = await open({ load: () => loads[n++]!.promise });
+    await t.start();
+    for (const fire of t.heard.long.splice(0)) fire();
+    await t.wait();
+    loads[0]!.yes();
+    await t.wait();
+    await t.end();
+    t.page.window.location.hash = "#path/islam";
+    await t.wait();
+    await t.start();
+    expect(t.text("live-head")).toBe(GETTING);
+  });
+
   it("keeps the browser's voice for a whole sitting begun before the new one was on the device, which speaks from the next", async () => {
     const loading = held(), reply = { session_id: "s1", reply: REPLY };
     const t = await open({ stored: { "voice-trial": "1", "voice-kept": VERSION }, load: () => loading.promise, turns: [reply] });
