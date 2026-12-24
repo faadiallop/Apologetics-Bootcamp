@@ -85,6 +85,74 @@ for (const c of cases) {
   console.log(`${ok ? "PASS" : "FAIL"}  ${c.name}\n      got:  ${JSON.stringify([got, member])}${ok ? "" : "\n      want: " + JSON.stringify([c.want, c.member])}`);
   await context.close();
 }
+// C29: who speaks for whom, heard from the page as it says a reply that brings a member in.
+const BRIAN = V("Microsoft Brian Online (Natural) - English (United States)", "en-US");
+const ANDREW = "Microsoft AndrewMultilingual Online (Natural) - English (United States)";
+const AVA = "Microsoft Ava Online (Natural) - English (United States)";
+const withBrian = [BRIAN, ...edge];
+const HIS_OR_HERS = { woman: "You're at a bus stop, and a woman waits there. Here's Amina.", man: "You're at a bus stop, and a man waits there. Here's Yusuf." };
+const reply = (who) => `${HIS_OR_HERS[who]} <member>Excuse me.</member>`;
+const members = [
+  { name: "C29: on Edge the coach stays Andrew, though Brian is listed first, and a woman is Ava", voices: withBrian, who: "woman", want: [ANDREW, AVA] },
+  { name: "C29: on Edge a man is Brian", voices: withBrian, who: "man", want: [ANDREW, BRIAN.name] },
+  { name: "C29: on Edge without Brian, a man's voice is chosen as before", voices: edge, who: "man", want: [ANDREW, AVA] },
+  { name: "C29: on Edge without Ava, a woman's voice is chosen as before", voices: withBrian.filter((v) => !/Ava/.test(v.name)), who: "woman", want: [ANDREW, BRIAN.name] },
+  { name: "C29: elsewhere a woman's voice is chosen as before", voices: chromeWindows, who: "woman", want: ["Google US English", "Google UK English Female"] },
+  { name: "C29: elsewhere a man's voice is chosen as before", voices: chromeWindows, who: "man", want: ["Google US English", "Google UK English Female"] },
+];
+for (const c of members) {
+  const context = await browser.newContext({ locale: "en-US" });
+  const page = await context.newPage();
+  page.on("pageerror", (e) => console.log("  pageerror:", e.message));
+  await page.addInitScript((voices) => {
+    window.__said = [];
+    Object.defineProperty(window.speechSynthesis, "getVoices", { value: () => voices });
+    Object.defineProperty(window.speechSynthesis, "speak", { value: (u) => { window.__said.push(u.voice?.name ?? null); setTimeout(() => u.onend?.(), 0); } });
+    // A real utterance takes only the browser's own voices.
+    window.SpeechSynthesisUtterance = class { constructor(text) { this.text = text; } };
+  }, c.voices);
+  await page.goto(BASE);
+  // The coach's two sentences of setup, then the member's one.
+  const got = await page.evaluate(async (text) => { await say(text); return window.__said; }, reply(c.who));
+  const heard = [...new Set(got.slice(0, -1)), got.at(-1)];
+  const ok = JSON.stringify(heard) === JSON.stringify(c.want);
+  if (!ok) failed++;
+  console.log(`${ok ? "PASS" : "FAIL"}  ${c.name}${ok ? "" : "\n      got:  " + JSON.stringify(got) + "\n      want: " + JSON.stringify(c.want)}`);
+  await context.close();
+}
+// The new voice, with a stand-in that notes who is asked to say each sentence, on a device that has it.
+const NOTES = `export class PhononTTS {
+  static async load() {
+    return { sampleRate: 24000, dispose() {}, synth: async () => new Float32Array(48000),
+      async *stream(text, { voice }) { window.__said.push(voice); yield new Float32Array(2400); } };
+  }
+}`;
+for (const [who, want] of [["woman", "Hadley"], ["man", "Miles"]]) {
+  const context = await browser.newContext({ locale: "en-US" });
+  const page = await context.newPage();
+  page.on("pageerror", (e) => console.log("  pageerror:", e.message));
+  await page.addInitScript(() => {
+    window.__said = [];
+    Object.defineProperty(navigator, "gpu", { configurable: true, value: { requestAdapter: async () => ({}) } });
+  });
+  await page.route("https://huggingface.co/**", (route) => route.fulfill({ body: "voice bytes", headers: { "access-control-allow-origin": "*" } }));
+  await page.route("**/voice/*/index.js", (route) => route.fulfill({ contentType: "text/javascript", body: NOTES }));
+  await page.goto(BASE);
+  await page.evaluate(async () => {
+    const cache = await caches.open(VOICE_CACHE);
+    for (const url of VOICE_FILES) await cache.put(url, new Response("voice bytes"));
+    for (const [key, value] of [["voice-trial", "1"], ["voice-kept", VOICE_VERSION], ["voice-tried", VOICE_VERSION]]) localStorage.setItem(key, value);
+  });
+  await page.reload();
+  await page.waitForFunction(() => !document.getElementById("voice-foot").hidden);
+  await page.evaluate((text) => { say(text); }, reply(who));
+  await page.waitForFunction(() => window.__said.length >= 3, null, { timeout: 8000 }).catch(() => {});
+  const got = await page.evaluate(() => window.__said);
+  const ok = JSON.stringify(got) === JSON.stringify(["Preston", "Preston", want]);
+  if (!ok) failed++;
+  console.log(`${ok ? "PASS" : "FAIL"}  C29: in the new voice a ${who} is ${want}${ok ? "" : "\n      got:  " + JSON.stringify(got)}`);
+  await context.close();
+}
 // C6: who is offered the new voice. `list` is what the browser's list of voices holds, `after` how many
 // milliseconds it takes to come (never, if null), and `toAll` stands for the site offering the voice to everyone.
 const PLAIN = chromeWindows, NATURAL = edge, PREMIUM = iphoneWithDownloads;

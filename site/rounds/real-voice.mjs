@@ -27,14 +27,15 @@ try {
   const got = await page.evaluate(async () => {
     const { PhononTTS } = await window.importVoice(VOICE_PROGRAM);
     let began = performance.now();
-    const tts = await PhononTTS.load({ lang: "en", model: VOICE_SPEC, voices: [COACH_VOICE, MEMBER_VOICE], device: "auto" });
+    const tts = await PhononTTS.load({ lang: "en", model: VOICE_SPEC, voices: [COACH_VOICE, WOMAN_VOICE, MAN_VOICE], device: "auto" });
     const load = (performance.now() - began) / 1000;
     // The first sentence a device makes pays for its warming up, as the page's silent try has it.
     await tts.synth("Good morning.");
     const said = [];
     for (const [who, voice, text] of [
       ["the coach", COACH_VOICE, "Good morning, and welcome to the boot camp. Who will you speak with today?"],
-      ["the member", MEMBER_VOICE, "Peace, my friend. Sit down and tell me what you believe about God."],
+      ["a man", MAN_VOICE, "Peace, my friend. Sit down and tell me what you believe about God."],
+      ["a woman", WOMAN_VOICE, "Excuse me, is that a Bible? My brother says parts of it were added."],
     ]) {
       began = performance.now();
       let first = null, samples = 0;
