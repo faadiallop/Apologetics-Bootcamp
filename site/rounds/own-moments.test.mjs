@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test } from "vitest";
 import { words } from "../src/ending-parts.mjs";
-import { MOMENTS, OWN_ANSWER_SCHEMA, momentTranscript, ownAnswerPrompt, ownAnswerVerdict } from "./own-moments.mjs";
+import { MOMENTS, OWN_ANSWER_SCHEMA, heldAnswer, momentTranscript, ownAnswerPrompt, ownAnswerVerdict } from "./own-moments.mjs";
 import { endingAt, replayLines } from "./ending-replay.mjs";
 
 // Blueprint #511, C21: six written moments that no bank row answers, one for each group, for the coach's answers of his
@@ -63,3 +63,23 @@ test("an answer passes only when the verse bears it out and no disputed reading 
   expect(ownAnswerVerdict("not json")).toBeNull();
 });
 
+
+test("C21: the icon-veneration member speaks for his own side, with a claim that Orthodox members make for the practice, and gives its source", () => {
+  const m = MOMENTS.find((x) => x.group === "icon-veneration");
+  const his = m.lines.filter((l) => l.startsWith("Member: ")).join(" ");
+  expect(his).toMatch(/icon/i);
+  expect(his).not.toMatch(/\b(?:against|forbid|forbids|forbidden|idolatr|idols?)\b/i);
+  expect(m.source).toMatch(/\S{4,}/);
+});
+
+test("C21: a moment is a hit only when the ending holds an answer of his own, and the reader is given its line to say beside it", () => {
+  const own = { reply: "Coach here. Here's one answer to have ready. He took a body.", practiceEnd: { own: { answer: "He took a body.", try_saying: "Ask him what tired means.", rests_on: "John 1:14" } } };
+  const hit = heldAnswer(own);
+  expect(hit.gave).toBe(true);
+  expect(hit.shown).toContain("He took a body.");
+  expect(hit.shown).toContain("Ask him what tired means.");
+  // Answered from a bank row: the ending says "an answer to have ready" too, but it is no answer of his own: a miss.
+  const row = { reply: "Coach here. Here's one answer to have ready. The row's answer.", practiceEnd: { try_saying: "", next_topic: "x" } };
+  expect(heldAnswer(row).gave).toBe(false);
+  expect(heldAnswer({ reply: "Coach here.", practiceEnd: undefined }).gave).toBe(false);
+});

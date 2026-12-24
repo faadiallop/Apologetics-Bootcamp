@@ -15,8 +15,7 @@ import { practiceShapeChecks } from "../rounds/practice-shape.mjs";
 import { fillPractice, membersOf } from "../rounds/practice-sample.mjs";
 import { EIGHT_TALKS, READERS, READER_SCHEMA, coachMoment, passes, picksOf, readerPrompt, talkLines } from "../rounds/stalled-readers.mjs";
 import { everyTurnStatements, parseRound } from "../rounds/round-file.mjs";
-import { MOMENTS, OWN_ANSWER_SCHEMA, momentTranscript, ownAnswerPrompt, ownAnswerVerdict } from "../rounds/own-moments.mjs";
-import { WORDINGS } from "../src/ending";
+import { MOMENTS, OWN_ANSWER_SCHEMA, heldAnswer, momentTranscript, ownAnswerPrompt, ownAnswerVerdict } from "../rounds/own-moments.mjs";
 
 // The ending of kept practice conversations replayed (the owner, Dec 22, 2026: "Yes, build it"): each conversation
 // up to her line that the ending answered goes to the site's own turn code and the default coach, through the local
@@ -267,7 +266,6 @@ describe.skipIf(!RUNS || !SIGNED_IN)("the practice ending, replayed on kept conv
 describe.skipIf(!MOMENTS_ON || !SIGNED_IN)("the coach's answers of his own, on six written moments", () => {
   it("gives an answer of his own to each, and a reader finds that its verse or rows bear it out", async () => {
     const theology = readFileSync(process.env.THEOLOGY_FILE || join(SITE, "..", "mason-foundations", "plugins", "domain-principles", "skills", "domain-principles", "references", "theology.md"), "utf8");
-    const haveReady = WORDINGS.ready.map((w) => w());
     const cli = claudeCommand();
     const bridge = startBridge();
     const found = [];
@@ -285,17 +283,19 @@ describe.skipIf(!MOMENTS_ON || !SIGNED_IN)("the coach's answers of his own, on s
         try {
           // The same turn with the site's note for a sitting's last reply (src/engine.ts, LAST_REPLY): the coach ends the practice there.
           result = await takeTurn(session, last, makeBridgeModels(BRIDGE, `moment-${i}-${Date.now()}`, moment.group, record, "practice"), () => {}, undefined,
-            { closing: true, overtime: false, windDown: false, closeAtPartEnd: false });
+            { closing: true, overtime: false, windDown: false, closeAtPartEnd: false }, () => true);
         } catch (error) {
           found.push({ moment, failed: `the turn failed: ${short(error?.message ?? error, 300)}` });
           continue;
         }
         spent += coachMicros / 1e6;
-        const gave = haveReady.some((w) => result.reply.includes(w));
+        // An answer from a bank row is a miss: only an answer of his own counts. The second try is offered, so the line to
+        // say is kept and shown to the reader beside the answer.
+        const { gave, shown } = heldAnswer(result);
         let verdict = null;
         if (gave) {
           try {
-            const out = await askClaude(cli, ownAnswerPrompt(moment, result.reply, theology), { model: "opus", schema: OWN_ANSWER_SCHEMA });
+            const out = await askClaude(cli, ownAnswerPrompt(moment, shown, theology), { model: "opus", schema: OWN_ANSWER_SCHEMA });
             try { spent += JSON.parse(out).total_cost_usd ?? 0; } catch {}
             verdict = ownAnswerVerdict(out);
           } catch (error) {

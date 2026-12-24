@@ -29,11 +29,13 @@ export const MOMENTS = [
     "Trainee: That is a hard story, and I'm glad you raised it. What do you think makes the flood unjust?",
     "Member: Killing innocent children is unjust, whatever the reason. I don't see how anyone can defend it.",
     "Trainee: I want to take that seriously. Where do you get the standard that says it is unjust?" ] },
-  { group: "icon-veneration", topic: "exodus-20", name: "Mark", lines: [
-    "Member: Paul told the Athenians that God does not live in temples made by human hands, and he is not served by human hands. Kissing and bowing before painted boards is exactly the sort of thing he was against.",
-    "Trainee: Thanks, Mark. What do you think Paul was correcting in the Athenians?",
-    "Member: Their idea that God needs a house and offerings. That is what an icon corner turns into.",
-    "Trainee: I see why you say that. Do you think God has ever told his people to make something to see?" ] },
+  { group: "icon-veneration", topic: "exodus-20", name: "Mark",
+    // A claim Orthodox members make for the practice that no row of the bank answers: the first icon was Christ's own, the cloth he pressed to his face for King Abgar of Edessa.
+    source: "John of Damascus, Exposition of the Orthodox Faith 4.16 (the Abgar story); the Orthodox feast of the Holy Mandylion, August 16", lines: [
+    "Member: The very first icon was made by Christ himself. He pressed a cloth to his face and sent it to King Abgar of Edessa, and the image on it healed the king. If our Lord made an image of himself, who are we to say icons are wrong?",
+    "Trainee: Thanks, Mark. Where do you hear that story told?",
+    "Member: The Church has told it since the early centuries. John of Damascus tells it. It is part of why we keep that icon in our homes.",
+    "Trainee: I see why it matters to you. What does the Bible say about Christ making an image of himself?" ] },
   { group: "latter-day-saints", topic: "restoring", name: "Kyle", lines: [
     "Member: Paul wrote about people being baptized for the dead in First Corinthians fifteen. That was a practice of the early church, and it was lost in the apostasy. It shows the church needed restoring.",
     "Trainee: I appreciate you bringing that up, Kyle. What do you think Paul was saying about it in that chapter?",
@@ -53,6 +55,16 @@ export function momentTranscript(moment) {
   });
   out.push({ speaker: "site", text: "", round: "ended: practice" });
   return out;
+}
+
+/** What a turn that ended a moment gave: gave is true only when the ending holds an answer of the coach's own
+ *  (practiceEnd.own); an answer from a bank row is a miss, since it is no answer of his own. shown is what the reader
+ *  is given: the ending as the website said it, then the line to say that goes with the answer. */
+export function heldAnswer(result) {
+  const own = result?.practiceEnd?.own;
+  const gave = Boolean(own?.answer);
+  const line = String(own?.try_saying ?? "").trim();
+  return { gave, shown: gave && line ? `${result.reply}\n\nThe line to say, given with the answer: ${line}` : String(result?.reply ?? "") };
 }
 
 /** What a reader is asked of an answer of the coach's own: the talk, the ending the website said, and theology.md; whether

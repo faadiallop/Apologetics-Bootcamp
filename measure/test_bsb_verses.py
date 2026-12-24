@@ -88,6 +88,24 @@ class BsbVerseList(unittest.TestCase):
                 json.dump(data, f)
             self.assertEqual(self.run_check(path)["status"], "FAIL")
 
+    def test_c19_c20_the_24_disputed_verses_are_left_out_and_the_check_fails_when_one_is_in(self):
+        disputed = [f"Mark 16:{v}" for v in range(9, 21)] + ["John 7:53"] + [f"John 8:{v}" for v in range(1, 12)]
+        self.assertEqual(len(disputed), 24)
+        with tempfile.TemporaryDirectory() as d:
+            path, data = self.written(d)
+            held = set(data["shared"]).union(*[set(g) for g in data["groups"].values()])
+            self.assertEqual([r for r in disputed if r in held], [])
+            self.assertEqual(self.run_check(path)["status"], "PASS")
+            with_one = copy.deepcopy(data)
+            with_one["groups"]["islam"]["Mark 16:9"] = self.bible["Mark"][15][8]
+            with open(path, "w", encoding="utf-8") as f:
+                json.dump(with_one, f)
+            row = self.run_check(path)
+            self.assertEqual(row["status"], "FAIL")
+            self.assertTrue(any("Mark 16:9" in item for item in row["items"]), row)
+        kept = json.load(open(LIST, encoding="utf-8"))
+        self.assertEqual([r for r in disputed if r in set(kept["shared"]).union(*[set(g) for g in kept["groups"].values()])], [])
+
 
 if __name__ == "__main__":
     unittest.main()
