@@ -1024,23 +1024,30 @@ function openStreamMic() {
   streamAudio.resume().catch(() => {});
   if (!streamMic) streamMic = (async () => {
     const stream = await askForMic();
-    const url = URL.createObjectURL(new Blob([CAPTURE], { type: "text/javascript" }));
-    await streamAudio.audioWorklet.addModule(url);
-    URL.revokeObjectURL(url);
-    const node = new AudioWorkletNode(streamAudio, "capture");
-    node.port.onmessage = (e) => {
-      if (!streaming) return;
-      if (e.data.loud >= VOICED) lastPieceEnd = performance.now();
-      micLevel = Math.max(micLevel, e.data.loud);
-      streaming.send(e.data.pcm);
-    };
-    const mic = { node, source: null, stream: null };
-    plugIn(mic, stream);
-    return mic;
+    try {
+      const url = URL.createObjectURL(new Blob([CAPTURE], { type: "text/javascript" }));
+      await streamAudio.audioWorklet.addModule(url);
+      URL.revokeObjectURL(url);
+      const node = new AudioWorkletNode(streamAudio, "capture");
+      node.port.onmessage = (e) => {
+        if (!streaming) return;
+        if (e.data.loud >= VOICED) lastPieceEnd = performance.now();
+        micLevel = Math.max(micLevel, e.data.loud);
+        streaming.send(e.data.pcm);
+      };
+      const mic = { node, source: null, stream: null };
+      plugIn(mic, stream);
+      return mic;
+    } catch (error) {
+      // End tapped while it asked has closed the sound path, so nothing else would let the microphone go.
+      stopTracks(stream);
+      throw error;
+    }
   })();
   streamMic.catch(() => { streamMic = null; });
   return streamMic;
 }
+document.addEventListener("visibilitychange", () => { if (!document.hidden) reopenMutedMic(); });
 // An iPhone's browser may mute a microphone held open once its voice has spoken, until the page lets it go
 // and asks again (WebKit bug 218815).
 async function reopenMutedMic() {
@@ -1049,7 +1056,7 @@ async function reopenMutedMic() {
   if (!path || !hisTurn()) return;
   const mic = await path.catch(() => null);
   if (!mic || path !== streamMic || !hisTurn() || (mic.stream && !mic.stream.getTracks().some((t) => t.muted))) return;
-  if (!mayReopen || mic.asking) return;
+  if (document.hidden || !mayReopen || mic.asking) return;
   mayReopen = false;
   mic.asking = true;
   if (mic.stream) stopTracks(mic.stream);

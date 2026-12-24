@@ -37,9 +37,9 @@ function microphone() {
   return { getTracks: () => [track] };
 }
 
-async function hisTurn() {
+async function hisTurn(first: typeof answer = null) {
   FakeSocket.made = [];
-  voice = []; tracks = []; asked = 0; answer = null; hidden = false;
+  voice = []; tracks = []; asked = 0; answer = first; hidden = false;
   page = await openPage(
     (r) => {
       if (r.path === "/api/cards") return json({ groups: {} });
@@ -148,5 +148,68 @@ describe("C2: a muted microphone is asked for again at most once in his turn", (
     await answersAndListensAgain();
     expect(asked).toBe(1);
     expect(open()).toBe(1);
+  });
+});
+
+async function shown(visible: boolean) {
+  hidden = !visible;
+  page.document.dispatchEvent(new page.window.Event("visibilitychange"));
+  await page.settle();
+}
+const ended = () => /You ended the training/.test(page.document.body.textContent ?? "");
+
+describe("C3: asking again while hidden, failing, or cut off by End", () => {
+  it("does not ask while the page is hidden, and looks again when it is shown", async () => {
+    await hisTurn();
+    await shown(false);
+    await mutes();
+    expect(asked).toBe(1);
+    expect(open()).toBe(1);
+    await shown(true);
+    expect(asked).toBe(2);
+    expect(tracks[0].stopped).toBe(true);
+    expect(open()).toBe(1);
+  });
+
+  it("leaves the turn as it was and the training going when asking fails", async () => {
+    await hisTurn();
+    const spoken = page.spoken.length;
+    answer = async () => { throw Object.assign(new Error("in a call"), { name: "NotAllowedError" }); };
+    await mutes();
+    expect(asked).toBe(2);
+    expect(state()).toBe("turn");
+    expect(page.spoken).toHaveLength(spoken);
+    // His next turn still comes, asks once more, and does not end the training either.
+    await answersAndListensAgain();
+    expect(asked).toBe(3);
+    answer = null;
+    await answersAndListensAgain();
+    expect(asked).toBe(4);
+    expect(open()).toBe(1);
+  });
+
+  it("leaves no microphone open when End is tapped while it asks again", async () => {
+    await hisTurn();
+    let release!: () => void;
+    answer = (give) => new Promise((r) => (release = () => r(give())));
+    await mutes();
+    page.click("#end");
+    await page.settle();
+    expect(ended()).toBe(true);
+    release();
+    await page.settle();
+    expect(tracks).toHaveLength(2);
+    expect(open()).toBe(0);
+  });
+
+  it("leaves no microphone open when End is tapped while it first asks", async () => {
+    let release!: () => void;
+    await hisTurn((give) => new Promise((r) => (release = () => r(give()))));
+    page.click("#end");
+    await page.settle();
+    release();
+    await page.settle();
+    expect(tracks).toHaveLength(1);
+    expect(open()).toBe(0);
   });
 });
