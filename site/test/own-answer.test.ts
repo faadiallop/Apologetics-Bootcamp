@@ -140,24 +140,49 @@ describe("C19: the website says the verse's words from the list", () => {
     expect(named.text).toContain("The Word became flesh and made His dwelling");
   });
 
-  it("C19: a place in Scripture said in words, another book's, or a quotation in any marks goes back in the answer and in the line to say alike", () => {
-    const rests = ["John 1:14"];
-    for (const bad of [
-      "As Mark sixteen, verse sixteen says, whoever believes is saved.", "Read John chapter 8 verse 7.", "Read John 8.7 with him.", "Look at verse twenty-one.",
-      "Read Psalm one hundred and nineteen.", "See First Corinthians fifteen.", "As Romans 1:14 says, he came.", "As Romans one, verse fourteen says, he came.",
-      "Jesus said, \u2018Let him without sin cast the first stone.\u2019", "Jesus said, 'Let him go.'", "Jesus said \u00abLet him go\u00bb.",
-    ]) {
-      expect(judgeClaim(begin("islam"), own(rests, { own_answer: bad }), LINES), bad).toBe("own words");
-      expect(judgeClaim(begin("islam"), own(rests, { try_saying: bad }), LINES), bad).toBe("own words");
-    }
+  /** What the check says of these words, in the answer and in the line to say. */
+  const both = (rest: string, words: string) => [{ own_answer: words }, { try_saying: words }].map((said) => judgeClaim(begin("islam"), own([rest], said), LINES));
+
+  it("C19: a place in Scripture he did not hand over goes back in the answer and in the line to say alike, however he says it", () => {
+    const others: Record<string, string[]> = {
+      "John 1:14": [
+        "As Mark sixteen, verse sixteen says, whoever believes is saved.", "Read John chapter 8 verse 7.", "Read John 8.7 with him.", "John eight says it.", "Look at verse twenty-one.",
+        "John one twenty-nine calls him the Lamb.", "John one, one says he was God.", "Read John three sixteen.", "John one fourteen to eighteen says it.",
+        "As Romans 1:14 says, he came.", "As Romans one, verse fourteen says, he came.", "Romans chapter one says it.", "Chapter one of Romans says it.", "First John one, verse fourteen says it.",
+        "See First Corinthians fifteen.", "Read Psalm one hundred and nineteen.", "Psalm twenty-two pictures a man pierced.", "Psalm one ten calls him Lord.",
+        "The twenty-second Psalm pictures him.", "The 110th Psalm calls him Lord.", "The fifty-third chapter of Isaiah tells it.", "In the first chapter of Mark he is baptised.",
+      ],
+      "Isaiah 53:5": [
+        "Isaiah fifty-three, verses five and six, says it.", "Isaiah fifty-three, verses five to twelve, says it.", "Isaiah 53:5-12 says it.", "Read verses five, six and seven.", "The ninth chapter of Isaiah says it.",
+      ],
+    };
+    for (const [rest, all] of Object.entries(others)) for (const words of all) expect(both(rest, words), words).toEqual(["own words", "own words"]);
   });
 
-  it("C19: a place he handed over may be named, in figures or in words, and an apostrophe, a name or a count is no reference", () => {
-    for (const fine of [
-      "In John one, verse fourteen, the Word became flesh.", "John chapter one says that the Word became flesh.", "He's God's Son, and the disciples' boat was real.",
-      "He was three days and three nights in the tomb.", "John was the one who saw him.", "He is one God in three persons.",
-    ]) expect(judgeClaim(begin("islam"), own(["John 1:14"], { own_answer: fine }), LINES), fine).toBe("taken");
-    expect(judgeClaim(begin("islam"), own(["Isaiah 53:4-6"], { own_answer: "In Isaiah fifty-three, verse five, he is pierced." }), LINES)).toBe("taken");
+  it("C19: a quotation goes back in any marks, with an apostrophe inside it too", () => {
+    for (const words of [
+      "Jesus said, \u2018Let him go.\u2019", "Jesus said, 'Let him go.'", "Jesus said \u00abLet him go\u00bb.", "Jesus said, 'I lay down my life for God's sheep.'",
+      "Isaiah says, 'He bore my people's sins.'", "You could say, 'I don't think that's what it asks.'",
+    ]) expect(both("John 1:14", words), words).toEqual(["own words", "own words"]);
+  });
+
+  it("C19: a place he handed over may be named, by its own book, in figures or in words", () => {
+    const own: Record<string, string[]> = {
+      "John 1:14": ["In John one, verse fourteen, the Word became flesh.", "John chapter one says it.", "John one fourteen says it.", "The first chapter of John says it.", "John 1:14 says it, and three men saw it."],
+      "Isaiah 53:4-6": ["In Isaiah fifty-three, verse five, he is pierced.", "Isaiah fifty-three, verses four to six, says it.", "The fifty-third chapter of Isaiah says it."],
+      "Psalms 119:160": ["Psalm one hundred and nineteen, verse one hundred and sixty, says it.", "The hundred and nineteenth Psalm says it.", "Psalm one nineteen says it."],
+      "1 John 5:13": ["First John five, verse thirteen says it."],
+    };
+    for (const [rest, all] of Object.entries(own)) for (const words of all) expect(both(rest, words), words).toEqual(["taken", "taken"]);
+  });
+
+  it("C19: a name, a count or an apostrophe is no reference and no quotation, also where a number follows a book's name", () => {
+    for (const words of [
+      "Isaiah, seven hundred years before Jesus, described a servant who would be pierced for others.", "Isaiah, 700 years before Jesus, wrote it.", "In Isaiah one man bears the sin of many.",
+      "In Daniel, one like a son of man is given a kingdom that never ends.", "Matthew, one of the twelve, was a Jew who believed.", "In Genesis, three men come to Abraham.",
+      "In Acts, three thousand people believed in one day.", "In Acts three thousand believed.", "Daniel, one thing I'd like to ask is who he is.", "Mark, one question: who is he?",
+      "He's God's Son, and the disciples' boat was real.", "He was three days and three nights in the tomb.", "John was the one who saw him.", "He is one God in three persons.", "The first question is who he is.",
+    ]) expect(both("John 1:14", words), words).toEqual(["taken", "taken"]);
   });
 
   it("C19 and C21: holds the line to say to the same rule as the answer when the answer is his own: an invented verse or quotation marks in it goes back once, then the coaching goes on with no answer and no second try", async () => {

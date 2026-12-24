@@ -258,33 +258,64 @@ export function versesIn(reference, verses) {
 
 const UNITS = "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split(" ");
 const TENS = "twenty thirty forty fifty sixty seventy eighty ninety".split(" ");
-const SMALL = `(?:${TENS.join("|")})(?:[ -](?:${UNITS.slice(1, 10).join("|")}))?|${[...UNITS].reverse().join("|")}`;
-const NUMBER = new RegExp(`\\b(?:(?:a|one) hundred(?:(?: and)? (?:${SMALL}))?|${SMALL})\\b`, "gi");
-const BOOKS = "Genesis|Exodus|Leviticus|Numbers|Deuteronomy|Joshua|Judges|Ruth|Samuel|Kings|Chronicles|Ezra|Nehemiah|Esther|Job|Psalms?|Proverbs|Ecclesiastes|" +
+const ORDINALS = "zeroth first second third fourth fifth sixth seventh eighth ninth tenth eleventh twelfth thirteenth fourteenth fifteenth sixteenth seventeenth eighteenth nineteenth".split(" ");
+const oneOf = (words) => [...words].reverse().join("|");
+const HUNDRED = "(?:(?:a|one) hundred(?: and)? )?";
+const SMALL = `(?:${oneOf(TENS)})(?:[ -](?:${oneOf(UNITS.slice(1, 10))}))?|${oneOf(UNITS)}`;
+const NUMBER = new RegExp(`\\b(?:${HUNDRED}(?:${SMALL})|(?:a|one) hundred)\\b`, "gi");
+const ORDINAL = `\\d+(?:st|nd|rd|th)|(?:(?:a |one )?hundred(?: and)? )?(?:(?:${oneOf(TENS)})[ -](?:${oneOf(ORDINALS.slice(1, 10))})|${oneOf(TENS.map((t) => t.replace("y", "ieth")))}|${oneOf(ORDINALS)})`;
+const BOOK = "Genesis|Exodus|Leviticus|Numbers|Deuteronomy|Joshua|Judges|Ruth|Samuel|Kings|Chronicles|Ezra|Nehemiah|Esther|Job|Psalms?|Proverbs|Ecclesiastes|" +
   "Song of Songs|Song of Solomon|Isaiah|Jeremiah|Lamentations|Ezekiel|Daniel|Hosea|Joel|Amos|Obadiah|Jonah|Micah|Nahum|Habakkuk|Zephaniah|Haggai|Zechariah|Malachi|" +
   "Matthew|Mark|Luke|John|Acts|Romans|Corinthians|Galatians|Ephesians|Philippians|Colossians|Thessalonians|Timothy|Titus|Philemon|Hebrews|James|Peter|Jude|Revelation";
 
-/** Numbers said in words as figures: "Mark sixteen, verse sixteen" is "Mark 16, verse 16". */
-const figures = (text) => String(text).replace(NUMBER, (said) => String(said.toLowerCase().split(/[ -]/).reduce((n, w) =>
-  w === "hundred" ? (n || 1) * 100 : TENS.includes(w) ? n + 20 + 10 * TENS.indexOf(w) : n + Math.max(0, UNITS.indexOf(w)), 0)));
+const count = (said) => said.toLowerCase().split(/[ -]/).reduce((n, w) => w === "hundred" ? (n || 1) * 100 : TENS.includes(w) ? n + 20 + 10 * TENS.indexOf(w)
+  : /ieth$/.test(w) ? n + 20 + 10 * TENS.indexOf(w.replace("ieth", "y")) : n + Math.max(0, UNITS.indexOf(w), ORDINALS.indexOf(w)), 0);
+
+/** Numbers said in words as figures, each marked "#", since only its setting tells whether a word such as "one" is a chapter:
+ *  "Mark sixteen, verse sixteen" is "Mark #16, verse #16", and "the ninth chapter of Isaiah" is "the Isaiah chapter 9". */
+const figures = (text) => String(text)
+  .replace(new RegExp(`\\b(${ORDINAL}) (?:chapter(?: (?:of|in) (?:the (?:book|[Gg]ospel) of )?((?:(?:First|Second|Third|[123]) )?(?:${BOOK}))\\b)?|([Pp]salm)\\b)`, "gi"),
+    (_, nth, book, psalm) => `${psalm ? "Psalm" : `${book ? `${book} ` : ""}chapter`} ${/^\d/.test(nth) ? parseInt(nth) : count(nth)}`)
+  .replace(NUMBER, (said) => `#${count(said)}`)
+  .replace(/\b(Psalms?) #1[ -]#(\d\d)\b/g, "$1 1$2").replace(/\b(Psalms?) #/g, "$1 ");
 
 /** Whether words hold a quotation, in any of the marks one is written in; an apostrophe is none. */
-const quotes = (text) => /["\u201c-\u201f\u2018\u201a\u00ab\u00bb\u2039\u203a]|(?:^|[\s(,:;])'(?=\S)[^']*[^\s']'(?=[\s).,:;!?]|$)/.test(text);
+const quotes = (text) => /["\u201c-\u201f\u2018\u201a\u00ab\u00bb\u2039\u203a]|(?:^|[\s(,:;\u2014])'(?!(?:tis|twas|em|cause|til|n)\b|\d\ds)(?=\S).*?\S'(?=[\s).,:;!?\u2014]|$)/i.test(text);
+
+// What follows a number that names a place, where the number alone does not show it: "John eight says", not "In Isaiah one man".
+const PLACED = "(?!\\d)(?=\\s*(?:$|[.,;:!?)\\u2014])|\\s+(?:says|said|tells|shows|teaches|gives|speaks|reads|describes|calls|puts|makes|means|answers|is|has|does|where|when|with|and|or|for|to|on|in|as|at|again|too|also|about|itself|first|next|then|before|after)\\b)";
+const NAMED = `(?:(?<nth>First|Second|Third|[123])\\s+)?\\b(?<book>${BOOK})`;
+const VERSE = "[Vv](?:erses?|v?\\.)\\s+";
+const MORE = `(?<more>(?:(?:\\s*[-\\u2013]\\s*|\\s+(?:to|through)\\s+)#?\\d+(?!\\d)|,?\\s+(?:and\\s+)?#?\\d+${PLACED})*)`;
+const PLACES = [
+  // "John 1:14", "John one, verse fourteen", "chapter 8 verse 7", "Isaiah 53, verses 5 and 6"
+  `(?:${NAMED},?\\s+)?(?:\\b[Cc]hapter\\s+)?(?<![\\d.])#?(?<chapter>\\d+)(?:\\s*:\\s*(?=\\d)|,?\\s+(?:and\\s+)?${VERSE}#?)(?<verse>\\d+)(?!\\d)${MORE}`,
+  // "John 8.7", "John one twenty-nine"
+  `${NAMED}\\s+#?(?<chapter>\\d+)(?:\\.|,?\\s+)#?(?<verse>\\d+)${PLACED}${MORE}`,
+  // "John eight says", "John 8", "Romans chapter one"
+  `${NAMED}\\s+#(?<chapter>\\d+)${PLACED}`,
+  `${NAMED}\\s+(?<chapter>\\d+)(?!\\d|\\s+(?:hundred|thousand|million|years?|centuries|days?|times|men|people|things|reasons|questions)\\b)`,
+  `${NAMED},?\\s+chapter\\s+#?(?<chapter>\\d+)`,
+  `\\b[Cc]hapter\\s+#?(?<chapter>\\d+)(?:,?\\s+${VERSE}#?\\d+)?\\s+(?:of|in)\\s+${NAMED}`,
+  // "chapter eight" and "verses five and six", with no book
+  "\\b[Cc]hapter\\s+#?(?<chapter>\\d+)",
+  `\\b${VERSE}#?(?<verse>\\d+)(?!\\d)${MORE}`,
+].map((place) => new RegExp(place, "g"));
 
 /** Whether words name a place in Scripture that he did not hand over, in figures or in words, as he is told to say one: a
  *  chapter and verse, a chapter, or a verse. A place he handed over may be named, by its own book. */
 function namesOther(text, verses) {
   const said = figures(text);
+  const bare = (book) => book.toLowerCase().replace(/^psalms$/, "psalm");
   const handed = verses.map((v) => v.ref.match(/^(?:([123]) )?(.+) (\d+):(\d+)(?:\u2013(\d+))?$/)).filter(Boolean)
-    .map((m) => ({ book: m[2].toLowerCase().replace(/^psalms$/, "psalm"), chapter: Number(m[3]), first: Number(m[4]), last: Number(m[5] ?? m[4]) }));
-  const chapterWord = "[Cc]hapter\\s+", verseWord = "(?:[Vv]erses?|v\\.)\\s+";
-  const place = new RegExp(`(?:\\b(${BOOKS})\\b,?\\s+)?(?:\\b${chapterWord})?\\b(\\d+)(?:\\s*[:.]\\s*(?=\\d)|,?\\s+(?:and\\s+)?${verseWord})(\\d+)` +
-    `|\\b(${BOOKS})\\b,?\\s+(?:${chapterWord})?(\\d+)\\b|\\b${chapterWord}(\\d+)\\b|\\b${verseWord}(\\d+)\\b`, "g");
-  return [...said.matchAll(place)].some((m) => {
-    const book = (m[1] ?? m[4])?.toLowerCase().replace(/^psalms$/, "psalm");
-    const chapter = m[2] ?? m[5] ?? m[6], verse = m[3] ?? m[7];
-    return !handed.some((h) => (!book || h.book === book) && (!chapter || h.chapter === Number(chapter)) && (!verse || (Number(verse) >= h.first && Number(verse) <= h.last)));
-  });
+    .map((m) => ({ nth: Number(m[1] ?? 0), book: bare(m[2]), chapter: Number(m[3]), first: Number(m[4]), last: Number(m[5] ?? m[4]) }));
+  return PLACES.some((place) => [...said.matchAll(place)].some(({ groups: { nth, book, chapter, verse, more } }) => {
+    const which = nth ? Number(nth) || ["First", "Second", "Third"].indexOf(nth) + 1 : 0;
+    // The book's number may be left off, except for John, whose Gospel has none.
+    const inBook = (h) => !book || (h.book === bare(book) && (h.nth === which || (!which && h.book !== "john")));
+    const there = handed.filter((h) => inBook(h) && (!chapter || h.chapter === Number(chapter)));
+    return !there.length || [verse, ...(more ?? "").match(/\d+/g) ?? []].some((n) => n && !there.some((h) => Number(n) >= h.first && Number(n) <= h.last));
+  }));
 }
 
 /** What an answer of his own rests on, from what he named: { faults, rows, theirs, verses }. A fault is "no basis" (he
