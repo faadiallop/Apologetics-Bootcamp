@@ -9,7 +9,7 @@ phone.reach(PORT);
 console.log("Phone:", JSON.stringify(phone.about));
 
 // What the phone's own microphone gives a page over `ms`, asked for as the boot camp asks for it.
-const hear = (ms) => phone.run(async (ms) => {
+const hear = (ms) => phone.start(async (ms) => {
   const stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
   const audio = new AudioContext({ sampleRate: 16000 });
   await audio.resume();
@@ -27,6 +27,7 @@ const hear = (ms) => phone.run(async (ms) => {
   for (let i = 0; i < bytes.length; i += 8192) s += String.fromCharCode(...bytes.subarray(i, i + 8192));
   return { label, state: audio.state, sound: btoa(s) };
 }, ms);
+let ownMicrophone = false;
 const ALLOW = "allow|allow this time|allow while visiting the site|while using the app|ok";
 
 await steps(phone, [
@@ -78,23 +79,22 @@ await steps(phone, [
     return { ok: got.count > 0 && got.events.some((e) => e.startsWith("end")), ...got };
   }],
   ["7-the-microphone-hears-a-clip", async () => {
-    const first = hear(500);
-    first.catch(() => {});
+    const first = await hear(500);
     await sleep(1500);
-    const tapped = [];
-    const asked = await Promise.race([first.then(() => "opened", (e) => e.message), sleep(1000).then(() => "waiting")]);
-    if (asked === "waiting") tapped.push(...await phone.tapOutsideThePage(ALLOW));
-    const { label } = await first;
-    const listen = async (sound) => { const got = hear(7000); await sleep(1500); await sound(); return Buffer.from((await got).sound, "base64"); };
+    const tapped = await phone.tapOutsideThePage(ALLOW, 4000);
+    const { label } = await first();
+    const listen = async (sound) => { const got = await hear(7000); await sleep(1500); await sound(); return Buffer.from((await got()).sound, "base64"); };
     const quiet = await listen(async () => {}), heard = await listen(() => phone.say(CLIP));
     saveSound("page-heard-silence", quiet); saveSound("page-heard-clip", heard);
     const like = likeness(CLIP, heard), loud = loudest(heard), silence = loudest(quiet);
-    return { ok: like > 0.7 && loud > 0.02 && silence < 0.01, tapped, label, likeness: like, loudest: loud, loudest_in_silence: silence };
+    ownMicrophone = like > 0.7 && loud > 0.02 && silence < 0.01;
+    return { ok: ownMicrophone, tapped, label, likeness: like, loudest: loud, loudest_in_silence: silence };
   }],
   ["8-a-voice-session", async () => {
     await phone.tap('#groups [data-group="islam"]');
     await phone.until("Your path", () => /Your path/.test(document.querySelector("#page").innerText));
     await phone.run(() => { [...document.querySelectorAll("#page button")].find((b) => /Start voice session|Pick up where you left off/.test(b.innerText)).id = "start-here"; });
+    if (!ownMicrophone) await phone.standInMicrophone([CLIP]);
     await phone.tap("#start-here");
     await sleep(2500);
     const tapped = await phone.tapOutsideThePage(ALLOW, 3000);
@@ -107,6 +107,6 @@ await steps(phone, [
     for (let i = 0; i < 50 && site.turns.length < 2; i++) await sleep(200);
     const sound = Buffer.concat(site.sound);
     saveSound("site-heard", sound);
-    return { ok: JSON.stringify(site.turns[1] ?? "").includes(WORDS), tapped, before, after: await head(), turns: site.turns.length, second_turn: JSON.stringify(site.turns[1] ?? null).slice(0, 200), likeness: likeness(CLIP, sound), loudest: loudest(sound) };
+    return { microphone: ownMicrophone ? "the phone's own" : "a stand-in", ok: JSON.stringify(site.turns[1] ?? "").includes(WORDS), tapped, before, after: await head(), turns: site.turns.length, second_turn: JSON.stringify(site.turns[1] ?? null).slice(0, 200), likeness: likeness(CLIP, sound), loudest: loudest(sound) };
   }],
 ]);

@@ -41,6 +41,9 @@ const PHONES = {
     },
     shot: (file) => execFileSync("xcrun", ["simctl", "io", process.env.IPHONE_UDID, "screenshot", file], { stdio: "ignore" }),
     reach: () => {},
+    // Safari's bars shift the page on the screen, so the driver first finds where a tap in the page lands.
+    ready: (at) => call("POST", at + "/execute/sync", { script: "mobile: calibrateWebToRealCoordinatesTranslation", args: [] })
+      .then((v) => console.log("Taps:", JSON.stringify(v)), (e) => console.log("Taps not measured:", e.message)),
     play: ["afplay"],
     named: (labels) => ({ using: "-ios predicate string", value: `type == "XCUIElementTypeButton" AND label MATCHES[c] "${labels}"` }),
   },
@@ -60,9 +63,10 @@ export async function openPhone(kind = process.env.PHONE) {
   const { sessionId, capabilities } = await call("POST", "/session", { capabilities: { alwaysMatch: own.caps } }, 600_000)
     .catch((e) => { throw stuck(e.message); });
   const at = `/session/${sessionId}`;
-  own.ready?.();
+  await own.ready?.(at);
   await call("POST", at + "/timeouts", { script: 60_000, pageLoad: 60_000 });
 
+  let jobs = 0;
   const phone = {
     kind,
     about: { system: capabilities.platformVersion, device: capabilities.deviceName ?? capabilities.deviceModel },
@@ -78,6 +82,17 @@ export async function openPhone(kind = process.env.PHONE) {
           .then(function (v) { done({ value: v === undefined ? null : v }); }, function (e) { done({ error: String(e && e.name) + ": " + String(e && e.message) }); });` });
       if (got?.error) throw new Error("In the page: " + got.error);
       return got?.value;
+    },
+    // Starts `fn` in the page and gives back a function that waits for its answer. For what makes the phone ask something,
+    // such as leave to use the microphone: while it asks, an iPhone answers nothing else.
+    async start(fn, ...args) {
+      const key = "job" + ++jobs;
+      await phone.run(`(key, args) => { const jobs = window.__jobs ??= {}; (async () => (${fn})(...args))().then((v) => { jobs[key] = { v }; }, (e) => { jobs[key] = { e: e.name + ": " + e.message }; }); }`, key, args);
+      return async (ms = 30_000) => {
+        const got = await phone.until("an answer from the page", (key) => window.__jobs?.[key], [key], ms);
+        if (got.e) throw new Error("In the page: " + got.e);
+        return got.v;
+      };
     },
     async until(what, fn, args = [], ms = 20_000) {
       const end = Date.now() + ms;

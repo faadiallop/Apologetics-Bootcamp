@@ -26,7 +26,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { phone: iphone, on: macos-26-intel }
+          - { phone: iphone, on: macos-26 }
+          - { phone: android, on: ubuntu-24.04 }
     runs-on: ${{ matrix.on }}
     timeout-minutes: 45
     concurrency:
