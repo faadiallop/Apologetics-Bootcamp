@@ -23,6 +23,12 @@
 export const ANSWER_SLOT = "{{the answer to the member's claim}}";
 export const LINES_SLOT = "{{the conversation}}";
 
+/** What a stalled moment is, in the coach's own words (check_point's description, src/anthropic.ts) and given to the
+ *  blind readers who pick theirs (rounds/stalled-readers.mjs; blueprint #511, C14). */
+export const STALLED_MOMENT =
+  "The moment that stalled is one line of his, a claim or a question for his side, after which what they said did not move him: he held his ground, said it again or turned aside. " +
+  "Choose the one where a good answer would most have changed the talk.";
+
 /** The fewest words in a row that place his claim in a line of his; the fewest that place a line of hers. */
 const RUN = 6;
 /** The fewest of her turns after his claim for her to be told of it. */
@@ -142,13 +148,37 @@ export function herSentences(lines, hints = []) {
   return out;
 }
 
-/** Her words that came next after the line at `at`: the whole sentences the coach copied from when they stand in that
- *  turn of hers, else the sentence of that turn nearest to them, so that what is said is always hers. */
-function nextWords(quoted, lines, at) {
+/** Her words that came next after the line at `at` (the claim's), in whole sentences: "" when none were given, null when
+ *  they are not hers word for word in her first turn after it, with none of his lines between. */
+function nextPair(quoted, lines, at) {
+  if (!words(quoted).length) return "";
   const turn = herTurns(lines).find((t) => t.at > at);
-  if (!turn) return "";
-  const own = turn.lines.map((l) => `Trainee: ${l.text}`);
-  return isHers(quoted, own) ? whole(quoted, turn.lines.map((l) => l.text)) : nearestHers(quoted, own) || turn.lines[0].text;
+  const between = (lines ?? []).slice(at + 1, turn?.at).some((l) => /^Member:/.test(l));
+  if (!turn || between || !isHers(quoted, turn.lines.map((l) => `Trainee: ${l.text}`))) return null;
+  return whole(quoted, turn.lines.map((l) => l.text));
+}
+
+/** Whether the quoted words stand, each part between any marks of a cut, in the one text. */
+const standsIn = (quoted, text) => {
+  const parts = String(quoted ?? "").split(/\.\.\.|\u2026/).map((p) => p.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim()).filter(Boolean);
+  const flat = String(text ?? "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+  return parts.length > 0 && parts.every((p) => flat.includes(p));
+};
+
+/** The line of hers that moved him and his words straight after it, { moved, movedThen }, in whole sentences: both
+ *  empty when none was given, null when the line is not one of hers (and not the coach's hint) word for word, or his
+ *  words are not in the first line of his after it. */
+function movedPair(moved, movedThen, lines, hints) {
+  const said = string(moved), then = string(movedThen);
+  if (!said && !then) return { moved: "", movedThen: "" };
+  if (!said || !then) return null;
+  const own = new Map();
+  for (const s of herSentences(lines, hints).filter((x) => !x.hint)) own.set(s.at, [...(own.get(s.at) ?? []), s.text]);
+  const at = [...own].find(([, texts]) => standsIn(said, texts.join(" ")))?.[0];
+  if (at === undefined) return null;
+  const his = linesOf(lines, "Member").find((l) => l.at > at);
+  if (!his || !standsIn(then, his.text)) return null;
+  return { moved: whole(said, own.get(at)), movedThen: whole(then, [his.text]) };
 }
 
 /** What the check found: her lines that give the answer, as it copied them; [] when it said there is none; null when
@@ -164,13 +194,14 @@ export function readFound(text) {
 
 /** What she is told of his claim, from the check asked twice (asked: what each asking found): "left", that she left the
  *  answer out, only when both askings found no line of hers that gives it; else "unsure", when nothing is said of her
- *  and she hears the answer to have ready.
+ *  and she hears the answer to have ready. She is told it only when at least two of her turns came after his moment
+ *  (turnsAfter, time-outs aside): with fewer, she had no time to give it (blueprint #511, C17).
  *  The check is never used to say that she met his claim. In its two tests (Dec 22, 2026, 40 questions each,
  *  rounds/point-check-cases.json) it never said "none" of an answer she gave (0 of 40 answers, 80 askings), but it
  *  credited her with 4 of the 40 she did not give, even with both askings in agreement: it is told to count a doubt for
  *  her, so its "none" can be trusted and its finds cannot. The owner dropped "you met it" for that (Dec 22, 2026). */
-export function outcomeOf(asked) {
-  const none = Array.isArray(asked) && asked.length >= 2 && asked.every((found) => Array.isArray(found) && !found.length);
+export function outcomeOf(asked, turnsAfter = TURNS_AFTER) {
+  const none = turnsAfter >= TURNS_AFTER && Array.isArray(asked) && asked.length >= 2 && asked.every((found) => Array.isArray(found) && !found.length);
   return none ? "left" : "unsure";
 }
 
@@ -198,13 +229,139 @@ export function nearestHers(quoted, lines) {
   return best.s;
 }
 
+// Where no row of the bank answers his moment, the coach gives an answer of his own and names what it rests on: a row
+// of the bank ("row 12"), a row of "Their answers" ("their answers" and the words of its first cell), or a verse by its
+// reference. He hands over only the reference of a verse: the website says its words itself, from the list of the
+// Berean Standard Bible's text (site/verses/bsb.json), so that a verse cannot be misquoted (blueprint #511, D4, C18, C19).
+
+/** The names of the books the list holds, from its references ("Isaiah 53:5"). */
+const booksOf = (verses) => new Set(Object.keys(verses ?? {}).map((ref) => ref.replace(/ \d+:\d+$/, "")));
+
+/** The verses a reference names, [{ ref, text }] with each verse's words in order and the reference as it is written
+ *  ("Isaiah 53:4–5"), or null when the book is not one of the list's, the verse is not in the list, or it is no reference. */
+export function versesIn(reference, verses) {
+  const m = String(reference ?? "").trim().match(/^(.+?)\.?\s+(\d+):(\d+)(?:\s*[\u2013-]\s*(\d+))?$/);
+  if (!m) return null;
+  const given = m[1].toLowerCase() === "psalm" ? "psalms" : m[1].toLowerCase();
+  const book = [...booksOf(verses)].find((b) => b.toLowerCase() === given);
+  if (!book) return null;
+  const first = Number(m[3]), last = m[4] ? Number(m[4]) : first;
+  if (last < first || last - first > 30) return null;
+  const texts = [];
+  for (let v = first; v <= last; v++) {
+    const text = verses[`${book} ${m[2]}:${v}`];
+    if (!text) return null;
+    texts.push(text);
+  }
+  return { ref: `${book} ${m[2]}:${first}${last > first ? `\u2013${last}` : ""}`, text: texts.join(" ") };
+}
+
+const UNITS = "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split(" ");
+const TENS = "twenty thirty forty fifty sixty seventy eighty ninety".split(" ");
+const ORDINALS = "zeroth first second third fourth fifth sixth seventh eighth ninth tenth eleventh twelfth thirteenth fourteenth fifteenth sixteenth seventeenth eighteenth nineteenth".split(" ");
+const oneOf = (words) => [...words].reverse().join("|");
+const HUNDRED = "(?:(?:a|one) hundred(?: and)? )?";
+const SMALL = `(?:${oneOf(TENS)})(?:[ -](?:${oneOf(UNITS.slice(1, 10))}))?|${oneOf(UNITS)}`;
+const NUMBER = new RegExp(`\\b(?:${HUNDRED}(?:${SMALL})|(?:a|one) hundred)\\b`, "gi");
+const ORDINAL = `\\d+(?:st|nd|rd|th)|(?:(?:a |one )?hundred(?: and)? )?(?:(?:${oneOf(TENS)})[ -](?:${oneOf(ORDINALS.slice(1, 10))})|${oneOf(TENS.map((t) => t.replace("y", "ieth")))}|${oneOf(ORDINALS)})`;
+const BOOK = "Genesis|Exodus|Leviticus|Numbers|Deuteronomy|Joshua|Judges|Ruth|Samuel|Kings|Chronicles|Ezra|Nehemiah|Esther|Job|Psalms?|Proverbs|Ecclesiastes|" +
+  "Song of Songs|Song of Solomon|Isaiah|Jeremiah|Lamentations|Ezekiel|Daniel|Hosea|Joel|Amos|Obadiah|Jonah|Micah|Nahum|Habakkuk|Zephaniah|Haggai|Zechariah|Malachi|" +
+  "Matthew|Mark|Luke|John|Acts|Romans|Corinthians|Galatians|Ephesians|Philippians|Colossians|Thessalonians|Timothy|Titus|Philemon|Hebrews|James|Peter|Jude|Revelation";
+
+const count = (said) => said.toLowerCase().split(/[ -]/).reduce((n, w) => w === "hundred" ? (n || 1) * 100 : TENS.includes(w) ? n + 20 + 10 * TENS.indexOf(w)
+  : /ieth$/.test(w) ? n + 20 + 10 * TENS.indexOf(w.replace("ieth", "y")) : n + Math.max(0, UNITS.indexOf(w), ORDINALS.indexOf(w)), 0);
+
+/** Numbers said in words as figures, each marked "#", since only its setting tells whether a word such as "one" is a chapter:
+ *  "Mark sixteen, verse sixteen" is "Mark #16, verse #16", and "the ninth chapter of Isaiah" is "the Isaiah chapter 9". */
+const figures = (text) => String(text)
+  .replace(new RegExp(`\\b(${ORDINAL}) (?:chapter(?: (?:of|in) (?:the (?:book|[Gg]ospel) of )?((?:(?:First|Second|Third|[123]) )?(?:${BOOK}))\\b)?|([Pp]salm)\\b)`, "gi"),
+    (_, nth, book, psalm) => `${psalm ? "Psalm" : `${book ? `${book} ` : ""}chapter`} ${/^\d/.test(nth) ? parseInt(nth) : count(nth)}`)
+  .replace(NUMBER, (said) => `#${count(said)}`)
+  .replace(/\b(Psalms?) #1[ -]#(\d\d)\b/g, "$1 1$2").replace(/\b(Psalms?) #/g, "$1 ");
+
+/** Whether words hold a quotation, in any of the marks one is written in; an apostrophe is none. */
+const quotes = (text) => /["\u201c-\u201f\u2018\u201a\u00ab\u00bb\u2039\u203a]|(?:^|[\s(,:;\u2014])'(?!(?:tis|twas|em|cause|til|n)\b|\d\ds)(?=\S).*?\S'(?=[\s).,:;!?\u2014]|$)/i.test(text);
+
+// Whether a number said in words is a place or a count shows only in what follows it. After a book's name it is a place
+// ("In Philippians two Paul says") unless it counts something ("In Genesis three men come"). "One", and a number that only
+// trails a place, is more often a count, so it is a place only before a mark, a name or a word that goes with a place.
+const COUNTED = "(?:or\\s+#|(?:hundred|thousand|million|years?|centur(?:y|ies)|generations?|months?|weeks?|days?|nights?|times?|hours?|more|other|others|another|m[ae]n|wom[ae]n|people|persons?|child|children|sons?|brothers?|sisters?|friends?|" +
+  "young|blind|wise|righteous|faithful|great|golden|living|Roman|Gentile|Samaritan|Jewish|become|disciples|lepers|elders|spies|apostles|witness(?:es)?|visitors?|angels?|thieves|robbers|criminals|kings?|kingdoms?|beasts?|prophets?|servants?|tribes|churches|plagues|commandments|loaves|signs|stones|lights|goats|pieces|truths|facts|claims|forms|nations?|gods|natures?|names?|words?|" +
+  "books?|chapters|verses|things?|reasons?|questions?|points?|ways?|lines?|parts?|sides)\\b)";
+const COUNTLESS = `(?!\\d|\\s+${COUNTED})`, PLACE = `${COUNTLESS}(?!\\s+of\\b)`;
+const AFTER = "(?!\\d)(?=\\s*(?:$|[.,;:!?)\\u2014])|['\\u2019]s\\b|\\s+(?:[A-Z]|(?:says?|said|tells?|told|shows?|teach(?:es)?|gives?|gave|speaks?|spoke|reads?|describes?|calls?|names?|opens|begins|explains?|argues?|talks?|goes|uses|puts?|makes?|means?|answers|is|are|has|have|does|do|where|when|with|and|or|for|to|on|in|as|at|that|again|too|also|about|itself|first|next|then|before|after|the|a|an|this|these|there|here|he|she|it|we|you|they|I|his|its|our|how|why|what|who|all|every\\w*|only|never|simply|aloud|together)\\b|\\w+n['\\u2019]t\\b))" + PLACE;
+const NAMED = `(?:(?<nth>First|Second|Third|[123])\\s+)?\\b(?<book>${BOOK})`;
+const VERSE = "[Vv](?:erses?|v?\\.)\\s+";
+const RANGE = "(?:\\s*[-\\u2013]\\s*|\\s+(?:to|through)\\s+)#?\\d+(?!\\d)", ALSO = "(?:,\\s*(?:and\\s+)?|\\s+and\\s+)#?\\d+";
+const MANY = `(?<=[Vv](?:erses|v\\.)\\s+#?\\d+)(?!\\d)(?:${RANGE}|${ALSO}${PLACE}(?!\\s+(?:${BOOK})\\b))*`;
+const MORE = `(?<more>${MANY}|(?:${RANGE}|${ALSO}${AFTER}(?!\\s+(?:${BOOK})\\b))*)`;
+const PLACES = [
+  // "John 1:14", "John one, verse fourteen", "chapter 8 verse 7", "Isaiah 53, verses 5 and 6"
+  `(?:${NAMED},?\\s+)?(?:\\b[Cc]hapter\\s+)?(?<![\\d.])#?(?<chapter>\\d+)(?:\\s*:\\s*(?=\\d)|,?\\s+(?:and\\s+)?${VERSE}#?)(?<verse>\\d+)(?!\\d)${MORE}`,
+  // "John 8.7", "John one twenty-nine", "John one, twenty-nine"
+  `${NAMED}\\s+#?(?<chapter>\\d+)(?:(?:\\.|\\s+)(?!#1\\b)#?(?<verse>\\d+)${PLACE}|,?\\s+#?(?<other>\\d+)${AFTER})${MORE}`,
+  // "In John eight he says", "John 8", "John one says", "Romans chapter one"
+  `${NAMED}\\s+(?!#1\\b)#?(?<chapter>\\d+)${PLACE}`,
+  `${NAMED}\\s+#(?<chapter>1)${AFTER}`,
+  `${NAMED},?\\s+chapters?\\s+#?(?<chapter>\\d+)`,
+  `\\b[Cc]hapter\\s+#?(?<chapter>\\d+)(?:,?\\s+${VERSE}#?\\d+)?\\s+(?:of|in)\\s+${NAMED}`,
+  // "chapter eight" and "verses five and six", with no book
+  `\\b[Cc]hapters?\\s+#?(?<chapter>\\d+)${COUNTLESS}`,
+  "\\b[Cc]hapters\\s+#?\\d+\\s+(?:to|through|and)\\s+#?(?<chapter>\\d+)",
+  `\\b${VERSE}#?(?<verse>\\d+)${COUNTLESS}${MORE}`,
+].map((place) => new RegExp(place, "g"));
+
+/** Whether words name a place in Scripture that he did not hand over, in figures or in words, as he is told to say one: a
+ *  chapter and verse, a chapter, or a verse. A place he handed over may be named, by its own book. */
+function namesOther(text, verses) {
+  const said = figures(text);
+  const bare = (book) => book.toLowerCase().replace(/^psalms$/, "psalm");
+  const handed = verses.map((v) => v.ref.match(/^(?:([123]) )?(.+) (\d+):(\d+)(?:\u2013(\d+))?$/)).filter(Boolean)
+    .map((m) => ({ nth: Number(m[1] ?? 0), book: bare(m[2]), chapter: Number(m[3]), first: Number(m[4]), last: Number(m[5] ?? m[4]) }));
+  return PLACES.some((place) => [...said.matchAll(place)].some(({ groups: { nth, book, chapter, verse, other, more } }) => {
+    const which = nth ? Number(nth) || ["First", "Second", "Third"].indexOf(nth) + 1 : 0;
+    // The book's number may be left off, except for John, whose Gospel has none.
+    const inBook = (h) => !book || (h.book === bare(book) && (h.nth === which || (!which && h.book !== "john")));
+    const there = handed.filter((h) => inBook(h) && (!chapter || h.chapter === Number(chapter)));
+    return !there.length || [verse ?? other, ...(more ?? "").match(/\d+/g) ?? []].some((n) => n && !there.some((h) => Number(n) >= h.first && Number(n) <= h.last));
+  }));
+}
+
+/** What an answer of his own rests on, from what he named: { faults, rows, theirs, verses }. A fault is "no basis" (he
+ *  named none, or a row of the bank or of their answers that is not there) or "no verse" (a verse that is not in the
+ *  list, or no verse at all); "own words" when the answer or the line to say holds quotation marks or a chapter and verse he did not hand over. */
+function ownBasis(state, input) {
+  // One to a line; a semicolon before the next row, their answers or verse also ends one.
+  const named = (Array.isArray(input?.rests_on) ? input.rests_on : String(input?.rests_on ?? "").split(/\n|;\s*(?=row\s+\d|their answers|\d? ?[A-Z][a-z]+ \d)/i))
+    .map((x) => string(x)).filter(Boolean);
+  const faults = new Set(), rows = [], theirs = [], verses = [];
+  if (!named.length) faults.add("no basis");
+  for (const item of named) {
+    const row = item.match(/^(?:bank )?row\s+(\d+)$/i);
+    const their = item.match(/^their answers\b[\s:,-]*(.+)$/i);
+    if (row) (state.rows.has(Number(row[1])) ? rows.push(Number(row[1])) : faults.add("no basis"));
+    else if (their) (state.theirs.some((cell) => rowSays(their[1], cell)) ? theirs.push(their[1]) : faults.add("no basis"));
+    else {
+      const verse = versesIn(item, state.verses);
+      if (verse) verses.push(verse); else faults.add("no verse");
+    }
+  }
+  // The answer and the line to say that goes with it are held to one rule (blueprint #511, C19).
+  for (const words of [string(input?.own_answer), string(input?.try_saying)])
+    if (quotes(words) || namesOther(words, verses)) faults.add("own words");
+  return { faults: [...faults], rows, theirs, verses };
+}
+
 /** The state of one turn's ending: the claim taken, or false when none was, null before any; and which parts went back.
  *  member: his name; scene: the words that set the scene, from the site's first reply, outside his marks; rows: the
- *  bank's row numbers, or [row, what its member says] (bankClaims), when what he copies from the row is checked. */
-export const newEnding = (member = "", scene = "", rows = [], hints = []) => {
+ *  bank's row numbers, or [row, what its member says] (bankClaims), when what he copies from the row is checked;
+ *  own: what an answer of his own may rest on, { verses: the list's references with their words, theirs: the first cells
+ *  of "Their answers" } (ownMaterial, src/practice.ts). */
+export const newEnding = (member = "", scene = "", rows = [], hints = [], own = {}) => {
   const list = [...rows];
   return { claim: null, rows: new Set(list.map((r) => (Array.isArray(r) ? r[0] : r))), claims: new Map(list.filter(Array.isArray)),
-    member, scene, hints, claimBack: false, rowBack: false, tryBack: false, endBack: false, workedBack: false, replyBack: false, end: null };
+    verses: own.verses ?? {}, theirs: own.theirs ?? [],
+    member, scene, hints, claimBack: false, answerBack: false, endBack: false, answer: null, faults: [], end: null };
 };
 
 /** Whether words given as what a row's member says are copied from that row's first cell: six words in a row, or all
@@ -263,65 +420,149 @@ const string = (v) => (typeof v === "string" ? v.replace(/\s+/g, " ").trim() : "
 export const saidBefore = (words, lines, hints = []) =>
   fromHint(words, [...hints, ...linesOf(lines, "Trainee").map((l) => l.text)]);
 
-/** check_point: "taken", with the claim in state, or why it goes back: "not his" (its words are in no one line of
- *  his), "too late" (fewer than two of her turns come after it) or "no row" (the bank has no such row). It goes back
- *  once; the second time it is "none": the ending names no claim. Its words to try go back once, as "said before",
- *  when they say again what she or a hint said; if they still do, the claim is taken without them. */
+/** Words in his answer or her line to try that tell her he said something that stands in his words in the bank row
+ *  (its first cell) but in none of his lines: after "he said" or the like ("said", "says", "mentioned"...), three words in a
+ *  row that the row holds and no line of his does. In the release's Islam row 58, "in sha' Allah" is the bank's
+ *  member's; the coach told her he had said it when he had not. */
+export function notSaid(text, cell, lines) {
+  if (!cell) return false;
+  const row = spans(cell), his = linesOf(lines, "Member").map((l) => spans(l.text));
+  for (const m of String(text ?? "").matchAll(/\b(?:you|he|they|she|member)\s+(?:said|says|mentioned|mentions|claimed|claims|argued|argues|told (?:you|me|us)|added)\b([^.?!]*)/gi)) {
+    const w = words(m[1]);
+    for (let i = 0; i + 3 <= w.length; i++) {
+      const run = w.slice(i, i + 3);
+      if (find(row, run) >= 0 && !his.some((sp) => find(sp, run) >= 0)) return true;
+    }
+  }
+  return false;
+}
+
+/** check_point: "taken", with the claim in state, or why it goes back, with every fault found named together in
+ *  state.faults and the first returned: "not his" (its words are in no one line of his), "no row" (the bank has no such
+ *  row), "not that row" (the words he copied are not that row's), "never said" (he is said to have said what only the
+ *  row's member says), "not theirs" (a pair of lines, her line that moved him with his words straight after it, or his
+ *  claim with her next words, is not theirs and his, side by side) or "said before" (its words to try say again what
+ *  she or a hint said). It goes back once. The second time, a claim that is not his or tells her he said what he never
+ *  said is "none": the ending names no claim; a pair that is not theirs is left out, an answer whose row is not there
+ *  or not copied from is left out (blueprint #511, C15 and C16), and the words to try are left out when they say again
+ *  what was said. Her turns after the claim are counted, for what she is told of it (outcomeOf). */
 export function judgeClaim(state, input, lines) {
   const place = claimPlace(string(input?.claim), lines);
-  const why = !place ? "not his"
-    : herTurns(lines).filter((t) => t.at > place.at).length < TURNS_AFTER ? "too late"
-    : !state.rows.has(input?.row) || !string(input?.answer) ? "no row" : null;
-  if (why) {
-    if (state.claimBack) { state.claim = false; return "none"; }
+  const cell = state.claims.get(input?.row);
+  const faults = [];
+  if (!place) faults.push("not his");
+  const next = place ? nextPair(string(input?.next_words), lines, place.at) : "";
+  const pair = movedPair(input?.moved, input?.moved_then, lines, state.hints);
+  if (next === null || pair === null) faults.push("not theirs");
+  const rowGiven = state.rows.has(input?.row) && string(input?.answer);
+  // Where no row answers, an answer of his own that rests on something stands in its place.
+  const mine = !rowGiven && string(input?.own_answer) ? ownBasis(state, input) : null;
+  const noRow = !rowGiven && !mine;
+  const notThat = !noRow && !mine && state.claims.has(input.row) && !rowSays(string(input.row_says), cell);
+  if (noRow) faults.push("no row");
+  else if (notThat) faults.push("not that row");
+  if (mine) faults.push(...mine.faults);
+  if (notSaid(string(input?.answer) || string(input?.own_answer), cell, lines) || notSaid(string(input?.try_saying), cell, lines)) faults.push("never said");
+  const repeated = saidBefore(string(input?.try_saying), lines, state.hints);
+  if (repeated) faults.push("said before");
+  if (faults.length && !state.claimBack) {
     state.claimBack = true;
-    return why;
+    state.faults = faults;
+    return faults[0];
   }
-  // The row goes back once when what he copied as its member's words is not in it; the second time it is taken as given.
-  if (state.claims.has(input.row) && !rowSays(string(input.row_says), state.claims.get(input.row)) && !state.rowBack) {
-    state.rowBack = true;
-    return "not that row";
-  }
-  const repeated = saidBefore(string(input.try_saying), lines, state.hints);
-  if (repeated && !state.tryBack) {
-    state.tryBack = true;
-    return "said before";
-  }
-  state.claim = { ...place, row: input.row, next: nextWords(string(input.next_words), lines, place.at), answer: string(input.answer), trySaying: repeated ? "" : string(input.try_saying) };
+  state.faults = [];
+  if (faults.some((f) => f === "not his" || f === "never said")) { state.claim = false; return "none"; }
+  const noAnswer = noRow || notThat || Boolean(mine?.faults.length);
+  state.claim = { ...place, row: noAnswer || mine ? 0 : input.row, ...(mine && !noAnswer ? { own: true, rests: { rows: mine.rows, theirs: mine.theirs }, verses: mine.verses } : {}), turnsAfter: herTurns(lines).filter((t) => t.at > place.at).length,
+    next: next ?? "", moved: pair?.moved ?? "", movedThen: pair?.movedThen ?? "",
+    answer: noAnswer ? "" : string(mine ? input.own_answer : input.answer), trySaying: repeated || noAnswer ? "" : string(input.try_saying) };
   return "taken";
 }
 
 /** The site's answer to each verdict on a claim, by its name in CHECKED (src/anthropic.ts). */
-export const CLAIM_REPLIES = { taken: "taken", "not his": "notHis", "too late": "tooLate", "no row": "noRow", "not that row": "notThatRow", "said before": "saidBefore", none: "noClaim" };
+export const CLAIM_REPLIES = { taken: "taken", "not his": "notHis", "not theirs": "notTheirs", "no row": "noRow", "not that row": "notThatRow", "never said": "notSaid", "said before": "saidBefore", "no basis": "noBasis", "no verse": "noVerse", "own words": "ownWords", none: "noClaim" };
 
-/** end_practice: "early" once when no claim was handed over before it, "not hers" once when the line that worked is
- *  not hers word for word, or "the hint's" when its words are the coach's own hint (four of the eight endings of Dec 22,
- *  2026, praised her for one), "not his" once when his answer to her last words holds what notHisToSay finds, else
- *  "taken", with the end in state: the line that worked in whole sentences; one still not her own, or still the
- *  hint's, replaced by the sentence of her own nearest to it; an answer still not his to say left out. */
-export function judgeEnd(state, input, lines) {
-  if (state.claim === null && !state.endBack) {
-    state.endBack = true;
-    return "early";
+/** The words her last turn said, when nothing of his comes after them: "" when his line is last. */
+function lastWords(lines) {
+  const out = [];
+  for (const line of [...(lines ?? [])].reverse()) {
+    const m = String(line).match(/^(Trainee|Member):\s*([\s\S]*)$/);
+    if (!m || m[1] === "Member") break;
+    if (!isTimeOut(m[2])) out.unshift(m[2]);
   }
+  return out.join(" ");
+}
+
+const FAREWELL = /\b(?:good ?bye|bye|take care|see you|talk (?:to you )?(?:later|soon)|thanks|thank you|have a (?:good|great|nice|blessed)|that'?s all|(?:i|we) (?:have|need|got) to go|gotta go|god bless)\b/i;
+
+/** Whether her last words need no answer from him: she said none, or only a goodbye (a farewell and no question, in a
+ *  line of fifteen words or fewer). */
+export function onlyGoodbye(lines) {
+  const said = lastWords(lines).trim();
+  return !said || (FAREWELL.test(said) && !said.includes("?") && words(said).length <= 15);
+}
+
+/** answer_last_words: his answer to her last words, the first part the coach hands over. "taken", with the answer in
+ *  state (state.answer.reply, empty when none was kept), or why it goes back once: "not his" (a thanks, a goodbye, a
+ *  reason for leaving, his name or a thing from the scene: notHisToSay) or "no answer" (empty, when her last words
+ *  were not only a goodbye). The second time it is taken with no answer when it still fails. */
+export function judgeAnswer(state, input, lines) {
+  const reply = string(input?.reply);
+  const wrong = notHisToSay(reply, state.member, state.scene);
+  const fault = wrong ? "not his" : !/\p{L}/u.test(reply) && !onlyGoodbye(lines) ? "no answer" : null;
+  if (fault && !state.answerBack) {
+    state.answerBack = true;
+    state.faults = [fault];
+    return fault;
+  }
+  state.faults = [];
+  state.answer = { reply: wrong ? "" : reply };
+  return "taken";
+}
+
+/** end_practice: "taken", with the end in state, or why it goes back, with every fault named together in state.faults
+ *  and the first returned: "early" (no claim was handed over before it), "no answer" (no answer to her last words
+ *  was handed over, and they were not only a goodbye), "not hers" (the line that worked is not hers word for word)
+ *  or "the hint's" (its words are the coach's own hint: four of the eight endings of Dec 22, 2026 praised her for
+ *  one). It goes back once; then the end is taken: the line that worked in whole sentences, or the sentence of her
+ *  own nearest to it when it is still not hers or still the hint's, and his answer as taken, else none. */
+export function judgeEnd(state, input, lines) {
   const worked = typeof input?.worked === "string" ? input.worked : "";
   const own = herSentences(lines, state.hints).filter((s) => !s.hint);
   const ownLines = own.map((l) => `Trainee: ${l.text}`);
   const hers = isHers(worked, ownLines);
   const hint = !hers && isHers(worked, lines);
-  if (!hers && !state.workedBack) {
-    state.workedBack = true;
-    return hint ? "the hint's" : "not hers";
+  const faults = [];
+  if (state.claim === null) faults.push("early");
+  if (state.answer === null && !state.answerBack && !onlyGoodbye(lines)) faults.push("no answer");
+  if (!hers) faults.push(hint ? "the hint's" : "not hers");
+  if (faults.length && !state.endBack) {
+    state.endBack = true;
+    if (faults.includes("no answer")) state.answerBack = true;
+    state.faults = faults;
+    return faults[0];
   }
-  const reply = typeof input?.reply_to_them === "string" ? input.reply_to_them : "";
-  const wrong = notHisToSay(reply, state.member, state.scene);
-  if (wrong && !state.replyBack) {
-    state.replyBack = true;
-    return "not his";
-  }
-  state.end = { ...input, worked: hers ? whole(worked, own.map((l) => l.text)) : nearestHers(worked, ownLines), reply_to_them: wrong ? "" : reply };
+  state.faults = [];
+  state.end = { ...input, worked: hers ? whole(worked, own.map((l) => l.text)) : nearestHers(worked, ownLines), reply_to_them: state.answer?.reply ?? "" };
   return "taken";
 }
 
+/** What the site tells the coach of a part that goes back: the answer to its first fault, or the answers to all of
+ *  them when it had several, so that the part goes back once with every fault named (table: CLAIM_REPLIES,
+ *  ANSWER_REPLIES or END_REPLIES; checked: the site's answers by name). */
+export function backReply(state, verdict, checked, table) {
+  const names = state.faults?.length > 1 ? state.faults : [verdict];
+  return [...new Set(names.map((f) => checked[table[f]]).filter(Boolean))].join("\n\n");
+}
+
 /** The site's answer to each verdict on an end, by its name in CHECKED (src/anthropic.ts). */
-export const END_REPLIES = { taken: "ended", early: "early", "not hers": "notHers", "the hint's": "hints", "not his": "notHisToSay" };
+export const END_REPLIES = { taken: "ended", early: "early", "no answer": "noAnswerYet", "not hers": "notHers", "the hint's": "hints" };
+
+/** The site's answer to each verdict on his answer to her last words, by its name in CHECKED (src/anthropic.ts). */
+export const ANSWER_REPLIES = { taken: "answered", "not his": "notHisToSay", "no answer": "noAnswer" };
+
+/** The ending as the website says it when the coach never handed it over, or stopped before it: the parts that were
+ *  taken, and none for the rest. */
+export function endFrom(state) {
+  return state.end ?? { worked: "", reply_to_them: state.answer?.reply ?? "", next_topic: "", next_member: "" };
+}

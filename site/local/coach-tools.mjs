@@ -36,9 +36,9 @@ createInterface({ input: process.stdin }).on("line", async (line) => {
     const card = m.params?.arguments?.card;
     let text = replies[name] ?? "Unknown tool.";
     // The ending's parts are judged by the bridge, by the website's own rule (src/ending-parts.mjs).
-    if (name === "check_point" || name === "end_practice") {
+    if (name === "answer_last_words" || name === "check_point" || name === "end_practice") {
       try {
-        const res = await fetch(`${bridge}/${name === "check_point" ? "check" : "end"}?run=${encodeURIComponent(run)}`, {
+        const res = await fetch(`${bridge}/${{ answer_last_words: "answer", check_point: "check", end_practice: "end" }[name]}?run=${encodeURIComponent(run)}`, {
           method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(m.params?.arguments ?? {}),
         });
         text = (await res.json()).text ?? text;

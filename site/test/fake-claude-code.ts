@@ -118,13 +118,23 @@ export function useFakeCoach() {
         ? { ...b, input: { ...b.input, row_says: words.get(b.input.row as number) } } : b)));
   };
 
+  // The coach hands over his answer to the trainee's last words first (blueprint #511, C12). Where a play gives none,
+  // the stand-in hands over an empty one at the start of its first run, which the website sends back once and then
+  // takes, so that the ending is said as it was before, with his goodbye alone; its replies are left out of the
+  // replies given back, which are the other parts'.
+  const withAnswer = (plays: Block[][][]): Block[][][] =>
+    plays.some((run) => run.some((message) => message.some((b) => "tool" in b && b.tool === "answer_last_words"))) || !plays.length || !plays[0].length
+      ? plays
+      : [[[...plays[0][0].filter((b) => "say" in b), { tool: "answer_last_words", input: { reply: "" } }, ...plays[0][0].filter((b) => !("say" in b))], ...plays[0].slice(1)], ...plays.slice(1)];
+
   // Each item of plays is what the stand-in does on one run: its messages, each a list of words and tool calls.
   // check: what the answer check answers. Gives back what the site said, how often it asked the bridge, what each tool
   // answered on the last run, the bridge's record, and each answer check's question.
   async function ending(plays: Block[][][], history: { role: "user" | "assistant"; content: string }[], check = "none", group: GroupId = "islam") {
     writeFileSync(checkAnswer, check);
     writeFileSync(checksAsked, "");
-    writeFileSync(script, JSON.stringify(withRowWords(plays, group)));
+    writeFileSync(script, JSON.stringify(withRowWords(withAnswer(plays), group)));
+    const answeredFor = plays.some((run) => run.some((message) => message.some((b) => "tool" in b && b.tool === "answer_last_words")));
     writeFileSync(runs, "");
     writeFileSync(counter, "0");
     const asked: string[] = [];
@@ -139,9 +149,10 @@ export function useFakeCoach() {
       // The website goes on once the bridge has the end; the stand-in's last tool reply comes just after.
       await new Promise((r) => setTimeout(r, 700));
       const replies = readFileSync(runs, "utf8").trim().split("\n").filter(Boolean).map((l) => JSON.parse(l).replies as [string, string][]).at(-1) ?? [];
+      const given = answeredFor ? replies : replies.filter(([name]) => name !== "answer_last_words");
       const trace = await (await realFetch(state.base + "/trace")).json();
       const checks = readFileSync(checksAsked, "utf8").split("\n\f\n").filter(Boolean);
-      return { reply, said: said.join(""), requests: asked.length, replies, trace, checks };
+      return { reply, said: said.join(""), requests: asked.length, replies: given, trace, checks };
     } finally {
       globalThis.fetch = realFetch;
     }

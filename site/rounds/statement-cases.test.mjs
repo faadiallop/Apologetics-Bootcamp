@@ -13,7 +13,7 @@ const SENTENCE = "The answer it gives is an answer to the claim it takes up, not
 
 describe("the statement cases", () => {
   it("test the sentence the owner approved, which statement 7 holds word for word", () => {
-    expect(statements[6]).toContain(SENTENCE);
+    expect(statements[7]).toContain(SENTENCE);
     expect(cases.every((c) => c.statement === 7)).toBe(true);
   });
 

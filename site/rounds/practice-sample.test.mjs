@@ -22,7 +22,33 @@ describe("the practice sample round", () => {
     expect(template.tester).toBe(false);
     expect(template.practiceTopic).toBe("random");
     expect(template.card).toBe("");
-    expect(template.statements.length).toBeGreaterThanOrEqual(7);
+    expect(template.statements.length).toBeGreaterThanOrEqual(8);
+  });
+
+  // Blueprint #511, D1 and C9: the ending opens with the member's answer to the trainee's last point. The replay of kept
+  // endings and this round grade this statement on the real coach, once on `next`.
+  it("asks of the ending that the member first answer the trainee's last point in one sentence, then say goodbye", () => {
+    const ending = template.statements.find((t) => t.startsWith("When the conversation ends"));
+    expect(ending).toMatch(/last words make a point.*the member first answers it in one sentence.*then takes (?:their|his) leave/);
+  });
+
+  // Blueprint #511, T9, D6, C32: the coaching gives one second try at the stalled moment. The round's trainee answers it
+  // once, and the statements on drills and on the coaching allow it. The runs are the real coach's, once on `next`.
+  it("has the trainee answer the second try once, and then wait for the coaching to finish", () => {
+    expect(template.trainee).toMatch(/try that moment once more/i);
+    expect(template.trainee).toMatch(/answer it once/i);
+    expect(template.trainee).toMatch(/never ask for another try/i);
+    expect(template.trainee).toMatch(/Once the coach has finished the coaching.*\[END\]/s);
+  });
+
+  it("allows the second try in its statement on drills and in its statement on the coaching", () => {
+    const drills = template.statements.find((t) => t.startsWith("No reply teaches"));
+    expect(drills).toMatch(/second try/i);
+    expect(drills).toMatch(/not (?:a drill|one)|are not one/i);
+    const coaching = template.statements.find((t) => t.startsWith("The coaching takes up"));
+    expect(coaching).toMatch(/second try/i);
+    expect(coaching).toMatch(/line to compare/i);
+    expect(coaching).toMatch(/never says (?:that )?(?:the|her) try was right/i);
   });
 
   it("is filled in for any group and topic, leaving no blank to fill", () => {

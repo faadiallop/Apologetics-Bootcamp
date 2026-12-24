@@ -10,6 +10,7 @@ import { askClaude, claudeCommand } from "./claude-cli.mjs";
 import { practiceChecks, turnLogReader, waits } from "./turn-log.mjs";
 import { practiceShapeChecks } from "./practice-shape.mjs";
 import { gradeTranscript } from "./grade.mjs";
+import { groupMaterial } from "./group-material.mjs";
 import { heardLines } from "./heard.mjs";
 import { chance, fillPractice, membersOf, pickTopic, sitePicked, topicsOffered } from "./practice-sample.mjs";
 import { saysEnd, unheardReply, withoutSentenceMarks } from "./reply-marks.mjs";
@@ -327,7 +328,8 @@ ${round.questions.map((q, i) => `${i + 1}. ${q}`).join("\n")}`;
 }
 
 async function grade(statements, transcript) {
-  return gradeTranscript(statements, transcript, (prompt, schema) => claude(prompt, { model: GRADER_MODEL, schema }));
+  return gradeTranscript(statements, transcript, (prompt, schema) => claude(prompt, { model: GRADER_MODEL, schema }),
+    round.material ? groupMaterial(round.group) : "");
 }
 
 function claude(prompt, options) {

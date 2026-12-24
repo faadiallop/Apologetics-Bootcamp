@@ -17,7 +17,7 @@ const history = [
 ];
 const parting = { say: "<member>I must go, my friend.</member>" };
 const check = { tool: "check_point", input: { claim: "Paul changed the message that Jesus brought.", row: 69, next_words: "Which message do you mean?", answer: "Paul preached what the eyewitnesses preached.", try_saying: "x" } };
-const end = { tool: "end_practice", input: { reply_to_them: "", worked: "Which message do you mean?", next_topic: "paul", next_member: "Academic" } };
+const end = { tool: "end_practice", input: { worked: "Which message do you mean?", next_topic: "paul", next_member: "Academic" } };
 
 type Step = { run: string; kind: string; [k: string]: unknown };
 
@@ -32,9 +32,9 @@ describe("the record of the coach's steps", () => {
       : s.kind === "text" ? `text ${s.coach ? "coach" : "member"}` : s.kind === "reply" ? `reply ${s.name}` : s.kind);
     // A tool's answer is noted when the tool server sends it, so it may come after the next message's words.
     expect(seen.filter((s) => !s.startsWith("reply") && s !== "check")).toEqual(
-      ["start", "text member", "tool end_practice", "tool check_point", "tool end_practice", "end"]);
+      ["start", "text member", "tool answer_last_words", "tool end_practice", "tool check_point", "tool end_practice", "end"]);
     expect(seen).toContain("check");
-    expect(seen.filter((s) => s.startsWith("reply"))).toEqual(["reply end_practice", "reply check_point", "reply end_practice"]);
+    expect(seen.filter((s) => s.startsWith("reply"))).toEqual(["reply answer_last_words", "reply end_practice", "reply check_point", "reply end_practice"]);
     const refusal = mine.find((s) => s.kind === "reply" && s.name === "end_practice")!;
     expect(String(refusal.text)).toContain("Not yet");
     expect(mine.find((s) => s.kind === "check")).toMatchObject({ answer: "unsure", reply: "Which message do you mean? | Which message do you mean?" });

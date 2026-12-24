@@ -7,7 +7,7 @@ export const KEY_TERMS: readonly string[] = [
   "tafsir", "Ibn Kathir", "Ibn Abbas", "Bukhari", "muhaymin",
   "wudu", "deen", "Shaytan", "Maryam", "People of the Book", "Codex Sinaiticus",
   "Jehovah's Witnesses", "Watchtower", "New World Translation", "Kingdom Hall", "Michael the archangel",
-  "Tanakh", "Torah", "Mashiach", "Yeshua", "Isaiah 53", "Septuagint",
+  "Tanakh", "Torah", "Mashiach", "Yeshua", "Isaiah 53", "Septuagint", "Ezekiel", "forbidden chapter",
   "icon", "veneration", "Theotokos", "Nicaea", "iconoclast",
   "John 1:1", "Colossians 1:16", "Deuteronomy 18:18",
 ];

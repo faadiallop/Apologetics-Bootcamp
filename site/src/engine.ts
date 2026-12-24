@@ -1,10 +1,16 @@
 import { oneAskFilter, withOneAsk } from "./hint";
+import { labelFilter, withoutLabel } from "./markup";
 import { memberName, ownNameFilter, withoutOwnName } from "./member-name";
 import { givenNames, ungivenNamesFilter, withoutUngivenNames } from "./given-names";
 import { CROSSINGS_COUNTED, CROSSINGS_NEEDED, TACTIC_NAMES, memberInHand } from "./card";
 import type { CardSave } from "./card";
 import type { Topic } from "./practice";
 import { coachMessages } from "./round";
+import type { OwnKept } from "./own-answers";
+import type { GroupId } from "./card";
+import type { AnswerCheck } from "./point-check";
+import { tryFinish } from "./ending";
+import type { SecondTry } from "./ending";
 import type { Mode, Plan } from "./sittings";
 import type { ChatMessage, SessionState } from "./round";
 
@@ -27,13 +33,18 @@ export interface PracticeEnd {
   try_saying: string;
   next_topic: string;
   next_member: string;
+  /** The answer of the coach's own that the ending gave, to be kept for the owner (src/own-answers.ts). */
+  own?: OwnKept;
+  /** The second try the ending offered, which the website holds until the trainee tries or skips (src/ending.ts). */
+  again?: SecondTry;
 }
 
 export type Say = (text: string) => void;
 
 export interface Models {
-  /** underWay: a practice conversation is already running as this turn begins. */
-  coach(messages: ChatMessage[], say?: Say, underWay?: boolean): Promise<CoachReply>;
+  /** underWay: a practice conversation is already running as this turn begins. canTry: whether the sitting has a turn and
+   *  the money left for a second try, asked when the ending is said (blueprint #511, C30). */
+  coach(messages: ChatMessage[], say?: Say, underWay?: boolean, canTry?: () => boolean): Promise<CoachReply>;
 }
 
 export interface TurnResult {
@@ -85,6 +96,8 @@ export interface Session extends SessionState {
   pending?: string[];
   // Kept in the saved state, so that no table changes: training, or later practice.
   mode?: Mode;
+  // The second try the ending offered and the trainee has not yet made or skipped (blueprint #511, D6).
+  second?: SecondTry | null;
 }
 
 export function newSession(card: string | null, today: string, fields: Record<string, unknown> | null = null): Session {
@@ -224,7 +237,7 @@ function foldNotesIntoLine(text: string, notes: string[]): string {
   return text + notes.map(note).join("");
 }
 
-export async function takeTurn(session: Session, text: string, models: Models, say: Say = () => {}, keep: Keep = keepAsSent, sitting?: Plan): Promise<TurnResult> {
+export async function takeTurn(session: Session, text: string, models: Models, say: Say = () => {}, keep: Keep = keepAsSent, sitting?: Plan, canTry?: () => boolean): Promise<TurnResult> {
   const timeOut = practiceNotes(session, text);
   const underWay = session.roundStart !== null;
   const opensPractice = session.mode === "practice" && !session.lines.some((l) => l.speaker === "coach");
@@ -233,16 +246,19 @@ export async function takeTurn(session: Session, text: string, models: Models, s
 
   // A practice time-out's hint is cut to its first ask as it is passed on (hint.ts), and in practice the member's
   // own name is taken out of his lines (member-name.ts).
-  const hint = timeOut.length ? oneAskFilter(say) : null;
+  const label = opensPractice ? labelFilter(say) : null;
+  const spoken: Say = label ? (t) => label.push(t) : say;
+  const hint = timeOut.length ? oneAskFilter(spoken) : null;
   const name = session.mode === "practice" ? memberName(session.lines.find((l) => l.speaker === "coach")?.text ?? "") : null;
   // So are names the trainee never gave, where the member uses them as words of address (given-names.ts).
   const given = session.mode === "practice" ? givenNames(session.lines.filter((l) => l.speaker === "trainee").map((l) => l.text)) : null;
-  const ungiven = given ? ungivenNamesFilter(hint ? (t) => hint.push(t) : say, given) : null;
-  const own = ownNameFilter(ungiven ? (t) => ungiven.push(t) : hint ? (t) => hint.push(t) : say, name);
-  const coach = await models.coach(messagesFor(session), (t) => own.push(t), underWay);
+  const ungiven = given ? ungivenNamesFilter(hint ? (t) => hint.push(t) : spoken, given) : null;
+  const own = ownNameFilter(ungiven ? (t) => ungiven.push(t) : hint ? (t) => hint.push(t) : spoken, name);
+  const coach = await models.coach(messagesFor(session), (t) => own.push(t), underWay, canTry);
   own.flush();
   ungiven?.flush();
   hint?.flush();
+  label?.flush();
   if (coach.refused) {
     say("\n\n" + REFUSED);
     return { reply: REFUSED };
@@ -250,7 +266,8 @@ export async function takeTurn(session: Session, text: string, models: Models, s
 
   const owned = withoutOwnName(coach.text, name);
   const named = given ? withoutUngivenNames(owned, given) : owned;
-  const said = (hint ? withOneAsk(named) : named).trim();
+  const asked = hint ? withOneAsk(named) : named;
+  const said = (opensPractice ? withoutLabel(asked) : asked).trim();
   if (said) session.lines.push({ speaker: "coach", text: said });
   else say(REFUSED);
 
@@ -272,5 +289,21 @@ export async function takeTurn(session: Session, text: string, models: Models, s
     session.pending.push(kept.problems.length ? INVALID(kept.problems, Boolean(coach.save.card)) : SAVED(kept.card, kept.fields, Boolean(coach.save.card)));
   } else if (coach.cardCutOff) session.pending.push(NOT_SAVED);
 
+  session.second = coach.practiceEnd?.again ?? null;
+
   return { reply: said || REFUSED, card: kept?.card, kept, round, practiceEnd: coach.practiceEnd, cutOff: coach.cutOff || coach.cardCutOff || undefined };
+}
+
+/** The second try, made in words (text) or skipped (no text): the website says what follows from the parts it held at the
+ *  ending, with no call to the coach. The search for the answer in her try is asked by find, twice (src/point-check.ts).
+ *  No further try is taken after it (blueprint #511, C26, C28). */
+export async function takeTry(session: Session, group: GroupId, text: string, find: AnswerCheck | undefined, say: Say = () => {}): Promise<TurnResult> {
+  const second = session.second!;
+  session.second = null;
+  const asked = text && find ? await find(second.answer, [`Trainee: ${text}`]) : [];
+  const reply = tryFinish(group, second, text ? { said: text, asked } : undefined);
+  if (text) session.lines.push({ speaker: "trainee", text });
+  session.lines.push({ speaker: "coach", text: reply });
+  say(reply);
+  return { reply, practiceEnd: { worked: second.worked, try_saying: second.line, next_topic: second.next_topic, next_member: second.next_member } };
 }

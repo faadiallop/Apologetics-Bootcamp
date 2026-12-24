@@ -562,6 +562,14 @@ def check_spanish(report, write_first=False):
     spanish.check(report, bible)
 
 
+def check_bsb_verses(report, bible, write_first=False):
+    """The Berean list the website speaks verses from (spanish.py): written first with --scripture, then checked."""
+    import spanish
+    if write_first:
+        spanish.write_bsb(bible)
+    spanish.check_bsb(report, bible)
+
+
 def check_length(report):
     lines = read(os.path.join(SKILL, "SKILL.md")).count("\n")
     report.add("FAIL" if lines > 500 else "PASS", "skill-length",
@@ -579,7 +587,7 @@ def main():
     parser.add_argument("--stamp", action="store_true",
                         help="first set the stamp in SKILL.md and in VERSION to match the skill's text")
     parser.add_argument("--scripture", action="store_true",
-                        help="first write the Spanish verses the materials cite (measure/spanish.py)")
+                        help="first write the Berean verses the website speaks, and the Spanish ones, that the materials cite (measure/spanish.py)")
     args = parser.parse_args()
     if args.stamp:
         write_stamp()
@@ -594,6 +602,7 @@ def main():
         check_quotations(report, bible)
         check_references(report, bible)
         check_member_names(report, bible)
+        check_bsb_verses(report, bible, args.scripture)
     if spanish_wanted(args.scripture):
         check_spanish(report, args.scripture)
     else:

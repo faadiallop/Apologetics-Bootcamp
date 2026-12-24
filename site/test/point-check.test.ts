@@ -120,7 +120,7 @@ const TRY = "Which thing in Paul's message do the Gospels lack?";
 const ROW_69 = new Map(bankClaims("islam")).get(69)!;
 const check = (claim: string, id = "c1", more = {}) => ({ type: "tool_use", id, name: "check_point", input: { claim, row: 69, row_says: ROW_69, next_words: "Which Injil do you mean?", answer: ANSWER, try_saying: TRY, ...more } });
 const end = (id = "e1", worked = "Paul's letters came before the Gospels were set down.") => ({ type: "tool_use", id, name: "end_practice", input: {
-  reply_to_them: "", worked, next_topic: "paul", next_member: "Academic" } });
+  worked, next_topic: "paul", next_member: "Academic" } });
 const resultsOf = (messages: Anthropic.MessageParam[]) => JSON.stringify(messages.at(-1));
 const holds = (text: string) => JSON.stringify(text).slice(1, -1);
 
@@ -175,16 +175,16 @@ describe("the website takes the ending's parts and says the ending itself", () =
     expect(resultsOf(sent[1])).toContain(holds(CHECKED.notHis));
     expect(resultsOf(sent[2])).toContain(holds(CHECKED.noClaim));
     expect(asked).toHaveLength(0);
-    expect(reply.text).toMatch(new RegExp(`Coach here\\. ${oneOf("worked", `"${theirs}"`)} ${oneOf("next", "Did Paul change Jesus' message?", "an Academic")}$`));
+    expect(reply.text).toMatch(new RegExp(`Coach here\\. ${oneOf("worked", `"${theirs}"`)} ${oneOf("next", "Did Paul change Jesus' message?", "an academic")}$`));
   });
 
-  it("sends back a claim she had too few turns to answer, and a row the bank does not hold, and takes the next claim", async () => {
-    const late = await site([[check("Well, God does not let one soul bear another's burden.")], [check(PAUL, "c2")], [end()]], []);
+  it("takes a claim she had too few turns to answer, and sends back a row the bank does not hold", async () => {
+    const late = await site([[check("Well, God does not let one soul bear another's burden.", "c1", { next_words: "" })], [check(PAUL, "c2")], [end()]], []);
     // Two turns of hers follow that claim, so it is taken; only his last line comes too late.
     expect(resultsOf(late.sent[1])).toContain(holds(CHECKED.taken));
-    const last = await site([[check("That he died for sins. I should get back to work.")], [check(PAUL, "c2")], [end()]], []);
-    expect(resultsOf(last.sent[1])).toContain(holds(CHECKED.tooLate));
-    expect(resultsOf(last.sent[2])).toContain(holds(CHECKED.taken));
+    const last = await site([[check("That he died for sins. I should get back to work.", "c1", { next_words: "" })], [check(PAUL, "c2")], [end()]], []);
+    // Blueprint #511, C17: a claim with too little time after it is taken, and she is told nothing of leaving it out.
+    expect(resultsOf(last.sent[1])).toContain(holds(CHECKED.taken));
     const row = await site([[check(PAUL, "c1", { row: 999 })], [check(PAUL, "c2")], [end()]], []);
     expect(resultsOf(row.sent[1])).toContain(holds(CHECKED.noRow));
     expect(row.said).toMatch(new RegExp(oneOf("toWorkOn", `"${PAUL}"`)));

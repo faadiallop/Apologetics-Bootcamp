@@ -78,15 +78,19 @@ export function coachSystem(groupId: string): [string, string] {
 
 const THEIR_ANSWERS = "### B′. Their answers";
 
-function theirAnswers(sop: string): string {
+export function theirAnswers(sop: string): string {
   const body = sop.slice(sop.indexOf(THEIR_ANSWERS) + THEIR_ANSWERS.length);
   const end = body.search(/^#{1,3} /m);
   return THEIR_ANSWERS + (end < 0 ? body : body.slice(0, end));
 }
 
+/** The skill's own rule for the member (his arguments, no fitting row, restating), so practice and training share one. */
+const MEMBER_RULES_START = "    - only the arguments recorded in the group's material";
+export const memberRules = (): string => (skill.split("\n").find((l) => l.startsWith(MEMBER_RULES_START)) ?? "").replace(/^\s*- /, "");
+
 export function practiceSystem(groupId: string): [string, string] {
   const g = GROUPS[groupId];
-  const shared = practicePreamble.trim() + file("thought-and-word-rules/SKILL.md", rules) + file("sops/20-response-bank.md", bank);
+  const shared = practicePreamble.trim() + "\n\n## The member's rules\n\n" + memberRules() + file("thought-and-word-rules/SKILL.md", rules) + file("sops/20-response-bank.md", bank);
   const own =
     `The person has chosen this group: ${g.name}. Its materials follow.` +
     file("sops/group-response-bank.md", g.bank) +

@@ -4,7 +4,7 @@ import type { CoachReply, Models, Say } from "./engine";
 import { coachSystem, practiceSystem } from "./materials";
 import { DRILLS, SAVE_SCHEMAS, SAVE_TOOLS, combineSaves, forTheTool, saveFrom } from "./card";
 import type { GroupId, SaveTool } from "./card";
-import { PRACTICE_TOPICS, bankClaims, practiceMembers } from "./practice";
+import { PRACTICE_TOPICS, bankClaims, ownMaterial, practiceMembers } from "./practice";
 import type { Mode } from "./sittings";
 import { COACH_MODEL } from "./pricing";
 import type { Usage } from "./pricing";
@@ -12,11 +12,13 @@ import type { ChatMessage } from "./round";
 import { toolMarkupFilter } from "./markup";
 import { ANSWER_SLOT, LINES_SLOT, answerCheckRequest, conversationLines, traineeLines } from "./point-check";
 import type { AnswerCheck } from "./point-check";
-import { CLAIM_REPLIES, END_REPLIES, hintsIn, judgeClaim, judgeEnd, newEnding, outcomeOf } from "./ending-parts.mjs";
+import { ANSWER_REPLIES, CLAIM_REPLIES, STALLED_MOMENT, END_REPLIES, backReply, endFrom, hintsIn, judgeAnswer, judgeClaim, judgeEnd, newEnding, outcomeOf } from "./ending-parts.mjs";
 import type { Asked } from "./ending-parts.mjs";
-import { endingToSay, heldWords, triedWords } from "./ending";
+import { coachingToSay, heldWords, memberSays, secondTryOf, triedWords } from "./ending";
 import { memberName } from "./member-name";
 import type { Ended } from "./ending";
+import type { Claim } from "./ending-parts.mjs";
+import type { OwnKept } from "./own-answers";
 
 export type Record = (role: "coach", model: string, usage: Usage) => void;
 
@@ -108,27 +110,53 @@ export function practiceTools(groupId: GroupId): Anthropic.Tool[] {
       input_schema: { type: "object", properties: {}, required: [], additionalProperties: false },
     },
     {
-      name: "check_point",
+      name: "answer_last_words",
       description:
-        "Hand the website one claim of the member's to coach, with the response bank's answer to it, in the turn the conversation ends, before end_practice. " +
-        "Say nothing yourself in that turn. The website looks in their lines for that answer, and tells them they left it out only if it is in none; " +
-        "if the claim can't be used, it asks once for another.",
+        "Hand the website the member's answer to their last words, FIRST in the turn the conversation ends, before check_point. " +
+        "The website says it at once, in his marks, with his goodbye. Say nothing yourself in that turn.",
       strict: true,
       input_schema: {
         type: "object",
         properties: {
+          reply: {
+            type: "string",
+            description: "His answer to the point they made in their last words, in one sentence, whether or not it was a question. Leave it empty only if their last words were only a goodbye. " +
+              "The website says his goodbye itself, so give no thanks, no goodbye and no reason for leaving, and name nothing in the scene.",
+          },
+        },
+        required: ["reply"],
+        additionalProperties: false,
+      },
+    },
+    {
+      name: "check_point",
+      description:
+        "Hand the website how the talk went, in the turn the conversation ends, after answer_last_words and before end_practice: the one moment that stalled, with the response bank's answer to it, " +
+        "and, where one moved him, the line of theirs that did. " + STALLED_MOMENT + " " +
+        "Say nothing yourself in that turn. The website looks in their lines for that answer, and tells them they left it out only if it is in none and at least two of their turns came after the moment; " +
+        "a pair of lines that is not theirs and his, or a row it cannot find your words in, it asks for once more, and then leaves out. " +
+        "Where no row answers the moment, give row 0 and an answer of your own in own_answer, from the bank's nearest rows and from Scripture first, and name what it rests on in rests_on; " +
+        "give a verse only by its reference, since the website says its words itself. An answer that rests on nothing, or on what is not there, it asks for once more, and then leaves out.",
+      strict: true,
+      input_schema: {
+        type: "object",
+        properties: {
+          moved: { type: "string", description: "One line of theirs that moved him: after it he gave ground, softened, asked a real question or granted a point. Copied exactly as they said it, never the words of a hint. Empty when no line moved him." },
+          moved_then: { type: "string", description: "His words straight after that line, copied exactly from the very next line of his, which show what it did. Empty when moved is empty." },
           claim: {
             type: "string",
-            description: "The claim to coach: a claim he made for his side, not an answer to it, and one he opened with, leaned on or came back to, copied word for word from the first of his lines where he made it, " +
-              "at least six words in a row as he said them, with at least two of their lines after it, time-outs aside. Never words of theirs, and never words joined from two of his lines.",
+            description: "The moment that stalled: a claim he made for his side, or a question, not an answer to it, copied word for word from the first of his lines where he made it, " +
+              "at least six words in a row as he said them. Never words of theirs, and never words joined from two of his lines.",
           },
-          row: { type: "integer", description: "The number of the row of the group's response bank that answers that claim: a row whose member's words make that same claim, never a row on another point of his." },
-          row_says: { type: "string", description: "What the member says in that row, the bank's first cell, copied word for word: at least six words in a row, or all of it when it is shorter. Those words make the claim you quoted; if they make another point of his, choose the row whose words make it, or another claim of his that a row makes." },
-          next_words: { type: "string", description: "A few of their next words to him after that claim, copied exactly as they said them." },
-          answer: { type: "string", description: "That row's answer, in one or two plain spoken sentences to them, adding nothing to the row. Do not say whether they gave it." },
+          row: { type: "integer", description: "The number of the row of the group's response bank that answers that moment: a row whose member's words make that same claim, never a row on another point of his. 0 when no row answers it." },
+          row_says: { type: "string", description: "What the member says in that row, the bank's first cell, copied word for word: at least six words in a row, or all of it when it is shorter. Those words make the claim you quoted; if they make another point of his, choose the row whose words make it, or another moment that a row makes." },
+          next_words: { type: "string", description: "A few of their next words to him after that moment, copied exactly as they said them from their first turn after it. Empty when they said none." },
+          answer: { type: "string", description: "That row's answer, in one or two plain spoken sentences to them, adding nothing to the row. Do not say whether they gave it. Empty when no row answers the moment and you give your own in own_answer." },
+          own_answer: { type: "string", description: "When no row of the bank answers the moment, your own answer to it from the bank's nearest rows and from Scripture first, and from their answers only where it fits, in one or two plain spoken sentences to them. Use no quotation marks and write no chapter and verse: name each verse in rests_on, and the website says its words. Empty when a row answers it." },
+          rests_on: { type: "string", description: "What your own answer rests on, at least one, one to a line: a row of the response bank as \"row 12\", a row of their answers as \"their answers\" and the words of its first cell copied exactly, a verse by its reference with the full book name as the group's materials give it, such as \"Isaiah 53:5\" or \"1 Corinthians 15:3\". A verse must be one the materials cite; the website says its words from the Berean Standard Bible's text in its list. Empty when a row answers the moment." },
           try_saying: { type: "string", description: "Better words they could say to him next time, as a line they could say." },
         },
-        required: ["claim", "row", "row_says", "next_words", "answer", "try_saying"],
+        required: ["moved", "moved_then", "claim", "row", "row_says", "next_words", "answer", "own_answer", "rests_on", "try_saying"],
         additionalProperties: false,
       },
     },
@@ -136,16 +164,11 @@ export function practiceTools(groupId: GroupId): Anthropic.Tool[] {
       name: "end_practice",
       description:
         "Hand the website the parts of the ending, after check_point has been answered. The website checks them and says the whole ending itself: " +
-        "the member's answer to their last words and his goodbye, in his voice, then the coaching. Say nothing yourself in that turn.",
+        "his goodbye and then the coaching. Say nothing yourself in that turn.",
       strict: true,
       input_schema: {
         type: "object",
         properties: {
-          reply_to_them: {
-            type: "string",
-            description: "His answer to their last words, in one sentence, only if they asked him something, else empty; the website says his " +
-              "goodbye itself, so give no thanks, no goodbye and no reason for leaving, and name nothing in the scene.",
-          },
           worked: { type: "string", description: "One line of theirs that worked, copied exactly as they said it in one of their lines, never the words of a hint." },
           next_topic: {
             type: "string",
@@ -154,7 +177,7 @@ export function practiceTools(groupId: GroupId): Anthropic.Tool[] {
           },
           next_member: { type: "string", enum: practiceMembers(groupId), description: "The next practice's kind of member: one of the group's personas, by name." },
         },
-        required: ["reply_to_them", "worked", "next_topic", "next_member"],
+        required: ["worked", "next_topic", "next_member"],
         additionalProperties: false,
       },
     },
@@ -177,11 +200,14 @@ export function coachRequest(groupId: string, mode: Mode = "training") {
   };
 }
 
+/** The tools that hand the website the parts of a practice's ending. */
+export const ENDING_TOOLS = ["answer_last_words", "check_point", "end_practice"];
+
 /** Whether to give the coach his tools' results and ask him again: after a tool call with nothing said, and after a
  *  part of the ending (check_point, or an end that went back), since the ending waits on the next part. */
 export function askAgain(stop: string | null, toolCalls: number, content: Anthropic.ContentBlock[]): boolean {
   if (stop !== "tool_use" || toolCalls === 0) return false;
-  if (content.some((b) => b.type === "tool_use" && (b.name === "check_point" || b.name === "end_practice"))) return true;
+  if (content.some((b) => b.type === "tool_use" && ENDING_TOOLS.includes(b.name))) return true;
   return !content.some((b) => b.type === "text" && b.text.trim() !== "");
 }
 
@@ -198,14 +224,21 @@ export const unheard = (then: string, last = "") =>
 export const CHECKED = {
   taken: "Noted." + note("now call end_practice with the parts of the ending. Say nothing yourself: the website says the ending."),
   notHis: "Those words are not in one line of his." + note("copy one claim of his word for word from one of his lines, at least six words in a row, and call check_point again with it. Say nothing yourself."),
-  tooLate: "They had too little time to answer that claim." + note("choose a claim of his with at least two of their lines after it, time-outs aside, and call check_point again with it. Say nothing yourself."),
+  notTheirs: "One of the pairs of lines is not theirs and his, side by side." + note("copy moved word for word from one of their lines, and moved_then from the very next line of his after it; copy next_words word for word from their first turn after the claim, with none of his lines between. Or leave moved and moved_then empty, or next_words empty. Then call check_point again with the same claim, row and answer. Say nothing yourself."),
   saidBefore: "Those words to try say again what they or your hint already said." + note("call check_point again with the same claim, row and answer, and try_saying as new words they could say next. Say nothing yourself."),
   notThatRow: "Those words are not what the member says in that row." + note("find the row whose member's words make the claim you quoted, or choose another claim of his that a row makes, and call check_point again with the claim, that row, its member's words copied word for word, its answer and words to try. Say nothing yourself."),
-  noRow: "That row is not in the group's response bank." + note("choose a claim of his that a row of the bank answers, and call check_point again with it, that row's number and its answer. Say nothing yourself."),
+  notSaid: "Those words tell them he said what he never said." + note("call check_point again with the same claim and row, and an answer and words to try that give the row's words only as the bank's, never as something he said. Say nothing yourself."),
+  noBasis: "That answer names nothing it rests on, or a row that is not there." + note("call check_point again with the same moment and own_answer, and in rests_on the bank rows, rows of their answers and verses it rests on, each one there; or choose another moment of his that a row of the bank answers. Say nothing yourself."),
+  noVerse: "A verse you named is not in the list of verses." + note("call check_point again with the same moment, and in rests_on only references that are in the group's materials, written with the full book name, as in the list: for example Isaiah 53:5. Say nothing yourself."),
+  ownWords: "That answer holds quotation marks or a chapter and verse." + note("call check_point again with the same moment, and own_answer and try_saying in plain words: no quotation marks in either, and no chapter and verse that is not in rests_on, since the website says each verse's words itself. Say nothing yourself."),
+  noRow: "That row is not in the group's response bank." + note("call check_point again with the same claim and the number of the row that answers it, that row's member's words copied word for word, and its answer; if no row answers it, choose another claim of his that a row answers. Say nothing yourself."),
   noClaim: "That claim can't be used either, so the coaching goes on without one." + note("now call end_practice with the parts of the ending. Say nothing yourself: the website says the ending."),
   early: "Not yet." + note("call check_point first, with one claim of his, and then end_practice. Say nothing yourself."),
   notHisToSay: "His answer to their last words holds a thanks, a goodbye, a reason for leaving, his name or a thing from the scene." +
-    note("call end_practice again, with reply_to_them only his answer to what they asked, in one sentence, or empty; the website says his goodbye. Say nothing yourself."),
+    note("call answer_last_words again, with reply only his answer to the point they made, in one sentence; the website says his goodbye. Say nothing yourself."),
+  noAnswer: "That is no answer to their last words." + note("call answer_last_words again, with reply his answer to the point they made in their last words, in one sentence, whether or not it was a question. Say nothing yourself."),
+  noAnswerYet: "His answer to their last words has not been handed over." + note("call answer_last_words with his answer to the point they made in their last words, in one sentence, then call end_practice again. Say nothing yourself."),
+  answered: "Noted." + note("now call check_point with one claim of his. Say nothing yourself: the website has said his answer and his goodbye."),
   notHers: "That line is not one of theirs word for word." + note("call end_practice again, with worked copied exactly from one of their lines. Say nothing yourself."),
   hints: "That line is from their first turn after a time-out, where the words are your own hint." + note("call end_practice again, with worked copied exactly from another turn of theirs. Say nothing yourself."),
   ended: "Noted. The website says the ending now.",
@@ -220,7 +253,8 @@ export interface CoachResponse {
   ended?: Ended;
 }
 
-export type CallCoach = (messages: Anthropic.MessageParam[], onText: (delta: string) => void, replies: ReturnType<typeof toolReplies>) => Promise<CoachResponse>;
+/** onAnswered: his answer to their last words was taken within the call (the local bridge), to be said at once. */
+export type CallCoach = (messages: Anthropic.MessageParam[], onText: (delta: string) => void, replies: ReturnType<typeof toolReplies>, onAnswered: (reply: string) => void) => Promise<CoachResponse>;
 
 const offered = (request: ReturnType<typeof coachRequest>) => new Set(request.tools.map((t) => t.name));
 
@@ -269,7 +303,7 @@ const lastWords = (history: { role: string; content: string }[]) =>
 export function makeBridgeModels(url: string, sessionId: string, groupId: string, record: Record, mode: Mode = "training"): Models {
   const request = coachRequest(groupId, mode);
   const { system, model, tools } = request;
-  return coachWith(record, offered(request), practiceGroup(groupId, mode), async (messages, onText, replies) => {
+  return coachWith(record, offered(request), practiceGroup(groupId, mode), async (messages, onText, replies, onAnswered) => {
     const checkLines = conversationLines(messages.map((m) => ({
       role: m.role === "user" ? "user" : "assistant", content: typeof m.content === "string" ? m.content : "" })));
     const res = await fetch(url.replace(/\/$/, "") + "/coach", {
@@ -283,6 +317,7 @@ export function makeBridgeModels(url: string, sessionId: string, groupId: string
         check: mode === "practice" ? answerCheckRequest(ANSWER_SLOT, [LINES_SLOT]) : null,
         checkLines: mode === "practice" ? checkLines : null,
         rows: practiceGroup(groupId, mode) ? bankClaims(groupId as GroupId) : [],
+        own: practiceGroup(groupId, mode) ? ownMaterial(groupId as GroupId) : {},
         member: mode === "practice" ? memberName(String(messages.find((m) => m.role === "assistant")?.content ?? "")) ?? "" : "",
         scene: mode === "practice" ? sceneOf(String(messages.find((m) => m.role === "assistant")?.content ?? "")) : "",
         messages,
@@ -302,8 +337,9 @@ export function makeBridgeModels(url: string, sessionId: string, groupId: string
         const line = held.slice(0, at).trim();
         held = held.slice(at + 1);
         if (!line) continue;
-        const m = JSON.parse(line) as { text?: string; done?: CoachResponse; error?: string };
+        const m = JSON.parse(line) as { text?: string; answered?: string; done?: CoachResponse; error?: string };
         if (m.error) throw new Error("The local coach failed: " + m.error);
+        if (typeof m.answered === "string") onAnswered(m.answered);
         if (typeof m.text === "string") onText(m.text);
         if (m.done) return m.done;
       }
@@ -311,6 +347,14 @@ export function makeBridgeModels(url: string, sessionId: string, groupId: string
     throw new Error("The local coach bridge closed before the coach finished.");
   }, undefined, true);
 }
+
+/** An answer of his own as it is kept for the owner (src/own-answers.ts): what it rests on, one to a line. */
+const ownKept = (claim: Claim): OwnKept => ({
+  member_line: claim.quote,
+  answer: claim.answer,
+  try_saying: claim.trySaying,
+  rests_on: [...(claim.rests?.rows ?? []).map((r) => `row ${r}`), ...(claim.rests?.theirs ?? []).map((t) => `their answers: ${t}`), ...(claim.verses ?? []).map((v) => v.ref)].join("\n"),
+});
 
 /** The words that set the scene: the site's first reply in a practice, outside the member's marks. */
 const sceneOf = (opening: string) => opening.replace(/<member>[\s\S]*?(?:<\/member>|$)/g, " ").trim();
@@ -323,33 +367,48 @@ const practiceGroup = (groupId: string, mode: Mode): GroupId | undefined =>
  *  bridge), so the ending comes from the call's own ended. */
 export function coachWith(record: Record, tools: Set<string>, group: GroupId | undefined, call: CallCoach, findAnswer?: AnswerCheck, within = false): Models {
   return {
-    async coach(history: ChatMessage[], say: Say = () => {}, underWay = false): Promise<CoachReply> {
+    async coach(history: ChatMessage[], say: Say = () => {}, underWay = false, canTry: () => boolean = () => false): Promise<CoachReply> {
       const messages: Anthropic.MessageParam[] = history.map((m) => ({ role: m.role, content: m.content }));
       const reply: CoachReply = { text: "" };
       const said: string[] = [];
       const lines = group ? conversationLines(history) : [];
       const opening = history.find((m) => m.role === "assistant")?.content ?? "";
-      const ending = newEnding(memberName(opening) ?? "", sceneOf(opening), group ? bankClaims(group) : [], hintsIn(history));
+      const ending = newEnding(memberName(opening) ?? "", sceneOf(opening), group ? bankClaims(group) : [], hintsIn(history), group ? ownMaterial(group) : {});
       let found: Promise<Asked> = Promise.resolve([]);
       let ended: Ended | undefined;
+      // His answer and goodbye, said as soon as his answer is taken, before the coaching; and whether any part of the
+      // ending was handed over, so that the ending is said though the coach never ends it.
+      let member = "";
+      let touched = false;
+      const sayMember = (reply: string) => {
+        if (member) return;
+        touched = true;
+        member = memberSays(reply);
+        if (said.length) say("\n\n");
+        say(member);
+        said.push(member);
+      };
       const replies = toolReplies(lastWords(history), underWay);
 
       for (let step = 0; step < 6; step++) {
-        let heard = "";
+        let heard = "", at = -1;
         const emit = (text: string) => {
           if (!text) return;
-          if (!heard && said.length) say("\n\n");
+          if (!heard) {
+            if (said.length) say("\n\n");
+            at = said.push("") - 1;
+          }
           heard += text;
+          said[at] = heard;
           say(text);
         };
         // In practice the coach says nothing in the turn that ends it, and the website cannot know in advance that a
         // turn ends: so his own words are held until the call ends, and dropped if it called a part of the ending.
         const hold = group ? heldWords(emit) : null;
         const spoken = toolMarkupFilter(hold ? hold.push : emit);
-        const res = await call(messages, (delta) => spoken.push(delta), replies);
+        const res = await call(messages, (delta) => spoken.push(delta), replies, sayMember);
         spoken.flush();
-        hold?.end(!res.content.some((b) => b.type === "tool_use" && (b.name === "check_point" || b.name === "end_practice")));
-        if (heard) said.push(heard);
+        hold?.end(!res.content.some((b) => b.type === "tool_use" && ENDING_TOOLS.includes(b.name)));
         record("coach", res.model, res.usage);
         if (res.stop_reason === "refusal") return { text: "", refused: true };
         const cutOff = res.stop_reason === "max_tokens";
@@ -383,20 +442,27 @@ export function coachWith(record: Record, tools: Set<string>, group: GroupId | u
             reply.roundStarted = true;
             reply.roundEnded = undefined;
             content = replies.start_practice;
-          } else if (within && (block.name === "check_point" || block.name === "end_practice")) {
+          } else if (within && ENDING_TOOLS.includes(block.name)) {
             content = "Noted.";
+          } else if (block.name === "answer_last_words") {
+            touched = true;
+            const verdict = judgeAnswer(ending, block.input as object, lines);
+            if (verdict === "taken") sayMember(ending.answer?.reply ?? "");
+            content = backReply(ending, verdict, CHECKED, ANSWER_REPLIES) || CHECKED[ANSWER_REPLIES[verdict]];
           } else if (block.name === "check_point") {
+            touched = true;
             const verdict = judgeClaim(ending, block.input as object, lines);
             // The check runs while the coach goes on to end_practice; the ending waits on what it finds.
-            if (verdict === "taken" && ending.claim && findAnswer) found = findAnswer(ending.claim.answer, lines);
-            content = CHECKED[CLAIM_REPLIES[verdict]];
+            if (verdict === "taken" && ending.claim && ending.claim.answer && !ending.claim.own && findAnswer) found = findAnswer(ending.claim.answer, lines);
+            content = backReply(ending, verdict, CHECKED, CLAIM_REPLIES);
           } else if (block.name === "end_practice") {
+            touched = true;
             const verdict = judgeEnd(ending, block.input as object, lines);
             if (verdict === "taken" && ending.end) {
               const claim = ending.claim || null;
-              ended = { claim, outcome: claim && outcomeOf(await found), end: ending.end };
+              ended = { claim, outcome: claim && outcomeOf(await found, claim.turnsAfter), end: ending.end };
             }
-            content = CHECKED[END_REPLIES[verdict]];
+            content = backReply(ending, verdict, CHECKED, END_REPLIES);
           } else if ((SAVE_TOOLS as string[]).includes(block.name)) {
             const save = saveFrom(block.name as SaveTool, (block.input ?? {}) as { [key: string]: unknown });
             if (save) {
@@ -411,15 +477,32 @@ export function coachWith(record: Record, tools: Set<string>, group: GroupId | u
         messages.push({ role: "user", content: results });
       }
 
+      // Whatever was sent back, the trainee hears the goodbye and the coaching made of the parts that were taken
+      // (blueprint #511, C13): a coach that never ended, or ran out of steps, leaves the rest out.
+      if (group && touched && !ended) {
+        const claim = ending.claim || null;
+        ended = { claim, outcome: claim && outcomeOf(await found, claim.turnsAfter), end: endFrom(ending) };
+      }
+
       if (ended && group) {
-        const words = endingToSay(group, ended);
-        if (said.length) say("\n\n");
-        say(words);
-        said.push(words);
+        const text = (v: unknown) => (typeof v === "string" ? v : "");
+        sayMember(text(ended.end.reply_to_them));
+        // A second try is offered only when the sitting has the turn and the money for it, and the ending gives an answer
+        // and a line to say (blueprint #511, C25, C30).
+        const again = canTry() ? secondTryOf(ended) : null;
+        const words = coachingToSay(group, ended, again);
+        if (said[said.length - 1] === member) {
+          say(" " + words);
+          said[said.length - 1] += " " + words;
+        } else {
+          say("\n\n" + words);
+          said.push(words);
+        }
         reply.roundEnded = "practice";
         reply.roundStarted = undefined;
-        const text = (v: unknown) => (typeof v === "string" ? v : "");
-        reply.practiceEnd = { worked: ended.end.worked, try_saying: triedWords(ended), next_topic: text(ended.end.next_topic), next_member: text(ended.end.next_member) };
+        reply.practiceEnd = { worked: ended.end.worked, try_saying: triedWords(ended, again), next_topic: text(ended.end.next_topic), next_member: text(ended.end.next_member),
+          ...(again ? { again } : {}),
+          ...(ended.claim?.own && ended.claim.answer ? { own: ownKept(ended.claim) } : {}) };
       }
       reply.text = said.join("\n\n").trim();
       return reply;
