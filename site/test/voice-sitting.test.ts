@@ -4,7 +4,7 @@ import { json, openPage, type OpenedPage, type SiteRequest } from "./page-harnes
 // Blueprint #537, T3: a sitting goes on when the new voice can't, on an iPhone too.
 
 const VERSION = "0.10.1/92741c5";
-const ON_DEVICE = { "voice-trial": "1", "voice-kept": VERSION, "voice-tried": VERSION };
+const ON_DEVICE = { "voice-kept": VERSION, "voice-tried": VERSION };
 const IPHONE = "Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1";
 const GETTING = "Getting the coach's voice ready…";
 const REPLY = "Welcome to training. Here is the first thing.";
@@ -186,7 +186,7 @@ describe("C19: the voice is settled at the tap that starts a sitting", () => {
 
   it("keeps the browser's voice for a whole sitting begun before the new one was on the device, which speaks from the next", async () => {
     const loading = held(), reply = { session_id: "s1", reply: REPLY };
-    const t = await open({ stored: { "voice-trial": "1", "voice-kept": VERSION }, load: () => loading.promise, turns: [reply] });
+    const t = await open({ stored: { "voice-kept": VERSION }, load: () => loading.promise, turns: [reply] });
     await t.start();
     loading.yes();
     await t.wait();
@@ -390,7 +390,7 @@ describe("C30: a practice started while the coach is still speaking goes on to t
 const READY = "The new voices are ready.";
 describe("C21: an iPhone page that has spoken in the browser's voice keeps it until loaded afresh", () => {
   async function downloadAfterBrowserSitting(iphone: boolean) {
-    const t = await open({ iphone, stored: { "voice-trial": "1" } });
+    const t = await open({ iphone, stored: {} });
     await t.start();
     expect(t.words()).toEqual(SENTENCES);
     await t.end();

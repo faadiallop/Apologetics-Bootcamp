@@ -5,7 +5,7 @@ import { SETUPS } from "./member-setups";
 // Blueprint #537, T5: a woman in a practice conversation speaks in a woman's voice, and a man in a man's.
 
 const VERSION = "0.10.1/92741c5";
-const ON_DEVICE = { "voice-trial": "1", "voice-kept": VERSION, "voice-tried": VERSION };
+const ON_DEVICE = { "voice-kept": VERSION, "voice-tried": VERSION };
 const WOMAN = "Hadley", MAN = "Miles", COACH = "Preston";
 const LINE = "Excuse me.";
 

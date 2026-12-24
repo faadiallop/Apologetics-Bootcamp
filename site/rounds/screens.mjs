@@ -45,10 +45,12 @@ const cardsOf = (jw = JW) => ({ groups: {
 const STATUS = { name: "Sam", owner: false, hearing: "whisper", allowance: true, paused: false,
   spent_usd: { you_today: 0.4, you_month: 2, site_today: 1, site_month: 20 }, limits_usd: { you_today: 1.25, you_month: 21, site_today: 4, site_month: 105 } };
 
-const fake = (signedIn) => `(() => {
+const fake = (signedIn, gpu = true) => `(() => {
   ${signedIn ? 'localStorage.setItem("invite-code", "code");' : ""}
   localStorage.setItem("home-side", "train");
   window.__spoken = [];
+  // A browser that can run the new voice, as most can, carries its offer on home.
+  Object.defineProperty(navigator, "gpu", { configurable: true, value: ${gpu ? "{ requestAdapter: async () => ({}) }" : "undefined"} });
   if (!window.SpeechSynthesisUtterance) window.SpeechSynthesisUtterance = class { constructor(t) { this.text = t; } };
   let live = null;
   Object.defineProperty(window, "speechSynthesis", { configurable: true, value: {
@@ -67,10 +69,10 @@ const browser = await chromium.launch();
 let failed = 0;
 const check = (ok, name, got) => { if (!ok) failed++; console.log(`${ok ? "PASS" : "FAIL"}  ${name}${ok ? "" : "\n      got: " + JSON.stringify(got)}`); };
 
-async function open({ width = 1280, height = 800, signedIn = true, status = STATUS, turns = [], heard = [] } = {}) {
+async function open({ width = 1280, height = 800, signedIn = true, status = STATUS, turns = [], heard = [], gpu = true } = {}) {
   const page = await browser.newPage({ viewport: { width, height }, reducedMotion: "reduce" });
   page.on("pageerror", (e) => console.log("  pageerror:", e.message));
-  await page.addInitScript(fake(signedIn));
+  await page.addInitScript(fake(signedIn, gpu));
   await page.route(/cdn\.jsdelivr\.net|fonts\.(googleapis|gstatic)\.com/, (route) => route.fulfill({ contentType: "text/css", body: "" }));
   const site = { cards: cardsOf(), sent: [], turns, heard, deleted: [], resetFails: false };
   await page.route("**/api/**", (route) => {
@@ -113,7 +115,9 @@ for (const [name, width, height] of [["a phone", 390, 780], ["a short phone", 39
   const jw = await text(page, '#groups [data-group="jehovahs-witnesses"]');
   const islam = await text(page, '#groups [data-group="islam"]');
   const way = await text(page, "#bottom");
+  const offer = await text(page, "#voice-home"), across = await page.evaluate(() => document.documentElement.scrollWidth);
   await shot(page, `home-${width}x${height}`);
+  check(/more human voices/.test(offer) && /Download$/.test(offer) && across <= width, `On ${name}, home offers the new voices, and nothing runs off the side`, { offer, across });
   // From 1024 pixels (ticket #350): each training row shows its stage line with its stage bar, and the pane beside
   // the list shows the next session and Continue training.
   const desk = width >= 1024;
@@ -428,8 +432,8 @@ for (const [width, height] of [[1280, 800], [390, 844]]) {
 const SAMPLES = Array.from({ length: 6 }, (_, i) => [`sample-${i + 6}`, i === 1 ? "A sample group whose name runs long enough to wrap onto a second line" : `Sample group ${i + 6}`]);
 const MANY = Array.from({ length: 18 }, (_, i) => ({ id: `t${i}`, name: i % 3 ? `Sample topic ${i + 1}` : `A sample topic ${i + 1} whose question runs long enough to wrap onto a second line on a phone` }));
 const GROWN = { ...PRACTICE_STATUS, practice_topics: { ...PRACTICE_STATUS.practice_topics, "sample-6": MANY, "sample-7": MANY.slice(0, 5) } };
-async function grown(width, height) {
-  const opened = await open({ width, height, status: GROWN });
+async function grown(width, height, gpu) {
+  const opened = await open({ width, height, status: GROWN, gpu });
   const { page } = opened;
   let added = false;
   const html = readFileSync(join(publicDir, "index.html"), "utf8").replace(/const GROUPS = \[(.*)\];/, (m, list) => { added = true; return `const GROUPS = [${list}, ${SAMPLES.map((s) => JSON.stringify(s)).join(", ")}];`; });
@@ -496,20 +500,23 @@ const inView = (b, height) => b.top >= 0 && b.bottom <= height;
   await page.close();
 }
 
-{
-  const { page } = await grown(1280, 800);
+for (const [state, gpu] of [["with the new voices offered", true], ["with no offer", false]]) {
+  const { page } = await grown(1280, 800, gpu);
+  const offered = /more human voices/.test(await text(page, "#voice-home"));
   const rows = await laid(page), width = await wide(page);
   await page.locator('#groups [data-group="sample-11"]').click();
   await page.waitForFunction(() => document.querySelector("#pane h2")?.textContent === "Sample group 11");
   const pane = await box(page, "#pane"), start = await box(page, "#start-practice");
-  await shot(page, "practice-grown-wide");
-  check(rows.length === 12 && tidy(rows) && width <= 1280 && pane.top >= 0 && inView(start, 800),
-    "At 1280 by 800, twelve Practice groups make one tidy list, and picking the last keeps its pane and Start practice in view",
-    { tidy: tidy(rows), width, pane, start });
+  await shot(page, `practice-grown-wide${gpu ? "-offered" : ""}`);
+  check(offered === gpu && rows.length === 12 && tidy(rows) && width <= 1280 && pane.top >= 0 && inView(start, 800),
+    `At 1280 by 800, ${state}, twelve Practice groups make one tidy list, and picking the last keeps its pane and Start practice in view`,
+    { offered, tidy: tidy(rows), width, pane, start });
   await page.locator('#groups [data-group="sample-6"]').click();
   await page.waitForFunction(() => document.querySelector("#pane h2")?.textContent === "Sample group 6");
+  // The click scrolled down to its row, and the pane is to fit where home opens.
+  await page.evaluate(() => scrollTo(0, 0));
   const many = await box(page, "#pane"), start6 = await box(page, "#start-practice");
-  check(many.bottom <= 800 && inView(start6, 800), "At 1280 by 800, a group with eighteen topics keeps its pane within the window, Start practice at its foot", { many, start6 });
+  check(many.bottom <= 800 && inView(start6, 800), `At 1280 by 800, ${state}, a group with eighteen topics keeps its pane within the window, Start practice at its foot`, { many, start6 });
   await page.close();
 }
 
@@ -536,7 +543,6 @@ const hub = `(() => {
       if (!left) c.close();
     } }));
   };
-  Object.defineProperty(navigator, "gpu", { configurable: true, value: { requestAdapter: async () => ({}) } });
   const said = (window.__said = []);
   addEventListener("DOMContentLoaded", () => {
     const at = document.getElementById("announce");
@@ -556,7 +562,7 @@ for (const [name, side, box] of [["home", "train", "#voice-home"], ["the welcome
   await page.route(/cdn\.jsdelivr\.net|fonts\.(googleapis|gstatic)\.com/, (route) => route.fulfill({ contentType: "text/css", body: "" }));
   await page.route("**/api/**", (route) => route.fulfill(json(200, new URL(route.request().url()).pathname === "/api/cards" ? cardsOf() : STATUS)));
   await page.route("**/voice/*/index.js", (route) => route.fulfill({ contentType: "text/javascript", body: STAND_IN }));
-  await page.goto(BASE + "?voice=new");
+  await page.goto(BASE);
   const line = () => text(page, box);
   const until = (re) => page.waitForFunction(([sel, source]) => new RegExp(source).test(document.querySelector(sel).textContent), [box, re.source], { timeout: 5000 }).catch(() => {});
   const stored = () => page.evaluate(async () => ((await caches.has("phonon-tts-v1")) ? (await (await caches.open("phonon-tts-v1")).keys()).length : 0));

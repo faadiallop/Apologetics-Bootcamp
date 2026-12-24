@@ -265,7 +265,7 @@ function sittingWrites(
 }
 
 // Why a reply was spoken in the browser's voice and not the new one.
-const WHY_BROWSER = ["not offered", "not downloaded", "can't run", "failed"];
+const WHY_BROWSER = ["not downloaded", "can't run", "failed"];
 
 async function turn(request: Request, env: Env, user: User, ctx: ExecutionContext): Promise<Response> {
   const body = (await request.json().catch(() => null)) as
@@ -691,12 +691,6 @@ function listenStreamed(request: Request, env: Env, ctx: ExecutionContext): Resp
   return new Response(null, { status: 101, webSocket: page });
 }
 
-// Whether the owner has offered the new voices to everyone (blueprint #537, C26). Until he does, only the trial link does.
-async function newVoicesOffered(env: Env): Promise<boolean> {
-  const row = await env.DB.prepare("SELECT value FROM settings WHERE key = 'new_voices'").first<{ value: string }>();
-  return row?.value === "1";
-}
-
 async function status(env: Env, user: User): Promise<Response> {
   const now = new Date();
   const limits = limitsFromEnv(env as Record<string, string | undefined>);
@@ -711,7 +705,6 @@ async function status(env: Env, user: User): Promise<Response> {
     hearing: hearing(env),
     allowance: !user.owner,
     paused: await killed(env),
-    new_voices: await newVoicesOffered(env),
     ...(user.owner ? { coach_trouble: await troubleNow(env.DB) } : {}),
     spent_usd: { you_today: dollars(spend.userDay), you_month: dollars(spend.userMonth), site_today: dollars(spend.siteDay), site_month: dollars(spend.siteMonth) },
     limits_usd: {
@@ -882,13 +875,6 @@ export default {
       if (pathname === "/api/admin/own-answers" && request.method === "GET") return json({ answers: await newestOwnAnswers(env.DB) });
       if (pathname === "/api/admin/sessions" && request.method === "GET") return listSessions(env, new URL(request.url));
       if (pathname === "/api/admin/session" && request.method === "GET") return readSession(env, new URL(request.url));
-      if (pathname === "/api/admin/new-voices" && request.method === "POST") {
-        const body = (await request.json().catch(() => null)) as { offered?: boolean } | null;
-        await env.DB.prepare("INSERT INTO settings (key, value) VALUES ('new_voices', ?1) ON CONFLICT(key) DO UPDATE SET value = ?1")
-          .bind(body?.offered ? "1" : "0")
-          .run();
-        return json({ offered: Boolean(body?.offered) });
-      }
       if (pathname === "/api/admin/pause" && request.method === "POST") {
         const body = (await request.json().catch(() => null)) as { paused?: boolean } | null;
         await env.DB.prepare("INSERT INTO settings (key, value) VALUES ('kill', ?1) ON CONFLICT(key) DO UPDATE SET value = ?1")
