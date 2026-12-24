@@ -735,6 +735,8 @@ const VOICE_BYTES = 65_819_497;
 const VOICE_CACHE = "phonon-tts-v1";
 // The version of the voice: its program and its model.
 const VOICE_VERSION = `${PROGRAM_VERSION}/92741c5`;
+// Who speaks for whom. Both are men's voices, and Miles speaks higher, so the ear tells them apart.
+const COACH_VOICE = "Preston", MEMBER_VOICE = "Miles";
 const VOICE_SAYS = {
   offer: "Hear the coach and the members in more human voices. It's a 67 MB download.",
   failed: "The new voices didn't work here, so you hear this device's own.",
@@ -761,14 +763,15 @@ function paintVoice() {
   const line = (says, does, label) => `<div><span>${says}</span>${button(does, label)}</div>`;
   // A button that goes takes the focus with it, so the one that replaces it is given it.
   const held = document.activeElement?.closest?.("#voice-welcome, #voice-home, #voice-foot");
-  const html = voicePhase === "offer" ? line(VOICE_SAYS.offer, "get", "Download")
+  const html = voiceFailed && voicePhase === "on" ? ""
+    : voicePhase === "offer" ? line(VOICE_SAYS.offer, "get", "Download")
     : voicePhase === "getting" ? line(`Getting the new voices: <span data-voice-count>${voiceCount()}</span> of 67 MB. You can train meanwhile.`, "stop", "Stop")
     : voicePhase === "failed" ? line(VOICE_SAYS.failed, "get", "Try again") : "";
   $("voice-foot").innerHTML = voicePhase === "on" ? `<button class="link" type="button" data-voice="remove">Use this device's own voice</button>` : "";
   $("voice-foot").hidden = voicePhase !== "on";
   for (const id of ["voice-welcome", "voice-home"]) {
     // That the device can't run the voice is said on home alone.
-    const here = voicePhase === "cannot" && id === "voice-home" ? `<div><span>${VOICE_SAYS.cannot}</span></div>` : html;
+    const here = (voicePhase === "cannot" || (voiceFailed && voicePhase === "on")) && id === "voice-home" ? `<div><span>${VOICE_SAYS.cannot}</span></div>` : html;
     $(id).innerHTML = here;
     $(id).className = "voice-box banner";
     $(id).hidden = !here;
@@ -805,6 +808,58 @@ async function forgetVoice() {
   store.removeItem("voice-tried");
   try { await caches.delete(VOICE_CACHE); } catch { }
 }
+
+// The new voice, started once on the page and kept. Nothing is fetched for it here: a file the browser has
+// thrown away brings the offer back.
+let loaded = null, voiceFailed = false;
+async function startVoice() {
+  const { PhononTTS } = await window.importVoice(VOICE_PROGRAM);
+  return PhononTTS.load({ lang: "en", model: VOICE_SPEC, voices: [COACH_VOICE, MEMBER_VOICE], device: "webgpu" });
+}
+function loadNewVoice() {
+  return (loaded ||= (async () => {
+    if (await allStored()) return startVoice();
+    await forgetVoice();
+    showVoice(mayOffer() ? "offer" : "");
+    throw new Error("a file of the voice has gone");
+  })().catch((error) => { loaded = null; throw error; }));
+}
+function dropVoice() {
+  loaded?.then((tts) => tts.dispose(), () => {});
+  loaded = null;
+}
+// A voice that won't start, or fails as it speaks, leaves the rest of this opening to the device's own.
+function newVoiceFailed() {
+  if (voicePhase !== "on") return;
+  voiceFailed = true;
+  dropVoice();
+  paintVoice();
+  announce(VOICE_SAYS.cannot);
+}
+// Whether this device has the new voice: stored, tried and found fast enough.
+const newVoiceHere = () => Boolean(window.AudioContext) && voicePhase === "on" && !voiceFailed && store.getItem("voice-tried") === VOICE_VERSION;
+
+let audio = null;
+function audioOut() {
+  audio ||= new AudioContext();
+  if (audio.state !== "running") audio.resume().catch(() => {});
+  return audio;
+}
+// An iPhone lets a page make sound only from a tap, and the voice takes some seconds to start: so both are
+// readied on his first tap, before there is anything to say.
+document.addEventListener("click", (e) => {
+  if (e.target.closest("[data-voice]") || !newVoiceHere()) return;
+  audioOut();
+  loadNewVoice().catch(newVoiceFailed);
+}, true);
+document.addEventListener("visibilitychange", () => { if (!document.hidden && audio) audio.resume().catch(() => {}); });
+
+// Waits for `promise`, but not for ever. A hidden page is slowed by the browser, so its time is not counted.
+const within = (promise, ms) => new Promise((resolve, reject) => {
+  const give = () => { if (document.hidden) timer = setTimeout(give, ms); else reject(new Error("too long")); };
+  let timer = setTimeout(give, ms);
+  promise.then(resolve, reject).finally(() => clearTimeout(timer));
+});
 
 // Whether the browser's own best voice already sounds human: natural, neural or premium, as VOICE_RANKS ranks it.
 function hasNaturalVoice() {
@@ -866,17 +921,19 @@ async function storeVoice(signal) {
 // pays for the device's warming up. A device that takes more than half as long as that sentence lasts would
 // leave gaps, so the voice is removed and that version of it not offered there again.
 const TRY_SENTENCES = ["Good morning, and welcome to the boot camp.", "Tell me what you believe about God, and why you believe it."];
+// Gives back the voice it started, for the page to keep, or nothing where it was too slow.
 async function makesSpeechFastEnough() {
-  const { PhononTTS } = await window.importVoice(VOICE_PROGRAM);
-  const tts = await PhononTTS.load({ lang: "en", model: VOICE_SPEC, device: "webgpu" });
+  const tts = await startVoice();
+  let fast = false;
   try {
     await tts.synth(TRY_SENTENCES[0]);
     const began = performance.now();
     const sound = await tts.synth(TRY_SENTENCES[1]);
-    return (performance.now() - began) / 1000 <= sound.length / tts.sampleRate / 2;
+    fast = (performance.now() - began) / 1000 <= sound.length / tts.sampleRate / 2;
   } finally {
-    tts.dispose();
+    if (!fast) tts.dispose();
   }
+  return fast ? tts : null;
 }
 const pageShown = () => new Promise((done) => {
   const look = () => {
@@ -895,12 +952,15 @@ async function tryVoice() {
     let hidden = false;
     const watch = () => { hidden ||= document.hidden; };
     document.addEventListener("visibilitychange", watch);
-    const fast = await makesSpeechFastEnough().catch(() => false);
+    const tts = await makesSpeechFastEnough().catch(() => null);
     document.removeEventListener("visibilitychange", watch);
     // He went back to the device's own voice meanwhile.
-    if (store.getItem("voice-kept") !== VOICE_VERSION) return;
-    if (hidden) continue;
-    if (fast) return void store.setItem("voice-tried", VOICE_VERSION);
+    if (store.getItem("voice-kept") !== VOICE_VERSION) return void tts?.dispose();
+    if (hidden) { tts?.dispose(); continue; }
+    if (tts) {
+      loaded = Promise.resolve(tts);
+      return void store.setItem("voice-tried", VOICE_VERSION);
+    }
     store.setItem("voice-cannot", VOICE_VERSION);
     await forgetVoice();
     announce(VOICE_SAYS.cannot);
@@ -913,6 +973,7 @@ document.addEventListener("click", (e) => {
   if (does === "get") {
     const abort = (voiceAbort = new AbortController());
     voiceBytes = 0;
+    voiceFailed = false;
     showVoice("getting");
     announce("Getting the new voices.");
     voiceWork = voiceWork.then(() => fetchVoice(abort.signal));
@@ -926,6 +987,7 @@ document.addEventListener("click", (e) => {
     store.removeItem("voice-kept");
     showVoice("offer");
     // The files go once a silent try that is reading them has ended.
+    dropVoice();
     voiceWork = voiceWork.then(forgetVoice);
   }
 });
@@ -951,6 +1013,8 @@ function pieces(sentence) {
 }
 
 let stopSpeaking = null;
+// Stops the reply the new voice is saying, so that another can't sound over it.
+let silenceMade = null;
 
 const SENTENCE_END = /[.!?…]+["')”’]*\s/;
 
@@ -967,7 +1031,9 @@ function spokenForm(sentence) {
     .replace(/\bIsa\b/g, "Eesa");
 }
 
+// Splits a reply into the pieces to be said and queues them, for whichever voice says them.
 function speaker() {
+  silenceMade?.();
   let resolve;
   const done = new Promise((r) => (resolve = r));
   const parts = [];
@@ -1010,6 +1076,7 @@ function speaker() {
     clearTimeout(timer);
     current = null;
     stopSpeaking = null;
+    silence?.();
     resolve();
   };
   const speakNext = () => {
@@ -1048,6 +1115,86 @@ function speaker() {
     }, 6000 + part.length * 150);
     speechSynthesis.speak(u);
   };
+  // The new voice: each piece is made as soon as the one before it is made, while that one plays.
+  let speak = speakNext, silence = null;
+  if (newVoiceHere()) {
+    const out = audioOut(), abort = new AbortController(), sounds = [], waits = [];
+    // When the last sound scheduled ends, on the player's clock, and the head start the first sound is given.
+    let until = 0;
+    const LEAD = 0.1;
+    // Runs `then` once what is scheduled for `at` reaches his ear. The player's clock stands still while the
+    // sound is held, as when the screen goes off, so the screen keeps to what is heard.
+    const atSound = (at, then) => {
+      if (finished) return;
+      const left = at && at + (out.outputLatency || 0) - out.currentTime;
+      if (left > 0.005) waits.push(setTimeout(atSound, Math.max(10, left * 1000), at, then));
+      else then();
+    };
+    const play = (pcm, rate) => {
+      const buffer = out.createBuffer(1, pcm.length, rate);
+      buffer.getChannelData(0).set(pcm);
+      const source = out.createBufferSource();
+      source.buffer = buffer;
+      source.connect(out.destination);
+      const at = until > out.currentTime ? until : out.currentTime + LEAD;
+      source.start(at);
+      sounds.push(source);
+      until = at + buffer.duration;
+      return at;
+    };
+    const begins = (index, his) => {
+      onVoice(his);
+      if (!started) { started = true; setMode(MODES.speaking); }
+      // The page can't tell when each word of this voice starts, so the bars keep their own time.
+      wordsReported = false;
+      lastWord = performance.now();
+      if (waitFrom !== null) { lastWait = Math.round(lastWord - waitFrom); waitFrom = null; }
+      if (ended && index === parts.length - 1) openSocketAhead();
+    };
+    const make = async () => {
+      if (finished) return;
+      if (next >= parts.length) {
+        idle = true;
+        if (ended) atSound(until, finish);
+        return;
+      }
+      idle = false;
+      const index = next++;
+      const { text, member: his } = parts[index];
+      let heard = false;
+      try {
+        const tts = await within(loadNewVoice(), 30000);
+        if (out.state !== "running") await within(out.resume(), 1000);
+        if (finished) return;
+        const made = tts.stream(text, { voice: his ? MEMBER_VOICE : COACH_VOICE, signal: abort.signal })[Symbol.asyncIterator]();
+        for (;;) {
+          const { done, value } = await within(made.next(), 10000);
+          if (finished) return;
+          if (done) break;
+          const at = play(value, tts.sampleRate);
+          if (!heard) { heard = true; atSound(at, () => begins(index, his)); }
+        }
+      } catch {
+        if (finished) return;
+        // The device's own voice says the rest, once what was made has been heard. A browser that only holds
+        // the sound back has not failed the voice.
+        if (out.state === "running") newVoiceFailed();
+        abort.abort();
+        if (!heard) next--;
+        speak = speakNext;
+        return atSound(until, speakNext);
+      }
+      make();
+    };
+    speak = make;
+    silenceMade = silence = () => {
+      silenceMade = null;
+      abort.abort();
+      waits.forEach(clearTimeout);
+      sounds.forEach((source) => { source.stop(); source.disconnect(); });
+      finish();
+    };
+  }
   const retryWhenShown = () => {
     clearTimeout(timer);
     current = null;
@@ -1066,19 +1213,20 @@ function speaker() {
       if (finished || ended) return;
       raw += text;
       read(false);
-      if (idle) speakNext();
+      if (idle) speak();
     },
     end() {
       if (finished || ended) return;
       read(true);
       ended = true;
-      if (idle) speakNext();
+      if (idle) speak();
     },
   };
 }
 
 function say(text) {
-  setMode(MODES.speaking);
+  // The new voice takes a moment to make its first sound, and the screen says it is speaking from then.
+  setMode(newVoiceHere() ? MODES.thinking : MODES.speaking);
   const voice = speaker();
   voice.add(text);
   voice.end();
