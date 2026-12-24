@@ -199,8 +199,7 @@ for (const sc of scenarios) {
   await beeping.close();
 }
 {
-  // C1 (#536): a microphone that the browser has muted is opened again. The stand-in microphone is a tone the
-  // check switches on as he speaks; muted, it falls silent for good and says so, as on an iPhone (WebKit 218815).
+  // https://bugs.webkit.org/show_bug.cgi?id=218815
   const tones = await chromium.launch({ args: ["--autoplay-policy=no-user-gesture-required"] });
   const page = await tones.newPage();
   page.on("pageerror", (e) => console.log("  pageerror:", e.message));
@@ -272,11 +271,10 @@ for (const sc of scenarios) {
     letGo: window.__mics.slice(0, -1).every((m) => m.track.readyState === "ended"),
     contexts: window.__contexts.map((c) => c.state),
   })));
-  // Heard once: the site gets as much loud sound as he said, give or take the 80 ms frames, and not twice as much.
-  const once = (t) => t.words === "How do you know" && t.opened && t.loudMs >= SPOKEN_MS - 160 && t.loudMs <= SPOKEN_MS + 240;
-  const ok = once(got.first) && once(got.before) && once(got.during) && got.asked === 3 && got.letGo && got.contexts.join() === "running";
+  const heardOnceNotDoubled = (t) => t.words === "How do you know" && t.opened && t.loudMs >= SPOKEN_MS - 160 && t.loudMs <= SPOKEN_MS + 240;
+  const ok = [got.first, got.before, got.during].every(heardOnceNotDoubled) && got.asked === 3 && got.letGo && got.contexts.join() === "running";
   if (!ok) failed++;
-  console.log(`${ok ? "PASS" : "FAIL"}  O. A microphone the browser mutes, before a turn and during one, is opened again and heard once  ${JSON.stringify(got)}`);
+  console.log(`${ok ? "PASS" : "FAIL"}  O. C1: a microphone the browser mutes, before a turn and during one, is opened again and heard once  ${JSON.stringify(got)}`);
   await tones.close();
 }
 await browser.close();

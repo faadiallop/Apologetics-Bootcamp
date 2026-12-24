@@ -4,7 +4,13 @@ import { json, openPage, type OpenedPage } from "./page-harness";
 // #536: an iPhone's browser may mute a microphone the page holds open once its voice has spoken (WebKit 218815).
 
 type Utterance = { text: string; onstart?: () => void; onend?: () => void };
-type Track = { muted: boolean; stopped: boolean; onmute: (() => void) | null; stop(): void };
+class FakeTrack extends EventTarget {
+  muted = false;
+  stopped = false;
+  onmute: (() => void) | null = null;
+  constructor() { super(); this.addEventListener("mute", () => this.onmute?.()); }
+  stop() { this.stopped = true; }
+}
 
 class FakeSocket {
   static CONNECTING = 0;
@@ -24,22 +30,21 @@ class FakeSocket {
 
 let page: OpenedPage;
 let voice: Utterance[] = [];
-let tracks: Track[] = [];
+let tracks: FakeTrack[] = [];
 let asked = 0;
-// What the next asking does, in place of handing over a microphone at once.
-let answer: ((give: () => unknown) => Promise<unknown>) | null = null;
+let nextAsking: ((give: () => unknown) => Promise<unknown>) | null = null;
 let hidden = false;
 afterEach(() => page?.close());
 
 function microphone() {
-  const track: Track = { muted: false, stopped: false, onmute: null, stop() { this.stopped = true; } };
+  const track = new FakeTrack();
   tracks.push(track);
   return { getTracks: () => [track] };
 }
 
-async function hisTurn(first: typeof answer = null) {
+async function hisTurn(first: typeof nextAsking = null) {
   FakeSocket.made = [];
-  voice = []; tracks = []; asked = 0; answer = first; hidden = false;
+  voice = []; tracks = []; asked = 0; nextAsking = first; hidden = false;
   page = await openPage(
     (r) => {
       if (r.path === "/api/cards") return json({ groups: {} });
@@ -60,7 +65,7 @@ async function hisTurn(first: typeof answer = null) {
   w.AudioWorkletNode = class { port = {}; };
   w.URL.createObjectURL = () => "blob:capture";
   w.URL.revokeObjectURL = () => {};
-  w.navigator.mediaDevices.getUserMedia = async () => { asked++; return answer ? answer(microphone) : microphone(); };
+  w.navigator.mediaDevices.getUserMedia = async () => { asked++; return nextAsking ? nextAsking(microphone) : microphone(); };
   Object.defineProperty(w.document, "hidden", { configurable: true, get: () => hidden });
   const speak = w.speechSynthesis.speak;
   w.speechSynthesis = { ...w.speechSynthesis, speak(u: Utterance) { speak(u); if (u.text.trim()) { voice.push(u); u.onstart?.(); } } };
@@ -76,19 +81,17 @@ async function letHimFinishSpeaking() {
 }
 const state = () => page.document.querySelector("#live")!.getAttribute("data-state");
 const socket = () => FakeSocket.made.at(-1)!;
-async function mutes(track = tracks.at(-1)!) { track.muted = true; track.onmute?.(); await page.settle(); }
-// He says something, the site hears it, and the member answers: his next turn begins.
+async function mutes(track = tracks.at(-1)!) { track.muted = true; track.dispatchEvent(new Event("mute")); await page.settle(); }
 async function answersAndListensAgain() {
   socket().says({ type: "heard", text: "How do you know" });
   await page.settle();
   await letHimFinishSpeaking();
   expect(state()).toBe("turn");
 }
-// The listening restarts within his turn: the site heard only quiet, the page muted itself, and he unmutes.
-async function quiet() { socket().says({ type: "quiet" }); await page.settle(); }
+async function siteHearsOnlyQuiet() { socket().says({ type: "quiet" }); await page.settle(); }
 async function unmute() { page.click("#mute"); await page.settle(); }
 const open = () => tracks.filter((t) => !t.stopped).length;
-const always = () => answer = async (give) => { const stream = give(); tracks.at(-1)!.muted = true; return stream; };
+const always = () => nextAsking = async (give) => { const stream = give(); tracks.at(-1)!.muted = true; return stream; };
 
 describe("C2: a muted microphone is asked for again at most once in his turn", () => {
   it("asks once though the new one is muted too and the listening restarts, and once more on Unmute", async () => {
@@ -98,7 +101,7 @@ describe("C2: a muted microphone is asked for again at most once in his turn", (
     expect(asked).toBe(2);
     await mutes();
     expect(asked).toBe(2);
-    await quiet(); // the page mutes itself
+    await siteHearsOnlyQuiet();
     expect(asked).toBe(2);
     await unmute();
     expect(asked).toBe(3);
@@ -123,7 +126,7 @@ describe("C2: a muted microphone is asked for again at most once in his turn", (
   it("does not ask twice over while the first asking is still unanswered", async () => {
     await hisTurn();
     let release!: () => void;
-    answer = (give) => new Promise((r) => (release = () => r(give())));
+    nextAsking = (give) => new Promise((r) => (release = () => r(give())));
     await mutes();
     page.click("#mute");
     await page.settle();
@@ -174,15 +177,14 @@ describe("C3: asking again while hidden, failing, or cut off by End", () => {
   it("leaves the turn as it was and the training going when asking fails", async () => {
     await hisTurn();
     const spoken = page.spoken.length;
-    answer = async () => { throw Object.assign(new Error("in a call"), { name: "NotAllowedError" }); };
+    nextAsking = async () => { throw Object.assign(new Error("in a call"), { name: "NotAllowedError" }); };
     await mutes();
     expect(asked).toBe(2);
     expect(state()).toBe("turn");
     expect(page.spoken).toHaveLength(spoken);
-    // His next turn still comes, asks once more, and does not end the training either.
     await answersAndListensAgain();
     expect(asked).toBe(3);
-    answer = null;
+    nextAsking = null;
     await answersAndListensAgain();
     expect(asked).toBe(4);
     expect(open()).toBe(1);
@@ -191,7 +193,7 @@ describe("C3: asking again while hidden, failing, or cut off by End", () => {
   it("leaves no microphone open when End is tapped while it asks again", async () => {
     await hisTurn();
     let release!: () => void;
-    answer = (give) => new Promise((r) => (release = () => r(give())));
+    nextAsking = (give) => new Promise((r) => (release = () => r(give())));
     await mutes();
     page.click("#end");
     await page.settle();
