@@ -171,7 +171,7 @@ Each answer either fails against the text or admits that John 6's life is for ev
 | **"More partakers just means more people are mistaken."** | Falling numbers were said to confirm the teaching; rising numbers are put down to mistakes or emotional problems. No result could ever count against it. | w96 4/1; w20 January |
 | **"The early Christians restricted it too."** | The only boundary was baptized faith. Every believer present ate and drank. | *Didache* 9.5; Justin Martyr, *First Apology* 65–66 |
 | **"We aren't in the new covenant, but we're forgiven by its blood anyway" (w98 2/1).** | Scripture promises the covenant's forgiveness to those in the covenant. Christ calls the cup "my blood of the covenant" and tells all to drink. | Jer. 31:34; Heb. 8:12; Matt. 26:27–28 |
-| **"The other sheep aren't in union with Jesus as members of his body" (w52 2/15).** | John 6 makes union with Christ the mark of everyone who has life: eating means abiding, and without eating there is no life. By its own words, the Watchtower places the other sheep outside that life. | John 6:53, 56; 1 Cor. 10:17 |
+| **"It is not true of the 'other sheep' that Jesus and they are mutually in union with one another as members of his body" (w52 2/15).** | John 6 makes union with Christ the mark of everyone who has life: eating means abiding, and without eating there is no life. By its own words, the Watchtower places the other sheep outside that life. | John 6:53, 56; 1 Cor. 10:17 |
 
 **Pitfalls**
 
