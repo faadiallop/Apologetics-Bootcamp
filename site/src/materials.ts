@@ -116,6 +116,14 @@ export const pressedRules = (onTopic = false): string => {
     : pressed;
 };
 
+const HIS_NAME = "He speaks of himself as", NO_TITLE = "He gives them no title";
+
+/** Practice's own rules on how he speaks of himself and calls them (step 3), for the same note: over a long talk he went
+ *  back to his own name and to the title they gave him. */
+export const callingRules = (): string =>
+  practicePreamble.split(/(?<=\.) (?=[A-Z])/).filter((s) => [HIS_NAME, NO_TITLE].some((start) => s.startsWith(start)))
+    .map((s) => s.replace(/ \([^)]*\)/, "")).join(" ");
+
 const ONE_SUBJECT = "He brings up no other subject";
 
 /** Practice's own rule that keeps the member on the topic, for the same note: the skill's rule lets a cornered member

@@ -30,6 +30,15 @@ const cases: [string, string][] = [
   ["<member>Kostas, you're making me think.</member>", "<member>You're making me think.</member>"],
   ["<member>I have to go, Kostas's wife is waiting.</member>", "<member>I have to go, my wife is waiting.</member>"],
   ["<member>Good night Kostas and God bless.</member>", "<member>Good night and God bless.</member>"],
+  // Site rounds 51592197311 and 51596302001. The reports hold what was heard, with his name already out ("covered enough
+  // for today has to go", "Well here is no theologian", "the page doesn't carry that in his head", "has no page for
+  // that"), so the name is put back here where it was taken from.
+  ["<member>I think we've covered enough for today, Kostas has to go.</member>", "<member>I think we've covered enough for today, I have to go.</member>"],
+  ["<member>Well, Kostas here is no theologian.</member>", "<member>Well, I am no theologian.</member>"],
+  ["<member>I can't name you the page, Kostas doesn't carry that in his head.</member>", "<member>I can't name you the page, I don't carry that in my head.</member>"],
+  ["<member>I'm not the one to say where the Church lifted it, Kostas has no page for that. He is risen.</member>", "<member>I'm not the one to say where the Church lifted it, I have no page for that. He is risen.</member>"],
+  ["<member>Kostas just knows what he was taught.</member>", "<member>I just know what he was taught.</member>"],
+  ["<member>Kostas, is it wrong to kiss it?</member>", "<member>Is it wrong to kiss it?</member>"],
 ];
 
 describe("a name the website chose comes out of every line of his", () => {

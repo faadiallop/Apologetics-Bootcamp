@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { TIME_OUT_HINT, memberNote, newPracticeSession, newSession, takeTurn } from "../src/engine";
 import type { CoachReply, Models } from "../src/engine";
 import { givenNames } from "../src/given-names";
-import { memberRules, pressedRules, topicRule } from "../src/materials";
+import { callingRules, memberRules, pressedRules, topicRule } from "../src/materials";
 import { conversationLines, traineeLines } from "../src/point-check";
 import type { ChatMessage } from "../src/round";
 
@@ -84,6 +84,16 @@ describe("the member's rules, given at each line of his", () => {
     expect(last()).toContain("then he draws another argument from the topic's rows or gives ground");
     expect(last()).toContain("goes back to a point the topic's rows do give him");
     expect(last()).not.toContain("from the bank");
+  });
+
+  // Site rounds 51592197311 and 51596302001: late in the talk he spoke of himself by name, and called Grace "Father".
+  it("says again how he speaks of himself and calls them, in step 3's own words", async () => {
+    expect(callingRules()).toBe('He speaks of himself as "I", never by his own name, and calls them by their name, never by his. He gives them no title either, though they use one to him, unless the scene gives them it.');
+    const { models, last } = fake(["Here's Dale. <member>The dead know nothing.</member>"]);
+    const session = newPracticeSession("2026-12-24", topic, "a senior publisher", "Dale");
+    await takeTurn(session, "", models);
+    await takeTurn(session, "But why?", models);
+    expect(last()).toContain(callingRules());
   });
 
   it("still gives the other rules in a conversation begun before its topic was kept", async () => {

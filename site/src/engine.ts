@@ -4,7 +4,7 @@ import { memberName, ownNameFilter, withoutOwnName } from "./member-name";
 import { givenNames, ungivenNamesFilter, withoutUngivenNames } from "./given-names";
 import { CROSSINGS_COUNTED, CROSSINGS_NEEDED, TACTIC_NAMES, memberInHand } from "./card";
 import type { CardSave } from "./card";
-import { pressedRules, topicRule } from "./materials";
+import { callingRules, pressedRules, topicRule } from "./materials";
 import type { Topic } from "./practice";
 import { coachMessages } from "./round";
 import type { OwnKept } from "./own-answers";
@@ -247,6 +247,7 @@ export function memberNote(session: Session): string {
   return `for the member's next line, if he has one. ${pressedRules(Boolean(topic))} ` +
     "An explanation of their verse that no row gives is a reading of his own, so he gives none. Asked for a verse, a source, a fact or a reason the material does not give, he makes none up, and each time he says he has none, he says it in new words. " +
     kept +
+    `${callingRules()} ` +
     (his.length < 2 ? `His last line was "${his[0]}"`
       : `His last two lines were "${his[0]}" and "${his[1]}" If the last of them only said again, with nothing new behind it, a point they had already answered, he does not say it again now: he tries a recorded escape for it that he has not used, draws another argument from ${topic ? "the topic's rows" : "the bank"}, or gives ground.`);
 }

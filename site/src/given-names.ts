@@ -10,8 +10,13 @@ import { withoutSiteNotes } from "./round";
 
 const MARK_OPEN = "<member>";
 const MARK_CLOSE = "</member>";
-const ALWAYS = ["God", "Lord", "Jesus", "Christ", "Allah", "Father", "Son", "Spirit", "Amen", "Mary", "Muhammad", "Moses", "Abraham", "Israel",
+const ALWAYS = ["God", "Lord", "Jesus", "Christ", "Allah", "Son", "Spirit", "Amen", "Mary", "Muhammad", "Moses", "Abraham", "Israel",
   "Jerusalem", "Rome", "Scripture", "Church", "Bible", "Gospel", "Quran", "Torah", "Messiah", "Sir", "Madam"];
+// Release run 51577871752 and site round 51596302001: called "Father", the priest called the trainee "Father" back in
+// line after line, though step 3 says he gives them no title. So the title goes as a name does. God is called Father in
+// prayer, so it stays after a word that says someone prays or speaks ("he prayed, Father, if You are willing").
+const PRAYS = /^(?:pray|say|said|cr(?:y|ie)|call|ask|speak|spoke|answer|repl(?:y|ie)|whisper)(?:s|d|ed|ing|en)?$/i;
+const isPrayer = (before: string, name: string) => name === "Father" && PRAYS.test(before);
 // The word before the name begins in lower case, or is a word that opens a sentence and is never a name ("Thanks").
 // A word may open a quotation ("said 'die,' Isaac"), but a letter and an apostrophe before it are part of a word.
 const OPENERS = "Look|Well|Yes|No|Okay|Ok|Listen|See|Now|So|Oh|Ah|Sure|Thanks|Hey|Hi|Hello|Alright|Right|True|Fair|Indeed|Honestly";
@@ -25,8 +30,8 @@ const ADDRESS = new RegExp(BEFORE + String.raw`,(['\u2019]?)\s*([A-Z][a-z'\u2019
 const MID_ADDRESS = new RegExp(BEFORE + String.raw`,\s*([A-Z][a-z'\u2019]+),\s*(?=(?:but|I|you|we|if|so|please|honestly|though)(?!\p{L}))`, "gu");
 // Run 51082645721: "Well, Isaac, Jonah was in the fish". After a word that opens a sentence and is never a name, a
 // name set off by commas is taken whatever follows it. After a word in capitals it is kept, since there a name may
-// end a list ("Abraham, Isaac."), so "about Sheol, Isaac." still goes through.
-const OPENED_ADDRESS = new RegExp(String.raw`((?<![\p{L}'\u2019])(?:${OPENERS})),\s*([A-Z][a-z'\u2019]+),\s*`, "gu");
+// end a list ("Abraham, Isaac."), so "about Sheol, Isaac." still goes through. "Yes, Father, Son and Holy Spirit" names God.
+const OPENED_ADDRESS = new RegExp(String.raw`((?<![\p{L}'\u2019])(?:${OPENERS})),\s*([A-Z][a-z'\u2019]+),(?!\s*Son(?!\p{L}))\s*`, "gu");
 const QUOTED = /("[^"]*"?|\u201c[^\u201d]*\u201d?)/;
 
 /** The names the trainee gave as theirs ("I'm Grace", "my name is Grace"), never one from the member's lines that a site
@@ -42,8 +47,8 @@ function cleanLine(line: string, keep: Set<string>): string {
   return line
     .split(QUOTED)
     .map((part, i) => (i % 2 ? part : part
-      .replace(ADDRESS, (whole, before: string, quote: string, name: string) => (keep.has(name) ? whole : before + quote))
-      .replace(MID_ADDRESS, (whole, before: string, name: string) => (keep.has(name) ? whole : `${before}, `))
+      .replace(ADDRESS, (whole, before: string, quote: string, name: string) => (keep.has(name) || isPrayer(before, name) ? whole : before + quote))
+      .replace(MID_ADDRESS, (whole, before: string, name: string) => (keep.has(name) || isPrayer(before, name) ? whole : `${before}, `))
       .replace(OPENED_ADDRESS, (whole, before: string, name: string) => (keep.has(name) ? whole : `${before}, `))))
     .join("");
 }

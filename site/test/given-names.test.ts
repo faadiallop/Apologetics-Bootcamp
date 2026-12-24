@@ -28,6 +28,20 @@ const midSentence: [string, string][] = [
   ["<member>Thanks, Jordan. Take care.</member>", "<member>Thanks. Take care.</member>"],
 ];
 
+// Site round 51596302001 (icon veneration, first try): Grace called the priest "Father", and he called her "Father" back.
+const titles: [string, string][] = [
+  ["<member>I don't have an answer about Hezekiah and the serpent, Father. Ask me another.</member>", "<member>I don't have an answer about Hezekiah and the serpent. Ask me another.</member>"],
+  ["<member>I'll think on it, Father.</member>", "<member>I'll think on it.</member>"],
+  ["<member>I hear you, Father, but the Church has spoken.</member>", "<member>I hear you, but the Church has spoken.</member>"],
+];
+const namesGod = [
+  "<member>He prayed, Father, if You are willing, take this cup from Me.</member>",
+  "<member>So we cry, Father.</member>",
+  "<member>Yes, Father, Son and Holy Spirit, one God.</member>",
+  "<member>He said, \"Father, into Your hands I commit My Spirit.\"</member>",
+  "<member>Whoever has seen the Son has seen the Father.</member>",
+];
+
 function streamed(text: string, given: string[], size: number) {
   let out = "";
   const f = ungivenNamesFilter((t) => { out += t; }, given);
@@ -40,6 +54,17 @@ describe("names the trainee never gave, taken out of the member's lines", () => 
   it.each(cases)("%s", (said, heard) => {
     expect(withoutUngivenNames(`Here's Michael. ${said} Back to Michael.`, [])).toBe(`Here's Michael. ${heard} Back to Michael.`);
     for (const size of [1, 2, 3, 5, 8, 1000]) expect(streamed(said, [], size)).toBe(heard);
+  });
+
+  it.each(titles)("the title they gave him, given back to them: %s", (said, heard) => {
+    expect(withoutUngivenNames(said, ["Grace"])).toBe(heard);
+    for (const size of [1, 2, 3, 5, 8, 1000]) expect(streamed(said, ["Grace"], size)).toBe(heard);
+    expect(withoutUngivenNames(said, givenNames(["Hello, I'm Father Thomas."]))).toBe(said);
+  });
+
+  it.each(namesGod)("leaves God called Father: %s", (said) => {
+    expect(withoutUngivenNames(said, [])).toBe(said);
+    for (const size of [1, 2, 3, 5, 8, 1000]) expect(streamed(said, [], size)).toBe(said);
   });
 
   it.each(midSentence)("in the middle of his sentence: %s", (said, heard) => {
