@@ -98,6 +98,8 @@
   .banner .retry { margin-top: 2px; }
   .voice-box > div { flex: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
   .voice-box .btn { min-height: 44px; }
+  #voice-foot { text-align: center; }
+  #voice-foot .link { font-size: 14px; }
   .banner .help { background: none; border: 0; padding: 0; text-align: left; cursor: pointer; display: block; width: 100%; min-height: 44px; }
   .banner .help u { color: var(--accent-text); font-weight: 600; text-decoration: none; }
   .banner ol { margin: 8px 0 0; padding-left: 18px; }
@@ -531,6 +533,7 @@
       </div>
       <section id="pane" aria-labelledby="pane-title" hidden></section>
     </div>
+    <div id="voice-foot" hidden></div>
   </div>
   <nav id="bar" aria-label="Sections"></nav>
 </div>
@@ -730,7 +733,10 @@ const VOICE_FILES = [VOICE_SPEC.weights.q8, VOICE_SPEC.tokenizer, VOICE_SPEC.con
 const VOICE_CACHE = "phonon-tts-v1";
 // The version of the voice: its program and its model.
 const VOICE_VERSION = `${PROGRAM_VERSION}/92741c5`;
-const OFFER = "Hear the coach and the members in more human voices. It's a 67 MB download.";
+const VOICE_SAYS = {
+  offer: "Hear the coach and the members in more human voices. It's a 67 MB download.",
+  failed: "The new voices didn't work here, so you hear this device's own.",
+};
 
 // The program is loaded only once its files are on the device.
 window.importVoice = (url) => import(url);
@@ -745,7 +751,11 @@ let voiceWork = Promise.resolve();
 
 function paintVoice() {
   const button = (does, says) => `<button class="btn secondary" type="button" data-voice="${does}">${says}</button>`;
-  const html = voicePhase === "offer" ? `<div><span>${OFFER}</span>${button("get", "Download")}</div>` : "";
+  const line = (says, does, label) => `<div><span>${says}</span>${button(does, label)}</div>`;
+  const html = voicePhase === "offer" ? line(VOICE_SAYS.offer, "get", "Download")
+    : voicePhase === "failed" ? line(VOICE_SAYS.failed, "get", "Try again") : "";
+  $("voice-foot").innerHTML = voicePhase === "on" ? `<button class="link" type="button" data-voice="remove">Use this device's own voice</button>` : "";
+  $("voice-foot").hidden = voicePhase !== "on";
   for (const id of ["voice-welcome", "voice-home"]) {
     $(id).innerHTML = html;
     $(id).className = "voice-box banner";
@@ -776,10 +786,19 @@ async function allStored() {
     return true;
   } catch { return false; }
 }
+// Takes the voice off the device.
 async function forgetVoice() {
   store.removeItem("voice-kept");
+  store.removeItem("voice-tried");
   try { await caches.delete(VOICE_CACHE); } catch { }
 }
+
+// Whether the browser's own best voice already sounds human: natural, neural or premium, as VOICE_RANKS ranks it.
+function hasNaturalVoice() {
+  const best = pickVoice();
+  return Boolean(best) && VOICE_RANKS.slice(0, 4).some((r) => r.test(best.name + " " + best.voiceURI));
+}
+const mayOffer = () => trialOpened() || (offeredToAll && !hasNaturalVoice());
 
 // What the welcome and home screens offer, decided once the browser's list of voices has come.
 async function decideVoice() {
@@ -787,12 +806,27 @@ async function decideVoice() {
   await voicesListed();
   const gpu = await hasWebGpu();
   if (!gpu) return showVoice("");
-  if (store.getItem("voice-kept") === VOICE_VERSION && (await allStored())) return showVoice("on");
+  if (store.getItem("voice-cannot") === VOICE_VERSION) return showVoice("");
+  if (store.getItem("voice-kept") === VOICE_VERSION && (await allStored())) {
+    showVoice("on");
+    if (store.getItem("voice-tried") !== VOICE_VERSION) voiceWork = voiceWork.then(tryVoice);
+    return;
+  }
   if (store.getItem("voice-kept")) await forgetVoice();
-  showVoice(trialOpened() || offeredToAll ? "offer" : "");
+  showVoice(mayOffer() ? "offer" : "");
 }
 
 async function fetchVoice() {
+  try {
+    await storeVoice();
+  } catch {
+    await forgetVoice();
+    return showVoice("failed");
+  }
+  showVoice("on");
+  await tryVoice();
+}
+async function storeVoice() {
   await forgetVoice();
   const cache = await caches.open(VOICE_CACHE);
   for (const url of VOICE_FILES) {
@@ -807,12 +841,48 @@ async function fetchVoice() {
     await cache.put(url, new Response(new Blob(parts)));
   }
   store.setItem("voice-kept", VOICE_VERSION);
-  showVoice("on");
-  await tryVoice();
 }
 
+// The silent try: the page makes two sentences without playing them and times the second, since the first
+// pays for the device's warming up. A device that takes more than half as long as that sentence lasts would
+// leave gaps, so the voice is removed and that version of it not offered there again.
+const TRY_SENTENCES = ["Good morning, and welcome to the boot camp.", "Tell me what you believe about God, and why you believe it."];
+async function makesSpeechFastEnough() {
+  const { PhononTTS } = await window.importVoice(VOICE_PROGRAM);
+  const tts = await PhononTTS.load({ lang: "en", model: VOICE_SPEC, device: "webgpu" });
+  try {
+    await tts.synth(TRY_SENTENCES[0]);
+    const began = performance.now();
+    const sound = await tts.synth(TRY_SENTENCES[1]);
+    return (performance.now() - began) / 1000 <= sound.length / tts.sampleRate / 2;
+  } finally {
+    tts.dispose();
+  }
+}
+const pageShown = () => new Promise((done) => {
+  const look = () => {
+    if (document.hidden) return;
+    document.removeEventListener("visibilitychange", look);
+    done();
+  };
+  document.addEventListener("visibilitychange", look);
+  look();
+});
+// A hidden page is slowed by the browser, so a try during which it was hidden says nothing of the device.
 async function tryVoice() {
-  await window.importVoice(VOICE_PROGRAM);
+  for (;;) {
+    await pageShown();
+    let hidden = false;
+    const watch = () => { hidden ||= document.hidden; };
+    document.addEventListener("visibilitychange", watch);
+    const fast = await makesSpeechFastEnough().catch(() => false);
+    document.removeEventListener("visibilitychange", watch);
+    if (hidden) continue;
+    if (fast) return void store.setItem("voice-tried", VOICE_VERSION);
+    store.setItem("voice-cannot", VOICE_VERSION);
+    await forgetVoice();
+    return showVoice("");
+  }
 }
 
 document.addEventListener("click", (e) => {
@@ -821,6 +891,7 @@ document.addEventListener("click", (e) => {
     showVoice("getting");
     voiceWork = voiceWork.then(fetchVoice);
   }
+  if (does === "remove") voiceWork = voiceWork.then(forgetVoice).then(() => showVoice("offer"));
 });
 
 // Chrome cuts off any one utterance that runs past about fifteen seconds, and then never says

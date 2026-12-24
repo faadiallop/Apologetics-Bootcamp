@@ -118,3 +118,42 @@ describe("C8: the trial link", () => {
     expect(imported).toEqual([]);
   });
 });
+
+const FAILED = "The new voices didn't work here, so you hear this device's own.";
+
+describe("C4: a download that fails", () => {
+  it("says so, and Try again starts it afresh", async () => {
+    const d = device({ hub: 503 });
+    const page = await open(d, { search: "?voice=new" });
+    await download(page);
+    expect(text(page, "voice-home")).toContain(FAILED);
+    const again = page.document.querySelector('#voice-home [data-voice="get"]');
+    expect(again?.textContent).toBe("Try again");
+    expect(storedFiles(d)).toEqual([]);
+    d.hub = 200;
+    const before = asked(page).length;
+    await download(page);
+    expect(asked(page).slice(before)).toEqual(FILES);
+    expect(storedFiles(d).sort()).toEqual([...FILES].sort());
+  });
+});
+
+describe("C5: going back to the device's own voice", () => {
+  it("has a link at the foot of home that removes the files and brings the offer back", async () => {
+    const d = device();
+    const page = await open(d, { search: "?voice=new" });
+    expect(text(page, "voice-foot")).toBe("");
+    await download(page);
+    expect(text(page, "voice-foot")).toBe("Use this device's own voice");
+    expect(text(page, "voice-home")).toBe("");
+    expect(page.document.querySelector("#choose .home")!.lastElementChild!.id).toBe("voice-foot");
+    page.click('#voice-foot [data-voice="remove"]');
+    await page.settle();
+    expect(storedFiles(d)).toEqual([]);
+    expect(text(page, "voice-home")).toContain(OFFER);
+    expect(text(page, "voice-foot")).toBe("");
+    const later = await open(d, { stored: stored(page) });
+    expect(text(later, "voice-home")).toContain(OFFER);
+    expect(asked(later)).toEqual([]);
+  });
+});
