@@ -9,7 +9,12 @@ class FakeTrack extends EventTarget {
   muted = false;
   stopped = false;
   onmute: (() => void) | null = null;
-  constructor() { super(); this.addEventListener("mute", () => this.onmute?.()); }
+  onunmute: (() => void) | null = null;
+  constructor() {
+    super();
+    this.addEventListener("mute", () => this.onmute?.());
+    this.addEventListener("unmute", () => this.onunmute?.());
+  }
   stop() { this.stopped = true; }
 }
 class FakeSocket {
@@ -506,5 +511,38 @@ describe("C2: an asking made for his turn that is still unanswered when the turn
     release();
     await flush();
     expect(live()).toHaveLength(1);
+  });
+});
+
+describe("C7: a second asking is not made where no asking may be", () => {
+  it("is dropped when the page is hidden in the half second", async () => {
+    await hisFirstTurn();
+    answerAsking = fail;
+    mute(tracks[0]);
+    await flush();
+    await shown(false);
+    await pass(1000);
+    expect(askings).toHaveLength(2);
+  });
+
+  it("is dropped before his turn once 55 seconds have gone by since the muting", async () => {
+    await inAWait(held(fail));
+    await pass(10_000);
+    release();
+    await pass(1000);
+    expect(askings).toHaveLength(2);
+  });
+});
+
+describe("C1, C7: a muting after an unmuting is dated from itself", () => {
+  it("opens the microphone 50 seconds after the new muting", async () => {
+    await aWaitWithALiveMicrophone();
+    mute(tracks[0]);
+    tracks[0].muted = false;
+    tracks[0].dispatchEvent(new Event("unmute"));
+    sleeps(60_000);
+    mute(tracks[0]);
+    await pass(51_000);
+    expect(askings).toHaveLength(2);
   });
 });
