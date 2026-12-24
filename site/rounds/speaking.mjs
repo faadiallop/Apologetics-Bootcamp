@@ -49,6 +49,7 @@ const fake = `(() => {
 // sample carries the number of the sentence it belongs to, so that what is played can be told apart.
 const STAND_IN = `export class PhononTTS {
   static async load() {
+    window.__loads = (window.__loads || 0) + 1;
     return { sampleRate: 24000, dispose() {},
       async synth() { return new Float32Array(48000); },
       async *stream(text, { voice, signal } = {}) {
@@ -57,12 +58,15 @@ const STAND_IN = `export class PhononTTS {
         if (n === window.__fail) throw new Error("the voice failed");
         const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
         await sleep(window.__hold || 0);
+        const stalled = () => new Promise(() => {});
+        if (n === window.__stall) await stalled();
         for (let left = Math.max(1, Math.round((window.__seconds || 0.16) / 0.08)), next = 1; left > 0; next = Math.min(8, next * 2)) {
           const frames = Math.min(next, left);
           left -= frames;
           await sleep(frames * 40);
           if (signal?.aborted) return;
           yield new Float32Array(frames * 1920).fill(n / 1000);
+          if (n === window.__stallAfter) await stalled();
         }
         made.done = performance.now();
       } };
@@ -349,16 +353,74 @@ for (const tap of taps) {
   await page.close();
 }
 
-// A voice that fails as it speaks leaves the rest of the reply to the device's own voice.
+// C22: a new voice that fails leaves the rest of the sitting to the browser's voice.
+const THREE = "One is here. Two is here. Three is here. ";
+const said = (got) => ({ made: got.spoken.map((s) => s.text), browser: got.browser });
+// Speaks `THREE` with the stand-in set up to fail, and gives what each voice said and how long the turn took.
+const failing = async (page, settings) => page.evaluate(async ({ settings, three }) => {
+  Object.assign(window, settings);
+  const began = performance.now();
+  await hear(window.__reply([[0, { say: three }], [100, { end: { status: 200 } }]]));
+  return { spoken: window.__spoken, browser: window.__browser, took: Math.round(performance.now() - began) };
+}, { settings, three: THREE });
+
+{
+  const page = await open();
+  const got = await failing(page, { __fail: 2 });
+  const later = await page.evaluate(async () => {
+    await say("Four is here.");
+    const loads = window.__loads;
+    setMode(MODES.idle);
+    await new Promise((r) => setTimeout(r, 300));
+    return { browser: window.__browser, loads, after: window.__loads, home: document.getElementById("voice-home").textContent };
+  });
+  report(same(got.spoken.map((s) => s.text), ["One is here."]) && same(got.browser, ["Two is here.", "Three is here."]),
+    "C22: a voice that reports an error leaves the rest of the reply to the browser's voice, from the sentence that failed", said(got));
+  report(later.browser.at(-1) === "Four is here." && later.loads === 1 && later.after === 2 && !/can't run/.test(later.home),
+    "C22: the browser's voice speaks for the rest of the sitting, and the failed voice is loaded afresh before the next", later);
+  await page.close();
+}
+
+for (const [name, settings, made] of [["gives no sound", { __stall: 2 }, ["One is here."]], ["stops partway through a sentence", { __stallAfter: 2 }, ["One is here.", "Two is here."]]]) {
+  const page = await open();
+  const got = await failing(page, settings);
+  report(same(got.spoken.map((s) => s.text), made) && same(got.browser, ["Two is here.", "Three is here."]) && got.took >= 5000 && got.took < 8000,
+    `C22: a voice that ${name} for five seconds leaves the rest to the browser's voice, from that sentence`, { ...said(got), took: got.took });
+  await page.close();
+}
+
+for (const [name, stop, go] of [
+  ["the page is hidden", () => window.__hidden(true), () => window.__hidden(false)],
+  ["its sound is interrupted, as by a phone call", () => audio.suspend(), () => audio.resume()],
+]) {
+  const page = await open();
+  await page.evaluate(({ three }) => {
+    window.__hidden = (hidden) => {
+      Object.defineProperty(document, "hidden", { configurable: true, get: () => hidden });
+      document.dispatchEvent(new Event("visibilitychange"));
+    };
+    window.__stall = 2;
+    hear(window.__reply([[0, { say: three }], [100, { end: { status: 200 } }]]));
+  }, { three: THREE });
+  await page.waitForFunction(() => window.__made.length === 2);
+  await page.evaluate(stop);
+  await page.waitForTimeout(6000);
+  const during = await page.evaluate(() => [...window.__browser]);
+  await page.evaluate(go);
+  await page.waitForTimeout(6500);
+  const after = await page.evaluate(() => [...window.__browser]);
+  report(during.length === 0 && same(after, ["Two is here.", "Three is here."]), `C22: the five seconds don't run while ${name}`, { during, after });
+  await page.close();
+}
+
 {
   const page = await open();
   const got = await page.evaluate(async () => {
-    window.__fail = 2;
-    await hear(window.__reply([[0, { say: "One is here. Two is here. Three is here. " }], [100, { end: { status: 200 } }]]));
-    return { made: window.__spoken.map((s) => s.text), browser: window.__browser, home: document.getElementById("voice-home").textContent };
+    await hear(window.__reply([[0, { say: "One is here. " }], [6500, { say: "Two is here." }], [6600, { end: { status: 200 } }]]));
+    return { spoken: window.__spoken, browser: window.__browser };
   });
-  report(same(got.made, ["One is here."]) && same(got.browser, ["Two is here.", "Three is here."]) && /can't run here/.test(got.home),
-    "C12: a voice that fails mid-reply leaves the rest to the device's own, and home says so", got);
+  report(same(got.spoken.map((s) => s.text), ["One is here.", "Two is here."]) && got.browser.length === 0,
+    "C22: a voice with no whole sentence still to say has not failed", said(got));
   await page.close();
 }
 

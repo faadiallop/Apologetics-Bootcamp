@@ -877,12 +877,19 @@ const newVoiceHere = () => voiceOnDevice() && !(onApple() && browserSpoke);
 // Which voice speaks, "new" or "browser", settled at the tap that starts a sitting and held for that sitting.
 let sitting = null, sittingLoad = null;
 const speaksNew = () => (sitting ? sitting === "new" : newVoiceHere());
-// A new voice that fails leaves the rest of the sitting to the browser's.
+// A new voice that fails leaves the rest of the sitting to the browser's, and is loaded afresh before the next.
+let reloadVoice = false;
 function sittingFailed() {
   if (sitting === "browser") return;
   sitting = "browser";
+  reloadVoice = true;
   dropVoice();
   renderLive();
+}
+function loadAfresh() {
+  if (!reloadVoice || !newVoiceHere()) return;
+  reloadVoice = false;
+  loadNewVoice().catch(loadFailed);
 }
 function settleVoice() {
   sitting = newVoiceHere() ? "new" : "browser";
@@ -1069,6 +1076,8 @@ function pieces(sentence) {
   return out;
 }
 
+// A new voice that gives no sound for this long, with a sentence still to say, has failed.
+const SILENCE_MS = 5000, SILENCE_STEP_MS = 100;
 let stopSpeaking = null;
 // Stops the reply the new voice is saying, so that another can't sound over it.
 let silenceMade = null;
@@ -1209,6 +1218,18 @@ function speaker() {
       if (waitFrom !== null) { lastWait = Math.round(lastWord - waitFrom); waitFrom = null; }
       if (ended && index === parts.length - 1) openSocketAhead();
     };
+    // Waits for the next piece of sound, giving up after five seconds with nothing to hear. They don't run
+    // while earlier sound is still playing, the page is hidden, or its sound is interrupted, as by a phone call.
+    const soundOrSilence = (piece, signal) => new Promise((resolve, reject) => {
+      let silent = 0;
+      const stop = () => { clearInterval(watch); signal.removeEventListener("abort", stop); };
+      const watch = setInterval(() => {
+        if (document.hidden || out.state !== "running" || out.currentTime < until) return;
+        if ((silent += SILENCE_STEP_MS) >= SILENCE_MS) { stop(); reject(new Error("no sound")); }
+      }, SILENCE_STEP_MS);
+      signal.addEventListener("abort", stop);
+      piece.then(resolve, reject).finally(stop);
+    });
     const make = async () => {
       if (finished) return;
       if (next >= parts.length) {
@@ -1229,7 +1250,7 @@ function speaker() {
         if (out.state !== "running") out.resume().catch(() => {});
         const made = tts.stream(text, { voice: his ? MEMBER_VOICE : COACH_VOICE, signal: abort.signal })[Symbol.asyncIterator]();
         for (;;) {
-          const { done, value } = await within(made.next(), 10000);
+          const { done, value } = await soundOrSilence(made.next(), abort.signal);
           if (finished) return;
           if (done) break;
           const at = play(value, tts.sampleRate);
@@ -2584,7 +2605,7 @@ onVoice = (his) => {
 function setMode(next) {
   mode = next;
   if (next === MODES.idle && wakeLock) { wakeLock.release().catch(() => {}); wakeLock = null; }
-  if (next === MODES.idle) { listening = null; micOn = true; dropAhead(); closeStreamMic(); audioSessionFor("playback"); }
+  if (next === MODES.idle) { listening = null; micOn = true; dropAhead(); closeStreamMic(); audioSessionFor("playback"); loadAfresh(); }
   if (next !== MODES.speaking) live.floor = null;
   renderLive();
 }
