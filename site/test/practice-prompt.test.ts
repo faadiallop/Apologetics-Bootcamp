@@ -19,6 +19,7 @@ describe("C12: a practice turn's system prompt holds the practice materials, and
     const { his, replies } = practiceMaterials(GROUPS[g].bank, theirAnswers(GROUPS[g].sop));
     expect(system).toContain(his);
     expect(system).toContain(replies);
+    expect(system).not.toContain(GROUPS[g].bank.trim());
     expect(theirAnswers(GROUPS[g].sop)).toMatch(/^### B′. Their answers\n/);
     expect(system).toContain(theirAnswers(GROUPS[g].sop));
   });

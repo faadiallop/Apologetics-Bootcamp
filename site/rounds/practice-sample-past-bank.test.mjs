@@ -73,8 +73,8 @@ describe("C5: the round that presses the member past his bank", () => {
   });
 
   // Practice run 51657052729: he answered words that stood only in a reply, which the material does "give".
-  it("tells the grader that the replies in it are the trainee's, and that he has heard none of them", () => {
-    expect(groupMaterial("jewish-people")).toMatch(/^The replies below \(the columns "Reply and tactic" and "Reply"\) are the trainee's side\. The member has heard none of them/);
+  it("tells the grader that only "They say" is the member's, and that he has heard none of the rest", () => {
+    expect(groupMaterial("jewish-people")).toMatch(/^In the material below, only what stands under "They say", with where it was seen, is the member's\. .*he has heard none of it\./);
   });
 
   it("puts that material before the statements in the grader's prompt, and only when given", async () => {
