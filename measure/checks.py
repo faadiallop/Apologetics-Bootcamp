@@ -461,8 +461,8 @@ def check_rows_and_personas(report):
 COUNT_WORDS = {w: i for i, w in enumerate("two three four five six seven eight nine ten eleven twelve".split(), 2)}
 COUNTS_RE = re.compile(r"\b(?P<n>" + "|".join(COUNT_WORDS) + r"|\d{1,2})(?: [\w']+){0,2}? (?:times(?! (?:an?|each|every|daily)\b)|passages|places|texts|prophecies|verses(?! (?:before|later|after|earlier)))\b", re.I)
 
-# The verses in a line, whatever book they are from (the Qur'an's and the Book of Mormon's too): "44:1, 21" is two.
-LISTED_RE = re.compile(r"\d+:" + VERSES)
+# A verse of a book that is not in the Bible, such as the Qur'an.
+OTHER_RE = re.compile(r"\d+:" + VERSES)
 
 
 def uncounted_claims(name, text):
@@ -477,8 +477,10 @@ def uncounted_claims(name, text):
             column = cells.index("They say")
         elif column is not None and len(cells) > column:
             says = cells[column]
-            listed = sum(len(m.group(0).split(",")) for m in LISTED_RE.finditer(says))
-            for m in COUNTS_RE.finditer(LISTED_RE.sub("", says)):
+            listed = sum(1 for m in REF_RE.finditer(says) for _ in parse_list(BOOK_NAMES[m.group("book")], m.group("list")))
+            rest = REF_RE.sub("", says)
+            listed += sum(len(m.group(0).split(",")) for m in OTHER_RE.finditer(rest))
+            for m in COUNTS_RE.finditer(OTHER_RE.sub("", rest)):
                 n = COUNT_WORDS.get(m.group("n").lower()) or int(m.group("n"))
                 if listed < n:
                     out.append(f'{name}, {cells[0] if column else says[:40]}: "{m.group(0)}", and {listed} listed')
