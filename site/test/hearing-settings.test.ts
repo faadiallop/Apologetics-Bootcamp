@@ -87,3 +87,13 @@ describe("C1: the hearing settings are named", () => {
     expect(WORDS.replace(/\.$/, "").split(", ")).toEqual([...KEY_TERMS]);
   });
 });
+
+describe("C6: both hearings listen for the Jewish material's names", () => {
+  it("gives Flux and Whisper \"Ezekiel\" and \"forbidden chapter\", within 500 characters", () => {
+    for (const term of ["Ezekiel", "forbidden chapter"]) {
+      expect(KEY_TERMS).toContain(term);
+      expect(WORDS).toContain(term);
+    }
+    expect(WORDS.length).toBeLessThanOrEqual(500);
+  });
+});

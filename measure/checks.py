@@ -457,6 +457,51 @@ def check_rows_and_personas(report):
         report.add("INSPECT", "personas", "opponents the response bank does not define, or personas never used", inspect)
 
 
+# A member's line that counts Scripture ("six times", "in three places"), and so claims verses he can be asked for.
+COUNT_WORDS = {w: i for i, w in enumerate("two three four five six seven eight nine ten eleven twelve".split(), 2)}
+COUNTS_RE = re.compile(r"\b(?P<n>" + "|".join(COUNT_WORDS) + r"|\d{1,2})(?: [\w']+){0,2}? (?:times(?! (?:an?|each|every|daily)\b)|passages|places|texts|prophecies|verses(?! (?:before|later|after|earlier)))\b", re.I)
+
+# A verse of a book that is not in the Bible, such as the Qur'an.
+OTHER_RE = re.compile(r"\d+:" + VERSES)
+
+
+def verses_named(ref):
+    """How many verses a list such as "44:1, 21; 45:4–6" names (here five); one for a whole chapter, and
+    two, its ends, for a range that runs from one chapter into another."""
+    ref = re.sub(r"(\d+:\d+)[–-](\d+:\d+)", r"\1; \2", ref)
+    spans = [s for part in ref.split(";") for s in re.findall(r"(\d+)(?:[–-](\d+))?", part.split(":", 1)[-1])]
+    return sum(max(int(end or first) - int(first), 0) + 1 for first, end in spans)
+
+
+def uncounted_claims(name, text):
+    """The rows of a material's "They say" tables whose member counts verses that the row doesn't list. Pressed for
+    them, he names some of his own (practice run 51657052729: "in 41, 44, 45 and 49")."""
+    out, column = [], None
+    for line in text.splitlines():
+        cells = [c.strip() for c in line.strip().strip("|").split("|")] if line.startswith("|") else []
+        if not cells:
+            column = None
+        elif "They say" in cells:
+            column = cells.index("They say")
+        elif column is not None and len(cells) > column:
+            says = cells[column]
+            listed = sum(verses_named(m.group("list")) for m in REF_RE.finditer(says))
+            rest = REF_RE.sub("", says)
+            listed += sum(verses_named(m.group(0)) for m in OTHER_RE.finditer(rest))
+            for m in COUNTS_RE.finditer(OTHER_RE.sub("", rest)):
+                n = COUNT_WORDS.get(m.group("n").lower()) or int(m.group("n"))
+                if listed < n:
+                    out.append(f'{name}, {cells[0] if column else says[:40]}: "{m.group(0)}", and {listed} listed')
+    return out
+
+
+def check_counted_claims(report):
+    paths = [p for p in prose_files() if os.sep + "sops" + os.sep in p]
+    bad = [b for p in paths for b in uncounted_claims(rel(p), read(p))]
+    report.add("FAIL" if bad else "PASS", "counted-claims",
+               f"every count of verses that a member claims has its verses beside it, save {len(bad)}", bad)
+
+
 def check_saved_skills(report, saved_dir):
     if saved_dir is None:
         found = glob.glob(os.path.expanduser("~/.claude/skills/synced/*/apologetics-boot-camp"))
@@ -562,6 +607,14 @@ def check_spanish(report, write_first=False):
     spanish.check(report, bible)
 
 
+def check_bsb_verses(report, bible, write_first=False):
+    """The Berean list the website speaks verses from (spanish.py): written first with --scripture, then checked."""
+    import spanish
+    if write_first:
+        spanish.write_bsb(bible)
+    spanish.check_bsb(report, bible)
+
+
 def check_length(report):
     lines = read(os.path.join(SKILL, "SKILL.md")).count("\n")
     report.add("FAIL" if lines > 500 else "PASS", "skill-length",
@@ -579,7 +632,7 @@ def main():
     parser.add_argument("--stamp", action="store_true",
                         help="first set the stamp in SKILL.md and in VERSION to match the skill's text")
     parser.add_argument("--scripture", action="store_true",
-                        help="first write the Spanish verses the materials cite (measure/spanish.py)")
+                        help="first write the Berean verses the website speaks, and the Spanish ones, that the materials cite (measure/spanish.py)")
     args = parser.parse_args()
     if args.stamp:
         write_stamp()
@@ -594,12 +647,14 @@ def main():
         check_quotations(report, bible)
         check_references(report, bible)
         check_member_names(report, bible)
+        check_bsb_verses(report, bible, args.scripture)
     if spanish_wanted(args.scripture):
         check_spanish(report, args.scripture)
     else:
         report.add("SKIP", "spanish-scripture", "off while Spanish training is set aside (issue #362); --scripture runs it")
     check_named_files(report)
     check_rows_and_personas(report)
+    check_counted_claims(report)
     check_saved_skills(report, args.saved)
     check_stamp(report)
     check_fixed(report)

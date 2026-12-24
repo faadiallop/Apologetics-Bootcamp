@@ -46,6 +46,59 @@ class ReleasePublishJob(unittest.TestCase):
         self.assertIn("!cancelled()", condition)
 
 
+class OwnAnswerMomentsByHand(unittest.TestCase):
+    """The six written moments for the coach's own answers (blueprint #511, C21) can be started by hand, alone."""
+
+    def jobs(self):
+        t = text("site-round.yml")
+        body = t[t.index("\njobs:\n") + 6:]
+        parts = re.split(r"(?m)^  ([a-z-]+):\n", body)
+        return dict(zip(parts[1::2], parts[2::2]))
+
+    def condition(self, job):
+        return re.search(r"(?m)^    if:.*$", self.jobs()[job]).group().strip()
+
+    def test_the_word_moments_in_the_replay_box_starts_them_and_nothing_else(self):
+        t = text("site-round.yml")
+        self.assertRegex(t[t.index("      replay:\n"):], r'type: string\s+default: ""')
+        self.assertNotIn("replay:", t[t.index("  workflow_call:"):t.index("\npermissions:")])
+        self.assertEqual(self.condition("moments"), "if: ${{ inputs.replay == 'moments' }}")
+        self.assertEqual(self.condition("replay"), "if: ${{ inputs.replay && inputs.replay != 'moments' && inputs.replay != 'fit' && !startsWith(inputs.replay, 'members') }}")
+        self.assertEqual(self.condition("point-check"), "if: ${{ inputs.point_check || inputs.replay == 'fit' }}")
+        self.assertEqual(self.condition("decide"), "if: ${{ !inputs.point_check && !inputs.replay }}")
+
+    def test_the_moments_run_signed_in_and_a_miss_fails_the_job(self):
+        job = self.jobs()["moments"]
+        self.assertIn("    environment: measure\n", job)
+        self.assertIn("CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}\n", job)
+        self.assertIn('REPLAY_MOMENTS: "1"\n', job)
+        self.assertRegex(job, r"(?m)^          npx vitest run test/practice-ending-live\.test\.mjs$")
+        self.assertNotIn("continue-on-error", job)
+
+    def test_every_job_that_runs_the_sites_live_tests_fetches_the_rules_first(self):
+        # Run 51504474911: the fit check's cases stopped before asking anything, for want of the fetched rules.
+        live = {name: job for name, job in self.jobs().items() if "npx vitest run" in job}
+        self.assertEqual(set(live), {"point-check", "replay", "moments", "members"})
+        for name, job in live.items():
+            self.assertIn("          node scripts/fetch-rules.mjs\n", job, name)
+            self.assertLess(job.index("node scripts/fetch-rules.mjs"), job.index("npx vitest run"), name)
+
+    def test_the_member_trial_starts_by_its_word_alone_and_under_its_caps(self):
+        # The owner, Dec 24, 2026: "Yes" to the trial for up to $4, its first try and its whole together.
+        self.assertEqual(self.condition("members"), "if: ${{ startsWith(inputs.replay, 'members') }}")
+        job = self.jobs()["members"]
+        self.assertIn("    environment: measure\n", job)
+        caps = [float(c) for c in re.search(r"MEMBER_TRIAL_CAP_USD: .*'([\d.]+)' \|\| '([\d.]+)'", job).groups()]
+        self.assertLessEqual(sum(caps), 4)
+        self.assertNotIn("continue-on-error", job)
+
+    def test_the_reader_gets_theology_at_the_pinned_commit(self):
+        job = self.jobs()["moments"]
+        self.assertIn('at="$(jq -r .rules measure/pins.json)"\n', job)
+        self.assertIn("faadiallop/foundations/$at/plugins/domain-principles/skills/domain-principles/references/theology.md", job)
+        self.assertIn("THEOLOGY_FILE: ${{ runner.temp }}/theology.md\n", job)
+
+
 class PracticeRoundsAtRelease(unittest.TestCase):
     """Every release runs a practice round for each group, and a failed one stops it (the owner, Dec 21, 2026)."""
 
@@ -66,6 +119,13 @@ class PracticeRoundsAtRelease(unittest.TestCase):
         job = self.job()
         self.assertIn('node rounds/practice-sample.mjs "$PRACTICE"', job)
         self.assertIn("--round rounds/practice-sample.md", job)
+
+    def test_they_can_run_without_a_training_round_beside_them(self):
+        t = text("site-round.yml")
+        self.assertIn("\n    needs: decide\n    if: ${{ needs.decide.outputs.run == 'true' && inputs.round != 'none' }}\n", t[t.index("\n  round:\n"):t.index("\n  practice:\n")])
+        self.assertNotIn("inputs.round", self.job())
+        # A release passes no round, so its training round runs as before.
+        self.assertNotIn("      round:", t[t.index("  workflow_call:"):t.index("\npermissions:")])
 
     def test_a_failed_round_fails_the_job(self):
         job = self.job()

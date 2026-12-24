@@ -72,6 +72,7 @@
   <div id="trouble" role="status" hidden><b>The coach can't answer anyone.</b> <span id="troubleWhy"></span> <small id="troubleSaid"></small></div>
   <div id="totals"></div>
   <p><button id="pause" class="stop"></button> <span id="pausedNote" class="paused" hidden>Training is paused for everyone.</span></p>
+  <p id="voices"><span></span> <button type="button"></button></p>
 
   <h2>Invite someone</h2>
   <form id="invite">
@@ -101,6 +102,10 @@
     </table>
   </div>
 
+  <h2>Answers the coach gave of his own</h2>
+  <p>The newest hundred, newest first. Each is an answer he gave where no row of the response bank answered the moment, with what it rests on. Nothing of the trainee's is kept with it.</p>
+  <div id="ownAnswers"></div>
+
   <div id="detail" hidden>
     <h2 id="detailName"></h2>
     <div id="sessions"></div>
@@ -112,6 +117,7 @@
 const $ = (id) => document.getElementById(id);
 let token = sessionStorage.getItem("owner-token") || "";
 let paused = false;
+let voicesOffered = false;
 
 async function api(path, body) {
   const res = await fetch(path, {
@@ -143,8 +149,15 @@ function showTrouble(t) {
 }
 
 async function refresh() {
-  const [status, users, signins] = await Promise.all([api("/api/status"), api("/api/admin/users"), api("/api/admin/signins")]);
+  const [status, users, signins, owned] = await Promise.all([api("/api/status"), api("/api/admin/users"), api("/api/admin/signins"), api("/api/admin/own-answers")]);
   if (!status.ok || !users.ok) return false;
+  const answers = owned.data.answers || [];
+  $("ownAnswers").replaceChildren(...(answers.length ? answers.map((a) => {
+    const pre = document.createElement("pre");
+    pre.className = "card";
+    pre.textContent = `${a.day} · ${a.group}\nMember: ${a.member_line}\nAnswer: ${a.answer}\nLine to say: ${a.try_saying}\nRests on:\n${a.rests_on}`;
+    return pre;
+  }) : [Object.assign(document.createElement("p"), { textContent: "None kept yet." })]));
   $("signins").replaceChildren(...(signins.data.signins || []).map((s) => {
     const tr = document.createElement("tr");
     tr.append(cell(new Date(s.at).toLocaleString()), cell(s.who, s.refused ? "paused" : ""), cell(s.country), cell(s.place));
@@ -155,6 +168,9 @@ async function refresh() {
   showTrouble(status.data.coach_trouble);
   $("pause").textContent = paused ? "Resume training" : "Pause all training";
   $("pausedNote").hidden = !paused;
+  voicesOffered = status.data.new_voices;
+  $("voices").querySelector("span").textContent = "The new voices: " + (voicesOffered ? "offered to everyone" : "offered only through the trial link");
+  $("voices").querySelector("button").textContent = voicesOffered ? "Take them back" : "Offer them to everyone";
   $("totals").replaceChildren(...[
     [money(s.site_month) + " of " + money(l.site_month), "invited people, this month (your own use is not counted)"],
     [money(s.site_today) + " of " + money(l.site_today), "invited people, today"],
@@ -231,6 +247,8 @@ $("signin").addEventListener("submit", async (e) => {
 });
 
 $("pause").addEventListener("click", async () => { await api("/api/admin/pause", { paused: !paused }); refresh(); });
+
+$("voices").querySelector("button").addEventListener("click", async () => { await api("/api/admin/new-voices", { offered: !voicesOffered }); refresh(); });
 
 $("invite").addEventListener("submit", async (e) => {
   e.preventDefault();

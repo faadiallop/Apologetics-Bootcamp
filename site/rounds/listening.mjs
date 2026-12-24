@@ -198,6 +198,85 @@ for (const sc of scenarios) {
   console.log(`${ok ? "PASS" : "FAIL"}  N. Streamed hearing on a phone's screen: Mute after he speaks sends his words at once  ${JSON.stringify({ heardSomething, sending, words, ms })}`);
   await beeping.close();
 }
+{
+  // https://bugs.webkit.org/show_bug.cgi?id=218815
+  const tones = await chromium.launch({ args: ["--autoplay-policy=no-user-gesture-required"] });
+  const page = await tones.newPage();
+  page.on("pageerror", (e) => console.log("  pageerror:", e.message));
+  await withoutCdn(page);
+  await page.addInitScript(() => {
+    const Real = window.AudioContext;
+    const room = new Real();
+    const mics = (window.__mics = []);
+    window.__contexts = [];
+    window.AudioContext = class extends Real { constructor() { super(); window.__contexts.push(this); } };
+    navigator.mediaDevices.getUserMedia = async () => {
+      await room.resume();
+      const tone = room.createOscillator(), gain = room.createGain(), out = room.createMediaStreamDestination();
+      gain.gain.value = 0;
+      tone.connect(gain).connect(out);
+      tone.start();
+      const track = out.stream.getAudioTracks()[0];
+      let muted = false;
+      Object.defineProperty(track, "muted", { get: () => muted });
+      mics.push({
+        track,
+        say(ms) { if (muted) return; gain.gain.value = 0.3; setTimeout(() => { gain.gain.value = 0; }, ms); },
+        mute() { muted = true; gain.disconnect(); track.dispatchEvent(new Event("mute")); },
+      });
+      return out.stream;
+    };
+  });
+  const SPOKEN_MS = 600;
+  let loudMs = 0;
+  await page.routeWebSocket(/listen-stream/, (ws) => {
+    const handlers = { message: [], close: [], error: [] };
+    const socketOf = (on, h) => ({ ...on, addEventListener: (type, f) => h[type].push(f), fire: (type, data) => h[type].forEach((f) => f({ data })) });
+    const client = socketOf({ send: (d) => ws.send(d), close: () => ws.close() }, handlers);
+    let words = "", silence = 0;
+    const model = socketOf({ close() {}, send(sound) {
+      const loud = new Int16Array(sound).some((v) => Math.abs(v) > 600);
+      const ms = sound.byteLength / 32;
+      silence = loud ? 0 : silence + ms;
+      if (loud) loudMs += ms;
+      const says = (event) => model.fire("message", JSON.stringify({ event, transcript: words }));
+      if (loud) { const first = !words; words = "How do you know"; says(first ? "StartOfTurn" : "Update"); }
+      if (words && silence >= 2000) says("EndOfTurn");
+    } }, { message: [], close: [], error: [] });
+    relay(client, async () => ({ upstream: model, spent: async () => {} }));
+    ws.onMessage((m) => client.fire("message", typeof m === "string" ? m : new Uint8Array(m).buffer));
+    ws.onClose(() => client.fire("close"));
+  });
+  await page.goto(BASE);
+  await page.evaluate(() => { enterLive("islam"); live.inRound = true; hearingMode = "flux"; });
+  const turn = async (muteWhen) => {
+    loudMs = 0;
+    const had = await page.evaluate((when) => {
+      if (when === "before") window.__mics.at(-1).mute();
+      const had = window.__mics.length;
+      window.__turn = nextWords(() => true);
+      return had;
+    }, muteWhen);
+    const listeningTo = muteWhen ? had + 1 : had || 1;
+    if (muteWhen === "during") { await page.waitForTimeout(500); await page.evaluate(() => window.__mics.at(-1).mute()); }
+    const opened = await page.waitForFunction((n) => window.__mics.length >= n, listeningTo, { timeout: 3000 }).then(() => true, () => false);
+    await page.waitForTimeout(500);
+    await page.evaluate((ms) => window.__mics.at(-1).say(ms), SPOKEN_MS);
+    const words = await page.evaluate(() => Promise.race([window.__turn, new Promise((r) => setTimeout(() => r("TIMEOUT"), 6000))]));
+    return { words, opened, loudMs };
+  };
+  const got = { first: await turn(), before: await turn("before"), during: await turn("during") };
+  Object.assign(got, await page.evaluate(() => ({
+    asked: window.__mics.length,
+    letGo: window.__mics.slice(0, -1).every((m) => m.track.readyState === "ended"),
+    contexts: window.__contexts.map((c) => c.state),
+  })));
+  const heardOnceNotDoubled = (t) => t.words === "How do you know" && t.opened && t.loudMs >= SPOKEN_MS - 160 && t.loudMs <= SPOKEN_MS + 240;
+  const ok = [got.first, got.before, got.during].every(heardOnceNotDoubled) && got.asked === 3 && got.letGo && got.contexts.join() === "running";
+  if (!ok) failed++;
+  console.log(`${ok ? "PASS" : "FAIL"}  O. C1: a microphone the browser mutes, before a turn and during one, is opened again and heard once  ${JSON.stringify(got)}`);
+  await tones.close();
+}
 await browser.close();
 server.close();
 console.log(failed ? `\n${failed} failed` : "\nall passed");

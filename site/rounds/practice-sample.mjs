@@ -87,7 +87,7 @@ export function fillPractice(round, { group = round.group, members, topicName })
     if (topicName !== undefined) out = out.replaceAll("{{topic}}", topicName);
     return out;
   };
-  return { ...round, group, trainee: fill(round.trainee), statements: round.statements.map(fill) };
+  return { ...round, group, trainee: fill(round.trainee), statements: round.statements.map(fill), ...(topicName !== undefined ? { topicName } : {}) };
 }
 
 // The topics the page offers for the group just clicked, read once its named topics are there. "Any topic" is drawn

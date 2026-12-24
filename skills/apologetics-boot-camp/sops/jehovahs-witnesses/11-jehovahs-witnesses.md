@@ -162,7 +162,7 @@ Each answer either fails against the text or admits that John 6's life is for ev
 | They say | Reply | Support |
 | --- | --- | --- |
 | **"The emblems are only for the 144,000."** | No text limits the table. Jesus said "Drink from it, all of you," and the covenant in the cup is for all God's people, least to greatest. To be outside the covenant is to be outside its forgiveness. | Matt. 26:27; Jer. 31:34; Heb. 8:11–12 |
-| **"John 6 was spoken a year earlier to a crowd in Galilee, so it isn't about the Memorial"** (w24 December). | The same article grants that the life in John 6 is for everyone. Jesus said he *will give* his flesh (John 6:51) and gave it at the Supper. And Premise 2 stands without John 6: Christ told every disciple to eat and drink. | John 6:51, 53–54; Matt. 26:26–28; 1 Cor. 10:16 |
+| **John 6 was spoken a year earlier to a crowd in Galilee, so it isn't about the Memorial** (w24 December). | The same article grants that the life in John 6 is for everyone. Jesus said he *will give* his flesh (John 6:51) and gave it at the Supper. And Premise 2 stands without John 6: Christ told every disciple to eat and drink. | John 6:51, 53–54; Matt. 26:26–28; 1 Cor. 10:16 |
 | **"John 6 means faith, not literal eating."** | We agree we feed on Christ by faith. But faith obeys: "Do this." And Paul says we proclaim his death by eating and drinking. | Luke 22:19; 1 Cor. 11:26 |
 | **"I'm not worthy"** (1 Cor. 11:27–29). | Paul warns about the manner of eating and assumes everyone eats. The cure for unworthiness is examining yourself and repenting, "and so eat." | 1 Cor. 11:27–28 |
 | **"Only the anointed have the Spirit's witness that they are God's children"** (Rom. 8:16). | Paul says all who are led by the Spirit are sons, and anyone without the Spirit of Christ does not belong to him at all. | Rom. 8:9, 14–16; Gal. 3:26 |
@@ -170,8 +170,8 @@ Each answer either fails against the text or admits that John 6's life is for ev
 | **"Attending shows appreciation; we still benefit."** | Jesus did not say "watch this." He said "do this," and the doing is eating and drinking. | Luke 22:19; 1 Cor. 11:24–26 |
 | **"More partakers just means more people are mistaken."** | Falling numbers were said to confirm the teaching; rising numbers are put down to mistakes or emotional problems. No result could ever count against it. | w96 4/1; w20 January |
 | **"The early Christians restricted it too."** | The only boundary was baptized faith. Every believer present ate and drank. | *Didache* 9.5; Justin Martyr, *First Apology* 65–66 |
-| **"We aren't in the new covenant, but we're forgiven by its blood anyway" (w98 2/1).** | Scripture promises the covenant's forgiveness to those in the covenant. Christ calls the cup "my blood of the covenant" and tells all to drink. | Jer. 31:34; Heb. 8:12; Matt. 26:27–28 |
-| **"The other sheep aren't in union with Jesus as members of his body" (w52 2/15).** | John 6 makes union with Christ the mark of everyone who has life: eating means abiding, and without eating there is no life. By its own words, the Watchtower places the other sheep outside that life. | John 6:53, 56; 1 Cor. 10:17 |
+| **We aren't in the new covenant, but "Jehovah forgives the error of the other sheep on the basis of Jesus' shed 'blood of the covenant'" (w98 2/1).** | Scripture promises the covenant's forgiveness to those in the covenant. Christ calls the cup "my blood of the covenant" and tells all to drink. | Jer. 31:34; Heb. 8:12; Matt. 26:27–28 |
+| **"It is not true of the 'other sheep' that Jesus and they are mutually in union with one another as members of his body" (w52 2/15).** | John 6 makes union with Christ the mark of everyone who has life: eating means abiding, and without eating there is no life. By its own words, the Watchtower places the other sheep outside that life. | John 6:53, 56; 1 Cor. 10:17 |
 
 **Pitfalls**
 

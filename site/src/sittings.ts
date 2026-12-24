@@ -16,11 +16,13 @@ export interface Caps {
   ceilingMicros: number;
   aimListenMs: number;
   partTurns: number | null;
+  // Turns kept back from the talk's end: in practice the second try (blueprint #511, D8) always has the next turn.
+  reserveTurns: number;
 }
 
 export const CAPS: Record<Mode, Caps> = {
-  training: { aimTurns: 40, ceilingTurns: 45, aimMicros: usd(0.9), ceilingMicros: usd(1), aimListenMs: 25 * 60_000, partTurns: 20 },
-  practice: { aimTurns: 20, ceilingTurns: 25, aimMicros: usd(0.6), ceilingMicros: usd(0.7), aimListenMs: 12 * 60_000, partTurns: null },
+  training: { aimTurns: 40, ceilingTurns: 45, aimMicros: usd(0.9), ceilingMicros: usd(1), aimListenMs: 25 * 60_000, partTurns: 20, reserveTurns: 0 },
+  practice: { aimTurns: 20, ceilingTurns: 25, aimMicros: usd(0.6), ceilingMicros: usd(0.7), aimListenMs: 12 * 60_000, partTurns: null, reserveTurns: 1 },
 };
 
 const WIND_DOWN_TURNS_BEFORE = 5;
@@ -153,12 +155,12 @@ export interface Plan {
 
 export function plan(c: Counts, caps: Caps = CAPS.training): Plan {
   const aimReached = c.turns >= caps.aimTurns || c.costMicros >= caps.aimMicros || c.listenMs >= caps.aimListenMs;
-  const ceiling = c.turns >= caps.ceilingTurns || c.costMicros >= caps.ceilingMicros;
+  const ceiling = c.turns >= caps.ceilingTurns - caps.reserveTurns || c.costMicros >= caps.ceilingMicros;
   return {
     closing: ceiling || (aimReached && !c.inProgress),
     overtime: aimReached && c.inProgress && !ceiling,
     windDown:
-      c.turns >= caps.aimTurns - WIND_DOWN_TURNS_BEFORE ||
+      c.turns >= caps.aimTurns - WIND_DOWN_TURNS_BEFORE - caps.reserveTurns ||
       c.costMicros > caps.aimMicros * WIND_DOWN_SHARE ||
       c.listenMs > caps.aimListenMs * WIND_DOWN_SHARE,
     // In training, once a part's end would close the sitting: 20 turns, $0.45 before this turn, or past the aim.

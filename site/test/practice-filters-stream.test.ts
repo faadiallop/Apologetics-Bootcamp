@@ -7,7 +7,7 @@ import { expect, it } from "vitest";
 import { oneAskFilter, withOneAsk } from "../src/hint";
 import { ownNameFilter, withoutOwnName } from "../src/member-name";
 import { ungivenNamesFilter, withoutUngivenNames } from "../src/given-names";
-const pieces = ["<member>", "</member>", "Barry", "Barry's", "Barry,", "Barry.", "Here's Barry.", "Thanks,", "I", "you,", "Jordan,", "Jordan.", "but", "and", "do", "you", "think?", "Time out.", "Coach here.", "Try asking him,", "\"Why?\"", "\"What", "is", "it,", "and", "why?\"", "Back to Barry.", "Grace,", "know,", "honest,", ".", "?", "\n\n", "Mark.", "so", "'"];
+const pieces = ["<member>", "</member>", "Barry", "Barry's", "Barry,", "Barry.", "Here's Barry.", "Thanks,", "I", "you,", "Jordan,", "Jordan.", "but", "and", "do", "you", "think?", "Time out.", "Coach here.", "Try asking him,", "\"Why?\"", "\"What", "is", "it,", "and", "why?\"", "Back to Barry.", "Grace,", "know,", "honest,", ".", "?", "\n\n", "Mark.", "so", "'", "Father", "Father,", "Father.", "Son", "has", "doesn't", "wouldn't", "here", "in his head", "believes"];
 it("streamed through all three filters, a practice reply comes out as it does whole", () => {
   let seed = 5; const next = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
   let bad = 0;

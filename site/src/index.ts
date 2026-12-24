@@ -1,10 +1,11 @@
 import { makeBridgeModels, makeModels } from "./anthropic";
 import { coachCheck, downAnswer, keepTrouble, troubleNow, whyDown } from "./coach-down";
-import { makeAnswerCheck } from "./point-check";
+import { makeAnswerCheck, makeBridgeCheck, makeFitCheck } from "./point-check";
 import { generateCode, hashCode, openCode, sealCode, same } from "./auth";
 import { GROUP_IDS, checkCard, dayIn, endsAPart, freshCard, lessonUnderWay, mergeCard, withCounts, zoneOf } from "./card";
 import type { GroupId } from "./card";
-import { PRACTICE_START, newPracticeSession, newSession, resumeTurn, sameDrillTurn, takeTurn } from "./engine";
+import { PRACTICE_START, newPracticeSession, newSession, resumeTurn, sameDrillTurn, takeTry, takeTurn } from "./engine";
+import { tryFinish } from "./ending";
 import type { Keep, Session } from "./engine";
 import { lengthOf } from "./length";
 import { GROUPS } from "./materials";
@@ -20,6 +21,8 @@ import { check, daysLeftInMonth, limitsFromEnv, siteDailyAllowance } from "./quo
 import type { Spend } from "./quota";
 import { CAPS, IDLE_MS, SITTINGS_A_DAY, closesAfter, ensureSittings, idle, latestSitting, listened, plan, refusal, sittingsLeft, sittingsStarted, utcDay } from "./sittings";
 import type { Plan, Sitting } from "./sittings";
+import { ensureOwnAnswers, keepOwnAnswer, newestOwnAnswers, withoutNames } from "./own-answers";
+import { givenNames } from "./given-names";
 
 export interface Env {
   DB: D1Database;
@@ -38,6 +41,7 @@ const MAX_MESSAGE = 1500;
 const PRACTICE_ID = "practice-";
 const TRAINED_SINCE = "You've trained since then somewhere else. Continue from home to carry on from there.";
 const SITTING_DONE = "This sitting is done. Start the next one from home; your card is saved.";
+const TRY_LATE = "That try came after the sitting had gone quiet for an hour, so it is not counted.";
 
 const NO_KEY = "The site isn't set up yet: it has no key for the coach. Tell the person who runs it.";
 const LOCAL_HOSTS = new Set(["127.0.0.1", "localhost", "[::1]"]);
@@ -234,7 +238,9 @@ async function sessionStands(env: Env, user: User, url: URL): Promise<Response> 
 }
 
 // What a turn writes of its sitting: the open one carried on, or a new one started, closing an idle one.
-type SittingTurn = { mode: string; open: Sitting | null; idleOne: Sitting | null; his: number; plan: Plan; left: { today: number; month: number } };
+type SittingTurn = { mode: string; open: Sitting | null; idleOne: Sitting | null; his: number; plan: Plan; left: { today: number; month: number };
+  // His turns in the sitting, this one included, and its cost before this turn.
+  counts: { turns: number; costMicros: number } };
 
 function sittingWrites(
   env: Env,
@@ -256,18 +262,25 @@ function sittingWrites(
   return writes;
 }
 
+// Why a reply was spoken in the browser's voice and not the new one.
+const WHY_BROWSER = ["not offered", "not downloaded", "can't run", "failed"];
+
 async function turn(request: Request, env: Env, user: User, ctx: ExecutionContext): Promise<Response> {
   const body = (await request.json().catch(() => null)) as
-    | { session_id?: string; group?: string; text?: string; wait_ms?: unknown; resume?: unknown; again?: unknown; tz?: unknown; new_sitting?: unknown;
+    | { session_id?: string; group?: string; text?: string; wait_ms?: unknown; voice?: unknown; voice_why?: unknown; resume?: unknown; again?: unknown; tz?: unknown; new_sitting?: unknown; skip?: unknown;
         practice?: { topic?: unknown; member?: unknown } }
     | null;
   const previousWait = typeof body?.wait_ms === "number" && body.wait_ms >= 0 && body.wait_ms < 600_000 ? Math.round(body.wait_ms) : undefined;
+  // Which voice he heard that reply in (blueprint #537, C27). Only the page's own words for it are logged.
+  const previousVoice = body?.voice === "new" || body?.voice === "browser" ? body.voice : undefined;
+  const previousVoiceWhy = previousVoice === "browser" ? WHY_BROWSER.find((why) => why === body?.voice_why) : undefined;
   let text = (body?.text ?? "").trim();
   const resuming = body?.resume === true && Boolean(body?.session_id);
+  const skipping = body?.skip === true && Boolean(body?.session_id) && !resuming;
   const again = resuming && body?.again === true;
   const zone = zoneOf(body?.tz);
   const practice = !body?.session_id && body?.practice && typeof body.practice === "object" ? body.practice : null;
-  if (!text && !resuming && !practice) return json({ error: "Say something first." }, 400);
+  if (!text && !resuming && !practice && !skipping) return json({ error: "Say something first." }, 400);
   if (text.length > MAX_MESSAGE) return json({ error: `Keep a message under ${MAX_MESSAGE} characters.` }, 400);
   if (await killed(env)) return json({ error: "Training is paused for now.", reason: "paused" }, 503);
   if (noKey(env, request)) return json({ error: NO_KEY, reason: "no key" }, 503);
@@ -277,6 +290,8 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
   let id = body?.session_id;
   let group = body?.group ?? "";
   let session: Session;
+  // The trainee's second try, made in words or skipped (blueprint #511, D6): it is not a turn of the coach's.
+  let trying = false;
 
   if (id) {
     const newer = await newerTraining(env, user, id);
@@ -288,9 +303,11 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
     group = row.grp;
     session = JSON.parse(row.state) as Session;
     const laterDay = dayIn(row.updated_at, zone) !== today;
+    trying = !resuming && Boolean(session.second) && Boolean(text || skipping);
+    if (skipping && !trying) return json({ error: "There is no second try to skip.", reason: "no-try", session_id: id }, 409);
     if (again) text = sameDrillTurn(session);
     else if (resuming) text = resumeTurn(session, laterDay, today);
-    else if (laterDay) text += `\n\n[Site note, not said by the trainee: today is ${today}. He has come back to this session after a break.]`;
+    else if (laterDay && !trying) text += `\n\n[Site note, not said by the trainee: today is ${today}. He has come back to this session after a break.]`;
   } else if (practice) {
     if (!GROUPS[group]) return json({ error: "Choose a group first.", groups: Object.keys(GROUPS) }, 400);
     const start = practiceStart(group as GroupId, practice, undefined, user.name);
@@ -323,6 +340,8 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
     if (latest && latest.closed_at !== null && body?.new_sitting !== true)
       return json({ error: SITTING_DONE, reason: "sitting-closed", session_id: body?.session_id }, 409);
     const goesOn = latest && latest.closed_at === null && !idle(latest, now.getTime()) ? latest : null;
+    // A try after an hour idle is refused, and nothing is counted for it: it never starts a sitting of its own.
+    if (trying && !goesOn) return json({ error: TRY_LATE, reason: "try-late", session_id: body?.session_id }, 409);
     const started = await sittingsStarted(env.DB, user.id, now);
     if (!goesOn) {
       const refused = refusal(started, now, zone);
@@ -334,9 +353,9 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
     const mode = session.mode ?? "training";
     const inProgress = mode === "practice" || session.roundStart !== null || (goesOn !== null && lessonUnderWay((await newestCard(env, user.id, group)).fields));
     // A resume, an again or a practice's start carries none of his words, so it is not one of his turns.
-    const his = resuming || practice ? 0 : 1;
+    const his = resuming || practice || skipping ? 0 : 1;
     const counts = { turns: (goesOn?.turns ?? 0) + his, costMicros: goesOn?.cost_micros ?? 0, listenMs: goesOn?.listen_ms ?? 0, inProgress };
-    sitting = { mode, open: goesOn, idleOne: latest && !goesOn && latest.closed_at === null ? latest : null, his, plan: plan(counts, CAPS[mode]),
+    sitting = { mode, open: goesOn, idleOne: latest && !goesOn && latest.closed_at === null ? latest : null, his, plan: plan(counts, CAPS[mode]), counts,
       left: sittingsLeft(goesOn ? started : { today: started.today + 1, month: started.month + 1 }) };
   }
 
@@ -346,9 +365,17 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
   const record = (role: "coach", model: string, usage: Usage) =>
     used.push({ role, model, usage, cost: costMicros(model, usage), doneMs: Date.now() - began });
   const mode = session.mode ?? "training";
+  const findAnswer = mode === "practice" && !onSubscription(env, request) ? makeAnswerCheck(env.ANTHROPIC_API_KEY, record) : undefined;
+  const bridgeUrl = env.COACH_BRIDGE_URL || "http://127.0.0.1:8788";
+  // The bridge asks the check itself for the ending's claim, so only the second try asks it from here (issue #522).
+  const findInTry = findAnswer ?? (mode === "practice" && onSubscription(env, request) ? makeBridgeCheck(bridgeUrl) : undefined);
   const models = onSubscription(env, request)
-    ? makeBridgeModels(env.COACH_BRIDGE_URL || "http://127.0.0.1:8788", id, group, record, mode)
-    : makeModels(env.ANTHROPIC_API_KEY, group, record, mode, mode === "practice" ? makeAnswerCheck(env.ANTHROPIC_API_KEY, record) : undefined);
+    ? makeBridgeModels(bridgeUrl, id, group, record, mode)
+    : makeModels(env.ANTHROPIC_API_KEY, group, record, mode, findAnswer, mode === "practice" ? makeFitCheck(env.ANTHROPIC_API_KEY, record) : undefined);
+  // A second try is offered only while the sitting has a turn left for it and its cost is under the practice's stop; the
+  // owner has no sittings, so none of these limits (blueprint #511, C30).
+  const canTry = () =>
+    !sitting || (sitting.counts.turns < CAPS[mode].ceilingTurns && sitting.counts.costMicros + used.reduce((sum, u) => sum + u.cost, 0) < CAPS[mode].ceilingMicros);
 
   const { readable, writable } = new TransformStream<Uint8Array, Uint8Array>();
   const writer = writable.getWriter();
@@ -380,17 +407,21 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
     let result: Awaited<ReturnType<typeof takeTurn>> | null = null;
     let failure: unknown = null;
     try {
-      result = await takeTurn(session, text, models, (words) => {
+      const speak = (words: string) => {
         if (firstWordMs === null && words.trim()) firstWordMs = Date.now() - began;
         void send({ say: words });
-      }, keep, sitting?.plan);
+      };
+      result = trying
+        ? await takeTry(session, group as GroupId, skipping ? "" : text, findInTry, speak)
+        : await takeTurn(session, text, models, speak, keep, sitting?.plan, canTry);
     } catch (error) {
       failure = error;
     }
 
     const spent = used.reduce((sum, u) => sum + u.cost, 0);
     const roundEnded = Boolean(result?.round?.startsWith("ended"));
-    const closes = Boolean(sitting && result && (closesAfter(sitting.plan, { partEnded, roundEnded }) || (mode === "practice" && roundEnded)));
+    // The sitting stays open for a second try just offered, and closes after the try or its skip.
+    const closes = Boolean(sitting && result && (trying || (!session.second && (closesAfter(sitting.plan, { partEnded, roundEnded }) || (mode === "practice" && roundEnded)))));
     const writes = used.map((u) =>
       env.DB.prepare(
         `INSERT INTO usage (user_id, session_id, day, at, role, model, input_tokens, output_tokens, cache_read_tokens, cache_write_tokens, cost_micros)
@@ -421,6 +452,19 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
     }
     if (writes.length) await env.DB.batch(writes);
 
+    // An answer of the coach's own that was spoken is kept for the owner, with nothing of the trainee's. If it can't be
+    // kept, the coaching has been spoken all the same, and the log says so (blueprint #511, C23).
+    const own = result?.practiceEnd?.own;
+    if (own) {
+      try {
+        await ensureOwnAnswers(env.DB);
+        const names = [user.name, ...givenNames(session.lines.filter((l) => l.speaker === "trainee").map((l) => l.text))];
+        await keepOwnAnswer(env.DB, day(now), group, { ...own, member_line: withoutNames(own.member_line, names) }).run();
+      } catch (error) {
+        console.error(JSON.stringify({ event: "own answer not kept", user: user.id, session: id, group, error: String(error).slice(0, 300) }));
+      }
+    }
+
     const length = result ? lengthOf(result.reply) : undefined;
     console.log(JSON.stringify({
       event: result ? "turn" : "turn failed",
@@ -438,6 +482,8 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
       calls: used.map((u) => u.role + ":" + u.model),
       first_word_ms: firstWordMs,
       previous_wait_ms: previousWait,
+      previous_voice: previousVoice,
+      previous_voice_why: previousVoiceWhy,
       call_done_ms: used.map((u) => u.doneMs),
       ms: Date.now() - began,
       cost_usd: spent / 1_000_000,
@@ -460,6 +506,7 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
       card_saved: Boolean(cardWrite),
       sitting_closed: closes,
       sittings_left: sitting?.left ?? null,
+      ...(session.second ? { second_try: { finish: tryFinish(group as GroupId, session.second) } } : {}),
       ...(result.practiceEnd
         ? { practice_end: { worked: result.practiceEnd.worked, try_saying: result.practiceEnd.try_saying,
             next: nextPractice(group as GroupId, result.practiceEnd.next_topic, result.practiceEnd.next_member) } }
@@ -599,6 +646,12 @@ function listenStreamed(request: Request, env: Env, ctx: ExecutionContext): Resp
   return new Response(null, { status: 101, webSocket: page });
 }
 
+// Whether the owner has offered the new voices to everyone (blueprint #537, C26). Until he does, only the trial link does.
+async function newVoicesOffered(env: Env): Promise<boolean> {
+  const row = await env.DB.prepare("SELECT value FROM settings WHERE key = 'new_voices'").first<{ value: string }>();
+  return row?.value === "1";
+}
+
 async function status(env: Env, user: User): Promise<Response> {
   const now = new Date();
   const limits = limitsFromEnv(env as Record<string, string | undefined>);
@@ -613,6 +666,7 @@ async function status(env: Env, user: User): Promise<Response> {
     hearing: hearing(env),
     allowance: !user.owner,
     paused: await killed(env),
+    new_voices: await newVoicesOffered(env),
     ...(user.owner ? { coach_trouble: await troubleNow(env.DB) } : {}),
     spent_usd: { you_today: dollars(spend.userDay), you_month: dollars(spend.userMonth), site_today: dollars(spend.siteDay), site_month: dollars(spend.siteMonth) },
     limits_usd: {
@@ -780,8 +834,16 @@ export default {
       if (pathname === "/api/admin/users" && request.method === "POST") return invite(request, env);
       if (pathname === "/api/admin/users/active" && request.method === "POST") return setActive(request, env);
       if (pathname === "/api/admin/signins" && request.method === "GET") return listSignins(env);
+      if (pathname === "/api/admin/own-answers" && request.method === "GET") return json({ answers: await newestOwnAnswers(env.DB) });
       if (pathname === "/api/admin/sessions" && request.method === "GET") return listSessions(env, new URL(request.url));
       if (pathname === "/api/admin/session" && request.method === "GET") return readSession(env, new URL(request.url));
+      if (pathname === "/api/admin/new-voices" && request.method === "POST") {
+        const body = (await request.json().catch(() => null)) as { offered?: boolean } | null;
+        await env.DB.prepare("INSERT INTO settings (key, value) VALUES ('new_voices', ?1) ON CONFLICT(key) DO UPDATE SET value = ?1")
+          .bind(body?.offered ? "1" : "0")
+          .run();
+        return json({ offered: Boolean(body?.offered) });
+      }
       if (pathname === "/api/admin/pause" && request.method === "POST") {
         const body = (await request.json().catch(() => null)) as { paused?: boolean } | null;
         await env.DB.prepare("INSERT INTO settings (key, value) VALUES ('kill', ?1) ON CONFLICT(key) DO UPDATE SET value = ?1")

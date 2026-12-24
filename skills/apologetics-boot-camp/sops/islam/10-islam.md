@@ -7,7 +7,7 @@ The Qur'an claims to confirm the Torah and Gospel that Jews and Christians held 
 | Group | Muslims, Sunni and Shia alike (the method uses only the Qur'an, which all accept) |
 | SOP name | The Islamic Dilemma |
 | Main source | Christopher W. Frost, *The Islamic Dilemma* (2026) |
-| Editions quoted | Bible: BSB. Qur'an: M. H. Shakir, as in Frost |
+| Editions quoted | Bible: BSB. Qur'an: Translation by Talal Itani, [ClearQuran.com](https://clearquran.com) (Allah Edition, [CC BY-ND 4.0](https://creativecommons.org/licenses/by-nd/4.0/)); Q 5:48 from Marmaduke Pickthall (1930), named where it is quoted |
 | Last reviewed | Nov 22, 2026 |
 
 ## Short version
@@ -18,7 +18,7 @@ The Qur'an claims to confirm the Torah and Gospel that Jews and Christians held 
 
 **Ask, in order.** Wait in silence after the question that exposes the flaw.
 
-1. "When Q 5:68 tells the Jews and Christians of Muhammad's day to keep up the Tawrat and the Injil, which books did they have?"
+1. "When Q 5:68 tells the Jews and Christians of Muhammad's day to uphold the Tawrat and the Injil, which books did they have?"
 2. "What do the Gospels say happened to Jesus? What does the Qur'an say?" (Mark 15:24, 37; Q 4:157)
 3. "Can a book confirm another book and deny its central event?"
 4. **Sibling Rivalry:** "Were the Torah and Gospel corrupted before Muhammad, after him, or never?" *Before:* the Qur'an told them to keep corrupted books. *After:* the copies made before him read as ours do. *Never:* the cross stands.
@@ -68,7 +68,7 @@ A Muslim holds the Qur'an to be Allah's own word, and most today believe the Bib
 
 **View of the earlier books.** The Qur'an names the Torah, Psalms and Gospel as revelations from Allah. It requires belief in Allah's books and messengers (Q 2:136; 2:285; 4:136). Most Muslims today hold that the Bible was corrupted (*tahrif*). Frost traces that hardened view to Ibn Hazm (d. 1064); earlier Muslim scholars often used the Bible as a source.
 
-**Jesus (Isa).** Son of Mary, born of a virgin, the Messiah, "a Word from Allah," a prophet who worked miracles "with Allah's permission" (Q 3:45–49). He is not the Son of God and not God (Q 4:171; 5:116), and he was not crucified (Q 4:157). Most Muslims believe someone else was made to look like him.
+**Jesus (Isa).** Son of Mary, born of a virgin, the Messiah, "a Word" from Allah (Q 3:45), a prophet who worked miracles "by Allah's leave" (Q 3:49). He is not the Son of God and not God (Q 4:171; 5:116), and he was not crucified (Q 4:157). Most Muslims believe someone else was made to look like him.
 
 **God (Allah).** One, with no son and no partner. He is not a father to anyone (Q 5:18; 6:101; 9:30). His love is given to the righteous and withheld from unbelievers (Q 3:32).
 
@@ -95,11 +95,11 @@ The argument has two premises and one conclusion. Get agreement on each premise 
 
 The Qur'an affirms these books in five independent ways. Martin Whittingham counts 119 verses that speak well of the earlier scripture against 21 that speak ill of it (cited in Frost).
 
-1. **It confirms them.** The word *musaddiq* ("confirming") is used of them in 18 verses. Some speak of what is "with you" now (Q 2:41; 2:91; 4:47), others more broadly (Q 3:3; 5:46).
-2. **It holds people accountable to them.** The Jews "have the Tawrat wherein is Allah's judgment" (Q 5:43). "Let the followers of the Injeel judge by what Allah has revealed in it" (Q 5:47). "You follow no good till you keep up the Tawrat and the Injeel" (Q 5:68).
-3. **It sends people to them.** "If you are in doubt as to what We have revealed to you, ask those who read the Book before you" (Q 10:94; also 16:43; 21:7).
+1. **It confirms them.** The word *musaddiq* ("confirming") is used of them in 18 verses. Some speak of the books they had then, "what is with you" (Q 2:41; also 2:91; 4:47), others more broadly (Q 3:3; 5:46).
+2. **It holds people accountable to them.** The Jews "have the Torah, in which is Allah's law" (Q 5:43). "So let the people of the Gospel rule according to what Allah revealed in it" (Q 5:47). "You have no basis until you uphold the Torah, and the Gospel, and what is revealed to you from your Lord" (Q 5:68).
+3. **It sends people to them.** "If you are in doubt about what We revealed to you, ask those who read the Scripture before you" (Q 10:94; also 16:43; 21:7).
 4. **It requires belief in them.** Muslims must believe in what was given to Moses and Jesus (Q 2:136; 4:136).
-5. **It says they were written and present.** Muhammad is one "whom they find written down with them in the Tawrat and the Injeel" (Q 7:157).
+5. **It says they were written and present.** Muhammad is one "whom they find mentioned in the Torah and the Gospel in their possession" (Q 7:157). The Arabic for "mentioned" is *maktub*, "written."
 
 Those books were the Torah and the four Gospels. Manuscripts from before Muhammad show their content: the Dead Sea Scrolls (4th century BC to 2nd century AD), Codex Sinaiticus (4th century) and the Ethiopian Garima Gospels (carbon-dated 330–650).
 
@@ -107,7 +107,7 @@ Those books were the Torah and the four Gospels. Manuscripts from before Muhamma
 
 | Teaching | Qur'an | Torah and Gospel (BSB) |
 | --- | --- | --- |
-| Jesus was crucified and died on the cross | Denied: "they did not kill him nor did they crucify him" (4:157) | Matt. 27:35; Mark 15:24, 37; Luke 23:33, 46; John 19:18, 30 |
+| Jesus was crucified and died on the cross | Denied: "they did not kill him, nor did they crucify him" (4:157) | Matt. 27:35; Mark 15:24, 37; Luke 23:33, 46; John 19:18, 30 |
 | Jesus is the Son of God | Denied (9:30; 4:171; 19:88–92) | Matt. 3:17; Mark 14:61–62; John 1:14 |
 | Jesus is God | Denied (5:72; 5:116) | John 1:1; John 20:28 |
 | God is Father to his people | Denied: punishment proves he is not their father (5:18) | Deut. 8:5; 32:6; Matt. 6:9 |
@@ -125,17 +125,28 @@ Frost presents this as an argument to the best explanation: the most likely acco
 #### Ground rules
 
 - **Use only the Qur'an.** Every sect accepts it, and it is the earliest Islamic source. Hadith and commentary differ by sect and open side doors.
-- **Use their terms.** Say Tawrat and Injil, so the talk stays on what the Qur'an means.
+- **Use their terms.** Say Tawrat and Injil, so the talk stays on what the Qur'an means. Itani's English has "Torah" and "Gospel" for them: quote him as he stands, and use the Arabic names in your own questions.
+- **Quote the Qur'an exactly, or tell it in your own words.** Itani lets anyone use his translation if no word is changed, so never reword a quotation. His is not Mustafa Khattab's *The Clear Quran*, so name the translator, not the title. In Spanish, tell the verse's sense as your own words, never as a quotation.
 - **Choose clear examples.** The crucifixion is plain in all four Gospels and needs no theology to explain.
 - **One premise at a time.** Don't argue too broadly. Win agreement on Premise 1 before Premise 2.
 - **Ask, don't only tell.** "What books did the Christians of Muhammad's day have when Q 5:47 told them to judge by the Injil?"
 - **If he won't hear the Qur'an quoted,** don't quote it (a mosque leader forbade it; Response Bank row 40). Ask what his book says about the Injil and let him say it. If he won't, speak of Jesus from the Injil itself, as Philip preached Jesus from the scripture the man already had (Acts 8:35). Walk "act wisely toward outsiders" (Col. 4:5–6), "He must gently reprove those who oppose him" (2 Tim. 2:24–25).
 
+#### Where translators differ
+
+He may know these verses in another English version, so know the difference before he points to it.
+
+| Verse | Itani | Others | What we say |
+| --- | --- | --- | --- |
+| Q 5:48 | "superseding it" | Pickthall "a watcher over it"; Yusuf Ali "guarding it in safety"; Arberry "assuring it." But Sahih International "a criterion over it" and Mustafa Khattab "a supreme authority on them" | Quote Pickthall, and name him: many translators speak of watching or guarding. If his version says "superseding," "criterion" or "authority," answer that too (B′) |
+| Q 5:47 | "rule according to what Allah revealed in it" | Pickthall and Yusuf Ali "judge by"; Arberry "judge according to" | Quote Itani. Our questions say "judge by," a fair rendering of the same Arabic verb |
+| Q 7:157 | "mentioned in the Torah and the Gospel in their possession" | Pickthall "described"; Arberry "written down with them"; Sahih International "written in what they have of the Torah and the Gospel" | Quote Itani, and give the Arabic for "mentioned": *maktub*, "written" |
+
 #### Question plan
 
 Run the dilemma as questions, following the three steps of Methodology: Questioning Them to Death. The Muslim already holds both premises; the questions set them side by side.
 
-1. **Gather.** "What is the Injil? Who gave it, and to whom?" "When Q 7:157 says the Injil is 'written down with them,' who had it?"
+1. **Gather.** "What is the Injil? Who gave it, and to whom?" "When Q 7:157 says the Gospel was 'in their possession,' who had it?"
 2. **Burden of proof.** "How do you know the Injil was changed? Where does the Qur'an say the text was corrupted?" "Has anyone ever found a different Injil?"
 3. **Lead.**
    - "In Q 5:47, what were the Christians of Muhammad's day told to judge by?"
@@ -154,7 +165,7 @@ Ask these last, after the Muslim has affirmed both premises. Every answer costs 
 | --- | --- | --- |
 | **Sibling Rivalry.** **"Q 5:47 tells the Christians of Muhammad's day to judge by the Injil. Was the Injil they had then reliable, or corrupted?"** | Q 5:47 (judge by it) and Q 4:157 (no crucifixion) | *Reliable:* it records the crucifixion, so the Qur'an denies what it confirmed. *Corrupted:* Allah commanded judging by a corrupt book, and the Qur'an confirmed it. *"The lost original," or hidden until the Mahdi (Shia):* then the command could not be obeyed. |
 | **Just the Facts.** **"Did the Gospels Christians held before Muhammad say Jesus was crucified and died?"** | The Qur'an's confirmation (Q 3:3; 5:46) and the manuscripts | *Yes:* the Qur'an confirmed books that teach his death on the cross. *No:* Codex Sinaiticus (4th century) says otherwise. *Recorded escape,* "he was put on the cross but survived" (Ahmadi; Response Bank row 35): then he takes the Gospels as witnesses, and they say he "breathed His last" (Mark 15:37), that the soldiers "saw that He was already dead" (John 19:33), and that Pilate had it confirmed by the centurion (Mark 15:44–45). Ask, "Which Gospel says he survived?" |
-| **Burden of proof (Columbo, step 2).** **"If the Qur'an confirms only the true parts, how do you know which parts are true without first assuming the Qur'an is right?"** | General confirmation and the question at issue | Any answer either names no test or assumes what is being tested. *Recorded escape,* "only an infallible Imam can sort true from corrupt" (Shia; Response Bank rows 32, 34): then the Christians whom Q 5:47 told to judge by the Injil could not obey, for no Imam had sorted it for them, and Q 7:157 says it was written "with them." Ask, "Was Allah commanding them to do what they could not do?" Scripture expects ordinary readers to know it (2 Tim. 3:15; Acts 17:11). |
+| **Burden of proof (Columbo, step 2).** **"If the Qur'an confirms only the true parts, how do you know which parts are true without first assuming the Qur'an is right?"** | General confirmation and the question at issue | Any answer either names no test or assumes what is being tested. *Recorded escape,* "only an infallible Imam can sort true from corrupt" (Shia; Response Bank rows 32, 34): then the Christians whom Q 5:47 told to judge by the Injil could not obey, for no Imam had sorted it for them, and Q 7:157 says it was "in their possession." Ask, "Was Allah commanding them to do what they could not do?" Scripture expects ordinary readers to know it (2 Tim. 3:15; Acts 17:11). |
 | **Sibling Rivalry.** **"Q 10:94 sends Muhammad, if in doubt, to those who read the Book before him. Would Allah send his prophet to a corrupted book for reassurance?"** | Q 10:94 and the corruption claim | *Yes:* Allah sends his prophet to falsehood. *No:* the Book they read was sound. *Recorded escape,* "it's only a data point, not the final judge" (Haqiqatjou): grant it, then ask, "On whether Jesus was crucified, what does that data point say?" The Gospels say he was (Matt. 27:35; John 19:18), so on that question it gives the doubter reason to doubt the Qur'an (Q 4:157). |
 
 ### B′. Their answers
@@ -163,12 +174,12 @@ Every common escape route either fails against the Qur'an's own words or makes t
 
 | They say | Reply | Support |
 | --- | --- | --- |
-| **"The Qur'an's Injil is a different book, given to Jesus, not the four Gospels."** | *Injil* comes from *euangelion*, the church's name for the four Gospels. The Qur'an retells stories found only in them and names the Injil beside one. It says the Injil was written down "with them." No other Gospel has ever been found. | Zechariah's silence and the name John (Luke 1:13–20, 59–61; Q 3:38–41; 19:7). The growing seed (Mark 4:26–29; Q 48:29, which names the Injil). The camel and the needle (Matt. 19:24; Q 7:40). Q 7:157. |
-| **"It means the original books, not what they had then."** | The Qur'an speaks of what they have now. Its Jesus confirmed the Torah of his own day, and manuscripts show what that Torah said. | "That which is with you" (Q 2:41; 4:47). "They have the Tawrat" (Q 5:43). Jesus confirming the Torah (Q 3:50). Dead Sea Scrolls; Septuagint. |
-| **"It confirms only the true parts."** | The Qur'an never says which parts. It condemns believing part of scripture and rejecting the rest. The parts it denies, the cross and the Son, are the center of the Gospel. The theory cannot be tested: agreement counts as confirmation and disagreement as correction. | Q 2:85; 6:91; 15:90–91. All four Gospels end at the cross. Frost notes the theory is absent from early Islamic scholarship. |
+| **"The Qur'an's Injil is a different book, given to Jesus, not the four Gospels."** | *Injil* comes from *euangelion*, the church's name for the four Gospels. The Qur'an retells stories found only in them and names the Injil beside one. It says the Injil was "in their possession." No other Gospel has ever been found. | Zechariah's silence and the name John (Luke 1:13–20, 59–61; Q 3:38–41; 19:7). The growing seed (Mark 4:26–29; Q 48:29, which names the Injil). The camel and the needle (Matt. 19:24; Q 7:40). Q 7:157. |
+| **"It means the original books, not what they had then."** | The Qur'an speaks of what they have now. Its Jesus confirmed the Torah of his own day, and manuscripts show what that Torah said. | "What is with you" (Q 2:41; also 4:47). "They have the Torah" (Q 5:43). Jesus confirming the Torah (Q 3:50). Dead Sea Scrolls; Septuagint. |
+| **"It confirms only the true parts."** | The Qur'an never says which parts. It condemns believing part of scripture and rejecting the rest. The parts it denies, the cross and the Son, are the center of the Gospel. The theory cannot be tested: agreement counts as confirmation and disagreement as correction. | Q 2:85; 6:91. All four Gospels end at the cross. Frost notes the theory is absent from early Islamic scholarship. |
 | **"The Jews and Christians corrupted the text."** | The four distortion verses describe twisting words aloud or twisting their meaning. The verses beside them confirm what they hold. You can only conceal a book you have. And if the text was corrupted before Muhammad, the Qur'an erred in confirming it. | Q 2:75; 4:46–47; 5:13–15; 5:41–43. Copies held by rival Jews and Christians across many languages agree. |
-| **"Q 2:79 says they wrote the book with their own hands."** | It speaks of "a party" of Jews, not all Jews or Christians. The next verse quotes their claim that hellfire lasts only a few days. That claim is in rabbinic writings, not the Torah, so the "book" is more likely those writings. | Q 2:75–80. Mishnah Eduyot 2:10; Talmud, Shabbat 33b (cited in Frost). |
-| **"Q 5:48 makes the Qur'an the corrector (*muhaymin*) over them."** | Most translations render it "guardian" or "watcher." Authority over something is not the same as correcting it. The same verse tells each community to strive in good with what it was given. What is judged is their "low desires," which are people's, not texts'. | Q 5:48 in Pickthall, Yusuf Ali, Arberry and others; Q 45:16–18. Nicolai Sinai's lexicon (cited in Frost). |
+| **"Q 2:79 says they wrote the book with their own hands."** | It speaks of "those who write" it, in a passage about "some of them" (Q 2:75), not of all Jews or Christians. Verse 80 quotes their claim that hellfire lasts only a few days. That claim is in rabbinic writings, not the Torah, so the "book" is more likely those writings. | Q 2:75–80. Mishnah Eduyot 2:10; Talmud, Shabbat 33b (cited in Frost). |
+| **"Q 5:48 makes the Qur'an the corrector (*muhaymin*) over them."** | Pickthall, himself a Muslim, renders it "a watcher over it." To watch over a book is not to correct it. Others give the Qur'an more authority: Itani has "superseding it," and Sahih International "a criterion over it." But authority over a book is not the same as correcting it, and the same verse says that the Qur'an confirms it. Ask, "Where does the Qur'an say which parts it corrects?" It also tells each community to compete in good with what it was given, and what it warns against is "their desires," which are people's, not texts'. | Q 5:48 in Pickthall; so too Yusuf Ali ("guarding it in safety") and Arberry ("assuring it"); Q 45:16–18. Response Bank row 17. Nicolai Sinai's lexicon (cited in Frost). |
 | **"It only appeared that Jesus was crucified."** | Then Allah deceived every eyewitness, including Jesus's own disciples. If God plants false memories, no testimony can be trusted, including the testimony that passed down the Qur'an. | Q 4:157. Tacitus and Josephus confirm the crucifixion. Every Gospel names witnesses (John 19:35). |
 | **"Christian scholars say the Bible is unreliable."** | That is beside the point. The question is what the Qur'an says about these books. If they were unreliable in Muhammad's day, the Qur'an erred in confirming them. | Frost, Part 1, Objections. Q 5:43–47. |
 

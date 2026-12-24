@@ -30,6 +30,24 @@ const cases: [string, string][] = [
   ["<member>Kostas, you're making me think.</member>", "<member>You're making me think.</member>"],
   ["<member>I have to go, Kostas's wife is waiting.</member>", "<member>I have to go, my wife is waiting.</member>"],
   ["<member>Good night Kostas and God bless.</member>", "<member>Good night and God bless.</member>"],
+  // Site rounds 51592197311 and 51596302001. The reports hold what was heard, with his name already out ("covered enough
+  // for today has to go", "Well here is no theologian", "the page doesn't carry that in his head", "has no page for
+  // that"), so the name is put back here where it was taken from.
+  ["<member>I think we've covered enough for today, Kostas has to go.</member>", "<member>I think we've covered enough for today, I have to go.</member>"],
+  ["<member>Well, Kostas here is no theologian.</member>", "<member>Well, I am no theologian.</member>"],
+  ["<member>I can't name you the page, Kostas doesn't carry that in his head.</member>", "<member>I can't name you the page, I don't carry that in my head.</member>"],
+  ["<member>I'm not the one to say where the Church lifted it, Kostas has no page for that. He is risen.</member>", "<member>I'm not the one to say where the Church lifted it, I have no page for that. He is risen.</member>"],
+  ["<member>Kostas just knows the icons.</member>", "<member>I just know the icons.</member>"],
+  ["<member>Kostas wouldn't know that.</member>", "<member>I wouldn't know that.</member>"],
+  ["<member>I think we've covered enough, Father Kostas has to go.</member>", "<member>I think we've covered enough, I have to go.</member>"],
+  ["<member>Father Kostas here would say the same.</member>", "<member>I would say the same.</member>"],
+  // What is said of God, and a question put to them, stay as they are.
+  ["<member>Kostas believes God himself became man.</member>", "<member>I believe God himself became man.</member>"],
+  ["<member>I go to the Father, Kostas said so.</member>", "<member>I go to the Father, I said so.</member>"],
+  ["<member>The Father Kostas prays to is the Father of Jesus.</member>", "<member>The Father I pray to is the Father of Jesus.</member>"],
+  ["<member>Tell me, Kostas does your Bible say that?</member>", "<member>Tell me does your Bible say that?</member>"],
+  ["<member>Tell me, Kostas did you ever read it?</member>", "<member>Tell me did you ever read it?</member>"],
+  ["<member>Kostas, is it wrong to kiss it?</member>", "<member>Is it wrong to kiss it?</member>"],
 ];
 
 describe("a name the website chose comes out of every line of his", () => {

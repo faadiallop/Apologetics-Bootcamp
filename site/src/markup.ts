@@ -30,3 +30,32 @@ export function toolMarkupFilter(say: (text: string) => void) {
     },
   };
 }
+
+// A label a model writes before the scene of a practice ("Scene:", "**Setting:**"): a person would not say it aloud
+// (blueprint #511, C8). Only the start of the opening is read for it.
+const LABEL = /^\s*(?:\*\*|__|\*|_)?\s*(?:Scene|Setting|Setup)\s*(?:\*\*|__|\*|_)?\s*[:–—-]\s*(?:\*\*|__|\*|_)?\s*/i;
+const LABEL_ROOM = 16;
+
+export const withoutLabel = (text: string) => text.replace(LABEL, "");
+
+/** Passes on what is said, less a label at its very start. It holds the first few words until it can tell. */
+export function labelFilter(say: (text: string) => void) {
+  let held = "";
+  let decided = false;
+  const decide = () => {
+    decided = true;
+    const out = withoutLabel(held);
+    held = "";
+    if (out) say(out);
+  };
+  return {
+    push(delta: string) {
+      if (decided) return say(delta);
+      held += delta;
+      if (held.length >= LABEL_ROOM) decide();
+    },
+    flush() {
+      if (!decided) decide();
+    },
+  };
+}

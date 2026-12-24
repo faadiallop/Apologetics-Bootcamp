@@ -10,6 +10,7 @@ import { askClaude, claudeCommand } from "./claude-cli.mjs";
 import { practiceChecks, turnLogReader, waits } from "./turn-log.mjs";
 import { practiceShapeChecks } from "./practice-shape.mjs";
 import { gradeTranscript } from "./grade.mjs";
+import { groupMaterial } from "./group-material.mjs";
 import { heardLines } from "./heard.mjs";
 import { chance, fillPractice, membersOf, pickTopic, sitePicked, topicsOffered } from "./practice-sample.mjs";
 import { saysEnd, unheardReply, withoutSentenceMarks } from "./reply-marks.mjs";
@@ -327,11 +328,12 @@ ${round.questions.map((q, i) => `${i + 1}. ${q}`).join("\n")}`;
 }
 
 async function grade(statements, transcript) {
-  return gradeTranscript(statements, transcript, (prompt, schema) => claude(prompt, { model: GRADER_MODEL, schema }));
+  return gradeTranscript(statements, transcript, (prompt, schema) => claude(prompt, { model: GRADER_MODEL, schema }),
+    round.material ? groupMaterial(round.group, round.topicName) : "");
 }
 
 function claude(prompt, options) {
-  return askClaude(CLAUDE, prompt, options);
+  return askClaude(CLAUDE, prompt, { ...options, spent: (usd) => { report.agents_usd = (report.agents_usd ?? 0) + usd; } });
 }
 
 function fakeSpeech() { return `
@@ -508,8 +510,10 @@ function finish() {
   const all = [...report.checks, ...report.graded];
   report.pass = all.length > 0 && all.every((c) => c.pass);
   const cost = report.cost_usd === undefined ? "cost not read" : `cost $${report.cost_usd.toFixed(2)} of a $${CAP.toFixed(2)} cap`;
+  // What the trainee and the grader used, beside the site's own cost.
+  const agents = report.agents_usd === undefined ? "" : `the trainee and the grader used $${report.agents_usd.toFixed(2)} more`;
   const wait = waits(logged);
-  report.summary = `${report.trainee || report.round}, \`${report.group}\`${report.topic ? `, topic \`${report.topic}\`` : ""}: ${report.transcript.filter((l) => l.speaker === "site").length} replies, ${cost}. `
+  report.summary = `${report.trainee || report.round}, \`${report.group}\`${report.topic ? `, topic \`${report.topic}\`` : ""}: ${report.transcript.filter((l) => l.speaker === "site").length} replies, ${cost}${agents ? `; ${agents}` : ""}. `
     + `${report.ended ?? "The round did not run to its end"}. `
     + `Script checks: ${report.checks.filter((c) => c.pass).length} of ${report.checks.length} passed.`
     + (wait ? ` ${wait}` : "");
@@ -517,7 +521,7 @@ function finish() {
   const mark = (p) => (p ? "✅" : "❌");
   const lines = round.tester
     ? [`## Tester round: ${report.round}`, "", report.summary, "", "Read afterwards, not graded: nothing below passes or fails a release.", ""]
-    : [`## Site round: ${report.round}`, "", `${report.pass ? "Passed" : "Failed"}. Group \`${report.group}\`${report.topic ? `, topic \`${report.topic}\`` : ""}, ${cost}.`, ""];
+    : [`## Site round: ${report.round}`, "", `${report.pass ? "Passed" : "Failed"}. Group \`${report.group}\`${report.topic ? `, topic \`${report.topic}\`` : ""}, ${cost}${agents ? `; ${agents}` : ""}.`, ""];
   if (report.topic && !report.pass && !round.tester) {
     const again = report.topic.startsWith("any") ? "any" : report.topic;
     lines.push(`To run it again${again === "any" ? " through Any topic" : " on the same topic"}: \`node rounds/run.mjs --round ${report.round} --group ${report.group} --topic ${again}\`.`, "");

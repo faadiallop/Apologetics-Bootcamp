@@ -2,9 +2,9 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type Anthropic from "@anthropic-ai/sdk";
 import { CHECKED, coachRequest, coachWith, makeBridgeModels } from "../src/anthropic";
 import type { CoachResponse } from "../src/anthropic";
-import { ANSWER_SLOT, LINES_SLOT, POINT_CHECK_MODEL, answerCheckRequest, conversationLines, makeAnswerCheck } from "../src/point-check";
+import { ANSWER_SLOT, LINES_SLOT, POINT_CHECK_MODEL, answerCheckRequest, conversationLines, fitRequest, fitRequests, makeAnswerCheck, makeFitCheck } from "../src/point-check";
 import { bankRows, bankClaims } from "../src/practice";
-import { filled, findAnswer } from "../local/point-check.mjs";
+import { askFit, filled, findAnswer } from "../local/point-check.mjs";
 import { oneOf, said as words } from "./wordings";
 
 // The answer check (src/point-check.ts): the coach hands over one claim of the member's with check_point, and the
@@ -120,16 +120,16 @@ const TRY = "Which thing in Paul's message do the Gospels lack?";
 const ROW_69 = new Map(bankClaims("islam")).get(69)!;
 const check = (claim: string, id = "c1", more = {}) => ({ type: "tool_use", id, name: "check_point", input: { claim, row: 69, row_says: ROW_69, next_words: "Which Injil do you mean?", answer: ANSWER, try_saying: TRY, ...more } });
 const end = (id = "e1", worked = "Paul's letters came before the Gospels were set down.") => ({ type: "tool_use", id, name: "end_practice", input: {
-  reply_to_them: "", worked, next_topic: "paul", next_member: "Academic" } });
+  worked, next_topic: "paul", next_member: "Academic" } });
 const resultsOf = (messages: Anthropic.MessageParam[]) => JSON.stringify(messages.at(-1));
 const holds = (text: string) => JSON.stringify(text).slice(1, -1);
 
 /** The site's own turn, with the check finding as given; what it said, the reply, what the coach was sent, and the checks asked. */
-async function site(turns: Block[][], found: string[] | null, again = found) {
+async function site(turns: Block[][], found: string[] | null, again = found, talk = history) {
   const { sent, call } = scripted(turns);
   const asked: [string, string[]][] = [];
   let said = "";
-  const reply = await coachWith(() => {}, practiceTools, "islam", call, async (answer, lines) => (asked.push([answer, lines]), [found, again])).coach(history, (t) => (said += t));
+  const reply = await coachWith(() => {}, practiceTools, "islam", call, async (answer, lines) => (asked.push([answer, lines]), [found, again])).coach(talk, (t) => (said += t));
   return { said, reply, sent, asked };
 }
 
@@ -175,16 +175,16 @@ describe("the website takes the ending's parts and says the ending itself", () =
     expect(resultsOf(sent[1])).toContain(holds(CHECKED.notHis));
     expect(resultsOf(sent[2])).toContain(holds(CHECKED.noClaim));
     expect(asked).toHaveLength(0);
-    expect(reply.text).toMatch(new RegExp(`Coach here\\. ${oneOf("worked", `"${theirs}"`)} ${oneOf("next", "Did Paul change Jesus' message?", "an Academic")}$`));
+    expect(reply.text).toMatch(new RegExp(`Coach here\\. ${oneOf("worked", `"${theirs}"`)} ${oneOf("next", "Did Paul change Jesus' message?", "an academic")}$`));
   });
 
-  it("sends back a claim she had too few turns to answer, and a row the bank does not hold, and takes the next claim", async () => {
-    const late = await site([[check("Well, God does not let one soul bear another's burden.")], [check(PAUL, "c2")], [end()]], []);
+  it("takes a claim she had too few turns to answer, and sends back a row the bank does not hold", async () => {
+    const late = await site([[check("Well, God does not let one soul bear another's burden.", "c1", { next_words: "" })], [check(PAUL, "c2")], [end()]], []);
     // Two turns of hers follow that claim, so it is taken; only his last line comes too late.
     expect(resultsOf(late.sent[1])).toContain(holds(CHECKED.taken));
-    const last = await site([[check("That he died for sins. I should get back to work.")], [check(PAUL, "c2")], [end()]], []);
-    expect(resultsOf(last.sent[1])).toContain(holds(CHECKED.tooLate));
-    expect(resultsOf(last.sent[2])).toContain(holds(CHECKED.taken));
+    const last = await site([[check("That he died for sins. I should get back to work.", "c1", { next_words: "" })], [check(PAUL, "c2")], [end()]], []);
+    // Blueprint #511, C17: a claim with too little time after it is taken, and she is told nothing of leaving it out.
+    expect(resultsOf(last.sent[1])).toContain(holds(CHECKED.taken));
     const row = await site([[check(PAUL, "c1", { row: 999 })], [check(PAUL, "c2")], [end()]], []);
     expect(resultsOf(row.sent[1])).toContain(holds(CHECKED.noRow));
     expect(row.said).toMatch(new RegExp(oneOf("toWorkOn", `"${PAUL}"`)));
@@ -213,7 +213,7 @@ describe("the website takes the ending's parts and says the ending itself", () =
 
   it("passes on the coach's words in a turn that ends nothing, once the call ends", async () => {
     const hint = "Time out. Coach here. Try asking him, \"Which verse?\" Back to Hassan.";
-    const { said, reply } = await site([[{ type: "text", text: hint }]], []);
+    const { said, reply } = await site([[{ type: "text", text: hint }]], [], [], [...history.slice(0, -1), { role: "user" as const, content: "Time out." }]);
     expect(said).toBe(hint);
     expect(reply.text).toBe(hint);
   });
@@ -305,5 +305,107 @@ describe("the site's answers to the ending's parts", () => {
   it("have a reply for every verdict on a claim or an end", async () => {
     const { CLAIM_REPLIES, END_REPLIES } = await import("../src/ending-parts.mjs");
     for (const name of [...Object.values(CLAIM_REPLIES), ...Object.values(END_REPLIES)]) expect(CHECKED[name as keyof typeof CHECKED], name).toMatch(/\S/);
+  });
+});
+
+// Issue #522: whether the coach's answer is one to the words he quoted (src/ending-parts.mjs, judgeFit).
+describe("the fit check", () => {
+  const CLAIM = "It still does not change that he slept like any other man.", HOUR = "Ask why it names the Son above the angels.", ROW = "Jesus didn't know the hour of the end.";
+  const LINES = ["Trainee: What do they mean by Son of God?", `Member: ${CLAIM}`];
+  const answersWith = (text: string, seen: { system: string; messages: { content: string }[] }[] = []) =>
+    vi.stubGlobal("fetch", async (_url: string, init: { body: string }) => {
+      seen.push(JSON.parse(init.body));
+      return new Response(JSON.stringify({ model: POINT_CHECK_MODEL, usage: { input_tokens: 1, output_tokens: 1 }, content: [{ type: "text", text }] }), { status: 200, headers: { "content-type": "application/json" } });
+    });
+
+  it("asks a small request with his words, the lines they stand in and the answer, and counts a doubt for the answer", () => {
+    const { model, output_config, messages: [{ content }] } = fitRequest(CLAIM, HOUR, LINES);
+    expect(model).toBe("claude-haiku-5-5");
+    expect(output_config).toEqual({ effort: "low" });
+    for (const part of [LINES.join("\n"), `The member's words: ${CLAIM}`, `The coach's answer: ${HOUR}`, "Do not judge whether the answer is true or strong", "When you are unsure, count it as an answer to his words", '"Replies: yes" or "Replies: no"'])
+      expect(content).toContain(part);
+    expect(content).not.toContain("written for this claim");
+  });
+
+  // Run 51502472445: asked only whether the answer took up his words, the check reasoned the fault of issue #522 into a link.
+  it("compares his words with the claim the answer was written for, when it is a bank row's", () => {
+    const { content } = fitRequest(CLAIM, HOUR, LINES, ROW).messages[0];
+    for (const part of [LINES.join("\n"), `The member's words: ${CLAIM}`, `The coach's answer: ${HOUR}`, `written for this claim of another member's: ${ROW}`, "Do the member's words make that same claim",
+      "though it is on the same subject or leads to the same conclusion", "do not look for a link between them", "When you are unsure, say yes", '"Replies: yes" or "Replies: no"']) expect(content).toContain(part);
+    expect(content).not.toContain("that isn't what I said");
+  });
+
+  it("is asked twice through the API, and each asking counts as what it cost", async () => {
+    const seen: { messages: { content: string }[] }[] = [];
+    let recorded = 0;
+    answersWith("Replies: no", seen as never);
+    expect(await makeFitCheck("sk-ant-not-a-key", () => recorded++)!(CLAIM, HOUR, LINES, ROW)).toEqual([false, false]);
+    expect(seen.map((s) => s.messages)).toEqual([fitRequest(CLAIM, HOUR, LINES, ROW).messages, fitRequest(CLAIM, HOUR, LINES, ROW).messages]);
+    expect(recorded).toBe(2);
+    vi.unstubAllGlobals();
+  });
+
+  it("is not made without a key", () => expect(makeFitCheck(" ", () => {})).toBeUndefined());
+
+  it("asks the same question through the bridge, and could not say when the call fails", async () => {
+    const asked: unknown[] = [], told: string[] = [];
+    const { row, own } = fitRequests();
+    const ask = async (body: unknown) => (asked.push(body), "Replies: yes");
+    expect(await askFit(row, CLAIM, HOUR, LINES, ROW, { key: "", ask })).toEqual([true, true]);
+    expect(await askFit(own, CLAIM, HOUR, LINES, "", { key: "", ask })).toEqual([true, true]);
+    const [ofRow, ofOwn] = [fitRequest(CLAIM, HOUR, LINES, ROW), fitRequest(CLAIM, HOUR, LINES)];
+    expect(asked).toEqual([ofRow, ofRow, ofOwn, ofOwn]);
+    expect(await askFit(row, CLAIM, HOUR, LINES, ROW, { key: "", ask: async () => { throw new Error("signed out"); }, onError: (why) => told.push(why) })).toEqual([null, null]);
+    expect(told).toEqual(["signed out", "signed out"]);
+  });
+
+  it("tells the coach all that a new answer needs", () => {
+    for (const part of ["another claim", "its member's words copied word for word", "its answer", "own_answer", "rests_on", "new words to try"]) expect(CHECKED.anotherClaims).toContain(part);
+  });
+
+  it("sends the coach back once for another answer, and then the ending goes out with none and nothing to try", async () => {
+    const asked: unknown[] = [];
+    const go = async (turns: Block[][], says: (boolean | null)[]) => {
+      const { sent, call } = scripted(turns);
+      let searched = 0;
+      const reply = await coachWith(() => {}, practiceTools, "islam", call, async () => (searched++, [[], []]), false, async (...a) => (asked.push(a), says)).coach(history, () => {});
+      return { sent, reply, searched };
+    };
+    const lines = conversationLines(history);
+    const twice = await go([[check(PAUL)], [check(PAUL, "c2")], [end()]], [false, false]);
+    expect(resultsOf(twice.sent[1])).toContain(holds(CHECKED.anotherClaims));
+    expect(resultsOf(twice.sent[2])).toContain(holds(CHECKED.taken));
+    expect(twice.reply.text).toContain(PAUL);
+    expect(twice.reply.text).not.toContain(ANSWER);
+    expect(twice.reply.text).not.toContain(TRY);
+    expect(twice.reply.practiceEnd?.again).toBeUndefined();
+    expect(twice.searched).toBe(0);
+    const [quote, answer, given, row] = asked[0] as [string, string, string[], string];
+    // The claim is the bank row's, less its marks (src/ending-parts.mjs, rowClaim).
+    expect(row).toBe(new Map(bankClaims("islam")).get(check(PAUL).input.row as number)!.replace(/\*/g, ""));
+    expect([quote.includes(PAUL), answer]).toEqual([true, ANSWER]);
+    expect(given.at(-1)).toBe(lines.find((l) => l.startsWith("Member: ") && l.includes(PAUL)));
+    const fits = await go([[check(PAUL)], [end()]], [true, true]);
+    expect(resultsOf(fits.sent[1])).toContain(holds(CHECKED.taken));
+    expect(fits.reply.text).toContain(ANSWER);
+    expect(fits.searched).toBe(1);
+  });
+
+  it("says nothing of leaving out an answer that a claim taken before had, when the last one goes out with none", async () => {
+    const { call } = scripted([[check(PAUL)], [check(PAUL, "c2")], [check(PAUL, "c3")], [end()]]);
+    const says = [[true, true], [false, false], [false, false]];
+    const reply = await coachWith(() => {}, practiceTools, "islam", call, async () => [[], []], false, async () => says.shift()!).coach(history, () => {});
+    expect(reply.text).toContain(PAUL);
+    expect(reply.text).not.toMatch(/left out/);
+    expect(reply.text).not.toContain(ANSWER);
+  });
+
+  it("leaves the end its step when every part goes back once", async () => {
+    const early: Block[] = [end()];
+    const { sent, call } = scripted([[{ type: "tool_use", id: "a", name: "answer_last_words", input: { reply: "Thanks, goodbye." } }],
+      [{ type: "tool_use", id: "b", name: "answer_last_words", input: { reply: "I would ask what the Injil says." } }], early, [check("words he never said in any line")], [check(PAUL)], [check(PAUL, "c2")], [end()]]);
+    const reply = await coachWith(() => {}, practiceTools, "islam", call, async () => [[], []], false, async () => [false, false]).coach(history, () => {});
+    expect(sent).toHaveLength(7);
+    expect(reply.practiceEnd?.next_topic).toBe("paul");
   });
 });

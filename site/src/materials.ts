@@ -78,18 +78,76 @@ export function coachSystem(groupId: string): [string, string] {
 
 const THEIR_ANSWERS = "### B′. Their answers";
 
-function theirAnswers(sop: string): string {
+export function theirAnswers(sop: string): string {
   const body = sop.slice(sop.indexOf(THEIR_ANSWERS) + THEIR_ANSWERS.length);
   const end = body.search(/^#{1,3} /m);
   return THEIR_ANSWERS + (end < 0 ? body : body.slice(0, end));
 }
 
+/** The skill's own rule for the member (his arguments, no fitting row, restating), so practice and training share one. */
+const MEMBER_RULES_START = "    - only the arguments recorded in the group's material";
+export const memberRules = (): string => (skill.split("\n").find((l) => l.startsWith(MEMBER_RULES_START)) ?? "").replace(/^\s*- /, "");
+
+/** The cells of a table row, less the space round them (a cell may hold an escaped bar); none for a line that is no row. */
+const cells = (line: string): string[] => (line.startsWith("|") ? line.split(/(?<!\\)\|/).slice(1, -1).map((c) => c.trim()) : []);
+const row = (...c: string[]) => `| ${c.join(" | ")} |`;
+
+/** A group's bank and its "Their answers" for a practice, in two parts: what the member says, and what the trainee
+ *  answers, for the coach alone. Beside each claim stood its reply, and a member of the Jewish people answered one that
+ *  nobody had said ("I don't know about the Yom Kippur part"; practice run 51657052729). The debate lines and what
+ *  moved those who turned, under the bank's later headings, are the trainee's too. */
+export function practiceMaterials(bank: string, theirs: string): { his: string; replies: string } {
+  const [first, ...rest] = bank.trim().split(/\n(?=## )/);
+  const rows = first.split("\n");
+  const four = rows.map(cells).filter((c) => c.length === 4);
+  const claims = theirs.split("\n").map(cells).filter((c) => c.length === 3 && c[0] !== "They say" && !/^-+$/.test(c[0])).map((c) => `- ${c[0]}`);
+  return {
+    his: rows.map((l) => (cells(l).length === 4 ? row(...cells(l).slice(0, 3)) : l)).join("\n").trim() + `\n\n### What else his people say (the SOP's Section B′)\n\n${claims.join("\n")}`,
+    replies: "For you as the coach, at a time-out and at the end. The member has heard none of this: he answers only what the trainee has said aloud.\n\n" +
+      `## The trainee's reply to each row of the response bank\n\n${[four.map((c) => row(c[0], c[3])).join("\n"), ...rest, theirs].map((part) => part.trim()).join("\n\n")}`,
+  };
+}
+
 export function practiceSystem(groupId: string): [string, string] {
   const g = GROUPS[groupId];
-  const shared = practicePreamble.trim() + file("thought-and-word-rules/SKILL.md", rules) + file("sops/20-response-bank.md", bank);
+  const shared = practicePreamble.trim() + "\n\n## The member's rules\n\n" + memberRules() + file("thought-and-word-rules/SKILL.md", rules) + file("sops/20-response-bank.md", bank);
+  const { his, replies } = practiceMaterials(g.bank, theirAnswers(g.sop));
   const own =
     `The person has chosen this group: ${g.name}. Its materials follow.` +
-    file("sops/group-response-bank.md", g.bank) +
-    file("sops/group-sop-their-answers.md", theirAnswers(g.sop));
+    file("sops/group-replies-for-the-coach.md", replies) +
+    file("sops/group-response-bank.md", his);
   return [shared, own];
 }
+
+const RESTATING = "Once the trainee has answered his point directly";
+const BRINGING = "He brings no verse, source";
+
+const NO_READING = "When they press him on a verse or a question that no row";
+
+/** The sentences of his rules that he breaks when pressed, for the note at his next line (engine.ts, memberNote): the
+ *  skill's on restating a point and on what he may bring, and practice's on a verse no row speaks to, less its example,
+ *  which is one group's. Taken from the rules themselves, so that a change to them reaches the note. On a topic,
+ *  the two places that send him to the rows send him to the topic's: pressed there, he had taken rows of other topics. */
+export const pressedRules = (onTopic = false): string => {
+  const pressed = [memberRules(), practicePreamble].flatMap((rules) => rules.split(/(?<=\.) (?=[A-Z])/))
+    .filter((s) => [RESTATING, BRINGING, NO_READING].some((start) => s.startsWith(start)))
+    .map((s) => s.replace(/ \([^)]*\)/, "")).join(" ");
+  return onTopic
+    ? pressed.replace("argument from the bank", "argument from the topic's rows").replace("a point the rows do give him", "a point the topic's rows do give him")
+    : pressed;
+};
+
+const HIS_NAME = "He speaks of himself as", NO_NAME = "If they have not told him their name", NO_TITLE = "He gives them no title";
+
+/** Practice's own rules on how he speaks of himself and calls them (step 3), for the same note: over a long talk he went
+ *  back to his own name and to the title they gave him. */
+export const callingRules = (): string =>
+  practicePreamble.split(/(?<=\.) (?=[A-Z])/).filter((s) => [HIS_NAME, NO_NAME, NO_TITLE].some((start) => s.startsWith(start)))
+    .map((s) => s.replace(/ \([^)]*\)/, "")).join(" ");
+
+const ONE_SUBJECT = "He brings up no other subject";
+
+/** Practice's own rule that keeps the member on the topic, for the same note: the skill's rule lets a cornered member
+ *  change the subject and draw on the whole bank, and in practice step 1's rule wins. */
+export const topicRule = (): string =>
+  practicePreamble.split(/(?<=\.) (?=[A-Z])/).find((s) => s.startsWith(ONE_SUBJECT)) ?? "";

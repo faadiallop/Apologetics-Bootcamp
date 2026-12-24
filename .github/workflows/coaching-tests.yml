@@ -1,0 +1,107 @@
+# The conversation tests a merge into next can reach, run once after it, up to the amount its blueprint
+# names. This is the same measure a release runs (measure.yml); only what starts it is new.
+#
+# - measure/after_merge.py finds the blueprint that the merged pull request closes and reads its line
+#   "Spending cap: $N". The owner approved that amount with the blueprint. With no such line nothing
+#   runs, and the release tests the change as before.
+# - It takes the tests the change reaches (coverage.py), as many as the amount pays for, and names the rest
+#   in the run's summary.
+# - The next release reuses each pass that nothing the test reads has changed under since (release.yml, prior).
+# - A run that is not clean files one issue. The change stays on next, where no trainee hears it.
+#
+# It runs on a push to next, never on a pull request, so the tests' token is beside next's own code only.
+# Until Dec 23, 2026 no paid test ran between releases (idea #243). A merge into next no longer waits for
+# the owner's yes, so the tests that judge the teaching now run sooner, once for each blueprint.
+name: coaching tests
+
+on:
+  push:
+    branches: [next]
+
+permissions:
+  contents: read
+
+jobs:
+  pick:
+    name: Pick the tests and the amount
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: read
+      pull-requests: read
+    outputs:
+      tests: ${{ steps.pick.outputs.tests }}
+      cap: ${{ steps.pick.outputs.cap }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - id: pick
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASE: ${{ github.event.before }}
+          HEAD: ${{ github.sha }}
+        run: python3 measure/after_merge.py "$BASE" "$HEAD"
+
+  measure:
+    needs: pick
+    if: needs.pick.outputs.tests != ''
+    # As release.yml gives it: the measure's share job pushes its kept runs, and the coach's jobs keep a
+    # read-only token.
+    permissions:
+      contents: write
+      actions: read
+    uses: ./.github/workflows/measure.yml
+    with:
+      ref: ${{ github.sha }}
+      tests: ${{ needs.pick.outputs.tests }}
+      cap: ${{ needs.pick.outputs.cap }}
+    secrets: inherit
+
+  report:
+    name: File an issue if the tests were not clean
+    needs: [pick, measure]
+    if: ${{ !cancelled() && needs.pick.outputs.tests != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+      issues: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: measure-results
+      - name: Read the verdict
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD: ${{ github.sha }}
+          TESTS: ${{ needs.pick.outputs.tests }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          status=0
+          python3 measure/run_tests.py verdict results.json > said.txt 2>&1 || status=$?
+          tee -a "$GITHUB_STEP_SUMMARY" < said.txt
+          if [ "$status" != 0 ]; then
+            {
+              echo "The coaching tests of \`$TESTS\`, run once after \`${HEAD:0:8}\` merged into \`next\`, were not clean: $RUN_URL"
+              echo
+              head -c 20000 said.txt
+              echo
+              echo "One run is noisy, so read the kept replies before mending anything. No trainee hears this change until a release, which runs again each test that failed here."
+            } > body.md
+            gh api "repos/$GITHUB_REPOSITORY/issues" -f title="Coaching tests after a merge: not clean at ${HEAD:0:8}" -F body=@body.md --jq .html_url
+          fi
+          exit "$status"

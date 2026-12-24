@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { CHECKED, coachRequest } from "../src/anthropic";
 import { DRILLS, GROUP_IDS } from "../src/card";
-import { GROUPS } from "../src/materials";
+import { GROUPS, memberRules, practiceMaterials } from "../src/materials";
 import practiceInstructions from "../prompts/practice-on-the-site.md";
 import sharedBank from "../../skills/apologetics-boot-camp/sops/20-response-bank.md";
 import plans from "../../skills/apologetics-boot-camp/sops/21-training-plans.md";
@@ -16,7 +16,10 @@ describe("C12: a practice turn's system prompt holds the practice materials, and
     const system = coachRequest(g, "practice").system.map((b) => b.text).join("\n");
     expect(system).toContain(practiceInstructions.trim());
     expect(system).toContain(sharedBank.trim());
-    expect(system).toContain(GROUPS[g].bank.trim());
+    const { his, replies } = practiceMaterials(GROUPS[g].bank, theirAnswers(GROUPS[g].sop));
+    expect(system).toContain(his);
+    expect(system).toContain(replies);
+    expect(system).not.toContain(GROUPS[g].bank.trim());
     expect(theirAnswers(GROUPS[g].sop)).toMatch(/^### B′. Their answers\n/);
     expect(system).toContain(theirAnswers(GROUPS[g].sop));
   });
@@ -36,11 +39,39 @@ describe("C12: a practice turn's system prompt holds the practice materials, and
   });
 });
 
+// Practice run 51657052729 (Jewish people, first try): "Hm, I don't know about the Yom Kippur part," though nobody had
+// said it. It stood in row 4's reply, in the same line of the table as his claim.
+describe("the member's lines stand apart from the trainee's replies", () => {
+  const rowsOf = (text: string) => text.split("\n").filter((l) => /^\| *\d+ *\|/.test(l)).map((l) => l.split(/(?<!\\)\|/).slice(1, -1).map((c) => c.trim()));
+
+  it.each(GROUP_IDS)("for %s: each row's claim is in his part and its reply in the coach's, by its number, and nothing is lost", (g) => {
+    const { his, replies } = practiceMaterials(GROUPS[g].bank, theirAnswers(GROUPS[g].sop));
+    const [first, ...rest] = GROUPS[g].bank.trim().split(/\n(?=## )/);
+    const rows = rowsOf(first);
+    expect(rows.length).toBeGreaterThan(20);
+    expect(rows.filter((r) => r.length !== 4)).toEqual([]);
+    expect(rowsOf(his)).toEqual(rows.map((r) => r.slice(0, 3)));
+    expect(rowsOf(replies).slice(0, rows.length)).toEqual(rows.map((r) => [r[0], r[3]]));
+    for (const line of first.split("\n").filter((l) => l.trim() && !l.startsWith("|"))) expect(his).toContain(line);
+    for (const part of rest) expect(replies).toContain(part.trim());
+    expect(replies).toContain(theirAnswers(GROUPS[g].sop));
+    const claims = theirAnswers(GROUPS[g].sop).split("\n").filter((l) => /^\| (?!They say|---)/.test(l)).map((l) => l.split("|")[1].trim());
+    expect(claims.length).toBeGreaterThan(3);
+    expect(his.split("### What else his people say (the SOP's Section B′)\n\n")[1].split("\n")).toEqual(claims.map((c) => `- ${c}`));
+  });
+
+  it("tells the coach that the member has heard none of the replies, and that they are not his to answer", () => {
+    const { replies } = practiceMaterials(GROUPS["jewish-people"].bank, theirAnswers(GROUPS["jewish-people"].sop));
+    expect(replies).toMatch(/^For you as the coach, .*The member has heard none of this: he answers only what the trainee has said aloud\./);
+    expect(memberRules()).toContain("its reply is the trainee's, never his, and he answers nothing in it before the trainee says it");
+  });
+});
+
 describe("C40: practice marks its conversation with its own start and end marks", () => {
   const tools = coachRequest("islam", "practice").tools;
 
   it("offers a start mark with no drill, the point check, and an end mark", () => {
-    expect(tools.map((t) => t.name)).toEqual(["start_practice", "check_point", "end_practice"]);
+    expect(tools.map((t) => t.name)).toEqual(["start_practice", "answer_last_words", "check_point", "end_practice"]);
     const start = tools[0].input_schema as { properties?: Record<string, unknown> };
     expect(Object.keys(start.properties ?? {})).not.toContain("drill");
     expect(JSON.stringify(start)).not.toContain("full_conversation");
@@ -81,24 +112,37 @@ describe("the practice hint is one question, and the coaching is one claim whose
   // The owner, Dec 22, 2026: the coach hands over checked parts and the website says the ending (src/ending.ts); and
   // then "I like them to be told what exactly the issue was", and "Build both" to this wording.
   it("hands over one claim of his, from the whole conversation, with the bank's answer, and never says whether they gave it", () => {
-    expect(step(7)).toContain("Look back over the whole conversation and choose one claim he made for his side: one he opened with, leaned on or came back to, never one he only mentioned in passing, and one that a row of the response bank answers: a row whose member's words make that same claim.");
-    expect(step(7)).toContain("At least two of their lines, time-outs aside, must come after it.");
-    expect(step(7)).toContain("First call `check_point` with that claim, copied word for word from the first of his lines where he made it, at least six words in a row; the number of the bank row that answers it, and what its member says there, copied word for word from the row, so that you see the row makes his claim;");
+    expect(step(7)).toContain("Look back over how the whole conversation went. Find the one moment that stalled.");
+    expect(step(7)).toContain("a row whose member's words make that same claim");
+    expect(step(7)).toContain("If a line of theirs moved him");
+    expect(step(7)).toContain("First call `check_point` with that moment, copied word for word from the line of his where it stalled, at least six words in a row; the number of the bank row that answers it, and what its member says there, copied word for word from the row, so that you see the row makes his claim;");
     expect(step(7)).toContain("that row's answer in one or two plain sentences, adding nothing to it");
     expect(step(7)).toContain("Do not say whether they gave the answer: the website looks for it in their lines.");
     for (const gone of ["strongest point", "whether they answered it", "unanswered"]) expect(practiceInstructions).not.toContain(gone);
   });
 
+  // Issue #522, the paid checks of blueprint #511.
+  it("takes the moment his case stands on, and holds an answer of the coach's own to the point he made and to what its verses say", () => {
+    expect(step(7)).toContain("the claim the rest of his case stands on, which is seldom an early one that the talk then left behind");
+    expect(step(7)).toContain("An answer of your own meets the very point he made, not one beside it, and rests on a verse only when that passage, read where it stands, bears on that point");
+    expect(step(7)).toContain("one from Matthew, Mark, Luke or John is from the Gospel, and one that Paul wrote is Paul's");
+  });
+
+  it("gives the member no reading of his own where no row speaks to what they press him on", () => {
+    expect(step(1)).toContain("When they press him on a verse or a question that no row of the bank speaks to, he has no reading of it to give");
+    expect(step(1)).toContain("What you know of his faith beyond the rows stays unsaid");
+  });
+
   it("says nothing in the ending turn", () => {
     expect(step(6)).toContain("In that turn you say nothing yourself");
-    expect(step(9)).toContain("there you say nothing, and only call `check_point` and then `end_practice`");
+    expect(step(9)).toContain("there you say nothing, and only call `answer_last_words`, then `check_point`, then `end_practice`");
   });
 
   it("asks for the claim's parts with check_point, and no answer or better words with end_practice", () => {
     const tools = coachRequest("islam", "practice").tools;
     const required = (name: string) => (tools.find((t) => t.name === name)!.input_schema as { required: string[] }).required;
-    expect(required("check_point")).toEqual(["claim", "row", "row_says", "next_words", "answer", "try_saying"]);
-    expect(required("end_practice")).toEqual(["reply_to_them", "worked", "next_topic", "next_member"]);
+    expect(required("check_point")).toEqual(["moved", "moved_then", "claim", "row", "row_says", "next_words", "answer", "own_answer", "rests_on", "try_saying"]);
+    expect(required("end_practice")).toEqual(["worked", "next_topic", "next_member"]);
   });
 });
 
