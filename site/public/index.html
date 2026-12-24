@@ -741,6 +741,7 @@ const VOICE_SAYS = {
   offer: "Hear the coach and the members in more human voices. It's a 67 MB download.",
   failed: "The new voices didn't work here, so you hear this device's own.",
   cannot: "The new voices can't run here, so you hear this device's own.",
+  ready: "The new voices are ready.",
 };
 
 // The program is loaded only once its files are on the device.
@@ -769,9 +770,11 @@ function paintVoice() {
     : voicePhase === "failed" ? line(VOICE_SAYS.failed, "get", "Try again") : "";
   $("voice-foot").innerHTML = voicePhase === "on" ? `<button class="link" type="button" data-voice="remove">Use this device's own voice</button>` : "";
   $("voice-foot").hidden = voicePhase !== "on";
+  const cannot = voicePhase === "cannot" || (voiceFailed && voicePhase === "on");
+  const ready = onApple() && browserSpoke && voicePhase === "on" && voiceOnDevice();
   for (const id of ["voice-welcome", "voice-home"]) {
-    // That the device can't run the voice is said on home alone.
-    const here = (voicePhase === "cannot" || (voiceFailed && voicePhase === "on")) && id === "voice-home" ? `<div><span>${VOICE_SAYS.cannot}</span></div>` : html;
+    // That the device can't run the voice, and that it is ready for a page loaded afresh, are said on home alone.
+    const here = id !== "voice-home" ? html : cannot ? `<div><span>${VOICE_SAYS.cannot}</span></div>` : ready ? line(VOICE_SAYS.ready, "reload", "Use them now") : html;
     $(id).innerHTML = here;
     $(id).className = "voice-box banner";
     $(id).hidden = !here;
@@ -848,7 +851,17 @@ const keepsBrowserSilent = () => onApple() && sitting === "new";
 const hush = () => { if (canSpeak && !keepsBrowserSilent()) speechSynthesis.cancel(); };
 // Some browsers refuse to speak later unless this happens inside the tap.
 function openBrowserSpeech() {
-  if (!keepsBrowserSilent()) speechSynthesis.speak(new SpeechSynthesisUtterance(" "));
+  if (keepsBrowserSilent()) return;
+  speechSynthesis.speak(new SpeechSynthesisUtterance(" "));
+  spokeInBrowser();
+}
+// The new voice may not be heard on an iPhone after the browser has spoken there (WebKit bug 325274), so such a
+// page keeps the browser's voice until it is loaded afresh.
+let browserSpoke = false;
+function spokeInBrowser() {
+  if (browserSpoke) return;
+  browserSpoke = true;
+  paintVoice();
 }
 // The audio session says whether an iPhone's page is heard with the phone on silent.
 function audioSessionFor(type) {
@@ -856,8 +869,10 @@ function audioSessionFor(type) {
 }
 // Whether this device has the new voice: stored, tried and found fast enough. It is asked at a tap, which
 // can come before the page has decided what to offer.
-const newVoiceHere = () => Boolean(window.AudioContext && navigator.gpu) && voicePhase !== "cannot"
+const voiceOnDevice = () => Boolean(window.AudioContext && navigator.gpu) && voicePhase !== "cannot"
   && store.getItem("voice-kept") === VOICE_VERSION && store.getItem("voice-tried") === VOICE_VERSION;
+// Whether this page can speak in it.
+const newVoiceHere = () => voiceOnDevice() && !(onApple() && browserSpoke);
 
 // Which voice speaks, "new" or "browser", settled at the tap that starts a sitting and held for that sitting.
 let sitting = null, sittingLoad = null;
@@ -999,7 +1014,8 @@ async function tryVoice() {
     if (tts) {
       loaded = Promise.resolve(tts);
       voiceReady = true;
-      return void store.setItem("voice-tried", VOICE_VERSION);
+      store.setItem("voice-tried", VOICE_VERSION);
+      return paintVoice();
     }
     store.setItem("voice-cannot", VOICE_VERSION);
     await forgetVoice();
@@ -1023,6 +1039,7 @@ document.addEventListener("click", (e) => {
     showVoice("offer");
     announce("Download stopped.");
   }
+  if (does === "reload") location.reload();
   if (does === "remove") {
     store.removeItem("voice-kept");
     showVoice("offer");
@@ -1124,6 +1141,7 @@ function speaker() {
     if (finished) return;
     if (next >= parts.length) return ended ? finish() : void (idle = true);
     idle = false;
+    spokeInBrowser();
     const { text: part, member: his } = parts[next++];
     onVoice(his);
     if (!started) { started = true; setMode(MODES.speaking); }

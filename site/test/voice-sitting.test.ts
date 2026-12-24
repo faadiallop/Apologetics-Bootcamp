@@ -235,3 +235,45 @@ describe("C20: the tap opens the page's own sound, and on an iPhone the micropho
     expect(t.heard.mics).toBe(0);
   });
 });
+
+const READY = "The new voices are ready.";
+describe("C21: an iPhone page that has spoken in the browser's voice keeps it until loaded afresh", () => {
+  async function downloadAfterBrowserSitting(iphone: boolean) {
+    const t = await open({ iphone, stored: { "voice-trial": "1" } });
+    await t.start();
+    expect(t.words()).toEqual(SENTENCES);
+    await t.end();
+    t.page.window.location.hash = "#home";
+    await t.wait();
+    t.page.click('#voice-home [data-voice="get"]');
+    await t.wait(200);
+    expect(t.stored()["voice-tried"]).toBe(VERSION);
+    return t;
+  }
+
+  it("says on home that the new voices are ready, and Use them now loads the page afresh", async () => {
+    const t = await downloadAfterBrowserSitting(true);
+    expect(t.text("voice-home")).toBe(`${READY}Use them now`);
+    t.page.window.location.hash = "#path/islam";
+    await t.wait();
+    await t.start();
+    expect(t.heard.made).toEqual([]);
+    await t.end();
+    t.page.click('#voice-home [data-voice="reload"]');
+    expect(t.heard.reloads).toBe(1);
+  });
+
+  it("says nothing of it elsewhere, where the next sitting speaks in the new voice", async () => {
+    const t = await downloadAfterBrowserSitting(false);
+    expect(t.text("voice-home")).toBe("");
+    t.page.window.location.hash = "#path/islam";
+    await t.wait();
+    await t.start();
+    expect(t.heard.made).toEqual(SENTENCES);
+  });
+
+  it("says nothing of it on an iPhone whose page has not spoken in the browser's voice", async () => {
+    const t = await open({ iphone: true });
+    expect(t.text("voice-home")).toBe("");
+  });
+});
