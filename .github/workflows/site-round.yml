@@ -78,6 +78,10 @@ on:
         description: "With replay: most it may cost, in US dollars (0: only show the conversations named, as kept, for nothing)"
         type: string
         default: "5"
+      moments:
+        description: "Only have the coach answer the six written moments that no bank row answers, and a reader judge each answer by theology.md, instead of any round (about $1.40)"
+        type: boolean
+        default: false
   workflow_call:
     inputs:
       ref:
@@ -106,7 +110,7 @@ jobs:
   # Whether anything runs, and which practice and tester rounds: each becomes a job of its own below.
   decide:
     name: Decide what runs
-    if: ${{ !inputs.point_check && !inputs.replay }}
+    if: ${{ !inputs.point_check && !inputs.replay && !inputs.moments }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment: measure
@@ -350,7 +354,7 @@ jobs:
   # through Claude Code on the owner's own Claude usage.
   point-check:
     name: Point check on earlier practice tries
-    if: ${{ inputs.point_check }}
+    if: ${{ inputs.point_check && !inputs.moments }}
     runs-on: ubuntu-latest
     timeout-minutes: 70
     environment: measure
@@ -395,7 +399,7 @@ jobs:
   # their own grader, through Claude Code on the owner's own Claude usage.
   replay:
     name: Practice ending replayed
-    if: ${{ inputs.replay }}
+    if: ${{ inputs.replay && !inputs.moments }}
     runs-on: ubuntu-latest
     timeout-minutes: 180
     environment: measure
@@ -447,6 +451,47 @@ jobs:
           path: replay.json
           if-no-files-found: ignore
           retention-days: 90
+
+  # The coach's answers of his own (blueprint #511, C21; site/rounds/own-moments.mjs), by hand only: six written moments
+  # that no bank row answers, one for each group, go to the site's own turn code and the default coach, and a reader holds
+  # each answer against the domain-principles theology file, at the foundations commit measure/pins.json names. It runs
+  # through Claude Code on the owner's own Claude usage, and fails when an answer is missing or not borne out.
+  moments:
+    name: The coach's own answers, judged
+    if: ${{ inputs.moments }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 70
+    environment: measure
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install the site and Claude Code
+        run: |
+          (cd site && npm ci --no-audit --no-fund)
+          npm install -g -s "@anthropic-ai/claude-code@$(jq -r .claude_code measure/pins.json)"
+      - name: Fetch the theology file
+        run: |
+          at="$(jq -r .rules measure/pins.json)"
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/theology.md" \
+            "https://raw.githubusercontent.com/faadiallop/foundations/$at/plugins/domain-principles/skills/domain-principles/references/theology.md"
+          grep -q '^# Theology$' "$RUNNER_TEMP/theology.md"
+      - name: Answer each moment and judge it
+        working-directory: site
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          REPLAY_MOMENTS: "1"
+          THEOLOGY_FILE: ${{ runner.temp }}/theology.md
+        run: |
+          if [ -z "$CLAUDE_CODE_OAUTH_TOKEN" ]; then
+            echo "Moments not run: the measure environment needs CLAUDE_CODE_OAUTH_TOKEN." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          node scripts/fetch-rules.mjs
+          npx vitest run test/practice-ending-live.test.mjs
 
   # The testers train whether the training round passes or fails: they are a separate matter.
   testers:

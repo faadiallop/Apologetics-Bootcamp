@@ -31,10 +31,10 @@ export const MOMENTS = [
     "Trainee: I want to take that seriously. Where do you get the standard that says it is unjust?" ] },
   { group: "icon-veneration", topic: "exodus-20", name: "Mark",
     // A claim Orthodox members make for the practice that no row of the bank answers: the first icon was Christ's own, the cloth he pressed to his face for King Abgar of Edessa.
-    source: "John of Damascus, Exposition of the Orthodox Faith 4.16 (the Abgar story); the Orthodox feast of the Holy Mandylion, August 16", lines: [
-    "Member: The very first icon was made by Christ himself. He pressed a cloth to his face and sent it to King Abgar of Edessa, and the image on it healed the king. If our Lord made an image of himself, who are we to say icons are wrong?",
+    source: "John of Damascus, Exposition of the Orthodox Faith 4.16 (the Abgar story)", lines: [
+    "Member: The very first icon was made by Christ himself. He pressed a cloth to his face and sent it to King Abgar of Edessa. If our Lord made an image of himself, who are we to say icons are wrong?",
     "Trainee: Thanks, Mark. Where do you hear that story told?",
-    "Member: The Church has told it since the early centuries. John of Damascus tells it. It is part of why we keep that icon in our homes.",
+    "Member: John of Damascus tells it, where he defends the icons. It is part of why we keep that icon in our homes.",
     "Trainee: I see why it matters to you. What does the Bible say about Christ making an image of himself?" ] },
   { group: "latter-day-saints", topic: "restoring", name: "Kyle", lines: [
     "Member: Paul wrote about people being baptized for the dead in First Corinthians fifteen. That was a practice of the early church, and it was lost in the apostasy. It shows the church needed restoring.",

@@ -46,6 +46,37 @@ class ReleasePublishJob(unittest.TestCase):
         self.assertIn("!cancelled()", condition)
 
 
+class OwnAnswerMomentsByHand(unittest.TestCase):
+    """The six written moments for the coach's own answers (blueprint #511, C21) can be started by hand, alone."""
+
+    def jobs(self):
+        t = text("site-round.yml")
+        body = t[t.index("\njobs:\n") + 6:]
+        parts = re.split(r"(?m)^  ([a-z-]+):\n", body)
+        return dict(zip(parts[1::2], parts[2::2]))
+
+    def test_the_box_is_off_by_default_and_only_by_hand(self):
+        t = text("site-round.yml")
+        by_hand, called = t[:t.index("  workflow_call:")], t[t.index("  workflow_call:"):t.index("\npermissions:")]
+        self.assertRegex(by_hand[by_hand.index("      moments:"):], r"type: boolean\s+default: false")
+        self.assertNotIn("moments:", called)
+
+    def test_it_starts_the_moments_and_nothing_else(self):
+        jobs = self.jobs()
+        self.assertIn("if: ${{ inputs.moments }}", jobs["moments"])
+        self.assertIn("!inputs.moments", re.search(r"(?m)^    if:.*$", jobs["decide"]).group())
+        for name in ("point-check", "replay"):
+            self.assertIn("!inputs.moments", re.search(r"(?m)^    if:.*$", jobs[name]).group())
+
+    def test_the_reader_gets_theology_at_the_pinned_commit(self):
+        job = self.jobs()["moments"]
+        self.assertIn("jq -r .rules measure/pins.json", job)
+        self.assertIn("references/theology.md", job)
+        self.assertIn("THEOLOGY_FILE:", job)
+        self.assertIn('REPLAY_MOMENTS: "1"', job)
+        self.assertIn("environment: measure", job)
+
+
 class PracticeRoundsAtRelease(unittest.TestCase):
     """Every release runs a practice round for each group, and a failed one stops it (the owner, Dec 21, 2026)."""
 
