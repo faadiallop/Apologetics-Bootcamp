@@ -41,7 +41,7 @@ const PHONES = {
     },
     shot: (file) => execFileSync("xcrun", ["simctl", "io", process.env.IPHONE_UDID, "screenshot", file], { stdio: "ignore" }),
     reach: () => {},
-    play: ["play", "-q"],
+    play: ["afplay"],
     named: (labels) => ({ using: "-ios predicate string", value: `type == "XCUIElementTypeButton" AND label MATCHES[c] "${labels}"` }),
   },
 };

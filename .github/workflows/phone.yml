@@ -26,7 +26,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { phone: android, on: ubuntu-24.04 }
+          - { phone: iphone, on: macos-26-intel }
     runs-on: ${{ matrix.on }}
     timeout-minutes: 25
     concurrency:
@@ -45,6 +45,7 @@ jobs:
         working-directory: phone
         run: npm ci --no-audit --no-fund
       - name: Start the phone
+        timeout-minutes: 10
         run: phone/$PHONE.sh
       - name: Run the test
         env:

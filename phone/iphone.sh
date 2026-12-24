@@ -14,16 +14,19 @@ print(udid)')"
 echo "IPHONE_UDID=$udid" >> "$GITHUB_ENV"
 
 echo "== sound"
-command -v SwitchAudioSource sox || true
-SwitchAudioSource -a || true
-sqlite3 "$HOME/Library/Application Support/com.apple.TCC/TCC.db" "select client, auth_value from access where service='kTCCServiceMicrophone'" || true
-if ! SwitchAudioSource -a 2>/dev/null | grep -q BlackHole; then brew install --quiet switchaudio-osx sox blackhole-2ch; sudo killall coreaudiod || true; sleep 3; fi
+export HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_NO_INSTALL_UPGRADE=1 HOMEBREW_NO_ENV_HINTS=1
+brew install --quiet switchaudio-osx > phone-out/brew.log 2>&1
+brew install --quiet --cask blackhole-2ch >> phone-out/brew.log 2>&1 || { tail -20 phone-out/brew.log; exit 1; }
+sudo killall coreaudiod || true
+sleep 3
 SwitchAudioSource -a
-SwitchAudioSource -t output -s "BlackHole 2ch"; SwitchAudioSource -t input -s "BlackHole 2ch"
+SwitchAudioSource -t output -s "BlackHole 2ch"
+SwitchAudioSource -t input -s "BlackHole 2ch"
 osascript -e 'set volume output volume 100' -e 'set volume input volume 100' || true
 
 echo "== phone"
 began=$SECONDS
+echo "sound ready after $SECONDS seconds"
 xcrun simctl boot "$udid"
 xcrun simctl bootstatus "$udid" -b | tail -1
 echo "Phone started in $((SECONDS - began)) seconds"
