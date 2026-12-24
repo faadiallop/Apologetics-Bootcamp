@@ -27,7 +27,7 @@ class FakeSocket {
   onopen: (() => void) | null = null;
   onmessage: ((e: { data: string }) => void) | null = null;
   onclose: (() => void) | null = null;
-  constructor() { FakeSocket.made.push(this); setTimeout(() => { this.readyState = FakeSocket.OPEN; this.onopen?.(); }, 0); }
+  constructor() { FakeSocket.made.push(this); setImmediate(() => { this.readyState = FakeSocket.OPEN; this.onopen?.(); }); }
   send() {}
   close() { this.readyState = FakeSocket.CLOSED; }
   says(message: object) { this.onmessage?.({ data: JSON.stringify(message) }); }
@@ -39,7 +39,7 @@ afterEach(() => page?.close());
 // The clock: the page's timers and its time of day move only when the test moves them.
 let now = 0, ids = 0;
 let timers = new Map<number, { at: number; run: () => void; every?: number }>();
-const flush = async () => { for (let i = 0; i < 8; i++) await new Promise((r) => setTimeout(r, 0)); };
+const flush = async () => { for (let i = 0; i < 8; i++) await new Promise((r) => setImmediate(r)); };
 async function pass(ms: number) {
   const until = now + ms;
   await flush();
