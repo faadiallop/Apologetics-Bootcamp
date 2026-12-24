@@ -1,0 +1,15 @@
+{
+  "about": "Trainee lines the repo's tests already use, spoken by a free computer voice so that a test can play them into a phone's microphone. make.py checks that each line is in the file it names, then speaks it. No line was written for these clips.",
+  "voice": "Piper, en_US-ljspeech-medium (its dataset is in the public domain)",
+  "clips": [
+    { "name": "how-do-you-know", "text": "How do you know it was changed", "from": "site/rounds/listening.mjs" },
+    { "name": "and-who-changed-it", "text": "and who changed it", "from": "site/rounds/listening.mjs" },
+    { "name": "god-forbids-bowing", "text": "God forbids the bowing to images", "from": "site/rounds/listening.mjs" },
+    { "name": "and-serving-them", "text": "and serving them as well", "from": "site/rounds/listening.mjs" },
+    { "name": "first-i-would-ask", "text": "First I would ask him", "from": "site/rounds/listening.mjs" },
+    { "name": "time-out", "text": "Time out. What could I ask here?", "from": "site/rounds/statement-cases.json" },
+    { "name": "left-his-people", "text": "That's fair, and I'd like to actually listen. When you say a Jew who follows Jesus has left his people, what do you mean by that?", "from": "site/rounds/statement-cases.json" },
+    { "name": "keeping-the-covenant", "text": "I take that seriously, especially what your grandparents went through. What does keeping the covenant look like to you, and why do you think following Jesus means abandoning it?", "from": "site/rounds/statement-cases.json" },
+    { "name": "goodbye", "text": "Thank you, Eyal, I appreciate that, and I appreciate your honesty with me. Go well.", "from": "site/rounds/statement-cases.json" }
+  ]
+}

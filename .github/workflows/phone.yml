@@ -1,0 +1,58 @@
+# Runs a test on a virtual Android phone and a virtual iPhone (phone/README.md). It uses no secret and makes no paid call.
+name: phone
+
+on:
+  push:
+    branches: [claude/virtual-phone-trial-xl7kt9]
+    paths: [phone/**, .github/workflows/phone.yml]
+  workflow_dispatch:
+    inputs:
+      test:
+        description: "The test file, from the repo's root"
+        default: phone/tests/bootcamp.mjs
+      phones:
+        description: "Which phones"
+        type: choice
+        options: [both, android, iphone]
+        default: both
+
+permissions:
+  contents: read
+
+concurrency:
+  group: phone-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  phone:
+    name: ${{ matrix.phone }}
+    strategy:
+      fail-fast: false
+      matrix:
+        phone: ${{ fromJSON((inputs.phones || 'both') == 'both' && '["android","iphone"]' || format('["{0}"]', inputs.phones)) }}
+    runs-on: ${{ matrix.phone == 'iphone' && 'macos-26' || 'ubuntu-24.04' }}
+    timeout-minutes: 25
+    env:
+      PHONE: ${{ matrix.phone }}
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: "22"
+      - name: Install the driver
+        working-directory: phone
+        run: npm ci --no-audit --no-fund
+      - name: Start the phone
+        run: phone/$PHONE.sh
+      - name: Run the test
+        env:
+          TEST: ${{ inputs.test || 'phone/tests/bootcamp.mjs' }}
+        run: node "$TEST"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: phone-${{ matrix.phone }}
+          path: phone-out/
+          retention-days: 14
