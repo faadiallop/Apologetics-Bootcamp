@@ -298,6 +298,19 @@ describe("C27: each turn's log line says which voice spoke the reply before it",
     expect([line.previous_voice, line.previous_voice_why]).toEqual(["browser", "failed"]);
   });
 
+  it("says the new voice failed in an iPhone's next sitting, where it would not load on that page (C27)", async () => {
+    const t = await traineesPage(false, { ...DOWNLOADED, "voice-trial": "1" }, "Microsoft David", false, undefined, true, { iphone: true });
+    await t.start();
+    // He taps Again, and hears him in the browser's voice.
+    t.page.click("#centre");
+    await t.wait();
+    await endSitting(t);
+    t.page.window.location.hash = "#home";
+    await t.wait();
+    const line = await nextSitting(t);
+    expect([line.previous_voice, line.previous_voice_why]).toEqual(["browser", "failed"]);
+  });
+
   it("says nothing of a voice on a sitting's first turn, which has no reply before it", async () => {
     const t = await traineesPage(false);
     await t.start();

@@ -928,8 +928,8 @@ let lastVoice = null, sittingWhy = null;
 const takeVoice = () => { const v = lastVoice; lastVoice = null; return v; };
 function whyBrowser() {
   if (!voiceAllowed() || (!trialOpened() && !store.getItem("voice-kept") && hasNaturalVoice())) return "not offered";
-  if (voiceDied() || tryThrew) return "failed";
-  if (voiceFailed || voicePhase === "cannot" || store.getItem("voice-cannot") === VOICE_VERSION || !window.AudioContext || !navigator.gpu || noAdapter) return "can't run";
+  if (voiceDied() || tryThrew || voiceFailed) return "failed";
+  if (voicePhase === "cannot" || store.getItem("voice-cannot") === VOICE_VERSION || !window.AudioContext || !navigator.gpu || noAdapter) return "can't run";
   // On the device and still not spoken in, as on an iPhone page that only needs loading afresh: none of the four
   // reasons says that, so it is logged by the nearest, unless the voice failed on this page.
   return voiceOnDevice() && voiceBroke ? "failed" : "not downloaded";
