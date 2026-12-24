@@ -747,10 +747,13 @@ const VOICE_SAYS = {
 // The program is loaded only once its files are on the device.
 window.importVoice ||= (url) => import(url);
 
-// Whether the site offers the voice to everyone, not only through the trial link.
-let offeredToAll = false;
+// Whether the site offers the voice to everyone, not only through the trial link. The site says so in its status,
+// which comes after the page has opened, so its last answer is kept for the next opening to start from.
+let offeredToAll = store.getItem("voice-offered") === "1";
 if (new URLSearchParams(location.search).get("voice") === "new") store.setItem("voice-trial", "1");
 const trialOpened = () => store.getItem("voice-trial") === "1";
+// Whether this browser may speak in it. One that downloaded it keeps the files when the offer is taken back.
+const voiceAllowed = () => trialOpened() || offeredToAll;
 
 let voicePhase = "";
 let voiceWork = Promise.resolve();
@@ -890,7 +893,7 @@ function audioSessionFor(type) {
 }
 // Whether this device has the new voice: stored, tried and found fast enough. It is asked at a tap, which
 // can come before the page has decided what to offer.
-const voiceOnDevice = () => Boolean(window.AudioContext && navigator.gpu) && voicePhase !== "cannot" && !voiceDied()
+const voiceOnDevice = () => voiceAllowed() && Boolean(window.AudioContext && navigator.gpu) && voicePhase !== "cannot" && !voiceDied()
   && store.getItem("voice-kept") === VOICE_VERSION && store.getItem("voice-tried") === VOICE_VERSION;
 // Whether this page can speak in it.
 const newVoiceHere = () => voiceOnDevice() && !(onApple() && browserSpoke);
@@ -963,12 +966,31 @@ async function decideVoice() {
   if (store.getItem("voice-cannot") === VOICE_VERSION) return showVoice("cannot");
   if (!gpu) return showVoice(trialOpened() || store.getItem("voice-kept") ? "cannot" : "");
   if (store.getItem("voice-kept") === VOICE_VERSION && (await allStored())) {
+    if (!voiceAllowed()) return showVoice("");
     showVoice("on");
     if (store.getItem("voice-tried") !== VOICE_VERSION && !voiceDied()) voiceWork = voiceWork.then(tryVoice);
     return;
   }
   if (store.getItem("voice-kept")) await forgetVoice();
   showVoice(mayOffer() ? "offer" : "");
+}
+
+// The site's status says whether the voice is offered to everyone. The page follows its first answer of this
+// opening: a later change waits for the next one, so that nothing changes under a sitting or a download.
+let offerHeard = false;
+function hearOffer(offered) {
+  if (offerHeard) return;
+  offerHeard = true;
+  if (offered === offeredToAll) return;
+  offeredToAll = offered;
+  if (offered) store.setItem("voice-offered", "1"); else store.removeItem("voice-offered");
+  if (trialOpened() || !canSpeak) return;
+  if (!offered) {
+    showVoice("");
+    // A sitting already begun holds its voice.
+    if (!training) dropVoice();
+  }
+  decideVoice().then(() => { if (newVoiceHere()) loadNewVoice().catch(loadFailed); });
 }
 
 async function fetchVoice(signal) {
@@ -1037,7 +1059,7 @@ const pageShown = () => new Promise((done) => {
 async function tryVoice() {
   for (;;) {
     await pageShown();
-    if (store.getItem("voice-kept") !== VOICE_VERSION) return;
+    if (store.getItem("voice-kept") !== VOICE_VERSION || store.getItem("voice-tried") === VOICE_VERSION) return;
     let hidden = false;
     const watch = () => { hidden ||= document.hidden; };
     document.addEventListener("visibilitychange", watch);
@@ -1805,6 +1827,7 @@ async function loadStatus() {
   const res = await fetch("/api/status", { headers: auth() }).catch(() => null);
   const data = res && res.ok ? await res.json().catch(() => null) : null;
   if (!data) return;
+  hearOffer(Boolean(data.new_voices));
   if (data.hearing) hearingMode = data.hearing === "flux" ? "flux" : "whisper";
   ui.status = data;
   render();
