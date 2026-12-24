@@ -347,7 +347,7 @@ for (const sc of scenarios) {
   await page.evaluate((ms) => window.__mics.at(-1).say(ms), SPOKEN_MS);
   const words = await page.evaluate(() => Promise.race([window.__turn, new Promise((r) => setTimeout(() => r("TIMEOUT"), 6000))]));
   const got = { first, words, seconds, loudMs: heard.loudMs, ...(await page.evaluate(() => ({ boxes: window.__boxes, asked: window.__mics.length, parts: window.__spoken.length }))) };
-  const ok = got.first === "How do you know" && got.words === "How do you know" && got.seconds >= 70 && got.boxes === 0 && got.parts === 7
+  const ok = got.first === "How do you know" && got.words === "How do you know" && got.seconds >= 70 && got.boxes === 0 && got.asked >= 2 && got.parts === 7
     && got.loudMs >= SPOKEN_MS - 160 && got.loudMs <= SPOKEN_MS + 240;
   if (!ok) failed++;
   console.log(`${ok ? "PASS" : "FAIL"}  P. C8: a coach's turn of 70 seconds brings up no box, and what he then says reaches the site once  ${JSON.stringify(got)}`);

@@ -124,7 +124,7 @@ describe("C12: the member's answer is spoken as soon as it is taken", () => {
     let n = 0;
     const models = coachWith(() => {}, tools, "islam", async () => plays[n++]());
     const got = await models.coach(history(POINT), (t) => said.push(t));
-    expect(beforeClaim.join("")).toMatch(new RegExp(`^<member>I would need to see a Gospel that says it\\. ${goodbye}</member>$`));
+    expect(beforeClaim.join("")).toMatch(new RegExp(`^<member>I would need to see a Gospel that says it\\. ${goodbye}</member> $`));
     expect(said.join("")).toMatch(new RegExp(`^<member>I would need to see a Gospel that says it\\. ${goodbye}</member> Coach here\\.`));
     expect(got.text).toBe(said.join(""));
     expect(got.text.match(/<member>/g)).toHaveLength(1);

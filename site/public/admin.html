@@ -72,6 +72,7 @@
   <div id="trouble" role="status" hidden><b>The coach can't answer anyone.</b> <span id="troubleWhy"></span> <small id="troubleSaid"></small></div>
   <div id="totals"></div>
   <p><button id="pause" class="stop"></button> <span id="pausedNote" class="paused" hidden>Training is paused for everyone.</span></p>
+  <p id="voices"><span></span> <button type="button"></button></p>
 
   <h2>Invite someone</h2>
   <form id="invite">
@@ -116,6 +117,7 @@
 const $ = (id) => document.getElementById(id);
 let token = sessionStorage.getItem("owner-token") || "";
 let paused = false;
+let voicesOffered = false;
 
 async function api(path, body) {
   const res = await fetch(path, {
@@ -166,6 +168,9 @@ async function refresh() {
   showTrouble(status.data.coach_trouble);
   $("pause").textContent = paused ? "Resume training" : "Pause all training";
   $("pausedNote").hidden = !paused;
+  voicesOffered = status.data.new_voices;
+  $("voices").querySelector("span").textContent = "The new voices: " + (voicesOffered ? "offered to everyone" : "offered only through the trial link");
+  $("voices").querySelector("button").textContent = voicesOffered ? "Take them back" : "Offer them to everyone";
   $("totals").replaceChildren(...[
     [money(s.site_month) + " of " + money(l.site_month), "invited people, this month (your own use is not counted)"],
     [money(s.site_today) + " of " + money(l.site_today), "invited people, today"],
@@ -242,6 +247,8 @@ $("signin").addEventListener("submit", async (e) => {
 });
 
 $("pause").addEventListener("click", async () => { await api("/api/admin/pause", { paused: !paused }); refresh(); });
+
+$("voices").querySelector("button").addEventListener("click", async () => { await api("/api/admin/new-voices", { offered: !voicesOffered }); refresh(); });
 
 $("invite").addEventListener("submit", async (e) => {
   e.preventDefault();
