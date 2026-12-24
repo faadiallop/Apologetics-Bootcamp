@@ -24,14 +24,13 @@ SwitchAudioSource -t output -s "BlackHole 2ch"
 SwitchAudioSource -t input -s "BlackHole 2ch"
 osascript -e 'set volume output volume 100' -e 'set volume input volume 100' || true
 
-echo "== phone"
+echo "== driver"
+node phone/node_modules/appium-xcuitest-driver/scripts/download-wda.mjs --kind=sim --platform=iOS --outdir="$PWD/phone/wda"
+app="$(find "$PWD/phone/wda" -maxdepth 3 -name '*.app' | head -1)"
+echo "WDA_APP=$app" | tee -a "$GITHUB_ENV"
+
+echo "== phone, after $SECONDS seconds"
 began=$SECONDS
-echo "sound ready after $SECONDS seconds"
 xcrun simctl boot "$udid"
 xcrun simctl bootstatus "$udid" -b | tail -1
 echo "Phone started in $((SECONDS - began)) seconds"
-xcrun simctl privacy "$udid" grant microphone com.apple.mobilesafari || true
-
-(cd phone && node node_modules/appium-xcuitest-driver/scripts/download-wda.mjs --kind=sim --platform=iOS --outdir="$PWD/wda")
-app="$(find "$PWD/phone/wda" -maxdepth 3 -name '*.app' | head -1)"
-echo "WDA_APP=$app" | tee -a "$GITHUB_ENV"

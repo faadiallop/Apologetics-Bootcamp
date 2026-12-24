@@ -26,11 +26,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { phone: android, on: ubuntu-24.04, v: "36" }
-          - { phone: android, on: ubuntu-24.04, v: "34" }
-          - { phone: android, on: ubuntu-24.04, v: "35" }
+          - { phone: iphone, on: macos-26 }
+          - { phone: iphone, on: macos-26-intel }
     runs-on: ${{ matrix.on }}
-    timeout-minutes: 25
+    timeout-minutes: 45
     concurrency:
       group: phone-${{ matrix.on }}-${{ matrix.v }}-${{ github.ref }}
       cancel-in-progress: true
@@ -44,15 +43,17 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: "22"
+          cache: npm
+          cache-dependency-path: phone/package-lock.json
       - name: Install the driver
         working-directory: phone
         run: npm ci --no-audit --no-fund
       - name: Start the phone
-        timeout-minutes: 10
+        timeout-minutes: 18
         run: phone/$PHONE.sh
       - name: Run the test
         env:
-          TEST: ${{ inputs.test || 'phone/tests/mic-probe.mjs' }}
+          TEST: ${{ inputs.test || 'phone/tests/bootcamp.mjs' }}
         run: node "$TEST"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
