@@ -28,6 +28,8 @@ const PHONES = {
     },
     shot: (file) => writeFileSync(file, execFileSync("adb", ["exec-out", "screencap", "-p"], { maxBuffer: 1 << 26 })),
     reach: (port) => execFileSync("adb", ["reverse", `tcp:${port}`, `tcp:${port}`]),
+    // The driver wipes Chrome as it opens it, permissions too, so the microphone is allowed after that.
+    ready: () => execFileSync("adb", ["shell", "pm", "grant", "com.android.chrome", "android.permission.RECORD_AUDIO"]),
     play: ["paplay", "--device=mic_in"],
     named: (labels) => ({ using: "-android uiautomator", value: `new UiSelector().clickable(true).textMatches("(?i)(${labels})")` }),
   },
@@ -56,6 +58,7 @@ export async function openPhone(kind = process.env.PHONE) {
   }
   const { sessionId, capabilities } = await call("POST", "/session", { capabilities: { alwaysMatch: own.caps } }, 600_000);
   const at = `/session/${sessionId}`;
+  own.ready?.();
   await call("POST", at + "/timeouts", { script: 60_000, pageLoad: 60_000 });
 
   const phone = {

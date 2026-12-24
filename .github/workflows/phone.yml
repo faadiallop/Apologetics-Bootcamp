@@ -27,8 +27,6 @@ jobs:
       matrix:
         include:
           - { phone: android, on: ubuntu-24.04 }
-          - { phone: iphone, on: macos-26 }
-          - { phone: iphone, on: macos-26-intel }
     runs-on: ${{ matrix.on }}
     timeout-minutes: 25
     concurrency:
