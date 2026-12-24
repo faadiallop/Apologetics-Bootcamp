@@ -105,11 +105,16 @@ const NO_READING = "When they press him on a verse or a question that no row";
 
 /** The sentences of his rules that he breaks when pressed, for the note at his next line (engine.ts, memberNote): the
  *  skill's on restating a point and on what he may bring, and practice's on a verse no row speaks to, less its example,
- *  which is one group's. Taken from the rules themselves, so that a change to them reaches the note. */
-export const pressedRules = (): string =>
-  [memberRules(), practicePreamble].flatMap((rules) => rules.split(/(?<=\.) (?=[A-Z])/))
+ *  which is one group's. Taken from the rules themselves, so that a change to them reaches the note. On a topic,
+ *  the two places that send him to the rows send him to the topic's: pressed there, he had taken rows of other topics. */
+export const pressedRules = (onTopic = false): string => {
+  const pressed = [memberRules(), practicePreamble].flatMap((rules) => rules.split(/(?<=\.) (?=[A-Z])/))
     .filter((s) => [RESTATING, BRINGING, NO_READING].some((start) => s.startsWith(start)))
     .map((s) => s.replace(/ \([^)]*\)/, "")).join(" ");
+  return onTopic
+    ? pressed.replace("argument from the bank", "argument from the topic's rows").replace("a point the rows do give him", "a point the topic's rows do give him")
+    : pressed;
+};
 
 const ONE_SUBJECT = "He brings up no other subject";
 

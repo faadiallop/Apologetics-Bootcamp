@@ -237,13 +237,14 @@ export function memberNote(session: Session): string {
     .filter(Boolean)
     .slice(-2);
   if (!his.length) return "";
-  // Told to draw "another argument from the bank", he drew rows of other topics: Isaiah 53 in a talk on whether Jesus is
-  // the Messiah, a council's decree in one on the incarnation (site rounds 51592197311 and 51593639350).
+  // Told to draw "another argument from the bank" or go back to "a point the rows do give him", he took rows of other
+  // topics: Isaiah 53 in a talk on whether Jesus is the Messiah, the council's command to venerate in one on the
+  // incarnation (site rounds 51592197311 and 51593639350).
   const topic = session.topic;
   const kept = topic
-    ? `${topicRule()} The topic is "${topic.name}", and its rows are ${topic.rows.join(", ")}: another argument, or a point he turns to unasked, comes from one of these. He says he goes back to a point only if he has already made it. `
+    ? `${topicRule()} The topic is "${topic.name}", and its rows are ${topic.rows.join(", ")}: another argument, or a point he turns to unasked, comes from one of these. He speaks of going back to a point only if he has already made it. `
     : "";
-  return `for the member's next line, if he has one. ${pressedRules()} ` +
+  return `for the member's next line, if he has one. ${pressedRules(Boolean(topic))} ` +
     "An explanation of their verse that no row gives is a reading of his own, so he gives none. Asked for a verse, a source, a fact or a reason the material does not give, he makes none up, and each time he says he has none, he says it in new words. " +
     kept +
     (his.length < 2 ? `His last line was "${his[0]}"`

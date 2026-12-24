@@ -79,18 +79,24 @@ describe("the member's rules, given at each line of his", () => {
     await takeTurn(session, "But why?", models);
     expect(last()).toContain(topicRule());
     expect(last()).toContain('The topic is "Is there a soul and a hell?", and its rows are 49, 50: another argument, or a point he turns to unasked, comes from one of these.');
-    expect(last()).toContain("He says he goes back to a point only if he has already made it.");
+    expect(last()).toContain("He speaks of going back to a point only if he has already made it.");
     expect(last()).toContain("draws another argument from the topic's rows, or gives ground");
+    expect(last()).toContain("then he draws another argument from the topic's rows or gives ground");
+    expect(last()).toContain("goes back to a point the topic's rows do give him");
+    expect(last()).not.toContain("from the bank");
   });
 
   it("still gives the other rules in a conversation begun before its topic was kept", async () => {
-    const { models, last } = fake(["Here's Dale. <member>The dead know nothing.</member>"]);
+    const { models, last } = fake(["Here's Dale. <member>The dead know nothing.</member>", "<member>They sleep.</member>"]);
     const session = newPracticeSession("2026-12-24", topic, "a senior publisher", "Dale");
     delete session.topic;
     await takeTurn(session, "", models);
+    await takeTurn(session, "Do they?", models);
     await takeTurn(session, "But why?", models);
     expect(last()).toContain(pressedRules());
-    expect(last()).not.toContain("undefined");
+    expect(last()).toContain("draws another argument from the bank, or gives ground");
+    expect(last()).not.toContain("The topic is");
+    expect(last()).not.toContain("the topic's rows");
   });
 
   it("goes with their words once he has spoken, and quotes his last two lines, never the scene or a hint", async () => {
@@ -104,7 +110,7 @@ describe("the member's rules, given at each line of his", () => {
     await takeTurn(session, "", models);
     expect(last()).not.toContain(NOTE);
     await takeTurn(session, "What do you make of the soul?", models);
-    expect(last()).toContain(pressedRules());
+    expect(last()).toContain(pressedRules(true));
     expect(last()).toContain('His last line was "Ezekiel says the soul that sins will die."');
     await takeTurn(session, "Time out. What could I ask here?", models);
     expect(last()).toContain(TIME_OUT_HINT);
