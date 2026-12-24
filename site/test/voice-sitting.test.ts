@@ -1,0 +1,175 @@
+import { afterEach, describe, expect, it } from "vitest";
+import { json, openPage, type OpenedPage, type SiteRequest } from "./page-harness";
+
+// Blueprint #537, T3: a sitting goes on when the new voice can't, on an iPhone too.
+
+const VERSION = "0.10.1/92741c5";
+const ON_DEVICE = { "voice-trial": "1", "voice-kept": VERSION, "voice-tried": VERSION };
+const IPHONE = "Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1";
+const GETTING = "Getting the coach's voice ready…";
+const REPLY = "Welcome to training. Here is the first thing.";
+const SENTENCES = ["Welcome to training.", "Here is the first thing."];
+
+const held = <T = void>() => {
+  let yes!: (value: T) => void, no!: (error: Error) => void;
+  const promise = new Promise<T>((a, b) => ((yes = a), (no = b)));
+  promise.catch(() => {});
+  return { promise, yes, no };
+};
+
+type Opts = {
+  stored?: Record<string, string>;
+  iphone?: boolean;
+  load?: () => Promise<unknown>;
+  turns?: object[];
+  hearing?: string;
+  // How long each sentence of the stand-in voice lasts, and which sentence it fails on, counted from 1.
+  seconds?: number;
+  fail?: number;
+};
+
+let pages: OpenedPage[] = [];
+afterEach(async () => { for (const p of pages.splice(0)) await p.close(); });
+
+async function open({ stored = ON_DEVICE, iphone = false, load = async () => {}, turns = [], hearing, seconds = 0.01, fail = 0 }: Opts = {}) {
+  const heard = {
+    loads: 0, made: [] as string[], browser: [] as string[], cancels: 0, sessions: [] as string[], mics: 0, contexts: 0, reloads: 0, hidden: false, frozen: null as number | null,
+    long: [] as (() => void)[], answers: [...turns], fail,
+  };
+  const program = { PhononTTS: { load: async () => {
+    heard.loads++;
+    await load();
+    return {
+      sampleRate: 24000, dispose() {},
+      synth: async () => new Float32Array(48000),
+      async *stream(text: string) {
+        if (heard.made.push(text) === heard.fail) throw new Error("the voice failed");
+        yield new Float32Array(Math.round(24000 * seconds));
+      },
+    };
+  } } };
+  const page = await openPage(
+    (r: SiteRequest) => {
+      if (r.path.startsWith("https://huggingface.co/")) return new Response("voice bytes");
+      if (r.path === "/api/cards") return json({ groups: {} });
+      if (r.path === "/api/status") return json({ name: "Sam", allowance: true, hearing, sittings_left: { today: 2, month: 30 }, sittings_a_day: 2 });
+      if (r.path === "/api/turn") return json(heard.answers.shift() ?? { session_id: "s1", reply: REPLY });
+      return json({});
+    },
+    {
+      hash: "#path/islam",
+      stored: { "invite-code": "invited", "home-side": "train", ...stored },
+      prepare: (window) => {
+        const w = window as unknown as Record<string, any>;
+        if (iphone) Object.defineProperty(window.navigator, "userAgent", { value: IPHONE, configurable: true });
+        Object.defineProperty(window.navigator, "gpu", { value: { requestAdapter: async () => ({}) }, configurable: true });
+        const audioSession = { set type(t: string) { heard.sessions.push(t); }, get type() { return heard.sessions.at(-1) ?? "auto"; } };
+        Object.defineProperty(window.navigator, "audioSession", { value: audioSession, configurable: true });
+        const files = new Map<string, unknown>();
+        const real = Boolean(stored["voice-kept"]);
+        w.caches = {
+          open: async () => ({ match: async (url: string) => (real ? {} : files.get(url)), put: async (url: string, res: unknown) => void files.set(url, res) }),
+          delete: async () => files.clear(),
+        };
+        w.importVoice = async () => program;
+        w.speechSynthesis = {
+          getVoices: () => [{ name: "Microsoft David", lang: "en-US", voiceURI: "david", default: true }],
+          speak: (u: { text: string; onend?: () => void }) => { heard.browser.push(u.text); setTimeout(() => u.onend?.(), 0); },
+          cancel: () => heard.cancels++,
+        };
+        const began = performance.now();
+        w.AudioContext = class {
+          state = "running";
+          destination = {};
+          audioWorklet = { addModule: async () => {} };
+          constructor() { heard.contexts++; }
+          get currentTime() { return heard.frozen ?? (performance.now() - began) / 1000; }
+          async resume() {}
+          async close() {}
+          createMediaStreamSource() { return { connect() {}, disconnect() {} }; }
+          createBuffer(_: number, length: number, rate: number) { const data = new Float32Array(length); return { duration: length / rate, getChannelData: () => data }; }
+          createBufferSource() { return { connect() {}, disconnect() {}, start() {}, stop() {} }; }
+        };
+        w.AudioWorkletNode = class { port = {}; };
+        w.URL.createObjectURL = () => "blob:capture";
+        w.URL.revokeObjectURL = () => {};
+        w.WebSocket = class { static CONNECTING = 0; static OPEN = 1; readyState = 0; send() {} close() {} };
+        w.TextDecoderStream = (globalThis as unknown as { TextDecoderStream: unknown }).TextDecoderStream;
+        (window.navigator as any).mediaDevices.getUserMedia = async () => { heard.mics++; return { getTracks: () => [{ stop() {} }] }; };
+        Object.defineProperty(window.document, "hidden", { get: () => heard.hidden, configurable: true });
+        // The page's long waits are fired by the test, not waited out.
+        const timer = w.setTimeout.bind(window);
+        w.setTimeout = (fn: () => void, ms: number, ...args: unknown[]) => (ms >= 30000 ? heard.long.push(fn) : timer(fn, ms, ...args));
+      },
+    },
+  );
+  pages.push(page);
+  const window = page.window as unknown as Record<string, any>;
+  window.location.reload = () => heard.reloads++;
+  const wait = async (ms = 60) => { await new Promise((r) => setTimeout(r, ms)); await page.settle(); };
+  const text = (id: string) => {
+    const el = page.document.getElementById(id);
+    return el && !(el as unknown as { hidden: boolean }).hidden ? (el.textContent ?? "").replace(/\s+/g, " ").trim() : "";
+  };
+  return {
+    page, heard, wait, text,
+    words: () => heard.browser.filter((t) => t.trim()),
+    start: async () => { page.click('[data-act="start"]'); await wait(); },
+    end: async () => { page.click("#end"); await wait(); },
+    visibility: async (hidden: boolean) => { heard.hidden = hidden; page.document.dispatchEvent(new page.window.Event("visibilitychange")); await wait(); },
+    stored: () => {
+      const s = page.window.localStorage;
+      return Object.fromEntries(Array.from({ length: s.length }, (_, i) => [s.key(i)!, s.getItem(s.key(i)!)!]));
+    },
+  };
+}
+
+describe("C19: the voice is settled at the tap that starts a sitting", () => {
+  it("starts loading the new voice when the page opens, and it speaks for the sitting", async () => {
+    const t = await open();
+    expect(t.heard.loads).toBe(1);
+    await t.start();
+    expect(t.heard.made).toEqual(SENTENCES);
+    expect(t.words()).toEqual([]);
+  });
+
+  it("says it is getting the voice ready while a sitting started sooner waits for it", async () => {
+    const loading = held();
+    const t = await open({ load: () => loading.promise });
+    await t.start();
+    expect(t.text("live-head")).toBe(GETTING);
+    expect(t.heard.made).toEqual([]);
+    expect(t.words()).toEqual([]);
+    loading.yes();
+    await t.wait();
+    expect(t.heard.made).toEqual(SENTENCES);
+    expect(t.text("live-head")).not.toBe(GETTING);
+  });
+
+  it("counts it as failed after thirty seconds, and the browser's voice speaks", async () => {
+    const t = await open({ load: () => new Promise(() => {}) });
+    await t.start();
+    expect(t.words()).toEqual([]);
+    for (const fire of t.heard.long.splice(0)) fire();
+    await t.wait();
+    expect(t.words()).toEqual(SENTENCES);
+    expect(t.text("live-head")).not.toBe(GETTING);
+  });
+
+  it("keeps the browser's voice for a whole sitting begun before the new one was on the device, which speaks from the next", async () => {
+    const loading = held(), reply = { session_id: "s1", reply: REPLY };
+    const t = await open({ stored: { "voice-trial": "1", "voice-kept": VERSION }, load: () => loading.promise, turns: [reply] });
+    await t.start();
+    loading.yes();
+    await t.wait();
+    expect(t.stored()["voice-tried"]).toBe(VERSION);
+    t.page.click("#centre");
+    await t.wait();
+    expect(t.heard.made).toEqual([]);
+    await t.end();
+    t.page.window.location.hash = "#path/islam";
+    await t.wait();
+    await t.start();
+    expect(t.heard.made).toEqual(SENTENCES);
+  });
+});

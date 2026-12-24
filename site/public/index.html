@@ -744,7 +744,7 @@ const VOICE_SAYS = {
 };
 
 // The program is loaded only once its files are on the device.
-window.importVoice = (url) => import(url);
+window.importVoice ||= (url) => import(url);
 
 // Whether the site offers the voice to everyone, not only through the trial link.
 let offeredToAll = false;
@@ -811,7 +811,7 @@ async function forgetVoice() {
 
 // The new voice, started once on the page and kept. Nothing is fetched for it here: a file the browser has
 // thrown away brings the offer back.
-let loaded = null, voiceFailed = false;
+let loaded = null, voiceReady = false, voiceFailed = false;
 async function startVoice() {
   const { PhononTTS } = await window.importVoice(VOICE_PROGRAM);
   return PhononTTS.load({ lang: "en", model: VOICE_SPEC, voices: [COACH_VOICE, MEMBER_VOICE], device: "webgpu" });
@@ -822,22 +822,49 @@ function loadNewVoice() {
     await forgetVoice();
     showVoice(mayOffer() ? "offer" : "");
     throw new Error("a file of the voice has gone");
-  })().catch((error) => { loaded = null; throw error; }));
+  })().then(
+    (tts) => { voiceReady = true; voiceFailed = false; paintVoice(); renderLive(); return tts; },
+    (error) => { loaded = null; throw error; },
+  ));
 }
 function dropVoice() {
   loaded?.then((tts) => tts.dispose(), () => {});
   loaded = null;
+  voiceReady = false;
 }
-// A voice that won't start, or fails as it speaks, leaves the rest of this opening to the device's own.
-function newVoiceFailed() {
-  if (voicePhase !== "on") return;
-  voiceFailed = true;
+// A voice that won't start: home says so, until it starts after all.
+function loadFailed() {
   dropVoice();
+  if (voicePhase === "cannot") return;
+  voiceFailed = true;
   paintVoice();
   announce(VOICE_SAYS.cannot);
 }
-// Whether this device has the new voice: stored, tried and found fast enough.
-const newVoiceHere = () => Boolean(window.AudioContext) && voicePhase === "on" && !voiceFailed && store.getItem("voice-tried") === VOICE_VERSION;
+// Whether this device has the new voice: stored, tried and found fast enough. It is asked at a tap, which
+// can come before the page has decided what to offer.
+const newVoiceHere = () => Boolean(window.AudioContext && navigator.gpu) && voicePhase !== "cannot"
+  && store.getItem("voice-kept") === VOICE_VERSION && store.getItem("voice-tried") === VOICE_VERSION;
+
+// Which voice speaks, "new" or "browser", settled at the tap that starts a sitting and held for that sitting.
+let sitting = null, sittingLoad = null;
+const speaksNew = () => (sitting ? sitting === "new" : newVoiceHere());
+// A new voice that fails leaves the rest of the sitting to the browser's.
+function sittingFailed() {
+  if (sitting === "browser") return;
+  sitting = "browser";
+  dropVoice();
+  renderLive();
+}
+function settleVoice() {
+  sitting = newVoiceHere() ? "new" : "browser";
+  sittingLoad = null;
+  if (sitting !== "new") return;
+  audioOut();
+  const mine = trainingId;
+  // A sitting started before the voice has loaded waits for it, but not for ever.
+  sittingLoad = within(loadNewVoice(), 30000);
+  sittingLoad.catch(() => { if (mine === trainingId) { loadFailed(); sittingFailed(); } });
+}
 
 let audio = null;
 function audioOut() {
@@ -845,13 +872,8 @@ function audioOut() {
   if (audio.state !== "running") audio.resume().catch(() => {});
   return audio;
 }
-// An iPhone lets a page make sound only from a tap, and the voice takes some seconds to start: so both are
-// readied on his first tap, before there is anything to say.
-document.addEventListener("click", (e) => {
-  if (e.target.closest("[data-voice]") || !newVoiceHere()) return;
-  audioOut();
-  loadNewVoice().catch(newVoiceFailed);
-}, true);
+// A browser may hold a page's sound back until a tap, so any tap lets it go again.
+document.addEventListener("click", () => { if (audio && speaksNew()) audioOut(); }, true);
 document.addEventListener("visibilitychange", () => { if (!document.hidden && audio) audio.resume().catch(() => {}); });
 
 // Waits for `promise`, but not for ever. A hidden page is slowed by the browser, so its time is not counted.
@@ -959,6 +981,7 @@ async function tryVoice() {
     if (hidden) { tts?.dispose(); continue; }
     if (tts) {
       loaded = Promise.resolve(tts);
+      voiceReady = true;
       return void store.setItem("voice-tried", VOICE_VERSION);
     }
     store.setItem("voice-cannot", VOICE_VERSION);
@@ -1117,7 +1140,7 @@ function speaker() {
   };
   // The new voice: each piece is made as soon as the one before it is made, while that one plays.
   let speak = speakNext, silence = null;
-  if (newVoiceHere()) {
+  if (speaksNew()) {
     const out = audioOut(), abort = new AbortController(), sounds = [], waits = [];
     // When the last sound scheduled ends, on the player's clock, and the head start the first sound is given.
     let until = 0;
@@ -1162,10 +1185,13 @@ function speaker() {
       const index = next++;
       const { text, member: his } = parts[index];
       let heard = false;
+      let loading = true;
       try {
-        const tts = await within(loadNewVoice(), 30000);
-        if (out.state !== "running") await within(out.resume(), 1000);
+        if (!speaksNew()) throw new Error("the voice failed earlier in this sitting");
+        const tts = await (voiceReady ? loadNewVoice() : sittingLoad || within(loadNewVoice(), 30000));
+        loading = false;
         if (finished) return;
+        if (out.state !== "running") out.resume().catch(() => {});
         const made = tts.stream(text, { voice: his ? MEMBER_VOICE : COACH_VOICE, signal: abort.signal })[Symbol.asyncIterator]();
         for (;;) {
           const { done, value } = await within(made.next(), 10000);
@@ -1176,11 +1202,11 @@ function speaker() {
         }
       } catch {
         if (finished) return;
-        // The device's own voice says the rest, once what was made has been heard. A browser that only holds
-        // the sound back has not failed the voice.
-        if (out.state === "running") newVoiceFailed();
+        // The browser's voice says the rest, from the sentence that failed, once what was made has been heard.
+        if (loading && speaksNew()) loadFailed();
+        sittingFailed();
         abort.abort();
-        if (!heard) next--;
+        next = index;
         speak = speakNext;
         return atSound(until, speakNext);
       }
@@ -1226,7 +1252,7 @@ function speaker() {
 
 function say(text) {
   // The new voice takes a moment to make its first sound, and the screen says it is speaking from then.
-  setMode(newVoiceHere() ? MODES.thinking : MODES.speaking);
+  setMode(speaksNew() ? MODES.thinking : MODES.speaking);
   const voice = speaker();
   voice.add(text);
   voice.end();
@@ -2370,6 +2396,7 @@ const crossingDone = (f) => Boolean(f.milestones?.street_ready) || (f.personas |
 // saying crossing to Christ all through them: once his crossings are done, that means full conversations.
 const cardDrill = (f) => (f.stopped_in.id === "bridge" && crossingDone(f) ? "full_conversation" : f.stopped_in.id);
 const COACH_STATES = ["timeout", "lesson", "coaching"];
+const GETTING_VOICE = "Getting the coach's voice ready…";
 function renderLive() {
   if ($("live").hidden) return;
   const st = liveState();
@@ -2395,8 +2422,10 @@ function renderLive() {
     lesson: ["Coach is speaking", lesson],
     coaching: ["Coach is speaking", "Coaching your round"],
   }[st];
+  const getting = st === "thinking" && sitting === "new" && !voiceReady;
   const [shownHead, shownSub] = live.done
-    ? ["This sitting is done", live.practice ? "This practice conversation is over." : "Your card is saved. The next sitting picks up where this one ends."] : [head, sub];
+    ? ["This sitting is done", live.practice ? "This practice conversation is over." : "Your card is saved. The next sitting picks up where this one ends."]
+    : getting ? [GETTING_VOICE, "One moment"] : [head, sub];
   $("live-head").textContent = shownHead;
   $("live-sub").textContent = shownSub || "";
   $("sitting-done").hidden = !live.done;
@@ -2430,7 +2459,7 @@ function renderLive() {
     $("centre-cap").textContent = kind === "skip" ? "Skip the second try" : kind === "timeout" ? "Or say “time out”" : "Hear that again";
     centre.setAttribute("aria-disabled", String(st === "thinking" || (kind === "again" && !live.lastReply)));
   }
-  const said = st === "turn" || st === "turn-no-round" ? "Your turn: speak now" : st === "sending" || st.startsWith("muted") ? head : COACH_STATES.includes(st) ? "Coach is speaking" : "";
+  const said = st === "turn" || st === "turn-no-round" ? "Your turn: speak now" : st === "sending" || st.startsWith("muted") ? head : COACH_STATES.includes(st) ? "Coach is speaking" : getting ? GETTING_VOICE : "";
   if (said && said !== live.announced) announce(said);
   live.announced = said;
   if (!$("panel").hidden) renderPanel();
@@ -2862,6 +2891,7 @@ async function begin(g, opts = {}) {
   ui.reset = null;
   const kept = keptSession(g);
   const current = kept ? currentSession(kept.id) : null;
+  settleVoice();
   // Some browsers refuse to speak later unless this happens inside the tap.
   speechSynthesis.speak(new SpeechSynthesisUtterance(" "));
   ui.why = null;
@@ -2885,6 +2915,7 @@ async function beginPractice(g, practice) {
   ui.special = null;
   ui.reset = null;
   ui.why = null;
+  settleVoice();
   speechSynthesis.speak(new SpeechSynthesisUtterance(" "));
   enterLive(g, practice);
   keepScreenOn();
@@ -3075,7 +3106,11 @@ if (!window.vad || !navigator.mediaDevices || !window.AudioWorkletNode || !canSp
 }
 else if (!token) askForToken();
 else { render(); loadCards(); loadStatus(); }
-if (canSpeak) decideVoice();
+if (canSpeak) {
+  decideVoice();
+  // The voice takes some seconds to start, so it is started as the page opens.
+  if (newVoiceHere()) loadNewVoice().catch(loadFailed);
+}
 addEventListener("pagehide", () => { if (canSpeak) speechSynthesis.cancel(); });
 </script>
 </body>
