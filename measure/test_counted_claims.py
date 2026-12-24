@@ -31,7 +31,12 @@ class CountedClaims(unittest.TestCase):
         self.assertEqual(self.missing("In three places (Q 2:79; 3:3; 5:48)."), [])
         self.assertEqual(self.missing("Two passages say so (Moroni 10:4; 2 Nephi 29:3)."), [])
         self.assertEqual(self.missing("Two passages say so (John 1:1; Jude 3)."), [])
-        self.assertEqual(self.missing("Two verses say so (Isa. 53:4-5)."), [])
+
+    def test_counts_every_verse_of_a_range(self):
+        self.assertEqual(checks.verses_named("44:1, 21; 45:4–6"), 5)
+        self.assertEqual(self.missing("Three verses say so (Isa. 53:4-6)."), [])
+        self.assertEqual(self.missing("Two verses say so (Q 2:79-80)."), [])
+        self.assertEqual(len(self.missing("Four verses say so (Isa. 53:4-6).")), 1)
 
     def test_passes_what_counts_no_verses(self):
         for says in ("Two verses before, God says (49:3).", "There was no 66-book Bible.", "One or two men saw it.", "In Isaiah 53 the verses speak of Israel.", "We pray five times a day.", "Muslims pray five times daily."):

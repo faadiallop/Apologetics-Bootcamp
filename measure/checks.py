@@ -465,6 +465,12 @@ COUNTS_RE = re.compile(r"\b(?P<n>" + "|".join(COUNT_WORDS) + r"|\d{1,2})(?: [\w'
 OTHER_RE = re.compile(r"\d+:" + VERSES)
 
 
+def verses_named(ref):
+    """How many verses a list such as "44:1, 21; 45:4–6" names (here five); one for a whole chapter."""
+    spans = [s for part in ref.split(";") for s in re.findall(r"(\d+)(?:[–-](\d+))?", part.split(":", 1)[-1])]
+    return sum(max(int(end or first) - int(first), 0) + 1 for first, end in spans)
+
+
 def uncounted_claims(name, text):
     """The rows of a material's "They say" tables whose member counts verses that the row doesn't list. Pressed for
     them, he names some of his own (practice run 51657052729: "in 41, 44, 45 and 49")."""
@@ -477,9 +483,9 @@ def uncounted_claims(name, text):
             column = cells.index("They say")
         elif column is not None and len(cells) > column:
             says = cells[column]
-            listed = sum(1 for m in REF_RE.finditer(says) for _ in parse_list(BOOK_NAMES[m.group("book")], m.group("list")))
+            listed = sum(verses_named(m.group("list")) for m in REF_RE.finditer(says))
             rest = REF_RE.sub("", says)
-            listed += sum(len(m.group(0).split(",")) for m in OTHER_RE.finditer(rest))
+            listed += sum(verses_named(m.group(0)) for m in OTHER_RE.finditer(rest))
             for m in COUNTS_RE.finditer(OTHER_RE.sub("", rest)):
                 n = COUNT_WORDS.get(m.group("n").lower()) or int(m.group("n"))
                 if listed < n:
