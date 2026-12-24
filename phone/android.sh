@@ -41,6 +41,11 @@ adb shell svc power stayon true
 adb shell input keyevent 82
 adb shell dumpsys package com.android.chrome | grep -m1 versionName
 pactl list source-outputs | grep qemu > /dev/null || { echo "The phone did not open the microphone; see emulator.log"; exit 1; }
-adb emu avd hostmicon
+[ -z "${HOSTMICON:-}" ] || adb emu avd hostmicon
+adb shell getprop | grep -iE "audio|mic|snd" | head -30
+adb shell ls /vendor/bin /system/bin | grep -i tiny || true
+adb shell cat /proc/asound/cards /proc/asound/pcm || true
+grep -iE "audio|mic|snd" phone-out/emulator.log | head -20 || true
+cat "$ANDROID_AVD_HOME/phone.avd/hardware-qemu.ini" | grep -i audio || true
 pactl list source-outputs | grep -E "Source:|Corked|Mute|Volume|Sample Spec"
 pactl list short sources

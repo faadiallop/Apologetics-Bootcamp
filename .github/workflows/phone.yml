@@ -21,19 +21,22 @@ permissions:
 
 jobs:
   phone:
-    name: ${{ matrix.phone }} (${{ matrix.on }})
+    name: ${{ matrix.phone }} (${{ matrix.on }} ${{ matrix.v }})
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { phone: android, on: ubuntu-24.04 }
+          - { phone: android, on: ubuntu-24.04, v: "36" }
+          - { phone: android, on: ubuntu-24.04, v: "34" }
+          - { phone: android, on: ubuntu-24.04, v: "37.2" }
     runs-on: ${{ matrix.on }}
     timeout-minutes: 25
     concurrency:
-      group: phone-${{ matrix.on }}-${{ github.ref }}
+      group: phone-${{ matrix.on }}-${{ matrix.v }}-${{ github.ref }}
       cancel-in-progress: true
     env:
       PHONE: ${{ matrix.phone }}
+      ANDROID_VERSION: ${{ matrix.v }}
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
         with:
@@ -54,6 +57,6 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
         with:
-          name: phone-${{ matrix.on }}
+          name: phone-${{ matrix.on }}-${{ matrix.v }}
           path: phone-out/
           retention-days: 14
