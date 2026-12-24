@@ -63,7 +63,7 @@ class OwnAnswerMomentsByHand(unittest.TestCase):
         self.assertRegex(t[t.index("      replay:\n"):], r'type: string\s+default: ""')
         self.assertNotIn("replay:", t[t.index("  workflow_call:"):t.index("\npermissions:")])
         self.assertEqual(self.condition("moments"), "if: ${{ inputs.replay == 'moments' }}")
-        self.assertEqual(self.condition("replay"), "if: ${{ inputs.replay && inputs.replay != 'moments' && inputs.replay != 'fit' }}")
+        self.assertEqual(self.condition("replay"), "if: ${{ inputs.replay && inputs.replay != 'moments' && inputs.replay != 'fit' && !startsWith(inputs.replay, 'members') }}")
         self.assertEqual(self.condition("point-check"), "if: ${{ inputs.point_check || inputs.replay == 'fit' }}")
         self.assertEqual(self.condition("decide"), "if: ${{ !inputs.point_check && !inputs.replay }}")
 
@@ -78,10 +78,19 @@ class OwnAnswerMomentsByHand(unittest.TestCase):
     def test_every_job_that_runs_the_sites_live_tests_fetches_the_rules_first(self):
         # Run 51504474911: the fit check's cases stopped before asking anything, for want of the fetched rules.
         live = {name: job for name, job in self.jobs().items() if "npx vitest run" in job}
-        self.assertEqual(set(live), {"point-check", "replay", "moments"})
+        self.assertEqual(set(live), {"point-check", "replay", "moments", "members"})
         for name, job in live.items():
             self.assertIn("          node scripts/fetch-rules.mjs\n", job, name)
             self.assertLess(job.index("node scripts/fetch-rules.mjs"), job.index("npx vitest run"), name)
+
+    def test_the_member_trial_starts_by_its_word_alone_and_under_its_caps(self):
+        # The owner, Dec 24, 2026: "Yes" to the trial for up to $4, its first try and its whole together.
+        self.assertEqual(self.condition("members"), "if: ${{ startsWith(inputs.replay, 'members') }}")
+        job = self.jobs()["members"]
+        self.assertIn("    environment: measure\n", job)
+        caps = [float(c) for c in re.search(r"MEMBER_TRIAL_CAP_USD: .*'([\d.]+)' \|\| '([\d.]+)'", job).groups()]
+        self.assertLessEqual(sum(caps), 4)
+        self.assertNotIn("continue-on-error", job)
 
     def test_the_reader_gets_theology_at_the_pinned_commit(self):
         job = self.jobs()["moments"]

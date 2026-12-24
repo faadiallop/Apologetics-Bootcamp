@@ -143,7 +143,11 @@ function runCoach(body, write) {
         let m;
         try { m = JSON.parse(line); } catch { continue; }
         const event = m.type === "stream_event" ? m.event : null;
-        if (m.type === "system" && m.subtype === "init") sessionId = m.session_id;
+        if (m.type === "system" && m.subtype === "init") {
+          sessionId = m.session_id;
+          // From here on it is the model's own time, without Claude Code's start: the member trial times his lines by it.
+          trace(run, "ready");
+        }
         if (m.type === "result") sessionId = m.session_id ?? sessionId;
         if (done) {
           // His next message is starting, so the results of his tool calls are in Claude Code's
