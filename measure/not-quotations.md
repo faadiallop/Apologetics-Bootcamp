@@ -10,8 +10,6 @@ Add a line here only after reading it where it stands. A line that was meant to 
   A Jehovah's Witness's objection, with the passage he appeals to.
 - "Only the anointed have the Spirit's witness that they are God's children"
   A Jehovah's Witness's objection, with the passage he appeals to.
-- "Anointing depends on God, not on the one wishing"
-  A Jehovah's Witness's claim, with the passage he appeals to.
 - "watch this"
   What Jesus did not say, set against what he said.
 - "No one can die for another's sin"
