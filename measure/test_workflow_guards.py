@@ -84,11 +84,12 @@ class OwnAnswerMomentsByHand(unittest.TestCase):
             self.assertLess(job.index("node scripts/fetch-rules.mjs"), job.index("npx vitest run"), name)
 
     def test_the_member_trial_starts_by_its_word_alone_and_under_its_caps(self):
-        # The owner, Dec 24, 2026: "Yes" to the trial for up to $4, its first try and its whole together.
+        # The owner, Dec 24, 2026: "Yes" to the trial for up to $4: its first try ($0.50), the rest ($2.89) and the rerun of one version together.
         self.assertEqual(self.condition("members"), "if: ${{ startsWith(inputs.replay, 'members') }}")
         job = self.jobs()["members"]
         self.assertIn("    environment: measure\n", job)
-        caps = [float(c) for c in re.search(r"MEMBER_TRIAL_CAP_USD: .*'([\d.]+)' \|\| '([\d.]+)'", job).groups()]
+        caps = [float(c) for c in re.findall(r"'([\d.]+)'", re.search(r"MEMBER_TRIAL_CAP_USD: .*", job).group())]
+        self.assertEqual(len(caps), 3)
         self.assertLessEqual(sum(caps), 4)
         self.assertNotIn("continue-on-error", job)
 

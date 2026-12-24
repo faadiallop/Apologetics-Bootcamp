@@ -27,8 +27,11 @@ const CAP_USD = Number(process.env.MEMBER_TRIAL_CAP_USD || 0.5);
 const FROM = Number(process.env.MEMBER_TRIAL_FROM || 0);
 const UNTIL = Number(process.env.MEMBER_TRIAL_UNTIL || MOMENTS.length);
 const TIMES = 3;
+// The trial's rerun of its first version alone, with thinking off (runs 51622803453 and 51623089207: it broke the fewest rules, and
+// its first word came 1.3 seconds later than today's, by its thinking). No reader is paid: its lines are read from the log.
+const QUICK = process.env.MEMBER_TRIAL_QUICK === "1";
 // The most one moment may cost, its cache writes and its reading included: none is begun with less than that left.
-const DEAREST_MOMENT_USD = 0.3;
+const DEAREST_MOMENT_USD = QUICK ? 0.05 : 0.3;
 // What a question that failed without saying its cost is counted as.
 const UNKNOWN_USD = 0.1;
 const PORT = 8797;
@@ -61,7 +64,7 @@ describe.skipIf(!SIGNED_IN)("the member trial", () => {
         if (spent + DEAREST_MOMENT_USD > CAP_USD) break;
         moments++;
         const g = given(moment);
-        const asking = (system, prompt) => ask(claude, { system, prompt, model: COACH_MODEL });
+        const asking = (system, prompt) => ask(claude, { system, prompt, model: COACH_MODEL, thinking: !QUICK });
         const here = [];
         const keep = async (version, k, line) => {
           try {
@@ -73,13 +76,13 @@ describe.skipIf(!SIGNED_IN)("the member trial", () => {
         };
         // Today's member one at a time, so that his long material is kept for the next and paid for once.
         await Promise.all([
-          (async () => { for (let k = 0; k < TIMES; k++) await keep("today", k, () => today(moment, k, g.topic, moment.member)); })(),
-          ...VERSIONS.map(async (v) => { for (let k = 0; k < TIMES; k++) await keep(v, k, () => sayLine(v, g, asking)); }),
+          QUICK ? null : (async () => { for (let k = 0; k < TIMES; k++) await keep("today", k, () => today(moment, k, g.topic, moment.member)); })(),
+          ...(QUICK ? ["brief"] : VERSIONS).map(async (v) => { for (let k = 0; k < TIMES; k++) await keep(v, k, () => sayLine(v, g, asking)); }),
         ]);
         spent += here.reduce((n, s) => n + s.usd, 0);
-        if (!here.some((s) => s.version === "today")) { failed.push(`${moment.id}: no line of today's member, so the trial stopped`); break; }
+        if (!QUICK && !here.some((s) => s.version === "today")) { failed.push(`${moment.id}: no line of today's member, so the trial stopped`); break; }
         const mixed = shuffled(here, moment.id);
-        try {
+        if (!QUICK) try {
           const read = await ask(claude, { system: "You judge lines of a practice talk by the rules you are given, strictly and evenly. You answer only in the form asked for.",
             prompt: judgePrompt(moment, g.topicName, g.recorded, mixed.map((s) => s.line)), model: COACH_MODEL, effort: "medium", schema: JUDGE_SCHEMA });
           spent += read.usd;
@@ -101,6 +104,6 @@ describe.skipIf(!SIGNED_IN)("the member trial", () => {
       "", ...failed.map((f) => `- Failed: ${f}`), ""].join("\n");
     process.stdout.write(md + "\n");
     if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, md + "\n");
-    expect(said.filter((s) => s.verdict && s.version === "today").length, failed.join("; ")).toBeGreaterThan(0);
+    expect(said.filter((s) => QUICK || (s.verdict && s.version === "today")).length, failed.join("; ")).toBeGreaterThan(0);
   }, 5_400_000);
 });
