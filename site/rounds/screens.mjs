@@ -584,6 +584,14 @@ for (const [name, side, box] of [["home", "train", "#voice-home"], ["the welcome
   await page.evaluate(() => window.__hub.give(23_600_000));
   await until(/24 of 67/);
   const afresh = await line();
+  // Every count the line shows from here, the last among them.
+  await page.locator(box).evaluate((el) => {
+    window.__counts = [];
+    new MutationObserver(() => {
+      const count = el.querySelector("[data-voice-count]");
+      if (count) window.__counts.push(Number(count.textContent));
+    }).observe(el, { childList: true, subtree: true, characterData: true });
+  });
   await page.evaluate(() => window.__hub.give(70_000_000));
   await page.waitForFunction((sel) => document.querySelector(sel).hidden, box, { timeout: 5000 }).catch(() => {});
   await page.waitForTimeout(300);
@@ -592,6 +600,9 @@ for (const [name, side, box] of [["home", "train", "#voice-home"], ["the welcome
   const kept = await stored();
   check(/24 of 67/.test(afresh) && gone && kept === 6 && said.join(" | ") === "Getting the new voices. | Download stopped. | Getting the new voices. | The new voices are on this device.",
     `C3: on ${name}, the line goes once every file is stored, and a screen reader heard how each download began and ended, not each number`, { afresh, gone, kept, said });
+
+  const last = await page.evaluate(() => Math.max(0, ...window.__counts));
+  check(last === 67, `C3: on ${name}, the count reaches the 67 MB it names as the last byte comes`, { last });
 
   fetched.length = 0;
   await page.reload();

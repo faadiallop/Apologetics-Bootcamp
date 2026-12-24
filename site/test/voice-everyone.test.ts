@@ -92,7 +92,7 @@ const VERSION = "0.10.1/92741c5";
 const DOWNLOADED = { "voice-kept": VERSION, "voice-tried": VERSION };
 
 // A trainee's page, opened in a browser that keeps `stored`, on a site that does or doesn't offer the voices.
-async function traineesPage(newVoices: boolean, stored: Record<string, string> = {}, voice = "Microsoft David", fails = false) {
+async function traineesPage(newVoices: boolean, stored: Record<string, string> = {}, voice = "Microsoft David", fails = false, gone?: { after: number }) {
   const heard = { loads: 0, made: [] as string[], browser: [] as string[], turns: [] as Record<string, unknown>[], speak: () => {} };
   const page = await openPage(
     (r) => {
@@ -111,7 +111,12 @@ async function traineesPage(newVoices: boolean, stored: Record<string, string> =
         const w = window as unknown as Record<string, any>;
         Object.defineProperty(window.navigator, "gpu", { value: { requestAdapter: async () => ({}) }, configurable: true });
         const has = Boolean(stored["voice-kept"]);
-        w.caches = { open: async () => ({ match: async () => (has ? {} : undefined), put: async () => {} }), delete: async () => {} };
+        // `gone`: the browser has thrown a file of the voice away, which the page finds after that many milliseconds.
+        const match = async () => {
+          if (gone) await new Promise((r) => setTimeout(r, gone.after));
+          return has && !gone ? {} : undefined;
+        };
+        w.caches = { open: async () => ({ match, put: async () => {} }), delete: async () => {} };
         w.importVoice = async () => ({ PhononTTS: { load: async () => {
           heard.loads++;
           return { sampleRate: 24000, dispose() {}, synth: async () => new Float32Array(48000), async *stream(text: string) { if (fails) throw new Error("the voice failed"); heard.made.push(text); yield new Float32Array(240); } };
@@ -264,4 +269,30 @@ describe("C27: each turn's log line says which voice spoke the reply before it",
     const line = await logged({ wait_ms: 900, voice: "browser", voice_why: "failed" });
     expect(line).toMatchObject({ previous_wait_ms: 900, previous_voice: "browser", previous_voice_why: "failed" });
   });
+});
+
+describe("C2 and C27: a file of the voice that has gone missing", () => {
+  const trial = { ...DOWNLOADED, "voice-trial": "1" };
+  const cases: [string, number][] = [["found as the page opens", 0], ["found once a sitting has begun", 300]];
+  for (const [name, after] of cases) {
+    it(`brings the offer back, ${name}, saying nothing of a device that can't run it, and logs it as not downloaded`, async () => {
+      const t = await traineesPage(false, trial, "Microsoft David", false, { after });
+      const announced: string[] = [];
+      const status = t.page.document.getElementById("announce")!;
+      const listen = setInterval(() => announced.push(status.textContent ?? ""), 10);
+      await t.start();
+      // The reply waits for the page to find the file gone; then he answers it.
+      await new Promise((r) => setTimeout(r, 400));
+      await t.wait();
+      t.heard.speak();
+      await t.wait();
+      clearInterval(listen);
+      expect(t.heard.turns.length).toBeGreaterThan(1);
+      const turn = t.heard.turns.at(-1)!;
+      expect(announced.join(" ")).not.toContain("can't run");
+      expect(t.text("voice-home")).toContain(OFFER);
+      const line = await logged(turn);
+      expect([line.previous_voice, line.previous_voice_why]).toEqual(["browser", "not downloaded"]);
+    });
+  }
 });

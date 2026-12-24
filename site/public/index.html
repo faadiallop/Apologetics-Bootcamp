@@ -739,7 +739,7 @@ const VOICE_SPEC = {
 };
 const VOICE_FILES = [VOICE_SPEC.weights.q8, VOICE_SPEC.tokenizer, VOICE_SPEC.config, ...Object.values(VOICE_SPEC.voices)];
 // What the files hold together, at those commits.
-const VOICE_BYTES = 65_819_497;
+const VOICE_BYTES = 65_563_361;
 const VOICE_CACHE = "phonon-tts-v1";
 // The version of the voice: its program and its model.
 const VOICE_VERSION = `${PROGRAM_VERSION}/92741c5`;
@@ -850,13 +850,15 @@ async function startVoice() {
     busyWithVoice(-1);
   }
 }
+// A file the browser has thrown away is no fault of the voice or the device: the offer is back, and no more.
+const GONE = new Error("a file of the voice has gone");
 function loadNewVoice() {
   const mine = loads;
   return (loaded ||= (async () => {
     if (await allStored()) return startVoice();
     await forgetVoice();
     showVoice(mayOffer() ? "offer" : "");
-    throw new Error("a file of the voice has gone");
+    throw GONE;
   })().then(
     (tts) => { if (mine === loads) { voiceReady = true; voiceFailed = false; paintVoice(); renderLive(); } return tts; },
     (error) => { if (mine === loads) loaded = null; throw error; },
@@ -869,9 +871,9 @@ function dropVoice() {
   loads++;
 }
 // A voice that won't start: home says so, until it starts after all.
-function loadFailed() {
+function loadFailed(error) {
   dropVoice();
-  if (voicePhase === "cannot") return;
+  if (error === GONE || voicePhase === "cannot") return;
   voiceFailed = true;
   paintVoice();
   announce(VOICE_SAYS.cannot);
@@ -927,10 +929,10 @@ const heardInBrowser = () => { lastVoice = { voice: "browser", voice_why: sittin
 // On an iPhone the browser's voice needs a tap to start. So when the new voice fails there, the reply waits:
 // `voiceStalled` says it over in the browser's voice, and is called inside the tap.
 let mustTap = false, voiceStalled = null;
-function sittingFailed() {
+function sittingFailed(error) {
   if (sitting === "browser") return;
   sitting = "browser";
-  sittingWhy = "failed";
+  sittingWhy = error === GONE ? "not downloaded" : "failed";
   mustTap = onApple();
   reloadVoice = true;
   dropVoice();
@@ -957,7 +959,7 @@ function settleVoice() {
   const mine = trainingId;
   // A sitting started before the voice has loaded waits for it, but not for ever.
   sittingLoad = within(loadNewVoice(), 30000);
-  sittingLoad.catch(() => { if (mine === trainingId) { loadFailed(); sittingFailed(); } });
+  sittingLoad.catch((error) => { if (mine === trainingId) { loadFailed(error); sittingFailed(error); } });
 }
 
 let audio = null;
@@ -1386,11 +1388,11 @@ function speaker() {
           const at = play(value, tts.sampleRate, index);
           if (!heard) { heard = true; atSound(at, () => begins(index, his)); }
         }
-      } catch {
+      } catch (error) {
         if (over()) return;
         // The browser's voice says the rest, from the sentence that failed, once what was made has been heard.
-        if (loading && speaksNew()) loadFailed();
-        sittingFailed();
+        if (loading && speaksNew()) loadFailed(error);
+        sittingFailed(error);
         abort.abort();
         document.removeEventListener("visibilitychange", lookedAway);
         next = index;
