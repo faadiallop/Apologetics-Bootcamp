@@ -29,7 +29,7 @@ printf 'hw.audioInput=yes\nhw.audioOutput=yes\nhw.keyboard=no\nhw.ramSize=4096\n
 
 # Only the emulator with a window knows PulseAudio (the one for -no-window has no sound), so it gets a virtual screen.
 began=$SECONDS
-nohup xvfb-run -a -s '-screen 0 1280x1024x24' emulator -avd phone -no-snapshot -no-boot-anim -gpu swiftshader_indirect -allow-host-audio \
+nohup xvfb-run -a -s '-screen 0 1280x1024x24' emulator -avd phone -no-snapshot -no-boot-anim -gpu swiftshader_indirect -allow-host-audio -grpc 8554 \
   > phone-out/emulator.log 2>&1 &
 adb wait-for-device
 until [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ]; do
