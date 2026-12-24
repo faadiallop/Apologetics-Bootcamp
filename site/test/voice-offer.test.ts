@@ -121,6 +121,16 @@ describe("C8: the trial link", () => {
 
 const FAILED = "The new voices didn't work here, so you hear this device's own.";
 
+describe("C3: where the files are kept", () => {
+  it("is the cache the voice's program reads first", async () => {
+    const d = device();
+    const page = await open(d, { search: "?voice=new" });
+    await download(page);
+    const read = readFileSync("node_modules/phonon-tts/fetch.js", "utf8").match(/export const CACHE_NAME = '([^']+)'/)![1];
+    expect([...d.kept.keys()]).toEqual([read]);
+  });
+});
+
 describe("C4: a download that fails", () => {
   it("says so, and Try again starts it afresh", async () => {
     const d = device({ hub: 503 });
