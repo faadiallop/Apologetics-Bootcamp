@@ -176,8 +176,8 @@ describe("C19: the website says the verse's words from the list", () => {
 
   it("C19: a place he handed over may be named, by its own book, in figures or in words", () => {
     const own: Record<string, string[]> = {
-      "John 1:14": ["In John one, verse fourteen, the Word became flesh.", "John chapter one says it.", "John one fourteen says it.", "The first chapter of John says it.", "John 1:14 says it, and three men saw it."],
-      "Isaiah 53:4-6": ["In Isaiah fifty-three, verse five, he is pierced.", "In Isaiah fifty-three one righteous servant suffers for many.", "Isaiah fifty-three, verses four to six, says it.", "The fifty-third chapter of Isaiah says it."],
+      "John 1:14": ["In John one, verse fourteen, the Word became flesh.", "In John one, one sent by God speaks.", "John chapter one says it.", "John one fourteen says it.", "The first chapter of John says it.", "John 1:14 says it, and three men saw it."],
+      "Isaiah 53:4-6": ["In Isaiah fifty-three, verse five, he is pierced.", "In Isaiah fifty-three one like a lamb is led away.", "Isaiah fifty-three, verses four and five, and three days later he rose.", "Isaiah fifty-three, verses four to six, says it.", "The fifty-third chapter of Isaiah says it."],
       "Psalms 119:160": ["Psalm one hundred and nineteen, verse one hundred and sixty, says it.", "The hundred and nineteenth Psalm says it.", "Psalm one nineteen says it."],
       "1 John 5:13": ["First John five, verse thirteen says it."],
     };
@@ -189,7 +189,7 @@ describe("C19: the website says the verse's words from the list", () => {
       "Isaiah, seven hundred years before Jesus, described a servant who would be pierced for others.", "Isaiah, 700 years before Jesus, wrote it.", "In Isaiah one man bears the sin of many.",
       "In Daniel, one like a son of man is given a kingdom that never ends.", "Matthew, one of the twelve, was a Jew who believed.", "In Genesis, three men come to Abraham.",
       "In Acts, three thousand people believed in one day.", "In Acts three thousand believed.", "Daniel, one thing I'd like to ask is who he is.", "Mark, one question: who is he?",
-      "He's God's Son, and the disciples' boat was real.", "He was three days and three nights in the tomb.", "John was the one who saw him.", "In Daniel one comes on the clouds.", "In Acts two men in white stand by them.", "In Genesis three visitors come to Abraham.", "Go back to that verse one more time.", "In that verse two things are said of him.", "In this chapter two people speak.", "He is one God in three persons.", "The first question is who he is.",
+      "He's God's Son, and the disciples' boat was real.", "He was three days and three nights in the tomb.", "John was the one who saw him.", "In Daniel one comes on the clouds.", "In Acts two men in white stand by them.", "In Genesis three visitors come to Abraham.", "In Mark two or three witnesses agree.", "Go back to that verse one more time.", "In that verse two things are said of him.", "In this chapter two people speak.", "He is one God in three persons.", "The first question is who he is.",
     ]) expect(both("John 1:14", words), words).toEqual(["taken", "taken"]);
   });
 
