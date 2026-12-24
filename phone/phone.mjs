@@ -84,10 +84,12 @@ export async function openPhone(kind = process.env.PHONE) {
     // what `fn` resolves to. A phone lets a page speak, or hear, only once a tap has asked for it.
     async tapToRun(selector, fn, ...args) {
       const key = "job" + ++jobs;
-      await phone.run(`(key, args) => {
+      // On the element itself: Safari on an iPhone sends no click for a tap on plain text that has no listener of its own.
+      await phone.find(selector);
+      await phone.run(`(selector, key, args) => {
         const jobs = window.__jobs ??= {};
-        document.addEventListener("click", () => { (async () => (${fn})(...args))().then((v) => { jobs[key] = { v }; }, (e) => { jobs[key] = { e: e.name + ": " + e.message }; }); }, { once: true, capture: true });
-      }`, key, args);
+        document.querySelector(selector).addEventListener("click", () => { (async () => (${fn})(...args))().then((v) => { jobs[key] = { v }; }, (e) => { jobs[key] = { e: e.name + ": " + e.message }; }); }, { once: true });
+      }`, selector, key, args);
       await phone.tap(selector);
       return async (ms = 30_000) => {
         const got = await phone.until("an answer from the page", (key) => window.__jobs?.[key], [key], ms);
