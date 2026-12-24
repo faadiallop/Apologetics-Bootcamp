@@ -1035,13 +1035,24 @@ function plugIn(mic, stream) {
   mic.stream = stream;
   mic.source = streamAudio.createMediaStreamSource(stream);
   mic.source.connect(mic.node);
+  mic.openedAt = Date.now();
+  // An iPhone stops the sound path too while the voice speaks.
+  streamAudio.resume().catch(() => {});
   stream.getTracks().forEach((t) => { t.onmute = () => { mutedSince(mic); reopenMutedMic(); }; });
   mutedSince(mic);
 }
-// When the held microphone was muted, or 0 while it is live.
+// A muting that a hidden page missed is reported as soon as the page is shown, well before the voice could mute again.
+const LATE_REPORT_MS = 1000;
+let hiddenAt = 0, shownAt = 0;
+// When the held microphone was muted, or 0 while it is live. A muting reported while the page is hidden, or as it is
+// shown again, counts from the hiding.
 function mutedSince(mic) {
   if (mic.stream && !mic.stream.getTracks().some((t) => t.muted)) return (mic.mutedAt = 0);
-  return mic.mutedAt || (mic.mutedAt = Date.now());
+  if (!mic.mutedAt) {
+    const missed = hiddenAt >= mic.openedAt && (document.hidden || Date.now() - shownAt < LATE_REPORT_MS);
+    mic.mutedAt = missed ? hiddenAt : Date.now();
+  }
+  return mic.mutedAt;
 }
 // The muting's time, if the page may still ask before his turn.
 function mayAskBeforeTurn(mic) {
@@ -1124,7 +1135,12 @@ function openStreamMic() {
   }, () => {});
   return soundPath;
 }
-document.addEventListener("visibilitychange", () => { if (!document.hidden) reopenMutedMic(); });
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) { hiddenAt = Date.now(); return; }
+  shownAt = Date.now();
+  if (heldMic) mutedSince(heldMic);
+  reopenMutedMic();
+});
 // An iPhone's browser may mute a microphone held open once its voice has spoken, until the page lets it go
 // and asks again (WebKit bug 218815).
 async function reopenMutedMic() {

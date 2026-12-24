@@ -415,3 +415,81 @@ describe("C5: a turn that begins while the microphone is opening", () => {
     expect(live()).toHaveLength(1);
   });
 });
+
+describe("C6: the sound path is told to carry on each time a new microphone is open", () => {
+  it("runs again once the microphone opened during the coach's turn has come", async () => {
+    await inAWait(held());
+    expect(soundStopped).toBe(true);
+    release();
+    await flush();
+    expect(live()).toHaveLength(1);
+    expect(soundStopped).toBe(false);
+  });
+});
+
+async function shown(visible: boolean) {
+  hidden = !visible;
+  page.document.dispatchEvent(new page.window.Event("visibilitychange"));
+  await flush();
+}
+// Time goes by with the phone asleep, when none of the page's timers run.
+const sleeps = (ms: number) => { now += ms; for (const t of timers.values()) t.at = Math.max(t.at, now); };
+async function aWaitWithALiveMicrophone() {
+  await hisFirstTurn();
+  return answers();
+}
+
+describe("C7: never a box over the coach", () => {
+  it("asks nothing when a muting is reported only once the page is shown again, a minute after it was hidden", async () => {
+    const r = await aWaitWithALiveMicrophone();
+    await shown(false);
+    sleeps(60_000);
+    await shown(true);
+    mute(tracks[0]);
+    await pass(70_000);
+    expect(askings).toHaveLength(1);
+    await r.end();
+    await flush();
+    hisTurnAgain();
+    expect(askings).toHaveLength(2);
+  });
+
+  it("counts from the hiding, not from the report", async () => {
+    await aWaitWithALiveMicrophone();
+    await shown(false);
+    await pass(30_000);
+    await shown(true);
+    mute(tracks[0]);
+    await pass(19_000);
+    expect(askings).toHaveLength(1);
+    await pass(2000);
+    expect(askings).toHaveLength(2);
+    expect(askings[1].sinceMuting).toBeLessThan(25_000);
+  });
+
+  it("counts the time the phone sleeps", async () => {
+    await aWaitWithALiveMicrophone();
+    mute(tracks[0]);
+    sleeps(60_000);
+    await pass(10_000);
+    expect(askings).toHaveLength(1);
+  });
+
+  it("asks nothing while the page is hidden", async () => {
+    await aWaitWithALiveMicrophone();
+    mute(tracks[0]);
+    await shown(false);
+    await pass(54_000);
+    expect(askings).toHaveLength(1);
+  });
+
+  it("counts from the muting when the page was hidden only long before it", async () => {
+    await aWaitWithALiveMicrophone();
+    await shown(false);
+    await shown(true);
+    await pass(20_000);
+    mute(tracks[0]);
+    await pass(51_000);
+    expect(askings).toHaveLength(2);
+  });
+});
