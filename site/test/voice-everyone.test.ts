@@ -92,7 +92,7 @@ const VERSION = "0.10.1/92741c5";
 const DOWNLOADED = { "voice-kept": VERSION, "voice-tried": VERSION };
 
 // A trainee's page, opened in a browser that keeps `stored`, on a site that does or doesn't offer the voices.
-async function traineesPage(newVoices: boolean, stored: Record<string, string> = {}, voice = "Microsoft David", fails = false, gone?: { after: number }) {
+async function traineesPage(newVoices: boolean, stored: Record<string, string> = {}, voice = "Microsoft David", fails = false, gone?: { after: number }, wontStart = false) {
   const heard = { loads: 0, made: [] as string[], browser: [] as string[], turns: [] as Record<string, unknown>[], speak: () => {} };
   const page = await openPage(
     (r) => {
@@ -119,6 +119,7 @@ async function traineesPage(newVoices: boolean, stored: Record<string, string> =
         w.caches = { open: async () => ({ match, put: async () => {} }), delete: async () => {} };
         w.importVoice = async () => ({ PhononTTS: { load: async () => {
           heard.loads++;
+          if (wontStart) throw new Error("no start");
           return { sampleRate: 24000, dispose() {}, synth: async () => new Float32Array(48000), async *stream(text: string) { if (fails) throw new Error("the voice failed"); heard.made.push(text); yield new Float32Array(240); } };
         } } });
         w.speechSynthesis = {
@@ -247,6 +248,12 @@ describe("C27: each turn's log line says which voice spoke the reply before it",
 
   it("says the new voice failed, where the browser's took over", async () => {
     const t = await traineesPage(false, { ...DOWNLOADED, "voice-trial": "1" }, "Microsoft David", true);
+    const line = await logged(await secondTurn(t));
+    expect([line.previous_voice, line.previous_voice_why]).toEqual(["browser", "failed"]);
+  });
+
+  it("says the new voice failed, where the silent try threw on this page", async () => {
+    const t = await traineesPage(false, { "voice-kept": VERSION, "voice-trial": "1" }, "Microsoft David", false, undefined, true);
     const line = await logged(await secondTurn(t));
     expect([line.previous_voice, line.previous_voice_why]).toEqual(["browser", "failed"]);
   });
