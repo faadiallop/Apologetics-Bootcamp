@@ -3,16 +3,21 @@ import { describe, expect, it } from "vitest";
 import { HE_LEAVES, coachRequest, coachWith, hintNote } from "../src/anthropic";
 import type { CoachResponse } from "../src/anthropic";
 import { hintedWords, takesLeave } from "../src/ending-parts.mjs";
-import type { Prepared } from "../src/ending-parts.mjs";
+import type { Prepared, Ready } from "../src/ending-parts.mjs";
+import type { Session } from "../src/engine";
+import { LONGEST_MS, takePrepared } from "../src/prepared";
 import { bankClaims } from "../src/practice";
 import { ownNameFilter } from "../src/member-name";
+import { conversationLines } from "../src/point-check";
 import { oneOf } from "./wordings";
 
 // The coaching began 17 seconds after the trainee's goodbye in the practice of Dec 24, 2026 (run 51669047716), and from
-// 9 to 26 in the nine endings recorded that day. rounds/ending-waits.json holds each one's steps and how long each
+// 8 to 26 in the nine endings recorded that day. rounds/ending-waits.json holds each one's steps and how long each
 // took; here they run through the site's own code on a clock of their own, so that a wait is counted and not measured.
+// before_s is when the coaching began by the same count in the code before the coaching was made ready at his leave
+// (commit 91e40c7); ready_s and not_ready_s are when it begins now, with one made at his leave and with none.
 
-type Waits = { ending: string; his_words: number; her_words: number; not_parted?: boolean; fit_s: number; search_s: number; calls: { after_s: number; tools: string[] }[] };
+type Waits = { ending: string; before_s: number; ready_s: number; not_ready_s: number; his_words: number; her_words: number; not_parted?: boolean; fit_s: number; search_s: number; calls: { after_s: number; tools: string[] }[] };
 const RECORDED = JSON.parse(readFileSync("rounds/ending-waits.json", "utf8")) as Waits[];
 
 function newClock() {
@@ -77,7 +82,7 @@ function coachOf(r: Waits, clock: ReturnType<typeof newClock>, plays = r.calls) 
 }
 
 /** When the goodbye, the coaching's first words and his claim in it were heard, counted from her last words. */
-async function heard(r: Waits, clock: ReturnType<typeof newClock>, models: ReturnType<typeof coachWith>, ready?: Parameters<typeof models.coach>[4]) {
+async function heard(r: Waits, clock: ReturnType<typeof newClock>, models: ReturnType<typeof coachWith>, ready?: Ready) {
   const from = clock.now(), when: { goodbye?: number; coaching?: number; claim?: number } = {};
   let words = "";
   const filter = ownNameFilter((t) => {
@@ -90,79 +95,168 @@ async function heard(r: Waits, clock: ReturnType<typeof newClock>, models: Retur
   const got = await clock.run(models.coach([...TALK, hers(r.not_parted ? NOT_PARTED : PARTED)], (t) => filter.push(t), true, undefined, ready));
   filter.flush();
   expect(words.trim()).toBe(got.text);
-  return { ...when, text: got.text };
+  return { goodbye: when.goodbye!, coaching: when.coaching!, claim: when.claim!, text: got.text };
 }
 
-describe.each(RECORDED.map((r) => [r.ending, r] as const))("the coaching after a goodbye: %s", (_name, r) => {
-  const parts_s = r.calls.reduce((sum, c) => sum + c.after_s, 0) + r.fit_s;
+/** The coaching as the coach makes it at his leave, and when, counted from there. */
+async function madeAtHisLeave(r: Waits) {
+  const clock = newClock();
+  const { models, asked } = coachOf(r, clock, r.calls.map((c) => ({ ...c, tools: c.tools.filter((t) => !t.startsWith("answer")) })).filter((c) => c.tools.length));
+  const made: { at: number; coaching: Prepared }[] = [];
+  await clock.run(models.prepare!(TALK, (coaching) => made.push({ at: clock.now(), coaching: JSON.parse(JSON.stringify(coaching)) })));
+  return { made, asked };
+}
 
-  it("begins once its parts are taken, with the search still running, and says the same in the end", async () => {
+/** It as the turn of her last words finds it in the saved session, `headStart` seconds after his leave: what was not
+ *  made within the time Cloudflare gives is never there. */
+function readyFrom(made: { at: number; coaching: Prepared }[], headStart: number, clock: ReturnType<typeof newClock>): Ready {
+  const since = () => headStart + clock.now();
+  const db = { prepare: () => ({ bind: () => ({ first: async () => {
+    const there = made.filter((m) => m.at <= Math.min(since(), LONGEST_MS / 1000)).at(-1);
+    return { prepared: there ? JSON.stringify(there.coaching) : null };
+  } }) }) } as unknown as D1Database;
+  return takePrepared(db, "s", { preparing: 0 } as Session, () => since() * 1000, (ms) => clock.wait(ms / 1000))!;
+}
+/** The time between two looks at the saved session. */
+const LOOK_S = 0.21;
+// Three words a second and one second to hear that she is done: she is seldom quicker.
+const headStartOf = (r: Waits) => (r.his_words + r.her_words) / 3 + 1;
+
+describe.each(RECORDED.map((r) => [r.ending, r] as const))("the coaching after a goodbye: %s", (_name, r) => {
+  it("begins once its parts are taken, with the search still running, when none was made ready", async () => {
     const clock = newClock();
-    const { models } = coachOf(r, clock);
-    const got = await heard(r, clock, models);
-    expect(got.coaching!).toBeLessThanOrEqual(parts_s + 0.01);
-    // The search began with the fit check, and not after it.
-    const whole = got.claim!;
-    expect(whole).toBeLessThanOrEqual(Math.max(parts_s, parts_s - r.fit_s - r.calls.at(-1)!.after_s + r.search_s) + 0.01);
+    const got = await heard(r, clock, coachOf(r, clock).models);
+    expect(Math.abs(got.coaching - r.not_ready_s)).toBeLessThan(0.06);
+    expect(got.coaching).toBeLessThanOrEqual(r.before_s);
+    expect(got.claim).toBeLessThanOrEqual(r.before_s + 0.01);
     expect(got.text).toMatch(new RegExp(`</member> Coach here\\. ${oneOf("worked", `"${WORKED}"`)} ${oneOf("claim", `"${CLAIM}"`)} ${oneOf("ready")}`));
   });
 
-  it("waits only for what was not yet made when he took his leave before it, and asks the coach nothing about it again", async () => {
-    const clock = newClock();
-    const plays = r.calls.map((c) => ({ ...c, tools: c.tools.filter((t) => !t.startsWith("answer")) })).filter((c) => c.tools.length);
-    const before = coachOf(r, clock, plays);
-    const made: { at: number; coaching: Prepared }[] = [];
-    await clock.run(before.models.prepare!(TALK, (coaching) => made.push({ at: clock.now(), coaching: JSON.parse(JSON.stringify(coaching)) })));
+  it("waits only for what was not yet made when he took his leave before it, and says the same", async () => {
+    const { made, asked: before } = await madeAtHisLeave(r);
     expect(made.map((m) => m.coaching.found === null)).toEqual([true, false]);
-    expect(before.asked.last[0]).toContain(JSON.stringify(HE_LEAVES).slice(1, -1));
+    expect(before.last[0]).toContain(JSON.stringify(HE_LEAVES).slice(1, -1));
 
-    // Three words a second and one second to hear that she is done: she is seldom quicker.
-    const headStart = (r.his_words + r.her_words) / 3 + 1;
-    const [parts, whole] = made.map((m) => Math.max(0, m.at - headStart));
-    const after = newClock();
-    const { models, asked } = coachOf(r, after, [{ after_s: 1.2, tools: ["answer"] }]);
-    const got = await heard(r, after, models, async () => {
-      await after.wait(parts - after.now());
-      return { ...made[0].coaching, found: after.wait(whole - after.now()).then(() => made[1].coaching.found!) };
-    });
-    const answered = r.not_parted ? 1.2 : 0;
-    expect(got.goodbye).toBe(answered);
-    expect(got.coaching!).toBeLessThanOrEqual(Math.max(parts, answered) + 0.01);
-    expect(got.claim!).toBeLessThanOrEqual(Math.max(whole, answered) + 0.01);
-    expect([asked.coach, asked.fit, asked.search]).toEqual([r.not_parted ? 1 : 0, 0, 0]);
-
+    const after = newClock(), late = (at: number) => Math.max(0, at - headStartOf(r));
+    const { models, asked } = coachOf(r, after);
+    const got = await heard(r, after, models, readyFrom(made, headStartOf(r), after));
     const now = newClock();
     const usual = await heard(r, now, coachOf(r, now).models);
+    expect(got.goodbye).toBe(usual.goodbye);
+    expect(got.coaching - r.ready_s).toBeLessThan(LOOK_S + 0.05);
+    expect(got.coaching).toBeLessThanOrEqual(Math.max(late(made[0].at) + LOOK_S, got.goodbye));
+    expect(got.claim).toBeLessThanOrEqual(Math.max(late(made[1].at) + LOOK_S, got.goodbye));
     expect(got.text).toBe(usual.text);
+    if (!r.not_parted && !late(made[0].at)) expect(asked.coach).toBe(0);
+  });
+
+  it("never begins later than it did before, however slow the steps and however soon her goodbye", async () => {
+    for (const slower of [1, 1.5, 2, 3]) {
+      const slow: Waits = { ...r, fit_s: r.fit_s * slower, search_s: r.search_s * slower, calls: r.calls.map((c) => ({ ...c, after_s: c.after_s * slower })) };
+      const { made } = await madeAtHisLeave(slow);
+      for (const headStart of [0, 1, 5, 10, 15, 20, 25, 29, 31]) {
+        const clock = newClock();
+        const got = await heard(slow, clock, coachOf(slow, clock).models, readyFrom(made, headStart, clock));
+        const why = `steps ${slower} times as long, her goodbye ${headStart} s after his leave`;
+        expect(got.coaching, why).toBeLessThanOrEqual(r.not_ready_s * slower + 0.16);
+        expect(got.coaching, why).toBeLessThanOrEqual(r.before_s * slower + 0.16);
+        // One cut off with its parts made and its search not done is searched for again. That ends sooner than before, too,
+        // when she has heard his leave out.
+        if (headStart > r.his_words / 3) expect(got.claim, why).toBeLessThanOrEqual(r.before_s * slower + 0.16);
+      }
+    }
   });
 });
 
 describe("a coaching made before her last words", () => {
-  const plain: Waits = { ending: "", his_words: 0, her_words: 0, fit_s: 1, search_s: 1, calls: [] };
-  const lines = 10;
-  const claim = { at: 0, quote: CLAIM, row: 36, next: "", answer: check.answer, trySaying: check.try_saying };
-  const made = (found: Prepared["found"]) => async () => ({ claim, end: { worked: WORKED, ...next }, lines, found: Promise.resolve(found!) });
-  const said = async (last: string, found: Prepared["found"], finds: string[][]) => {
+  const plain: Waits = { ending: "", before_s: 0, ready_s: 0, not_ready_s: 0, his_words: 0, her_words: 0, fit_s: 1, search_s: 1, calls: [] };
+  const claim = { at: 1, quote: CLAIM, row: 36, next: "", answer: check.answer, trySaying: check.try_saying };
+  const made = (found: Prepared["found"], more = {}): Ready => async () => ({ claim: { ...claim, ...more }, end: { worked: WORKED, ...next }, found });
+  const said = async (last: string, ready: Ready, finds: string[][] = [[], []], plays = [reply(["answer"])]) => {
     const looked: string[][] = [];
-    const models = coachWith(() => {}, offered, "islam", async () => reply(["answer"]), async (_a, l) => { looked.push(l); return finds; });
-    return { text: (await models.coach([...TALK, hers(last)], () => {}, true, undefined, made(found))).text, looked };
+    let asked = 0;
+    const models = coachWith(() => {}, offered, "islam", async () => plays[Math.min(asked++, plays.length - 1)], async (_a, l) => { looked.push(l); return finds; });
+    const got = await models.coach([...TALK, hers(last)], () => {}, true, () => true, ready);
+    return { text: got.text, again: got.practiceEnd?.again, looked, asked };
   };
   const left = new RegExp(oneOf("left")), ready = new RegExp(oneOf("ready"));
+  const POINT = "He named the three days as the sign, so think on that. Goodbye.";
 
   it("tells her that she left the answer out when no line of hers before gave it and she only says goodbye", async () => {
-    const got = await said(PARTED, [[], []], [["x"], ["x"]]);
+    const got = await said(PARTED, made([[], []]));
     expect(got.text).toMatch(left);
     expect(got.looked).toEqual([]);
   });
 
-  it("looks for the answer in last words that are more than a goodbye, before it tells her so", async () => {
-    const last = "He named the three days as the sign, so think on that. Goodbye.";
-    const gave = await said(last, [[], []], [["He named the three days as the sign"], []]);
-    expect(gave.looked).toEqual([[`Trainee: ${last}`]]);
+  it("looks for the answer in the whole talk again after last words that are more than a goodbye, before it tells her so", async () => {
+    const gave = await said(POINT, made([[], []]), [["He named the three days as the sign"], []]);
+    expect(gave.looked).toHaveLength(1);
+    expect(gave.looked[0]).toContain(`Trainee: ${WORKED}`);
+    expect(gave.looked[0].at(-1)).toBe(`Trainee: ${POINT}`);
     expect(gave.text).toMatch(ready);
     expect(gave.text).not.toMatch(left);
-    expect((await said(last, [[], []], [[], []])).text).toMatch(left);
-    expect((await said(last, [[WORKED], []], [[], []])).looked).toEqual([]);
+    expect((await said(POINT, made([[], []]))).text).toMatch(left);
+    expect((await said(POINT, made([[WORKED], []]))).looked).toEqual([]);
+  });
+
+  it("looks itself when the search was not done at his leave, and goes by the first that finds", async () => {
+    const got = await said(PARTED, async (enough) => (enough({ claim, end: { worked: WORKED, ...next }, found: null }) ? { claim, end: { worked: WORKED, ...next }, found: null } : new Promise(() => {})));
+    expect(got.looked).toHaveLength(1);
+    expect(got.text).toMatch(left);
+    expect((await said(PARTED, made(null, { answer: "" }))).looked).toEqual([]);
+  });
+
+  it("offers her words to try only while she has not said them", async () => {
+    const offers = await said(PARTED, made([[], []]));
+    expect(offers.again?.line).toBe(check.try_saying);
+    const says = await said(`${check.try_saying} Goodbye.`, made([[], []]));
+    expect(says.again).toBeUndefined();
+    expect(says.text).toMatch(left);
+    expect(says.text).not.toContain(check.try_saying);
+  });
+
+  it("counts her last words among her turns after his claim", async () => {
+    // One turn of hers followed it at his leave, and two must before she is told that she left the answer out.
+    const late = conversationLines(TALK).indexOf("Member: I would read Luke with you, perhaps.");
+    expect((await said(PARTED, made([[], []], { at: late, turnsAfter: 1 }))).text).toMatch(left);
+  });
+
+  it("is said with the member's goodbye when the coach hands over parts of the ending and then stops", async () => {
+    const stops = { ...reply([]), stop_reason: "end_turn", content: [] } as unknown as CoachResponse;
+    const got = await said(POINT, made([[WORKED], []]), [[], []], [reply(["end"]), stops]);
+    expect(got.text).toMatch(/^<member>/);
+    expect(got.text).toContain(check.answer);
+    expect(got.asked).toBe(2);
+  });
+
+  it("is said though the coach refuses or fails after her goodbye", async () => {
+    const answers: (() => Promise<CoachResponse>)[] = [async () => ({ ...reply([]), stop_reason: "refusal", content: [] }) as unknown as CoachResponse, async () => { throw new Error("the coach is down"); }];
+    for (const answer of answers) {
+      let there = () => {};
+      const later = new Promise<void>((go) => (there = go));
+      const models = coachWith(() => {}, offered, "islam", async () => { setTimeout(there, 20); return answer(); }, async () => [[], []]);
+      let looks = 0;
+      const got = await models.coach([...TALK, hers(PARTED)], () => {}, true, undefined, async (enough) => { if (!looks++) return null; await later; return made([[], []])(enough); });
+      expect(got.text).toContain(check.answer);
+    }
+  });
+
+  it("ends what he is saying and doing beside it once it is taken", async () => {
+    let there = () => {}, asked = 0;
+    const later = new Promise<void>((go) => (there = go));
+    const models = coachWith(() => {}, offered, "islam", async (_m, onText) => {
+      if (asked++ === 0) return reply(["answer"]);
+      there();
+      await new Promise((r) => setTimeout(r, 20));
+      onText("<member>One more thing.</member>");
+      return reply(["check"]);
+    }, async () => [[], []]);
+    let heard = "", looks = 0;
+    const got = await models.coach([...TALK, hers(POINT)], (t) => (heard += t), true, undefined, async (enough) => { if (!looks++) return null; await later; return made([[WORKED], []])(enough); });
+    await models.settled!();
+    expect(heard.trim()).toBe(got.text);
+    expect(got.text).not.toContain("One more thing");
+    expect(asked).toBe(2);
   });
 
   it("is left alone when the talk goes on: the member answers her", async () => {

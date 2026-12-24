@@ -10,13 +10,14 @@ export function isTimeOut(text: string | null | undefined): boolean;
 export type HerTurn = { at: number; lines: { at: number; text: string }[] };
 export function herTurns(lines: string[]): HerTurn[];
 export function turnsAfter(lines: string[], at: number): number;
+export function claimNow(claim: Claim, lines: string[], hints?: string[]): Claim;
 export function hintedWords(lines: string[], hints: string[]): string[];
 export function takesLeave(lines: string[]): boolean;
-/** A coaching made before her last words: the claim and the end as judged, how many lines the talk had then, and what
- *  the search found of the claim's answer, null while it runs. */
-export type Prepared = { claim: Claim | null; end: EndInput & { worked: string; reply_to_them?: string }; lines: number; found: Asked | null };
-/** The same as the turn of her last words finds it, which may be before the search is done. */
-export type Ready = Omit<Prepared, "found"> & { found: Promise<Asked> };
+/** A coaching made before her last words: the claim and the end as judged, and what the search found of the claim's
+ *  answer, null while it runs. */
+export type Prepared = { claim: Claim | null; end: EndInput & { worked: string; reply_to_them?: string }; found: Asked | null };
+/** Asks for it in the turn of her last words: gives it as it stands once that is enough, or null when there is none. */
+export type Ready = (enough: (made: Prepared | undefined) => boolean) => Promise<Prepared | null>;
 export function hintsIn(messages: { role: string; content: unknown }[]): string[];
 export type HerSentence = { at: number; text: string; hint: boolean };
 export function herSentences(lines: string[], hints?: string[]): HerSentence[];

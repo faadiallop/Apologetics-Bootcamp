@@ -154,6 +154,10 @@ export function herSentences(lines, hints = []) {
 /** How many of her turns came after the line at `at`. */
 export const turnsAfter = (lines, at) => herTurns(lines).filter((t) => t.at > at).length;
 
+/** A claim taken before her last words, as it stands after them: her turns are counted again, and words to try that she
+ *  has now said herself are left out. */
+export const claimNow = (claim, lines, hints = []) => ({ ...claim, turnsAfter: turnsAfter(lines, claim.at), trySaying: saidBefore(claim.trySaying, lines, hints) ? "" : claim.trySaying });
+
 /** Her sentences whose words are the coach's hint, for the coach to know before he names a line that worked: six of the
  *  nine endings recorded on Dec 24, 2026 were sent back for one. */
 export const hintedWords = (lines, hints) => [...new Set(herSentences(lines, hints).filter((s) => s.hint).map((s) => s.text))];

@@ -4,11 +4,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { hashCode } from "../src/auth";
 import worker from "../src/index";
 import type { Env } from "../src/index";
+import { oneOf } from "./wordings";
 import { LONGEST_MS, keepPrepared, takePrepared } from "../src/prepared";
 import type { Session } from "../src/engine";
 import { useFakeCoach } from "./fake-claude-code";
 import { makeBridgeModels } from "../src/anthropic";
 import type { Prepared } from "../src/ending-parts.mjs";
+import { bankClaims } from "../src/practice";
 
 // The coaching of a practice made ready when the member takes his leave (src/prepared.ts), through the Worker's turn
 // endpoint and its database, and through the local bridge.
@@ -22,6 +24,10 @@ const use = (name: string, input: object) => ({ type: "tool_use" as const, id: "
 const CHECK = { claim: MOMENT, row: 0, row_says: "", next_words: "", moved: "", moved_then: "", answer: "", try_saying: "Ask him what he means by tired.", own_answer: ANSWER, rests_on: "John 1:14" };
 const END = { worked: "What would count as an answer for you?", next_topic: "jesus-god", next_member: "Academic" };
 const PARTS = [use("check_point", CHECK), use("end_practice", END)];
+// One whose answer is a row's of the bank, so that it is looked for in her lines.
+const TRY = "Do we take his word when he says he will be killed?";
+const SIGN = "The sign Jesus named was the three days.";
+const FROM_ROW = [use("check_point", { ...CHECK, row: 36, row_says: new Map(bankClaims("islam")).get(36), own_answer: "", rests_on: "", answer: SIGN, try_saying: TRY }), use("end_practice", END)];
 type Block = { type: "text"; text: string } | ReturnType<typeof use>;
 const says = (text: string): Block[] => [{ type: "text", text: `<member>${text}</member>` }];
 
@@ -40,6 +46,9 @@ let db: DatabaseSync, env: Env;
 let plays: (Block[] | "down")[] = [];
 let toCoach: string[] = [];
 let hold: Promise<void> | null = null;
+// How long the coach takes to answer, by what he is asked last; and what a search finds, by the lines it is given.
+let holds: (last: string) => Promise<void> | null = () => null;
+let finds: (asked: string) => string = () => "none";
 const waiting: Promise<unknown>[] = [];
 const ctx = { waitUntil: (p: Promise<unknown>) => waiting.push(p), passThroughOnException() {} } as unknown as ExecutionContext;
 
@@ -57,13 +66,15 @@ beforeEach(async () => {
     DB: { prepare: (sql: string) => statement(sql), batch: async (all: { run(): Promise<unknown> }[]) => { for (const s of all) await s.run(); return []; } },
     OWNER_TOKEN: "o".repeat(40), ANTHROPIC_API_KEY: "a-key", TURNS_PER_MINUTE: "9999", HEARING: "whisper",
   } as unknown as Env;
-  plays = []; toCoach = []; hold = null;
+  plays = []; toCoach = []; hold = null; holds = () => null; finds = () => "none";
   vi.stubGlobal("fetch", async (_url: string, init: { body: string }) => {
     const sent = JSON.parse(init.body) as { model: string; messages: { content: unknown }[] };
-    if (sent.model.includes("haiku")) return Response.json({ model: sent.model, content: [{ type: "text", text: "Replies: yes" }], usage: { input_tokens: 1000, output_tokens: 10 } });
-    toCoach.push(JSON.stringify(sent.messages.at(-1)?.content));
+    const last = JSON.stringify(sent.messages.at(-1)?.content);
+    if (sent.model.includes("haiku")) return Response.json({ model: sent.model, content: [{ type: "text", text: last.includes("Replies: yes") ? "Replies: yes" : finds(last) }], usage: { input_tokens: 1000, output_tokens: 10 } });
+    toCoach.push(last);
     const play = plays.shift() ?? says("Then answer it, please.");
     if (hold && Array.isArray(play) && play.some((b) => b.type === "tool_use")) await hold;
+    await holds(last);
     if (play === "down") throw new Error("the coach is down");
     return answered(play);
   });
@@ -72,7 +83,7 @@ beforeEach(async () => {
 });
 afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); });
 
-type Ended = { status: number; session_id?: string; reply: string; in_round?: boolean; practice_end?: object };
+type Ended = { status: number; session_id?: string; reply: string; in_round?: boolean; practice_end?: { try_saying?: string }; second_try?: object };
 async function turn(body: object, settle = true): Promise<Ended> {
   const res = await worker.fetch(new Request(SITE + "/api/turn", { method: "POST", headers: { authorization: "Bearer " + CODE, "content-type": "application/json" }, body: JSON.stringify({ group: "islam", ...body }) }), env, ctx);
   const events = await res.text();
@@ -119,13 +130,52 @@ describe("a coaching made ready when he takes his leave", () => {
     const id = await upTo(LEAVE, [PARTS], false);
     expect(state(id).lines.at(-1)!.text).toContain(LEAVE);
     expect(state(id).prepared).toBeUndefined();
-    // Her goodbye comes before it is made: the turn waits for it, and asks nothing itself.
-    const last = turn({ session_id: id, text: GOODBYE });
-    await new Promise((r) => setTimeout(r, 300));
     go();
-    expect((await last).reply).toContain(ANSWER);
-    expect(toCoach.filter((m) => m.includes("he has taken his leave"))).toHaveLength(1);
-    expect(toCoach.some((m) => m.includes("the website has said his goodbye"))).toBe(false);
+    await Promise.all(waiting.splice(0));
+    expect(state(id).prepared).toContain(MOMENT);
+  });
+
+  it("is said as soon as it is made when her goodbye comes first, though he was asked again, and once only", async () => {
+    let made = () => {}, asked = () => {};
+    const making = new Promise<void>((r) => (made = r)), asking = new Promise<void>((r) => (asked = r));
+    holds = (last) => (last.includes("he has taken his leave") ? making : last.includes("the website has said his goodbye") ? asking : null);
+    const id = await upTo(LEAVE, [PARTS, PARTS], false);
+    const last = turn({ session_id: id, text: GOODBYE }, false);
+    await new Promise((r) => setTimeout(r, 300));
+    made();
+    const got = await last;
+    expect(got.reply).toContain(ANSWER);
+    expect(got.reply.split("Coach here.")).toHaveLength(2);
+    // What it did not wait for is waited for once she has it, and is counted.
+    const before = costs().usage;
+    asked();
+    await Promise.all(waiting.splice(0));
+    const after = costs();
+    expect(after.usage).toBeGreaterThan(before);
+    expect(after.session).toBe(after.usage);
+    expect(after.sitting).toBe(after.usage);
+  });
+
+  it("holds nothing up when it never comes: he is asked after her goodbye as ever", async () => {
+    holds = (last) => (last.includes("he has taken his leave") ? new Promise(() => {}) : null);
+    const id = await upTo(LEAVE, [PARTS, PARTS], false);
+    waiting.splice(0);
+    const got = await Promise.race([turn({ session_id: id, text: GOODBYE }), new Promise<null>((r) => setTimeout(() => r(null), 3000))]);
+    expect(got?.reply).toContain(ANSWER);
+  });
+
+  it("has each call's cost kept as it comes back, though Cloudflare cuts the rest off", async () => {
+    holds = (last) => (last.includes("now call end_practice") ? new Promise(() => {}) : null);
+    const id = await upTo(LEAVE, [[PARTS[0]], [PARTS[1]]], false);
+    waiting.splice(0);
+    const before = costs();
+    await new Promise((r) => setTimeout(r, 300));
+    expect(toCoach.at(-1)).toContain("now call end_practice");
+    const after = costs();
+    expect(after.usage).toBeGreaterThan(before.usage);
+    expect(after.session).toBe(after.usage);
+    expect(after.sitting).toBe(after.usage);
+    expect(state(id).prepared).toBeUndefined();
   });
 
   it("is counted in the session's cost and the sitting's, and leaves nothing of itself in what is saved", async () => {
@@ -173,6 +223,47 @@ describe("a coaching made ready when he takes his leave", () => {
     expect(toCoach).toHaveLength(2);
   });
 
+  // Two reviewers' faults of Dec 24, 2026.
+  it("does not say that she left out an answer that her last words give to a line of hers before them", async () => {
+    plays = [];
+    finds = (asked) => (asked.includes("both of those") && asked.includes("Who can still a storm?") ? "Theirs: Yes, he did, both of those." : "none");
+    const id = await upTo(LEAVE, [FROM_ROW]);
+    plays = [[use("answer_last_words", { reply: "I'll read it again." })]];
+    const got = await turn({ session_id: id, text: "Yes, he did, both of those. Goodbye." });
+    expect(got.reply).toContain(SIGN);
+    expect(got.reply).not.toMatch(new RegExp(oneOf("left")));
+  });
+
+  it("does not tell her to try the very words she has just said", async () => {
+    const id = await upTo(LEAVE, [FROM_ROW]);
+    plays = [[use("answer_last_words", { reply: "I'll read it again." })]];
+    const got = await turn({ session_id: id, text: `${TRY} Goodbye.` });
+    expect(got.reply).toMatch(new RegExp(oneOf("left")));
+    expect(got.practice_end?.try_saying).toBe("");
+    expect(got.second_try).toBeUndefined();
+  });
+
+  it("is not lost when he hands over the rest and then speaks as the member, nor when he never gives that answer", async () => {
+    const point = "Read Mark four again, where the storm obeys him.";
+    for (const then of [says("I'll read it again."), [use("end_practice", END)]]) {
+      const id = await upTo(LEAVE);
+      toCoach = [];
+      plays = [[use("end_practice", END)], then, then, then, then, then];
+      const got = await turn({ session_id: id, text: point });
+      expect(got.reply).toContain(ANSWER);
+      expect(toCoach).toHaveLength(2);
+    }
+  });
+
+  it("never gives an answer he handed over at his leave as one to her last words", async () => {
+    const id = await upTo(LEAVE, [[use("answer_last_words", { reply: "I grant you the storm." }), ...PARTS]]);
+    expect((JSON.parse(state(id).prepared!) as Prepared).end.reply_to_them).toBe("");
+    plays = [[use("end_practice", END)], []];
+    const got = await turn({ session_id: id, text: "Read Mark four again, where the storm obeys him." });
+    expect(got.reply).toContain(ANSWER);
+    expect(got.reply).not.toContain("I grant you the storm");
+  });
+
   it("leaves the coaching to be made after her goodbye when it failed or came to nothing", async () => {
     for (const making of ["down", says("Peace.")] as const) {
       const id = await upTo(LEAVE, [making]);
@@ -193,35 +284,45 @@ describe("a coaching made ready when he takes his leave", () => {
 describe("waiting for it", () => {
   const session = () => ({ lines: [], roundStart: 1, header: "", preparing: 1000 }) as unknown as Session;
   const save = (kept: object) => db.prepare("INSERT OR REPLACE INTO sessions (id, user_id, grp, state, created_at, updated_at) VALUES ('s', 'u1', 'islam', ?, 0, 0)").run(JSON.stringify(kept));
-  const coaching: Prepared = { claim: null, end: { worked: "x" }, lines: 3, found: null };
+  const coaching: Prepared = { claim: null, end: { worked: "x" }, found: null };
+  /** A clock that moves only as the asking waits. */
+  const clockFrom = (at: number, waited: (looks: number) => unknown = () => undefined) => {
+    let now = at, looks = 0;
+    return { now: () => now, wait: async (ms: number) => { now += ms; await waited(++looks); }, looks: () => looks };
+  };
 
-  it("gives the coaching when its parts are taken, and what the search found when that comes", async () => {
+  it("gives the coaching when enough of it is made, and what the search found when that comes", async () => {
     save({ preparing: 1000 });
-    let looks = 0;
-    const wait = async () => {
-      looks++;
-      if (looks === 3) await keepPrepared(env.DB, "s", 1000, coaching).run();
-      if (looks === 5) await keepPrepared(env.DB, "s", 1000, { ...coaching, found: [["y"], []] }).run();
-    };
-    const ready = await takePrepared(env.DB, "s", session(), 2000, wait)!();
-    expect(looks).toBeLessThan(5);
-    expect(ready).toMatchObject({ end: { worked: "x" }, lines: 3 });
-    expect(await ready!.found).toEqual([["y"], []]);
-    expect(looks).toBe(5);
+    const clock = clockFrom(2000, (looks) => looks === 3 ? keepPrepared(env.DB, "s", 1000, coaching).run()
+      : looks === 5 ? keepPrepared(env.DB, "s", 1000, { ...coaching, found: [["y"], []] }).run() : undefined);
+    const ready = takePrepared(env.DB, "s", session(), clock.now, clock.wait)!;
+    expect(await ready(() => true)).toBeNull();
+    expect(clock.looks()).toBe(0);
+    expect(await ready((made) => Boolean(made))).toEqual(coaching);
+    expect(clock.looks()).toBe(3);
+    expect((await ready((made) => Boolean(made?.found)))?.found).toEqual([["y"], []]);
+    expect(clock.looks()).toBe(5);
   });
 
-  it("ends when the one making it is gone, and at once when a later turn has saved the session or the look fails", async () => {
-    save({ preparing: 1000 });
-    let waited = 0;
-    const wait = async (ms: number) => void (waited += ms);
-    expect(await takePrepared(env.DB, "s", session(), 6000, wait)!()).toBeNull();
-    expect(waited).toBe(LONGEST_MS - 5000);
-    waited = 0;
-    save({ preparing: 2000 });
-    expect(await takePrepared(env.DB, "s", session(), 6000, wait)!()).toBeNull();
+  it("reads nothing more when the session it was begun in held it already", async () => {
     const broken = { prepare() { throw new Error("no database"); } } as unknown as D1Database;
-    expect(await takePrepared(broken, "s", session(), 6000, wait)!()).toBeNull();
-    expect(waited).toBe(0);
+    const ready = takePrepared(broken, "s", { ...session(), prepared: JSON.stringify(coaching) })!;
+    expect(await ready((made) => Boolean(made))).toEqual(coaching);
+    expect(await takePrepared(broken, "s", { ...session(), prepared: "" })!((made) => Boolean(made))).toBeNull();
+  });
+
+  it("ends when Cloudflare has cut it off, and at once when a later turn has saved the session or the look fails", async () => {
+    save({ preparing: 1000 });
+    const clock = clockFrom(6000);
+    const parts = (made?: Prepared) => Boolean(made);
+    expect(await takePrepared(env.DB, "s", session(), clock.now, clock.wait)!(parts)).toBeNull();
+    expect(clock.now()).toBe(1000 + LONGEST_MS);
+    save({ preparing: 2000 });
+    const later = clockFrom(6000);
+    expect(await takePrepared(env.DB, "s", session(), later.now, later.wait)!(parts)).toBeNull();
+    const broken = { prepare() { throw new Error("no database"); } } as unknown as D1Database;
+    expect(await takePrepared(broken, "s", session(), later.now, later.wait)!(parts)).toBeNull();
+    expect(later.looks()).toBe(0);
   });
 
   it("does not write into a session that a later turn has saved", async () => {
@@ -246,14 +347,15 @@ describe("through the local bridge", () => {
     expect(made.map((m) => [m.claim?.quote, m.end.worked, m.found])).toEqual([[MOMENT, END.worked, null], [MOMENT, END.worked, []]]);
   }, 20000);
 
-  it("ends his run once his answer to her last words is taken, where the coaching may be made already", async () => {
-    play([[[{ tool: "answer_last_words", input: { reply: "I'll read it again." } }], [{ tool: "check_point", input: CHECK }], [{ tool: "end_practice", input: END }]]]);
-    let looked = 0;
-    const got = await makeBridgeModels(base(), "site-ended", "islam", () => {}, "practice").coach([...talk, { role: "user", content: "Read Mark four again." }], () => {}, true, undefined,
-      async () => { looked++; return { claim: null, end: END, lines: 3, found: Promise.resolve([]) }; });
-    expect(looked).toBe(1);
+  it("is said once his answer to her last words is taken, and what he goes on to hand over is not said too", async () => {
+    play([[[{ tool: "answer_last_words", input: { reply: "I'll read it again." } }], [{ tool: "check_point", input: CHECK }], [{ tool: "end_practice", input: { ...END, worked: "Another line." } }]]]);
+    const said: string[] = [];
+    const models = makeBridgeModels(base(), "site-ended", "islam", () => {}, "practice");
+    const got = await models.coach([...talk, { role: "user", content: "Read Mark four again." }], (t) => said.push(t), true, undefined,
+      async () => ({ claim: null, end: END, found: [] }));
+    await models.settled!();
     expect(got.text).toMatch(/^<member>I'll read it again\. .*<\/member> Coach here\. /);
     expect(got.practiceEnd?.worked).toBe(END.worked);
-    expect(replies().map(([name]) => name)).not.toContain("end_practice");
+    expect(said.join("").trim()).toBe(got.text);
   }, 20000);
 });

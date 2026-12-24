@@ -45,12 +45,14 @@ export type Say = (text: string) => void;
 
 export interface Models {
   /** underWay: a practice conversation is already running as this turn begins. canTry: whether the sitting has a turn and
-   *  the money left for a second try, asked when the ending is said (blueprint #511, C30). ready: the coaching made
-   *  when the member took his leave, asked for once his goodbye is said; null when it came to nothing. */
-  coach(messages: ChatMessage[], say?: Say, underWay?: boolean, canTry?: () => boolean, ready?: () => Promise<Ready | null>): Promise<CoachReply>;
+   *  the money left for a second try, asked when the ending is said (blueprint #511, C30). ready: asks for the
+   *  coaching made when the member took his leave, once his goodbye is said (src/prepared.ts). */
+  coach(messages: ChatMessage[], say?: Say, underWay?: boolean, canTry?: () => boolean, ready?: Ready): Promise<CoachReply>;
   /** Makes the coaching of a practice whose member has just taken his leave, before the trainee's last words. made is
    *  told of it when its parts are taken, and again when the search is done. */
   prepare?(messages: ChatMessage[], made: (coaching: Prepared) => void): Promise<void>;
+  /** Waits for what a turn asked and did not wait for: its reply may be whole before all it asked is back. */
+  settled?(): Promise<unknown>;
 }
 
 export interface TurnResult {
@@ -279,7 +281,7 @@ function foldNotesIntoLine(text: string, notes: string[]): string {
   return text + notes.map(note).join("");
 }
 
-export async function takeTurn(session: Session, text: string, models: Models, say: Say = () => {}, keep: Keep = keepAsSent, sitting?: Plan, canTry?: () => boolean, ready?: () => Promise<Ready | null>): Promise<TurnResult> {
+export async function takeTurn(session: Session, text: string, models: Models, say: Say = () => {}, keep: Keep = keepAsSent, sitting?: Plan, canTry?: () => boolean, ready?: Ready): Promise<TurnResult> {
   const forPractice = practiceNotes(session, text, sitting?.closing);
   const underWay = session.roundStart !== null;
   const opensPractice = session.mode === "practice" && !session.lines.some((l) => l.speaker === "coach");

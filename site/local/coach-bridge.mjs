@@ -58,7 +58,7 @@ function trace(run, kind, fields = {}) {
 const clip = (text, n = 120) => String(text ?? "").replace(/\s+/g, " ").trim().slice(0, n);
 
 function contentText(content) {
-  return typeof content === "string" ? content : content.map((b) => (b.type === "text" ? b.text : b.type === "tool_result" ? String(b.content) : "")).join("\n");
+  return typeof content === "string" ? content : content.map((b) => (b.type === "text" ? b.text : "")).join("\n");
 }
 
 function promptFor(session, messages) {
@@ -129,15 +129,9 @@ function runCoach(body, write) {
       write({ done: { model: body.model, usage, stop_reason: stopReason, content, ...extra } });
     };
     // An end taken (POST /end) is his last message: the website says the ending it carries.
-    // A coaching made before her last words is told of them later, so it takes along what the search found.
-    ending.finish = (ended, asked) => { lastMessage = true; stopReason = "tool_use"; ending.over = true; finish({ ended, ...(body.aside ? { found: asked } : {}) }); };
-    // His answer to her last words, taken: the website says it at once, with his goodbye. Where the website may hold the
-    // coaching already (stopAtAnswer), his run ends there.
-    ending.answered = (reply) => {
-      if (done) return;
-      write({ answered: reply });
-      if (body.stopAtAnswer) { lastMessage = true; stopReason = "tool_use"; ending.over = true; finish(); }
-    };
+    ending.finish = (ended, found) => { lastMessage = true; stopReason = "tool_use"; ending.over = true; finish({ ended, found }); };
+    // His answer to her last words, taken: the website says it at once, with his goodbye.
+    ending.answered = (reply) => { if (!done) write({ answered: reply }); };
     // His claim and his end, taken: the website begins the coaching while the search still runs.
     ending.closing = (taken) => { if (!done) write({ closing: taken }); };
 
