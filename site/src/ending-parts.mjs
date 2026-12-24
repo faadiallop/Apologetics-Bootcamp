@@ -560,7 +560,7 @@ const PARTS_UNASKED = [
   "go well", "go in peace", "go with god", "see you(?: (?:later|soon|around|next (?:time|week)))?",
   "i(?:ve| have)? (?:got to|have to|need to|must) (?:go|get going|be going|run|head out)(?: now)?", "(?:ive )?gotta (?:go|run)",
 ];
-// Words that part from him late in a talk, and can open one.
+// Words that part from him late in a talk, beside a wish or a goodbye; alone they may thank him for what he just said.
 const PARTS_LATE = [
   `(?:thank you|thanks)(?: so much| very much| a lot| again)? for (?:talking|speaking|chatting|sitting(?: down)?|listening|meeting)${WITH_YOU}${TODAY}`,
   `(?:thank you|thanks)(?: so much| very much| a lot| again)? for (?:your time|the (?:${GOOD} )?(?:talk|chat|conversation|time))${TODAY}`,
@@ -568,15 +568,18 @@ const PARTS_LATE = [
   `(?:i|we)(?:ve| have)? (?:really )?enjoyed (?:(?:talking|speaking|chatting)${WITH_YOU}|(?:our|this|the) (?:talk|chat|conversation))${TODAY}`,
 ];
 const WISHES = [
-  "(?:thank you|thanks)(?: so much| very much| a lot| again)?", "you too", "same to you", "peace (?:be )?(?:to|with|upon) you", "(?:may )?god bless(?: you)?(?: and your family)?", "god be with you", "merry christmas", "happy (?:new year|holidays|hanukkah|easter)",
-  "(?:thank you |thanks )?(?:for )?(?:being|speaking|asking me|answering me|answering)(?: so)? (?:honest|honestly|open|openly|kind|patient)(?: with me| about it)?",
-  `(?:and )?(?:i (?:really |also )?appreciate(?:d)? )?your (?:time|honesty|openness|patience|kindness)${TODAY}`,
+  "you too", "same to you", "peace (?:be )?(?:to|with|upon) you", "(?:may )?god bless(?: you)?(?: and your family)?", "god be with you", "merry christmas", "happy (?:new year|holidays|hanukkah|easter)",
   "(?:go )?enjoy (?:the|your|the rest of your|the rest of the) (?:party|day|evening|night|meal|dinner|service|holiday|weekend)",
+];
+const THANKS = [
+  "(?:thank you|thanks)(?: so much| very much| a lot| again)?",
+  "for (?:being|speaking|asking me|answering me|answering)(?: so)? (?:honest|honestly|open|openly|kind|patient)(?: with me| about it)?",
+  `i (?:really |also )?appreciated? your (?:time|honesty|openness|patience|kindness)(?: and your (?:time|honesty|openness|patience|kindness))?${TODAY}`,
 ];
 // Words that carry the others and say nothing alone: "Yes." may be her answer to him.
 const FILLER = ["ok(?:ay)?", "of course", "sure", "yes", "well", "alright", "all right", "fair enough", "no problem", "and", "so", "then", "now", "too", "also", "again"];
 const phraseOf = (list) => new RegExp(`^(?:${list.join("|")})(?= |$)`);
-const PHRASES = [["parts", PARTS], ["unasked", PARTS_UNASKED], ["late", PARTS_LATE], ["wish", WISHES], ["filler", FILLER]].map(([kind, list]) => [kind, phraseOf(list)]);
+const PHRASES = [["parts", PARTS], ["unasked", PARTS_UNASKED], ["late", PARTS_LATE], ["wish", WISHES], ["thanks", THANKS], ["filler", FILLER]].map(([kind, list]) => [kind, phraseOf(list)]);
 // She breaks off, with more to come.
 const UNFINISHED = /(?:^| )(?:and|so|then|(?<!go )well|but|or)$/;
 // A word set off by commas is taken for a name, as recognition may write his wrongly, but not one of these.
@@ -609,13 +612,14 @@ export function courtesies(lines, member = "") {
   return kinds !== null && [...kinds].some((k) => k !== "filler");
 }
 
-/** Whether they also part from him: with a goodbye, or, once the talk has run four of her turns, with a thanks for it.
+/** Whether they also part from him: with a goodbye, or, once the talk has run four of her turns, with a thanks for it
+ *  and a wish.
  *  The website then says his goodbye at once. In doubt the answer is no, and the coach is asked as ever. */
 export function partsFromHim(lines, member = "") {
   const kinds = farewell(lines, member);
   if (!kinds) return false;
   const asked = String(lines.findLast((l) => String(l).startsWith("Member:"))).includes("?");
-  return kinds.has("parts") || (kinds.has("unasked") && !asked) || (kinds.has("late") && herTurns(lines).length > 4);
+  return kinds.has("parts") || (kinds.has("unasked") && !asked) || (kinds.has("late") && kinds.has("wish") && herTurns(lines).length > 4);
 }
 
 /** answer_last_words: his answer to her last words, the first part the coach hands over. "taken", with the answer in

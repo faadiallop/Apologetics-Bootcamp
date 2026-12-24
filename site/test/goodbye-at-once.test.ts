@@ -73,7 +73,7 @@ describe("last words that only part from him", () => {
     expect(courtesies(after(words), "Vasily")).toBe(false);
   });
 
-  it.each(["Thank you.", "And so?", "Thank you for your honesty, Craig.", "God bless you.", "Peace be upon you, Karim.", "Shalom."])("are not a courtesy that goes on with the talk: %s", (words) =>
+  it.each(["Thank you.", "And so?", "Thank you for your honesty, Craig.", "God bless you.", "Thank you for listening.", "Thank you for your time.", "Thanks for talking with me.", "Yes, I really enjoyed the talk.", "Peace be upon you, Karim.", "Shalom."])("are not a courtesy that goes on with the talk: %s", (words) =>
     expect(partsFromHim(after(words))).toBe(false));
 
   it("are not her answer to what he has just asked", () => {
