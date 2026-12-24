@@ -186,11 +186,12 @@ describe("C1: a muted microphone is opened again before Safari would ask", () =>
     await pass(30_000);
     for (const o of ORDINALS) await r.say(part(o));
     await r.end();
-    await pass(70_000);
+    await pass(80_000);
     expect(now).toBeGreaterThan(180_000);
     expect(lateAskings()).toEqual([]);
     expect(askings.length).toBeGreaterThan(3);
-    hisTurnAgain();
+    // His turn, with the microphone off by his own tap.
+    expect(state()).toBe("muted");
     expect(live()).toHaveLength(1);
   });
 
@@ -203,5 +204,58 @@ describe("C1: a muted microphone is opened again before Safari would ask", () =>
     expect(askings).toHaveLength(1);
     await pass(1);
     hisTurnAgain();
+  });
+});
+
+// A part is spoken, and the reply pauses long enough that the microphone must be opened before the next one.
+async function beforeAPartThatNeedsTheMicrophone(answer: NonNullable<typeof answerAsking>) {
+  await hisFirstTurn();
+  const r = await answers();
+  await r.say(`<member>${part("first")}</member>`);
+  await pass(PART_MS);
+  await pass(30_000);
+  answerAsking = answer;
+  await r.say(`<member>${part("second")}</member>`);
+  expect(askings).toHaveLength(2);
+  return r;
+}
+
+describe("C2: no asking over a part or another asking, and the next part waits", () => {
+  it("holds the next part until the microphone comes, and speaks every part once and in order", async () => {
+    const r = await beforeAPartThatNeedsTheMicrophone(held());
+    await r.say(part("third"));
+    await pass(1000);
+    expect(words()).toEqual(["first"]);
+    await r.say(part("fourth"));
+    await r.end();
+    release();
+    await pass(4 * PART_MS);
+    expect(words()).toEqual(["first", "second", "third", "fourth"]);
+    hisTurnAgain();
+  });
+
+  it("waits two seconds at most, and starts no other asking while one is unanswered", async () => {
+    const r = await beforeAPartThatNeedsTheMicrophone(held());
+    await pass(1999);
+    expect(words()).toEqual(["first"]);
+    await pass(1);
+    expect(words()).toEqual(["first", "second"]);
+    await r.say(part("third") + part("fourth") + part("fifth") + part("sixth"));
+    await r.end();
+    await pass(8 * PART_MS);
+    expect(words()).toEqual(ORDINALS);
+    expect(askings).toHaveLength(2);
+    hisTurnAgain();
+  });
+
+  it("starts no asking while a part is being spoken", async () => {
+    await hisFirstTurn();
+    const r = await answers();
+    unreported = /The (second|fourth) /;
+    await r.say(ORDINALS.map(part).join(""));
+    await r.end();
+    await pass(150_000);
+    expect(askings.length).toBeGreaterThan(1);
+    expect(askings.filter((a) => a.whileSpeaking || a.whileUnanswered)).toEqual([]);
   });
 });
