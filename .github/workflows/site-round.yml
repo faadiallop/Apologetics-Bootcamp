@@ -388,6 +388,8 @@ jobs:
             echo "Point check not run: the measure environment needs CLAUDE_CODE_OAUTH_TOKEN." | tee -a "$GITHUB_STEP_SUMMARY"
             exit 1
           fi
+          # The fit check's cases go by the banks' rows, whose module holds the rules at the pinned commit too.
+          node scripts/fetch-rules.mjs
           if [ "$POINT_CHECK" = true ]; then npx vitest run test/point-check-live.test.ts; fi
           npx vitest run test/fit-check-live.test.ts
 

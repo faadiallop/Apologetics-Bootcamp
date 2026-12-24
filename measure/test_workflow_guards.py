@@ -75,6 +75,14 @@ class OwnAnswerMomentsByHand(unittest.TestCase):
         self.assertRegex(job, r"(?m)^          npx vitest run test/practice-ending-live\.test\.mjs$")
         self.assertNotIn("continue-on-error", job)
 
+    def test_every_job_that_runs_the_sites_live_tests_fetches_the_rules_first(self):
+        # Run 51504474911: the fit check's cases stopped before asking anything, for want of the fetched rules.
+        live = {name: job for name, job in self.jobs().items() if "npx vitest run" in job}
+        self.assertEqual(set(live), {"point-check", "replay", "moments"})
+        for name, job in live.items():
+            self.assertIn("          node scripts/fetch-rules.mjs\n", job, name)
+            self.assertLess(job.index("node scripts/fetch-rules.mjs"), job.index("npx vitest run"), name)
+
     def test_the_reader_gets_theology_at_the_pinned_commit(self):
         job = self.jobs()["moments"]
         self.assertIn('at="$(jq -r .rules measure/pins.json)"\n', job)
