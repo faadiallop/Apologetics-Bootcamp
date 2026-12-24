@@ -92,7 +92,7 @@ const VERSION = "0.10.1/92741c5";
 const DOWNLOADED = { "voice-kept": VERSION, "voice-tried": VERSION };
 
 // A trainee's page, opened in a browser that keeps `stored`, on a site that does or doesn't offer the voices.
-async function traineesPage(newVoices: boolean, stored: Record<string, string> = {}, voice = "Microsoft David", fails = false, gone?: { after: number }, wontStart = false) {
+async function traineesPage(newVoices: boolean, stored: Record<string, string> = {}, voice = "Microsoft David", fails = false, gone?: { after: number }, wontStart = false, device: { iphone?: boolean; noAdapter?: boolean } = {}) {
   const heard = { loads: 0, made: [] as string[], browser: [] as string[], turns: [] as Record<string, unknown>[], speak: () => {} };
   const page = await openPage(
     (r) => {
@@ -109,7 +109,8 @@ async function traineesPage(newVoices: boolean, stored: Record<string, string> =
       stored: { "invite-code": "invited", "home-side": "train", ...stored },
       prepare: (window) => {
         const w = window as unknown as Record<string, any>;
-        Object.defineProperty(window.navigator, "gpu", { value: { requestAdapter: async () => ({}) }, configurable: true });
+        Object.defineProperty(window.navigator, "gpu", { value: { requestAdapter: async () => (device.noAdapter ? null : {}) }, configurable: true });
+        if (device.iphone) Object.defineProperty(window.navigator, "userAgent", { value: "Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X) Version/26.0 Mobile/15E148 Safari/604.1", configurable: true });
         const has = Boolean(stored["voice-kept"]);
         // `gone`: the browser has thrown a file of the voice away, which the page finds after that many milliseconds.
         const match = async () => {
@@ -236,6 +237,7 @@ describe("C27: each turn's log line says which voice spoke the reply before it",
     ["the browser's, where its own voice is natural", [true, {}, "Microsoft Ava Online (Natural)"], "browser", "not offered"],
     ["the browser's, where it is not downloaded", [true, {}], "browser", "not downloaded"],
     ["the browser's, where the device can't run it", [true, { "voice-cannot": VERSION }], "browser", "can't run"],
+    ["the browser's, where the browser has WebGPU but no graphics adapter", [true, {}, "Microsoft David", false, undefined, false, { noAdapter: true }], "browser", "can't run"],
     ["the browser's, where the page died with it", [true, { ...DOWNLOADED, "voice-died": VERSION }], "browser", "failed"],
   ];
   for (const [name, args, voice, why] of cases) {
@@ -255,6 +257,44 @@ describe("C27: each turn's log line says which voice spoke the reply before it",
   it("says the new voice failed, where the silent try threw on this page", async () => {
     const t = await traineesPage(false, { "voice-kept": VERSION, "voice-trial": "1" }, "Microsoft David", false, undefined, true);
     const line = await logged(await secondTurn(t));
+    expect([line.previous_voice, line.previous_voice_why]).toEqual(["browser", "failed"]);
+  });
+
+  // An iPhone page that has spoken in the browser's voice keeps it until loaded afresh, though the device has the new one.
+  const nextSitting = async (t: Awaited<ReturnType<typeof traineesPage>>) => {
+    t.page.window.location.hash = "#path/islam";
+    await t.wait();
+    const before = t.heard.turns.length;
+    const turn = await secondTurn(t);
+    expect(t.heard.turns.length).toBe(before + 2);
+    return logged(turn);
+  };
+  const endSitting = async (t: Awaited<ReturnType<typeof traineesPage>>) => { t.page.click("#end"); await t.wait(); };
+
+  it("says an iPhone page that only needs loading afresh has not downloaded it, not that the device can't run it", async () => {
+    const t = await traineesPage(true, {}, "Microsoft David", false, undefined, false, { iphone: true });
+    await t.start();
+    await endSitting(t);
+    t.page.window.location.hash = "#home";
+    await t.wait();
+    t.page.click('#voice-home [data-voice="get"]');
+    await t.wait();
+    await t.wait();
+    expect(t.stored()["voice-tried"]).toBe(VERSION);
+    const line = await nextSitting(t);
+    expect([line.previous_voice, line.previous_voice_why]).toEqual(["browser", "not downloaded"]);
+  });
+
+  it("says the new voice failed in an iPhone's next sitting, where it failed on that page", async () => {
+    const t = await traineesPage(false, { ...DOWNLOADED, "voice-trial": "1" }, "Microsoft David", true, undefined, false, { iphone: true });
+    await t.start();
+    // He taps Again, and hears him in the browser's voice.
+    t.page.click("#centre");
+    await t.wait();
+    await endSitting(t);
+    t.page.window.location.hash = "#home";
+    await t.wait();
+    const line = await nextSitting(t);
     expect([line.previous_voice, line.previous_voice_why]).toEqual(["browser", "failed"]);
   });
 
