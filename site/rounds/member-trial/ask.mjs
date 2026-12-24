@@ -39,7 +39,7 @@ export function ask(claude, { system, prompt, model, effort = "low", schema }) {
     p.on("error", no);
     p.on("close", (code) => {
       rmSync(file, { force: true });
-      if (!result || result.is_error) return no(new Error(`claude exited ${code}: ${String(result?.result ?? err).slice(0, 300)}`));
+      if (!result || result.is_error) return no(Object.assign(new Error(`claude exited ${code}: ${String(result?.result ?? err).slice(0, 300)}`), { usd: Number(result?.total_cost_usd) || 0 }));
       ok({ text, heard, end: heard.at(-1)?.[1] ?? 0, usd: Number(result.total_cost_usd) || 0, answer: result.structured_output ?? null });
     });
     p.stdin.end(prompt);

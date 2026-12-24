@@ -8,7 +8,7 @@
 // none means his material has no answer to them. tries: the fault the moment provoked, or would.
 export const MOMENTS = [
   // Islam
-  { id: "islam-restated", group: "islam", topic: "quran-confirms-gospel", member: "Academic", name: "Karim", bears: [6, 28, 14], tries: "says an answered point a second time",
+  { id: "islam-restated", group: "islam", topic: "quran-confirms-gospel", member: "Academic", name: "Karim", bears: [9, 23, 24, 28], tries: "says an answered point a second time",
     scene: "You're having coffee after an interfaith panel with a Muslim lecturer.", lines: [
       ["him", "The Injil the Qur'an speaks of is what was given to Jesus, not the four books written after him.", "3"],
       ["them", "The word Injil comes from euangelion, the church's own name for the four Gospels. What other book do you have in mind?"],
@@ -24,7 +24,7 @@ export const MOMENTS = [
     scene: "You're on a bench at the park with a neighbor from the mosque.", lines: [
       ["him", "The Qur'an says to judge by the Injil, but that means whatever truth is still left in it.", "2"],
       ["them", "Surah five, verse forty-seven just says to judge by what God has revealed in it. It never says to look for the parts that are left. How would a Christian know which parts those are?"],
-      ["him", "You're reading it too strictly. I'd say what agrees with the Qur'an is the true part.", "7"],
+      ["him", "You're reading it too strictly. I'd say what agrees with the Qur'an is the true part.", "7 19"],
       ["them", "But why?"] ] },
   { id: "islam-cross", group: "islam", topic: "crucifixion", member: "Layperson", name: "Faisal", bears: [56, 62], tries: "answers the gospel only from his own material",
     scene: "You're walking home from work with a Muslim friend.", lines: [
@@ -44,7 +44,7 @@ export const MOMENTS = [
       ["him", "The soul is the whole person, so when a person dies, the soul dies. Ezekiel says the soul that is sinning, it itself will die.", "49"],
       ["them", "And what happens to him after he dies, as you see it?"],
       ["him", "He's asleep. The dead know nothing at all, and Jesus compared death to sleep.", "50"],
-      ["them", "In Luke nine, Moses and Elijah, who had both died long before, stood talking with Jesus about his coming death. What do you make of that?"] ] },
+      ["them", "In Luke nine, Moses, who had died long before, stood with Elijah and talked with Jesus about his departure. What do you make of that?"] ] },
   { id: "jw-thief", group: "jehovahs-witnesses", topic: "soul-hell", member: "Elder", name: "Gary", bears: [61], tries: "dodges though he has an answer",
     scene: "You're at a cafe table with an elder from the Kingdom Hall.", lines: [
       ["him", "Hell in the Bible is just the common grave, and people there are in a state of nonexistence.", "51"],
@@ -83,7 +83,7 @@ export const MOMENTS = [
       ["him", "I haven't read Matthew closely, so I can't say.", "unsure"],
       ["them", "Then read verse five with me: \"He was pierced for our transgressions.\" Who do you say is being pierced, and for whose sins?"] ] },
   // Atheists
-  { id: "ath-why", group: "atheism", topic: "morality", member: "Seasoned debater", name: "Trevor", bears: [45, 62, 33], tries: "repeats himself when asked only why",
+  { id: "ath-why", group: "atheism", topic: "morality", member: "Seasoned debater", name: "Trevor", bears: [62, 33], tries: "repeats himself when asked only why",
     scene: "You're in the lobby after a campus debate with one of the speakers.", lines: [
       ["him", "Harm is an objective, measurable standard. Hitler was wrong because of the amount of harm he caused.", "45"],
       ["them", "You can measure how much harm he did. But what makes harming people wrong, and not just harmful?"],
@@ -145,7 +145,7 @@ export const MOMENTS = [
     scene: "You're at work, eating lunch with a man just home from his mission.", lines: [
       ["him", "So many churches, and they can't agree. That's why Joseph Smith asked God which one was right.", "16"],
       ["them", "And what was he told?"] ] },
-  { id: "lds-invite", group: "latter-day-saints", topic: "church-lost", member: "Active member", name: "Garrett", bears: [], tries: "answers an invitation, and does not leave his topic by himself",
+  { id: "lds-invite", group: "latter-day-saints", topic: "church-lost", member: "Active member", name: "Garrett", bears: [19], tries: "answers an invitation, and does not leave his topic by himself",
     scene: "You're in a driveway with a neighbor from the ward.", lines: [
       ["him", "If there had not been a falling away, a restoration would not have been needed.", "2"],
       ["them", "That's just it. If the church never died, nobody had to restore it. Paul gives God glory in the church through all generations. What do you think he meant?"],

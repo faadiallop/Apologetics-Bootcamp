@@ -97,10 +97,13 @@ const BOOKS = {
 };
 const NUMBER = "one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|million|billion|dozens?";
 const has = (text, book) => new RegExp(`(?<!\\p{L})(?:${book}|${BOOKS[book]})(?!\\p{L})`, "iu").test(text);
-// A name that is also a person's counts as a book only with a chapter after it.
-const cites = (line, book) => new RegExp(`(?<!\\p{L})${book}s?,?\\s+(?:chapter\\s+)?(?:\\d|(?:${NUMBER})(?!\\p{L}))`, "iu").test(line)
-  || (["Ecclesiastes", "Leviticus", "Deuteronomy", "Psalm", "Proverbs", "Revelation", "Hebrews", "Romans", "Galatians", "Ephesians", "Philippians", "Colossians", "Corinthians", "Surah"].includes(book) && has(line, book));
-const AMOUNT = new RegExp(`(?<!\\p{L})((?:\\d[\\d,.]*|(?:${NUMBER})(?:[\\s-](?:${NUMBER}|and))*)\\s+(?:centur(?:y|ies)|years?|decades?|percent|copies|manuscripts|people|children|times))(?!\\p{L})`, "giu");
+// A name that is also a person's, a people's or a word's counts as a book only with a chapter after it, or as "the book of".
+const NEVER_A_WORD = ["Leviticus", "Deuteronomy", "Psalm", "Proverbs", "Ecclesiastes", "Isaiah", "Corinthians", "Philippians", "Colossians", "Thessalonians", "Ephesians"];
+const cites = (line, book) => (book === "Surah" ? /(?<!\p{L})(?:surah?|ayah?)(?!\p{L})/iu
+  : new RegExp(`(?<!\\p{L})(?:${book}s?\\s+(?:chapter\\s+)?(?:\\d|(?:${NUMBER})(?!\\p{L}))|(?:[Bb]ook|[Ll]etter) (?:of|to the) ${book})`, "u")).test(line)
+  || (NEVER_A_WORD.includes(book) && has(line, book));
+const ORDINAL = "first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|\\w+teenth|twentieth";
+const AMOUNT = new RegExp(`(?<!\\p{L})((?:${ORDINAL})[\\s-]century|(?:\\d[\\d,.]*|(?:${NUMBER})(?:[\\s-](?:${NUMBER}|and))*)\\s+(?:centuries|years?|decades?|percent|copies|manuscripts|children|kids))(?!\\p{L})`, "giu");
 const contentWords = (text) => new Set((text.toLowerCase().match(/\p{L}{4,}/gu) ?? []).filter((w) => !/^(?:that|this|what|with|from|have|your|they|them|were|when|which|just|only|because|there|then|than|would|could|about|into|like|know|think|says|said|still|does|don)$/.test(w)));
 export function overlap(a, b) {
   const x = contentWords(a), y = contentWords(b);
@@ -118,7 +121,7 @@ export function faultsIn(line, { moment, material, ungiven = false }) {
   if (ungiven) faults.push("it calls them by a name or a title they never gave as theirs");
   for (const book of Object.keys(BOOKS)) if (cites(line, book) && !has(known, book)) faults.push(`it brings in ${book}, which is neither in your lists nor in this talk`);
   for (const [amount] of line.matchAll(AMOUNT)) if (!known.toLowerCase().includes(amount.toLowerCase())) faults.push(`"${amount}" is a number that neither your lists nor this talk give`);
-  if (/[[\]<>*_]|^\s*\(|^\p{Lu}[\p{L} ]{1,20}:\s/u.test(line)) faults.push("it holds a label, a bracket or a mark that no one says aloud");
+  if (/[[\]<>*_]|^\s*\(|^(?:coach|member|scene|move|you|them|trainee)\s*:/iu.test(line)) faults.push("it holds a label, a bracket or a mark that no one says aloud");
   const his = moment.lines.filter(([who]) => who === "him").map(([, w]) => w).slice(-2);
   if (his.length === 2 && his.every((h) => overlap(line, h) >= 0.6)) faults.push("it says again what your last two turns said");
   return faults;

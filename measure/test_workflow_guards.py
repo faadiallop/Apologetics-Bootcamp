@@ -89,7 +89,7 @@ class OwnAnswerMomentsByHand(unittest.TestCase):
         job = self.jobs()["members"]
         self.assertIn("    environment: measure\n", job)
         caps = [float(c) for c in re.search(r"MEMBER_TRIAL_CAP_USD: .*'([\d.]+)' \|\| '([\d.]+)'", job).groups()]
-        self.assertLessEqual(max(caps), 3.3)
+        self.assertLessEqual(sum(caps), 4)
         self.assertNotIn("continue-on-error", job)
 
     def test_the_reader_gets_theology_at_the_pinned_commit(self):

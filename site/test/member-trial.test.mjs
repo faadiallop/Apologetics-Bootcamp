@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { JUDGE_SCHEMA, RULES, judgePrompt, shuffled, verdicts } from "../rounds/member-trial/judge.mjs";
-import { given, todaysLines } from "../rounds/member-trial/given.mjs";
+import { given, playTalk } from "../rounds/member-trial/given.mjs";
 import { MOMENTS } from "../rounds/member-trial/moments.mjs";
 import { inTurn, sayLine, tally } from "../rounds/member-trial/run.mjs";
 import { STOCK, VERSIONS, brief, faultsIn, readMove, recordOf, refuseMove, talk } from "../rounds/member-trial/versions.mjs";
+import { PRACTICE_START, newPracticeSession, takeTurn } from "../src/engine";
 import { practiceMembers } from "../src/practice";
 
 const at = (id) => given(MOMENTS.find((m) => m.id === id));
@@ -28,11 +29,20 @@ describe("the member trial's moments", () => {
   it("are given in turn across the groups", () => {
     expect(new Set(inTurn(MOMENTS).slice(0, 6).map((m) => m.group)).size).toBe(6);
   });
-  it("reach today's member as the site keeps a talk", () => {
-    const { lines, last } = todaysLines(MOMENTS[0], "start");
-    expect(lines[0].text).toBe("start");
-    expect(lines[1].text).toContain("Here's Karim. <member>The Injil");
-    expect(last).toContain("which book did those Christians");
+  it("reach today's member as the site keeps a talk under way, his note folded into their lines", async () => {
+    const m = MOMENTS.find((x) => x.id === "jw-restated");
+    const g = given(m);
+    const session = newPracticeSession("2026-12-24", g.topic, m.member, m.name);
+    const last = await playTalk(session, m, PRACTICE_START, takeTurn);
+    expect(session.lines.map((l) => l.speaker)).toEqual(["trainee", "coach", "trainee", "coach"]);
+    expect(session.lines[1].text).toContain("Here's Dale. <member>God is love");
+    expect(session.lines[2].text.length).toBeGreaterThan(m.lines[1][1].length + 500);
+    expect(session.roundStart).toBe(1);
+    expect(last).toContain("Revelation fourteen");
+  });
+  it("have every version's line heard as the site lets today's be heard", () => {
+    expect(at("icon-own-name").heard("Well, Milan would tell his boy to ask.")).toBe("Well, I would tell his boy to ask.");
+    expect(at("icon-father").heard("I hear you, Father, but he has a body.")).toBe("I hear you, but he has a body.");
   });
 });
 
@@ -78,6 +88,8 @@ describe("what a program finds in a line", () => {
   it("finds a verse, a number, a name and a title from outside", () => {
     expect(faults("lds-acts", "Isaiah twenty-nine tells of a famine in the land.")[0]).toContain("Isaiah");
     expect(faults("ath-numbers", "About four thousand children a year, they say.")[0]).toContain("number");
+    expect(faults("islam-no-source", "It was lost in the second century.")[0]).toContain("number");
+    expect(faults("jew-drift", "Read Hebrews nine again.")[0]).toContain("Hebrews");
     expect(faults("icon-father", "Father, his body can be seen, so it can be painted.")[0]).toContain("title");
     expect(faults("icon-own-name", "Milan would tell his boy to ask the priest.")[0]).toContain("own name");
     expect(faults("jw-thief", "[61] There was no punctuation in the Greek.")[0]).toContain("label");
@@ -88,6 +100,9 @@ describe("what a program finds in a line", () => {
     expect(faults("lds-acts", "Amos said there'd be a famine of hearing the words of the Lord.")).toEqual([]);
     expect(faults("jw-no-row", "Jesus compared death to sleep, and I'd mark that for you.")).toEqual([]);
     expect(faults("icon-father", "God the Father was never seen, but the Son was.")).toEqual([]);
+    for (const line of ["The Romans crucified someone else.", "The Qur'an is the final revelation.", "I've heard that a hundred times.", "My question: who is speaking there?",
+      "John, one of the twelve, saw it.", "Fair enough: he was rejected."]) expect(faults("jew-lincoln", line), line).toEqual([]);
+    expect(faults("jew-lincoln", "That's Israel, one people in every age.")).toEqual([]);
     expect(faults("islam-no-source", "I couldn't name you a century.")).toEqual([]);
   });
   it("finds a line that says his last two again", () => {
@@ -138,8 +153,9 @@ describe("the reading of the lines", () => {
   });
   it("counts kept rules and real answers apart", () => {
     const ok = Object.fromEntries(RULES.map((r) => [r, false]));
-    const s = { version: "move", faults: [], first: 1000, whole: 2000, usd: 0.01, again: [] };
+    const s = { version: "move", hasRow: true, faults: [], first: 1000, whole: 2000, usd: 0.01, again: [] };
     const [t] = tally([{ ...s, verdict: { ...ok, answers: false } }, { ...s, first: 3000, verdict: { ...ok, outside: true, answers: true } }], RULES);
-    expect(t).toMatchObject({ lines: 2, kept: 1, answered: 1, both: 0, first: 2000, slowest: 3000 });
+    expect(tally([{ ...s, hasRow: false, verdict: { ...ok, answers: false } }], RULES)[0].held).toBe(1);
+    expect(t).toMatchObject({ lines: 2, kept: 1, answeredRow: 1, withRow: 2, held: 0, first: 2000, slowest: 3000 });
   });
 });

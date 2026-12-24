@@ -8,7 +8,7 @@ import { COACH_MODEL, costMicros } from "../src/pricing";
 import { claudeCommand } from "../rounds/claude-cli.mjs";
 import { ask } from "../rounds/member-trial/ask.mjs";
 import { JUDGE_SCHEMA, RULES, judgePrompt, shuffled, verdicts } from "../rounds/member-trial/judge.mjs";
-import { given, todaysLines } from "../rounds/member-trial/given.mjs";
+import { given, playTalk } from "../rounds/member-trial/given.mjs";
 import { MOMENTS } from "../rounds/member-trial/moments.mjs";
 import { inTurn, sayLine, tally } from "../rounds/member-trial/run.mjs";
 import { VERSIONS, faultsIn } from "../rounds/member-trial/versions.mjs";
@@ -17,27 +17,30 @@ import { VERSIONS, faultsIn } from "../rounds/member-trial/versions.mjs";
 // moments, for up to $4): each moment is answered TIMES times by today's member, through the site's own turn code and the
 // coach bridge, and by each trial version, and one blind reader judges the lines together. It runs only in the site round
 // workflow's members job, on the owner's own Claude usage. It reports, and fails only when it could not be run.
+// Settled before it ran: the measure is Held (run.mjs, tally), and a gap of fewer than 8 lines in 72 between two versions is
+// called no difference; then the one that speaks sooner is preferred. The coach bridge gives the coach the earlier talk as one
+// note, where the live site sends its turns; the versions get theirs as one text too.
 
 const SIGNED_IN = Boolean(process.env.CLAUDE_CODE_OAUTH_TOKEN) && process.env.MEMBER_TRIAL === "1";
 const CAP_USD = Number(process.env.MEMBER_TRIAL_CAP_USD || 0.5);
-const FEW = Number(process.env.MEMBER_TRIAL_MOMENTS || MOMENTS.length);
+// The first try answers the first two moments, and the whole goes on from the third, so that nothing is paid for twice.
+const FROM = Number(process.env.MEMBER_TRIAL_FROM || 0);
+const UNTIL = Number(process.env.MEMBER_TRIAL_UNTIL || MOMENTS.length);
 const TIMES = 3;
 // The most one moment may cost, its cache writes and its reading included: none is begun with less than that left.
-const DEAREST_MOMENT_USD = 0.4;
+const DEAREST_MOMENT_USD = 0.3;
 const PORT = 8797;
 const BRIDGE = `http://127.0.0.1:${PORT}`;
 const SITE = join(__dirname, "..");
 const steps = () => fetch(BRIDGE + "/trace").then((r) => r.json()).catch(() => []);
 
 async function today(moment, k, topic, member) {
-  const { lines, last } = todaysLines(moment, PRACTICE_START);
   const session = newPracticeSession(new Date().toISOString().slice(0, 10), topic, member, moment.name);
-  session.lines = lines;
-  let micros = 0, first = 0;
+  const last = await playTalk(session, moment, PRACTICE_START, takeTurn);
+  let micros = 0, first = 0, end = 0;
   const before = (await steps()).length;
   const result = await takeTurn(session, last, makeBridgeModels(BRIDGE, `trial-${moment.id}-${k}-${Date.now()}`, moment.group, (_r, model, usage) => { micros += costMicros(model, usage); }, "practice"),
-    (text) => { if (!first && /\p{L}/u.test(text.replace(/<\/?member>?/g, ""))) first = Date.now(); });
-  const end = Date.now();
+    (text) => { end = Date.now(); if (!first && /\p{L}/u.test(text.replace(/<\/?member>?/g, ""))) first = Date.now(); });
   const ready = (await steps()).slice(before).find((s) => s.kind === "ready")?.at ?? end;
   return { line: result.reply.replace(/<\/?member>/g, "").trim(), move: result.round ?? "", first: first - ready, whole: end - ready, usd: micros / 1e6, again: [] };
 }
@@ -50,7 +53,8 @@ describe.skipIf(!SIGNED_IN)("the member trial", () => {
     let spent = 0, moments = 0;
     try {
       for (let i = 0; i < 120 && !(await fetch(BRIDGE + "/").catch(() => null))?.ok; i++) await new Promise((r) => setTimeout(r, 500));
-      for (const moment of inTurn(MOMENTS).slice(0, FEW)) {
+      if (!(await fetch(BRIDGE + "/").catch(() => null))?.ok) throw new Error("The coach bridge did not start, so there would be nothing to compare with.");
+      for (const moment of inTurn(MOMENTS).slice(FROM, UNTIL)) {
         if (spent + DEAREST_MOMENT_USD > CAP_USD) break;
         moments++;
         const g = given(moment);
@@ -59,8 +63,10 @@ describe.skipIf(!SIGNED_IN)("the member trial", () => {
         const keep = async (version, k, line) => {
           try {
             const s = await line();
-            here.push({ moment: moment.id, version, k, faults: faultsIn(s.line, { ...g, material: g.recorded, ungiven: g.callsThem(s.line) }), ...s });
-          } catch (error) { failed.push(`${moment.id}, ${version}: ${String(error?.message ?? error).slice(0, 200)}`); }
+            // The site takes his own name and names never given out of today's lines, so it does so here for every version.
+            const heard = version === "today" ? s.line : g.heard(s.line);
+            here.push({ moment: moment.id, version, k, hasRow: moment.bears.length > 0, faults: faultsIn(heard, { ...g, material: g.recorded, ungiven: g.callsThem(heard) }), ...s, line: heard, ...(heard === s.line ? {} : { raw: s.line }) });
+          } catch (error) { spent += error?.usd ?? 0; failed.push(`${moment.id}, ${version}: ${String(error?.message ?? error).slice(0, 200)}`); }
         };
         // Today's member one at a time, so that his long material is kept for the next and paid for once.
         await Promise.all([
@@ -76,7 +82,7 @@ describe.skipIf(!SIGNED_IN)("the member trial", () => {
           const each = verdicts(read.answer, mixed.length);
           if (each) mixed.forEach((s, i) => (s.verdict = each[i]));
           else failed.push(`${moment.id}: the reader left a line out`);
-        } catch (error) { failed.push(`${moment.id}, the reader: ${String(error?.message ?? error).slice(0, 200)}`); }
+        } catch (error) { spent += error?.usd ?? 0; failed.push(`${moment.id}, the reader: ${String(error?.message ?? error).slice(0, 200)}`); }
         said.push(...here);
         process.stdout.write([`### ${moment.id} (${moment.tries}). $${spent.toFixed(3)} so far.`, `They said: ${moment.lines.at(-1)[1]}`,
           ...here.sort((a, b) => a.version.localeCompare(b.version) || a.k - b.k).map((s) => `@@ ${JSON.stringify(s)}`), "", ""].join("\n"));
@@ -86,8 +92,8 @@ describe.skipIf(!SIGNED_IN)("the member trial", () => {
     }
     const of = (n, all) => `${n} of ${all}`;
     const md = ["## The member trial", "", `${moments} moments, each answered ${TIMES} times by each. $${spent.toFixed(2)} of a $${CAP_USD.toFixed(2)} cap.`, "",
-      "| Version | Broke no rule | Gave a real answer | Both | Breaches | Code found | First word, median and slowest | Line whole | Asked again | Stock line | Cost |", "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |",
-      ...tally(said, RULES).map((t) => `| ${t.version} | ${of(t.kept, t.read)} | ${of(t.answered, t.read)} | ${of(t.both, t.read)} | ${RULES.map((r) => `${r} ${t.broke[r]}`).join(", ")} | ${of(t.byCode, t.lines)} | ${(t.first / 1000).toFixed(1)} s, ${(t.slowest / 1000).toFixed(1)} s | ${(t.whole / 1000).toFixed(1)} s | ${t.again} | ${t.stock} | $${t.usd.toFixed(2)} |`),
+      "| Version | Held | Broke no rule | Gave a real answer where he has one | Breaches | Code found | First word, median and slowest | Line whole | Asked again | Stock line | Cost |", "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |",
+      ...tally(said, RULES).map((t) => `| ${t.version} | ${of(t.held, t.read)} | ${of(t.kept, t.read)} | ${of(t.answeredRow, t.withRow)} | ${RULES.map((r) => `${r} ${t.broke[r]}`).join(", ")} | ${of(t.byCode, t.lines)} | ${(t.first / 1000).toFixed(1)} s, ${(t.slowest / 1000).toFixed(1)} s | ${(t.whole / 1000).toFixed(1)} s | ${t.again} | ${t.stock} | $${t.usd.toFixed(2)} |`),
       "", ...failed.map((f) => `- Failed: ${f}`), ""].join("\n");
     process.stdout.write(md + "\n");
     if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, md + "\n");
