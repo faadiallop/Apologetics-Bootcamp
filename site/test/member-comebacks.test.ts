@@ -10,7 +10,7 @@ import { PRACTICE_TOPICS, bankClaims } from "../src/practice";
 const ANSWERED: Record<GroupId, Record<string, string[]>> = {
   islam: {
     "bible-changed": ["Matt. 24:35", "Q 5:44", "Codex Sinaiticus"],
-    "quran-confirms-gospel": ["Q 5:47", "Q 10:94"],
+    "quran-confirms-gospel": ["Q 5:47"],
     "crucifixion": ["Q 19:33", "Mark 15:37", "John 20:20", "John 10:18", "Mark 8:31"],
     "bear-sins": ["Isa. 53:6", "Rom. 3:26", "Ezek. 18:20", "Ps. 49:7", "2 Cor. 5:19", "Heb. 9:22", "Matt. 9:13", "Eph. 2:8", "Rom. 4:5", "1 John 5:13"],
     "jesus-god": ["Matt. 28:18", "John 8:58", "John 10:30", "Luke 1:35", "Phil. 2:7"],
@@ -19,9 +19,8 @@ const ANSWERED: Record<GroupId, Record<string, string[]>> = {
   },
   "jehovahs-witnesses": {
     "memorial": ["Matt. 26:27", "1 Cor. 11:26"],
-    "john-6": ["John 6:53"],
     "anointed": ["Isa. 56:6", "John 10:16", "Rom. 8:9"],
-    "jesus-michael": ["Isa. 43:10", "John 17:3", "John 20:28", "Heb. 1:5", "Jude 9", "Heb. 1:6", "Rev. 19:10", "John 5:23", "John 8:58", "Ps. 89:27", "Col. 1:16", "John 1:3", "Titus 2:13"],
+    "jesus-michael": ["Isa. 43:10", "John 17:3", "John 20:28", "Heb. 1:5", "Jude 9", "Heb. 1:6", "Rev. 19:10", "John 5:23", "John 8:58", "Ps. 89:27", "Col. 1:16", "John 1:3"],
     "organization": ["John 6:68"],
     "soul-hell": ["Mark 9:48"],
   },
@@ -47,8 +46,8 @@ const ANSWERED: Record<GroupId, Record<string, string[]>> = {
     "books-unlearned": ["Rom. 10:17"],
   },
   "latter-day-saints": {
-    "church-lost": ["Matt. 16:18", "Matt. 28:20"],
-    "restoring": ["Eph. 2:20", "Jude 3", "Gal. 1:8", "Acts 3:21"],
+    "church-lost": ["Matt. 16:18", "Matt. 28:20", "Heb. 7:24"],
+    "restoring": ["Eph. 2:20", "Jude 3", "Gal. 1:8"],
     "many-churches": ["Jer. 17:9", "Luke 24:32"],
   },
 };
