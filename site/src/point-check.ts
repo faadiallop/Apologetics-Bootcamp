@@ -1,10 +1,10 @@
 import Anthropic from "@anthropic-ai/sdk";
 import type { Usage } from "./pricing";
 import type { ChatMessage } from "./round";
-import { readFound } from "./ending-parts.mjs";
+import { ANSWER_SLOT, LINES_SLOT, readFound } from "./ending-parts.mjs";
 import type { Asked, Found } from "./ending-parts.mjs";
 
-export { ANSWER_SLOT, LINES_SLOT } from "./ending-parts.mjs";
+export { ANSWER_SLOT, LINES_SLOT };
 
 // Whether the trainee gave one answer, looked for by a small model at the end of a practice conversation (the owner,
 // Dec 22, 2026: "Build both"). The coach hands over a claim of the member's and the response bank's answer to it, and
