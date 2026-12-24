@@ -256,6 +256,37 @@ export function versesIn(reference, verses) {
   return { ref: `${book} ${m[2]}:${first}${last > first ? `\u2013${last}` : ""}`, text: texts.join(" ") };
 }
 
+const UNITS = "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split(" ");
+const TENS = "twenty thirty forty fifty sixty seventy eighty ninety".split(" ");
+const SMALL = `(?:${TENS.join("|")})(?:[ -](?:${UNITS.slice(1, 10).join("|")}))?|${[...UNITS].reverse().join("|")}`;
+const NUMBER = new RegExp(`\\b(?:(?:a|one) hundred(?:(?: and)? (?:${SMALL}))?|${SMALL})\\b`, "gi");
+const BOOKS = "Genesis|Exodus|Leviticus|Numbers|Deuteronomy|Joshua|Judges|Ruth|Samuel|Kings|Chronicles|Ezra|Nehemiah|Esther|Job|Psalms?|Proverbs|Ecclesiastes|" +
+  "Song of Songs|Song of Solomon|Isaiah|Jeremiah|Lamentations|Ezekiel|Daniel|Hosea|Joel|Amos|Obadiah|Jonah|Micah|Nahum|Habakkuk|Zephaniah|Haggai|Zechariah|Malachi|" +
+  "Matthew|Mark|Luke|John|Acts|Romans|Corinthians|Galatians|Ephesians|Philippians|Colossians|Thessalonians|Timothy|Titus|Philemon|Hebrews|James|Peter|Jude|Revelation";
+
+/** Numbers said in words as figures: "Mark sixteen, verse sixteen" is "Mark 16, verse 16". */
+const figures = (text) => String(text).replace(NUMBER, (said) => String(said.toLowerCase().split(/[ -]/).reduce((n, w) =>
+  w === "hundred" ? (n || 1) * 100 : TENS.includes(w) ? n + 20 + 10 * TENS.indexOf(w) : n + Math.max(0, UNITS.indexOf(w)), 0)));
+
+/** Whether words hold a quotation, in any of the marks one is written in; an apostrophe is none. */
+const quotes = (text) => /["\u201c-\u201f\u2018\u201a\u00ab\u00bb\u2039\u203a]|(?:^|[\s(,:;])'(?=\S)[^']*[^\s']'(?=[\s).,:;!?]|$)/.test(text);
+
+/** Whether words name a place in Scripture that he did not hand over, in figures or in words, as he is told to say one: a
+ *  chapter and verse, a chapter, or a verse. A place he handed over may be named, by its own book. */
+function namesOther(text, verses) {
+  const said = figures(text);
+  const handed = verses.map((v) => v.ref.match(/^(?:([123]) )?(.+) (\d+):(\d+)(?:\u2013(\d+))?$/)).filter(Boolean)
+    .map((m) => ({ book: m[2].toLowerCase().replace(/^psalms$/, "psalm"), chapter: Number(m[3]), first: Number(m[4]), last: Number(m[5] ?? m[4]) }));
+  const chapterWord = "[Cc]hapter\\s+", verseWord = "(?:[Vv]erses?|v\\.)\\s+";
+  const place = new RegExp(`(?:\\b(${BOOKS})\\b,?\\s+)?(?:\\b${chapterWord})?\\b(\\d+)(?:\\s*[:.]\\s*(?=\\d)|,?\\s+(?:and\\s+)?${verseWord})(\\d+)` +
+    `|\\b(${BOOKS})\\b,?\\s+(?:${chapterWord})?(\\d+)\\b|\\b${chapterWord}(\\d+)\\b|\\b${verseWord}(\\d+)\\b`, "g");
+  return [...said.matchAll(place)].some((m) => {
+    const book = (m[1] ?? m[4])?.toLowerCase().replace(/^psalms$/, "psalm");
+    const chapter = m[2] ?? m[5] ?? m[6], verse = m[3] ?? m[7];
+    return !handed.some((h) => (!book || h.book === book) && (!chapter || h.chapter === Number(chapter)) && (!verse || (Number(verse) >= h.first && Number(verse) <= h.last)));
+  });
+}
+
 /** What an answer of his own rests on, from what he named: { faults, rows, theirs, verses }. A fault is "no basis" (he
  *  named none, or a row of the bank or of their answers that is not there) or "no verse" (a verse that is not in the
  *  list, or no verse at all); "own words" when the answer or the line to say holds quotation marks or a chapter and verse he did not hand over. */
@@ -276,9 +307,8 @@ function ownBasis(state, input) {
     }
   }
   // The answer and the line to say that goes with it are held to one rule (blueprint #511, C19).
-  const handed = new Set(verses.map((v) => v.ref.replace(/^.* (\d+:\d+).*$/, "$1")));
   for (const words of [string(input?.own_answer), string(input?.try_saying)])
-    if (/["\u201c\u201d]/.test(words) || [...words.matchAll(/\d+\s*:\s*\d+/g)].some((m) => !handed.has(m[0].replace(/\s+/g, "")))) faults.add("own words");
+    if (quotes(words) || namesOther(words, verses)) faults.add("own words");
   return { faults: [...faults], rows, theirs, verses };
 }
 

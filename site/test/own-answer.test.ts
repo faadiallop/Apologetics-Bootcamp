@@ -140,6 +140,26 @@ describe("C19: the website says the verse's words from the list", () => {
     expect(named.text).toContain("The Word became flesh and made His dwelling");
   });
 
+  it("C19: a place in Scripture said in words, another book's, or a quotation in any marks goes back in the answer and in the line to say alike", () => {
+    const rests = ["John 1:14"];
+    for (const bad of [
+      "As Mark sixteen, verse sixteen says, whoever believes is saved.", "Read John chapter 8 verse 7.", "Read John 8.7 with him.", "Look at verse twenty-one.",
+      "Read Psalm one hundred and nineteen.", "See First Corinthians fifteen.", "As Romans 1:14 says, he came.", "As Romans one, verse fourteen says, he came.",
+      "Jesus said, \u2018Let him without sin cast the first stone.\u2019", "Jesus said, 'Let him go.'", "Jesus said \u00abLet him go\u00bb.",
+    ]) {
+      expect(judgeClaim(begin("islam"), own(rests, { own_answer: bad }), LINES), bad).toBe("own words");
+      expect(judgeClaim(begin("islam"), own(rests, { try_saying: bad }), LINES), bad).toBe("own words");
+    }
+  });
+
+  it("C19: a place he handed over may be named, in figures or in words, and an apostrophe, a name or a count is no reference", () => {
+    for (const fine of [
+      "In John one, verse fourteen, the Word became flesh.", "John chapter one says that the Word became flesh.", "He's God's Son, and the disciples' boat was real.",
+      "He was three days and three nights in the tomb.", "John was the one who saw him.", "He is one God in three persons.",
+    ]) expect(judgeClaim(begin("islam"), own(["John 1:14"], { own_answer: fine }), LINES), fine).toBe("taken");
+    expect(judgeClaim(begin("islam"), own(["Isaiah 53:4-6"], { own_answer: "In Isaiah fifty-three, verse five, he is pierced." }), LINES)).toBe("taken");
+  });
+
   it("C19 and C21: holds the line to say to the same rule as the answer when the answer is his own: an invented verse or quotation marks in it goes back once, then the coaching goes on with no answer and no second try", async () => {
     for (const bad of ["Ask him what John 3:16 says about the Word.", 'Ask him, "What does tired mean?"', "Try Philippians 2:7 with him."]) {
       const { text, sent } = await whole(own(["Isaiah 53:5"], { try_saying: bad }), own(["Isaiah 53:5"], { try_saying: bad }));
