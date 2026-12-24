@@ -63,7 +63,7 @@ on:
         type: boolean
         default: false
       replay:
-        description: "Only replay the practice ending on the practice conversations kept by these runs (run ids, space between), instead of any round: up to 4 for each group, at most $5. Or the word moments: only have the coach answer the six written moments that no bank row answers, and a reader judge each answer by theology.md (about $1.40). Or the word fit: only try the fit check, whether the coach's answer is one to the member's words, on its cases, site/rounds/fit-cases.json (at most $0.15)"
+        description: "Only replay the practice ending on the practice conversations kept by these runs (run ids, space between), instead of any round: up to 4 for each group, at most $5. Or the word moments: only have the coach answer the six written moments that no bank row answers, and a reader judge each answer by theology.md (about $1.40). Or the word fit: only try the fit check, whether the coach's answer is one to the member's words, on its cases, site/rounds/fit-cases.json (at most $0.15). Or the word members: today's practice member and the three trial versions answer the same hard moments (site/rounds/member-trial/), judged blind, at most $3.30; or members-try: the first two moments only, at most $0.80"
         type: string
         default: ""
       replay_only:
@@ -399,7 +399,7 @@ jobs:
   # their own grader, through Claude Code on the owner's own Claude usage.
   replay:
     name: Practice ending replayed
-    if: ${{ inputs.replay && inputs.replay != 'moments' && inputs.replay != 'fit' }}
+    if: ${{ inputs.replay && inputs.replay != 'moments' && inputs.replay != 'fit' && !startsWith(inputs.replay, 'members') }}
     runs-on: ubuntu-latest
     timeout-minutes: 180
     environment: measure
@@ -492,6 +492,41 @@ jobs:
           fi
           node scripts/fetch-rules.mjs
           npx vitest run test/practice-ending-live.test.mjs
+
+  # The member trial (the owner, Dec 24, 2026: yes to three small versions of the practice member on the same hard moments,
+  # for up to $4; site/rounds/member-trial/), by hand only, when the replay box says members, or members-try for its first
+  # two moments. No page uses the versions. It runs through Claude Code on the owner's own Claude usage.
+  members:
+    name: The member trial
+    if: ${{ startsWith(inputs.replay, 'members') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 95
+    environment: measure
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install the site and Claude Code
+        run: |
+          (cd site && npm ci --no-audit --no-fund)
+          npm install -g -s "@anthropic-ai/claude-code@$(jq -r .claude_code measure/pins.json)"
+      - name: Answer each moment and judge the lines
+        working-directory: site
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          MEMBER_TRIAL: "1"
+          MEMBER_TRIAL_MOMENTS: ${{ inputs.replay == 'members-try' && '2' || '' }}
+          MEMBER_TRIAL_CAP_USD: ${{ inputs.replay == 'members-try' && '0.80' || '3.30' }}
+        run: |
+          if [ -z "$CLAUDE_CODE_OAUTH_TOKEN" ]; then
+            echo "The member trial was not run: the measure environment needs CLAUDE_CODE_OAUTH_TOKEN." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          node scripts/fetch-rules.mjs
+          npx vitest run test/member-trial-live.test.mjs
 
   # The testers train whether the training round passes or fails: they are a separate matter.
   testers:
