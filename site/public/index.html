@@ -730,6 +730,8 @@ const VOICE_SPEC = {
   defaultVoice: "Preston",
 };
 const VOICE_FILES = [VOICE_SPEC.weights.q8, VOICE_SPEC.tokenizer, VOICE_SPEC.config, ...Object.values(VOICE_SPEC.voices)];
+// What the files hold together, at those commits.
+const VOICE_BYTES = 65_819_497;
 const VOICE_CACHE = "phonon-tts-v1";
 // The version of the voice: its program and its model.
 const VOICE_VERSION = `${PROGRAM_VERSION}/92741c5`;
@@ -749,11 +751,18 @@ const trialOpened = () => store.getItem("voice-trial") === "1";
 
 let voicePhase = "";
 let voiceWork = Promise.resolve();
+let voiceBytes = 0, voiceAbort = null;
+// The library's own progress isn't used, so the count is the page's: the share of the files that has come, of
+// the 67 MB the offer names.
+const voiceCount = () => Math.min(67, Math.floor((voiceBytes / VOICE_BYTES) * 67));
 
 function paintVoice() {
   const button = (does, says) => `<button class="btn secondary" type="button" data-voice="${does}">${says}</button>`;
   const line = (says, does, label) => `<div><span>${says}</span>${button(does, label)}</div>`;
+  // A button that goes takes the focus with it, so the one that replaces it is given it.
+  const held = document.activeElement?.closest?.("#voice-welcome, #voice-home, #voice-foot");
   const html = voicePhase === "offer" ? line(VOICE_SAYS.offer, "get", "Download")
+    : voicePhase === "getting" ? line(`Getting the new voices: <span data-voice-count>${voiceCount()}</span> of 67 MB. You can train meanwhile.`, "stop", "Stop")
     : voicePhase === "failed" ? line(VOICE_SAYS.failed, "get", "Try again") : "";
   $("voice-foot").innerHTML = voicePhase === "on" ? `<button class="link" type="button" data-voice="remove">Use this device's own voice</button>` : "";
   $("voice-foot").hidden = voicePhase !== "on";
@@ -764,6 +773,7 @@ function paintVoice() {
     $(id).className = "voice-box banner";
     $(id).hidden = !here;
   }
+  held?.querySelector("button")?.focus();
 }
 function showVoice(phase) {
   voicePhase = phase;
@@ -819,30 +829,36 @@ async function decideVoice() {
   showVoice(mayOffer() ? "offer" : "");
 }
 
-async function fetchVoice() {
+async function fetchVoice(signal) {
   try {
-    await storeVoice();
+    await storeVoice(signal);
   } catch {
     await forgetVoice();
+    if (signal.aborted) return;
+    announce(VOICE_SAYS.failed);
     return showVoice("failed");
   }
   showVoice("on");
+  announce("The new voices are on this device.");
   await tryVoice();
 }
-async function storeVoice() {
+async function storeVoice(signal) {
   await forgetVoice();
   const cache = await caches.open(VOICE_CACHE);
   for (const url of VOICE_FILES) {
-    const res = await fetch(url);
+    const res = await fetch(url, { signal });
     if (!res.ok) throw new Error(`${res.status} from ${url}`);
     const parts = [];
     for (const reader = res.body.getReader(); ; ) {
       const { done, value } = await reader.read();
       if (done) break;
       parts.push(value);
+      voiceBytes += value.length;
+      for (const count of document.querySelectorAll("[data-voice-count]")) count.textContent = voiceCount();
     }
     await cache.put(url, new Response(new Blob(parts)));
   }
+  signal.throwIfAborted();
   store.setItem("voice-kept", VOICE_VERSION);
 }
 
@@ -875,15 +891,19 @@ const pageShown = () => new Promise((done) => {
 async function tryVoice() {
   for (;;) {
     await pageShown();
+    if (store.getItem("voice-kept") !== VOICE_VERSION) return;
     let hidden = false;
     const watch = () => { hidden ||= document.hidden; };
     document.addEventListener("visibilitychange", watch);
     const fast = await makesSpeechFastEnough().catch(() => false);
     document.removeEventListener("visibilitychange", watch);
+    // He went back to the device's own voice meanwhile.
+    if (store.getItem("voice-kept") !== VOICE_VERSION) return;
     if (hidden) continue;
     if (fast) return void store.setItem("voice-tried", VOICE_VERSION);
     store.setItem("voice-cannot", VOICE_VERSION);
     await forgetVoice();
+    announce(VOICE_SAYS.cannot);
     return showVoice("cannot");
   }
 }
@@ -891,10 +911,23 @@ async function tryVoice() {
 document.addEventListener("click", (e) => {
   const does = e.target.closest("[data-voice]")?.dataset.voice;
   if (does === "get") {
+    const abort = (voiceAbort = new AbortController());
+    voiceBytes = 0;
     showVoice("getting");
-    voiceWork = voiceWork.then(fetchVoice);
+    announce("Getting the new voices.");
+    voiceWork = voiceWork.then(() => fetchVoice(abort.signal));
   }
-  if (does === "remove") voiceWork = voiceWork.then(forgetVoice).then(() => showVoice("offer"));
+  if (does === "stop") {
+    voiceAbort.abort();
+    showVoice("offer");
+    announce("Download stopped.");
+  }
+  if (does === "remove") {
+    store.removeItem("voice-kept");
+    showVoice("offer");
+    // The files go once a silent try that is reading them has ended.
+    voiceWork = voiceWork.then(forgetVoice);
+  }
 });
 
 // Chrome cuts off any one utterance that runs past about fifteen seconds, and then never says
