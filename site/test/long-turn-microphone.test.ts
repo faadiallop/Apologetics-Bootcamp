@@ -493,3 +493,18 @@ describe("C7: never a box over the coach", () => {
     expect(askings).toHaveLength(2);
   });
 });
+
+describe("C2: an asking made for his turn that is still unanswered when the turn ends", () => {
+  it("is waited out, and no other starts over it", async () => {
+    await hisFirstTurn();
+    answerAsking = held();
+    mute(tracks[0]);
+    await flush();
+    await answers();
+    await pass(54_000);
+    expect(askings).toHaveLength(2);
+    release();
+    await flush();
+    expect(live()).toHaveLength(1);
+  });
+});

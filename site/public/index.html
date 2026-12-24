@@ -1038,7 +1038,10 @@ function plugIn(mic, stream) {
   mic.openedAt = Date.now();
   // An iPhone stops the sound path too while the voice speaks.
   streamAudio.resume().catch(() => {});
-  stream.getTracks().forEach((t) => { t.onmute = () => { mutedSince(mic); reopenMutedMic(); }; });
+  stream.getTracks().forEach((t) => {
+    t.onmute = () => { mutedSince(mic); reopenMutedMic(); };
+    t.onunmute = () => { mic.mutedAt = 0; };
+  });
   mutedSince(mic);
 }
 // A muting that a hidden page missed is reported as soon as the page is shown, well before the voice could mute again.
@@ -1075,6 +1078,7 @@ function openAgain(mic, path, forTurn = false) {
         return;
       }
       if (second) break;
+      if (mine.over) return;
       await new Promise((r) => { mine.drop = r; setTimeout(r, ASK_AGAIN_MS); });
       if (path !== soundPath || speakingPart || document.hidden || mine.over) return;
       if (!forTurn && !listening && Date.now() - mutedSince(mic) >= BOX_MS) return;
@@ -1086,7 +1090,7 @@ function openAgain(mic, path, forTurn = false) {
 // His turn has ended, and with it any second asking made for it.
 function turnOver() {
   if (heldMic) heldMic.gaveUp = false;
-  if (opening && opening.forTurn) { opening.over = true; opening.drop(); opening = null; }
+  if (opening && opening.forTurn) { opening.over = true; opening.drop(); }
 }
 // Whenever nothing is being spoken and it is not his turn, in a wait for a reply or for more of one.
 function openInTheWait() {
