@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { givenNames, ungivenNamesFilter, withoutUngivenNames } from "../src/given-names";
+import { givenNames, keptNames, ungivenNamesFilter, withoutUngivenNames } from "../src/given-names";
 
 // The member's lines from runs 50945358247 and 50947130932 (icon veneration), which called the trainee by names no
 // one had given.
@@ -32,11 +32,19 @@ const midSentence: [string, string][] = [
 const titles: [string, string][] = [
   ["<member>I don't have an answer about Hezekiah and the serpent, Father. Ask me another.</member>", "<member>I don't have an answer about Hezekiah and the serpent. Ask me another.</member>"],
   ["<member>I'll think on it, Father.</member>", "<member>I'll think on it.</member>"],
+  ["<member>I have no answer, Father.</member>", "<member>I have no answer.</member>"],
+  ["<member>That's what I'd ask, Father.</member>", "<member>That's what I'd ask.</member>"],
+  ["<member>Yes, Father, I see that.</member>", "<member>Yes, I see that.</member>"],
   ["<member>I hear you, Father, but the Church has spoken.</member>", "<member>I hear you, but the Church has spoken.</member>"],
 ];
 const namesGod = [
   "<member>He prayed, Father, if You are willing, take this cup from Me.</member>",
   "<member>So we cry, Father.</member>",
+  "<member>So we cry out, Father.</member>",
+  "<member>He says to him, Father, if You are willing, take this cup.</member>",
+  "<member>Yes, Father, for this was well-pleasing in Your sight.</member>",
+  "<member>Now, Father, glorify Me in Your presence.</member>",
+  "<member>Yes, Father, the Son and the Spirit are one God.</member>",
   "<member>Yes, Father, Son and Holy Spirit, one God.</member>",
   "<member>He said, \"Father, into Your hands I commit My Spirit.\"</member>",
   "<member>Whoever has seen the Son has seen the Father.</member>",
@@ -60,6 +68,14 @@ describe("names the trainee never gave, taken out of the member's lines", () => 
     expect(withoutUngivenNames(said, ["Grace"])).toBe(heard);
     for (const size of [1, 2, 3, 5, 8, 1000]) expect(streamed(said, ["Grace"], size)).toBe(heard);
     expect(withoutUngivenNames(said, givenNames(["Hello, I'm Father Thomas."]))).toBe(said);
+  });
+
+  it("takes the title out only once they have called him by it", () => {
+    for (const line of ["Hello, Father.", "Father, why do you bow to them?", "I think that's wrong, Father, because Paul says so.", "thank you father"])
+      expect(keptNames(["Hi, I'm Grace.", line])).toEqual(["Grace"]);
+    for (const line of ["Jesus said to worship the Father.", "Is he God the Father?", "My father, who was a deacon, said so.", "He prayed, \"Father, forgive them.\"", "Why? [Site note, not said by the trainee: his last line was \"Yes, Father, I do\".]"])
+      expect(keptNames(["Hi, I'm Grace.", line])).toEqual(["Grace", "Father"]);
+    expect(withoutUngivenNames("<member>Jesus gave God a new name, Father.</member>", keptNames(["Did he?"]))).toBe("<member>Jesus gave God a new name, Father.</member>");
   });
 
   it.each(namesGod)("leaves God called Father: %s", (said) => {

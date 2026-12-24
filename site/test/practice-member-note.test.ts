@@ -88,7 +88,7 @@ describe("the member's rules, given at each line of his", () => {
 
   // Site rounds 51592197311 and 51596302001: late in the talk he spoke of himself by name, and called Grace "Father".
   it("says again how he speaks of himself and calls them, in step 3's own words", async () => {
-    expect(callingRules()).toBe('He speaks of himself as "I", never by his own name, and calls them by their name, never by his. He gives them no title either, though they use one to him, unless the scene gives them it.');
+    expect(callingRules()).toBe('He speaks of himself as "I", never by his own name, and calls them by their name, never by his. If they have not told him their name, he calls them by none. He gives them no title either, though they use one to him, unless the scene gives them it.');
     const { models, last } = fake(["Here's Dale. <member>The dead know nothing.</member>"]);
     const session = newPracticeSession("2026-12-24", topic, "a senior publisher", "Dale");
     await takeTurn(session, "", models);

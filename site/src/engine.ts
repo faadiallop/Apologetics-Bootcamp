@@ -1,7 +1,7 @@
 import { oneAskFilter, withOneAsk } from "./hint";
 import { labelFilter, withoutLabel } from "./markup";
 import { memberName, ownNameFilter, withoutOwnName } from "./member-name";
-import { givenNames, ungivenNamesFilter, withoutUngivenNames } from "./given-names";
+import { keptNames, ungivenNamesFilter, withoutUngivenNames } from "./given-names";
 import { CROSSINGS_COUNTED, CROSSINGS_NEEDED, TACTIC_NAMES, memberInHand } from "./card";
 import type { CardSave } from "./card";
 import { callingRules, pressedRules, topicRule } from "./materials";
@@ -283,8 +283,8 @@ export async function takeTurn(session: Session, text: string, models: Models, s
   const spoken: Say = label ? (t) => label.push(t) : say;
   const hint = forPractice.includes(TIME_OUT_HINT) ? oneAskFilter(spoken) : null;
   const name = session.mode === "practice" ? memberName(session.lines.find((l) => l.speaker === "coach")?.text ?? "") : null;
-  // So are names the trainee never gave, where the member uses them as words of address (given-names.ts).
-  const given = session.mode === "practice" ? givenNames(session.lines.filter((l) => l.speaker === "trainee").map((l) => l.text)) : null;
+  // So are names the trainee never gave, and the title they call him by, where the member uses them as words of address (given-names.ts).
+  const given = session.mode === "practice" ? keptNames(session.lines.filter((l) => l.speaker === "trainee").map((l) => l.text)) : null;
   const ungiven = given ? ungivenNamesFilter(hint ? (t) => hint.push(t) : spoken, given) : null;
   const own = ownNameFilter(ungiven ? (t) => ungiven.push(t) : hint ? (t) => hint.push(t) : spoken, name);
   const coach = await models.coach(messagesFor(session), (t) => own.push(t), underWay, canTry);
