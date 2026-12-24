@@ -151,6 +151,13 @@ export function herSentences(lines, hints = []) {
   return out;
 }
 
+/** How many of her turns came after the line at `at`. */
+export const turnsAfter = (lines, at) => herTurns(lines).filter((t) => t.at > at).length;
+
+/** Her sentences whose words are the coach's hint, for the coach to know before he names a line that worked: six of the
+ *  nine endings recorded on Dec 24, 2026 were sent back for one. */
+export const hintedWords = (lines, hints) => [...new Set(herSentences(lines, hints).filter((s) => s.hint).map((s) => s.text))];
+
 /** Her words that came next after the line at `at` (the claim's), in whole sentences: "" when none were given, null when
  *  they are not hers word for word in her first turn after it, with none of his lines between. */
 function nextPair(quoted, lines, at) {
@@ -516,7 +523,7 @@ export function judgeClaim(state, input, lines) {
   const answer = noAnswer ? "" : string(mine ? input.own_answer : input.answer), trySaying = string(input.try_saying);
   // The words to try that went with an answer sent back as another claim's (judgeFit) don't go with a new one.
   const stray = state.stray && state.stray.trySaying === trySaying && state.stray.answer !== answer;
-  state.claim = { ...place, row: noAnswer || mine ? 0 : input.row, ...(mine && !noAnswer ? { own: true, rests: { rows: mine.rows, theirs: mine.theirs }, verses: mine.verses } : {}), turnsAfter: herTurns(lines).filter((t) => t.at > place.at).length,
+  state.claim = { ...place, row: noAnswer || mine ? 0 : input.row, ...(mine && !noAnswer ? { own: true, rests: { rows: mine.rows, theirs: mine.theirs }, verses: mine.verses } : {}), turnsAfter: turnsAfter(lines, place.at),
     next: next ?? "", moved: pair?.moved ?? "", movedThen: pair?.movedThen ?? "",
     answer, trySaying: repeated || noAnswer || stray ? "" : trySaying };
   return "taken";
@@ -620,6 +627,27 @@ export function partsFromHim(lines, member = "") {
   if (!kinds) return false;
   const asked = String(lines.findLast((l) => String(l).startsWith("Member:"))).includes("?");
   return kinds.has("parts") || (kinds.has("unasked") && !asked) || (kinds.has("late") && kinds.has("wish") && herTurns(lines).length > 4);
+}
+
+const GOING = "(?:go(?! (?:to|by|with|on|through|over|into|against|along|further|deeper)\\b(?! (?:bed|work|home|help|sleep)\\b))|get going|get back|get home|head|run|leave|be off|be going|be on my way|grab)";
+const LEAVES = new RegExp([
+  `\\bi(?:'(?:d|ve|m|ll)| have| had| would| am)?(?: really| probably| also)? (?:must|need to|have to|got to|gotta|should|ought to|better|had better|going to|gonna) ${GOING}\\b`,
+  "\\b(?:it'?s|it is) (?:getting |quite |very |too )?(?:late|dark)\\b",
+  "\\b(?:is|are) (?:waiting|expecting|waving|calling) (?:for |on |at )?me\\b", "\\bexpects me\\b",
+  "\\b(?:let's|i'?ll|i will|i'd rather) leave (?:it|you|things) (?:there|here|at that|with (?:that|this))\\b",
+  "\\b(?:covered|said|heard|talked) (?:enough|plenty|a lot) for (?:today|tonight|now)\\b",
+  "\\b(?:thank you|thanks)(?: so much| very much)? for (?:the (?:talk|conversation|chat)|talking|listening|speaking|chatting|hearing me out|your time)\\b",
+  "\\b(?:good ?bye|good ?night|take care(?! of)|see you|have a (?:good|great|nice|blessed) (?:day|night|evening|afternoon))\\b",
+  "\\b(?:god (?:be with|keep|bless) you|peace be (?:with|upon) you)[.!]?$",
+  "\\b(?:talk|come back|speak|meet) (?:again|another (?:time|day|evening))\\b",
+].join("|"), "i");
+/** Whether his last line takes his leave, once the talk has run four of her turns: her next words are then almost always
+ *  a goodbye, so the coaching can be made ready while she hears him and says it. A guess, which decides nothing she
+ *  hears: wrong, it costs one asking of the coach. Of 12 recorded practices that she ended, it sees his leave in 10, and
+ *  takes no earlier line for one. */
+export function takesLeave(lines) {
+  const last = String((lines ?? []).at(-1) ?? "");
+  return last.startsWith("Member:") && herTurns(lines).length >= 4 && LEAVES.test(last.replace(/\u2019/g, "'"));
 }
 
 /** answer_last_words: his answer to her last words, the first part the coach hands over. "taken", with the answer in
