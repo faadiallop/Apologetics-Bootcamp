@@ -44,9 +44,12 @@ describe("last words that only part from him", () => {
     expect(courtesies(after(words))).toBe(false);
   });
 
-  it("are not a thanks alone, nor a thanks for talking that opens the conversation", () => {
-    expect(partsFromHim(after("Thank you."))).toBe(false);
-    expect(partsFromHim(after("Thanks for talking with me, Karim.", TALK.slice(0, 1)))).toBe(false);
+  it.each(["Thank you.", "Okay.", "Go on.", "Sure, go ahead.", "Thank you for your honesty, Craig.", "Thanks for the explanation.", "I appreciate you telling me."])("are not a thanks or a word that goes on with the talk: %s", (words) =>
+    expect(partsFromHim(after(words))).toBe(false));
+
+  it("are not a greeting that opens it", () => {
+    for (const words of ["Thanks for talking with me, Karim.", "Peace be upon you, Karim.", "Shalom, Eyal.", "Merry Christmas, Shane.", "Nice meeting you."])
+      expect(partsFromHim(after(words, TALK.slice(0, 1))), words).toBe(false);
     expect(partsFromHim(TALK)).toBe(false);
   });
 });

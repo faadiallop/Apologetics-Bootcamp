@@ -548,7 +548,7 @@ export function onlyGoodbye(lines) {
 const OPENING = /^(?:(?:ok(?:ay)?|of course|sure|yes|well|all ?right|fair enough|no problem|amen|and|so)\b[\s,]*)+/i;
 const COURTESY = new RegExp("^(?:" + [
   "thank(?:s| you)", "(?:good ?)?bye", "good ?night", "merry christmas", "happy (?:new year|holidays|hanukkah|easter)", "you too",
-  "take care(?!\\s+(?:of(?! yourself)|to|that|how|what))", "god bless", "peace (?:be )?(?:to|with|upon)", "shalom", "go (?:well|in peace|on|and|enjoy)", "enjoy (?:the|your)", "see you",
+  "take care(?!\\s+(?:of(?! yourself)|to|that|how|what))", "god bless", "peace (?:be )?(?:to|with|upon)", "shalom", "go (?:well|in peace|and|enjoy)", "enjoy (?:the|your)", "see you",
   "have a (?:good|great|nice|blessed|lovely) (?:day|night|evening|afternoon|morning|weekend|week|rest|time|one|christmas|holiday)",
   "(?:it(?:'s| was| has been) )?(?:so |very |really )?(?:been )?(?:a )?(?:good|nice|great|lovely|pleasure)(?: \\w+)? (?:talk|talking|speaking|chatting|chat|meeting)",
   "i(?:'ve| have)? (?:really |also |so )?(?:enjoyed|appreciated?)", "for",
@@ -565,15 +565,15 @@ export function courtesies(lines) {
     s.split(",").map((part) => part.trim().replace(OPENING, "")).every((part) => !/\p{L}/u.test(part) || /^\p{Lu}[\p{L}'-]+[.!]?$/u.test(part) || COURTESY.test(part)));
 }
 
-const PARTING = /\b(?:bye|goodbye|good ?night|take care|god bless|see you|go (?:well|in peace|and|enjoy)|enjoy (?:the|your)|have a (?:good|great|nice|blessed|lovely)|peace (?:be )?(?:to|with|upon))\b/i;
-const TALKED = /\b(?:thank(?:s| you) for (?:the|your|talking|speaking|sitting|chatting|listening)|(?:good|nice|great|lovely|pleasure|enjoyed)(?: \w+)? (?:talk|talking|speaking|chatting|chat|meeting))\b/i;
+const PARTING = /\b(?:bye|goodbye|good ?night|take care|god bless|see you|go (?:well|in peace|and|enjoy)|enjoy (?:the|your)|have a (?:good|great|nice|blessed|lovely))\b/i;
+const PARTS_LATE = /\b(?:thank(?:s| you) for (?:your time|talking|speaking|sitting|chatting|listening|the (?:\w+ )?(?:talk|chat|conversation))|peace (?:be )?(?:to|with|upon)|(?:good|nice|great|lovely|pleasure|enjoyed)(?: \w+)? (?:talk|talking|speaking|chatting|chat|meeting))\b/i;
 
 /** Whether her last words end the talk and make no point: courtesies that part from him, or that thank him for the talk
- *  once it has run four of her turns, since the same thanks can open one. The website then says his goodbye at once. */
+ *  or wish him peace once it has run four of her turns, since the same words can open one. The website then says his goodbye at once. */
 export function partsFromHim(lines) {
   if (!courtesies(lines)) return false;
   const said = lastWords(lines);
-  return PARTING.test(said) || (TALKED.test(said) && herTurns(lines).length > 4);
+  return PARTING.test(said) || (PARTS_LATE.test(said) && herTurns(lines).length > 4);
 }
 
 /** answer_last_words: his answer to her last words, the first part the coach hands over. "taken", with the answer in
