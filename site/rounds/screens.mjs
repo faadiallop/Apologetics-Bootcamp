@@ -513,6 +513,108 @@ const inView = (b, height) => b.top >= 0 && b.bottom <= height;
   await page.close();
 }
 
+// C3 (the new voice, #537): while it downloads. Hugging Face is stood in for by streams that this check feeds a
+// given number of bytes at a time, and the voice's program by one that makes speech at once.
+const hub = `(() => {
+  const SIZES = { "model.q8.gguf": 64512352, "tokenizer.json": 277967, "config.json": 4634 };
+  const hub = (window.__hub = { asked: [], aborted: 0, budget: 0, wake: () => {} });
+  hub.give = (bytes) => { hub.budget += bytes; hub.wake(); };
+  const real = window.fetch.bind(window);
+  window.fetch = async (url, init = {}) => {
+    if (!String(url).startsWith("https://huggingface.co/")) return real(url, init);
+    hub.asked.push(String(url));
+    let left = SIZES[String(url).split("/").pop()] ?? 256136;
+    let over = false;
+    init.signal?.addEventListener("abort", () => { over = true; hub.aborted++; hub.wake(); });
+    return new Response(new ReadableStream({ async pull(c) {
+      while (!over && !hub.budget) await new Promise((r) => (hub.wake = r));
+      if (over) return c.error(new DOMException("aborted", "AbortError"));
+      const n = Math.min(left, hub.budget, 4_000_000);
+      hub.budget -= n;
+      left -= n;
+      c.enqueue(new Uint8Array(n));
+      if (!left) c.close();
+    } }));
+  };
+  Object.defineProperty(navigator, "gpu", { configurable: true, value: { requestAdapter: async () => ({}) } });
+  const said = (window.__said = []);
+  addEventListener("DOMContentLoaded", () => {
+    const at = document.getElementById("announce");
+    new MutationObserver(() => at.textContent && said.push(at.textContent)).observe(at, { childList: true });
+  });
+})();`;
+const STAND_IN = "export class PhononTTS { static async load() { return { sampleRate: 24000, dispose() {}, synth: async () => new Float32Array(48000) }; } }";
+for (const [name, side, box] of [["home", "train", "#voice-home"], ["the welcome screen", null, "#voice-welcome"]]) {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const page = await context.newPage();
+  page.on("pageerror", (e) => console.log("  pageerror:", e.message));
+  await page.addInitScript(fake(true));
+  await page.addInitScript(hub);
+  if (!side) await page.addInitScript(`localStorage.removeItem("home-side")`);
+  const fetched = [];
+  page.on("request", (r) => { if (/huggingface\.co|\/voice\//.test(r.url())) fetched.push(r.url()); });
+  await page.route(/cdn\.jsdelivr\.net|fonts\.(googleapis|gstatic)\.com/, (route) => route.fulfill({ contentType: "text/css", body: "" }));
+  await page.route("**/api/**", (route) => route.fulfill(json(200, new URL(route.request().url()).pathname === "/api/cards" ? cardsOf() : STATUS)));
+  await page.route("**/voice/*/index.js", (route) => route.fulfill({ contentType: "text/javascript", body: STAND_IN }));
+  await page.goto(BASE + "?voice=new");
+  const line = () => text(page, box);
+  const until = (re) => page.waitForFunction(([sel, source]) => new RegExp(source).test(document.querySelector(sel).textContent), [box, re.source], { timeout: 5000 }).catch(() => {});
+  const stored = () => page.evaluate(async () => ((await caches.has("phonon-tts-v1")) ? (await (await caches.open("phonon-tts-v1")).keys()).length : 0));
+
+  await page.locator(`${box} [data-voice="get"]`).click();
+  await page.evaluate(() => window.__hub.give(23_600_000));
+  await until(/24 of 67/);
+  const first = await line();
+  const focused = await page.evaluate(() => document.activeElement?.textContent);
+  await page.evaluate(() => window.__hub.give(16_000_000));
+  await until(/40 of 67/);
+  const second = await line();
+  await shot(page, `voice-getting-${side ?? "welcome"}`);
+  check(/Getting the new voices: 24 of 67 MB\. You can train meanwhile\./.test(first) && /Getting the new voices: 40 of 67 MB\./.test(second) && focused === "Stop",
+    `C3: on ${name}, the line says how much has come, the number growing, beside a Stop button that has the focus`, { first, second, focused });
+
+  await page.locator(`${box} [data-voice="stop"]`).click();
+  const back = await line();
+  await page.waitForTimeout(200);
+  const after = { aborted: await page.evaluate(() => window.__hub.aborted), asked: await page.evaluate(() => window.__hub.asked.length), stored: await stored() };
+  check(/more human voices/.test(back) && !/Getting/.test(back) && after.aborted === 1 && after.asked === 1 && after.stored === 0,
+    `C3: on ${name}, Stop ends the download at once and brings the offer back`, { back, ...after });
+
+  await page.locator(`${box} [data-voice="get"]`).click();
+  await page.evaluate(() => window.__hub.give(23_600_000));
+  await until(/24 of 67/);
+  const afresh = await line();
+  // Every count the line shows from here, the last among them.
+  await page.locator(box).evaluate((el) => {
+    window.__counts = [];
+    new MutationObserver(() => {
+      const count = el.querySelector("[data-voice-count]");
+      if (count) window.__counts.push(Number(count.textContent));
+    }).observe(el, { childList: true, subtree: true, characterData: true });
+  });
+  await page.evaluate(() => window.__hub.give(70_000_000));
+  await page.waitForFunction((sel) => document.querySelector(sel).hidden, box, { timeout: 5000 }).catch(() => {});
+  await page.waitForTimeout(300);
+  const gone = await page.locator(box).evaluate((el) => el.hidden);
+  const said = await page.evaluate(() => window.__said);
+  const kept = await stored();
+  check(/24 of 67/.test(afresh) && gone && kept === 6 && said.join(" | ") === "Getting the new voices. | Download stopped. | Getting the new voices. | The new voices are on this device.",
+    `C3: on ${name}, the line goes once every file is stored, and a screen reader heard how each download began and ended, not each number`, { afresh, gone, kept, said });
+
+  const last = await page.evaluate(() => Math.max(0, ...window.__counts));
+  check(last === 67, `C3: on ${name}, the count reaches the 67 MB it names as the last byte comes`, { last });
+
+  fetched.length = 0;
+  await page.reload();
+  await page.waitForTimeout(800);
+  const asked = await page.evaluate(() => window.__hub.asked);
+  // The page starts loading the voice as it opens (C19), so it asks the site for the program, and no one for a file.
+  const files = fetched.filter((url) => url.includes("huggingface.co"));
+  check(asked.length === 0 && files.length === 0 && (await line()) === "",
+    `C3: on ${name}, a later opening fetches nothing of the voice`, { asked, fetched });
+  await context.close();
+}
+
 await browser.close();
 server.close();
 console.log(failed ? `\n${failed} failed` : "\nall passed");

@@ -588,7 +588,7 @@ expect: To state his point ("What are you getting at?"), and then his reasons fo
 
 ## tactic-suicide
 
-say: Some claims fail their own standard, and a question shows it. You'll hear one when he says, "What can be asserted without evidence can be dismissed without evidence." Ask, "Is that rule itself backed by evidence?"
+say: Some claims fail their own standard, and a question shows it. You'll hear one when he says, "What can be asserted without evidence can also be dismissed without evidence." Ask, "Is that rule itself backed by evidence?"
 
 check: What is wrong with a claim of this kind?
 
