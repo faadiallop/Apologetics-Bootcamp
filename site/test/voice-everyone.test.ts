@@ -92,13 +92,15 @@ const VERSION = "0.10.1/92741c5";
 const DOWNLOADED = { "voice-kept": VERSION, "voice-tried": VERSION };
 
 // A trainee's page, opened in a browser that keeps `stored`, on a site that does or doesn't offer the voices.
-async function traineesPage(newVoices: boolean, stored: Record<string, string> = {}, voice = "Microsoft David") {
-  const heard = { loads: 0, made: [] as string[], browser: [] as string[], turns: [] as Record<string, unknown>[] };
+async function traineesPage(newVoices: boolean, stored: Record<string, string> = {}, voice = "Microsoft David", fails = false) {
+  const heard = { loads: 0, made: [] as string[], browser: [] as string[], turns: [] as Record<string, unknown>[], speak: () => {} };
   const page = await openPage(
     (r) => {
       if (r.path.startsWith("https://huggingface.co/")) return new Response("voice bytes");
+      if (r.path === "/api/listen") return json({ text: "Go on.", complete: true });
       if (r.path === "/api/cards") return json({ groups: {} });
       if (r.path === "/api/status") return json({ name: "Sam", allowance: true, new_voices: newVoices });
+      if (r.path === "/api/turn") heard.turns.push(r.body as Record<string, unknown>);
       if (r.path === "/api/turn") return json({ session_id: "s1", reply: "Welcome to training." });
       return json({});
     },
@@ -112,13 +114,15 @@ async function traineesPage(newVoices: boolean, stored: Record<string, string> =
         w.caches = { open: async () => ({ match: async () => (has ? {} : undefined), put: async () => {} }), delete: async () => {} };
         w.importVoice = async () => ({ PhononTTS: { load: async () => {
           heard.loads++;
-          return { sampleRate: 24000, dispose() {}, synth: async () => new Float32Array(48000), async *stream(text: string) { heard.made.push(text); yield new Float32Array(240); } };
+          return { sampleRate: 24000, dispose() {}, synth: async () => new Float32Array(48000), async *stream(text: string) { if (fails) throw new Error("the voice failed"); heard.made.push(text); yield new Float32Array(240); } };
         } } });
         w.speechSynthesis = {
           getVoices: () => [{ name: voice, lang: "en-US", voiceURI: voice, default: true }],
           speak: (u: { text: string; onend?: () => void }) => { heard.browser.push(u.text); setTimeout(() => u.onend?.(), 0); },
           cancel: () => {},
         };
+        // A microphone's listener, so that the test can speak as the trainee.
+        w.vad = { MicVAD: { new: async (ears: { onSpeechEnd(sound: Float32Array): void }) => { heard.speak = () => ears.onSpeechEnd(new Float32Array(16000)); return { start() {}, pause() {}, destroy() {} }; } } };
         const began = performance.now();
         w.AudioContext = class {
           state = "running";
@@ -181,5 +185,83 @@ describe("C26: a trainee's page follows the next time it opens", () => {
     const t = await traineesPage(false, { ...DOWNLOADED, "voice-trial": "1" });
     await t.start();
     expect(t.heard.made).toEqual(["Welcome to training."]);
+  });
+});
+
+// What the coach says, as Anthropic streams it.
+const answered = (text: string) => {
+  const events: [string, object][] = [
+    ["message_start", { message: { id: "m", type: "message", role: "assistant", model: "claude-sonnet-5-5", content: [], stop_reason: null, stop_sequence: null, usage: { input_tokens: 100, output_tokens: 1 } } }],
+    ["content_block_start", { index: 0, content_block: { type: "text", text: "" } }],
+    ["content_block_delta", { index: 0, delta: { type: "text_delta", text } }],
+    ["content_block_stop", { index: 0 }],
+    ["message_delta", { delta: { stop_reason: "end_turn", stop_sequence: null }, usage: { output_tokens: 5 } }],
+    ["message_stop", {}],
+  ];
+  return new Response(events.map(([type, body]) => `event: ${type}\ndata: ${JSON.stringify({ type, ...body })}\n\n`).join(""), { headers: { "content-type": "text/event-stream" } });
+};
+
+// The log line the site writes for a turn that carries what the page sent with it.
+async function logged(sent: Record<string, unknown>) {
+  vi.stubGlobal("fetch", async () => answered("Welcome, and well said."));
+  const lines: string[] = [];
+  vi.spyOn(console, "log").mockImplementation((line: string) => void lines.push(line));
+  const { session_id: _, ...rest } = sent;
+  await (await call("/api/turn", { ...rest, group: "islam", text: "A secret thing I said.", practice: { topic: "any" } })).text();
+  const line = lines.find((l) => JSON.parse(l).event === "turn")!;
+  expect(line).not.toContain("secret thing");
+  expect(line).not.toContain("well said");
+  return JSON.parse(line) as Record<string, unknown>;
+}
+
+// The second turn of a sitting on a trainee's page, sent once he has heard the first reply and answered it.
+async function secondTurn(t: Awaited<ReturnType<typeof traineesPage>>) {
+  await t.start();
+  t.heard.speak();
+  await t.wait();
+  expect(t.heard.turns.length).toBeGreaterThan(1);
+  return t.heard.turns.at(-1)!;
+}
+
+describe("C27: each turn's log line says which voice spoke the reply before it", () => {
+  const cases: [string, Parameters<typeof traineesPage>, string, string | undefined][] = [
+    ["the new one", [false, { ...DOWNLOADED, "voice-trial": "1" }], "new", undefined],
+    ["the browser's, where it was not offered", [false, {}], "browser", "not offered"],
+    ["the browser's, where its own voice is natural", [true, {}, "Microsoft Ava Online (Natural)"], "browser", "not offered"],
+    ["the browser's, where it is not downloaded", [true, {}], "browser", "not downloaded"],
+    ["the browser's, where the device can't run it", [true, { "voice-cannot": VERSION }], "browser", "can't run"],
+    ["the browser's, where the page died with it", [true, { ...DOWNLOADED, "voice-died": VERSION }], "browser", "failed"],
+  ];
+  for (const [name, args, voice, why] of cases) {
+    it(`says ${name}`, async () => {
+      const t = await traineesPage(...args);
+      const line = await logged(await secondTurn(t));
+      expect([line.previous_voice, line.previous_voice_why]).toEqual([voice, why]);
+    });
+  }
+
+  it("says the new voice failed, where the browser's took over", async () => {
+    const t = await traineesPage(false, { ...DOWNLOADED, "voice-trial": "1" }, "Microsoft David", true);
+    const line = await logged(await secondTurn(t));
+    expect([line.previous_voice, line.previous_voice_why]).toEqual(["browser", "failed"]);
+  });
+
+  it("says nothing of a voice on a sitting's first turn, which has no reply before it", async () => {
+    const t = await traineesPage(false);
+    await t.start();
+    const line = await logged(t.heard.turns[0]!);
+    expect(line).not.toHaveProperty("previous_voice");
+  });
+
+  it("logs no words of its own that a page puts in those places", async () => {
+    const line = await logged({ voice: "A secret thing I said.", voice_why: "A secret thing I said." });
+    expect(line).not.toHaveProperty("previous_voice");
+    const other = await logged({ voice: "browser", voice_why: "A secret thing I said." });
+    expect(other).not.toHaveProperty("previous_voice_why");
+  });
+
+  it("stands beside how long the trainee waited", async () => {
+    const line = await logged({ wait_ms: 900, voice: "browser", voice_why: "failed" });
+    expect(line).toMatchObject({ previous_wait_ms: 900, previous_voice: "browser", previous_voice_why: "failed" });
   });
 });
