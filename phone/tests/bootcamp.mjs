@@ -9,7 +9,7 @@ phone.reach(PORT);
 console.log("Phone:", JSON.stringify(phone.about));
 
 // What the phone's own microphone gives a page over `ms`, asked for as the boot camp asks for it.
-const hear = (ms) => phone.start(async (ms) => {
+const hear = (ms) => phone.tapToRun("#choose-title", async (ms) => {
   const stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
   const audio = new AudioContext({ sampleRate: 16000 });
   await audio.resume();
@@ -28,7 +28,6 @@ const hear = (ms) => phone.start(async (ms) => {
   return { label, state: audio.state, sound: btoa(s) };
 }, ms);
 let ownMicrophone = false;
-const ALLOW = "allow|allow this time|allow while visiting the site|while using the app|ok";
 
 await steps(phone, [
   ["1-opens", async () => {
@@ -62,33 +61,25 @@ await steps(phone, [
     await phone.back();
     await phone.find('#groups [data-group="islam"]');
   }],
-  // An iPhone speaks only once a tap has asked for it, so the page speaks in answer to one.
   ["6-speech-synthesis", async () => {
-    await phone.run(() => {
-      const events = (window.__spoke = []);
-      document.addEventListener("click", () => {
-        const u = new SpeechSynthesisUtterance("How do you know it was changed?");
-        u.lang = "en-US";
-        u.onstart = () => events.push("start"); u.onend = () => events.push("end"); u.onerror = (e) => events.push("error " + e.error);
-        speechSynthesis.speak(u);
-      }, { once: true, capture: true });
-    });
-    await phone.tap("#choose-title");
-    const events = await phone.until("the end of the speech", () => /end|error/.test(window.__spoke.join()) && window.__spoke, [], 30_000);
+    const speech = await phone.tapToRun("#choose-title", () => new Promise((r) => {
+      const events = [], u = new SpeechSynthesisUtterance("How do you know it was changed?");
+      u.lang = "en-US";
+      u.onstart = () => events.push("start"); u.onend = () => { events.push("end"); r(events); }; u.onerror = (e) => { events.push("error " + e.error); r(events); };
+      speechSynthesis.speak(u);
+    }));
+    const events = await speech();
     const voices = await phone.run(() => speechSynthesis.getVoices().map((v) => `${v.name} ${v.lang}`));
     return { ok: events.join() === "start,end", events, voices: voices.length, english: voices.filter((v) => / en/.test(v)).slice(0, 6) };
   }],
   ["7-the-microphone-hears-a-clip", async () => {
-    const first = await hear(500);
-    await sleep(1500);
-    const tapped = await phone.tapOutsideThePage(ALLOW, 4000);
-    const { label } = await first();
+    const { label } = await (await hear(500))();
     const listen = async (sound) => { const got = await hear(7000); await sleep(1500); await sound(); return Buffer.from((await got()).sound, "base64"); };
     const quiet = await listen(async () => {}), heard = await listen(() => phone.say(CLIP));
     saveSound("page-heard-silence", quiet); saveSound("page-heard-clip", heard);
     const like = likeness(CLIP, heard), loud = loudest(heard), silence = loudest(quiet);
     ownMicrophone = like > 0.6 && loud > 0.02 && silence < 0.01;
-    return { ok: ownMicrophone, tapped, label, likeness: like, loudest: loud, loudest_in_silence: silence };
+    return { ok: ownMicrophone, label, likeness: like, loudest: loud, loudest_in_silence: silence };
   }],
   ["8-a-voice-session", async () => {
     await phone.tap('#groups [data-group="islam"]');
@@ -96,8 +87,6 @@ await steps(phone, [
     await phone.run(() => { [...document.querySelectorAll("#page button")].find((b) => /Start voice session|Pick up where you left off/.test(b.innerText)).id = "start-here"; });
     if (!ownMicrophone) await phone.standInMicrophone([CLIP]);
     await phone.tap("#start-here");
-    await sleep(2500);
-    const tapped = await phone.tapOutsideThePage(ALLOW, 3000);
     const head = () => phone.run(() => document.getElementById("live-head").innerText);
     await phone.until("his turn to speak", () => mode === MODES.listening, [], 30_000);
     phone.shot("8-listening");
@@ -107,6 +96,6 @@ await steps(phone, [
     for (let i = 0; i < 50 && site.turns.length < 2; i++) await sleep(200);
     const sound = Buffer.concat(site.sound);
     saveSound("site-heard", sound);
-    return { microphone: ownMicrophone ? "the phone's own" : "a stand-in", ok: JSON.stringify(site.turns[1] ?? "").includes(WORDS), tapped, before, after: await head(), turns: site.turns.length, second_turn: JSON.stringify(site.turns[1] ?? null).slice(0, 200), likeness: likeness(CLIP, sound), loudest: loudest(sound) };
+    return { microphone: ownMicrophone ? "the phone's own" : "a stand-in", ok: JSON.stringify(site.turns[1] ?? "").includes(WORDS), before, after: await head(), turns: site.turns.length, second_turn: JSON.stringify(site.turns[1] ?? null).slice(0, 200), likeness: likeness(CLIP, sound), loudest: loudest(sound) };
   }],
 ]);
