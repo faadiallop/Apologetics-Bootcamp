@@ -10,8 +10,26 @@ import { withoutSiteNotes } from "./round";
 
 const MARK_OPEN = "<member>";
 const MARK_CLOSE = "</member>";
-const ALWAYS = ["God", "Lord", "Jesus", "Christ", "Allah", "Father", "Son", "Spirit", "Amen", "Mary", "Muhammad", "Moses", "Abraham", "Israel",
+const ALWAYS = ["God", "Lord", "Jesus", "Christ", "Allah", "Son", "Spirit", "Amen", "Mary", "Muhammad", "Moses", "Abraham", "Israel",
   "Jerusalem", "Rome", "Scripture", "Church", "Bible", "Gospel", "Quran", "Torah", "Messiah", "Sir", "Madam"];
+// Release run 51577871752 and site round 51596302001: called "Father", the priest called the trainee "Father" back in
+// line after line, though step 3 says he gives them no title. So once they have called him Father, the title goes as a name
+// does. God is called Father in all six groups, so it is otherwise left alone; and even then it stays after a word that says
+// someone prays or speaks ("he prayed, Father") or before "if" ("Father, if You are willing"), and after a word that opens
+// a sentence unless what follows speaks to the hearer ("Now, Father, glorify Me").
+const PRAY_WORDS = "pray(?:s|ed|ing)?|cr(?:y|ies|ied|ying)|say|saying|says|said|out|loud";
+const PRAYS = new RegExp(`^(?:${PRAY_WORDS})$`, "i");
+const isPrayer = (before: string, name: string) => name === "Father" && PRAYS.test(before);
+
+/** The names he may use to them: the ones they gave, and Father as a name for God until they call him by it ("Hello,
+ *  Father Kostas"). God's name in their own lines is no such call ("one God, Father, Son and Holy Spirit"). */
+export function keptNames(traineeLines: string[], his: string | null = null): string[] {
+  const call = new RegExp(
+    String.raw`(?:^|[.,!?;:]\s*|\b(?:you|thanks|hello|hi|hey|okay|well|yes|no|but|morning|afternoon|evening|night|goodbye)\s+)` +
+      String.raw`(?<!(?<!\p{L})(?:${PRAY_WORDS}),\s*)father${his ? String.raw`(?:\s+${his})?` : ""}(?=\s*(?:[.,!?;:]|$))(?!\s*,?\s*(?:and\s+)?(?:the\s+)?son(?!\p{L}))`, "iu");
+  const called = traineeLines.some((line) => call.test(withoutSiteNotes(line).replace(new RegExp(QUOTED, "g"), " ").trim()));
+  return called ? givenNames(traineeLines) : [...givenNames(traineeLines), "Father"];
+}
 // The word before the name begins in lower case, or is a word that opens a sentence and is never a name ("Thanks").
 // A word may open a quotation ("said 'die,' Isaac"), but a letter and an apostrophe before it are part of a word.
 const OPENERS = "Look|Well|Yes|No|Okay|Ok|Listen|See|Now|So|Oh|Ah|Sure|Thanks|Hey|Hi|Hello|Alright|Right|True|Fair|Indeed|Honestly";
@@ -42,9 +60,10 @@ function cleanLine(line: string, keep: Set<string>): string {
   return line
     .split(QUOTED)
     .map((part, i) => (i % 2 ? part : part
-      .replace(ADDRESS, (whole, before: string, quote: string, name: string) => (keep.has(name) ? whole : before + quote))
-      .replace(MID_ADDRESS, (whole, before: string, name: string) => (keep.has(name) ? whole : `${before}, `))
-      .replace(OPENED_ADDRESS, (whole, before: string, name: string) => (keep.has(name) ? whole : `${before}, `))))
+      .replace(ADDRESS, (whole, before: string, quote: string, name: string) => (keep.has(name) || isPrayer(before, name) ? whole : before + quote))
+      .replace(MID_ADDRESS, (whole, before: string, name: string, at: number, all: string) =>
+        (keep.has(name) || isPrayer(before, name) || (name === "Father" && /^if\b/.test(all.slice(at + whole.length))) ? whole : `${before}, `))
+      .replace(OPENED_ADDRESS, (whole, before: string, name: string) => (keep.has(name) || name === "Father" ? whole : `${before}, `))))
     .join("");
 }
 

@@ -27,4 +27,13 @@ describe("names in a practice turn", () => {
     expect(first.reply).toBe(heard);
     expect((await takeTurn(session, "I'm Grace, by the way.", m)).reply).toBe("<member>Fair enough, Grace.</member>");
   });
+
+  // Site round 51596302001: Grace called the priest "Father", and he called her "Father" back.
+  it("takes out the title they call him by, and leaves it to God until they do", async () => {
+    const session = newPracticeSession("2026-12-24", { id: "incarnation", name: "Does God becoming man allow images of Christ?", rows: [9] } as never, "a priest");
+    const m = models(SETUP, "<member>He showed us the one we pray to, Father.</member>", "<member>I'll think on it, Father.</member>");
+    await takeTurn(session, "", m);
+    expect((await takeTurn(session, "Who did he show us?", m)).reply).toBe("<member>He showed us the one we pray to, Father.</member>");
+    expect((await takeTurn(session, "I think that's wrong, Father, because Paul says so.", m)).reply).toBe("<member>I'll think on it.</member>");
+  });
 });

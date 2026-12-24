@@ -1,10 +1,10 @@
 import { oneAskFilter, withOneAsk } from "./hint";
 import { labelFilter, withoutLabel } from "./markup";
 import { memberName, ownNameFilter, withoutOwnName } from "./member-name";
-import { givenNames, ungivenNamesFilter, withoutUngivenNames } from "./given-names";
+import { keptNames, ungivenNamesFilter, withoutUngivenNames } from "./given-names";
 import { CROSSINGS_COUNTED, CROSSINGS_NEEDED, TACTIC_NAMES, memberInHand } from "./card";
 import type { CardSave } from "./card";
-import { pressedRules, topicRule } from "./materials";
+import { callingRules, pressedRules, topicRule } from "./materials";
 import type { Topic } from "./practice";
 import { coachMessages } from "./round";
 import type { OwnKept } from "./own-answers";
@@ -247,6 +247,7 @@ export function memberNote(session: Session): string {
   return `for the member's next line, if he has one. ${pressedRules(Boolean(topic))} ` +
     "An explanation of their verse that no row gives is a reading of his own, so he gives none. Asked for a verse, a source, a fact or a reason the material does not give, he makes none up, and each time he says he has none, he says it in new words. " +
     kept +
+    `${callingRules()} ` +
     (his.length < 2 ? `His last line was "${his[0]}"`
       : `His last two lines were "${his[0]}" and "${his[1]}" If the last of them only said again, with nothing new behind it, a point they had already answered, he does not say it again now: he tries a recorded escape for it that he has not used, draws another argument from ${topic ? "the topic's rows" : "the bank"}, or gives ground.`);
 }
@@ -282,8 +283,8 @@ export async function takeTurn(session: Session, text: string, models: Models, s
   const spoken: Say = label ? (t) => label.push(t) : say;
   const hint = forPractice.includes(TIME_OUT_HINT) ? oneAskFilter(spoken) : null;
   const name = session.mode === "practice" ? memberName(session.lines.find((l) => l.speaker === "coach")?.text ?? "") : null;
-  // So are names the trainee never gave, where the member uses them as words of address (given-names.ts).
-  const given = session.mode === "practice" ? givenNames(session.lines.filter((l) => l.speaker === "trainee").map((l) => l.text)) : null;
+  // So are names the trainee never gave, and the title they call him by, where the member uses them as words of address (given-names.ts).
+  const given = session.mode === "practice" ? keptNames(session.lines.filter((l) => l.speaker === "trainee").map((l) => l.text), name) : null;
   const ungiven = given ? ungivenNamesFilter(hint ? (t) => hint.push(t) : spoken, given) : null;
   const own = ownNameFilter(ungiven ? (t) => ungiven.push(t) : hint ? (t) => hint.push(t) : spoken, name);
   const coach = await models.coach(messagesFor(session), (t) => own.push(t), underWay, canTry);

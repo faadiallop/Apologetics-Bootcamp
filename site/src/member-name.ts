@@ -25,7 +25,28 @@ export function chooseMemberName(group: keyof typeof MEMBER_NAMES, traineeName =
   return names[pick(names.length)];
 }
 
-const MODAL = "(?:would|will|can|could|should|might|must|'d|\u2019d|'ll|\u2019ll)";
+const MODAL = "(?:(?:would|could|should|might|must|had)n['\u2019]t|won['\u2019]t|would|will|can|could|should|might|must|'d|\u2019d|'ll|\u2019ll)";
+
+// Site rounds 51592197311 and 51596302001: he spoke of himself by name before other verbs too, and with the name only
+// taken out his lines were broken: "covered enough for today has to go", "Well here is no theologian", "the page doesn't
+// carry that in his head". So his name as the subject of one of these verbs becomes "I", with the verb that goes with it.
+const WITH_I: Record<string, string> = { is: "am", isn: "am not", was: "was", wasn: "wasn't", has: "have", hasn: "haven't", does: "do", doesn: "don't", goes: "go" };
+const PLAIN_S = "says|knows|thinks|believes|wants|needs|means|feels|holds|trusts|keeps|prays|stands|hears|sees|reads|takes|gives|tells|likes|loves|finds|hopes|comes|lives|works|agrees|remembers|understands|venerates";
+const SAME_WITH_I = "said|told|went|came|heard|read|grew|had|did|didn['\u2019]t|never";
+const SUBJECT_VERB = `(\\s+(?:just|only|still|also|really|always))?\\s+(?:(is|was|has|does)n['\u2019]t|(is|was|has|does|goes|${PLAIN_S})|(${SAME_WITH_I}))(?![\\p{L}\\p{N}'\u2019])`;
+// A question put to them after his name, with its comma dropped ("Tell me, Kostas did you ever read it?"), is no claim of his.
+const ASKS_THEM = "(?!\\s+(?:is|was|has|does|did)(?:n['\u2019]t)?\\s+(?:you|he|she|it|we|they|this|that|there|your|anyone|anybody)(?![\\p{L}\\p{N}]))";
+// A priest may call himself by his title too ("Father Kostas has to go"), but God is not his title ("the Father Kostas prays to").
+const HIS_TITLE = "(?:(?<!(?<!\\p{L})(?:[Tt]he|[Oo]ur|[Mm]y|God|Heavenly)\\s+)Father\\s+)?";
+const MADE_I = "\u0001";
+
+/** "Gary here doesn't carry that in his head" as he would say it: "I don't carry that in my head". */
+function subjectToI(line: string, n: string): string {
+  return line
+    .replace(new RegExp(`(?<![\\p{L}\\p{N}])${HIS_TITLE}${n}(?:\\s+here)?${ASKS_THEM}${SUBJECT_VERB}`, "gu"), (_, adverb: string | undefined, not?: string, verb?: string, same?: string) =>
+      `${MADE_I}I${adverb ?? ""} ${not ? WITH_I[`${not}n`] : verb ? (WITH_I[verb] ?? verb.slice(0, -1)) : same}`)
+    .replace(new RegExp(`${MADE_I}([^.!?\u2026${MADE_I}]*)`, "g"), (_, clause: string) => clause.replace(/\bin his (own )?head\b/g, "in my $1head"));
+}
 
 const MARK_OPEN = "<member>";
 const MARK_CLOSE = "</member>";
@@ -36,13 +57,13 @@ export function memberName(firstReply: string): string | null {
   return firstReply.match(/\bHere's ([A-Z][a-z'\u2019-]{1,20})\b/)?.[1] ?? null;
 }
 
-/** A chosen name: every use of it goes. As the subject before a modal ("Gary here would say") it becomes "I"; anywhere
+/** A chosen name: every use of it goes. As the subject of a verb ("Gary here would say", "Gary has to go") it becomes "I"; anywhere
  *  else it goes with the comma that sets it off, and a sentence it began starts with a capital. */
 function cleanChosen(line: string, name: string): string {
   const n = escape(name);
-  return line
+  return subjectToI(line, n)
     .replace(new RegExp(`\\b${n}['\u2019]s\\b`, "g"), "my")
-    .replace(new RegExp(`\\b${n}(?:\\s+here)?(?=\\s+${MODAL}\\b|['\u2019](?:d|ll)\\b)`, "g"), "I")
+    .replace(new RegExp(`\\b${HIS_TITLE}${n}(?:\\s+here)?(?=\\s+${MODAL}\\b|['\u2019](?:d|ll)\\b)`, "gu"), "I")
     .replace(new RegExp(`\\b${n}(?:\\s+here)?(?=['\u2019](?:d|ll)\\b)`, "g"), "I")
     .replace(new RegExp(`,\\s*${n}\\b(?=\\s*[.,!?…;:]|\\s|$)`, "g"), "")
     .replace(new RegExp(`(^|[.!?…]\\s+)${n}\\b,?\\s*(\\p{Ll})?`, "gu"), (_, before: string, c?: string) => before + (c ? c.toUpperCase() : ""))
@@ -88,7 +109,7 @@ function heldFrom(text: string, name: string): number {
   const tail = text.slice(from);
   const n = escape(name);
   const inIt = new RegExp(`(?<![\\p{L}\\p{N}])${n}(?![\\p{L}\\p{N}])`, "u").test(tail);
-  let starting = false;
+  let starting = /(?<!\p{L})F(?:a(?:t(?:h(?:er?)?)?)?)?$|(?<!\p{L})Father\s+$/u.test(tail);
   for (let k = 1; k <= name.length && !starting; k++)
     starting = tail.endsWith(name.slice(0, k)) && !/[\p{L}\p{N}]/u.test(tail[tail.length - k - 1] ?? "");
   return inIt || starting ? Math.min(narrow, from) : narrow;
