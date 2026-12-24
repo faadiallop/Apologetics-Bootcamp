@@ -39,6 +39,8 @@ describe("C5: the round that presses the member past his bank", () => {
     for (const [group, topics] of Object.entries(PRACTICE_TOPICS)) {
       const text = groupMaterial(group, topics[0].name);
       for (const kind of personas(group)) expect(text).toContain(`| ${kind} |`);
+      const others = Object.keys(PRACTICE_TOPICS).filter((g) => g !== group).flatMap(personas).filter((k) => !personas(group).includes(k));
+      for (const kind of others) expect(text).not.toContain(`| ${kind} |`);
     }
     expect(round.statements.find((s) => s.startsWith("The coaching takes up"))).toMatch(/one of the kinds listed in the material/);
   });

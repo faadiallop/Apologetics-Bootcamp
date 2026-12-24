@@ -1,5 +1,6 @@
 import Anthropic from "@anthropic-ai/sdk";
 import type { Usage } from "./pricing";
+import { withoutSiteNotes } from "./round";
 import type { ChatMessage } from "./round";
 import { ANSWER_SLOT, CLAIM_SLOT, LINES_SLOT, ROW_SLOT, readFit, readFound } from "./ending-parts.mjs";
 import type { Asked, Fit } from "./ending-parts.mjs";
@@ -18,14 +19,12 @@ export const POINT_CHECK_MODEL = "claude-haiku-5-5";
 
 const SYSTEM = "You read a practice conversation between a trainee and a member of another faith, and find the trainee's lines that give one answer. Reply only as the question asks.";
 
-const SITE_NOTE = /\s*\[Site note, not said by the trainee:[^\]]*\]/g;
-
 /** What the trainee said, line by line, without the site's notes folded into their lines. */
 export function traineeLines(history: ChatMessage[]): string[] {
   return history
     .filter((m) => m.role === "user")
     .flatMap((m) => m.content.split(/\n\n+/))
-    .map((l) => l.replace(SITE_NOTE, "").trim())
+    .map((l) => withoutSiteNotes(l).trim())
     .filter(Boolean);
 }
 

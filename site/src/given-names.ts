@@ -6,6 +6,8 @@
 // Tom."), so that a list ("Matthew, Mark.") is left alone. The reply is passed
 // on as it streams, holding back only a comma and the word after it until the next mark decides it.
 
+import { withoutSiteNotes } from "./round";
+
 const MARK_OPEN = "<member>";
 const MARK_CLOSE = "</member>";
 const ALWAYS = ["God", "Lord", "Jesus", "Christ", "Allah", "Father", "Son", "Spirit", "Amen", "Mary", "Muhammad", "Moses", "Abraham", "Israel",
@@ -27,11 +29,12 @@ const MID_ADDRESS = new RegExp(BEFORE + String.raw`,\s*([A-Z][a-z'\u2019]+),\s*(
 const OPENED_ADDRESS = new RegExp(String.raw`((?<![\p{L}'\u2019])(?:${OPENERS})),\s*([A-Z][a-z'\u2019]+),\s*`, "gu");
 const QUOTED = /("[^"]*"?|\u201c[^\u201d]*\u201d?)/;
 
-/** The names the trainee gave as theirs ("I'm Grace", "my name is Grace"). */
+/** The names the trainee gave as theirs ("I'm Grace", "my name is Grace"), never one from the member's lines that a site
+ *  note in their line quotes (engine.ts, memberNote). */
 export function givenNames(traineeLines: string[]): string[] {
   const names: string[] = [];
   for (const line of traineeLines)
-    for (const m of line.matchAll(/\b(?:I'm|I am|my name is|my name's|call me|this is)\s+([A-Z][a-z'\u2019]+)/g)) names.push(m[1]);
+    for (const m of withoutSiteNotes(line).matchAll(/\b(?:I'm|I am|my name is|my name's|call me|this is)\s+([A-Z][a-z'\u2019]+)/g)) names.push(m[1]);
   return names;
 }
 

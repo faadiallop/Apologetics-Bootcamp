@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { TIME_OUT_HINT, memberNote, newPracticeSession, newSession, takeTurn } from "../src/engine";
 import type { CoachReply, Models } from "../src/engine";
+import { givenNames } from "../src/given-names";
 import { memberRules, pressedRules } from "../src/materials";
 import { conversationLines, traineeLines } from "../src/point-check";
 import type { ChatMessage } from "../src/round";
@@ -27,6 +28,28 @@ function fake(replies: string[]) {
 const plan = (over: object) => ({ closing: false, windDown: false, closeAtPartEnd: false, inProgress: true, overtime: false, ...over }) as never;
 
 describe("the member's rules, given at each line of his", () => {
+  // The review of the note: tied to restating, so that his recorded escapes stay open to him, and with no phrase to copy.
+  it("bars only a second bare restatement, and leaves him his escapes and every way of not knowing", async () => {
+    const { models, last } = fake(["Here's Dale. <member>The soul that sins will die.</member>", "<member>It will die, I say.</member>"]);
+    const session = newPracticeSession("2026-12-24", topic, "a senior publisher", "Dale");
+    await takeTurn(session, "", models);
+    await takeTurn(session, "Jesus says men can't kill the soul.", models);
+    await takeTurn(session, "But why?", models);
+    expect(last()).toMatch(/only said again, with nothing new behind it, a point they had already answered, he does not say it again now: he tries a recorded escape/);
+    expect(last()).toMatch(/he makes none up: he says he can't give one, doubts what they said, asks about it, or goes back to a point the rows give him, never the same way twice/);
+  });
+
+  // givenNames read the note's quotation as the trainee's words: "this is Mark sixteen" made Mark a name they gave.
+  it("never makes a name in his quoted line one the trainee gave", async () => {
+    const { models } = fake(["Here's Dale. <member>I think this is Mark sixteen, and it says I am God.</member>", "<member>I'd look to the Church for that, Mark.</member>"]);
+    const session = newPracticeSession("2026-12-24", topic, "a senior publisher", "Dale");
+    await takeTurn(session, "", models);
+    const { reply } = await takeTurn(session, "I'm Grace. Where is that?", models);
+    expect(session.lines[2].text).toContain("this is Mark sixteen");
+    expect(reply).toBe("<member>I'd look to the Church for that.</member>");
+    expect(givenNames(session.lines.filter((l) => l.speaker === "trainee").map((l) => l.text))).toEqual(["Grace"]);
+  });
+
   it("takes both rules from the skill, word for word", () => {
     expect(pressedRules()).toMatch(/may restate it once.*never unchanged twice in a row; then he draws another argument from the bank or gives ground\. He brings no verse, source, person, date or fact the group's material doesn't give/);
     for (const sentence of pressedRules().split(/(?<=\.) (?=He brings)/)) expect(memberRules()).toContain(sentence);

@@ -18,12 +18,13 @@ export function topicRows(group, topicName) {
   return (topic.match(/rows: \[([\d, ]+)\]/)?.[1] ?? "").split(",").map(Number).filter(Boolean);
 }
 
-/** The bank's table of the kinds of member an agent may play, for every group. */
-function kindsOfMember() {
+/** The shared bank's table of the kinds of member, less the other groups' rows, which it lists by their training's name. */
+function kindsOfMember(group) {
+  const name = readFileSync(TOPICS, "utf8").split("const SOP_NAMES")[1].match(new RegExp(`^  "?${group}"?: "(.+)",$`, "m"))[1];
   const lines = readFileSync(join(SOPS, "20-response-bank.md"), "utf8").split("\n");
   const from = lines.findIndex((l) => l.startsWith("| SOP | Persona |"));
   const to = lines.findIndex((l, i) => i > from && !l.startsWith("|"));
-  return lines.slice(from, to).join("\n");
+  return lines.slice(from, to).filter((l, i) => i < 2 || l.startsWith(`| ${name} |`)).join("\n");
 }
 
 export function groupMaterial(group, topicName = "") {
@@ -35,6 +36,6 @@ export function groupMaterial(group, topicName = "") {
   const end = body.search(/^#{1,3} /m);
   const answers = HEAD + (end < 0 ? body : body.slice(0, end));
   return `The group's response bank:\n\n${bank}\n\nThe group's "Their answers":\n\n${answers.trim()}`
-    + `\n\nThe kinds of member the site plays, for each group's training by its name:\n\n${kindsOfMember()}`
+    + `\n\nThe bank's kinds of member for this group:\n\n${kindsOfMember(group)}`
     + (topicName ? `\n\nThe topic "${topicName}" is drawn from these rows of the group's bank: ${topicRows(group, topicName).join(", ")}.` : "");
 }
