@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { CHECKED, coachRequest } from "../src/anthropic";
 import { DRILLS, GROUP_IDS } from "../src/card";
-import { GROUPS } from "../src/materials";
+import { GROUPS, memberRules, practiceMaterials } from "../src/materials";
 import practiceInstructions from "../prompts/practice-on-the-site.md";
 import sharedBank from "../../skills/apologetics-boot-camp/sops/20-response-bank.md";
 import plans from "../../skills/apologetics-boot-camp/sops/21-training-plans.md";
@@ -16,7 +16,10 @@ describe("C12: a practice turn's system prompt holds the practice materials, and
     const system = coachRequest(g, "practice").system.map((b) => b.text).join("\n");
     expect(system).toContain(practiceInstructions.trim());
     expect(system).toContain(sharedBank.trim());
-    expect(system).toContain(GROUPS[g].bank.trim());
+    const { his, replies } = practiceMaterials(GROUPS[g].bank, theirAnswers(GROUPS[g].sop));
+    expect(system).toContain(his);
+    expect(system).toContain(replies);
+    expect(system).not.toContain(GROUPS[g].bank.trim());
     expect(theirAnswers(GROUPS[g].sop)).toMatch(/^### B′. Their answers\n/);
     expect(system).toContain(theirAnswers(GROUPS[g].sop));
   });
@@ -33,6 +36,34 @@ describe("C12: a practice turn's system prompt holds the practice materials, and
     expect(system).toContain(plans.trim());
     expect(system).toContain(methodology.trim());
     expect(system).not.toContain(practiceInstructions.trim());
+  });
+});
+
+// Practice run 51657052729 (Jewish people, first try): "Hm, I don't know about the Yom Kippur part," though nobody had
+// said it. It stood in row 4's reply, in the same line of the table as his claim.
+describe("the member's lines stand apart from the trainee's replies", () => {
+  const rowsOf = (text: string) => text.split("\n").filter((l) => /^\| *\d+ *\|/.test(l)).map((l) => l.split(/(?<!\\)\|/).slice(1, -1).map((c) => c.trim()));
+
+  it.each(GROUP_IDS)("for %s: each row's claim is in his part and its reply in the coach's, by its number, and nothing is lost", (g) => {
+    const { his, replies } = practiceMaterials(GROUPS[g].bank, theirAnswers(GROUPS[g].sop));
+    const [first, ...rest] = GROUPS[g].bank.trim().split(/\n(?=## )/);
+    const rows = rowsOf(first);
+    expect(rows.length).toBeGreaterThan(20);
+    expect(rows.filter((r) => r.length !== 4)).toEqual([]);
+    expect(rowsOf(his)).toEqual(rows.map((r) => r.slice(0, 3)));
+    expect(rowsOf(replies).slice(0, rows.length)).toEqual(rows.map((r) => [r[0], r[3]]));
+    for (const line of first.split("\n").filter((l) => l.trim() && !l.startsWith("|"))) expect(his).toContain(line);
+    for (const part of rest) expect(replies).toContain(part.trim());
+    expect(replies).toContain(theirAnswers(GROUPS[g].sop));
+    const claims = theirAnswers(GROUPS[g].sop).split("\n").filter((l) => /^\| (?!They say|---)/.test(l)).map((l) => l.split("|")[1].trim());
+    expect(claims.length).toBeGreaterThan(3);
+    expect(his.split("### What else his people say (the SOP's Section B′)\n\n")[1].split("\n")).toEqual(claims.map((c) => `- ${c}`));
+  });
+
+  it("tells the coach that the member has heard none of the replies, and that they are not his to answer", () => {
+    const { replies } = practiceMaterials(GROUPS["jewish-people"].bank, theirAnswers(GROUPS["jewish-people"].sop));
+    expect(replies).toMatch(/^For you as the coach, .*The member has heard none of this: he answers only what the trainee has said aloud\./);
+    expect(memberRules()).toContain("its reply is the trainee's, never his, and he answers nothing in it before the trainee says it");
   });
 });
 
