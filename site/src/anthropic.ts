@@ -12,7 +12,7 @@ import type { ChatMessage } from "./round";
 import { toolMarkupFilter } from "./markup";
 import { ANSWER_SLOT, LINES_SLOT, answerCheckRequest, conversationLines, fitRequests, traineeLines } from "./point-check";
 import type { AnswerCheck, FitCheck } from "./point-check";
-import { CLAIM_REPLIES, STALLED_MOMENT, END_REPLIES, answerReply, backReply, endFrom, hintsIn, judgeAnswer, judgeClaim, judgeEnd, judgeFit, leadUp, newEnding, outcomeOf, rowClaim } from "./ending-parts.mjs";
+import { CLAIM_REPLIES, STALLED_MOMENT, END_REPLIES, answerReply, backReply, endFrom, hintsIn, judgeAnswer, judgeClaim, judgeEnd, judgeFit, leadUp, newEnding, outcomeOf, partsFromHim, rowClaim } from "./ending-parts.mjs";
 import type { Asked } from "./ending-parts.mjs";
 import { coachingToSay, heldWords, memberSays, secondTryOf, triedWords } from "./ending";
 import { memberName } from "./member-name";
@@ -245,6 +245,9 @@ export const CHECKED = {
   ended: "Noted. The website says the ending now.",
 };
 
+/** Told to the coach with last words that only part from him: the website has already said the member's goodbye. */
+export const GOODBYE_SAID = note("they have said goodbye, and the website has said his goodbye, so the conversation is over and answer_last_words is not needed. Call check_point now with one claim of his, and then end_practice. Say nothing yourself.");
+
 export interface CoachResponse {
   model: string;
   usage: Usage;
@@ -391,6 +394,15 @@ export function coachWith(record: Record, tools: Set<string>, group: GroupId | u
         said.push(member);
       };
       const replies = toolReplies(lastWords(history), underWay);
+      // Her goodbye needs no answer of his, and his goodbye is the website's own words, so it is said before the coach is
+      // asked anything: waiting for him took from 1.3 to 10.7 seconds.
+      const parted = Boolean(group) && partsFromHim(lines);
+      const newest = messages[messages.length - 1];
+      if (parted && newest?.role === "user" && typeof newest.content === "string") {
+        ending.answer = { reply: "" };
+        messages[messages.length - 1] = { role: "user", content: newest.content + GOODBYE_SAID };
+        sayMember("");
+      }
 
       // One more where his answer went back as another claim's (judgeFit), so that the end still has its step.
       for (let step = 0; step < 6 + Number(ending.fitBack); step++) {
@@ -408,7 +420,7 @@ export function coachWith(record: Record, tools: Set<string>, group: GroupId | u
         // In practice the coach says nothing in the turn that ends it, and the website cannot know in advance that a
         // turn ends: so his own words are held until the call ends, and dropped if it called a part of the ending.
         const hold = group ? heldWords(emit) : null;
-        const spoken = toolMarkupFilter(hold ? hold.push : emit);
+        const spoken = toolMarkupFilter(parted ? () => {} : hold ? hold.push : emit);
         const res = await call(messages, (delta) => spoken.push(delta), replies, sayMember);
         spoken.flush();
         hold?.end(!res.content.some((b) => b.type === "tool_use" && ENDING_TOOLS.includes(b.name)));

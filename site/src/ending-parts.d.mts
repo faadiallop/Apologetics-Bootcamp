@@ -36,6 +36,8 @@ export function newEnding(member?: string, scene?: string, rows?: Iterable<numbe
 export function versesIn(reference: unknown, verses: Record<string, string> | undefined): Verse | null;
 export function rowSays(given: string, cell: string): boolean;
 export function onlyGoodbye(lines: string[]): boolean;
+export function courtesies(lines: string[]): boolean;
+export function partsFromHim(lines: string[]): boolean;
 export function judgeClaim(state: EndingState, input: ClaimInput | null | undefined, lines: string[]): "taken" | "not his" | "not theirs" | "no row" | "not that row" | "never said" | "said before" | "no basis" | "no verse" | "own words" | "none";
 export function judgeAnswer(state: EndingState, input: { reply?: unknown } | null | undefined, lines: string[]): "taken" | "not his" | "no answer";
 export function judgeEnd(state: EndingState, input: EndInput, lines: string[]): "taken" | "early" | "no answer" | "not hers" | "the hint's";

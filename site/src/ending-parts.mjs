@@ -539,21 +539,54 @@ function lastWords(lines) {
 const FAREWELL = /\b(?:good ?bye|bye|take care|see you|talk (?:to you )?(?:later|soon)|thanks|thank you|have a (?:good|great|nice|blessed)|that'?s all|(?:i|we) (?:have|need|got) to go|gotta go|god bless)\b/i;
 
 /** Whether her last words need no answer from him: she said none, or only a goodbye (a farewell and no question, in a
- *  line of fifteen words or fewer). */
+ *  line of fifteen words or fewer), or nothing but courtesies. */
 export function onlyGoodbye(lines) {
   const said = lastWords(lines).trim();
-  return !said || (FAREWELL.test(said) && !said.includes("?") && words(said).length <= 15);
+  return !said || (FAREWELL.test(said) && !said.includes("?") && words(said).length <= 15) || courtesies(lines);
+}
+
+const OPENING = /^(?:(?:ok(?:ay)?|of course|sure|yes|well|all ?right|fair enough|no problem|amen|and|so)\b[\s,]*)+/i;
+const COURTESY = new RegExp("^(?:" + [
+  "thank(?:s| you)", "(?:good ?)?bye", "good ?night", "merry christmas", "happy (?:new year|holidays|hanukkah|easter)", "you too",
+  "take care(?!\\s+(?:of(?! yourself)|to|that|how|what))", "god bless", "peace (?:be )?(?:to|with|upon)", "shalom", "go (?:well|in peace|on|and|enjoy)", "enjoy (?:the|your)", "see you",
+  "have a (?:good|great|nice|blessed|lovely) (?:day|night|evening|afternoon|morning|weekend|week|rest|time|one|christmas|holiday)",
+  "(?:it(?:'s| was| has been) )?(?:so |very |really )?(?:been )?(?:a )?(?:good|nice|great|lovely|pleasure)(?: \\w+)? (?:talk|talking|speaking|chatting|chat|meeting)",
+  "i(?:'ve| have)? (?:really |also |so )?(?:enjoyed|appreciated?)", "for",
+].join("|") + ")\\b", "i");
+const POINTED = /[?\d]|\bthat(?=\s+\p{L})|\b(?:but|though|although|however|because|unless|until|if|whether|why|how|what|who|whom|which|where|says?|said|wrote|written|means?|prove[sd]?|believe[sd]?|faith|truth|true|verses?|chapters?|bible|scriptures?|gospels?|qur'?an|torah|church|word|cross|jesus|christ|lord|messiah|god(?!\s+(?:bless|be with|keep|go with))|sins?|sinned|saved?|savior|heaven|hell|grace|pray|read|think|remember|consider|ask|look|tells?|risen|repent)\b/iu;
+
+/** Whether her last words are courtesies and nothing else: each sentence is of twelve words or fewer, each part of it
+ *  between commas is a name or opens as a thanks, a good wish or a goodbye, and none holds a word that could belong to a
+ *  point of hers. In doubt it says no, and he answers her. */
+export function courtesies(lines) {
+  const said = lastWords(lines).trim();
+  const each = said.split(/(?<=[.!?])\s+/).filter((s) => /\p{L}/u.test(s));
+  return each.length > 0 && words(said).length <= 24 && !POINTED.test(said) && each.every((s) => words(s).length <= 12 &&
+    s.split(",").map((part) => part.trim().replace(OPENING, "")).every((part) => !/\p{L}/u.test(part) || /^\p{Lu}[\p{L}'-]+[.!]?$/u.test(part) || COURTESY.test(part)));
+}
+
+const PARTING = /\b(?:bye|goodbye|good ?night|take care|god bless|see you|go (?:well|in peace|and|enjoy)|enjoy (?:the|your)|have a (?:good|great|nice|blessed|lovely)|peace (?:be )?(?:to|with|upon))\b/i;
+const TALKED = /\b(?:thank(?:s| you) for (?:the|your|talking|speaking|sitting|chatting|listening)|(?:good|nice|great|lovely|pleasure|enjoyed)(?: \w+)? (?:talk|talking|speaking|chatting|chat|meeting))\b/i;
+
+/** Whether her last words end the talk and make no point: courtesies that part from him, or that thank him for the talk
+ *  once it has run four of her turns, since the same thanks can open one. The website then says his goodbye at once. */
+export function partsFromHim(lines) {
+  if (!courtesies(lines)) return false;
+  const said = lastWords(lines);
+  return PARTING.test(said) || (TALKED.test(said) && herTurns(lines).length > 4);
 }
 
 /** answer_last_words: his answer to her last words, the first part the coach hands over. "taken", with the answer in
  *  state (state.answer.reply, empty when none was kept), or why it goes back once: "not his" (a thanks, a goodbye, a
  *  reason for leaving, his name or a thing from the scene: notHisToSay) or "no answer" (empty, when her last words
- *  were not only a goodbye). The second time it is taken with no answer when it still fails. */
+ *  were not only a goodbye). After courtesies alone he owes her no answer, so what is not his to say is left out at
+ *  once: sent back, it held up his goodbye by as much as nine seconds (practice run 51663359023), and nine of twenty endings
+ *  recorded on Dec 23 and 24, 2026 went back so, each after a plain goodbye. The second time it is taken with no answer when it still fails. */
 export function judgeAnswer(state, input, lines) {
   const reply = string(input?.reply);
   const wrong = notHisToSay(reply, state.member, state.scene, lines);
   const fault = wrong ? "not his" : !/\p{L}/u.test(reply) && !onlyGoodbye(lines) ? "no answer" : null;
-  if (fault && !state.answerBack) {
+  if (fault && !state.answerBack && !courtesies(lines)) {
     state.answerBack = true;
     // He has an answer, whose other words went back: when it never comes again, the end asks for it once more, so that
     // her last point is not left without one (site round 51583116712, Jehovah's Witnesses).

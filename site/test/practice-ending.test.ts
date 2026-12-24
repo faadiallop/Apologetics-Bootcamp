@@ -196,9 +196,11 @@ describe("his goodbye, said by the website", () => {
   // The owner, Dec 22, 2026: the website says his goodbye from three plain lines, and the coach gives at most one
   // sentence answering her last words. Each goodbye the coach wrote in the replays is sent back once, then left out.
   it("says none of the goodbyes the coach wrote in the replays", async () => {
+    // Her last words make a point here: after a goodbye alone, his is said at once (goodbye-at-once.test.ts).
+    const pointed = [...atheism.slice(0, -1), { role: "user" as const, content: "So what would count against it for you?" }];
     for (const g of BAD_GOODBYES) {
       const bad = answer(g.parting.replace(new RegExp(g.member, "g"), "Sam"));
-      const { reply, replies } = await ending([[[bad], [bad], [evolution], [atheismEnd(worked)]]], atheism, "none", "atheism");
+      const { reply, replies } = await ending([[[bad], [bad], [evolution], [atheismEnd(worked)]]], pointed, "none", "atheism");
       expect(answers(replies)).toEqual([CHECKED.notHisToSay, CHECKED.answered, CHECKED.taken, CHECKED.ended]);
       expect(reply.text).toMatch(new RegExp(`^<member>${oneOf("goodbye")}</member> Coach here\\.`));
       for (const w of ["dinner", "cart", "class", "plate", "bus", "afternoon", "Good night", "appreciate", "may God"]) expect(reply.text).not.toContain(w);
