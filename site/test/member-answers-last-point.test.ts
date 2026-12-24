@@ -47,6 +47,19 @@ describe("C10: an ending with no answer to the trainee's last words", () => {
     expect(state.end?.reply_to_them).toBe("");
   });
 
+  // Site round 51583116712, Jehovah's Witnesses: asked to read Matthew 25 again together, his answer went back for its
+  // thanks, the coach went on to the end without it, and the member left her last point unanswered.
+  it("asks at the end, once, for the answer that went back and never came again", () => {
+    const state = newEnding("Karim");
+    state.claim = false;
+    expect(judgeAnswer(state, { reply: "I'm willing to look at it, and thanks for the talk." }, POINT)).toBe("not his");
+    const input = { worked: "Why trust Paul less than Luke?", next_topic: "x", next_member: "x" };
+    expect(judgeEnd(state, input, POINT)).toBe("no answer");
+    expect(judgeAnswer(state, { reply: "I'm willing to look at it." }, POINT)).toBe("taken");
+    expect(judgeEnd(state, input, POINT)).toBe("taken");
+    expect(state.end?.reply_to_them).toBe("I'm willing to look at it.");
+  });
+
   it("does not ask for an answer at the end when her last words were only a goodbye", () => {
     const state = newEnding("Karim");
     state.claim = false;
@@ -150,6 +163,22 @@ describe("C13: the trainee always hears the goodbye and the coaching of the part
     const got = await coachWith(() => {}, tools, "islam", async () => (n < plays.length ? plays[n++]() : ({ ...reply(), stop_reason: "end_turn", content: [] }) as CoachResponse)).coach(history(POINT), () => {});
     expect(got.text).toMatch(new RegExp(`^<member>${goodbye}</member> Coach here\\.`));
     expect(got.roundEnded).toBe("practice");
+  });
+
+  // The review of the end's asking again: once the claim is settled, the answer's reply points to the end, not back to
+  // check_point, so that a claim that went back too still leaves a step for the end.
+  it("gives the whole coaching when his answer went back, the claim went back, and the end asked for the answer", async () => {
+    const plays = [bad.answer, bad.claim, () => reply(use("check_point", claim)), () => reply(use("end_practice", finish)),
+      () => reply(use("answer_last_words", { reply: "I would need to see a Gospel that says it." })), () => reply(use("end_practice", finish))];
+    const told: string[] = [];
+    let n = 0;
+    const got = await coachWith(() => {}, tools, "islam", async (messages) => { told.push(JSON.stringify(messages.at(-1)!.content)); return plays[n++](); })
+      .coach(history(POINT), () => {});
+    expect(told[5]).toContain("now call end_practice");
+    expect(told[5]).not.toContain("now call check_point");
+    expect(got.text).toMatch(new RegExp(`^<member>I would need to see a Gospel that says it\\. ${goodbye}</member> Coach here\\.`));
+    expect(got.practiceEnd?.worked).toBe(finish.worked);
+    expect(got.practiceEnd?.next_topic).toBe("crucifixion");
   });
 
   it("sends a part back at most once, naming all its faults together", () => {

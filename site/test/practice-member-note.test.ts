@@ -36,7 +36,7 @@ describe("the member's rules, given at each line of his", () => {
     await takeTurn(session, "Jesus says men can't kill the soul.", models);
     await takeTurn(session, "But why?", models);
     expect(last()).toMatch(/only said again, with nothing new behind it, a point they had already answered, he does not say it again now: he tries a recorded escape/);
-    expect(last()).toMatch(/he makes none up: he says he can't give one, doubts what they said, asks about it, or goes back to a point the rows give him, never the same way twice/);
+    expect(last()).toMatch(/he makes none up, and each time he says he has none, he says it in new words/);
   });
 
   // givenNames read the note's quotation as the trainee's words: "this is Mark sixteen" made Mark a name they gave.
@@ -52,7 +52,19 @@ describe("the member's rules, given at each line of his", () => {
 
   it("takes both rules from the skill, word for word", () => {
     expect(pressedRules()).toMatch(/may restate it once.*never unchanged twice in a row; then he draws another argument from the bank or gives ground\. He brings no verse, source, person, date or fact the group's material doesn't give/);
-    for (const sentence of pressedRules().split(/(?<=\.) (?=He brings)/)) expect(memberRules()).toContain(sentence);
+    for (const sentence of pressedRules().split(/(?<=\.) (?=He brings|When they)/).slice(0, 2)) expect(memberRules()).toContain(sentence);
+  });
+
+  // Site round 51583116712: pressed on Philippians 1:23 and on the thief, the Witness explained each with an argument no
+  // row gives ("his being with Christ is when he's raised", "the comma in that verse"), though step 1 says he has none.
+  it("says, from practice's own step 1, that he has no reading of a verse no row speaks to", async () => {
+    expect(pressedRules()).toMatch(/When they press him on a verse or a question that no row of the bank speaks to, he has no reading of it to give: he says so as his kind would, doubts theirs, or goes back to a point the rows do give him\.$/);
+    expect(pressedRules()).not.toContain("rabbi");
+    const { models, last } = fake(["Here's Dale. <member>The dead know nothing.</member>"]);
+    const session = newPracticeSession("2026-12-24", topic, "a senior publisher", "Dale");
+    await takeTurn(session, "", models);
+    await takeTurn(session, "What of Philippians one, verse twenty-three?", models);
+    expect(last()).toMatch(/An explanation of their verse that no row gives is a reading of his own, so he gives none/);
   });
 
   it("goes with their words once he has spoken, and quotes his last two lines, never the scene or a hint", async () => {
