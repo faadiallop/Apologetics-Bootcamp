@@ -30,8 +30,8 @@ const site = (d: Device): Site => (r) => {
 let pages: OpenedPage[] = [];
 afterEach(async () => { for (const p of pages.splice(0)) await p.close(); });
 
-type Opening = { search?: string; stored?: Record<string, string>; side?: "train" | "welcome"; imported?: string[]; program?: unknown };
-async function open(d: Device, { search = "", stored = {}, side = "train", imported = [], program = standIn() }: Opening = {}) {
+type Opening = { search?: string; stored?: Record<string, string>; side?: "train" | "welcome"; imported?: string[]; program?: unknown; reloads?: string[] };
+async function open(d: Device, { search = "", stored = {}, side = "train", imported = [], program = standIn(), reloads = [] }: Opening = {}) {
   const page = await openPage(site(d), {
     hash: search,
     stored: { "invite-code": "code", ...(side === "train" ? { "home-side": "train" } : {}), ...stored },
@@ -39,6 +39,9 @@ async function open(d: Device, { search = "", stored = {}, side = "train", impor
       const w = window as unknown as Record<string, unknown>;
       // Before the page's script runs, so that a load during its own startup is seen too.
       w.importVoice = async (url: string) => { imported.push(url); return program; };
+      // Without one the page never speaks in the new voice, so would load no program at its opening.
+      w.AudioContext = class { state = "running"; resume = async () => {}; };
+      window.location.reload = () => void reloads.push("reload");
       (w.speechSynthesis as { getVoices: () => unknown[] }).getVoices = () => [{ name: "Microsoft David", lang: "en-US", voiceURI: "david", default: true }];
       if (d.gpu) Object.defineProperty(window.navigator, "gpu", { value: { requestAdapter: async () => ({}) }, configurable: true });
       w.caches = {
@@ -96,9 +99,12 @@ describe("C2: the offer, and nothing fetched before the tap", () => {
     const first = await open(d, { search: "?voice=new" });
     await download(first);
     [...d.kept.values()][0]!.delete(FILES[0]!);
-    const again = await open(d, { stored: stored(first) });
+    const imported: string[] = [];
+    const again = await open(d, { stored: stored(first), imported });
     expect(text(again, "voice-home")).toContain(OFFER);
     expect(asked(again)).toEqual([]);
+    // The library would fetch the missing file itself, with no tap.
+    expect(imported).toEqual([]);
   });
 });
 
@@ -140,6 +146,8 @@ describe("C4: a download that fails", () => {
     const page = await open(d, { search: "?voice=new" });
     await download(page);
     expect(text(page, "voice-home")).toContain(FAILED);
+    await new Promise((r) => setTimeout(r, 100));
+    expect(page.document.getElementById("announce")!.textContent).toBe(FAILED);
     const again = page.document.querySelector('#voice-home [data-voice="get"]');
     expect(again?.textContent).toBe("Try again");
     expect(storedFiles(d)).toEqual([]);
@@ -199,20 +207,74 @@ describe("C9: a device that can't run the voice", () => {
     expect(text(later, "voice-home")).toBe(CANNOT);
   });
 
-  for (const [name, program] of [["the voice won't start", wontStart], ["it is too slow in the silent try", tooSlow]] as const) {
-    it(`says so when ${name}, then and at the next opening`, async () => {
-      const d = device();
-      const page = await open(d, { search: "?voice=new", program });
-      await download(page);
-      await new Promise((r) => setTimeout(r, 200));
-      expect(text(page, "voice-home")).toBe(CANNOT);
-      expect(storedFiles(d)).toEqual([]);
-      expect(text(page, "voice-foot")).toBe("");
-      const later = await open(d, { stored: stored(page) });
-      expect(text(later, "voice-home")).toBe(CANNOT);
-      expect(asked(later)).toEqual([]);
-    });
-  }
+  it("says so when it is too slow in the silent try, then and at the next opening", async () => {
+    const d = device();
+    const page = await open(d, { search: "?voice=new", program: tooSlow });
+    await download(page);
+    await new Promise((r) => setTimeout(r, 200));
+    expect(text(page, "voice-home")).toBe(CANNOT);
+    expect(storedFiles(d)).toEqual([]);
+    expect(text(page, "voice-foot")).toBe("");
+    const later = await open(d, { stored: stored(page) });
+    expect(text(later, "voice-home")).toBe(CANNOT);
+    expect(asked(later)).toEqual([]);
+  });
+
+  const throwsOnce = async (d: Device) => {
+    const reloads: string[] = [];
+    const page = await open(d, { search: "?voice=new", program: wontStart, reloads });
+    await download(page);
+    return { page, reloads };
+  };
+
+  it("keeps the files the first time the try throws, and Try again loads the page afresh", async () => {
+    const d = device();
+    const { page, reloads } = await throwsOnce(d);
+    for (const id of ["voice-welcome", "voice-home"]) expect(text(page, id)).toBe(`${FAILED}Try again`);
+    expect(storedFiles(d).sort()).toEqual([...FILES].sort());
+    await new Promise((r) => setTimeout(r, 100));
+    expect(page.document.getElementById("announce")!.textContent).toBe(FAILED);
+    const before = asked(page).length;
+    page.click('#voice-home [data-voice="reload"]');
+    await page.settle();
+    expect(reloads).toEqual(["reload"]);
+    expect(asked(page).length).toBe(before);
+  });
+
+  it("makes the try again at the next opening, with nothing downloaded twice", async () => {
+    const d = device();
+    const { page } = await throwsOnce(d);
+    const imported: string[] = [];
+    const later = await open(d, { stored: stored(page), imported });
+    expect(imported.length).toBe(1);
+    expect(asked(later)).toEqual([]);
+    expect(text(later, "voice-home")).toBe("");
+    expect(text(later, "voice-foot")).toBe("Use this device's own voice");
+  });
+
+  it("says it can't run when the try throws the second time running, then and at the next opening", async () => {
+    const d = device();
+    const { page } = await throwsOnce(d);
+    const second = await open(d, { stored: stored(page), program: wontStart });
+    expect(text(second, "voice-home")).toBe(CANNOT);
+    expect(storedFiles(d)).toEqual([]);
+    expect(text(second, "voice-foot")).toBe("");
+    const later = await open(d, { stored: stored(second) });
+    expect(text(later, "voice-home")).toBe(CANNOT);
+    expect(asked(later)).toEqual([]);
+  });
+
+  it("counts a throw afresh after a try that ran to its end", async () => {
+    const d = device();
+    const { page } = await throwsOnce(d);
+    const passed = await open(d, { stored: stored(page) });
+    passed.click('#voice-foot [data-voice="remove"]');
+    await passed.settle();
+    const again = await open(d, { stored: stored(passed), program: wontStart });
+    await download(again);
+    expect(text(again, "voice-home")).toBe(`${FAILED}Try again`);
+    expect(storedFiles(d).sort()).toEqual([...FILES].sort());
+  });
 
   it("says nothing to someone who neither opened the link nor downloaded it", async () => {
     const page = await open(device({ gpu: false }));

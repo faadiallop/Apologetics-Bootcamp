@@ -778,6 +778,7 @@ function paintVoice() {
   // A button that goes takes the focus with it, so the one that replaces it is given it.
   const held = document.activeElement?.closest?.("#voice-welcome, #voice-home, #voice-foot");
   const html = voiceFailed && voicePhase === "on" ? ""
+    : tryThrew && voicePhase === "on" ? line(VOICE_SAYS.failed, "reload", "Try again")
     : voicePhase === "offer" ? line(VOICE_SAYS.offer, "get", "Download")
     : voicePhase === "getting" ? line(`Getting the new voices: <span data-voice-count>${voiceCount()}</span> of 67 MB. You can train meanwhile.`, "stop", "Stop")
     : voicePhase === "failed" ? line(VOICE_SAYS.failed, "get", "Try again") : "";
@@ -921,7 +922,7 @@ let lastVoice = null, sittingWhy = null;
 const takeVoice = () => { const v = lastVoice; lastVoice = null; return v; };
 function whyBrowser() {
   if (!voiceAllowed() || (!trialOpened() && !store.getItem("voice-kept") && hasNaturalVoice())) return "not offered";
-  if (voiceDied()) return "failed";
+  if (voiceDied() || tryThrew) return "failed";
   if (voiceFailed || voicePhase === "cannot" || store.getItem("voice-cannot") === VOICE_VERSION || !window.AudioContext || !navigator.gpu) return "can't run";
   // On the device and still not spoken in: an iPhone page that has spoken in the browser's voice.
   return voiceOnDevice() ? "can't run" : "not downloaded";
@@ -1055,6 +1056,11 @@ async function storeVoice(signal) {
   store.setItem("voice-kept", VOICE_VERSION);
 }
 
+// Whether a silent try has thrown on this page. One failed start doesn't show that the device can't run the
+// voice, as when the connection drops while its program is fetched. So the files are kept and the try is made
+// again on a page loaded afresh, since some browsers keep a failed import for as long as the page lives.
+let tryThrew = false;
+
 // The silent try: the page makes two sentences without playing them and times the second, since the first
 // pays for the device's warming up. A device that takes more than half as long as that sentence lasts would
 // leave gaps, so the voice is removed and that version of it not offered there again.
@@ -1088,15 +1094,24 @@ const pageShown = () => new Promise((done) => {
 async function tryVoice() {
   for (;;) {
     await pageShown();
-    if (store.getItem("voice-kept") !== VOICE_VERSION || store.getItem("voice-tried") === VOICE_VERSION) return;
+    if (tryThrew || store.getItem("voice-kept") !== VOICE_VERSION || store.getItem("voice-tried") === VOICE_VERSION) return;
     let hidden = false;
     const watch = () => { hidden ||= document.hidden; };
     document.addEventListener("visibilitychange", watch);
-    const tts = await makesSpeechFastEnough().catch(() => null);
+    let threw = false;
+    const tts = await makesSpeechFastEnough().catch(() => { threw = true; return null; });
     document.removeEventListener("visibilitychange", watch);
     // He went back to the device's own voice meanwhile.
     if (store.getItem("voice-kept") !== VOICE_VERSION) return void tts?.dispose();
     if (hidden) { tts?.dispose(); continue; }
+    // The second throw running is taken as a voice that can't run here.
+    if (threw && store.getItem("voice-threw") !== VOICE_VERSION) {
+      tryThrew = true;
+      store.setItem("voice-threw", VOICE_VERSION);
+      announce(VOICE_SAYS.failed);
+      return paintVoice();
+    }
+    if (!threw) store.removeItem("voice-threw");
     if (tts) {
       loaded = Promise.resolve(tts);
       voiceReady = true;
