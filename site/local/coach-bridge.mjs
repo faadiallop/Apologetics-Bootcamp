@@ -252,6 +252,17 @@ createServer(async (req, res) => {
     res.writeHead(200, { "content-type": "application/json" });
     return res.end(JSON.stringify({ text }));
   }
+  // The search for the answer in the second try, asked by the website itself (src/point-check.ts, makeBridgeCheck).
+  if (req.method === "POST" && url.pathname === "/find") {
+    let raw = "";
+    for await (const chunk of req) raw += chunk;
+    let asked;
+    try { asked = JSON.parse(raw); } catch { res.writeHead(400); return res.end("Not JSON."); }
+    const found = await findAnswer(asked.request, asked.answer, asked.lines ?? [], { ask: (b) => askClaudeCode(b, CLAUDE) });
+    trace("try", "check", { answer: "these words in the second try", reply: found.map((f) => (f ? f.join(" / ") || "none" : "no answer")).join(" | ") });
+    res.writeHead(200, { "content-type": "application/json" });
+    return res.end(JSON.stringify({ found }));
+  }
   if (req.method === "GET" && url.pathname === "/trace") {
     res.writeHead(200, { "content-type": "application/json" });
     return res.end(JSON.stringify(traces));

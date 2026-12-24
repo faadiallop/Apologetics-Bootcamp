@@ -140,6 +140,39 @@ describe("C25: after the answer, the coach invites one more try, the member says
   });
 });
 
+// Issue #522: a practice round's copy of the site runs on Claude Code with no key, and its second try was never searched, so
+// no round could say "You said".
+describe("C26: on the owner's Claude Code the try is searched through the bridge", () => {
+  const TRY = "He is God, and he took a human body.";
+  async function tried(found: unknown) {
+    const { id } = await practice(CODE, 3);
+    const asked: { url: string; answer: string; lines: string[] }[] = [];
+    vi.stubGlobal("fetch", async (url: string, init: { body: string }) => {
+      asked.push({ url: String(url), ...(JSON.parse(init.body) as { answer: string; lines: string[] }) });
+      return Response.json({ found });
+    });
+    const local = { ...env, ANTHROPIC_API_KEY: "", COACH_ENGINE: "claude-code", COACH_BRIDGE_URL: "http://bridge.test" } as unknown as Env;
+    const res = await worker.fetch(new Request("http://localhost/api/turn", { method: "POST", headers: { authorization: "Bearer " + CODE, "content-type": "application/json" }, body: JSON.stringify({ group: "islam", session_id: id, text: TRY }) }), local, ctx);
+    const events = await res.text();
+    await Promise.all(waiting.splice(0));
+    return { asked, events };
+  }
+
+  it("asks the bridge for the coach's answer in the try, and says the trainee's words when both askings find them", async () => {
+    const { asked, events } = await tried([["he took a human body"], ["he took a human body"]]);
+    expect(asked).toEqual([expect.objectContaining({ url: "http://bridge.test/find", answer: own.own_answer, lines: [`Trainee: ${TRY}`] })]);
+    expect(events).toMatch(/[Yy]ou said, \\"/);
+    expect(events).toContain("he took a human body");
+  });
+
+  it("says nothing of the try when one asking does not find it", async () => {
+    const { asked, events } = await tried([["he took a human body"], []]);
+    expect(asked).toHaveLength(1);
+    expect(events).not.toMatch(/[Yy]ou said, /);
+    expect(events).toContain(LINE);
+  });
+});
+
 describe("C28: after the reply or the skip, the coaching finishes with the next practice, and no further try is taken", () => {
   it("finishes with the next practice after a reply, and closes the trainee's sitting", async () => {
     const { id } = await practice(CODE, 3);

@@ -98,7 +98,7 @@ describe("the practice hint is one question, and the coaching is one claim whose
   });
 
   it("gives the member no reading of his own where no row speaks to what they press him on", () => {
-    expect(step(1)).toContain("When they press him on a verse or a question that none of his rows speaks to, he has no reading of it to give");
+    expect(step(1)).toContain("When they press him on a verse or a question that no row of the bank speaks to, he has no reading of it to give");
     expect(step(1)).toContain("What you know of his faith beyond the rows stays unsaid");
   });
 

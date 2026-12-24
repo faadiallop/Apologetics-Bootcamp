@@ -96,3 +96,18 @@ export function makeAnswerCheck(
   };
   return (answer, lines) => Promise.all([once(answer, lines), once(answer, lines)]);
 }
+
+/** The same check asked through the local bridge (local/coach-bridge.mjs, POST /find), where the coach runs on Claude
+ *  Code and there is no key: for the second try, whose words the website judges with no call to the coach. The bridge
+ *  asks it itself for the ending's claim. */
+export const makeBridgeCheck = (url: string, onError: (why: string) => void = (why) => console.error(`The answer check failed (${why}).`)): AnswerCheck =>
+  async (answer, lines) => {
+    try {
+      const res = await fetch(url.replace(/\/$/, "") + "/find", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ request: answerCheckRequest(ANSWER_SLOT, [LINES_SLOT]), answer, lines }) });
+      if (!res.ok) throw new Error(String(res.status));
+      return ((await res.json()) as { found: Found[] }).found;
+    } catch (error) {
+      onError(String((error as Error)?.message ?? error).slice(0, 300));
+      return [null, null];
+    }
+  };

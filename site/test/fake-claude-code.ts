@@ -158,5 +158,8 @@ export function useFakeCoach() {
     }
   }
 
-  return { ending, base: () => state.base };
+  /** What the answer check says from now on, for a question asked of the bridge with no ending about it. */
+  const checkSays = (words: string) => writeFileSync(checkAnswer, words);
+
+  return { ending, checkSays, base: () => state.base };
 }
