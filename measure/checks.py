@@ -457,6 +457,38 @@ def check_rows_and_personas(report):
         report.add("INSPECT", "personas", "opponents the response bank does not define, or personas never used", inspect)
 
 
+# A member's line that counts Scripture ("six times", "in three places"), and so claims verses he can be asked for.
+COUNT_WORDS = {w: i for i, w in enumerate("two three four five six seven eight nine ten eleven twelve".split(), 2)}
+COUNTS_RE = re.compile(r"\b(?P<n>" + "|".join(COUNT_WORDS) + r"|\d{1,2})(?: [\w']+){0,2}? (?:times|passages|places|texts|prophecies|verses(?! (?:before|later|after|earlier)))\b", re.I)
+
+
+def uncounted_claims(name, text):
+    """The rows of a material's "They say" tables whose member counts verses that the row doesn't list. Pressed for
+    them, he names some of his own (practice run 51657052729: "in 41, 44, 45 and 49")."""
+    out, column = [], None
+    for line in text.splitlines():
+        cells = [c.strip() for c in line.strip().strip("|").split("|")] if line.startswith("|") else []
+        if not cells:
+            column = None
+        elif "They say" in cells:
+            column = cells.index("They say")
+        elif column is not None and len(cells) > column:
+            says = cells[column]
+            listed = sum(1 for m in REF_RE.finditer(says) for _ in parse_list(BOOK_NAMES[m.group("book")], m.group("list")))
+            for m in COUNTS_RE.finditer(REF_RE.sub("", says)):
+                n = COUNT_WORDS.get(m.group("n").lower()) or int(m.group("n"))
+                if listed < n:
+                    out.append(f'{name}, {cells[0] if column else says[:40]}: "{m.group(0)}", and {listed} listed')
+    return out
+
+
+def check_counted_claims(report):
+    paths = [p for p in prose_files() if os.sep + "sops" + os.sep in p]
+    bad = [b for p in paths for b in uncounted_claims(rel(p), read(p))]
+    report.add("FAIL" if bad else "PASS", "counted-claims",
+               f"every count of verses that a member claims has its verses beside it, save {len(bad)}", bad)
+
+
 def check_saved_skills(report, saved_dir):
     if saved_dir is None:
         found = glob.glob(os.path.expanduser("~/.claude/skills/synced/*/apologetics-boot-camp"))
@@ -609,6 +641,7 @@ def main():
         report.add("SKIP", "spanish-scripture", "off while Spanish training is set aside (issue #362); --scripture runs it")
     check_named_files(report)
     check_rows_and_personas(report)
+    check_counted_claims(report)
     check_saved_skills(report, args.saved)
     check_stamp(report)
     check_fixed(report)

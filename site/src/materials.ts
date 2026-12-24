@@ -88,13 +88,34 @@ export function theirAnswers(sop: string): string {
 const MEMBER_RULES_START = "    - only the arguments recorded in the group's material";
 export const memberRules = (): string => (skill.split("\n").find((l) => l.startsWith(MEMBER_RULES_START)) ?? "").replace(/^\s*- /, "");
 
+/** The cells of a table row, less the space round them (a cell may hold an escaped bar); none for a line that is no row. */
+const cells = (line: string): string[] => (line.startsWith("|") ? line.split(/(?<!\\)\|/).slice(1, -1).map((c) => c.trim()) : []);
+const row = (...c: string[]) => `| ${c.join(" | ")} |`;
+
+/** A group's bank and its "Their answers" for a practice, in two parts: what the member says, and what the trainee
+ *  answers, for the coach alone. Beside each claim stood its reply, and a member of the Jewish people answered one that
+ *  nobody had said ("I don't know about the Yom Kippur part"; practice run 51657052729). The debate lines and what
+ *  moved those who turned, under the bank's later headings, are the trainee's too. */
+export function practiceMaterials(bank: string, theirs: string): { his: string; replies: string } {
+  const [first, ...rest] = bank.trim().split(/\n(?=## )/);
+  const rows = first.split("\n");
+  const four = rows.map(cells).filter((c) => c.length === 4);
+  const claims = theirs.split("\n").map(cells).filter((c) => c.length === 3 && c[0] !== "They say" && !/^-+$/.test(c[0])).map((c) => `- ${c[0]}`);
+  return {
+    his: rows.map((l) => (cells(l).length === 4 ? row(...cells(l).slice(0, 3)) : l)).join("\n").trim() + `\n\n### What else his people say\n\n${claims.join("\n")}`,
+    replies: "For you as the coach, at a time-out and at the end. The member has heard none of this: he answers only what the trainee has said aloud.\n\n" +
+      `## The trainee's reply to each row of the response bank\n\n${[four.map((c) => row(c[0], c[3])).join("\n"), ...rest, theirs].map((part) => part.trim()).join("\n\n")}`,
+  };
+}
+
 export function practiceSystem(groupId: string): [string, string] {
   const g = GROUPS[groupId];
   const shared = practicePreamble.trim() + "\n\n## The member's rules\n\n" + memberRules() + file("thought-and-word-rules/SKILL.md", rules) + file("sops/20-response-bank.md", bank);
+  const { his, replies } = practiceMaterials(g.bank, theirAnswers(g.sop));
   const own =
     `The person has chosen this group: ${g.name}. Its materials follow.` +
-    file("sops/group-response-bank.md", g.bank) +
-    file("sops/group-sop-their-answers.md", theirAnswers(g.sop));
+    file("sops/group-replies-for-the-coach.md", replies) +
+    file("sops/group-response-bank.md", his);
   return [shared, own];
 }
 
