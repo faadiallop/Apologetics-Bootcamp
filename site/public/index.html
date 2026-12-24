@@ -1006,10 +1006,8 @@ class Capture extends AudioWorkletProcessor {
 }
 registerProcessor("capture", Capture);`;
 
-// streamMic is the sound path to the site, kept from turn to turn, with the microphone plugged into it.
-let streamAudio = null, streamMic = null, streaming = null;
-// Once in his turn, and once more when he unmutes: one switched off elsewhere would be asked for over and over.
-let mayReopen = true;
+let streamAudio = null, soundPath = null, streaming = null;
+let mayReopenThisTurn = true;
 const askForMic = () => navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
 const stopTracks = (stream) => stream.getTracks().forEach((t) => t.stop());
 function plugIn(mic, stream) {
@@ -1022,7 +1020,7 @@ function plugIn(mic, stream) {
 function openStreamMic() {
   if (!streamAudio) streamAudio = new AudioContext();
   streamAudio.resume().catch(() => {});
-  if (!streamMic) streamMic = (async () => {
+  if (!soundPath) soundPath = (async () => {
     const stream = await askForMic();
     try {
       const url = URL.createObjectURL(new Blob([CAPTURE], { type: "text/javascript" }));
@@ -1039,37 +1037,36 @@ function openStreamMic() {
       plugIn(mic, stream);
       return mic;
     } catch (error) {
-      // End tapped while it asked has closed the sound path, so nothing else would let the microphone go.
       stopTracks(stream);
       throw error;
     }
   })();
-  streamMic.catch(() => { streamMic = null; });
-  return streamMic;
+  soundPath.catch(() => { soundPath = null; });
+  return soundPath;
 }
 document.addEventListener("visibilitychange", () => { if (!document.hidden) reopenMutedMic(); });
 // An iPhone's browser may mute a microphone held open once its voice has spoken, until the page lets it go
 // and asks again (WebKit bug 218815).
 async function reopenMutedMic() {
-  const path = streamMic;
+  const path = soundPath;
   const hisTurn = () => listening && mode === MODES.listening;
   if (!path || !hisTurn()) return;
   const mic = await path.catch(() => null);
-  if (!mic || path !== streamMic || !hisTurn() || (mic.stream && !mic.stream.getTracks().some((t) => t.muted))) return;
-  if (document.hidden || !mayReopen || mic.asking) return;
-  mayReopen = false;
+  if (!mic || path !== soundPath || !hisTurn() || (mic.stream && !mic.stream.getTracks().some((t) => t.muted))) return;
+  if (document.hidden || !mayReopenThisTurn || mic.asking) return;
+  mayReopenThisTurn = false;
   mic.asking = true;
   if (mic.stream) stopTracks(mic.stream);
   mic.stream = null;
   const stream = await askForMic().catch(() => null);
   mic.asking = false;
   if (!stream) return;
-  if (path !== streamMic) return stopTracks(stream);
+  if (path !== soundPath) return stopTracks(stream);
   plugIn(mic, stream);
 }
 function closeStreamMic() {
-  const was = streamMic;
-  streamMic = null;
+  const was = soundPath;
+  soundPath = null;
   if (was) was.then((mic) => { if (mic.stream) stopTracks(mic.stream); }, () => {});
   if (streamAudio) { streamAudio.close().catch(() => {}); streamAudio = null; }
 }
@@ -1179,7 +1176,7 @@ function listenStreamed() {
 
 function setMic(on) {
   micOn = on;
-  if (on) mayReopen = true;
+  if (on) mayReopenThisTurn = true;
   if (on && streamAudio) streamAudio.resume().catch(() => {});
   if (!listening) return;
   if (on) listening.resume();
@@ -2401,7 +2398,7 @@ async function currentSession(id) {
 }
 
 async function nextWords(current, tries = 0) {
-  if (!tries) mayReopen = true;
+  if (!tries) mayReopenThisTurn = true;
   try {
     const text = await (hearingMode === "flux" ? listenStreamed() : listen());
     if (text && text !== SAY_AGAIN) waitFrom = lastPieceEnd;
