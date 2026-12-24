@@ -94,6 +94,31 @@ const scenarios = [
     phrases: [S("God forbids the bowing", 500, 2000)] },
 ];
 
+// The speech model, stood in for behind the site's own relay: it hears any sound as a word, ends a turn after two seconds'
+// worth of silence, and counts the sound it hears.
+async function hearingModel(page) {
+  const heard = { loudMs: 0 };
+  await page.routeWebSocket(/listen-stream/, (ws) => {
+    const handlers = { message: [], close: [], error: [] };
+    const socketOf = (on, h) => ({ ...on, addEventListener: (type, f) => h[type].push(f), fire: (type, data) => h[type].forEach((f) => f({ data })) });
+    const client = socketOf({ send: (d) => ws.send(d), close: () => ws.close() }, handlers);
+    let words = "", silence = 0;
+    const model = socketOf({ close() {}, send(sound) {
+      const loud = new Int16Array(sound).some((v) => Math.abs(v) > 600);
+      const ms = sound.byteLength / 32;
+      silence = loud ? 0 : silence + ms;
+      if (loud) heard.loudMs += ms;
+      const says = (event) => model.fire("message", JSON.stringify({ event, transcript: words }));
+      if (loud) { const first = !words; words = "How do you know"; says(first ? "StartOfTurn" : "Update"); }
+      if (words && silence >= 2000) says("EndOfTurn");
+    } }, { message: [], close: [], error: [] });
+    relay(client, async () => ({ upstream: model, spent: async () => {} }));
+    ws.onMessage((m) => client.fire("message", typeof m === "string" ? m : new Uint8Array(m).buffer));
+    ws.onClose(() => client.fire("close"));
+  });
+  return heard;
+}
+
 const browser = await chromium.launch();
 let failed = 0;
 for (const sc of scenarios) {
@@ -228,29 +253,11 @@ for (const sc of scenarios) {
     };
   });
   const SPOKEN_MS = 600;
-  let loudMs = 0;
-  await page.routeWebSocket(/listen-stream/, (ws) => {
-    const handlers = { message: [], close: [], error: [] };
-    const socketOf = (on, h) => ({ ...on, addEventListener: (type, f) => h[type].push(f), fire: (type, data) => h[type].forEach((f) => f({ data })) });
-    const client = socketOf({ send: (d) => ws.send(d), close: () => ws.close() }, handlers);
-    let words = "", silence = 0;
-    const model = socketOf({ close() {}, send(sound) {
-      const loud = new Int16Array(sound).some((v) => Math.abs(v) > 600);
-      const ms = sound.byteLength / 32;
-      silence = loud ? 0 : silence + ms;
-      if (loud) loudMs += ms;
-      const says = (event) => model.fire("message", JSON.stringify({ event, transcript: words }));
-      if (loud) { const first = !words; words = "How do you know"; says(first ? "StartOfTurn" : "Update"); }
-      if (words && silence >= 2000) says("EndOfTurn");
-    } }, { message: [], close: [], error: [] });
-    relay(client, async () => ({ upstream: model, spent: async () => {} }));
-    ws.onMessage((m) => client.fire("message", typeof m === "string" ? m : new Uint8Array(m).buffer));
-    ws.onClose(() => client.fire("close"));
-  });
+  const heard = await hearingModel(page);
   await page.goto(BASE);
   await page.evaluate(() => { enterLive("islam"); live.inRound = true; hearingMode = "flux"; });
   const turn = async (muteWhen) => {
-    loudMs = 0;
+    heard.loudMs = 0;
     const had = await page.evaluate((when) => {
       if (when === "before") window.__mics.at(-1).mute();
       const had = window.__mics.length;
@@ -263,7 +270,7 @@ for (const sc of scenarios) {
     await page.waitForTimeout(500);
     await page.evaluate((ms) => window.__mics.at(-1).say(ms), SPOKEN_MS);
     const words = await page.evaluate(() => Promise.race([window.__turn, new Promise((r) => setTimeout(() => r("TIMEOUT"), 6000))]));
-    return { words, opened, loudMs };
+    return { words, opened, loudMs: heard.loudMs };
   };
   const got = { first: await turn(), before: await turn("before"), during: await turn("during") };
   Object.assign(got, await page.evaluate(() => ({
@@ -275,6 +282,75 @@ for (const sc of scenarios) {
   const ok = [got.first, got.before, got.during].every(heardOnceNotDoubled) && got.asked === 3 && got.letGo && got.contexts.join() === "running";
   if (!ok) failed++;
   console.log(`${ok ? "PASS" : "FAIL"}  O. C1: a microphone the browser mutes, before a turn and during one, is opened again and heard once  ${JSON.stringify(got)}`);
+  await tones.close();
+}
+{
+  // A coach's turn of 70 seconds, in real time. The iPhone is stood in for: it mutes the microphone a second and a half
+  // after the voice starts, and puts up a box when it is asked for one more than a minute after it was last live.
+  const tones = await chromium.launch({ args: ["--autoplay-policy=no-user-gesture-required"] });
+  const page = await tones.newPage();
+  page.on("pageerror", (e) => console.log("  pageerror:", e.message));
+  await withoutCdn(page);
+  await page.addInitScript(() => {
+    const room = new AudioContext();
+    const mics = (window.__mics = []);
+    const isLive = (m) => !m.track.muted && m.track.readyState === "live";
+    let lastLive = null;
+    window.__boxes = 0;
+    window.__spoken = [];
+    setInterval(() => { if (mics.some(isLive)) lastLive = performance.now(); }, 100);
+    navigator.mediaDevices.getUserMedia = async () => {
+      if (lastLive !== null && !mics.some(isLive) && performance.now() - lastLive > 60000) { window.__boxes++; return new Promise(() => {}); }
+      await room.resume();
+      const tone = room.createOscillator(), gain = room.createGain(), out = room.createMediaStreamDestination();
+      gain.gain.value = 0;
+      tone.connect(gain).connect(out);
+      tone.start();
+      const track = out.stream.getAudioTracks()[0];
+      let muted = false;
+      Object.defineProperty(track, "muted", { get: () => muted });
+      lastLive = performance.now();
+      mics.push({
+        track,
+        say(ms) { if (muted) return; gain.gain.value = 0.3; setTimeout(() => { gain.gain.value = 0; }, ms); },
+        mute() { lastLive = performance.now(); muted = true; gain.disconnect(); track.dispatchEvent(new Event("mute")); },
+      });
+      return out.stream;
+    };
+    let speaking = null;
+    Object.defineProperty(window, "speechSynthesis", { configurable: true, value: {
+      getVoices: () => [],
+      cancel() { speaking = null; },
+      speak(u) {
+        speaking = u;
+        window.__spoken.push(u.text);
+        setTimeout(() => u.onstart && u.onstart(), 0);
+        setTimeout(() => { if (speaking === u) mics.filter(isLive).forEach((m) => m.mute()); }, 1500);
+        setTimeout(() => { if (speaking === u) { speaking = null; u.onend && u.onend(); } }, 10000);
+      },
+    } });
+  });
+  const heard = await hearingModel(page);
+  await page.goto(BASE);
+  const SPOKEN_MS = 600;
+  await page.evaluate(() => { enterLive("islam"); live.inRound = true; hearingMode = "flux"; window.__turn = nextWords(() => true); });
+  await page.waitForFunction(() => window.__mics.length === 1, null, { timeout: 3000 });
+  await page.waitForTimeout(500);
+  await page.evaluate((ms) => window.__mics.at(-1).say(ms), SPOKEN_MS);
+  const first = await page.evaluate(() => window.__turn);
+  heard.loudMs = 0;
+  const began = Date.now();
+  await page.evaluate(() => say(Array.from({ length: 7 }, (_, i) => `This is sentence ${i + 1} of a long turn of the coach's. `).join("")));
+  const seconds = Math.round((Date.now() - began) / 1000);
+  await page.evaluate(() => { window.__turn = nextWords(() => true); });
+  await page.waitForTimeout(1000);
+  await page.evaluate((ms) => window.__mics.at(-1).say(ms), SPOKEN_MS);
+  const words = await page.evaluate(() => Promise.race([window.__turn, new Promise((r) => setTimeout(() => r("TIMEOUT"), 6000))]));
+  const got = { first, words, seconds, loudMs: heard.loudMs, ...(await page.evaluate(() => ({ boxes: window.__boxes, asked: window.__mics.length, parts: window.__spoken.length }))) };
+  const ok = got.first === "How do you know" && got.words === "How do you know" && got.seconds >= 70 && got.boxes === 0 && got.parts === 7
+    && got.loudMs >= SPOKEN_MS - 160 && got.loudMs <= SPOKEN_MS + 240;
+  if (!ok) failed++;
+  console.log(`${ok ? "PASS" : "FAIL"}  P. C8: a coach's turn of 70 seconds brings up no box, and what he then says reaches the site once  ${JSON.stringify(got)}`);
   await tones.close();
 }
 await browser.close();
