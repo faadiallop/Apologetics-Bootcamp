@@ -299,3 +299,75 @@ describe("C3: a tap that stops the voice works at once while the microphone is o
     if (name === "End") expect(open()).toBe(0);
   });
 });
+
+const times = () => askings.map((a) => a.at);
+const ended = () => (page.document.querySelector("#live") as unknown as { hidden: boolean }).hidden;
+const thenGood = (first: NonNullable<typeof answerAsking>) => (give: () => unknown) => { answerAsking = null; return first(give); };
+// The coach has spoken, the microphone is muted, and the page waits for more of the reply.
+async function inAWait(answer: NonNullable<typeof answerAsking>) {
+  await hisFirstTurn();
+  const r = await answers();
+  await r.say(part("first"));
+  await pass(PART_MS);
+  answerAsking = answer;
+  await pass(42_000);
+  expect(askings).toHaveLength(2);
+  return r;
+}
+
+describe("C4: an asking that fails is made once more half a second later", () => {
+  it("asks again half a second after a failure in a wait", async () => {
+    await inAWait(thenGood(fail));
+    await pass(1000);
+    expect(askings).toHaveLength(3);
+    expect(times()[2] - times()[1]).toBe(500);
+    expect(live()).toHaveLength(1);
+  });
+
+  it.each([["fails too", fail], ["brings a muted microphone", bringsMuted]])("asks no more before his turn when it %s", async (_, then) => {
+    const r = await inAWait(then === fail ? fail : thenGood(bringsMuted));
+    await pass(60_000);
+    expect(askings).toHaveLength(then === fail ? 3 : 2);
+    await r.say(part("second"));
+    await pass(PART_MS);
+    expect(askings).toHaveLength(then === fail ? 3 : 2);
+    expect(words()).toEqual(["first", "second"]);
+    expect(ended()).toBe(false);
+    answerAsking = null;
+    await r.end();
+    await flush();
+    hisTurnAgain();
+    expect(askings).toHaveLength(then === fail ? 4 : 3);
+  });
+
+  it("drops the second asking when a part is already being spoken", async () => {
+    const r = await inAWait(held(fail));
+    await r.say(part("second"));
+    await pass(3000);
+    release();
+    await pass(1000);
+    expect(askings).toHaveLength(2);
+  });
+
+  it("asks a second time at his turn too", async () => {
+    await hisFirstTurn();
+    answerAsking = thenGood(fail);
+    mute(tracks[0]);
+    await pass(500);
+    expect(askings).toHaveLength(3);
+    expect(times()[2] - times()[1]).toBe(500);
+    expect(live()).toHaveLength(1);
+  });
+
+  it("drops the second asking when his turn is over, and no failure ends the training", async () => {
+    await hisFirstTurn();
+    answerAsking = fail;
+    mute(tracks[0]);
+    await pass(100);
+    await answers();
+    await pass(1000);
+    expect(askings).toHaveLength(2);
+    expect(ended()).toBe(false);
+    expect(state()).not.toBe("turn");
+  });
+});
