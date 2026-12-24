@@ -1,0 +1,81 @@
+import { describe, expect, it } from "vitest";
+import { TIME_OUT_HINT, memberNote, newPracticeSession, newSession, takeTurn } from "../src/engine";
+import type { CoachReply, Models } from "../src/engine";
+import { memberRules, pressedRules } from "../src/materials";
+import { conversationLines, traineeLines } from "../src/point-check";
+import type { ChatMessage } from "../src/round";
+
+// Release run 51577871752 (Dec 24, 2026): five of the six groups' practices failed twice. Pressed, the member went on
+// with a point that had been answered ("the dead know nothing at all", in two replies running) and brought in verses and
+// facts no row gives (Psalm 146, Genesis 4:10, "fourteen centuries"), though the skill's rule on both stood in his
+// instructions. So the site gives him that rule again at each line of his, with his last two lines.
+
+const NOTE = "for the member's next line";
+const topic = { id: "soul-hell", name: "Is there a soul and a hell?", rows: [49, 50] } as never;
+
+function fake(replies: string[]) {
+  const calls: ChatMessage[][] = [];
+  const models: Models = {
+    async coach(messages): Promise<CoachReply> {
+      calls.push(JSON.parse(JSON.stringify(messages)));
+      return { text: replies.shift() ?? "<member>Go on.</member>" };
+    },
+  };
+  return { models, calls, last: () => calls.at(-1)!.at(-1)!.content };
+}
+
+const plan = (over: object) => ({ closing: false, windDown: false, closeAtPartEnd: false, inProgress: true, overtime: false, ...over }) as never;
+
+describe("the member's rules, given at each line of his", () => {
+  it("takes both rules from the skill, word for word", () => {
+    expect(pressedRules()).toMatch(/may restate it once.*never unchanged twice in a row; then he draws another argument from the bank or gives ground\. He brings no verse, source, person, date or fact the group's material doesn't give/);
+    for (const sentence of pressedRules().split(/(?<=\.) (?=He brings)/)) expect(memberRules()).toContain(sentence);
+  });
+
+  it("goes with their words once he has spoken, and quotes his last two lines, never the scene or a hint", async () => {
+    const { models, last } = fake([
+      "You're at your door. Here's Dale. <member>Ezekiel says the soul that sins will die.</member>",
+      "<member>Ecclesiastes says the dead know nothing at all.</member>",
+      "Time out. Coach here. Try asking him, \"What did Jesus promise the thief?\" Back to Dale.",
+      "<member>Death is [a] \"sleep\".</member>",
+    ]);
+    const session = newPracticeSession("2026-12-24", topic, "a senior publisher", "Dale");
+    await takeTurn(session, "", models);
+    expect(last()).not.toContain(NOTE);
+    await takeTurn(session, "What do you make of the soul?", models);
+    expect(last()).toContain(pressedRules());
+    expect(last()).toContain('His last line was "Ezekiel says the soul that sins will die."');
+    await takeTurn(session, "Time out. What could I ask here?", models);
+    expect(last()).toContain(TIME_OUT_HINT);
+    expect(last()).not.toContain(NOTE);
+    await takeTurn(session, "What did Jesus promise the thief?", models);
+    expect(last()).toContain('His last two lines were "Ezekiel says the soul that sins will die." and "Ecclesiastes says the dead know nothing at all."');
+    expect(last()).not.toContain("Coach here");
+    await takeTurn(session, "But why?", models);
+    expect(last()).toContain('"Ecclesiastes says the dead know nothing at all." and "Death is a sleep."');
+  });
+
+  it("is not theirs: it is left out of their words, even where his line holds a bracket", async () => {
+    const { models, calls } = fake(["Here's Dale. <member>The [dead] know nothing.</member>"]);
+    const session = newPracticeSession("2026-12-24", topic, "a senior publisher", "Dale");
+    await takeTurn(session, "", models);
+    await takeTurn(session, "But why?", models);
+    expect(traineeLines(calls[1].slice(-1))).toEqual(["But why?"]);
+    expect(conversationLines(calls[1]).at(-1)).toBe("Trainee: But why?");
+    expect(memberNote(session)).not.toMatch(/[[\]\n]/);
+  });
+
+  it("does not come in the training, or with a reply that is the sitting's last", async () => {
+    const training = fake(["<member>Peace.</member>"]);
+    const s = newSession(null, "2026-12-24");
+    await takeTurn(s, "Hello.", training.models);
+    await takeTurn(s, "Why?", training.models);
+    expect(training.last()).not.toContain(NOTE);
+
+    const ending = fake(["Here's Dale. <member>Good morning.</member>"]);
+    const p = newPracticeSession("2026-12-24", topic, "a senior publisher", "Dale");
+    await takeTurn(p, "", ending.models);
+    await takeTurn(p, "Goodbye.", ending.models, () => {}, undefined, plan({ closing: true }));
+    expect(ending.last()).not.toContain(NOTE);
+  });
+});

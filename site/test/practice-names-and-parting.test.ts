@@ -9,6 +9,8 @@ describe("names, and the member's parting", () => {
   it("gives the trainee no name they have not told him", () => {
     const step = practice.split("\n").find((l: string) => l.startsWith("3. "))!;
     expect(step).toContain("If they have not told him their name, he calls them by none.");
+    // Release run 51577871752: a priest called the trainee "Father" back, four times.
+    expect(step).toContain("He gives them no title either");
   });
 
   // The owner, Dec 22, 2026: the website says his goodbye itself (src/ending.ts), so the coach gives only his answer

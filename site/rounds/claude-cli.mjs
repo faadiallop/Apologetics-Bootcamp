@@ -36,19 +36,29 @@ export function claudeCommand(platform = process.platform, where = findOnPath, r
   throw new Error("Claude Code was not found on the path as an .exe or an npm .cmd shim; install it, or run the round on Linux.");
 }
 
+/** Claude Code's JSON answer, with its cost told to spent: whole where a schema was asked for, else its words. */
+export function withSpent(out, spent, whole) {
+  let answer;
+  try { answer = JSON.parse(out); } catch { return out; }
+  spent(Number(answer.total_cost_usd) || 0);
+  return whole ? out : String(answer.result ?? "");
+}
+
 // One question to Claude Code with no tools, on the owner's own sign-in (the owner, Dec 21, 2026: "all testing
 // should run on my personal usage"), as the rounds ask their trainee and their grader. cli: claudeCommand()'s answer.
-export function askClaude(cli, prompt, { model, system, schema }) {
+// spent: told what the question used, in US dollars at API prices, as Claude Code reports it.
+export function askClaude(cli, prompt, { model, system, schema, spent }) {
   const a = [...cli.prefix, "-p", "--model", model, "--tools", "", "--no-session-persistence", "--strict-mcp-config"];
   if (system) a.push("--system-prompt", system);
-  if (schema) a.push("--output-format", "json", "--json-schema", JSON.stringify(schema));
+  if (schema || spent) a.push("--output-format", "json");
+  if (schema) a.push("--json-schema", JSON.stringify(schema));
   return new Promise((ok, no) => {
     const p = spawn(cli.command, a, { timeout: 5 * 60_000, env: { ...process.env, SITE_TEST_ANTHROPIC_API_KEY: "" } });
     let out = "", err = "";
     p.stdout.on("data", (d) => (out += d));
     p.stderr.on("data", (d) => (err += d));
     p.on("error", no);
-    p.on("close", (c) => (c === 0 ? ok(out) : no(new Error(`claude exited ${c}: ${err.slice(0, 400)}`))));
+    p.on("close", (c) => (c === 0 ? ok(spent ? withSpent(out, spent, Boolean(schema)) : out) : no(new Error(`claude exited ${c}: ${err.slice(0, 400)}`))));
     p.stdin.end(prompt);
   });
 }

@@ -4,6 +4,7 @@ import { memberName, ownNameFilter, withoutOwnName } from "./member-name";
 import { givenNames, ungivenNamesFilter, withoutUngivenNames } from "./given-names";
 import { CROSSINGS_COUNTED, CROSSINGS_NEEDED, TACTIC_NAMES, memberInHand } from "./card";
 import type { CardSave } from "./card";
+import { pressedRules } from "./materials";
 import type { Topic } from "./practice";
 import { coachMessages } from "./round";
 import type { OwnKept } from "./own-answers";
@@ -222,8 +223,28 @@ export const TIME_OUT_HINT =
 
 const CALLS_TIME_OUT = /\btime[\s-]?out\b/i;
 
-export function practiceNotes(session: Session, text: string): string[] {
-  return session.mode === "practice" && CALLS_TIME_OUT.test(text) ? [TIME_OUT_HINT] : [];
+// The member's own rules, given at each line of his. The coach is told them at the start (materials.ts, memberRules), and
+// pressed over a dozen turns he still went on with a point that had been answered and brought in verses and facts of
+// his own: five of the six groups' practices failed for it, twice each (release run 51577871752). The hint above was
+// put right the same way. His last two lines are quoted, since what he may say next turns on them.
+export function memberNote(session: Session): string {
+  const his = session.lines
+    .filter((l) => l.speaker === "coach")
+    .map((l) => [...l.text.matchAll(/<member>([\s\S]*?)<\/member>/g)].map((m) => m[1]).join(" ").replace(/[[\]"]/g, "").replace(/\s+/g, " ").trim())
+    .filter(Boolean)
+    .slice(-2);
+  if (!his.length) return "";
+  return `for the member's next line, if he has one. ${pressedRules()} ` +
+    'Pressed for a verse, a source, a fact or a reason the material does not give, he says he can\'t give one, in his own way ("I couldn\'t tell you where that\'s written"). ' +
+    (his.length < 2 ? `His last line was "${his[0]}"`
+      : `His last two lines were "${his[0]}" and "${his[1]}" If both hold to a point of his that they have answered, he leaves that point now: he draws on another row, or gives ground.`);
+}
+
+export function practiceNotes(session: Session, text: string, closing = false): string[] {
+  if (session.mode !== "practice") return [];
+  if (CALLS_TIME_OUT.test(text)) return [TIME_OUT_HINT];
+  const note = closing ? "" : memberNote(session);
+  return note ? [note] : [];
 }
 
 export const START_MARKED = "the start of this practice conversation is marked, and it is under way. Do not mark its start again.";
@@ -238,17 +259,17 @@ function foldNotesIntoLine(text: string, notes: string[]): string {
 }
 
 export async function takeTurn(session: Session, text: string, models: Models, say: Say = () => {}, keep: Keep = keepAsSent, sitting?: Plan, canTry?: () => boolean): Promise<TurnResult> {
-  const timeOut = practiceNotes(session, text);
+  const forPractice = practiceNotes(session, text, sitting?.closing);
   const underWay = session.roundStart !== null;
   const opensPractice = session.mode === "practice" && !session.lines.some((l) => l.speaker === "coach");
-  session.lines.push({ speaker: "trainee", text: foldNotesIntoLine(text, [...startNotes(session), ...(session.pending ?? []), ...sittingNotes(sitting), ...timeOut]) });
+  session.lines.push({ speaker: "trainee", text: foldNotesIntoLine(text, [...startNotes(session), ...(session.pending ?? []), ...sittingNotes(sitting), ...forPractice]) });
   session.pending = [];
 
   // A practice time-out's hint is cut to its first ask as it is passed on (hint.ts), and in practice the member's
   // own name is taken out of his lines (member-name.ts).
   const label = opensPractice ? labelFilter(say) : null;
   const spoken: Say = label ? (t) => label.push(t) : say;
-  const hint = timeOut.length ? oneAskFilter(spoken) : null;
+  const hint = forPractice.includes(TIME_OUT_HINT) ? oneAskFilter(spoken) : null;
   const name = session.mode === "practice" ? memberName(session.lines.find((l) => l.speaker === "coach")?.text ?? "") : null;
   // So are names the trainee never gave, where the member uses them as words of address (given-names.ts).
   const given = session.mode === "practice" ? givenNames(session.lines.filter((l) => l.speaker === "trainee").map((l) => l.text)) : null;

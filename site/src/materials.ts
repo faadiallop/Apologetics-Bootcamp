@@ -97,3 +97,11 @@ export function practiceSystem(groupId: string): [string, string] {
     file("sops/group-sop-their-answers.md", theirAnswers(g.sop));
   return [shared, own];
 }
+
+const RESTATING = "Once the trainee has answered his point directly";
+const BRINGING = "He brings no verse, source";
+
+/** The two sentences of that rule he breaks when pressed, on restating a point and on what he may bring, for the note at
+ *  his next line (engine.ts, memberNote). Taken from the rule itself, so that a change to it reaches both. */
+export const pressedRules = (rule = memberRules()): string =>
+  rule.split(/(?<=\.) (?=[A-Z])/).filter((s) => s.startsWith(RESTATING) || s.startsWith(BRINGING)).join(" ");
