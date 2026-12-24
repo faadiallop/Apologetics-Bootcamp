@@ -25,7 +25,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        phone: ${{ fromJSON((inputs.phones || 'android') == 'both' && '["android","iphone"]' || format('["{0}"]', inputs.phones)) }}
+        phone: ${{ fromJSON((inputs.phones || 'android') == 'both' && '["android","iphone"]' || format('["{0}"]', inputs.phones || 'android')) }}
     runs-on: ${{ matrix.phone == 'iphone' && 'macos-26' || 'ubuntu-24.04' }}
     timeout-minutes: 25
     concurrency:
