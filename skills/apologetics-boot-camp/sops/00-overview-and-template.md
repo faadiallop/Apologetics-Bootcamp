@@ -4,7 +4,7 @@ Nov 22, 2026 · @Faa Diallo
 
 ## Purpose and how to use
 
-Each tab is a standard operating procedure (SOP) for answering one religion or cult from Scripture. Each SOP has its own name, and every tab follows the same five-part template, so a worker who knows one SOP can use them all.
+Each file is a standard operating procedure (SOP) for answering one religion or cult from Scripture. Each SOP has its own name, and every one follows the same five-part template, so a worker who knows one SOP can use them all.
 
 **Why we do this.** Christ's people are to give a defense of their hope (1 Pet. 3:15), to contend for the faith delivered once for all (Jude 3), and to take every thought captive to obey Christ (2 Cor. 10:5).
 
@@ -31,9 +31,9 @@ Each tab is a standard operating procedure (SOP) for answering one religion or c
 
 **Using an SOP.**
 
-- **Short version** (top of each tab): one phone screen to carry into a live conversation.
-- **Long version** (the rest of the tab): learn it before the conversation. It explains every step and shows its support.
-- Scripture is quoted from the Berean Standard Bible (BSB). Each tab names the edition it uses for the other group's texts.
+- **Short version** (top of each SOP): one phone screen to carry into a live conversation.
+- **Long version** (the rest of the SOP): learn it before the conversation. It explains every step and shows its support.
+- Scripture is quoted from the Berean Standard Bible (BSB). Each SOP names the edition it uses for the other group's texts.
 
 **Methodology.** Every SOP is carried out by one method, Questioning Them to Death, adapted from Gregory Koukl's *Tactics*. We lead with questions until the false view gives way. See Methodology: Questioning Them to Death.
 
@@ -55,15 +55,16 @@ Every SOP opens with a header and a short version. The long version then runs th
 
 ## Index of groups
 
-Six SOPs are drafted so far. Further groups are added as new tabs in this same form.
+Seven SOPs are drafted so far. Further groups are added as new files in this same form.
 
-| SOP name | Group | Core argument | Main source | Status | Tab |
+| SOP name | Group | Core argument | Main source | Status | File |
 | --- | --- | --- | --- | --- | --- |
-| The Islamic Dilemma | Muslims | The Qur'an affirms the Torah and Gospel yet contradicts them | Christopher W. Frost, *The Islamic Dilemma* (2026) | Draft | Islam |
-| The Bread of Life | Jehovah's Witnesses | From John 6, everyone at the Memorial should eat | [The Communion Denial](https://jw-apologetics.app/arguments/communion-denial/), jw-apologetics.app | Draft | Jehovah's Witnesses |
-| The Suffering Servant | Jewish people | Isaiah's innocent servant dies for Israel's sins, so he is not Israel; Yeshua fits | Isaiah 52:13–53:12; Jews for Jesus; ONE FOR ISRAEL | Draft | Jewish people |
-| Borrowed Ground | Atheists | To argue against God he must use logic, reason, the order of nature and morality, which only God accounts for | Greg L. Bahnsen, *Always Ready* (1996); Bahnsen–Stein debate (1985) | Draft | Atheists |
-| Icon Veneration | Eastern Orthodox Christians and Roman Catholics | The commandment forbids the very bow their councils give images; calling it veneration, not worship, does not change the act | Joshua Schooping, *Disillusioned* (2022); Martin Chemnitz, *Examination of the Council of Trent*, Part IV | Draft | Icon Veneration |
-| The Promise Kept | Latter-day Saints | Jesus promised his church would never be overcome, yet their church rests on the claim that it was wholly lost; so either his promise failed or nothing needed restoring | Robert M. Bowman Jr., "The Great Apostasy: Did the Church Disappear?" (IRR, 2012); Christian Research Institute (2009) | Draft | Latter-day Saints |
+| The Islamic Dilemma | Muslims | The Qur'an affirms the Torah and Gospel yet contradicts them | Christopher W. Frost, *The Islamic Dilemma* (2026) | Draft | `islam/10-islam.md` |
+| The Bread of Life | Jehovah's Witnesses | From John 6, everyone at the Memorial should eat | [The Communion Denial](https://jw-apologetics.app/arguments/communion-denial/), jw-apologetics.app | Draft | `jehovahs-witnesses/11-jehovahs-witnesses.md` |
+| The Suffering Servant | Jewish people | Isaiah's innocent servant dies for Israel's sins, so he is not Israel; Yeshua fits | Isaiah 52:13–53:12; Jews for Jesus; ONE FOR ISRAEL | Draft | `jewish-people/12-jewish-people.md` |
+| Borrowed Ground | Atheists | To argue against God he must use logic, reason, the order of nature and morality, which only God accounts for | Greg L. Bahnsen, *Always Ready* (1996); Bahnsen–Stein debate (1985) | Draft | `atheism/13-atheism.md` |
+| Icon Veneration | Eastern Orthodox Christians and Roman Catholics | The commandment forbids the very bow their councils give images; calling it veneration, not worship, does not change the act | Joshua Schooping, *Disillusioned* (2022); Martin Chemnitz, *Examination of the Council of Trent*, Part IV | Draft | `icon-veneration/14-icon-veneration.md` |
+| The Promise Kept | Latter-day Saints | Jesus promised his church would never be overcome, yet their church rests on the claim that it was wholly lost; so either his promise failed or nothing needed restoring | Robert M. Bowman Jr., "The Great Apostasy: Did the Church Disappear?" (IRR, 2012); Christian Research Institute (2009) | Draft | `latter-day-saints/15-latter-day-saints.md` |
+| The Debt Paid | Hindus | Karma says that whoever does wrong must pay for it, yet many Hindus also ask God to forgive them; if God forgives, who pays? God himself has, in Jesus Christ | Christopher David, "Three Commonly Held Objections to the Gospel in India" (TGC India); Mathew P. John, "The Idea of Grace in Christianity and Hinduism" (*Indian Journal of Theology*, 1970) | Draft | `hinduism/16-hinduism.md` |
 
 For agents: each SOP also has a section in Response Bank (role-play), which records the responses found online, and in Training Plans (role-play), which takes a trainee through the argument and Koukl's tactics stage by stage.
