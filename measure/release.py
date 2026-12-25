@@ -481,7 +481,7 @@ def merge(new, kept, due, source):
 
 
 WAIT_NOTE = ("No release starts while this issue is open. Once it is closed, the release tries again on "
-              "`next` as it then stands, when the owner next starts one.")
+              "`next` as it then stands, when one is next started (`CLAUDE.md`, \"When the author says to release now\").")
 
 
 # What the site's own check answers (site/src/coach-down.ts), and what the owner does about it.

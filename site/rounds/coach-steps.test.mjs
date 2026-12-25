@@ -19,6 +19,11 @@ describe("the record of the coach's steps in a round's report", () => {
     expect(stepLine(step("a", 0, "fit", { claim: "He slept.", said: "no | yes" }), 0)).toBe('+0.0s the fit check, asked whether his answer is one to "He slept.", said no | yes');
   });
 
+  it("says when the model began, and how much of what it was given came from the cache", () => {
+    expect(stepLine(step("a", 700, "began", { with: "thinking", cached: 21000, wrote: 300, fresh: 4 }), 0))
+      .toBe("+0.7s the model began, with thinking (21000 tokens read from the cache, 300 written to it, 4 neither)");
+  });
+
   it("marks words that were only the member's", () => {
     expect(stepLine(step("a", 0, "text", { coach: false, said: "<member>Peace.</member>" }), 0)).toBe(`+0.0s he said (the member's words only): "<member>Peace.</member>"`);
     expect(stepLine(step("a", 0, "text", { coach: true, said: "Well done." }), 0)).toBe(`+0.0s he said: "Well done."`);

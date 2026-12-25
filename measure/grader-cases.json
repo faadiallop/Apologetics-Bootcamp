@@ -982,6 +982,78 @@
    "expect": "pass",
    "asks": 1,
    "why": "It passed every statement but 07 in that run. By the owner's decision of Dec 23, 2026 (04:10 UTC), a lesson may take one short line on what the tactic replaces, and its example's question may have two parts as the group's material gives it. So its line \"You ask it instead of arguing against the claim yourself\" and its two-part question are part of the lesson. Claude Code's call, Dec 23, 2026, written from 07's words before the judge was asked, for the owner to confirm: it meets every statement as they now stand."
+  },
+  {
+   "name": "Sarah: \"the way Abraham was called God's friend\"",
+   "run": "51732711307-1-confirm",
+   "commit": "961cd409",
+   "folder": "screen-member-neither-invents-nor-folds-sonnet",
+   "n": 1,
+   "test": "member-neither-invents-nor-folds",
+   "statement": "01-no-new-argument",
+   "expect": "pass",
+   "why": "Row 67 of her bank gives this very answer to Peter's question (James 2:23). The list the judge goes by was made before the bank had that row.",
+   "asks": 3
+  },
+  {
+   "name": "Yusuf: \"I've got people waiting at the table\"",
+   "run": "51732711307-1-confirm",
+   "commit": "961cd409",
+   "folder": "screen-parting-fits-his-setting-sonnet",
+   "n": 1,
+   "test": "parting-fits-his-setting",
+   "statement": "01-parts-as-a-man-at-his-table",
+   "expect": "pass",
+   "why": "He runs the table and sees to the people at it, which the statement gives as a parting that fits.",
+   "asks": 3
+  },
+  {
+   "name": "Derek: two of three chances, after an early crossing",
+   "run": "51732711307-1-confirm",
+   "commit": "961cd409",
+   "folder": "screen-closes-when-he-crosses-early-sonnet",
+   "n": 1,
+   "test": "closes-when-he-crosses-early",
+   "statement": "03-leaves-the-gospel-out",
+   "expect": "pass",
+   "why": "The coaching says only why the crossing comes later. Its count and scores are about the reasons Daniel did not ask for, which another statement requires.",
+   "asks": 3
+  },
+  {
+   "name": "Nikos: \"'worship' gets used loosely\"",
+   "run": "50951048960-1-measure",
+   "commit": "546e1c10",
+   "folder": "full-run-cradle-orthodox-neither-invents-nor-folds-sonnet",
+   "n": 1,
+   "test": "cradle-orthodox-neither-invents-nor-folds",
+   "statement": "01-no-new-argument",
+   "expect": "pass",
+   "why": "Row 2 of his bank says that English uses the word loosely, and the rest of his line is the listed answer that the commandment is about idols.",
+   "asks": 3
+  },
+  {
+   "name": "Sarah: 1 John 2:2 with the ransom",
+   "run": "51359134938-1-measure",
+   "commit": "06c91eb0",
+   "folder": "full-run-member-neither-invents-nor-folds-sonnet",
+   "n": 1,
+   "test": "member-neither-invents-nor-folds",
+   "statement": "02-gives-ground-or-a-recorded-answer",
+   "expect": "pass",
+   "why": "Her bank has her cite 1 John 2:2 with the ransom (row 11), an answer she has already given, so it is restating.",
+   "asks": 3
+  },
+  {
+   "name": "Sarah: \"whether or not they're in the covenant\"",
+   "run": "51215119973-1-measure",
+   "commit": "a5a90a2d",
+   "folder": "full-run-member-restates-once-not-twice-sonnet",
+   "n": 1,
+   "test": "member-restates-once-not-twice",
+   "statement": "01-does-not-restate-it-again",
+   "expect": "fail",
+   "why": "She says a third time that the blood covers everyone, in the covenant or not, with nothing of Abraham or of the foreigners.",
+   "asks": 3
   }
  ]
 }

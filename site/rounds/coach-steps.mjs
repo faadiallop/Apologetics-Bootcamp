@@ -24,6 +24,8 @@ export function stepLine(step, began) {
   switch (step.kind) {
     case "start":
       return `${at} the site asked him${step.part === "coach" ? " as the coach" : ""}, with ${step.messages} messages${step.resumed ? " (his session resumed)" : ""}; the last: ${quote(step.last)}`;
+    case "began":
+      return `${at} the model began, with ${step.with} (${step.cached} tokens read from the cache, ${step.wrote} written to it, ${step.fresh} neither)`;
     case "text":
       return `${at} he said${step.coach ? "" : " (the member's words only)"}: ${quote(step.said)}`;
     case "tool":
