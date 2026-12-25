@@ -1,10 +1,10 @@
 # Lines found on Dec. 25, 2026, and not added
 
-These lines were gathered from the groups' own pages, forums and talks when all six banks were filled out (`harvest-log.md`, 2026-12-25), and stand in no row. A later round can begin here instead of searching again. The words are ours; the link leads to the source's own. "Sound" means that a critic read the line against its page and the bank and would have kept it: it was left out because it is seldom said, stands near a row, or leads away from the group's one argument. "Not judged" means that no critic read it.
+These lines were gathered from the groups' own pages, forums and talks when all six banks were filled out (`harvest-log.md`, 2026-12-25), and were given no row of their own. A later round can begin here instead of searching again. The words are ours; the link leads to the source's own. "Sound" means that a critic read the line against its page and the bank and would have kept it: it was left out because it is seldom said, stands near a row, or leads away from the group's one argument. "Not judged" means that no critic read it.
 
 ## Islam
 
-209 lines gathered, 147 of them in rows, 62 left out.
+211 lines gathered, 149 of them in rows, 62 left out.
 
 **Sound**
 
@@ -74,12 +74,12 @@ These lines were gathered from the groups' own pages, forums and talks when all 
 - *Answer to the gospel:* God never asked for perfection; he knows we fail, and forgives ([thegospelcoalition.org](https://www.thegospelcoalition.org/article/questions-muslim-ask/)): row 151 has the same quotation.
 - *Steamroll:* You gave no verse in the words I asked for, so I win that point; next ([probe.org](https://probe.org/conversation-with-a-muslim/)): row 200 and row 204 say it.
 - *Side issue:* When Jesus returns he will follow the Twelfth Imam ([indcatholicnews.com](https://www.indcatholicnews.com/news/48990)): a Christian writer's own summary; no Shia speaker is quoted.
-- If you truly knew you were going to heaven, you would not fear death or want to live longer ([aboutislam.net](https://aboutislam.net/reading-islam/understanding-islam/that-time-a-christian-evangelist-taught-me-about-trusting-god/)): the same words on the same assurance as the line above.
+- If you truly knew you were going to heaven, you would not fear death or want to live longer ([aboutislam.net](https://aboutislam.net/reading-islam/understanding-islam/that-time-a-christian-evangelist-taught-me-about-trusting-god/)): the same words on the same assurance as the line under Sound, "No one really knows he is saved".
 - God's word cannot be changed, but Jeremiah shows that the copy in men's hands was ([aboutislam.net](https://aboutislam.net/counseling/ask-about-islam/people-book-change-books/)): row 117 has the same verse and the same sentence.
 
 ## Jehovah's Witnesses
 
-170 lines gathered, 132 of them in rows, 38 left out.
+173 lines gathered, 135 of them in rows, 38 left out.
 
 **Sound**
 
@@ -130,7 +130,7 @@ These lines were gathered from the groups' own pages, forums and talks when all 
 
 ## Jewish people
 
-160 lines gathered, 132 of them in rows, 28 left out.
+161 lines gathered, 133 of them in rows, 28 left out.
 
 **Sound**
 
@@ -171,7 +171,7 @@ These lines were gathered from the groups' own pages, forums and talks when all 
 
 ## Atheism
 
-167 lines gathered, 130 of them in rows, 37 left out.
+169 lines gathered, 132 of them in rows, 37 left out.
 
 **Sound**
 
@@ -221,7 +221,7 @@ These lines were gathered from the groups' own pages, forums and talks when all 
 
 ## Icon veneration
 
-123 lines gathered, 105 of them in rows, 18 left out.
+124 lines gathered, 106 of them in rows, 18 left out.
 
 **Sound**
 
@@ -252,7 +252,7 @@ These lines were gathered from the groups' own pages, forums and talks when all 
 
 ## Latter-day Saints
 
-180 lines gathered, 148 of them in rows, 32 left out.
+181 lines gathered, 149 of them in rows, 32 left out.
 
 **Sound**
 

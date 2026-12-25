@@ -21,12 +21,13 @@ const cells = (l: string) => l.split(/(?<!\\)\|/).slice(1, -1).map((c) => c.trim
 const rowsOf = (text: string) => text.split("\n").filter((l) => /^\| *\d+ *\|/.test(l)).map(cells);
 const numbers = (text: string) => [...new Set(rowsOf(text).map((r) => Number(r[0])))].sort((a, b) => a - b);
 
-/** Every practice the site can start: a topic of the group's with a kind of member. */
-const practices = (g: GroupId) => PRACTICE_TOPICS[g].flatMap((t) => practiceMembers(g).map((member) => {
+/** Every practice the site can start: a topic of the group's with a kind of member. Started once for all the tests. */
+const started = new Map(GROUP_IDS.map((g) => [g, PRACTICE_TOPICS[g].flatMap((t) => practiceMembers(g).map((member) => {
   const start = practiceStart(g, { topic: t.id, member }, () => 0);
   if ("error" in start) throw new Error(start.error);
   return start;
-}));
+}))]));
+const practices = (g: GroupId) => started.get(g)!;
 const prompt = (g: GroupId, part: "member" | "coach", rows?: Parameters<typeof coachRequest>[3]) => coachRequest(g, "practice", part, rows).system;
 const text = (blocks: { text: string }[]) => blocks.map((b) => b.text).join("\n");
 /** The kind of member, or the church, that a row's label names after its moment: "*Side issue, Ex-Christian:*", "*Orthodox:*". */
@@ -95,10 +96,10 @@ describe("what a practice is given of them", () => {
   it("holds no row marked for another kind of member, or for the other church", () => {
     const churches: Record<string, string[]> = { "Cradle Orthodox": ["Orthodox"], "Cradle Catholic": ["Catholic"], "Eastern Catholic": ["Catholic"], "Anglo-Catholic": [], "Convert apologist": ["Orthodox", "Catholic"], Priest: ["Orthodox", "Catholic"] };
     for (const g of GROUP_IDS) {
-      const further = new Map(rowsOf(more(g)).map((r) => [Number(r[0]), label(r[1])]));
+      const further = new Map(rowsOf(more(g)).map((r) => [Number(r[0]), label(r[1])])), kinds = practiceMembers(g);
       for (const { topic, member } of practices(g)) for (const n of numbers(text(prompt(g, "member", topic.more)))) {
         const marked = further.get(n) ?? "", where = `${g}, ${topic.id}, ${member}: row ${n}, ${marked}`;
-        for (const other of practiceMembers(g).filter((k) => k !== member)) expect(marked, where).not.toBe(other);
+        for (const other of kinds.filter((k) => k !== member)) expect(marked, where).not.toBe(other);
         const church = marked.match(/^(Orthodox|Catholic)\b/)?.[1];
         if (g === "icon-veneration" && church) expect(churches[member], where).toContain(church);
       }

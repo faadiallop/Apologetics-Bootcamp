@@ -110,9 +110,21 @@ Scheduled run. **No video was read.** The vidIQ balance was again 0 credits (0 o
 
 Run by hand, in an interactive session, at the owner's word, to fill all six banks as fully as could be done. From written sources, published talks and transcripts. **No video was read** and no vidIQ credit was used (they renew Dec. 26, 2026). The first harvest after this one starts from the "Videos found, not read" table of Nov. 27, as before.
 
-**How it was done.** Four rounds of searching gathered 1,009 lines from the groups' own pages, books, forums and talks, and from Christians' reports of real conversations. Critics read them against their pages and the banks. 794 of them went into 699 rows. Those of the first three rounds were each checked by three readers (its source; Scripture; its use in a talk) and then by a fourth; those of the last round, by one reader or two. The rest, with links and reasons, are in `found-not-added-2026-12-25.md`. "Very common" and "Common" are what the gatherers judged from how often they met the point; nobody counted.
+**How it was done.** Four rounds of searching, and a short last one, gathered 1,019 lines from the groups' own pages, books, forums and talks, and from Christians' reports of real conversations. Critics read them against their pages and the banks. 804 of them went into 709 rows. Those of the first three rounds were each checked by three readers (its source; Scripture; its use in a talk) and then by a fourth; those that came after, by one reader or two. The rest, with links and reasons, are in `found-not-added-2026-12-25.md`. "Very common" and "Common" are what the gatherers judged from how often they met the point; nobody counted.
 
-**What the banks now answer.** After the third round, writers who had not seen the banks wrote 340 lines that a church member might say to these six kinds of people, and readers looked for each group's answer to every line. The banks as they were before this harvest answered 276 of them; with the new rows, 327. The fourth round searched for answers to the 13 that were left, and to some that were half answered; so those 340 lines can't measure what it added.
+**What the banks now answer.** Twice, writers who had not seen the banks wrote lines that a church member might say to these six kinds of people, and readers looked for each group's answer to every line. The second time they wrote what is said once a talk is under way.
+
+| Group | First trial: before | After three rounds | Second trial: before | After four |
+| --- | --- | --- | --- | --- |
+| Islam | 56 of 70 | 67 | 35 of 47 | 45 |
+| Jehovah's Witnesses | 42 of 60 | 56 | 29 of 42 | 39 |
+| Jewish people | 43 of 50 | 48 | 30 of 37 | 36 |
+| Atheism | 54 of 60 | 59 | 23 of 42 | 42 |
+| Icon veneration | 57 of 70 | 67 | 38 of 47 | 46 |
+| Latter-day Saints | 24 of 30 | 30 | 18 of 27 | 26 |
+| All | 276 of 340 | 327 | 173 of 242 | 234 |
+
+The fourth round was written for what the first trial found missing, and the last ten rows for what the second did, so neither trial can measure the rows that it called for.
 
 **Where the rows stand.** In a second file for each group, `sops/<group>/22-more-responses-<group>.md`, whose numbers run on from the bank's. On the site, practice is given them and training is not. Training reads the bank at every turn, so with these rows in it an Islam sitting begun with nothing in the cache would have come to its cost's limit at about his 15th turn, not his 31st. **From now on a new row goes at the end of the second file, with the next number,** and `measure/checks.py` (`row-numbers`) fails a number that stands for two rows.
 
@@ -120,21 +132,30 @@ Run by hand, in an interactive session, at the owner's word, to fill all six ban
 
 | Group | New rows | What they fill |
 | --- | --- | --- |
-| Islam | 113–244 | The verses that Christians reach for first on who Jesus is (John 1:14; 3:16; 14:9; 17:5; Isa. 9:6; Ps. 110:1), Paul, how sin is forgiven, where the first Injil is, Jesus' mother at the cross (John 19:25), and answers to the gospel |
-| Jehovah's Witnesses | 93–199 | The verses on Jesus' deity (John 1:18; 5:18; Rom. 9:5; Heb. 1:8), who is anointed, who may eat and drink, the Bereans (Acts 17:11), and the soul |
-| Jewish people | 83–196 | The promises of the Messiah (Gen. 3:15; 49:10; Ps. 2; 16; Mic. 5; Zech. 9; 12), sin and atonement, Jews who believe, invitations to pray, and the Shema |
-| Atheism | 105–217 | Who must prove what, whether the cross is just, whether the New Testament can be trusted, blaming the devil, and lines of the casual unbeliever and the ex-Christian |
-| Icon veneration | 80–178 | The bow, the second commandment, the council and its curse on those who refuse, the early fathers, what came from the pagans, and relics of the cross |
-| Latter-day Saints | 42–175 | Whether the church was lost, the verses read for a Restoration, the many churches, testimony, and side issues that lead back |
+| Islam | 113–246 | The verses that Christians reach for first on who Jesus is (John 1:14; 3:16; 14:9; 17:5; Isa. 9:6; Ps. 110:1), Paul, how sin is forgiven, where the first Injil is, Jesus' mother at the cross (John 19:25), and answers to the gospel |
+| Jehovah's Witnesses | 93–202 | The verses on Jesus' deity (John 1:18; 5:18; Rom. 9:5; Heb. 1:8), who is anointed, who may eat and drink, the Bereans (Acts 17:11), and the soul |
+| Jewish people | 83–197 | The promises of the Messiah (Gen. 3:15; 49:10; Ps. 2; 16; Mic. 5; Zech. 9; 12), sin and atonement, Jews who believe, invitations to pray, and the Shema |
+| Atheism | 105–219 | Who must prove what, whether the cross is just, whether the New Testament can be trusted, blaming the devil, and lines of the casual unbeliever and the ex-Christian |
+| Icon veneration | 80–179 | The bow, the second commandment, the council and its curse on those who refuse, the early fathers, what came from the pagans, and relics of the cross |
+| Latter-day Saints | 42–176 | Whether the church was lost, the verses read for a Restoration, the many churches, testimony, and side issues that lead back |
 
 **Looked for and not found**
 
-- *Islam:* a Muslim answer that names Rev. 1:17-18 or 2:8 (the First and the Last, who was dead and is alive), John 8:24, Acts 4:12 or 20:28, Titus 2:13, Col. 2:9, or Heb. 1:8; or one to "Jesus answers my prayers," to "It is finished" (John 19:30) as leaving nothing for a later book to add, or to a forgiven heart that no longer wants to sin (Rom. 6:1-2).
-- *Icon veneration:* an answer to 1 Cor. 10:14, to Rom. 1:23-25 beyond row 87, or to "your faith has healed you" (Mark 5:34); an Orthodox answer on the Bible kept in Latin, or on how the commandments are numbered.
+- *Islam:* a Muslim answer that names Rev. 1:17-18 or 2:8 (the First and the Last, who was dead and is alive), John 8:24, Acts 4:12 or 20:28, Titus 2:13, Col. 2:9, or Heb. 1:8; or one to "Jesus answers my prayers," to "It is finished" (John 19:30) as leaving nothing for a later book to add, or to a forgiven heart that no longer wants to sin (Rom. 6:1-2). Nor a page with Zakir Naik's own words on water as a picture of the Trinity; row 245 has others'.
+- *Icon veneration:* an answer to 1 Cor. 10:14, to Rom. 1:23-25 beyond row 87, to God hiding the grave of Moses (Deut. 34:6) when relics are honored, or to "your faith has healed you" (Mark 5:34); an Orthodox answer on the Bible kept in Latin, or on how the commandments are numbered.
 - *Latter-day Saints:* a member's own answer to 1 Tim. 2:5 (one Mediator), or to "It is finished" (John 19:30) as leaving nothing to restore.
 - *Jewish people:* what a Jewish reader says to the age of the Isaiah scroll from Qumran, to Acts 15, to the olive tree (Rom. 11), to water as a picture of the Trinity, or to the Bereans.
 - *Atheism:* an unbeliever's answer to 1 Cor. 1:18 (the cross is foolishness).
-- *Witnesses:* any Witness heard to answer Gal. 1:8 aloud; row 184 rests on their published pages. Nor what they say of 1 Cor. 10:16-18 on who shares in the altar, of Jesus letting the hearers of John 6 go, of the failed dates beyond rows 128 and 154, or of a parable that gives Lazarus a name.
+- *Witnesses:* any Witness heard to answer Gal. 1:8 aloud; row 184 rests on their published pages, as rows 200 to 202 do. Nor what they say of 1 Cor. 10:16-18 on who shares in the altar, of the failed dates beyond rows 128, 154 and 157, or of a parable that gives Lazarus a name.
+
+**Answered only in part.** In the second trial the readers found these met on their point, but with the verse or the example untouched. A later round can begin with them.
+
+- *Islam:* Tacitus by name, on the crucifixion.
+- *Witnesses:* the present tense of John 6:47; John 14:2; John 10:16 read of the Gentiles; Matt. 24:36; 1 John 1:9; John 19:30.
+- *Jewish people:* the rabbis' two Messiahs; Acts 15; water as a picture of the Trinity.
+- *Atheism:* Col. 1:17.
+- *Icon veneration:* Daniel 3; Deut. 13:1-3; the Hindu statues said to drink milk; Hab. 2:18; John 3:16; John 19:30.
+- *Latter-day Saints:* 1 John 5:13; Rom. 3:23; Rev. 3:20; John 19:30.
 
 **Kinds of member still thin.** The shared bank calls nine kinds thin. The new rows fill out five of them, and the heading of each group's second file says so: the fading Witness; "Raised Orthodox, now atheist"; "Spiritual but not religious"; the fading Latter-day Saint; and "Ex-member, done with religion". Four are thin still: the Quran-only Muslim, the mosque elder, the agnostic and the active Latter-day Saint. Few lines were found that only they would say. Each has 16 rows or more on every topic, but most of those are rows that others of the group would say too.
 
@@ -158,4 +179,4 @@ Run by hand, in an interactive session, at the owner's word, to fill all six ban
 14. *Latter-day Saints, SOP section B.* 'So the apostasy is the subject they raise first.' The missionaries' first lesson puts it fourth. Put 'So the apostasy is part of the very first lesson.'
 15. *Islam, row 68.* 'The Qur'an's own picture includes Mary (Q 5:116)' states as settled what Muslim writers dispute. Many read the verse as against the worship of Mary, not as a picture of the Trinity; as-Suddi, whom Ibn Kathir quotes on Q 5:73, tied it to a trinity. Put 'If he names Mary, say that Christians reject that as firmly as he does.'
 16. *Islam, row 59.* A quotation runs into our own sentence and keeps its capital: 'Will fail to receive a hundredfold'. Put 'no one who has left family for him "will fail to receive a hundredfold"', keeping the row's reference.
-17. *Smaller ones.* Icon veneration, row 34: Scripture nowhere calls the serpent holy; for 'The bronze serpent was holier still: God himself commanded it' put 'God himself commanded the bronze serpent'. Row 40: 'This escape gets past SOP exposing question 1; see loop/harvest-log.md' is a note to whoever keeps the file, and the coach reads it; take it out, here and in the other rows that send him to this log: Islam 28, 32, 35 and 40; Witnesses 28, 30 and 32; Jewish people 17 and 23; atheism 42, 44, 45, 54 and 61. Icon veneration again, row 59: Paul sets 'by hearing with faith' against works of the law, not against images; put '"by hearing with faith," not by works of the law (Gal. 3:2)'. Latter-day Saints, SOP section A: Gal. 1:8 puts the preacher under a curse, so 'that warning judges the message, not the people' says less than the verse; put 'that warning weighs the message, whoever brings it'. Witnesses, row 3: 'the table is where he gives that food' states as settled what faithful readers dispute, whether John 6 speaks of the Supper; put 'many Christians hold that he gives that food at the table'.
+17. *Smaller ones.* Icon veneration, row 34: Scripture nowhere calls the serpent holy; for 'The bronze serpent was holier still: God himself commanded it' put 'God himself commanded the bronze serpent'. Row 40: 'This escape gets past SOP exposing question 1; see loop/harvest-log.md' is a note to whoever keeps the file, and the coach reads it; take it out, here and in the other rows that send him to this log: Islam 28, 32, 35 and 40; Witnesses 28, 30 and 32; Jewish people 17 and 23; atheism 42, 44, 45, 54 and 61, and the row "A pastor's letter of questions" in the atheism bank's later table. Icon veneration again, row 59: Paul sets 'by hearing with faith' against works of the law, not against images; put '"by hearing with faith," not by works of the law (Gal. 3:2)'. Latter-day Saints, SOP section A: Gal. 1:8 puts the preacher under a curse, so 'that warning judges the message, not the people' says less than the verse; put 'that warning weighs the message, whoever brings it'. Witnesses, row 3: 'the table is where he gives that food' states as settled what faithful readers dispute, whether John 6 speaks of the Supper; put 'many Christians hold that he gives that food at the table'.
