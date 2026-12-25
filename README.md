@@ -1,6 +1,6 @@
 # Apologetics Boot Camp
 
-A Claude skill that trains a Christian, from beginner up, to bring Muslims, Jehovah's Witnesses, Jewish people, atheists, or members of any false religion or cult, to Christ. It explains the method, teaches a beginner each part before testing it, drills in spoken role-play, coaches after each conversation, and keeps going until the trainee can do it himself and teach someone else.
+A Claude skill that trains a Christian, from beginner up, to bring Muslims, Jehovah's Witnesses, Jewish people, atheists, Latter-day Saints, Hindus, or members of any false religion or cult, to Christ. It explains the method, teaches a beginner each part before testing it, drills in spoken role-play, coaches after each conversation, and keeps going until the trainee can do it himself and teach someone else.
 
 The skill and the SOPs it trains from are in this repo. The thought-and-word rules it applies when it coaches are kept in [faadiallop/foundations](https://github.com/faadiallop/foundations), in the `thought-and-word` plugin.
 

@@ -97,18 +97,18 @@ Three kinds of point recur in every group:
 
 ## Hindus (`hinduism.md`)
 
-1. **Questions and pictures the writer built.** The question that exposes the flaw and the replies to each answer (`argument-14` to `18`), the wrecked car (`argument-7`, `13`), "If I do better from today, who pays for yesterday?" (`know-them-3`), the lamp (`know-them-5`), and the judge and the robbed mother (`their-answers-2`). No record was found of a Hindu being asked "who pays?" in these words, so what he is likely to answer is put together from what Hindu teachers write about karma and pardon.
+1. **Questions and pictures the writer built.** The question that exposes the flaw and the replies to each answer (`argument-14` to `18`), the wrecked car (`argument-7`, `13`), "If I do better from today, who pays for yesterday?" (`know-them-3`), the lamp (`know-them-5`), the friend whose pardon you ask (`their-answers-2`), and the judge and the robbed mother (`their-answers-3`). No record was found of a Hindu being asked "who pays?" in these words, so what he is likely to answer is put together from what Hindu teachers write about karma and pardon.
 2. **Tactic examples the writer built.** The question about the man born blind (`tactic-taking-the-roof-off`), "Is that one true too?" (`tactic-suicide`), the lines for each interruption (`tactic-steamroller`), and the rescue from quoted swamis (`tactic-rescues`), since no such exchange with a Hindu was found.
-3. **The strongest answer is joined from several writers.** `their-answers-5` to `7` put together what devotees have written: that God is just and forgives, that karma is burned up, and that Krishna takes sins and isn't harmed.
+3. **The strongest answer is joined from several writers.** `their-answers-6` to `8` put together what devotees have written: that God is just and forgives, that karma is burned up, and that Krishna takes sins and isn't harmed.
 4. **What the argument may not claim.** Check that these limits are drawn where you want them:
     - `argument-3`: karma is never said to have no way out.
-    - `argument-9`: the car shows only that forgiving has a cost; that sin must be answered for with a life is known from God's word alone.
-    - `their-answers-7`: no one is told that Hindus never think of God as taking sin.
-5. **When other gods are named.** The teaching opens with no word against them. `foundation-8`, `foundation-9` and `their-answers-14` tell the trainee where he stands, and `gospel-5` and `bridge-6` call the Hindu to leave them.
-6. **His parents.** `their-answers-18` has the trainee pronounce on no one's parents, and not hide that Christ is the only Savior.
+    - `argument-9`: the car shows only that forgiving has a cost. Conscience knows that wrong deserves death (Rom. 1:32); that God would give his own life for us is known from his word alone.
+    - `their-answers-8`: no one is told that Hindus never think of God as taking sin.
+5. **When other gods are named.** The teaching opens with no word against them. `foundation-8`, `foundation-9` and `their-answers-15` tell the trainee where he stands, and `gospel-5` and `bridge-7` call the Hindu to leave them.
+6. **His parents.** `their-answers-19` has the trainee pronounce on no one's parents, and not hide that Christ is the only Savior.
 7. The Gita is quoted in a translation of 1909, with "Thy" and "thee" (`argument-4`, `argument-5`), because it is a Hindu's own and out of copyright. It may sound old when it is spoken.
 8. Wording that is the writer's sense of the material:
     - `foundation-10`: "every man knows as much in his heart" stands for Romans 1:32 and 2:14–15.
-    - `their-answers-16`: "the Judge does right" is Genesis 18:25, given without its reference.
+    - `their-answers-17`: "the Judge does right" is Genesis 18:25, given without its reference.
     - `background-6`: that it is "Jesus alone" who offends rests on one Indian pastor's report.
 9. Not taught as pieces: food, caste and the British beyond one line (`tactic-staying-on-topic`), and the answers to an invitation in bank rows 76 to 82.
