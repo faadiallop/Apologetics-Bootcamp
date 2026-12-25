@@ -6,7 +6,7 @@ Source: skill stamp f77faf9e
 
 ## opening-beginner
 
-First, the method. We ask questions instead of making speeches, so that he can weigh the point for himself. Christ silenced his opponents with questions, and Greg Koukl's book Tactics trains this skill.
+First, the method. We ask questions instead of making speeches, so that the Hindu can weigh the point for himself. Christ silenced his opponents with questions, and Greg Koukl's book Tactics trains this skill.
 
 Next, the argument. Karma says that whoever does wrong must pay for it, yet many Hindus also ask God to forgive them; that leaves one question, who pays when God forgives, and the Bible answers that God has paid it himself, in Jesus Christ, for all who trust him.
 
@@ -18,7 +18,7 @@ Would you like to begin with some background on who Hindus are and what they bel
 
 ## opening-not-beginner
 
-First, the method. We ask questions instead of making speeches, so that he can weigh the point for himself. Christ silenced his opponents with questions, and Greg Koukl's book Tactics trains this skill.
+First, the method. We ask questions instead of making speeches, so that the Hindu can weigh the point for himself. Christ silenced his opponents with questions, and Greg Koukl's book Tactics trains this skill.
 
 Next, the argument. Karma says that whoever does wrong must pay for it, yet many Hindus also ask God to forgive them; that leaves one question, who pays when God forgives, and the Bible answers that God has paid it himself, in Jesus Christ, for all who trust him.
 
@@ -172,7 +172,7 @@ expect: Once, and then judgment.
 
 ## foundation-12
 
-say: Paul was "deeply disturbed in his spirit" by the idols of Athens, yet he began with what he had seen in the men themselves: "I see that in every way you are very religious." That is Acts seventeen. Come to a Hindu as a man whose debt was paid, not as a better man.
+say: Paul was "deeply disturbed in his spirit" by the idols of Athens, yet in Acts seventeen he began, "Men of Athens, I see that in every way you are very religious." Come to a Hindu as a man whose debt was paid, not as a better man.
 
 check: How did Paul begin in Athens, though the idols disturbed him?
 
@@ -196,7 +196,7 @@ expect: That they must be paid off, and that we must pray to God to forgive them
 
 ## know-them-3
 
-say: The everyday Hindu loves family and festivals and says that all religions are one. Of a wrong he will say, "Karma sees to it. I try to live well." Ask him, "If I do better from today, who pays for yesterday?"
+say: The everyday Hindu loves family and festivals and says that all religions are one. Of a wrong he may say, "Karma sees to it. I try to live well." Ask him, "If I do better from today, who pays for yesterday?"
 
 check: What do you ask the everyday Hindu?
 
@@ -212,7 +212,7 @@ expect: When you have asked God to forgive you, how do you know that he has?
 
 ## know-them-5
 
-say: Vedanta is teaching drawn from the Upanishads, and the student of it whom you will most likely meet follows Advaita, the school that says that all is one, so that sin is only ignorance. Ask him, "When I light a lamp, the dark is gone. But if I broke something of yours in the dark, does the lamp mend it?"
+say: Vedanta is teaching drawn from the Upanishads. The student of it you will most likely meet follows Advaita, the school that says that all is one, and that your true Self is that one, so sin is only ignorance. Ask him, "When I light a lamp, the dark is gone. But if I broke something of yours in the dark, does the lamp mend it?"
 
 check: What does the lamp do, and what does it not do?
 
@@ -268,7 +268,7 @@ expect: Many Hindus also ask God to forgive them.
 
 ## argument-5
 
-say: In the Gita Krishna also says, "I will liberate thee from all sins; grieve not." Devotees read that as a promise of pardon, but teachers of Advaita read it as release through knowing that nothing exists but the Self. So quote it to a devotee, and not to a student of Advaita.
+say: In the Gita Krishna also tells Arjuna to take refuge in him alone, and says, "I will liberate thee from all sins; grieve not." Devotees read that as a promise of pardon, but teachers of Advaita read it as release through knowing that nothing exists but the Self. So quote it to a devotee, and not to a student of Advaita.
 
 check: To whom do you quote that verse, and to whom not?
 
@@ -324,7 +324,7 @@ expect: God himself, in Christ.
 
 ## argument-12
 
-say: Now the questions, in order. First, "What do you believe happens when a person does wrong?" Then speak of yourself: "I have done wrong, and I ask God to forgive me. Do you ever ask him that?"
+say: Now the questions, in order. First, "What do you believe happens when a person does wrong?" Then speak of yourself, as a man who needs forgiveness too and not as his accuser: "I have done wrong, and I ask God to forgive me. Do you ever ask him that?"
 
 check: Why do you speak of your own wrong before you ask about his?
 
@@ -334,17 +334,17 @@ expect: So that you come as a man who needs forgiveness too, not as his accuser.
 
 say: Next ask, "If God forgives a wrong, what happens to it?" Let him answer in his own way. Then bring it down to daily life: "If a friend wrecks your car and you forgive him, who pays for the car?"
 
-check: What do you ask after he says that God forgives?
+check: Which two questions do you ask here?
 
-expect: What happens to the wrong; then, who pays for the car when you forgive a friend.
+expect: If God forgives a wrong, what happens to it? And if you forgive a friend who wrecks your car, who pays for it?
 
 ## argument-14
 
-say: Then comes the question that exposes the flaw, and you wait in silence after it. "You told me that whoever does wrong must pay, and you ask God to forgive you. If God forgives you, who pays?"
+say: Then comes the question that exposes the flaw, asked in his own words: "You told me that whoever does wrong must pay, and you ask God to forgive you. If God forgives you, who pays?" If he hasn't told you both halves, ask only the last part. Then wait in silence.
 
 check: Say the question that exposes the flaw in your own words.
 
-expect: You say that whoever does wrong must pay, and you ask God to forgive you; if God forgives you, who pays?
+expect: You say that whoever does wrong must pay, and you ask God to forgive you; if God forgives you, who pays? (If he hasn't told you both halves, only the last part.)
 
 ## argument-15
 
@@ -468,11 +468,11 @@ expect: That a man born blind earned it; ask gently whether he would say so to h
 
 ## tactic-just-the-facts
 
-say: Just the Facts catches a claim built on a wrong fact, and your chance comes when he rests on one; the question is, "What exactly is the claim? Is it accurate?" If he says that Jesus taught many births, for he called John the Baptist Elijah, ask, "How did Elijah die?" He didn't; he was taken up to heaven alive.
+say: Just the Facts catches a claim built on a wrong fact, and your chance comes when he rests on one; the question is, "What exactly is the claim? Is it accurate?" If he says that Jesus taught many births, for he called John the Baptist Elijah, ask, "How did Elijah die?" He didn't; he was taken up to heaven alive. John came, says Luke one, verse seventeen, "in the spirit and power of Elijah."
 
 check: Why can't John the Baptist be Elijah born again?
 
-expect: Elijah never died; he was taken up to heaven alive. (John also said that he was not Elijah.)
+expect: Elijah never died; he was taken up to heaven alive. John came in his spirit and power. (John also said that he was not Elijah.)
 
 ## their-answers-1
 
@@ -524,21 +524,37 @@ expect: Grant that God is just and forgives; ask what becomes of the wrong.
 
 ## their-answers-7
 
+say: If he says that true repentance satisfies justice, don't speak against repentance, for God calls us to it. Say, "I hope that I've truly repented too. But being sorry changes tomorrow. Who answers for yesterday?"
+
+check: What does being sorry change, and what does it leave?
+
+expect: It changes tomorrow; it leaves yesterday's wrong, and someone must answer for that.
+
+## their-answers-8
+
+say: If he says that the one who was hurt only reaped his own karma, ask, "Then did the man who robbed him do wrong, or only give him his due?" If he did wrong, the question still stands: who answers for it?
+
+check: What do you ask about the man who did the robbing?
+
+expect: Did he do wrong, or only give the other his due?
+
+## their-answers-9
+
 say: If he says that it is burned up, ask, "If the record is burned, who answered for what was written in it?" The Bible says that God canceled our debt too, but it says how: he nailed it to the cross.
 
 check: What does "burned up" leave unsaid?
 
 expect: Who answered for what was written in the record.
 
-## their-answers-8
+## their-answers-10
 
-say: Then ask, "What does your book say that it cost him?" Some devotees say that Krishna can take the sins of others and isn't harmed by it; others say that he suffers no one's sins. So don't say that no Hindu thinks of God as taking sin.
+say: Some devotees say that Krishna can take the sins of others and isn't harmed by it, so don't say that no Hindu thinks of God as taking sin. Ask, "What does your book say that it cost him?" Then ask, "May I read you what it cost God to forgive me?" and read Isaiah fifty-three, verses five and six, which speak of Jesus.
 
-check: What must you not say to a devotee, and what do you ask instead?
+check: What do you ask about Krishna, and what do you read him next?
 
-expect: Not that no Hindu thinks of God as taking sin; ask what his book says it cost.
+expect: What his book says it cost Krishna; then Isaiah fifty-three, verses five and six, on what it cost God to forgive me.
 
-## their-answers-9
+## their-answers-11
 
 say: He may ask you, "How do you know that you are forgiven?" Be ready: not by how you feel, and not by how well you trust. Jesus said it aloud to sinners, he died for it, God raised him, and he promises it to everyone who believes in him.
 
@@ -546,7 +562,7 @@ check: How do you know that you are forgiven?
 
 expect: Because Jesus said it to sinners, died for it, was raised, and promises it to all who believe in him; not because of a feeling.
 
-## their-answers-10
+## their-answers-12
 
 say: If he asks, "When Jesus forgives a thief, who pays the man he robbed?", say that the thief pays his neighbor back what he can, as Zacchaeus did. But every wrong is against God too, and that he could never pay; Jesus bore it.
 
@@ -554,15 +570,23 @@ check: What does the forgiven thief still do?
 
 expect: He pays back his neighbor what he can; what he owed God, Jesus bore.
 
-## their-answers-11
+## their-answers-13
 
-say: He may say, "My guru takes it on himself," or, "Shiva drank the poison for us." Agree that someone has to bear it, and ask, "Did he bear your sins, and is it finished?" Jesus had nothing of his own to pay, and in John nineteen, verse thirty he said, "It is finished."
+say: He may say, "My guru takes it on himself," or, "Shiva drank the poison for us." Agree that someone has to bear it, and ask, "Did he bear your sins, and is it finished?" Jesus had nothing of his own to pay; he bore ours, and in John nineteen, verse thirty he said, "It is finished."
 
 check: What do you ask about the guru?
 
 expect: Did he bear your sins, and is it finished?
 
-## their-answers-12
+## their-answers-14
+
+say: In the story of Shiva, a poison threatened all the worlds, so he swallowed it, and it turned his throat blue. Honor the story, and ask, "Was the poison your sin, or a danger to the world?"
+
+check: What do you ask about the poison?
+
+expect: Whether it was his own sin, or a danger to the world.
+
+## their-answers-15
 
 say: If he says, "You can't punish an innocent man for the guilty," agree, for the Bible says so too. But Jesus was no stranger seized by a court. He is God the Son, whom we had wronged; he gave his own life, he joins to himself all who trust him, and he rose.
 
@@ -570,7 +594,7 @@ check: Why isn't the cross the punishing of a stranger?
 
 expect: Jesus is God the Son, whom we had wronged; he gave his own life, joins his people to himself, and rose.
 
-## their-answers-13
+## their-answers-16
 
 say: He may say, "If it's all paid, people will sin as they please." Answer that Jesus died to free us from sin itself, not only from its fruit. Whoever comes to him is made new, and learns to hate what it cost.
 
@@ -578,7 +602,7 @@ check: What did Jesus die to free us from?
 
 expect: Sin itself, not only its fruit.
 
-## their-answers-14
+## their-answers-17
 
 say: If he says, "I'm a good person, not a sinner," don't argue about how bad he is. Ask, "Have you ever done to someone what you would hate to have done to you? I have." Then say, "Jesus said that he came to call sinners, so he came for me."
 
@@ -586,15 +610,23 @@ check: Whom do you confess as a sinner first?
 
 expect: Yourself.
 
-## their-answers-15
+## their-answers-18
 
-say: If he says, "I already accept Jesus; he is an avatar too," ask, "What did he come to do, and did he finish it?" Avatars are said to come again in every age, but Hebrews nine, verse twenty-six says that Jesus came "once for all" to do away with sin. So he can't be given a place beside other gods.
+say: If he says, "My god answers my prayers," be glad with him, and don't argue over who answered. Say, "I thank the God who made us, for every good gift comes from him. What has he done about the wrongs we've done?"
+
+check: Whom do you thank for the good that he has received?
+
+expect: The God who made us, for every good gift comes from him.
+
+## their-answers-19
+
+say: If he says, "I already accept Jesus; he is an avatar too," ask, "What did he come to do, and did he finish it?" Avatars are said to come again in every age. Jesus came "once for all" to do away with sin, says Hebrews nine, verse twenty-six, and he will come again, the same Jesus, so he can't be given a place beside other gods.
 
 check: How does Jesus differ from an avatar?
 
-expect: Avatars are said to come again in every age; Jesus came once for all, to do away with sin.
+expect: Avatars are said to come again in every age; Jesus came once for all, to do away with sin, and he will come again, the same Jesus.
 
-## their-answers-16
+## their-answers-20
 
 say: If he says that Jesus suffered for his own karma, ask, "What wrong had he done?" In John eight, verse forty-six he asked his enemies, "Which of you can prove Me guilty of sin?", and the thief who died beside him said, "this man has done nothing wrong."
 
@@ -602,7 +634,7 @@ check: Who said that Jesus had done nothing wrong?
 
 expect: The thief who died beside him.
 
-## their-answers-17
+## their-answers-21
 
 say: If he says that many births are fairer than one life and then hell, ask, "Do you find that you owe less each year, or more?" The Bible says that the Judge does right, and that he came and died for sinners, so no one needs another life to be forgiven. Speak of judgment with tears, not as a threat.
 
@@ -610,7 +642,7 @@ check: Why does no one need another life to be forgiven?
 
 expect: Because Jesus came and died for sinners; forgiveness is offered now.
 
-## their-answers-18
+## their-answers-22
 
 say: He may say, "The Bible is your book, not mine." Agree, and tell him that you aren't asking him to grant it before he reads it. Ask, "Would you read one Gospel with me, and judge Jesus for yourself?"
 
@@ -618,7 +650,7 @@ check: What do you ask him to do with the Bible?
 
 expect: Read one Gospel with you, and judge Jesus for himself.
 
-## their-answers-19
+## their-answers-23
 
 say: If he asks, "Are my parents in hell?", never pronounce on them. Say, "God is their judge, not I, and he will do what is right. I can tell you what he offers you today." If he presses, don't hide that Christ is the only Savior.
 
@@ -626,7 +658,7 @@ check: What do you never do when he asks about his parents?
 
 expect: Pronounce on them; God is their judge.
 
-## their-answers-20
+## their-answers-24
 
 say: If he says that conversion breaks up families, grieve with him where it was done badly, and say that no gift hangs on his answer. Christ sent a man home to tell his own people, and he commands us to honor father and mother. He also asks to be loved above them, and you must not hide that.
 
@@ -634,13 +666,21 @@ check: What does Christ command about parents, and what does he ask for himself?
 
 expect: To honor them; and to be loved above them.
 
-## their-answers-21
+## their-answers-25
 
-say: Watch your own words. Don't speak as if Krishna were God and could forgive, or were Christ by another name; say, "Your book says." And don't say that Hindus have no peace or no forgiveness; rest on who Jesus is and what he did.
+say: Watch your own words. Don't speak as if Krishna were God and could forgive, or were Christ by another name; say, "Your book says." And don't say that Hindus have no peace, or that they know nothing of forgiveness, for they pray for it; rest on who Jesus is and what he did.
 
 check: What do you say, so as not to speak as if Krishna were God?
 
 expect: "Your book says."
+
+## their-answers-26
+
+say: Eat with him gladly, and go to his home at a festival if he asks you, but don't join in the worship. If he tells you that the food was offered to a god, decline it kindly: "Thank you for thinking of me. I worship Jesus alone, so I can't take this, but I'd love to eat with you."
+
+check: What do you do if he tells you that the food was offered to a god?
+
+expect: Decline it kindly, because you worship Jesus alone, and say that you would love to eat with him.
 
 ## gospel-1
 
@@ -708,9 +748,9 @@ expect: Thank him, park the point, and give the reason for your hope.
 
 ## bridge-3
 
-say: Show him who paid with a story. Friends carried to Jesus a man who couldn't walk, and in Mark two, verse five Jesus said to him, "Son, your sins are forgiven." Those who heard it asked, "Who can forgive sins but God alone?", so ask your friend, "Were they right?"
+say: Show him who paid with a story. Four men carried to Jesus a man who couldn't walk, and in Mark two, verse five Jesus said to him, "Son, your sins are forgiven." Some teachers of the law thought in their hearts, "Who can forgive sins but God alone?", and Jesus knew it, so ask your friend, "Were they right?"
 
-check: What did those who heard Jesus ask?
+check: What did the teachers of the law think in their hearts?
 
 expect: Who can forgive sins but God alone?
 
@@ -732,7 +772,7 @@ expect: Or he will think that forgiving cost nothing.
 
 ## bridge-6
 
-say: Then ask about today: "How would you know, today, that your debt is paid?" He may answer calmly that there will be another life. Ask, "What will settle it then that hasn't settled it now?"
+say: Then ask about today: "How would you know, today, that your debt is paid?" If he answers calmly that there will be another life, ask, "What will settle it then that hasn't settled it now?" Then give your own reason: Jesus paid it, and God raised him.
 
 check: What do you ask if he says that there will be another life?
 

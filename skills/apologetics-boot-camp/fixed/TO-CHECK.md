@@ -97,18 +97,26 @@ Three kinds of point recur in every group:
 
 ## Hindus (`hinduism.md`)
 
-1. **Questions and pictures the writer built.** The question that exposes the flaw and the replies to each answer (`argument-14` to `18`), the wrecked car (`argument-7`, `13`), "If I do better from today, who pays for yesterday?" (`know-them-3`), the lamp (`know-them-5`), the friend whose pardon you ask (`their-answers-2`), and the judge and the robbed mother (`their-answers-3`). No record was found of a Hindu being asked "who pays?" in these words, so what he is likely to answer is put together from what Hindu teachers write about karma and pardon.
+1. **Questions and pictures the writer built.** The question that exposes the flaw and the replies to each answer (`argument-14` to `18`), the wrecked car (`argument-7`, `13`), "If I do better from today, who pays for yesterday?" (`know-them-3`), the lamp (`know-them-5`), the friend whose pardon you ask (`their-answers-2`), and the judge and the robbed mother (`their-answers-3`). So are the questions in `know-them-4`, `know-them-6`, `their-answers-1`, `6` to `9`, `13`, `14` and `18`, `tactic-practical-suicide` and `bridge-6`, for which the lesson names no source. No record was found of a Hindu being asked "who pays?" in these words, so what he is likely to answer is put together from what Hindu teachers write about karma and pardon.
 2. **Tactic examples the writer built.** The question about the man born blind (`tactic-taking-the-roof-off`), "Is that one true too?" (`tactic-suicide`), the lines for each interruption (`tactic-steamroller`), and the rescue from quoted swamis (`tactic-rescues`), since no such exchange with a Hindu was found.
-3. **The strongest answer is joined from several writers.** `their-answers-6` to `8` put together what devotees have written: that God is just and forgives, that karma is burned up, and that Krishna takes sins and isn't harmed.
+3. **The strongest answer is joined from several writers.** `their-answers-6` to `10` put together what devotees have written: that God is just and forgives, that true repentance is what justice wants, that the one who was hurt reaped his own karma, that karma is burned up, and that Krishna takes sins and isn't harmed.
 4. **What the argument may not claim.** Check that these limits are drawn where you want them:
     - `argument-3`: karma is never said to have no way out.
     - `argument-9`: the car shows only that forgiving has a cost. Conscience knows that wrong deserves death (Rom. 1:32); that God would give his own life for us is known from his word alone.
-    - `their-answers-8`: no one is told that Hindus never think of God as taking sin.
-5. **When other gods are named.** The teaching opens with no word against them. `foundation-8`, `foundation-9` and `their-answers-15` tell the trainee where he stands, and `gospel-5` and `bridge-7` call the Hindu to leave them.
-6. **His parents.** `their-answers-19` has the trainee pronounce on no one's parents, and not hide that Christ is the only Savior.
+    - `their-answers-10`: no one is told that Hindus never think of God as taking sin.
+5. **When other gods are named.** The teaching opens with no word against them. `foundation-8`, `foundation-9` and `their-answers-19` tell the trainee where he stands. `their-answers-18` has him thank the God who made us when a Hindu says that his god answered a prayer, and `their-answers-25` has him not speak "as if Krishna were God and could forgive." `gospel-5` and `bridge-7` call the Hindu to leave them.
+6. **His parents.** `their-answers-23` has the trainee pronounce on no one's parents, and not hide that Christ is the only Savior.
 7. The Gita is quoted in a translation of 1909, with "Thy" and "thee" (`argument-4`, `argument-5`), because it is a Hindu's own and out of copyright. It may sound old when it is spoken.
 8. Wording that is the writer's sense of the material:
     - `foundation-10`: "every man knows as much in his heart" stands for Romans 1:32 and 2:14–15.
-    - `their-answers-17`: "the Judge does right" is Genesis 18:25, given without its reference.
+    - `their-answers-21`: "the Judge does right" is Genesis 18:25, given without its reference.
+    - `their-answers-26`: he eats with a Hindu gladly, and declines only what he is told was offered to a god. This is 1 Corinthians 10:27–28, given without its reference. Check that this is the line you want drawn.
     - `background-6`: that it is "Jesus alone" who offends rests on one Indian pastor's report.
-9. Not taught as pieces: food, caste and the British beyond one line (`tactic-staying-on-topic`), and the answers to an invitation in bank rows 76 to 82.
+9. Not taught as pieces, though the lesson or the bank holds them:
+    - cows, caste and the British, beyond one line (`tactic-staying-on-topic`);
+    - the answers to an invitation (bank rows 76 to 82);
+    - two answers to `argument-18`, "Yes, each for his own people" and "Yes, so I'm covered too," and John 14:6;
+    - the father who forgives his son and has him mend the window (`argument-15`), and the Vedanta student's "In daily life we keep morality" (row 121);
+    - that Ramanuja reads Gita 18:66 much as the devotees do (`argument-5`);
+    - the replies on Exodus 34:7's next words, on "a cruel human sacrifice," and on what Prabhupada said of Jesus;
+    - that God asks less of the one who was given less (`their-answers-21`).
