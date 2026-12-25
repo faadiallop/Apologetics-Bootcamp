@@ -12,7 +12,7 @@ Next, the argument. It comes from the Sikh scripture, a book of hymns called the
 
 Why this way? A pastor who was once a Sikh says that arguing feels to Sikhs like an attack on their way of life. This way starts where a Sikh is glad, with an account torn up, and finds no fault with his Gurus. It asks one honest question, and the cross is the answer to it.
 
-Here is what will happen. First come short lessons. Then come practice conversations, where I play a Sikh and coach you after each, mostly on what you find hardest. Once your questions uncover the flaw every time, you'll learn to cross to the gospel. That waits only in the training, because the crossing starts from what the questions uncover; in a real conversation you turn to Christ every time. Last come real conversations, and you'll teach someone else.
+Here is what will happen. First come short lessons. Then come practice conversations, where I play a Sikh and coach you after each, mostly on what you find hardest. Once you can ask the questions well, you'll learn to cross to the gospel. That waits only in the training, because the crossing starts from the answers your questions bring; in a real conversation you turn to Christ every time. Last come real conversations, and you'll teach someone else.
 
 If you know little about Sikhs, would you like to begin with some background on who they are?
 
@@ -24,7 +24,7 @@ Next, the argument. It comes from the Sikh scripture, a book of hymns called the
 
 Why this way? It starts where a Sikh is glad, with an account torn up, and finds no fault with his Gurus. It asks one honest question, and the cross is the answer to it.
 
-Here is what will happen. We start with a practice conversation, where I play a Sikh and coach you after it. Then we practice what you find hardest, and I'll teach each part before we drill it. Once your questions uncover the flaw every time, you'll learn to cross to the gospel. That waits only in the training, because the crossing starts from what the questions uncover; in a real conversation you turn to Christ every time. Last come real conversations, and you'll teach someone else.
+Here is what will happen. We start with a practice conversation, where I play a Sikh and coach you after it. Then we practice what you find hardest, and I'll teach each part before we drill it. Once you can ask the questions well, you'll learn to cross to the gospel. That waits only in the training, because the crossing starts from the answers your questions bring; in a real conversation you turn to Christ every time. Last come real conversations, and you'll teach someone else.
 
 ## background-1
 
@@ -460,7 +460,7 @@ expect: When we do wrong, what becomes of it, as you see it?
 
 ## argument-23
 
-say: Then ask, "Could anyone do enough good to clear his own account, or is it all God's gift?" When he has answered, read with him, on his phone, the line on page two hundred sixty-one: "Because of the balance due on his account, he can never be released." The same page says that everything is done by God; read that with him too, and say that the wrong you did was your own.
+say: Then ask, "Could anyone do enough good to clear his own account, or is it all God's gift?" When he has answered, read with him, on his phone, the line on page two hundred sixty-one: "Because of the balance due on his account, he can never be released." The same page says that everything is done by God; read that with him too, and say that the wrongs you have done are your own, not God's.
 
 check: After he has answered, what do you read together?
 
@@ -540,11 +540,11 @@ expect: If he only puts up with it, what does that say to the man I ruined? (If 
 
 ## argument-33
 
-say: This argument does not take your friend all the way to the cross. He may grant that God bears our sins, and still ask why it took a death. Tell him openly that the argument does not prove it, and that we know it because God has said so: "The wages of sin is death," Romans six, verse twenty-three.
+say: This argument does not take your friend all the way to the cross. He may grant that God bears our sins, and still ask why it took a death. Tell him openly that your questions don't prove it, and that we know it because God has said so: "The wages of sin is death," Romans six, verse twenty-three.
 
 check: If he asks why it took a death, what do you tell him?
 
-expect: That God has said so: the wages of sin is death. (Say openly that the argument does not prove it.)
+expect: That God has said so: the wages of sin is death. (Say openly that your questions don't prove it.)
 
 ## tactic-gather
 
@@ -680,7 +680,7 @@ say: He may say that the True Guru pays the debt; many Sikhs mean God himself, o
 
 check: On what do you both agree?
 
-expect: That the debtor can't pay his own debt. (Then ask what it cost the one who paid. If he says that it cost nothing, grant it, and ask about the wrong itself.)
+expect: That the debtor can't pay his own debt. (Then ask what it cost the one who paid. If he says that it cost nothing, grant that God can give back all that was lost, and ask about the wrong itself.)
 
 ## their-answers-6
 
