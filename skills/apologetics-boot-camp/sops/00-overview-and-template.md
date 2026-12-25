@@ -55,7 +55,7 @@ Every SOP opens with a header and a short version. The long version then runs th
 
 ## Index of groups
 
-Seven SOPs are drafted so far. Further groups are added as new files in this same form.
+Each group's SOP is listed here. Further groups are added as new files in this same form.
 
 | SOP name | Group | Core argument | Main source | Status | File |
 | --- | --- | --- | --- | --- | --- |

@@ -51,11 +51,12 @@ const ANSWERED: Record<GroupId, Record<string, string[]>> = {
     "many-churches": ["Jer. 17:9", "Luke 24:32"],
   },
   "hebrew-israelites": {
-    "curse": ["Gal. 3:10", "Gal. 3:13"],
-    "which-law": ["Gal. 2:16", "Rom. 2:13", "Gal. 3:10", "Gal. 5:2", "Rom. 6:14", "Rom. 8:2", "John 19:30", "Heb. 10:1–14"],
+    "curse": ["Gal. 3:10", "Gal. 3:13", "Gal. 3:14", "Acts 3:19"],
+    "which-law": ["Gal. 2:16", "Rom. 2:13", "Gal. 3:10", "Gal. 3:13", "Gal. 5:2", "Rom. 6:14", "Rom. 8:2", "John 19:30", "Heb. 10:1–14"],
     "nations": ["Gen. 12:3", "Matt. 28:19", "John 3:16", "Acts 2:5", "Acts 10:1", "Acts 15:19–29", "Rom. 2:29", "Rom. 9:24", "Rom. 10:12", "Rom. 11:17",
-      "Gal. 3:8", "Gal. 3:14", "Gal. 3:28", "Gal. 3:29", "Eph. 2:15", "1 John 2:2", "Rev. 7:9", "Isa. 56:3–7", "Jer. 31:31"],
-    "commandments-grace": ["Acts 3:19", "Acts 16:31", "Rom. 4:5", "Eph. 2:9", "Titus 2:11", "1 Pet. 2:6", "Deut. 6:25", "Rom. 8:2", "John 19:30", "Heb. 10:1–14"],
+      "Gal. 3:8", "Gal. 3:13", "Gal. 3:14", "Gal. 3:28", "Gal. 3:29", "Eph. 2:15", "1 John 2:2", "Rev. 7:9", "Isa. 56:3–7", "Jer. 31:31"],
+    "commandments-grace": ["Acts 3:19", "Acts 16:31", "Rom. 4:5", "Eph. 2:9", "Titus 2:11", "1 Pet. 2:6", "Deut. 6:25", "Rom. 8:2", "John 19:30", "Heb. 10:1–14", "Gal. 3:10", "Gal. 3:13", "Rom. 6:14"],
+    "suffering": ["Gal. 3:13", "Gal. 3:28", "Gal. 3:29"],
   },
 };
 

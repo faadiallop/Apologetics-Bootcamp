@@ -10,7 +10,7 @@ First, the method. We ask questions instead of making speeches, so a Hebrew Isra
 
 Next, the argument. It is called the Curse Bearer. Scripture says Christ took the curse of the law on himself, so that Abraham's blessing would come to every nation by faith; so if our own obedience lifts the curse, Christ died for nothing.
 
-Why this way? Talks with Hebrew Israelites often stall on race, ancestry and history, and you don't have to settle any of it. This way starts with the hurt he feels most, and asks one thing: who lifts the curse?
+Why this way? Talks with Hebrew Israelites often stall on race, ancestry and history, and you don't have to settle any of it. They believe that their people are Israel, and many say that Israel is under a curse that only keeping the commandments will lift. This way asks them one thing: who lifts the curse?
 
 Here is what will happen. First come short lessons. Then come practice conversations, where I play a Hebrew Israelite and coach you after each, mostly on what you find hardest. Then you'll learn to cross to the gospel. In a real conversation you do that every time; here it waits until your questions are sure, because it crosses from what they uncover. Last come real conversations, and you'll teach someone else.
 
@@ -60,7 +60,7 @@ expect: Because groups differ; one group's words or deeds must not be laid on an
 
 ## background-5
 
-say: Many join to learn who they are, and why their people suffered. One deacon says that he came "searching for answers as to why my people were always being oppressed."
+say: Many join to learn who they are, and why their people suffered. One deacon of Israel United in Christ says that he came "searching for answers as to why my people were always being oppressed."
 
 check: What two things do many come to learn?
 
@@ -92,11 +92,11 @@ expect: A different gospel.
 
 ## foundation-2
 
-say: The promise came first. God told Abraham, "all the families of the earth will be blessed through you," Genesis twelve, verse three, and counted him righteous for believing, Genesis fifteen, verse six. The law came four hundred and thirty years later.
+say: The promise came first. God told Abraham, "all the families of the earth will be blessed through you," Genesis twelve, verse three, and counted him righteous when he believed, Genesis fifteen, verse six. The law came four hundred and thirty years later.
 
 check: Which came first, the promise or the law?
 
-expect: The promise, by 430 years; God counted Abraham righteous for believing.
+expect: The promise, by 430 years; God counted Abraham righteous when he believed.
 
 ## foundation-3
 
@@ -124,7 +124,7 @@ expect: No; the way out is Christ, received by faith.
 
 ## foundation-6
 
-say: We are not saying that the commandments don't matter. We keep them because he has saved us, not in order to be saved, Ephesians two, verses eight to ten.
+say: We are not saying that the commandments don't matter. We keep them because Christ has saved us, not in order to be saved, Ephesians two, verses eight to ten.
 
 check: Why does a Christian keep God's commandments?
 
@@ -132,11 +132,11 @@ expect: Because Christ has saved him, not in order to be saved.
 
 ## foundation-7
 
-say: And we are not saying that believers no longer suffer. What is gone is condemnation: "Who is there to condemn us?", Romans eight, verse thirty-four. The last of the curse goes when Christ returns, Revelation twenty-two, verse three.
+say: And we are not saying that believers no longer suffer. What is gone is condemnation: "Who is there to condemn us?", Romans eight, verse thirty-four. One day suffering will be gone too: "there will be no more death or mourning or crying or pain," Revelation twenty-one, verse four.
 
 check: What is gone now, for those who are in Christ?
 
-expect: Condemnation. (The last of the curse goes when he returns.)
+expect: Condemnation. (One day suffering will be gone too.)
 
 ## foundation-8
 
@@ -148,11 +148,11 @@ expect: What he needed to hear that no one said, or any question that lets him g
 
 ## foundation-9
 
-say: When he speaks of slavery, call it wicked, as Moses did: "Whoever kidnaps another man must be put to death," Exodus twenty-one, verse sixteen.
+say: When he speaks of slavery, call what was done wicked. Men were stolen and sold, and Moses' law says, "Whoever kidnaps another man must be put to death," Exodus twenty-one, verse sixteen.
 
-check: What do you call slavery, when he speaks of it?
+check: When he speaks of slavery, what do you call what was done?
 
-expect: Wicked, as Moses did. (His law put the man-stealer to death.)
+expect: Wicked. (Moses' law put the man-stealer to death.)
 
 ## foundation-10
 
@@ -172,7 +172,7 @@ expect: Loss, beside knowing Christ; so there is no need to argue race or ancest
 
 ## foundation-12
 
-say: Speak gently, and don't judge the man in front of you by a preacher on a street corner. You want God to open his eyes, not to win. Sharp words are only for those who lead others astray.
+say: Speak gently, and don't judge the man in front of you by a preacher on a street corner. You want God to open his eyes, not to win. Sharp words are only for those who lead others astray, and even then true and brief.
 
 check: What do you want for him?
 
@@ -252,7 +252,7 @@ expect: Scattered Israelites who lived like the nations; so ask what he means be
 
 ## know-them-10
 
-say: Those who receive the New Testament mostly teach faith in Christ and keeping the commandments together; only the animal sacrifices ended, they say. So don't tell him that he believes in works. Ask, "What is your part?" and then, "Have you done it?"
+say: Those who receive the New Testament mostly teach faith in Christ and keeping the commandments together; only the animal sacrifices ended, they say. So don't tell him that he believes in works alone. Ask, "What is your part?" and then, "Have you done it?"
 
 check: He says that we need faith and works together. What do you ask him?
 
@@ -308,7 +308,7 @@ expect: On everyone who does not do everything written in the law; one stumble b
 
 ## argument-5
 
-say: Which of us has done it? None, so God's own people pleaded for mercy. Solomon, praying ahead for an Israel taken captive, says that "there is no one who does not sin," First Kings eight, verse forty-six. What he asks for them, when they repent, is mercy: "May You forgive Your people."
+say: Which of us has done it? None, so God's own people pleaded for mercy. Solomon prays ahead for the day when Israel is taken captive, and says that "there is no one who does not sin," First Kings eight, verse forty-six. What he asks for them, when they repent, is mercy: "May You forgive Your people."
 
 check: What does Solomon ask God to do for the captives?
 
@@ -316,7 +316,7 @@ expect: Forgive them, for there is no one who does not sin.
 
 ## argument-6
 
-say: Daniel's enemies could find no fault in him, yet he confesses "my sin and that of my people Israel," Daniel nine, verse twenty. He pleads, not "because of our righteous acts, but because of Your great compassion," verse eighteen.
+say: Daniel was a captive in Babylon. His enemies could find no fault in him, yet he confesses "my sin and that of my people Israel," Daniel nine, verse twenty. He pleads, not "because of our righteous acts, but because of Your great compassion," verse eighteen.
 
 check: On what does Daniel rest his plea?
 
@@ -332,7 +332,7 @@ expect: A ram, and then he would be forgiven; paying it back did not clear him.
 
 ## argument-8
 
-say: Paul says it outright. On the cross, "Christ redeemed us from the curse of the law by becoming a curse for us," Galatians three, verse thirteen. And he quotes Moses: "Cursed is everyone who is hung on a tree."
+say: Paul says it outright. On the cross, "Christ redeemed us from the curse of the law by becoming a curse for us," Galatians three, verse thirteen; to redeem is to buy free. And he quotes Moses: "Cursed is everyone who is hung on a tree."
 
 check: How did Christ redeem us from the curse?
 
@@ -348,7 +348,7 @@ expect: "The cross," because men have been lynched on trees. (And Moses speaks o
 
 ## argument-10
 
-say: The prophets said it first. Isaiah says that "the LORD has laid upon Him the iniquity of us all," Isaiah fifty-three, verse six. And God answers Daniel with the Messiah, who will be "cut off," that is, put to death, Daniel nine, verse twenty-six.
+say: The prophets said it first. Isaiah says of God's Servant that "the LORD has laid upon Him the iniquity of us all," Isaiah fifty-three, verse six, and that he is made "a guilt offering," like the ram in Leviticus six. And God answers Daniel with the Messiah, who will be "cut off," that is, put to death, Daniel nine, verse twenty-six.
 
 check: What does Isaiah say that the LORD laid on him?
 
@@ -356,7 +356,7 @@ expect: The iniquity of us all. (And Daniel's Messiah is cut off, that is, put t
 
 ## argument-11
 
-say: How do we know that the curse is off? God raised him. He "was raised to life for our justification," Romans four, verse twenty-five.
+say: How do we know that the curse is off? God raised Jesus. He "was raised to life for our justification," Romans four, verse twenty-five; to justify is to count righteous.
 
 check: How do we know that the curse is off?
 
@@ -372,7 +372,7 @@ expect: To every nation, the Gentiles, in Christ Jesus, by faith.
 
 ## argument-13
 
-say: God promised it before there was an Israelite: "all the families of the earth will be blessed through you," Genesis twelve, verse three. And the Lamb bought people "from every tribe and tongue and people and nation," Revelation five, verse nine.
+say: God promised it before there was an Israelite: "all the families of the earth will be blessed through you," Genesis twelve, verse three. And Christ, the Lamb, bought people "from every tribe and tongue and people and nation," Revelation five, verse nine.
 
 check: When did God promise to bless all the families of the earth?
 
@@ -396,7 +396,7 @@ expect: To Daniel 9, to ask what Daniel pleads, and then to Isaiah 53.
 
 ## argument-16
 
-say: Read from his King James, and read on, for many proofs stop early. Psalm forty-four, verses nine to fourteen, is taught as the curse. Verse seventeen says, "All this has come upon us, though we have not forgotten You."
+say: Read from his King James, and read on, for many proofs stop early. The Israel of God teaches Psalm forty-four, verses nine to fourteen, as the curse. Verse seventeen says, "All this has come upon us, though we have not forgotten You."
 
 check: Why do you read on past the verse he quotes?
 
@@ -404,11 +404,11 @@ expect: Because many proofs stop early. (In Psalm 44:17 the people who suffer sa
 
 ## argument-17
 
-say: In his King James, Galatians three, verse eight, God "would justify the heathen through faith." Ours says the Gentiles. To him the heathen are everyone who is not Israel. So if he says that Gentiles are scattered Israelites, ask, "Who are the heathen?"
+say: In his King James, Galatians three, verse eight, God "would justify the heathen through faith"; ours says the Gentiles. If he says that these heathen are Israelites who had become like the nations, ask, "Which promise is Paul quoting?" It is Genesis twelve, verse three: "all the families of the earth will be blessed through you."
 
-check: What do you ask if he says that Gentiles are scattered Israelites?
+check: He says that the heathen in Galatians three are really Israelites. What do you ask him?
 
-expect: Who the heathen are, in Galatians 3:8 in his King James.
+expect: Which promise Paul is quoting: Genesis 12:3, to all the families of the earth.
 
 ## argument-18
 
@@ -436,11 +436,11 @@ expect: That sin no longer matters; so honor the law and name repentance before 
 
 ## argument-21
 
-say: Now the questions, in order. First ask, "How did you come to this?" Hear his story, and let him be the first to use the word curse. Then ask, "What brought it, and what takes it away?"
+say: Now the questions, in order. First ask, "How did you come to this?" Hear his story, and let him be the first to use the word curse. Then ask, "What brought it, and what takes it away?" and, "What did Christ do about it?"
 
 check: Who should be the first to use the word curse?
 
-expect: He should; then ask what brought it and what takes it away.
+expect: He should; then ask what brought it, what takes it away, and what Christ did about it.
 
 ## argument-22
 
@@ -476,19 +476,19 @@ expect: How much of the law is our part. (Everything, by Galatians 3:10.)
 
 ## tactic-gather
 
-say: Find out what he believes before you answer it. When he uses a loaded word or states his view loosely, ask, "What do you mean by that?" If he says, "We've been cursed as a people," hear him out, then ask, "What brought it, and what takes it away?" Then say his view back to him until he agrees that you have it.
+say: Find out what he believes before you answer it. When he uses a loaded word or states his view loosely, ask, "What do you mean by that?" If he says, "We've been cursed as a people," hear him out, then ask, "What brought it, and what takes it away?" and, "What did Christ do about it?" Then say his view back to him until he agrees that you have it.
 
 check: He says, "We've been cursed as a people." What do you ask him?
 
-expect: Once he has been heard: what brought it and what takes it away, or what he means by cursed. No answer or argument yet.
+expect: Once he has been heard: what brought it and what takes it away, what Christ did about it, or what he means by cursed. No answer or argument yet.
 
 ## tactic-burden-of-proof
 
 say: Whoever makes a claim gives the reasons for it. So when he makes a main claim, don't argue against it. Ask, "How did you come to that conclusion?" If he says that only obedience breaks the curse, ask, "Where does Scripture say that our obedience lifts it?"
 
-check: He says that the Gentiles in Galatians are scattered Israelites. What do you ask him?
+check: He says that "works of the law" means only the sacrifices. What do you ask him?
 
-expect: For his reasons, such as what in the letter shows it. Not an argument against it.
+expect: For his reasons, such as how he knows that, or what in the letter shows it. Not an argument against it.
 
 ## tactic-rescues
 
@@ -500,11 +500,11 @@ expect: Stop persuading and find out: ask him to slow down and stay in one passa
 
 ## tactic-staying-on-topic
 
-say: When he raises a side issue, take the way back that fits. Let a passing jab pass. Answer a real question in a sentence, then ask, "Can we come back to that once we've finished Galatians three?" If he keeps drifting, say so: "I asked who lifts the curse, and we've moved to the Sabbath. Could we finish the first?" But when he raises slavery, or any wrong done to him or his people, don't park it. Hear him first.
+say: When he raises a side issue, take the way back that fits. Let a passing jab pass. Answer a real question in a sentence, then park it: "Can we come back to that once we've finished Galatians three?" If he keeps drifting, say so: "I asked who lifts the curse, and we've moved to the Sabbath. Could we finish the first?" But when he raises slavery, or any wrong done to him or his people, don't park it. Hear him out, and only then ask, "When you're ready, can we go back to Galatians three?"
 
 check: What do you hear first, and never park?
 
-expect: Slavery, racism, or any wrong done to him or his people.
+expect: Slavery, racism, or any wrong done to him or his people. (Once he has been heard, ask to go back to Galatians three.)
 
 ## tactic-steamroller
 
@@ -532,7 +532,7 @@ expect: To state his point, such as, are you saying that we must keep them all? 
 
 ## tactic-suicide
 
-say: Some views fail by their own standard. He trusts keeping the law to lift the curse. But in the law itself, on the Day of Atonement, the priest brought blood once a year for all Israel's sins, Leviticus sixteen. So when he says that we must keep the laws we broke, ask, "On the Day of Atonement, what made Israel clean: their keeping, or the blood?" If he says the blood, ask, "And whose blood is that now?"
+say: Some views fail by their own standard. He trusts keeping the law to lift the curse. But in the law itself, on the Day of Atonement, the priest brought in blood once a year for all Israel's sins, Leviticus sixteen. So ask, "On the Day of Atonement, what made Israel clean: their keeping, or the blood?" If he says their keeping, ask, "Then why did the priest bring in blood?" If he says the blood, ask, "And whose blood is that now?"
 
 check: He says, "The same laws we broke are the same laws we must keep." What do you ask him?
 
@@ -540,7 +540,7 @@ expect: On the Day of Atonement, what made Israel clean: their keeping, or the b
 
 ## tactic-practical-suicide
 
-say: Some views can be held but not lived by. He says that we must keep all the commandments, yet he counts on mercy when he breaks one. So ask, "On the day you break a commandment, what do you stand on: your obedience, or Christ's blood?" If he says that he breaks none, read First John one, verse eight: "If we say we have no sin, we deceive ourselves."
+say: Some views can be held but not lived by. He says that we must keep all the commandments, yet he counts on mercy when he breaks one. So ask, "On the day you break a commandment, what do you stand on: your obedience, or Christ's blood?" If he says that the blood covers us where we fall short, ask, "And where don't we fall short?" If he says that he breaks none, read First John one, verse eight: "If we say we have no sin, we deceive ourselves."
 
 check: He says, "There is mercy in Christ," for the commandment he can't keep. What do you ask him?
 
@@ -580,37 +580,53 @@ expect: Does it leave the curse on, or grant that Christ took it off?
 
 ## their-answers-2
 
-say: He may say that there are two curses. Christians differ on that too, so don't argue it. Ask, "He took one. Who takes off the other?" If he says, "We do," ask, "With how much of the law?"
+say: He may say that nothing is left to lift, but that our keeping holds us under Christ's blood. The Israel of God teaches so. Don't take it for a yes; ask, "On the day you break a commandment, what do you stand on: your obedience, or Christ's blood?"
+
+check: He says that our keeping holds us under Christ's blood. What do you ask him?
+
+expect: On the day you break a commandment, what do you stand on: your obedience, or Christ's blood?
+
+## their-answers-3
+
+say: He may say that there are two curses: the curse of sin and death, which Christ took, and the curses of Deuteronomy twenty-eight, which are still on Israel. Christians differ on whether they are one curse or two, so don't argue it. Ask, "He took one. Who takes off the other?" If he says, "We do," ask, "With how much of the law?"
 
 check: He says that there are two curses, and that we lift the second. What do you ask him?
 
 expect: With how much of the law? (First: he took one; who takes off the other?)
 
-## their-answers-3
+## their-answers-4
 
-say: He may say that the curse isn't lifted until Christ returns. Then ask, "Who ends it, he or our obedience?"
+say: He may say that the curse isn't lifted until Christ returns. Then ask, "Who ends it, he or our obedience?" If he says that Christ waits for Israel to repent, read how God sent him "to bless you by turning each of you from your wicked ways," Acts three, verse twenty-six, and ask, "Who does the turning?"
 
 check: What do you ask if he says that it isn't lifted until Christ returns?
 
-expect: Who ends it, he or our obedience?
+expect: Who ends it, he or our obedience? (If he says that Christ waits for Israel to repent: who does the turning?)
 
-## their-answers-4
+## their-answers-5
 
-say: He may say that only Israel was under the curse. Don't contest it. Ask, "Suppose so. Is it off Israel?" Then read why Christ did it: that the blessing "would come to the Gentiles in Christ Jesus," Galatians three, verse fourteen.
+say: He may say that only Israel was under the curse. Don't contest it; ask, "Suppose so. Is it off Israel?" Then read why Christ did it: that the blessing "would come to the Gentiles in Christ Jesus," Galatians three, verse fourteen.
 
 check: What do you ask if he says that only Israel was under the curse?
 
 expect: Is it off Israel? (Then read verse 14: that the blessing would come to the Gentiles.)
 
-## their-answers-5
-
-say: He may say that only Israel can be saved. Ask, "Before there was an Israelite, God promised to bless all the families of the earth. Who are they?" If he says scattered Israelites, there were none yet. If he says blessed but not saved, read Galatians three, verse eight: God "would justify the Gentiles by faith."
-
-check: He says that those families are blessed, but not saved. What do you read him?
-
-expect: Galatians 3:8: God would justify the Gentiles by faith.
-
 ## their-answers-6
+
+say: He may say that only Israel can be saved. Ask, "Before there was an Israelite, God promised to bless all the families of the earth. Who are they?" If he says the tribes of Israel, read what God tells Israel in Amos three, verse two, "Only you have I known from all the families of the earth," and ask, "Is Israel all those families, or one of them?"
+
+check: He says that all the families of the earth are the tribes of Israel. What do you ask him?
+
+expect: Is Israel all those families, or one of them? (In Amos 3:2 God sets Israel apart from "all the families of the earth.")
+
+## their-answers-7
+
+say: He may say that the nations are blessed, but not saved. Let Paul say what the blessing is: God "would justify the Gentiles by faith," that is, count them righteous, Galatians three, verse eight.
+
+check: He says that the nations are blessed, but not saved. What do you read him?
+
+expect: Galatians 3:8: God would justify the Gentiles by faith, that is, count them righteous.
+
+## their-answers-8
 
 say: He may say that Christ died so that Israel could repent and keep the law. Ask, "Did he redeem us, or give us the chance to redeem ourselves?" Paul says, "Christ redeemed us," Galatians three, verse thirteen.
 
@@ -618,15 +634,15 @@ check: He says that Christ died so that Israel could repent. What do you ask him
 
 expect: Did he redeem us, or give us the chance to redeem ourselves?
 
-## their-answers-7
+## their-answers-9
 
-say: He may say that only Israel can repent. Have him read Acts eleven, verse eighteen: "God has granted even the Gentiles repentance unto life."
+say: He may say that only Israel can repent. Have him read what the church in Jerusalem said of Cornelius, a Roman soldier: "God has granted even the Gentiles repentance unto life," Acts eleven, verse eighteen. If he says that Cornelius was an Israelite, read that the men with Peter "were astounded," Acts ten, verse forty-five, and ask, "Then what shocked them?"
 
 check: What do you have him read if he says that only Israel can repent?
 
-expect: Acts 11:18: God has granted even the Gentiles repentance unto life.
+expect: Acts 11:18: God has granted even the Gentiles repentance unto life. (If he says that Cornelius was an Israelite: then what shocked the men with Peter?)
 
-## their-answers-8
+## their-answers-10
 
 say: He may say that Paul means only the law of sacrifice. Grant that the sacrifices ended in Christ. But sacrifice was God's remedy for sin, so ask, "Did Christ redeem us from the curse, or from the remedy?"
 
@@ -634,7 +650,7 @@ check: He says that Paul means only the law of sacrifice. What do you ask him?
 
 expect: Either: did Christ redeem us from the curse, or from the remedy? Or: which of the curses in Deuteronomy 27, which Paul quotes, is about sacrifice?
 
-## their-answers-9
+## their-answers-11
 
 say: He may say that to obey is better than sacrifice. It is, and if we had obeyed, we would need no sacrifice. But we have not, and One did: Christ came to do God's will, and by that will we are made holy, Hebrews ten, verse ten.
 
@@ -642,15 +658,23 @@ check: How do you answer that to obey is better than sacrifice?
 
 expect: Amen; if we had obeyed we would need no sacrifice. We have not, and One did.
 
-## their-answers-10
+## their-answers-12
 
-say: He may say that sacrifice was only for sins of ignorance. Ask, "Have all of yours been in ignorance?" David "despised the command of the LORD," and when he confessed it, Nathan said, "The LORD has taken away your sin," Second Samuel twelve, verse thirteen.
+say: He may say that sacrifice was only for sins of ignorance. Ask, "Have all of yours been in ignorance?" David "despised the command of the LORD," and when he confessed it, the prophet Nathan said, "The LORD has taken away your sin," Second Samuel twelve, verse thirteen.
 
 check: He says that sacrifice was only for sins of ignorance. What do you ask him?
 
 expect: Have all of yours been in ignorance? (David's was not; he confessed it, and the LORD took it away.)
 
-## their-answers-11
+## their-answers-13
+
+say: He may read on in Second Samuel twelve: the sword stays on David's house, and his child dies. Grant that a forgiven man may still suffer, and ask, "So was David cursed, or blessed?" David answers, "Blessed is he whose transgressions are forgiven," Psalm thirty-two, verse one.
+
+check: He says that David was forgiven, and still his child died. What do you ask him?
+
+expect: Was David cursed, or blessed? (David himself says, "Blessed.")
+
+## their-answers-14
 
 say: He may ask why his people still suffer. Hear him first. Then read Romans eight with him: Christ's own people are "considered as sheep to be slaughtered," yet nothing can part them from his love. So suffering is no proof of a curse.
 
@@ -658,55 +682,63 @@ check: He asks why his people still suffer. What do you do first?
 
 expect: Hear him. (Then: Christ's own people suffer too, and nothing parts them from his love, so suffering is no proof of a curse.)
 
-## their-answers-12
+## their-answers-15
 
-say: His strongest answer is Deuteronomy thirty: return and obey, and God will bring you back from captivity. Grant it. God does call his people: "Return to Me, and I will return to you," Malachi three, verse seven. And he does restore them.
+say: His strongest answer is Deuteronomy thirty: return and obey, and God will bring you back from captivity, which to him is life in America and other lands. Grant it. God does call his people: "Return to Me, and I will return to you," Malachi three, verse seven. And he does restore them.
 
 check: What do you grant him first?
 
 expect: That God calls his people to return, and restores them.
 
-## their-answers-13
+## their-answers-16
 
-say: Then ask, "And who turns them?" A captive prays, "Restore me, that I may return," Jeremiah thirty-one, verse eighteen. So have him read Isaiah forty-four, verse twenty-two, and ask, "Which comes first there, the redeeming or the returning?" It says, "Return to Me, for I have redeemed you."
+say: Then ask, "And who turns them?" A captive prays, "Restore me, that I may return," Jeremiah thirty-one, verse eighteen. So have him read Isaiah forty-four, verse twenty-two, and ask, "When God says, 'Return to Me,' what has he already done?" The verse answers, "I have redeemed you."
 
-check: In that verse of Isaiah, which comes first, the redeeming or the returning?
+check: In that verse of Isaiah, when God says, "Return to Me," what has he already done?
 
-expect: The redeeming: "Return to Me, for I have redeemed you."
+expect: Redeemed them. (Or: blotted out their sins.)
 
-## their-answers-14
+## their-answers-17
 
-say: Then ask what those who came home had done. Daniel, near the end of a captivity, pleaded no record of obedience, only God's compassion, Daniel nine, verse eighteen. Yet home came "everyone whose spirit God had stirred," Ezra one, verse five. And God promised Daniel the Messiah, who would be cut off.
+say: Then ask what those who came home from Babylon had done. Daniel, near the end of that captivity, pleaded no record of obedience, only God's compassion, Daniel nine, verse eighteen. Yet home came "everyone whose spirit God had stirred," Ezra one, verse five.
 
 check: What did Daniel plead near the end of the captivity?
 
-expect: Only God's compassion, no record of obedience. (Yet God brought them home, and promised the Messiah who would be cut off.)
+expect: Only God's compassion, no record of obedience. (Yet God brought them home.)
 
-## their-answers-15
+## their-answers-18
 
-say: He may say that Ezekiel eighteen asks only that a man turn and live. Ask, "How much must he keep, in verse twenty-one?" It says, "all My statutes." So ask, "Have you?" That chapter asks for a new heart too, and God is the one who gives it: "I will give you a new heart," Ezekiel thirty-six, verse twenty-six.
+say: He may say that Ezekiel eighteen asks only that a man turn and live. Ask, "How much must he keep, in verse twenty-one?" It says, "all My statutes." So ask, "Have you?"
 
 check: He says, "Turn and live; that is all it asks." What do you ask him about verse twenty-one?
 
-expect: How much the man must keep: all of God's statutes. (Then: have you? And God himself gives the new heart.)
+expect: How much the man must keep: all of God's statutes. (Then: have you?)
 
-## their-answers-16
+## their-answers-19
 
-say: He may say that the Gentiles in Galatians are the scattered tribes. Ask, "What in this letter tells us that?" Then read what Paul is quoting: God promised to bless "all the families of the earth" before there was an Israelite, Genesis twelve, verse three. And the one Gentile he names there, Titus, "was a Greek," Galatians two, verse three.
+say: Ezekiel eighteen also asks for a new heart, in verse thirty-one. So ask, "Who has ever made himself a new heart?" The same prophet says who gives it: "I will give you a new heart," Ezekiel thirty-six, verse twenty-six.
+
+check: Who gives the new heart that Ezekiel asks for?
+
+expect: God. He says, "I will give you a new heart."
+
+## their-answers-20
+
+say: He may say that the Gentiles in Galatians are the scattered tribes. Ask, "What in this letter tells us that?" Then read what Paul is quoting: God promised to bless "all the families of the earth" before there was an Israelite, Genesis twelve, verse three. And Titus, who was with Paul, "was a Greek," Galatians two, verse three.
 
 check: Name one thing that shows they were not Israelites by birth.
 
 expect: Any one: the promise Paul quotes was to all the families of the earth, before there was an Israelite; Titus was a Greek; Paul sets them apart from those who are Jews by birth. (Also right: they had been slaves to those who are not gods; they were uncircumcised.)
 
-## their-answers-17
+## their-answers-21
 
-say: He may say that Jesus was sent only to the lost sheep of Israel. He did say it, and Israel was first. But read on in Matthew fifteen to verse twenty-eight, where he heals a Canaanite's daughter for her mother's faith. And risen, he sends them to "all nations," Matthew twenty-eight, verse nineteen.
+say: He may say that Jesus was sent only to the lost sheep of Israel. He did say it, and Israel was first. But read on in Matthew fifteen to verse twenty-eight, where he heals a Canaanite's daughter for her mother's faith. And risen, he sends his apostles to "all nations," Matthew twenty-eight, verse nineteen.
 
 check: What does Jesus do for the Canaanite woman?
 
 expect: He heals her daughter, for the mother's faith.
 
-## their-answers-18
+## their-answers-22
 
 say: He may say that the adoption and the promises belong to Israel, Romans nine, verse four. They do. But by verse thirty the Gentiles "have obtained" righteousness by faith, and Israel "has not attained it." Ask, "If these Gentiles are Israel, did Israel obtain it, or not?"
 
@@ -714,7 +746,7 @@ check: What do you ask if he says that those Gentiles are Israel?
 
 expect: Did Israel obtain it, or not?
 
-## their-answers-19
+## their-answers-23
 
 say: He may say that Jesus told a man to keep the commandments to enter life. He did, so read to the end. The man who said that he had kept them went away sad, and Jesus said, "With man this is impossible, but with God all things are possible," Matthew nineteen, verse twenty-six.
 
@@ -722,15 +754,23 @@ check: How does that story end for the man who said that he had kept them?
 
 expect: He went away sad, and Jesus said that with man it is impossible, but with God all things are possible.
 
-## their-answers-20
+## their-answers-24
 
-say: He may say that faith without works is dead. Amen. Such faith saves no one, and a man is "justified by his deeds and not by faith alone," James two, verse twenty-four. But ask, "When did God count Abraham righteous: in Genesis fifteen, or when he offered Isaac, in Genesis twenty-two?" His works showed his faith; they did not buy his place.
+say: He may say that faith without works is dead. Amen: such faith saves no one, and a man is "justified by his deeds and not by faith alone," James two, verse twenty-four. But have him read the verse before, "Abraham believed God, and it was credited to him as righteousness," and ask, "When was that: in Genesis fifteen, or when he offered Isaac, in Genesis twenty-two?" His works showed his faith; they did not buy his place.
 
 check: When did God count Abraham righteous?
 
-expect: In Genesis 15, long before he offered Isaac; his works showed his faith.
+expect: In Genesis 15, when he believed, long before he offered Isaac; his works showed his faith.
 
-## their-answers-21
+## their-answers-25
+
+say: He may say that the nations are blessed because Abraham obeyed, Genesis twenty-two, verse eighteen. Grant it, and ask, "Whose obedience blesses the nations there, their own or another man's?" So it is in Christ: "through the obedience of the one man the many will be made righteous," Romans five, verse nineteen.
+
+check: He says that the nations are blessed because Abraham obeyed. What do you ask him?
+
+expect: Whose obedience blesses the nations there, their own or another man's? (Another man's. So in Christ, the one man's obedience makes many righteous.)
+
+## their-answers-26
 
 say: He may say that grace covers past sins, and now we must keep the law. Ask, "When you sin tomorrow, who speaks for you?" John writes to believers, "if anyone does sin, we have an advocate," First John two, verse one.
 
@@ -738,15 +778,15 @@ check: He says that grace covers only his past sins. What do you ask him?
 
 expect: When you sin tomorrow, who speaks for you? (We have an advocate.)
 
-## their-answers-22
+## their-answers-27
 
-say: He may say that Peter warned of people who twist Paul. He did, and in the same breath he counts Paul's letters with "the rest of the Scriptures," Second Peter three, verse sixteen.
+say: He may say that Peter warned of people who twist Paul. He did, and he warned of "the error of the lawless"; so do we. But Peter says what Paul says, that everyone who believes in Christ is forgiven, and he counts Paul's letters with "the rest of the Scriptures," Second Peter three, verses sixteen and seventeen.
 
 check: With what does Peter count Paul's letters?
 
-expect: With the rest of the Scriptures.
+expect: With the rest of the Scriptures. (And Peter says what Paul says: everyone who believes in Christ is forgiven.)
 
-## their-answers-23
+## their-answers-28
 
 say: He may ask, "So we can break the commandments?" Paul raises it himself: "Certainly not!", Romans six, verse two. Then say, "I'm not telling you to break them. I'm asking what lifts the curse from a man who has."
 
@@ -754,7 +794,7 @@ check: What do you say if he asks whether we can break the commandments?
 
 expect: Certainly not; I'm asking what lifts the curse from a man who has.
 
-## their-answers-24
+## their-answers-29
 
 say: He may ask, "Where was God during slavery?" Hear him, and don't defend anyone. Say, "It was wicked, and I can't tell you why God let it go on so long." Never answer it with another people's suffering.
 
@@ -762,7 +802,7 @@ check: What must you never answer it with?
 
 expect: Another people's suffering. (Hear him, defend no one, call it wicked, and own that you can't say why God let it go on.)
 
-## their-answers-25
+## their-answers-30
 
 say: Once he has been heard, tell him what Scripture does say. God heard slaves cry in Egypt, his law puts the man-stealer to death, and he "has set a day" to judge the world, Acts seventeen, verse thirty-one.
 
@@ -770,7 +810,7 @@ check: Name one thing that Scripture says of God and slavery.
 
 expect: Any one: he heard slaves cry in Egypt; his law puts the man-stealer to death; he has set a day to judge the world.
 
-## their-answers-26
+## their-answers-31
 
 say: He may say, "That's the white man's God." Hear him, for some did use the Bible to hold slaves. Then read Acts eight with him: a man from Ethiopia is baptized before Acts tells of the gospel in Europe.
 
@@ -796,7 +836,7 @@ expect: For our transgressions.
 
 ## gospel-3
 
-say: Say who he is. Only one with no sin of his own could bear ours. John writes, "the Word was God," and, "The Word became flesh," John one, verses one and fourteen. In his Son, God came himself.
+say: Say who Christ is. Only one with no sin of his own could bear ours, and in his Son, God came himself. John writes of Jesus, "the Word was God," and, "The Word became flesh," John one, verses one and fourteen. If the man told you that Christ is not God, this is where you come back to it.
 
 check: Who alone could bear our sin?
 
@@ -812,7 +852,7 @@ expect: The risen Jesus; so every wrong will be answered for, by the one who did
 
 ## gospel-5
 
-say: Ask the question about today. "If you stood before God tonight, would you plead your commandment-keeping, or Christ?" Then read Luke eighteen, verses nine to fourteen, the two men who prayed.
+say: Ask the question about today. "If you stood before God tonight, would you plead your commandment-keeping, or Christ?" Then read Luke eighteen, verses nine to fourteen, where one man prays about his good deeds and the other asks for mercy.
 
 check: What two pleas do you ask him to choose between?
 
@@ -820,15 +860,15 @@ expect: His commandment-keeping, or Christ.
 
 ## gospel-6
 
-say: Paul had what he longs for: he was "a Hebrew of Hebrews," and "as to righteousness in the law, faultless." He counted it all loss, "that I may gain Christ and be found in Him," Philippians three.
+say: Paul had what this man longs for: he was "of the people of Israel, of the tribe of Benjamin; a Hebrew of Hebrews." He counted it all loss, "that I may gain Christ and be found in Him, not having my own righteousness from the law, but that which is through faith in Christ," Philippians three.
 
 check: Why did Paul count it all loss?
 
-expect: That he might gain Christ and be found in him.
+expect: That he might gain Christ and be found in him, with a righteousness through faith, not his own from the law.
 
 ## gospel-7
 
-say: Call him to Christ: "Repent and believe in the gospel!", Mark one, verse fifteen. Obedience follows, from a new heart.
+say: Call him to Christ: "Repent and believe in the gospel!", Mark one, verse fifteen. To Israel United in Christ, repenting means keeping the commandments, so say what you mean: turn to God, and trust Christ. Obedience follows, from a new heart.
 
 check: Where does obedience come from?
 
@@ -884,29 +924,21 @@ expect: Tell what the moment opens, and leave the door open.
 
 ## bridge-5
 
-say: He may say that he would follow whatever anyone showed him in the Bible. Take him at his word. Ask, "Then would you read five verses with me, Galatians three, ten to fourteen, and tell me who lifts the curse?"
-
-check: What do you ask of a man who says that he would follow the Bible if you showed him?
-
-expect: To read Galatians 3:10–14 with you and say who lifts the curse.
-
-## bridge-6
-
 say: The best invitation is to read together: Isaiah fifty-three, or the letter to the Galatians. If he says yes, set a day. If he won't, leave him Galatians three to read by himself.
 
 check: Which passages do you offer to read together?
 
 expect: Isaiah 53, or Galatians.
 
-## bridge-7
+## bridge-6
 
-say: Count the cost with him. A camp may be his whole family, and leaving may cost him all of it. Christ promised brothers and sisters "in the present age," Mark ten, verse thirty, so be one: a table, a church ready for him, someone to call.
+say: Count the cost with him. A camp may be his whole family, and leaving may cost him all of it. Christ promised brothers and sisters "in the present age," Mark ten, verse thirty, so be that family to him: a table, a church ready for him, someone to call.
 
 check: What may it cost him to leave?
 
 expect: His whole family. (So be a brother to him: a table, a church, someone to call.)
 
-## bridge-8
+## bridge-7
 
 say: Take the first no. Say, "Fair enough. I'd be glad to talk another day," and go. Don't follow him, press for a phone number, or give a parting jab.
 
@@ -914,7 +946,7 @@ check: What do you say when he says no?
 
 expect: "Fair enough. I'd be glad to talk another day." Then he goes: no following, no pressing for a number, no jab.
 
-## bridge-9
+## bridge-8
 
 say: Keep at it in love. Pray for him by name; God gives the growth.
 

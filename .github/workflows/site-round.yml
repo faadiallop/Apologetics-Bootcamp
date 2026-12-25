@@ -63,7 +63,7 @@ on:
         type: boolean
         default: false
       replay:
-        description: "Only replay the practice ending on the practice conversations kept by these runs (run ids, space between), instead of any round: up to 4 for each group, at most $5. Or the word moments: only have the coach answer the seven written moments that no bank row answers, and a reader judge each answer by theology.md (about $1.65). Or the word fit: only try the fit check, whether the coach's answer is one to the member's words, on its cases, site/rounds/fit-cases.json (at most $0.15). Or the word members: today's practice member and the three trial versions answer the same hard moments (site/rounds/member-trial/) from the third on, judged blind, at most $3.10; or members-try: the first two moments, at most $0.80"
+        description: "Only replay the practice ending on the practice conversations kept by these runs (run ids, space between), instead of any round: up to 4 for each group, at most $5. Or the word moments: only have the coach answer the written moments that no bank row answers, one for each group, and a reader judge each answer by theology.md (about $0.25 each). Or the word fit: only try the fit check, whether the coach's answer is one to the member's words, on its cases, site/rounds/fit-cases.json (at most $0.15). Or the word members: today's practice member and the three trial versions answer the same hard moments (site/rounds/member-trial/) from the third on, judged blind, at most $3.10; or members-try: the first two moments, at most $0.80"
         type: string
         default: ""
       replay_only:

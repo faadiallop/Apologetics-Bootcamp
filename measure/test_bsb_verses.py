@@ -1,6 +1,6 @@
 """Blueprint #511, C20: the list of the Berean Standard Bible's text of every verse the group's and the shared
 materials cite, which the website speaks from (site/verses/bsb.json), is written by the script that writes the Spanish
-verse lists (measure/spanish.py, `checks.py --scripture`), for all seven groups, and the repo's checks fail when a list
+verse lists (measure/spanish.py, `checks.py --scripture`), for every group, and the repo's checks fail when a list
 lacks a verse the materials cite or differs from the Berean Standard Bible by a word. Run:
 python3 -m unittest discover -s measure -p 'test_*.py'"""
 import copy
