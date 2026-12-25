@@ -247,6 +247,17 @@ describe("C23: for each answer the hearing ends by itself, how much sooner each 
     expect(rows()).toHaveLength(1001);
   });
 
+  it("counts a version's answers without reading the whole table (C23)", async () => {
+    const asked: string[] = [];
+    const prepare = env.DB.prepare.bind(env.DB);
+    env.DB.prepare = (sql) => (asked.push(sql), prepare(sql));
+    await keepSooner(env.DB, "v1", []);
+    const insert = asked.find((sql) => sql.startsWith("INSERT INTO early_starts"))!;
+    const plan = db.prepare("EXPLAIN QUERY PLAN " + insert).all("v1", "[]", 1000).map((row) => String(row.detail)).join("\n");
+    expect(plan).toMatch(/SEARCH early_starts USING .*INDEX/);
+    expect(plan).not.toMatch(/SCAN early_starts/);
+  });
+
   it("changes nothing for him if it cannot be kept, and only logs it", async () => {
     fault = "fails";
     await answer([["yes", 0.95, 2]]);
