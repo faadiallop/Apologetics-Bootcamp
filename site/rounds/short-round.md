@@ -2,10 +2,13 @@
 
 One short training on the site, run the way a trainee uses it: the page in a browser, signed in with an invite code, a group chosen, and every word spoken through the page's microphone and voice. Only the microphone and the voice are stood in for; the page, the Worker, its database and the models are the real ones.
 
+When his turns are used, or he stops sooner, he goes home. The copy's own database is set back a day, and he comes back and goes on for two turns more, so that a return is tried on the real site.
+
 It is kept short on purpose, because the site's replies are paid for. It tests the site, not the whole skill: the conversation tests in `measure/` do that.
 
 **Group:** `atheism`
 **Most trainee turns:** 8
+**Comes back the next day for:** 2 turns
 
 ## The simulated trainee
 
