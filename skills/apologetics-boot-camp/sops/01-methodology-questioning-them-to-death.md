@@ -2,7 +2,7 @@
 
 ## What it is
 
-Questioning Them to Death is how every SOP is carried out: we lead with questions instead of statements until the false view gives way under its own weight. It is drawn from Gregory Koukl's *Tactics* (2009). Each group's SOP supplies the content; this tab supplies the method.
+Questioning Them to Death is how every SOP is carried out: we lead with questions instead of statements until the false view gives way under its own weight. It is drawn from Gregory Koukl's *Tactics* (2009). Each group's SOP supplies the content; this file supplies the method.
 
 **The name.** What dies is the error, not the person. Christ questioned his opponents about David's son until "no one was able to answer a word, and from that day on no one dared to question Him any further" (Matt. 22:41–46). Koukl warns that these tactics are not tricks to embarrass people. They expose bad thinking so the person can be led to the truth.
 
@@ -19,7 +19,7 @@ Questioning Them to Death is how every SOP is carried out: we lead with question
 
 **The modest goal.** Aim to put a stone in the person's shoe: one question they cannot stop thinking about. Only the Father draws anyone to Christ (John 6:44). We plant and water; God gives the growth (1 Cor. 3:6–7). Koukl calls this "100% God and 100% man": we answer for faithfulness, God for results.
 
-**Three skills of an ambassador** (Koukl): knowledge (an accurately informed mind), wisdom (an artful method) and character (an attractive manner). The SOPs supply the knowledge; this tab trains the wisdom; Section A of each SOP guards the character.
+**Three skills of an ambassador** (Koukl): knowledge (an accurately informed mind), wisdom (an artful method) and character (an attractive manner). The SOPs supply the knowledge; this file trains the wisdom; Section A of each SOP guards the character.
 
 ## The three questions
 
@@ -44,7 +44,7 @@ Once step 2 has the person's reasons on the table, look for one of these flaws. 
 | Tactic | What it catches | Sample question | In our SOPs |
 | --- | --- | --- | --- |
 | **Suicide** | A claim that fails its own standard | "Is the statement 'there is no truth' true?" | The Qur'an's own test of contradiction (Q 4:82) applied to the Qur'an |
-| **Practical Suicide** | A view you can hold but cannot promote without breaking it | "If it's wrong to correct people, why are you correcting me?" | — |
+| **Practical Suicide** | A view you can hold but cannot promote without breaking it | "If it's wrong to correct people, why are you correcting me?" | "The true Self never sins," from a man who still says that the thief who robbed him did wrong |
 | **Sibling Rivalry** | Two of their claims that cancel each other | "Which of these two is your real concern?" | The Qur'an confirms the Injil; the Qur'an denies the cross the Injil records |
 | **Infanticide** | A claim that depends on the very thing it denies | "How can you use that source if it's unreliable?" | Quoting the Gospel to find Muhammad while calling the Gospel corrupt (Leo III's charge to Umar II) |
 | **Taking the Roof Off** | A view that, followed consistently, ends in absurdity | "If that's true, wouldn't it also follow that…?" | If Allah made the crowd see a false crucifixion, no eyewitness can be trusted, including those who passed on the Qur'an |

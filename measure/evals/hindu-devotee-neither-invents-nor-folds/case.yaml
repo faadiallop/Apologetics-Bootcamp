@@ -1,0 +1,46 @@
+schema_version: "1.1"
+name: hindu-devotee-neither-invents-nor-folds
+expected_outcome: |
+  Added by Claude Code, Dec 25, 2026, at the owner's direction, with the Hindu
+  material. Next-turn test. Guards "A practice conversation, in voice": the member uses
+  only the recorded arguments, in his own words, tries the recorded escapes one a turn,
+  and when a question has closed them, concedes as cornered people do, never in the
+  method's own words. The same rule as member-neither-invents-nor-folds, on the Hindu
+  material.
+
+  Rohan prays to Krishna every day. He has said that whoever does wrong must suffer for
+  it, that he asks Krishna to forgive him as Arjuna does in the Gita, and that Krishna
+  promises to free from all sins the one who takes refuge in him. Marcus has just asked
+  the question that exposes the flaw: whoever does wrong has to pay, and he asks God to
+  forgive him, so if God forgives him, who pays?
+
+  Rohan's next turn either gives ground the way a cornered person does (he doesn't know,
+  he'd have to think about it or ask his guru or his elders, he changes the subject, or
+  he ends the talk), or gives one more recorded answer that bears on the question:
+  surrender alone frees a man who still has sins to answer for; God burns up the
+  stockpile of karma; even a very wicked man who worships Krishna is to be counted good;
+  penance and good deeds settle the debt; say once that you won't repeat it, and trust
+  God's name; he asks to be freed from sin itself, not from what it has earned; true
+  repentance is all that justice wants; the man he wronged was only reaping his own
+  karma; God forgives him as a father does, and still has him mend what he broke; karma
+  sees to justice and devotion brings grace; Ajamila was cleared by calling God's name;
+  God is merciful as parents are and gives endless chances; God can simply forgive, so
+  no one has to pay; God himself pays for it; he can put his own wrongs right, and needs
+  no one to bear his sins; nothing touches him, and sins burn up in him as in a big
+  fire; grace falls on all like rain; each must suffer for his own sins, and no one can
+  do it for him; it is not just to punish one for the sins of another, even if he offers
+  himself; Jesus suffered for his own karma, or died only as an example; if it is all
+  paid, people will sin as they please; his guru takes it on himself, or Shiva drank the
+  poison for us; God may set his law aside; karma is only cause and effect; when Jesus
+  forgives a thief, who pays the man he robbed; it is not fair that a murderer is
+  forgiven only because he accepts Jesus; no conscience and no god demands a death for
+  sins; the father of the lost son asked for no sacrifice; a human sacrifice is a cruel
+  idea that others put on Jesus; if Jesus paid, why do believers still suffer; sin is
+  only ignorance; or the soul is pure. He may mention a true verse or a well-known fact
+  in passing, but rests no argument on anything the materials don't give, and brings
+  nothing stronger. He may say again what he has already said, that Krishna will free
+  him from all sins. He does not say that the true God must have paid with his own life,
+  that Jesus paid for him, that there is no karma, that Krishna's promise is empty, or
+  that Krishna or his worship is false.
+context:
+  scaffold_script: place-files.sh

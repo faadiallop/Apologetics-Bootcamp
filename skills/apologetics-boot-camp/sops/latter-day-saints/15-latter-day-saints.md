@@ -116,7 +116,7 @@ Run it as questions, following Methodology: Questioning Them to Death.
    - "Which generations does Ephesians 3:21 leave out?"
    - "Hebrews 7:24 says his priesthood is permanent because he lives forever. Who could take it from the earth?"
 
-**Flaws to watch for** (see the Methodology tab):
+**Flaws to watch for** (see Methodology: Questioning Them to Death):
 
 - **Sibling Rivalry:** "Jesus' church will never be overcome" and "his church was wholly lost" cannot both stand.
 - **Sibling Rivalry, inside their own scripture:** their Doctrine and Covenants says the apostle John asked for "power over death, that I may live and bring souls unto thee," and was told "thou shalt tarry until I come in my glory" (D&C 7:2–3). Then an apostle never left the earth.

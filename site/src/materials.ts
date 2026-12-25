@@ -34,6 +34,11 @@ import ldsBank from "../../skills/apologetics-boot-camp/sops/latter-day-saints/2
 import ldsPlan from "../../skills/apologetics-boot-camp/sops/latter-day-saints/21-training-plans-latter-day-saints.md";
 import ldsFixed from "../../skills/apologetics-boot-camp/sops/latter-day-saints/fixed-pieces.md";
 
+import hinduSop from "../../skills/apologetics-boot-camp/sops/hinduism/16-hinduism.md";
+import hinduBank from "../../skills/apologetics-boot-camp/sops/hinduism/20-response-bank-hinduism.md";
+import hinduPlan from "../../skills/apologetics-boot-camp/sops/hinduism/21-training-plans-hinduism.md";
+import hinduFixed from "../../skills/apologetics-boot-camp/sops/hinduism/fixed-pieces.md";
+
 import coachPreamble from "../prompts/coach-on-the-site.md";
 import practicePreamble from "../prompts/practice-on-the-site.md";
 
@@ -52,6 +57,7 @@ export const GROUPS: Record<string, Group> = {
   atheism: { name: "Atheists", sop: atheismSop, bank: atheismBank, plan: atheismPlan, fixed: atheismFixed },
   "icon-veneration": { name: "Icon veneration", sop: iconSop, bank: iconBank, plan: iconPlan, fixed: iconFixed },
   "latter-day-saints": { name: "Latter-day Saints", sop: ldsSop, bank: ldsBank, plan: ldsPlan, fixed: ldsFixed },
+  hinduism: { name: "Hindus", sop: hinduSop, bank: hinduBank, plan: hinduPlan, fixed: hinduFixed },
 };
 
 const file = (name: string, text: string) => `\n\n<file name="${name}">\n${text.trim()}\n</file>`;

@@ -1,6 +1,6 @@
 """Blueprint #511, C20: the list of the Berean Standard Bible's text of every verse the group's and the shared
 materials cite, which the website speaks from (site/verses/bsb.json), is written by the script that writes the Spanish
-verse lists (measure/spanish.py, `checks.py --scripture`), for all six groups, and the repo's checks fail when a list
+verse lists (measure/spanish.py, `checks.py --scripture`), for all seven groups, and the repo's checks fail when a list
 lacks a verse the materials cite or differs from the Berean Standard Bible by a word. Run:
 python3 -m unittest discover -s measure -p 'test_*.py'"""
 import copy
@@ -17,7 +17,7 @@ import checks  # noqa: E402
 import spanish  # noqa: E402
 
 LIST = os.path.join(checks.ROOT, "site", "verses", "bsb.json")
-SIX = ["islam", "jehovahs-witnesses", "jewish-people", "atheism", "icon-veneration", "latter-day-saints"]
+SEVEN = ["islam", "jehovahs-witnesses", "jewish-people", "atheism", "icon-veneration", "latter-day-saints", "hinduism"]
 
 
 class BsbVerseList(unittest.TestCase):
@@ -36,12 +36,12 @@ class BsbVerseList(unittest.TestCase):
         spanish.check_bsb(report, self.bible, path)
         return [r for r in report.rows if r["check"] == "bsb-verses" and r["status"] in ("PASS", "FAIL")][0]
 
-    def test_the_script_writes_the_list_for_all_six_groups_in_the_berean_text(self):
+    def test_the_script_writes_the_list_for_all_seven_groups_in_the_berean_text(self):
         with tempfile.TemporaryDirectory() as d:
             _, data = self.written(d)
-        self.assertEqual(sorted(data["groups"]), sorted(SIX))
+        self.assertEqual(sorted(data["groups"]), sorted(SEVEN))
         self.assertTrue(data["shared"])
-        for group in SIX:
+        for group in SEVEN:
             self.assertTrue(data["groups"][group], group)
         # Isaiah 53:5 is cited by the shared materials too, so it is kept in the shared list, in the BSB's words.
         self.assertEqual(data["shared"]["Isaiah 53:5"], "But He was pierced for our transgressions, He was crushed for our iniquities; the punishment that brought us peace was upon Him, and by His stripes we are healed.")

@@ -50,6 +50,14 @@ const ANSWERED: Record<GroupId, Record<string, string[]>> = {
     "restoring": ["Eph. 2:20", "Jude 3", "Gal. 1:8"],
     "many-churches": ["Jer. 17:9", "Luke 24:32"],
   },
+  hinduism: {
+    "who-pays": ["1 John 1:9"],
+    "jesus-pays": ["1 Cor. 15:3", "John 10:18", "Luke 23:43", "Heb. 9:22"],
+    "all-religions": ["John 14:6", "Acts 4:12", "Matt. 28:19"],
+    "one-of-many": ["John 10:30", "Luke 17:21", "1 Cor. 15:14"],
+    "sin-ignorance": ["Rom. 3:23"],
+    "many-births": ["Heb. 9:27", "Gal. 6:7", "John 9:3"],
+  },
 };
 
 const cases = (Object.keys(ANSWERED) as GroupId[]).flatMap((g) => Object.entries(ANSWERED[g]).flatMap(([t, verses]) => verses.map((v) => [g, t, v] as [GroupId, string, string])));

@@ -4,9 +4,13 @@ Run: python3 -m unittest discover -s measure -p 'test_*.py'"""
 import glob
 import os
 import re
+import sys
 import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, "measure"))
+import checks  # noqa: E402
+
 SOPS = os.path.join(ROOT, "skills", "apologetics-boot-camp", "sops")
 WORD = re.compile(r"\bopponents?\b", re.IGNORECASE)
 
@@ -14,7 +18,7 @@ WORD = re.compile(r"\bopponents?\b", re.IGNORECASE)
 class NoOpponent(unittest.TestCase):
     def test_c4_no_training_plan_file_uses_the_word_opponent(self):
         files = sorted(glob.glob(os.path.join(SOPS, "21-training-plans*.md")) + glob.glob(os.path.join(SOPS, "*", "21-training-plans*.md")))
-        self.assertEqual(len(files), 7, "the shared plan and the six group plans")
+        self.assertEqual(len(files), 8, "the shared plan and the seven group plans")
         found = []
         for path in files:
             with open(path, encoding="utf-8") as f:
@@ -42,7 +46,20 @@ class FlawShownByTheQuestion(unittest.TestCase):
                         rows += 1
                         if SAYS_THE_FLAW.search(line):
                             found.append(f"{os.path.basename(path)}:{n}")
-        self.assertEqual(rows, 6, "each group's plan has its Find the flaw row")
+        self.assertEqual(rows, 7, "each group's plan has its Find the flaw row")
+        self.assertEqual(found, [])
+
+    def test_each_row_to_find_the_flaw_in_has_its_flaw_named(self):
+        """The round is passed on "Right flaw exposed by his question," so the plan or the bank must say which flaw
+        a row holds, or the coach has nothing to mark him against."""
+        flaw, found = re.compile(r"Suicide|Sibling Rivalry|Infanticide|Roof|unfalsifiable|burden", re.IGNORECASE), []
+        for group, path in group_plans().items():
+            replies = dict(re.findall(r"(?m)^\| (\d+) \|.*\| ([^|]+) \|$", read(os.path.join(SOPS, group, f"20-response-bank-{group}.md"))))
+            member = next(cells[3] for n, _, cells, _ in stage_rows(path) if n == 9)
+            labels = {n: label for rows, label in re.findall(r"((?:\d+(?:, | and )?)+) \(([^)]*)\)", member) for n in re.findall(r"\d+", rows)}
+            for n in map(str, rows_named(member)):
+                if not flaw.search(" ".join([labels.get(n, ""), *re.findall(r"\([^()]+\)", replies.get(n, ""))])):
+                    found.append(f"{group}: row {n}")
         self.assertEqual(found, [])
 
 
@@ -116,6 +133,71 @@ class ExpertsAndFactsStage(unittest.TestCase):
                 self.assertIsNone(RHODES.search(flaw_text), "Find the flaw names Rhodes Scholar")
                 self.assertIsNone(FACTS.search(flaw_text), "Find the flaw names Just the Facts")
 
+    def test_no_bank_names_a_kind_its_group_is_never_taught(self):
+        for group in group_plans():
+            labels = " ".join(re.findall(r"\(([^()]+)\)", read(os.path.join(SOPS, group, f"20-response-bank-{group}.md"))))
+            named = {kind for kind, rx in (("Rhodes", RHODES), ("Facts", FACTS)) if rx.search(labels)}
+            with self.subTest(group=group):
+                self.assertLessEqual(named, kinds_the_material_uses(group))
+
+
+def members(group, path):
+    """A group's kinds of member with how each talks, easiest first, and the kinds that open only after two debriefed
+    conversations: all but the first three (four for Icon Veneration, whose first is one of two, by his church)."""
+    sop = re.match(r"## Training plan: (?:The )?(.+)", read(path)).group(1)
+    table = re.findall(r"(?m)^\| ([^|]+?) \| ([^|]+?) \| ([^|]+) \|$", read(os.path.join(SOPS, "20-response-bank.md")))
+    kinds = {kind: talks for name, kind, talks in table if name == sop}
+    return kinds, list(kinds)[4 if group == "icon-veneration" else 3:]
+
+
+class MembersOpenToHim(unittest.TestCase):
+    def test_no_drill_is_played_by_a_member_who_opens_late(self):
+        """The rule of RowsHisMemberMaySay below, for the member a drill names too, and for the rows inside a range
+        ("rows 83 to 85"). It lists every fault at once."""
+        found = []
+        for group, path in group_plans().items():
+            mine, late = members(group, path)
+            self.assertGreaterEqual(len(mine), 3, f"{group}: its kinds of member")
+            marks = {int(n): mark.lower() for n, mark in MARK.findall(read(os.path.join(SOPS, group, f"20-response-bank-{group}.md")))}
+            for stage, _, cells, _ in stage_rows(path):
+                if cells[3] == "None":  # no one plays a member there
+                    continue
+                drill = " | ".join(cells[2:4])
+                found += [f"{group}, stage {stage}: {kind}" for kind in late if kind.lower() in drill.lower()]
+                rows = set(rows_named(cells[2]) + rows_named(cells[3]))
+                for first, last in re.findall(r"\b(\d+) to (\d+)\b", drill):
+                    if {int(first), int(last)} <= rows:
+                        rows |= set(range(int(first), int(last)))
+                for n in sorted(rows):
+                    his = [kind for kind in mine if kind.lower() in marks.get(n, "")]
+                    if his and set(his) <= set(late):
+                        found.append(f"{group}, stage {stage}: row {n}, which only {his} may say")
+        self.assertEqual(found, [])
+
+    def test_no_lesson_on_a_tactic_quotes_a_member_who_opens_late(self):
+        """The lesson before a drill gives something a member says. A line that only a late kind says is one that
+        the trainee can't meet yet."""
+        plain, found = lambda text: " ".join(re.findall(r"[a-z']+", text.lower())), []
+        for group, path in group_plans().items():
+            mine, late = members(group, path)
+            said = re.findall(r"(?m)^\| (\d+) \| \*([^*|]+):\*([^|]+)", read(os.path.join(SOPS, group, f"20-response-bank-{group}.md")))
+            # A row may open with what it answers, a verse or the trainee's own question: 'Of "who pays?": ...'.
+            theirs = {n: plain(re.sub(r'^ Of "[^"]*"', "", words)) for n, mark, words in said if any(kind.lower() in mark.lower() for kind in late)
+                      and not any(kind.lower() in mark.lower() for kind in mine if kind not in late)}
+            for tactic, say in re.findall(r"(?m)^## (tactic-\S+)\s+say: (.+)", read(os.path.join(SOPS, group, "fixed-pieces.md"))):
+                for quote in map(plain, re.findall(r'"([^"]+)"', say)):
+                    found += [f"{group}, {tactic}: row {n}" for n, words in theirs.items() if len(quote.split()) > 4 and quote in words]
+        self.assertEqual(found, [])
+
+    def test_the_member_who_steamrolls_is_marked_as_one_who_may(self):
+        """In a full conversation a member cuts in only if his line in 20-response-bank.md says that he may, so the
+        kind that Stage 6 is drilled with must say it, or the steamroller never comes back after its drill."""
+        for group, path in group_plans().items():
+            stage = next(cells[3] for n, _, cells, _ in stage_rows(path) if n == 6)
+            may = [kind for kind, talks in members(group, path)[0].items() if "steamroll" in talks]
+            with self.subTest(group=group):
+                self.assertTrue(any(re.sub(r" \(.*", "", kind) in stage for kind in may), f"{stage!r} names none of {may}")
+
 
 class ExpertsAndFactsNotInSets(unittest.TestCase):
     def test_c2_sets_count_for_find_the_flaw_alone(self):
@@ -140,6 +222,42 @@ class ExpertsAndFactsNotInSets(unittest.TestCase):
                 christ = [cells for _, name, cells, _ in stage_rows(path) if name == "Turn to Christ"]
                 self.assertEqual(len(christ), 1)
                 self.assertRegex(" ".join(christ[0]), r"Stages 3[–-]10\b")
+
+
+# A row's opening mark names the kinds of member who may say it, as the site reads it (topicRowsFor, site/src/practice.ts).
+MARK = re.compile(r"(?m)^\| (\d+) \| \*([^*|]+):\*")
+PERSONA = re.compile(r"(?m)^\| ([^|]+?) \| ([^|]+?) \| [^|]+ \|$")
+
+
+def read(path):
+    with open(path, encoding="utf-8") as f:
+        return f.read()
+
+
+def rows_named(cell):
+    """The bank rows that a cell of a plan names, without the numbers of a chapter or verse, or of a label such as "(ch. 9)"."""
+    tail = checks.REF_RE.sub(" ", cell[cell.find("row"):]) if "row" in cell else ""
+    tail = re.sub(r"\((?![^()]*\brow)[^()]*\)", " ", tail)
+    return [int(n) for n in re.findall(r"(?<![\w.:-])\d+(?![\w:-])", tail)]
+
+
+class RowsHisMemberMaySay(unittest.TestCase):
+    def test_a_drill_names_only_rows_that_a_member_open_to_him_may_say(self):
+        """Until he has debriefed two real conversations he meets only his group's first three kinds of member
+        (20-response-bank.md, "Personas"). A drill that names another kind's row has no one to say it."""
+        kinds = PERSONA.findall(read(os.path.join(SOPS, "20-response-bank.md")))
+        for group, path in group_plans().items():
+            sop = re.match(r"## Training plan: (?:The )?(.+)", read(path)).group(1)
+            mine = [kind for name, kind in kinds if name == sop]
+            # Icon Veneration's first is one of two, by the church he trains for.
+            open_to_him = mine[:4 if group == "icon-veneration" else 3]
+            marks = {int(n): mark.lower() for n, mark in MARK.findall(read(os.path.join(SOPS, group, f"20-response-bank-{group}.md")))}
+            named = [(stage, n) for stage, _, cells, _ in stage_rows(path) for cell in cells[2:4] for n in rows_named(cell)]
+            with self.subTest(group=group):
+                self.assertGreaterEqual(len(mine), 3, "the group's kinds of member")
+                for stage, n in named:
+                    theirs = [kind for kind in mine if kind.lower() in marks.get(n, "")]
+                    self.assertTrue(not theirs or set(theirs) & set(open_to_him), f"stage {stage}: only {theirs} may say row {n}")
 
 
 if __name__ == "__main__":

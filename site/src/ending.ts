@@ -77,6 +77,12 @@ const SAID_AS: Record<string, string> = {
   "Oriental Orthodox": "an Oriental Orthodox Christian",
   "Ex-member, done with religion": "a former member who is done with religion",
   "Ex-Witness, done with religion": "a former Witness who is done with religion",
+  "Everyday Hindu": "an everyday Hindu",
+  "Devotee": "a Hindu devotee",
+  "Vedanta student": "a student of Vedanta",
+  "Hare Krishna": "a Hare Krishna devotee",
+  "Critic of conversion": "a Hindu critic of conversion",
+  "Worried student": "a worried Hindu student",
 };
 const spokenKind = (member: string) => {
   const given = SAID_AS[member];

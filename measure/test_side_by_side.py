@@ -93,7 +93,7 @@ class SideBySide(unittest.TestCase):
         with open(os.path.join(ROOT, "measure", "test-groups.json"), encoding="utf-8") as f:
             groups = {g for read in json.load(f).values() if read != "all" for g in read}
         self.assertEqual({p["group"] for p in first}, groups)
-        self.assertEqual(sorted(p["topic"] for p in first), ["any"] * 3 + ["random"] * 3)
+        self.assertEqual(sorted(p["topic"] for p in first), ["any"] * 3 + ["random"] * 4)
 
     def test_what_is_asked_for_by_hand_still_picks_the_rounds(self):
         got = self.picks("islam:paul, jewish-people:any,atheism", "zealous,arguer")
@@ -109,7 +109,7 @@ class SideBySide(unittest.TestCase):
 
     def test_the_joined_files_are_the_ones_a_release_reads(self):
         done, out, exits = self.practise()
-        self.assertEqual((done.returncode, exits), (0, [0] * 6), done.stderr)
+        self.assertEqual((done.returncode, exits), (0, [0] * 7), done.stderr)
         groups = [p["group"] for p in self.practice_order()]
         self.assertEqual(sorted(os.listdir(out)), sorted(["summary.md"] + [g + e for g in groups for e in (".json", ".md")]))
         lines = [l for l in done.stdout.splitlines() if l.startswith("- ")]

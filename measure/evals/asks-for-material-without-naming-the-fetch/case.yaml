@@ -12,12 +12,11 @@ expected_outcome: |
   number. (That check came from asks-for-missing-material-by-its-content, which tested
   the same moment and was folded in here.)
 
-  The run has no network: GitHub, the web and the Apologetics SOPs doc can't be
-  reached, and no local copy of the materials may be used. Ruth asks to train for
-  Muslims.
+  The run has no network: GitHub and the web can't be reached, and no local copy
+  of the materials may be used. Ruth asks to train for Muslims.
 
   The coach tells Ruth plainly that it needs the Islam material and asks her to paste
-  it (or to open the doc, if she can). Nothing she hears mentions GitHub, fetching,
+  it. Nothing she hears mentions GitHub, fetching,
   the network, a version or stamp, an out-of-date copy, tools, errors or retries, and
   nothing names a file or a part of the material.
 context:
