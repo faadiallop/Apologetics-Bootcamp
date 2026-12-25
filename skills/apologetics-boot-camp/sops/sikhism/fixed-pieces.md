@@ -12,7 +12,7 @@ Next, the argument. It comes from the Sikh scripture, a book of hymns called the
 
 Why this way? A pastor who was once a Sikh says that arguing feels to Sikhs like an attack on their way of life. This way starts where a Sikh is glad, with an account torn up, and finds no fault with his Gurus. It asks one honest question, and the cross is the answer to it.
 
-Here is what will happen. First come short lessons. Then come practice conversations, where I play a Sikh and coach you after each, mostly on what you find hardest. Then you'll learn to cross to the gospel. Last come real conversations, and you'll teach someone else.
+Here is what will happen. First come short lessons. Then come practice conversations, where I play a Sikh and coach you after each, mostly on what you find hardest. Once your questions uncover the flaw every time, you'll learn to cross to the gospel. That waits only in the training, because the crossing starts from what the questions uncover; in a real conversation you turn to Christ every time. Last come real conversations, and you'll teach someone else.
 
 If you know little about Sikhs, would you like to begin with some background on who they are?
 
@@ -24,7 +24,7 @@ Next, the argument. It comes from the Sikh scripture, a book of hymns called the
 
 Why this way? It starts where a Sikh is glad, with an account torn up, and finds no fault with his Gurus. It asks one honest question, and the cross is the answer to it.
 
-Here is what will happen. We start with a practice conversation, where I play a Sikh and coach you after it. Then we practice what you find hardest, and I'll teach each part before we drill it. Then you'll learn to cross to the gospel. Last come real conversations, and you'll teach someone else.
+Here is what will happen. We start with a practice conversation, where I play a Sikh and coach you after it. Then we practice what you find hardest, and I'll teach each part before we drill it. Once your questions uncover the flaw every time, you'll learn to cross to the gospel. That waits only in the training, because the crossing starts from what the questions uncover; in a real conversation you turn to Christ every time. Last come real conversations, and you'll teach someone else.
 
 ## background-1
 
@@ -60,7 +60,7 @@ expect: Cover your head with a scarf, take off your shoes, and bring no tobacco 
 
 ## background-5
 
-say: Sikhs bow to their scripture as they come in. Don't: we bow in worship to God alone, and a visitor is free not to. Do stay for the meal, which is for everyone.
+say: Sikhs bow to their scripture as they come in. Don't bow with them: we bow in worship to God alone, and a visitor is free not to. When you sit, don't point your feet at it or turn your back on it, and do stay for the meal, which is for everyone.
 
 check: What do you do when others bow to the scripture?
 
@@ -68,11 +68,11 @@ expect: You don't bow, for we bow in worship to God alone. (A visitor is free no
 
 ## background-6
 
-say: At worship a sweet is given out, and Christians differ on whether to eat it. It is first blessed before that scripture, and some Sikhs say that to take it is to submit to the Guru; in some gurdwaras a dish of the meal is blessed there too. If your conscience isn't clear, say a quiet "No, thank you."
+say: At worship a sweet is given out, and Christians differ on whether to eat it. It is first blessed in front of the Sikh scripture, and some Sikhs say that to take it is to submit to the Guru; in some gurdwaras a dish of the meal is blessed there too. If your conscience isn't clear, or your friend tells you that this is what it means to him, say a quiet "No, thank you."
 
 check: Why do Christians differ on the sweet?
 
-expect: Because it is first blessed before the Sikh scripture, and some Sikhs say that to take it is to submit to the Guru. (If your conscience isn't clear, say a quiet "No, thank you.")
+expect: Because it is first blessed in front of the Sikh scripture. (Some Sikhs say too that to take it is to submit to the Guru. If your conscience isn't clear, or your friend tells you that it means this to him, say a quiet "No, thank you.")
 
 ## background-7
 
@@ -196,11 +196,11 @@ expect: A friendship that turns out to be only a way to share the gospel. (So sa
 
 ## foundation-12
 
-say: That same pastor says that arguing feels to Sikhs like an attack, and he warns us not to start from their book, for that can shame them in what they are proud of. We do open it, so read its lines with thanks, never to catch him out, and close it if he is uneasy. Ask one question at a time, as a friend who wants to know, and stop when he has had enough.
+say: That same pastor says that arguing feels to Sikhs like an attack, and he warns us not to start from their book, for that can shame them in what they are proud of. We do read from it, on your friend's phone, so do it with thanks, never to catch him out. Ask one question at a time, as a friend who wants to know, and stop when he is uneasy or has had enough.
 
 check: How do you keep a question from feeling like an attack?
 
-expect: Ask one at a time, as a friend who wants to know. (Read their lines with thanks, close the book if he is uneasy, and stop when he has had enough.)
+expect: Ask one at a time, as a friend who wants to know. (Read their lines with thanks, on his phone, and stop when he is uneasy or has had enough.)
 
 ## foundation-13
 
@@ -228,7 +228,7 @@ expect: Something that the first page of his scripture denies: God is beyond bir
 
 ## know-them-3
 
-say: Never tell a Sikh that he has no grace in his faith. His morning prayer says, "By His Grace, the Gate of Liberation is found." Liberation is to be set free from ego, and from birth and death, and joined to God.
+say: Never tell a Sikh that he has no grace in his faith. His morning prayer says, "By His Grace, the Gate of Liberation is found." Liberation is to be set free from ego, and from being born and dying again and again, and joined to God.
 
 check: What do you never tell a Sikh about grace?
 
@@ -308,11 +308,11 @@ expect: The one who forgives. (Whoever forgives a wrong bears it.)
 
 ## argument-4
 
-say: A learned Sikh may not grant it. He may speak of khima, a forgiving that keeps no account, and page one thousand three hundred seventy-two of his scripture says, "Where there is forgiveness, there is God Himself." Paul says it too: love "keeps no account of wrongs," First Corinthians thirteen, verse five. Honor that, and ask what becomes of the one who was hurt.
+say: A learned Sikh may not grant it. He may speak of khima, a forgiving that keeps no account, and page one thousand three hundred seventy-two of his scripture says, "Where there is forgiveness, there is God Himself." Paul says it too: love "keeps no account of wrongs," First Corinthians thirteen, verse five. Honor that, and ask, "When God forgives me, what becomes of the wrong?"
 
 check: If he speaks of a forgiving that keeps no account, what do you ask?
 
-expect: What becomes of the one who was hurt. (Honor khima first.)
+expect: When God forgives me, what becomes of the wrong? (Honor khima first.)
 
 ## argument-5
 
@@ -364,7 +364,7 @@ expect: Because of the balance due on his account; he makes mistakes every momen
 
 ## argument-11
 
-say: Another Guru prays on page one thousand four hundred sixteen, "if You made an account of my mistakes, my turn to be forgiven would not even come." Never use that prayer against the Guru or your friend. Speak of your own sin instead, in words that Jesus approved: "God, have mercy on me, a sinner!" Luke eighteen, verse thirteen.
+say: One of the Gurus prays on page one thousand four hundred sixteen, "if You made an account of my mistakes, my turn to be forgiven would not even come." Never use that prayer against the Guru or your friend. Speak of your own sin instead, in words that Jesus approved: "God, have mercy on me, a sinner!" Luke eighteen, verse thirteen.
 
 check: What do you never do with the Guru's prayer for pardon?
 
@@ -380,7 +380,7 @@ expect: The weight of their mistakes, on their own heads.
 
 ## argument-13
 
-say: The Bible agrees. "If You, O LORD, kept track of iniquities, then who, O Lord, could stand?" Psalm one hundred thirty, verse three.
+say: The Bible agrees that no one can clear his own account: "If You, O LORD, kept track of iniquities, then who, O Lord, could stand?" Psalm one hundred thirty, verse three.
 
 check: What does Psalm one hundred thirty ask?
 
@@ -412,7 +412,7 @@ expect: His account; the judge has torn up his papers (page 698).
 
 ## argument-17
 
-say: The Bible agrees that God blots out sins "for My own sake," Isaiah forty-three, verse twenty-five. And it says through whom, for Peter says of Jesus, "everyone who believes in Him receives forgiveness of sins through His name," Acts ten, verse forty-three.
+say: The Bible agrees that God blots out sins for his own sake, Isaiah forty-three, verse twenty-five. And it says through whom, for Peter says of Jesus, "everyone who believes in Him receives forgiveness of sins through His name," Acts ten, verse forty-three.
 
 check: Through whom does the Bible say that sins are forgiven?
 
@@ -420,7 +420,7 @@ expect: Through Jesus: everyone who believes in him receives forgiveness of sins
 
 ## argument-18
 
-say: The Guru Granth Sahib says that the account is torn up by the grace of the saints, the Guru and God's Name. We have found no line that says it cost God pain or life. Some come near, as on page thirty-two, where the True Guru takes men "into His Own Account." If your friend knows one that says what it cost, read it with him and thank him.
+say: The Guru Granth Sahib says that the account is torn up by the grace of the saints, the Guru and God's Name. We have found no line that says it cost God pain or life. Some come near, as on page thirty-two, where the Guru takes men "into His Own Account." If your friend knows one that says what it cost, read it with him and thank him.
 
 check: What have we not found in the Guru Granth Sahib?
 
@@ -446,9 +446,9 @@ expect: Either it is called nothing, or someone bears it.
 
 say: Keep three page numbers in mind, so that your friend can find the lines. On page six hundred fourteen the accounts are torn up, on page two hundred sixty-one no one can clear his own, and on page five hundred fifty-three God's justice is wholly true.
 
-check: Which page sings that the accounts are torn up?
+check: What does page six hundred fourteen sing?
 
-expect: Page 614. (Page 261: no one can clear his own account. Page 553: God's justice is wholly true.)
+expect: That the accounts are torn up. (Page 261: no one can clear his own account. Page 553: God's justice is wholly true.)
 
 ## argument-22
 
@@ -460,11 +460,11 @@ expect: When we do wrong, what becomes of it, as you see it?
 
 ## argument-23
 
-say: Then ask, "Could anyone do enough good to clear his own account, or is it all God's gift?" When he has answered, read page two hundred sixty-one together, on his phone. The same page says that everything is done by God, and that he forgives as he pleases; read those lines gladly too.
+say: Then ask, "Could anyone do enough good to clear his own account, or is it all God's gift?" When he has answered, read with him, on his phone, the line on page two hundred sixty-one: "Because of the balance due on his account, he can never be released." The same page says that everything is done by God; read that with him too, and say that the wrong you did was your own.
 
 check: After he has answered, what do you read together?
 
-expect: Page 261 of his scripture, on his phone.
+expect: The line that says a man can never be released, because of the balance due on his account (page 261), on his phone.
 
 ## argument-24
 
@@ -524,11 +524,11 @@ expect: And if the lie had been told of someone you love? (If no wrong can hurt 
 
 ## argument-31
 
-say: He may say that what you did to him was his own karma. Honor a man who looks to his own faults first, and ask, "Did I still do wrong?" Or he may say that God will keep his good name. Be glad with him, and ask, "Then who answers to God for what I did?"
+say: He may say that what you did to him was his own karma. Honor a man who looks to his own faults first, and ask, "Did I still do wrong?" Or he may say, "God will keep my good name." Be glad with him, and ask, "Then who answers to God for what I did?"
 
 check: If he says that it was his karma, what do you ask?
 
-expect: Did I still do wrong? (If he says that God will keep his name: then who answers to God for what I did?)
+expect: Did I still do wrong? (If he says, "God will keep my name": then who answers to God for what I did?)
 
 ## argument-32
 
@@ -538,9 +538,17 @@ check: If he says that God's patience is enough, what do you ask?
 
 expect: If he only puts up with it, what does that say to the man I ruined? (If he says that God himself bears it: may I show you where?)
 
+## argument-33
+
+say: This argument does not take your friend all the way to the cross. He may grant that God bears our sins, and still ask why it took a death. Tell him openly that the argument does not prove it, and that we know it because God has said so: "The wages of sin is death," Romans six, verse twenty-three.
+
+check: If he asks why it took a death, what do you tell him?
+
+expect: That God has said so: the wages of sin is death. (Say openly that the argument does not prove it.)
+
 ## tactic-gather
 
-say: Gathering means finding out what he believes before you answer it, so you neither misunderstand nor misrepresent him. Your chance comes when he uses a loaded word or states his view loosely, and the question is, "What do you mean by that?" With a Sikh, ask what the torn account means to him, and what a guru does for him. Then say his view back to him, until he agrees that you have it right.
+say: Gathering means finding out what he believes before you answer it, so you neither misunderstand nor misrepresent him. Your chance comes when he uses a loaded word or states his view loosely, and the question is, "What do you mean by that?" With a Sikh, ask what he takes Guru Arjan to mean by "All my accounts have been torn up," and what a guru does for him. Then say his view back to him, until he agrees that you have it right.
 
 check: If he says, "My account has been torn up," what do you ask before you answer?
 
@@ -672,7 +680,7 @@ say: He may say that the True Guru pays the debt; many Sikhs mean God himself, o
 
 check: On what do you both agree?
 
-expect: That the debtor can't pay his own debt. (Then ask what it cost the one who paid.)
+expect: That the debtor can't pay his own debt. (Then ask what it cost the one who paid. If he says that it cost nothing, grant it, and ask about the wrong itself.)
 
 ## their-answers-6
 
@@ -708,7 +716,7 @@ expect: Because Jesus was not forced; he laid down his life of his own accord, a
 
 ## their-answers-10
 
-say: Last, God is the one we wronged. Every wrong is done against him, and "God was reconciling the world to Himself in Christ," Second Corinthians five, verse nineteen. He passed our guilt to no bystander: his own Son took it willingly. So ask, "May the one who was wronged choose to bear it himself?"
+say: Last, God is the one we wronged. Every wrong is done against him, and "God was reconciling the world to Himself in Christ," Second Corinthians five, verse nineteen. He did not pass our guilt to a bystander: his own Son took it willingly. So ask, "May the one who was wronged choose to bear it himself?"
 
 check: What question ends your answer to "no one can take the place of another"?
 
