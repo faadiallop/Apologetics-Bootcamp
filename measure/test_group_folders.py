@@ -60,7 +60,8 @@ class EachGroupHasAFolder(unittest.TestCase):
 
     def test_nothing_a_coach_reads_sends_him_to_the_deleted_doc(self):
         """The *Apologetics SOPs* doc held a copy of the SOPs and a training log. The owner had it deleted on
-        Dec 25, 2026, and a change written before that can bring its name back when it merges."""
+        Dec 25, 2026, and a change written before that can bring its name back when it merges. The overview's own
+        title begins with the same words."""
         found = []
         for top in (SKILL, os.path.join(ROOT, "site", "prompts")):
             for folder, _, names in os.walk(top):
@@ -68,7 +69,7 @@ class EachGroupHasAFolder(unittest.TestCase):
                     path = os.path.relpath(os.path.join(folder, name), ROOT)
                     lines = read(path).splitlines()
                     found += [f"{path}:{n}" for n, line in enumerate(lines, 1)
-                              if re.search(r"Apologetics SOPs\*? doc", line)]
+                              if re.search(r"Apologetics SOPs(?!: Methods)|QNCnLJ2zj8F7bYETwZpLEa", line)]
         self.assertEqual(found, [])
 
 
