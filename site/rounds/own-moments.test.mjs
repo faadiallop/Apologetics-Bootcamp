@@ -10,7 +10,7 @@ import { endingAt, replayLines } from "./ending-replay.mjs";
 // nothing, what they are made of.
 const SOPS = join(__dirname, "..", "..", "skills", "apologetics-boot-camp", "sops");
 const GROUPS = ["islam", "jehovahs-witnesses", "jewish-people", "atheism", "icon-veneration", "latter-day-saints"];
-const bank = (group) => readFileSync(join(SOPS, group, `20-response-bank-${group}.md`), "utf8");
+const bank = (group) => ["20-response-bank", "22-more-responses"].map((file) => readFileSync(join(SOPS, group, `${file}-${group}.md`), "utf8")).join("\n");
 
 test("there is one moment for each of the six groups, under one of that group's practice topics", () => {
   expect(MOMENTS.map((m) => m.group).sort()).toEqual([...GROUPS].sort());

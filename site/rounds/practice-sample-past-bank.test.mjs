@@ -7,7 +7,7 @@ import { gradeTranscript } from "./grade.mjs";
 import { groupMaterial, topicRows } from "./group-material.mjs";
 import { fillPractice } from "./practice-sample.mjs";
 import { withSpent } from "./claude-cli.mjs";
-import { PRACTICE_TOPICS, personas } from "../src/practice";
+import { PRACTICE_TOPICS, moreFor, personas } from "../src/practice";
 
 // Blueprint 511, T2, C5: the practice round that presses the member one point past his group's bank, run on `next`
 // once for Jewish people and once for Islam. The paid run is not made here; these checks cover what it needs.
@@ -71,6 +71,15 @@ describe("C5: the round that presses the member past his bank", () => {
     expect(topicRows("islam", "No such topic")).toEqual([]);
     expect(fillPractice(round, { topicName: "So many churches" }).topicName).toBe("So many churches");
     expect(round.statements[1]).toMatch(/a point one of them makes is on the topic/);
+  });
+
+  // The member is given some of the group's further responses, by his topic. A grader without them would fail him for his own.
+  it("gives the grader the further responses that the site gives a practice on the topic, and no others", () => {
+    for (const [group, topics] of Object.entries(PRACTICE_TOPICS)) for (const t of topics) {
+      const given = personas(group).flatMap((kind) => Object.values(moreFor(group, t, kind)).flat());
+      const further = groupMaterial(group, t.name).split("| # | They say |").at(2).split("\n\n")[0];
+      expect([...further.matchAll(/^\| (\d+) \|/gm)].map((m) => Number(m[1])), `${group}, ${t.name}`).toEqual([...new Set(given)].sort((a, b) => a - b));
+    }
   });
 
   it("counts what the trainee and the grader used", () => {

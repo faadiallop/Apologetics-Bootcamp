@@ -5,7 +5,8 @@ import type { GroupId } from "../src/card";
 import { LAST_REPLY, START_MARKED, TIME_OUT_HINT, newPracticeSession, note, takeTurn } from "../src/engine";
 import type { Session } from "../src/engine";
 import { GROUPS } from "../src/materials";
-import { PRACTICE_TOPICS, practiceMembers } from "../src/practice";
+import type { More } from "../src/materials";
+import { PRACTICE_TOPICS, practiceMembers, practiceStart } from "../src/practice";
 import skill from "../../skills/apologetics-boot-camp/SKILL.md";
 import sharedBank from "../../skills/apologetics-boot-camp/sops/20-response-bank.md";
 import rules from "../fetched/thought-and-word-rules.md";
@@ -18,18 +19,24 @@ import instructions from "../prompts/practice-on-the-site.md";
 
 const cells = (line: string) => (line.startsWith("|") ? line.split(/(?<!\\)\|/).slice(1, -1).map((c) => c.trim()) : []);
 
-/** A group's material parted here from the files themselves: what its member says, and all that is the trainee's or the coach's. */
-function parted(group: GroupId) {
+/** A group's material parted here from the files themselves: what its member says, and all that is the trainee's or the
+ *  coach's. Of the further responses a practice has some (more), and the replies to the rest are for neither of its two. */
+function parted(group: GroupId, more: More) {
   const { bank, sop } = GROUPS[group];
   const [first, ...later] = bank.trim().split(/\n(?=## )/);
-  const rows = first.split("\n").map(cells).filter((c) => /^\d+$/.test(c[0] ?? ""));
+  const further = GROUPS[group].more!.trim();
+  const rowsIn = (text: string) => text.split("\n").map(cells).filter((c) => /^\d+$/.test(c[0] ?? ""));
+  const has = new Set([...more.every, ...more.here]);
+  const rows = [...rowsIn(first), ...rowsIn(further).filter((c) => has.has(Number(c[0])))];
   const named = (source: string) => source.replace(/\s*\(\[[\w-]+(?:\.[\w-]+)+\]\([^)]*\)\)/g, "").replace(/\[([^\]]*)\]\([^)]*\)/g, "$1"); // a source as he is given it, without its web address
   const section = sop.slice(sop.indexOf("### B′. Their answers")).split(/\n(?=#{1,3} )/)[0];
   const answers = section.split("\n").map(cells).filter((c) => c.length > 1 && !/^(?:They say|-+)$/.test(c[0]));
+  const headings = [first, further].map((text) => text.split("\n").filter((l) => !/^\| *\d+ *\|/.test(l)).join("\n"));
   return {
-    his: [first.split("\n").filter((l) => !/^\| *\d+ *\|/.test(l)).join("\n"), ...rows.flatMap((c) => [c[0], c[1], named(c[2])]), ...answers.map((c) => c[0])],
+    his: [...headings, ...rows.flatMap((c) => [c[0], c[1], named(c[2])]), ...answers.map((c) => c[0])],
     replies: rows.map((c) => c[3]),
     notHis: [...rows.map((c) => c[3]), ...later, ...answers.flatMap((c) => c.slice(1))],
+    left: rowsIn(further).filter((c) => !has.has(Number(c[0]))).map((c) => c[3]),
   };
 }
 
@@ -70,10 +77,12 @@ const LEAVE = "I should get going now.";
 const CHECK = { claim: "It is so, as I said to you before.", row: 1, row_says: "", next_words: "", moved: "", moved_then: "", answer: "An answer.", own_answer: "", rests_on: "", try_saying: "A line." };
 const ENDING = [use("check_point", CHECK), use("end_practice", { worked: LINES[0], next_topic: "x", next_member: "y" })];
 
-/** A practice through the site's own turns: each call it sends, by what it is for. */
+/** A practice through the site's own turns: each call it sends, by what it is for, and the further rows it was given. */
 async function practice(group: GroupId) {
-  const topic = PRACTICE_TOPICS[group][0], member = practiceMembers(group)[0];
-  const models = makeModels("a-key", group, () => {}, "practice");
+  const start = practiceStart(group, { topic: PRACTICE_TOPICS[group][0].id, member: practiceMembers(group)[0] }, () => 0);
+  if ("error" in start) throw new Error(start.error);
+  const { topic, member } = start;
+  const models = makeModels("a-key", group, () => {}, "practice", undefined, undefined, topic.more);
   const session: Session = newPracticeSession("2026-12-25", topic, member, "Omar");
   const turn = async (text: string, ...answers: Block[][]) => {
     plays = answers;
@@ -94,20 +103,22 @@ async function practice(group: GroupId) {
   const [atGoodbye] = await turn("Thank you for talking with me. Goodbye.", ENDING);
   Object.assign(session, saved);
   const [hisAnswer, coaching] = await turn("Read it again, where it says he paid.", [use("answer_last_words", { reply: "I may read it." })], ENDING);
-  return { his: { opening, line, after, last, hisAnswer }, coachs: { timeOut, atHisLeave, atGoodbye, coaching } };
+  return { his: { opening, line, after, last, hisAnswer }, coachs: { timeOut, atHisLeave, atGoodbye, coaching }, more: topic.more! };
 }
 
 const all = (s: Sent) => JSON.stringify([s.system.map((b) => b.text), s.messages, s.tools]).replace(/\\n/g, "\n").replace(/\\"/g, '"');
 
 describe.each(GROUP_IDS)("a practice on %s, as the site asks for it", (group) => {
   it("gives a call for a line of his no word that is the trainee's or the coach's, and each call of the coach's all of them", async () => {
-    const { his, coachs } = await practice(group);
-    const material = parted(group);
+    const { his, coachs, more } = await practice(group);
+    const material = parted(group, more);
     expect(material.replies.length).toBeGreaterThan(20);
+    expect(material.left.length).toBeGreaterThan(20);
     // Verses and phrases that his own column has as well, and what the instructions to both say.
     const may = runs([...material.his, instructions, skill, rules, sharedBank].join("\n"));
-    const never = [...new Set(material.notHis.flatMap((text) => [...runs(text)]))].filter((run) => !may.has(run));
-    expect(never.length).toBeGreaterThan(500);
+    const notHis = (texts: string[]) => [...new Set(texts.flatMap((text) => [...runs(text)]))].filter((run) => !may.has(run));
+    const never = notHis([...material.notHis, ...material.left]), hisCoachs = notHis(material.notHis);
+    expect(hisCoachs.length).toBeGreaterThan(500);
     for (const [name, call] of Object.entries(his)) {
       const holds = runs(all(call));
       expect(never.filter((run) => holds.has(run)), name).toEqual([]);
@@ -115,8 +126,8 @@ describe.each(GROUP_IDS)("a practice on %s, as the site asks for it", (group) =>
     for (const [name, call] of Object.entries(coachs)) {
       const text = call.system.map((b) => b.text).join("\n");
       const holds = runs(text);
-      for (const reply of [...material.replies, ...material.his.slice(1)]) expect(text.includes(reply), `${name}: ${reply}`).toBe(true);
-      expect(never.filter((run) => !holds.has(run)).length, name).toBeLessThan(never.length * 0.02);
+      for (const reply of [...material.replies, ...material.his.slice(2)]) expect(text.includes(reply), `${name}: ${reply}`).toBe(true);
+      expect(hisCoachs.filter((run) => !holds.has(run)).length, name).toBeLessThan(hisCoachs.length * 0.02);
     }
   });
 });
@@ -190,9 +201,10 @@ describe("the cache", () => {
     for (const call of Object.values(his)) expect([call.system, call.tools]).toEqual([his.opening.system, his.opening.tools]);
     for (const call of Object.values(coachs)) {
       expect(call.system).toEqual(coachs.timeOut.system);
-      expect(call.system.slice(0, 2)).toEqual(his.line.system);
+      // All but the rows for this conversation, which stand last for each, and for the coach with their replies.
+      expect(call.system.slice(0, 2).map((b) => b.text)).toEqual(his.line.system.slice(0, 2).map((b) => b.text));
       expect(call.tools).toEqual(his.line.tools);
-      expect(call.system.map((b) => b.cache_control)).toEqual(Array(3).fill({ type: "ephemeral", ttl: "1h" }));
+      expect(call.system.map((b) => b.cache_control)).toEqual([undefined, ...Array(3).fill({ type: "ephemeral", ttl: "1h" })]);
       expect(call.cache_control).toEqual({ type: "ephemeral" });
     }
   });

@@ -10,7 +10,7 @@ import type { Session } from "../src/engine";
 import { useFakeCoach } from "./fake-claude-code";
 import { coachRequest, makeBridgeModels } from "../src/anthropic";
 import type { Prepared } from "../src/ending-parts.mjs";
-import { bankClaims } from "../src/practice";
+import { PRACTICE_TOPICS, bankClaims, moreFor } from "../src/practice";
 
 // The coaching of a practice made ready when the member takes his leave (src/prepared.ts), through the Worker's turn
 // endpoint and its database, and through the local bridge.
@@ -320,8 +320,10 @@ describe("a coaching made ready when he takes his leave", () => {
 describe("the coach's materials", () => {
   it("are read into the cache once, when a practice has begun, as the coach will be sent them, and the cost is counted", async () => {
     plays = [[{ type: "text", text: `You are at a stall. Here's Yusuf. <member>${MOMENT}</member>` }]];
-    const id = (await turn({ practice: { topic: "any" }, new_sitting: true })).session_id!;
-    const coachs = coachRequest("islam", "practice", "coach");
+    const [topic] = PRACTICE_TOPICS.islam;
+    const id = (await turn({ practice: { topic: topic.id, member: "Layperson" }, new_sitting: true })).session_id!;
+    const coachs = coachRequest("islam", "practice", "coach", moreFor("islam", topic, "Layperson"));
+    expect(coachs.system).toHaveLength(4);
     expect(warmed).toHaveLength(1);
     expect(warmed[0]).toMatchObject({ system: coachs.system, tools: JSON.parse(JSON.stringify(coachs.tools)) });
     // The cache on the last message would be of words that no later call holds, and a stream is refused with no answer to send.

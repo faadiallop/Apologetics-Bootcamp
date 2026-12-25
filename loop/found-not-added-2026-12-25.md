@@ -4,7 +4,7 @@ These lines were gathered from the groups' own pages, forums and talks when all 
 
 ## Islam
 
-202 lines gathered, 136 of them in rows, 63 left out, and three drafted and left out for cost.
+202 lines gathered, 139 of them in rows, 63 left out.
 
 **Sound**
 
@@ -71,24 +71,16 @@ These lines were gathered from the groups' own pages, forums and talks when all 
 - *Opening:* Muslims love Jesus too, and no one is a Muslim without believing in him ([islamreligion.com](https://www.islamreligion.com/en/articles/1412/)): row 184 is the same greeting.
 - The Bible calls Israel and Solomon God's sons too, so the title means a righteous servant ([islamqa.info](https://islamqa.info/en/answers/82361)): row 103 says it.
 - *Answer to the gospel:* The word Trinity is not in the Bible ([crossworld.ca](https://crossworld.ca/blog/details/from-the-mechanic-to-the-mosque)): row 157 has the same quotation.
-- *Answer to the gospel:* Fully God and fully man adds up to two hundred percent, which is absurd ([nicole-gibson-hyyl.squarespace.com](https://nicole-gibson-hyyl.squarespace.com/blog/2013/1/15/tables-turned-a-case-study)): row 169 does the same sum.
+- *Answer to the gospel:* Fully God and fully man adds up to two hundred percent, which is absurd ([peacecatalyst.org](https://www.peacecatalyst.org/blog/2013/1/15/tables-turned-a-case-study)): row 169 does the same sum.
 - *Answer to the gospel:* God never asked for perfection; he knows we fail, and forgives ([thegospelcoalition.org](https://www.thegospelcoalition.org/article/questions-muslim-ask/)): row 151 has the same quotation.
 - *Steamroll:* You gave no verse in the words I asked for, so I win that point; next ([probe.org](https://probe.org/conversation-with-a-muslim/)): row 200 and row 204 say it.
 - *Side issue:* When Jesus returns he will follow the Twelfth Imam ([indcatholicnews.com](https://www.indcatholicnews.com/news/48990)): a Christian writer's own summary; no Shia speaker is quoted.
 - If you truly knew you were going to heaven, you would not fear death or want to live longer ([aboutislam.net](https://aboutislam.net/reading-islam/understanding-islam/that-time-a-christian-evangelist-taught-me-about-trusting-god/)): the same words on the same assurance as the line above.
 - God's word cannot be changed, but Jeremiah shows that the copy in men's hands was ([aboutislam.net](https://aboutislam.net/counseling/ask-about-islam/people-book-change-books/)): row 117 has the same verse and the same sentence.
 
-**Drafted and checked, and left out for cost.** With these three rows in, one practice request on Islam would, by our estimate, pass 100,000 tokens, where Haiku charges five times as much. They can go in as they stand if that limit goes, or if another row makes room.
-
-| They say | Where seen | Reply and tactic | Why these three |
-| --- | --- | --- | --- |
-| Of "an angel from heaven" with another gospel (Gal. 1:8): Paul "was extremely VAGUE and made NO prophecy!" And Gabriel "did NOT preach the Holy Qur'an." He only delivered it to the Prophet, and it was the Prophet who preached it. | An unnamed Muslim's page on Gal. 1:6-9, *Answering Christianity*, undated ([answering-christianity.com](https://www.answering-christianity.com/anonymous_muslim/paul_the_liar_ac.htm)). One writer on one site | Grant that this is no prophecy. It is a test, and Paul puts himself under it: "even if we" (Gal. 1:8). It weighs the message, whoever brings it. What they had heard was Christ crucified (Gal. 3:1), who "gave Himself for our sins" (Gal. 1:4). Ask: "Is that the message that Muhammad brought?" If he says no, for Paul had it wrong, read Jesus: he came "to give His life as a ransom for many" (Mark 10:45). Ask: "Whose message agrees with that?" If he asks whether you call his Prophet cursed (so the verse ends), say that God is the judge, and that you stand under the same test. (Just the Facts; Columbo 3) | One writer on one site; row 45 stands near it |
-| Of the charge that the Qur'an puts Mary in the Trinity (Q 5:116): "There is no allusion to the doctrine of the Trinity here." It "simply disapproves of the worship of Jesus and Mary besides Allah and also exonerates Jesus from having so advised his followers." | Mohar Ali, quoted in "Does this verse present a (mistaken) version of the Trinity?" *Quran.com*, undated ([quran.com](https://quran.com/5:116/answers/32)). Seen once in these words | Grant that this verse does not speak of three, and don't press the charge. Agree too that no one should worship Mary, who called God her Savior (Luke 1:47). Say what we do confess: one God, the Father, the Son and the Holy Spirit. Then go to what you share. Ask: "What book does the Qur'an say that God gave to Isa?" The Injil, with guidance and light in it (Q 5:46). Then ask: "Which Injil did Christians have when the Qur'an told them to judge by it (Q 5:47)?" (Staying on topic; Columbo 3) | Seen once, and the reply can only grant the point |
-| Of why God would send Christians to a spoiled book (Q 5:47): even if that command still stands today, he could send them to it rather than leave them to human judgment, for "a corrupted source is better than an entirely fabricated one." And "even if the laws were intact, that says nothing about theology or stories." | *Fussilat Blog*, the article in row 133, Apr. 20, 2022 ([blog.fussilat.com](https://blog.fussilat.com/does-the-quran-say-the-torah-and-injil-are-uncorrupted/)). His fallback: he first says that the command is past. Seen once | Thank him, and take up what he allows for argument's sake: that God may have sent Christians to the book that they had. Ask: "What does this verse say is in the Gospel?" It says, "what Allah revealed in it" (Q 5:47): not the best that they had left, and not only its laws. The Gospels hold few laws for a court. Ask: "If a Christian opened his Gospel to obey this verse, what would he read about Jesus' death?" (Just the Facts; Columbo 3) | A fallback after row 133, seen once |
-
 ## Jehovah's Witnesses
 
-163 lines gathered, 124 of them in rows, 39 left out.
+163 lines gathered, 125 of them in rows, 39 left out.
 
 **Sound**
 
@@ -140,7 +132,7 @@ These lines were gathered from the groups' own pages, forums and talks when all 
 
 ## Jewish people
 
-154 lines gathered, 126 of them in rows, 28 left out.
+154 lines gathered, 127 of them in rows, 28 left out.
 
 **Sound**
 

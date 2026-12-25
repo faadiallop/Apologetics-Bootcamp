@@ -110,15 +110,17 @@ Scheduled run. **No video was read.** The vidIQ balance was again 0 credits (0 o
 
 Run by hand, in an interactive session, at the owner's word, to fill all six banks as fully as could be done. From written sources, published talks and transcripts. **No video was read** and no vidIQ credit was used (they renew Dec. 26, 2026). The first harvest after this one starts from the "Videos found, not read" table of Nov. 27, as before.
 
-**How it was done.** Three rounds of searching gathered 970 lines from the groups' own pages, books, forums and talks, and from Christians' reports of real conversations. Critics read them against their pages and the banks. 750 of them went into 655 rows, each checked by three readers (its source; Scripture; its use in a talk) and then by a fourth. The rest, with links and reasons, are in `found-not-added-2026-12-25.md`.
+**How it was done.** Three rounds of searching gathered 970 lines from the groups' own pages, books, forums and talks, and from Christians' reports of real conversations. Critics read them against their pages and the banks. 755 of them went into 660 rows, each checked by three readers (its source; Scripture; its use in a talk) and then by a fourth. The rest, with links and reasons, are in `found-not-added-2026-12-25.md`. "Very common" and "Common" are what the gatherers judged from how often they met the point; nobody counted.
+
+**Where the rows stand.** In a second file for each group, `sops/<group>/22-more-responses-<group>.md`, whose numbers run on from the bank's. On the site, practice is given them and training is not. Training reads the bank at every turn, so with these rows in it an Islam sitting begun with nothing in the cache would have come to its cost's limit at about his 15th turn, not his 31st. **From now on a new row goes at the end of the second file, with the next number,** and `measure/checks.py` (`row-numbers`) fails a number that stands for two rows.
 
 **Rows added**
 
 | Group | New rows | What they fill |
 | --- | --- | --- |
-| Islam | 113–233 | The verses that Christians reach for first on who Jesus is (John 1:14; 3:16; 14:9; 17:5; Isa. 9:6; Ps. 110:1), Paul, how sin is forgiven, where the first Injil is, and answers to the gospel |
-| Jehovah's Witnesses | 93–191 | The verses on Jesus' deity (John 1:18; 5:18; Rom. 9:5; Heb. 1:8), who is anointed, who may eat and drink, and the soul |
-| Jewish people | 83–190 | The promises of the Messiah (Gen. 3:15; 49:10; Ps. 2; 16; Mic. 5; Zech. 9; 12), sin and atonement, Jews who believe, and the Shema |
+| Islam | 113–236 | The verses that Christians reach for first on who Jesus is (John 1:14; 3:16; 14:9; 17:5; Isa. 9:6; Ps. 110:1), Paul, how sin is forgiven, where the first Injil is, and answers to the gospel |
+| Jehovah's Witnesses | 93–192 | The verses on Jesus' deity (John 1:18; 5:18; Rom. 9:5; Heb. 1:8), who is anointed, who may eat and drink, and the soul |
+| Jewish people | 83–191 | The promises of the Messiah (Gen. 3:15; 49:10; Ps. 2; 16; Mic. 5; Zech. 9; 12), sin and atonement, Jews who believe, and the Shema |
 | Atheism | 105–210 | Who must prove what, whether the cross is just, whether the New Testament can be trusted, and lines of the casual unbeliever and the ex-Christian |
 | Icon veneration | 80–171 | The bow, the second commandment, the council and its curse on those who refuse, and the early fathers |
 | Latter-day Saints | 42–170 | Whether the church was lost, the verses read for a Restoration, the many churches, testimony, and side issues that lead back |
@@ -127,7 +129,7 @@ Run by hand, in an interactive session, at the owner's word, to fill all six ban
 
 - *Islam:* a Muslim answer that names Rev. 1:17-18 or 2:8 (the First and the Last, who was dead and is alive), John 8:24, Acts 4:12 or 20:28, Titus 2:13, Col. 2:9, or Heb. 1:8; or one to "Jesus answers my prayers."
 - *Icon veneration:* an answer to 1 Cor. 10:14, or to Rom. 1:23 beyond row 87.
-- *Latter-day Saints:* an answer to Rev. 22:18, and a member's own answer to 1 Tim. 2:5 (one Mediator).
+- *Latter-day Saints:* a member's own answer to 1 Tim. 2:5 (one Mediator).
 - *Witnesses:* any Witness heard to answer Gal. 1:8 aloud; row 184 rests on their published pages.
 
 **Kinds of member still thin.** The shared bank still calls four of them thin: the Quran-only Muslim, the mosque elder, the agnostic and the active Latter-day Saint. Few lines were found that only they would say. Each has nine rows or more on every topic, but most of those are rows that others of the group would say too.
@@ -152,3 +154,4 @@ Run by hand, in an interactive session, at the owner's word, to fill all six ban
 14. *Latter-day Saints, SOP section B.* 'So the apostasy is the subject they raise first.' The missionaries' first lesson puts it fourth. Put 'So the apostasy is part of the very first lesson.'
 15. *Islam, row 68.* 'The Qur'an's own picture includes Mary (Q 5:116)' is what Muslim scholars deny: they read the verse as against the worship of Mary, not as a picture of the Trinity. Put 'If he names Mary, say that Christians reject that as firmly as he does.'
 16. *Islam, row 59.* A quotation runs into our own sentence and keeps its capital: 'Will fail to receive a hundredfold'. Put 'no one who has left family for him "will fail to receive a hundredfold"', keeping the row's reference.
+17. *Smaller ones.* Icon veneration, row 34: Scripture nowhere calls the serpent holy; for 'The bronze serpent was holier still: God himself commanded it' put 'God himself commanded the bronze serpent'. Row 40: 'This escape gets past SOP exposing question 1; see loop/harvest-log.md' is a note to whoever keeps the file, and the coach reads it; take it out. Row 59: Paul sets 'by hearing with faith' against works of the law, not against images; put '"by hearing with faith," not by works of the law (Gal. 3:2)'. Latter-day Saints, SOP section A: Gal. 1:8 puts the preacher under a curse, so 'that warning judges the message, not the people' says less than the verse; put 'that warning weighs the message, whoever brings it'. Witnesses, row 3: 'the table is where he gives that food' states as settled what faithful readers dispute, whether John 6 speaks of the Supper; put 'many Christians hold that he gives that food at the table'.

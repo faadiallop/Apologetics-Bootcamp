@@ -454,6 +454,30 @@ def check_rows_and_personas(report):
         report.add("INSPECT", "personas", "opponents the response bank does not define, or personas never used", inspect)
 
 
+def number_clashes(bank, more):
+    """The numbers that stand for two rows, or out of order, in a group's bank and its further responses. A row taken out
+    leaves its number unused, since a number is never given again."""
+    numbers = [[int(n) for n in re.findall(r"^\| *(\d+) *\|", text, flags=re.M)] for text in (bank.split("\n## ")[0], more)]
+    both = numbers[0] + numbers[1]
+    bad = {n: "stands twice" for n in both if both.count(n) > 1}
+    for rows in (numbers[0], both):
+        bad.update({b: "is out of order" for a, b in zip(rows, rows[1:]) if b < a and b not in bad})
+    return [f"row {n} {why}: a new row goes at the end of the further responses, and the next number there is {max(both) + 1}"
+            for n, why in sorted(bad.items())]
+
+
+def check_row_numbers(report):
+    """A practice topic or a test names a row by its number alone, and a group's rows stand in two files."""
+    paths = sorted(glob.glob(os.path.join(SOPS, "*", "22-more-responses-*.md")))
+    bad = []
+    for path in paths:
+        group = os.path.basename(os.path.dirname(path))
+        bank = read(os.path.join(os.path.dirname(path), f"20-response-bank-{group}.md"))
+        bad += [f"{group}: {clash}" for clash in number_clashes(bank, read(path))]
+    report.add("FAIL" if bad else "PASS", "row-numbers",
+               f"{len(paths)} groups with further responses, their rows numbered on from the bank's; {len(bad)} out of step", bad)
+
+
 # A member's line that counts Scripture ("six times", "in three places"), and so claims verses he can be asked for.
 COUNT_WORDS = {w: i for i, w in enumerate("two three four five six seven eight nine ten eleven twelve".split(), 2)}
 COUNTS_RE = re.compile(r"\b(?P<n>" + "|".join(COUNT_WORDS) + r"|\d{1,2})(?: [\w']+){0,2}? (?:times(?! (?:an?|each|every|daily)\b)|passages|places|texts|prophecies|verses(?! (?:before|later|after|earlier)))\b", re.I)
@@ -651,6 +675,7 @@ def main():
         report.add("SKIP", "spanish-scripture", "off while Spanish training is set aside (issue #362); --scripture runs it")
     check_named_files(report)
     check_rows_and_personas(report)
+    check_row_numbers(report)
     check_counted_claims(report)
     check_saved_skills(report, args.saved)
     check_stamp(report)

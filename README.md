@@ -23,35 +23,41 @@ skills/
       01-methodology-questioning-them-to-death.md
       20-response-bank.md            Personas and rules for role-play, shared by every group
       21-training-plans.md           How training works and the rubric, shared by every group
-      islam/                           One folder for each group, with its four files
+      islam/                           One folder for each group, with its own files
         10-islam.md                    The SOP: The Islamic Dilemma
         20-response-bank-islam.md      What members actually say
         21-training-plans-islam.md     Stage-by-stage drills and pass lines
+        22-more-responses-islam.md     More of what members say, for practice; every new row goes at its end
         fixed-pieces.md                Drafts of what every trainee hears the same way (openings, lessons); said as written once approved
       jehovahs-witnesses/
         11-jehovahs-witnesses.md       The Bread of Life
         20-response-bank-jehovahs-witnesses.md
         21-training-plans-jehovahs-witnesses.md
+        22-more-responses-jehovahs-witnesses.md
         fixed-pieces.md
       jewish-people/
         12-jewish-people.md            The Suffering Servant
         20-response-bank-jewish-people.md
         21-training-plans-jewish-people.md
+        22-more-responses-jewish-people.md
         fixed-pieces.md
       atheism/
         13-atheism.md                  Borrowed Ground
         20-response-bank-atheism.md
         21-training-plans-atheism.md
+        22-more-responses-atheism.md
         fixed-pieces.md
       icon-veneration/
         14-icon-veneration.md          Icon Veneration
         20-response-bank-icon-veneration.md
         21-training-plans-icon-veneration.md
+        22-more-responses-icon-veneration.md
         fixed-pieces.md
       latter-day-saints/
         15-latter-day-saints.md        The Promise Kept
         20-response-bank-latter-day-saints.md
         21-training-plans-latter-day-saints.md
+        22-more-responses-latter-day-saints.md
         fixed-pieces.md
     fixed/                 Notes on the fixed pieces: their layout, and what the author is asked to check
     VERSION                The stamp of SKILL.md, so a saved copy can tell whether it is current

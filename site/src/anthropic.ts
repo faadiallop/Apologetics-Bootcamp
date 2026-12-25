@@ -2,7 +2,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { LAST_REPLY, calledTimeOut, coachsTalk, membersTalk, note } from "./engine";
 import type { CoachReply, Models, Say } from "./engine";
 import { coachSystem, practiceSystem } from "./materials";
-import type { Part } from "./materials";
+import type { More, Part } from "./materials";
 import { DRILLS, SAVE_SCHEMAS, SAVE_TOOLS, combineSaves, forTheTool, saveFrom } from "./card";
 import type { GroupId, SaveTool } from "./card";
 import { PRACTICE_TOPICS, bankClaims, ownMaterial, practiceMembers } from "./practice";
@@ -187,17 +187,18 @@ export function practiceTools(groupId: GroupId): Anthropic.Tool[] {
 
 export const CARD_AND_THINKING_ROOM_TOKENS = 16000;
 
-const cachedForAnHour = (text: string) => ({ type: "text" as const, text, cache_control: { type: "ephemeral" as const, ttl: "1h" as const } });
+const cachedForAnHour = (text: string): Anthropic.TextBlockParam => ({ type: "text", text, cache_control: { type: "ephemeral", ttl: "1h" } });
 
-export function coachRequest(groupId: string, mode: Mode = "training", part: Part = "member") {
-  const blocks: string[] = mode === "practice" ? practiceSystem(groupId, part) : coachSystem(groupId);
+export function coachRequest(groupId: string, mode: Mode = "training", part: Part = "member", more?: More) {
+  const blocks: string[] = mode === "practice" ? practiceSystem(groupId, part, more) : coachSystem(groupId);
   return {
     model: COACH_MODEL,
     max_tokens: CARD_AND_THINKING_ROOM_TOKENS,
     output_config: { effort: "low" as const },
     thinking: { type: "adaptive" as const },
-    // With the cache on the conversation (makeModels), the coach's three make four, the most the API takes.
-    system: blocks.map(cachedForAnHour),
+    // With the cache on the conversation (makeModels), the last three make four, the most the API takes. The first of the
+    // coach's four needs no mark of its own: the second's cache holds it too.
+    system: blocks.map((text, i): Anthropic.TextBlockParam => (i < blocks.length - 3 ? { type: "text", text } : cachedForAnHour(text))),
     tools: mode === "practice" ? practiceTools(groupId as GroupId) : TOOLS,
   };
 }
@@ -289,9 +290,10 @@ export type CallCoach = (messages: Anthropic.MessageParam[], onText: (delta: str
 
 const offered = (request: ReturnType<typeof coachRequest>) => new Set(request.tools.map((t) => t.name));
 
-export function makeModels(apiKey: string, groupId: string, record: Record, mode: Mode = "training", findAnswer?: AnswerCheck, fits?: FitCheck): Models {
+/** more: the rows of the group's second file that this practice is given (src/practice.ts, moreFor). */
+export function makeModels(apiKey: string, groupId: string, record: Record, mode: Mode = "training", findAnswer?: AnswerCheck, fits?: FitCheck, more?: More): Models {
   const client = new Anthropic({ apiKey });
-  const request = coachRequest(groupId, mode), coaching = coachRequest(groupId, mode, "coach");
+  const request = coachRequest(groupId, mode, "member", more), coaching = coachRequest(groupId, mode, "coach", more);
   const models = coachWith(record, offered(request), practiceGroup(groupId, mode), async (messages, onText, _replies, { part }) => {
     const stream = client.messages.stream({
       ...(part === "coach" ? coaching : request),
@@ -338,8 +340,8 @@ const lastWords = (history: { role: string; content: string }[]) =>
 
 /** The coach through the local bridge (local/coach-bridge.mjs), which runs it in Claude Code and answers the
  *  ending's tools itself, within the run. findAnswer is asked only for a coaching made ready (src/prepared.ts). */
-export function makeBridgeModels(url: string, sessionId: string, groupId: string, record: Record, mode: Mode = "training", findAnswer?: AnswerCheck): Models {
-  const request = coachRequest(groupId, mode), coaching = coachRequest(groupId, mode, "coach");
+export function makeBridgeModels(url: string, sessionId: string, groupId: string, record: Record, mode: Mode = "training", findAnswer?: AnswerCheck, more?: More): Models {
+  const request = coachRequest(groupId, mode, "member", more), coaching = coachRequest(groupId, mode, "coach", more);
   const { model, tools } = request;
   return coachWith(record, offered(request), practiceGroup(groupId, mode), async (messages, onText, replies, { part, answered, closing, aside, answer }) => {
     const checkLines = conversationLines(messages.map((m) => ({

@@ -7,20 +7,12 @@
 
 export const VERSIONS = ["brief", "move", "checked"];
 
-const PERSONA_LABEL = /^\*([^*]+?):\*\s*/;
-const flat = (s) => s.toLowerCase().replace(/[^\p{L}]+/gu, " ").trim();
 const plain = (cell) => cell.replace(/\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/[*_]/g, "").trim();
 
-/** What this member may draw on. claims: the bank's [row, his words]; theirs: the first cells of "Their answers"; kinds: the
- *  group's kinds of member. A row marked for another kind of member is left out. topic: his rows on it; wider: what he may
- *  answer from when the trainee brings the subject in; asides: how his kind meets an invitation or the gospel. */
-export function materialFor({ claims, theirs, kinds, topicRows, member }) {
-  const mine = claims.filter(([, cell]) => {
-    // As topicRowsFor reads it in site/src/practice.ts: a kind's name may hold a comma, and stands last in the label.
-    const label = flat(cell.match(PERSONA_LABEL)?.[1] ?? "");
-    const whose = kinds.find((k) => label === flat(k) || label.endsWith(` ${flat(k)}`));
-    return !whose || whose === member;
-  });
+/** What this member may draw on. mine: the rows his kind of member says, as [row, his words]; theirs: the first cells of
+ *  "Their answers". topic: his rows on it; wider: what he may answer from when the trainee brings the subject in; asides:
+ *  how his kind meets an invitation or the gospel. */
+export function materialFor({ mine, theirs, topicRows }) {
   const rows = (keep) => mine.filter(keep).map(([n, cell]) => ({ code: String(n), words: plain(cell) }));
   const on = new Set(topicRows);
   return {
