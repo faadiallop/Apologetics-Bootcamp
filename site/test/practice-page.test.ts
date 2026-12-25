@@ -21,19 +21,26 @@ const COACHED = {
   practice_end: { worked: "Which Injil do you mean?", try_saying: "Which Gospel did the Christians of Muhammad's day have?", next: NEXT },
 };
 
+const streamed = () => new Response(
+  [{ say: COACHED.reply }, { end: { status: 200, ...COACHED } }].map((event) => `data: ${JSON.stringify(event)}\n\n`).join(""),
+  { headers: { "content-type": "text/event-stream" } },
+);
+
 async function open(turns: object[], stored: Record<string, string> = {}) {
   const answers = [...turns];
+  const answer = (turn: object) => (turn instanceof Response ? turn : json(turn));
   page = await openPage(
     (r: SiteRequest) => {
       if (r.path === "/api/cards") return json({ groups: { islam: { fields: null, saved_at: 1, last_turn_at: 1 } } });
       if (r.path === "/api/status") return json({ sittings_left: { today: 2, month: 30 }, sittings_a_day: 2 });
       if (r.path.startsWith("/api/session")) return json({ group: "islam" });
-      if (r.path === "/api/turn") return json(answers.shift() ?? { session_id: "s1", reply: "More." });
+      if (r.path === "/api/turn") return answer(answers.shift() ?? { session_id: "s1", reply: "More." });
       return json({});
     },
     { hash: "#home", stored: { "invite-code": "invited", ...stored } },
   );
   const w = page.window as unknown as Record<string, any>;
+  w.TextDecoderStream = (globalThis as unknown as { TextDecoderStream: unknown }).TextDecoderStream;
   voice = [];
   const speak = w.speechSynthesis.speak;
   w.speechSynthesis = { ...w.speechSynthesis, speak(u: Utterance) { speak(u); if (u.text.trim()) { voice.push(u); setTimeout(() => u.onstart?.(), 0); } } };
@@ -172,5 +179,29 @@ describe("C39: practice is kept apart from the training on the page", () => {
     await page.settle();
     expect(turns()[1]).toMatchObject({ session_id: "training-1", resume: true });
     expect(turns()[1].practice).toBeUndefined();
+  });
+
+  // The site streams a reply, which is still being said when the coaching screen comes up.
+  it.each(["#coaching-home", "#coaching-training"])("keeps the training session when %s is tapped while the coaching is still being said", async (way) => {
+    const kept = JSON.stringify({ islam: { id: "training-1", at: Date.now() } });
+    await open([streamed(), { session_id: "training-1", reply: "Welcome back." }], { sessions: kept });
+    await startPractice({ group: "islam", topic: "any" });
+    expect(text("#coaching-status")).toContain("Coach is speaking");
+    page.click(way);
+    await page.settle();
+    expect(page.window.localStorage.getItem("sessions")).toBe(kept);
+
+    page.click('[data-act="continue"]');
+    await page.settle();
+    expect(turns()[1]).toMatchObject({ session_id: "training-1", resume: true });
+  });
+
+  it("keeps no training for a group that has none when Home is tapped while the coaching is still being said", async () => {
+    await open([streamed()]);
+    await startPractice({ group: "islam", topic: "any" });
+    expect(text("#coaching-status")).toContain("Coach is speaking");
+    page.click("#coaching-home");
+    await page.settle();
+    expect(page.window.localStorage.getItem("sessions")).toBeNull();
   });
 });

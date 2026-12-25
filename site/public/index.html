@@ -3015,6 +3015,7 @@ $("panel-sheet").addEventListener("touchend", (e) => { if (swipeFrom !== null &&
 
 async function send(text, resume = null, fresh = false, skip = false) {
   const mine = trainingId;
+  const asked = { group, practice: live.practice };
   setMode(MODES.thinking);
   let res;
   try {
@@ -3036,7 +3037,7 @@ async function send(text, resume = null, fresh = false, skip = false) {
     return { say: "I couldn't reach the site. Check your connection.", stop: false };
   }
   const streamed = (res.headers.get("content-type") || "").startsWith("text/event-stream");
-  const data = streamed ? await hear(res, mine) : await res.json().catch(() => ({}));
+  const data = streamed ? await hear(res, mine, asked) : await res.json().catch(() => ({}));
   const status = streamed ? data.status : res.status;
   if (status === 401) { askForToken(REVOKED); return { say: "", stop: true, signedOut: true }; }
   if (live.tryOffer && status !== 200) return { say: "", stop: false, tryRefused: true };
@@ -3045,7 +3046,7 @@ async function send(text, resume = null, fresh = false, skip = false) {
     const reason = data.reason ?? (status >= 500 ? "coach-down" : undefined);
     return { say: NOT_SAID.has(reason) ? "" : data.error || "Something went wrong.", stop: status >= 500 || [404, 409, 410, 429].includes(status), reason };
   }
-  holdSession(data.session_id, mine);
+  holdSession(data.session_id, mine, asked);
   // Another practice began while this reply was being said: what is left of it does nothing to that one.
   if (mine !== trainingId) {
     if (data.card_saved) loadCards();
@@ -3067,7 +3068,7 @@ async function send(text, resume = null, fresh = false, skip = false) {
 const SILENT_VOICE = { done: Promise.resolve(), add() {}, end() {} };
 
 // A browser round calls this with the reply alone (rounds/speaking.mjs).
-async function hear(res, mine = trainingId) {
+async function hear(res, mine = trainingId, asked = { group, practice: live.practice }) {
   const current = () => mine === trainingId;
   const voice = current() ? speaker() : SILENT_VOICE;
   let end = null, over = false, whole = "";
@@ -3091,7 +3092,7 @@ async function hear(res, mine = trainingId) {
         }
         if (body.end) {
           end = body.end;
-          if (end.status === 200 && end.session_id) holdSession(end.session_id, mine);
+          if (end.status === 200 && end.session_id) holdSession(end.session_id, mine, asked);
           if (end.status === 200 && current()) { live.lastReply = end.reply || live.lastReply; coachedFrom(end); }
         }
       }
@@ -3113,11 +3114,11 @@ const keepDays = () => {
 };
 const keptSessions = () => { try { return JSON.parse(store.getItem(SESSIONS)) || {}; } catch { return {}; } };
 const PRACTICE_SESSION = "practice-session";
-function holdSession(id, mine) {
+function holdSession(id, mine, asked) {
   const anotherBegan = training && mine !== trainingId;
   if (anotherBegan) return;
   session = id;
-  if (live.practice) store.setItem(PRACTICE_SESSION, id); else keepSession(group, id);
+  if (asked.practice) store.setItem(PRACTICE_SESSION, id); else keepSession(asked.group, id);
 }
 // With the session goes the voice its member has, so that one picked up is still heard in it.
 function keepSession(g, id) { store.setItem(SESSIONS, JSON.stringify({ ...keptSessions(), [g]: { id, at: Date.now(), woman: live.woman } })); }
