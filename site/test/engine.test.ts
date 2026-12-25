@@ -322,7 +322,7 @@ describe("a card whose fields the site could not keep", () => {
     expect(told).toMatch(/fields were invalid: card.next is missing\. None of the fields were saved\. Save the card again/);
   });
   it("gives back only the fields when the written card did not change", () => {
-    expect(SAVED("Old words.", { stage: "method" }, false)).toMatch(/Its written card is unchanged\.\s+Its fields, as the website now holds them:\n\{"stage":"method"\}$/);
+    expect(SAVED("Old words.", { stage: "method" }, false)).toMatch(/the rest stands as you were last told it: that is now his newest card\.\s+Its fields, as the website now holds them:\n\{"stage":"method"\}$/);
     expect(SAVED("Old words.", { stage: "method" }, false)).not.toContain("Old words.");
   });
 });

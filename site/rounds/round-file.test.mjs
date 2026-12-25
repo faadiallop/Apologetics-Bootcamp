@@ -71,7 +71,7 @@ describe("the round files in this folder", () => {
     const round = read("short-round.md");
     expect(roundProblems(round)).toEqual([]);
     expect(round.tester).toBe(false);
-    expect(round.statements.length).toBe(6);
+    expect(round.statements.length).toBe(8);
   });
 
   it("the practice round is graded, brings a card, and has a cap of its own", () => {

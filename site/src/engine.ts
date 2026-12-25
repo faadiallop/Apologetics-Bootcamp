@@ -2,7 +2,7 @@ import { oneAskFilter, withOneAsk } from "./hint";
 import { labelFilter, withoutLabel } from "./markup";
 import { memberName, ownNameFilter, withoutOwnName } from "./member-name";
 import { keptNames, ungivenNamesFilter, withoutUngivenNames } from "./given-names";
-import { CROSSINGS_COUNTED, CROSSINGS_NEEDED, TACTIC_NAMES, memberInHand } from "./card";
+import { CROSSINGS_COUNTED, CROSSINGS_NEEDED, TACTIC_NAMES, changedFields, memberInHand } from "./card";
 import type { CardSave } from "./card";
 import { callingRules, pressedRules, topicRule } from "./materials";
 import type { Topic } from "./practice";
@@ -14,7 +14,7 @@ import { tryFinish } from "./ending";
 import type { SecondTry } from "./ending";
 import type { Prepared, Ready } from "./ending-parts.mjs";
 import type { Mode, Plan } from "./sittings";
-import type { ChatMessage, SessionState } from "./round";
+import type { ChatMessage, Line, SessionState } from "./round";
 
 export interface CoachReply {
   text: string;
@@ -46,9 +46,10 @@ export type Say = (text: string) => void;
 export interface Models {
   /** underWay: a practice conversation is already running as this turn begins. canTry: whether the sitting has a turn and
    *  the money left for a second try, asked when the ending is said (blueprint #511, C30). ready: asks for the
-   *  coaching made when the member took his leave, once his goodbye is said (src/prepared.ts). */
-  coach(messages: ChatMessage[], say?: Say, underWay?: boolean, canTry?: () => boolean, ready?: Ready): Promise<CoachReply>;
-  /** Makes the coaching of a practice whose member has just taken his leave, before the trainee's last words. made is
+   *  coaching made when the member took his leave, once his goodbye is said (src/prepared.ts). heard: what the trainee
+   *  said in this turn, without the site's notes or the message that opens the session. */
+  coach(messages: ChatMessage[], say?: Say, underWay?: boolean, canTry?: () => boolean, ready?: Ready, heard?: string): Promise<CoachReply>;
+  /** Makes the coaching of a practice whose member has just taken his leave, or whose end is near, before the trainee's last words. made is
    *  told of it when its parts are taken, and again when the search is done. */
   prepare?(messages: ChatMessage[], made: (coaching: Prepared) => void): Promise<void>;
   /** Has the coach's own materials ready in the API's cache, once a practice has begun, so that its first time-out waits
@@ -111,22 +112,100 @@ export interface Session extends SessionState {
   topic?: Topic;
   // The second try the ending offered and the trainee has not yet made or skipped (blueprint #511, D6).
   second?: SecondTry | null;
-  // When the coaching began to be made ready, what came of it, and how often that was done (src/prepared.ts).
+  // When the coaching began to be made ready, what came of it, and how often that was done at his leave (src/prepared.ts).
   preparing?: number;
   prepared?: string;
   preparations?: number;
+  // Whether it was also done near the talk's end, with no leave of his.
+  preparedNearEnd?: boolean;
+  // The first session of its training, where an earlier one is: each later sitting is a session of its own.
+  first?: string;
+  // What was brought over from the earlier sittings, for the next to bring on.
+  carried?: Exchange[];
+  // The words of his written card as the coach was last given them, in the opening message or a note.
+  told?: string;
 }
 
-export function newSession(card: string | null, today: string, fields: Record<string, unknown> | null = null): Session {
-  const cardText = card ? `His newest card for this group:\n\n${card}` : fields ? "His card for this group has no written part." : "He has no card for this group yet.";
-  const fieldsText = fields
+/** One reply of the coach's, with the trainee's line before it if he said one. saved: his written card was saved in it. */
+export interface Exchange {
+  trainee?: string;
+  coach: string;
+  saved?: true;
+}
+
+const AT_LEAST = 2, AT_MOST = 20;
+// The site's notes follow his words, so his line is cut at the first. A card's fields hold brackets of their own, so no
+// closing one is looked for.
+const saidIn = (line: string): string => line.split("[Site note, not said by the trainee:")[0]!.replace(/\s+/g, " ").trim();
+
+function exchangesOf(lines: Line[]): Exchange[] {
+  const out: Exchange[] = [];
+  let trainee: string[] = [], saved = false;
+  for (const line of lines) {
+    if (line.saved) saved = true;
+    if (line.speaker === "trainee") {
+      const said = saidIn(line.text);
+      if (said) trainee.push(said);
+      continue;
+    }
+    out.push({ ...(trainee.length ? { trainee: trainee.join(" ") } : {}), coach: line.text.replace(/\s+/g, " "), ...(saved ? { saved: true as const } : {}) });
+    trainee = [];
+    saved = false;
+  }
+  return out;
+}
+
+/** His last exchanges with the coach: from the one his written card was last saved in, at least two, at most twenty. */
+function broughtOver(previous: Session): Exchange[] {
+  const all = [...(previous.carried ?? []), ...exchangesOf(previous.lines)];
+  let saved = all.length - 1;
+  while (saved >= 0 && !all[saved]!.saved) saved--;
+  const from = saved < 0 ? 0 : Math.min(saved, all.length - AT_LEAST);
+  return all.slice(Math.max(0, from, all.length - AT_MOST));
+}
+
+const trainingHeader = (today: string, about: string) =>
+  `[Site note, not said by the trainee: today is ${today}. He is training by voice: he speaks, and your words are read aloud to him. ${about}]\n\n`;
+const writtenCard = (card: string | null, fields: Record<string, unknown> | null) =>
+  card ? `His newest card for this group:\n\n${card}` : fields ? "His card for this group has no written part." : "";
+const cardFields = (fields: Record<string, unknown> | null) =>
+  fields
     ? `\n\nIts fields, as the website holds them:\n${JSON.stringify(fields)}`
     : " There are no fields for this group yet, so your first save sends at least stage, beginner and next.";
+
+export function newSession(card: string | null, today: string, fields: Record<string, unknown> | null = null): Session {
   return {
     lines: [],
     roundStart: null,
     mode: "training",
-    header: `[Site note, not said by the trainee: today is ${today}. He is training by voice: he speaks, and your words are read aloud to him. ${cardText}${fieldsText}]\n\n`,
+    ...(card ? { told: card } : {}),
+    header: trainingHeader(today, (writtenCard(card, fields) || "He has no card for this group yet.") + cardFields(fields)),
+  };
+}
+
+const UNDER_WAY = "This is a new sitting of a training already under way: go on from what was said, and do not open the training or introduce it again.";
+
+/** A later sitting of a training: a session of its own, which starts from his card and his last exchanges. first: the
+ *  first session of the training, where this one follows it; none for one begun apart, on a device that held none. */
+export function nextSitting(previous: Session, card: string | null, fields: Record<string, unknown> | null, today: string, first?: string): Session {
+  const carried = broughtOver(previous);
+  const written = writtenCard(card, fields);
+  const said = carried.flatMap((e) => [...(e.trainee ? [`Trainee: ${e.trainee}`] : []), `Coach: ${e.coach}`]).join("\n");
+  const round = previous.roundStart === null ? "" :
+    "\n\nA practice conversation was running when he stopped, and it is over: do not go back into it." +
+    (previous.drill ? ` Its drill was ${previous.drill}.` : "");
+  return {
+    lines: [],
+    roundStart: null,
+    mode: "training",
+    drill: previous.drill,
+    // A note that his card was saved says nothing the card itself does not.
+    pending: previous.pending?.filter((n) => !n.startsWith(CARD_SAVED)),
+    carried,
+    ...(card ? { told: card } : {}),
+    ...(first ? { first } : {}),
+    header: trainingHeader(today, UNDER_WAY + (written ? ` ${written}` : "") + cardFields(fields) + countsNote(fields) +
+      (said ? `\n\nWhat was last said between you, before this sitting:\n${said}` : "") + round),
   };
 }
 
@@ -157,16 +236,25 @@ export interface Kept {
   card: string;
   fields: Record<string, unknown> | null;
   problems: string[];
+  // The fields the site held before this save; none, and the coach has been given none.
+  before?: Record<string, unknown> | null;
 }
 
 export type Keep = (save: CardSave, ended?: string, member?: number | null) => Promise<Kept>;
 const keepAsSent: Keep = async (save) => ({ card: save.card ?? "", fields: save.fields, problems: [] });
 
-export const SAVED = (card: string, fields: Record<string, unknown> | null = null, wordsChanged = true) =>
-  "in your last turn you saved his card. It is now his newest card, in place of any earlier one." +
-  (wordsChanged ? `\n\nThe written card:\n\n${card}` : " Its written card is unchanged.") +
-  (fields ? `\n\nIts fields, as the website now holds them:\n${JSON.stringify(fields)}` : "") +
-  countsNote(fields);
+const CARD_SAVED = "in your last turn you saved his card.";
+/** What a save changed: newWords, the written card's words are new to the coach; before, the fields he was given. */
+export const SAVED = (card: string, fields: Record<string, unknown> | null = null, newWords = true, before: Record<string, unknown> | null = null) => {
+  const words = newWords ? `\n\nThe written card:\n\n${card}` : "";
+  const changed = fields && before ? changedFields(before, fields) : fields;
+  const given = changed && Object.keys(changed).length
+    ? `\n\n${before ? "The fields that changed" : "Its fields"}, as the website now holds them:\n${JSON.stringify(changed)}`
+    : "";
+  return CARD_SAVED + (words || given
+    ? " Below is what changed in it, and the rest stands as you were last told it: that is now his newest card."
+    : " Nothing in it changed: all of it stands as you were last told it.") + words + given + countsNote(fields);
+};
 
 // The count the site worked out from his round results, to tell him in place of any of the coach's own.
 function countsNote(fields: Record<string, unknown> | null): string {
@@ -323,7 +411,7 @@ export async function takeTurn(session: Session, text: string, models: Models, s
   const given = session.mode === "practice" ? keptNames(session.lines.filter((l) => l.speaker === "trainee").map((l) => l.text), name) : null;
   const ungiven = given ? ungivenNamesFilter(hint ? (t) => hint.push(t) : spoken, given) : null;
   const own = ownNameFilter(ungiven ? (t) => ungiven.push(t) : hint ? (t) => hint.push(t) : spoken, name);
-  const coach = await models.coach(messagesFor(session), (t) => own.push(t), underWay, canTry, ready);
+  const coach = await models.coach(messagesFor(session), (t) => own.push(t), underWay, canTry, ready, saidIn(text));
   own.flush();
   ungiven?.flush();
   hint?.flush();
@@ -355,7 +443,13 @@ export async function takeTurn(session: Session, text: string, models: Models, s
   let kept: Kept | undefined;
   if (coach.save) {
     kept = await keep(coach.save, coach.roundEnded, session.member ?? null);
-    session.pending.push(kept.problems.length ? INVALID(kept.problems, Boolean(coach.save.card)) : SAVED(kept.card, kept.fields, Boolean(coach.save.card)));
+    if (coach.save.card) session.lines.at(-1)!.saved = true;
+    if (kept.problems.length) session.pending.push(INVALID(kept.problems, Boolean(coach.save.card)));
+    else {
+      const newWords = Boolean(kept.card) && kept.card !== session.told;
+      session.pending.push(SAVED(kept.card, kept.fields, newWords, kept.before));
+      if (newWords) session.told = kept.card;
+    }
   } else if (coach.cardCutOff) session.pending.push(NOT_SAVED);
 
   session.second = coach.practiceEnd?.again ?? null;

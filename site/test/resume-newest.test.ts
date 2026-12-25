@@ -67,10 +67,13 @@ describe("a session he has trained past since, on another device", () => {
     expect(await currentFor("dec-15")).toBe("dec-16");
   });
 
-  it("is resumed in his newest session, for a page that asks by the older one", async () => {
+  it("goes on from his newest session in a new sitting, for a page that asks by the older one", async () => {
     const answer = await send({ session_id: "dec-15", text: "", resume: true });
 
-    expect(answer.text).toContain('"session_id":"dec-16"');
+    const newest = db.prepare("SELECT id, state FROM sessions ORDER BY updated_at DESC LIMIT 1").get() as { id: string; state: string };
+    expect(["dec-15", "dec-16"]).not.toContain(newest.id);
+    expect((JSON.parse(newest.state) as { first: string }).first).toBe("dec-16");
+    expect(answer.text).toContain(`"session_id":"${newest.id}"`);
     expect(toldTheCoach).toContain("Words from dec-16.");
     expect(toldTheCoach).not.toContain("Words from dec-15.");
   });

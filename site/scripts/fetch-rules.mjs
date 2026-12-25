@@ -13,15 +13,14 @@ const PINS = new URL("../../measure/pins.json", import.meta.url);
 const OUT = new URL("../fetched/thought-and-word-rules.md", import.meta.url);
 
 // The new voice's program, which the site serves itself: copied with its licences from its npm package into
-// the pages' folder, under its version, and not kept in the repo. The package's threaded build is left out:
-// it runs only on a cross-origin isolated page, which the site is not.
+// the pages' folder, under its version, and not kept in the repo.
 const VOICE = new URL("../node_modules/phonon-tts/", import.meta.url);
 
 async function copyVoice() {
   const { version } = JSON.parse(await readFile(new URL("package.json", VOICE), "utf8"));
   const out = new URL("../public/voice/", import.meta.url);
   await rm(out, { recursive: true, force: true });
-  await cp(VOICE, new URL(`${version}/`, out), { recursive: true, filter: (from) => !from.includes("wasm-threads") });
+  await cp(VOICE, new URL(`${version}/`, out), { recursive: true });
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {

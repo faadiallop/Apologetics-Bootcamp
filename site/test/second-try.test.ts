@@ -199,6 +199,18 @@ describe("C28: after the reply or the skip, the coaching finishes with the next 
     expect(skipped.sitting_closed).toBe(true);
   });
 
+  // Review 1 of blueprint #553 (#555, C1): a new sitting must not be opened under a try still waiting for him.
+  it.each([["a reply", { text: "He is God, and he took a human body." }], ["a skip", { skip: true }]])("takes the owner's try after more than an hour too: %s", async (_how, sent) => {
+    const { id, last } = await practice(OWNER, 3);
+    expect(last.second_try).toBeDefined();
+    vi.setSystemTime(Date.now() + 61 * 60_000);
+    const tried = await turn(OWNER, { session_id: id, ...sent });
+    expect(tried.status).toBe(200);
+    expect(tried.session_id).toBe(id);
+    expect(tried.practice_end?.next).toMatchObject({ topic: "jesus-god" });
+    expect(tried.reply).toContain(LINE);
+  });
+
   it("takes no further try from the owner either: his next words are a turn like any other", async () => {
     const { id, last } = await practice(OWNER, 3);
     expect(last.second_try).toBeDefined();

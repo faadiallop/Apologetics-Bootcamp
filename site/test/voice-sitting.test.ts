@@ -803,3 +803,42 @@ describe("#547, C2: the microphone isn't asked for while the new voice speaks", 
     }, 20_000);
   }
 });
+
+describe("the chip that failed is kept for the next opening, which tries the other one first", () => {
+  it("though what it made before it failed is heard afterwards", async () => {
+    const t = await open({ seconds: 1, fail: 2 });
+    await t.start();
+    await t.wait(1600);
+    expect(t.words().length).toBeGreaterThan(0);
+    expect(t.stored()["voice-failed-on"]).toBe("webgpu");
+  });
+
+  it("not where the start failed while the page was hidden", async () => {
+    const loading = held();
+    const t = await open({ load: async () => { await loading.promise; throw new Error("no graphics while hidden"); } });
+    await t.visibility(true);
+    loading.yes();
+    await t.wait();
+    await t.visibility(false);
+    expect(t.stored()).not.toHaveProperty("voice-failed-on");
+    const shown = await open({ load: async () => { throw new Error("the chip gave out"); } });
+    await shown.wait();
+    expect(shown.stored()["voice-failed-on"]).toBe("webgpu");
+  });
+});
+
+it("says on an iPhone that the voices are ready after Try again, where its page has spoken in the browser's voice", async () => {
+  const loading = held();
+  const t = await open({ iphone: true, load: () => loading.promise });
+  // A second tab opens while this one starts the voice.
+  t.page.window.localStorage.setItem("voice-died", VERSION);
+  t.page.window.localStorage.setItem("voice-failed-on", "webgpu");
+  t.page.window.localStorage.removeItem("voice-tried");
+  await t.start();
+  await t.end();
+  loading.yes();
+  await t.wait();
+  t.page.click('#voice-home [data-voice="retry"]');
+  await t.wait();
+  expect(t.text("voice-home")).toContain("The new voices are ready.");
+});

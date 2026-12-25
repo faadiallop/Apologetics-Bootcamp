@@ -499,6 +499,29 @@ export function mergeCard(base: Record<string, unknown>, patch: Record<string, u
   return normalise(out, CARD_SCHEMA) as Record<string, unknown>;
 }
 
+// The same value, whatever order its parts are in.
+function same(a: unknown, b: unknown): boolean {
+  if (Array.isArray(a)) return Array.isArray(b) && a.length === b.length && a.every((v, i) => same(v, b[i]));
+  if (!isEntry(a) || !isEntry(b)) return a === b;
+  const keys = Object.keys(a);
+  return keys.length === Object.keys(b).length && keys.every((k) => k in b && same(a[k], b[k]));
+}
+
+const LISTED_BY_ID: readonly string[] = ["tactics", "lessons"];
+
+// The fields a save changed, each as it now stands: of the tactics and the lessons, only the entries that differ.
+export function changedFields(before: Record<string, unknown>, after: Record<string, unknown>): Record<string, unknown> {
+  const out: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(after)) {
+    if (LISTED_BY_ID.includes(key) && Array.isArray(value)) {
+      const had = new Map((Array.isArray(before[key]) ? (before[key] as unknown[]) : []).filter(isEntry).map((e) => [e.id, e]));
+      const differ = value.filter((e) => !isEntry(e) || !same(had.get(e.id), e));
+      if (differ.length) out[key] = differ;
+    } else if (!same(before[key], value)) out[key] = value;
+  }
+  return out;
+}
+
 // Whether a save ended a part of the training: a lesson passed, or a tactic cleared, that was not before.
 export function endsAPart(before: Record<string, unknown>, after: Record<string, unknown>): boolean {
   const entries = (v: unknown) => (Array.isArray(v) ? v.filter(isEntry) : []);
