@@ -96,7 +96,7 @@ An agent will read what trainees' sessions leave and fix what it finds. The logs
 
 | Step | Who | Sees | Can do |
 | --- | --- | --- | --- |
-| Read | Reader | The site's logs, and the doc's *Training log* tab | Read the logs, and write findings to the site's `findings` table, through a token that can do only those two things. Cannot push to the repo |
+| Read | Reader | The site's logs | Read the logs, and write findings to the site's `findings` table, through a token that can do only those two things. Cannot push to the repo |
 | Sort | Sorter (a script) | Findings | Decide each finding's kind and whether its evidence suffices |
 | Fix | Fixer | The finding, and the skill | The test first, then one change, in one PR on a branch (section 5). Never sees the raw logs |
 | Verify | CI and reviewers | The PR | Sections 2 to 4 |
@@ -122,7 +122,13 @@ The reader's token is limited so that the one agent that reads untrusted text ca
 
 **Closing the loop.** After release the reader watches for the same finding. If it stops, the journal records the fix as confirmed; if it recurs in two independent sessions, the fix goes to the author with an offer to revert it. Every finding, fix and result goes in `loop/journal.md`.
 
-**To review later.** The reader reads the doc's *Training log* tab as well as the site. That tab is free text and harder to strip of names; the author chose to include it for now, and it should be weighed again once the reader runs. The tab may be retired, on the author's word alone. Then change together "Find his log" in `SKILL.md`, "Training log" in `README.md`, and this section, whose reader then reads the site alone.
+**With the next change to `SKILL.md`,** take out what the skill still says of the *Apologetics SOPs* doc. It held a copy of the SOPs and a training log, and it was deleted on Dec 25, 2026, at the author's word.
+
+- Under "Load the materials", the two sentences that send the coach to the doc when GitHub can't be read, and the same fallback in the test `asks-for-material-without-naming-the-fetch` (`case.yaml` and `graders/01-asks-her-to-paste.md`).
+- In "Find his log", everything after that bold label and before "Look for it there" becomes: "His log is a record of his own titled "Boot camp training log," kept wherever this agent can save something and read it back next session: a doc or file in his own account (Claude's docs, Google Docs or Drive, Notion and the like) or the agent's own memory."
+- The word "tab" for an SOP, in the overview, the methodology file and four groups' SOPs (search `sops/` for it).
+
+They wait because a change to `SKILL.md` alone makes the next release run every test afresh. Until then the most they can cost is a wasted step: a coach who can't read GitHub may try the deleted doc before he asks the trainee to paste the material. Every test's `prompt.md` also names the doc, mostly to say not to open it; those lines may stay.
 
 Trainees are not told that an agent reads their sessions (the author's decision).
 
