@@ -365,15 +365,12 @@ def check_named_files(report):
     for name in sorted(set(re.findall(r"sops/([\w/-]+\.md)", skill))):
         if not os.path.exists(os.path.join(SOPS, name)):
             bad.append(f"SKILL.md names sops/{name}, which does not exist")
-    for label in ("README.md", "CLAUDE.md"):
-        text = read(os.path.join(ROOT, label))
-        for name in sop_files:
-            if label == "README.md" and name not in text:
-                bad.append(f"{label} does not name sops/{name}")
+    readme = read(os.path.join(ROOT, "README.md"))
+    bad += [f"README.md does not name sops/{name}" for name in sop_files if name not in readme]
+    for label, text in (("README.md", readme), ("CLAUDE.md", read(os.path.join(ROOT, "CLAUDE.md")))):
         for name in sorted(set(re.findall(r"\b(\d\d-[\w-]+\.md)", text))):
             if name not in sop_files:
                 bad.append(f"{label} names {name}, which does not exist")
-    readme = read(os.path.join(ROOT, "README.md"))
     for path in sorted(glob.glob(os.path.join(ROOT, "skills", "*"))):
         name = os.path.basename(path)
         if name + "/" not in readme:

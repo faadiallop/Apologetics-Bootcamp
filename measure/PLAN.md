@@ -122,7 +122,9 @@ The reader's token is limited so that the one agent that reads untrusted text ca
 
 **Closing the loop.** After release the reader watches for the same finding. If it stops, the journal records the fix as confirmed; if it recurs in two independent sessions, the fix goes to the author with an offer to revert it. Every finding, fix and result goes in `loop/journal.md`.
 
-**To review later.** The reader reads the doc's *Training log* tab as well as the site. That tab is free text and harder to strip of names; the author chose to include it for now, and it should be weighed again once the reader runs. The author now trains only on the site (Dec 25, 2026), so the tab may be retired, on his word alone. When he gives it, change three places together: "Find his log" in `SKILL.md`, "Training log" in `README.md`, and this section, whose reader then reads the site alone.
+**To review later.** The reader reads the doc's *Training log* tab as well as the site. That tab is free text and harder to strip of names; the author chose to include it for now, and it should be weighed again once the reader runs. The tab may be retired, on the author's word alone. Then change together "Find his log" in `SKILL.md`, "Training log" in `README.md`, and this section, whose reader then reads the site alone.
+
+**With the next change to `SKILL.md`,** take out what is left of the SOPs' copy in the doc, deleted Dec 25, 2026: the two sentences under "Load the materials" that send the coach to it when GitHub can't be read; the same fallback in the test `asks-for-material-without-naming-the-fetch`; and the word "tab" for an SOP in `sops/00-overview-and-template.md`. They wait because a change to `SKILL.md` alone makes the next release run every test afresh.
 
 Trainees are not told that an agent reads their sessions (the author's decision).
 
