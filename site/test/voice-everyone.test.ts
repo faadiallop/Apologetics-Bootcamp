@@ -74,7 +74,7 @@ async function traineesPage(stored: Record<string, string> = {}, voice = "Micros
           if (gone) await new Promise((r) => setTimeout(r, gone.after));
           return has && !gone ? {} : undefined;
         };
-        w.caches = { open: async () => { if (device.noStorage) throw new Error("refused"); return { match, put: async () => {} }; }, delete: async () => {} };
+        w.caches = { open: async () => ({ match, put: async () => { if (device.noStorage) throw new Error("refused"); } }), delete: async () => {} };
         w.importVoice = async () => ({ PhononTTS: { load: async () => {
           heard.loads++;
           if (wontStart) throw new Error("no start");
@@ -211,15 +211,13 @@ describe("C27: each turn's log line says which voice spoke the reply before it",
     expect([line.previous_voice, line.previous_voice_why]).toEqual(["browser", "failed"]);
   });
 
-  for (const [device, why] of [[{ noDownload: true }, "couldn't download"], [{ noStorage: true }, "couldn't store"]] as const) {
-    it(`says the page ${why} it, where he tried`, async () => {
-      const t = await traineesPage({}, "Microsoft David", false, undefined, false, device);
-      t.page.click('#voice-home [data-voice="get"]');
-      await t.wait();
-      const line = await logged(await secondTurn(t));
-      expect([line.previous_voice, line.previous_voice_why]).toEqual(["browser", why]);
-    });
-  }
+  it("says the page couldn't download it, where he tried", async () => {
+    const t = await traineesPage({}, "Microsoft David", false, undefined, false, { noDownload: true });
+    t.page.click('#voice-home [data-voice="get"]');
+    await t.wait();
+    const line = await logged(await secondTurn(t));
+    expect([line.previous_voice, line.previous_voice_why]).toEqual(["browser", "couldn't download"]);
+  });
 
   // An iPhone page that has spoken in the browser's voice keeps it until loaded afresh, though the device has the new one.
   const nextSitting = async (t: Awaited<ReturnType<typeof traineesPage>>) => {
@@ -244,6 +242,40 @@ describe("C27: each turn's log line says which voice spoke the reply before it",
     expect(t.stored()["voice-tried"]).toBe(VERSION);
     const line = await nextSitting(t);
     expect([line.previous_voice, line.previous_voice_why]).toEqual(["browser", "not downloaded"]);
+  });
+
+  it("loads the voices afresh from the page's memory after they fail in a sitting, where the browser wouldn't store them", async () => {
+    const t = await traineesPage({}, "Microsoft David", true, undefined, false, { noStorage: true });
+    t.page.click('#voice-home [data-voice="get"]');
+    await t.wait();
+    await t.wait();
+    const files = () => t.page.requests.filter((r) => r.path.startsWith("/voice-files/")).length;
+    const [loads, fetched] = [t.heard.loads, files()];
+    // Another tab, opened meanwhile, clears the marks it finds without files.
+    for (const mark of ["voice-kept", "voice-tried"]) t.page.window.localStorage.removeItem(mark);
+    await t.start();
+    await endSitting(t);
+    t.page.window.location.hash = "#home";
+    await t.wait();
+    expect(t.words()).toEqual(["Welcome to training."]);
+    expect(t.heard.loads).toBe(loads + 1);
+    expect(files()).toBe(fetched);
+    expect(t.text("voice-home")).toContain("The new voices work until you close this page");
+  });
+
+  it("doesn't ask an iPhone page to load afresh where that would lose the voices, which the browser wouldn't store", async () => {
+    const t = await traineesPage({}, "Microsoft David", false, undefined, false, { iphone: true, noStorage: true });
+    await t.start();
+    await endSitting(t);
+    t.page.window.location.hash = "#home";
+    await t.wait();
+    t.page.click('#voice-home [data-voice="get"]');
+    await t.wait();
+    await t.wait();
+    const says = "This browser wouldn't store the new voices, so you hear this device's own.";
+    expect(t.text("voice-home")).toContain(says);
+    expect(t.page.document.getElementById("announce")!.textContent).toContain(says);
+    expect(t.page.document.querySelector("#voice-home button")).toBeNull();
   });
 
   it("says the new voice failed in an iPhone's next sitting, where it failed on that page", async () => {
