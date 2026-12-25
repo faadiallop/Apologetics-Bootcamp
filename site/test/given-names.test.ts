@@ -137,6 +137,9 @@ describe("names the trainee never gave, taken out of the member's lines", () => 
       "<member>The women all share one name, Kaur.</member>",
       "<member>It was our first martyr, Arjan.</member>",
       "<member>That line is by a weaver, Kabir.</member>",
+      "<member>We call our scripture by one name, Guru.</member>",
+      "<member>That is our holy book, Granth.</member>",
+      "<member>I grew up beside the temple, Amritsar.</member>",
     ]) {
       expect(withoutUngivenNames(text, ["Grace"])).toBe(text);
       for (const size of [1, 3, 1000]) expect(streamed(text, ["Grace"], size)).toBe(text);

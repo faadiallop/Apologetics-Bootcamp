@@ -52,7 +52,7 @@ const ANSWERED: Record<GroupId, Record<string, string[]>> = {
     "many-churches": ["Jer. 17:9", "Luke 24:32"],
   },
   sikhism: {
-    "account": ["Granth, p. 531", "Rom. 3:26", "Luke 15:20"],
+    "account": ["Granth, p. 531", "Rom. 3:26", "Luke 15:20", "Matt. 18:27"],
     "cross-needed": ["Mark 10:45", "1 Pet. 2:24", "Rom. 5:8", "John 1:29", "1 Pet. 1:19", "Matt. 27:46"],
     "grace-and-deeds": ["Eph. 2:8", "Granth, p. 1416", "Rom. 3:23", "Mark 2:5"],
     "jesus-and-guru": ["Mark 2:7", "John 1:14", "John 1:1)", "John 10:30", "John 3:16", "Granth, p. 466"],
