@@ -31,12 +31,15 @@ const site = (d: Device): Site => (r) => {
 let pages: OpenedPage[] = [];
 afterEach(async () => { for (const p of pages.splice(0)) await p.close(); });
 
-type Opening = { stored?: Record<string, string>; side?: "train" | "welcome"; imported?: string[]; program?: unknown; reloads?: string[] };
-async function open(d: Device, { stored = {}, side = "train", imported = [], program = standIn(), reloads = [] }: Opening = {}) {
+type Opening = { hurry?: number; stored?: Record<string, string>; side?: "train" | "welcome"; imported?: string[]; program?: unknown; reloads?: string[] };
+async function open(d: Device, { stored = {}, side = "train", imported = [], program = standIn(), reloads = [], hurry }: Opening = {}) {
   const page = await openPage(site(d), {
     stored: { "invite-code": "code", ...(side === "train" ? { "home-side": "train" } : {}), ...stored },
     prepare: (window) => {
       const w = window as unknown as Record<string, unknown>;
+      // `hurry`: a wait of that many milliseconds is over at once.
+      const wait = window.setTimeout.bind(window);
+      if (hurry) w.setTimeout = (does: () => void, ms?: number) => wait(does, ms === hurry ? 50 : ms);
       // Before the page's script runs, so that a load during its own startup is seen too.
       w.importVoice = async (url: string) => { imported.push(url); return program; };
       // Without one the page never speaks in the new voice, so would load no program at its opening.
@@ -289,12 +292,14 @@ describe("C9: a device that can't run the voice", () => {
 
 describe("the voice runs on the device's processor where its graphics chip fails", () => {
   // Each chip's part: it runs the voice, makes it too slowly, or throws as it starts. `asked` says which were tried.
-  type Chip = "runs" | "too slow" | "throws";
+  type Chip = "runs" | "too slow" | "throws" | "hangs";
   const chips = (webgpu: Chip, cpu: Chip, asked: string[] = []) => ({
-    PhononTTS: { load: async ({ device: chip }: { device: "webgpu" | "cpu" }) => {
+    PhononTTS: { load: async ({ device: chip, threads }: { device: "webgpu" | "cpu"; threads: number }) => {
+      expect(threads).toBe(2);
       asked.push(chip);
       const does = chip === "webgpu" ? webgpu : cpu;
       if (does === "throws") throw new Error("the chip gave out");
+      if (does === "hangs") await new Promise(() => {});
       const slow = async () => { await new Promise((r) => setTimeout(r, 60)); return new Float32Array(2400); };
       return { sampleRate: 24000, dispose() {}, synth: does === "runs" ? async () => new Float32Array(48000) : slow };
     } },
@@ -302,7 +307,7 @@ describe("the voice runs on the device's processor where its graphics chip fails
   const settled = async (page: OpenedPage) => { await new Promise((r) => setTimeout(r, 300)); await page.settle(); };
 
   for (const graphics of ["throws", "too slow"] as const) {
-    it(`tries the processor where the graphics chip ${graphics}, and later openings go straight to it`, async () => {
+    it(`tries the processor where the graphics chip ${graphics === "throws" ? graphics : "is too slow"}, and later openings go straight to it`, async () => {
       const d = device(), asked_: string[] = [];
       const page = await open(d, { program: chips(graphics, "runs", asked_) });
       await download(page);
@@ -316,6 +321,17 @@ describe("the voice runs on the device's processor where its graphics chip fails
       expect(text(later, "voice-home")).toBe("");
     });
   }
+
+  it("says it didn't work where the start hangs, so that Try again loads the page afresh", async () => {
+    const d = device(), reloads: string[] = [];
+    const page = await open(d, { program: chips("throws", "hangs"), hurry: 90_000, reloads });
+    await download(page);
+    await settled(page);
+    expect(text(page, "voice-home")).toBe(`${FAILED}Try again`);
+    expect(storedFiles(d).sort()).toEqual([...FILES].sort());
+    page.click('#voice-home [data-voice="reload"]');
+    expect(reloads).toEqual(["reload"]);
+  });
 
   it("leaves the processor alone where the graphics chip runs it", async () => {
     const d = device(), asked_: string[] = [];

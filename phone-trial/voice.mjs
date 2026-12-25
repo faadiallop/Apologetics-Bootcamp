@@ -48,9 +48,16 @@ const fresh = (query) => async () => {
   await phone.open(url + "&again");
   await phone.tap('#voice-home [data-voice="get"]');
   const began = Date.now(); let s;
-  do { await sleep(1000); s = await look(); } while (!s.ready && !/didn't|can't/.test(s.home) && Date.now() - began < 75_000);
+  do { await sleep(1000); s = await look(); } while (!s.ready && !/didn't|can't/.test(s.home) && Date.now() - began < 130_000);
   return { ready: s.ready, home: s.home, took: (Date.now() - began) / 1000, log: await phone.run(() => window.__log) };
 };
-await steps(phone, [
-  ["as-shipped", fresh("a")], ["again", fresh("b")], ["one-thread", fresh("threads=1")], ["two-threads", fresh("threads=2")], ["graphics-not-asked", fresh("nogpu")], ["one-thread-again", fresh("threads=1&x")],
-]);
+const retry = async () => {
+  await phone.tap('#voice-home [data-voice="reload"]');
+  await sleep(1500);
+  const began = Date.now(); let s;
+  do { await sleep(1000); s = await look(); } while (!s.ready && !/didn't|can't/.test(s.home) && Date.now() - began < 130_000);
+  return { ready: s.ready, home: s.home, took: (Date.now() - began) / 1000, log: await phone.run(() => window.__log), ...(s.ready ? await speak() : {}) };
+};
+const first = async () => { const got = await fresh("a")(); return got.ready ? { ...got, ...(await speak()) } : { ...got, thenTriedAgain: await retry() }; };
+await steps(phone, [["download", first], ["reopened", async () => { await phone.open("http://localhost:8201/?again"); await phone.until("the voice", () => voiceReady, [], 100_000); return { ...(await look()), ...(await speak()) }; }],
+  ...(process.env.ANDROID_VERSION === "36" ? [1, 2, 3, 4, 5].map((n) => ["fresh" + n, fresh("n" + n)]) : [])]);

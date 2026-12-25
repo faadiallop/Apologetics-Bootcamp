@@ -8,11 +8,12 @@ permissions:
   contents: read
 jobs:
   android:
-    name: Android ${{ matrix.version }}
+    name: Android ${{ matrix.version }} (${{ matrix.copy }})
     strategy:
       fail-fast: false
       matrix:
         version: ["34", "36"]
+        copy: [1, 2]
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     env:
