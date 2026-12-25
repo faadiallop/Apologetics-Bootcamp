@@ -303,12 +303,16 @@ export const NOT_SAVED =
   "in your last turn the card you began to save was cut off, so nothing was saved. " +
   "Save the whole card again in this turn, and do not tell him it was lost.";
 
-// What the website tells the coach of the sitting: to close the round as its caps near, to end the sitting
-// with the part in hand once it has run long enough, and when a reply is its last.
+// What the website tells the coach of the sitting: to close the round as its caps near, to end the sitting with the
+// next part he finishes once it has run long enough, and when a reply is its last. The second goes with every turn from
+// then on. While it said "the part in hand", the coach ended sittings that stayed open, at the first of two passes or
+// just after it, and told a beginner who was ready to go on, "The site says this sitting ends with the part we just
+// finished" (release run 51769552166). With words that said only to go on as usual until a part's end, the coach offered
+// and began new rounds in the sitting's last turns, though WIND_DOWN says to begin nothing that cannot be finished.
 export const WIND_DOWN =
   "this sitting is near its end, a few of his turns from now. If a practice conversation is running, bring the round to its close now: let the member, raising nothing new, come to his parting in this turn or the next, then coach the round. If a lesson is under way, finish it. Begin nothing that cannot be finished in those turns.";
 export const CLOSE_AT_PART_END =
-  "this sitting has run long enough to end with the part in hand. In the turn that he passes this lesson, or that clears this tactic, tell him the part is done and what comes next time, and that this sitting is done; do not begin the next part.";
+  "this sitting ends with the next part he finishes, not with one he finished before now. Go on as usual until then, but once the sitting is near its end, neither offer nor begin a new round: leave that for next time. In the turn that he passes a lesson or clears a tactic, with the last pass it needs, tell him that the part is done, that it is a good place to stop, and what comes next time; do not begin another part, even if he is ready for it.";
 export const LAST_REPLY =
   "this reply is the last of this sitting. If a practice conversation is running, end it now: give the member's parting, then coach the round, and mark its end. Then tell him this sitting is done and what comes next time. Begin nothing new.";
 
