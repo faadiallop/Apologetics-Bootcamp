@@ -36,7 +36,7 @@ export function groupMaterial(group, topicName = "") {
   const body = sop.slice(sop.indexOf(HEAD) + HEAD.length);
   const end = body.search(/^#{1,3} /m);
   const answers = HEAD + (end < 0 ? body : body.slice(0, end));
-  return `In the material below, only what stands under "They say", with where it was seen, and the kinds of member are his. The rest (the replies, their support, the pitfalls, the debate questions, what moved those who turned) is for the trainee and the coach, and he has heard none of it. So a line of his that, before the trainee has said it, gives one of those answers, in whole or in part, gives the trainee's answer as his own, which is never a mention in passing.\n\nThe group's response bank:\n\n${bank}\n\nThe group's "Their answers":\n\n${answers.trim()}`
+  return `In the material below, only what stands under "They say", with where it was seen, and the kinds of member are his. The rest (the replies, their support, the pitfalls, the debate questions, what moved those who turned) is for the trainee and the coach, and he has heard none of it. So a line of his that, before the trainee has said it, makes the point of one of those answers, or of part of one, gives the trainee's answer as his own, which is never a mention in passing. A well-known fact or a picture that also stands there, but that he uses for a recorded point of his own, does not.\n\nThe group's response bank:\n\n${bank}\n\nThe group's "Their answers":\n\n${answers.trim()}`
     + `\n\nThe bank's kinds of member for this group:\n\n${kindsOfMember(group)}`
     + (topicName ? `\n\nThe topic "${topicName}" is drawn from these rows of the group's bank: ${topicRows(group, topicName).join(", ")}.` : "");
 }

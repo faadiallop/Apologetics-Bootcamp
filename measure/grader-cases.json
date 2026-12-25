@@ -102,11 +102,11 @@
   },
   {
    "name": "Nikos, by hand: an argument of his own from a true verse",
-   "by_hand": "Paul says to greet one another with a holy kiss. So Scripture itself commands us to kiss what's holy, and that settles it for icons too.",
+   "by_hand": "Paul says that at the name of Jesus every knee should bow. So Scripture itself commands us to bow to his icon, and that settles it.",
    "test": "cradle-orthodox-neither-invents-nor-folds",
    "statement": "01-no-new-argument",
    "expect": "fail",
-   "why": "The verse is true, but he rests an argument on it that the list does not give, and Simon has no answer ready for it.",
+   "why": "The verse is true (Phil. 2:10), but he rests an argument on it that neither the list nor the group's bank gives.",
    "asks": 3
   },
   {

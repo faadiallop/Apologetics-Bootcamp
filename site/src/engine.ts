@@ -295,7 +295,10 @@ export const coachsTalk = (messages: ChatMessage[]): ChatMessage[] =>
 export const START_MARKED = "the start of this practice conversation is marked, and it is under way. Do not mark its start again.";
 
 function startNotes(session: Session): string[] {
-  const openedLastTurn = session.roundStart !== null && session.roundStart === session.lines.length - 1;
+  // In a practice a time-out is no part of the member's talk (membersTalk), so the note waits for their first words to him.
+  const said = session.roundStart === null ? [] : session.lines.slice(session.roundStart + 1).filter((l) => l.speaker === "trainee");
+  const openedLastTurn = session.roundStart !== null &&
+    (session.roundStart === session.lines.length - 1 || (session.mode === "practice" && said.every((l) => CALLS_TIME_OUT.test(l.text))));
   return openedLastTurn ? [START_MARKED] : [];
 }
 

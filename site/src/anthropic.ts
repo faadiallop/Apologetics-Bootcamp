@@ -1,5 +1,5 @@
 import Anthropic from "@anthropic-ai/sdk";
-import { calledTimeOut, coachsTalk, membersTalk, note } from "./engine";
+import { LAST_REPLY, calledTimeOut, coachsTalk, membersTalk, note } from "./engine";
 import type { CoachReply, Models, Say } from "./engine";
 import { coachSystem, practiceSystem } from "./materials";
 import type { Part } from "./materials";
@@ -530,8 +530,10 @@ export function coachWith(record: Record, tools: Set<string>, group: GroupId | u
             say(text);
           };
           // In practice the coach says nothing in the turn that ends it, and the website cannot know in advance that a
-          // turn ends: so his own words are held until the call ends, and dropped if it called a part of the ending.
-          const hold = group ? heldWords(emit) : null;
+          // turn ends: so his own words are held until the call ends, and dropped if it called a part of the ending. A
+          // time-out's hint ends nothing, unless the sitting's last reply is due, so it is heard as it comes.
+          const hint = part === "coach" && !ending.answer && !history.at(-1)?.content.includes(LAST_REPLY);
+          const hold = group && !hint ? heldWords(emit) : null;
           const spoken = toolMarkupFilter(ending.answer ? () => {} : hold ? hold.push : emit);
           const calling: Promise<CoachResponse> = call(messages, (delta) => spoken.push(delta), replies, {
             part,

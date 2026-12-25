@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { makeBridgeModels, makeModels } from "../src/anthropic";
+import { coachWith, makeBridgeModels, makeModels } from "../src/anthropic";
 import { GROUP_IDS } from "../src/card";
 import type { GroupId } from "../src/card";
-import { TIME_OUT_HINT, newPracticeSession, takeTurn } from "../src/engine";
+import { LAST_REPLY, START_MARKED, TIME_OUT_HINT, newPracticeSession, note, takeTurn } from "../src/engine";
 import type { Session } from "../src/engine";
 import { GROUPS } from "../src/materials";
 import { PRACTICE_TOPICS, practiceMembers } from "../src/practice";
@@ -121,6 +121,33 @@ describe.each(GROUP_IDS)("a practice on %s, as the site asks for it", (group) =>
 });
 
 describe("a time-out", () => {
+  // The coach's call reads the whole talk afresh, so its hint is not also held until its last word: in a practice it was.
+  it("has its hint heard as it comes, and the sitting's last reply held as before", async () => {
+    const heard = async (message: string) => {
+      const out: string[] = [];
+      const coach = coachWith(() => {}, new Set(), "islam", async (_messages, onText) => {
+        for (const piece of ["Time out. Coach here. ", "Try asking him, ", `"${HINT}" `, "Back to Omar."]) { onText(piece); out.push("|"); }
+        return { model: "m", usage: {}, stop_reason: "end_turn", content: [{ type: "text", text: "" }] } as never;
+      });
+      await coach.coach([{ role: "user", content: message }], (text: string) => out.push(text));
+      return out.join("");
+    };
+    expect((await heard("Time out." + note(TIME_OUT_HINT))).split("|")[0]).toContain("Time out. Coach here.");
+    expect((await heard("Time out." + note(LAST_REPLY) + note(TIME_OUT_HINT))).split("|")[0]).toBe("");
+    expect((await heard("Why?")).split("|")[0]).toBe("");
+  });
+
+  it("called before her first words to him, leaves the note that the start is marked for those words", async () => {
+    const models = makeModels("a-key", "islam", () => {}, "practice");
+    const session: Session = newPracticeSession("2026-12-25", PRACTICE_TOPICS.islam[0], practiceMembers("islam")[0], "Omar");
+    const turn = async (text: string, ...answers: Block[][]) => { plays = answers; await takeTurn(session, text, models); return JSON.stringify(sent.at(-1)!.messages); };
+    await turn("[Site note, not said by the trainee: begin.]", [...says("You are at a stall. Here's Omar. <member>It is so.</member>"), use("start_practice", {})]);
+    await turn("Time out.", says(`Time out. Coach here. Try asking him, "${HINT}" Back to Omar.`));
+    expect(await turn(LINES[0], says("<member>Because it is.</member>"))).toContain(START_MARKED);
+    const next = await turn(LINES[1], says("<member>I'd have to think.</member>"));
+    expect(next.split(START_MARKED).length - 1).toBe(1);
+  });
+
   it("leaves nothing of itself in the member's next call, which goes on from the line before it", async () => {
     const { his, coachs } = await practice("atheism");
     expect(JSON.stringify(coachs.timeOut.messages)).toContain("they called time out");
