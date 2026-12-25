@@ -846,22 +846,29 @@ const voiceDied = () => store.getItem("voice-died") === VOICE_VERSION;
 // `loads` counts the voices let go, so that one that arrives after it was let go changes nothing.
 let loaded = null, voiceReady = false, voiceFailed = false, loads = 0;
 // On the processor it takes two cores where the page may have more than one (public/_headers): its own choice of
-// three stalls when a phone is busy with something else, and gains little when it isn't.
-const VOICE_CORES = 2;
-// A start on several cores can hang for good. Then it counts as failed, since only a page loaded afresh ends it. The
-// same goes for a sentence of the silent try.
+// three stalls when a phone is busy with something else, and gains little when it isn't. But a start on several
+// cores can hang for good, so one that is slow to end is made again on one core, and the device keeps to that.
+const voiceCores = () => (store.getItem("voice-one-core") === VOICE_VERSION || !window.crossOriginIsolated ? 1 : 2);
+const CORES_LIMIT = 25_000;
+// A start, or a sentence of the silent try, that takes longer than this counts as failed.
 const START_LIMIT = 90_000;
 async function startVoice(device = voiceChip()) {
   store.setItem("voice-started-on", device);
   busyWithVoice(1);
   try {
     const { PhononTTS } = await window.importVoice(VOICE_PROGRAM);
-    const starting = PhononTTS.load({ lang: "en", model: VOICE_SPEC, voices: [COACH_VOICE, WOMAN_VOICE, MAN_VOICE], device, threads: VOICE_CORES });
-    return await within(starting, START_LIMIT).catch((error) => {
-      starting.then((tts) => tts.dispose(), () => {});
-      chipFailed(device);
-      throw error;
-    });
+    const start = (threads, limit) => {
+      const starting = PhononTTS.load({ lang: "en", model: VOICE_SPEC, voices: [COACH_VOICE, WOMAN_VOICE, MAN_VOICE], device, threads });
+      return within(starting, limit).catch((error) => {
+        starting.then((tts) => tts.dispose(), () => {});
+        if (threads === 1) chipFailed(device);
+        throw error;
+      });
+    };
+    if (device === "cpu" && voiceCores() > 1) {
+      try { return await start(2, CORES_LIMIT); } catch { store.setItem("voice-one-core", VOICE_VERSION); }
+    }
+    return await start(1, START_LIMIT);
   } finally {
     busyWithVoice(-1);
   }
@@ -1068,11 +1075,13 @@ const TRY_SENTENCES = ["Good morning, and welcome to the boot camp.", "Tell me w
 // Gives back the voice it started, for the page to keep, or nothing where it was too slow.
 async function makesSpeechFastEnough(chip) {
   const tts = await startVoice(chip);
+  // Two cores can hang as they speak too.
+  const twoCores = chip === "cpu" && voiceCores() > 1;
   const wanted = () => store.getItem("voice-kept") === VOICE_VERSION;
   const inTime = async (sentence) => {
     busyWithVoice(1);
     const began = performance.now();
-    const sound = await within(tts.synth(sentence), START_LIMIT).finally(() => busyWithVoice(-1));
+    const sound = await within(tts.synth(sentence), twoCores ? CORES_LIMIT : START_LIMIT).finally(() => busyWithVoice(-1));
     return (performance.now() - began) / 1000 <= sound.length / tts.sampleRate / 2;
   };
   let fast = false;
@@ -1083,6 +1092,10 @@ async function makesSpeechFastEnough(chip) {
       await new Promise((done) => setTimeout(done, BETWEEN_TIMINGS));
       fast = await inTime(TRY_SENTENCES[1]);
     }
+  } catch (error) {
+    if (!twoCores || !wanted()) throw error;
+    store.setItem("voice-one-core", VOICE_VERSION);
+    return makesSpeechFastEnough(chip);
   } finally {
     if (!fast) tts.dispose();
   }

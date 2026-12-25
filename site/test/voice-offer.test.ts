@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it } from "vitest";
+import type { Window } from "happy-dom";
 import { json, openPage, type OpenedPage, type Site } from "./page-harness";
 
 const OFFER = "Hear the coach and the members in more human voices. It's a 67 MB download.";
@@ -31,15 +32,17 @@ const site = (d: Device): Site => (r) => {
 let pages: OpenedPage[] = [];
 afterEach(async () => { for (const p of pages.splice(0)) await p.close(); });
 
-type Opening = { stored?: Record<string, string>; side?: "train" | "welcome"; imported?: string[]; program?: unknown; reloads?: string[] };
-async function open(d: Device, { stored = {}, side = "train", imported = [], program = standIn(), reloads = [] }: Opening = {}) {
+type Opening = { prepare?: (window: Window) => void; stored?: Record<string, string>; side?: "train" | "welcome"; imported?: string[]; program?: unknown; reloads?: string[] };
+async function open(d: Device, { stored = {}, side = "train", imported = [], program = standIn(), reloads = [], prepare }: Opening = {}) {
   const page = await openPage(site(d), {
     stored: { "invite-code": "code", ...(side === "train" ? { "home-side": "train" } : {}), ...stored },
     prepare: (window) => {
       const w = window as unknown as Record<string, unknown>;
-      // The page's long waits, between two timings of the voice (8 s) and for a start that hangs (90 s), are over soon.
+      prepare?.(window);
+      // The page's long waits, between two timings of the voice (8 s) and for a start that hangs (25 s on two cores,
+      // else 90 s), are over soon.
       const wait = window.setTimeout.bind(window);
-      w.setTimeout = (does: () => void, ms?: number) => wait(does, ms === 8_000 ? 10 : ms === 90_000 ? 200 : ms);
+      w.setTimeout = (does: () => void, ms?: number) => wait(does, ms === 8_000 ? 10 : ms === 25_000 ? 50 : ms === 90_000 ? 200 : ms);
       // Before the page's script runs, so that a load during its own startup is seen too.
       w.importVoice = async (url: string) => { imported.push(url); return program; };
       // Without one the page never speaks in the new voice, so would load no program at its opening.
@@ -294,8 +297,7 @@ describe("the voice runs on the device's processor where its graphics chip fails
   // Each chip's part: it runs the voice, makes it too slowly, or throws as it starts. `asked` says which were tried.
   type Chip = "runs" | "too slow" | "throws" | "hangs" | "slow at first";
   const chips = (webgpu: Chip, cpu: Chip, asked: string[] = []) => ({
-    PhononTTS: { load: async ({ device: chip, threads }: { device: "webgpu" | "cpu"; threads: number }) => {
-      expect(threads).toBe(2);
+    PhononTTS: { load: async ({ device: chip }: { device: "webgpu" | "cpu"; threads: number }) => {
       asked.push(chip);
       const does = chip === "webgpu" ? webgpu : cpu;
       if (does === "throws") throw new Error("the chip gave out");
@@ -333,6 +335,48 @@ describe("the voice runs on the device's processor where its graphics chip fails
     expect(storedFiles(d).sort()).toEqual([...FILES].sort());
     page.click('#voice-home [data-voice="reload"]');
     expect(reloads).toEqual(["reload"]);
+  });
+
+  // `runs` says on how many cores a start ends; one on any other number hangs.
+  const cores = (runs: number[], asked: number[], speaksOn = runs) => ({
+    PhononTTS: { load: async ({ device: chip, threads }: { device: string; threads: number }) => {
+      if (chip === "webgpu") throw new Error("the chip gave out");
+      asked.push(threads);
+      if (!runs.includes(threads)) await new Promise(() => {});
+      return { sampleRate: 24000, dispose() {}, synth: async () => { if (!speaksOn.includes(threads)) await new Promise(() => {}); return new Float32Array(48000); } };
+    } },
+  });
+  const isolated = (window: Window) => { (window as unknown as Record<string, unknown>).crossOriginIsolated = true; };
+
+  it("uses two cores of the processor where the page may, and one where it may not", async () => {
+    for (const [prepare, want] of [[isolated, [2]], [undefined, [1]]] as const) {
+      const asked_: number[] = [];
+      const page = await open(device(), { program: cores([1, 2], asked_), prepare });
+      await download(page);
+      expect(asked_).toEqual(want);
+    }
+  });
+
+  it("starts on one core where a start on two hangs, and keeps to one after that", async () => {
+    const d = device(), asked_: number[] = [];
+    const page = await open(d, { program: cores([1], asked_), prepare: isolated });
+    await download(page);
+    await settled(page);
+    expect(asked_).toEqual([2, 1]);
+    expect(text(page, "voice-home")).toBe("");
+    const then: number[] = [];
+    const later = await open(d, { stored: stored(page), program: cores([1], then), prepare: isolated });
+    expect(then).toEqual([1]);
+    expect(text(later, "voice-foot")).toBe("Use this device's own voice");
+  });
+
+  it("goes over to one core where two start and then hang as they speak", async () => {
+    const asked_: number[] = [];
+    const page = await open(device(), { program: cores([1, 2], asked_, [1]), prepare: isolated });
+    await download(page);
+    await settled(page);
+    expect(asked_).toEqual([2, 1]);
+    expect(text(page, "voice-home")).toBe("");
   });
 
   it("leaves the processor alone where the graphics chip runs it", async () => {
