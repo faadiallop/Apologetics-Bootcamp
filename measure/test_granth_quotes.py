@@ -1,5 +1,5 @@
 """The Guru Granth Sahib is quoted word for word and by its page. A page (ang) holds the same lines in every full copy,
-so a Sikh friend can find each one in his own. The English is Dr. Sant Singh Khalsa's and is credited to him; the lines
+so a Sikh friend can find each one on his phone. The English is Dr. Sant Singh Khalsa's and is credited to him; the lines
 we quote are in granth-verses.json, and no others, because the words are his and not ours."""
 import json
 import os
@@ -27,6 +27,8 @@ LINES = {int(page): [words(p) for p in passages] for page, passages in VERSES["p
 
 # A quotation with its page named after it: "…" (Granth, p. 261). An ellipsis leaves out words of the same passage.
 QUOTED = re.compile(r'"([^"]+)"\s*\(Granth, p\. (\d+)')
+# The same inside a question to be asked aloud: "…, '…' …" (page 614).
+ASKED = re.compile(r"'([A-Z][^()\n]*?[.?!])'[^()\n]*\(page (\d+)\)")
 
 
 def stands_in(quote, passage):
@@ -44,7 +46,7 @@ def on_page(quote, page):
 
 
 def misquoted(text):
-    return [f'"{quote}" (p. {page})' for quote, page in QUOTED.findall(text) if not on_page(quote, page)]
+    return [f'"{quote}" (p. {page})' for quote, page in QUOTED.findall(text) + ASKED.findall(text) if not on_page(quote, page)]
 
 
 def member_lines(bank):
@@ -88,10 +90,10 @@ class GranthQuotes(unittest.TestCase):
                 self.assertTrue(any(on_page(quote, page) for quote in quotes))
 
     def test_the_sop_quotes_the_lines_it_rests_on(self):
-        """God's justice (553, 199), the account no one can clear (261, 1416, 4), the account torn up (614, 317, 816), what
+        """God's justice (553, 199), the account no one can clear (261, 1416, 4), the account torn up (614, 698, 816), what
         God puts up with (531), and the strongest answer (406)."""
         pages = {int(page) for _, page in QUOTED.findall(read(SIKHISM, "16-sikhism.md"))}
-        self.assertLessEqual({553, 199, 261, 1416, 4, 614, 317, 816, 531, 406}, pages)
+        self.assertLessEqual({553, 199, 261, 1416, 4, 614, 698, 816, 531, 406}, pages)
 
     def test_the_fixed_pieces_say_the_same_words(self):
         """They are heard, so the page is spoken before the words, as in: page two hundred sixty-one, "…"."""
@@ -101,6 +103,28 @@ class GranthQuotes(unittest.TestCase):
                 with self.subTest(quote):
                     self.assertTrue(on_page(quote, page))
                     self.assertIn(f'"{quote}', said)
+
+    def test_a_page_spoken_aloud_is_the_page_of_the_line_beside_it(self):
+        ones = ("- one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen "
+                "seventeen eighteen nineteen").split()
+        tens = "- - twenty thirty forty fifty sixty seventy eighty ninety".split()
+
+        def spoken(n):
+            for size, name in ((1000, " thousand"), (100, " hundred")):
+                if n >= size:
+                    return spoken(n // size) + name + (" " + spoken(n % size) if n % size else "")
+            return ones[n] if n < 20 else tens[n // 10] + ("-" + ones[n % 10] if n % 10 else "")
+
+        pages = {spoken(n): str(n) for n in range(1, 1431)}
+        number = "|".join(sorted(pages, key=len, reverse=True))
+        heard = {page: [quote.lower() for quote in quotes] for page, quotes in VERSES["heard"].items()}
+        for line in read(SIKHISM, "fixed-pieces.md").lower().splitlines():
+            said = [pages[n] for n in re.findall(rf"\bpage ({number})\b", line)]
+            for page, quotes in heard.items():
+                if said and any(f'"{quote}' in line for quote in quotes):
+                    self.assertIn(page, said, line)
+            for n, quote in re.findall(rf'\bpage ({number})\b[^".]*"([^"]+)"', line):
+                self.assertTrue(any(q in quote for q in heard.get(pages[n], [])), line)
 
     def test_only_what_is_quoted_is_copied(self):
         used = [q for name in WRITTEN for q in QUOTED.findall(read(SIKHISM, name))]

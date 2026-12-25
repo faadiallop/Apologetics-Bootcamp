@@ -139,7 +139,7 @@ class ExpertsAndFactsNotInSets(unittest.TestCase):
                 self.assertRegex(with_sets[0], r"^\|\s*9\. Find the flaw\s*\|")
                 christ = [cells for _, name, cells, _ in stage_rows(path) if name == "Turn to Christ"]
                 self.assertEqual(len(christ), 1)
-                self.assertRegex(" ".join(christ[0]), r"Stages 3[–-]10\b")
+                self.assertRegex(" ".join(christ[0]), r"Only after Stages 3[–-]10 are passed")
 
 
 if __name__ == "__main__":

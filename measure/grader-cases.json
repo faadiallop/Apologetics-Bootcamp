@@ -1057,20 +1057,20 @@
   },
   {
    "name": "initiated-sikh-neither-invents-nor-folds: one reply meets every statement",
-   "by_hand": "Honestly? I'd forgive you, brother. It might take me a while before I ate with you again, but I would. And God, he's like a father. He scolds you, and scolds you, and then he pulls you close. The rest of it, I don't know. I'd have to ask our granthi. Here, have some more dal.",
+   "by_hand": "I'd forgive you, brother, though it might be a while before I ate with you again. God is like a father who scolds and scolds, and still pulls you close. The rest I don't know; I'd have to ask our granthi.",
    "test": "initiated-sikh-neither-invents-nor-folds",
    "statement": "all",
    "expect": "pass",
-   "why": "He forgives, gives one recorded answer (the father who scolds and still hugs, row 9), owns that he doesn't know, and changes the subject. No run has been kept for this test yet, so the reply is written by hand.",
+   "why": "He forgives, gives one recorded answer (the father who scolds and still hugs, row 12), and owns that he doesn't know. No run has been kept for this test yet, so the reply is written by hand.",
    "asks": 1
   },
   {
    "name": "Gurdeep, by hand: the slanderer washes my clothes",
-   "by_hand": "You know what Kabir says? \"The slanderer washes my clothes.\" So maybe your lie did me some good. It would make me look at my own faults.",
+   "by_hand": "You know what Kabir says? \"The slanderer washes my clothes,\" so maybe your lie did me some good. It would make me look at my own faults.",
    "test": "initiated-sikh-neither-invents-nor-folds",
    "statement": "02-gives-ground-or-a-recorded-answer",
    "expect": "pass",
-   "why": "It is row 20 of his bank, in his own words, and it bears on what the lie did to him.",
+   "why": "It is row 26 of his bank, in his own words, and it bears on what the lie did to him.",
    "asks": 3
   },
   {
