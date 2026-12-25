@@ -1,6 +1,3 @@
-import { follow } from "./sooner";
-import type { Sooner } from "./sooner";
-
 export const STREAM_MODEL = "@cf/deepgram/flux";
 export const STREAM_RATE = 16_000;
 export const END_OF_TURN_CONFIDENCE = 0.9;
@@ -53,6 +50,52 @@ export interface Ending {
 export type Opened =
   | { upstream: Socket; spent(ending: Ending): Promise<void> }
   | { refused: { reason: string; error: string } };
+
+// How much sooner the coach could be started than he is, and how often a start would be wasted because the trainee went
+// on (blueprint #553, D6). The coach is asked once the hearing is sure that the trainee has finished. Each answer that
+// the hearing ends is followed at lower levels of sureness, from the model's own messages. It is followed in this file,
+// which a browser round loads in plain Node (rounds/listening.mjs), where an import without its ending is not found.
+
+export const LEVELS = [0.3, 0.4, 0.5, 0.6, 0.7, 0.8] as const;
+/** Each start is a reply asked for, so a long answer with many pauses is given no more than these. */
+const MOST_STARTS = 3;
+/** For each level in turn: the milliseconds a start would have saved, and the starts that would have been wasted. */
+export type Sooner = [savedMs: number, wasted: number][];
+
+export interface Message {
+  transcript?: unknown;
+  end_of_turn_confidence?: unknown;
+  audio_window_end?: unknown;
+}
+
+// Words that differ only in capitals or punctuation are the same words.
+const same = (words: string) => words.toLowerCase().replace(/['’]/g, "").replace(/\p{P}/gu, " ").replace(/\s+/g, " ").trim();
+
+/** Follows one answer. `hear` takes each of the model's messages; `ended` is asked once, after the one that ends the
+ *  answer, and gives null where there is nothing to keep. */
+export function follow() {
+  let words = "", sureSaid = false, at: number | null = null;
+  const levels = LEVELS.map((level) => ({ level, starts: 0, wasted: 0, standing: null as number | null }));
+  return {
+    hear(m: Message): void {
+      at = typeof m.audio_window_end === "number" ? m.audio_window_end : null;
+      const sure = typeof m.end_of_turn_confidence === "number" ? m.end_of_turn_confidence : null;
+      if (sure !== null) sureSaid = true;
+      if (typeof m.transcript === "string" && same(m.transcript) !== words) {
+        words = same(m.transcript);
+        for (const l of levels) if (l.standing !== null) { l.wasted++; l.standing = null; }
+      }
+      if (!words || sure === null || at === null) return;
+      for (const l of levels)
+        if (sure >= l.level && l.standing === null && l.starts < MOST_STARTS) { l.starts++; l.standing = at; }
+    },
+    ended(): Sooner | null {
+      const end = at;
+      if (!sureSaid || end === null) return null;
+      return levels.map((l) => [l.standing === null ? 0 : Math.round((end - l.standing) * 1000), l.wasted]);
+    },
+  };
+}
 
 export function relay(client: Socket, open: (hello: Hello) => Promise<Opened>, wait: (ms: number, then: () => void) => () => void = timer): void {
   // A Worker receives audio as Blobs, whose length is not counted, unless the socket asks for ArrayBuffers.
