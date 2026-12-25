@@ -541,6 +541,8 @@ function finish() {
   if (report.timing.length) {
     const words = report.timing.map((t) => t.first_word_ms ?? "none").join(", ");
     lines.push("**Timing**", "", `First word, each turn (ms): ${words}.`, "", ...coachingWaits(report.timing));
+    if (round.practiceTopic && report.timing.some((t) => typeof t.coaching_ms === "number"))
+      lines.push("The trainee took as long as a person does to hear each reply and answer it. Up to Dec 25, 2026 he answered at once, so a coaching wait from before then is longer than a trainee's was, and is not to be held against this one.", "");
   }
   if (report.coachSteps !== undefined) lines.push("**The coach's steps**", "", ...coachStepsReport(report.coachSteps), "");
   if (report.afterwards?.length) lines.push("**The trainee, afterwards**", "", ...report.afterwards.map((a) => `- ${a.question}<br>${a.answer.replace(/\n/g, " ")}`), "");

@@ -48,7 +48,7 @@ export interface Models {
    *  the money left for a second try, asked when the ending is said (blueprint #511, C30). ready: asks for the
    *  coaching made when the member took his leave, once his goodbye is said (src/prepared.ts). */
   coach(messages: ChatMessage[], say?: Say, underWay?: boolean, canTry?: () => boolean, ready?: Ready): Promise<CoachReply>;
-  /** Makes the coaching of a practice whose member has just taken his leave, before the trainee's last words. made is
+  /** Makes the coaching of a practice whose member has just taken his leave, or whose end is near, before the trainee's last words. made is
    *  told of it when its parts are taken, and again when the search is done. */
   prepare?(messages: ChatMessage[], made: (coaching: Prepared) => void): Promise<void>;
   /** Has the coach's own materials ready in the API's cache, once a practice has begun, so that its first time-out waits
@@ -111,10 +111,12 @@ export interface Session extends SessionState {
   topic?: Topic;
   // The second try the ending offered and the trainee has not yet made or skipped (blueprint #511, D6).
   second?: SecondTry | null;
-  // When the coaching began to be made ready, what came of it, and how often that was done (src/prepared.ts).
+  // When the coaching began to be made ready, what came of it, and how often that was done at his leave (src/prepared.ts).
   preparing?: number;
   prepared?: string;
   preparations?: number;
+  // Whether it was also done near the talk's end, with no leave of his.
+  preparedNearEnd?: boolean;
 }
 
 export function newSession(card: string | null, today: string, fields: Record<string, unknown> | null = null): Session {

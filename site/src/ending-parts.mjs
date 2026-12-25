@@ -151,19 +151,31 @@ export function herSentences(lines, hints = []) {
   return out;
 }
 
-/** What she said of her own, in order: each stretch of a line of hers that no sentence of the hint's breaks. A line quoted
- *  as hers is looked for in these, not sentence by sentence: two sentences of her own, quoted together, stand in no one
- *  sentence, and were sent back as the hint's. Nine of the ten endings of release run 51738894999 went back so, though the
- *  coach had been told which words the hint's were, and each came 1.4 to 3.1 seconds later for it. */
+/** Her own sentences that stand side by side in one line, joined: a stretch ends where a sentence is the hint's, or where
+ *  two sentences together say the hint, though neither does alone. */
 function herOwnWords(lines, hints) {
   const out = [];
   let before = null;
   for (const s of herSentences(lines, hints)) {
-    if (!s.hint && before && !before.hint && before.at === s.at) out[out.length - 1] += ` ${s.text}`;
+    const joined = !s.hint && before && !before.hint && before.at === s.at ? `${out[out.length - 1]} ${s.text}` : "";
+    const given = hints.slice(0, lines.slice(0, s.at).filter((l) => /^Trainee:/.test(l) && isTimeOut(l.replace(/^Trainee:\s*/, ""))).length);
+    if (joined && !fromHint(joined, given)) out[out.length - 1] = joined;
     else if (!s.hint) out.push(s.text);
     before = s;
   }
   return out;
+}
+
+/** The line that worked, in whole sentences, when it is her own: within one sentence of hers, or in a row across some that
+ *  stand side by side. Else null. Looked for in one sentence alone, two quoted together were sent back as the hint's. Nine
+ *  of the ten endings of release run 51738894999 went back as the hint's, most likely for this, since the coach had been
+ *  told which words the hint's were; each came 1.4 to 3.1 seconds later for it. */
+function herLine(quoted, lines, hints) {
+  const own = herSentences(lines, hints).filter((s) => !s.hint).map((s) => s.text);
+  if (isHers(quoted, own.map((text) => `Trainee: ${text}`))) return whole(quoted, own);
+  const w = words(quoted);
+  const stretch = w.length ? herOwnWords(lines, hints).find((text) => find(spans(text), w) >= 0) : undefined;
+  return stretch === undefined ? null : whole(quoted, [stretch]);
 }
 
 /** How many of her turns came after the line at `at`. */
@@ -700,14 +712,13 @@ export function judgeAnswer(state, input, lines) {
  *  own nearest to it when it is still not hers or still the hint's, and his answer as taken, else none. */
 export function judgeEnd(state, input, lines) {
   const worked = typeof input?.worked === "string" ? input.worked : "";
-  const own = herOwnWords(lines, state.hints);
-  const ownLines = own.map((text) => `Trainee: ${text}`);
-  const hers = isHers(worked, ownLines);
-  const hint = !hers && isHers(worked, lines);
+  const ownLines = herSentences(lines, state.hints).filter((s) => !s.hint).map((s) => `Trainee: ${s.text}`);
+  const hers = herLine(worked, lines, state.hints);
+  const hint = hers === null && isHers(worked, lines);
   const faults = [];
   if (state.claim === null) faults.push("early");
   if (state.answer === null && (!state.answerBack || state.answerWaits) && !onlyGoodbye(lines, state.member)) faults.push("no answer");
-  if (!hers) faults.push(hint ? "the hint's" : "not hers");
+  if (hers === null) faults.push(hint ? "the hint's" : "not hers");
   if (faults.length && !state.endBack) {
     state.endBack = true;
     if (faults.includes("no answer")) state.answerBack = true;
@@ -715,7 +726,7 @@ export function judgeEnd(state, input, lines) {
     return faults[0];
   }
   state.faults = [];
-  state.end = { ...input, worked: hers ? whole(worked, own) : nearestHers(worked, ownLines), reply_to_them: state.answer?.reply ?? "" };
+  state.end = { ...input, worked: hers ?? nearestHers(worked, ownLines), reply_to_them: state.answer?.reply ?? "" };
   return "taken";
 }
 

@@ -281,7 +281,7 @@ describe("a coaching made ready when he takes his leave", () => {
   });
 
   // Half of the practices of the release runs of Dec 25, 2026 ended with no leave of his that the site saw.
-  it("is made once near the talk's end though he has not taken his leave, and once more when he does", async () => {
+  it("is made once near the talk's end though he has not taken his leave, and at two leaves after it as ever", async () => {
     const asked = (what: string) => toCoach.filter((m) => m.includes(what)).length;
     const id = await upTo("I'd have to think about that.");
     const goOn = async (line: string) => { plays = [says(line), PARTS]; await turn({ session_id: id, text: "And what of the storm?" }); };
@@ -293,7 +293,9 @@ describe("a coaching made ready when he takes his leave", () => {
     await goOn("I'd have to think about that.");
     expect(asked("the conversation is near its end")).toBe(1);
     await goOn(LEAVE);
-    expect(asked("he has taken his leave")).toBe(1);
+    await goOn(LEAVE);
+    expect(asked("he has taken his leave")).toBe(2);
+    expect(state(id).prepared).toContain(MOMENT);
     toCoach = [];
     expect((await turn({ session_id: id, text: GOODBYE })).reply).toContain(ANSWER);
     expect(toCoach).toEqual([]);

@@ -12,29 +12,29 @@ import { CAPS, plan } from "./sittings";
 // save clears it away. The turn that follows never rests on it: what is not there by her goodbye is raced by the coach
 // asked as ever (coachWith, src/anthropic.ts), so one that is slow, or cut off, holds up nothing.
 
-/** One made ready too soon, when she goes on with the talk, is paid for and not used, so a practice makes few. */
+/** One made ready too soon, when she goes on with the talk, is paid for and not used, so a practice makes few: this many
+ *  at his leave, and one near the end of the talk. */
 export const PREPARED_AT_MOST = 2;
 /** Cloudflare ends what the Worker goes on with 30 seconds after its reply, so nothing more comes of it then. */
 export const LONGEST_MS = 30_000;
 const LOOK_EVERY_MS = 200;
 
-/** Whether the talk has come to its last turns by their number, as a sitting's plan counts them. The owner's own practices
- *  have no sitting, so the lines are counted here. */
+/** Whether the talk has come to its last turns by its own lines, as a sitting's plan counts them: the owner's practices have
+ *  no sitting to tell it. */
 const lastTurns = (session: Session) =>
   plan({ turns: session.lines.filter((l) => l.speaker === "trainee").length - 1, costMicros: 0, listenMs: 0, inProgress: true }, CAPS.practice).windDown;
 
-/** Marks the session when the member has just taken his leave, so that its coaching is made ready next. Half of the
- *  practices of the release runs of Dec 25, 2026 ended with no leave that takesLeave sees: she thanked him first, or he
- *  left in other words. So it is also marked, once, when the talk is near its end (windingDown: the sitting's plan has told
- *  the coach so); the one mark left is kept for his leave. */
+/** Marks the session when the member has just taken his leave, so that its coaching is made ready next. Of the 21 practices
+ *  of the release runs of Dec 25, 2026, 11 ended with no leave that takesLeave saw. So the session is marked once more, when
+ *  the talk is near its end (windingDown: its sitting's plan says so). That mark is counted apart, so that no leave goes
+ *  without its own for it. */
 export function markLeave(session: Session, now: number, windingDown = false): boolean {
-  const made = session.preparations ?? 0;
-  if (session.mode !== "practice" || session.roundStart === null || made >= PREPARED_AT_MOST) return false;
-  const lines = conversationLines(messagesFor(session));
-  const nearing = made === 0 && (windingDown || lastTurns(session)) && String(lines.at(-1)).startsWith("Member:");
-  if (!nearing && !takesLeave(lines)) return false;
+  if (session.mode !== "practice" || session.roundStart === null) return false;
+  const lines = conversationLines(messagesFor(session)), made = session.preparations ?? 0;
+  if (made < PREPARED_AT_MOST && takesLeave(lines)) session.preparations = made + 1;
+  else if (!session.preparedNearEnd && (windingDown || lastTurns(session)) && String(lines.at(-1)).startsWith("Member:")) session.preparedNearEnd = true;
+  else return false;
   session.preparing = now;
-  session.preparations = made + 1;
   return true;
 }
 

@@ -238,6 +238,16 @@ describe("her sentences", () => {
     expect(judged("I see. Please tell me.")[0]).toBe("not hers");
   });
 
+  it("go back when two of them together say the hint, or when he cut the quote from more than one", () => {
+    const lines = ["Member: He was made.", "Trainee: Time out.", "Trainee: Well, you tell me he was made. Then who made all things, would you say?", "Member: God did.",
+      "Trainee: I don't believe Jesus was created. You said he is a lesser god, but John says he made all things.", "Member: I'd have to look."];
+    const judge = (worked: string) => judgeEnd({ ...newEnding("Barry", "", [1], ['Time out. Coach here. Try asking him, "If he was made, then who made all things?" Back to Barry.']), claim: false as const, answer: { reply: "" } },
+      { worked, next_topic: "", next_member: "" }, lines);
+    expect(judge("Well, you tell me he was made. Then who made all things, would you say?")).toBe("the hint's");
+    expect(judge("Jesus was created... he is a lesser god")).not.toBe("taken");
+    expect(judge("I don't believe Jesus was created. You said he is a lesser god, but John says he made all things.")).toBe("taken");
+  });
+
   it("marks none as the hint's when no hint was given", () => {
     expect(herSentences(talks.karim.lines).every((s) => !s.hint)).toBe(true);
   });

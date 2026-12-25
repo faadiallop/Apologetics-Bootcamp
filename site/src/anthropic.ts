@@ -244,7 +244,7 @@ export const CHECKED = {
   noAnswerYet: "His answer to their last words has not been handed over." + note("call answer_last_words with his answer to the point they made in their last words, in one sentence, then call end_practice again. Say nothing yourself."),
   answered: "Noted." + note("now call check_point with one claim of his. Say nothing yourself: the website has said his answer and his goodbye."),
   notHers: "That line is not one of theirs word for word." + note("call end_practice again, with worked copied exactly from one of their lines. Say nothing yourself."),
-  hints: "That line is from their first turn after a time-out, where the words are your own hint." + note("call end_practice again, with worked copied exactly from another turn of theirs. Say nothing yourself."),
+  hints: "That line holds the words of your own hint." + note("call end_practice again, with worked copied exactly from another turn of theirs. Say nothing yourself."),
   ended: "Noted. The website says the ending now.",
 };
 
