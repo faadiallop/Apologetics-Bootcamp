@@ -11,12 +11,12 @@ import { coachingWaits, practiceChecks, turnLogReader, waits } from "./turn-log.
 import { practiceShapeChecks } from "./practice-shape.mjs";
 import { gradeTranscript } from "./grade.mjs";
 import { groupMaterial } from "./group-material.mjs";
-import { heardTranscript } from "./heard.mjs";
+import { heardTranscript, talkMs } from "./heard.mjs";
 import { chance, fillPractice, membersOf, pickTopic, sitePicked, topicsOffered } from "./practice-sample.mjs";
 import { saysEnd, unheardReply, withoutSentenceMarks } from "./reply-marks.mjs";
 import { coachStepsReport } from "./coach-steps.mjs";
 import { roundCost } from "./round-cost.mjs";
-import { breakLine, comeBack, readSittings } from "./come-back.mjs";
+import { breakLine, closedBySite, comeBack, goHome, howEnded, leftRightly, readSittings } from "./come-back.mjs";
 
 const SITE = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const args = parseArgs(process.argv.slice(2));
@@ -136,15 +136,20 @@ async function run() {
   let asked = 0;
   let offered = [];
   page.on("request", (req) => { if (req.url().endsWith("/api/turn")) asked++; });
-  let traineeTurns = 0, done = false, failedTurn = null, stoppedHimself = false;
-  // The turns this sitting may take, and those of a sitting before it.
-  let limit = MAX_TURNS, earlierTurns = 0;
+  let traineeTurns = 0, done = false, failedTurn = null, stoppedHimself = false, repliedAt = Date.now();
+  // The page's words where the site has closed the sitting by itself, and whether a practice reached its coaching.
+  let closedAs = null, coached = false;
+  // The turns this sitting may take, and how the sitting before it ended.
+  let limit = MAX_TURNS;
+  const before = [];
+  const thisSitting = () => ({ closed: closedAs !== null, coached, stopped: stoppedHimself, turns: traineeTurns, limit });
   page.on("response", async (res) => {
     if (!res.url().endsWith("/api/turn")) return;
     const sent = res.request().postDataJSON()?.text ?? "";
     const body = await turnBody(res);
     const status = body.status ?? res.status();
     log(`Turn ${turns.length + 1}: ${status}`);
+    repliedAt = Date.now();
     turns.push({ status, sent, reply: body.reply ?? "", error: body.error ?? "", reason: body.reason ?? "", practiceEnd: body.practice_end });
     if (sent) report.transcript.push({ speaker: "trainee", text: sent });
     if (status === 200)
@@ -162,6 +167,9 @@ async function run() {
     const line = await traineeSays(round.trainee, report.transcript);
     if (saysEnd(line)) { done = true; stoppedHimself = Boolean(line); return null; }
     traineeTurns++;
+    // The site makes a practice's coaching while the trainee hears the member and answers him. A line sent the moment it was
+    // written left it some four seconds of the twelve or so that a person takes, and its wait came out so much too long.
+    if (round.practiceTopic) await new Promise((r) => setTimeout(r, repliedAt + talkMs(turns.at(-1)?.reply ?? "", line) - Date.now()));
     return line;
   });
   await page.addInitScript(fakeSpeech());
@@ -210,7 +218,8 @@ async function run() {
     let last = -1, since = Date.now();
     await waitFor(async () => {
       if (done || failedTurn) return true;
-      if (round.practiceTopic && (await page.locator("#coaching").isVisible())) { done = true; return true; }
+      if (round.practiceTopic && (await page.locator("#coaching").isVisible())) { done = coached = true; return true; }
+      if (turns.length >= asked && (await closedBySite(page))) { closedAs = await page.locator("#live-head").innerText(); done = true; return true; }
       if (!(await page.locator("#choose").getAttribute("class"))?.includes("gone")) return true;
       if (turns.length !== last) { last = turns.length; since = Date.now(); }
       if (Date.now() - since > TURN_TIMEOUT_MS) throw new Error(`No turn finished within ${TURN_TIMEOUT_MS / 1000} seconds.`);
@@ -227,11 +236,12 @@ async function run() {
     await comeBack(page, { base: BASE, group: round.group, userId, today, setBack: async (statements) => {
       await writeIn("back.sql", statements);
       report.transcript.push(breakLine(round.name));
-      earlierTurns = traineeTurns;
+      before.push(thisSitting());
       traineeTurns = 0;
       limit = round.comesBack;
       done = false;
       stoppedHimself = false;
+      closedAs = null;
     } });
     await page.locator("#choose.gone").waitFor({ state: "attached", timeout: 20_000 });
     await untilTheEnd();
@@ -240,23 +250,22 @@ async function run() {
   report.coachSteps = await fetch(BRIDGE + "/trace").then((r) => r.json()).catch(() => null);
   const stoppedBySite = !(await page.locator("#choose").getAttribute("class"))?.includes("gone") && !done;
   const why = stoppedBySite ? (await page.locator("#why-title").textContent().catch(() => "")) : "";
-  if (done && !failedTurn && !round.practiceTopic) {
-    await page.locator("#end").click().catch(() => {});
-  }
+  if (done && !failedTurn && !round.practiceTopic) await goHome(page).catch(() => {});
   if (!round.practiceTopic)
     await page.locator("#choose:not(.gone), #page h1:text-matches('^(A pass|Not a pass yet)$'), #pane h2:text-matches('^(A pass|Not a pass yet)$')").first().waitFor({ timeout: 20_000 }).catch(() => {});
   const roundShown = await page.locator("#page h1, #pane h2").filter({ hasText: /^(A pass|Not a pass yet)$/ }).first().isVisible().catch(() => false);
-  const endedTitle = roundShown ? "the round's scores" : ((await page.locator("#why-title").textContent().catch(() => "")) ?? "");
+  const left = leftRightly({ closedAs, scores: roundShown, home: await page.locator("#choose:not(.gone)").isVisible().catch(() => false),
+    why: (await page.locator("#why-title").textContent().catch(() => "")) ?? "" });
 
   check("Every turn was answered", !failedTurn && turns.length > 0 && turns.every((t) => t.status === 200 && t.reply.trim()),
     failedTurn ?? (stoppedBySite ? `The site stopped the training: ${why}` : `${turns.length} turns`));
   check("The trainee could finish the round", done && !stoppedBySite,
-    stoppedBySite ? `Stopped by the site: ${why}` : `${earlierTurns + traineeTurns} trainee turns of at most ${MAX_TURNS}${round.comesBack ? ` and then ${round.comesBack}` : ""}`);
+    stoppedBySite ? `Stopped by the site: ${why}` : `${before.reduce((sum, s) => sum + s.turns, traineeTurns)} trainee turns of at most ${MAX_TURNS}${round.comesBack ? ` and then ${round.comesBack}` : ""}`);
   if (round.practiceTopic) {
     const items = await page.locator("#coaching .coaching-item").count();
     const start = (await page.locator("#coaching .btn.primary").allTextContents()).join(" | ");
     check("The coaching screen shows its three items and Start this practice", items === 3 && start.includes("Start this practice"), `${items} items; primary: ${start || "none"}`);
-  } else check("Ending the training shows the right reason", !done || endedTitle.includes("You ended the training") || roundShown, endedTitle);
+  } else check("Ending the training shows the right reason", !done || left.pass, left.detail);
   // Each reply as the page's own voice says it (public/index.html, spokenForm), asked of the page itself.
   const replies = turns.map((t) => t.reply);
   const forms = await page.evaluate((rs) => rs.map((r) => window.spokenForm(r)), replies).catch(() => replies);
@@ -275,6 +284,7 @@ async function run() {
   const answered = turns.filter((t) => t.status === 200).length;
   const sittings = await readSittings({
     sessions: sessions?.body?.sessions, answered, comesBack: round.practiceTopic ? 0 : round.comesBack,
+    closed: round.practiceTopic ? [] : [...before, thisSitting()].map((s) => s.closed),
     linesOf: async (id) => (await api("GET", `/api/admin/session?id=${encodeURIComponent(id)}`, owner)).body?.lines,
   });
   for (const c of sittings.checks) check(c.name, c.pass, c.detail);
@@ -293,9 +303,7 @@ async function run() {
   if (sittings.card) report.card = sittings.card;
   report.ended = failedTurn ? `A turn failed (${failedTurn})`
     : stoppedBySite ? `The site stopped the training: ${why}`
-    : stoppedHimself ? "The trainee stopped"
-    : traineeTurns >= limit ? `The round's ${limit} turns were used`
-    : "The trainee agent gave no reply";
+    : howEnded([...before, thisSitting()]);
 
   if (!report.transcript.some((l) => l.speaker === "site")) return;
   if (round.practiceTopic === "any") {
@@ -568,6 +576,8 @@ function finish() {
   if (report.timing.length) {
     const words = report.timing.map((t) => t.first_word_ms ?? "none").join(", ");
     lines.push("**Timing**", "", `First word, each turn (ms): ${words}.`, "", ...coachingWaits(report.timing));
+    if (round.practiceTopic && report.timing.some((t) => typeof t.coaching_ms === "number"))
+      lines.push("The trainee took as long as a person does to hear each reply and answer it. Up to Dec 25, 2026 he answered at once, so a coaching wait from before then is longer than a trainee's was, and is not to be held against this one.", "");
   }
   if (report.coachSteps !== undefined) lines.push("**The coach's steps**", "", ...coachStepsReport(report.coachSteps), "");
   if (report.afterwards?.length) lines.push("**The trainee, afterwards**", "", ...report.afterwards.map((a) => `- ${a.question}<br>${a.answer.replace(/\n/g, " ")}`), "");

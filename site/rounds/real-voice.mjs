@@ -12,10 +12,12 @@ import { fileURLToPath } from "node:url";
 
 const publicDir = join(dirname(fileURLToPath(import.meta.url)), "..", "public");
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".wasm": "application/wasm" };
+// The two headers the site serves the page with (public/_headers).
+const ISOLATED = { "cross-origin-opener-policy": "same-origin", "cross-origin-embedder-policy": "credentialless" };
 const server = createServer((req, res) => {
   const p = join(publicDir, new URL(req.url, "http://x").pathname.replace(/\/$/, "/index.html"));
   if (!existsSync(p)) { res.writeHead(404); return res.end(); }
-  res.writeHead(200, { "content-type": TYPES[extname(p)] ?? "text/plain" });
+  res.writeHead(200, { ...ISOLATED, "content-type": TYPES[extname(p)] ?? "text/plain" });
   res.end(readFileSync(p));
 }).listen(0);
 
@@ -27,7 +29,7 @@ try {
   const got = await page.evaluate(async () => {
     const { PhononTTS } = await window.importVoice(VOICE_PROGRAM);
     let began = performance.now();
-    const tts = await PhononTTS.load({ lang: "en", model: VOICE_SPEC, voices: [COACH_VOICE, WOMAN_VOICE, MAN_VOICE], device: "auto" });
+    const tts = await PhononTTS.load({ lang: "en", model: VOICE_SPEC, voices: [COACH_VOICE, WOMAN_VOICE, MAN_VOICE], device: "auto", threads: VOICE_CORES });
     const load = (performance.now() - began) / 1000;
     // The first sentence a device makes pays for its warming up, as the page's silent try has it.
     await tts.synth("Good morning.");

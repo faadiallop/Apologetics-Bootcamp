@@ -29,7 +29,7 @@ export function stepLine(step, began) {
     case "text":
       return `${at} he said${step.coach ? "" : " (the member's words only)"}: ${quote(step.said)}`;
     case "tool":
-      return `${at} he called ${step.name}${step.claim ? ` on ${quote(step.claim)}, bank row ${step.row}` : ""}`
+      return `${at} he called ${step.name}${step.claim ? ` on ${quote(step.claim)}, bank row ${step.row}` : ""}${step.worked ? ` with ${quote(step.worked)} as the line that worked` : ""}`
         + (step.refused === true ? ", and the site refused it as too early" : step.refused === false ? ", and the site took it" : "")
         + (step.last ? "; the site ends his turn after this message" : "");
     case "check":
