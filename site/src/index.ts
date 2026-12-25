@@ -25,7 +25,8 @@ import { CAPS, IDLE_MS, SITTINGS_A_DAY, closesAfter, ensureSittings, idle, lates
 import type { Plan, Sitting } from "./sittings";
 import { ensureOwnAnswers, keepOwnAnswer, newestOwnAnswers, withoutNames } from "./own-answers";
 import { givenNames } from "./given-names";
-import { keepWait, timesToTell, waitFigures } from "./waits";
+import { keepWait, onceAMinute, timesToTell, waitFigures } from "./waits";
+import { keepSooner, soonerFigures } from "./sooner";
 
 export interface Env {
   DB: D1Database;
@@ -728,7 +729,12 @@ async function openStream(hello: Hello, request: Request, env: Env, ctx: Executi
   const connectMs = Date.now() - began;
   return {
     upstream: upstream as unknown as Socket,
-    spent: async ({ bytes, decidedMs }: Ending) => {
+    spent: async ({ bytes, decidedMs, sooner }: Ending) => {
+      // In a step of its own, which nothing waits for.
+      if (sooner)
+        ctx.waitUntil(keepSooner(env.DB, liveVersion(env), sooner).catch((error) => {
+          console.error(JSON.stringify({ event: "early start not kept", error: String(error).slice(0, 300) }));
+        }));
       const cost = streamCostMicros(bytes);
       const at = new Date();
       const usage = env.DB.prepare(
@@ -891,14 +897,22 @@ async function removeOldConversations(env: Env, now: number): Promise<number> {
   return done.meta.changes ?? 0;
 }
 
-// The release's check, with how long trainees waited. Times that can't be read leave the answer about the coach as it is.
+// Figures that can't be read leave the rest of the answer as it is.
+const unread = (event: string) => (error: unknown) => {
+  console.error(JSON.stringify({ event, error: String(error).slice(0, 300) }));
+  return null;
+};
+
+// What an earlier start of the coach would save and waste, without the number of answers, for the release's check.
+const soonerToTell = (db: D1Database, version: string) =>
+  onceAMinute(db, "sooner-figures", version, async () => (await soonerFigures(db, version)).levels ?? null);
+
+// The release's check, with how long trainees waited and how much sooner the coach could be started.
 async function coachChecked(request: Request, env: Env): Promise<Response> {
   const answer = noKey(env, request) ? { ok: false, why: "key" } : await coachCheck(env.DB, env.ANTHROPIC_API_KEY, liveVersion(env));
-  const waits = await timesToTell(env.DB, liveVersion(env)).catch((error) => {
-    console.error(JSON.stringify({ event: "wait times not read", error: String(error).slice(0, 300) }));
-    return null;
-  });
-  return json(waits ? { ...answer, waits } : answer);
+  const waits = await timesToTell(env.DB, liveVersion(env)).catch(unread("wait times not read"));
+  const sooner = await soonerToTell(env.DB, liveVersion(env)).catch(unread("early starts not read"));
+  return json({ ...answer, ...(waits && { waits }), ...(sooner && { sooner }) });
 }
 
 async function nameHashesFor(request: Request, env: Env): Promise<Response> {
@@ -947,7 +961,10 @@ export default {
       if (pathname === "/api/admin/users/active" && request.method === "POST") return setActive(request, env);
       if (pathname === "/api/admin/signins" && request.method === "GET") return listSignins(env);
       if (pathname === "/api/admin/own-answers" && request.method === "GET") return json({ answers: await newestOwnAnswers(env.DB) });
-      if (pathname === "/api/admin/waits" && request.method === "GET") return json({ waits: await waitFigures(env.DB, liveVersion(env)) });
+      if (pathname === "/api/admin/waits" && request.method === "GET") return json({
+        waits: await waitFigures(env.DB, liveVersion(env)),
+        sooner: await soonerFigures(env.DB, liveVersion(env)).catch(unread("early starts not read")),
+      });
       if (pathname === "/api/admin/sessions" && request.method === "GET") return listSessions(env, new URL(request.url));
       if (pathname === "/api/admin/session" && request.method === "GET") return readSession(env, new URL(request.url));
       if (pathname === "/api/admin/pause" && request.method === "POST") {

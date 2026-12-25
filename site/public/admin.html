@@ -158,15 +158,23 @@ function waitLine(kind, { live, before }) {
   const was = before ? ` The version before: ${seconds(before.median_ms)} and ${seconds(before.p90_ms)} (${counted(before.replies)}).` : "";
   return `${kind}: ${now}${was}`;
 }
-function showWaits(waits) {
-  const lines = waits ? [waitLine("Training", waits.training), waitLine("Practice", waits.practice)] : ["The times could not be read."];
+// What a start of the coach at each level of the hearing's sureness would have saved and wasted.
+function soonerLines(sooner) {
+  if (sooner === null) return ["Started sooner: the figures could not be read."];
+  if (!sooner) return [];
+  const { answers, levels } = sooner;
+  if (!levels) return [`Started sooner: ${answers} ${answers === 1 ? "answer" : "answers"} so far, too few to say.`];
+  return levels.map((l) => `Started at ${l.level}, the coach would answer ${seconds(l.median_ms)} seconds sooner, and waste ${l.wasted_per_100} replies for each hundred answers (${answers} answers).`);
+}
+function showWaits(waits, sooner) {
+  const lines = waits ? [waitLine("Training", waits.training), waitLine("Practice", waits.practice), ...soonerLines(sooner)] : ["The times could not be read."];
   $("waits").replaceChildren(...lines.map((line) => Object.assign(document.createElement("p"), { textContent: line })));
 }
 
 async function refresh() {
   const [status, users, signins, owned, waited] = await Promise.all([api("/api/status"), api("/api/admin/users"), api("/api/admin/signins"), api("/api/admin/own-answers"), api("/api/admin/waits")]);
   if (!status.ok || !users.ok) return false;
-  showWaits(waited.data.waits);
+  showWaits(waited.data.waits, waited.data.sooner);
   const answers = owned.data.answers || [];
   $("ownAnswers").replaceChildren(...(answers.length ? answers.map((a) => {
     const pre = document.createElement("pre");

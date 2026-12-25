@@ -1,3 +1,6 @@
+import { follow } from "./sooner";
+import type { Sooner } from "./sooner";
+
 export const STREAM_MODEL = "@cf/deepgram/flux";
 export const STREAM_RATE = 16_000;
 export const END_OF_TURN_CONFIDENCE = 0.9;
@@ -43,6 +46,8 @@ export interface Hello {
 export interface Ending {
   bytes: number;
   decidedMs: number | null;
+  /** Of an answer the model ended by itself: what an earlier start of the coach would have saved and wasted. */
+  sooner?: Sooner;
 }
 
 export type Opened =
@@ -58,6 +63,8 @@ export function relay(client: Socket, open: (hello: Hello) => Promise<Opened>, w
   let decidedMs: number | null = null;
   let inTurn = false, atLimit = false, asked = false, finishing = false, catchingUp = true;
   let words = "";
+  let sooner: Sooner | null = null;
+  const followed = follow();
   const held: ArrayBuffer[] = [];
   let heldBytes = 0;
   const say = (message: object) => { try { client.send(JSON.stringify(message)); } catch {} };
@@ -72,7 +79,7 @@ export function relay(client: Socket, open: (hello: Hello) => Promise<Opened>, w
     cancelCatchUp();
     try { upstream?.close(1000); } catch {}
     try { client.close(1000); } catch {}
-    if (spent && bytes) void spent({ bytes, decidedMs });
+    if (spent && bytes) void spent({ bytes, decidedMs, ...(sooner && { sooner }) });
   };
   const cancelHello = wait(HELLO_MS, () => { if (!hello) end(); });
   let cancelFinish = () => {};
@@ -141,8 +148,9 @@ export function relay(client: Socket, open: (hello: Hello) => Promise<Opened>, w
 
   function heardFromModel(data: unknown) {
     if (over || typeof data !== "string") return;
-    let m: { event?: string; transcript?: string; audio_window_end?: number; words?: { end?: number }[] } = {};
+    let m: { event?: string; transcript?: string; audio_window_end?: number; end_of_turn_confidence?: number; words?: { end?: number }[] } = {};
     try { m = JSON.parse(data); } catch { return; }
+    followed.hear(m);
     if (m.event === "StartOfTurn") inTurn = true;
     if (m.event === "EndOfTurn") inTurn = false;
     if (m.event === "EndOfTurn" && atLimit && !(m.transcript ?? "").trim()) { say({ type: "quiet" }); return end(); }
@@ -155,6 +163,8 @@ export function relay(client: Socket, open: (hello: Hello) => Promise<Opened>, w
       const lastWord = m.words?.length ? m.words[m.words.length - 1].end : undefined;
       if (!finishing && typeof lastWord === "number" && typeof m.audio_window_end === "number")
         decidedMs = Math.max(0, Math.round((m.audio_window_end - lastWord) * 1000));
+      // One he ended with Mute is not one the model ended by itself.
+      if (!finishing) sooner = followed.ended();
       sendWords();
     }
   }
