@@ -26,6 +26,7 @@ import type { Plan, Sitting } from "./sittings";
 import { ensureOwnAnswers, keepOwnAnswer, newestOwnAnswers, withoutNames } from "./own-answers";
 import { givenNames } from "./given-names";
 import { keepWait, timesToTell, waitFigures } from "./waits";
+import { keepSooner } from "./sooner";
 
 export interface Env {
   DB: D1Database;
@@ -728,7 +729,12 @@ async function openStream(hello: Hello, request: Request, env: Env, ctx: Executi
   const connectMs = Date.now() - began;
   return {
     upstream: upstream as unknown as Socket,
-    spent: async ({ bytes, decidedMs }: Ending) => {
+    spent: async ({ bytes, decidedMs, sooner }: Ending) => {
+      // In a step of its own, which nothing waits for.
+      if (sooner)
+        ctx.waitUntil(keepSooner(env.DB, liveVersion(env), sooner).catch((error) => {
+          console.error(JSON.stringify({ event: "early start not kept", error: String(error).slice(0, 300) }));
+        }));
       const cost = streamCostMicros(bytes);
       const at = new Date();
       const usage = env.DB.prepare(
