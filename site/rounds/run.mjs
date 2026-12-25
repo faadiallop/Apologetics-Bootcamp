@@ -17,6 +17,8 @@ import { saysEnd, unheardReply, withoutSentenceMarks } from "./reply-marks.mjs";
 import { coachStepsReport } from "./coach-steps.mjs";
 import { roundCost } from "./round-cost.mjs";
 import { breakLine, closedBySite, comeBack, goHome, howEnded, leftRightly, readSittings } from "./come-back.mjs";
+import { keepLog, waitFor as waitOn } from "./wait-for.mjs";
+import { KEEPS_ASKING_MS } from "../scripts/fetch-rules.mjs";
 
 const SITE = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const args = parseArgs(process.argv.slice(2));
@@ -101,8 +103,9 @@ async function run() {
   await waitFor(async () => (await fetch(BRIDGE + "/").catch(() => null))?.ok, 60_000, "the coach bridge to start", 500, bridge);
   server = startServer([WRANGLER, "dev", "--local", "--ip", "127.0.0.1", "--port", String(PORT), "--persist-to", state,
     "--config", configFile, "--var", ...Object.entries(vars).map(([k, v]) => `${k}:${v}`)]);
+  // It fetches its rules as it starts, and asks again where GitHub refuses them.
   log("Starting the site");
-  await waitFor(async () => (await fetch(BASE + "/").catch(() => null))?.ok, 120_000, "the local site to start");
+  await waitFor(async () => (await fetch(BASE + "/").catch(() => null))?.ok, KEEPS_ASKING_MS + 120_000, "the local site to start");
 
   const invited = await api("POST", "/api/admin/users", owner, { name: "Site round" });
   check("The owner can invite a trainee", invited.ok && invited.body.code, `status ${invited.status}`);
@@ -450,25 +453,14 @@ async function api(method, path, token, body) {
 function startBridge() {
   const env = { ...process.env, COACH_BRIDGE_PORT: String(PORT + 1) };
   if (!CLAUDE.prefix.length && existsSync(CLAUDE.command)) env.CLAUDE_BIN = CLAUDE.command;
-  const p = spawn(process.execPath, [join(SITE, "local", "coach-bridge.mjs")], { cwd: SITE, env, stdio: ["ignore", "pipe", "pipe"], detached: process.platform !== "win32" });
-  let log = "";
-  const keep = (d) => { log = (log + d).slice(-4000); };
-  p.stdout.on("data", keep);
-  p.stderr.on("data", keep);
-  p.log = () => log;
-  return p;
+  return keepLog(spawn(process.execPath, [join(SITE, "local", "coach-bridge.mjs")], { cwd: SITE, env, stdio: ["ignore", "pipe", "pipe"], detached: process.platform !== "win32" }));
 }
 
 function startServer(a) {
-  const p = spawn(process.execPath, a, { cwd: SITE, stdio: ["ignore", "pipe", "pipe"], detached: process.platform !== "win32" });
-  let log = "";
-  const keep = (d) => { log = (log + d).slice(-4000); };
-  p.stdout.on("data", keep);
-  p.stderr.on("data", keep);
+  const p = keepLog(spawn(process.execPath, a, { cwd: SITE, stdio: ["ignore", "pipe", "pipe"], detached: process.platform !== "win32" }));
   p.stdout.on("data", timings());
   p.stdout.on("data", turnLogReader((t) => logged.push(t)));
   p.stderr.on("data", turnLogReader((t) => logged.push(t)));
-  p.log = () => log;
   return p;
 }
 
@@ -520,13 +512,8 @@ function shOut(a) {
   });
 }
 
-async function waitFor(test, ms, what, every = 1000, from = server) {
-  const end = Date.now() + ms;
-  while (Date.now() < end) {
-    if (await test()) return;
-    await new Promise((r) => setTimeout(r, every));
-  }
-  throw new Error(`Gave up waiting for ${what}.` + (from?.log ? "\n" + from.log().slice(-1500) : ""));
+function waitFor(test, ms, what, every, program = server) {
+  return waitOn(test, ms, what, every, program);
 }
 
 function parseArgs(list) {
