@@ -65,9 +65,9 @@ Hindu teachers commonly say that God is one, with many names and forms, and that
 - **Who they are.** About 1.2 billion people, 95 percent of them in India ([Pew's count, 2025](https://openthemagazine.com/feature/two-billion-and-counting)). There is no one founder and no one creed.
 - **Four families.** Vaishnavas worship Vishnu, above all as Krishna or Rama; Shaivas worship Shiva; Shaktas the Goddess; Smartas any of several forms, as faces of the one Supreme, whom they call Brahman ([Hinduism Today](https://www.hinduismtoday.com/magazine/jul-aug-sept-2022/hinduisms-four-denominations/)).
 - **Their scriptures.** The Vedas, which end in the Upanishads, are "heard" and rank highest. The two great epics and the Puranas are "remembered." The Bhagavad Gita, Krishna's words to the warrior Arjuna, is a small part of one epic and the book you will hear quoted most ([Hindu American Foundation](https://www.hinduamerican.org/hinduism-basics/)).
-- **Final authority, and the Bible.** In name it is the Vedas, but he may never have read them; he may lean on his guru, his family's ways or his own experience, so ask. The Bible he may call one good book among many: "The Bible is your book, but it isn't mine" ([Patheos, 2013](https://www.patheos.com/blogs/whitehindu/?p=3569)).
+- **Final authority, and the Bible.** In name it is the Vedas, but he may never have read them; he may lean on his guru, his family's ways or his own experience, so ask. The Bible he may call one good book among many, as Gandhi did: "The Bible is as much a book of religion with me as the Gita and the Koran" ([*Harijan*, 1937](https://www.mkgandhi.org/whatjesusmeanstome/04sonofgod.php)). Or he may set it aside: "The Bible is your book, but it isn't mine" ([Patheos, 2013](https://www.patheos.com/blogs/whitehindu/?p=3569)).
 - **How he sees Jesus.** Often warmly: a great teacher, a guru, an avatar (God come down to earth), or one more god. An Indian pastor writes that people there "do not object to the claim that Jesus is God"; what they call arrogant is that he alone is ([TGC India](https://in.thegospelcoalition.org/article/three-commonly-held-objections-to-the-gospel-in-india/)).
-- **What listening costs him.** To follow Christ can look like leaving his parents and his people. A respected Hindu teacher called conversion "an act of violence" for the hurt it does a family ([Hinduism Today, 1999](https://www.hinduismtoday.com/magazine/november-1999/1999-11-conversion-is-an-act-of-violence/)). Be patient.
+- **What listening costs him.** To follow Christ can look like leaving his parents and his people. A respected Hindu teacher called conversion "an act of violence" for the hurt it does a family and "the entire community" ([Hinduism Today, 1999](https://www.hinduismtoday.com/magazine/november-1999/1999-11-conversion-is-an-act-of-violence/)). Be patient.
 
 **Where to begin.** No one doctrine holds the whole faith up, so don't look for one blow to bring it down. Begin with what most Hindus share, karma. Their own writers call it a debt:
 
@@ -104,7 +104,7 @@ Hindu teachers commonly say that God is one, with many names and forms, and that
 
 The argument has three premises. He supplies the first two, God's word and everyday life supply the third, and the gospel answers the question they leave. To pay for a wrong, here, is to bear what it deserves; it has nothing to do with money.
 
-**Why this approach.** It begins with what he already knows: "Hindus don't need to be told that you reap what you sow" (Robin Thomson, [*Engaging with Hindus*](https://www.thegoodbook.com/blog/usefulresources/2014/10/09/engaging-with-hindus-present-christ-positively/)). It attacks no god, no book and no family. It doesn't pretend that grace is unknown to him, for many Hindus sing of it; it asks what grace cost. Mathew P. John, who taught theology in India, judged that the devotion he had studied is real and its sense of guilt deep, but that it has "no sense that forgiveness on the part of God is a costly matter," though he allows that the story of Shiva and the poison hints at it. Others would answer that a guru suffers for his disciples, so ask, and don't tell. And the answer is not one more argument but the cross itself.
+**Why this approach.** It begins with what he already knows: "Hindus don't need to be told that you reap what you sow" (Robin Thomson, [*Engaging with Hindus*](https://www.thegoodbook.com/blog/usefulresources/2014/10/09/engaging-with-hindus-present-christ-positively/)). It attacks no god, no book and no family. It doesn't pretend that grace is unknown to him, for many Hindus sing of it; it asks what grace cost. Mathew P. John, who taught theology in India, judged that the search for forgiveness in the devotional writers he had studied is real and their sense of guilt often deep, but that they have "no sense that forgiveness on the part of God is a costly matter," though he allows that the story of Shiva and the poison hints at it. Others would answer that a guru suffers for his disciples, so ask, and don't tell. And the answer is not one more argument but the cross itself.
 
 #### Premise 1: Karma says that whoever does wrong must pay for it
 
@@ -122,7 +122,7 @@ The argument has three premises. He supplies the first two, God's word and every
 
 #### Premise 3: When God forgives a wrong, someone still has to pay for it
 
-- **Daily life: forgiving costs the one who forgives.** Forgive the friend who wrecks your car, and the bill is yours. In Jesus' story a king "forgave his debt" of ten thousand talents, and the loss was the king's (Matt. 18:24–27).
+- **Daily life: forgiving costs the one who forgives.** Forgive the friend who wrecks your car, and the bill is yours. In Jesus' story a king forgave a servant a debt of ten thousand talents, and the loss was the king's (Matt. 18:24–27).
 - **God's justice: he doesn't wave a wrong away.** "Will not the Judge of all the earth do what is right?" (Gen. 18:25). He says, "I will not acquit the guilty" (Ex. 23:7).
 - **God's word: it takes a life.** "The wages of sin is death" (Rom. 6:23), and "without the shedding of blood there is no forgiveness" (Heb. 9:22).
 
@@ -144,10 +144,10 @@ Run it as questions, following Methodology: Questioning Them to Death.
    - "If God forgives a wrong, what happens to it?"
    - "If a friend wrecks your car and you forgive him, who pays for the car?"
    - "If a judge let off the man who robbed your mother, and said nothing of the wrong, would he be a good judge?"
-   - "If I hurt your child, have I wronged only the child?" *When he says, "Me too":* "God made everyone I have wronged, so I have wronged him too." David saw it (Ps. 51:4; Prov. 14:31).
+   - "If I hurt your child, have I wronged only the child?" *When he says, "Me too":* "God made everyone I have wronged, so I have wronged him too." David saw it (Ps. 51:4), and so did Solomon (Prov. 14:31).
    - "If I do better from today, who pays for yesterday?"
 
-**If he never asks for forgiveness,** his answer is that he pays it all himself. Ask how he will know when it is finished. Say that you could never catch up with what you owed, and go to question 6.
+**If he never asks for forgiveness,** his answer is that he pays it all himself. Ask how he will know when it is finished. Say that you could never catch up with what you owed, and go to question 6 of the short version.
 
 **Flaws to watch for** (see Methodology: Questioning Them to Death):
 
@@ -167,7 +167,7 @@ Ask these last, after he has told you what he believes. Every answer costs him. 
 
 ### B′. Their answers
 
-Each answer names someone who pays, or says that no one needs to. Ask which it is.
+Most answers name someone who pays, or say that no one needs to. Ask which it is.
 
 | They say | Reply | Support |
 | --- | --- | --- |
@@ -177,8 +177,8 @@ Each answer names someone who pays, or says that no one needs to. Ask which it i
 | **"Why did anyone have to die? God can just forgive."** | "My conscience told me that I was guilty, but not how God could put it right. God tells us: what sin earns is death. He didn't wave that away, and he didn't leave it to us. He came and died in our place. That is what forgiving us cost him." *If he calls it a cruel human sacrifice:* "It would be cruel if God had demanded someone else's life. He gave his own." | Rom. 1:32; Rom. 6:23; Heb. 9:22; John 10:18; Rom. 5:8 |
 | **"Krishna burns up all my karma."** | See "The strongest answer," below. | Gen. 4:10; Col. 2:14; Rom. 3:26 |
 | **"My guru takes it on himself,"** or **"Shiva drank the poison for us."** | "Then we agree that someone has to bear it. Did he bear your sins, and is it finished?" *Of Shiva:* in the story he swallowed a poison that threatened all the worlds, and it turned his throat blue ([Mahabharata, Adi Parva](https://www.gutenberg.org/cache/epub/15474/pg15474.txt)). Don't mock it. Ask, "Was the poison your sin, or a danger to the world?" *Of a guru:* Prabhupada, who founded the Hare Krishna movement, says that one may "partially suffer" for a disciple ([on Bhagavata 9.9.5](https://vedabase.io/en/library/sb/9/9/5/)). Then: "Jesus had nothing of his own to pay. He bore ours, and he said, 'It is finished.'" | 1 Pet. 2:22–24; John 19:30; Heb. 10:14 |
-| **"You can't punish an innocent man for the guilty."** | "You're right, and the Bible says so too. But Jesus was no stranger seized by a court. He is God the Son, whom we had wronged. He became a man and gave his own life. And he joins to himself all who trust him, so that his death counts as theirs. Then he rose. No judge on earth can do that." *If he reads on in Exodus 34:7, to the fathers' sins and their children:* "Children do suffer for what their fathers do; we've both seen it. But a son who turns from it isn't judged for it. God says, 'A son will not bear the iniquity of his father.'" | Deut. 24:16; Prov. 17:15; John 10:18; 2 Cor. 5:14, 21; Ezek. 18:14–20 |
-| **"If it's all paid, people will sin as they please."** | "He died to free us from sin itself, not only from its fruit. Whoever comes to him is made new, and learns to hate what it cost." | 1 Pet. 2:24; Rom. 6:1–2; Titus 2:14 |
+| **"You can't punish an innocent man for the guilty."** | "You're right, and the Bible says so too. But Jesus was no stranger forced to take our place. He is God the Son, whom we had wronged. He became a man and gave his own life. And he joins to himself all who trust him, so that his death counts as theirs. Then he rose. No judge on earth can do that." *If he reads on in Exodus 34:7, to the fathers' sins and their children:* "Children do suffer for what their fathers do; we've both seen it. But a son who turns from it isn't judged for it. God says, 'A son will not bear the iniquity of his father.'" | Deut. 24:16; Prov. 17:15; John 10:18; 2 Cor. 5:14, 21; Ezek. 18:14–20 |
+| **"If it's all paid, people will sin as they please."** | "He died to free us from sin itself, not only from its fruit. Whoever comes to him is made new, and learns to hate the sin that cost so much." | 1 Pet. 2:24; Rom. 6:1–2; Titus 2:14 |
 | **"Sin is ignorance. My true Self is pure."** | "When I light a lamp, the dark is gone. But if I broke something of yours in the dark, does the lamp mend it?" Wait. Then: "If a man cheated your mother and told her, 'Inside I am pure; it was only ignorance,' would that settle it?" | 1 John 1:8–9; Rom. 2:15–16; Mark 7:21–23 |
 | **"I'm a good person, not a sinner."** | Don't argue about how bad he is. "Have you ever done to someone what you would hate to have done to you? I have. Jesus said that he came to call sinners, so he came for me." | Rom. 2:1; Rom. 3:23; Mark 2:17 |
 | **"All religions lead to the same God."** | "May I ask each path one question: who pays? Karma says that I do. Jesus says that he has. Can both be right?" When he has heard who paid, read John 14:6 and ask, "If God himself paid, why might Jesus say that no one comes to the Father except through him?" | John 14:6; Acts 4:12; 1 Tim. 2:5–6 |
@@ -190,7 +190,7 @@ Each answer names someone who pays, or says that no one needs to. Ask which it i
 | **"Are my parents in hell?"** | Never pronounce on them. "God is their judge, not I, and he will do what is right. I can tell you what he offers you today." If he presses, don't hide that Christ is the only Savior. | Gen. 18:25; Acts 17:30–31; Acts 4:12 |
 | **"Conversion breaks up families."** | Grieve with him where it was done badly. No gift hangs on his answer. Christ sent a man home to tell his own people, and he commands us to honor father and mother. He also asks to be loved above them, and you must not hide that. | Mark 5:19; Eph. 6:2; Matt. 10:37 |
 
-**The strongest answer to "who pays?"** A teacher in the Hare Krishna movement says it well: "there is justice and there is forgiveness. The two are not contradictory." Karma gives the one, and surrender to Krishna the other ([Chaitanya Charan Das](https://www.thespiritualscientist.com/does-the-system-of-karma-and-rebirth-imply-that-there-is-no-forgiveness/)). Take it one point at a time, and wait after each question.
+**The strongest answer to "who pays?"** A teacher in the Hare Krishna movement, asked about a Christian's claim that Hinduism has no forgiveness, says, "there is justice and there is forgiveness. The two are not contradictory." Karma gives the one, and surrender to God the other ([Chaitanya Charan Das](https://www.thespiritualscientist.com/does-the-system-of-karma-and-rebirth-imply-that-there-is-no-forgiveness/)). He doesn't say who pays for what is forgiven. Take it one point at a time, and wait after each question.
 
 1. **Grant what is true.** "I agree. God is just, and he forgives." He says so of himself (Ex. 34:6–7).
 2. **Ask about the wrong itself.** "When a man is forgiven, what becomes of the wrong he did?" The one he hurt is still hurt. When Abel was killed, God said, "The voice of your brother's blood cries out to Me from the ground" (Gen. 4:10).
@@ -202,7 +202,7 @@ Each answer names someone who pays, or says that no one needs to. Ask which it i
 
 If he says that he is sure of his Lord's pardon, ask, "How do you know that he has forgiven you?" Be ready to answer it yourself: "Not by how I feel, and not by how well I trust. Jesus said it aloud to sinners, he died for it, God raised him, and he promises it to everyone who believes in him." Mark 2:5, 1 Corinthians 15:3–4 and Acts 10:43 say so.
 
-If he turns the question round, "When Jesus forgives a thief, who pays the man he robbed?", answer: "He pays his neighbor back what he can, as Zacchaeus did. But every wrong is against God too, and that he could never pay. Jesus bore it." See Luke 19:8–10 and Matthew 5:23–24.
+If he turns the question round, "When Jesus forgives a thief, who pays the man he robbed?", answer: "He pays his neighbor back what he can, as Zacchaeus promised to. But every wrong is against God too, and that he could never pay. Jesus bore it." See Luke 19:8–10 and Matthew 5:23–24.
 
 **Pitfalls**
 

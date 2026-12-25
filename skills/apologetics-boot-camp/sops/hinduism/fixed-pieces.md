@@ -76,7 +76,7 @@ expect: That he alone is God. (That he is called God usually doesn't offend him.
 
 ## background-7
 
-say: To follow Christ can look to him like leaving his parents and his people. A respected Hindu teacher called conversion an act of violence, for the hurt it does a family. So be patient, and speak well of his family.
+say: To follow Christ can look to him like leaving his parents and his people. A respected Hindu teacher called conversion an act of violence, for the hurt it does a family and the whole community. So be patient, and speak well of his family.
 
 check: Why may listening to you cost him something?
 
@@ -174,7 +174,7 @@ expect: Judgment, not another birth.
 
 say: Paul was "deeply disturbed in his spirit" by the idols of Athens, yet in Acts seventeen he began, "Men of Athens, I see that in every way you are very religious." Come to a Hindu as a man whose debt was paid, not as a better man.
 
-check: How did Paul begin in Athens, though the idols disturbed him?
+check: How did Paul begin his speech in Athens, though the idols disturbed him?
 
 expect: By saying that he saw they were very religious.
 
@@ -196,7 +196,7 @@ expect: Hindus differ widely; many don't hold what we expect, such as rebirth or
 
 ## know-them-2
 
-say: Begin with karma, for most Hindus share it, and their own writers call it a debt. Swami Prabhavananda wrote that the debts of karma are "obligations that must be paid off," and in the same place, "We must pray to God for forgiveness of our debts." Both halves of our question are there, in one Hindu teacher.
+say: Begin with karma, for most Hindus share it, and their own writers call it a debt. Explaining the Lord's Prayer, Swami Prabhavananda wrote that the debts of karma are "obligations that must be paid off," and in the same place, "We must pray to God for forgiveness of our debts." Both halves of our question are there, in one Hindu teacher.
 
 check: What two things did Prabhavananda say about the debts of karma?
 
@@ -342,7 +342,7 @@ expect: The shedding of blood; a life.
 
 say: The car shows only that forgiving has a cost. Conscience knows that wrong deserves death, though a man may deny it. But that God would give his own life for us is something no one works out for himself; God has told us.
 
-check: What can the car not show?
+check: What can no one work out for himself?
 
 expect: That God would give his own life for us; we know that only because God has told us.
 
@@ -524,7 +524,7 @@ expect: That a man born blind earned it; ask gently whether he would say so to h
 
 ## tactic-just-the-facts
 
-say: Just the Facts catches a claim built on a wrong fact, and your chance comes when he rests on one; the question is, "What exactly is the claim? Is it accurate?" If he says that Jesus taught many births, for he called John the Baptist Elijah, ask, "How did Elijah die?" He didn't; he was taken up to heaven alive. John came, says Luke one, verse seventeen, "in the spirit and power of Elijah."
+say: Just the Facts catches a claim built on a wrong fact, and your chance comes when he rests on one; the question is, "What exactly is the claim? Is it accurate?" If he says that Jesus taught many births, for he called John the Baptist Elijah, ask, "How did Elijah die?" He didn't; he was taken up to heaven alive. An angel had said, in Luke one, verse seventeen, that John would come "in the spirit and power of Elijah."
 
 check: Why can't John the Baptist be Elijah born again?
 
@@ -620,7 +620,7 @@ expect: Because Jesus said it to sinners, died for it, was raised, and promises 
 
 ## their-answers-12
 
-say: If he asks, "When Jesus forgives a thief, who pays the man he robbed?", say that the thief pays his neighbor back what he can, as Zacchaeus did. But every wrong is against God too, and that he could never pay; Jesus bore it.
+say: If he asks, "When Jesus forgives a thief, who pays the man he robbed?", say that the thief pays his neighbor back what he can, as Zacchaeus promised to. But every wrong is against God too, and that he could never pay; Jesus bore it.
 
 check: What does the forgiven thief still do?
 
@@ -644,7 +644,7 @@ expect: Was the poison your sin, or a danger to the world?
 
 ## their-answers-15
 
-say: If he says, "You can't punish an innocent man for the guilty," agree, for the Bible says so too. But Jesus was no stranger seized by a court. He is God the Son, whom we had wronged; he gave his own life, he joins to himself all who trust him, and he rose.
+say: If he says, "You can't punish an innocent man for the guilty," agree, for the Bible says so too. But Jesus was no stranger forced to take our place. He is God the Son, whom we had wronged; he gave his own life, he joins to himself all who trust him, and he rose.
 
 check: Why isn't the cross the punishing of a stranger?
 
@@ -652,7 +652,7 @@ expect: Jesus is God the Son, whom we had wronged; he gave his own life, joins h
 
 ## their-answers-16
 
-say: He may say, "If it's all paid, people will sin as they please." Answer that Jesus died to free us from sin itself, not only from its fruit. Whoever comes to him is made new, and learns to hate what it cost.
+say: He may say, "If it's all paid, people will sin as they please." Answer that Jesus died to free us from sin itself, not only from its fruit. Whoever comes to him is made new, and learns to hate the sin that cost so much.
 
 check: What did Jesus die to free us from?
 
@@ -676,7 +676,7 @@ expect: The God who made us, for every good gift comes from him.
 
 ## their-answers-19
 
-say: If he says, "I already accept Jesus; he is an avatar too," ask, "What did he come to do, and did he finish it?" Avatars are said to come again in every age. But Jesus came "once for all" to do away with sin, says Hebrews nine, verse twenty-six, and he will come again, the same Jesus. He is God's only Son, so he can't be given a place beside other gods.
+say: If he says, "I already accept Jesus; he is an avatar too," ask, "What did he come to do, and did he finish it?" Avatars are said to come again in every age, but Jesus came "once for all" to do away with sin, says Hebrews nine, verse twenty-six, and he will come again, the same Jesus. He is God's only Son, so he can't be given a place beside other gods.
 
 check: How does Jesus differ from an avatar?
 
@@ -844,7 +844,7 @@ expect: To the living and true God, from idols.
 
 ## bridge-8
 
-say: He may say gladly, "Yes, I believe in Jesus too," and go on worshipping the other gods as well. Rejoice, but don't take it for faith yet; ask, "If he paid it all, what are the others for?" If he says that they help him, tell him that every good gift comes from the God who made us, and that Jesus asks us to leave the others.
+say: He may say gladly, "Yes, I believe in Jesus too," and go on believing in the other gods as well. Rejoice, but don't take it for faith yet; ask, "If he paid it all, what are the others for?" If he says that they help him, tell him that every good gift comes from the God who made us, and that Jesus asks us to leave the others.
 
 check: What do you ask a man who believes in Jesus and in other gods too?
 
