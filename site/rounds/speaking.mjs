@@ -163,7 +163,7 @@ const open = async (sent) => {
   if (voice === VOICES[0]) { await page.goto(BASE); return page; }
   // A device that has the new voice: its files stored, and the silent try passed.
   await page.addInitScript(player);
-  await page.route("https://huggingface.co/**", (route) => route.fulfill({ body: "voice bytes", headers: { "access-control-allow-origin": "*" } }));
+  await page.route("**/voice-files/**", (route) => route.fulfill({ body: "voice bytes" }));
   await page.route("**/voice/*/index.js", (route) => route.fulfill({ contentType: "text/javascript", body: STAND_IN }));
   await page.goto(BASE);
   await page.evaluate(async () => {

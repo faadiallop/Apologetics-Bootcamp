@@ -1,5 +1,7 @@
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it } from "vitest";
+// @ts-expect-error: a plain script, with no types
+import { VOICE_FILES, partsOf } from "../scripts/fetch-voice.mjs";
 import { json, openPage, type OpenedPage, type Site } from "./page-harness";
 
 const OFFER = "Hear the coach and the members in more human voices. It's a 67 MB download.";
@@ -9,12 +11,14 @@ const FILES = [
   MODEL + "model.q8.gguf", MODEL + "tokenizer.json", MODEL + "config.json",
   VOICES + "qIxlZ7Ei8KvWlyQH.safetensors", VOICES + "d9XCyhjo4JhkHF1d.safetensors", VOICES + "bXwrkHhURL1VFJdG.safetensors",
 ];
+// Where the page asks the site for them.
+const SERVED: string[] = VOICE_FILES.flatMap((file: unknown) => partsOf(file).map((name: string) => `/voice-files/92741c5/${name}`));
 const version = JSON.parse(readFileSync("package.json", "utf8")).dependencies["phonon-tts"];
 const VERSION = `${version}/92741c5`;
 
 // What the device keeps and can do: the browser's Cache API, its WebGPU and its list of voices.
-type Device = { kept: Map<string, Map<string, unknown>>; gpu: boolean | "no adapter"; hub: number };
-const device = (over: Partial<Device> = {}): Device => ({ kept: new Map(), gpu: true, hub: 200, ...over });
+type Device = { kept: Map<string, Map<string, unknown>>; gpu: boolean | "no adapter"; hub: number | "unreachable"; storage: "open" | "refused" | "full" };
+const device = (over: Partial<Device> = {}): Device => ({ kept: new Map(), gpu: true, hub: 200, storage: "open", ...over });
 const storedFiles = (d: Device) => [...d.kept.values()].flatMap((c) => [...c.keys()]);
 
 // A voice program that stands in for the real one.
@@ -24,7 +28,10 @@ const standIn = (over: { load?: () => Promise<unknown> } = {}) => ({
 
 const fieldsFree = { "/api/status": { name: "Sam", owner: false, paused: false, allowance: true }, "/api/cards": { groups: {} } };
 const site = (d: Device): Site => (r) => {
-  if (r.path.startsWith("https://huggingface.co/")) return new Response("voice bytes", { status: d.hub });
+  if (r.path.startsWith("/voice-files/")) {
+    if (d.hub === "unreachable") throw new TypeError("Failed to fetch <b>it</b>");
+    return new Response(r.path.split("/").pop(), { status: d.hub });
+  }
   return json((fieldsFree as Record<string, unknown>)[r.path] ?? {});
 };
 
@@ -49,9 +56,13 @@ async function open(d: Device, { stored = {}, side = "train", imported = [], pro
       if (d.gpu) Object.defineProperty(window.navigator, "gpu", { value: { requestAdapter: async () => (d.gpu === "no adapter" ? null : {}) }, configurable: true });
       w.caches = {
         open: async (name: string) => {
+          if (d.storage === "refused") throw new Error("storage is refused");
           if (!d.kept.has(name)) d.kept.set(name, new Map());
           const cache = d.kept.get(name)!;
-          return { match: async (url: string) => cache.get(url), put: async (url: string, res: unknown) => void cache.set(url, res) };
+          return { match: async (url: string) => cache.get(url), put: async (url: string, res: unknown) => {
+            if (d.storage === "full") throw new Error("the device is full");
+            cache.set(url, res);
+          } };
         },
         delete: async (name: string) => d.kept.delete(name),
       };
@@ -60,11 +71,14 @@ async function open(d: Device, { stored = {}, side = "train", imported = [], pro
   pages.push(page);
   return page;
 }
+// What a line says, without the browser's own words for what went wrong, which are folded away under it.
 const text = (page: OpenedPage, id: string) => {
   const el = page.document.getElementById(id);
-  return el && !(el as unknown as { hidden: boolean }).hidden ? (el.textContent ?? "").replace(/\s+/g, " ").trim() : "";
+  if (!el || (el as unknown as { hidden: boolean }).hidden) return "";
+  return ((el.textContent ?? "").replace(el.querySelector("details")?.textContent ?? "", "")).replace(/\s+/g, " ").trim();
 };
-const asked = (page: OpenedPage) => page.requests.map((r) => r.path).filter((p) => /huggingface|\/voice\//.test(p));
+const fault = (page: OpenedPage) => page.document.querySelector("#voice-home details")?.textContent ?? "";
+const asked = (page: OpenedPage) => page.requests.map((r) => r.path).filter((p) => /huggingface|\/voice-files\/|\/voice\//.test(p));
 const stored = (page: OpenedPage) => {
   const s = page.window.localStorage;
   return Object.fromEntries(Array.from({ length: s.length }, (_, i) => [s.key(i)!, s.getItem(s.key(i)!)!]));
@@ -75,12 +89,29 @@ async function download(page: OpenedPage) {
 }
 
 describe("C1: what the page asks for", () => {
-  it("asks Hugging Face for each file by its own address at a fixed commit, and the site for the program", async () => {
+  it("is the same files at the same commits as the site's build copies", () => {
+    expect(VOICE_FILES.map((file: { url: string }) => file.url)).toEqual(FILES);
+  });
+
+  // On the owner's phone Hugging Face's download failed at once in two browsers (Dec 25, 2026).
+  it("asks the site alone for each file and for the program", async () => {
     const d = device(), imported: string[] = [];
     const page = await open(d, { imported });
     await download(page);
-    expect([...asked(page)].sort()).toEqual([...FILES].sort());
+    expect(asked(page)).toEqual(SERVED);
+    expect(page.requests.filter((r) => /huggingface|hf\.co/.test(r.path))).toEqual([]);
     expect(imported).toEqual([`/voice/${version}/index.js`]);
+  });
+});
+
+describe("what the page keeps of the files", () => {
+  it("is each one whole, under the address the program looks for it by, which a device that has the voice kept it under", async () => {
+    const d = device();
+    await download(await open(d));
+    expect(storedFiles(d).sort()).toEqual([...FILES].sort());
+    const kept = [...d.kept.values()][0]!;
+    expect(await (kept.get(MODEL + "model.q8.gguf") as Response).text()).toBe("model.q8.gguf.1model.q8.gguf.2model.q8.gguf.3");
+    expect(await (kept.get(MODEL + "config.json") as Response).text()).toBe("config.json");
   });
 });
 
@@ -125,6 +156,8 @@ describe("a browser that has the voice from the trial link", () => {
 });
 
 const FAILED = "The new voices didn't work here, so you hear this device's own.";
+const NOT_FETCHED = "The new voices couldn't be downloaded, so you hear this device's own. Check your connection, then try again.";
+const NOT_STORED = "This browser wouldn't store the new voices, so you hear this device's own. A private tab or a full device can cause that.";
 
 describe("C3: where the files are kept", () => {
   it("is the cache the voice's program reads first", async () => {
@@ -141,18 +174,47 @@ describe("C4: a download that fails", () => {
     const d = device({ hub: 503 });
     const page = await open(d);
     await download(page);
-    expect(text(page, "voice-home")).toContain(FAILED);
+    expect(text(page, "voice-home")).toBe(`${NOT_FETCHED}Try again`);
+    expect(fault(page)).toBe("What went wrongError: 503 from /voice-files/92741c5/model.q8.gguf.1");
     await new Promise((r) => setTimeout(r, 100));
-    expect(page.document.getElementById("announce")!.textContent).toBe(FAILED);
+    expect(page.document.getElementById("announce")!.textContent).toBe(NOT_FETCHED);
     const again = page.document.querySelector('#voice-home [data-voice="get"]');
     expect(again?.textContent).toBe("Try again");
     expect(storedFiles(d)).toEqual([]);
     d.hub = 200;
     const before = asked(page).length;
     await download(page);
-    expect(asked(page).slice(before)).toEqual(FILES);
+    expect(asked(page).slice(before)).toEqual(SERVED);
     expect(storedFiles(d).sort()).toEqual([...FILES].sort());
   });
+
+  it("says the same where the site can't be reached", async () => {
+    const page = await open(device({ hub: "unreachable" }));
+    await download(page);
+    expect(text(page, "voice-home")).toBe(`${NOT_FETCHED}Try again`);
+    expect(fault(page)).toContain("Failed to fetch <b>it</b>");
+  });
+
+  for (const [storage, why] of [["refused", "storage is refused"], ["full", "the device is full"]] as const) {
+    it(`says it is the browser that wouldn't store them, where its storage is ${storage}, until it will`, async () => {
+      const d = device({ storage });
+      const page = await open(d);
+      await download(page);
+      expect(text(page, "voice-home")).toBe(`${NOT_STORED}Try again`);
+      expect(fault(page)).toContain(why);
+      await new Promise((r) => setTimeout(r, 100));
+      expect(page.document.getElementById("announce")!.textContent).toBe(NOT_STORED);
+      if (storage === "refused") expect(asked(page)).toEqual([]);
+      // A failure of another kind after it is not blamed on the storage.
+      Object.assign(d, { storage: "open", hub: 503 });
+      await download(page);
+      expect(text(page, "voice-home")).toBe(`${NOT_FETCHED}Try again`);
+      d.hub = 200;
+      await download(page);
+      expect(text(page, "voice-home")).toBe("");
+      expect(storedFiles(d).sort()).toEqual([...FILES].sort());
+    });
+  }
 });
 
 describe("C5: going back to the device's own voice", () => {
@@ -229,6 +291,14 @@ describe("C9: a device that can't run the voice", () => {
     await page.settle();
     expect(reloads).toEqual(["reload"]);
     expect(asked(page).length).toBe(before);
+    // Taken off and downloaded again on the same page, which makes no second try, it still says what went wrong.
+    const said = fault(page);
+    expect(said).toContain("no adapter");
+    page.click('#voice-foot [data-voice="remove"]');
+    await page.settle();
+    await download(page);
+    expect(text(page, "voice-home")).toBe(`${FAILED}Try again`);
+    expect(fault(page)).toBe(said);
   });
 
   it("makes the try again at the next opening, with nothing downloaded twice", async () => {
@@ -352,6 +422,14 @@ describe("the voice runs on the device's processor where its graphics chip fails
     expect(text(page, "voice-home")).toBe("");
     expect(text(page, "voice-foot")).toBe("Use this device's own voice");
     expect(stored(page)["voice-chip"]).toBe("cpu");
+  });
+
+  it("keeps what each chip said for whoever is asked what he saw", async () => {
+    const page = await open(device(), { program: chips("too slow", "throws") });
+    await download(page);
+    await settled(page);
+    expect(text(page, "voice-home")).toBe(`${FAILED}Try again`);
+    expect(fault(page)).toBe("What went wrongOn the graphics chip: too slow. On the processor: Error: the chip gave out");
   });
 
   it("says it can't run only once both are too slow", async () => {
