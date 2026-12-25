@@ -11,7 +11,7 @@ import { coachingWaits, practiceChecks, turnLogReader, waits } from "./turn-log.
 import { practiceShapeChecks } from "./practice-shape.mjs";
 import { gradeTranscript } from "./grade.mjs";
 import { groupMaterial } from "./group-material.mjs";
-import { heardLines } from "./heard.mjs";
+import { heardLines, talkMs } from "./heard.mjs";
 import { chance, fillPractice, membersOf, pickTopic, sitePicked, topicsOffered } from "./practice-sample.mjs";
 import { saysEnd, unheardReply, withoutSentenceMarks } from "./reply-marks.mjs";
 import { coachStepsReport } from "./coach-steps.mjs";
@@ -129,13 +129,14 @@ async function run() {
   let asked = 0;
   let offered = [];
   page.on("request", (req) => { if (req.url().endsWith("/api/turn")) asked++; });
-  let traineeTurns = 0, done = false, failedTurn = null, stoppedHimself = false;
+  let traineeTurns = 0, done = false, failedTurn = null, stoppedHimself = false, repliedAt = Date.now();
   page.on("response", async (res) => {
     if (!res.url().endsWith("/api/turn")) return;
     const sent = res.request().postDataJSON()?.text ?? "";
     const body = await turnBody(res);
     const status = body.status ?? res.status();
     log(`Turn ${turns.length + 1}: ${status}`);
+    repliedAt = Date.now();
     turns.push({ status, sent, reply: body.reply ?? "", error: body.error ?? "", reason: body.reason ?? "", practiceEnd: body.practice_end });
     if (sent) report.transcript.push({ speaker: "trainee", text: sent });
     if (status === 200)
@@ -153,6 +154,9 @@ async function run() {
     const line = await traineeSays(round.trainee, report.transcript);
     if (saysEnd(line)) { done = true; stoppedHimself = Boolean(line); return null; }
     traineeTurns++;
+    // The site makes a practice's coaching while the trainee hears the member and answers him. A line sent the moment it was
+    // written left it some four seconds of the twelve or so that a person takes, and its wait came out so much too long.
+    if (round.practiceTopic) await new Promise((r) => setTimeout(r, repliedAt + talkMs(turns.at(-1)?.reply ?? "", line) - Date.now()));
     return line;
   });
   await page.addInitScript(fakeSpeech());

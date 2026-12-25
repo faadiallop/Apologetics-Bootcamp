@@ -221,6 +221,23 @@ describe("her sentences", () => {
     expect(marked("kyle-reformers")).toContainEqual(["You said the test includes the scripture", true]);
   });
 
+  // Nine of the ten endings of release run 51738894999 (Dec 25, 2026) went back as the hint's, and each coaching came later
+  // for it, though the coach had been told which of her words the hint's were.
+  it("are hers when he quotes two of them together, and go back when one of the two is the hint's", () => {
+    const lines = ["Member: He was made.", "Trainee: Time out.", "Trainee: I see. Which angel accepts worship? Please tell me.", "Member: None I know.",
+      "Trainee: Colossians says all things were made through him. What do you make of that? I'd like to know.", "Member: I'd have to look."];
+    const judged = (worked: string) => {
+      const state = { ...newEnding("Barry", "", [1], ['Time out. Coach here. Try asking him, "Which angel accepts worship?" Back to Barry.']), claim: false as const, answer: { reply: "" } };
+      return [judgeEnd(state, { worked, next_topic: "", next_member: "" }, lines), state.end?.worked];
+    };
+    const two = "Colossians says all things were made through him. What do you make of that?";
+    expect(judged(two)).toEqual(["taken", two]);
+    expect(judged("all things were made through him. What do you")).toEqual(["taken", two]);
+    expect(judged("I see. Which angel accepts worship?")[0]).toBe("the hint's");
+    expect(judged("Which angel accepts worship? Please tell me.")[0]).toBe("the hint's");
+    expect(judged("I see. Please tell me.")[0]).toBe("not hers");
+  });
+
   it("marks none as the hint's when no hint was given", () => {
     expect(herSentences(talks.karim.lines).every((s) => !s.hint)).toBe(true);
   });

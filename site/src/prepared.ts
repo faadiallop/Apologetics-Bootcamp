@@ -3,6 +3,7 @@ import type { Prepared, Ready } from "./ending-parts.mjs";
 import { messagesFor } from "./engine";
 import type { Session } from "./engine";
 import { conversationLines } from "./point-check";
+import { CAPS, plan } from "./sittings";
 
 // The coaching of a practice, made ready while the trainee hears the member take his leave and answers him. All it rests
 // on is said by then: choosing the moment and checking the answer took from 8 to 26 seconds after her goodbye
@@ -17,10 +18,21 @@ export const PREPARED_AT_MOST = 2;
 export const LONGEST_MS = 30_000;
 const LOOK_EVERY_MS = 200;
 
-/** Marks the session when the member has just taken his leave, so that its coaching is made ready next. */
-export function markLeave(session: Session, now: number): boolean {
+/** Whether the talk has come to its last turns by their number, as a sitting's plan counts them. The owner's own practices
+ *  have no sitting, so the lines are counted here. */
+const lastTurns = (session: Session) =>
+  plan({ turns: session.lines.filter((l) => l.speaker === "trainee").length - 1, costMicros: 0, listenMs: 0, inProgress: true }, CAPS.practice).windDown;
+
+/** Marks the session when the member has just taken his leave, so that its coaching is made ready next. Half of the
+ *  practices of the release runs of Dec 25, 2026 ended with no leave that takesLeave sees: she thanked him first, or he
+ *  left in other words. So it is also marked, once, when the talk is near its end (windingDown: the sitting's plan has told
+ *  the coach so); the one mark left is kept for his leave. */
+export function markLeave(session: Session, now: number, windingDown = false): boolean {
   const made = session.preparations ?? 0;
-  if (session.mode !== "practice" || session.roundStart === null || made >= PREPARED_AT_MOST || !takesLeave(conversationLines(messagesFor(session)))) return false;
+  if (session.mode !== "practice" || session.roundStart === null || made >= PREPARED_AT_MOST) return false;
+  const lines = conversationLines(messagesFor(session));
+  const nearing = made === 0 && (windingDown || lastTurns(session)) && String(lines.at(-1)).startsWith("Member:");
+  if (!nearing && !takesLeave(lines)) return false;
   session.preparing = now;
   session.preparations = made + 1;
   return true;
