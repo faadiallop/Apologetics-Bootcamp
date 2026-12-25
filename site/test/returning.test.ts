@@ -360,7 +360,7 @@ describe("C6: a note still waiting for the coach goes with the new sitting's fir
   });
 
   it("but not the note that his card was saved", async () => {
-    expect(await next([card("THE WRITTEN CARD")])).not.toContain("you saved his card");
+    expect(await next([card("THE WRITTEN CARD"), progress])).not.toContain("you saved his card");
   });
 });
 
@@ -481,7 +481,7 @@ describe("C9: a session saved before this release, and a practice conversation",
     const { env } = await site();
     const session = (await turn(env, { practice: { topic: "any" }, text: "" }, { text: "Here's Idris. <member>Peace.</member>" })).session_id;
     const earlier = first();
-    later(30);
+    later(90);
     const ended = await turn(env, { session_id: session, text: "Peace to you." });
     expect(ended.session_id).toBe(session);
     expect(first().slice(0, earlier.length)).toEqual(earlier);
@@ -717,5 +717,155 @@ describe("after a save the coach is told only what changed", () => {
     const two = await saving(s, one.id, []);
     expect(Object.keys(one.held).length).toBeGreaterThan(15);
     expect(noteFields(two.sent)).toEqual(one.held);
+  });
+});
+
+// Mends from the review of the branch at 26fffc1 (ticket 555).
+
+describe("C2: the index of sessions is made apart from his turn", () => {
+  // A database that undoes a batch as a whole, as D1 does, and can refuse the statement that makes the index.
+  async function failing() {
+    const made = await site();
+    const { db, env } = made;
+    const real = env.DB as unknown as { prepare: (sql: string) => Record<string, unknown>; batch: (s: unknown[]) => Promise<unknown> };
+    const index = { fails: true, tried: 0 };
+    const refusing = (statement: Record<string, unknown>) => {
+      const through = (name: string) => async () => {
+        index.tried++;
+        if (index.fails) throw new Error("no index today");
+        return (statement[name] as () => Promise<unknown>)();
+      };
+      return { ...statement, run: through("run"), inBatch: through("inBatch") };
+    };
+    (env as { DB: unknown }).DB = {
+      prepare: (sql: string) => (sql.includes("sessions_newest") ? refusing(real.prepare(sql)) : real.prepare(sql)),
+      batch: async (statements: unknown[]) => {
+        db.exec("BEGIN");
+        try {
+          const done = await real.batch(statements);
+          db.exec("COMMIT");
+          return done;
+        } catch (error) {
+          db.exec("ROLLBACK");
+          throw error;
+        }
+      },
+    };
+    return { ...made, index };
+  }
+
+  afterEach(() => vi.restoreAllMocks());
+
+  it("saves the turn when the index can't be made, logs it, and tries again until it is made", async () => {
+    const { env, rows, index } = await failing();
+    const logged = vi.spyOn(console, "error").mockImplementation(() => {});
+    const made = () => rows("SELECT name FROM sqlite_master WHERE name = 'sessions_newest'").length;
+
+    const one = await turn(env, {}, { tools: [card("THE WRITTEN CARD")] });
+    expect(one.status).toBe(200);
+    expect(rows("SELECT id, turns FROM sessions")).toEqual([{ id: one.session_id, turns: 1 }]);
+    expect(rows("SELECT session_id FROM cards")).toEqual([{ session_id: one.session_id }]);
+    expect(index.tried).toBe(1);
+    expect(made()).toBe(0);
+    expect(logged.mock.calls.join("\n")).toContain("no index today");
+
+    index.fails = false;
+    expect((await turn(env, { session_id: one.session_id })).status).toBe(200);
+    expect(index.tried).toBe(2);
+    expect(made()).toBe(1);
+
+    expect((await turn(env, { session_id: one.session_id })).status).toBe(200);
+    expect(index.tried).toBe(2);
+  });
+});
+
+class FakeSocket {
+  binaryType = "blob";
+  sent: unknown[] = [];
+  private handlers: Record<string, ((e: { data?: unknown }) => void)[]> = {};
+  accept() {}
+  send(data: unknown) { this.sent.push(data); }
+  close() {}
+  addEventListener(type: string, handler: (e: { data?: unknown }) => void) { (this.handlers[type] ??= []).push(handler); }
+  fire(type: string, data?: unknown) { for (const h of this.handlers[type] ?? []) h({ data }); }
+}
+
+// Node's Response has no status 101, which a Worker answers a WebSocket with.
+class WorkersResponse extends Response {
+  constructor(body?: BodyInit | null, init?: ResponseInit) {
+    super(body, init?.status === 101 ? { ...init, status: 200 } : init);
+  }
+}
+
+// The live hearing, opened as the page opens it: the page's end of the socket, and the hearing model's.
+async function live(env: Env, session: string) {
+  const model = new FakeSocket();
+  let pair: { 0: FakeSocket; 1: FakeSocket } | undefined;
+  vi.stubGlobal("WebSocketPair", class { 0 = new FakeSocket(); 1 = new FakeSocket(); constructor() { pair = this; } });
+  vi.stubGlobal("Response", WorkersResponse);
+  let opened = 0;
+  const flux = { ...env, HEARING: "flux", AI: { run: async () => (opened++, { webSocket: model }) } } as unknown as Env;
+  await worker.fetch(new Request(LOCAL + "/api/listen-stream", { headers: { upgrade: "websocket" } }), flux, ctx);
+  const page = pair![1];
+  page.fire("message", JSON.stringify({ token: CODE, session_id: session }));
+  const sound = new ArrayBuffer(2560);
+  page.fire("message", sound);
+  await vi.waitFor(() => expect(page.sent.length + model.sent.length).toBeGreaterThan(0));
+  return { page, model, sound, opened: () => opened };
+}
+
+describe("C8: a new sitting is gone on in, however it is reached", () => {
+  it("goes on in the third sitting with words sent with the second's session, when its first answer never arrived", async () => {
+    const { env } = await site();
+    const one = await sitting(env, "one", 2);
+    later(24 * 60);
+    const two = await sitting(env, "two", 2, { session_id: one });
+    later(24 * 60);
+    const lost = await turn(env, { session_id: two });
+    expect(lost.session_id).not.toBe(two);
+    const spoke = await turn(env, { session_id: two, text: "Are you there?" });
+    expect(spoke.status).toBe(200);
+    expect(spoke.session_id).toBe(lost.session_id);
+  });
+
+  it("takes his sound on the live hearing opened with a closed sitting's session, after the next has begun", async () => {
+    const { env, db, rows } = await site();
+    const session = await sitting(env, "one", 2);
+    db.exec("UPDATE sittings SET closed_at = last_at");
+    later(1);
+    const next = await turn(env, { session_id: session, resume: true, new_sitting: true, text: "" });
+    const { page, model, sound } = await live(env, session);
+    expect(page.sent).toEqual([]);
+    expect(model.sent).toEqual([sound]);
+    page.fire("close");
+    await Promise.all(waiting.splice(0));
+    expect(rows("SELECT session_id FROM usage WHERE role = 'listen'")).toEqual([{ session_id: next.session_id }]);
+  });
+});
+
+describe("C7: the pause works as before", () => {
+  it("refuses a turn, the listening route and the live hearing while training is paused", async () => {
+    const { env } = await site();
+    const session = await sitting(env, "one", 1);
+    expect((await call(env, "/api/admin/pause", { method: "POST", body: JSON.stringify({ paused: true }) }, OWNER)).status).toBe(200);
+    for (const sent of [{ session_id: session }, {}]) expect(await turn(env, sent)).toMatchObject({ status: 503, reason: "paused" });
+    const heard = await hear(env, session);
+    expect(heard.status).toBe(503);
+    expect(await heard.json()).toMatchObject({ reason: "paused" });
+    const { page, opened } = await live(env, session);
+    expect(JSON.parse(String(page.sent[0]))).toMatchObject({ type: "refused", reason: "paused" });
+    expect(opened()).toBe(0);
+  });
+});
+
+describe("C9: a practice gone on with after an hour", () => {
+  it("is answered then and a minute later, in one sitting more", async () => {
+    const { env, rows } = await site();
+    const session = (await turn(env, { practice: { topic: "any" }, text: "" }, { text: "Here's Idris. <member>Peace.</member>" })).session_id;
+    later(90);
+    expect((await turn(env, { session_id: session, text: "Peace to you." })).status).toBe(200);
+    later(1);
+    expect((await turn(env, { session_id: session, text: "Who is Isa?" })).status).toBe(200);
+    expect(rows("SELECT session_id FROM sittings")).toHaveLength(2);
   });
 });
