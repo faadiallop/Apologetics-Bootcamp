@@ -37,7 +37,8 @@ async function ask(url) {
     const after = Number(res.headers.get("retry-after")) || (res.status === 429 ? 60 : 0);
     return { refusal: res.status, mayPass: after > 0 || res.status >= 500, after: after * 1000 };
   } catch (error) {
-    return { refusal: error.cause?.message || error.message, mayPass: true, after: 0 };
+    // Refused at each of several addresses, the cause has no message of its own, only a code.
+    return { refusal: error.cause?.message || error.cause?.code || error.message, mayPass: true, after: 0 };
   }
 }
 

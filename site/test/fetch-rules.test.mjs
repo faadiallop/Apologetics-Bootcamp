@@ -9,12 +9,13 @@ const RULES = "# Thought-and-Word Rules\n\nThe rules.";
 const refusal = (status, headers) => () => new Response("", { status, headers });
 const given = (text = RULES) => () => new Response(text);
 const cut = () => { throw new TypeError("fetch failed", { cause: new Error("read ECONNRESET") }); };
+// As Node has it where each of the host's addresses refuses: a cause with no message, only a code.
+const unreached = () => { throw new TypeError("fetch failed", { cause: Object.assign(new AggregateError([]), { code: "ETIMEDOUT" }) }); };
 
 /** GitHub's answers in turn, the last of them again and again; and when each request came, in seconds. */
 function github(...answers) {
   const began = Date.now(), at = [];
-  vi.stubGlobal("fetch", vi.fn(async (_, { signal } = {}) => {
-    expect(signal, "a request that hangs is given up").toBeInstanceOf(AbortSignal);
+  vi.stubGlobal("fetch", vi.fn(async () => {
     at.push((Date.now() - began) / 1000);
     return (answers.length > 1 ? answers.shift() : answers[0])();
   }));
@@ -45,6 +46,14 @@ describe("the rules index, when GitHub refuses it", () => {
     expect(at).toEqual([0]);
   });
 
+  it("is given up after 20 seconds where a request hangs", async () => {
+    const limit = vi.spyOn(AbortSignal, "timeout");
+    github(given());
+    await outcome();
+    expect(limit).toHaveBeenCalledWith(20_000);
+    expect(fetch.mock.lastCall[1].signal).toBe(limit.mock.results[0].value);
+  });
+
   it("is asked for again a minute after 'too many requests'", async () => {
     const at = github(refusal(429), given());
     expect(await outcome()).toEqual({ text: RULES });
@@ -72,7 +81,7 @@ describe("the rules index, when GitHub refuses it", () => {
     expect(at).toEqual([0]);
   });
 
-  it.each([["429", refusal(429)], ["500", refusal(500)], ["read ECONNRESET", cut], ["429", refusal(429, { "retry-after": "3600" })]])(
+  it.each([["429", refusal(429)], ["500", refusal(500)], ["read ECONNRESET", cut], ["ETIMEDOUT", unreached], ["429", refusal(429, { "retry-after": "3600" })]])(
     "is given up within the time it may take, naming the last answer: %s", async (said, answer) => {
       const at = github(answer);
       expect((await outcome()).error).toContain(said);
