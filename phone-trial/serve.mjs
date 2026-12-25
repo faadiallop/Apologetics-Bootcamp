@@ -2,7 +2,19 @@
 import http from "node:http"; import fs from "node:fs"; import path from "node:path"; import { execFileSync } from "node:child_process";
 const PUB = "site/public", T = { ".js": "text/javascript", ".wasm": "application/wasm", ".html": "text/html" };
 const old = execFileSync("git", ["show", process.env.OLD + ":site/public/index.html"], { maxBuffer: 1e8 }).toString();
-const stub = (graphics) => `<script>window.vad = { MicVAD: { new: async () => ({}) } };
+const stub = (graphics) => `<script>
+{ const at = performance.now(), q = new URLSearchParams(location.search), said = window.__log = [];
+  const log = (...m) => said.push([Math.round(performance.now() - at) / 1000, ...m].join(" "));
+  document.addEventListener("visibilitychange", () => log("hidden:", document.hidden)); addEventListener("error", (e) => log("error:", e.message)); addEventListener("unhandledrejection", (e) => log("rejected:", e.reason));
+  for (const k of ["warn", "error", "log"]) { const was = console[k]; console[k] = (...m) => { log(k + ":", ...m); was.apply(console, m); }; }
+  window.importVoice = async (url) => { log("import"); const m = await import(url); return { PhononTTS: { load: async (o) => {
+    if (q.has("nogpu") && o.device === "webgpu") throw new Error("skipped");
+    if (q.has("threads")) o = { ...o, threads: Number(q.get("threads")) };
+    log("load", o.device, o.threads); const v = await m.PhononTTS.load({ ...o, onProgress: (p) => { if (p.loaded === p.total) log("file", p.file, p.cached); } }).catch((e) => { log("load threw", e.message); throw e; });
+    log("loaded", v.device, v.threads, v.threadsReason);
+    const synth = v.synth.bind(v); v.synth = async (...a) => { log("synth"); const s = v.stream(...a); let first; const parts = []; for await (const pcm of s) { if (!first) log("first sound", first = true); parts.push(pcm); } const all = new Float32Array(parts.reduce((n, p) => n + p.length, 0)); let i = 0; for (const p of parts) { all.set(p, i); i += p.length; } log("made", all.length / v.sampleRate, JSON.stringify((await s.done).stepMs)); return all; };
+    return v; } } }; }; }
+window.vad = { MicVAD: { new: async () => ({}) } };
 localStorage.setItem("invite-code", "x"); localStorage.setItem("home-side", "train");
 ${graphics ? `Object.defineProperty(navigator, "gpu", { configurable: true, value: { requestAdapter: async () => ({}) } });` : ""}</script>`;
 for (const [port, isNew] of [[8201, true], [8202, false]]) http.createServer((q, r) => {

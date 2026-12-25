@@ -41,8 +41,16 @@ const measure = (threads) => async () => {
   }, threads);
   return phone.until("an answer", () => window.__m, [], 150_000);
 };
+const fresh = (query) => async () => {
+  const url = "http://localhost:8201/?" + query;
+  await phone.open(url);
+  await phone.run(async () => { for (const k of await caches.keys()) await caches.delete(k); for (const k of Object.keys(localStorage)) if (k.startsWith("voice")) localStorage.removeItem(k); });
+  await phone.open(url + "&again");
+  await phone.tap('#voice-home [data-voice="get"]');
+  const began = Date.now(); let s;
+  do { await sleep(1000); s = await look(); } while (!s.ready && !/didn't|can't/.test(s.home) && Date.now() - began < 75_000);
+  return { ready: s.ready, home: s.home, took: (Date.now() - began) / 1000, log: await phone.run(() => window.__log) };
+};
 await steps(phone, [
-  ["download", async () => { const s = await get("http://localhost:8201/"); return s; }],
-  ["one", measure(1)], ["two", measure(2)], ["three", measure(3)], ["four", measure(4)],
-  ["load", async () => ({ top: (await import("node:child_process")).execFileSync("adb", ["shell", "top -b -n1 | head -15"]).toString().slice(0, 900) })],
+  ["as-shipped", fresh("a")], ["again", fresh("b")], ["one-thread", fresh("threads=1")], ["two-threads", fresh("threads=2")], ["graphics-not-asked", fresh("nogpu")], ["one-thread-again", fresh("threads=1&x")],
 ]);
