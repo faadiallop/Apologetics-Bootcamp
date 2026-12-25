@@ -95,16 +95,16 @@ describe("which practice rounds to run", () => {
     for (const asked of ["all", "true"]) {
       const { pairs } = pickPractice(asked, groups, () => 0.5);
       expect(pairs.map((p) => p.group).sort()).toEqual([...groups].sort());
-      expect(pairs.filter((p) => p.topic === "any")).toHaveLength(3);
-      expect(pairs.filter((p) => p.topic === "random")).toHaveLength(3);
+      expect(pairs.filter((p) => p.topic === "any")).toHaveLength(3); // half of seven, rounded down
+      expect(pairs.filter((p) => p.topic === "random")).toHaveLength(4);
     }
   });
 
   it("changes which groups go through Any topic from one release to the next", () => {
     const draws = (list) => { let i = 0; return () => list[i++ % list.length]; };
     const viaAny = (r) => pickPractice("all", groups, r).pairs.filter((p) => p.topic === "any").map((p) => p.group);
-    expect(viaAny(draws([0.1, 0.2, 0.3, 0.7, 0.8, 0.9]))).toEqual(groups.slice(0, 3));
-    expect(viaAny(draws([0.9, 0.8, 0.7, 0.3, 0.2, 0.1]))).toEqual(groups.slice(3));
+    expect(viaAny(draws([0.1, 0.2, 0.3, 0.6, 0.7, 0.8, 0.9]))).toEqual(groups.slice(0, 3));
+    expect(viaAny(draws([0.9, 0.8, 0.7, 0.6, 0.3, 0.2, 0.1]))).toEqual(groups.slice(4));
   });
 
   it("runs none when asked for none", () => {

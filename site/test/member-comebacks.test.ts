@@ -6,7 +6,8 @@ import { PRACTICE_TOPICS, bankClaims } from "../src/practice";
 // trainee's replies, and not what a Witness says back to those replies, so he ran out and said one point again. In nine
 // talks of all six groups, 47 of 104 of the member's lines had no answer in the bank. So for each topic below, the verses
 // its replies send the trainee to are answered in the group's own words, in a row the topic draws on (the owner, Dec 24,
-// 2026: all six groups). A verse for which the group's own sources gave no answer is not here.
+// 2026: all six groups, and the same is asked of a group added since). A verse for which the group's own sources gave no
+// answer is not here.
 const ANSWERED: Record<GroupId, Record<string, string[]>> = {
   islam: {
     "bible-changed": ["Matt. 24:35", "Q 5:44", "Codex Sinaiticus"],
@@ -49,6 +50,15 @@ const ANSWERED: Record<GroupId, Record<string, string[]>> = {
     "church-lost": ["Matt. 16:18", "Matt. 28:20", "Heb. 7:24"],
     "restoring": ["Eph. 2:20", "Jude 3", "Gal. 1:8"],
     "many-churches": ["Jer. 17:9", "Luke 24:32"],
+  },
+  sikhism: {
+    "account": ["Granth, p. 531", "Rom. 3:26", "Luke 15:20"],
+    "cross-needed": ["Mark 10:45", "1 Pet. 2:24", "Rom. 5:8", "John 1:29", "1 Pet. 1:19", "Matt. 27:46"],
+    "grace-and-deeds": ["Eph. 2:8", "Granth, p. 1416", "Rom. 3:23", "Mark 2:5"],
+    "jesus-and-guru": ["Mark 2:7", "John 1:14", "John 1:1)", "John 10:30", "John 3:16", "Granth, p. 466"],
+    "many-paths": ["John 14:6", "1 John 5:13", "Granth, p. 1350"],
+    "risen": ["1 Cor. 15:4", "Acts 17:31"],
+    "family": ["Matt. 28:19"],
   },
 };
 

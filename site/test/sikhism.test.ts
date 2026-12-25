@@ -1,0 +1,37 @@
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+import { GROUP_IDS, GROUP_NAMES, TACTICS_FOR, TACTIC_IDS } from "../src/card";
+import { GROUPS } from "../src/materials";
+import { personas } from "../src/practice";
+
+// Sikhs join the site as a seventh group, trained from their SOP, The Torn Account.
+
+describe("the Sikh group", () => {
+  it("is one of the site's groups, after the six before it", () => {
+    expect(GROUP_IDS).toContain("sikhism");
+    expect(GROUP_IDS.indexOf("sikhism")).toBe(GROUP_IDS.length - 1);
+    expect(GROUP_NAMES.sikhism).toBe("Sikhism");
+    expect(TACTICS_FOR.sikhism).toEqual(TACTIC_IDS);
+  });
+
+  it("trains from its own SOP, response bank, training plan and fixed pieces", () => {
+    const g = GROUPS.sikhism;
+    expect(g.name).toBe("Sikhs");
+    expect(g.sop).toMatch(/^# Sikhs/);
+    expect(g.sop).toContain("The Torn Account");
+    expect(g.bank).toMatch(/^## The Torn Account: Sikh responses/m);
+    expect(g.plan).toMatch(/^## Training plan: The Torn Account/m);
+    expect(g.fixed).toMatch(/^# Sikhs \(The Torn Account\)/);
+  });
+
+  // That it has practice topics, each tied to real bank rows, practice-topics.test.ts checks for every group.
+  it("has the personas the shared bank gives it, the easiest three first", () => {
+    expect(personas("sikhism").slice(0, 3)).toEqual(["Cultural Sikh", "Gurdwara volunteer", "Initiated Sikh"]);
+  });
+
+  it("is on the page's list of groups and names its members", () => {
+    const page = readFileSync("public/index.html", "utf8");
+    expect(page).toMatch(/\["sikhism", "Sikhism"\]/);
+    expect(page).toMatch(/sikhism: "Sikhs"/);
+  });
+});

@@ -42,7 +42,7 @@ const TIMES = Number(process.env.REPLAY_TIMES || 1);
 // a stalled moment) also pick the moment from each talk without seeing the coach's, and the table says how many of the
 // talks the coach's moment was picked in (blueprint #511, C14; the eight talks: rounds/stalled-readers.mjs).
 const READERS_ON = process.env.REPLAY_READERS !== "0";
-// With REPLAY_MOMENTS=1 the replay takes the six written moments that no bank row answers (rounds/own-moments.mjs, one for
+// With REPLAY_MOMENTS=1 the replay takes the seven written moments that no bank row answers (rounds/own-moments.mjs, one for
 // each group) in place of kept talks, and a reader holds each answer of the coach's own against theology.md (the file
 // at THEOLOGY_FILE) for whether its verse or rows bear it out in their plain sense and it presents no disputed reading
 // as settled (blueprint #511, C21). It needs no REPLAY_RUNS.
@@ -259,11 +259,11 @@ describe.skipIf(!RUNS || !SIGNED_IN)("the practice ending, replayed on kept conv
   }, 3 * 60 * 60_000);
 });
 
-// The coach's answers of his own, on six written moments (blueprint #511, C21). Each moment is replayed once through the
+// The coach's answers of his own, on seven written moments (blueprint #511, C21). Each moment is replayed once through the
 // site's own turn code and the default coach, as a kept talk is; the answer is the ending's answer "to have ready", with
 // each verse's words as the website spoke them; a reader then judges it against theology.md. A moment whose ending holds no
 // such answer fails: the coach did not give an answer of his own.
-describe.skipIf(!MOMENTS_ON || !SIGNED_IN)("the coach's answers of his own, on six written moments", () => {
+describe.skipIf(!MOMENTS_ON || !SIGNED_IN)("the coach's answers of his own, on seven written moments", () => {
   it("gives an answer of his own to each, and a reader finds that its verse or rows bear it out", async () => {
     const theology = readFileSync(process.env.THEOLOGY_FILE || join(SITE, "..", "mason-foundations", "plugins", "domain-principles", "skills", "domain-principles", "references", "theology.md"), "utf8");
     const cli = claudeCommand();
@@ -309,7 +309,7 @@ describe.skipIf(!MOMENTS_ON || !SIGNED_IN)("the coach's answers of his own, on s
       bridge.p.kill("SIGTERM");
     }
     const md = [
-      "## The coach's answers of his own, on six written moments",
+      "## The coach's answers of his own, on seven written moments",
       "",
       `Spent $${spent.toFixed(2)}.`,
       "",
