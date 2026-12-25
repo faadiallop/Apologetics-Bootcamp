@@ -24,17 +24,25 @@ const speak = () => phone.run(async () => {
   }
   return out;
 });
+const measure = (threads) => async () => {
+  await phone.open("http://localhost:8201/?measure" + threads);
+  await phone.run((threads) => {
+    window.__m = null; const at = performance.now(), secs = () => Math.round(performance.now() - at) / 1000, out = { asked: threads, isolated: self.crossOriginIsolated };
+    (async () => {
+      const { PhononTTS } = await import(VOICE_PROGRAM);
+      const v = await PhononTTS.load({ lang: "en", model: VOICE_SPEC, voices: [COACH_VOICE], device: "cpu", threads });
+      Object.assign(out, { load: secs(), threads: v.threads, why: v.threadsReason, features: v.features, said: [] });
+      for (let i = 0; i < 4; i++) for (const text of i ? [TRY_SENTENCES[1]] : TRY_SENTENCES) {
+        const t = performance.now(), sound = v.stream(text); let n = 0; for await (const pcm of sound) n += pcm.length;
+        const d = await sound.done; out.said.push([Math.round(performance.now() - t) / 1000, n / v.sampleRate, Math.round((performance.now() - t) / 10 / (n / v.sampleRate)) / 100, Math.round(d.firstAudioMs), Math.round(d.stepMs.avg), Math.round(d.stepMs.min), Math.round(d.stepMs.max)]);
+      }
+      v.dispose();
+    })().then(() => { window.__m = out; }, (e) => { window.__m = { ...out, threw: e.message }; });
+  }, threads);
+  return phone.until("an answer", () => window.__m, [], 150_000);
+};
 await steps(phone, [
-  ["about", async () => phone.run(async () => {
-    const a = await navigator.gpu?.requestAdapter().catch((e) => String(e));
-    return { agent: navigator.userAgent, gpu: Boolean(navigator.gpu), adapter: a?.info ? { vendor: a.info.vendor, architecture: a.info.architecture, fallback: a.info.isFallbackAdapter, subgroups: [a.info.subgroupMinSize, a.info.subgroupMaxSize] } : a ?? null, cores: navigator.hardwareConcurrency };
-  })],
-  ["as-it-was", async () => { const s = await get("http://localhost:8202/"); if (!/didn't work/.test(s.home)) throw new Error("not the message he saw: " + JSON.stringify(s)); return s; }],
-  ["mended", async () => { const s = await get("http://localhost:8201/"); if (!s.ready) throw new Error(JSON.stringify(s)); return s; }],
-  ["speaks", speak],
-  ["opened-again", async () => { await phone.open("http://localhost:8201/?third"); await phone.until("the voice", () => voiceReady, [], 60_000); return { ...(await look()), ...(await speak()) }; }],
-  ["own-graphics", async () => { await phone.open("http://localhost:8201/?own"); await phone.run(async () => {
-      window.__own = "waiting";
-      (async () => { const { PhononTTS } = await import(VOICE_PROGRAM); const v = await PhononTTS.load({ lang: "en", model: VOICE_SPEC, voices: [COACH_VOICE], device: "webgpu" }); const t = performance.now(); const x = await v.synth("Good morning."); return "made " + x.length / v.sampleRate + " s in " + (performance.now() - t) / 1000; })().then((v) => { window.__own = v; }, (e) => { window.__own = "threw: " + e.message; });
-    }); return { own: await phone.until("an answer", () => window.__own !== "waiting" && window.__own, [], 200_000) }; }],
+  ["download", async () => { const s = await get("http://localhost:8201/"); return s; }],
+  ["one", measure(1)], ["two", measure(2)], ["three", measure(3)], ["four", measure(4)],
+  ["load", async () => ({ top: (await import("node:child_process")).execFileSync("adb", ["shell", "top -b -n1 | head -15"]).toString().slice(0, 900) })],
 ]);
