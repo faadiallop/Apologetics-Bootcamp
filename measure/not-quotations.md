@@ -92,3 +92,85 @@ Add a line here only after reading it where it stands. A line that was meant to 
   The King James wording.
 - "Did not our heart burn within us, while he talked with us by the way, and while he opened to us the scriptures?"
   The King James wording.
+- "How can I, unless some one guides me?"
+  The Revised Standard Version's wording, as the group's own source quotes it.
+- "whatever touches them will become holy"
+  Another Bible's wording, as the group's own source quotes it.
+- "the biblical means of being born again: baptism"
+  A Catholic's words, with the passage in hand.
+- "the Father, the Word, and the Holy Ghost: and these three are one"
+  The King James wording.
+- "Jesus made no further response"
+  A Quran-only Muslim's words, with the passage he retells.
+- "a hanged man is accursed by God"
+  The Revised Standard Version's wording, as the group's own source quotes it.
+- "cannot be tempted with evil"
+  Another Bible's wording, as the group's own source quotes it.
+- "and shall teach men so, he shall be called the least in the kingdom of heaven"
+  The King James wording.
+- "readily admits that he was both willing and able to recruit new converts by any means at his disposal"
+  A Muslim writer's words, with the passage in hand.
+- "I will raise them up a Prophet from among their brethren, like unto thee"
+  The King James wording.
+- "My God, my God, why have you deserted me?"
+  The Jerusalem Bible's wording, as the Witnesses' own brochure quotes it.
+- "even following Jesus' ascension to heaven, the Scriptures refer to the Father as 'the God' of Jesus Christ"
+  The Witnesses' own book, with the passage in hand.
+- "may be one even as we are one"
+  The Revised Standard Version's wording, as the Witnesses' own book quotes it.
+- "toward people with whom he was doing business"
+  The Witnesses' own book, with the passage in hand.
+- "Jesus said, why do you call me good? Only God is good. Why didn't He say He was God if He Himself was God?"
+  A Witness elder's words, with the passage in hand.
+- "Jehovah's Witnesses do not claim to be inspired prophets. They have made mistakes. Like the apostles of Jesus Christ, they have at times had some wrong expectations"
+  The Witnesses' own book, with the passages it appeals to.
+- "He who endures to the end shall be saved"
+  Another Bible's wording, in a Witness's words as a Christian tells them.
+- "According to the Bible, the world is under the control of someone evil"
+  The Watchtower's words, with the passage in hand.
+- "God's Kingdom is a real government in heaven that will rule over the whole earth"
+  The Witnesses' own book, with the passage it appeals to.
+- "Jehovah's Witnesses do not accept transfusions of whole blood"
+  The Witnesses' own words, with the passages they appeal to.
+- "both of those events are presented in a bad light"
+  The Witnesses' own words, with the passages in hand.
+- "strongly warns Christians to 'flee from idolatry'"
+  The Witnesses' own words, with a few of the passage's inside them.
+- "Aaron offered incense and made atonement for them"
+  A rabbi's words, with the passage he retells.
+- "totally rejected by John the Baptist himself"
+  A Jewish writer's words, with the passage in hand.
+- "that you may do it"
+  Another Bible's wording, as the group's own source quotes it.
+- "that there would never be another prophet like Moses"
+  A rabbi's words, with the passage in hand.
+- "Paul warns the Roman saints that just as apostate Israel had been cut off, so would the Christians should they fail to 'continue in goodness'"
+  A Latter-day Saint teacher's words, with the passage in hand.
+- "they have transgressed the laws, changed the ordinance, broken the everlasting covenant"
+  The King James wording.
+- "new wine cannot be put in old bottles or both the wine and the bottles will be lost"
+  A Latter-day Saint writer's words, with the passage he retells.
+- "surely the Lord God will do nothing, but he revealeth his secret unto his servants the prophets"
+  The King James wording.
+- "no man taketh this honour unto himself, but he that is called of God, as was Aaron"
+  The King James wording.
+- "ye shall be unto me a kingdom of priests, and an holy nation"
+  The King James wording.
+- "If any of you lack wisdom, let him ask of God"
+  The King James wording.
+- "and both times he answered that we must keep the commandments"
+  A Latter-day Saint writer's words, with the passages in hand.
+- "The devils also believe, and tremble"
+  The King James wording.
+- "and not by faith only"
+  The King James wording.
+- "Ye are gods"
+  The King James wording.
+- "joint-heirs with Christ"
+  The King James wording.
+- "In my Father's house are many mansions"
+  The King James wording.
+- "Else what shall they do which are baptized for the dead, if the dead rise not at all?"
+  The King James wording.
+- "other sheep I have, which are not of this fold"
+  The King James wording.

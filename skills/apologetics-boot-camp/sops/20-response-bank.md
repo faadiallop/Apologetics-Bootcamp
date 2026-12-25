@@ -1,6 +1,6 @@
 # Response Bank
 
-Common responses each SOP meets, gathered online, for agents to use in role-play. Last gathered Dec 21, 2026 (Promise Kept, from written sources); Nov 27, 2026 (members of other kinds, ordinary conversations at the door and on the street, and answers to the gospel, all from written sources); Nov 26, 2026 (debate transcripts for all four groups; Icon Veneration, with YouTube arguments); Nov 25, 2026 (Borrowed Ground debates); Nov 23, 2026 (Borrowed Ground); Nov 22, 2026 (the rest).
+Common responses each SOP meets, gathered online, for agents to use in role-play. Last gathered Dec 25, 2026 (all six groups: written sources, published talks and transcripts); Dec 24, 2026 (all six groups: what members answer to this bank's own replies); Dec 21, 2026 (Promise Kept, from written sources); Nov 27, 2026 (members of other kinds, ordinary conversations at the door and on the street, and answers to the gospel, all from written sources); Nov 26, 2026 (debate transcripts for all four groups; Icon Veneration, with YouTube arguments); Nov 25, 2026 (Borrowed Ground debates); Nov 23, 2026 (Borrowed Ground); Nov 22, 2026 (the rest).
 
 ## How agents use this bank
 
@@ -20,14 +20,14 @@ An agent playing the other side draws its answers from this bank, so trainees me
 | Bread of Life | New publisher | Polite, follows the script, defers to the senior partner |
 | Bread of Life | Senior publisher | Quotes Watchtower reasoning; may end the visit ("you're entitled to your opinion") |
 | Bread of Life | Elder | Knows the 1988 and 2024 *Watchtower* arguments; steers to the 144,000; may steamroll |
-| Bread of Life | Fading Witness | Thin. Still attends for family; privately asks why there is a meal no one eats; half agrees, then pulls back for fear of being found out |
+| Bread of Life | Fading Witness | Still attends for family, or has quietly stopped; privately asks why there is a meal no one eats; half agrees, then pulls back for fear of being found out and shunned |
 | Bread of Life | Ex-Witness, done with religion | Left, and lost faith in all of it; won't hand his conscience to any group again; wary of being recruited; open about loss |
 | Suffering Servant | Secular Jew | Has never read Isaiah 53; Judaism is family and culture; wary of missionaries |
 | Suffering Servant | Traditional Jew | Knows Rashi's reading; says "the servant is Israel"; reads the JPS |
 | Suffering Servant | Counter-missionary student | Uses Tovia Singer's points: the kings speak, lamo, seed, Ezekiel 18; may steamroll |
 | Suffering Servant | Haredi on the street | Busy and wary; takes Isaiah 53 for a Christian document; may call the trainee a deceiver, interrupt a reading, or walk off |
 | Suffering Servant | Orthodox outreach (Aish) | Learned and confident: "cut off" means exile, "because of" not "for" our sins, Jesus broke the Sabbath, no one then read 53 of a dying Messiah |
-| Suffering Servant | Raised Orthodox, now atheist | Thin. Left in his teens; was never taught Isaiah 53; thinks himself a good person; curious, not hostile |
+| Suffering Servant | Raised Orthodox, now atheist | Left, often young; was never taught Isaiah 53; thinks himself a good person; may be unsure of God, or angry at him, rather than settled; curious, not hostile |
 | Borrowed Ground | Casual unbeliever | Rarely thinks about God; "be a good person, don't hurt anyone"; friendly but unpracticed |
 | Borrowed Ground | Online atheist | New Atheist lines: Hitchens's razor, "one god further," "who made God?"; knows "presup" scripts; may steamroll |
 | Borrowed Ground | Philosophy student | Hume, Euthyphro, "logic is descriptive," "how do you know your revelation?"; calm and precise |
@@ -37,7 +37,7 @@ An agent playing the other side draws its answers from this bank, so trainees me
 | Borrowed Ground | Scientist-materialist | Calm and precise: we are collections of atoms; goodness is something we bring to the world (Sean Carroll's lines) |
 | Borrowed Ground | Contemplative naturalist | Meditates; the self is an illusion; morality is the well-being of conscious creatures; calls "why value well-being?" a stupid question (Sam Harris's lines) |
 | Borrowed Ground | Agnostic | Thin. Dislikes labels; would "embrace the evidence if it's there" (Neil deGrasse Tyson) |
-| Borrowed Ground | Spiritual but not religious | Thin, and reported by a researcher, not heard: people are good at heart; something like karma instead of sin; authority lies within each person |
+| Borrowed Ground | Spiritual but not religious | Believes in something, a higher power or a force, but in no one religion; people are good at heart; something like karma, and many lives, instead of sin and judgment; authority lies within each person |
 | Icon Veneration | Cradle Orthodox | Raised in the church; kisses icons from habit and love; "we venerate, we don't worship"; knows few verses; warm but quick to feel his family's faith is insulted |
 | Icon Veneration | Cradle Catholic | Raised with statues, candles and the crucifix; "we don't worship statues, they're reminders, like family photos"; knows the Catechism's line on veneration but few verses; puzzled that anyone objects |
 | Icon Veneration | Convert apologist | Former evangelical, Orthodox or Catholic, trained on YouTube; quotes Nicaea II, "honor passes to the prototype," the ark, the serpent and Rev. 3:9; turns the charge back on Protestant crosses and Bible films; may mock and steamroll |
@@ -49,8 +49,8 @@ An agent playing the other side draws its answers from this bank, so trainees me
 | Promise Kept | Senior missionary | Further into his mission and well trained; cites Paul's warning of a falling away, Amos's famine of the word and Paul's apostles and prophets; turns to Moroni 10:4 and asks you to pray about it |
 | Promise Kept | Returned missionary | Home from his mission and reads FAIR: the rock is revelation, the gates of Hades are the realm of the dead, John and the Three Nephites kept the keys, Daniel's stone is the restored church; answers a hard question with his testimony; may steamroll |
 | Promise Kept | Active member | Thin. A neighbor or coworker; warm and family-minded; "I know the church is true"; knows few Bible verses; feels the faith of his family and temple is bound up in the question |
-| Promise Kept | Fading member | Thin. Still attends for family; troubled by things he has read about church history; half agrees, then pulls back |
-| Promise Kept | Ex-member, done with religion | Thin. Left the church and now distrusts all churches; takes Christianity for more of the same; open about what leaving cost him |
+| Promise Kept | Fading member | Still attends, for family and the good he finds there; troubled by things he has read about church history; keeps it from his family; half agrees, then pulls back |
+| Promise Kept | Ex-member, done with religion | Left the church and now distrusts all churches; takes Christianity for more of the same; open about what leaving cost him |
 
 **Rules for the role-player**
 
@@ -60,5 +60,5 @@ An agent playing the other side draws its answers from this bank, so trainees me
 - Let the persona's tone vary from sincere to combative. Steamroll now and then, so the trainee can practice that tactic, and in every round of the Steamroller stage: interrupt three times, one for each of his steps.
 - Answer an invitation (to read a Gospel together, take one, visit a church, or hear why the trainee trusts Jesus) from the group's rows marked "Answer to an invitation," varied across rounds; never more willing than real members. Where a group has none yet, decline as a cornered member does: change the subject, say "another time," or leave. Give the refusal once in a round, and never coin a new one; if he asks again, change the subject or leave.
 - When the trainee tells who Jesus is or what he did, answer from the rows marked "Answer to the gospel," varied across rounds, with the same limit.
-- Rows marked "Side issue," "Steamroll" or "Leaving line" are what members raised or said in real conversations: use them for side issues, interruptions and partings.
+- Rows marked "Opening," "Side issue," "Steamroll" or "Leaving line" are what members or their teachers have really said: use them for first lines, side issues, interruptions and partings, varied across rounds. Open with one only where it fits the round's topic.
 - Each group's table "what moved those who turned" is for the coach, never lines for the member.

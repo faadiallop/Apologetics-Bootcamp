@@ -41,19 +41,22 @@ describe("a practice's topic, for the kind of member it is played with", () => {
   };
 
   it("leaves out the rows marked for another kind, and keeps his own and the unmarked", () => {
-    expect(start("islam", "crucifixion", "Layperson").topic.rows).toEqual([16, 52, 56, 62, 84, 85, 86, 88, 89, 90]);
-    expect(start("islam", "crucifixion", "Ahmadi").topic.rows).toEqual(PRACTICE_TOPICS.islam.find((t) => t.id === "crucifixion")!.rows);
-    expect(start("jehovahs-witnesses", "john-6", "Elder").topic.rows).toEqual([3, 4, 5, 70]);
+    expect(start("islam", "crucifixion", "Layperson").topic.rows).toEqual([16, 52, 56, 62, 84, 85, 86, 88, 89, 90, 129, 135, 136, 137, 138]);
+    // Row 139 is the Shia's and row 140 the Quran-only's.
+    expect(start("islam", "crucifixion", "Ahmadi").topic.rows).toEqual(PRACTICE_TOPICS.islam.find((t) => t.id === "crucifixion")!.rows.filter((r) => r !== 139 && r !== 140));
+    expect(start("jehovahs-witnesses", "john-6", "Elder").topic.rows).toEqual([3, 4, 5, 70, 94, 96, 98, 102, 103]);
     const { topic, member } = start("islam", "crucifixion", "Layperson");
-    expect(newPracticeSession("2026-12-25", topic, member).header).toContain("drawn from rows 16, 52, 56, 62, 84, 85, 86, 88, 89, 90 of");
+    expect(newPracticeSession("2026-12-25", topic, member).header).toContain("drawn from rows 16, 52, 56, 62, 84, 85, 86, 88, 89, 90, 129, 135, 136, 137, 138 of");
   });
 
+  // The fewest that any kind of member had on a topic was four, until the topics were filled out from the groups' own
+  // sources (Dec 25, 2026). It is nine now.
   it("gives no kind of member in any group a row marked with another's name, and each enough to say", () => {
     for (const g of GROUP_IDS) {
       const claims = new Map(bankClaims(g));
       for (const t of PRACTICE_TOPICS[g]) for (const member of practiceMembers(g)) {
         const { rows } = start(g, t.id, member).topic;
-        expect(rows.length, `${g}, ${t.id}, ${member}`).toBeGreaterThanOrEqual(4);
+        expect(rows.length, `${g}, ${t.id}, ${member}`).toBeGreaterThanOrEqual(9);
         for (const other of practiceMembers(g).filter((m) => m !== member))
           for (const r of rows) expect(claims.get(r)!.startsWith(`*${other}:*`), `${g}, ${t.id}, ${member}: row ${r} is the ${other}'s`).toBe(false);
       }
