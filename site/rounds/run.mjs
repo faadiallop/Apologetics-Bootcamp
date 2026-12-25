@@ -555,7 +555,8 @@ function finish() {
   lines.push(
     "**The site**",
     "",
-    ...report.checks.map((c) => `- ${mark(c.pass)} ${c.name}${c.detail ? ` (${c.detail.replace(/\n/g, " ").slice(0, 300)})` : ""}`),
+    // A failure's words are given whole, up to 2,000 characters: a program that ended says why in the last of them.
+    ...report.checks.map((c) => `- ${mark(c.pass)} ${c.name}${c.detail ? ` (${c.detail.replace(/\s+/g, " ").slice(0, c.pass ? 300 : 2000)})` : ""}`),
     "",
   );
   if (wait) lines.push("**How long he waited**", "", wait, "");
