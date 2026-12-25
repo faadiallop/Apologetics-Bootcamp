@@ -2,6 +2,8 @@ import { readFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { hashCode } from "../src/auth";
+import { freshCard, mergeCard } from "../src/card";
+import { note, SAVED } from "../src/engine";
 import worker from "../src/index";
 import type { Env } from "../src/index";
 
@@ -723,6 +725,25 @@ describe("after a save the coach is told only what changed", () => {
     expect(Object.keys(one.held).length).toBeGreaterThan(15);
     expect(noteFields(two.sent)).toEqual(one.held);
   });
+
+  // measure/evals/says-the-sites-count asks a real coach where he stands. It writes out by hand the note of a save that
+  // changed his fields alone.
+  it("C13: is told so in the conversation test of the count too, word for word", () => {
+    const id = "questions_that_make_the_point";
+    const save = (card: Row, round: number, passed: boolean, tactic: object) => mergeCard(card, {
+      last_round: {
+        date: "2026-12-14", drill: id, round_in_drill: round, counts: [{ id, hits: passed ? 3 : 1, chances: 3 }],
+        knowledge: 8, wisdom: 8, character: 8, overall: 8, passed, done_well: "He asked for both premises, then waited.", to_change: null,
+      },
+      tactics: [{ id, status: "drilling", hits: 5, chances: 9, passes_in_row: 0, passes_needed: 3, sets_in_row: null, ...tactic }],
+    });
+    let given: Row = freshCard("islam", "2026-12-14");
+    [false, true, false, true].forEach((passed, i) => (given = save(given, i + 1, passed, {})));
+    // The coach calls it cleared after his fifth round, three in a row; the site counts two.
+    const held = save(given, 5, true, { status: "cleared", hits: 7, passes_in_row: 3 });
+    const prompt = readFileSync("../measure/evals/says-the-sites-count/prompt.md", "utf8");
+    expect(prompt).toContain("\n" + note(SAVED("", held, false, given)).trim() + "\n");
+  });
 });
 
 // Mends from the review of the branch at 26fffc1 (ticket 555).
@@ -733,10 +754,11 @@ describe("C2: the index of sessions is made apart from his turn", () => {
     const made = await site();
     const { db, env } = made;
     const real = env.DB as unknown as { prepare: (sql: string) => Record<string, unknown>; batch: (s: unknown[]) => Promise<unknown> };
-    const index = { fails: true, tried: 0 };
+    const index = { fails: true, tried: 0, held: Promise.resolve() };
     const refusing = (statement: Record<string, unknown>) => {
       const through = (name: string) => async () => {
         index.tried++;
+        await index.held;
         if (index.fails) throw new Error("no index today");
         return (statement[name] as () => Promise<unknown>)();
       };
@@ -781,6 +803,24 @@ describe("C2: the index of sessions is made apart from his turn", () => {
 
     expect((await turn(env, { session_id: one.session_id })).status).toBe(200);
     expect(index.tried).toBe(2);
+  });
+
+  it("ends his turn before the index is made, and keeps the Worker running until it is", async () => {
+    const { env, rows, index } = await failing();
+    index.fails = false;
+    let letGo = () => {};
+    index.held = new Promise<void>((done) => (letGo = done));
+    coach = {};
+    const res = await call(env, "/api/turn", { method: "POST", body: JSON.stringify({ group: "islam", text: "Go on." }) });
+    expect(await res.text()).toContain('{"end":{"status":200');
+    let over = false;
+    const after = Promise.all(waiting.splice(0)).then(() => (over = true));
+    await vi.waitFor(() => expect(index.tried).toBe(1));
+    await new Promise((soon) => setTimeout(soon, 20));
+    expect(over).toBe(false);
+    letGo();
+    await after;
+    expect(rows("SELECT name FROM sqlite_master WHERE name = 'sessions_newest'")).toHaveLength(1);
   });
 });
 
