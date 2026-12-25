@@ -50,31 +50,6 @@ class FlawShownByTheQuestion(unittest.TestCase):
         self.assertEqual(found, [])
 
 
-class MembersOpenToHim(unittest.TestCase):
-    def test_no_drill_is_played_by_a_member_who_opens_late(self):
-        """The rule of RowsHisMemberMaySay below, for the member a drill names too, and for the rows inside a range
-        ("rows 83 to 85"). It lists every fault at once."""
-        kinds, found = PERSONA.findall(read(os.path.join(SOPS, "20-response-bank.md"))), []
-        for group, path in group_plans().items():
-            sop = re.match(r"## Training plan: (?:The )?(.+)", read(path)).group(1)
-            mine = [kind for name, kind in kinds if name == sop]
-            late = mine[4 if group == "icon-veneration" else 3:]
-            self.assertTrue(late, f"{group}: its kinds of member that open late")
-            marks = {int(n): mark.lower() for n, mark in MARK.findall(read(os.path.join(SOPS, group, f"20-response-bank-{group}.md")))}
-            for stage, _, cells, _ in stage_rows(path):
-                drill = " | ".join(cells[2:4])
-                found += [f"{group}, stage {stage}: {kind}" for kind in late if kind.lower() in drill.lower()]
-                rows = set(rows_named(cells[2]) + rows_named(cells[3]))
-                for first, last in re.findall(r"\b(\d+) to (\d+)\b", drill):
-                    if {int(first), int(last)} <= rows:
-                        rows |= set(range(int(first), int(last)))
-                for n in sorted(rows):
-                    his = [kind for kind in mine if kind.lower() in marks.get(n, "")]
-                    if his and set(his) <= set(late):
-                        found.append(f"{group}, stage {stage}: row {n}, which only {his} may say")
-        self.assertEqual(found, [])
-
-
 # Blueprint #322, T1 (#323): Experts and facts is its own tactic, in its own stage right after Find the flaw,
 # cleared on two passing rounds in a row like the other tactics.
 
@@ -144,6 +119,31 @@ class ExpertsAndFactsStage(unittest.TestCase):
                 flaw_text = " ".join(flaw)
                 self.assertIsNone(RHODES.search(flaw_text), "Find the flaw names Rhodes Scholar")
                 self.assertIsNone(FACTS.search(flaw_text), "Find the flaw names Just the Facts")
+
+
+class MembersOpenToHim(unittest.TestCase):
+    def test_no_drill_is_played_by_a_member_who_opens_late(self):
+        """The rule of RowsHisMemberMaySay below, for the member a drill names too, and for the rows inside a range
+        ("rows 83 to 85"). It lists every fault at once."""
+        kinds, found = PERSONA.findall(read(os.path.join(SOPS, "20-response-bank.md"))), []
+        for group, path in group_plans().items():
+            sop = re.match(r"## Training plan: (?:The )?(.+)", read(path)).group(1)
+            mine = [kind for name, kind in kinds if name == sop]
+            late = mine[4 if group == "icon-veneration" else 3:]
+            self.assertTrue(late, f"{group}: its kinds of member that open late")
+            marks = {int(n): mark.lower() for n, mark in MARK.findall(read(os.path.join(SOPS, group, f"20-response-bank-{group}.md")))}
+            for stage, _, cells, _ in stage_rows(path):
+                drill = " | ".join(cells[2:4])
+                found += [f"{group}, stage {stage}: {kind}" for kind in late if kind.lower() in drill.lower()]
+                rows = set(rows_named(cells[2]) + rows_named(cells[3]))
+                for first, last in re.findall(r"\b(\d+) to (\d+)\b", drill):
+                    if {int(first), int(last)} <= rows:
+                        rows |= set(range(int(first), int(last)))
+                for n in sorted(rows):
+                    his = [kind for kind in mine if kind.lower() in marks.get(n, "")]
+                    if his and set(his) <= set(late):
+                        found.append(f"{group}, stage {stage}: row {n}, which only {his} may say")
+        self.assertEqual(found, [])
 
 
 class ExpertsAndFactsNotInSets(unittest.TestCase):
