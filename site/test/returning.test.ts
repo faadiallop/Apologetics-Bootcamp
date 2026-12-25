@@ -258,12 +258,17 @@ describe("C2: inside a sitting nothing changes, and no turn costs more of the da
     collect();
     const read = [...new Set(sql)].filter((q) => /\bsessions\b/.test(q) && !/^\s*(CREATE|INSERT)/i.test(q));
     expect(read.length).toBeGreaterThan(0);
+    const newer: string[] = [];
     for (const q of read) {
       const params = q.match(/\?\d+/g)?.map((p) => Number(p.slice(1))) ?? [];
       const binds = Array.from({ length: params.length ? Math.max(...params) : (q.match(/\?/g)?.length ?? 0) }, () => "x");
       const plan = db.prepare("EXPLAIN QUERY PLAN " + q).all(...(binds as never[])) as { detail: string }[];
       for (const { detail } of plan) expect(detail, q).not.toMatch(/SCAN (sessions|newer|own|s)\b/);
+      newer.push(...plan.map((p) => p.detail).filter((d) => /\bnewer\b/.test(d)));
     }
+    // A search by group alone reads every trainee's sessions: the one for a newer session is by his own.
+    expect(newer.length).toBeGreaterThan(0);
+    for (const detail of newer) expect(detail).toContain("user_id=?");
   });
 });
 
