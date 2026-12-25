@@ -20,12 +20,30 @@ describe("C1: the voice's program", () => {
 
   it("is copied into the built site with its licences, by the step that fetches the rules", () => {
     for (const file of ["index.js", "worker.js", "client.js", "fetch.js", "hub.js", "gpu/engine.js", "gpu/kernels.js",
-      "wasm/phonon_tts.js", "wasm/phonon_tts_bg.wasm", "wasm/phonon_tts_simd_bg.wasm", "LICENSE-MIT", "LICENSE-APACHE", "THIRD_PARTY_LICENSES.md"]) {
+      "wasm/phonon_tts.js", "wasm/phonon_tts_bg.wasm", "wasm/phonon_tts_simd_bg.wasm",
+      "wasm-threads/phonon_tts.js", "wasm-threads/phonon_tts_bg.wasm", "wasm-threads/phonon_tts_simd_bg.wasm", "LICENSE-MIT", "LICENSE-APACHE", "THIRD_PARTY_LICENSES.md"]) {
       expect(read(`public/voice/${version}/${file}`).equals(read(`node_modules/phonon-tts/${file}`)), file).toBe(true);
     }
   });
 
   it("is not kept in the repo", () => {
     expect(execFileSync("git", ["check-ignore", `public/voice/${version}/index.js`]).toString().trim()).not.toBe("");
+  });
+});
+
+// Threads need shared memory, which a browser gives only to a page served with both headers, whose workers carry the second.
+describe("the voice may use several of the processor's cores", () => {
+  const rules = read("public/_headers").toString("utf8").replace(/^#.*\n/gm, "").trim().split(/\n(?=\/)/).map((rule) => rule.trim().split(/\n\s*/));
+  const headers = (path: string) => rules.find(([p]) => p === path)?.slice(1);
+
+  it("on the training page and in the voice's own files, and nowhere else", () => {
+    expect(headers("/")).toEqual(["Cross-Origin-Opener-Policy: same-origin", "Cross-Origin-Embedder-Policy: credentialless"]);
+    expect(headers("/voice/*")).toEqual(["Cross-Origin-Embedder-Policy: credentialless"]);
+    expect(rules.length).toBe(2);
+  });
+
+  it("while the voice detector keeps to the one it has always used", () => {
+    const page = read("public/index.html").toString("utf8");
+    expect(page).toMatch(/ortConfig: \(ort\) => \{[^}]*ort\.env\.wasm\.numThreads = 1;/);
   });
 });

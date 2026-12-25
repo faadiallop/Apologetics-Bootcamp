@@ -193,7 +193,9 @@ const STAND_IN = `export class PhononTTS {
 const tries = [
   { name: "C7: a second sentence made in under half the time it lasts keeps the voice", takes: [10, 600], kept: true, made: 2 },
   { name: "C7: only the second sentence is timed", takes: [1600, 100], kept: true, made: 2 },
-  { name: "C7: one that takes more than half removes the files", takes: [10, 1400], kept: false, made: 2 },
+  // The graphics chip's two sentences, then the processor's, which is timed four times.
+  { name: "C7: one that takes more than half on both chips removes the files", takes: [10, 1400, 10, 1400, 1400, 1400, 1400], kept: false, made: 7 },
+  { name: "C7: one that takes more than half on the graphics chip alone keeps the voice", takes: [10, 1400, 10, 100], kept: true, made: 4 },
   { name: "C7: a try during which the page was hidden doesn't count, and is made again", takes: [10, 1400, 10, 100], hide: 1, kept: true, made: 4 },
 ];
 for (const c of tries) {
@@ -209,6 +211,9 @@ for (const c of tries) {
     for (const name of ["AudioContext", "Audio"]) window[name] = class { constructor() { window.__played++; } };
     let hidden = false;
     Object.defineProperty(document, "hidden", { configurable: true, get: () => hidden });
+    // The page's wait between two timings of the processor is cut short.
+    const wait = window.setTimeout.bind(window);
+    window.setTimeout = (does, ms, ...rest) => wait(does, ms === 8000 ? 10 : ms, ...rest);
     window.__setHidden = (to) => { hidden = to; document.dispatchEvent(new Event("visibilitychange")); };
   }, c);
   await page.route("https://huggingface.co/**", (route) => route.fulfill({ body: "voice bytes", headers: { "access-control-allow-origin": "*" } }));
@@ -220,7 +225,7 @@ for (const c of tries) {
     made: window.__made.length, played: window.__played,
   }));
   await page.locator('#voice-home [data-voice="get"]').evaluate((b) => b.click());
-  await page.waitForFunction((n) => window.__made.length >= n, c.made, { timeout: 8000 }).catch(() => {});
+  await page.waitForFunction((n) => window.__made.length >= n, c.made, { timeout: 15000 }).catch(() => {});
   await page.waitForTimeout(2000);
   const got = await see();
   let ok = got.made === c.made && got.played === 0 && got.stored === (c.kept ? 6 : 0) && !got.offered;

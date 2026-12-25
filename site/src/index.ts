@@ -291,16 +291,19 @@ function sittingWrites(
 
 // Why a reply was spoken in the browser's voice and not the new one.
 const WHY_BROWSER = ["not downloaded", "can't run", "failed"];
+// What made the new voice on his device: its graphics chip or its processor.
+const VOICE_CHIPS = ["webgpu", "cpu"];
 
 async function turn(request: Request, env: Env, user: User, ctx: ExecutionContext): Promise<Response> {
   const body = (await request.json().catch(() => null)) as
-    | { session_id?: string; group?: string; text?: string; wait_ms?: unknown; voice?: unknown; voice_why?: unknown; resume?: unknown; again?: unknown; tz?: unknown; new_sitting?: unknown; skip?: unknown;
+    | { session_id?: string; group?: string; text?: string; wait_ms?: unknown; voice?: unknown; voice_why?: unknown; voice_chip?: unknown; resume?: unknown; again?: unknown; tz?: unknown; new_sitting?: unknown; skip?: unknown;
         practice?: { topic?: unknown; member?: unknown } }
     | null;
   const previousWait = typeof body?.wait_ms === "number" && body.wait_ms >= 0 && body.wait_ms < 600_000 ? Math.round(body.wait_ms) : undefined;
   // Which voice he heard that reply in (blueprint #537, C27). Only the page's own words for it are logged.
   const previousVoice = body?.voice === "new" || body?.voice === "browser" ? body.voice : undefined;
   const previousVoiceWhy = previousVoice === "browser" ? WHY_BROWSER.find((why) => why === body?.voice_why) : undefined;
+  const previousVoiceChip = previousVoice === "new" ? VOICE_CHIPS.find((chip) => chip === body?.voice_chip) : undefined;
   let text = (body?.text ?? "").trim();
   const resuming = body?.resume === true && Boolean(body?.session_id);
   const skipping = body?.skip === true && Boolean(body?.session_id) && !resuming;
@@ -577,6 +580,7 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
       previous_wait_ms: previousWait,
       previous_voice: previousVoice,
       previous_voice_why: previousVoiceWhy,
+      previous_voice_chip: previousVoiceChip,
       call_done_ms: used.map((u) => u.doneMs),
       ms: Date.now() - began,
       cost_usd: spent / 1_000_000,
