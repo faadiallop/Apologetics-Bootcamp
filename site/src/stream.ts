@@ -10,7 +10,6 @@ export const KEY_TERMS: readonly string[] = [
   "Tanakh", "Torah", "Mashiach", "Yeshua", "Isaiah 53", "Septuagint", "Ezekiel", "forbidden chapter",
   "icon", "veneration", "Theotokos", "Nicaea", "iconoclast",
   "John 1:1", "Colossians 1:16", "Deuteronomy 18:18",
-  "Yahawah", "Yahawashi",
 ];
 export const LONGEST_STREAM_MS = 3 * 60_000;
 const HELLO_MS = 10_000;

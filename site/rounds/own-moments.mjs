@@ -42,12 +42,12 @@ export const MOMENTS = [
     "Member: He mentions it without any rebuke, as something the early Saints did. That tells me it was accepted.",
     "Trainee: That's worth looking at together. What is the main point Paul is making in that whole chapter?" ] },
   { group: "hebrew-israelites", topic: "commandments-grace", name: "Andre",
-    // A claim that Israelite pages make for keeping the feasts now, and no row of the bank answers: Zechariah sees the nations keep one.
-    source: "Israel United in Christ, High Holidays (israelunite.org/high-holidays), and The Israylite Way, on Zechariah 14:16", lines: [
-    "Member: Zechariah fourteen says that when the Lord is king, everyone left of the nations will go up to Jerusalem year after year for the Feast of Tabernacles. So the feasts were never done away with.",
-    "Trainee: I'd like to read that chapter with you. What do you take from it for today?",
-    "Member: That we keep his high holy days right now. The prophet says there will be no rain on the ones who won't come up.",
-    "Trainee: I can see that you take them seriously. When a man has missed those feasts for years, what does he do about it?" ] },
+    // A claim IUIC makes from Christ's own example, and no row of the bank makes: he wore the fringes, so we should. (The bank's row from the same page says only that there is mercy for those who can't wear them.)
+    source: "Israel United in Christ, The Hem of His Garment (israelunite.org/learn-the-truth/the-hem-of-his-garment)", lines: [
+    "Member: You know what the sick were reaching for when they touched the hem of his garment? The fringe. Numbers fifteen, with the ribband of blue. Christ wore it, so we wear it.",
+    "Trainee: I'd never put those two together. What does it mean to you to wear them?",
+    "Member: It means I walk the way he walked. He dressed like an Israelite and he lived like one, and nobody can tell me he didn't.",
+    "Trainee: I believe he wore them too. When he kept that law all his life, who was he doing it for?" ] },
 ];
 
 /** A moment as the site would hold the conversation, for the replay (rounds/ending-replay.mjs): the site's opening

@@ -97,14 +97,3 @@ describe("C6: both hearings listen for the Jewish material's names", () => {
     expect(WORDS.length).toBeLessThanOrEqual(500);
   });
 });
-
-// The Hebrew Israelites' material teaches a trainee the names that many camps give God and Jesus, so he may say them.
-describe("both hearings listen for the names many Israelite camps give God and Jesus", () => {
-  it("gives Flux and Whisper \"Yahawah\" and \"Yahawashi\", within 500 characters", () => {
-    for (const term of ["Yahawah", "Yahawashi"]) {
-      expect(KEY_TERMS).toContain(term);
-      expect(WORDS).toContain(term);
-    }
-    expect(WORDS.length).toBeLessThanOrEqual(500);
-  });
-});

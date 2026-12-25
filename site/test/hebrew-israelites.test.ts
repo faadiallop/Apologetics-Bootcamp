@@ -4,7 +4,7 @@ import { GROUP_IDS, GROUP_NAMES, TACTICS_FOR, TACTIC_IDS } from "../src/card";
 import { GROUPS } from "../src/materials";
 import { personas, practiceStart } from "../src/practice";
 
-// The Hebrew Israelites join the site as a seventh group, trained from their SOP, The Curse Bearer.
+// The Hebrew Israelites join the site as a group of their own, trained from their SOP, The Curse Bearer.
 
 const G = "hebrew-israelites";
 
