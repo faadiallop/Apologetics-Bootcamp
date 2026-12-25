@@ -14,6 +14,7 @@ describe("the record of the coach's steps in a round's report", () => {
     expect(stepLine(step("a", 2500, "tool", { name: "end_practice", refused: true }), 0)).toBe("+2.5s he called end_practice, and the site refused it as too early");
     expect(stepLine(step("a", 1000, "tool", { name: "end_practice", refused: false, last: true }), 0))
       .toBe("+1.0s he called end_practice, and the site took it; the site ends his turn after this message");
+    expect(stepLine(step("a", 0, "tool", { name: "end_practice", worked: "Who sent you?" }), 0)).toBe('+0.0s he called end_practice with "Who sent you?" as the line that worked');
     expect(stepLine(step("a", 0, "reply", { name: "end_practice", text: "Coach him first." }), 0)).toBe('+0.0s the tool end_practice answered: "Coach him first."');
     expect(stepLine(step("a", 0, "check", { answer: "left" }), 0)).toBe("+0.0s the answer check on the claim gave left");
     expect(stepLine(step("a", 0, "fit", { claim: "He slept.", said: "no | yes" }), 0)).toBe('+0.0s the fit check, asked whether his answer is one to "He slept.", said no | yes');

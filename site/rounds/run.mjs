@@ -11,7 +11,7 @@ import { coachingWaits, practiceChecks, turnLogReader, waits } from "./turn-log.
 import { practiceShapeChecks } from "./practice-shape.mjs";
 import { gradeTranscript } from "./grade.mjs";
 import { groupMaterial } from "./group-material.mjs";
-import { heardTranscript } from "./heard.mjs";
+import { heardTranscript, talkMs } from "./heard.mjs";
 import { chance, fillPractice, membersOf, pickTopic, sitePicked, topicsOffered } from "./practice-sample.mjs";
 import { saysEnd, unheardReply, withoutSentenceMarks } from "./reply-marks.mjs";
 import { coachStepsReport } from "./coach-steps.mjs";
@@ -136,7 +136,7 @@ async function run() {
   let asked = 0;
   let offered = [];
   page.on("request", (req) => { if (req.url().endsWith("/api/turn")) asked++; });
-  let traineeTurns = 0, done = false, failedTurn = null, stoppedHimself = false;
+  let traineeTurns = 0, done = false, failedTurn = null, stoppedHimself = false, repliedAt = Date.now();
   // The turns this sitting may take, and those of a sitting before it.
   let limit = MAX_TURNS, earlierTurns = 0;
   page.on("response", async (res) => {
@@ -145,6 +145,7 @@ async function run() {
     const body = await turnBody(res);
     const status = body.status ?? res.status();
     log(`Turn ${turns.length + 1}: ${status}`);
+    repliedAt = Date.now();
     turns.push({ status, sent, reply: body.reply ?? "", error: body.error ?? "", reason: body.reason ?? "", practiceEnd: body.practice_end });
     if (sent) report.transcript.push({ speaker: "trainee", text: sent });
     if (status === 200)
@@ -162,6 +163,9 @@ async function run() {
     const line = await traineeSays(round.trainee, report.transcript);
     if (saysEnd(line)) { done = true; stoppedHimself = Boolean(line); return null; }
     traineeTurns++;
+    // The site makes a practice's coaching while the trainee hears the member and answers him. A line sent the moment it was
+    // written left it some four seconds of the twelve or so that a person takes, and its wait came out so much too long.
+    if (round.practiceTopic) await new Promise((r) => setTimeout(r, repliedAt + talkMs(turns.at(-1)?.reply ?? "", line) - Date.now()));
     return line;
   });
   await page.addInitScript(fakeSpeech());
@@ -568,6 +572,8 @@ function finish() {
   if (report.timing.length) {
     const words = report.timing.map((t) => t.first_word_ms ?? "none").join(", ");
     lines.push("**Timing**", "", `First word, each turn (ms): ${words}.`, "", ...coachingWaits(report.timing));
+    if (round.practiceTopic && report.timing.some((t) => typeof t.coaching_ms === "number"))
+      lines.push("The trainee took as long as a person does to hear each reply and answer it. Up to Dec 25, 2026 he answered at once, so a coaching wait from before then is longer than a trainee's was, and is not to be held against this one.", "");
   }
   if (report.coachSteps !== undefined) lines.push("**The coach's steps**", "", ...coachStepsReport(report.coachSteps), "");
   if (report.afterwards?.length) lines.push("**The trainee, afterwards**", "", ...report.afterwards.map((a) => `- ${a.question}<br>${a.answer.replace(/\n/g, " ")}`), "");
