@@ -4,6 +4,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { hashCode } from "../src/auth";
 import worker from "../src/index";
 import type { Env } from "../src/index";
+import { keepSooner } from "../src/sooner";
+import type { Sooner } from "../src/sooner";
+import { Window } from "happy-dom";
 
 // How much sooner the coach could be started, and how often the trainee then went on (blueprint #553, D6).
 
@@ -73,7 +76,6 @@ beforeEach(async () => {
   version = "v1";
   fault = "none";
   errors = [];
-  vi.stubGlobal("Response", WorkersResponse);
   vi.spyOn(console, "log").mockImplementation(() => {});
   vi.spyOn(console, "warn").mockImplementation(() => {});
   vi.spyOn(console, "error").mockImplementation((line: string) => void errors.push(line));
@@ -88,7 +90,10 @@ afterEach(async () => {
 async function listening(as = CODE, session_id = "") {
   model = new FakeSocket();
   vi.stubGlobal("WebSocketPair", class { 0 = new FakeSocket(); 1 = new FakeSocket(); constructor() { page = this[1]; } });
+  const usual = Response;
+  vi.stubGlobal("Response", WorkersResponse);
   await worker.fetch(new Request("https://site.test/api/listen-stream", { headers: { upgrade: "websocket" } }), env, ctx);
+  vi.stubGlobal("Response", usual);
   page.fire("message", JSON.stringify({ token: as, session_id }));
   page.fire("message", new ArrayBuffer(2560));
   for (let i = 0; i < 100 && !model.sent.length; i++) await (vi.isFakeTimers() ? vi.advanceTimersByTimeAsync(1) : new Promise((r) => setTimeout(r, 1)));
@@ -264,5 +269,131 @@ describe("C23: for each answer the hearing ends by itself, how much sooner each 
 
   it("leaves schema.sql as it is, so that a release deploys by itself", () => {
     expect(readFileSync("schema.sql", "utf8")).not.toMatch(/early_starts/);
+  });
+});
+
+// Answers already kept for a version: so many, each saving what `saved` gives in milliseconds at every level.
+async function held(v: string, count: number, saved: (i: number) => number = () => 900, wasted: (i: number) => number = () => 0) {
+  for (let i = 0; i < count; i++) await keepSooner(env.DB, v, LEVELS.map((): Sooner[number] => [saved(i), wasted(i)]));
+}
+const ask = (path: string, as: string | null, body?: object) =>
+  worker.fetch(new Request("https://site.test" + path, { method: body ? "POST" : "GET", headers: { ...(as ? { authorization: "Bearer " + as } : {}), "content-type": "application/json" }, body: body && JSON.stringify(body) }), env, ctx);
+const owners = async () => (await (await ask("/api/admin/waits", OWNER)).json()) as { waits: unknown; sooner: unknown };
+const check = async () => (await ask("/api/coach-check", null, {})).json() as Promise<Record<string, unknown>>;
+const figures = (median_ms: number, wasted_per_100: number) => LEVELS.map((level) => ({ level, median_ms, wasted_per_100 }));
+const later = (ms: number) => vi.setSystemTime(new Date(Date.now() + ms));
+
+describe("C24: the owner and a release's check are given what a start at each level would save and waste", () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    // The coach itself is not asked here: with no key the check says so, and gives the figures all the same.
+    env.ANTHROPIC_API_KEY = "";
+  });
+
+  it("gives each level its median over all the answers, and the replies wasted for each hundred", async () => {
+    await listening(OWNER);
+    says(["", 0.01, 0], "StartOfTurn");
+    says(["a", 0.55, 1]);
+    ends(["a", 0.95, 3]);
+    await done();
+    await held("v1", 101, () => 0, (i) => (i < 34 ? 1 : 0));
+    // The one heard saved 2000 ms up to 0.5 and nothing above: it is one in 102, too few to move the median from 0.
+    expect((await owners()).sooner).toEqual({ answers: 102, levels: figures(0, 33) });
+  });
+
+  it("takes the median of those that save nothing and those that save", async () => {
+    await held("v1", 100, (i) => (i < 40 ? 0 : i < 60 ? 800 : 1000), (i) => (i < 17 ? 2 : 0));
+    expect((await owners()).sooner).toEqual({ answers: 100, levels: figures(800, 34) });
+  });
+
+  it("gives the live version's once it has a hundred", async () => {
+    version = "v2";
+    await held("v1", 150, () => 500);
+    await held("v2", 100, () => 700);
+    expect((await owners()).sooner).toEqual({ answers: 100, levels: figures(700, 0) });
+    expect((await check()).sooner).toEqual(figures(700, 0));
+  });
+
+  it("gives until then those of the newest before it that has a hundred, and none that came after", async () => {
+    version = "v4";
+    await held("v1", 100, () => 100);
+    await held("v2", 120, () => 200);
+    await held("v3", 99, () => 300);
+    await held("v4", 99, () => 400);
+    await held("v5", 100, () => 500);
+    expect((await owners()).sooner).toEqual({ answers: 120, levels: figures(200, 0) });
+    expect((await check()).sooner).toEqual(figures(200, 0));
+  });
+
+  it("puts a live version with no answer yet after all the others", async () => {
+    version = "v9";
+    await held("v1", 100, () => 100);
+    await held("v2", 100, () => 200);
+    expect((await check()).sooner).toEqual(figures(200, 0));
+  });
+
+  it("gives the owner only the number so far, and the check nothing, while no version has a hundred", async () => {
+    version = "v2";
+    await held("v1", 99);
+    await held("v2", 12);
+    expect((await owners()).sooner).toEqual({ answers: 12 });
+    expect(await check()).toEqual({ ok: false, why: "key" });
+  });
+
+  it("gives the check no number of answers", async () => {
+    await held("v1", 100);
+    const got = await check();
+    expect(got.sooner).toEqual(figures(900, 0));
+    expect(JSON.stringify(got)).not.toContain("answers");
+  });
+
+  it("works them out for the check once a minute at most", async () => {
+    await held("v1", 100, () => 100);
+    const first = await check();
+    await held("v1", 200, () => 500);
+    later(59_000);
+    expect(await check()).toEqual(first);
+    later(1_000);
+    expect((await check()).sooner).toEqual(figures(500, 0));
+  });
+
+  it("leaves the rest of both answers as they are where they can't be read", async () => {
+    await held("v1", 100);
+    fault = "fails";
+    expect(await check()).toEqual({ ok: false, why: "key" });
+    expect(await owners()).toMatchObject({ waits: { training: { live: { replies: 0 } } }, sooner: null });
+  });
+});
+
+// The owner's page, shown the figures the site would give.
+async function ownersPage(sooner: object | null) {
+  const window = new Window({ url: "https://bootcamp.test/admin", settings: { enableJavaScriptEvaluation: true, suppressInsecureJavaScriptEnvironmentWarning: true, disableJavaScriptFileLoading: true, handleDisabledFileLoadingAsSuccess: true } });
+  window.sessionStorage.setItem("owner-token", OWNER);
+  const usd = { site_month: 1, site_today: 1, you_month: 1, you_today: 1 };
+  const waits = { training: { live: { replies: 0 }, before: null }, practice: { live: { replies: 0 }, before: null } };
+  (window as unknown as Record<string, unknown>).fetch = async (path: string) =>
+    new Response(JSON.stringify(path === "/api/admin/waits" ? { waits, sooner } : path === "/api/status" ? { spent_usd: usd, limits_usd: usd, paused: false } : path === "/api/admin/users" ? { users: [] } : path === "/api/admin/own-answers" ? { answers: [] } : { signins: [] }), { headers: { "content-type": "application/json" } });
+  window.document.write(readFileSync("public/admin.html", "utf8"));
+  await new Promise((r) => setTimeout(r, 30));
+  const lines = [...window.document.querySelectorAll("#waits p")].map((p) => p.textContent);
+  await window.happyDOM.close();
+  return lines.slice(2);
+}
+
+describe("C24: the owner's page gives one line for each level", () => {
+  it("says how much sooner, how many replies are wasted, and of how many answers", async () => {
+    const lines = await ownersPage({ answers: 212, levels: [{ level: 0.5, median_ms: 900, wasted_per_100: 34 }, { level: 0.6, median_ms: 0, wasted_per_100: 12 }] });
+    expect(lines).toEqual([
+      "Started at 0.5, the coach would answer 0.9 seconds sooner, and waste 34 replies for each hundred answers (212 answers).",
+      "Started at 0.6, the coach would answer 0.0 seconds sooner, and waste 12 replies for each hundred answers (212 answers).",
+    ]);
+  });
+
+  it("gives only the number so far while there are too few", async () => {
+    expect(await ownersPage({ answers: 12 })).toEqual(["Started sooner: 12 answers so far, too few to say."]);
+  });
+
+  it("says so where they could not be read", async () => {
+    expect(await ownersPage(null)).toEqual(["Started sooner: the figures could not be read."]);
   });
 });

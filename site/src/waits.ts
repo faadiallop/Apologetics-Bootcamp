@@ -92,9 +92,9 @@ function told(figures: WaitFigures): ToldWaits | null {
   return Object.keys(out).length ? out : null;
 }
 
-/** The times for a release's check, which anyone may ask for: worked out once a minute at most for a version, and kept
- *  between. What was kept for another version is not given. */
-export async function timesToTell(db: D1Database, version: string, now = Date.now()): Promise<ToldWaits | null> {
+/** What anyone may ask for: worked out once a minute at most for a version, and kept between under `key`. What was kept
+ *  for another version is not given. */
+export async function onceAMinute<T>(db: D1Database, key: string, version: string, work: () => Promise<T>, now = Date.now()): Promise<T | null> {
   // The one that claims the minute works them out. Meanwhile the others are given what is kept for this version.
   const claimed = await db
     .prepare(
@@ -102,16 +102,20 @@ export async function timesToTell(db: D1Database, version: string, now = Date.no
          CASE WHEN json_extract(value, '$.version') = ?3 THEN json_set(value, '$.at', ?4) ELSE ?2 END
        WHERE json_extract(value, '$.version') != ?3 OR json_extract(value, '$.at') <= ?5`,
     )
-    .bind(KEPT_TIMES, JSON.stringify({ version, at: now, waits: null }), version, now, now - WORK_AGAIN_MS)
+    .bind(key, JSON.stringify({ version, at: now, kept: null }), version, now, now - WORK_AGAIN_MS)
     .run();
   if (!claimed.meta.changes) {
-    const kept = await db.prepare("SELECT value FROM settings WHERE key = ?").bind(KEPT_TIMES).first<{ value: string }>();
-    return kept ? (JSON.parse(kept.value) as { waits: ToldWaits | null }).waits : null;
+    const row = await db.prepare("SELECT value FROM settings WHERE key = ?").bind(key).first<{ value: string }>();
+    return row ? (JSON.parse(row.value) as { kept: T | null }).kept : null;
   }
-  const waits = told(await waitFigures(db, version));
+  const kept = await work();
   // A release that has deployed meanwhile has claimed the row for its own version, which this leaves alone.
   await db.prepare("UPDATE settings SET value = ?1 WHERE key = ?2 AND json_extract(value, '$.version') = ?3")
-    .bind(JSON.stringify({ version, at: now, waits }), KEPT_TIMES, version)
+    .bind(JSON.stringify({ version, at: now, kept }), key, version)
     .run();
-  return waits;
+  return kept;
 }
+
+/** The times for a release's check. */
+export const timesToTell = (db: D1Database, version: string): Promise<ToldWaits | null> =>
+  onceAMinute(db, KEPT_TIMES, version, async () => told(await waitFigures(db, version)));
