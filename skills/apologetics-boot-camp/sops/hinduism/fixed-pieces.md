@@ -348,7 +348,7 @@ expect: That God would give his own life for us; we know that only because God h
 
 ## argument-10
 
-say: Hindus have asked the question too. In one of their books the goddess Ganga is asked to wash away men's sins, and she asks where they will go: "When all these sinful reactions accumulate in me, how shall I become free from them?" She is given an answer, that holy men will undo them, so use the story only to show that the question is a fair one.
+say: Hindus have asked the question too. In one of their books the river goddess Ganga is asked to come down to earth, and she asks where men's sins will go once they are washed off in her: "When all these sinful reactions accumulate in me, how shall I become free from them?" She is given an answer, that holy men will undo them, so use the story only to show that the question is a fair one.
 
 check: What does the story of Ganga show?
 
@@ -500,7 +500,7 @@ expect: One of them says that Jesus is the only way; if that is true, the others
 
 ## tactic-practical-suicide
 
-say: Practical Suicide is a view that no one can live by, and your chance comes when what he says and what he does part ways. If he says that the true Self never does wrong, ask, "When someone lies to you or robs you, do you tell him that no one did wrong?"
+say: Practical Suicide is a view that no one can live by, and your chance comes when what he says and what he does part ways. If he says that the true Self never does wrong, ask, "When someone lies to you or robs you, do you tell him that no one did wrong?" If he says yes, he has no complaint when anyone wrongs him; if he says no, then wrong is real, and so is his own.
 
 check: What is Practical Suicide?
 
