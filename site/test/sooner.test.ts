@@ -161,6 +161,21 @@ describe("C23: for each answer the hearing ends by itself, how much sooner each 
     expect(kept()).toEqual([all(2000, 0)]);
   });
 
+  it("holds a space put in or left out as no new words (C23)", async () => {
+    await answer([["in the U S", 0.85, 1], ["in the U.S.", 0.95, 3]]);
+    expect(kept()).toEqual([all(2000, 0)]);
+  });
+
+  it.each([
+    ["letter", "the son", "the sun"],
+    ["digit", "John 3 16", "John 3 17"],
+    // Written apart from its letter, as some languages always write theirs.
+    ["accent", "el hablo", "el hablo\u0301"],
+  ])("holds the words as new where one %s differs (C23)", async (_, first, then) => {
+    await answer([[first, 0.85, 1], [then, 0.95, 3]]);
+    expect(kept()).toEqual([all(0, 1)]);
+  });
+
   it("starts at most three times in one answer", async () => {
     await answer([["a", 0.85, 1], ["a b", 0.85, 2], ["a b c", 0.85, 3], ["a b c d", 0.85, 4], ["a b c d", 0.95, 5]]);
     expect(kept()).toEqual([all(0, 3)]);
