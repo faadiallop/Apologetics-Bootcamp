@@ -47,6 +47,13 @@ class OpeningsSayTheArgumentWhole(unittest.TestCase):
                 with self.subTest(group=os.path.basename(group), piece=name):
                     self.assertTrue(said_whole(sentence, text), sentence)
 
+    def test_the_beginners_opening_offers_who_they_are_and_nothing_more(self):
+        """It ends with the offer of background, with no account of what the background would cover (SKILL.md, B.2)."""
+        for path in sorted(glob.glob(os.path.join(SOPS, "*", "fixed-pieces.md"))):
+            offer = openings(os.path.dirname(path))["opening-beginner"].strip().splitlines()[-1]
+            with self.subTest(group=os.path.basename(os.path.dirname(path))):
+                self.assertRegex(offer, r"who [^?,]+ are\?$")
+
     def test_a_split_sentence_fails(self):
         self.assertFalse(said_whole("He came, and he saw; so he won.", "He came, and he saw. So he won."))
         self.assertTrue(said_whole("He came (at dawn), and he saw.", "First this. He came: at dawn, and he saw."))

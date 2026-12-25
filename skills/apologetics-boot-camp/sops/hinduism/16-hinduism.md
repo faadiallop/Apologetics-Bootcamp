@@ -139,8 +139,9 @@ If God forgives a man, his wrong has still to be answered for. If the man himsel
 Run it as questions, following Methodology: Questioning Them to Death.
 
 1. **Gather.** "What do you believe happens when a person does wrong?" "Do you ever ask God to forgive you? What do you say to him?"
-2. **Burden of proof.** "If God forgives a wrong, what happens to it?" "How did you come to that?" "Where is that written?"
+2. **Burden of proof.** "How did you come to that?" "Where is that written?" "How would we know?"
 3. **Lead.**
+   - "If God forgives a wrong, what happens to it?"
    - "If a friend wrecks your car and you forgive him, who pays for the car?"
    - "If a judge let off the man who robbed your mother, and said nothing of the wrong, would he be a good judge?"
    - "If I hurt your child, have I wronged only the child?" *When he says, "Me too":* "God made everyone I have wronged, so I have wronged him too." David saw it (Ps. 51:4; Prov. 14:31).

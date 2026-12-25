@@ -2,7 +2,7 @@
 
 Status: draft
 
-Source: skill stamp f77faf9e
+Source: skill stamp 18bafe76
 
 ## opening-beginner
 
@@ -14,7 +14,7 @@ Why this way? It starts with karma, the law that what you sow you reap, which mo
 
 Here is what will happen. First come short lessons. Then come practice conversations, where I play a Hindu and coach you after each, mostly on what you find hardest. Then you'll learn to cross to the gospel. In a real conversation you turn to Christ every time; here we practice the crossing once your questions are sure, because it crosses from what they uncover. Last come real conversations, and you'll teach someone else.
 
-Would you like to begin with some background on who Hindus are and what they believe?
+Would you like to begin with some background on who Hindus are?
 
 ## opening-not-beginner
 
@@ -28,7 +28,7 @@ Here is what will happen. We start with a practice conversation, where I play a 
 
 ## background-1
 
-say: There are about one point two billion Hindus, and ninety-five percent of them live in India. They have no one founder and no one creed, so two Hindus in one house may believe quite different things.
+say: There are about one point two billion Hindus, and ninety-five percent of them live in India. They have no one founder and no one creed, so two Hindus may believe quite different things.
 
 check: What two things will you not find in Hinduism?
 
@@ -70,9 +70,9 @@ expect: His guru, his family's ways, or his own experience.
 
 say: He often thinks warmly of Jesus: a great teacher, a guru, an avatar, which means God come down to earth, or one more god. So what usually offends him is not that Jesus is called God. It is that Jesus alone is.
 
-check: What about Jesus usually offends a Hindu, and what doesn't?
+check: What about Jesus usually offends a Hindu?
 
-expect: That Jesus alone is God usually offends him; that Jesus is called God usually doesn't.
+expect: That he alone is God. (That he is called God usually doesn't offend him.)
 
 ## background-7
 
@@ -102,9 +102,9 @@ expect: Death.
 
 say: No man can buy another man off from death. Psalm forty-nine, verse seven says, "No man can possibly redeem his brother or pay his ransom to God." Yet the same psalm hopes, "God will redeem my life from Sheol," that is, from the grave.
 
-check: Who can't pay the ransom, and who will?
+check: If no man can pay the ransom for his brother, who will?
 
-expect: No man can pay it for his brother; God himself will redeem.
+expect: God himself will redeem.
 
 ## foundation-4
 
@@ -158,17 +158,17 @@ expect: One, the man Christ Jesus.
 
 say: Karma has something right. Galatians six, verse seven says, "Whatever a man sows, he will reap in return," and every man knows as much in his heart. But it is God himself that we answer to, and he "is not to be mocked."
 
-check: What does karma have right, and to whom do we answer?
+check: To whom do we answer for what we sow?
 
-expect: That we reap what we sow; and we answer to God himself.
+expect: To God himself. (Karma is right that we reap what we sow.)
 
 ## foundation-11
 
 say: The harvest is not a better birth or a worse one; it is destruction or eternal life. And we die once. Hebrews nine, verse twenty-seven says, "man is appointed to die once, and after that to face judgment."
 
-check: How many times do we die, and what comes after?
+check: After we die once, what comes?
 
-expect: Once, and then judgment.
+expect: Judgment, not another birth.
 
 ## foundation-12
 
@@ -177,6 +177,14 @@ say: Paul was "deeply disturbed in his spirit" by the idols of Athens, yet in Ac
 check: How did Paul begin in Athens, though the idols disturbed him?
 
 expect: By saying that he saw they were very religious.
+
+## foundation-13
+
+say: So default to gentleness, and let the question create the tension, not your tone. Keep a sharp word for the teacher who turns others from Christ, as Paul did with Elymas in Acts thirteen, and even then keep it true and brief.
+
+check: Who, if anyone, may hear a sharp word from you?
+
+expect: Only a teacher who turns others from Christ, and even then it must be true and brief; anyone else gets gentleness.
 
 ## know-them-1
 
@@ -214,29 +222,61 @@ expect: When you have asked God to forgive you, how do you know that he has?
 
 say: Vedanta is teaching drawn from the Upanishads. The student of it you will most likely meet follows Advaita, the school that says that all is one, and that your true Self is that one, so sin is only ignorance. Ask him, "When I light a lamp, the dark is gone. But if I broke something of yours in the dark, does the lamp mend it?"
 
-check: What does the lamp do, and what does it not do?
+check: What does the lamp not do?
 
-expect: It drives out the dark; it doesn't mend what was broken in the dark.
+expect: Mend what was broken in the dark; it only drives out the dark.
 
 ## know-them-6
 
 say: The critic of conversion may say, "God is just. He forgives no one, and he would never punish an innocent man." Agree that God is just, and ask, "Then what hope is there for what you and I have already done?"
 
-check: What do you grant the critic, and what do you ask him?
+check: Once you agree with the critic that God is just, what do you ask him?
 
-expect: Grant that God is just; ask what hope there is for what we have already done.
+expect: What hope there is for what you and he have already done.
 
 ## know-them-7
 
 say: Some words don't mean to him what they mean to you. Sin is often a mistake or ignorance, so say that you mean a wrong done to God himself. And "born again" sounds like rebirth, the very thing he hopes to escape, so say "made new."
 
-check: What does "born again" sound like to a Hindu, and what can you say in its place?
+check: What can you say to a Hindu in place of "born again"?
 
-expect: Rebirth, which he hopes to escape; say "made new," or explain it.
+expect: "Made new," or explain it; "born again" sounds to him like rebirth, which he hopes to escape.
+
+## know-them-8
+
+say: Hindu teachers commonly say that each of us has lived before and will live again. The goal is release from that round of births, and their word for it is moksha.
+
+check: What is moksha?
+
+expect: Release from the round of births.
+
+## know-them-9
+
+say: To a Hindu, an avatar is God come down among men, as he is said to have done in many ages, and some count Jesus as one. A guru is a teacher whom a disciple follows and honors.
+
+check: What does a Hindu mean by an avatar?
+
+expect: God come down among men, as he is said to have done in many ages.
+
+## know-them-10
+
+say: Watch your own words. Don't speak as if Krishna were God and could forgive, or were Christ by another name. When you speak of what Krishna does, say, "Your book says."
+
+check: What do you say, so as not to speak as if Krishna were God?
+
+expect: "Your book says."
+
+## know-them-11
+
+say: And don't tell him that Hindus have no peace, or that they know nothing of forgiveness, for some have peace, and many pray to be forgiven. Nor say that no god or guru ever offered to bear another's sin, for some of their teachers say that one did.
+
+check: What must you never say about Hindus and forgiveness?
+
+expect: That they know nothing of it; many of them pray for it. (Nor that no god or guru ever offered to bear another's sin.)
 
 ## argument-1
 
-say: The argument sets two things he may already hold side by side: whoever does wrong must pay for it, and God can be asked to forgive. Then it asks one question, "If God forgives you, who pays?" To pay, here, is to bear what the wrong deserves; it has nothing to do with money.
+say: Here is the argument in one sentence. Karma says that whoever does wrong must pay for it, yet many Hindus also ask God to forgive them; that leaves one question, who pays when God forgives, and the Bible answers that God has paid it himself, in Jesus Christ, for all who trust him. To pay, here, is to bear what the wrong deserves; it has nothing to do with money.
 
 check: What does it mean here to pay for a wrong?
 
@@ -270,7 +310,7 @@ expect: Many Hindus also ask God to forgive them.
 
 say: In the Gita Krishna also tells Arjuna to take refuge in him alone, and says, "I will liberate thee from all sins; grieve not." Devotees read that as a promise of pardon, but teachers of Advaita read it as release through knowing that nothing exists but the Self. So quote it to a devotee, and not to a student of Advaita.
 
-check: To whom do you quote that verse, and to whom not?
+check: To which Hindu do you quote that verse?
 
 expect: To a devotee, who reads it as pardon; not to a student of Advaita, who reads it as release through knowledge.
 
@@ -310,9 +350,9 @@ expect: That God would give his own life for us; we know that only because God h
 
 say: Hindus have asked the question too. In one of their books the goddess Ganga is asked to wash away men's sins, and she asks where they will go: "When all these sinful reactions accumulate in me, how shall I become free from them?" She is given an answer, that holy men will undo them, so use the story only to show that the question is a fair one.
 
-check: What does the story of Ganga show, and what does it not show?
+check: What does the story of Ganga show?
 
-expect: That the question of where sins go is a fair one, even to Hindus; it doesn't say that God pays.
+expect: Only that the question of where sins go is a fair one, even to Hindus; it doesn't say that God pays.
 
 ## argument-11
 
@@ -364,7 +404,7 @@ expect: You bore the bill when you forgave your friend; what does God bear?
 
 ## argument-17
 
-say: If he never asks God for forgiveness, his answer is that he pays it all himself. Ask, "Then how will you know when it is all paid for?" Say that you could never catch up with what you owed, and tell him that God has paid.
+say: If he never asks God for forgiveness, his answer is that he pays it all himself. Ask, "Then how will you know when it is all paid for?" Then say that you could never catch up with what you owed.
 
 check: What do you ask a man who says that he pays it all himself?
 
@@ -380,7 +420,7 @@ expect: Karma says that I must pay; Jesus says that he gave his life to pay for 
 
 ## tactic-gather
 
-say: Gathering means finding out what he believes before you answer it, so you neither misunderstand nor misrepresent him. Your chance comes when he uses a loaded word or states his view loosely, and the question is, "What do you mean by that?" With a Hindu, ask what he believes happens when a person does wrong, who God is to him, and whether he ever asks to be forgiven.
+say: Gathering means finding out what he believes before you answer it, so you neither misunderstand nor misrepresent him. Your chance comes when he uses a loaded word or states his view loosely, and the question is, "What do you mean by that?" With a Hindu, ask what he believes happens when a person does wrong, who God is to him, and whether he ever asks to be forgiven. Then say his view back to him, until he answers, "Yes, that's what I believe."
 
 check: When does your chance to gather come?
 
@@ -404,7 +444,7 @@ expect: Switch to fact-finding: ask him to slow down and explain, take notes, an
 
 ## tactic-staying-on-topic
 
-say: When he raises a side issue or slides off the question, bring the talk back by the way that fits: let a passing jab pass, park a real question or hurt, or narrate when he keeps drifting. If he asks about cows, caste or what the British did, honor it in one sentence, then ask, "Can we come back to that once we've finished who pays?"
+say: When he raises a side issue or slides off the question, bring the talk back by the way that fits: let a passing jab pass, park a real question or hurt, or narrate when he keeps drifting. If he asks about cows, caste or how the West has treated his people, honor it in one sentence, then ask, "Can we come back to that once we've finished who pays?"
 
 check: What are the three ways back to the one question?
 
@@ -412,7 +452,7 @@ expect: Let a passing jab pass, park a real question or hurt, or narrate when he
 
 ## tactic-steamroller
 
-say: A steamroller interrupts and piles on, and each new interruption calls for the next step: stop him, shame him, then leave him. At the first, say, "You've asked three good questions. Which one matters most to you?" At the next ask gently, "If I answer that one, will you hear the answer out?" At the one after, leave with no jab and the door open.
+say: A steamroller interrupts and piles on, and each new interruption calls for the next step: stop him, shame him, then leave him. At the first, say, "You've asked three good questions. May I answer one before the next?" At the next ask gently, "I've heard all your points without cutting in. Is it fair to ask the same?" At the one after, leave with no jab and the door open.
 
 check: What are the three steps, one for each interruption?
 
@@ -428,7 +468,7 @@ expect: Once he has stated his view and his reasons.
 
 ## tactic-turnabout
 
-say: When he leads you with questions toward a point he hasn't stated, or makes a claim in the form of a question, don't answer the trap; ask him to state his point, then ask his reasons for it. If he says, "Is God so limited that he can beget only one son?" ask, "What is your point? Are you saying that there are others like him?"
+say: When he leads you with questions toward a point he hasn't stated, or makes a claim in the form of a question, don't answer the trap; ask him to state his point, then ask his reasons for it. If he asks, "Is it just to punish a person for the sins of others?" ask, "What are you getting at?", and when he has told you, ask, "How did you come to that?"
 
 check: What do you do when he makes a claim in the form of a question?
 
@@ -452,7 +492,7 @@ expect: A view that no one can live by, such as that no one ever does wrong.
 
 ## tactic-sibling-rivalry
 
-say: Sibling Rivalry is two of his own claims that pull against each other, and your chance comes when he holds both. Karma says that he must pay, and he asks God to forgive him, so ask, "If God forgives you, who pays?" Our own Bible holds the same two together, so never call him foolish; show him how God joined them.
+say: Sibling Rivalry is two of his own claims that pull against each other, and your chance comes when he holds both. Karma says that he must pay, and he asks God to forgive him, so ask, "If God forgives you, who pays?" Our own Bible holds the same two together, so never call him foolish; wait for his answer, and then ask how his books join them.
 
 check: What two claims does the main question set side by side?
 
@@ -494,17 +534,17 @@ expect: Forgive.
 
 say: If he says, "God is merciful; he simply forgives," agree that God is merciful and does forgive. Then ask, "Would you call a judge good who let off the man who robbed your mother, and said nothing of the wrong?"
 
-check: What do you grant, and what do you ask?
+check: What do you ask him about a judge?
 
-expect: Grant that God is merciful and forgives; ask whether a judge is good who lets a robber off and says nothing of the wrong.
+expect: Whether he would call a judge good who let a robber off and said nothing of the wrong. (First agree that God is merciful and forgives.)
 
 ## their-answers-4
 
 say: He may point to Jesus' own story of the lost son, whose father asked for no payment. Agree, for we bring God none either. But the one who told that story also came, says Mark ten, verse forty-five, "to give His life as a ransom for many"; it is free to us, but it wasn't free to him.
 
-check: Who told the story of the lost son, and what did he come to do?
+check: What did Jesus, who told that story, come to do?
 
-expect: Jesus, who came to give his life as a ransom for many.
+expect: To give his life as a ransom for many.
 
 ## their-answers-5
 
@@ -518,17 +558,17 @@ expect: He didn't wave it away or leave it to us; he came and died in our place.
 
 say: The devotee's answer is the strongest: God is just, and he forgives, and he burns up the karma of the one who surrenders. Grant that God is just and forgives, for he says so of himself. Then ask about the wrong itself: "When a man is forgiven, what becomes of the wrong he did?"
 
-check: What do you grant the devotee, and what do you ask?
+check: Once you grant the devotee that God is just and forgives, what do you ask him?
 
-expect: Grant that God is just and forgives; ask what becomes of the wrong.
+expect: What becomes of the wrong when a man is forgiven.
 
 ## their-answers-7
 
 say: If he says that true repentance satisfies justice, don't speak against repentance, for God calls us to it. Say, "I hope that I've truly repented too. But being sorry changes tomorrow. Who answers for yesterday?"
 
-check: What does being sorry change, and what does it leave?
+check: What does being sorry not change?
 
-expect: It changes tomorrow; it leaves yesterday's wrong, and someone must answer for that.
+expect: Yesterday; the wrong is done, and someone must answer for it.
 
 ## their-answers-8
 
@@ -550,9 +590,9 @@ expect: Who answered for what was written in the record.
 
 say: Some devotees say that Krishna can take the sins of others and isn't harmed by it, so don't say that no Hindu thinks of God as taking sin. Ask, "What does your book say that it cost him?" Then ask, "May I read you what it cost God to forgive me?" and read Isaiah fifty-three, verses five and six, which speak of Jesus.
 
-check: What do you ask about Krishna, and what do you read him next?
+check: What do you ask him about Krishna?
 
-expect: What his book says it cost Krishna; then Isaiah fifty-three, verses five and six, on what it cost God to forgive me.
+expect: What his book says that it cost Krishna. (Then read Isaiah fifty-three, verses five and six, on what it cost God to forgive me.)
 
 ## their-answers-11
 
@@ -662,19 +702,11 @@ expect: Pronounce on them; God is their judge.
 
 say: If he says that conversion breaks up families, grieve with him where it was done badly, and say that no gift hangs on his answer. Christ sent a man home to tell his own people, and he commands us to honor father and mother. He also asks to be loved above them, and you must not hide that.
 
-check: What does Christ command about parents, and what does he ask for himself?
+check: What must you not hide from him about his family?
 
-expect: To honor them; and to be loved above them.
+expect: That Christ asks to be loved above father and mother, though he commands us to honor them.
 
 ## their-answers-25
-
-say: Watch your own words. Don't speak as if Krishna were God and could forgive, or were Christ by another name; say, "Your book says." And don't say that Hindus have no peace, or that they know nothing of forgiveness, for they pray for it; rest on who Jesus is and what he did.
-
-check: What do you say, so as not to speak as if Krishna were God?
-
-expect: "Your book says."
-
-## their-answers-26
 
 say: Eat with him gladly, and go to his home at a festival if he asks you, but don't join in the worship. If he tells you that it is prasad, food offered to a god, decline it kindly: "Thank you for thinking of me. I worship Jesus alone, so I can't take this, but I'd love to eat with you."
 
@@ -702,9 +734,9 @@ expect: He did no wrong.
 
 say: We have done wrong, and against God first of all. What our sin earns is death, and none of us can pay it off, however long we try.
 
-check: What do we owe, and can we pay it?
+check: What does our sin earn?
 
-expect: Death, for our sin against God; no.
+expect: Death; and none of us can pay it off, however long we try.
 
 ## gospel-4
 
@@ -740,11 +772,11 @@ expect: "He" is Jesus, and the tree is the cross.
 
 ## bridge-2
 
-say: If he says that he doesn't know, or changes the subject, don't press the argument again. Thank him, park the point, and give the reason for your own hope.
+say: If he says that he doesn't know, or changes the subject, don't press the argument again. Thank him, park the point, and ask, "Can I tell you why this matters so much to me?" Then tell the gospel as what Christ has done for you.
 
 check: What do you do if he changes the subject?
 
-expect: Thank him, park the point, and give the reason for your hope.
+expect: Thank him, park the point, ask leave to give the reason for your hope, and tell the gospel as what Christ has done for you.
 
 ## bridge-3
 
@@ -782,11 +814,19 @@ expect: What will settle it then that hasn't settled it now?
 
 say: Call him to Christ himself, and to Christ alone, for he isn't adding Jesus to the rest. First Thessalonians one, verse nine says that those who believed "turned to God from idols to serve the living and true God." Say it kindly, and say it plainly.
 
-check: What did those who believed turn from, and to whom?
+check: To whom did those who believed turn?
 
-expect: From idols, to the living and true God.
+expect: To the living and true God, from idols.
 
 ## bridge-8
+
+say: He may say gladly, "Yes, I believe in Jesus too," and go on worshipping the other gods as well. Rejoice, but don't take it for faith yet; ask, "If he paid it all, what are the others for?"
+
+check: What do you ask a man who believes in Jesus and in other gods too?
+
+expect: If Jesus paid it all, what are the others for? (Any question whether he trusts Jesus alone counts.)
+
+## bridge-9
 
 say: If he isn't ready, don't lead him in a quick prayer. Ask him to pray tonight that the God who made him would show him the truth, and pray it for him yourself.
 
@@ -794,7 +834,15 @@ check: What can you ask of him if he isn't ready?
 
 expect: To pray that the God who made him would show him the truth.
 
-## bridge-9
+## bridge-10
+
+say: Fit the telling to the room he gives you. When he asks, or says "go on," tell all of the gospel. When he has no time or will for more, tell the part this moment opens, and leave the door open, with an offer to read the Gospel of John together or a time to talk again.
+
+check: What do you do when he has no time or will for more?
+
+expect: Tell the part of the gospel the moment opens, and leave the door open (an offer to read together, a time to talk again); not press the gospel after the door has closed.
+
+## bridge-11
 
 say: Keep at it in love. Offer to read the Gospel of John with him, honor his family, and pray for the whole household. Tell him what following Jesus may cost, and be family to him if it does.
 

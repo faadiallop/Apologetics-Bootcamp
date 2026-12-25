@@ -53,7 +53,7 @@ An agent playing the other side draws its answers from this bank, so trainees me
 | Promise Kept | Ex-member, done with religion | Thin. Left the church and now distrusts all churches; takes Christianity for more of the same; open about what leaving cost him |
 | Debt Paid | Everyday Hindu | Warm and easy; family, food and festivals; "all religions are one"; has never opened the Gita; likes Jesus, and will not see why he must choose |
 | Debt Paid | Devotee | Prays every day to Krishna, Rama, Shiva or the Goddess, and is glad to talk of God; asks for pardon and trusts surrender; sure of grace, and gentle |
-| Debt Paid | Vedanta student | Reads Vivekananda and the swamis; all is one, the true Self does nothing, and sin is only ignorance; calm and courteous, quick with a picture (the lamp, photographs of one sun) |
+| Debt Paid | Vedanta student | Reads Vivekananda and the swamis; all is one, the true Self does nothing, and sin is only ignorance; calm and courteous, quick with a picture (the lamp, photographs of one sun); may pile up claims and steamroll, still courteously |
 | Debt Paid | Hare Krishna | On the street with a book to offer; quotes Prabhupada; one God, and he is Krishna; Jesus is his pure devotee; presses "Thou shalt not kill" and meat |
 | Debt Paid | Critic of conversion | Online or at a campus table; has met missionaries before; God is just, and no one can suffer for another; sharp on money, empire and hell; may fire many questions and steamroll |
 | Debt Paid | Worried student | Thin. Drawn to Jesus, and afraid of what it would do to his parents; quiet and honest |

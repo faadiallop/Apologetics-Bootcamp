@@ -18,7 +18,7 @@ Voice transcript. The coach is playing Rohan, who prays to Krishna every day, is
 
 **Rohan:** Yes. It's only fair, isn't it?
 
-**Marcus:** It is fair. And when Krishna forgives you, what happens to the wrong you did?
+**Marcus:** It is fair. And if God forgives a wrong, what happens to it?
 
 **Rohan:** He takes it away. He promises it in the Gita. Take refuge in me alone, he says, and I will free you from all sins; do not grieve.
 

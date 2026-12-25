@@ -44,7 +44,7 @@ Once step 2 has the person's reasons on the table, look for one of these flaws. 
 | Tactic | What it catches | Sample question | In our SOPs |
 | --- | --- | --- | --- |
 | **Suicide** | A claim that fails its own standard | "Is the statement 'there is no truth' true?" | The Qur'an's own test of contradiction (Q 4:82) applied to the Qur'an |
-| **Practical Suicide** | A view you can hold but cannot promote without breaking it | "If it's wrong to correct people, why are you correcting me?" | — |
+| **Practical Suicide** | A view you can hold but cannot promote without breaking it | "If it's wrong to correct people, why are you correcting me?" | "The true Self never sins," from a man who still says that the thief who robbed him did wrong |
 | **Sibling Rivalry** | Two of their claims that cancel each other | "Which of these two is your real concern?" | The Qur'an confirms the Injil; the Qur'an denies the cross the Injil records |
 | **Infanticide** | A claim that depends on the very thing it denies | "How can you use that source if it's unreliable?" | Quoting the Gospel to find Muhammad while calling the Gospel corrupt (Leo III's charge to Umar II) |
 | **Taking the Roof Off** | A view that, followed consistently, ends in absurdity | "If that's true, wouldn't it also follow that…?" | If Allah made the crowd see a false crucifixion, no eyewitness can be trusted, including those who passed on the Qur'an |
