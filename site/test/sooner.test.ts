@@ -96,8 +96,8 @@ async function listening(as = CODE, session_id = "") {
   vi.stubGlobal("Response", usual);
   page.fire("message", JSON.stringify({ token: as, session_id }));
   page.fire("message", new ArrayBuffer(2560));
-  for (let i = 0; i < 100 && !model.sent.length; i++) await (vi.isFakeTimers() ? vi.advanceTimersByTimeAsync(1) : new Promise((r) => setTimeout(r, 1)));
-  expect(model.sent.length).toBe(1);
+  // Who he is takes real time to work out, which a faked clock does not give: waitFor waits by the real one.
+  await vi.waitFor(() => expect(model.sent.length).toBe(1), { timeout: 4000, interval: 1 });
 }
 
 // What the model says: its words, how sure it is that he has finished, and the seconds of sound it has heard.
@@ -259,7 +259,7 @@ describe("C23: for each answer the hearing ends by itself, how much sooner each 
     fault = "slow";
     await listening();
     ends(["yes", 0.95, 2]);
-    await vi.waitFor(() => expect(db.prepare("SELECT role FROM usage").all()).toHaveLength(1));
+    await vi.waitFor(() => expect(db.prepare("SELECT role FROM usage").all()).toHaveLength(1), { timeout: 4000 });
     expect(page.said().at(-1)).toEqual({ type: "heard", text: "yes" });
     expect(kept()).toEqual([]);
     release();
@@ -374,7 +374,7 @@ async function ownersPage(sooner: object | null) {
   (window as unknown as Record<string, unknown>).fetch = async (path: string) =>
     new Response(JSON.stringify(path === "/api/admin/waits" ? { waits, sooner } : path === "/api/status" ? { spent_usd: usd, limits_usd: usd, paused: false } : path === "/api/admin/users" ? { users: [] } : path === "/api/admin/own-answers" ? { answers: [] } : { signins: [] }), { headers: { "content-type": "application/json" } });
   window.document.write(readFileSync("public/admin.html", "utf8"));
-  await new Promise((r) => setTimeout(r, 30));
+  await vi.waitFor(() => expect(window.document.querySelectorAll("#waits p").length).toBeGreaterThan(2), { timeout: 4000 });
   const lines = [...window.document.querySelectorAll("#waits p")].map((p) => p.textContent);
   await window.happyDOM.close();
   return lines.slice(2);
