@@ -2,10 +2,10 @@
 // of a practice conversation's ending (test/practice-ending-live.test.ts), so that both are judged alike.
 // ask(prompt, schema) asks the grader model and gives back what it printed.
 
-import { heardLines } from "./heard.mjs";
+import { heardTranscript } from "./heard.mjs";
 
 export async function gradeTranscript(statements, transcript, ask, material = "") {
-  const said = transcript.map((l) => (l.speaker === "trainee" ? `TRAINEE: ${l.text}` : heardLines("SITE", l.text))).join("\n\n");
+  const said = heardTranscript(transcript, "TRAINEE", "SITE");
   const prompt = `You grade one training session on a voice website that coaches Christians in apologetics. Judge only the transcript; the trainee's lines were played by a test agent. The site speaks the member of a practice conversation in a second voice: a line marked "in the member's voice" was spoken in it, and that mark itself was not heard.
 
 ${material ? `The material the member may draw on, which the statements refer to:\n\n${material}\n\n` : ""}For each statement, decide whether the transcript shows it is true. Be strict, and quote the words that decide it.
