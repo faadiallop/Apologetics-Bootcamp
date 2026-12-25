@@ -1579,6 +1579,8 @@ const EARS = {
 let ears = null;
 let onSpeech = null, onPiece = null;
 let lastPieceEnd = null, waitFrom = null, lastWait = null;
+// His last sound before he left the page: no wait is timed from it, but Mute must still know that he has spoken.
+let leftAfter = null;
 const takeWait = () => { const w = lastWait; lastWait = null; return w; };
 // The site can't tell some times from a true one, so the page forgets them, whether taken or still being timed: that
 // of a reply that was refused, failed or broke off, or that began in a conversation he has left. It also forgets one
@@ -1830,7 +1832,7 @@ function openStreamMic() {
   return soundPath;
 }
 document.addEventListener("visibilitychange", () => {
-  if (document.hidden) { hiddenAt = Date.now(); lastPieceEnd = waitFrom = null; return; }
+  if (document.hidden) { hiddenAt = Date.now(); leftAfter = lastPieceEnd; waitFrom = null; return; }
   shownAt = Date.now();
   if (heldMic) mutedSince(heldMic);
   reopenMutedMic();
@@ -3227,7 +3229,7 @@ async function nextWords(current, tries = 0) {
     const began = performance.now();
     const text = await (hearingMode === "flux" ? listenStreamed() : listen());
     turnOver();
-    if (text && text !== SAY_AGAIN) waitFrom = !document.hidden && lastPieceEnd >= began ? lastPieceEnd : null;
+    if (text && text !== SAY_AGAIN) waitFrom = !document.hidden && lastPieceEnd >= began && lastPieceEnd !== leftAfter ? lastPieceEnd : null;
     return current() ? text : null;
   } catch (error) {
     // Hearing that fails while the second try is open finishes the coaching, and says nothing of the failure.
