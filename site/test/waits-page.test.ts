@@ -212,6 +212,34 @@ describe("C20: the page forgets a wait he was away for", () => {
     expect(t.waits()).toEqual(["none", "none", "none"]);
   });
 
+  // In one answer he speaks, looks away and comes back, and speaks again; then he may look away once more.
+  async function speaksOnceBack(looksAwayAgain: boolean) {
+    const t = await trainee([says("Welcome."), says("Well said.")]);
+    await t.click('[data-act="start"]');
+    let heard = () => {};
+    t.hearing.until = new Promise<void>((resolve) => (heard = resolve));
+    await t.answer();
+    look(t.page, true);
+    look(t.page, false);
+    await t.answer();
+    if (looksAwayAgain) {
+      look(t.page, true);
+      look(t.page, false);
+    }
+    heard();
+    await t.wait();
+    await t.answer();
+    return t.waits();
+  }
+
+  it("times it from what he says once he is back", async () => {
+    expect(await speaksOnceBack(false)).toEqual(["none", "none", "wait"]);
+  });
+
+  it("forgets that one too when he leaves again", async () => {
+    expect(await speaksOnceBack(true)).toEqual(["none", "none", "none"]);
+  });
+
   it("forgets it when the reply begins while he is still away", async () => {
     const late = held("Well said.");
     const t = await trainee([says("Welcome."), late.reply]);
