@@ -622,11 +622,11 @@ for (const [name, side, box] of [["home", "train", "#voice-home"], ["the welcome
   await context.close();
 }
 
-// A download that fails at once, as on the owner's phone (Dec 25, 2026): the line says whether it was the download or
-// the browser's storage, with the browser's own words folded under it, and still fits a phone.
-for (const [name, says, init] of [
-  ["the files can't be had", /couldn't be downloaded/, `const real = window.fetch.bind(window); window.fetch = async (url, init) => { if (String(url).startsWith("/voice-files/")) throw new TypeError("Failed to fetch"); return real(url, init); };`],
-  ["the browser refuses storage", /wouldn't store/, `CacheStorage.prototype.open = async () => { throw new DOMException("The operation is insecure.", "SecurityError"); };`],
+// A download that fails at once, as on the owner's phone (Dec 25, 2026), and a browser that won't store the files, whose
+// page holds them itself: the line says which, with the browser's own words folded under it, and still fits a phone.
+for (const [name, says, button, init] of [
+  ["the files can't be had", /couldn't be downloaded/, "Try again", `const real = window.fetch.bind(window); window.fetch = async (url, init) => { if (String(url).startsWith("/voice-files/")) throw new TypeError("Failed to fetch"); return real(url, init); };`],
+  ["the browser refuses storage", /work until you close this page/, null, `CacheStorage.prototype.open = async () => { throw new DOMException("The operation is insecure.", "SecurityError"); };`],
 ]) {
   const context = await browser.newContext({ viewport: { width: 320, height: 844 } });
   const page = await context.newPage();
@@ -635,15 +635,18 @@ for (const [name, says, init] of [
   await page.addInitScript(init);
   await page.route(/cdn\.jsdelivr\.net|fonts\.(googleapis|gstatic)\.com/, (route) => route.fulfill({ contentType: "text/css", body: "" }));
   await page.route("**/api/**", (route) => route.fulfill(json(200, new URL(route.request().url()).pathname === "/api/cards" ? cardsOf() : STATUS)));
+  await page.route("**/voice-files/**", (route) => route.fulfill({ body: "voice bytes" }));
+  await page.route("**/voice/*/index.js", (route) => route.fulfill({ contentType: "text/javascript", body: STAND_IN }));
   await page.goto(BASE);
   await page.locator('#voice-home [data-voice="get"]').click();
   await page.waitForFunction(() => document.querySelector("#voice-home details"), null, { timeout: 5000 }).catch(() => {});
   const line = await text(page, "#voice-home"), folded = !(await page.locator("#voice-home details").evaluate((el) => el.open));
   await page.locator("#voice-home summary").click();
   const summary = await box(page, "#voice-home summary"), width = await wide(page);
-  await shot(page, `voice-failed-${/store/.test(says.source) ? "storage" : "download"}`);
-  check(says.test(line) && /Try again/.test(line) && folded && summary.bottom - summary.top >= 24 && width <= 320,
-    `On a phone 320 wide, where ${name}, home says so, and what went wrong unfolds under it`, { line, folded, summary, width });
+  await shot(page, `voice-failed-${button ? "download" : "storage"}`);
+  const offers = await page.locator("#voice-home button").allTextContents();
+  check(says.test(line) && offers.join() === (button ?? "") && folded && summary.bottom - summary.top >= 24 && width <= 320,
+    `On a phone 320 wide, where ${name}, home says so, and what went wrong unfolds under it`, { line, offers, folded, summary, width });
   await context.close();
 }
 

@@ -17,7 +17,7 @@ const version = JSON.parse(readFileSync("package.json", "utf8")).dependencies["p
 const VERSION = `${version}/92741c5`;
 
 // What the device keeps and can do: the browser's Cache API, its WebGPU and its list of voices.
-type Device = { kept: Map<string, Map<string, unknown>>; gpu: boolean | "no adapter"; hub: number | "unreachable"; storage: "open" | "refused" | "full" };
+type Device = { kept: Map<string, Map<string, unknown>>; gpu: boolean | "no adapter"; hub: number | "unreachable"; storage: "open" | "refused" | "full" | "small files only" };
 const device = (over: Partial<Device> = {}): Device => ({ kept: new Map(), gpu: true, hub: 200, storage: "open", ...over });
 const storedFiles = (d: Device) => [...d.kept.values()].flatMap((c) => [...c.keys()]);
 
@@ -60,7 +60,7 @@ async function open(d: Device, { stored = {}, side = "train", imported = [], pro
           if (!d.kept.has(name)) d.kept.set(name, new Map());
           const cache = d.kept.get(name)!;
           return { match: async (url: string) => cache.get(url), put: async (url: string, res: unknown) => {
-            if (d.storage === "full") throw new Error("the device is full");
+            if (d.storage === "full" || (d.storage === "small files only" && url.endsWith(".gguf"))) throw new Error("the device is full");
             cache.set(url, res);
           } };
         },
@@ -157,7 +157,7 @@ describe("a browser that has the voice from the trial link", () => {
 
 const FAILED = "The new voices didn't work here, so you hear this device's own.";
 const NOT_FETCHED = "The new voices couldn't be downloaded, so you hear this device's own. Check your connection, then try again.";
-const NOT_STORED = "This browser wouldn't store the new voices, so you hear this device's own. A private tab or a full device can cause that.";
+const UNTIL_CLOSED = "The new voices work until you close this page, because this browser wouldn't store them. A private tab or a full device can cause that.";
 
 describe("C3: where the files are kept", () => {
   it("is the cache the voice's program reads first", async () => {
@@ -196,25 +196,53 @@ describe("C4: a download that fails", () => {
   });
 
   for (const [storage, why] of [["refused", "storage is refused"], ["full", "the device is full"]] as const) {
-    it(`says it is the browser that wouldn't store them, where its storage is ${storage}, until it will`, async () => {
+    it(`has the voices all the same where the browser's storage is ${storage}, until the page closes, and says so`, async () => {
       const d = device({ storage });
-      const page = await open(d);
+      const given: { model: { weights: { q8: string }; tokenizer: string; config: string; voices: Record<string, string> } }[] = [];
+      const page = await open(d, { program: { PhononTTS: { load: async (options: (typeof given)[0]) => {
+        given.push(options);
+        return { sampleRate: 24000, synth: async () => new Float32Array(48000), dispose() {} };
+      } } } });
       await download(page);
-      expect(text(page, "voice-home")).toBe(`${NOT_STORED}Try again`);
+      expect(text(page, "voice-home")).toBe(UNTIL_CLOSED);
       expect(fault(page)).toContain(why);
+      expect(text(page, "voice-welcome")).toBe("");
       await new Promise((r) => setTimeout(r, 100));
-      expect(page.document.getElementById("announce")!.textContent).toBe(NOT_STORED);
-      if (storage === "refused") expect(asked(page)).toEqual([]);
-      // A failure of another kind after it is not blamed on the storage.
-      Object.assign(d, { storage: "open", hub: 503 });
-      await download(page);
-      expect(text(page, "voice-home")).toBe(`${NOT_FETCHED}Try again`);
-      d.hub = 200;
-      await download(page);
-      expect(text(page, "voice-home")).toBe("");
-      expect(storedFiles(d).sort()).toEqual([...FILES].sort());
+      expect(page.document.getElementById("announce")!.textContent).toBe(UNTIL_CLOSED);
+      // The program is given each file from the page's memory, whole.
+      const { weights, tokenizer, config, voices } = given[0]!.model;
+      const files = [weights.q8, tokenizer, config, ...Object.values(voices)];
+      expect(files.length).toBe(FILES.length);
+      for (const at of files) expect(at).toMatch(/^blob:/);
+      expect(new Set(files).size).toBe(FILES.length);
+
+      // The next opening has nothing of it, and offers it again.
+      const later = await open(d, { stored: stored(page) });
+      expect(text(later, "voice-home")).toContain(OFFER);
+      expect(asked(later)).toEqual([]);
     });
   }
+
+  it("asks for nothing twice where the browser stores some of the files and not the model", async () => {
+    const d = device({ storage: "small files only" });
+    const page = await open(d);
+    await download(page);
+    expect(text(page, "voice-home")).toBe(UNTIL_CLOSED);
+    expect(storedFiles(d).sort()).toEqual(FILES.slice(1).sort());
+    expect(asked(page)).toEqual(SERVED);
+  });
+
+  it("lets go of what the page holds when he goes back to the device's own voice", async () => {
+    const page = await open(device({ storage: "full" }));
+    const let_go: string[] = [];
+    const URL_ = (page.window as unknown as { URL: { revokeObjectURL: (at: string) => void } }).URL;
+    URL_.revokeObjectURL = (at) => void let_go.push(at);
+    await download(page);
+    page.click('#voice-foot [data-voice="remove"]');
+    await page.settle();
+    expect(let_go.length).toBe(FILES.length);
+    expect(text(page, "voice-home")).toContain(OFFER);
+  });
 });
 
 describe("C5: going back to the device's own voice", () => {
