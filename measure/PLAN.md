@@ -96,7 +96,7 @@ An agent will read what trainees' sessions leave and fix what it finds. The logs
 
 | Step | Who | Sees | Can do |
 | --- | --- | --- | --- |
-| Read | Reader | The site's logs, and the doc's *Training log* tab | Read the logs, and write findings to the site's `findings` table, through a token that can do only those two things. Cannot push to the repo |
+| Read | Reader | The site's logs | Read the logs, and write findings to the site's `findings` table, through a token that can do only those two things. Cannot push to the repo |
 | Sort | Sorter (a script) | Findings | Decide each finding's kind and whether its evidence suffices |
 | Fix | Fixer | The finding, and the skill | The test first, then one change, in one PR on a branch (section 5). Never sees the raw logs |
 | Verify | CI and reviewers | The PR | Sections 2 to 4 |
@@ -121,8 +121,6 @@ The reader's token is limited so that the one agent that reads untrusted text ca
 **Further checks on these PRs.** No eight-word run of a PR file matches a stored conversation; the reader's side runs this, so the logs never reach CI. The PR names its findings by number. A fix that reverses a change made in the last eight weeks is not made; it goes to the author as an issue, so the skill does not swing back and forth. At most one fix per run, and none while another fix waits for release.
 
 **Closing the loop.** After release the reader watches for the same finding. If it stops, the journal records the fix as confirmed; if it recurs in two independent sessions, the fix goes to the author with an offer to revert it. Every finding, fix and result goes in `loop/journal.md`.
-
-**To review later.** The reader reads the doc's *Training log* tab as well as the site. That tab is free text and harder to strip of names; the author chose to include it for now, and it should be weighed again once the reader runs. The tab may be retired, on the author's word alone. Then change together "Find his log" in `SKILL.md`, "Training log" in `README.md`, and this section, whose reader then reads the site alone.
 
 Trainees are not told that an agent reads their sessions (the author's decision).
 
