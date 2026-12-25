@@ -129,7 +129,7 @@ Run it as questions, following Methodology: Questioning Them to Death.
    - "I have wrongs like that lie, that I can never undo. Do you?"
    - "What does a wrong like that deserve?" Then read Romans 6:23.
 
-**Flaws to watch for** (see the Methodology tab):
+**Flaws to watch for** (see Methodology: Questioning Them to Death):
 
 - **Sibling Rivalry:** "God's justice is totally true" and "the wrong done to you is simply gone" cannot both stand.
 - **Taking the Roof Off:** if a word from the judge settles a wrong, then a judge may free the man who robbed your mother, and be just.
