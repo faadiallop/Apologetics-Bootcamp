@@ -52,9 +52,9 @@ const ANSWERED: Record<GroupId, Record<string, string[]>> = {
   },
   hinduism: {
     "who-pays": ["1 John 1:9"],
-    "jesus-pays": ["1 Cor. 15:3", "John 10:18", "Luke 23:43"],
+    "jesus-pays": ["1 Cor. 15:3", "John 10:18", "Luke 23:43", "Heb. 9:22"],
     "all-religions": ["John 14:6", "Acts 4:12", "Matt. 28:19"],
-    "one-of-many": ["John 10:30", "Luke 17:21"],
+    "one-of-many": ["John 10:30", "Luke 17:21", "1 Cor. 15:14"],
     "sin-ignorance": ["Rom. 3:23"],
     "many-births": ["Heb. 9:27", "Gal. 6:7", "John 9:3"],
   },

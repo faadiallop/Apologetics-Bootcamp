@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { GROUP_IDS, GROUP_NAMES, TACTICS_FOR, TACTIC_IDS } from "../src/card";
 import { GROUPS } from "../src/materials";
 import { bankClaims, personas } from "../src/practice";
+import { KEY_TERMS } from "../src/stream";
 
 // The Hindus join the site as a seventh group, trained from their SOP, The Debt Paid (the owner, Dec 25, 2026).
 
@@ -34,6 +35,15 @@ describe("the Hinduism group", () => {
     const marks = bankClaims("hinduism").flatMap(([, said]) => said.match(/^\*([^*]+):\*/)?.[1] ?? []);
     expect(marks.length).toBeGreaterThan(20);
     expect(marks.filter((mark) => !known.includes(mark))).toEqual([]);
+  });
+
+  // The site mishears a group's own terms most, and the trainee must say these aloud in the plan's first stage.
+  it("has the site's hearing listen for its terms", () => {
+    expect(KEY_TERMS).toEqual(expect.arrayContaining(["Gita", "moksha", "Advaita"]));
+  });
+
+  it("is named in the installed app's description", () => {
+    expect(JSON.parse(readFileSync("public/manifest.webmanifest", "utf8")).description).toContain("Hindus");
   });
 
   it("is on the page's list of groups and names its members", () => {
