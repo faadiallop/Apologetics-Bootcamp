@@ -30,7 +30,7 @@ async function practice(turns: (string | Response)[], { training = false, stored
   let ears: Ears | null = null;
   const page = await openPage(
     (r: SiteRequest) => {
-      if (r.path.startsWith("https://huggingface.co/")) return new Response("voice bytes");
+      if (r.path.startsWith("/voice-files/")) return new Response("voice bytes");
       if (r.path === "/api/cards") return json({ groups: {} });
       if (r.path === "/api/status") return json({ allowance: true, sittings_left: { today: 2, month: 30 }, sittings_a_day: 2 });
       if (r.path.startsWith("/api/session")) return json({ group: "islam" });

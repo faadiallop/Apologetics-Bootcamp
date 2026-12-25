@@ -49,11 +49,11 @@ const VERSION = "0.10.1/92741c5";
 const DOWNLOADED = { "voice-kept": VERSION, "voice-tried": VERSION };
 
 // A trainee's page, opened in a browser that keeps `stored`.
-async function traineesPage(stored: Record<string, string> = {}, voice = "Microsoft David", fails = false, gone?: { after: number }, wontStart = false, device: { iphone?: boolean; noAdapter?: boolean } = {}) {
+async function traineesPage(stored: Record<string, string> = {}, voice = "Microsoft David", fails = false, gone?: { after: number }, wontStart = false, device: { iphone?: boolean; noAdapter?: boolean; noDownload?: boolean; noStorage?: boolean } = {}) {
   const heard = { loads: 0, made: [] as string[], browser: [] as string[], turns: [] as Record<string, unknown>[], speak: () => {} };
   const page = await openPage(
     (r) => {
-      if (r.path.startsWith("https://huggingface.co/")) return new Response("voice bytes");
+      if (r.path.startsWith("/voice-files/")) return new Response("voice bytes", { status: device.noDownload ? 503 : 200 });
       if (r.path === "/api/listen") return json({ text: "Go on.", complete: true });
       if (r.path === "/api/cards") return json({ groups: {} });
       if (r.path === "/api/status") return json({ name: "Sam", allowance: true });
@@ -74,7 +74,7 @@ async function traineesPage(stored: Record<string, string> = {}, voice = "Micros
           if (gone) await new Promise((r) => setTimeout(r, gone.after));
           return has && !gone ? {} : undefined;
         };
-        w.caches = { open: async () => ({ match, put: async () => {} }), delete: async () => {} };
+        w.caches = { open: async () => { if (device.noStorage) throw new Error("refused"); return { match, put: async () => {} }; }, delete: async () => {} };
         w.importVoice = async () => ({ PhononTTS: { load: async () => {
           heard.loads++;
           if (wontStart) throw new Error("no start");
@@ -210,6 +210,16 @@ describe("C27: each turn's log line says which voice spoke the reply before it",
     const line = await logged(await secondTurn(t));
     expect([line.previous_voice, line.previous_voice_why]).toEqual(["browser", "failed"]);
   });
+
+  for (const [device, why] of [[{ noDownload: true }, "couldn't download"], [{ noStorage: true }, "couldn't store"]] as const) {
+    it(`says the page ${why} it, where he tried`, async () => {
+      const t = await traineesPage({}, "Microsoft David", false, undefined, false, device);
+      t.page.click('#voice-home [data-voice="get"]');
+      await t.wait();
+      const line = await logged(await secondTurn(t));
+      expect([line.previous_voice, line.previous_voice_why]).toEqual(["browser", why]);
+    });
+  }
 
   // An iPhone page that has spoken in the browser's voice keeps it until loaded afresh, though the device has the new one.
   const nextSitting = async (t: Awaited<ReturnType<typeof traineesPage>>) => {

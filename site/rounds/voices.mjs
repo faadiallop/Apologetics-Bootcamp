@@ -135,7 +135,7 @@ for (const [who, want] of [["woman", "Hadley"], ["man", "Miles"]]) {
     window.__said = [];
     Object.defineProperty(navigator, "gpu", { configurable: true, value: { requestAdapter: async () => ({}) } });
   });
-  await page.route("https://huggingface.co/**", (route) => route.fulfill({ body: "voice bytes", headers: { "access-control-allow-origin": "*" } }));
+  await page.route("**/voice-files/**", (route) => route.fulfill({ body: "voice bytes" }));
   await page.route("**/voice/*/index.js", (route) => route.fulfill({ contentType: "text/javascript", body: NOTES }));
   await page.goto(BASE);
   await page.evaluate(async () => {
@@ -216,7 +216,7 @@ for (const c of tries) {
     window.setTimeout = (does, ms, ...rest) => wait(does, ms === 8000 ? 10 : ms, ...rest);
     window.__setHidden = (to) => { hidden = to; document.dispatchEvent(new Event("visibilitychange")); };
   }, c);
-  await page.route("https://huggingface.co/**", (route) => route.fulfill({ body: "voice bytes", headers: { "access-control-allow-origin": "*" } }));
+  await page.route("**/voice-files/**", (route) => route.fulfill({ body: "voice bytes" }));
   await page.route("**/voice/*/index.js", (route) => route.fulfill({ contentType: "text/javascript", body: STAND_IN }));
   await page.goto(BASE);
   const see = () => page.evaluate(async () => ({
