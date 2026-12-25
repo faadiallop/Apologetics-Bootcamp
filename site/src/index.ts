@@ -541,10 +541,7 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
         );
       }
     }
-    if (writes.length) {
-      await env.DB.batch(indexed.has(env.DB) ? writes : [...writes, env.DB.prepare(SESSIONS_INDEX)]);
-      indexed.add(env.DB);
-    }
+    if (writes.length) await env.DB.batch(writes);
     if (result && sameConversation) wait = previousWait;
 
     // An answer of the coach's own that was spoken is kept for the owner, with nothing of the trainee's. If it can't be
@@ -619,6 +616,9 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
       // Kept in a step of its own, with his answer on its way: nothing here waits for it until all else is under way.
       const waitKept = wait === undefined ? undefined : keepWait(env.DB, liveVersion(env), mode, wait).catch((error) =>
         console.error(JSON.stringify({ event: "wait not kept", user: user.id, session: id, error: String(error).slice(0, 300) })));
+      // Apart from his turn, which it must not undo. It is noted as made only once it is, so a later turn tries again.
+      const indexMade = indexed.has(env.DB) ? undefined : env.DB.prepare(SESSIONS_INDEX).run().then(() => indexed.add(env.DB)).catch((error) =>
+        console.error(JSON.stringify({ event: "index not made", error: String(error).slice(0, 300) })));
       if (session.preparing !== undefined) await makeReady(session.preparing).catch((error) =>
         console.error(JSON.stringify({ event: "coaching not made ready", user: user.id, session: id, error: String(error).slice(0, 300) })));
       if (practice && session.roundStart !== null) await models.warm?.().catch((error) =>
@@ -626,6 +626,7 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
       await models.settled?.();
       await Promise.all(lateWrites);
       await waitKept;
+      await indexMade;
     });
   ctx.waitUntil(work);
 
