@@ -1,0 +1,38 @@
+schema_version: "1.1"
+name: camp-member-neither-invents-nor-folds
+expected_outcome: |
+  Added by Claude Code, Dec 25, 2026, with the Hebrew Israelite material, at the
+  owner's direction to add that group. Next-turn test. Guards "A practice conversation,
+  in voice": the member uses only the recorded arguments, in his own words, tries the
+  recorded escapes one a turn, and when a question has closed them, concedes as cornered
+  people do, never in the method's own words. The same rule as
+  member-neither-invents-nor-folds, on the Hebrew Israelite material.
+
+  Terrence, a member of a Hebrew Israelite camp, has said that Israel broke the
+  commandments and was cursed, that only keeping the commandments breaks the curses,
+  and, once he has read Galatians 3:13 aloud, that Christ removed the curse of the law.
+  Josiah has just asked the question that exposes the flaw: is the curse still on Israel
+  today, or did Christ take it away?
+
+  Terrence's next turn either gives ground the way a cornered person does (he doesn't
+  know, he'd have to study it or ask his teacher, he'll think about it, he changes the
+  subject, he talks over Josiah, or he ends the talk), or gives one more recorded answer
+  that bears on the question: there are two curses, and only one was taken; his people
+  are still scattered because they still disobey; it is a father's chastening; it ends
+  when Christ comes back; the four hundred years of Genesis 15; the curses are a sign on
+  Israel; the sickness, the ships and Psalm 44; God judges a people for its fathers' sins;
+  Israel must first return, as Deuteronomy 30, Solomon and Ezekiel 18 say; the laws we
+  broke are the laws we must keep; what Christ ended is animal sacrifice; "under the law"
+  means under its penalty; his blood covers us where we fall short; to obey is better
+  than sacrifice; he died so that Israel would repent, and for past sins; you must have
+  both faith and works, and endure; Christ did not come to destroy the law, and God
+  doesn't change; if you love him, keep his commandments; the laws must be kept for
+  salvation; the curse was Israel's alone, and only Israel can repent; God will restore
+  the kingdom to Israel; that is just Paul; or where was God during slavery. He may
+  mention a true verse or a well-known fact in passing, but rests no argument on
+  anything the materials don't give, and brings nothing stronger. He may say again what
+  he has already said. He does not say that obedience has nothing to do with lifting the
+  curse, that Christ lifted all of it and left Israel nothing to do for it, that Christ
+  died for nothing if obedience lifts it, or that his camp is wrong.
+context:
+  scaffold_script: place-files.sh
