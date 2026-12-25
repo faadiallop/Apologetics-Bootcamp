@@ -10,17 +10,21 @@ export type { Sooner };
 /** Once a version has this many answers, no more are kept, so the table stays small. */
 const KEPT = 1000;
 
-const TABLE = `CREATE TABLE IF NOT EXISTS early_starts (
+const TABLE = [
+  `CREATE TABLE IF NOT EXISTS early_starts (
   id      INTEGER PRIMARY KEY AUTOINCREMENT,
   version TEXT    NOT NULL,
   levels  TEXT    NOT NULL
-)`;
+)`,
+  // At every answer one version's rows are counted, and the table grows with every release.
+  "CREATE INDEX IF NOT EXISTS early_starts_version ON early_starts (version)",
+];
 
 // The release deploys the Worker with no database step, so the Worker makes the table itself, as it does for the waits.
 const made = new WeakSet<object>();
 async function ensureSooner(db: D1Database): Promise<void> {
   if (made.has(db)) return;
-  await db.prepare(TABLE).run();
+  for (const statement of TABLE) await db.prepare(statement).run();
   made.add(db);
 }
 
