@@ -15,9 +15,11 @@ import { oneOf } from "./wordings";
 // 8 to 26 in the nine endings recorded that day. rounds/ending-waits.json holds each one's steps and how long each
 // took; here they run through the site's own code on a clock of their own, so that a wait is counted and not measured.
 // before_s is when the coaching began by the same count in the code before the coaching was made ready at his leave
-// (commit 91e40c7); ready_s and not_ready_s are when it begins now, with one made at his leave and with none.
+// (commit 91e40c7); ready_s and not_ready_s are when it begins now, with one made at his leave and with none. The member
+// now hands over his answer to her last words in a call of his own: where a recorded call held more beside it, answer_s is
+// how long that call takes with the answer alone, as in the one recorded so (Jewish people, second try).
 
-type Waits = { ending: string; before_s: number; ready_s: number; not_ready_s: number; his_words: number; her_words: number; not_parted?: boolean; fit_s: number; search_s: number; calls: { after_s: number; tools: string[] }[] };
+type Waits = { ending: string; before_s: number; ready_s: number; not_ready_s: number; his_words: number; her_words: number; not_parted?: boolean; fit_s: number; search_s: number; calls: { after_s: number; tools: string[]; answer_s?: number }[] };
 const RECORDED = JSON.parse(readFileSync("rounds/ending-waits.json", "utf8")) as Waits[];
 
 function newClock() {
@@ -69,10 +71,18 @@ const TOOLS: Record<string, [string, object]> = {
 const reply = (tools: string[]) => ({ model: "m", usage: {}, stop_reason: "tool_use", content: tools.map((t, i) => ({ type: "tool_use", id: t + i, name: TOOLS[t][0], input: TOOLS[t][1] })) }) as unknown as CoachResponse;
 const offered = new Set(coachRequest("islam", "practice").tools.map((t) => t.name));
 
-function coachOf(r: Waits, clock: ReturnType<typeof newClock>, plays = r.calls) {
+const isAnswer = (tool: string) => tool.startsWith("answer");
+const playsOf = (r: Waits) => ({
+  member: r.calls.filter((c) => c.tools.some(isAnswer)).map((c) => ({ after_s: c.answer_s ?? c.after_s, tools: c.tools.filter(isAnswer) })),
+  coach: r.calls.map((c) => ({ ...c, tools: c.tools.filter((t) => !isAnswer(t)) })).filter((c) => c.tools.length),
+});
+
+function coachOf(r: Waits, clock: ReturnType<typeof newClock>) {
   const asked = { coach: 0, fit: 0, search: 0, last: [] as string[] };
-  const models = coachWith(() => {}, offered, "islam", async (messages) => {
-    const play = plays[Math.min(asked.coach++, plays.length - 1)];
+  const plays = playsOf(r), played = { member: 0, coach: 0 };
+  const models = coachWith(() => {}, offered, "islam", async (messages, _say, _replies, { part }) => {
+    asked.coach++;
+    const his = plays[part!], play = his[Math.min(played[part!]++, his.length - 1)];
     asked.last.push(JSON.stringify(messages.at(-1)!.content));
     await clock.wait(play.after_s);
     return reply(play.tools);
@@ -101,7 +111,7 @@ async function heard(r: Waits, clock: ReturnType<typeof newClock>, models: Retur
 /** The coaching as the coach makes it at his leave, and when, counted from there. */
 async function madeAtHisLeave(r: Waits) {
   const clock = newClock();
-  const { models, asked } = coachOf(r, clock, r.calls.map((c) => ({ ...c, tools: c.tools.filter((t) => !t.startsWith("answer")) })).filter((c) => c.tools.length));
+  const { models, asked } = coachOf(r, clock);
   const made: { at: number; coaching: Prepared }[] = [];
   await clock.run(models.prepare!(TALK, (coaching) => made.push({ at: clock.now(), coaching: JSON.parse(JSON.stringify(coaching)) })));
   return { made, asked };
@@ -128,7 +138,9 @@ describe.each(RECORDED.map((r) => [r.ending, r] as const))("the coaching after a
     const got = await heard(r, clock, coachOf(r, clock).models);
     expect(Math.abs(got.coaching - r.not_ready_s)).toBeLessThan(0.06);
     expect(got.coaching).toBeLessThanOrEqual(r.before_s);
-    expect(got.claim).toBeLessThanOrEqual(r.before_s + 0.01);
+    // His claim comes no later than it did, or while she still hears what is said before it, at three words a second.
+    const before = got.text.slice(0, got.text.indexOf(CLAIM)).split(/\s+/).length;
+    expect(got.claim).toBeLessThanOrEqual(Math.max(r.before_s, got.goodbye + before / 3) + 0.01);
     expect(got.text).toMatch(new RegExp(`</member> Coach here\\. ${oneOf("worked", `"${WORKED}"`)} ${oneOf("claim", `"${CLAIM}"`)} ${oneOf("ready")}`));
   });
 
@@ -152,7 +164,7 @@ describe.each(RECORDED.map((r) => [r.ending, r] as const))("the coaching after a
 
   it("never begins later than it did before, however slow the steps and however soon her goodbye", async () => {
     for (const slower of [1, 1.5, 2, 3]) {
-      const slow: Waits = { ...r, fit_s: r.fit_s * slower, search_s: r.search_s * slower, calls: r.calls.map((c) => ({ ...c, after_s: c.after_s * slower })) };
+      const slow: Waits = { ...r, fit_s: r.fit_s * slower, search_s: r.search_s * slower, calls: r.calls.map((c) => ({ ...c, after_s: c.after_s * slower, ...(c.answer_s ? { answer_s: c.answer_s * slower } : {}) })) };
       const { made } = await madeAtHisLeave(slow);
       for (const headStart of [0, 1, 5, 10, 15, 20, 25, 29, 31]) {
         const clock = newClock();

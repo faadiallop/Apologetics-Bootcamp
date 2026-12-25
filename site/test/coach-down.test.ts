@@ -222,6 +222,9 @@ describe("the release's check of the live coach", () => {
     expect(sent.map((s) => s.tools)).toEqual((["training", "practice"] as const).map((m) => JSON.parse(JSON.stringify(coachRequest("islam", m).tools))));
     expect(new Set(sent.map((s) => s.model))).toEqual(new Set([coachRequest("islam").model]));
     expect(JSON.stringify(sent.map((s) => s.system)).length).toBeLessThan(1500);
+    // As many cached blocks as the site sends at the most, since the API refuses a request with too many.
+    expect(sent.map((s) => s.system.length)).toEqual((["training", "practice"] as const).map((m) => coachRequest("islam", m, "coach").system.length));
+    expect(sent[1].system).toHaveLength(3);
     expect(sent.every((s) => s.max_tokens <= 64)).toBe(true);
   });
 

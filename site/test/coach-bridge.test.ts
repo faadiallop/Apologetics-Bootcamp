@@ -143,12 +143,26 @@ describe("the local coach bridge (local/coach-bridge.mjs)", () => {
     await turn("site-session-aside", said.slice(0, 1), sayOnly("claude-session-talk", "Welcome."));
     writeFileSync(scriptedOutput, JSON.stringify([{ waitMs: 1500 }, ...sayOnly("claude-session-aside", "Made.")]));
     let over = false;
-    const aside = ask("site-session-aside", [...said, { role: "user", content: "[Site note: make the coaching.]" }], { aside: true }).then((r) => r.text()).then((made) => { over = true; return made; });
+    const aside = ask("site-session-aside", [...said, { role: "user", content: "[Site note: make the coaching.]" }], { aside: true, part: "coach" }).then((r) => r.text()).then((made) => { over = true; return made; });
     await new Promise((r) => setTimeout(r, 500));
     const next = await turn("site-session-aside", [...said, { role: "user", content: "Shall we begin?" }], sayOnly("claude-session-next", "Yes."));
     expect(over).toBe(false);
     expect(next.call.args[next.call.args.indexOf("--resume") + 1]).toBe("claude-session-talk");
     expect(await aside).toContain("Made.");
+  }, 20000);
+
+  // The coach of a practice is given the trainee's replies (src/materials.ts, Part). A session of his that the member went on
+  // in would leave them in the member's sight.
+  it("begins a session of his own for the coach of a practice, and goes on in the member's as if he had not been asked", async () => {
+    const said: Message[] = [{ role: "user", content: "Why do you say so?" }];
+    await turn("site-session-part", said, sayOnly("claude-session-member", "Because it is."), { part: "member" });
+    const later: Message[] = [...said, { role: "assistant", content: "Because it is." }];
+    const coach = await turn("site-session-part", [...later, { role: "user", content: "Time out." }], sayOnly("claude-session-coach", "Ask him who said it."), { part: "coach", system: ["You are the coach.", "THE REPLIES"] });
+    expect(coach.call.args).not.toContain("--resume");
+    expect(coach.call.stdin).toContain("Because it is.");
+    const next = await turn("site-session-part", [...later, { role: "user", content: "Who said it?" }], sayOnly("claude-session-member-2", "My father."), { part: "member" });
+    expect(next.call.args[next.call.args.indexOf("--resume") + 1]).toBe("claude-session-member");
+    expect(next.call.stdin).not.toMatch(/THE REPLIES|Ask him who said it|Time out/);
   }, 20000);
 
   it("C2: gives the coach the conversation so far for a site session it does not know", async () => {

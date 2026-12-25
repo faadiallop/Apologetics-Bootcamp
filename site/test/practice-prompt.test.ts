@@ -12,8 +12,8 @@ import methodology from "../../skills/apologetics-boot-camp/sops/01-methodology-
 const theirAnswers = (sop: string) => sop.slice(sop.indexOf("### B′. Their answers")).split(/^#{1,3} (?!B′)/m)[0].trim();
 
 describe("C12: a practice turn's system prompt holds the practice materials, and not the training's", () => {
-  it.each(GROUP_IDS)("for %s: the practice instructions, the persona rules, the group's bank and its SOP's answers section", (g) => {
-    const system = coachRequest(g, "practice").system.map((b) => b.text).join("\n");
+  it.each(GROUP_IDS)("for %s: the coach's holds the practice instructions, the persona rules, the group's bank and its SOP's answers section", (g) => {
+    const system = coachRequest(g, "practice", "coach").system.map((b) => b.text).join("\n");
     expect(system).toContain(practiceInstructions.trim());
     expect(system).toContain(sharedBank.trim());
     const { his, replies } = practiceMaterials(GROUPS[g].bank, theirAnswers(GROUPS[g].sop));
@@ -25,7 +25,7 @@ describe("C12: a practice turn's system prompt holds the practice materials, and
   });
 
   it.each(GROUP_IDS)("for %s: no training plans and no methodology", (g) => {
-    const system = coachRequest(g, "practice").system.map((b) => b.text).join("\n");
+    const system = coachRequest(g, "practice", "coach").system.map((b) => b.text).join("\n");
     expect(system).not.toContain(plans.trim());
     expect(system).not.toContain(GROUPS[g].plan.trim());
     expect(system).not.toContain(methodology.trim());

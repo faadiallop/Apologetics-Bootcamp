@@ -126,6 +126,20 @@ export function practiceMembers(group: GroupId): string[] {
   return personas(group).filter((m) => !out.includes(m));
 }
 
+const flat = (s: string) => s.toLowerCase().replace(/[^\p{L}]+/gu, " ").trim();
+
+/** A topic's rows, less those the bank marks as another kind of member's ("*Ahmadi:* ..."). Every kind was once given them
+ *  all, and a Sunni layperson who had said that another man was crucified in Jesus' place went on to say that Jesus
+ *  himself swooned on the cross, which is the Ahmadi's (release run 51723506915). */
+export function topicRowsFor(group: GroupId, topic: Topic, member: string): number[] {
+  const claims = new Map(bankClaims(group));
+  const markedFor = (row: number) => {
+    const mark = flat(claims.get(row)?.match(/^\*([^*]+):\*/)?.[1] ?? "");
+    return personas(group).find((kind) => mark === flat(kind) || mark.endsWith(` ${flat(kind)}`));
+  };
+  return topic.rows.filter((row) => (markedFor(row) ?? member) === member);
+}
+
 export type Start = { topic: Topic; member: string; name: string } | { error: string };
 
 export function practiceStart(group: GroupId, asked: { topic?: unknown; member?: unknown }, pick = (n: number) => Math.floor(Math.random() * n), traineeName = ""): Start {
@@ -135,7 +149,7 @@ export function practiceStart(group: GroupId, asked: { topic?: unknown; member?:
   const members = practiceMembers(group);
   const member = asked.member === undefined ? members[pick(members.length)] : members.find((m) => m === asked.member);
   if (!member) return { error: "That kind of member is not one of this group's." };
-  return { topic, member, name: chooseMemberName(group, traineeName, pick) };
+  return { topic: { ...topic, rows: topicRowsFor(group, topic, member) }, member, name: chooseMemberName(group, traineeName, pick) };
 }
 
 export interface NextPractice {

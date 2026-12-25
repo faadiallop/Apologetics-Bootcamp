@@ -34,22 +34,24 @@ async function once(plays: object[][]) {
   expect(got.reply.roundEnded).toBe("practice");
   expect(got.reply.text.match(/Coach here\./g)).toHaveLength(1);
   expect(got.reply.text).not.toContain("that was good");
-  expect(got.requests).toBe(1);
+  // The member's run, and the coach's.
+  expect(got.requests).toBe(2);
   return got;
 }
 
 describe("the end of a practice conversation, in the orders the coach used", () => {
-  // His words in his marks pass as they stream, before the site can know the turn ends; the website then says its own
-  // goodbye.
-  it("the check alone, then the parting, his own coaching and the end: his words stay, his coaching is not heard", async () => {
+  it("the check alone, then a parting, his own coaching and the end: the website's goodbye is said, and nothing of his own", async () => {
     const { reply, replies } = await once([[check], [parting, coaching, end]]);
     expect(replies.map(([, text]) => text)).toEqual([CHECKED.taken, CHECKED.ended]);
-    expect(reply.text).toMatch(new RegExp(`^<member>I must go, my friend\\.</member>\n\n<member>${oneOf("goodbye")}</member> Coach here\\.`));
+    expect(reply.text).toMatch(new RegExp(`^<member>${oneOf("goodbye")}</member> Coach here\\.`));
   }, 20000);
 
-  it("the parting, then the check and the end together: both are taken", async () => {
-    const { replies } = await once([[parting, check, end], [coaching, end]]);
+  // His words in his marks pass as they stream, before the site can know the turn ends; the website then says its own
+  // goodbye.
+  it("the parting, then the check and the end together: both are taken, and his words stay", async () => {
+    const { reply, replies } = await once([[parting, check, end], [coaching, end]]);
     expect(replies.map(([, text]) => text)).toEqual([CHECKED.taken, CHECKED.ended]);
+    expect(reply.text).toMatch(new RegExp(`^<member>I must go, my friend\\.</member>\n\n<member>${oneOf("goodbye")}</member> Coach here\\.`));
   }, 20000);
 
   it("the goodbye and the end with no check: the end is refused once, and taken after the check", async () => {

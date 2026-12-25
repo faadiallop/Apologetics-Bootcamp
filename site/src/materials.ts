@@ -93,9 +93,8 @@ const cells = (line: string): string[] => (line.startsWith("|") ? line.split(/(?
 const row = (...c: string[]) => `| ${c.join(" | ")} |`;
 
 /** A group's bank and its "Their answers" for a practice, in two parts: what the member says, and what the trainee
- *  answers, for the coach alone. Beside each claim stood its reply, and a member of the Jewish people answered one that
- *  nobody had said ("I don't know about the Yom Kippur part"; practice run 51657052729). The debate lines and what
- *  moved those who turned, under the bank's later headings, are the trainee's too. */
+ *  answers, for the coach alone. The debate lines and what moved those who turned, under the bank's later headings, are
+ *  the trainee's too. */
 export function practiceMaterials(bank: string, theirs: string): { his: string; replies: string } {
   const [first, ...rest] = bank.trim().split(/\n(?=## )/);
   const rows = first.split("\n");
@@ -108,15 +107,21 @@ export function practiceMaterials(bank: string, theirs: string): { his: string; 
   };
 }
 
-export function practiceSystem(groupId: string): [string, string] {
+/** Whom a practice's call to the model is for: the member's next line, or the coach's hint or coaching. */
+export type Part = "member" | "coach";
+
+/** What a practice's call is given, in blocks that are cached apart. The coach's begins with the member's, so that both
+ *  read the one cache, and adds the trainee's replies. A member's call never holds them: with them in his sight and a
+ *  rule against using them, he said two of the bank's replies before the trainee had, in two tries of two (release run
+ *  51723506915, atheists, rows 98 and 99). */
+export function practiceSystem(groupId: string, part: Part): string[] {
   const g = GROUPS[groupId];
   const shared = practicePreamble.trim() + "\n\n## The member's rules\n\n" + memberRules() + file("thought-and-word-rules/SKILL.md", rules) + file("sops/20-response-bank.md", bank);
   const { his, replies } = practiceMaterials(g.bank, theirAnswers(g.sop));
   const own =
     `The person has chosen this group: ${g.name}. Its materials follow.` +
-    file("sops/group-replies-for-the-coach.md", replies) +
     file("sops/group-response-bank.md", his);
-  return [shared, own];
+  return [shared, own, ...(part === "coach" ? [file("sops/group-replies-for-the-coach.md", replies).trim()] : [])];
 }
 
 const RESTATING = "Once the trainee has answered his point directly";

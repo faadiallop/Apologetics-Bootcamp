@@ -26,7 +26,7 @@ The first time on a new machine, run `npm install` in `site` first, and set up t
 
 ## How it works, and how it differs from the live site
 
-The Worker can't start a program, so for each coach turn it sends the request to the bridge, which runs `claude -p` with the coach's own system prompt, model (Sonnet 5.5, at low effort) and three tools (served by `coach-tools.mjs`), and streams his words back as he writes them. One Claude Code session follows each session of the site, resumed turn by turn.
+The Worker can't start a program, so for each coach turn it sends the request to the bridge, which runs `claude -p` with the coach's own system prompt, model (Sonnet 5.5, at low effort) and three tools (served by `coach-tools.mjs`), and streams his words back as he writes them. One Claude Code session follows each session of the site, resumed turn by turn. In a practice that session is the member's: each hint or coaching of the coach's is a session of its own, begun from the talk so far and never resumed, so that the trainee's replies, which only the coach is given, never reach the member.
 
 It is close to the live site, but not the same. The measure judges the coach on the API; the site round runs him through this bridge, on the subscription, since Dec 9, 2026, at the owner's word:
 
