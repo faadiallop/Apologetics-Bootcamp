@@ -223,13 +223,29 @@ describe("C4: a download that fails", () => {
     });
   }
 
-  it("asks for nothing twice where the browser stores some of the files and not the model", async () => {
+  it("holds them all in the page where the browser won't store the model", async () => {
     const d = device({ storage: "small files only" });
     const page = await open(d);
     await download(page);
     expect(text(page, "voice-home")).toBe(UNTIL_CLOSED);
-    expect(storedFiles(d).sort()).toEqual(FILES.slice(1).sort());
+    expect(storedFiles(d)).toEqual([]);
     expect(asked(page)).toEqual(SERVED);
+    // Nor are their marks where another tab would find them and, with no files beside them, clear them.
+    expect(Object.keys(stored(page))).not.toEqual(expect.arrayContaining(["voice-kept"]));
+    expect(stored(page)).not.toHaveProperty("voice-tried");
+  });
+
+  it("takes Download as his word to try again, where the last page died with the voice", async () => {
+    const page = await open(device({ storage: "full" }), { stored: { "voice-died": VERSION } });
+    await download(page);
+    expect(text(page, "voice-home")).toBe(UNTIL_CLOSED);
+  });
+
+  it("says that trying again downloads them again, where a voice the page holds won't start", async () => {
+    const page = await open(device({ storage: "full" }), { program: standIn({ load: async () => { throw new Error("no start"); } }) });
+    await download(page);
+    expect(text(page, "voice-home")).toBe(`${FAILED} Trying again means downloading them again.Try again`);
+    expect(fault(page)).toContain("no start");
   });
 
   it("lets go of what the page holds when he goes back to the device's own voice", async () => {
