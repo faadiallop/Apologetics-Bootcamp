@@ -29,7 +29,7 @@ try {
   const got = await page.evaluate(async () => {
     const { PhononTTS } = await window.importVoice(VOICE_PROGRAM);
     let began = performance.now();
-    const tts = await PhononTTS.load({ lang: "en", model: VOICE_SPEC, voices: [COACH_VOICE, WOMAN_VOICE, MAN_VOICE], device: "auto", threads: voiceCores() });
+    const tts = await PhononTTS.load({ lang: "en", model: VOICE_SPEC, voices: [COACH_VOICE, WOMAN_VOICE, MAN_VOICE], device: "auto", threads: VOICE_CORES });
     const load = (performance.now() - began) / 1000;
     // The first sentence a device makes pays for its warming up, as the page's silent try has it.
     await tts.synth("Good morning.");

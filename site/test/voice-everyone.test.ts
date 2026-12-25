@@ -191,6 +191,14 @@ describe("C27: each turn's log line says which voice spoke the reply before it",
     expect((await logged(await secondTurn(await traineesPage({ ...DOWNLOADED, "voice-chip": "cpu" })))).previous_voice_chip).toBe("cpu");
   });
 
+  it("clears the mark of a chip that failed once its voice is heard again", async () => {
+    const t = await traineesPage(DOWNLOADED);
+    t.page.window.localStorage.setItem("voice-failed-on", "webgpu");
+    await t.start();
+    expect(t.heard.made).toEqual(["Welcome to training."]);
+    expect(t.stored()).not.toHaveProperty("voice-failed-on");
+  });
+
   it("says the new voice failed, where the browser's took over", async () => {
     const t = await traineesPage(DOWNLOADED, "Microsoft David", true);
     const line = await logged(await secondTurn(t));

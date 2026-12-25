@@ -827,15 +827,17 @@ async function forgetVoice() {
 // while it does, and a mark found at an opening means the last one died: that browser then uses its own voice
 // until he says to try again or a newer voice ships. A page that is hidden, left or closed takes its mark away.
 let voiceBusy = 0;
-// The chip that failed last is kept too, until it passes a try: a page opened after that puts the voice to the test
-// again, on the other chip first.
+// The chip that failed last is kept too, until it passes a try or is heard: a page opened before then puts the voice
+// to the test again, on the other chip first.
 const chipFailed = (chip) => store.setItem("voice-failed-on", chip);
+const chipWorks = (chip) => { if (store.getItem("voice-failed-on") === chip) store.removeItem("voice-failed-on"); };
 const markVoice = () => (voiceBusy && !document.hidden ? store.setItem("voice-busy", VOICE_VERSION) : store.removeItem("voice-busy"));
 const busyWithVoice = (more) => { voiceBusy += more; markVoice(); };
 if (store.getItem("voice-busy") === VOICE_VERSION) {
   store.setItem("voice-died", VOICE_VERSION);
   chipFailed(store.getItem("voice-started-on") ?? "webgpu");
 }
+if (store.getItem("voice-failed-on") === voiceChip()) store.removeItem("voice-tried");
 store.removeItem("voice-busy");
 document.addEventListener("visibilitychange", markVoice);
 addEventListener("pagehide", () => store.removeItem("voice-busy"));
@@ -846,29 +848,22 @@ const voiceDied = () => store.getItem("voice-died") === VOICE_VERSION;
 // `loads` counts the voices let go, so that one that arrives after it was let go changes nothing.
 let loaded = null, voiceReady = false, voiceFailed = false, loads = 0;
 // On the processor it takes two cores where the page may have more than one (public/_headers): its own choice of
-// three stalls when a phone is busy with something else, and gains little when it isn't. But a start on several
-// cores can hang for good, so one that is slow to end is made again on one core, and the device keeps to that.
-const voiceCores = () => (store.getItem("voice-one-core") === VOICE_VERSION || !window.crossOriginIsolated ? 1 : 2);
-const CORES_LIMIT = 25_000;
-// A start, or a sentence of the silent try, that takes longer than this counts as failed.
+// three stalls when a phone is busy with something else, and gains little when it isn't.
+const VOICE_CORES = 2;
+// A start, or a sentence of the silent try, that takes longer than this counts as failed: one on several cores can
+// hang for good, and only a page loaded afresh ends it.
 const START_LIMIT = 90_000;
 async function startVoice(device = voiceChip()) {
   store.setItem("voice-started-on", device);
   busyWithVoice(1);
   try {
     const { PhononTTS } = await window.importVoice(VOICE_PROGRAM);
-    const start = (threads, limit) => {
-      const starting = PhononTTS.load({ lang: "en", model: VOICE_SPEC, voices: [COACH_VOICE, WOMAN_VOICE, MAN_VOICE], device, threads });
-      return within(starting, limit).catch((error) => {
-        starting.then((tts) => tts.dispose(), () => {});
-        if (threads === 1) chipFailed(device);
-        throw error;
-      });
-    };
-    if (device === "cpu" && voiceCores() > 1) {
-      try { return await start(2, CORES_LIMIT); } catch { store.setItem("voice-one-core", VOICE_VERSION); }
-    }
-    return await start(1, START_LIMIT);
+    const starting = PhononTTS.load({ lang: "en", model: VOICE_SPEC, voices: [COACH_VOICE, WOMAN_VOICE, MAN_VOICE], device, threads: VOICE_CORES });
+    return await within(starting, START_LIMIT).catch((error) => {
+      starting.then((tts) => tts.dispose(), () => {});
+      chipFailed(device);
+      throw error;
+    });
   } finally {
     busyWithVoice(-1);
   }
@@ -1014,7 +1009,6 @@ async function decideVoice() {
   noAdapter = !(await hasWebGpu());
   if (store.getItem("voice-cannot") === BOTH_TRIED) return showVoice("cannot");
   if (store.getItem("voice-kept") === VOICE_VERSION && (await allStored())) {
-    if (store.getItem("voice-failed-on") === voiceChip()) store.removeItem("voice-tried");
     showVoice("on");
     // The voice takes some seconds to start, so it is started as the page opens.
     if (newVoiceHere()) loadNewVoice().catch(loadFailed);
@@ -1075,13 +1069,11 @@ const TRY_SENTENCES = ["Good morning, and welcome to the boot camp.", "Tell me w
 // Gives back the voice it started, for the page to keep, or nothing where it was too slow.
 async function makesSpeechFastEnough(chip) {
   const tts = await startVoice(chip);
-  // Two cores can hang as they speak too.
-  const twoCores = chip === "cpu" && voiceCores() > 1;
   const wanted = () => store.getItem("voice-kept") === VOICE_VERSION;
   const inTime = async (sentence) => {
     busyWithVoice(1);
     const began = performance.now();
-    const sound = await within(tts.synth(sentence), twoCores ? CORES_LIMIT : START_LIMIT).finally(() => busyWithVoice(-1));
+    const sound = await within(tts.synth(sentence), START_LIMIT).finally(() => busyWithVoice(-1));
     return (performance.now() - began) / 1000 <= sound.length / tts.sampleRate / 2;
   };
   let fast = false;
@@ -1092,10 +1084,6 @@ async function makesSpeechFastEnough(chip) {
       await new Promise((done) => setTimeout(done, BETWEEN_TIMINGS));
       fast = await inTime(TRY_SENTENCES[1]);
     }
-  } catch (error) {
-    if (!twoCores || !wanted()) throw error;
-    store.setItem("voice-one-core", VOICE_VERSION);
-    return makesSpeechFastEnough(chip);
   } finally {
     if (!fast) tts.dispose();
   }
@@ -1118,20 +1106,25 @@ async function tryVoice() {
     let hidden = false;
     const watch = () => { hidden ||= document.hidden; };
     document.addEventListener("visibilitychange", watch);
+    const failedBefore = store.getItem("voice-failed-on");
     let threw = false, tts = null;
     for (const chip of chipsToTry()) {
       tts = await makesSpeechFastEnough(chip).catch((error) => { threw = true; console.warn(`The new voice failed on ${chip}:`, error); return null; });
       if (hidden || store.getItem("voice-kept") !== VOICE_VERSION) break;
       if (tts) {
         store.setItem("voice-chip", chip);
-        if (store.getItem("voice-failed-on") === chip) store.removeItem("voice-failed-on");
+        chipWorks(chip);
         break;
       }
     }
     document.removeEventListener("visibilitychange", watch);
     // He went back to the device's own voice meanwhile.
     if (store.getItem("voice-kept") !== VOICE_VERSION) return void tts?.dispose();
-    if (hidden) { tts?.dispose(); continue; }
+    if (hidden) {
+      tts?.dispose();
+      failedBefore ? chipFailed(failedBefore) : store.removeItem("voice-failed-on");
+      continue;
+    }
     // Without its graphics adapter for now, the device has not shown that it can't run the voice.
     if (!tts && noAdapter) return showVoice("cannot");
     // The second throw running is taken as a voice that can't run here.
@@ -1149,6 +1142,8 @@ async function tryVoice() {
       store.setItem("voice-tried", VOICE_VERSION);
       return paintVoice();
     }
+    // Nor has one that has run it before, and is only slow today.
+    if (store.getItem("voice-chip")) return showVoice("cannot");
     store.setItem("voice-cannot", BOTH_TRIED);
     await forgetVoice();
     announce(VOICE_SAYS.cannot);
@@ -1175,8 +1170,12 @@ document.addEventListener("click", (e) => {
   if (does === "retry") {
     store.removeItem("voice-died");
     showVoice("on");
-    // A second tab, opened while this one was starting the voice, can leave the mark of a page that died.
-    if (voiceReady) return;
+    // A second tab, opened while this one was starting the voice, can leave the marks of a page that died.
+    if (voiceReady) {
+      chipWorks(voiceChip());
+      store.setItem("voice-tried", VOICE_VERSION);
+      return;
+    }
     dropVoice();
     store.removeItem("voice-tried");
     voiceWork = voiceWork.then(tryVoice);
@@ -1407,6 +1406,7 @@ function speaker() {
     };
     const begins = (index, his) => {
       lastVoice = { voice: "new", voice_chip: voiceChip() };
+      chipWorks(voiceChip());
       onVoice(his);
       if (!started) { started = true; setMode(MODES.speaking); }
       // The page can't tell when each word of this voice starts, so the bars keep their own time.
