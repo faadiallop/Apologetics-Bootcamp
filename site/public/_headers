@@ -1,0 +1,9 @@
+# The new voice can use several of the processor's cores only on a page a browser counts as cross-origin isolated,
+# which these ask for. "credentialless" lets the page go on loading its fonts and its voice detector from elsewhere;
+# Safari does not know the word, so there the voice uses one core.
+/
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Embedder-Policy: credentialless
+
+/voice/*
+  Cross-Origin-Embedder-Policy: credentialless

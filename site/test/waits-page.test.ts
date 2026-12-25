@@ -212,6 +212,63 @@ describe("C20: the page forgets a wait he was away for", () => {
     expect(t.waits()).toEqual(["none", "none", "none"]);
   });
 
+  // In one answer he speaks, looks away and comes back, and a second later speaks again; then he may look away once
+  // more. `since` is taken from when he speaks again to after the third turn, which carries the wait.
+  async function speaksOnceBack(looksAwayAgain: boolean) {
+    const t = await trainee([says("Welcome."), says("Well said.")]);
+    await t.click('[data-act="start"]');
+    let heard = () => {};
+    t.hearing.until = new Promise<void>((resolve) => (heard = resolve));
+    await t.answer();
+    look(t.page, true);
+    look(t.page, false);
+    await new Promise((r) => setTimeout(r, 1000));
+    const spokeAgain = performance.now();
+    await t.answer();
+    if (looksAwayAgain) {
+      look(t.page, true);
+      look(t.page, false);
+    }
+    heard();
+    await t.wait();
+    await t.answer();
+    return { waits: t.waits(), length: t.turns[2].wait_ms, since: performance.now() - spokeAgain };
+  }
+
+  it("times it from what he says once he is back", async () => {
+    const { waits, length, since } = await speaksOnceBack(false);
+    expect(waits).toEqual(["none", "none", "wait"]);
+    // Timed from the sound before he left, it would have over a second more, and be longer than that.
+    expect(length).toBeLessThanOrEqual(Math.ceil(since));
+  });
+
+  it("forgets that one too when he leaves again", async () => {
+    expect((await speaksOnceBack(true)).waits).toEqual(["none", "none", "none"]);
+  });
+
+  it("forgets it when the reply begins while he is still away", async () => {
+    const late = held("Well said.");
+    const t = await trainee([says("Welcome."), late.reply]);
+    await t.click('[data-act="start"]');
+    await t.answer();
+    look(t.page, true);
+    late.come();
+    await t.wait();
+    look(t.page, false);
+    await t.answer();
+    expect(t.waits()).toEqual(["none", "none", "none"]);
+  });
+
+  it("keeps the wait of a reply that had begun before he left", async () => {
+    const t = await trainee([says("Welcome."), says("Well said.")]);
+    await t.click('[data-act="start"]');
+    await t.answer();
+    look(t.page, true);
+    look(t.page, false);
+    await t.answer();
+    expect(t.waits()).toEqual(["none", "none", "wait"]);
+  });
+
   it("takes none for words heard while the page is hidden", async () => {
     const t = await trainee([says("Welcome."), says("Well said.")]);
     await t.click('[data-act="start"]');

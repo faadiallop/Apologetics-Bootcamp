@@ -16,7 +16,9 @@ import { chance, fillPractice, membersOf, pickTopic, sitePicked, topicsOffered }
 import { saysEnd, unheardReply, withoutSentenceMarks } from "./reply-marks.mjs";
 import { coachStepsReport } from "./coach-steps.mjs";
 import { roundCost } from "./round-cost.mjs";
-import { breakLine, comeBack, readSittings } from "./come-back.mjs";
+import { breakLine, closedBySite, comeBack, goHome, howEnded, leftRightly, readSittings } from "./come-back.mjs";
+import { keepLog, waitFor as waitOn } from "./wait-for.mjs";
+import { KEEPS_ASKING_MS } from "../scripts/fetch-rules.mjs";
 
 const SITE = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const args = parseArgs(process.argv.slice(2));
@@ -101,8 +103,9 @@ async function run() {
   await waitFor(async () => (await fetch(BRIDGE + "/").catch(() => null))?.ok, 60_000, "the coach bridge to start", 500, bridge);
   server = startServer([WRANGLER, "dev", "--local", "--ip", "127.0.0.1", "--port", String(PORT), "--persist-to", state,
     "--config", configFile, "--var", ...Object.entries(vars).map(([k, v]) => `${k}:${v}`)]);
+  // It fetches its rules as it starts, and asks again where GitHub refuses them.
   log("Starting the site");
-  await waitFor(async () => (await fetch(BASE + "/").catch(() => null))?.ok, 120_000, "the local site to start");
+  await waitFor(async () => (await fetch(BASE + "/").catch(() => null))?.ok, KEEPS_ASKING_MS + 120_000, "the local site to start");
 
   const invited = await api("POST", "/api/admin/users", owner, { name: "Site round" });
   check("The owner can invite a trainee", invited.ok && invited.body.code, `status ${invited.status}`);
@@ -137,8 +140,12 @@ async function run() {
   let offered = [];
   page.on("request", (req) => { if (req.url().endsWith("/api/turn")) asked++; });
   let traineeTurns = 0, done = false, failedTurn = null, stoppedHimself = false, repliedAt = Date.now();
-  // The turns this sitting may take, and those of a sitting before it.
-  let limit = MAX_TURNS, earlierTurns = 0;
+  // The page's words where the site has closed the sitting by itself, and whether a practice reached its coaching.
+  let closedAs = null, coached = false;
+  // The turns this sitting may take, and how the sitting before it ended.
+  let limit = MAX_TURNS;
+  const before = [];
+  const thisSitting = () => ({ closed: closedAs !== null, coached, stopped: stoppedHimself, turns: traineeTurns, limit });
   page.on("response", async (res) => {
     if (!res.url().endsWith("/api/turn")) return;
     const sent = res.request().postDataJSON()?.text ?? "";
@@ -214,7 +221,8 @@ async function run() {
     let last = -1, since = Date.now();
     await waitFor(async () => {
       if (done || failedTurn) return true;
-      if (round.practiceTopic && (await page.locator("#coaching").isVisible())) { done = true; return true; }
+      if (round.practiceTopic && (await page.locator("#coaching").isVisible())) { done = coached = true; return true; }
+      if (turns.length >= asked && (await closedBySite(page))) { closedAs = await page.locator("#live-head").innerText(); done = true; return true; }
       if (!(await page.locator("#choose").getAttribute("class"))?.includes("gone")) return true;
       if (turns.length !== last) { last = turns.length; since = Date.now(); }
       if (Date.now() - since > TURN_TIMEOUT_MS) throw new Error(`No turn finished within ${TURN_TIMEOUT_MS / 1000} seconds.`);
@@ -231,11 +239,12 @@ async function run() {
     await comeBack(page, { base: BASE, group: round.group, userId, today, setBack: async (statements) => {
       await writeIn("back.sql", statements);
       report.transcript.push(breakLine(round.name));
-      earlierTurns = traineeTurns;
+      before.push(thisSitting());
       traineeTurns = 0;
       limit = round.comesBack;
       done = false;
       stoppedHimself = false;
+      closedAs = null;
     } });
     await page.locator("#choose.gone").waitFor({ state: "attached", timeout: 20_000 });
     await untilTheEnd();
@@ -244,23 +253,22 @@ async function run() {
   report.coachSteps = await fetch(BRIDGE + "/trace").then((r) => r.json()).catch(() => null);
   const stoppedBySite = !(await page.locator("#choose").getAttribute("class"))?.includes("gone") && !done;
   const why = stoppedBySite ? (await page.locator("#why-title").textContent().catch(() => "")) : "";
-  if (done && !failedTurn && !round.practiceTopic) {
-    await page.locator("#end").click().catch(() => {});
-  }
+  if (done && !failedTurn && !round.practiceTopic) await goHome(page).catch(() => {});
   if (!round.practiceTopic)
     await page.locator("#choose:not(.gone), #page h1:text-matches('^(A pass|Not a pass yet)$'), #pane h2:text-matches('^(A pass|Not a pass yet)$')").first().waitFor({ timeout: 20_000 }).catch(() => {});
   const roundShown = await page.locator("#page h1, #pane h2").filter({ hasText: /^(A pass|Not a pass yet)$/ }).first().isVisible().catch(() => false);
-  const endedTitle = roundShown ? "the round's scores" : ((await page.locator("#why-title").textContent().catch(() => "")) ?? "");
+  const left = leftRightly({ closedAs, scores: roundShown, home: await page.locator("#choose:not(.gone)").isVisible().catch(() => false),
+    why: (await page.locator("#why-title").textContent().catch(() => "")) ?? "" });
 
   check("Every turn was answered", !failedTurn && turns.length > 0 && turns.every((t) => t.status === 200 && t.reply.trim()),
     failedTurn ?? (stoppedBySite ? `The site stopped the training: ${why}` : `${turns.length} turns`));
   check("The trainee could finish the round", done && !stoppedBySite,
-    stoppedBySite ? `Stopped by the site: ${why}` : `${earlierTurns + traineeTurns} trainee turns of at most ${MAX_TURNS}${round.comesBack ? ` and then ${round.comesBack}` : ""}`);
+    stoppedBySite ? `Stopped by the site: ${why}` : `${before.reduce((sum, s) => sum + s.turns, traineeTurns)} trainee turns of at most ${MAX_TURNS}${round.comesBack ? ` and then ${round.comesBack}` : ""}`);
   if (round.practiceTopic) {
     const items = await page.locator("#coaching .coaching-item").count();
     const start = (await page.locator("#coaching .btn.primary").allTextContents()).join(" | ");
     check("The coaching screen shows its three items and Start this practice", items === 3 && start.includes("Start this practice"), `${items} items; primary: ${start || "none"}`);
-  } else check("Ending the training shows the right reason", !done || endedTitle.includes("You ended the training") || roundShown, endedTitle);
+  } else check("Ending the training shows the right reason", !done || left.pass, left.detail);
   // Each reply as the page's own voice says it (public/index.html, spokenForm), asked of the page itself.
   const replies = turns.map((t) => t.reply);
   const forms = await page.evaluate((rs) => rs.map((r) => window.spokenForm(r)), replies).catch(() => replies);
@@ -279,6 +287,7 @@ async function run() {
   const answered = turns.filter((t) => t.status === 200).length;
   const sittings = await readSittings({
     sessions: sessions?.body?.sessions, answered, comesBack: round.practiceTopic ? 0 : round.comesBack,
+    closed: round.practiceTopic ? [] : [...before, thisSitting()].map((s) => s.closed),
     linesOf: async (id) => (await api("GET", `/api/admin/session?id=${encodeURIComponent(id)}`, owner)).body?.lines,
   });
   for (const c of sittings.checks) check(c.name, c.pass, c.detail);
@@ -297,9 +306,7 @@ async function run() {
   if (sittings.card) report.card = sittings.card;
   report.ended = failedTurn ? `A turn failed (${failedTurn})`
     : stoppedBySite ? `The site stopped the training: ${why}`
-    : stoppedHimself ? "The trainee stopped"
-    : traineeTurns >= limit ? `The round's ${limit} turns were used`
-    : "The trainee agent gave no reply";
+    : howEnded([...before, thisSitting()]);
 
   if (!report.transcript.some((l) => l.speaker === "site")) return;
   if (round.practiceTopic === "any") {
@@ -446,25 +453,14 @@ async function api(method, path, token, body) {
 function startBridge() {
   const env = { ...process.env, COACH_BRIDGE_PORT: String(PORT + 1) };
   if (!CLAUDE.prefix.length && existsSync(CLAUDE.command)) env.CLAUDE_BIN = CLAUDE.command;
-  const p = spawn(process.execPath, [join(SITE, "local", "coach-bridge.mjs")], { cwd: SITE, env, stdio: ["ignore", "pipe", "pipe"], detached: process.platform !== "win32" });
-  let log = "";
-  const keep = (d) => { log = (log + d).slice(-4000); };
-  p.stdout.on("data", keep);
-  p.stderr.on("data", keep);
-  p.log = () => log;
-  return p;
+  return keepLog(spawn(process.execPath, [join(SITE, "local", "coach-bridge.mjs")], { cwd: SITE, env, stdio: ["ignore", "pipe", "pipe"], detached: process.platform !== "win32" }));
 }
 
 function startServer(a) {
-  const p = spawn(process.execPath, a, { cwd: SITE, stdio: ["ignore", "pipe", "pipe"], detached: process.platform !== "win32" });
-  let log = "";
-  const keep = (d) => { log = (log + d).slice(-4000); };
-  p.stdout.on("data", keep);
-  p.stderr.on("data", keep);
+  const p = keepLog(spawn(process.execPath, a, { cwd: SITE, stdio: ["ignore", "pipe", "pipe"], detached: process.platform !== "win32" }));
   p.stdout.on("data", timings());
   p.stdout.on("data", turnLogReader((t) => logged.push(t)));
   p.stderr.on("data", turnLogReader((t) => logged.push(t)));
-  p.log = () => log;
   return p;
 }
 
@@ -516,13 +512,8 @@ function shOut(a) {
   });
 }
 
-async function waitFor(test, ms, what, every = 1000, from = server) {
-  const end = Date.now() + ms;
-  while (Date.now() < end) {
-    if (await test()) return;
-    await new Promise((r) => setTimeout(r, every));
-  }
-  throw new Error(`Gave up waiting for ${what}.` + (from?.log ? "\n" + from.log().slice(-1500) : ""));
+function waitFor(test, ms, what, every, program = server) {
+  return waitOn(test, ms, what, every, program);
 }
 
 function parseArgs(list) {
@@ -564,7 +555,8 @@ function finish() {
   lines.push(
     "**The site**",
     "",
-    ...report.checks.map((c) => `- ${mark(c.pass)} ${c.name}${c.detail ? ` (${c.detail.replace(/\n/g, " ").slice(0, 300)})` : ""}`),
+    // A failure's words are given whole, up to 2,000 characters: a program that ended says why in the last of them.
+    ...report.checks.map((c) => `- ${mark(c.pass)} ${c.name}${c.detail ? ` (${c.detail.replace(/\s+/g, " ").slice(0, c.pass ? 300 : 2000)})` : ""}`),
     "",
   );
   if (wait) lines.push("**How long he waited**", "", wait, "");

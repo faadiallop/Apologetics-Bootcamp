@@ -5,10 +5,12 @@ import { join, extname, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const publicDir = join(dirname(fileURLToPath(import.meta.url)), "..", "public");
+// The two headers the site serves the page with (public/_headers).
+const ISOLATED = { "cross-origin-opener-policy": "same-origin", "cross-origin-embedder-policy": "credentialless" };
 const server = createServer((req, res) => {
   const p = join(publicDir, new URL(req.url, "http://x").pathname.replace(/\/$/, "/index.html"));
   if (!existsSync(p)) { res.writeHead(404); return res.end(); }
-  res.writeHead(200, { "content-type": extname(p) === ".html" ? "text/html" : "text/plain" });
+  res.writeHead(200, { ...ISOLATED, "content-type": extname(p) === ".html" ? "text/html" : "text/plain" });
   res.end(readFileSync(p));
 }).listen(0);
 const BASE = `http://localhost:${server.address().port}/index.html`;
@@ -174,6 +176,13 @@ const open = async (sent) => {
   await page.evaluate(() => { window.__t0 = performance.now(); });
   return page;
 };
+
+{
+  const page = await browser.newPage();
+  await page.goto(BASE);
+  report(await page.evaluate(() => crossOriginIsolated), "The page may use several cores, with the headers the site serves it with", true);
+  await page.close();
+}
 
 // C12: every case the browser's voice is held to, run with each voice.
 for (const which of VOICES) {
