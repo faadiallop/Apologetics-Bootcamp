@@ -60,7 +60,7 @@ const retry = async () => {
 };
 const first = async () => { const got = await fresh("a")(); return got.ready ? { ...got, ...(await speak()) } : { ...got, thenTriedAgain: await retry() }; };
 // What the page takes from elsewhere, the real thing: the voice detector and its runtime from jsDelivr, and the fonts.
-await steps(phone, [["elsewhere", async () => {
+await steps(phone, [["download", first], ["reopened", async () => { await phone.open("http://localhost:8201/?again"); await phone.until("the voice", () => voiceReady, [], 100_000); return { ...(await look()), ...(await speak()) }; }], ["elsewhere", async () => {
   await phone.open("http://localhost:8201/?cdn");
   await phone.run(() => { window.__e = null; (async () => {
     const e = await openEars(); let frames = 0; const was = micLevel; await e.start(); await new Promise((r) => setTimeout(r, 4000)); await e.pause();

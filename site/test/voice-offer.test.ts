@@ -31,15 +31,15 @@ const site = (d: Device): Site => (r) => {
 let pages: OpenedPage[] = [];
 afterEach(async () => { for (const p of pages.splice(0)) await p.close(); });
 
-type Opening = { hurry?: number; stored?: Record<string, string>; side?: "train" | "welcome"; imported?: string[]; program?: unknown; reloads?: string[] };
-async function open(d: Device, { stored = {}, side = "train", imported = [], program = standIn(), reloads = [], hurry }: Opening = {}) {
+type Opening = { stored?: Record<string, string>; side?: "train" | "welcome"; imported?: string[]; program?: unknown; reloads?: string[] };
+async function open(d: Device, { stored = {}, side = "train", imported = [], program = standIn(), reloads = [] }: Opening = {}) {
   const page = await openPage(site(d), {
     stored: { "invite-code": "code", ...(side === "train" ? { "home-side": "train" } : {}), ...stored },
     prepare: (window) => {
       const w = window as unknown as Record<string, unknown>;
-      // `hurry`: a wait of that many milliseconds is over at once.
+      // The page's long waits, between two timings of the voice (8 s) and for a start that hangs (90 s), are over soon.
       const wait = window.setTimeout.bind(window);
-      if (hurry) w.setTimeout = (does: () => void, ms?: number) => wait(does, ms === hurry ? 50 : ms);
+      w.setTimeout = (does: () => void, ms?: number) => wait(does, ms === 8_000 ? 10 : ms === 90_000 ? 50 : ms);
       // Before the page's script runs, so that a load during its own startup is seen too.
       w.importVoice = async (url: string) => { imported.push(url); return program; };
       // Without one the page never speaks in the new voice, so would load no program at its opening.
@@ -190,7 +190,7 @@ describe("C9: a device that can't run the voice", () => {
     await download(first);
     d.gpu = false;
     const later = await open(d, { stored: stored(first), program: tooSlow });
-    await new Promise((r) => setTimeout(r, 400));
+    await new Promise((r) => setTimeout(r, 700));
     expect(text(later, "voice-home")).toBe(CANNOT);
     expect(later.document.querySelector("[data-voice]")).toBeNull();
     expect(asked(later)).toEqual([]);
@@ -201,7 +201,7 @@ describe("C9: a device that can't run the voice", () => {
     const d = device();
     const page = await open(d, { program: tooSlow });
     await download(page);
-    await new Promise((r) => setTimeout(r, 400));
+    await new Promise((r) => setTimeout(r, 700));
     expect(text(page, "voice-home")).toBe(CANNOT);
     expect(storedFiles(d)).toEqual([]);
     expect(text(page, "voice-foot")).toBe("");
@@ -292,7 +292,7 @@ describe("C9: a device that can't run the voice", () => {
 
 describe("the voice runs on the device's processor where its graphics chip fails", () => {
   // Each chip's part: it runs the voice, makes it too slowly, or throws as it starts. `asked` says which were tried.
-  type Chip = "runs" | "too slow" | "throws" | "hangs";
+  type Chip = "runs" | "too slow" | "throws" | "hangs" | "slow at first";
   const chips = (webgpu: Chip, cpu: Chip, asked: string[] = []) => ({
     PhononTTS: { load: async ({ device: chip, threads }: { device: "webgpu" | "cpu"; threads: number }) => {
       expect(threads).toBe(2);
@@ -301,10 +301,12 @@ describe("the voice runs on the device's processor where its graphics chip fails
       if (does === "throws") throw new Error("the chip gave out");
       if (does === "hangs") await new Promise(() => {});
       const slow = async () => { await new Promise((r) => setTimeout(r, 60)); return new Float32Array(2400); };
-      return { sampleRate: 24000, dispose() {}, synth: does === "runs" ? async () => new Float32Array(48000) : slow };
+      const runs = async () => new Float32Array(48000);
+      let made = 0;
+      return { sampleRate: 24000, dispose() {}, synth: () => (does === "runs" || (does === "slow at first" && ++made > 3) ? runs() : slow()) };
     } },
   });
-  const settled = async (page: OpenedPage) => { await new Promise((r) => setTimeout(r, 300)); await page.settle(); };
+  const settled = async (page: OpenedPage) => { await new Promise((r) => setTimeout(r, 700)); await page.settle(); };
 
   for (const graphics of ["throws", "too slow"] as const) {
     it(`tries the processor where the graphics chip ${graphics === "throws" ? graphics : "is too slow"}, and later openings go straight to it`, async () => {
@@ -324,7 +326,7 @@ describe("the voice runs on the device's processor where its graphics chip fails
 
   it("says it didn't work where the start hangs, so that Try again loads the page afresh", async () => {
     const d = device(), reloads: string[] = [];
-    const page = await open(d, { program: chips("throws", "hangs"), hurry: 90_000, reloads });
+    const page = await open(d, { program: chips("throws", "hangs"), reloads });
     await download(page);
     await settled(page);
     expect(text(page, "voice-home")).toBe(`${FAILED}Try again`);
@@ -340,6 +342,16 @@ describe("the voice runs on the device's processor where its graphics chip fails
     const later = await open(d, { stored: stored(page), program: chips("runs", "runs", asked_) });
     expect(text(later, "voice-foot")).toBe("Use this device's own voice");
     expect(asked_).toEqual(["webgpu", "webgpu"]);
+  });
+
+  it("waits out a phone that is busy, and keeps the voice once its processor is free", async () => {
+    const d = device();
+    const page = await open(d, { program: chips("throws", "slow at first") });
+    await download(page);
+    await settled(page);
+    expect(text(page, "voice-home")).toBe("");
+    expect(text(page, "voice-foot")).toBe("Use this device's own voice");
+    expect(stored(page)["voice-chip"]).toBe("cpu");
   });
 
   it("says it can't run only once both are too slow", async () => {

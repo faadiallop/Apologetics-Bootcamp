@@ -1048,20 +1048,30 @@ let tryThrew = false;
 // pays for the device's warming up. A chip that takes more than half as long as that sentence lasts would
 // leave gaps, so the next one is tried; with none left, the voice is removed and that version of it not offered
 // there again.
+// The processor is shared with all else the phone does, and one just switched on, or with an app just installed, is
+// slow for a while. So there the sentence is timed again after a pause, a few times, before it is called too slow.
+const TIMINGS = { webgpu: 1, cpu: 4 }, BETWEEN_TIMINGS = 8_000;
 let chipsToTry = ["webgpu", "cpu"];
 const TRY_SENTENCES = ["Good morning, and welcome to the boot camp.", "Tell me what you believe about God, and why you believe it."];
 // Gives back the voice it started, for the page to keep, or nothing where it was too slow.
 async function makesSpeechFastEnough(chip) {
   const tts = await startVoice(chip);
-  let fast = false;
-  busyWithVoice(1);
-  try {
-    await tts.synth(TRY_SENTENCES[0]);
+  const wanted = () => store.getItem("voice-kept") === VOICE_VERSION;
+  const inTime = async (sentence) => {
+    busyWithVoice(1);
     const began = performance.now();
-    const sound = await tts.synth(TRY_SENTENCES[1]);
-    fast = (performance.now() - began) / 1000 <= sound.length / tts.sampleRate / 2;
+    const sound = await tts.synth(sentence).finally(() => busyWithVoice(-1));
+    return (performance.now() - began) / 1000 <= sound.length / tts.sampleRate / 2;
+  };
+  let fast = false;
+  try {
+    await inTime(TRY_SENTENCES[0]);
+    fast = await inTime(TRY_SENTENCES[1]);
+    for (let timed = 1; !fast && timed < TIMINGS[chip] && wanted(); timed++) {
+      await new Promise((done) => setTimeout(done, BETWEEN_TIMINGS));
+      fast = await inTime(TRY_SENTENCES[1]);
+    }
   } finally {
-    busyWithVoice(-1);
     if (!fast) tts.dispose();
   }
   return fast ? tts : null;
