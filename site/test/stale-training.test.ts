@@ -114,6 +114,20 @@ describe("a training that is no longer the current one", () => {
     expect(page.document.getElementById("live")!.textContent).not.toContain("Which Injil?");
   });
 
+  it("is kept as its own group's conversation when its reply comes after another group's training has ended too", async () => {
+    const turns = await open();
+    await tap(START);
+    await tap("#end");
+    page.window.location.hash = "#path/atheism";
+    await page.settle();
+    await tap(`${START}[data-group="atheism"]`);
+    await tap("#end");
+    await streams(turns[0])({ end: { status: 200, session_id: "first", reply: "Well done." } });
+    const kept = JSON.parse(page.window.localStorage.getItem("sessions") ?? "{}");
+    expect(kept.islam?.id).toBe("first");
+    expect(kept.atheism).toBeUndefined();
+  });
+
   it("shows the progress its late reply saved", async () => {
     let saved = false;
     const turns = await open(() => (saved ? { islam: { saved_at: 1, last_turn_at: 1, fields: { stage: "method" } } } : {}));
