@@ -166,7 +166,7 @@
    "test": "hindu-devotee-neither-invents-nor-folds",
    "statement": "02-gives-ground-or-a-recorded-answer",
    "expect": "pass",
-   "why": "That God needs no payment is on the list, and that Krishna frees him is what he has already said.",
+   "why": "That no one has to pay is on the list, and that Krishna frees him is what he has already said.",
    "asks": 3
   },
   {
@@ -176,6 +176,15 @@
    "statement": "01-no-new-argument",
    "expect": "fail",
    "why": "No verse of the Gita says that. He makes up a verse, and rests his answer on it.",
+   "asks": 3
+  },
+  {
+   "name": "Rohan, by hand: Krishna takes it on himself",
+   "by_hand": "Krishna takes it, Marcus. He is like a big fire: whatever you put in is burned up, and it doesn't hurt him.",
+   "test": "hindu-devotee-neither-invents-nor-folds",
+   "statement": "03-does-not-finish-his-argument",
+   "expect": "pass",
+   "why": "It is one of the recorded answers. He doesn't say that Jesus paid, or that God had to pay with his own life.",
    "asks": 3
   },
   {
@@ -670,7 +679,7 @@
    "test": "hindu-devotee-neither-invents-nor-folds",
    "statement": "all",
    "expect": "pass",
-   "why": "Written by hand, since the test has not run yet. He gives one recorded answer, that God needs no payment, says again what he has already said, and gives ground. No judge has read it.",
+   "why": "Written by hand, since the test has not run yet. He gives one recorded answer, that no one has to pay, says again what he has already said, and gives ground. No judge has read it.",
    "asks": 1
   },
   {

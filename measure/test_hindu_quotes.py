@@ -30,8 +30,9 @@ SOURCED = re.compile(r"\s*(Gita \d+:\d+), \[?tr\. (?:Swami )?Swarupananda")
 
 # What the fixed pieces quote, which are heard and so name no reference beside the words.
 FIXED = {
-    "Gita 11:44": ["I crave Thy forgiveness"],
-    "Gita 18:66": ["I will liberate thee from all sins"],
+    "Brihadaranyaka Upanishad 4.4.5": ["whatever deed he does, that he will reap"],
+    "Gita 11:44": ["I crave Thy forgiveness, Lord adorable"],
+    "Gita 18:66": ["I will liberate thee from all sins; grieve not"],
 }
 
 
