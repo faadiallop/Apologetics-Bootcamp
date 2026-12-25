@@ -15,6 +15,7 @@ export const MEMBER_NAMES = {
   atheism: ["Trevor", "Colin", "Derek", "Shane"],
   "icon-veneration": ["Kostas", "Bogdan", "Vasily", "Milan"],
   "latter-day-saints": ["Tyler", "Brandon", "Kyle", "Garrett"],
+  hinduism: ["Rohan", "Vikram", "Nikhil", "Rahul"],
 } as const;
 const CHOSEN = new Set<string>(Object.values(MEMBER_NAMES).flat());
 

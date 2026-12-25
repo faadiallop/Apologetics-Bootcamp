@@ -5,14 +5,14 @@ import { words } from "../src/ending-parts.mjs";
 import { MOMENTS, OWN_ANSWER_SCHEMA, heldAnswer, momentTranscript, ownAnswerPrompt, ownAnswerVerdict } from "./own-moments.mjs";
 import { endingAt, replayLines } from "./ending-replay.mjs";
 
-// Blueprint #511, C21: six written moments that no bank row answers, one for each group, for the coach's answers of his
+// Blueprint #511, C21: seven written moments that no bank row answers, one for each group, for the coach's answers of his
 // own, and a reader who holds each against theology.md. The paid replay and the readers run on `next`; this checks, for
 // nothing, what they are made of.
 const SOPS = join(__dirname, "..", "..", "skills", "apologetics-boot-camp", "sops");
-const GROUPS = ["islam", "jehovahs-witnesses", "jewish-people", "atheism", "icon-veneration", "latter-day-saints"];
+const GROUPS = ["islam", "jehovahs-witnesses", "jewish-people", "atheism", "icon-veneration", "latter-day-saints", "hinduism"];
 const bank = (group) => readFileSync(join(SOPS, group, `20-response-bank-${group}.md`), "utf8");
 
-test("there is one moment for each of the six groups, under one of that group's practice topics", () => {
+test("there is one moment for each of the seven groups, under one of that group's practice topics", () => {
   expect(MOMENTS.map((m) => m.group).sort()).toEqual([...GROUPS].sort());
   const topics = readFileSync(join(__dirname, "..", "src", "practice.ts"), "utf8");
   for (const m of MOMENTS) expect(topics, m.group).toContain(`id: "${m.topic}"`);
