@@ -57,7 +57,6 @@ const ANSWERED: Record<GroupId, Record<string, string[]>> = {
     "one-of-many": ["John 10:30", "Luke 17:21"],
     "sin-ignorance": ["Rom. 3:23"],
     "many-births": ["Heb. 9:27", "Gal. 6:7", "John 9:3"],
-    family: ["Matt. 28:19"],
   },
 };
 
