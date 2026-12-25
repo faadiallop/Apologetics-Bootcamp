@@ -33,6 +33,7 @@ FIXED = {
     "Brihadaranyaka Upanishad 4.4.5": ["whatever deed he does, that he will reap"],
     "Gita 11:44": ["I crave Thy forgiveness, Lord adorable"],
     "Gita 18:66": ["I will liberate thee from all sins; grieve not"],
+    "Bhagavata Purana 9.9.5": ["When all these sinful reactions accumulate in me, how shall I become free from them?"],
 }
 
 

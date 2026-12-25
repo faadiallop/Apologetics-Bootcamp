@@ -234,7 +234,7 @@ The author has decided to redo the weekly improvement run from the start. Until 
 
 ## 2026-12-25: the Hindus, a seventh group (at the owner's direction, not by the loop)
 
-**Skill change.** Hindus join the groups the boot camp trains for, with an SOP of their own, The Debt Paid, a part of the Response Bank (128 rows from written sources), a training plan, and fixed pieces in draft. The same change takes out what was left of the SOPs' old copy in the doc, as `measure/PLAN.md` asked of the next change to `SKILL.md`.
+**Skill change.** Hindus join the groups the boot camp trains for, with an SOP of their own, The Debt Paid, a part of the Response Bank (132 rows from written sources), a training plan, and fixed pieces in draft. The same change takes out what was left of the SOPs' old copy in the doc, as `measure/PLAN.md` asked of the next change to `SKILL.md`.
 
 **Measure changes** (commits of their own):
 
