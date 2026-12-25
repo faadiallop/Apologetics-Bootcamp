@@ -300,7 +300,7 @@ expect: That it has no way out; ask instead what the way out does with the wrong
 
 ## argument-4
 
-say: The second point is that many Hindus also ask God to forgive them. A prayer that closes the worship of Shiva says, "please forgive all these transgressions." And in the Bhagavad Gita, the book you will hear quoted most, the warrior Arjuna, ashamed of having treated Krishna as a mere friend, says, "I crave Thy forgiveness, Lord adorable."
+say: The second point is that many Hindus also ask God to forgive them. A prayer that closes the worship of Shiva says, "please forgive all these transgressions." And in the Bhagavad Gita, the book you will hear quoted most, the warrior Arjuna, who had treated Krishna as a mere friend, says, "I crave Thy forgiveness, Lord adorable."
 
 check: What is the second point?
 

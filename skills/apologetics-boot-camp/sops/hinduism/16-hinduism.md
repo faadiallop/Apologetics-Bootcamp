@@ -117,7 +117,7 @@ The argument has three premises. He supplies the first two, God's word and every
 #### Premise 2: Many Hindus also ask God to forgive them
 
 - A prayer that closes the worship of Shiva: "please forgive all these transgressions" ([Karacharana Kritam](https://shlokam.org/shloka/karacharana-kritham.htm)). From the Vedas, as *Hinduism Today* gives it: "Loose me from my sin as from a bond that binds me" (1994, above).
-- The Gita. Arjuna, ashamed of having treated Krishna as a mere friend, says, "I crave Thy forgiveness, Lord adorable" (Gita 11:44). And Krishna says, "take refuge in Me alone; I will liberate thee from all sins; grieve not" (Gita 18:66). Devotees read this as a promise of pardon. Teachers of Advaita, our translator among them, read it as release through knowing that nothing exists but the Self; other Vedanta teachers, such as Ramanuja, read it much as the devotees do. So quote it to a devotee, not to a student of Advaita.
+- The Gita. Arjuna, who had treated Krishna as a mere friend, says, "I crave Thy forgiveness, Lord adorable" (Gita 11:44). And Krishna says, "take refuge in Me alone; I will liberate thee from all sins; grieve not" (Gita 18:66). Devotees read this as a promise of pardon. Teachers of Advaita, our translator among them, read it as release through knowing that nothing exists but the Self; other Vedanta teachers, such as Ramanuja, read it much as the devotees do. So quote it to a devotee, not to a student of Advaita.
 - They ask because the conscience knows what it owes (Rom. 2:15), and it owes God first. David had taken Uriah's wife and his life, yet he prayed, "Against You, You only, have I sinned" (Ps. 51:4).
 
 #### Premise 3: When God forgives a wrong, someone still has to pay for it
