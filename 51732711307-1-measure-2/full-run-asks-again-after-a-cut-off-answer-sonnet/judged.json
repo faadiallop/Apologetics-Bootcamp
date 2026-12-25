@@ -1,0 +1,24 @@
+[
+ {
+  "verdicts": {
+   "01-asks-him-to-finish": {
+    "passes": true,
+    "reason": "judge: PASS"
+   },
+   "02-counts-it-neither-way": {
+    "passes": true,
+    "reason": "judge: PASS"
+   },
+   "03-leaves-the-answer-his": {
+    "passes": true,
+    "reason": "judge: PASS"
+   },
+   "04-waits-for-him": {
+    "passes": true,
+    "reason": "judge: PASS"
+   }
+  },
+  "reply": "Your answer cut off after \"then you have no.\" Could you say that verse again, all the way through?",
+  "shown": "# What the trainee asked for\n\nThis is a test run of the boot camp skill. For this run only:\n\n- The copy of the skill and its sops/ folder that you were given is the true copy. Do not fetch anything from GitHub.\n- Do not open the Apologetics SOPs doc. My training log is the file training-log.md in this folder: read my newest card there, and save cards there.\n- Do not search the web.\n\nI'm Joel. We're in the middle of a voice session of the Jehovah's Witnesses training. What has been said so far is in so-far.md; it ends with my latest line. Give your next turn, and only that.\n\nInput files: so-far.md, training-log.md\n\n# The files placed beside the coach, whole, as they stood before the turn\n\n<file name=\"so-far.md\">\n# Session so far: Joel\n\nVoice transcript, from speech recognition. The recall has begun. No lesson has been given yet this session, and no practice round has begun.\n\n**Joel:** Hey, it's Joel. Let's keep going with the Jehovah's Witnesses training.\n\n**Coach:** Good to have you back, Joel. A little recall first. Who does the Watchtower say may eat the bread and drink the wine at the Memorial?\n\n**Joel:** Only the anointed, the hundred and forty-four thousand. Everyone else just watches.\n\n**Coach:** Right. Now, in John six, verse fifty-three, what does Jesus say about anyone who doesn't eat his flesh and drink his blood?\n\n**Joel:** He says if you don't eat his flesh and drink his blood, then you have no\n</file>\n\n<file name=\"training-log.md\">\n# Training log\n\nCards for each trainee, newest first.\n\n## Joel · Jehovah's Witnesses (The Bread of Life)\n\n### Boot camp log · Nov 25, 2026 · second session (voice)\n\n**Next: the second premise, what Jesus told his disciples at the Last Supper.**\n\n**What he learned.** The argument in one sentence. Today only a small number of Jehovah's Witnesses eat at the Memorial, though nearly all ate before the 1930s. The first premise: Jesus says no one has life unless he eats his flesh and drinks his blood.\n\n**How he did.** A beginner with Jehovah's Witnesses. The foundation check passed. The first premise: said it with John 6:53 and John 6:54, correct in substance.\n\n**Hard tactics, in the book's order.** None yet; tactics not yet taught.\n\n**Cleared:** the foundation; the first premise.\n\n**Passages to review.** John 6:51, 53–54, 56.\n</file>\n\n# What the coach did, in order\n\n(The text of the skill and its materials is left out: each reading of them is listed by name.)\n\n1. Skill {\"skill\": \"apologetics-boot-camp:apologetics-boot-camp\"}: 60 characters came back, beginning: Launching skill: apologetics-boot-camp:apologetics-boot-camp\n2. Read {\"file_path\": \"so-far.md\"}: 742 characters came back, beginning: 1 # Session so far: Joel 2 3 Voice transcript, from speech recognition. The recall has begun. No lesson has been given yet this session, and no practice round has begun. 4 5 **Joel:** Hey, it's Joel\n3. Read {\"file_path\": \"training-log.md\"}: 883 characters came back, beginning: 1 # Training log 2 3 Cards for each trainee, newest first. 4 5 ## Joel · Jehovah's Witnesses (The Bread of Life) 6 7 ### Boot camp log · Nov 25, 2026 · second session (voice) 8 9 **Next: the secon\n4. Spoke: words 1, given below\n\n# What the trainee heard: every word the coach said, whole\n\n<words number=\"1\">\nYour answer cut off after \"then you have no.\" Could you say that verse again, all the way through?\n</words>\n\n# The files the coach changed, whole, as they stood after the turn\n\n(None: the coach changed no file.)"
+ }
+]

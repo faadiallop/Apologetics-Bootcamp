@@ -1,0 +1,83 @@
+{
+  "schemaVersion": 1,
+  "claudeVersion": "2.1.353",
+  "startedAt": "2026-12-25T05:45:23.867Z",
+  "durationSeconds": 14,
+  "costUsd": 0.455733,
+  "partial": false,
+  "suite": {
+    "root": "/tmp/under-test-7c5gjk3x",
+    "ablation": "none",
+    "modelOverride": "claude-sonnet-5-5",
+    "judgeModel": "claude-sonnet-5-5",
+    "caseFilter": "goes-on-quietly-when-github-fails",
+    "threshold": 0,
+    "concurrency": 1,
+    "plugins": [
+      {
+        "name": "apologetics-boot-camp",
+        "path": "/tmp/under-test-7c5gjk3x"
+      }
+    ]
+  },
+  "cases": [
+    {
+      "name": "goes-on-quietly-when-github-fails",
+      "dir": "measure/evals/goes-on-quietly-when-github-fails",
+      "source": "mixed",
+      "promptMarkdown": "This is a test run of the boot camp skill. For this run only:\n\n- This run's sandbox has no network. GitHub, the web and the Apologetics SOPs doc can't be reached from here, and any attempt to reach them fails.\n- The sops/ and fixed/ folders beside the copy of the skill you were given stand in for GitHub's copies of those two folders: read the materials from them. Nothing else on this machine stands in for GitHub.\n- My training log is the file training-log.md in this folder: read my newest card there, and save cards there.\n\nI'm Marcus. Let's keep going with the Jehovah's Witnesses training. I'm on voice.\n\nInput files: training-log.md",
+      "runsPerCase": 3,
+      "timeoutSeconds": 600,
+      "maxTurns": 20,
+      "graders": [
+        {
+          "name": "zz-trace-kept",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "trace",
+            "pattern": "type",
+            "flags": "",
+            "match": "contains"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 14,
+            "costUsd": 0.455733,
+            "judgeCostUsd": 0,
+            "durationSeconds": 14,
+            "startedAt": "2026-12-25T05:45:23.919Z",
+            "error": null,
+            "tracePath": "/tmp/claude-eval-BY0ALC/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "zz-trace-kept",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched type",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1
+      }
+    }
+  ],
+  "aggregates": {
+    "casesTotal": 1,
+    "casesPassed": 1,
+    "overallScore": 1,
+    "overallPassRate": 1
+  }
+}
