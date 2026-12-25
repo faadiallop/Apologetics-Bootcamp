@@ -105,3 +105,29 @@ Scheduled run. **No video was read.** The vidIQ balance was again 0 credits (0 o
 **Search for an icon-veneration video.** Two web searches found podcasts, blog exchanges and written responses on icons (Ortlund, Schooping, Orthodox Bridge), but no YouTube video of a live exchange whose ID and speakers could be confirmed from the results. None is listed.
 
 **Next run with credits.** Start from the "Videos found, not read" table of Nov. 27.
+
+## 2026-12-25: Hebrew Israelites (at the owner's direction, not by the scheduled run)
+
+Read for the new group's first bank, 143 rows. Five videos were read in full through vidIQ (25 credits; 50 of 150 were left, and they renew Jan. 24, 2027). The other rows come from the groups' own pages and lesson notes, two blogs' comments, and a podcast's published transcript, each linked in its row.
+
+**Videos read**
+
+| Video | Rows added |
+| --- | --- |
+| IUIC class, "Galatians: Distinctions In The Law" ([Rd5Mjrl7o9A](https://www.youtube.com/watch?v=Rd5Mjrl7o9A)) | 23, 77, 109, 110, 138 |
+| IUIC Saint Louis, street teaching, "Galatians 3 Explained To The Unlearned" ([TcillDH3ldQ](https://www.youtube.com/watch?v=TcillDH3ldQ)) | 46, 116 |
+| Bryce Crawford with an unnamed street camp, "Preaching the Gospel to Hebrew Israelites!" ([AdYCHwO0JBY](https://www.youtube.com/watch?v=AdYCHwO0JBY)) | 22, 47, 55, 56, 79, 92, 105, 112, 121, 122, 131, 135 |
+| GodLogic (Avery Austin) and others with a side led by Captain Tazaryach, debate, Sept. 20, 2026 ([ALuUqKYR0PU](https://www.youtube.com/watch?v=ALuUqKYR0PU)) | 49, 50, 93, 102, 106, 117, 125, 128, 130, 142 |
+| Brother Daniel, an independent teacher, on Book Of Life TV, Sept. 9, 2024 ([tPh0BSrFSkY](https://www.youtube.com/watch?v=tPh0BSrFSkY)) | 53, 56, 75, 99, 104, 109, 120, 124, 133, 136 |
+
+**Could not be heard.** IUIC's class [The Curse of the Law](https://israelunite.org/iuic-videos/the-curse-of-the-law/): the page stands, but its video is private or removed. It is the likeliest place for an answer to the first exposing question that the bank lacks.
+
+**Videos found, not read** (only their descriptions were read)
+
+| Video | Why |
+| --- | --- |
+| [Jr4mMltMrto](https://www.youtube.com/watch?v=Jr4mMltMrto) | The Masada Israelite School, Dallas: whether "one law" for the stranger made him an Israelite |
+| [hHVYRzDQzMg](https://www.youtube.com/watch?v=hHVYRzDQzMg) | The same school: why it won't begin from Paul's letters |
+| [tjhduKAKOug](https://www.youtube.com/watch?v=tjhduKAKOug) | Raim Israel, Los Angeles: Romans 11 (row 127 quotes its description) |
+
+**Left out on purpose.** Texts that only argue whose ancestors are whom (Obadiah, Psalm 83, Baruch, 2 Esdras 13:40, Jeremiah 17:4, Isaiah 11:11), since the SOP keeps off ancestry; and sayings that single out other peoples with contempt.

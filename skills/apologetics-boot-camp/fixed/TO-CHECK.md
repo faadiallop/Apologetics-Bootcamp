@@ -94,3 +94,18 @@ Three kinds of point recur in every group:
 1. **A first draft, thinner than the others.** It holds the two openings and a few pieces of background, argument, one tactic, the gospel and the bridge. The rest (foundation, know-them, the other tactics and their answers) is still for the coach to compose, until the pieces are written and approved.
 2. The opening calls the group "Latter-day Saints" and the church "the Latter-day Saint church," not "Mormons," which their church asks others not to use.
 3. `argument-2` quotes their missionary manual, *Preach My Gospel* (2023), lesson 1, word for word.
+
+## Hebrew Israelites (`hebrew-israelites/fixed-pieces.md`)
+
+1. **No member has tried the spoken wording.** The lines answer what the groups have published or said on camera; none has yet been said to a Hebrew Israelite.
+2. **One of their own answers could not be heard.** Israel United in Christ lists a class called [The Curse of the Law](https://israelunite.org/iuic-videos/the-curse-of-the-law/), but its video is no longer open to the public (Dec. 25, 2026). It may hold their best answer to the first exposing question. A trainee who hears a new one should bring it back.
+3. The exposing questions, with what each answer costs, are `argument-27` to `argument-31`. The recorded answers to them are `their-answers-1` to `their-answers-7` and `their-answers-12`.
+4. Lines the writer made, where the material records none:
+    - `know-them-9`: the restatement of his view is put together from the SOP.
+    - `tactic-rescues`: the shifted burden has no example of his. The nearest are bank rows 49 and 105, where he asks for a verse; a trainee who has made the claim owes him one.
+    - `tactic-rhodes-scholar`: "Our teacher broke it down" is the SOP's example.
+5. The writer's sense of a text or a figure:
+    - `foundation-3`: "the fault is ours, never the law's" is drawn from Romans 7:12–13.
+    - `background-2`: "about a quarter" rounds 26 percent.
+6. `bridge-5` comes from bank row 103, and `bridge-6` from the bank's table of what moved people, not from the SOP's Turn to Christ.
+7. **What the pieces leave alone, on purpose.** They never argue about ancestry, and they take no side on who "Israel" is now, on the Sabbath, or on whether "us" in Galatians 3:13 means Israel or every believer. Faithful interpreters differ on these, and the argument stands without them.

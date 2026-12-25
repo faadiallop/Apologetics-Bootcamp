@@ -58,7 +58,7 @@ export const PRACTICE_TOPICS: Record<GroupId, Topic[]> = {
     { id: "many-churches", name: "So many churches", rows: [8, 13, 15, 16, 17, 21, 34, 35, 36, 37, 38, 39, 40, 41] },
   ],
   "hebrew-israelites": [
-    { id: "curse", name: "Is the curse still on Israel?", rows: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 29, 48, 111, 112] },
+    { id: "curse", name: "Who lifts the curse?", rows: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 29, 48, 111, 112] },
     { id: "which-law", name: "Which law does Galatians mean?", rows: [23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 73, 74, 109, 110, 111, 118, 123, 124, 136, 137] },
     { id: "nations", name: "Can the nations be saved?", rows: [21, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 49, 50, 51, 52, 53, 113, 114, 115, 116, 117, 119, 125, 126, 127, 128, 129, 130, 131, 134, 135, 140, 141, 142, 143] },
     { id: "commandments-grace", name: "Commandments and grace", rows: [5, 27, 28, 30, 31, 32, 33, 34, 35, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 75, 76, 77, 78, 89, 90, 120, 121, 122, 124, 132, 133, 136, 137, 138, 139] },
