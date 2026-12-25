@@ -307,11 +307,12 @@ export const NOT_SAVED =
 // next part he finishes once it has run long enough, and when a reply is its last. The second goes with every turn from
 // then on. While it said "the part in hand", the coach ended sittings that stayed open, at the first of two passes or
 // just after it, and told a beginner who was ready to go on, "The site says this sitting ends with the part we just
-// finished" (release runs 51732711307 and 51769552166).
+// finished" (release run 51769552166). Told only to go on as usual until then, he offered and began new rounds in the
+// sitting's last turns, whatever the first note says of them.
 export const WIND_DOWN =
   "this sitting is near its end, a few of his turns from now. If a practice conversation is running, bring the round to its close now: let the member, raising nothing new, come to his parting in this turn or the next, then coach the round. If a lesson is under way, finish it. Begin nothing that cannot be finished in those turns.";
 export const CLOSE_AT_PART_END =
-  "this sitting ends with the next part he finishes, not with one he finished before now. Go on as usual until then. In the turn that he passes a lesson or clears a tactic, tell him that the part is done, that it is a good place to stop, and what comes next time; do not begin another part, even if he is ready for it.";
+  "this sitting ends with the next part he finishes, not with one he finished before now. Go on as usual until then, but once the sitting is near its end, neither offer nor begin a new round: leave that for next time. In the turn that he passes a lesson or clears a tactic, with the last pass it needs, tell him that the part is done, that it is a good place to stop, and what comes next time; do not begin another part, even if he is ready for it.";
 export const LAST_REPLY =
   "this reply is the last of this sitting. If a practice conversation is running, end it now: give the member's parting, then coach the round, and mark its end. Then tell him this sitting is done and what comes next time. Begin nothing new.";
 

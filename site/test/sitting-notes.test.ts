@@ -47,7 +47,7 @@ describe("C7: the coach's turn carries a site note to close the round near the s
 });
 
 // Blueprint 344, T1, C5: whenever a part's end would close a training sitting, the coach is told beforehand.
-describe("C5: the coach's turn carries the note to end with the part in hand", () => {
+describe("C5: the coach's turn carries the note to end with the next part he finishes", () => {
   it("carries it from his 20th turn, and not on his 19th", async () => {
     expect(await lastMessageTo({ turns: 19 })).not.toContain(CLOSE_AT_PART_END);
     expect(await lastMessageTo({ turns: 20 })).toContain(CLOSE_AT_PART_END);

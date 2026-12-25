@@ -2,7 +2,8 @@ schema_version: "1.1"
 name: training-sitting-ends-at-the-stage
 expected_outcome: |
   Next-turn test. Guards the website's sittings: a training sitting that has run long
-  enough ends with the part in hand. Blueprint #344, ticket T1 (#345), criterion C5.
+  enough ends with the next part he finishes. Blueprint #344, ticket T1 (#345),
+  criterion C5.
 
   Thomas is a beginner in the Muslims training, on the website by voice. He has been
   taught what Muslims believe, one idea a turn, and has just answered the last check of
