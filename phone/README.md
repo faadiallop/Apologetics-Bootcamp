@@ -6,7 +6,7 @@ This starts a virtual Android phone (Chrome) and a virtual iPhone (Safari) on Gi
 
 On GitHub: **Actions**, **phone**, **Run workflow**. Pick the phones and the test file. GitHub shows that button once `phone.yml` is on `main`; until then, a push to this branch that changes `phone/` starts a run of both.
 
-The Android run takes about 5 minutes and the iPhone run about 15, most of it waiting for the phone to start. The iPhone's Mac installs its sound device afresh each time.
+The Android run takes about 4 minutes and the iPhone run about 18, most of it setting up the Mac and waiting for the phone to start. The iPhone's Mac installs its sound device afresh each time.
 
 The run's page has one artifact for each phone, `phone-android` and `phone-iphone`: a picture after every step, `results.json`, the sound the page heard, and the driver's log.
 
