@@ -290,7 +290,7 @@ function sittingWrites(
 }
 
 // Why a reply was spoken in the browser's voice and not the new one.
-const WHY_BROWSER = ["not downloaded", "couldn't download", "couldn't store", "can't run", "failed"];
+const WHY_BROWSER = ["not downloaded", "couldn't download", "can't run", "failed"];
 // What made the new voice on his device: its graphics chip or its processor.
 const VOICE_CHIPS = ["webgpu", "cpu"];
 
