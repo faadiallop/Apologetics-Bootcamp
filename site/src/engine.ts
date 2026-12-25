@@ -49,7 +49,7 @@ export interface Models {
    *  coaching made when the member took his leave, once his goodbye is said (src/prepared.ts). heard: what the trainee
    *  said in this turn, without the site's notes or the message that opens the session. */
   coach(messages: ChatMessage[], say?: Say, underWay?: boolean, canTry?: () => boolean, ready?: Ready, heard?: string): Promise<CoachReply>;
-  /** Makes the coaching of a practice whose member has just taken his leave, before the trainee's last words. made is
+  /** Makes the coaching of a practice whose member has just taken his leave, or whose end is near, before the trainee's last words. made is
    *  told of it when its parts are taken, and again when the search is done. */
   prepare?(messages: ChatMessage[], made: (coaching: Prepared) => void): Promise<void>;
   /** Has the coach's own materials ready in the API's cache, once a practice has begun, so that its first time-out waits
@@ -112,10 +112,12 @@ export interface Session extends SessionState {
   topic?: Topic;
   // The second try the ending offered and the trainee has not yet made or skipped (blueprint #511, D6).
   second?: SecondTry | null;
-  // When the coaching began to be made ready, what came of it, and how often that was done (src/prepared.ts).
+  // When the coaching began to be made ready, what came of it, and how often that was done at his leave (src/prepared.ts).
   preparing?: number;
   prepared?: string;
   preparations?: number;
+  // Whether it was also done near the talk's end, with no leave of his.
+  preparedNearEnd?: boolean;
   // The first session of its training, where an earlier one is: each later sitting is a session of its own.
   first?: string;
   // What was brought over from the earlier sittings, for the next to bring on.

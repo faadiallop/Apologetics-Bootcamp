@@ -520,7 +520,7 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
     const roundEnded = Boolean(result?.round?.startsWith("ended"));
     // The sitting stays open for a second try just offered, and closes after the try or its skip.
     const closes = Boolean(sitting && result && (trying || (!session.second && (closesAfter(sitting.plan, { partEnded, roundEnded }) || (mode === "practice" && roundEnded)))));
-    if (result && !closes) markLeave(session, Date.now());
+    if (result && !closes) markLeave(session, Date.now(), sitting?.plan.windDown);
     const writes = used.map(usageWrite);
     turnWritten = true;
     if (result) {
