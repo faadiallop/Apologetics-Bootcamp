@@ -40,3 +40,23 @@ export async function comeBack(page, { base, group, userId, today, setBack }) {
   await groups.click();
   await page.locator("#start").click();
 }
+
+/** The transcript's line at the break. It is nobody's: its speaker is neither the trainee nor the site. */
+export const breakLine = (name) => ({ speaker: "break", text: `[${name || "The trainee"} went home here, and came back the next day.]` });
+
+/**
+ * What the round's report takes from his saved sessions, one for each sitting, as the owner's page lists them:
+ * the checks on them, the lines of all of them with the older first, and the newest card that any of them holds.
+ * linesOf(id) gives a session's lines; answered is how many turns the site answered.
+ */
+export async function readSittings({ sessions, linesOf, answered, comesBack }) {
+  const older = [...(sessions ?? [])].sort((a, b) => a.started - b.started);
+  const saved = older.reduce((sum, s) => sum + s.turns, 0);
+  const lines = [];
+  for (const s of older) lines.push(...((await linesOf(s.id)) ?? []));
+  const checks = [{ name: "The owner's page shows the session with every turn", pass: older.length > 0 && saved === answered,
+    detail: older.length ? `${saved} turns saved, ${answered} answered` : "no session found" }];
+  if (comesBack) checks.push({ name: "He has two sessions, one for each sitting", pass: older.length === 2, detail: `${older.length} sessions` });
+  const card = older.filter((s) => s.card).sort((a, b) => b.last - a.last)[0]?.card ?? null;
+  return { checks, lines, card };
+}

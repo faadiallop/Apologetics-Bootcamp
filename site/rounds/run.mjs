@@ -11,12 +11,12 @@ import { coachingWaits, practiceChecks, turnLogReader, waits } from "./turn-log.
 import { practiceShapeChecks } from "./practice-shape.mjs";
 import { gradeTranscript } from "./grade.mjs";
 import { groupMaterial } from "./group-material.mjs";
-import { heardLines } from "./heard.mjs";
+import { heardTranscript } from "./heard.mjs";
 import { chance, fillPractice, membersOf, pickTopic, sitePicked, topicsOffered } from "./practice-sample.mjs";
 import { saysEnd, unheardReply, withoutSentenceMarks } from "./reply-marks.mjs";
 import { coachStepsReport } from "./coach-steps.mjs";
 import { roundCost } from "./round-cost.mjs";
-import { comeBack } from "./come-back.mjs";
+import { breakLine, comeBack, readSittings } from "./come-back.mjs";
 
 const SITE = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const args = parseArgs(process.argv.slice(2));
@@ -226,7 +226,7 @@ async function run() {
     const today = new Intl.DateTimeFormat("en-CA", { year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
     await comeBack(page, { base: BASE, group: round.group, userId, today, setBack: async (statements) => {
       await writeIn("back.sql", statements);
-      report.transcript.push({ speaker: "break", text: `[${round.name || "The trainee"} went home here, and came back the next day.]` });
+      report.transcript.push(breakLine(round.name));
       earlierTurns = traineeTurns;
       traineeTurns = 0;
       limit = round.comesBack;
@@ -268,28 +268,29 @@ async function run() {
   const users = await api("GET", "/api/admin/users", owner);
   const me = users.body?.users?.find?.((u) => u.name === "Site round");
   const sessions = me ? await api("GET", `/api/admin/sessions?user=${encodeURIComponent(me.id)}`, owner) : null;
-  const saved = sessions?.body?.sessions?.[0];
   const cost = roundCost(sessions?.body?.sessions);
   report.cost_usd = cost;
   check("The site recorded what the round cost", Boolean(sessions?.ok) && cost > 0, `$${cost.toFixed(2)}`);
   check("The round stayed within its cap", cost <= CAP, `$${cost.toFixed(2)} of $${CAP.toFixed(2)}`);
   const answered = turns.filter((t) => t.status === 200).length;
-  check("The owner's page shows the session with every turn", saved && saved.turns === answered,
-    saved ? `${saved.turns} turns saved, ${answered} answered` : "no session found");
+  const sittings = await readSittings({
+    sessions: sessions?.body?.sessions, answered, comesBack: round.practiceTopic ? 0 : round.comesBack,
+    linesOf: async (id) => (await api("GET", `/api/admin/session?id=${encodeURIComponent(id)}`, owner)).body?.lines,
+  });
+  for (const c of sittings.checks) check(c.name, c.pass, c.detail);
 
-  if (round.practice) for (const c of practiceChecks(logged, Boolean(saved?.card))) check(c.name, c.pass, c.detail);
+  if (round.practice) for (const c of practiceChecks(logged, Boolean(sittings.card))) check(c.name, c.pass, c.detail);
   if (round.practiceTopic) for (const c of practiceShapeChecks(turns)) check(c.name, c.pass, c.detail);
   if (round.practiceTopic) {
     const ended = logged.find((t) => t.round === "ended: practice");
     check("The coach marked the practice conversation's end", Boolean(ended), ended ? "" : `turns: ${logged.map((t) => t.round ?? "-").join(", ")}`);
     const cards = await api("GET", "/api/cards", code);
-    check("Practice saved nothing to the card", !saved?.card && cards.ok && cards.body?.groups?.[round.group] === null,
-      saved?.card ? "the session has a card" : `the group on the cards endpoint: ${JSON.stringify(cards.body?.groups?.[round.group] ?? null)}`);
+    check("Practice saved nothing to the card", !sittings.card && cards.ok && cards.body?.groups?.[round.group] === null,
+      sittings.card ? "the session has a card" : `the group on the cards endpoint: ${JSON.stringify(cards.body?.groups?.[round.group] ?? null)}`);
   }
 
-  const kept = saved ? await api("GET", `/api/admin/session?id=${encodeURIComponent(saved.id)}`, owner) : null;
-  if (Array.isArray(kept?.body?.lines)) report.lines = kept.body.lines;
-  if (saved?.card) report.card = saved.card;
+  if (sittings.lines.length) report.lines = sittings.lines;
+  if (sittings.card) report.card = sittings.card;
   report.ended = failedTurn ? `A turn failed (${failedTurn})`
     : stoppedBySite ? `The site stopped the training: ${why}`
     : stoppedHimself ? "The trainee stopped"
@@ -329,7 +330,7 @@ async function traineeSays(instructions, transcript) {
 }
 
 function asHeard(transcript) {
-  return transcript.map((l) => (l.speaker === "trainee" ? `You: ${l.text}` : heardLines(HEARD, l.text))).join("\n\n");
+  return heardTranscript(transcript, "You", HEARD);
 }
 
 async function askAfterwards(round, transcript) {
