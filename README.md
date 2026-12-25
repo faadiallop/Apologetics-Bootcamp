@@ -1,6 +1,6 @@
 # Apologetics Boot Camp
 
-A Claude skill that trains a Christian, from beginner up, to bring Muslims, Jehovah's Witnesses, Jewish people, atheists, or members of any false religion or cult, to Christ. It explains the method, teaches a beginner each part before testing it, drills in spoken role-play, coaches after each conversation, and keeps going until the trainee can do it himself and teach someone else.
+A Claude skill that trains a Christian, from beginner up, to bring Muslims, Jehovah's Witnesses, Jewish people, atheists, Latter-day Saints, Sikhs, or members of any false religion or cult, to Christ. It explains the method, teaches a beginner each part before testing it, drills in spoken role-play, coaches after each conversation, and keeps going until the trainee can do it himself and teach someone else.
 
 The skill and the SOPs it trains from are in this repo. The thought-and-word rules it applies when it coaches are kept in [faadiallop/foundations](https://github.com/faadiallop/foundations), in the `thought-and-word` plugin.
 
@@ -53,6 +53,11 @@ skills/
         20-response-bank-latter-day-saints.md
         21-training-plans-latter-day-saints.md
         fixed-pieces.md
+      sikhism/
+        16-sikhism.md                  The Torn Account
+        20-response-bank-sikhism.md
+        21-training-plans-sikhism.md
+        fixed-pieces.md
     fixed/                 Notes on the fixed pieces: their layout, and what the author is asked to check
     VERSION                The stamp of SKILL.md, so a saved copy can tell whether it is current
 ```
@@ -97,7 +102,7 @@ The training is by voice only: you speak, and the coach answers aloud. The coach
 - **Not a beginner?** You go straight into practice conversations and are taught only what you miss.
 - **Practice goes where you struggle.** The coach marks each moment that called for one of Koukl's tactics, finds the ones you miss most, and drills them one at a time, in the order of his book, except that the steamroller is drilled with the rescues, since both keep control of the conversation.
 - **Voice only.** Start it in voice mode. Nothing is taught or practised in writing, because the conversations it trains for are spoken.
-- **Groups covered so far:** Muslims, Jehovah's Witnesses, Jewish people, atheists, and, in draft, Eastern Orthodox Christians and Roman Catholics on icon veneration, and Latter-day Saints. For any other group the coach tells you there is no approved material yet and teaches nothing for it; you can ask the author for it on GitHub.
+- **Groups covered so far:** Muslims, Jehovah's Witnesses, Jewish people, atheists, and, in draft, Eastern Orthodox Christians and Roman Catholics on icon veneration, Latter-day Saints, and Sikhs. For any other group the coach tells you there is no approved material yet and teaches nothing for it; you can ask the author for it on GitHub.
 - **Training log.** The coach keeps a short card for each session in plain words: what you learned, how you did, your count on each tactic, your hard tactics, what's next, and passages to review. It saves the card to your training log after each drill or conversation, without asking, so a call that ends early loses nothing, and reads your newest card there as soon as it knows the group. The author's log is the Training log tab of the *Apologetics SOPs* doc; anyone else's is a doc of his own, titled "Boot camp training log," which the coach creates with the first card. New objections you meet go on your card, and you can send them to the author as an issue on this repo. This repo's issues are kept for new objections only; the author keeps requests for changes to the boot camp elsewhere. A tactic you find hard stays on your list until you clear it.
 
 ## The training path
@@ -116,3 +121,4 @@ The files in `skills/apologetics-boot-camp/sops/` are the true copy. The *Apolog
 ## Credits
 
 - Qur'an quotations: Translation by Talal Itani, [ClearQuran.com](https://clearquran.com), used under [CC BY-ND 4.0](https://creativecommons.org/licenses/by-nd/4.0/), which allows no change to its words. Q 5:48 is quoted from Marmaduke Pickthall's translation (1930).
+- Guru Granth Sahib quotations: English by Dr. Sant Singh Khalsa, read at [SriGranth.org](https://www.srigranth.org). We quote single lines and give each its page.

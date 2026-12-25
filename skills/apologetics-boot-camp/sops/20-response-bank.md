@@ -1,6 +1,6 @@
 # Response Bank
 
-Common responses each SOP meets, gathered online, for agents to use in role-play. Last gathered Dec 21, 2026 (Promise Kept, from written sources); Nov 27, 2026 (members of other kinds, ordinary conversations at the door and on the street, and answers to the gospel, all from written sources); Nov 26, 2026 (debate transcripts for all four groups; Icon Veneration, with YouTube arguments); Nov 25, 2026 (Borrowed Ground debates); Nov 23, 2026 (Borrowed Ground); Nov 22, 2026 (the rest).
+Common responses each SOP meets, gathered online, for agents to use in role-play. Last gathered Dec 25, 2026 (Torn Account, from written sources); Dec 21, 2026 (Promise Kept, from written sources); Nov 27, 2026 (members of other kinds, ordinary conversations at the door and on the street, and answers to the gospel, all from written sources); Nov 26, 2026 (debate transcripts for all four groups; Icon Veneration, with YouTube arguments); Nov 25, 2026 (Borrowed Ground debates); Nov 23, 2026 (Borrowed Ground); Nov 22, 2026 (the rest).
 
 ## How agents use this bank
 
@@ -51,6 +51,14 @@ An agent playing the other side draws its answers from this bank, so trainees me
 | Promise Kept | Active member | Thin. A neighbor or coworker; warm and family-minded; "I know the church is true"; knows few Bible verses; feels the faith of his family and temple is bound up in the question |
 | Promise Kept | Fading member | Thin. Still attends for family; troubled by things he has read about church history; half agrees, then pulls back |
 | Promise Kept | Ex-member, done with religion | Thin. Left the church and now distrusts all churches; takes Christianity for more of the same; open about what leaving cost him |
+| Torn Account | Cultural Sikh | Raised in a Sikh family, cut his hair; warm; "all paths lead to God" and "be a good person"; knows the kirtan and the free kitchen better than the meaning of the hymns; may never have thought about the account |
+| Torn Account | Gurdwara volunteer | Serves in the free kitchen each week; sincere and generous; "God forgives, we just have to ask"; loves the hymns; hospitable, and hurt if his Gurus are slighted |
+| Torn Account | Initiated Sikh | Has taken amrit and keeps the five signs; rises before dawn; "no one can take the place of another"; says his account was wiped clean when he took amrit; brings the Forty and the martyrs; courteous and firm |
+| Torn Account | Student speaker | Runs the campus stall and has learned from Basics of Sikhi videos: "this concept of sacrifice is very pagan," "Christ was already out there, forgiving people"; brings up converts, 1984 and the empire; quick; may steamroll |
+| Torn Account | Gurdwara reader | A granthi: learned, gentle, unhurried; answers with a line of the Granth and its meaning; "the True Guru has paid off my debt"; God is never born; asks good questions back |
+| Torn Account | Reformist Sikh | Says that the judge of the dead and his account books are a picture, and that the hymns are about how a man lives now; reads his own scripture closely; friendly to argument |
+| Torn Account | Convert to Sikhism | Thin. Raised in a church, now an initiated Sikh; the God he was taught felt distant; loves the equality the Gurus preached; honors Jesus as one with God, but not as God; glad to tell his story |
+| Torn Account | Doubting Sikh | Thin. Keeps his name and his family's customs; has done the rites and found no peace, or doubts that God is there while tyrants go unpunished; guarded, because his family would be hurt |
 
 **Rules for the role-player**
 

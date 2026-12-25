@@ -94,3 +94,22 @@ Three kinds of point recur in every group:
 1. **A first draft, thinner than the others.** It holds the two openings and a few pieces of background, argument, one tactic, the gospel and the bridge. The rest (foundation, know-them, the other tactics and their answers) is still for the coach to compose, until the pieces are written and approved.
 2. The opening calls the group "Latter-day Saints" and the church "the Latter-day Saint church," not "Mormons," which their church asks others not to use.
 3. `argument-2` quotes their missionary manual, *Preach My Gospel* (2023), lesson 1, word for word.
+
+## Sikhs (`sops/sikhism/fixed-pieces.md`)
+
+1. **Nobody from a Sikh home has heard the wording,** neither a Sikh nor a Christian who was one. It was drafted from written sources on Dec. 25, 2026. If your church has such a person, their ear is worth more than any check here.
+2. Examples the writer built, since the material records none:
+    - `tactic-rescues`: he explains a hymn from the Punjabi.
+    - `tactic-sibling-rivalry`: "Which of these two do you hold?", from the method's sample question.
+    - `tactic-rhodes-scholar`: a follower repeats what his teacher says of sacrifice. In the bank (row 15) the teacher says it himself.
+    - `tactic-turnabout`: the reply to "How can there be an exclusivist God?" Bank row 50 answers it another way.
+3. `argument-24`: its question comes from bank row 21, not the SOP.
+4. The exposing questions and their recorded escapes are in `argument-20` to `27`. The SOP's four points on "no one can take the place of another" are split over `their-answers-6` to `9`.
+5. `background-5`: a visitor need not bow to the Granth, and the sweet given out at worship (*karah parshad*) is left to each man's conscience, because Christians differ on it. Your own rule may be stricter or freer.
+6. `background-7`: "most" and "fewer than one in five" are Pew's 62% and 18%, and hold for India only.
+7. `know-them-7`: the two teachers quoted are bank rows 1 and 85.
+8. `argument-15` says, "We have found no line that says it cost God pain or life." That is as far as our search went, not a proof that there is none.
+9. `bridge-8`: the twenty-two readings of John are one man's account.
+10. Pages of the Granth are spoken as "page five hundred fifty-three." A Sikh says *ang* for page; the pieces never use the word.
+11. Punjabi words (gurdwara, langar, Khalsa, amrit, kirpan, Waheguru, haumai, mukti) may trip the site's voice. Hear them once before approving.
+12. The Granth's English is Dr. Sant Singh Khalsa's, and it is in copyright. The pieces quote single lines of it, and we have asked no one's leave.
