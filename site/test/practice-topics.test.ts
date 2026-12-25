@@ -41,22 +41,35 @@ describe("a practice's topic, for the kind of member it is played with", () => {
   };
 
   it("leaves out the rows marked for another kind, and keeps his own and the unmarked", () => {
-    expect(start("islam", "crucifixion", "Layperson").topic.rows).toEqual([16, 52, 56, 62, 84, 85, 86, 88, 89, 90]);
-    expect(start("islam", "crucifixion", "Ahmadi").topic.rows).toEqual(PRACTICE_TOPICS.islam.find((t) => t.id === "crucifixion")!.rows);
-    expect(start("jehovahs-witnesses", "john-6", "Elder").topic.rows).toEqual([3, 4, 5, 70]);
+    expect(start("islam", "crucifixion", "Layperson").topic.rows).toEqual([16, 52, 56, 62, 84, 85, 86, 88, 89, 90, 129, 135, 136, 137, 138, 206, 212, 213, 238, 239]);
+    // Row 139 is the Shia's and row 140 the Quran-only's.
+    expect(start("islam", "crucifixion", "Ahmadi").topic.rows).toEqual(PRACTICE_TOPICS.islam.find((t) => t.id === "crucifixion")!.rows.filter((r) => r !== 139 && r !== 140));
+    expect(start("jehovahs-witnesses", "john-6", "Elder").topic.rows).toEqual([3, 4, 5, 70, 94, 96, 98, 102, 103, 201]);
     const { topic, member } = start("islam", "crucifixion", "Layperson");
-    expect(newPracticeSession("2026-12-25", topic, member).header).toContain("drawn from rows 16, 52, 56, 62, 84, 85, 86, 88, 89, 90 of");
+    expect(newPracticeSession("2026-12-25", topic, member).header).toContain("drawn from rows 16, 52, 56, 62, 84, 85, 86, 88, 89, 90, 129, 135, 136, 137, 138, 206, 212, 213, 238, 239 of");
   });
 
+  // The fewest that any kind of member had on a topic was four, until the topics were filled out from the groups' own
+  // sources (Dec 25, 2026). It is eight now, and six for the Anglo-Catholic, who says neither church's own rows.
   it("gives no kind of member in any group a row marked with another's name, and each enough to say", () => {
     for (const g of GROUP_IDS) {
       const claims = new Map(bankClaims(g));
       for (const t of PRACTICE_TOPICS[g]) for (const member of practiceMembers(g)) {
         const { rows } = start(g, t.id, member).topic;
-        expect(rows.length, `${g}, ${t.id}, ${member}`).toBeGreaterThanOrEqual(4);
+        expect(rows.length, `${g}, ${t.id}, ${member}`).toBeGreaterThanOrEqual(member === "Anglo-Catholic" ? 6 : 8);
         for (const other of practiceMembers(g).filter((m) => m !== member))
           for (const r of rows) expect(claims.get(r)!.startsWith(`*${other}:*`), `${g}, ${t.id}, ${member}: row ${r} is the ${other}'s`).toBe(false);
       }
     }
+  });
+
+  it("gives no cradle member a row marked with the other church, and a convert or a priest, who may be of either, both", () => {
+    const claims = new Map(bankClaims("icon-veneration"));
+    const churches = (member: string) => new Set(PRACTICE_TOPICS["icon-veneration"].flatMap((t) => start("icon-veneration", t.id, member).topic.rows)
+      .flatMap((r) => claims.get(r)!.match(/^\*(?:[^*]*, )?(Orthodox|Catholic)\b[^*]*\*/)?.[1] ?? []));
+    expect(churches("Cradle Orthodox")).toEqual(new Set(["Orthodox"]));
+    for (const member of ["Cradle Catholic", "Eastern Catholic"]) expect(churches(member), member).toEqual(new Set(["Catholic"]));
+    for (const member of ["Convert apologist", "Priest"]) expect(churches(member), member).toEqual(new Set(["Orthodox", "Catholic"]));
+    expect(churches("Anglo-Catholic")).toEqual(new Set());
   });
 });

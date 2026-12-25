@@ -4,10 +4,11 @@ import { DatabaseSync } from "node:sqlite";
 import { fileURLToPath } from "node:url";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { hashCode } from "../src/auth";
+import { coachRequest } from "../src/anthropic";
 import { WIND_DOWN } from "../src/engine";
 import worker from "../src/index";
 import type { Env } from "../src/index";
-import { PRACTICE_TOPICS, personas } from "../src/practice";
+import { PRACTICE_TOPICS, moreFor, personas } from "../src/practice";
 
 // Blueprint 344, T2: a practice conversation, through the Worker's turn endpoint.
 
@@ -236,6 +237,20 @@ describe("C14: a practice start names its group and a topic from its list, or an
 });
 
 describe("C22: a practice start may name a kind of member", () => {
+  // The practice rounds before a release run through the local bridge, so rows that it alone lacked would go unseen there.
+  it("gives him, and then the coach, the group's further responses for his topic, at each call through the local bridge", async () => {
+    const { env } = await site();
+    const [topic] = PRACTICE_TOPICS.islam, more = moreFor("islam", topic, "Layperson");
+    const given = (part: "member" | "coach") => coachRequest("islam", "practice", part, more).system.map((block) => block.text);
+    const begun = await startPractice(env, { topic: topic.id, member: "Layperson" }, { text: "Here's Omar. <member>Your book was changed.</member>", tools: [{ name: "start_practice", input: {} }] });
+    const calls = asked.length;
+    await turn(env, said({ session_id: begun.session_id }), { text: "<member>God knows.</member>" });
+    await turn(env, said({ session_id: begun.session_id, text: "Time out." }), { text: "Time out. Coach here." });
+    expect(given("member").at(-1)).toContain("group-responses-for-this-conversation.md");
+    expect(asked[0].system).toEqual(given("member"));
+    expect(asked.slice(calls).map((call) => call.system)).toEqual([given("member"), given("coach")]);
+  });
+
   it("has the coach play the kind named", async () => {
     const { env } = await site();
     expect((await startPractice(env, { topic: "any", member: "Academic" })).status).toBe(200);

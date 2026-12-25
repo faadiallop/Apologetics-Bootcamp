@@ -36,7 +36,7 @@ Since Dec 12, 2026, who may merge follows the one merge rule for all the author'
 
 - The checks listed in the measure's README: BSB quotations (now including the fixed pieces and the site's prompts), references, named files, bank rows, the stamp, the fixed pieces and the skill's length.
 - **Compared with `next`.** Some checks report INSPECT: something a person should look at, which a script cannot judge. An INSPECT item that the change brings in blocks it from merging itself.
-- **Additions only, where records must not change.** In the journal, the harvest log and the response bank, no existing line changes and no row is given a new number, since the training plans cite rows by number.
+- **Additions only, where records must not change.** In the journal, the harvest log and the response bank, no existing line changes and no row is given a new number, since the training plans cite rows by number. A new row goes at the end of the group's further responses (`22-more-responses-<group>.md`), with the next number. The site's training reads the bank (`20-response-bank-<group>.md`) at every turn, so each row added there leaves a sitting fewer turns before its limit of cost.
 - **Protected text untouched.** Lines carrying Scripture, approved fixed files, and the `Status:` lines of the fixed files.
 - **Links and planted instructions.** No new web address outside a list (the Bible text's source, this repo, the harvest's sources), and no new text that tells the coach to fetch, ignore or obey something. A word filter is easily dodged, so this check only catches the careless; review E is the real guard.
 - **Privacy.** No email addresses or phone numbers, and no real trainee's name. The names are kept as scrambled codes (hashes) in a CI secret, refreshed from the site's list of users, since the repo is public (measure rule 5).
@@ -110,7 +110,7 @@ The reader's token is limited so that the one agent that reads untrusted text ca
 | The logs show | What happens |
 | --- | --- |
 | The coach broke a rule in `SKILL.md` | A PR with the test first, then the fix |
-| A new objection or escape | A response bank row, the member's words only, from a public source; one drawn from the logs goes to the author as an issue |
+| A new objection or escape | A row at the end of the group's further responses, the member's words only, from a public source; one drawn from the logs goes to the author as an issue |
 | A site fault | A site fix with a test |
 | The content looks wrong | An issue for the author, never a fix |
 | Trainees find something hard | A note in the journal, never a fix |

@@ -442,8 +442,8 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
   // The bridge asks the check itself for the ending's claim, so only the second try asks it from here (issue #522).
   const findInTry = findAnswer ?? (mode === "practice" && onSubscription(env, request) ? makeBridgeCheck(bridgeUrl) : undefined);
   const models = onSubscription(env, request)
-    ? makeBridgeModels(bridgeUrl, id, group, record, mode, findInTry)
-    : makeModels(env.ANTHROPIC_API_KEY, group, record, mode, findAnswer, mode === "practice" ? makeFitCheck(env.ANTHROPIC_API_KEY, record) : undefined);
+    ? makeBridgeModels(bridgeUrl, id, group, record, mode, findInTry, session.topic?.more)
+    : makeModels(env.ANTHROPIC_API_KEY, group, record, mode, findAnswer, mode === "practice" ? makeFitCheck(env.ANTHROPIC_API_KEY, record) : undefined, session.topic?.more);
   // A second try is offered only while the sitting has a turn left for it and its cost is under the practice's stop; the
   // owner has no sittings, so none of these limits (blueprint #511, C30).
   const canTry = () =>

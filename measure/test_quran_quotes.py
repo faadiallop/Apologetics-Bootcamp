@@ -58,7 +58,7 @@ class QuranQuotes(unittest.TestCase):
                          ['"So let the people of the Gospel judge" (Q 5:47)'])
 
     def test_every_referenced_quotation_is_itanis(self):
-        for name in ("10-islam.md", "20-response-bank-islam.md", "21-training-plans-islam.md"):
+        for name in ("10-islam.md", "20-response-bank-islam.md", "21-training-plans-islam.md", "22-more-responses-islam.md"):
             with self.subTest(name):
                 self.assertEqual(misquoted(read(ISLAM, name)), [])
 

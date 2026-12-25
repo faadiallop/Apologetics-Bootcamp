@@ -7,31 +7,37 @@ import plans from "../../skills/apologetics-boot-camp/sops/21-training-plans.md"
 import islamSop from "../../skills/apologetics-boot-camp/sops/islam/10-islam.md";
 import islamBank from "../../skills/apologetics-boot-camp/sops/islam/20-response-bank-islam.md";
 import islamPlan from "../../skills/apologetics-boot-camp/sops/islam/21-training-plans-islam.md";
+import islamMore from "../../skills/apologetics-boot-camp/sops/islam/22-more-responses-islam.md";
 import islamFixed from "../../skills/apologetics-boot-camp/sops/islam/fixed-pieces.md";
 
 import jwSop from "../../skills/apologetics-boot-camp/sops/jehovahs-witnesses/11-jehovahs-witnesses.md";
 import jwBank from "../../skills/apologetics-boot-camp/sops/jehovahs-witnesses/20-response-bank-jehovahs-witnesses.md";
 import jwPlan from "../../skills/apologetics-boot-camp/sops/jehovahs-witnesses/21-training-plans-jehovahs-witnesses.md";
+import jwMore from "../../skills/apologetics-boot-camp/sops/jehovahs-witnesses/22-more-responses-jehovahs-witnesses.md";
 import jwFixed from "../../skills/apologetics-boot-camp/sops/jehovahs-witnesses/fixed-pieces.md";
 
 import jewishSop from "../../skills/apologetics-boot-camp/sops/jewish-people/12-jewish-people.md";
 import jewishBank from "../../skills/apologetics-boot-camp/sops/jewish-people/20-response-bank-jewish-people.md";
 import jewishPlan from "../../skills/apologetics-boot-camp/sops/jewish-people/21-training-plans-jewish-people.md";
+import jewishMore from "../../skills/apologetics-boot-camp/sops/jewish-people/22-more-responses-jewish-people.md";
 import jewishFixed from "../../skills/apologetics-boot-camp/sops/jewish-people/fixed-pieces.md";
 
 import atheismSop from "../../skills/apologetics-boot-camp/sops/atheism/13-atheism.md";
 import atheismBank from "../../skills/apologetics-boot-camp/sops/atheism/20-response-bank-atheism.md";
 import atheismPlan from "../../skills/apologetics-boot-camp/sops/atheism/21-training-plans-atheism.md";
+import atheismMore from "../../skills/apologetics-boot-camp/sops/atheism/22-more-responses-atheism.md";
 import atheismFixed from "../../skills/apologetics-boot-camp/sops/atheism/fixed-pieces.md";
 
 import iconSop from "../../skills/apologetics-boot-camp/sops/icon-veneration/14-icon-veneration.md";
 import iconBank from "../../skills/apologetics-boot-camp/sops/icon-veneration/20-response-bank-icon-veneration.md";
 import iconPlan from "../../skills/apologetics-boot-camp/sops/icon-veneration/21-training-plans-icon-veneration.md";
+import iconMore from "../../skills/apologetics-boot-camp/sops/icon-veneration/22-more-responses-icon-veneration.md";
 import iconFixed from "../../skills/apologetics-boot-camp/sops/icon-veneration/fixed-pieces.md";
 
 import ldsSop from "../../skills/apologetics-boot-camp/sops/latter-day-saints/15-latter-day-saints.md";
 import ldsBank from "../../skills/apologetics-boot-camp/sops/latter-day-saints/20-response-bank-latter-day-saints.md";
 import ldsPlan from "../../skills/apologetics-boot-camp/sops/latter-day-saints/21-training-plans-latter-day-saints.md";
+import ldsMore from "../../skills/apologetics-boot-camp/sops/latter-day-saints/22-more-responses-latter-day-saints.md";
 import ldsFixed from "../../skills/apologetics-boot-camp/sops/latter-day-saints/fixed-pieces.md";
 
 import coachPreamble from "../prompts/coach-on-the-site.md";
@@ -41,17 +47,20 @@ interface Group {
   name: string;
   sop: string;
   bank: string;
+  /** More of what its members say, numbered on from the bank, for practice alone. Training reads all it is given at each of
+   *  his turns, and with these rows a sitting begun with nothing in the cache would come to its limit of cost after about half as many. */
+  more?: string;
   plan: string;
   fixed: string;
 }
 
 export const GROUPS: Record<string, Group> = {
-  islam: { name: "Muslims", sop: islamSop, bank: islamBank, plan: islamPlan, fixed: islamFixed },
-  "jehovahs-witnesses": { name: "Jehovah's Witnesses", sop: jwSop, bank: jwBank, plan: jwPlan, fixed: jwFixed },
-  "jewish-people": { name: "Jewish people", sop: jewishSop, bank: jewishBank, plan: jewishPlan, fixed: jewishFixed },
-  atheism: { name: "Atheists", sop: atheismSop, bank: atheismBank, plan: atheismPlan, fixed: atheismFixed },
-  "icon-veneration": { name: "Icon veneration", sop: iconSop, bank: iconBank, plan: iconPlan, fixed: iconFixed },
-  "latter-day-saints": { name: "Latter-day Saints", sop: ldsSop, bank: ldsBank, plan: ldsPlan, fixed: ldsFixed },
+  islam: { name: "Muslims", sop: islamSop, bank: islamBank, more: islamMore, plan: islamPlan, fixed: islamFixed },
+  "jehovahs-witnesses": { name: "Jehovah's Witnesses", sop: jwSop, bank: jwBank, more: jwMore, plan: jwPlan, fixed: jwFixed },
+  "jewish-people": { name: "Jewish people", sop: jewishSop, bank: jewishBank, more: jewishMore, plan: jewishPlan, fixed: jewishFixed },
+  atheism: { name: "Atheists", sop: atheismSop, bank: atheismBank, more: atheismMore, plan: atheismPlan, fixed: atheismFixed },
+  "icon-veneration": { name: "Icon veneration", sop: iconSop, bank: iconBank, more: iconMore, plan: iconPlan, fixed: iconFixed },
+  "latter-day-saints": { name: "Latter-day Saints", sop: ldsSop, bank: ldsBank, more: ldsMore, plan: ldsPlan, fixed: ldsFixed },
 };
 
 const file = (name: string, text: string) => `\n\n<file name="${name}">\n${text.trim()}\n</file>`;
@@ -92,36 +101,67 @@ export const memberRules = (): string => (skill.split("\n").find((l) => l.starts
 const cells = (line: string): string[] => (line.startsWith("|") ? line.split(/(?<!\\)\|/).slice(1, -1).map((c) => c.trim()) : []);
 const row = (...c: string[]) => `| ${c.join(" | ")} |`;
 
+/** Whom a practice's call to the model is for: the member's next line, or the coach's hint or coaching. */
+export type Part = "member" | "coach";
+
+/** A source without its web address. The member names a book or a site when he is asked how he knows, never an address,
+ *  and the addresses were more than a tenth of what each of his lines read and paid for. A bracket that holds only a site's
+ *  address, such as "([jw.org](https://...))", goes whole; any other link leaves its words. */
+const ADDRESS_ALONE = /\s*\(\[[\w-]+(?:\.[\w-]+)+\]\([^)]*\)\)/g;
+const named = (source: string): string => source.replace(ADDRESS_ALONE, "").replace(/\[([^\]]*)\]\([^)]*\)/g, "$1");
+
+/** A table with each source by its name alone. The member's is without the trainee's replies, and only the coach's has them. */
+const given = (text: string, part: Part): string =>
+  text.split("\n").map((l) => { const c = cells(l); return c.length === 4 ? row(c[0], c[1], named(c[2]), ...(part === "coach" ? [c[3]] : [])) : l; }).join("\n").trim();
+/** The trainee's reply to each row of a table, by the row's number. */
+const replyRows = (text: string): string => text.split("\n").map(cells).filter((c) => c.length === 4).map((c) => row(c[0], c[3])).join("\n");
+
 /** A group's bank and its "Their answers" for a practice, in two parts: what the member says, and what the trainee
  *  answers, for the coach alone. The debate lines and what moved those who turned, under the bank's later headings, are
  *  the trainee's too. */
 export function practiceMaterials(bank: string, theirs: string): { his: string; replies: string } {
   const [first, ...rest] = bank.trim().split(/\n(?=## )/);
-  const rows = first.split("\n");
-  const four = rows.map(cells).filter((c) => c.length === 4);
   const claims = theirs.split("\n").map(cells).filter((c) => c.length === 3 && c[0] !== "They say" && !/^-+$/.test(c[0])).map((c) => `- ${c[0]}`);
   return {
-    his: rows.map((l) => (cells(l).length === 4 ? row(...cells(l).slice(0, 3)) : l)).join("\n").trim() + `\n\n### What else his people say (the SOP's Section B′)\n\n${claims.join("\n")}`,
+    his: given(first, "member") + `\n\n### What else his people say (the SOP's Section B′)\n\n${claims.join("\n")}`,
     replies: "For you as the coach, at a time-out and at the end. The member has heard none of this: he answers only what the trainee has said aloud.\n\n" +
-      `## The trainee's reply to each row of the response bank\n\n${[four.map((c) => row(c[0], c[3])).join("\n"), ...rest, theirs].map((part) => part.trim()).join("\n\n")}`,
+      `## The trainee's reply to each row of the response bank\n\n${[replyRows(first), ...rest, theirs].map((part) => part.trim()).join("\n\n")}`,
   };
 }
 
-/** Whom a practice's call to the model is for: the member's next line, or the coach's hint or coaching. */
-export type Part = "member" | "coach";
+/** The rows of a group's second file that a practice is given (moreFor in src/practice.ts chooses them): those that every
+ *  practice on the group is, and those for this one alone. */
+export interface More {
+  every: number[];
+  here: number[];
+}
+
+/** A group's second file, or its table alone, with these rows and no others. */
+const only = (more: string, numbers: number[]): string => {
+  const kept = new Set(numbers);
+  return more.trim().split("\n").filter((l) => !/^\| *\d+ *\|/.test(l) || kept.has(Number(cells(l)[0]))).join("\n");
+};
+const table = (text: string): string => text.split("\n").filter((l) => l.startsWith("|")).join("\n");
 
 /** What a practice's call is given, in blocks that are cached apart. The coach's begins with the member's, so that both
  *  read the one cache, and adds the trainee's replies. A member's call never holds them: with them in his sight and a
  *  rule against using them, he said two of the bank's replies before the trainee had, in two tries of two (release run
- *  51723506915, atheists, rows 98 and 99). */
-export function practiceSystem(groupId: string, part: Part): string[] {
-  const g = GROUPS[groupId];
+ *  51723506915, atheists, rows 98 and 99). The last block holds the rows for this practice alone, so that the next one on
+ *  the group finds all the rest in the cache. A practice begun before the second files came has no more. */
+export function practiceSystem(groupId: string, part: Part, more?: More): string[] {
+  const g = GROUPS[groupId], coach = part === "coach";
+  const every = g.more && more?.every.length ? only(g.more, more.every) : "";
+  const here = g.more && more?.here.length ? table(only(g.more, more.here)) : "";
   const shared = practicePreamble.trim() + "\n\n## The member's rules\n\n" + memberRules() + file("thought-and-word-rules/SKILL.md", rules) + file("sops/20-response-bank.md", bank);
   const { his, replies } = practiceMaterials(g.bank, theirAnswers(g.sop));
   const own =
     `The person has chosen this group: ${g.name}. Its materials follow.` +
-    file("sops/group-response-bank.md", his);
-  return [shared, own, ...(part === "coach" ? [file("sops/group-replies-for-the-coach.md", replies).trim()] : [])];
+    file("sops/group-response-bank.md", his) + (every && file("sops/group-more-responses.md", given(every, "member")));
+  const forTheCoach = file("sops/group-replies-for-the-coach.md", replies) + (every && file("sops/group-more-replies-for-the-coach.md", replyRows(every)));
+  const forThisOne = here && file("sops/group-responses-for-this-conversation.md",
+    "More rows of the response bank, for this conversation: those on its topic, and any marked for his kind of member or for a church he may be of." +
+    (coach ? " The last column is the trainee's reply, for you as the coach. The member has heard none of it." : "") + "\n\n" + given(here, part));
+  return [shared, own, ...(coach ? [forTheCoach.trim()] : []), ...(forThisOne ? [forThisOne.trim()] : [])];
 }
 
 const RESTATING = "Once the trainee has answered his point directly";

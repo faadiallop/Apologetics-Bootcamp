@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { whyDown } from "../src/coach-down";
 import worker from "../src/index";
 import type { Env } from "../src/index";
+import { practiceStart } from "../src/practice";
 import { json, openPage, type OpenedPage } from "./page-harness";
 
 // Dec 23, 2026: on the live site a practice stopped with "The coach could not answer 400", said in the coach's voice,
@@ -30,7 +31,7 @@ const answered = (text: string) => {
 };
 
 let anthropic: () => Response;
-let sent: { tools: { name: string; strict?: boolean }[]; model: string; max_tokens: number; system: { text: string }[] }[] = [];
+let sent: { tools: { name: string; strict?: boolean }[]; model: string; max_tokens: number; system: { text: string; cache_control?: object }[] }[] = [];
 let env: Env;
 let version = "v1";
 
@@ -223,8 +224,12 @@ describe("the release's check of the live coach", () => {
     expect(new Set(sent.map((s) => s.model))).toEqual(new Set([coachRequest("islam").model]));
     expect(JSON.stringify(sent.map((s) => s.system)).length).toBeLessThan(1500);
     // As many cached blocks as the site sends at the most, since the API refuses a request with too many.
-    expect(sent.map((s) => s.system.length)).toEqual((["training", "practice"] as const).map((m) => coachRequest("islam", m, "coach").system.length));
-    expect(sent[1].system).toHaveLength(3);
+    const start = practiceStart("islam", {}, () => 0);
+    if ("error" in start) throw new Error(start.error);
+    const fullest = [coachRequest("islam"), coachRequest("islam", "practice", "coach", start.topic.more)];
+    expect(sent.map((s) => s.system.map((b) => b.cache_control))).toEqual(fullest.map((r) => r.system.map((b) => b.cache_control)));
+    expect(sent[1].system).toHaveLength(4);
+    expect(sent[1].system.filter((b) => b.cache_control)).toHaveLength(3);
     expect(sent.every((s) => s.max_tokens <= 64)).toBe(true);
   });
 

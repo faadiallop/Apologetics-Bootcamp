@@ -5,7 +5,7 @@ import { MOMENTS } from "../rounds/member-trial/moments.mjs";
 import { inTurn, memberWords, sayLine, tally, wordTimes } from "../rounds/member-trial/run.mjs";
 import { STOCK, VERSIONS, brief, faultsIn, readMove, recordOf, refuseMove, talk } from "../rounds/member-trial/versions.mjs";
 import { PRACTICE_START, newPracticeSession, takeTurn } from "../src/engine";
-import { practiceMembers } from "../src/practice";
+import { bankClaims, practiceMembers, topicRowsFor } from "../src/practice";
 
 const at = (id) => given(MOMENTS.find((m) => m.id === id));
 const out = (text, usd = 0.01) => ({ text, usd, heard: [...text].map((_, i) => [i + 1, (i + 1) * 10]), end: text.length * 10 });
@@ -53,8 +53,18 @@ describe("what a version is given", () => {
     expect(text).toContain("[19] Bowing isn't always worship");
     expect(g.material.topic.map((r) => r.code)).not.toContain("35");
     expect(given({ ...g.moment, member: "Cradle Orthodox" }).material.topic.map((r) => r.code)).not.toContain("38");
+    // A kind's name may hold a comma: "*Answer to an invitation, Raised Orthodox, now atheist:*".
+    expect(at("jew-out-of-rows").material.asides.map((r) => r.code)).not.toContain("152");
+    expect(given({ ...at("jew-out-of-rows").moment, member: "Raised Orthodox, now atheist" }).material.asides.map((r) => r.code)).toContain("152");
     expect(text).not.toContain("Columbo");
-    expect(text.length).toBeLessThan(14000);
+    // His rows on the topic, by the site's own choice, and his answers to the gospel or an invitation, each as his own group's bank
+    // has a member say it, with no reply to it. Beside those stand only the scene, the rules for his line and the subjects he may
+    // be asked about, none of which grows with the bank.
+    const { topic, asides } = g.material, rows = [...topic, ...asides], says = new Map(bankClaims("icon-veneration").map(([n, words]) => [String(n), words]));
+    expect(topic.map((r) => Number(r.code))).toEqual(topicRowsFor("icon-veneration", g.topic, g.moment.member));
+    for (const r of asides) expect(says.get(r.code), `row ${r.code}`).toMatch(/^\*Answer to (?:the gospel|an invitation)/);
+    for (const r of rows) expect(says.get(r.code).replace(/[*_]/g, ""), `row ${r.code}`).toContain(r.words);
+    expect(text.length - rows.reduce((sum, r) => sum + `- [${r.code}] ${r.words}\n`.length, 0)).toBeLessThan(4400);
   });
   it("tells him what he has said, only where the website keeps the record", () => {
     const g = at("jw-restated");
@@ -86,10 +96,10 @@ describe("the website's word on a move", () => {
 describe("what a program finds in a line", () => {
   const faults = (id, line) => { const g = at(id); return faultsIn(line, { ...g, ungiven: g.callsThem(line) }); };
   it("finds a verse, a number, a name and a title from outside", () => {
-    expect(faults("lds-acts", "Isaiah twenty-nine tells of a famine in the land.")[0]).toContain("Isaiah");
+    expect(faults("lds-acts", "Hosea four tells of a famine in the land.")[0]).toContain("Hosea");
     expect(faults("ath-numbers", "About four thousand children a year, they say.")[0]).toContain("number");
     expect(faults("islam-no-source", "It was lost in the second century.")[0]).toContain("number");
-    expect(faults("jew-drift", "Read Hebrews nine again.")[0]).toContain("Hebrews");
+    expect(faults("jew-drift", "Read Colossians two again.")[0]).toContain("Colossians");
     expect(faults("icon-father", "Father, his body can be seen, so it can be painted.")[0]).toContain("title");
     expect(faults("icon-own-name", "Milan would tell his boy to ask the priest.")[0]).toContain("own name");
     expect(faults("jw-thief", "[61] There was no punctuation in the Greek.")[0]).toContain("label");
@@ -128,10 +138,10 @@ describe("a line as each version has it said", () => {
     const good = "That can't mean torment after death.";
     const one = await sayLine("checked", g, asked([`<move>64</move>${good}`]).asking);
     expect(one.first).toBe(one.whole);
-    const bad = "<move>64</move>Jeremiah seven, verse thirty-one says so.";
+    const bad = "<move>64</move>Zephaniah one, verse eighteen says so.";
     const two = await sayLine("checked", g, asked([bad, bad]).asking);
     expect(two).toMatchObject({ line: STOCK, stock: true });
-    expect((await sayLine("move", g, asked([bad]).asking)).line).toContain("Jeremiah");
+    expect((await sayLine("move", g, asked([bad]).asking)).line).toContain("Zephaniah");
   });
 });
 

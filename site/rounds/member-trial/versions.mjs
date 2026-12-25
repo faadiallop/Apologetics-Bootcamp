@@ -7,20 +7,12 @@
 
 export const VERSIONS = ["brief", "move", "checked"];
 
-const PERSONA_LABEL = /^\*([^*]+?):\*\s*/;
-const KEPT_LABEL = /^(?:Answer to|Side issue|Steamroll|Leaving line)/i;
-const same = (a, b) => a.toLowerCase().replace(/[^\p{L}]+/gu, " ").trim() === b.toLowerCase().replace(/[^\p{L}]+/gu, " ").trim();
 const plain = (cell) => cell.replace(/\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/[*_]/g, "").trim();
 
-/** What this member may draw on. claims: the bank's [row, his words]; theirs: the first cells of "Their answers"; kinds: the
- *  group's kinds of member. A row marked for another kind of member is left out. topic: his rows on it; wider: what he may
- *  answer from when the trainee brings the subject in; asides: how his kind meets an invitation or the gospel. */
-export function materialFor({ claims, theirs, kinds, topicRows, member }) {
-  const mine = claims.filter(([, cell]) => {
-    const label = cell.match(PERSONA_LABEL)?.[1] ?? "";
-    const who = KEPT_LABEL.test(label) ? label.split(",")[1] ?? "" : label;
-    return !who || !kinds.some((k) => same(k, who)) || same(member, who);
-  });
+/** What this member may draw on. mine: the rows his kind of member says, as [row, his words]; theirs: the first cells of
+ *  "Their answers". topic: his rows on it; wider: what he may answer from when the trainee brings the subject in; asides:
+ *  how his kind meets an invitation or the gospel. */
+export function materialFor({ mine, theirs, topicRows }) {
   const rows = (keep) => mine.filter(keep).map(([n, cell]) => ({ code: String(n), words: plain(cell) }));
   const on = new Set(topicRows);
   return {

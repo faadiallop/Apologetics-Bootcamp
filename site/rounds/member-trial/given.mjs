@@ -1,7 +1,7 @@
 import sharedBank from "../../../skills/apologetics-boot-camp/sops/20-response-bank.md";
 import { keptNames, withoutUngivenNames } from "../../src/given-names";
 import { withoutOwnName } from "../../src/member-name";
-import { PRACTICE_TOPICS, bankClaims, ownMaterial, personas } from "../../src/practice";
+import { PRACTICE_TOPICS, bankClaims, furtherRows, moreFor, ownMaterial, personas, saidBy } from "../../src/practice";
 import { materialFor } from "./versions.mjs";
 
 /** All a version is given for a moment, from the group's own material as the site has it. */
@@ -10,11 +10,14 @@ export function given(moment) {
   const kinds = personas(moment.group);
   const how = sharedBank.split("\n").map((l) => l.split("|").map((c) => c.trim())).find((c) => c[2] === moment.member && kinds.includes(c[2]))?.[3] ?? "";
   const names = keptNames(moment.lines.filter(([who]) => who === "them").map(([, words]) => words), moment.name);
-  const claims = bankClaims(moment.group), theirs = ownMaterial(moment.group).theirs, on = new Set(topic.rows);
+  // As the site gives them to today's member: his group's bank, and of its further responses those for this practice.
+  const more = Object.values(moreFor(moment.group, topic, moment.member)).flat(), left = new Set(furtherRows(moment.group).filter((n) => !more.includes(n)));
+  const claims = bankClaims(moment.group).filter(([n]) => !left.has(n)), theirs = ownMaterial(moment.group).theirs, on = new Set(topic.rows);
+  const says = saidBy(moment.group, moment.member);
   const cells = (keep) => claims.filter(keep).map(([n, cell]) => ({ code: String(n), words: cell.replace(/[*_]/g, "") }));
   return {
     moment, topic, topicName: topic.name, how: how.replace(/^Thin\.\s*/, "").replace(/[*.]+/g, (m) => (m.includes("*") ? "" : m)).replace(/\.$/, ""),
-    material: materialFor({ claims, theirs, kinds, topicRows: topic.rows, member: moment.member }),
+    material: materialFor({ mine: claims.filter(([n]) => says(n)), theirs, topicRows: topic.rows }),
     // Every line is judged by all his group has recorded, since today's member is given all of it.
     recorded: { topic: cells(([n]) => on.has(n)), asides: [], wider: [...cells(([n]) => !on.has(n)), ...theirs.map((words, i) => ({ code: `A${i + 1}`, words }))] },
     // A line as the site lets it be heard, and whether it calls them by a name or title not given: the site's own filters, which

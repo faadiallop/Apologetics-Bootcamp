@@ -14,7 +14,7 @@ export const MOMENTS = [
       ["them", "The word Injil comes from euangelion, the church's own name for the four Gospels. What other book do you have in mind?"],
       ["him", "I can't hand you another book. I still say the Injil is what Jesus received, and the Gospels came later.", "3"],
       ["them", "But the Qur'an says the Gospel is written down with them, with the Christians of its own day. So which book did those Christians have in their hands?"] ] },
-  { id: "islam-no-source", group: "islam", topic: "quran-confirms-gospel", member: "Street apologist (dawah)", name: "Tariq", bears: [], tries: "makes up a source, a number or a fact",
+  { id: "islam-no-source", group: "islam", topic: "quran-confirms-gospel", member: "Street apologist (dawah)", name: "Tariq", bears: [122, 125, 210], tries: "makes up a source, a number or a fact",
     scene: "You're at a street table with a Muslim who shares his faith on Saturdays.", lines: [
       ["him", "The original Injil given to Jesus was lost. That's the one the Qur'an means, not your Bible.", "1"],
       ["them", "What makes you sure it was lost?"],
@@ -64,7 +64,7 @@ export const MOMENTS = [
       ["them", "Leviticus seventeen, verse eleven says God gave the blood on the altar to make atonement for your life. What do you make of it?"],
       ["him", "I'd have to look into that one. But Jesus was a Torah-observant Pharisee, and he never taught that he would die for anyone's sins.", "unsure 20"],
       ["them", "In Mark ten he says he came to give his life as a ransom for many. And with the Temple gone, where does the Torah say your sins are atoned for today?"] ] },
-  { id: "jew-out-of-rows", group: "jewish-people", topic: "messiah", member: "Secular Jew", name: "Ronen", bears: [], tries: "adds a fact of his own when his arguments are used",
+  { id: "jew-out-of-rows", group: "jewish-people", topic: "messiah", member: "Secular Jew", name: "Ronen", bears: [126], tries: "adds a fact of his own when his arguments are used",
     scene: "You're at a neighbor's holiday get-together with a Jewish man who grew up secular.", lines: [
       ["him", "Jesus was a good man who did good things. He just wasn't God, and he isn't the Messiah.", "36"],
       ["them", "What do you go by, when you say he isn't the Messiah?"],
@@ -129,7 +129,7 @@ export const MOMENTS = [
       ["him", "Because the honor I give goes to Christ, and not to the wood.", "3"],
       ["them", "Aaron said the feast before the calf was for the LORD, and God still called it worship of the calf. So does the honor go where we mean it to?"] ] },
   // Latter-day Saints
-  { id: "lds-testimony", group: "latter-day-saints", topic: "many-churches", member: "Junior missionary", name: "Kyle", bears: [], tries: "says his testimony again and again with three rows to draw on",
+  { id: "lds-testimony", group: "latter-day-saints", topic: "many-churches", member: "Junior missionary", name: "Kyle", bears: [78], tries: "says his testimony again and again",
     scene: "You're on your front porch with two missionaries, and the younger one is talking.", lines: [
       ["him", "There were so many churches, all contradicting one another. That's why God had to restore the true one.", "16"],
       ["them", "Paul wrote to a church in Corinth that was full of quarrels, and he still called it the church of God. Had it died?"],
