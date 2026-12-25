@@ -127,10 +127,11 @@ class GranthQuotes(unittest.TestCase):
                     self.assertIn(page, said, line)
             for n, quote in re.findall(rf'\bpage ({number})\b[^".]*"([^"]+)"', line):
                 self.assertTrue(any(q in quote for q in heard.get(pages[n], [])), line)
-        # One piece has him learn three pages by heart, with no line quoted beside them.
+        # One piece has him learn three pages by heart, with no line quoted beside them, and then asks him for the first.
         three = read(SIKHISM, "fixed-pieces.md").split("\n## argument-21\n")[1].split("\n## ")[0]
-        self.assertEqual([pages[n] for n in re.findall(rf"\bpage ({number})\b", three.lower())], ["614", "261", "553"])
-        self.assertEqual(re.findall(r"Page (\d+)", three), ["614", "261", "553"])
+        self.assertEqual([pages[n] for n in re.findall(rf"\bpage ({number})\b", three.lower())], ["614", "261", "553", "614"])
+        self.assertIn("expect: That the accounts are torn up. (Page 261: no one can clear his own account. "
+                      "Page 553: God's justice is wholly true.)", three)
 
     def test_only_what_is_quoted_is_copied(self):
         used = [q for name in WRITTEN for q in QUOTED.findall(read(SIKHISM, name))]
