@@ -11,12 +11,13 @@ export function keepLog(program) {
   return program;
 }
 
-const NAMES_AN_ERROR = /\bError: |\[ERROR\]/;
+// "Error: ...", "TypeError: ...", "Error [ERR_MODULE_NOT_FOUND]: ...", and Wrangler's own mark.
+const NAMES_AN_ERROR = /Error(?: \[\w+\])?: |\[ERROR\]/;
 
 /** Waits until TEST holds, for at most MS. A program that has ended is waited for no longer: release run 51769552166
  *  went on asking one for two minutes, then gave the last of what it had printed, which named no cause. The failure now
  *  gives two things: the first line that names an error, which is the cause when a program fails as it starts, and the
- *  program's last words, which hold the cause when it fails later. */
+ *  program's last words, which hold the cause when it fails later. A report prints 2,000 characters, so a long line is cut. */
 export async function waitFor(test, ms, what, every = 1000, program = null) {
   const end = Date.now() + ms;
   const said = () => program?.log?.().replace(/\x1b\[[0-9;]*m/g, "") ?? "";
@@ -24,7 +25,7 @@ export async function waitFor(test, ms, what, every = 1000, program = null) {
     const ended = program && (program.exitCode !== null || program.signalCode !== null);
     if (await test()) return;
     if (ended) {
-      const error = said().split("\n").find((line) => NAMES_AN_ERROR.test(line))?.trim() ?? "";
+      const error = said().split("\n").find((line) => NAMES_AN_ERROR.test(line))?.trim().slice(0, 300) ?? "";
       throw new Error(`Gave up waiting for ${what}: its program has ended. ${error}\n${said().slice(-1500)}`);
     }
     await new Promise((r) => setTimeout(r, every));

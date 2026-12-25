@@ -39,9 +39,19 @@ describe("waiting on a program", () => {
 
   it("gives its last words too, since an older error may not be why it ended", async () => {
     const said = await failure(waitFor(never, 60_000, "the next reply", 50, program(`
-      console.log(JSON.stringify({ event: "coach not warmed", error: "Error: an older one" }));
+      console.log(JSON.stringify({ event: "coach not warmed", error: "Error: an older one" + ", at length".repeat(90) }));
+      console.log("GET /api/groups 200 OK\\n".repeat(90));
       console.error("FATAL ERROR: out of memory");`)));
-    expect(said).toContain("FATAL ERROR: out of memory");
+    expect(said.slice(0, 2000)).toContain("FATAL ERROR: out of memory"); // run.mjs prints no more of it
+  }, 30_000);
+
+  it("knows an error by its kind and by its code", async () => {
+    for (const line of ["TypeError: rules is not iterable", "Error [ERR_MODULE_NOT_FOUND]: Cannot find module './rules.mjs'"]) {
+      const said = await failure(waitFor(never, 60_000, "the local site to start", 50, program(`
+        console.error(${JSON.stringify(line)});
+        console.error("[Symbol(kBytesRead)]: 627,\\n".repeat(300));`)));
+      expect(said.split("\n")[0]).toContain(line);
+    }
   }, 30_000);
 
   it("ends with its last words when it named no error", async () => {
