@@ -77,4 +77,4 @@ const starts = (threads, times) => async () => {
   }
   return { hung: all.filter((a) => a.startsWith("HUNG")).length, of: times, all };
 };
-await steps(phone, [["download", fresh("a")], ["two", starts(2, 10)], ["one", starts(1, 6)], ["two-again", starts(2, 10)], ["afresh", fresh("b")]]);
+await steps(phone, [["download", first], ["reopened", async () => { await phone.open("http://localhost:8201/?again"); await phone.until("the voice", () => voiceReady, [], 100_000); return { ...(await look()), ...(await speak()) }; }], ["afresh", fresh("b")]]);
