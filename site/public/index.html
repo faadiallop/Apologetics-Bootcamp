@@ -812,10 +812,10 @@ function paintVoice() {
   const said = voiceFault || tryThrew;
   const unfolds = (why) => (why ? `<details><summary>What went wrong</summary>${esc(why)}</details>` : "");
   const fault = unfolds(said);
-  const failed = VOICE_SAYS.failed + (inMemory.size ? VOICE_SAYS.afresh : "") + fault;
+  const failed = VOICE_SAYS.failed + fault;
   // A button that goes takes the focus with it, so the one that replaces it is given it.
   const held = document.activeElement?.closest?.("#voice-welcome, #voice-home, #voice-foot");
-  const html = (voiceFailed || tryThrew) && voicePhase === "on" ? line(failed, "reload", "Try again")
+  const html = (voiceFailed || tryThrew) && voicePhase === "on" ? line(VOICE_SAYS.failed + (inMemory.size ? VOICE_SAYS.afresh : "") + fault, "reload", "Try again")
     : voicePhase === "offer" ? line(VOICE_SAYS.offer, "get", "Download")
     : voicePhase === "getting" ? line(`Getting the new voices: <span data-voice-count>${voiceCount()}</span> of 67 MB. You can train meanwhile.`, "stop", "Stop")
     : voicePhase === "failed" ? line(VOICE_SAYS.notFetched + fault, "get", "Try again") : "";
@@ -1085,6 +1085,7 @@ async function fetchVoice(signal) {
 }
 async function storeVoice(signal) {
   await forgetVoice();
+  const files = new Map();
   for (const url of VOICE_FILES) {
     const pieces = [];
     for (const part of partsOf(url)) {
@@ -1098,20 +1099,20 @@ async function storeVoice(signal) {
         for (const count of document.querySelectorAll("[data-voice-count]")) count.textContent = voiceCount();
       }
     }
-    const file = new Blob(pieces);
-    // Once one is held in memory, the rest are too, so that no other tab can take a part of the voice away.
-    if (!inMemory.size) {
-      try {
-        await (await caches.open(VOICE_CACHE)).put(url, new Response(file));
-        continue;
-      } catch (error) {
-        storageFault = String(error);
-      }
-    }
-    inMemory.set(url, URL.createObjectURL(file));
+    files.set(url, new Blob(pieces));
+  }
+  // Stored whole or held whole: a part in the browser's storage could be taken away by another tab, and the program
+  // would fetch it from Hugging Face.
+  try {
+    const cache = await caches.open(VOICE_CACHE);
+    for (const [url, file] of files) await cache.put(url, new Response(file));
+  } catch (error) {
+    storageFault = String(error);
+    try { await caches.delete(VOICE_CACHE); } catch { }
+    for (const [url, file] of files) inMemory.set(url, URL.createObjectURL(file));
+    marks = pageMarks();
   }
   signal.throwIfAborted();
-  if (inMemory.size) marks = pageMarks();
   marks.setItem("voice-kept", VOICE_VERSION);
 }
 

@@ -17,7 +17,7 @@ const version = JSON.parse(readFileSync("package.json", "utf8")).dependencies["p
 const VERSION = `${version}/92741c5`;
 
 // What the device keeps and can do: the browser's Cache API, its WebGPU and its list of voices.
-type Device = { kept: Map<string, Map<string, unknown>>; gpu: boolean | "no adapter"; hub: number | "unreachable"; storage: "open" | "refused" | "full" | "small files only" };
+type Device = { kept: Map<string, Map<string, unknown>>; gpu: boolean | "no adapter"; hub: number | "unreachable"; storage: "open" | "refused" | "full" | "small files only" | "the model only" };
 const device = (over: Partial<Device> = {}): Device => ({ kept: new Map(), gpu: true, hub: 200, storage: "open", ...over });
 const storedFiles = (d: Device) => [...d.kept.values()].flatMap((c) => [...c.keys()]);
 
@@ -60,7 +60,7 @@ async function open(d: Device, { stored = {}, side = "train", imported = [], pro
           if (!d.kept.has(name)) d.kept.set(name, new Map());
           const cache = d.kept.get(name)!;
           return { match: async (url: string) => cache.get(url), put: async (url: string, res: unknown) => {
-            if (d.storage === "full" || (d.storage === "small files only" && url.endsWith(".gguf"))) throw new Error("the device is full");
+            if (d.storage === "full" || (d.storage === "small files only" && url.endsWith(".gguf")) || (d.storage === "the model only" && !url.endsWith(".gguf"))) throw new Error("the device is full");
             cache.set(url, res);
           } };
         },
@@ -225,17 +225,26 @@ describe("C4: a download that fails", () => {
     });
   }
 
-  it("holds them all in the page where the browser won't store the model", async () => {
-    const d = device({ storage: "small files only" });
-    const page = await open(d);
-    await download(page);
-    expect(text(page, "voice-home")).toBe(UNTIL_CLOSED);
-    expect(storedFiles(d)).toEqual([]);
-    expect(asked(page)).toEqual(SERVED);
-    // Nor are their marks where another tab would find them and, with no files beside them, clear them.
-    expect(Object.keys(stored(page))).not.toEqual(expect.arrayContaining(["voice-kept"]));
-    expect(stored(page)).not.toHaveProperty("voice-tried");
-  });
+  // A part left in storage, and not read from there, would be fetched again from Hugging Face by the program.
+  for (const storage of ["small files only", "the model only"] as const) {
+    it(`holds them all in the page where the browser stores ${storage}`, async () => {
+      const d = device({ storage });
+      const given: { model: { weights: { q8: string }; tokenizer: string; config: string; voices: Record<string, string> } }[] = [];
+      const page = await open(d, { program: { PhononTTS: { load: async (options: (typeof given)[0]) => {
+        given.push(options);
+        return { sampleRate: 24000, synth: async () => new Float32Array(48000), dispose() {} };
+      } } } });
+      await download(page);
+      expect(text(page, "voice-home")).toBe(UNTIL_CLOSED);
+      expect(storedFiles(d)).toEqual([]);
+      expect(asked(page)).toEqual(SERVED);
+      const { weights, tokenizer, config, voices } = given[0]!.model;
+      for (const at of [weights.q8, tokenizer, config, ...Object.values(voices)]) expect(at).toMatch(/^blob:/);
+      // Nor are their marks where another tab would find them and, with no files beside them, clear them.
+      expect(stored(page)).not.toHaveProperty("voice-kept");
+      expect(stored(page)).not.toHaveProperty("voice-tried");
+    });
+  }
 
   it("takes Download as his word to try again, where the last page died with the voice", async () => {
     const page = await open(device({ storage: "full" }), { stored: { "voice-died": VERSION } });
@@ -248,6 +257,19 @@ describe("C4: a download that fails", () => {
     await download(page);
     expect(text(page, "voice-home")).toBe(`${FAILED} Trying again means downloading them again.Try again`);
     expect(fault(page)).toContain("no start");
+  });
+
+  it("doesn't say so where Try again starts them from the page itself, as after another tab took it for dead", async () => {
+    const page = await open(device({ storage: "full" }));
+    page.click('#voice-home [data-voice="get"]');
+    page.window.localStorage.setItem("voice-died", VERSION);
+    await page.settle();
+    expect(text(page, "voice-home")).toBe(`${FAILED}Try again`);
+    const before = asked(page).length;
+    page.click('#voice-home [data-voice="retry"]');
+    await page.settle();
+    expect(text(page, "voice-home")).toBe(UNTIL_CLOSED);
+    expect(asked(page).length).toBe(before);
   });
 
   it("lets go of what the page holds when he goes back to the device's own voice", async () => {
