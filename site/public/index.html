@@ -671,7 +671,7 @@ const still = matchMedia("(prefers-reduced-motion: reduce)");
 function draw(now) {
   const t = now / 1000;
   let want = [0.5, 0.5, 0.5, 0.5, 0.5];
-  if (!still.matches && mode === MODES.speaking) {
+  if (!still.matches && someoneSpeaks()) {
     // The browser doesn't let a page hear its own voice, but it does say when each word starts.
     const sinceWord = now - lastWord;
     const push = wordsReported ? wordPush * Math.exp(-sinceWord / 170) : 0.55 + 0.25 * Math.sin(t * 6);
@@ -1232,22 +1232,22 @@ function speaker() {
     silence?.();
     resolve();
   };
-  // A practice's coaching can come some seconds after the member's goodbye. Until it does, the screen shows the wait
-  // and offers no Time out, which would keep the coaching from being said.
-  const showWaitAfterMember = () => {
-    if (ended || !live.practice || member || !parts[next - 1]?.member || mode !== MODES.speaking) return;
-    started = false;
-    setMode(MODES.thinking);
+  // In a practice, the coach's words can come some seconds after the member's, as the coaching does after the goodbye.
+  // Until they sound, the screen shows the wait and offers no Time out, which would keep them from being said.
+  // `coming` is the first part he has not heard, whether or not it has come yet.
+  const showWaitAfterMember = (coming) => {
+    const coachNext = parts[coming] ? !parts[coming].member : !ended && !member;
+    if (!live.practice || !parts[coming - 1]?.member || !coachNext) return;
+    live.floor = "nobody";
+    renderLive();
   };
   const speakNext = async () => {
     clearTimeout(timer);
     current = null;
     if (finished) return;
     speakingPart = false;
-    if (next >= parts.length) {
-      idle = true;
-      return ended ? finish() : showWaitAfterMember();
-    }
+    showWaitAfterMember(next);
+    if (next >= parts.length) return ended ? finish() : void (idle = true);
     idle = false;
     const longest = 6000 + parts[next].text.length * 150;
     openBeforePart(longest);
@@ -1370,12 +1370,13 @@ function speaker() {
       // Set aside by a sentence being said again.
       const over = () => finished || mine !== run;
       if (over()) return;
+      // By the time the sound made so far ends, another sentence may be in the making, or due to be heard.
+      const last = until, coming = next;
+      atSound(last, () => { if (until === last) showWaitAfterMember(coming); });
       if (next >= parts.length) {
         idle = true;
-        // By the time this sound ends, another sentence may be in the making, or due to be heard.
-        const last = until, allHeard = () => idle && until === last;
         if (ended) atSound(last, finish);
-        else atSound(last, () => { if (allHeard()) { newVoiceSpeaking(false); showWaitAfterMember(); } });
+        else atSound(last, () => { if (idle && until === last) newVoiceSpeaking(false); });
         return;
       }
       idle = false;
@@ -2678,11 +2679,13 @@ function enterLive(g, practice = null) {
   renderLive();
 }
 
+// While a reply is being said, nobody has the floor between a practice member's words and the coach's.
+const someoneSpeaks = () => mode === MODES.speaking && live.floor !== "nobody";
 function liveState() {
   if (mode === MODES.waiting) return live.inRound ? "muted" : "muted-no-round";
   if (mode === MODES.listening) return live.inRound ? "turn" : "turn-no-round";
   if (mode === MODES.sending) return "sending";
-  if (mode === MODES.speaking) {
+  if (someoneSpeaks()) {
     if (live.floor === "member") return "member";
     if (live.inRound) return "timeout";
     return live.roundEnded ? "coaching" : "lesson";
@@ -2703,7 +2706,7 @@ function renderLive() {
   const st = liveState();
   const name = live.member || "The member";
   $("live").dataset.state = live.done ? "done" : st;
-  $("live").classList.toggle("speaking", mode === MODES.speaking);
+  $("live").classList.toggle("speaking", someoneSpeaks());
   $("live-eyebrow").textContent = st === "timeout" ? "Time out" : live.practice ? "Practice" : st === "coaching" || (live.roundEnded && !live.inRound) ? "After the round" : live.inRound ? "Live" : "Lesson";
   $("live-title").textContent = live.drill ? drillName(live.drill) : NAME[live.group] || "";
   const f = fieldsOf(live.group);

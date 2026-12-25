@@ -36,7 +36,7 @@ async function open({ stored = ON_DEVICE, iphone = false, load = async () => {},
     loads: 0, made: [] as string[], browser: [] as string[], cancels: 0, sessions: [] as string[], mics: 0, contexts: 0, reloads: 0, hidden: false, frozen: null as number | null,
     long: [] as (() => void)[], answers: [...turns], fail, seconds, refused: 0, stopped: 0, now: () => 0,
     // What the stand-in voice waits for before it gives a sentence's sound.
-    making: null as Promise<void> | null,
+    making: null as (() => Promise<void>) | null,
   };
   const program = { PhononTTS: { load: async () => {
     heard.loads++;
@@ -46,7 +46,7 @@ async function open({ stored = ON_DEVICE, iphone = false, load = async () => {},
       synth: async () => new Float32Array(48000),
       async *stream(text: string) {
         if (heard.made.push(text) === heard.fail) throw new Error("the voice failed");
-        if (heard.making) await heard.making;
+        if (heard.making) await heard.making();
         yield new Float32Array(Math.round(24000 * heard.seconds));
       },
     };
@@ -342,6 +342,7 @@ function inParts() {
   return {
     answer: () => new Response(body, { headers: { "content-type": "text/event-stream" } }),
     send: (event: object) => sent.enqueue(new TextEncoder().encode(`data: ${JSON.stringify(event)}\n\n`)),
+    close: () => sent.close(),
   };
 }
 
@@ -357,6 +358,7 @@ describe("the wait between the member's goodbye and the coaching", () => {
       expect(said()).toEqual(["Here's Bilal.", "Peace be with you."]);
       expect(t.text("live-head")).toBe("Thinking…");
       expect(t.text("centre")).toBe("");
+      expect(t.page.document.getElementById("live")!.classList.contains("speaking")).toBe(false);
       t.heard.seconds = 20;
       reply.send({ say: "Coach here. " });
       await t.wait(200);
@@ -381,6 +383,46 @@ describe("the wait between the member's goodbye and the coaching", () => {
       expect(t.text("centre")).toBe("Time out");
     });
   }
+
+  it("does not make the coaching screen say that the coaching is finished while its first words are being made", async () => {
+    const reply = inParts();
+    const t = await open({ turns: [reply.answer] });
+    await startPractice(t);
+    reply.send({ say: "Here's Bilal. <member>Peace be with you.</member> " });
+    await t.wait(300);
+    expect(t.text("live-head")).toBe("Thinking…");
+    t.heard.making = () => new Promise(() => {});
+    reply.send({ say: "Coach here. " });
+    reply.send({ end: { status: 200, ...COACHED } });
+    await t.wait();
+    expect(t.text("coaching-status")).toContain("Coach is speaking");
+  });
+
+  // Every headline shown from the wait for a reply to his turn, where the reply comes whole.
+  async function headlines(seconds: number, making: (() => Promise<void>) | null) {
+    const reply = inParts(), words = "Here's Bilal. <member>Peace be with you. How are you?</member> Coach here. <member>One more thing.</member>";
+    const t = await open({ seconds, turns: [reply.answer] });
+    await startPractice(t);
+    t.heard.making = making;
+    const shown = [t.text("live-head")];
+    new t.page.window.MutationObserver((changes) => {
+      for (const { textContent } of changes.flatMap((c) => [...c.addedNodes])) if (textContent && textContent !== shown.at(-1)) shown.push(textContent);
+    }).observe(t.page.document.getElementById("live-head")!, { childList: true });
+    reply.send({ say: words });
+    reply.send({ end: { status: 200, session_id: "practice-1", reply: words } });
+    reply.close();
+    await t.wait(2500);
+    return shown;
+  }
+
+  it("is not shown where the coach's words are made in time, nor once the reply has been said", async () => {
+    expect(await headlines(0.2, null)).toEqual(["Thinking…", "Coach is speaking", "Bilal is speaking", "Coach is speaking", "Bilal is speaking", "Your turn: speak now"]);
+  }, 20_000);
+
+  it("is shown while the coach's words are still being made, and not while the member's are", async () => {
+    const slowly = () => new Promise<void>((r) => setTimeout(r, 300));
+    expect(await headlines(0.02, slowly)).toEqual(["Thinking…", "Coach is speaking", "Bilal is speaking", "Thinking…", "Coach is speaking", "Bilal is speaking", "Your turn: speak now"]);
+  }, 20_000);
 });
 
 describe("C30: a practice started while the coach is still speaking goes on to the trainee's turn", () => {
@@ -714,7 +756,7 @@ describe("#547, C2: the microphone isn't asked for while the new voice speaks", 
     expect(asked).toBe(1);
   });
 
-  for (const [slowly, making] of [["", null], [", and is still being made when that one ends", new Promise<void>(() => {})]] as const) {
+  for (const [slowly, making] of [["", null], [", and is still being made when that one ends", () => new Promise<void>(() => {})]] as const) {
     it(`waits through a sentence that came while the one before it was sounding${slowly}`, async () => {
       const reply = inParts();
       const t = await open({ iphone: true, hearing: "flux", seconds: 1, turns: [reply.answer] });
