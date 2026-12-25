@@ -270,3 +270,58 @@ describe("C21: the owner is given the median wait, the one in ten, and the numbe
     expect((await ask("/api/admin/waits", null)).status).toBe(401);
   });
 });
+
+// What the release asks after a deploy, with no sign-in.
+const check = async () => (await ask("/api/coach-check", null, {})).json() as Promise<Record<string, unknown>>;
+const times = (median_ms: number, p90_ms: number) => ({ median_ms, p90_ms });
+const later = (ms: number) => vi.setSystemTime(new Date(Date.now() + ms));
+
+describe("C22: the site's answer to a release's check holds the same times, and no number of replies", () => {
+  it("gives them for the live version and the one before, where there are a hundred replies", async () => {
+    version = "v2";
+    await held(["v1", "training", 200], ["v1", "practice", 100, 10], ["v2", "training", 100], ["v2", "practice", 99, 20]);
+    const got = await check();
+    expect(got).toEqual({
+      ok: true,
+      waits: { live: { training: times(5050, 9000) }, before: { training: times(10050, 18000), practice: times(505, 900) } },
+    });
+    expect(JSON.stringify(got)).not.toContain("replies");
+  });
+
+  it("is the answer about the coach alone where there are no times", async () => {
+    await held(["v1", "training", 99]);
+    expect(await check()).toEqual({ ok: true });
+  });
+
+  it("gives them with the answer that the site has no key", async () => {
+    await held(["v1", "training", 100]);
+    env.ANTHROPIC_API_KEY = "";
+    expect(await check()).toEqual({ ok: false, why: "key", waits: { live: { training: times(5050, 9000) } } });
+  });
+
+  it("works them out once a minute at most, however often it is asked", async () => {
+    await held(["v1", "training", 100]);
+    const first = await check();
+    await held(["v1", "training", 100, 500]);
+    run = [];
+    later(59_000);
+    for (let i = 0; i < 3; i++) expect(await check()).toEqual(first);
+    expect(run.filter((sql) => /\bwaits\b/.test(sql))).toEqual([]);
+    later(1_000);
+    expect(await check()).not.toEqual(first);
+  });
+
+  it("never gives a release what was kept for the version that went", async () => {
+    await held(["v1", "training", 100]);
+    await check();
+    version = "v2";
+    later(1_000);
+    expect(await check()).toEqual({ ok: true, waits: { before: { training: times(5050, 9000) } } });
+  });
+
+  it("answers about the coach as before where they can't be read", async () => {
+    await held(["v1", "training", 100]);
+    fault = "fails";
+    expect(await check()).toEqual({ ok: true });
+  });
+});

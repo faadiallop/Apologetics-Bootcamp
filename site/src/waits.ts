@@ -75,3 +75,43 @@ export async function waitFigures(db: D1Database, live: string): Promise<WaitFig
   };
   return { training: await of("training"), practice: await of("practice") };
 }
+
+/** What anyone may be told of the waits: the times where there are any, and never how many replies there were. */
+export type ToldWaits = Partial<Record<"live" | "before", Partial<Record<Mode, Times>>>>;
+
+const KEPT_TIMES = "wait-times";
+const WORK_AGAIN_MS = 60_000;
+
+function told(figures: WaitFigures): ToldWaits | null {
+  const out: ToldWaits = {};
+  for (const when of ["live", "before"] as const)
+    for (const mode of ["training", "practice"] as const) {
+      const { median_ms, p90_ms } = figures[mode][when] ?? {};
+      if (median_ms !== undefined && p90_ms !== undefined) (out[when] ??= {})[mode] = { median_ms, p90_ms };
+    }
+  return Object.keys(out).length ? out : null;
+}
+
+/** The times for a release's check, which anyone may ask for: worked out once a minute at most for a version, and kept
+ *  between. What was kept for another version is not given. */
+export async function timesToTell(db: D1Database, version: string, now = Date.now()): Promise<ToldWaits | null> {
+  // The one that claims the minute works them out. Meanwhile the others are given what is kept for this version.
+  const claimed = await db
+    .prepare(
+      `INSERT INTO settings (key, value) VALUES (?1, ?2) ON CONFLICT(key) DO UPDATE SET value =
+         CASE WHEN json_extract(value, '$.version') = ?3 THEN json_set(value, '$.at', ?4) ELSE ?2 END
+       WHERE json_extract(value, '$.version') != ?3 OR json_extract(value, '$.at') <= ?5`,
+    )
+    .bind(KEPT_TIMES, JSON.stringify({ version, at: now, waits: null }), version, now, now - WORK_AGAIN_MS)
+    .run();
+  if (!claimed.meta.changes) {
+    const kept = await db.prepare("SELECT value FROM settings WHERE key = ?").bind(KEPT_TIMES).first<{ value: string }>();
+    return kept ? (JSON.parse(kept.value) as { waits: ToldWaits | null }).waits : null;
+  }
+  const waits = told(await waitFigures(db, version));
+  // A release that has deployed meanwhile has claimed the row for its own version, which this leaves alone.
+  await db.prepare("UPDATE settings SET value = ?1 WHERE key = ?2 AND json_extract(value, '$.version') = ?3")
+    .bind(JSON.stringify({ version, at: now, waits }), KEPT_TIMES, version)
+    .run();
+  return waits;
+}

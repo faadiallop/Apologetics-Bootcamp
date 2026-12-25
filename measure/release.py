@@ -50,6 +50,7 @@ Run from the repo:
       makes one small real call on its own key: exits 1 if what the site sent was
       refused or the site gave no answer, so the deploy is undone; 0 otherwise, with
       a line saying what is wrong with the account or the key, which no rollback mends.
+      The line goes on with how long trainees waited on the version before, where known.
   python3 measure/release.py failure STAGE SHA BASE RUN_URL [--reasons F] [--moved yes] [--why W]
       The issue the release files in this repo when STAGE (look, checks,
       gate, publish or schema) went wrong: prints its title, then its body.
@@ -492,8 +493,29 @@ COACH_TROUBLE = {
 }
 
 
+def waited(answer):
+    """The line's words for how long trainees waited on the version before, or "" without them. Only whole numbers under
+    ten minutes are taken from the answer, since the line is printed in a public place."""
+    before = answer.get("waits") if isinstance(answer, dict) else None
+    before = before.get("before") if isinstance(before, dict) else None
+    said = []
+    for kind in ("training", "practice"):
+        times = before.get(kind) if isinstance(before, dict) else None
+        both = [times.get(k) for k in ("median_ms", "p90_ms")] if isinstance(times, dict) else [None]
+        if all(type(ms) is int and 0 <= ms < 600_000 for ms in both):
+            median, p90 = (f"{ms / 1000:.1f}" for ms in both)
+            said.append(f"{kind} {median} and {p90}" if said
+                        else f"{kind} {median} seconds, and over {p90} for one reply in ten")
+    return f" On the version before, trainees waited for the coach: {'; '.join(said)}." if said else ""
+
+
 def coach(answer):
     """(go, line) from the site's answer to its coach check; go is None where asking again may settle it."""
+    go, line = about_the_coach(answer)
+    return go, line + waited(answer)
+
+
+def about_the_coach(answer):
     if not isinstance(answer, dict) or "ok" not in answer:
         return None, "The live site gave no answer to whether its coach can answer."
     if answer["ok"] is True:

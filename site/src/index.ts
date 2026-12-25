@@ -25,7 +25,7 @@ import { CAPS, IDLE_MS, SITTINGS_A_DAY, closesAfter, ensureSittings, idle, lates
 import type { Plan, Sitting } from "./sittings";
 import { ensureOwnAnswers, keepOwnAnswer, newestOwnAnswers, withoutNames } from "./own-answers";
 import { givenNames } from "./given-names";
-import { keepWait, waitFigures } from "./waits";
+import { keepWait, timesToTell, waitFigures } from "./waits";
 
 export interface Env {
   DB: D1Database;
@@ -891,6 +891,16 @@ async function removeOldConversations(env: Env, now: number): Promise<number> {
   return done.meta.changes ?? 0;
 }
 
+// The release's check, with how long trainees waited. Times that can't be read leave the answer about the coach as it is.
+async function coachChecked(request: Request, env: Env): Promise<Response> {
+  const answer = noKey(env, request) ? { ok: false, why: "key" } : await coachCheck(env.DB, env.ANTHROPIC_API_KEY, liveVersion(env));
+  const waits = await timesToTell(env.DB, liveVersion(env)).catch((error) => {
+    console.error(JSON.stringify({ event: "wait times not read", error: String(error).slice(0, 300) }));
+    return null;
+  });
+  return json(waits ? { ...answer, waits } : answer);
+}
+
 async function nameHashesFor(request: Request, env: Env): Promise<Response> {
   const given = (request.headers.get("authorization") ?? "").replace(/^Bearer\s+/i, "").trim();
   const token = env.NAMES_TOKEN ?? "";
@@ -913,7 +923,7 @@ export default {
     if (pathname === "/api/name-hashes") return nameHashesFor(request, env);
     // The release asks this after a deploy, with no sign-in: the site's secrets never enter GitHub (measure/PLAN.md, 7).
     if (pathname === "/api/coach-check" && request.method === "POST" && !onSubscription(env, request))
-      return json(noKey(env, request) ? { ok: false, why: "key" } : await coachCheck(env.DB, env.ANTHROPIC_API_KEY, liveVersion(env)));
+      return coachChecked(request, env);
     const user = await whoIs(request, env);
     if (!user) {
       if (request.headers.get("authorization") && (await refused(request, env)))
