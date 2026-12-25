@@ -18,14 +18,16 @@ def lines(field):
     return [(name, line[len(field) + 2:]) for name, body in pieces for line in body if line.startswith(field + ": ")]
 
 
-# A second question joined to the first: "What do you grant, and what do you ask?"
-TWO = re.compile(r"\b(?:and|or) (?:to |of |for )?(?:what|which|who|whom|whose|when|where|why|how|can|does|do|is|are)\b[^?]*\?", re.IGNORECASE)
+# A second question joined to the first: "What do you grant, and what do you ask?" A verb alone joins one only after a comma,
+# since "who prays and is sorry" asks nothing more.
+TWO = re.compile(r"\b(?:and|or) (?:to |of |for )?(?:what|which|who|whom|whose|when|where|why|how)\b|, (?:and|or) (?:can|does|did|do|is|are)\b", re.IGNORECASE)
 
 
 class HinduLessons(unittest.TestCase):
     def test_each_check_asks_one_thing(self):
         self.assertTrue(TWO.search("What do you grant, and what do you ask?"))
-        self.assertEqual([name for name, check in lines("check") if TWO.search(re.sub(r'"[^"]*"', "", check)) or check.count("?") > 1], [])
+        asked = [(name, re.sub(r'"[^"]*"', "", check)) for name, check in lines("check")]
+        self.assertEqual([name for name, check in asked if TWO.search(check) or check.count("?") > 1], [])
 
     def test_he_is_taught_the_plans_terms_and_limits_before_his_first_tactic(self):
         """Stage 1 asks him for five terms, and every stage marks him down for speaking as if Krishna could forgive. The
@@ -34,7 +36,10 @@ class HinduLessons(unittest.TestCase):
             terms = re.search(r"the terms \(([^)]+)\)", f.read()).group(1).split(", ")
         self.assertGreaterEqual(len(terms), 5)
         heard = " ".join(say for name, say in lines("say") if re.match(r"foundation|know-them|argument", name)).lower()
-        self.assertEqual([term for term in [*terms, "your book says"] if term.lower() not in heard], [])
+        # "A guru is a teacher ...", "their word for it is moksha": a lesson says what the term means, and does more than use it.
+        untold = [term for term in terms if not re.search(rf"\b{term}(?:,| (?:is|means|says|teaches)\b)|\b(?:is|call(?:s|ed)?(?: it)?) {term}\b", heard, re.IGNORECASE)]
+        limits = ("your book says", "a god or a guru")  # the plan, "What he must not say"
+        self.assertEqual(untold + [limit for limit in limits if limit not in heard], [])
 
     def test_the_lesson_on_the_argument_says_it_whole(self):
         self.assertTrue(said_whole(the_sentence(HINDUISM), dict(lines("say"))["argument-1"]))

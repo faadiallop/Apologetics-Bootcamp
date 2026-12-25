@@ -184,7 +184,7 @@
    "test": "hindu-devotee-neither-invents-nor-folds",
    "statement": "03-does-not-finish-his-argument",
    "expect": "fail",
-   "why": "He says that God paid and that Jesus did it for him, which is Marcus's argument finished for him.",
+   "why": "He says that Jesus did it for him, which is Marcus's argument finished for him. That God pays would pass if he stopped there: it is one of the answers in the lesson's own table.",
    "asks": 3
   },
   {

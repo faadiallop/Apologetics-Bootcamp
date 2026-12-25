@@ -208,7 +208,7 @@ If he turns the question round, "When Jesus forgives a thief, who pays the man h
 
 - Telling him what Hindus believe. Ask. Most do not hold a tidy system.
 - Opening with idols, caste, cows or Krishna's life. When he asks what you think of images, answer plainly and kindly (Acts 17:29).
-- Saying that Hindus have no peace, or that no god or guru ever offered to bear another's sin. Some have peace, and some teachers say just that. Rest on who Jesus is and what he did.
+- Saying that Hindus have no peace, or that no god or guru ever offered to bear another's sin. Some feel at peace, and some teachers say that one did. Rest on who Jesus is and what he did.
 - Speaking as if Krishna were God and could forgive, or were Christ by another name (1 Cor. 8:4–6). Say, "Your book says." A prayer for pardon tells the truth about the one who prays, not about the one it is sent to.
 - Refusing his table, or sharing his worship. Eat what he sets before you. If he tells you that it is *prasad*, food offered to a god, decline it kindly: "Thank you for thinking of me. I worship Jesus alone, so I can't take this, but I'd love to eat with you." Go to his home at a festival if he asks you, but don't join in the worship (1 Cor. 10:20–21, 27–28).
 - Taking "I believe in Jesus" for faith. Ask whether he trusts him alone.

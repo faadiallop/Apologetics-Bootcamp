@@ -52,7 +52,7 @@ class OpeningsSayTheArgumentWhole(unittest.TestCase):
         for path in sorted(glob.glob(os.path.join(SOPS, "*", "fixed-pieces.md"))):
             offer = openings(os.path.dirname(path))["opening-beginner"].strip().splitlines()[-1]
             with self.subTest(group=os.path.basename(os.path.dirname(path))):
-                self.assertRegex(offer, r"who [^?,]+ are\?$")
+                self.assertRegex(offer.partition(" who ")[2], r"^(?:(?! are\b)[^?,])+ are\?$")
 
     def test_a_split_sentence_fails(self):
         self.assertFalse(said_whole("He came, and he saw; so he won.", "He came, and he saw. So he won."))

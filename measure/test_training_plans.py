@@ -54,11 +54,12 @@ class FlawShownByTheQuestion(unittest.TestCase):
         a row holds, or the coach has nothing to mark him against."""
         flaw, found = re.compile(r"Suicide|Sibling Rivalry|Infanticide|Roof|unfalsifiable|burden", re.IGNORECASE), []
         for group, path in group_plans().items():
-            bank = dict(re.findall(r"(?m)^\| (\d+) \| .*\(([^()]+)\) \|$", read(os.path.join(SOPS, group, f"20-response-bank-{group}.md"))))
+            replies = dict(re.findall(r"(?m)^\| (\d+) \|.*\| ([^|]+) \|$", read(os.path.join(SOPS, group, f"20-response-bank-{group}.md"))))
             member = next(cells[3] for n, _, cells, _ in stage_rows(path) if n == 9)
-            for rows, label in re.findall(r"((?:\d+(?:, | and )?)+) \(([^)]*)\)", member):
-                if not flaw.search(label):
-                    found += [f"{group}: row {n}" for n in re.findall(r"\d+", rows) if not flaw.search(bank.get(n, ""))]
+            labels = {n: label for rows, label in re.findall(r"((?:\d+(?:, | and )?)+) \(([^)]*)\)", member) for n in re.findall(r"\d+", rows)}
+            for n in map(str, rows_named(member)):
+                if not flaw.search(" ".join([labels.get(n, ""), *re.findall(r"\([^()]+\)", replies.get(n, ""))])):
+                    found.append(f"{group}: row {n}")
         self.assertEqual(found, [])
 
 
@@ -132,24 +133,30 @@ class ExpertsAndFactsStage(unittest.TestCase):
                 self.assertIsNone(RHODES.search(flaw_text), "Find the flaw names Rhodes Scholar")
                 self.assertIsNone(FACTS.search(flaw_text), "Find the flaw names Just the Facts")
 
-
     def test_no_bank_names_a_kind_its_group_is_never_taught(self):
         for group in group_plans():
-            labels = " ".join(re.findall(r"(?m)\(([^()]+)\) \|$", read(os.path.join(SOPS, group, f"20-response-bank-{group}.md"))))
+            labels = " ".join(re.findall(r"\(([^()]+)\)", read(os.path.join(SOPS, group, f"20-response-bank-{group}.md"))))
             named = {kind for kind, rx in (("Rhodes", RHODES), ("Facts", FACTS)) if rx.search(labels)}
             with self.subTest(group=group):
                 self.assertLessEqual(named, kinds_the_material_uses(group))
+
+
+def members(group, path):
+    """A group's kinds of member with how each talks, easiest first, and the kinds that open only after two debriefed
+    conversations: all but the first three (four for Icon Veneration, whose first is one of two, by his church)."""
+    sop = re.match(r"## Training plan: (?:The )?(.+)", read(path)).group(1)
+    table = re.findall(r"(?m)^\| ([^|]+?) \| ([^|]+?) \| ([^|]+) \|$", read(os.path.join(SOPS, "20-response-bank.md")))
+    kinds = {kind: talks for name, kind, talks in table if name == sop}
+    return kinds, list(kinds)[4 if group == "icon-veneration" else 3:]
 
 
 class MembersOpenToHim(unittest.TestCase):
     def test_no_drill_is_played_by_a_member_who_opens_late(self):
         """The rule of RowsHisMemberMaySay below, for the member a drill names too, and for the rows inside a range
         ("rows 83 to 85"). It lists every fault at once."""
-        kinds, found = PERSONA.findall(read(os.path.join(SOPS, "20-response-bank.md"))), []
+        found = []
         for group, path in group_plans().items():
-            sop = re.match(r"## Training plan: (?:The )?(.+)", read(path)).group(1)
-            mine = [kind for name, kind in kinds if name == sop]
-            late = mine[4 if group == "icon-veneration" else 3:]
+            mine, late = members(group, path)
             self.assertGreaterEqual(len(mine), 3, f"{group}: its kinds of member")
             marks = {int(n): mark.lower() for n, mark in MARK.findall(read(os.path.join(SOPS, group, f"20-response-bank-{group}.md")))}
             for stage, _, cells, _ in stage_rows(path):
@@ -172,13 +179,12 @@ class MembersOpenToHim(unittest.TestCase):
         the trainee can't meet yet."""
         plain, found = lambda text: " ".join(re.findall(r"[a-z']+", text.lower())), []
         for group, path in group_plans().items():
-            sop = re.match(r"## Training plan: (?:The )?(.+)", read(path)).group(1)
-            mine = [kind for name, kind in PERSONA.findall(read(os.path.join(SOPS, "20-response-bank.md"))) if name == sop]
-            late = mine[4 if group == "icon-veneration" else 3:]
+            mine, late = members(group, path)
             said = re.findall(r"(?m)^\| (\d+) \| \*([^*|]+):\*([^|]+)", read(os.path.join(SOPS, group, f"20-response-bank-{group}.md")))
-            theirs = {n: plain(words) for n, mark, words in said if any(kind.lower() in mark.lower() for kind in late)
+            # A row may open with what it answers, a verse or the trainee's own question: 'Of "who pays?": ...'.
+            theirs = {n: plain(re.sub(r'^ Of "[^"]*"', "", words)) for n, mark, words in said if any(kind.lower() in mark.lower() for kind in late)
                       and not any(kind.lower() in mark.lower() for kind in mine if kind not in late)}
-            for tactic, say in re.findall(r"(?m)^## (tactic-\S+)\n\nsay: (.+)", read(os.path.join(SOPS, group, "fixed-pieces.md"))):
+            for tactic, say in re.findall(r"(?m)^## (tactic-\S+)\s+say: (.+)", read(os.path.join(SOPS, group, "fixed-pieces.md"))):
                 for quote in map(plain, re.findall(r'"([^"]+)"', say)):
                     found += [f"{group}, {tactic}: row {n}" for n, words in theirs.items() if len(quote.split()) > 4 and quote in words]
         self.assertEqual(found, [])
@@ -186,11 +192,9 @@ class MembersOpenToHim(unittest.TestCase):
     def test_the_member_who_steamrolls_is_marked_as_one_who_may(self):
         """In a full conversation a member cuts in only if his line in 20-response-bank.md says that he may, so the
         kind that Stage 6 is drilled with must say it, or the steamroller never comes back after its drill."""
-        table = re.findall(r"(?m)^\| ([^|]+?) \| ([^|]+?) \| ([^|]+) \|$", read(os.path.join(SOPS, "20-response-bank.md")))
         for group, path in group_plans().items():
-            sop = re.match(r"## Training plan: (?:The )?(.+)", read(path)).group(1)
             stage = next(cells[3] for n, _, cells, _ in stage_rows(path) if n == 6)
-            may = [kind for name, kind, talks in table if name == sop and "steamroll" in talks]
+            may = [kind for kind, talks in members(group, path)[0].items() if "steamroll" in talks]
             with self.subTest(group=group):
                 self.assertTrue(any(re.sub(r" \(.*", "", kind) in stage for kind in may), f"{stage!r} names none of {may}")
 

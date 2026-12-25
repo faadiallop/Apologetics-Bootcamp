@@ -36,7 +36,7 @@ expect: One founder, and one creed.
 
 ## background-2
 
-say: Hindu teachers commonly say that God is one, with many names and forms, and that each of us is a soul that has lived before and will live again. Karma, the law of deeds and their fruits, brings back on each of us the good or evil we have done. The goal is release from the round of births, which they call moksha.
+say: Hindu teachers commonly say that God is one, with many names and forms, and that each of us is a soul that has lived before and will live again. Karma, the law of deeds and their fruits, brings back on each of us the good or evil we have done. The goal, which they call moksha, is release from the round of births.
 
 check: In your own words, what is karma?
 
@@ -164,7 +164,7 @@ expect: To God himself. (Karma is right that we reap what we sow.)
 
 ## foundation-11
 
-say: The harvest is not a better birth or a worse one; it is destruction or eternal life. And we die once. Hebrews nine, verse twenty-seven says, "man is appointed to die once, and after that to face judgment."
+say: Hindu teachers commonly say that we come back after death, to a better birth or a worse one. But what we reap is destruction or eternal life, and we die once. Hebrews nine, verse twenty-seven says, "man is appointed to die once, and after that to face judgment."
 
 check: After we die once, what comes?
 
@@ -220,7 +220,7 @@ expect: When you have asked God to forgive you, how do you know that he has?
 
 ## know-them-5
 
-say: Vedanta is teaching drawn from the Upanishads. The student of it you will most likely meet follows Advaita, the school that says that all is one, and that your true Self is that one, so sin is only ignorance. Ask him, "When I light a lamp, the dark is gone. But if I broke something of yours in the dark, does the lamp mend it?"
+say: Vedanta is teaching drawn from the Upanishads, the last part of their highest scriptures, the Vedas. The student of it you will most likely meet follows Advaita, the school that says that all is one, and that your true Self is that one, so sin is only ignorance. Ask him, "When I light a lamp, the dark is gone. But if I broke something of yours in the dark, does the lamp mend it?"
 
 check: What does the lamp not do?
 
@@ -236,19 +236,19 @@ expect: What hope there is for what you and he have already done.
 
 ## know-them-7
 
-say: Some words don't mean to him what they mean to you. Sin is often a mistake or ignorance, so say that you mean a wrong done to God himself. And "born again" sounds like rebirth, the very thing he hopes to escape, so say "made new."
-
-check: What can you say to a Hindu in place of "born again"?
-
-expect: "Made new," or explain it; "born again" sounds to him like rebirth, which he hopes to escape.
-
-## know-them-8
-
 say: Hindu teachers commonly say that each of us has lived before and will live again. The goal is release from that round of births, and their word for it is moksha.
 
 check: What is moksha?
 
 expect: Release from the round of births.
+
+## know-them-8
+
+say: Some words don't mean to him what they mean to you. Sin is often a mistake or ignorance, so say that you mean a wrong done to God himself. And "born again" sounds like rebirth, the very thing he hopes to escape, so say "made new."
+
+check: What can you say to a Hindu in place of "born again"?
+
+expect: "Made new," or explain it; "born again" sounds to him like rebirth, which he hopes to escape.
 
 ## know-them-9
 
@@ -268,7 +268,7 @@ expect: "Your book says."
 
 ## know-them-11
 
-say: And don't tell him that Hindus have no peace, or that they know nothing of forgiveness, for some have peace, and many pray to be forgiven. Nor say that no god or guru ever offered to bear another's sin, for some of their teachers say that one did.
+say: And don't tell him that Hindus have no peace, or that they know nothing of forgiveness, for some feel at peace, and many pray to be forgiven. Some of their teachers say that a god or a guru offered to bear another's sin, so don't tell him that none ever did.
 
 check: What must you never say about Hindus and forgiveness?
 
@@ -300,7 +300,7 @@ expect: That it has no way out; ask instead what the way out does with the wrong
 
 ## argument-4
 
-say: The second point is that many Hindus also ask God to forgive them. A prayer that closes the worship of Shiva says, "please forgive all these transgressions." And in the Gita, Arjuna, ashamed of having treated Krishna as a mere friend, says, "I crave Thy forgiveness, Lord adorable."
+say: The second point is that many Hindus also ask God to forgive them. A prayer that closes the worship of Shiva says, "please forgive all these transgressions." And in the Bhagavad Gita, the book you will hear quoted most, the warrior Arjuna, ashamed of having treated Krishna as a mere friend, says, "I crave Thy forgiveness, Lord adorable."
 
 check: What is the second point?
 
@@ -396,13 +396,21 @@ expect: Then what has God forgiven? (Or: how much is left?)
 
 ## argument-16
 
+say: If he says, "I pay, but God forgives me as a father does," answer, "Yes, a father may forgive his son and still have him mend the window." Then ask, "That pays for the glass. But the boy wronged his father too. Who bears that?"
+
+check: What does mending the window not pay for?
+
+expect: The wrong that the boy did to his father; it pays only for the glass.
+
+## argument-17
+
 say: If he says, "No one; it's gone," don't tell him that karma is false, for he believes that God may lift it. Ask, "When you forgave your friend, the bill didn't vanish. You bore it. What does God bear?"
 
 check: What do you ask when he says that no one pays?
 
 expect: You bore the bill when you forgave your friend; what does God bear?
 
-## argument-17
+## argument-18
 
 say: If he never asks God for forgiveness, his answer is that he pays it all himself. Ask, "Then how will you know when it is all paid for?" Then say that you could never catch up with what you owed.
 
@@ -410,13 +418,21 @@ check: What do you ask a man who says that he pays it all himself?
 
 expect: How will you know when it is all paid for?
 
-## argument-18
+## argument-19
 
 say: If he says that all paths are one, set two of them side by side. "Karma says that I must pay for my sins. Jesus says that he gave his life to pay for them, for everyone who trusts him. Can both be right?"
 
 check: Where do the two paths differ?
 
 expect: Karma says that I must pay; Jesus says that he gave his life to pay for all who trust him.
+
+## argument-20
+
+say: Here too every answer costs him. If he says, "Yes, each path for its own people," ask, "Then what did Jesus die for, if I could have been freed another way?" If he says, "Then I'm covered too," tell him that Jesus paid for everyone who trusts him; and if he says, "No," then the paths differ where it matters most.
+
+check: What do you ask a man who says that each path is right for its own people?
+
+expect: Then what did Jesus die for, if I could have been freed another way?
 
 ## tactic-gather
 
@@ -476,7 +492,7 @@ expect: Don't answer the trap; ask him to state his point, then ask his reasons.
 
 ## tactic-suicide
 
-say: Suicide is a claim that defeats itself, and your chance comes when what he says can't be true if it is true. The question is, "Does that apply to itself?" If he says that all religions are true, ask with a smile, "One says that Jesus is the only way. Is that one true too?"
+say: Suicide is a claim that defeats itself, and your chance comes when his claim rules itself out. The question is, "Does that apply to itself?" If he says that all religions are true, ask with a smile, "One says that Jesus is the only way. Is that one true too?"
 
 check: Why can't it be true that all religions are true?
 
@@ -520,7 +536,7 @@ say: If he says, "I pay for it myself; that's karma," ask, "Then how much is lef
 
 check: What do you ask the man who pays for himself?
 
-expect: How much is left, and are you adding to it as you pay?
+expect: How much is left, and are you adding to it as you pay? (Or: how will you know when it is all paid for?)
 
 ## their-answers-2
 
@@ -612,7 +628,7 @@ expect: He pays back his neighbor what he can; what he owed God, Jesus bore.
 
 ## their-answers-13
 
-say: He may say, "My guru takes it on himself," or, "Shiva drank the poison for us." Agree that someone has to bear it, and ask, "Did he bear your sins, and is it finished?" Jesus had nothing of his own to pay; he bore ours, and in John nineteen, verse thirty he said, "It is finished."
+say: He may say, "My guru takes it on himself." Agree that someone has to bear it, and ask, "Did he bear your sins, and is it finished?" Jesus had nothing of his own to pay; he bore ours, and in John nineteen, verse thirty he said, "It is finished."
 
 check: What do you ask about the guru?
 
@@ -620,11 +636,11 @@ expect: Did he bear your sins, and is it finished?
 
 ## their-answers-14
 
-say: In the story of Shiva, a poison threatened all the worlds, so he swallowed it, and it turned his throat blue. Don't mock the story. Ask, "Was the poison your sin, or a danger to the world?"
+say: If he says, "Shiva drank the poison for us," don't mock it. In that story a poison threatened all the worlds, so Shiva swallowed it, and it turned his throat blue. Ask, "Was the poison your sin, or a danger to the world?"
 
 check: What do you ask about the poison?
 
-expect: Whether it was his own sin, or a danger to the world.
+expect: Was the poison your sin, or a danger to the world?
 
 ## their-answers-15
 
@@ -700,13 +716,21 @@ expect: Pronounce on them; God is their judge.
 
 ## their-answers-24
 
-say: If he says that conversion breaks up families, grieve with him where it was done badly, and say that no gift hangs on his answer. Christ sent a man home to tell his own people, and he commands us to honor father and mother. He also asks to be loved above them, and you must not hide that.
+say: If he says that conversion breaks up families, grieve with him where it was done badly, and say that no kindness of yours hangs on his answer. Christ sent a man home to tell his own people, and he commands us to honor father and mother. He also asks to be loved above them, and you must not hide that.
 
 check: What must you not hide from him about his family?
 
 expect: That Christ asks to be loved above father and mother, though he commands us to honor them.
 
 ## their-answers-25
+
+say: When you ask a student of Advaita whether he tells a thief that no one did wrong, he may say, "In daily life we keep morality, but in the end only Brahman is real." Brahman is their name for the one Supreme. Ask, "Then here, where the one I hurt lives, I did wrong. Who pays for it here?"
+
+check: What do you ask a man who says that right and wrong hold only in daily life?
+
+expect: Then here, where the one I hurt lives, I did wrong. Who pays for it here?
+
+## their-answers-26
 
 say: Eat with him gladly, and go to his home at a festival if he asks you, but don't join in the worship. If he tells you that it is prasad, food offered to a god, decline it kindly: "Thank you for thinking of me. I worship Jesus alone, so I can't take this, but I'd love to eat with you."
 
@@ -736,7 +760,7 @@ say: We have done wrong, and against God first of all. What our sin earns is dea
 
 check: What can none of us pay off, however long we try?
 
-expect: What our sin earns, which is death.
+expect: What our sin earns, which is death. ("Our debt" or "our sin" will do.)
 
 ## gospel-4
 
@@ -780,7 +804,7 @@ expect: Thank him, park the point, ask leave to give the reason for your hope, a
 
 ## bridge-3
 
-say: Show him who paid with a story. Four men carried to Jesus a man who couldn't walk, and in Mark two, verse five Jesus said to him, "Son, your sins are forgiven." Some teachers of the law thought in their hearts, "Who can forgive sins but God alone?", and Jesus knew it, so ask your friend, "Were they right?"
+say: To show him who paid, begin with a story. Four men carried to Jesus a man who couldn't walk, and in Mark two, verse five Jesus said to him, "Son, your sins are forgiven." Some teachers of the law thought in their hearts, "Who can forgive sins but God alone?", and Jesus knew it, so ask your friend, "Were they right?"
 
 check: What did the teachers of the law think in their hearts?
 
@@ -820,7 +844,7 @@ expect: To the living and true God, from idols.
 
 ## bridge-8
 
-say: He may say gladly, "Yes, I believe in Jesus too," and go on worshipping the other gods as well. Rejoice, but don't take it for faith yet; ask, "If he paid it all, what are the others for?"
+say: He may say gladly, "Yes, I believe in Jesus too," and go on worshipping the other gods as well. Rejoice, but don't take it for faith yet; ask, "If he paid it all, what are the others for?" If he says that they help him, tell him that every good gift comes from the God who made us, and that Jesus asks us to leave the others.
 
 check: What do you ask a man who believes in Jesus and in other gods too?
 
