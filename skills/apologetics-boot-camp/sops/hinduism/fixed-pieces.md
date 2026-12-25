@@ -734,9 +734,9 @@ expect: He did no wrong.
 
 say: We have done wrong, and against God first of all. What our sin earns is death, and none of us can pay it off, however long we try.
 
-check: What does our sin earn?
+check: What can none of us pay off, however long we try?
 
-expect: Death; and none of us can pay it off, however long we try.
+expect: What our sin earns, which is death.
 
 ## gospel-4
 
