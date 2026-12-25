@@ -158,6 +158,23 @@ describe("C20: the page forgets the wait of a reply that was not one", () => {
     // The Time out itself brings the wait of the reply before it, which is a true one.
     expect(t.waits()).toEqual(["none", "none", "wait", "none"]);
   });
+
+  it("forgets that of the reply to a Time out he tapped after he had begun to speak", async () => {
+    const reply = "Here's Yusuf. You're at a stall with Yusuf. <member>Hello there.</member>";
+    const t = await trainee([says(reply), says(reply), says(reply)]);
+    await t.click('[data-act="start"]');
+    await t.answer();
+    // His words are still being heard when he taps.
+    let heard = () => {};
+    t.hearing.until = new Promise<void>((resolve) => (heard = resolve));
+    await t.answer();
+    await t.click("#centre");
+    heard();
+    await t.wait();
+    await t.answer();
+    expect(t.turns.map((turn) => turn.text).slice(1)).toEqual(["Go on.", "Time out.", "Go on."]);
+    expect(t.waits()).toEqual(["none", "none", "wait", "none"]);
+  });
 });
 
 // A reply that comes when the test lets it.
