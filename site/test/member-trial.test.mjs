@@ -132,10 +132,10 @@ describe("a line as each version has it said", () => {
     const good = "That can't mean torment after death.";
     const one = await sayLine("checked", g, asked([`<move>64</move>${good}`]).asking);
     expect(one.first).toBe(one.whole);
-    const bad = "<move>64</move>Jeremiah seven, verse thirty-one says so.";
+    const bad = "<move>64</move>Zephaniah one, verse eighteen says so.";
     const two = await sayLine("checked", g, asked([bad, bad]).asking);
     expect(two).toMatchObject({ line: STOCK, stock: true });
-    expect((await sayLine("move", g, asked([bad]).asking)).line).toContain("Jeremiah");
+    expect((await sayLine("move", g, asked([bad]).asking)).line).toContain("Zephaniah");
   });
 });
 

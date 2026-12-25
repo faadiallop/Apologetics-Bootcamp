@@ -174,3 +174,25 @@ Add a line here only after reading it where it stands. A line that was meant to 
   The King James wording.
 - "other sheep I have, which are not of this fold"
   The King James wording.
+- "For Peter, Jesus was a servant of God"
+  A Muslim writer's words, with the passage in hand.
+- "God is not a God of confusion"
+  The Revised Standard Version's wording, as the Witnesses' own brochure quotes it.
+- "The doctrine that the dead can be aware of being separated from God contradicts the Bible, which clearly teaches that the dead are not conscious of anything"
+  The Witnesses' own words, with the passage they appeal to.
+- "Does your religion teach that the time will come when people who love what is right will live on earth forever?"
+  A question from the Witnesses' own book, with the passages behind it.
+- "and it was accounted to him as righteousness"
+  Another Bible's wording, as the group's own source quotes it.
+- "made war with the saints, and prevailed against them"
+  The King James wording.
+- "a restoration, brought about by miraculous means"
+  A Latter-day Saint writer's words, with the passage in hand.
+- "all Asia is turned away"
+  A Latter-day Saint teacher's words, with the passage he retells.
+- "one of the things He said He would do is send us prophets"
+  A Latter-day Saint writer's words, with the passage in hand.
+- "this is life eternal, that they might know thee the only true God, and Jesus Christ, whom thou hast sent"
+  The King James wording.
+- "So also is the resurrection of the dead"
+  The King James wording.

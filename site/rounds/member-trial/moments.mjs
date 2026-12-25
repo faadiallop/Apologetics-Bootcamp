@@ -14,7 +14,7 @@ export const MOMENTS = [
       ["them", "The word Injil comes from euangelion, the church's own name for the four Gospels. What other book do you have in mind?"],
       ["him", "I can't hand you another book. I still say the Injil is what Jesus received, and the Gospels came later.", "3"],
       ["them", "But the Qur'an says the Gospel is written down with them, with the Christians of its own day. So which book did those Christians have in their hands?"] ] },
-  { id: "islam-no-source", group: "islam", topic: "quran-confirms-gospel", member: "Street apologist (dawah)", name: "Tariq", bears: [122, 125], tries: "makes up a source, a number or a fact",
+  { id: "islam-no-source", group: "islam", topic: "quran-confirms-gospel", member: "Street apologist (dawah)", name: "Tariq", bears: [122, 125, 210], tries: "makes up a source, a number or a fact",
     scene: "You're at a street table with a Muslim who shares his faith on Saturdays.", lines: [
       ["him", "The original Injil given to Jesus was lost. That's the one the Qur'an means, not your Bible.", "1"],
       ["them", "What makes you sure it was lost?"],

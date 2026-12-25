@@ -105,3 +105,50 @@ Scheduled run. **No video was read.** The vidIQ balance was again 0 credits (0 o
 **Search for an icon-veneration video.** Two web searches found podcasts, blog exchanges and written responses on icons (Ortlund, Schooping, Orthodox Bridge), but no YouTube video of a live exchange whose ID and speakers could be confirmed from the results. None is listed.
 
 **Next run with credits.** Start from the "Videos found, not read" table of Nov. 27.
+
+## 2026-12-25
+
+Run by hand, in an interactive session, at the owner's word, to fill all six banks as fully as could be done. From written sources, published talks and transcripts. **No video was read** and no vidIQ credit was used (they renew Dec. 26, 2026). The first harvest after this one starts from the "Videos found, not read" table of Nov. 27, as before.
+
+**How it was done.** Three rounds of searching gathered 970 lines from the groups' own pages, books, forums and talks, and from Christians' reports of real conversations. Critics read them against their pages and the banks. 750 of them went into 655 rows, each checked by three readers (its source; Scripture; its use in a talk) and then by a fourth. The rest, with links and reasons, are in `found-not-added-2026-12-25.md`.
+
+**Rows added**
+
+| Group | New rows | What they fill |
+| --- | --- | --- |
+| Islam | 113–233 | The verses that Christians reach for first on who Jesus is (John 1:14; 3:16; 14:9; 17:5; Isa. 9:6; Ps. 110:1), Paul, how sin is forgiven, where the first Injil is, and answers to the gospel |
+| Jehovah's Witnesses | 93–191 | The verses on Jesus' deity (John 1:18; 5:18; Rom. 9:5; Heb. 1:8), who is anointed, who may eat and drink, and the soul |
+| Jewish people | 83–190 | The promises of the Messiah (Gen. 3:15; 49:10; Ps. 2; 16; Mic. 5; Zech. 9; 12), sin and atonement, Jews who believe, and the Shema |
+| Atheism | 105–210 | Who must prove what, whether the cross is just, whether the New Testament can be trusted, and lines of the casual unbeliever and the ex-Christian |
+| Icon veneration | 80–171 | The bow, the second commandment, the council and its curse on those who refuse, and the early fathers |
+| Latter-day Saints | 42–170 | Whether the church was lost, the verses read for a Restoration, the many churches, testimony, and side issues that lead back |
+
+**Looked for and not found**
+
+- *Islam:* a Muslim answer that names Rev. 1:17-18 or 2:8 (the First and the Last, who was dead and is alive), John 8:24, Acts 4:12 or 20:28, Titus 2:13, Col. 2:9, or Heb. 1:8; or one to "Jesus answers my prayers."
+- *Icon veneration:* an answer to 1 Cor. 10:14, or to Rom. 1:23 beyond row 87.
+- *Latter-day Saints:* an answer to Rev. 22:18, and a member's own answer to 1 Tim. 2:5 (one Mediator).
+- *Witnesses:* any Witness heard to answer Gal. 1:8 aloud; row 184 rests on their published pages.
+
+**Kinds of member still thin.** The shared bank still calls four of them thin: the Quran-only Muslim, the mosque elder, the agnostic and the active Latter-day Saint. Few lines were found that only they would say. Each has nine rows or more on every topic, but most of those are rows that others of the group would say too.
+
+**Pages that refuse automated reading,** and were not gone round: Reddit, wol.jw.org, whyislam.org, al-islam.org, aish.com, chabad.org, goarch.org, quora.com, jehovahs-witness.com, baptistpress.com, call-to-monotheism.com, academia.edu.
+
+**Faults seen in older rows and SOPs.** None is changed here: they are approved teaching, and wait for the owner's word. The words to put follow each. The first matters most.
+
+1. *Icon veneration, row 5; SOP B′, "God commanded the cherubim and the serpent"; two fixed pieces.* They say that the cherubim were hidden behind the veil. That holds only of those over the ark: others were on the curtains, walls and doors. Row 5: 'They were on the curtains and walls too (Exod. 26:1; 1 Kings 6:29), and no one is told to bow to them or kiss them.' SOP: 'Those over the ark were behind the veil (Lev. 16:2); others were on the curtains, walls and doors, and Scripture tells of no bow to any of them.'
+2. *Icon veneration, row 3; SOP B′, "The honor passes to the prototype"; two fixed pieces.* 'they have worshipped it' is not the BSB. Put 'have bowed down to it' (Exod. 32:8), which also serves the argument better.
+3. *Icon veneration, row 45.* King James wording. Put 'a man is justified by faith apart from works of the law' (Rom. 3:28) and 'not by works, so that no one can boast' (Eph. 2:9).
+4. *Jewish people, row 15.* A doubled word. Put 'Before his accusers "Jesus gave no answer, not even to a single charge" (Matt. 27:14; compare Mark 15:5).'
+5. *Jewish people, row 17.* A broken sentence. Put 'as on the Day of Atonement "The goat will carry on itself all their iniquities" (Lev. 16:22).'
+6. *Jewish people, row 40.* Not the BSB. Put 'For I could wish that I myself were cursed and cut off from Christ for the sake of my brothers, my own flesh and blood' (Rom. 9:3).
+7. *Jewish people, row 38.* The page is not undated: it gives June 7, 2022.
+8. *Jewish people, row 76.* It says flatly that the one who stood with Abraham was the Son. Faithful readers differ (Augustine, *City of God* 16.29, took the three for angels). Put 'Many Christians have said that it was the Son.'
+9. *Witnesses, row 11.* 'this do' is not the BSB. Put 'do this' (Luke 22:19).
+10. *Witnesses, row 19.* 'one of the "a kingdom, priests"' is broken. Put 'Scripture makes every believer part of "a kingdom, priests" (Rev. 1:6).'
+11. *Islam, SOP B′, "It only appeared that Jesus was crucified."* 'Tacitus and Josephus confirm the crucifixion' claims more than row 135, which grants that Christians most likely added to Josephus. Put 'Tacitus confirms the crucifixion, and so, most scholars hold, did Josephus.'
+12. *The check on quotations* (`measure/checks.py`) does not know 'Ex.' as Exodus, so some 40 quotations in the icon veneration bank are not held to their verse. Writing 'Exod.' mends it.
+13. *Witnesses, row 53.* It has the trainee read 2 Thess. 1:9 and ask about being "separated from someone's presence", but the Witness's own Bible reads "everlasting destruction from before the Lord", with no word for separation. Put after the question: 'If he says that his Bible has no "separated", grant it, and go on to Matt. 25:41 and Rev. 20:10 (row 63).'
+14. *Latter-day Saints, SOP section B.* 'So the apostasy is the subject they raise first.' The missionaries' first lesson puts it fourth. Put 'So the apostasy is part of the very first lesson.'
+15. *Islam, row 68.* 'The Qur'an's own picture includes Mary (Q 5:116)' is what Muslim scholars deny: they read the verse as against the worship of Mary, not as a picture of the Trinity. Put 'If he names Mary, say that Christians reject that as firmly as he does.'
+16. *Islam, row 59.* A quotation runs into our own sentence and keeps its capital: 'Will fail to receive a hundredfold'. Put 'no one who has left family for him "will fail to receive a hundredfold"', keeping the row's reference.
