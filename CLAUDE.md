@@ -7,7 +7,7 @@ It names the further skills each kind of work needs (`design-principles-rule` fo
 
 # Working in this repo
 
-This repo is the true copy of the apologetics boot camp skill and its SOPs. Two other copies must match it, and they fall behind unless they are updated with each release.
+This repo is the true copy of the apologetics boot camp skill, and the only copy of its SOPs: keep them here alone, and copy them into no doc (the owner, Dec 25, 2026). The user's saved copies of the skills must match the repo, and they fall behind unless they are updated with each release.
 
 ## When the author says to release now
 
@@ -22,29 +22,11 @@ Then do what the next section requires.
 
 ## After a release moves `main`
 
-Changes merge into `next`, and reach `main` only through a release (`measure/PLAN.md`, section 7). The copies follow `main`, not `next`, so update them when a release has moved `main` (the release closes its issue, labelled `release`, saying so), not when you push to `next`. A Claude routine starts by itself when the release closes that issue, and does what this section says (`measure/PLAN.md`, section 9, has its settings); any session the author asks does the same. Compare `main` with the commit the copies were last brought up to, which is named in the last such issue's "Copies updated" comment, and then:
+Changes merge into `next`, and reach `main` only through a release (`measure/PLAN.md`, section 7). The saved copies follow `main`, not `next`, so update them when a release has moved `main` (the release closes its issue, labelled `release`, saying so), not when you push to `next`. A Claude routine starts by itself when the release closes that issue, and does what this section says (`measure/PLAN.md`, section 9, has its settings); any session the author asks does the same. Compare `main` with the commit the copies were last brought up to, which is named in the last such issue's "Copies updated" comment.
 
-1. **The user's saved skills.** For every `skills/<name>/SKILL.md` that changed, propose the same change to the user's saved copy of that skill with `propose_skills`, so the saved copy matches GitHub once he saves the card. Phone and voice sessions load the saved copy first. A session with no `propose_skills` (the routine has none) instead sends the user a notification naming each changed file and the commit, for him to save by hand.
-2. **The *Apologetics SOPs* doc** (https://claude.ai/artifact/QNCnLJ2zj8F7bYETwZpLEa). For every file that changed in `skills/apologetics-boot-camp/sops/`, make its tab in the doc match the file. The shared files are in `sops/` itself, and each group's own files in its folder there (`sops/islam/` and so on); the table names them by file. A group's `fixed-pieces.md` has no tab. Add a tab for a new SOP, placed after the other group tabs. The tabs are:
+For every `skills/<name>/SKILL.md` that changed, propose the same change to the user's saved copy of that skill with `propose_skills`, so the saved copy matches GitHub once he saves the card. Phone and voice sessions load the saved copy first. A session with no `propose_skills` (the routine has none) instead sends the user a notification naming each changed file and the commit, for him to save by hand.
 
-   | File | Tab |
-   | --- | --- |
-   | `00-overview-and-template.md` | Overview & Template |
-   | `01-methodology-questioning-them-to-death.md` | Methodology: Questioning Them to Death |
-   | `10-islam.md` | Islam |
-   | `11-jehovahs-witnesses.md` | Jehovah's Witnesses |
-   | `12-jewish-people.md` | Jewish people |
-   | `13-atheism.md` | Atheists |
-   | `14-icon-veneration.md` | Icon Veneration |
-   | `15-latter-day-saints.md` | Latter-day Saints |
-   | `20-response-bank.md`, then `20-response-bank-islam.md`, `20-response-bank-jehovahs-witnesses.md`, `20-response-bank-jewish-people.md`, `20-response-bank-atheism.md`, `20-response-bank-icon-veneration.md`, `20-response-bank-latter-day-saints.md` | Response Bank (role-play) |
-   | `21-training-plans.md`, then `21-training-plans-islam.md`, `21-training-plans-jehovahs-witnesses.md`, `21-training-plans-jewish-people.md`, `21-training-plans-atheism.md`, `21-training-plans-icon-veneration.md`, `21-training-plans-latter-day-saints.md` | Training Plans (role-play) |
-
-   The Response Bank and the Training Plans are each kept as one shared file and one file for each group, so that a training session loads only its own group's. Their tab holds those files joined in the order given. A new group gets a folder of its own, named for it, holding its SOP, its own two files named after the SOP, and its fixed pieces.
-
-   Leave the Training log tab alone; the boot camp itself writes there.
-
-Then comment "Copies updated to `<commit>`" on the release's issue. Tell the user if either copy couldn't be updated, and why: the routine tells him in a notification, and sends none when there is nothing for him to do.
+Then comment "Copies updated to `<commit>`" on the release's issue. Tell the user if a saved copy couldn't be updated, and why: the routine tells him in a notification, and sends none when there is nothing for him to do.
 
 ## Mason's tickets build without a session
 
