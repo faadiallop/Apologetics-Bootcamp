@@ -1,5 +1,5 @@
 import { spawn, spawnSync } from "node:child_process";
-import { existsSync, mkdtempSync, readFileSync, writeFileSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, realpathSync, writeFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -11,11 +11,12 @@ import { coachingWaits, practiceChecks, turnLogReader, waits } from "./turn-log.
 import { practiceShapeChecks } from "./practice-shape.mjs";
 import { gradeTranscript } from "./grade.mjs";
 import { groupMaterial } from "./group-material.mjs";
-import { heardLines } from "./heard.mjs";
+import { heardTranscript } from "./heard.mjs";
 import { chance, fillPractice, membersOf, pickTopic, sitePicked, topicsOffered } from "./practice-sample.mjs";
 import { saysEnd, unheardReply, withoutSentenceMarks } from "./reply-marks.mjs";
 import { coachStepsReport } from "./coach-steps.mjs";
 import { roundCost } from "./round-cost.mjs";
+import { breakLine, comeBack, readSittings } from "./come-back.mjs";
 
 const SITE = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const args = parseArgs(process.argv.slice(2));
@@ -55,7 +56,9 @@ const report = {
 const logged = [];
 const check = (name, pass, detail = "") => { report.checks.push({ name, pass: Boolean(pass), detail }); };
 
-const work = mkdtempSync(join(tmpdir(), "site-round-"));
+// By the folder's long name: on Windows the copy stops when a file is written beside its config while it runs, if the
+// temp folder goes by a short one such as NAME~1.
+const work = realpathSync.native(mkdtempSync(join(tmpdir(), "site-round-")));
 let server = null, browser = null, bridge = null;
 try {
   await run();
@@ -106,15 +109,19 @@ async function run() {
   if (!invited.body.code) return;
   const code = invited.body.code;
 
+  const traineeId = async () => (await api("GET", "/api/admin/users", owner)).body?.users?.find?.((u) => u.name === "Site round")?.id;
+  const writeIn = async (file, statements) => {
+    const sql = join(work, file);
+    writeFileSync(sql, statements);
+    await sh([WRANGLER, "d1", "execute", "bootcamp-site", "--config", configFile, "--local", "--persist-to", state, `--file=${sql}`]);
+  };
+
   if (round.card) {
-    const listed = await api("GET", "/api/admin/users", owner);
-    const id = listed.body?.users?.find?.((u) => u.name === "Site round")?.id;
+    const id = await traineeId();
     if (!id) throw new Error("The invited trainee was not listed, so his card could not be put in.");
     const quote = (t) => `'${String(t).replaceAll("'", "''")}'`;
-    const sql = join(work, "card.sql");
-    writeFileSync(sql, `INSERT INTO cards (session_id, user_id, grp, body, saved_at) VALUES `
+    await writeIn("card.sql", `INSERT INTO cards (session_id, user_id, grp, body, saved_at) VALUES `
       + `('earlier-session', ${quote(id)}, ${quote(round.group)}, ${quote(round.card)}, ${Date.now() - 86_400_000});\n`);
-    await sh([WRANGLER, "d1", "execute", "bootcamp-site", "--config", configFile, "--local", "--persist-to", state, `--file=${sql}`]);
     log("His card is in the copy's database");
   }
 
@@ -130,6 +137,8 @@ async function run() {
   let offered = [];
   page.on("request", (req) => { if (req.url().endsWith("/api/turn")) asked++; });
   let traineeTurns = 0, done = false, failedTurn = null, stoppedHimself = false;
+  // The turns this sitting may take, and those of a sitting before it.
+  let limit = MAX_TURNS, earlierTurns = 0;
   page.on("response", async (res) => {
     if (!res.url().endsWith("/api/turn")) return;
     const sent = res.request().postDataJSON()?.text ?? "";
@@ -148,7 +157,7 @@ async function run() {
   await page.exposeFunction("__roundNextLine", async () => {
     await waitFor(async () => turns.length >= asked, 30_000, "the last reply to be read", 100);
     if (failedTurn) return null;
-    if (done || traineeTurns >= MAX_TURNS) { done = true; return null; }
+    if (done || traineeTurns >= limit) { done = true; return null; }
     log("The trainee is answering");
     const line = await traineeSays(round.trainee, report.transcript);
     if (saysEnd(line)) { done = true; stoppedHimself = Boolean(line); return null; }
@@ -197,15 +206,36 @@ async function run() {
     await page.locator("#start").click();
   }
 
-  let last = -1, since = Date.now();
-  await waitFor(async () => {
-    if (done || failedTurn) return true;
-    if (round.practiceTopic && (await page.locator("#coaching").isVisible())) { done = true; return true; }
-    if (!(await page.locator("#choose").getAttribute("class"))?.includes("gone")) return true;
-    if (turns.length !== last) { last = turns.length; since = Date.now(); }
-    if (Date.now() - since > TURN_TIMEOUT_MS) throw new Error(`No turn finished within ${TURN_TIMEOUT_MS / 1000} seconds.`);
-    return false;
-  }, 60 * 60_000, "the training to end", 500);
+  const untilTheEnd = async () => {
+    let last = -1, since = Date.now();
+    await waitFor(async () => {
+      if (done || failedTurn) return true;
+      if (round.practiceTopic && (await page.locator("#coaching").isVisible())) { done = true; return true; }
+      if (!(await page.locator("#choose").getAttribute("class"))?.includes("gone")) return true;
+      if (turns.length !== last) { last = turns.length; since = Date.now(); }
+      if (Date.now() - since > TURN_TIMEOUT_MS) throw new Error(`No turn finished within ${TURN_TIMEOUT_MS / 1000} seconds.`);
+      return false;
+    }, 60 * 60_000, "the training to end", 500);
+  };
+  await untilTheEnd();
+
+  if (round.comesBack && !round.practiceTopic && done && !failedTurn) {
+    const userId = await traineeId();
+    if (!userId) throw new Error("The invited trainee was not listed, so his days could not be set back.");
+    log("He goes home, and comes back the next day");
+    const today = new Intl.DateTimeFormat("en-CA", { year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+    await comeBack(page, { base: BASE, group: round.group, userId, today, setBack: async (statements) => {
+      await writeIn("back.sql", statements);
+      report.transcript.push(breakLine(round.name));
+      earlierTurns = traineeTurns;
+      traineeTurns = 0;
+      limit = round.comesBack;
+      done = false;
+      stoppedHimself = false;
+    } });
+    await page.locator("#choose.gone").waitFor({ state: "attached", timeout: 20_000 });
+    await untilTheEnd();
+  }
 
   report.coachSteps = await fetch(BRIDGE + "/trace").then((r) => r.json()).catch(() => null);
   const stoppedBySite = !(await page.locator("#choose").getAttribute("class"))?.includes("gone") && !done;
@@ -221,7 +251,7 @@ async function run() {
   check("Every turn was answered", !failedTurn && turns.length > 0 && turns.every((t) => t.status === 200 && t.reply.trim()),
     failedTurn ?? (stoppedBySite ? `The site stopped the training: ${why}` : `${turns.length} turns`));
   check("The trainee could finish the round", done && !stoppedBySite,
-    stoppedBySite ? `Stopped by the site: ${why}` : `${traineeTurns} trainee turns of at most ${MAX_TURNS}`);
+    stoppedBySite ? `Stopped by the site: ${why}` : `${earlierTurns + traineeTurns} trainee turns of at most ${MAX_TURNS}${round.comesBack ? ` and then ${round.comesBack}` : ""}`);
   if (round.practiceTopic) {
     const items = await page.locator("#coaching .coaching-item").count();
     const start = (await page.locator("#coaching .btn.primary").allTextContents()).join(" | ");
@@ -238,32 +268,33 @@ async function run() {
   const users = await api("GET", "/api/admin/users", owner);
   const me = users.body?.users?.find?.((u) => u.name === "Site round");
   const sessions = me ? await api("GET", `/api/admin/sessions?user=${encodeURIComponent(me.id)}`, owner) : null;
-  const saved = sessions?.body?.sessions?.[0];
   const cost = roundCost(sessions?.body?.sessions);
   report.cost_usd = cost;
   check("The site recorded what the round cost", Boolean(sessions?.ok) && cost > 0, `$${cost.toFixed(2)}`);
   check("The round stayed within its cap", cost <= CAP, `$${cost.toFixed(2)} of $${CAP.toFixed(2)}`);
   const answered = turns.filter((t) => t.status === 200).length;
-  check("The owner's page shows the session with every turn", saved && saved.turns === answered,
-    saved ? `${saved.turns} turns saved, ${answered} answered` : "no session found");
+  const sittings = await readSittings({
+    sessions: sessions?.body?.sessions, answered, comesBack: round.practiceTopic ? 0 : round.comesBack,
+    linesOf: async (id) => (await api("GET", `/api/admin/session?id=${encodeURIComponent(id)}`, owner)).body?.lines,
+  });
+  for (const c of sittings.checks) check(c.name, c.pass, c.detail);
 
-  if (round.practice) for (const c of practiceChecks(logged, Boolean(saved?.card))) check(c.name, c.pass, c.detail);
+  if (round.practice) for (const c of practiceChecks(logged, Boolean(sittings.card))) check(c.name, c.pass, c.detail);
   if (round.practiceTopic) for (const c of practiceShapeChecks(turns)) check(c.name, c.pass, c.detail);
   if (round.practiceTopic) {
     const ended = logged.find((t) => t.round === "ended: practice");
     check("The coach marked the practice conversation's end", Boolean(ended), ended ? "" : `turns: ${logged.map((t) => t.round ?? "-").join(", ")}`);
     const cards = await api("GET", "/api/cards", code);
-    check("Practice saved nothing to the card", !saved?.card && cards.ok && cards.body?.groups?.[round.group] === null,
-      saved?.card ? "the session has a card" : `the group on the cards endpoint: ${JSON.stringify(cards.body?.groups?.[round.group] ?? null)}`);
+    check("Practice saved nothing to the card", !sittings.card && cards.ok && cards.body?.groups?.[round.group] === null,
+      sittings.card ? "the session has a card" : `the group on the cards endpoint: ${JSON.stringify(cards.body?.groups?.[round.group] ?? null)}`);
   }
 
-  const kept = saved ? await api("GET", `/api/admin/session?id=${encodeURIComponent(saved.id)}`, owner) : null;
-  if (Array.isArray(kept?.body?.lines)) report.lines = kept.body.lines;
-  if (saved?.card) report.card = saved.card;
+  if (sittings.lines.length) report.lines = sittings.lines;
+  if (sittings.card) report.card = sittings.card;
   report.ended = failedTurn ? `A turn failed (${failedTurn})`
     : stoppedBySite ? `The site stopped the training: ${why}`
     : stoppedHimself ? "The trainee stopped"
-    : traineeTurns >= MAX_TURNS ? `The round's ${MAX_TURNS} turns were used`
+    : traineeTurns >= limit ? `The round's ${limit} turns were used`
     : "The trainee agent gave no reply";
 
   if (!report.transcript.some((l) => l.speaker === "site")) return;
@@ -299,7 +330,7 @@ async function traineeSays(instructions, transcript) {
 }
 
 function asHeard(transcript) {
-  return transcript.map((l) => (l.speaker === "trainee" ? `You: ${l.text}` : heardLines(HEARD, l.text))).join("\n\n");
+  return heardTranscript(transcript, "You", HEARD);
 }
 
 async function askAfterwards(round, transcript) {
