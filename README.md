@@ -86,7 +86,7 @@ Claude syncs this repo for you, so there is nothing to upload. Plugins need a pa
 
 ## Changing the skills
 
-This repo is the source. Make every change here, as a pull request into `next`; a release, started by the owner, moves `main` to `next` once every check and the measure pass (`measure/PLAN.md`, section 7), and Claude picks it up at its next sync. Don't edit the installed copies in Claude: a sync would replace them. Two other copies are kept in step with `main`, your saved copy of each skill and the *Apologetics SOPs* doc; `CLAUDE.md` tells Claude to update both after each release.
+This repo is the source. Make every change here, as a pull request into `next`; a release, started by the owner, moves `main` to `next` once every check and the measure pass (`measure/PLAN.md`, section 7), and Claude picks it up at its next sync. Don't edit the installed copies in Claude: a sync would replace them. One other copy is kept in step with `main`: your saved copy of each skill, which `CLAUDE.md` tells Claude to update after each release.
 
 `plugin.json` has no `version` on purpose. Without one, each commit counts as a new version; with a fixed one, installed copies stay as they are until it's raised.
 
@@ -116,7 +116,7 @@ You pass each drill on its tactic and on knowledge, wisdom and character, two co
 
 ## Editing the SOPs
 
-The files in `skills/apologetics-boot-camp/sops/` are the true copy. The *Apologetics SOPs* doc keeps a copy of each as a tab, for reading and comments; after a change here, update its tab there (`CLAUDE.md` says how). Every SOP follows the template in `00-overview-and-template.md` and quotes Scripture from the Berean Standard Bible (BSB); add a new group as a new file in that same form and list it in the overview's index.
+The files in `skills/apologetics-boot-camp/sops/` are the only copy. Every SOP follows the template in `00-overview-and-template.md` and quotes Scripture from the Berean Standard Bible (BSB); add a new group as a new file in that same form and list it in the overview's index. The group gets a folder of its own, named for it, holding its SOP, its own part of the Response Bank and of the Training Plans (two files named after the SOP), and its fixed pieces, so that a training session loads only its own group's.
 
 ## Credits
 
