@@ -789,7 +789,8 @@ const voiceCount = () => Math.min(67, Math.floor((voiceBytes / VOICE_BYTES) * 67
 function paintVoice() {
   const button = (does, says) => `<button class="btn secondary" type="button" data-voice="${does}">${says}</button>`;
   const line = (says, does, label) => `<div><span>${says}</span>${button(does, label)}</div>`;
-  const fault = voiceFault ? `<details><summary>What went wrong</summary>${esc(voiceFault)}</details>` : "";
+  const said = voiceFault || tryThrew;
+  const fault = said ? `<details><summary>What went wrong</summary>${esc(said)}</details>` : "";
   const failed = VOICE_SAYS.failed + fault;
   // A button that goes takes the focus with it, so the one that replaces it is given it.
   const held = document.activeElement?.closest?.("#voice-welcome, #voice-home, #voice-foot");
@@ -1082,10 +1083,10 @@ async function storeVoice(signal) {
   store.setItem("voice-kept", VOICE_VERSION);
 }
 
-// Whether a silent try has thrown on this page. One failed start doesn't show that the device can't run the
+// What was said when a silent try threw on this page, if one has. One failed start doesn't show that the device can't run the
 // voice, as when the connection drops while its program is fetched. So the files are kept and the try is made
 // again on a page loaded afresh, since some browsers keep a failed import for as long as the page lives.
-let tryThrew = false;
+let tryThrew = "";
 
 // The silent try: the page makes two sentences without playing them and times the second, since the first
 // pays for the device's warming up. A chip that takes more than half as long as that sentence lasts would
@@ -1162,7 +1163,7 @@ async function tryVoice() {
     if (!tts && noAdapter) return showVoice("cannot");
     // The second throw running is taken as a voice that can't run here.
     if (threw && !tts && store.getItem("voice-threw") !== BOTH_TRIED) {
-      tryThrew = true;
+      tryThrew = voiceFault;
       store.setItem("voice-threw", BOTH_TRIED);
       announce(VOICE_SAYS.failed);
       return paintVoice();

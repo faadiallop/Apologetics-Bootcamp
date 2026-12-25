@@ -20,7 +20,8 @@ export const VOICE_FILES = [
 // Cloudflare serves no asset over 25 MiB, so the model is cut into parts, which the page puts together again.
 export const PART_BYTES = 24 * 1024 * 1024;
 
-export const OUT = new URL("../public/voice-files/92741c5/", import.meta.url);
+// Under the start of the model's commit, which is also in the page's VOICE_VERSION.
+export const OUT = new URL(`../public/voice-files/${MODEL.match(/resolve\/(.{7})/)[1]}/`, import.meta.url);
 const NOTICE = `The files here are Phonon 31M and three of its voices, by Gradium, under the Apache License 2.0 (LICENSE-APACHE):
 https://huggingface.co/gradium/phonon-31m-en and https://huggingface.co/gradium/phonon-voices
 model.q8.gguf is cut into parts, to be joined in order. Nothing else in them is changed.

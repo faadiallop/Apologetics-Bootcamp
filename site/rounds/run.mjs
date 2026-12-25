@@ -83,7 +83,7 @@ async function run() {
   delete config.$schema;
   delete config.triggers;
   // The rounds speak in the browser's voice, so their copy goes without the new voice's 67 MB.
-  config.build = { command: "node scripts/fetch-rules.mjs" };
+  config.build.command = config.build.command.replace(" && node scripts/fetch-voice.mjs", "");
   config.main = join(SITE, config.main);
   config.assets = { ...config.assets, directory: join(SITE, config.assets.directory) };
   const configFile = join(work, "wrangler.json");

@@ -547,6 +547,7 @@ describe("C21: an iPhone page that has spoken in the browser's voice keeps it un
     expect(t.words()).toEqual(SENTENCES);
     await t.end();
     expect(t.text("voice-home")).toBe(`${DIDNT}Try again`);
+    expect(t.page.document.querySelector("#voice-home details")?.textContent).toBe("What went wrongOn the graphics chip: Error: no connection");
   });
 
   it("says nothing of it on an iPhone whose page has not spoken in the browser's voice", async () => {

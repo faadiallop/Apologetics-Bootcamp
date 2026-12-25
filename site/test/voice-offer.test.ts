@@ -29,7 +29,7 @@ const standIn = (over: { load?: () => Promise<unknown> } = {}) => ({
 const fieldsFree = { "/api/status": { name: "Sam", owner: false, paused: false, allowance: true }, "/api/cards": { groups: {} } };
 const site = (d: Device): Site => (r) => {
   if (r.path.startsWith("/voice-files/")) {
-    if (d.hub === "unreachable") throw new TypeError("Failed to fetch");
+    if (d.hub === "unreachable") throw new TypeError("Failed to fetch <b>it</b>");
     return new Response(r.path.split("/").pop(), { status: d.hub });
   }
   return json((fieldsFree as Record<string, unknown>)[r.path] ?? {});
@@ -89,6 +89,10 @@ async function download(page: OpenedPage) {
 }
 
 describe("C1: what the page asks for", () => {
+  it("is the same files at the same commits as the site's build copies", () => {
+    expect(VOICE_FILES.map((file: { url: string }) => file.url)).toEqual(FILES);
+  });
+
   // On the owner's phone Hugging Face's download failed at once in two browsers (Dec 25, 2026).
   it("asks the site alone for each file and for the program", async () => {
     const d = device(), imported: string[] = [];
@@ -188,7 +192,7 @@ describe("C4: a download that fails", () => {
     const page = await open(device({ hub: "unreachable" }));
     await download(page);
     expect(text(page, "voice-home")).toBe(`${NOT_FETCHED}Try again`);
-    expect(fault(page)).toContain("Failed to fetch");
+    expect(fault(page)).toContain("Failed to fetch <b>it</b>");
   });
 
   for (const [storage, why] of [["refused", "storage is refused"], ["full", "the device is full"]] as const) {
@@ -201,7 +205,11 @@ describe("C4: a download that fails", () => {
       await new Promise((r) => setTimeout(r, 100));
       expect(page.document.getElementById("announce")!.textContent).toBe(NOT_STORED);
       if (storage === "refused") expect(asked(page)).toEqual([]);
-      d.storage = "open";
+      // A failure of another kind after it is not blamed on the storage.
+      Object.assign(d, { storage: "open", hub: 503 });
+      await download(page);
+      expect(text(page, "voice-home")).toBe(`${NOT_FETCHED}Try again`);
+      d.hub = 200;
       await download(page);
       expect(text(page, "voice-home")).toBe("");
       expect(storedFiles(d).sort()).toEqual([...FILES].sort());
@@ -283,6 +291,14 @@ describe("C9: a device that can't run the voice", () => {
     await page.settle();
     expect(reloads).toEqual(["reload"]);
     expect(asked(page).length).toBe(before);
+    // Taken off and downloaded again on the same page, which makes no second try, it still says what went wrong.
+    const said = fault(page);
+    expect(said).toContain("no adapter");
+    page.click('#voice-foot [data-voice="remove"]');
+    await page.settle();
+    await download(page);
+    expect(text(page, "voice-home")).toBe(`${FAILED}Try again`);
+    expect(fault(page)).toBe(said);
   });
 
   it("makes the try again at the next opening, with nothing downloaded twice", async () => {
