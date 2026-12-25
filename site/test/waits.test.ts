@@ -324,4 +324,10 @@ describe("C22: the site's answer to a release's check holds the same times, and 
     fault = "fails";
     expect(await check()).toEqual({ ok: true });
   });
+
+  it("answers about the coach where the reading of them never finishes", async () => {
+    await held(["v1", "training", 100]);
+    fault = "slow";
+    expect(await check()).toEqual({ ok: true });
+  });
 });
