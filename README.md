@@ -117,7 +117,7 @@ You pass each drill on its tactic and on knowledge, wisdom and character, two co
 
 ## Editing the SOPs
 
-The files in `skills/apologetics-boot-camp/sops/` are the only copy. Every SOP follows the template in `00-overview-and-template.md` and quotes Scripture from the Berean Standard Bible (BSB); add a new group as a new file in that same form and list it in the overview's index. The group gets a folder of its own, named for it, holding its SOP, its own part of the Response Bank and of the Training Plans (two files named after the SOP), and its fixed pieces, so that a training session loads only its own group's.
+The files in `skills/apologetics-boot-camp/sops/` are the only copy. Every SOP follows the template in `00-overview-and-template.md` and quotes Scripture from the Berean Standard Bible (BSB); add a new group as a new file in that same form and list it in the overview's index. The group gets a folder of its own, named for it, holding its SOP, its own part of the Response Bank and of the Training Plans (two files named after the SOP), and its fixed pieces, so that a training session loads only its own group's. Rows beyond what training can carry at each turn go in a second file of responses, `22-more-responses-<group>.md`, which practice reads.
 
 ## Credits
 

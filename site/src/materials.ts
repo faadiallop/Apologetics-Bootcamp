@@ -48,7 +48,7 @@ interface Group {
   sop: string;
   bank: string;
   /** More of what its members say, numbered on from the bank, for practice alone. Training reads all it is given at each of
-   *  his turns, and with these rows a sitting would come to its limit of cost after about half as many. */
+   *  his turns, and with these rows a sitting begun with nothing in the cache would come to its limit of cost after about half as many. */
   more?: string;
   plan: string;
   fixed: string;
@@ -159,7 +159,7 @@ export function practiceSystem(groupId: string, part: Part, more?: More): string
     file("sops/group-response-bank.md", his) + (every && file("sops/group-more-responses.md", given(every, "member")));
   const forTheCoach = file("sops/group-replies-for-the-coach.md", replies) + (every && file("sops/group-more-replies-for-the-coach.md", replyRows(every)));
   const forThisOne = here && file("sops/group-responses-for-this-conversation.md",
-    "More rows of the response bank, for this conversation: those on its topic, and any that only his kind of member says." +
+    "More rows of the response bank, for this conversation: those on its topic, and any marked for his kind of member or for a church he may be of." +
     (coach ? " The last column is the trainee's reply, for you as the coach. The member has heard none of it." : "") + "\n\n" + given(here, part));
   return [shared, own, ...(coach ? [forTheCoach.trim()] : []), ...(forThisOne ? [forThisOne.trim()] : [])];
 }

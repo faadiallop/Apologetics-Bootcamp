@@ -129,7 +129,7 @@ export const MOMENTS = [
       ["him", "Because the honor I give goes to Christ, and not to the wood.", "3"],
       ["them", "Aaron said the feast before the calf was for the LORD, and God still called it worship of the calf. So does the honor go where we mean it to?"] ] },
   // Latter-day Saints
-  { id: "lds-testimony", group: "latter-day-saints", topic: "many-churches", member: "Junior missionary", name: "Kyle", bears: [78], tries: "says his testimony again and again with three rows to draw on",
+  { id: "lds-testimony", group: "latter-day-saints", topic: "many-churches", member: "Junior missionary", name: "Kyle", bears: [78], tries: "says his testimony again and again",
     scene: "You're on your front porch with two missionaries, and the younger one is talking.", lines: [
       ["him", "There were so many churches, all contradicting one another. That's why God had to restore the true one.", "16"],
       ["them", "Paul wrote to a church in Corinth that was full of quarrels, and he still called it the church of God. Had it died?"],

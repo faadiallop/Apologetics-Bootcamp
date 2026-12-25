@@ -5,7 +5,7 @@ import { MOMENTS } from "../rounds/member-trial/moments.mjs";
 import { inTurn, memberWords, sayLine, tally, wordTimes } from "../rounds/member-trial/run.mjs";
 import { STOCK, VERSIONS, brief, faultsIn, readMove, recordOf, refuseMove, talk } from "../rounds/member-trial/versions.mjs";
 import { PRACTICE_START, newPracticeSession, takeTurn } from "../src/engine";
-import { practiceMembers } from "../src/practice";
+import { bankClaims, practiceMembers } from "../src/practice";
 
 const at = (id) => given(MOMENTS.find((m) => m.id === id));
 const out = (text, usd = 0.01) => ({ text, usd, heard: [...text].map((_, i) => [i + 1, (i + 1) * 10]), end: text.length * 10 });
@@ -57,8 +57,12 @@ describe("what a version is given", () => {
     expect(at("jew-out-of-rows").material.asides.map((r) => r.code)).not.toContain("152");
     expect(given({ ...at("jew-out-of-rows").moment, member: "Raised Orthodox, now atheist" }).material.asides.map((r) => r.code)).toContain("152");
     expect(text).not.toContain("Columbo");
-    // His 34 rows on the topic and the few beside them. The replies to them, or the rest of the bank, would take it far past this.
-    expect(text.length).toBeLessThan(22000);
+    // Each row is what he says, as the bank has it, and beside his rows stand only the scene and the rules for his line. The
+    // replies to them, or rows that are not his, would take it far past this.
+    const says = new Map(bankClaims("icon-veneration").map(([n, words]) => [String(n), words]));
+    const his = [...g.material.topic, ...g.material.asides, ...g.material.wider];
+    for (const r of his) if (says.has(r.code)) expect(r.words.length, `row ${r.code}`).toBeLessThanOrEqual(says.get(r.code).length);
+    expect(text.length - his.reduce((sum, r) => sum + `- [${r.code}] ${r.words}\n`.length, 0)).toBeLessThan(2700);
   });
   it("tells him what he has said, only where the website keeps the record", () => {
     const g = at("jw-restated");

@@ -81,6 +81,17 @@ describe("what a practice is given of them", () => {
     }
   });
 
+  it.each(GROUP_IDS)("%s: no reply sends him to a further row that the practice is not given", (g) => {
+    const rows = new Map(rowsOf(more(g)).map((r) => [Number(r[0]), r])), missing = new Set<string>();
+    for (const { topic } of practices(g)) {
+      const given = new Set(numbers(text(prompt(g, "member", topic.more))));
+      for (const n of given) for (const [, list] of (rows.get(n)?.[3] ?? "").matchAll(/\brows? (\d+(?:(?:,| and| or|, and|, or) \d+)*)/g)) {
+        for (const to of list.match(/\d+/g)!.map(Number)) if (rows.has(to) && !given.has(to)) missing.add(`${topic.id}: row ${n} sends him to row ${to}`);
+      }
+    }
+    expect([...missing]).toEqual([]);
+  });
+
   it("holds no row marked for another kind of member, or for the other church", () => {
     const churches: Record<string, string[]> = { "Cradle Orthodox": ["Orthodox"], "Cradle Catholic": ["Catholic"], "Eastern Catholic": ["Catholic"], "Anglo-Catholic": [], "Convert apologist": ["Orthodox", "Catholic"], Priest: ["Orthodox", "Catholic"] };
     for (const g of GROUP_IDS) {
@@ -92,6 +103,10 @@ describe("what a practice is given of them", () => {
         if (g === "icon-veneration" && church) expect(churches[member], where).toContain(church);
       }
     }
+    // A mark that named both churches would be read as the first one's alone.
+    for (const [n, says] of bankClaims("icon-veneration")) expect((says.match(/^\*([^*]+)\*/)?.[1] ?? "").match(/Orthodox|Catholic/g)?.length ?? 0, `row ${n}`).toBeLessThan(2);
+    // A convert or a priest may be of either church, and is given the rows of both, so he is told to keep to one.
+    for (const { topic } of practices("icon-veneration")) expect(text(prompt("icon-veneration", "member", topic.more))).toContain("belongs to that church alone");
   });
 });
 
