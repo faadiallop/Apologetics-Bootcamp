@@ -342,7 +342,7 @@ expect: If God forgives a wrong, what happens to it? And if you forgive a friend
 
 say: Then comes the question that exposes the flaw, asked in his own words: "You told me that whoever does wrong must pay, and you ask God to forgive you. If God forgives you, who pays?" If he hasn't told you both halves, ask only the last part. Then wait in silence.
 
-check: Say the question that exposes the flaw in your own words.
+check: Say the question that exposes the flaw.
 
 expect: You say that whoever does wrong must pay, and you ask God to forgive you; if God forgives you, who pays? (If he hasn't told you both halves, only the last part.)
 
@@ -540,7 +540,7 @@ expect: Did he do wrong, or only give the other his due?
 
 ## their-answers-9
 
-say: If he says that it is burned up, ask, "If the record is burned, who answered for what was written in it?" The Bible says that God canceled our debt too, but it says how: he nailed it to the cross.
+say: If he says that his karma is burned up, ask, "If the record is burned, who answered for what was written in it?" The Bible says that God canceled our debt too, but it says how: he nailed it to the cross.
 
 check: What does "burned up" leave unsaid?
 
@@ -580,7 +580,7 @@ expect: Did he bear your sins, and is it finished?
 
 ## their-answers-14
 
-say: In the story of Shiva, a poison threatened all the worlds, so he swallowed it, and it turned his throat blue. Honor the story, and ask, "Was the poison your sin, or a danger to the world?"
+say: In the story of Shiva, a poison threatened all the worlds, so he swallowed it, and it turned his throat blue. Don't mock the story. Ask, "Was the poison your sin, or a danger to the world?"
 
 check: What do you ask about the poison?
 
@@ -620,11 +620,11 @@ expect: The God who made us, for every good gift comes from him.
 
 ## their-answers-19
 
-say: If he says, "I already accept Jesus; he is an avatar too," ask, "What did he come to do, and did he finish it?" Avatars are said to come again in every age. Jesus came "once for all" to do away with sin, says Hebrews nine, verse twenty-six, and he will come again, the same Jesus, so he can't be given a place beside other gods.
+say: If he says, "I already accept Jesus; he is an avatar too," ask, "What did he come to do, and did he finish it?" Avatars are said to come again in every age. But Jesus came "once for all" to do away with sin, says Hebrews nine, verse twenty-six, and he will come again, the same Jesus. He is God's only Son, so he can't be given a place beside other gods.
 
 check: How does Jesus differ from an avatar?
 
-expect: Avatars are said to come again in every age; Jesus came once for all, to do away with sin, and he will come again, the same Jesus.
+expect: Avatars are said to come again in every age; Jesus is God's only Son, who came once for all to do away with sin and will come again, the same Jesus.
 
 ## their-answers-20
 
@@ -676,9 +676,9 @@ expect: "Your book says."
 
 ## their-answers-26
 
-say: Eat with him gladly, and go to his home at a festival if he asks you, but don't join in the worship. If he tells you that the food was offered to a god, decline it kindly: "Thank you for thinking of me. I worship Jesus alone, so I can't take this, but I'd love to eat with you."
+say: Eat with him gladly, and go to his home at a festival if he asks you, but don't join in the worship. If he tells you that it is prasad, food offered to a god, decline it kindly: "Thank you for thinking of me. I worship Jesus alone, so I can't take this, but I'd love to eat with you."
 
-check: What do you do if he tells you that the food was offered to a god?
+check: What do you do if he tells you that the food is prasad?
 
 expect: Decline it kindly, because you worship Jesus alone, and say that you would love to eat with him.
 

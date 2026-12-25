@@ -97,7 +97,7 @@ Three kinds of point recur in every group:
 
 ## Hindus (`hinduism.md`)
 
-1. **Questions and pictures the writer built.** The question that exposes the flaw and the replies to each answer (`argument-14` to `18`), the wrecked car (`argument-7`, `13`), "If I do better from today, who pays for yesterday?" (`know-them-3`), the lamp (`know-them-5`), the friend whose pardon you ask (`their-answers-2`), and the judge and the robbed mother (`their-answers-3`). So are the questions in `know-them-4`, `know-them-6`, `their-answers-1`, `6` to `9`, `13`, `14` and `18`, `tactic-practical-suicide` and `bridge-6`, for which the lesson names no source. No record was found of a Hindu being asked "who pays?" in these words, so what he is likely to answer is put together from what Hindu teachers write about karma and pardon.
+1. **Questions and pictures the writer built.** The question that exposes the flaw and the replies to each answer (`argument-14` to `18`), the wrecked car (`argument-7`, `13`), "If I do better from today, who pays for yesterday?" (`know-them-3`), the lamp (`know-them-5`), the friend whose pardon you ask (`their-answers-2`), and the judge and the robbed mother (`their-answers-3`). So are the questions in `know-them-4`, `know-them-6`, `their-answers-1`, `6` to `10`, `13`, `14` and `17` to `22`, `tactic-practical-suicide` and `bridge-6`, for which the lesson names no source. No record was found of a Hindu being asked "who pays?" in these words, so what he is likely to answer is put together from what Hindu teachers write about karma and pardon.
 2. **Tactic examples the writer built.** The question about the man born blind (`tactic-taking-the-roof-off`), "Is that one true too?" (`tactic-suicide`), the lines for each interruption (`tactic-steamroller`), and the rescue from quoted swamis (`tactic-rescues`), since no such exchange with a Hindu was found.
 3. **The strongest answer is joined from several writers.** `their-answers-6` to `10` put together what devotees have written: that God is just and forgives, that true repentance is what justice wants, that the one who was hurt reaped his own karma, that karma is burned up, and that Krishna takes sins and isn't harmed.
 4. **What the argument may not claim.** Check that these limits are drawn where you want them:
@@ -119,4 +119,6 @@ Three kinds of point recur in every group:
     - the father who forgives his son and has him mend the window (`argument-15`), and the Vedanta student's "In daily life we keep morality" (row 121);
     - that Ramanuja reads Gita 18:66 much as the devotees do (`argument-5`);
     - the replies on Exodus 34:7's next words, on "a cruel human sacrifice," and on what Prabhupada said of Jesus;
-    - that God asks less of the one who was given less (`their-answers-21`).
+    - that God asks less of the one who was given less (`their-answers-21`);
+    - these warnings: what to say when he asks about images, that the Vedas don't foretell Jesus, not to take "I believe in Jesus" for faith, and not to use friendship as bait;
+    - these questions and replies: "Then God just bears it, and no one need die," "If I hurt your child, have I wronged only the child?", and "Inside I am pure."
