@@ -1,4 +1,4 @@
-// Six written moments that no row of any bank answers, one for each group, for the coach's answers of his own
+// Seven written moments that no row of any bank answers, one for each group, for the coach's answers of his own
 // (blueprint #511, C21). The replay of kept practice endings takes them in place of kept talks (REPLAY_MOMENTS=1,
 // test/practice-ending-live.test.mjs): each is a short talk that ends on a point of the trainee's after a claim of the
 // member's that none of the group's rows makes, so the coach has no row to coach it from and gives an answer of his own.
@@ -41,6 +41,11 @@ export const MOMENTS = [
     "Trainee: I appreciate you bringing that up, Kyle. What do you think Paul was saying about it in that chapter?",
     "Member: He mentions it without any rebuke, as something the early Saints did. That tells me it was accepted.",
     "Trainee: That's worth looking at together. What is the main point Paul is making in that whole chapter?" ] },
+  { group: "sikhism", topic: "many-paths", name: "Harjit", lines: [
+    "Member: In our langar everyone sits on the same floor and eats the same food, whatever his religion or his caste. In your church the bread and the cup are only for some. So which of us really treats people as equals?",
+    "Trainee: I've eaten langar, and I was treated like family. What do you think the bread and the cup mean to us?",
+    "Member: A blessing, I suppose. But if God is one Father to all, why would his table be closed to anyone?",
+    "Trainee: That's a fair question. Who do you think Jesus used to eat with?" ] },
 ];
 
 /** A moment as the site would hold the conversation, for the replay (rounds/ending-replay.mjs): the site's opening

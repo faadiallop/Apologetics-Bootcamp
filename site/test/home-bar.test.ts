@@ -86,7 +86,7 @@ describe("C24: a bottom bar with Training and Practice on every home screen", ()
     barButton("Practice").click();
     await page.settle();
     expect(names()).toEqual(training);
-    expect(training).toEqual(["Islam", "Jehovah's Witnesses", "Judaism", "Atheism", "Icon veneration", "Latter-day Saints"]);
+    expect(training).toEqual(["Islam", "Jehovah's Witnesses", "Judaism", "Atheism", "Icon veneration", "Latter-day Saints", "Sikhism"]);
   });
 
   it("leads the Training side with the next-up card and Continue training", async () => {

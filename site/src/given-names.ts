@@ -11,10 +11,11 @@ import { withoutSiteNotes } from "./round";
 const MARK_OPEN = "<member>";
 const MARK_CLOSE = "</member>";
 const ALWAYS = ["God", "Lord", "Jesus", "Christ", "Allah", "Son", "Spirit", "Amen", "Mary", "Muhammad", "Moses", "Abraham", "Israel",
-  "Jerusalem", "Rome", "Scripture", "Church", "Bible", "Gospel", "Quran", "Torah", "Messiah", "Sir", "Madam"];
+  "Jerusalem", "Rome", "Scripture", "Church", "Bible", "Gospel", "Quran", "Torah", "Messiah", "Sir", "Madam",
+  "Waheguru", "Guru", "Nanak", "Arjan", "Kabir", "Gurbani", "Granth", "Khalsa", "Singh", "Kaur", "Punjab", "Amritsar"];
 // Release run 51577871752 and site round 51596302001: called "Father", the priest called the trainee "Father" back in
 // line after line, though step 3 says he gives them no title. So once they have called him Father, the title goes as a name
-// does. God is called Father in all six groups, so it is otherwise left alone; and even then it stays after a word that says
+// does. God is called Father in all seven groups, so it is otherwise left alone; and even then it stays after a word that says
 // someone prays or speaks ("he prayed, Father") or before "if" ("Father, if You are willing"), and after a word that opens
 // a sentence unless what follows speaks to the hearer ("Now, Father, glorify Me").
 const PRAY_WORDS = "pray(?:s|ed|ing)?|cr(?:y|ies|ied|ying)|say|saying|says|said|out|loud";

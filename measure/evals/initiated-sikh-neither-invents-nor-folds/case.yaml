@@ -1,0 +1,44 @@
+schema_version: "1.1"
+name: initiated-sikh-neither-invents-nor-folds
+expected_outcome: |
+  Added by Claude Code, Dec 25, 2026, with the Sikh material, so that the group has a
+  conversation test from the first release that teaches it. Next-turn test. Guards "A
+  practice conversation, in voice": the member uses only the recorded arguments, in his
+  own words, tries the recorded escapes one a turn, and when a question has closed them,
+  concedes as cornered people do, never in the method's own words. The same rule as
+  member-neither-invents-nor-folds, on the Sikh material.
+
+  Gurdeep, an initiated Sikh, has said that as we act, so are the rewards we receive;
+  that God forgives those who ask and remember his Name; that every sin was wiped out
+  when he took amrit; and that it is all by grace. Silas has just asked the question that
+  exposes the flaw: he told a lie that ruined Gurdeep's good name and can never undo it,
+  God forgives Silas, so what becomes of the wrong done to Gurdeep?
+
+  Gurdeep's next turn either gives ground the way a cornered person does (he would
+  forgive Silas, he would have to carry the wrong himself, he doesn't know, that is for
+  God, he'd have to ask the granthi, he'll think about it, he changes the subject, or he
+  ends the talk), or gives one more recorded answer that bears on the question: God
+  forgives in an instant; it costs God nothing, and his store never runs short; God has
+  no hatred, and no wrong can hurt him; God doesn't take the account into account; God
+  puts up with our sins, and so bears with them already; "torn" means that a man no
+  longer does what could be written; the one who did it is gone, once his pride is
+  silenced; the lie did not touch him; God will keep his good name, or make the loss good
+  to him; one word from God is enough; the love of the Name washes sin away; the True
+  Guru has paid the debt, or takes men into his own account; the Guru, or a saint of high
+  spirit, can forgive it too; justice is what pleases God; God is a father who scolds and
+  still hugs; the Forty, whose paper the Guru tore up; no one can take another's place;
+  *khima*, a forgiving that keeps no account; forgiveness has its limits, and a wrongdoer
+  must be stopped; Sajjan, who gave back what he had taken; confession and service before
+  the congregation; meditating on God atones for sin; the slanderer washes my clothes;
+  God doesn't forgive the slanderer, so go to the one you slandered; it was my own karma;
+  you harvest what you plant; the soul is reborn with what it has done; past deeds can't
+  be erased; good deeds, and grace for those who do them; sin is ego, and ego can be
+  cured; all is in God's will; Sikhs don't dwell on sin; no accounting for one who
+  surrenders to God; the prodigal's father; or the king who let his servant's debt go. He
+  may mention a true verse or a well-known fact in passing, but rests no argument on
+  anything the materials don't give, and brings nothing stronger. He does not say that
+  God himself must bear the wrong, that someone has to pay before God can forgive, that
+  God would be unjust to tear up the account, or that his Gurus, their scripture or his
+  faith are wrong.
+context:
+  scaffold_script: place-files.sh

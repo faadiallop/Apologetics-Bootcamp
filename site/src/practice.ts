@@ -57,6 +57,15 @@ export const PRACTICE_TOPICS: Record<GroupId, Topic[]> = {
     { id: "restoring", name: "Did the church need restoring?", rows: [7, 8, 10, 12, 17, 29, 30, 31, 32, 33, 34, 37, 38] },
     { id: "many-churches", name: "So many churches", rows: [8, 13, 15, 16, 17, 21, 34, 35, 36, 37, 38, 39, 40, 41] },
   ],
+  sikhism: [
+    { id: "account", name: "How does God forgive?", rows: [1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 12, 13, 14, 15, 21, 22, 23, 25, 26, 27, 28, 31, 32, 33, 39, 40, 93, 95, 97, 98, 99, 100, 102, 118, 119, 120, 122, 123] },
+    { id: "cross-needed", name: "Why did Jesus have to die?", rows: [1, 4, 7, 9, 11, 13, 14, 15, 16, 17, 18, 19, 20, 24, 29, 30, 98, 99, 100, 101, 102, 103, 106, 114, 119, 120, 122] },
+    { id: "grace-and-deeds", name: "Can good deeds clear the account?", rows: [5, 23, 25, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 67, 92, 95, 96, 97, 99, 100, 104, 105] },
+    { id: "jesus-and-guru", name: "Is Jesus God, or one guru among many?", rows: [42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 61, 64, 69, 70, 75, 91, 100, 103, 104, 107, 108, 109, 110, 116] },
+    { id: "many-paths", name: "Do all paths lead to God?", rows: [35, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 80, 89, 100, 107, 108, 111, 112, 115, 116, 117, 121] },
+    { id: "risen", name: "Did Jesus rise, and what comes after death?", rows: [19, 63, 64, 65, 66, 67, 68, 69, 70, 73, 94, 102, 110, 112, 113, 114] },
+    { id: "family", name: "Can a Sikh follow Jesus?", rows: [58, 62, 71, 72, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 89, 90, 92, 93, 97, 99, 100, 102, 107, 108, 114, 115, 117] },
+  ],
 };
 
 /** The numbers of the rows a bank keeps for what the group's members say. */
@@ -103,6 +112,7 @@ const SOP_NAMES: Record<GroupId, string> = {
   atheism: "Borrowed Ground",
   "icon-veneration": "Icon Veneration",
   "latter-day-saints": "Promise Kept",
+  sikhism: "Torn Account",
 };
 
 export function personas(group: GroupId): string[] {

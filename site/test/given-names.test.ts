@@ -124,6 +124,29 @@ describe("names the trainee never gave, taken out of the member's lines", () => 
     }
   });
 
+  // A Sikh speaks to God as Waheguru, and names his Gurus and singers, his scripture, his people and his home after a
+  // comma as others name theirs. Singh and Kaur are the names that Sikh men and women share.
+  it("keeps the names a Sikh gives to God, his Gurus, his scripture, his people and his home", () => {
+    for (const text of [
+      "<member>In the morning I just say thank you, Waheguru.</member>",
+      "<member>He was the first of the ten, Nanak.</member>",
+      "<member>I bow to the living word, Gurbani.</member>",
+      "<member>He made us one family, Khalsa.</member>",
+      "<member>My grandparents still live back home, Punjab.</member>",
+      "<member>Every one of us took the same name, Singh.</member>",
+      "<member>The women all share one name, Kaur.</member>",
+      "<member>It was our first martyr, Arjan.</member>",
+      "<member>That line is by a weaver, Kabir.</member>",
+      "<member>We call our scripture by one name, Guru.</member>",
+      "<member>That is our holy book, Granth.</member>",
+      "<member>I grew up beside the temple, Amritsar.</member>",
+    ]) {
+      expect(withoutUngivenNames(text, ["Grace"])).toBe(text);
+      for (const size of [1, 3, 1000]) expect(streamed(text, ["Grace"], size)).toBe(text);
+    }
+    expect(withoutUngivenNames("<member>That is a kind question, Mark.</member>", ["Grace"])).toBe("<member>That is a kind question.</member>");
+  });
+
   it("finds the names they gave", () => {
     expect(givenNames(["Hi, I'm Grace.", "My name is Ruth, and this is fun.", "Hello."])).toEqual(["Grace"]);
     expect(givenNames(["Hello, my name is Ruth."])).toEqual(["Ruth"]);

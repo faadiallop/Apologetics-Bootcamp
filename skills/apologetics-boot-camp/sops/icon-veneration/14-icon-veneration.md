@@ -142,7 +142,7 @@ Run it as questions, following Methodology: Questioning Them to Death.
    - "God commanded the serpent. Why did Hezekiah break it?"
    - "When John bowed to the angel, did he think it was God? Why did the angel stop him?"
 
-**Flaws to watch for** (see the Methodology tab):
+**Flaws to watch for** (see Methodology: Questioning Them to Death):
 
 - **Sibling Rivalry:** the commandment says "don't bow down to images"; Nicaea II and Trent say to bow down before them. Also: the Septuagint calls the forbidden image an *eidōlon*, while Nicaea II anathematizes "those who call the sacred images idols." With Catholics: the Catechism says images get veneration and not adoration, while Aquinas gives the image of Christ *latria*.
 - **Taking the Roof Off:** if a good intent and a lower name make the bow lawful, the calf feast "to the LORD" was lawful too.
