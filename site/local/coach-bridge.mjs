@@ -195,7 +195,7 @@ function runCoach(body, write) {
               // The ending's parts are judged when their tools run (POST /check, POST /end); any other tool called after
               // he has spoken ends his turn.
               if (!["answer_last_words", "check_point", "end_practice"].includes(name) && spoken.get(run)) { lastMessage = true; stopReason = "tool_use"; }
-              trace(run, "tool", { name, ...(b.input?.claim ? { claim: clip(b.input.claim), row: b.input.row } : {}), last: lastMessage });
+              trace(run, "tool", { name, ...(b.input?.claim ? { claim: clip(b.input.claim), row: b.input.row } : {}), ...(b.input?.worked ? { worked: clip(b.input.worked, 400) } : {}), last: lastMessage });
             }
           }
         }

@@ -13,7 +13,7 @@ import type { ChatMessage } from "./round";
 import { toolMarkupFilter } from "./markup";
 import { ANSWER_SLOT, LINES_SLOT, answerCheckRequest, conversationLines, fitRequests, traineeLines } from "./point-check";
 import type { AnswerCheck, FitCheck } from "./point-check";
-import { CLAIM_REPLIES, STALLED_MOMENT, END_REPLIES, answerReply, backReply, endFrom, claimNow, hintedWords, hintsIn, judgeAnswer, judgeClaim, judgeEnd, judgeFit, leadUp, newEnding, outcomeOf, partsFromHim, rowClaim } from "./ending-parts.mjs";
+import { CLAIM_REPLIES, STALLED_MOMENT, END_REPLIES, answerReply, backReply, endFrom, claimNow, hintedWords, hintsIn, judgeAnswer, judgeClaim, judgeEnd, judgeFit, leadUp, newEnding, outcomeOf, partsFromHim, rowClaim, takesLeave } from "./ending-parts.mjs";
 import type { Asked, Outcome, Prepared, Ready } from "./ending-parts.mjs";
 import { coachingToSay, heldWords, memberSays, openingToSay, secondTryOf, triedWords } from "./ending";
 import { memberName } from "./member-name";
@@ -170,7 +170,7 @@ export function practiceTools(groupId: GroupId): Anthropic.Tool[] {
       input_schema: {
         type: "object",
         properties: {
-          worked: { type: "string", description: "One line of theirs that worked, copied exactly as they said it in one of their lines, never the words of a hint." },
+          worked: { type: "string", description: "One line of theirs that worked, a sentence or two, copied exactly as they said it in one of their lines, never the words of a hint." },
           next_topic: {
             type: "string",
             enum: PRACTICE_TOPICS[groupId].map((t) => t.id),
@@ -244,7 +244,7 @@ export const CHECKED = {
   noAnswerYet: "His answer to their last words has not been handed over." + note("call answer_last_words with his answer to the point they made in their last words, in one sentence, then call end_practice again. Say nothing yourself."),
   answered: "Noted." + note("now call check_point with one claim of his. Say nothing yourself: the website has said his answer and his goodbye."),
   notHers: "That line is not one of theirs word for word." + note("call end_practice again, with worked copied exactly from one of their lines. Say nothing yourself."),
-  hints: "That line is from their first turn after a time-out, where the words are your own hint." + note("call end_practice again, with worked copied exactly from another turn of theirs. Say nothing yourself."),
+  hints: "That line holds the words of your own hint." + note("call end_practice again, with worked copied exactly from another turn of theirs. Say nothing yourself."),
   ended: "Noted. The website says the ending now.",
 };
 
@@ -255,9 +255,12 @@ export const GOODBYE_SAID = note("they have said goodbye, and the website has sa
 export const answerSaid = (reply: string) =>
   note(`the website has said ${reply ? `his answer to their last words, "${reply.replace(/["[\]]/g, "'")}", and ` : ""}his goodbye, so the conversation is over and answer_last_words is not needed. Call check_point now with one claim of his, and then end_practice. Say nothing yourself.`);
 
+const COACH_IT_NOW = "The website says his goodbye, so answer_last_words is not needed. Call check_point now with one claim of his, and then end_practice. Say nothing yourself.";
 /** Asked of the coach once the member has taken his leave, before she answers him, so that the coaching is ready by her
  *  goodbye (src/prepared.ts). */
-export const HE_LEAVES = note("he has taken his leave, so the conversation is at its end. The website says his goodbye, so answer_last_words is not needed. Call check_point now with one claim of his, and then end_practice. Say nothing yourself.").trim();
+export const HE_LEAVES = note(`he has taken his leave, so the conversation is at its end. ${COACH_IT_NOW}`).trim();
+/** The same where he has not taken his leave, but the talk is so near its end that her next words may well close it. */
+export const NEAR_ITS_END = note(`the conversation is near its end, and their next words may close it, so coach it as it stands. ${COACH_IT_NOW}`).trim();
 
 /** Which of her words were the coach's own hint, told him before he names a line that worked. */
 export const hintNote = (words: string[]) =>
@@ -502,7 +505,7 @@ export function coachWith(record: Record, tools: Set<string>, group: GroupId | u
       let messages: Anthropic.MessageParam[] = part === "member" ? membersTalk(history) : part === "coach" ? coachsTalk(history) : [...history];
       const askForTheRest = (then: string) => {
         const talk = coachsTalk(history), newest = talk[talk.length - 1];
-        messages = leaving ? [...talk, { role: "user", content: HE_LEAVES + hinted }]
+        messages = leaving ? [...talk, { role: "user", content: (takesLeave(lines) ? HE_LEAVES : NEAR_ITS_END) + hinted }]
           : newest?.role === "user" ? [...talk.slice(0, -1), { role: "user", content: newest.content + then + hinted }] : talk;
         part = "coach";
       };

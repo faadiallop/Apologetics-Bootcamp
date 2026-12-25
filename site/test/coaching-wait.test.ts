@@ -318,6 +318,8 @@ describe("his leave", () => {
     "I'd be glad to come back another time, if you'd like.",
     "I'd be open to that, I think. Thanks for listening to me, and Merry Christmas.",
     "My partner is waving me over, so I should go. Could I come back another time?",
+    "I'd have to look at it more closely. I need to get moving, though.",
+    "I can do that. I'll read John six again this week, and we can talk next time.",
   ])("is seen in: %s", (line) => expect(after(line)).toBe(true));
 
   it.each([

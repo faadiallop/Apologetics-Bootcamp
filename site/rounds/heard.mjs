@@ -13,6 +13,10 @@ export function byVoice(reply) {
   return parts;
 }
 
+/** How long a trainee takes to hear a reply out and then say a line: three words a second, and a second for the hearing to
+ *  be sure that the line is over. */
+export const talkMs = (reply, line) => ((`${reply.replace(MARK, " ")} ${line}`.match(/\S+/g) ?? []).length / 3 + 1) * 1000;
+
 /**
  * A round's transcript as one who reads it is given it, with the names it calls the two by. A line that is neither's,
  * the one at the break, stands as it is.

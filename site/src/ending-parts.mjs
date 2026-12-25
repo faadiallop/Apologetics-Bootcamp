@@ -151,6 +151,33 @@ export function herSentences(lines, hints = []) {
   return out;
 }
 
+/** Her own sentences that stand side by side in one line, joined: a stretch ends where a sentence is the hint's, or where
+ *  two sentences together say the hint, though neither does alone. */
+function herOwnWords(lines, hints) {
+  const out = [];
+  let before = null;
+  for (const s of herSentences(lines, hints)) {
+    const joined = !s.hint && before && !before.hint && before.at === s.at ? `${out[out.length - 1]} ${s.text}` : "";
+    const given = hints.slice(0, lines.slice(0, s.at).filter((l) => /^Trainee:/.test(l) && isTimeOut(l.replace(/^Trainee:\s*/, ""))).length);
+    if (joined && !fromHint(joined, given)) out[out.length - 1] = joined;
+    else if (!s.hint) out.push(s.text);
+    before = s;
+  }
+  return out;
+}
+
+/** The line that worked, in whole sentences, when it is her own: within one sentence of hers, or in a row across some that
+ *  stand side by side. Else null. Looked for in one sentence alone, two quoted together were sent back as the hint's. Nine
+ *  of the ten endings of release run 51738894999 went back as the hint's, most likely for this, since the coach had been
+ *  told which words the hint's were; each came 1.4 to 3.1 seconds later for it. */
+function herLine(quoted, lines, hints) {
+  const own = herSentences(lines, hints).filter((s) => !s.hint).map((s) => s.text);
+  if (isHers(quoted, own.map((text) => `Trainee: ${text}`))) return whole(quoted, own);
+  const w = words(quoted);
+  const stretch = w.length ? herOwnWords(lines, hints).find((text) => find(spans(text), w) >= 0) : undefined;
+  return stretch === undefined ? null : whole(quoted, [stretch]);
+}
+
 /** How many of her turns came after the line at `at`. */
 export const turnsAfter = (lines, at) => herTurns(lines).filter((t) => t.at > at).length;
 
@@ -633,7 +660,7 @@ export function partsFromHim(lines, member = "") {
   return kinds.has("parts") || (kinds.has("unasked") && !asked) || (kinds.has("late") && kinds.has("wish") && herTurns(lines).length > 4);
 }
 
-const GOING = "(?:go(?! (?:to|by|with|on|through|over|into|against|along|further|deeper)\\b(?! (?:bed|work|home|help|sleep)\\b))|get going|get back|get home|head|run|leave|be off|be going|be on my way|grab)";
+const GOING = "(?:go(?! (?:to|by|with|on|through|over|into|against|along|further|deeper)\\b(?! (?:bed|work|home|help|sleep)\\b))|get going|get back|get home|head|run|leave|be off|be going|get moving|be on my way|grab)";
 const LEAVES = new RegExp([
   `\\bi(?:'(?:d|ve|m|ll)| have| had| would| am)?(?: really| probably| also)? (?:must|need to|have to|got to|gotta|should|ought to|better|had better|going to|gonna) ${GOING}\\b`,
   "\\b(?:it'?s|it is) (?:getting |quite |very |too )?(?:late|dark)\\b",
@@ -643,7 +670,7 @@ const LEAVES = new RegExp([
   "\\b(?:thank you|thanks)(?: so much| very much)? for (?:the (?:talk|conversation|chat)|talking|listening|speaking|chatting|hearing me out|your time)\\b",
   "\\b(?:good ?bye|good ?night|take care(?! of)|see you|have a (?:good|great|nice|blessed) (?:day|night|evening|afternoon))\\b",
   "\\b(?:god (?:be with|keep|bless) you|peace be (?:with|upon) you)[.!]?$",
-  "\\b(?:talk|come back|speak|meet) (?:again|another (?:time|day|evening))\\b",
+  "\\b(?:talk|come back|speak|meet) (?:again|next time|another (?:time|day|evening))\\b",
 ].join("|"), "i");
 /** Whether his last line takes his leave, once the talk has run four of her turns: her next words are then almost always
  *  a goodbye, so the coaching can be made ready while she hears him and says it. A guess, which decides nothing she
@@ -685,14 +712,13 @@ export function judgeAnswer(state, input, lines) {
  *  own nearest to it when it is still not hers or still the hint's, and his answer as taken, else none. */
 export function judgeEnd(state, input, lines) {
   const worked = typeof input?.worked === "string" ? input.worked : "";
-  const own = herSentences(lines, state.hints).filter((s) => !s.hint);
-  const ownLines = own.map((l) => `Trainee: ${l.text}`);
-  const hers = isHers(worked, ownLines);
-  const hint = !hers && isHers(worked, lines);
+  const ownLines = herSentences(lines, state.hints).filter((s) => !s.hint).map((s) => `Trainee: ${s.text}`);
+  const hers = herLine(worked, lines, state.hints);
+  const hint = hers === null && isHers(worked, lines);
   const faults = [];
   if (state.claim === null) faults.push("early");
   if (state.answer === null && (!state.answerBack || state.answerWaits) && !onlyGoodbye(lines, state.member)) faults.push("no answer");
-  if (!hers) faults.push(hint ? "the hint's" : "not hers");
+  if (hers === null) faults.push(hint ? "the hint's" : "not hers");
   if (faults.length && !state.endBack) {
     state.endBack = true;
     if (faults.includes("no answer")) state.answerBack = true;
@@ -700,7 +726,7 @@ export function judgeEnd(state, input, lines) {
     return faults[0];
   }
   state.faults = [];
-  state.end = { ...input, worked: hers ? whole(worked, own.map((l) => l.text)) : nearestHers(worked, ownLines), reply_to_them: state.answer?.reply ?? "" };
+  state.end = { ...input, worked: hers ?? nearestHers(worked, ownLines), reply_to_them: state.answer?.reply ?? "" };
   return "taken";
 }
 
