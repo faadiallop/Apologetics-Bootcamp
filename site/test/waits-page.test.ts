@@ -212,6 +212,29 @@ describe("C20: the page forgets a wait he was away for", () => {
     expect(t.waits()).toEqual(["none", "none", "none"]);
   });
 
+  it("forgets it when the reply begins while he is still away", async () => {
+    const late = held("Well said.");
+    const t = await trainee([says("Welcome."), late.reply]);
+    await t.click('[data-act="start"]');
+    await t.answer();
+    look(t.page, true);
+    late.come();
+    await t.wait();
+    look(t.page, false);
+    await t.answer();
+    expect(t.waits()).toEqual(["none", "none", "none"]);
+  });
+
+  it("keeps the wait of a reply that had begun before he left", async () => {
+    const t = await trainee([says("Welcome."), says("Well said.")]);
+    await t.click('[data-act="start"]');
+    await t.answer();
+    look(t.page, true);
+    look(t.page, false);
+    await t.answer();
+    expect(t.waits()).toEqual(["none", "none", "wait"]);
+  });
+
   it("takes none for words heard while the page is hidden", async () => {
     const t = await trainee([says("Welcome."), says("Well said.")]);
     await t.click('[data-act="start"]');
