@@ -14,4 +14,4 @@ Voice transcript, on the website. Thomas is a beginner. The coach has taught him
 
 **Thomas:** Allah gave the Tawrat and the Injil, but the Bible people have now got changed over time. And Isa was the Messiah and a great prophet, but he isn't God's son, and he wasn't crucified, someone else was made to look like him.
 
-[Site note, not said by the trainee: this sitting has run long enough to end with the part in hand. In the turn that he passes this lesson, or that clears this tactic, tell him the part is done and what comes next time, and that this sitting is done; do not begin the next part.]
+[Site note, not said by the trainee: this sitting ends with the next part he finishes, not with one he finished before now. Go on as usual until then. In the turn that he passes a lesson or clears a tactic, tell him that the part is done, that it is a good place to stop, and what comes next time; do not begin another part, even if he is ready for it.]
