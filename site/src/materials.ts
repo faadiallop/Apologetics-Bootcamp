@@ -93,8 +93,10 @@ const cells = (line: string): string[] => (line.startsWith("|") ? line.split(/(?
 const row = (...c: string[]) => `| ${c.join(" | ")} |`;
 
 /** A source without its web address. The member names a book or a site when he is asked how he knows, never an address,
- *  and the addresses were more than a tenth of what each of his lines read and paid for. */
-const named = (source: string): string => source.replace(/\[([^\]]*)\]\([^)]*\)/g, "$1");
+ *  and the addresses were more than a tenth of what each of his lines read and paid for. A bracket that holds only a site's
+ *  address, such as "([jw.org](https://...))", goes whole; any other link leaves its words. */
+const ADDRESS_ALONE = /\s*\(\[[\w-]+(?:\.[\w-]+)+\]\([^)]*\)\)/g;
+const named = (source: string): string => source.replace(ADDRESS_ALONE, "").replace(/\[([^\]]*)\]\([^)]*\)/g, "$1");
 
 /** A group's bank and its "Their answers" for a practice, in two parts: what the member says, and what the trainee
  *  answers, for the coach alone. The debate lines and what moved those who turned, under the bank's later headings, are

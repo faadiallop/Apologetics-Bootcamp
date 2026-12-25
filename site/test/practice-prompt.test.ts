@@ -51,7 +51,7 @@ describe("the member's lines stand apart from the trainee's replies", () => {
     expect(rows.length).toBeGreaterThan(20);
     expect(rows.filter((r) => r.length !== 4)).toEqual([]);
     // A source keeps its name and leaves out its web address, which the member never says and every line of his would pay for.
-    const named = (source: string) => source.replace(/\[([^\]]*)\]\([^)]*\)/g, "$1");
+    const named = (source: string) => source.replace(/\s*\(\[[\w-]+(?:\.[\w-]+)+\]\([^)]*\)\)/g, "").replace(/\[([^\]]*)\]\([^)]*\)/g, "$1");
     expect(rowsOf(his)).toEqual(rows.map(([n, says, seen]) => [n, says, named(seen)]));
     expect(his).not.toMatch(/https?:/);
     expect(rowsOf(replies).slice(0, rows.length)).toEqual(rows.map((r) => [r[0], r[3]]));
@@ -61,6 +61,11 @@ describe("the member's lines stand apart from the trainee's replies", () => {
     const claims = theirAnswers(GROUPS[g].sop).split("\n").filter((l) => /^\| (?!They say|---)/.test(l)).map((l) => l.split("|")[1].trim());
     expect(claims.length).toBeGreaterThan(3);
     expect(his.split("### What else his people say (the SOP's Section B′)\n\n")[1].split("\n")).toEqual(claims.map((c) => `- ${c}`));
+  });
+
+  it("gives the member a source by its name, without the site's address", () => {
+    const line = `| 1 | God is one. | *Awake!*, May 1984 ([jw.org](https://www.jw.org/en/)); [Prima Qur'an](https://primaquran.com/a). Common | Ask what he means. |`;
+    expect(practiceMaterials(`# A bank\n\n| # | They say | Where seen | Reply and tactic |\n| --- | --- | --- | --- |\n${line}`, "").his).toContain("| 1 | God is one. | *Awake!*, May 1984; Prima Qur'an. Common |");
   });
 
   it("tells the coach that the member has heard none of the replies, and that they are not his to answer", () => {

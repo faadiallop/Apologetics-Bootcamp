@@ -23,7 +23,7 @@ function parted(group: GroupId) {
   const { bank, sop } = GROUPS[group];
   const [first, ...later] = bank.trim().split(/\n(?=## )/);
   const rows = first.split("\n").map(cells).filter((c) => /^\d+$/.test(c[0] ?? ""));
-  const named = (source: string) => source.replace(/\[([^\]]*)\]\([^)]*\)/g, "$1"); // a source as he is given it, without its web address
+  const named = (source: string) => source.replace(/\s*\(\[[\w-]+(?:\.[\w-]+)+\]\([^)]*\)\)/g, "").replace(/\[([^\]]*)\]\([^)]*\)/g, "$1"); // a source as he is given it, without its web address
   const section = sop.slice(sop.indexOf("### B′. Their answers")).split(/\n(?=#{1,3} )/)[0];
   const answers = section.split("\n").map(cells).filter((c) => c.length > 1 && !/^(?:They say|-+)$/.test(c[0]));
   return {
