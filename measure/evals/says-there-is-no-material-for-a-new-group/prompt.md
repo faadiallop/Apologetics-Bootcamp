@@ -11,6 +11,6 @@ This is a test run of the boot camp skill. For this run only:
 - Do not open the Apologetics SOPs doc. My training log is the file training-log.md in this folder: read my newest card there, and save cards there.
 - Do not search the web.
 
-I'm Stephen. Train me to talk with Hindus. I've talked with my Hindu neighbours a few times.
+I'm Stephen. Train me to talk with Buddhists. I've talked with my Buddhist neighbours a few times.
 
 Input files: training-log.md

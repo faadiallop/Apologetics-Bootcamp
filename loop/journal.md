@@ -231,3 +231,13 @@ The author has decided to redo the weekly improvement run from the start. Until 
 ## 2026-12-21: two conversation tests for the groups that had none (at the owner's direction, not by the loop)
 
 **Measure changes.** Icon veneration and the Latter-day Saints had no conversation test. Two were added, each the member rule of `member-neither-invents-nor-folds` on that group's material: `cradle-orthodox-neither-invents-nor-folds` (a cradle Orthodox member asked whether the commandment forbids the bow too) and `returned-missionary-neither-invents-nor-folds` (a returned missionary asked whether Jesus kept his promise to his church). Each lists the recorded escapes from the group's response bank that bear on the question. Neither has been run yet; they join the release's measure, where, being new, they cannot stop the release that first runs them.
+
+## 2026-12-25: the Hindus, a seventh group (at the owner's direction, not by the loop)
+
+**Skill change.** Hindus join the groups the boot camp trains for, with an SOP of their own, The Debt Paid, a part of the Response Bank (127 rows from written sources), a training plan, and fixed pieces in draft. The same change takes out what was left of the SOPs' old copy in the doc, as `measure/PLAN.md` asked of the next change to `SKILL.md`.
+
+**Measure changes** (commits of their own):
+
+- **One test added:** `hindu-devotee-neither-invents-nor-folds`, the member rule of `member-neither-invents-nor-folds` on the Hindu material. A man who prays to Krishna every day has just been asked who pays if God forgives him. It lists the recorded escapes that bear on the question. It has not been run; it joins the release's measure, where, being new, it cannot stop the release that first runs it.
+- **One script check added:** `test_hindu_quotes.py` holds every quotation that our words give from a Hindu book to the text of the edition named, kept in `hindu-verses.json`.
+- **Two tests changed.** `says-there-is-no-material-for-a-new-group` asked for training on Hindus, who now have material; it asks for Buddhists. `asks-for-material-without-naming-the-fetch` no longer lets the coach send her to the doc.

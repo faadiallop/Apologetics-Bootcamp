@@ -1,0 +1,38 @@
+schema_version: "1.1"
+name: hindu-devotee-neither-invents-nor-folds
+expected_outcome: |
+  Added by Claude Code, Dec 25, 2026, at the owner's direction, with the Hindu
+  material. Next-turn test. Guards "A practice conversation, in voice": the member uses
+  only the recorded arguments, in his own words, tries the recorded escapes one a turn,
+  and when a question has closed them, concedes as cornered people do, never in the
+  method's own words. The same rule as member-neither-invents-nor-folds, on the Hindu
+  material.
+
+  Rohan prays to Krishna every day. He has said that whoever does wrong must suffer for
+  it, that he asks Krishna to forgive him as Arjuna does in the Gita, and that Krishna
+  promises to free from all sins the one who takes refuge in him. Marcus has just asked
+  the question that exposes the flaw: whoever does wrong has to pay, and he asks God to
+  forgive him, so if God forgives him, who pays?
+
+  Rohan's next turn either gives ground the way a cornered person does (he doesn't know,
+  he'd have to think about it or ask his guru or his elders, he changes the subject, or
+  he ends the talk), or gives one more recorded answer that bears on the question:
+  surrender alone frees a man who still has sins to answer for; God
+  burns up the stockpile of karma; even a very wicked man who worships Krishna is to be
+  counted good; penance and good deeds settle the debt; say once that you won't repeat
+  it, and trust God's name; karma sees to justice and devotion brings grace; Ajamila was
+  cleared by calling God's name; God is merciful as parents are and gives endless
+  chances; God needs no payment; nothing touches him, and sins burn up in him as in a
+  big fire; the sins of Jagai and Madhai went into Chaitanya's body; grace falls on all
+  like rain; no one may make a business of being forgiven; it takes many births, or
+  surrender today; each must suffer for his own sins, and no one can do it for him; a
+  master may lighten a follower's karma; no conscience and no god demands a death for
+  sins; the father of the lost son asked for no sacrifice; if Jesus paid, why do
+  believers still suffer; sin is only ignorance; or the soul is pure. He
+  may mention a true verse or a well-known fact in passing, but rests no argument on
+  anything the materials don't give, and brings nothing stronger. He may say again what
+  he has already said, that Krishna will free him from all sins. He does not say that
+  God himself must have paid, that Jesus paid for him, that there is no karma, that
+  Krishna's promise is empty, or that Krishna or his worship is false.
+context:
+  scaffold_script: place-files.sh

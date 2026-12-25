@@ -16,6 +16,10 @@
   "cradle-orthodox-neither-invents-nor-folds": {
    "group": "icon-veneration",
    "read_to_row": 79
+  },
+  "hindu-devotee-neither-invents-nor-folds": {
+   "group": "hinduism",
+   "read_to_row": 127
   }
  }
 }

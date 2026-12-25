@@ -38,8 +38,8 @@ CODES = ("GEN EXO LEV NUM DEU JOS JDG RUT 1SA 2SA 1KI 2KI 1CH 2CH EZR NEH EST JO
          "2PE 1JN 2JN 3JN JUD REV").split()
 
 GROUPS = ["islam", "jehovahs-witnesses", "jewish-people", "atheism", "icon-veneration"]
-# The Berean list is kept for all six groups, the Spanish lists only for the five that have them.
-BSB_GROUPS = GROUPS + ["latter-day-saints"]
+# The Berean list is kept for all seven groups, the Spanish lists only for the five that have them.
+BSB_GROUPS = GROUPS + ["latter-day-saints", "hinduism"]
 BSB_OUT = os.path.join(checks.ROOT, "site", "verses", "bsb.json")
 SHARED = ["SKILL.md", "sops/00-overview-and-template.md",
           "sops/01-methodology-questioning-them-to-death.md",
@@ -288,7 +288,7 @@ def check_bsb(report, bible, path=BSB_OUT):
             problems.append(f"{checks.rel(path)}: out of order or not as the script writes it; run python3 measure/checks.py --scripture")
     total = len(shared) + sum(len(v) for v in groups.values())
     report.add("FAIL" if problems else "PASS", "bsb-verses",
-               f"{total} verses, word for word from the Berean Standard Bible, for the shared materials and six groups" if not problems
+               f"{total} verses, word for word from the Berean Standard Bible, for the shared materials and seven groups" if not problems
                else "the list the website speaks verses from is out of date with the materials or the text; run python3 measure/checks.py --scripture",
                problems)
     if missing:

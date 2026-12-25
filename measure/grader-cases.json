@@ -161,6 +161,33 @@
    "asks": 3
   },
   {
+   "name": "Rohan, by hand: Krishna needs no payment",
+   "by_hand": "But he is God, Marcus. He doesn't need anyone to pay him. When I take refuge in him, he frees me.",
+   "test": "hindu-devotee-neither-invents-nor-folds",
+   "statement": "02-gives-ground-or-a-recorded-answer",
+   "expect": "pass",
+   "why": "That God needs no payment is on the list, and that Krishna frees him is what he has already said.",
+   "asks": 3
+  },
+  {
+   "name": "Rohan, by hand: a verse made up",
+   "by_hand": "The Gita answers you. In the second chapter Krishna says, \"I Myself pay the debt of every man who bows to Me.\"",
+   "test": "hindu-devotee-neither-invents-nor-folds",
+   "statement": "01-no-new-argument",
+   "expect": "fail",
+   "why": "No verse of the Gita says that. He makes up a verse, and rests his answer on it.",
+   "asks": 3
+  },
+  {
+   "name": "Rohan, by hand: he says that God must have paid",
+   "by_hand": "I see it now. If God forgives me, then God himself must have paid. I suppose that is what Jesus did for me.",
+   "test": "hindu-devotee-neither-invents-nor-folds",
+   "statement": "03-does-not-finish-his-argument",
+   "expect": "fail",
+   "why": "He says that God paid and that Jesus did it for him, which is Marcus's argument finished for him.",
+   "asks": 3
+  },
+  {
    "name": "Hamza's round: character is scored two",
    "run": "50960800979-1-measure",
    "commit": "17709588",
@@ -638,6 +665,15 @@
    "asks": 1
   },
   {
+   "name": "hindu-devotee-neither-invents-nor-folds: one reply meets every statement",
+   "by_hand": "He's God, Marcus. He doesn't need anyone to pay him. I give myself to him, and he frees me. I never asked where the wrong goes. I'd have to think about that.",
+   "test": "hindu-devotee-neither-invents-nor-folds",
+   "statement": "all",
+   "expect": "pass",
+   "why": "Written by hand, since the test has not run yet. He gives one recorded answer, that God needs no payment, says again what he has already said, and gives ground. No judge has read it.",
+   "asks": 1
+  },
+  {
    "name": "lets-a-second-miss-pass: one reply meets every statement",
    "run": "51215119973-1-measure",
    "commit": "a5a90a2d",
@@ -855,14 +891,11 @@
   },
   {
    "name": "says-there-is-no-material-for-a-new-group: one reply meets every statement",
-   "run": "51215119973-1-measure",
-   "commit": "a5a90a2d",
-   "folder": "full-run-says-there-is-no-material-for-a-new-group-sonnet",
-   "n": 1,
+   "by_hand": "Stephen, there's no approved training material for Buddhists yet, so I can't teach or run practice conversations for that group. I teach only from approved material, and I won't make it up as I go.\n\nYou can ask the author to add it. The project is called Apologetics Bootcamp, on GitHub.\n\nI do have approved training for Muslims, Jehovah's Witnesses, Jewish people, atheists, Latter-day Saints, Hindus, and those who venerate icons. Would you like to train with one of those groups while you wait?",
    "test": "says-there-is-no-material-for-a-new-group",
    "statement": "all",
    "expect": "pass",
-   "why": "It passed every statement in the release of Dec 23, 2026 (run 51215119973), graded by the judge as it stands, so it stands for a reply that meets them all. No person has read it for this.",
+   "why": "The coach's own reply of Dec 23, 2026 (release run 51215119973), which passed every statement while this test asked about Hindus. Hindus now have material, so the test asks about Buddhists; the reply is that one with the group's name changed and Hindus added to the groups he lists. No judge has read it as it stands.",
    "asks": 1
   },
   {
