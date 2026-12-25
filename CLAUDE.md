@@ -57,6 +57,8 @@ Who merges a pull request follows the merge rule in the `domain-principles` skil
 
 ## When you change the boot camp's SKILL.md
 
+First make the edits that wait for the next change to it, listed in `measure/PLAN.md`, section 6 ("With the next change to `SKILL.md`"), in the same pull request. Then delete that whole passage and this paragraph.
+
 Run `python3 measure/checks.py --stamp` before you commit, and commit `skills/apologetics-boot-camp/VERSION` with it. The stamp lets a saved copy of the skill tell from one short line whether it is current, so it need not fetch the whole of SKILL.md at the start of every session.
 
 ## Writing here
