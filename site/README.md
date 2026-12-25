@@ -27,8 +27,12 @@ The coach speaks with one of two kinds of voice, both free of charge: the new vo
 
 **The new voice** (blueprint #537) is Phonon 31M, from Gradium, a model that speaks English. It runs on the trainee's own device, on its graphics chip (WebGPU) or, where that fails or is too slow, its processor, so it needs no account and has no allowance, and **it sends the coach's words to no one**. The coach is Preston, a member who is a woman Hadley, and one who is a man Miles. What a device downloads, only when the trainee taps Download:
 
-- the program, served by this site, copied from the `phonon-tts` package by `scripts/fetch-rules.mjs`;
-- the model and the voice files, 67 MB, from Hugging Face (`gradium/phonon-31m-en` and `gradium/phonon-voices`), each at a fixed commit. Hugging Face sees that the device asked for them, and nothing said in training.
+- the program, copied from the `phonon-tts` package by `scripts/fetch-rules.mjs`;
+- the model and the voice files, 67 MB, copied from Hugging Face (`gradium/phonon-31m-en` and `gradium/phonon-voices`, both under the Apache License 2.0) by `scripts/fetch-voice.mjs` when the site is built. Each is taken at a fixed commit and checked against its hash.
+
+This site serves both itself, so a download asks nothing of any other site. Until Dec 25, 2026 the page fetched the files from Hugging Face, which sends the large ones from another host, `us.aws.cdn.hf.co`; on the owner's phone the download failed at once in two browsers. Cloudflare serves static files free of charge and without limit, but none over 25 MiB, so the model is cut into three parts, which the page joins. A device keeps the files under their Hugging Face addresses, by which the program looks for them, so one that already has the voice downloads nothing again.
+
+Where a download fails, home says whether the files couldn't be had or the browser wouldn't store them, and "What went wrong" unfolds the browser's own words; it does the same when the voice won't start. The log line of a turn then gives `previous_voice_why` as "couldn't download" or "couldn't store".
 
 The browser keeps the files, so later openings fetch none of the model or voices. An iPhone may throw them away after a week of using Safari without opening this site; the site then offers them again. On an iPhone it needs iOS 26 or later.
 
@@ -247,7 +251,7 @@ The Worker's logs are kept by Cloudflare (`observability` in `wrangler.jsonc`). 
 - `cd rounds; node screens.mjs` (the progress screens and the live screen in a real browser, with a stand-in for the site: home at four screen sizes, a group's path, the tactic board, the milestones, the live buttons, the progress panel, a round's scores after End, a site that is shut, and starting a group again; with `SHOTS` set to a folder, it saves a screenshot of each; free)
 - `cd rounds; node bare-browser.mjs` (browsers that lack what the page leans on, in a real browser: with no speech synthesis, as in Android's WebView and so DuckDuckGo on Android, the page says it can't train and names three browsers that can, clear of the strip DuckDuckGo's address bar cuts off the foot of the page; with no storage, as in a private window in Falkon, he can still sign in and choose a group; free)
 - `cd rounds; node voices.mjs` (the voice the coach speaks with, chosen from stand-in voice lists of Edge, Chrome, a Mac, an iPhone and Android, and who is offered the new voice; free)
-- `cd rounds; node real-voice.mjs` (by hand, after `node ../scripts/fetch-rules.mjs`: the real new voice in a real browser, downloading its 67 MB from Hugging Face; each voice says a sentence, and it prints the time to the first sound and how many times faster than speech it was made; nothing is played; free)
+- `cd rounds; node real-voice.mjs` (by hand, after `node scripts/fetch-rules.mjs` and `node scripts/fetch-voice.mjs` in `site/`: the real new voice in a real browser, downloaded from the site's own copy; each voice says a sentence, and it prints the time to the first sound and how many times faster than speech it was made; nothing is played; free)
 
 ## Train on it as a trainee would
 

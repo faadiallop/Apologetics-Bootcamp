@@ -2,7 +2,7 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "bootcamp-site",
   "main": "src/index.ts",
-  "build": { "command": "node scripts/fetch-rules.mjs" },
+  "build": { "command": "node scripts/fetch-rules.mjs && node scripts/fetch-voice.mjs" },
   "compatibility_date": "2026-11-01",
   "assets": { "directory": "./public" },
   "rules": [{ "type": "Text", "globs": ["**/*.md"], "fallthrough": true }],
