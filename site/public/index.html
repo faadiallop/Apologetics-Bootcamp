@@ -3084,6 +3084,8 @@ async function hear(res, mine = trainingId, asked = { group, practice: live.prac
       for (const event of events) {
         if (!event.startsWith("data: ")) continue;
         const body = JSON.parse(event.slice(6));
+        // The site has gone on in a new session, so a round this page still shows is over.
+        if (body.moved && current()) { Object.assign(live, { inRound: false, member: "", scene: "", pending: null }); renderLive(); }
         if (body.say && current()) {
           voice.add(body.say);
           whole += body.say;
