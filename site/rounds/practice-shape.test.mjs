@@ -26,6 +26,10 @@ const missedByTheSite = [
   'Try asking him, "He said it to him — who was that, and why did he say it?"',
   'Try asking him, "If it was changed… who changed it, and when?"',
   '"Where does it say so, and who wrote it?"',
+  `Try asking him, "Doesn't John call him God, and did Jesus correct Thomas?"`,
+  'Try asking him, ‘Or didn’t Thomas say it to him, and what did Jesus answer?’',
+  'Try asking him, "Yet to whom did Thomas say it, and why?"',
+  'Try asking him, "Might Thomas have meant it, and who was he speaking to?"',
 ];
 const passed = [
   'Try asking him, "Would you read John six, verse fifty-three, with me in your own Bible, and tell me who Jesus says needs to eat?"',

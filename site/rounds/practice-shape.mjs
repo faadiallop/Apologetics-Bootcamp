@@ -3,7 +3,11 @@
 
 const ASK = "(?:who|whom|whose|what|when|where|why|how|which|did|does|do|is|are|was|were|can|could|would|will|should|has|have|had)";
 const AND_ASK = new RegExp(`\\band\\s+${ASK}\\b`, "gi");
-const BEGINS_AN_ASK = new RegExp(`^(?:(?:and|so|but|then|now|well|okay|ok),?\\s+)?${ASK}\\b`, "i");
+// A first ask opens in more ways than a second is joined: "Or did he ...", "To whom did he ...", "Might he ...", "Didn't he ...".
+const BEGINS_AN_ASK = new RegExp(
+  "^(?:(?:and|or|so|but|yet|then|now|well|okay|ok),?\\s+)?" +
+  "(?:(?:about|at|by|for|from|in|of|on|through|to|under|with)\\s+(?=wh|how))?" +
+  `(?:${ASK}|am|may|might|must|shall|\\w+n['\u2019]t)\\b`, "i");
 // A comma, a dash or a sentence's end, with the mark that closes words quoted before it; and where such words open.
 const CLAUSE_BREAK = /[,\u2014\u2026]['"\u2019\u201D]?\s*|[.!:;]['"\u2019\u201D]?\s+|(?:^|\s)['"\u2018\u201C]/;
 // "Try asking him, '" or "Stay with one question: '", up to the mark that opens the question.
@@ -15,7 +19,7 @@ export function hintOf(reply) {
   return m ? m[1].trim() : null;
 }
 
-/** The words of a hint's question alone: what follows its lead-in or, where it has none, the sentence before it. */
+/** The words of a hint's question alone: what follows its lead-in or, where it has none, the last sentence up to the question mark. */
 function questionIn(hint) {
   const words = hint.slice(0, hint.indexOf("?"));
   return words.replace(LEAD_IN.test(words) ? LEAD_IN : /^.*[.!:;]\s/s, "");
