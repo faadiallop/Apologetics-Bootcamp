@@ -59,5 +59,14 @@ const retry = async () => {
   return { ready: s.ready, home: s.home, took: (Date.now() - began) / 1000, log: await phone.run(() => window.__log), ...(s.ready ? await speak() : {}) };
 };
 const first = async () => { const got = await fresh("a")(); return got.ready ? { ...got, ...(await speak()) } : { ...got, thenTriedAgain: await retry() }; };
-await steps(phone, [["download", first], ["reopened", async () => { await phone.open("http://localhost:8201/?again"); await phone.until("the voice", () => voiceReady, [], 100_000); return { ...(await look()), ...(await speak()) }; }],
-  ...(process.env.ANDROID_VERSION === "36" ? [1, 2, 3, 4, 5].map((n) => ["fresh" + n, fresh("n" + n)]) : [])]);
+// What the page takes from elsewhere, the real thing: the voice detector and its runtime from jsDelivr, and the fonts.
+await steps(phone, [["elsewhere", async () => {
+  await phone.open("http://localhost:8201/?cdn");
+  await phone.run(() => { window.__e = null; (async () => {
+    const e = await openEars(); let frames = 0; const was = micLevel; await e.start(); await new Promise((r) => setTimeout(r, 4000)); await e.pause();
+    return { isolated: self.crossOriginIsolated, detector: typeof e.start, cores: ort.env.wasm.numThreads, level: micLevel, was, fonts: (await document.fonts.load("16px Inter")).length };
+  })().then((v) => { window.__e = v; }, (e) => { window.__e = { threw: String(e) }; }); });
+  const got = await phone.until("an answer", () => window.__e, [], 60_000);
+  if (got.threw || !got.isolated) throw new Error(JSON.stringify(got));
+  return got;
+}]]);

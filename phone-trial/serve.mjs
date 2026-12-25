@@ -24,6 +24,7 @@ for (const [port, isNew] of [[8201, true], [8202, false]]) http.createServer((q,
   if (p === "/") {
     r.writeHead(200, { ...h, "content-type": "text/html" });
     const html = isNew ? fs.readFileSync(PUB + "/index.html", "utf8") : old;
+    if (u.searchParams.has("cdn")) return r.end(html.replace("<head>", `<head><script>localStorage.setItem("invite-code", "x"); localStorage.setItem("home-side", "train");</script>`));
     return r.end(html.replace(/<script src="https:\/\/cdn\.jsdelivr[^>]*><\/script>/g, "").replace("<head>", "<head>" + stub(!u.searchParams.has("own"))));
   }
   const f = path.join(PUB, p);
