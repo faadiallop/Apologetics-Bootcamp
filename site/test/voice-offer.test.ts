@@ -504,9 +504,9 @@ describe("the voice runs on the device's processor where its graphics chip fails
 
   it("keeps the files, and tries again another day, where a device that has run the voice is too slow today", async () => {
     const d = device();
-    const first = await open(d);
-    await download(first);
-    const broke = await open(d, { stored: stored(first), program: chips("throws", "runs") });
+    await download(await open(d));
+    // What a device that has had the voice since before the processor was tried has kept.
+    const broke = await open(d, { stored: { "voice-kept": VERSION, "voice-tried": VERSION }, program: chips("throws", "runs") });
     const slow = await open(d, { stored: stored(broke), program: chips("too slow", "too slow") });
     await settled(slow);
     expect(text(slow, "voice-home")).toBe(CANNOT);

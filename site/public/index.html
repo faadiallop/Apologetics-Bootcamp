@@ -837,6 +837,8 @@ if (store.getItem("voice-busy") === VOICE_VERSION) {
   store.setItem("voice-died", VOICE_VERSION);
   chipFailed(store.getItem("voice-started-on") ?? "webgpu");
 }
+// Until Dec 25, 2026 the site kept no mark of the chip a voice had passed on, which was always the graphics chip.
+if (store.getItem("voice-tried") === VOICE_VERSION && !store.getItem("voice-chip")) store.setItem("voice-chip", "webgpu");
 if (store.getItem("voice-failed-on") === voiceChip()) store.removeItem("voice-tried");
 store.removeItem("voice-busy");
 document.addEventListener("visibilitychange", markVoice);
@@ -861,7 +863,8 @@ async function startVoice(device = voiceChip()) {
     const starting = PhononTTS.load({ lang: "en", model: VOICE_SPEC, voices: [COACH_VOICE, WOMAN_VOICE, MAN_VOICE], device, threads: VOICE_CORES });
     return await within(starting, START_LIMIT).catch((error) => {
       starting.then((tts) => tts.dispose(), () => {});
-      chipFailed(device);
+      // A hidden page is slowed by the browser, and may be refused the graphics chip.
+      if (!document.hidden) chipFailed(device);
       throw error;
     });
   } finally {
@@ -1060,7 +1063,7 @@ let tryThrew = false;
 // The silent try: the page makes two sentences without playing them and times the second, since the first
 // pays for the device's warming up. A chip that takes more than half as long as that sentence lasts would
 // leave gaps, so the next one is tried; with none left, the voice is removed and that version of it not offered
-// there again.
+// there again, unless the device has run it before.
 // The processor is shared with all else the phone does, and one just switched on, or with an app just installed, is
 // slow for a while. So there the sentence is timed again after a pause, a few times, before it is called too slow.
 const TIMINGS = { webgpu: 1, cpu: 4 }, BETWEEN_TIMINGS = 8_000;
@@ -1169,13 +1172,13 @@ document.addEventListener("click", (e) => {
   if (does === "reload") location.reload();
   if (does === "retry") {
     store.removeItem("voice-died");
-    showVoice("on");
     // A second tab, opened while this one was starting the voice, can leave the marks of a page that died.
     if (voiceReady) {
       chipWorks(voiceChip());
       store.setItem("voice-tried", VOICE_VERSION);
-      return;
+      return showVoice("on");
     }
+    showVoice("on");
     dropVoice();
     store.removeItem("voice-tried");
     voiceWork = voiceWork.then(tryVoice);
@@ -1409,7 +1412,8 @@ function speaker() {
     };
     const begins = (index, his) => {
       lastVoice = { voice: "new", voice_chip: voiceChip() };
-      chipWorks(voiceChip());
+      // What was made before the voice failed in this sitting may still be heard, and says nothing for its chip.
+      if (speaksNew()) chipWorks(voiceChip());
       onVoice(his);
       if (!started) { started = true; setMode(MODES.speaking); }
       // The page can't tell when each word of this voice starts, so the bars keep their own time.
