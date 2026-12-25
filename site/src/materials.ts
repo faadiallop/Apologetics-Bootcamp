@@ -34,7 +34,7 @@ import ldsBank from "../../skills/apologetics-boot-camp/sops/latter-day-saints/2
 import ldsPlan from "../../skills/apologetics-boot-camp/sops/latter-day-saints/21-training-plans-latter-day-saints.md";
 import ldsFixed from "../../skills/apologetics-boot-camp/sops/latter-day-saints/fixed-pieces.md";
 
-import israeliteSop from "../../skills/apologetics-boot-camp/sops/hebrew-israelites/16-hebrew-israelites.md";
+import israeliteSop from "../../skills/apologetics-boot-camp/sops/hebrew-israelites/17-hebrew-israelites.md";
 import israeliteBank from "../../skills/apologetics-boot-camp/sops/hebrew-israelites/20-response-bank-hebrew-israelites.md";
 import israelitePlan from "../../skills/apologetics-boot-camp/sops/hebrew-israelites/21-training-plans-hebrew-israelites.md";
 import israeliteFixed from "../../skills/apologetics-boot-camp/sops/hebrew-israelites/fixed-pieces.md";

@@ -4,7 +4,7 @@ Nov 22, 2026 · @Faa Diallo
 
 ## Purpose and how to use
 
-Each group has a standard operating procedure (SOP) for answering one religion or cult from Scripture. Each SOP has its own name, and all follow the same five-part template, so a worker who knows one SOP can use them all.
+Each file is a standard operating procedure (SOP) for answering one religion or cult from Scripture. Each SOP has its own name, and every one follows the same five-part template, so a worker who knows one SOP can use them all.
 
 **Why we do this.** Christ's people are to give a defense of their hope (1 Pet. 3:15), to contend for the faith delivered once for all (Jude 3), and to take every thought captive to obey Christ (2 Cor. 10:5).
 
@@ -55,16 +55,16 @@ Every SOP opens with a header and a short version. The long version then runs th
 
 ## Index of groups
 
-Seven SOPs are drafted so far. Further groups are added as new SOPs in this same form.
+Seven SOPs are drafted so far. Further groups are added as new files in this same form.
 
-| SOP name | Group | Core argument | Main source | Status | Folder |
+| SOP name | Group | Core argument | Main source | Status | File |
 | --- | --- | --- | --- | --- | --- |
-| The Islamic Dilemma | Muslims | The Qur'an affirms the Torah and Gospel yet contradicts them | Christopher W. Frost, *The Islamic Dilemma* (2026) | Draft | `islam/` |
-| The Bread of Life | Jehovah's Witnesses | From John 6, everyone at the Memorial should eat | [The Communion Denial](https://jw-apologetics.app/arguments/communion-denial/), jw-apologetics.app | Draft | `jehovahs-witnesses/` |
-| The Suffering Servant | Jewish people | Isaiah's innocent servant dies for Israel's sins, so he is not Israel; Yeshua fits | Isaiah 52:13–53:12; Jews for Jesus; ONE FOR ISRAEL | Draft | `jewish-people/` |
-| Borrowed Ground | Atheists | To argue against God he must use logic, reason, the order of nature and morality, which only God accounts for | Greg L. Bahnsen, *Always Ready* (1996); Bahnsen–Stein debate (1985) | Draft | `atheism/` |
-| Icon Veneration | Eastern Orthodox Christians and Roman Catholics | The commandment forbids the very bow their councils give images; calling it veneration, not worship, does not change the act | Joshua Schooping, *Disillusioned* (2022); Martin Chemnitz, *Examination of the Council of Trent*, Part IV | Draft | `icon-veneration/` |
-| The Promise Kept | Latter-day Saints | Jesus promised his church would never be overcome, yet their church rests on the claim that it was wholly lost; so either his promise failed or nothing needed restoring | Robert M. Bowman Jr., "The Great Apostasy: Did the Church Disappear?" (IRR, 2012); Christian Research Institute (2009) | Draft | `latter-day-saints/` |
-| The Curse Bearer | Hebrew Israelites | Christ took the curse of the law on himself, so that Abraham's blessing would come to every nation by faith; so if our own obedience lifts the curse, Christ died for nothing | Galatians 3:10–14, with Deuteronomy 27–30 and Daniel 9; D. A. Newman, "The Black Hebrew Israelite Movement" (Apologetics, Inc., 2024); Jude 3 Project (2026) | Draft | `hebrew-israelites/` |
+| The Islamic Dilemma | Muslims | The Qur'an affirms the Torah and Gospel yet contradicts them | Christopher W. Frost, *The Islamic Dilemma* (2026) | Draft | `islam/10-islam.md` |
+| The Bread of Life | Jehovah's Witnesses | From John 6, everyone at the Memorial should eat | [The Communion Denial](https://jw-apologetics.app/arguments/communion-denial/), jw-apologetics.app | Draft | `jehovahs-witnesses/11-jehovahs-witnesses.md` |
+| The Suffering Servant | Jewish people | Isaiah's innocent servant dies for Israel's sins, so he is not Israel; Yeshua fits | Isaiah 52:13–53:12; Jews for Jesus; ONE FOR ISRAEL | Draft | `jewish-people/12-jewish-people.md` |
+| Borrowed Ground | Atheists | To argue against God he must use logic, reason, the order of nature and morality, which only God accounts for | Greg L. Bahnsen, *Always Ready* (1996); Bahnsen–Stein debate (1985) | Draft | `atheism/13-atheism.md` |
+| Icon Veneration | Eastern Orthodox Christians and Roman Catholics | The commandment forbids the very bow their councils give images; calling it veneration, not worship, does not change the act | Joshua Schooping, *Disillusioned* (2022); Martin Chemnitz, *Examination of the Council of Trent*, Part IV | Draft | `icon-veneration/14-icon-veneration.md` |
+| The Promise Kept | Latter-day Saints | Jesus promised his church would never be overcome, yet their church rests on the claim that it was wholly lost; so either his promise failed or nothing needed restoring | Robert M. Bowman Jr., "The Great Apostasy: Did the Church Disappear?" (IRR, 2012); Christian Research Institute (2009) | Draft | `latter-day-saints/15-latter-day-saints.md` |
+| The Curse Bearer | Hebrew Israelites | Christ took the curse of the law on himself, so that Abraham's blessing would come to every nation by faith; so if our own obedience lifts the curse, Christ died for nothing | Galatians 3:10–14, with Deuteronomy 27–30 and Daniel 9; D. A. Newman, "The Black Hebrew Israelite Movement" (Apologetics, Inc., 2024); Jude 3 Project (2026) | Draft | `hebrew-israelites/17-hebrew-israelites.md` |
 
-For agents: each SOP also has a section in Response Bank (role-play), which records the responses found online, and in Training Plans (role-play), which takes a trainee through the argument and Koukl's tactics stage by stage.
+For agents: beside each SOP, in the group's folder, are its response bank, which records the responses found online, and its training plan, which takes a trainee through the argument and Koukl's tactics stage by stage.

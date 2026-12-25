@@ -54,7 +54,7 @@ skills/
         21-training-plans-latter-day-saints.md
         fixed-pieces.md
       hebrew-israelites/
-        16-hebrew-israelites.md        The Curse Bearer
+        17-hebrew-israelites.md        The Curse Bearer
         20-response-bank-hebrew-israelites.md
         21-training-plans-hebrew-israelites.md
         fixed-pieces.md

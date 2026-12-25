@@ -97,15 +97,19 @@ Three kinds of point recur in every group:
 
 ## Hebrew Israelites (`hebrew-israelites/fixed-pieces.md`)
 
-1. **No member has tried the spoken wording.** The lines answer what the groups have published or said on camera; none has yet been said to a Hebrew Israelite.
-2. **One of their own answers could not be heard.** Israel United in Christ lists a class called [The Curse of the Law](https://israelunite.org/iuic-videos/the-curse-of-the-law/), but its video is no longer open to the public (Dec. 25, 2026). It may hold their best answer to the first exposing question. A trainee who hears a new one should bring it back.
-3. The exposing questions, with what each answer costs, are `argument-27` to `argument-31`. The recorded answers to them are `their-answers-1` to `their-answers-7` and `their-answers-12`.
+1. **No one has heard the spoken wording.** The lines answer what the groups have published or said on camera; no trainee has learned them yet, and none has been said to a Hebrew Israelite.
+2. **One of their own answers could not be heard.** Israel United in Christ lists a class called [The Curse of the Law](https://israelunite.org/iuic-videos/the-curse-of-the-law/), but its video is no longer open to the public (Dec. 25, 2026). It may hold their best answer to the main exposing question. A trainee who hears a new one should bring it back.
+3. The main exposing question, with what each answer costs, is `argument-23` to `argument-25`. The others are in the flaws' tactic pieces and `their-answers-5`. The recorded escapes are answered in `their-answers-2` to `their-answers-10`, `their-answers-15` (Ezekiel 18) and `their-answers-21` (past sins). Two have no piece: "his blood covers us" (bank row 28) and "the Book of the Law is the royal law" (row 114).
 4. Lines the writer made, where the material records none:
-    - `know-them-9`: the restatement of his view is put together from the SOP.
-    - `tactic-rescues`: the shifted burden has no example of his. The nearest are bank rows 49 and 105, where he asks for a verse; a trainee who has made the claim owes him one.
-    - `tactic-rhodes-scholar`: "Our teacher broke it down" is the SOP's example.
+    - `know-them-12`: the restatement of his view is put together from the SOP.
+    - `tactic-rescues`: the shifted burden has no example of his. The nearest are bank rows 52 and 108, where he asks for a verse; a trainee who has made the claim owes him one.
+    - `argument-19`: "Suppose I am. Is the curse off Israel?", to a man who tells the trainee what he is.
+    - `tactic-turnabout`: "Are you saying that you keep them all?"
+    - `their-answers-24`: "It was wicked, and I can't tell you why God let it go on so long."
 5. The writer's sense of a text or a figure:
     - `foundation-3`: "the fault is ours, never the law's" is drawn from Romans 7:12–13.
     - `background-2`: "about a quarter" rounds 26 percent.
-6. `bridge-5` comes from bank row 103, and `bridge-6` from the bank's table of what moved people, not from the SOP's Turn to Christ.
+    - `argument-7`: "making it right was not enough" is drawn from Leviticus 6:1–7, where the man repays all, with a fifth more, and still brings a ram.
+    - `tactic-suicide`: the question leans on Leviticus 16:16 and 30. Against it stands Hebrews 9:7, that the high priest offered blood for sins "committed in ignorance." The SOP's answer is Leviticus's own words, "rebellious acts" and "all their sins."
+6. `bridge-5` comes from bank row 106, and `bridge-6` from the bank's table of what moved people, not from the SOP's Turn to Christ.
 7. **What the pieces leave alone, on purpose.** They never argue about ancestry, and they take no side on who "Israel" is now, on the Sabbath, or on whether "us" in Galatians 3:13 means Israel or every believer. Faithful interpreters differ on these, and the argument stands without them.
