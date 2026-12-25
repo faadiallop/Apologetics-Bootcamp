@@ -2,14 +2,15 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { GROUP_IDS, GROUP_NAMES, TACTICS_FOR, TACTIC_IDS } from "../src/card";
 import { GROUPS } from "../src/materials";
-import { personas } from "../src/practice";
+import { bankClaims, personas, topicRowsFor } from "../src/practice";
+import { KEY_TERMS } from "../src/stream";
 
 // Sikhs join the site as a seventh group, trained from their SOP, The Torn Account.
 
 describe("the Sikh group", () => {
   it("is one of the site's groups, after the six before it", () => {
     expect(GROUP_IDS).toContain("sikhism");
-    expect(GROUP_IDS.indexOf("sikhism")).toBe(GROUP_IDS.length - 1);
+    expect(GROUP_IDS.indexOf("sikhism")).toBe(6);
     expect(GROUP_NAMES.sikhism).toBe("Sikhism");
     expect(TACTICS_FOR.sikhism).toEqual(TACTIC_IDS);
   });
@@ -26,12 +27,32 @@ describe("the Sikh group", () => {
 
   // That it has practice topics, each tied to real bank rows, practice-topics.test.ts checks for every group.
   it("has the personas the shared bank gives it, the easiest three first", () => {
-    expect(personas("sikhism").slice(0, 3)).toEqual(["Cultural Sikh", "Gurdwara volunteer", "Initiated Sikh"]);
+    expect(personas("sikhism").slice(0, 3)).toEqual(["Cultural Sikh", "Student speaker", "Initiated Sikh"]);
+  });
+
+  // A row marked for one kind of member goes to that kind alone. A mark that names no kind would give it to all eight,
+  // and a cultural Sikh would say that he had taken a vow with amrit.
+  it("marks a row only with one of those personas, or with a kind of answer", () => {
+    const marks = bankClaims("sikhism").flatMap(([, said]) => said.match(/^\*([^*]+):\*/)?.[1] ?? []);
+    const kinds = [...personas("sikhism"), "Answer to the gospel", "Side issue", "Leaving line"];
+    expect(marks.length).toBeGreaterThan(10);
+    expect(marks.flatMap((mark) => mark.split(", ")).filter((mark) => !kinds.includes(mark))).toEqual([]);
+    const vow = bankClaims("sikhism").filter(([, said]) => said.includes("I took that vow with amrit")).map(([row]) => row);
+    expect(vow).toHaveLength(1);
+    const topic = { id: "vow", name: "The vow", rows: vow };
+    expect(topicRowsFor("sikhism", topic, "Initiated Sikh")).toEqual(vow);
+    expect(topicRowsFor("sikhism", topic, "Cultural Sikh")).toEqual([]);
+  });
+
+  // The coach has him say "Guru Granth Sahib", never only "the Granth", so the site's hearing listens for it.
+  it("has the site's hearing listen for the name of its scripture and of its house of worship", () => {
+    expect(KEY_TERMS).toEqual(expect.arrayContaining(["Guru Granth Sahib", "gurdwara"]));
   });
 
   it("is on the page's list of groups and names its members", () => {
     const page = readFileSync("public/index.html", "utf8");
     expect(page).toMatch(/\["sikhism", "Sikhism"\]/);
     expect(page).toMatch(/sikhism: "Sikhs"/);
+    expect(JSON.parse(readFileSync("public/manifest.webmanifest", "utf8")).description).toContain("Sikhs");
   });
 });
