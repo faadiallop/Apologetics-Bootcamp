@@ -673,4 +673,49 @@ describe("after a save the coach is told only what changed", () => {
     const three = await saving(s, two.session_id, []);
     expect(three.sent).not.toContain("Card words one.");
   });
+
+  // Each note's changes laid over the card: a tactic or lesson replaces the one with its id, any other field is replaced.
+  const byId = (list: unknown) => Object.fromEntries(((list as { id: string }[] | undefined) ?? []).map((e) => [e.id, e]));
+  const laid = (under: Fields, changes: Fields): Fields => {
+    const out: Fields = { ...under, ...changes };
+    for (const key of ["tactics", "lessons"]) out[key] = Object.values({ ...byId(under[key]), ...byId(changes[key]) });
+    return out;
+  };
+  const listedById = (fields: Fields) => ({ ...fields, tactics: byId(fields.tactics), lessons: byId(fields.lessons) });
+
+  it("C14: the card the sitting began with, with each note's changes laid over it in turn, is the card the site holds", async () => {
+    const s = await site();
+    const before = await saving(s, undefined, firstSave);
+    later(90);
+    const started = await turn(s.env, { session_id: before.id, new_sitting: true }, { tools: [startRound] });
+    let shown = JSON.parse(/Its fields, as the website holds them:\n(\{.*\})/.exec(opening())![1]!) as Fields;
+    let id = started.session_id, held: Fields = {};
+    const saves: Tool[][] = [
+      roundPassed,
+      [progressOf({ hard_tactics: ["gather", "rescues"], lessons: [lesson("beliefs")] })],
+      [card("Card words two."), progressOf({ hard_tactics: ["rescues", "gather"], next: "Ask who sent it." })],
+      [],
+    ];
+    for (const tools of saves) {
+      later(1);
+      const next = await saving(s, id, tools);
+      shown = laid(shown, noteFields(next.sent));
+      id = next.id;
+      held = next.held;
+    }
+    later(1);
+    shown = laid(shown, noteFields((await saving(s, id, [])).sent));
+    expect(held.next).toBe("Ask who sent it.");
+    expect(listedById(shown)).toEqual(listedById(held));
+  });
+
+  it("C15: holds all the fields when the coach has been given none yet, as at his first save", async () => {
+    const s = await site();
+    const one = await saving(s, undefined, firstSave);
+    expect(opening()).toContain("There are no fields for this group yet");
+    later(1);
+    const two = await saving(s, one.id, []);
+    expect(Object.keys(one.held).length).toBeGreaterThan(15);
+    expect(noteFields(two.sent)).toEqual(one.held);
+  });
 });
