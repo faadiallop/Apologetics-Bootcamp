@@ -137,6 +137,16 @@ describe("a time-out", () => {
     expect((await heard("Why?")).split("|")[0]).toBe("");
   });
 
+  it("that ends the practice says none of the coach's own words, as before", async () => {
+    const models = makeModels("a-key", "islam", () => {}, "practice");
+    const session: Session = newPracticeSession("2026-12-25", PRACTICE_TOPICS.islam[0], practiceMembers("islam")[0], "Omar");
+    const turn = async (text: string, ...answers: Block[][]) => { plays = answers; const out: string[] = []; await takeTurn(session, text, models, (t) => out.push(t)); return out.join(""); };
+    await turn("[Site note, not said by the trainee: begin.]", [...says("You are at a stall. Here's Omar. <member>It is so, as I said to you before.</member>"), use("start_practice", {})]);
+    for (const line of LINES) await turn(line, says("<member>It is so, as I said to you before.</member>"));
+    const heard = await turn("Time out. I want to stop here.", [...says("Okay, let's stop. "), ENDING[0]], [...says("You did well. "), ENDING[1]]);
+    expect(heard).not.toMatch(/Okay, let's stop|You did well/);
+  });
+
   it("called before her first words to him, leaves the note that the start is marked for those words", async () => {
     const models = makeModels("a-key", "islam", () => {}, "practice");
     const session: Session = newPracticeSession("2026-12-25", PRACTICE_TOPICS.islam[0], practiceMembers("islam")[0], "Omar");

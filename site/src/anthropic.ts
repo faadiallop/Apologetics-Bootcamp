@@ -531,10 +531,16 @@ export function coachWith(record: Record, tools: Set<string>, group: GroupId | u
           };
           // In practice the coach says nothing in the turn that ends it, and the website cannot know in advance that a
           // turn ends: so his own words are held until the call ends, and dropped if it called a part of the ending. A
-          // time-out's hint ends nothing, unless the sitting's last reply is due, so it is heard as it comes.
-          const hint = part === "coach" && !ending.answer && !history.at(-1)?.content.includes(LAST_REPLY);
-          const hold = group && !hint ? heldWords(emit) : null;
-          const spoken = toolMarkupFilter(ending.answer ? () => {} : hold ? hold.push : emit);
+          // time-out's hint is heard as it comes, from its fixed first words: a time-out can also end the practice.
+          const hint = part === "coach" && !ending.answer && !touched && !history.at(-1)?.content.includes(LAST_REPLY);
+          const hold = group ? heldWords(emit) : null;
+          let opening = "", live = false;
+          const hear = (text: string) => {
+            if (live) return emit(text);
+            opening += text;
+            if (/^\s*Time out\. Coach here\b/i.test(opening)) { live = true; emit(opening); }
+          };
+          const spoken = toolMarkupFilter(ending.answer ? () => {} : hint ? hear : hold ? hold.push : emit);
           const calling: Promise<CoachResponse> = call(messages, (delta) => spoken.push(delta), replies, {
             part,
             answer: ending.answer?.reply ?? null,
@@ -546,6 +552,7 @@ export function coachWith(record: Record, tools: Set<string>, group: GroupId | u
           record("coach", res.model, res.usage);
           if (taken) return;
           spoken.flush();
+          if (hint && !live) hold?.push(opening);
           hold?.end(!res.content.some((b) => b.type === "tool_use" && ENDING_TOOLS.includes(b.name)));
           if (res.stop_reason === "refusal") {
             refused = !member;
