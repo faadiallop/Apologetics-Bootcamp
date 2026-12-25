@@ -44,11 +44,59 @@ export interface Hello {
 export interface Ending {
   bytes: number;
   decidedMs: number | null;
+  /** Of an answer the model ended by itself: what an earlier start of the coach would have saved and wasted. */
+  sooner?: Sooner;
 }
 
 export type Opened =
   | { upstream: Socket; spent(ending: Ending): Promise<void> }
   | { refused: { reason: string; error: string } };
+
+// How much sooner the coach could be started than he is, and how often a start would be wasted because the trainee went
+// on (blueprint #553, D6). The coach is asked once the hearing is sure that the trainee has finished. Each answer that
+// the hearing ends is followed at lower levels of sureness, from the model's own messages. It is followed in this file,
+// which a browser round loads in plain Node (rounds/listening.mjs), where an import without its ending is not found.
+
+export const LEVELS = [0.3, 0.4, 0.5, 0.6, 0.7, 0.8] as const;
+/** Each start is a reply asked for, so a long answer with many pauses is given no more than these. */
+const MOST_STARTS = 3;
+/** For each level in turn: the milliseconds a start would have saved, and the starts that would have been wasted. */
+export type Sooner = [savedMs: number, wasted: number][];
+
+export interface Message {
+  transcript?: unknown;
+  end_of_turn_confidence?: unknown;
+  audio_window_end?: unknown;
+}
+
+// Words are the same where their letters, accents and digits are: capitals, marks and spaces make no new words.
+const same = (words: string) => words.toLowerCase().replace(/[^\p{L}\p{M}\p{N}]/gu, "");
+
+/** Follows one answer. `hear` takes each of the model's messages; `ended` is asked once, after the one that ends the
+ *  answer, and gives null where there is nothing to keep. */
+export function follow() {
+  let words = "", sureSaid = false, at: number | null = null;
+  const levels = LEVELS.map((level) => ({ level, starts: 0, wasted: 0, standing: null as number | null }));
+  return {
+    hear(m: Message): void {
+      at = typeof m.audio_window_end === "number" ? m.audio_window_end : null;
+      const sure = typeof m.end_of_turn_confidence === "number" ? m.end_of_turn_confidence : null;
+      if (sure !== null) sureSaid = true;
+      if (typeof m.transcript === "string" && same(m.transcript) !== words) {
+        words = same(m.transcript);
+        for (const l of levels) if (l.standing !== null) { l.wasted++; l.standing = null; }
+      }
+      if (!words || sure === null || at === null) return;
+      for (const l of levels)
+        if (sure >= l.level && l.standing === null && l.starts < MOST_STARTS) { l.starts++; l.standing = at; }
+    },
+    ended(): Sooner | null {
+      const end = at;
+      if (!sureSaid || end === null) return null;
+      return levels.map((l) => [l.standing === null ? 0 : Math.round((end - l.standing) * 1000), l.wasted]);
+    },
+  };
+}
 
 export function relay(client: Socket, open: (hello: Hello) => Promise<Opened>, wait: (ms: number, then: () => void) => () => void = timer): void {
   // A Worker receives audio as Blobs, whose length is not counted, unless the socket asks for ArrayBuffers.
@@ -59,6 +107,8 @@ export function relay(client: Socket, open: (hello: Hello) => Promise<Opened>, w
   let decidedMs: number | null = null;
   let inTurn = false, atLimit = false, asked = false, finishing = false, catchingUp = true;
   let words = "";
+  let sooner: Sooner | null = null;
+  const followed = follow();
   const held: ArrayBuffer[] = [];
   let heldBytes = 0;
   const say = (message: object) => { try { client.send(JSON.stringify(message)); } catch {} };
@@ -73,7 +123,7 @@ export function relay(client: Socket, open: (hello: Hello) => Promise<Opened>, w
     cancelCatchUp();
     try { upstream?.close(1000); } catch {}
     try { client.close(1000); } catch {}
-    if (spent && bytes) void spent({ bytes, decidedMs });
+    if (spent && bytes) void spent({ bytes, decidedMs, ...(sooner && { sooner }) });
   };
   const cancelHello = wait(HELLO_MS, () => { if (!hello) end(); });
   let cancelFinish = () => {};
@@ -142,8 +192,9 @@ export function relay(client: Socket, open: (hello: Hello) => Promise<Opened>, w
 
   function heardFromModel(data: unknown) {
     if (over || typeof data !== "string") return;
-    let m: { event?: string; transcript?: string; audio_window_end?: number; words?: { end?: number }[] } = {};
+    let m: { event?: string; transcript?: string; audio_window_end?: number; end_of_turn_confidence?: number; words?: { end?: number }[] } = {};
     try { m = JSON.parse(data); } catch { return; }
+    followed.hear(m);
     if (m.event === "StartOfTurn") inTurn = true;
     if (m.event === "EndOfTurn") inTurn = false;
     if (m.event === "EndOfTurn" && atLimit && !(m.transcript ?? "").trim()) { say({ type: "quiet" }); return end(); }
@@ -156,6 +207,8 @@ export function relay(client: Socket, open: (hello: Hello) => Promise<Opened>, w
       const lastWord = m.words?.length ? m.words[m.words.length - 1].end : undefined;
       if (!finishing && typeof lastWord === "number" && typeof m.audio_window_end === "number")
         decidedMs = Math.max(0, Math.round((m.audio_window_end - lastWord) * 1000));
+      // One he ended with Mute is not one the model ended by itself.
+      if (!finishing) sooner = followed.ended();
       sendWords();
     }
   }

@@ -13,9 +13,10 @@ This is a test run of the boot camp skill. For this run only:
 
 I'm Andrew. We're on voice, in the middle of the Islam training. You just coached my last round of leading with questions and saved my card. Then the website sent you this note, which I can't see:
 
-[Site note, not said by the trainee: in your last turn you saved his card. It is now his newest card, in place of any earlier one. Its written card is unchanged.
+[Site note, not said by the trainee: in your last turn you saved his card. Below is what changed in it, and the rest stands as you were last told it: that is now his newest card.
 
-Its fields, as the website now holds them: tactics, among them questions_that_make_the_point with status drilling, results [false, true, false, true, true], passes_in_row 2 of 3 needed.
+The fields that changed, as the website now holds them:
+{"tactics":[{"id":"questions_that_make_the_point","status":"drilling","results":[false,true,false,true,true],"passes_in_row":2,"passes_needed":3,"sets_in_row":null}]}
 
 The website counts his rounds itself, from each round's result, and its count is the one to tell him, never a count of your own. Now: Questions that make the point: 2 of 3 in a row.]
 

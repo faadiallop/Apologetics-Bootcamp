@@ -5,7 +5,7 @@ import { hashCode } from "../src/auth";
 import worker from "../src/index";
 import type { Env } from "../src/index";
 import { oneOf } from "./wordings";
-import { LONGEST_MS, keepPrepared, takePrepared } from "../src/prepared";
+import { LONGEST_MS, keepPrepared, markLeave, takePrepared } from "../src/prepared";
 import type { Session } from "../src/engine";
 import { useFakeCoach } from "./fake-claude-code";
 import { coachRequest, makeBridgeModels } from "../src/anthropic";
@@ -278,6 +278,35 @@ describe("a coaching made ready when he takes his leave", () => {
       expect((await turn({ session_id: id, text: GOODBYE })).reply).toContain(ANSWER);
       expect(toCoach).toHaveLength(1);
     }
+  });
+
+  // Half of the practices of the release runs of Dec 25, 2026 ended with no leave of his that the site saw.
+  it("is made once near the talk's end though he has not taken his leave, and at two leaves after it as ever", async () => {
+    const asked = (what: string) => toCoach.filter((m) => m.includes(what)).length;
+    const id = await upTo("I'd have to think about that.");
+    const goOn = async (line: string) => { plays = [says(line), PARTS]; await turn({ session_id: id, text: "And what of the storm?" }); };
+    for (let hers = 5; hers <= 13; hers++) await goOn("I'd have to think about that.");
+    expect(asked("the conversation is near its end")).toBe(0);
+    await goOn("I'd have to think about that.");
+    expect(asked("the conversation is near its end")).toBe(1);
+    expect(state(id).prepared).toContain(MOMENT);
+    await goOn("I'd have to think about that.");
+    expect(asked("the conversation is near its end")).toBe(1);
+    await goOn(LEAVE);
+    await goOn(LEAVE);
+    expect(asked("he has taken his leave")).toBe(2);
+    expect(state(id).prepared).toContain(MOMENT);
+    toCoach = [];
+    expect((await turn({ session_id: id, text: GOODBYE })).reply).toContain(ANSWER);
+    expect(toCoach).toEqual([]);
+  });
+
+  it("is made when the sitting is winding down, but not on a hint of the coach's", () => {
+    const talk = (last: string) => ({ mode: "practice", roundStart: 1, header: "", lines: [{ speaker: "trainee", text: "Begin." }, { speaker: "coach", text: `<member>${MOMENT}</member>` },
+      { speaker: "trainee", text: "Why?" }, { speaker: "coach", text: last }] }) as unknown as Session;
+    expect(markLeave(talk("<member>I can't say.</member>"), 5, false)).toBe(false);
+    expect(markLeave(talk("<member>I can't say.</member>"), 5, true)).toBe(true);
+    expect(markLeave(talk("Time out. Coach here. Try asking him why."), 5, true)).toBe(false);
   });
 
   it("is not made while he stays in the talk", async () => {
