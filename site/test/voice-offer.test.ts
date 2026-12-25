@@ -198,7 +198,7 @@ describe("C4: a download that fails", () => {
   for (const [storage, why] of [["refused", "storage is refused"], ["full", "the device is full"]] as const) {
     it(`has the voices all the same where the browser's storage is ${storage}, until the page closes, and says so`, async () => {
       const d = device({ storage });
-      const given: { model: { weights: { q8: string }; tokenizer: string; config: string; voices: Record<string, string> } }[] = [];
+      const given: { cache: boolean; model: { weights: { q8: string }; tokenizer: string; config: string; voices: Record<string, string> } }[] = [];
       const page = await open(d, { program: { PhononTTS: { load: async (options: (typeof given)[0]) => {
         given.push(options);
         return { sampleRate: 24000, synth: async () => new Float32Array(48000), dispose() {} };
@@ -210,6 +210,8 @@ describe("C4: a download that fails", () => {
       await new Promise((r) => setTimeout(r, 100));
       expect(page.document.getElementById("announce")!.textContent).toBe(UNTIL_CLOSED);
       // The program is given each file from the page's memory, whole.
+      // It isn't asked to copy them back into a storage that has refused them.
+      expect(given[0]!.cache).toBe(false);
       const { weights, tokenizer, config, voices } = given[0]!.model;
       const files = [weights.q8, tokenizer, config, ...Object.values(voices)];
       expect(files.length).toBe(FILES.length);

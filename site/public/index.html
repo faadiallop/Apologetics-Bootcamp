@@ -905,7 +905,7 @@ async function startVoice(device = voiceChip()) {
   busyWithVoice(1);
   try {
     const { PhononTTS } = await window.importVoice(VOICE_PROGRAM);
-    const starting = PhononTTS.load({ lang: "en", model: voiceSpec(), voices: [COACH_VOICE, WOMAN_VOICE, MAN_VOICE], device, threads: VOICE_CORES });
+    const starting = PhononTTS.load({ lang: "en", model: voiceSpec(), cache: !inMemory.size, voices: [COACH_VOICE, WOMAN_VOICE, MAN_VOICE], device, threads: VOICE_CORES });
     return await within(starting, START_LIMIT).catch((error) => {
       starting.then((tts) => tts.dispose(), () => {});
       // A hidden page is slowed by the browser, and may be refused the graphics chip.
