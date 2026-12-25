@@ -103,6 +103,8 @@ class GranthQuotes(unittest.TestCase):
                 with self.subTest(quote):
                     self.assertTrue(on_page(quote, page))
                     self.assertIn(f'"{quote}', said)
+        # One stands inside a question to be asked aloud, between single marks.
+        self.assertIn("'He never errs; the justice of the True Lord is totally True.'", said)
 
     def test_a_page_spoken_aloud_is_the_page_of_the_line_beside_it(self):
         ones = ("- one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen "
@@ -125,6 +127,10 @@ class GranthQuotes(unittest.TestCase):
                     self.assertIn(page, said, line)
             for n, quote in re.findall(rf'\bpage ({number})\b[^".]*"([^"]+)"', line):
                 self.assertTrue(any(q in quote for q in heard.get(pages[n], [])), line)
+        # One piece has him learn three pages by heart, with no line quoted beside them.
+        three = read(SIKHISM, "fixed-pieces.md").split("\n## argument-21\n")[1].split("\n## ")[0]
+        self.assertEqual([pages[n] for n in re.findall(rf"\bpage ({number})\b", three.lower())], ["614", "261", "553"])
+        self.assertEqual(re.findall(r"Page (\d+)", three), ["614", "261", "553"])
 
     def test_only_what_is_quoted_is_copied(self):
         used = [q for name in WRITTEN for q in QUOTED.findall(read(SIKHISM, name))]

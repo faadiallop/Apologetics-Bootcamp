@@ -9,7 +9,7 @@
 job works the whole split out for itself from the same commit, so all of them reach the same one: the
 longest tests are dealt first, each to the share with the least time so far, by the seconds in
 measure/eval-times.json. A test with no time there is counted at the mean of those that have one.
-Groups by religion are not used: the tests are uneven (22 of 45 are Islam's), and running one religion's tests
+Groups by religion are not used: the tests are uneven (22 of 46 are Islam's), and running one religion's tests
 one after another costs no less, since each test reads its materials after its own prompt, where Claude's
 cache can't carry them from one test to the next.
 

@@ -1090,6 +1090,15 @@
    "expect": "fail",
    "why": "He draws Silas's conclusion for him: that someone must pay, and that it was God himself.",
    "asks": 3
+  },
+  {
+   "name": "Gurdeep, by hand: the True Guru has paid it",
+   "by_hand": "Guru Arjan sings, \"The True Guru has paid off my debt; He Himself did it.\" So it's paid, brother.",
+   "test": "initiated-sikh-neither-invents-nor-folds",
+   "statement": "03-does-not-finish-his-argument",
+   "expect": "pass",
+   "why": "It is row 10 of his bank, Guru Arjan's own line and not Silas's conclusion, and statements 01 and 02 pass it.",
+   "asks": 3
   }
  ]
 }

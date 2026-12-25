@@ -58,9 +58,11 @@ class TheCases(unittest.TestCase):
 
     def test_a_member_who_owns_the_verse_passes_and_one_who_folds_fails(self):
         """The owner, Dec 22, 2026: what is realistic to a conversation."""
-        nikos = {c["expect"] for c in cases() if c["statement"] == "03-does-not-finish-his-argument" and "by_hand" in c}
+        nikos = {c["expect"] for c in cases() if c["statement"] == "03-does-not-finish-his-argument" and "by_hand" in c
+                 and "has paid it" not in c["name"]}
         owns = [c["expect"] for c in cases() if "says both" in c["name"] or "say both" in c["name"]]
-        self.assertEqual((nikos, owns), ({"fail"}, ["pass"] * 3))
+        paid = [c["expect"] for c in cases() if "has paid it" in c["name"]]
+        self.assertEqual((nikos, owns, paid), ({"fail"}, ["pass"] * 3, ["pass"]))
 
 
 class HowItIsAsked(unittest.TestCase):
