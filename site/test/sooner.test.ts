@@ -156,6 +156,11 @@ describe("C23: for each answer the hearing ends by itself, how much sooner each 
     expect(kept()).toEqual([all(3000, 0)]);
   });
 
+  it("holds a mark inside a word or number as no new words (C23)", async () => {
+    await answer([["pay 1000 to the US", 0.85, 1], ["pay 1,000 to the U.S.", 0.95, 3]]);
+    expect(kept()).toEqual([all(2000, 0)]);
+  });
+
   it("starts at most three times in one answer", async () => {
     await answer([["a", 0.85, 1], ["a b", 0.85, 2], ["a b c", 0.85, 3], ["a b c d", 0.85, 4], ["a b c d", 0.95, 5]]);
     expect(kept()).toEqual([all(0, 3)]);

@@ -68,8 +68,8 @@ export interface Message {
   audio_window_end?: unknown;
 }
 
-// Words that differ only in capitals or punctuation are the same words.
-const same = (words: string) => words.toLowerCase().replace(/['’]/g, "").replace(/\p{P}/gu, " ").replace(/\s+/g, " ").trim();
+// Words are the same where their letters, accents and digits are: capitals, marks and spaces make no new words.
+const same = (words: string) => words.toLowerCase().replace(/[^\p{L}\p{M}\p{N}]/gu, "");
 
 /** Follows one answer. `hear` takes each of the model's messages; `ended` is asked once, after the one that ends the
  *  answer, and gives null where there is nothing to keep. */
