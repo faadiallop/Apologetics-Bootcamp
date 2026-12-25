@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { GROUP_IDS, GROUP_NAMES, TACTICS_FOR, TACTIC_IDS } from "../src/card";
 import { GROUPS } from "../src/materials";
-import { personas } from "../src/practice";
+import { bankClaims, personas } from "../src/practice";
 
 // The Hindus join the site as a seventh group, trained from their SOP, The Debt Paid (the owner, Dec 25, 2026).
 
@@ -25,6 +25,15 @@ describe("the Hinduism group", () => {
   // That it has practice topics, each tied to real bank rows, practice-topics.test.ts checks for every group.
   it("has the personas the shared bank gives it, easiest first", () => {
     expect(personas("hinduism")).toEqual(["Everyday Hindu", "Devotee", "Vedanta student", "Hare Krishna", "Critic of conversion", "Worried student"]);
+  });
+
+  // The site gives a row marked for one kind of member to that kind alone. A mark that names no kind would give the row
+  // to all six, and the critic, who says that God forgives no one, would be told to say that Krishna does.
+  it("marks a row only with one of those personas, or with a kind of answer", () => {
+    const known = [...personas("hinduism"), "Answer to the gospel", "Steamroll", "Leaving line"];
+    const marks = bankClaims("hinduism").flatMap(([, said]) => said.match(/^\*([^*]+):\*/)?.[1] ?? []);
+    expect(marks.length).toBeGreaterThan(20);
+    expect(marks.filter((mark) => !known.includes(mark))).toEqual([]);
   });
 
   it("is on the page's list of groups and names its members", () => {

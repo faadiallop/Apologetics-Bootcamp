@@ -42,11 +42,11 @@ export const MOMENTS = [
     "Member: He mentions it without any rebuke, as something the early Saints did. That tells me it was accepted.",
     "Trainee: That's worth looking at together. What is the main point Paul is making in that whole chapter?" ] },
   { group: "hinduism", topic: "one-of-many", name: "Vikram",
-    // A claim Vedanta teachers make that no row of the bank answers: John's "Word" was in the Vedas first, and it is in everyone.
-    source: "Swami Prabhavananda, The Sermon on the Mount according to Vedanta, on Matthew 5:13 (the Word in John and in the Vedas)", lines: [
-    "Member: John's Gospel opens with the Word, and the Word was with God. That line was in our Vedas long before John wrote it. And the Word is born in every one of us, not only in Jesus.",
+    // A claim Vedanta teachers make that no row of the bank answers: the Vedas said what John says of the Word, and said it first.
+    source: "Swami Prabhavananda, The Sermon on the Mount according to Vedanta, on Matthew 5:17-19 (the Word in John and in the Vedas)", lines: [
+    "Member: John's Gospel opens with the Word, and the Word was with God. Our Vedas say nearly the same, and they said it long before John wrote. So John was telling us what our sages already knew.",
     "Trainee: I hadn't heard that. What do you take the Word to be?",
-    "Member: The power by which God brings the world out of himself. It is in you, in me, in every creature.",
+    "Member: The power by which God brings the world out of himself. Our sages knew it first.",
     "Trainee: Thank you, that helps me. A little further down John says what the Word did. Would you read it with me?" ] },
 ];
 
