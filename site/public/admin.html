@@ -73,6 +73,9 @@
   <div id="totals"></div>
   <p><button id="pause" class="stop"></button> <span id="pausedNote" class="paused" hidden>Training is paused for everyone.</span></p>
 
+  <h2>How long they wait for the coach</h2>
+  <div id="waits"></div>
+
   <h2>Invite someone</h2>
   <form id="invite">
     <input id="name" placeholder="Their name" maxlength="80" aria-label="Name of the person to invite">
@@ -146,9 +149,24 @@ function showTrouble(t) {
   $("troubleSaid").textContent = `Last seen ${new Date(t.at).toLocaleString()}. The message was: ${t.said}`;
 }
 
+// The wait from his last sound to the first sound of the coach's voice, on the live version and the one before.
+const seconds = (ms) => (ms / 1000).toFixed(1);
+const counted = (n) => `${n} ${n === 1 ? "reply" : "replies"}`;
+function waitLine(kind, { live, before }) {
+  const now = live.median_ms === undefined ? `${counted(live.replies)} so far, too few to say.`
+    : `${seconds(live.median_ms)} seconds, and over ${seconds(live.p90_ms)} for one reply in ten (${counted(live.replies)}).`;
+  const was = before ? ` The version before: ${seconds(before.median_ms)} and ${seconds(before.p90_ms)} (${counted(before.replies)}).` : "";
+  return `${kind}: ${now}${was}`;
+}
+function showWaits(waits) {
+  const lines = waits ? [waitLine("Training", waits.training), waitLine("Practice", waits.practice)] : ["The times could not be read."];
+  $("waits").replaceChildren(...lines.map((line) => Object.assign(document.createElement("p"), { textContent: line })));
+}
+
 async function refresh() {
-  const [status, users, signins, owned] = await Promise.all([api("/api/status"), api("/api/admin/users"), api("/api/admin/signins"), api("/api/admin/own-answers")]);
+  const [status, users, signins, owned, waited] = await Promise.all([api("/api/status"), api("/api/admin/users"), api("/api/admin/signins"), api("/api/admin/own-answers"), api("/api/admin/waits")]);
   if (!status.ok || !users.ok) return false;
+  showWaits(waited.data.waits);
   const answers = owned.data.answers || [];
   $("ownAnswers").replaceChildren(...(answers.length ? answers.map((a) => {
     const pre = document.createElement("pre");

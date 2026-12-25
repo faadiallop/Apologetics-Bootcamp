@@ -25,6 +25,7 @@ import { CAPS, IDLE_MS, SITTINGS_A_DAY, closesAfter, ensureSittings, idle, lates
 import type { Plan, Sitting } from "./sittings";
 import { ensureOwnAnswers, keepOwnAnswer, newestOwnAnswers, withoutNames } from "./own-answers";
 import { givenNames } from "./given-names";
+import { keepWait, timesToTell, waitFigures } from "./waits";
 
 export interface Env {
   DB: D1Database;
@@ -51,6 +52,8 @@ const onSubscription = (env: Env, request: Request) =>
   env.COACH_ENGINE === "claude-code" && LOCAL_HOSTS.has(new URL(request.url).hostname);
 const noKey = (env: Env, request: Request) => !onSubscription(env, request) && !(env.ANTHROPIC_API_KEY ?? "").trim();
 const OWNER = "owner";
+// The version of the site that is live, as Cloudflare names it.
+const liveVersion = (env: Env) => env.VERSION?.id ?? "local";
 
 interface User {
   id: string;
@@ -357,12 +360,17 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
     return json({ error: verdict.message, reason: verdict.reason, session_id: body?.session_id }, 429);
   }
 
+  // His wait is kept only where it comes with his next words in the same conversation (blueprint #553, D5): not with a
+  // request that starts one, returns to one or opens a new sitting, since it belongs to another.
+  let sameConversation = Boolean(body?.session_id) && !resuming && body?.new_sitting !== true;
+
   // A new sitting of a training is a session of its own (blueprint #553, D1).
   const nextFrom = async (left: string) => {
     if ((session.mode ?? "training") !== "training") return;
     const newest = await newestCard(env, user.id, group);
     session = nextSitting({ ...session, roundStart: leftRound }, newest.body, newest.fields, today, session.first ?? left);
     id = crypto.randomUUID();
+    sameConversation = false;
   };
   // The owner has no sittings, so for him only the hour counts.
   if (user.owner && body?.session_id && now.getTime() - lastTurnAt > IDLE_MS) await nextFrom(id!);
@@ -385,6 +393,7 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
         return json({ ...refused, session_id: body?.session_id }, 429);
       }
     }
+    if (!goesOn) sameConversation = false;
     if (!goesOn && body?.session_id) await nextFrom(id!);
     const mode = session.mode ?? "training";
     const inProgress = mode === "practice" || session.roundStart !== null || (goesOn !== null && lessonUnderWay((await newestCard(env, user.id, group)).fields));
@@ -486,6 +495,8 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
   // The page drops a round it still shows when the answer comes from another session than the one it asked with.
   if (body?.session_id && id !== body.session_id) void send({ moved: true });
 
+  // The wait to keep, set once its turn is saved.
+  let wait: number | undefined;
   const work = (async () => {
     let result: Awaited<ReturnType<typeof takeTurn>> | null = null;
     let failure: unknown = null;
@@ -533,6 +544,7 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
       await env.DB.batch(indexed.has(env.DB) ? writes : [...writes, env.DB.prepare(SESSIONS_INDEX)]);
       indexed.add(env.DB);
     }
+    if (result && sameConversation) wait = previousWait;
 
     // An answer of the coach's own that was spoken is kept for the owner, with nothing of the trainee's. If it can't be
     // kept, the coaching has been spoken all the same, and the log says so (blueprint #511, C23).
@@ -603,12 +615,16 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
     .then(async (end) => {
       await send({ end });
       await writer.close().catch(() => {});
+      // Kept in a step of its own, with his answer on its way: nothing here waits for it until all else is under way.
+      const waitKept = wait === undefined ? undefined : keepWait(env.DB, liveVersion(env), mode, wait).catch((error) =>
+        console.error(JSON.stringify({ event: "wait not kept", user: user.id, session: id, error: String(error).slice(0, 300) })));
       if (session.preparing !== undefined) await makeReady(session.preparing).catch((error) =>
         console.error(JSON.stringify({ event: "coaching not made ready", user: user.id, session: id, error: String(error).slice(0, 300) })));
       if (practice && session.roundStart !== null) await models.warm?.().catch((error) =>
         console.error(JSON.stringify({ event: "coach not warmed", user: user.id, session: id, error: String(error).slice(0, 300) })));
       await models.settled?.();
       await Promise.all(lateWrites);
+      await waitKept;
     });
   ctx.waitUntil(work);
 
@@ -875,6 +891,16 @@ async function removeOldConversations(env: Env, now: number): Promise<number> {
   return done.meta.changes ?? 0;
 }
 
+// The release's check, with how long trainees waited. Times that can't be read leave the answer about the coach as it is.
+async function coachChecked(request: Request, env: Env): Promise<Response> {
+  const answer = noKey(env, request) ? { ok: false, why: "key" } : await coachCheck(env.DB, env.ANTHROPIC_API_KEY, liveVersion(env));
+  const waits = await timesToTell(env.DB, liveVersion(env)).catch((error) => {
+    console.error(JSON.stringify({ event: "wait times not read", error: String(error).slice(0, 300) }));
+    return null;
+  });
+  return json(waits ? { ...answer, waits } : answer);
+}
+
 async function nameHashesFor(request: Request, env: Env): Promise<Response> {
   const given = (request.headers.get("authorization") ?? "").replace(/^Bearer\s+/i, "").trim();
   const token = env.NAMES_TOKEN ?? "";
@@ -897,7 +923,7 @@ export default {
     if (pathname === "/api/name-hashes") return nameHashesFor(request, env);
     // The release asks this after a deploy, with no sign-in: the site's secrets never enter GitHub (measure/PLAN.md, 7).
     if (pathname === "/api/coach-check" && request.method === "POST" && !onSubscription(env, request))
-      return json(noKey(env, request) ? { ok: false, why: "key" } : await coachCheck(env.DB, env.ANTHROPIC_API_KEY, env.VERSION?.id ?? "local"));
+      return coachChecked(request, env);
     const user = await whoIs(request, env);
     if (!user) {
       if (request.headers.get("authorization") && (await refused(request, env)))
@@ -921,6 +947,7 @@ export default {
       if (pathname === "/api/admin/users/active" && request.method === "POST") return setActive(request, env);
       if (pathname === "/api/admin/signins" && request.method === "GET") return listSignins(env);
       if (pathname === "/api/admin/own-answers" && request.method === "GET") return json({ answers: await newestOwnAnswers(env.DB) });
+      if (pathname === "/api/admin/waits" && request.method === "GET") return json({ waits: await waitFigures(env.DB, liveVersion(env)) });
       if (pathname === "/api/admin/sessions" && request.method === "GET") return listSessions(env, new URL(request.url));
       if (pathname === "/api/admin/session" && request.method === "GET") return readSession(env, new URL(request.url));
       if (pathname === "/api/admin/pause" && request.method === "POST") {
