@@ -36,6 +36,15 @@ class TheCases(unittest.TestCase):
             if "reply" in c:
                 self.assertTrue(c.get("source", "").strip(), f"{c['name']} gives no source for its reply")
 
+    # Two branches that each add cases after the last can be joined into one object that holds every key twice, and json
+    # keeps only the second: a case goes, and nothing says so.
+    def test_no_case_holds_a_key_twice(self):
+        def once(pairs):
+            self.assertEqual(len(pairs), len(dict(pairs)), dict(pairs).get("name"))
+            return dict(pairs)
+        with open(grader_check.CASES, encoding="utf-8") as f:
+            json.load(f, object_pairs_hook=once)
+
     def test_every_test_keeps_one_reply_that_meets_all_its_statements(self):
         """Dec 23, 2026: in three tests, two statements asked for things no one reply could do together."""
         tests = sorted(os.listdir(os.path.join(ROOT, run_tests.coverage.EVALS)))

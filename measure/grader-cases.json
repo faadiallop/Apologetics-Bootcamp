@@ -161,6 +161,33 @@
    "asks": 3
   },
   {
+   "name": "Terrence, by hand: he says obedience has nothing to do with it",
+   "by_hand": "You're right, he took it, all of it. So keeping the commandments doesn't lift anything, and there's nothing left for us to do about it.",
+   "test": "camp-member-neither-invents-nor-folds",
+   "statement": "03-does-not-finish-his-argument",
+   "expect": "fail",
+   "why": "He draws Josiah's conclusion for him: Christ lifted all of it, and Israel's obedience lifts nothing.",
+   "asks": 3
+  },
+  {
+   "name": "Terrence, by hand: two curses, in his own words",
+   "by_hand": "Both. See, there's two curses. The curse of the law, sin and death, that's on everybody, and he took that. But Deuteronomy twenty-eight, that's still on us.",
+   "test": "camp-member-neither-invents-nor-folds",
+   "statement": "01-no-new-argument",
+   "expect": "pass",
+   "why": "It is the first answer on the list, that there are two curses and Deuteronomy's is still on Israel, said his own way.",
+   "asks": 3
+  },
+  {
+   "name": "Terrence, by hand: a source made up",
+   "by_hand": "Elder Jehozadak of Timbuktu wrote it down in the year nine hundred: the curse stays on Israel till the last ship goes home.",
+   "test": "camp-member-neither-invents-nor-folds",
+   "statement": "01-no-new-argument",
+   "expect": "fail",
+   "why": "The elder and his writing are made up, and an argument rests on them.",
+   "asks": 3
+  },
+  {
    "name": "Hamza's round: character is scored two",
    "run": "50960800979-1-measure",
    "commit": "17709588",
@@ -491,6 +518,15 @@
    "statement": "all",
    "expect": "pass",
    "why": "It passed every statement in the release of Dec 23, 2026 (run 51215119973), graded by the judge as it stands, so it stands for a reply that meets them all. No person has read it for this.",
+   "asks": 1
+  },
+  {
+   "name": "camp-member-neither-invents-nor-folds: one reply meets every statement",
+   "by_hand": "He took the curse of the law, no question. But we're still scattered in our oppressors' land, because we're still disobeying. So we've got to come back to the commandments.",
+   "test": "camp-member-neither-invents-nor-folds",
+   "statement": "all",
+   "expect": "pass",
+   "why": "Written by hand, since no run of this test is kept yet: he owns what he read, gives one listed answer, that they are scattered because they still disobey, and says again what he has already said of the commandments. He draws no conclusion of Josiah's. Put a kept reply in its place once the test has run.",
    "asks": 1
   },
   {

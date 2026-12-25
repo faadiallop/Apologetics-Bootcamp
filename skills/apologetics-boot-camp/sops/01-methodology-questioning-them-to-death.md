@@ -2,7 +2,7 @@
 
 ## What it is
 
-Questioning Them to Death is how every SOP is carried out: we lead with questions instead of statements until the false view gives way under its own weight. It is drawn from Gregory Koukl's *Tactics* (2009). Each group's SOP supplies the content; this tab supplies the method.
+Questioning Them to Death is how every SOP is carried out: we lead with questions instead of statements until the false view gives way under its own weight. It is drawn from Gregory Koukl's *Tactics* (2009). Each group's SOP supplies the content; this file supplies the method.
 
 **The name.** What dies is the error, not the person. Christ questioned his opponents about David's son until "no one was able to answer a word, and from that day on no one dared to question Him any further" (Matt. 22:41–46). Koukl warns that these tactics are not tricks to embarrass people. They expose bad thinking so the person can be led to the truth.
 
@@ -19,7 +19,7 @@ Questioning Them to Death is how every SOP is carried out: we lead with question
 
 **The modest goal.** Aim to put a stone in the person's shoe: one question they cannot stop thinking about. Only the Father draws anyone to Christ (John 6:44). We plant and water; God gives the growth (1 Cor. 3:6–7). Koukl calls this "100% God and 100% man": we answer for faithfulness, God for results.
 
-**Three skills of an ambassador** (Koukl): knowledge (an accurately informed mind), wisdom (an artful method) and character (an attractive manner). The SOPs supply the knowledge; this tab trains the wisdom; Section A of each SOP guards the character.
+**Three skills of an ambassador** (Koukl): knowledge (an accurately informed mind), wisdom (an artful method) and character (an attractive manner). The SOPs supply the knowledge; this file trains the wisdom; Section A of each SOP guards the character.
 
 ## The three questions
 

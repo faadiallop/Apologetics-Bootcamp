@@ -94,3 +94,27 @@ Three kinds of point recur in every group:
 1. **A first draft, thinner than the others.** It holds the two openings and a few pieces of background, argument, one tactic, the gospel and the bridge. The rest (foundation, know-them, the other tactics and their answers) is still for the coach to compose, until the pieces are written and approved.
 2. The opening calls the group "Latter-day Saints" and the church "the Latter-day Saint church," not "Mormons," which their church asks others not to use.
 3. `argument-2` quotes their missionary manual, *Preach My Gospel* (2023), lesson 1, word for word.
+
+## Hebrew Israelites (`hebrew-israelites/fixed-pieces.md`)
+
+1. **No one has heard the spoken wording.** The lines answer what the groups have published or said on camera; no trainee has learned them yet, and none has been said to a Hebrew Israelite.
+2. **One of their own answers could not be heard.** Israel United in Christ lists a class called [The Curse of the Law](https://israelunite.org/iuic-videos/the-curse-of-the-law/), but its video is no longer open to the public (Dec. 25, 2026). It may hold their best answer to the main exposing question. A trainee who hears a new one should bring it back.
+3. The main exposing question, with what each answer costs, is `argument-23` to `argument-25`. The others are in the flaws' tactic pieces and `their-answers-6`. The recorded escapes are answered in `their-answers-3` to `their-answers-12`, `their-answers-18` and `their-answers-19` (Ezekiel 18), `their-answers-26` (past sins), `tactic-suicide` (our keeping made us clean) and `tactic-practical-suicide` (his blood covers us). Two have no piece: "animals never took away sin" (bank row 29) and "the Book of the Law is the royal law" (row 114). Nor has Leviticus 25:44–46, on slavery, which the SOP answers.
+4. Lines the writer made, where the material records none:
+    - `know-them-12`: the restatement of his view is put together from the SOP.
+    - `their-answers-2`: that nothing is left to lift. Bank row 60 records only the rest, that our keeping holds us under Christ's blood.
+    - `their-answers-4`, in its second half: that Christ waits for Israel to repent. A reviewer expects it; none of the group's pages or videos that were read says it.
+    - `tactic-rescues`: the shifted burden has no example of his. The nearest are bank rows 52 and 108, where he asks for a verse; a trainee who has made the claim owes him one.
+    - `argument-19`: "Suppose I am. Is the curse off Israel?", to a man who tells the trainee what he is.
+    - `tactic-turnabout`: "Are you saying that you keep them all?"
+    - `their-answers-13`: that a man may point to the sword on David's house and the death of his child. A reviewer expects it; none of the group's pages or videos that were read says it.
+    - `their-answers-29`: "It was wicked, and I can't tell you why God let it go on so long."
+5. The writer's sense of a text or a figure:
+    - `foundation-3`: "the fault is ours, never the law's" is drawn from Romans 7:12–13.
+    - `background-2`: "about a quarter" rounds 26 percent.
+    - `argument-7`: "making it right was not enough" is drawn from Leviticus 6:1–7, where the man repays all, with a fifth more, and still brings a ram.
+    - `argument-8` and `argument-11`: "to redeem is to buy free" and "to justify is to count righteous" are the writer's glosses.
+    - `tactic-suicide`: the question leans on Leviticus 16:16 and 30. Against it stands Hebrews 9:7, that the high priest offered blood for sins "committed in ignorance." The SOP's answer is Leviticus's own words, "rebellious acts" and "all their sins"; Leviticus 6:1–7, where a knowing sin is forgiven; and Hebrews 9:15. His King James has "the errors of the people" in Hebrews 9:7.
+6. `bridge-5` comes from the training plan and the bank's table of what moved people, not from the SOP's Turn to Christ.
+7. **What the pieces leave alone, on purpose.** They never argue about ancestry, and they take no side on who "Israel" is now, on the Sabbath, on whom Christ died for, or on whether "us" in Galatians 3:13 means Israel or every believer. Faithful interpreters differ on these, and the argument stands without them.
+8. **Length.** Twenty-two of the 105 lesson pieces go past the three sentences that `README.md` allows: `argument-3` has nine very short ones, and the others have four. No other group has more than two such pieces. Two reviewers saw this and let it stand, and one says that each can be followed at a single hearing.

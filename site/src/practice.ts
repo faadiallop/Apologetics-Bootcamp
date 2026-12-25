@@ -57,6 +57,13 @@ export const PRACTICE_TOPICS: Record<GroupId, Topic[]> = {
     { id: "restoring", name: "Did the church need restoring?", rows: [7, 8, 10, 12, 17, 29, 30, 31, 32, 33, 34, 37, 38] },
     { id: "many-churches", name: "So many churches", rows: [8, 13, 15, 16, 17, 21, 34, 35, 36, 37, 38, 39, 40, 41] },
   ],
+  "hebrew-israelites": [
+    { id: "curse", name: "Who lifts the curse?", rows: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 25, 31, 51, 114, 115, 117, 135] },
+    { id: "which-law", name: "Which law does Galatians mean?", rows: [24, 25, 26, 27, 28, 29, 31, 32, 33, 34, 35, 36, 37, 76, 77, 112, 113, 114, 115, 117, 121, 126, 127, 139, 140] },
+    { id: "nations", name: "Can the nations be saved?", rows: [22, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 52, 53, 54, 55, 56, 115, 116, 117, 118, 119, 120, 121, 122, 128, 129, 130, 131, 132, 133, 134, 137, 138, 143, 144, 145, 146] },
+    { id: "commandments-grace", name: "Commandments and grace", rows: [5, 7, 28, 29, 30, 32, 33, 34, 35, 36, 37, 38, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 78, 79, 80, 81, 92, 93, 114, 115, 117, 123, 124, 125, 126, 127, 135, 136, 139, 140, 141, 142] },
+    { id: "suffering", name: "Where was God during slavery?", rows: [1, 2, 11, 12, 15, 18, 19, 20, 21, 23, 82, 83, 84, 85, 86, 87, 88, 89, 115, 117, 119, 120] },
+  ],
 };
 
 /** The numbers of the rows a bank keeps for what the group's members say. */
@@ -103,6 +110,7 @@ const SOP_NAMES: Record<GroupId, string> = {
   atheism: "Borrowed Ground",
   "icon-veneration": "Icon Veneration",
   "latter-day-saints": "Promise Kept",
+  "hebrew-israelites": "Curse Bearer",
 };
 
 export function personas(group: GroupId): string[] {
@@ -128,16 +136,17 @@ export function practiceMembers(group: GroupId): string[] {
 
 const flat = (s: string) => s.toLowerCase().replace(/[^\p{L}]+/gu, " ").trim();
 
-/** A topic's rows, less those the bank marks as another kind of member's ("*Ahmadi:* ..."). Every kind was once given them
- *  all, and a Sunni layperson who had said that another man was crucified in Jesus' place went on to say that Jesus
- *  himself swooned on the cross, which is the Ahmadi's (release run 51723506915). */
+/** A topic's rows, less those the bank marks as another kind of member's ("*Ahmadi:* ..."). A mark may name several kinds
+ *  ("*Camp member, camp teacher:* ..."), and the row is theirs alike. Every kind was once given them all, and a Sunni
+ *  layperson who had said that another man was crucified in Jesus' place went on to say that Jesus himself swooned on
+ *  the cross, which is the Ahmadi's (release run 51723506915). */
 export function topicRowsFor(group: GroupId, topic: Topic, member: string): number[] {
-  const claims = new Map(bankClaims(group));
-  const markedFor = (row: number) => {
-    const mark = flat(claims.get(row)?.match(/^\*([^*]+):\*/)?.[1] ?? "");
-    return personas(group).find((kind) => mark === flat(kind) || mark.endsWith(` ${flat(kind)}`));
-  };
-  return topic.rows.filter((row) => (markedFor(row) ?? member) === member);
+  const claims = new Map(bankClaims(group)), kinds = personas(group);
+  return topic.rows.filter((row) => {
+    const mark = ` ${flat(claims.get(row)?.match(/^\*([^*]+):\*/)?.[1] ?? "")} `;
+    const theirs = kinds.filter((kind) => mark.includes(` ${flat(kind)} `));
+    return !theirs.length || theirs.includes(member);
+  });
 }
 
 export type Start = { topic: Topic; member: string; name: string } | { error: string };

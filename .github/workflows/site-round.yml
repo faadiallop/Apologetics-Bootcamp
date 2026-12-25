@@ -63,7 +63,7 @@ on:
         type: boolean
         default: false
       replay:
-        description: "Only replay the practice ending on the practice conversations kept by these runs (run ids, space between), instead of any round: up to 4 for each group, at most $5. Or the word moments: only have the coach answer the six written moments that no bank row answers, and a reader judge each answer by theology.md (about $1.40). Or the word fit: only try the fit check, whether the coach's answer is one to the member's words, on its cases, site/rounds/fit-cases.json (at most $0.15). Or the word members: today's practice member and the three trial versions answer the same hard moments (site/rounds/member-trial/) from the third on, judged blind, at most $3.10; or members-try: the first two moments, at most $0.80"
+        description: "Only replay the practice ending on the practice conversations kept by these runs (run ids, space between), instead of any round: up to 4 for each group, at most $5. Or the word moments: only have the coach answer the written moments that no bank row answers, one for each group, and a reader judge each answer by theology.md (about $0.25 each). Or the word fit: only try the fit check, whether the coach's answer is one to the member's words, on its cases, site/rounds/fit-cases.json (at most $0.15). Or the word members: today's practice member and the three trial versions answer the same hard moments (site/rounds/member-trial/) from the third on, judged blind, at most $3.10; or members-try: the first two moments, at most $0.80"
         type: string
         default: ""
       replay_only:
@@ -452,7 +452,7 @@ jobs:
           if-no-files-found: ignore
           retention-days: 90
 
-  # The coach's answers of his own (blueprint #511, C21; site/rounds/own-moments.mjs), by hand only, when the replay box says moments: six written moments
+  # The coach's answers of his own (blueprint #511, C21; site/rounds/own-moments.mjs), by hand only, when the replay box says moments: the written moments
   # that no bank row answers, one for each group, go to the site's own turn code and the default coach, and a reader holds
   # each answer against the domain-principles theology file, at the foundations commit measure/pins.json names. It runs
   # through Claude Code on the owner's own Claude usage, and fails when an answer is missing or not borne out.
