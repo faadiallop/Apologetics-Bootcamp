@@ -15,7 +15,7 @@ const ANSWERED: Record<GroupId, Record<string, string[]>> = {
     "quran-confirms-gospel": ["Q 5:47", "Q 5:68", "Q 7:157"],
     "crucifixion": ["Q 19:33", "Mark 15:37", "John 20:20", "John 10:18", "Mark 8:31", "Matt. 12:40", "Luke 24:46", "1 Cor. 15:14", "Ps. 22:16", "John 19:25"],
     "bear-sins": ["Isa. 53:6", "Rom. 3:26", "Ezek. 18:20", "Ps. 49:7", "2 Cor. 5:19", "Heb. 9:22", "Matt. 9:13", "Eph. 2:8", "Rom. 4:5", "1 John 5:13", "Rom. 5:12", "Matt. 26:28", "Gen. 22:13", "Rom. 5:8", "Rom. 3:23", "Q 2:38"],
-    "jesus-god": ["Matt. 28:18", "John 8:58", "John 10:30", "Luke 1:35", "Phil. 2:7", "Matt. 14:33", "Mark 14:62", "John 5:19-23", "John 14:6", "John 3:16", "1 Tim. 2:5", "1 John 2:22", "Matt. 1:23", "Isa. 9:6", "Ps. 110:1", "Gen. 1:26", "Rev. 22:13", "John 1:14", "John 17:5", "John 14:9", "Matt. 16:16", "Mark 14:61-64", "1 Cor. 8:6", "Col. 1:15", "Acts 2:36", "ice, water and steam"],
+    "jesus-god": ["Matt. 28:18", "John 8:58", "John 10:30", "Luke 1:35", "Phil. 2:7", "Matt. 14:33", "Mark 14:62", "John 5:19-23", "John 14:6", "John 3:16", "1 Tim. 2:5", "1 John 2:22", "Matt. 1:23", "Isa. 9:6", "Ps. 110:1", "Gen. 1:26", "Rev. 22:13", "John 1:14", "John 17:5", "John 14:9", "Matt. 16:16", "Mark 14:61-64", "1 Cor. 8:6", "Col. 1:15", "Acts 2:36", "ice, water and steam", "Matt. 6:9"],
     "paul": ["Mark 10:45", "Gal. 2:9", "Mark 7:19", "Acts 15", "Rom. 3:31", "1 Cor. 15:3", "1 Cor. 8:6", "Col. 1:15", "2 Pet. 3:15", "2 Cor. 11:23-27"],
     "jesus-muslim": ["Matt. 28:19", "John 14:26", "John 14:6", "Matt. 15:28", "Isaiah 42", "Matt. 7:15", "Matt. 6:9"],
   },

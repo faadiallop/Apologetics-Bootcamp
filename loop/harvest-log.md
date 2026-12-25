@@ -119,12 +119,12 @@ Run by hand, in an interactive session, at the owner's word, to fill all six ban
 | Islam | 56 of 70 | 67 | 35 of 47 | 45 |
 | Jehovah's Witnesses | 42 of 60 | 56 | 29 of 42 | 39 |
 | Jewish people | 43 of 50 | 48 | 30 of 37 | 36 |
-| Atheism | 54 of 60 | 59 | 23 of 42 | 42 |
+| Atheism | 54 of 60 | 59 | 29 of 42 | 42 |
 | Icon veneration | 57 of 70 | 67 | 38 of 47 | 46 |
 | Latter-day Saints | 24 of 30 | 30 | 18 of 27 | 26 |
-| All | 276 of 340 | 327 | 173 of 242 | 234 |
+| All | 276 of 340 | 327 | 179 of 242 | 234 |
 
-The fourth round was written for what the first trial found missing, and the last ten rows for what the second did, so neither trial can measure the rows that it called for.
+The fourth round was written for what the first trial found missing, and the last ten rows for what the second did, so neither trial can measure the rows that it called for. Twenty-one of the second trial's lines were a friend's questions about his own life ("How's your family doing?"). They count as answered both times, since any member can answer them without a row.
 
 **Where the rows stand.** In a second file for each group, `sops/<group>/22-more-responses-<group>.md`, whose numbers run on from the bank's. On the site, practice is given them and training is not. Training reads the bank at every turn, so with these rows in it an Islam sitting begun with nothing in the cache would have come to its cost's limit at about his 15th turn, not his 31st. **From now on a new row goes at the end of the second file, with the next number,** and `measure/checks.py` (`row-numbers`) fails a number that stands for two rows.
 
