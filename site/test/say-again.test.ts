@@ -31,13 +31,15 @@ function streamedReply() {
   };
 }
 
-async function openTraining(secondTurn: () => Response) {
+const HEARD = () => json({ text: TRAINEE, complete: true });
+
+async function openTraining(secondTurn: () => Response, listens: (() => Response)[] = []) {
   const turns: SiteRequest[] = [];
   page = await openPage(
     (request) => {
       if (request.path === "/api/cards") return json({ groups: {} });
       if (request.path === "/api/status") return json({});
-      if (request.path === "/api/listen") return json({ text: TRAINEE, complete: true });
+      if (request.path === "/api/listen") return (listens.shift() ?? HEARD)();
       turns.push(request);
       return turns.length === 1 ? json({ session_id: "s1", reply: FIRST_REPLY }) : secondTurn();
     },
@@ -100,6 +102,42 @@ describe("pressing Again", () => {
 
     expect(page.spoken.slice(spokenBefore)).toEqual(["The second reply begins.", "It ends here."]);
     expect(page.requests).toHaveLength(requestsBefore);
+  });
+
+  it("while the coach says that the hearing failed, says his last reply again then, and not after the next one", async () => {
+    const t = await openTraining(() => json({ session_id: "s1", reply: SECOND_REPLY }), [() => json({ reason: "unheard" }, 502)]);
+    page.click('[data-act="start"]');
+    await page.settle();
+    t.holdVoice();
+    await t.speaks();
+    expect(page.spoken.at(-1)).toBe("The site's hearing failed, so I missed that.");
+    expect(t.centre().textContent).toBe("Again");
+
+    const spokenBefore = page.spoken.length;
+    page.click("#centre");
+    await page.settle();
+    expect(page.spoken.slice(spokenBefore)).toEqual([FIRST_REPLY]);
+    t.releaseVoice();
+    await page.settle();
+    await t.speaks();
+    expect(page.spoken.slice(spokenBefore)).toEqual([FIRST_REPLY, "The second reply begins.", "It ends here."]);
+  });
+
+  it("while the coach says that the hearing failed, lets him call a time out over what is said again", async () => {
+    const member = () => json({ session_id: "s1", reply: "<member>Peace be with you.</member>" });
+    const t = await openTraining(member, [HEARD, () => json({ reason: "unheard" }, 502)]);
+    page.click('[data-act="start"]');
+    await page.settle();
+    await t.speaks();
+    t.holdVoice();
+    await t.speaks();
+    page.click("#centre");
+    await page.settle();
+    expect(page.spoken.at(-1)).toBe("Peace be with you.");
+    expect(t.centre().textContent).toBe("Time out");
+    page.click("#centre");
+    await page.settle();
+    expect(t.turnTexts()).toEqual([OPENING, TRAINEE, "Time out."]);
   });
 
   it("C2: after the coach has finished, says his last reply again and asks the site nothing for it", async () => {
