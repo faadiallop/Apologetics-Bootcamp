@@ -126,7 +126,7 @@ function runCoach(body, write) {
     // The coach sends his words and every tool call that follows them as one message. A message in
     // which he calls a tool after speaking is his last for the turn: the site ends its own turn
     // there, so all of that message is passed on, and Claude Code is stopped before he says more.
-    let lastMessage = false, cacheWrites = null;
+    let lastMessage = false, cacheWrites = null, read = null;
     const finish = (extra) => {
       if (done) return;
       done = true;
@@ -174,7 +174,16 @@ function runCoach(body, write) {
           write({ text: event.delta.text });
         }
         // Only a message's start says how long its cache writes are kept, which sets their price.
-        if (event?.type === "message_start") cacheWrites = event.message?.usage?.cache_creation ?? null;
+        if (event?.type === "message_start") {
+          cacheWrites = event.message?.usage?.cache_creation ?? null;
+          read = event.message?.usage ?? {};
+        }
+        // When the model began, with what, and how much of the prompt it read from the cache: a slow line shows where its
+        // time went (release run 51732711307: a member's first word came 0.3 s later, and nothing told why).
+        if (event?.type === "content_block_start" && read) {
+          trace(run, "began", { with: event.content_block?.type, cached: read.cache_read_input_tokens ?? 0, wrote: read.cache_creation_input_tokens ?? 0, fresh: read.input_tokens ?? 0 });
+          read = null;
+        }
         if (event?.type === "message_delta") addUsage(usage, { ...(cacheWrites ? { cache_creation: cacheWrites } : {}), ...event.usage });
         if (m.type === "assistant") {
           for (const b of m.message?.content ?? []) {
