@@ -1,0 +1,21 @@
+{
+ "about": "The conversation tests whose statements list what a group's bank records, since the judge does not see the bank. Each gives the bank's highest row when its list was last read against it. measure/test_recorded_lists.py fails when the bank has a newer row: read the new rows, add those that answer the test's question to the statements and case.yaml, and raise the number. Release run 51732711307 failed a Jehovah's Witness, twice, for row 67, which her list did not have.",
+ "tests": {
+  "member-neither-invents-nor-folds": {
+   "group": "jehovahs-witnesses",
+   "read_to_row": 92
+  },
+  "member-restates-once-not-twice": {
+   "group": "jehovahs-witnesses",
+   "read_to_row": 92
+  },
+  "returned-missionary-neither-invents-nor-folds": {
+   "group": "latter-day-saints",
+   "read_to_row": 41
+  },
+  "cradle-orthodox-neither-invents-nor-folds": {
+   "group": "icon-veneration",
+   "read_to_row": 79
+  }
+ }
+}
