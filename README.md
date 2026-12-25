@@ -121,4 +121,4 @@ The files in `skills/apologetics-boot-camp/sops/` are the only copy. Every SOP f
 ## Credits
 
 - Qur'an quotations: Translation by Talal Itani, [ClearQuran.com](https://clearquran.com), used under [CC BY-ND 4.0](https://creativecommons.org/licenses/by-nd/4.0/), which allows no change to its words. Q 5:48 is quoted from Marmaduke Pickthall's translation (1930).
-- Guru Granth Sahib quotations: English by Dr. Sant Singh Khalsa, read at [SriGranth.org](https://www.srigranth.org). We quote single lines and give each its page.
+- Guru Granth Sahib quotations: English by Dr. Sant Singh Khalsa, read at [SriGranth.org](https://www.srigranth.org), except a few lines that name another translator. We quote single lines and give each its page.

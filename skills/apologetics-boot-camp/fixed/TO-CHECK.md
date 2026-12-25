@@ -97,19 +97,19 @@ Three kinds of point recur in every group:
 
 ## Sikhs (`sops/sikhism/fixed-pieces.md`)
 
-1. **Nobody from a Sikh home has heard the wording,** neither a Sikh nor a Christian who was one. It was drafted from written sources on Dec. 25, 2026. If your church has such a person, their ear is worth more than any check here. Ask them above all whether "If I robbed your mother" gives offense, and how a Sikh takes it when a guest opens the Granth on his phone.
+1. **Nobody from a Sikh home has heard the wording,** neither a Sikh nor a Christian who was one. It was drafted from written sources on Dec. 25, 2026. If your church has such a person, their ear is worth more than any check here. Ask them above all whether the question of the ruined name sounds to a Sikh like a trap, and how he takes it when a guest asks him to find a line on his phone.
 2. Examples the writer built, since the material records none:
     - `tactic-rescues`: he explains a hymn from the Punjabi.
-    - `tactic-sibling-rivalry`: "Which of these two do you hold?", from the method's sample question.
     - `tactic-rhodes-scholar`: a follower repeats what his teacher says of sacrifice. In the bank (row 20) the teacher says it himself.
     - `tactic-turnabout`: the reply to "How can there be an exclusivist God?" Bank row 59 answers it another way.
-3. The question that exposes the flaw, and the answers to it, are in `argument-25` to `31`. The other two such questions are taught only in `tactic-taking-the-roof-off` and `tactic-suicide`. The SOP's four points on "no one can take the place of another" are in `their-answers-7` to `10`.
-4. `background-5`: "Don't" bow to the Granth is said outright, because we bow in worship to God alone. The sweet given out at worship (*karah parshad*) is left to each one's conscience, because Christians differ on it. Your own rule may be stricter or freer.
-5. `background-7` tells the martyrs' deaths as Sikhs tell them. Historians differ on some of the details.
-6. `background-8`: "most" believe in karma, "fewer than one in five" in reincarnation, and "most" wear the bracelet are Pew's 62%, 18% and 84%, and hold for India only.
+3. The question that exposes the flaw, and the answers to it, are in `argument-26` to `32`. The other two such questions are taught only in `tactic-taking-the-roof-off` and `tactic-suicide`. The SOP's four points on "no one can take the place of another" are in `their-answers-7` to `10`.
+4. `background-5`: "Don't" bow to the Granth is said outright, because we bow in worship to God alone. `background-6` leaves the sweet given out at worship (*karah parshad*), and any dish of the meal that is blessed with it, to each one's conscience, because Christians differ; it does say what some Sikhs hold that taking the sweet means. Your own rule may be stricter or freer.
+5. `background-8` tells the martyrs' deaths as Sikhs tell them. Historians differ on some of the details.
+6. `background-9`: "most" believe in karma, "fewer than one in five" in reincarnation, and "most" wear the bracelet are Pew's 62%, 18% and 84%, and hold for India only.
 7. `know-them-7`: the two teachers quoted are bank rows 1 and 96.
-8. `argument-17` says, "We have found no line that says it cost God pain or life." That is as far as our search went, not a proof that there is none.
+8. `argument-18` says, "We have found no line that says it cost God pain or life," and names one that comes near. That is as far as our search went, not a proof that there is none.
 9. `bridge-8`: the twenty-two readings of John are one man's account.
 10. Pages of the Granth are spoken as "page five hundred fifty-three." A Sikh says *ang* for page; the pieces never use the word.
 11. Punjabi words (gurdwara, langar, Khalsa, amrit, kirpan, Waheguru, Naam, Bani, khima) may trip the site's voice. Hear them once before approving.
-12. The Granth's English is Dr. Sant Singh Khalsa's, and it is in copyright. The pieces quote single lines of it, and we have asked no one's leave.
+12. This method opens the Granth, though B. Singh, once a Sikh and now a pastor, advises against starting from it. `foundation-12` tells the trainee so, and how to go about it.
+13. The Granth's English is Dr. Sant Singh Khalsa's, and it is in copyright. The pieces quote single lines of it, and we have asked no one's leave.

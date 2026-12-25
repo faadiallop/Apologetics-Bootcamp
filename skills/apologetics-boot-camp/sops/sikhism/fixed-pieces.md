@@ -10,7 +10,7 @@ First, the method. We ask questions instead of making speeches, so their own scr
 
 Next, the argument. It comes from the Sikh scripture, a book of hymns called the Guru Granth Sahib. Sikh scripture sings that God's justice is wholly true, that no one can clear the account of his own wrongs, and that God tears that account up; so either the wrong is called nothing, or someone bears it.
 
-Why this way? A pastor who was once a Sikh says that argument feels to Sikhs like an attack on their way of life. This way starts where a Sikh is glad, with an account torn up, and finds no fault with his Gurus. It asks one honest question, and the cross is the answer to it.
+Why this way? A pastor who was once a Sikh says that arguing feels to Sikhs like an attack on their way of life. This way starts where a Sikh is glad, with an account torn up, and finds no fault with his Gurus. It asks one honest question, and the cross is the answer to it.
 
 Here is what will happen. First come short lessons. Then come practice conversations, where I play a Sikh and coach you after each, mostly on what you find hardest. Then you'll learn to cross to the gospel. Last come real conversations, and you'll teach someone else.
 
@@ -44,11 +44,11 @@ expect: Their scripture, the Guru Granth Sahib. (The tenth Guru named it as Guru
 
 ## background-3
 
-say: The Guru Granth Sahib is a book of hymns, one thousand four hundred and thirty pages long, by the Gurus and by earlier saints such as Kabir. Every full copy has the same page numbers, so your friend can find any line on his phone. Don't ask him to open or bring the book itself, for it has a place of its own, and is opened and read with ceremony.
+say: The Guru Granth Sahib is a book of hymns by the Gurus and by earlier saints such as Kabir. Every full copy has the same one thousand four hundred and thirty pages, so your friend can find any line on his phone. Don't ask for the book itself, which is opened and read with ceremony. Even on a phone, some Sikhs cover their heads and put food aside first, so follow his lead.
 
 check: Where can your friend look up a line that you ask about?
 
-expect: On his phone, by its page number. (Not in the book itself, which has a place of its own, and is opened and read with ceremony.)
+expect: On his phone, by its page number. (Not in the book itself, which is opened and read with ceremony. Follow his lead: some cover their heads and put food aside.)
 
 ## background-4
 
@@ -60,7 +60,7 @@ expect: Cover your head with a scarf, take off your shoes, and bring no tobacco 
 
 ## background-5
 
-say: Sikhs bow to their scripture as they come in. Don't: we bow in worship to God alone, and a visitor is free not to. Christians differ on the sweet that is given out at worship, because it is first blessed before that scripture; if your conscience isn't clear, say a quiet "No, thank you," and stay for the meal.
+say: Sikhs bow to their scripture as they come in. Don't: we bow in worship to God alone, and a visitor is free not to. Do stay for the meal, which is for everyone.
 
 check: What do you do when others bow to the scripture?
 
@@ -68,21 +68,29 @@ expect: You don't bow, for we bow in worship to God alone. (A visitor is free no
 
 ## background-6
 
+say: At worship a sweet is given out, and Christians differ on whether to eat it. It is first blessed before that scripture, and some Sikhs say that to take it is to submit to the Guru; in some gurdwaras a dish of the meal is blessed there too. If your conscience isn't clear, say a quiet "No, thank you."
+
+check: Why do Christians differ on the sweet?
+
+expect: Because it is first blessed before the Sikh scripture, and some Sikhs say that to take it is to submit to the Guru. (If your conscience isn't clear, say a quiet "No, thank you.")
+
+## background-7
+
 say: A Sikh is taught to remember God's Name, to work honestly and to share with the needy. Initiated Sikhs have taken amrit, the sweetened water of their initiation, and keep five signs: uncut hair, a comb, a steel bracelet, undershorts and the kirpan, a small sword for defending the weak. Never touch a man's turban, and never joke about the kirpan.
 
 check: What does the kirpan stand for?
 
 expect: Defending the weak. (It is one of the five signs; never joke about it, or touch a man's turban.)
 
-## background-7
+## background-8
 
 say: Honor their martyrs. As Sikhs tell it, the fifth Guru was tortured to death when he would not change the scripture, and the ninth was beheaded for the right of Hindus to keep their own faith. The tenth Guru lost four sons, and the two youngest were walled up alive because they would not accept Islam. So pressure to convert cuts deep.
 
 check: Why does pressure to convert cut deep with a Sikh?
 
-expect: Because two of their Gurus, and the tenth Guru's youngest sons, were killed when they would not give way to it.
+expect: Because Sikhs remember those who were killed for their faith. (Any of these: the fifth Guru, the ninth, or the tenth Guru's two youngest sons, who would not accept Islam.)
 
-## background-8
+## background-9
 
 say: Sikhs differ, so ask. In a large survey in India, most Sikhs said that they believe in karma, but fewer than one in five believed in reincarnation. Many cut their hair, yet most still wear the steel bracelet.
 
@@ -90,7 +98,7 @@ check: Why should you ask a Sikh what he believes, instead of telling him?
 
 expect: Because Sikhs differ. (Most believe in karma, but fewer than one in five in reincarnation; many cut their hair, yet most wear the bracelet.)
 
-## background-9
+## background-10
 
 say: Following Jesus may cost him his family, his marriage and his people. Sikhs also remember rulers who forced men to convert, a British empire that took their kingdom, and nineteen eighty-four, when the Indian army stormed their holiest shrine and mobs killed thousands of Sikhs. Be patient, and never argue about these.
 
@@ -148,7 +156,7 @@ expect: God himself, in his own Son, who gave himself freely. (Not a bystander s
 
 ## foundation-7
 
-say: So say, "God bore it himself, in his Son." If you say, "God paid with the life of Jesus," it sounds as if he spent some other man. And don't say that the Father died: the Son, who is God, became man, and died as man.
+say: So say, "God bore it himself, in his Son." If you say, "God paid with the life of Jesus," it sounds as if he spent some other man. And don't say that the Father died: the Son, who is God, became man, and died as man. Father, Son and Holy Spirit are one God.
 
 check: How do you say who bore our sins?
 
@@ -156,17 +164,17 @@ expect: God bore them himself, in his Son. (Not that he spent some other man, an
 
 ## foundation-8
 
-say: A devout Sikh may rise before dawn to call on God's Name, and feed whoever comes. Cornelius too was "devout and God-fearing," and he still had to hear the message by which he would be saved, in Acts ten and eleven. For "Salvation exists in no one else," Acts four, verse twelve.
+say: A devout Sikh may rise before dawn to call on God's Name, and feed whoever comes. Even Cornelius, who prayed to the God of Israel and was "devout and God-fearing," still had to hear the message by which he would be saved, in Acts ten and eleven. For Peter says of Jesus, "Salvation exists in no one else," Acts four, verse twelve.
 
 check: Why does a devout Sikh still need to hear of Christ?
 
-expect: Because salvation exists in no one else. (Cornelius was devout too, and he still had to be told of Jesus.)
+expect: Because salvation exists in no one but Jesus. (Cornelius was devout too, and he still had to be told of him.)
 
 ## foundation-9
 
-say: We don't claim that the Granth foretells Jesus or teaches the cross. Paul began in Athens with their own altar and their own poets, and went on to what they had not been told, in Acts seventeen. We begin with a true thing that the Granth says of God, and go on to the gospel.
+say: We don't claim that the Guru Granth Sahib foretells Jesus or teaches the cross. Paul began in Athens with their own altar and their own poets, and went on to what they had not been told, in Acts seventeen. We begin with a true thing that the Sikh scripture says of God, and go on to the gospel.
 
-check: What do we not claim about the Granth?
+check: What do we not claim about the Guru Granth Sahib?
 
 expect: That it foretells Jesus or teaches the cross. (We begin with a true thing it says, as Paul did in Athens.)
 
@@ -188,11 +196,11 @@ expect: A friendship that turns out to be only a way to share the gospel. (So sa
 
 ## foundation-12
 
-say: That same pastor says that argument feels to Sikhs like an attack, and he warns us not to use their book in a way that shames them. So read its lines with thanks, never to catch him out. Ask one question at a time, as a friend who wants to know, listen longer than you speak, and stop when he has had enough.
+say: That same pastor says that arguing feels to Sikhs like an attack, and he warns us not to start from their book, for that can shame them in what they are proud of. We do open it, so read its lines with thanks, never to catch him out, and close it if he is uneasy. Ask one question at a time, as a friend who wants to know, and stop when he has had enough.
 
 check: How do you keep a question from feeling like an attack?
 
-expect: Ask one at a time, as a friend who wants to know. (Read their lines with thanks, listen longer than you speak, and stop when he has had enough.)
+expect: Ask one at a time, as a friend who wants to know. (Read their lines with thanks, close the book if he is uneasy, and stop when he has had enough.)
 
 ## foundation-13
 
@@ -212,7 +220,7 @@ expect: Ego. (By grace, through the Guru's Word, a man remembers God's Name and 
 
 ## know-them-2
 
-say: The first words of the Granth describe God, and they end, "Beyond Birth, Self-Existent. By Guru's Grace." So when you say that God became man, he hears you say what his scripture denies on its first page.
+say: The first words of the Guru Granth Sahib describe God, and they end, "Beyond Birth, Self-Existent. By Guru's Grace." So when you say that God became man, he hears you say what his scripture denies on its first page.
 
 check: What does a Sikh hear when you say that God became man?
 
@@ -220,7 +228,7 @@ expect: Something that the first page of his scripture denies: God is beyond bir
 
 ## know-them-3
 
-say: Never tell a Sikh that he has no grace in his faith. His morning prayer says, "By His Grace, the Gate of Liberation is found."
+say: Never tell a Sikh that he has no grace in his faith. His morning prayer says, "By His Grace, the Gate of Liberation is found." Liberation is to be set free from ego, and from birth and death, and joined to God.
 
 check: What do you never tell a Sikh about grace?
 
@@ -228,11 +236,11 @@ expect: That his faith has none. (His morning prayer says that the gate of liber
 
 ## know-them-4
 
-say: For a Sikh, God's Word is itself the Guru. Bani means the hymns, and page nine hundred eighty-two of the Granth says, "The Word, the Bani is Guru, and Guru is the Bani."
+say: For a Sikh, God's Word is itself the Guru. Bani means the hymns, and page nine hundred eighty-two of the Guru Granth Sahib says, "The Word, the Bani is Guru, and Guru is the Bani."
 
 check: What is the Guru, according to that line?
 
-expect: The Word, the hymns of the Granth.
+expect: The Word: the hymns of their scripture.
 
 ## know-them-5
 
@@ -244,7 +252,7 @@ expect: Wonderful Lord, the name Sikhs use most for God. (Naam is God's Name, re
 
 ## know-them-6
 
-say: Our question turns on the account. Karma is what a man does and earns, and an account is kept of it. The Righteous Judge of Dharma reads that account at God's command, though some teachers call him a figure of speech.
+say: Our question turns on the account. Karma is what a man does and earns, and an account is kept of it. Dharma is righteousness, and the Righteous Judge of Dharma reads that account at God's command, though some teachers call him a figure of speech.
 
 check: Who reads the account?
 
@@ -286,13 +294,13 @@ expect: God's justice is true, no one can clear his own account, and God tears i
 
 say: Why this approach? It starts where a Sikh is glad, with an account torn up. It asks him to defend neither his Gurus nor his creed, and you are the wrongdoer in it, so it accuses no one.
 
-check: Why does this approach not feel like an attack?
+check: What keeps this approach from accusing him?
 
 expect: It starts where he is glad, asks him to defend neither Gurus nor creed, and makes you the wrongdoer. (Any one of these will do.)
 
 ## argument-3
 
-say: It hangs on one thing most men know: whoever forgives a wrong bears it. If I break your window and you forgive me, you pay for the glass. And when the king in Jesus' story forgave a servant ten thousand talents, the loss was his own, in Matthew eighteen.
+say: The argument hangs on one thing most men know: whoever forgives a wrong bears it. If I break your window and you forgive me, you pay for the glass. And when the king in Jesus' story forgave a servant ten thousand talents, a debt the man could never pay, the loss was the king's own, in Matthew eighteen.
 
 check: If I break your window and you forgive me, who pays for the glass?
 
@@ -300,7 +308,7 @@ expect: The one who forgives. (Whoever forgives a wrong bears it.)
 
 ## argument-4
 
-say: A learned Sikh may not grant it. He may speak of khima, a forgiving that keeps no account, and page one thousand three hundred seventy-two says, "Where there is forgiveness, there is God Himself." Honor that, and ask what becomes of the one who was hurt.
+say: A learned Sikh may not grant it. He may speak of khima, a forgiving that keeps no account, and page one thousand three hundred seventy-two of his scripture says, "Where there is forgiveness, there is God Himself." Paul says it too: love "keeps no account of wrongs," First Corinthians thirteen, verse five. Honor that, and ask what becomes of the one who was hurt.
 
 check: If he speaks of a forgiving that keeps no account, what do you ask?
 
@@ -308,7 +316,7 @@ expect: What becomes of the one who was hurt. (Honor khima first.)
 
 ## argument-5
 
-say: It does not prove that the Granth contradicts itself. The Granth sings of pardon and of justice in one stanza, as the Bible speaks of both in one verse. It asks where the two meet, and if he says, "That is God's secret," offer to read with him and don't press.
+say: This argument does not prove that the Guru Granth Sahib contradicts itself. It sings of pardon and of justice in one stanza, as the Bible speaks of both in one verse. The argument asks where the two meet, and if he says, "That is God's secret," offer to read with him and don't press.
 
 check: What do you do if he says, "That is God's secret"?
 
@@ -316,9 +324,9 @@ expect: Offer to read the Bible's answer with him, and don't press.
 
 ## argument-6
 
-say: First, God's justice is wholly true. Page five hundred fifty-three of the Granth says of God, "He never errs; the justice of the True Lord is totally True."
+say: First, God's justice is wholly true. Page five hundred fifty-three of the Guru Granth Sahib says of God, "He never errs; the justice of the True Lord is totally True."
 
-check: What does the Granth say of God's justice?
+check: What does that page say of God's justice?
 
 expect: That it is totally true, and that he never errs (page 553).
 
@@ -340,7 +348,7 @@ expect: Will not the Judge of all the earth do what is right?
 
 ## argument-9
 
-say: A wrong done to you is done to God as well. The lost son says, "I have sinned against heaven and against you," Luke fifteen, verse twenty-one. And the Granth says to speak no harsh word, for "your True Lord and Master abides in all."
+say: A wrong done to you is done to God as well. The lost son says, "I have sinned against heaven and against you," Luke fifteen, verse twenty-one. And the Sikh scripture says to speak no harsh word, for "your True Lord and Master abides in all."
 
 check: When I wrong you, whom else have I wronged?
 
@@ -356,7 +364,7 @@ expect: Because of the balance due on his account; he makes mistakes every momen
 
 ## argument-11
 
-say: Another Guru prays on page one thousand four hundred sixteen, "if You made an account of my mistakes, my turn to be forgiven would not even come." Never use his prayer against him. Speak of your own sin instead, in words that Jesus approved: "God, have mercy on me, a sinner!" Luke eighteen, verse thirteen.
+say: Another Guru prays on page one thousand four hundred sixteen, "if You made an account of my mistakes, my turn to be forgiven would not even come." Never use that prayer against the Guru or your friend. Speak of your own sin instead, in words that Jesus approved: "God, have mercy on me, a sinner!" Luke eighteen, verse thirteen.
 
 check: What do you never do with the Guru's prayer for pardon?
 
@@ -372,7 +380,7 @@ expect: The weight of their mistakes, on their own heads.
 
 ## argument-13
 
-say: The Bible agrees. "If You, O LORD, kept track of iniquities, then who, O Lord, could stand?" Psalm one hundred thirty, verse three. And "the wages of sin is death," Romans six, verse twenty-three.
+say: The Bible agrees. "If You, O LORD, kept track of iniquities, then who, O Lord, could stand?" Psalm one hundred thirty, verse three.
 
 check: What does Psalm one hundred thirty ask?
 
@@ -380,15 +388,15 @@ expect: Who could stand, if the LORD kept track of iniquities?
 
 ## argument-14
 
-say: One line seems to stand against this: "Without good deeds, liberation is not obtained," page two hundred one. The Granth calls for good deeds, as the Bible does. But the next line says, "The wealth of liberation is only obtained by meditating on the Naam." So ask him which is his hope, and, if it is his deeds, how much is enough.
+say: One line seems to stand against this: "Without good deeds, liberation is not obtained," page two hundred one. But the next line says, "The wealth of liberation is only obtained by meditating on the Naam." So ask him, "What is the good deed here?" If he says God's Name, ask what the Name does with the wrong; if he means his own good works, ask how much is enough.
 
 check: What do you ask when he says that good deeds are needed?
 
-expect: Which is his hope, his deeds or God's Name; and if it is his deeds, how much is enough.
+expect: What the good deed is. (If it is God's Name, what the Name does with the wrong; if it is his own good works, how much is enough.)
 
 ## argument-15
 
-say: And yet God tears the account up. Guru Arjan sings on page six hundred fourteen, "What can the Righteous Judge of Dharma do now? All my accounts have been torn up." Be glad with your friend that God forgives, before you ask anything about it.
+say: And yet Sikh scripture sings that God tears the account up. Guru Arjan says on page six hundred fourteen, "What can the Righteous Judge of Dharma do now? All my accounts have been torn up." Be glad with your friend that God forgives, before you ask anything about it.
 
 check: What does Guru Arjan say has happened to his accounts?
 
@@ -396,7 +404,7 @@ expect: They have all been torn up (page 614).
 
 ## argument-16
 
-say: He is not the only one. Guru Ram Das sings on page six hundred ninety-eight that the Righteous Judge "has torn up my papers; servant Nanak's account has been settled."
+say: Guru Arjan is not the only one. Page six hundred ninety-eight sings that the Righteous Judge "has torn up my papers; servant Nanak's account has been settled." That is Guru Ram Das, for the Gurus sign their hymns "Nanak," whichever of them wrote.
 
 check: What does Guru Ram Das say has been settled?
 
@@ -404,29 +412,37 @@ expect: His account; the judge has torn up his papers (page 698).
 
 ## argument-17
 
-say: The Granth says how: by the grace of the saints, by the Guru, by God's Name. We have found no line that says it cost God pain or life. One comes near, where the True Guru takes men "into His Own Account," page thirty-two. If your friend knows one that says what it cost, read it with him and thank him.
+say: The Bible agrees that God blots out sins "for My own sake," Isaiah forty-three, verse twenty-five. And it says through whom, for Peter says of Jesus, "everyone who believes in Him receives forgiveness of sins through His name," Acts ten, verse forty-three.
 
-check: What have we not found in the Granth?
+check: Through whom does the Bible say that sins are forgiven?
 
-expect: A line that says it cost God pain or life to tear the account up. (If he knows one, read it with him and thank him.)
+expect: Through Jesus: everyone who believes in him receives forgiveness of sins through his name.
 
 ## argument-18
 
-say: Another page says that "the record of one's past actions cannot be erased," page one thousand one hundred forty-five. So don't say that the Granth has God tear up every man's account. Agree that what is done is done, and ask, "Then how was Guru Arjan's torn up?"
+say: The Guru Granth Sahib says that the account is torn up by the grace of the saints, the Guru and God's Name. We have found no line that says it cost God pain or life. Some come near, as on page thirty-two, where the True Guru takes men "into His Own Account." If your friend knows one that says what it cost, read it with him and thank him.
+
+check: What have we not found in the Guru Granth Sahib?
+
+expect: A line that says it cost God pain or life to tear the account up. (If he knows one, read it with him and thank him.)
+
+## argument-19
+
+say: Another page says that "the record of one's past actions cannot be erased," page one thousand one hundred forty-five. So don't say that the Guru Granth Sahib has God tear up every man's account. Agree that what is done is done, and ask, "Then how was Guru Arjan's account torn up?"
 
 check: If he says that the past cannot be erased, what do you ask?
 
 expect: Then how was Guru Arjan's account torn up? (Agree first that what is done is done.)
 
-## argument-19
+## argument-20
 
-say: Now put the three together. The wrong was real, and God's justice is true. So when the account is torn up, either the wrong is called nothing, or someone bears it. The gospel says that God bore it, in his own Son.
+say: Now put the three together: God's justice is true, no one can clear his own account, and yet God tears it up. So either the wrong is called nothing, or someone bears it. The gospel says that God bore it, in his own Son.
 
 check: When the account is torn up, what are the only two things that can have become of the wrong?
 
 expect: Either it is called nothing, or someone bears it.
 
-## argument-20
+## argument-21
 
 say: Keep three page numbers in mind, so that your friend can find the lines. On page six hundred fourteen the accounts are torn up, on page two hundred sixty-one no one can clear his own, and on page five hundred fifty-three God's justice is wholly true.
 
@@ -434,23 +450,23 @@ check: Which page sings that the accounts are torn up?
 
 expect: Page 614. (Page 261: no one can clear his own account. Page 553: God's justice is wholly true.)
 
-## argument-21
+## argument-22
 
-say: Begin by gathering. Ask, "When we do wrong, what becomes of it, as you see it?" Then have him read Guru Arjan's line about the torn accounts, and ask what it means to him.
+say: Begin by finding out what he believes. Ask, "When we do wrong, what becomes of it, as you see it?" Then have him read Guru Arjan's line about the torn accounts, and ask what it means to him.
 
 check: What is your first question?
 
 expect: When we do wrong, what becomes of it, as you see it?
 
-## argument-22
+## argument-23
 
-say: Then ask, "Could anyone do enough good to clear his own account, or is it all God's gift?" When he has answered, read page two hundred sixty-one together, on his phone.
+say: Then ask, "Could anyone do enough good to clear his own account, or is it all God's gift?" When he has answered, read page two hundred sixty-one together, on his phone. The same page says that everything is done by God, and that he forgives as he pleases; read those lines gladly too.
 
 check: After he has answered, what do you read together?
 
-expect: Page 261 of the Granth, on his phone.
+expect: Page 261 of his scripture, on his phone.
 
-## argument-23
+## argument-24
 
 say: Then ask about God's justice: "The Guru Granth Sahib says of God, 'He never errs; the justice of the True Lord is totally True.' Is he just about what we do to one another?" The question that comes last will rest on his yes.
 
@@ -458,15 +474,15 @@ check: What do you ask him about God's justice?
 
 expect: Whether God is just about what we do to one another. (The last question rests on his yes.)
 
-## argument-24
+## argument-25
 
-say: Next bring it home. Ask, "Have you ever had to forgive a friend? What did it cost you?" Let him tell the story, and don't hurry him to your point.
+say: Next bring it home. Ask, "Have you ever had to forgive a friend? What did it cost you?" Let him tell the story and see for himself that whoever forgives a wrong bears it; don't hurry him to your point.
 
 check: Why do you ask what it cost him to forgive a friend?
 
 expect: So that he sees for himself that whoever forgives a wrong bears it.
 
-## argument-25
+## argument-26
 
 say: Then comes the question that exposes the flaw: "Say I told a lie that ruined your good name, and I can never undo it. God forgives me. What becomes of the wrong I did to you?" Ask it once, and wait in silence.
 
@@ -474,7 +490,7 @@ check: What do you do after you ask it?
 
 expect: Wait in silence.
 
-## argument-26
+## argument-27
 
 say: Know what each answer costs him. If he says that the wrong is gone, or washed away, then God has called what was done to him nothing. Ask gently, "Your name is still ruined. Is that nothing to God?"
 
@@ -482,7 +498,7 @@ check: If he says that the wrong is gone, what do you ask?
 
 expect: Your name is still ruined; is that nothing to God?
 
-## argument-27
+## argument-28
 
 say: If he says that you must bear it yourself, then your account is not torn up after all. Ask, "Then what does Guru Arjan mean?"
 
@@ -490,7 +506,7 @@ check: If he says that you must bear it yourself, what do you ask?
 
 expect: Then what does Guru Arjan mean, that his account is torn up?
 
-## argument-28
+## argument-29
 
 say: If he says, "I would forgive you," he has shown it: forgiving costs the one who was wronged. Thank him, and ask, "God was wronged too. What did it cost him?" Then stop and let him think.
 
@@ -498,7 +514,7 @@ check: What does "I would forgive you" show?
 
 expect: That forgiving costs the one who was wronged. (So ask what it cost God.)
 
-## argument-29
+## argument-30
 
 say: He may say that it did not touch him. Honor a man who holds no grudge, and ask, "And if the lie had been told of someone you love?" If he says that no wrong can hurt God, ask, "Then when I hurt a man, is that nothing to God?"
 
@@ -506,21 +522,21 @@ check: If he says that it did not touch him, what do you ask?
 
 expect: And if the lie had been told of someone you love? (If no wrong can hurt God: is it nothing to him when I hurt a man?)
 
-## argument-30
+## argument-31
 
-say: He may say that what you did to him was his own karma. Honor a man who looks to his own faults first, and ask, "Did I still do wrong?"
+say: He may say that what you did to him was his own karma. Honor a man who looks to his own faults first, and ask, "Did I still do wrong?" Or he may say that God will keep his good name. Be glad with him, and ask, "Then who answers to God for what I did?"
 
 check: If he says that it was his karma, what do you ask?
 
-expect: Did I still do wrong?
+expect: Did I still do wrong? (If he says that God will keep his name: then who answers to God for what I did?)
 
-## argument-31
+## argument-32
 
-say: His best answer is that God himself bears it, and that is the gospel's answer too. Don't argue; say, "May I show you where?"
+say: He may say that God simply puts up with it, and that such patience is enough. Agree that God has long been patient with us, and ask, "If he only puts up with it, what does that say to the man I ruined?" And if he says that God himself bears it, that is the gospel's own answer, so say, "May I show you where?"
 
-check: What is his best answer?
+check: If he says that God's patience is enough, what do you ask?
 
-expect: That God himself bears it. (Then ask, may I show you where?)
+expect: If he only puts up with it, what does that say to the man I ruined? (If he says that God himself bears it: may I show you where?)
 
 ## tactic-gather
 
@@ -552,7 +568,7 @@ say: When he raises a side issue or slides off the question, come back to the on
 
 check: If he keeps drifting to other paths, what do you say?
 
-expect: Narrate: name the question he dropped, what becomes of the wrong, and ask to finish it first. (A passing jab you let pass; a real question or hurt you park.)
+expect: Narrate: name the question he dropped, what becomes of the wrong, and ask to finish it first. (A passing jab you let pass; a real question or hurt you park; with his grief over 1984 you stay.)
 
 ## tactic-steamroller
 
@@ -572,7 +588,7 @@ expect: Have you ever had to forgive a friend, and what did it cost you? (A ques
 
 ## tactic-turnabout
 
-say: When he leads you with questions toward a point he hasn't stated, or makes a claim in the form of a question, don't answer the trap; ask him to state his point, then ask his reasons for it. For example, if he asks, "How can there be an exclusivist God?" ask, "What do you mean by that, and why would it be wrong?" But a question asked in earnest, such as "So you think I'm going to hell?", you answer, plainly and with grief.
+say: When he leads you with questions toward a point he hasn't stated, or makes a claim in the form of a question, don't answer the trap; ask him to state his point, then ask his reasons for it. For example, if he asks, "How can there be an exclusivist God?", that is, a God with only one way, ask, "What do you mean by that, and why would it be wrong?" But a question asked in earnest, such as "So you think I'm going to hell?", you answer, plainly and with grief.
 
 check: What do you do when he makes a claim in the form of a question?
 
@@ -588,7 +604,7 @@ expect: Is my faith mistaken, then? (If yes, he too is calling one view mistaken
 
 ## tactic-sibling-rivalry
 
-say: Sibling Rivalry is two of his own claims that cannot both stand, and your chance comes when he holds both. The question sets them side by side: "God's justice is totally true, and the wrong done to you is simply gone. Which of these two do you hold?" Your example of the lie that ruined his name lets him feel it.
+say: Sibling Rivalry is two of his own claims that cannot both stand, and your chance comes once he has said that God's justice is totally true. The question sets the wrong done to him beside it: "Say I told a lie that ruined your good name, and I can never undo it. God forgives me. What becomes of the wrong I did to you?" If he says that it is simply gone, the two cannot both stand, so ask, "Your name is still ruined. Is that nothing to God?" and wait.
 
 check: Which two claims cannot both stand?
 
@@ -596,11 +612,11 @@ expect: That God's justice is totally true, and that the wrong done to him is si
 
 ## tactic-taking-the-roof-off
 
-say: Taking the Roof Off follows a view consistently until it ends where he can't live with it, and your chance comes when he holds such a view. The question is, "If that's true, wouldn't it also follow that…?" If he says that one word from God is enough to settle a wrong, ask, "If I robbed your mother, and the judge let me go with a word, would you call him just?" God has the power; the question is what is right.
+say: Taking the Roof Off follows a view consistently until it ends where he can't live with it, and your chance comes when he holds such a view. The question is, "If that's true, wouldn't it also follow that…?" If he says that one word from God is enough to settle a wrong, ask, "If I robbed a widow, and the judge let me go with a word, would you call him just?" God has the power; the question is what is right.
 
 check: If he says that one word from God settles a wrong, what do you ask?
 
-expect: If I robbed your mother, and the judge let me go with a word, would you call him just? (God has the power; the question is what is right.)
+expect: If I robbed a widow, and the judge let me go with a word, would you call him just? (God has the power; the question is what is right.)
 
 ## tactic-rhodes-scholar
 
@@ -644,11 +660,11 @@ expect: Grant God's power, and ask what is right: may a judge free the guilty wi
 
 ## their-answers-4
 
-say: He may say that God's Name washes sin away. Agree that God does cleanse a man. Then ask, "If the man who robbed your mother is a good man today, is what he did to her settled?"
+say: He may say that God's Name washes sin away. Agree that God does cleanse a man. Then ask, "If the man who robbed a widow is a good man today, is what he did to her settled?"
 
 check: When he says that the Name washes sin away, what do you ask?
 
-expect: If the man who robbed your mother is a good man today, is what he did to her settled? (Agree first that God does cleanse.)
+expect: If the man who robbed a widow is a good man today, is what he did to her settled? (Agree first that God does cleanse.)
 
 ## their-answers-5
 
@@ -668,7 +684,7 @@ expect: As a friend says "It's on me" before he pays; he had come to give his li
 
 ## their-answers-7
 
-say: His strongest answer is a line from page four hundred six: "no one can take the place of another." The Guru's own word means "seized," and among men it is true. The Bible says it too: "No man can possibly redeem his brother or pay his ransom to God," Psalm forty-nine, verse seven.
+say: His strongest answer is a line from page four hundred six: "no one can take the place of another." The Guru's Punjabi says that no one is seized in place of another, and among men that is true. The Bible says it too: "No man can possibly redeem his brother or pay his ransom to God," Psalm forty-nine, verse seven.
 
 check: What do you do first with his strongest answer?
 
@@ -692,7 +708,7 @@ expect: Because Jesus was not forced; he laid down his life of his own accord, a
 
 ## their-answers-10
 
-say: Last, God is the one we wronged. Every wrong is done against him, and "God was reconciling the world to Himself in Christ," Second Corinthians five, verse nineteen. So ask, "May the one who was wronged choose to bear it himself?"
+say: Last, God is the one we wronged. Every wrong is done against him, and "God was reconciling the world to Himself in Christ," Second Corinthians five, verse nineteen. He passed our guilt to no bystander: his own Son took it willingly. So ask, "May the one who was wronged choose to bear it himself?"
 
 check: What question ends your answer to "no one can take the place of another"?
 
@@ -708,21 +724,29 @@ expect: What they died for. (Honor them and listen; then read what Jesus said he
 
 ## their-answers-12
 
-say: He may tell you of the Forty. They had signed a paper disowning their Guru, then came back and died for him, and he tore the paper up, though by then he had lost his four sons. Honor them all, ask what it cost him to tear it, and listen; then ask what it cost God to tear up yours. There the guilty died for the one they had left; in the gospel the one we had left died for the guilty.
+say: He may tell you of the Forty. They signed a paper disowning their Guru, then came back and died for him, and he tore the paper up, though by then he had lost his four sons. Honor them all, ask what it cost him to tear it, and listen; then ask what it cost God to tear up yours.
 
-check: How does the gospel differ from the story of the Forty?
+check: What do you ask about the paper?
 
-expect: There the guilty died for the one they had left; in the gospel the one we had left died for the guilty. (Honor the Forty, the Guru and his sons.)
+expect: What it cost the Guru to tear it up; then what it cost God to tear up mine. (Honor the Forty, the Guru and his sons.)
 
 ## their-answers-13
 
-say: He may say that you reap what you sow, so do good. Agree. Then tell him of the robber crucified beside Jesus, who said the same of himself, had no good deeds left to do, and heard, "today you will be with Me in Paradise," Luke twenty-three, verse forty-three.
+say: Don't tell the story of the Forty as if it taught the cross, or as if the Guru gave nothing. There the men who had left their Guru died for him; in the gospel the one we had left died for us.
+
+check: How does the gospel differ from the story of the Forty?
+
+expect: There the men who had left their Guru died for him; in the gospel the one we had left died for us.
+
+## their-answers-14
+
+say: He may say that you reap what you sow, so do good. Agree. Then tell him of the robber crucified beside Jesus, who said the same of himself and had no good deeds left to do. He asked, "Jesus, remember me," and heard, "today you will be with Me in Paradise," Luke twenty-three, verses forty-two and forty-three.
 
 check: What did the robber beside Jesus have to bring?
 
-expect: Nothing. (He said that he was getting what he deserved, and Jesus promised him Paradise that day.)
+expect: Nothing but a plea: "Jesus, remember me." (He said that he was getting what he deserved, and Jesus promised him Paradise that day.)
 
-## their-answers-14
+## their-answers-15
 
 say: He may say that God is never born. We agree that God has no beginning, and that nothing forces him to be born. But the Sikh morning prayer says of God, "He does whatever He pleases," so ask, "Could he come to us himself, if he pleased?"
 
@@ -730,7 +754,7 @@ check: What do you ask when he says that God is never born?
 
 expect: Could God come to us himself, if he pleased?
 
-## their-answers-15
+## their-answers-16
 
 say: He may say that Jesus was one great saint among many. But Jesus forgave people for wrongs that they had done to others, and he let a man call him "My Lord and my God," John twenty, verse twenty-eight. Ask, "What would you say of a man who did that?"
 
@@ -738,7 +762,7 @@ check: What did Jesus do that a saint would not?
 
 expect: He forgave wrongs done to other people, and let a man call him Lord and God. (Either one will do.)
 
-## their-answers-16
+## their-answers-17
 
 say: He may say that we all worship the same God. Agree that there is one God, who made you both. Then what God says of a wrong holds for you both, so ask, "When he forgives me, what becomes of the wrong I did to you?" After that, read what God says of his Son.
 
@@ -746,7 +770,7 @@ check: How do you answer, "We all worship the same God"?
 
 expect: Agree that there is one God, who made us both, and ask what becomes of the wrong when he forgives me. (Then read what he says of his Son.)
 
-## their-answers-17
+## their-answers-18
 
 say: He may say that all paths lead to God. Bring it back to the wrong itself, and ask, "Say I rob you. Which path puts that right?"
 
@@ -754,15 +778,15 @@ check: How do you bring "all paths lead to God" back to the question?
 
 expect: Say I rob you; which path puts that right?
 
-## their-answers-18
+## their-answers-19
 
-say: He may say that if Jesus paid, you can sin as you like. Ask, "If your wrongs had cost your friend his life, would you go back to them?" Paul was asked the same thing, and he answered, "Certainly not!" in Romans six, verse two.
+say: He may say that if Jesus paid, you can sin as you like. Ask, "If my wrongs had cost my friend his life, would I go back to them?" Paul was asked the same thing, and he answered, "Certainly not!" in Romans six, verse two.
 
 check: How do you answer, "Then you can sin as you like"?
 
-expect: If your wrongs had cost your friend his life, would you go back to them? (Paul says, certainly not.)
+expect: If my wrongs had cost my friend his life, would I go back to them? (Paul says, certainly not.)
 
-## their-answers-19
+## their-answers-20
 
 say: He may ask, "Then who pays me back?" Tell him, "I owe you all that I can repay, and God sends me to repay it." God does not treat what you can't repay as nothing: every wrong is judged, at the cross or on the last day.
 
@@ -770,7 +794,7 @@ check: What do you owe the person you wronged?
 
 expect: All that you can repay. (What you can't, God does not treat as nothing: every wrong is judged, at the cross or on the last day.)
 
-## their-answers-20
+## their-answers-21
 
 say: He may say that dead men don't rise. Ask, "If God gives life, can he give it back?" More than five hundred people saw Jesus alive at once, and Paul says that if he is not risen, our faith is worth nothing.
 
@@ -778,7 +802,7 @@ check: What do you ask when he says that dead men don't rise?
 
 expect: If God gives life, can he give it back? (Then say who saw Jesus alive.)
 
-## their-answers-21
+## their-answers-22
 
 say: He may say, "I was born a Sikh." No one is born a Christian; Jesus told a teacher of Israel that a man must be "born again," John three, verse three. He calls men from every people, and a man can follow him and still be a Punjabi, though it may cost him his home.
 
@@ -796,7 +820,7 @@ expect: Who Jesus is, our sin, his death for sinners and his rising, the call to
 
 ## gospel-2
 
-say: Say first who Jesus is. John writes that "the Word was God," and that "The Word became flesh and made His dwelling among us," John one, verses one and fourteen. So when Jesus bore our sins, it was God who bore them, in his own Son.
+say: Say first who Jesus is. John calls him the Word, and writes that "the Word was God," and that "The Word became flesh and made His dwelling among us," John one, verses one and fourteen. So when Jesus bore our sins, it was God who bore them, in his own Son.
 
 check: Why does it matter that Jesus is God?
 
@@ -860,15 +884,15 @@ expect: The Bible tells of a debt canceled, and it says where; may I show you? (
 
 ## bridge-3
 
-say: If he dodges, park the point and give the reason for your own hope: "There are wrongs I can never put right. I could not ask God to call them nothing. He bore them himself, in Jesus."
+say: If he dodges, park the point and give the reason for your own hope: "There are wrongs I can never put right. I could not ask God to call them nothing. He bore them himself, in his own Son, Jesus."
 
 check: What do you give him if he dodges?
 
-expect: The reason for your own hope: God did not call my wrongs nothing; he bore them himself, in Jesus.
+expect: The reason for your own hope: God did not call my wrongs nothing; he bore them himself, in his own Son, Jesus.
 
 ## bridge-4
 
-say: Then ask about today: "Has your own account been torn up? How do you know?" Some will say that they hope so, or that only God knows. An initiated Sikh may say, "Yes, when I took amrit." Be glad with him, and ask, "On what ground was it torn up?"
+say: Then ask about today: "Has your own account been torn up? How do you know?" An initiated Sikh may say, "Yes, when I took amrit," the sweetened water of his initiation. Be glad that he longs for that, and ask, "On what ground was it torn up?"
 
 check: What do you ask him about today?
 
