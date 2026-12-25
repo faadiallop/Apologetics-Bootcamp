@@ -50,7 +50,10 @@ describe("the member's lines stand apart from the trainee's replies", () => {
     const rows = rowsOf(first);
     expect(rows.length).toBeGreaterThan(20);
     expect(rows.filter((r) => r.length !== 4)).toEqual([]);
-    expect(rowsOf(his)).toEqual(rows.map((r) => r.slice(0, 3)));
+    // A source keeps its name and leaves out its web address, which the member never says and every line of his would pay for.
+    const named = (source: string) => source.replace(/\[([^\]]*)\]\([^)]*\)/g, "$1");
+    expect(rowsOf(his)).toEqual(rows.map(([n, says, seen]) => [n, says, named(seen)]));
+    expect(his).not.toMatch(/https?:/);
     expect(rowsOf(replies).slice(0, rows.length)).toEqual(rows.map((r) => [r[0], r[3]]));
     for (const line of first.split("\n").filter((l) => l.trim() && !l.startsWith("|"))) expect(his).toContain(line);
     for (const part of rest) expect(replies).toContain(part.trim());

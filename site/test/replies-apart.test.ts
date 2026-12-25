@@ -23,10 +23,11 @@ function parted(group: GroupId) {
   const { bank, sop } = GROUPS[group];
   const [first, ...later] = bank.trim().split(/\n(?=## )/);
   const rows = first.split("\n").map(cells).filter((c) => /^\d+$/.test(c[0] ?? ""));
+  const named = (source: string) => source.replace(/\[([^\]]*)\]\([^)]*\)/g, "$1"); // a source as he is given it, without its web address
   const section = sop.slice(sop.indexOf("### B′. Their answers")).split(/\n(?=#{1,3} )/)[0];
   const answers = section.split("\n").map(cells).filter((c) => c.length > 1 && !/^(?:They say|-+)$/.test(c[0]));
   return {
-    his: [first.split("\n").filter((l) => !/^\| *\d+ *\|/.test(l)).join("\n"), ...rows.flatMap((c) => c.slice(0, 3)), ...answers.map((c) => c[0])],
+    his: [first.split("\n").filter((l) => !/^\| *\d+ *\|/.test(l)).join("\n"), ...rows.flatMap((c) => [c[0], c[1], named(c[2])]), ...answers.map((c) => c[0])],
     replies: rows.map((c) => c[3]),
     notHis: [...rows.map((c) => c[3]), ...later, ...answers.flatMap((c) => c.slice(1))],
   };

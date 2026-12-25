@@ -92,6 +92,10 @@ export const memberRules = (): string => (skill.split("\n").find((l) => l.starts
 const cells = (line: string): string[] => (line.startsWith("|") ? line.split(/(?<!\\)\|/).slice(1, -1).map((c) => c.trim()) : []);
 const row = (...c: string[]) => `| ${c.join(" | ")} |`;
 
+/** A source without its web address. The member names a book or a site when he is asked how he knows, never an address,
+ *  and the addresses were more than a tenth of what each of his lines read and paid for. */
+const named = (source: string): string => source.replace(/\[([^\]]*)\]\([^)]*\)/g, "$1");
+
 /** A group's bank and its "Their answers" for a practice, in two parts: what the member says, and what the trainee
  *  answers, for the coach alone. The debate lines and what moved those who turned, under the bank's later headings, are
  *  the trainee's too. */
@@ -101,7 +105,7 @@ export function practiceMaterials(bank: string, theirs: string): { his: string; 
   const four = rows.map(cells).filter((c) => c.length === 4);
   const claims = theirs.split("\n").map(cells).filter((c) => c.length === 3 && c[0] !== "They say" && !/^-+$/.test(c[0])).map((c) => `- ${c[0]}`);
   return {
-    his: rows.map((l) => (cells(l).length === 4 ? row(...cells(l).slice(0, 3)) : l)).join("\n").trim() + `\n\n### What else his people say (the SOP's Section B′)\n\n${claims.join("\n")}`,
+    his: rows.map((l) => { const c = cells(l); return c.length === 4 ? row(c[0], c[1], named(c[2])) : l; }).join("\n").trim() + `\n\n### What else his people say (the SOP's Section B′)\n\n${claims.join("\n")}`,
     replies: "For you as the coach, at a time-out and at the end. The member has heard none of this: he answers only what the trainee has said aloud.\n\n" +
       `## The trainee's reply to each row of the response bank\n\n${[four.map((c) => row(c[0], c[3])).join("\n"), ...rest, theirs].map((part) => part.trim()).join("\n\n")}`,
   };
