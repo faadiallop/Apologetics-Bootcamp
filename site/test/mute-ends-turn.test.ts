@@ -119,6 +119,11 @@ const button = () => page.document.querySelector("#mute")!.getAttribute("aria-la
 const turns = () => page.requests.filter((r) => r.path === "/api/turn").map((r) => (r.body as { text: string }).text);
 const socket = () => FakeSocket.made.at(-1)!;
 const mute = () => page.click("#mute");
+// Leaving the page, or locking the phone, and coming back.
+function look(away: boolean) {
+  Object.defineProperty(page.document, "hidden", { configurable: true, get: () => away });
+  page.document.dispatchEvent(new page.window.Event("visibilitychange"));
+}
 
 async function hisTurn(kind: "training" | "practice", hearing: "flux" | "whisper" = "flux") {
   await converse(kind, hearing);
@@ -173,6 +178,20 @@ describe.each(["training", "practice"] as const)("Mute after he speaks ends his 
     socket().says({ type: "heard", text: "Yes" });
     await until("the turn is sent", () => turns().length === 2);
     expect(turns().at(-1)).toBe("Yes");
+  });
+
+  it("after a look away: what he said before he left the page is sent, though the hearing has not yet said that he spoke", async () => {
+    await hisTurn(kind);
+    sound(VOICE);
+    look(true);
+    look(false);
+
+    mute();
+    expect(state()).toBe("sending");
+    await until("the page says he has finished", () => socket().kinds().includes("finish"));
+    socket().says({ type: "heard", text: "Jesus is Lord" });
+    await until("the turn is sent", () => turns().length === 2);
+    expect(turns().at(-1)).toBe("Jesus is Lord");
   });
 });
 

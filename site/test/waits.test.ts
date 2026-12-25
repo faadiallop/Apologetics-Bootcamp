@@ -29,8 +29,10 @@ let db: DatabaseSync;
 let env: Env;
 let version = "v1";
 let coach: () => Response;
-// What the database does with a statement on the waits: a fault, or nothing until it lets go.
+// What the database does with a statement on the table that `faulty` names: a fault, or nothing until it lets go.
 let fault: "none" | "fails" | "slow" = "none";
+const WAITS = /\bwaits\b/;
+let faulty = WAITS;
 let release: () => void = () => {};
 let errors: string[] = [];
 let run: string[] = [];
@@ -42,7 +44,7 @@ beforeEach(async () => {
   const let_go = new Promise<void>((resolve) => (release = resolve));
   const gate = async (sql: string) => {
     run.push(sql);
-    if (!/\bwaits\b/.test(sql)) return;
+    if (!faulty.test(sql)) return;
     if (fault === "fails") throw new Error("no room for it");
     if (fault === "slow") await let_go;
   };
@@ -61,6 +63,7 @@ beforeEach(async () => {
   } as unknown as Env;
   version = "v1";
   fault = "none";
+  faulty = WAITS;
   errors = [];
   run = [];
   coach = () => answered("More.");
@@ -329,5 +332,20 @@ describe("C22: the site's answer to a release's check holds the same times, and 
     await held(["v1", "training", 100]);
     fault = "slow";
     expect(await check()).toEqual({ ok: true });
+  });
+
+  it("still gives them where the reading of the early starts, asked for beside them, never finishes", async () => {
+    await held(["v1", "training", 100]);
+    fault = "slow";
+    faulty = /\bearly_starts\b/;
+    expect(await check()).toEqual({ ok: true, waits: { live: { training: times(5050, 9000) } } });
+  });
+
+  it("waits no longer for both than for one", async () => {
+    fault = "slow";
+    faulty = /\b(waits|early_starts)\b/;
+    const began = performance.now();
+    expect(await check()).toEqual({ ok: true });
+    expect(performance.now() - began).toBeLessThan(4500);
   });
 });
