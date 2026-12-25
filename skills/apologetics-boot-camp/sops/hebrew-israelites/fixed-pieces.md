@@ -564,7 +564,7 @@ expect: Switch to fact-finding: ask him to slow down and stay in one passage, ta
 
 ## tactic-staying-on-topic
 
-say: When he raises a side issue, bring the talk back by the way that fits: let a passing jab pass, park a real question, or narrate when he keeps drifting. If he raises Jesus' name, holidays or Esau, honor it in one sentence, then ask, "Can we come back to that once we've finished Galatians three?" But when he raises slavery, don't park it. Hear him first.
+say: When he raises a side issue, bring the talk back by the way that fits: let a passing jab pass, park a real question, or narrate when he keeps drifting. If he raises Jesus' name, the Sabbath, holidays or Esau, honor it in one sentence, then ask, "Can we come back to that once we've finished Galatians three?" But when he raises slavery, don't park it. Hear him first.
 
 check: Which subject do you hear first, and never park?
 
