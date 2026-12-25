@@ -11,10 +11,12 @@ export function keepLog(program) {
   return program;
 }
 
-const NAMES_A_CAUSE = /\bError: |\[ERROR\]/;
+const NAMES_AN_ERROR = /\bError: |\[ERROR\]/;
 
 /** Waits until TEST holds, for at most MS. A program that has ended is waited for no longer: release run 51769552166
- *  went on asking one for two minutes, then gave the last of what it had printed, which named no cause. */
+ *  went on asking one for two minutes, then gave the last of what it had printed, which named no cause. The failure now
+ *  gives two things: the first line that names an error, which is the cause when a program fails as it starts, and the
+ *  program's last words, which hold the cause when it fails later. */
 export async function waitFor(test, ms, what, every = 1000, program = null) {
   const end = Date.now() + ms;
   const said = () => program?.log?.().replace(/\x1b\[[0-9;]*m/g, "") ?? "";
@@ -22,8 +24,8 @@ export async function waitFor(test, ms, what, every = 1000, program = null) {
     const ended = program && (program.exitCode !== null || program.signalCode !== null);
     if (await test()) return;
     if (ended) {
-      const cause = said().split("\n").find((line) => NAMES_A_CAUSE.test(line))?.trim();
-      throw new Error(`Gave up waiting for ${what}: its program has ended. ${cause ?? said().slice(-1500)}`);
+      const error = said().split("\n").find((line) => NAMES_AN_ERROR.test(line))?.trim() ?? "";
+      throw new Error(`Gave up waiting for ${what}: its program has ended. ${error}\n${said().slice(-1500)}`);
     }
     await new Promise((r) => setTimeout(r, every));
   }
