@@ -25,7 +25,7 @@ import { CAPS, IDLE_MS, SITTINGS_A_DAY, closesAfter, ensureSittings, idle, lates
 import type { Plan, Sitting } from "./sittings";
 import { ensureOwnAnswers, keepOwnAnswer, newestOwnAnswers, withoutNames } from "./own-answers";
 import { givenNames } from "./given-names";
-import { keepWait } from "./waits";
+import { keepWait, waitFigures } from "./waits";
 
 export interface Env {
   DB: D1Database;
@@ -52,6 +52,8 @@ const onSubscription = (env: Env, request: Request) =>
   env.COACH_ENGINE === "claude-code" && LOCAL_HOSTS.has(new URL(request.url).hostname);
 const noKey = (env: Env, request: Request) => !onSubscription(env, request) && !(env.ANTHROPIC_API_KEY ?? "").trim();
 const OWNER = "owner";
+// The version of the site that is live, as Cloudflare names it.
+const liveVersion = (env: Env) => env.VERSION?.id ?? "local";
 
 interface User {
   id: string;
@@ -614,7 +616,7 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
       await send({ end });
       await writer.close().catch(() => {});
       // Kept in a step of its own, with his answer on its way: nothing here waits for it until all else is under way.
-      const waitKept = wait === undefined ? undefined : keepWait(env.DB, env.VERSION?.id ?? "local", mode, wait).catch((error) =>
+      const waitKept = wait === undefined ? undefined : keepWait(env.DB, liveVersion(env), mode, wait).catch((error) =>
         console.error(JSON.stringify({ event: "wait not kept", user: user.id, session: id, error: String(error).slice(0, 300) })));
       if (session.preparing !== undefined) await makeReady(session.preparing).catch((error) =>
         console.error(JSON.stringify({ event: "coaching not made ready", user: user.id, session: id, error: String(error).slice(0, 300) })));
@@ -911,7 +913,7 @@ export default {
     if (pathname === "/api/name-hashes") return nameHashesFor(request, env);
     // The release asks this after a deploy, with no sign-in: the site's secrets never enter GitHub (measure/PLAN.md, 7).
     if (pathname === "/api/coach-check" && request.method === "POST" && !onSubscription(env, request))
-      return json(noKey(env, request) ? { ok: false, why: "key" } : await coachCheck(env.DB, env.ANTHROPIC_API_KEY, env.VERSION?.id ?? "local"));
+      return json(noKey(env, request) ? { ok: false, why: "key" } : await coachCheck(env.DB, env.ANTHROPIC_API_KEY, liveVersion(env)));
     const user = await whoIs(request, env);
     if (!user) {
       if (request.headers.get("authorization") && (await refused(request, env)))
@@ -935,6 +937,7 @@ export default {
       if (pathname === "/api/admin/users/active" && request.method === "POST") return setActive(request, env);
       if (pathname === "/api/admin/signins" && request.method === "GET") return listSignins(env);
       if (pathname === "/api/admin/own-answers" && request.method === "GET") return json({ answers: await newestOwnAnswers(env.DB) });
+      if (pathname === "/api/admin/waits" && request.method === "GET") return json({ waits: await waitFigures(env.DB, liveVersion(env)) });
       if (pathname === "/api/admin/sessions" && request.method === "GET") return listSessions(env, new URL(request.url));
       if (pathname === "/api/admin/session" && request.method === "GET") return readSession(env, new URL(request.url));
       if (pathname === "/api/admin/pause" && request.method === "POST") {

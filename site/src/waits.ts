@@ -32,3 +32,46 @@ export async function keepWait(db: D1Database, version: string, mode: Mode, ms: 
     .bind(version, mode, ms, KEPT_OF_A_KIND)
     .run();
 }
+
+/** Under this many replies of a kind, a version's times are too few to say. */
+const ENOUGH = 100;
+
+export interface Times {
+  /** The median, and the wait that one reply in ten is longer than, in whole milliseconds. */
+  median_ms: number;
+  p90_ms: number;
+}
+export type Figures = { replies: number } & Partial<Times>;
+export type WaitFigures = Record<Mode, { live: Figures; before: Figures | null }>;
+
+async function timesOf(db: D1Database, version: string, mode: Mode): Promise<Times> {
+  const rows = await db.prepare("SELECT ms FROM waits WHERE version = ? AND mode = ? ORDER BY ms").bind(version, mode).all<{ ms: number }>();
+  const ms = rows.results.map((r) => r.ms);
+  const n = ms.length;
+  return { median_ms: Math.round((ms[Math.floor((n - 1) / 2)]! + ms[Math.ceil((n - 1) / 2)]!) / 2), p90_ms: ms[Math.ceil((9 * n) / 10) - 1]! };
+}
+
+/** For training and for practice: the live version's figures, and those of the newest version that took in its first
+ *  wait, of either kind, before the live one did and that has enough of that kind. A live version with no wait yet comes
+ *  after all the others. */
+export async function waitFigures(db: D1Database, live: string): Promise<WaitFigures> {
+  await ensureWaits(db);
+  const { results } = await db
+    .prepare("SELECT version, mode, COUNT(*) AS replies, MIN(id) AS first FROM waits GROUP BY version, mode")
+    .all<{ version: string; mode: Mode; replies: number; first: number }>();
+  const began = new Map<string, number>();
+  for (const row of results) began.set(row.version, Math.min(row.first, began.get(row.version) ?? Infinity));
+  const liveBegan = began.get(live) ?? Infinity;
+  const figures = async (version: string, mode: Mode, replies: number): Promise<Figures> =>
+    replies < ENOUGH ? { replies } : { replies, ...(await timesOf(db, version, mode)) };
+  const of = async (mode: Mode) => {
+    const before = results
+      .filter((r) => r.mode === mode && r.replies >= ENOUGH && began.get(r.version)! < liveBegan)
+      .sort((a, b) => began.get(b.version)! - began.get(a.version)!)[0];
+    return {
+      live: await figures(live, mode, results.find((r) => r.version === live && r.mode === mode)?.replies ?? 0),
+      before: before ? await figures(before.version, mode, before.replies) : null,
+    };
+  };
+  return { training: await of("training"), practice: await of("practice") };
+}

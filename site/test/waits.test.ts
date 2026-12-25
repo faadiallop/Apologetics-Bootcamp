@@ -218,3 +218,55 @@ describe("C20: each wait that comes with his next words is kept, with the versio
     expect(kept()).toEqual([{ version: "v1", mode: "training", ms: 1000 }]);
   });
 });
+
+// Waits already kept, in the order given: so many of a version and kind, 100, 200, 300 ms and on.
+async function held(...rows: [version: string, mode: "training" | "practice", count: number, step?: number][]) {
+  await ask("/api/admin/waits", OWNER);
+  const insert = db.prepare("INSERT INTO waits (version, mode, ms) VALUES (?, ?, ?)");
+  for (const [v, mode, count, step = 100] of rows) for (let i = count; i >= 1; i--) insert.run(v, mode, i * step);
+}
+type Figures = { replies: number; median_ms?: number; p90_ms?: number };
+type Both = Record<"training" | "practice", { live: Figures; before: Figures | null }>;
+const figures = async () => ((await (await ask("/api/admin/waits", OWNER)).json()) as { waits: Both }).waits;
+
+describe("C21: the owner is given the median wait, the one in ten, and the number of replies", () => {
+  it("gives them for the live version and the one before, for each kind apart", async () => {
+    version = "v2";
+    await held(["v1", "training", 200], ["v1", "practice", 100, 10], ["v2", "training", 100], ["v2", "practice", 101, 20]);
+    expect(await figures()).toEqual({
+      training: { live: { replies: 100, median_ms: 5050, p90_ms: 9000 }, before: { replies: 200, median_ms: 10050, p90_ms: 18000 } },
+      practice: { live: { replies: 101, median_ms: 1020, p90_ms: 1820 }, before: { replies: 100, median_ms: 505, p90_ms: 900 } },
+    });
+  });
+
+  it("gives only the number under a hundred, and looks past such a version for the one before", async () => {
+    version = "v3";
+    await held(["v1", "training", 100], ["v2", "training", 99], ["v2", "practice", 100], ["v3", "training", 99]);
+    const got = await figures();
+    expect(got.training).toEqual({ live: { replies: 99 }, before: { replies: 100, median_ms: 5050, p90_ms: 9000 } });
+    expect(got.practice).toEqual({ live: { replies: 0 }, before: { replies: 100, median_ms: 5050, p90_ms: 9000 } });
+  });
+
+  it("orders versions by each one's first wait, of either kind", async () => {
+    version = "live";
+    await held(["a", "practice", 1], ["b", "training", 100, 10], ["a", "training", 100], ["live", "training", 1], ["later", "training", 100, 20]);
+    expect((await figures()).training.before).toEqual({ replies: 100, median_ms: 505, p90_ms: 900 });
+  });
+
+  it("puts a live version with no wait yet after all the others", async () => {
+    version = "v9";
+    await held(["v1", "training", 100], ["v2", "training", 100, 10]);
+    expect((await figures()).training).toEqual({ live: { replies: 0 }, before: { replies: 100, median_ms: 505, p90_ms: 900 } });
+  });
+
+  it("makes the table where no wait was ever kept", async () => {
+    expect(await figures()).toEqual({ training: { live: { replies: 0 }, before: null }, practice: { live: { replies: 0 }, before: null } });
+    expect(kept()).toEqual([]);
+    expect(db.prepare("SELECT name FROM sqlite_master WHERE name = 'waits'").get()).toBeTruthy();
+  });
+
+  it("gives them to the owner alone", async () => {
+    expect((await ask("/api/admin/waits", CODE)).status).toBe(403);
+    expect((await ask("/api/admin/waits", null)).status).toBe(401);
+  });
+});

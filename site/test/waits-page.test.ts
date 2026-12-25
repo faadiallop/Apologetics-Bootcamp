@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { Window } from "happy-dom";
 import { afterEach, describe, expect, it } from "vitest";
 import { json, openPage, type OpenedPage } from "./page-harness";
 
@@ -141,5 +143,56 @@ describe("C20: the page forgets the wait of a reply that was not one", () => {
     expect(t.turns.map((turn) => turn.text).slice(1)).toEqual(["Go on.", "Time out.", "Go on."]);
     // The Time out itself brings the wait of the reply before it, which is a true one.
     expect(t.waits()).toEqual(["none", "none", "wait", "none"]);
+  });
+});
+
+// The owner's page, shown the figures the site would give.
+async function ownersPage(waits: object | null) {
+  const window = new Window({ url: "https://bootcamp.test/admin", settings: { enableJavaScriptEvaluation: true, suppressInsecureJavaScriptEnvironmentWarning: true, disableJavaScriptFileLoading: true, handleDisabledFileLoadingAsSuccess: true } });
+  window.sessionStorage.setItem("owner-token", "o".repeat(40));
+  const usd = { site_month: 1, site_today: 1, you_month: 1, you_today: 1 };
+  (window as unknown as Record<string, unknown>).fetch = async (path: string) => {
+    if (path === "/api/admin/waits") return waits ? json({ waits }) : json({ error: "Not found." }, 500);
+    return json(path === "/api/status" ? { spent_usd: usd, limits_usd: usd, paused: false } : path === "/api/admin/users" ? { users: [] } : path === "/api/admin/own-answers" ? { answers: [] } : { signins: [] });
+  };
+  window.document.write(readFileSync("public/admin.html", "utf8"));
+  await new Promise((r) => setTimeout(r, 30));
+  const document = window.document;
+  const got = {
+    heading: document.querySelector("#waits")?.previousElementSibling?.textContent,
+    lines: [...document.querySelectorAll("#waits p")].map((p) => p.textContent),
+    shown: !(document.getElementById("app") as unknown as { hidden: boolean }).hidden,
+  };
+  await window.happyDOM.close();
+  return got;
+}
+
+describe("C21: the owner's page says how long they wait for the coach", () => {
+  const before = { replies: 540, median_ms: 3300, p90_ms: 4400 };
+
+  it("gives a line for training and one for practice, with the version before", async () => {
+    const got = await ownersPage({
+      training: { live: { replies: 212, median_ms: 3100, p90_ms: 4200 }, before },
+      practice: { live: { replies: 100, median_ms: 2060, p90_ms: 2960 }, before: null },
+    });
+    expect(got.heading).toBe("How long they wait for the coach");
+    expect(got.lines).toEqual([
+      "Training: 3.1 seconds, and over 4.2 for one reply in ten (212 replies). The version before: 3.3 and 4.4 (540 replies).",
+      "Practice: 2.1 seconds, and over 3.0 for one reply in ten (100 replies).",
+    ]);
+  });
+
+  it("gives only the number under a hundred", async () => {
+    const got = await ownersPage({ training: { live: { replies: 12 }, before }, practice: { live: { replies: 0 }, before: null } });
+    expect(got.lines).toEqual([
+      "Training: 12 replies so far, too few to say. The version before: 3.3 and 4.4 (540 replies).",
+      "Practice: 0 replies so far, too few to say.",
+    ]);
+  });
+
+  it("shows the rest of the page when the figures can't be read", async () => {
+    const got = await ownersPage(null);
+    expect(got.shown).toBe(true);
+    expect(got.lines).toEqual(["The times could not be read."]);
   });
 });
