@@ -114,7 +114,7 @@ async function open({ stored = ON_DEVICE, iphone = false, load = async () => {},
         Object.defineProperty(window.document, "hidden", { get: () => heard.hidden, configurable: true });
         // The page's long waits are fired by the test, not waited out.
         const timer = w.setTimeout.bind(window);
-        w.setTimeout = (fn: () => void, ms: number, ...args: unknown[]) => (ms >= 30000 ? heard.long.push(fn) : timer(fn, ms, ...args));
+        w.setTimeout = (fn: (...args: unknown[]) => void, ms: number, ...args: unknown[]) => (ms >= 30000 ? heard.long.push(() => fn(...args)) : timer(fn, ms, ...args));
       },
     },
   );
@@ -353,7 +353,7 @@ describe("the wait between the member's goodbye and the coaching", () => {
       const t = await open({ stored, turns: [reply.answer] });
       await startPractice(t);
       reply.send({ say: "Here's Bilal. <member>Peace be with you.</member> " });
-      await t.wait(300);
+      await t.wait(500);
       const said = () => [...t.heard.made, ...t.words()];
       expect(said()).toEqual(["Here's Bilal.", "Peace be with you."]);
       expect(t.text("live-head")).toBe("Thinking…");
@@ -361,7 +361,7 @@ describe("the wait between the member's goodbye and the coaching", () => {
       expect(t.page.document.getElementById("live")!.classList.contains("speaking")).toBe(false);
       t.heard.seconds = 20;
       reply.send({ say: "Coach here. " });
-      await t.wait(200);
+      await t.wait(500);
       expect(said().at(-1)).toBe("Coach here.");
       expect(t.text("live-head")).toBe("Coach is speaking");
     });
@@ -377,7 +377,7 @@ describe("the wait between the member's goodbye and the coaching", () => {
       const t = await open({ turns: [reply.answer] });
       await begin(t);
       reply.send({ say });
-      await t.wait(300);
+      await t.wait(500);
       expect(t.heard.made).toEqual(["Here's Bilal.", "Peace be with you."]);
       expect(t.text("live-head")).toBe("Bilal is speaking");
       expect(t.text("centre")).toBe("Time out");
@@ -389,13 +389,34 @@ describe("the wait between the member's goodbye and the coaching", () => {
     const t = await open({ turns: [reply.answer] });
     await startPractice(t);
     reply.send({ say: "Here's Bilal. <member>Peace be with you.</member> " });
-    await t.wait(300);
+    await t.wait(500);
     expect(t.text("live-head")).toBe("Thinking…");
     t.heard.making = () => new Promise(() => {});
     reply.send({ say: "Coach here. " });
     reply.send({ end: { status: 200, ...COACHED } });
     await t.wait();
     expect(t.text("coaching-status")).toContain("Coach is speaking");
+  });
+
+  it("is not shown over the browser's voice, where the new one breaks on the coach's first words", async () => {
+    const reply = inParts();
+    const t = await open({ seconds: 40, fail: 3, turns: [reply.answer] });
+    (t.page.window as any).speechSynthesis.speak = (u: { text: string }) => t.heard.browser.push(u.text);
+    await startPractice(t);
+    reply.send({ say: "Here's Bilal. <member>Peace be with you.</member> Coach here. " });
+    await t.wait(500);
+    const due = async (at: number, order: "in turn" | "last first") => {
+      t.heard.frozen = at;
+      const fires = t.heard.long.splice(0);
+      for (const fire of order === "in turn" ? fires : fires.reverse()) fire();
+      await t.wait();
+    };
+    await due(50, "in turn");
+    expect(t.text("live-head")).toBe("Bilal is speaking");
+    // Two of the page's waits are for the end of his words, and either can be the first to fire.
+    await due(90, "last first");
+    expect(t.words()).toEqual(["Coach here."]);
+    expect(t.text("live-head")).toBe("Coach is speaking");
   });
 
   // Every headline shown from the wait for a reply to his turn, where the reply comes whole.

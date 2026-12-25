@@ -1370,9 +1370,10 @@ function speaker() {
       // Set aside by a sentence being said again.
       const over = () => finished || mine !== run;
       if (over()) return;
-      // By the time the sound made so far ends, another sentence may be in the making, or due to be heard.
+      // By the time the sound made so far ends, another sentence may be in the making, or due to be heard, or the
+      // browser's voice may have taken over.
       const last = until, coming = next;
-      atSound(last, () => { if (until === last) showWaitAfterMember(coming); });
+      atSound(last, () => { if (until === last && speak === make) showWaitAfterMember(coming); });
       if (next >= parts.length) {
         idle = true;
         if (ended) atSound(last, finish);
