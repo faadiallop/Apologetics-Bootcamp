@@ -59,4 +59,17 @@ describe("a practice's topic, for the kind of member it is played with", () => {
       }
     }
   });
+
+  // Hebrew Israelite groups differ, and two or three kinds of member may share a claim that the others deny, so their bank
+  // marks a row for each kind that says it: "*Camp member, camp teacher:*".
+  it("gives a row marked for several kinds to each of them, and to no one else", () => {
+    const g = "hebrew-israelites", kinds = practiceMembers(g), claims = new Map(bankClaims(g));
+    const theirs = (row: number) => {
+      const mark = (claims.get(row)!.match(/^\*([^*]+):\*/)?.[1] ?? "").toLowerCase().split(", ");
+      return kinds.filter((kind) => mark.includes(kind.toLowerCase()));
+    };
+    expect(PRACTICE_TOPICS[g].flatMap((t) => t.rows).some((r) => theirs(r).length > 1)).toBe(true);
+    for (const t of PRACTICE_TOPICS[g]) for (const member of kinds)
+      expect(start(g, t.id, member).topic.rows, `${t.id}, ${member}`).toEqual(t.rows.filter((r) => !theirs(r).length || theirs(r).includes(member)));
+  });
 });

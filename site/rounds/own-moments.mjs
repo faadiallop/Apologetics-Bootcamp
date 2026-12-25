@@ -1,4 +1,4 @@
-// Six written moments that no row of any bank answers, one for each group, for the coach's answers of his own
+// Written moments that no row of any bank answers, one for each group, for the coach's answers of his own
 // (blueprint #511, C21). The replay of kept practice endings takes them in place of kept talks (REPLAY_MOMENTS=1,
 // test/practice-ending-live.test.mjs): each is a short talk that ends on a point of the trainee's after a claim of the
 // member's that none of the group's rows makes, so the coach has no row to coach it from and gives an answer of his own.
@@ -41,6 +41,13 @@ export const MOMENTS = [
     "Trainee: I appreciate you bringing that up, Kyle. What do you think Paul was saying about it in that chapter?",
     "Member: He mentions it without any rebuke, as something the early Saints did. That tells me it was accepted.",
     "Trainee: That's worth looking at together. What is the main point Paul is making in that whole chapter?" ] },
+  { group: "hebrew-israelites", topic: "commandments-grace", name: "Andre",
+    // A claim that Israelite pages make for keeping the feasts now, and no row of the bank answers: Zechariah sees the nations keep one.
+    source: "Israel United in Christ, High Holidays (israelunite.org/high-holidays), and The Israylite Way, on Zechariah 14:16", lines: [
+    "Member: Zechariah fourteen says that when the Lord is king, everyone left of the nations will go up to Jerusalem year after year for the Feast of Tabernacles. So the feasts were never done away with.",
+    "Trainee: I'd like to read that chapter with you. What do you take from it for today?",
+    "Member: That we keep his high holy days right now. The prophet says there will be no rain on the ones who won't come up.",
+    "Trainee: I can see that you take them seriously. When a man has missed those feasts for years, what does he do about it?" ] },
 ];
 
 /** A moment as the site would hold the conversation, for the replay (rounds/ending-replay.mjs): the site's opening

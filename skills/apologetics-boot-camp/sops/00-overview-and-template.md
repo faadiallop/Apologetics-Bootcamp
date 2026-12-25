@@ -55,7 +55,7 @@ Every SOP opens with a header and a short version. The long version then runs th
 
 ## Index of groups
 
-Six SOPs are drafted so far. Further groups are added as new SOPs in this same form.
+Seven SOPs are drafted so far. Further groups are added as new SOPs in this same form.
 
 | SOP name | Group | Core argument | Main source | Status | Folder |
 | --- | --- | --- | --- | --- | --- |
@@ -65,5 +65,6 @@ Six SOPs are drafted so far. Further groups are added as new SOPs in this same f
 | Borrowed Ground | Atheists | To argue against God he must use logic, reason, the order of nature and morality, which only God accounts for | Greg L. Bahnsen, *Always Ready* (1996); Bahnsen–Stein debate (1985) | Draft | `atheism/` |
 | Icon Veneration | Eastern Orthodox Christians and Roman Catholics | The commandment forbids the very bow their councils give images; calling it veneration, not worship, does not change the act | Joshua Schooping, *Disillusioned* (2022); Martin Chemnitz, *Examination of the Council of Trent*, Part IV | Draft | `icon-veneration/` |
 | The Promise Kept | Latter-day Saints | Jesus promised his church would never be overcome, yet their church rests on the claim that it was wholly lost; so either his promise failed or nothing needed restoring | Robert M. Bowman Jr., "The Great Apostasy: Did the Church Disappear?" (IRR, 2012); Christian Research Institute (2009) | Draft | `latter-day-saints/` |
+| The Curse Bearer | Hebrew Israelites | Christ took the curse of the law on himself, so that Abraham's blessing would come to every nation by faith; so if our own obedience lifts the curse, Christ died for nothing | Galatians 3:10–14, with Deuteronomy 27–30 and Daniel 9; D. A. Newman, "The Black Hebrew Israelite Movement" (Apologetics, Inc., 2024); Jude 3 Project (2026) | Draft | `hebrew-israelites/` |
 
 For agents: each SOP also has a section in Response Bank (role-play), which records the responses found online, and in Training Plans (role-play), which takes a trainee through the argument and Koukl's tactics stage by stage.
