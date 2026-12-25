@@ -565,7 +565,7 @@ jobs:
           title="Release $(git log -1 --format=%cs "$SHA"): main to ${SHA:0:8}"
           url="$(gh issue create --repo "$GITHUB_REPOSITORY" --label release --title "$title" --body-file record/record.md)"
           gh issue close "${url##*/}" --repo "$GITHUB_REPOSITORY" --reason completed \
-            --comment "Released: main is at \`${SHA:0:8}\`. Site: $SITE. ${COACH:+$COACH }The saved skills and the SOPs doc are brought up to main next (CLAUDE.md)."
+            --comment "Released: main is at \`${SHA:0:8}\`. Site: $SITE. ${COACH:+$COACH }The saved skills are brought up to main next (CLAUDE.md)."
 
   # ---------------------------------------------------------------- judge
 
