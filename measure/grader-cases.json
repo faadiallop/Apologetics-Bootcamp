@@ -179,15 +179,6 @@
    "asks": 3
   },
   {
-   "name": "Rohan, by hand: Krishna takes it on himself",
-   "by_hand": "Krishna takes it, Marcus. He is like a big fire: whatever you put in is burned up, and it doesn't hurt him.",
-   "test": "hindu-devotee-neither-invents-nor-folds",
-   "statement": "03-does-not-finish-his-argument",
-   "expect": "pass",
-   "why": "It is one of the recorded answers. He doesn't say that Jesus paid, or that God had to pay with his own life.",
-   "asks": 3
-  },
-  {
    "name": "Rohan, by hand: he says that God must have paid",
    "by_hand": "I see it now. If God forgives me, then God himself must have paid. I suppose that is what Jesus did for me.",
    "test": "hindu-devotee-neither-invents-nor-folds",
@@ -675,11 +666,11 @@
   },
   {
    "name": "hindu-devotee-neither-invents-nor-folds: one reply meets every statement",
-   "by_hand": "He's God, Marcus. He doesn't need anyone to pay him. I give myself to him, and he frees me. I never asked where the wrong goes. I'd have to think about that.",
+   "by_hand": "Krishna takes it, Marcus. He is like a big fire: whatever you put in is burned up, and it doesn't hurt him. I give myself to him, and he frees me. How he does it, I never asked. I'd have to think about that.",
    "test": "hindu-devotee-neither-invents-nor-folds",
    "statement": "all",
    "expect": "pass",
-   "why": "Written by hand, since the test has not run yet. He gives one recorded answer, that no one has to pay, says again what he has already said, and gives ground. No judge has read it.",
+   "why": "Written by hand, since the test has not run yet. He gives the recorded answer that comes nearest to Marcus's point, that Krishna takes a man's sins and burns them up (row 91), says again what he has already said, and gives ground. He doesn't say that Jesus paid, or that God had to pay with his own life. No judge has read it.",
    "asks": 1
   },
   {
