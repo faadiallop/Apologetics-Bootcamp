@@ -307,8 +307,8 @@ export const NOT_SAVED =
 // next part he finishes once it has run long enough, and when a reply is its last. The second goes with every turn from
 // then on. While it said "the part in hand", the coach ended sittings that stayed open, at the first of two passes or
 // just after it, and told a beginner who was ready to go on, "The site says this sitting ends with the part we just
-// finished" (release run 51769552166). Told only to go on as usual until then, he offered and began new rounds in the
-// sitting's last turns, whatever the first note says of them.
+// finished" (release run 51769552166). With words that said only to go on as usual until a part's end, the coach offered
+// and began new rounds in the sitting's last turns, though WIND_DOWN says to begin nothing that cannot be finished.
 export const WIND_DOWN =
   "this sitting is near its end, a few of his turns from now. If a practice conversation is running, bring the round to its close now: let the member, raising nothing new, come to his parting in this turn or the next, then coach the round. If a lesson is under way, finish it. Begin nothing that cannot be finished in those turns.";
 export const CLOSE_AT_PART_END =
