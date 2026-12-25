@@ -109,7 +109,7 @@ jobs:
           if [ -n "$unread" ]; then
             echo "The owner has not been shown these changes to the teaching, so no release starts, and nothing was spent: $unread." \
               | tee -a "$GITHUB_STEP_SUMMARY"
-            echo "Start the workflow \"Mason digest\" with before_release, give him its list, and start this again on his yes (CLAUDE.md)." \
+            echo "Start the workflow \"Mason digest\" with before_release, give him its list, and start this again on his yes, or without waiting where CLAUDE.md allows it." \
               | tee -a "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
