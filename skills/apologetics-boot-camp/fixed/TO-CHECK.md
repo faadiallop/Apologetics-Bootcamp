@@ -103,6 +103,7 @@ Three kinds of point recur in every group:
 4. Lines the writer made, where the material records none:
     - `know-them-12`: the restatement of his view is put together from the SOP.
     - `their-answers-2`: that nothing is left to lift. Bank row 60 records only the rest, that our keeping holds us under Christ's blood.
+    - `their-answers-4`, in its second half: that Christ waits for Israel to repent. A reviewer expects it; none of the group's pages or videos that were read says it.
     - `tactic-rescues`: the shifted burden has no example of his. The nearest are bank rows 52 and 108, where he asks for a verse; a trainee who has made the claim owes him one.
     - `argument-19`: "Suppose I am. Is the curse off Israel?", to a man who tells the trainee what he is.
     - `tactic-turnabout`: "Are you saying that you keep them all?"
@@ -116,3 +117,4 @@ Three kinds of point recur in every group:
     - `tactic-suicide`: the question leans on Leviticus 16:16 and 30. Against it stands Hebrews 9:7, that the high priest offered blood for sins "committed in ignorance." The SOP's answer is Leviticus's own words, "rebellious acts" and "all their sins"; Leviticus 6:1–7, where a knowing sin is forgiven; and Hebrews 9:15. His King James has "the errors of the people" in Hebrews 9:7.
 6. `bridge-5` comes from the training plan and the bank's table of what moved people, not from the SOP's Turn to Christ.
 7. **What the pieces leave alone, on purpose.** They never argue about ancestry, and they take no side on who "Israel" is now, on the Sabbath, on whom Christ died for, or on whether "us" in Galatians 3:13 means Israel or every believer. Faithful interpreters differ on these, and the argument stands without them.
+8. **Length.** Twenty-two of the 105 lesson pieces go past the three sentences that `README.md` allows: `argument-3` has nine very short ones, and the others have four. No other group has more than two such pieces. Two reviewers saw this and let it stand, and one says that each can be followed at a single hearing.
