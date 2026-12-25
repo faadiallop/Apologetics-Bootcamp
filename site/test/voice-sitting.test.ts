@@ -35,6 +35,8 @@ async function open({ stored = ON_DEVICE, iphone = false, load = async () => {},
   const heard = {
     loads: 0, made: [] as string[], browser: [] as string[], cancels: 0, sessions: [] as string[], mics: 0, contexts: 0, reloads: 0, hidden: false, frozen: null as number | null,
     long: [] as (() => void)[], answers: [...turns], fail, seconds, refused: 0, stopped: 0, now: () => 0,
+    // What the stand-in voice waits for before it gives a sentence's sound.
+    making: null as Promise<void> | null,
   };
   const program = { PhononTTS: { load: async () => {
     heard.loads++;
@@ -44,6 +46,7 @@ async function open({ stored = ON_DEVICE, iphone = false, load = async () => {},
       synth: async () => new Float32Array(48000),
       async *stream(text: string) {
         if (heard.made.push(text) === heard.fail) throw new Error("the voice failed");
+        if (heard.making) await heard.making;
         yield new Float32Array(Math.round(24000 * heard.seconds));
       },
     };
@@ -332,6 +335,54 @@ describe("C20: Start this practice, tapped while Replay speaks, keeps the microp
   });
 });
 
+// A reply whose parts the test sends when it likes.
+function inParts() {
+  let sent!: ReadableStreamDefaultController<Uint8Array>;
+  const body = new ReadableStream<Uint8Array>({ start: (c) => { sent = c; } });
+  return {
+    answer: () => new Response(body, { headers: { "content-type": "text/event-stream" } }),
+    send: (event: object) => sent.enqueue(new TextEncoder().encode(`data: ${JSON.stringify(event)}\n\n`)),
+  };
+}
+
+describe("the wait between the member's goodbye and the coaching", () => {
+  for (const [voice, stored] of [["new", ON_DEVICE], ["browser's", {}]] as const) {
+    it(`is shown as a wait with no Time out, and the coaching is then said, in the ${voice} voice`, async () => {
+      const reply = inParts();
+      const t = await open({ stored, turns: [reply.answer] });
+      await startPractice(t);
+      reply.send({ say: "Here's Bilal. <member>Peace be with you.</member> " });
+      await t.wait(300);
+      const said = () => [...t.heard.made, ...t.words()];
+      expect(said()).toEqual(["Here's Bilal.", "Peace be with you."]);
+      expect(t.text("live-head")).toBe("Thinking…");
+      expect(t.text("centre")).toBe("");
+      t.heard.seconds = 20;
+      reply.send({ say: "Coach here. " });
+      await t.wait(200);
+      expect(said().at(-1)).toBe("Coach here.");
+      expect(t.text("live-head")).toBe("Coach is speaking");
+    });
+  }
+
+  const NOT_THEN = {
+    "while more of the member's words may come": { begin: startPractice, say: "Here's Bilal. <member>Peace be with you. " },
+    "in a round of the training": { begin: (t: Awaited<ReturnType<typeof open>>) => t.start(), say: "Here's Bilal. <member>Peace be with you.</member> " },
+  };
+  for (const [when, { begin, say }] of Object.entries(NOT_THEN)) {
+    it(`is not shown ${when}`, async () => {
+      const reply = inParts();
+      const t = await open({ turns: [reply.answer] });
+      await begin(t);
+      reply.send({ say });
+      await t.wait(300);
+      expect(t.heard.made).toEqual(["Here's Bilal.", "Peace be with you."]);
+      expect(t.text("live-head")).toBe("Bilal is speaking");
+      expect(t.text("centre")).toBe("Time out");
+    });
+  }
+});
+
 describe("C30: a practice started while the coach is still speaking goes on to the trainee's turn", () => {
   const streamed = (answer: typeof COACHED) => () => new Response(
     [{ say: answer.reply }, { end: { status: 200, ...answer } }].map((e) => `data: ${JSON.stringify(e)}\n\n`).join(""),
@@ -421,6 +472,16 @@ describe("C21: an iPhone page that has spoken in the browser's voice keeps it un
     await t.wait();
     await t.start();
     expect(t.heard.made).toEqual(SENTENCES);
+  });
+
+  it("says that the new voices didn't work, not that they are ready, where they wouldn't load", async () => {
+    const t = await open({ iphone: true, load: async () => { throw new Error("no connection"); } });
+    await t.start();
+    t.page.click("#centre");
+    await t.wait();
+    expect(t.words()).toEqual(SENTENCES);
+    await t.end();
+    expect(t.text("voice-home")).toBe(`${DIDNT}Try again`);
   });
 
   it("says nothing of it on an iPhone whose page has not spoken in the browser's voice", async () => {
@@ -652,4 +713,30 @@ describe("#547, C2: the microphone isn't asked for while the new voice speaks", 
     await t.wait(1200);
     expect(asked).toBe(1);
   });
+
+  for (const [slowly, making] of [["", null], [", and is still being made when that one ends", new Promise<void>(() => {})]] as const) {
+    it(`waits through a sentence that came while the one before it was sounding${slowly}`, async () => {
+      const reply = inParts();
+      const t = await open({ iphone: true, hearing: "flux", seconds: 1, turns: [reply.answer] });
+      const w = t.page.window as any, now = w.Date.now.bind(w.Date);
+      const track = { muted: false, onmute: null as (() => void) | null, stop() {} };
+      let asked = 0, ahead = 0;
+      w.Date.now = () => now() + ahead;
+      w.navigator.mediaDevices.getUserMedia = async () => { asked++; return { getTracks: () => [track] }; };
+      await t.start();
+      reply.send({ say: "The first sentence. " });
+      await t.wait(300);
+      Object.assign(t.heard, { seconds: 20, making });
+      reply.send({ say: "The second sentence. " });
+      await t.wait(300);
+      expect(t.heard.made).toEqual(["The first sentence.", "The second sentence."]);
+      track.muted = true;
+      track.onmute!();
+      ahead = 51_000;
+      // The first sentence ends, and the page looks once a second.
+      await t.wait(2000);
+      expect(asked).toBe(1);
+      // Its waits alone take most of the usual five seconds.
+    }, 20_000);
+  }
 });

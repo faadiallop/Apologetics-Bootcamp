@@ -262,6 +262,21 @@ describe("C9: a device that can't run the voice", () => {
     expect(storedFiles(d).sort()).toEqual([...FILES].sort());
   });
 
+  it("says it didn't work, with Try again, where a voice that has run here won't load at one opening", async () => {
+    const d = device(), reloads: string[] = [];
+    const first = await open(d);
+    await download(first);
+    const dropped = await open(d, { stored: stored(first), program: wontStart, reloads });
+    expect(text(dropped, "voice-home")).toBe(`${FAILED}Try again`);
+    await new Promise((r) => setTimeout(r, 100));
+    expect(dropped.document.getElementById("announce")!.textContent).toBe(FAILED);
+    dropped.click('#voice-home [data-voice="reload"]');
+    expect(reloads).toEqual(["reload"]);
+    const later = await open(d, { stored: stored(dropped) });
+    expect(text(later, "voice-home")).toBe("");
+    expect(asked(later)).toEqual([]);
+  });
+
   it("offers nothing and says nothing where the voice was never downloaded and there is no WebGPU", async () => {
     for (const side of ["welcome", "train"] as const) {
       const page = await open(device({ gpu: false }), { side });
