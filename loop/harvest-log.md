@@ -108,7 +108,7 @@ Scheduled run. **No video was read.** The vidIQ balance was again 0 credits (0 o
 
 ## 2026-12-25: Hebrew Israelites (at the owner's direction, not by the scheduled run)
 
-Read for the new group's first bank, 146 rows. Five videos were read in full through vidIQ (25 credits; 50 of 150 were left, and they renew Jan. 24, 2027). Most of the other rows come from the groups' own pages and lesson notes, two blogs' comments, and a podcast's published transcript; the rest come from recorded conversations, news and Christians' own reports. Each is linked in its row.
+Read for the new group's first bank, 146 rows. Five videos were read in full through vidIQ (25 credits; 50 of 150 were left, and they renew Jan. 24, 2027). Most of the other rows come from the groups' own pages and lesson notes, the comments on two Jude 3 Project articles, and a podcast's published transcript; the rest come from recorded conversations, news and Christians' own reports. Each is linked in its row.
 
 **Videos read**
 

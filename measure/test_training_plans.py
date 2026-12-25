@@ -4,9 +4,13 @@ Run: python3 -m unittest discover -s measure -p 'test_*.py'"""
 import glob
 import os
 import re
+import sys
 import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, "measure"))
+import checks  # noqa: E402
+
 SOPS = os.path.join(ROOT, "skills", "apologetics-boot-camp", "sops")
 WORD = re.compile(r"\bopponents?\b", re.IGNORECASE)
 
@@ -140,6 +144,42 @@ class ExpertsAndFactsNotInSets(unittest.TestCase):
                 christ = [cells for _, name, cells, _ in stage_rows(path) if name == "Turn to Christ"]
                 self.assertEqual(len(christ), 1)
                 self.assertRegex(" ".join(christ[0]), r"Stages 3[–-]10\b")
+
+
+# A row's opening mark names the kinds of member who may say it, as the site reads it (topicRowsFor, site/src/practice.ts).
+MARK = re.compile(r"(?m)^\| (\d+) \| \*([^*|]+):\*")
+PERSONA = re.compile(r"(?m)^\| ([^|]+?) \| ([^|]+?) \| [^|]+ \|$")
+
+
+def read(path):
+    with open(path, encoding="utf-8") as f:
+        return f.read()
+
+
+def rows_named(cell):
+    """The bank rows that a cell of a plan names, without the numbers of a chapter or verse, or of a label such as "(ch. 9)"."""
+    tail = checks.REF_RE.sub(" ", cell[cell.find("row"):]) if "row" in cell else ""
+    tail = re.sub(r"\((?![^()]*\brow)[^()]*\)", " ", tail)
+    return [int(n) for n in re.findall(r"(?<![\w.:-])\d+(?![\w:-])", tail)]
+
+
+class RowsHisMemberMaySay(unittest.TestCase):
+    def test_a_drill_names_only_rows_that_a_member_open_to_him_may_say(self):
+        """Until he has debriefed two real conversations he meets only his group's first three kinds of member
+        (20-response-bank.md, "Personas"). A drill that names another kind's row has no one to say it."""
+        kinds = PERSONA.findall(read(os.path.join(SOPS, "20-response-bank.md")))
+        for group, path in group_plans().items():
+            sop = re.match(r"## Training plan: (?:The )?(.+)", read(path)).group(1)
+            mine = [kind for name, kind in kinds if name == sop]
+            # Icon Veneration's first is one of two, by the church he trains for.
+            open_to_him = mine[:4 if group == "icon-veneration" else 3]
+            marks = {int(n): mark.lower() for n, mark in MARK.findall(read(os.path.join(SOPS, group, f"20-response-bank-{group}.md")))}
+            named = [(stage, n) for stage, _, cells, _ in stage_rows(path) for cell in cells[2:4] for n in rows_named(cell)]
+            with self.subTest(group=group):
+                self.assertGreaterEqual(len(mine), 3, "the group's kinds of member")
+                for stage, n in named:
+                    theirs = [kind for kind in mine if kind.lower() in marks.get(n, "")]
+                    self.assertTrue(not theirs or set(theirs) & set(open_to_him), f"stage {stage}: only {theirs} may say row {n}")
 
 
 if __name__ == "__main__":

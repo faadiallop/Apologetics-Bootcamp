@@ -36,11 +36,11 @@ expect: That Black Americans, often with Hispanic and Native American people, ar
 
 ## background-2
 
-say: Surveys differ, but in 2023 nine percent of Black Americans called themselves Hebrew Israelites, and about a quarter held the belief.
+say: Surveys differ, but in 2023 about a quarter of Black Americans held this belief, and nine percent held it and called themselves Hebrew Israelites.
 
 check: Is the belief held only by people who take the name?
 
-expect: No; in 2023 about a quarter of Black Americans held it, though only nine percent took the name.
+expect: No; in 2023 about a quarter of Black Americans held it, but only nine percent held it and took the name.
 
 ## background-3
 
@@ -84,7 +84,7 @@ expect: The teaching that his people are Israel. (The Most High is God the Fathe
 
 ## foundation-1
 
-say: The error is an old one. When the first Gentiles believed, some told them, "Unless you are circumcised according to the custom of Moses, you cannot be saved," Acts fifteen, verse one. Paul called such teaching "a different gospel," Galatians one, verse six.
+say: The error is an old one. When the first Gentiles, people of other nations, believed, some told them, "Unless you are circumcised according to the custom of Moses, you cannot be saved," Acts fifteen, verse one. Paul called such teaching "a different gospel," Galatians one, verse six.
 
 check: What did Paul call the teaching that a man must be circumcised to be saved?
 
@@ -148,7 +148,7 @@ expect: What he needed to hear that no one said, or any question that lets him g
 
 ## foundation-9
 
-say: When he speaks of slavery, call what was done wicked. Men were stolen and sold, and Moses' law says, "Whoever kidnaps another man must be put to death," Exodus twenty-one, verse sixteen.
+say: When he speaks of slavery, call what was done wicked. People were stolen and sold, and Moses' law says, "Whoever kidnaps another man must be put to death," Exodus twenty-one, verse sixteen.
 
 check: When he speaks of slavery, what do you call what was done?
 
@@ -348,7 +348,7 @@ expect: "The cross," because men have been lynched on trees. (And Moses speaks o
 
 ## argument-10
 
-say: The prophets said it first. Isaiah says of God's Servant that "the LORD has laid upon Him the iniquity of us all," Isaiah fifty-three, verse six, and that he is made "a guilt offering," like the ram in Leviticus six. And God answers Daniel with the Messiah, who will be "cut off," that is, put to death, Daniel nine, verse twenty-six.
+say: The prophets said it first. Isaiah says of Christ, God's Servant, that "the LORD has laid upon Him the iniquity of us all," Isaiah fifty-three, verse six, and that he is made "a guilt offering," like the ram in Leviticus six. And God answers Daniel with the Messiah, who will be "cut off," that is, put to death, Daniel nine, verse twenty-six.
 
 check: What does Isaiah say that the LORD laid on him?
 
@@ -396,7 +396,7 @@ expect: To Daniel 9, to ask what Daniel pleads, and then to Isaiah 53.
 
 ## argument-16
 
-say: Read from his King James, and read on, for many proofs stop early. The Israel of God teaches Psalm forty-four, verses nine to fourteen, as the curse. Verse seventeen says, "All this has come upon us, though we have not forgotten You."
+say: Read from his King James, and read on, for many proofs stop early. A group called The Israel of God teaches Psalm forty-four, verses nine to fourteen, as the curse. Verse seventeen says, "All this has come upon us, though we have not forgotten You."
 
 check: Why do you read on past the verse he quotes?
 
@@ -580,7 +580,7 @@ expect: Does it leave the curse on, or grant that Christ took it off?
 
 ## their-answers-2
 
-say: He may say that nothing is left to lift, but that our keeping holds us under Christ's blood. The Israel of God teaches so. Don't take it for a yes; ask, "On the day you break a commandment, what do you stand on: your obedience, or Christ's blood?"
+say: He may say that nothing is left to lift, but that our keeping holds us under Christ's blood. Don't take it for a yes; ask, "On the day you break a commandment, what do you stand on: your obedience, or Christ's blood?"
 
 check: He says that our keeping holds us under Christ's blood. What do you ask him?
 
@@ -620,11 +620,11 @@ expect: Is Israel all those families, or one of them? (In Amos 3:2 God sets Isra
 
 ## their-answers-7
 
-say: He may say that the nations are blessed, but not saved. Let Paul say what the blessing is: God "would justify the Gentiles by faith," that is, count them righteous, Galatians three, verse eight.
+say: He may say that the nations are blessed, but not saved. Let Paul say what the blessing is: God "would justify the Gentiles by faith," that is, count them righteous, Galatians three, verse eight. If he says that this is not salvation, read Isaiah forty-nine, verse six: God makes his Servant "a light for the nations, to bring My salvation to the ends of the earth."
 
 check: He says that the nations are blessed, but not saved. What do you read him?
 
-expect: Galatians 3:8: God would justify the Gentiles by faith, that is, count them righteous.
+expect: Galatians 3:8: God would justify the Gentiles by faith, that is, count them righteous. (If he says that this is not salvation: Isaiah 49:6, "to bring My salvation to the ends of the earth.")
 
 ## their-answers-8
 
@@ -636,7 +636,7 @@ expect: Did he redeem us, or give us the chance to redeem ourselves?
 
 ## their-answers-9
 
-say: He may say that only Israel can repent. Have him read what the church in Jerusalem said of Cornelius, a Roman soldier: "God has granted even the Gentiles repentance unto life," Acts eleven, verse eighteen. If he says that Cornelius was an Israelite, read that the men with Peter "were astounded," Acts ten, verse forty-five, and ask, "Then what shocked them?"
+say: He may say that only Israel can repent. Have him read what the church in Jerusalem said when Peter had preached to Cornelius, a Roman soldier: "God has granted even the Gentiles repentance unto life," Acts eleven, verse eighteen. If he says that Cornelius was an Israelite, read that the men with Peter "were astounded," Acts ten, verse forty-five, and ask, "Then what shocked them?"
 
 check: What do you have him read if he says that only Israel can repent?
 
@@ -652,7 +652,7 @@ expect: Either: did Christ redeem us from the curse, or from the remedy? Or: whi
 
 ## their-answers-11
 
-say: He may say that to obey is better than sacrifice. It is, and if we had obeyed, we would need no sacrifice. But we have not, and One did: Christ came to do God's will, and by that will we are made holy, Hebrews ten, verse ten.
+say: He may say that to obey is better than sacrifice. It is, and if we had obeyed, we would need no sacrifice. But we have not, and One did: Christ came to do God's will, and by that will we are made holy, through the sacrifice of his body once for all, Hebrews ten, verse ten.
 
 check: How do you answer that to obey is better than sacrifice?
 
@@ -684,7 +684,7 @@ expect: Hear him. (Then: Christ's own people suffer too, and nothing parts them 
 
 ## their-answers-15
 
-say: His strongest answer is Deuteronomy thirty: return and obey, and God will bring you back from captivity, which to him is life in America and other lands. Grant it. God does call his people: "Return to Me, and I will return to you," Malachi three, verse seven. And he does restore them.
+say: His strongest answer is Deuteronomy thirty: return and obey, and God will bring you back from captivity, which to him is life in America and other lands. Grant the promise. God does call his people: "Return to Me, and I will return to you," Malachi three, verse seven. And he does restore them.
 
 check: What do you grant him first?
 
@@ -756,7 +756,7 @@ expect: He went away sad, and Jesus said that with man it is impossible, but wit
 
 ## their-answers-24
 
-say: He may say that faith without works is dead. Amen: such faith saves no one, and a man is "justified by his deeds and not by faith alone," James two, verse twenty-four. But have him read the verse before, "Abraham believed God, and it was credited to him as righteousness," and ask, "When was that: in Genesis fifteen, or when he offered Isaac, in Genesis twenty-two?" His works showed his faith; they did not buy his place.
+say: He may say that faith without works is dead. Amen: such faith saves no one, and a man is "justified by his deeds and not by faith alone," James two, verse twenty-four: his deeds show his faith. But have him read the verse before, "Abraham believed God, and it was credited to him as righteousness," and ask, "When was that: in Genesis fifteen, or when he offered Isaac, in Genesis twenty-two?" His works did not buy his place.
 
 check: When did God count Abraham righteous?
 
@@ -782,9 +782,9 @@ expect: When you sin tomorrow, who speaks for you? (We have an advocate.)
 
 say: He may say that Peter warned of people who twist Paul. He did, and he warned of "the error of the lawless"; so do we. But Peter says what Paul says, that everyone who believes in Christ is forgiven, and he counts Paul's letters with "the rest of the Scriptures," Second Peter three, verses sixteen and seventeen.
 
-check: With what does Peter count Paul's letters?
+check: What does Peter say, just as Paul does?
 
-expect: With the rest of the Scriptures. (And Peter says what Paul says: everyone who believes in Christ is forgiven.)
+expect: That everyone who believes in Christ is forgiven. (And he counts Paul's letters with the rest of the Scriptures.)
 
 ## their-answers-28
 
@@ -817,6 +817,14 @@ say: He may say, "That's the white man's God." Hear him, for some did use the Bi
 check: After you hear him, what do you read with him?
 
 expect: Acts 8, where a man from Ethiopia is baptized before Acts tells of the gospel in Europe.
+
+## their-answers-32
+
+say: You don't have to remember every answer. When none comes to mind, ask yourself the one question: does what he said leave the curse on, or grant that Christ took it off?
+
+check: What do you ask yourself when you can't remember an answer?
+
+expect: Does it leave the curse on, or grant that Christ took it off? (If it is on, what did Christ do on the cross? If it is off, what is left for our obedience to lift?)
 
 ## gospel-1
 
@@ -870,9 +878,9 @@ expect: That he might gain Christ and be found in him, with a righteousness thro
 
 say: Call him to Christ: "Repent and believe in the gospel!", Mark one, verse fifteen. To Israel United in Christ, repenting means keeping the commandments, so say what you mean: turn to God, and trust Christ. Obedience follows, from a new heart.
 
-check: Where does obedience come from?
+check: When you call him to repent and believe, what do you say you mean?
 
-expect: From a new heart, after he comes to Christ; it follows, and does not earn.
+expect: Turn to God, and trust Christ. (Obedience follows, from a new heart; it does not earn.)
 
 ## gospel-8
 
