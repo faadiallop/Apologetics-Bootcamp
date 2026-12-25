@@ -480,7 +480,7 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
     if (!problems.length) cardWrite = { body: card, fields: JSON.stringify(merged) };
     else if (save.card) cardWrite = { body: card, fields: own?.fields ?? null };
     if (problems.length) console.warn(JSON.stringify({ event: "card fields refused", user: user.id, session: sessionId, problems: problems.slice(0, 12) }));
-    return { card, fields: problems.length ? null : merged, problems };
+    return { card, fields: problems.length ? null : merged, problems, before: newest.fields };
   };
 
   // The page drops a round it still shows when the answer comes from another session than the one it asked with.

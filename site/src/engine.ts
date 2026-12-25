@@ -2,7 +2,7 @@ import { oneAskFilter, withOneAsk } from "./hint";
 import { labelFilter, withoutLabel } from "./markup";
 import { memberName, ownNameFilter, withoutOwnName } from "./member-name";
 import { keptNames, ungivenNamesFilter, withoutUngivenNames } from "./given-names";
-import { CROSSINGS_COUNTED, CROSSINGS_NEEDED, TACTIC_NAMES, memberInHand } from "./card";
+import { CROSSINGS_COUNTED, CROSSINGS_NEEDED, TACTIC_NAMES, changedFields, memberInHand } from "./card";
 import type { CardSave } from "./card";
 import { callingRules, pressedRules, topicRule } from "./materials";
 import type { Topic } from "./practice";
@@ -120,6 +120,8 @@ export interface Session extends SessionState {
   first?: string;
   // What was brought over from the earlier sittings, for the next to bring on.
   carried?: Exchange[];
+  // The words of his written card as the coach was last given them, in the opening message or a note.
+  told?: string;
 }
 
 /** One reply of the coach's, with the trainee's line before it if he said one. saved: his written card was saved in it. */
@@ -174,6 +176,7 @@ export function newSession(card: string | null, today: string, fields: Record<st
     lines: [],
     roundStart: null,
     mode: "training",
+    ...(card ? { told: card } : {}),
     header: trainingHeader(today, (writtenCard(card, fields) || "He has no card for this group yet.") + cardFields(fields)),
   };
 }
@@ -197,6 +200,7 @@ export function nextSitting(previous: Session, card: string | null, fields: Reco
     // A note that his card was saved says nothing the card itself does not.
     pending: previous.pending?.filter((n) => !n.startsWith(CARD_SAVED)),
     carried,
+    ...(card ? { told: card } : {}),
     ...(first ? { first } : {}),
     header: trainingHeader(today, UNDER_WAY + (written ? ` ${written}` : "") + cardFields(fields) + countsNote(fields) +
       (said ? `\n\nWhat was last said between you, before this sitting:\n${said}` : "") + round),
@@ -230,17 +234,25 @@ export interface Kept {
   card: string;
   fields: Record<string, unknown> | null;
   problems: string[];
+  // The fields the site held before this save; none, and the coach has been given none.
+  before?: Record<string, unknown> | null;
 }
 
 export type Keep = (save: CardSave, ended?: string, member?: number | null) => Promise<Kept>;
 const keepAsSent: Keep = async (save) => ({ card: save.card ?? "", fields: save.fields, problems: [] });
 
 const CARD_SAVED = "in your last turn you saved his card.";
-export const SAVED = (card: string, fields: Record<string, unknown> | null = null, wordsChanged = true) =>
-  CARD_SAVED + " It is now his newest card, in place of any earlier one." +
-  (wordsChanged ? `\n\nThe written card:\n\n${card}` : " Its written card is unchanged.") +
-  (fields ? `\n\nIts fields, as the website now holds them:\n${JSON.stringify(fields)}` : "") +
-  countsNote(fields);
+/** What a save changed: newWords, the written card's words are new to the coach; before, the fields he was given. */
+export const SAVED = (card: string, fields: Record<string, unknown> | null = null, newWords = true, before: Record<string, unknown> | null = null) => {
+  const words = newWords ? `\n\nThe written card:\n\n${card}` : "";
+  const changed = fields && before ? changedFields(before, fields) : fields;
+  const given = changed && Object.keys(changed).length
+    ? `\n\n${before ? "The fields that changed" : "Its fields"}, as the website now holds them:\n${JSON.stringify(changed)}`
+    : "";
+  return CARD_SAVED + (words || given
+    ? " Below is what changed in it, and the rest stands as you were last told it: that is now his newest card."
+    : " Nothing in it changed: all of it stands as you were last told it.") + words + given + countsNote(fields);
+};
 
 // The count the site worked out from his round results, to tell him in place of any of the coach's own.
 function countsNote(fields: Record<string, unknown> | null): string {
@@ -430,7 +442,12 @@ export async function takeTurn(session: Session, text: string, models: Models, s
   if (coach.save) {
     kept = await keep(coach.save, coach.roundEnded, session.member ?? null);
     if (coach.save.card) session.lines.at(-1)!.saved = true;
-    session.pending.push(kept.problems.length ? INVALID(kept.problems, Boolean(coach.save.card)) : SAVED(kept.card, kept.fields, Boolean(coach.save.card)));
+    if (kept.problems.length) session.pending.push(INVALID(kept.problems, Boolean(coach.save.card)));
+    else {
+      const newWords = Boolean(kept.card) && kept.card !== session.told;
+      session.pending.push(SAVED(kept.card, kept.fields, newWords, kept.before));
+      if (newWords) session.told = kept.card;
+    }
   } else if (coach.cardCutOff) session.pending.push(NOT_SAVED);
 
   session.second = coach.practiceEnd?.again ?? null;
