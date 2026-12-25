@@ -21,11 +21,13 @@ export function parseRound(text) {
   const practice = /\*\*Reaches a practice conversation:\*\*\s*yes/i.test(text);
   const material = /\*\*Grader holds the group's material:\*\*\s*yes/i.test(text);
   const practiceTopic = text.match(/\*\*Practice topic:\*\*\s*`([^`]+)`/)?.[1] ?? "";
+  // The trainee goes home and comes back the next day for this many turns; 0 where the file asks for no return.
+  const comesBack = Number(text.match(/\*\*Comes back the next day for:\*\*\s*(\d+)/)?.[1] ?? 0);
   const statements = numbered(section("What the grader checks"));
   const questions = numbered(section("What the trainee is asked afterwards"));
   const name = trainee.match(/^You are ([A-Z][a-z]+)\b/)?.[1] ?? "";
   return {
-    group, turns, trainee, statements, questions, name, tester: statements.length === 0,
+    group, turns, comesBack, trainee, statements, questions, name, tester: statements.length === 0,
     card, cap: Number.isFinite(cap) ? cap : null, practice, practiceTopic, material,
   };
 }
