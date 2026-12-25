@@ -100,6 +100,22 @@ export async function sittingsStarted(db: D1Database, user: string, now: Date): 
   return { today: row?.today ?? 0, month: row?.month ?? 0 };
 }
 
+/** The session's latest sitting, with the count of those he has begun, read in one trip. */
+export async function sittingAndStarted(db: D1Database, user: string, session: string, now: Date): Promise<{ latest: Sitting | null; started: Started }> {
+  const today = utcDay(now);
+  const row = await db
+    .prepare(
+      `SELECT started.today, started.month, latest.id, latest.mode, latest.started_at, latest.last_at, latest.turns, latest.cost_micros, latest.listen_ms, latest.closed_at
+       FROM (SELECT COALESCE(SUM(CASE WHEN day = ?2 THEN 1 ELSE 0 END), 0) AS today, COUNT(*) AS month FROM sittings WHERE user_id = ?1 AND day >= ?3) AS started
+       LEFT JOIN (SELECT * FROM sittings WHERE user_id = ?1 AND session_id = ?4 ORDER BY id DESC LIMIT 1) AS latest ON 1`,
+    )
+    .bind(user, today, today.slice(0, 8) + "01", session)
+    .first<Sitting & Started>();
+  if (!row) return { latest: null, started: { today: 0, month: 0 } };
+  const { today: begunToday, month, ...latest } = row;
+  return { latest: latest.id === null ? null : latest, started: { today: begunToday, month } };
+}
+
 export const sittingsLeft = (started: Started) => ({
   today: Math.max(0, SITTINGS_A_DAY - started.today),
   month: Math.max(0, SITTINGS_A_MONTH - started.month),

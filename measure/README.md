@@ -29,8 +29,6 @@ What a script can settle. Run `python3 measure/checks.py` from the repo. It repo
 | `fixed-pieces` | Every fixed piece can be used as its README lays out: allowed names in order, say, check and expect once each, the word limits, no markup read aloud. A file written from an older copy of the skill is listed for a person to look at |
 | `skill-length` | SKILL.md is under 500 lines |
 
-One check is left to the run that syncs the *Apologetics SOPs* doc: that each tab matches its file (CLAUDE.md).
-
 ### 2. Conversation tests (`measure/evals/`)
 
 Each test hands the coach one moment and checks what it does next. Each is a folder in the layout that skill-creator and `claude plugin eval` read: `prompt.md`; `case.yaml`, which says what a good result is and which part of the skill it guards; one statement per file in `graders/`; and the transcript and the trainee's card in `files/`. What is pure form, which no wording can dodge (a heading, a bullet point or a table, a name with a colon before a line, a reply past a word ceiling), is a free check: a regex grader (`type: regex`, `target: last_message`) that a script decides, with no model and no cost. Words that carry meaning stay with a model, since they can be said another way. `python3 measure/agreement.py free FOLDER` tries the free checks on the replies of a stored run before they count.

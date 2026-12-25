@@ -411,13 +411,13 @@ const firstToFind = (searches: Promise<Asked | null>[]) => new Promise<Asked>((g
  *  waits on his next call. findAnswer looks for her lines that give an answer; within: the tools were answered within the call (the local
  *  bridge), so the ending comes from the call's own ended. */
 export function coachWith(record: Record, tools: Set<string>, group: GroupId | undefined, call: CallCoach, findAnswer?: AnswerCheck, within = false, fits?: FitCheck): Models {
-  type Asking = { say?: Say; underWay?: boolean; canTry?: () => boolean; ready?: Ready; leaving?: (coaching: Prepared) => void };
+  type Asking = { say?: Say; underWay?: boolean; canTry?: () => boolean; ready?: Ready; heard?: string; leaving?: (coaching: Prepared) => void };
   // Every asking begun, for a turn that ends before all of them are back (Models, settled).
   const begun: Promise<unknown>[] = [];
   const coach = {
     /** One turn of the coach's. leaving: the member has taken his leave and the trainee has not answered yet, so nothing
      *  is said, and it is told of the coaching (Models, prepare). */
-    async turn(history: ChatMessage[], { say = () => {}, underWay = false, canTry = () => false, ready, leaving }: Asking): Promise<CoachReply> {
+    async turn(history: ChatMessage[], { say = () => {}, underWay = false, canTry = () => false, ready, heard, leaving }: Asking): Promise<CoachReply> {
       const reply: CoachReply = { text: "" };
       const said: string[] = [];
       const lines = group ? conversationLines(history) : [];
@@ -494,7 +494,7 @@ export function coachWith(record: Record, tools: Set<string>, group: GroupId | u
         take(parts);
       };
 
-      const replies = toolReplies(lastWords(history), underWay);
+      const replies = toolReplies(heard ?? lastWords(history), underWay);
       // Her goodbye needs no answer of his, and his goodbye is the website's own words, so it is said before the coach is
       // asked anything: waiting for him took from 1.3 to 10.7 seconds.
       const parted = Boolean(group) && (Boolean(leaving) || partsFromHim(lines, ending.member));
@@ -689,7 +689,7 @@ export function coachWith(record: Record, tools: Set<string>, group: GroupId | u
     },
   };
   return {
-    coach: (history, say, underWay, canTry, ready) => coach.turn(history, { say, underWay, canTry, ready }),
+    coach: (history, say, underWay, canTry, ready, heard) => coach.turn(history, { say, underWay, canTry, ready, heard }),
     prepare: async (history, made) => void (await coach.turn(history, { leaving: made })),
     settled: () => Promise.allSettled(begun),
   };

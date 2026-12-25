@@ -4,7 +4,7 @@ import { makeAnswerCheck, makeBridgeCheck, makeFitCheck } from "./point-check";
 import { generateCode, hashCode, openCode, sealCode, same } from "./auth";
 import { GROUP_IDS, checkCard, dayIn, endsAPart, freshCard, lessonUnderWay, mergeCard, withCounts, zoneOf } from "./card";
 import type { GroupId } from "./card";
-import { PRACTICE_START, messagesFor, newPracticeSession, newSession, resumeTurn, sameDrillTurn, takeTry, takeTurn } from "./engine";
+import { PRACTICE_START, messagesFor, newPracticeSession, newSession, nextSitting, resumeTurn, sameDrillTurn, takeTry, takeTurn } from "./engine";
 import { keepPrepared, markLeave, takePrepared } from "./prepared";
 import { tryFinish } from "./ending";
 import type { Keep, Session } from "./engine";
@@ -21,10 +21,12 @@ import { costMicros, hearCostMicros, streamCostMicros } from "./pricing";
 import type { Usage, UsageRole } from "./pricing";
 import { check, daysLeftInMonth, limitsFromEnv, siteDailyAllowance } from "./quota";
 import type { Spend } from "./quota";
-import { CAPS, IDLE_MS, SITTINGS_A_DAY, closesAfter, ensureSittings, idle, latestSitting, listened, plan, refusal, sittingsLeft, sittingsStarted, utcDay } from "./sittings";
+import { CAPS, IDLE_MS, SITTINGS_A_DAY, closesAfter, ensureSittings, idle, latestSitting, listened, plan, refusal, sittingAndStarted, sittingsLeft, sittingsStarted, utcDay } from "./sittings";
 import type { Plan, Sitting } from "./sittings";
 import { ensureOwnAnswers, keepOwnAnswer, newestOwnAnswers, withoutNames } from "./own-answers";
 import { givenNames } from "./given-names";
+import { keepWait, onceAMinute, timesToTell, waitFigures } from "./waits";
+import { keepSooner, soonerFigures } from "./sooner";
 
 export interface Env {
   DB: D1Database;
@@ -51,6 +53,8 @@ const onSubscription = (env: Env, request: Request) =>
   env.COACH_ENGINE === "claude-code" && LOCAL_HOSTS.has(new URL(request.url).hostname);
 const noKey = (env: Env, request: Request) => !onSubscription(env, request) && !(env.ANTHROPIC_API_KEY ?? "").trim();
 const OWNER = "owner";
+// The version of the site that is live, as Cloudflare names it.
+const liveVersion = (env: Env) => env.VERSION?.id ?? "local";
 
 interface User {
   id: string;
@@ -162,17 +166,25 @@ const parsed = (text: string | null | undefined): Record<string, unknown> | null
   }
 };
 
-async function newestCard(env: Env, user: string, group: string): Promise<{ body: string | null; fields: Record<string, unknown> | null }> {
-  const body = await env.DB.prepare("SELECT body FROM cards WHERE user_id = ? AND grp = ? ORDER BY saved_at DESC LIMIT 1")
-    .bind(user, group)
-    .first<{ body: string }>();
-  const withFields = await env.DB.prepare(
-    "SELECT fields FROM cards WHERE user_id = ? AND grp = ? AND fields IS NOT NULL ORDER BY saved_at DESC LIMIT 1",
+// His newest card for the group, and with it, where asked, his newest training session for the group.
+async function newestCard(env: Env, user: string, group: string, withTraining = false) {
+  const training = withTraining
+    ? `SELECT id, state FROM sessions WHERE user_id = ?1 AND grp = ?2 AND state != '' AND id NOT LIKE '${PRACTICE_ID}%' ORDER BY updated_at DESC LIMIT 1`
+    : "SELECT NULL AS id, NULL AS state";
+  const row = await env.DB.prepare(
+    `SELECT (SELECT body FROM cards WHERE user_id = ?1 AND grp = ?2 ORDER BY saved_at DESC LIMIT 1) AS body,
+       (SELECT fields FROM cards WHERE user_id = ?1 AND grp = ?2 AND fields IS NOT NULL ORDER BY saved_at DESC LIMIT 1) AS fields,
+       training.state AS training
+     FROM (SELECT 1) LEFT JOIN (${training}) AS training ON 1`,
   )
     .bind(user, group)
-    .first<{ fields: string }>();
-  const fields = parsed(withFields?.fields);
-  return { body: body?.body ?? null, fields: fields && withCounts(fields) };
+    .first<{ body: string | null; fields: string | null; training: string | null }>();
+  const fields = parsed(row?.fields);
+  return {
+    body: row?.body ?? null,
+    fields: fields && withCounts(fields),
+    training: row?.training ? (JSON.parse(row.training) as Session) : null,
+  };
 }
 
 async function listCards(env: Env, user: User): Promise<Response> {
@@ -221,23 +233,36 @@ async function ownSession(env: Env, user: User, id: string): Promise<SessionRow 
   return row;
 }
 
-async function newerTraining(env: Env, user: User, id: string): Promise<string | null> {
-  const newer = await env.DB.prepare(
-    `SELECT newer.id FROM sessions AS newer JOIN sessions AS own ON own.user_id = newer.user_id AND own.grp = newer.grp
-     WHERE own.id = ?1 AND own.user_id = ?2 AND newer.updated_at > own.updated_at AND newer.state != ''
-       AND own.id NOT LIKE ?3 AND newer.id NOT LIKE ?3
-     ORDER BY newer.updated_at DESC LIMIT 1`,
+// Whether training is paused, and with it whether he has a newer session than this one for its group, and whether that
+// one is of the same training. A training begun on a device that held none of his sessions is a training apart.
+async function standing(env: Env, user: User, id: string): Promise<{ paused: boolean; newer: string | null; same: boolean }> {
+  const row = await env.DB.prepare(
+    `SELECT (SELECT value FROM settings WHERE key = 'kill') AS paused, found.id AS newer, found.same
+     FROM (SELECT 1) LEFT JOIN (
+       SELECT newer.id, COALESCE(json_extract(newer.state, '$.first'), newer.id) =
+                COALESCE(CASE WHEN own.state != '' THEN json_extract(own.state, '$.first') END, own.id) AS same
+       FROM sessions AS newer JOIN sessions AS own ON own.user_id = newer.user_id AND own.grp = newer.grp
+       WHERE own.id = ?1 AND own.user_id = ?2 AND newer.updated_at > own.updated_at AND newer.state != ''
+         AND own.id NOT LIKE ?3 AND newer.id NOT LIKE ?3
+       ORDER BY newer.updated_at DESC LIMIT 1) AS found ON 1`,
   )
     .bind(id, user.id, PRACTICE_ID + "%")
-    .first<{ id: string }>();
-  return newer?.id ?? null;
+    .first<{ paused: string | null; newer: string | null; same: number | null }>();
+  return { paused: row?.paused === "1", newer: row?.newer ?? null, same: Boolean(row?.same) };
 }
+
+/** Where his words, or the sound of them, go: the newest session of the same training. */
+const goesOnIn = (stands: { newer: string | null; same: boolean }, id: string) => (stands.newer && stands.same ? stands.newer : id);
 
 async function sessionStands(env: Env, user: User, url: URL): Promise<Response> {
   const id = url.searchParams.get("id") ?? "";
   const found = await ownSession(env, user, id);
-  return found instanceof Response ? found : json({ group: found.grp, id: (await newerTraining(env, user, id)) ?? id });
+  return found instanceof Response ? found : json({ group: found.grp, id: (await standing(env, user, id)).newer ?? id });
 }
+
+// The table of sessions has no index for finding his newest, and a release has no database step, so the Worker makes it.
+const SESSIONS_INDEX = "CREATE INDEX IF NOT EXISTS sessions_newest ON sessions (user_id, grp, updated_at)";
+const indexed = new WeakSet<object>();
 
 // What a turn writes of its sitting: the open one carried on, or a new one started, closing an idle one.
 type SittingTurn = { mode: string; open: Sitting | null; idleOne: Sitting | null; his: number; plan: Plan; left: { today: number; month: number };
@@ -284,7 +309,8 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
   const practice = !body?.session_id && body?.practice && typeof body.practice === "object" ? body.practice : null;
   if (!text && !resuming && !practice && !skipping) return json({ error: "Say something first." }, 400);
   if (text.length > MAX_MESSAGE) return json({ error: `Keep a message under ${MAX_MESSAGE} characters.` }, 400);
-  if (await killed(env)) return json({ error: "Training is paused for now.", reason: "paused" }, 503);
+  const stands = await standing(env, user, body?.session_id ?? "");
+  if (stands.paused) return json({ error: "Training is paused for now.", reason: "paused" }, 503);
   if (noKey(env, request)) return json({ error: NO_KEY, reason: "no key" }, 503);
 
   const now = new Date();
@@ -294,19 +320,22 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
   let session: Session;
   // The trainee's second try, made in words or skipped (blueprint #511, D6): it is not a turn of the coach's.
   let trying = false;
+  let lastTurnAt = 0;
+  let leftRound: number | null = null;
 
   if (id) {
-    const newer = await newerTraining(env, user, id);
-    if (newer && !resuming) return json({ error: TRAINED_SINCE, reason: "trained-since", session_id: id }, 409);
-    id = newer ?? id;
+    if (stands.newer && !resuming && !stands.same) return json({ error: TRAINED_SINCE, reason: "trained-since", session_id: id }, 409);
+    id = stands.newer ?? id;
     const found = await ownSession(env, user, id);
     if (found instanceof Response) return found;
     const row = found;
     group = row.grp;
     session = JSON.parse(row.state) as Session;
+    lastTurnAt = row.updated_at;
     const laterDay = dayIn(row.updated_at, zone) !== today;
     trying = !resuming && Boolean(session.second) && Boolean(text || skipping);
     if (skipping && !trying) return json({ error: "There is no second try to skip.", reason: "no-try", session_id: id }, 409);
+    leftRound = session.roundStart;
     if (again) text = sameDrillTurn(session);
     else if (resuming) text = resumeTurn(session, laterDay, today);
     else if (laterDay && !trying) text += `\n\n[Site note, not said by the trainee: today is ${today}. He has come back to this session after a break.]`;
@@ -320,10 +349,9 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
   } else {
     if (!GROUPS[group]) return json({ error: "Choose a group first.", groups: Object.keys(GROUPS) }, 400);
     id = crypto.randomUUID();
-    const newest = await newestCard(env, user.id, group);
-    session = newSession(newest.body, today, newest.fields);
+    const newest = await newestCard(env, user.id, group, true);
+    session = newest.training ? nextSitting(newest.training, newest.body, newest.fields, today) : newSession(newest.body, today, newest.fields);
   }
-  const sessionId = id;
 
   const limits = limitsFromEnv(env as Record<string, string | undefined>);
   const before = await spendSoFar(env, user.id, now);
@@ -333,18 +361,32 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
     return json({ error: verdict.message, reason: verdict.reason, session_id: body?.session_id }, 429);
   }
 
+  // His wait is kept only where it comes with his next words in the same conversation (blueprint #553, D5): not with a
+  // request that starts one, returns to one or opens a new sitting, since it belongs to another.
+  let sameConversation = Boolean(body?.session_id) && !resuming && body?.new_sitting !== true;
+
+  // A new sitting of a training is a session of its own (blueprint #553, D1).
+  const nextFrom = async (left: string) => {
+    if ((session.mode ?? "training") !== "training") return;
+    const newest = await newestCard(env, user.id, group);
+    session = nextSitting({ ...session, roundStart: leftRound }, newest.body, newest.fields, today, session.first ?? left);
+    id = crypto.randomUUID();
+    sameConversation = false;
+  };
+  // The owner has no sittings, so for him only the hour counts.
+  if (user.owner && body?.session_id && now.getTime() - lastTurnAt > IDLE_MS) await nextFrom(id!);
+
   // The owner has no sittings. Anyone else's turn goes on in the session's open sitting, or starts one.
   let sitting: SittingTurn | null = null;
   if (!user.owner) {
     await ensureSittings(env.DB);
-    const latest = body?.session_id ? await latestSitting(env.DB, user.id, sessionId) : null;
+    const { latest, started } = await sittingAndStarted(env.DB, user.id, body?.session_id ? id! : "", now);
     // A sitting that has closed is not carried on by the next words he says: only his tap on the page starts the next.
     if (latest && latest.closed_at !== null && body?.new_sitting !== true)
       return json({ error: SITTING_DONE, reason: "sitting-closed", session_id: body?.session_id }, 409);
     const goesOn = latest && latest.closed_at === null && !idle(latest, now.getTime()) ? latest : null;
     // A try after an hour idle is refused, and nothing is counted for it: it never starts a sitting of its own.
     if (trying && !goesOn) return json({ error: TRY_LATE, reason: "try-late", session_id: body?.session_id }, 409);
-    const started = await sittingsStarted(env.DB, user.id, now);
     if (!goesOn) {
       const refused = refusal(started, now, zone);
       if (refused) {
@@ -352,6 +394,8 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
         return json({ ...refused, session_id: body?.session_id }, 429);
       }
     }
+    if (!goesOn) sameConversation = false;
+    if (!goesOn && body?.session_id) await nextFrom(id!);
     const mode = session.mode ?? "training";
     const inProgress = mode === "practice" || session.roundStart !== null || (goesOn !== null && lessonUnderWay((await newestCard(env, user.id, group)).fields));
     // A resume, an again or a practice's start carries none of his words, so it is not one of his turns.
@@ -360,6 +404,8 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
     sitting = { mode, open: goesOn, idleOne: latest && !goesOn && latest.closed_at === null ? latest : null, his, plan: plan(counts, CAPS[mode]), counts,
       left: sittingsLeft(goesOn ? started : { today: started.today + 1, month: started.month + 1 }) };
   }
+
+  const sessionId = id!;
 
   const began = now.getTime();
   let firstWordMs: number | null = null;
@@ -444,9 +490,14 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
     if (!problems.length) cardWrite = { body: card, fields: JSON.stringify(merged) };
     else if (save.card) cardWrite = { body: card, fields: own?.fields ?? null };
     if (problems.length) console.warn(JSON.stringify({ event: "card fields refused", user: user.id, session: sessionId, problems: problems.slice(0, 12) }));
-    return { card, fields: problems.length ? null : merged, problems };
+    return { card, fields: problems.length ? null : merged, problems, before: newest.fields };
   };
 
+  // The page drops a round it still shows when the answer comes from another session than the one it asked with.
+  if (body?.session_id && id !== body.session_id) void send({ moved: true });
+
+  // The wait to keep, set once its turn is saved.
+  let wait: number | undefined;
   const work = (async () => {
     let result: Awaited<ReturnType<typeof takeTurn>> | null = null;
     let failure: unknown = null;
@@ -491,6 +542,7 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
       }
     }
     if (writes.length) await env.DB.batch(writes);
+    if (result && sameConversation) wait = previousWait;
 
     // An answer of the coach's own that was spoken is kept for the owner, with nothing of the trainee's. If it can't be
     // kept, the coaching has been spoken all the same, and the log says so (blueprint #511, C23).
@@ -561,12 +613,20 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
     .then(async (end) => {
       await send({ end });
       await writer.close().catch(() => {});
+      // Kept in a step of its own, with his answer on its way: nothing here waits for it until all else is under way.
+      const waitKept = wait === undefined ? undefined : keepWait(env.DB, liveVersion(env), mode, wait).catch((error) =>
+        console.error(JSON.stringify({ event: "wait not kept", user: user.id, session: id, error: String(error).slice(0, 300) })));
+      // Apart from his turn, which it must not undo. It is noted as made only once it is, so a later turn tries again.
+      const indexMade = indexed.has(env.DB) ? undefined : env.DB.prepare(SESSIONS_INDEX).run().then(() => indexed.add(env.DB)).catch((error) =>
+        console.error(JSON.stringify({ event: "index not made", error: String(error).slice(0, 300) })));
       if (session.preparing !== undefined) await makeReady(session.preparing).catch((error) =>
         console.error(JSON.stringify({ event: "coaching not made ready", user: user.id, session: id, error: String(error).slice(0, 300) })));
       if (practice && session.roundStart !== null) await models.warm?.().catch((error) =>
         console.error(JSON.stringify({ event: "coach not warmed", user: user.id, session: id, error: String(error).slice(0, 300) })));
       await models.settled?.();
       await Promise.all(lateWrites);
+      await waitKept;
+      await indexMade;
     });
   ctx.waitUntil(work);
 
@@ -584,12 +644,14 @@ async function sittingClosed(env: Env, user: User, session: string): Promise<boo
 }
 
 async function listen(request: Request, env: Env, user: User): Promise<Response> {
-  if (await killed(env)) return json({ error: "Training is paused for now.", reason: "paused" }, 503);
+  const asked = (request.headers.get("x-session") ?? "").slice(0, 64);
+  const stands = await standing(env, user, asked);
+  if (stands.paused) return json({ error: "Training is paused for now.", reason: "paused" }, 503);
   const now = new Date();
   const verdict = check(limitsFromEnv(env as Record<string, string | undefined>), await spendSoFar(env, user.id, now), daysLeftInMonth(now), user.owner);
   if (!verdict.ok) return json({ error: verdict.message, reason: verdict.reason }, 429);
 
-  const session = (request.headers.get("x-session") ?? "").slice(0, 64);
+  const session = goesOnIn(stands, asked);
   if (await sittingClosed(env, user, session)) return json({ error: SITTING_DONE, reason: "sitting-closed" }, 409);
 
   const pcm = new Uint8Array(await request.arrayBuffer());
@@ -634,11 +696,13 @@ async function openStream(hello: Hello, request: Request, env: Env, ctx: Executi
     if (hello.token) await refused(request, env);
     return { refused: { reason: "signed-out", error: "Sign in first." } };
   }
-  if (await killed(env)) return { refused: { reason: "paused", error: "Training is paused for now." } };
+  const asked = hello.session_id.slice(0, 64);
+  const stands = await standing(env, user, asked);
+  if (stands.paused) return { refused: { reason: "paused", error: "Training is paused for now." } };
   const now = new Date();
   const verdict = check(limitsFromEnv(env as Record<string, string | undefined>), await spendSoFar(env, user.id, now), daysLeftInMonth(now), user.owner);
   if (!verdict.ok) return { refused: { reason: verdict.reason, error: verdict.message } };
-  const session = hello.session_id.slice(0, 64);
+  const session = goesOnIn(stands, asked);
   if (await sittingClosed(env, user, session)) return { refused: { reason: "sitting-closed", error: SITTING_DONE } };
 
   const began = Date.now();
@@ -666,7 +730,12 @@ async function openStream(hello: Hello, request: Request, env: Env, ctx: Executi
   const connectMs = Date.now() - began;
   return {
     upstream: upstream as unknown as Socket,
-    spent: async ({ bytes, decidedMs }: Ending) => {
+    spent: async ({ bytes, decidedMs, sooner }: Ending) => {
+      // In a step of its own, which nothing waits for.
+      if (sooner)
+        ctx.waitUntil(keepSooner(env.DB, liveVersion(env), sooner).catch((error) => {
+          console.error(JSON.stringify({ event: "early start not kept", error: String(error).slice(0, 300) }));
+        }));
       const cost = streamCostMicros(bytes);
       const at = new Date();
       const usage = env.DB.prepare(
@@ -783,7 +852,7 @@ async function listSessions(env: Env, url: URL): Promise<Response> {
      LEFT JOIN cards c ON c.session_id = s.id
      LEFT JOIN (SELECT session_id, SUM(cost_micros) AS micros FROM usage WHERE user_id = ?1 AND role = 'listen' GROUP BY session_id) h
        ON h.session_id = s.id
-     WHERE s.user_id = ?1 ORDER BY s.updated_at DESC LIMIT 100`,
+     WHERE s.user_id = ?1 ORDER BY s.updated_at DESC LIMIT 500`,
   )
     .bind(user)
     .all<{ id: string; grp: string; turns: number; cost_micros: number; hearing_micros: number; created_at: number; updated_at: number; card: string | null }>();
@@ -829,6 +898,33 @@ async function removeOldConversations(env: Env, now: number): Promise<number> {
   return done.meta.changes ?? 0;
 }
 
+// Figures that can't be read leave the rest of the answer as it is.
+const unread = (event: string) => (error: unknown) => {
+  console.error(JSON.stringify({ event, error: String(error).slice(0, 300) }));
+  return null;
+};
+
+// What an earlier start of the coach would save and waste, without the number of answers, for the release's check.
+const soonerToTell = (db: D1Database, version: string) =>
+  onceAMinute(db, "sooner-figures", version, async () => (await soonerFigures(db, version)).levels ?? null);
+
+/** How long the release's check waits for those figures, both together. */
+const FIGURES_WAIT_MS = 3000;
+
+// The release's check, with how long trainees waited and how much sooner the coach could be started.
+async function coachChecked(request: Request, env: Env): Promise<Response> {
+  const answer = noKey(env, request) ? { ok: false, why: "key" } : await coachCheck(env.DB, env.ANTHROPIC_API_KEY, liveVersion(env));
+  // A read that hangs is left behind, since a release that gets no answer about the coach is undone.
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const late = new Promise<null>((done) => (timer = setTimeout(done, FIGURES_WAIT_MS, null)));
+  const [waits, sooner] = await Promise.all([
+    Promise.race([timesToTell(env.DB, liveVersion(env)).catch(unread("wait times not read")), late]),
+    Promise.race([soonerToTell(env.DB, liveVersion(env)).catch(unread("early starts not read")), late]),
+  ]);
+  clearTimeout(timer);
+  return json({ ...answer, ...(waits && { waits }), ...(sooner && { sooner }) });
+}
+
 async function nameHashesFor(request: Request, env: Env): Promise<Response> {
   const given = (request.headers.get("authorization") ?? "").replace(/^Bearer\s+/i, "").trim();
   const token = env.NAMES_TOKEN ?? "";
@@ -851,7 +947,7 @@ export default {
     if (pathname === "/api/name-hashes") return nameHashesFor(request, env);
     // The release asks this after a deploy, with no sign-in: the site's secrets never enter GitHub (measure/PLAN.md, 7).
     if (pathname === "/api/coach-check" && request.method === "POST" && !onSubscription(env, request))
-      return json(noKey(env, request) ? { ok: false, why: "key" } : await coachCheck(env.DB, env.ANTHROPIC_API_KEY, env.VERSION?.id ?? "local"));
+      return coachChecked(request, env);
     const user = await whoIs(request, env);
     if (!user) {
       if (request.headers.get("authorization") && (await refused(request, env)))
@@ -875,6 +971,10 @@ export default {
       if (pathname === "/api/admin/users/active" && request.method === "POST") return setActive(request, env);
       if (pathname === "/api/admin/signins" && request.method === "GET") return listSignins(env);
       if (pathname === "/api/admin/own-answers" && request.method === "GET") return json({ answers: await newestOwnAnswers(env.DB) });
+      if (pathname === "/api/admin/waits" && request.method === "GET") return json({
+        waits: await waitFigures(env.DB, liveVersion(env)),
+        sooner: await soonerFigures(env.DB, liveVersion(env)).catch(unread("early starts not read")),
+      });
       if (pathname === "/api/admin/sessions" && request.method === "GET") return listSessions(env, new URL(request.url));
       if (pathname === "/api/admin/session" && request.method === "GET") return readSession(env, new URL(request.url));
       if (pathname === "/api/admin/pause" && request.method === "POST") {

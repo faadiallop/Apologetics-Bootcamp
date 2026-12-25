@@ -4,6 +4,8 @@ export type Speaker = "trainee" | "coach" | SpeakerOfSessionsStoredBeforeOneCoac
 export interface Line {
   speaker: Speaker;
   text: string;
+  // The coach's reply that his written card was saved with.
+  saved?: true;
 }
 
 export interface SessionState {
