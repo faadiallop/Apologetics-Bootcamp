@@ -570,3 +570,107 @@ describe("C12: nothing brought over holds any part of a site note", () => {
     expect(brought).not.toMatch(/WRITTEN CARD|"stage"|Injil|you saved his card/);
   });
 });
+
+// Blueprint 553, T2: after a save the coach is told only what changed.
+
+type Fields = Record<string, unknown>;
+
+// The note the site folds into his next words, and the fields it gives: the one line of it that is an object.
+const lastLine = () => first().at(-1)!.content;
+const noteFields = (note: string): Fields => {
+  const line = note.split("\n").find((l) => l.startsWith("{"));
+  return line ? (JSON.parse(line.replace(/\}\]$/, "}")) as Fields) : {};
+};
+
+// A sitting's next turn, in which the coach saves with these tools; the fields the site then holds.
+async function saving(s: Awaited<ReturnType<typeof site>>, session: string | undefined, tools: Tool[], text = "Go on.") {
+  const ended = await turn(s.env, { session_id: session, text }, { tools });
+  expect(ended.status).toBe(200);
+  const held = s.rows("SELECT fields FROM cards WHERE fields IS NOT NULL ORDER BY saved_at DESC LIMIT 1")[0];
+  return { id: ended.session_id, sent: lastLine(), held: held ? (JSON.parse(held.fields as string) as Fields) : {} };
+}
+
+const lesson = (id: string) => ({ id, passes_in_row: 0, passes_needed: 1 });
+const progressOf = (fields: Fields): Tool => ({ name: "save_progress", input: fields });
+const firstSave = [card("Card words one."), progressOf({ stage: "method", beginner: false, next: "Ask about the Injil.", lessons: [lesson("background")] })];
+
+describe("after a save the coach is told only what changed", () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    at("2026-12-19T12:00:00Z");
+    trips = [];
+    asked = [];
+    stubCoach();
+    vi.spyOn(console, "log").mockImplementation(() => {});
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  it("C13: gives each field whose value differs as the site holds it, only the tactics and lessons that differ, and the whole count", async () => {
+    const s = await site();
+    const one = await saving(s, undefined, firstSave);
+    later(1);
+    // The same place in other order, a lesson more, and a round passed.
+    const two = await saving(s, one.id, [
+      startRound,
+      ...roundPassed.slice(0, 2),
+      progressOf({ ...(roundPassed[2]!.input as Fields), stopped_in: { progress: "not_started", id: null, kind: "none" }, next: "Ask about the Injil.", lessons: [lesson("beliefs")] }),
+    ]);
+    later(1);
+    const three = await saving(s, two.id, []);
+    const gather = (two.held.tactics as { id: string }[]).find((t) => t.id === "gather");
+    expect(noteFields(three.sent)).toEqual({ last_round: two.held.last_round, tactics: [gather], lessons: [lesson("beliefs")] });
+    expect(three.sent).toContain("what changed");
+    expect(three.sent).toContain("stands as you were last told it");
+    expect(three.sent).toContain(COUNT);
+    expect(three.sent).toContain("Gather: 1 of 2 in a row");
+    expect(three.sent).not.toContain("Card words one.");
+  });
+
+  it("C13: gives the written card only when its words are new to the coach, and after a save that changed nothing says so, with the count", async () => {
+    const s = await site();
+    const one = await saving(s, undefined, [...firstSave, startRound]);
+    later(1);
+    const two = await saving(s, one.id, roundPassed);
+    later(1);
+    const same = [card("Card words one."), progressOf({ next: "Ask about the Injil." })];
+    const three = await saving(s, two.id, same);
+    later(1);
+    const four = await saving(s, three.id, [card("Card words two.")]);
+    expect(four.sent).toContain("Nothing in it changed");
+    expect(four.sent).toContain("Gather: 1 of 2 in a row");
+    expect(four.sent).not.toContain("Card words one.");
+    expect(noteFields(four.sent)).toEqual({});
+    later(1);
+    // New words, whose fields are refused: its note does not give them, so the next save's note must.
+    const five = await saving(s, four.id, [card("Card words three."), refusedFields]);
+    expect(five.sent).toContain("Card words two.");
+    expect(five.sent).not.toContain("Nothing in it changed");
+    later(1);
+    const six = await saving(s, five.id, [progressOf({ next: "Ask about the Injil." })]);
+    expect(six.sent).toContain("the fields were invalid");
+    expect(six.sent).not.toContain("Card words three.");
+    later(1);
+    const seven = await saving(s, six.id, [card("Card words three.")]);
+    expect(seven.sent).toContain("Card words three.");
+    later(1);
+    const eight = await saving(s, seven.id, []);
+    expect(eight.sent).not.toContain("Card words three.");
+  });
+
+  it("C13: does not give again the words that the message opening the sitting gave", async () => {
+    const s = await site();
+    const one = await saving(s, undefined, firstSave);
+    later(90);
+    const two = await turn(s.env, { session_id: one.id, new_sitting: true }, { tools: [card("Card words one.")] });
+    expect(two.session_id).not.toBe(one.id);
+    expect(opening()).toContain("Card words one.");
+    later(1);
+    const three = await saving(s, two.session_id, []);
+    expect(three.sent).not.toContain("Card words one.");
+  });
+});
