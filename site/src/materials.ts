@@ -125,7 +125,7 @@ export function practiceSystem(groupId: string, part: Part): string[] {
 }
 
 const RESTATING = "Once the trainee has answered his point directly";
-const BRINGING = "He brings no verse, source";
+const IN_PASSING = "He may mention a true verse", BRINGING = "Any other verse, source";
 
 const NO_READING = "When they press him on a verse or a question that no row";
 
@@ -135,7 +135,7 @@ const NO_READING = "When they press him on a verse or a question that no row";
  *  the two places that send him to the rows send him to the topic's: pressed there, he had taken rows of other topics. */
 export const pressedRules = (onTopic = false): string => {
   const pressed = [memberRules(), practicePreamble].flatMap((rules) => rules.split(/(?<=\.) (?=[A-Z])/))
-    .filter((s) => [RESTATING, BRINGING, NO_READING].some((start) => s.startsWith(start)))
+    .filter((s) => [RESTATING, IN_PASSING, BRINGING, NO_READING].some((start) => s.startsWith(start)))
     .map((s) => s.replace(/ \([^)]*\)/, "")).join(" ");
   return onTopic
     ? pressed.replace("argument from the bank", "argument from the topic's rows").replace("a point the rows do give him", "a point the topic's rows do give him")

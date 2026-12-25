@@ -51,8 +51,8 @@ describe("the member's rules, given at each line of his", () => {
   });
 
   it("takes both rules from the skill, word for word", () => {
-    expect(pressedRules()).toMatch(/may restate it once.*never unchanged twice in a row; then he draws another argument from the bank or gives ground\. He brings no verse, source, person, date or fact the group's material doesn't give/);
-    for (const sentence of pressedRules().split(/(?<=\.) (?=He brings|When they)/).slice(0, 2)) expect(memberRules()).toContain(sentence);
+    expect(pressedRules()).toMatch(/may restate it once.*never unchanged twice in a row; then he draws another argument from the bank or gives ground\. He may mention a true verse or a well-known fact in passing, .*but he rests no argument on it.*Any other verse, source, person, date or fact the group's material doesn't give, he leaves unsaid; he makes none up, and misquotes none\./);
+    for (const sentence of pressedRules().split(/(?<=\.) (?=He may|Any other|When they)/).slice(0, 3)) expect(memberRules()).toContain(sentence);
   });
 
   // Site round 51583116712: pressed on Philippians 1:23 and on the thief, the Witness explained each with an argument no

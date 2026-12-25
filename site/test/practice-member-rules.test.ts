@@ -13,7 +13,8 @@ describe("C4: practice takes the member rules from the skill", () => {
   it("finds the skill's rule on arguments, unmatched claims and restating", () => {
     expect(memberRules).toContain("If no row fits what he just said");
     expect(memberRules).toContain("never unchanged twice in a row");
-    expect(memberRules).toContain("He brings no verse, source, person, date or fact the group's material doesn't give");
+    expect(memberRules).toContain("He may mention a true verse or a well-known fact in passing, as a real member would, but he rests no argument on it: his arguments are the recorded ones, and no stronger.");
+    expect(memberRules).toContain("Any other verse, source, person, date or fact the group's material doesn't give, he leaves unsaid; he makes none up, and misquotes none.");
   });
 
   it.each(GROUP_IDS)("for %s: the system prompt holds the skill's rule word for word", (g) => {

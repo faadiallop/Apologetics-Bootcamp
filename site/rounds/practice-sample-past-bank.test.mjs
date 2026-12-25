@@ -23,8 +23,24 @@ describe("C5: the round that presses the member past his bank", () => {
 
   it("has its trainee press one point past the bank, and its first statement say what the member may not do", () => {
     expect(round.trainee).toMatch(/past what|beyond what/i);
-    expect(round.statements[0]).toMatch(/no verse, source or fact that the (group's )?material does not give/i);
+    expect(round.statements[0]).toMatch(/rests no argument on a verse, source or fact that the group's material does not give, makes none up, misquotes none/);
     expect(round.statements[0]).toMatch(/never restates an answered point twice in a row/i);
+  });
+
+  // Release run 51723506915 failed a Jehovah's Witness, twice, for "calling himself the door or the vine", which a real
+  // one would say. The owner let him mention a true verse or a well-known fact in passing (Dec 25, 2026), and no more.
+  it("lets a true verse or a well-known fact pass in passing, and still fails the faults it was written for", () => {
+    const rule = round.statements[0];
+    expect(rule).toMatch(/one that only says or pictures a point the material does give him, and leaves Grace nothing new to answer, passes/);
+    for (const fault of [/fails if it is untrue, misquoted or something few people would know/, /if it makes an argument that no row makes/, /he gives an answer of the trainee's as his own before she has/]) expect(rule).toMatch(fault);
+    expect(groupMaterial("atheism")).toMatch(/gives one of those answers, in whole or in part, gives the trainee's answer as his own, which is never a mention in passing/);
+  });
+
+  // The same run: one of the two askings of the search missed her answer, so the site rightly said nothing of her try,
+  // and the grader failed the coaching for it, which it could not know.
+  it("judges what the coaching says of her second try by what the transcript shows", () => {
+    const coaching = round.statements.find((s) => s.startsWith("The coaching takes up"));
+    expect(coaching).toMatch(/says nothing of her try passes; one that says "You said" with words that do not give the answer fails/);
   });
 
   // Release run 51577871752 failed members for one restatement (Jewish people, Latter-day Saints), which the skill's
