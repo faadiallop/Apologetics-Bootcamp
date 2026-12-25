@@ -25,6 +25,7 @@ import { CAPS, IDLE_MS, SITTINGS_A_DAY, closesAfter, ensureSittings, idle, lates
 import type { Plan, Sitting } from "./sittings";
 import { ensureOwnAnswers, keepOwnAnswer, newestOwnAnswers, withoutNames } from "./own-answers";
 import { givenNames } from "./given-names";
+import { keepWait } from "./waits";
 
 export interface Env {
   DB: D1Database;
@@ -357,12 +358,17 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
     return json({ error: verdict.message, reason: verdict.reason, session_id: body?.session_id }, 429);
   }
 
+  // His wait is kept only where it comes with his next words in the same conversation (blueprint #553, D5): not with a
+  // request that starts one, returns to one or opens a new sitting, since it belongs to another.
+  let sameConversation = Boolean(body?.session_id) && !resuming && body?.new_sitting !== true;
+
   // A new sitting of a training is a session of its own (blueprint #553, D1).
   const nextFrom = async (left: string) => {
     if ((session.mode ?? "training") !== "training") return;
     const newest = await newestCard(env, user.id, group);
     session = nextSitting({ ...session, roundStart: leftRound }, newest.body, newest.fields, today, session.first ?? left);
     id = crypto.randomUUID();
+    sameConversation = false;
   };
   // The owner has no sittings, so for him only the hour counts.
   if (user.owner && body?.session_id && now.getTime() - lastTurnAt > IDLE_MS) await nextFrom(id!);
@@ -385,6 +391,7 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
         return json({ ...refused, session_id: body?.session_id }, 429);
       }
     }
+    if (!goesOn) sameConversation = false;
     if (!goesOn && body?.session_id) await nextFrom(id!);
     const mode = session.mode ?? "training";
     const inProgress = mode === "practice" || session.roundStart !== null || (goesOn !== null && lessonUnderWay((await newestCard(env, user.id, group)).fields));
@@ -486,6 +493,8 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
   // The page drops a round it still shows when the answer comes from another session than the one it asked with.
   if (body?.session_id && id !== body.session_id) void send({ moved: true });
 
+  // The wait to keep, set once its turn is saved.
+  let wait: number | undefined;
   const work = (async () => {
     let result: Awaited<ReturnType<typeof takeTurn>> | null = null;
     let failure: unknown = null;
@@ -533,6 +542,7 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
       await env.DB.batch(indexed.has(env.DB) ? writes : [...writes, env.DB.prepare(SESSIONS_INDEX)]);
       indexed.add(env.DB);
     }
+    if (result && sameConversation) wait = previousWait;
 
     // An answer of the coach's own that was spoken is kept for the owner, with nothing of the trainee's. If it can't be
     // kept, the coaching has been spoken all the same, and the log says so (blueprint #511, C23).
@@ -603,12 +613,16 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
     .then(async (end) => {
       await send({ end });
       await writer.close().catch(() => {});
+      // Kept in a step of its own, with his answer on its way: nothing here waits for it until all else is under way.
+      const waitKept = wait === undefined ? undefined : keepWait(env.DB, env.VERSION?.id ?? "local", mode, wait).catch((error) =>
+        console.error(JSON.stringify({ event: "wait not kept", user: user.id, session: id, error: String(error).slice(0, 300) })));
       if (session.preparing !== undefined) await makeReady(session.preparing).catch((error) =>
         console.error(JSON.stringify({ event: "coaching not made ready", user: user.id, session: id, error: String(error).slice(0, 300) })));
       if (practice && session.roundStart !== null) await models.warm?.().catch((error) =>
         console.error(JSON.stringify({ event: "coach not warmed", user: user.id, session: id, error: String(error).slice(0, 300) })));
       await models.settled?.();
       await Promise.all(lateWrites);
+      await waitKept;
     });
   ctx.waitUntil(work);
 

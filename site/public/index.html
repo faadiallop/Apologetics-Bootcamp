@@ -945,7 +945,7 @@ function settleVoice() {
   sittingWhy = sitting === "browser" ? whyBrowser() : null;
   // A sitting's first turn has no reply before it.
   lastVoice = null;
-  lastWait = null;
+  forgetWait();
   sittingLoad = null;
   mustTap = false;
   if (sitting !== "new") return audioSessionFor("auto");
@@ -1305,6 +1305,8 @@ function speaker() {
     renderLive();
   };
   const stall = () => {
+    // A reply that waits for his tap would be timed with the wait for the tap, so it is not timed.
+    waitFrom = null;
     if (finished || voiceStalled === sayOver) return;
     if (next >= parts.length) return ended ? finish() : void (idle = true);
     idle = false;
@@ -1500,6 +1502,9 @@ let ears = null;
 let onSpeech = null, onPiece = null;
 let lastPieceEnd = null, waitFrom = null, lastWait = null;
 const takeWait = () => { const w = lastWait; lastWait = null; return w; };
+// The site can't tell some times from a true one, so the page forgets them, whether taken or still being timed: that
+// of a reply that was refused, failed or broke off, or that began in a conversation he has left.
+const forgetWait = () => { waitFrom = lastWait = null; };
 
 function openEars() {
   ears = ears || vad.MicVAD.new({
@@ -2881,7 +2886,8 @@ function showLast(left) {
 
 function timeOut() {
   if (mode === MODES.speaking) { buttonTurn = "Time out."; if (stopSpeaking) stopSpeaking(); }
-  else if (listening) listening.answer("Time out.");
+  // His last words were long before this tap, so the reply to it is not timed from them.
+  else if (listening) { lastPieceEnd = null; listening.answer("Time out."); }
 }
 function sayAgain() {
   if (!live.lastReply && mode !== MODES.speaking) return;
@@ -3017,6 +3023,7 @@ async function send(text, resume = null, fresh = false, skip = false) {
   const mine = trainingId;
   const asked = { group, practice: live.practice };
   setMode(MODES.thinking);
+  const forget = () => { if (mine === trainingId) forgetWait(); };
   let res;
   try {
     res = await fetch("/api/turn", {
@@ -3032,6 +3039,7 @@ async function send(text, resume = null, fresh = false, skip = false) {
       }),
     });
   } catch {
+    forget();
     // A second try already offered finishes with the line held, and says nothing of the failure.
     if (live.tryOffer) return { say: "", stop: false, tryRefused: true };
     return { say: "I couldn't reach the site. Check your connection.", stop: false };
@@ -3039,6 +3047,7 @@ async function send(text, resume = null, fresh = false, skip = false) {
   const streamed = (res.headers.get("content-type") || "").startsWith("text/event-stream");
   const data = streamed ? await hear(res, mine, asked) : await res.json().catch(() => ({}));
   const status = streamed ? data.status : res.status;
+  if (status !== 200) forget();
   if (status === 401) { askForToken(REVOKED); return { say: "", stop: true, signedOut: true }; }
   if (live.tryOffer && status !== 200) return { say: "", stop: false, tryRefused: true };
   if (status === 0) return { say: "I couldn't reach the site. Check your connection.", stop: false };
