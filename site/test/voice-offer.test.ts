@@ -181,12 +181,13 @@ describe("C9: a device that can't run the voice", () => {
     synth: async () => { await new Promise((r) => setTimeout(r, 60)); return new Float32Array(2400); },
   }) });
 
-  it("says so where the voice was downloaded and there is no WebGPU any more", async () => {
+  it("says so where the voice was downloaded, there is no WebGPU any more, and the processor is too slow", async () => {
     const d = device();
     const first = await open(d);
     await download(first);
     d.gpu = false;
-    const later = await open(d, { stored: stored(first) });
+    const later = await open(d, { stored: stored(first), program: tooSlow });
+    await new Promise((r) => setTimeout(r, 400));
     expect(text(later, "voice-home")).toBe(CANNOT);
     expect(later.document.querySelector("[data-voice]")).toBeNull();
     expect(asked(later)).toEqual([]);
@@ -197,7 +198,7 @@ describe("C9: a device that can't run the voice", () => {
     const d = device();
     const page = await open(d, { program: tooSlow });
     await download(page);
-    await new Promise((r) => setTimeout(r, 200));
+    await new Promise((r) => setTimeout(r, 400));
     expect(text(page, "voice-home")).toBe(CANNOT);
     expect(storedFiles(d)).toEqual([]);
     expect(text(page, "voice-foot")).toBe("");
@@ -283,5 +284,108 @@ describe("C9: a device that can't run the voice", () => {
       for (const id of ["voice-welcome", "voice-home", "voice-foot"]) expect(text(page, id)).toBe("");
       expect(asked(page)).toEqual([]);
     }
+  });
+});
+
+describe("the voice runs on the device's processor where its graphics chip fails", () => {
+  // Each chip's part: it runs the voice, makes it too slowly, or throws as it starts. `asked` says which were tried.
+  type Chip = "runs" | "too slow" | "throws";
+  const chips = (webgpu: Chip, cpu: Chip, asked: string[] = []) => ({
+    PhononTTS: { load: async ({ device: chip }: { device: "webgpu" | "cpu" }) => {
+      asked.push(chip);
+      const does = chip === "webgpu" ? webgpu : cpu;
+      if (does === "throws") throw new Error("the chip gave out");
+      const slow = async () => { await new Promise((r) => setTimeout(r, 60)); return new Float32Array(2400); };
+      return { sampleRate: 24000, dispose() {}, synth: does === "runs" ? async () => new Float32Array(48000) : slow };
+    } },
+  });
+  const settled = async (page: OpenedPage) => { await new Promise((r) => setTimeout(r, 300)); await page.settle(); };
+
+  for (const graphics of ["throws", "too slow"] as const) {
+    it(`tries the processor where the graphics chip ${graphics}, and later openings go straight to it`, async () => {
+      const d = device(), asked_: string[] = [];
+      const page = await open(d, { program: chips(graphics, "runs", asked_) });
+      await download(page);
+      await settled(page);
+      expect(asked_).toEqual(["webgpu", "cpu"]);
+      expect(text(page, "voice-home")).toBe("");
+      expect(text(page, "voice-foot")).toBe("Use this device's own voice");
+      const next: string[] = [];
+      const later = await open(d, { stored: stored(page), program: chips(graphics, "runs", next) });
+      expect(next).toEqual(["cpu"]);
+      expect(text(later, "voice-home")).toBe("");
+    });
+  }
+
+  it("leaves the processor alone where the graphics chip runs it", async () => {
+    const d = device(), asked_: string[] = [];
+    const page = await open(d, { program: chips("runs", "runs", asked_) });
+    await download(page);
+    const later = await open(d, { stored: stored(page), program: chips("runs", "runs", asked_) });
+    expect(text(later, "voice-foot")).toBe("Use this device's own voice");
+    expect(asked_).toEqual(["webgpu", "webgpu"]);
+  });
+
+  it("says it can't run only once both are too slow", async () => {
+    const d = device();
+    const page = await open(d, { program: chips("too slow", "too slow") });
+    await download(page);
+    await settled(page);
+    expect(text(page, "voice-home")).toBe(CANNOT);
+    expect(storedFiles(d)).toEqual([]);
+  });
+
+  it("goes on speaking from the processor where the browser gives no graphics adapter any more", async () => {
+    const d = device();
+    const page = await open(d, { program: chips("throws", "runs") });
+    await download(page);
+    d.gpu = false;
+    const asked_: string[] = [];
+    const later = await open(d, { stored: stored(page), program: chips("throws", "runs", asked_) });
+    expect(asked_).toEqual(["cpu"]);
+    expect(text(later, "voice-home")).toBe("");
+    expect(text(later, "voice-foot")).toBe("Use this device's own voice");
+  });
+
+  it("tries the processor where the graphics adapter it was found fast enough on is gone", async () => {
+    const d = device();
+    const first = await open(d);
+    await download(first);
+    d.gpu = false;
+    const asked_: string[] = [];
+    const later = await open(d, { stored: stored(first), program: chips("throws", "runs", asked_) });
+    await settled(later);
+    expect(asked_).toEqual(["webgpu", "cpu"]);
+    expect(text(later, "voice-home")).toBe("");
+    expect(text(later, "voice-foot")).toBe("Use this device's own voice");
+  });
+
+  it("tries the processor first once the page has died with the voice, at Try again", async () => {
+    const d = device(), asked_: string[] = [];
+    const first = await open(d);
+    await download(first);
+    const died = await open(d, { stored: { ...stored(first), "voice-busy": VERSION }, program: chips("runs", "runs", asked_) });
+    expect(text(died, "voice-home")).toBe(`${FAILED}Try again`);
+    expect(asked_).toEqual([]);
+    died.click('#voice-home [data-voice="retry"]');
+    await settled(died);
+    expect(asked_).toEqual(["cpu"]);
+    expect(text(died, "voice-home")).toBe("");
+  });
+
+  // Marks left by the site as it was when it tried the graphics chip alone.
+  it("offers the voice again where only the graphics chip was tried and couldn't run it", async () => {
+    const page = await open(device(), { stored: { "voice-cannot": VERSION } });
+    expect(text(page, "voice-home")).toContain(OFFER);
+  });
+
+  it("tries the processor, with nothing downloaded again, where only the graphics chip was tried and threw once", async () => {
+    const d = device(), asked_: string[] = [];
+    await download(await open(d));
+    const page = await open(d, { stored: { "voice-kept": VERSION, "voice-threw": VERSION }, program: chips("throws", "runs", asked_) });
+    await settled(page);
+    expect(asked_).toEqual(["webgpu", "cpu"]);
+    expect(asked(page)).toEqual([]);
+    expect(text(page, "voice-home")).toBe("");
   });
 });

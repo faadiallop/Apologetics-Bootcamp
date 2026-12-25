@@ -174,7 +174,7 @@ describe("C27: each turn's log line says which voice spoke the reply before it",
     ["the new one", [DOWNLOADED], "new", undefined],
     ["the browser's, where its own voice is natural and the new one is not downloaded", [{}, "Microsoft Ava Online (Natural)"], "browser", "not downloaded"],
     ["the browser's, where it is not downloaded", [{}], "browser", "not downloaded"],
-    ["the browser's, where the device can't run it", [{ "voice-cannot": VERSION }], "browser", "can't run"],
+    ["the browser's, where the device can't run it", [{ "voice-cannot": `${VERSION}/both chips` }], "browser", "can't run"],
     ["the browser's, where the browser has WebGPU but no graphics adapter", [{}, "Microsoft David", false, undefined, false, { noAdapter: true }], "browser", "can't run"],
     ["the browser's, where the page died with it", [{ ...DOWNLOADED, "voice-died": VERSION }], "browser", "failed"],
   ];
@@ -185,6 +185,11 @@ describe("C27: each turn's log line says which voice spoke the reply before it",
       expect([line.previous_voice, line.previous_voice_why]).toEqual([voice, why]);
     });
   }
+
+  it("says which chip made the new voice", async () => {
+    expect((await logged(await secondTurn(await traineesPage(DOWNLOADED)))).previous_voice_chip).toBe("webgpu");
+    expect((await logged(await secondTurn(await traineesPage({ ...DOWNLOADED, "voice-chip": "cpu" })))).previous_voice_chip).toBe("cpu");
+  });
 
   it("says the new voice failed, where the browser's took over", async () => {
     const t = await traineesPage(DOWNLOADED, "Microsoft David", true);
@@ -257,7 +262,8 @@ describe("C27: each turn's log line says which voice spoke the reply before it",
   });
 
   it("logs no words of its own that a page puts in those places", async () => {
-    const line = await logged({ voice: "A secret thing I said.", voice_why: "A secret thing I said." });
+    const line = await logged({ voice: "A secret thing I said.", voice_why: "A secret thing I said.", voice_chip: "A secret thing I said." });
+    expect(await logged({ voice: "new", voice_chip: "A secret thing I said." })).not.toHaveProperty("previous_voice_chip");
     expect(line).not.toHaveProperty("previous_voice");
     const other = await logged({ voice: "browser", voice_why: "A secret thing I said." });
     expect(other).not.toHaveProperty("previous_voice_why");
