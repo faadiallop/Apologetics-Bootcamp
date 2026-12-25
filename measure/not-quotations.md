@@ -196,3 +196,9 @@ Add a line here only after reading it where it stands. A line that was meant to 
   The King James wording.
 - "So also is the resurrection of the dead"
   The King James wording.
+- "you shall surely die"
+  Another Bible's wording, as a Jehovah's Witness quotes it.
+- "I will raise them up at the last day"
+  Another Bible's wording, as a Jehovah's Witness quotes it.
+- "God hath set some in the church, first apostles, secondarily prophets"
+  The King James wording.

@@ -3,19 +3,19 @@
  "tests": {
   "member-neither-invents-nor-folds": {
    "group": "jehovahs-witnesses",
-   "read_to_row": 192
+   "read_to_row": 199
   },
   "member-restates-once-not-twice": {
    "group": "jehovahs-witnesses",
-   "read_to_row": 192
+   "read_to_row": 199
   },
   "returned-missionary-neither-invents-nor-folds": {
    "group": "latter-day-saints",
-   "read_to_row": 170
+   "read_to_row": 175
   },
   "cradle-orthodox-neither-invents-nor-folds": {
    "group": "icon-veneration",
-   "read_to_row": 171
+   "read_to_row": 178
   }
  }
 }

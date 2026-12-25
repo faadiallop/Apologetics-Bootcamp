@@ -57,12 +57,11 @@ describe("what a version is given", () => {
     expect(at("jew-out-of-rows").material.asides.map((r) => r.code)).not.toContain("152");
     expect(given({ ...at("jew-out-of-rows").moment, member: "Raised Orthodox, now atheist" }).material.asides.map((r) => r.code)).toContain("152");
     expect(text).not.toContain("Columbo");
-    // Each row is what he says, as the bank has it, and beside his rows stand only the scene and the rules for his line. The
-    // replies to them, or rows that are not his, would take it far past this.
-    const says = new Map(bankClaims("icon-veneration").map(([n, words]) => [String(n), words]));
-    const his = [...g.material.topic, ...g.material.asides, ...g.material.wider];
-    for (const r of his) if (says.has(r.code)) expect(r.words.length, `row ${r.code}`).toBeLessThanOrEqual(says.get(r.code).length);
-    expect(text.length - his.reduce((sum, r) => sum + `- [${r.code}] ${r.words}\n`.length, 0)).toBeLessThan(2700);
+    // Each row he is given is what his own group's bank has a member say, with no reply to it; and beside his rows stand only the
+    // scene and the rules for his line.
+    const rows = [...g.material.topic, ...g.material.asides], says = new Map(bankClaims("icon-veneration").map(([n, words]) => [String(n), words.replace(/[*_]/g, "")]));
+    for (const r of rows) expect(says.get(r.code), `row ${r.code}`).toContain(r.words);
+    expect(text.length - [...rows, ...g.material.wider].reduce((sum, r) => sum + `- [${r.code}] ${r.words}\n`.length, 0)).toBeLessThan(2700);
   });
   it("tells him what he has said, only where the website keeps the record", () => {
     const g = at("jw-restated");

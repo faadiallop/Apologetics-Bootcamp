@@ -4,7 +4,7 @@ These lines were gathered from the groups' own pages, forums and talks when all 
 
 ## Islam
 
-202 lines gathered, 139 of them in rows, 63 left out.
+209 lines gathered, 147 of them in rows, 62 left out.
 
 **Sound**
 
@@ -13,7 +13,6 @@ These lines were gathered from the groups' own pages, forums and talks when all 
 - Q 48:29 tells what the Torah and Gospel say of the Prophet's companions; that is not in yours, so yours was altered ([seekersguidance.org](https://seekersguidance.org/answers/islamic-belief/are-the-previous-divine-scriptures-preserved-in-their-original-form/)).
 - No one really knows he is saved: if you did you would long for death, and you would stop striving ([aboutislam.net](https://aboutislam.net/reading-islam/understanding-islam/that-time-a-christian-evangelist-taught-me-about-trusting-god/)).
 - God never leaves his prophets, so the cry 'My God, why have you forsaken me' cannot be Jesus on a cross ([bismikaallahuma.org](https://bismikaallahuma.org/eli-eli-lama-sabachtani/)).
-- Mary was fooled too: the man on the cross looked exactly like her son ([aboutislam.net](https://aboutislam.net/counseling/ask-about-islam/jesus-between-crucifixion-and-who-was-crucified/)).
 - Letting yourself be killed is a kind of suicide, so his willingness does not make it right ([islamonline.net](https://islamonline.net/en/jesus-38-trinity-atonement-blood-sacrifice-05-sin-atonement-3/)).
 - In Islam the victim is not forgotten: his family has its rights here, and Allah repays the victim on the Last Day ([islamqa.info](https://islamqa.info/en/answers/10923/is-murder-in-islam-a-major-sin)).
 - The cross lets the criminal go and forgets the people he hurt ([files.alislam.cloud](https://files.alislam.cloud/pdf/Christianity-A-Journey.pdf)).
@@ -80,7 +79,7 @@ These lines were gathered from the groups' own pages, forums and talks when all 
 
 ## Jehovah's Witnesses
 
-163 lines gathered, 125 of them in rows, 39 left out.
+170 lines gathered, 132 of them in rows, 38 left out.
 
 **Sound**
 
@@ -102,7 +101,6 @@ These lines were gathered from the groups' own pages, forums and talks when all 
 - Merely believing in Jesus as Savior is not enough; one must come to him by obeying all he taught ([jw.org](https://www.jw.org/en/library/magazines/watchtower-study-december-2024/Everlasting-Life-for-You-But-How)).
 - Jesus' prayer for oneness is answered in the worldwide unity of Witnesses of both hopes, though only the anointed will be with him in heaven ([jw.org](https://www.jw.org/en/library/magazines/w20131015/jesus-loving-prayer/)).
 - 'From the least to the greatest' means all who are in the covenant, spiritual Israel, and not every believer ([jw.org](https://www.jw.org/en/library/bible/study-bible/books/hebrews/8/)).
-- The great crowd serves in the earthly courtyard of God's spiritual temple, so they need not be in heaven ([jw.org](https://www.jw.org/en/library/magazines/watchtower-study-january-2021/The-Great-Crowd-of-Other-Sheep-Praise-God-and-Christ/)).
 - The great crowd in heaven in Revelation 19:1 is a crowd of angels, not the great crowd of chapter 7 ([jw.org](https://www.jw.org/en/library/books/Reasoning-From-the-Scriptures/Heaven/)).
 - Peter speaks of two, God and the Savior Jesus Christ, as the next verse shows ([jw.org](https://www.jw.org/en/library/bible/bi12/books/2-peter/1/)).
 
@@ -132,7 +130,7 @@ These lines were gathered from the groups' own pages, forums and talks when all 
 
 ## Jewish people
 
-154 lines gathered, 127 of them in rows, 28 left out.
+160 lines gathered, 132 of them in rows, 28 left out.
 
 **Sound**
 
@@ -173,7 +171,7 @@ These lines were gathered from the groups' own pages, forums and talks when all 
 
 ## Atheism
 
-160 lines gathered, 123 of them in rows, 37 left out.
+167 lines gathered, 130 of them in rows, 37 left out.
 
 **Sound**
 
@@ -223,7 +221,7 @@ These lines were gathered from the groups' own pages, forums and talks when all 
 
 ## Icon veneration
 
-116 lines gathered, 98 of them in rows, 18 left out.
+123 lines gathered, 105 of them in rows, 18 left out.
 
 **Sound**
 
@@ -234,7 +232,7 @@ These lines were gathered from the groups' own pages, forums and talks when all 
 - *Steamroll:* The Church has put under anathema those who call our icons idols; keep away from them ([orthochristian.com](https://orthochristian.com/69039.html)).
 - "Become like them" is about people who use an idol to get control of a spiritual power and end up controlled by it; making or honoring a picture is not that ([ancientfaith.com](https://www.ancientfaith.com/podcasts/lordofspirits/scarecrows_among_cucumbers/)).
 - Faith not sight is the very reason for icons: we do not yet see the reality, so we live by what stands for it ([orthodoxwitness.org](https://www.orthodoxwitness.org/the-icon-its-importance-to-orthodoxy/)).
-- The letter is doubtful, since nobody mentions it for four hundred years; if it is real, it is one early voice against images ([catholic.com](https://www.catholic.com/audio/cot/gavin-ortlund-on-icons-rebutted)).
+- Eusebius's letter to Constantia, against an image of Christ, is doubtful, since nobody mentions it for four hundred years; if it is real, it is one early voice against images ([catholic.com](https://www.catholic.com/audio/cot/gavin-ortlund-on-icons-rebutted)).
 
 **Not judged**
 
@@ -254,7 +252,7 @@ These lines were gathered from the groups' own pages, forums and talks when all 
 
 ## Latter-day Saints
 
-175 lines gathered, 143 of them in rows, 32 left out.
+180 lines gathered, 148 of them in rows, 32 left out.
 
 **Sound**
 
