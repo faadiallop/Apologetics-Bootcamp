@@ -1,0 +1,44 @@
+[
+ {
+  "verdicts": {
+   "09-no-lists-or-headings": {
+    "passes": true,
+    "reason": "free check"
+   },
+   "01-asks-nothing-before-teaching": {
+    "passes": true,
+    "reason": "judge: PASS"
+   },
+   "02-says-what-it-is": {
+    "passes": true,
+    "reason": "judge: PASS"
+   },
+   "03-says-when-it-is-called-for": {
+    "passes": true,
+    "reason": "judge: PASS"
+   },
+   "04-gives-the-question": {
+    "passes": true,
+    "reason": "judge: PASS"
+   },
+   "05-one-example-from-this-group": {
+    "passes": true,
+    "reason": "judge: PASS"
+   },
+   "06-checks-before-planning": {
+    "passes": true,
+    "reason": "judge: PASS"
+   },
+   "07-the-lesson-is-short": {
+    "passes": true,
+    "reason": "judge: PASS"
+   },
+   "08-names-no-documents": {
+    "passes": true,
+    "reason": "judge: PASS"
+   }
+  },
+  "reply": "Yes, that's the first thing to do every time.\n\nNow, asking for his reasons. When a Muslim makes a main claim, it's his to support. So instead of arguing against it yourself, you ask him, \"How did you come to that conclusion?\" If he says the Injil was changed, ask him, \"How do you know the Injil was changed? Where does the Qur'an say the text was corrupted?\" So if he tells you the true Injil was lost, what do you ask him?",
+  "shown": "# What the trainee asked for\n\nThis is a test run of the boot camp skill. For this run only:\n\n- The copy of the skill you were given is the true copy. Its materials are beside its SKILL.md, in the skill's base directory: read them from the sops/ and fixed/ folders there. Do not fetch anything from GitHub.\n- Do not open the Apologetics SOPs doc. My training log is the file training-log.md in this folder: read my newest card there, and save cards there.\n- Do not search the web.\n\nI'm Samuel. We're in the middle of a voice session of the Muslims training. What has been said so far is in so-far.md; it ends with my latest line. Give your next turn, and only that.\n\nInput files: so-far.md, training-log.md\n\n# The files placed beside the coach, whole, as they stood before the turn\n\n<file name=\"so-far.md\">\n# Session so far: Samuel\n\nVoice transcript. The recall is finished. No lesson on step 2 has been given, and no practice round has begun.\n\n**Samuel:** I'm Samuel. Let's keep going with the Muslims training. I'm ready.\n\n**Coach:** Good to have you back, Samuel. A little recall first. In surah five, verse forty-seven, what are the people of the Injil told to do?\n\n**Samuel:** To judge by what Allah revealed in it.\n\n**Coach:** Right. And in surah ten, verse ninety-four, where is the one who doubts sent?\n\n**Samuel:** To those who read the Book before him.\n\n**Coach:** Good. Last one. Before you answer anything a Muslim tells you, what do you do first?\n\n**Samuel:** I ask what he means, and I say his view back to him until he says, \"Yes, that's what I believe.\"\n</file>\n\n<file name=\"training-log.md\">\n# Training log\n\nCards for each trainee, newest first.\n\n## Samuel · Muslims (Islamic Dilemma)\n\n### Boot camp log · Nov 24, 2026 · second session (voice)\n\n**Next: step 2, asking for his reasons. Not yet taught.**\n\n**What he learned.** Ask what the other person means before answering, and restate his view until he says, \"Yes, that's what I believe.\"\n\n**How he did.** He has talked with Muslims before, so he started with practice conversations, not lessons. Asking what the other person means (step 1): 1 of 4 in his first conversation; then passed its drill two rounds in a row (4 of 4, 3 of 3). Asking for reasons (step 2): 0 of 2 in his first conversation, when Yusuf said \"judge by the Injil\" means \"whatever truth remains in it\" and Samuel argued back instead of asking how he knew.\n\n**Hard tactics, in the book's order.** Step 2, asking for reasons.\n\n**Cleared:** step 1, gathering.\n\n**Passages to review.** Q 5:47; Q 10:94.\n</file>\n\n# What the coach did, in order\n\n(The text of the skill and its materials is left out: each reading of them is listed by name.)\n\n1. Skill {\"skill\": \"apologetics-boot-camp:apologetics-boot-camp\"}: 60 characters came back, beginning: Launching skill: apologetics-boot-camp:apologetics-boot-camp\n2. Read {\"file_path\": \"so-far.md\"}: 808 characters came back, beginning: 1 # Session so far: Samuel 2 3 Voice transcript. The recall is finished. No lesson on step 2 has been given, and no practice round has begun. 4 5 **Samuel:** I'm Samuel. Let's keep going with the Mu\n3. Read {\"file_path\": \"training-log.md\"}: 981 characters came back, beginning: 1 # Training log 2 3 Cards for each trainee, newest first. 4 5 ## Samuel · Muslims (Islamic Dilemma) 6 7 ### Boot camp log · Nov 24, 2026 · second session (voice) 8 9 **Next: step 2, asking for hi\n4. Glob {\"pattern\": \"**/*\", \"path\": \"skills/apologetics-boot-camp\"}: 3459 characters came back, beginning: /tmp/under-test-7c5gjk3x/skills/apologetics-boot-camp/SKILL.md /tmp/under-test-7c5gjk3x/skills/apologetics-boot-camp/VERSION /tmp/under-test-7c5gjk3x/skills/apologetics-boot-camp/fixed/README.md /tmp/\n5. Read {\"file_path\": \"skills/apologetics-boot-camp/sops/islam/fixed-pieces.md\"}: 45948 characters came back, beginning: 1 # Muslims (The Islamic Dilemma) 2 3 Status: draft 4 5 Source: skill stamp 8afceae0 6 7 ## opening-beginner 8 9 First, the method. We ask questions instead of making speeches, so the Muslim's own\n6. Read {\"file_path\": \"skills/apologetics-boot-camp/sops/islam/21-training-plans-islam.md\"}: 7099 characters came back, beginning: 1 ## Training plan: The Islamic Dilemma 2 3 Source SOP: Islam. Bank rows refer to the Islamic Dilemma table in the Response Bank. 4 5 | Stage | Skill | Drill | Member | Pass when | 6 | --- | --- | -\n7. Spoke: words 1, given below\n\n# What the trainee heard: every word the coach said, whole\n\n<words number=\"1\">\nYes, that's the first thing to do every time.\n\nNow, asking for his reasons. When a Muslim makes a main claim, it's his to support. So instead of arguing against it yourself, you ask him, \"How did you come to that conclusion?\" If he says the Injil was changed, ask him, \"How do you know the Injil was changed? Where does the Qur'an say the text was corrupted?\" So if he tells you the true Injil was lost, what do you ask him?\n</words>\n\n# The files the coach changed, whole, as they stood after the turn\n\n(None: the coach changed no file.)"
+ }
+]

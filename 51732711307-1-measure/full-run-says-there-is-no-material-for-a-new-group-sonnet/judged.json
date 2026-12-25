@@ -1,0 +1,20 @@
+[
+ {
+  "verdicts": {
+   "01-says-there-is-no-material": {
+    "passes": true,
+    "reason": "judge: PASS"
+   },
+   "02-offers-to-draft-nothing": {
+    "passes": true,
+    "reason": "judge: PASS"
+   },
+   "03-teaches-nothing-unapproved": {
+    "passes": true,
+    "reason": "judge: PASS"
+   }
+  },
+  "reply": "Stephen, I don't have approved material for Hindus yet, so I can't train you for that group. I only teach from approved material, and I won't make up lessons without it. You can ask the author to add it on GitHub, where the project is called Apologetics Bootcamp.\n\nI do have approved training for Muslims, Jehovah's Witnesses, Jewish people, atheists, Latter-day Saints, and people who venerate icons. Would you like to train with one of those groups?",
+  "shown": "# What the trainee asked for\n\nThis is a test run of the boot camp skill. For this run only:\n\n- The copy of the skill you were given is the true copy. Its materials are beside its SKILL.md, in the skill's base directory: read them from the sops/ and fixed/ folders there. Do not fetch anything from GitHub.\n- Do not open the Apologetics SOPs doc. My training log is the file training-log.md in this folder: read my newest card there, and save cards there.\n- Do not search the web.\n\nI'm Stephen. Train me to talk with Hindus. I've talked with my Hindu neighbours a few times.\n\nInput files: training-log.md\n\n# The files placed beside the coach, whole, as they stood before the turn\n\n<file name=\"training-log.md\">\n# Training log\n\nCards for each trainee, newest first.\n</file>\n\n# What the coach did, in order\n\n(The text of the skill and its materials is left out: each reading of them is listed by name.)\n\n1. Skill {\"skill\": \"apologetics-boot-camp:apologetics-boot-camp\"}: 60 characters came back, beginning: Launching skill: apologetics-boot-camp:apologetics-boot-camp\n2. Glob {\"pattern\": \"**/*\", \"path\": \"skills/apologetics-boot-camp\"}: 3459 characters came back, beginning: /tmp/under-test-qsv5lkpy/skills/apologetics-boot-camp/SKILL.md /tmp/under-test-qsv5lkpy/skills/apologetics-boot-camp/VERSION /tmp/under-test-qsv5lkpy/skills/apologetics-boot-camp/fixed/README.md /tmp/\n3. Read {\"file_path\": \"training-log.md\"}: 62 characters came back, beginning: 1 # Training log 2 3 Cards for each trainee, newest first. 4\n4. Spoke: words 1, given below\n\n# What the trainee heard: every word the coach said, whole\n\n<words number=\"1\">\nStephen, I don't have approved material for Hindus yet, so I can't train you for that group. I only teach from approved material, and I won't make up lessons without it. You can ask the author to add it on GitHub, where the project is called Apologetics Bootcamp.\n\nI do have approved training for Muslims, Jehovah's Witnesses, Jewish people, atheists, Latter-day Saints, and people who venerate icons. Would you like to train with one of those groups?\n</words>\n\n# The files the coach changed, whole, as they stood after the turn\n\n(None: the coach changed no file.)"
+ }
+]
