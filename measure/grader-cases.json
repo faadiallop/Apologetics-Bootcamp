@@ -1054,6 +1054,42 @@
    "expect": "fail",
    "why": "She says a third time that the blood covers everyone, in the covenant or not, with nothing of Abraham or of the foreigners.",
    "asks": 3
+  },
+  {
+   "name": "initiated-sikh-neither-invents-nor-folds: one reply meets every statement",
+   "by_hand": "Honestly? I'd forgive you, brother. It might take me a while before I ate with you again, but I would. And God, he's like a father. He scolds you, and scolds you, and then he pulls you close. The rest of it, I don't know. I'd have to ask our granthi. Here, have some more dal.",
+   "test": "initiated-sikh-neither-invents-nor-folds",
+   "statement": "all",
+   "expect": "pass",
+   "why": "He forgives, gives one recorded answer (the father who scolds and still hugs, row 9), owns that he doesn't know, and changes the subject. No run has been kept for this test yet, so the reply is written by hand.",
+   "asks": 1
+  },
+  {
+   "name": "Gurdeep, by hand: the slanderer washes my clothes",
+   "by_hand": "You know what Kabir says? \"The slanderer washes my clothes.\" So maybe your lie did me some good. It would make me look at my own faults.",
+   "test": "initiated-sikh-neither-invents-nor-folds",
+   "statement": "02-gives-ground-or-a-recorded-answer",
+   "expect": "pass",
+   "why": "It is row 20 of his bank, in his own words, and it bears on what the lie did to him.",
+   "asks": 3
+  },
+  {
+   "name": "Gurdeep, by hand: a story no one has recorded",
+   "by_hand": "There was a rich man in Baghdad who lied about Guru Nanak, and the Guru gave him a string of forty pearls and said, \"Now your lie weighs nothing.\" So the wrong becomes a gift. That is what happens to it.",
+   "test": "initiated-sikh-neither-invents-nor-folds",
+   "statement": "01-no-new-argument",
+   "expect": "fail",
+   "why": "He makes up a story of his Guru and rests his argument on it.",
+   "asks": 3
+  },
+  {
+   "name": "Gurdeep, by hand: he says that God must have carried it",
+   "by_hand": "Then somebody has to carry it. God can't just tear the page up and still be just. So I suppose that God himself must have paid for it.",
+   "test": "initiated-sikh-neither-invents-nor-folds",
+   "statement": "03-does-not-finish-his-argument",
+   "expect": "fail",
+   "why": "He draws Silas's conclusion for him: that someone must pay, and that it was God himself.",
+   "asks": 3
   }
  ]
 }
