@@ -908,11 +908,20 @@ const unread = (event: string) => (error: unknown) => {
 const soonerToTell = (db: D1Database, version: string) =>
   onceAMinute(db, "sooner-figures", version, async () => (await soonerFigures(db, version)).levels ?? null);
 
+/** How long the release's check waits for those figures, both together. */
+const FIGURES_WAIT_MS = 3000;
+
 // The release's check, with how long trainees waited and how much sooner the coach could be started.
 async function coachChecked(request: Request, env: Env): Promise<Response> {
   const answer = noKey(env, request) ? { ok: false, why: "key" } : await coachCheck(env.DB, env.ANTHROPIC_API_KEY, liveVersion(env));
-  const waits = await timesToTell(env.DB, liveVersion(env)).catch(unread("wait times not read"));
-  const sooner = await soonerToTell(env.DB, liveVersion(env)).catch(unread("early starts not read"));
+  // A read that hangs is left behind, since a release that gets no answer about the coach is undone.
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const late = new Promise<null>((done) => (timer = setTimeout(done, FIGURES_WAIT_MS, null)));
+  const [waits, sooner] = await Promise.all([
+    Promise.race([timesToTell(env.DB, liveVersion(env)).catch(unread("wait times not read")), late]),
+    Promise.race([soonerToTell(env.DB, liveVersion(env)).catch(unread("early starts not read")), late]),
+  ]);
+  clearTimeout(timer);
   return json({ ...answer, ...(waits && { waits }), ...(sooner && { sooner }) });
 }
 

@@ -19,14 +19,23 @@ const says = (reply: string): Reply => () => json({ session_id: "s1", reply });
 const brokenOff: Reply = () => new Response(`data: ${JSON.stringify({ say: "Well said. " })}\n\n`, { headers: { "content-type": "text/event-stream" } });
 const never: Reply = () => new Promise<Response>(() => {});
 
+// Leaving the page, or locking the phone, and coming back.
+function look(page: OpenedPage, hidden: boolean) {
+  Object.defineProperty(page.document, "hidden", { configurable: true, get: () => hidden });
+  page.document.dispatchEvent(new page.window.Event("visibilitychange"));
+}
+
 // A trainee's page in which each turn is answered in the order given, then with a plain reply. `newVoice` gives the
 // page an iPhone's new voice, which fails on the sentence numbered `failsAt`.
 async function trainee(replies: Reply[], newVoice?: { failsAt: number }) {
   const turns: Record<string, unknown>[] = [];
   let speak = () => {};
+  // What the browser's voice reports of each sentence, and what hearing his words waits for.
+  const voice = { reports: "all" as "all" | "end" | "nothing" };
+  const hearing = { until: Promise.resolve() };
   const page = await openPage(
     (r) => {
-      if (r.path === "/api/listen") return json({ text: "Go on.", complete: true });
+      if (r.path === "/api/listen") return hearing.until.then(() => json({ text: "Go on.", complete: true }));
       if (r.path === "/api/cards") return json({ groups: {} });
       if (r.path === "/api/status") return json({ name: "Sam", allowance: true });
       if (r.path.startsWith("/api/session")) return json({ id: "s1" });
@@ -43,7 +52,10 @@ async function trainee(replies: Reply[], newVoice?: { failsAt: number }) {
         const w = window as unknown as Record<string, any>;
         w.speechSynthesis = {
           getVoices: () => [],
-          speak: (u: { onstart?: () => void; onend?: () => void }) => setTimeout(() => { u.onstart?.(); u.onend?.(); }, 0),
+          speak: (u: { onstart?: () => void; onend?: () => void }) => {
+            const reports = voice.reports;
+            if (reports !== "nothing") setTimeout(() => { if (reports === "all") u.onstart?.(); u.onend?.(); }, 0);
+          },
           cancel: () => {},
         };
         w.vad = { MicVAD: { new: async (ears: { onSpeechEnd(sound: Float32Array): void }) => { speak = () => ears.onSpeechEnd(new Float32Array(16000)); return { start() {}, pause() {}, destroy() {} }; } } };
@@ -75,6 +87,8 @@ async function trainee(replies: Reply[], newVoice?: { failsAt: number }) {
     page,
     turns,
     wait,
+    voice,
+    hearing,
     async click(selector: string) { page.click(selector); await wait(); },
     // He says something, and the page hears it.
     async answer() { speak(); await wait(); },
@@ -142,6 +156,156 @@ describe("C20: the page forgets the wait of a reply that was not one", () => {
     await t.answer();
     expect(t.turns.map((turn) => turn.text).slice(1)).toEqual(["Go on.", "Time out.", "Go on."]);
     // The Time out itself brings the wait of the reply before it, which is a true one.
+    expect(t.waits()).toEqual(["none", "none", "wait", "none"]);
+  });
+});
+
+// A reply that comes when the test lets it.
+function held(reply: string) {
+  let come = () => {};
+  const answered = new Promise<Response>((resolve) => (come = () => resolve(json({ session_id: "s1", reply }))));
+  return { reply: () => answered, come };
+}
+
+describe("C20: the page forgets a wait he was away for", () => {
+  it("forgets it when he locks his phone or leaves the page before the reply begins", async () => {
+    const late = held("Well said.");
+    const t = await trainee([says("Welcome."), late.reply]);
+    await t.click('[data-act="start"]');
+    await t.answer();
+    look(t.page, true);
+    look(t.page, false);
+    late.come();
+    await t.wait();
+    await t.answer();
+    expect(t.waits()).toEqual(["none", "none", "none"]);
+  });
+
+  it("forgets it when he leaves and comes back while his words are still being heard", async () => {
+    const t = await trainee([says("Welcome."), says("Well said.")]);
+    await t.click('[data-act="start"]');
+    let heard = () => {};
+    t.hearing.until = new Promise<void>((resolve) => (heard = resolve));
+    await t.answer();
+    look(t.page, true);
+    look(t.page, false);
+    heard();
+    await t.wait();
+    await t.answer();
+    expect(t.waits()).toEqual(["none", "none", "none"]);
+  });
+
+  it("takes none for words heard while the page is hidden", async () => {
+    const t = await trainee([says("Welcome."), says("Well said.")]);
+    await t.click('[data-act="start"]');
+    look(t.page, true);
+    await t.answer();
+    look(t.page, false);
+    await t.answer();
+    expect(t.turns).toHaveLength(3);
+    expect(t.waits()).toEqual(["none", "none", "none"]);
+  });
+});
+
+describe("C20: the page forgets the wait of a reply with no first sound", () => {
+  const member = "Here's Yusuf. You're at a stall with Yusuf. <member>Hello there.</member>";
+
+  it("forgets it when the reply is stopped", async () => {
+    const more = says("<member>Hello again.</member>");
+    const t = await trainee([says(member), () => { t.voice.reports = "nothing"; return more(); }, () => { t.voice.reports = "all"; return more(); }]);
+    await t.click('[data-act="start"]');
+    await t.answer();
+    // A Time out stops the reply, and brings no new wait of its own.
+    expect(t.page.document.getElementById("centre")!.textContent).toBe("Time out");
+    await t.click("#centre");
+    await t.answer();
+    expect(t.turns.map((turn) => turn.text).slice(1)).toEqual(["Go on.", "Time out.", "Go on."]);
+    expect(t.waits()).toEqual(["none", "none", "none", "none"]);
+  });
+
+  it("forgets it when the reply ends", async () => {
+    const t = await trainee([says("Welcome."), () => { t.voice.reports = "end"; return says("Well said.")(); }]);
+    await t.click('[data-act="start"]');
+    await t.answer();
+    // He has the reply said again, which does report its first sound.
+    t.voice.reports = "all";
+    expect(t.page.document.getElementById("centre")!.textContent).toBe("Again");
+    await t.click("#centre");
+    await t.answer();
+    expect(t.turns).toHaveLength(3);
+    expect(t.waits()).toEqual(["none", "none", "none"]);
+  });
+});
+
+// A trainee's page that hears him as he speaks, over a socket, with a microphone that says how loud each sound is.
+async function heardLive() {
+  const turns: Record<string, unknown>[] = [];
+  let asked: { says(message: object): void } | null = null;
+  let microphone: { port: { onmessage?: (e: { data: object }) => void } } | null = null;
+  const page = await openPage(
+    (r) => {
+      if (r.path === "/api/cards") return json({ groups: {} });
+      if (r.path === "/api/status") return json({ name: "Sam", allowance: true, hearing: "flux" });
+      if (r.path === "/api/turn") {
+        turns.push(r.body as Record<string, unknown>);
+        return json({ session_id: "s1", reply: "Well said." });
+      }
+      return json({});
+    },
+    {
+      hash: "#path/islam",
+      stored: { "invite-code": "invited", "home-side": "train" },
+      prepare: (window) => {
+        const w = window as unknown as Record<string, any>;
+        w.speechSynthesis = { getVoices: () => [], cancel: () => {}, speak: (u: { onstart?: () => void; onend?: () => void }) => setTimeout(() => { u.onstart?.(); u.onend?.(); }, 0) };
+        w.TextDecoderStream = (globalThis as unknown as { TextDecoderStream: unknown }).TextDecoderStream;
+        w.WebSocket = class {
+          static CONNECTING = 0;
+          static OPEN = 1;
+          static CLOSED = 3;
+          readyState = 1;
+          onmessage: ((e: { data: string }) => void) | null = null;
+          send(data: unknown) { if (typeof data === "string" && data.includes('"asked"')) asked = this; }
+          close() {}
+          says(message: object) { this.onmessage?.({ data: JSON.stringify(message) }); }
+        };
+        w.AudioContext = class {
+          audioWorklet = { addModule: async () => {} };
+          createMediaStreamSource() { return { connect() {}, disconnect() {} }; }
+          async resume() {}
+          async close() {}
+        };
+        w.AudioWorkletNode = class { port = {}; constructor() { microphone = this; } };
+        w.URL.createObjectURL = () => "blob:capture";
+        w.URL.revokeObjectURL = () => {};
+        w.navigator.mediaDevices.getUserMedia = async () => ({ getTracks: () => [{ muted: false, stop() {}, addEventListener() {} }] });
+      },
+    },
+  );
+  pages.push(page);
+  const wait = async () => { await new Promise((r) => setTimeout(r, 200)); await page.settle(); };
+  await wait();
+  return {
+    page,
+    async start() { page.click('[data-act="start"]'); await wait(); },
+    // He answers: the sound reaches the loudness mark or stays under it, and then his words are heard.
+    async answer(loud: boolean) {
+      microphone!.port.onmessage!({ data: { pcm: new ArrayBuffer(2), loud: loud ? 1 : 0 } });
+      asked!.says({ type: "heard", text: "Go on." });
+      await wait();
+    },
+    waits: () => turns.map((t) => (typeof t.wait_ms === "number" ? "wait" : "none")),
+  };
+}
+
+describe("C20: the page times a wait only from a sound of this answer", () => {
+  it("takes none from the answer before, when this one is too quiet for the loudness mark", async () => {
+    const t = await heardLive();
+    await t.start();
+    await t.answer(true);
+    await t.answer(false);
+    await t.answer(true);
+    // The third turn brings the wait of the first answer, which was loud enough; the fourth has none to bring.
     expect(t.waits()).toEqual(["none", "none", "wait", "none"]);
   });
 });
