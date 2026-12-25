@@ -520,19 +520,19 @@ for (const [state, gpu] of [["with the new voices offered", true], ["with no off
   await page.close();
 }
 
-// C3 (the new voice, #537): while it downloads. Hugging Face is stood in for by streams that this check feeds a
+// C3 (the new voice, #537): while it downloads. The site's files are stood in for by streams that this check feeds a
 // given number of bytes at a time, and the voice's program by one that makes speech at once.
 const hub = `(() => {
-  const SIZES = { "model.q8.gguf": 64512352, "tokenizer.json": 277967, "config.json": 4634 };
+  const SIZES = { "model.q8.gguf.1": 25165824, "model.q8.gguf.2": 25165824, "model.q8.gguf.3": 14180704, "tokenizer.json": 277967, "config.json": 4634 };
   const hub = (window.__hub = { asked: [], aborted: 0, budget: 0, wake: () => {} });
   hub.give = (bytes) => { hub.budget += bytes; hub.wake(); };
   const real = window.fetch.bind(window);
   window.fetch = async (url, init = {}) => {
-    if (!String(url).startsWith("https://huggingface.co/")) return real(url, init);
+    if (!String(url).startsWith("/voice-files/")) return real(url, init);
     hub.asked.push(String(url));
     let left = SIZES[String(url).split("/").pop()] ?? 256136;
     let over = false;
-    init.signal?.addEventListener("abort", () => { over = true; hub.aborted++; hub.wake(); });
+    init.signal?.addEventListener("abort", () => { if (!left) return; over = true; hub.aborted++; hub.wake(); });
     return new Response(new ReadableStream({ async pull(c) {
       while (!over && !hub.budget) await new Promise((r) => (hub.wake = r));
       if (over) return c.error(new DOMException("aborted", "AbortError"));
@@ -558,7 +558,7 @@ for (const [name, side, box] of [["home", "train", "#voice-home"], ["the welcome
   await page.addInitScript(hub);
   if (!side) await page.addInitScript(`localStorage.removeItem("home-side")`);
   const fetched = [];
-  page.on("request", (r) => { if (/huggingface\.co|\/voice\//.test(r.url())) fetched.push(r.url()); });
+  page.on("request", (r) => { if (/huggingface\.co|\/voice-files\/|\/voice\//.test(r.url())) fetched.push(r.url()); });
   await page.route(/cdn\.jsdelivr\.net|fonts\.(googleapis|gstatic)\.com/, (route) => route.fulfill({ contentType: "text/css", body: "" }));
   await page.route("**/api/**", (route) => route.fulfill(json(200, new URL(route.request().url()).pathname === "/api/cards" ? cardsOf() : STATUS)));
   await page.route("**/voice/*/index.js", (route) => route.fulfill({ contentType: "text/javascript", body: STAND_IN }));
@@ -582,8 +582,9 @@ for (const [name, side, box] of [["home", "train", "#voice-home"], ["the welcome
   await page.locator(`${box} [data-voice="stop"]`).click();
   const back = await line();
   await page.waitForTimeout(200);
+  // By 40 MB the first of the model's parts has come, and the second is on its way.
   const after = { aborted: await page.evaluate(() => window.__hub.aborted), asked: await page.evaluate(() => window.__hub.asked.length), stored: await stored() };
-  check(/more human voices/.test(back) && !/Getting/.test(back) && after.aborted === 1 && after.asked === 1 && after.stored === 0,
+  check(/more human voices/.test(back) && !/Getting/.test(back) && after.aborted === 1 && after.asked === 2 && after.stored === 0,
     `C3: on ${name}, Stop ends the download at once and brings the offer back`, { back, ...after });
 
   await page.locator(`${box} [data-voice="get"]`).click();
@@ -615,9 +616,34 @@ for (const [name, side, box] of [["home", "train", "#voice-home"], ["the welcome
   await page.waitForTimeout(800);
   const asked = await page.evaluate(() => window.__hub.asked);
   // The page starts loading the voice as it opens (C19), so it asks the site for the program, and no one for a file.
-  const files = fetched.filter((url) => url.includes("huggingface.co"));
+  const files = fetched.filter((url) => /huggingface\.co|voice-files/.test(url));
   check(asked.length === 0 && files.length === 0 && (await line()) === "",
     `C3: on ${name}, a later opening fetches nothing of the voice`, { asked, fetched });
+  await context.close();
+}
+
+// A download that fails at once, as on the owner's phone (Dec 25, 2026): the line says whether it was the download or
+// the browser's storage, with the browser's own words folded under it, and still fits a phone.
+for (const [name, says, init] of [
+  ["the files can't be had", /couldn't be downloaded/, `const real = window.fetch.bind(window); window.fetch = async (url, init) => { if (String(url).startsWith("/voice-files/")) throw new TypeError("Failed to fetch"); return real(url, init); };`],
+  ["the browser refuses storage", /wouldn't store/, `CacheStorage.prototype.open = async () => { throw new DOMException("The operation is insecure.", "SecurityError"); };`],
+]) {
+  const context = await browser.newContext({ viewport: { width: 320, height: 844 } });
+  const page = await context.newPage();
+  page.on("pageerror", (e) => console.log("  pageerror:", e.message));
+  await page.addInitScript(fake(true));
+  await page.addInitScript(init);
+  await page.route(/cdn\.jsdelivr\.net|fonts\.(googleapis|gstatic)\.com/, (route) => route.fulfill({ contentType: "text/css", body: "" }));
+  await page.route("**/api/**", (route) => route.fulfill(json(200, new URL(route.request().url()).pathname === "/api/cards" ? cardsOf() : STATUS)));
+  await page.goto(BASE);
+  await page.locator('#voice-home [data-voice="get"]').click();
+  await page.waitForFunction(() => document.querySelector("#voice-home details"), null, { timeout: 5000 }).catch(() => {});
+  const line = await text(page, "#voice-home"), folded = !(await page.locator("#voice-home details").evaluate((el) => el.open));
+  await page.locator("#voice-home summary").click();
+  const summary = await box(page, "#voice-home summary"), width = await wide(page);
+  await shot(page, `voice-failed-${/store/.test(says.source) ? "storage" : "download"}`);
+  check(says.test(line) && /Try again/.test(line) && folded && summary.bottom - summary.top >= 24 && width <= 320,
+    `On a phone 320 wide, where ${name}, home says so, and what went wrong unfolds under it`, { line, folded, summary, width });
   await context.close();
 }
 

@@ -98,6 +98,8 @@
   .banner .retry { margin-top: 2px; }
   .voice-box > div { flex: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
   .voice-box .btn { min-height: 44px; }
+  .voice-box details { overflow-wrap: anywhere; }
+  .voice-box summary { padding: 6px 0; cursor: pointer; color: var(--muted); }
   #voice-foot { text-align: center; }
   #voice-foot .link { font-size: 14px; }
   .banner .help { background: none; border: 0; padding: 0; text-align: left; cursor: pointer; display: block; width: 100%; min-height: 44px; }
@@ -725,8 +727,9 @@ const canSpeak = "speechSynthesis" in window;
 if (canSpeak) speechSynthesis.getVoices();
 
 // The new voice (blueprint #537): Phonon 31M, made on the trainee's own device by the program the site serves
-// from the voice's npm package, at the version package.json pins. Its files come from Hugging Face, each at a
-// fixed commit. The page fetches them itself and keeps them in the cache the program reads first.
+// from the voice's npm package, at the version package.json pins. Its files are Hugging Face's, each at a fixed
+// commit, and the site serves its own copies (scripts/fetch-voice.mjs). The page fetches those itself and keeps them
+// in the cache the program reads first, under the addresses the program knows them by.
 const PROGRAM_VERSION = "0.10.1";
 const VOICE_PROGRAM = `/voice/${PROGRAM_VERSION}/index.js`;
 const MODEL_AT = "https://huggingface.co/gradium/phonon-31m-en/resolve/92741c5b07d085ff840e26fea8ce43110b87852f/";
@@ -743,6 +746,12 @@ const VOICE_SPEC = {
   defaultVoice: "Preston",
 };
 const VOICE_FILES = [VOICE_SPEC.weights.q8, VOICE_SPEC.tokenizer, VOICE_SPEC.config, ...Object.values(VOICE_SPEC.voices)];
+const VOICE_FILES_AT = "/voice-files/92741c5/";
+// Where the site serves a file: the model in three parts, since Cloudflare serves none over 25 MiB.
+const partsOf = (url) => {
+  const at = VOICE_FILES_AT + url.split("/").pop();
+  return url === VOICE_SPEC.weights.q8 ? [1, 2, 3].map((n) => `${at}.${n}`) : [at];
+};
 // What the files hold together, at those commits.
 const VOICE_BYTES = 65_563_361;
 const VOICE_CACHE = "phonon-tts-v1";
@@ -758,6 +767,8 @@ const VOICE_SAYS = {
   offer: "Hear the coach and the members in more human voices. It's a 67 MB download.",
   failed: "The new voices didn't work here, so you hear this device's own.",
   cannot: "The new voices can't run here, so you hear this device's own.",
+  notFetched: "The new voices couldn't be downloaded, so you hear this device's own. Check your connection, then try again.",
+  notStored: "This browser wouldn't store the new voices, so you hear this device's own. A private tab or a full device can cause that.",
   ready: "The new voices are ready.",
 };
 
@@ -767,6 +778,10 @@ window.importVoice ||= (url) => import(url);
 let voicePhase = "";
 let voiceWork = Promise.resolve();
 let voiceBytes = 0, voiceAbort = null;
+// What last went wrong with the voice on this page, in the browser's own words, for whoever is asked what he saw: the
+// line above it says only which step failed.
+let voiceFault = "";
+let notStored = false;
 // The library's own progress isn't used, so the count is the page's: the share of the files that has come, of
 // the 67 MB the offer names.
 const voiceCount = () => Math.min(67, Math.floor((voiceBytes / VOICE_BYTES) * 67));
@@ -774,12 +789,15 @@ const voiceCount = () => Math.min(67, Math.floor((voiceBytes / VOICE_BYTES) * 67
 function paintVoice() {
   const button = (does, says) => `<button class="btn secondary" type="button" data-voice="${does}">${says}</button>`;
   const line = (says, does, label) => `<div><span>${says}</span>${button(does, label)}</div>`;
+  const said = voiceFault || tryThrew;
+  const fault = said ? `<details><summary>What went wrong</summary>${esc(said)}</details>` : "";
+  const failed = VOICE_SAYS.failed + fault;
   // A button that goes takes the focus with it, so the one that replaces it is given it.
   const held = document.activeElement?.closest?.("#voice-welcome, #voice-home, #voice-foot");
-  const html = (voiceFailed || tryThrew) && voicePhase === "on" ? line(VOICE_SAYS.failed, "reload", "Try again")
+  const html = (voiceFailed || tryThrew) && voicePhase === "on" ? line(failed, "reload", "Try again")
     : voicePhase === "offer" ? line(VOICE_SAYS.offer, "get", "Download")
     : voicePhase === "getting" ? line(`Getting the new voices: <span data-voice-count>${voiceCount()}</span> of 67 MB. You can train meanwhile.`, "stop", "Stop")
-    : voicePhase === "failed" ? line(VOICE_SAYS.failed, "get", "Try again") : "";
+    : voicePhase === "failed" ? line((notStored ? VOICE_SAYS.notStored : VOICE_SAYS.notFetched) + fault, "get", "Try again") : "";
   $("voice-foot").innerHTML = voicePhase === "on" ? `<button class="link" type="button" data-voice="remove">Use this device's own voice</button>` : "";
   $("voice-foot").hidden = voicePhase !== "on";
   const cannot = voicePhase === "cannot";
@@ -787,7 +805,7 @@ function paintVoice() {
   const died = voiceDied() && voicePhase === "on";
   for (const id of ["voice-welcome", "voice-home"]) {
     // That the device can't run the voice, and that it is ready for a page loaded afresh, are said on home alone.
-    const here = id !== "voice-home" ? html : died ? line(VOICE_SAYS.failed, "retry", "Try again") : cannot ? `<div><span>${VOICE_SAYS.cannot}</span></div>` : ready ? line(VOICE_SAYS.ready, "reload", "Use them now") : html;
+    const here = id !== "voice-home" ? html : died ? line(failed, "retry", "Try again") : cannot ? `<div><span>${VOICE_SAYS.cannot}${fault}</span></div>` : ready ? line(VOICE_SAYS.ready, "reload", "Use them now") : html;
     $(id).innerHTML = here;
     $(id).className = "voice-box banner";
     $(id).hidden = !here;
@@ -802,6 +820,7 @@ function showVoice(phase) {
 // Which chip makes the voice here: the graphics chip ("webgpu"), or the main processor ("cpu") where the graphics
 // chip fails or is too slow, as on some phones. The silent try finds out, and openings after it go straight there.
 const voiceChip = () => (store.getItem("voice-chip") === "cpu" ? "cpu" : "webgpu");
+const CHIP_SAYS = { webgpu: "On the graphics chip", cpu: "On the processor" };
 // A browser may have WebGPU and still give no graphics adapter, or none for a while.
 let noAdapter = false;
 // Whether the device's voice was tried and found fast enough on a chip that this page can use.
@@ -896,6 +915,7 @@ function loadFailed(error) {
   dropVoice();
   if (error === GONE || voicePhase === "cannot") return;
   voiceFailed = true;
+  voiceFault = `${CHIP_SAYS[voiceChip()]}: ${error}`;
   paintVoice();
   announce(VOICE_SAYS.failed);
 }
@@ -944,9 +964,10 @@ let reloadVoice = false;
 let lastVoice = null, sittingWhy = null;
 const takeVoice = () => { const v = lastVoice; lastVoice = null; return v; };
 function whyBrowser() {
+  if (voicePhase === "failed") return notStored ? "couldn't store" : "couldn't download";
   if (voiceDied() || tryThrew || voiceFailed) return "failed";
   if (voicePhase === "cannot" || store.getItem("voice-cannot") === BOTH_TRIED || !window.AudioContext || (noAdapter && voiceChip() === "webgpu")) return "can't run";
-  // On the device and still not spoken in, as on an iPhone page that only needs loading afresh: none of the three
+  // On the device and still not spoken in, as on an iPhone page that only needs loading afresh: none of the
   // reasons says that, so it is logged by the nearest, unless the voice failed on this page.
   return voiceOnDevice() && voiceBroke ? "failed" : "not downloaded";
 }
@@ -1025,10 +1046,11 @@ async function decideVoice() {
 async function fetchVoice(signal) {
   try {
     await storeVoice(signal);
-  } catch {
+  } catch (error) {
     await forgetVoice();
     if (signal.aborted) return;
-    announce(VOICE_SAYS.failed);
+    voiceFault = String(error);
+    announce(notStored ? VOICE_SAYS.notStored : VOICE_SAYS.notFetched);
     return showVoice("failed");
   }
   showVoice("on");
@@ -1037,28 +1059,34 @@ async function fetchVoice(signal) {
 }
 async function storeVoice(signal) {
   await forgetVoice();
-  const cache = await caches.open(VOICE_CACHE);
+  notStored = false;
+  const storing = async (does) => {
+    try { return await does(); } catch (error) { notStored = true; throw error; }
+  };
+  const cache = await storing(() => caches.open(VOICE_CACHE));
   for (const url of VOICE_FILES) {
-    const res = await fetch(url, { signal });
-    if (!res.ok) throw new Error(`${res.status} from ${url}`);
-    const parts = [];
-    for (const reader = res.body.getReader(); ; ) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      parts.push(value);
-      voiceBytes += value.length;
-      for (const count of document.querySelectorAll("[data-voice-count]")) count.textContent = voiceCount();
+    const pieces = [];
+    for (const part of partsOf(url)) {
+      const res = await fetch(part, { signal });
+      if (!res.ok) throw new Error(`${res.status} from ${part}`);
+      for (const reader = res.body.getReader(); ; ) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        pieces.push(value);
+        voiceBytes += value.length;
+        for (const count of document.querySelectorAll("[data-voice-count]")) count.textContent = voiceCount();
+      }
     }
-    await cache.put(url, new Response(new Blob(parts)));
+    await storing(() => cache.put(url, new Response(new Blob(pieces))));
   }
   signal.throwIfAborted();
   store.setItem("voice-kept", VOICE_VERSION);
 }
 
-// Whether a silent try has thrown on this page. One failed start doesn't show that the device can't run the
+// What was said when a silent try threw on this page, if one has. One failed start doesn't show that the device can't run the
 // voice, as when the connection drops while its program is fetched. So the files are kept and the try is made
 // again on a page loaded afresh, since some browsers keep a failed import for as long as the page lives.
-let tryThrew = false;
+let tryThrew = "";
 
 // The silent try: the page makes two sentences without playing them and times the second, since the first
 // pays for the device's warming up. A chip that takes more than half as long as that sentence lasts would
@@ -1111,14 +1139,16 @@ async function tryVoice() {
     document.addEventListener("visibilitychange", watch);
     const failedBefore = store.getItem("voice-failed-on");
     let threw = false, tts = null;
+    const faults = {};
     for (const chip of chipsToTry()) {
-      tts = await makesSpeechFastEnough(chip).catch((error) => { threw = true; console.warn(`The new voice failed on ${chip}:`, error); return null; });
+      tts = await makesSpeechFastEnough(chip).catch((error) => { threw = true; faults[chip] = error; console.warn(`The new voice failed on ${chip}:`, error); return null; });
       if (hidden || store.getItem("voice-kept") !== VOICE_VERSION) break;
       if (tts) {
         store.setItem("voice-chip", chip);
         chipWorks(chip);
         break;
       }
+      faults[chip] ??= "too slow";
     }
     document.removeEventListener("visibilitychange", watch);
     // He went back to the device's own voice meanwhile.
@@ -1128,11 +1158,12 @@ async function tryVoice() {
       failedBefore ? chipFailed(failedBefore) : store.removeItem("voice-failed-on");
       continue;
     }
+    voiceFault = tts ? "" : Object.entries(faults).map(([chip, why]) => `${CHIP_SAYS[chip]}: ${why}`).join(". ");
     // Without its graphics adapter for now, the device has not shown that it can't run the voice.
     if (!tts && noAdapter) return showVoice("cannot");
     // The second throw running is taken as a voice that can't run here.
     if (threw && !tts && store.getItem("voice-threw") !== BOTH_TRIED) {
-      tryThrew = true;
+      tryThrew = voiceFault;
       store.setItem("voice-threw", BOTH_TRIED);
       announce(VOICE_SAYS.failed);
       return paintVoice();
@@ -1160,6 +1191,7 @@ document.addEventListener("click", (e) => {
     const abort = (voiceAbort = new AbortController());
     voiceBytes = 0;
     voiceFailed = false;
+    voiceFault = "";
     showVoice("getting");
     announce("Getting the new voices.");
     voiceWork = voiceWork.then(() => fetchVoice(abort.signal));

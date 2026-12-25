@@ -30,10 +30,10 @@ async function copyVoice() {
 // commit holds never changes, so any other answer is final.
 export const KEEPS_ASKING_MS = 5 * 60_000;
 
-async function ask(url) {
+async function ask(url, read, limit) {
   try {
-    const res = await fetch(url, { signal: AbortSignal.timeout(20_000) });
-    if (res.ok) return { text: await res.text() };
+    const res = await fetch(url, { signal: AbortSignal.timeout(limit) });
+    if (res.ok) return { given: await read(res) };
     const after = Number(res.headers.get("retry-after")) || (res.status === 429 ? 60 : 0);
     return { refusal: res.status, mayPass: after > 0 || res.status >= 500, after: after * 1000 };
   } catch (error) {
@@ -42,17 +42,22 @@ async function ask(url) {
   }
 }
 
-export async function fetchRules(url) {
+export async function fetchSurely(what, url, read, limit = 20_000) {
   const until = Date.now() + KEEPS_ASKING_MS;
   for (let pause = 5_000; ; pause = Math.min(pause * 2, 60_000)) {
-    const { text, refusal, mayPass, after } = await ask(url);
-    if (text?.includes("# Thought-and-Word Rules")) return text;
-    if (text !== undefined) throw new Error(`what came from ${url} is not the rules index`);
+    const { given, refusal, mayPass, after } = await ask(url, read, limit);
+    if (given !== undefined) return given;
     const wait = Math.max(pause, after);
-    if (!mayPass || Date.now() + wait > until) throw new Error(`could not fetch the rules index: ${refusal} from ${url}`);
-    console.error(`GitHub did not give the rules index (${refusal}). Asking again in ${wait / 1000} seconds.`);
+    if (!mayPass || Date.now() + wait > until) throw new Error(`could not fetch ${what}: ${refusal} from ${url}`);
+    console.error(`${new URL(url).host} did not give ${what} (${refusal}). Asking again in ${wait / 1000} seconds.`);
     await new Promise((r) => setTimeout(r, wait));
   }
+}
+
+export async function fetchRules(url) {
+  const text = await fetchSurely("the rules index", url, (res) => res.text());
+  if (!text.includes("# Thought-and-Word Rules")) throw new Error(`what came from ${url} is not the rules index`);
+  return text;
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {

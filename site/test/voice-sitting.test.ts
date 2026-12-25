@@ -53,7 +53,7 @@ async function open({ stored = ON_DEVICE, iphone = false, load = async () => {},
   } } };
   const page = await openPage(
     (r: SiteRequest) => {
-      if (r.path.startsWith("https://huggingface.co/")) return new Response("voice bytes");
+      if (r.path.startsWith("/voice-files/")) return new Response("voice bytes");
       if (r.path === "/api/cards") return json({ groups: {} });
       if (r.path === "/api/status") return json({ name: "Sam", allowance: true, hearing, sittings_left: { today: 2, month: 30 }, sittings_a_day: 2 });
       if (r.path === "/api/turn") {
@@ -124,7 +124,9 @@ async function open({ stored = ON_DEVICE, iphone = false, load = async () => {},
   const wait = async (ms = 60) => { await new Promise((r) => setTimeout(r, ms)); await page.settle(); };
   const text = (id: string) => {
     const el = page.document.getElementById(id);
-    return el && !(el as unknown as { hidden: boolean }).hidden ? (el.textContent ?? "").replace(/\s+/g, " ").trim() : "";
+    if (!el || (el as unknown as { hidden: boolean }).hidden) return "";
+    // Without the browser's own words for what went wrong, which are folded away under a line.
+    return (el.textContent ?? "").replace(el.querySelector("details")?.textContent ?? "", "").replace(/\s+/g, " ").trim();
   };
   return {
     page, heard, wait, text,
@@ -545,6 +547,7 @@ describe("C21: an iPhone page that has spoken in the browser's voice keeps it un
     expect(t.words()).toEqual(SENTENCES);
     await t.end();
     expect(t.text("voice-home")).toBe(`${DIDNT}Try again`);
+    expect(t.page.document.querySelector("#voice-home details")?.textContent).toBe("What went wrongOn the graphics chip: Error: no connection");
   });
 
   it("says nothing of it on an iPhone whose page has not spoken in the browser's voice", async () => {
