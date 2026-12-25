@@ -3,9 +3,11 @@
 
 const ASK = "(?:who|whom|whose|what|when|where|why|how|which|did|does|do|is|are|was|were|can|could|would|will|should|has|have|had)";
 const AND_ASK = new RegExp(`\\band\\s+${ASK}\\b`, "gi");
-const BEGINS_AN_ASK = new RegExp(`^(?:(?:so|but|then|now|well|okay|ok),?\\s+)?${ASK}\\b`, "i");
-const CLAUSE_BREAK = /,\s*|[.!:;]\s+|(?:^|\s)['"\u2018\u201C]/;
-const OPENED_BY = { "'": "'", '"': '"', "\u2019": "\u2018", "\u201D": "\u201C" };
+const BEGINS_AN_ASK = new RegExp(`^(?:(?:and|so|but|then|now|well|okay|ok),?\\s+)?${ASK}\\b`, "i");
+// A comma, a dash or a sentence's end, with the mark that closes words quoted before it; and where such words open.
+const CLAUSE_BREAK = /[,\u2014\u2026]['"\u2019\u201D]?\s*|[.!:;]['"\u2019\u201D]?\s+|(?:^|\s)['"\u2018\u201C]/;
+// "Try asking him, '" or "Stay with one question: '", up to the mark that opens the question.
+const LEAD_IN = /^.*\b(?:ask|asking|question)\b[^'"\u2018\u201C]*\s['"\u2018\u201C]/is;
 
 /** The coach's words between "Time out. Coach here." and "Back to", or null when the reply has no time-out. */
 export function hintOf(reply) {
@@ -13,12 +15,10 @@ export function hintOf(reply) {
   return m ? m[1].trim() : null;
 }
 
-/** The words of a hint's question alone: from the quotation mark that the one after its "?" closes, or, where none
- *  does, from the end of the sentence before it. */
+/** The words of a hint's question alone: what follows its lead-in or, where it has none, the sentence before it. */
 function questionIn(hint) {
-  const [words, after] = hint.split("?");
-  const opened = OPENED_BY[after[0]];
-  return words.replace(opened ? new RegExp(`^.*(?:^|\\s)${opened}`, "s") : /^.*[.!:;]\s/s, "");
+  const words = hint.slice(0, hint.indexOf("?"));
+  return words.replace(LEAD_IN.test(words) ? LEAD_IN : /^.*[.!:;]\s/s, "");
 }
 
 /** One question that asks one thing: one question mark, and in the question no "and" that joins a second ask to a first.

@@ -11,11 +11,21 @@ const failed = [
   // Release run 51136006893, and site round 51051093906.
   'He has granted that the Gospel existed and was in their hands, so try asking him, "Where does the Qur\'an say which parts of that Gospel were added and which stayed true?"',
   'Try asking him, "In verse nine, was the nation ever without violence or deceit, and does Israel confess its sins on Yom Kippur?"',
+  'Try asking him, "So who wrote it down and why did they keep it?"',
+  'Try asking him, "You asked about Paul. Who taught him that, and where did he hand it on?"',
 ];
-// Two asks that src/hint.ts leaves whole, since it takes the words quoted, or the "St.", for the question's beginning.
+// Two asks that src/hint.ts leaves whole: it takes the words quoted, or the "St.", for the question's beginning, or does
+// not see where the first ask begins.
 const missedByTheSite = [
   `Try asking him, "What did Jesus mean by 'I am', and why did they pick up stones?"`,
-  'Try asking him, "What did St. Paul hand on, and who had he received it from?"',
+  `Try asking him, 'What did Jesus mean by 'I am', and why did they pick up stones?'`,
+  `Try asking him, 'Amos says "the end has come for My people Israel," so whom was he speaking to and what did he mean?'`,
+  'Try asking him, “What did St. Paul hand on, and who had he received it from?”',
+  'He is tired of arguing. Stay with one question: "What did St. Paul hand on, and who had he received it from?"',
+  'Ask him, "And who wrote it, and when did he write it?"',
+  'Try asking him, "He said it to him — who was that, and why did he say it?"',
+  'Try asking him, "If it was changed… who changed it, and when?"',
+  '"Where does it say so, and who wrote it?"',
 ];
 const passed = [
   'Try asking him, "Would you read John six, verse fifty-three, with me in your own Bible, and tell me who Jesus says needs to eat?"',
@@ -23,6 +33,10 @@ const passed = [
   'Try asking him, "So did God call it a bow to the LORD, or a bow to the calf?"',
   // Release run 51769552166: the "and would" is in the words before the question, and the release stopped on it.
   'He just said logic is immaterial, like numbers, and would be here whether humans were here or not. Try asking him, "Then in a world of only matter, where do those immaterial, universal laws fit?"',
+  // The same, with words quoted before the question, with curly quotation marks, and with none.
+  `He used the word, 'Trinity', when pressed, and was quiet. Try asking him, 'Where is it written?'`,
+  "He said the Gospel was sent down and was a guide. Try asking him, “Was it still a guide in Muhammad's day?”",
+  'What he said of logic is true, and is worth granting. Ask him, where does it come from?',
   // Release run 51044175882: a statement joined to one ask is one ask (src/hint.ts).
   "Try asking him, 'I agree his body was real, and what made the council sure that painting it honors him?'",
 ];
