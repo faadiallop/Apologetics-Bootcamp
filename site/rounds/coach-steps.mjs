@@ -23,7 +23,7 @@ export function stepLine(step, began) {
   const at = `+${((step.at - began) / 1000).toFixed(1)}s`;
   switch (step.kind) {
     case "start":
-      return `${at} the site asked him, with ${step.messages} messages${step.resumed ? " (his session resumed)" : ""}; the last: ${quote(step.last)}`;
+      return `${at} the site asked him${step.part === "coach" ? " as the coach" : ""}, with ${step.messages} messages${step.resumed ? " (his session resumed)" : ""}; the last: ${quote(step.last)}`;
     case "text":
       return `${at} he said${step.coach ? "" : " (the member's words only)"}: ${quote(step.said)}`;
     case "tool":

@@ -165,17 +165,20 @@ describe("C13: the trainee always hears the goodbye and the coaching of the part
     expect(got.roundEnded).toBe("practice");
   });
 
-  // The review of the end's asking again: once the claim is settled, the answer's reply points to the end, not back to
-  // check_point, so that a claim that went back too still leaves a step for the end.
-  it("gives the whole coaching when his answer went back, the claim went back, and the end asked for the answer", async () => {
-    const plays = [bad.answer, bad.claim, () => reply(use("check_point", claim)), () => reply(use("end_practice", finish)),
-      () => reply(use("answer_last_words", { reply: "I would need to see a Gospel that says it." })), () => reply(use("end_practice", finish))];
+  // An answer that went back and then never came is asked for once more, before the coach is asked for anything, and a
+  // claim that goes back too still leaves a step for the end.
+  it("gives the whole coaching when his answer went back, the claim came in its place, and the claim went back", async () => {
+    const plays = [bad.answer, () => reply(use("check_point", claim)), () => reply(use("answer_last_words", { reply: "I would need to see a Gospel that says it." })),
+      bad.claim, () => reply(use("check_point", claim)), () => reply(use("end_practice", finish))];
     const told: string[] = [];
     let n = 0;
     const got = await coachWith(() => {}, tools, "islam", async (messages) => { told.push(JSON.stringify(messages.at(-1)!.content)); return plays[n++](); })
       .coach(history(POINT), () => {});
+    expect(told[2]).toContain("call answer_last_words first");
+    expect(told[3]).toContain("the website has said his answer to their last words");
+    expect(told[3]).toContain("Call check_point now");
     expect(told[5]).toContain("now call end_practice");
-    expect(told[5]).not.toContain("now call check_point");
+    expect(n).toBe(6);
     expect(got.text).toMatch(new RegExp(`^<member>I would need to see a Gospel that says it\\. ${goodbye}</member> Coach here\\.`));
     expect(got.practiceEnd?.worked).toBe(finish.worked);
     expect(got.practiceEnd?.next_topic).toBe("crucifixion");

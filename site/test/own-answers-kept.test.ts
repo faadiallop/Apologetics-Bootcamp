@@ -95,7 +95,7 @@ async function practised(opts: { as?: string; member?: string; says?: string[]; 
   const begun = await turn(as, { practice: { topic: "any" } });
   plays = [[{ type: "text", text: "<member>Then answer it, please.</member>" }]];
   await turn(as, { session_id: begun.session_id, text: first });
-  plays = [[use("answer_last_words", { reply: "" }), use("check_point", opts.claim ?? own("John 1:14")), END]];
+  plays = [[use("answer_last_words", { reply: "I would need to think about that." })], [use("check_point", opts.claim ?? own("John 1:14")), END]];
   return turn(as, { session_id: begun.session_id, text: second });
 }
 const kept = () => { try { return db.prepare("SELECT * FROM own_answers ORDER BY id").all() as Record<string, unknown>[]; } catch { return []; } };
@@ -116,7 +116,7 @@ describe("C22: an answer of the coach's own is given as an answer to have ready"
   ];
   it("says it in the words of any answer to have ready, and never that the trainee left it out", async () => {
     const reply = (b: object) => ({ model: "m", usage: { input_tokens: 1, output_tokens: 1 }, stop_reason: "tool_use", content: [b] }) as unknown as CoachResponse;
-    const calls = [use("answer_last_words", { reply: "" }), use("check_point", own("John 1:14")), END];
+    const calls = [use("answer_last_words", { reply: "I would need to think about that." }), use("check_point", own("John 1:14")), END];
     let n = 0;
     const got = await coachWith(() => {}, tools, "islam", async () => reply(calls[n++]), async () => []).coach(history, () => {});
     expect(got.text).toMatch(new RegExp(oneOf("ready")));

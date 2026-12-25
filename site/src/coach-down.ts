@@ -80,9 +80,10 @@ export async function troubleNow(db: D1Database): Promise<Trouble | null> {
 const CHECK_TOKENS = 64;
 const TRY_AGAIN_MS = 15_000;
 
-/** The request the site sends, for a mode, with one line in place of the materials, which would cost ten times more. */
+/** The request the site sends, for a mode, with one line in place of the materials, which would cost ten times more. A
+ *  practice's is the coach's, which holds all that the member's does and one block more. */
 export function checkRequest(mode: "training" | "practice") {
-  const request = coachRequest("islam", mode);
+  const request = coachRequest("islam", mode, "coach");
   return {
     ...request,
     max_tokens: CHECK_TOKENS,

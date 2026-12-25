@@ -563,6 +563,8 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
       await writer.close().catch(() => {});
       if (session.preparing !== undefined) await makeReady(session.preparing).catch((error) =>
         console.error(JSON.stringify({ event: "coaching not made ready", user: user.id, session: id, error: String(error).slice(0, 300) })));
+      if (practice && session.roundStart !== null) await models.warm?.().catch((error) =>
+        console.error(JSON.stringify({ event: "coach not warmed", user: user.id, session: id, error: String(error).slice(0, 300) })));
       await models.settled?.();
       await Promise.all(lateWrites);
     });

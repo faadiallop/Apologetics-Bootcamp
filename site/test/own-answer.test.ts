@@ -99,7 +99,7 @@ describe("C19: the website says the verse's words from the list", () => {
   const endCall = use("end_practice", { worked: "What would count as an answer for you?", next_topic: "jesus-god", next_member: "Academic" });
   /** The whole ending as the website says it, and what the site sent back to each check_point. */
   async function whole(...claims: object[]) {
-    const plays = [use("answer_last_words", { reply: "" }), ...claims.map((c) => use("check_point", c)), endCall];
+    const plays = [use("answer_last_words", { reply: "I would need to think about that." }), ...claims.map((c) => use("check_point", c)), endCall];
     let n = 0;
     const sent: string[] = [];
     const got = await coachWith(() => {}, tools, "islam", async (messages) => {

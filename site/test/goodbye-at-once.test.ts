@@ -164,7 +164,7 @@ describe("his goodbye", () => {
 describe("his goodbye through the bridge", () => {
   const { ending } = useFakeCoach();
   it("is said once, and the coaching follows, though the coach still hands over an answer with a thanks", async () => {
-    const got = await ending([[[{ tool: "answer_last_words", input: { reply: "Thank you, goodbye." } }], [{ tool: "end_practice", input: finish }], [{ tool: "end_practice", input: finish }]]],
+    const got = await ending([[], [[{ tool: "answer_last_words", input: { reply: "Thank you, goodbye." } }], [{ tool: "end_practice", input: finish }], [{ tool: "end_practice", input: finish }]]],
       history(after(LAST)), "none", "jewish-people");
     expect(got.reply.text).toMatch(new RegExp(`^<member>${goodbye}</member> Coach here\\.`));
     expect(got.reply.text.match(/<member>/g)).toHaveLength(1);

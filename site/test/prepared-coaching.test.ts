@@ -8,7 +8,7 @@ import { oneOf } from "./wordings";
 import { LONGEST_MS, keepPrepared, takePrepared } from "../src/prepared";
 import type { Session } from "../src/engine";
 import { useFakeCoach } from "./fake-claude-code";
-import { makeBridgeModels } from "../src/anthropic";
+import { coachRequest, makeBridgeModels } from "../src/anthropic";
 import type { Prepared } from "../src/ending-parts.mjs";
 import { bankClaims } from "../src/practice";
 
@@ -45,6 +45,7 @@ function answered(blocks: Block[]) {
 let db: DatabaseSync, env: Env;
 let plays: (Block[] | "down")[] = [];
 let toCoach: string[] = [];
+let warmed: { system: object; tools: object; cache_control?: object; stream?: boolean }[] = [];
 let hold: Promise<void> | null = null;
 // How long the coach takes to answer, by what he is asked last; and what a search finds, by the lines it is given.
 let holds: (last: string) => Promise<void> | null = () => null;
@@ -66,9 +67,13 @@ beforeEach(async () => {
     DB: { prepare: (sql: string) => statement(sql), batch: async (all: { run(): Promise<unknown> }[]) => { for (const s of all) await s.run(); return []; } },
     OWNER_TOKEN: "o".repeat(40), ANTHROPIC_API_KEY: "a-key", TURNS_PER_MINUTE: "9999", HEARING: "whisper",
   } as unknown as Env;
-  plays = []; toCoach = []; hold = null; holds = () => null; finds = () => "none";
+  plays = []; toCoach = []; warmed = []; hold = null; holds = () => null; finds = () => "none";
   vi.stubGlobal("fetch", async (_url: string, init: { body: string }) => {
-    const sent = JSON.parse(init.body) as { model: string; messages: { content: unknown }[] };
+    const sent = JSON.parse(init.body) as { model: string; max_tokens: number; system: object; tools: object; messages: { content: unknown }[] };
+    if (sent.max_tokens === 0) {
+      warmed.push(sent);
+      return Response.json({ id: "m", type: "message", role: "assistant", model: sent.model, content: [], stop_reason: "max_tokens", stop_sequence: null, usage: { input_tokens: 5, output_tokens: 0, cache_creation_input_tokens: 15000, cache_creation: { ephemeral_1h_input_tokens: 15000 } } });
+    }
     const last = JSON.stringify(sent.messages.at(-1)?.content);
     if (sent.model.includes("haiku")) return Response.json({ model: sent.model, content: [{ type: "text", text: last.includes("Replies: yes") ? "Replies: yes" : finds(last) }], usage: { input_tokens: 1000, output_tokens: 10 } });
     toCoach.push(last);
@@ -278,6 +283,38 @@ describe("a coaching made ready when he takes his leave", () => {
   it("is not made while he stays in the talk", async () => {
     await upTo("I'd have to think about that.");
     expect(toCoach.some((m) => m.includes("he has taken his leave"))).toBe(false);
+  });
+});
+
+// A practice's coach is given one block more than its member, the trainee's replies (src/materials.ts, Part). Read afresh at
+// the first time-out, it would hold up the hint, so it is read while the member's first line is heard.
+describe("the coach's materials", () => {
+  it("are read into the cache once, when a practice has begun, as the coach will be sent them, and the cost is counted", async () => {
+    plays = [[{ type: "text", text: `You are at a stall. Here's Yusuf. <member>${MOMENT}</member>` }]];
+    const id = (await turn({ practice: { topic: "any" }, new_sitting: true })).session_id!;
+    const coachs = coachRequest("islam", "practice", "coach");
+    expect(warmed).toHaveLength(1);
+    expect(warmed[0]).toMatchObject({ system: coachs.system, tools: JSON.parse(JSON.stringify(coachs.tools)) });
+    // The cache on the last message would be of words that no later call holds, and a stream is refused with no answer to send.
+    expect(warmed[0].cache_control).toBeUndefined();
+    expect(warmed[0].stream).toBeFalsy();
+    const spent = costs();
+    expect(spent.usage).toBeGreaterThanOrEqual(60_000);
+    expect(spent.session).toBe(spent.usage);
+    expect(spent.sitting).toBe(spent.usage);
+    await turn({ session_id: id, text: "Time out." });
+    await turn({ session_id: id, text: "Who can still a storm?" });
+    expect(warmed).toHaveLength(1);
+  });
+
+  it("are not read for the training, and a reading that fails holds nothing up", async () => {
+    plays = [[{ type: "text", text: "Welcome." }]];
+    await turn({ text: "Hello.", new_sitting: true });
+    expect(warmed).toHaveLength(0);
+    const said = globalThis.fetch;
+    vi.stubGlobal("fetch", async (url: string, init: { body: string }) => { if (JSON.parse(init.body).max_tokens === 0) throw new Error("no"); return said(url, init); });
+    plays = [[{ type: "text", text: `You are at a stall. Here's Yusuf. <member>${MOMENT}</member>` }]];
+    expect((await turn({ practice: { topic: "any" }, new_sitting: true })).reply).toContain(MOMENT);
   });
 });
 

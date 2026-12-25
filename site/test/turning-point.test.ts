@@ -150,7 +150,7 @@ describe("C17: she is told she left a row's answer out only after two turns and 
   });
   const whole = async (lines: string[], found: string[][]) => {
     const claim = { claim: JONAH, row: 36, row_says: row, next_words: "", answer: "The sign Jesus named was the three days.", try_saying: "Do we take his word on Jonah?" };
-    const plays = [use("answer_last_words", { reply: "" }), use("check_point", claim), use("end_practice", { worked: "What would count as evidence for you?", next_topic: "crucifixion", next_member: "Street apologist (dawah)" })];
+    const plays = [use("answer_last_words", { reply: "I would need to think about that." }), use("check_point", claim), use("end_practice", { worked: "What would count as evidence for you?", next_topic: "crucifixion", next_member: "Street apologist (dawah)" })];
     let n = 0;
     const got = await coachWith(() => {}, tools, "islam", async () => reply(plays[n++]), async () => found).coach(history(lines), () => {});
     return got.text;

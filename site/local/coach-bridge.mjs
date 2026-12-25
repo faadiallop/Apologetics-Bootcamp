@@ -61,10 +61,13 @@ function contentText(content) {
   return typeof content === "string" ? content : content.map((b) => (b.type === "text" ? b.text : "")).join("\n");
 }
 
-function promptFor(session, messages) {
+// The coach of a practice is given the trainee's replies, and the member is not (src/materials.ts, Part). So the session
+// that is resumed line by line is the member's alone: the coach begins one of his own from the conversation, and it is
+// never resumed.
+function promptFor({ session, messages, part }) {
   const last = messages[messages.length - 1];
   const words = contentText(last.content);
-  const kept = claudeSessionBySiteSession.get(session);
+  const kept = part === "coach" ? undefined : claudeSessionBySiteSession.get(session);
   if (messages.length === 1) return { words };
   if (kept && messages.length === kept.count + 2) return { words, resume: kept.id };
   return { words: replayConversationPrompt(messages.slice(0, -1), words) };
@@ -88,11 +91,12 @@ function runCoach(body, write) {
   return new Promise((resolve) => {
     const run = randomUUID();
     spoken.set(run, false);
-    const ending = { request: body.check ?? null, fit: body.fit ?? null, checked: body.checked ?? {}, lines: body.checkLines ?? [], state: newEnding(body.member ?? "", body.scene ?? "", body.rows ?? [], hintsIn(body.messages ?? []), body.own ?? {}),
+    const ending = { request: body.check ?? null, fit: body.fit ?? null, checked: body.checked ?? {}, lines: body.checkLines ?? [], state: newEnding(body.member ?? "", body.scene ?? "", body.rows ?? [], hintsIn(body.messages ?? []), body.own ?? {}), part: body.part,
       found: Promise.resolve([]), finish: null, answered: null, closing: null, touched: false, over: false };
+    if (typeof body.answer === "string") ending.state.answer = { reply: body.answer };
     endings.set(run, ending);
-    const { words, resume } = promptFor(body.session, body.messages);
-    trace(run, "start", { session: String(body.session).slice(0, 8), messages: body.messages.length, resumed: Boolean(resume),
+    const { words, resume } = promptFor(body);
+    trace(run, "start", { session: String(body.session).slice(0, 8), messages: body.messages.length, resumed: Boolean(resume), part: body.part,
       last: clip(contentText(body.messages[body.messages.length - 1].content)) });
 
     const systemFile = join(WORK, `system-${run}.md`);
@@ -130,8 +134,16 @@ function runCoach(body, write) {
     };
     // An end taken (POST /end) is his last message: the website says the ending it carries.
     ending.finish = (ended, found) => { lastMessage = true; stopReason = "tool_use"; ending.over = true; finish({ ended, found }); };
-    // His answer to her last words, taken: the website says it at once, with his goodbye.
-    ending.answered = (reply) => { if (!done) write({ answered: reply }); };
+    // His answer to her last words, taken: the website says it at once, with his goodbye. It is the last the member does:
+    // the website asks the coach for the rest, in a run of his own.
+    ending.answered = (reply) => {
+      if (done) return;
+      write({ answered: reply });
+      if (body.part !== "member") return;
+      lastMessage = true;
+      stopReason = "tool_use";
+      finish();
+    };
     // His claim and his end, taken: the website begins the coaching while the search still runs.
     ending.closing = (taken) => { if (!done) write({ closing: taken }); };
 
@@ -194,10 +206,10 @@ function runCoach(body, write) {
       trace(run, "end", { code, stopped: lastMessage ? "after his last message" : "by itself", stop_reason: stopReason });
       spoken.delete(run);
       endings.delete(run);
-      if (sessionId && !body.aside && (code === 0 || content.length)) claudeSessionBySiteSession.set(body.session, { id: sessionId, count: body.messages.length });
+      if (sessionId && body.part !== "coach" && (code === 0 || content.length)) claudeSessionBySiteSession.set(body.session, { id: sessionId, count: body.messages.length });
       // A part still being judged is settled before the ending is made of what was taken.
       await ending.turn;
-      if (!done && ending.touched && !ending.over && !body.aside && (code === 0 || content.length)) {
+      if (!done && ending.touched && !ending.over && !body.aside && body.part !== "member" && (code === 0 || content.length)) {
         // The coach stopped before the end was taken: the website still says his goodbye and the coaching made of the
         // parts that were taken.
         const claim = ending.state.claim || null;
@@ -243,6 +255,7 @@ createServer(async (req, res) => {
         if (verdict === "taken") found.answered?.(found.state.answer.reply);
         return answerReply(found.state, verdict, found.checked);
       }
+      if (found.part === "member") return found.checked.answerFirst;
       if (url.pathname === "/check") {
         let verdict = judgeClaim(found.state, args, found.lines);
         const claim = found.state.claim;
@@ -311,9 +324,9 @@ createServer(async (req, res) => {
   try { body = JSON.parse(raw); } catch { res.writeHead(400); return res.end("Not JSON."); }
   res.writeHead(200, { "content-type": "application/x-ndjson" });
   const write = (m) => res.write(JSON.stringify(m) + "\n");
-  const before = turnQueues.get(body.session) ?? Promise.resolve();
-  const mine = before.then(() => runCoach(body, write));
-  if (!body.aside) turnQueues.set(body.session, mine);
+  // The coach's run goes by no session of the talk's, so neither waits on the other.
+  const mine = body.part === "coach" ? runCoach(body, write) : (turnQueues.get(body.session) ?? Promise.resolve()).then(() => runCoach(body, write));
+  if (body.part !== "coach") turnQueues.set(body.session, mine);
   const began = Date.now();
   await mine;
   console.log(`${new Date().toLocaleTimeString()}  coach turn for session ${String(body.session).slice(0, 8)}: ${((Date.now() - began) / 1000).toFixed(1)} s`);

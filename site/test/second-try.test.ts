@@ -41,8 +41,10 @@ const bank = {
   answer: "We know they're additions because the manuscripts survive. Neither touches the cross or the Son.",
 };
 const END = use("end_practice", { worked: "What would count as an answer for you?", next_topic: "jesus-god", next_member: "Academic" });
-const ENDING: Block[] = [use("answer_last_words", { reply: "" }), use("check_point", own), END];
-const BANK_ENDING: Block[] = [use("answer_last_words", { reply: "" }), use("check_point", bank), END];
+// The member's answer to her last words, and then what the coach hands over.
+const HIS = [use("answer_last_words", { reply: "I would need to think about that." })];
+const ENDING: Block[] = [use("check_point", own), END];
+const BANK_ENDING: Block[] = [use("check_point", bank), END];
 
 let db: DatabaseSync;
 let env: Env;
@@ -75,7 +77,8 @@ beforeEach(async () => {
   vi.useFakeTimers({ toFake: ["Date"] });
   vi.setSystemTime(new Date("2026-12-23T15:00:00Z"));
   vi.stubGlobal("fetch", async (_url: string, init: { body: string }) => {
-    const sent = JSON.parse(init.body) as { model: string };
+    const sent = JSON.parse(init.body) as { model: string; max_tokens: number };
+    if (sent.max_tokens === 0) return Response.json({ id: "m", type: "message", role: "assistant", model: sent.model, content: [], stop_reason: "max_tokens", stop_sequence: null, usage: { input_tokens: 0, output_tokens: 0 } });
     calls.push(sent.model);
     if (sent.model.includes("haiku"))
       return Response.json({ id: "m", type: "message", role: "assistant", model: sent.model, content: [{ type: "text", text: search }], stop_reason: "end_turn", stop_sequence: null, usage: { input_tokens: 1000, output_tokens: 10 } });
@@ -108,7 +111,7 @@ async function practice(as: string, turns: number, ending: Block[] | null = ENDI
   plays = [[{ type: "text", text: `You are at a stall. Here's Yusuf. <member>${member}</member>` }]];
   const begun = await turn(as, { practice: { topic: "any" }, new_sitting: true });
   for (let i = 1; i <= turns; i++) {
-    plays = [i === turns && ending ? ending : [{ type: "text", text: "<member>Then answer it, please.</member>" }]];
+    plays = i === turns && ending ? [HIS, ending] : [[{ type: "text", text: "<member>Then answer it, please.</member>" }]];
     if (i === turns) { usd = endingUsd; before(); }
     const last = await turn(as, { session_id: begun.session_id, text: i === turns && ending ? said(0) : said(i) });
     if (i === turns) return { id: begun.session_id!, last };

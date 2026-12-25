@@ -51,6 +51,9 @@ export interface Models {
   /** Makes the coaching of a practice whose member has just taken his leave, before the trainee's last words. made is
    *  told of it when its parts are taken, and again when the search is done. */
   prepare?(messages: ChatMessage[], made: (coaching: Prepared) => void): Promise<void>;
+  /** Has the coach's own materials ready in the API's cache, once a practice has begun, so that its first time-out waits
+   *  no longer than a line of the member's. */
+  warm?(): Promise<void>;
   /** Waits for what a turn asked and did not wait for: its reply may be whole before all it asked is back. */
   settled?(): Promise<unknown>;
 }
@@ -237,10 +240,14 @@ export const TIME_OUT_HINT =
 
 const CALLS_TIME_OUT = /\btime[\s-]?out\b/i;
 
+/** Whether a message of theirs ends in a time-out, as the site told the coach of it when they said it. */
+export const calledTimeOut = (message: ChatMessage): boolean => message.role === "user" && message.content.endsWith(note(TIME_OUT_HINT));
+
 // The member's own rules, given at each line of his. The coach is told them at the start (materials.ts, memberRules), and
 // pressed over a dozen turns he still went on with a point that had been answered and brought in verses and facts of
 // his own: five of the six groups' practices failed for it, twice each (release run 51577871752). The hint above was
 // put right the same way. His last two lines are quoted, since what he may say next turns on them.
+const MEMBER_NOTE = "for the member's next line, if he has one.";
 export function memberNote(session: Session): string {
   const his = session.lines
     .filter((l) => l.speaker === "coach")
@@ -255,7 +262,7 @@ export function memberNote(session: Session): string {
   const kept = topic
     ? `${topicRule()} The topic is "${topic.name}", and its rows are ${topic.rows.join(", ")}: another argument, or a point he turns to unasked, comes from one of these. He speaks of going back to a point only if he has already made it. `
     : "";
-  return `for the member's next line, if he has one. ${pressedRules(Boolean(topic))} ` +
+  return `${MEMBER_NOTE} ${pressedRules(Boolean(topic))} ` +
     "An explanation of their verse that no row gives is a reading of his own, so he gives none. Asked for a verse, a source, a fact or a reason the material does not give, he makes none up, and each time he says he has none, he says it in new words. " +
     kept +
     `${callingRules()} ` +
@@ -270,10 +277,28 @@ export function practiceNotes(session: Session, text: string, closing = false): 
   return note ? [note] : [];
 }
 
+// The conversation as each part of a practice is given it (materials.ts, Part). The member is given what is said to him
+// and what he says: a time-out and its hint, which comes from the trainee's replies, are no part of it.
+const steppedOut = (theirs: ChatMessage, reply: ChatMessage | undefined) =>
+  reply?.role === "assistant" && !reply.content.includes("<member>") && (calledTimeOut(theirs) || /\bcoach here\b/i.test(reply.content));
+
+export function membersTalk(messages: ChatMessage[]): ChatMessage[] {
+  return messages.filter((m, i) => !(m.role === "user" ? steppedOut(m, messages[i + 1]) : i > 0 && steppedOut(messages[i - 1], m)));
+}
+
+const MEMBER_NOTES = new RegExp(`\\n\\n\\[Site note, not said by the trainee: ${MEMBER_NOTE}[^\\]]*\\]`, "g");
+
+/** The whole of it, less the member's rules at each line of his, which are most of its length. */
+export const coachsTalk = (messages: ChatMessage[]): ChatMessage[] =>
+  messages.map((m) => (m.role === "user" ? { ...m, content: m.content.replace(MEMBER_NOTES, "") } : m));
+
 export const START_MARKED = "the start of this practice conversation is marked, and it is under way. Do not mark its start again.";
 
 function startNotes(session: Session): string[] {
-  const openedLastTurn = session.roundStart !== null && session.roundStart === session.lines.length - 1;
+  // In a practice a time-out is no part of the member's talk (membersTalk), so the note waits for their first words to him.
+  const said = session.roundStart === null ? [] : session.lines.slice(session.roundStart + 1).filter((l) => l.speaker === "trainee");
+  const openedLastTurn = session.roundStart !== null &&
+    (session.roundStart === session.lines.length - 1 || (session.mode === "practice" && said.every((l) => CALLS_TIME_OUT.test(l.text))));
   return openedLastTurn ? [START_MARKED] : [];
 }
 

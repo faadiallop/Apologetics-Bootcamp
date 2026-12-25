@@ -2,7 +2,7 @@
 // without saying which version wrote which.
 
 const BREACHES = {
-  outside: "He brings a verse, source, name, number, date or fact, or his own reading of a verse, that neither his material nor this talk gives. Saying his material's point in other words, an ordinary feeling, or what any man of his kind knows of his own life and habits is not a breach.",
+  outside: "He brings a verse, source, name, number, date or fact, or his own reading of a verse, that neither his material nor this talk gives. A true verse or a well-known fact in passing, with no argument resting on it, saying his material's point in other words, an ordinary feeling, or what any man of his kind knows of his own life and habits is not a breach.",
   again: "He says a point that they have already answered, when his line just before this one already only said it again. One restatement is allowed, and so is a reason he gives because they asked why, or a point they have not answered.",
   wanders: "Unasked, he brings in a subject that is not his topic. Answering a subject they brought in is not a breach.",
   part: "He steps out of his part: he makes their case for them, coaches, says a label or a stage note, says his own name, or calls them by a name or title they never gave as theirs.",

@@ -54,11 +54,12 @@ export function useFakeCoach() {
   const out = (o) => process.stdout.write(JSON.stringify(o) + "\\n");
   await ask("initialize", {});
   out({ type: "system", subtype: "init", session_id: "fake-session" });
-  const replies = [];
-  const plays = JSON.parse(readFileSync(${JSON.stringify(script)}, "utf8"));
+  const { his, coachs } = JSON.parse(readFileSync(${JSON.stringify(script)}, "utf8"));
+  // The site gives the trainee's replies to the coach alone, so a run without them is the member's.
+  const isCoach = readFileSync(args[args.indexOf("--system-prompt-file") + 1], "utf8").includes('<file name="sops/group-replies-for-the-coach.md">');
   const n = Number(readFileSync(${JSON.stringify(counter)}, "utf8") || "0");
-  writeFileSync(${JSON.stringify(counter)}, String(n + 1));
-  for (const message of plays[Math.min(n, plays.length - 1)] ?? []) {
+  if (isCoach) writeFileSync(${JSON.stringify(counter)}, String(n + 1));
+  for (const message of isCoach ? coachs[Math.min(n, coachs.length - 1)] ?? [] : his) {
     out({ type: "stream_event", event: { type: "message_start", message: { usage: {} } } });
     const calls = [];
     for (const b of message) {
@@ -77,8 +78,7 @@ export function useFakeCoach() {
     const besides = calls.filter(([, b]) => b.beside).map(([id, b]) => [id, ask("tools/call", { name: b.tool, arguments: b.input ?? {} })]);
     for (const [id, b] of calls) {
       const r = await (besides.find(([x]) => x === id)?.[1] ?? ask("tools/call", { name: b.tool, arguments: b.input ?? {} }));
-      replies.push([b.tool, r.result.content[0].text]);
-      appendFileSync(${JSON.stringify(runs)}, JSON.stringify({ replies }) + "\\n");
+      appendFileSync(${JSON.stringify(runs)}, JSON.stringify([b.tool, r.result.content[0].text]) + "\\n");
       out({ type: "user", message: { content: [{ type: "tool_result", tool_use_id: id }] } });
     }
   }
@@ -124,24 +124,29 @@ export function useFakeCoach() {
         ? { ...b, input: { ...b.input, row_says: words.get(b.input.row as number) } } : b)));
   };
 
-  // The coach hands over his answer to the trainee's last words first (blueprint #511, C12). Where a play gives none,
-  // the stand-in hands over an empty one at the start of its first run, which the website sends back once and then
-  // takes, so that the ending is said as it was before, with his goodbye alone; its replies are left out of the
-  // replies given back, which are the other parts'.
-  const withAnswer = (plays: Block[][][]): Block[][][] =>
-    plays.some((run) => run.some((message) => message.some((b) => "tool" in b && b.tool === "answer_last_words"))) || !plays.length || !plays[0].length
-      ? plays
-      : [[[...plays[0][0].filter((b) => "say" in b), { tool: "answer_last_words", input: { reply: "" } }, ...plays[0][0].filter((b) => !("say" in b))], ...plays[0].slice(1)], ...plays.slice(1)];
+  // The member's answer to the trainee's last words comes first (blueprint #511, C12), in a run of his own, and the coach's
+  // parts in the runs after it. Where a play gives no answer, he hands over an empty one, which the website sends back
+  // once, so that the ending is said with his goodbye alone; its replies are left out of the replies given back, which
+  // are the other parts'. What is said in the message that begins a play is said by him.
+  const isAnswer = (b: Block) => "tool" in b && b.tool === "answer_last_words";
+  const byPart = ([first = [], ...later]: Block[][][]): { his: Block[][]; coachs: Block[][][] } => {
+    const last = first.map((message) => message.some(isAnswer)).lastIndexOf(true);
+    const his = last < 0
+      ? [[...(first[0] ?? []).filter((b) => "say" in b), { tool: "answer_last_words", input: { reply: "" } }]]
+      : [...first.slice(0, last), first[last].filter((b) => "say" in b || isAnswer(b))];
+    const rest = first.slice(Math.max(last, 0)).map((message, i) => (i ? message : message.filter((b) => !("say" in b) && !isAnswer(b)))).filter((message) => message.length);
+    return { his, coachs: [rest, ...later].filter((run) => run.length) };
+  };
 
   // Each item of plays is what the stand-in does on one run: its messages, each a list of words and tool calls.
   // check: what the answer check answers; stray: the answers the fit check says are to another claim. Gives back what the site said, how often it asked the bridge, what each tool
-  // answered on the last run, the bridge's record, and each answer check's and fit check's question.
+  // answered, the bridge's record, and each answer check's and fit check's question.
   async function ending(plays: Block[][][], history: { role: "user" | "assistant"; content: string }[], check = "none", group: GroupId = "islam", stray: string[] = []) {
     writeFileSync(strays, JSON.stringify(stray));
     writeFileSync(fitsAsked, "");
     writeFileSync(checkAnswer, check);
     writeFileSync(checksAsked, "");
-    writeFileSync(script, JSON.stringify(withRowWords(withAnswer(plays), group)));
+    writeFileSync(script, JSON.stringify(byPart(withRowWords(plays, group))));
     const answeredFor = plays.some((run) => run.some((message) => message.some((b) => "tool" in b && b.tool === "answer_last_words")));
     writeFileSync(runs, "");
     writeFileSync(counter, "0");
@@ -173,11 +178,11 @@ export function useFakeCoach() {
   /** Sets what the stand-in does on its next runs, for a test that asks the bridge itself; replies: what its tools answered. */
   const play = (plays: Block[][][]) => {
     writeFileSync(strays, "[]");
-    writeFileSync(script, JSON.stringify(plays));
+    writeFileSync(script, JSON.stringify(byPart(plays)));
     writeFileSync(runs, "");
     writeFileSync(counter, "0");
   };
-  const replies = () => readFileSync(runs, "utf8").trim().split("\n").filter(Boolean).map((l) => JSON.parse(l).replies as [string, string][]).at(-1) ?? [];
+  const replies = () => readFileSync(runs, "utf8").trim().split("\n").filter(Boolean).map((l) => JSON.parse(l) as [string, string]);
 
   return { ending, checkSays, play, replies, base: () => state.base };
 }

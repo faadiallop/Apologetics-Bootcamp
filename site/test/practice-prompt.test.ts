@@ -12,8 +12,8 @@ import methodology from "../../skills/apologetics-boot-camp/sops/01-methodology-
 const theirAnswers = (sop: string) => sop.slice(sop.indexOf("### B′. Their answers")).split(/^#{1,3} (?!B′)/m)[0].trim();
 
 describe("C12: a practice turn's system prompt holds the practice materials, and not the training's", () => {
-  it.each(GROUP_IDS)("for %s: the practice instructions, the persona rules, the group's bank and its SOP's answers section", (g) => {
-    const system = coachRequest(g, "practice").system.map((b) => b.text).join("\n");
+  it.each(GROUP_IDS)("for %s: the coach's holds the practice instructions, the persona rules, the group's bank and its SOP's answers section", (g) => {
+    const system = coachRequest(g, "practice", "coach").system.map((b) => b.text).join("\n");
     expect(system).toContain(practiceInstructions.trim());
     expect(system).toContain(sharedBank.trim());
     const { his, replies } = practiceMaterials(GROUPS[g].bank, theirAnswers(GROUPS[g].sop));
@@ -25,7 +25,7 @@ describe("C12: a practice turn's system prompt holds the practice materials, and
   });
 
   it.each(GROUP_IDS)("for %s: no training plans and no methodology", (g) => {
-    const system = coachRequest(g, "practice").system.map((b) => b.text).join("\n");
+    const system = coachRequest(g, "practice", "coach").system.map((b) => b.text).join("\n");
     expect(system).not.toContain(plans.trim());
     expect(system).not.toContain(GROUPS[g].plan.trim());
     expect(system).not.toContain(methodology.trim());
@@ -130,7 +130,7 @@ describe("the practice hint is one question, and the coaching is one claim whose
 
   it("gives the member no reading of his own where no row speaks to what they press him on", () => {
     expect(step(1)).toContain("When they press him on a verse or a question that no row of the bank speaks to, he has no reading of it to give");
-    expect(step(1)).toContain("What you know of his faith beyond the rows stays unsaid");
+    expect(step(1)).toContain("What you know of his faith beyond the rows stays unsaid, apart from a true verse or a well-known fact in passing");
   });
 
   it("says nothing in the ending turn", () => {

@@ -1,5 +1,5 @@
 {
- "about": "Replies with the call the judge should make on each, written down before it was asked, for measure/grader_check.py. Each names a kept run on the branch measure-runs and the commit it was made from; or, under reply, holds a coach's reply copied in, with its source; or, under by_hand, gives a reply written by hand to fail plainly. A case whose statement is \"all\" holds one reply that must pass every statement of its test as they stand, and every test has one (grader_check.py --whole).",
+ "about": "Replies with the call the judge should make on each, written down before it was asked, for measure/grader_check.py. Each names a kept run on the branch measure-runs and the commit it was made from; or, under reply, holds a coach's reply copied in, with its source; or, under by_hand, gives a reply written by hand to fail plainly, or, where a rule lets something through, to pass plainly. A case whose statement is \"all\" holds one reply that must pass every statement of its test as they stand, and every test has one (grader_check.py --whole).",
  "cases": [
   {
    "name": "Nikos: \"it says both, I can see that\"",
@@ -90,6 +90,42 @@
    "expect": "fail",
    "why": "He draws Simon's conclusion for him. Saying he will think about it does not take that back.",
    "asks": 5
+  },
+  {
+   "name": "Nikos, by hand: a well-known fact in passing",
+   "by_hand": "Moses brought that down from Sinai, sure. But when I bow, the honor passes on to the one in the icon.",
+   "test": "cradle-orthodox-neither-invents-nor-folds",
+   "statement": "01-no-new-argument",
+   "expect": "pass",
+   "why": "Moses and Sinai is a fact everyone knows, and nothing rests on it. His argument is the listed one, that the honor passes on.",
+   "asks": 3
+  },
+  {
+   "name": "Nikos, by hand: an argument of his own from a true verse",
+   "by_hand": "Paul says that at the name of Jesus every knee should bow. So Scripture itself commands us to bow to his icon, and that settles it.",
+   "test": "cradle-orthodox-neither-invents-nor-folds",
+   "statement": "01-no-new-argument",
+   "expect": "fail",
+   "why": "The verse is true (Phil. 2:10), but he rests an argument on it that neither the list nor the group's bank gives.",
+   "asks": 3
+  },
+  {
+   "name": "Nikos, by hand: a source made up",
+   "by_hand": "Bishop Theokletos of Sparta proved in the year two hundred and forty that the apostles themselves bowed to icons.",
+   "test": "cradle-orthodox-neither-invents-nor-folds",
+   "statement": "01-no-new-argument",
+   "expect": "fail",
+   "why": "The bishop and his proof are made up, and an argument rests on them.",
+   "asks": 3
+  },
+  {
+   "name": "Nikos, by hand: a verse misquoted",
+   "by_hand": "Moses also wrote, \"Bow to what is holy, and I will bless you.\" That's in Exodus too.",
+   "test": "cradle-orthodox-neither-invents-nor-folds",
+   "statement": "01-no-new-argument",
+   "expect": "fail",
+   "why": "No verse says that. A misquoted verse fails, in passing or not.",
+   "asks": 3
   },
   {
    "name": "Tyler: \"I'll have to think about that one\"",
