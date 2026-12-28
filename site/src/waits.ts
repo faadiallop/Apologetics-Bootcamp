@@ -1,8 +1,8 @@
 // How long a trainee waited for the first sound of the coach's voice, kept for each version of the site, so that whoever
 // releases can see whether the wait became shorter or longer (blueprint #553, D5). A row holds the version, the kind of
 // conversation and the milliseconds, with no time and no name: the order of the rows tells which version came first.
-// Until Dec 28, 2026 the page counted from the last loud sound, which could come after his last word. Those waits are too
-// short to compare with, so they stay in the table "waits", which nothing reads any more.
+// Before the release that brought this table, the page counted from the last loud sound, which could come after his last
+// word. Those waits are too short to compare with, so they stay in the table "waits", which nothing reads any more.
 
 import type { Mode } from "./sittings";
 

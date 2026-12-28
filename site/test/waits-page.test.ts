@@ -416,6 +416,13 @@ describe("the page counts a wait from the end of his last word, as the hearing t
     expect(await waitCounted({ meanwhile: leaves })).toBeNull();
   });
 
+  // A phone may take in no sound while he is away, and the hearing, which counts by the sound it gets, then puts his last
+  // word too late.
+  it("and one whose last word seems to have ended while he was away", async () => {
+    const away = async (page: OpenedPage) => { look(page, true); await pass(AGO + 200); look(page, false); };
+    expect(await waitCounted({ meanwhile: away })).toBeNull();
+  });
+
   it("and keeps it where he had left and come back before that word", async () => {
     expect(await waitCounted({ meanwhile: async (page) => { await leaves(page); await pass(AGO + 100); } })).toBeGreaterThanOrEqual(AGO);
   });
