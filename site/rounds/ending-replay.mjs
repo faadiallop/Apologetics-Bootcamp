@@ -18,8 +18,8 @@ export function replayable(report) {
   return end >= 3 && t[end]?.speaker === "site" && t[end - 1]?.speaker === "trainee";
 }
 
-/** The practice topic's id: "any → evil" or "evil". */
-export const topicId = (topic) => String(topic ?? "").replace(/^any\s*→\s*/, "").trim();
+/** The practice topic's id: "any → evil", "evil" or "evil@Nihilist" (a round that named the kind of member). */
+export const topicId = (topic) => String(topic ?? "").replace(/^any\s*→\s*/, "").replace(/@.*/, "").trim();
 
 /** The member's name, from the first reply's "Here's ...". */
 export const memberNameIn = (transcript) => String(transcript?.[0]?.text ?? "").match(/Here(?:'|’)s ([A-Z][\p{L}'’-]+)/u)?.[1] ?? "";
