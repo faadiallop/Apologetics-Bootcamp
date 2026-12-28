@@ -5,7 +5,7 @@ import { GROUP_IDS } from "../src/card";
 import type { GroupId } from "../src/card";
 import { coachsTalk, membersTalk, messagesFor, newPracticeSession, takeTurn } from "../src/engine";
 import { GROUPS } from "../src/materials";
-import { PRACTICE_TOPICS, bankClaims, bankRows, furtherRows, personas, practiceMembers, practiceStart, saidBy } from "../src/practice";
+import { NOT_HELD, PRACTICE_TOPICS, bankClaims, bankRows, furtherRows, personas, practiceMembers, practiceStart, saidBy } from "../src/practice";
 import { CAPS } from "../src/sittings";
 
 // Each group's further responses stand in a file of their own (sops/<group>/22-more-responses-<group>.md), for practice.
@@ -139,31 +139,52 @@ describe("no kind of member is given a further row that says what he denies", ()
     }
   });
 
-  // One who has left his people says few of the rows that they share, so what he says is listed, and not what he doesn't.
+  // The former Latter-day Saint says few of the rows that the rest share, so what he says is listed, and not what he doesn't.
   it("gives the former Latter-day Saint his own rows and the few others that are still his", () => {
     for (const { topic } of practices("latter-day-saints").filter((p) => p.member === "Ex-member, done with religion")) {
       const given = numbers(text(prompt("latter-day-saints", "member", topic.more))).filter((n) => numbers(more("latter-day-saints")).includes(n));
       const others = given.filter((n) => label(new Map(bankClaims("latter-day-saints")).get(n)!) !== "Ex-member, done with religion");
-      expect(others.filter((n) => ![110, 143, 146, 175].includes(n)), topic.id).toEqual([]);
+      expect(others.filter((n) => ![146, 175].includes(n)), topic.id).toEqual([]);
       expect(given.length, topic.id).toBeGreaterThanOrEqual(8);
     }
   });
 
-  // A number whose row is gone, or whose row no practice is given in any case, would keep nothing back.
-  it("keeps back only rows that are in the bank, and that he would otherwise be given", () => {
-    for (const g of GROUP_IDS) {
+  // A listed number does nothing when its row is gone, when no practice is given the row in any case, or when a mark
+  // settles whose it is: a mark is read before the lists.
+  it("lists for a kind only rows that are in the bank, are given to practices, and have no mark that settles it", () => {
+    const listed = GROUP_IDS.flatMap((g) => Object.entries(NOT_HELD[g] ?? {}).map(([kind, held]) => ({ g, kind, ...held })));
+    expect(listed.length).toBeGreaterThan(20);
+    for (const { g, kind, rows = [], only = [] } of listed) {
+      expect(practiceMembers(g), g).toContain(kind);
       const claims = new Map(bankClaims(g)), drawn = new Set([...PRACTICE_TOPICS[g].flatMap((t) => t.rows), ...furtherRows(g)]);
-      for (const kind of practiceMembers(g).filter((k) => k !== "Ex-member, done with religion")) {
-        const says = saidBy(g, kind), kept = Array.from({ length: 400 }, (_, i) => i + 1).filter((n) => !says(n) && label(claims.get(n) ?? "") === "");
-        expect(kept.filter((n) => !drawn.has(n)), `${g}, ${kind}`).toEqual([]);
+      for (const list of [rows, only]) expect(list, `${g}, ${kind}: in order, none twice`).toEqual([...new Set(list)].sort((a, b) => a - b));
+      for (const n of [...rows, ...only]) {
+        const marked = label(claims.get(n) ?? ""), church = marked.match(/^(Orthodox|Catholic)\b/)?.[1];
+        expect(drawn.has(n), `${g}, ${kind}: row ${n} is given to no practice`).toBe(true);
+        if (church) expect({ "Cradle Orthodox": ["Orthodox"], "Cradle Catholic": ["Catholic"], "Eastern Catholic": ["Catholic"], "Convert apologist": ["Orthodox", "Catholic"], Priest: ["Orthodox", "Catholic"] }[kind], `${kind}: row ${n}, ${marked}`).toContain(church);
+        else expect(personas(g).filter((k) => marked.toLowerCase().endsWith(k.toLowerCase())), `${g}, ${kind}: row ${n}, ${marked}`).toEqual([]);
       }
     }
   });
 
-  // The ex-Christian's own rows alone tell of five lives, and a talk has him tell of one.
-  it("tells the member, and the coach who grades him, that he has lived one life", () => {
+  // One mark says it more plainly than an entry in every other kind's list, and a coach who reads the bank in the app sees it.
+  it("marks as his each further row that he alone would say", () => {
+    for (const g of GROUP_IDS) {
+      const kinds = practiceMembers(g).map((kind) => ({ kind, says: saidBy(g, kind) }));
+      for (const [n, words] of rowsOf(more(g))) {
+        const [one, another] = kinds.filter(({ says }) => says(Number(n)));
+        if (one && !another && !/^(Orthodox|Catholic)\b/.test(label(words))) expect(label(words), `${g}, row ${n}: only the ${one.kind} says it`).toBe(one.kind);
+      }
+    }
+  });
+
+  // The ex-Christian's own rows alone tell of five lives, and a talk has him tell of one. The lists part the rows that were
+  // seen to clash, and he sees the whole first bank besides, so he is told to hold to what he has said.
+  it("tells the member, and the coach who grades him, that he has lived one life and gives one answer", () => {
     for (const g of GROUP_IDS) for (const part of ["member", "coach"] as const) {
-      expect(prompt(g, part, practices(g)[0].topic.more).at(-1)!.text, `${g}, ${part}`).toContain("he has lived one of them, and tells no other in the same talk");
+      const { text: head } = prompt(g, part, practices(g)[0].topic.more).at(-1)!;
+      expect(head, `${g}, ${part}`).toContain("he has lived one of them, and tells no other in the same talk");
+      expect(head, `${g}, ${part}`).toContain("Where two rows of the bank, here or above, can't both be true, he holds to the one that he has said.");
     }
   });
 });

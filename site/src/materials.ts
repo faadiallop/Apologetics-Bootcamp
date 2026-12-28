@@ -160,7 +160,8 @@ export function practiceSystem(groupId: string, part: Part, more?: More): string
   const forTheCoach = file("sops/group-replies-for-the-coach.md", replies) + (every && file("sops/group-more-replies-for-the-coach.md", replyRows(every)));
   const forThisOne = here && file("sops/group-responses-for-this-conversation.md",
     "More rows of the response bank, for this conversation: those on its topic, and others that not every kind of member would say. " +
-    "Where the rows tell of more than one life, he has lived one of them, and tells no other in the same talk." +
+    "Where the rows tell of more than one life, he has lived one of them, and tells no other in the same talk. " +
+    "Where two rows of the bank, here or above, can't both be true, he holds to the one that he has said." +
     (coach ? " The last column is the trainee's reply, for you as the coach. The member has heard none of it." : "") + "\n\n" + given(here, part));
   return [shared, own, ...(coach ? [forTheCoach.trim()] : []), ...(forThisOne ? [forThisOne.trim()] : [])];
 }

@@ -57,13 +57,13 @@ Every SOP opens with a header and a short version. The long version then runs th
 
 Six SOPs are drafted so far. Further groups are added as new files in this same form.
 
-| SOP name | Group | Core argument | Main source | Status | Tab |
+| SOP name | Group | Core argument | Main source | Status | File |
 | --- | --- | --- | --- | --- | --- |
-| The Islamic Dilemma | Muslims | The Qur'an affirms the Torah and Gospel yet contradicts them | Christopher W. Frost, *The Islamic Dilemma* (2026) | Draft | Islam |
-| The Bread of Life | Jehovah's Witnesses | From John 6, everyone at the Memorial should eat | [The Communion Denial](https://jw-apologetics.app/arguments/communion-denial/), jw-apologetics.app | Draft | Jehovah's Witnesses |
-| The Suffering Servant | Jewish people | Isaiah's innocent servant dies for Israel's sins, so he is not Israel; Yeshua fits | Isaiah 52:13–53:12; Jews for Jesus; ONE FOR ISRAEL | Draft | Jewish people |
-| Borrowed Ground | Atheists | To argue against God he must use logic, reason, the order of nature and morality, which only God accounts for | Greg L. Bahnsen, *Always Ready* (1996); Bahnsen–Stein debate (1985) | Draft | Atheists |
-| Icon Veneration | Eastern Orthodox Christians and Roman Catholics | The commandment forbids the very bow their councils give images; calling it veneration, not worship, does not change the act | Joshua Schooping, *Disillusioned* (2022); Martin Chemnitz, *Examination of the Council of Trent*, Part IV | Draft | Icon Veneration |
-| The Promise Kept | Latter-day Saints | Jesus promised his church would never be overcome, yet their church rests on the claim that it was wholly lost; so either his promise failed or nothing needed restoring | Robert M. Bowman Jr., "The Great Apostasy: Did the Church Disappear?" (IRR, 2012); Christian Research Institute (2009) | Draft | Latter-day Saints |
+| The Islamic Dilemma | Muslims | The Qur'an affirms the Torah and Gospel yet contradicts them | Christopher W. Frost, *The Islamic Dilemma* (2026) | Draft | `islam/10-islam.md` |
+| The Bread of Life | Jehovah's Witnesses | From John 6, everyone at the Memorial should eat | [The Communion Denial](https://jw-apologetics.app/arguments/communion-denial/), jw-apologetics.app | Draft | `jehovahs-witnesses/11-jehovahs-witnesses.md` |
+| The Suffering Servant | Jewish people | Isaiah's innocent servant dies for Israel's sins, so he is not Israel; Yeshua fits | Isaiah 52:13–53:12; Jews for Jesus; ONE FOR ISRAEL | Draft | `jewish-people/12-jewish-people.md` |
+| Borrowed Ground | Atheists | To argue against God he must use logic, reason, the order of nature and morality, which only God accounts for | Greg L. Bahnsen, *Always Ready* (1996); Bahnsen–Stein debate (1985) | Draft | `atheism/13-atheism.md` |
+| Icon Veneration | Eastern Orthodox Christians and Roman Catholics | The commandment forbids the very bow their councils give images; calling it veneration, not worship, does not change the act | Joshua Schooping, *Disillusioned* (2022); Martin Chemnitz, *Examination of the Council of Trent*, Part IV | Draft | `icon-veneration/14-icon-veneration.md` |
+| The Promise Kept | Latter-day Saints | Jesus promised his church would never be overcome, yet their church rests on the claim that it was wholly lost; so either his promise failed or nothing needed restoring | Robert M. Bowman Jr., "The Great Apostasy: Did the Church Disappear?" (IRR, 2012); Christian Research Institute (2009) | Draft | `latter-day-saints/15-latter-day-saints.md` |
 
-For agents: each SOP also has a section in Response Bank (role-play), which records the responses found online, and in Training Plans (role-play), which takes a trainee through the argument and Koukl's tactics stage by stage.
+For agents: beside each SOP, in the group's folder, are its response bank and its further responses, which record the responses found online, and its training plan, which takes a trainee through the argument and Koukl's tactics stage by stage.
