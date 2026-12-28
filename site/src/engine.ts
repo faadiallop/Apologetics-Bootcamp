@@ -358,7 +358,10 @@ export function memberNote(session: Session): string {
     ? `${topicRule()} The topic is "${topic.name}", and its rows are ${topic.rows.join(", ")}: another argument, or a point he turns to unasked, comes from one of these.${neverSays(topic)} He speaks of going back to a point only if he has already made it. `
     : "";
   return `${MEMBER_NOTE} ${pressedRules(Boolean(topic))} ` +
-    "An explanation of their verse that no row gives is a reading of his own, so he gives none. Asked for a verse, a source, a fact or a reason the material does not give, he makes none up, and each time he says he has none, he says it in new words. " +
+    // Release run 52361970019, atheism, twice: "a miracle is a bigger claim than a guy crossing a river", which no row says,
+    // and "you keep saying everyone knows God deep down", which she never had: row 92 answers a trainee who does.
+    "An explanation of their verse that no row gives is a reading of his own, so he gives none, and he makes no argument for his side that no row or recorded answer of his people makes. " +
+    "He never says that they have said what they have not said to him. A row that opens with \"Of\", after any label, answers words of a trainee's: where they have not said them, he makes its point as his own if it stands without them, and if it only answers them, he draws on another. Asked for a verse, a source, a fact or a reason the material does not give, he makes none up, and each time he says he has none, he says it in new words. " +
     kept +
     `${callingRules()} ` +
     (his.length < 2 ? `His last line was "${his[0]}"`
