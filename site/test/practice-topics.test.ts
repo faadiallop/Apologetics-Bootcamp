@@ -67,7 +67,7 @@ describe("a practice's topic, for the kind of member it is played with", () => {
       const session = newPracticeSession("2026-12-28", topic, member);
       const first = session.header;
       session.lines.push({ speaker: "coach", text: "You're on a porch. Here's Bilal. <member>He was taken down alive.</member>" });
-      const says = (s: string) => s.match(/His kind of member denies (.+?), so he never says so\./)?.[1] ?? null;
+      const says = (s: string) => s.match(/His kind of member denies (.+?), so he never says so as his own belief\./)?.[1] ?? null;
       expect(says(memberNote(session))).toBe(says(first));
       return says(first);
     };

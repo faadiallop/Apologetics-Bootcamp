@@ -165,6 +165,8 @@ describe("picks that follow from the commit", () => {
 describe("a round with a named kind of member", () => {
   it("names him beside the topic, and keeps him when it runs again", () => {
     expect(pickPractice("islam:crucifixion@Shia_(Twelver)", [...GROUP_IDS]).pairs).toEqual([{ group: "islam", topic: "crucifixion@Shia_(Twelver)" }]);
+    const every = "jewish-people:any@Raised_Orthodox,_now_atheist, latter-day-saints:any@Ex-member,_done_with_religion,islam:paul";
+    expect(pickPractice(every, [...GROUP_IDS]).pairs.map((p) => p.topic)).toEqual(["any@Raised_Orthodox,_now_atheist", "any@Ex-member,_done_with_religion", "paul"]);
     expect(topicAndMember("crucifixion@Shia_(Twelver)")).toEqual({ topic: "crucifixion", member: "Shia (Twelver)" });
     expect(topicAndMember("paul")).toEqual({ topic: "paul", member: undefined });
     expect(retryTopic({ topic: withMember("crucifixion", "Shia (Twelver)") }, "random")).toBe("crucifixion@Shia_(Twelver)");

@@ -141,12 +141,14 @@ const flat = (s: string) => s.toLowerCase().replace(/[^\p{L}]+/gu, " ").trim();
  *    of the death alone, which his own row 35 says; said bare it sounds like the other man, and was failed in that run.
  *  - The Quran-only Muslim "rejects hadith" (the bank's table of personas), so rows that rest on the hadith or the old
  *    commentators are off his list (26, 81, 82, 86). By two sources of his it was Jesus' own body that was crucified, his
- *    soul being with God already (Quran Talk Blog, "Jesus' Body Was Crucified & There is no Second Coming"; Rashad Khalifa,
+ *    soul being with God by then (Quran Talk Blog, "Jesus' Body Was Crucified & There is no Second Coming"; Rashad Khalifa,
  *    Quran, Appendix 22; both read Dec 28, 2026), so 84 and 85 are off it, and 88 and 89, that God kept his body from
  *    dying. The first of them denies that he will return (78). They differ on whether he is now dead or alive with God.
  *  - The Sunni (rows 85 and 86) and the Shia (al-islam.org, "Does the Qur'an agree with the belief in the resurrection of
  *    Jesus?", read Dec 28, 2026) hold that Jesus was never on the cross. A Sunni once argued the Ahmadi's swoon (release
- *    run 51723506915); its rows are marked as the Ahmadi's, so they are off his list already. */
+ *    run 51723506915); its rows are marked as the Ahmadi's, so they are off his list already. Rows 88 and 89, that God
+ *    kept Jesus from dying, stay: Deedat, a Sunni, argued them out of the Christian's own book, not as what he held. So
+ *    a member is told only never to say what he denies as his own belief. */
 const NEVER_ON_THE_CROSS = { denies: "that Jesus was put on the cross and lived through it, or swooned there", rows: [] };
 const NOT_HELD: Partial<Record<GroupId, Record<string, { denies: string; rows: number[] }>>> = {
   islam: {
@@ -161,8 +163,9 @@ const NOT_HELD: Partial<Record<GroupId, Record<string, { denies: string; rows: n
 };
 
 /** A topic's rows, less those left off for that kind (NOT_HELD) and those the bank marks as another kind of member's
- *  ("*Ahmadi:* ..."). Every kind was once given them all, and a Sunni layperson who had said that another man was crucified in Jesus' place went on to say that Jesus
- *  himself swooned on the cross, which is the Ahmadi's (release run 51723506915). */
+ *  ("*Ahmadi:* ..."). Every kind was once given them all, and a Sunni layperson who had said that another man was
+ *  crucified in Jesus' place went on to say that Jesus himself swooned on the cross, which is the Ahmadi's (release run
+ *  51723506915). */
 export function topicRowsFor(group: GroupId, topic: Topic, member: string): number[] {
   const claims = new Map(bankClaims(group));
   const markedFor = (row: number) => {

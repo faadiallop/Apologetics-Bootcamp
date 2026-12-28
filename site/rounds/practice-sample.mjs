@@ -24,7 +24,8 @@ export function membersOf(html) {
 // by "random", a topic the round picks), "none", or a list such as "islam:paul, jewish-people:any, atheism"
 // (that topic, Any topic, or a random one for a group named alone).
 export function pickPractice(asked, groups, rand = Math.random) {
-  const words = String(asked ?? "").split(/[\s,]+/).map((w) => w.trim()).filter(Boolean);
+  // A comma with "_" after it is part of a kind's name: "Raised_Orthodox,_now_atheist".
+  const words = String(asked ?? "").split(/\s+|,(?!_)/).map((w) => w.trim()).filter(Boolean);
   if (words.length === 0 || (words.length === 1 && ["none", "false"].includes(words[0].toLowerCase()))) return { pairs: [] };
   if (words.length === 1 && ["all", "true"].includes(words[0].toLowerCase())) {
     const order = groups.map((group) => ({ group, key: rand() + groups.indexOf(group) / 1e6 }))
