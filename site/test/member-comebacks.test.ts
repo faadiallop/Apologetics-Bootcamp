@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { GroupId } from "../src/card";
-import { PRACTICE_TOPICS, bankClaims } from "../src/practice";
+import { PRACTICE_TOPICS, bankClaims, furtherRows, practiceMembers, saidBy } from "../src/practice";
 
 // Release run 51634216926 (Dec 24, 2026): the Witness failed his practice twice. The bank held his openings and the
 // trainee's replies, and not what a Witness says back to those replies, so he ran out and said one point again. In nine
@@ -29,7 +29,7 @@ const ANSWERED: Record<GroupId, Record<string, string[]>> = {
   },
   "jewish-people": {
     "isaiah-53": ["Ezek. 37:11", "Isa. 53:7", "Isa. 53:9", "Isa. 53:8-10", "Isa. 53:11"],
-    "messiah": ["Dan. 9:26", "Isaiah 7:14", "Ps. 22:16", "Mic. 5:2", "Matt. 2:15", "Ps. 110:1", "Zech. 12:10", "Deut. 18:15", "1 Cor. 5:7", "Heb. 9:22", "Matt. 12:38-40", "John 14:6", "Genesis 3:15", "Genesis 49:10", "Psalm 2", "Psalm 16:10", "Mal. 3:1", "Zech. 9:9", "Ps. 51:5", "Eccl. 7:20", "Jer. 17:9", "Deut. 27:26", "Isa. 59:2", "Gen. 15:6", "Isa. 64:6", "Ps. 22:18"],
+    "messiah": ["Dan. 9:26", "Isaiah 7:14", "Ps. 22:16", "Mic. 5:2", "Matt. 2:15", "Ps. 110:1", "Zech. 12:10", "Deut. 18:15", "1 Cor. 5:7", "Heb. 9:22", "Matt. 12:38-40", "John 14:6", "Genesis 3:15", "Genesis 49:10", "Psalm 2", "Psalm 16:10", "Mal. 3:1", "Zech. 9:9", "Ps. 51:5", "Eccl. 7:20", "Jer. 17:9", "Deut. 27:26", "Isa. 59:2", "Gen. 15:6", "Isa. 64:6", "Ps. 22:18", "the days of eternity", "Ezekiel 37:24-28"],
     "jewish-believer": ["John 8:44", "Acts 21:20", "Num. 21:8-9", "John 14:6", "Matt. 5:17", "Rom. 1:16", "Gal. 3:28"],
     "shema": ["Gen. 19:24", "Jer. 23:6", "Dan. 7:13-14", "Mark 10:18", "Gen. 1:26", "Gen. 18:22", "John 1:1", "John 8:58", "John 10:30", "Proverbs 30:4", "Isa. 55:8-9"],
     "rabbis-forbid": ["Jer. 31:31-34", "Deut. 30:11-14", "Deut. 4:2", "what his rabbi is so afraid of"],
@@ -57,6 +57,75 @@ const ANSWERED: Record<GroupId, Record<string, string[]>> = {
   },
 };
 
+// What a Christian may ask or say whatever the topic: the gospel itself, an invitation, and a few questions that come up in any
+// talk. In the practice talks of Dec 28, 2026 some members had their answer in the bank, but in another topic, or had none.
+// These rows are in no topic, so that every practice of the kinds that would say them is given them.
+const WHATEVER_THE_TOPIC: Record<GroupId, string[]> = {
+  islam: ["John 1:29", "1 Tim. 2:5", "Q 12:111", "Of the hadith", "Of Jesus' return", "Of Jesus coming back"],
+  "jehovahs-witnesses": ["1 John 2:1; Heb. 7:25", "to read a chapter of the Bible together"],
+  "jewish-people": ["Why don't you believe in Jesus?", "Of why we keep the seder", "What will the Messiah do?", "to read Isaiah 53 together"],
+  atheism: ["Mark 2:7", "1 Cor. 15:6", "Of what Paul saw", "Of whom I thank", "a wrong that I can't put right", "in case I'm wrong", "what if you're wrong"],
+  "icon-veneration": ["1 John 5:13", "Heb. 4:14-16"],
+  "latter-day-saints": ["Of praying about the Book of Mormon and getting no answer: God does not lie", "Of praying about the Book of Mormon and getting no answer: I prayed", "John 19:30", "Heb. 10:14", "to read a passage of the Bible together", "Of how my family took it", "Of what I make of Jesus now"],
+};
+
+// "How did you come to believe that?" is among the first questions that a trainee learns to ask, and in those talks half the
+// kinds of member could answer it only with an argument, for want of a row that told of a life. So each has one that is his
+// in every practice, here by words that are in no other row. The two kinds of studied Witness share theirs.
+const HIS_STORY: Record<GroupId, Record<string, string>> = {
+  islam: {
+    Layperson: "when my mother and I began formally learning how to pray",
+    "Street apologist (dawah)": "I was raised a Catholic",
+    Academic: "a man in the street gave me a New Testament",
+    "Shia (Twelver)": "born and raised in a Shia neighborhood",
+    "Mosque elder": "nearly 35 years to build this mosque",
+    Ahmadi: "I grew up with Christian beliefs",
+    "Quran-only": "At twenty I first met Muslims who go by the Qur'an alone",
+  },
+  "jehovahs-witnesses": {
+    "New publisher": "I desperately wanted to know where my father was",
+    "Senior publisher": "studied the Bible with us children every week",
+    Elder: "studied the Bible with us children every week",
+    "Fading Witness": "Why did I get baptized",
+  },
+  "jewish-people": {
+    "Secular Jew": "As a kid I understood Jewishness as a culture",
+    "Traditional Jew": "to shul every Shabbos",
+    "Counter-missionary student": "One of my friends turned out to be an evangelical Christian",
+    "Haredi on the street": "Our cheder was typical",
+    "Orthodox outreach (Aish)": "as a confirmed atheist",
+    "Raised Orthodox, now atheist": "from a warm household",
+  },
+  atheism: {
+    "Casual unbeliever": "the biggest non-issue in our household",
+    "Online atheist": "told me Santa Claus wasn't real",
+    "Philosophy student": "I was wrong to study philosophy",
+    "Ex-Christian": "I was raised in the church",
+    "Humanist chaplain": "I gradually lost the ability to believe",
+    "Seasoned debater": "I was a preacher for many years",
+    "Scientist-materialist": "Going to Sunday school",
+    "Contemplative naturalist": "a totally secular upbringing",
+    Agnostic: "I visited a planetarium",
+    "Spiritual but not religious": "I grew up Catholic, but I've fallen away",
+  },
+  "icon-veneration": {
+    "Cradle Orthodox": "icons were always a part of my life",
+    "Cradle Catholic": "would always stop to light candles",
+    "Convert apologist": "it might be a while before I could venerate icons",
+    Priest: "my great-uncle, a priest himself",
+    "Eastern Catholic": "my parents were hard core Rusyn's",
+    "Anglo-Catholic": "I was a Presbyterian",
+  },
+  "latter-day-saints": {
+    "Junior missionary": "For a while I didn't really have a testimony",
+    "Senior missionary": "I lost both my parents when I was little",
+    "Returned missionary": "From the time I was born, the gospel has been a part of my life",
+    "Active member": "worn out with four small children",
+    "Fading member": "my heart isn't in it all the way",
+    "Ex-member, done with religion": "the one thing that kept me going was the Book of Mormon",
+  },
+};
+
 const cases = (Object.keys(ANSWERED) as GroupId[]).flatMap((g) => Object.entries(ANSWERED[g]).flatMap(([t, verses]) => verses.map((v) => [g, t, v] as [GroupId, string, string])));
 
 describe("what members say back to the bank's own replies", () => {
@@ -64,5 +133,21 @@ describe("what members say back to the bank's own replies", () => {
     const says = new Map(bankClaims(group));
     const topic = PRACTICE_TOPICS[group].find((t) => t.id === id)!;
     expect(topic.rows.some((r) => says.get(r)!.includes(verse))).toBe(true);
+  });
+
+  it.each((Object.keys(WHATEVER_THE_TOPIC) as GroupId[]).flatMap((g) => WHATEVER_THE_TOPIC[g].map((words) => [g, words] as [GroupId, string])))("%s: what he says to %s is in a further row of no topic", (group, words) => {
+    const says = new Map(bankClaims(group)), inTopics = new Set(PRACTICE_TOPICS[group].flatMap((t) => t.rows));
+    expect(furtherRows(group).some((n) => !inTopics.has(n) && says.get(n)!.includes(words))).toBe(true);
+  });
+
+  it.each(Object.keys(HIS_STORY) as GroupId[])("%s: every kind of member has a story of his own to tell, whatever the topic", (group) => {
+    const claims = bankClaims(group), inTopics = new Set(PRACTICE_TOPICS[group].flatMap((t) => t.rows));
+    expect(Object.keys(HIS_STORY[group]).sort()).toEqual(practiceMembers(group).sort());
+    for (const [kind, words] of Object.entries(HIS_STORY[group])) {
+      const rows = claims.filter(([, says]) => says.includes(words)).map(([row]) => row);
+      expect(rows.length, `${kind}: rows with "${words}"`).toBe(1);
+      expect(inTopics.has(rows[0]), `${kind}: row ${rows[0]} is one topic's alone`).toBe(false);
+      expect(saidBy(group, kind)(rows[0]), `${kind}: row ${rows[0]} is not his`).toBe(true);
+    }
   });
 });

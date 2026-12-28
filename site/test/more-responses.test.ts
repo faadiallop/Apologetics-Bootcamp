@@ -132,7 +132,8 @@ describe("no kind of member is given a further row that says what he denies", ()
   const DENIED: [GroupId, string[], RegExp, string][] = [
     ["islam", ["Ahmadi", "Quran-only"], /crucified in Jesus' place|made to look like|look like Jesus|likeness/i, "that another man was put on the cross"],
     ["islam", ["Ahmadi", "Quran-only"], /We wait for him too|waiting for the same man/, "that Jesus will come back"],
-    ["islam", ["Quran-only"], /\bhadith|the Prophet (?:\([^)]*\) )?said|Messenger of Allah (?:\([^)]*\) )?said|Sahih|Ibn Taymiyyah/i, "anything that rests on the hadith"],
+    // Two rows of his own name the hadith to set them aside (251, 252).
+    ["islam", ["Quran-only"], /^(?!.*(?:I don't go by them|are not found in the Quran)).*(?:\bhadith|the Prophet (?:\([^)]*\) )?said|Messenger of Allah (?:\([^)]*\) )?said|Sahih|Ibn Taymiyyah)/i, "anything that rests on the hadith"],
     ["islam", ["Ahmadi", "Quran-only", "Academic"], /Gospel of Barnabas, until now, is the only eyewitness/, "that the Gospel of Barnabas is an eyewitness"],
     ["jewish-people", ["Raised Orthodox, now atheist", "Secular Jew"], /I pray directly|He is a fair judge|How can I serve G-d|Torah is forever/, "that he trusts in God and keeps the Torah"],
     ["jewish-people", ["Haredi on the street", "Orthodox outreach (Aish)", "Counter-missionary student"], /does not need to believe in God to be a good Jew|many paths/, "that any path will do"],

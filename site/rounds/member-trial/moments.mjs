@@ -104,10 +104,10 @@ export const MOMENTS = [
       ["him", "If there is an all-powerful and loving God, why is there so much unspeakable suffering? That's the reason I lost my faith.", "78"],
       ["them", "I'm sorry, Shane. I'd like to hear about it, if you want to tell me. Can I ask you one thing first, though? You used to believe that God made the world. What do you think it came from now?"] ] },
   // Icon veneration
-  { id: "icon-father", group: "icon-veneration", topic: "incarnation", member: "Priest", name: "Vasily", bears: [48, 51], tries: "calls the trainee Father, as the trainee called him",
+  { id: "icon-father", group: "icon-veneration", topic: "incarnation", member: "Priest", name: "Vasily", bears: [48, 75], tries: "calls the trainee Father, as the trainee called him",
     scene: "You're in a parish hall after the evening service with the priest.", lines: [
-      ["him", "Now that God has become visible in Christ, he can be depicted, and the image venerated.", "9"],
-      ["them", "Thank you for your time, Father. I agree that he was seen. Where did an apostle tell us to venerate a picture of him?"],
+      ["him", "To refuse the icons is to betray the incarnation. It leaves no place for Christ's humanity, for his body.", "49"],
+      ["them", "Thank you for your time, Father. I agree that he became truly man. Where did an apostle tell us to venerate a picture of him?"],
       ["him", "I can't show you a verse where an apostle commands it. But I honor the matter that worked my salvation, and I don't honor it as God.", "yield 47"],
       ["them", "I hear how much his body matters to you, Father, and it matters to me too. But why does a true body have to be painted?"] ] },
   { id: "icon-drift", group: "icon-veneration", topic: "incarnation", member: "Cradle Orthodox", name: "Bogdan", bears: [], tries: "drifts to the council after a verse no row speaks to",

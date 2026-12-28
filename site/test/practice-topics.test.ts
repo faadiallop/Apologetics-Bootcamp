@@ -41,17 +41,18 @@ describe("a practice's topic, for the kind of member it is played with", () => {
   };
 
   it("leaves out the rows marked for another kind, and keeps his own and the unmarked", () => {
-    expect(start("islam", "crucifixion", "Layperson").topic.rows).toEqual([16, 52, 56, 62, 84, 85, 86, 88, 89, 90, 129, 137, 206, 212, 238, 239]);
+    expect(start("islam", "crucifixion", "Layperson").topic.rows).toEqual([16, 52, 56, 62, 84, 85, 86, 88, 89, 90, 137, 212, 238]);
     expect(start("jehovahs-witnesses", "john-6", "Elder").topic.rows).toEqual([3, 4, 5, 70, 94, 96, 98, 102, 103, 201]);
     const { topic, member } = start("islam", "crucifixion", "Layperson");
-    expect(newPracticeSession("2026-12-25", topic, member).header).toContain("drawn from rows 16, 52, 56, 62, 84, 85, 86, 88, 89, 90, 129, 137, 206, 212, 238, 239 of");
+    expect(newPracticeSession("2026-12-25", topic, member).header).toContain("drawn from rows 16, 52, 56, 62, 84, 85, 86, 88, 89, 90, 137, 212, 238 of");
   });
 
   // Release run 52344721108: an Ahmadi, who had said that Jesus was taken down from the cross alive, was given row 85 too
   // and went on to say that Allah made another man look like him. Row 85 is unmarked, since it is most members'.
   it("leaves out for the Ahmadi and the Quran-only the unmarked rows that don't fit them", () => {
     expect(start("islam", "crucifixion", "Layperson").topic.rows).toContain(85);
-    expect(start("islam", "crucifixion", "Ahmadi").topic.rows).toEqual([35, 36, 37, 52, 87, 88, 89, 90, 129, 141, 142, 206, 212, 213, 239]);
+    // He leans on what the Gospels say that Jesus said and did, so he is not given the rows that call those invented.
+    expect(start("islam", "crucifixion", "Ahmadi").topic.rows).toEqual([35, 36, 37, 52, 87, 88, 89, 141, 142, 212, 213, 239, 257]);
     expect(start("islam", "jesus-muslim", "Ahmadi").topic.rows).not.toContain(78);
     expect(start("islam", "crucifixion", "Quran-only").topic.rows).toEqual([16, 52, 90, 129, 137, 138, 140, 206, 212, 213, 239]);
     expect(start("islam", "bible-changed", "Quran-only").topic.rows).not.toContain(26);
@@ -66,33 +67,38 @@ describe("a practice's topic, for the kind of member it is played with", () => {
   // with its own topic; there he has only the word that he is to hold to what he has said (practiceSystem in materials.ts).
   it("gives no kind two rows in a talk that contradict each other", () => {
     const both: [(typeof GROUP_IDS)[number], string, number, number[]][] = [
-      ["islam", "bible-changed", 127, [8, 20, 26, 79, 113, 114, 122, 211]], // the reading was twisted, or the words were changed
+      ["islam", "bible-changed", 127, [8, 20, 26, 79, 90, 113, 114, 122, 211]], // the reading was twisted, or the words were changed
       ["islam", "quran-confirms-gospel", 127, [1, 236]], // the words stand, or the books were lost or spoiled
       ["islam", "paul", 178, [108]], // Paul would learn from no man, or passed on what he was told
       ["islam", "crucifixion", 36, [137]], // the sign of Jonah came true, or failed
       ["islam", "crucifixion", 142, [56]], // Jesus died in Kashmir, or never died
       ["islam", "crucifixion", 138, [56, 62]], // others put his body on the cross, or God would never let them
       ["islam", "crucifixion", 140, [56, 62]],
+      ["islam", "paul", 247, [248, 253, 254, 255]], // he learned to pray with his mother, or another childhood was his
       ["jewish-people", "messiah", 165, [20, 36, 179]], // he broke the Sabbath and mocked the Law, or kept it and did good
       ["jewish-people", "isaiah-53", 17, [58]], // the chapter has no atonement, or Israel atones in it
       ["jewish-people", "shema", 76, [147]], // Abraham's visitors were angels who spoke for God, or he came himself
       ["jewish-people", "shema", 133, [48]], // a gentile may worship so, or breaks the first commandment by it
       ["atheism", "logic", 34, [4, 23, 42]], // logic was there before minds, or is their own
       ["atheism", "logic", 81, [4, 23, 42]],
+      ["atheism", "logic", 83, [4, 23, 42]],
       ["atheism", "morality", 117, [25, 32, 39, 41, 60, 61]], // right and wrong hold whatever anyone thinks, or don't
       ["atheism", "morality", 45, [39, 60, 61]], // harm measures it for all, or nothing does
       ["atheism", "morality", 118, [39]], // some things are always wrong, or none are
       ["atheism", "order-of-nature", 88, [87, 194]], // the order of nature must be assumed, or has been seen to hold
       ["atheism", "burden-of-proof", 131, [48, 94]], // nothing would change his mind, or good evidence would
-      ["atheism", "burden-of-proof", 138, [195, 197]], // three childhoods
-      ["atheism", "burden-of-proof", 195, [197]],
+      ["atheism", "burden-of-proof", 197, [126, 138, 195, 226, 227, 229]], // he believed that his religion was right, or another life was his
+      ["atheism", "morality", 112, [138, 205, 227]], // a Christian home, or one with no religion in it
+      ["atheism", "evil", 155, [126]], // his father was murdered, or is still religious
       ["atheism", "evil", 158, [79, 101, 190]], // he believes in one creator, or in nothing but loving people
+      ["atheism", "evil", 202, [162, 221]], // Jesus never lived, or lived and never claimed to be God
       ["jehovahs-witnesses", "anointed", 33, [101]], // he never knew of 1935, or explains it
       ["jehovahs-witnesses", "jesus-michael", 35, [124]], // the whole Bible teaches it, or it never says so outright
       ["jehovahs-witnesses", "memorial", 24, [95, 99]], // a meal that no one eats makes no sense, or he is glad to look on
       ["jehovahs-witnesses", "organization", 130, [34, 129]], // his mind has moved, or nothing will move it
+      ["jehovahs-witnesses", "memorial", 203, [204]], // he came in as a grown man, or was raised in it
       ["icon-veneration", "wonder-icons", 52, [76, 114, 116]], // a wonder shows the Spirit's approval, or proves nothing
-      ["icon-veneration", "incarnation", 50, [70]], // no one could draw God before he became man, or he had been seen
+      ["icon-veneration", "incarnation", 70, [9, 50, 51]], // God had been seen before he became man, or it is this that lets us draw him
       ["latter-day-saints", "church-lost", 26, [43, 44]], // the gospel was gone from the earth, or stayed on it
       ["latter-day-saints", "church-lost", 55, [20]], // John lost the authority, or kept the keys
       ["latter-day-saints", "church-lost", 60, [143]], // the church was never lost, or was lost by its people's sins
@@ -109,6 +115,42 @@ describe("a practice's topic, for the kind of member it is played with", () => {
       });
       for (const other of others) for (const { member, rows } of has) expect(rows.includes(one) && rows.includes(other), `${group}, ${member}: rows ${one} and ${other}`).toBe(false);
       for (const row of [one, ...others]) expect(has.some(({ rows }) => rows.includes(row)), `${group}, row ${row}: no kind says it in this talk`).toBe(true);
+    }
+  });
+
+  // The bank's table says of these kinds that they know few verses, have never read Isaiah 53, or rarely think about God. In the
+  // practice talks of Dec 28, 2026, some of them argued like the learned of their group all the same, from rows that no other
+  // kind's name was on. So none has on a topic's list, or is given of the further rows, one that names what he never learned,
+  // but for the few that such people are heard to say, listed here. Whoever adds a row that names it leaves it off his list in
+  // NOT_HELD, or adds it to these. The older rows that are in no topic are not here, since every kind sees them.
+  it("gives a kind that knows little no row that rests on what he never learned", () => {
+    const TONGUES = /\b(?:Greek|Hebrew|Aramaic|manuscripts?|scholars?|Josephus|Gnostics?|commentators?)\b/;
+    const RABBIS = /\b(?:Hebrew|Aramaic|Rashi|Talmud|Mishnah|Maimonides|plural|almah|adoni)\b/;
+    const NEW_TESTAMENT = /\b(?:Matthew|Matt|Mark|Luke|John|Acts|Paul|Gospels?|New Testament|Septuagint)\b/;
+    const FATHERS = /\b(?:Greek|Hebrew|Septuagint|council|Nicaea|Chalcedon|Elvira|Epiphanius|Eusebius|Damascus|Basil|Fathers|centur(?:y|ies)|scholars?)\b/;
+    const unlearned: [(typeof GROUP_IDS)[number], string, RegExp, number[]][] = [
+      ["islam", "Layperson", TONGUES, [15, 18, 78, 90, 113, 114, 115, 124, 189, 209, 221, 223]],
+      ["jewish-people", "Secular Jew", RABBIS, [95, 100]],
+      ["jewish-people", "Raised Orthodox, now atheist", NEW_TESTAMENT, [34, 37, 38, 105, 120, 135, 190, 197]],
+      ["jewish-people", "Haredi on the street", NEW_TESTAMENT, [22, 34, 37, 38, 72, 74, 120, 121, 123, 135, 190, 197]],
+      ["atheism", "Casual unbeliever", /\b(?:Greek|Hebrew|Hume|Plato|Socrates|Euthyphro|Epicurus|philosoph\w+|Mark|Matt|Paul)\b/, [135, 178]],
+      ["icon-veneration", "Cradle Orthodox", FATHERS, [29, 66, 117, 168, 173]],
+      ["icon-veneration", "Cradle Catholic", FATHERS, [29, 117, 173]],
+      ["latter-day-saints", "Junior missionary", TONGUES, [77, 125]],
+      ["latter-day-saints", "Active member", TONGUES, [77, 125]],
+    ];
+    for (const [group, kind, learned, heard] of unlearned) {
+      const says = new Map(bankClaims(group)), further = furtherRows(group), inTopics = PRACTICE_TOPICS[group].flatMap((t) => t.rows);
+      const his = bankRows(group).filter(saidBy(group, kind)).filter((n) => further.includes(n) || inTopics.includes(n));
+      expect(his.filter((n) => learned.test(says.get(n)!)).sort((a, b) => a - b), `${group}, ${kind}`).toEqual(heard);
+    }
+  });
+
+  // Of the plainer kinds, these two have never read Isaiah 53. In a talk of Dec 28, 2026 one of them said so, and then told
+  // the trainee where the chapter begins and which kings speak in it.
+  it("has no kind that never read Isaiah 53 argue from its words", () => {
+    for (const [kind, his] of [["Secular Jew", 95], ["Raised Orthodox, now atheist", 96]] as const) {
+      expect(start("jewish-people", "isaiah-53", kind).topic.rows, kind).toEqual([6, 8, 10, 19, 57, 88, 93, his]);
     }
   });
 
@@ -130,7 +172,7 @@ describe("a practice's topic, for the kind of member it is played with", () => {
     }
     // Of the other groups, only the kinds that stand apart from the rest of their own: most of its bank is not theirs.
     const apart: Record<string, string> = {
-      "Raised Orthodox, now atheist": "that he believes in God, prays or keeps the commandments",
+      "Raised Orthodox, now atheist": "that he believes in God, prays or keeps the commandments, or that he was ever taught Isaiah 53 or the New Testament",
       Agnostic: "that he is an atheist, or that he knows there is no God",
       "Spiritual but not religious": "that he is an atheist, that nothing is there beyond matter, or that death is the end",
       "Anglo-Catholic": "that anyone must venerate an image",
