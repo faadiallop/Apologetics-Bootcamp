@@ -50,9 +50,9 @@ describe("each group's further responses", () => {
   // told that a row which opens with "Of" answers their words (engine.ts, memberNote). So a row that answers them opens so and
   // names them, or says "if you say": no other row tells them what they said. His sources' own words are theirs, and stay.
   it("tell the trainee nothing that they said, unless the row opens by naming it", () => {
+    const told = /(?<!\b(?:if|when|what|why|how|do|did|can|would|have|once|until|and|that) )\byou(?:'ve)?(?: just| keep| look at me and)? (?:ask|say|said|quote|cite|mention|told|show|gave|mean)(?:ed|d)?\b/i;
     for (const g of GROUP_IDS) for (const [n, says] of rowsOf(more(g))) {
-      const ours = says.replace(/"[^"]*"/g, "").replace(/\([^)]*\)/g, "");
-      if (!/^(?:\*[^*]+\*:? *)?Of\b/.test(ours)) expect(ours.match(/(?<!\b(?:if|when|what) )\byou\b(?: look at me and)? (?:ask|say|said)\b/i)?.[0], `${g}, row ${n}`).toBeUndefined();
+      if (!/^(?:\*[^*]+\*:? *)?(?:\([^)]*\):? *)?Of\b/.test(says)) expect(says.match(told)?.[0], `${g}, row ${n}`).toBeUndefined();
     }
   });
 
