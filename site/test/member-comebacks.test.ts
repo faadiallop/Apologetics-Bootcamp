@@ -28,7 +28,7 @@ const ANSWERED: Record<GroupId, Record<string, string[]>> = {
     "soul-hell": ["Mark 9:48", "Luke 16:19-31", "2 Thess. 1:9"],
   },
   "jewish-people": {
-    "isaiah-53": ["Ezek. 37:11", "Isa. 53:7", "Isa. 53:9", "Isa. 53:8-10", "Isa. 53:11"],
+    "isaiah-53": ["Ezek. 37:11", "Isa. 53:5", "Isa. 53:7", "Isa. 53:9", "Isa. 53:8-10", "Isa. 53:11"],
     "messiah": ["Dan. 9:26", "Isaiah 7:14", "Ps. 22:16", "Mic. 5:2", "Matt. 2:15", "Ps. 110:1", "Zech. 12:10", "Deut. 18:15", "1 Cor. 5:7", "Heb. 9:22", "Matt. 12:38-40", "John 14:6", "Genesis 3:15", "Genesis 49:10", "Psalm 2", "Psalm 16:10", "Mal. 3:1", "Zech. 9:9", "Ps. 51:5", "Eccl. 7:20", "Jer. 17:9", "Deut. 27:26", "Isa. 59:2", "Gen. 15:6", "Isa. 64:6", "Ps. 22:18", "the days of eternity", "Ezekiel 37:24-28"],
     "jewish-believer": ["John 8:44", "Acts 21:20", "Num. 21:8-9", "John 14:6", "Matt. 5:17", "Rom. 1:16", "Gal. 3:28"],
     "shema": ["Gen. 19:24", "Jer. 23:6", "Dan. 7:13-14", "Mark 10:18", "Gen. 1:26", "Gen. 18:22", "John 1:1", "John 8:58", "John 10:30", "Proverbs 30:4", "Isa. 55:8-9"],
@@ -37,13 +37,13 @@ const ANSWERED: Record<GroupId, Record<string, string[]>> = {
   atheism: {
     "logic": ["2 Tim. 2:13"],
     "morality": ["Rom. 2:14-15", "Gen. 18:25", "Mark 10:18", "Rom. 9:20-21", "Ten Commandments"],
-    "order-of-nature": ["Genesis 8:22"],
+    "order-of-nature": ["Genesis 8:22", "Extraordinary claims"],
     "burden-of-proof": ["Rom. 1:19-21", "Ps. 14:1", "John 3:16", "Heb. 11:1", "Rom. 1:20", "Matt. 11:28", "John 14:6"],
     "cross-immoral": ["John 10:18", "Ezek. 33:11", "Heb. 9:22", "John 14:6", "Rev. 21:4", "Isa. 64:6", "a murder taking only a minute"],
     "evil": ["Deut. 29:29", "Gen. 50:20", "Rom. 8:20", "Rev. 21:4", "John 10:10", "Isa. 55:8"],
   },
   "icon-veneration": {
-    "veneration-or-worship": ["Rev. 22:8-9", "Acts 10:25-26", "Matt. 4:10", "Luke 4:8", "1 Kings 19:18", "Isa. 44:17", "Isa. 42:8", "John 4:24"],
+    "veneration-or-worship": ["Rev. 22:8-9", "Acts 10:25-26", "Matt. 4:10", "Luke 4:8", "1 Kings 19:18", "Isa. 44:17", "Isa. 42:8", "John 4:24", "The bronze serpent"],
     "councils": ["Mark 7:8", "Acts 17:11", "2 Tim. 3:16-17", "Gal. 1:8", "Constantine"],
     "exodus-20": ["Ex. 32:5", "2 Kings 18:4", "Exod. 20:4-5", "Acts 17:29", "1 Kings 19:18", "Ps. 115:4-8", "Matt. 5:17"],
     "crosses-relics": ["Gal. 3:1", "true cross"],
@@ -61,7 +61,7 @@ const ANSWERED: Record<GroupId, Record<string, string[]>> = {
 // talk. In the practice talks of Dec 28, 2026 some members had their answer in the bank, but in another topic, or had none.
 // These rows are in no topic, so that every practice of the kinds that would say them is given them.
 const WHATEVER_THE_TOPIC: Record<GroupId, string[]> = {
-  islam: ["John 1:29", "1 Tim. 2:5", "Q 12:111", "Of the hadith", "Of Jesus' return", "Of Jesus coming back"],
+  islam: ["John 1:29", "1 Tim. 2:5", "Q 12:111", "Of the hadith", "Of Jesus' return", "Of Jesus coming back", "Srinagar"],
   "jehovahs-witnesses": ["1 John 2:1; Heb. 7:25", "to read a chapter of the Bible together"],
   "jewish-people": ["Why don't you believe in Jesus?", "Of why we keep the seder", "What will the Messiah do?", "to read Isaiah 53 together"],
   atheism: ["Mark 2:7", "1 Cor. 15:6", "Of what Paul saw", "Of whom I thank", "a wrong that I can't put right", "in case I'm wrong", "what if you're wrong"],
