@@ -188,11 +188,11 @@ export const NOT_HELD: Partial<Record<GroupId, Record<string, { denies?: string;
     "Mosque elder": { ...NEVER_ON_THE_CROSS, rows: [46, 108, 202] },
     // The crucifixion is no doubtful thing to him, nor was another in Jesus' place (135, 136, 238; 123, by a book that says so:
     // Mirza Ghulam Ahmad, Jesus in India, p. 30). The sign of Jonah came true, and needs no set number of hours (36, so not
-    // 137: Review of Religions, Apr 9, 2015). Jesus died and won't come back himself (176), and the dead whom he raised were
-    // dead in spirit (170: Al Hakam, July 14, 2023). He reads the Gospels, and his people invite Christians to speak (181,
-    // 202: Al Hakam, Dec 23, 2022). He blames Paul for Jesus' being called God (227), and puts Muhammad above every prophet
-    // (240: Malfoozat, vol. II, p. 174).
-    Ahmadi: { denies: "that another man was made to look like Jesus, that God took Jesus up to heaven alive, or that Jesus himself will come back", rows: [16, 46, 62, 78, 84, 85, 86, 108, 123, 135, 136, 137, 170, 176, 181, 202, 227, 238, 240] },
+    // 137: Review of Religions, Apr 9, 2015). Jesus died, in Kashmir (142), so not that he didn't die (56), and he won't come
+    // back himself (176). The dead whom he raised were dead in spirit (170: Al Hakam, July 14, 2023). He reads the Gospels, and
+    // his people invite Christians to speak (181, 202: Al Hakam, Dec 23, 2022). He blames Paul for Jesus' being called God
+    // (227), and puts Muhammad above every prophet (240: Malfoozat, vol. II, p. 174).
+    Ahmadi: { denies: "that another man was made to look like Jesus, that God took Jesus up to heaven alive, or that Jesus himself will come back", rows: [16, 46, 56, 62, 78, 84, 85, 86, 108, 123, 135, 136, 137, 170, 176, 181, 202, 227, 238, 240] },
     // Hadith, the old teachers and their chains of narrators (120, 121, 143, 162, 181, 214). Jesus' body was on the cross, his
     // life already ended (138, 140), so not 56 or 62, nor that it is in doubt or was another's (123, 135, 136, 238); and no one
     // waits for him to come back (176). By Rashad Khalifa, whom row 140 follows, two verses were added to the written Qur'an

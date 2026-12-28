@@ -51,7 +51,7 @@ describe("a practice's topic, for the kind of member it is played with", () => {
   // and went on to say that Allah made another man look like him. Row 85 is unmarked, since it is most members'.
   it("leaves out for the Ahmadi and the Quran-only the unmarked rows that don't fit them", () => {
     expect(start("islam", "crucifixion", "Layperson").topic.rows).toContain(85);
-    expect(start("islam", "crucifixion", "Ahmadi").topic.rows).toEqual([35, 36, 37, 52, 56, 87, 88, 89, 90, 129, 141, 142, 206, 212, 213, 239]);
+    expect(start("islam", "crucifixion", "Ahmadi").topic.rows).toEqual([35, 36, 37, 52, 87, 88, 89, 90, 129, 141, 142, 206, 212, 213, 239]);
     expect(start("islam", "jesus-muslim", "Ahmadi").topic.rows).not.toContain(78);
     expect(start("islam", "crucifixion", "Quran-only").topic.rows).toEqual([16, 52, 90, 129, 137, 138, 140, 206, 212, 213, 239]);
     expect(start("islam", "bible-changed", "Quran-only").topic.rows).not.toContain(26);
@@ -70,6 +70,7 @@ describe("a practice's topic, for the kind of member it is played with", () => {
       ["islam", "quran-confirms-gospel", 127, [1, 236]], // the words stand, or the books were lost or spoiled
       ["islam", "paul", 178, [108]], // Paul would learn from no man, or passed on what he was told
       ["islam", "crucifixion", 36, [137]], // the sign of Jonah came true, or failed
+      ["islam", "crucifixion", 142, [56]], // Jesus died in Kashmir, or never died
       ["islam", "crucifixion", 138, [56, 62]], // others put his body on the cross, or God would never let them
       ["islam", "crucifixion", 140, [56, 62]],
       ["jewish-people", "messiah", 165, [20, 36, 179]], // he broke the Sabbath and mocked the Law, or kept it and did good
