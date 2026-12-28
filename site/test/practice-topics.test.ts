@@ -47,12 +47,13 @@ describe("a practice's topic, for the kind of member it is played with", () => {
     expect(newPracticeSession("2026-12-25", topic, member).header).toContain("drawn from rows 16, 52, 56, 62, 84, 85, 86, 88, 89, 90 of");
   });
 
-  // Release run 52344721108 (Islam, both tries): an Ahmadi who had said that Jesus was taken down from the cross alive said
-  // later that another man was made to look like him and was killed. No row of the Sunnis' was marked as not his.
-  it("leaves out for the Ahmadi and the Quran-only the unmarked rows that say what they deny", () => {
-    expect(start("islam", "crucifixion", "Ahmadi").topic.rows).toEqual([35, 36, 37, 52, 56, 87, 88, 89, 90]);
+  // Release run 52344721108: an Ahmadi, who had said that Jesus was taken down from the cross alive, was given row 85 too
+  // and went on to say that Allah made another man look like him. Row 85 is unmarked, since it is most members'.
+  it("leaves out for the Ahmadi and the Quran-only the unmarked rows that don't fit them", () => {
+    expect(start("islam", "crucifixion", "Layperson").topic.rows).toContain(85);
+    expect(start("islam", "crucifixion", "Ahmadi").topic.rows).toEqual([16, 35, 36, 37, 52, 56, 87, 88, 89, 90]);
     expect(start("islam", "jesus-muslim", "Ahmadi").topic.rows).not.toContain(78);
-    expect(start("islam", "crucifixion", "Quran-only").topic.rows).toEqual([16, 52, 56, 62, 84, 88, 89, 90]);
+    expect(start("islam", "crucifixion", "Quran-only").topic.rows).toEqual([16, 52, 56, 62, 84, 89, 90]);
     expect(start("islam", "bible-changed", "Quran-only").topic.rows).not.toContain(26);
     expect(start("islam", "jesus-muslim", "Quran-only").topic.rows).not.toContain(78);
     const confirms = start("islam", "quran-confirms-gospel", "Quran-only").topic.rows;
@@ -60,25 +61,22 @@ describe("a practice's topic, for the kind of member it is played with", () => {
   });
 
   // He sees the whole bank, so leaving a row off his list does not hide it from him.
-  it("tells the member which of the topic's rows say what he denies, at the start and at each line of his", () => {
-    const told = (topicId: string, kind: string, group: (typeof GROUP_IDS)[number] = "islam") => {
+  it("tells the member what his kind denies, at the start and at each line of his", () => {
+    const told = (group: (typeof GROUP_IDS)[number], topicId: string, kind: string) => {
       const { topic, member } = start(group, topicId, kind);
       const session = newPracticeSession("2026-12-28", topic, member);
       const first = session.header;
       session.lines.push({ speaker: "coach", text: "You're on a porch. Here's Bilal. <member>He was taken down alive.</member>" });
-      const says = (s: string) => s.match(/His kind of member denies what rows ([\d, ]+) say, so he never says it\./)?.[1] ?? null;
+      const says = (s: string) => s.match(/His kind of member denies (.+?), so he never says so\./)?.[1] ?? null;
       expect(says(memberNote(session))).toBe(says(first));
       return says(first);
     };
-    expect(told("crucifixion", "Ahmadi")).toBe("16, 62, 84, 85, 86");
-    for (const kind of practiceMembers("islam").filter((m) => m !== "Ahmadi" && m !== "Quran-only")) expect(told("crucifixion", kind), kind).toBe("35, 87");
-    expect(told("jesus-god", "Layperson")).toBeNull();
-    // Rows marked for the Orthodox and the Catholic say what the other holds too, so neither is told to keep from them.
-    for (const { id } of PRACTICE_TOPICS["icon-veneration"]) for (const kind of practiceMembers("icon-veneration")) expect(told(id, kind, "icon-veneration")).toBeNull();
-  });
-
-  it("has a list of what he denies on the crucifixion for every kind of Muslim the bank names", () => {
-    for (const kind of practiceMembers("islam")) expect(start("islam", "crucifixion", kind).topic.denied, kind).not.toEqual([]);
+    expect(told("islam", "crucifixion", "Ahmadi")).toMatch(/another man was made to look like Jesus/);
+    expect(told("islam", "crucifixion", "Quran-only")).toMatch(/another man was made to look like Jesus/);
+    for (const kind of practiceMembers("islam").filter((m) => m !== "Ahmadi" && m !== "Quran-only")) {
+      expect(told("islam", "crucifixion", kind), kind).toMatch(/put on the cross and lived through it, or swooned/);
+    }
+    for (const group of GROUP_IDS.filter((g) => g !== "islam")) for (const kind of practiceMembers(group)) expect(told(group, PRACTICE_TOPICS[group][0].id, kind), kind).toBeNull();
   });
 
   it("gives no kind of member in any group a row marked with another's name, and each enough to say", () => {

@@ -209,9 +209,8 @@ export function nextSitting(previous: Session, card: string | null, fields: Reco
   };
 }
 
-// He sees the whole bank, so the rows that say what his kind denies are named too. A row that is only marked as another
-// kind's isn't among them: his own rows may make the same point.
-const neverSays = ({ denied = [] }: Topic) => (denied.length ? ` His kind of member denies what rows ${denied.join(", ")} say, so he never says it.` : "");
+// He sees the whole bank, so leaving a row off his list does not keep him from it: he is also told what his kind denies.
+const neverSays = ({ denies }: Topic) => (denies ? ` His kind of member denies ${denies}, so he never says so.` : "");
 
 export function newPracticeSession(today: string, topic: Topic, member: string, name?: string): Session {
   return {

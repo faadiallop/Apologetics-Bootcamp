@@ -168,6 +168,7 @@ describe("a round with a named kind of member", () => {
     expect(topicAndMember("crucifixion@Shia_(Twelver)")).toEqual({ topic: "crucifixion", member: "Shia (Twelver)" });
     expect(topicAndMember("paul")).toEqual({ topic: "paul", member: undefined });
     expect(retryTopic({ topic: withMember("crucifixion", "Shia (Twelver)") }, "random")).toBe("crucifixion@Shia_(Twelver)");
+    expect(retryTopic({ topic: `any → ${withMember("crucifixion", "Ahmadi")}` }, "any@Ahmadi")).toBe("crucifixion@Ahmadi");
     expect(withMember("paul", undefined)).toBe("paul");
   });
 
