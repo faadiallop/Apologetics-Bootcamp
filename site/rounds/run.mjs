@@ -12,7 +12,7 @@ import { practiceShapeChecks } from "./practice-shape.mjs";
 import { gradeTranscript } from "./grade.mjs";
 import { groupMaterial } from "./group-material.mjs";
 import { heardTranscript, talkMs } from "./heard.mjs";
-import { chance, fillPractice, membersOf, pickTopic, sitePicked, topicsOffered } from "./practice-sample.mjs";
+import { chance, fillPractice, membersOf, pickTopic, playAs, sitePicked, topicAndMember, topicsOffered, withMember } from "./practice-sample.mjs";
 import { saysEnd, unheardReply, withoutSentenceMarks } from "./reply-marks.mjs";
 import { coachStepsReport } from "./coach-steps.mjs";
 import { roundCost } from "./round-cost.mjs";
@@ -41,9 +41,10 @@ try { CLAUDE = claudeCommand(); } catch (error) { fail(error.message); }
 const round = readRound(ROUND);
 // A practice round can be pointed at any group and topic: --group islam --topic paul; --topic random to
 // pick one of the topics the page offers; or --topic any to start through the page's Any topic, so that
-// the site picks (rounds/practice-sample.md).
+// the site picks (rounds/practice-sample.md). --topic crucifixion@Ahmadi names the kind of member too.
 if (typeof args.group === "string") round.group = args.group;
-if (typeof args.topic === "string") round.practiceTopic = args.topic;
+const { topic: askedTopic, member: askedMember } = topicAndMember(typeof args.topic === "string" ? args.topic : "");
+if (askedTopic) round.practiceTopic = askedTopic;
 const CAP = Number(args.cap ?? round.cap ?? 1);
 if (!(CAP > 0 && CAP <= 5)) fail("--cap must be more than 0 and at most 5 (US dollars).");
 const MAX_TURNS = Number(args.turns ?? round.turns);
@@ -52,7 +53,7 @@ const HEARD = round.tester ? "You hear" : "Coach";
 const report = {
   round: ROUND.startsWith(SITE) ? ROUND.slice(SITE.length + 1).replaceAll("\\", "/") : ROUND,
   kind: round.tester ? "tester" : "graded", trainee: round.name, commit: commit(),
-  group: round.group, ...(round.practiceTopic ? { topic: round.practiceTopic } : {}),
+  group: round.group, ...(round.practiceTopic ? { topic: withMember(round.practiceTopic, askedMember) } : {}),
   cap_usd: CAP, checks: [], graded: [], transcript: [], timing: [],
 };
 const logged = [];
@@ -178,6 +179,7 @@ async function run() {
     return line;
   });
   await page.addInitScript(fakeSpeech());
+  if (askedMember) await playAs(page, askedMember);
   await page.route(/cdn\.jsdelivr\.net/, (route) => route.fulfill({ contentType: "text/javascript", body: "" }));
 
   await page.goto(BASE + "/");
@@ -207,9 +209,10 @@ async function run() {
       check("The practice topic is one the page offers", Boolean(topic),
         topic ? `${topic.id}, of ${offered.length}` : `${round.practiceTopic}, not among: ${offered.map((t) => t.id).join(", ") || "none"}`);
       if (!topic) return;
-      round.practiceTopic = report.topic = topic.id;
+      round.practiceTopic = topic.id;
+      report.topic = withMember(topic.id, askedMember);
       Object.assign(round, fillPractice(round, { topicName: topic.name }));
-      log(`Practice on ${round.group}: ${round.practiceTopic}`);
+      log(`Practice on ${round.group}: ${report.topic}`);
     }
     await page.locator(`#choose:not(.gone) input[name="topic"][value="${round.practiceTopic}"]`).check();
     await page.locator("#start-practice").click();

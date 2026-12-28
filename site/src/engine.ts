@@ -209,6 +209,9 @@ export function nextSitting(previous: Session, card: string | null, fields: Reco
   };
 }
 
+// He sees the whole bank, so what is kept from his list is named too.
+const notHis = ({ notHis: rows = [] }: Topic) => (rows.length ? ` Rows ${rows.join(", ")} are for other kinds of member: he never says what they say, since he may hold the opposite.` : "");
+
 export function newPracticeSession(today: string, topic: Topic, member: string, name?: string): Session {
   return {
     lines: [],
@@ -217,7 +220,7 @@ export function newPracticeSession(today: string, topic: Topic, member: string, 
     topic,
     header:
       `[Site note, not said by the trainee: today is ${today}. This is a practice conversation, by voice: they speak, and your words are read aloud to them. ` +
-      `Its topic: ${topic.name}, drawn from rows ${topic.rows.join(", ")} of the group's response bank. The kind of member you play: ${member}.` +
+      `Its topic: ${topic.name}, drawn from rows ${topic.rows.join(", ")} of the group's response bank. The kind of member you play: ${member}.${notHis(topic)}` +
       (name ? ` His name is ${name}: bring him in with "Here's ${name}".` : "") + "]\n\n",
   };
 }
@@ -352,7 +355,7 @@ export function memberNote(session: Session): string {
   // incarnation (site rounds 51592197311 and 51593639350).
   const topic = session.topic;
   const kept = topic
-    ? `${topicRule()} The topic is "${topic.name}", and its rows are ${topic.rows.join(", ")}: another argument, or a point he turns to unasked, comes from one of these. He speaks of going back to a point only if he has already made it. `
+    ? `${topicRule()} The topic is "${topic.name}", and its rows are ${topic.rows.join(", ")}: another argument, or a point he turns to unasked, comes from one of these.${notHis(topic)} He speaks of going back to a point only if he has already made it. `
     : "";
   return `${MEMBER_NOTE} ${pressedRules(Boolean(topic))} ` +
     "An explanation of their verse that no row gives is a reading of his own, so he gives none. Asked for a verse, a source, a fact or a reason the material does not give, he makes none up, and each time he says he has none, he says it in new words. " +

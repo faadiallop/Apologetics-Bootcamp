@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { GROUP_IDS } from "../src/card";
 import { GROUPS } from "../src/materials";
-import { newPracticeSession } from "../src/engine";
+import { memberNote, newPracticeSession } from "../src/engine";
 import { PRACTICE_TOPICS, bankClaims, practiceMembers, practiceStart, topicProblems } from "../src/practice";
 
 // Blueprint 344, T2, C15: each group's practice topics are kept in one list, each tied to the
@@ -42,10 +42,32 @@ describe("a practice's topic, for the kind of member it is played with", () => {
 
   it("leaves out the rows marked for another kind, and keeps his own and the unmarked", () => {
     expect(start("islam", "crucifixion", "Layperson").topic.rows).toEqual([16, 52, 56, 62, 84, 85, 86, 88, 89, 90]);
-    expect(start("islam", "crucifixion", "Ahmadi").topic.rows).toEqual(PRACTICE_TOPICS.islam.find((t) => t.id === "crucifixion")!.rows);
     expect(start("jehovahs-witnesses", "john-6", "Elder").topic.rows).toEqual([3, 4, 5, 70]);
     const { topic, member } = start("islam", "crucifixion", "Layperson");
     expect(newPracticeSession("2026-12-25", topic, member).header).toContain("drawn from rows 16, 52, 56, 62, 84, 85, 86, 88, 89, 90 of");
+  });
+
+  // Release run 52344721108 (Islam, both tries): an Ahmadi who had said that Jesus was taken down from the cross alive said
+  // later that another man was made to look like him and was killed. No row of the Sunnis' was marked as not his.
+  it("leaves out for the Ahmadi and the Quran-only the unmarked rows that say what they deny", () => {
+    expect(start("islam", "crucifixion", "Ahmadi").topic.rows).toEqual([35, 36, 37, 52, 56, 87, 88, 89, 90]);
+    expect(start("islam", "jesus-muslim", "Ahmadi").topic.rows).not.toContain(78);
+    expect(start("islam", "bible-changed", "Quran-only").topic.rows).not.toContain(26);
+    const confirms = start("islam", "quran-confirms-gospel", "Quran-only").topic.rows;
+    for (const row of [81, 82]) expect(confirms).not.toContain(row);
+    expect(start("islam", "crucifixion", "Quran-only").topic.rows).not.toContain(86);
+  });
+
+  // He sees the whole bank, so leaving a row off his list does not hide it from him.
+  it("tells the member which of the topic's rows are not his, at the start and at each line of his", () => {
+    const told = "Rows 16, 62, 84, 85, 86 are for other kinds of member: he never says what they say, since he may hold the opposite.";
+    const { topic, member } = start("islam", "crucifixion", "Ahmadi");
+    const session = newPracticeSession("2026-12-28", topic, member);
+    expect(session.header).toContain(told);
+    session.lines.push({ speaker: "coach", text: "You're on a porch. Here's Bilal. <member>He was taken down alive.</member>" });
+    expect(memberNote(session)).toContain(told);
+    expect(newPracticeSession("2026-12-28", start("islam", "crucifixion", "Layperson").topic, "Layperson").header).toContain("Rows 35, 36, 37, 87 are for other kinds of member:");
+    expect(newPracticeSession("2026-12-28", start("islam", "jesus-god", "Layperson").topic, "Layperson").header).not.toContain("for other kinds of member");
   });
 
   it("gives no kind of member in any group a row marked with another's name, and each enough to say", () => {

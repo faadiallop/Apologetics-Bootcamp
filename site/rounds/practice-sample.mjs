@@ -71,6 +71,20 @@ export function retryTopic(report, asked) {
   return picked ?? (topic.startsWith("any") ? asked : topic);
 }
 
+// A topic named with a kind of member, "crucifixion@Ahmadi" (a space in the name written "_"): the page has no such
+// choice and the site picks him, so to run a round again with the kind that failed, his kind goes in the page's request.
+export const withMember = (topic, kind) => (kind ? `${topic}@${kind.replaceAll(" ", "_")}` : topic);
+export function topicAndMember(asked) {
+  const [topic, kind] = String(asked).split("@");
+  return { topic, member: kind?.replaceAll("_", " ") };
+}
+export async function playAs(page, member) {
+  await page.route("**/api/turn", (route) => {
+    const body = route.request().postDataJSON();
+    return route.continue(body?.practice ? { postData: JSON.stringify({ ...body, practice: { ...body.practice, member } }) } : {});
+  });
+}
+
 // One of the topics offered, by the chance given (Math.random in a run).
 export function pickTopic(offered, rand = Math.random) {
   if (!offered.length) return null;
