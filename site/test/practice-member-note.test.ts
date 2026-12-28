@@ -62,7 +62,7 @@ describe("the member's rules, given at each line of his", () => {
     const session = newPracticeSession("2026-12-28", topic, "a student", "Colin");
     await takeTurn(session, "", models);
     await takeTurn(session, "Why is it on me?", models);
-    expect(last()).not.toMatch(/opens with|makes no argument for his side|answers words of/);
+    expect(last()).not.toMatch(/opens with|makes no argument for his side|answers words of|have not said to him/);
   });
 
   // Site round 51583116712: pressed on Philippians 1:23 and on the thief, the Witness explained each with an argument no

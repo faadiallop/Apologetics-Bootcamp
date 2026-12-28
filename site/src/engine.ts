@@ -360,7 +360,7 @@ export function memberNote(session: Session): string {
   return `${MEMBER_NOTE} ${pressedRules(Boolean(topic))} ` +
     // Told here too to make no argument that no row makes, and what to do with a row that answers words the trainee has not
     // said, he spoke of his rows and rules aloud ("what row 104 gets at"; "Wait, that row isn't among mine"; "Wait, I should
-    // not name them") in four of the six groups' practices, as in none before (release run 52377467052). So neither is told him.
+    // not name them") in four of the six groups' practices, as in none before (release run 52377467052). So neither is told him here.
     "An explanation of their verse that no row gives is a reading of his own, so he gives none. Asked for a verse, a source, a fact or a reason the material does not give, he makes none up, and each time he says he has none, he says it in new words. " +
     kept +
     `${callingRules()} ` +
