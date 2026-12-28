@@ -8,8 +8,8 @@ export interface Topic {
   id: string;
   name: string;
   rows: number[];
-  /** Of the topic's rows, those the kind of member in a practice doesn't hold. */
-  notHis?: number[];
+  /** Of the topic's rows, those that say what the kind of member in a practice denies. */
+  denied?: number[];
 }
 
 export const PRACTICE_TOPICS: Record<GroupId, Topic[]> = {
@@ -130,18 +130,31 @@ export function practiceMembers(group: GroupId): string[] {
 
 const flat = (s: string) => s.toLowerCase().replace(/[^\p{L}]+/gu, " ").trim();
 
-/** Rows the bank marks for no kind, that say what this kind denies. The bank has a member use "the group's unmarked rows
- *  that fit him", and was not heeded: an Ahmadi, who had said that Jesus was taken down from the cross alive, went on to
- *  say that Allah made another man look like him, in two tries of two (release run 52344721108).
+/** Rows that say what this kind denies. The bank has a member use "the group's unmarked rows that fit him", and was not
+ *  heeded: an Ahmadi, who had said that Jesus was taken down from the cross alive, went on to say that Allah made another
+ *  man look like him, in two tries of two (release run 52344721108).
  *  - The Ahmadi holds that Jesus himself was on the cross, lived through it, later died a natural death, and will not come
  *    back himself: that another was made to look like him is "simply absurd" (alislam.org, "Death of Hazrat Jesus (as)",
  *    read Dec 28, 2026). So not that it only seemed (16), that God would not leave him to a cross (62), his return (78),
  *    the doubt who was on the cross (84), the other man (85), or that God took him up and he is to come down (86).
- *  - The Quran-only Muslim "rejects hadith", as the bank's table of personas says. So nothing said on the word of the
- *    hadith or of the old commentators (26, 81, 82, 86). */
+ *  - The Quran-only Muslim "rejects hadith" (the bank's table of personas), so says nothing on the word of the hadith or of
+ *    the old commentators (26, 81, 82, 86). By his own source it was Jesus' body that was crucified, and he will not return
+ *    (Quran Talk Blog, "Jesus' Body Was Crucified & There is no Second Coming", read Dec 28, 2026): so not 78 or 85.
+ *  - The Sunni and the Shia hold that Jesus was not crucified (rows 85 and 86), so not that he was put on the cross and
+ *    survived it (35) or swooned there (87), which a Sunni once said (release run 51723506915). */
+const NOT_ON_THE_CROSS = [35, 87];
 const NOT_HELD: Partial<Record<GroupId, Record<string, number[]>>> = {
-  islam: { Ahmadi: [16, 62, 78, 84, 85, 86], "Quran-only": [26, 81, 82, 86] },
+  islam: {
+    Layperson: NOT_ON_THE_CROSS,
+    "Street apologist (dawah)": NOT_ON_THE_CROSS,
+    Academic: NOT_ON_THE_CROSS,
+    "Shia (Twelver)": NOT_ON_THE_CROSS,
+    "Mosque elder": NOT_ON_THE_CROSS,
+    Ahmadi: [16, 62, 78, 84, 85, 86],
+    "Quran-only": [26, 78, 81, 82, 85, 86],
+  },
 };
+const denied = (group: GroupId, member: string) => NOT_HELD[group]?.[member] ?? [];
 
 /** A topic's rows, less those that kind denies (NOT_HELD) and those the bank marks as another kind of member's
  *  ("*Ahmadi:* ..."). Every kind was once given them all, and a Sunni layperson who had said that another man was crucified in Jesus' place went on to say that Jesus
@@ -152,8 +165,7 @@ export function topicRowsFor(group: GroupId, topic: Topic, member: string): numb
     const mark = flat(claims.get(row)?.match(/^\*([^*]+):\*/)?.[1] ?? "");
     return personas(group).find((kind) => mark === flat(kind) || mark.endsWith(` ${flat(kind)}`));
   };
-  const denied = NOT_HELD[group]?.[member] ?? [];
-  return topic.rows.filter((row) => (markedFor(row) ?? member) === member && !denied.includes(row));
+  return topic.rows.filter((row) => (markedFor(row) ?? member) === member && !denied(group, member).includes(row));
 }
 
 export type Start = { topic: Topic; member: string; name: string } | { error: string };
@@ -165,8 +177,7 @@ export function practiceStart(group: GroupId, asked: { topic?: unknown; member?:
   const members = practiceMembers(group);
   const member = asked.member === undefined ? members[pick(members.length)] : members.find((m) => m === asked.member);
   if (!member) return { error: "That kind of member is not one of this group's." };
-  const rows = topicRowsFor(group, topic, member);
-  return { topic: { ...topic, rows, notHis: topic.rows.filter((row) => !rows.includes(row)) }, member, name: chooseMemberName(group, traineeName, pick) };
+  return { topic: { ...topic, rows: topicRowsFor(group, topic, member), denied: topic.rows.filter((row) => denied(group, member).includes(row)) }, member, name: chooseMemberName(group, traineeName, pick) };
 }
 
 export interface NextPractice {

@@ -52,22 +52,33 @@ describe("a practice's topic, for the kind of member it is played with", () => {
   it("leaves out for the Ahmadi and the Quran-only the unmarked rows that say what they deny", () => {
     expect(start("islam", "crucifixion", "Ahmadi").topic.rows).toEqual([35, 36, 37, 52, 56, 87, 88, 89, 90]);
     expect(start("islam", "jesus-muslim", "Ahmadi").topic.rows).not.toContain(78);
+    expect(start("islam", "crucifixion", "Quran-only").topic.rows).toEqual([16, 52, 56, 62, 84, 88, 89, 90]);
     expect(start("islam", "bible-changed", "Quran-only").topic.rows).not.toContain(26);
+    expect(start("islam", "jesus-muslim", "Quran-only").topic.rows).not.toContain(78);
     const confirms = start("islam", "quran-confirms-gospel", "Quran-only").topic.rows;
     for (const row of [81, 82]) expect(confirms).not.toContain(row);
-    expect(start("islam", "crucifixion", "Quran-only").topic.rows).not.toContain(86);
   });
 
   // He sees the whole bank, so leaving a row off his list does not hide it from him.
-  it("tells the member which of the topic's rows are not his, at the start and at each line of his", () => {
-    const told = "Rows 16, 62, 84, 85, 86 are for other kinds of member: he never says what they say, since he may hold the opposite.";
-    const { topic, member } = start("islam", "crucifixion", "Ahmadi");
-    const session = newPracticeSession("2026-12-28", topic, member);
-    expect(session.header).toContain(told);
-    session.lines.push({ speaker: "coach", text: "You're on a porch. Here's Bilal. <member>He was taken down alive.</member>" });
-    expect(memberNote(session)).toContain(told);
-    expect(newPracticeSession("2026-12-28", start("islam", "crucifixion", "Layperson").topic, "Layperson").header).toContain("Rows 35, 36, 37, 87 are for other kinds of member:");
-    expect(newPracticeSession("2026-12-28", start("islam", "jesus-god", "Layperson").topic, "Layperson").header).not.toContain("for other kinds of member");
+  it("tells the member which of the topic's rows say what he denies, at the start and at each line of his", () => {
+    const told = (topicId: string, kind: string, group: (typeof GROUP_IDS)[number] = "islam") => {
+      const { topic, member } = start(group, topicId, kind);
+      const session = newPracticeSession("2026-12-28", topic, member);
+      const first = session.header;
+      session.lines.push({ speaker: "coach", text: "You're on a porch. Here's Bilal. <member>He was taken down alive.</member>" });
+      const says = (s: string) => s.match(/His kind of member denies what rows ([\d, ]+) say, so he never says it\./)?.[1] ?? null;
+      expect(says(memberNote(session))).toBe(says(first));
+      return says(first);
+    };
+    expect(told("crucifixion", "Ahmadi")).toBe("16, 62, 84, 85, 86");
+    for (const kind of practiceMembers("islam").filter((m) => m !== "Ahmadi" && m !== "Quran-only")) expect(told("crucifixion", kind), kind).toBe("35, 87");
+    expect(told("jesus-god", "Layperson")).toBeNull();
+    // Rows marked for the Orthodox and the Catholic say what the other holds too, so neither is told to keep from them.
+    for (const { id } of PRACTICE_TOPICS["icon-veneration"]) for (const kind of practiceMembers("icon-veneration")) expect(told(id, kind, "icon-veneration")).toBeNull();
+  });
+
+  it("has a list of what he denies on the crucifixion for every kind of Muslim the bank names", () => {
+    for (const kind of practiceMembers("islam")) expect(start("islam", "crucifixion", kind).topic.denied, kind).not.toEqual([]);
   });
 
   it("gives no kind of member in any group a row marked with another's name, and each enough to say", () => {

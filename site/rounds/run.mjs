@@ -325,7 +325,7 @@ async function run() {
     check("Any topic started the practice on one of the group's topics", Boolean(picked),
       picked ? `the site picked ${picked.id}` : why || "no practice session names one of the topics offered");
     if (!picked) return;
-    report.topic = `any → ${picked.id}`;
+    report.topic = `any → ${withMember(picked.id, askedMember)}`;
     Object.assign(round, fillPractice(round, { topicName: picked.name }));
   }
   if (round.statements.length) {
