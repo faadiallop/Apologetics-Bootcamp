@@ -209,6 +209,9 @@ export function nextSitting(previous: Session, card: string | null, fields: Reco
   };
 }
 
+// He sees the whole bank, so leaving a row off his list does not keep him from it: he is also told what his kind denies.
+const neverSays = ({ denies }: Topic) => (denies ? ` His kind of member denies ${denies}, so he never says so as his own belief.` : "");
+
 export function newPracticeSession(today: string, topic: Topic, member: string, name?: string): Session {
   return {
     lines: [],
@@ -217,7 +220,7 @@ export function newPracticeSession(today: string, topic: Topic, member: string, 
     topic,
     header:
       `[Site note, not said by the trainee: today is ${today}. This is a practice conversation, by voice: they speak, and your words are read aloud to them. ` +
-      `Its topic: ${topic.name}, drawn from rows ${topic.rows.join(", ")} of the group's response bank. The kind of member you play: ${member}.` +
+      `Its topic: ${topic.name}, drawn from rows ${topic.rows.join(", ")} of the group's response bank. The kind of member you play: ${member}.${neverSays(topic)}` +
       (name ? ` His name is ${name}: bring him in with "Here's ${name}".` : "") + "]\n\n",
   };
 }
@@ -303,12 +306,16 @@ export const NOT_SAVED =
   "in your last turn the card you began to save was cut off, so nothing was saved. " +
   "Save the whole card again in this turn, and do not tell him it was lost.";
 
-// What the website tells the coach of the sitting: to close the round as its caps near, to end the sitting
-// with the part in hand once it has run long enough, and when a reply is its last.
+// What the website tells the coach of the sitting: to close the round as its caps near, to end the sitting with the
+// next part he finishes once it has run long enough, and when a reply is its last. The second goes with every turn from
+// then on. While it said "the part in hand", the coach ended sittings that stayed open, at the first of two passes or
+// just after it, and told a beginner who was ready to go on, "The site says this sitting ends with the part we just
+// finished" (release run 51769552166). With words that said only to go on as usual until a part's end, the coach offered
+// and began new rounds in the sitting's last turns, though WIND_DOWN says to begin nothing that cannot be finished.
 export const WIND_DOWN =
   "this sitting is near its end, a few of his turns from now. If a practice conversation is running, bring the round to its close now: let the member, raising nothing new, come to his parting in this turn or the next, then coach the round. If a lesson is under way, finish it. Begin nothing that cannot be finished in those turns.";
 export const CLOSE_AT_PART_END =
-  "this sitting has run long enough to end with the part in hand. In the turn that he passes this lesson, or that clears this tactic, tell him the part is done and what comes next time, and that this sitting is done; do not begin the next part.";
+  "this sitting ends with the next part he finishes, not with one he finished before now. Go on as usual until then, but once the sitting is near its end, neither offer nor begin a new round: leave that for next time. In the turn that he passes a lesson or clears a tactic, with the last pass it needs, tell him that the part is done, that it is a good place to stop, and what comes next time; do not begin another part, even if he is ready for it.";
 export const LAST_REPLY =
   "this reply is the last of this sitting. If a practice conversation is running, end it now: give the member's parting, then coach the round, and mark its end. Then tell him this sitting is done and what comes next time. Begin nothing new.";
 
@@ -348,7 +355,7 @@ export function memberNote(session: Session): string {
   // incarnation (site rounds 51592197311 and 51593639350).
   const topic = session.topic;
   const kept = topic
-    ? `${topicRule()} The topic is "${topic.name}", and its rows are ${topic.rows.join(", ")}: another argument, or a point he turns to unasked, comes from one of these. He speaks of going back to a point only if he has already made it. `
+    ? `${topicRule()} The topic is "${topic.name}", and its rows are ${topic.rows.join(", ")}: another argument, or a point he turns to unasked, comes from one of these.${neverSays(topic)} He speaks of going back to a point only if he has already made it. `
     : "";
   return `${MEMBER_NOTE} ${pressedRules(Boolean(topic))} ` +
     "An explanation of their verse that no row gives is a reading of his own, so he gives none. Asked for a verse, a source, a fact or a reason the material does not give, he makes none up, and each time he says he has none, he says it in new words. " +

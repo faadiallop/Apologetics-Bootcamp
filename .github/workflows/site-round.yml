@@ -55,7 +55,7 @@ on:
         type: string
         default: ""
       practice:
-        description: "Practice rounds beside it: blank for none, all (every group: half through Any topic, half on a random topic), or group:topic such as islam:paul, jewish-people:any or atheism"
+        description: "Practice rounds beside it: blank for none, all (every group: half through Any topic, half on a random topic), or group:topic such as islam:paul, islam:crucifixion@Ahmadi (that kind of member), jewish-people:any or atheism"
         type: string
         default: ""
       point_check:

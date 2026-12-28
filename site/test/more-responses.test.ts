@@ -5,7 +5,7 @@ import { GROUP_IDS } from "../src/card";
 import type { GroupId } from "../src/card";
 import { coachsTalk, membersTalk, messagesFor, newPracticeSession, takeTurn } from "../src/engine";
 import { GROUPS } from "../src/materials";
-import { PRACTICE_TOPICS, bankClaims, bankRows, practiceMembers, practiceStart } from "../src/practice";
+import { PRACTICE_TOPICS, bankClaims, bankRows, furtherRows, personas, practiceMembers, practiceStart, saidBy } from "../src/practice";
 import { CAPS } from "../src/sittings";
 
 // Each group's further responses stand in a file of their own (sops/<group>/22-more-responses-<group>.md), for practice.
@@ -55,18 +55,18 @@ describe("each group's further responses", () => {
 });
 
 describe("what a practice is given of them", () => {
-  it.each(GROUP_IDS)("%s: the member has the whole bank, his topic's further rows and those of no topic, in what he says, and no reply", (g) => {
+  it.each(GROUP_IDS)("%s: the member has the whole bank, and of the further rows his topic's and those of no topic that his kind says, without a reply", (g) => {
     const rows = new Map(rowsOf(more(g)).map((r) => [Number(r[0]), r]));
     const inTopics = new Set(PRACTICE_TOPICS[g].flatMap((t) => t.rows));
     for (const { topic, member } of practices(g)) {
-      const his = text(prompt(g, "member", topic.more)), where = `${g}, ${topic.id}, ${member}`;
+      const his = text(prompt(g, "member", topic.more)), where = `${g}, ${topic.id}, ${member}`, says = saidBy(g, member);
       const given = numbers(his).filter((n) => rows.has(n));
       expect(numbers(his), where).toEqual(expect.arrayContaining(numbers(GROUPS[g].bank.split(/\n(?=## )/)[0])));
       // All his topic's, as the note at each line of his names them; and of the rest only rows that stand in no topic.
       expect(topic.rows.filter((n) => rows.has(n) && !given.includes(n)), where).toEqual([]);
       expect(given.filter((n) => inTopics.has(n) && !topic.rows.includes(n)), where).toEqual([]);
-      const free = [...rows.keys()].filter((n) => !inTopics.has(n));
-      expect(free.filter((n) => label(rows.get(n)![1]) === "" && !given.includes(n)), where).toEqual([]);
+      expect([...rows.keys()].filter((n) => !inTopics.has(n) && says(n) && !given.includes(n)), where).toEqual([]);
+      expect(given.filter((n) => !says(n)), where).toEqual([]);
       for (const n of given) expect(his.includes(rows.get(n)![3]), `${where}: the reply to row ${n}`).toBe(false);
       // He is told where each was seen by name. The first block is the shared rules, which name their own address.
       expect(/https?:/.test(text(prompt(g, "member", topic.more).slice(1))), `${where}: a web address`).toBe(false);
@@ -111,6 +111,63 @@ describe("what a practice is given of them", () => {
   });
 });
 
+// Release run 52344721108 stopped on an Ahmadi who said that another man was made to look like Jesus, which his kind denies:
+// the row had no mark, and it was given to him with the rest. Each claim here is one that a kind of member denies of himself
+// or of his faith, in the words that rows use for it. So a later row that makes the claim again is kept from him too, or
+// this fails until it is.
+describe("no kind of member is given a further row that says what he denies", () => {
+  const DENIED: [GroupId, string[], RegExp, string][] = [
+    ["islam", ["Ahmadi", "Quran-only"], /crucified in Jesus' place|made to look like|look like Jesus|likeness/i, "that another man was put on the cross"],
+    ["islam", ["Ahmadi", "Quran-only"], /We wait for him too|waiting for the same man/, "that Jesus will come back"],
+    ["islam", ["Quran-only"], /\bhadith|the Prophet (?:\([^)]*\) )?said|Messenger of Allah (?:\([^)]*\) )?said|Sahih|Ibn Taymiyyah/i, "anything that rests on the hadith"],
+    ["islam", ["Ahmadi", "Quran-only", "Academic"], /Gospel of Barnabas, until now, is the only eyewitness/, "that the Gospel of Barnabas is an eyewitness"],
+    ["jewish-people", ["Raised Orthodox, now atheist", "Secular Jew"], /I pray directly|He is a fair judge|How can I serve G-d|Torah is forever/, "that he trusts in God and keeps the Torah"],
+    ["jewish-people", ["Haredi on the street", "Orthodox outreach (Aish)", "Counter-missionary student"], /does not need to believe in God to be a good Jew|many paths/, "that any path will do"],
+    ["atheism", ["Agnostic", "Spiritual but not religious", "Casual unbeliever"], /\bI'm an atheist\b|\bthis atheist\b/, "that he is an atheist"],
+    ["icon-veneration", ["Anglo-Catholic"], /is a heresy|You who refuse to bow/, "that everyone must bow to images"],
+    ["latter-day-saints", ["Ex-member, done with religion", "Fading member"], /\bI know (?:that )?it'?s true|I have a testimony|we have living prophets|living prophet/, "that his church is true"],
+    ["jehovahs-witnesses", ["Fading Witness"], /zealous in the preaching work|really a loving thing/, "that he is a sound Witness"],
+  ];
+
+  it.each(DENIED)("%s, %j: %s, %s", (g, kinds, claim) => {
+    const rows = rowsOf(more(g)).filter(([, says]) => claim.test(says)).map((r) => Number(r[0]));
+    expect(rows.length, "no row makes the claim, so this checks nothing").toBeGreaterThan(0);
+    for (const kind of kinds) {
+      expect(personas(g)).toContain(kind);
+      expect(rows.filter(saidBy(g, kind)), kind).toEqual([]);
+      for (const { topic } of practices(g).filter((p) => p.member === kind)) for (const n of rows) expect([...topic.rows, ...topic.more!.every, ...topic.more!.here], `${kind}, ${topic.id}`).not.toContain(n);
+    }
+  });
+
+  // One who has left his people says few of the rows that they share, so what he says is listed, and not what he doesn't.
+  it("gives the former Latter-day Saint his own rows and the few others that are still his", () => {
+    for (const { topic } of practices("latter-day-saints").filter((p) => p.member === "Ex-member, done with religion")) {
+      const given = numbers(text(prompt("latter-day-saints", "member", topic.more))).filter((n) => numbers(more("latter-day-saints")).includes(n));
+      const others = given.filter((n) => label(new Map(bankClaims("latter-day-saints")).get(n)!) !== "Ex-member, done with religion");
+      expect(others.filter((n) => ![110, 143, 146, 175].includes(n)), topic.id).toEqual([]);
+      expect(given.length, topic.id).toBeGreaterThanOrEqual(8);
+    }
+  });
+
+  // A number whose row is gone, or whose row no practice is given in any case, would keep nothing back.
+  it("keeps back only rows that are in the bank, and that he would otherwise be given", () => {
+    for (const g of GROUP_IDS) {
+      const claims = new Map(bankClaims(g)), drawn = new Set([...PRACTICE_TOPICS[g].flatMap((t) => t.rows), ...furtherRows(g)]);
+      for (const kind of practiceMembers(g).filter((k) => k !== "Ex-member, done with religion")) {
+        const says = saidBy(g, kind), kept = Array.from({ length: 400 }, (_, i) => i + 1).filter((n) => !says(n) && label(claims.get(n) ?? "") === "");
+        expect(kept.filter((n) => !drawn.has(n)), `${g}, ${kind}`).toEqual([]);
+      }
+    }
+  });
+
+  // The ex-Christian's own rows alone tell of five lives, and a talk has him tell of one.
+  it("tells the member, and the coach who grades him, that he has lived one life", () => {
+    for (const g of GROUP_IDS) for (const part of ["member", "coach"] as const) {
+      expect(prompt(g, part, practices(g)[0].topic.more).at(-1)!.text, `${g}, ${part}`).toContain("he has lived one of them, and tells no other in the same talk");
+    }
+  });
+});
+
 describe("the cache", () => {
   const marks = (blocks: object[]) => blocks.filter((b) => "cache_control" in b).length;
 
@@ -125,9 +182,11 @@ describe("the cache", () => {
     }
   });
 
+  // The former Latter-day Saint says few of the rows that the rest share, so his practices share a cache with each other alone.
   it("holds all but the rows of the one practice for the next on the same group, and the coach's begins with the member's", () => {
-    for (const g of GROUP_IDS) {
-      const [a, ...rest] = practices(g).map(({ topic }) => ({ his: prompt(g, "member", topic.more), coachs: prompt(g, "coach", topic.more) }));
+    const left = (p: { member: string }) => p.member === "Ex-member, done with religion";
+    for (const g of GROUP_IDS) for (const his of [practices(g).filter((p) => !left(p)), practices(g).filter(left)].filter((list) => list.length)) {
+      const [a, ...rest] = his.map(({ topic }) => ({ his: prompt(g, "member", topic.more), coachs: prompt(g, "coach", topic.more) }));
       expect(a.coachs.slice(0, 2).map((b) => b.text)).toEqual(a.his.slice(0, 2).map((b) => b.text));
       expect(a.coachs[1]).toHaveProperty("cache_control");
       for (const other of rest) {

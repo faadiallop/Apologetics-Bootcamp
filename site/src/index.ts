@@ -25,7 +25,7 @@ import { CAPS, IDLE_MS, SITTINGS_A_DAY, closesAfter, ensureSittings, idle, lates
 import type { Plan, Sitting } from "./sittings";
 import { ensureOwnAnswers, keepOwnAnswer, newestOwnAnswers, withoutNames } from "./own-answers";
 import { givenNames } from "./given-names";
-import { keepWait, onceAMinute, timesToTell, waitFigures } from "./waits";
+import { keepWait, onceAMinute, timesToTell } from "./waits";
 import { keepSooner, soonerFigures } from "./sooner";
 
 export interface Env {
@@ -290,7 +290,7 @@ function sittingWrites(
 }
 
 // Why a reply was spoken in the browser's voice and not the new one.
-const WHY_BROWSER = ["not downloaded", "can't run", "failed"];
+const WHY_BROWSER = ["not downloaded", "couldn't download", "can't run", "failed"];
 // What made the new voice on his device: its graphics chip or its processor.
 const VOICE_CHIPS = ["webgpu", "cpu"];
 
@@ -910,7 +910,7 @@ const unread = (event: string) => (error: unknown) => {
 
 // What an earlier start of the coach would save and waste, without the number of answers, for the release's check.
 const soonerToTell = (db: D1Database, version: string) =>
-  onceAMinute(db, "sooner-figures", version, async () => (await soonerFigures(db, version)).levels ?? null);
+  onceAMinute(db, "sooner-figures", version, () => soonerFigures(db, version));
 
 /** How long the release's check waits for those figures, both together. */
 const FIGURES_WAIT_MS = 3000;
@@ -975,10 +975,6 @@ export default {
       if (pathname === "/api/admin/users/active" && request.method === "POST") return setActive(request, env);
       if (pathname === "/api/admin/signins" && request.method === "GET") return listSignins(env);
       if (pathname === "/api/admin/own-answers" && request.method === "GET") return json({ answers: await newestOwnAnswers(env.DB) });
-      if (pathname === "/api/admin/waits" && request.method === "GET") return json({
-        waits: await waitFigures(env.DB, liveVersion(env)),
-        sooner: await soonerFigures(env.DB, liveVersion(env)).catch(unread("early starts not read")),
-      });
       if (pathname === "/api/admin/sessions" && request.method === "GET") return listSessions(env, new URL(request.url));
       if (pathname === "/api/admin/session" && request.method === "GET") return readSession(env, new URL(request.url));
       if (pathname === "/api/admin/pause" && request.method === "POST") {

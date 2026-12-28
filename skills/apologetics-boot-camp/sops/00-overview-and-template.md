@@ -4,7 +4,7 @@ Nov 22, 2026 · @Faa Diallo
 
 ## Purpose and how to use
 
-Each tab is a standard operating procedure (SOP) for answering one religion or cult from Scripture. Each SOP has its own name, and every tab follows the same five-part template, so a worker who knows one SOP can use them all.
+Each file is a standard operating procedure (SOP) for answering one religion or cult from Scripture. Each SOP has its own name, and every one follows the same five-part template, so a worker who knows one SOP can use them all.
 
 **Why we do this.** Christ's people are to give a defense of their hope (1 Pet. 3:15), to contend for the faith delivered once for all (Jude 3), and to take every thought captive to obey Christ (2 Cor. 10:5).
 
@@ -31,9 +31,9 @@ Each tab is a standard operating procedure (SOP) for answering one religion or c
 
 **Using an SOP.**
 
-- **Short version** (top of each tab): one phone screen to carry into a live conversation.
-- **Long version** (the rest of the tab): learn it before the conversation. It explains every step and shows its support.
-- Scripture is quoted from the Berean Standard Bible (BSB). Each tab names the edition it uses for the other group's texts.
+- **Short version** (top of each SOP): one phone screen to carry into a live conversation.
+- **Long version** (the rest of the SOP): learn it before the conversation. It explains every step and shows its support.
+- Scripture is quoted from the Berean Standard Bible (BSB). Each SOP names the edition it uses for the other group's texts.
 
 **Methodology.** Every SOP is carried out by one method, Questioning Them to Death, adapted from Gregory Koukl's *Tactics*. We lead with questions until the false view gives way. See Methodology: Questioning Them to Death.
 
@@ -55,7 +55,7 @@ Every SOP opens with a header and a short version. The long version then runs th
 
 ## Index of groups
 
-Six SOPs are drafted so far. Further groups are added as new tabs in this same form.
+Six SOPs are drafted so far. Further groups are added as new files in this same form.
 
 | SOP name | Group | Core argument | Main source | Status | Tab |
 | --- | --- | --- | --- | --- | --- |

@@ -130,7 +130,7 @@ export function practiceMaterials(bank: string, theirs: string): { his: string; 
 }
 
 /** The rows of a group's second file that a practice is given (moreFor in src/practice.ts chooses them): those that every
- *  practice on the group is, and those for this one alone. */
+ *  practice on the group is (for one who has left his people, every practice with him), and those for this one alone. */
 export interface More {
   every: number[];
   here: number[];
@@ -159,7 +159,8 @@ export function practiceSystem(groupId: string, part: Part, more?: More): string
     file("sops/group-response-bank.md", his) + (every && file("sops/group-more-responses.md", given(every, "member")));
   const forTheCoach = file("sops/group-replies-for-the-coach.md", replies) + (every && file("sops/group-more-replies-for-the-coach.md", replyRows(every)));
   const forThisOne = here && file("sops/group-responses-for-this-conversation.md",
-    "More rows of the response bank, for this conversation: those on its topic, and any marked for his kind of member or for a church he may be of." +
+    "More rows of the response bank, for this conversation: those on its topic, and others that not every kind of member would say. " +
+    "Where the rows tell of more than one life, he has lived one of them, and tells no other in the same talk." +
     (coach ? " The last column is the trainee's reply, for you as the coach. The member has heard none of it." : "") + "\n\n" + given(here, part));
   return [shared, own, ...(coach ? [forTheCoach.trim()] : []), ...(forThisOne ? [forThisOne.trim()] : [])];
 }

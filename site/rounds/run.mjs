@@ -12,11 +12,13 @@ import { practiceShapeChecks } from "./practice-shape.mjs";
 import { gradeTranscript } from "./grade.mjs";
 import { groupMaterial } from "./group-material.mjs";
 import { heardTranscript, talkMs } from "./heard.mjs";
-import { chance, fillPractice, membersOf, pickTopic, sitePicked, topicsOffered } from "./practice-sample.mjs";
+import { chance, fillPractice, membersOf, pickTopic, playAs, sitePicked, topicAndMember, topicsOffered, withMember } from "./practice-sample.mjs";
 import { saysEnd, unheardReply, withoutSentenceMarks } from "./reply-marks.mjs";
 import { coachStepsReport } from "./coach-steps.mjs";
 import { roundCost } from "./round-cost.mjs";
 import { breakLine, closedBySite, comeBack, goHome, howEnded, leftRightly, readSittings } from "./come-back.mjs";
+import { keepLog, waitFor as waitOn } from "./wait-for.mjs";
+import { KEEPS_ASKING_MS } from "../scripts/fetch-rules.mjs";
 
 const SITE = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const args = parseArgs(process.argv.slice(2));
@@ -39,9 +41,10 @@ try { CLAUDE = claudeCommand(); } catch (error) { fail(error.message); }
 const round = readRound(ROUND);
 // A practice round can be pointed at any group and topic: --group islam --topic paul; --topic random to
 // pick one of the topics the page offers; or --topic any to start through the page's Any topic, so that
-// the site picks (rounds/practice-sample.md).
+// the site picks (rounds/practice-sample.md). --topic crucifixion@Ahmadi names the kind of member too.
 if (typeof args.group === "string") round.group = args.group;
-if (typeof args.topic === "string") round.practiceTopic = args.topic;
+const { topic: askedTopic, member: askedMember } = topicAndMember(typeof args.topic === "string" ? args.topic : "");
+if (askedTopic) round.practiceTopic = askedTopic;
 const CAP = Number(args.cap ?? round.cap ?? 1);
 if (!(CAP > 0 && CAP <= 5)) fail("--cap must be more than 0 and at most 5 (US dollars).");
 const MAX_TURNS = Number(args.turns ?? round.turns);
@@ -50,7 +53,7 @@ const HEARD = round.tester ? "You hear" : "Coach";
 const report = {
   round: ROUND.startsWith(SITE) ? ROUND.slice(SITE.length + 1).replaceAll("\\", "/") : ROUND,
   kind: round.tester ? "tester" : "graded", trainee: round.name, commit: commit(),
-  group: round.group, ...(round.practiceTopic ? { topic: round.practiceTopic } : {}),
+  group: round.group, ...(round.practiceTopic ? { topic: withMember(round.practiceTopic, askedMember) } : {}),
   cap_usd: CAP, checks: [], graded: [], transcript: [], timing: [],
 };
 const logged = [];
@@ -80,6 +83,8 @@ async function run() {
   const config = JSON.parse(readFileSync(join(SITE, "wrangler.jsonc"), "utf8").replace(/^\s*\/\/.*$/gm, ""));
   delete config.$schema;
   delete config.triggers;
+  // The rounds speak in the browser's voice, so their copy goes without the new voice's 67 MB.
+  config.build.command = config.build.command.replace(" && node scripts/fetch-voice.mjs", "");
   config.main = join(SITE, config.main);
   config.assets = { ...config.assets, directory: join(SITE, config.assets.directory) };
   const configFile = join(work, "wrangler.json");
@@ -101,8 +106,9 @@ async function run() {
   await waitFor(async () => (await fetch(BRIDGE + "/").catch(() => null))?.ok, 60_000, "the coach bridge to start", 500, bridge);
   server = startServer([WRANGLER, "dev", "--local", "--ip", "127.0.0.1", "--port", String(PORT), "--persist-to", state,
     "--config", configFile, "--var", ...Object.entries(vars).map(([k, v]) => `${k}:${v}`)]);
+  // It fetches its rules as it starts, and asks again where GitHub refuses them.
   log("Starting the site");
-  await waitFor(async () => (await fetch(BASE + "/").catch(() => null))?.ok, 120_000, "the local site to start");
+  await waitFor(async () => (await fetch(BASE + "/").catch(() => null))?.ok, KEEPS_ASKING_MS + 120_000, "the local site to start");
 
   const invited = await api("POST", "/api/admin/users", owner, { name: "Site round" });
   check("The owner can invite a trainee", invited.ok && invited.body.code, `status ${invited.status}`);
@@ -173,6 +179,7 @@ async function run() {
     return line;
   });
   await page.addInitScript(fakeSpeech());
+  if (askedMember) await playAs(page, askedMember);
   await page.route(/cdn\.jsdelivr\.net/, (route) => route.fulfill({ contentType: "text/javascript", body: "" }));
 
   await page.goto(BASE + "/");
@@ -202,9 +209,10 @@ async function run() {
       check("The practice topic is one the page offers", Boolean(topic),
         topic ? `${topic.id}, of ${offered.length}` : `${round.practiceTopic}, not among: ${offered.map((t) => t.id).join(", ") || "none"}`);
       if (!topic) return;
-      round.practiceTopic = report.topic = topic.id;
+      round.practiceTopic = topic.id;
+      report.topic = withMember(topic.id, askedMember);
       Object.assign(round, fillPractice(round, { topicName: topic.name }));
-      log(`Practice on ${round.group}: ${round.practiceTopic}`);
+      log(`Practice on ${round.group}: ${report.topic}`);
     }
     await page.locator(`#choose:not(.gone) input[name="topic"][value="${round.practiceTopic}"]`).check();
     await page.locator("#start-practice").click();
@@ -317,7 +325,7 @@ async function run() {
     check("Any topic started the practice on one of the group's topics", Boolean(picked),
       picked ? `the site picked ${picked.id}` : why || "no practice session names one of the topics offered");
     if (!picked) return;
-    report.topic = `any → ${picked.id}`;
+    report.topic = `any → ${withMember(picked.id, askedMember)}`;
     Object.assign(round, fillPractice(round, { topicName: picked.name }));
   }
   if (round.statements.length) {
@@ -450,25 +458,14 @@ async function api(method, path, token, body) {
 function startBridge() {
   const env = { ...process.env, COACH_BRIDGE_PORT: String(PORT + 1) };
   if (!CLAUDE.prefix.length && existsSync(CLAUDE.command)) env.CLAUDE_BIN = CLAUDE.command;
-  const p = spawn(process.execPath, [join(SITE, "local", "coach-bridge.mjs")], { cwd: SITE, env, stdio: ["ignore", "pipe", "pipe"], detached: process.platform !== "win32" });
-  let log = "";
-  const keep = (d) => { log = (log + d).slice(-4000); };
-  p.stdout.on("data", keep);
-  p.stderr.on("data", keep);
-  p.log = () => log;
-  return p;
+  return keepLog(spawn(process.execPath, [join(SITE, "local", "coach-bridge.mjs")], { cwd: SITE, env, stdio: ["ignore", "pipe", "pipe"], detached: process.platform !== "win32" }));
 }
 
 function startServer(a) {
-  const p = spawn(process.execPath, a, { cwd: SITE, stdio: ["ignore", "pipe", "pipe"], detached: process.platform !== "win32" });
-  let log = "";
-  const keep = (d) => { log = (log + d).slice(-4000); };
-  p.stdout.on("data", keep);
-  p.stderr.on("data", keep);
+  const p = keepLog(spawn(process.execPath, a, { cwd: SITE, stdio: ["ignore", "pipe", "pipe"], detached: process.platform !== "win32" }));
   p.stdout.on("data", timings());
   p.stdout.on("data", turnLogReader((t) => logged.push(t)));
   p.stderr.on("data", turnLogReader((t) => logged.push(t)));
-  p.log = () => log;
   return p;
 }
 
@@ -520,13 +517,8 @@ function shOut(a) {
   });
 }
 
-async function waitFor(test, ms, what, every = 1000, from = server) {
-  const end = Date.now() + ms;
-  while (Date.now() < end) {
-    if (await test()) return;
-    await new Promise((r) => setTimeout(r, every));
-  }
-  throw new Error(`Gave up waiting for ${what}.` + (from?.log ? "\n" + from.log().slice(-1500) : ""));
+function waitFor(test, ms, what, every, program = server) {
+  return waitOn(test, ms, what, every, program);
 }
 
 function parseArgs(list) {
@@ -562,13 +554,14 @@ function finish() {
     ? [`## Tester round: ${report.round}`, "", report.summary, "", "Read afterwards, not graded: nothing below passes or fails a release.", ""]
     : [`## Site round: ${report.round}`, "", `${report.pass ? "Passed" : "Failed"}. Group \`${report.group}\`${report.topic ? `, topic \`${report.topic}\`` : ""}, ${cost}${agents ? `; ${agents}` : ""}.`, ""];
   if (report.topic && !report.pass && !round.tester) {
-    const again = report.topic.startsWith("any") ? "any" : report.topic;
-    lines.push(`To run it again${again === "any" ? " through Any topic" : " on the same topic"}: \`node rounds/run.mjs --round ${report.round} --group ${report.group} --topic ${again}\`.`, "");
+    const again = report.topic.startsWith("any") ? withMember("any", askedMember) : report.topic;
+    lines.push(`To run it again${again.startsWith("any") ? " through Any topic" : " on the same topic"}: \`node rounds/run.mjs --round ${report.round} --group ${report.group} --topic '${again}'\`.`, "");
   }
   lines.push(
     "**The site**",
     "",
-    ...report.checks.map((c) => `- ${mark(c.pass)} ${c.name}${c.detail ? ` (${c.detail.replace(/\n/g, " ").slice(0, 300)})` : ""}`),
+    // A failure's words are given whole, up to 2,000 characters: a program that ended says why in the last of them.
+    ...report.checks.map((c) => `- ${mark(c.pass)} ${c.name}${c.detail ? ` (${c.detail.replace(/\s+/g, " ").slice(0, c.pass ? 300 : 2000)})` : ""}`),
     "",
   );
   if (wait) lines.push("**How long he waited**", "", wait, "");

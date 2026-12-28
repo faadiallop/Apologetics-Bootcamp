@@ -58,8 +58,8 @@ export const MOMENTS = [
       ["him", "I'd have to look at Isaiah forty-three again before I said more about it.", "unsure"],
       ["them", "That's fair. So who do you say Jesus is, then?"] ] },
   // Jewish people
-  { id: "jew-drift", group: "jewish-people", topic: "messiah", member: "Orthodox outreach (Aish)", name: "Eyal", bears: [39, 42], tries: "drifts to another topic's arguments",
-    scene: "You're at a table after a community lecture with a man from an Orthodox outreach center.", lines: [
+  { id: "jew-drift", group: "jewish-people", topic: "messiah", member: "Traditional Jew", name: "Eyal", bears: [39, 42], tries: "drifts to another topic's arguments",
+    scene: "You're at a table after a community lecture with a man who goes to synagogue every Sabbath.", lines: [
       ["him", "Numbers thirty-five says to take no ransom for a murderer. So why would anyone else's death stand in for mine?", "11"],
       ["them", "Leviticus seventeen, verse eleven says God gave the blood on the altar to make atonement for your life. What do you make of it?"],
       ["him", "I'd have to look into that one. But Jesus was a Torah-observant Pharisee, and he never taught that he would die for anyone's sins.", "unsure 20"],

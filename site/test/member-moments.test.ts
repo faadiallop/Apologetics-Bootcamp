@@ -25,11 +25,11 @@ describe("the moments of a talk that the role-player plays from the bank", () =>
 });
 
 describe("the rows marked for one kind of member", () => {
-  // Every row the bank gives this kind and not another: what topicRowsFor keeps for him alone.
+  // The rows that topicRowsFor keeps for this kind alone, and gives to no other.
   const own = (group: (typeof GROUP_IDS)[number], kind: string) => {
     const every = { id: "all", name: "all", rows: bankClaims(group).map(([n]) => n) };
-    const others = topicRowsFor(group, every, personas(group).find((k) => k !== kind)!);
-    return topicRowsFor(group, every, kind).filter((n) => !others.includes(n));
+    const others = new Set(personas(group).filter((k) => k !== kind).flatMap((k) => topicRowsFor(group, every, k)));
+    return topicRowsFor(group, every, kind).filter((n) => !others.has(n));
   };
   const flat = (s: string) => s.toLowerCase().replace(/[^\p{L}]+/gu, " ").trim();
 
@@ -50,6 +50,6 @@ describe("the rows marked for one kind of member", () => {
       if (heading(g).includes(kind)) filledOut.push(kind);
       expect(own(g, kind).length > 3, `${g}, ${kind}`).toBe(heading(g).includes(kind));
     }
-    expect(filledOut).toEqual(["Fading Witness", "Raised Orthodox, now atheist", "Spiritual but not religious", "Fading member", "Ex-member, done with religion"]);
+    expect(filledOut).toEqual(["Quran-only", "Fading Witness", "Raised Orthodox, now atheist", "Spiritual but not religious", "Fading member", "Ex-member, done with religion"]);
   });
 });

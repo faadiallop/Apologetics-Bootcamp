@@ -1,6 +1,8 @@
 import { execFileSync } from "node:child_process";
 import { readFileSync, rmSync } from "node:fs";
 import { beforeAll, describe, expect, it } from "vitest";
+// @ts-expect-error: a plain script, with no types
+import { KEEPS_ASKING_MS } from "../scripts/fetch-rules.mjs";
 
 const read = (path: string) => readFileSync(path);
 const version = JSON.parse(read("package.json").toString("utf8")).dependencies["phonon-tts"];
@@ -9,7 +11,7 @@ describe("C1: the voice's program", () => {
   beforeAll(() => {
     rmSync("public/voice", { recursive: true, force: true });
     execFileSync("node", ["scripts/fetch-rules.mjs"]);
-  }, 30_000);
+  }, KEEPS_ASKING_MS + 30_000);
 
   it("is pinned to one exact version, with its hash in the lockfile", () => {
     expect(version).toMatch(/^\d+\.\d+\.\d+$/);
