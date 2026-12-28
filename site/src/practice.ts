@@ -181,10 +181,10 @@ export const NOT_HELD: Partial<Record<GroupId, Record<string, { denies?: string;
     "Street apologist (dawah)": { ...NEVER_ON_THE_CROSS, rows: [46, 108, 181, 183, 202, 247] },
     // To him the Qur'an charges the readers and not the words (his row 127), so not those that say that the books were lost or
     // changed (1, 8, 20, 26, 79, 113, 114, 117, 122, 125, 211, 236), or that their writers made up words or deeds for Jesus
-    // (90, 249); 4, 80 and 118 tell only what the copies show. Nicaea didn't choose the Gospels (115), and the Gospel of
+    // (90, 206, 249); 4, 80 and 118 tell only what the copies show. Nicaea didn't choose the Gospels (115), and the Gospel of
     // Barnabas is a forgery (123, 220): Ali Ataie, SeekersGuidance, May 10, 2015, and July 15, 2013. He reads the Bible, and
     // doesn't fear that Christians will make him doubt (181, 202).
-    Academic: { ...NEVER_ON_THE_CROSS, rows: [1, 8, 20, 26, 46, 79, 90, 113, 114, 115, 117, 122, 123, 125, 178, 181, 202, 211, 220, 236, 249] },
+    Academic: { ...NEVER_ON_THE_CROSS, rows: [1, 8, 20, 26, 46, 79, 90, 113, 114, 115, 117, 122, 123, 125, 178, 181, 202, 206, 211, 220, 236, 249] },
     // Prophets never sin (73: shiastudies.com, "Hazrat Adam (AS): Infallible or Sinner?"). He leans on no Sunni authority (26,
     // 81, 214), and grants that much of the Gospel remains, with the true books kept for the Mahdi (125, 210). He asks through
     // the Prophet and the Imams (152: seratonline.com, Dec 15, 2024), ranks Muhammad first (240: al-Kafi, vol. 1, book 4, ch.
@@ -202,7 +202,7 @@ export const NOT_HELD: Partial<Record<GroupId, Record<string, { denies?: string;
     // his people invite Christians to speak (181, 202: Al Hakam, Dec 23, 2022). He blames Paul for Jesus' being called God
     // (227), and puts Muhammad above every prophet (240: Malfoozat, vol. II, p. 174). He rests his case on what the Gospels say
     // that Jesus foretold, prayed and suffered, so not those that call their words invented, or dismiss them all (90, 106, 129,
-    // 206, 249); of Mark 8:31 he says only that the words may not be exact (257). He joined as a grown man (255, so not 247).
+    // 206, 249); he doubts only the one saying, in Mark 8:31 (257). He joined as a grown man (255, so not 247).
     Ahmadi: { denies: "that another man was made to look like Jesus, that God took Jesus up to heaven alive, or that Jesus himself will come back", rows: [16, 46, 56, 62, 78, 84, 85, 86, 90, 106, 108, 123, 129, 135, 136, 137, 170, 176, 181, 202, 206, 227, 238, 240, 247, 249] },
     // Hadith, the old teachers and their chains of narrators (120, 121, 143, 162, 181, 214). Jesus' body was on the cross, his
     // life already ended (138, 140), so not 56 or 62, nor that it is in doubt or was another's (123, 135, 136, 238); and no one
@@ -237,9 +237,9 @@ export const NOT_HELD: Partial<Record<GroupId, Record<string, { denies?: string;
     // 209). To him Jesus was a good Jew (20, 36, so not 165). Being Jewish is family and culture to him (199), so he doesn't
     // quote the sages (66, 67, 68, 147), weigh the Hebrew of the Shema (45, 49), answer a Christian's verses out of the Tanakh
     // (11, 63, 65, 75, 76, 77, 78, 79, 84, 86, 94, 98, 99, 101, 102, 103, 106, 107, 108, 109, 112, 115, 116, 120, 123, 125,
-    // 130, 136, 142, 172, 173, 174, 175, 176, 185, 191, 201, 202) or take the New Testament apart (87, 110, 117, 118, 124, 143,
-    // 144, 146, 195, 196), and he waits for no Messiah (203).
-    "Secular Jew": { rows: [1, 2, 3, 4, 5, 11, 12, 13, 14, 15, 16, 17, 21, 22, 39, 45, 49, 52, 53, 54, 55, 56, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 74, 75, 76, 77, 78, 79, 82, 83, 84, 85, 86, 87, 89, 90, 91, 92, 94, 98, 99, 101, 102, 103, 106, 107, 108, 109, 110, 112, 115, 116, 117, 118, 120, 122, 123, 124, 125, 130, 131, 132, 134, 136, 142, 143, 144, 146, 147, 148, 149, 165, 172, 173, 174, 175, 176, 177, 182, 183, 184, 185, 186, 191, 194, 195, 196, 201, 202, 203, 208, 209] },
+    // 130, 136, 142, 171, 172, 173, 174, 175, 176, 178, 180, 181, 185, 191, 201, 202) or tell what the New Testament says or
+    // its first believers did (87, 105, 110, 114, 117, 118, 124, 143, 144, 146, 195, 196), and he waits for no Messiah (203).
+    "Secular Jew": { rows: [1, 2, 3, 4, 5, 11, 12, 13, 14, 15, 16, 17, 21, 22, 39, 45, 49, 52, 53, 54, 55, 56, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 74, 75, 76, 77, 78, 79, 82, 83, 84, 85, 86, 87, 89, 90, 91, 92, 94, 98, 99, 101, 102, 103, 105, 106, 107, 108, 109, 110, 112, 114, 115, 116, 117, 118, 120, 122, 123, 124, 125, 130, 131, 132, 134, 136, 142, 143, 144, 146, 147, 148, 149, 165, 171, 172, 173, 174, 175, 176, 177, 178, 180, 181, 182, 183, 184, 185, 186, 191, 194, 195, 196, 201, 202, 203, 208, 209] },
     // He knows Rashi: Isaiah's servant is Israel, who atoned for the nations (58, so not 17, 19, 151 or 209), and God himself
     // stood with Abraham, whose three visitors were angels (147, so not 76, where the angel speaks as the LORD). Jesus kept the
     // Torah (20, so not 165). A gentile may worship as Christians do (133, so not 48). He does believe in God (138). He reads
@@ -255,20 +255,20 @@ export const NOT_HELD: Partial<Record<GroupId, Record<string, { denies?: string;
     //   The Haredi takes Isaiah 53 for a Christian document (29), so he doesn't argue its Hebrew or its place in the Tanakh,
     // or offer to read it with you (83, 84, 90, 208), and he holds with Rashi on whom the servant healed (58, so not 209). He
     // has not read the New Testament, and is told so, so he doesn't tell who wrote it, what it says of Jesus or what its
-    // first believers held (14, 60, 69, 70, 71, 80, 87, 105, 110, 115, 116, 117, 118, 124, 130, 143, 144, 146, 165, 174, 195,
-    // 196). He quotes no Buber (170), few like him have studied Hosea (177), and he asks no gentile to his Seder (162:
-    // Beitzah 21b).
+    // first believers held (14, 60, 69, 70, 71, 80, 87, 101, 105, 106, 110, 114, 115, 116, 117, 118, 123, 124, 130, 143, 144,
+    // 146, 165, 174, 195, 196). He quotes no Buber (170), few like him have studied Hosea (177), and he asks no gentile to
+    // his Seder (162: Beitzah 21b).
     "Counter-missionary student": { denies: "that Israel's suffering atoned for the sins of the nations", rows: [19, 20, 21, 22, 32, 36, 37, 38, 58, 128, 138, 139, 140, 147, 151, 158, 179] },
-    "Haredi on the street": { denies: "that he has read the New Testament, or knows what it says of Jesus, of Paul or of the first believers", rows: [14, 17, 19, 20, 36, 60, 69, 70, 71, 76, 80, 83, 84, 87, 90, 105, 110, 115, 116, 117, 118, 124, 128, 130, 138, 139, 140, 143, 144, 146, 151, 158, 162, 165, 170, 174, 177, 179, 195, 196, 208, 209] },
+    "Haredi on the street": { denies: "that he has read the New Testament, or knows what it says of Jesus, of Paul or of the first believers", rows: [14, 17, 19, 20, 36, 60, 69, 70, 71, 76, 80, 83, 84, 87, 90, 101, 105, 106, 110, 114, 115, 116, 117, 118, 123, 124, 128, 130, 138, 139, 140, 143, 144, 146, 151, 158, 162, 165, 170, 174, 177, 179, 195, 196, 208, 209] },
     "Orthodox outreach (Aish)": { denies: "that Israel's suffering atoned for the sins of the nations", rows: [19, 20, 21, 22, 32, 36, 37, 38, 41, 58, 76, 128, 138, 139, 140, 151, 158, 179] },
     // He rejected religion years ago (152, 160): no rabbi, no prayer, no Messiah to come (104, 203), no prophecy come true
     // (177), no people that God wants to last (72) and no warm word for the many paths (128). He was never taught Isaiah 53 (1,
     // 2, 3, 4, 5, 12, 13, 14, 15, 16, 17, 52, 53, 54, 55, 56, 58, 59, 60, 61, 62, 83, 84, 90, 91, 92, 95, 208, 209), and left
     // in his teens, so he doesn't answer a Christian's verses with others (76, 86, 94, 102, 116, 121, 123, 130, 173, 174, 176,
     // 185, 201, 202). He was raised without the New Testament, so he doesn't say what is in it or take it apart (69, 70, 71,
-    // 80, 87, 110, 115, 117, 118, 124, 143, 144, 146, 195, 196). Every kind sees the older rows, whatever its list, so what he
-    // was never taught is among the things that he denies.
-    "Raised Orthodox, now atheist": { denies: "that he believes in God, prays or keeps the commandments, or that he was ever taught Isaiah 53 or the New Testament", rows: [1, 2, 3, 4, 5, 12, 13, 14, 15, 16, 17, 21, 22, 39, 41, 52, 53, 54, 55, 56, 58, 59, 60, 61, 62, 64, 66, 69, 70, 71, 72, 74, 76, 80, 82, 83, 84, 85, 86, 87, 89, 90, 91, 92, 94, 95, 97, 101, 102, 104, 110, 115, 116, 117, 118, 121, 122, 123, 124, 128, 130, 131, 132, 134, 143, 144, 146, 147, 148, 149, 165, 173, 174, 176, 177, 182, 183, 184, 185, 186, 194, 195, 196, 201, 202, 203, 208, 209] },
+    // 80, 87, 105, 106, 110, 115, 117, 118, 124, 143, 144, 146, 195, 196). Every kind sees the older rows, whatever its list,
+    // so what he was never taught is among the things that he denies.
+    "Raised Orthodox, now atheist": { denies: "that he believes in God, prays or keeps the commandments, or that he was ever taught Isaiah 53 or the New Testament", rows: [1, 2, 3, 4, 5, 12, 13, 14, 15, 16, 17, 21, 22, 39, 41, 52, 53, 54, 55, 56, 58, 59, 60, 61, 62, 64, 66, 69, 70, 71, 72, 74, 76, 80, 82, 83, 84, 85, 86, 87, 89, 90, 91, 92, 94, 95, 97, 101, 102, 104, 105, 106, 110, 115, 116, 117, 118, 121, 122, 123, 124, 128, 130, 131, 132, 134, 143, 144, 146, 147, 148, 149, 165, 173, 174, 176, 177, 182, 183, 184, 185, 186, 194, 195, 196, 201, 202, 203, 208, 209] },
   },
   // Many of these tell of one life, or answer one question their own way. So the religion he believed (197) and the church that
   // he left over an election (182) go to some kinds each. So do God's second chance, taken or thrown back (150, 151), and
@@ -306,8 +306,8 @@ export const NOT_HELD: Partial<Record<GroupId, Record<string, { denies?: string;
     // openly what he thinks (227, so not 171).
     "Contemplative naturalist": { rows: [2, 3, 4, 23, 25, 32, 39, 41, 42, 60, 61, 87, 112, 151, 171, 182, 184, 190, 194, 197, 202] },
     // He dislikes the word "atheist," and will "embrace the evidence if it's there" (56, 57), so not those that call him one or
-    // say that no God is there (1, 15, 82, 113, 127, 130, 133, 175, 189).
-    Agnostic: { denies: "that he is an atheist, or that he knows there is no God", rows: [1, 15, 34, 39, 45, 81, 82, 83, 88, 113, 117, 127, 130, 133, 151, 175, 182, 189, 191, 197, 202] },
+    // say that no one is there (1, 15, 82, 113, 127, 130, 133, 175, 189, 218).
+    Agnostic: { denies: "that he is an atheist, or that he knows there is no God", rows: [1, 15, 34, 39, 45, 81, 82, 83, 88, 113, 117, 127, 130, 133, 151, 175, 182, 189, 191, 197, 202, 218] },
     // He believes "undoubtedly in one creator," a force that is love, and many lives (158, 177, 121, 153). To him people are
     // good, and all religions hold the same values (58, 158, so not 25 or 85). He mocks no one (62), doesn't argue the atheist's
     // side (89, 93, 101, 107), and has someone to thank for a morning (222).

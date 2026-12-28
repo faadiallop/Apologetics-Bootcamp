@@ -75,6 +75,7 @@ describe("a practice's topic, for the kind of member it is played with", () => {
       ["islam", "crucifixion", 138, [56, 62]], // others put his body on the cross, or God would never let them
       ["islam", "crucifixion", 140, [56, 62]],
       ["islam", "crucifixion", 254, [62]], // God let the Prophet's grandson be killed, or would never leave a prophet to die
+      ["islam", "bible-changed", 127, [206]], // the Gospel is true at its root, or a Gospel writer made Jesus' words up
       ["islam", "paul", 257, [106]], // he doubts what Jesus said of his death and rising, or only the ransom and the cup
       ["islam", "paul", 247, [248, 253, 254, 255]], // he learned to pray with his mother, or another childhood was his
       ["jewish-people", "messiah", 165, [20, 36, 179]], // he broke the Sabbath and mocked the Law, or kept it and did good
@@ -92,6 +93,7 @@ describe("a practice's topic, for the kind of member it is played with", () => {
       ["atheism", "order-of-nature", 88, [87, 194]], // the order of nature must be assumed, or has been seen to hold
       ["atheism", "burden-of-proof", 131, [48, 94]], // nothing would change his mind, or good evidence would
       ["atheism", "burden-of-proof", 197, [126, 138, 195, 226, 227, 229]], // he believed that his religion was right, or another life was his
+      ["atheism", "evil", 218, [170, 229]], // no one is there to listen, or he has begged God to answer, or he would look
       ["atheism", "morality", 112, [138, 205, 227]], // a Christian home, or one with no religion in it
       ["atheism", "evil", 155, [126]], // his father was murdered, or is still religious
       ["atheism", "evil", 158, [79, 101, 190]], // he believes in one creator, or in nothing but loving people
@@ -131,13 +133,15 @@ describe("a practice's topic, for the kind of member it is played with", () => {
   it("gives a kind that knows little no row that rests on what he never learned", () => {
     const TONGUES = /\b(?:Greek|Hebrew|Aramaic|manuscripts?|scholars?|Josephus|Gnostics?|commentators?)\b/;
     const RABBIS = /\b(?:Hebrew|Aramaic|Rashi|Talmud|Mishnah|Maimonides|plural|almah|adoni)\b/;
-    const NEW_TESTAMENT = /\b(?:Matthew|Matt|Mark|Luke|John|Acts|Paul|Gospels?|New Testament|Septuagint)\b/;
+    const NEW_TESTAMENT = /\b(?:Matthew|Matt|Mark|Luke|John|Acts|Paul|Heb|Gospels?|New Testament|Septuagint|virgin birth|followers|disciples)\b/;
+    const VERSE_OF_THE_TANAKH = /^Of (?:[^:]*\((?:Gen|Exod|Lev|Num|Deut|Ps|Prov|Eccl|Isa|Jer|Ezek|Dan|Hos|Joel|Mic|Zech|Mal)\.|(?:Genesis|Exodus|Leviticus|Deuteronomy|Psalm|Proverbs|Isaiah|Jeremiah|Ezekiel|Daniel|Hosea|Micah|Zechariah|Malachi)) \d/;
     const FATHERS = /\b(?:Greek|Hebrew|Septuagint|council|Nicaea|Chalcedon|Elvira|Epiphanius|Eusebius|Damascus|Basil|Fathers|centur(?:y|ies)|scholars?)\b/;
     const unlearned: [(typeof GROUP_IDS)[number], string, RegExp, number[]][] = [
       ["islam", "Layperson", TONGUES, [15, 18, 78, 90, 113, 114, 115, 124, 189, 209, 221, 223]],
       ["jewish-people", "Secular Jew", RABBIS, [95, 100]],
-      ["jewish-people", "Raised Orthodox, now atheist", NEW_TESTAMENT, [34, 37, 38, 105, 120, 135, 190, 197]],
-      ["jewish-people", "Haredi on the street", NEW_TESTAMENT, [22, 34, 37, 38, 72, 74, 120, 121, 123, 135, 190, 197]],
+      ["jewish-people", "Secular Jew", VERSE_OF_THE_TANAKH, [81, 93, 192]],
+      ["jewish-people", "Raised Orthodox, now atheist", NEW_TESTAMENT, [34, 37, 38, 114, 120, 135, 190, 197]],
+      ["jewish-people", "Haredi on the street", NEW_TESTAMENT, [22, 34, 37, 38, 72, 74, 120, 121, 135, 190, 197]],
       ["atheism", "Casual unbeliever", /\b(?:Greek|Hebrew|Hume|Plato|Socrates|Euthyphro|Epicurus|philosoph\w+|Mark|Matt|Paul)\b/, [135, 178]],
       ["icon-veneration", "Cradle Orthodox", FATHERS, [29, 66, 117, 168, 173]],
       ["icon-veneration", "Cradle Catholic", FATHERS, [29, 117, 173]],

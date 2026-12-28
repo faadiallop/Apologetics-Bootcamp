@@ -10,8 +10,8 @@ import { CAPS } from "../src/sittings";
 
 // Each group's further responses stand in a file of their own (sops/<group>/22-more-responses-<group>.md), for practice.
 // Training reads all it is given at each of his turns. With these rows in the bank it reads, an Islam sitting begun with nothing
-// in the cache would have come to its cost's limit at his 15th turn in place of his 31st (worked out Dec 25, 2026, from the
-// prompts' sizes and the site's prices).
+// in the cache would have come to its cost's limit at about his 13th turn in place of his 31st (worked out Dec 28, 2026, from
+// the prompts' sizes and the site's prices).
 const more = (g: GroupId) => {
   const path = `../skills/apologetics-boot-camp/sops/${g}/22-more-responses-${g}.md`;
   return existsSync(path) ? readFileSync(path, "utf8") : "";
@@ -46,10 +46,11 @@ describe("each group's further responses", () => {
     }
   });
 
-  // Release run 52361970019 (atheism): "you keep saying everyone knows God deep down", which the trainee never had. The member is
-  // told that a row which opens with "Of" answers their words (engine.ts, memberNote). So a row that answers them opens so and
-  // names them, or says "if you say": no other row tells them what they said. And no row, not even one that opens with "Of", goes
-  // on to tell them what they say or think; that check passes over his sources' own words.
+  // Release run 52361970019 (atheism): "you keep saying everyone knows God deep down", which the trainee never had. The member
+  // isn't told how the rows are written: when he was, he spoke of his rows aloud (engine.ts, memberNote). So the rows' own words
+  // must keep him from it. A row that answers the trainee's words opens with "Of" and names them, or says "if you say"; no other
+  // row tells them what they said. And no row, not even one that opens with "Of", goes on to tell them what they say or think;
+  // that check passes over his sources' own words.
   it("tell the trainee nothing that they said, unless the row opens by naming it", () => {
     const told = /(?<!\b(?:if|when|what|why|how|do|did|can|would|have|once|until|and|that) )\byou(?:'ve| are)?(?: just| keep| look at me and)? (?:ask|say|said|quote|cite|mention|told|telling|show|gave|mean)(?:ed|d)?\b/i;
     const holds = /(?:^|[.?!:;,"] )(?:(?:and|but|so|then) )?you (?:still |just )?(?:say|said|think|thought|believe|hold|claim|told me|asked|quoted)\b/i;
@@ -133,7 +134,7 @@ describe("no kind of member is given a further row that says what he denies", ()
     ["islam", ["Ahmadi", "Quran-only"], /crucified in Jesus' place|made to look like|look like Jesus|likeness/i, "that another man was put on the cross"],
     ["islam", ["Ahmadi", "Quran-only"], /We wait for him too|waiting for the same man/, "that Jesus will come back"],
     // Two rows of his own name the hadith to set them aside (251, 252).
-    ["islam", ["Quran-only"], /^(?!.*(?:I don't go by them|are not found in the Quran)).*(?:\bhadith|the Prophet (?:\([^)]*\) )?said|Messenger of Allah (?:\([^)]*\) )?said|Sahih|Ibn Taymiyyah)/i, "anything that rests on the hadith"],
+    ["islam", ["Quran-only"], /^(?!.*(?:I don't go by them|are not found in the Quran)).*(?:\bhadith|the Prophet (?:\([^)]*\) )?said|Messenger of Allah (?:\([^)]*\) )?said|Sahih|Ibn Taymiyyah|chain of narrators|the three in separate books)/i, "anything that rests on the hadith"],
     ["islam", ["Ahmadi", "Quran-only", "Academic"], /Gospel of Barnabas, until now, is the only eyewitness/, "that the Gospel of Barnabas is an eyewitness"],
     ["jewish-people", ["Raised Orthodox, now atheist", "Secular Jew"], /I pray directly|He is a fair judge|How can I serve G-d|Torah is forever/, "that he trusts in God and keeps the Torah"],
     ["jewish-people", ["Haredi on the street", "Orthodox outreach (Aish)", "Counter-missionary student"], /does not need to believe in God to be a good Jew|many paths/, "that any path will do"],
