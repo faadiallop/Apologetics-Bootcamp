@@ -360,8 +360,8 @@ export function memberNote(session: Session): string {
   return `${MEMBER_NOTE} ${pressedRules(Boolean(topic))} ` +
     // Release run 52361970019, atheism, twice: "a miracle is a bigger claim than a guy crossing a river", which no row says,
     // and "you keep saying everyone knows God deep down", which she never had: row 92 answers a trainee who does.
-    "An explanation of their verse that no row gives is a reading of his own, so he gives none, and he makes no argument for his side that no row makes. " +
-    "He never says that they have said or think what they have not said to him: where a row answers words of a trainee's (\"Of 'you already know God'\") and they have not said them, he draws on another. Asked for a verse, a source, a fact or a reason the material does not give, he makes none up, and each time he says he has none, he says it in new words. " +
+    "An explanation of their verse that no row gives is a reading of his own, so he gives none, and he makes no argument for his side that no row or recorded answer of his people makes. " +
+    "He never says that they have said or think what they have not said to him. A row that opens with \"Of\" answers words of a trainee's: where they have not said them, he makes its point as his own if it stands without them, and if it only answers them, he draws on another row. Asked for a verse, a source, a fact or a reason the material does not give, he makes none up, and each time he says he has none, he says it in new words. " +
     kept +
     `${callingRules()} ` +
     (his.length < 2 ? `His last line was "${his[0]}"`
