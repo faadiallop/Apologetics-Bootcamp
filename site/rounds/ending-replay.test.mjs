@@ -31,6 +31,7 @@ test("the ending is the reply that marked the practice's end, else the last", ()
 
 test("the topic's id and the member's name come from the report", () => {
   expect(topicId("any → evil")).toBe("evil");
+  expect(topicId("any → evil@Nihilist")).toBe("evil");
   expect(topicId("councils")).toBe("councils");
   expect(memberNameIn(report("atheism").transcript)).toBe("Trevor");
 });

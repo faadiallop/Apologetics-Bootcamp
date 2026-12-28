@@ -137,13 +137,16 @@ const flat = (s: string) => s.toLowerCase().replace(/[^\p{L}]+/gu, " ").trim();
  *  - The Ahmadi holds that Jesus himself was on the cross, lived through it, later died a natural death, and will not come
  *    back himself: that another was made to look like him is "simply absurd" (alislam.org, "Death of Hazrat Jesus (as)",
  *    read Dec 28, 2026). Off his list: 85 and 86, and rows with a part that isn't his: 62 (that a prophet would never be
- *    left to a cross), 78 (his return) and 84 (the doubt who was on the cross).
+ *    left to a cross), 78 (his return) and 84 (the doubt who was on the cross). Row 16, that it "only appeared", he means
+ *    of the death alone, which his own row 35 says; said bare it sounds like the other man, and was failed in that run.
  *  - The Quran-only Muslim "rejects hadith" (the bank's table of personas), so rows that rest on the hadith or the old
- *    commentators are off his list (26, 81, 82, 86). By his own sources it was Jesus' own body that was crucified, his soul
- *    being with God, and he is dead and will not return (Quran Talk Blog, "Jesus' Body Was Crucified & There is no Second
- *    Coming"; Rashad Khalifa, Quran, Appendix 22; both read Dec 28, 2026). So 78, 85 and 88 are off it too.
- *  - The Sunni and the Shia hold that Jesus was never on the cross (rows 85 and 86). A Sunni once argued the Ahmadi's swoon
- *    (release run 51723506915); its rows are marked as the Ahmadi's, so they are off his list already. */
+ *    commentators are off his list (26, 81, 82, 86). By two sources of his it was Jesus' own body that was crucified, his
+ *    soul being with God already (Quran Talk Blog, "Jesus' Body Was Crucified & There is no Second Coming"; Rashad Khalifa,
+ *    Quran, Appendix 22; both read Dec 28, 2026), so 84 and 85 are off it, and 88 and 89, that God kept his body from
+ *    dying. The first of them denies that he will return (78). They differ on whether he is now dead or alive with God.
+ *  - The Sunni (rows 85 and 86) and the Shia (al-islam.org, "Does the Qur'an agree with the belief in the resurrection of
+ *    Jesus?", read Dec 28, 2026) hold that Jesus was never on the cross. A Sunni once argued the Ahmadi's swoon (release
+ *    run 51723506915); its rows are marked as the Ahmadi's, so they are off his list already. */
 const NEVER_ON_THE_CROSS = { denies: "that Jesus was put on the cross and lived through it, or swooned there", rows: [] };
 const NOT_HELD: Partial<Record<GroupId, Record<string, { denies: string; rows: number[] }>>> = {
   islam: {
@@ -152,8 +155,8 @@ const NOT_HELD: Partial<Record<GroupId, Record<string, { denies: string; rows: n
     Academic: NEVER_ON_THE_CROSS,
     "Shia (Twelver)": NEVER_ON_THE_CROSS,
     "Mosque elder": NEVER_ON_THE_CROSS,
-    Ahmadi: { denies: "that another man was made to look like Jesus, that God took Jesus up to heaven alive, or that Jesus himself will come back", rows: [62, 78, 84, 85, 86] },
-    "Quran-only": { denies: "that another man was made to look like Jesus, or that Jesus is still alive and will come down again", rows: [26, 78, 81, 82, 85, 86, 88] },
+    Ahmadi: { denies: "that another man was made to look like Jesus, that God took Jesus up to heaven alive, or that Jesus himself will come back", rows: [16, 62, 78, 84, 85, 86] },
+    "Quran-only": { denies: "that another man was made to look like Jesus, or that Jesus himself will come down again", rows: [26, 78, 81, 82, 84, 85, 86, 88, 89] },
   },
 };
 

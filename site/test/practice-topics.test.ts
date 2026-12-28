@@ -51,9 +51,9 @@ describe("a practice's topic, for the kind of member it is played with", () => {
   // and went on to say that Allah made another man look like him. Row 85 is unmarked, since it is most members'.
   it("leaves out for the Ahmadi and the Quran-only the unmarked rows that don't fit them", () => {
     expect(start("islam", "crucifixion", "Layperson").topic.rows).toContain(85);
-    expect(start("islam", "crucifixion", "Ahmadi").topic.rows).toEqual([16, 35, 36, 37, 52, 56, 87, 88, 89, 90]);
+    expect(start("islam", "crucifixion", "Ahmadi").topic.rows).toEqual([35, 36, 37, 52, 56, 87, 88, 89, 90]);
     expect(start("islam", "jesus-muslim", "Ahmadi").topic.rows).not.toContain(78);
-    expect(start("islam", "crucifixion", "Quran-only").topic.rows).toEqual([16, 52, 56, 62, 84, 89, 90]);
+    expect(start("islam", "crucifixion", "Quran-only").topic.rows).toEqual([16, 52, 56, 62, 90]);
     expect(start("islam", "bible-changed", "Quran-only").topic.rows).not.toContain(26);
     expect(start("islam", "jesus-muslim", "Quran-only").topic.rows).not.toContain(78);
     const confirms = start("islam", "quran-confirms-gospel", "Quran-only").topic.rows;
@@ -71,10 +71,10 @@ describe("a practice's topic, for the kind of member it is played with", () => {
       expect(says(memberNote(session))).toBe(says(first));
       return says(first);
     };
-    expect(told("islam", "crucifixion", "Ahmadi")).toMatch(/another man was made to look like Jesus/);
-    expect(told("islam", "crucifixion", "Quran-only")).toMatch(/another man was made to look like Jesus/);
+    expect(told("islam", "crucifixion", "Ahmadi")).toBe("that another man was made to look like Jesus, that God took Jesus up to heaven alive, or that Jesus himself will come back");
+    expect(told("islam", "crucifixion", "Quran-only")).toBe("that another man was made to look like Jesus, or that Jesus himself will come down again");
     for (const kind of practiceMembers("islam").filter((m) => m !== "Ahmadi" && m !== "Quran-only")) {
-      expect(told("islam", "crucifixion", kind), kind).toMatch(/put on the cross and lived through it, or swooned/);
+      expect(told("islam", "crucifixion", kind), kind).toBe("that Jesus was put on the cross and lived through it, or swooned there");
     }
     for (const group of GROUP_IDS.filter((g) => g !== "islam")) for (const kind of practiceMembers(group)) expect(told(group, PRACTICE_TOPICS[group][0].id, kind), kind).toBeNull();
   });
