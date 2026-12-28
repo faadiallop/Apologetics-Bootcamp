@@ -82,6 +82,8 @@ async function run() {
   const config = JSON.parse(readFileSync(join(SITE, "wrangler.jsonc"), "utf8").replace(/^\s*\/\/.*$/gm, ""));
   delete config.$schema;
   delete config.triggers;
+  // The rounds speak in the browser's voice, so their copy goes without the new voice's 67 MB.
+  config.build.command = config.build.command.replace(" && node scripts/fetch-voice.mjs", "");
   config.main = join(SITE, config.main);
   config.assets = { ...config.assets, directory: join(SITE, config.assets.directory) };
   const configFile = join(work, "wrangler.json");
