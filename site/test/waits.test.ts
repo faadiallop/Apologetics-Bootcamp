@@ -31,7 +31,7 @@ let version = "v1";
 let coach: () => Response;
 // What the database does with a statement on the table that `faulty` names: a fault, or nothing until it lets go.
 let fault: "none" | "fails" | "slow" = "none";
-const WAITS = /\bwaits\b/;
+const WAITS = /\bwaits_from_last_word\b/;
 let faulty = WAITS;
 let release: () => void = () => {};
 let errors: string[] = [];
@@ -103,7 +103,7 @@ const practice = (as = CODE) => turn({ practice: { topic: "any" }, new_sitting: 
 const said = (session: string, wait_ms: unknown, extra: object = {}, as = CODE) => turn({ session_id: session, text: "Go on.", wait_ms, ...extra }, as);
 const kept = () => {
   try {
-    return (db.prepare("SELECT * FROM waits ORDER BY id").all() as Record<string, unknown>[]).map(({ id: _, ...row }) => row);
+    return (db.prepare("SELECT * FROM waits_from_last_word ORDER BY id").all() as Record<string, unknown>[]).map(({ id: _, ...row }) => row);
   } catch {
     return [];
   }
@@ -177,7 +177,7 @@ describe("C20: each wait that comes with his next words is kept, with the versio
   it("keeps none of a kind once a version has a thousand of it", async () => {
     const t = await training();
     await said(t.session_id, 1000);
-    const insert = db.prepare("INSERT INTO waits (version, mode, ms) VALUES ('v1', 'training', 1000)");
+    const insert = db.prepare("INSERT INTO waits_from_last_word (version, mode, ms) VALUES ('v1', 'training', 1000)");
     for (let i = 0; i < 998; i++) insert.run();
     await said(t.session_id, 2000);
     await said(t.session_id, 3000);
@@ -196,7 +196,7 @@ describe("C20: each wait that comes with his next words is kept, with the versio
     run = [];
     await said(t.session_id, 1000);
     const at = (what: RegExp) => run.findIndex((sql) => what.test(sql));
-    expect(at(/INTO waits/)).toBeGreaterThan(at(/INTO sessions/));
+    expect(at(/INTO waits_from_last_word/)).toBeGreaterThan(at(/INTO sessions/));
     expect(at(/INTO sessions/)).toBeGreaterThan(-1);
   });
 
@@ -225,7 +225,7 @@ describe("C20: each wait that comes with his next words is kept, with the versio
 // Waits already kept, in the order given: so many of a version and kind, 100, 200, 300 ms and on.
 async function held(...rows: [version: string, mode: "training" | "practice", count: number, step?: number][]) {
   await ask("/api/admin/waits", OWNER);
-  const insert = db.prepare("INSERT INTO waits (version, mode, ms) VALUES (?, ?, ?)");
+  const insert = db.prepare("INSERT INTO waits_from_last_word (version, mode, ms) VALUES (?, ?, ?)");
   for (const [v, mode, count, step = 100] of rows) for (let i = count; i >= 1; i--) insert.run(v, mode, i * step);
 }
 type Figures = { replies: number; median_ms?: number; p90_ms?: number };
@@ -262,10 +262,19 @@ describe("C21: the owner is given the median wait, the one in ten, and the numbe
     expect((await figures()).training).toEqual({ live: { replies: 0 }, before: { replies: 100, median_ms: 505, p90_ms: 900 } });
   });
 
+  it("compares none of those kept before the page counted from his last word", async () => {
+    db.exec("CREATE TABLE IF NOT EXISTS waits (id INTEGER PRIMARY KEY AUTOINCREMENT, version TEXT NOT NULL, mode TEXT NOT NULL, ms INTEGER NOT NULL)");
+    const old = db.prepare("INSERT INTO waits (version, mode, ms) VALUES ('v1', 'training', 1000)");
+    for (let i = 0; i < 100; i++) old.run();
+    version = "v2";
+    await held(["v2", "training", 100]);
+    expect((await figures()).training).toEqual({ live: { replies: 100, median_ms: 5050, p90_ms: 9000 }, before: null });
+  });
+
   it("makes the table where no wait was ever kept", async () => {
     expect(await figures()).toEqual({ training: { live: { replies: 0 }, before: null }, practice: { live: { replies: 0 }, before: null } });
     expect(kept()).toEqual([]);
-    expect(db.prepare("SELECT name FROM sqlite_master WHERE name = 'waits'").get()).toBeTruthy();
+    expect(db.prepare("SELECT name FROM sqlite_master WHERE name = 'waits_from_last_word'").get()).toBeTruthy();
   });
 
   it("gives them to the owner alone", async () => {
@@ -309,7 +318,7 @@ describe("C22: the site's answer to a release's check holds the same times, and 
     run = [];
     later(59_000);
     for (let i = 0; i < 3; i++) expect(await check()).toEqual(first);
-    expect(run.filter((sql) => /\bwaits\b/.test(sql))).toEqual([]);
+    expect(run.filter((sql) => /\bwaits_from_last_word\b/.test(sql))).toEqual([]);
     later(1_000);
     expect(await check()).not.toEqual(first);
   });

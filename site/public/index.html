@@ -1646,8 +1646,8 @@ const EARS = {
 let ears = null;
 let onSpeech = null, onPiece = null;
 let lastPieceEnd = null, waitFrom = null, lastWait = null;
-// His last sound before he left the page: no wait is timed from it, but Mute must still know that he has spoken.
-let leftAfter = null;
+// When he last came back to the page: no wait is timed from before that.
+let backAt = null;
 const takeWait = () => { const w = lastWait; lastWait = null; return w; };
 // The site can't tell some times from a true one, so the page forgets them, whether taken or still being timed: that
 // of a reply that was refused, failed or broke off, or that began in a conversation he has left. It also forgets one
@@ -1899,8 +1899,9 @@ function openStreamMic() {
   return soundPath;
 }
 document.addEventListener("visibilitychange", () => {
-  if (document.hidden) { hiddenAt = Date.now(); leftAfter = lastPieceEnd; waitFrom = null; return; }
+  if (document.hidden) { hiddenAt = Date.now(); waitFrom = null; return; }
   shownAt = Date.now();
+  backAt = performance.now();
   if (heldMic) mutedSince(heldMic);
   reopenMutedMic();
 });
@@ -2018,7 +2019,11 @@ function listenStreamed() {
       let m = {};
       try { m = JSON.parse(e.data); } catch {}
       if (m.type === "speech") { speech = true; clearTimeout(quiet); }
-      if (m.type === "heard") done(m.text);
+      if (m.type === "heard") {
+        // The hearing says how long ago his last word ended. A sound after it would have his wait counted too late.
+        if (typeof m.ended_ms_ago === "number") lastPieceEnd = performance.now() - m.ended_ms_ago;
+        done(m.text);
+      }
       if (m.type === "quiet") { if (!over) finishing ? listenAgain() : quietFor(); }
       if (m.type === "refused") fail(Object.assign(new Error(m.error || "refused"), { reason: m.reason }));
       if (m.type === "lost") fail(Object.assign(new Error("unheard"), { reason: "unheard" }));
@@ -3296,7 +3301,7 @@ async function nextWords(current, tries = 0) {
     const began = performance.now();
     const text = await (hearingMode === "flux" ? listenStreamed() : listen());
     turnOver();
-    if (text && text !== SAY_AGAIN) waitFrom = !document.hidden && lastPieceEnd >= began && lastPieceEnd !== leftAfter ? lastPieceEnd : null;
+    if (text && text !== SAY_AGAIN) waitFrom = !document.hidden && lastPieceEnd >= Math.max(began, backAt) ? lastPieceEnd : null;
     return current() ? text : null;
   } catch (error) {
     // Hearing that fails while the second try is open finishes the coaching, and says nothing of the failure.
