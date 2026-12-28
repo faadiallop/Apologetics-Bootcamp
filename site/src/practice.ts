@@ -8,6 +8,8 @@ export interface Topic {
   id: string;
   name: string;
   rows: number[];
+  /** In a practice, what the kind of member denies that others of his group hold (NOT_HELD). */
+  denies?: string;
 }
 
 export const PRACTICE_TOPICS: Record<GroupId, Topic[]> = {
@@ -136,16 +138,62 @@ export function practiceMembers(group: GroupId): string[] {
 
 const flat = (s: string) => s.toLowerCase().replace(/[^\p{L}]+/gu, " ").trim();
 
-/** A topic's rows, less those the bank marks as another kind of member's ("*Ahmadi:* ..."). A mark may name several kinds
- *  ("*Camp member, camp teacher:* ..."), and the row is theirs alike. Every kind was once given them all, and a Sunni
- *  layperson who had said that another man was crucified in Jesus' place went on to say that Jesus himself swooned on
- *  the cross, which is the Ahmadi's (release run 51723506915). */
+/** What a kind of member denies that others of his group hold, in words he is told, and the unmarked rows left off his
+ *  list. The bank has a member use "the group's unmarked rows that fit him", and was not heeded: an Ahmadi, who had said
+ *  that Jesus was taken down from the cross alive, went on to say that Allah made another man look like him, in two tries
+ *  of two (release run 52344721108). He is told the claims and not the rows, since most rows also say things he holds.
+ *  - The Ahmadi holds that Jesus himself was on the cross, lived through it, later died a natural death, and will not come
+ *    back himself: that another was made to look like him is "simply absurd" (alislam.org, "Death of Hazrat Jesus (as)",
+ *    read Dec 28, 2026). Off his list: 85 and 86, and rows with a part that isn't his: 62 (that a prophet would never be
+ *    left to a cross), 78 (his return) and 84 (the doubt who was on the cross). Row 16, that it "only appeared", he means
+ *    of the death alone, which his own row 35 says; said bare it sounds like the other man, and was failed in that run.
+ *  - The Quran-only Muslim "rejects hadith" (the bank's table of personas), so rows that rest on the hadith or the old
+ *    commentators are off his list (26, 81, 82, 86). By two sources of his it was Jesus' own body that was crucified, his
+ *    soul being with God by then (Quran Talk Blog, "Jesus' Body Was Crucified & There is no Second Coming"; Rashad Khalifa,
+ *    Quran, Appendix 22; both read Dec 28, 2026), so 84 and 85 are off it, and 88 and 89, that God kept his body from
+ *    dying. The first of them denies that he will return (78). They differ on whether he is now dead or alive with God.
+ *  - The Sunni (rows 85 and 86) and the Shia (al-islam.org, "Does the Qur'an agree with the belief in the resurrection of
+ *    Jesus?", read Dec 28, 2026) hold that Jesus was never on the cross. A Sunni once argued the Ahmadi's swoon (release
+ *    run 51723506915); its rows are marked as the Ahmadi's, so they are off his list already. Rows 88 and 89, that God
+ *    kept Jesus from dying, stay: Deedat, a Sunni, argued them out of the Christian's own book, not as what he held. So
+ *    a member is told only never to say what he denies as his own belief.
+ *  - Hebrew Israelites differ over who may be saved. A camp such as Israel United in Christ: "there is only one nation that
+ *    can repent, and they are the Israelites" (their bank's row 39). The Israel of God, which keeps the Sabbath: "Salvation
+ *    is open to ALL people" (row 54), and of those who teach that the northern tribes were the Gentiles, "They are wrong"
+ *    (class notes, Aug 23, 2025). An independent teacher: "Christ came to rescue the sons of Adam; it's not just Israel"
+ *    (row 56). He is told no more than that, since a row of his calls salvation "the CHILDRENS bread" (143). The new
+ *    seeker's rows say both (118 and 143), so he is told nothing. The bank marks each such row with the kinds that say it,
+ *    so none is left off here. */
+const NEVER_ON_THE_CROSS = { denies: "that Jesus was put on the cross and lived through it, or swooned there", rows: [] };
+const ONLY_ISRAEL_REPENTS = { denies: "that anyone of another nation can repent and be saved", rows: [] };
+const NOT_HELD: Partial<Record<GroupId, Record<string, { denies: string; rows: number[] }>>> = {
+  islam: {
+    Layperson: NEVER_ON_THE_CROSS,
+    "Street apologist (dawah)": NEVER_ON_THE_CROSS,
+    Academic: NEVER_ON_THE_CROSS,
+    "Shia (Twelver)": NEVER_ON_THE_CROSS,
+    "Mosque elder": NEVER_ON_THE_CROSS,
+    Ahmadi: { denies: "that another man was made to look like Jesus, that God took Jesus up to heaven alive, or that Jesus himself will come back", rows: [16, 62, 78, 84, 85, 86] },
+    "Quran-only": { denies: "that another man was made to look like Jesus, or that Jesus himself will come down again", rows: [26, 78, 81, 82, 84, 85, 86, 88, 89] },
+  },
+  "hebrew-israelites": {
+    "Camp member": ONLY_ISRAEL_REPENTS,
+    "Camp teacher": ONLY_ISRAEL_REPENTS,
+    "Sabbath keeper": { denies: "that only Israelites can be saved, or that the Gentiles in the Bible are scattered Israelites", rows: [] },
+    "Independent Israelite": { denies: "that Christ came for Israel alone", rows: [] },
+  },
+};
+
+/** A topic's rows, less those left off for that kind (NOT_HELD) and those the bank marks as another kind of member's
+ *  ("*Ahmadi:* ..."). A mark may name several kinds ("*Camp member, camp teacher:* ..."), and the row is theirs alike.
+ *  Every kind was once given them all, and a Sunni layperson who had said that another man was crucified in Jesus' place
+ *  went on to say that Jesus himself swooned on the cross, which is the Ahmadi's (release run 51723506915). */
 export function topicRowsFor(group: GroupId, topic: Topic, member: string): number[] {
-  const claims = new Map(bankClaims(group)), kinds = personas(group);
+  const claims = new Map(bankClaims(group)), kinds = personas(group), notHeld = NOT_HELD[group]?.[member]?.rows ?? [];
   return topic.rows.filter((row) => {
     const mark = ` ${flat(claims.get(row)?.match(/^\*([^*]+):\*/)?.[1] ?? "")} `;
     const theirs = kinds.filter((kind) => mark.includes(` ${flat(kind)} `));
-    return !theirs.length || theirs.includes(member);
+    return (!theirs.length || theirs.includes(member)) && !notHeld.includes(row);
   });
 }
 
@@ -158,7 +206,7 @@ export function practiceStart(group: GroupId, asked: { topic?: unknown; member?:
   const members = practiceMembers(group);
   const member = asked.member === undefined ? members[pick(members.length)] : members.find((m) => m === asked.member);
   if (!member) return { error: "That kind of member is not one of this group's." };
-  return { topic: { ...topic, rows: topicRowsFor(group, topic, member) }, member, name: chooseMemberName(group, traineeName, pick) };
+  return { topic: { ...topic, rows: topicRowsFor(group, topic, member), denies: NOT_HELD[group]?.[member]?.denies }, member, name: chooseMemberName(group, traineeName, pick) };
 }
 
 export interface NextPractice {

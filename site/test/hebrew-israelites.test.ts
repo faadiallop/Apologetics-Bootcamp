@@ -36,8 +36,9 @@ describe("the Hebrew Israelites group", () => {
     expect(page).toMatch(/"hebrew-israelites": "Hebrew Israelites"/);
   });
 
-  // Groups differ over the nations. The Israel of God, a Sabbath congregation, says that they may come in; the camps say that
-  // only Israel can repent. So a Sabbath keeper is never given the camps' claim, nor a camp member the congregation's.
+  // Groups differ over the nations. The Israel of God, a Sabbath congregation, says that they may come in; a camp such as
+  // Israel United in Christ, that only Israel can repent. So a Sabbath keeper is never given the camp's claim, nor a camp
+  // member the congregation's.
   it("gives each kind of member what his own kind says of the nations", () => {
     const says = (member: string) => {
       const got = practiceStart(G, { topic: "nations", member }, () => 0);

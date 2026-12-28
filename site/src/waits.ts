@@ -1,6 +1,8 @@
 // How long a trainee waited for the first sound of the coach's voice, kept for each version of the site, so that whoever
 // releases can see whether the wait became shorter or longer (blueprint #553, D5). A row holds the version, the kind of
 // conversation and the milliseconds, with no time and no name: the order of the rows tells which version came first.
+// Before the release that brought this table, the page counted from the last loud sound, which could come after his last
+// word. Those waits are too short to compare with, so they stay in the table "waits", which nothing reads any more.
 
 import type { Mode } from "./sittings";
 
@@ -8,13 +10,13 @@ import type { Mode } from "./sittings";
 const KEPT_OF_A_KIND = 1000;
 
 export const WAITS_TABLE = [
-  `CREATE TABLE IF NOT EXISTS waits (
+  `CREATE TABLE IF NOT EXISTS waits_from_last_word (
   id      INTEGER PRIMARY KEY AUTOINCREMENT,
   version TEXT    NOT NULL,
   mode    TEXT    NOT NULL,
   ms      INTEGER NOT NULL
 )`,
-  "CREATE INDEX IF NOT EXISTS waits_kind ON waits (version, mode, ms)",
+  "CREATE INDEX IF NOT EXISTS waits_from_last_word_kind ON waits_from_last_word (version, mode, ms)",
 ];
 
 // The release deploys the Worker with no database step, so the Worker makes the table itself, as it does for sittings.
@@ -28,7 +30,7 @@ export async function ensureWaits(db: D1Database): Promise<void> {
 export async function keepWait(db: D1Database, version: string, mode: Mode, ms: number): Promise<void> {
   await ensureWaits(db);
   await db
-    .prepare("INSERT INTO waits (version, mode, ms) SELECT ?1, ?2, ?3 WHERE (SELECT COUNT(*) FROM waits WHERE version = ?1 AND mode = ?2) < ?4")
+    .prepare("INSERT INTO waits_from_last_word (version, mode, ms) SELECT ?1, ?2, ?3 WHERE (SELECT COUNT(*) FROM waits_from_last_word WHERE version = ?1 AND mode = ?2) < ?4")
     .bind(version, mode, ms, KEPT_OF_A_KIND)
     .run();
 }
@@ -41,56 +43,40 @@ export interface Times {
   median_ms: number;
   p90_ms: number;
 }
-export type Figures = { replies: number } & Partial<Times>;
-export type WaitFigures = Record<Mode, { live: Figures; before: Figures | null }>;
+
+/** What anyone may be told of the waits: the times where there are any, and never how many replies there were. */
+export type ToldWaits = Partial<Record<"live" | "before", Partial<Record<Mode, Times>>>>;
 
 async function timesOf(db: D1Database, version: string, mode: Mode): Promise<Times> {
-  const rows = await db.prepare("SELECT ms FROM waits WHERE version = ? AND mode = ? ORDER BY ms").bind(version, mode).all<{ ms: number }>();
+  const rows = await db.prepare("SELECT ms FROM waits_from_last_word WHERE version = ? AND mode = ? ORDER BY ms").bind(version, mode).all<{ ms: number }>();
   const ms = rows.results.map((r) => r.ms);
   const n = ms.length;
   return { median_ms: Math.round((ms[Math.floor((n - 1) / 2)]! + ms[Math.ceil((n - 1) / 2)]!) / 2), p90_ms: ms[Math.ceil((9 * n) / 10) - 1]! };
 }
 
-/** For training and for practice: the live version's figures, and those of the newest version that took in its first
- *  wait, of either kind, before the live one did and that has enough of that kind. A live version with no wait yet comes
- *  after all the others. */
-export async function waitFigures(db: D1Database, live: string): Promise<WaitFigures> {
+/** For training and for practice: the live version's times once it has enough of that kind, and those of the newest
+ *  version with enough that took in its first wait, of either kind, before the live one did. A live version with no
+ *  wait yet comes after all the others. */
+async function waitTimes(db: D1Database, live: string): Promise<ToldWaits | null> {
   await ensureWaits(db);
   const { results } = await db
-    .prepare("SELECT version, mode, COUNT(*) AS replies, MIN(id) AS first FROM waits GROUP BY version, mode")
+    .prepare("SELECT version, mode, COUNT(*) AS replies, MIN(id) AS first FROM waits_from_last_word GROUP BY version, mode")
     .all<{ version: string; mode: Mode; replies: number; first: number }>();
   const began = new Map<string, number>();
   for (const row of results) began.set(row.version, Math.min(row.first, began.get(row.version) ?? Infinity));
   const liveBegan = began.get(live) ?? Infinity;
-  const figures = async (version: string, mode: Mode, replies: number): Promise<Figures> =>
-    replies < ENOUGH ? { replies } : { replies, ...(await timesOf(db, version, mode)) };
-  const of = async (mode: Mode) => {
-    const before = results
-      .filter((r) => r.mode === mode && r.replies >= ENOUGH && began.get(r.version)! < liveBegan)
-      .sort((a, b) => began.get(b.version)! - began.get(a.version)!)[0];
-    return {
-      live: await figures(live, mode, results.find((r) => r.version === live && r.mode === mode)?.replies ?? 0),
-      before: before ? await figures(before.version, mode, before.replies) : null,
-    };
-  };
-  return { training: await of("training"), practice: await of("practice") };
+  const told: ToldWaits = {};
+  for (const mode of ["training", "practice"] as const) {
+    const enough = results.filter((r) => r.mode === mode && r.replies >= ENOUGH);
+    const before = enough.filter((r) => began.get(r.version)! < liveBegan).sort((a, b) => began.get(b.version)! - began.get(a.version)!)[0];
+    if (enough.some((r) => r.version === live)) (told.live ??= {})[mode] = await timesOf(db, live, mode);
+    if (before) (told.before ??= {})[mode] = await timesOf(db, before.version, mode);
+  }
+  return Object.keys(told).length ? told : null;
 }
-
-/** What anyone may be told of the waits: the times where there are any, and never how many replies there were. */
-export type ToldWaits = Partial<Record<"live" | "before", Partial<Record<Mode, Times>>>>;
 
 const KEPT_TIMES = "wait-times";
 const WORK_AGAIN_MS = 60_000;
-
-function told(figures: WaitFigures): ToldWaits | null {
-  const out: ToldWaits = {};
-  for (const when of ["live", "before"] as const)
-    for (const mode of ["training", "practice"] as const) {
-      const { median_ms, p90_ms } = figures[mode][when] ?? {};
-      if (median_ms !== undefined && p90_ms !== undefined) (out[when] ??= {})[mode] = { median_ms, p90_ms };
-    }
-  return Object.keys(out).length ? out : null;
-}
 
 /** What anyone may ask for: worked out once a minute at most for a version, and kept between under `key`. What was kept
  *  for another version is not given. */
@@ -116,6 +102,6 @@ export async function onceAMinute<T>(db: D1Database, key: string, version: strin
   return kept;
 }
 
-/** The times for a release's check. */
+/** The times for a release's check, where an agent reads them too: no page shows them. */
 export const timesToTell = (db: D1Database, version: string): Promise<ToldWaits | null> =>
-  onceAMinute(db, KEPT_TIMES, version, async () => told(await waitFigures(db, version)));
+  onceAMinute(db, KEPT_TIMES, version, () => waitTimes(db, version));
