@@ -134,7 +134,7 @@ export function relay(client: Socket, open: (hello: Hello) => Promise<Opened>, w
   let cancelLongest = wait(LONGEST_STREAM_MS, stopAtLimit);
 
   let cancelSettle = () => {}, cancelCatchUp = () => {};
-  const sendWords = () => { say(words ? { type: "heard", text: words } : { type: "quiet" }); end(); };
+  const sendWords = () => { say(words ? { type: "heard", text: words, ...(decidedMs !== null && { ended_ms_ago: decidedMs }) } : { type: "quiet" }); end(); };
   const settle = () => { cancelSettle(); cancelSettle = wait(!words && catchingUp ? CATCH_UP_MS : WORDS_SETTLED_MS, sendWords); };
   const finishTurn = () => {
     cancelLongest();

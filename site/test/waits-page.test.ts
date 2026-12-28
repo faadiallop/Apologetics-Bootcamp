@@ -362,13 +362,15 @@ async function heardLive() {
   return {
     page,
     async start() { page.click('[data-act="start"]'); await wait(); },
-    // He answers: the sound reaches the loudness mark or stays under it, and then his words are heard.
-    async answer(loud: boolean) {
+    // He answers: the sound reaches the loudness mark or stays under it, and then his words are heard, with how long ago
+    // the last of them ended where the hearing says so.
+    async answer(loud: boolean, ended_ms_ago?: number) {
       microphone!.port.onmessage!({ data: { pcm: new ArrayBuffer(2), loud: loud ? 1 : 0 } });
-      asked!.says({ type: "heard", text: "Go on." });
+      asked!.says({ type: "heard", text: "Go on.", ended_ms_ago });
       await wait();
     },
     waits: () => turns.map((t) => (typeof t.wait_ms === "number" ? "wait" : "none")),
+    lengths: () => turns.map((t) => t.wait_ms),
   };
 }
 
@@ -381,6 +383,41 @@ describe("C20: the page times a wait only from a sound of this answer", () => {
     await t.answer(true);
     // The third turn brings the wait of the first answer, which was loud enough; the fourth has none to bring.
     expect(t.waits()).toEqual(["none", "none", "wait", "none"]);
+  });
+});
+
+describe("the page counts a wait from the end of his last word, as the hearing times it", () => {
+  const AGO = 500;
+  const pass = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+  // His last word ended half a second before the hearing was sure of it, and a sound came with that news. What he says
+  // next brings the wait.
+  async function waitCounted({ loud = true, meanwhile = async (_: OpenedPage) => {} } = {}) {
+    const t = await heardLive();
+    await t.start();
+    await pass(AGO);
+    await meanwhile(t.page);
+    await t.answer(loud, AGO);
+    await t.answer(true);
+    expect(t.lengths()).toHaveLength(3);
+    return t.lengths()[2];
+  }
+  const leaves = async (page: OpenedPage) => { look(page, true); look(page, false); };
+
+  it("and not from a sound that came after it", async () => {
+    expect(await waitCounted()).toBeGreaterThanOrEqual(AGO);
+  });
+
+  it("also where he spoke too softly for the loudness mark", async () => {
+    expect(await waitCounted({ loud: false })).toBeGreaterThanOrEqual(AGO);
+  });
+
+  it("but forgets one he was away for, though a sound came once he was back", async () => {
+    expect(await waitCounted({ meanwhile: leaves })).toBeNull();
+  });
+
+  it("and keeps it where he had left and come back before that word", async () => {
+    expect(await waitCounted({ meanwhile: async (page) => { await leaves(page); await pass(AGO + 100); } })).toBeGreaterThanOrEqual(AGO);
   });
 });
 

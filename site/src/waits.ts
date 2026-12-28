@@ -1,6 +1,8 @@
 // How long a trainee waited for the first sound of the coach's voice, kept for each version of the site, so that whoever
 // releases can see whether the wait became shorter or longer (blueprint #553, D5). A row holds the version, the kind of
 // conversation and the milliseconds, with no time and no name: the order of the rows tells which version came first.
+// Until Dec 28, 2026 the page counted from the last loud sound, which could come after his last word. Those waits are too
+// short to compare with, so they stay in the table "waits", which nothing reads any more.
 
 import type { Mode } from "./sittings";
 
@@ -8,13 +10,13 @@ import type { Mode } from "./sittings";
 const KEPT_OF_A_KIND = 1000;
 
 export const WAITS_TABLE = [
-  `CREATE TABLE IF NOT EXISTS waits (
+  `CREATE TABLE IF NOT EXISTS waits_from_last_word (
   id      INTEGER PRIMARY KEY AUTOINCREMENT,
   version TEXT    NOT NULL,
   mode    TEXT    NOT NULL,
   ms      INTEGER NOT NULL
 )`,
-  "CREATE INDEX IF NOT EXISTS waits_kind ON waits (version, mode, ms)",
+  "CREATE INDEX IF NOT EXISTS waits_from_last_word_kind ON waits_from_last_word (version, mode, ms)",
 ];
 
 // The release deploys the Worker with no database step, so the Worker makes the table itself, as it does for sittings.
@@ -28,7 +30,7 @@ export async function ensureWaits(db: D1Database): Promise<void> {
 export async function keepWait(db: D1Database, version: string, mode: Mode, ms: number): Promise<void> {
   await ensureWaits(db);
   await db
-    .prepare("INSERT INTO waits (version, mode, ms) SELECT ?1, ?2, ?3 WHERE (SELECT COUNT(*) FROM waits WHERE version = ?1 AND mode = ?2) < ?4")
+    .prepare("INSERT INTO waits_from_last_word (version, mode, ms) SELECT ?1, ?2, ?3 WHERE (SELECT COUNT(*) FROM waits_from_last_word WHERE version = ?1 AND mode = ?2) < ?4")
     .bind(version, mode, ms, KEPT_OF_A_KIND)
     .run();
 }
@@ -45,7 +47,7 @@ export type Figures = { replies: number } & Partial<Times>;
 export type WaitFigures = Record<Mode, { live: Figures; before: Figures | null }>;
 
 async function timesOf(db: D1Database, version: string, mode: Mode): Promise<Times> {
-  const rows = await db.prepare("SELECT ms FROM waits WHERE version = ? AND mode = ? ORDER BY ms").bind(version, mode).all<{ ms: number }>();
+  const rows = await db.prepare("SELECT ms FROM waits_from_last_word WHERE version = ? AND mode = ? ORDER BY ms").bind(version, mode).all<{ ms: number }>();
   const ms = rows.results.map((r) => r.ms);
   const n = ms.length;
   return { median_ms: Math.round((ms[Math.floor((n - 1) / 2)]! + ms[Math.ceil((n - 1) / 2)]!) / 2), p90_ms: ms[Math.ceil((9 * n) / 10) - 1]! };
@@ -57,7 +59,7 @@ async function timesOf(db: D1Database, version: string, mode: Mode): Promise<Tim
 export async function waitFigures(db: D1Database, live: string): Promise<WaitFigures> {
   await ensureWaits(db);
   const { results } = await db
-    .prepare("SELECT version, mode, COUNT(*) AS replies, MIN(id) AS first FROM waits GROUP BY version, mode")
+    .prepare("SELECT version, mode, COUNT(*) AS replies, MIN(id) AS first FROM waits_from_last_word GROUP BY version, mode")
     .all<{ version: string; mode: Mode; replies: number; first: number }>();
   const began = new Map<string, number>();
   for (const row of results) began.set(row.version, Math.min(row.first, began.get(row.version) ?? Infinity));
