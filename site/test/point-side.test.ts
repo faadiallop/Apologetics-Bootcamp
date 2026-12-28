@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { coachRequest } from "../src/anthropic";
+import { CHECKED, coachRequest } from "../src/anthropic";
 
 // Run 50933139308 (Islam, both tries): the coach gave as "the member's strongest point" the Christian answer to it
 // ("The Qur'an cannot be the judge that sorts true from corrupted in the Gospel"), so the check and the coaching
@@ -27,8 +27,9 @@ describe("the point the check asks for", () => {
     const { system, tools } = coachRequest("atheism", "practice", "coach");
     const words = system.map((b) => b.text).join("\n");
     const row = (tools.find((t) => t.name === "check_point")!.input_schema as { properties: { row: { description: string } } }).properties.row;
-    expect(row.description).toContain("nor one whose answer only tells them to give an argument and gives none itself");
+    expect(row.description).toContain("nor one whose answer tells them to give an argument without giving it");
     expect(words).toContain("answers no moment: treat it as no row, and give the argument in your own answer");
+    expect(CHECKED.anotherClaims).toContain("and its answer does not just tell them to give an argument, give that row");
     expect(words).toContain("Agree an assertion isn't an argument; give the argument (SOP C)");
   });
 });

@@ -63,7 +63,7 @@ describe("the member's rules, given at each line of his", () => {
     await takeTurn(session, "", models);
     await takeTurn(session, "Why is it on me?", models);
     expect(last()).toMatch(/he makes no argument for his side that no row or recorded answer of his people makes\./);
-    expect(last()).toMatch(/He never says that they have said or think what they have not said to him\. .*where they have not said them, he makes its point as his own if it stands without them, and if it only answers them, he draws on another row\./);
+    expect(last()).toMatch(/He never says that they have said what they have not said to him\. .*where they have not said them, he makes its point as his own if it stands without them, and if it only answers them, he draws on another\./);
   });
 
   // Site round 51583116712: pressed on Philippians 1:23 and on the thief, the Witness explained each with an argument no
