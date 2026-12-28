@@ -55,6 +55,17 @@ describe("the member's rules, given at each line of his", () => {
     for (const sentence of pressedRules().split(/(?<=\.) (?=He may|Any other|When they)/).slice(0, 3)) expect(memberRules()).toContain(sentence);
   });
 
+  // Release run 52361970019 (atheism, both tries): "a miracle is a bigger claim than a guy crossing a river", which no row
+  // says, and "you keep saying everyone knows God deep down", which the trainee never had. Row 92 answers one who does.
+  it("tells him to make no argument that no row makes, and never to put words in the trainee's mouth", async () => {
+    const { models, last } = fake(["Here's Colin. <member>The burden of proof is on you.</member>"]);
+    const session = newPracticeSession("2026-12-28", topic, "a student", "Colin");
+    await takeTurn(session, "", models);
+    await takeTurn(session, "Why is it on me?", models);
+    expect(last()).toMatch(/he makes no argument for his side that no row makes\./);
+    expect(last()).toMatch(/He never says that they have said or think what they have not said to him: where a row answers words of a trainee's .* and they have not said them, he draws on another\./);
+  });
+
   // Site round 51583116712: pressed on Philippians 1:23 and on the thief, the Witness explained each with an argument no
   // row gives ("his being with Christ is when he's raised", "the comma in that verse"), though step 1 says he has none.
   it("says, from practice's own step 1, that he has no reading of a verse no row speaks to", async () => {

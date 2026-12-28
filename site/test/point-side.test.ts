@@ -20,4 +20,15 @@ describe("the point the check asks for", () => {
     expect(row.description).toContain("a row whose member's words make that same claim, never a row on another point of his");
     expect(JSON.stringify(coachRequest("islam", "practice").system)).toContain("A row on another point of his, even a near one, is not its answer. Where no row answers the moment you chose, coach it all the same");
   });
+
+  // Release run 52361970019 (atheism): the coach gave row 35's answer, "Agree an assertion isn't an argument; give the
+  // argument", as what she had left out. It holds no argument, so her own argument, two lines on, was not found to be it.
+  it("is not answered by a row that only tells them to give an argument", () => {
+    const { system, tools } = coachRequest("atheism", "practice", "coach");
+    const words = system.map((b) => b.text).join("\n");
+    const row = (tools.find((t) => t.name === "check_point")!.input_schema as { properties: { row: { description: string } } }).properties.row;
+    expect(row.description).toContain("nor one whose answer only tells them to give an argument and gives none itself");
+    expect(words).toContain("answers no moment: treat it as no row, and give the argument in your own answer");
+    expect(words).toContain("Agree an assertion isn't an argument; give the argument (SOP C)");
+  });
 });

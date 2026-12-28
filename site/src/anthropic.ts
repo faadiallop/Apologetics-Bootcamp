@@ -149,7 +149,7 @@ export function practiceTools(groupId: GroupId): Anthropic.Tool[] {
             description: "The moment that stalled: a claim he made for his side, or a question, not an answer to it, copied word for word from the line of his where it stalled, " +
               "at least six words in a row as he said them. Never words of theirs, and never words joined from two of his lines.",
           },
-          row: { type: "integer", description: "The number of the row of the group's response bank that answers that moment: a row whose member's words make that same claim, never a row on another point of his. 0 when no row answers it." },
+          row: { type: "integer", description: "The number of the row of the group's response bank that answers that moment: a row whose member's words make that same claim, never a row on another point of his, nor one whose answer only tells them to give an argument and gives none itself. 0 when no row answers it." },
           row_says: { type: "string", description: "What the member says in that row, the bank's first cell, copied word for word: at least six words in a row, or all of it when it is shorter. Those words make the claim you quoted; if they make another point of his, choose the row whose words make it, or another moment that a row makes." },
           next_words: { type: "string", description: "A few of their next words to him after that moment, copied exactly as they said them from their first turn after it. Empty when they said none." },
           answer: { type: "string", description: "That row's answer, in one or two plain spoken sentences to them, adding nothing to the row. Do not say whether they gave it. Empty when no row answers the moment and you give your own in own_answer." },
