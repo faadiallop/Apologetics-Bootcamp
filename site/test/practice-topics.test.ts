@@ -99,6 +99,7 @@ describe("a practice's topic, for the kind of member it is played with", () => {
       ["latter-day-saints", "church-lost", 110, [100, 154, 156]], // nothing is free, or grace is
       ["latter-day-saints", "many-churches", 89, [74]], // no church can be the only true one, or one can be found by its marks
       ["latter-day-saints", "many-churches", 93, [41, 78, 120, 137]], // he prayed and heard nothing, or he is sure
+      ["latter-day-saints", "church-lost", 93, [173]], // he isn't sure of the church, or no one has Jesus without it
     ];
     for (const [group, topic, one, others] of both) {
       const has = practiceMembers(group).map((member) => {
@@ -140,13 +141,13 @@ describe("a practice's topic, for the kind of member it is played with", () => {
   });
 
   // The fewest that any kind of member had on a topic was four, until the topics were filled out from the groups' own
-  // sources (Dec 25, 2026). It is eight now, and six for the Anglo-Catholic, who says neither church's own rows.
+  // sources (Dec 25, 2026). It is eight now, and seven for the Anglo-Catholic, who says neither church's own rows.
   it("gives no kind of member in any group a row marked with another's name, and each enough to say", () => {
     for (const g of GROUP_IDS) {
       const claims = new Map(bankClaims(g));
       for (const t of PRACTICE_TOPICS[g]) for (const member of practiceMembers(g)) {
         const { rows } = start(g, t.id, member).topic;
-        expect(rows.length, `${g}, ${t.id}, ${member}`).toBeGreaterThanOrEqual(member === "Anglo-Catholic" ? 6 : 8);
+        expect(rows.length, `${g}, ${t.id}, ${member}`).toBeGreaterThanOrEqual(member === "Anglo-Catholic" ? 7 : 8);
         for (const other of practiceMembers(g).filter((m) => m !== member))
           for (const r of rows) expect(claims.get(r)!.startsWith(`*${other}:*`), `${g}, ${t.id}, ${member}: row ${r} is the ${other}'s`).toBe(false);
       }

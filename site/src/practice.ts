@@ -167,8 +167,8 @@ export const NOT_HELD: Partial<Record<GroupId, Record<string, { denies?: string;
   // Two older rows are one kind's each. Row 46 is a Christian friend's question, which only the layperson passes on. Row 108,
   // that Paul passed on a tradition older than he, is a scholar's; to the rest he would learn from no man (178).
   islam: {
-    // He knows few verses, so not the commentators (81, 82), a word of Arabic or Hebrew (23, 213), old manuscripts, Josephus
-    // and the Gnostics (80, 135, 136), or what teachers say more than laypeople (121, 131).
+    // He knows few verses, so not the commentators (81, 82), what a verse's Arabic or Hebrew means (23, 213), old manuscripts,
+    // Josephus and the Gnostics (80, 135, 136), or what teachers say more than laypeople (121, 131).
     Layperson: { ...NEVER_ON_THE_CROSS, rows: [23, 80, 81, 82, 108, 121, 131, 135, 136, 213] },
     // He goes out to talk of the differences (183) and argues from the Christian's Bible: it isn't forbidden him (181), and
     // no one has warned him off (202).
@@ -176,8 +176,9 @@ export const NOT_HELD: Partial<Record<GroupId, Record<string, { denies?: string;
     // To him the Qur'an charges the readers and not the words (his row 127), so not those that say that the books were lost
     // or changed (1, 8, 20, 26, 79, 113, 114, 117, 122, 125, 211, 236); 4, 80 and 118 tell only what the copies show. Nicaea
     // didn't choose the Gospels (115), and the Gospel of Barnabas is a forgery (123, 220): Ali Ataie, SeekersGuidance, May 10,
-    // 2015, and July 15, 2013. He reads the Bible (181).
-    Academic: { ...NEVER_ON_THE_CROSS, rows: [1, 8, 20, 26, 46, 79, 113, 114, 115, 117, 122, 123, 125, 178, 181, 211, 220, 236] },
+    // 2015, and July 15, 2013. He reads the Bible, and doesn't fear that Christians will make him
+    // doubt (181, 202).
+    Academic: { ...NEVER_ON_THE_CROSS, rows: [1, 8, 20, 26, 46, 79, 113, 114, 115, 117, 122, 123, 125, 178, 181, 202, 211, 220, 236] },
     // Prophets never sin (73: shiastudies.com, "Hazrat Adam (AS): Infallible or Sinner?"). He leans on no Sunni authority (26,
     // 81, 214), and grants that much of the Gospel remains, with the true books kept for the Mahdi (125, 210). He asks
     // through the Prophet and the Imams (152: seratonline.com, Dec 15, 2024), ranks Muhammad first (240: al-Kafi, vol. 1,
@@ -188,15 +189,16 @@ export const NOT_HELD: Partial<Record<GroupId, Record<string, { denies?: string;
     // The crucifixion is no doubtful thing to him, nor was another in Jesus' place (135, 136, 238; 123, by a book that says so:
     // Mirza Ghulam Ahmad, Jesus in India, p. 30). The sign of Jonah came true, and needs no set number of hours (36, so not
     // 137: Review of Religions, Apr 9, 2015). Jesus died and won't come back himself (176), and the dead whom he raised were
-    // dead in spirit (170: Al Hakam, July 14, 2023). He reads the Gospels, and his people invite Christians to speak (181, 202: Al Hakam, Dec 23,
-    // 2022). He blames Paul for Jesus' being called God (227), and puts Muhammad above every prophet (240: Malfoozat, vol. II, p. 174).
+    // dead in spirit (170: Al Hakam, July 14, 2023). He reads the Gospels, and his people invite Christians to speak (181,
+    // 202: Al Hakam, Dec 23, 2022). He blames Paul for Jesus' being called God (227), and puts Muhammad above every prophet
+    // (240: Malfoozat, vol. II, p. 174).
     Ahmadi: { denies: "that another man was made to look like Jesus, that God took Jesus up to heaven alive, or that Jesus himself will come back", rows: [16, 46, 62, 78, 84, 85, 86, 108, 123, 135, 136, 137, 170, 176, 181, 202, 227, 238, 240] },
     // Hadith, the old teachers and their chains of narrators (120, 121, 143, 162, 181, 214). Jesus' body was on the cross, his
     // life already ended (138, 140), so not 56 or 62, nor that it is in doubt or was another's (123, 135, 136, 238); and no one
-    // waits for him to come back (176). By Rashad Khalifa, whom row 140 follows, two verses were added to the written Qur'an (114, 241: Appendix
-    // 24), we are on earth for a crime of our own (154, 215: Appendix 7), "We" is God with his angels (221: Appendix 10), and no
-    // messenger ranks above another (220: Appendix 24). Prophets sinned (153: Quran Talk Blog, Oct 13, 2023), Q 6:115 is of the
-    // Qur'an itself (124), and for a belief he does want a verse of it (125).
+    // waits for him to come back (176). By Rashad Khalifa, whom row 140 follows, two verses were added to the written Qur'an
+    // (114, 241: Appendix 24), we are on earth for a crime of our own (154, 215: Appendix 7), "We" is God with his angels (221:
+    // Appendix 10), and no messenger ranks above another (220: Appendix 24). Prophets sinned (153: Quran Talk Blog, Oct 13,
+    // 2023), Q 6:115 is of the Qur'an itself (124), and for a belief he does want a verse of it (125).
     "Quran-only": { denies: "that another man was made to look like Jesus, or that Jesus himself will come down again", rows: [26, 46, 56, 62, 78, 81, 82, 84, 85, 86, 88, 89, 108, 114, 120, 121, 123, 124, 125, 135, 136, 143, 153, 154, 162, 176, 181, 214, 215, 220, 221, 238, 241] },
   },
   // Row 48, an older one, tells what held a man who left: to doubt is to be put out, with the elders watching. A Witness in
@@ -216,8 +218,8 @@ export const NOT_HELD: Partial<Record<GroupId, Record<string, { denies?: string;
   "jewish-people": {
     // He lost his belief, and to him no one will drop from the sky (157, 113), so not those that speak from faith or from
     // keeping the Torah. He has never read Isaiah 53, so not those that argue its Hebrew and its old readers (3, 17, 54, 55, 58,
-    // 59, 62, 83, 90), nor Rashi on Genesis (147).
-    "Secular Jew": { rows: [3, 17, 21, 22, 39, 54, 55, 58, 59, 62, 64, 82, 83, 85, 89, 90, 122, 131, 132, 134, 147, 148, 149, 165, 177, 182, 183, 184, 186, 194] },
+    // 59, 62, 83, 90), nor Rashi on Genesis (147). To him Jesus was a good Jew (20, 36, so not 165).
+    "Secular Jew": { rows: [3, 17, 21, 22, 39, 54, 55, 58, 59, 62, 64, 74, 82, 83, 85, 89, 90, 122, 131, 132, 134, 147, 148, 149, 165, 177, 182, 183, 184, 186, 194] },
     // He knows Rashi: Isaiah's servant is Israel, who atoned for the nations (58, so not 17, 19 or 151), and God himself stood
     // with Abraham, whose three visitors were angels (147, so not 76, where the angel speaks as the LORD). Jesus kept the Torah
     // (20, so not 165). A gentile may worship as Christians do (133, so not 48). He does believe in God (138).
@@ -241,10 +243,11 @@ export const NOT_HELD: Partial<Record<GroupId, Record<string, { denies?: string;
   // ever lived (162, 202). The philosophy student and the naturalist hold that logic was there before minds, and
   // that nature's order must be assumed (34, 81, 88); the others, that logic is ours, and that the order has been seen to hold
   // (3, 4, 23, 42, 87, 194). To some, good and evil hold whatever anyone thinks (117, so not 25, 32, 39, 41, 60 or 61), or harm
-  // measures them for all (45, so not 39, 60 or 61); to others neither is so (and not 118, by which some things are always wrong).
+  // measures them for all (45, so not 39, 60 or 61); to others neither is so, and to two of these nothing is always wrong (so not 118).
   atheism: {
-    // Religion was "the biggest non-issue" at home, and he takes no side (205, 159), so he calls himself nothing (15, 113, 127, 175,
-    // 189) and doesn't argue that no God is there (82, 130, 133). He is unpracticed: no philosophers (62, 83, 90).
+    // Religion was "the biggest non-issue" at home (205, so not 112), and he takes no side (159), so he calls himself nothing
+    // (15, 113, 127, 175, 189) and doesn't argue that no God is there (82, 130, 133). He is unpracticed: none of the hardest
+    // philosophy (62, 83, 90).
     "Casual unbeliever": { rows: [15, 34, 39, 45, 62, 81, 82, 83, 88, 90, 112, 113, 117, 126, 127, 130, 133, 138, 151, 175, 182, 189, 195, 197, 202] },
     // He wants to debate (175), and to win: no kind parting (190).
     "Online atheist": { rows: [34, 39, 45, 81, 88, 117, 138, 150, 162, 175, 182, 190, 197] },
@@ -267,8 +270,9 @@ export const NOT_HELD: Partial<Record<GroupId, Record<string, { denies?: string;
     // say that no God is there (1, 15, 82, 113, 127, 130, 133, 175, 189).
     Agnostic: { denies: "that he is an atheist, or that he knows there is no God", rows: [1, 15, 34, 39, 45, 81, 82, 88, 113, 117, 127, 130, 133, 151, 175, 182, 189, 191, 195, 197, 202] },
     // He believes "undoubtedly in one creator," a force that is love, and many lives (158, 177, 121, 153). To him people are
-    // good, and all religions hold the same values (58, 158, so not 25 or 85).
-    "Spiritual but not religious": { denies: "that he is an atheist, that nothing is there beyond matter, or that death is the end", rows: [1, 8, 13, 14, 15, 25, 30, 34, 39, 45, 48, 79, 81, 82, 85, 88, 92, 93, 94, 101, 111, 113, 117, 119, 122, 124, 125, 126, 127, 128, 129, 130, 133, 135, 138, 151, 155, 160, 165, 175, 189, 190, 191, 195, 202, 209, 217, 218] },
+    // good, and all religions hold the same values (58, 158, so not 25 or 85). He mocks no one (62), and doesn't argue the
+    // atheist's side (89, 93, 101, 107).
+    "Spiritual but not religious": { denies: "that he is an atheist, that nothing is there beyond matter, or that death is the end", rows: [1, 8, 13, 14, 15, 25, 30, 34, 39, 45, 48, 62, 79, 81, 82, 85, 88, 89, 92, 93, 94, 101, 107, 111, 113, 117, 119, 122, 124, 125, 126, 127, 128, 129, 130, 133, 135, 138, 151, 155, 160, 165, 175, 189, 190, 191, 195, 202, 209, 217, 218] },
   },
   "icon-veneration": {
     // A wonder is God's own sign to him (52, so not 76 or 116). His church has icons and no statues (18, 31, 41), and he
@@ -291,20 +295,21 @@ export const NOT_HELD: Partial<Record<GroupId, Record<string, { denies?: string;
     "Anglo-Catholic": { denies: "that anyone must venerate an image", rows: [29, 92, 122, 160] },
   },
   "latter-day-saints": {
-    // Grace is what they came to teach, so neither gives up on himself (103). One who prays and hears nothing is at fault (86), or waits for years (151).
+    // Grace is what they came to teach, so neither gives up on himself (103). One who prays and hears nothing is at fault (86),
+    // or waits for years (151).
     "Junior missionary": { rows: [86, 103] },
     // John lost the authority to run the church (his row 55, so not 20).
     "Senior missionary": { rows: [20, 103, 151] },
     // The gospel stayed on the earth, and the priesthood was lost (his rows 43 and 44, so not 26). He is home, so he says nothing
-    // that a pair says at work (114, 117, 139, 141, 157); nor do the two below, though the active member may ask his stake
+    // that a pair says at work (114, 117, 118, 139, 141, 157); nor do the two below, though the active member may ask his stake
     // president (139).
-    "Returned missionary": { rows: [26, 114, 117, 139, 141, 151, 157] },
-    "Active member": { rows: [86, 114, 117, 141, 157] },
+    "Returned missionary": { rows: [26, 114, 117, 118, 139, 141, 151, 157] },
+    "Active member": { rows: [86, 114, 117, 118, 141, 157] },
     // He is "just not sure," has had no answer to his prayers, can't hold that one church is the true one, and wonders about an
-    // apostasy today (93, 94, 89, 59), so not those that are sure of it all (41, 74, 78, 120, 137 and the rest).
-    "Fading member": { rows: [15, 33, 40, 41, 73, 74, 78, 85, 86, 88, 97, 103, 111, 114, 116, 117, 118, 120, 136, 137, 139, 141, 151, 157, 164, 166] },
+    // apostasy today (93, 94, 89, 59), so not those that are sure of it all (41, 74, 78, 120, 137, 173 and the rest).
+    "Fading member": { rows: [15, 33, 40, 41, 73, 74, 78, 85, 86, 88, 97, 103, 111, 114, 116, 117, 118, 120, 136, 137, 139, 141, 151, 157, 164, 166, 173] },
     // To him there was no Great Apostasy, and all religion is man's work (60, 98). What is left to him is the quarrels of
-    // Christians and of their Bible (35, 146, 175).
+    // Christians (35, 175), and that their Bible was once unfinished (146).
     "Ex-member, done with religion": { denies: "that his old church, or any other, is the true one, that Joseph Smith or any man since was God's prophet, or that Christ's church was lost and then restored", only: [35, 146, 175] },
   },
 };
@@ -326,10 +331,10 @@ function marks(group: GroupId): Map<number, { kind?: string; church?: string }> 
   return marked;
 }
 
-/** Whether a kind of member says a row: not when it is marked as another kind's or the other church's, or has no mark and
- *  is left off for his kind (NOT_HELD). Every kind was once given them all, and a Sunni layperson who had said that another
- *  man was crucified in Jesus' place went on to say that Jesus himself swooned on the cross, which is the Ahmadi's
- *  (release run 51723506915). */
+/** Whether a kind of member says a row: not when it is marked as another kind's or the other church's, or is left off for
+ *  his kind (NOT_HELD). Every kind was once given them all, and a Sunni layperson who had said that another man was
+ *  crucified in Jesus' place went on to say that Jesus himself swooned on the cross, which is the Ahmadi's (release run
+ *  51723506915). */
 export function saidBy(group: GroupId, member: string): (row: number) => boolean {
   const marked = marks(group), { rows = [], only } = NOT_HELD[group]?.[member] ?? {};
   return (row) => {

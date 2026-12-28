@@ -46,6 +46,16 @@ describe("each group's further responses", () => {
     }
   });
 
+  // Release run 52361970019 (atheism): "you keep saying everyone knows God deep down", which the trainee never had. The member is
+  // told that a row which opens with "Of" answers their words (engine.ts, memberNote). So a row that answers them opens so and
+  // names them, or says "if you say": no other row tells them what they said. His sources' own words are theirs, and stay.
+  it("tell the trainee nothing that they said, unless the row opens by naming it", () => {
+    for (const g of GROUP_IDS) for (const [n, says] of rowsOf(more(g))) {
+      const ours = says.replace(/"[^"]*"/g, "").replace(/\([^)]*\)/g, "");
+      if (!/^(?:\*[^*]+\*:? *)?Of\b/.test(ours)) expect(ours.match(/(?<!\b(?:if|when|what) )\byou\b(?: look at me and)? (?:ask|say|said)\b/i)?.[0], `${g}, row ${n}`).toBeUndefined();
+    }
+  });
+
   it("are given to no training", () => {
     for (const g of GROUP_IDS) {
       const training = text(coachRequest(g).system);
