@@ -12,6 +12,18 @@ export interface Topic {
   denies?: string;
 }
 
+/** The first and last numbers of the rows that pull request #552 added to the end of each bank's first table, which say
+ *  what members answer to the bank's own replies. Haiku's training leaves them out, to keep its requests short
+ *  (blueprint #391, D13). Rows added since then stay in, so the range is closed. */
+export const GATHERED_FOR_PRACTICE: Record<GroupId, [number, number]> = {
+  islam: [79, 112],
+  "jehovahs-witnesses": [67, 92],
+  "jewish-people": [52, 82],
+  atheism: [81, 104],
+  "icon-veneration": [60, 79],
+  "latter-day-saints": [21, 41],
+};
+
 export const PRACTICE_TOPICS: Record<GroupId, Topic[]> = {
   islam: [
     { id: "bible-changed", name: "Was the Bible changed?", rows: [4, 8, 10, 15, 18, 20, 26, 31, 32, 33, 34, 41, 42, 46, 79, 80, 83] },

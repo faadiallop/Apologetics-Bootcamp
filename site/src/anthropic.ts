@@ -5,9 +5,10 @@ import { coachSystem, practiceSystem } from "./materials";
 import type { Part } from "./materials";
 import { DRILLS, SAVE_SCHEMAS, SAVE_TOOLS, combineSaves, forTheTool, saveFrom } from "./card";
 import type { GroupId, SaveTool } from "./card";
-import { PRACTICE_TOPICS, bankClaims, ownMaterial, practiceMembers } from "./practice";
+import { GATHERED_FOR_PRACTICE, PRACTICE_TOPICS, bankClaims, ownMaterial, practiceMembers } from "./practice";
 import type { Mode } from "./sittings";
 import { coachFor } from "./coach";
+import { isHaiku } from "./coach-name.mjs";
 import type { Coach } from "./coach";
 import type { Usage } from "./pricing";
 import type { ChatMessage } from "./round";
@@ -192,7 +193,7 @@ export const CARD_AND_THINKING_ROOM_TOKENS = 16000;
 const cachedForAnHour = (text: string) => ({ type: "text" as const, text, cache_control: { type: "ephemeral" as const, ttl: "1h" as const } });
 
 export function coachRequest(groupId: string, mode: Mode = "training", part: Part = "member", coach: Coach = coachFor(mode)) {
-  const blocks: string[] = mode === "practice" ? practiceSystem(groupId, part) : coachSystem(groupId);
+  const blocks: string[] = mode === "practice" ? practiceSystem(groupId, part) : coachSystem(groupId, isHaiku(coach) ? GATHERED_FOR_PRACTICE[groupId as GroupId] : undefined);
   // One of the two helps (blueprint #391, D3), at the end of the part every group shares.
   if (coach.helps) blocks[0] += "\n\nThe rules in this system prompt hold for the whole conversation.";
   return {
