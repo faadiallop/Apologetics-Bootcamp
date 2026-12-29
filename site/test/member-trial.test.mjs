@@ -4,8 +4,9 @@ import { given, playTalk } from "../rounds/member-trial/given.mjs";
 import { MOMENTS } from "../rounds/member-trial/moments.mjs";
 import { inTurn, memberWords, sayLine, tally, wordTimes } from "../rounds/member-trial/run.mjs";
 import { STOCK, VERSIONS, brief, faultsIn, readMove, recordOf, refuseMove, talk } from "../rounds/member-trial/versions.mjs";
+import { coachRequest } from "../src/anthropic";
 import { PRACTICE_START, newPracticeSession, takeTurn } from "../src/engine";
-import { bankClaims, practiceMembers, topicRowsFor } from "../src/practice";
+import { bankClaims, moreFor, practiceMembers, topicRowsFor } from "../src/practice";
 
 const at = (id) => given(MOMENTS.find((m) => m.id === id));
 const out = (text, usd = 0.01) => ({ text, usd, heard: [...text].map((_, i) => [i + 1, (i + 1) * 10]), end: text.length * 10 });
@@ -24,6 +25,14 @@ describe("the member trial's moments", () => {
       for (const row of m.bears) expect(mine, `${m.id}: ${row} bears on it`).toContain(String(row));
       // The talk so far keeps his rules itself, so that no version is judged for what it was handed.
       for (const [who, line] of m.lines) if (who === "him") expect(faultsIn(line, { ...g, moment: { ...m, lines: [] } }).filter((f) => !/neither/.test(f)), `${m.id}: ${line}`).toEqual([]);
+    }
+  });
+  it("give today's member the further rows that the site gives him, those that answer the last words among them", () => {
+    for (const m of MOMENTS) {
+      const { topic } = given(m);
+      expect(topic.more, m.id).toEqual(moreFor(m.group, topic, m.member));
+      const his = coachRequest(m.group, "practice", "member", undefined, topic.more).system.map((b) => b.text).join("\n");
+      for (const row of m.bears) expect(his, `${m.id}: row ${row}`).toMatch(new RegExp(`^\\| *${row} *\\|`, "m"));
     }
   });
   it("are given in turn across the groups", () => {

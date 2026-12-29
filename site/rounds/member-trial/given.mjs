@@ -6,12 +6,13 @@ import { materialFor } from "./versions.mjs";
 
 /** All a version is given for a moment, from the group's own material as the site has it. */
 export function given(moment) {
-  const topic = PRACTICE_TOPICS[moment.group].find((t) => t.id === moment.topic);
+  const listed = PRACTICE_TOPICS[moment.group].find((t) => t.id === moment.topic);
+  const topic = { ...listed, more: moreFor(moment.group, listed, moment.member) };
   const kinds = personas(moment.group);
   const how = sharedBank.split("\n").map((l) => l.split("|").map((c) => c.trim())).find((c) => c[2] === moment.member && kinds.includes(c[2]))?.[3] ?? "";
   const names = keptNames(moment.lines.filter(([who]) => who === "them").map(([, words]) => words), moment.name);
   // As the site gives them to today's member: his group's bank, and of its further responses those for this practice.
-  const more = Object.values(moreFor(moment.group, topic, moment.member)).flat(), left = new Set(furtherRows(moment.group).filter((n) => !more.includes(n)));
+  const more = Object.values(topic.more).flat(), left = new Set(furtherRows(moment.group).filter((n) => !more.includes(n)));
   const claims = bankClaims(moment.group).filter(([n]) => !left.has(n)), theirs = ownMaterial(moment.group).theirs, on = new Set(topic.rows);
   const says = saidBy(moment.group, moment.member);
   const cells = (keep) => claims.filter(keep).map(([n, cell]) => ({ code: String(n), words: cell.replace(/[*_]/g, "") }));
