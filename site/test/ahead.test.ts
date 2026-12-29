@@ -339,10 +339,22 @@ describe("C6: at most three replies are begun in one answer, and none where none
   it("counts a failed try among the three, and does not try the same words again", async () => {
     coach = failing;
     await listen();
-    await run("one", "one two", "one", "One.", "one two", "one two three", "four");
+    // The first words come back with fewer than three tries made, so only their failure keeps them from another.
+    await run("one", "one two", "One.");
+    expect(asked.length).toBe(2);
+    await run("one two three", "four");
     expect(asked.length).toBe(3);
     await endAndHear("four");
     expect(told()).toEqual([{ type: "heard", text: "four" }]);
+  });
+
+  it("sends only the words when the coach has failed by the end of the answer", async () => {
+    coach = failing;
+    await listen();
+    await run(HELD);
+    expect(asked.length).toBe(1);
+    await endAndHear();
+    expect(told()).toEqual([{ type: "heard", text: FINAL }]);
   });
 
   it("begins one below the level for nothing, and one for the same words only once", async () => {
@@ -471,6 +483,17 @@ describe("C8: with the level off, or never reached, all is as today", () => {
       return turnEvents();
     };
     expect(await given(ON)).toBe(await given("training=off practice=off"));
+  });
+
+  it.each([["off", 0], ["0.5", 1]])("takes a practice's level from its own, here %s, whatever training's is", async (level, times) => {
+    env.ASK_AHEAD = `training=0.5 practice=${level}`;
+    addSession("practice-1", { mode: "practice", roundStart: 1 });
+    addSitting("practice-1");
+    db.exec("UPDATE sittings SET mode = 'practice' WHERE session_id = 'practice-1'");
+    await listen("practice-1");
+    says(HELD, 0.6);
+    await settle();
+    expect(asked.length).toBe(times);
   });
 
   it("ships off for both, and takes a level from 0.3 to 0.8 for each", () => {
