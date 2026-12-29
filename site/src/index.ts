@@ -4,7 +4,7 @@ import { makeAnswerCheck, makeBridgeCheck, makeFitCheck } from "./point-check";
 import { generateCode, hashCode, openCode, sealCode, same } from "./auth";
 import { GROUP_IDS, checkCard, dayIn, endsAPart, freshCard, lessonUnderWay, mergeCard, withCounts, zoneOf } from "./card";
 import type { GroupId } from "./card";
-import { PRACTICE_START, messagesFor, newPracticeSession, newSession, nextSitting, resumeTurn, sameDrillTurn, takeTry, takeTurn } from "./engine";
+import { PRACTICE_START, messagesFor, newPracticeSession, newSession, nextSitting, resumeTurn, sameDrillTurn, sittingNotes, takeTry, takeTurn } from "./engine";
 import { keepPrepared, markLeave, takePrepared } from "./prepared";
 import { tryFinish } from "./ending";
 import type { Keep, Session } from "./engine";
@@ -322,16 +322,24 @@ const WHY_BROWSER = ["not downloaded", "couldn't download", "can't run", "failed
 // What made the new voice on his device: its graphics chip or its processor.
 const VOICE_CHIPS = ["webgpu", "cpu"];
 
-async function turn(request: Request, env: Env, user: User, ctx: ExecutionContext): Promise<Response> {
-  const body = (await request.json().catch(() => null)) as
-    | { session_id?: string; group?: string; text?: string; wait_ms?: unknown; voice?: unknown; voice_why?: unknown; voice_chip?: unknown; resume?: unknown; again?: unknown; tz?: unknown; new_sitting?: unknown; skip?: unknown;
-        practice?: { topic?: unknown; member?: unknown } }
-    | null;
-  const previousWait = typeof body?.wait_ms === "number" && body.wait_ms >= 0 && body.wait_ms < 600_000 ? Math.round(body.wait_ms) : undefined;
+type TurnBody =
+  | { session_id?: string; group?: string; text?: string; wait_ms?: unknown; voice?: unknown; voice_why?: unknown; voice_chip?: unknown; resume?: unknown; again?: unknown; tz?: unknown; new_sitting?: unknown; skip?: unknown;
+      practice?: { topic?: unknown; member?: unknown } }
+  | null;
+
+// What the page says of the reply before: how long he waited for it, and which voice he heard it in.
+function before(body: TurnBody) {
+  const wait = typeof body?.wait_ms === "number" && body.wait_ms >= 0 && body.wait_ms < 600_000 ? Math.round(body.wait_ms) : undefined;
   // Which voice he heard that reply in (blueprint #537, C27). Only the page's own words for it are logged.
-  const previousVoice = body?.voice === "new" || body?.voice === "browser" ? body.voice : undefined;
-  const previousVoiceWhy = previousVoice === "browser" ? WHY_BROWSER.find((why) => why === body?.voice_why) : undefined;
-  const previousVoiceChip = previousVoice === "new" ? VOICE_CHIPS.find((chip) => chip === body?.voice_chip) : undefined;
+  const voice = body?.voice === "new" || body?.voice === "browser" ? body.voice : undefined;
+  const why = voice === "browser" ? WHY_BROWSER.find((why) => why === body?.voice_why) : undefined;
+  const chip = voice === "new" ? VOICE_CHIPS.find((chip) => chip === body?.voice_chip) : undefined;
+  return { wait, voice, why, chip };
+}
+
+/** All that a turn does before the coach is asked: what it reads, and whether he may go on. It writes nothing but the
+ *  tables it may have to make. extra: a read of the caller's own, made in the same trip. */
+async function weigh(request: Request, env: Env, user: User, body: TurnBody, extra?: D1PreparedStatement) {
   let text = (body?.text ?? "").trim();
   const resuming = body?.resume === true && Boolean(body?.session_id);
   const skipping = body?.skip === true && Boolean(body?.session_id) && !resuming;
@@ -358,7 +366,7 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
   };
   const making = user.owner ? [] : sittingsToMake(env.DB);
   const asking = [reads.stands, reads.own, reads.card, reads.spend, ...(reads.sitting ? [reads.sitting] : [])];
-  const answers = await env.DB.batch([...making, ...asking.map((r) => r.statement)]);
+  const answers = await env.DB.batch([...making, ...asking.map((r) => r.statement), ...(extra ? [extra] : [])]);
   if (making.length) sittingsMade(env.DB);
   const [standsRow, ownRow, cardRow, spendRow, sittingRow] = answers.slice(making.length).map((a) => a.results[0] ?? null);
   const stands = reads.stands.from(standsRow);
@@ -373,6 +381,9 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
   // The trainee's second try, made in words or skipped (blueprint #511, D6): it is not a turn of the coach's.
   let trying = false;
   let lastTurnAt = 0;
+  // All that the coach is given of the saved conversation. The coaching made ready for a practice is written into the
+  // saved session while the trainee answers, and is no change in what he was given (src/prepared.ts).
+  let saved: unknown = null;
   let leftRound: number | null = null;
 
   if (id) {
@@ -383,6 +394,8 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
     const row = found;
     group = row.grp;
     session = JSON.parse(row.state) as Session;
+    const { preparing: _preparing, prepared: _prepared, ...unprepared } = session;
+    saved = unprepared;
     lastTurnAt = row.updated_at;
     const laterDay = dayIn(row.updated_at, zone) !== today;
     trying = !resuming && Boolean(session.second) && Boolean(text || skipping);
@@ -458,9 +471,24 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
       left: sittingsLeft(goesOn ? started : { today: started.today + 1, month: started.month + 1 }) };
   }
 
-  const sessionId = id!;
+  return {
+    body, user, id: id!, group, session, text, trying, sitting, sameConversation, leftRound, today, zone, now, resuming, skipping, practice,
+    extra: extra ? (answers.at(-1)!.results[0] ?? null) : null,
+    given: JSON.stringify([saved, newest().body, newest().fields, text, sittingNotes(sitting?.plan)]),
+  };
+}
 
-  const began = now.getTime();
+type Turn = Exclude<Awaited<ReturnType<typeof weigh>>, Response>;
+
+/** The coach's reply to a turn that has been weighed: he is asked (ask), the turn is saved with what the page says of the
+ *  reply before (save), and what it left under way is finished (finish). wanted: asked before each call of the coach's,
+ *  and false once the reply has been thrown away. */
+function replyTo(env: Env, turn: Turn, bridge: boolean, wanted: () => boolean = () => true) {
+  const { user, body, group, session, text, trying, today, zone, resuming, skipping, practice } = turn;
+  const sessionId = turn.id, id = turn.id;
+  // The turn as it is saved. A reply begun ahead is saved as the check made at the end of his answer finds it.
+  let at = turn;
+  const began = turn.now.getTime();
   let firstWordMs: number | null = null;
   type Call = { role: UsageRole; model: string; usage: Usage; cost: number; doneMs: number };
   const used: Call[] = [];
@@ -469,7 +497,7 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
       `INSERT INTO usage (user_id, session_id, day, at, role, model, input_tokens, output_tokens, cache_read_tokens, cache_write_tokens, cost_micros)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     ).bind(
-      user.id, sessionId, day(now), now.getTime(), u.role, u.model,
+      user.id, sessionId, day(at.now), at.now.getTime(), u.role, u.model,
       u.usage.input_tokens ?? 0, u.usage.output_tokens ?? 0,
       u.usage.cache_read_input_tokens ?? 0, u.usage.cache_creation_input_tokens ?? 0, u.cost,
     );
@@ -483,27 +511,24 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
     if (turnWritten) lateWrites.push(env.DB.batch([
       usageWrite(call),
       env.DB.prepare("UPDATE sessions SET cost_micros = cost_micros + ? WHERE id = ?").bind(call.cost, sessionId),
-      ...(sitting ? [env.DB.prepare("UPDATE sittings SET cost_micros = cost_micros + ? WHERE id = (SELECT MAX(id) FROM sittings WHERE user_id = ? AND session_id = ?)").bind(call.cost, user.id, sessionId)] : []),
+      ...(at.sitting ? [env.DB.prepare("UPDATE sittings SET cost_micros = cost_micros + ? WHERE id = (SELECT MAX(id) FROM sittings WHERE user_id = ? AND session_id = ?)").bind(call.cost, user.id, sessionId)] : []),
     ]).catch((error) => console.error(JSON.stringify({ event: "cost not kept", user: user.id, session: sessionId, cost_usd: call.cost / 1_000_000, error: String(error).slice(0, 300) }))));
   };
   const mode = session.mode ?? "training";
-  const findAnswer = mode === "practice" && !onSubscription(env, request) ? makeAnswerCheck(env.ANTHROPIC_API_KEY, record) : undefined;
+  const findAnswer = mode === "practice" && !bridge ? makeAnswerCheck(env.ANTHROPIC_API_KEY, record) : undefined;
   const bridgeUrl = env.COACH_BRIDGE_URL || "http://127.0.0.1:8788";
   // The bridge asks the check itself for the ending's claim, so only the second try asks it from here (issue #522).
-  const findInTry = findAnswer ?? (mode === "practice" && onSubscription(env, request) ? makeBridgeCheck(bridgeUrl) : undefined);
-  const models = onSubscription(env, request)
+  const findInTry = findAnswer ?? (mode === "practice" && bridge ? makeBridgeCheck(bridgeUrl) : undefined);
+  const models = bridge
     ? makeBridgeModels(bridgeUrl, id, group, record, mode, findInTry)
     : makeModels(env.ANTHROPIC_API_KEY, group, record, mode, findAnswer, mode === "practice" ? makeFitCheck(env.ANTHROPIC_API_KEY, record) : undefined);
   // A second try is offered only while the sitting has a turn left for it and its cost is under the practice's stop; the
   // owner has no sittings, so none of these limits (blueprint #511, C30).
+  const sitting = turn.sitting;
   const canTry = () =>
     !sitting || (sitting.counts.turns < CAPS[mode].ceilingTurns && sitting.counts.costMicros + used.reduce((sum, u) => sum + u.cost, 0) < CAPS[mode].ceilingMicros);
 
   const ready = takePrepared(env.DB, id, session);
-
-  const { readable, writable } = new TransformStream<Uint8Array, Uint8Array>();
-  const writer = writable.getWriter();
-  const send = (body: unknown) => writer.write(event(body)).catch(() => {});
 
   // The coaching made ready once the member has taken his leave and his line has been sent (src/prepared.ts).
   const makeReady = async (begun: number) => {
@@ -524,6 +549,8 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
     console.log(JSON.stringify({ event: "coaching made ready", user: user.id, session: sessionId, group, made_ms: madeMs, calls: calls.map((u) => u.role + ":" + u.model), ms: Date.now() - at, cost_usd: calls.reduce((sum, u) => sum + u.cost, 0) / 1_000_000, error }));
   };
 
+  // The wait to keep, set once its turn is saved.
+  let wait: number | undefined;
   let cardWrite: { body: string; fields: string | null } | null = null;
   let partEnded = false;
   const keep: Keep = async (save, ended, member) => {
@@ -546,12 +573,8 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
     return { card, fields: problems.length ? null : merged, problems, before: newest.fields };
   };
 
-  // The page drops a round it still shows when the answer comes from another session than the one it asked with.
-  if (body?.session_id && id !== body.session_id) void send({ moved: true });
-
-  // The wait to keep, set once its turn is saved.
-  let wait: number | undefined;
-  const work = (async () => {
+  type Outcome = { result: Awaited<ReturnType<typeof takeTurn>> | null; failure: unknown; coachingMs: number | null };
+  const ask = async (say: (words: string) => void): Promise<Outcome> => {
     let result: Awaited<ReturnType<typeof takeTurn>> | null = null;
     let failure: unknown = null;
     let spoken = "", coachingMs: number | null = null;
@@ -560,7 +583,7 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
         if (firstWordMs === null && words.trim()) firstWordMs = Date.now() - began;
         spoken += words;
         if (coachingMs === null && /<\/member>\s*Coach here\.\s/.test(spoken)) coachingMs = Date.now() - began;
-        void send({ say: words });
+        say(words);
       };
       result = trying
         ? await takeTry(session, group as GroupId, skipping ? "" : text, findInTry, speak)
@@ -569,6 +592,13 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
       failure = error;
     }
 
+    return { result, failure, coachingMs };
+  };
+
+  /** Saves the turn, logs it, and gives the end that the page is sent. */
+  const save = async (to: Turn, { result, failure, coachingMs }: Outcome, previous: ReturnType<typeof before>) => {
+    at = to;
+    const { now, sitting, sameConversation } = to;
     const spent = used.reduce((sum, u) => sum + u.cost, 0);
     const roundEnded = Boolean(result?.round?.startsWith("ended"));
     // The sitting stays open for a second try just offered, and closes after the try or its skip.
@@ -595,7 +625,7 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
       }
     }
     if (writes.length) await env.DB.batch(writes);
-    if (result && sameConversation) wait = previousWait;
+    if (result && sameConversation) wait = previous.wait;
 
     // An answer of the coach's own that was spoken is kept for the owner, with nothing of the trainee's. If it can't be
     // kept, the coaching has been spoken all the same, and the log says so (blueprint #511, C23).
@@ -627,10 +657,10 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
       calls: used.map((u) => u.role + ":" + u.model),
       first_word_ms: firstWordMs,
       coaching_ms: result?.practiceEnd ? coachingMs : undefined,
-      previous_wait_ms: previousWait,
-      previous_voice: previousVoice,
-      previous_voice_why: previousVoiceWhy,
-      previous_voice_chip: previousVoiceChip,
+      previous_wait_ms: previous.wait,
+      previous_voice: previous.voice,
+      previous_voice_why: previous.why,
+      previous_voice_chip: previous.chip,
       call_done_ms: used.map((u) => u.doneMs),
       ms: Date.now() - began,
       cost_usd: spent / 1_000_000,
@@ -659,14 +689,10 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
             next: nextPractice(group as GroupId, result.practiceEnd.next_topic, result.practiceEnd.next_member) } }
         : {}),
     };
-  })()
-    .catch((error) => {
-      console.error(JSON.stringify({ event: "turn failed", user: user.id, session: id, error: String(error).slice(0, 300) }));
-      return downAnswer("site");
-    })
-    .then(async (end) => {
-      await send({ end });
-      await writer.close().catch(() => {});
+  };
+
+  // What the turn left under way, once its answer is on its way.
+  const finish = async () => {
       // Kept in a step of its own, with his answer on its way: nothing here waits for it until all else is under way.
       const waitKept = wait === undefined ? undefined : keepWait(env.DB, liveVersion(env), mode, wait).catch((error) =>
         console.error(JSON.stringify({ event: "wait not kept", user: user.id, session: id, error: String(error).slice(0, 300) })));
@@ -681,6 +707,35 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
       await Promise.all(lateWrites);
       await waitKept;
       await indexMade;
+  };
+
+  return { ask, save, finish };
+}
+
+async function turn(request: Request, env: Env, user: User, ctx: ExecutionContext): Promise<Response> {
+  const body = (await request.json().catch(() => null)) as TurnBody;
+  const weighed = await weigh(request, env, user, body);
+  if (weighed instanceof Response) return weighed;
+  const { id, session } = weighed;
+  const reply = replyTo(env, weighed, onSubscription(env, request));
+
+  const { readable, writable } = new TransformStream<Uint8Array, Uint8Array>();
+  const writer = writable.getWriter();
+  const send = (body: unknown) => writer.write(event(body)).catch(() => {});
+
+  // The page drops a round it still shows when the answer comes from another session than the one it asked with.
+  if (body?.session_id && id !== body.session_id) void send({ moved: true });
+
+  const work = reply.ask((words) => void send({ say: words }))
+    .then((outcome) => reply.save(weighed, outcome, before(body)))
+    .catch((error) => {
+      console.error(JSON.stringify({ event: "turn failed", user: user.id, session: id, error: String(error).slice(0, 300) }));
+      return downAnswer("site");
+    })
+    .then(async (end) => {
+      await send({ end });
+      await writer.close().catch(() => {});
+      await reply.finish();
     });
   ctx.waitUntil(work);
 
