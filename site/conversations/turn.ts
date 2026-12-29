@@ -21,8 +21,9 @@ type Row = {
 };
 /** say: what the test has him ask beyond the next turn. note: the site's note that goes with his words. saved: the tactic
  *  whose count and last round the site's note after a save tells of. then: his next words, sent as a second turn once the
- *  coach has answered the first. */
-export type Test = Row & { name: string; prompt: string; soFar: string; log: string; say?: string; then?: string; note?: keyof typeof SITE_NOTES; saved?: string; notes?: string[] };
+ *  coach has answered the first. played: what he and the member said of the round between the two turns, he first; his
+ *  next words then come with the site's note for a sitting's last reply, which ends the round. */
+export type Test = Row & { name: string; prompt: string; soFar: string; log: string; say?: string; then?: string; played?: string[]; note?: keyof typeof SITE_NOTES; saved?: string; notes?: string[] };
 export type Request = { session: string; model: string; effort: string; thinking: boolean; system: string[]; tools: object[]; messages: { role: string; content: string }[] };
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -142,6 +143,16 @@ function seed(test: Test) {
   return { db, DB, id, text, seeded: card ? { card, fields: fields! } : null };
 }
 
+/** Puts the round as it was played into the saved session, before his next words. */
+function play({ db, id }: Pick<ReturnType<typeof seed>, "db" | "id">, played: string[]) {
+  const { state } = db.prepare("SELECT state FROM sessions WHERE id = ?").get(id) as { state: string };
+  const session = JSON.parse(state) as Session;
+  session.lines.push(...played.map((text, n): Line => (n % 2 ? { speaker: "coach", text: `<member>${text}</member>` } : { speaker: "trainee", text })));
+  session.drill = null;
+  session.pending = [...(session.pending ?? []), LAST_REPLY];
+  db.prepare("UPDATE sessions SET state = ? WHERE id = ?").run(JSON.stringify(session), id);
+}
+
 async function bridged(dry: boolean) {
   const asked: Request[] = [];
   const answered: { model: string; requests: Usage[] }[] = [];
@@ -183,6 +194,7 @@ export async function askSite(test: Test, { coach: named, bridge = "http://127.0
   try {
     const turns: { request: Request; heard: string; first_word_ms: number; first_sentence_ms: number; cost_usd: number }[] = [];
     for (const words of [text, ...(test.then ? [test.then] : [])]) {
+      if (turns.length && test.played) play({ db, id }, test.played);
       const under: Promise<unknown>[] = [];
       const asked = wire.asked.length;
       logged.length = 0;
