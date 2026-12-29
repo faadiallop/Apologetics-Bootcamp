@@ -3,6 +3,8 @@ import os
 import re
 import unittest
 
+import test_measure_engine as engine
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WORKFLOWS = os.path.join(ROOT, ".github", "workflows")
 
@@ -66,6 +68,40 @@ class LocalRequestCheck(unittest.TestCase):
 
     def test_C14_the_job_holds_no_sign_in(self):
         self.assertNotRegex(self.job(), r"secrets\.|ANTHROPIC_[A-Z_]+|OAUTH")
+
+
+class TheSitesCoachByHand(unittest.TestCase):
+    """A measure started by hand may name the site's coach, and installs what the site's own code needs, in steps of
+    their own (blueprint #391, C20)."""
+
+    def calls(self, coaches):
+        inputs = {"cap": "5", "coaches": coaches, "tests": "pauses-on-a-drilled-miss", "engine": ""}
+        calls = engine.run_step("full", "Full run", "workflow_dispatch", inputs)
+        return [c for c in calls if c[0] == "python3"]
+
+    def steps(self):
+        job = text("measure.yml")
+        job = job[job.index("\n  full:\n"):job.index("\n  join:\n")]
+        return re.split(r"(?m)^      - ", re.sub(r"(?m)^\s*#.*\n", "", job))
+
+    def test_C20_the_names_are_asked_by_the_command_for_the_sites_coach(self):
+        for coaches in ("site", "site:haiku:low:no-thinking:helps", "site,site"):
+            (_, args, api_key, token), = self.calls(coaches)
+            self.assertIn(f"measure/ask_tests.py run", args)
+            self.assertIn(f"--coaches {coaches}", args)
+            self.assertEqual((api_key, token), ("", "plan-token"))
+
+    def test_C20_the_sites_packages_and_the_rules_index_are_installed_in_steps_of_their_own(self):
+        steps = self.steps()
+        ask = next(i for i, s in enumerate(steps) if s.startswith("name: Full run"))
+        for needed in ("actions/setup-node@", "npm ci ", "node scripts/fetch-rules.mjs"):
+            found = [i for i, s in enumerate(steps) if needed in s]
+            self.assertEqual(len(found), 1, needed)
+            self.assertLess(found[0], ask, needed)
+            self.assertRegex(steps[found[0]], r"(?m)^\s*if: .*contains\(inputs\.coaches, 'site'\)", needed)
+        for needed in ("npm ci ", "node scripts/fetch-rules.mjs"):
+            step = next(s for s in steps if needed in s)
+            self.assertIn("working-directory: site\n", step)
 
 
 class ReleasePublishJob(unittest.TestCase):
