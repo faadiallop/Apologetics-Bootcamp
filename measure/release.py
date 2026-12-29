@@ -743,6 +743,10 @@ def failure(stage, sha, base, run_url, reasons=None, moved=False, why=""):
         text = ("The release could not start: `main` has commits that `next` lacks, so `main` cannot simply "
                 "move forward. Bring `next` up to `main` with a pull request into `next` that merges `main` "
                 "into it.")
+    elif stage == "look" and why == "setting":
+        title = "Release: the setting for its coaches can't be read"
+        text = (f"The release stopped in its first step, before anything was spent:\n\n"
+                f"{reasons.strip() if reasons and reasons.strip() else 'The run log says why.'}\n\n{fix}")
     elif stage == "look":
         title = "Release: its first step failed"
         text = "The release's first step failed before anything was prepared. The run's log says why."

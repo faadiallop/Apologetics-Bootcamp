@@ -131,6 +131,24 @@ def site_row(test, answered=HAIKU, **more):
     return row(test, "site", asked="site", answered=answered, **more)
 
 
+class TheIssue(Repo):
+    def test_c29_the_issue_for_a_setting_that_cannot_be_read_gives_the_reason(self):
+        self.write("why.md", "- site/coach.json is not JSON.\n")
+        done = self.release("failure", "look", "", "", "u", "--why", "setting", "--reasons", "why.md")
+        self.assertIn("site/coach.json is not JSON.", done.stdout, done.stderr)
+
+
+class TheOwnerIsShown(Repo):
+    def test_c31_a_change_to_the_setting_is_teaching_that_a_release_waits_on(self):
+        with open(os.path.join(HERE, "..", ".github", "workflows", "mason-digest.yml"), encoding="utf-8") as f:
+            self.write(".github/workflows/mason-digest.yml", f.read())
+        base = self.commit(setting())
+        head = self.commit(setting(HAIKU))
+        self.write("issues.json", "[]")
+        done = self.release("unread", "issues.json", base, head)
+        self.assertEqual((done.returncode, done.stdout.strip()), (0, "site/coach.json"), done.stderr)
+
+
 class ChoosingWhatToAsk(Repo):
     """C26 and C28: `release.py reuse-plan` and `undecided`."""
 
