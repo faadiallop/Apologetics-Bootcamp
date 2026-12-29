@@ -38,6 +38,8 @@ A name is `haiku` or `sonnet`, then `:low`, `:medium` or `:high`, then `:no-thin
 
 The Worker can't start a program, so for each coach turn it sends the request to the bridge, which runs `claude -p` with the coach's own system prompt, model and effort (see above) and three tools (served by `coach-tools.mjs`), and streams his words back as he writes them. One Claude Code session follows each session of the site, resumed turn by turn. In a practice that session is the member's: each hint or coaching of the coach's is a session of its own, begun from the talk so far and never resumed, so that the trainee's replies, which only the coach is given, never reach the member.
 
+A free check (`test/pinned-claude.test.ts`) holds what the model is sent from here against what the live site sends, with the Claude Code that `measure/pins.json` names and a stand-in for Anthropic on the same machine; its differences are listed in `test/request-differences.ts`. To run it, name that Claude Code in `PINNED_CLAUDE_BIN`.
+
 It is close to the live site, but not the same. The measure judges the coach on the API; the site round runs him through this bridge, on the subscription, since Dec 9, 2026, at the owner's word:
 
 - Claude Code adds a little of its own to each call, and the tools are named `mcp__coach__start_round` and so on. The coach is told those names.
