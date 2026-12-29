@@ -109,7 +109,7 @@ function runCoach(body, write) {
       env: { COACH_TOOLS: JSON.stringify(body.tools), COACH_REPLIES: JSON.stringify(body.replies), COACH_BRIDGE: SELF, COACH_RUN: run },
     } } }));
 
-    const args = ["-p", "--model", body.model, "--effort", "low", "--system-prompt-file", systemFile,
+    const args = ["-p", "--model", body.model, "--effort", body.effort ?? "low", "--system-prompt-file", systemFile,
       "--tools", "", "--mcp-config", mcpFile, "--strict-mcp-config",
       "--allowedTools", body.tools.map((t) => PREFIX + t.name).join(","),
       "--setting-sources", "", "--disable-slash-commands",
@@ -117,7 +117,9 @@ function runCoach(body, write) {
     if (resume) args.push("--resume", resume, "--fork-session");
 
     const env = { ...process.env };
-    for (const k of ["ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "ANTHROPIC_BASE_URL", "CLAUDECODE", "CLAUDE_CODE_ENTRYPOINT"]) delete env[k];
+    for (const k of ["ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "ANTHROPIC_BASE_URL", "CLAUDECODE", "CLAUDE_CODE_ENTRYPOINT", "CLAUDE_CODE_EXTRA_BODY"]) delete env[k];
+    // Claude Code has no switch that turns Haiku's thinking off, so a coach without it has the field added to every request.
+    if (body.thinking === false) env.CLAUDE_CODE_EXTRA_BODY = JSON.stringify({ thinking: { type: "disabled" } });
     const child = spawn(CLAUDE, args, { cwd: WORK, env, stdio: ["pipe", "pipe", "pipe"] });
     child.stdin.end(words);
 

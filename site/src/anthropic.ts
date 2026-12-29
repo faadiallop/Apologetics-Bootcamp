@@ -290,9 +290,9 @@ export type CallCoach = (messages: Anthropic.MessageParam[], onText: (delta: str
 
 const offered = (request: ReturnType<typeof coachRequest>) => new Set(request.tools.map((t) => t.name));
 
-export function makeModels(apiKey: string, groupId: string, record: Record, mode: Mode = "training", findAnswer?: AnswerCheck, fits?: FitCheck, wanted: () => boolean = () => true): Models {
+export function makeModels(apiKey: string, groupId: string, record: Record, mode: Mode = "training", findAnswer?: AnswerCheck, fits?: FitCheck, wanted: () => boolean = () => true, coach: Coach = coachFor(mode)): Models {
   const client = new Anthropic({ apiKey });
-  const request = coachRequest(groupId, mode), coaching = coachRequest(groupId, mode, "coach");
+  const request = coachRequest(groupId, mode, "member", coach), coaching = coachRequest(groupId, mode, "coach", coach);
   const models = coachWith(record, offered(request), practiceGroup(groupId, mode), async (messages, onText, _replies, { part }) => {
     // A reply that has been thrown away asks him for nothing further.
     if (!wanted()) throw new Error("The reply was thrown away.");
@@ -341,8 +341,8 @@ const lastWords = (history: { role: string; content: string }[]) =>
 
 /** The coach through the local bridge (local/coach-bridge.mjs), which runs it in Claude Code and answers the
  *  ending's tools itself, within the run. findAnswer is asked only for a coaching made ready (src/prepared.ts). */
-export function makeBridgeModels(url: string, sessionId: string, groupId: string, record: Record, mode: Mode = "training", findAnswer?: AnswerCheck): Models {
-  const request = coachRequest(groupId, mode), coaching = coachRequest(groupId, mode, "coach");
+export function makeBridgeModels(url: string, sessionId: string, groupId: string, record: Record, mode: Mode = "training", findAnswer?: AnswerCheck, coach: Coach = coachFor(mode)): Models {
+  const request = coachRequest(groupId, mode, "member", coach), coaching = coachRequest(groupId, mode, "coach", coach);
   const { model, tools } = request;
   return coachWith(record, offered(request), practiceGroup(groupId, mode), async (messages, onText, replies, { part, answered, closing, aside, answer }) => {
     const checkLines = conversationLines(messages.map((m) => ({
@@ -351,7 +351,7 @@ export function makeBridgeModels(url: string, sessionId: string, groupId: string
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({
-        session: sessionId, model, system: (part === "coach" ? coaching : request).system.map((s) => s.text), tools,
+        session: sessionId, model, effort: coach.effort, thinking: coach.thinking, system: (part === "coach" ? coaching : request).system.map((s) => s.text), tools,
         replies, checked: CHECKED,
         // The bridge judges the ending's parts and runs the check itself, within the run: this request, with the
         // answer and the conversation put in their places, the conversation's lines, and the bank's row numbers.

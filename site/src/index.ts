@@ -1,4 +1,5 @@
 import { makeBridgeModels, makeModels } from "./anthropic";
+import { coachFor } from "./coach";
 import { coachCheck, downAnswer, keepTrouble, troubleNow, whyDown } from "./coach-down";
 import { makeAnswerCheck, makeBridgeCheck, makeFitCheck } from "./point-check";
 import { generateCode, hashCode, openCode, sealCode, same } from "./auth";
@@ -516,6 +517,8 @@ function replyTo(env: Env, turn: Turn, bridge: boolean, wanted: () => boolean = 
     ]).catch((error) => console.error(JSON.stringify({ event: "cost not kept", user: user.id, session: sessionId, cost_usd: call.cost / 1_000_000, error: String(error).slice(0, 300) }))));
   };
   const mode = session.mode ?? "training";
+  // A coach who cannot be asked stops the turn here, before anything is (blueprint #391).
+  const coach = coachFor(mode);
   // Once a reply has been thrown away, the checks of an ending ask him for nothing more either.
   const answerCheck = mode === "practice" && !bridge ? makeAnswerCheck(env.ANTHROPIC_API_KEY, record) : undefined;
   const findAnswer: typeof answerCheck = answerCheck && ((answer, lines) => (wanted() ? answerCheck(answer, lines) : Promise.resolve([null, null])));
@@ -525,8 +528,8 @@ function replyTo(env: Env, turn: Turn, bridge: boolean, wanted: () => boolean = 
   // The bridge asks the check itself for the ending's claim, so only the second try asks it from here (issue #522).
   const findInTry = findAnswer ?? (mode === "practice" && bridge ? makeBridgeCheck(bridgeUrl) : undefined);
   const models = bridge
-    ? makeBridgeModels(bridgeUrl, id, group, record, mode, findInTry)
-    : makeModels(env.ANTHROPIC_API_KEY, group, record, mode, findAnswer, fits, wanted);
+    ? makeBridgeModels(bridgeUrl, id, group, record, mode, findInTry, coach)
+    : makeModels(env.ANTHROPIC_API_KEY, group, record, mode, findAnswer, fits, wanted, coach);
   // A second try is offered only while the sitting has a turn left for it and its cost is under the practice's stop; the
   // owner has no sittings, so none of these limits (blueprint #511, C30).
   const sitting = turn.sitting;
@@ -731,7 +734,16 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
   const weighed = await weigh(request, env, user, body);
   if (weighed instanceof Response) return weighed;
   const { id, session } = weighed;
-  const reply = replyTo(env, weighed, onSubscription(env, request));
+  let reply: ReturnType<typeof replyTo>;
+  try {
+    reply = replyTo(env, weighed, onSubscription(env, request));
+  } catch (error) {
+    console.error(JSON.stringify({ event: "turn failed", user: user.id, session: id, error: String(error).slice(0, 300) }));
+    await keepTrouble(env.DB, "site", error, Date.now());
+    const down = downAnswer("site");
+    // On the owner's own copy he is told the reason; anyone else is shown the one notice.
+    return json(onSubscription(env, request) ? { ...down, error: String(error) } : down, down.status);
+  }
 
   const { readable, writable } = new TransformStream<Uint8Array, Uint8Array>();
   const writer = writable.getWriter();
