@@ -481,3 +481,79 @@ describe("C8: with the level off, or never reached, all is as today", () => {
     for (const no of ["training=0.2", "training=0.9", "training=0", "training=1", "training=0.5x", ""]) expect(aheadLevel(no, "training")).toBeNull();
   });
 });
+
+describe("C9: with every delay the same, no answer begins later than with the setting off", () => {
+  const TRIP = 80, COACH = 120, TIMES = 3;
+  const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
+  const LONG = 3 * TRIP + COACH, MOMENT = 5;
+
+  // The time from the end of his answer to the coach's first word on the page: from the held reply, or else from the
+  // turn that the page asks for with the words it was sent.
+  async function beginsAfter(setting: string, answer: () => Promise<void>, final: string) {
+    env.ASK_AHEAD = setting;
+    delete env.USER_DAILY_USD;
+    db.prepare("UPDATE sessions SET state = ?, updated_at = ? WHERE id = 's1'").run(state(nowState), Date.now() - 60_000);
+    db.exec("UPDATE sittings SET turns = 1, cost_micros = 0, closed_at = NULL; UPDATE cards SET body = 'THE CARD'");
+    tripMs = TRIP;
+    await listen();
+    await answer();
+    let first = 0;
+    page.onsend = (d) => { if (!first && String(d).includes('"say"')) first = performance.now(); };
+    const ended = performance.now();
+    ends(final);
+    await vi.waitFor(() => expect(told().length).toBeGreaterThan(0), { timeout: 3000, interval: 1 });
+    if (told()[0]!.reply) await vi.waitFor(() => expect(first).toBeGreaterThan(0), { timeout: 3000, interval: 1 });
+    else {
+      const res = await worker.fetch(new Request(SITE + "/api/turn", { method: "POST", headers: { authorization: "Bearer " + CODE }, body: JSON.stringify({ session_id: "s1", text: final, tz: "UTC" }) }), env, ctx);
+      if (res.body && res.headers.get("content-type")!.startsWith("text/event-stream")) {
+        const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
+        for (let text = ""; !first; ) {
+          const { value, done: over } = await reader.read();
+          if (over) break;
+          if ((text += value).includes('"say"')) first = performance.now();
+        }
+        while (!(await reader.read()).done);
+      } else first = performance.now();
+    }
+    page.close();
+    await done();
+    tripMs = 0;
+    return first - ended;
+  }
+  let nowState: object = {};
+  const typical = async (setting: string, answer: () => Promise<void>, final: string) => {
+    const times: number[] = [];
+    for (let i = 0; i < TIMES; i++) times.push(await beginsAfter(setting, answer, final));
+    return times.sort((a, b) => a - b)[1]!;
+  };
+  const stops = (wait: number) => async () => { says(HELD, 0.6); await pause(wait); };
+  beforeEach(() => {
+    nowState = {};
+    coach = async () => (await pause(COACH), answered(REPLY));
+  });
+
+  const answers: [string, () => Promise<void>, string?, (() => void)?][] = [
+    ["he stops, the level reached long before", stops(LONG)],
+    ["he stops, the coach still to answer", stops(TRIP + 20)],
+    ["he stops a moment after the level is reached", stops(MOMENT)],
+    ["he pauses in the middle", async () => { says("Jesus is", 0.6); await pause(LONG); says(HELD, 0.2); await pause(20); says(HELD, 0.6); await pause(MOMENT); }],
+    ["his last words change", async () => { await stops(LONG)(); says(HELD + " at all", 0.2); }, HELD + " at all."],
+    ["the level is never reached", async () => { says(HELD, 0.4); await pause(LONG); }],
+    ["it is his second try", stops(LONG), FINAL, () => (nowState = { mode: "practice", second: { quote: "q", answer: "a", line: "l", worked: "w", next_topic: "jesus-god", next_member: "Academic" } })],
+    ["a limit refuses him", async () => { env.USER_DAILY_USD = "0"; await stops(LONG)(); }],
+  ];
+  it.each(answers)("begins no later when %s", async (_name, answer, final = FINAL, set) => {
+    set?.();
+    const off = await typical("training=off practice=off", answer, final);
+    const on = await typical(ON, answer, final);
+    expect(on).toBeLessThan(off + TRIP);
+  }, 30_000);
+
+  it("begins later by no more than that one trip when the last check finds a change", async () => {
+    const change = async () => { await stops(LONG)(); db.exec("UPDATE cards SET body = 'ANOTHER CARD'"); };
+    const off = await typical("training=off practice=off", change, FINAL);
+    const on = await typical(ON, change, FINAL);
+    expect(on).toBeGreaterThan(off);
+    expect(on).toBeLessThan(off + 2 * TRIP);
+  }, 30_000);
+});
