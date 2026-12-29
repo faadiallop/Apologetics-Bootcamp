@@ -1,6 +1,6 @@
 # Response Bank
 
-Common responses each SOP meets, gathered online, for agents to use in role-play. Last gathered Dec 21, 2026 (Promise Kept, from written sources); Nov 27, 2026 (members of other kinds, ordinary conversations at the door and on the street, and answers to the gospel, all from written sources); Nov 26, 2026 (debate transcripts for all four groups; Icon Veneration, with YouTube arguments); Nov 25, 2026 (Borrowed Ground debates); Nov 23, 2026 (Borrowed Ground); Nov 22, 2026 (the rest).
+Common responses each SOP meets, gathered online, for agents to use in role-play. Last gathered Dec 25, 2026 (Debt Paid, from written sources); Dec 21, 2026 (Promise Kept, from written sources); Nov 27, 2026 (members of other kinds, ordinary conversations at the door and on the street, and answers to the gospel, all from written sources); Nov 26, 2026 (debate transcripts for all four groups; Icon Veneration, with YouTube arguments); Nov 25, 2026 (Borrowed Ground debates); Nov 23, 2026 (Borrowed Ground); Nov 22, 2026 (the rest).
 
 ## How agents use this bank
 
@@ -51,6 +51,12 @@ An agent playing the other side draws its answers from this bank, so trainees me
 | Promise Kept | Active member | Thin. A neighbor or coworker; warm and family-minded; "I know the church is true"; knows few Bible verses; feels the faith of his family and temple is bound up in the question |
 | Promise Kept | Fading member | Thin. Still attends for family; troubled by things he has read about church history; half agrees, then pulls back |
 | Promise Kept | Ex-member, done with religion | Thin. Left the church and now distrusts all churches; takes Christianity for more of the same; open about what leaving cost him |
+| Debt Paid | Everyday Hindu | Warm and easy; family, food and festivals; "all religions are one"; has never opened the Gita; likes Jesus, and will not see why he must choose |
+| Debt Paid | Devotee | Prays every day to Krishna, Rama, Shiva or the Goddess, and is glad to talk of God; asks for pardon and trusts surrender; sure of grace, and gentle |
+| Debt Paid | Vedanta student | Reads Vivekananda and the swamis; all is one, the true Self does nothing, and sin is only ignorance; calm and courteous, quick with a picture (the lamp, photographs of one sun); may pile up claims and steamroll, still courteously |
+| Debt Paid | Hare Krishna | On the street with a book to offer; quotes Prabhupada; one God, and he is Krishna; Jesus is his pure devotee; presses "Thou shalt not kill" and meat |
+| Debt Paid | Critic of conversion | Online or at a campus table; has met missionaries before; God is just, and no one can suffer for another; sharp on money, empire and hell; may fire many questions and steamroll |
+| Debt Paid | Worried student | Thin. Drawn to Jesus, and afraid of what it would do to his parents; quiet and honest |
 
 **Rules for the role-player**
 

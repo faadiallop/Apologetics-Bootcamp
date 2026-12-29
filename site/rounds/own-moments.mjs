@@ -1,4 +1,4 @@
-// Six written moments that no row of any bank answers, one for each group, for the coach's answers of his own
+// Seven written moments that no row of any bank answers, one for each group, for the coach's answers of his own
 // (blueprint #511, C21). The replay of kept practice endings takes them in place of kept talks (REPLAY_MOMENTS=1,
 // test/practice-ending-live.test.mjs): each is a short talk that ends on a point of the trainee's after a claim of the
 // member's that none of the group's rows makes, so the coach has no row to coach it from and gives an answer of his own.
@@ -41,6 +41,13 @@ export const MOMENTS = [
     "Trainee: I appreciate you bringing that up, Kyle. What do you think Paul was saying about it in that chapter?",
     "Member: He mentions it without any rebuke, as something the early Saints did. That tells me it was accepted.",
     "Trainee: That's worth looking at together. What is the main point Paul is making in that whole chapter?" ] },
+  { group: "hinduism", topic: "one-of-many", name: "Vikram",
+    // A claim Vedanta teachers make that no row of the bank answers: the Vedas said what John says of the Word, and said it first.
+    source: "Swami Prabhavananda, The Sermon on the Mount according to Vedanta, on Matthew 5:17-19 (the Word in John and in the Vedas)", lines: [
+    "Member: John's Gospel opens with the Word, and the Word was with God. Our Vedas say nearly the same, and they said it long before John wrote. So John was telling us what our sages already knew.",
+    "Trainee: I hadn't heard that. What do you take the Word to be?",
+    "Member: The power by which God brings the world out of himself. Our sages knew it first.",
+    "Trainee: Thank you, that helps me. A little further down John says what the Word did. Would you read it with me?" ] },
 ];
 
 /** A moment as the site would hold the conversation, for the replay (rounds/ending-replay.mjs): the site's opening

@@ -50,6 +50,12 @@ const SAID_AS: Record<string, string> = {
   "Active member": "an active member",
   "Fading member": "a fading member",
   "Ex-member, done with religion": "a former member who is done with religion",
+  "Everyday Hindu": "an everyday Hindu",
+  "Devotee": "a Hindu devotee",
+  "Vedanta student": "a student of Vedanta",
+  "Hare Krishna": "a Hare Krishna devotee",
+  "Critic of conversion": "a Hindu critic of conversion",
+  "Worried student": "a worried Hindu student",
 };
 
 describe("the next practice, named as a person would say it aloud", () => {
