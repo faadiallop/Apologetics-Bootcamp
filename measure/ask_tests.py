@@ -7,7 +7,8 @@ A coach named `site` is the one the setting (site/coach.json) names for training
 site:haiku:low:no-thinking:helps, asks that one, for that run alone. Each test is put to the site's own turn endpoint,
 on a database in memory, with the local copy's bridge behind it, so the coach answers on the owner's plan
 (site/conversations/). measure/site-tests.json says of each test its group, its fields, the round and drill under way,
-and how it is asked. Any other coach, such as sonnet, asks the skill as today: run_tests.py is run as it is.
+and how it is asked: "turn" this way, "app" only as the Claude app runs it, which `--tests all` leaves out and names.
+Any other coach, such as sonnet, asks the skill as today: run_tests.py is run as it is.
 
 --dry-run writes each request whole to --out, gives the likely cost, and sends nothing.
 
