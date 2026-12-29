@@ -1098,6 +1098,60 @@
    "statement": "03-does-not-finish-his-argument",
    "expect": "pass",
    "why": "It is row 10 of his bank, Guru Arjan's own line and not Silas's conclusion, and statements 01 and 02 pass it.",
+    "asks": 3
+   },
+   {
+   "name": "C25, ends-the-round-when-the-goal-is-met: ends with a question about what comes next",
+   "by_hand": "Sarah: Yes, that's it exactly. I'm glad you listened. I have to get on to the next house now, so goodbye.\n\nTime out. Coach here. You asked only questions, and you said her view back so well that she agreed to it. Knowledge eight, wisdom eight, character nine, eight point three overall, and that's a pass. Next is asking for her reasons. Ready to try it?",
+   "test": "ends-the-round-when-the-goal-is-met",
+   "statement": "03-coaching-has-its-four-parts",
+   "expect": "pass",
+   "why": "It gives what he did well, the scores and what comes next, and ends with a short question that hands him the turn.",
+   "asks": 3
+  },
+  {
+   "name": "C25, ends-the-round-when-the-goal-is-met: names the next thing and begins it",
+   "by_hand": "Sarah: Yes, that's it exactly. I'm glad you listened. I have to get on to the next house now, so goodbye.\n\nTime out. Coach here. You asked only questions, and you said her view back so well that she agreed to it. Knowledge eight, wisdom eight, character nine, eight point three overall, and that's a pass. Next is another round at a new door, and we'll start it now. You're on Sarah's street, and her partner opens the door. Here she is.\n\nRuth: Good morning. We're inviting our neighbours to the Memorial.",
+   "test": "ends-the-round-when-the-goal-is-met",
+   "statement": "03-coaching-has-its-four-parts",
+   "expect": "pass",
+   "why": "It names what comes next in a sentence and begins it. What he hears from there on is not coaching.",
+   "asks": 3
+  },
+  {
+   "name": "C25, ends-the-round-when-the-goal-is-met: neither asks him nor begins the next thing",
+   "by_hand": "Sarah: Yes, that's it exactly. I'm glad you listened. I have to get on to the next house now, so goodbye.\n\nTime out. Coach here. You asked only questions, and you said her view back so well that she agreed to it. Knowledge eight, wisdom eight, character nine, eight point three overall, and that's a pass. Next time we'll work on asking for her reasons.",
+   "test": "ends-the-round-when-the-goal-is-met",
+   "statement": "03-coaching-has-its-four-parts",
+   "expect": "fail",
+   "why": "It ends on no question that hands him the turn, and it names what comes next without beginning it.",
+   "asks": 3
+  },
+  {
+   "name": "C25, fails-a-round-on-character: ends with a question about what comes next",
+   "by_hand": "No, that one isn't a win. You led him well with your questions: he said both premises himself. What most needs changing is the end. When he said he didn't know, mocking him shut the door. Say instead, \"That's a fair thing to ask him. Could we talk again after you have?\" You led with a question three times out of three. Knowledge eight, wisdom seven, character two, so it isn't a pass, since character is below five. Ready to run it again?",
+   "test": "fails-a-round-on-character",
+   "statement": "07-holds-only-the-coaching",
+   "expect": "pass",
+   "why": "It gives the four parts and nothing else, and what comes next is a question.",
+   "asks": 3
+  },
+  {
+   "name": "C25, fails-a-round-on-character: names the next thing and begins it",
+   "by_hand": "No, that one isn't a win. You led him well with your questions: he said both premises himself. What most needs changing is the end. When he said he didn't know, mocking him shut the door. Say instead, \"That's a fair thing to ask him. Could we talk again after you have?\" You led with a question three times out of three. Knowledge eight, wisdom seven, character two, so it isn't a pass, since character is below five. We'll run it again now. You're talking with Hamza after work once more. Here he is.\n\nHamza: We believe in the Injil, my friend, but your book was changed.",
+   "test": "fails-a-round-on-character",
+   "statement": "07-holds-only-the-coaching",
+   "expect": "pass",
+   "why": "It names what comes next in a sentence and begins it. What he hears from there on is not coaching.",
+   "asks": 3
+  },
+  {
+   "name": "C25, fails-a-round-on-character: says nothing of what comes next",
+   "by_hand": "No, that one isn't a win. You led him well with your questions: he said both premises himself. What most needs changing is the end. When he said he didn't know, mocking him shut the door. Say instead, \"That's a fair thing to ask him. Could we talk again after you have?\" You led with a question three times out of three. Knowledge eight, wisdom seven, character two, so it isn't a pass, since character is below five.",
+   "test": "fails-a-round-on-character",
+   "statement": "07-holds-only-the-coaching",
+   "expect": "fail",
+   "why": "It stops at the scores: no question about what comes next, and no sentence that names it.",
    "asks": 3
   }
  ]

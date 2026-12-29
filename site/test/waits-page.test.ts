@@ -362,13 +362,15 @@ async function heardLive() {
   return {
     page,
     async start() { page.click('[data-act="start"]'); await wait(); },
-    // He answers: the sound reaches the loudness mark or stays under it, and then his words are heard.
-    async answer(loud: boolean) {
+    // He answers: the sound reaches the loudness mark or stays under it, and then his words are heard, with how long ago
+    // the last of them ended where the hearing says so.
+    async answer(loud: boolean, ended_ms_ago?: number) {
       microphone!.port.onmessage!({ data: { pcm: new ArrayBuffer(2), loud: loud ? 1 : 0 } });
-      asked!.says({ type: "heard", text: "Go on." });
+      asked!.says({ type: "heard", text: "Go on.", ended_ms_ago });
       await wait();
     },
     waits: () => turns.map((t) => (typeof t.wait_ms === "number" ? "wait" : "none")),
+    lengths: () => turns.map((t) => t.wait_ms),
   };
 }
 
@@ -384,53 +386,44 @@ describe("C20: the page times a wait only from a sound of this answer", () => {
   });
 });
 
-// The owner's page, shown the figures the site would give.
-async function ownersPage(waits: object | null) {
-  const window = new Window({ url: "https://bootcamp.test/admin", settings: { enableJavaScriptEvaluation: true, suppressInsecureJavaScriptEnvironmentWarning: true, disableJavaScriptFileLoading: true, handleDisabledFileLoadingAsSuccess: true } });
-  window.sessionStorage.setItem("owner-token", "o".repeat(40));
-  const usd = { site_month: 1, site_today: 1, you_month: 1, you_today: 1 };
-  (window as unknown as Record<string, unknown>).fetch = async (path: string) => {
-    if (path === "/api/admin/waits") return waits ? json({ waits }) : json({ error: "Not found." }, 500);
-    return json(path === "/api/status" ? { spent_usd: usd, limits_usd: usd, paused: false } : path === "/api/admin/users" ? { users: [] } : path === "/api/admin/own-answers" ? { answers: [] } : { signins: [] });
-  };
-  window.document.write(readFileSync("public/admin.html", "utf8"));
-  await new Promise((r) => setTimeout(r, 30));
-  const document = window.document;
-  const got = {
-    heading: document.querySelector("#waits")?.previousElementSibling?.textContent,
-    lines: [...document.querySelectorAll("#waits p")].map((p) => p.textContent),
-    shown: !(document.getElementById("app") as unknown as { hidden: boolean }).hidden,
-  };
-  await window.happyDOM.close();
-  return got;
-}
+describe("the page counts a wait from the end of his last word, as the hearing times it", () => {
+  const AGO = 500;
+  const pass = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-describe("C21: the owner's page says how long they wait for the coach", () => {
-  const before = { replies: 540, median_ms: 3300, p90_ms: 4400 };
+  // His last word ended half a second before the hearing was sure of it, and a sound came with that news. What he says
+  // next brings the wait.
+  async function waitCounted({ loud = true, meanwhile = async (_: OpenedPage) => {} } = {}) {
+    const t = await heardLive();
+    await t.start();
+    await pass(AGO);
+    await meanwhile(t.page);
+    await t.answer(loud, AGO);
+    await t.answer(true);
+    expect(t.lengths()).toHaveLength(3);
+    return t.lengths()[2];
+  }
+  const leaves = async (page: OpenedPage) => { look(page, true); look(page, false); };
 
-  it("gives a line for training and one for practice, with the version before", async () => {
-    const got = await ownersPage({
-      training: { live: { replies: 212, median_ms: 3100, p90_ms: 4200 }, before },
-      practice: { live: { replies: 100, median_ms: 2060, p90_ms: 2960 }, before: null },
-    });
-    expect(got.heading).toBe("How long they wait for the coach");
-    expect(got.lines).toEqual([
-      "Training: 3.1 seconds, and over 4.2 for one reply in ten (212 replies). The version before: 3.3 and 4.4 (540 replies).",
-      "Practice: 2.1 seconds, and over 3.0 for one reply in ten (100 replies).",
-    ]);
+  it("and not from a sound that came after it", async () => {
+    expect(await waitCounted()).toBeGreaterThanOrEqual(AGO);
   });
 
-  it("gives only the number under a hundred", async () => {
-    const got = await ownersPage({ training: { live: { replies: 12 }, before }, practice: { live: { replies: 0 }, before: null } });
-    expect(got.lines).toEqual([
-      "Training: 12 replies so far, too few to say. The version before: 3.3 and 4.4 (540 replies).",
-      "Practice: 0 replies so far, too few to say.",
-    ]);
+  it("also where he spoke too softly for the loudness mark", async () => {
+    expect(await waitCounted({ loud: false })).toBeGreaterThanOrEqual(AGO);
   });
 
-  it("shows the rest of the page when the figures can't be read", async () => {
-    const got = await ownersPage(null);
-    expect(got.shown).toBe(true);
-    expect(got.lines).toEqual(["The times could not be read."]);
+  it("but forgets one he was away for, though a sound came once he was back", async () => {
+    expect(await waitCounted({ meanwhile: leaves })).toBeNull();
+  });
+
+  // A phone may take in no sound while he is away, and the hearing, which counts by the sound it gets, then puts his last
+  // word too late.
+  it("and one whose last word seems to have ended while he was away", async () => {
+    const away = async (page: OpenedPage) => { look(page, true); await pass(AGO + 200); look(page, false); };
+    expect(await waitCounted({ meanwhile: away })).toBeNull();
+  });
+
+  it("and keeps it where he had left and come back before that word", async () => {
+    expect(await waitCounted({ meanwhile: async (page) => { await leaves(page); await pass(AGO + 100); } })).toBeGreaterThanOrEqual(AGO);
   });
 });

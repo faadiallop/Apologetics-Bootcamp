@@ -24,7 +24,8 @@ export function membersOf(html) {
 // by "random", a topic the round picks), "none", or a list such as "islam:paul, jewish-people:any, atheism"
 // (that topic, Any topic, or a random one for a group named alone).
 export function pickPractice(asked, groups, rand = Math.random) {
-  const words = String(asked ?? "").split(/[\s,]+/).map((w) => w.trim()).filter(Boolean);
+  // A comma with "_" after it is part of a kind's name: "Raised_Orthodox,_now_atheist".
+  const words = String(asked ?? "").split(/\s+|,(?!_)/).map((w) => w.trim()).filter(Boolean);
   if (words.length === 0 || (words.length === 1 && ["none", "false"].includes(words[0].toLowerCase()))) return { pairs: [] };
   if (words.length === 1 && ["all", "true"].includes(words[0].toLowerCase())) {
     const order = groups.map((group) => ({ group, key: rand() + groups.indexOf(group) / 1e6 }))
@@ -69,6 +70,20 @@ export function retryTopic(report, asked) {
   if (!topic) return asked;
   const picked = topic.match(/^any → (.+)$/)?.[1];
   return picked ?? (topic.startsWith("any") ? asked : topic);
+}
+
+// A topic named with a kind of member, "crucifixion@Ahmadi" (a space in the name written "_"): the page has no such
+// choice and the site picks him, so to run a round again with the kind that failed, his kind goes in the page's request.
+export const withMember = (topic, kind) => (kind ? `${topic}@${kind.replaceAll(" ", "_")}` : topic);
+export function topicAndMember(asked) {
+  const [topic, kind] = String(asked).split("@");
+  return { topic, member: kind?.replaceAll("_", " ") };
+}
+export async function playAs(page, member) {
+  await page.route("**/api/turn", (route) => {
+    const body = route.request().postDataJSON();
+    return route.continue(body?.practice ? { postData: JSON.stringify({ ...body, practice: { ...body.practice, member } }) } : {});
+  });
 }
 
 // One of the topics offered, by the chance given (Math.random in a run).

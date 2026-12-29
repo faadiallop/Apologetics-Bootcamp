@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { GROUP_IDS, GROUP_NAMES, TACTICS_FOR, TACTIC_IDS } from "../src/card";
 import { GROUPS } from "../src/materials";
-import { bankClaims, personas, topicRowsFor } from "../src/practice";
+import { GATHERED_FOR_PRACTICE, bankClaims, personas, topicRowsFor } from "../src/practice";
 import { KEY_TERMS } from "../src/stream";
 
 // Sikhs join the site as a seventh group, trained from their SOP, The Torn Account.
@@ -42,6 +42,14 @@ describe("the Sikh group", () => {
     const topic = { id: "vow", name: "The vow", rows: vow };
     expect(topicRowsFor("sikhism", topic, "Initiated Sikh")).toEqual(vow);
     expect(topicRowsFor("sikhism", topic, "Cultural Sikh")).toEqual([]);
+  });
+
+  // "If he says that patience is enough, see row 120": a coach not given that row would have to make the answer up.
+  it("leaves out of Haiku's training no row that the lesson sends the coach to", () => {
+    const [first, last] = GATHERED_FOR_PRACTICE.sikhism;
+    const sentTo = [...GROUPS.sikhism.sop.matchAll(/\brows? (\d+(?:(?:, and |, | and )\d+)*)/gi)].flatMap((m) => m[1]!.match(/\d+/g)!.map(Number));
+    expect(sentTo).toEqual(expect.arrayContaining([1, 23, 96, 120]));
+    expect(sentTo.filter((row) => row >= first && row <= last)).toEqual([]);
   });
 
   // The coach has him say "Guru Granth Sahib", never only "the Granth", so the site's hearing listens for it.

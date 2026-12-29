@@ -43,7 +43,7 @@ on:
         description: "Most it may cost, in US dollars (with the subscription, the usage it may use, priced as the API would)"
         default: "220"
       coaches:
-        description: "The coach for each run of every test, comma-separated (blank: sonnet, one run). Use sonnet,sonnet for two runs."
+        description: "The coach for each run of every test, comma-separated (blank: sonnet, one run). Use sonnet,sonnet for two runs. site, or site: and a coach's name (site:haiku:low:helps), asks the site's own coach; give it only tests that measure/site-tests.json lists."
         default: "sonnet"
       tests:
         description: "Only these tests, comma-separated (blank: all)"
@@ -121,6 +121,22 @@ jobs:
           if [ "$PART" -gt "$OF" ]; then echo "The first job takes every test."; exit 0; fi
           python3 measure/shards.py share --part "$PART" --of "$OF" --rev "$REV" --tests "$TESTS" --cap "$WHOLE_CAP" > part.txt
           tee -a "$GITHUB_OUTPUT" < part.txt
+      # The site's coach is asked through the site's own code (measure/ask_tests.py), which needs the site's
+      # packages and the rules index it bundles.
+      - uses: actions/setup-node@v4
+        if: steps.part.outputs.tests != '' && contains(inputs.coaches, 'site')
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+      - name: Install the site's packages
+        if: steps.part.outputs.tests != '' && contains(inputs.coaches, 'site')
+        working-directory: site
+        run: npm ci --no-audit --no-fund
+      - name: Fetch the rules index the site bundles
+        if: steps.part.outputs.tests != '' && contains(inputs.coaches, 'site')
+        working-directory: site
+        run: node scripts/fetch-rules.mjs
       - name: Full run
         if: steps.part.outputs.tests != ''
         env:
@@ -150,7 +166,10 @@ jobs:
           # Claude Code would bill an API key in its environment instead of the plan.
           unset ANTHROPIC_API_KEY
           npm install -g -s "@anthropic-ai/claude-code@$(jq -r .claude_code measure/pins.json)"
-          python3 measure/run_tests.py run --engine claude-code --rev "$REV" --tests "$TESTS" --out results.json --cap "$CAP" --coaches "$COACHES" \
+          # A coach of the site's is asked by a command of its own.
+          ask=measure/run_tests.py
+          case ",$COACHES" in *,site*) ask=measure/ask_tests.py ;; esac
+          python3 "$ask" run --engine claude-code --rev "$REV" --tests "$TESTS" --out results.json --cap "$CAP" --coaches "$COACHES" \
             | tee -a "$GITHUB_STEP_SUMMARY"
       # This part's results, and the coach's replies and the graders' reasons, which results.json leaves out
       # (Claude Code engine). The next job joins the parts.
@@ -237,12 +256,28 @@ jobs:
         with:
           name: release-baseline
           path: baseline
+      # The site's coach is asked through the site's own code (measure/ask_tests.py), as in the full run.
+      - uses: actions/setup-node@v4
+        if: contains(inputs.coaches, 'site')
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+      - name: Install the site's packages
+        if: contains(inputs.coaches, 'site')
+        working-directory: site
+        run: npm ci --no-audit --no-fund
+      - name: Fetch the rules index the site bundles
+        if: contains(inputs.coaches, 'site')
+        working-directory: site
+        run: node scripts/fetch-rules.mjs
       - name: Run again
         env:
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           CAP: ${{ inputs.cap }}
           REV: ${{ inputs.ref }}
           TESTS: ${{ inputs.confirm }}
+          COACHES: ${{ inputs.coaches || 'sonnet' }}
           MEASURE_KEEP: ${{ github.workspace }}/runs
         run: |
           if [ -z "$CLAUDE_CODE_OAUTH_TOKEN" ]; then
@@ -251,7 +286,10 @@ jobs:
           fi
           # The screen exits 1 when a statement still fails; the release's gate reads its file either way.
           npm install -g -s "@anthropic-ai/claude-code@$(jq -r .claude_code measure/pins.json)"
-          python3 measure/run_tests.py screen --engine claude-code --rev "$REV" --tests "$TESTS" \
+          # A coach of the site's is asked by a command of its own, which takes its name.
+          ask=(measure/run_tests.py screen)
+          case ",$COACHES" in *,site*) ask=(measure/ask_tests.py screen --coaches "$COACHES") ;; esac
+          python3 "${ask[@]}" --engine claude-code --rev "$REV" --tests "$TESTS" \
             --baseline baseline/baseline.json --out confirm.json --cap "$CAP" | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         if: always() && hashFiles('confirm.json') != ''

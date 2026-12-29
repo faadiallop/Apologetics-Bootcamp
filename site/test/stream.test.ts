@@ -134,6 +134,8 @@ describe("how long the model took to decide he had finished", () => {
       words: [{ word: "how", end: 2.9 }, { word: "know", end: 3.4 }],
     }));
     expect(spent).toEqual([{ bytes: 2560, decidedMs: 800 }]);
+    // The page is told, and counts his wait from there.
+    expect(page.json()).toEqual([{ type: "heard", text: "How do you know?", ended_ms_ago: 800 }]);
   });
 });
 

@@ -7,7 +7,7 @@ import { join } from "node:path";
 // One question to Claude Code as the coach bridge asks the coach (local/coach-bridge.mjs): the same model settings and the
 // same sign-in, with the words as they come. Times are counted from Claude Code's own start of the question, so that its
 // start-up, which the live site does not have, is in none of them.
-export function ask(claude, { system, prompt, model, effort = "low", schema }) {
+export function ask(claude, { system, prompt, model, effort = "low", thinking = true, schema }) {
   const dir = join(tmpdir(), "bootcamp-member-trial");
   mkdirSync(dir, { recursive: true });
   const file = join(dir, `system-${randomUUID()}.md`);
@@ -16,7 +16,8 @@ export function ask(claude, { system, prompt, model, effort = "low", schema }) {
     "--setting-sources", "", "--disable-slash-commands", "--no-session-persistence", "--output-format", "stream-json", "--verbose", "--include-partial-messages",
     ...(schema ? ["--json-schema", JSON.stringify(schema)] : [])];
   const env = { ...process.env };
-  for (const k of ["ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "ANTHROPIC_BASE_URL", "CLAUDECODE", "CLAUDE_CODE_ENTRYPOINT"]) delete env[k];
+  for (const k of ["ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "ANTHROPIC_BASE_URL", "CLAUDECODE", "CLAUDE_CODE_ENTRYPOINT", "CLAUDE_CODE_EXTRA_BODY"]) delete env[k];
+  if (!thinking) env.CLAUDE_CODE_EXTRA_BODY = JSON.stringify({ thinking: { type: "disabled" } });
   return new Promise((ok, no) => {
     const p = spawn(claude.command, args, { cwd: dir, env, timeout: 5 * 60_000, stdio: ["pipe", "pipe", "pipe"] });
     let held = "", err = "", ready = Date.now(), text = "", result = null;

@@ -3,7 +3,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { parseRound, roundProblems } from "./round-file.mjs";
-import { fillPractice, groupsOf, membersOf, pickPractice, pickTopic, retryTopic, seeded, sitePicked, topicsOffered } from "./practice-sample.mjs";
+import { fillPractice, groupsOf, membersOf, pickPractice, pickTopic, playAs, retryTopic, seeded, sitePicked, topicAndMember, topicsOffered, withMember } from "./practice-sample.mjs";
 import { GROUP_IDS } from "../src/card";
 import { newPracticeSession } from "../src/engine";
 
@@ -158,6 +158,28 @@ describe("picks that follow from the commit", () => {
     expect(retryTopic({ topic: "any" }, "any")).toBe("any");
     expect(retryTopic(null, "random")).toBe("random");
     expect(retryTopic({}, "jesus-michael")).toBe("jesus-michael");
+  });
+});
+
+// Release run 52344721108 failed with an Ahmadi, whom the site gives one round in seven: a round names him to be run again.
+describe("a round with a named kind of member", () => {
+  it("names him beside the topic, and keeps him when it runs again", () => {
+    expect(pickPractice("islam:crucifixion@Shia_(Twelver)", [...GROUP_IDS]).pairs).toEqual([{ group: "islam", topic: "crucifixion@Shia_(Twelver)" }]);
+    const every = "jewish-people:any@Raised_Orthodox,_now_atheist, latter-day-saints:any@Ex-member,_done_with_religion,islam:paul";
+    expect(pickPractice(every, [...GROUP_IDS]).pairs.map((p) => p.topic)).toEqual(["any@Raised_Orthodox,_now_atheist", "any@Ex-member,_done_with_religion", "paul"]);
+    expect(topicAndMember("crucifixion@Shia_(Twelver)")).toEqual({ topic: "crucifixion", member: "Shia (Twelver)" });
+    expect(topicAndMember("paul")).toEqual({ topic: "paul", member: undefined });
+    expect(retryTopic({ topic: withMember("crucifixion", "Shia (Twelver)") }, "random")).toBe("crucifixion@Shia_(Twelver)");
+    expect(retryTopic({ topic: `any → ${withMember("crucifixion", "Ahmadi")}` }, "any@Ahmadi")).toBe("crucifixion@Ahmadi");
+    expect(withMember("paul", undefined)).toBe("paul");
+  });
+
+  it("puts his kind in the request that starts the practice, and leaves every other request as it is", async () => {
+    let handle;
+    await playAs({ route: async (_, does) => { handle = does; } }, "Ahmadi");
+    const sent = (body) => { let got; handle({ request: () => ({ postDataJSON: () => body }), continue: (over) => { got = over; } }); return got; };
+    expect(JSON.parse(sent({ group: "islam", practice: { topic: "crucifixion" } }).postData)).toEqual({ group: "islam", practice: { topic: "crucifixion", member: "Ahmadi" } });
+    expect(sent({ session_id: "s", text: "Hello" })).toEqual({});
   });
 });
 

@@ -1,5 +1,5 @@
 import { spawn, type ChildProcess } from "node:child_process";
-import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, unlinkSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdtempSync, readFileSync, rmSync, unlinkSync, writeFileSync } from "node:fs";
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -10,15 +10,17 @@ const fakeClaude = join(root, "claude");
 const fakeScript = join(root, "fake-claude.mjs");
 const scriptedOutput = join(root, "scripted-output.json");
 const calls = join(root, "calls.jsonl");
+const starts = join(root, "starts.jsonl");
 // What the point check answers, when it is asked of this fake Claude Code (no MCP config): with no file, it fails.
 const checkAnswer = join(root, "check-answer.txt");
 
-type Line = Record<string, unknown> | { checkSpoken: true } | { waitMs: number } | { checkPoint: Record<string, unknown> } | { endPractice: Record<string, unknown> };
-type Call = { args: string[]; stdin: string; spoken: boolean | null; answered: string[] };
+type Line = Record<string, unknown> | { checkSpoken: true } | { waitMs: number } | { checkPoint: Record<string, unknown> } | { endPractice: Record<string, unknown> } | { die: string };
+type Call = { args: string[]; stdin: string; spoken: boolean | null; answered: string[]; extraBody: string | null; env: { [name: string]: string }; earlier: [string, string][] | null; transcript: string | null };
 
 writeFileSync(
   fakeScript,
   `import { appendFileSync, existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 const args = process.argv.slice(2);
 let stdin = "";
 for await (const chunk of process.stdin) stdin += chunk;
@@ -27,10 +29,23 @@ if (!args.includes("--mcp-config")) {
   process.stdout.write(readFileSync(${JSON.stringify(checkAnswer)}, "utf8"));
   process.exit(0);
 }
+// The transcript it is told to resume, where Claude Code would look for it: the config folder, under the folder it runs in.
+let transcript = null, earlier = null;
+if (args.includes("--resume")) {
+  const file = join(process.env.CLAUDE_CONFIG_DIR, "projects", process.cwd().replace(/[^a-zA-Z0-9]/g, "-"), args[args.indexOf("--resume") + 1] + ".jsonl");
+  if (existsSync(file)) {
+    transcript = file;
+    earlier = readFileSync(file, "utf8").trim().split("\\n").map((l) => JSON.parse(l).message)
+      .map((m) => [m.role, typeof m.content === "string" ? m.content : m.content.map((b) => b.text).join("")]);
+  }
+}
 const mcp = JSON.parse(readFileSync(args[args.indexOf("--mcp-config") + 1], "utf8")).mcpServers.coach.env;
 let spoken = null;
 const answered = [];
+// Each time it is started is counted, however the run ends.
+appendFileSync(${JSON.stringify(starts)}, JSON.stringify(stdin) + "\\n");
 for (const line of JSON.parse(readFileSync(${JSON.stringify(scriptedOutput)}, "utf8"))) {
+  if (line.die) { process.stderr.write(line.die); process.exit(1); }
   if (line.checkSpoken) {
     for (let i = 0; i < 40 && spoken !== true; i++) {
       await new Promise((r) => setTimeout(r, 50));
@@ -44,7 +59,7 @@ for (const line of JSON.parse(readFileSync(${JSON.stringify(scriptedOutput)}, "u
   } else if (line.waitMs) await new Promise((r) => setTimeout(r, line.waitMs));
   else process.stdout.write(JSON.stringify(line) + "\\n");
 }
-appendFileSync(${JSON.stringify(calls)}, JSON.stringify({ args, stdin, spoken, answered }) + "\\n");
+appendFileSync(${JSON.stringify(calls)}, JSON.stringify({ args, stdin, transcript, earlier, spoken, answered, extraBody: process.env.CLAUDE_CODE_EXTRA_BODY ?? null, env: Object.fromEntries(Object.entries(process.env).filter(([name]) => /^(ANTHROPIC|CLAUDE)_/.test(name))) }) + "\\n");
 `,
 );
 writeFileSync(fakeClaude, `#!/bin/sh\nexec ${JSON.stringify(process.execPath)} ${JSON.stringify(fakeScript)} "$@"\n`);
@@ -63,19 +78,27 @@ function freePort(): Promise<number> {
   });
 }
 
-beforeAll(async () => {
+/** A bridge over the stand-in, with an empty Claude config folder, and whatever else its environment is to hold. */
+async function startBridge(more: Record<string, string> = {}) {
   const port = await freePort();
-  base = `http://127.0.0.1:${port}`;
-  const bridgeTmp = join(root, "tmp");
-  mkdirSync(bridgeTmp);
-  bridge = spawn(process.execPath, [join(__dirname, "..", "local", "coach-bridge.mjs")], {
-    env: { ...process.env, COACH_BRIDGE_PORT: String(port), CLAUDE_BIN: fakeClaude, TMPDIR: bridgeTmp, POINT_CHECK_API_KEY: "", SITE_TEST_ANTHROPIC_API_KEY: "" },
+  const url = `http://127.0.0.1:${port}`;
+  const bridgeTmp = mkdtempSync(join(root, "tmp-"));
+  const config = mkdtempSync(join(root, "config-"));
+  const process_ = spawn(process.execPath, [join(__dirname, "..", "local", "coach-bridge.mjs")], {
+    env: { ...process.env, COACH_BRIDGE_PORT: String(port), CLAUDE_BIN: fakeClaude, TMPDIR: bridgeTmp, CLAUDE_CONFIG_DIR: config, POINT_CHECK_API_KEY: "", SITE_TEST_ANTHROPIC_API_KEY: "", ...more },
     stdio: ["ignore", "pipe", "pipe"],
   });
   await new Promise<void>((resolve, reject) => {
-    bridge.stdout!.on("data", (d) => { if (String(d).includes("listening")) resolve(); });
-    bridge.on("exit", (code) => reject(new Error(`the bridge exited (${code})`)));
+    process_.stdout!.on("data", (d) => { if (String(d).includes("listening")) resolve(); });
+    process_.on("exit", (code) => reject(new Error(`the bridge exited (${code})`)));
   });
+  return { process: process_, url, config };
+}
+
+beforeAll(async () => {
+  const started = await startBridge({ CLAUDE_CODE_EXTRA_BODY: '{"thinking":{"type":"disabled"},"from":"the machine"}' });
+  bridge = started.process;
+  base = started.url;
 }, 20000);
 
 afterAll(() => {
@@ -158,14 +181,16 @@ describe("the local coach bridge (local/coach-bridge.mjs)", () => {
     await turn("site-session-part", said, sayOnly("claude-session-member", "Because it is."), { part: "member" });
     const later: Message[] = [...said, { role: "assistant", content: "Because it is." }];
     const coach = await turn("site-session-part", [...later, { role: "user", content: "Time out." }], sayOnly("claude-session-coach", "Ask him who said it."), { part: "coach", system: ["You are the coach.", "THE REPLIES"] });
-    expect(coach.call.args).not.toContain("--resume");
-    expect(coach.call.stdin).toContain("Because it is.");
+    expect(coach.call.args[coach.call.args.indexOf("--resume") + 1]).not.toBe("claude-session-member");
+    expect(coach.call.earlier).toEqual([["user", "Why do you say so?"], ["assistant", "Because it is."]]);
+    expect(coach.call.stdin).toBe("Time out.");
     const next = await turn("site-session-part", [...later, { role: "user", content: "Who said it?" }], sayOnly("claude-session-member-2", "My father."), { part: "member" });
     expect(next.call.args[next.call.args.indexOf("--resume") + 1]).toBe("claude-session-member");
     expect(next.call.stdin).not.toMatch(/THE REPLIES|Ask him who said it|Time out/);
   }, 20000);
 
-  it("C2: gives the coach the conversation so far for a site session it does not know", async () => {
+  // Blueprint #391, C10: each earlier turn is a turn of its own. It once came as one note in the newest message.
+  it("C2: gives the coach the conversation so far for a site session it does not know, turn by turn (C10), in a transcript it then removes", async () => {
     const { call } = await turn(
       "site-session-c2",
       [
@@ -175,10 +200,10 @@ describe("the local coach bridge (local/coach-bridge.mjs)", () => {
       ],
       sayOnly("claude-session-c2", "Good."),
     );
-    expect(call.args).not.toContain("--resume");
-    expect(call.stdin).toContain("Who wrote the fourth gospel?");
-    expect(call.stdin).toContain("Ask him what John 21:24 says.");
-    expect(call.stdin).toContain("It says the disciple wrote these things.");
+    expect(call.args).toContain("--fork-session");
+    expect(call.earlier).toEqual([["user", "Who wrote the fourth gospel?"], ["assistant", "Ask him what John 21:24 says."]]);
+    expect(call.stdin).toBe("It says the disciple wrote these things.");
+    expect(existsSync(call.transcript!)).toBe(false);
   }, 20000);
 
   // Claude Code gives a message as it comes: his words, then one "assistant" line for each block,
@@ -386,5 +411,155 @@ describe("the local coach bridge (local/coach-bridge.mjs)", () => {
     ], row);
     expect(call.answered).toEqual(["Never said.", "No claim.", "Ended."]);
     expect(lines.find((l) => l.done)!.done.ended).toEqual({ claim: null, outcome: null, end: { ...END, reply_to_them: "" } });
+  }, 20000);
+});
+
+// Blueprint #391, T1: the bridge is told the coach's effort, and whether he may think, with each request.
+describe("the coach the bridge is told of", () => {
+  const run = async (session: string, more: Record<string, unknown>) => {
+    const { call } = await turn(session, [{ role: "user", content: "Hello, coach." }], sayOnly(session, "Welcome."), more);
+    return call;
+  };
+
+  it("C2: asks Claude Code for the effort it is told, and without thinking sets the request's thinking to disabled", async () => {
+    const call = await run("coach-medium", { model: "claude-haiku-5-5", effort: "medium", thinking: false });
+    expect(call.args[call.args.indexOf("--effort") + 1]).toBe("medium");
+    expect(call.args[call.args.indexOf("--model") + 1]).toBe("claude-haiku-5-5");
+    expect(JSON.parse(call.extraBody!)).toEqual({ thinking: { type: "disabled" } });
+  }, 20000);
+
+  it("C2: leaves CLAUDE_CODE_EXTRA_BODY out for a coach who thinks, whatever the machine's environment holds", async () => {
+    const thinking = await run("coach-thinking", { effort: "high", thinking: true });
+    expect(thinking.args[thinking.args.indexOf("--effort") + 1]).toBe("high");
+    expect(thinking.extraBody).toBeNull();
+    const untold = await run("coach-untold", {});
+    expect(untold.args[untold.args.indexOf("--effort") + 1]).toBe("low");
+    expect(untold.extraBody).toBeNull();
+  }, 20000);
+});
+
+describe("what the bridge hands back of a turn", () => {
+  const request = (usage: Record<string, unknown>, output: number) => [
+    event("message_start", { message: { model: "claude-haiku-5-5-20261001", usage } }),
+    event("message_delta", { usage: { output_tokens: output } }),
+  ];
+
+  it("C4: the model Claude Code reports, what each request used beside their sum, and how long Claude Code took to start", async () => {
+    const { lines } = await turn("bridge-figures", [{ role: "user", content: "Hello, coach." }], [
+      { waitMs: 100 }, init("s"),
+      ...request({ input_tokens: 3, cache_read_input_tokens: 500 }, 4),
+      ...request({ input_tokens: 5, cache_read_input_tokens: 900 }, 6),
+      delta("Welcome."), assistant({ type: "text", text: "Welcome." }),
+    ], { model: "claude-haiku-5-5" });
+    const done = lines.find((l) => l.done)!.done;
+    expect(done.model).toBe("claude-haiku-5-5-20261001");
+    expect(done.requests).toEqual([
+      { input_tokens: 3, cache_read_input_tokens: 500, output_tokens: 4 },
+      { input_tokens: 5, cache_read_input_tokens: 900, output_tokens: 6 },
+    ]);
+    expect(done.usage).toEqual({ output_tokens: 10 });
+    expect(lines.find((l) => "ready" in l)!.ready).toBeGreaterThanOrEqual(100);
+  }, 20000);
+
+  it("C4: the model it asked for, when Claude Code reports none", async () => {
+    const { lines } = await turn("bridge-unnamed", [{ role: "user", content: "Hello, coach." }], sayOnly("s", "Welcome."), { model: "claude-haiku-5-5" });
+    expect(lines.find((l) => l.done)!.done.model).toBe("claude-haiku-5-5");
+  }, 20000);
+});
+
+// Blueprint #391, T3. The free check's stand-in for Anthropic is on this machine; nothing else is let through.
+describe("the address and key Claude Code is given", () => {
+  const MACHINE = { ANTHROPIC_API_KEY: "sk-ant-the-machines", ANTHROPIC_AUTH_TOKEN: "the machine's token" };
+
+  async function given(address: string) {
+    const other = await startBridge({ ...MACHINE, CLAUDE_CODE_OAUTH_TOKEN: "the sign-in", ANTHROPIC_BASE_URL: address, CLAUDE_CODE_USE_BEDROCK: "1" });
+    const usual = base;
+    base = other.url;
+    try {
+      return (await turn(`address-${address}`, [{ role: "user", content: "Hello, coach." }], sayOnly("s", "Welcome."))).call.env;
+    } finally {
+      base = usual;
+      other.process.kill();
+    }
+  }
+
+  it("C14: an address on 127.0.0.1 goes through with one fixed word as the key, and no sign-in", async () => {
+    const env = await given("http://127.0.0.1:9");
+    expect(env.ANTHROPIC_BASE_URL).toBe("http://127.0.0.1:9");
+    expect(env.ANTHROPIC_API_KEY).toBe("stand-in");
+    expect(env).not.toHaveProperty("ANTHROPIC_AUTH_TOKEN");
+    expect(env).not.toHaveProperty("CLAUDE_CODE_OAUTH_TOKEN");
+    expect(env).not.toHaveProperty("CLAUDE_CODE_USE_BEDROCK");
+  }, 20000);
+
+  it.each(["https://api.anthropic.com", "http://127.0.0.1.example.com", "http://127.0.0.1@example.com", "not an address"])(
+    "C14: any other address is left out, and no key is given (%s)", async (address) => {
+      const env = await given(address);
+      expect(env).not.toHaveProperty("ANTHROPIC_BASE_URL");
+      expect(env).not.toHaveProperty("ANTHROPIC_API_KEY");
+      expect(env).not.toHaveProperty("ANTHROPIC_AUTH_TOKEN");
+    }, 20000);
+});
+
+// Blueprint #391, C12: the earlier turns go as turns or not at all.
+describe("earlier turns that can't be handed over", () => {
+  const SAID = [
+    { role: "user" as const, content: "Who wrote the fourth gospel?" },
+    { role: "assistant" as const, content: "Ask him what John 21:24 says." },
+    { role: "user" as const, content: "It says the disciple wrote these things." },
+  ];
+
+  /** The turn's lines, and what the stand-in was given each time it was started. */
+  async function failing(url: string, messages: unknown[], output: Line[] = sayOnly("s", "Good.")) {
+    writeFileSync(starts, "");
+    const usual = base;
+    base = url;
+    try {
+      const { lines } = await turn(`unmet-${Math.random()}`, messages as Message[], output);
+      return { lines, started: readFileSync(starts, "utf8").trim().split("\n").filter(Boolean).map((l) => JSON.parse(l) as string) };
+    } finally {
+      base = usual;
+    }
+  }
+
+  it("C12: fails the turn and says why where the transcript can't be written, and asks Claude Code nothing", async () => {
+    const notAFolder = join(root, "not-a-folder");
+    writeFileSync(notAFolder, "");
+    const other = await startBridge({ CLAUDE_CONFIG_DIR: notAFolder });
+    try {
+      const { lines, started } = await failing(other.url, SAID);
+      expect(lines).toEqual([{ error: expect.stringMatching(/earlier turns could not be handed to Claude Code.*(ENOTDIR|EEXIST)/) }]);
+      expect(started).toEqual([]);
+      // The bridge still answers.
+      expect((await failing(other.url, SAID.slice(0, 1))).lines.find((l) => l.done)).toBeTruthy();
+    } finally {
+      other.process.kill();
+    }
+  }, 20000);
+
+  it("C12: fails the turn and says why where an earlier turn holds more than words", async () => {
+    const called = { role: "assistant", content: [{ type: "text", text: "Saved." }, { type: "tool_use", id: "t1", name: "save_card", input: {} }] };
+    const { lines, started } = await failing(base, [SAID[0], called, SAID[2]]);
+    expect(lines).toEqual([{ error: expect.stringMatching(/earlier turns could not be handed to Claude Code.*tool_use/) }]);
+    expect(started).toEqual([]);
+  }, 20000);
+
+  it("C12: fails the turn and says why where Claude Code does not take the transcript, and does not ask again with the turns packed", async () => {
+    const { lines, started } = await failing(base, SAID, [{ die: "No conversation found with session ID: x" }]);
+    expect(lines).toEqual([{ error: expect.stringContaining("No conversation found") }]);
+    expect(started).toEqual([SAID[2].content]);
+  }, 20000);
+
+  // As Claude Code 2.1.353 reports a transcript it does not take: a result that is an error, with why in its errors.
+  it("C12: says why where Claude Code reports it in its result", async () => {
+    const { lines } = await failing(base, SAID, [{ type: "result", subtype: "error_during_execution", is_error: true, errors: ["No conversation found with session ID: x"] }]);
+    expect(lines).toEqual([{ error: expect.stringContaining("No conversation found") }]);
+  }, 20000);
+
+  // Claude Code 2.1.353 writes a turn of its own, "No response requested.", in place of an empty one.
+  it("C12: fails the turn and says why where an earlier turn is empty", async () => {
+    const { lines, started } = await failing(base, [SAID[0], { role: "assistant", content: "" }, SAID[2]]);
+    expect(lines).toEqual([{ error: expect.stringMatching(/empty/) }]);
+    expect(started).toEqual([]);
   }, 20000);
 });

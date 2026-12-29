@@ -45,32 +45,27 @@ export interface Level {
   median_ms: number;
   wasted_per_100: number;
 }
-/** The figures of one version, or where no version has enough, the live one's answers so far and no levels. */
-export type SoonerFigures = { answers: number; levels?: Level[] };
 
-/** The live version's figures once it has enough answers, and until then those of the newest before it that has. A
- *  version is as new as its first answer here; a live version with none yet comes after all the others. */
-export async function soonerFigures(db: D1Database, live: string): Promise<SoonerFigures> {
+/** The live version's figures once it has enough answers, until then those of the newest before it that has, and null
+ *  where none has. A version is as new as its first answer here; a live version with none yet comes after all the others. */
+export async function soonerFigures(db: D1Database, live: string): Promise<Level[] | null> {
   await ensureSooner(db);
   const { results } = await db
     .prepare("SELECT version, COUNT(*) AS answers, MIN(id) AS first FROM early_starts GROUP BY version ORDER BY first DESC")
     .all<{ version: string; answers: number; first: number }>();
   const now = results.find((r) => r.version === live);
   const given = now && now.answers >= ENOUGH ? now : results.find((r) => r.answers >= ENOUGH && r.first < (now?.first ?? Infinity));
-  if (!given) return { answers: now?.answers ?? 0 };
+  if (!given) return null;
   const rows = await db.prepare("SELECT levels FROM early_starts WHERE version = ?").bind(given.version).all<{ levels: string }>();
   const answers = rows.results.map((r) => JSON.parse(r.levels) as Sooner);
   const n = answers.length;
-  return {
-    answers: n,
-    levels: LEVELS.map((level, i) => {
-      const saved = answers.map((a) => a[i]![0]).sort((a, b) => a - b);
-      const wasted = answers.reduce((sum, a) => sum + a[i]![1], 0);
-      return {
-        level,
-        median_ms: Math.round((saved[Math.floor((n - 1) / 2)]! + saved[Math.ceil((n - 1) / 2)]!) / 2),
-        wasted_per_100: Math.round((100 * wasted) / n),
-      };
-    }),
-  };
+  return LEVELS.map((level, i) => {
+    const saved = answers.map((a) => a[i]![0]).sort((a, b) => a - b);
+    const wasted = answers.reduce((sum, a) => sum + a[i]![1], 0);
+    return {
+      level,
+      median_ms: Math.round((saved[Math.floor((n - 1) / 2)]! + saved[Math.ceil((n - 1) / 2)]!) / 2),
+      wasted_per_100: Math.round((100 * wasted) / n),
+    };
+  });
 }

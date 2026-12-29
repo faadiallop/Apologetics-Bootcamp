@@ -100,7 +100,7 @@ export function useFakeCoach() {
     state.base = `http://127.0.0.1:${port}`;
     mkdirSync(join(root, "tmp"));
     bridge = spawn(process.execPath, [join(__dirname, "..", "local", "coach-bridge.mjs")], {
-      env: { ...process.env, COACH_BRIDGE_PORT: String(port), CLAUDE_BIN: fake, TMPDIR: join(root, "tmp"), POINT_CHECK_API_KEY: "" },
+      env: { ...process.env, COACH_BRIDGE_PORT: String(port), CLAUDE_BIN: fake, TMPDIR: join(root, "tmp"), CLAUDE_CONFIG_DIR: join(root, "config"), POINT_CHECK_API_KEY: "" },
       stdio: ["ignore", "pipe", "pipe"],
     });
     await new Promise<void>((resolve, reject) => {

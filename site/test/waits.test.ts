@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { hashCode } from "../src/auth";
 import worker from "../src/index";
 import type { Env } from "../src/index";
+import { ensureWaits } from "../src/waits";
 
 // How long trainees wait for the coach's first sound is kept for each version of the site (blueprint #553, D5).
 
@@ -31,7 +32,7 @@ let version = "v1";
 let coach: () => Response;
 // What the database does with a statement on the table that `faulty` names: a fault, or nothing until it lets go.
 let fault: "none" | "fails" | "slow" = "none";
-const WAITS = /\bwaits\b/;
+const WAITS = /\bwaits_from_last_word\b/;
 let faulty = WAITS;
 let release: () => void = () => {};
 let errors: string[] = [];
@@ -54,10 +55,16 @@ beforeEach(async () => {
     bind: (...given) => statement(sql, given),
     first: async () => (await gate(sql), db.prepare(sql).get(...(args as never[])) ?? null),
     all: async () => (await gate(sql), { results: db.prepare(sql).all(...(args as never[])) }),
-    run: async () => (await gate(sql), { meta: { changes: Number(db.prepare(sql).run(...(args as never[])).changes) } }),
+    run: async () => {
+      await gate(sql);
+      // D1 gives back the rows of a statement in a batch, too.
+      const s = db.prepare(sql);
+      if (s.columns().length) return { results: s.all(...(args as never[])), meta: { changes: 0 } };
+      return { results: [], meta: { changes: Number(s.run(...(args as never[])).changes) } };
+    },
   });
   env = {
-    DB: { prepare: (sql: string) => statement(sql), batch: async (all: Statement[]) => { for (const s of all) await s.run(); return []; } },
+    DB: { prepare: (sql: string) => statement(sql), batch: async (all: Statement[]) => { const done = []; for (const s of all) done.push(await s.run()); return done; } },
     OWNER_TOKEN: OWNER, ANTHROPIC_API_KEY: "a-key", TURNS_PER_MINUTE: "9999", HEARING: "whisper",
     get VERSION() { return { id: version }; },
   } as unknown as Env;
@@ -103,7 +110,7 @@ const practice = (as = CODE) => turn({ practice: { topic: "any" }, new_sitting: 
 const said = (session: string, wait_ms: unknown, extra: object = {}, as = CODE) => turn({ session_id: session, text: "Go on.", wait_ms, ...extra }, as);
 const kept = () => {
   try {
-    return (db.prepare("SELECT * FROM waits ORDER BY id").all() as Record<string, unknown>[]).map(({ id: _, ...row }) => row);
+    return (db.prepare("SELECT * FROM waits_from_last_word ORDER BY id").all() as Record<string, unknown>[]).map(({ id: _, ...row }) => row);
   } catch {
     return [];
   }
@@ -177,7 +184,7 @@ describe("C20: each wait that comes with his next words is kept, with the versio
   it("keeps none of a kind once a version has a thousand of it", async () => {
     const t = await training();
     await said(t.session_id, 1000);
-    const insert = db.prepare("INSERT INTO waits (version, mode, ms) VALUES ('v1', 'training', 1000)");
+    const insert = db.prepare("INSERT INTO waits_from_last_word (version, mode, ms) VALUES ('v1', 'training', 1000)");
     for (let i = 0; i < 998; i++) insert.run();
     await said(t.session_id, 2000);
     await said(t.session_id, 3000);
@@ -196,7 +203,7 @@ describe("C20: each wait that comes with his next words is kept, with the versio
     run = [];
     await said(t.session_id, 1000);
     const at = (what: RegExp) => run.findIndex((sql) => what.test(sql));
-    expect(at(/INTO waits/)).toBeGreaterThan(at(/INTO sessions/));
+    expect(at(/INTO waits_from_last_word/)).toBeGreaterThan(at(/INTO sessions/));
     expect(at(/INTO sessions/)).toBeGreaterThan(-1);
   });
 
@@ -224,62 +231,16 @@ describe("C20: each wait that comes with his next words is kept, with the versio
 
 // Waits already kept, in the order given: so many of a version and kind, 100, 200, 300 ms and on.
 async function held(...rows: [version: string, mode: "training" | "practice", count: number, step?: number][]) {
-  await ask("/api/admin/waits", OWNER);
-  const insert = db.prepare("INSERT INTO waits (version, mode, ms) VALUES (?, ?, ?)");
+  await ensureWaits(env.DB);
+  const insert = db.prepare("INSERT INTO waits_from_last_word (version, mode, ms) VALUES (?, ?, ?)");
   for (const [v, mode, count, step = 100] of rows) for (let i = count; i >= 1; i--) insert.run(v, mode, i * step);
 }
-type Figures = { replies: number; median_ms?: number; p90_ms?: number };
-type Both = Record<"training" | "practice", { live: Figures; before: Figures | null }>;
-const figures = async () => ((await (await ask("/api/admin/waits", OWNER)).json()) as { waits: Both }).waits;
-
-describe("C21: the owner is given the median wait, the one in ten, and the number of replies", () => {
-  it("gives them for the live version and the one before, for each kind apart", async () => {
-    version = "v2";
-    await held(["v1", "training", 200], ["v1", "practice", 100, 10], ["v2", "training", 100], ["v2", "practice", 101, 20]);
-    expect(await figures()).toEqual({
-      training: { live: { replies: 100, median_ms: 5050, p90_ms: 9000 }, before: { replies: 200, median_ms: 10050, p90_ms: 18000 } },
-      practice: { live: { replies: 101, median_ms: 1020, p90_ms: 1820 }, before: { replies: 100, median_ms: 505, p90_ms: 900 } },
-    });
-  });
-
-  it("gives only the number under a hundred, and looks past such a version for the one before", async () => {
-    version = "v3";
-    await held(["v1", "training", 100], ["v2", "training", 99], ["v2", "practice", 100], ["v3", "training", 99]);
-    const got = await figures();
-    expect(got.training).toEqual({ live: { replies: 99 }, before: { replies: 100, median_ms: 5050, p90_ms: 9000 } });
-    expect(got.practice).toEqual({ live: { replies: 0 }, before: { replies: 100, median_ms: 5050, p90_ms: 9000 } });
-  });
-
-  it("orders versions by each one's first wait, of either kind", async () => {
-    version = "live";
-    await held(["a", "practice", 1], ["b", "training", 100, 10], ["a", "training", 100], ["live", "training", 1], ["later", "training", 100, 20]);
-    expect((await figures()).training.before).toEqual({ replies: 100, median_ms: 505, p90_ms: 900 });
-  });
-
-  it("puts a live version with no wait yet after all the others", async () => {
-    version = "v9";
-    await held(["v1", "training", 100], ["v2", "training", 100, 10]);
-    expect((await figures()).training).toEqual({ live: { replies: 0 }, before: { replies: 100, median_ms: 505, p90_ms: 900 } });
-  });
-
-  it("makes the table where no wait was ever kept", async () => {
-    expect(await figures()).toEqual({ training: { live: { replies: 0 }, before: null }, practice: { live: { replies: 0 }, before: null } });
-    expect(kept()).toEqual([]);
-    expect(db.prepare("SELECT name FROM sqlite_master WHERE name = 'waits'").get()).toBeTruthy();
-  });
-
-  it("gives them to the owner alone", async () => {
-    expect((await ask("/api/admin/waits", CODE)).status).toBe(403);
-    expect((await ask("/api/admin/waits", null)).status).toBe(401);
-  });
-});
-
-// What the release asks after a deploy, with no sign-in.
+// What a release asks after a deploy, and an agent whenever it needs the times, with no sign-in.
 const check = async () => (await ask("/api/coach-check", null, {})).json() as Promise<Record<string, unknown>>;
 const times = (median_ms: number, p90_ms: number) => ({ median_ms, p90_ms });
 const later = (ms: number) => vi.setSystemTime(new Date(Date.now() + ms));
 
-describe("C22: the site's answer to a release's check holds the same times, and no number of replies", () => {
+describe("C22: the site's answer to a release's check holds the median wait and the one in ten, and no number of replies", () => {
   it("gives them for the live version and the one before, where there are a hundred replies", async () => {
     version = "v2";
     await held(["v1", "training", 200], ["v1", "practice", 100, 10], ["v2", "training", 100], ["v2", "practice", 99, 20]);
@@ -289,6 +250,48 @@ describe("C22: the site's answer to a release's check holds the same times, and 
       waits: { live: { training: times(5050, 9000) }, before: { training: times(10050, 18000), practice: times(505, 900) } },
     });
     expect(JSON.stringify(got)).not.toContain("replies");
+  });
+
+  it("takes the median of an even number and of an odd one, for each kind apart", async () => {
+    version = "v2";
+    await held(["v1", "training", 200], ["v1", "practice", 100, 10], ["v2", "training", 100], ["v2", "practice", 101, 20]);
+    expect((await check()).waits).toEqual({
+      live: { training: times(5050, 9000), practice: times(1020, 1820) },
+      before: { training: times(10050, 18000), practice: times(505, 900) },
+    });
+  });
+
+  it("looks past a version with under a hundred for the one before", async () => {
+    version = "v3";
+    await held(["v1", "training", 100], ["v2", "training", 99], ["v2", "practice", 100], ["v3", "training", 99]);
+    expect((await check()).waits).toEqual({ before: { training: times(5050, 9000), practice: times(5050, 9000) } });
+  });
+
+  it("orders versions by each one's first wait, of either kind", async () => {
+    version = "live";
+    await held(["a", "practice", 1], ["b", "training", 100, 10], ["a", "training", 100], ["live", "training", 1], ["later", "training", 100, 20]);
+    expect((await check()).waits).toEqual({ before: { training: times(505, 900) } });
+  });
+
+  it("puts a live version with no wait yet after all the others", async () => {
+    version = "v9";
+    await held(["v1", "training", 100], ["v2", "training", 100, 10]);
+    expect((await check()).waits).toEqual({ before: { training: times(505, 900) } });
+  });
+
+  it("compares none of those kept before the page counted from his last word", async () => {
+    db.exec("CREATE TABLE IF NOT EXISTS waits (id INTEGER PRIMARY KEY AUTOINCREMENT, version TEXT NOT NULL, mode TEXT NOT NULL, ms INTEGER NOT NULL)");
+    const old = db.prepare("INSERT INTO waits (version, mode, ms) VALUES ('v1', 'training', 1000)");
+    for (let i = 0; i < 100; i++) old.run();
+    version = "v2";
+    await held(["v2", "training", 100]);
+    expect((await check()).waits).toEqual({ live: { training: times(5050, 9000) } });
+  });
+
+  it("makes the table where no wait was ever kept", async () => {
+    expect(await check()).toEqual({ ok: true });
+    expect(kept()).toEqual([]);
+    expect(db.prepare("SELECT name FROM sqlite_master WHERE name = 'waits_from_last_word'").get()).toBeTruthy();
   });
 
   it("is the answer about the coach alone where there are no times", async () => {
@@ -309,7 +312,7 @@ describe("C22: the site's answer to a release's check holds the same times, and 
     run = [];
     later(59_000);
     for (let i = 0; i < 3; i++) expect(await check()).toEqual(first);
-    expect(run.filter((sql) => /\bwaits\b/.test(sql))).toEqual([]);
+    expect(run.filter((sql) => /\bwaits_from_last_word\b/.test(sql))).toEqual([]);
     later(1_000);
     expect(await check()).not.toEqual(first);
   });

@@ -53,13 +53,18 @@ beforeEach(async () => {
       bind: (...given: unknown[]) => statement(sql, given),
       first: async () => db.prepare(sql).get(...(args as never[])) ?? null,
       all: async () => ({ results: db.prepare(sql).all(...(args as never[])) }),
-      run: async () => ({ meta: { changes: Number(db.prepare(sql).run(...(args as never[])).changes) } }),
+      run: async () => {
+        // D1 gives back the rows of a statement in a batch, too.
+        const s = db.prepare(sql);
+        if (s.columns().length) return { results: s.all(...(args as never[])), meta: { changes: 0 } };
+        return { results: [], meta: { changes: Number(s.run(...(args as never[])).changes) } };
+      },
     };
   };
   env = {
     DB: {
       prepare: (sql: string) => statement(sql),
-      batch: async (all: { run(): Promise<unknown> }[]) => { for (const s of all) await s.run(); return []; },
+      batch: async (all: { run(): Promise<unknown> }[]) => { const done = []; for (const s of all) done.push(await s.run()); return done; },
     },
     OWNER_TOKEN: OWNER, ANTHROPIC_API_KEY: "a-key", TURNS_PER_MINUTE: "9999", HEARING: "whisper",
   } as unknown as Env;
