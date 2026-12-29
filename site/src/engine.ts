@@ -44,6 +44,8 @@ export interface PracticeEnd {
 export type Say = (text: string) => void;
 
 export interface Models {
+  /** The coach asked has the helps on (blueprint #391, D3). */
+  helps?: boolean;
   /** underWay: a practice conversation is already running as this turn begins. canTry: whether the sitting has a turn and
    *  the money left for a second try, asked when the ending is said (blueprint #511, C30). ready: asks for the
    *  coaching made when the member took his leave, once his goodbye is said (src/prepared.ts). heard: what the trainee
@@ -400,6 +402,18 @@ function startNotes(session: Session): string[] {
   return openedLastTurn ? [START_MARKED] : [];
 }
 
+// The help in a round that drills one tactic (blueprint #391, D3): Haiku's main fault was to miss a drilled miss and play on.
+const DRILL_NOTE = (tactic: string) =>
+  `he is drilling ${tactic}. If his last words were a chance for it and he missed it, call a time-out if the skill's rules for one allow it now. ` +
+  "If the round's goal is now met, let the member take his leave, then coach the round. Otherwise the member answers him.";
+
+// Not when he calls time out himself, nor beside the notes that close a round for the sitting's sake.
+function drillNotes(session: Session, text: string, sitting?: Plan): string[] {
+  const tactic = TACTIC_NAMES[session.drill as keyof typeof TACTIC_NAMES];
+  if (session.mode === "practice" || session.roundStart === null || !tactic) return [];
+  return CALLS_TIME_OUT.test(text) || sitting?.closing || sitting?.windDown ? [] : [DRILL_NOTE(tactic)];
+}
+
 function foldNotesIntoLine(text: string, notes: string[]): string {
   return text + notes.map(note).join("");
 }
@@ -408,7 +422,8 @@ export async function takeTurn(session: Session, text: string, models: Models, s
   const forPractice = practiceNotes(session, text, sitting?.closing);
   const underWay = session.roundStart !== null;
   const opensPractice = session.mode === "practice" && !session.lines.some((l) => l.speaker === "coach");
-  session.lines.push({ speaker: "trainee", text: foldNotesIntoLine(text, [...startNotes(session), ...(session.pending ?? []), ...sittingNotes(sitting), ...forPractice]) });
+  session.lines.push({ speaker: "trainee", text: foldNotesIntoLine(text, [...startNotes(session), ...(session.pending ?? []), ...sittingNotes(sitting), ...forPractice,
+    ...(models.helps ? drillNotes(session, text, sitting) : [])]) });
   session.pending = [];
 
   // A practice time-out's hint is cut to its first ask as it is passed on (hint.ts), and in practice the member's

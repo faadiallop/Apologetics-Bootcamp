@@ -308,6 +308,7 @@ export function makeModels(apiKey: string, groupId: string, record: Record, mode
     stream.on("text", onText);
     return stream.finalMessage();
   }, findAnswer, false, fits);
+  models.helps = coach.helps;
   if (mode !== "practice") return models;
   // No answer is asked for: the API reads the request, keeps its system blocks in the cache, and stops.
   const warm = async () => {
@@ -347,7 +348,7 @@ export function makeBridgeModels(url: string, sessionId: string, groupId: string
   ready: (startedMs: number) => void = () => {}): Models {
   const request = coachRequest(groupId, mode, "member", coach), coaching = coachRequest(groupId, mode, "coach", coach);
   const { model, tools } = request;
-  return coachWith(record, offered(request), practiceGroup(groupId, mode), async (messages, onText, replies, { part, answered, closing, aside, answer }) => {
+  const models = coachWith(record, offered(request), practiceGroup(groupId, mode), async (messages, onText, replies, { part, answered, closing, aside, answer }) => {
     const checkLines = conversationLines(messages.map((m) => ({
       role: m.role === "user" ? "user" : "assistant", content: typeof m.content === "string" ? m.content : "" })));
     const res = await fetch(url.replace(/\/$/, "") + "/coach", {
@@ -393,6 +394,8 @@ export function makeBridgeModels(url: string, sessionId: string, groupId: string
     }
     throw new Error("The local coach bridge closed before the coach finished.");
   }, findAnswer, true);
+  models.helps = coach.helps;
+  return models;
 }
 
 /** An answer of his own as it is kept for the owner (src/own-answers.ts): what it rests on, one to a line. */
