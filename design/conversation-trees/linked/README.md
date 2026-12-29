@@ -11,7 +11,7 @@ A design, for every group. `links.py` checks each page alone and then the links 
 | The girl at the mosque is asked about | once | **twice** | once |
 | What a man must hold in his head | nothing | where to come back to | nothing, but he needs a second page open |
 
-**Way 1 is recommended.** All three have no fault that the checks find.
+**The owner picked way 1 on Dec 29, 2026.** All three have no fault that the checks find.
 
 ## The rules of a link (way 1)
 

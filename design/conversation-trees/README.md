@@ -2,6 +2,8 @@
 
 A design and its test, for ideas #622 and #623. Nothing in the skill, the coach or the site reads this folder.
 
+The blueprint is `BLUEPRINT.md`: not yet approved, to be built later. Pages link by handing the talk over (`linked/README.md`), and the pages to build are the two in `linked/1-handoff/`; the single page in `a-markdown/` came before them.
+
 ## The model
 
 A topic's SOP is a small tree of **nodes**. A node is one idea, put as one question (**Ask**), with its source. Under it stand the answers people really give, and each answer has four cells: what he says, the reply, its support, and the next node.

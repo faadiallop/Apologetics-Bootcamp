@@ -1,56 +1,64 @@
-# Blueprint: a page for each topic, begun with Muhammad and Aisha
+# Blueprint: linked topic pages, begun with Aisha and Iddah
 
 ## What and why
 
-Today a practice topic is only a name and a list of what members say. It has no method of its own, so the coach has no short, agreed way through it to coach from. The owner asked for an SOP for each topic, built as the smallest conversation tree that reaches the point, with every branch ending in a turn to Christ, on a base that the group's topics share (idea #622). He picked the readable page over a data file and over rows in the response bank.
+Today a practice topic is only a name and a list of what members say. It has no method of its own, so the coach has no short, agreed way through it to coach from. The owner asked for an SOP for each topic, built as the smallest conversation tree that reaches the point, with every branch ending in a turn to Christ, on a base that the group's topics share (idea #622). He picked the readable page over a data file and over rows in the response bank. A talk on one topic often turns into another: in every group, topics on the site's list share sayings, 39 pairs in all. So pages link, and he picked the way in which one page hands the talk over to another and it finishes there, over a detour that comes back and over a map for the group.
 
-This builds the page form whole, with one topic: Muhammad's marriage to Aisha, which he named in idea #616. When it is done, a trainee can practise that topic on the site, and the coach's hint and closing coaching come from its page. It also changes how anger is judged (idea #623), since this topic will anger some members however kindly it is raised.
+This builds the page form and its links whole, for any group, with two linked pages for Muslims: Muhammad's marriage to Aisha, which he named in idea #616, and iddah, the waiting period, where his outline turns when the member says that she was older. When it is done, a trainee can practise either topic on the site, and the coach's hint and closing coaching come from its pages. It also changes how anger is judged (idea #623), since these topics will anger some members however kindly it is raised.
 
-Left out: pages for the other 34 topics, which follow by blueprints of their own once this one has been used; the staged training, which keeps its present SOP until that argument has its page; the other new topics of #616; and the drafts #590, #595, #596 and #599, which are not touched. Nothing reaches a trainee until a release that the owner starts.
+**Status: not yet approved.** The owner had the linked pages put here on Dec 29, 2026, to be built out fully later. Nothing is filed and no build has been started. The parts on links (D8, D9 and what they changed) have had no independent review.
 
-The pick's branch also holds the shared base, the tree's checks with their 16 planted faults, the recorded sayings with their sources, and the Qur'an verses used. The build carries these over and writes none of them again.
+Left out: pages for the other 34 topics, which follow by blueprints of their own once these two have been used; the staged training, which keeps its present SOP until that argument has its page; the other new topics of #616; and the drafts #590, #595, #596 and #599, which are not touched. Nothing reaches a trainee until a release that the owner starts.
 
-Building cap: $18
+The pick's branch also holds the Iddah page, the shared base, the checks of a page and of its links with their 23 planted faults, the recorded sayings with their sources, and the Qur'an verses used. The build carries these over and writes none of them again.
+
+Building cap: $20
 Spending cap: $5
 
-### T1: The page and its base, checked
+### T1: Two linked pages and their base, checked
 Blocked by: none
 
-Pick: https://github.com/faadiallop/apologetics-bootcamp/blob/mason/prototypes-624/design/conversation-trees/a-markdown/muhammad-and-aisha.md
+Pick: https://github.com/faadiallop/apologetics-bootcamp/blob/mason/prototypes-624/design/conversation-trees/linked/1-handoff/aisha.md
 
 - **D1.** Each topic's SOP is one readable Markdown page holding a small tree: questions, the answers people give, the reply to each with its reference, and where it leads. Reason: the owner picked it; the repo's Scripture check reads it, and so can a person on a phone.
-  - **C1.** The group's folder holds the page for Muhammad and Aisha and the shared base for Muslims, in the picked prototype's wording, except where C5 or the doctrine check calls for a mend, and less the base's section on anger, which T3 puts in the skill. The pull request lists each mend. The doctrine check judges the reply from Ezekiel 16 by name, since that chapter is a picture of Jerusalem.
+  - **C1.** The group's folder holds the pages for Muhammad and Aisha and for iddah, and the shared base for Muslims, in the picked prototype's wording, except where C5 or the doctrine check calls for a mend, and less the base's section on anger, which T3 puts in the skill. The pull request lists each mend. The source for the saying that the marriage was a privilege of the Prophet's alone has been read, or that row is left out. The doctrine check judges the reply from Ezekiel 16 by name, since that chapter is a picture of Jerusalem.
     - C1: tested through the reviewer's reading, against the pick, and the doctrine check
   - **C2.** The repo's checks fail a topic page when: a route doesn't end at the turn to Christ; that turn doesn't tell of Christ's death and rising and the call to repent and believe, or has no way for a man who isn't ready; a route is longer than six exchanges, loops or leads nowhere; a turn asks two questions; two answers to one question share one reply; or a reply or its reference is missing.
-    - C2: tested through the repo's checks, on the page and on the prototype's planted faults
+    - C2: tested through the repo's checks, on both pages and on the prototype's planted faults
 - **D2.** A page's arguments rest on Scripture and the group's own first sources alone, and for Muslims on the Qur'an before the hadith. The base may cite a named study for what reaches the group. Reason: the owner's rule; they are the sources a Muslim receives.
-  - **C3.** The checks fail a topic page when a reference names anything but the Bible, a Qur'an verse whose text the repo keeps, or one of the six hadith books, and when words quoted from the Bible or the Qur'an are not in a verse named beside them. The checks on Scripture, the Qur'an and named files that now cover the group's SOP cover the page and the base too.
-    - C3: tested through the repo's checks, on the page and on the prototype's planted faults
+  - **C3.** The checks fail a topic page when a reference names anything but the Bible, a Qur'an verse whose text the repo keeps, or one of the six hadith books, and when words quoted from the Bible or the Qur'an are not in a verse named beside them. The checks on Scripture, the Qur'an and named files that now cover the group's SOP cover the pages and the base too.
+    - C3: tested through the repo's checks, on both pages and on the prototype's planted faults
 - **D3.** The page is the true copy of each reply, and the response bank repeats it word for word beside each saying it meets. Reason: every coach already reads the bank, and a check keeps the two from drifting apart.
-  - **C4.** The sayings gathered for this topic are rows of the Islam bank, each with its source, under numbers that neither the bank nor draft #595 uses, and each kind of member that the site offers has at least four that fit him. The checks fail a row whose reply differs from the page's, and an answer on the page that no row meets.
+  - **C4.** The sayings gathered for these topics are rows of the Islam bank, each with its source, under numbers that neither the bank nor draft #595 uses, and each kind of member that the site offers has at least four that fit him. A saying that both pages answer gives each page's reply, with the page named. The checks fail a row whose reply differs from the page's, and an answer on a page that no row meets.
     - C4: tested through the repo's checks, on the bank and on copies with one fault planted in each, and the site's existing test of rows for each kind of member
 - **D4.** Every page is attacked before it merges, by a member's player that has not seen it. Reason: the owner asked that the arguments be attacked, so that they are as solid as possible.
-  - **C5.** The final wording has been played against four members (a Qur'an-only Muslim, a street apologist, an ordinary Muslim who is hurt, and an academic) by an agent that hasn't seen the page, with another holding to the page. The pull request lists each objection the page didn't answer, and says how it was mended or why it stands.
-    - C5: tested through the reviewer's reading of that list and the page
-  - **C6.** The SOP template describes the page form, what goes in the shared base and what in the page, and the steps by which a page is made, the attack among them.
+  - **C5.** The final wording of both pages, the handover between them included, has been played against four members (a Qur'an-only Muslim, a street apologist, an ordinary Muslim who is hurt, and an academic) by an agent that hasn't seen the page, with another holding to the pages. The pull request lists each objection the pages didn't answer, and says how it was mended or why it stands.
+    - C5: tested through the reviewer's reading of that list and the pages
+  - **C6.** The SOP template describes the page form, the rules of a link, what goes in the shared base and what in the page, and the steps by which a page is made, the attack among them.
     - C6: tested through the reviewer's reading
+- **D8.** A page links to another by handing the talk over: a row names the other page as what comes next, and the talk goes on from that page's first question and ends at its turn to Christ. Reason: the owner picked it; the trainee has no place to remember, and each page can be changed without breaking those that link to it.
+  - **C17.** The checks work for any group's pages, and fail a link that names no page, lands anywhere but the other page's first question, goes to another group's page, or makes a loop of pages; a page that doesn't reach its own turn to Christ; and a talk longer than six exchanges over all the pages it passes through.
+    - C17: tested through the repo's checks, on both pages, on the prototype's planted faults, and on a small made-up pair of pages for a second group
+- **D9.** A page hands over only when his answer takes away the ground it stands on, or is itself the other page's question. Any other subject he raises is parked, and waits in the page's "Next time" list. Reason: the method teaches staying on topic, and links without a limit would make one large tree.
+  - **C18.** Each page ends with a "Next time" list of the topics its answers may raise. The checks fail a topic named there that is not one of the group's practice topics.
+    - C18: tested through the repo's checks, on both pages and on a copy that names a topic the group doesn't have
 
 ### T2: The site's practice coaches from the page
 Blocked by: T1
 
-- **D5.** A practice topic that has a page gives the coach that page and its group's base, and never gives them to the member. Reason: the coaching is to come from the SOP, and members who could see the replies once said them for the trainee.
-  - **C7.** "Muhammad and Aisha" is offered last among the practice topics for Muslims, and the topics before it are unchanged.
-    - C7: tested through the site's list of practice topics, with the new topic added to the existing test of that list
-  - **C8.** In that topic the coach is given its page and the base, and no other topic's page. They go in the part that already holds the trainee's replies, since the request has no room for another cached part. On a topic with no page, he is given no page or base.
+- **D5.** A practice topic that has a page gives the coach that page, the pages it hands over to and its group's base, and never gives them to the member. Reason: the coaching is to come from the SOP, and members who could see the replies once said them for the trainee.
+  - **C7.** "Muhammad and Aisha" and "Iddah" are offered last among the practice topics for Muslims, and the topics before them are unchanged.
+    - C7: tested through the site's list of practice topics, with the new topics added to the existing test of that list
+  - **C8.** In a topic with a page, the coach is given that page, the pages it hands over to and the base, and no other page. They go in the part that already holds the trainee's replies, since the request has no room for another cached part. On a topic with no page, he is given no page or base.
     - C8: tested through the request that the site sends for the coach
-  - **C9.** In that topic the member is given the rows' sayings, and no reply, question or reference from the page.
+  - **C9.** In such a topic the member is given the sayings of the topic's rows and of the pages it hands over to, and no reply, question or reference from any page.
     - C9: tested through the request that the site sends for the member
-  - **C10.** In that topic the coach is told to draw a time-out's hint, still one short question, from the page's next question, and to draw the closing answer, its reference and the better words to try from the page's answer to the saying where the talk stalled.
+  - **C10.** In such a topic the coach is told to draw a time-out's hint, still one short question, from the page's next question, and to draw the closing answer, its reference and the better words to try from the page's answer to the saying where the talk stalled. After a handover, he draws them from the page the talk was handed to.
     - C10: tested through the request that the site sends for the coach
-  - **C11.** One whole practice on this topic has been run on a private copy of the site, and the pull request shows its transcript. The member invites the question, the hint is one question from the page, and the closing coaching gives the page's reply to the saying it names.
+  - **C11.** One whole practice on Muhammad and Aisha, in which the member says that she was older, has been run on a private copy of the site, and the pull request shows its transcript. The member invites the question, the talk goes on from the first question of the Iddah page, the hint is one question from a page, and the closing coaching gives the page's reply to the saying it names.
     - C11: tested through one practice round on this topic, at most $1.50, counted in the building cap, and the reviewer's reading of its transcript
-- **D6.** In this topic the trainee raises the matter. The member names the marriage and invites his question. Reason: the owner's outline in #616 begins with the trainee's question.
-  - **C12.** At the start of a practice on this topic, the member is told to name Muhammad's marriage to Aisha, invite the trainee's question about it, and argue nothing before it is asked. Other topics start as they do today.
+- **D6.** In these two topics the trainee raises the matter. The member names the subject and invites his question. Reason: the owner's outline in #616 begins with the trainee's question.
+  - **C12.** At the start of a practice on either topic, the member is told to name it (Muhammad's marriage to Aisha, or the waiting period after a divorce), invite the trainee's question about it, and argue nothing before it is asked. Other topics start as they do today.
     - C12: tested through the opening note that the site sends
 
 ### T3: Anger alone fails no one
