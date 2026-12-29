@@ -6,7 +6,7 @@ import worker from "../src/index";
 import type { Env } from "../src/index";
 import { checkCard, dayIn, freshCard, withCounts } from "../src/card";
 import type { GroupId } from "../src/card";
-import { newSession, nextSitting } from "../src/engine";
+import { CLOSE_AT_PART_END, LAST_REPLY, SAVED, WIND_DOWN, newSession, nextSitting } from "../src/engine";
 import type { Session } from "../src/engine";
 import { coachFor } from "../src/coach";
 import { coachSaid } from "../src/coach-name.mjs";
@@ -14,7 +14,7 @@ import type { Usage } from "../src/pricing";
 import type { Line } from "../src/round";
 
 // A conversation test put to the site's own turn (blueprint #391, D8): the sitting is saved as the site would hold it,
-// and the trainee's last line goes to the turn endpoint, on a database in memory, with the local copy's bridge behind
+// and what the trainee says next (his last line, then whatever the test has him ask: C22) goes to the turn endpoint, on a database in memory, with the local copy's bridge behind
 // it. measure/ask_tests.py asks; conversations/ask.mjs runs this for it.
 
 /** What measure/site-tests.json says of a test. */
@@ -23,7 +23,9 @@ type Row = {
   round: { drill: string; at?: number } | null;
   fields: (Record<string, unknown> & { started_at: string; cleared: string[]; drilling: Record<string, boolean[]>; hits?: Record<string, [number, number]> }) | null;
 };
-export type Test = Row & { name: string; prompt: string; soFar: string; log: string; say?: string; notes?: string[] };
+/** say: what the test has him ask beyond the next turn. note: the site's note that goes with his words. saved: the tactic
+ *  whose count and last round the site's note after a save tells of. */
+export type Test = Row & { name: string; prompt: string; soFar: string; log: string; say?: string; note?: keyof typeof SITE_NOTES; saved?: string; notes?: string[] };
 export type Request = { session: string; model: string; effort: string; thinking: boolean; system: string[]; tools: object[]; messages: { role: string; content: string }[] };
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -32,6 +34,9 @@ const ORIGIN = "http://127.0.0.1:8787";
 const OWNER = "o".repeat(40);
 const DAY = 86_400_000;
 const NO_WORDS = "That's the end of the round.";
+const SITE_NOTES = { WIND_DOWN, CLOSE_AT_PART_END, LAST_REPLY };
+// Blocks of a test's conversation that no one says: what happened afterwards, and a site note, which the table names.
+const UNSPOKEN = /^(The round ended there|\[Site note)/;
 
 /** The words the page itself sends when he starts a training, read from the page. */
 function openingWords(group: GroupId): string {
@@ -41,7 +46,7 @@ function openingWords(group: GroupId): string {
   return /converse\(`(I want to train to talk with [^`]*)`/.exec(page)![1]!.replace("${MEMBERS_OF[g]}", who);
 }
 
-/** The conversation as the site would hold it, and the trainee's last line, which is still to be sent. */
+/** The conversation as the site would hold it, and the trainee's words, which are still to be sent. */
 export function conversation(test: Test): { lines: Line[]; text: string } {
   const trainee = /\bI'm (\p{Lu}\p{Ll}+)\b/u.exec(test.prompt)?.[1];
   if (!trainee) throw new Error(`${test.name}: the prompt does not name the trainee`);
@@ -50,9 +55,11 @@ export function conversation(test: Test): { lines: Line[]; text: string } {
   for (const block of (test.soFar ? test.soFar.slice(test.soFar.search(/^\*\*/m)) : "").split(/\n\s*\n/)) {
     const found = /^\*\*(.+?):\*\*\s*([\s\S]*)$/.exec(block.trim());
     if (found) said.push({ speaker: found[1]!, text: found[2]!.trim() });
-    else if (block.trim()) said.at(-1)!.text += "\n\n" + block.trim();
+    else if (block.trim() && !UNSPOKEN.test(block.trim())) said.at(-1)!.text += "\n\n" + block.trim();
   }
-  const last = said.at(-1)?.speaker === trainee ? said.pop()!.text : test.say ?? NO_WORDS;
+  const his: string[] = [];
+  while (said.at(-1)?.speaker === trainee) his.unshift(said.pop()!.text);
+  if (test.say) his.push(test.say);
   const lines: Line[] = [];
   for (const { speaker, text } of said) {
     const line: Line = speaker === trainee ? { speaker: "trainee", text }
@@ -62,7 +69,7 @@ export function conversation(test: Test): { lines: Line[]; text: string } {
     else lines.push(line);
   }
   if (lines[0]?.speaker !== "trainee") lines.unshift({ speaker: "trainee", text: openingWords(test.group) });
-  return { lines, text: last };
+  return { lines, text: his.join("\n\n") || NO_WORDS };
 }
 
 /** The log's newest card: from its first heading to the next one. */
@@ -130,7 +137,16 @@ function seed(test: Test) {
     session.drill = test.round.drill;
     session.member = null;
   }
-  if (test.notes) session.pending = test.notes;
+  const notes = [...(test.notes ?? [])];
+  if (test.note) notes.push(SITE_NOTES[test.note]);
+  // The site sends no drill's note beside the ones that close a round for the sitting's sake (src/engine.ts).
+  if (test.note === "WIND_DOWN" || test.note === "LAST_REPLY") session.drill = null;
+  if (test.saved) {
+    // The note after a save tells what changed, so the card before it is this one without that tactic and that round.
+    const before = { ...fields!, last_round: null, tactics: (fields!.tactics as { id: string }[]).filter((t) => t.id !== test.saved) };
+    notes.push(SAVED(card!, fields, false, before));
+  }
+  if (notes.length) session.pending = notes;
   const id = crypto.randomUUID();
   keep(id, session, now - 1000);
   return { db, DB, id, text, seeded: card ? { card, fields: fields! } : null };
