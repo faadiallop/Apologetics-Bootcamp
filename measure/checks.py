@@ -456,11 +456,12 @@ def check_rows_and_personas(report):
 
 def number_clashes(bank, more):
     """The numbers that stand for two rows, or out of order, in a group's bank and its further responses. A row taken out
-    leaves its number unused, since a number is never given again."""
+    leaves its number unused, since a number is never given again, and one moved into the bank keeps its own, so each file is
+    held to its own order."""
     numbers = [[int(n) for n in re.findall(r"^\| *(\d+) *\|", text, flags=re.M)] for text in (bank.split("\n## ")[0], more)]
     both = numbers[0] + numbers[1]
     bad = {n: "stands twice" for n in both if both.count(n) > 1}
-    for rows in (numbers[0], both):
+    for rows in numbers:
         bad.update({b: "is out of order" for a, b in zip(rows, rows[1:]) if b < a and b not in bad})
     return [f"row {n} {why}: a new row goes at the end of the further responses, and the next number there is {max(both) + 1}"
             for n, why in sorted(bad.items())]

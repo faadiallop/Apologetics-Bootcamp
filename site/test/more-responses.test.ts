@@ -36,10 +36,12 @@ const label = (says: string) => (says.match(/^\*([^*]+)\*/)?.[1] ?? "").replace(
 describe("each group's further responses", () => {
   it("run on from its bank's numbers, none given twice, and are the group's rows as the bank's are", () => {
     for (const g of GROUP_IDS) {
-      const first = numbers(GROUPS[g].bank.split(/\n(?=## )/)[0]), further = rowsOf(more(g)).map((r) => Number(r[0]));
+      const first = rowsOf(GROUPS[g].bank.split(/\n(?=## )/)[0]).map((r) => Number(r[0])), further = rowsOf(more(g)).map((r) => Number(r[0]));
       expect(further.length, g).toBeGreaterThan(90);
-      // Each is above the one before it. A row taken out leaves its number unused, so there may be gaps.
-      expect(further.filter((n, i) => n <= (i ? further[i - 1] : first.at(-1)!)), g).toEqual([]);
+      // In each file a number is above the one before it, and it stands in one file alone. A row taken out, or moved into the
+      // bank with its number (six of the Witnesses', #617), leaves a gap.
+      for (const rows of [first, further]) expect(rows.filter((n, i) => i > 0 && n <= rows[i - 1]), g).toEqual([]);
+      expect(further.filter((n) => first.includes(n)), g).toEqual([]);
       expect(bankRows(g), g).toEqual([...first, ...further]);
       const claims = new Map(bankClaims(g));
       for (const [n, says] of rowsOf(more(g))) expect(claims.get(Number(n)), `${g}, row ${n}`).toBe(says);
