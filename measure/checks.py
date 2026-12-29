@@ -612,6 +612,19 @@ def check_bsb_verses(report, bible, write_first=False):
     spanish.check_bsb(report, bible)
 
 
+def check_site_tests(report):
+    """Every conversation test says in site-tests.json how it is asked of the site's coach (blueprint #391, C24):
+    "turn", put to the site's own turn, or "app", run as the Claude app runs it."""
+    with open(os.path.join(HERE, "site-tests.json"), encoding="utf-8") as f:
+        table = json.load(f)
+    evals = os.path.join(HERE, "evals")
+    unsaid = sorted(t for t in os.listdir(evals)
+                    if os.path.isdir(os.path.join(evals, t)) and table.get(t, {}).get("how") not in ("turn", "app"))
+    report.add("FAIL" if unsaid else "PASS", "site-tests",
+               f"measure/site-tests.json does not say how these are asked of the site: {', '.join(unsaid)}" if unsaid
+               else "every conversation test says how it is asked of the site")
+
+
 def check_length(report):
     lines = read(os.path.join(SKILL, "SKILL.md")).count("\n")
     report.add("FAIL" if lines > 500 else "PASS", "skill-length",
@@ -656,6 +669,7 @@ def main():
     check_stamp(report)
     check_fixed(report)
     check_length(report)
+    check_site_tests(report)
 
     if args.json:
         print(json.dumps(report.rows, indent=2, ensure_ascii=False))
