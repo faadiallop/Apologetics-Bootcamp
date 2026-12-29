@@ -19,11 +19,11 @@ const dryRun = async (tests: string, coach = COACH) => {
 };
 
 describe("C21: a dry run of every conversation test the site's way", { timeout: 120000 }, () => {
-  it("C21: writes a request for each of the 42 and names the three that stay", async () => {
+  it("C21: writes a request for each of the 43 and names the three that stay", async () => {
     const run = await dryRun("all");
-    expect(ALL).toHaveLength(45);
+    expect(ALL).toHaveLength(46);
     expect([...new Set(run.requests.map((r) => r.test))].sort()).toEqual(ALL.filter((t) => !APP.includes(t)).sort());
-    expect(new Set(run.requests.map((r) => r.test)).size).toBe(42);
+    expect(new Set(run.requests.map((r) => r.test)).size).toBe(43);
     for (const test of APP) expect(run.output).toContain(test);
     expect(run.data.not_asked).toEqual(APP);
     expect(run.calls).toEqual([]);
