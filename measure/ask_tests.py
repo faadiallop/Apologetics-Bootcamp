@@ -7,7 +7,8 @@ A coach named `site` is the one the setting (site/coach.json) names for training
 site:haiku:low:no-thinking:helps, asks that one, for that run alone. Each test is put to the site's own turn endpoint,
 on a database in memory, with the local copy's bridge behind it, so the coach answers on the owner's plan
 (site/conversations/). measure/site-tests.json says of each test its group, its fields, the round and drill under way,
-and how it is asked. Any other coach, such as sonnet, asks the skill as today: run_tests.py is run as it is.
+and how it is asked: "turn" this way, "app" only as the Claude app runs it, which `--tests all` leaves out and names.
+Any other coach, such as sonnet, asks the skill as today: run_tests.py is run as it is.
 
 --dry-run writes each request whole to --out, gives the likely cost, and sends nothing.
 
@@ -44,10 +45,14 @@ def named(coach):
     return coach.partition(":")[2] or None
 
 
+def read_table():
+    with open(TABLE, encoding="utf-8") as f:
+        return json.load(f)
+
+
 def specs(root, tests, rev):
     """What the site's turn is given for each test: the table's row, and the test's own words."""
-    with open(TABLE, encoding="utf-8") as f:
-        table = json.load(f)
+    table = read_table()
     others = [t for t in tests if table.get(t, {}).get("how") != "turn"]
     if others:
         sys.exit(f"Not asked the site's way, so nothing was asked: {', '.join(others)}. measure/site-tests.json "
@@ -56,7 +61,8 @@ def specs(root, tests, rev):
     for test in tests:
         prompt, files = rt.given(root, test)
         out[test] = {**table[test], "name": test, "prompt": prompt,
-                     "soFar": files["so-far.md"], "log": files["training-log.md"]}
+                     "soFar": files.get("so-far.md") or files.get("conversation.md") or "",
+                     "log": files["training-log.md"]}
     return out
 
 
@@ -135,8 +141,8 @@ def judge(root, rev, row, got, cwd, left):
 
 def likely_cost(root, plan):
     """What the plan should cost. plan: [(test, group, request)], in the order it would be asked. A group's first
-    request writes the cache with its materials and the later ones read it."""
-    total, written = 0.0, set()
+    request writes the cache with its materials and the later ones read it. A test asked as two turns is judged once."""
+    total, written, judged = 0.0, set(), set()
     for test, group, request in plan:
         price = rt.PRICES[request["model"]]
         tokens = len(json.dumps(request, ensure_ascii=False)) / rt.ESTIMATE_CHARS_PER_TOKEN_LOW
@@ -145,7 +151,9 @@ def likely_cost(root, plan):
         # A request of Haiku's past 100,000 tokens is billed at five times every rate.
         over = 5 if "haiku" in request["model"] and tokens > 100_000 else 1
         total += over * (tokens * price[cache] + COACH_REPLY_TOKENS * price["output"]) / 1e6
-        total += len(rt.own_statements(root, test)) * JUDGE_VOTE_LIKELY_USD
+        if (test, request["model"]) not in judged:
+            judged.add((test, request["model"]))
+            total += len(rt.own_statements(root, test)) * JUDGE_VOTE_LIKELY_USD
     return total
 
 
@@ -183,6 +191,12 @@ def main():
         sys.exit("Ask the site's coach and the skill in runs of their own.")
 
     tests = coverage.tests(args.rev) if args.tests == "all" else [t for t in args.tests.split(",") if t]
+    # All of them means all that are asked the site's way; one that stays with the Claude app is named and left out.
+    table = read_table() if args.tests == "all" else {}
+    stay = [t for t in tests if table.get(t, {}).get("how") == "app"]
+    tests = [t for t in tests if t not in stay]
+    if stay:
+        print(f"Not asked the site's way, since the Claude app runs them: {', '.join(stay)}.")
     spec = specs(args.root, tests, args.rev)
     # Every request is made before any is sent, so that a name or a row that cannot be asked stops the run whole.
     made = {coach: dict(zip(tests, put([spec[t] for t in tests], coach, dry=True))) for coach in dict.fromkeys(coaches)}
@@ -193,10 +207,11 @@ def main():
     # Group by group, so that the tests of one group share its cached materials.
     plan = [(test, coach) for test in sorted(tests, key=lambda t: spec[t]["group"]) for coach in coaches]
     if args.dry_run:
-        requests = [{"test": t, "coach": c, "request": made[c][t]["request"]} for t, c in plan]
+        requests = [{"test": t, "coach": c, "request": request} for t, c in plan
+                    for request in (made[c][t]["request"], *made[c][t]["later"])]
         likely = likely_cost(args.root, [(r["test"], spec[r["test"]]["group"], r["request"]) for r in requests])
         with open(args.out, "w", encoding="utf-8") as f:
-            json.dump({"kind": "dry run", "likely_cost_usd": round(likely, 4), "requests": requests}, f,
+            json.dump({"kind": "dry run", "likely_cost_usd": round(likely, 4), "not_asked": stay, "requests": requests}, f,
                       indent=1, ensure_ascii=False)
         print(f"dry run: {len(plan)} runs; likely about ${likely:.2f} (the cap is ${args.cap:.2f}). Nothing was sent; "
               f"each request is in {args.out}.")
@@ -205,14 +220,15 @@ def main():
     for test, coach in plan:
         row = {"test": test, "coach": coach, "verdicts": {}, "cost": 0.0}
         rows.append(row)
-        if spent + rt.COACH_RUN_MOST_USD > args.cap:
+        most = rt.COACH_RUN_MOST_USD * (2 if spec[test].get("then") else 1)
+        if spent + most > args.cap:
             row["error"] = "cap reached"
             continue
         started = time.monotonic()
         got = put([spec[test]], coach, dry=False)[0]
         if "error" in got:
             row["error"] = got["error"]
-            spent += rt.COACH_RUN_MOST_USD  # what a failed turn used is not known, so the most is held back
+            spent += most  # what a failed turn used is not known, so the most is held back
             continue
         row.update({"asked": "site", **{k: got[k] for k in KEPT}})
         with tempfile.TemporaryDirectory() as tmp:

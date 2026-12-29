@@ -37,9 +37,9 @@ describe("C15: the coach a test is asked of", { timeout: 60000 }, () => {
   });
 
   it("a test that the table does not ask the site's way stops the run and is named", async () => {
-    const run = await command.ask(`${TEST},ends-the-round-when-the-goal-is-met`, "site");
+    const run = await command.ask(`${TEST},goes-on-quietly-when-github-fails`, "site");
     expect(run.code).not.toBe(0);
-    expect(run.output).toContain("ends-the-round-when-the-goal-is-met");
+    expect(run.output).toContain("goes-on-quietly-when-github-fails");
     expect(run.calls).toEqual([]);
   });
 });

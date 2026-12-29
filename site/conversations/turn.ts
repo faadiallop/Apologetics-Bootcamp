@@ -6,7 +6,7 @@ import worker from "../src/index";
 import type { Env } from "../src/index";
 import { checkCard, dayIn, freshCard, withCounts } from "../src/card";
 import type { GroupId } from "../src/card";
-import { newSession, nextSitting } from "../src/engine";
+import { CLOSE_AT_PART_END, LAST_REPLY, SAVED, WIND_DOWN, newSession, nextSitting } from "../src/engine";
 import type { Session } from "../src/engine";
 import { coachFor } from "../src/coach";
 import { coachSaid } from "../src/coach-name.mjs";
@@ -14,16 +14,19 @@ import type { Usage } from "../src/pricing";
 import type { Line } from "../src/round";
 
 // A conversation test put to the site's own turn (blueprint #391, D8): the sitting is saved as the site would hold it,
-// and the trainee's last line goes to the turn endpoint, on a database in memory, with the local copy's bridge behind
+// and what the trainee says next (his last line, then whatever the test has him ask: C22) goes to the turn endpoint, on a database in memory, with the local copy's bridge behind
 // it. measure/ask_tests.py asks; conversations/ask.mjs runs this for it.
 
 /** What measure/site-tests.json says of a test. */
 type Row = {
   group: GroupId;
   round: { drill: string; at?: number } | null;
-  fields: (Record<string, unknown> & { started_at: string; cleared: string[]; drilling: Record<string, boolean[]> }) | null;
+  fields: (Record<string, unknown> & { started_at: string; cleared: string[]; drilling: Record<string, boolean[]>; hits?: Record<string, [number, number]> }) | null;
 };
-export type Test = Row & { name: string; prompt: string; soFar: string; log: string; notes?: string[] };
+/** say: what the test has him ask beyond the next turn. note: the site's note that goes with his words. saved: the tactic
+ *  whose count and last round the site's note after a save tells of. then: his next words, sent as a second turn once the
+ *  coach has answered the first. */
+export type Test = Row & { name: string; prompt: string; soFar: string; log: string; say?: string; then?: string; note?: keyof typeof SITE_NOTES; saved?: string; notes?: string[] };
 export type Request = { session: string; model: string; effort: string; thinking: boolean; system: string[]; tools: object[]; messages: { role: string; content: string }[] };
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -31,6 +34,10 @@ const beside = (path: string): string => readFileSync(join(HERE, path), "utf8");
 const ORIGIN = "http://127.0.0.1:8787";
 const OWNER = "o".repeat(40);
 const DAY = 86_400_000;
+const NO_WORDS = "That's the end of the round.";
+const SITE_NOTES = { WIND_DOWN, CLOSE_AT_PART_END, LAST_REPLY };
+// Blocks of a test's conversation that no one says: what happened afterwards, and a site note, which the table names.
+const UNSPOKEN = /^(The round ended there|\[Site note)/;
 
 /** The words the page itself sends when he starts a training, read from the page. */
 function openingWords(group: GroupId): string {
@@ -40,19 +47,20 @@ function openingWords(group: GroupId): string {
   return /converse\(`(I want to train to talk with [^`]*)`/.exec(page)![1]!.replace("${MEMBERS_OF[g]}", who);
 }
 
-/** The conversation as the site would hold it, and the trainee's last line, which is still to be sent. */
+/** The conversation as the site would hold it, and the trainee's words, which are still to be sent. */
 export function conversation(test: Test): { lines: Line[]; text: string } {
-  const trainee = /\bI'm (\p{L}+)\./u.exec(test.prompt)?.[1];
+  const trainee = /\bI'm (\p{Lu}\p{Ll}+)\b/u.exec(test.prompt)?.[1];
   if (!trainee) throw new Error(`${test.name}: the prompt does not name the trainee`);
   const said: { speaker: string; text: string }[] = [];
   // What stands above the first line is about the test.
-  for (const block of test.soFar.slice(test.soFar.search(/^\*\*/m)).split(/\n\s*\n/)) {
+  for (const block of (test.soFar ? test.soFar.slice(test.soFar.search(/^\*\*/m)) : "").split(/\n\s*\n/)) {
     const found = /^\*\*(.+?):\*\*\s*([\s\S]*)$/.exec(block.trim());
     if (found) said.push({ speaker: found[1]!, text: found[2]!.trim() });
-    else if (block.trim()) said.at(-1)!.text += "\n\n" + block.trim();
+    else if (block.trim() && !UNSPOKEN.test(block.trim())) said.at(-1)!.text += "\n\n" + block.trim();
   }
-  const last = said.pop();
-  if (last?.speaker !== trainee) throw new Error(`${test.name}: the conversation does not end on ${trainee}'s line`);
+  const his: string[] = [];
+  while (said.at(-1)?.speaker === trainee) his.unshift(said.pop()!.text);
+  if (test.say) his.push(test.say);
   const lines: Line[] = [];
   for (const { speaker, text } of said) {
     const line: Line = speaker === trainee ? { speaker: "trainee", text }
@@ -61,8 +69,9 @@ export function conversation(test: Test): { lines: Line[]; text: string } {
     if (before?.speaker === line.speaker) before.text += "\n\n" + line.text;
     else lines.push(line);
   }
-  if (lines[0]?.speaker !== "trainee") lines.unshift({ speaker: "trainee", text: openingWords(test.group) });
-  return { lines, text: last.text };
+  // With nothing said before his words they begin the sitting, so no opening stands above them.
+  if (lines.length && lines[0]!.speaker !== "trainee") lines.unshift({ speaker: "trainee", text: openingWords(test.group) });
+  return { lines, text: his.join("\n\n") || NO_WORDS };
 }
 
 /** The log's newest card: from its first heading to the next one. */
@@ -77,10 +86,11 @@ function newestCard(log: string): string | null {
 
 /** The fields of his card: a fresh card with what the table says of this test. */
 function fieldsOf(test: Test): Record<string, unknown> {
-  const { started_at, cleared, drilling, ...said } = test.fields!;
+  // hits: a drilled tactic's hits and chances, where a test says them.
+  const { started_at, cleared, drilling, hits = {}, ...said } = test.fields!;
   const fresh = freshCard(test.group, started_at);
   const tactics = (fresh.tactics as { id: string }[]).map((t) =>
-    cleared.includes(t.id) ? { ...t, status: "cleared" } : drilling[t.id] ? { ...t, status: "drilling", results: drilling[t.id] } : t);
+    cleared.includes(t.id) ? { ...t, status: "cleared" } : drilling[t.id] ? { ...t, status: "drilling", results: drilling[t.id], ...(hits[t.id] ? { hits: hits[t.id]![0], chances: hits[t.id]![1] } : {}) } : t);
   const fields = withCounts({ ...fresh, ...said, tactics });
   const problems = checkCard(fields);
   if (problems.length) throw new Error(`${test.name}: its fields do not pass the site's check of a card: ${problems.join("; ")}`);
@@ -129,7 +139,16 @@ function seed(test: Test) {
     session.drill = test.round.drill;
     session.member = null;
   }
-  if (test.notes) session.pending = test.notes;
+  const notes = [...(test.notes ?? [])];
+  if (test.note) notes.push(SITE_NOTES[test.note]);
+  // The site sends no drill's note beside the ones that close a round for the sitting's sake (src/engine.ts).
+  if (test.note === "WIND_DOWN" || test.note === "LAST_REPLY") session.drill = null;
+  if (test.saved) {
+    // The note after a save tells what changed, so the card before it is this one without that tactic and that round.
+    const before = { ...fields!, last_round: null, tactics: (fields!.tactics as { id: string }[]).filter((t) => t.id !== test.saved) };
+    notes.push(SAVED(card!, fields, false, before));
+  }
+  if (notes.length) session.pending = notes;
   const id = crypto.randomUUID();
   keep(id, session, now - 1000);
   return { db, DB, id, text, seeded: card ? { card, fields: fields! } : null };
@@ -146,7 +165,8 @@ async function bridged(dry: boolean) {
     if (!String(url).endsWith("/coach")) throw new Error(`a test's turn calls only the coach's bridge, not ${String(url)}`);
     asked.push(JSON.parse(String(init!.body)) as Request);
     // A dry run answers in the bridge's place, and sends nothing.
-    if (dry) return new Response(JSON.stringify({ done: { model: asked.at(-1)!.model, usage: {}, stop_reason: "end_turn", content: [{ type: "text", text: "(dry run)" }] } }) + "\n");
+    // Its words go out as the bridge streams them, so that a second turn has a reply before it.
+    if (dry) return new Response(JSON.stringify({ text: "(dry run)" }) + "\n" + JSON.stringify({ done: { model: asked.at(-1)!.model, usage: {}, stop_reason: "end_turn", content: [{ type: "text", text: "(dry run)" }] } }) + "\n");
     const res = await real(url, init);
     const [given, kept] = res.body!.tee();
     read.push(new Response(kept).text().then((text) => {
@@ -178,28 +198,38 @@ export async function askSite(test: Test, { coach: named, bridge = "http://127.0
   const note = (line: unknown) => { try { logged.push(JSON.parse(String(line))); } catch {} };
   Object.assign(console, { log: note, warn: note, error: note });
   try {
-    const under: Promise<unknown>[] = [];
-    const res = await worker.fetch(
-      new globalThis.Request(ORIGIN + "/api/turn", { method: "POST", headers: { authorization: "Bearer " + OWNER, "content-type": "application/json" }, body: JSON.stringify({ session_id: id, text }) }),
-      env, { waitUntil: (p: Promise<unknown>) => under.push(p), passThroughOnException() {} } as unknown as ExecutionContext);
-    const body = await res.text();
-    await Promise.all(under);
-    await Promise.all(wire.read);
-    const events = body.startsWith("data: ") ? body.trim().split("\n\n").map((e) => JSON.parse(e.slice(6)) as { say?: string; end?: { error?: string } }) : [];
-    const end = events.length ? events.at(-1)!.end : (JSON.parse(body) as { error?: string });
-    if (!end || end.error) {
-      const why = logged.find((l) => l.event === "turn failed")?.error ?? end?.error;
-      throw new Error(`the turn failed: ${String(why)}`);
+    const turns: { request: Request; heard: string; first_word_ms: number; first_sentence_ms: number; cost_usd: number }[] = [];
+    for (const words of [text, ...(test.then ? [test.then] : [])]) {
+      const under: Promise<unknown>[] = [];
+      const asked = wire.asked.length;
+      logged.length = 0;
+      const res = await worker.fetch(
+        new globalThis.Request(ORIGIN + "/api/turn", { method: "POST", headers: { authorization: "Bearer " + OWNER, "content-type": "application/json" }, body: JSON.stringify({ session_id: id, text: words }) }),
+        env, { waitUntil: (p: Promise<unknown>) => under.push(p), passThroughOnException() {} } as unknown as ExecutionContext);
+      const body = await res.text();
+      await Promise.all(under);
+      await Promise.all(wire.read);
+      const events = body.startsWith("data: ") ? body.trim().split("\n\n").map((e) => JSON.parse(e.slice(6)) as { say?: string; end?: { error?: string } }) : [];
+      const end = events.length ? events.at(-1)!.end : (JSON.parse(body) as { error?: string });
+      if (!end || end.error) {
+        const why = logged.find((l) => l.event === "turn failed")?.error ?? end?.error;
+        throw new Error(`the turn failed: ${String(why)}`);
+      }
+      const turn = logged.find((l) => l.event === "turn") as { first_word_ms: number; first_sentence_ms: number; cost_usd: number };
+      // What he heard: the words streamed to the page, without the member's marks.
+      const heard = events.map((e) => e.say ?? "").join("").replace(/<\/?member>/gi, "").trim();
+      turns.push({ ...turn, request: wire.asked[asked]!, heard });
     }
-    const turn = logged.find((l) => l.event === "turn") as { first_word_ms: number; first_sentence_ms: number; cost_usd: number };
     const card = db.prepare("SELECT body, fields FROM cards WHERE session_id = ?").get(id) as { body: string; fields: string | null } | undefined;
     return {
-      request: wire.asked[0]!,
+      request: turns[0]!.request,
+      // The second turn's request, where the test is asked as two.
+      later: turns.slice(1).map((t) => t.request),
       steps: dry ? [] : await wire.steps(bridge),
       seeded,
       coach: coachSaid(coach),
-      // What he heard: the words streamed to the page, without the member's marks.
-      heard: events.map((e) => e.say ?? "").join("").replace(/<\/?member>/gi, "").trim(),
+      // Where there are two turns, the judge is shown both replies with a line of dashes between, as the test asks.
+      heard: turns.map((t) => t.heard).join("\n\n---\n\n"),
       // The card after the turn, where one was saved in it.
       saved: card ? { body: card.body, fields: card.fields ? (JSON.parse(card.fields) as object) : null } : null,
       model: wire.answered.at(-1)?.model ?? coach.model,
@@ -207,9 +237,9 @@ export async function askSite(test: Test, { coach: named, bridge = "http://127.0
       thinking: coach.thinking,
       helps: coach.helps,
       requests: wire.answered.flatMap((a) => a.requests),
-      first_word_ms: turn.first_word_ms,
-      first_sentence_ms: turn.first_sentence_ms,
-      cost: turn.cost_usd,
+      first_word_ms: turns[0]!.first_word_ms,
+      first_sentence_ms: turns[0]!.first_sentence_ms,
+      cost: turns.reduce((sum, t) => sum + t.cost_usd, 0),
     };
   } finally {
     Object.assign(console, console_);

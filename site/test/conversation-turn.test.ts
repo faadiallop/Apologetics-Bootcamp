@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { askSite, conversation } from "../conversations/turn";
 import type { Test } from "../conversations/turn";
@@ -12,7 +12,8 @@ import { post, says, useBridge } from "./stand-ins";
 const bridge = useBridge();
 const TABLE = JSON.parse(readFileSync("../measure/site-tests.json", "utf8")) as Record<string, Test>;
 const read = (name: string, file: string) => readFileSync(`../measure/evals/${name}/${file}`, "utf8");
-const given = (name: string): Test => ({ ...TABLE[name]!, name, prompt: read(name, "prompt.md"), soFar: read(name, "files/so-far.md"), log: read(name, "files/training-log.md") });
+const conversed = (name: string) => ["files/so-far.md", "files/conversation.md"].filter((f) => existsSync(`../measure/evals/${name}/${f}`)).map((f) => read(name, f))[0] ?? "";
+const given = (name: string): Test => ({ ...TABLE[name]!, name, prompt: read(name, "prompt.md"), soFar: conversed(name), log: read(name, "files/training-log.md") });
 const without = (request: object) => ({ ...request, session: undefined });
 
 describe("C16: the request of a conversation test is the site's own", () => {
@@ -39,15 +40,16 @@ describe("C16: the request of a conversation test is the site's own", () => {
     expect(without(dry.request)).toEqual(without(await trained(test, null)));
   });
 
-  it("C16: each of the table's twenty tests has a whole request and fields that pass the site's check of a card", async () => {
-    expect(Object.keys(TABLE)).toHaveLength(20);
-    for (const name of Object.keys(TABLE)) {
+  it("C16: each test the table asks the site's way has a whole request and fields that pass the site's check of a card", async () => {
+    const asked = Object.keys(TABLE).filter((name) => (TABLE[name] as { how?: string }).how === "turn");
+    expect(asked).toHaveLength(42);
+    for (const name of asked) {
       const dry = await askSite(given(name), { dry: true });
       expect(dry.request.messages.at(-1)!.role, name).toBe("user");
       if (dry.seeded) expect(checkCard(dry.seeded.fields), name).toEqual([]);
       else expect(TABLE[name]!.fields, name).toBeNull();
     }
-  }, 30000);
+  }, 60000);
 
   it("C16: a site note that a test needs waits for his next words", async () => {
     const dry = await askSite({ ...given("teaches-first-when-he-asks-to-skip"), notes: ["the line dropped."] }, { dry: true });
