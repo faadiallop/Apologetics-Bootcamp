@@ -10,7 +10,9 @@ const APP = ["asks-for-material-without-naming-the-fetch", "goes-on-quietly-when
 const ALL = readdirSync("../measure/evals");
 
 type Entry = { test: string; request: { system: string[]; messages: { role: string; content: string }[] } };
-const dryRun = async (tests: string, coach = "site") => {
+// Named, so that the setting in coach.json decides nothing here (C33): with its helps on, a note would follow his words.
+const COACH = "site:sonnet:low";
+const dryRun = async (tests: string, coach = COACH) => {
   const run = await command.ask(tests, coach, { more: ["--dry-run"] });
   expect(run.code, run.output).toBe(0);
   return { ...run, requests: run.data.requests as Entry[] };
@@ -97,7 +99,7 @@ describe("C23: two turns are asked as two, and a test asked from the card alone 
   });
 
   it("C23: the judge is shown both replies with the dashes between, and both turns are paid for", async () => {
-    const run = await command.ask(TWICE, "site");
+    const run = await command.ask(TWICE, COACH);
     expect(run.code, run.output).toBe(0);
     expect(run.calls.filter((c) => c.kind === "coach")).toHaveLength(2);
     const shown = run.calls.find((c) => c.kind === "judge")!.stdin;
