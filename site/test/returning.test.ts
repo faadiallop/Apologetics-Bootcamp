@@ -31,7 +31,12 @@ async function site() {
   type Statement = { sql: string; run: () => Promise<unknown> };
   const statement = (sql: string, args: unknown[] = []): Record<string, unknown> => {
     const trip = () => trips.push({ sql: [sql] });
-    const run = async () => ({ meta: { changes: Number(db.prepare(sql).run(...(args as never[])).changes) } });
+    const run = async () => {
+      // D1 gives back the rows of a statement in a batch, too.
+      const s = db.prepare(sql);
+      if (s.columns().length) return { results: s.all(...(args as never[])), meta: { changes: 0 } };
+      return { results: [], meta: { changes: Number(s.run(...(args as never[])).changes) } };
+    };
     return {
       sql,
       inBatch: run,

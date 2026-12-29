@@ -1941,7 +1941,8 @@ function streamSocket() {
   };
   ws.onopen = () => {
     socket.reached = true;
-    ws.send(JSON.stringify({ token, session_id: session || "" }));
+    // The page can take a reply on this connection, one the coach was asked for before the hearing was sure of the end.
+    ws.send(JSON.stringify({ token, session_id: session || "", ahead: true, tz: zone() }));
     early.splice(0).forEach((chunk) => ws.send(chunk));
   };
   return socket;
@@ -1980,7 +1981,38 @@ function takeAhead() {
   return null;
 }
 
+// A reply that comes on the connection that heard him, in the same form as a turn's. begins: whether any of it came.
+let heldReply = null;
+function replyOn(ws, words) {
+  let began;
+  const begins = new Promise((resolve) => (began = resolve));
+  const bytes = new TextEncoder();
+  let told = false;
+  const body = new ReadableStream({
+    start(events) {
+      const end = () => { began(told); try { events.close(); } catch {} };
+      ws.onmessage = (e) => {
+        let m = {};
+        try { m = JSON.parse(e.data); } catch { return; }
+        // The site saves the reply once the page has its first words, with what a turn says of the reply before.
+        if (m.say?.trim() && !told) { told = true; ws.send(JSON.stringify({ type: "took", wait_ms: takeWait(), ...takeVoice() })); began(true); }
+        try { events.enqueue(bytes.encode("data: " + e.data + "\n\n")); } catch {}
+        if (m.end) { end(); ws.close(); }
+      };
+      ws.onclose = end;
+    },
+  });
+  return { words, begins, body, drop: () => ws.close() };
+}
+function dropReply() {
+  const was = heldReply;
+  heldReply = null;
+  was?.drop();
+  return Boolean(was);
+}
+
 function listenStreamed() {
+  dropReply();
   return new Promise((resolve, reject) => {
     let over = false, ws = null, quiet = 0, lastSound = 0, giveUp = 0, speech = false, finishing = false;
     const began = performance.now();
@@ -2022,6 +2054,8 @@ function listenStreamed() {
       if (m.type === "heard") {
         // The hearing says how long ago his last word ended. A sound after it would have his wait counted too late.
         if (typeof m.ended_ms_ago === "number") lastPieceEnd = performance.now() - m.ended_ms_ago;
+        // The connection stays open for the reply that comes on it.
+        if (m.reply && !over) { heldReply = replyOn(ws, m.text); ws = null; }
         done(m.text);
       }
       if (m.type === "quiet") { if (!over) finishing ? listenAgain() : quietFor(); }
@@ -3026,6 +3060,8 @@ function setMode(next) {
   mode = next;
   if (next === MODES.idle && wakeLock) { wakeLock.release().catch(() => {}); wakeLock = null; }
   if (next === MODES.idle) { listening = null; micOn = true; dropAhead(); closeStreamMic(); audioSessionFor("playback"); loadAfresh(); }
+  // A reply whose first words are not there ends with the training, and his wait for it is timed no more.
+  if (next === MODES.idle && dropReply()) forgetWait();
   if (next !== MODES.speaking) live.floor = null;
   renderLive();
 }
@@ -3178,7 +3214,16 @@ async function send(text, resume = null, fresh = false, skip = false) {
   setMode(MODES.thinking);
   const forget = () => { if (mine === trainingId) forgetWait(); };
   let res;
-  try {
+  // Held until its first words are there, so that a tap which ends the training meanwhile finds it and drops it.
+  const held = heldReply;
+  if (held && held.words === text && !resume && !fresh && !skip) {
+    if (await held.begins) res = new Response(held.body, { headers: { "content-type": "text/event-stream" } });
+    // He ended the training while it was waited for: nothing is asked in its place.
+    else if (mine !== trainingId) return { say: "", stop: false };
+  }
+  if (!res) held?.drop();
+  if (heldReply === held) heldReply = null;
+  if (!res) try {
     res = await fetch("/api/turn", {
       method: "POST",
       headers: { ...auth(), "content-type": "application/json" },

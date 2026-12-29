@@ -6,7 +6,8 @@ export interface Price {
   cacheWriteHour: number;
 }
 
-export const USAGE_ROLES = ["coach", "listen"] as const;
+// ahead: what a reply cost that was begun before the end of his answer and then thrown away (blueprint #554, D2).
+export const USAGE_ROLES = ["coach", "listen", "ahead"] as const;
 export type UsageRole = (typeof USAGE_ROLES)[number];
 export const LEGACY_USAGE_ROLES = ["router", "member"] as const;
 
