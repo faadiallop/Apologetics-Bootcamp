@@ -881,6 +881,7 @@ function holdReplyFor(env: Env, ctx: ExecutionContext, words: string, weighFor: 
       return drop();
     }
     page.say({ ...heard(), reply: true });
+    if (now.id !== now.body!.session_id) page.say({ moved: true });
     let waiting: ReturnType<typeof setTimeout> | undefined;
     const send = (say: string) => {
       page.say({ say });

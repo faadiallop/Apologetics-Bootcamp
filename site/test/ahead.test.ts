@@ -474,8 +474,9 @@ describe("C8: with the level off, or never reached, all is as today", () => {
   });
 
   it("ships off for both, and takes a level from 0.3 to 0.8 for each", () => {
-    const vars = JSON.parse(readFileSync("wrangler.jsonc", "utf8").replace(/^\s*\/\/.*$/gm, "")).vars;
+    const vars = JSON.parse(readFileSync("wrangler.jsonc", "utf8")).vars;
     expect(vars.ASK_AHEAD).toBe("training=off practice=off");
+    expect(vars.ASK_AHEAD_NOTE).toContain("coach that the site uses now");
     expect([aheadLevel(vars.ASK_AHEAD, "training"), aheadLevel(vars.ASK_AHEAD, "practice")]).toEqual([null, null]);
     expect([aheadLevel("training=0.3 practice=0.8", "training"), aheadLevel("training=0.3 practice=0.8", "practice")]).toEqual([0.3, 0.8]);
     for (const no of ["training=0.2", "training=0.9", "training=0", "training=1", "training=0.5x", ""]) expect(aheadLevel(no, "training")).toBeNull();
@@ -556,4 +557,46 @@ describe("C9: with every delay the same, no answer begins later than with the se
     expect(on).toBeGreaterThan(off);
     expect(on).toBeLessThan(off + 2 * TRIP);
   }, 30_000);
+});
+
+describe("C4, C5: the coaching of a practice is made ready after a held reply is saved, and never after one thrown away", () => {
+  async function leaveTaken() {
+    const turn = [{ speaker: "trainee", text: "Tell me more." }, { speaker: "coach", text: "<member>Hello.</member>" }];
+    addSession("practice-1", { mode: "practice", roundStart: 1, lines: [...turn, ...turn, ...turn] });
+    addSitting("practice-1");
+    db.exec("UPDATE sittings SET mode = 'practice' WHERE session_id = 'practice-1'");
+    coach = () => answered("<member>I have to go now. Goodbye.</member>");
+    await listen("practice-1");
+    says(HELD, 0.6);
+    await coachAsked();
+    await settle();
+    await endAndHear();
+  }
+  const practice = () => JSON.parse(rows("SELECT state FROM sessions WHERE id = 'practice-1'")[0]!.state);
+
+  it("is made ready once the page has taken the reply", async () => {
+    await leaveTaken();
+    expect(asked.length).toBe(1);
+    took();
+    await done();
+    expect(practice().preparations).toBe(1);
+    expect(asked.length).toBeGreaterThan(1);
+  });
+
+  it("is not made ready for a reply thrown away", async () => {
+    await leaveTaken();
+    page.close();
+    await done();
+    expect(practice().preparations).toBeUndefined();
+    expect(asked.length).toBe(1);
+  });
+});
+
+describe("C4: the held reply comes in the same form as a turn's", () => {
+  it("says first that the training has gone on in a newer session, as a turn does", async () => {
+    addSession("s2", { first: "s1" }, Date.now() - 30_000);
+    addSitting("s2");
+    await replied();
+    expect(told()).toEqual([{ type: "heard", text: FINAL, reply: true }, { moved: true }, { say: REPLY }]);
+  });
 });
