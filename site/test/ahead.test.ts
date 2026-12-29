@@ -1,0 +1,200 @@
+import { readFileSync } from "node:fs";
+import { DatabaseSync } from "node:sqlite";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { hashCode } from "../src/auth";
+import { freshCard } from "../src/card";
+import worker from "../src/index";
+import type { Env } from "../src/index";
+
+// Blueprint #554, T2: the site asks the coach before it is sure that the trainee has finished (C4 to C9), through the
+// Worker's hearing socket, with stand-ins for the hearing, the coach and the database.
+
+const SCHEMA = readFileSync("schema.sql", "utf8");
+const OWNER = "o".repeat(40);
+const CODE = "TRAINEE-CODE-0001";
+const SITE = "https://site.test";
+const ON = "training=0.5 practice=0.5";
+const HELD = "Jesus is not God";
+const FINAL = "Jesus is not God.";
+const REPLY = "Ask him what John 1:1 says.";
+
+class FakeSocket {
+  binaryType = "blob";
+  sent: unknown[] = [];
+  closed = false;
+  private handlers: Record<string, ((e: { data?: unknown }) => void)[]> = {};
+  accept() {}
+  send(data: unknown) { if (this.closed) throw new Error("closed"); this.sent.push(data); this.onsend?.(data); }
+  onsend?: (data: unknown) => void;
+  close() { if (this.closed) return; this.closed = true; this.fire("close"); }
+  addEventListener(type: string, handler: (e: { data?: unknown }) => void) { (this.handlers[type] ??= []).push(handler); }
+  fire(type: string, data?: unknown) { for (const h of this.handlers[type] ?? []) h({ data }); }
+  said() { return this.sent.filter((d): d is string => typeof d === "string").map((d) => JSON.parse(d) as Record<string, any>); }
+}
+
+// Node's Response takes no status 101, which a Worker answers a socket with.
+class WorkersResponse extends Response {
+  #switching: boolean;
+  constructor(body?: BodyInit | null, init?: ResponseInit) {
+    const switching = init?.status === 101;
+    super(body, switching ? { ...init, status: 200 } : init);
+    this.#switching = switching;
+  }
+  get status() { return this.#switching ? 101 : super.status; }
+}
+
+// What the coach says, as Anthropic streams it.
+const answered = (text: string) => {
+  const events: [string, object][] = [
+    ["message_start", { message: { id: "m", type: "message", role: "assistant", model: "claude-sonnet-5-5", content: [], stop_reason: null, stop_sequence: null, usage: { input_tokens: 100, output_tokens: 1 } } }],
+    ["content_block_start", { index: 0, content_block: { type: "text", text: "" } }],
+    ["content_block_delta", { index: 0, delta: { type: "text_delta", text } }],
+    ["content_block_stop", { index: 0 }],
+    ["message_delta", { delta: { stop_reason: "end_turn", stop_sequence: null }, usage: { output_tokens: 5 } }],
+    ["message_stop", {}],
+  ];
+  return new Response(events.map(([type, body]) => `event: ${type}\ndata: ${JSON.stringify({ type, ...body })}\n\n`).join(""), { headers: { "content-type": "text/event-stream" } });
+};
+const failing = () => new Response(JSON.stringify({ type: "error", error: { type: "api_error", message: "no" } }), { status: 500, headers: { "content-type": "application/json", "x-should-retry": "false" } });
+
+let db: DatabaseSync;
+let env: Env;
+let page: FakeSocket;
+let model: FakeSocket;
+// What the coach was asked, and how he answers each asking.
+let asked: { messages: unknown[] }[] = [];
+let coach: () => Response | Promise<Response>;
+// The time every trip to the database takes, and every answer of the coach's.
+let tripMs = 0;
+let trips = 0;
+const waiting: Promise<unknown>[] = [];
+const ctx = { waitUntil: (p: Promise<unknown>) => waiting.push(p), passThroughOnException() {} } as unknown as ExecutionContext;
+const settle = () => new Promise((r) => setTimeout(r, 30));
+const trip = async () => { trips++; if (tripMs) await new Promise((r) => setTimeout(r, tripMs)); };
+const done = async () => { for (let i = 0; i < 3; i++) { await settle(); await Promise.all(waiting.splice(0)); } };
+
+const state = (more: object = {}) => JSON.stringify({ lines: [{ speaker: "trainee", text: "EARLIER WORDS" }, { speaker: "coach", text: "EARLIER ANSWER" }], roundStart: null, mode: "training", header: "[Site note: HEADER]\n\n", ...more });
+const addSession = (id: string, more: object = {}, at = Date.now() - 60_000) =>
+  db.prepare("INSERT INTO sessions (id, user_id, grp, state, turns, cost_micros, created_at, updated_at) VALUES (?, 'u1', 'islam', ?, 1, 0, ?, ?)").run(id, state(more), at, at);
+
+// The sitting that is open in the session, without which his words would start a new one.
+const addSitting = (session: string, turns = 1) => {
+  const at = Date.now() - 60_000;
+  db.prepare("INSERT INTO sittings (user_id, session_id, mode, day, started_at, last_at, turns, cost_micros) VALUES ('u1', ?, 'training', ?, ?, ?, ?, 0)")
+    .run(session, new Date().toISOString().slice(0, 10), at, at, turns);
+};
+
+beforeEach(async () => {
+  db = new DatabaseSync(":memory:");
+  db.exec(SCHEMA);
+  db.prepare("INSERT INTO users (id, name, code_hash, active, created_at) VALUES ('u1', 'Ann', ?, 1, 0)").run(await hashCode(CODE));
+  addSession("s1");
+  db.prepare("INSERT INTO cards (session_id, user_id, grp, body, fields, saved_at) VALUES ('old', 'u1', 'islam', 'THE CARD', ?, ?)")
+    .run(JSON.stringify(freshCard("islam", "2026-12-20")), Date.now() - 100_000);
+  addSitting("s1");
+  const statement = (sql: string, args: unknown[] = []) => {
+    const all = () => ({ results: db.prepare(sql).all(...(args as never[])), meta: { changes: 0 } });
+    const run = () => ({ results: [], meta: { changes: Number(db.prepare(sql).run(...(args as never[])).changes) } });
+    return {
+      inBatch: () => (/^\s*(SELECT|WITH)\b/i.test(sql) ? all() : run()),
+      bind: (...given: unknown[]): unknown => statement(sql, given),
+      first: async () => (await trip(), db.prepare(sql).get(...(args as never[])) ?? null),
+      all: async () => (await trip(), all()),
+      run: async () => (await trip(), run()),
+    };
+  };
+  const DB = {
+    prepare: (sql: string) => statement(sql),
+    batch: async (all: ReturnType<typeof statement>[]) => (await trip(), all.map((s) => s.inBatch())),
+  };
+  env = {
+    DB, OWNER_TOKEN: OWNER, ANTHROPIC_API_KEY: "a-key", HEARING: "flux", ASK_AHEAD: ON, TURNS_PER_MINUTE: "9999",
+    AI: { run: async () => ({ webSocket: model }) },
+  } as unknown as Env;
+  asked = [];
+  coach = () => answered(REPLY);
+  tripMs = 0;
+  trips = 0;
+  vi.stubGlobal("fetch", async (_url: unknown, init: { body: string }) => {
+    asked.push(JSON.parse(init.body));
+    return coach();
+  });
+  vi.spyOn(console, "log").mockImplementation(() => {});
+  vi.spyOn(console, "warn").mockImplementation(() => {});
+  vi.spyOn(console, "error").mockImplementation(() => {});
+});
+afterEach(async () => {
+  page?.close();
+  await done();
+  vi.useRealTimers(); vi.unstubAllGlobals(); vi.restoreAllMocks();
+});
+
+// The page opens the hearing socket and says who it is and that it can take a reply.
+async function listen(session = "s1", hello: object = {}) {
+  model = new FakeSocket();
+  vi.stubGlobal("WebSocketPair", class { 0 = new FakeSocket(); 1 = new FakeSocket(); constructor() { page = this[1]; } });
+  const usual = Response;
+  vi.stubGlobal("Response", WorkersResponse);
+  await worker.fetch(new Request(SITE + "/api/listen-stream", { headers: { upgrade: "websocket" } }), env, ctx);
+  vi.stubGlobal("Response", usual);
+  page.fire("message", JSON.stringify({ token: CODE, session_id: session, ahead: true, tz: "UTC", ...hello }));
+  page.fire("message", new ArrayBuffer(2560));
+  await vi.waitFor(() => expect(model.sent.length).toBe(1), { timeout: 4000, interval: 1 });
+  says("", 0.01, "StartOfTurn");
+}
+const says = (transcript: string, sure: number, event = "Update") =>
+  model.fire("message", JSON.stringify({ event, transcript, end_of_turn_confidence: sure, audio_window_end: 2 }));
+const ends = (transcript: string) => says(transcript, 0.95, "EndOfTurn");
+const coachAsked = (times = 1) => vi.waitFor(() => expect(asked.length).toBe(times), { timeout: 3000, interval: 1 });
+// What the page is sent from the end of his answer: the word, and the reply where there is one.
+const told = () => page.said().filter((m) => m.type !== "speech");
+async function endAndHear(words = FINAL) {
+  ends(words);
+  await vi.waitFor(() => expect(told().length).toBeGreaterThan(0), { timeout: 3000, interval: 1 });
+  await settle();
+}
+const took = (more: object = {}) => page.fire("message", JSON.stringify({ type: "took", ...more }));
+const rows = (sql: string) => db.prepare(sql).all() as Record<string, any>[];
+const usage = () => rows("SELECT role, cost_micros FROM usage WHERE role != 'listen' ORDER BY id");
+const saved = () => JSON.parse(rows("SELECT state FROM sessions WHERE id = 's1'")[0]!.state) as { lines: { speaker: string; text: string }[] };
+
+describe("C4: the held reply is used only if what it rests on still stands", () => {
+  async function heldThen(change: () => void, words = FINAL) {
+    await listen();
+    says(HELD, 0.6);
+    await coachAsked();
+    await settle();
+    change();
+    await endAndHear(words);
+  }
+
+  it("sends the word and then the held reply, when only capitals and punctuation have changed", async () => {
+    await heldThen(() => {}, "jesus is not God!");
+    expect(told()).toEqual([{ type: "heard", text: "jesus is not God!", reply: true }, { say: REPLY }]);
+    expect(asked.length).toBe(1);
+  });
+
+  it("uses it though the coaching made ready was written into the session meanwhile", async () => {
+    await heldThen(() => db.prepare("UPDATE sessions SET state = ? WHERE id = 's1'").run(state({ preparing: 5, prepared: "{}" })));
+    expect(told()[0]!.reply).toBe(true);
+  });
+
+  const changes: [string, () => void, string?][] = [
+    ["the final words are others", () => {}, "Jesus is not a god"],
+    ["he is no longer signed in", () => db.exec("UPDATE users SET active = 0")],
+    ["training is paused", () => db.exec("INSERT INTO settings (key, value) VALUES ('kill', '1')")],
+    ["a limit is reached", () => db.exec(`INSERT INTO usage (user_id, session_id, day, at, role, model, cost_micros) VALUES ('u1', 's1', '${new Date().toISOString().slice(0, 10)}', 0, 'listen', 'x', 900000000)`)],
+    ["a newer session of the same training has begun", () => addSession("s2", { first: "s1" }, Date.now())],
+    ["a newer training has begun", () => addSession("s3", {}, Date.now())],
+    ["the saved conversation has changed", () => db.prepare("UPDATE sessions SET state = ? WHERE id = 's1'").run(state({ lines: [{ speaker: "trainee", text: "OTHER" }] }))],
+    ["his card has changed", () => db.exec("UPDATE cards SET body = 'ANOTHER CARD'")],
+    ["the sitting has closed", () => db.exec("UPDATE sittings SET closed_at = 1")],
+    ["the sitting has gone idle and a new one would start", () => db.exec("UPDATE sittings SET last_at = 1")],
+    ["the coach was told otherwise of the sitting's end", () => db.exec("UPDATE sittings SET turns = 37")],
+  ];
+  it.each(changes)("sends only the words when %s", async (_name, change, words) => {
+    await heldThen(change, words);
+    expect(told()).toEqual([{ type: "heard", text: words ?? FINAL }]);
+    expect(page.closed).toBe(true);
+  });
+});

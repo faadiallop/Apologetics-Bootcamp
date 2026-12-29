@@ -13,8 +13,8 @@ import { lengthOf } from "./length";
 import { GROUPS } from "./materials";
 import { nameHashes } from "./names";
 import { PRACTICE_TOPICS, nextPractice, practiceStart } from "./practice";
-import { END_OF_TURN_CONFIDENCE, END_OF_TURN_TIMEOUT_MS, HEARING_DAY, KEY_TERMS, STREAM_MODEL, STREAM_RATE, relay, usedUpToday } from "./stream";
-import type { Ending, Hello, Opened, Socket } from "./stream";
+import { END_OF_TURN_CONFIDENCE, END_OF_TURN_TIMEOUT_MS, HEARING_DAY, KEY_TERMS, STREAM_MODEL, STREAM_RATE, aheadLevel, relay, usedUpToday } from "./stream";
+import type { Ahead, Ending, Held, Hello, Opened, Page, Socket } from "./stream";
 import { HEAR_MODEL, LONGEST_BYTES, SHORTEST_BYTES, hear } from "./listen";
 import type { SpeechModels } from "./listen";
 import { costMicros, hearCostMicros, streamCostMicros } from "./pricing";
@@ -38,6 +38,7 @@ export interface Env {
   NAMES_TOKEN?: string;
   VERSION?: { id: string };
   HEARING?: string;
+  ASK_AHEAD?: string;
   COACH_ENGINE?: string;
   COACH_BRIDGE_URL?: string;
   [limit: string]: unknown;
@@ -521,7 +522,7 @@ function replyTo(env: Env, turn: Turn, bridge: boolean, wanted: () => boolean = 
   const findInTry = findAnswer ?? (mode === "practice" && bridge ? makeBridgeCheck(bridgeUrl) : undefined);
   const models = bridge
     ? makeBridgeModels(bridgeUrl, id, group, record, mode, findInTry)
-    : makeModels(env.ANTHROPIC_API_KEY, group, record, mode, findAnswer, mode === "practice" ? makeFitCheck(env.ANTHROPIC_API_KEY, record) : undefined);
+    : makeModels(env.ANTHROPIC_API_KEY, group, record, mode, findAnswer, mode === "practice" ? makeFitCheck(env.ANTHROPIC_API_KEY, record) : undefined, wanted);
   // A second try is offered only while the sitting has a turn left for it and its cost is under the practice's stop; the
   // owner has no sittings, so none of these limits (blueprint #511, C30).
   const sitting = turn.sitting;
@@ -799,6 +800,75 @@ async function listen(request: Request, env: Env, user: User): Promise<Response>
 
 const hearing = (env: Env) => (env.HEARING === "flux" ? "flux" : "whisper");
 
+// A reply begun before the hearing is sure that he has finished (blueprint #554, D2), for one answer of his.
+function replyAhead(request: Request, env: Env, ctx: ExecutionContext, user: User, hello: Hello): Ahead | undefined {
+  const asked = hello.session_id.slice(0, 64);
+  const level = aheadLevel(env.ASK_AHEAD, asked.startsWith(PRACTICE_ID) ? "practice" : "training");
+  // Not for the first words of a conversation, nor for a page that can't take a reply, nor on the owner's local copy.
+  if (level === null || hello.ahead !== true || !asked || onSubscription(env, request) || noKey(env, request)) return undefined;
+  const bodyOf = (words: string): TurnBody => ({ session_id: asked, text: words.slice(0, MAX_MESSAGE).trim(), tz: hello.tz });
+  // His sign-in is read again in the same trip as all else.
+  const signedIn = async () => {
+    if (user.owner) return undefined;
+    return env.DB.prepare("SELECT id FROM users WHERE code_hash = ? AND active = 1").bind(await hashCode(hello.token.slice(0, 201)));
+  };
+  const weighFor = async (words: string) => {
+    const turn = await weigh(request, env, user, bodyOf(words), await signedIn());
+    if (turn instanceof Response || (!user.owner && !turn.extra)) return null;
+    // A second try is no turn of the coach's, and words that would start a new sitting are answered as ever.
+    return turn.trying || !turn.sameConversation ? null : turn;
+  };
+  return { level, begin: (words) => holdReplyFor(env, ctx, words, weighFor) };
+}
+
+function holdReplyFor(env: Env, ctx: ExecutionContext, words: string, weighFor: (words: string) => Promise<Turn | null>): Held {
+  let dropped = false, coachAsked = false, failed = false;
+  let turn: Turn | null = null;
+  const said: string[] = [];
+  let out: (text: string) => void = (text) => void said.push(text);
+  const begun = (async () => {
+    turn = await weighFor(words);
+    if (!turn || dropped) return null;
+    const reply = replyTo(env, turn, false, () => {
+      if (dropped) return false;
+      coachAsked = true;
+      return true;
+    });
+    return { reply, outcome: await reply.ask((text) => out(text)) };
+  })().then(
+    (held) => { if (!held?.outcome.result) failed = true; return held; },
+    (error) => {
+      console.error(JSON.stringify({ event: "reply ahead failed", error: String(error).slice(0, 300) }));
+      failed = true;
+      return null;
+    },
+  );
+  ctx.waitUntil(begun);
+
+  // Whether the same checks still let him go on, in the same session and sitting, and all the coach was given stands.
+  const stands = async (held: Turn) => {
+    const now = await weighFor(words).catch(() => null);
+    return now && now.id === held.id && now.sitting?.open?.id === held.sitting?.open?.id && now.given === held.given ? now : null;
+  };
+  const take = async (heard: () => object, page: Page) => {
+    const now = await stands(turn!);
+    if (!now) {
+      page.say(heard());
+      page.close();
+      return;
+    }
+    page.say({ ...heard(), reply: true });
+    said.splice(0).forEach((say) => page.say({ say }));
+    out = (say) => page.say({ say });
+    await begun;
+  };
+  return {
+    ready: () => coachAsked && !failed,
+    take: (_final, heard, page) => ctx.waitUntil(take(heard, page)),
+    drop: () => void (dropped = true),
+  };
+}
+
 async function openStream(hello: Hello, request: Request, env: Env, ctx: ExecutionContext): Promise<Opened> {
   const user = await whoHolds(hello.token.slice(0, 201), env);
   if (!user) {
@@ -838,6 +908,7 @@ async function openStream(hello: Hello, request: Request, env: Env, ctx: Executi
   upstream.accept();
   const connectMs = Date.now() - began;
   return {
+    ahead: replyAhead(request, env, ctx, user, hello),
     upstream: upstream as unknown as Socket,
     spent: async ({ bytes, decidedMs, sooner }: Ending) => {
       // In a step of its own, which nothing waits for.
