@@ -372,5 +372,30 @@ class TheGate(Rounds):
         self.goes(self.gate(setting(), [row(t) for t in TESTS]))
 
 
+class TheRecord(Rounds):
+    """C30: `release.py summary`, the release's record, made from sample reports."""
+
+    def record(self, coaches):
+        base = self.commit(coaches, "base")
+        done = self.release("summary", base, self.commit(None, "next"))
+        self.assertEqual(done.returncode, 0, done.stderr)
+        return done.stdout.split("## The coaches")[1].split("\n## ")[0]
+
+    def test_c30_the_record_names_both_coaches_and_what_their_rounds_cost(self):
+        self.rounds(report(cost=0.42), {"islam": report(cost=0.5), "atheism": report(cost=0.25),
+                                        "atheism-first-try": report(cost=0.1)})
+        training, practice = [line for line in self.record(setting(HAIKU, SONNET)).splitlines() if line.startswith("- ")]
+        for words in ("Training", "claude-haiku-5-5", "effort low", "thinking on", "helps off", "$0.42"):
+            self.assertIn(words, training)
+        for words in ("Practice", "claude-sonnet-5-5", "$0.85"):  # a first try that failed cost money too
+            self.assertIn(words, practice)
+
+    def test_c30_without_a_report_it_says_that_no_cost_was_reported(self):
+        self.rounds(not_run=True)
+        said = self.record(setting())
+        self.assertEqual(said.count("no cost"), 2, said)
+        self.assertNotIn("$", said)
+
+
 if __name__ == "__main__":
     unittest.main()

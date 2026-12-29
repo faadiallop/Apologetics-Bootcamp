@@ -282,6 +282,36 @@ def measure_lines(path):
     return lines
 
 
+def rounds_cost(paths):
+    """What these reports say their rounds cost, or None when none says."""
+    costs = []
+    for path in paths:
+        try:
+            costs.append(float(load_json(path)["cost_usd"]))
+        except (ValueError, TypeError, KeyError):
+            pass
+    return sum(costs) if costs else None
+
+
+def coach_lines(head, site_round="site-round", practice_rounds="practice-rounds"):
+    """The record's words on the coaches that go live, and what the rounds' reports say they cost (a practice
+    round's first try, which failed, cost money too)."""
+    try:
+        coaches = coaches_at(head)
+    except BadSetting as e:
+        return [str(e)]
+    names = sorted(os.listdir(practice_rounds)) if os.path.isdir(practice_rounds) else []
+    paths = {"training": [os.path.join(site_round, "site-round.json")],
+             "practice": [os.path.join(practice_rounds, n) for n in names if n.endswith(".json")]}
+    lines = []
+    for kind, c in coaches.items():
+        cost = rounds_cost(paths[kind])
+        said = "no cost was reported for its rounds" if cost is None else f"its rounds' reports give ${cost:.2f}"
+        lines.append(f"- {kind.capitalize()}: `{c['model']}`, effort {c['effort']}, thinking "
+                     f"{'on' if c['thinking'] else 'off'}, helps {'on' if c['helps'] else 'off'}; {said}.")
+    return lines
+
+
 def summary(base, head, measure):
     """The record of a release that went out. Nobody need read it: the copies are brought up to
     main from it (CLAUDE.md), and the testers' judge takes from the records' times which sessions
@@ -308,6 +338,7 @@ def summary(base, head, measure):
                   "as `site/README.md` says.",
         "none": "Nothing the site bundles changed, so it is not deployed.",
     }[s])
+    lines += ["", "## The coaches", ""] + coach_lines(head)
     lines += ["", "## The measure", ""] + measure_lines(measure)
     lines += ["", "The owner started it, and it went out once the script checks, the site checks and the site rounds passed on this "
               "commit, and every statement of the measure passed, or passed when run again, or waits on a fix whose issue is "
