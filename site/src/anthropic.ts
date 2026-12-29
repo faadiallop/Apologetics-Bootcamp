@@ -2,7 +2,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { LAST_REPLY, calledTimeOut, coachsTalk, membersTalk, note } from "./engine";
 import type { CoachReply, Models, Say } from "./engine";
 import { coachSystem, practiceSystem } from "./materials";
-import type { Part } from "./materials";
+import type { More, Part } from "./materials";
 import { DRILLS, SAVE_SCHEMAS, SAVE_TOOLS, combineSaves, forTheTool, saveFrom } from "./card";
 import type { GroupId, SaveTool } from "./card";
 import { GATHERED_FOR_PRACTICE, PRACTICE_TOPICS, bankClaims, ownMaterial, practiceMembers } from "./practice";
@@ -190,18 +190,20 @@ export function practiceTools(groupId: GroupId): Anthropic.Tool[] {
 
 export const CARD_AND_THINKING_ROOM_TOKENS = 16000;
 
-const cachedForAnHour = (text: string) => ({ type: "text" as const, text, cache_control: { type: "ephemeral" as const, ttl: "1h" as const } });
+const cachedForAnHour = (text: string): Anthropic.TextBlockParam => ({ type: "text", text, cache_control: { type: "ephemeral", ttl: "1h" } });
 
-export function coachRequest(groupId: string, mode: Mode = "training", part: Part = "member", coach: Coach = coachFor(mode)) {
-  const blocks: string[] = mode === "practice" ? practiceSystem(groupId, part) : coachSystem(groupId, isHaiku(coach) ? GATHERED_FOR_PRACTICE[groupId as GroupId] : undefined);
+/** more: the rows of the group's second file that this practice is given (src/practice.ts, moreFor). */
+export function coachRequest(groupId: string, mode: Mode = "training", part: Part = "member", coach: Coach = coachFor(mode), more?: More) {
+  const blocks: string[] = mode === "practice" ? practiceSystem(groupId, part, more) : coachSystem(groupId, isHaiku(coach) ? GATHERED_FOR_PRACTICE[groupId as GroupId] : undefined);
   if (coach.helps) blocks[0] += "\n\nThe rules in this system prompt hold for the whole conversation.";
   return {
     model: coach.model,
     max_tokens: CARD_AND_THINKING_ROOM_TOKENS,
     output_config: { effort: coach.effort },
     thinking: { type: coach.thinking ? ("adaptive" as const) : ("disabled" as const) },
-    // With the cache on the conversation (makeModels), the coach's three make four, the most the API takes.
-    system: blocks.map(cachedForAnHour),
+    // With the cache on the conversation (makeModels), the last three make four, the most the API takes. The first of the
+    // coach's four needs no mark of its own: the second's cache holds it too.
+    system: blocks.map((text, i): Anthropic.TextBlockParam => (i < blocks.length - 3 ? { type: "text", text } : cachedForAnHour(text))),
     tools: mode === "practice" ? practiceTools(groupId as GroupId) : TOOLS,
   };
 }
@@ -294,9 +296,9 @@ export type CallCoach = (messages: Anthropic.MessageParam[], onText: (delta: str
 
 const offered = (request: ReturnType<typeof coachRequest>) => new Set(request.tools.map((t) => t.name));
 
-export function makeModels(apiKey: string, groupId: string, record: Record, mode: Mode = "training", findAnswer?: AnswerCheck, fits?: FitCheck, wanted: () => boolean = () => true, coach: Coach = coachFor(mode)): Models {
+export function makeModels(apiKey: string, groupId: string, record: Record, mode: Mode = "training", findAnswer?: AnswerCheck, fits?: FitCheck, wanted: () => boolean = () => true, coach: Coach = coachFor(mode), more?: More): Models {
   const client = new Anthropic({ apiKey });
-  const request = coachRequest(groupId, mode, "member", coach), coaching = coachRequest(groupId, mode, "coach", coach);
+  const request = coachRequest(groupId, mode, "member", coach, more), coaching = coachRequest(groupId, mode, "coach", coach, more);
   const models = coachWith(record, offered(request), practiceGroup(groupId, mode), async (messages, onText, _replies, { part }) => {
     // A reply that has been thrown away asks him for nothing further.
     if (!wanted()) throw new Error("The reply was thrown away.");
@@ -347,8 +349,8 @@ const lastWords = (history: { role: string; content: string }[]) =>
 /** The coach through the local bridge (local/coach-bridge.mjs), which runs it in Claude Code and answers the
  *  ending's tools itself, within the run. findAnswer is asked only for a coaching made ready (src/prepared.ts). */
 export function makeBridgeModels(url: string, sessionId: string, groupId: string, record: Record, mode: Mode = "training", findAnswer?: AnswerCheck, coach: Coach = coachFor(mode),
-  ready: (startedMs: number) => void = () => {}): Models {
-  const request = coachRequest(groupId, mode, "member", coach), coaching = coachRequest(groupId, mode, "coach", coach);
+  ready: (startedMs: number) => void = () => {}, more?: More): Models {
+  const request = coachRequest(groupId, mode, "member", coach, more), coaching = coachRequest(groupId, mode, "coach", coach, more);
   const { model, tools } = request;
   const models = coachWith(record, offered(request), practiceGroup(groupId, mode), async (messages, onText, replies, { part, answered, closing, aside, answer }) => {
     const checkLines = conversationLines(messages.map((m) => ({

@@ -219,7 +219,7 @@ export function nextSitting(previous: Session, card: string | null, fields: Reco
   };
 }
 
-// He sees the whole bank, so leaving a row off his list does not keep him from it: he is also told what his kind denies.
+// He sees every older row of the bank, so leaving one off his list does not keep him from it: he is also told what his kind denies.
 const neverSays = ({ denies }: Topic) => (denies ? ` His kind of member denies ${denies}, so he never says so as his own belief.` : "");
 
 export function newPracticeSession(today: string, topic: Topic, member: string, name?: string): Session {

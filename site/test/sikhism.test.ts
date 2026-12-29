@@ -34,7 +34,7 @@ describe("the Sikh group", () => {
   // and a cultural Sikh would say that he had taken a vow with amrit.
   it("marks a row only with one of those personas, or with a kind of answer", () => {
     const marks = bankClaims("sikhism").flatMap(([, said]) => said.match(/^\*([^*]+):\*/)?.[1] ?? []);
-    const kinds = [...personas("sikhism"), "Answer to the gospel", "Side issue", "Leaving line"];
+    const kinds = [...personas("sikhism"), "Answer to the gospel", "Side issue", "Leaving line", "Steamroll", "Opening"];
     expect(marks.length).toBeGreaterThan(10);
     expect(marks.flatMap((mark) => mark.split(", ")).filter((mark) => !kinds.includes(mark))).toEqual([]);
     const vow = bankClaims("sikhism").filter(([, said]) => said.includes("I took that vow with amrit")).map(([row]) => row);
@@ -45,10 +45,10 @@ describe("the Sikh group", () => {
   });
 
   // "If he says that patience is enough, see row 120": a coach not given that row would have to make the answer up.
-  it("leaves out of Haiku's training no row that the lesson sends the coach to", () => {
+  it("leaves out of Haiku's training no row that the lesson or the training plan sends the coach to", () => {
     const [first, last] = GATHERED_FOR_PRACTICE.sikhism;
-    const sentTo = [...GROUPS.sikhism.sop.matchAll(/\brows? (\d+(?:(?:, and |, | and )\d+)*)/gi)].flatMap((m) => m[1]!.match(/\d+/g)!.map(Number));
-    expect(sentTo).toEqual(expect.arrayContaining([1, 23, 96, 120]));
+    const sentTo = [...`${GROUPS.sikhism.sop}\n${GROUPS.sikhism.plan}`.replace(/ \([^()]*\)(?=, \d)/g, "").matchAll(/\brows? (\d+(?:(?:, and |, | and )\d+)*)/gi)].flatMap((m) => m[1]!.match(/\d+/g)!.map(Number));
+    expect(sentTo).toEqual(expect.arrayContaining([1, 23, 96, 100, 112, 113, 120]));
     expect(sentTo.filter((row) => row >= first && row <= last)).toEqual([]);
   });
 

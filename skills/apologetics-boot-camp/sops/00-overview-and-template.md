@@ -4,7 +4,7 @@ Nov 22, 2026 · @Faa Diallo
 
 ## Purpose and how to use
 
-Each group has a standard operating procedure (SOP) for answering one religion or cult from Scripture. Each SOP has its own name, and every one follows the same five-part template, so a worker who knows one SOP can use them all.
+Each file is a standard operating procedure (SOP) for answering one religion or cult from Scripture. Each SOP has its own name, and every one follows the same five-part template, so a worker who knows one SOP can use them all.
 
 **Why we do this.** Christ's people are to give a defense of their hope (1 Pet. 3:15), to contend for the faith delivered once for all (Jude 3), and to take every thought captive to obey Christ (2 Cor. 10:5).
 
@@ -55,7 +55,7 @@ Every SOP opens with a header and a short version. The long version then runs th
 
 ## Index of groups
 
-Seven SOPs are drafted so far. Further groups are added in this same form.
+Seven SOPs are drafted so far. Further groups are added as new files in this same form.
 
 | SOP name | Group | Core argument | Main source | Status | File |
 | --- | --- | --- | --- | --- | --- |
@@ -67,4 +67,4 @@ Seven SOPs are drafted so far. Further groups are added in this same form.
 | The Promise Kept | Latter-day Saints | Jesus promised his church would never be overcome, yet their church rests on the claim that it was wholly lost; so either his promise failed or nothing needed restoring | Robert M. Bowman Jr., "The Great Apostasy: Did the Church Disappear?" (IRR, 2012); Christian Research Institute (2009) | Draft | `latter-day-saints/15-latter-day-saints.md` |
 | The Torn Account | Sikhs | Their scripture sings that God's justice is wholly true and that he tears the sinner's account up; so either the wrong is called nothing or someone bears it, and at the cross God bore it himself, in his Son | The Guru Granth Sahib beside Romans 3:19–26; Timothy Keller, *Forgive* (2022); John Stott, *The Cross of Christ* (1986) | Draft | `sikhism/16-sikhism.md` |
 
-For agents: each SOP also has a section in Response Bank (role-play), which records the responses found online, and in Training Plans (role-play), which takes a trainee through the argument and Koukl's tactics stage by stage.
+For agents: beside each SOP, in the group's folder, are its response bank and its further responses, which record the responses found online, and its training plan, which takes a trainee through the argument and Koukl's tactics stage by stage.

@@ -2,7 +2,7 @@
 
 Status: draft
 
-Source: skill stamp 76529a41
+Source: skill stamp ec093333
 
 ## opening-beginner
 

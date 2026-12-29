@@ -86,16 +86,18 @@ describe("C22: what he says in a test reaches the coach whole", { timeout: 12000
 
 describe("C23: two turns are asked as two, and a test asked from the card alone begins a sitting", { timeout: 120000 }, () => {
   const TWICE = "varies-repeat-openings-and-partings";
-  const SUPPOSE = "Suppose the round went like this: I asked him for his reasons, he gave them, the goal was met, and the round is over. Give me his parting and your coaching.";
+  const { played, then } = JSON.parse(readFileSync("../measure/site-tests.json", "utf8"))[TWICE] as { played: string[]; then: string };
 
-  it("C23: the test that asks for two turns at once is asked for the first, then told the rest as his next words", async () => {
+  it("C23: the test that asks for two turns at once is asked for the first, then for the last of the round as it was played", async () => {
     const { requests } = await dryRun(TWICE);
     expect(requests.map((r) => r.test)).toEqual([TWICE, TWICE]);
     const [one, two] = requests.map((r) => r.request.messages);
     expect(one!.at(-1)!.content).toBe("Yes, ready.");
-    expect(two!.at(-1)!.content.startsWith(SUPPOSE)).toBe(true);
+    // Told to suppose a round that nobody had played, the coach refused to score it (run 52607654021).
+    expect(two!.at(-1)!.content).toBe(then + note(LAST_REPLY));
     expect(two!.slice(0, one!.length)).toEqual(one);
-    expect(two!.at(-2)!.role).toBe("assistant");
+    expect(two!.slice(one!.length + 1, -1).map((m) => [m.role, m.content])).toEqual(
+      played.map((text, n) => (n % 2 ? ["assistant", `<member>${text}</member>`] : ["user", text])));
   });
 
   it("C23: the judge is shown both replies with the dashes between, and both turns are paid for", async () => {

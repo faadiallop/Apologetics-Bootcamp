@@ -52,7 +52,7 @@ async function today(moment, k, topic, member) {
   let micros = 0;
   const { times, say } = wordTimes();
   const before = (await steps()).length;
-  const result = await takeTurn(session, last, makeBridgeModels(BRIDGE, `trial-${moment.id}-${k}-${Date.now()}`, moment.group, (_r, model, usage) => { micros += costMicros(model, usage); }, "practice", undefined, COACH),
+  const result = await takeTurn(session, last, makeBridgeModels(BRIDGE, `trial-${moment.id}-${k}-${Date.now()}`, moment.group, (_r, model, usage) => { micros += costMicros(model, usage); }, "practice", undefined, COACH, undefined, topic.more),
     say);
   const ready = (await steps()).slice(before).find((s) => s.kind === "ready")?.at ?? times.first;
   return { line: memberWords(result.reply), move: result.round ?? "", first: times.first - ready, whole: times.end - ready, usd: micros / 1e6, again: [] };

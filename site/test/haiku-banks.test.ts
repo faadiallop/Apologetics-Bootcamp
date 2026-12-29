@@ -17,7 +17,7 @@ const SONNET = coachNamed("sonnet:low"), HAIKU = coachNamed("haiku:low");
 Object.assign(setting, { training: SONNET, practice: SONNET });
 
 // The rows that pull request #552 added to each group's bank, by the first and the last of their numbers, and those of the
-// Sikhs' that are of the same kind and that their lesson sends no one to.
+// Sikhs' that are of the same kind and that neither their lesson nor their training plan sends anyone to.
 const ADDED: Record<string, [number, number]> = {
   islam: [79, 112],
   "jehovahs-witnesses": [67, 92],
@@ -25,7 +25,7 @@ const ADDED: Record<string, [number, number]> = {
   atheism: [81, 104],
   "icon-veneration": [60, 79],
   "latter-day-saints": [21, 41],
-  sikhism: [98, 119],
+  sikhism: [101, 111],
 };
 
 const bank = (group: string) =>
