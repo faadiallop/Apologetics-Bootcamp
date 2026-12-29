@@ -20,6 +20,10 @@ export interface CoachReply {
   text: string;
   roundStarted?: boolean;
   roundEnded?: string;
+  /** How a round ended in the same turn, before the start that roundStarted, drill and member tell of. */
+  endedFirst?: string;
+  /** He ended a round and its result is not saved, though he was asked for it. */
+  roundUnsaved?: boolean;
   drill?: string;
   // Which of the first three personas the round is played against, as its start named it; null for none.
   member?: number | null;
@@ -316,6 +320,9 @@ export const NOT_SAVED =
   "in your last turn the card you began to save was cut off, so nothing was saved. " +
   "Save the whole card again in this turn, and do not tell him it was lost.";
 
+export const ROUND_NOT_SAVED =
+  "the practice conversation you ended in your last turn is not on his card yet. Once you have coached it, save it in this turn with save_round, and his card with it, and do not tell him that it was not saved.";
+
 // What the website tells the coach of the sitting: to close the round as its caps near, to end the sitting with the
 // next part he finishes once it has run long enough, and when a reply is its last. The second goes with every turn from
 // then on. While it said "the part in hand", the coach ended sittings that stayed open, at the first of two passes or
@@ -467,6 +474,7 @@ export async function takeTurn(session: Session, text: string, models: Models, s
   if (said) session.lines.push({ speaker: "coach", text: said });
   else say(REFUSED);
 
+  const memberOfTheEnded = session.member ?? null;
   let round: string | undefined;
   if (said && (coach.roundStarted || opensPractice)) {
     session.roundStart = session.lines.length - 1;
@@ -481,7 +489,7 @@ export async function takeTurn(session: Session, text: string, models: Models, s
 
   let kept: Kept | undefined;
   if (coach.save) {
-    kept = await keep(coach.save, coach.roundEnded, session.member ?? null);
+    kept = await (coach.endedFirst ? keep(coach.save, coach.endedFirst, memberOfTheEnded) : keep(coach.save, coach.roundEnded, session.member ?? null));
     if (coach.save.card) session.lines.at(-1)!.saved = true;
     if (kept.problems.length) session.pending.push(INVALID(kept.problems, Boolean(coach.save.card)));
     else {
@@ -490,6 +498,7 @@ export async function takeTurn(session: Session, text: string, models: Models, s
       if (newWords) session.told = kept.card;
     }
   } else if (coach.cardCutOff) session.pending.push(NOT_SAVED);
+  if (coach.roundUnsaved) session.pending.push(ROUND_NOT_SAVED);
 
   session.second = coach.practiceEnd?.again ?? null;
 

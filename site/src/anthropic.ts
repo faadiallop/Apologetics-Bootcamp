@@ -271,7 +271,9 @@ export const NEAR_ITS_END = note(`the conversation is near its end, and their ne
 /** After a training round he coached and saved nothing of: in run 52613491021 he ended the round, marked the next one's
  *  start and stopped, and the one coached round the live site then held was on no card either. He is asked in the same
  *  turn, since a trainee may leave after it. */
-export const SAVE_THE_ROUND = note("the practice conversation you just ended is not on his card, because you saved nothing in that turn. If you have coached it, save it now as you coached it: save_round, save_card and save_progress, all in this one reply. " +
+/** The longest the turn stays open for it, as nothing of the turn is kept until then. An estimate, not measured. */
+const SAVE_WITHIN_MS = 45_000;
+export const SAVE_THE_ROUND = note("the practice conversation you just ended is not on his card, because you did not save it with save_round in that turn. If you have coached it, save it now as you coached it: save_round, save_card and save_progress, all in this one reply. " +
   "If its coaching is still to come, as when you first asked him what he saw in it, save nothing yet. He hears nothing of this, and what you said stands: call no other tool, and add no coaching.").trim();
 
 /** Which of her words were the coach's own hint, told him before he names a line that worked. */
@@ -296,8 +298,8 @@ type Taken = { claim: Claim | null; end: Ended["end"] };
 /** part: whom a practice's call is for, and so what it is given; none in the training. The rest is for the local bridge,
  *  which answers the ending's tools within the call. answered: his answer to their last words was taken; closing: so were
  *  the claim and the end, and the search still runs. aside: the coach is asked before their last words. answer: his answer
- *  to them, when it was taken before this call. */
-export type Within = { part?: Part; answered: (reply: string) => void; closing: (taken: Taken) => void; aside: boolean; answer: string | null };
+ *  to them, when it was taken before this call. signal: ends a call that the turn is not to wait long for. */
+export type Within = { signal?: AbortSignal; part?: Part; answered: (reply: string) => void; closing: (taken: Taken) => void; aside: boolean; answer: string | null };
 export type CallCoach = (messages: Anthropic.MessageParam[], onText: (delta: string) => void, replies: ReturnType<typeof toolReplies>, within: Within) => Promise<CoachResponse>;
 
 const offered = (request: ReturnType<typeof coachRequest>) => new Set(request.tools.map((t) => t.name));
@@ -305,7 +307,7 @@ const offered = (request: ReturnType<typeof coachRequest>) => new Set(request.to
 export function makeModels(apiKey: string, groupId: string, record: Record, mode: Mode = "training", findAnswer?: AnswerCheck, fits?: FitCheck, wanted: () => boolean = () => true, coach: Coach = coachFor(mode), more?: More): Models {
   const client = new Anthropic({ apiKey });
   const request = coachRequest(groupId, mode, "member", coach, more), coaching = coachRequest(groupId, mode, "coach", coach, more);
-  const models = coachWith(record, offered(request), practiceGroup(groupId, mode), async (messages, onText, _replies, { part }) => {
+  const models = coachWith(record, offered(request), practiceGroup(groupId, mode), async (messages, onText, _replies, { part, signal }) => {
     // A reply that has been thrown away asks him for nothing further.
     if (!wanted()) throw new Error("The reply was thrown away.");
     const stream = client.messages.stream({
@@ -314,7 +316,7 @@ export function makeModels(apiKey: string, groupId: string, record: Record, mode
       // turn pays full price only for what is new. (A one-hour entry must come before a five-minute one.)
       cache_control: { type: "ephemeral" },
       messages,
-    });
+    }, signal && { signal, maxRetries: 0 });
     stream.on("text", onText);
     return stream.finalMessage();
   }, findAnswer, false, fits);
@@ -358,11 +360,12 @@ export function makeBridgeModels(url: string, sessionId: string, groupId: string
   ready: (startedMs: number) => void = () => {}, more?: More): Models {
   const request = coachRequest(groupId, mode, "member", coach, more), coaching = coachRequest(groupId, mode, "coach", coach, more);
   const { model, tools } = request;
-  const models = coachWith(record, offered(request), practiceGroup(groupId, mode), async (messages, onText, replies, { part, answered, closing, aside, answer }) => {
+  const models = coachWith(record, offered(request), practiceGroup(groupId, mode), async (messages, onText, replies, { part, answered, closing, aside, answer, signal }) => {
     const checkLines = conversationLines(messages.map((m) => ({
       role: m.role === "user" ? "user" : "assistant", content: typeof m.content === "string" ? m.content : "" })));
     const res = await fetch(url.replace(/\/$/, "") + "/coach", {
       method: "POST",
+      signal,
       headers: { "content-type": "application/json" },
       body: JSON.stringify({
         session: sessionId, model, effort: coach.effort, thinking: coach.thinking, system: (part === "coach" ? coaching : request).system.map((s) => s.text), tools,
@@ -538,11 +541,12 @@ export function coachWith(record: Record, tools: Set<string>, group: GroupId | u
       let refused = false;
       // How the training round that this turn coached ended, though the coach then marks the next one's start.
       let coached: string | undefined;
+      const roundSaved = () => Boolean(reply.save?.fields.last_round);
       const saveTheRound = async () => {
         // The space lets the filters after this pass on his last sentence now, and not once the card is saved.
         say(" ");
         const asked: Anthropic.MessageParam[] = [...history, { role: "assistant", content: said.join("\n\n").trim() }, { role: "user", content: SAVE_THE_ROUND }];
-        const res = await call(asked, () => {}, replies, { answer: null, answered: () => {}, closing: () => {}, aside: false });
+        const res = await call(asked, () => {}, replies, { answer: null, answered: () => {}, closing: () => {}, aside: false, signal: AbortSignal.timeout(SAVE_WITHIN_MS) });
         record("coach", res.model, res.usage, res.requests);
         if (res.stop_reason === "max_tokens") reply.cardCutOff = true;
         else for (const block of res.content) if (block.type === "tool_use") keepSave(block);
@@ -620,6 +624,7 @@ export function coachWith(record: Record, tools: Set<string>, group: GroupId | u
             if (ENDING_TOOLS.includes(block.name)) touched = true;
             if (block.name === "start_round") {
               reply.roundStarted = true;
+              reply.endedFirst = reply.roundEnded ?? reply.endedFirst;
               reply.roundEnded = undefined;
               if (typeof input.drill === "string") reply.drill = input.drill.toLowerCase();
               reply.member = input.member === 1 || input.member === 2 || input.member === 3 ? input.member : null;
@@ -687,9 +692,10 @@ export function coachWith(record: Record, tools: Set<string>, group: GroupId | u
         await Promise.race([asking, isTaken]);
       }
       if (refused) return { text: "", refused: true };
-      if (coached && coached !== LEFT_PART_WAY && said.length && !failed && !reply.save && !reply.cutOff && !reply.refusedWords) {
+      if (coached && coached !== LEFT_PART_WAY && said.length && !failed && !roundSaved() && !reply.cutOff && !reply.refusedWords) {
         // He has been heard, so a save that fails is no failure of the turn.
         await saveTheRound().catch((error: unknown) => console.warn(JSON.stringify({ event: "round not saved", error: String(error) })));
+        reply.roundUnsaved = !roundSaved() && !reply.cardCutOff;
       }
       // The coach stopped before the end. His goodbye is said if it was not, and the coaching made ready stands in for
       // his; with none there yet, the parts of his that were taken are said, and it is waited for only when there are none.

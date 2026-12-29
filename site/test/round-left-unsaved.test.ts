@@ -1,5 +1,7 @@
 import type Anthropic from "@anthropic-ai/sdk";
 import { describe, expect, it, vi } from "vitest";
+import { newSession, takeTurn, ROUND_NOT_SAVED } from "../src/engine";
+import type { CoachReply } from "../src/engine";
 import { SAVE_THE_ROUND, TOOLS, coachWith } from "../src/anthropic";
 import type { CoachResponse } from "../src/anthropic";
 
@@ -13,6 +15,7 @@ const COACHING = "Time out. Coach here. Not a pass yet. Ready to run it again?";
 const ended = (how = "goal met") => tool("end_round", { how });
 const next = tool("start_round", { drill: "gather", member: null });
 const card = tool("save_card", { card: "## Peter\n\nNot a pass." });
+const result = tool("save_round", { last_round: { drill: "gather", passed: false }, on_topic: null, passages: [], new_objections: [] });
 const history = [
   { role: "user" as const, content: "Let's begin." },
   { role: "assistant" as const, content: "<member>I have to go.</member>" },
@@ -20,9 +23,11 @@ const history = [
 ];
 
 async function turn(plays: (Block[] | Error)[], group?: "islam", stop?: string) {
-  const sent: Anthropic.MessageParam[][] = [], heard: string[] = [], paid: string[] = [];
-  const call = async (messages: Anthropic.MessageParam[], onText: (delta: string) => void): Promise<CoachResponse> => {
+  const sent: Anthropic.MessageParam[][] = [], heard: string[] = [], paid: string[] = [], signals: (AbortSignal | undefined)[] = [], heardBefore: string[] = [];
+  const call = async (messages: Anthropic.MessageParam[], onText: (delta: string) => void, _replies: unknown, { signal }: { signal?: AbortSignal }): Promise<CoachResponse> => {
     sent.push(structuredClone(messages));
+    signals.push(signal);
+    heardBefore.push(heard.join(""));
     const content = plays[sent.length - 1] ?? [];
     if (content instanceof Error) throw content;
     for (const b of content) if (b.type === "text") onText(String(b.text));
@@ -30,16 +35,31 @@ async function turn(plays: (Block[] | Error)[], group?: "islam", stop?: string) 
     return { model: "claude-sonnet-5-5", usage: { input_tokens: 1, output_tokens: 1 }, stop_reason: last ?? (content.some((b) => b.type === "tool_use") ? "tool_use" : "end_turn"), content: content as never };
   };
   const reply = await coachWith((role) => void paid.push(role), new Set(TOOLS.map((t) => t.name)), group, call).coach(history, (t) => heard.push(t));
-  return { reply, sent, paid, heard: heard.join("").trim() };
+  return { reply, sent, paid, signals, heardBefore, heard: heard.join("").trim() };
 }
 
 describe("a training round that he coached and saved nothing of", () => {
   it("is asked for once in the same turn, in words alone, after what he said, and paid for", async () => {
-    const { reply, sent, paid } = await turn([[text(COACHING), ended(), next], [card]]);
+    const { reply, sent, paid } = await turn([[text(COACHING), ended(), next], [result, card]]);
     expect(sent).toHaveLength(2);
     expect(sent[1]).toEqual([...history, { role: "assistant", content: COACHING }, { role: "user", content: SAVE_THE_ROUND }]);
     expect(reply.save?.card).toContain("Not a pass.");
+    expect(reply.save?.fields.last_round).toMatchObject({ passed: false });
+    expect(reply.roundUnsaved).toBe(false);
     expect(paid).toEqual(["coach", "coach"]);
+  });
+
+  it("is asked for when he saved the card but not the round's result", async () => {
+    const { reply, sent } = await turn([[text(COACHING), ended(), card], [result]]);
+    expect(sent).toHaveLength(2);
+    expect(reply.save).toMatchObject({ card: "## Peter\n\nNot a pass.", fields: { last_round: { passed: false } } });
+  });
+
+  it("lets his last sentence be said before the save, and does not wait for it without end", async () => {
+    const { heardBefore, signals } = await turn([[text(COACHING), ended()], [result]]);
+    expect(heardBefore[1]).toBe(COACHING + " ");
+    expect(signals[0]).toBeUndefined();
+    expect(signals[1]).toBeInstanceOf(AbortSignal);
   });
 
   it("changes nothing he hears, and marks no round by what is called then", async () => {
@@ -57,6 +77,7 @@ describe("a training round that he coached and saved nothing of", () => {
       expect(sent).toHaveLength(2);
       expect(reply.text).toBe(COACHING);
       expect(reply.save).toBeUndefined();
+      expect(reply.roundUnsaved).toBe(true);
     }
     expect(String(warned.mock.calls[0]![0])).toContain("round not saved");
     warned.mockRestore();
@@ -75,12 +96,46 @@ describe("a training round that he coached and saved nothing of", () => {
 
 describe("no other turn is asked again", () => {
   it.each([
-    ["the round was saved", [text(COACHING), ended(), card], undefined],
+    ["the round was saved", [text(COACHING), ended(), result], undefined],
     ["he stopped the round part-way", [text(COACHING), ended("he stopped it")], undefined],
     ["no round ended", [text("Here's Sarah."), next], undefined],
     ["it is a practice", [text(COACHING), ended()], "islam" as const],
-  ])("%s", async (_when, play, group) => {
-    const { sent } = await turn([play, [text("Goodbye.")]], group);
+    ["his reply was cut off", [text(COACHING), ended()], undefined, "max_tokens"],
+    ["he refused what he was sent", [text(COACHING), ended()], undefined, "refusal"],
+  ] as [string, Block[], "islam" | undefined, string?][])("%s", async (_when, play, group, stop) => {
+    const { sent } = await turn(stop ? [play] : [play, [text("Goodbye.")]], group, stop);
     expect(JSON.stringify(sent)).not.toContain("is not on his card");
   });
+});
+
+describe("what the website does with the round", () => {
+  const take = async (reply: Partial<CoachReply>) => {
+    const session = newSession(null, "2026-12-29");
+    session.lines.push({ speaker: "coach", text: "Here's the first member." });
+    session.roundStart = 0;
+    session.member = 1;
+    const kept: unknown[][] = [];
+    await takeTurn(session, "Goodbye.", { coach: async () => ({ text: COACHING, ...reply }) }, () => {}, async (...given) => {
+      kept.push(given);
+      return { card: "", fields: null, problems: [] };
+    });
+    return { session, kept };
+  };
+  const save = { fields: { last_round: { passed: true } } };
+
+  it("credits a round to its own member when the next one's start is marked in the same turn", async () => {
+    const { session, kept } = await take({ save, endedFirst: "goal met", roundStarted: true, drill: "full_conversation", member: 2 });
+    expect(kept).toEqual([[save, "goal met", 1]]);
+    expect(session.member).toBe(2);
+  });
+
+  it("tells him in his next turn of a round that is still not saved, and only then", async () => {
+    expect((await take({ roundEnded: "goal met", roundUnsaved: true })).session.pending).toContain(ROUND_NOT_SAVED);
+    expect((await take({ roundEnded: "goal met", save })).session.pending).not.toContain(ROUND_NOT_SAVED);
+  });
+});
+
+it("notes how the first round ended when he then marks the next one's start", async () => {
+  const { reply } = await turn([[text(COACHING), ended(), next, result]]);
+  expect(reply).toMatchObject({ endedFirst: "goal met", roundStarted: true });
 });
