@@ -111,7 +111,7 @@ process.exitCode = run.exit ?? 0;
     });
     state.url = `http://127.0.0.1:${port}`;
     bridge = spawn(process.execPath, [join(__dirname, "..", "local", "coach-bridge.mjs")], {
-      env: { ...process.env, COACH_BRIDGE_PORT: String(port), CLAUDE_BIN: fake, TMPDIR: root },
+      env: { ...process.env, COACH_BRIDGE_PORT: String(port), CLAUDE_BIN: fake, TMPDIR: root, CLAUDE_CONFIG_DIR: join(root, "config") },
       stdio: ["ignore", "pipe", "pipe"],
     });
     await new Promise<void>((resolve, reject) => {

@@ -1,5 +1,6 @@
 import { spawn } from "node:child_process";
-import { appendFileSync } from "node:fs";
+import { appendFileSync, mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { PRACTICE_START, newPracticeSession, takeTurn } from "../src/engine";
@@ -20,8 +21,8 @@ import { VERSIONS, faultsIn } from "../rounds/member-trial/versions.mjs";
 // coach bridge, and by each trial version, and one blind reader judges the lines together. It runs only in the site round
 // workflow's members job, on the owner's own Claude usage. It reports, and fails only when it could not be run.
 // Settled before it ran: the measure is Held (run.mjs, tally), and a gap of fewer than 8 lines in 72 between two versions is
-// called no difference; then the one that speaks sooner is preferred. The coach bridge gives the coach the earlier talk as one
-// note, where the live site sends its turns; the versions get theirs as one text too.
+// called no difference; then the one that speaks sooner is preferred. The coach bridge gives today's member the earlier talk
+// turn by turn, as the live site sends it; the versions get theirs as one text.
 
 // Today's member and the versions are asked of the coach of practice as the repo's own setting has it, not the one the
 // tests pin, or of the one named for this run (REPLAY_COACH). A name that can't be asked stops the run here.
@@ -60,7 +61,10 @@ async function today(moment, k, topic, member) {
 describe.skipIf(!SIGNED_IN)("the member trial", () => {
   it("has today's member and the three versions answer the same hard moments", async () => {
     const claude = claudeCommand();
-    const bridge = spawn(process.execPath, [join(SITE, "local", "coach-bridge.mjs")], { cwd: SITE, env: { ...process.env, COACH_BRIDGE_PORT: String(PORT) }, stdio: "ignore" });
+    // An empty Claude config folder, so that the test writes nothing into the developer's own. It signs in by the token.
+    const config = mkdtempSync(join(tmpdir(), "claude-config-"));
+    const bridge = spawn(process.execPath, [join(SITE, "local", "coach-bridge.mjs")], { cwd: SITE, env: { ...process.env, COACH_BRIDGE_PORT: String(PORT), CLAUDE_CONFIG_DIR: config }, stdio: "ignore" });
+    bridge.on("exit", () => rmSync(config, { recursive: true, force: true }));
     const said = [], failed = [];
     let spent = 0, moments = 0;
     try {

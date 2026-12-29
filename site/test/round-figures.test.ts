@@ -60,7 +60,7 @@ describe("C4: a round's report", () => {
     const port = await freePort();
     const text = await new Promise<string>((resolve) => {
       const child = spawn(process.execPath, [join(dir, "rounds", "run.mjs"), "--port", String(port), "--coach", "haiku:low", "--out", out],
-        { cwd: dir, env: { ...process.env, CLAUDE_BIN: process.execPath }, timeout: 90_000 });
+        { cwd: dir, env: { ...process.env, CLAUDE_BIN: process.execPath, CLAUDE_CONFIG_DIR: join(root, "claude-config") }, timeout: 90_000 });
       let text = "";
       child.stdout.on("data", (d) => (text += d));
       child.on("close", () => resolve(text));
