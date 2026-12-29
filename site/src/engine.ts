@@ -321,7 +321,7 @@ export const NOT_SAVED =
   "Save the whole card again in this turn, and do not tell him it was lost.";
 
 export const ROUND_NOT_SAVED =
-  "the practice conversation you ended in your last turn is not on his card yet. Once you have coached it, save it in this turn with save_round, and his card with it, and do not tell him that it was not saved.";
+  "the practice conversation you ended in your last turn is not on his card yet. If you have coached it, save it now with save_round, and his card with it; if not, save it so in the turn you coach it. Do not tell him that it was not saved.";
 
 // What the website tells the coach of the sitting: to close the round as its caps near, to end the sitting with the
 // next part he finishes once it has run long enough, and when a reply is its last. The second goes with every turn from
@@ -489,7 +489,8 @@ export async function takeTurn(session: Session, text: string, models: Models, s
 
   let kept: Kept | undefined;
   if (coach.save) {
-    kept = await (coach.endedFirst ? keep(coach.save, coach.endedFirst, memberOfTheEnded) : keep(coach.save, coach.roundEnded, session.member ?? null));
+    // A round only just started can't have been coached, so what is saved beside its start is of the one before.
+    kept = await (coach.roundStarted ? keep(coach.save, coach.endedFirst, memberOfTheEnded) : keep(coach.save, coach.roundEnded, session.member ?? null));
     if (coach.save.card) session.lines.at(-1)!.saved = true;
     if (kept.problems.length) session.pending.push(INVALID(kept.problems, Boolean(coach.save.card)));
     else {

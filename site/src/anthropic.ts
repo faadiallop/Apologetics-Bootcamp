@@ -695,7 +695,7 @@ export function coachWith(record: Record, tools: Set<string>, group: GroupId | u
       if (coached && coached !== LEFT_PART_WAY && said.length && !failed && !roundSaved() && !reply.cutOff && !reply.refusedWords) {
         // He has been heard, so a save that fails is no failure of the turn.
         await saveTheRound().catch((error: unknown) => console.warn(JSON.stringify({ event: "round not saved", error: String(error) })));
-        reply.roundUnsaved = !roundSaved() && !reply.cardCutOff;
+        reply.roundUnsaved = !roundSaved();
       }
       // The coach stopped before the end. His goodbye is said if it was not, and the coaching made ready stands in for
       // his; with none there yet, the parts of his that were taken are said, and it is waited for only when there are none.

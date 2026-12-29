@@ -2,7 +2,7 @@ import type Anthropic from "@anthropic-ai/sdk";
 import { describe, expect, it, vi } from "vitest";
 import { newSession, takeTurn, ROUND_NOT_SAVED } from "../src/engine";
 import type { CoachReply } from "../src/engine";
-import { SAVE_THE_ROUND, TOOLS, coachWith } from "../src/anthropic";
+import { SAVE_THE_ROUND, TOOLS, coachWith, makeModels } from "../src/anthropic";
 import type { CoachResponse } from "../src/anthropic";
 
 // Run 52613491021 (Dec 29, 2026): the coach coached the round, called end_round and start_round, and saved nothing. The
@@ -83,10 +83,54 @@ describe("a training round that he coached and saved nothing of", () => {
     warned.mockRestore();
   });
 
-  it("is told of in his next turn when the save was cut off", async () => {
-    const { reply } = await turn([[text(COACHING), ended()], [card]], undefined, "max_tokens");
-    expect(reply.save).toBeUndefined();
-    expect(reply.cardCutOff).toBe(true);
+  it("is told of in his next turn when the save was cut off, though he had saved the card", async () => {
+    for (const saved of [[], [card]]) {
+      const { reply } = await turn([[text(COACHING), ended(), ...saved], [result]], undefined, "max_tokens");
+      expect(reply.save?.fields.last_round).toBeUndefined();
+      expect(reply).toMatchObject({ cardCutOff: true, roundUnsaved: true });
+    }
+  });
+
+  it("is not asked for when his coaching was cut off, never came or failed", async () => {
+    expect((await turn([[ended()], [text(COACHING)]], undefined, "max_tokens")).sent).toHaveLength(2);
+    expect((await turn([[ended()], []])).sent).toHaveLength(2);
+    await expect(turn([[ended()], new Error("overloaded")])).rejects.toThrow("overloaded");
+    await expect(turn([[text(COACHING), ended()], new Error("overloaded")])).resolves.toBeTruthy();
+  });
+
+  it("ends the live site's request when its time is up, tries it no more, and keeps the turn", async () => {
+    const limit = new AbortController();
+    const timeout = vi.spyOn(AbortSignal, "timeout").mockReturnValue(limit.signal);
+    const warned = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const usage = { input_tokens: 1, output_tokens: 1 };
+    const events: [string, object][] = [
+      ["message_start", { message: { id: "m", type: "message", role: "assistant", model: "claude-sonnet-5-5", content: [], stop_reason: null, stop_sequence: null, usage } }],
+      ["content_block_start", { index: 0, content_block: { type: "text", text: "" } }],
+      ["content_block_delta", { index: 0, delta: { type: "text_delta", text: COACHING } }],
+      ["content_block_stop", { index: 0 }],
+      ["content_block_start", { index: 1, content_block: { type: "tool_use", id: "t", name: "end_round", input: {} } }],
+      ["content_block_delta", { index: 1, delta: { type: "input_json_delta", partial_json: '{"how":"goal met"}' } }],
+      ["content_block_stop", { index: 1 }],
+      ["message_delta", { delta: { stop_reason: "tool_use", stop_sequence: null }, usage }],
+      ["message_stop", {}],
+    ];
+    let asked = 0;
+    vi.stubGlobal("fetch", async (_url: unknown, init: RequestInit) => {
+      if (++asked === 1) return new Response(events.map(([type, body]) => `event: ${type}\ndata: ${JSON.stringify({ type, ...body })}\n\n`).join(""), { headers: { "content-type": "text/event-stream" } });
+      return new Promise<Response>((_, fail) => {
+        init.signal!.addEventListener("abort", () => fail(new DOMException("aborted", "AbortError")));
+        setTimeout(() => limit.abort(), 10);
+      });
+    });
+    try {
+      const reply = await makeModels("a-key", "islam", () => {}).coach(history);
+      expect(asked).toBe(2);
+      expect(reply).toMatchObject({ text: COACHING, roundUnsaved: true });
+    } finally {
+      vi.unstubAllGlobals();
+      timeout.mockRestore();
+      warned.mockRestore();
+    }
   });
 
   it("tells him to save nothing when the coaching is still to come", () => {
@@ -100,7 +144,6 @@ describe("no other turn is asked again", () => {
     ["he stopped the round part-way", [text(COACHING), ended("he stopped it")], undefined],
     ["no round ended", [text("Here's Sarah."), next], undefined],
     ["it is a practice", [text(COACHING), ended()], "islam" as const],
-    ["his reply was cut off", [text(COACHING), ended()], undefined, "max_tokens"],
     ["he refused what he was sent", [text(COACHING), ended()], undefined, "refusal"],
   ] as [string, Block[], "islam" | undefined, string?][])("%s", async (_when, play, group, stop) => {
     const { sent } = await turn(stop ? [play] : [play, [text("Goodbye.")]], group, stop);
@@ -127,6 +170,8 @@ describe("what the website does with the round", () => {
     const { session, kept } = await take({ save, endedFirst: "goal met", roundStarted: true, drill: "full_conversation", member: 2 });
     expect(kept).toEqual([[save, "goal met", 1]]);
     expect(session.member).toBe(2);
+    // Saved a turn late, beside the next one's start.
+    expect((await take({ save, roundStarted: true, drill: "full_conversation", member: 2 })).kept).toEqual([[save, undefined, 1]]);
   });
 
   it("tells him in his next turn of a round that is still not saved, and only then", async () => {
