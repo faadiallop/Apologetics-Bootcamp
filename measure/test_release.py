@@ -381,7 +381,9 @@ def release_calls_measure(typed_coaches):
     """The inputs the release passes to measure.yml's full run, when the owner starts it with these coaches."""
     call = block(block(workflow("release.yml"), "measure:", 2), "with:", 4)
     inputs = {k: "sha" for k in re.findall(r"(?m)^\s+([\w-]+):", call)}
-    inputs["coaches"] = evaluate(value(call, "coaches"), "workflow_dispatch", {"coaches": typed_coaches})
+    # An empty box means the name of the setting's coach, which the first step gives: sonnet for the one that ships.
+    named = value(call, "coaches").replace("needs.look.outputs.coach", "'sonnet'")
+    inputs["coaches"] = evaluate(named, "workflow_dispatch", {"coaches": typed_coaches})
     # With no stopped release to reuse from, the job that chooses the tests asks for all of them.
     assert value(call, "tests") == "${{ needs.prior.outputs.tests }}"
     assert "tests=all" in block(workflow("release.yml"), "prior:", 2)

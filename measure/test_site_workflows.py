@@ -16,6 +16,7 @@ GH = """#!/bin/sh
 case "$*" in
   *"issue create"*) for a in "$@"; do if [ -f "$a" ]; then cat "$a" >> "$STAND_IN/issue"; fi; done; echo https://x/1 ;;
   *--jq*) ;;
+  *labels=mason-digest*) cat "$STAND_IN/digests" ;;
   *) echo "[]" ;;
 esac
 """
@@ -61,7 +62,11 @@ class TheFirstStep(Steps):
         self.commit(setting())
         self.git("remote", "add", "origin", self.repo)
         self.git("checkout", "-q", "-b", "next")
-        self.commit(coaches)
+        head = self.commit(coaches)
+        # The owner has been shown what this release would bring, the setting among it.
+        with open(os.path.join(self.dir, "digests"), "w", encoding="utf-8") as f:
+            json.dump([{"number": 1, "user": {"login": "github-actions[bot]"},
+                        "body": f"<!-- shown-before-release {head} -->"}], f)
         return self.run_step(script(job("look"), "- id: look"), TYPED=typed)
 
     def test_c27_the_first_step_gives_the_run_the_settings_name(self):
