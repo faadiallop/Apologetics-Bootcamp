@@ -9,7 +9,8 @@ import unittest
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 SIKHISM = os.path.join(ROOT, "skills", "apologetics-boot-camp", "sops", "sikhism")
-WRITTEN = ("16-sikhism.md", "20-response-bank-sikhism.md", "21-training-plans-sikhism.md")
+BANKS = ("20-response-bank-sikhism.md", "22-more-responses-sikhism.md")
+WRITTEN = ("16-sikhism.md", *BANKS, "21-training-plans-sikhism.md")
 CREDIT = "Dr. Sant Singh Khalsa"
 
 
@@ -83,11 +84,12 @@ class GranthQuotes(unittest.TestCase):
     def test_a_member_quotes_his_own_scripture_rightly(self):
         self.assertEqual(member_lines('| 2 | "a b" and "c" | Granth, pp. 4 and 473, Guru Nanak | "d" |'),
                          [("4", ["a b", "c"]), ("473", ["a b", "c"])])
-        lines = member_lines(read(SIKHISM, "20-response-bank-sikhism.md"))
-        self.assertGreater(len(lines), 10)
-        for page, quotes in lines:
-            with self.subTest(page=page, quotes=quotes):
-                self.assertTrue(any(on_page(quote, page) for quote in quotes))
+        for name, more_than in zip(BANKS, (10, 5)):
+            lines = member_lines(read(SIKHISM, name))
+            self.assertGreater(len(lines), more_than)
+            for page, quotes in lines:
+                with self.subTest(name, page=page, quotes=quotes):
+                    self.assertTrue(any(on_page(quote, page) for quote in quotes))
 
     def test_the_sop_quotes_the_lines_it_rests_on(self):
         """God's justice (553, 199), the account no one can clear (261, 1416, 4), the account torn up (614, 698, 816), what
@@ -135,7 +137,7 @@ class GranthQuotes(unittest.TestCase):
 
     def test_only_what_is_quoted_is_copied(self):
         used = [q for name in WRITTEN for q in QUOTED.findall(read(SIKHISM, name))]
-        used += [(quote, page) for page, quotes in member_lines(read(SIKHISM, "20-response-bank-sikhism.md")) for quote in quotes]
+        used += [(quote, page) for name in BANKS for page, quotes in member_lines(read(SIKHISM, name)) for quote in quotes]
         for page, passages in LINES.items():
             self.assertLessEqual(page, 1430)
             for passage in passages:
