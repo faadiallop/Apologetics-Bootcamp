@@ -1,5 +1,5 @@
 import { spawn, type ChildProcess } from "node:child_process";
-import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, unlinkSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdtempSync, readFileSync, rmSync, unlinkSync, writeFileSync } from "node:fs";
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -14,11 +14,12 @@ const calls = join(root, "calls.jsonl");
 const checkAnswer = join(root, "check-answer.txt");
 
 type Line = Record<string, unknown> | { checkSpoken: true } | { waitMs: number } | { checkPoint: Record<string, unknown> } | { endPractice: Record<string, unknown> };
-type Call = { args: string[]; stdin: string; spoken: boolean | null; answered: string[]; extraBody: string | null; env: { [name: string]: string } };
+type Call = { args: string[]; stdin: string; spoken: boolean | null; answered: string[]; extraBody: string | null; env: { [name: string]: string }; earlier: [string, string][] | null; transcript: string | null };
 
 writeFileSync(
   fakeScript,
   `import { appendFileSync, existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 const args = process.argv.slice(2);
 let stdin = "";
 for await (const chunk of process.stdin) stdin += chunk;
@@ -26,6 +27,16 @@ if (!args.includes("--mcp-config")) {
   if (!existsSync(${JSON.stringify(checkAnswer)})) process.exit(1);
   process.stdout.write(readFileSync(${JSON.stringify(checkAnswer)}, "utf8"));
   process.exit(0);
+}
+// The transcript it is told to resume, where Claude Code would look for it: the config folder, under the folder it runs in.
+let transcript = null, earlier = null;
+if (args.includes("--resume")) {
+  const file = join(process.env.CLAUDE_CONFIG_DIR, "projects", process.cwd().replace(/[^a-zA-Z0-9]/g, "-"), args[args.indexOf("--resume") + 1] + ".jsonl");
+  if (existsSync(file)) {
+    transcript = file;
+    earlier = readFileSync(file, "utf8").trim().split("\\n").map((l) => JSON.parse(l).message)
+      .map((m) => [m.role, typeof m.content === "string" ? m.content : m.content.map((b) => b.text).join("")]);
+  }
 }
 const mcp = JSON.parse(readFileSync(args[args.indexOf("--mcp-config") + 1], "utf8")).mcpServers.coach.env;
 let spoken = null;
@@ -44,7 +55,7 @@ for (const line of JSON.parse(readFileSync(${JSON.stringify(scriptedOutput)}, "u
   } else if (line.waitMs) await new Promise((r) => setTimeout(r, line.waitMs));
   else process.stdout.write(JSON.stringify(line) + "\\n");
 }
-appendFileSync(${JSON.stringify(calls)}, JSON.stringify({ args, stdin, spoken, answered, extraBody: process.env.CLAUDE_CODE_EXTRA_BODY ?? null, env: Object.fromEntries(Object.entries(process.env).filter(([name]) => /^(ANTHROPIC|CLAUDE)_/.test(name))) }) + "\\n");
+appendFileSync(${JSON.stringify(calls)}, JSON.stringify({ args, stdin, transcript, earlier, spoken, answered, extraBody: process.env.CLAUDE_CODE_EXTRA_BODY ?? null, env: Object.fromEntries(Object.entries(process.env).filter(([name]) => /^(ANTHROPIC|CLAUDE)_/.test(name))) }) + "\\n");
 `,
 );
 writeFileSync(fakeClaude, `#!/bin/sh\nexec ${JSON.stringify(process.execPath)} ${JSON.stringify(fakeScript)} "$@"\n`);
@@ -166,14 +177,16 @@ describe("the local coach bridge (local/coach-bridge.mjs)", () => {
     await turn("site-session-part", said, sayOnly("claude-session-member", "Because it is."), { part: "member" });
     const later: Message[] = [...said, { role: "assistant", content: "Because it is." }];
     const coach = await turn("site-session-part", [...later, { role: "user", content: "Time out." }], sayOnly("claude-session-coach", "Ask him who said it."), { part: "coach", system: ["You are the coach.", "THE REPLIES"] });
-    expect(coach.call.args).not.toContain("--resume");
-    expect(coach.call.stdin).toContain("Because it is.");
+    expect(coach.call.args[coach.call.args.indexOf("--resume") + 1]).not.toBe("claude-session-member");
+    expect(coach.call.earlier).toEqual([["user", "Why do you say so?"], ["assistant", "Because it is."]]);
+    expect(coach.call.stdin).toBe("Time out.");
     const next = await turn("site-session-part", [...later, { role: "user", content: "Who said it?" }], sayOnly("claude-session-member-2", "My father."), { part: "member" });
     expect(next.call.args[next.call.args.indexOf("--resume") + 1]).toBe("claude-session-member");
     expect(next.call.stdin).not.toMatch(/THE REPLIES|Ask him who said it|Time out/);
   }, 20000);
 
-  it("C2: gives the coach the conversation so far for a site session it does not know", async () => {
+  // Blueprint #391, C10: each earlier turn is a turn of its own. It once came as one note in the newest message.
+  it("C2: gives the coach the conversation so far for a site session it does not know, turn by turn (C10), in a transcript it then removes", async () => {
     const { call } = await turn(
       "site-session-c2",
       [
@@ -183,10 +196,10 @@ describe("the local coach bridge (local/coach-bridge.mjs)", () => {
       ],
       sayOnly("claude-session-c2", "Good."),
     );
-    expect(call.args).not.toContain("--resume");
-    expect(call.stdin).toContain("Who wrote the fourth gospel?");
-    expect(call.stdin).toContain("Ask him what John 21:24 says.");
-    expect(call.stdin).toContain("It says the disciple wrote these things.");
+    expect(call.args).toContain("--fork-session");
+    expect(call.earlier).toEqual([["user", "Who wrote the fourth gospel?"], ["assistant", "Ask him what John 21:24 says."]]);
+    expect(call.stdin).toBe("It says the disciple wrote these things.");
+    expect(existsSync(call.transcript!)).toBe(false);
   }, 20000);
 
   // Claude Code gives a message as it comes: his words, then one "assistant" line for each block,

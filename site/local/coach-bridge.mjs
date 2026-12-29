@@ -1,9 +1,9 @@
 import { spawn, spawnSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
-import { existsSync, mkdirSync, readdirSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, realpathSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
-import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
+import { homedir, tmpdir } from "node:os";
+import { dirname, join, resolve as resolvePath } from "node:path";
 import { fileURLToPath } from "node:url";
 import { askClaudeCode, askFit, findAnswer } from "./point-check.mjs";
 import { CLAIM_REPLIES, END_REPLIES, answerReply, backReply, endFrom, hintsIn, judgeAnswer, judgeClaim, judgeEnd, judgeFit, leadUp, newEnding, outcomeOf, rowClaim } from "../src/ending-parts.mjs";
@@ -63,19 +63,36 @@ function contentText(content) {
 
 // The coach of a practice is given the trainee's replies, and the member is not (src/materials.ts, Part). So the session
 // that is resumed line by line is the member's alone: the coach begins one of his own from the conversation, and it is
-// never resumed.
-function promptFor({ session, messages, part }) {
+// never resumed. Where no session is gone on in, the earlier turns are written as one of Claude Code's own transcripts,
+// and that is resumed with the new words, so that the model is given each turn as a turn, as the live site sends it.
+function promptFor({ session, messages, part, model }) {
   const last = messages[messages.length - 1];
   const words = contentText(last.content);
   const kept = part === "coach" ? undefined : claudeSessionBySiteSession.get(session);
   if (messages.length === 1) return { words };
   if (kept && messages.length === kept.count + 2) return { words, resume: kept.id };
-  return { words: replayConversationPrompt(messages.slice(0, -1), words) };
+  return { words, ...writeTranscript(messages.slice(0, -1), model) };
 }
 
-function replayConversationPrompt(earlier, words) {
-  const before = earlier.map((m) => `${m.role === "user" ? "Trainee" : "Coach"}: ${contentText(m.content)}`).join("\n\n");
-  return `[Site note, not said by the trainee: the conversation so far, which you had with him before now:]\n\n${before}\n\n[His newest words follow.]\n\n${words}`;
+/** The turns as a transcript, where Claude Code looks for the sessions of the folder it runs in. */
+function writeTranscript(turns, model) {
+  const id = randomUUID();
+  const config = resolvePath(WORK, process.env.CLAUDE_CONFIG_DIR || join(homedir(), ".claude"));
+  const folder = join(config, "projects", realpathSync(WORK).replace(/[^a-zA-Z0-9]/g, "-"));
+  let parent = null;
+  const lines = turns.map(({ role, content }) => {
+    const uuid = randomUUID();
+    const text = contentText(content);
+    const message = role === "user" ? { role, content: text }
+      : { role, type: "message", id: `msg_${uuid.replace(/-/g, "")}`, model, content: [{ type: "text", text }] };
+    const line = { type: role, uuid, parentUuid: parent, sessionId: id, timestamp: new Date().toISOString(), message };
+    parent = uuid;
+    return JSON.stringify(line) + "\n";
+  });
+  mkdirSync(folder, { recursive: true });
+  const transcript = join(folder, `${id}.jsonl`);
+  writeFileSync(transcript, lines.join(""));
+  return { resume: id, transcript };
 }
 
 /** Whether an address is this machine's own, 127.0.0.1: where the free check's stand-in for Anthropic listens. */
@@ -113,7 +130,7 @@ function runCoach(body, write) {
       found: Promise.resolve([]), finish: null, answered: null, closing: null, touched: false, over: false };
     if (typeof body.answer === "string") ending.state.answer = { reply: body.answer };
     endings.set(run, ending);
-    const { words, resume } = promptFor(body);
+    const { words, resume, transcript } = promptFor(body);
     trace(run, "start", { session: String(body.session).slice(0, 8), messages: body.messages.length, resumed: Boolean(resume), part: body.part,
       last: clip(contentText(body.messages[body.messages.length - 1].content)) });
 
@@ -252,8 +269,11 @@ function runCoach(body, write) {
       }
     });
     child.stderr.on("data", (d) => { err = (err + d).slice(-2000); });
-    child.on("error", (e) => { if (!done) { done = true; write({ error: `Claude Code could not be started (${e.message}).` }); } resolve(); });
+    // The transcript written for this run alone goes when the run has ended.
+    const clear = () => { if (transcript) rmSync(transcript, { force: true }); };
+    child.on("error", (e) => { clear(); if (!done) { done = true; write({ error: `Claude Code could not be started (${e.message}).` }); } resolve(); });
     child.on("close", async (code) => {
+      clear();
       trace(run, "end", { code, stopped: lastMessage ? "after his last message" : "by itself", stop_reason: stopReason });
       spoken.delete(run);
       endings.delete(run);

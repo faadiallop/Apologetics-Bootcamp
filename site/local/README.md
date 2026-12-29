@@ -42,7 +42,7 @@ It is close to the live site, but not the same. The measure judges the coach on 
 
 - Claude Code adds a little of its own to each call, and the tools are named `mcp__coach__start_round` and so on. The coach is told those names.
 - His thinking is the model's own. For a coach without thinking, the bridge adds `thinking: disabled` to Claude Code's requests (`CLAUDE_CODE_EXTRA_BODY`).
-- If the bridge is restarted part-way through a session, the coach is given the conversation so far as a note, not as the turns themselves.
+- Where the bridge holds no session to go on in (after a restart, say, or for each hint and coaching of a practice), it writes the earlier turns as a Claude Code transcript and resumes that with the newest words, so the coach is given each turn as a turn. It removes the file when the run has ended.
 - The cost the site logs for a turn is what it would have cost on the API. It isn't billed to the key; it counts against your plan's usage instead.
 
 Claude Code keeps every coach session on disk, under `%USERPROFILE%\.claude\projects\`, in the folder named after `bootcamp-coach`. They add up over time. Delete that folder when you need the space; it holds nothing the site needs once a session is over.
