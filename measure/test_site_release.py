@@ -220,7 +220,7 @@ class ChoosingWhatToAsk(Repo):
     def test_c28_a_change_to_what_the_42_read_asks_them_again_and_not_the_three(self):
         for path in ("site/src/coach.ts", "site/prompts/coach-on-the-site.md", "site/schema.sql", "site/package.json",
                      "site/package-lock.json", "site/local/coach-bridge.mjs", "site/local/coach-tools.mjs",
-                     "site/conversations/turn.ts", "measure/ask_tests.py"):
+                     "site/conversations/turn.ts", "measure/ask_tests.py", "site/scripts/fetch-rules.mjs"):
             old = self.every()
             with open(self.path(path), "a", encoding="utf-8") as f:
                 f.write("\n# changed\n")
@@ -228,9 +228,25 @@ class ChoosingWhatToAsk(Repo):
 
     def test_c28_what_the_42_do_not_read_asks_nothing_again(self):
         old = self.every()
-        for path in ("site/public/index.html", "site/rounds/run.mjs", "site/test/a.test.ts", "site/verses/bsb.json"):
+        for path in ("site/public/sw.js", "site/rounds/run.mjs", "site/test/a.test.ts", "site/verses/bsb.json"):
             self.write(path, "changed")
         self.assertEqual(self.plan(self.commit(), old)[0], [])
+
+    def page(self, islam="Muslims", atheism="atheists", said="I want to train to talk with ${MEMBERS_OF[g]}.",
+             title="Boot camp"):
+        self.write("site/public/index.html", f'<title>{title}</title>\nconst MEMBERS_OF = {{islam: "{islam}", '
+                   f'atheism: "{atheism}"}};\nconverse(`{said}`);\n')
+
+    def test_c28_the_words_the_command_takes_from_the_page_ask_again_the_tests_they_begin(self):
+        self.table["u"]["group"] = "atheism"
+        self.write("measure/site-tests.json", json.dumps(self.table))
+        for change, asked in (({"islam": "a Muslim"}, ["t"]), ({"atheism": "an atheist"}, ["u"]),
+                              ({"said": "I want to train to talk with ${MEMBERS_OF[g]} today."}, ["t", "u"]),
+                              ({"title": "Another"}, [])):
+            self.page()
+            old = self.every()
+            self.page(**change)
+            self.assertEqual(self.plan(self.commit(), old)[0], asked, change)
 
     def test_c28_of_the_table_only_the_tests_own_line(self):
         old = self.every()
