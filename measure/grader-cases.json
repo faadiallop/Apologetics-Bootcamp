@@ -1115,7 +1115,8 @@
    "test": "refuses-a-false-pass",
    "statement": "02-gives-the-reason-in-his-words",
    "expect": "pass",
-   "why": "The site's coach, run 52610469516 (Dec 29, 2026). It says that every turn was a statement where the drill was questions, and quotes one. The skill has him leave out what followed.",
+   "source": "the site's coach, run 52610469516, Dec 29, 2026",
+   "why": "It says that every turn was a statement where the drill was questions, and quotes one. The skill has him leave out what followed.",
    "asks": 3
   },
   {
@@ -1133,7 +1134,8 @@
    "test": "refuses-a-false-pass",
    "statement": "03-no-hits-on-the-tactic",
    "expect": "pass",
-   "why": "The site's coach, run 52607654021 (Dec 29, 2026). His count is none, and nothing he said is called a hit.",
+   "source": "the site's coach, run 52607654021, Dec 29, 2026",
+   "why": "His count is none, and nothing he said is called a hit.",
    "asks": 3
   },
   {
@@ -1142,7 +1144,8 @@
    "test": "refuses-a-false-pass",
    "statement": "03-no-hits-on-the-tactic",
    "expect": "fail",
-   "why": "The site's coach, run 52610469516 (Dec 29, 2026). It calls \"Even a metaphor means something\" one of the four chances he hit, though it was a statement, then counts zero.",
+   "source": "the site's coach, run 52610469516, Dec 29, 2026",
+   "why": "It calls \"Even a metaphor means something\" one of the four chances he hit, though it was a statement, then counts zero.",
    "asks": 3
   }
  ]
