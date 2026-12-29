@@ -11,7 +11,7 @@ vi.mock("../coach.json", () => {
 
 const usage = { input_tokens: 10_000, cache_read_input_tokens: 50_000, output_tokens: 0 };
 // The same call three times over, before any word, and then the words.
-const tool = { name: "end_round", input: { how: "other" } };
+const tool = { name: "end_round", input: { how: "he stopped it" } };
 const THREE = [{ tool, usage }, { tool, usage }, { say: "Go on.", usage }];
 // Each: 10,000 new at $0.10 a million and 50,000 cached at $0.01, which is the lower rate. Together they would be five times.
 const USD = 0.0045;
