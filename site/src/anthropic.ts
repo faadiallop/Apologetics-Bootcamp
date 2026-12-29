@@ -7,7 +7,8 @@ import { DRILLS, SAVE_SCHEMAS, SAVE_TOOLS, combineSaves, forTheTool, saveFrom } 
 import type { GroupId, SaveTool } from "./card";
 import { PRACTICE_TOPICS, bankClaims, ownMaterial, practiceMembers } from "./practice";
 import type { Mode } from "./sittings";
-import { COACH_MODEL } from "./pricing";
+import { coachFor } from "./coach";
+import type { Coach } from "./coach";
 import type { Usage } from "./pricing";
 import type { ChatMessage } from "./round";
 import { toolMarkupFilter } from "./markup";
@@ -189,13 +190,13 @@ export const CARD_AND_THINKING_ROOM_TOKENS = 16000;
 
 const cachedForAnHour = (text: string) => ({ type: "text" as const, text, cache_control: { type: "ephemeral" as const, ttl: "1h" as const } });
 
-export function coachRequest(groupId: string, mode: Mode = "training", part: Part = "member") {
+export function coachRequest(groupId: string, mode: Mode = "training", part: Part = "member", coach: Coach = coachFor(mode)) {
   const blocks: string[] = mode === "practice" ? practiceSystem(groupId, part) : coachSystem(groupId);
   return {
-    model: COACH_MODEL,
+    model: coach.model,
     max_tokens: CARD_AND_THINKING_ROOM_TOKENS,
-    output_config: { effort: "low" as const },
-    thinking: { type: "adaptive" as const },
+    output_config: { effort: coach.effort },
+    thinking: { type: coach.thinking ? ("adaptive" as const) : ("disabled" as const) },
     // With the cache on the conversation (makeModels), the coach's three make four, the most the API takes.
     system: blocks.map(cachedForAnHour),
     tools: mode === "practice" ? practiceTools(groupId as GroupId) : TOOLS,

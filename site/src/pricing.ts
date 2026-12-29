@@ -11,8 +11,6 @@ export const USAGE_ROLES = ["coach", "listen", "ahead"] as const;
 export type UsageRole = (typeof USAGE_ROLES)[number];
 export const LEGACY_USAGE_ROLES = ["router", "member"] as const;
 
-export const COACH_MODEL = "claude-sonnet-5-5";
-
 const PRICES: Record<string, Price> = {
   "claude-sonnet-5-5": { input: 2, output: 10, cacheRead: 0.1, cacheWrite: 2.5, cacheWriteHour: 4 },
   "claude-haiku-5-5": { input: 0.1, output: 0.5, cacheRead: 0.01, cacheWrite: 0.125, cacheWriteHour: 0.2 },
@@ -42,7 +40,8 @@ export function streamCostMicros(bytes: number): number {
 }
 
 export function costMicros(model: string, usage: Usage): number {
-  const p = PRICES[model] ?? DEAREST_PRICE_FOR_AN_UNKNOWN_MODEL;
+  // Claude Code may add a date to a model's name, so a model is priced by how its name begins.
+  const p = Object.entries(PRICES).find(([name]) => model === name || model.startsWith(name + "-"))?.[1] ?? DEAREST_PRICE_FOR_AN_UNKNOWN_MODEL;
   const written = usage.cache_creation_input_tokens ?? 0;
   const writtenForAnHour = Math.min(written, usage.cache_creation?.ephemeral_1h_input_tokens ?? 0);
   return Math.ceil(
