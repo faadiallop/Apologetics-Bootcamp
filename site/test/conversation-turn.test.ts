@@ -12,7 +12,7 @@ import { post, says, useBridge } from "./stand-ins";
 const bridge = useBridge();
 const TABLE = JSON.parse(readFileSync("../measure/site-tests.json", "utf8")) as Record<string, Test>;
 const read = (name: string, file: string) => readFileSync(`../measure/evals/${name}/${file}`, "utf8");
-const given = (name: string) => ({ name, ...TABLE[name]!, prompt: read(name, "prompt.md"), soFar: read(name, "files/so-far.md"), log: read(name, "files/training-log.md") });
+const given = (name: string): Test => ({ ...TABLE[name]!, name, prompt: read(name, "prompt.md"), soFar: read(name, "files/so-far.md"), log: read(name, "files/training-log.md") });
 const without = (request: object) => ({ ...request, session: undefined });
 
 describe("C16: the request of a conversation test is the site's own", () => {
