@@ -11,6 +11,7 @@ import { tryFinish } from "./ending";
 import type { Keep, Session } from "./engine";
 import type { Prepared } from "./ending-parts.mjs";
 import { lengthOf } from "./length";
+import { holdsWholeSentence } from "./sentence";
 import { GROUPS } from "./materials";
 import { nameHashes } from "./names";
 import { PRACTICE_TOPICS, nextPractice, practiceStart } from "./practice";
@@ -493,8 +494,12 @@ function replyTo(env: Env, turn: Turn, bridge: boolean, wanted: () => boolean = 
   // The turn as it is saved. A reply begun ahead is saved as the check made at the end of his answer finds it.
   let at = turn;
   const began = turn.now.getTime();
-  let firstWordMs: number | null = null;
-  type Call = { role: UsageRole; model: string; usage: Usage; cost: number; doneMs: number };
+  let firstWordMs: number | null = null, firstSentenceMs: number | null = null;
+  // What Claude Code took to start on the local copy, which the live site doesn't have, so it is taken off both times.
+  let startedMs = 0;
+  const since = () => Math.max(0, Date.now() - began - startedMs);
+  // request: for a call of the coach's own, not of a check beside it, the tokens in of its largest request.
+  type Call = { role: UsageRole; model: string; usage: Usage; cost: number; doneMs: number; request?: number };
   const used: Call[] = [];
   const usageWrite = (u: Call) =>
     env.DB.prepare(
@@ -509,14 +514,21 @@ function replyTo(env: Env, turn: Turn, bridge: boolean, wanted: () => boolean = 
   // turn did not wait for, is written as it comes, since Cloudflare may end that work at any moment.
   let turnWritten = false, thrownAway = false;
   const lateWrites: Promise<unknown>[] = [];
-  const record = (role: "coach", model: string, usage: Usage) => {
-    const call = { role, model, usage, cost: costMicros(model, usage), doneMs: Date.now() - began };
+  const record = (role: "coach", model: string, usage: Usage, request?: number) => {
+    const call = { role, model, usage, cost: costMicros(model, usage), doneMs: Date.now() - began, request };
     used.push(call);
     if (turnWritten) lateWrites.push(env.DB.batch([
       usageWrite(call),
       ...(thrownAway ? [] : [env.DB.prepare("UPDATE sessions SET cost_micros = cost_micros + ? WHERE id = ?").bind(call.cost, sessionId)]),
       ...(at.sitting && !thrownAway ? [env.DB.prepare("UPDATE sittings SET cost_micros = cost_micros + ? WHERE id = (SELECT MAX(id) FROM sittings WHERE user_id = ? AND session_id = ?)").bind(call.cost, user.id, sessionId)] : []),
     ]).catch((error) => console.error(JSON.stringify({ event: "cost not kept", user: user.id, session: sessionId, cost_usd: call.cost / 1_000_000, error: String(error).slice(0, 300) }))));
+  };
+  // The coach's own calls, kept apart from the small checks, which are recorded as his too.
+  const coachRecord = (role: "coach", model: string, usage: Usage, requests: Usage[] = [usage]) =>
+    record(role, model, usage, Math.max(0, ...requests.map((r) => (r.input_tokens ?? 0) + (r.cache_read_input_tokens ?? 0) + (r.cache_creation_input_tokens ?? 0))));
+  const ofTheCoach = (calls: Call[]) => {
+    const his = calls.filter((u) => u.request !== undefined);
+    return { coach_models: [...new Set(his.map((u) => u.model))], largest_request_tokens: his.length ? Math.max(...his.map((u) => u.request!)) : null };
   };
   const mode = session.mode ?? "training";
   // A coach who cannot be asked stops the turn here, before anything is (blueprint #391).
@@ -530,8 +542,8 @@ function replyTo(env: Env, turn: Turn, bridge: boolean, wanted: () => boolean = 
   // The bridge asks the check itself for the ending's claim, so only the second try asks it from here (issue #522).
   const findInTry = findAnswer ?? (mode === "practice" && bridge ? makeBridgeCheck(bridgeUrl) : undefined);
   const models = bridge
-    ? makeBridgeModels(bridgeUrl, id, group, record, mode, findInTry, coach)
-    : makeModels(env.ANTHROPIC_API_KEY, group, record, mode, findAnswer, fits, wanted, coach);
+    ? makeBridgeModels(bridgeUrl, id, group, coachRecord, mode, findInTry, coach, (ms) => (startedMs += ms))
+    : makeModels(env.ANTHROPIC_API_KEY, group, coachRecord, mode, findAnswer, fits, wanted, coach);
   // A second try is offered only while the sitting has a turn left for it and its cost is under the practice's stop; the
   // owner has no sittings, so none of these limits (blueprint #511, C30).
   const sitting = turn.sitting;
@@ -556,7 +568,7 @@ function replyTo(env: Env, turn: Turn, bridge: boolean, wanted: () => boolean = 
     if (madeMs === null) keepIt(null);
     await kept;
     const calls = used.slice(already);
-    console.log(JSON.stringify({ event: "coaching made ready", user: user.id, session: sessionId, group, made_ms: madeMs, calls: calls.map((u) => u.role + ":" + u.model), ms: Date.now() - at, cost_usd: calls.reduce((sum, u) => sum + u.cost, 0) / 1_000_000, error }));
+    console.log(JSON.stringify({ event: "coaching made ready", user: user.id, session: sessionId, group, made_ms: madeMs, calls: calls.map((u) => u.role + ":" + u.model), ...ofTheCoach(calls), ms: Date.now() - at, cost_usd: calls.reduce((sum, u) => sum + u.cost, 0) / 1_000_000, error }));
   };
 
   // The wait to keep, set once its turn is saved.
@@ -590,14 +602,17 @@ function replyTo(env: Env, turn: Turn, bridge: boolean, wanted: () => boolean = 
     let spoken = "", coachingMs: number | null = null;
     try {
       const speak = (words: string) => {
-        if (firstWordMs === null && words.trim()) firstWordMs = Date.now() - began;
+        if (firstWordMs === null && words.trim()) firstWordMs = since();
         spoken += words;
+        if (firstSentenceMs === null && holdsWholeSentence(spoken)) firstSentenceMs = since();
         if (coachingMs === null && /<\/member>\s*Coach here\.\s/.test(spoken)) coachingMs = Date.now() - began;
         say(words);
       };
       result = trying
         ? await takeTry(session, group as GroupId, skipping ? "" : text, findInTry, speak)
         : await takeTurn(session, text, models, speak, keep, sitting?.plan, canTry, resuming ? undefined : ready);
+      // With no sentence cut before it, the voice begins at the end of the reply.
+      if (firstWordMs !== null) firstSentenceMs ??= since();
     } catch (error) {
       failure = error;
     }
@@ -665,7 +680,9 @@ function replyTo(env: Env, turn: Turn, bridge: boolean, wanted: () => boolean = 
       card_saved: result?.kept ? (result.kept.problems.length ? "fields refused" : "saved") : undefined,
       cut_off: result?.cutOff,
       calls: used.map((u) => u.role + ":" + u.model),
+      ...ofTheCoach(used),
       first_word_ms: firstWordMs,
+      first_sentence_ms: firstSentenceMs,
       coaching_ms: result?.practiceEnd ? coachingMs : undefined,
       previous_wait_ms: previous.wait,
       previous_voice: previous.voice,

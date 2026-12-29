@@ -412,3 +412,32 @@ describe("the coach the bridge is told of", () => {
     expect(untold.extraBody).toBeNull();
   }, 20000);
 });
+
+describe("what the bridge hands back of a turn", () => {
+  const request = (usage: Record<string, unknown>, output: number) => [
+    event("message_start", { message: { model: "claude-haiku-5-5-20261001", usage } }),
+    event("message_delta", { usage: { output_tokens: output } }),
+  ];
+
+  it("C4: the model Claude Code reports, what each request used beside their sum, and how long Claude Code took to start", async () => {
+    const { lines } = await turn("bridge-figures", [{ role: "user", content: "Hello, coach." }], [
+      { waitMs: 100 }, init("s"),
+      ...request({ input_tokens: 3, cache_read_input_tokens: 500 }, 4),
+      ...request({ input_tokens: 5, cache_read_input_tokens: 900 }, 6),
+      delta("Welcome."), assistant({ type: "text", text: "Welcome." }),
+    ], { model: "claude-haiku-5-5" });
+    const done = lines.find((l) => l.done)!.done;
+    expect(done.model).toBe("claude-haiku-5-5-20261001");
+    expect(done.requests).toEqual([
+      { input_tokens: 3, cache_read_input_tokens: 500, output_tokens: 4 },
+      { input_tokens: 5, cache_read_input_tokens: 900, output_tokens: 6 },
+    ]);
+    expect(done.usage).toEqual({ output_tokens: 10 });
+    expect(lines.find((l) => "ready" in l)!.ready).toBeGreaterThanOrEqual(100);
+  }, 20000);
+
+  it("C4: the model it asked for, when Claude Code reports none", async () => {
+    const { lines } = await turn("bridge-unnamed", [{ role: "user", content: "Hello, coach." }], sayOnly("s", "Welcome."), { model: "claude-haiku-5-5" });
+    expect(lines.find((l) => l.done)!.done.model).toBe("claude-haiku-5-5");
+  }, 20000);
+});

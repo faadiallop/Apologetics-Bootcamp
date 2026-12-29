@@ -121,6 +121,7 @@ function runCoach(body, write) {
     // Claude Code has no switch that turns Haiku's thinking off, so a coach without it has the field added to every request.
     if (body.thinking === false) env.CLAUDE_CODE_EXTRA_BODY = JSON.stringify({ thinking: { type: "disabled" } });
     const child = spawn(CLAUDE, args, { cwd: WORK, env, stdio: ["pipe", "pipe", "pipe"] });
+    const spawned = Date.now();
     child.stdin.end(words);
 
     const content = [];
@@ -129,10 +130,13 @@ function runCoach(body, write) {
     // which he calls a tool after speaking is his last for the turn: the site ends its own turn
     // there, so all of that message is passed on, and Claude Code is stopped before he says more.
     let lastMessage = false, cacheWrites = null, read = null;
+    // The model that answered, as Claude Code reports it, and what each request of the turn used.
+    let answeredAs = null;
+    const requests = [];
     const finish = (extra) => {
       if (done) return;
       done = true;
-      write({ done: { model: body.model, usage, stop_reason: stopReason, content, ...extra } });
+      write({ done: { model: answeredAs ?? body.model, usage, requests, stop_reason: stopReason, content, ...extra } });
     };
     // An end taken (POST /end) is his last message: the website says the ending it carries.
     ending.finish = (ended, found) => { lastMessage = true; stopReason = "tool_use"; ending.over = true; finish({ ended, found }); };
@@ -163,6 +167,8 @@ function runCoach(body, write) {
           sessionId = m.session_id;
           // From here on it is the model's own time, without Claude Code's start: the member trial times his lines by it.
           trace(run, "ready");
+          // The live site has no such start, so the site takes it off the times it logs.
+          if (!done) write({ ready: Date.now() - spawned });
         }
         if (m.type === "result") sessionId = m.session_id ?? sessionId;
         if (done) {
@@ -179,6 +185,8 @@ function runCoach(body, write) {
         if (event?.type === "message_start") {
           cacheWrites = event.message?.usage?.cache_creation ?? null;
           read = event.message?.usage ?? {};
+          answeredAs = event.message?.model ?? answeredAs;
+          requests.push({ ...event.message?.usage });
         }
         // When the model began, with what, and how much of the prompt it read from the cache: a slow line shows where its
         // time went (release run 51732711307: a member's first word came 0.3 s later, and nothing told why).
@@ -186,8 +194,11 @@ function runCoach(body, write) {
           trace(run, "began", { with: event.content_block?.type, cached: read.cache_read_input_tokens ?? 0, wrote: read.cache_creation_input_tokens ?? 0, fresh: read.input_tokens ?? 0 });
           read = null;
         }
+        if (event?.type === "message_delta" && requests.length) Object.assign(requests[requests.length - 1], event.usage);
         if (event?.type === "message_delta") addUsage(usage, { ...(cacheWrites ? { cache_creation: cacheWrites } : {}), ...event.usage });
         if (m.type === "assistant") {
+          // Claude Code's own words for a fault of its own carry "<synthetic>", which is no model.
+          if (m.message?.model && m.message.model !== "<synthetic>") answeredAs = m.message.model;
           for (const b of m.message?.content ?? []) {
             if (b.type === "text" && b.text) content.push({ type: "text", text: b.text, citations: null });
             if (b.type === "text" && b.text) trace(run, "text", { coach: coachWords(b.text), said: clip(b.text) });

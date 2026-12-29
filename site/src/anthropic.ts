@@ -22,7 +22,8 @@ import type { Ended } from "./ending";
 import type { Claim } from "./ending-parts.mjs";
 import type { OwnKept } from "./own-answers";
 
-export type Record = (role: "coach", model: string, usage: Usage) => void;
+/** requests: what each request used, where one call made several (the local bridge); usage is their sum. */
+export type Record = (role: "coach", model: string, usage: Usage, requests?: Usage[]) => void;
 
 const ENDINGS: { [how: string]: string } = {
   "goal met": "the round's goal was met, and the member left",
@@ -270,6 +271,7 @@ export const hintNote = (words: string[]) =>
 export interface CoachResponse {
   model: string;
   usage: Usage;
+  requests?: Usage[];
   stop_reason: string | null;
   content: Anthropic.ContentBlock[];
   /** From the local bridge, which answers the ending's tools within its run: the ending it took, and what the search
@@ -341,7 +343,8 @@ const lastWords = (history: { role: string; content: string }[]) =>
 
 /** The coach through the local bridge (local/coach-bridge.mjs), which runs it in Claude Code and answers the
  *  ending's tools itself, within the run. findAnswer is asked only for a coaching made ready (src/prepared.ts). */
-export function makeBridgeModels(url: string, sessionId: string, groupId: string, record: Record, mode: Mode = "training", findAnswer?: AnswerCheck, coach: Coach = coachFor(mode)): Models {
+export function makeBridgeModels(url: string, sessionId: string, groupId: string, record: Record, mode: Mode = "training", findAnswer?: AnswerCheck, coach: Coach = coachFor(mode),
+  ready: (startedMs: number) => void = () => {}): Models {
   const request = coachRequest(groupId, mode, "member", coach), coaching = coachRequest(groupId, mode, "coach", coach);
   const { model, tools } = request;
   return coachWith(record, offered(request), practiceGroup(groupId, mode), async (messages, onText, replies, { part, answered, closing, aside, answer }) => {
@@ -379,8 +382,9 @@ export function makeBridgeModels(url: string, sessionId: string, groupId: string
         const line = held.slice(0, at).trim();
         held = held.slice(at + 1);
         if (!line) continue;
-        const m = JSON.parse(line) as { text?: string; answered?: string; closing?: Taken; done?: CoachResponse; error?: string };
+        const m = JSON.parse(line) as { ready?: number; text?: string; answered?: string; closing?: Taken; done?: CoachResponse; error?: string };
         if (m.error) throw new Error("The local coach failed: " + m.error);
+        if (typeof m.ready === "number") ready(m.ready);
         if (typeof m.answered === "string") answered(m.answered);
         if (m.closing) closing(m.closing);
         if (typeof m.text === "string") onText(m.text);
@@ -555,7 +559,7 @@ export function coachWith(record: Record, tools: Set<string>, group: GroupId | u
             aside: Boolean(leaving),
           });
           const res = await calling;
-          record("coach", res.model, res.usage);
+          record("coach", res.model, res.usage, res.requests);
           if (taken) return;
           spoken.flush();
           if (hint && !live) hold?.push(opening);

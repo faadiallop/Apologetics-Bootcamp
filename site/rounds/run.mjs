@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 import { randomBytes } from "node:crypto";
 import { everyTurnStatements, parseRound, roundProblems } from "./round-file.mjs";
 import { askClaude, claudeCommand } from "./claude-cli.mjs";
-import { coachingWaits, practiceChecks, turnLogReader, waits } from "./turn-log.mjs";
+import { coachingWaits, figures, figuresReport, practiceChecks, turnLogReader, waits } from "./turn-log.mjs";
 import { practiceShapeChecks } from "./practice-shape.mjs";
 import { gradeTranscript } from "./grade.mjs";
 import { groupMaterial } from "./group-material.mjs";
@@ -65,6 +65,8 @@ const report = {
   coach: coachSaid(COACH), cap_usd: CAP, checks: [], graded: [], transcript: [], timing: [],
 };
 const logged = [];
+// The coachings the site made ready, each apart from any turn.
+const made = [];
 const check = (name, pass, detail = "") => { report.checks.push({ name, pass: Boolean(pass), detail }); };
 
 // By the folder's long name: on Windows the copy stops when a file is written beside its config while it runs, if the
@@ -474,8 +476,10 @@ function startBridge() {
 function startServer(a) {
   const p = keepLog(spawn(process.execPath, a, { cwd: SITE, stdio: ["ignore", "pipe", "pipe"], detached: process.platform !== "win32" }));
   p.stdout.on("data", timings());
-  p.stdout.on("data", turnLogReader((t) => logged.push(t)));
-  p.stderr.on("data", turnLogReader((t) => logged.push(t)));
+  for (const out of [p.stdout, p.stderr]) {
+    out.on("data", turnLogReader((t) => logged.push(t)));
+    out.on("data", turnLogReader((t) => made.push(t), '{"event":"coaching made ready'));
+  }
   return p;
 }
 
@@ -489,7 +493,7 @@ function timings() {
       if (at < 0) continue;
       try {
         const t = JSON.parse(line.slice(at));
-        report.timing.push({ in_round: t.in_round, round: t.round, first_word_ms: t.first_word_ms, coaching_ms: t.coaching_ms, ms: t.ms, cost_usd: t.cost_usd });
+        report.timing.push({ in_round: t.in_round, round: t.round, first_word_ms: t.first_word_ms, first_sentence_ms: t.first_sentence_ms, coaching_ms: t.coaching_ms, ms: t.ms, cost_usd: t.cost_usd });
       } catch {}
     }
   };
@@ -550,6 +554,7 @@ function fail(message) {
 function finish() {
   const all = [...report.checks, ...report.graded];
   report.pass = all.length > 0 && all.every((c) => c.pass);
+  report.figures = figures(logged, made);
   const cost = report.cost_usd === undefined ? "cost not read" : `cost $${report.cost_usd.toFixed(2)} of a $${CAP.toFixed(2)} cap`;
   // What the trainee and the grader used, beside the site's own cost.
   const agents = report.agents_usd === undefined ? "" : `the trainee and the grader used $${report.agents_usd.toFixed(2)} more`;
@@ -563,7 +568,7 @@ function finish() {
   const lines = round.tester
     ? [`## Tester round: ${report.round}`, "", report.summary, "", "Read afterwards, not graded: nothing below passes or fails a release.", ""]
     : [`## Site round: ${report.round}`, "", `${report.pass ? "Passed" : "Failed"}. Group \`${report.group}\`${report.topic ? `, topic \`${report.topic}\`` : ""}, ${cost}${agents ? `; ${agents}` : ""}.`, ""];
-  lines.push(`Coach asked for: \`${report.coach}\`.`, "");
+  lines.push("**The coach**", "", ...figuresReport(report), "");
   if (report.topic && !report.pass && !round.tester) {
     const again = report.topic.startsWith("any") ? withMember("any", askedMember) : report.topic;
     lines.push(`To run it again${again.startsWith("any") ? " through Any topic" : " on the same topic"}: \`node rounds/run.mjs --round ${report.round} --group ${report.group} --topic '${again}'${args.coach !== undefined ? ` --coach ${args.coach}` : ""}\`.`, "");
