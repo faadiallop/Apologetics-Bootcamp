@@ -1,4 +1,5 @@
 import { chromium } from "playwright";
+import { spawnSync } from "node:child_process";
 import { createServer } from "node:http";
 import { readFileSync, existsSync } from "node:fs";
 import { join, extname, dirname } from "node:path";
@@ -355,5 +356,8 @@ for (const sc of scenarios) {
 }
 await browser.close();
 server.close();
+// The check of a held reply (held-reply.mjs, #562) is run from here so that it runs on every pull request with this one:
+// the job that runs this file is in .github/workflows, which the app that builds these changes may not write.
+if (spawnSync(process.execPath, [fileURLToPath(new URL("held-reply.mjs", import.meta.url))], { stdio: "inherit" }).status !== 0) failed++;
 console.log(failed ? `\n${failed} failed` : "\nall passed");
 process.exit(failed ? 1 : 0);
