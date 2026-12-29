@@ -158,7 +158,12 @@ async function bridged(dry: boolean) {
     return new Response(given, res);
   };
   globalThis.fetch = stand as typeof fetch;
-  return { asked, answered, read, restore: () => { globalThis.fetch = real; } };
+  /** What the coach did, in order, from the bridge's own record of its steps (GET /trace). */
+  const steps = async (bridge: string) => {
+    const record = (await (await real(bridge + "/trace")).json()) as { kind: string; name?: string }[];
+    return record.flatMap((s) => (s.kind === "text" ? ["Spoke"] : s.kind === "tool" ? [`Called ${s.name}`] : []));
+  };
+  return { asked, answered, read, steps, restore: () => { globalThis.fetch = real; } };
 }
 
 /** Puts one test to the site's turn. coach: a coach's name for this turn alone; else the setting's, for training. */
@@ -190,6 +195,7 @@ export async function askSite(test: Test, { coach: named, bridge = "http://127.0
     const card = db.prepare("SELECT body, fields FROM cards WHERE session_id = ?").get(id) as { body: string; fields: string | null } | undefined;
     return {
       request: wire.asked[0]!,
+      steps: dry ? [] : await wire.steps(bridge),
       seeded,
       coach: coachSaid(coach),
       // What he heard: the words streamed to the page, without the member's marks.

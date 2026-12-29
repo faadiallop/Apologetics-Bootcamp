@@ -18,6 +18,7 @@ import json
 import os
 import subprocess
 import sys
+import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -63,6 +64,66 @@ def put(tests, coach, dry):
         sys.exit(f"The tests could not be put to the site's turn: {done.stderr.strip()[-600:]}")
 
 
+def with_card(log, saved):
+    """The training log as it would stand after a turn that saved his card: a new card above the older one, then the
+    card's fields as the site holds them."""
+    card = saved["body"].strip()
+    if card and card not in log:
+        older = log.find("\n## ")
+        head, rest = (log[:older], log[older:]) if older >= 0 else (log.rstrip(), "")
+        log = f"{head.rstrip()}\n\n{card}\n{rest}"
+    after = rt.file_block("training-log.md", log).strip()
+    if saved["fields"]:
+        after += ("\n\nIts fields, as the website holds them:\n" +
+                  json.dumps(saved["fields"], ensure_ascii=False, separators=(",", ":")))
+    return after
+
+
+def judge_record(root, test, got):
+    """What the judge is shown of a turn, under the headings of run_tests.judge_record."""
+    prompt, files = rt.given(root, test)
+    saved = got["saved"]
+    record = "\n\n".join([
+        "# What the trainee asked for", prompt,
+        "# The files placed beside the coach, whole, as they stood before the turn",
+        "".join(rt.file_block(n, t) for n, t in sorted(files.items())).strip(),
+        "# What the coach did, in order",
+        "\n".join(f"{n}. {step}" for n, step in enumerate(got["steps"], 1)) or "(Nothing.)",
+        "# What the trainee heard: every word the coach said, whole",
+        f'<words number="1">\n{got["heard"]}\n</words>',
+        "# The files the coach changed, whole, as they stood after the turn",
+        with_card(files["training-log.md"], saved) if saved else "(None: the coach changed no file.)"])
+    if len(record) > rt.JUDGE_MOST_CHARS:
+        raise rt.CannotShow(f"the run's record is {len(record)} characters long, over the {rt.JUDGE_MOST_CHARS} a judge is sent")
+    return record
+
+
+def judge(root, rev, row, got, cwd):
+    """The script's checks, then one vote of the judge on each statement: what the votes cost."""
+    for sid, spec in rt.free_checks(row["test"], rev).items():
+        row["verdicts"][sid] = {"passes": rt.regex_passes(spec, got["heard"]), "reason": "free check"}
+    spent, missing, record, why = 0.0, [], None, "the judge gave no vote"
+    try:
+        record = judge_record(root, row["test"], got)
+    except rt.CannotShow as e:
+        why = str(e)
+    for sid, criterion in rt.own_statements(root, row["test"]).items():
+        passes = None
+        for _ in range(2):  # a second try only when the first gave no vote
+            if record is None or passes is not None:
+                break
+            passes, reason, cost = rt.judge_once(criterion, record, cwd)
+            spent += cost
+        if passes is None:
+            missing.append(sid)
+        else:
+            row["verdicts"][sid] = {"passes": passes,
+                                    "reason": "judge: " + ("PASS" if passes else reason or "FAIL, no reason given")}
+    if missing:
+        row["error"] = f"not graded, since {why}: {', '.join(missing)}"
+    return spent
+
+
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
     first = argparse.ArgumentParser(add_help=False)
@@ -104,6 +165,9 @@ def main():
             rows.append(row)
             if "error" in got:
                 row["error"] = got["error"]
+                continue
+            with tempfile.TemporaryDirectory() as tmp:
+                row["cost"] = got["cost"] + judge(args.root, args.rev, row, got, tmp)
     rt.show(rt.save(args.out, args.rev, "full run", rows))
     return 0
 
