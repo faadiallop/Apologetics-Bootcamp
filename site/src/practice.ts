@@ -156,8 +156,8 @@ const flat = (s: string) => s.toLowerCase().replace(/[^\p{L}]+/gu, " ").trim();
  *  - The Sunni (rows 85 and 86) and the Shia (al-islam.org, "Does the Qur'an agree with the belief in the resurrection of
  *    Jesus?", read Dec 28, 2026) hold that Jesus was never on the cross. A Sunni once argued the Ahmadi's swoon (release
  *    run 51723506915); its rows are marked as the Ahmadi's, so they are off his list already. Rows 88 and 89, that God
- *    kept Jesus from dying, stay for all but the layperson: Deedat, a Sunni, argued them out of the Christian's own book, not as what he held. So
- *    a member is told only never to say what he denies as his own belief.
+ *    kept Jesus from dying, stay for all but the layperson and the Quran-only: Deedat, a Sunni, argued them out of the
+ *    Christian's own book, not as what he held. So a member is told only never to say what he denies as his own belief.
  *  Beside each kind below is why the rest of its rows are left off, by the bank's table of personas, by the rows marked
  *  as his, or by a source of his own, read Dec 28, 2026. By that table some kinds know few verses, or rarely think about God;
  *  in practice talks held that day they argued like their group's teachers, so the rows that only a studied member would say
@@ -172,11 +172,11 @@ export const NOT_HELD: Partial<Record<GroupId, Record<string, { denies?: string;
     // He knows few verses, so not the commentators (81, 82), what a verse's Arabic, Hebrew or Greek means (23, 159, 213), old
     // manuscripts and scrolls, Josephus or the Gnostics (4, 80, 118, 128, 135, 136, 237), who really wrote a book or a verse of
     // it (106, 160, 205, 243), one Gospel set against another (119, 129, 207, 239, 249), or an answer that turns on a passage
-    // he would have to know already, of the Bible (88, 89, 100, 109, 110, 111, 117, 163, 167, 173, 177, 178, 179, 206, 208,
-    // 218, 219, 220, 222, 224, 226, 227, 229, 230, 233) or of the Qur'an (132, 133, 211, 236). Nor what teachers say more than
-    // laypeople (121, 131), or a street preacher's opening and his way of debating (185, 200, 201). He sees the older ones of
-    // these all the same, so he is told that he hasn't read the Bible.
-    Layperson: { denies: `${NEVER_ON_THE_CROSS.denies}, or that he has read the Bible himself`, rows: [4, 23, 80, 81, 82, 88, 89, 100, 106, 108, 109, 110, 111, 117, 118, 119, 121, 128, 129, 131, 132, 133, 135, 136, 159, 160, 163, 167, 173, 177, 178, 179, 185, 200, 201, 205, 206, 207, 208, 211, 213, 218, 219, 220, 222, 224, 226, 227, 229, 230, 233, 236, 237, 239, 243, 249] },
+    // he would have to know already, of the Bible (88, 89, 91, 100, 109, 110, 111, 117, 163, 167, 173, 177, 178, 179, 206, 208,
+    // 218, 219, 220, 222, 224, 225, 226, 227, 229, 230, 233) or of the Qur'an (132, 133, 211, 236). Nor what teachers say more
+    // than laypeople (121, 131), or a street preacher's opening and his way of debating (185, 200, 201). He sees the older ones
+    // of these all the same, so he is told that he hasn't read the Bible.
+    Layperson: { denies: `${NEVER_ON_THE_CROSS.denies}, or that he has read the Bible himself`, rows: [4, 23, 80, 81, 82, 88, 89, 91, 100, 106, 108, 109, 110, 111, 117, 118, 119, 121, 128, 129, 131, 132, 133, 135, 136, 159, 160, 163, 167, 173, 177, 178, 179, 185, 200, 201, 205, 206, 207, 208, 211, 213, 218, 219, 220, 222, 224, 225, 226, 227, 229, 230, 233, 236, 237, 239, 243, 249] },
     // He goes out to talk of the differences (183), and no one has warned him off (202). He came to Islam from a Catholic
     // school (248), so it is no news to him that Christians worship Jesus (43), and no mother taught him to pray (247). To him,
     // to the Shia and to the Quran-only the Gospel writers made up what Jesus foretold of his death (90, 206), so not that two
@@ -184,13 +184,14 @@ export const NOT_HELD: Partial<Record<GroupId, Record<string, { denies?: string;
     "Street apologist (dawah)": { ...NEVER_ON_THE_CROSS, rows: [43, 46, 106, 108, 183, 202, 247] },
     // To him the Qur'an charges the readers and not the words (his row 127), and he is told so, and that no one made up words
     // for Jesus. So not those that say that the books were lost, changed or never written down (1, 8, 15, 18, 20, 24, 26, 79,
-    // 113, 114, 116, 117, 121, 122, 125, 209, 210, 211, 236, 237), that the Qur'an means other books than those that Christians
-    // and Jews had (3, 23), that writers or the church made up words or deeds for Jesus (90, 106, 110, 205, 206, 207, 249), or
-    // that throw the Bible out for its faults (42, 129, 130); 4, 80 and 118 tell only what the copies show. Paul passed on a
-    // tradition older than he (108), so the rising was not borrowed from the pagans (180). Nicaea didn't choose the Gospels
-    // (115), and the Gospel of Barnabas is a forgery (123, 220): Ali Ataie, SeekersGuidance, May 10, 2015, and July 15, 2013.
-    // He doesn't fear that Christians will make him doubt (202).
-    Academic: { denies: `${NEVER_ON_THE_CROSS.denies}, that the Qur'an says that the words of the Torah or the Gospel were lost or changed, or that the Gospel writers made up words for Jesus`, rows: [1, 3, 8, 15, 18, 20, 23, 24, 26, 42, 46, 79, 90, 106, 110, 113, 114, 115, 116, 117, 121, 122, 123, 125, 129, 130, 178, 180, 202, 205, 206, 207, 209, 210, 211, 220, 236, 237, 249] },
+    // 113, 114, 116, 117, 121, 122, 125, 209, 210, 211, 236, 237), that take them for spoiled or kept only in part (2, 132,
+    // 133), that the Qur'an means other books than those that Christians and Jews had (3, 23), that writers or the church made
+    // up words or deeds for Jesus (90, 106, 110, 205, 206, 207, 239, 249), or that throw the Bible out for its faults (42, 129,
+    // 130); 4, 80 and 118 tell only what the copies show. Paul passed on a tradition older than he (108), so the rising was not
+    // borrowed from the pagans (180). Nicaea didn't choose the Gospels (115), and the Gospel of Barnabas is a forgery (123,
+    // 220): Ali Ataie, SeekersGuidance, May 10, 2015, and July 15, 2013. He doesn't fear that Christians will make him doubt
+    // (202).
+    Academic: { denies: `${NEVER_ON_THE_CROSS.denies}, that the Qur'an says that the words of the Torah or the Gospel were lost or changed, or that the Gospel writers made up words for Jesus`, rows: [1, 2, 3, 8, 15, 18, 20, 23, 24, 26, 42, 46, 79, 90, 106, 110, 113, 114, 115, 116, 117, 121, 122, 123, 125, 129, 130, 132, 133, 178, 180, 202, 205, 206, 207, 209, 210, 211, 220, 236, 237, 239, 249] },
     // Prophets never sin (73: shiastudies.com, "Hazrat Adam (AS): Infallible or Sinner?"). He leans on no Sunni authority (26,
     // 81, 214), and grants that much of the Gospel remains, with the true books kept in a cave for the Mahdi (34, so not 24,
     // 116, 125 or 210). He asks through the Prophet and the Imams (152: seratonline.com, Dec 15, 2024), ranks Muhammad first
@@ -235,12 +236,12 @@ export const NOT_HELD: Partial<Record<GroupId, Record<string, { denies?: string;
     // have their answers to John 1:1 and Titus 2:13 ready (59, 87), so neither is won by them at a first reading (45).
     "Senior publisher": { rows: [33, 35, 45, 48] },
     Elder: { rows: [33, 35, 45, 48] },
-    // A meal that no one eats makes no sense to him (24, so not 95 or 99). His mind has moved (130, so not 34), and he dreads
-    // being shunned (129). He sits in the back and feels nothing of what is said on the stage (206), so he doesn't praise the
-    // organization (90, 91), and he is no zealous preacher with better students or a course to offer, nor glad that he made it
-    // his life's work (104, 147, 159, 204, 207). He too may never have heard of 1935 (33, so not 101), and he grants what no
-    // verse says (124, so not 35).
-    "Fading Witness": { rows: [34, 35, 90, 91, 95, 99, 101, 104, 129, 147, 159, 204, 207] },
+    // A meal that no one eats makes no sense to him (24, so not 95 or 99). His mind has moved (130, so not 34), he dreads being
+    // shunned (129), and he pulls back rather than cut in (157). He sits in the back and feels nothing of what is said on the
+    // stage (206), so he doesn't praise the organization (88, 90, 91), and he is no zealous preacher with better students or a
+    // course to offer, nor glad that he made it his life's work (104, 147, 159, 204, 207). He too may never have heard of 1935
+    // (33, so not 101), and he grants what no verse says (124, so not 35).
+    "Fading Witness": { rows: [34, 35, 88, 90, 91, 95, 99, 101, 104, 129, 147, 157, 159, 204, 207] },
   },
   "jewish-people": {
     // He doesn't believe in the God of the Bible, and to him no one will drop from the sky (204, 157, 113), so not those that
@@ -252,7 +253,7 @@ export const NOT_HELD: Partial<Record<GroupId, Record<string, { denies?: string;
     // 75, 76, 77, 78, 79, 81, 84, 86, 94, 98, 99, 101, 102, 103, 106, 107, 108, 109, 112, 115, 116, 120, 123, 125, 130, 136,
     // 142, 171, 172, 173, 174, 175, 176, 178, 180, 181, 185, 191, 201, 202) or tell what the New Testament says or its first
     // believers did (71, 80, 87, 105, 110, 114, 117, 118, 124, 143, 144, 146, 195, 196). Row 145 names a rabbi, but its weight
-    // is plain sense, and few others answer him on the Shema. Every kind sees the older rows, whatever its list, so what he has
+    // is plain sense, and he has few other rows on the Shema. Every kind sees the older rows, whatever its list, so what he has
     // never read, and doesn't believe, is among the things that he denies; so it is with the others here who deny something.
     "Secular Jew": { denies: "that he believes in the God of the Bible, keeps the commandments, or has read Isaiah 53 or the New Testament", rows: [1, 2, 3, 4, 5, 11, 12, 13, 14, 15, 16, 17, 21, 22, 39, 41, 45, 48, 49, 52, 53, 54, 55, 56, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 71, 72, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 89, 90, 91, 92, 94, 98, 99, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 112, 114, 115, 116, 117, 118, 120, 122, 123, 124, 125, 130, 131, 132, 134, 136, 142, 143, 144, 146, 147, 148, 149, 165, 171, 172, 173, 174, 175, 176, 177, 178, 180, 181, 182, 183, 184, 185, 186, 191, 194, 195, 196, 201, 202, 203, 208, 209] },
     // He knows Rashi: Isaiah's servant is Israel, who atoned for the nations (58, so not 17, 19 or 209), and God himself stood
@@ -261,7 +262,7 @@ export const NOT_HELD: Partial<Record<GroupId, Record<string, { denies?: string;
     // Jews don't believe in Jesus (64, 202, so not 140). He reads the JPS Bible, and not the Hebrew (208). He would gladly read
     // the New Testament, and may not (21, 22, so not 37, 38 or 190), so he doesn't tell what is in it or take it apart (14, 15,
     // 60, 61, 71, 80, 87, 105, 106, 110, 115, 117, 118, 124, 143, 144, 146, 195, 196); 69 and 70 stay, since they repeat what
-    // his people say of that book, and 116, 123 and 174, since they answer out of his own Bible.
+    // his people say of that book, and 101, 116, 123, 135 and 174, since they answer out of his own Bible.
     "Traditional Jew": { denies: "that he has read the New Testament", rows: [14, 15, 17, 19, 37, 38, 48, 60, 61, 71, 76, 80, 87, 105, 106, 110, 115, 117, 118, 124, 138, 140, 143, 144, 146, 165, 190, 195, 196, 208, 209] },
     // These three know whom the chapter means (not 19) and why Jews say no to Jesus (140). To them he broke the Sabbath and
     // mocked the Law, as the student and the teacher say (165, so not 20, 36 or 179). A Jew must believe in God (138, 139) and
@@ -283,9 +284,9 @@ export const NOT_HELD: Partial<Record<GroupId, Record<string, { denies?: string;
     // never looked at the prophecies of the Messiah (his row 152), so he has no answers to them (63, 77, 78, 79, 107, 108, 109,
     // 112, 125, 171, 172, 175, 178). He was never taught Isaiah 53 (1, 2, 3, 4, 5, 8, 12, 13, 14, 15, 16, 17, 52, 53, 54, 55,
     // 56, 58, 59, 60, 61, 62, 83, 84, 90, 91, 92, 208, 209), and left in his teens, so he doesn't answer a Christian's verses
-    // with others (76, 86, 94, 102, 116, 121, 123, 130, 173, 174, 176, 185, 201, 202). He was raised without the New Testament,
-    // so he doesn't say what is in it or take it apart (20, 69, 70, 71, 80, 87, 105, 106, 110, 115, 117, 118, 124, 143, 144,
-    // 146, 195, 196).
+    // with others (76, 86, 94, 102, 116, 121, 123, 130, 173, 174, 176, 185, 201, 202); 65, 75, 142 and 191 stay, as what a boy
+    // raised so may remember. He was raised without the New Testament, so he doesn't say what is in it or take it apart (20,
+    // 69, 70, 71, 80, 87, 105, 106, 110, 115, 117, 118, 124, 143, 144, 146, 195, 196).
     "Raised Orthodox, now atheist": { denies: "that he believes in God, prays or keeps the commandments, or that he was ever taught Isaiah 53 or the New Testament", rows: [1, 2, 3, 4, 5, 8, 12, 13, 14, 15, 16, 17, 20, 21, 22, 39, 41, 48, 52, 53, 54, 55, 56, 58, 59, 60, 61, 62, 63, 64, 66, 69, 70, 71, 72, 74, 76, 77, 78, 79, 80, 82, 83, 84, 85, 86, 87, 89, 90, 91, 92, 94, 97, 101, 102, 104, 105, 106, 107, 108, 109, 110, 112, 115, 116, 117, 118, 120, 121, 122, 123, 124, 125, 128, 130, 131, 132, 134, 143, 144, 146, 147, 148, 149, 165, 171, 172, 173, 174, 175, 176, 177, 178, 182, 183, 184, 185, 186, 194, 195, 196, 201, 202, 203, 208, 209] },
   },
   // Many of these tell of one life, or answer one question their own way. So the religion he believed (197) goes to some kinds,
@@ -295,15 +296,15 @@ export const NOT_HELD: Partial<Record<GroupId, Record<string, { denies?: string;
   // be assumed (34, 81, 83, 88, 107); the others, that logic is ours, and that the order has been seen to hold (2, 3, 4, 23,
   // 42, 87, 194). To some, good and evil hold whatever anyone thinks (117, so not 25, 32, 39, 41, 60 or 61), or harm measures
   // them for all (45, so not 32, 39, 60 or 61); to others neither is so, and to two of these nothing is absolutely wrong (39,
-  // so not 32, 61, 118 or 193). The casual man alone is at a loss whether a massacre was evil (61); the rest have their answers
-  // (74, 120).
+  // so not 32, 61, 118 or 193). The casual man alone is at a loss whether a massacre was evil (61); the rest would have an
+  // answer. The online atheist, the debater, the scientist and the contemplative naturalist grant God no "maybe" (190).
   atheism: {
     // Religion was "the biggest non-issue" at home (205, so not 112), and he takes no side (159), so he calls himself nothing
-    // (15, 113, 127, 175, 189), rails at no one (74, 191) and doesn't argue that no God is there (1, 82, 89, 129, 130, 133,
+    // (15, 113, 127, 175, 189), rails at no one (74, 119, 191) and doesn't argue that no God is there (1, 82, 89, 129, 130, 133,
     // 218). He is unpracticed: none of the hardest philosophy or the debaters' words (5, 62, 83, 90, 107, 116), and no answer
     // that needs the Bible, its scholars or the church's teaching (93, 95, 137, 154, 162, 169, 204, 221, 224).
-    "Casual unbeliever": { rows: [1, 5, 15, 34, 39, 45, 62, 74, 81, 82, 83, 88, 89, 90, 93, 95, 107, 112, 113, 116, 117, 127, 129, 130, 133, 137, 151, 154, 162, 169, 175, 189, 191, 197, 202, 204, 218, 221, 224] },
-    // He wants to debate (175), and to win: no kind parting (190). He says openly that he is an atheist, so he doesn't put off
+    "Casual unbeliever": { rows: [1, 5, 15, 34, 39, 45, 62, 74, 81, 82, 83, 88, 89, 90, 93, 95, 107, 112, 113, 116, 117, 119, 127, 129, 130, 133, 137, 151, 154, 162, 169, 175, 189, 191, 197, 202, 204, 218, 221, 224] },
+    // He wants to debate (175). He says openly that he is an atheist, so he doesn't put off
     // an invitation as one who hides it does (171). His father is alive, and still religious (126, so not 155).
     "Online atheist": { rows: [34, 39, 45, 61, 81, 83, 88, 107, 117, 149, 150, 155, 162, 169, 171, 175, 190, 197, 221] },
     // Nothing would change his mind at one stroke (his row 131, so not 48 or 94). He tells openly how he stopped believing
@@ -315,8 +316,8 @@ export const NOT_HELD: Partial<Record<GroupId, Record<string, { denies?: string;
     // 191). It is his son whom he has buried (166, so not a murdered father, 155).
     "Humanist chaplain": { rows: [32, 34, 45, 61, 62, 81, 83, 88, 107, 117, 118, 151, 155, 191, 193, 202] },
     // "There are no such things as 'objective moral values'" (117: Dan Barker, ffrf.org, April 1999), but harm can be measured,
-    // and that is evil (45, so not 32, 39 or 60). He debates his view (175) and doesn't hide it (171), is quick with an answer
-    // (61), and wants to win (190). He preached for years (225), so he fears no hard question in a church (174).
+    // and that is evil (45, so not 32, 39 or 60). He debates his view (175) and doesn't hide it (171), and is quick with an
+    // answer (61). He preached for years (225), so he fears no hard question in a church (174).
     "Seasoned debater": { rows: [32, 34, 39, 60, 61, 81, 83, 88, 107, 117, 149, 150, 162, 169, 171, 174, 175, 190, 221] },
     // "I don't believe in objective morality" (45, 117, 193: Sean Carroll, "Morality and Basketball," Discover). We are atoms and
     // nothing immaterial (51, so not 82). He says openly that he doesn't believe (226, so not 171).
@@ -327,7 +328,7 @@ export const NOT_HELD: Partial<Record<GroupId, Record<string, { denies?: string;
     "Contemplative naturalist": { rows: [2, 3, 4, 23, 25, 32, 34, 39, 41, 42, 60, 61, 87, 112, 151, 171, 184, 190, 194, 197, 202] },
     // He dislikes the word "atheist," and will "embrace the evidence if it's there" (56, 57), so not those that call him one or
     // say that no one is there (1, 15, 82, 113, 127, 130, 133, 175, 189, 218). He can't tell whether Jesus was the savior (167,
-    // so not 162 or 204).
+    // so not 162 or 204), and he mocks no one (191).
     Agnostic: { denies: "that he is an atheist, or that he knows there is no God", rows: [1, 15, 34, 39, 45, 61, 81, 82, 83, 88, 107, 113, 117, 127, 130, 133, 151, 162, 175, 189, 191, 197, 202, 204, 218] },
     // He believes "undoubtedly in one creator," a force that is love, and many lives (158, 177, 121, 153). To him people are
     // good, and all religions hold the same values (58, 158, so not 25 or 85). Things happen for a reason (177, so not 74, 102,
@@ -338,14 +339,15 @@ export const NOT_HELD: Partial<Record<GroupId, Record<string, { denies?: string;
   // Asked whether they are saved, the cradle Orthodox and the convert say that they were, at Calvary (129, so not 118); the
   // cradle Catholic doesn't know what is meant (his row 122, so neither); the rest won't say so flatly (118, so not 129).
   "icon-veneration": {
-    // A wonder is God's own sign to him, though he would have it tested (52, 53, so not 76, 113 or 116). An icon is a lesson
-    // and a reminder to him, and the commandment doesn't forbid it (16, 26, 57, so not 74 or 79). His church has icons and no
-    // statues (18, 31, 41), and he venerates and does not worship (1, so not 2, 62 or 72, which need the Greek explained). No
-    // one could draw God before he became man (9, 50, so not 70). He knows few verses, so not what a word of one means (82,
-    // 124, 158), the councils and the old teachers (29, 30, 48, 93, 94, 105, 160, 163, 164, 165, 179), what a passage fails to
-    // prove (100, 101, 161), a priest's sum on the commandment (104) or an answer from passages that nobody has named (12, 13,
-    // 19, 22); and it is a strict man who holds that the canons forbid a visit to your church (135). Polycarp's bones (108)
-    // stay: such a story is told in church, and "You have crosses and relics too" has few rows of his.
+    // A wonder is God's own sign to him, since only the Holy Spirit works such things (52, so not 76, 113 or 116), though he
+    // would have it tested (53). An icon is a lesson and a reminder to him, and the commandment doesn't forbid it (16, 26, 57,
+    // so not 74 or 79). His church has icons and no statues (18, 31, 41), and he venerates and does not worship (1, so not 2,
+    // 62 or 72, which need the Greek explained). No one could draw God before he became man (9, 50, so not 70). He knows few
+    // verses, so not what a word of one means (82, 124, 158), the councils and the old teachers (29, 30, 48, 93, 94, 105, 160,
+    // 163, 164, 165, 179), what a passage fails to prove (100, 101, 161), a priest's sum on the commandment (104) or an answer
+    // from passages that nobody has named (12, 13, 19, 22); and it is a strict man who holds that the canons forbid a visit to
+    // your church (135). Polycarp's bones (108) stay: such a story is told in church, and "You have crosses and relics too" has
+    // few rows of his.
     "Cradle Orthodox": { rows: [2, 12, 13, 18, 19, 22, 29, 30, 31, 41, 48, 62, 70, 72, 74, 76, 79, 82, 93, 94, 100, 101, 104, 105, 113, 116, 118, 124, 135, 158, 160, 161, 163, 164, 165, 179] },
     // "We don't worship statues, they're reminders," nor the cross (2, 62, 72, 88). A weeping image is doubted until it is
     // proven (114, so not 52). He knows few verses, so not what a word of one means (18, 61, 82, 111, 124, 158), the councils

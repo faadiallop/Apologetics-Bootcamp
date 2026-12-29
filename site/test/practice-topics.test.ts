@@ -68,7 +68,7 @@ describe("a practice's topic, for the kind of member it is played with", () => {
   it("gives no kind two rows in a talk that contradict each other", () => {
     const both: [(typeof GROUP_IDS)[number], string, number, number[]][] = [
       ["islam", "bible-changed", 127, [8, 20, 26, 79, 90, 113, 114, 122, 211]], // the reading was twisted, or the words were changed
-      ["islam", "quran-confirms-gospel", 127, [1, 24, 236]], // the words stand, or the books were lost, spoiled or never written
+      ["islam", "quran-confirms-gospel", 127, [1, 2, 24, 132, 133, 236]], // the words stand, or the books were lost, spoiled, never written or kept only in part
       ["islam", "paul", 178, [108]], // Paul would learn from no man, or passed on what he was told
       ["islam", "crucifixion", 36, [137]], // the sign of Jonah came true, or failed
       ["islam", "crucifixion", 142, [56]], // Jesus died in Kashmir, or never died
@@ -129,7 +129,7 @@ describe("a practice's topic, for the kind of member it is played with", () => {
       ["jehovahs-witnesses", "jesus-michael", 35, [124]], // the whole Bible teaches it, or it never says so outright
       ["jehovahs-witnesses", "memorial", 24, [95, 99]], // a meal that no one eats makes no sense, or he is glad to look on
       ["jehovahs-witnesses", "organization", 130, [34, 129]], // his mind has moved, or nothing will move it
-      ["jehovahs-witnesses", "organization", 206, [90, 91, 147, 207]], // he sits in the back and feels nothing, or praises the organization and offers its course
+      ["jehovahs-witnesses", "organization", 206, [88, 90, 91, 147, 207]], // he sits in the back and feels nothing, or praises the organization and offers its course
       ["jehovahs-witnesses", "memorial", 203, [204]], // he came in as a grown man, or was raised in it
       ["icon-veneration", "wonder-icons", 52, [76, 113, 114, 116]], // only the Spirit works such wonders, or the devil may, or they prove nothing
       ["icon-veneration", "books-unlearned", 79, [16, 26, 56, 57]], // an icon is far more than a lesson or a reminder, or is one
@@ -216,6 +216,23 @@ describe("a practice's topic, for the kind of member it is played with", () => {
     for (const kind of ["Cradle Orthodox", "Cradle Catholic"]) for (const { id } of PRACTICE_TOPICS["icon-veneration"]) {
       const { rows } = start("icon-veneration", id, kind).topic;
       for (const row of [12, 13, 19, 22, 104]) expect(rows, `${kind}, ${id}`).not.toContain(row);
+    }
+  });
+
+  // Rows that clash with no one row of his, but with how the bank's table says that he talks, or with what he is told he denies.
+  it("gives a kind no row that goes against how he talks", () => {
+    const unlike: [(typeof GROUP_IDS)[number], string, number[]][] = [
+      ["islam", "Layperson", [91, 225]], // he knows few verses, and these answer one with another that he would have to know
+      ["islam", "Academic", [239]], // to him no Gospel writer made things up, as John would have with Mary beside the cross
+      ["jehovahs-witnesses", "New publisher", [116, 120, 157]], // months in and polite: he weighs no Greek, and cuts in on no one
+      ["jehovahs-witnesses", "Senior publisher", [45]], // he has his answers ready, so no first reading of John 1:1 wins him
+      ["jehovahs-witnesses", "Elder", [45]],
+      ["jehovahs-witnesses", "Fading Witness", [157]], // he half agrees, then pulls back: he cuts in on no one either
+      ["atheism", "Casual unbeliever", [119]], // he rarely thinks about God, and calls him unworthy of nothing
+    ];
+    for (const [group, kind, rows] of unlike) for (const { id } of PRACTICE_TOPICS[group]) {
+      const { rows: his, more } = start(group, id, kind).topic;
+      for (const row of rows) expect([...his, ...more!.every, ...more!.here], `${group}, ${kind}, ${id}`).not.toContain(row);
     }
   });
 
