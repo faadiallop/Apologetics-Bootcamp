@@ -1,5 +1,5 @@
 import { type ChildProcess, spawn, spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
@@ -18,7 +18,8 @@ import { differences } from "./request-differences";
 
 const CLAUDE = process.env.PINNED_CLAUDE_BIN ?? "";
 const REQUIRED = process.env.PINNED_CLAUDE_REQUIRED === "1";
-if (!CLAUDE && !REQUIRED) console.log("Skipped: no Claude Code is named (PINNED_CLAUDE_BIN), so what the local copy sends is not checked here.");
+// Written past the runner, which shows nothing a file logs when all of its tests are skipped.
+if (!CLAUDE && !REQUIRED) process.stdout.write("Skipped: no Claude Code is named (PINNED_CLAUDE_BIN), so what the local copy sends is not checked here.\n");
 
 type Request = { [key: string]: any };
 
@@ -66,7 +67,7 @@ const freePort = () => new Promise<number>((resolve) => {
 });
 
 describe.skipIf(!CLAUDE && !REQUIRED)("the local copy's request, from the pinned Claude Code", () => {
-  const root = mkdtempSync(join(tmpdir(), "pinned-claude-"));
+  let root = "";
   const anthropic = standIn();
   const bridges: ChildProcess[] = [];
   let address = "";
@@ -123,21 +124,28 @@ describe.skipIf(!CLAUDE && !REQUIRED)("the local copy's request, from the pinned
     // It fails, and says why, where there is no Claude Code to check, or another version.
     const version = CLAUDE ? spawnSync(CLAUDE, ["--version"], { encoding: "utf8" }).stdout?.trim() ?? "" : "";
     if (!version.startsWith(pins.claude_code + " ")) throw new Error(`The check needs Claude Code ${pins.claude_code}, named in PINNED_CLAUDE_BIN; it is ${CLAUDE ? `"${version}" at ${CLAUDE}` : "not named"}.`);
+    root = mkdtempSync(join(tmpdir(), "pinned-claude-"));
     await new Promise<void>((resolve) => anthropic.server.listen(0, "127.0.0.1", resolve));
     address = `http://127.0.0.1:${(anthropic.server.address() as AddressInfo).port}`;
-    mkdirSync(root, { recursive: true });
     usual = (await bridge()).url;
   }, 30000);
 
   afterAll(() => {
     for (const b of bridges) b.kill();
     anthropic.server.close();
-    rmSync(root, { recursive: true, force: true });
+    if (root) rmSync(root, { recursive: true, force: true });
   });
 
   /** Each turn as its role and words. The two messages Claude Code adds are of the role "system". */
   const turns = (request: Request) => (request.messages as Request[]).filter((m) => m.role !== "system")
     .map((m) => [m.role, typeof m.content === "string" ? m.content : m.content.map((b: Request) => (b.type === "text" ? b.text : JSON.stringify(b))).join("\n")]);
+
+  it("C14: Claude Code is given the stand-in's address and key alone, and no sign-in, whatever the machine holds", async () => {
+    const other = await bridge({ ANTHROPIC_API_KEY: "sk-ant-the-machines", ANTHROPIC_AUTH_TOKEN: "the machine's token", CLAUDE_CODE_OAUTH_TOKEN: "the sign-in" });
+    await local(other.url, SONNET);
+    expect(anthropic.kept[0].headers["x-api-key"]).toBe("stand-in");
+    expect(anthropic.kept[0].headers).not.toHaveProperty("authorization");
+  }, 60000);
 
   it("C10: a saved conversation it has not met reaches the model turn by turn, word for word as the live site sends it", async () => {
     const sent = turns(await local(usual, SONNET));
