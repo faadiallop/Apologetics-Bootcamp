@@ -14,7 +14,7 @@ const calls = join(root, "calls.jsonl");
 const checkAnswer = join(root, "check-answer.txt");
 
 type Line = Record<string, unknown> | { checkSpoken: true } | { waitMs: number } | { checkPoint: Record<string, unknown> } | { endPractice: Record<string, unknown> };
-type Call = { args: string[]; stdin: string; spoken: boolean | null; answered: string[] };
+type Call = { args: string[]; stdin: string; spoken: boolean | null; answered: string[]; extraBody: string | null };
 
 writeFileSync(
   fakeScript,
@@ -44,7 +44,7 @@ for (const line of JSON.parse(readFileSync(${JSON.stringify(scriptedOutput)}, "u
   } else if (line.waitMs) await new Promise((r) => setTimeout(r, line.waitMs));
   else process.stdout.write(JSON.stringify(line) + "\\n");
 }
-appendFileSync(${JSON.stringify(calls)}, JSON.stringify({ args, stdin, spoken, answered }) + "\\n");
+appendFileSync(${JSON.stringify(calls)}, JSON.stringify({ args, stdin, spoken, answered, extraBody: process.env.CLAUDE_CODE_EXTRA_BODY ?? null }) + "\\n");
 `,
 );
 writeFileSync(fakeClaude, `#!/bin/sh\nexec ${JSON.stringify(process.execPath)} ${JSON.stringify(fakeScript)} "$@"\n`);
@@ -69,7 +69,7 @@ beforeAll(async () => {
   const bridgeTmp = join(root, "tmp");
   mkdirSync(bridgeTmp);
   bridge = spawn(process.execPath, [join(__dirname, "..", "local", "coach-bridge.mjs")], {
-    env: { ...process.env, COACH_BRIDGE_PORT: String(port), CLAUDE_BIN: fakeClaude, TMPDIR: bridgeTmp, POINT_CHECK_API_KEY: "", SITE_TEST_ANTHROPIC_API_KEY: "" },
+    env: { ...process.env, COACH_BRIDGE_PORT: String(port), CLAUDE_BIN: fakeClaude, TMPDIR: bridgeTmp, POINT_CHECK_API_KEY: "", SITE_TEST_ANTHROPIC_API_KEY: "", CLAUDE_CODE_EXTRA_BODY: '{"thinking":{"type":"disabled"},"from":"the machine"}' },
     stdio: ["ignore", "pipe", "pipe"],
   });
   await new Promise<void>((resolve, reject) => {
@@ -386,5 +386,58 @@ describe("the local coach bridge (local/coach-bridge.mjs)", () => {
     ], row);
     expect(call.answered).toEqual(["Never said.", "No claim.", "Ended."]);
     expect(lines.find((l) => l.done)!.done.ended).toEqual({ claim: null, outcome: null, end: { ...END, reply_to_them: "" } });
+  }, 20000);
+});
+
+// Blueprint #391, T1: the bridge is told the coach's effort, and whether he may think, with each request.
+describe("the coach the bridge is told of", () => {
+  const run = async (session: string, more: Record<string, unknown>) => {
+    const { call } = await turn(session, [{ role: "user", content: "Hello, coach." }], sayOnly(session, "Welcome."), more);
+    return call;
+  };
+
+  it("C2: asks Claude Code for the effort it is told, and without thinking sets the request's thinking to disabled", async () => {
+    const call = await run("coach-medium", { model: "claude-haiku-5-5", effort: "medium", thinking: false });
+    expect(call.args[call.args.indexOf("--effort") + 1]).toBe("medium");
+    expect(call.args[call.args.indexOf("--model") + 1]).toBe("claude-haiku-5-5");
+    expect(JSON.parse(call.extraBody!)).toEqual({ thinking: { type: "disabled" } });
+  }, 20000);
+
+  it("C2: leaves CLAUDE_CODE_EXTRA_BODY out for a coach who thinks, whatever the machine's environment holds", async () => {
+    const thinking = await run("coach-thinking", { effort: "high", thinking: true });
+    expect(thinking.args[thinking.args.indexOf("--effort") + 1]).toBe("high");
+    expect(thinking.extraBody).toBeNull();
+    const untold = await run("coach-untold", {});
+    expect(untold.args[untold.args.indexOf("--effort") + 1]).toBe("low");
+    expect(untold.extraBody).toBeNull();
+  }, 20000);
+});
+
+describe("what the bridge hands back of a turn", () => {
+  const request = (usage: Record<string, unknown>, output: number) => [
+    event("message_start", { message: { model: "claude-haiku-5-5-20261001", usage } }),
+    event("message_delta", { usage: { output_tokens: output } }),
+  ];
+
+  it("C4: the model Claude Code reports, what each request used beside their sum, and how long Claude Code took to start", async () => {
+    const { lines } = await turn("bridge-figures", [{ role: "user", content: "Hello, coach." }], [
+      { waitMs: 100 }, init("s"),
+      ...request({ input_tokens: 3, cache_read_input_tokens: 500 }, 4),
+      ...request({ input_tokens: 5, cache_read_input_tokens: 900 }, 6),
+      delta("Welcome."), assistant({ type: "text", text: "Welcome." }),
+    ], { model: "claude-haiku-5-5" });
+    const done = lines.find((l) => l.done)!.done;
+    expect(done.model).toBe("claude-haiku-5-5-20261001");
+    expect(done.requests).toEqual([
+      { input_tokens: 3, cache_read_input_tokens: 500, output_tokens: 4 },
+      { input_tokens: 5, cache_read_input_tokens: 900, output_tokens: 6 },
+    ]);
+    expect(done.usage).toEqual({ output_tokens: 10 });
+    expect(lines.find((l) => "ready" in l)!.ready).toBeGreaterThanOrEqual(100);
+  }, 20000);
+
+  it("C4: the model it asked for, when Claude Code reports none", async () => {
+    const { lines } = await turn("bridge-unnamed", [{ role: "user", content: "Hello, coach." }], sayOnly("s", "Welcome."), { model: "claude-haiku-5-5" });
+    expect(lines.find((l) => l.done)!.done.model).toBe("claude-haiku-5-5");
   }, 20000);
 });

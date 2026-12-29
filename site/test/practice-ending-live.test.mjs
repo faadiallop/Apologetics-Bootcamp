@@ -1,10 +1,12 @@
 import { spawn } from "node:child_process";
 import { appendFileSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { PRACTICE_START, newPracticeSession, takeTurn } from "../src/engine";
 import { makeBridgeModels } from "../src/anthropic";
 import { PRACTICE_TOPICS } from "../src/practice";
+import { coachFor } from "../src/coach";
+import { coachSaid } from "../src/coach-name.mjs";
 import { costMicros } from "../src/pricing";
 import { CAPS, plan } from "../src/sittings";
 import { askClaude, claudeCommand } from "../rounds/claude-cli.mjs";
@@ -24,6 +26,11 @@ import { MOMENTS, OWN_ANSWER_SCHEMA, heldAnswer, momentTranscript, ownAnswerProm
 // the runs it names into REPLAY_RUNS, on the owner's own Claude usage ("we should be testing with my personal usage").
 // It reports what it finds and fails only when nothing could be replayed.
 
+// A replay asks the coach of practice as the repo's own setting has it, not the one the tests pin, or the one named for
+// this run (REPLAY_COACH, such as haiku:low). A name that can't be asked stops the run here, before anything is asked.
+vi.unmock("../coach.json");
+const COACH = coachFor("practice", process.env.REPLAY_COACH || undefined);
+process.stdout.write(`Coach: ${coachSaid(COACH)}\n`);
 const RUNS = process.env.REPLAY_RUNS ?? "";
 const PER_GROUP = Number(process.env.REPLAY_PER_GROUP || 4);
 const CAP_USD = Number(process.env.REPLAY_CAP_USD || 5);
@@ -130,7 +137,7 @@ describe.skipIf(!RUNS || !SIGNED_IN)("the practice ending, replayed on kept conv
         const turns = before.filter((l) => l.speaker === "trainee").length + 1;
         let coachMicros = 0;
         const record = (_role, model, usage) => { coachMicros += costMicros(model, usage); };
-        const replay = (sitting, k) => takeTurn(fresh(), last, makeBridgeModels(BRIDGE, `replay-${i}-${k}-${c.run}`, report.group, record, "practice"),
+        const replay = (sitting, k) => takeTurn(fresh(), last, makeBridgeModels(BRIDGE, `replay-${i}-${k}-${c.run}`, report.group, record, "practice", undefined, COACH),
           () => {}, undefined, sitting);
         let result, forced = false;
         const traced = await fetch(BRIDGE + "/trace").then((r) => r.json()).then((t) => t.length).catch(() => 0);
@@ -211,6 +218,8 @@ describe.skipIf(!RUNS || !SIGNED_IN)("the practice ending, replayed on kept conv
     const md = [
       "## The practice ending, replayed",
       "",
+      `Coach asked for: \`${coachSaid(COACH)}\`.`,
+      "",
       `${results.filter((r) => r.transcript).length} endings replayed, ${done.length} graded (${ONLY.length ? `the conversations named, ${TIMES} time(s) each` : `up to ${PER_GROUP} for each group, newest runs first`}), for $${spent.toFixed(2)} of a $${CAP_USD.toFixed(2)} cap. ` +
         `Statements ${NOT_REPLAYED.join(", ")} are about turns the replay keeps as they were, so they are not counted. ` +
         "Statements 2 and 3 and the every-turn statements are graded on the whole conversation, so a fail there may come from a kept turn: each fail below says where the lines it quotes are. " +
@@ -282,7 +291,7 @@ describe.skipIf(!MOMENTS_ON || !SIGNED_IN)("the coach's answers of his own, on s
         let result;
         try {
           // The same turn with the site's note for a sitting's last reply (src/engine.ts, LAST_REPLY): the coach ends the practice there.
-          result = await takeTurn(session, last, makeBridgeModels(BRIDGE, `moment-${i}-${Date.now()}`, moment.group, record, "practice"), () => {}, undefined,
+          result = await takeTurn(session, last, makeBridgeModels(BRIDGE, `moment-${i}-${Date.now()}`, moment.group, record, "practice", undefined, COACH), () => {}, undefined,
             { closing: true, overtime: false, windDown: false, closeAtPartEnd: false }, () => true);
         } catch (error) {
           found.push({ moment, failed: `the turn failed: ${short(error?.message ?? error, 300)}` });
@@ -310,6 +319,8 @@ describe.skipIf(!MOMENTS_ON || !SIGNED_IN)("the coach's answers of his own, on s
     }
     const md = [
       "## The coach's answers of his own, on six written moments",
+      "",
+      `Coach asked for: \`${coachSaid(COACH)}\`.`,
       "",
       `Spent $${spent.toFixed(2)}.`,
       "",
