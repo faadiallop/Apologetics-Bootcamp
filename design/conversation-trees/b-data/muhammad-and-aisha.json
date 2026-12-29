@@ -1,0 +1,160 @@
+{
+ "start": "N1",
+ "nodes": {
+  "N1": {
+   "title": "What the hadith says",
+   "ask": "\"In Bukhari, Aisha says that she was six when Muhammad married her, and nine when he consummated the marriage. How do you understand that?\"",
+   "support": "Bukhari 5134; Muslim 1422; Abu Dawud 2121",
+   "answers": [
+    {
+     "says": "She was older; that hadith is wrong; I follow only the Qur'an",
+     "reply": "\"Then let's leave the hadith aside, and look only at the Qur'an.\"",
+     "support": "Q 65:4",
+     "next": "N2"
+    },
+    {
+     "says": "She had reached puberty; she was ready for it",
+     "reply": "\"That report doesn't say so. Let's see what the Qur'an says.\"",
+     "support": "Bukhari 5134; Muslim 1422; Q 65:4",
+     "next": "N2"
+    },
+    {
+     "says": "It was normal then; no one objected; Allah allowed it",
+     "reply": "\"Perhaps no one did object. But the Qur'an isn't only for then, so let's see what it allows.\"",
+     "support": "Q 65:4–5",
+     "next": "N2"
+    },
+    {
+     "says": "Your Bible is no better: Mary was twelve, and it names no age",
+     "reply": "\"You're right that it names no age, and it gives none for Mary. I'll gladly talk about my book next. First let me show you a verse in yours.\"",
+     "support": "Luke 1:27",
+     "next": "N2"
+    },
+    {
+     "says": "Numbers 31:18 lets Moses' men keep the young girls",
+     "reply": "\"That's a hard chapter. It doesn't say that anyone married them or touched them, and Deuteronomy 21 gives a captive bride a month to mourn and forbids selling her. Let me show you a verse in your book.\"",
+     "support": "Num. 31:18, 26–27; Deut. 21:10–14",
+     "next": "N2"
+    }
+   ]
+  },
+  "N2": {
+   "title": "What the Qur'an says",
+   "ask": "\"Surah 65, verse 4 tells a divorced wife how long to wait before she may marry again. It gives three months to women past their periods, and to 'those who have not menstruated.' Who are they?\"",
+   "support": "Q 65:1; 65:4",
+   "answers": [
+    {
+     "says": "Young girls",
+     "reply": "\"Thank you for answering plainly.\"",
+     "support": "Q 65:4",
+     "next": "N3"
+    },
+    {
+     "says": "Grown women with a medical condition; it says \"your women\"",
+     "reply": "\"The verse never says that she is grown. And the word for women can take in girls: Pharaoh spared the Israelites' 'women' in surah 2, verse 49, and the same word is 'daughters' in 28, verse 4.\"",
+     "support": "Q 65:4; 2:49; 28:4",
+     "next": "N3"
+    },
+    {
+     "says": "The Qur'an sets an age for marriage (4:6)",
+     "reply": "\"It does speak of an age of marriage. But its command is about an orphan's property. It forbids no one to marry sooner, and 65:4 never says that this wife has reached that age.\"",
+     "support": "Q 4:6; 65:4",
+     "next": "N3"
+    },
+    {
+     "says": "It is a rule for a case, not a command; it is only the contract",
+     "reply": "\"I agree that it isn't a command. I'm asking what it allows.\"",
+     "support": "Q 65:4; 33:49",
+     "next": "N3"
+    }
+   ]
+  },
+  "N3": {
+   "title": "What the rule takes for granted",
+   "ask": "\"Surah 33, verse 49 says that a wife divorced before her husband has touched her has no waiting period. So if a wife who has never menstruated must wait three months, what must already have happened?\"",
+   "support": "Q 33:49; 65:4",
+   "answers": [
+    {
+     "says": "He has slept with her",
+     "reply": "\"That's how I read it too.\"",
+     "support": "Q 33:49; 65:4",
+     "next": "N4"
+    },
+    {
+     "says": "He has, but she was a grown woman; a child falls under 33:49",
+     "reply": "\"Then that limit is yours. The verse names her only as one who has not menstruated.\"",
+     "support": "Q 65:4; 33:49",
+     "next": "N4"
+    },
+    {
+     "says": "Only once she is able to bear it; harm is forbidden",
+     "reply": "\"Then the test is her body's strength, and not whether she is still a child. And neither verse gives even that test.\"",
+     "support": "Q 65:4; 33:49",
+     "next": "N4"
+    },
+    {
+     "says": "It is a precaution about pregnancy; being alone together counts",
+     "reply": "\"That precaution is needed only if he may have slept with her. So the verse allows for it.\"",
+     "support": "Q 33:49; 65:4",
+     "next": "N4"
+    }
+   ]
+  },
+  "N4": {
+   "title": "What his conscience says",
+   "ask": "\"Suppose a man asked to marry a little girl at your mosque, before her first period, and pointed to this verse. What would you tell him?\" Then wait in silence.",
+   "support": "Rom. 2:15; 2 Sam. 12:1–7",
+   "answers": [
+    {
+     "says": "I'd refuse",
+     "reply": "\"So would I. God wrote that on your heart. Yet the verse he points to has no word against him.\"",
+     "support": "Rom. 2:15; Q 65:4",
+     "next": "CHRIST"
+    },
+    {
+     "says": "If Allah allows it, I'd accept it",
+     "reply": "\"Then I must tell you plainly that I believe it is wrong, and that God will judge it. Please think of her.\"",
+     "support": "Rom. 2:15–16",
+     "next": "CHRIST"
+    },
+    {
+     "says": "Times have changed; that was for them, not for us",
+     "reply": "\"Your book calls him 'an excellent example' for anyone who seeks Allah. I want an example whose way with a child is right on any day.\"",
+     "support": "Q 33:21; 1 Pet. 2:21–22",
+     "next": "CHRIST"
+    },
+    {
+     "says": "Who are you to judge? By what standard?",
+     "reply": "\"By God's, who will judge us both. In Ezekiel 16 he pictures himself taking a bride, and he waits until she is grown and 'old enough for love.'\"",
+     "support": "Rom. 2:16; Ezek. 16:7–8",
+     "next": "CHRIST"
+    }
+   ]
+  },
+  "CHRIST": {
+   "title": "The turn",
+   "ask": "\"May I show you how Jesus treated children?\"",
+   "support": "Mark 10:13–16; 1 Pet. 2:22",
+   "answers": [
+    {
+     "says": "Go on",
+     "reply": "Read Mark 10:13–16 with him, and let him speak: \"He took the children in His arms, placed His hands on them, and blessed them.\" Then: \"Jesus could ask his enemies, 'Which of you can prove Me guilty of sin?' He is the Son of God. He died for our sins, mine too, and rose again, and everyone who believes in him is forgiven. He calls us both to repent and believe.\"",
+     "support": "Mark 10:13–16; John 8:46; 20:31; 1 Cor. 15:3–4; Acts 10:43; Mark 1:15",
+     "next": "END"
+    },
+    {
+     "says": "He was only a prophet; he didn't die; Allah can simply forgive",
+     "reply": "\"In that same chapter Jesus says that he came 'to give His life as a ransom for many.' Will you read Mark with me, and see who he says he is?\"",
+     "support": "Mark 10:45; 14:61–62",
+     "next": "END"
+    },
+    {
+     "says": "Not now",
+     "reply": "\"I raised this because I want you to know the one who never wronged anyone. He died for sinners like me, and rose again. May I leave you Mark's Gospel?\" Press nothing more, and pray for him.",
+     "support": "1 Pet. 2:22; 1 Cor. 15:3–4; 3:6–7",
+     "next": "END"
+    }
+   ]
+  }
+ }
+}
