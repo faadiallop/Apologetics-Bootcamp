@@ -463,6 +463,8 @@ def number_clashes(bank, more):
     bad = {n: "stands twice" for n in both if both.count(n) > 1}
     for rows in numbers:
         bad.update({b: "is out of order" for a, b in zip(rows, rows[1:]) if b < a and b not in bad})
+    if all(numbers) and numbers[0][-1] > numbers[1][-1]:  # a new row put in the bank
+        bad.setdefault(numbers[0][-1], "is out of order")
     return [f"row {n} {why}: a new row goes at the end of the further responses, and the next number there is {max(both) + 1}"
             for n, why in sorted(bad.items())]
 

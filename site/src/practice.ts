@@ -74,7 +74,7 @@ function memberRows(bank: string): Set<number> {
  *  second file's. */
 export const bankRows = (group: GroupId): number[] => [...memberRows(GROUPS[group].bank), ...furtherRows(group)];
 
-/** The numbers of the rows in a group's second file, which its bank's run on into. */
+/** The numbers of the rows in a group's second file. */
 export const furtherRows = (group: string): number[] => [...memberRows(GROUPS[group].more ?? "")];
 
 /** Each member row of a group's two files with what the member says there, its first cell: [row, his words]. The ending

@@ -42,6 +42,7 @@ describe("each group's further responses", () => {
       // bank with its number (six of the Witnesses', #617), leaves a gap.
       for (const rows of [first, further]) expect(rows.filter((n, i) => i > 0 && n <= rows[i - 1]), g).toEqual([]);
       expect(further.filter((n) => first.includes(n)), g).toEqual([]);
+      expect(first.at(-1)!, g).toBeLessThan(further.at(-1)!); // a new row goes in the second file
       expect(bankRows(g), g).toEqual([...first, ...further]);
       const claims = new Map(bankClaims(g));
       for (const [n, says] of rowsOf(more(g))) expect(claims.get(Number(n)), `${g}, row ${n}`).toBe(says);

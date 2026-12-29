@@ -1,6 +1,6 @@
 ## The Bread of Life: more Jehovah's Witness responses
 
-More of what Jehovah's Witnesses say when a Christian talks with them. The numbers run on from the group's first responses, and the same rules hold. Gathered Dec 25 to 28, 2026, from written sources, published talks and transcripts; words in quotation marks are the source's own, trimmed in places, or Scripture's. A row marked "Opening" is a first line: begin with one now and then, where it fits the round's topic.
+More of what Jehovah's Witnesses say when a Christian talks with them. The numbers run on from the group's first responses, where six of them (94, 96, 98, 102, 103 and 201) now stand, and the same rules hold. Gathered Dec 25 to 28, 2026, from written sources, published talks and transcripts; words in quotation marks are the source's own, trimmed in places, or Scripture's. A row marked "Opening" is a first line: begin with one now and then, where it fits the round's topic.
 
 With these rows the Fading Witness is no longer thin: he still attends for family; privately asks why there is a meal no one eats; half agrees, then pulls back for fear of being found out and shunned.
 

@@ -37,6 +37,10 @@ class RowNumbers(unittest.TestCase):
         self.assertEqual(len(checks.number_clashes(moved, MORE.replace("| 5 |", "| 4 | Left | A | B |\n| 5 |"))), 1)
         self.assertEqual(len(checks.number_clashes(moved.replace("| 4 | Moved | A | B |", "| 4 | Moved | A | B |\n| 1 | Late | A | B |"), MORE)), 1)
 
+    def test_finds_a_new_row_put_at_the_end_of_the_bank(self):
+        new = BANK.replace("| 2 | Two | A | B |", "| 2 | Two | A | B |\n| 6 | New | A | B |")
+        self.assertEqual(len(checks.number_clashes(new, MORE)), 1)
+
     def test_every_groups_numbers_are_its_own(self):
         report = checks.Report()
         checks.check_row_numbers(report)
