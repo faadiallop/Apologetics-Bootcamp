@@ -1,6 +1,3 @@
-"""Blueprint #391, T6: a release judges the coach it puts live. The release script's commands, run on a repo of their
-own, so that no test here depends on this repo's setting (C33).
-Run: python3 -m unittest discover -s measure -p 'test_*.py'"""
 import json
 import os
 import shutil
@@ -25,7 +22,6 @@ def setting(training=SONNET, practice=SONNET):
 
 
 class Repo(unittest.TestCase):
-    """A repo holding this branch's scripts, two tests asked the site's way and the three asked the app's."""
 
     def setUp(self):
         d = tempfile.TemporaryDirectory()
@@ -57,7 +53,6 @@ class Repo(unittest.TestCase):
                               capture_output=True, encoding="utf-8", check=True).stdout.strip()
 
     def commit(self, coaches=None, text="x"):
-        """A commit of the repo as it stands; coaches: the setting to commit, a dict or the file's own text."""
         if coaches is not None:
             self.write("site/coach.json", coaches if isinstance(coaches, str) else json.dumps(coaches))
         self.write("notes.txt", text + os.urandom(4).hex())
@@ -71,7 +66,6 @@ class Repo(unittest.TestCase):
 
 
 class TheRunsName(Repo):
-    """C29 (the first step) and C27 (a typed coach): `release.py name`."""
 
     def named(self, coaches, typed=""):
         return self.release("name", self.commit(coaches), "--typed", typed)
@@ -118,7 +112,6 @@ class TheRunsName(Repo):
 
 
 def row(test, coach="sonnet", passes=True, asked=None, answered=None, **more):
-    """A result's row. asked "site" or "app" says how it was asked; answered: the coach that answered."""
     out = {"test": test, "coach": coach, "cost": 1.0, "verdicts": {"01": {"passes": passes, "reason": ""}}}
     if asked:
         out["asked"] = asked
@@ -150,7 +143,6 @@ class TheOwnerIsShown(Repo):
 
 
 class ChoosingWhatToAsk(Repo):
-    """C26 and C28: `release.py reuse-plan` and `undecided`."""
 
     def results(self, name, rev, rows):
         path = os.path.join(self.dir, name)
@@ -159,7 +151,6 @@ class ChoosingWhatToAsk(Repo):
         return path
 
     def plan(self, new, *results):
-        """(the tests asked, the tests whose pass is kept), given earlier runs, newest first."""
         out, sources = os.path.join(self.dir, "kept.json"), os.path.join(self.dir, "from.txt")
         done = self.release("reuse-plan", new, *results, "--kept-out", out, "--from-out", sources)
         self.assertEqual(done.returncode, 0, done.stderr)
@@ -169,7 +160,6 @@ class ChoosingWhatToAsk(Repo):
         return sorted(TESTS if asked == "all" else [t for t in asked.split(",") if t]), kept
 
     def every(self, coaches=setting(HAIKU), make=site_row, rows=None):
-        """An earlier run at a commit with this setting, in which every test passed."""
         one = self.commit(coaches)
         rows = rows or [make("t"), make("u")] + [row(t, "site", asked="app") for t in APP]
         return self.results("one.json", one, rows)
@@ -277,7 +267,6 @@ class ChoosingWhatToAsk(Repo):
 
 
 def report(coach="haiku:low", models=("claude-haiku-5-5",), cost=0.4, **more):
-    """A round's report (site/rounds/run.mjs), as far as the release reads it."""
     return {"coach": coach, "figures": {"models": list(models)}, "cost_usd": cost, "pass": True, **more}
 
 
@@ -291,7 +280,6 @@ class Rounds(Repo):
             self.write(path, data if isinstance(data, str) else json.dumps(data))
 
     def rounds(self, site=None, practice=None, not_run=False):
-        """The rounds' files as the release's gate downloads them. practice: {name: report}."""
         for d in ("site-round", "practice-rounds"):
             shutil.rmtree(os.path.join(self.repo, d), ignore_errors=True)
         if not_run:
@@ -308,7 +296,6 @@ class Rounds(Repo):
 
 
 class TheGate(Rounds):
-    """C29, and C26 where the coach ships: `release.py gate`."""
 
     def gate(self, coaches, rows, confirm=None, round_result="success"):
         verdicts = {r["test"]: {s: "pass" if v["passes"] else "fail" for s, v in r["verdicts"].items()} for r in rows}
@@ -411,7 +398,6 @@ class TheGate(Rounds):
 
 
 class TheRecord(Rounds):
-    """C30: `release.py summary`, the release's record, made from sample reports."""
 
     def record(self, coaches):
         base = self.commit(coaches, "base")
@@ -425,7 +411,7 @@ class TheRecord(Rounds):
         training, practice = [line for line in self.record(setting(HAIKU, SONNET)).splitlines() if line.startswith("- ")]
         for words in ("Training", "claude-haiku-5-5", "effort low", "thinking on", "helps off", "$0.42"):
             self.assertIn(words, training)
-        for words in ("Practice", "claude-sonnet-5-5", "$0.85"):  # a first try that failed cost money too
+        for words in ("Practice", "claude-sonnet-5-5", "$0.85"):
             self.assertIn(words, practice)
 
     def test_c30_without_a_report_it_says_that_no_cost_was_reported(self):

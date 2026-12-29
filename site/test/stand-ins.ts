@@ -7,8 +7,6 @@ import { afterAll, beforeAll, vi } from "vitest";
 import worker from "../src/index";
 import type { Env } from "../src/index";
 
-// The site's turn endpoint with a stand-in for Anthropic's API on the live site, and for Claude Code under the real
-// local bridge on the local copy (blueprint #391, T2). Each request to the coach takes the next answer given.
 
 const OWNER = "o".repeat(40);
 export const MODEL = "claude-haiku-5-5";

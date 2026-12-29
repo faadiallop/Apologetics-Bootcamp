@@ -41,8 +41,6 @@ class ChecksWorkflowHoldsNoSecret(unittest.TestCase):
 
 
 class LocalRequestCheck(unittest.TestCase):
-    """Every pull request holds the local copy's request against the live site's, with the pinned Claude Code, in a
-    step of its own that fails when there is none, and with no sign-in (blueprint #391, C14)."""
 
     def job(self):
         t = text("checks.yml")
@@ -71,8 +69,6 @@ class LocalRequestCheck(unittest.TestCase):
 
 
 class TheSitesCoachByHand(unittest.TestCase):
-    """A measure started by hand may name the site's coach, and installs what the site's own code needs, in steps of
-    their own (blueprint #391, C20)."""
 
     def calls(self, coaches):
         inputs = {"cap": "5", "coaches": coaches, "tests": "pauses-on-a-drilled-miss", "engine": ""}
@@ -166,7 +162,6 @@ class OwnAnswerMomentsByHand(unittest.TestCase):
 
 
 class TheCoachNamedByHand(unittest.TestCase):
-    """The by-hand form takes a coach's name for whatever it starts, and has no more boxes than before (blueprint #391, C4)."""
 
     def inputs(self, trigger, end):
         t = text("site-round.yml")

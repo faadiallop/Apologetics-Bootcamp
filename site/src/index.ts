@@ -495,10 +495,8 @@ function replyTo(env: Env, turn: Turn, bridge: boolean, wanted: () => boolean = 
   let at = turn;
   const began = turn.now.getTime();
   let firstWordMs: number | null = null, firstSentenceMs: number | null = null;
-  // What Claude Code took to start on the local copy, which the live site doesn't have, so it is taken off both times.
-  let startedMs = 0;
-  const since = () => Math.max(0, Date.now() - began - startedMs);
-  // request: for a call of the coach's own, not of a check beside it, the tokens in of its largest request.
+  let localStartMs = 0;
+  const since = () => Math.max(0, Date.now() - began - localStartMs);
   type Call = { role: UsageRole; model: string; usage: Usage; cost: number; doneMs: number; request?: number };
   const used: Call[] = [];
   const usageWrite = (u: Call) =>
@@ -514,7 +512,6 @@ function replyTo(env: Env, turn: Turn, bridge: boolean, wanted: () => boolean = 
   // turn did not wait for, is written as it comes, since Cloudflare may end that work at any moment.
   let turnWritten = false, thrownAway = false;
   const lateWrites: Promise<unknown>[] = [];
-  // requests: what each request of the call used, since each is priced by itself, by its size (blueprint #391, D4).
   const record = (role: "coach", model: string, usage: Usage, request?: number, requests: Usage[] = [usage]) => {
     const cost = requests.reduce((sum, one) => sum + costMicros(model, one), 0);
     const call = { role, model, usage, cost, doneMs: Date.now() - began, request };
@@ -525,7 +522,6 @@ function replyTo(env: Env, turn: Turn, bridge: boolean, wanted: () => boolean = 
       ...(at.sitting && !thrownAway ? [env.DB.prepare("UPDATE sittings SET cost_micros = cost_micros + ? WHERE id = (SELECT MAX(id) FROM sittings WHERE user_id = ? AND session_id = ?)").bind(call.cost, user.id, sessionId)] : []),
     ]).catch((error) => console.error(JSON.stringify({ event: "cost not kept", user: user.id, session: sessionId, cost_usd: call.cost / 1_000_000, error: String(error).slice(0, 300) }))));
   };
-  // The coach's own calls, kept apart from the small checks, which are recorded as his too.
   const coachRecord = (role: "coach", model: string, usage: Usage, each?: Usage[]) => {
     const requests = each?.length ? each : [usage];
     record(role, model, usage, Math.max(0, ...requests.map((r) => (r.input_tokens ?? 0) + (r.cache_read_input_tokens ?? 0) + (r.cache_creation_input_tokens ?? 0))), requests);
@@ -535,7 +531,6 @@ function replyTo(env: Env, turn: Turn, bridge: boolean, wanted: () => boolean = 
     return { coach_models: [...new Set(his.map((u) => u.model))], largest_request_tokens: his.length ? Math.max(...his.map((u) => u.request!)) : null };
   };
   const mode = session.mode ?? "training";
-  // A coach who cannot be asked stops the turn here, before anything is (blueprint #391).
   const coach = coachFor(mode, bridge ? env.COACH : undefined);
   // Once a reply has been thrown away, the checks of an ending ask him for nothing more either.
   const answerCheck = mode === "practice" && !bridge ? makeAnswerCheck(env.ANTHROPIC_API_KEY, record) : undefined;
@@ -546,7 +541,7 @@ function replyTo(env: Env, turn: Turn, bridge: boolean, wanted: () => boolean = 
   // The bridge asks the check itself for the ending's claim, so only the second try asks it from here (issue #522).
   const findInTry = findAnswer ?? (mode === "practice" && bridge ? makeBridgeCheck(bridgeUrl) : undefined);
   const models = bridge
-    ? makeBridgeModels(bridgeUrl, id, group, coachRecord, mode, findInTry, coach, (ms) => (startedMs += ms))
+    ? makeBridgeModels(bridgeUrl, id, group, coachRecord, mode, findInTry, coach, (ms) => (localStartMs += ms))
     : makeModels(env.ANTHROPIC_API_KEY, group, coachRecord, mode, findAnswer, fits, wanted, coach);
   // A second try is offered only while the sitting has a turn left for it and its cost is under the practice's stop; the
   // owner has no sittings, so none of these limits (blueprint #511, C30).
@@ -615,7 +610,6 @@ function replyTo(env: Env, turn: Turn, bridge: boolean, wanted: () => boolean = 
       result = trying
         ? await takeTry(session, group as GroupId, skipping ? "" : text, findInTry, speak)
         : await takeTurn(session, text, models, speak, keep, sitting?.plan, canTry, resuming ? undefined : ready);
-      // With no sentence cut before it, the voice begins at the end of the reply.
       if (firstWordMs !== null) firstSentenceMs ??= since();
     } catch (error) {
       failure = error;
@@ -764,7 +758,6 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
     console.error(JSON.stringify({ event: "turn failed", user: user.id, session: id, error: String(error).slice(0, 300) }));
     await keepTrouble(env.DB, "site", error, Date.now());
     const down = downAnswer("site");
-    // On the owner's own copy he is told the reason; anyone else is shown the one notice.
     return json(onSubscription(env, request) ? { ...down, error: String(error) } : down, down.status);
   }
 

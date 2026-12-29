@@ -63,8 +63,7 @@ function contentText(content) {
 
 // The coach of a practice is given the trainee's replies, and the member is not (src/materials.ts, Part). So the session
 // that is resumed line by line is the member's alone: the coach begins one of his own from the conversation, and it is
-// never resumed. Where no session is gone on in, the earlier turns are written as one of Claude Code's own transcripts,
-// and that is resumed with the new words, so that the model is given each turn as a turn, as the live site sends it.
+// never resumed.
 function promptFor({ session, messages, part, model }) {
   const last = messages[messages.length - 1];
   const words = contentText(last.content);
@@ -98,7 +97,6 @@ function writeTranscript(turns, model) {
   return { resume: id, transcript };
 }
 
-/** Whether an address is this machine's own, 127.0.0.1: where the free check's stand-in for Anthropic listens. */
 function onThisMachine(address) {
   try { return new URL(address).hostname === "127.0.0.1"; } catch { return false; }
 }
@@ -129,7 +127,6 @@ function addUsage(sum, used) {
 
 function runCoach(body, write) {
   return new Promise((resolve) => {
-    // Turns that can't be handed over as turns fail the turn. They are never packed into one message.
     let prompt;
     try {
       prompt = promptFor(body);
@@ -177,7 +174,6 @@ function runCoach(body, write) {
     // which he calls a tool after speaking is his last for the turn: the site ends its own turn
     // there, so all of that message is passed on, and Claude Code is stopped before he says more.
     let lastMessage = false, cacheWrites = null, read = null;
-    // The model that answered, as Claude Code reports it, and what each request of the turn used.
     let answeredAs = null, refused = false;
     const requests = [];
     const finish = (extra) => {
@@ -221,7 +217,6 @@ function runCoach(body, write) {
           sessionId = m.session_id;
           // From here on it is the model's own time, without Claude Code's start: the member trial times his lines by it.
           trace(run, "ready");
-          // The live site has no such start, so the site takes it off the times it logs.
           if (!done) write({ ready: Date.now() - spawned });
         }
         if (m.type === "result") sessionId = m.session_id ?? sessionId;
@@ -282,7 +277,6 @@ function runCoach(body, write) {
       }
     });
     child.stderr.on("data", (d) => { err = (err + d).slice(-2000); });
-    // The transcript written for this run alone goes when the run has ended.
     const clear = () => { if (transcript) rmSync(transcript, { force: true }); };
     child.on("error", (e) => { clear(); if (!done) { done = true; write({ error: `Claude Code could not be started (${e.message}).` }); } resolve(); });
     child.on("close", async (code) => {
@@ -290,7 +284,6 @@ function runCoach(body, write) {
       trace(run, "end", { code, stopped: lastMessage ? "after his last message" : "by itself", stop_reason: stopReason });
       spoken.delete(run);
       endings.delete(run);
-      // A refused run's session holds the refused words, so it is never gone on from.
       if (sessionId && !refused && body.part !== "coach" && (code === 0 || content.length)) claudeSessionBySiteSession.set(body.session, { id: sessionId, count: body.messages.length });
       // A part still being judged is settled before the ending is made of what was taken.
       await ending.turn;

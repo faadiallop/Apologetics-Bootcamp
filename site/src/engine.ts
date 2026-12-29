@@ -404,19 +404,16 @@ export const START_MARKED = "the start of this practice conversation is marked, 
 
 function startNotes(session: Session): string[] {
   // In a practice a time-out is no part of the member's talk (membersTalk), so the note waits for their first words to him.
-  // A refused line was never the coach's to answer, so it does not count as a turn since the start.
-  const since = session.roundStart === null ? [] : session.lines.slice(session.roundStart + 1).filter((l) => !l.refused);
+  const heardSinceStart = session.roundStart === null ? [] : session.lines.slice(session.roundStart + 1).filter((l) => !l.refused);
   const openedLastTurn = session.roundStart !== null &&
-    (since.length === 0 || (session.mode === "practice" && since.every((l) => l.speaker !== "trainee" || CALLS_TIME_OUT.test(l.text))));
+    (heardSinceStart.length === 0 || (session.mode === "practice" && heardSinceStart.every((l) => l.speaker !== "trainee" || CALLS_TIME_OUT.test(l.text))));
   return openedLastTurn ? [START_MARKED] : [];
 }
 
-// The help in a round that drills one tactic (blueprint #391, D3): Haiku's main fault was to miss a drilled miss and play on.
 const DRILL_NOTE = (tactic: string) =>
   `he is drilling ${tactic}. If his last words were a chance for it and he missed it, call a time-out if the skill's rules for one allow it now. ` +
   "If the round's goal is now met, let the member take his leave, then coach the round. Otherwise the member answers him.";
 
-// Not when he calls time out himself, nor beside the notes that close a round for the sitting's sake.
 function drillNotes(session: Session, text: string, sitting?: Plan): string[] {
   const tactic = TACTIC_NAMES[session.drill as keyof typeof TACTIC_NAMES];
   if (session.mode === "practice" || session.roundStart === null || !tactic) return [];
@@ -431,7 +428,6 @@ export async function takeTurn(session: Session, text: string, models: Models, s
   const forPractice = practiceNotes(session, text, sitting?.closing);
   const underWay = session.roundStart !== null;
   const opensPractice = session.mode === "practice" && !session.lines.some((l) => l.speaker === "coach");
-  // A come-back note that waited gives way to one that says today's date.
   const waiting = (session.pending ?? []).filter((n) => !(CAME_BACK.test(n) && /\[Site note[^\]]*today is /.test(text)));
   const line: Line = { speaker: "trainee", text: foldNotesIntoLine(text, [...startNotes(session), ...waiting, ...sittingNotes(sitting), ...forPractice,
     ...(models.helps ? drillNotes(session, text, sitting) : [])]) };
@@ -453,9 +449,8 @@ export async function takeTurn(session: Session, text: string, models: Models, s
   ungiven?.flush();
   hint?.flush();
   label?.flush();
-  // His refused words are set aside, and the notes that waited for them go with his next. A turn of the site's own, which
-  // holds no words of his, stays in the conversation.
-  if ((coach.refused || coach.refusedWords) && saidIn(text)) {
+  const hisWords = saidIn(text);
+  if ((coach.refused || coach.refusedWords) && hisWords) {
     line.refused = true;
     const back = CAME_BACK.exec(text);
     session.pending = back ? [...waiting, back[0]] : [...waiting];

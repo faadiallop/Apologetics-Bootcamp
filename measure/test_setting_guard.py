@@ -1,7 +1,3 @@
-"""Blueprint #391, C32: the script checks fail for any setting but the one that ships while main can't judge it.
-checks.py is run in a clone of a repo of the test's own, whose main has the release's rules, or lacks them, or is not
-there at all.
-Run: python3 -m unittest discover -s measure -p 'test_*.py'"""
 import json
 import os
 import shutil
@@ -42,7 +38,6 @@ class TheGuard(unittest.TestCase):
         self.git(at, "commit", "-q", "--allow-empty", "-m", "x")
 
     def checked(self, coaches, main="rules", shallow=False):
-        """(the guard's row, the clone), with this setting on next and this main."""
         script, workflow = os.path.join("measure", "release.py"), ".github/workflows/release.yml"
         with open(os.path.join(HERE, "release.py"), encoding="utf-8") as f:
             rules = f.read()

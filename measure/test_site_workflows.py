@@ -1,5 +1,3 @@
-"""Blueprint #391, C27 to C29: the release's workflows give the run its one name. Their steps are run with stand-ins.
-Run: python3 -m unittest discover -s measure -p 'test_*.py'"""
 import json
 import os
 import subprocess
@@ -23,7 +21,6 @@ esac
 
 
 def script(text, after):
-    """The bash of the `run: |` block that follows `after` in a workflow's text, as GitHub runs it."""
     lines = text[text.index(after):].split("run: |\n", 1)[1].splitlines()
     indent = len(lines[0]) - len(lines[0].lstrip())
     body = []
@@ -36,7 +33,6 @@ def script(text, after):
 
 class Steps(Repo):
     def run_step(self, body, **env):
-        """(exit code, the step's outputs, its summary), run in the repo with stand-ins for gh and python3."""
         bin_dir = os.path.join(self.dir, "bin")
         os.makedirs(bin_dir, exist_ok=True)
         with open(os.path.join(bin_dir, "gh"), "w", encoding="utf-8") as f:
@@ -63,7 +59,6 @@ class TheFirstStep(Steps):
         self.git("remote", "add", "origin", self.repo)
         self.git("checkout", "-q", "-b", "next")
         head = self.commit(coaches)
-        # The owner has been shown what this release would bring, the setting among it.
         with open(os.path.join(self.dir, "digests"), "w", encoding="utf-8") as f:
             json.dump([{"number": 1, "user": {"login": "github-actions[bot]"},
                         "body": f"<!-- shown-before-release {head} -->"}], f)
@@ -100,7 +95,6 @@ class TheFirstStep(Steps):
 
 class WhereTheNameGoes(Steps):
     def passed(self, name, typed=""):
-        """The coaches that the release gives the measure, the choosing and the asking again."""
         given = []
         for head, after in (("measure", "with:"), ("confirm", "with:")):
             expr = value(block(block(workflow("release.yml"), f"{head}:", 2), after, 4), "coaches")
@@ -118,7 +112,6 @@ class WhereTheNameGoes(Steps):
         self.assertIn('[ "$COACHES" = "sonnet" ] || [ "$COACHES" = "site" ]', job("prior"))
 
     def asked_again(self, coaches):
-        """The command the measure's run again gives python3, and whether it installs the site's packages."""
         confirm = block(workflow("measure.yml"), "confirm:", 2)
         body = script(confirm, "- name: Run again")
         stubs = 'python3() { echo "$@" > "$STAND_IN/asked"; }\nnpm() { :; }\njq() { echo 1; }\n'

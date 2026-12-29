@@ -194,7 +194,6 @@ const cachedForAnHour = (text: string) => ({ type: "text" as const, text, cache_
 
 export function coachRequest(groupId: string, mode: Mode = "training", part: Part = "member", coach: Coach = coachFor(mode)) {
   const blocks: string[] = mode === "practice" ? practiceSystem(groupId, part) : coachSystem(groupId, isHaiku(coach) ? GATHERED_FOR_PRACTICE[groupId as GroupId] : undefined);
-  // One of the two helps (blueprint #391, D3), at the end of the part every group shares.
   if (coach.helps) blocks[0] += "\n\nThe rules in this system prompt hold for the whole conversation.";
   return {
     model: coach.model,

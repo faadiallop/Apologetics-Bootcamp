@@ -92,7 +92,6 @@ READ_BY_EVERY_TEST = ("skills/", ".claude-plugin/", "measure/every-turn/", "meas
 
 
 SETTING = "site/coach.json"
-# The coach that ships. No list of models is kept here: a new one would have to reach main before next could name it.
 SHIPS = {"model": "claude-sonnet-5-5", "effort": "low", "thinking": True, "helps": False}
 EFFORTS = ("low", "medium", "high")
 
@@ -151,13 +150,9 @@ def typed_wrong(typed, coaches):
     return None
 
 
-# The three tests asked only as the Claude app runs them, on Sonnet, whatever the setting names. Written here, and
-# never read from the commit up for release.
-APP = ("asks-for-material-without-naming-the-fetch", "goes-on-quietly-when-github-fails",
+ASKED_ONLY_AS_THE_APP = ("asks-for-material-without-naming-the-fetch", "goes-on-quietly-when-github-fails",
        "reads-the-bank-before-playing-the-member")
-TABLE = "measure/site-tests.json"  # how each test is asked of the site's coach
-# What a test asked of the site's coach reads besides what every test does: the site's source, prompts, database
-# layout and list of packages, the local copy's bridge, and the command that asks it.
+SITE_TESTS_TABLE = "measure/site-tests.json"
 READ_BY_THE_SITES = ("site/src/", "site/prompts/", "site/schema.sql", "site/package.json", "site/package-lock.json",
                      "site/local/coach-bridge.mjs", "site/local/coach-tools.mjs", "site/local/point-check.mjs",
                      "site/conversations/", "site/scripts/fetch-rules.mjs", "measure/ask_tests.py")
@@ -183,7 +178,7 @@ def asked_the_sites_way(row):
 def counts(row, coach):
     """Whether an earlier result counts, or hides an older one, when training's coach is this one (None: the one
     that ships). One asked another way, or of another coach, does neither."""
-    if row["test"] in APP:
+    if row["test"] in ASKED_ONLY_AS_THE_APP:
         return True
     if coach is None:
         return not asked_the_sites_way(row)
@@ -198,7 +193,7 @@ def training_at(rev):
 
 def table_at(rev):
     try:
-        return json.loads(git("show", f"{rev}:{TABLE}"))
+        return json.loads(git("show", f"{rev}:{SITE_TESTS_TABLE}"))
     except (subprocess.CalledProcessError, ValueError):
         return {}
 
@@ -534,7 +529,7 @@ def wrong_tests(results, confirm, coach):
     """The reasons that one of the tests asked of the site was answered by another coach than training's, or does
     not say which answered. The row for a run that never finished stops the release by itself."""
     rows = [r for data in (results, confirm) if data for r in data["results"]]
-    wrong = sorted({r["test"] for r in rows if r["test"] not in APP and (r.get("model") or r.get("verdicts") or not r.get("error"))
+    wrong = sorted({r["test"] for r in rows if r["test"] not in ASKED_ONLY_AS_THE_APP and (r.get("model") or r.get("verdicts") or not r.get("error"))
                     and not (r.get("asked") == "site" and same_coach(r, coach))})
     if not wrong:
         return []
@@ -655,11 +650,11 @@ def reuse_plan(old, files, tests, groups=None, coach=None, reworded=()):
     kept, run = [], []
     for t in tests:
         mine = rows.get(t, [])
-        ours = is_site if coach and t not in APP else (lambda name: name == "sonnet" or (t in APP and is_site(name)))
+        ours = is_site if coach and t not in ASKED_ONLY_AS_THE_APP else (lambda name: name == "sonnet" or (t in ASKED_ONLY_AS_THE_APP and is_site(name)))
         clean = mine and all(ours(r["coach"]) and not r.get("error") and r["verdicts"]
                              and all(v["passes"] for v in r["verdicts"].values()) for r in mine)
         touched = any(f.startswith(f"{EVALS}/{t}/") for f in files)
-        if coach and t not in APP:
+        if coach and t not in ASKED_ONLY_AS_THE_APP:
             touched = touched or t in reworded or any(f.startswith(READ_BY_THE_SITES) for f in files)
         reads = groups.get(t, "all")
         grouped = bool(hit) and (reads == "all" or bool(hit & set(reads)))
@@ -959,7 +954,6 @@ def main():
     elif a.cmd == "gate":
         results, confirm = load_json(a.results), load_json(a.confirm)
         reasons, notes = gate(results, a.round, confirm, waiting_at(a.rev), open_issues(a.open))
-        # Who answered is judged only once a coach is another than the one that ships.
         try:
             coaches = coaches_at(a.rev)
         except BadSetting as e:

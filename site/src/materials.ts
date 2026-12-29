@@ -56,7 +56,6 @@ export const GROUPS: Record<string, Group> = {
 
 const file = (name: string, text: string) => `\n\n<file name="${name}">\n${text.trim()}\n</file>`;
 
-/** The bank less the rows of its first table with a number from first to last. */
 function withoutRows(bank: string, [first, last]: [number, number]): string {
   const [table, ...rest] = bank.split(/\n(?=## )/);
   const kept = table!.split("\n").filter((line) => {

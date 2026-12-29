@@ -11,8 +11,6 @@ const arg = (name, fallback) => {
 };
 const port = arg("--port", "8787");
 const state = arg("--state", process.platform === "win32" ? "C:\\wstate" : join(SITE, ".wrangler", "local-state"));
-// A coach for this run alone, by name, such as --coach haiku:low; without one, the setting's (coach.json). Either is
-// checked here, before anything starts.
 const named = process.argv.includes("--coach") ? (process.argv[process.argv.indexOf("--coach") + 1] ?? "") : null;
 let coaches;
 try {

@@ -46,8 +46,6 @@ def results(verdicts, errors=()):
 
 
 def shipped():
-    """A commit like HEAD but with the setting that ships, for the gate to read, whatever this repo's setting says
-    (blueprint #391, C33). Nothing in the working tree or on a branch changes."""
     def git(*args, **kw):
         return subprocess.run(["git", "-C", os.path.join(HERE, ".."), *args], capture_output=True, encoding="utf-8",
                               check=True, env=env, **kw).stdout.strip()
@@ -396,7 +394,6 @@ def release_calls_measure(typed_coaches):
     """The inputs the release passes to measure.yml's full run, when the owner starts it with these coaches."""
     call = block(block(workflow("release.yml"), "measure:", 2), "with:", 4)
     inputs = {k: "sha" for k in re.findall(r"(?m)^\s+([\w-]+):", call)}
-    # An empty box means the name of the setting's coach, which the first step gives: sonnet for the one that ships.
     named = value(call, "coaches").replace("needs.look.outputs.coach", "'sonnet'")
     inputs["coaches"] = evaluate(named, "workflow_dispatch", {"coaches": typed_coaches})
     # With no stopped release to reuse from, the job that chooses the tests asks for all of them.
