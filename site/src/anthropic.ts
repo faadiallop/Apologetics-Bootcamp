@@ -3,7 +3,7 @@ import { LAST_REPLY, calledTimeOut, coachsTalk, membersTalk, note } from "./engi
 import type { CoachReply, Models, Say } from "./engine";
 import { coachSystem, practiceSystem } from "./materials";
 import type { More, Part } from "./materials";
-import { DRILLS, SAVE_SCHEMAS, SAVE_TOOLS, combineSaves, forTheTool, saveFrom } from "./card";
+import { DRILLS, LEFT_PART_WAY, SAVE_SCHEMAS, SAVE_TOOLS, combineSaves, forTheTool, saveFrom } from "./card";
 import type { GroupId, SaveTool } from "./card";
 import { GATHERED_FOR_PRACTICE, PRACTICE_TOPICS, bankClaims, ownMaterial, practiceMembers } from "./practice";
 import type { Mode } from "./sittings";
@@ -268,6 +268,12 @@ export const HE_LEAVES = note(`he has taken his leave, so the conversation is at
 /** The same where he has not taken his leave, but the talk is so near its end that her next words may well close it. */
 export const NEAR_ITS_END = note(`the conversation is near its end, and their next words may close it, so coach it as it stands. ${COACH_IT_NOW}`).trim();
 
+/** After a training round he coached and saved nothing of: in run 52613491021 he ended the round, marked the next one's
+ *  start and stopped, and the one coached round the live site then held was on no card either. He is asked in the same
+ *  turn, since a trainee may leave after it. */
+export const SAVE_THE_ROUND = note("the practice conversation you just ended is not on his card, because you saved nothing in that turn. If you have coached it, save it now as you coached it: save_round, save_card and save_progress, all in this one reply. " +
+  "If its coaching is still to come, as when you first asked him what he saw in it, save nothing yet. He hears nothing of this, and what you said stands: call no other tool, and add no coaching.").trim();
+
 /** Which of her words were the coach's own hint, told him before he names a line that worked. */
 export const hintNote = (words: string[]) =>
   words.length ? note(`these words of theirs were your own hint, so none of them is the line that worked: ${words.map((w) => `"${w.replace(/"/g, "'")}"`).join(" ")}`) : "";
@@ -530,6 +536,23 @@ export function coachWith(record: Record, tools: Set<string>, group: GroupId | u
       }
 
       let refused = false;
+      // How the training round that this turn coached ended, though the coach then marks the next one's start.
+      let coached: string | undefined;
+      const saveTheRound = async () => {
+        // The space lets the filters after this pass on his last sentence now, and not once the card is saved.
+        say(" ");
+        const asked: Anthropic.MessageParam[] = [...history, { role: "assistant", content: said.join("\n\n").trim() }, { role: "user", content: SAVE_THE_ROUND }];
+        const res = await call(asked, () => {}, replies, { answer: null, answered: () => {}, closing: () => {}, aside: false });
+        record("coach", res.model, res.usage, res.requests);
+        if (res.stop_reason === "max_tokens") reply.cardCutOff = true;
+        else for (const block of res.content) if (block.type === "tool_use") keepSave(block);
+      };
+      const keepSave = (block: Anthropic.ToolUseBlock): boolean => {
+        if (!(SAVE_TOOLS as string[]).includes(block.name)) return false;
+        const save = saveFrom(block.name as SaveTool, (block.input ?? {}) as { [key: string]: unknown });
+        if (save) reply.save = reply.save ? combineSaves(reply.save, save) : save;
+        return Boolean(save);
+      };
       const askCoach = async () => {
         // The steps the member's answer to her last words took, and how often the ending went back to him for it.
         let hisSteps = 0, back = 0;
@@ -604,6 +627,7 @@ export function coachWith(record: Record, tools: Set<string>, group: GroupId | u
             } else if (block.name === "end_round") {
               reply.roundEnded = typeof input.how === "string" ? input.how : "other";
               reply.roundStarted = undefined;
+              if (!group) coached = reply.roundEnded;
               content = replies.end_round;
             } else if (block.name === "start_practice") {
               reply.roundStarted = true;
@@ -632,11 +656,7 @@ export function coachWith(record: Record, tools: Set<string>, group: GroupId | u
               if (verdict === "taken") end = ending.end;
               content = backReply(ending, verdict, CHECKED, END_REPLIES);
             } else if ((SAVE_TOOLS as string[]).includes(block.name)) {
-              const save = saveFrom(block.name as SaveTool, (block.input ?? {}) as { [key: string]: unknown });
-              if (save) {
-                reply.save = reply.save ? combineSaves(reply.save, save) : save;
-                content = replies[block.name as SaveTool];
-              } else content = "The card was empty, so nothing was saved.";
+              content = keepSave(block) ? replies[block.name as SaveTool] : "The card was empty, so nothing was saved.";
             }
             if (taken) return;
             results.push({ type: "tool_result", tool_use_id: block.id, content });
@@ -667,6 +687,10 @@ export function coachWith(record: Record, tools: Set<string>, group: GroupId | u
         await Promise.race([asking, isTaken]);
       }
       if (refused) return { text: "", refused: true };
+      if (coached && coached !== LEFT_PART_WAY && said.length && !failed && !reply.save && !reply.cutOff && !reply.refusedWords) {
+        // He has been heard, so a save that fails is no failure of the turn.
+        await saveTheRound().catch((error: unknown) => console.warn(JSON.stringify({ event: "round not saved", error: String(error) })));
+      }
       // The coach stopped before the end. His goodbye is said if it was not, and the coaching made ready stands in for
       // his; with none there yet, the parts of his that were taken are said, and it is waited for only when there are none.
       if (!taken && !failed && touched) await takesHisLeave(ending.answer?.reply ?? "");
