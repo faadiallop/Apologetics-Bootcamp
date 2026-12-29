@@ -42,7 +42,7 @@ describe("a practice's topic, for the kind of member it is played with", () => {
 
   it("leaves out the rows marked for another kind, and keeps his own and the unmarked", () => {
     expect(start("islam", "crucifixion", "Layperson").topic.rows).toEqual([16, 52, 56, 62, 84, 85, 86, 88, 89, 90]);
-    expect(start("jehovahs-witnesses", "john-6", "Elder").topic.rows).toEqual([3, 4, 5, 70]);
+    expect(start("jehovahs-witnesses", "john-6", "Elder").topic.rows).toEqual([3, 4, 5, 70, 94, 96, 98, 102, 103, 201]);
     const { topic, member } = start("islam", "crucifixion", "Layperson");
     expect(newPracticeSession("2026-12-25", topic, member).header).toContain("drawn from rows 16, 52, 56, 62, 84, 85, 86, 88, 89, 90 of");
   });

@@ -2,6 +2,10 @@
 """The release's decisions, for .github/workflows/release.yml (measure/PLAN.md, section 7).
 
 Run from the repo:
+  python3 measure/release.py name REV [--typed COACHES]
+      The one name a release's run has, from the setting (site/coach.json) at REV: "sonnet"
+      while training's coach is the one that ships, else "site". Exits 1 with the reason if the
+      setting can't be read, and 3 if a coach typed into the release's form doesn't agree with it.
   python3 measure/release.py summary FROM TO [--measure results.json]
       The release's record: every change from FROM (main) to TO (the commit to
       release), whether the site deploys, and the measure.
@@ -27,7 +31,8 @@ Run from the repo:
   python3 measure/release.py gate RESULTS.json ROUND --rev SHA --open OPEN [--confirm SCREEN.json]
       Whether a prepared release goes, from the measure's results, the site
       round's result and the run again: exits 0 to go, 1 to stop, and prints the
-      reasons to stop, or the notes on going.
+      reasons to stop, or the notes on going. With another coach than the one that ships, it
+      also reads who answered, in the results and in the rounds' reports (site-round/, practice-rounds/).
   python3 measure/release.py waiting-issues --rev SHA
       The issues that measure/waiting.json at SHA names, one a line.
   python3 measure/release.py testers ISSUES.json MAIN
@@ -84,6 +89,125 @@ RETRY_COST_USD = 3  # the most one run again of one test should cost, with room 
 # What every conversation test reads, besides its own folder: a change to any of it runs every test again.
 READ_BY_EVERY_TEST = ("skills/", ".claude-plugin/", "measure/every-turn/", "measure/run_tests.py",
                       "measure/coverage.py", PINS)
+
+
+SETTING = "site/coach.json"
+SHIPS = {"model": "claude-sonnet-5-5", "effort": "low", "thinking": True, "helps": False}
+EFFORTS = ("low", "medium", "high")
+
+
+class BadSetting(Exception):
+    pass
+
+
+def coaches_at(rev):
+    """{"training": coach, "practice": coach} from the setting at a commit; a commit with none has the coach that
+    ships. A git error is raised as it is, apart from a missing setting."""
+    if not git("ls-tree", "--name-only", rev, "--", SETTING).strip():
+        return {"training": SHIPS, "practice": SHIPS}
+    try:
+        data = json.loads(git("show", f"{rev}:{SETTING}"))
+    except ValueError:
+        raise BadSetting(f"{SETTING} is not JSON.") from None
+    if not isinstance(data, dict) or set(data) != {"training", "practice"}:
+        raise BadSetting(f"{SETTING} must hold two entries, training and practice.")
+    out = {}
+    for kind, c in data.items():
+        if not (isinstance(c, dict) and isinstance(c.get("model"), str) and c["model"] and c.get("effort") in EFFORTS
+                and isinstance(c.get("thinking"), bool) and isinstance(c.get("helps"), bool)):
+            raise BadSetting(f"{SETTING}: {kind} must have a model, an effort ({', '.join(EFFORTS)}), "
+                             "thinking (true or false) and helps (true or false).")
+        out[kind] = {k: c[k] for k in SHIPS}
+    return out
+
+
+def run_name(coaches):
+    return "sonnet" if coaches["training"] == SHIPS else "site"
+
+
+def is_site(coach):
+    return coach == "site" or coach.startswith("site:")
+
+
+def names_it(name, coach):
+    """Whether a coach's name, such as haiku:low:helps, is this coach's. Its first word is the model's own name, or
+    the family in it, so that no list of models is needed."""
+    model, _, rest = name.partition(":")
+    said = ":".join([coach["effort"]] + ([] if coach["thinking"] else ["no-thinking"])
+                    + (["helps"] if coach["helps"] else []))
+    return (model == coach["model"] or coach["model"].startswith(f"claude-{model}-")) and rest == said
+
+
+def typed_wrong(typed, coaches):
+    """Why the coaches typed into the release's form don't agree with the setting, or None."""
+    name = run_name(coaches)
+    for coach in typed.split(",") if typed else []:
+        if is_site(coach) != (name == "site"):
+            return (f"`{coach}` was typed for the tests, but the setting's coach for training is asked as `{name}`. "
+                    "Leave the box empty.")
+        if coach.startswith("site:") and not names_it(coach[5:], coaches["training"]):
+            return f"`{coach}` was typed for the tests, but it is not the coach that {SETTING} names for training."
+    return None
+
+
+ASKED_ONLY_AS_THE_APP = ("asks-for-material-without-naming-the-fetch", "goes-on-quietly-when-github-fails",
+       "reads-the-bank-before-playing-the-member")
+SITE_TESTS_TABLE = "measure/site-tests.json"
+READ_BY_THE_SITES = ("site/src/", "site/prompts/", "site/schema.sql", "site/package.json", "site/package-lock.json",
+                     "site/local/coach-bridge.mjs", "site/local/coach-tools.mjs", "site/local/point-check.mjs",
+                     "site/conversations/", "site/scripts/fetch-rules.mjs", "measure/ask_tests.py")
+PAGE = "site/public/index.html"
+
+
+def answered_by(model, coach):
+    """Whether the model that answered is this coach's: its name may come back with a date at its end."""
+    return bool(model) and bool(re.fullmatch(re.escape(coach["model"]) + r"(-\d{8})?", model))
+
+
+def same_coach(row, coach):
+    return answered_by(row.get("model"), coach) and all(row.get(k) == coach[k] for k in ("effort", "thinking", "helps"))
+
+
+def asked_the_sites_way(row):
+    """A run that never finished says nothing of how it was asked, so the coach it was asked of does."""
+    if row.get("asked") or row["verdicts"]:
+        return row.get("asked") == "site"
+    return is_site(row["coach"])
+
+
+def counts(row, coach):
+    """Whether an earlier result counts, or hides an older one, when training's coach is this one (None: the one
+    that ships). One asked another way, or of another coach, does neither."""
+    if row["test"] in ASKED_ONLY_AS_THE_APP:
+        return True
+    if coach is None:
+        return not asked_the_sites_way(row)
+    return asked_the_sites_way(row) and (not row.get("asked") or same_coach(row, coach))
+
+
+def training_at(rev):
+    """Training's coach at a commit, or None while it is the one that ships."""
+    coaches = coaches_at(rev)
+    return None if run_name(coaches) == "sonnet" else coaches["training"]
+
+
+def table_at(rev):
+    try:
+        return json.loads(git("show", f"{rev}:{SITE_TESTS_TABLE}"))
+    except (subprocess.CalledProcessError, ValueError):
+        return {}
+
+
+def opening_words(rev, group):
+    """(member, sentence) that site/conversations/turn.ts takes from the page to begin a test of this group."""
+    try:
+        page = git("show", f"{rev}:{PAGE}")
+    except subprocess.CalledProcessError:
+        return None, None
+    members = re.search(r"const MEMBERS_OF = \{(.*?)\};", page)
+    member = members and re.search(rf'(?:^|[ {{,])"?{group}"?: "([^"]*)"', members[1])
+    sentence = re.search(r"converse\(`(I want to train to talk with [^`]*)`", page)
+    return member and member[1], sentence and sentence[1]
 
 
 def changed(base, head):
@@ -173,6 +297,36 @@ def measure_lines(path):
     return lines
 
 
+def rounds_cost(paths):
+    """What these reports say their rounds cost, or None when none says."""
+    costs = []
+    for path in paths:
+        try:
+            costs.append(float(load_json(path)["cost_usd"]))
+        except (ValueError, TypeError, KeyError):
+            pass
+    return sum(costs) if costs else None
+
+
+def coach_lines(head, site_round="site-round", practice_rounds="practice-rounds"):
+    """The record's words on the coaches that go live, and what the rounds' reports say they cost (a practice
+    round's first try, which failed, cost money too)."""
+    try:
+        coaches = coaches_at(head)
+    except BadSetting as e:
+        return [str(e)]
+    names = sorted(os.listdir(practice_rounds)) if os.path.isdir(practice_rounds) else []
+    paths = {"training": [os.path.join(site_round, "site-round.json")],
+             "practice": [os.path.join(practice_rounds, n) for n in names if n.endswith(".json")]}
+    lines = []
+    for kind, c in coaches.items():
+        cost = rounds_cost(paths[kind])
+        said = "no cost was reported for its rounds" if cost is None else f"its rounds' reports give ${cost:.2f}"
+        lines.append(f"- {kind.capitalize()}: `{c['model']}`, effort {c['effort']}, thinking "
+                     f"{'on' if c['thinking'] else 'off'}, helps {'on' if c['helps'] else 'off'}; {said}.")
+    return lines
+
+
 def summary(base, head, measure):
     """The record of a release that went out. Nobody need read it: the copies are brought up to
     main from it (CLAUDE.md), and the testers' judge takes from the records' times which sessions
@@ -199,6 +353,7 @@ def summary(base, head, measure):
                   "as `site/README.md` says.",
         "none": "Nothing the site bundles changed, so it is not deployed.",
     }[s])
+    lines += ["", "## The coaches", ""] + coach_lines(head)
     lines += ["", "## The measure", ""] + measure_lines(measure)
     lines += ["", "The owner started it, and it went out once the script checks, the site checks and the site rounds passed on this "
               "commit, and every statement of the measure passed, or passed when run again, or waits on a fix whose issue is "
@@ -370,6 +525,70 @@ def gate(results, round_result, confirm=None, waiting=None, open_issues=()):
     return reasons, notes
 
 
+def wrong_tests(results, confirm, coach):
+    """The reasons that one of the tests asked of the site was answered by another coach than training's, or does
+    not say which answered. The row for a run that never finished stops the release by itself."""
+    rows = [r for data in (results, confirm) if data for r in data["results"]]
+    wrong = sorted({r["test"] for r in rows if r["test"] not in ASKED_ONLY_AS_THE_APP and (r.get("model") or r.get("verdicts") or not r.get("error"))
+                    and not (r.get("asked") == "site" and same_coach(r, coach))})
+    if not wrong:
+        return []
+    return [f"Not answered by the coach that {SETTING} names for training, or not saying which answered: "
+            + ", ".join(f"`{t}`" for t in wrong) + "."]
+
+
+def round_reports(folder):
+    """{file name: report or None} of the rounds' reports in a folder, leaving out a first try that failed."""
+    out = {}
+    names = sorted(os.listdir(folder)) if os.path.isdir(folder) else []
+    for name in names:
+        if name.endswith(".json") and not name.endswith("-first-try.json"):
+            try:
+                out[name] = load_json(os.path.join(folder, name))
+            except ValueError:
+                out[name] = None
+    return out
+
+
+def not_run(site_round):
+    """Whether the site round's summary says that the release ran no rounds."""
+    path = os.path.join(site_round, "site-round.md")
+    if not os.path.exists(path):
+        return False
+    with open(path, encoding="utf-8") as f:
+        return f.read().startswith("Site round not run")
+
+
+def wrong_round(label, report, coach):
+    """Why a round's report does not show that this coach answered, or None."""
+    try:
+        asked, models = report["coach"], report["figures"]["models"]
+        if names_it(asked, coach) and models and all(answered_by(m, coach) for m in models):
+            return None
+        said = ", ".join(models) or "no model"
+        return f"The {label} was asked of `{asked}` and answered by {said}, not by the coach that {SETTING} names."
+    except (TypeError, KeyError, AttributeError):
+        return f"The {label} left no report that says which coach answered."
+
+
+def wrong_rounds(coaches, site_round="site-round", practice_rounds="practice-rounds"):
+    """The reasons that the rounds, which passed, do not show the setting's coaches answering them."""
+    if not_run(site_round):
+        return []
+    found = round_reports(site_round)
+    reasons = [wrong_round("site round", found.get("site-round.json"), coaches["training"])]
+    practice = round_reports(practice_rounds)
+    summary = os.path.join(practice_rounds, "summary.md")
+    lines = 0
+    if os.path.exists(summary):
+        with open(summary, encoding="utf-8") as f:
+            lines = sum(line.startswith("- ") for line in f)
+    if not practice or len(practice) < lines:
+        reasons.append("A practice round passed and left no report, so nothing says which coach answered it.")
+    reasons += [wrong_round(f"practice round {name[:-5]}", r, coaches["practice"]) for name, r in practice.items()]
+    return [r for r in reasons if r]
+
+
 def testers_due(releases):
     """The tester rounds never stop a release, so they run every other one: when the last release's record
     holds none."""
@@ -389,9 +608,11 @@ def lends(run):
     return run["head_branch"] == branch and run["event"] in events
 
 
-def lenders(paths, new_sha):
-    """The results that lend. Each names the commit it was run at; one that is not behind NEW_SHA lends nothing."""
-    return [r for r in map(load_json, paths) if is_ancestor(r["rev"], new_sha)]
+def lenders(paths, new_sha, coach=None):
+    """The results that lend. Each names the commit it was run at; one that is not behind NEW_SHA lends nothing.
+    Each holds only the rows that count for this coach (counts)."""
+    return [{**r, "results": [row for row in r["results"] if counts(row, coach)]}
+            for r in map(load_json, paths) if is_ancestor(r["rev"], new_sha)]
 
 
 def undecided(tests, results):
@@ -406,14 +627,18 @@ def touched_groups(files):
     return {g for f in files for g in GROUPS if group_paths(f, g)}
 
 
-def reuse_plan(old, files, tests, groups=None):
+def reuse_plan(old, files, tests, groups=None, coach=None, reworded=()):
     """([rows of old kept], [tests to run]). A test's result is reused only when every statement of it passed
     in a run that finished, with the release's own coach (Sonnet), nothing every test reads changed
     (READ_BY_EVERY_TEST, the pins among it), its own folder did not change, and no group it reads changed.
     Each group's own files are in a folder of their own (the owner, Dec 21, 2026), so a change there runs only
     the tests that read that group (GROUPS_FILE names them; a test it does not name, or names as "all", reads
     every group). The coach reads the whole skill in every test, so any other change to skills/ runs every
-    test again."""
+    test again.
+
+    With another coach for training (coach), the passes of the tests asked of the site are that coach's (counts),
+    they also read the site's own code (READ_BY_THE_SITES), their own line of the command's table and the page's
+    opening words (reworded: the tests for which either changed). A pass of one of the three counts as it does today, under either name."""
     groups = groups or {}
     hit = touched_groups(files)
     own = {f for f in files if touched_groups([f])}
@@ -425,9 +650,12 @@ def reuse_plan(old, files, tests, groups=None):
     kept, run = [], []
     for t in tests:
         mine = rows.get(t, [])
-        clean = mine and all(r["coach"] == "sonnet" and not r.get("error") and r["verdicts"]
+        ours = is_site if coach and t not in ASKED_ONLY_AS_THE_APP else (lambda name: name == "sonnet" or (t in ASKED_ONLY_AS_THE_APP and is_site(name)))
+        clean = mine and all(ours(r["coach"]) and not r.get("error") and r["verdicts"]
                              and all(v["passes"] for v in r["verdicts"].values()) for r in mine)
         touched = any(f.startswith(f"{EVALS}/{t}/") for f in files)
+        if coach and t not in ASKED_ONLY_AS_THE_APP:
+            touched = touched or t in reworded or any(f.startswith(READ_BY_THE_SITES) for f in files)
         reads = groups.get(t, "all")
         grouped = bool(hit) and (reads == "all" or bool(hit & set(reads)))
         if clean and not touched and not grouped:
@@ -437,7 +665,7 @@ def reuse_plan(old, files, tests, groups=None):
     return kept, run
 
 
-def keep_passes(sources, files_since, tests, groups=None):
+def keep_passes(sources, files_since, tests, groups=None, coach=None, reworded_since=lambda sha: ()):
     """({commit: rows kept from its run}, [tests to run]), from every earlier run that lends, newest first
     (the owner, Dec 22, 2026: a pass is kept through any number of releases, stopped or gone out). SOURCES is
     [(commit, results)], each holding only the tests that run itself ran, and FILES_SINCE gives the files changed
@@ -446,7 +674,8 @@ def keep_passes(sources, files_since, tests, groups=None):
     kept, left = {}, list(tests)
     for sha, old in sources:
         ran = {r["test"] for r in old["results"]}
-        rows, _ = reuse_plan(old, files_since(sha), [t for t in left if t in ran], groups)
+        rows, _ = reuse_plan(old, files_since(sha), [t for t in left if t in ran], groups, coach,
+                             reworded_since(sha))
         if rows:
             kept.setdefault(sha, []).extend(rows)
         left = [t for t in left if t not in ran]
@@ -560,6 +789,10 @@ def failure(stage, sha, base, run_url, reasons=None, moved=False, why=""):
         text = ("The release could not start: `main` has commits that `next` lacks, so `main` cannot simply "
                 "move forward. Bring `next` up to `main` with a pull request into `next` that merges `main` "
                 "into it.")
+    elif stage == "look" and why == "setting":
+        title = "Release: the setting for its coaches can't be read"
+        text = (f"The release stopped in its first step, before anything was spent:\n\n"
+                f"{reasons.strip() if reasons and reasons.strip() else 'The run log says why.'}\n\n{fix}")
     elif stage == "look":
         title = "Release: its first step failed"
         text = "The release's first step failed before anything was prepared. The run's log says why."
@@ -614,6 +847,9 @@ def main():
     sys.stderr.reconfigure(encoding="utf-8")
     p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     sub = p.add_subparsers(dest="cmd", required=True)
+    na = sub.add_parser("name")
+    na.add_argument("rev")
+    na.add_argument("--typed", default="")
     s = sub.add_parser("summary")
     s.add_argument("base")
     s.add_argument("head")
@@ -678,7 +914,21 @@ def main():
     f.add_argument("--moved", default="")
     f.add_argument("--why", default="")
     a = p.parse_args()
-    if a.cmd == "summary":
+    if a.cmd == "name":
+        try:
+            coaches = coaches_at(a.rev)
+        except BadSetting as e:
+            print(e, file=sys.stderr)
+            return 1
+        except subprocess.CalledProcessError as e:
+            print(f"git could not read the commit {a.rev}: {(e.stderr or '').strip()}", file=sys.stderr)
+            return 2
+        wrong = typed_wrong(a.typed, coaches)
+        if wrong:
+            print(wrong, file=sys.stderr)
+            return 3
+        print(run_name(coaches))
+    elif a.cmd == "summary":
         print(summary(git("rev-parse", a.base).strip(), git("rev-parse", a.head).strip(), a.measure))
     elif a.cmd == "site":
         print(site(a.base, a.head))
@@ -702,8 +952,17 @@ def main():
                 fh.write(str(retry_cap(len(tests))))
             print(",".join(tests))
     elif a.cmd == "gate":
-        reasons, notes = gate(load_json(a.results), a.round, load_json(a.confirm), waiting_at(a.rev),
-                              open_issues(a.open))
+        results, confirm = load_json(a.results), load_json(a.confirm)
+        reasons, notes = gate(results, a.round, confirm, waiting_at(a.rev), open_issues(a.open))
+        try:
+            coaches = coaches_at(a.rev)
+        except BadSetting as e:
+            reasons.append(str(e))
+        else:
+            if coaches["training"] != SHIPS:
+                reasons += wrong_tests(results, confirm, coaches["training"])
+            if a.round == "success" and any(c != SHIPS for c in coaches.values()):
+                reasons += wrong_rounds(coaches)
         for line in reasons or notes:
             print(f"- {line}")
         return 1 if reasons else 0
@@ -722,12 +981,20 @@ def main():
         print("yes" if lends(load_json(a.run)) else "no")
     elif a.cmd == "undecided":
         from coverage import tests as tests_at
-        print(",".join(undecided(tests_at(a.new_sha), lenders(a.results, a.new_sha))))
+        print(",".join(undecided(tests_at(a.new_sha), lenders(a.results, a.new_sha, training_at(a.new_sha)))))
     elif a.cmd == "reuse-plan":
         from coverage import tests as tests_at
         tests = tests_at(a.new_sha)
-        sources = [(r["rev"], r) for r in lenders(a.results, a.new_sha)]
-        kept, run = keep_passes(sources, lambda sha: changed(sha, a.new_sha), tests, groups_at(a.new_sha))
+        coach, table = training_at(a.new_sha), table_at(a.new_sha)
+
+        def reworded(sha):
+            before = table_at(sha)
+            return {t for t in tests if before.get(t) != table.get(t) or
+                    opening_words(sha, table.get(t, {}).get("group")) != opening_words(a.new_sha, table.get(t, {}).get("group"))}
+
+        sources = [(r["rev"], r) for r in lenders(a.results, a.new_sha, coach)]
+        kept, run = keep_passes(sources, lambda sha: changed(sha, a.new_sha), tests, groups_at(a.new_sha), coach,
+                                reworded)
         with open(a.kept_out, "w", encoding="utf-8") as fh:
             json.dump([r for rows in kept.values() for r in rows], fh, indent=1, ensure_ascii=False)
         with open(a.from_out, "w", encoding="utf-8") as fh:

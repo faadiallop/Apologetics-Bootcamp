@@ -55,6 +55,16 @@ describe("the member's rules, given at each line of his", () => {
     for (const sentence of pressedRules().split(/(?<=\.) (?=He may|Any other|When they)/).slice(0, 3)) expect(memberRules()).toContain(sentence);
   });
 
+  // Release run 52377467052: with two more rules here, one on what a row that opens with "Of" is for, he spoke of his rows and
+  // rules aloud in four of the six groups' practices ("what row 104 gets at"; "Wait, that row isn't among mine").
+  it("explains nothing of how the rows are written", async () => {
+    const { models, last } = fake(["Here's Colin. <member>The burden of proof is on you.</member>"]);
+    const session = newPracticeSession("2026-12-28", topic, "a student", "Colin");
+    await takeTurn(session, "", models);
+    await takeTurn(session, "Why is it on me?", models);
+    expect(last()).not.toMatch(/opens with|makes no argument for his side|answers words of|have not said to him/);
+  });
+
   // Site round 51583116712: pressed on Philippians 1:23 and on the thief, the Witness explained each with an argument no
   // row gives ("his being with Christ is when he's raised", "the comma in that verse"), though step 1 says he has none.
   it("says, from practice's own step 1, that he has no reading of a verse no row speaks to", async () => {

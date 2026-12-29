@@ -22,7 +22,13 @@ function envWith(session: object): Env {
     };
     return s;
   };
-  const DB = { prepare: statement, batch: async (all: unknown[]) => all.map(() => ({ meta: { changes: 1 } })) };
+  // A batch gives back each statement's row, as D1 does.
+  const batch = (all: ReturnType<typeof statement>[]) =>
+    Promise.all(all.map(async (s) => {
+      const row = await s.first();
+      return { results: row ? [row] : [], meta: { changes: 1 } };
+    }));
+  const DB = { prepare: statement, batch };
   return { DB, OWNER_TOKEN: OWNER, ANTHROPIC_API_KEY: "", COACH_ENGINE: "claude-code", COACH_BRIDGE_URL: "http://bridge.test" } as unknown as Env;
 }
 

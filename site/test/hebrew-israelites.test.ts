@@ -1,8 +1,8 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { GROUP_IDS, GROUP_NAMES, TACTICS_FOR, TACTIC_IDS } from "../src/card";
-import { GROUPS } from "../src/materials";
-import { personas, practiceStart } from "../src/practice";
+import { GROUPS, coachSystem } from "../src/materials";
+import { GATHERED_FOR_PRACTICE, personas, practiceStart } from "../src/practice";
 
 // The Hebrew Israelites join the site as a group of their own, trained from their SOP, The Curse Bearer.
 
@@ -52,5 +52,19 @@ describe("the Hebrew Israelites group", () => {
     }
     expect(says("Sabbath keeper")).toContain(welcome);
     expect(says("Sabbath keeper")).not.toContain(onlyIsrael);
+  });
+
+  // Haiku's training is not given the rows gathered for practice (haiku-banks.test.ts), so nothing it is given may send
+  // the coach to one of them.
+  it("sends a coach on Haiku to no row that he is not given", () => {
+    const [first, last] = GATHERED_FOR_PRACTICE[G];
+    const given = coachSystem(G, [first, last])[1] + GROUPS[G].fixed;
+    const pointers = [...given.matchAll(/\brows? (\d+(?:(?:, | and |–)\d+)*)/gi)].map(([, list]) => list!);
+    expect(pointers.length).toBeGreaterThan(30);
+    const numbers = pointers.flatMap((list) => list.split(/, | and /)).flatMap((part) => {
+      const [from, to = from] = part.split("–").map(Number);
+      return Array.from({ length: to! - from! + 1 }, (_, i) => from! + i);
+    });
+    expect(numbers.filter((n) => n >= first && n <= last)).toEqual([]);
   });
 });

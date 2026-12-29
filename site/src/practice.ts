@@ -12,6 +12,20 @@ export interface Topic {
   denies?: string;
 }
 
+/** The first and last numbers of the rows that pull request #552 added to the end of each bank's first table, which say
+ *  what members answer to the bank's own replies. Haiku's training leaves them out, to keep its requests short
+ *  (blueprint #391, D13). Rows added since then stay in, so the range is closed. The Hebrew Israelites' bank came with
+ *  such rows of its own. */
+export const GATHERED_FOR_PRACTICE: Record<GroupId, [number, number]> = {
+  islam: [79, 112],
+  "jehovahs-witnesses": [67, 92],
+  "jewish-people": [52, 82],
+  atheism: [81, 104],
+  "icon-veneration": [60, 79],
+  "latter-day-saints": [21, 41],
+  "hebrew-israelites": [112, 146],
+};
+
 export const PRACTICE_TOPICS: Record<GroupId, Topic[]> = {
   islam: [
     { id: "bible-changed", name: "Was the Bible changed?", rows: [4, 8, 10, 15, 18, 20, 26, 31, 32, 33, 34, 41, 42, 46, 79, 80, 83] },
@@ -24,7 +38,7 @@ export const PRACTICE_TOPICS: Record<GroupId, Topic[]> = {
   ],
   "jehovahs-witnesses": [
     { id: "memorial", name: "The Memorial bread and wine", rows: [1, 2, 8, 11, 12, 15, 20, 21, 22, 24, 30, 31, 32, 67, 68, 69, 70] },
-    { id: "john-6", name: "Eating his flesh (John 6)", rows: [3, 4, 5, 25, 70] },
+    { id: "john-6", name: "Eating his flesh (John 6)", rows: [3, 4, 5, 25, 70, 94, 96, 98, 102, 103, 201] },
     { id: "anointed", name: "Who are the anointed?", rows: [2, 4, 6, 7, 9, 10, 13, 16, 19, 23, 30, 31, 32, 33, 68, 70, 71, 72, 73, 74] },
     { id: "jesus-michael", name: "Is Jesus Almighty God, or Michael?", rows: [35, 41, 42, 45, 46, 59, 60, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87] },
     { id: "organization", name: "Trust the organization or the Bible?", rows: [17, 34, 47, 48, 55, 56, 57, 58, 74, 88, 89, 90, 91] },

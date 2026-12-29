@@ -46,7 +46,7 @@ function fakeEnv(written: Written[], extra: Partial<Env>): Env {
   };
   const DB = {
     prepare: (sql: string) => statement(sql),
-    batch: async (all: Written[]) => all.map((s) => (keep(s), { meta: { changes: 1 } })),
+    batch: async (all: Written[]) => all.map((s) => (keep(s), { results: [], meta: { changes: 1 } })),
   };
   return { DB, OWNER_TOKEN: OWNER, ANTHROPIC_API_KEY: "", ...extra } as unknown as Env;
 }
@@ -105,8 +105,8 @@ afterEach(() => {
 });
 
 describe("C1: the roles the site writes to the usage table", () => {
-  it("names coach and listen as the roles it writes, and router and member as legacy", () => {
-    expect([...USAGE_ROLES].sort()).toEqual(["coach", "listen"]);
+  it("names coach, listen and ahead as the roles it writes, and router and member as legacy", () => {
+    expect([...USAGE_ROLES].sort()).toEqual(["ahead", "coach", "listen"]);
     expect([...LEGACY_USAGE_ROLES].sort()).toEqual(["member", "router"]);
   });
 

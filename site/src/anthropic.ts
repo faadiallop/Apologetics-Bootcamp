@@ -5,9 +5,11 @@ import { coachSystem, practiceSystem } from "./materials";
 import type { Part } from "./materials";
 import { DRILLS, SAVE_SCHEMAS, SAVE_TOOLS, combineSaves, forTheTool, saveFrom } from "./card";
 import type { GroupId, SaveTool } from "./card";
-import { PRACTICE_TOPICS, bankClaims, ownMaterial, practiceMembers } from "./practice";
+import { GATHERED_FOR_PRACTICE, PRACTICE_TOPICS, bankClaims, ownMaterial, practiceMembers } from "./practice";
 import type { Mode } from "./sittings";
-import { COACH_MODEL } from "./pricing";
+import { coachFor } from "./coach";
+import { isHaiku } from "./coach-name.mjs";
+import type { Coach } from "./coach";
 import type { Usage } from "./pricing";
 import type { ChatMessage } from "./round";
 import { toolMarkupFilter } from "./markup";
@@ -21,7 +23,8 @@ import type { Ended } from "./ending";
 import type { Claim } from "./ending-parts.mjs";
 import type { OwnKept } from "./own-answers";
 
-export type Record = (role: "coach", model: string, usage: Usage) => void;
+/** requests: what each request used, where one call made several (the local bridge); usage is their sum. */
+export type Record = (role: "coach", model: string, usage: Usage, requests?: Usage[]) => void;
 
 const ENDINGS: { [how: string]: string } = {
   "goal met": "the round's goal was met, and the member left",
@@ -149,7 +152,7 @@ export function practiceTools(groupId: GroupId): Anthropic.Tool[] {
             description: "The moment that stalled: a claim he made for his side, or a question, not an answer to it, copied word for word from the line of his where it stalled, " +
               "at least six words in a row as he said them. Never words of theirs, and never words joined from two of his lines.",
           },
-          row: { type: "integer", description: "The number of the row of the group's response bank that answers that moment: a row whose member's words make that same claim, never a row on another point of his. 0 when no row answers it." },
+          row: { type: "integer", description: "The number of the row of the group's response bank that answers that moment: a row whose member's words make that same claim, never a row on another point of his, nor one whose answer tells them to give an argument without giving it. 0 when no row answers it." },
           row_says: { type: "string", description: "What the member says in that row, the bank's first cell, copied word for word: at least six words in a row, or all of it when it is shorter. Those words make the claim you quoted; if they make another point of his, choose the row whose words make it, or another moment that a row makes." },
           next_words: { type: "string", description: "A few of their next words to him after that moment, copied exactly as they said them from their first turn after it. Empty when they said none." },
           answer: { type: "string", description: "That row's answer, in one or two plain spoken sentences to them, adding nothing to the row. Do not say whether they gave it. Empty when no row answers the moment and you give your own in own_answer." },
@@ -189,13 +192,14 @@ export const CARD_AND_THINKING_ROOM_TOKENS = 16000;
 
 const cachedForAnHour = (text: string) => ({ type: "text" as const, text, cache_control: { type: "ephemeral" as const, ttl: "1h" as const } });
 
-export function coachRequest(groupId: string, mode: Mode = "training", part: Part = "member") {
-  const blocks: string[] = mode === "practice" ? practiceSystem(groupId, part) : coachSystem(groupId);
+export function coachRequest(groupId: string, mode: Mode = "training", part: Part = "member", coach: Coach = coachFor(mode)) {
+  const blocks: string[] = mode === "practice" ? practiceSystem(groupId, part) : coachSystem(groupId, isHaiku(coach) ? GATHERED_FOR_PRACTICE[groupId as GroupId] : undefined);
+  if (coach.helps) blocks[0] += "\n\nThe rules in this system prompt hold for the whole conversation.";
   return {
-    model: COACH_MODEL,
+    model: coach.model,
     max_tokens: CARD_AND_THINKING_ROOM_TOKENS,
-    output_config: { effort: "low" as const },
-    thinking: { type: "adaptive" as const },
+    output_config: { effort: coach.effort },
+    thinking: { type: coach.thinking ? ("adaptive" as const) : ("disabled" as const) },
     // With the cache on the conversation (makeModels), the coach's three make four, the most the API takes.
     system: blocks.map(cachedForAnHour),
     tools: mode === "practice" ? practiceTools(groupId as GroupId) : TOOLS,
@@ -233,7 +237,7 @@ export const CHECKED = {
   noBasis: "That answer names nothing it rests on, or a row that is not there." + note("call check_point again with the same moment and own_answer, and in rests_on the bank rows, rows of their answers and verses it rests on, each one there; or choose another moment of his that a row of the bank answers. Say nothing yourself."),
   noVerse: "A verse you named is not in the list of verses." + note("call check_point again with the same moment, and in rests_on only references that are in the group's materials, written with the full book name, as in the list: for example Isaiah 53:5. Say nothing yourself."),
   ownWords: "That answer holds quotation marks or a chapter and verse." + note("call check_point again with the same moment, and own_answer and try_saying in plain words: no quotation marks in either, and no chapter and verse that is not in rests_on, since the website says each verse's words itself. Say nothing yourself."),
-  anotherClaims: "That answer is to another claim, not to the words you quoted." + note("choose again, and call check_point. If a row's member makes the claim in those words, give that row, its member's words copied word for word, and its answer. If no row does, give row 0, an own_answer to those very words, and what it rests on in rests_on. Or quote instead the line of his that your answer does take up. With a new answer give new words to try that go with it. Say nothing yourself."),
+  anotherClaims: "That answer is to another claim, not to the words you quoted." + note("choose again, and call check_point. If a row's member makes the claim in those words, and its answer does not just tell them to give an argument, give that row, its member's words copied word for word, and its answer. If no row does, give row 0, an own_answer to those very words, and what it rests on in rests_on. Or quote instead the line of his that your answer does take up. With a new answer give new words to try that go with it. Say nothing yourself."),
   noRow: "That row is not in the group's response bank." + note("call check_point again with the same claim and the number of the row that answers it, that row's member's words copied word for word, and its answer; if no row answers it, choose another claim of his that a row answers. Say nothing yourself."),
   noClaim: "That claim can't be used either, so the coaching goes on without one." + note("now call end_practice with the parts of the ending. Say nothing yourself: the website says the ending."),
   answerFirst: "Not yet." + note("call answer_last_words first, alone, with his answer to the point they made in their last words, in one sentence. Say nothing yourself: the website asks for the rest once it has it."),
@@ -269,6 +273,7 @@ export const hintNote = (words: string[]) =>
 export interface CoachResponse {
   model: string;
   usage: Usage;
+  requests?: Usage[];
   stop_reason: string | null;
   content: Anthropic.ContentBlock[];
   /** From the local bridge, which answers the ending's tools within its run: the ending it took, and what the search
@@ -289,10 +294,12 @@ export type CallCoach = (messages: Anthropic.MessageParam[], onText: (delta: str
 
 const offered = (request: ReturnType<typeof coachRequest>) => new Set(request.tools.map((t) => t.name));
 
-export function makeModels(apiKey: string, groupId: string, record: Record, mode: Mode = "training", findAnswer?: AnswerCheck, fits?: FitCheck): Models {
+export function makeModels(apiKey: string, groupId: string, record: Record, mode: Mode = "training", findAnswer?: AnswerCheck, fits?: FitCheck, wanted: () => boolean = () => true, coach: Coach = coachFor(mode)): Models {
   const client = new Anthropic({ apiKey });
-  const request = coachRequest(groupId, mode), coaching = coachRequest(groupId, mode, "coach");
+  const request = coachRequest(groupId, mode, "member", coach), coaching = coachRequest(groupId, mode, "coach", coach);
   const models = coachWith(record, offered(request), practiceGroup(groupId, mode), async (messages, onText, _replies, { part }) => {
+    // A reply that has been thrown away asks him for nothing further.
+    if (!wanted()) throw new Error("The reply was thrown away.");
     const stream = client.messages.stream({
       ...(part === "coach" ? coaching : request),
       // The conversation so far is cached as well, for five minutes, up to its last message, so each
@@ -303,6 +310,7 @@ export function makeModels(apiKey: string, groupId: string, record: Record, mode
     stream.on("text", onText);
     return stream.finalMessage();
   }, findAnswer, false, fits);
+  models.helps = coach.helps;
   if (mode !== "practice") return models;
   // No answer is asked for: the API reads the request, keeps its system blocks in the cache, and stops.
   const warm = async () => {
@@ -338,17 +346,18 @@ const lastWords = (history: { role: string; content: string }[]) =>
 
 /** The coach through the local bridge (local/coach-bridge.mjs), which runs it in Claude Code and answers the
  *  ending's tools itself, within the run. findAnswer is asked only for a coaching made ready (src/prepared.ts). */
-export function makeBridgeModels(url: string, sessionId: string, groupId: string, record: Record, mode: Mode = "training", findAnswer?: AnswerCheck): Models {
-  const request = coachRequest(groupId, mode), coaching = coachRequest(groupId, mode, "coach");
+export function makeBridgeModels(url: string, sessionId: string, groupId: string, record: Record, mode: Mode = "training", findAnswer?: AnswerCheck, coach: Coach = coachFor(mode),
+  ready: (startedMs: number) => void = () => {}): Models {
+  const request = coachRequest(groupId, mode, "member", coach), coaching = coachRequest(groupId, mode, "coach", coach);
   const { model, tools } = request;
-  return coachWith(record, offered(request), practiceGroup(groupId, mode), async (messages, onText, replies, { part, answered, closing, aside, answer }) => {
+  const models = coachWith(record, offered(request), practiceGroup(groupId, mode), async (messages, onText, replies, { part, answered, closing, aside, answer }) => {
     const checkLines = conversationLines(messages.map((m) => ({
       role: m.role === "user" ? "user" : "assistant", content: typeof m.content === "string" ? m.content : "" })));
     const res = await fetch(url.replace(/\/$/, "") + "/coach", {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({
-        session: sessionId, model, system: (part === "coach" ? coaching : request).system.map((s) => s.text), tools,
+        session: sessionId, model, effort: coach.effort, thinking: coach.thinking, system: (part === "coach" ? coaching : request).system.map((s) => s.text), tools,
         replies, checked: CHECKED,
         // The bridge judges the ending's parts and runs the check itself, within the run: this request, with the
         // answer and the conversation put in their places, the conversation's lines, and the bank's row numbers.
@@ -376,8 +385,9 @@ export function makeBridgeModels(url: string, sessionId: string, groupId: string
         const line = held.slice(0, at).trim();
         held = held.slice(at + 1);
         if (!line) continue;
-        const m = JSON.parse(line) as { text?: string; answered?: string; closing?: Taken; done?: CoachResponse; error?: string };
+        const m = JSON.parse(line) as { ready?: number; text?: string; answered?: string; closing?: Taken; done?: CoachResponse; error?: string };
         if (m.error) throw new Error("The local coach failed: " + m.error);
+        if (typeof m.ready === "number") ready(m.ready);
         if (typeof m.answered === "string") answered(m.answered);
         if (m.closing) closing(m.closing);
         if (typeof m.text === "string") onText(m.text);
@@ -386,6 +396,8 @@ export function makeBridgeModels(url: string, sessionId: string, groupId: string
     }
     throw new Error("The local coach bridge closed before the coach finished.");
   }, findAnswer, true);
+  models.helps = coach.helps;
+  return models;
 }
 
 /** An answer of his own as it is kept for the owner (src/own-answers.ts): what it rests on, one to a line. */
@@ -552,13 +564,14 @@ export function coachWith(record: Record, tools: Set<string>, group: GroupId | u
             aside: Boolean(leaving),
           });
           const res = await calling;
-          record("coach", res.model, res.usage);
+          record("coach", res.model, res.usage, res.requests);
           if (taken) return;
           spoken.flush();
           if (hint && !live) hold?.push(opening);
           hold?.end(!res.content.some((b) => b.type === "tool_use" && ENDING_TOOLS.includes(b.name)));
           if (res.stop_reason === "refusal") {
             refused = !member;
+            reply.refusedWords = true;
             return;
           }
           const cutOff = res.stop_reason === "max_tokens";
