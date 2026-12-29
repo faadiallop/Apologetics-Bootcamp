@@ -78,6 +78,24 @@ function replayConversationPrompt(earlier, words) {
   return `[Site note, not said by the trainee: the conversation so far, which you had with him before now:]\n\n${before}\n\n[His newest words follow.]\n\n${words}`;
 }
 
+/** Whether an address is this machine's own, 127.0.0.1: where the free check's stand-in for Anthropic listens. */
+function onThisMachine(address) {
+  try { return new URL(address).hostname === "127.0.0.1"; } catch { return false; }
+}
+
+/** Claude Code's environment. No key and no address of the machine's is passed on, so that nothing is billed to a key.
+ *  The one exception is a stand-in on this machine: it is given one fixed word as the key, and no sign-in. */
+function claudeEnv() {
+  const env = { ...process.env };
+  const address = env.ANTHROPIC_BASE_URL;
+  for (const k of ["ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "ANTHROPIC_BASE_URL", "CLAUDECODE", "CLAUDE_CODE_ENTRYPOINT", "CLAUDE_CODE_EXTRA_BODY"]) delete env[k];
+  if (onThisMachine(address)) {
+    for (const k of ["CLAUDE_CODE_OAUTH_TOKEN", "CLAUDE_CODE_USE_BEDROCK", "CLAUDE_CODE_USE_VERTEX", "CLAUDE_CODE_USE_FOUNDRY"]) delete env[k];
+    Object.assign(env, { ANTHROPIC_BASE_URL: address, ANTHROPIC_API_KEY: "stand-in" });
+  }
+  return env;
+}
+
 // Each message of a run reports what it used when it ends; a run stopped early never gives its total.
 function addUsage(sum, used) {
   for (const [key, value] of Object.entries(used ?? {})) {
@@ -116,8 +134,7 @@ function runCoach(body, write) {
       "--output-format", "stream-json", "--verbose", "--include-partial-messages"];
     if (resume) args.push("--resume", resume, "--fork-session");
 
-    const env = { ...process.env };
-    for (const k of ["ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "ANTHROPIC_BASE_URL", "CLAUDECODE", "CLAUDE_CODE_ENTRYPOINT", "CLAUDE_CODE_EXTRA_BODY"]) delete env[k];
+    const env = claudeEnv();
     // Claude Code has no switch that turns Haiku's thinking off, so a coach without it has the field added to every request.
     if (body.thinking === false) env.CLAUDE_CODE_EXTRA_BODY = JSON.stringify({ thinking: { type: "disabled" } });
     const child = spawn(CLAUDE, args, { cwd: WORK, env, stdio: ["pipe", "pipe", "pipe"] });

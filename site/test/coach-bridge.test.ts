@@ -14,7 +14,7 @@ const calls = join(root, "calls.jsonl");
 const checkAnswer = join(root, "check-answer.txt");
 
 type Line = Record<string, unknown> | { checkSpoken: true } | { waitMs: number } | { checkPoint: Record<string, unknown> } | { endPractice: Record<string, unknown> };
-type Call = { args: string[]; stdin: string; spoken: boolean | null; answered: string[]; extraBody: string | null };
+type Call = { args: string[]; stdin: string; spoken: boolean | null; answered: string[]; extraBody: string | null; env: { [name: string]: string } };
 
 writeFileSync(
   fakeScript,
@@ -44,7 +44,7 @@ for (const line of JSON.parse(readFileSync(${JSON.stringify(scriptedOutput)}, "u
   } else if (line.waitMs) await new Promise((r) => setTimeout(r, line.waitMs));
   else process.stdout.write(JSON.stringify(line) + "\\n");
 }
-appendFileSync(${JSON.stringify(calls)}, JSON.stringify({ args, stdin, spoken, answered, extraBody: process.env.CLAUDE_CODE_EXTRA_BODY ?? null }) + "\\n");
+appendFileSync(${JSON.stringify(calls)}, JSON.stringify({ args, stdin, spoken, answered, extraBody: process.env.CLAUDE_CODE_EXTRA_BODY ?? null, env: Object.fromEntries(Object.entries(process.env).filter(([name]) => /^(ANTHROPIC|CLAUDE)_/.test(name))) }) + "\\n");
 `,
 );
 writeFileSync(fakeClaude, `#!/bin/sh\nexec ${JSON.stringify(process.execPath)} ${JSON.stringify(fakeScript)} "$@"\n`);
@@ -63,19 +63,27 @@ function freePort(): Promise<number> {
   });
 }
 
-beforeAll(async () => {
+/** A bridge over the stand-in, with an empty Claude config folder, and whatever else its environment is to hold. */
+async function startBridge(more: Record<string, string> = {}) {
   const port = await freePort();
-  base = `http://127.0.0.1:${port}`;
-  const bridgeTmp = join(root, "tmp");
-  mkdirSync(bridgeTmp);
-  bridge = spawn(process.execPath, [join(__dirname, "..", "local", "coach-bridge.mjs")], {
-    env: { ...process.env, COACH_BRIDGE_PORT: String(port), CLAUDE_BIN: fakeClaude, TMPDIR: bridgeTmp, POINT_CHECK_API_KEY: "", SITE_TEST_ANTHROPIC_API_KEY: "", CLAUDE_CODE_EXTRA_BODY: '{"thinking":{"type":"disabled"},"from":"the machine"}' },
+  const url = `http://127.0.0.1:${port}`;
+  const bridgeTmp = mkdtempSync(join(root, "tmp-"));
+  const config = mkdtempSync(join(root, "config-"));
+  const process_ = spawn(process.execPath, [join(__dirname, "..", "local", "coach-bridge.mjs")], {
+    env: { ...process.env, COACH_BRIDGE_PORT: String(port), CLAUDE_BIN: fakeClaude, TMPDIR: bridgeTmp, CLAUDE_CONFIG_DIR: config, POINT_CHECK_API_KEY: "", SITE_TEST_ANTHROPIC_API_KEY: "", ...more },
     stdio: ["ignore", "pipe", "pipe"],
   });
   await new Promise<void>((resolve, reject) => {
-    bridge.stdout!.on("data", (d) => { if (String(d).includes("listening")) resolve(); });
-    bridge.on("exit", (code) => reject(new Error(`the bridge exited (${code})`)));
+    process_.stdout!.on("data", (d) => { if (String(d).includes("listening")) resolve(); });
+    process_.on("exit", (code) => reject(new Error(`the bridge exited (${code})`)));
   });
+  return { process: process_, url, config };
+}
+
+beforeAll(async () => {
+  const started = await startBridge({ CLAUDE_CODE_EXTRA_BODY: '{"thinking":{"type":"disabled"},"from":"the machine"}' });
+  bridge = started.process;
+  base = started.url;
 }, 20000);
 
 afterAll(() => {
@@ -440,4 +448,38 @@ describe("what the bridge hands back of a turn", () => {
     const { lines } = await turn("bridge-unnamed", [{ role: "user", content: "Hello, coach." }], sayOnly("s", "Welcome."), { model: "claude-haiku-5-5" });
     expect(lines.find((l) => l.done)!.done.model).toBe("claude-haiku-5-5");
   }, 20000);
+});
+
+// Blueprint #391, T3. The free check's stand-in for Anthropic is on this machine; nothing else is let through.
+describe("the address and key Claude Code is given", () => {
+  const MACHINE = { ANTHROPIC_API_KEY: "sk-ant-the-machines", ANTHROPIC_AUTH_TOKEN: "the machine's token" };
+
+  async function given(address: string) {
+    const other = await startBridge({ ...MACHINE, CLAUDE_CODE_OAUTH_TOKEN: "the sign-in", ANTHROPIC_BASE_URL: address, CLAUDE_CODE_USE_BEDROCK: "1" });
+    const usual = base;
+    base = other.url;
+    try {
+      return (await turn(`address-${address}`, [{ role: "user", content: "Hello, coach." }], sayOnly("s", "Welcome."))).call.env;
+    } finally {
+      base = usual;
+      other.process.kill();
+    }
+  }
+
+  it("C14: an address on 127.0.0.1 goes through with one fixed word as the key, and no sign-in", async () => {
+    const env = await given("http://127.0.0.1:9");
+    expect(env.ANTHROPIC_BASE_URL).toBe("http://127.0.0.1:9");
+    expect(env.ANTHROPIC_API_KEY).toBe("stand-in");
+    expect(env).not.toHaveProperty("ANTHROPIC_AUTH_TOKEN");
+    expect(env).not.toHaveProperty("CLAUDE_CODE_OAUTH_TOKEN");
+    expect(env).not.toHaveProperty("CLAUDE_CODE_USE_BEDROCK");
+  }, 20000);
+
+  it.each(["https://api.anthropic.com", "http://127.0.0.1.example.com", "http://127.0.0.1@example.com", "not an address"])(
+    "C14: any other address is left out, and no key is given (%s)", async (address) => {
+      const env = await given(address);
+      expect(env).not.toHaveProperty("ANTHROPIC_BASE_URL");
+      expect(env).not.toHaveProperty("ANTHROPIC_API_KEY");
+      expect(env).not.toHaveProperty("ANTHROPIC_AUTH_TOKEN");
+    }, 20000);
 });
