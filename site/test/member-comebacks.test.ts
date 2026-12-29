@@ -19,6 +19,7 @@ const ANSWERED: Record<GroupId, Record<string, string[]>> = {
   },
   "jehovahs-witnesses": {
     "memorial": ["Matt. 26:27", "1 Cor. 11:26"],
+    "john-6": ["John 6:51", "John 6:53-54", "John 6:66"],
     "anointed": ["Isa. 56:6", "John 10:16", "Rom. 8:9"],
     "jesus-michael": ["Isa. 43:10", "John 17:3", "John 20:28", "Heb. 1:5", "Jude 9", "Heb. 1:6", "Rev. 19:10", "John 5:23", "John 8:58", "Ps. 89:27", "Col. 1:16", "John 1:3"],
     "organization": ["John 6:68"],
