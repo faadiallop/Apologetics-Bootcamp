@@ -21,12 +21,14 @@ import { costMicros, hearCostMicros, streamCostMicros } from "./pricing";
 import type { Usage, UsageRole } from "./pricing";
 import { check, daysLeftInMonth, limitsFromEnv, siteDailyAllowance } from "./quota";
 import type { Spend } from "./quota";
-import { CAPS, IDLE_MS, SITTINGS_A_DAY, closesAfter, ensureSittings, idle, latestSitting, listened, plan, refusal, sittingAndStarted, sittingsLeft, sittingsStarted, utcDay } from "./sittings";
+import { CAPS, IDLE_MS, SITTINGS_A_DAY, closesAfter, ensureSittings, idle, latestSitting, listened, plan, refusal, sittingAndStarted, sittingsLeft, sittingsMade, sittingsStarted, sittingsToMake, utcDay } from "./sittings";
 import type { Plan, Sitting } from "./sittings";
 import { ensureOwnAnswers, keepOwnAnswer, newestOwnAnswers, withoutNames } from "./own-answers";
 import { givenNames } from "./given-names";
 import { keepWait, onceAMinute, timesToTell } from "./waits";
 import { keepSooner, soonerFigures } from "./sooner";
+import { readOne } from "./read";
+import type { Read } from "./read";
 
 export interface Env {
   DB: D1Database;
@@ -134,9 +136,9 @@ async function killed(env: Env): Promise<boolean> {
   return row?.value === "1";
 }
 
-async function spendSoFar(env: Env, user: string, now: Date): Promise<Spend> {
+function spendRead(env: Env, user: string, now: Date): Read<Spend> {
   const today = day(now);
-  const totals = await env.DB.prepare(
+  const statement = env.DB.prepare(
     `SELECT
        COALESCE(SUM(CASE WHEN user_id = ?1 AND day = ?2 THEN cost_micros END), 0) AS userDay,
        COALESCE(SUM(CASE WHEN user_id = ?1 THEN cost_micros END), 0) AS userMonth,
@@ -145,16 +147,23 @@ async function spendSoFar(env: Env, user: string, now: Date): Promise<Spend> {
        COUNT(DISTINCT CASE WHEN user_id = ?1 AND role = 'coach' AND at > ?4 THEN at END) AS turnsLastMinute
      FROM usage WHERE day >= ?3`,
   )
-    .bind(user, today, today.slice(0, 8) + "01", now.getTime() - 60_000, OWNER)
-    .first<Spend>();
+    .bind(user, today, today.slice(0, 8) + "01", now.getTime() - 60_000, OWNER);
   return {
-    userDay: totals?.userDay ?? 0,
-    userMonth: totals?.userMonth ?? 0,
-    siteDay: totals?.siteDay ?? 0,
-    siteMonth: totals?.siteMonth ?? 0,
-    turnsLastMinute: totals?.turnsLastMinute ?? 0,
+    statement,
+    from: (row) => {
+      const totals = row as Spend | null;
+      return {
+        userDay: totals?.userDay ?? 0,
+        userMonth: totals?.userMonth ?? 0,
+        siteDay: totals?.siteDay ?? 0,
+        siteMonth: totals?.siteMonth ?? 0,
+        turnsLastMinute: totals?.turnsLastMinute ?? 0,
+      };
+    },
   };
 }
+
+const spendSoFar = (env: Env, user: string, now: Date) => readOne(spendRead(env, user, now));
 
 const parsed = (text: string | null | undefined): Record<string, unknown> | null => {
   if (!text) return null;
@@ -166,24 +175,41 @@ const parsed = (text: string | null | undefined): Record<string, unknown> | null
   }
 };
 
-// His newest card for the group, and with it, where asked, his newest training session for the group.
-async function newestCard(env: Env, user: string, group: string, withTraining = false) {
+// A newer session of his than the one asked, for its group, and whether that one is of the same training. A training
+// begun on a device that held none of his sessions is a training apart. asked and user say where each is in the query.
+const newerThan = (asked: string, user: string) =>
+  `SELECT newer.id, COALESCE(json_extract(newer.state, '$.first'), newer.id) =
+            COALESCE(CASE WHEN own.state != '' THEN json_extract(own.state, '$.first') END, own.id) AS same
+   FROM sessions AS newer JOIN sessions AS own ON own.user_id = newer.user_id AND own.grp = newer.grp
+   WHERE own.id = ${asked} AND own.user_id = ${user} AND newer.updated_at > own.updated_at AND newer.state != ''
+     AND own.id NOT LIKE '${PRACTICE_ID}%' AND newer.id NOT LIKE '${PRACTICE_ID}%'
+   ORDER BY newer.updated_at DESC LIMIT 1`;
+// The session a turn goes on in: the newest one, or else the one asked. A turn that may not go on in it is refused.
+const goesOnFrom = (asked: string, user: string) => `COALESCE((SELECT id FROM (${newerThan(asked, user)})), ${asked})`;
+
+// His newest card for the group, and with it, where asked, his newest training session for the group. The group is the
+// one given, or that of the session a turn goes on in from the one given.
+function cardRead(env: Env, user: string, of: { group: string } | { session: string }, withTraining = false) {
+  const group = "group" in of ? "?2" : `(SELECT grp FROM sessions WHERE id = ${goesOnFrom("?2", "?1")} AND user_id = ?1)`;
   const training = withTraining
-    ? `SELECT id, state FROM sessions WHERE user_id = ?1 AND grp = ?2 AND state != '' AND id NOT LIKE '${PRACTICE_ID}%' ORDER BY updated_at DESC LIMIT 1`
+    ? `SELECT id, state FROM sessions WHERE user_id = ?1 AND grp = ${group} AND state != '' AND id NOT LIKE '${PRACTICE_ID}%' ORDER BY updated_at DESC LIMIT 1`
     : "SELECT NULL AS id, NULL AS state";
-  const row = await env.DB.prepare(
-    `SELECT (SELECT body FROM cards WHERE user_id = ?1 AND grp = ?2 ORDER BY saved_at DESC LIMIT 1) AS body,
-       (SELECT fields FROM cards WHERE user_id = ?1 AND grp = ?2 AND fields IS NOT NULL ORDER BY saved_at DESC LIMIT 1) AS fields,
-       training.state AS training
-     FROM (SELECT 1) LEFT JOIN (${training}) AS training ON 1`,
-  )
-    .bind(user, group)
-    .first<{ body: string | null; fields: string | null; training: string | null }>();
-  const fields = parsed(row?.fields);
   return {
-    body: row?.body ?? null,
-    fields: fields && withCounts(fields),
-    training: row?.training ? (JSON.parse(row.training) as Session) : null,
+    statement: env.DB.prepare(
+      `SELECT (SELECT body FROM cards WHERE user_id = ?1 AND grp = ${group} ORDER BY saved_at DESC LIMIT 1) AS body,
+         (SELECT fields FROM cards WHERE user_id = ?1 AND grp = ${group} AND fields IS NOT NULL ORDER BY saved_at DESC LIMIT 1) AS fields,
+         training.state AS training
+       FROM (SELECT 1) LEFT JOIN (${training}) AS training ON 1`,
+    ).bind(user, "group" in of ? of.group : of.session),
+    from: (found: unknown) => {
+      const row = found as { body: string | null; fields: string | null; training: string | null } | null;
+      const fields = parsed(row?.fields);
+      return {
+        body: row?.body ?? null,
+        fields: fields && withCounts(fields),
+        training: row?.training ? (JSON.parse(row.training) as Session) : null,
+      };
+    },
   };
 }
 
@@ -224,39 +250,41 @@ const event = (body: unknown) => new TextEncoder().encode(`data: ${JSON.stringif
 
 type SessionRow = { grp: string; state: string; turns: number; updated_at: number };
 
-async function ownSession(env: Env, user: User, id: string): Promise<SessionRow | Response> {
-  const row = await env.DB.prepare("SELECT grp, state, turns, updated_at FROM sessions WHERE id = ? AND user_id = ?")
-    .bind(id, user.id)
-    .first<SessionRow>();
-  if (!row) return json({ error: "That session was not found.", reason: "expired" }, 404);
-  if (!row.state) return json({ error: "That session has ended. Start a new one; your card carries your progress over.", reason: "expired" }, 410);
-  return row;
+// His session of that id; followed, the one a turn goes on in from it.
+function sessionRead(env: Env, user: User, id: string, followed = false): Read<SessionRow | Response> {
+  return {
+    statement: env.DB.prepare(`SELECT grp, state, turns, updated_at FROM sessions WHERE id = ${followed ? goesOnFrom("?1", "?2") : "?1"} AND user_id = ?2`).bind(id, user.id),
+    from: (found) => {
+      const row = found as SessionRow | null;
+      if (!row) return json({ error: "That session was not found.", reason: "expired" }, 404);
+      if (!row.state) return json({ error: "That session has ended. Start a new one; your card carries your progress over.", reason: "expired" }, 410);
+      return row;
+    },
+  };
 }
 
-// Whether training is paused, and with it whether he has a newer session than this one for its group, and whether that
-// one is of the same training. A training begun on a device that held none of his sessions is a training apart.
-async function standing(env: Env, user: User, id: string): Promise<{ paused: boolean; newer: string | null; same: boolean }> {
-  const row = await env.DB.prepare(
-    `SELECT (SELECT value FROM settings WHERE key = 'kill') AS paused, found.id AS newer, found.same
-     FROM (SELECT 1) LEFT JOIN (
-       SELECT newer.id, COALESCE(json_extract(newer.state, '$.first'), newer.id) =
-                COALESCE(CASE WHEN own.state != '' THEN json_extract(own.state, '$.first') END, own.id) AS same
-       FROM sessions AS newer JOIN sessions AS own ON own.user_id = newer.user_id AND own.grp = newer.grp
-       WHERE own.id = ?1 AND own.user_id = ?2 AND newer.updated_at > own.updated_at AND newer.state != ''
-         AND own.id NOT LIKE ?3 AND newer.id NOT LIKE ?3
-       ORDER BY newer.updated_at DESC LIMIT 1) AS found ON 1`,
-  )
-    .bind(id, user.id, PRACTICE_ID + "%")
-    .first<{ paused: string | null; newer: string | null; same: number | null }>();
-  return { paused: row?.paused === "1", newer: row?.newer ?? null, same: Boolean(row?.same) };
+// Whether training is paused, and with it whether he has a newer session than this one.
+function standingRead(env: Env, user: User, id: string): Read<{ paused: boolean; newer: string | null; same: boolean }> {
+  return {
+    statement: env.DB.prepare(
+      `SELECT (SELECT value FROM settings WHERE key = 'kill') AS paused, found.id AS newer, found.same
+       FROM (SELECT 1) LEFT JOIN (${newerThan("?1", "?2")}) AS found ON 1`,
+    ).bind(id, user.id),
+    from: (found) => {
+      const row = found as { paused: string | null; newer: string | null; same: number | null } | null;
+      return { paused: row?.paused === "1", newer: row?.newer ?? null, same: Boolean(row?.same) };
+    },
+  };
 }
+
+const standing = (env: Env, user: User, id: string) => readOne(standingRead(env, user, id));
 
 /** Where his words, or the sound of them, go: the newest session of the same training. */
 const goesOnIn = (stands: { newer: string | null; same: boolean }, id: string) => (stands.newer && stands.same ? stands.newer : id);
 
 async function sessionStands(env: Env, user: User, url: URL): Promise<Response> {
   const id = url.searchParams.get("id") ?? "";
-  const found = await ownSession(env, user, id);
+  const found = await readOne(sessionRead(env, user, id));
   return found instanceof Response ? found : json({ group: found.grp, id: (await standing(env, user, id)).newer ?? id });
 }
 
@@ -312,11 +340,32 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
   const practice = !body?.session_id && body?.practice && typeof body.practice === "object" ? body.practice : null;
   if (!text && !resuming && !practice && !skipping) return json({ error: "Say something first." }, 400);
   if (text.length > MAX_MESSAGE) return json({ error: `Keep a message under ${MAX_MESSAGE} characters.` }, 400);
-  const stands = await standing(env, user, body?.session_id ?? "");
+  // All that the turn reads before the coach is asked is read here, in one batch (blueprint #554, D1). Nothing in the
+  // request has been weighed yet, so only text from it goes into a query. The database takes no object, so a request with
+  // one for its session fails here, as it always has.
+  const sent: unknown = body?.session_id;
+  if (typeof sent === "object" && sent !== null && !(Array.isArray(sent) && sent.every((v) => typeof v === "number")))
+    throw new TypeError("The session's id is not text.");
+  const askedId = typeof sent === "string" ? sent : "";
+  const now = new Date();
+  const reads = {
+    stands: standingRead(env, user, askedId),
+    own: sessionRead(env, user, askedId, true),
+    card: cardRead(env, user.id, sent ? { session: askedId } : { group: typeof body?.group === "string" ? body.group : "" }, !sent && !practice),
+    spend: spendRead(env, user.id, now),
+    // The owner has no sittings.
+    sitting: user.owner ? null : sittingAndStarted(env.DB, user.id, askedId, now, goesOnFrom),
+  };
+  const making = user.owner ? [] : sittingsToMake(env.DB);
+  const asking = [reads.stands, reads.own, reads.card, reads.spend, ...(reads.sitting ? [reads.sitting] : [])];
+  const answers = await env.DB.batch([...making, ...asking.map((r) => r.statement)]);
+  if (making.length) sittingsMade(env.DB);
+  const [standsRow, ownRow, cardRow, spendRow, sittingRow] = answers.slice(making.length).map((a) => a.results[0] ?? null);
+  const stands = reads.stands.from(standsRow);
+  const newest = () => reads.card.from(cardRow);
   if (stands.paused) return json({ error: "Training is paused for now.", reason: "paused" }, 503);
   if (noKey(env, request)) return json({ error: NO_KEY, reason: "no key" }, 503);
 
-  const now = new Date();
   const today = dayIn(now, zone);
   let id = body?.session_id;
   let group = body?.group ?? "";
@@ -329,7 +378,7 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
   if (id) {
     if (stands.newer && !resuming && !stands.same) return json({ error: TRAINED_SINCE, reason: "trained-since", session_id: id }, 409);
     id = stands.newer ?? id;
-    const found = await ownSession(env, user, id);
+    const found = reads.own.from(ownRow);
     if (found instanceof Response) return found;
     const row = found;
     group = row.grp;
@@ -351,13 +400,15 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
     text = PRACTICE_START;
   } else {
     if (!GROUPS[group]) return json({ error: "Choose a group first.", groups: Object.keys(GROUPS) }, 400);
+    // A list that names a group passes for it above, and the database takes no list.
+    if (typeof group !== "string") throw new TypeError("The group is not text.");
     id = crypto.randomUUID();
-    const newest = await newestCard(env, user.id, group, true);
-    session = newest.training ? nextSitting(newest.training, newest.body, newest.fields, today) : newSession(newest.body, today, newest.fields);
+    const card = newest();
+    session = card.training ? nextSitting(card.training, card.body, card.fields, today) : newSession(card.body, today, card.fields);
   }
 
   const limits = limitsFromEnv(env as Record<string, string | undefined>);
-  const before = await spendSoFar(env, user.id, now);
+  const before = reads.spend.from(spendRow);
   const verdict = check(limits, before, daysLeftInMonth(now), user.owner);
   if (!verdict.ok) {
     console.warn(JSON.stringify({ event: "limit reached", user: user.id, reason: verdict.reason }));
@@ -369,21 +420,20 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
   let sameConversation = Boolean(body?.session_id) && !resuming && body?.new_sitting !== true;
 
   // A new sitting of a training is a session of its own (blueprint #553, D1).
-  const nextFrom = async (left: string) => {
+  const nextFrom = (left: string) => {
     if ((session.mode ?? "training") !== "training") return;
-    const newest = await newestCard(env, user.id, group);
-    session = nextSitting({ ...session, roundStart: leftRound }, newest.body, newest.fields, today, session.first ?? left);
+    const card = newest();
+    session = nextSitting({ ...session, roundStart: leftRound }, card.body, card.fields, today, session.first ?? left);
     id = crypto.randomUUID();
     sameConversation = false;
   };
   // The owner has no sittings, so for him only the hour counts.
-  if (user.owner && body?.session_id && now.getTime() - lastTurnAt > IDLE_MS) await nextFrom(id!);
+  if (user.owner && body?.session_id && now.getTime() - lastTurnAt > IDLE_MS) nextFrom(id!);
 
   // The owner has no sittings. Anyone else's turn goes on in the session's open sitting, or starts one.
   let sitting: SittingTurn | null = null;
   if (!user.owner) {
-    await ensureSittings(env.DB);
-    const { latest, started } = await sittingAndStarted(env.DB, user.id, body?.session_id ? id! : "", now);
+    const { latest, started } = reads.sitting!.from(sittingRow);
     // A sitting that has closed is not carried on by the next words he says: only his tap on the page starts the next.
     if (latest && latest.closed_at !== null && body?.new_sitting !== true)
       return json({ error: SITTING_DONE, reason: "sitting-closed", session_id: body?.session_id }, 409);
@@ -398,9 +448,9 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
       }
     }
     if (!goesOn) sameConversation = false;
-    if (!goesOn && body?.session_id) await nextFrom(id!);
+    if (!goesOn && body?.session_id) nextFrom(id!);
     const mode = session.mode ?? "training";
-    const inProgress = mode === "practice" || session.roundStart !== null || (goesOn !== null && lessonUnderWay((await newestCard(env, user.id, group)).fields));
+    const inProgress = mode === "practice" || session.roundStart !== null || (goesOn !== null && lessonUnderWay(newest().fields));
     // A resume, an again or a practice's start carries none of his words, so it is not one of his turns.
     const his = resuming || practice || skipping ? 0 : 1;
     const counts = { turns: (goesOn?.turns ?? 0) + his, costMicros: goesOn?.cost_micros ?? 0, listenMs: goesOn?.listen_ms ?? 0, inProgress };
@@ -477,7 +527,7 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
   let cardWrite: { body: string; fields: string | null } | null = null;
   let partEnded = false;
   const keep: Keep = async (save, ended, member) => {
-    const newest = await newestCard(env, user.id, group);
+    const newest = await readOne(cardRead(env, user.id, { group }));
     const own = await env.DB.prepare("SELECT body, fields FROM cards WHERE session_id = ?")
       .bind(sessionId)
       .first<{ body: string; fields: string | null }>();

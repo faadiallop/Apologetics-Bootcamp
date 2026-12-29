@@ -11,7 +11,7 @@ function env(key: string | undefined): Env {
     all: async () => ({ results: [] }),
     run: async () => ({ meta: { changes: 1 } }),
   });
-  return { DB: { prepare: statement }, OWNER_TOKEN: OWNER, ANTHROPIC_API_KEY: key } as unknown as Env;
+  return { DB: { prepare: statement, batch: async (all: unknown[]) => all.map(() => ({ results: [] })) }, OWNER_TOKEN: OWNER, ANTHROPIC_API_KEY: key } as unknown as Env;
 }
 
 const post = (e: Env, path: string, body: unknown) =>

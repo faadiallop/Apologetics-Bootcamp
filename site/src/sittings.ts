@@ -1,4 +1,5 @@
 import { usd } from "./quota";
+import type { Read } from "./read";
 
 // A person's use is counted in sittings: a stretch of training, or a practice conversation,
 // counted when it starts, on the same UTC day and month as the dollar limits under it.
@@ -50,10 +51,14 @@ export const SITTINGS_TABLE = [
 
 // The release deploys the Worker with no database step, so the Worker makes the table itself.
 const made = new WeakSet<object>();
+/** The statements that still have to make it, for a caller that puts them in a batch of its own and then notes it made. */
+export const sittingsToMake = (db: D1Database): D1PreparedStatement[] => (made.has(db) ? [] : SITTINGS_TABLE.map((sql) => db.prepare(sql)));
+export const sittingsMade = (db: D1Database): void => void made.add(db);
 export async function ensureSittings(db: D1Database): Promise<void> {
-  if (made.has(db)) return;
-  await db.batch(SITTINGS_TABLE.map((sql) => db.prepare(sql)));
-  made.add(db);
+  const making = sittingsToMake(db);
+  if (!making.length) return;
+  await db.batch(making);
+  sittingsMade(db);
 }
 
 export interface Sitting {
@@ -100,20 +105,24 @@ export async function sittingsStarted(db: D1Database, user: string, now: Date): 
   return { today: row?.today ?? 0, month: row?.month ?? 0 };
 }
 
-/** The session's latest sitting, with the count of those he has begun, read in one trip. */
-export async function sittingAndStarted(db: D1Database, user: string, session: string, now: Date): Promise<{ latest: Sitting | null; started: Started }> {
+/** The session's latest sitting, with the count of those he has begun, in one row. goesOn says in SQL which session that
+ *  is, from the one asked and the user. */
+export function sittingAndStarted(db: D1Database, user: string, session: string, now: Date, goesOn: (session: string, user: string) => string): Read<{ latest: Sitting | null; started: Started }> {
   const today = utcDay(now);
-  const row = await db
-    .prepare(
-      `SELECT started.today, started.month, latest.id, latest.mode, latest.started_at, latest.last_at, latest.turns, latest.cost_micros, latest.listen_ms, latest.closed_at
-       FROM (SELECT COALESCE(SUM(CASE WHEN day = ?2 THEN 1 ELSE 0 END), 0) AS today, COUNT(*) AS month FROM sittings WHERE user_id = ?1 AND day >= ?3) AS started
-       LEFT JOIN (SELECT * FROM sittings WHERE user_id = ?1 AND session_id = ?4 ORDER BY id DESC LIMIT 1) AS latest ON 1`,
-    )
-    .bind(user, today, today.slice(0, 8) + "01", session)
-    .first<Sitting & Started>();
-  if (!row) return { latest: null, started: { today: 0, month: 0 } };
-  const { today: begunToday, month, ...latest } = row;
-  return { latest: latest.id === null ? null : latest, started: { today: begunToday, month } };
+  return {
+    statement: db
+      .prepare(
+        `SELECT started.today, started.month, latest.id, latest.mode, latest.started_at, latest.last_at, latest.turns, latest.cost_micros, latest.listen_ms, latest.closed_at
+         FROM (SELECT COALESCE(SUM(CASE WHEN day = ?2 THEN 1 ELSE 0 END), 0) AS today, COUNT(*) AS month FROM sittings WHERE user_id = ?1 AND day >= ?3) AS started
+         LEFT JOIN (SELECT * FROM sittings WHERE user_id = ?1 AND session_id = ${goesOn("?4", "?1")} ORDER BY id DESC LIMIT 1) AS latest ON 1`,
+      )
+      .bind(user, today, today.slice(0, 8) + "01", session),
+    from: (row) => {
+      if (!row) return { latest: null, started: { today: 0, month: 0 } };
+      const { today: begunToday, month, ...latest } = row as Sitting & Started;
+      return { latest: latest.id === null ? null : latest, started: { today: begunToday, month } };
+    },
+  };
 }
 
 export const sittingsLeft = (started: Started) => ({
