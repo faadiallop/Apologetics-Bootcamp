@@ -21,6 +21,10 @@
     "SITE_TIGHTEN_AT_USD": "160",
     "TURNS_PER_MINUTE": "6",
     "KEEP_CONVERSATIONS_DAYS": "0",
-    "HEARING": "flux"
+    "HEARING": "flux",
+    // How sure the hearing must be that the trainee has finished before the coach is asked ahead of the end, for
+    // training and for practice: each from 0.3 to 0.8, or off (blueprint #554, D3). The levels are picked for the coach
+    // that the site uses now, and have to be picked again when another takes his place.
+    "ASK_AHEAD": "training=off practice=off"
   }
 }

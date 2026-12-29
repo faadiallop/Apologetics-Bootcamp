@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { hashCode } from "../src/auth";
 import { freshCard } from "../src/card";
 import worker from "../src/index";
+import { aheadLevel } from "../src/stream";
 import type { Env } from "../src/index";
 
 // Blueprint #554, T2: the site asks the coach before it is sure that the trainee has finished (C4 to C9), through the
@@ -428,5 +429,55 @@ describe("C7: what a thrown-away reply cost has a role of its own", () => {
     await done();
     expect(usage()).toEqual([{ role: "ahead", cost_micros: expect.any(Number) }]);
     expect(asked.length).toBe(1);
+  });
+});
+
+describe("C8: with the level off, or never reached, all is as today", () => {
+  // Today's messages for this answer, and for the turn the page then asks for.
+  const TODAY = [{ type: "speech" }, { type: "heard", text: FINAL }];
+  const TURN = `data: ${JSON.stringify({ say: REPLY })}\n\n`;
+  const turnEvents = async () => {
+    const res = await worker.fetch(new Request(SITE + "/api/turn", { method: "POST", headers: { authorization: "Bearer " + CODE }, body: JSON.stringify({ session_id: "s1", text: FINAL, tz: "UTC" }) }), env, ctx);
+    const events = await res.text();
+    await done();
+    return events;
+  };
+
+  it.each([
+    ["no setting", undefined, 0.7],
+    ["off", "training=off practice=off", 0.7],
+    ["off for training alone", "training=off practice=0.3", 0.7],
+    ["a level that the hearing never reaches", "training=0.8 practice=0.8", 0.7],
+  ])("sends today's messages and asks the coach once, with %s", async (_name, setting, sure) => {
+    env.ASK_AHEAD = setting;
+    await listen();
+    says(HELD, sure);
+    await settle();
+    expect(asked.length).toBe(0);
+    await endAndHear();
+    expect(page.said()).toEqual(TODAY);
+    expect(page.closed).toBe(true);
+    const events = await turnEvents();
+    expect(events.startsWith(TURN)).toBe(true);
+    expect(events.match(/^data: /gm)!.length).toBe(2);
+    expect(asked.length).toBe(1);
+  });
+
+  it("gives a turn the page asks for the same messages whatever the setting", async () => {
+    const given = async (setting: string) => {
+      env.ASK_AHEAD = setting;
+      db.prepare("UPDATE sessions SET state = ?, updated_at = ? WHERE id = 's1'").run(state(), Date.now() - 60_000);
+      db.exec("UPDATE sittings SET turns = 1");
+      return turnEvents();
+    };
+    expect(await given(ON)).toBe(await given("training=off practice=off"));
+  });
+
+  it("ships off for both, and takes a level from 0.3 to 0.8 for each", () => {
+    const vars = JSON.parse(readFileSync("wrangler.jsonc", "utf8").replace(/^\s*\/\/.*$/gm, "")).vars;
+    expect(vars.ASK_AHEAD).toBe("training=off practice=off");
+    expect([aheadLevel(vars.ASK_AHEAD, "training"), aheadLevel(vars.ASK_AHEAD, "practice")]).toEqual([null, null]);
+    expect([aheadLevel("training=0.3 practice=0.8", "training"), aheadLevel("training=0.3 practice=0.8", "practice")]).toEqual([0.3, 0.8]);
+    for (const no of ["training=0.2", "training=0.9", "training=0", "training=1", "training=0.5x", ""]) expect(aheadLevel(no, "training")).toBeNull();
   });
 });
