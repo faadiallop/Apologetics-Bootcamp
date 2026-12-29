@@ -105,8 +105,8 @@ afterEach(() => {
 });
 
 describe("C1: the roles the site writes to the usage table", () => {
-  it("names coach and listen as the roles it writes, and router and member as legacy", () => {
-    expect([...USAGE_ROLES].sort()).toEqual(["coach", "listen"]);
+  it("names coach, listen and ahead as the roles it writes, and router and member as legacy", () => {
+    expect([...USAGE_ROLES].sort()).toEqual(["ahead", "coach", "listen"]);
     expect([...LEGACY_USAGE_ROLES].sort()).toEqual(["member", "router"]);
   });
 

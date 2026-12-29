@@ -38,6 +38,9 @@ export interface Socket {
 export interface Hello {
   token: string;
   session_id: string;
+  /** Said by a page that can take a reply on this connection, with the time zone that a turn needs. */
+  ahead?: unknown;
+  tz?: unknown;
 }
 
 export interface Ending {
@@ -47,8 +50,37 @@ export interface Ending {
   sooner?: Sooner;
 }
 
+// A reply begun before the hearing is sure that the trainee has finished (blueprint #554, D2). It is begun for the words
+// as they stand, and held. Nothing of it is sent before the answer ends.
+
+/** The page's connection, as a held reply uses it once the answer has ended on its words. */
+export interface Page {
+  say(message: object): void;
+  close(): void;
+}
+
+export interface Held {
+  /** Whether the coach has been asked for it, and it has been neither refused nor failed. */
+  ready(): boolean;
+  /** Whether it was refused, or its coach failed. */
+  failed(): boolean;
+  /** The answer ended on its words. heard gives the page's usual word, as of the moment it is sent. */
+  take(words: string, heard: () => object, page: Page): void;
+  /** After take: the page's word that it has the reply's first words, and the closing of its connection. */
+  took(said: object): void;
+  gone(): void;
+  /** It will not be used. */
+  drop(): void;
+}
+
+export interface Ahead {
+  /** How sure the hearing must be that he has finished, from 0 to 1. */
+  level: number;
+  begin(words: string): Held;
+}
+
 export type Opened =
-  | { upstream: Socket; spent(ending: Ending): Promise<void> }
+  | { upstream: Socket; spent(ending: Ending): Promise<void>; ahead?: Ahead }
   | { refused: { reason: string; error: string } };
 
 // How much sooner the coach could be started than he is, and how often a start would be wasted because the trainee went
@@ -61,6 +93,13 @@ export const LEVELS = [0.3, 0.4, 0.5, 0.6, 0.7, 0.8] as const;
 const MOST_STARTS = 3;
 /** For each level in turn: the milliseconds a start would have saved, and the starts that would have been wasted. */
 export type Sooner = [savedMs: number, wasted: number][];
+
+/** The level for a mode from the site's setting, "training=0.5 practice=off", or null where no reply is begun. */
+export function aheadLevel(setting: unknown, mode: "training" | "practice"): number | null {
+  const given = typeof setting === "string" ? new RegExp(`\\b${mode}=([0-9.]+)(?![^\\s,])`).exec(setting)?.[1] : undefined;
+  const level = Number(given);
+  return level >= 0.3 && level <= 0.8 ? level : null;
+}
 
 export interface Message {
   transcript?: unknown;
@@ -110,10 +149,18 @@ export function relay(client: Socket, open: (hello: Hello) => Promise<Opened>, w
   const followed = follow();
   const held: ArrayBuffer[] = [];
   let heldBytes = 0;
+  let ahead: Ahead | undefined;
+  // The reply held for the words as they stand.
+  let reply: { key: string; held: Held } | null = null;
+  // The replies begun in this answer, and the words whose try was refused or failed, which are not tried again.
+  let begun = 0;
+  const failed = new Set<string>();
+  // The reply the page is being sent, once his answer has ended on its words.
+  let handed: Held | null = null;
   const say = (message: object) => { try { client.send(JSON.stringify(message)); } catch {} };
 
-  const end = () => {
-    if (over) return;
+  // Nothing more is sent to the hearing, so nothing more is billed.
+  const stopHearing = (leave = () => {}) => {
     over = true;
     cancelHello();
     cancelLongest();
@@ -121,8 +168,15 @@ export function relay(client: Socket, open: (hello: Hello) => Promise<Opened>, w
     cancelSettle();
     cancelCatchUp();
     try { upstream?.close(1000); } catch {}
-    try { client.close(1000); } catch {}
+    leave();
     if (spent && bytes) void spent({ bytes, decidedMs, ...(sooner && { sooner }) });
+  };
+  const close = () => { try { client.close(1000); } catch {} };
+  const end = () => {
+    if (over) return;
+    reply?.held.drop();
+    reply = null;
+    stopHearing(close);
   };
   const cancelHello = wait(HELLO_MS, () => { if (!hello) end(); });
   let cancelFinish = () => {};
@@ -134,7 +188,16 @@ export function relay(client: Socket, open: (hello: Hello) => Promise<Opened>, w
   let cancelLongest = wait(LONGEST_STREAM_MS, stopAtLimit);
 
   let cancelSettle = () => {}, cancelCatchUp = () => {};
-  const sendWords = () => { say(words ? { type: "heard", text: words, ...(decidedMs !== null && { ended_ms_ago: decidedMs }) } : { type: "quiet" }); end(); };
+  const sendWords = () => {
+    const taken = words && reply?.key === same(words) && reply.held.ready() ? reply.held : null;
+    if (!taken) { say(words ? { type: "heard", text: words, ...(decidedMs !== null && { ended_ms_ago: decidedMs }) } : { type: "quiet" }); return end(); }
+    reply = null;
+    const decided = Date.now();
+    // The hearing is billed first, so that the check of the held reply weighs it.
+    stopHearing();
+    handed = taken;
+    taken.take(words, () => ({ type: "heard", text: words, ...(decidedMs !== null && { ended_ms_ago: decidedMs + Date.now() - decided }) }), { say, close });
+  };
   const settle = () => { cancelSettle(); cancelSettle = wait(!words && catchingUp ? CATCH_UP_MS : WORDS_SETTLED_MS, sendWords); };
   const finishTurn = () => {
     cancelLongest();
@@ -153,6 +216,11 @@ export function relay(client: Socket, open: (hello: Hello) => Promise<Opened>, w
   };
 
   client.addEventListener("message", (event) => {
+    if (handed && typeof event.data === "string") {
+      let said: { type?: string } = {};
+      try { said = JSON.parse(event.data); } catch {}
+      if (said.type === "took") handed.took(said);
+    }
     if (over) return;
     if (typeof event.data !== "string") return pass(event.data as ArrayBuffer);
     if (hello) {
@@ -166,10 +234,11 @@ export function relay(client: Socket, open: (hello: Hello) => Promise<Opened>, w
     hello = true;
     let given: Partial<Hello> = {};
     try { given = JSON.parse(event.data) as Partial<Hello>; } catch {}
-    open({ token: String(given.token ?? ""), session_id: String(given.session_id ?? "") }).then(
+    open({ token: String(given.token ?? ""), session_id: String(given.session_id ?? ""), ahead: given.ahead, tz: given.tz }).then(
       (opened) => {
         if ("refused" in opened) { say({ type: "refused", ...opened.refused }); return end(); }
         spent = opened.spent;
+        ahead = opened.ahead;
         if (over) { try { opened.upstream.close(1000); } catch {} return; }
         upstream = opened.upstream;
         upstream.addEventListener("message", (e) => heardFromModel(e.data));
@@ -186,8 +255,25 @@ export function relay(client: Socket, open: (hello: Hello) => Promise<Opened>, w
       },
     );
   });
-  client.addEventListener("close", end);
-  client.addEventListener("error", end);
+  const gone = () => { handed?.gone(); end(); };
+  client.addEventListener("close", gone);
+  client.addEventListener("error", gone);
+
+  // Words that differ only in capitals or punctuation are the same words, and a reply held for them is kept however the
+  // sureness falls. None is begun on the message that ends his turn.
+  function holdReply(m: { event?: string; end_of_turn_confidence?: number }) {
+    const key = same(words);
+    if (reply && reply.key !== key) {
+      if (reply.held.failed()) failed.add(reply.key);
+      reply.held.drop();
+      reply = null;
+    }
+    const sure = m.end_of_turn_confidence;
+    if (!ahead || reply || !key || m.event === "EndOfTurn" || typeof sure !== "number" || sure < ahead.level) return;
+    if (begun >= MOST_STARTS || failed.has(key)) return;
+    begun++;
+    reply = { key, held: ahead.begin(words) };
+  }
 
   function heardFromModel(data: unknown) {
     if (over || typeof data !== "string") return;
@@ -202,6 +288,7 @@ export function relay(client: Socket, open: (hello: Hello) => Promise<Opened>, w
       words = m.transcript.trim();
       if (finishing) settle();
     }
+    if (ahead) holdReply(m);
     if (m.event === "EndOfTurn" && words) {
       const lastWord = m.words?.length ? m.words[m.words.length - 1].end : undefined;
       if (!finishing && typeof lastWord === "number" && typeof m.audio_window_end === "number")

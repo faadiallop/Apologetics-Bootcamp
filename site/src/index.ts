@@ -4,7 +4,7 @@ import { makeAnswerCheck, makeBridgeCheck, makeFitCheck } from "./point-check";
 import { generateCode, hashCode, openCode, sealCode, same } from "./auth";
 import { GROUP_IDS, checkCard, dayIn, endsAPart, freshCard, lessonUnderWay, mergeCard, withCounts, zoneOf } from "./card";
 import type { GroupId } from "./card";
-import { PRACTICE_START, messagesFor, newPracticeSession, newSession, nextSitting, resumeTurn, sameDrillTurn, takeTry, takeTurn } from "./engine";
+import { PRACTICE_START, messagesFor, newPracticeSession, newSession, nextSitting, resumeTurn, sameDrillTurn, sittingNotes, takeTry, takeTurn } from "./engine";
 import { keepPrepared, markLeave, takePrepared } from "./prepared";
 import { tryFinish } from "./ending";
 import type { Keep, Session } from "./engine";
@@ -13,8 +13,8 @@ import { lengthOf } from "./length";
 import { GROUPS } from "./materials";
 import { nameHashes } from "./names";
 import { PRACTICE_TOPICS, nextPractice, practiceStart } from "./practice";
-import { END_OF_TURN_CONFIDENCE, END_OF_TURN_TIMEOUT_MS, HEARING_DAY, KEY_TERMS, STREAM_MODEL, STREAM_RATE, relay, usedUpToday } from "./stream";
-import type { Ending, Hello, Opened, Socket } from "./stream";
+import { END_OF_TURN_CONFIDENCE, END_OF_TURN_TIMEOUT_MS, HEARING_DAY, KEY_TERMS, STREAM_MODEL, STREAM_RATE, aheadLevel, relay, usedUpToday } from "./stream";
+import type { Ahead, Ending, Held, Hello, Opened, Page, Socket } from "./stream";
 import { HEAR_MODEL, LONGEST_BYTES, SHORTEST_BYTES, hear } from "./listen";
 import type { SpeechModels } from "./listen";
 import { costMicros, hearCostMicros, streamCostMicros } from "./pricing";
@@ -38,6 +38,7 @@ export interface Env {
   NAMES_TOKEN?: string;
   VERSION?: { id: string };
   HEARING?: string;
+  ASK_AHEAD?: string;
   COACH_ENGINE?: string;
   COACH_BRIDGE_URL?: string;
   [limit: string]: unknown;
@@ -322,16 +323,24 @@ const WHY_BROWSER = ["not downloaded", "couldn't download", "can't run", "failed
 // What made the new voice on his device: its graphics chip or its processor.
 const VOICE_CHIPS = ["webgpu", "cpu"];
 
-async function turn(request: Request, env: Env, user: User, ctx: ExecutionContext): Promise<Response> {
-  const body = (await request.json().catch(() => null)) as
-    | { session_id?: string; group?: string; text?: string; wait_ms?: unknown; voice?: unknown; voice_why?: unknown; voice_chip?: unknown; resume?: unknown; again?: unknown; tz?: unknown; new_sitting?: unknown; skip?: unknown;
-        practice?: { topic?: unknown; member?: unknown } }
-    | null;
-  const previousWait = typeof body?.wait_ms === "number" && body.wait_ms >= 0 && body.wait_ms < 600_000 ? Math.round(body.wait_ms) : undefined;
+type TurnBody =
+  | { session_id?: string; group?: string; text?: string; wait_ms?: unknown; voice?: unknown; voice_why?: unknown; voice_chip?: unknown; resume?: unknown; again?: unknown; tz?: unknown; new_sitting?: unknown; skip?: unknown;
+      practice?: { topic?: unknown; member?: unknown } }
+  | null;
+
+// What the page says of the reply before: how long he waited for it, and which voice he heard it in.
+function before(body: TurnBody) {
+  const wait = typeof body?.wait_ms === "number" && body.wait_ms >= 0 && body.wait_ms < 600_000 ? Math.round(body.wait_ms) : undefined;
   // Which voice he heard that reply in (blueprint #537, C27). Only the page's own words for it are logged.
-  const previousVoice = body?.voice === "new" || body?.voice === "browser" ? body.voice : undefined;
-  const previousVoiceWhy = previousVoice === "browser" ? WHY_BROWSER.find((why) => why === body?.voice_why) : undefined;
-  const previousVoiceChip = previousVoice === "new" ? VOICE_CHIPS.find((chip) => chip === body?.voice_chip) : undefined;
+  const voice = body?.voice === "new" || body?.voice === "browser" ? body.voice : undefined;
+  const why = voice === "browser" ? WHY_BROWSER.find((why) => why === body?.voice_why) : undefined;
+  const chip = voice === "new" ? VOICE_CHIPS.find((chip) => chip === body?.voice_chip) : undefined;
+  return { wait, voice, why, chip };
+}
+
+/** All that a turn does before the coach is asked: what it reads, and whether he may go on. It writes nothing but the
+ *  tables it may have to make. extra: a read of the caller's own, made in the same trip. */
+async function weigh(request: Request, env: Env, user: User, body: TurnBody, extra?: D1PreparedStatement) {
   let text = (body?.text ?? "").trim();
   const resuming = body?.resume === true && Boolean(body?.session_id);
   const skipping = body?.skip === true && Boolean(body?.session_id) && !resuming;
@@ -358,7 +367,7 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
   };
   const making = user.owner ? [] : sittingsToMake(env.DB);
   const asking = [reads.stands, reads.own, reads.card, reads.spend, ...(reads.sitting ? [reads.sitting] : [])];
-  const answers = await env.DB.batch([...making, ...asking.map((r) => r.statement)]);
+  const answers = await env.DB.batch([...making, ...asking.map((r) => r.statement), ...(extra ? [extra] : [])]);
   if (making.length) sittingsMade(env.DB);
   const [standsRow, ownRow, cardRow, spendRow, sittingRow] = answers.slice(making.length).map((a) => a.results[0] ?? null);
   const stands = reads.stands.from(standsRow);
@@ -373,6 +382,9 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
   // The trainee's second try, made in words or skipped (blueprint #511, D6): it is not a turn of the coach's.
   let trying = false;
   let lastTurnAt = 0;
+  // All that the coach is given of the saved conversation. The coaching made ready for a practice is written into the
+  // saved session while the trainee answers, and is no change in what he was given (src/prepared.ts).
+  let saved: unknown = null;
   let leftRound: number | null = null;
 
   if (id) {
@@ -383,6 +395,8 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
     const row = found;
     group = row.grp;
     session = JSON.parse(row.state) as Session;
+    const { preparing: _preparing, prepared: _prepared, ...unprepared } = session;
+    saved = unprepared;
     lastTurnAt = row.updated_at;
     const laterDay = dayIn(row.updated_at, zone) !== today;
     trying = !resuming && Boolean(session.second) && Boolean(text || skipping);
@@ -458,9 +472,24 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
       left: sittingsLeft(goesOn ? started : { today: started.today + 1, month: started.month + 1 }) };
   }
 
-  const sessionId = id!;
+  return {
+    body, user, id: id!, group, session, text, trying, sitting, sameConversation, leftRound, today, zone, now, resuming, skipping, practice,
+    extra: extra ? (answers.at(-1)!.results[0] ?? null) : null,
+    given: JSON.stringify([saved, newest().body, newest().fields, text, sittingNotes(sitting?.plan)]),
+  };
+}
 
-  const began = now.getTime();
+type Turn = Exclude<Awaited<ReturnType<typeof weigh>>, Response>;
+
+/** The coach's reply to a turn that has been weighed: he is asked (ask), the turn is saved with what the page says of the
+ *  reply before (save), and what it left under way is finished (finish). wanted: asked before each call of the coach's,
+ *  and false once the reply has been thrown away. */
+function replyTo(env: Env, turn: Turn, bridge: boolean, wanted: () => boolean = () => true) {
+  const { user, body, group, session, text, trying, today, zone, resuming, skipping, practice } = turn;
+  const sessionId = turn.id, id = turn.id;
+  // The turn as it is saved. A reply begun ahead is saved as the check made at the end of his answer finds it.
+  let at = turn;
+  const began = turn.now.getTime();
   let firstWordMs: number | null = null;
   type Call = { role: UsageRole; model: string; usage: Usage; cost: number; doneMs: number };
   const used: Call[] = [];
@@ -469,41 +498,42 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
       `INSERT INTO usage (user_id, session_id, day, at, role, model, input_tokens, output_tokens, cache_read_tokens, cache_write_tokens, cost_micros)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     ).bind(
-      user.id, sessionId, day(now), now.getTime(), u.role, u.model,
+      user.id, sessionId, day(at.now), at.now.getTime(), thrownAway ? "ahead" : u.role, u.model,
       u.usage.input_tokens ?? 0, u.usage.output_tokens ?? 0,
       u.usage.cache_read_input_tokens ?? 0, u.usage.cache_creation_input_tokens ?? 0, u.cost,
     );
   // A turn's costs are written with it. A call that comes back later, one that makes the next coaching ready or one the
   // turn did not wait for, is written as it comes, since Cloudflare may end that work at any moment.
-  let turnWritten = false;
+  let turnWritten = false, thrownAway = false;
   const lateWrites: Promise<unknown>[] = [];
   const record = (role: "coach", model: string, usage: Usage) => {
     const call = { role, model, usage, cost: costMicros(model, usage), doneMs: Date.now() - began };
     used.push(call);
     if (turnWritten) lateWrites.push(env.DB.batch([
       usageWrite(call),
-      env.DB.prepare("UPDATE sessions SET cost_micros = cost_micros + ? WHERE id = ?").bind(call.cost, sessionId),
-      ...(sitting ? [env.DB.prepare("UPDATE sittings SET cost_micros = cost_micros + ? WHERE id = (SELECT MAX(id) FROM sittings WHERE user_id = ? AND session_id = ?)").bind(call.cost, user.id, sessionId)] : []),
+      ...(thrownAway ? [] : [env.DB.prepare("UPDATE sessions SET cost_micros = cost_micros + ? WHERE id = ?").bind(call.cost, sessionId)]),
+      ...(at.sitting && !thrownAway ? [env.DB.prepare("UPDATE sittings SET cost_micros = cost_micros + ? WHERE id = (SELECT MAX(id) FROM sittings WHERE user_id = ? AND session_id = ?)").bind(call.cost, user.id, sessionId)] : []),
     ]).catch((error) => console.error(JSON.stringify({ event: "cost not kept", user: user.id, session: sessionId, cost_usd: call.cost / 1_000_000, error: String(error).slice(0, 300) }))));
   };
   const mode = session.mode ?? "training";
-  const findAnswer = mode === "practice" && !onSubscription(env, request) ? makeAnswerCheck(env.ANTHROPIC_API_KEY, record) : undefined;
+  // Once a reply has been thrown away, the checks of an ending ask him for nothing more either.
+  const answerCheck = mode === "practice" && !bridge ? makeAnswerCheck(env.ANTHROPIC_API_KEY, record) : undefined;
+  const findAnswer: typeof answerCheck = answerCheck && ((answer, lines) => (wanted() ? answerCheck(answer, lines) : Promise.resolve([null, null])));
+  const fitCheck = mode === "practice" ? makeFitCheck(env.ANTHROPIC_API_KEY, record) : undefined;
+  const fits: typeof fitCheck = fitCheck && ((...asked) => (wanted() ? fitCheck(...asked) : Promise.reject(new Error("The reply was thrown away."))));
   const bridgeUrl = env.COACH_BRIDGE_URL || "http://127.0.0.1:8788";
   // The bridge asks the check itself for the ending's claim, so only the second try asks it from here (issue #522).
-  const findInTry = findAnswer ?? (mode === "practice" && onSubscription(env, request) ? makeBridgeCheck(bridgeUrl) : undefined);
-  const models = onSubscription(env, request)
+  const findInTry = findAnswer ?? (mode === "practice" && bridge ? makeBridgeCheck(bridgeUrl) : undefined);
+  const models = bridge
     ? makeBridgeModels(bridgeUrl, id, group, record, mode, findInTry)
-    : makeModels(env.ANTHROPIC_API_KEY, group, record, mode, findAnswer, mode === "practice" ? makeFitCheck(env.ANTHROPIC_API_KEY, record) : undefined);
+    : makeModels(env.ANTHROPIC_API_KEY, group, record, mode, findAnswer, fits, wanted);
   // A second try is offered only while the sitting has a turn left for it and its cost is under the practice's stop; the
   // owner has no sittings, so none of these limits (blueprint #511, C30).
+  const sitting = turn.sitting;
   const canTry = () =>
     !sitting || (sitting.counts.turns < CAPS[mode].ceilingTurns && sitting.counts.costMicros + used.reduce((sum, u) => sum + u.cost, 0) < CAPS[mode].ceilingMicros);
 
   const ready = takePrepared(env.DB, id, session);
-
-  const { readable, writable } = new TransformStream<Uint8Array, Uint8Array>();
-  const writer = writable.getWriter();
-  const send = (body: unknown) => writer.write(event(body)).catch(() => {});
 
   // The coaching made ready once the member has taken his leave and his line has been sent (src/prepared.ts).
   const makeReady = async (begun: number) => {
@@ -524,6 +554,8 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
     console.log(JSON.stringify({ event: "coaching made ready", user: user.id, session: sessionId, group, made_ms: madeMs, calls: calls.map((u) => u.role + ":" + u.model), ms: Date.now() - at, cost_usd: calls.reduce((sum, u) => sum + u.cost, 0) / 1_000_000, error }));
   };
 
+  // The wait to keep, set once its turn is saved.
+  let wait: number | undefined;
   let cardWrite: { body: string; fields: string | null } | null = null;
   let partEnded = false;
   const keep: Keep = async (save, ended, member) => {
@@ -546,12 +578,8 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
     return { card, fields: problems.length ? null : merged, problems, before: newest.fields };
   };
 
-  // The page drops a round it still shows when the answer comes from another session than the one it asked with.
-  if (body?.session_id && id !== body.session_id) void send({ moved: true });
-
-  // The wait to keep, set once its turn is saved.
-  let wait: number | undefined;
-  const work = (async () => {
+  type Outcome = { result: Awaited<ReturnType<typeof takeTurn>> | null; failure: unknown; coachingMs: number | null };
+  const ask = async (say: (words: string) => void): Promise<Outcome> => {
     let result: Awaited<ReturnType<typeof takeTurn>> | null = null;
     let failure: unknown = null;
     let spoken = "", coachingMs: number | null = null;
@@ -560,7 +588,7 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
         if (firstWordMs === null && words.trim()) firstWordMs = Date.now() - began;
         spoken += words;
         if (coachingMs === null && /<\/member>\s*Coach here\.\s/.test(spoken)) coachingMs = Date.now() - began;
-        void send({ say: words });
+        say(words);
       };
       result = trying
         ? await takeTry(session, group as GroupId, skipping ? "" : text, findInTry, speak)
@@ -569,6 +597,13 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
       failure = error;
     }
 
+    return { result, failure, coachingMs };
+  };
+
+  /** Saves the turn, logs it, and gives the end that the page is sent. */
+  const save = async (to: Turn, { result, failure, coachingMs }: Outcome, previous: ReturnType<typeof before>) => {
+    at = to;
+    const { now, sitting, sameConversation } = to;
     const spent = used.reduce((sum, u) => sum + u.cost, 0);
     const roundEnded = Boolean(result?.round?.startsWith("ended"));
     // The sitting stays open for a second try just offered, and closes after the try or its skip.
@@ -595,7 +630,7 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
       }
     }
     if (writes.length) await env.DB.batch(writes);
-    if (result && sameConversation) wait = previousWait;
+    if (result && sameConversation) wait = previous.wait;
 
     // An answer of the coach's own that was spoken is kept for the owner, with nothing of the trainee's. If it can't be
     // kept, the coaching has been spoken all the same, and the log says so (blueprint #511, C23).
@@ -627,10 +662,10 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
       calls: used.map((u) => u.role + ":" + u.model),
       first_word_ms: firstWordMs,
       coaching_ms: result?.practiceEnd ? coachingMs : undefined,
-      previous_wait_ms: previousWait,
-      previous_voice: previousVoice,
-      previous_voice_why: previousVoiceWhy,
-      previous_voice_chip: previousVoiceChip,
+      previous_wait_ms: previous.wait,
+      previous_voice: previous.voice,
+      previous_voice_why: previous.why,
+      previous_voice_chip: previous.chip,
       call_done_ms: used.map((u) => u.doneMs),
       ms: Date.now() - began,
       cost_usd: spent / 1_000_000,
@@ -659,14 +694,10 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
             next: nextPractice(group as GroupId, result.practiceEnd.next_topic, result.practiceEnd.next_member) } }
         : {}),
     };
-  })()
-    .catch((error) => {
-      console.error(JSON.stringify({ event: "turn failed", user: user.id, session: id, error: String(error).slice(0, 300) }));
-      return downAnswer("site");
-    })
-    .then(async (end) => {
-      await send({ end });
-      await writer.close().catch(() => {});
+  };
+
+  // What the turn left under way, once its answer is on its way.
+  const finish = async () => {
       // Kept in a step of its own, with his answer on its way: nothing here waits for it until all else is under way.
       const waitKept = wait === undefined ? undefined : keepWait(env.DB, liveVersion(env), mode, wait).catch((error) =>
         console.error(JSON.stringify({ event: "wait not kept", user: user.id, session: id, error: String(error).slice(0, 300) })));
@@ -681,6 +712,44 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
       await Promise.all(lateWrites);
       await waitKept;
       await indexMade;
+  };
+
+  // A reply that is not used: only what it cost is kept, and nothing of his.
+  const discard = async () => {
+    turnWritten = thrownAway = true;
+    if (used.length) await env.DB.batch(used.map(usageWrite));
+    console.log(JSON.stringify({ event: "reply thrown away", user: user.id, session: id, calls: used.map((u) => u.role + ":" + u.model), cost_usd: used.reduce((sum, u) => sum + u.cost, 0) / 1_000_000 }));
+    await models.settled?.();
+    await Promise.all(lateWrites);
+  };
+
+  return { ask, save, finish, discard };
+}
+
+async function turn(request: Request, env: Env, user: User, ctx: ExecutionContext): Promise<Response> {
+  const body = (await request.json().catch(() => null)) as TurnBody;
+  const weighed = await weigh(request, env, user, body);
+  if (weighed instanceof Response) return weighed;
+  const { id, session } = weighed;
+  const reply = replyTo(env, weighed, onSubscription(env, request));
+
+  const { readable, writable } = new TransformStream<Uint8Array, Uint8Array>();
+  const writer = writable.getWriter();
+  const send = (body: unknown) => writer.write(event(body)).catch(() => {});
+
+  // The page drops a round it still shows when the answer comes from another session than the one it asked with.
+  if (body?.session_id && id !== body.session_id) void send({ moved: true });
+
+  const work = reply.ask((words) => void send({ say: words }))
+    .then((outcome) => reply.save(weighed, outcome, before(body)))
+    .catch((error) => {
+      console.error(JSON.stringify({ event: "turn failed", user: user.id, session: id, error: String(error).slice(0, 300) }));
+      return downAnswer("site");
+    })
+    .then(async (end) => {
+      await send({ end });
+      await writer.close().catch(() => {});
+      await reply.finish();
     });
   ctx.waitUntil(work);
 
@@ -744,6 +813,120 @@ async function listen(request: Request, env: Env, user: User): Promise<Response>
 
 const hearing = (env: Env) => (env.HEARING === "flux" ? "flux" : "whisper");
 
+/** How long a page has, from the first words of a held reply, to say that it has them. */
+const TOOK_WITHIN_MS = 15_000;
+
+// A reply begun before the hearing is sure that he has finished (blueprint #554, D2), for one answer of his.
+function replyAhead(request: Request, env: Env, ctx: ExecutionContext, user: User, hello: Hello): Ahead | undefined {
+  const asked = hello.session_id.slice(0, 64);
+  const level = aheadLevel(env.ASK_AHEAD, asked.startsWith(PRACTICE_ID) ? "practice" : "training");
+  // Not for the first words of a conversation, nor for a page that can't take a reply, nor on the owner's local copy.
+  if (level === null || hello.ahead !== true || !asked || onSubscription(env, request) || noKey(env, request)) return undefined;
+  const bodyOf = (words: string): TurnBody => ({ session_id: asked, text: words.slice(0, MAX_MESSAGE).trim(), tz: hello.tz });
+  // His sign-in is read again in the same trip as all else.
+  const signedIn = async () => {
+    if (user.owner) return undefined;
+    return env.DB.prepare("SELECT id FROM users WHERE code_hash = ? AND active = 1").bind(await hashCode(hello.token.slice(0, 201)));
+  };
+  const weighFor = async (words: string) => {
+    const turn = await weigh(request, env, user, bodyOf(words), await signedIn());
+    if (turn instanceof Response || (!user.owner && !turn.extra)) return null;
+    // A second try is no turn of the coach's, and words that would start a new sitting are answered as ever.
+    return turn.trying || !turn.sameConversation ? null : turn;
+  };
+  return { level, begin: (words) => holdReplyFor(env, ctx, words, weighFor, (w) => bodyOf(w)!.text!) };
+}
+
+function holdReplyFor(env: Env, ctx: ExecutionContext, words: string, weighFor: (words: string) => Promise<Turn | null>,
+  textOf: (words: string) => string): Held {
+  let dropped = false, coachAsked = false, failed = false;
+  let turn: Turn | null = null;
+  const said: string[] = [];
+  let out: (text: string) => void = (text) => void said.push(text);
+  const begun = (async () => {
+    turn = await weighFor(words);
+    if (!turn || dropped) return null;
+    const reply = replyTo(env, turn, false, () => {
+      if (dropped) return false;
+      coachAsked = true;
+      return true;
+    });
+    return { reply, outcome: await reply.ask((text) => out(text)) };
+  })().then(
+    (held) => { if (!held?.outcome.result) failed = true; return held; },
+    (error) => {
+      console.error(JSON.stringify({ event: "reply ahead failed", error: String(error).slice(0, 300) }));
+      failed = true;
+      return null;
+    },
+  );
+  ctx.waitUntil(begun);
+
+  // Whether the same checks still let him go on, in the same session and sitting, and all the coach was given stands.
+  const stands = async (held: Turn) => {
+    const now = await weighFor(words).catch(() => null);
+    return now && now.id === held.id && now.sitting?.open?.id === held.sitting?.open?.id && now.given === held.given ? now : null;
+  };
+  // Thrown away while the coach still speaks, it runs on to its end, so that its cost is known.
+  const drop = () => {
+    if (dropped) return;
+    dropped = true;
+    ctx.waitUntil(begun.then((held) => held?.reply.discard()).catch((error) =>
+      console.error(JSON.stringify({ event: "cost not kept", error: String(error).slice(0, 300) }))));
+  };
+  // The page's word that it has the reply, or null where it will not come.
+  let word: (said: TurnBody) => void = () => {};
+  const theWord = new Promise<TurnBody>((r) => (word = r));
+  const take = async (final: string, heard: () => object, page: Page) => {
+    const now = await stands(turn!);
+    if (!now) {
+      page.say(heard());
+      page.close();
+      return drop();
+    }
+    page.say({ ...heard(), reply: true });
+    if (now.id !== now.body!.session_id) page.say({ moved: true });
+    let waiting: ReturnType<typeof setTimeout> | undefined;
+    const send = (say: string) => {
+      page.say({ say });
+      if (say.trim()) waiting ??= setTimeout(() => word(null), TOOK_WITHIN_MS);
+    };
+    said.splice(0).forEach(send);
+    out = send;
+    // A coach who fails before his first word leaves the reply without any, and the page asks as ever.
+    const previous = await Promise.race([theWord, begun.then((held) => (waiting || held?.outcome.result ? theWord : null))]);
+    clearTimeout(waiting);
+    const held = previous && (await begun);
+    if (!held) {
+      page.close();
+      return drop();
+    }
+    // The turn is saved with the words he said, not with those the reply was begun on.
+    const begunOn = textOf(words);
+    const line = [...turn!.session.lines].reverse().find((l) => l.speaker === "trainee" && l.text.startsWith(begunOn));
+    if (line) line.text = textOf(final) + line.text.slice(begunOn.length);
+    const end = await held.reply.save(now, held.outcome, before(previous)).catch((error) => {
+      console.error(JSON.stringify({ event: "turn failed", session: now.id, error: String(error).slice(0, 300) }));
+      return downAnswer("site");
+    });
+    page.say({ end });
+    page.close();
+    await held.reply.finish();
+  };
+  return {
+    ready: () => coachAsked && !failed,
+    failed: () => failed,
+    take: (final, heard, page) => ctx.waitUntil(take(final, heard, page).catch((error) => {
+      console.error(JSON.stringify({ event: "reply ahead failed", error: String(error).slice(0, 300) }));
+      page.close();
+      drop();
+    })),
+    took: (message) => word(message as TurnBody),
+    gone: () => word(null),
+    drop,
+  };
+}
+
 async function openStream(hello: Hello, request: Request, env: Env, ctx: ExecutionContext): Promise<Opened> {
   const user = await whoHolds(hello.token.slice(0, 201), env);
   if (!user) {
@@ -783,6 +966,7 @@ async function openStream(hello: Hello, request: Request, env: Env, ctx: Executi
   upstream.accept();
   const connectMs = Date.now() - began;
   return {
+    ahead: replyAhead(request, env, ctx, user, hello),
     upstream: upstream as unknown as Socket,
     spent: async ({ bytes, decidedMs, sooner }: Ending) => {
       // In a step of its own, which nothing waits for.
@@ -901,22 +1085,24 @@ async function setActive(request: Request, env: Env): Promise<Response> {
 async function listSessions(env: Env, url: URL): Promise<Response> {
   const user = url.searchParams.get("user") ?? "";
   const rows = await env.DB.prepare(
-    `SELECT s.id, s.grp, s.turns, s.cost_micros, COALESCE(h.micros, 0) AS hearing_micros, s.created_at, s.updated_at, c.body AS card
+    `SELECT s.id, s.grp, s.turns, s.cost_micros, COALESCE(h.micros, 0) AS hearing_micros, COALESCE(a.micros, 0) AS ahead_micros, s.created_at, s.updated_at, c.body AS card
      FROM sessions s
      LEFT JOIN cards c ON c.session_id = s.id
      LEFT JOIN (SELECT session_id, SUM(cost_micros) AS micros FROM usage WHERE user_id = ?1 AND role = 'listen' GROUP BY session_id) h
        ON h.session_id = s.id
+     LEFT JOIN (SELECT session_id, SUM(cost_micros) AS micros FROM usage WHERE user_id = ?1 AND role = 'ahead' GROUP BY session_id) a
+       ON a.session_id = s.id
      WHERE s.user_id = ?1 ORDER BY s.updated_at DESC LIMIT 500`,
   )
     .bind(user)
-    .all<{ id: string; grp: string; turns: number; cost_micros: number; hearing_micros: number; created_at: number; updated_at: number; card: string | null }>();
+    .all<{ id: string; grp: string; turns: number; cost_micros: number; hearing_micros: number; ahead_micros: number; created_at: number; updated_at: number; card: string | null }>();
   const dollars = (micros: number) => Math.round(micros / 10_000) / 100;
   return json({
     sessions: rows.results.map((r) => ({
       id: r.id,
       group: GROUPS[r.grp]?.name ?? r.grp,
       turns: r.turns,
-      cost_usd: dollars(r.cost_micros + r.hearing_micros),
+      cost_usd: dollars(r.cost_micros + r.hearing_micros + r.ahead_micros),
       hearing_usd: dollars(r.hearing_micros),
       started: r.created_at,
       last: r.updated_at,

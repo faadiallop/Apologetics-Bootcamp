@@ -289,10 +289,12 @@ export type CallCoach = (messages: Anthropic.MessageParam[], onText: (delta: str
 
 const offered = (request: ReturnType<typeof coachRequest>) => new Set(request.tools.map((t) => t.name));
 
-export function makeModels(apiKey: string, groupId: string, record: Record, mode: Mode = "training", findAnswer?: AnswerCheck, fits?: FitCheck): Models {
+export function makeModels(apiKey: string, groupId: string, record: Record, mode: Mode = "training", findAnswer?: AnswerCheck, fits?: FitCheck, wanted: () => boolean = () => true): Models {
   const client = new Anthropic({ apiKey });
   const request = coachRequest(groupId, mode), coaching = coachRequest(groupId, mode, "coach");
   const models = coachWith(record, offered(request), practiceGroup(groupId, mode), async (messages, onText, _replies, { part }) => {
+    // A reply that has been thrown away asks him for nothing further.
+    if (!wanted()) throw new Error("The reply was thrown away.");
     const stream = client.messages.stream({
       ...(part === "coach" ? coaching : request),
       // The conversation so far is cached as well, for five minutes, up to its last message, so each
