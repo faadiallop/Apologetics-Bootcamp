@@ -1,10 +1,12 @@
 import { spawn } from "node:child_process";
 import { appendFileSync } from "node:fs";
 import { join } from "node:path";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { PRACTICE_START, newPracticeSession, takeTurn } from "../src/engine";
 import { makeBridgeModels } from "../src/anthropic";
-import { COACH_MODEL, costMicros } from "../src/pricing";
+import { coachFor } from "../src/coach";
+import { coachSaid } from "../src/coach-name.mjs";
+import { costMicros } from "../src/pricing";
 import { claudeCommand } from "../rounds/claude-cli.mjs";
 import { ask } from "../rounds/member-trial/ask.mjs";
 import { JUDGE_SCHEMA, RULES, judgePrompt, shuffled, verdicts } from "../rounds/member-trial/judge.mjs";
@@ -21,6 +23,13 @@ import { VERSIONS, faultsIn } from "../rounds/member-trial/versions.mjs";
 // called no difference; then the one that speaks sooner is preferred. The coach bridge gives the coach the earlier talk as one
 // note, where the live site sends its turns; the versions get theirs as one text too.
 
+// Today's member and the versions are asked of the coach of practice as the repo's own setting has it, not the one the
+// tests pin, or of the one named for this run (REPLAY_COACH). A name that can't be asked stops the run here.
+vi.unmock("../coach.json");
+const COACH = coachFor("practice", process.env.REPLAY_COACH || undefined);
+process.stdout.write(`Coach: ${coachSaid(COACH)}\n`);
+// The blind reader is no coach, and stays as he was whoever the coach is.
+const READER_MODEL = "claude-sonnet-5-5";
 const SIGNED_IN = Boolean(process.env.CLAUDE_CODE_OAUTH_TOKEN) && process.env.MEMBER_TRIAL === "1";
 const CAP_USD = Number(process.env.MEMBER_TRIAL_CAP_USD || 0.5);
 // The first try answers the first two moments, and the whole goes on from the third, so that nothing is paid for twice.
@@ -42,7 +51,7 @@ async function today(moment, k, topic, member) {
   let micros = 0;
   const { times, say } = wordTimes();
   const before = (await steps()).length;
-  const result = await takeTurn(session, last, makeBridgeModels(BRIDGE, `trial-${moment.id}-${k}-${Date.now()}`, moment.group, (_r, model, usage) => { micros += costMicros(model, usage); }, "practice"),
+  const result = await takeTurn(session, last, makeBridgeModels(BRIDGE, `trial-${moment.id}-${k}-${Date.now()}`, moment.group, (_r, model, usage) => { micros += costMicros(model, usage); }, "practice", undefined, COACH),
     say);
   const ready = (await steps()).slice(before).find((s) => s.kind === "ready")?.at ?? times.first;
   return { line: memberWords(result.reply), move: result.round ?? "", first: times.first - ready, whole: times.end - ready, usd: micros / 1e6, again: [] };
@@ -61,7 +70,7 @@ describe.skipIf(!SIGNED_IN)("the member trial", () => {
         if (spent + DEAREST_MOMENT_USD > CAP_USD) break;
         moments++;
         const g = given(moment);
-        const asking = (system, prompt) => ask(claude, { system, prompt, model: COACH_MODEL });
+        const asking = (system, prompt) => ask(claude, { system, prompt, model: COACH.model, effort: COACH.effort, thinking: COACH.thinking });
         const here = [];
         const keep = async (version, k, line) => {
           try {
@@ -81,7 +90,7 @@ describe.skipIf(!SIGNED_IN)("the member trial", () => {
         const mixed = shuffled(here, moment.id);
         try {
           const read = await ask(claude, { system: "You judge lines of a practice talk by the rules you are given, strictly and evenly. You answer only in the form asked for.",
-            prompt: judgePrompt(moment, g.topicName, g.recorded, mixed.map((s) => s.line)), model: COACH_MODEL, effort: "medium", schema: JUDGE_SCHEMA });
+            prompt: judgePrompt(moment, g.topicName, g.recorded, mixed.map((s) => s.line)), model: READER_MODEL, effort: "medium", schema: JUDGE_SCHEMA });
           spent += read.usd;
           const each = verdicts(read.answer, mixed.length);
           if (each) mixed.forEach((s, i) => (s.verdict = each[i]));
@@ -95,7 +104,7 @@ describe.skipIf(!SIGNED_IN)("the member trial", () => {
       bridge.kill("SIGTERM");
     }
     const of = (n, all) => `${n} of ${all}`;
-    const md = ["## The member trial", "", `${moments} moments, each answered ${TIMES} times by each. $${spent.toFixed(2)} of a $${CAP_USD.toFixed(2)} cap.`, "",
+    const md = ["## The member trial", "", `Coach asked for: \`${coachSaid(COACH)}\`.`, "", `${moments} moments, each answered ${TIMES} times by each. $${spent.toFixed(2)} of a $${CAP_USD.toFixed(2)} cap.`, "",
       "| Version | Held | Broke no rule | Gave a real answer where he has one | Breaches | Code found | First word, median and slowest | Line whole | Asked again | Stock line | Cost |", "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |",
       ...tally(said, RULES).map((t) => `| ${t.version} | ${of(t.held, t.read)} | ${of(t.kept, t.read)} | ${of(t.answeredRow, t.withRow)} | ${RULES.map((r) => `${r} ${t.broke[r]}`).join(", ")} | ${of(t.byCode, t.lines)} | ${(t.first / 1000).toFixed(1)} s, ${(t.slowest / 1000).toFixed(1)} s | ${(t.whole / 1000).toFixed(1)} s | ${t.again} | ${t.stock} | $${t.usd.toFixed(2)} |`),
       "", ...failed.map((f) => `- Failed: ${f}`), ""].join("\n");

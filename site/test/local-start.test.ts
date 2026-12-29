@@ -11,6 +11,10 @@ function run(): string[] {
   mkdirSync(join(root, "local"), { recursive: true });
   mkdirSync(join(root, "node_modules", "wrangler", "bin"), { recursive: true });
   copyFileSync(join(__dirname, "..", "local", "start.mjs"), join(root, "local", "start.mjs"));
+  mkdirSync(join(root, "src"), { recursive: true });
+  copyFileSync(join(__dirname, "..", "src", "coach-name.mjs"), join(root, "src", "coach-name.mjs"));
+  writeFileSync(join(root, "coach.json"), JSON.stringify({ training: { model: "claude-sonnet-5-5", effort: "low", thinking: true, helps: false },
+    practice: { model: "claude-sonnet-5-5", effort: "low", thinking: true, helps: false } }));
   writeFileSync(join(root, "local", "coach-bridge.mjs"), "setInterval(() => {}, 1000);\n");
   const record = join(root, "wrangler-args.json");
   writeFileSync(

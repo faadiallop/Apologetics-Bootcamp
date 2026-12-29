@@ -4,7 +4,6 @@ import { tmpdir } from "node:os";
 import { join, resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { randomBytes } from "node:crypto";
-import { chromium } from "playwright";
 import { everyTurnStatements, parseRound, roundProblems } from "./round-file.mjs";
 import { askClaude, claudeCommand } from "./claude-cli.mjs";
 import { coachingWaits, practiceChecks, turnLogReader, waits } from "./turn-log.mjs";
@@ -18,6 +17,7 @@ import { coachStepsReport } from "./coach-steps.mjs";
 import { roundCost } from "./round-cost.mjs";
 import { breakLine, closedBySite, comeBack, goHome, howEnded, leftRightly, readSittings } from "./come-back.mjs";
 import { keepLog, waitFor as waitOn } from "./wait-for.mjs";
+import { checkCoach, coachNamed, coachSaid } from "../src/coach-name.mjs";
 import { KEEPS_ASKING_MS } from "../scripts/fetch-rules.mjs";
 
 const SITE = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -49,12 +49,20 @@ const CAP = Number(args.cap ?? round.cap ?? 1);
 if (!(CAP > 0 && CAP <= 5)) fail("--cap must be more than 0 and at most 5 (US dollars).");
 const MAX_TURNS = Number(args.turns ?? round.turns);
 const HEARD = round.tester ? "You hear" : "Coach";
+// The coach of this round: the one named (--coach haiku:low), or else the setting's for the round's mode (coach.json).
+// A name or setting that can't be asked stops the round before anything starts.
+let COACH;
+try {
+  COACH = args.coach !== undefined ? coachNamed(args.coach)
+    : checkCoach(JSON.parse(readFileSync(join(SITE, "coach.json"), "utf8"))[round.practiceTopic ? "practice" : "training"]);
+} catch (error) { fail(error.message); }
+log(`Coach: ${coachSaid(COACH)}`);
 
 const report = {
   round: ROUND.startsWith(SITE) ? ROUND.slice(SITE.length + 1).replaceAll("\\", "/") : ROUND,
   kind: round.tester ? "tester" : "graded", trainee: round.name, commit: commit(),
   group: round.group, ...(round.practiceTopic ? { topic: withMember(round.practiceTopic, askedMember) } : {}),
-  cap_usd: CAP, checks: [], graded: [], transcript: [], timing: [],
+  coach: coachSaid(COACH), cap_usd: CAP, checks: [], graded: [], transcript: [], timing: [],
 };
 const logged = [];
 const check = (name, pass, detail = "") => { report.checks.push({ name, pass: Boolean(pass), detail }); };
@@ -100,7 +108,7 @@ async function run() {
   // in CI (from Dec 2, without --local, the copy never started there). So the copy hears the plain way,
   // and runs wholly local. The listening itself is tested by rounds/listening.mjs.
   const vars = { USER_DAILY_USD: cap, USER_MONTHLY_USD: cap, SITE_DAILY_USD: cap, SITE_MONTHLY_USD: cap, SITE_TIGHTEN_AT_USD: cap, TURNS_PER_MINUTE: "1000", HEARING: "whisper",
-    COACH_ENGINE: "claude-code", COACH_BRIDGE_URL: BRIDGE };
+    COACH_ENGINE: "claude-code", COACH_BRIDGE_URL: BRIDGE, ...(args.coach !== undefined ? { COACH: args.coach } : {}) };
   log("Starting the coach bridge");
   bridge = startBridge();
   await waitFor(async () => (await fetch(BRIDGE + "/").catch(() => null))?.ok, 60_000, "the coach bridge to start", 500, bridge);
@@ -131,6 +139,8 @@ async function run() {
     log("His card is in the copy's database");
   }
 
+  // Loaded only now, so that all that is checked before this needs no browser.
+  const { chromium } = await import("playwright");
   log("Opening the browser");
   browser = await chromium.launch({ headless: !args.headed });
   const context = await browser.newContext({ reducedMotion: "reduce" });
@@ -553,9 +563,10 @@ function finish() {
   const lines = round.tester
     ? [`## Tester round: ${report.round}`, "", report.summary, "", "Read afterwards, not graded: nothing below passes or fails a release.", ""]
     : [`## Site round: ${report.round}`, "", `${report.pass ? "Passed" : "Failed"}. Group \`${report.group}\`${report.topic ? `, topic \`${report.topic}\`` : ""}, ${cost}${agents ? `; ${agents}` : ""}.`, ""];
+  lines.push(`Coach asked for: \`${report.coach}\`.`, "");
   if (report.topic && !report.pass && !round.tester) {
     const again = report.topic.startsWith("any") ? withMember("any", askedMember) : report.topic;
-    lines.push(`To run it again${again.startsWith("any") ? " through Any topic" : " on the same topic"}: \`node rounds/run.mjs --round ${report.round} --group ${report.group} --topic '${again}'\`.`, "");
+    lines.push(`To run it again${again.startsWith("any") ? " through Any topic" : " on the same topic"}: \`node rounds/run.mjs --round ${report.round} --group ${report.group} --topic '${again}'${args.coach !== undefined ? ` --coach ${args.coach}` : ""}\`.`, "");
   }
   lines.push(
     "**The site**",

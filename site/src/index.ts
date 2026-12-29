@@ -41,6 +41,8 @@ export interface Env {
   HEARING?: string;
   ASK_AHEAD?: string;
   COACH_ENGINE?: string;
+  /** A coach named for one run, such as haiku:low, honoured only on the owner's local copy (src/coach-name.mjs). */
+  COACH?: string;
   COACH_BRIDGE_URL?: string;
   [limit: string]: unknown;
 }
@@ -518,7 +520,7 @@ function replyTo(env: Env, turn: Turn, bridge: boolean, wanted: () => boolean = 
   };
   const mode = session.mode ?? "training";
   // A coach who cannot be asked stops the turn here, before anything is (blueprint #391).
-  const coach = coachFor(mode);
+  const coach = coachFor(mode, bridge ? env.COACH : undefined);
   // Once a reply has been thrown away, the checks of an ending ask him for nothing more either.
   const answerCheck = mode === "practice" && !bridge ? makeAnswerCheck(env.ANTHROPIC_API_KEY, record) : undefined;
   const findAnswer: typeof answerCheck = answerCheck && ((answer, lines) => (wanted() ? answerCheck(answer, lines) : Promise.resolve([null, null])));
