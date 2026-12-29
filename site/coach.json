@@ -1,4 +1,4 @@
 {
-  "training": { "model": "claude-sonnet-5-5", "effort": "low", "thinking": true, "helps": false },
-  "practice": { "model": "claude-sonnet-5-5", "effort": "low", "thinking": true, "helps": false }
+  "training": { "model": "claude-haiku-5-5", "effort": "low", "thinking": true, "helps": true },
+  "practice": { "model": "claude-haiku-5-5", "effort": "low", "thinking": true, "helps": true }
 }
