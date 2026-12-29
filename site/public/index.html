@@ -1995,7 +1995,7 @@ function replyOn(ws, words) {
         let m = {};
         try { m = JSON.parse(e.data); } catch { return; }
         // The site saves the reply once the page has its first words, with what a turn says of the reply before.
-        if (m.say && !told) { told = true; ws.send(JSON.stringify({ type: "took", wait_ms: takeWait(), ...takeVoice() })); began(true); }
+        if (m.say?.trim() && !told) { told = true; ws.send(JSON.stringify({ type: "took", wait_ms: takeWait(), ...takeVoice() })); began(true); }
         try { events.enqueue(bytes.encode("data: " + e.data + "\n\n")); } catch {}
         if (m.end) { end(); ws.close(); }
       };

@@ -203,6 +203,50 @@ await check("C10: a site that sends no reply on the connection is asked as ever"
   expect(t.took().length === 0, "nothing taken", t.took());
 });
 
+// ---- C11: a connection lost.
+
+// Before the first word of the reply: his words are sent as today, and the turn is saved once.
+const BEFORE = [
+  { name: "as soon as the hearing has his words", send: [] },
+  { name: "after the site's other news of the reply", send: [{ moved: true }] },
+  { name: "after a piece with nothing but a space in it", send: [{ say: " " }] },
+  { name: "with the reply over and none of it said", send: [{ end: answer("") }] },
+];
+for (const cut of BEFORE) {
+  await check(`C11: lost ${cut.name}: his words go as today, and the turn is saved once`, async (open, expect) => {
+    const t = await open();
+    t.site.next = [{ say: "As today." }, { end: answer("As today.") }];
+    t.heard();
+    for (const m of cut.send) t.socket.says(m);
+    if (!cut.send.some((m) => m.end)) t.socket.cut();
+    await until("the reply", async () => (await t.words()).includes("As today."));
+    expect(t.site.turns.length === 2 && t.site.turns[1].text === HIS, "one request with his words", t.site.turns);
+    expect(t.saved() === 1, "turns saved", t.saved());
+  });
+}
+
+const BROKEN = "I couldn't reach the site. Check your connection.";
+// After it: he is told what he is told when a reply by request breaks off.
+for (const cut of [
+  { name: "once the site has the page's word", send: ["First sentence. "], word: true },
+  { name: "partway through the reply", send: ["First sentence. ", "Second sentence. ", "Third"], word: true },
+  { name: "before the site can have the page's word", send: ["First sentence. "], word: false },
+]) {
+  await check(`C11: lost ${cut.name}: he is told that it broke off, and nothing is asked again`, async (open, expect) => {
+    const t = await open();
+    t.heard();
+    for (const say of cut.send) t.socket.says({ say });
+    if (cut.word) await until("the page's word", () => t.took().length === 1);
+    t.socket.cut();
+    await until("he is told", async () => (await t.words()).includes("Check your connection."));
+    await sleep(300);
+    expect((await t.words()).includes("First sentence."), "what came is said", await t.words());
+    expect((await t.words()).includes(BROKEN), "what he is told", await t.words());
+    expect(t.site.turns.length === 1, "no request", t.site.turns);
+    expect(cut.word ? t.saved() === 1 : t.saved() <= 1, "turns saved", t.saved());
+  });
+}
+
 await browser.close();
 server.close();
 console.log(failed ? `\n${failed} failed` : "\nall passed");
