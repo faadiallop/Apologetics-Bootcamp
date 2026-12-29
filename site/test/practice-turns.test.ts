@@ -32,7 +32,12 @@ async function site() {
     bind: (...given: unknown[]) => statement(sql, given),
     first: async () => db.prepare(sql).get(...(args as never[])) ?? null,
     all: async () => ({ results: db.prepare(sql).all(...(args as never[])) }),
-    run: async () => ({ meta: { changes: Number(db.prepare(sql).run(...(args as never[])).changes) } }),
+    run: async () => {
+      // D1 gives back the rows of a statement in a batch, too.
+      const s = db.prepare(sql);
+      if (s.columns().length) return { results: s.all(...(args as never[])), meta: { changes: 0 } };
+      return { results: [], meta: { changes: Number(s.run(...(args as never[])).changes) } };
+    },
   });
   const DB = {
     prepare: (sql: string) => statement(sql),
