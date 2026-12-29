@@ -2004,14 +2004,15 @@ function replyOn(ws, words) {
   });
   return { words, begins, body, drop: () => ws.close() };
 }
-function takeReply() {
+function dropReply() {
   const was = heldReply;
   heldReply = null;
-  return was;
+  was?.drop();
+  return Boolean(was);
 }
 
 function listenStreamed() {
-  takeReply()?.drop();
+  dropReply();
   return new Promise((resolve, reject) => {
     let over = false, ws = null, quiet = 0, lastSound = 0, giveUp = 0, speech = false, finishing = false;
     const began = performance.now();
@@ -3059,6 +3060,8 @@ function setMode(next) {
   mode = next;
   if (next === MODES.idle && wakeLock) { wakeLock.release().catch(() => {}); wakeLock = null; }
   if (next === MODES.idle) { listening = null; micOn = true; dropAhead(); closeStreamMic(); audioSessionFor("playback"); loadAfresh(); }
+  // A reply whose first words are not there ends with the training, and his wait for it is timed no more.
+  if (next === MODES.idle && dropReply()) forgetWait();
   if (next !== MODES.speaking) live.floor = null;
   renderLive();
 }
@@ -3211,10 +3214,15 @@ async function send(text, resume = null, fresh = false, skip = false) {
   setMode(MODES.thinking);
   const forget = () => { if (mine === trainingId) forgetWait(); };
   let res;
-  const held = takeReply();
-  if (held && held.words === text && !resume && !fresh && !skip && await held.begins)
-    res = new Response(held.body, { headers: { "content-type": "text/event-stream" } });
-  else held?.drop();
+  // Held until its first words are there, so that a tap which ends the training meanwhile finds it and drops it.
+  const held = heldReply;
+  if (held && held.words === text && !resume && !fresh && !skip) {
+    if (await held.begins) res = new Response(held.body, { headers: { "content-type": "text/event-stream" } });
+    // He ended the training while it was waited for: nothing is asked in its place.
+    else if (mine !== trainingId) return { say: "", stop: false };
+  }
+  if (!res) held?.drop();
+  if (heldReply === held) heldReply = null;
   if (!res) try {
     res = await fetch("/api/turn", {
       method: "POST",

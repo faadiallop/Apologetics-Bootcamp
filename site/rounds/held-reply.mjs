@@ -247,6 +247,71 @@ for (const cut of [
   });
 }
 
+// ---- C12: a tap before the reply's first words.
+
+// What can be tapped then that ends the training or puts other words in the place of his. Time out, Skip and Again are
+// offered while his answer is still being sent, and End and a sign-out at any time.
+const SENDING = async (t) => {
+  await t.page.click("#mute");
+  await until("the page's word that his answer has ended", () => t.socket.said.some((m) => m.type === "finish"));
+};
+// The page is waiting for the reply's first words.
+const WAITING = async (t) => {
+  t.heard();
+  await until("the wait", async () => (await t.state()) === "thinking");
+};
+const DROPS = [
+  { name: "End, while the page waits for the first words", before: WAITING, tap: (t) => t.page.click("#end") },
+  { name: "End, while his answer is being sent", before: SENDING, tap: (t) => t.page.click("#end") },
+  { name: "a sign-out, while the page waits for the first words", before: WAITING, tap: (t) => t.page.evaluate(() => askForToken(REVOKED)) },
+];
+for (const drop of DROPS) {
+  await check(`C12: ${drop.name}: the reply is dropped, unheard and unsaved`, async (open, expect) => {
+    const t = await open();
+    await drop.before(t);
+    await drop.tap(t);
+    await until("the connection closed", () => t.socket.closed, 3000);
+    // The site hears of the closing only now, and what it had already sent may still come.
+    t.socket.says({ say: "Too late. " });
+    await sleep(500);
+    expect(!(await t.words()).includes("Too late."), "heard", await t.words());
+    expect(t.saved() === 0, "turns saved", t.saved());
+    expect(t.site.turns.length === 1, "no request", t.site.turns);
+  });
+}
+
+await check("C12: Time out, while his answer is being sent, takes the place of his words", async (open, expect) => {
+  const t = await open();
+  // A round is under way, so that Time out is offered.
+  t.heard();
+  t.socket.says({ say: "Here's Idris. You're at a bus stop with Idris. <member>Peace be with you.</member>" });
+  t.socket.says({ end: answer("Peace be with you.") });
+  const second = await t.listeningOn(t.socket);
+  await t.page.click("#mute");
+  await until("the page's word that his answer has ended", () => second.said.some((m) => m.type === "finish"));
+  t.site.next = [{ say: "Time out, then." }, { end: answer("Time out, then.") }];
+  await t.page.click("#centre");
+  await until("the coach", async () => (await t.words()).includes("Time out, then."));
+  expect(second.closed, "the connection is closed");
+  expect(t.site.turns.length === 2 && t.site.turns[1].text === "Time out.", "Time out is asked, and his words are not", t.site.turns);
+  expect(t.took().length === 1, "no reply to his words is taken", t.took());
+});
+
+await check("C12: after the first words, End does as today: the reply is taken to its end, saved and not said", async (open, expect) => {
+  const t = await open();
+  t.heard();
+  t.socket.says({ say: "First sentence. " });
+  await until("the reply", async () => (await t.words()).includes("First sentence."));
+  await t.page.click("#end");
+  await sleep(300);
+  expect(!t.socket.closed, "the connection is kept");
+  t.socket.says({ say: "Second sentence. " });
+  t.socket.says({ end: answer("First sentence. Second sentence.") });
+  await until("the reply read to its end", () => t.socket.closed);
+  expect(!(await t.words()).includes("Second sentence."), "said after End", await t.words());
+  expect(t.saved() === 1, "turns saved", t.saved());
+});
+
 await browser.close();
 server.close();
 console.log(failed ? `\n${failed} failed` : "\nall passed");
