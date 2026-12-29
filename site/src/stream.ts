@@ -62,6 +62,8 @@ export interface Page {
 export interface Held {
   /** Whether the coach has been asked for it, and it has been neither refused nor failed. */
   ready(): boolean;
+  /** Whether it was refused, or its coach failed. */
+  failed(): boolean;
   /** The answer ended on its words. heard gives the page's usual word, as of the moment it is sent. */
   take(words: string, heard: () => object, page: Page): void;
   /** After take: the page's word that it has the reply's first words, and the closing of its connection. */
@@ -150,6 +152,9 @@ export function relay(client: Socket, open: (hello: Hello) => Promise<Opened>, w
   let ahead: Ahead | undefined;
   // The reply held for the words as they stand.
   let reply: { key: string; held: Held } | null = null;
+  // The replies begun in this answer, and the words whose try was refused or failed, which are not tried again.
+  let begun = 0;
+  const failed = new Set<string>();
   // The reply the page is being sent, once his answer has ended on its words.
   let handed: Held | null = null;
   const say = (message: object) => { try { client.send(JSON.stringify(message)); } catch {} };
@@ -258,9 +263,15 @@ export function relay(client: Socket, open: (hello: Hello) => Promise<Opened>, w
   // sureness falls. None is begun on the message that ends his turn.
   function holdReply(m: { event?: string; end_of_turn_confidence?: number }) {
     const key = same(words);
-    if (reply && reply.key !== key) { reply.held.drop(); reply = null; }
+    if (reply && reply.key !== key) {
+      if (reply.held.failed()) failed.add(reply.key);
+      reply.held.drop();
+      reply = null;
+    }
     const sure = m.end_of_turn_confidence;
     if (!ahead || reply || !key || m.event === "EndOfTurn" || typeof sure !== "number" || sure < ahead.level) return;
+    if (begun >= MOST_STARTS || failed.has(key)) return;
+    begun++;
     reply = { key, held: ahead.begin(words) };
   }
 

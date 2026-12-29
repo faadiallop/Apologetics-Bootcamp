@@ -910,6 +910,7 @@ function holdReplyFor(env: Env, ctx: ExecutionContext, words: string, weighFor: 
   };
   return {
     ready: () => coachAsked && !failed,
+    failed: () => failed,
     take: (final, heard, page) => ctx.waitUntil(take(final, heard, page)),
     took: (message) => word(message as TurnBody),
     gone: () => word(null),

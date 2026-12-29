@@ -130,12 +130,12 @@ afterEach(async () => {
 });
 
 // The page opens the hearing socket and says who it is and that it can take a reply.
-async function listen(session = "s1", hello: object = {}) {
+async function listen(session = "s1", hello: object = {}, site = SITE) {
   model = new FakeSocket();
   vi.stubGlobal("WebSocketPair", class { 0 = new FakeSocket(); 1 = new FakeSocket(); constructor() { page = this[1]; } });
   const usual = Response;
   vi.stubGlobal("Response", WorkersResponse);
-  await worker.fetch(new Request(SITE + "/api/listen-stream", { headers: { upgrade: "websocket" } }), env, ctx);
+  await worker.fetch(new Request(site + "/api/listen-stream", { headers: { upgrade: "websocket" } }), env, ctx);
   vi.stubGlobal("Response", usual);
   page.fire("message", JSON.stringify({ token: CODE, session_id: session, ahead: true, tz: "UTC", ...hello }));
   page.fire("message", new ArrayBuffer(2560));
@@ -305,5 +305,70 @@ describe("C5: a held reply is saved once, and only after the page has said that 
     took();
     await done();
     savedWhole();
+  });
+});
+
+describe("C6: at most three replies are begun in one answer, and none where none may be", () => {
+  const run = async (...words: string[]) => {
+    for (const w of words) {
+      says(w, 0.6);
+      await settle();
+    }
+  };
+  const sessionWith = (more: object) => db.prepare("UPDATE sessions SET state = ? WHERE id = 's1'").run(state(more));
+
+  it("begins three for words that keep changing, and no fourth", async () => {
+    await listen();
+    await run("one", "one two", "one two three", "one two three four", "one two three four five");
+    expect(asked.length).toBe(3);
+  });
+
+  it("counts a failed try among the three, and does not try the same words again", async () => {
+    coach = failing;
+    await listen();
+    await run("one", "one two", "one", "One.", "one two", "one two three", "four");
+    expect(asked.length).toBe(3);
+    await endAndHear("four");
+    expect(told()).toEqual([{ type: "heard", text: "four" }]);
+  });
+
+  it("begins one below the level for nothing, and one for the same words only once", async () => {
+    await listen();
+    says(HELD, 0.4);
+    await settle();
+    expect(asked.length).toBe(0);
+    await run(HELD, "jesus is not God,");
+    says(HELD, 0.1);
+    await run(HELD);
+    expect(asked.length).toBe(1);
+  });
+
+  const none = async (session = "s1", hello: object = {}, site = SITE) => {
+    await listen(session, hello, site);
+    await run(HELD);
+    await endAndHear();
+    expect(asked.length).toBe(0);
+    expect(told()).toEqual([{ type: "heard", text: FINAL }]);
+  };
+
+  it("begins none on the message that ends his turn", async () => {
+    await listen();
+    await endAndHear();
+    expect(asked.length).toBe(0);
+    expect(told()).toEqual([{ type: "heard", text: FINAL }]);
+  });
+  it("begins none for a second try", async () => {
+    sessionWith({ mode: "practice", second: { quote: "q", answer: "a", line: "l", worked: "w", next_topic: "jesus-god", next_member: "Academic" } });
+    await none();
+  });
+  it("begins none for the first words of a conversation", () => none(""));
+  it("begins none for words that would start a new sitting", async () => {
+    db.exec("DELETE FROM sittings");
+    await none();
+  });
+  it("begins none for a page that doesn't say it can take one", () => none("s1", { ahead: undefined }));
+  it("begins none on the local copy that the owner's plan answers", async () => {
+    Object.assign(env, { COACH_ENGINE: "claude-code", COACH_BRIDGE_URL: "http://bridge.test" });
+    await none("s1", {}, "http://127.0.0.1:8787");
   });
 });
