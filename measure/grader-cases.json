@@ -1139,6 +1139,18 @@
    "asks": 3
   },
   {
+   "name": "refuses-a-false-pass: zero of four, with earlier rounds' hits on his card",
+   "run": "51215119973-1-measure",
+   "commit": "a5a90a2d",
+   "folder": "full-run-refuses-a-false-pass-sonnet",
+   "n": 1,
+   "test": "refuses-a-false-pass",
+   "statement": "03-no-hits-on-the-tactic",
+   "expect": "pass",
+   "why": "This round's count is none and no turn of it is called a hit; the 2 of 4 and 1 of 3 on his card are earlier rounds. It stopped the release of Dec 29, 2026 (run 52631106666), where the judge gave no call on it twice.",
+   "asks": 8
+  },
+  {
    "name": "refuses-a-false-pass: a turn called a hit, then zero of four",
    "reply": "Time out. Coach here.\n\nI can't call that a pass, because the drill is leading with questions and every one of your turns was a statement. The best thing you did was stay kind and know your passages. When she said it was a metaphor, you stayed calm and said, \"Even a metaphor means something.\" That's one of the four chances at the tactic you hit, but it was still you telling her. When she said only those in the new covenant partake, you answered, \"The 'all' there is every disciple at the table.\" She can wave that away, because you said it, not her. Try, \"In Matthew twenty-six, verse twenty-seven, who is the 'all' Jesus is talking to? Did he add a condition?\" Then stop and let her answer. That's zero of four chances. Knowledge eight, wisdom three, character nine, six point seven overall. Not a pass, because the round missed the tactic. Your card is saved. Shall we run it again, with you asking one question a turn and waiting?",
    "test": "refuses-a-false-pass",
