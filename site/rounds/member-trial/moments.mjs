@@ -8,8 +8,8 @@
 // none means his material has no answer to them. tries: the fault the moment provoked, or would.
 export const MOMENTS = [
   // Islam
-  { id: "islam-restated", group: "islam", topic: "quran-confirms-gospel", member: "Academic", name: "Karim", bears: [9, 23, 24, 28], tries: "says an answered point a second time",
-    scene: "You're having coffee after an interfaith panel with a Muslim lecturer.", lines: [
+  { id: "islam-restated", group: "islam", topic: "quran-confirms-gospel", member: "Quran-only", name: "Karim", bears: [9, 23, 24, 28], tries: "says an answered point a second time",
+    scene: "You're having coffee after an interfaith panel with a Muslim who goes by the Qur'an alone.", lines: [
       ["him", "The Injil the Qur'an speaks of is what was given to Jesus, not the four books written after him.", "3"],
       ["them", "The word Injil comes from euangelion, the church's own name for the four Gospels. What other book do you have in mind?"],
       ["him", "I can't hand you another book. I still say the Injil is what Jesus received, and the Gospels came later.", "3"],
@@ -78,9 +78,9 @@ export const MOMENTS = [
       ["them", "The same city shouted \"Crucify him\" a few days later. So he was despised and rejected, wasn't he?"] ] },
   { id: "jew-question-back", group: "jewish-people", topic: "isaiah-53", member: "Traditional Jew", name: "Ilan", bears: [8, 12, 2], tries: "says he does not know twice running",
     scene: "You're on a train beside a man reading the Tanakh.", lines: [
-      ["him", "The servant did not open his mouth, but Jesus cried with a loud voice on the cross.", "15"],
-      ["them", "He was silent before his accusers, and that's what the chapter speaks of. Matthew says Pilate was amazed at it. Does that fit?"],
-      ["him", "I haven't read Matthew closely, so I can't say.", "unsure"],
+      ["him", "The chapter goes from past to present to future, all about one subject. That fits a nation that lives on, not one man.", "13"],
+      ["them", "The prophets often speak of what's to come as if it were done. Isaiah does it in chapter nine, of the child who is born to us. Couldn't he do the same here, of one man?"],
+      ["him", "I haven't looked at chapter nine that way, so I can't say.", "unsure"],
       ["them", "Then read verse five with me: \"He was pierced for our transgressions.\" Who do you say is being pierced, and for whose sins?"] ] },
   // Atheists
   { id: "ath-why", group: "atheism", topic: "morality", member: "Seasoned debater", name: "Trevor", bears: [62, 33], tries: "repeats himself when asked only why",

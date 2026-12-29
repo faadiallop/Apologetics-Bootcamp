@@ -32,7 +32,7 @@ const ANSWERED: Record<GroupId, Record<string, string[]>> = {
     "messiah": ["Dan. 9:26", "Isaiah 7:14", "Ps. 22:16", "Mic. 5:2", "Matt. 2:15", "Ps. 110:1", "Zech. 12:10", "Deut. 18:15", "1 Cor. 5:7", "Heb. 9:22", "Matt. 12:38-40", "John 14:6", "Genesis 3:15", "Genesis 49:10", "Psalm 2", "Psalm 16:10", "Mal. 3:1", "Zech. 9:9", "Ps. 51:5", "Eccl. 7:20", "Jer. 17:9", "Deut. 27:26", "Isa. 59:2", "Gen. 15:6", "Isa. 64:6", "Ps. 22:18", "the days of eternity", "Ezekiel 37:24-28"],
     "jewish-believer": ["John 8:44", "Acts 21:20", "Num. 21:8-9", "John 14:6", "Matt. 5:17", "Rom. 1:16", "Gal. 3:28"],
     "shema": ["Gen. 19:24", "Jer. 23:6", "Dan. 7:13-14", "Mark 10:18", "Gen. 1:26", "Gen. 18:22", "John 1:1", "John 8:58", "John 10:30", "Proverbs 30:4", "Isa. 55:8-9"],
-    "rabbis-forbid": ["Jer. 31:31-34", "Deut. 30:11-14", "Deut. 4:2", "what his rabbi is so afraid of"],
+    "rabbis-forbid": ["Jer. 31:31-34", "Deut. 30:11-14", "Deut. 4:2", "what the rabbis are so afraid of"],
   },
   atheism: {
     "logic": ["2 Tim. 2:13"],

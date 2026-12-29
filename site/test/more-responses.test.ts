@@ -134,9 +134,11 @@ describe("no kind of member is given a further row that says what he denies", ()
     ["islam", ["Ahmadi", "Quran-only"], /crucified in Jesus' place|made to look like|look like Jesus|likeness/i, "that another man was put on the cross"],
     ["islam", ["Ahmadi", "Quran-only"], /We wait for him too|waiting for the same man/, "that Jesus will come back"],
     // Two rows of his own name the hadith to set them aside (251, 252).
-    ["islam", ["Quran-only"], /^(?!.*(?:I don't go by them|are not found in the Quran)).*(?:\bhadith|the Prophet (?:\([^)]*\) )?said|Messenger of Allah (?:\([^)]*\) )?said|Sahih|Ibn Taymiyyah|chain of narrators|the three in separate books)/i, "anything that rests on the hadith"],
+    ["islam", ["Quran-only"], /^(?!.*(?:I don't go by them|are not found in the Quran)).*(?:\bhadith|the Prophet (?:\([^)]*\) )?said|Messenger of Allah (?:\([^)]*\) )?said|the Prophet told|Sahih|Ibn Taymiyyah|early teachers|chain of narrators|the three in separate books)/i, "anything that rests on the hadith"],
     ["islam", ["Ahmadi", "Quran-only", "Academic"], /Gospel of Barnabas, until now, is the only eyewitness/, "that the Gospel of Barnabas is an eyewitness"],
-    ["jewish-people", ["Raised Orthodox, now atheist", "Secular Jew"], /I pray directly|He is a fair judge|How can I serve G-d|Torah is forever/, "that he trusts in God and keeps the Torah"],
+    ["islam", ["Academic"], /\bfabricat|added the phrase|summarily dismiss|Is that God's book/, "that the words of the Torah and the Gospel are false"],
+    ["islam", ["Layperson"], /\bI(?:'d|'ve| had| have)? read (?:it all|all of it|the Bible|the Gospels?|the New Testament)\b/, "that he has read the Bible himself"],
+    ["jewish-people", ["Raised Orthodox, now atheist", "Secular Jew"], /I pray directly|He is a fair judge|How can I serve G-d|Torah is forever|God warned us/, "that he trusts in God and keeps the Torah"],
     ["jewish-people", ["Haredi on the street", "Orthodox outreach (Aish)", "Counter-missionary student"], /does not need to believe in God to be a good Jew|many paths/, "that any path will do"],
     ["atheism", ["Agnostic", "Spiritual but not religious", "Casual unbeliever"], /\bI'm an atheist\b|\bthis atheist\b/, "that he is an atheist"],
     ["icon-veneration", ["Anglo-Catholic"], /is a heresy|You who refuse to bow/, "that everyone must bow to images"],

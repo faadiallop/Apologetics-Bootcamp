@@ -32,12 +32,14 @@ describe("the rows marked for one kind of member", () => {
     return topicRowsFor(group, every, kind).filter((n) => !others.has(n));
   };
   const flat = (s: string) => s.toLowerCase().replace(/[^\p{L}]+/gu, " ").trim();
+  // The rows whose marker names this kind: his recorded lines. A row can also be left to one kind because every other has
+  // given it up (NOT_HELD), as Islam's 106 is to the mosque elder; that makes it no line of his own.
+  const named = (group: (typeof GROUP_IDS)[number], kind: string) => bankClaims(group).filter(([, says]) => ` ${flat(mark(says))} `.includes(` ${flat(kind)} `));
 
   it("are kept from the other kinds, wherever the marker names him", () => {
     for (const g of GROUP_IDS) for (const kind of personas(g)) {
       const his = own(g, kind);
-      for (const [n, says] of bankClaims(g))
-        if (` ${flat(mark(says))} `.includes(` ${flat(kind)} `)) expect(his, `${g}, row ${n}: ${mark(says)}`).toContain(n);
+      for (const [n, says] of named(g, kind)) expect(his, `${g}, row ${n}: ${mark(says)}`).toContain(n);
     }
   });
 
@@ -48,7 +50,7 @@ describe("the rows marked for one kind of member", () => {
       if (!how.startsWith("Thin")) continue;
       // The table every group shares was written from the first responses. The further ones say whom they fill out.
       if (heading(g).includes(kind)) filledOut.push(kind);
-      expect(own(g, kind).length > 3, `${g}, ${kind}`).toBe(heading(g).includes(kind));
+      expect(named(g, kind).length > 3, `${g}, ${kind}`).toBe(heading(g).includes(kind));
     }
     expect(filledOut).toEqual(["Quran-only", "Fading Witness", "Raised Orthodox, now atheist", "Agnostic", "Spiritual but not religious", "Fading member", "Ex-member, done with religion"]);
   });
