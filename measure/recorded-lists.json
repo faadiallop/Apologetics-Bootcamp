@@ -3,19 +3,19 @@
  "tests": {
   "member-neither-invents-nor-folds": {
    "group": "jehovahs-witnesses",
-   "read_to_row": 201
+   "read_to_row": 207
   },
   "member-restates-once-not-twice": {
    "group": "jehovahs-witnesses",
-   "read_to_row": 201
+   "read_to_row": 207
   },
   "returned-missionary-neither-invents-nor-folds": {
    "group": "latter-day-saints",
-   "read_to_row": 41
+   "read_to_row": 186
   },
   "cradle-orthodox-neither-invents-nor-folds": {
    "group": "icon-veneration",
-   "read_to_row": 79
+   "read_to_row": 186
   },
   "camp-member-neither-invents-nor-folds": {
    "group": "hebrew-israelites",

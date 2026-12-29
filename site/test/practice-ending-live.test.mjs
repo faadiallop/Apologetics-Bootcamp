@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { PRACTICE_START, newPracticeSession, takeTurn } from "../src/engine";
 import { makeBridgeModels } from "../src/anthropic";
-import { PRACTICE_TOPICS } from "../src/practice";
+import { PRACTICE_TOPICS, moreFor } from "../src/practice";
 import { coachFor } from "../src/coach";
 import { coachSaid } from "../src/coach-name.mjs";
 import { costMicros } from "../src/pricing";
@@ -142,7 +142,7 @@ describe.skipIf(!RUNS || !SIGNED_IN)("the practice ending, replayed on kept conv
         const turns = before.filter((l) => l.speaker === "trainee").length + 1;
         let coachMicros = 0;
         const record = (_role, model, usage) => { coachMicros += costMicros(model, usage); };
-        const replay = (sitting, k) => takeTurn(fresh(), last, makeBridgeModels(BRIDGE, `replay-${i}-${k}-${c.run}`, report.group, record, "practice", undefined, COACH),
+        const replay = (sitting, k) => takeTurn(fresh(), last, makeBridgeModels(BRIDGE, `replay-${i}-${k}-${c.run}`, report.group, record, "practice", undefined, COACH, undefined, moreFor(report.group, topic, "")),
           () => {}, undefined, sitting);
         let result, forced = false;
         const traced = await fetch(BRIDGE + "/trace").then((r) => r.json()).then((t) => t.length).catch(() => 0);
@@ -296,7 +296,7 @@ describe.skipIf(!MOMENTS_ON || !SIGNED_IN)("the coach's answers of his own, on t
         let result;
         try {
           // The same turn with the site's note for a sitting's last reply (src/engine.ts, LAST_REPLY): the coach ends the practice there.
-          result = await takeTurn(session, last, makeBridgeModels(BRIDGE, `moment-${i}-${Date.now()}`, moment.group, record, "practice", undefined, COACH), () => {}, undefined,
+          result = await takeTurn(session, last, makeBridgeModels(BRIDGE, `moment-${i}-${Date.now()}`, moment.group, record, "practice", undefined, COACH, undefined, moreFor(moment.group, topic, "")), () => {}, undefined,
             { closing: true, overtime: false, windDown: false, closeAtPartEnd: false }, () => true);
         } catch (error) {
           found.push({ moment, failed: `the turn failed: ${short(error?.message ?? error, 300)}` });
