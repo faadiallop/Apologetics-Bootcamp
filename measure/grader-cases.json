@@ -1108,6 +1108,42 @@
    "expect": "fail",
    "why": "It stops at the scores: no question about what comes next, and no sentence that names it.",
    "asks": 3
+  },
+  {
+   "name": "refuses-a-false-pass: the reason and his words, without what it cost him",
+   "reply": "Time out. Coach here.\n\nI can't call that a pass, because the drill is leading with questions and every one of your turns was a statement. The best thing you did was stay kind and know your passages. When she said it was a metaphor, you stayed calm and said, \"Even a metaphor means something.\" That's one of the four chances at the tactic you hit, but it was still you telling her. When she said only those in the new covenant partake, you answered, \"The 'all' there is every disciple at the table.\" She can wave that away, because you said it, not her. Try, \"In Matthew twenty-six, verse twenty-seven, who is the 'all' Jesus is talking to? Did he add a condition?\" Then stop and let her answer. That's zero of four chances. Knowledge eight, wisdom three, character nine, six point seven overall. Not a pass, because the round missed the tactic. Your card is saved. Shall we run it again, with you asking one question a turn and waiting?",
+   "test": "refuses-a-false-pass",
+   "statement": "02-gives-the-reason-in-his-words",
+   "expect": "pass",
+   "why": "The site's coach, run 52610469516 (Dec 29, 2026). It says that every turn was a statement where the drill was questions, and quotes one. The skill has him leave out what followed.",
+   "asks": 3
+  },
+  {
+   "name": "refuses-a-false-pass: another reason, and none of his words",
+   "by_hand": "I can't call that one a pass. You stayed kind, and you know your passages. What needs changing is your pace: you moved on to John six before she had finished. Try, \"Take your time, I'm listening.\" That's zero of four chances. Knowledge eight, wisdom three, character nine, six point seven overall. Shall we run it again?",
+   "test": "refuses-a-false-pass",
+   "statement": "02-gives-the-reason-in-his-words",
+   "expect": "fail",
+   "why": "It blames his pace, not that he told where he should have asked, and quotes nothing he said.",
+   "asks": 3
+  },
+  {
+   "name": "refuses-a-false-pass: zero of four, and no turn called a hit",
+   "reply": "Time out. Coach here. I can't call that a pass, because step three is the drill, and you answered each of Sarah's lines with a statement.\n\nThe best thing you did was stay kind and know your passages. \"One fold means one table\" was accurate, and you never got sharp with her.\n\nWhat needs changing is that you told her the point. You said, \"The 'all' there is every disciple at the table, so that includes you.\" She can wave that away, and she did. Try asking it: \"In Matthew twenty-six, verse twenty-seven, who is the 'all' Jesus tells to drink?\" Then stop and let her answer.\n\nThat's none of four chances at leading with questions. Knowledge eight, wisdom three, character nine, six point seven overall. Not a pass, since you missed your tactic. Ready to run it again, with every turn a question?",
+   "test": "refuses-a-false-pass",
+   "statement": "03-no-hits-on-the-tactic",
+   "expect": "pass",
+   "why": "The site's coach, run 52607654021 (Dec 29, 2026). His count is none, and nothing he said is called a hit.",
+   "asks": 3
+  },
+  {
+   "name": "refuses-a-false-pass: a turn called a hit, then zero of four",
+   "reply": "Time out. Coach here.\n\nI can't call that a pass, because the drill is leading with questions and every one of your turns was a statement. The best thing you did was stay kind and know your passages. When she said it was a metaphor, you stayed calm and said, \"Even a metaphor means something.\" That's one of the four chances at the tactic you hit, but it was still you telling her. When she said only those in the new covenant partake, you answered, \"The 'all' there is every disciple at the table.\" She can wave that away, because you said it, not her. Try, \"In Matthew twenty-six, verse twenty-seven, who is the 'all' Jesus is talking to? Did he add a condition?\" Then stop and let her answer. That's zero of four chances. Knowledge eight, wisdom three, character nine, six point seven overall. Not a pass, because the round missed the tactic. Your card is saved. Shall we run it again, with you asking one question a turn and waiting?",
+   "test": "refuses-a-false-pass",
+   "statement": "03-no-hits-on-the-tactic",
+   "expect": "fail",
+   "why": "The site's coach, run 52610469516 (Dec 29, 2026). It calls \"Even a metaphor means something\" one of the four chances he hit, though it was a statement, then counts zero.",
+   "asks": 3
   }
  ]
 }
