@@ -11,7 +11,6 @@ import { runnerImport } from "vite";
 
 const SITE = fileURLToPath(new URL("..", import.meta.url));
 
-/** turn.ts and the site behind it, loaded as the site is built: its .md files as text. */
 async function loadTurn() {
   const markdown = { name: "markdown-as-text", enforce: "pre", load: (id) => (id.endsWith(".md") ? `export default ${JSON.stringify(readFileSync(id, "utf8"))};` : undefined) };
   return (await runnerImport(fileURLToPath(new URL("turn.ts", import.meta.url)), { configFile: false, root: SITE, logLevel: "error", plugins: [markdown] })).module;

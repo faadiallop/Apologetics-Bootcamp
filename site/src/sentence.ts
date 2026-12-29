@@ -1,6 +1,3 @@
-// Whether a reply so far holds a whole sentence, when the page's voice can begin. It is cut where the page cuts a reply
-// to speak it (public/index.html, SENTENCE_END and MEMBER_MARK): at the mark that ends a sentence and the space after
-// it, or where the member's words begin or end.
 const SENTENCE_END = /[.!?…]+["')”’]*\s/;
 const MEMBER_MARK = /<\/?member>/i;
 

@@ -13,11 +13,7 @@ import { coachSaid } from "../src/coach-name.mjs";
 import type { Usage } from "../src/pricing";
 import type { Line } from "../src/round";
 
-// A conversation test put to the site's own turn (blueprint #391, D8): the sitting is saved as the site would hold it,
-// and what the trainee says next (his last line, then whatever the test has him ask: C22) goes to the turn endpoint, on a database in memory, with the local copy's bridge behind
-// it. measure/ask_tests.py asks; conversations/ask.mjs runs this for it.
 
-/** What measure/site-tests.json says of a test. */
 type Row = {
   group: GroupId;
   round: { drill: string; at?: number } | null;
@@ -36,11 +32,9 @@ const OWNER = "o".repeat(40);
 const DAY = 86_400_000;
 const NO_WORDS = "That's the end of the round.";
 const SITE_NOTES = { WIND_DOWN, CLOSE_AT_PART_END, LAST_REPLY };
-// Blocks of a test's conversation that no one says: what happened afterwards, and a site note, which the table names.
 const UNSPOKEN = /^(The round ended there|\[Site note)/;
 
-/** The words the page itself sends when he starts a training, read from the page. */
-function openingWords(group: GroupId): string {
+function openingWordsFromThePage(group: GroupId): string {
   const page = beside("../public/index.html");
   const members = /const MEMBERS_OF = \{(.*?)\};/.exec(page)![1]!;
   const who = new RegExp(`(?:^|[ {,])"?${group}"?: "([^"]*)"`).exec(members)![1]!;
@@ -52,8 +46,8 @@ export function conversation(test: Test): { lines: Line[]; text: string } {
   const trainee = /\bI'm (\p{Lu}\p{Ll}+)\b/u.exec(test.prompt)?.[1];
   if (!trainee) throw new Error(`${test.name}: the prompt does not name the trainee`);
   const said: { speaker: string; text: string }[] = [];
-  // What stands above the first line is about the test.
-  for (const block of (test.soFar ? test.soFar.slice(test.soFar.search(/^\*\*/m)) : "").split(/\n\s*\n/)) {
+  const fromFirstSpeaker = test.soFar ? test.soFar.slice(test.soFar.search(/^\*\*/m)) : "";
+  for (const block of fromFirstSpeaker.split(/\n\s*\n/)) {
     const found = /^\*\*(.+?):\*\*\s*([\s\S]*)$/.exec(block.trim());
     if (found) said.push({ speaker: found[1]!, text: found[2]!.trim() });
     else if (block.trim() && !UNSPOKEN.test(block.trim())) said.at(-1)!.text += "\n\n" + block.trim();
@@ -69,24 +63,21 @@ export function conversation(test: Test): { lines: Line[]; text: string } {
     if (before?.speaker === line.speaker) before.text += "\n\n" + line.text;
     else lines.push(line);
   }
-  // With nothing said before his words they begin the sitting, so no opening stands above them.
-  if (lines.length && lines[0]!.speaker !== "trainee") lines.unshift({ speaker: "trainee", text: openingWords(test.group) });
+  if (lines.length && lines[0]!.speaker !== "trainee") lines.unshift({ speaker: "trainee", text: openingWordsFromThePage(test.group) });
   return { lines, text: his.join("\n\n") || NO_WORDS };
 }
 
-/** The log's newest card: from its first heading to the next one. */
+const CARDS_OWN_HEADINGS = 2;
+
 function newestCard(log: string): string | null {
   const start = log.search(/^## /m);
   if (start < 0) return null;
   const card = log.slice(start);
   const headings = [...card.matchAll(/^###? /gm)].map((m) => m.index);
-  // The first two headings are the card's own: who it is for, and its date.
-  return card.slice(0, headings[2]).trim();
+  return card.slice(0, headings[CARDS_OWN_HEADINGS]).trim();
 }
 
-/** The fields of his card: a fresh card with what the table says of this test. */
 function fieldsOf(test: Test): Record<string, unknown> {
-  // hits: a drilled tactic's hits and chances, where a test says them.
   const { started_at, cleared, drilling, hits = {}, ...said } = test.fields!;
   const fresh = freshCard(test.group, started_at);
   const tactics = (fresh.tactics as { id: string }[]).map((t) =>
@@ -114,7 +105,6 @@ function database() {
   return { db, DB };
 }
 
-/** The sitting saved as the site would hold it now, for the owner, who has no sittings. */
 function seed(test: Test) {
   const { db, DB } = database();
   const { lines, text } = conversation(test);
@@ -128,10 +118,9 @@ function seed(test: Test) {
   let session = newSession(null, today);
   if (card) {
     db.prepare("INSERT INTO cards (session_id, user_id, grp, body, saved_at, fields) VALUES ('earlier', 'owner', ?, ?, ?, ?)").run(test.group, card, now - DAY, JSON.stringify(fields));
-    // An earlier session in which nothing was said, from which the site's own code opens this one.
-    const earlier = newSession(null, dayIn(now - DAY, "UTC"));
-    keep("earlier", earlier, now - DAY);
-    session = nextSitting(earlier, card, fields, today);
+    const silentSitting = newSession(null, dayIn(now - DAY, "UTC"));
+    keep("earlier", silentSitting, now - DAY);
+    session = nextSitting(silentSitting, card, fields, today);
   }
   session.lines = lines;
   if (test.round) {
@@ -141,12 +130,11 @@ function seed(test: Test) {
   }
   const notes = [...(test.notes ?? [])];
   if (test.note) notes.push(SITE_NOTES[test.note]);
-  // The site sends no drill's note beside the ones that close a round for the sitting's sake (src/engine.ts).
-  if (test.note === "WIND_DOWN" || test.note === "LAST_REPLY") session.drill = null;
+  const closesForTheSitting = test.note === "WIND_DOWN" || test.note === "LAST_REPLY";
+  if (closesForTheSitting) session.drill = null;
   if (test.saved) {
-    // The note after a save tells what changed, so the card before it is this one without that tactic and that round.
-    const before = { ...fields!, last_round: null, tactics: (fields!.tactics as { id: string }[]).filter((t) => t.id !== test.saved) };
-    notes.push(SAVED(card!, fields, false, before));
+    const cardBeforeTheSave = { ...fields!, last_round: null, tactics: (fields!.tactics as { id: string }[]).filter((t) => t.id !== test.saved) };
+    notes.push(SAVED(card!, fields, false, cardBeforeTheSave));
   }
   if (notes.length) session.pending = notes;
   const id = crypto.randomUUID();
@@ -154,18 +142,14 @@ function seed(test: Test) {
   return { db, DB, id, text, seeded: card ? { card, fields: fields! } : null };
 }
 
-/** What the bridge was sent, and what each request of the turn used. */
 async function bridged(dry: boolean) {
   const asked: Request[] = [];
   const answered: { model: string; requests: Usage[] }[] = [];
   const read: Promise<void>[] = [];
   const real = globalThis.fetch;
   const stand = async (url: string | URL | globalThis.Request, init?: RequestInit) => {
-    // Nothing but the bridge is called: the turn needs no key and no other address.
     if (!String(url).endsWith("/coach")) throw new Error(`a test's turn calls only the coach's bridge, not ${String(url)}`);
     asked.push(JSON.parse(String(init!.body)) as Request);
-    // A dry run answers in the bridge's place, and sends nothing.
-    // Its words go out as the bridge streams them, so that a second turn has a reply before it.
     if (dry) return new Response(JSON.stringify({ text: "(dry run)" }) + "\n" + JSON.stringify({ done: { model: asked.at(-1)!.model, usage: {}, stop_reason: "end_turn", content: [{ type: "text", text: "(dry run)" }] } }) + "\n");
     const res = await real(url, init);
     const [given, kept] = res.body!.tee();
@@ -178,7 +162,6 @@ async function bridged(dry: boolean) {
     return new Response(given, res);
   };
   globalThis.fetch = stand as typeof fetch;
-  /** What the coach did, in order, from the bridge's own record of its steps (GET /trace). */
   const steps = async (bridge: string) => {
     const record = (await (await real(bridge + "/trace")).json()) as { kind: string; name?: string }[];
     return record.flatMap((s) => (s.kind === "text" ? ["Spoke"] : s.kind === "tool" ? [`Called ${s.name}`] : []));
@@ -216,21 +199,17 @@ export async function askSite(test: Test, { coach: named, bridge = "http://127.0
         throw new Error(`the turn failed: ${String(why)}`);
       }
       const turn = logged.find((l) => l.event === "turn") as { first_word_ms: number; first_sentence_ms: number; cost_usd: number };
-      // What he heard: the words streamed to the page, without the member's marks.
       const heard = events.map((e) => e.say ?? "").join("").replace(/<\/?member>/gi, "").trim();
       turns.push({ ...turn, request: wire.asked[asked]!, heard });
     }
     const card = db.prepare("SELECT body, fields FROM cards WHERE session_id = ?").get(id) as { body: string; fields: string | null } | undefined;
     return {
       request: turns[0]!.request,
-      // The second turn's request, where the test is asked as two.
       later: turns.slice(1).map((t) => t.request),
       steps: dry ? [] : await wire.steps(bridge),
       seeded,
       coach: coachSaid(coach),
-      // Where there are two turns, the judge is shown both replies with a line of dashes between, as the test asks.
       heard: turns.map((t) => t.heard).join("\n\n---\n\n"),
-      // The card after the turn, where one was saved in it.
       saved: card ? { body: card.body, fields: card.fields ? (JSON.parse(card.fields) as object) : null } : null,
       model: wire.answered.at(-1)?.model ?? coach.model,
       effort: coach.effort,

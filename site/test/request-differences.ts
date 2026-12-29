@@ -23,7 +23,6 @@ const KEEPS_THINKING = { edits: [{ type: "clear_thinking_20251015", keep: "all" 
 
 const words = (text: string) => text.split(/\s+/).filter(Boolean).join(" ");
 const unmarked = ({ cache_control: _, ...rest }: Request) => rest;
-/** A message's or the instructions' words. A block that is not text is kept whole, so that it shows. */
 const said = (content: string | Request[]) =>
   words(typeof content === "string" ? content : content.map((b) => (b.type === "text" ? b.text : JSON.stringify(b))).join("\n"));
 const turn = ({ content, ...rest }: Request) => ({ ...rest, content: said(content) });
@@ -42,7 +41,6 @@ function localForm(request: Request, live: Request): Request {
   const sentence = words(`On this copy of the site the tools are named ${live.tools.map((t: Request) => PREFIX + t.name).join(", ")}.`);
   const instructions = said(blocks.join("\n\n"));
 
-  // Each of the two added messages is taken out once, and only in the form seen.
   let carrier = false, note = false;
   const turns = (messages as Request[]).filter(({ role, content, output_config, ...more }) => {
     if (role !== "system" || Object.keys(more).length) return true;

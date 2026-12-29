@@ -4,8 +4,6 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll } from "vitest";
 
-// The command that asks the conversation tests, run whole with one stand-in for Claude Code: it is the coach under the
-// bridge, the judge, and the plugin runner (blueprint #391, D8). Nothing it stands for is called.
 
 /** What the stand-in coach does in every turn. wait: how long before Claude Code is ready. */
 /** vote: what one of the judge's votes costs. */

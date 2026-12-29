@@ -1,6 +1,3 @@
-"""Blueprint #391, C27: the command that asks the site's coach (measure/ask_tests.py) takes a release's whole run.
-The site's turn, the judge and Claude Code's runner are stand-ins: nothing is sent.
-Run: python3 -m unittest discover -s measure -p 'test_*.py'"""
 import io
 import json
 import os
@@ -16,12 +13,11 @@ import release  # noqa: E402
 import shards  # noqa: E402
 
 SITE_TEST = "opens-for-a-beginner"
-APP = release.APP
+APP = release.ASKED_ONLY_AS_THE_APP
 
 
 class TheWholeRun(unittest.TestCase):
     def ask(self, cmd, tests, cap="30", passes=True, baseline=None, site_cost=1.0):
-        """(exit code, the saved results, the plans given to Claude Code's runner with their caps)."""
         runner = []
 
         def put(specs, coach, dry):
@@ -69,7 +65,6 @@ class TheWholeRun(unittest.TestCase):
             self.assertEqual(rows[t]["asked"], "app")
             self.assertNotIn("model", rows[t])
         self.assertEqual(data["cost"], 7.0)
-        # Joined, they stay the run's: the join adds no empty row for any of them.
         whole = shards.join([data], [SITE_TEST, *APP], ["site"])
         self.assertEqual(len(whole["results"]), 4)
 

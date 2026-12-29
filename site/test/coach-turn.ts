@@ -4,7 +4,6 @@ import { vi } from "vitest";
 import worker from "../src/index";
 import type { Env } from "../src/index";
 
-// The site's turn endpoint with a stand-in coach, for the live site and for the local copy (blueprint #391, T1).
 
 const OWNER = "o".repeat(40);
 export const LIVE = "https://site.test";
@@ -48,7 +47,6 @@ function live(model: string, words: Said, began: number) {
   return stream(events.map(([type, body, at]) => [`event: ${type}\ndata: ${JSON.stringify({ type, ...body })}\n\n`, at]), began, "text/event-stream");
 }
 
-/** The bridge's own lines: before the words, what it is given to send first, such as that Claude Code is ready. */
 function local(model: string, words: Said, began: number, bridge: Bridge) {
   const done = { done: { model: bridge.answered ?? model, usage, stop_reason: "end_turn", content: [{ type: "text", text: words.map(([, t]) => t).join("") }], ...(bridge.requests ? { requests: bridge.requests } : {}) } };
   const lines: [string, number?][] = [
@@ -59,7 +57,6 @@ function local(model: string, words: Said, began: number, bridge: Bridge) {
   return stream(lines, began, "application/x-ndjson");
 }
 
-/** Each piece is given only when it is asked for, with the clock set to its time. */
 function stream(pieces: [string, number?][], began: number, type: string) {
   let next = 0;
   return new Response(new ReadableStream({

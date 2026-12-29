@@ -49,8 +49,6 @@ const CAP = Number(args.cap ?? round.cap ?? 1);
 if (!(CAP > 0 && CAP <= 5)) fail("--cap must be more than 0 and at most 5 (US dollars).");
 const MAX_TURNS = Number(args.turns ?? round.turns);
 const HEARD = round.tester ? "You hear" : "Coach";
-// The coach of this round: the one named (--coach haiku:low), or else the setting's for the round's mode (coach.json).
-// A name or setting that can't be asked stops the round before anything starts.
 let COACH;
 try {
   COACH = args.coach !== undefined ? coachNamed(args.coach)
@@ -65,8 +63,7 @@ const report = {
   coach: coachSaid(COACH), cap_usd: CAP, checks: [], graded: [], transcript: [], timing: [],
 };
 const logged = [];
-// The coachings the site made ready, each apart from any turn.
-const made = [];
+const coachingsMade = [];
 const check = (name, pass, detail = "") => { report.checks.push({ name, pass: Boolean(pass), detail }); };
 
 // By the folder's long name: on Windows the copy stops when a file is written beside its config while it runs, if the
@@ -141,7 +138,6 @@ async function run() {
     log("His card is in the copy's database");
   }
 
-  // Loaded only now, so that all that is checked before this needs no browser.
   const { chromium } = await import("playwright");
   log("Opening the browser");
   browser = await chromium.launch({ headless: !args.headed });
@@ -478,7 +474,7 @@ function startServer(a) {
   p.stdout.on("data", timings());
   for (const out of [p.stdout, p.stderr]) {
     out.on("data", turnLogReader((t) => logged.push(t)));
-    out.on("data", turnLogReader((t) => made.push(t), '{"event":"coaching made ready'));
+    out.on("data", turnLogReader((t) => coachingsMade.push(t), '{"event":"coaching made ready'));
   }
   return p;
 }
@@ -554,7 +550,7 @@ function fail(message) {
 function finish() {
   const all = [...report.checks, ...report.graded];
   report.pass = all.length > 0 && all.every((c) => c.pass);
-  report.figures = figures(logged, made);
+  report.figures = figures(logged, coachingsMade);
   const cost = report.cost_usd === undefined ? "cost not read" : `cost $${report.cost_usd.toFixed(2)} of a $${CAP.toFixed(2)} cap`;
   // What the trainee and the grader used, beside the site's own cost.
   const agents = report.agents_usd === undefined ? "" : `the trainee and the grader used $${report.agents_usd.toFixed(2)} more`;

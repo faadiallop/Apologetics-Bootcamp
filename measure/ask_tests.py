@@ -31,11 +31,9 @@ import run_tests as rt  # noqa: E402
 
 TABLE = os.path.join(HERE, "site-tests.json")
 ASK = os.path.join(coverage.ROOT, "site", "conversations", "ask.mjs")
-# What a result says of how its test was asked, in fields of its own: its coach stays the name asked for.
-# What a dry run counts for a reply with its thinking, and for one vote of the judge (about $0.022 on Dec 23).
-COACH_REPLY_TOKENS = 1000
-JUDGE_VOTE_LIKELY_USD = 0.022
-KEPT = ("model", "effort", "thinking", "helps", "requests", "first_word_ms", "first_sentence_ms")
+DRY_RUN_REPLY_TOKENS = 1000
+DRY_RUN_VOTE_USD = 0.022
+TURN_FIELDS_KEPT = ("model", "effort", "thinking", "helps", "requests", "first_word_ms", "first_sentence_ms")
 
 
 def is_site(coach):
@@ -124,7 +122,7 @@ def judge(root, rev, row, got, cwd, left):
         why = str(e)
     for sid, criterion in rt.own_statements(root, row["test"]).items():
         passes = None
-        for _ in range(2):  # a second try only when the first gave no vote
+        for _ in range(2):
             if record is None or passes is not None or spent + rt.JUDGE_VOTE_MOST_USD > left:
                 break
             passes, reason, cost = rt.judge_once(criterion, record, cwd)
@@ -152,10 +150,10 @@ def likely_cost(root, plan):
         written.add((request["model"], group))
         # A request of Haiku's past 100,000 tokens is billed at five times every rate.
         over = 5 if "haiku" in request["model"] and tokens > 100_000 else 1
-        total += over * (tokens * price[cache] + COACH_REPLY_TOKENS * price["output"]) / 1e6
+        total += over * (tokens * price[cache] + DRY_RUN_REPLY_TOKENS * price["output"]) / 1e6
         if (test, request["model"]) not in judged:
             judged.add((test, request["model"]))
-            total += len(rt.own_statements(root, test)) * JUDGE_VOTE_LIKELY_USD
+            total += len(rt.own_statements(root, test)) * DRY_RUN_VOTE_USD
     return total
 
 
@@ -221,10 +219,9 @@ def main():
     if args.cmd == "screen":
         if not args.baseline:
             parser.error("screen needs --baseline")
-        coaches = coaches[:1]  # asked again once
+        coaches = coaches[:1]
 
     tests = coverage.tests(args.rev) if args.tests == "all" else [t for t in args.tests.split(",") if t]
-    # All of them means all that are asked the site's way; one that stays with the Claude app is named and left out.
     table = read_table()
     stay = [t for t in tests if table.get(t, {}).get("how") == "app"]
     tests = [t for t in tests if t not in stay]
@@ -232,46 +229,43 @@ def main():
         print(f"Not asked the site's way, since the Claude app runs them: {', '.join(stay)}."
               + ("" if args.dry_run else " They run on Sonnet as today."))
     spec = specs(args.root, tests, args.rev)
-    # Every request is made before any is sent, so that a name or a row that cannot be asked stops the run whole.
-    made = {coach: dict(zip(tests, put([spec[t] for t in tests], coach, dry=True))) for coach in dict.fromkeys(coaches)}
-    wrong = [f"{t}: {one['error']}" for each in made.values() for t, one in each.items() if "error" in one]
+    requests_made_first = {coach: dict(zip(tests, put([spec[t] for t in tests], coach, dry=True))) for coach in dict.fromkeys(coaches)}
+    wrong = [f"{t}: {one['error']}" for each in requests_made_first.values() for t, one in each.items() if "error" in one]
     if wrong:
         sys.exit("Nothing was asked.\n" + "\n".join(wrong))
 
-    # Group by group, so that the tests of one group share its cached materials.
-    plan = [(test, coach) for test in sorted(tests, key=lambda t: spec[t]["group"]) for coach in coaches]
+    plan_by_group = [(test, coach) for test in sorted(tests, key=lambda t: spec[t]["group"]) for coach in coaches]
     if args.dry_run:
-        requests = [{"test": t, "coach": c, "request": request} for t, c in plan
-                    for request in (made[c][t]["request"], *made[c][t]["later"])]
+        requests = [{"test": t, "coach": c, "request": request} for t, c in plan_by_group
+                    for request in (requests_made_first[c][t]["request"], *requests_made_first[c][t]["later"])]
         likely = likely_cost(args.root, [(r["test"], spec[r["test"]]["group"], r["request"]) for r in requests])
         with open(args.out, "w", encoding="utf-8") as f:
             json.dump({"kind": "dry run", "likely_cost_usd": round(likely, 4), "not_asked": stay, "requests": requests}, f,
                       indent=1, ensure_ascii=False)
-        print(f"dry run: {len(plan)} runs; likely about ${likely:.2f} (the cap is ${args.cap:.2f}). Nothing was sent; "
+        print(f"dry run: {len(plan_by_group)} runs; likely about ${likely:.2f} (the cap is ${args.cap:.2f}). Nothing was sent; "
               f"each request is in {args.out}.")
         return 0
     rows, spent = [], 0.0
-    for test, coach in plan:
+    for test, coach in plan_by_group:
         row = {"test": test, "coach": coach, "verdicts": {}, "cost": 0.0}
         rows.append(row)
-        most = rt.COACH_RUN_MOST_USD * (2 if spec[test].get("then") else 1)
-        if spent + most > args.cap:
+        most_it_could_cost = rt.COACH_RUN_MOST_USD * (2 if spec[test].get("then") else 1)
+        if spent + most_it_could_cost > args.cap:
             row["error"] = "cap reached"
             continue
         started = time.monotonic()
         got = put([spec[test]], coach, dry=False)[0]
         if "error" in got:
             row["error"] = got["error"]
-            spent += most  # what a failed turn used is not known, so the most is held back
+            spent += most_it_could_cost
             continue
-        row.update({"asked": "site", **{k: got[k] for k in KEPT}})
+        row.update({"asked": "site", **{k: got[k] for k in TURN_FIELDS_KEPT}})
         with tempfile.TemporaryDirectory() as tmp:
             row["cost"] = got["cost"] + judge(args.root, args.rev, row, got, tmp, args.cap - spent - got["cost"])
             with open(os.path.join(tmp, "turn.json"), "w", encoding="utf-8") as f:
                 json.dump({**got, "verdicts": row["verdicts"]}, f, indent=1, ensure_ascii=False)
             # A kept run's folder carries the coach's name, and a job can't upload one with a colon in it.
             rt.keep_run(tmp, "screen" if args.cmd == "screen" else "full run", test, coach.replace(":", "_"))
-        # How long the run took, its grading included, so that shards.py can even out the jobs.
         row["seconds"] = round(time.monotonic() - started)
         spent += row["cost"]
     if stay:

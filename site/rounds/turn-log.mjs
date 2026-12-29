@@ -42,8 +42,7 @@ export function waits(logged) {
   return `First word, each turn (ms): ${first.join(", ")}. Median ${ms(median)}, longest ${ms(known.at(-1))}.`;
 }
 
-/** The median, and the time that nine replies in ten stay within, or null where no turn gave one. */
-function spread(times) {
+function medianAndNinetieth(times) {
   const known = times.filter((n) => typeof n === "number").sort((a, b) => a - b);
   return known.length ? { median: known[Math.floor((known.length - 1) / 2)], p90: known[Math.ceil(known.length * 0.9) - 1] } : null;
 }
@@ -56,8 +55,8 @@ export function figures(turns, made = []) {
   return {
     models: [...new Set(all.flatMap((t) => t.coach_models ?? []))],
     largest_request_tokens: sizes.length ? Math.max(...sizes) : null,
-    first_word_ms: spread(turns.map((t) => t.first_word_ms)),
-    first_sentence_ms: spread(turns.map((t) => t.first_sentence_ms)),
+    first_word_ms: medianAndNinetieth(turns.map((t) => t.first_word_ms)),
+    first_sentence_ms: medianAndNinetieth(turns.map((t) => t.first_sentence_ms)),
   };
 }
 

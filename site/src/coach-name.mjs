@@ -1,7 +1,4 @@
-// Which coaches there are (blueprint #391): what a setting (coach.json) may hold, and the name by which a coach is
-// given for one run, such as haiku:low:no-thinking:helps. Plain JavaScript, so that the commands read it as the site does.
 
-/** The names that stand for the models in the site's price list (src/pricing.ts). */
 const MODELS = { haiku: "claude-haiku-5-5", sonnet: "claude-sonnet-5-5" };
 const EFFORTS = ["low", "medium", "high"];
 const NAME = /^(haiku|sonnet):(low|medium|high)(:no-thinking)?(:helps)?$/;

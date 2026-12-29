@@ -1,5 +1,3 @@
-"""Blueprint #391, C24: the script checks fail for a conversation test that doesn't say how it is asked of the site's
-coach (measure/site-tests.json)."""
 import json
 import os
 import shutil
@@ -14,7 +12,6 @@ import coverage  # noqa: E402
 
 class SiteTests(unittest.TestCase):
     def checked(self, add=None, table=None):
-        """The site-tests rows of checks.py's report, run on a copy of the repo: given one more test, or a changed table."""
         with tempfile.TemporaryDirectory() as tmp:
             root = os.path.join(tmp, "repo")
             shutil.copytree(coverage.ROOT, root,
