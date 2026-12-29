@@ -8,7 +8,8 @@ import { afterAll } from "vitest";
 // bridge, the judge, and the plugin runner (blueprint #391, D8). Nothing it stands for is called.
 
 /** What the stand-in coach does in every turn. wait: how long before Claude Code is ready. */
-export type Coach = { say?: string; tool?: { name: string; input: object }; wait?: number };
+/** vote: what one of the judge's votes costs. */
+export type Coach = { say?: string; tool?: { name: string; input: object }; wait?: number; vote?: number };
 export type Call = { kind: "coach" | "judge" | "plugin"; args: string[]; stdin: string; keys: string[]; thinking: string | null };
 
 const STAND_IN = `import { appendFileSync, readFileSync } from "node:fs";
@@ -22,7 +23,7 @@ if (kind !== "plugin") for await (const chunk of process.stdin) stdin += chunk;
 const keys = ["ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN"].filter((k) => process.env[k]);
 appendFileSync(root + "/calls.jsonl", JSON.stringify({ kind, args, stdin, keys, thinking: process.env.CLAUDE_CODE_EXTRA_BODY ?? null }) + "\\n");
 const print = (line) => process.stdout.write(JSON.stringify(line) + "\\n");
-if (kind === "judge") print({ result: "PASS", total_cost_usd: 0.02 });
+if (kind === "judge") print({ result: "PASS", total_cost_usd: coach.vote ?? 0.02 });
 if (kind === "coach") {
   await new Promise((r) => setTimeout(r, coach.wait ?? 0));
   const model = args[args.indexOf("--model") + 1];

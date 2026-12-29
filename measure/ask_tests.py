@@ -101,8 +101,9 @@ def judge_record(root, test, got):
     return record
 
 
-def judge(root, rev, row, got, cwd):
-    """The script's checks, then one vote of the judge on each statement: what the votes cost."""
+def judge(root, rev, row, got, cwd, left):
+    """The script's checks, then one vote of the judge on each statement: what the votes cost. left: what of the cap
+    is not yet spent; a vote is asked only while the dearest vote still fits in it."""
     for sid, spec in rt.free_checks(row["test"], rev).items():
         row["verdicts"][sid] = {"passes": rt.regex_passes(spec, got["heard"]), "reason": "free check"}
     spent, missing, record, why = 0.0, [], None, "the judge gave no vote"
@@ -113,7 +114,7 @@ def judge(root, rev, row, got, cwd):
     for sid, criterion in rt.own_statements(root, row["test"]).items():
         passes = None
         for _ in range(2):  # a second try only when the first gave no vote
-            if record is None or passes is not None:
+            if record is None or passes is not None or spent + rt.JUDGE_VOTE_MOST_USD > left:
                 break
             passes, reason, cost = rt.judge_once(criterion, record, cwd)
             spent += cost
@@ -123,8 +124,16 @@ def judge(root, rev, row, got, cwd):
             row["verdicts"][sid] = {"passes": passes,
                                     "reason": "judge: " + ("PASS" if passes else reason or "FAIL, no reason given")}
     if missing:
+        if record is not None and spent + rt.JUDGE_VOTE_MOST_USD > left:
+            why = "the cap was reached"
         row["error"] = f"not graded, since {why}: {', '.join(missing)}"
     return spent
+
+
+def drop_keys():
+    """Neither the coach nor the judge is given an API key: Claude Code would bill it instead of the plan."""
+    for key in ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN"):
+        os.environ.pop(key, None)
 
 
 def main():
@@ -135,7 +144,10 @@ def main():
     known = first.parse_known_args()[0]
     coaches = known.coaches.split(",")
     if not any(map(is_site, coaches)):
+        if known.engine == "claude-code":
+            drop_keys()
         return rt.main()
+    drop_keys()
 
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("cmd", choices=("run",))
@@ -159,26 +171,31 @@ def main():
     if wrong:
         sys.exit("Nothing was asked.\n" + "\n".join(wrong))
 
-    rows = []
+    rows, spent = [], 0.0
     # Group by group, so that the tests of one group share its cached materials.
     for test in sorted(tests, key=lambda t: spec[t]["group"]):
         for coach in coaches:
-            started = time.monotonic()
-            got = put([spec[test]], coach, dry=False)[0]
             row = {"test": test, "coach": coach, "verdicts": {}, "cost": 0.0}
             rows.append(row)
+            if spent + rt.COACH_RUN_MOST_USD > args.cap:
+                row["error"] = "cap reached"
+                continue
+            started = time.monotonic()
+            got = put([spec[test]], coach, dry=False)[0]
             if "error" in got:
                 row["error"] = got["error"]
+                spent += rt.COACH_RUN_MOST_USD  # what a failed turn used is not known, so the most is held back
                 continue
             row.update({"asked": "site", **{k: got[k] for k in KEPT}})
             with tempfile.TemporaryDirectory() as tmp:
-                row["cost"] = got["cost"] + judge(args.root, args.rev, row, got, tmp)
+                row["cost"] = got["cost"] + judge(args.root, args.rev, row, got, tmp, args.cap - spent - got["cost"])
                 with open(os.path.join(tmp, "turn.json"), "w", encoding="utf-8") as f:
                     json.dump({**got, "verdicts": row["verdicts"]}, f, indent=1, ensure_ascii=False)
                 # A kept run's folder carries the coach's name, and a job can't upload one with a colon in it.
                 rt.keep_run(tmp, "full run", test, coach.replace(":", "_"))
             # How long the run took, its grading included, so that shards.py can even out the jobs.
             row["seconds"] = round(time.monotonic() - started)
+            spent += row["cost"]
     rt.show(rt.save(args.out, args.rev, "full run", rows))
     return 0
 

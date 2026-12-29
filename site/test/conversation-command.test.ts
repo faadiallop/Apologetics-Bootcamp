@@ -121,3 +121,30 @@ describe("C18: what each result says of how it was asked", { timeout: 60000 }, (
     expect(folders.filter((f) => f.includes(":"))).toEqual([]);
   });
 });
+
+describe("C19: a run keeps to its cap, and is given no key", { timeout: 60000 }, () => {
+  const KEYS = { ANTHROPIC_API_KEY: "not-a-real-key", ANTHROPIC_AUTH_TOKEN: "not-a-real-token" };
+
+  it("C19: neither the coach nor the judge is given an API key that is in the environment", async () => {
+    for (const coaches of ["site", "sonnet"]) {
+      const run = await command.ask(TEST, coaches, { env: KEYS });
+      expect(run.calls.length, run.output).toBeGreaterThan(0);
+      expect(run.calls.flatMap((c) => c.keys), coaches).toEqual([]);
+    }
+  });
+
+  it("C19: with a cap below the dearest run, nothing is started", async () => {
+    const run = await command.ask(TEST, "site", { cap: "0.5" });
+    expect(run.calls).toEqual([]);
+    expect(run.data.results, run.output).toMatchObject([{ test: TEST, error: "cap reached", cost: 0, verdicts: {} }]);
+  });
+
+  it("C19: no vote and no further run is started that could take the run past its cap", async () => {
+    const run = await command.ask(`${TEST},teaches-a-new-tactic-first`, "site", { cap: "0.65", coach: { say: "Go on.", vote: 0.3 } });
+    expect(run.calls.map((c) => c.kind), run.output).toEqual(["coach", "judge", "judge"]);
+    expect(run.data.cost).toBeLessThanOrEqual(0.65);
+    const rows = run.data.results as { error?: string }[];
+    expect(rows.filter((r) => r.error === "cap reached")).toHaveLength(1);
+    expect(rows.find((r) => r.error !== "cap reached")!.error).toContain("the cap was reached");
+  });
+});
