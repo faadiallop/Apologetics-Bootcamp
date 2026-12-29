@@ -143,4 +143,23 @@ describe.skipIf(!CLAUDE && !REQUIRED)("the local copy's request, from the pinned
     expect(sent).toEqual(SAVED.map((m) => [m.role, m.content]));
     expect(sent).toEqual(turns(await live(SONNET)));
   }, 60000);
+
+  /** The model, the effort and the thinking a request asks for, with every other effort it carries. */
+  const asked = (request: Request) => ({
+    model: request.model,
+    effort: [...new Set([request.output_config?.effort, ...(request.messages as Request[]).flatMap((m) => m.output_config?.effort ?? [])])],
+    thinking: request.thinking?.type,
+  });
+
+  it.each([
+    ["sonnet:medium", "claude-sonnet-5-5", "medium", "adaptive"],
+    ["haiku:low:no-thinking", "claude-haiku-5-5", "low", "disabled"],
+    ["haiku:high", "claude-haiku-5-5", "high", "adaptive"],
+  ])("C11: the model, the effort and the thinking are those of the coach named (%s), whatever the machine names", async (name, model, effort, thinking) => {
+    const machine = { model: "claude-opus-5-1", effortLevel: "max", alwaysThinkingEnabled: false,
+      env: { CLAUDE_CODE_EFFORT_LEVEL: "max", CLAUDE_CODE_DISABLE_THINKING: "1", MAX_THINKING_TOKENS: "0", ANTHROPIC_MODEL: "claude-opus-5-1" } };
+    const other = await bridge({ ...machine.env, CLAUDE_CODE_DISABLE_ADAPTIVE_THINKING: "1", CLAUDE_EFFORT: "max",
+      CLAUDE_CODE_EXTRA_BODY: JSON.stringify({ model: "claude-opus-5-1", thinking: { type: "disabled" }, output_config: { effort: "max" } }) }, machine);
+    expect(asked(await local(other.url, coachNamed(name)))).toEqual({ model, effort: [effort], thinking });
+  }, 60000);
 });

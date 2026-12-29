@@ -106,6 +106,8 @@ function claudeEnv() {
   const env = { ...process.env };
   const address = env.ANTHROPIC_BASE_URL;
   for (const k of ["ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "ANTHROPIC_BASE_URL", "CLAUDECODE", "CLAUDE_CODE_ENTRYPOINT", "CLAUDE_CODE_EXTRA_BODY"]) delete env[k];
+  // These override the effort and the thinking that the run asks for, which are the coach's own.
+  for (const k of ["CLAUDE_CODE_EFFORT_LEVEL", "CLAUDE_CODE_DISABLE_THINKING"]) delete env[k];
   if (onThisMachine(address)) {
     for (const k of ["CLAUDE_CODE_OAUTH_TOKEN", "CLAUDE_CODE_USE_BEDROCK", "CLAUDE_CODE_USE_VERTEX", "CLAUDE_CODE_USE_FOUNDRY"]) delete env[k];
     Object.assign(env, { ANTHROPIC_BASE_URL: address, ANTHROPIC_API_KEY: "stand-in" });
