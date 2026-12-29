@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { defineConfig } from "vitest/config";
 
 export default defineConfig({
+  test: { setupFiles: ["test/pinned-coach.ts"] },
   plugins: [
     {
       name: "markdown-as-text",

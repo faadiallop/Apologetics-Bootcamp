@@ -56,7 +56,17 @@ export const GROUPS: Record<string, Group> = {
 
 const file = (name: string, text: string) => `\n\n<file name="${name}">\n${text.trim()}\n</file>`;
 
-export function coachSystem(groupId: string): [string, string] {
+function withoutRows(bank: string, [first, last]: [number, number]): string {
+  const [table, ...rest] = bank.split(/\n(?=## )/);
+  const kept = table!.split("\n").filter((line) => {
+    const n = Number(cells(line)[0]);
+    return !(n >= first && n <= last);
+  });
+  return [kept.join("\n"), ...rest].join("\n");
+}
+
+/** leftOut: the first and last numbers of the rows of the group's bank that the coach is not given. */
+export function coachSystem(groupId: string, leftOut?: [number, number]): [string, string] {
   const g = GROUPS[groupId];
   const shared =
     coachPreamble.trim() +
@@ -69,7 +79,7 @@ export function coachSystem(groupId: string): [string, string] {
   const own =
     `The trainee has chosen this group: ${g.name}. Its materials follow.` +
     file("sops/group-sop.md", g.sop) +
-    file("sops/group-response-bank.md", g.bank) +
+    file("sops/group-response-bank.md", leftOut ? withoutRows(g.bank, leftOut) : g.bank) +
     file("sops/group-training-plan.md", g.plan) +
     (approved ? file("fixed/group.md", g.fixed) : "\n\nThis group has no approved fixed pieces, so compose those parts yourself.");
   return [shared, own];

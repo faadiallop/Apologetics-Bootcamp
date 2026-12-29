@@ -73,6 +73,15 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - run: npm run typecheck
       - run: npm test
+      # The local copy's request is held against the live site's, with the real Claude Code at the version the measure
+      # pins and a stand-in for Anthropic on the runner (test/pinned-claude.test.ts). No sign-in; it costs nothing.
+      - name: The local copy asks the coach as the live site does
+        env:
+          PINNED_CLAUDE_BIN: ${{ runner.temp }}/claude-code/node_modules/.bin/claude
+          PINNED_CLAUDE_REQUIRED: "1"
+        run: |
+          npm install -s --no-audit --no-fund --prefix "$RUNNER_TEMP/claude-code" "@anthropic-ai/claude-code@$(jq -r .claude_code ../measure/pins.json)"
+          npx vitest run test/pinned-claude.test.ts
       - run: npm run check-bundle
 
   listening:

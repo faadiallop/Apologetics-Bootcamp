@@ -3,6 +3,8 @@ import os
 import re
 import unittest
 
+import test_measure_engine as engine
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WORKFLOWS = os.path.join(ROOT, ".github", "workflows")
 
@@ -38,6 +40,66 @@ class ChecksWorkflowHoldsNoSecret(unittest.TestCase):
         self.assertNotRegex(text("checks.yml"), r"secrets\.(?!GITHUB_TOKEN)")
 
 
+class LocalRequestCheck(unittest.TestCase):
+
+    def job(self):
+        t = text("checks.yml")
+        start = t.index("\n  site-checks:")
+        return t[start:t.index("\n  listening:", start)]
+
+    def step(self):
+        job = re.sub(r"(?m)^\s*#.*\n", "", self.job())
+        steps = [s for s in re.split(r"(?m)^      - ", job) if "test/pinned-claude.test.ts" in s]
+        self.assertEqual(len(steps), 1, "C14: one step of the site checks runs the check")
+        return steps[0]
+
+    def test_C14_it_runs_on_every_pull_request(self):
+        self.assertRegex(text("checks.yml"), r"(?m)^  pull_request:\s*$")
+        self.assertNotRegex(self.job(), r"(?m)^    if:")
+
+    def test_C14_the_step_installs_the_pinned_claude_code_and_requires_it(self):
+        step = self.step()
+        self.assertIn('@anthropic-ai/claude-code@$(jq -r .claude_code ../measure/pins.json)', step)
+        self.assertIn('PINNED_CLAUDE_REQUIRED: "1"', step)
+        self.assertIn("PINNED_CLAUDE_BIN", step)
+        self.assertNotRegex(step, r"(?m)^\s+(if|continue-on-error):")
+
+    def test_C14_the_job_holds_no_sign_in(self):
+        self.assertNotRegex(self.job(), r"secrets\.|ANTHROPIC_[A-Z_]+|OAUTH")
+
+
+class TheSitesCoachByHand(unittest.TestCase):
+
+    def calls(self, coaches):
+        inputs = {"cap": "5", "coaches": coaches, "tests": "pauses-on-a-drilled-miss", "engine": ""}
+        calls = engine.run_step("full", "Full run", "workflow_dispatch", inputs)
+        return [c for c in calls if c[0] == "python3"]
+
+    def steps(self):
+        job = text("measure.yml")
+        job = job[job.index("\n  full:\n"):job.index("\n  join:\n")]
+        return re.split(r"(?m)^      - ", re.sub(r"(?m)^\s*#.*\n", "", job))
+
+    def test_C20_the_names_are_asked_by_the_command_for_the_sites_coach(self):
+        for coaches in ("site", "site:haiku:low:no-thinking:helps", "site,site"):
+            (_, args, api_key, token), = self.calls(coaches)
+            self.assertIn(f"measure/ask_tests.py run", args)
+            self.assertIn(f"--coaches {coaches}", args)
+            self.assertEqual((api_key, token), ("", "plan-token"))
+
+    def test_C20_the_sites_packages_and_the_rules_index_are_installed_in_steps_of_their_own(self):
+        steps = self.steps()
+        ask = next(i for i, s in enumerate(steps) if s.startswith("name: Full run"))
+        for needed in ("actions/setup-node@", "npm ci ", "node scripts/fetch-rules.mjs"):
+            found = [i for i, s in enumerate(steps) if needed in s]
+            self.assertEqual(len(found), 1, needed)
+            self.assertLess(found[0], ask, needed)
+            self.assertRegex(steps[found[0]], r"(?m)^\s*if: .*contains\(inputs\.coaches, 'site'\)", needed)
+        for needed in ("npm ci ", "node scripts/fetch-rules.mjs"):
+            step = next(s for s in steps if needed in s)
+            self.assertIn("working-directory: site\n", step)
+
+
 class ReleasePublishJob(unittest.TestCase):
     def test_publish_runs_although_confirm_was_skipped(self):
         t = text("release.yml")
@@ -63,9 +125,9 @@ class OwnAnswerMomentsByHand(unittest.TestCase):
         self.assertRegex(t[t.index("      replay:\n"):], r'type: string\s+default: ""')
         self.assertNotIn("replay:", t[t.index("  workflow_call:"):t.index("\npermissions:")])
         self.assertEqual(self.condition("moments"), "if: ${{ inputs.replay == 'moments' }}")
-        self.assertEqual(self.condition("replay"), "if: ${{ inputs.replay && inputs.replay != 'moments' && inputs.replay != 'fit' && !startsWith(inputs.replay, 'members') }}")
-        self.assertEqual(self.condition("point-check"), "if: ${{ inputs.point_check || inputs.replay == 'fit' }}")
-        self.assertEqual(self.condition("decide"), "if: ${{ !inputs.point_check && !inputs.replay }}")
+        self.assertEqual(self.condition("replay"), "if: ${{ inputs.replay && inputs.replay != 'moments' && inputs.replay != 'fit' && inputs.replay != 'point-check' && !startsWith(inputs.replay, 'members') }}")
+        self.assertEqual(self.condition("point-check"), "if: ${{ inputs.replay == 'point-check' || inputs.replay == 'fit' }}")
+        self.assertEqual(self.condition("decide"), "if: ${{ !inputs.replay }}")
 
     def test_the_moments_run_signed_in_and_a_miss_fails_the_job(self):
         job = self.jobs()["moments"]
@@ -97,6 +159,40 @@ class OwnAnswerMomentsByHand(unittest.TestCase):
         self.assertIn('at="$(jq -r .rules measure/pins.json)"\n', job)
         self.assertIn("faadiallop/foundations/$at/plugins/domain-principles/skills/domain-principles/references/theology.md", job)
         self.assertIn("THEOLOGY_FILE: ${{ runner.temp }}/theology.md\n", job)
+
+
+class TheCoachNamedByHand(unittest.TestCase):
+
+    def inputs(self, trigger, end):
+        t = text("site-round.yml")
+        form = t[t.index(f"  {trigger}:\n"):t.index(end)]
+        return re.findall(r"(?m)^      ([a-z_]+):$", form)
+
+    def test_c4_the_form_has_ten_boxes_and_one_is_the_coachs_name(self):
+        # A release checks this file with main's older workflow checker, which allows ten.
+        boxes = self.inputs("workflow_dispatch", "  workflow_call:\n")
+        self.assertEqual(len(boxes), 10)
+        self.assertIn("coach", boxes)
+        self.assertNotIn("point_check", boxes)
+        self.assertNotIn("coach", self.inputs("workflow_call", "\npermissions:"))
+
+    def test_c4_the_point_check_is_a_word_of_the_replay_box(self):
+        t = text("site-round.yml")
+        self.assertIn("POINT_CHECK: ${{ inputs.replay == 'point-check' }}\n", t)
+        self.assertNotIn("inputs.point_check", t)
+
+    def test_c4_every_round_is_given_the_name(self):
+        t = text("site-round.yml")
+        for job, end in (("round", "practice"), ("practice", "practice-results"), ("testers", "tester-results")):
+            body = t[t.index(f"\n  {job}:\n"):t.index(f"\n  {end}:\n")]
+            self.assertIn("          COACH: ${{ inputs.coach }}\n", body, job)
+            self.assertRegex(body, r'node rounds/run\.mjs [^\n]*\$\{COACH:\+--coach "\$COACH"\}', job)
+
+    def test_c4_every_replay_is_given_the_name(self):
+        t = text("site-round.yml")
+        for job, end in (("replay", "moments"), ("moments", "members"), ("members", "testers")):
+            body = t[t.index(f"\n  {job}:\n"):t.index(f"\n  {end}:\n")]
+            self.assertIn("          REPLAY_COACH: ${{ inputs.coach }}\n", body, job)
 
 
 class PracticeRoundsAtRelease(unittest.TestCase):
