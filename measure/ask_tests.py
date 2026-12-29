@@ -44,10 +44,14 @@ def named(coach):
     return coach.partition(":")[2] or None
 
 
+def read_table():
+    with open(TABLE, encoding="utf-8") as f:
+        return json.load(f)
+
+
 def specs(root, tests, rev):
     """What the site's turn is given for each test: the table's row, and the test's own words."""
-    with open(TABLE, encoding="utf-8") as f:
-        table = json.load(f)
+    table = read_table()
     others = [t for t in tests if table.get(t, {}).get("how") != "turn"]
     if others:
         sys.exit(f"Not asked the site's way, so nothing was asked: {', '.join(others)}. measure/site-tests.json "
@@ -56,7 +60,8 @@ def specs(root, tests, rev):
     for test in tests:
         prompt, files = rt.given(root, test)
         out[test] = {**table[test], "name": test, "prompt": prompt,
-                     "soFar": files["so-far.md"], "log": files["training-log.md"]}
+                     "soFar": files.get("so-far.md") or files.get("conversation.md") or "",
+                     "log": files["training-log.md"]}
     return out
 
 
@@ -183,6 +188,12 @@ def main():
         sys.exit("Ask the site's coach and the skill in runs of their own.")
 
     tests = coverage.tests(args.rev) if args.tests == "all" else [t for t in args.tests.split(",") if t]
+    # All of them means all that are asked the site's way; one that stays with the Claude app is named and left out.
+    table = read_table() if args.tests == "all" else {}
+    stay = [t for t in tests if table.get(t, {}).get("how") == "app"]
+    tests = [t for t in tests if t not in stay]
+    if stay:
+        print(f"Not asked the site's way, since the Claude app runs them: {', '.join(stay)}.")
     spec = specs(args.root, tests, args.rev)
     # Every request is made before any is sent, so that a name or a row that cannot be asked stops the run whole.
     made = {coach: dict(zip(tests, put([spec[t] for t in tests], coach, dry=True))) for coach in dict.fromkeys(coaches)}
@@ -196,7 +207,7 @@ def main():
         requests = [{"test": t, "coach": c, "request": made[c][t]["request"]} for t, c in plan]
         likely = likely_cost(args.root, [(r["test"], spec[r["test"]]["group"], r["request"]) for r in requests])
         with open(args.out, "w", encoding="utf-8") as f:
-            json.dump({"kind": "dry run", "likely_cost_usd": round(likely, 4), "requests": requests}, f,
+            json.dump({"kind": "dry run", "likely_cost_usd": round(likely, 4), "not_asked": stay, "requests": requests}, f,
                       indent=1, ensure_ascii=False)
         print(f"dry run: {len(plan)} runs; likely about ${likely:.2f} (the cap is ${args.cap:.2f}). Nothing was sent; "
               f"each request is in {args.out}.")

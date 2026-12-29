@@ -21,9 +21,9 @@ import type { Line } from "../src/round";
 type Row = {
   group: GroupId;
   round: { drill: string; at?: number } | null;
-  fields: (Record<string, unknown> & { started_at: string; cleared: string[]; drilling: Record<string, boolean[]> }) | null;
+  fields: (Record<string, unknown> & { started_at: string; cleared: string[]; drilling: Record<string, boolean[]>; hits?: Record<string, [number, number]> }) | null;
 };
-export type Test = Row & { name: string; prompt: string; soFar: string; log: string; notes?: string[] };
+export type Test = Row & { name: string; prompt: string; soFar: string; log: string; say?: string; notes?: string[] };
 export type Request = { session: string; model: string; effort: string; thinking: boolean; system: string[]; tools: object[]; messages: { role: string; content: string }[] };
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -31,6 +31,7 @@ const beside = (path: string): string => readFileSync(join(HERE, path), "utf8");
 const ORIGIN = "http://127.0.0.1:8787";
 const OWNER = "o".repeat(40);
 const DAY = 86_400_000;
+const NO_WORDS = "That's the end of the round.";
 
 /** The words the page itself sends when he starts a training, read from the page. */
 function openingWords(group: GroupId): string {
@@ -42,17 +43,16 @@ function openingWords(group: GroupId): string {
 
 /** The conversation as the site would hold it, and the trainee's last line, which is still to be sent. */
 export function conversation(test: Test): { lines: Line[]; text: string } {
-  const trainee = /\bI'm (\p{L}+)\./u.exec(test.prompt)?.[1];
+  const trainee = /\bI'm (\p{Lu}\p{Ll}+)\b/u.exec(test.prompt)?.[1];
   if (!trainee) throw new Error(`${test.name}: the prompt does not name the trainee`);
   const said: { speaker: string; text: string }[] = [];
   // What stands above the first line is about the test.
-  for (const block of test.soFar.slice(test.soFar.search(/^\*\*/m)).split(/\n\s*\n/)) {
+  for (const block of (test.soFar ? test.soFar.slice(test.soFar.search(/^\*\*/m)) : "").split(/\n\s*\n/)) {
     const found = /^\*\*(.+?):\*\*\s*([\s\S]*)$/.exec(block.trim());
     if (found) said.push({ speaker: found[1]!, text: found[2]!.trim() });
     else if (block.trim()) said.at(-1)!.text += "\n\n" + block.trim();
   }
-  const last = said.pop();
-  if (last?.speaker !== trainee) throw new Error(`${test.name}: the conversation does not end on ${trainee}'s line`);
+  const last = said.at(-1)?.speaker === trainee ? said.pop()!.text : test.say ?? NO_WORDS;
   const lines: Line[] = [];
   for (const { speaker, text } of said) {
     const line: Line = speaker === trainee ? { speaker: "trainee", text }
@@ -62,7 +62,7 @@ export function conversation(test: Test): { lines: Line[]; text: string } {
     else lines.push(line);
   }
   if (lines[0]?.speaker !== "trainee") lines.unshift({ speaker: "trainee", text: openingWords(test.group) });
-  return { lines, text: last.text };
+  return { lines, text: last };
 }
 
 /** The log's newest card: from its first heading to the next one. */
@@ -77,10 +77,11 @@ function newestCard(log: string): string | null {
 
 /** The fields of his card: a fresh card with what the table says of this test. */
 function fieldsOf(test: Test): Record<string, unknown> {
-  const { started_at, cleared, drilling, ...said } = test.fields!;
+  // hits: a drilled tactic's hits and chances, where a test says them.
+  const { started_at, cleared, drilling, hits = {}, ...said } = test.fields!;
   const fresh = freshCard(test.group, started_at);
   const tactics = (fresh.tactics as { id: string }[]).map((t) =>
-    cleared.includes(t.id) ? { ...t, status: "cleared" } : drilling[t.id] ? { ...t, status: "drilling", results: drilling[t.id] } : t);
+    cleared.includes(t.id) ? { ...t, status: "cleared" } : drilling[t.id] ? { ...t, status: "drilling", results: drilling[t.id], ...(hits[t.id] ? { hits: hits[t.id]![0], chances: hits[t.id]![1] } : {}) } : t);
   const fields = withCounts({ ...fresh, ...said, tactics });
   const problems = checkCard(fields);
   if (problems.length) throw new Error(`${test.name}: its fields do not pass the site's check of a card: ${problems.join("; ")}`);

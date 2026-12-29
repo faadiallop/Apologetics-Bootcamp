@@ -5,6 +5,7 @@
 import { spawn } from "node:child_process";
 import { readFileSync, writeSync } from "node:fs";
 import { createServer } from "node:net";
+import { text } from "node:stream/consumers";
 import { fileURLToPath } from "node:url";
 import { runnerImport } from "vite";
 
@@ -30,7 +31,8 @@ async function startBridge() {
   return { url: `http://127.0.0.1:${port}`, stop: () => child.kill() };
 }
 
-const { tests, coach, dry } = JSON.parse(readFileSync(0, "utf8"));
+// Read as a stream: all the tests together are long, and reading a pipe at once fails where it has no more yet.
+const { tests, coach, dry } = JSON.parse(await text(process.stdin));
 const { askSite } = await loadTurn();
 const bridge = dry ? null : await startBridge();
 const out = [];
