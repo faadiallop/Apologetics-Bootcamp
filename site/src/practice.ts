@@ -426,7 +426,7 @@ export const NOT_HELD: Partial<Record<GroupId, Record<string, { denies?: string;
   sikhism: {
     // To him all paths lead to God (the bank's table of personas), so not 60, which calls that "totally false". He has not read
     // the books or the Granth closely, so not the rows that argue from them.
-    "Cultural Sikh": { denies: "that only some paths lead to God", rows: [60, 124, 125, 126, 127, 128, 129, 130, 132, 133, 134, 136, 139, 144, 145, 148, 149, 150, 151, 152, 160, 162, 164, 165, 167, 172, 174, 177, 179, 180, 188, 191, 192, 217, 223, 225, 227, 234, 235, 240, 241] },
+    "Cultural Sikh": { denies: "that only some paths lead to God", rows: [60, 124, 125, 126, 127, 128, 129, 130, 132, 133, 134, 136, 139, 144, 145, 148, 149, 150, 151, 152, 160, 162, 163, 164, 165, 166, 167, 168, 172, 174, 177, 179, 180, 188, 190, 191, 192, 217, 223, 225, 227, 234, 235, 240, 241] },
     // He praises the langar where all sit level (212), so he doesn't bring up the villages' separate gurdwaras (224).
     "Student speaker": { rows: [224] },
     // His vow keeps him from praying with Christians (216) or being easy about Jesus (218), and he is courteous, so not the sneers
@@ -443,7 +443,7 @@ export const NOT_HELD: Partial<Record<GroupId, Record<string, { denies?: string;
     // there never was such a man (241).
     "Convert to Sikhism": { rows: [213, 216, 218, 221, 222, 224, 225, 227, 237, 241] },
     // He is sure of little, so not the rows that speak as one who trusts the Guru's word and has found rest in it.
-    "Doubting Sikh": { denies: "that the rites or the prayers of his people have given him peace", rows: [130, 131, 133, 134, 135, 138, 142, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 170, 172, 174, 175, 177, 182, 184, 187, 188, 189, 191, 195, 197, 199, 211, 216, 217, 218, 223, 225, 235, 240] },
+    "Doubting Sikh": { denies: "that the rites or the prayers of his people have given him peace", rows: [130, 131, 133, 134, 135, 138, 142, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 170, 172, 173, 174, 175, 177, 182, 184, 187, 188, 189, 191, 195, 197, 199, 211, 216, 217, 218, 223, 225, 235, 240] },
   },
 };
 

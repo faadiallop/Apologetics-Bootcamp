@@ -56,13 +56,13 @@ const ANSWERED: Record<GroupId, Record<string, string[]>> = {
     "many-churches": ["Jer. 17:9", "Luke 24:32", "Rom. 14", "1 Cor. 12:12-13"],
   },
   sikhism: {
-    "account": ["Granth, p. 531", "Rom. 3:26", "Luke 15:20", "Matt. 18:27", "1 Cor. 13:5", "John 10:18", "Rom. 5:8", "1 Pet. 1:19", "Rom. 6:23", "1 Pet. 2:24"],
-    "cross-needed": ["Mark 10:45", "1 Pet. 2:24", "Rom. 5:8", "John 1:29", "1 Pet. 1:19", "Matt. 27:46", "Rom. 6:23", "Acts 17:31"],
-    "grace-and-deeds": ["Eph. 2:8", "Granth, p. 1416", "Rom. 3:23", "Mark 2:5", "1 Pet. 2:24", "John 10:18"],
-    "jesus-and-guru": ["Mark 2:7", "John 1:14", "John 1:1)", "John 10:30", "John 3:16", "Granth, p. 466", "Mark 10:45", "Mark 2:5"],
-    "many-paths": ["John 14:6", "1 John 5:13", "Granth, p. 1350", "Acts 4:12", "Mark 10:45", "John 1:14", "John 1:1)", "Granth, p. 466"],
-    "risen": ["1 Cor. 15:4", "Acts 17:31", "Rom. 5:8", "John 3:16"],
-    "family": ["Matt. 28:19", "Mark 10:45", "Rom. 5:8", "John 1:14", "John 1:1)", "Acts 17:31", "Granth, p. 1416", "1 Pet. 2:24"],
+    "account": ["Granth, p. 531", "Rom. 3:26", "Luke 15:20", "Matt. 18:27", "1 Cor. 13:5", "John 10:18", "Rom. 5:8", "1 Pet. 1:19", "Rom. 6:23", "1 Pet. 2:24", "Isaiah 53:6", "1 John 1:9", "Hebrews 10:14", "Colossians 2:14", "Matthew 6:12"],
+    "cross-needed": ["Mark 10:45", "1 Pet. 2:24", "Rom. 5:8", "John 1:29", "1 Pet. 1:19", "Matt. 27:46", "Rom. 6:23", "Acts 17:31", "Isaiah 53:6", "Hebrews 9:22", "Romans 8:1", "1 Timothy 2:6", "Matthew 26:28"],
+    "grace-and-deeds": ["Eph. 2:8", "Granth, p. 1416", "Rom. 3:23", "Mark 2:5", "1 Pet. 2:24", "John 10:18", "Ephesians 2:9", "Titus 3:5", "Romans 6:23", "Galatians 6:7", "Luke 18:13"],
+    "jesus-and-guru": ["Mark 2:7", "John 1:14", "John 1:1)", "John 10:30", "John 3:16", "Granth, p. 466", "Mark 10:45", "Mark 2:5", "John 20:28", "John 8:58", "John 14:9", "Matt. 28:19", "John 1:9", "Col. 1:15"],
+    "many-paths": ["John 14:6", "1 John 5:13", "Granth, p. 1350", "Acts 4:12", "Mark 10:45", "John 1:14", "John 1:1)", "Granth, p. 466", "Matt. 7:14", "2 Pet. 3:9", "John 10:16", "Rom. 10:14"],
+    "risen": ["1 Cor. 15:4", "Acts 17:31", "Rom. 5:8", "John 3:16", "1 Cor. 15:17", "1 Cor. 15:6", "John 11:25", "Rom. 10:9", "Luke 24:39"],
+    "family": ["Matt. 28:19", "Mark 10:45", "Rom. 5:8", "John 1:14", "John 1:1)", "Acts 17:31", "Granth, p. 1416", "1 Pet. 2:24", "Gal. 3:28", "John 1:13"],
   },
 };
 
