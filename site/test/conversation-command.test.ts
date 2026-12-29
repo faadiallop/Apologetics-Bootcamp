@@ -148,3 +148,22 @@ describe("C19: a run keeps to its cap, and is given no key", { timeout: 60000 },
     expect(rows.find((r) => r.error !== "cap reached")!.error).toContain("the cap was reached");
   });
 });
+
+describe("C16: a dry run of the command", { timeout: 60000 }, () => {
+  it("C16: writes each request whole, gives the likely cost, and sends nothing", async () => {
+    const tests = [TEST, "teaches-first-when-he-asks-to-skip"];
+    const run = await command.ask(tests.join(","), "site:haiku:low", { more: ["--dry-run"] });
+    expect(run.code, run.output).toBe(0);
+    expect(run.calls).toEqual([]);
+    expect(run.output).toMatch(/2 runs; likely about \$\d+\.\d\d \(the cap is \$5\.00\)/);
+    expect(run.data.likely_cost_usd).toBeGreaterThan(0);
+    const { requests } = run.data;
+    expect(requests.map((r: { test: string }) => r.test).sort()).toEqual([...tests].sort());
+    for (const { request } of requests) {
+      expect(request).toMatchObject({ model: "claude-haiku-5-5", effort: "low", thinking: true });
+      expect(request.system.join("")).toContain("Apologetics");
+      expect(request.tools.map((t: { name: string }) => t.name)).toContain("save_card");
+      expect(request.messages.at(-1).role).toBe("user");
+    }
+  });
+});

@@ -29,6 +29,9 @@ import run_tests as rt  # noqa: E402
 TABLE = os.path.join(HERE, "site-tests.json")
 ASK = os.path.join(coverage.ROOT, "site", "conversations", "ask.mjs")
 # What a result says of how its test was asked, in fields of its own: its coach stays the name asked for.
+# What a dry run counts for a reply with its thinking, and for one vote of the judge (about $0.022 on Dec 23).
+COACH_REPLY_TOKENS = 1000
+JUDGE_VOTE_LIKELY_USD = 0.022
 KEPT = ("model", "effort", "thinking", "helps", "requests", "first_word_ms", "first_sentence_ms")
 
 
@@ -130,6 +133,22 @@ def judge(root, rev, row, got, cwd, left):
     return spent
 
 
+def likely_cost(root, plan):
+    """What the plan should cost. plan: [(test, group, request)], in the order it would be asked. A group's first
+    request writes the cache with its materials and the later ones read it."""
+    total, written = 0.0, set()
+    for test, group, request in plan:
+        price = rt.PRICES[request["model"]]
+        tokens = len(json.dumps(request, ensure_ascii=False)) / rt.ESTIMATE_CHARS_PER_TOKEN_LOW
+        cache = "cache_read" if (request["model"], group) in written else "cache_write"
+        written.add((request["model"], group))
+        # A request of Haiku's past 100,000 tokens is billed at five times every rate.
+        over = 5 if "haiku" in request["model"] and tokens > 100_000 else 1
+        total += over * (tokens * price[cache] + COACH_REPLY_TOKENS * price["output"]) / 1e6
+        total += len(rt.own_statements(root, test)) * JUDGE_VOTE_LIKELY_USD
+    return total
+
+
 def drop_keys():
     """Neither the coach nor the judge is given an API key: Claude Code would bill it instead of the plan."""
     for key in ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN"):
@@ -171,31 +190,40 @@ def main():
     if wrong:
         sys.exit("Nothing was asked.\n" + "\n".join(wrong))
 
-    rows, spent = [], 0.0
     # Group by group, so that the tests of one group share its cached materials.
-    for test in sorted(tests, key=lambda t: spec[t]["group"]):
-        for coach in coaches:
-            row = {"test": test, "coach": coach, "verdicts": {}, "cost": 0.0}
-            rows.append(row)
-            if spent + rt.COACH_RUN_MOST_USD > args.cap:
-                row["error"] = "cap reached"
-                continue
-            started = time.monotonic()
-            got = put([spec[test]], coach, dry=False)[0]
-            if "error" in got:
-                row["error"] = got["error"]
-                spent += rt.COACH_RUN_MOST_USD  # what a failed turn used is not known, so the most is held back
-                continue
-            row.update({"asked": "site", **{k: got[k] for k in KEPT}})
-            with tempfile.TemporaryDirectory() as tmp:
-                row["cost"] = got["cost"] + judge(args.root, args.rev, row, got, tmp, args.cap - spent - got["cost"])
-                with open(os.path.join(tmp, "turn.json"), "w", encoding="utf-8") as f:
-                    json.dump({**got, "verdicts": row["verdicts"]}, f, indent=1, ensure_ascii=False)
-                # A kept run's folder carries the coach's name, and a job can't upload one with a colon in it.
-                rt.keep_run(tmp, "full run", test, coach.replace(":", "_"))
-            # How long the run took, its grading included, so that shards.py can even out the jobs.
-            row["seconds"] = round(time.monotonic() - started)
-            spent += row["cost"]
+    plan = [(test, coach) for test in sorted(tests, key=lambda t: spec[t]["group"]) for coach in coaches]
+    if args.dry_run:
+        requests = [{"test": t, "coach": c, "request": made[c][t]["request"]} for t, c in plan]
+        likely = likely_cost(args.root, [(r["test"], spec[r["test"]]["group"], r["request"]) for r in requests])
+        with open(args.out, "w", encoding="utf-8") as f:
+            json.dump({"kind": "dry run", "likely_cost_usd": round(likely, 4), "requests": requests}, f,
+                      indent=1, ensure_ascii=False)
+        print(f"dry run: {len(plan)} runs; likely about ${likely:.2f} (the cap is ${args.cap:.2f}). Nothing was sent; "
+              f"each request is in {args.out}.")
+        return 0
+    rows, spent = [], 0.0
+    for test, coach in plan:
+        row = {"test": test, "coach": coach, "verdicts": {}, "cost": 0.0}
+        rows.append(row)
+        if spent + rt.COACH_RUN_MOST_USD > args.cap:
+            row["error"] = "cap reached"
+            continue
+        started = time.monotonic()
+        got = put([spec[test]], coach, dry=False)[0]
+        if "error" in got:
+            row["error"] = got["error"]
+            spent += rt.COACH_RUN_MOST_USD  # what a failed turn used is not known, so the most is held back
+            continue
+        row.update({"asked": "site", **{k: got[k] for k in KEPT}})
+        with tempfile.TemporaryDirectory() as tmp:
+            row["cost"] = got["cost"] + judge(args.root, args.rev, row, got, tmp, args.cap - spent - got["cost"])
+            with open(os.path.join(tmp, "turn.json"), "w", encoding="utf-8") as f:
+                json.dump({**got, "verdicts": row["verdicts"]}, f, indent=1, ensure_ascii=False)
+            # A kept run's folder carries the coach's name, and a job can't upload one with a colon in it.
+            rt.keep_run(tmp, "full run", test, coach.replace(":", "_"))
+        # How long the run took, its grading included, so that shards.py can even out the jobs.
+        row["seconds"] = round(time.monotonic() - started)
+        spent += row["cost"]
     rt.show(rt.save(args.out, args.rev, "full run", rows))
     return 0
 
