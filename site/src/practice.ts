@@ -229,19 +229,19 @@ export const NOT_HELD: Partial<Record<GroupId, Record<string, { denies?: string;
     // He hasn't studied for longer than you have lived (34), never heard of 1935 (33, so not 101), and gives the plain answer
     // on Michael (35, so not 124). He is months in, so not the finer points of the new covenant (100), what the Greek, the
     // Hebrew or an old version says (116, 120, 172, 173, 174, 197), or Acts 5 answered out of Luke 10 (187). He is polite, and
-    // leaves a quarrel to his partner (157); he has no students to go to instead (159). He came in as a grown man (203, so not
-    // 204).
-    "New publisher": { rows: [34, 48, 100, 101, 116, 120, 124, 157, 159, 172, 173, 174, 187, 197, 204] },
+    // leaves a quarrel to his partner (157, 158); he has no students to go to instead (159). He came in as a grown man (203, so
+    // not 204).
+    "New publisher": { rows: [34, 48, 100, 101, 116, 120, 124, 157, 158, 159, 172, 173, 174, 187, 197, 204] },
     // These two know of 1935 (101, so not 33), and that no verse says outright that Jesus is Michael (124, so not 35). They
     // have their answers to John 1:1 and Titus 2:13 ready (59, 87), so neither is won by them at a first reading (45).
     "Senior publisher": { rows: [33, 35, 45, 48] },
     Elder: { rows: [33, 35, 45, 48] },
     // A meal that no one eats makes no sense to him (24, so not 95 or 99). His mind has moved (130, so not 34), he dreads being
-    // shunned (129), and he pulls back rather than cut in (157). He sits in the back and feels nothing of what is said on the
-    // stage (206), so he doesn't praise the organization (88, 90, 91), and he is no zealous preacher with better students or a
-    // course to offer, nor glad that he made it his life's work (104, 147, 159, 204, 207). He too may never have heard of 1935
-    // (33, so not 101), and he grants what no verse says (124, so not 35).
-    "Fading Witness": { rows: [34, 35, 88, 90, 91, 95, 99, 101, 104, 129, 147, 157, 159, 204, 207] },
+    // shunned (129), and he pulls back rather than cut in or pass over your answers (157, 158). He sits in the back and feels
+    // nothing of what is said on the stage (206), so he doesn't praise the organization (88, 90, 91), and he is no zealous
+    // preacher with better students or a course to offer, nor glad that he made it his life's work (104, 147, 159, 204, 207).
+    // He too may never have heard of 1935 (33, so not 101), and he grants what no verse says (124, so not 35).
+    "Fading Witness": { rows: [34, 35, 88, 90, 91, 95, 99, 101, 104, 129, 147, 157, 158, 159, 204, 207] },
   },
   "jewish-people": {
     // He doesn't believe in the God of the Bible, and to him no one will drop from the sky (204, 157, 113), so not those that
@@ -284,9 +284,9 @@ export const NOT_HELD: Partial<Record<GroupId, Record<string, { denies?: string;
     // never looked at the prophecies of the Messiah (his row 152), so he has no answers to them (63, 77, 78, 79, 107, 108, 109,
     // 112, 125, 171, 172, 175, 178). He was never taught Isaiah 53 (1, 2, 3, 4, 5, 8, 12, 13, 14, 15, 16, 17, 52, 53, 54, 55,
     // 56, 58, 59, 60, 61, 62, 83, 84, 90, 91, 92, 208, 209), and left in his teens, so he doesn't answer a Christian's verses
-    // with others (76, 86, 94, 102, 116, 121, 123, 130, 173, 174, 176, 185, 201, 202); 65, 75, 142 and 191 stay, as what a boy
-    // raised so may remember. He was raised without the New Testament, so he doesn't say what is in it or take it apart (20,
-    // 69, 70, 71, 80, 87, 105, 106, 110, 115, 117, 118, 124, 143, 144, 146, 195, 196).
+    // with others (76, 86, 94, 102, 116, 121, 123, 130, 173, 174, 176, 185, 201, 202); some that do so stay, such as 65, 75 and
+    // 142, as what a boy raised so may remember. He was raised without the New Testament, so he doesn't say what is in it or
+    // take it apart (20, 69, 70, 71, 80, 87, 105, 106, 110, 115, 117, 118, 124, 143, 144, 146, 195, 196).
     "Raised Orthodox, now atheist": { denies: "that he believes in God, prays or keeps the commandments, or that he was ever taught Isaiah 53 or the New Testament", rows: [1, 2, 3, 4, 5, 8, 12, 13, 14, 15, 16, 17, 20, 21, 22, 39, 41, 48, 52, 53, 54, 55, 56, 58, 59, 60, 61, 62, 63, 64, 66, 69, 70, 71, 72, 74, 76, 77, 78, 79, 80, 82, 83, 84, 85, 86, 87, 89, 90, 91, 92, 94, 97, 101, 102, 104, 105, 106, 107, 108, 109, 110, 112, 115, 116, 117, 118, 120, 121, 122, 123, 124, 125, 128, 130, 131, 132, 134, 143, 144, 146, 147, 148, 149, 165, 171, 172, 173, 174, 175, 176, 177, 178, 182, 183, 184, 185, 186, 194, 195, 196, 201, 202, 203, 208, 209] },
   },
   // Many of these tell of one life, or answer one question their own way. So the religion he believed (197) goes to some kinds,
@@ -297,15 +297,16 @@ export const NOT_HELD: Partial<Record<GroupId, Record<string, { denies?: string;
   // 42, 87, 194). To some, good and evil hold whatever anyone thinks (117, so not 25, 32, 39, 41, 60 or 61), or harm measures
   // them for all (45, so not 32, 39, 60 or 61); to others neither is so, and to two of these nothing is absolutely wrong (39,
   // so not 32, 61, 118 or 193). The casual man alone is at a loss whether a massacre was evil (61); the rest would have an
-  // answer. The online atheist, the debater, the scientist and the contemplative naturalist grant God no "maybe" (190).
+  // answer. The online atheist, the debater, the scientist and the contemplative naturalist wouldn't say "Maybe God is okay"
+  // (190).
   atheism: {
     // Religion was "the biggest non-issue" at home (205, so not 112), and he takes no side (159), so he calls himself nothing
     // (15, 113, 127, 175, 189), rails at no one (74, 119, 191) and doesn't argue that no God is there (1, 82, 89, 129, 130, 133,
     // 218). He is unpracticed: none of the hardest philosophy or the debaters' words (5, 62, 83, 90, 107, 116), and no answer
     // that needs the Bible, its scholars or the church's teaching (93, 95, 137, 154, 162, 169, 204, 221, 224).
     "Casual unbeliever": { rows: [1, 5, 15, 34, 39, 45, 62, 74, 81, 82, 83, 88, 89, 90, 93, 95, 107, 112, 113, 116, 117, 119, 127, 129, 130, 133, 137, 151, 154, 162, 169, 175, 189, 191, 197, 202, 204, 218, 221, 224] },
-    // He wants to debate (175). He says openly that he is an atheist, so he doesn't put off
-    // an invitation as one who hides it does (171). His father is alive, and still religious (126, so not 155).
+    // He wants to debate (175). He says openly that he is an atheist, so he doesn't put off an invitation as one who hides it
+    // does (171). His father is alive, and still religious (126, so not 155).
     "Online atheist": { rows: [34, 39, 45, 61, 81, 83, 88, 107, 117, 149, 150, 155, 162, 169, 171, 175, 190, 197, 221] },
     // Nothing would change his mind at one stroke (his row 131, so not 48 or 94). He tells openly how he stopped believing
     // (230), so he doesn't put off an invitation as one who hides it does (171), and he likes to argue (157, so not 175).

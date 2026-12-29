@@ -220,15 +220,15 @@ describe("a practice's topic, for the kind of member it is played with", () => {
   });
 
   // Rows that clash with no one row of his, but with how the bank's table says that he talks, or with what he is told he denies.
-  it("gives a kind no row that goes against how he talks", () => {
+  it("gives a kind no row that goes against how he talks, or against what he denies", () => {
     const unlike: [(typeof GROUP_IDS)[number], string, number[]][] = [
       ["islam", "Layperson", [91, 225]], // he knows few verses, and these answer one with another that he would have to know
       ["islam", "Academic", [239]], // to him no Gospel writer made things up, as John would have with Mary beside the cross
-      ["jehovahs-witnesses", "New publisher", [116, 120, 157]], // months in and polite: he weighs no Greek, and cuts in on no one
+      ["jehovahs-witnesses", "New publisher", [116, 120, 157, 158]], // months in and polite: he weighs no Greek, cuts in on no one and passes over no answer
       ["jehovahs-witnesses", "Senior publisher", [45]], // he has his answers ready, so no first reading of John 1:1 wins him
       ["jehovahs-witnesses", "Elder", [45]],
-      ["jehovahs-witnesses", "Fading Witness", [157]], // he half agrees, then pulls back: he cuts in on no one either
-      ["atheism", "Casual unbeliever", [119]], // he rarely thinks about God, and calls him unworthy of nothing
+      ["jehovahs-witnesses", "Fading Witness", [157, 158]], // he half agrees, then pulls back: he neither cuts in nor passes over your answers
+      ["atheism", "Casual unbeliever", [119]], // he rarely thinks about God, and makes no case that God is unworthy of worship
     ];
     for (const [group, kind, rows] of unlike) for (const { id } of PRACTICE_TOPICS[group]) {
       const { rows: his, more } = start(group, id, kind).topic;
