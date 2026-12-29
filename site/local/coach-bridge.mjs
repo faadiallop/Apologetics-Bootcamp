@@ -82,6 +82,8 @@ function writeTranscript(turns, model) {
   let parent = null;
   const lines = turns.map(({ role, content }) => {
     const uuid = randomUUID();
+    const other = Array.isArray(content) && content.find((b) => b.type !== "text");
+    if (other) throw new Error(`one of them holds a ${other.type} block, and only words can be handed over`);
     const text = contentText(content);
     const message = role === "user" ? { role, content: text }
       : { role, type: "message", id: `msg_${uuid.replace(/-/g, "")}`, model, content: [{ type: "text", text }] };
@@ -126,13 +128,21 @@ function addUsage(sum, used) {
 
 function runCoach(body, write) {
   return new Promise((resolve) => {
+    // Turns that can't be handed over as turns fail the turn. They are never packed into one message.
+    let prompt;
+    try {
+      prompt = promptFor(body);
+    } catch (error) {
+      write({ error: `The earlier turns could not be handed to Claude Code (${error.message}).` });
+      return resolve();
+    }
+    const { words, resume, transcript } = prompt;
     const run = randomUUID();
     spoken.set(run, false);
     const ending = { request: body.check ?? null, fit: body.fit ?? null, checked: body.checked ?? {}, lines: body.checkLines ?? [], state: newEnding(body.member ?? "", body.scene ?? "", body.rows ?? [], hintsIn(body.messages ?? []), body.own ?? {}), part: body.part,
       found: Promise.resolve([]), finish: null, answered: null, closing: null, touched: false, over: false };
     if (typeof body.answer === "string") ending.state.answer = { reply: body.answer };
     endings.set(run, ending);
-    const { words, resume, transcript } = promptFor(body);
     trace(run, "start", { session: String(body.session).slice(0, 8), messages: body.messages.length, resumed: Boolean(resume), part: body.part,
       last: clip(contentText(body.messages[body.messages.length - 1].content)) });
 
@@ -265,7 +275,7 @@ function runCoach(body, write) {
           usage = m.usage ?? usage;
           if (m.is_error && !content.length) {
             done = true;
-            write({ error: String(m.result ?? m.subtype).slice(0, 300) });
+            write({ error: String(m.result ?? m.errors?.join(" ") ?? m.subtype).slice(0, 300) });
           }
         }
       }

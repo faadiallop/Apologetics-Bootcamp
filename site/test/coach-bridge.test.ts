@@ -10,10 +10,11 @@ const fakeClaude = join(root, "claude");
 const fakeScript = join(root, "fake-claude.mjs");
 const scriptedOutput = join(root, "scripted-output.json");
 const calls = join(root, "calls.jsonl");
+const starts = join(root, "starts.jsonl");
 // What the point check answers, when it is asked of this fake Claude Code (no MCP config): with no file, it fails.
 const checkAnswer = join(root, "check-answer.txt");
 
-type Line = Record<string, unknown> | { checkSpoken: true } | { waitMs: number } | { checkPoint: Record<string, unknown> } | { endPractice: Record<string, unknown> };
+type Line = Record<string, unknown> | { checkSpoken: true } | { waitMs: number } | { checkPoint: Record<string, unknown> } | { endPractice: Record<string, unknown> } | { die: string };
 type Call = { args: string[]; stdin: string; spoken: boolean | null; answered: string[]; extraBody: string | null; env: { [name: string]: string }; earlier: [string, string][] | null; transcript: string | null };
 
 writeFileSync(
@@ -41,7 +42,10 @@ if (args.includes("--resume")) {
 const mcp = JSON.parse(readFileSync(args[args.indexOf("--mcp-config") + 1], "utf8")).mcpServers.coach.env;
 let spoken = null;
 const answered = [];
+// Each time it is started is counted, however the run ends.
+appendFileSync(${JSON.stringify(starts)}, JSON.stringify(stdin) + "\\n");
 for (const line of JSON.parse(readFileSync(${JSON.stringify(scriptedOutput)}, "utf8"))) {
+  if (line.die) { process.stderr.write(line.die); process.exit(1); }
   if (line.checkSpoken) {
     for (let i = 0; i < 40 && spoken !== true; i++) {
       await new Promise((r) => setTimeout(r, 50));
@@ -495,4 +499,60 @@ describe("the address and key Claude Code is given", () => {
       expect(env).not.toHaveProperty("ANTHROPIC_API_KEY");
       expect(env).not.toHaveProperty("ANTHROPIC_AUTH_TOKEN");
     }, 20000);
+});
+
+// Blueprint #391, C12: the earlier turns go as turns or not at all.
+describe("earlier turns that can't be handed over", () => {
+  const SAID = [
+    { role: "user" as const, content: "Who wrote the fourth gospel?" },
+    { role: "assistant" as const, content: "Ask him what John 21:24 says." },
+    { role: "user" as const, content: "It says the disciple wrote these things." },
+  ];
+
+  /** The turn's lines, and what the stand-in was given each time it was started. */
+  async function failing(url: string, messages: unknown[], output: Line[] = sayOnly("s", "Good.")) {
+    writeFileSync(starts, "");
+    const usual = base;
+    base = url;
+    try {
+      const { lines } = await turn(`unmet-${Math.random()}`, messages as Message[], output);
+      return { lines, started: readFileSync(starts, "utf8").trim().split("\n").filter(Boolean).map((l) => JSON.parse(l) as string) };
+    } finally {
+      base = usual;
+    }
+  }
+
+  it("C12: fails the turn and says why where the transcript can't be written, and asks Claude Code nothing", async () => {
+    const notAFolder = join(root, "not-a-folder");
+    writeFileSync(notAFolder, "");
+    const other = await startBridge({ CLAUDE_CONFIG_DIR: notAFolder });
+    try {
+      const { lines, started } = await failing(other.url, SAID);
+      expect(lines).toEqual([{ error: expect.stringMatching(/earlier turns could not be handed to Claude Code.*(ENOTDIR|EEXIST)/) }]);
+      expect(started).toEqual([]);
+      // The bridge still answers.
+      expect((await failing(other.url, SAID.slice(0, 1))).lines.find((l) => l.done)).toBeTruthy();
+    } finally {
+      other.process.kill();
+    }
+  }, 20000);
+
+  it("C12: fails the turn and says why where an earlier turn holds more than words", async () => {
+    const called = { role: "assistant", content: [{ type: "text", text: "Saved." }, { type: "tool_use", id: "t1", name: "save_card", input: {} }] };
+    const { lines, started } = await failing(base, [SAID[0], called, SAID[2]]);
+    expect(lines).toEqual([{ error: expect.stringMatching(/earlier turns could not be handed to Claude Code.*tool_use/) }]);
+    expect(started).toEqual([]);
+  }, 20000);
+
+  it("C12: fails the turn and says why where Claude Code does not take the transcript, and does not ask again with the turns packed", async () => {
+    const { lines, started } = await failing(base, SAID, [{ die: "No conversation found with session ID: x" }]);
+    expect(lines).toEqual([{ error: expect.stringContaining("No conversation found") }]);
+    expect(started).toEqual([SAID[2].content]);
+  }, 20000);
+
+  // As Claude Code 2.1.353 reports a transcript it does not take: a result that is an error, with why in its errors.
+  it("C12: says why where Claude Code reports it in its result", async () => {
+    const { lines } = await failing(base, SAID, [{ type: "result", subtype: "error_during_execution", is_error: true, errors: ["No conversation found with session ID: x"] }]);
+    expect(lines).toEqual([{ error: expect.stringContaining("No conversation found") }]);
+  }, 20000);
 });
