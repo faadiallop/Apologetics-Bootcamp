@@ -5,9 +5,10 @@ import { coachSystem, practiceSystem } from "./materials";
 import type { Part } from "./materials";
 import { DRILLS, SAVE_SCHEMAS, SAVE_TOOLS, combineSaves, forTheTool, saveFrom } from "./card";
 import type { GroupId, SaveTool } from "./card";
-import { PRACTICE_TOPICS, bankClaims, ownMaterial, practiceMembers } from "./practice";
+import { GATHERED_FOR_PRACTICE, PRACTICE_TOPICS, bankClaims, ownMaterial, practiceMembers } from "./practice";
 import type { Mode } from "./sittings";
 import { coachFor } from "./coach";
+import { isHaiku } from "./coach-name.mjs";
 import type { Coach } from "./coach";
 import type { Usage } from "./pricing";
 import type { ChatMessage } from "./round";
@@ -192,7 +193,9 @@ export const CARD_AND_THINKING_ROOM_TOKENS = 16000;
 const cachedForAnHour = (text: string) => ({ type: "text" as const, text, cache_control: { type: "ephemeral" as const, ttl: "1h" as const } });
 
 export function coachRequest(groupId: string, mode: Mode = "training", part: Part = "member", coach: Coach = coachFor(mode)) {
-  const blocks: string[] = mode === "practice" ? practiceSystem(groupId, part) : coachSystem(groupId);
+  const blocks: string[] = mode === "practice" ? practiceSystem(groupId, part) : coachSystem(groupId, isHaiku(coach) ? GATHERED_FOR_PRACTICE[groupId as GroupId] : undefined);
+  // One of the two helps (blueprint #391, D3), at the end of the part every group shares.
+  if (coach.helps) blocks[0] += "\n\nThe rules in this system prompt hold for the whole conversation.";
   return {
     model: coach.model,
     max_tokens: CARD_AND_THINKING_ROOM_TOKENS,
@@ -308,6 +311,7 @@ export function makeModels(apiKey: string, groupId: string, record: Record, mode
     stream.on("text", onText);
     return stream.finalMessage();
   }, findAnswer, false, fits);
+  models.helps = coach.helps;
   if (mode !== "practice") return models;
   // No answer is asked for: the API reads the request, keeps its system blocks in the cache, and stops.
   const warm = async () => {
@@ -347,7 +351,7 @@ export function makeBridgeModels(url: string, sessionId: string, groupId: string
   ready: (startedMs: number) => void = () => {}): Models {
   const request = coachRequest(groupId, mode, "member", coach), coaching = coachRequest(groupId, mode, "coach", coach);
   const { model, tools } = request;
-  return coachWith(record, offered(request), practiceGroup(groupId, mode), async (messages, onText, replies, { part, answered, closing, aside, answer }) => {
+  const models = coachWith(record, offered(request), practiceGroup(groupId, mode), async (messages, onText, replies, { part, answered, closing, aside, answer }) => {
     const checkLines = conversationLines(messages.map((m) => ({
       role: m.role === "user" ? "user" : "assistant", content: typeof m.content === "string" ? m.content : "" })));
     const res = await fetch(url.replace(/\/$/, "") + "/coach", {
@@ -393,6 +397,8 @@ export function makeBridgeModels(url: string, sessionId: string, groupId: string
     }
     throw new Error("The local coach bridge closed before the coach finished.");
   }, findAnswer, true);
+  models.helps = coach.helps;
+  return models;
 }
 
 /** An answer of his own as it is kept for the owner (src/own-answers.ts): what it rests on, one to a line. */
@@ -566,6 +572,7 @@ export function coachWith(record: Record, tools: Set<string>, group: GroupId | u
           hold?.end(!res.content.some((b) => b.type === "tool_use" && ENDING_TOOLS.includes(b.name)));
           if (res.stop_reason === "refusal") {
             refused = !member;
+            reply.refusedWords = true;
             return;
           }
           const cutOff = res.stop_reason === "max_tokens";

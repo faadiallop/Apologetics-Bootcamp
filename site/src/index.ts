@@ -5,7 +5,7 @@ import { makeAnswerCheck, makeBridgeCheck, makeFitCheck } from "./point-check";
 import { generateCode, hashCode, openCode, sealCode, same } from "./auth";
 import { GROUP_IDS, checkCard, dayIn, endsAPart, freshCard, lessonUnderWay, mergeCard, withCounts, zoneOf } from "./card";
 import type { GroupId } from "./card";
-import { PRACTICE_START, messagesFor, newPracticeSession, newSession, nextSitting, resumeTurn, sameDrillTurn, sittingNotes, takeTry, takeTurn } from "./engine";
+import { PRACTICE_START, cameBack, note, messagesFor, newPracticeSession, newSession, nextSitting, resumeTurn, sameDrillTurn, sittingNotes, takeTry, takeTurn } from "./engine";
 import { keepPrepared, markLeave, takePrepared } from "./prepared";
 import { tryFinish } from "./ending";
 import type { Keep, Session } from "./engine";
@@ -408,7 +408,7 @@ async function weigh(request: Request, env: Env, user: User, body: TurnBody, ext
     leftRound = session.roundStart;
     if (again) text = sameDrillTurn(session);
     else if (resuming) text = resumeTurn(session, laterDay, today);
-    else if (laterDay && !trying) text += `\n\n[Site note, not said by the trainee: today is ${today}. He has come back to this session after a break.]`;
+    else if (laterDay && !trying) text += note(cameBack(today));
   } else if (practice) {
     if (!GROUPS[group]) return json({ error: "Choose a group first.", groups: Object.keys(GROUPS) }, 400);
     const start = practiceStart(group as GroupId, practice, undefined, user.name);
@@ -514,8 +514,10 @@ function replyTo(env: Env, turn: Turn, bridge: boolean, wanted: () => boolean = 
   // turn did not wait for, is written as it comes, since Cloudflare may end that work at any moment.
   let turnWritten = false, thrownAway = false;
   const lateWrites: Promise<unknown>[] = [];
-  const record = (role: "coach", model: string, usage: Usage, request?: number) => {
-    const call = { role, model, usage, cost: costMicros(model, usage), doneMs: Date.now() - began, request };
+  // requests: what each request of the call used, since each is priced by itself, by its size (blueprint #391, D4).
+  const record = (role: "coach", model: string, usage: Usage, request?: number, requests: Usage[] = [usage]) => {
+    const cost = requests.reduce((sum, one) => sum + costMicros(model, one), 0);
+    const call = { role, model, usage, cost, doneMs: Date.now() - began, request };
     used.push(call);
     if (turnWritten) lateWrites.push(env.DB.batch([
       usageWrite(call),
@@ -524,8 +526,10 @@ function replyTo(env: Env, turn: Turn, bridge: boolean, wanted: () => boolean = 
     ]).catch((error) => console.error(JSON.stringify({ event: "cost not kept", user: user.id, session: sessionId, cost_usd: call.cost / 1_000_000, error: String(error).slice(0, 300) }))));
   };
   // The coach's own calls, kept apart from the small checks, which are recorded as his too.
-  const coachRecord = (role: "coach", model: string, usage: Usage, requests: Usage[] = [usage]) =>
-    record(role, model, usage, Math.max(0, ...requests.map((r) => (r.input_tokens ?? 0) + (r.cache_read_input_tokens ?? 0) + (r.cache_creation_input_tokens ?? 0))));
+  const coachRecord = (role: "coach", model: string, usage: Usage, each?: Usage[]) => {
+    const requests = each?.length ? each : [usage];
+    record(role, model, usage, Math.max(0, ...requests.map((r) => (r.input_tokens ?? 0) + (r.cache_read_input_tokens ?? 0) + (r.cache_creation_input_tokens ?? 0))), requests);
+  };
   const ofTheCoach = (calls: Call[]) => {
     const his = calls.filter((u) => u.request !== undefined);
     return { coach_models: [...new Set(his.map((u) => u.model))], largest_request_tokens: his.length ? Math.max(...his.map((u) => u.request!)) : null };

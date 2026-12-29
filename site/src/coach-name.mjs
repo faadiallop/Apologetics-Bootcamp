@@ -16,6 +16,8 @@ export function checkCoach(coach) {
   return { model, effort, thinking, helps };
 }
 
+export const isHaiku = ({ model }) => model.startsWith(MODELS.haiku);
+
 /** The coach that a name stands for. */
 export function coachNamed(name) {
   const found = NAME.exec(String(name));

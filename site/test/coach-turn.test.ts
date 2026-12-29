@@ -8,8 +8,8 @@ vi.mock("../coach.json", () => ({ default: setting }));
 
 const SONNET = { model: "claude-sonnet-5-5", effort: "low", thinking: true, helps: false };
 const HAIKU = { model: "claude-haiku-5-5", effort: "medium", thinking: false, helps: false };
-// The stand-in's usage is a million tokens in and a million out.
-const SONNET_USD = 12, HAIKU_USD = 0.6;
+// The stand-in's usage is a million tokens in and a million out, which for Haiku is a long request, at five times its rates.
+const SONNET_USD = 12, HAIKU_USD = 3;
 const LOCAL_COPY = { COACH_ENGINE: "claude-code" };
 
 beforeEach(() => Object.assign(setting, { training: SONNET, practice: SONNET }));
