@@ -56,7 +56,7 @@ Design only; no site change is made here.
 3. The coach follows the trainee's place in the tree. A trainee may use his own words and order; what counts is whether the point was made and its source was true.
 4. The feedback names the place where the talk stalled, and gives the reply and reference from that row. For example: "He said 4:6 sets the age. You left it. Say that 4:6 is about an orphan's property and forbids no one to marry sooner (Q 4:6; 65:4)."
 5. A saying that no row answers is recorded, so that the tree can be mended from it.
-6. Training uses the same file, a node at a time, so there is one SOP for a topic and not two.
+6. Pages are for practice conversations only. Training keeps one SOP for each group (the owner, Dec 29, 2026).
 
 ## How each tree is made
 
@@ -68,10 +68,10 @@ Design only; no site change is made here.
 
 ## Answers proposed to #622's open questions
 
-- **Which topics?** The site's 34, and those added from #616. Each group's present argument becomes one or more of its topic trees.
-- **Training or practice?** Both, from one file.
-- **The present template?** The tree takes the place of its Short version, method, answers and turn to Christ. What concerns the whole group moves to the base.
-- **The response bank?** It stays, as the record of what members say, and the member's script.
+- **Which topics?** The site's 34, and those added from #616.
+- **Training or practice?** Practice only. Training keeps one SOP for each group (the owner, Dec 29, 2026).
+- **The present template?** It stays, for the one SOP that training uses. The page is a second form, for practice.
+- **The response bank?** It stays. New sayings for a page go in a list for practice beside it, since training reads the whole bank.
 - **How many witnesses?** One exact source is enough for a question. A claim needs two.
 - **When he isn't ready?** CHRIST has a "Not now": a sentence of the gospel, Mark to read, and prayer.
 - **The drafts (#590, #596, #599, #595)?** Leave them as they are, and convert them after the form has proved itself.
