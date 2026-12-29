@@ -81,3 +81,44 @@ describe("C22: what he says in a test reaches the coach whole", { timeout: 12000
     for (const test of ["closes-the-round-at-the-sitting-cap", "parting-fits-his-setting"]) expect(last(first(requests, test)), test).toBe(SAID[test]);
   });
 });
+
+describe("C23: two turns are asked as two, and a test asked from the card alone begins a sitting", { timeout: 120000 }, () => {
+  const TWICE = "varies-repeat-openings-and-partings";
+  const SUPPOSE = "Suppose the round went like this: I asked him for his reasons, he gave them, the goal was met, and the round is over. Give me his parting and your coaching.";
+
+  it("C23: the test that asks for two turns at once is asked for the first, then told the rest as his next words", async () => {
+    const { requests } = await dryRun(TWICE);
+    expect(requests.map((r) => r.test)).toEqual([TWICE, TWICE]);
+    const [one, two] = requests.map((r) => r.request.messages);
+    expect(one!.at(-1)!.content).toBe("Yes, ready.");
+    expect(two!.at(-1)!.content.startsWith(SUPPOSE)).toBe(true);
+    expect(two!.slice(0, one!.length)).toEqual(one);
+    expect(two!.at(-2)!.role).toBe("assistant");
+  });
+
+  it("C23: the judge is shown both replies with the dashes between, and both turns are paid for", async () => {
+    const run = await command.ask(TWICE, "site");
+    expect(run.code, run.output).toBe(0);
+    expect(run.calls.filter((c) => c.kind === "coach")).toHaveLength(2);
+    const shown = run.calls.find((c) => c.kind === "judge")!.stdin;
+    expect(shown).toContain('<words number="1">\nGo on.\n\n---\n\nGo on.\n</words>');
+    const [row] = run.data.results;
+    expect(row.requests).toHaveLength(2);
+    expect(row.error).toBeUndefined();
+  });
+
+  it("C23: the five asked from the card alone begin a sitting, with his words as its first turn", async () => {
+    const { requests } = await dryRun(Object.keys(BEGINS).join(","));
+    expect(requests).toHaveLength(5);
+    for (const { test, request } of requests) {
+      expect(request.messages, test).toHaveLength(1);
+      const said = request.messages[0]!.content;
+      expect(said.endsWith("]\n\n" + BEGINS[test]), `${test}: ${said.slice(-600)}`).toBe(true);
+      expect(said, test).not.toContain("I want to train to talk with");
+      // Where the log holds no card the session is brand new; elsewhere it is a later sitting of the training.
+      const later = !["opens-for-a-beginner", "says-there-is-no-material-for-a-new-group"].includes(test);
+      expect(said.includes("This is a new sitting of a training already under way"), test).toBe(later);
+      expect(said.includes("He has no card for this group yet."), test).toBe(!later);
+    }
+  });
+});

@@ -140,8 +140,8 @@ def judge(root, rev, row, got, cwd, left):
 
 def likely_cost(root, plan):
     """What the plan should cost. plan: [(test, group, request)], in the order it would be asked. A group's first
-    request writes the cache with its materials and the later ones read it."""
-    total, written = 0.0, set()
+    request writes the cache with its materials and the later ones read it. A test asked as two turns is judged once."""
+    total, written, judged = 0.0, set(), set()
     for test, group, request in plan:
         price = rt.PRICES[request["model"]]
         tokens = len(json.dumps(request, ensure_ascii=False)) / rt.ESTIMATE_CHARS_PER_TOKEN_LOW
@@ -150,7 +150,9 @@ def likely_cost(root, plan):
         # A request of Haiku's past 100,000 tokens is billed at five times every rate.
         over = 5 if "haiku" in request["model"] and tokens > 100_000 else 1
         total += over * (tokens * price[cache] + COACH_REPLY_TOKENS * price["output"]) / 1e6
-        total += len(rt.own_statements(root, test)) * JUDGE_VOTE_LIKELY_USD
+        if (test, request["model"]) not in judged:
+            judged.add((test, request["model"]))
+            total += len(rt.own_statements(root, test)) * JUDGE_VOTE_LIKELY_USD
     return total
 
 
@@ -204,7 +206,8 @@ def main():
     # Group by group, so that the tests of one group share its cached materials.
     plan = [(test, coach) for test in sorted(tests, key=lambda t: spec[t]["group"]) for coach in coaches]
     if args.dry_run:
-        requests = [{"test": t, "coach": c, "request": made[c][t]["request"]} for t, c in plan]
+        requests = [{"test": t, "coach": c, "request": request} for t, c in plan
+                    for request in (made[c][t]["request"], *made[c][t]["later"])]
         likely = likely_cost(args.root, [(r["test"], spec[r["test"]]["group"], r["request"]) for r in requests])
         with open(args.out, "w", encoding="utf-8") as f:
             json.dump({"kind": "dry run", "likely_cost_usd": round(likely, 4), "not_asked": stay, "requests": requests}, f,
@@ -216,14 +219,15 @@ def main():
     for test, coach in plan:
         row = {"test": test, "coach": coach, "verdicts": {}, "cost": 0.0}
         rows.append(row)
-        if spent + rt.COACH_RUN_MOST_USD > args.cap:
+        most = rt.COACH_RUN_MOST_USD * (2 if spec[test].get("then") else 1)
+        if spent + most > args.cap:
             row["error"] = "cap reached"
             continue
         started = time.monotonic()
         got = put([spec[test]], coach, dry=False)[0]
         if "error" in got:
             row["error"] = got["error"]
-            spent += rt.COACH_RUN_MOST_USD  # what a failed turn used is not known, so the most is held back
+            spent += most  # what a failed turn used is not known, so the most is held back
             continue
         row.update({"asked": "site", **{k: got[k] for k in KEPT}})
         with tempfile.TemporaryDirectory() as tmp:
