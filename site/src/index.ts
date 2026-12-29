@@ -541,8 +541,8 @@ function replyTo(env: Env, turn: Turn, bridge: boolean, wanted: () => boolean = 
   // The bridge asks the check itself for the ending's claim, so only the second try asks it from here (issue #522).
   const findInTry = findAnswer ?? (mode === "practice" && bridge ? makeBridgeCheck(bridgeUrl) : undefined);
   const models = bridge
-    ? makeBridgeModels(bridgeUrl, id, group, coachRecord, mode, findInTry, coach, (ms) => (localStartMs += ms))
-    : makeModels(env.ANTHROPIC_API_KEY, group, coachRecord, mode, findAnswer, fits, wanted, coach);
+    ? makeBridgeModels(bridgeUrl, id, group, coachRecord, mode, findInTry, coach, (ms) => (localStartMs += ms), session.topic?.more)
+    : makeModels(env.ANTHROPIC_API_KEY, group, coachRecord, mode, findAnswer, fits, wanted, coach, session.topic?.more);
   // A second try is offered only while the sitting has a turn left for it and its cost is under the practice's stop; the
   // owner has no sittings, so none of these limits (blueprint #511, C30).
   const sitting = turn.sitting;

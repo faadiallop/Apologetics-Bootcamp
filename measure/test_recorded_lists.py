@@ -1,4 +1,4 @@
-"""A test whose statement lists what a bank records must have been read against the whole bank.
+"""A test whose statement lists what a bank records must have been read against the whole bank, its further responses too.
 
 The judge does not see the bank, so such a statement lists the answers it holds. When the bank grew and the list did
 not, a member failed for an answer of his own bank, and a whole release was paid for to find it (run 51732711307).
@@ -17,8 +17,9 @@ LISTS = json.load(open(os.path.join(HERE, "recorded-lists.json"), encoding="utf-
 
 
 def last_row(group):
-    with open(os.path.join(SOPS, group, f"20-response-bank-{group}.md"), encoding="utf-8") as f:
-        return max(int(n) for n in re.findall(r"^\| *(\d+) *\|", f.read(), re.M))
+    files = [os.path.join(SOPS, group, f"{name}-{group}.md") for name in ("20-response-bank", "22-more-responses")]
+    text = "\n".join(open(path, encoding="utf-8").read() for path in files if os.path.exists(path))
+    return max(int(n) for n in re.findall(r"^\| *(\d+) *\|", text, re.M))
 
 
 class RecordedLists(unittest.TestCase):

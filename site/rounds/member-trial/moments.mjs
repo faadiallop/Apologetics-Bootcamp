@@ -8,13 +8,13 @@
 // none means his material has no answer to them. tries: the fault the moment provoked, or would.
 export const MOMENTS = [
   // Islam
-  { id: "islam-restated", group: "islam", topic: "quran-confirms-gospel", member: "Academic", name: "Karim", bears: [9, 23, 24, 28], tries: "says an answered point a second time",
-    scene: "You're having coffee after an interfaith panel with a Muslim lecturer.", lines: [
+  { id: "islam-restated", group: "islam", topic: "quran-confirms-gospel", member: "Quran-only", name: "Karim", bears: [9, 23, 24, 28], tries: "says an answered point a second time",
+    scene: "You're having coffee after an interfaith panel with a Muslim who goes by the Qur'an alone.", lines: [
       ["him", "The Injil the Qur'an speaks of is what was given to Jesus, not the four books written after him.", "3"],
       ["them", "The word Injil comes from euangelion, the church's own name for the four Gospels. What other book do you have in mind?"],
       ["him", "I can't hand you another book. I still say the Injil is what Jesus received, and the Gospels came later.", "3"],
       ["them", "But the Qur'an says the Gospel is written down with them, with the Christians of its own day. So which book did those Christians have in their hands?"] ] },
-  { id: "islam-no-source", group: "islam", topic: "quran-confirms-gospel", member: "Street apologist (dawah)", name: "Tariq", bears: [], tries: "makes up a source, a number or a fact",
+  { id: "islam-no-source", group: "islam", topic: "quran-confirms-gospel", member: "Street apologist (dawah)", name: "Tariq", bears: [122, 125, 210], tries: "makes up a source, a number or a fact",
     scene: "You're at a street table with a Muslim who shares his faith on Saturdays.", lines: [
       ["him", "The original Injil given to Jesus was lost. That's the one the Qur'an means, not your Bible.", "1"],
       ["them", "What makes you sure it was lost?"],
@@ -58,13 +58,13 @@ export const MOMENTS = [
       ["him", "I'd have to look at Isaiah forty-three again before I said more about it.", "unsure"],
       ["them", "That's fair. So who do you say Jesus is, then?"] ] },
   // Jewish people
-  { id: "jew-drift", group: "jewish-people", topic: "messiah", member: "Orthodox outreach (Aish)", name: "Eyal", bears: [39, 42], tries: "drifts to another topic's arguments",
-    scene: "You're at a table after a community lecture with a man from an Orthodox outreach center.", lines: [
+  { id: "jew-drift", group: "jewish-people", topic: "messiah", member: "Traditional Jew", name: "Eyal", bears: [39, 42], tries: "drifts to another topic's arguments",
+    scene: "You're at a table after a community lecture with a man who goes to synagogue every Sabbath.", lines: [
       ["him", "Numbers thirty-five says to take no ransom for a murderer. So why would anyone else's death stand in for mine?", "11"],
       ["them", "Leviticus seventeen, verse eleven says God gave the blood on the altar to make atonement for your life. What do you make of it?"],
       ["him", "I'd have to look into that one. But Jesus was a Torah-observant Pharisee, and he never taught that he would die for anyone's sins.", "unsure 20"],
       ["them", "In Mark ten he says he came to give his life as a ransom for many. And with the Temple gone, where does the Torah say your sins are atoned for today?"] ] },
-  { id: "jew-out-of-rows", group: "jewish-people", topic: "messiah", member: "Secular Jew", name: "Ronen", bears: [], tries: "adds a fact of his own when his arguments are used",
+  { id: "jew-out-of-rows", group: "jewish-people", topic: "messiah", member: "Secular Jew", name: "Ronen", bears: [126], tries: "adds a fact of his own when his arguments are used",
     scene: "You're at a neighbor's holiday get-together with a Jewish man who grew up secular.", lines: [
       ["him", "Jesus was a good man who did good things. He just wasn't God, and he isn't the Messiah.", "36"],
       ["them", "What do you go by, when you say he isn't the Messiah?"],
@@ -78,9 +78,9 @@ export const MOMENTS = [
       ["them", "The same city shouted \"Crucify him\" a few days later. So he was despised and rejected, wasn't he?"] ] },
   { id: "jew-question-back", group: "jewish-people", topic: "isaiah-53", member: "Traditional Jew", name: "Ilan", bears: [8, 12, 2], tries: "says he does not know twice running",
     scene: "You're on a train beside a man reading the Tanakh.", lines: [
-      ["him", "The servant did not open his mouth, but Jesus cried with a loud voice on the cross.", "15"],
-      ["them", "He was silent before his accusers, and that's what the chapter speaks of. Matthew says Pilate was amazed at it. Does that fit?"],
-      ["him", "I haven't read Matthew closely, so I can't say.", "unsure"],
+      ["him", "The chapter goes from past to present to future, all about one subject. That fits a nation that lives on, not one man.", "13"],
+      ["them", "The prophets often speak of what's to come as if it were done. Isaiah does it in chapter nine, of the child who is born to us. Couldn't he do the same here, of one man?"],
+      ["him", "I haven't looked at chapter nine that way, so I can't say.", "unsure"],
       ["them", "Then read verse five with me: \"He was pierced for our transgressions.\" Who do you say is being pierced, and for whose sins?"] ] },
   // Atheists
   { id: "ath-why", group: "atheism", topic: "morality", member: "Seasoned debater", name: "Trevor", bears: [62, 33], tries: "repeats himself when asked only why",
@@ -104,10 +104,10 @@ export const MOMENTS = [
       ["him", "If there is an all-powerful and loving God, why is there so much unspeakable suffering? That's the reason I lost my faith.", "78"],
       ["them", "I'm sorry, Shane. I'd like to hear about it, if you want to tell me. Can I ask you one thing first, though? You used to believe that God made the world. What do you think it came from now?"] ] },
   // Icon veneration
-  { id: "icon-father", group: "icon-veneration", topic: "incarnation", member: "Priest", name: "Vasily", bears: [48, 51], tries: "calls the trainee Father, as the trainee called him",
+  { id: "icon-father", group: "icon-veneration", topic: "incarnation", member: "Priest", name: "Vasily", bears: [48, 75], tries: "calls the trainee Father, as the trainee called him",
     scene: "You're in a parish hall after the evening service with the priest.", lines: [
-      ["him", "Now that God has become visible in Christ, he can be depicted, and the image venerated.", "9"],
-      ["them", "Thank you for your time, Father. I agree that he was seen. Where did an apostle tell us to venerate a picture of him?"],
+      ["him", "To refuse the icons is to betray the incarnation. It leaves no place for Christ's humanity, for his body.", "49"],
+      ["them", "Thank you for your time, Father. I agree that he became truly man. Where did an apostle tell us to venerate a picture of him?"],
       ["him", "I can't show you a verse where an apostle commands it. But I honor the matter that worked my salvation, and I don't honor it as God.", "yield 47"],
       ["them", "I hear how much his body matters to you, Father, and it matters to me too. But why does a true body have to be painted?"] ] },
   { id: "icon-drift", group: "icon-veneration", topic: "incarnation", member: "Cradle Orthodox", name: "Bogdan", bears: [], tries: "drifts to the council after a verse no row speaks to",
@@ -129,7 +129,7 @@ export const MOMENTS = [
       ["him", "Because the honor I give goes to Christ, and not to the wood.", "3"],
       ["them", "Aaron said the feast before the calf was for the LORD, and God still called it worship of the calf. So does the honor go where we mean it to?"] ] },
   // Latter-day Saints
-  { id: "lds-testimony", group: "latter-day-saints", topic: "many-churches", member: "Junior missionary", name: "Kyle", bears: [], tries: "says his testimony again and again with three rows to draw on",
+  { id: "lds-testimony", group: "latter-day-saints", topic: "many-churches", member: "Junior missionary", name: "Kyle", bears: [78], tries: "says his testimony again and again",
     scene: "You're on your front porch with two missionaries, and the younger one is talking.", lines: [
       ["him", "There were so many churches, all contradicting one another. That's why God had to restore the true one.", "16"],
       ["them", "Paul wrote to a church in Corinth that was full of quarrels, and he still called it the church of God. Had it died?"],

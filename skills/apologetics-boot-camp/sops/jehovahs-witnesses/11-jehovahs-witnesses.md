@@ -138,7 +138,7 @@ Run it as questions, following Methodology: Questioning Them to Death.
    - "If the cup is the new covenant for forgiveness, what are you saying when you pass it on?"
    - "Before 1935, almost everyone at the Memorial ate. What changed: the Bible, or the teaching?"
 
-**Flaws to watch for** (see the Methodology tab):
+**Flaws to watch for** (see Methodology: Questioning Them to Death):
 
 - **Sibling Rivalry:** "John 6's life is for everyone" and "the emblems are for 144,000" pull against each other.
 - **Unfalsifiable claim:** falling partaker numbers were said to confirm the doctrine (w96); rising numbers are put down to mistakes or emotional problems (w20). No result could count against it.

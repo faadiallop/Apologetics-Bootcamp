@@ -26,11 +26,11 @@ def read(*parts):
 
 
 class EachGroupHasAFolder(unittest.TestCase):
-    def test_every_group_holds_its_four_files_in_its_own_folder(self):
+    def test_every_group_holds_its_four_files_in_its_own_folder_and_its_further_responses_if_it_has_them(self):
         for group, (_, _, number) in coverage.GROUPS.items():
             folder = os.path.join(SOPS, group)
             self.assertTrue(os.path.isdir(folder), group)
-            self.assertEqual(sorted(os.listdir(folder)), sorted([
+            self.assertEqual(sorted(set(os.listdir(folder)) - {f"22-more-responses-{group}.md"}), sorted([
                 f"{number}-{group}.md", f"20-response-bank-{group}.md", f"21-training-plans-{group}.md",
                 "fixed-pieces.md"]), group)
 

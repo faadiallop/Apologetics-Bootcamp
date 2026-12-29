@@ -122,7 +122,7 @@ The servant is an innocent individual who dies for Israel's sins and lives again
    - "Who is buried and then prolongs his days?"
    - "Why did the Targum write 'my servant the Messiah'?"
 
-**Flaws to watch for** (see the Methodology tab):
+**Flaws to watch for** (see Methodology: Questioning Them to Death):
 
 - **Sibling Rivalry:** "No one can die for another's sin" (Ezek. 18:20) and "innocent Israel suffers for the nations' sins" (the Israel reading itself).
 - **Taking the Roof Off:** if Israel's sufferings atoned for the nations, then the nations that persecuted Jews were forgiven by that persecution. Ask gently whether he believes that.

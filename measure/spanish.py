@@ -54,6 +54,11 @@ def group_files(group):
         f"sops/{group}/fixed-pieces.md"]
 
 
+def more_file(group):
+    """A group's further responses, for practice on the website. They have no Spanish list."""
+    return f"sops/{group}/22-more-responses-{group}.md"
+
+
 def clean(line):
     line = re.sub(r"\\f .*?\\f\*", "", line)
     line = re.sub(r'\|[a-z]+="[^"]*"', "", line)
@@ -246,7 +251,7 @@ def bsb_lists(bible):
         return out
 
     shared = cited(SHARED, held)
-    return words(shared), {g: words(cited(group_files(g), held) - shared) for g in BSB_GROUPS}, missing
+    return words(shared), {g: words(cited([*group_files(g), more_file(g)], held) - shared) for g in BSB_GROUPS}, missing
 
 
 def bsb_file(bible):

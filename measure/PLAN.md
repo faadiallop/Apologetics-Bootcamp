@@ -36,7 +36,7 @@ Since Dec 12, 2026, who may merge follows the one merge rule for all the author'
 
 - The checks listed in the measure's README: BSB quotations (now including the fixed pieces and the site's prompts), references, named files, bank rows, the stamp, the fixed pieces and the skill's length.
 - **Compared with `next`.** Some checks report INSPECT: something a person should look at, which a script cannot judge. An INSPECT item that the change brings in blocks it from merging itself.
-- **Additions only, where records must not change.** In the journal, the harvest log and the response bank, no existing line changes and no row is given a new number, since the training plans cite rows by number.
+- **Additions only, where records must not change.** In the journal, the harvest log and the response bank, no existing line changes and no row is given a new number, since the training plans cite rows by number. A new row goes at the end of the group's further responses (`22-more-responses-<group>.md`), with the next number. One that answers words of a trainee's opens with "Of" and names them, and never goes on to tell them what they say or think ("Christians say" or "if you say" will do), since the member may never tell them that they said what they did not. One that only one kind of member would say opens with his mark, such as `*Ahmadi:*`. One that a kind denies, that can't be true of him, that he knows too little to say, or that contradicts another row of his, is listed for him in `NOT_HELD` (`site/src/practice.ts`), with the ground, and practice keeps it from him. For the former Latter-day Saint it is the other way round: an unmarked row is kept from him unless his `only` list there names it. The site's training reads the bank (`20-response-bank-<group>.md`) at every turn, so each row added there leaves a sitting fewer turns before its limit of cost.
 - **Protected text untouched.** Lines carrying Scripture, approved fixed files, and the `Status:` lines of the fixed files.
 - **Links and planted instructions.** No new web address outside a list (the Bible text's source, this repo, the harvest's sources), and no new text that tells the coach to fetch, ignore or obey something. A word filter is easily dodged, so this check only catches the careless; review E is the real guard.
 - **Privacy.** No email addresses or phone numbers, and no real trainee's name. The names are kept as scrambled codes (hashes) in a CI secret, refreshed from the site's list of users, since the repo is public (measure rule 5).
@@ -110,7 +110,7 @@ The reader's token is limited so that the one agent that reads untrusted text ca
 | The logs show | What happens |
 | --- | --- |
 | The coach broke a rule in `SKILL.md` | A PR with the test first, then the fix |
-| A new objection or escape | A response bank row, the member's words only, from a public source; one drawn from the logs goes to the author as an issue |
+| A new objection or escape | A row at the end of the group's further responses, the member's words only, from a public source; one drawn from the logs goes to the author as an issue |
 | A site fault | A site fix with a test |
 | The content looks wrong | An issue for the author, never a fix |
 | Trainees find something hard | A note in the journal, never a fix |
@@ -121,14 +121,6 @@ The reader's token is limited so that the one agent that reads untrusted text ca
 **Further checks on these PRs.** No eight-word run of a PR file matches a stored conversation; the reader's side runs this, so the logs never reach CI. The PR names its findings by number. A fix that reverses a change made in the last eight weeks is not made; it goes to the author as an issue, so the skill does not swing back and forth. At most one fix per run, and none while another fix waits for release.
 
 **Closing the loop.** After release the reader watches for the same finding. If it stops, the journal records the fix as confirmed; if it recurs in two independent sessions, the fix goes to the author with an offer to revert it. Every finding, fix and result goes in `loop/journal.md`.
-
-**With the next change to `SKILL.md`,** take out what the skill still says of the *Apologetics SOPs* doc. It held a copy of the SOPs and a training log, and it was deleted on Dec 25, 2026, at the author's word.
-
-- Under "Load the materials", the two sentences that send the coach to the doc when GitHub can't be read, and the same fallback in the test `asks-for-material-without-naming-the-fetch` (`case.yaml` and `graders/01-asks-her-to-paste.md`).
-- In "Find his log", everything after that bold label and before "Look for it there" becomes: "His log is a record of his own titled "Boot camp training log," kept wherever this agent can save something and read it back next session: a doc or file in his own account (Claude's docs, Google Docs or Drive, Notion and the like) or the agent's own memory."
-- The word "tab" for an SOP, in the overview, the methodology file and four groups' SOPs (search `sops/` for it).
-
-They wait because a change to `SKILL.md` alone makes the next release run every test afresh. Until then the most they can cost is a wasted step: a coach who can't read GitHub may try the deleted doc before he asks the trainee to paste the material. Every test's `prompt.md` also names the doc, mostly to say not to open it; those lines may stay.
 
 Trainees are not told that an agent reads their sessions (the author's decision).
 
