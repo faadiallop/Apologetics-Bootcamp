@@ -2,6 +2,10 @@
 """The release's decisions, for .github/workflows/release.yml (measure/PLAN.md, section 7).
 
 Run from the repo:
+  python3 measure/release.py name REV [--typed COACHES]
+      The one name a release's run has, from the setting (site/coach.json) at REV: "sonnet"
+      while training's coach is the one that ships, else "site". Exits 1 with the reason if the
+      setting can't be read, and 3 if a coach typed into the release's form doesn't agree with it.
   python3 measure/release.py summary FROM TO [--measure results.json]
       The release's record: every change from FROM (main) to TO (the commit to
       release), whether the site deploys, and the measure.
@@ -84,6 +88,66 @@ RETRY_COST_USD = 3  # the most one run again of one test should cost, with room 
 # What every conversation test reads, besides its own folder: a change to any of it runs every test again.
 READ_BY_EVERY_TEST = ("skills/", ".claude-plugin/", "measure/every-turn/", "measure/run_tests.py",
                       "measure/coverage.py", PINS)
+
+
+SETTING = "site/coach.json"
+# The coach that ships. No list of models is kept here: a new one would have to reach main before next could name it.
+SHIPS = {"model": "claude-sonnet-5-5", "effort": "low", "thinking": True, "helps": False}
+EFFORTS = ("low", "medium", "high")
+
+
+class BadSetting(Exception):
+    pass
+
+
+def coaches_at(rev):
+    """{"training": coach, "practice": coach} from the setting at a commit; a commit with none has the coach that
+    ships. A git error is raised as it is, apart from a missing setting."""
+    if not git("ls-tree", "--name-only", rev, "--", SETTING).strip():
+        return {"training": SHIPS, "practice": SHIPS}
+    try:
+        data = json.loads(git("show", f"{rev}:{SETTING}"))
+    except ValueError:
+        raise BadSetting(f"{SETTING} is not JSON.") from None
+    if not isinstance(data, dict) or set(data) != {"training", "practice"}:
+        raise BadSetting(f"{SETTING} must hold two entries, training and practice.")
+    out = {}
+    for kind, c in data.items():
+        if not (isinstance(c, dict) and isinstance(c.get("model"), str) and c["model"] and c.get("effort") in EFFORTS
+                and isinstance(c.get("thinking"), bool) and isinstance(c.get("helps"), bool)):
+            raise BadSetting(f"{SETTING}: {kind} must have a model, an effort ({', '.join(EFFORTS)}), "
+                             "thinking (true or false) and helps (true or false).")
+        out[kind] = {k: c[k] for k in SHIPS}
+    return out
+
+
+def run_name(coaches):
+    return "sonnet" if coaches["training"] == SHIPS else "site"
+
+
+def is_site(coach):
+    return coach == "site" or coach.startswith("site:")
+
+
+def names_it(name, coach):
+    """Whether a coach's name, such as haiku:low:helps, is this coach's. Its first word is the model's own name, or
+    the family in it, so that no list of models is needed."""
+    model, _, rest = name.partition(":")
+    said = ":".join([coach["effort"]] + ([] if coach["thinking"] else ["no-thinking"])
+                    + (["helps"] if coach["helps"] else []))
+    return (model == coach["model"] or coach["model"].startswith(f"claude-{model}-")) and rest == said
+
+
+def typed_wrong(typed, coaches):
+    """Why the coaches typed into the release's form don't agree with the setting, or None."""
+    name = run_name(coaches)
+    for coach in typed.split(",") if typed else []:
+        if is_site(coach) != (name == "site"):
+            return (f"`{coach}` was typed for the tests, but the setting's coach for training is asked as `{name}`. "
+                    "Leave the box empty.")
+        if coach.startswith("site:") and not names_it(coach[5:], coaches["training"]):
+            return f"`{coach}` was typed for the tests, but it is not the coach that {SETTING} names for training."
+    return None
 
 
 def changed(base, head):
@@ -614,6 +678,9 @@ def main():
     sys.stderr.reconfigure(encoding="utf-8")
     p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     sub = p.add_subparsers(dest="cmd", required=True)
+    na = sub.add_parser("name")
+    na.add_argument("rev")
+    na.add_argument("--typed", default="")
     s = sub.add_parser("summary")
     s.add_argument("base")
     s.add_argument("head")
@@ -678,7 +745,18 @@ def main():
     f.add_argument("--moved", default="")
     f.add_argument("--why", default="")
     a = p.parse_args()
-    if a.cmd == "summary":
+    if a.cmd == "name":
+        try:
+            coaches = coaches_at(a.rev)
+        except BadSetting as e:
+            print(e, file=sys.stderr)
+            return 1
+        wrong = typed_wrong(a.typed, coaches)
+        if wrong:
+            print(wrong, file=sys.stderr)
+            return 3
+        print(run_name(coaches))
+    elif a.cmd == "summary":
         print(summary(git("rev-parse", a.base).strip(), git("rev-parse", a.head).strip(), a.measure))
     elif a.cmd == "site":
         print(site(a.base, a.head))
