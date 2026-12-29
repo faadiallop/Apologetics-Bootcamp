@@ -38,6 +38,36 @@ class ChecksWorkflowHoldsNoSecret(unittest.TestCase):
         self.assertNotRegex(text("checks.yml"), r"secrets\.(?!GITHUB_TOKEN)")
 
 
+class LocalRequestCheck(unittest.TestCase):
+    """Every pull request holds the local copy's request against the live site's, with the pinned Claude Code, in a
+    step of its own that fails when there is none, and with no sign-in (blueprint #391, C14)."""
+
+    def job(self):
+        t = text("checks.yml")
+        start = t.index("\n  site-checks:")
+        return t[start:t.index("\n  listening:", start)]
+
+    def step(self):
+        job = re.sub(r"(?m)^\s*#.*\n", "", self.job())
+        steps = [s for s in re.split(r"(?m)^      - ", job) if "test/pinned-claude.test.ts" in s]
+        self.assertEqual(len(steps), 1, "C14: one step of the site checks runs the check")
+        return steps[0]
+
+    def test_C14_it_runs_on_every_pull_request(self):
+        self.assertRegex(text("checks.yml"), r"(?m)^  pull_request:\s*$")
+        self.assertNotRegex(self.job(), r"(?m)^    if:")
+
+    def test_C14_the_step_installs_the_pinned_claude_code_and_requires_it(self):
+        step = self.step()
+        self.assertIn('@anthropic-ai/claude-code@$(jq -r .claude_code ../measure/pins.json)', step)
+        self.assertIn('PINNED_CLAUDE_REQUIRED: "1"', step)
+        self.assertIn("PINNED_CLAUDE_BIN", step)
+        self.assertNotRegex(step, r"(?m)^\s+(if|continue-on-error):")
+
+    def test_C14_the_job_holds_no_sign_in(self):
+        self.assertNotRegex(self.job(), r"secrets\.|ANTHROPIC_[A-Z_]+|OAUTH")
+
+
 class ReleasePublishJob(unittest.TestCase):
     def test_publish_runs_although_confirm_was_skipped(self):
         t = text("release.yml")
