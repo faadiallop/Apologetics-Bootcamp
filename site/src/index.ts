@@ -1,15 +1,17 @@
 import { makeBridgeModels, makeModels } from "./anthropic";
+import { coachFor } from "./coach";
 import { coachCheck, downAnswer, keepTrouble, troubleNow, whyDown } from "./coach-down";
 import { makeAnswerCheck, makeBridgeCheck, makeFitCheck } from "./point-check";
 import { generateCode, hashCode, openCode, sealCode, same } from "./auth";
 import { GROUP_IDS, checkCard, dayIn, endsAPart, freshCard, lessonUnderWay, mergeCard, withCounts, zoneOf } from "./card";
 import type { GroupId } from "./card";
-import { PRACTICE_START, messagesFor, newPracticeSession, newSession, nextSitting, resumeTurn, sameDrillTurn, sittingNotes, takeTry, takeTurn } from "./engine";
+import { PRACTICE_START, cameBack, note, messagesFor, newPracticeSession, newSession, nextSitting, resumeTurn, sameDrillTurn, sittingNotes, takeTry, takeTurn } from "./engine";
 import { keepPrepared, markLeave, takePrepared } from "./prepared";
 import { tryFinish } from "./ending";
 import type { Keep, Session } from "./engine";
 import type { Prepared } from "./ending-parts.mjs";
 import { lengthOf } from "./length";
+import { holdsWholeSentence } from "./sentence";
 import { GROUPS } from "./materials";
 import { nameHashes } from "./names";
 import { PRACTICE_TOPICS, nextPractice, practiceStart } from "./practice";
@@ -40,6 +42,8 @@ export interface Env {
   HEARING?: string;
   ASK_AHEAD?: string;
   COACH_ENGINE?: string;
+  /** A coach named for one run, such as haiku:low, honoured only on the owner's local copy (src/coach-name.mjs). */
+  COACH?: string;
   COACH_BRIDGE_URL?: string;
   [limit: string]: unknown;
 }
@@ -404,7 +408,7 @@ async function weigh(request: Request, env: Env, user: User, body: TurnBody, ext
     leftRound = session.roundStart;
     if (again) text = sameDrillTurn(session);
     else if (resuming) text = resumeTurn(session, laterDay, today);
-    else if (laterDay && !trying) text += `\n\n[Site note, not said by the trainee: today is ${today}. He has come back to this session after a break.]`;
+    else if (laterDay && !trying) text += note(cameBack(today));
   } else if (practice) {
     if (!GROUPS[group]) return json({ error: "Choose a group first.", groups: Object.keys(GROUPS) }, 400);
     const start = practiceStart(group as GroupId, practice, undefined, user.name);
@@ -490,8 +494,10 @@ function replyTo(env: Env, turn: Turn, bridge: boolean, wanted: () => boolean = 
   // The turn as it is saved. A reply begun ahead is saved as the check made at the end of his answer finds it.
   let at = turn;
   const began = turn.now.getTime();
-  let firstWordMs: number | null = null;
-  type Call = { role: UsageRole; model: string; usage: Usage; cost: number; doneMs: number };
+  let firstWordMs: number | null = null, firstSentenceMs: number | null = null;
+  let localStartMs = 0;
+  const since = () => Math.max(0, Date.now() - began - localStartMs);
+  type Call = { role: UsageRole; model: string; usage: Usage; cost: number; doneMs: number; request?: number };
   const used: Call[] = [];
   const usageWrite = (u: Call) =>
     env.DB.prepare(
@@ -506,8 +512,9 @@ function replyTo(env: Env, turn: Turn, bridge: boolean, wanted: () => boolean = 
   // turn did not wait for, is written as it comes, since Cloudflare may end that work at any moment.
   let turnWritten = false, thrownAway = false;
   const lateWrites: Promise<unknown>[] = [];
-  const record = (role: "coach", model: string, usage: Usage) => {
-    const call = { role, model, usage, cost: costMicros(model, usage), doneMs: Date.now() - began };
+  const record = (role: "coach", model: string, usage: Usage, request?: number, requests: Usage[] = [usage]) => {
+    const cost = requests.reduce((sum, one) => sum + costMicros(model, one), 0);
+    const call = { role, model, usage, cost, doneMs: Date.now() - began, request };
     used.push(call);
     if (turnWritten) lateWrites.push(env.DB.batch([
       usageWrite(call),
@@ -515,7 +522,16 @@ function replyTo(env: Env, turn: Turn, bridge: boolean, wanted: () => boolean = 
       ...(at.sitting && !thrownAway ? [env.DB.prepare("UPDATE sittings SET cost_micros = cost_micros + ? WHERE id = (SELECT MAX(id) FROM sittings WHERE user_id = ? AND session_id = ?)").bind(call.cost, user.id, sessionId)] : []),
     ]).catch((error) => console.error(JSON.stringify({ event: "cost not kept", user: user.id, session: sessionId, cost_usd: call.cost / 1_000_000, error: String(error).slice(0, 300) }))));
   };
+  const coachRecord = (role: "coach", model: string, usage: Usage, each?: Usage[]) => {
+    const requests = each?.length ? each : [usage];
+    record(role, model, usage, Math.max(0, ...requests.map((r) => (r.input_tokens ?? 0) + (r.cache_read_input_tokens ?? 0) + (r.cache_creation_input_tokens ?? 0))), requests);
+  };
+  const ofTheCoach = (calls: Call[]) => {
+    const his = calls.filter((u) => u.request !== undefined);
+    return { coach_models: [...new Set(his.map((u) => u.model))], largest_request_tokens: his.length ? Math.max(...his.map((u) => u.request!)) : null };
+  };
   const mode = session.mode ?? "training";
+  const coach = coachFor(mode, bridge ? env.COACH : undefined);
   // Once a reply has been thrown away, the checks of an ending ask him for nothing more either.
   const answerCheck = mode === "practice" && !bridge ? makeAnswerCheck(env.ANTHROPIC_API_KEY, record) : undefined;
   const findAnswer: typeof answerCheck = answerCheck && ((answer, lines) => (wanted() ? answerCheck(answer, lines) : Promise.resolve([null, null])));
@@ -525,8 +541,8 @@ function replyTo(env: Env, turn: Turn, bridge: boolean, wanted: () => boolean = 
   // The bridge asks the check itself for the ending's claim, so only the second try asks it from here (issue #522).
   const findInTry = findAnswer ?? (mode === "practice" && bridge ? makeBridgeCheck(bridgeUrl) : undefined);
   const models = bridge
-    ? makeBridgeModels(bridgeUrl, id, group, record, mode, findInTry, session.topic?.more)
-    : makeModels(env.ANTHROPIC_API_KEY, group, record, mode, findAnswer, fits, session.topic?.more, wanted);
+    ? makeBridgeModels(bridgeUrl, id, group, coachRecord, mode, findInTry, coach, (ms) => (localStartMs += ms), session.topic?.more)
+    : makeModels(env.ANTHROPIC_API_KEY, group, coachRecord, mode, findAnswer, fits, wanted, coach, session.topic?.more);
   // A second try is offered only while the sitting has a turn left for it and its cost is under the practice's stop; the
   // owner has no sittings, so none of these limits (blueprint #511, C30).
   const sitting = turn.sitting;
@@ -551,7 +567,7 @@ function replyTo(env: Env, turn: Turn, bridge: boolean, wanted: () => boolean = 
     if (madeMs === null) keepIt(null);
     await kept;
     const calls = used.slice(already);
-    console.log(JSON.stringify({ event: "coaching made ready", user: user.id, session: sessionId, group, made_ms: madeMs, calls: calls.map((u) => u.role + ":" + u.model), ms: Date.now() - at, cost_usd: calls.reduce((sum, u) => sum + u.cost, 0) / 1_000_000, error }));
+    console.log(JSON.stringify({ event: "coaching made ready", user: user.id, session: sessionId, group, made_ms: madeMs, calls: calls.map((u) => u.role + ":" + u.model), ...ofTheCoach(calls), ms: Date.now() - at, cost_usd: calls.reduce((sum, u) => sum + u.cost, 0) / 1_000_000, error }));
   };
 
   // The wait to keep, set once its turn is saved.
@@ -585,14 +601,16 @@ function replyTo(env: Env, turn: Turn, bridge: boolean, wanted: () => boolean = 
     let spoken = "", coachingMs: number | null = null;
     try {
       const speak = (words: string) => {
-        if (firstWordMs === null && words.trim()) firstWordMs = Date.now() - began;
+        if (firstWordMs === null && words.trim()) firstWordMs = since();
         spoken += words;
+        if (firstSentenceMs === null && holdsWholeSentence(spoken)) firstSentenceMs = since();
         if (coachingMs === null && /<\/member>\s*Coach here\.\s/.test(spoken)) coachingMs = Date.now() - began;
         say(words);
       };
       result = trying
         ? await takeTry(session, group as GroupId, skipping ? "" : text, findInTry, speak)
         : await takeTurn(session, text, models, speak, keep, sitting?.plan, canTry, resuming ? undefined : ready);
+      if (firstWordMs !== null) firstSentenceMs ??= since();
     } catch (error) {
       failure = error;
     }
@@ -660,7 +678,9 @@ function replyTo(env: Env, turn: Turn, bridge: boolean, wanted: () => boolean = 
       card_saved: result?.kept ? (result.kept.problems.length ? "fields refused" : "saved") : undefined,
       cut_off: result?.cutOff,
       calls: used.map((u) => u.role + ":" + u.model),
+      ...ofTheCoach(used),
       first_word_ms: firstWordMs,
+      first_sentence_ms: firstSentenceMs,
       coaching_ms: result?.practiceEnd ? coachingMs : undefined,
       previous_wait_ms: previous.wait,
       previous_voice: previous.voice,
@@ -731,7 +751,15 @@ async function turn(request: Request, env: Env, user: User, ctx: ExecutionContex
   const weighed = await weigh(request, env, user, body);
   if (weighed instanceof Response) return weighed;
   const { id, session } = weighed;
-  const reply = replyTo(env, weighed, onSubscription(env, request));
+  let reply: ReturnType<typeof replyTo>;
+  try {
+    reply = replyTo(env, weighed, onSubscription(env, request));
+  } catch (error) {
+    console.error(JSON.stringify({ event: "turn failed", user: user.id, session: id, error: String(error).slice(0, 300) }));
+    await keepTrouble(env.DB, "site", error, Date.now());
+    const down = downAnswer("site");
+    return json(onSubscription(env, request) ? { ...down, error: String(error) } : down, down.status);
+  }
 
   const { readable, writable } = new TransformStream<Uint8Array, Uint8Array>();
   const writer = writable.getWriter();

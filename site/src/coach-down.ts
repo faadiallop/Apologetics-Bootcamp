@@ -84,7 +84,7 @@ const TRY_AGAIN_MS = 15_000;
 /** The request the site sends, for a mode, with one line in place of the materials, which would cost ten times more. A
  *  practice's is the coach's, which holds all that the member's does and one block more, with the rows of one topic. */
 export function checkRequest(mode: "training" | "practice") {
-  const request = coachRequest("islam", mode, "coach", moreFor("islam", PRACTICE_TOPICS.islam[0], practiceMembers("islam")[0]));
+  const request = coachRequest("islam", mode, "coach", undefined, moreFor("islam", PRACTICE_TOPICS.islam[0], practiceMembers("islam")[0]));
   return {
     ...request,
     max_tokens: CHECK_TOKENS,

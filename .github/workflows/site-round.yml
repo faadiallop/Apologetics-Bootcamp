@@ -58,12 +58,12 @@ on:
         description: "Practice rounds beside it: blank for none, all (every group: half through Any topic, half on a random topic), or group:topic such as islam:paul, islam:crucifixion@Ahmadi (that kind of member), jewish-people:any or atheism"
         type: string
         default: ""
-      point_check:
-        description: "Only try the practice point check (Haiku) on earlier practice tries, site/rounds/point-check-cases.json, and the fit check's cases, instead of any round (at most $0.35)"
-        type: boolean
-        default: false
+      coach:
+        description: "The coach for this run, for whatever it starts (blank: the setting's, site/coach.json): haiku or sonnet, then :low, :medium or :high, then :no-thinking and :helps where wanted, such as haiku:low:helps"
+        type: string
+        default: ""
       replay:
-        description: "Only replay the practice ending on the practice conversations kept by these runs (run ids, space between), instead of any round: up to 4 for each group, at most $5. Or the word moments: only have the coach answer the six written moments that no bank row answers, and a reader judge each answer by theology.md (about $1.40). Or the word fit: only try the fit check, whether the coach's answer is one to the member's words, on its cases, site/rounds/fit-cases.json (at most $0.15). Or the word members: today's practice member and the three trial versions answer the same hard moments (site/rounds/member-trial/) from the third on, judged blind, at most $3.10; or members-try: the first two moments, at most $0.80"
+        description: "Only replay the practice ending on the practice conversations kept by these runs (run ids, space between), instead of any round: up to 4 for each group, at most $5. Or the word moments: only have the coach answer the six written moments that no bank row answers, and a reader judge each answer by theology.md (about $1.40). Or the word fit: only try the fit check, whether the coach's answer is one to the member's words, on its cases, site/rounds/fit-cases.json (at most $0.15). Or the word members: today's practice member and the three trial versions answer the same hard moments (site/rounds/member-trial/) from the third on, judged blind, at most $3.10; or members-try: the first two moments, at most $0.80. Or the word point-check: only try the practice point check (Haiku) on earlier practice tries, site/rounds/point-check-cases.json, and the fit check's cases (at most $0.35)"
         type: string
         default: ""
       replay_only:
@@ -106,7 +106,7 @@ jobs:
   # Whether anything runs, and which practice and tester rounds: each becomes a job of its own below.
   decide:
     name: Decide what runs
-    if: ${{ !inputs.point_check && !inputs.replay }}
+    if: ${{ !inputs.replay }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment: measure
@@ -188,9 +188,10 @@ jobs:
           ROUND: ${{ inputs.round || 'rounds/short-round.md' }}
           CAP: ${{ inputs.cap }}
           TURNS: ${{ inputs.turns }}
+          COACH: ${{ inputs.coach }}
         run: |
           train() {
-            node rounds/run.mjs --round "$ROUND" ${CAP:+--cap "$CAP"} ${TURNS:+--turns "$TURNS"} --out ../site-round.json \
+            node rounds/run.mjs --round "$ROUND" ${CAP:+--cap "$CAP"} ${TURNS:+--turns "$TURNS"} ${COACH:+--coach "$COACH"} --out ../site-round.json \
               > ../site-round.md
           }
           # One run is noisy, so a failed round runs once more, and fails only if it fails twice (the owner,
@@ -255,11 +256,12 @@ jobs:
           PRACTICE_SEED: ${{ inputs.ref || github.sha }}
           group: ${{ matrix.group }}
           topic: ${{ matrix.topic }}
+          COACH: ${{ inputs.coach }}
         run: |
           mkdir -p ../practice-rounds
           failed=0
           practise() {
-            node rounds/run.mjs --round rounds/practice-sample.md --group "$1" --topic "$2" \
+            node rounds/run.mjs --round rounds/practice-sample.md --group "$1" --topic "$2" ${COACH:+--coach "$COACH"} \
               --out "../practice-rounds/$1.json" > "../practice-rounds/$1.md"
           }
           # A round that fails runs once more on the topic it had (through Any topic, the one the site
@@ -350,7 +352,7 @@ jobs:
   # through Claude Code on the owner's own Claude usage.
   point-check:
     name: Point check on earlier practice tries
-    if: ${{ inputs.point_check || inputs.replay == 'fit' }}
+    if: ${{ inputs.replay == 'point-check' || inputs.replay == 'fit' }}
     runs-on: ubuntu-latest
     timeout-minutes: 70
     environment: measure
@@ -382,7 +384,7 @@ jobs:
         env:
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           POINT_CHECK_RUNS: ${{ github.workspace }}/practice-runs
-          POINT_CHECK: ${{ inputs.point_check }}
+          POINT_CHECK: ${{ inputs.replay == 'point-check' }}
         run: |
           if [ -z "$CLAUDE_CODE_OAUTH_TOKEN" ]; then
             echo "Point check not run: the measure environment needs CLAUDE_CODE_OAUTH_TOKEN." | tee -a "$GITHUB_STEP_SUMMARY"
@@ -399,7 +401,7 @@ jobs:
   # their own grader, through Claude Code on the owner's own Claude usage.
   replay:
     name: Practice ending replayed
-    if: ${{ inputs.replay && inputs.replay != 'moments' && inputs.replay != 'fit' && !startsWith(inputs.replay, 'members') }}
+    if: ${{ inputs.replay && inputs.replay != 'moments' && inputs.replay != 'fit' && inputs.replay != 'point-check' && !startsWith(inputs.replay, 'members') }}
     runs-on: ubuntu-latest
     timeout-minutes: 180
     environment: measure
@@ -436,6 +438,7 @@ jobs:
           REPLAY_ONLY: ${{ inputs.replay_only }}
           REPLAY_TIMES: ${{ inputs.replay_times }}
           REPLAY_CAP_USD: ${{ inputs.replay_cap }}
+          REPLAY_COACH: ${{ inputs.coach }}
         run: |
           if [ -z "$CLAUDE_CODE_OAUTH_TOKEN" ]; then
             echo "Replay not run: the measure environment needs CLAUDE_CODE_OAUTH_TOKEN." | tee -a "$GITHUB_STEP_SUMMARY"
@@ -484,6 +487,7 @@ jobs:
         env:
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           REPLAY_MOMENTS: "1"
+          REPLAY_COACH: ${{ inputs.coach }}
           THEOLOGY_FILE: ${{ runner.temp }}/theology.md
         run: |
           if [ -z "$CLAUDE_CODE_OAUTH_TOKEN" ]; then
@@ -518,6 +522,7 @@ jobs:
         env:
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           MEMBER_TRIAL: "1"
+          REPLAY_COACH: ${{ inputs.coach }}
           MEMBER_TRIAL_FROM: ${{ inputs.replay == 'members-try' && '0' || '2' }}
           MEMBER_TRIAL_UNTIL: ${{ inputs.replay == 'members-try' && '2' || '' }}
           MEMBER_TRIAL_CAP_USD: ${{ inputs.replay == 'members-try' && '0.80' || '3.10' }}
@@ -566,11 +571,12 @@ jobs:
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           CAP: ${{ inputs.cap || '1' }}
           FILE: ${{ matrix.file }}
+          COACH: ${{ inputs.coach }}
         run: |
           name="$(basename "$FILE" .md)"
           mkdir -p ../tester-rounds
           # A round that fails its script checks exits 1; its session is kept all the same.
-          node rounds/run.mjs --round "$FILE" --cap "$CAP" --out "../tester-rounds/$name.json" > "../tester-rounds/$name.md" || true
+          node rounds/run.mjs --round "$FILE" --cap "$CAP" ${COACH:+--coach "$COACH"} --out "../tester-rounds/$name.json" > "../tester-rounds/$name.md" || true
           cat "../tester-rounds/$name.md" >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         if: always()

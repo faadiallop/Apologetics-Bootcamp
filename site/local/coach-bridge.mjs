@@ -1,9 +1,9 @@
 import { spawn, spawnSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
-import { existsSync, mkdirSync, readdirSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, realpathSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
-import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
+import { homedir, tmpdir } from "node:os";
+import { dirname, join, resolve as resolvePath } from "node:path";
 import { fileURLToPath } from "node:url";
 import { askClaudeCode, askFit, findAnswer } from "./point-check.mjs";
 import { CLAIM_REPLIES, END_REPLIES, answerReply, backReply, endFrom, hintsIn, judgeAnswer, judgeClaim, judgeEnd, judgeFit, leadUp, newEnding, outcomeOf, rowClaim } from "../src/ending-parts.mjs";
@@ -64,18 +64,56 @@ function contentText(content) {
 // The coach of a practice is given the trainee's replies, and the member is not (src/materials.ts, Part). So the session
 // that is resumed line by line is the member's alone: the coach begins one of his own from the conversation, and it is
 // never resumed.
-function promptFor({ session, messages, part }) {
+function promptFor({ session, messages, part, model }) {
   const last = messages[messages.length - 1];
   const words = contentText(last.content);
   const kept = part === "coach" ? undefined : claudeSessionBySiteSession.get(session);
   if (messages.length === 1) return { words };
   if (kept && messages.length === kept.count + 2) return { words, resume: kept.id };
-  return { words: replayConversationPrompt(messages.slice(0, -1), words) };
+  return { words, ...writeTranscript(messages.slice(0, -1), model) };
 }
 
-function replayConversationPrompt(earlier, words) {
-  const before = earlier.map((m) => `${m.role === "user" ? "Trainee" : "Coach"}: ${contentText(m.content)}`).join("\n\n");
-  return `[Site note, not said by the trainee: the conversation so far, which you had with him before now:]\n\n${before}\n\n[His newest words follow.]\n\n${words}`;
+/** The turns as a transcript, where Claude Code looks for the sessions of the folder it runs in. */
+function writeTranscript(turns, model) {
+  const id = randomUUID();
+  const config = resolvePath(WORK, process.env.CLAUDE_CONFIG_DIR || join(homedir(), ".claude"));
+  const folder = join(config, "projects", realpathSync(WORK).replace(/[^a-zA-Z0-9]/g, "-"));
+  let parent = null;
+  const lines = turns.map(({ role, content }) => {
+    const uuid = randomUUID();
+    const other = Array.isArray(content) && content.find((b) => b.type !== "text");
+    if (other) throw new Error(`one of them holds a ${other.type} block, and only words can be handed over`);
+    const text = contentText(content);
+    if (!text.trim()) throw new Error("one of them is empty, and Claude Code would put words of its own in it");
+    const message = role === "user" ? { role, content: text }
+      : { role, type: "message", id: `msg_${uuid.replace(/-/g, "")}`, model, content: [{ type: "text", text }] };
+    const line = { type: role, uuid, parentUuid: parent, sessionId: id, timestamp: new Date().toISOString(), message };
+    parent = uuid;
+    return JSON.stringify(line) + "\n";
+  });
+  mkdirSync(folder, { recursive: true });
+  const transcript = join(folder, `${id}.jsonl`);
+  writeFileSync(transcript, lines.join(""));
+  return { resume: id, transcript };
+}
+
+function onThisMachine(address) {
+  try { return new URL(address).hostname === "127.0.0.1"; } catch { return false; }
+}
+
+/** Claude Code's environment. No key and no address of the machine's is passed on, so that nothing is billed to a key.
+ *  The one exception is a stand-in on this machine: it is given one fixed word as the key, and no sign-in. */
+function claudeEnv() {
+  const env = { ...process.env };
+  const address = env.ANTHROPIC_BASE_URL;
+  for (const k of ["ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "ANTHROPIC_BASE_URL", "CLAUDECODE", "CLAUDE_CODE_ENTRYPOINT", "CLAUDE_CODE_EXTRA_BODY"]) delete env[k];
+  // These override the effort and the thinking that the run asks for, which are the coach's own.
+  for (const k of ["CLAUDE_CODE_EFFORT_LEVEL", "CLAUDE_CODE_DISABLE_THINKING"]) delete env[k];
+  if (onThisMachine(address)) {
+    for (const k of ["CLAUDE_CODE_OAUTH_TOKEN", "CLAUDE_CODE_USE_BEDROCK", "CLAUDE_CODE_USE_VERTEX", "CLAUDE_CODE_USE_FOUNDRY"]) delete env[k];
+    Object.assign(env, { ANTHROPIC_BASE_URL: address, ANTHROPIC_API_KEY: "stand-in" });
+  }
+  return env;
 }
 
 // Each message of a run reports what it used when it ends; a run stopped early never gives its total.
@@ -89,13 +127,20 @@ function addUsage(sum, used) {
 
 function runCoach(body, write) {
   return new Promise((resolve) => {
+    let prompt;
+    try {
+      prompt = promptFor(body);
+    } catch (error) {
+      write({ error: `The earlier turns could not be handed to Claude Code (${error.message}).` });
+      return resolve();
+    }
+    const { words, resume, transcript } = prompt;
     const run = randomUUID();
     spoken.set(run, false);
     const ending = { request: body.check ?? null, fit: body.fit ?? null, checked: body.checked ?? {}, lines: body.checkLines ?? [], state: newEnding(body.member ?? "", body.scene ?? "", body.rows ?? [], hintsIn(body.messages ?? []), body.own ?? {}), part: body.part,
       found: Promise.resolve([]), finish: null, answered: null, closing: null, touched: false, over: false };
     if (typeof body.answer === "string") ending.state.answer = { reply: body.answer };
     endings.set(run, ending);
-    const { words, resume } = promptFor(body);
     trace(run, "start", { session: String(body.session).slice(0, 8), messages: body.messages.length, resumed: Boolean(resume), part: body.part,
       last: clip(contentText(body.messages[body.messages.length - 1].content)) });
 
@@ -109,16 +154,18 @@ function runCoach(body, write) {
       env: { COACH_TOOLS: JSON.stringify(body.tools), COACH_REPLIES: JSON.stringify(body.replies), COACH_BRIDGE: SELF, COACH_RUN: run },
     } } }));
 
-    const args = ["-p", "--model", body.model, "--effort", "low", "--system-prompt-file", systemFile,
+    const args = ["-p", "--model", body.model, "--effort", body.effort ?? "low", "--system-prompt-file", systemFile,
       "--tools", "", "--mcp-config", mcpFile, "--strict-mcp-config",
       "--allowedTools", body.tools.map((t) => PREFIX + t.name).join(","),
       "--setting-sources", "", "--disable-slash-commands",
       "--output-format", "stream-json", "--verbose", "--include-partial-messages"];
     if (resume) args.push("--resume", resume, "--fork-session");
 
-    const env = { ...process.env };
-    for (const k of ["ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "ANTHROPIC_BASE_URL", "CLAUDECODE", "CLAUDE_CODE_ENTRYPOINT"]) delete env[k];
+    const env = claudeEnv();
+    // Claude Code has no switch that turns Haiku's thinking off, so a coach without it has the field added to every request.
+    if (body.thinking === false) env.CLAUDE_CODE_EXTRA_BODY = JSON.stringify({ thinking: { type: "disabled" } });
     const child = spawn(CLAUDE, args, { cwd: WORK, env, stdio: ["pipe", "pipe", "pipe"] });
+    const spawned = Date.now();
     child.stdin.end(words);
 
     const content = [];
@@ -127,10 +174,19 @@ function runCoach(body, write) {
     // which he calls a tool after speaking is his last for the turn: the site ends its own turn
     // there, so all of that message is passed on, and Claude Code is stopped before he says more.
     let lastMessage = false, cacheWrites = null, read = null;
+    let answeredAs = null, refused = false;
+    const requests = [];
     const finish = (extra) => {
       if (done) return;
       done = true;
-      write({ done: { model: body.model, usage, stop_reason: stopReason, content, ...extra } });
+      write({ done: { model: answeredAs ?? body.model, usage, requests, stop_reason: stopReason, content, ...extra } });
+    };
+    // A refusal ends the run at once: Claude Code would otherwise ask the model again, with a note of its own.
+    const refuse = () => {
+      refused = true;
+      stopReason = "refusal";
+      finish();
+      child.kill();
     };
     // An end taken (POST /end) is his last message: the website says the ending it carries.
     ending.finish = (ended, found) => { lastMessage = true; stopReason = "tool_use"; ending.over = true; finish({ ended, found }); };
@@ -161,6 +217,7 @@ function runCoach(body, write) {
           sessionId = m.session_id;
           // From here on it is the model's own time, without Claude Code's start: the member trial times his lines by it.
           trace(run, "ready");
+          if (!done) write({ ready: Date.now() - spawned });
         }
         if (m.type === "result") sessionId = m.session_id ?? sessionId;
         if (done) {
@@ -177,6 +234,8 @@ function runCoach(body, write) {
         if (event?.type === "message_start") {
           cacheWrites = event.message?.usage?.cache_creation ?? null;
           read = event.message?.usage ?? {};
+          answeredAs = event.message?.model ?? answeredAs;
+          requests.push({ ...event.message?.usage });
         }
         // When the model began, with what, and how much of the prompt it read from the cache: a slow line shows where its
         // time went (release run 51732711307: a member's first word came 0.3 s later, and nothing told why).
@@ -184,8 +243,16 @@ function runCoach(body, write) {
           trace(run, "began", { with: event.content_block?.type, cached: read.cache_read_input_tokens ?? 0, wrote: read.cache_creation_input_tokens ?? 0, fresh: read.input_tokens ?? 0 });
           read = null;
         }
+        if (event?.type === "message_delta" && requests.length) Object.assign(requests[requests.length - 1], event.usage);
         if (event?.type === "message_delta") addUsage(usage, { ...(cacheWrites ? { cache_creation: cacheWrites } : {}), ...event.usage });
+        // The model's own stop, or Claude Code's word for a refusal: on the message it writes itself, or on the result.
+        if ([event?.delta?.stop_reason, m.message?.stop_reason, m.type === "result" ? m.stop_reason : null].includes("refusal")) {
+          refuse();
+          continue;
+        }
         if (m.type === "assistant") {
+          // Claude Code's own words for a fault of its own carry "<synthetic>", which is no model.
+          if (m.message?.model && m.message.model !== "<synthetic>") answeredAs = m.message.model;
           for (const b of m.message?.content ?? []) {
             if (b.type === "text" && b.text) content.push({ type: "text", text: b.text, citations: null });
             if (b.type === "text" && b.text) trace(run, "text", { coach: coachWords(b.text), said: clip(b.text) });
@@ -204,18 +271,20 @@ function runCoach(body, write) {
           usage = m.usage ?? usage;
           if (m.is_error && !content.length) {
             done = true;
-            write({ error: String(m.result ?? m.subtype).slice(0, 300) });
+            write({ error: String(m.result ?? m.errors?.join(" ") ?? m.subtype).slice(0, 300) });
           }
         }
       }
     });
     child.stderr.on("data", (d) => { err = (err + d).slice(-2000); });
-    child.on("error", (e) => { if (!done) { done = true; write({ error: `Claude Code could not be started (${e.message}).` }); } resolve(); });
+    const clear = () => { if (transcript) rmSync(transcript, { force: true }); };
+    child.on("error", (e) => { clear(); if (!done) { done = true; write({ error: `Claude Code could not be started (${e.message}).` }); } resolve(); });
     child.on("close", async (code) => {
+      clear();
       trace(run, "end", { code, stopped: lastMessage ? "after his last message" : "by itself", stop_reason: stopReason });
       spoken.delete(run);
       endings.delete(run);
-      if (sessionId && body.part !== "coach" && (code === 0 || content.length)) claudeSessionBySiteSession.set(body.session, { id: sessionId, count: body.messages.length });
+      if (sessionId && !refused && body.part !== "coach" && (code === 0 || content.length)) claudeSessionBySiteSession.set(body.session, { id: sessionId, count: body.messages.length });
       // A part still being judged is settled before the ending is made of what was taken.
       await ending.turn;
       if (!done && ending.touched && !ending.over && !body.aside && body.part !== "member" && (code === 0 || content.length)) {

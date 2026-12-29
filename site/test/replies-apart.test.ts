@@ -82,7 +82,7 @@ async function practice(group: GroupId) {
   const start = practiceStart(group, { topic: PRACTICE_TOPICS[group][0].id, member: practiceMembers(group)[0] }, () => 0);
   if ("error" in start) throw new Error(start.error);
   const { topic, member } = start;
-  const models = makeModels("a-key", group, () => {}, "practice", undefined, undefined, topic.more);
+  const models = makeModels("a-key", group, () => {}, "practice", undefined, undefined, undefined, undefined, topic.more);
   const session: Session = newPracticeSession("2026-12-25", topic, member, "Omar");
   const turn = async (text: string, ...answers: Block[][]) => {
     plays = answers;

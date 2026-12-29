@@ -246,7 +246,7 @@ describe("C22: a practice start may name a kind of member", () => {
   it("gives him, and then the coach, the group's further responses for his topic, at each call through the local bridge", async () => {
     const { env } = await site();
     const [topic] = PRACTICE_TOPICS.islam, more = moreFor("islam", topic, "Layperson");
-    const given = (part: "member" | "coach") => coachRequest("islam", "practice", part, more).system.map((block) => block.text);
+    const given = (part: "member" | "coach") => coachRequest("islam", "practice", part, undefined, more).system.map((block) => block.text);
     const begun = await startPractice(env, { topic: topic.id, member: "Layperson" }, { text: "Here's Omar. <member>Your book was changed.</member>", tools: [{ name: "start_practice", input: {} }] });
     const calls = asked.length;
     await turn(env, said({ session_id: begun.session_id }), { text: "<member>God knows.</member>" });

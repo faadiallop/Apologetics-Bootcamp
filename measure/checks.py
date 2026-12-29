@@ -13,7 +13,9 @@ import hashlib
 import json
 import os
 import re
+import subprocess
 import sys
+import tempfile
 import urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -639,6 +641,69 @@ def check_bsb_verses(report, bible, write_first=False):
     spanish.check_bsb(report, bible)
 
 
+def check_site_tests(report):
+    """Every conversation test says in site-tests.json how it is asked of the site's coach (blueprint #391, C24):
+    "turn", put to the site's own turn, or "app", run as the Claude app runs it."""
+    with open(os.path.join(HERE, "site-tests.json"), encoding="utf-8") as f:
+        table = json.load(f)
+    evals = os.path.join(HERE, "evals")
+    unsaid = sorted(t for t in os.listdir(evals)
+                    if os.path.isdir(os.path.join(evals, t)) and table.get(t, {}).get("how") not in ("turn", "app"))
+    report.add("FAIL" if unsaid else "PASS", "site-tests",
+               f"measure/site-tests.json does not say how these are asked of the site: {', '.join(unsaid)}" if unsaid
+               else "every conversation test says how it is asked of the site")
+
+
+def main_has_the_rules():
+    """Whether main's copy of the release script names a run from the setting in the commit being checked, and main's
+    release workflow runs that command; raises with the reason if not."""
+    def git(*args, cwd=ROOT, env=None):
+        return subprocess.run(["git", "-C", cwd, *args], check=True, capture_output=True, encoding="utf-8",
+                              env=env).stdout
+    # Fetching with a depth would cut a full clone's history short.
+    shallow = git("rev-parse", "--is-shallow-repository").strip() == "true"
+    git("fetch", "-q", *(["--depth", "1"] if shallow else []), "origin", "main")
+    workflow = git("show", "FETCH_HEAD:.github/workflows/release.yml")
+    if not re.search(r"(?m)^[^#\n]*measure/release\.py name ", workflow):
+        raise ValueError("main's release workflow does not run `release.py name`")
+    with tempfile.TemporaryDirectory() as tmp:
+        os.mkdir(os.path.join(tmp, "measure"))
+        for path in git("ls-tree", "--name-only", "FETCH_HEAD", "measure/").splitlines():
+            if path.endswith(".py"):
+                with open(os.path.join(tmp, path), "w", encoding="utf-8") as f:
+                    f.write(git("show", f"FETCH_HEAD:{path}"))
+        env = {**os.environ, "GIT_DIR": git("rev-parse", "--absolute-git-dir").strip()}
+        head = git("rev-parse", "HEAD").strip()
+        done = subprocess.run([sys.executable, os.path.join(tmp, "measure", "release.py"), "name", head],
+                              capture_output=True, encoding="utf-8", env=env)
+    if done.returncode or done.stdout.strip() not in ("sonnet", "site"):
+        raise ValueError("main's release script gives no name for this setting: " + done.stderr.strip()[-300:])
+
+
+def check_coach_setting(report):
+    """A release is judged by main's copy of its rules, so the setting can name no other coach than the one that
+    ships until main holds them (blueprint #391, C32)."""
+    import release
+    try:
+        with open(os.path.join(ROOT, release.SETTING), encoding="utf-8") as f:
+            ships = json.load(f) == {"training": release.SHIPS, "practice": release.SHIPS}
+    except FileNotFoundError:
+        ships = True
+    except ValueError:
+        ships = False
+    if ships:
+        report.add("PASS", "coach-setting", "the setting is the one that ships")
+        return
+    try:
+        main_has_the_rules()
+    except (subprocess.CalledProcessError, ValueError, OSError) as e:
+        why = (getattr(e, "stderr", None) or str(e)).strip()
+        report.add("FAIL", "coach-setting",
+                   f"{release.SETTING} is not the one that ships, and main cannot judge another: {why}")
+        return
+    report.add("PASS", "coach-setting", "main holds the rules that judge this setting")
+
+
 def check_length(report):
     lines = read(os.path.join(SKILL, "SKILL.md")).count("\n")
     report.add("FAIL" if lines > 500 else "PASS", "skill-length",
@@ -684,6 +749,8 @@ def main():
     check_stamp(report)
     check_fixed(report)
     check_length(report)
+    check_site_tests(report)
+    check_coach_setting(report)
 
     if args.json:
         print(json.dumps(report.rows, indent=2, ensure_ascii=False))

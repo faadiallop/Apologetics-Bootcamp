@@ -52,8 +52,8 @@ on:
   workflow_dispatch:
     inputs:
       coaches:
-        description: "The coach for each run of every test, comma-separated (blank: sonnet, one run). Use sonnet,sonnet for two runs."
-        default: "sonnet"
+        description: "Leave blank: the run takes its coach's name from site/coach.json (sonnet, or site). Or one coach a run, comma-separated, that agrees with it, such as sonnet,sonnet for two runs."
+        default: ""
 
 concurrency:
   group: release
@@ -78,6 +78,8 @@ jobs:
       sha: ${{ steps.look.outputs.sha }}
       base: ${{ steps.look.outputs.base }}
       why: ${{ steps.look.outputs.why }}
+      reason: ${{ steps.look.outputs.reason }}
+      coach: ${{ steps.look.outputs.coach }}
       testers: ${{ steps.look.outputs.testers }}
     steps:
       - uses: actions/checkout@v4
@@ -87,6 +89,7 @@ jobs:
       - id: look
         env:
           GH_TOKEN: ${{ github.token }}
+          TYPED: ${{ inputs.coaches }}
         run: |
           git fetch -q origin main next
           waiting="$(gh api "repos/$GITHUB_REPOSITORY/issues?state=open&labels=$FAILED_LABEL&per_page=10" \
@@ -113,7 +116,18 @@ jobs:
               | tee -a "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
-          { echo "prepare=true"; echo "sha=$next"; echo "base=$main"; } >> "$GITHUB_OUTPUT"
+          # One name for the run (blueprint #391): main's script reads the setting from the commit up for release.
+          code=0
+          coach="$(python3 measure/release.py name origin/next --typed "$TYPED" 2> why.txt)" || code=$?
+          if [ "$code" != 0 ]; then
+            reason="$(tail -n 1 why.txt)"
+            echo "$reason" | tee -a "$GITHUB_STEP_SUMMARY" >&2
+            # A typed coach files no issue, since an open one holds up every release after it.
+            if [ "$code" = 3 ]; then echo "No release, and nothing was spent." | tee -a "$GITHUB_STEP_SUMMARY"; exit 0; fi
+            if [ "$code" = 1 ]; then { echo "why=setting"; echo "reason=$reason"; } >> "$GITHUB_OUTPUT"; fi
+            exit 1
+          fi
+          { echo "prepare=true"; echo "sha=$next"; echo "base=$main"; echo "coach=$coach"; } >> "$GITHUB_OUTPUT"
           # The tester rounds never stop a release, so they run every other one.
           gh api "repos/$GITHUB_REPOSITORY/issues?labels=release&state=all&per_page=30" > releases.json
           echo "testers=$(python3 measure/release.py testers releases.json origin/main)" >> "$GITHUB_OUTPUT"
@@ -156,14 +170,14 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           SHA: ${{ needs.look.outputs.sha }}
-          COACHES: ${{ inputs.coaches || 'sonnet' }}
+          COACHES: ${{ inputs.coaches || needs.look.outputs.coach }}
         run: |
           git fetch -q origin main next
           echo "[]" > kept.json; : > from.txt
           tests=all
           sources=()
-          # Reuse only when the release runs each test once, with Sonnet.
-          if [ "$COACHES" = "sonnet" ]; then
+          # Reuse only when the release runs each test once, with the setting's coach.
+          if [ "$COACHES" = "sonnet" ] || [ "$COACHES" = "site" ]; then
             gh api --paginate "repos/$GITHUB_REPOSITORY/actions/artifacts?name=measure-results&per_page=100" > artifacts.json
             # In the order the results were written, since runs overlap, and one run may be started again.
             jq -rs '[.[].artifacts[] | select((.expired | not) and (.workflow_run.head_branch | IN("main", "next")))]
@@ -242,7 +256,7 @@ jobs:
     uses: ./.github/workflows/measure.yml
     with:
       ref: ${{ needs.look.outputs.sha }}
-      coaches: ${{ inputs.coaches || 'sonnet' }}
+      coaches: ${{ inputs.coaches || needs.look.outputs.coach }}
       tests: ${{ needs.prior.outputs.tests }}
     secrets: inherit
 
@@ -352,6 +366,7 @@ jobs:
     with:
       ref: ${{ needs.look.outputs.sha }}
       confirm: ${{ needs.compare.outputs.tests }}
+      coaches: ${{ inputs.coaches || needs.look.outputs.coach }}
       cap: ${{ needs.compare.outputs.cap }}
     secrets: inherit
 
@@ -611,6 +626,7 @@ jobs:
           GATE: ${{ needs.gate.result }}
           PUBLISH: ${{ needs.publish.result }}
           WHY: ${{ needs.look.outputs.why }}
+          REASON: ${{ needs.look.outputs.reason }}
           MOVED: ${{ needs.publish.outputs.moved }}
           SHA: ${{ needs.look.outputs.sha }}
           BASE: ${{ needs.look.outputs.base }}
@@ -621,6 +637,7 @@ jobs:
           elif [ "$GATE" = failure ]; then stage=gate
           elif [ "$PUBLISH" = failure ]; then stage=publish
           else stage=schema; fi
+          if [ -n "$REASON" ]; then mkdir -p record; echo "- $REASON" > record/verdict.md; fi
           python3 measure/release.py failure "$stage" "$SHA" "$BASE" "$RUN_URL" --reasons record/verdict.md \
             --moved "$MOVED" --why "$WHY" > issue.md
           tail -n +2 issue.md > body.md

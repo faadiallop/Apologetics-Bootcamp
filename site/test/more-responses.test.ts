@@ -28,7 +28,7 @@ const started = new Map(GROUP_IDS.map((g) => [g, PRACTICE_TOPICS[g].flatMap((t) 
   return start;
 }))]));
 const practices = (g: GroupId) => started.get(g)!;
-const prompt = (g: GroupId, part: "member" | "coach", rows?: Parameters<typeof coachRequest>[3]) => coachRequest(g, "practice", part, rows).system;
+const prompt = (g: GroupId, part: "member" | "coach", rows?: Parameters<typeof coachRequest>[4]) => coachRequest(g, "practice", part, undefined, rows).system;
 const text = (blocks: { text: string }[]) => blocks.map((b) => b.text).join("\n");
 /** The kind of member, or the church, that a row's label names after its moment: "*Side issue, Ex-Christian:*", "*Orthodox:*". */
 const label = (says: string) => (says.match(/^\*([^*]+)\*/)?.[1] ?? "").replace(/^(?:Answer to the gospel|Answer to an invitation|Side issue|Steamroll|Leaving line|Opening)[,:]?\s*/, "").replace(/:$/, "");

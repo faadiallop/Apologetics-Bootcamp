@@ -45,6 +45,19 @@ def results(verdicts, errors=()):
 
 
 
+def shipped():
+    def git(*args, **kw):
+        return subprocess.run(["git", "-C", os.path.join(HERE, ".."), *args], capture_output=True, encoding="utf-8",
+                              check=True, env=env, **kw).stdout.strip()
+    with tempfile.TemporaryDirectory() as d:
+        env = {**os.environ, "GIT_INDEX_FILE": os.path.join(d, "index"), "GIT_AUTHOR_NAME": "t",
+               "GIT_AUTHOR_EMAIL": "t@example.com", "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@example.com"}
+        git("read-tree", "HEAD")
+        blob = git("hash-object", "-w", "--stdin", input=json.dumps({"training": release.SHIPS, "practice": release.SHIPS}))
+        git("update-index", "--add", "--cacheinfo", f"100644,{blob},{release.SETTING}")
+        return git("commit-tree", git("write-tree"), "-p", "HEAD", "-m", "the setting that ships")
+
+
 class Released(unittest.TestCase):
     def test_the_newest_release_main_reached_comes_first(self):
         issues = [
@@ -231,7 +244,7 @@ class OnTheRepo(unittest.TestCase):
             with open(again, "w", encoding="utf-8") as f:
                 json.dump(results({"t": {"01": "pass"}}), f)
             cmd = [sys.executable, os.path.join(HERE, "release.py"), "gate", res]
-            tail = ["--rev", "HEAD", "--confirm", again]
+            tail = ["--rev", shipped(), "--confirm", again]
             self.assertEqual(subprocess.run(cmd + ["success"] + tail, capture_output=True).returncode, 0)
             stop = subprocess.run(cmd + ["failure"] + tail, capture_output=True, encoding="utf-8")
             self.assertEqual(stop.returncode, 1)
@@ -381,7 +394,8 @@ def release_calls_measure(typed_coaches):
     """The inputs the release passes to measure.yml's full run, when the owner starts it with these coaches."""
     call = block(block(workflow("release.yml"), "measure:", 2), "with:", 4)
     inputs = {k: "sha" for k in re.findall(r"(?m)^\s+([\w-]+):", call)}
-    inputs["coaches"] = evaluate(value(call, "coaches"), "workflow_dispatch", {"coaches": typed_coaches})
+    named = value(call, "coaches").replace("needs.look.outputs.coach", "'sonnet'")
+    inputs["coaches"] = evaluate(named, "workflow_dispatch", {"coaches": typed_coaches})
     # With no stopped release to reuse from, the job that chooses the tests asks for all of them.
     assert value(call, "tests") == "${{ needs.prior.outputs.tests }}"
     assert "tests=all" in block(workflow("release.yml"), "prior:", 2)
@@ -485,7 +499,7 @@ class RunAgainWhatFellBack(unittest.TestCase):
 
     def test_c5_it_stops_the_release_only_when_it_fails_in_the_run_again_too(self):
         now = self.one_run("results.json", (self.t, self.s))
-        gate = ["gate", now, "success", "--rev", "HEAD", "--confirm"]
+        gate = ["gate", now, "success", "--rev", shipped(), "--confirm"]
         failed_again = self.release(*gate, self.one_run("again-fails.json", (self.t, self.s)))
         self.assertEqual(failed_again.returncode, 1)
         self.assertIn(f"`{self.t}/{self.s}`", failed_again.stdout)

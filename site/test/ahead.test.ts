@@ -439,6 +439,17 @@ describe("C7: what a thrown-away reply cost has a role of its own", () => {
     expect(listed.sessions.find((s: any) => s.id === "s1").cost_usd).toBe(0.2);
   });
 
+  it("is kept when he leaves in the middle of his answer", async () => {
+    await listen();
+    says(HELD, 0.6);
+    await coachAsked();
+    await settle();
+    page.close();
+    await done();
+    expect(usage()).toEqual([{ role: "ahead", cost_micros: expect.any(Number) }]);
+    expect(saved().lines.length).toBe(2);
+  });
+
   it("keeps a reply thrown away while the coach still speaks, once he has done, and asks him nothing further", async () => {
     let answer: () => void = () => {};
     coach = () => new Promise<Response>((r) => (answer = () => r(calledTool())));
@@ -505,11 +516,11 @@ describe("C8: with the level off, or never reached, all is as today", () => {
     expect(asked.length).toBe(times);
   });
 
-  it("ships off for both, and takes a level from 0.3 to 0.8 for each", () => {
+  it("ships with a level or off for each, and takes a level from 0.3 to 0.8 for each", () => {
     const vars = JSON.parse(readFileSync("wrangler.jsonc", "utf8")).vars;
-    expect(vars.ASK_AHEAD).toBe("training=off practice=off");
+    // A level is changed, or set back to off, in that one line, so it is not named here.
+    expect(vars.ASK_AHEAD).toMatch(/^training=(off|0\.[3-8]) practice=(off|0\.[3-8])$/);
     expect(vars.ASK_AHEAD_NOTE).toContain("coach that the site uses now");
-    expect([aheadLevel(vars.ASK_AHEAD, "training"), aheadLevel(vars.ASK_AHEAD, "practice")]).toEqual([null, null]);
     expect([aheadLevel("training=0.3 practice=0.8", "training"), aheadLevel("training=0.3 practice=0.8", "practice")]).toEqual([0.3, 0.8]);
     for (const no of ["training=0.2", "training=0.9", "training=0", "training=1", "training=0.5x", ""]) expect(aheadLevel(no, "training")).toBeNull();
   });

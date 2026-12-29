@@ -327,7 +327,7 @@ describe("the coach's materials", () => {
     plays = [[{ type: "text", text: `You are at a stall. Here's Yusuf. <member>${MOMENT}</member>` }]];
     const [topic] = PRACTICE_TOPICS.islam;
     const id = (await turn({ practice: { topic: topic.id, member: "Layperson" }, new_sitting: true })).session_id!;
-    const coachs = coachRequest("islam", "practice", "coach", moreFor("islam", topic, "Layperson"));
+    const coachs = coachRequest("islam", "practice", "coach", undefined, moreFor("islam", topic, "Layperson"));
     expect(coachs.system).toHaveLength(4);
     expect(warmed).toHaveLength(1);
     expect(warmed[0]).toMatchObject({ system: coachs.system, tools: JSON.parse(JSON.stringify(coachs.tools)) });

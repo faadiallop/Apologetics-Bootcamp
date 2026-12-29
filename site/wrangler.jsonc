@@ -22,7 +22,7 @@
     "TURNS_PER_MINUTE": "6",
     "KEEP_CONVERSATIONS_DAYS": "0",
     "HEARING": "flux",
-    "ASK_AHEAD": "training=off practice=off",
+    "ASK_AHEAD": "training=0.7 practice=0.4",
     "ASK_AHEAD_NOTE": "ASK_AHEAD: how sure the hearing must be that the trainee has finished before the coach is asked ahead of the end, for training and for practice, each from 0.3 to 0.8, or off. The levels are picked for the coach that the site uses now, and have to be picked again when another takes his place."
   }
 }

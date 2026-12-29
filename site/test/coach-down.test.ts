@@ -226,7 +226,7 @@ describe("the release's check of the live coach", () => {
     // As many cached blocks as the site sends at the most, since the API refuses a request with too many.
     const start = practiceStart("islam", {}, () => 0);
     if ("error" in start) throw new Error(start.error);
-    const fullest = [coachRequest("islam"), coachRequest("islam", "practice", "coach", start.topic.more)];
+    const fullest = [coachRequest("islam"), coachRequest("islam", "practice", "coach", undefined, start.topic.more)];
     expect(sent.map((s) => s.system.map((b) => b.cache_control))).toEqual(fullest.map((r) => r.system.map((b) => b.cache_control)));
     expect(sent[1].system).toHaveLength(4);
     expect(sent[1].system.filter((b) => b.cache_control)).toHaveLength(3);
