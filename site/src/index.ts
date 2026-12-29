@@ -498,7 +498,7 @@ function replyTo(env: Env, turn: Turn, bridge: boolean, wanted: () => boolean = 
       `INSERT INTO usage (user_id, session_id, day, at, role, model, input_tokens, output_tokens, cache_read_tokens, cache_write_tokens, cost_micros)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     ).bind(
-      user.id, sessionId, day(at.now), at.now.getTime(), u.role, u.model,
+      user.id, sessionId, day(at.now), at.now.getTime(), thrownAway ? "ahead" : u.role, u.model,
       u.usage.input_tokens ?? 0, u.usage.output_tokens ?? 0,
       u.usage.cache_read_input_tokens ?? 0, u.usage.cache_creation_input_tokens ?? 0, u.cost,
     );
@@ -1076,22 +1076,24 @@ async function setActive(request: Request, env: Env): Promise<Response> {
 async function listSessions(env: Env, url: URL): Promise<Response> {
   const user = url.searchParams.get("user") ?? "";
   const rows = await env.DB.prepare(
-    `SELECT s.id, s.grp, s.turns, s.cost_micros, COALESCE(h.micros, 0) AS hearing_micros, s.created_at, s.updated_at, c.body AS card
+    `SELECT s.id, s.grp, s.turns, s.cost_micros, COALESCE(h.micros, 0) AS hearing_micros, COALESCE(a.micros, 0) AS ahead_micros, s.created_at, s.updated_at, c.body AS card
      FROM sessions s
      LEFT JOIN cards c ON c.session_id = s.id
      LEFT JOIN (SELECT session_id, SUM(cost_micros) AS micros FROM usage WHERE user_id = ?1 AND role = 'listen' GROUP BY session_id) h
        ON h.session_id = s.id
+     LEFT JOIN (SELECT session_id, SUM(cost_micros) AS micros FROM usage WHERE user_id = ?1 AND role = 'ahead' GROUP BY session_id) a
+       ON a.session_id = s.id
      WHERE s.user_id = ?1 ORDER BY s.updated_at DESC LIMIT 500`,
   )
     .bind(user)
-    .all<{ id: string; grp: string; turns: number; cost_micros: number; hearing_micros: number; created_at: number; updated_at: number; card: string | null }>();
+    .all<{ id: string; grp: string; turns: number; cost_micros: number; hearing_micros: number; ahead_micros: number; created_at: number; updated_at: number; card: string | null }>();
   const dollars = (micros: number) => Math.round(micros / 10_000) / 100;
   return json({
     sessions: rows.results.map((r) => ({
       id: r.id,
       group: GROUPS[r.grp]?.name ?? r.grp,
       turns: r.turns,
-      cost_usd: dollars(r.cost_micros + r.hearing_micros),
+      cost_usd: dollars(r.cost_micros + r.hearing_micros + r.ahead_micros),
       hearing_usd: dollars(r.hearing_micros),
       started: r.created_at,
       last: r.updated_at,

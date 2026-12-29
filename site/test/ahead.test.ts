@@ -44,13 +44,25 @@ class WorkersResponse extends Response {
 }
 
 // What the coach says, as Anthropic streams it.
-const answered = (text: string) => {
+const answered = (text: string, input = 100) => {
   const events: [string, object][] = [
-    ["message_start", { message: { id: "m", type: "message", role: "assistant", model: "claude-sonnet-5-5", content: [], stop_reason: null, stop_sequence: null, usage: { input_tokens: 100, output_tokens: 1 } } }],
+    ["message_start", { message: { id: "m", type: "message", role: "assistant", model: "claude-sonnet-5-5", content: [], stop_reason: null, stop_sequence: null, usage: { input_tokens: input, output_tokens: 1 } } }],
     ["content_block_start", { index: 0, content_block: { type: "text", text: "" } }],
     ["content_block_delta", { index: 0, delta: { type: "text_delta", text } }],
     ["content_block_stop", { index: 0 }],
     ["message_delta", { delta: { stop_reason: "end_turn", stop_sequence: null }, usage: { output_tokens: 5 } }],
+    ["message_stop", {}],
+  ];
+  return new Response(events.map(([type, body]) => `event: ${type}\ndata: ${JSON.stringify({ type, ...body })}\n\n`).join(""), { headers: { "content-type": "text/event-stream" } });
+};
+// A call of a tool with no words before it, after which the coach is asked again for what he has to say.
+const calledTool = () => {
+  const events: [string, object][] = [
+    ["message_start", { message: { id: "m", type: "message", role: "assistant", model: "claude-sonnet-5-5", content: [], stop_reason: null, stop_sequence: null, usage: { input_tokens: 100_000, output_tokens: 1 } } }],
+    ["content_block_start", { index: 0, content_block: { type: "tool_use", id: "t", name: "save_card", input: {} } }],
+    ["content_block_delta", { index: 0, delta: { type: "input_json_delta", partial_json: JSON.stringify({ card: "A card." }) } }],
+    ["content_block_stop", { index: 0 }],
+    ["message_delta", { delta: { stop_reason: "tool_use", stop_sequence: null }, usage: { output_tokens: 5 } }],
     ["message_stop", {}],
   ];
   return new Response(events.map(([type, body]) => `event: ${type}\ndata: ${JSON.stringify({ type, ...body })}\n\n`).join(""), { headers: { "content-type": "text/event-stream" } });
@@ -370,5 +382,51 @@ describe("C6: at most three replies are begun in one answer, and none where none
   it("begins none on the local copy that the owner's plan answers", async () => {
     Object.assign(env, { COACH_ENGINE: "claude-code", COACH_BRIDGE_URL: "http://bridge.test" });
     await none("s1", {}, "http://127.0.0.1:8787");
+  });
+});
+
+describe("C7: what a thrown-away reply cost has a role of its own", () => {
+  const get = async (path: string, as: string) =>
+    (await worker.fetch(new Request(SITE + path, { headers: { authorization: "Bearer " + as } }), env, ctx)).json() as Promise<any>;
+
+  it("counts towards the day's and month's limits, and never towards his sitting or his turns in a minute", async () => {
+    env.TURNS_PER_MINUTE = "1";
+    coach = () => answered(REPLY, 100_000);
+    await listen();
+    says("one", 0.6);
+    await coachAsked();
+    await settle();
+    says("one two", 0.1);
+    await done();
+    expect(usage().map((u) => u.role)).toEqual(["ahead"]);
+    expect(rows("SELECT turns, cost_micros FROM sittings")).toEqual([{ turns: 1, cost_micros: 0 }]);
+    const status = await get("/api/status", CODE);
+    expect(status.spent_usd.you_today).toBe(0.2);
+    expect(status.spent_usd.you_month).toBe(0.2);
+    const res = await worker.fetch(new Request(SITE + "/api/turn", { method: "POST", headers: { authorization: "Bearer " + CODE }, body: JSON.stringify({ session_id: "s1", text: "Hello" }) }), env, ctx);
+    expect(res.status).toBe(200);
+    await res.text();
+  });
+
+  it("stands with its session in the owner's list, as the cost of the hearing does", async () => {
+    coach = () => answered(REPLY, 100_000);
+    await replied();
+    page.close();
+    await done();
+    const listed = await get("/api/admin/sessions?user=u1", OWNER);
+    expect(listed.sessions.find((s: any) => s.id === "s1").cost_usd).toBe(0.2);
+  });
+
+  it("keeps a reply thrown away while the coach still speaks, once he has done, and asks him nothing further", async () => {
+    let answer: () => void = () => {};
+    coach = () => new Promise<Response>((r) => (answer = () => r(calledTool())));
+    await listen();
+    says("one", 0.6);
+    await coachAsked();
+    says("one two", 0.1);
+    answer();
+    await done();
+    expect(usage()).toEqual([{ role: "ahead", cost_micros: expect.any(Number) }]);
+    expect(asked.length).toBe(1);
   });
 });
