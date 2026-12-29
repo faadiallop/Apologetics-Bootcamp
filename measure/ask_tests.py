@@ -230,19 +230,19 @@ def main():
               + ("" if args.dry_run else " They run on Sonnet as today."))
     spec = specs(args.root, tests, args.rev)
     requests_made_first = {coach: dict(zip(tests, put([spec[t] for t in tests], coach, dry=True))) for coach in dict.fromkeys(coaches)}
-    wrong = [f"{t}: {one['error']}" for each in made.values() for t, one in each.items() if "error" in one]
+    wrong = [f"{t}: {one['error']}" for each in requests_made_first.values() for t, one in each.items() if "error" in one]
     if wrong:
         sys.exit("Nothing was asked.\n" + "\n".join(wrong))
 
     plan_by_group = [(test, coach) for test in sorted(tests, key=lambda t: spec[t]["group"]) for coach in coaches]
     if args.dry_run:
-        requests = [{"test": t, "coach": c, "request": request} for t, c in plan
+        requests = [{"test": t, "coach": c, "request": request} for t, c in plan_by_group
                     for request in (requests_made_first[c][t]["request"], *requests_made_first[c][t]["later"])]
         likely = likely_cost(args.root, [(r["test"], spec[r["test"]]["group"], r["request"]) for r in requests])
         with open(args.out, "w", encoding="utf-8") as f:
             json.dump({"kind": "dry run", "likely_cost_usd": round(likely, 4), "not_asked": stay, "requests": requests}, f,
                       indent=1, ensure_ascii=False)
-        print(f"dry run: {len(plan)} runs; likely about ${likely:.2f} (the cap is ${args.cap:.2f}). Nothing was sent; "
+        print(f"dry run: {len(plan_by_group)} runs; likely about ${likely:.2f} (the cap is ${args.cap:.2f}). Nothing was sent; "
               f"each request is in {args.out}.")
         return 0
     rows, spent = [], 0.0
