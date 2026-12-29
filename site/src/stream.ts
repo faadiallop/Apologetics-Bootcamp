@@ -64,6 +64,10 @@ export interface Held {
   ready(): boolean;
   /** The answer ended on its words. heard gives the page's usual word, as of the moment it is sent. */
   take(words: string, heard: () => object, page: Page): void;
+  /** After take: the page's word that it has the reply's first words, and the closing of its connection. */
+  took(said: object): void;
+  gone(): void;
+  /** It will not be used. */
   drop(): void;
 }
 
@@ -146,6 +150,8 @@ export function relay(client: Socket, open: (hello: Hello) => Promise<Opened>, w
   let ahead: Ahead | undefined;
   // The reply held for the words as they stand.
   let reply: { key: string; held: Held } | null = null;
+  // The reply the page is being sent, once his answer has ended on its words.
+  let handed: Held | null = null;
   const say = (message: object) => { try { client.send(JSON.stringify(message)); } catch {} };
 
   // Nothing more is sent to the hearing, so nothing more is billed.
@@ -184,6 +190,7 @@ export function relay(client: Socket, open: (hello: Hello) => Promise<Opened>, w
     const decided = Date.now();
     // The hearing is billed first, so that the check of the held reply weighs it.
     stopHearing();
+    handed = taken;
     taken.take(words, () => ({ type: "heard", text: words, ...(decidedMs !== null && { ended_ms_ago: decidedMs + Date.now() - decided }) }), { say, close });
   };
   const settle = () => { cancelSettle(); cancelSettle = wait(!words && catchingUp ? CATCH_UP_MS : WORDS_SETTLED_MS, sendWords); };
@@ -204,6 +211,11 @@ export function relay(client: Socket, open: (hello: Hello) => Promise<Opened>, w
   };
 
   client.addEventListener("message", (event) => {
+    if (handed && typeof event.data === "string") {
+      let said: { type?: string } = {};
+      try { said = JSON.parse(event.data); } catch {}
+      if (said.type === "took") handed.took(said);
+    }
     if (over) return;
     if (typeof event.data !== "string") return pass(event.data as ArrayBuffer);
     if (hello) {
@@ -238,8 +250,9 @@ export function relay(client: Socket, open: (hello: Hello) => Promise<Opened>, w
       },
     );
   });
-  client.addEventListener("close", end);
-  client.addEventListener("error", end);
+  const gone = () => { handed?.gone(); end(); };
+  client.addEventListener("close", gone);
+  client.addEventListener("error", gone);
 
   // Words that differ only in capitals or punctuation are the same words, and a reply held for them is kept however the
   // sureness falls. None is begun on the message that ends his turn.

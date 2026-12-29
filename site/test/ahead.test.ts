@@ -198,3 +198,112 @@ describe("C4: the held reply is used only if what it rests on still stands", () 
     expect(page.closed).toBe(true);
   });
 });
+
+// A reply held for his words, with the end of his answer come and the reply on its way to the page.
+async function replied() {
+  await listen();
+  says(HELD, 0.6);
+  await coachAsked();
+  await settle();
+  await endAndHear();
+}
+
+describe("C5: a held reply is saved once, and only after the page has said that it took it", () => {
+  const nothingSavedBut = () => {
+    expect(saved().lines.length).toBe(2);
+    expect(rows("SELECT turns FROM sittings")).toEqual([{ turns: 1 }]);
+    expect(rows("SELECT turns FROM sessions WHERE id = 's1'")).toEqual([{ turns: 1 }]);
+    expect(usage().length).toBe(1);
+    expect(usage()[0]!.cost_micros).toBeGreaterThan(0);
+  };
+  const savedWhole = () => {
+    const lines = saved().lines;
+    expect(lines.length).toBe(4);
+    expect(lines[2]!.text.startsWith(FINAL)).toBe(true);
+    expect(lines[3]).toEqual({ speaker: "coach", text: REPLY });
+    expect(rows("SELECT turns FROM sittings")).toEqual([{ turns: 2 }]);
+    expect(rows("SELECT turns FROM sessions WHERE id = 's1'")).toEqual([{ turns: 2 }]);
+    expect(usage().map((u) => u.role)).toEqual(["coach"]);
+  };
+
+  it("saves it with the final words and the page's wait and voice, once the page has taken it", async () => {
+    await replied();
+    expect(saved().lines.length).toBe(2);
+    expect(usage()).toEqual([]);
+    took({ wait_ms: 1234, voice: "browser", voice_why: "failed" });
+    await done();
+    expect(told().at(-1)).toEqual({ end: expect.objectContaining({ status: 200, session_id: "s1", reply: REPLY }) });
+    expect(page.closed).toBe(true);
+    savedWhole();
+    expect(rows("SELECT ms FROM waits_from_last_word").map((r) => r.ms)).toEqual([1234]);
+    const logged = vi.mocked(console.log).mock.calls.map(([l]) => JSON.parse(String(l))).find((l) => l.event === "turn");
+    expect(logged).toMatchObject({ previous_wait_ms: 1234, previous_voice: "browser", previous_voice_why: "failed" });
+  });
+
+  it("saves it once when the page's word comes twice", async () => {
+    await replied();
+    took();
+    took();
+    await done();
+    savedWhole();
+    expect(told().filter((m) => m.end).length).toBe(1);
+  });
+
+  it("saves it when the connection closes after the page has taken it", async () => {
+    await replied();
+    took();
+    page.close();
+    await done();
+    savedWhole();
+  });
+
+  it("saves only the cost when the connection closes before", async () => {
+    await replied();
+    page.close();
+    await done();
+    nothingSavedBut();
+  });
+
+  it("saves only the cost and closes when the page's word hasn't come in fifteen seconds", async () => {
+    await listen();
+    says(HELD, 0.6);
+    await coachAsked();
+    await settle();
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    ends(FINAL);
+    await vi.advanceTimersByTimeAsync(14_000);
+    expect(told().some((m) => m.say)).toBe(true);
+    expect(page.closed).toBe(false);
+    await vi.advanceTimersByTimeAsync(2_000);
+    expect(page.closed).toBe(true);
+    vi.useRealTimers();
+    took();
+    await done();
+    nothingSavedBut();
+  });
+
+  it("ends without a reply when the coach fails after the check and before his first word", async () => {
+    let fail: () => void = () => {};
+    coach = () => new Promise<Response>((r) => (fail = () => r(failing())));
+    await replied();
+    expect(told()).toEqual([{ type: "heard", text: FINAL, reply: true }]);
+    fail();
+    await done();
+    expect(told().length).toBe(1);
+    expect(page.closed).toBe(true);
+    expect(saved().lines.length).toBe(2);
+  });
+
+  it("sends the reply as it comes, when he has not finished it at the end of the answer", async () => {
+    let answer: () => void = () => {};
+    coach = () => new Promise<Response>((r) => (answer = () => r(answered(REPLY))));
+    await replied();
+    expect(told()).toEqual([{ type: "heard", text: FINAL, reply: true }]);
+    answer();
+    await settle();
+    expect(told().at(-1)).toEqual({ say: REPLY });
+    took();
+    await done();
+    savedWhole();
+  });
+});
