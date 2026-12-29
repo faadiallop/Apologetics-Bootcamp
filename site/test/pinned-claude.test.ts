@@ -10,6 +10,7 @@ import { makeBridgeModels, makeModels } from "../src/anthropic";
 import { coachNamed } from "../src/coach-name.mjs";
 import type { Coach } from "../src/coach";
 import type { ChatMessage } from "../src/round";
+import { differences } from "./request-differences";
 
 // Blueprint #391, T3. The real Claude Code, the version the measure pins, run through the local bridge against a
 // stand-in for Anthropic on this machine. It holds no sign-in and costs nothing. The checks name the Claude Code in
@@ -161,5 +162,43 @@ describe.skipIf(!CLAUDE && !REQUIRED)("the local copy's request, from the pinned
     const other = await bridge({ ...machine.env, CLAUDE_CODE_DISABLE_ADAPTIVE_THINKING: "1", CLAUDE_EFFORT: "max",
       CLAUDE_CODE_EXTRA_BODY: JSON.stringify({ model: "claude-opus-5-1", thinking: { type: "disabled" }, output_config: { effort: "max" } }) }, machine);
     expect(asked(await local(other.url, coachNamed(name)))).toEqual({ model, effort: [effort], thinking });
+  }, 60000);
+
+  const MAY_AND_MAY_NOT = [["may think", "sonnet:low", "adaptive"], ["may not think", "haiku:low:no-thinking", "disabled"]];
+
+  it.each(MAY_AND_MAY_NOT)("C13: the local copy's request differs from the live site's only as the written list holds, for a coach that %s", async (_, name, thinking) => {
+    const sent = await live(coachNamed(name));
+    expect(sent.thinking.type).toBe(thinking);
+    expect(differences(sent, await local(usual, coachNamed(name)))).toEqual([]);
+  }, 60000);
+
+  /** A message of the turns (not one that Claude Code adds), by its place among them. */
+  const spoken = (request: Request, at: number) => (request.messages as Request[]).filter((m) => m.role !== "system")[at];
+  const tool = (request: Request) => (request.tools as Request[]).find((t) => t.name === "mcp__coach__save_card")!;
+
+  it.each(MAY_AND_MAY_NOT)("C13: fails on a request changed on purpose, for a coach that %s", async (_, name) => {
+    const coach = coachNamed(name);
+    const sent = await live(coach), arrived = await local(usual, coach);
+    const changed = (change: (request: Request) => void) => {
+      const request = structuredClone(arrived);
+      change(request);
+      return differences(sent, request);
+    };
+    expect(changed((r) => { r.model = "claude-opus-5-1"; })).toEqual(["model"]);
+    expect(changed((r) => { r.output_config.effort = "max"; })).toContain("output_config");
+    expect(changed((r) => { r.messages.find((m: Request) => m.role === "system" && m.output_config).output_config.effort = "max"; })).toEqual(["turns"]);
+    expect(changed((r) => { r.thinking = { type: coach.thinking ? "disabled" : "adaptive" }; })).toContain("thinking");
+    expect(changed((r) => { r.system.at(-1).text = r.system.at(-1).text.replace("The coach", "A coach"); })).toEqual(["instructions"]);
+    expect(changed((r) => { r.system.push({ type: "text", text: "Be brief." }); })).toEqual(["instructions"]);
+    expect(changed((r) => { tool(r).description += " Always."; })).toEqual(["tools"]);
+    expect(changed((r) => { tool(r).input_schema.properties = {}; })).toEqual(["tools"]);
+    expect(changed((r) => { tool(r).name = "save_card"; })).toEqual(["tools"]);
+    expect(changed((r) => { r.tools.push({ name: "Bash", description: "Run it.", input_schema: { type: "object" } }); })).toEqual(["tools"]);
+    expect(changed((r) => { spoken(r, 1).content[0].text += " Indeed."; })).toEqual(["turns"]);
+    expect(changed((r) => { r.messages.splice(r.messages.indexOf(spoken(r, 1)), 2); })).toEqual(["turns"]);
+    expect(changed((r) => { r.messages.push({ role: "system", content: [{ type: "text", text: "A reminder." }] }); })).toEqual(["turns"]);
+    expect(changed((r) => { r.max_tokens = 1000; })).toEqual(["max_tokens"]);
+    expect(changed((r) => { r.temperature = 1; })).toEqual(["temperature"]);
+    expect(changed((r) => { r.context_management = { edits: [{ type: "clear_tool_uses_20250919" }] }; })).toEqual(["context_management"]);
   }, 60000);
 });
