@@ -36,6 +36,7 @@ jobs:
         skills/*
         !skills/*/VERSION
         site/prompts/*
+        site/coach.json
         site/src/ending*
         site/src/hint.ts
         site/src/practice.ts
