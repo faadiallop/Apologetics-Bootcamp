@@ -600,3 +600,29 @@ describe("C4: the held reply comes in the same form as a turn's", () => {
     expect(told()).toEqual([{ type: "heard", text: FINAL, reply: true }, { moved: true }, { say: REPLY }]);
   });
 });
+
+describe("C4: at the end of his answer, by the hearing or by Mute", () => {
+  it("sends the held reply when he ends his answer with Mute, and the hearing has no more sound by then", async () => {
+    await listen();
+    says(HELD, 0.6);
+    await coachAsked();
+    page.fire("message", JSON.stringify({ type: "finish" }));
+    await vi.waitFor(() => expect(told().length).toBe(2), { timeout: 4000, interval: 10 });
+    expect(told()).toEqual([{ type: "heard", text: HELD, reply: true }, { say: REPLY }]);
+    const sent = model.sent.length;
+    page.fire("message", new ArrayBuffer(2560));
+    expect(model.sent.length).toBe(sent);
+    expect(model.closed).toBe(true);
+  });
+
+  it("counts how long ago his last word ended at the moment of sending", async () => {
+    await listen();
+    says(HELD, 0.6);
+    await coachAsked();
+    await settle();
+    tripMs = 200;
+    model.fire("message", JSON.stringify({ event: "EndOfTurn", transcript: FINAL, end_of_turn_confidence: 0.95, audio_window_end: 2, words: [{ end: 1.5 }] }));
+    await vi.waitFor(() => expect(told().length).toBeGreaterThan(0), { timeout: 3000, interval: 10 });
+    expect(told()[0]!.ended_ms_ago).toBeGreaterThanOrEqual(690);
+  });
+});

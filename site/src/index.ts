@@ -516,13 +516,17 @@ function replyTo(env: Env, turn: Turn, bridge: boolean, wanted: () => boolean = 
     ]).catch((error) => console.error(JSON.stringify({ event: "cost not kept", user: user.id, session: sessionId, cost_usd: call.cost / 1_000_000, error: String(error).slice(0, 300) }))));
   };
   const mode = session.mode ?? "training";
-  const findAnswer = mode === "practice" && !bridge ? makeAnswerCheck(env.ANTHROPIC_API_KEY, record) : undefined;
+  // Once a reply has been thrown away, the checks of an ending ask him for nothing more either.
+  const answerCheck = mode === "practice" && !bridge ? makeAnswerCheck(env.ANTHROPIC_API_KEY, record) : undefined;
+  const findAnswer: typeof answerCheck = answerCheck && ((answer, lines) => (wanted() ? answerCheck(answer, lines) : Promise.resolve([null, null])));
+  const fitCheck = mode === "practice" ? makeFitCheck(env.ANTHROPIC_API_KEY, record) : undefined;
+  const fits: typeof fitCheck = fitCheck && ((...asked) => (wanted() ? fitCheck(...asked) : Promise.reject(new Error("The reply was thrown away."))));
   const bridgeUrl = env.COACH_BRIDGE_URL || "http://127.0.0.1:8788";
   // The bridge asks the check itself for the ending's claim, so only the second try asks it from here (issue #522).
   const findInTry = findAnswer ?? (mode === "practice" && bridge ? makeBridgeCheck(bridgeUrl) : undefined);
   const models = bridge
     ? makeBridgeModels(bridgeUrl, id, group, record, mode, findInTry)
-    : makeModels(env.ANTHROPIC_API_KEY, group, record, mode, findAnswer, mode === "practice" ? makeFitCheck(env.ANTHROPIC_API_KEY, record) : undefined, wanted);
+    : makeModels(env.ANTHROPIC_API_KEY, group, record, mode, findAnswer, fits, wanted);
   // A second try is offered only while the sitting has a turn left for it and its cost is under the practice's stop; the
   // owner has no sittings, so none of these limits (blueprint #511, C30).
   const sitting = turn.sitting;
@@ -912,7 +916,11 @@ function holdReplyFor(env: Env, ctx: ExecutionContext, words: string, weighFor: 
   return {
     ready: () => coachAsked && !failed,
     failed: () => failed,
-    take: (final, heard, page) => ctx.waitUntil(take(final, heard, page)),
+    take: (final, heard, page) => ctx.waitUntil(take(final, heard, page).catch((error) => {
+      console.error(JSON.stringify({ event: "reply ahead failed", error: String(error).slice(0, 300) }));
+      page.close();
+      drop();
+    })),
     took: (message) => word(message as TurnBody),
     gone: () => word(null),
     drop,
