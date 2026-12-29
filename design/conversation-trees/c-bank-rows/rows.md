@@ -9,7 +9,7 @@
 | 266 | *Question* (What the Qur'an says) | Q 65:1; 65:4 | "Surah 65, verse 4 tells a divorced wife how long to wait before she may marry again. It gives three months to women past their periods, and to 'those who have not menstruated.' Who are they?" | N2 | |
 | 267 | Young girls | Q 65:4 | "Thank you for answering plainly." | N2 | N3 |
 | 268 | Grown women with a medical condition; it says "your women" | Q 65:4; 2:49; 28:4 | "The verse never says that she is grown. And the word for women can take in girls: Pharaoh spared the Israelites' 'women' in surah 2, verse 49, and the same word is 'daughters' in 28, verse 4." | N2 | N3 |
-| 269 | The Qur'an sets an age for marriage (4:6) | Q 4:6; 65:4 | "It does speak of an age of marriage. But its command is about an orphan's property. It forbids no one to marry sooner, and 65:4 never says that this wife has reached that age." | N2 | N3 |
+| 269 | The Qur'an sets an age for marriage (4:6) | Q 4:6; 65:4 | "You're right that it speaks of an age of marriage, and that children grow up to it. But it never says what that age is. And 65:4 gives a rule for a wife who has not menstruated, and never says that she must be grown." | N2 | N3 |
 | 270 | It is a rule for a case, not a command; it is only the contract | Q 65:4; 33:49 | "I agree that it isn't a command. I'm asking what it allows." | N2 | N3 |
 | 271 | *Question* (What the rule takes for granted) | Q 33:49; 65:4 | "Surah 33, verse 49 says that a wife divorced before her husband has touched her has no waiting period. So if a wife who has never menstruated must wait three months, what must already have happened?" | N3 | |
 | 272 | He has slept with her | Q 33:49; 65:4 | "That's how I read it too." | N3 | N4 |

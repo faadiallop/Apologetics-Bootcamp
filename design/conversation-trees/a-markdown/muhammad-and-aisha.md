@@ -35,7 +35,7 @@
 | --- | --- | --- | --- |
 | Young girls | "Thank you for answering plainly." | Q 65:4 | N3 |
 | Grown women with a medical condition; it says "your women" | "The verse never says that she is grown. And the word for women can take in girls: Pharaoh spared the Israelites' 'women' in surah 2, verse 49, and the same word is 'daughters' in 28, verse 4." | Q 65:4; 2:49; 28:4 | N3 |
-| The Qur'an sets an age for marriage (4:6) | "It does speak of an age of marriage. But its command is about an orphan's property. It forbids no one to marry sooner, and 65:4 never says that this wife has reached that age." | Q 4:6; 65:4 | N3 |
+| The Qur'an sets an age for marriage (4:6) | "You're right that it speaks of an age of marriage, and that children grow up to it. But it never says what that age is. And 65:4 gives a rule for a wife who has not menstruated, and never says that she must be grown." | Q 4:6; 65:4 | N3 |
 | It is a rule for a case, not a command; it is only the contract | "I agree that it isn't a command. I'm asking what it allows." | Q 65:4; 33:49 | N3 |
 
 ## N3. What the rule takes for granted
@@ -79,5 +79,7 @@
 ### Keep in reserve, and out of the talk unless he brings it
 
 - **He trusts Bukhari, and says no one reads 65:4 of young girls.** Bukhari did. Above hadith 5133 he set his own heading on a man giving his young children in marriage. It cites this verse, and says that the three months are for a girl before puberty. That is Bukhari's judgment, not a report from Muhammad, so it shows only how he read the verse.
+- **He says that 4:6 sets the age, and he receives Bukhari.** "By Bukhari, Muhammad married her at six and consummated it at nine. So either a girl that young had already reached the age of marriage, or he broke the verse." (Q 4:6; Bukhari 5134)
+- **What to grant about 4:6.** It is his best verse. It takes for granted a stage that children haven't reached, so don't say that it is only about money. It doesn't settle who the wife in 65:4 is, but it gives him a fair reason to read her as grown.
 - **Don't quote three English lines that seem to settle her age.** "Age of puberty" (Bukhari 476) is "I don't remember" in Arabic. "I menstruated" (Abu Dawud 4933) is "I was out of breath." The note on her dolls that she had "not yet reached the age of puberty" (Bukhari 6130) is the translator's, in brackets.
 - **The number.** Some reports say seven, not six, at the marriage. All say nine at the consummation.
