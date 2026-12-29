@@ -1,5 +1,6 @@
 import { spawn } from "node:child_process";
-import { appendFileSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { appendFileSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { PRACTICE_START, newPracticeSession, takeTurn } from "../src/engine";
@@ -73,8 +74,12 @@ function kept(dir) {
 }
 
 function startBridge() {
-  const env = { ...process.env, COACH_BRIDGE_PORT: String(PORT) };
+  // An empty Claude config folder, so that the test writes nothing into the developer's own. A run on the owner's own
+  // sign-in (REPLAY_LOCAL with no token) needs his, where that sign-in is kept.
+  const own = process.env.CLAUDE_CODE_OAUTH_TOKEN ? { CLAUDE_CONFIG_DIR: mkdtempSync(join(tmpdir(), "claude-config-")) } : {};
+  const env = { ...process.env, ...own, COACH_BRIDGE_PORT: String(PORT) };
   const p = spawn(process.execPath, [join(SITE, "local", "coach-bridge.mjs")], { cwd: SITE, env, stdio: ["ignore", "pipe", "pipe"] });
+  if (own.CLAUDE_CONFIG_DIR) p.on("exit", () => rmSync(own.CLAUDE_CONFIG_DIR, { recursive: true, force: true }));
   let log = "";
   p.stdout.on("data", (d) => (log = (log + d).slice(-4000)));
   p.stderr.on("data", (d) => (log = (log + d).slice(-4000)));

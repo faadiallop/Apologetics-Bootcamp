@@ -165,7 +165,7 @@ if (args.includes("stream-json")) {
   chmodSync(join(dir, "claude"), 0o755);
   rmSync(calls, { force: true });
   return {
-    env: { PATH: dir + delimiter + process.env.PATH, CLAUDE_BIN: join(dir, "claude") },
+    env: { PATH: dir + delimiter + process.env.PATH, CLAUDE_BIN: join(dir, "claude"), CLAUDE_CONFIG_DIR: join(dir, "config") },
     // The coach's runs are those given his tools.
     asked: () => (existsSync(calls) ? readFileSync(calls, "utf8").trim().split("\n").map((l) => JSON.parse(l) as string[]) : []),
   };
