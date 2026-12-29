@@ -46,7 +46,7 @@ function fakeEnv(written: Written[], extra: Partial<Env>): Env {
   };
   const DB = {
     prepare: (sql: string) => statement(sql),
-    batch: async (all: Written[]) => all.map((s) => (keep(s), { meta: { changes: 1 } })),
+    batch: async (all: Written[]) => all.map((s) => (keep(s), { results: [], meta: { changes: 1 } })),
   };
   return { DB, OWNER_TOKEN: OWNER, ANTHROPIC_API_KEY: "", ...extra } as unknown as Env;
 }
