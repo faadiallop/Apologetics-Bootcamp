@@ -63,9 +63,9 @@ class OwnAnswerMomentsByHand(unittest.TestCase):
         self.assertRegex(t[t.index("      replay:\n"):], r'type: string\s+default: ""')
         self.assertNotIn("replay:", t[t.index("  workflow_call:"):t.index("\npermissions:")])
         self.assertEqual(self.condition("moments"), "if: ${{ inputs.replay == 'moments' }}")
-        self.assertEqual(self.condition("replay"), "if: ${{ inputs.replay && inputs.replay != 'moments' && inputs.replay != 'fit' && !startsWith(inputs.replay, 'members') }}")
-        self.assertEqual(self.condition("point-check"), "if: ${{ inputs.point_check || inputs.replay == 'fit' }}")
-        self.assertEqual(self.condition("decide"), "if: ${{ !inputs.point_check && !inputs.replay }}")
+        self.assertEqual(self.condition("replay"), "if: ${{ inputs.replay && inputs.replay != 'moments' && inputs.replay != 'fit' && inputs.replay != 'point-check' && !startsWith(inputs.replay, 'members') }}")
+        self.assertEqual(self.condition("point-check"), "if: ${{ inputs.replay == 'point-check' || inputs.replay == 'fit' }}")
+        self.assertEqual(self.condition("decide"), "if: ${{ !inputs.replay }}")
 
     def test_the_moments_run_signed_in_and_a_miss_fails_the_job(self):
         job = self.jobs()["moments"]
@@ -97,6 +97,41 @@ class OwnAnswerMomentsByHand(unittest.TestCase):
         self.assertIn('at="$(jq -r .rules measure/pins.json)"\n', job)
         self.assertIn("faadiallop/foundations/$at/plugins/domain-principles/skills/domain-principles/references/theology.md", job)
         self.assertIn("THEOLOGY_FILE: ${{ runner.temp }}/theology.md\n", job)
+
+
+class TheCoachNamedByHand(unittest.TestCase):
+    """The by-hand form takes a coach's name for whatever it starts, and has no more boxes than before (blueprint #391, C4)."""
+
+    def inputs(self, trigger, end):
+        t = text("site-round.yml")
+        form = t[t.index(f"  {trigger}:\n"):t.index(end)]
+        return re.findall(r"(?m)^      ([a-z_]+):$", form)
+
+    def test_c4_the_form_has_ten_boxes_and_one_is_the_coachs_name(self):
+        # A release checks this file with main's older workflow checker, which allows ten.
+        boxes = self.inputs("workflow_dispatch", "  workflow_call:\n")
+        self.assertEqual(len(boxes), 10)
+        self.assertIn("coach", boxes)
+        self.assertNotIn("point_check", boxes)
+        self.assertNotIn("coach", self.inputs("workflow_call", "\npermissions:"))
+
+    def test_c4_the_point_check_is_a_word_of_the_replay_box(self):
+        t = text("site-round.yml")
+        self.assertIn("POINT_CHECK: ${{ inputs.replay == 'point-check' }}\n", t)
+        self.assertNotIn("inputs.point_check", t)
+
+    def test_c4_every_round_is_given_the_name(self):
+        t = text("site-round.yml")
+        for job, end in (("round", "practice"), ("practice", "practice-results"), ("testers", "tester-results")):
+            body = t[t.index(f"\n  {job}:\n"):t.index(f"\n  {end}:\n")]
+            self.assertIn("          COACH: ${{ inputs.coach }}\n", body, job)
+            self.assertRegex(body, r'node rounds/run\.mjs [^\n]*\$\{COACH:\+--coach "\$COACH"\}', job)
+
+    def test_c4_every_replay_is_given_the_name(self):
+        t = text("site-round.yml")
+        for job, end in (("replay", "moments"), ("moments", "members"), ("members", "testers")):
+            body = t[t.index(f"\n  {job}:\n"):t.index(f"\n  {end}:\n")]
+            self.assertIn("          REPLAY_COACH: ${{ inputs.coach }}\n", body, job)
 
 
 class PracticeRoundsAtRelease(unittest.TestCase):
