@@ -173,15 +173,21 @@ def same_coach(row, coach):
     return answered_by(row.get("model"), coach) and all(row.get(k) == coach[k] for k in ("effort", "thinking", "helps"))
 
 
+def asked_the_sites_way(row):
+    """A run that never finished says nothing of how it was asked, so the coach it was asked of does."""
+    if row.get("asked") or row["verdicts"]:
+        return row.get("asked") == "site"
+    return is_site(row["coach"])
+
+
 def counts(row, coach):
     """Whether an earlier result counts, or hides an older one, when training's coach is this one (None: the one
-    that ships). One asked another way, or of another coach, does neither. The row for a test that never
-    finished doesn't say how it was asked, and counts as it does today."""
-    if row["test"] in APP or (not row.get("asked") and not row["verdicts"]):
+    that ships). One asked another way, or of another coach, does neither."""
+    if row["test"] in APP:
         return True
     if coach is None:
-        return row.get("asked") != "site"
-    return row.get("asked") == "site" and same_coach(row, coach)
+        return not asked_the_sites_way(row)
+    return asked_the_sites_way(row) and (not row.get("asked") or same_coach(row, coach))
 
 
 def training_at(rev):

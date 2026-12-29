@@ -217,6 +217,21 @@ class ChoosingWhatToAsk(Repo):
         later = self.results("two.json", self.commit(), [unfinished])
         self.assertEqual(self.plan(self.commit(), later, old)[0], ["t"])
 
+    def unfinished(self, coach, coaches):
+        rows = [{"test": t, "coach": coach, "verdicts": {}, "cost": 0.0, "error": "no result"} for t in ("t", "u")]
+        return self.results("two.json", self.commit(coaches), rows)
+
+    def test_c28_an_unfinished_run_of_the_sites_hides_no_sonnet_pass_once_the_setting_goes_back(self):
+        old = self.every(setting(), rows=[row(t) for t in TESTS])
+        for coach in ("site", "site:haiku:low"):
+            later = self.unfinished(coach, setting(HAIKU))
+            self.assertEqual(self.plan(self.commit(setting()), later, old), ([], sorted(TESTS)), coach)
+
+    def test_c28_an_unfinished_sonnet_run_hides_no_pass_of_the_sites(self):
+        old = self.every()
+        later = self.unfinished("sonnet", setting())
+        self.assertEqual(self.plan(self.commit(setting(HAIKU)), later, old), ([], sorted(TESTS)))
+
     def test_c28_a_change_to_what_the_42_read_asks_them_again_and_not_the_three(self):
         for path in ("site/src/coach.ts", "site/prompts/coach-on-the-site.md", "site/schema.sql", "site/package.json",
                      "site/package-lock.json", "site/local/coach-bridge.mjs", "site/local/coach-tools.mjs",
