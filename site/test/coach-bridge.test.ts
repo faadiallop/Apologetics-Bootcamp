@@ -555,4 +555,11 @@ describe("earlier turns that can't be handed over", () => {
     const { lines } = await failing(base, SAID, [{ type: "result", subtype: "error_during_execution", is_error: true, errors: ["No conversation found with session ID: x"] }]);
     expect(lines).toEqual([{ error: expect.stringContaining("No conversation found") }]);
   }, 20000);
+
+  // Claude Code 2.1.353 writes a turn of its own, "No response requested.", in place of an empty one.
+  it("C12: fails the turn and says why where an earlier turn is empty", async () => {
+    const { lines, started } = await failing(base, [SAID[0], { role: "assistant", content: "" }, SAID[2]]);
+    expect(lines).toEqual([{ error: expect.stringMatching(/empty/) }]);
+    expect(started).toEqual([]);
+  }, 20000);
 });

@@ -85,6 +85,7 @@ function writeTranscript(turns, model) {
     const other = Array.isArray(content) && content.find((b) => b.type !== "text");
     if (other) throw new Error(`one of them holds a ${other.type} block, and only words can be handed over`);
     const text = contentText(content);
+    if (!text.trim()) throw new Error("one of them is empty, and Claude Code would put words of its own in it");
     const message = role === "user" ? { role, content: text }
       : { role, type: "message", id: `msg_${uuid.replace(/-/g, "")}`, model, content: [{ type: "text", text }] };
     const line = { type: role, uuid, parentUuid: parent, sessionId: id, timestamp: new Date().toISOString(), message };
