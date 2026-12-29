@@ -227,5 +227,132 @@ class ChoosingWhatToAsk(Repo):
         self.assertEqual(self.plan(self.commit(), old), ([], sorted(TESTS)))
 
 
+def report(coach="haiku:low", models=("claude-haiku-5-5",), cost=0.4, **more):
+    """A round's report (site/rounds/run.mjs), as far as the release reads it."""
+    return {"coach": coach, "figures": {"models": list(models)}, "cost_usd": cost, "pass": True, **more}
+
+
+HAIKU_ROUND = report()
+SONNET_ROUND = report("sonnet:low", ("claude-sonnet-5-5",))
+
+
+class Rounds(Repo):
+    def put(self, path, data):
+        if data is not None:
+            self.write(path, data if isinstance(data, str) else json.dumps(data))
+
+    def rounds(self, site=None, practice=None, not_run=False):
+        """The rounds' files as the release's gate downloads them. practice: {name: report}."""
+        for d in ("site-round", "practice-rounds"):
+            shutil.rmtree(os.path.join(self.repo, d), ignore_errors=True)
+        if not_run:
+            self.put("site-round/site-round.md", "Site round not run: this release changes nothing the site bundles.\n")
+            return
+        if site is not None:
+            self.put("site-round/site-round.md", "## Site round: x\n")
+            self.put("site-round/site-round.json", site)
+        if practice is not None:
+            names = [n for n in practice if not n.endswith("-first-try")]
+            self.put("practice-rounds/summary.md", "## Practice rounds\n\n" + "".join(f"- {n}\n" for n in names))
+            for name, data in practice.items():
+                self.put(f"practice-rounds/{name}.json", data)
+
+
+class TheGate(Rounds):
+    """C29, and C26 where the coach ships: `release.py gate`."""
+
+    def gate(self, coaches, rows, confirm=None, round_result="success"):
+        verdicts = {r["test"]: {s: "pass" if v["passes"] else "fail" for s, v in r["verdicts"].items()} for r in rows}
+        self.put("results.json", {"results": rows, "verdicts": verdicts})
+        args = ["gate", "results.json", round_result, "--rev", self.commit(coaches)]
+        if confirm is not None:
+            self.put("confirm.json", {"results": confirm, "verdicts": {
+                r["test"]: {s: "pass" if v["passes"] else "fail" for s, v in r["verdicts"].items()} for r in confirm}})
+            args += ["--confirm", "confirm.json"]
+        return self.release(*args)
+
+    def measured(self, answered=HAIKU):
+        return [site_row("t", answered), site_row("u", answered)] + [row(t, "site", asked="app") for t in APP]
+
+    def goes(self, done):
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+
+    def stops(self, done, *names):
+        self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
+        self.assertNotIn("Traceback", done.stderr)
+        for name in names:
+            self.assertIn(name, done.stdout)
+
+    def passed(self, **change):
+        self.rounds(HAIKU_ROUND, {"islam": SONNET_ROUND}, **change)
+
+    def test_c29_it_goes_when_the_42_and_the_rounds_were_answered_by_the_settings_coaches(self):
+        self.passed()
+        dated = dict(HAIKU, model="claude-haiku-5-5-20261001")
+        self.goes(self.gate(setting(HAIKU), self.measured(dated)))
+
+    def test_c29_one_of_the_42_answered_by_another_coach_stops_it(self):
+        self.passed()
+        for change in ({"model": "claude-sonnet-5-5"}, {"effort": "high"}, {"thinking": False}, {"helps": True}):
+            rows = self.measured()
+            rows[1].update(change)
+            self.stops(self.gate(setting(HAIKU), rows), "`u`")
+
+    def test_c29_one_of_the_42_that_does_not_say_which_answered_stops_it(self):
+        self.passed()
+        for unsaid in (row("u"), row("u", "site", asked="app"), site_row("u", {k: v for k, v in HAIKU.items() if k != "model"})):
+            self.stops(self.gate(setting(HAIKU), [site_row("t"), unsaid]), "`u`")
+
+    def test_c29_the_run_again_is_held_to_the_same_coach(self):
+        self.passed()
+        rows = self.measured()
+        rows[0]["verdicts"]["01"]["passes"] = False
+        self.goes(self.gate(setting(HAIKU), rows, confirm=[site_row("t")]))
+        self.stops(self.gate(setting(HAIKU), rows, confirm=[row("t")]), "`t`")
+        self.stops(self.gate(setting(HAIKU), rows, confirm=[site_row("t", SONNET)]), "`t`")
+
+    def test_c29_a_round_answered_by_another_coach_stops_it(self):
+        for site, practice, name in ((report(models=("claude-sonnet-5-5",)), SONNET_ROUND, "site round"),
+                                     (report(models=("claude-haiku-5-5", "claude-sonnet-5-5")), SONNET_ROUND, "site round"),
+                                     (report(models=()), SONNET_ROUND, "site round"),
+                                     (report("haiku:high"), SONNET_ROUND, "site round"),
+                                     (HAIKU_ROUND, HAIKU_ROUND, "islam"), (HAIKU_ROUND, "not json", "islam")):
+            self.rounds(site, {"islam": practice})
+            self.stops(self.gate(setting(HAIKU), self.measured()), name)
+
+    def test_c29_once_practices_coach_is_another_the_rounds_are_held_to_it_and_the_tests_are_not(self):
+        rows = [row(t) for t in TESTS]
+        self.rounds(SONNET_ROUND, {"islam": report()})
+        self.goes(self.gate(setting(practice=HAIKU), rows))
+        self.rounds(SONNET_ROUND, {"islam": SONNET_ROUND})
+        self.stops(self.gate(setting(practice=HAIKU), rows), "islam")
+
+    def test_c29_a_round_that_passed_and_left_no_report_stops_it(self):
+        for site, practice in ((None, {"islam": SONNET_ROUND}), (HAIKU_ROUND, None), (HAIKU_ROUND, {})):
+            self.rounds(site, practice)
+            self.stops(self.gate(setting(HAIKU), self.measured()), "report")
+        self.passed()
+        os.remove(self.path("practice-rounds", "islam.json"))
+        self.stops(self.gate(setting(HAIKU), self.measured()), "report")
+
+    def test_c29_the_report_of_a_first_try_that_failed_is_left_out(self):
+        self.rounds(HAIKU_ROUND, {"islam": SONNET_ROUND, "islam-first-try": report(models=())})
+        self.goes(self.gate(setting(HAIKU), self.measured()))
+
+    def test_c29_a_release_that_ran_no_rounds_is_judged_as_today(self):
+        self.rounds(not_run=True)
+        self.goes(self.gate(setting(HAIKU), self.measured()))
+        self.stops(self.gate(setting(HAIKU), self.measured(), round_result="failure"), "did not pass")
+
+    def test_c29_a_setting_that_cannot_be_read_stops_it_and_says_why(self):
+        self.stops(self.gate("{not json", self.measured()), "site/coach.json")
+
+    def test_c26_with_the_coaches_that_ship_nothing_is_judged_by_who_answered(self):
+        self.rounds()
+        self.goes(self.gate(setting(), [row(t) for t in TESTS]))
+        self.rounds(report(models=()), {})
+        self.goes(self.gate(setting(), [row(t) for t in TESTS]))
+
+
 if __name__ == "__main__":
     unittest.main()

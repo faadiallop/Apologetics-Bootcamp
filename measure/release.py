@@ -479,6 +479,70 @@ def gate(results, round_result, confirm=None, waiting=None, open_issues=()):
     return reasons, notes
 
 
+def wrong_tests(results, confirm, coach):
+    """The reasons that one of the tests asked of the site was answered by another coach than training's, or does
+    not say which answered. The row for a run that never finished stops the release by itself."""
+    rows = [r for data in (results, confirm) if data for r in data["results"]]
+    wrong = sorted({r["test"] for r in rows if r["test"] not in APP and (r.get("verdicts") or not r.get("error"))
+                    and not (r.get("asked") == "site" and same_coach(r, coach))})
+    if not wrong:
+        return []
+    return [f"Not answered by the coach that {SETTING} names for training, or not saying which answered: "
+            + ", ".join(f"`{t}`" for t in wrong) + "."]
+
+
+def round_reports(folder):
+    """{file name: report or None} of the rounds' reports in a folder, leaving out a first try that failed."""
+    out = {}
+    names = sorted(os.listdir(folder)) if os.path.isdir(folder) else []
+    for name in names:
+        if name.endswith(".json") and not name.endswith("-first-try.json"):
+            try:
+                out[name] = load_json(os.path.join(folder, name))
+            except ValueError:
+                out[name] = None
+    return out
+
+
+def not_run(site_round):
+    """Whether the site round's summary says that the release ran no rounds."""
+    path = os.path.join(site_round, "site-round.md")
+    if not os.path.exists(path):
+        return False
+    with open(path, encoding="utf-8") as f:
+        return f.read().startswith("Site round not run")
+
+
+def wrong_round(label, report, coach):
+    """Why a round's report does not show that this coach answered, or None."""
+    try:
+        asked, models = report["coach"], report["figures"]["models"]
+        if names_it(asked, coach) and models and all(answered_by(m, coach) for m in models):
+            return None
+        said = ", ".join(models) or "no model"
+        return f"The {label} was asked of `{asked}` and answered by {said}, not by the coach that {SETTING} names."
+    except (TypeError, KeyError, AttributeError):
+        return f"The {label} left no report that says which coach answered."
+
+
+def wrong_rounds(coaches, site_round="site-round", practice_rounds="practice-rounds"):
+    """The reasons that the rounds, which passed, do not show the setting's coaches answering them."""
+    if not_run(site_round):
+        return []
+    found = round_reports(site_round)
+    reasons = [wrong_round("site round", found.get("site-round.json"), coaches["training"])]
+    practice = round_reports(practice_rounds)
+    summary = os.path.join(practice_rounds, "summary.md")
+    lines = 0
+    if os.path.exists(summary):
+        with open(summary, encoding="utf-8") as f:
+            lines = sum(line.startswith("- ") for line in f)
+    if not practice or len(practice) < lines:
+        reasons.append("A practice round passed and left no report, so nothing says which coach answered it.")
+    reasons += [wrong_round(f"practice round {name[:-5]}", r, coaches["practice"]) for name, r in practice.items()]
+    return [r for r in reasons if r]
+
+
 def testers_due(releases):
     """The tester rounds never stop a release, so they run every other one: when the last release's record
     holds none."""
@@ -838,8 +902,18 @@ def main():
                 fh.write(str(retry_cap(len(tests))))
             print(",".join(tests))
     elif a.cmd == "gate":
-        reasons, notes = gate(load_json(a.results), a.round, load_json(a.confirm), waiting_at(a.rev),
-                              open_issues(a.open))
+        results, confirm = load_json(a.results), load_json(a.confirm)
+        reasons, notes = gate(results, a.round, confirm, waiting_at(a.rev), open_issues(a.open))
+        # Who answered is judged only once a coach is another than the one that ships.
+        try:
+            coaches = coaches_at(a.rev)
+        except BadSetting as e:
+            reasons.append(str(e))
+        else:
+            if coaches["training"] != SHIPS:
+                reasons += wrong_tests(results, confirm, coaches["training"])
+            if a.round == "success" and any(c != SHIPS for c in coaches.values()):
+                reasons += wrong_rounds(coaches)
         for line in reasons or notes:
             print(f"- {line}")
         return 1 if reasons else 0
