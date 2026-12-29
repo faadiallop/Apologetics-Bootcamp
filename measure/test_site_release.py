@@ -321,6 +321,13 @@ class TheGate(Rounds):
         for unsaid in (row("u"), row("u", "site", asked="app"), site_row("u", {k: v for k, v in HAIKU.items() if k != "model"})):
             self.stops(self.gate(setting(HAIKU), [site_row("t"), unsaid]), "`u`")
 
+    def test_c29_an_answer_left_ungraded_still_counts_as_answered(self):
+        self.passed()
+        ungraded = site_row("u", SONNET, verdicts={}, error="not graded, since the judge gave no vote: 01")
+        self.put("confirm.json", None)
+        done = self.gate(setting(HAIKU), [site_row("t"), ungraded], confirm=[site_row("u")])
+        self.stops(done, "names for training", "`u`")
+
     def test_c29_the_run_again_is_held_to_the_same_coach(self):
         self.passed()
         rows = self.measured()

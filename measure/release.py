@@ -31,7 +31,8 @@ Run from the repo:
   python3 measure/release.py gate RESULTS.json ROUND --rev SHA --open OPEN [--confirm SCREEN.json]
       Whether a prepared release goes, from the measure's results, the site
       round's result and the run again: exits 0 to go, 1 to stop, and prints the
-      reasons to stop, or the notes on going.
+      reasons to stop, or the notes on going. With another coach than the one that ships, it
+      also reads who answered, in the results and in the rounds' reports (site-round/, practice-rounds/).
   python3 measure/release.py waiting-issues --rev SHA
       The issues that measure/waiting.json at SHA names, one a line.
   python3 measure/release.py testers ISSUES.json MAIN
@@ -514,7 +515,7 @@ def wrong_tests(results, confirm, coach):
     """The reasons that one of the tests asked of the site was answered by another coach than training's, or does
     not say which answered. The row for a run that never finished stops the release by itself."""
     rows = [r for data in (results, confirm) if data for r in data["results"]]
-    wrong = sorted({r["test"] for r in rows if r["test"] not in APP and (r.get("verdicts") or not r.get("error"))
+    wrong = sorted({r["test"] for r in rows if r["test"] not in APP and (r.get("model") or r.get("verdicts") or not r.get("error"))
                     and not (r.get("asked") == "site" and same_coach(r, coach))})
     if not wrong:
         return []
