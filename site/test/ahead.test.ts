@@ -82,7 +82,15 @@ let tripMs = 0;
 let trips = 0;
 const waiting: Promise<unknown>[] = [];
 const ctx = { waitUntil: (p: Promise<unknown>) => waiting.push(p), passThroughOnException() {} } as unknown as ExecutionContext;
-const settle = () => new Promise((r) => setTimeout(r, 30));
+// Until the database and the coach have been left alone for a moment, so that a slow machine is given longer.
+const settle = async () => {
+  for (let before = ""; before !== `${trips} ${asked.length}`; ) {
+    before = `${trips} ${asked.length}`;
+    await new Promise((r) => setTimeout(r, 30));
+  }
+};
+// A first run on a cold machine has taken longer than the usual limits.
+vi.setConfig({ testTimeout: 20_000, hookTimeout: 30_000 });
 const trip = async () => { trips++; if (tripMs) await new Promise((r) => setTimeout(r, tripMs)); };
 const done = async () => { for (let i = 0; i < 3; i++) { await settle(); await Promise.all(waiting.splice(0)); } };
 
@@ -201,6 +209,7 @@ describe("C4: the held reply is used only if what it rests on still stands", () 
     ["a newer training has begun", () => addSession("s3", {}, Date.now())],
     ["the saved conversation has changed", () => db.prepare("UPDATE sessions SET state = ? WHERE id = 's1'").run(state({ lines: [{ speaker: "trainee", text: "OTHER" }] }))],
     ["his card has changed", () => db.exec("UPDATE cards SET body = 'ANOTHER CARD'")],
+    ["only the fields of his card have changed", () => db.prepare("UPDATE cards SET fields = ?").run(JSON.stringify(freshCard("islam", "2026-12-19")))],
     ["the sitting has closed", () => db.exec("UPDATE sittings SET closed_at = 1")],
     ["the sitting has gone idle and a new one would start", () => db.exec("UPDATE sittings SET last_at = 1")],
     ["the coach was told otherwise of the sitting's end", () => db.exec("UPDATE sittings SET turns = 37")],
@@ -647,5 +656,111 @@ describe("C4: at the end of his answer, by the hearing or by Mute", () => {
     model.fire("message", JSON.stringify({ event: "EndOfTurn", transcript: FINAL, end_of_turn_confidence: 0.95, audio_window_end: 2, words: [{ end: 1.5 }] }));
     await vi.waitFor(() => expect(told().length).toBeGreaterThan(0), { timeout: 3000, interval: 10 });
     expect(told()[0]!.ended_ms_ago).toBeGreaterThanOrEqual(690);
+  });
+});
+
+// A practice at its last words: the member's line that a row of the bank answers, and the two calls that end it.
+const MOMENT = "Your Bible has later additions, like Mark 16:9\u201320 and John 7:53\u20138:11.";
+const use = (name: string, input: object) => ({ type: "tool_use", id: name, name, input });
+const HIS = use("answer_last_words", { reply: "I would need to think about that." });
+const CLAIM = use("check_point", {
+  claim: MOMENT, row: 4, row_says: MOMENT, next_words: "", moved: "", moved_then: "", try_saying: "Ask him what he means.",
+  answer: "We know they're additions because the manuscripts survive. Neither touches the cross or the Son.",
+});
+const calls = (...blocks: ReturnType<typeof use>[]) => {
+  const events: [string, object][] = [
+    ["message_start", { message: { id: "m", type: "message", role: "assistant", model: "claude-sonnet-5-5", content: [], stop_reason: null, stop_sequence: null, usage: { input_tokens: 100_000, output_tokens: 1 } } }],
+    ...blocks.flatMap((b, index): [string, object][] => [
+      ["content_block_start", { index, content_block: { ...b, input: {} } }],
+      ["content_block_delta", { index, delta: { type: "input_json_delta", partial_json: JSON.stringify(b.input) } }],
+      ["content_block_stop", { index }],
+    ]),
+    ["message_delta", { delta: { stop_reason: "tool_use", stop_sequence: null }, usage: { output_tokens: 5 } }],
+    ["message_stop", {}],
+  ];
+  return new Response(events.map(([type, body]) => `event: ${type}\ndata: ${JSON.stringify({ type, ...body })}\n\n`).join(""), { headers: { "content-type": "text/event-stream" } });
+};
+// A check of the ending's is asked without a stream and with no tools.
+const checked = () => Response.json({ id: "c", type: "message", role: "assistant", model: "claude-sonnet-5-5", content: [{ type: "text", text: "-" }], stop_reason: "end_turn", stop_sequence: null, usage: { input_tokens: 100_000, output_tokens: 5 } });
+const isCheck = (n: number) => !(asked[n] as { tools?: unknown }).tools;
+
+async function practiceHeld(more: object = {}) {
+  const turn = [{ speaker: "trainee", text: "Tell me more." }, { speaker: "coach", text: `<member>${MOMENT}</member>` }];
+  addSession("practice-1", { mode: "practice", roundStart: 1, lines: [...turn, ...turn, ...turn], ...more });
+  addSitting("practice-1");
+  db.exec("UPDATE sittings SET mode = 'practice' WHERE session_id = 'practice-1'");
+  await listen("practice-1");
+  says(HELD, 0.6);
+}
+const practiceRow = () => rows("SELECT state, cost_micros FROM sessions WHERE id = 'practice-1'")[0]!;
+
+describe("C7: a thrown-away practice reply", () => {
+  it("counts a check that comes back late towards neither his session nor his sitting", async () => {
+    const held: (() => void)[] = [];
+    let turns = 0;
+    coach = () => {
+      const n = asked.length - 1;
+      if (isCheck(n)) {
+        // Whether the answer fits is said at once; the search for it in her lines is not back until later.
+        if (String((asked[n]!.messages[0] as { content: string }).content).startsWith("The answer:"))
+          return new Promise<Response>((r) => held.push(() => r(checked())));
+        return checked();
+      }
+      return [calls(HIS), calls(CLAIM)][turns++] ?? failing();
+    };
+    await practiceHeld();
+    await settle();
+    expect(held.length).toBeGreaterThan(0);
+    says(HELD + " at all", 0.1);
+    await settle();
+    const before = usage().length;
+    held.forEach((answer) => answer());
+    await done();
+    expect(usage().length).toBeGreaterThan(before);
+    expect([...new Set(usage().map((u) => u.role))]).toEqual(["ahead"]);
+    expect(practiceRow().cost_micros).toBe(0);
+    expect(rows("SELECT cost_micros FROM sittings WHERE session_id = 'practice-1'")).toEqual([{ cost_micros: 0 }]);
+  });
+
+  it("asks none of the ending's checks once it has been thrown away", async () => {
+    let answer: () => void = () => {};
+    coach = () => asked.length === 1 ? calls(HIS)
+      : asked.length === 2 ? new Promise<Response>((r) => (answer = () => r(calls(CLAIM))))
+      : checked();
+    await practiceHeld();
+    await coachAsked(2);
+    says(HELD + " at all", 0.1);
+    answer();
+    await done();
+    expect(asked.length).toBe(2);
+  });
+});
+
+describe("C4, C5: the coaching made ready, and a held reply", () => {
+  const made = { preparing: 5, prepared: JSON.stringify({ claim: null, end: { worked: "PREPARED WORKED", next_topic: "jesus-god", next_member: "Academic" }, found: null }) };
+  const marks = () => { const s = JSON.parse(practiceRow().state); return [s.preparing, s.prepared]; };
+  async function heldWithCoaching() {
+    coach = () => calls(HIS);
+    await practiceHeld(made);
+    await coachAsked();
+    await settle();
+    await endAndHear();
+  }
+
+  it("uses the coaching made ready as a turn does, and keeps it in the saved session until it is saved", async () => {
+    await heldWithCoaching();
+    expect(told().map((m) => m.say ?? "").join("")).toContain("PREPARED WORKED");
+    expect(asked.length).toBe(1);
+    expect(marks()).toEqual([made.preparing, made.prepared]);
+    took();
+    await done();
+    expect(marks()).toEqual([undefined, undefined]);
+  });
+
+  it("leaves the mark and the coaching in the saved session when it is thrown away", async () => {
+    await heldWithCoaching();
+    page.close();
+    await done();
+    expect(marks()).toEqual([made.preparing, made.prepared]);
   });
 });
