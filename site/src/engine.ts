@@ -28,6 +28,8 @@ export interface CoachReply {
   cardCutOff?: boolean;
   cutOff?: boolean;
   refused?: boolean;
+  /** The coach refused what he was sent, whether or not the trainee hears the fixed line for it. */
+  refusedWords?: boolean;
 }
 
 export interface PracticeEnd {
@@ -144,6 +146,7 @@ function exchangesOf(lines: Line[]): Exchange[] {
   const out: Exchange[] = [];
   let trainee: string[] = [], saved = false;
   for (const line of lines) {
+    if (line.refused) continue;
     if (line.saved) saved = true;
     if (line.speaker === "trainee") {
       const said = saidIn(line.text);
@@ -396,9 +399,10 @@ export const START_MARKED = "the start of this practice conversation is marked, 
 
 function startNotes(session: Session): string[] {
   // In a practice a time-out is no part of the member's talk (membersTalk), so the note waits for their first words to him.
-  const said = session.roundStart === null ? [] : session.lines.slice(session.roundStart + 1).filter((l) => l.speaker === "trainee");
+  // A refused line was never the coach's to answer, so it does not count as a turn since the start.
+  const since = session.roundStart === null ? [] : session.lines.slice(session.roundStart + 1).filter((l) => !l.refused);
   const openedLastTurn = session.roundStart !== null &&
-    (session.roundStart === session.lines.length - 1 || (session.mode === "practice" && said.every((l) => CALLS_TIME_OUT.test(l.text))));
+    (since.length === 0 || (session.mode === "practice" && since.every((l) => l.speaker !== "trainee" || CALLS_TIME_OUT.test(l.text))));
   return openedLastTurn ? [START_MARKED] : [];
 }
 
@@ -422,8 +426,10 @@ export async function takeTurn(session: Session, text: string, models: Models, s
   const forPractice = practiceNotes(session, text, sitting?.closing);
   const underWay = session.roundStart !== null;
   const opensPractice = session.mode === "practice" && !session.lines.some((l) => l.speaker === "coach");
-  session.lines.push({ speaker: "trainee", text: foldNotesIntoLine(text, [...startNotes(session), ...(session.pending ?? []), ...sittingNotes(sitting), ...forPractice,
-    ...(models.helps ? drillNotes(session, text, sitting) : [])]) });
+  const waiting = session.pending ?? [];
+  const line: Line = { speaker: "trainee", text: foldNotesIntoLine(text, [...startNotes(session), ...waiting, ...sittingNotes(sitting), ...forPractice,
+    ...(models.helps ? drillNotes(session, text, sitting) : [])]) };
+  session.lines.push(line);
   session.pending = [];
 
   // A practice time-out's hint is cut to its first ask as it is passed on (hint.ts), and in practice the member's
@@ -441,6 +447,12 @@ export async function takeTurn(session: Session, text: string, models: Models, s
   ungiven?.flush();
   hint?.flush();
   label?.flush();
+  // His refused words are set aside, and the notes that waited for them go with his next. A turn of the site's own, which
+  // holds no words of his, stays in the conversation.
+  if ((coach.refused || coach.refusedWords) && saidIn(text)) {
+    line.refused = true;
+    session.pending = [...waiting];
+  }
   if (coach.refused) {
     say("\n\n" + REFUSED);
     return { reply: REFUSED };

@@ -131,12 +131,19 @@ function runCoach(body, write) {
     // there, so all of that message is passed on, and Claude Code is stopped before he says more.
     let lastMessage = false, cacheWrites = null, read = null;
     // The model that answered, as Claude Code reports it, and what each request of the turn used.
-    let answeredAs = null;
+    let answeredAs = null, refused = false;
     const requests = [];
     const finish = (extra) => {
       if (done) return;
       done = true;
       write({ done: { model: answeredAs ?? body.model, usage, requests, stop_reason: stopReason, content, ...extra } });
+    };
+    // A refusal ends the run at once: Claude Code would otherwise ask the model again, with a note of its own.
+    const refuse = () => {
+      refused = true;
+      stopReason = "refusal";
+      finish();
+      child.kill();
     };
     // An end taken (POST /end) is his last message: the website says the ending it carries.
     ending.finish = (ended, found) => { lastMessage = true; stopReason = "tool_use"; ending.over = true; finish({ ended, found }); };
@@ -196,6 +203,11 @@ function runCoach(body, write) {
         }
         if (event?.type === "message_delta" && requests.length) Object.assign(requests[requests.length - 1], event.usage);
         if (event?.type === "message_delta") addUsage(usage, { ...(cacheWrites ? { cache_creation: cacheWrites } : {}), ...event.usage });
+        // The model's own stop, or Claude Code's word for a refusal: on the message it writes itself, or on the result.
+        if ([event?.delta?.stop_reason, m.message?.stop_reason, m.type === "result" ? m.stop_reason : null].includes("refusal")) {
+          refuse();
+          continue;
+        }
         if (m.type === "assistant") {
           // Claude Code's own words for a fault of its own carry "<synthetic>", which is no model.
           if (m.message?.model && m.message.model !== "<synthetic>") answeredAs = m.message.model;
@@ -228,7 +240,8 @@ function runCoach(body, write) {
       trace(run, "end", { code, stopped: lastMessage ? "after his last message" : "by itself", stop_reason: stopReason });
       spoken.delete(run);
       endings.delete(run);
-      if (sessionId && body.part !== "coach" && (code === 0 || content.length)) claudeSessionBySiteSession.set(body.session, { id: sessionId, count: body.messages.length });
+      // A refused run's session holds the refused words, so it is never gone on from.
+      if (sessionId && !refused && body.part !== "coach" && (code === 0 || content.length)) claudeSessionBySiteSession.set(body.session, { id: sessionId, count: body.messages.length });
       // A part still being judged is settled before the ending is made of what was taken.
       await ending.turn;
       if (!done && ending.touched && !ending.over && !body.aside && body.part !== "member" && (code === 0 || content.length)) {

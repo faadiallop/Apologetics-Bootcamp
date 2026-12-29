@@ -571,6 +571,7 @@ export function coachWith(record: Record, tools: Set<string>, group: GroupId | u
           hold?.end(!res.content.some((b) => b.type === "tool_use" && ENDING_TOOLS.includes(b.name)));
           if (res.stop_reason === "refusal") {
             refused = !member;
+            reply.refusedWords = true;
             return;
           }
           const cutOff = res.stop_reason === "max_tokens";
