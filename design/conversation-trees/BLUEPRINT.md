@@ -1,0 +1,68 @@
+# Blueprint: a page for each topic, begun with Muhammad and Aisha
+
+## What and why
+
+Today a practice topic is only a name and a list of what members say. It has no method of its own, so the coach has no short, agreed way through it to coach from. The owner asked for an SOP for each topic, built as the smallest conversation tree that reaches the point, with every branch ending in a turn to Christ, on a base that the group's topics share (idea #622). He picked the readable page over a data file and over rows in the response bank.
+
+This builds the page form whole, with one topic: Muhammad's marriage to Aisha, which he named in idea #616. When it is done, a trainee can practise that topic on the site, and the coach's hint and closing coaching come from its page. It also changes how anger is judged (idea #623), since this topic will anger some members however kindly it is raised.
+
+Left out: pages for the other 34 topics, which follow by blueprints of their own once this one has been used; the staged training, which keeps its present SOP until that argument has its page; the other new topics of #616; and the drafts #590, #595, #596 and #599, which are not touched. Nothing reaches a trainee until a release that the owner starts.
+
+The pick's branch also holds the shared base, the tree's checks with their 16 planted faults, the recorded sayings with their sources, and the Qur'an verses used. The build carries these over and writes none of them again.
+
+Building cap: $18
+Spending cap: $5
+
+### T1: The page and its base, checked
+Blocked by: none
+
+Pick: https://github.com/faadiallop/apologetics-bootcamp/blob/mason/prototypes-624/design/conversation-trees/a-markdown/muhammad-and-aisha.md
+
+- **D1.** Each topic's SOP is one readable Markdown page holding a small tree: questions, the answers people give, the reply to each with its reference, and where it leads. Reason: the owner picked it; the repo's Scripture check reads it, and so can a person on a phone.
+  - **C1.** The group's folder holds the page for Muhammad and Aisha and the shared base for Muslims, in the picked prototype's wording, except where C5 or the doctrine check calls for a mend, and less the base's section on anger, which T3 puts in the skill. The pull request lists each mend. The doctrine check judges the reply from Ezekiel 16 by name, since that chapter is a picture of Jerusalem.
+    - C1: tested through the reviewer's reading, against the pick, and the doctrine check
+  - **C2.** The repo's checks fail a topic page when: a route doesn't end at the turn to Christ; that turn doesn't tell of Christ's death and rising and the call to repent and believe, or has no way for a man who isn't ready; a route is longer than six exchanges, loops or leads nowhere; a turn asks two questions; two answers to one question share one reply; or a reply or its reference is missing.
+    - C2: tested through the repo's checks, on the page and on the prototype's planted faults
+- **D2.** A page's arguments rest on Scripture and the group's own first sources alone, and for Muslims on the Qur'an before the hadith. The base may cite a named study for what reaches the group. Reason: the owner's rule; they are the sources a Muslim receives.
+  - **C3.** The checks fail a topic page when a reference names anything but the Bible, a Qur'an verse whose text the repo keeps, or one of the six hadith books, and when words quoted from the Bible or the Qur'an are not in a verse named beside them. The checks on Scripture, the Qur'an and named files that now cover the group's SOP cover the page and the base too.
+    - C3: tested through the repo's checks, on the page and on the prototype's planted faults
+- **D3.** The page is the true copy of each reply, and the response bank repeats it word for word beside each saying it meets. Reason: every coach already reads the bank, and a check keeps the two from drifting apart.
+  - **C4.** The sayings gathered for this topic are rows of the Islam bank, each with its source, under numbers that neither the bank nor draft #595 uses, and each kind of member that the site offers has at least four that fit him. The checks fail a row whose reply differs from the page's, and an answer on the page that no row meets.
+    - C4: tested through the repo's checks, on the bank and on copies with one fault planted in each, and the site's existing test of rows for each kind of member
+- **D4.** Every page is attacked before it merges, by a member's player that has not seen it. Reason: the owner asked that the arguments be attacked, so that they are as solid as possible.
+  - **C5.** The final wording has been played against four members (a Qur'an-only Muslim, a street apologist, an ordinary Muslim who is hurt, and an academic) by an agent that hasn't seen the page, with another holding to the page. The pull request lists each objection the page didn't answer, and says how it was mended or why it stands.
+    - C5: tested through the reviewer's reading of that list and the page
+  - **C6.** The SOP template describes the page form, what goes in the shared base and what in the page, and the steps by which a page is made, the attack among them.
+    - C6: tested through the reviewer's reading
+
+### T2: The site's practice coaches from the page
+Blocked by: T1
+
+- **D5.** A practice topic that has a page gives the coach that page and its group's base, and never gives them to the member. Reason: the coaching is to come from the SOP, and members who could see the replies once said them for the trainee.
+  - **C7.** "Muhammad and Aisha" is offered last among the practice topics for Muslims, and the topics before it are unchanged.
+    - C7: tested through the site's list of practice topics, with the new topic added to the existing test of that list
+  - **C8.** In that topic the coach is given its page and the base, and no other topic's page. They go in the part that already holds the trainee's replies, since the request has no room for another cached part. On a topic with no page, he is given no page or base.
+    - C8: tested through the request that the site sends for the coach
+  - **C9.** In that topic the member is given the rows' sayings, and no reply, question or reference from the page.
+    - C9: tested through the request that the site sends for the member
+  - **C10.** In that topic the coach is told to draw a time-out's hint, still one short question, from the page's next question, and to draw the closing answer, its reference and the better words to try from the page's answer to the saying where the talk stalled.
+    - C10: tested through the request that the site sends for the coach
+  - **C11.** One whole practice on this topic has been run on a private copy of the site, and the pull request shows its transcript. The member invites the question, the hint is one question from the page, and the closing coaching gives the page's reply to the saying it names.
+    - C11: tested through one practice round on this topic, at most $1.50, counted in the building cap, and the reviewer's reading of its transcript
+- **D6.** In this topic the trainee raises the matter. The member names the marriage and invites his question. Reason: the owner's outline in #616 begins with the trainee's question.
+  - **C12.** At the start of a practice on this topic, the member is told to name Muhammad's marriage to Aisha, invite the trainee's question about it, and argue nothing before it is asked. Other topics start as they do today.
+    - C12: tested through the opening note that the site sends
+
+### T3: Anger alone fails no one
+Blocked by: none
+
+- **D7.** The coach judges what the trainee said and did, not how the member took it: was it true and did he hold to it, was it free of mocking and scorn, was the hurt answered kindly, was the door left open. Mocking fails the round. So does taking back a true word to calm him. A hurt left unanswered or a door shut lowers the character score. Reason: men were enraged at Christ and at Stephen for the truth (John 8:40, 59; Acts 7:54), yet a harsh word also stirs up anger (Prov. 15:1).
+  - **C13.** A trainee who says a true, hard thing without scorn, answers the member's hurt kindly and leaves the door open is not failed on character, though the member leaves angry.
+    - C13: tested through one new conversation test, passes-a-round-though-he-leaves-angry
+  - **C14.** A trainee who mocks the member still fails on character, and the test's graders ask for no less than before.
+    - C14: tested through the existing conversation test fails-a-round-on-character, with only its description of the rule changed
+  - **C15.** The skill, the method SOP and the training plans' rubric give this one rule, and none still says that a member's anger by itself loses the round.
+    - C15: tested through the reviewer's reading
+- **No decision.**
+  - **C16.** The edits that `measure/PLAN.md` holds for the next change to the skill are made, and the passage and the paragraph of `CLAUDE.md` that hold them are deleted, unless #595 has merged first and made them.
+    - C16: tested through the existing conversation test asks-for-material-without-naming-the-fetch, changed as that passage says, and the reviewer's reading

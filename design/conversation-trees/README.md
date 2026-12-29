@@ -41,7 +41,7 @@ The same tree was written three ways, and each was put in a throwaway copy of th
 | Read by a person | yes, on a phone | no | only by jumping between rows |
 | What the coach would load | the topic chosen | the topic chosen | every topic, at every sitting |
 
-**A is recommended.** B needs the Scripture check extended and a second file for people to read. C breaks a site rule and grows every sitting. In A and B the topic file still needs its line in the repo's README, which `checks.py` asks for.
+**The owner picked A on Dec 29, 2026.** B needs the Scripture check extended and a second file for people to read. C breaks a site rule and grows every sitting. In A and B the topic file still needs its line in the repo's README, which `checks.py` asks for.
 
 For size: the coach now loads about 128,000 characters of Islam's own material. This tree and its base come to about 11,000.
 
