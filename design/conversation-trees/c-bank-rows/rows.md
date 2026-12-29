@@ -1,6 +1,6 @@
 | # | They say | Support | Reply and tactic | At | Next |
 | --- | --- | --- | --- | --- | --- |
-| 260 | *Question* (What the hadith says) | Bukhari 5134; Muslim 1422; Abu Dawud 2121 | "In Bukhari, Aisha says that she was six when Muhammad married her, and nine when he consummated the marriage. How do you understand that?" | N1 | |
+| 260 | *Question* (What the hadith says) | Bukhari 5134; Muslim 1422; Abu Dawud 2121 | "In Bukhari, Aisha says that she was six when Muhammad married her, and nine when he consummated the marriage. Why would a prophet of God do that?" | N1 | |
 | 261 | She was older; that hadith is wrong; I follow only the Qur'an | Q 65:4 | "Then let's leave the hadith aside, and look only at the Qur'an." | N1 | N2 |
 | 262 | She had reached puberty; she was ready for it | Bukhari 5134; Muslim 1422; Q 65:4 | "That report doesn't say so. Let's see what the Qur'an says." | N1 | N2 |
 | 263 | It was normal then; no one objected; Allah allowed it | Q 65:4–5 | "Perhaps no one did object. But the Qur'an isn't only for then, so let's see what it allows." | N1 | N2 |

@@ -87,7 +87,7 @@ The four questions are in `a-markdown/base-islam.md`. They judge what the traine
 
 ## What is weak or not shown
 
-- **The wording as it now stands has not been role-played again,** and no one has tried it on a real person.
+- **The wording as it now stands has not been role-played again,** the opening question the owner chose on Dec 29, 2026 included, and no one has tried it on a real person.
 - **Q 65:4 doesn't say "girls."** Its words take them in, and Bukhari read it so, but some Muslims read it of grown women. The argument is weakest with a Qur'an-only Muslim who holds that 4:6 sets an age.
 - The point claimed is only that the verse has no word against it. It isn't that the Qur'an commands it.
 - He may answer that the Bible has no such verse either. That is true of an explicit ban, and the tree grants it.

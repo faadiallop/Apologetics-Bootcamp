@@ -13,7 +13,7 @@
 
 ## N1. What the hadith says
 
-**Ask:** "In Bukhari, Aisha says that she was six when Muhammad married her, and nine when he consummated the marriage. How do you understand that?"
+**Ask:** "In Bukhari, Aisha says that she was six when Muhammad married her, and nine when he consummated the marriage. Why would a prophet of God do that?"
 
 **Support:** Bukhari 5134; Muslim 1422; Abu Dawud 2121
 
