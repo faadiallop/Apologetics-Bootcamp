@@ -36,10 +36,19 @@ describe("C15: the coach a test is asked of", { timeout: 60000 }, () => {
     expect(run.calls.filter((c) => c.kind === "coach")).toEqual([]);
   });
 
-  it("a test that the table does not ask the site's way stops the run and is named", async () => {
+  it("C27: a test that the table does not ask the site's way is run on Sonnet, under the run's name", async () => {
     const run = await command.ask(`${TEST},goes-on-quietly-when-github-fails`, "site");
+    expect(run.code, run.output).toBe(0);
+    expect(run.calls.map((c) => c.kind)).toContain("plugin");
+    const rows = run.data.results as { test: string; coach: string; asked: string }[];
+    expect(rows.find((r) => r.test === "goes-on-quietly-when-github-fails")).toMatchObject({ coach: "site", asked: "app" });
+    expect(rows.find((r) => r.test === TEST)).toMatchObject({ coach: "site", asked: "site" });
+  });
+
+  it("a test that the table does not name stops the run and is named", async () => {
+    const run = await command.ask(`${TEST},no-such-test`, "site");
     expect(run.code).not.toBe(0);
-    expect(run.output).toContain("goes-on-quietly-when-github-fails");
+    expect(run.output).toContain("no-such-test");
     expect(run.calls).toEqual([]);
   });
 });

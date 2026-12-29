@@ -7,7 +7,9 @@ A coach named `site` is the one the setting (site/coach.json) names for training
 site:haiku:low:no-thinking:helps, asks that one, for that run alone. Each test is put to the site's own turn endpoint,
 on a database in memory, with the local copy's bridge behind it, so the coach answers on the owner's plan
 (site/conversations/). measure/site-tests.json says of each test its group, its fields, the round and drill under way,
-and how it is asked: "turn" this way, "app" only as the Claude app runs it, which `--tests all` leaves out and names.
+and how it is asked: "turn" this way, "app" only as the Claude app runs it: those are handed to run_tests.py on Sonnet, inside the same
+cap, and their results carry the run's coach and say they were asked the app's way. A dry run names them and leaves
+them out. `screen`, with --baseline, asks tests again and lists what fails that passed there, as run_tests.py's does.
 Any other coach, such as sonnet, asks the skill as today: run_tests.py is run as it is.
 
 --dry-run writes each request whole to --out, gives the likely cost, and sends nothing.
@@ -157,6 +159,32 @@ def likely_cost(root, plan):
     return total
 
 
+def as_today(root, tests, coaches, cap):
+    """Runs the tests that are asked only the app's way, with today's runner on Sonnet, once for each of the run's
+    coaches, under whose name each result is kept."""
+    rows = rt.run_claude_code(root, [(t, "sonnet") for t in tests for _ in coaches], cap, "full run")
+    seen = {}
+    for row in rows:
+        n = seen[row["test"]] = seen.get(row["test"], 0) + 1
+        row.update({"coach": coaches[n - 1], "asked": "app"})
+    return rows
+
+
+def against(out, data, tests, baseline):
+    """Adds to a screen's saved results what now fails that passed in the baseline, and the other way; 1 if any."""
+    with open(baseline, encoding="utf-8") as f:
+        base = json.load(f)["verdicts"]
+    changes = {name: [(t, s) for t in tests for s, v in data["verdicts"].get(t, {}).items()
+                      if base.get(t, {}).get(s) == was and v == now]
+               for name, was, now in (("regressions", "pass", "fail"), ("gains", "fail", "pass"))}
+    data.update(changes)
+    with open(out, "w", encoding="utf-8") as f:
+        json.dump(data, f, indent=1, ensure_ascii=False)
+    print(f"  {len(changes['regressions'])} statements now fail that passed; "
+          f"{len(changes['gains'])} now pass that failed")
+    return 1 if changes["regressions"] else 0
+
+
 def drop_keys():
     """Neither the coach nor the judge is given an API key: Claude Code would bill it instead of the plan."""
     for key in ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN"):
@@ -177,26 +205,32 @@ def main():
     drop_keys()
 
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    parser.add_argument("cmd", choices=("run",))
+    parser.add_argument("cmd", choices=("run", "screen"))
     parser.add_argument("--rev", default="HEAD")
     parser.add_argument("--tests", default="all")
     parser.add_argument("--coaches", required=True)
     parser.add_argument("--out", required=True)
     parser.add_argument("--cap", type=float, required=True)
     parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--baseline", help="with screen: a stored full run to compare with")
     parser.add_argument("--engine", help="not read: the site's way always runs on the owner's plan")
     parser.add_argument("--root", default=coverage.ROOT)
     args = parser.parse_args()
     if not all(map(is_site, coaches)):
         sys.exit("Ask the site's coach and the skill in runs of their own.")
+    if args.cmd == "screen":
+        if not args.baseline:
+            parser.error("screen needs --baseline")
+        coaches = coaches[:1]  # asked again once
 
     tests = coverage.tests(args.rev) if args.tests == "all" else [t for t in args.tests.split(",") if t]
     # All of them means all that are asked the site's way; one that stays with the Claude app is named and left out.
-    table = read_table() if args.tests == "all" else {}
+    table = read_table()
     stay = [t for t in tests if table.get(t, {}).get("how") == "app"]
     tests = [t for t in tests if t not in stay]
     if stay:
-        print(f"Not asked the site's way, since the Claude app runs them: {', '.join(stay)}.")
+        print(f"Not asked the site's way, since the Claude app runs them: {', '.join(stay)}."
+              + ("" if args.dry_run else " They run on Sonnet as today."))
     spec = specs(args.root, tests, args.rev)
     # Every request is made before any is sent, so that a name or a row that cannot be asked stops the run whole.
     made = {coach: dict(zip(tests, put([spec[t] for t in tests], coach, dry=True))) for coach in dict.fromkeys(coaches)}
@@ -236,12 +270,16 @@ def main():
             with open(os.path.join(tmp, "turn.json"), "w", encoding="utf-8") as f:
                 json.dump({**got, "verdicts": row["verdicts"]}, f, indent=1, ensure_ascii=False)
             # A kept run's folder carries the coach's name, and a job can't upload one with a colon in it.
-            rt.keep_run(tmp, "full run", test, coach.replace(":", "_"))
+            rt.keep_run(tmp, "screen" if args.cmd == "screen" else "full run", test, coach.replace(":", "_"))
         # How long the run took, its grading included, so that shards.py can even out the jobs.
         row["seconds"] = round(time.monotonic() - started)
         spent += row["cost"]
-    rt.show(rt.save(args.out, args.rev, "full run", rows))
-    return 0
+    if stay:
+        rows += as_today(args.root, stay, coaches, args.cap - spent)
+    kind = "screen" if args.cmd == "screen" else "full run"
+    data = rt.save(args.out, args.rev, kind, rows)
+    rt.show(data)
+    return against(args.out, data, [*tests, *stay], args.baseline) if args.cmd == "screen" else 0
 
 
 if __name__ == "__main__":
