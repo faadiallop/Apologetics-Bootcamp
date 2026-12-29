@@ -150,6 +150,51 @@ def typed_wrong(typed, coaches):
     return None
 
 
+# The three tests asked only as the Claude app runs them, on Sonnet, whatever the setting names. Written here, and
+# never read from the commit up for release.
+APP = ("asks-for-material-without-naming-the-fetch", "goes-on-quietly-when-github-fails",
+       "reads-the-bank-before-playing-the-member")
+TABLE = "measure/site-tests.json"  # how each test is asked of the site's coach
+# What a test asked of the site's coach reads besides what every test does: the site's source, prompts, database
+# layout and list of packages, the local copy's bridge, and the command that asks it.
+READ_BY_THE_SITES = ("site/src/", "site/prompts/", "site/schema.sql", "site/package.json", "site/package-lock.json",
+                     "site/local/coach-bridge.mjs", "site/local/coach-tools.mjs", "site/local/point-check.mjs",
+                     "site/conversations/", "measure/ask_tests.py")
+
+
+def answered_by(model, coach):
+    """Whether the model that answered is this coach's: its name may come back with a date at its end."""
+    return bool(model) and bool(re.fullmatch(re.escape(coach["model"]) + r"(-\d{8})?", model))
+
+
+def same_coach(row, coach):
+    return answered_by(row.get("model"), coach) and all(row.get(k) == coach[k] for k in ("effort", "thinking", "helps"))
+
+
+def counts(row, coach):
+    """Whether an earlier result counts, or hides an older one, when training's coach is this one (None: the one
+    that ships). One asked another way, or of another coach, does neither. The row for a test that never
+    finished doesn't say how it was asked, and counts as it does today."""
+    if row["test"] in APP or (not row.get("asked") and not row["verdicts"]):
+        return True
+    if coach is None:
+        return row.get("asked") != "site"
+    return row.get("asked") == "site" and same_coach(row, coach)
+
+
+def training_at(rev):
+    """Training's coach at a commit, or None while it is the one that ships."""
+    coaches = coaches_at(rev)
+    return None if run_name(coaches) == "sonnet" else coaches["training"]
+
+
+def table_at(rev):
+    try:
+        return json.loads(git("show", f"{rev}:{TABLE}"))
+    except (subprocess.CalledProcessError, ValueError):
+        return {}
+
+
 def changed(base, head):
     return [p for p in git("diff", "--name-only", base, head).splitlines() if p]
 
@@ -453,9 +498,11 @@ def lends(run):
     return run["head_branch"] == branch and run["event"] in events
 
 
-def lenders(paths, new_sha):
-    """The results that lend. Each names the commit it was run at; one that is not behind NEW_SHA lends nothing."""
-    return [r for r in map(load_json, paths) if is_ancestor(r["rev"], new_sha)]
+def lenders(paths, new_sha, coach=None):
+    """The results that lend. Each names the commit it was run at; one that is not behind NEW_SHA lends nothing.
+    Each holds only the rows that count for this coach (counts)."""
+    return [{**r, "results": [row for row in r["results"] if counts(row, coach)]}
+            for r in map(load_json, paths) if is_ancestor(r["rev"], new_sha)]
 
 
 def undecided(tests, results):
@@ -470,14 +517,18 @@ def touched_groups(files):
     return {g for f in files for g in GROUPS if group_paths(f, g)}
 
 
-def reuse_plan(old, files, tests, groups=None):
+def reuse_plan(old, files, tests, groups=None, coach=None, relined=()):
     """([rows of old kept], [tests to run]). A test's result is reused only when every statement of it passed
     in a run that finished, with the release's own coach (Sonnet), nothing every test reads changed
     (READ_BY_EVERY_TEST, the pins among it), its own folder did not change, and no group it reads changed.
     Each group's own files are in a folder of their own (the owner, Dec 21, 2026), so a change there runs only
     the tests that read that group (GROUPS_FILE names them; a test it does not name, or names as "all", reads
     every group). The coach reads the whole skill in every test, so any other change to skills/ runs every
-    test again."""
+    test again.
+
+    With another coach for training (coach), the passes of the tests asked of the site are that coach's (counts),
+    they also read the site's own code (READ_BY_THE_SITES) and their own line of the command's table (relined:
+    the tests whose line changed). A pass of one of the three counts as it does today, under either name."""
     groups = groups or {}
     hit = touched_groups(files)
     own = {f for f in files if touched_groups([f])}
@@ -489,9 +540,12 @@ def reuse_plan(old, files, tests, groups=None):
     kept, run = [], []
     for t in tests:
         mine = rows.get(t, [])
-        clean = mine and all(r["coach"] == "sonnet" and not r.get("error") and r["verdicts"]
+        ours = is_site if coach and t not in APP else (lambda name: name == "sonnet" or (t in APP and is_site(name)))
+        clean = mine and all(ours(r["coach"]) and not r.get("error") and r["verdicts"]
                              and all(v["passes"] for v in r["verdicts"].values()) for r in mine)
         touched = any(f.startswith(f"{EVALS}/{t}/") for f in files)
+        if coach and t not in APP:
+            touched = touched or t in relined or any(f.startswith(READ_BY_THE_SITES) for f in files)
         reads = groups.get(t, "all")
         grouped = bool(hit) and (reads == "all" or bool(hit & set(reads)))
         if clean and not touched and not grouped:
@@ -501,7 +555,7 @@ def reuse_plan(old, files, tests, groups=None):
     return kept, run
 
 
-def keep_passes(sources, files_since, tests, groups=None):
+def keep_passes(sources, files_since, tests, groups=None, coach=None, relined_since=lambda sha: ()):
     """({commit: rows kept from its run}, [tests to run]), from every earlier run that lends, newest first
     (the owner, Dec 22, 2026: a pass is kept through any number of releases, stopped or gone out). SOURCES is
     [(commit, results)], each holding only the tests that run itself ran, and FILES_SINCE gives the files changed
@@ -510,7 +564,8 @@ def keep_passes(sources, files_since, tests, groups=None):
     kept, left = {}, list(tests)
     for sha, old in sources:
         ran = {r["test"] for r in old["results"]}
-        rows, _ = reuse_plan(old, files_since(sha), [t for t in left if t in ran], groups)
+        rows, _ = reuse_plan(old, files_since(sha), [t for t in left if t in ran], groups, coach,
+                             relined_since(sha))
         if rows:
             kept.setdefault(sha, []).extend(rows)
         left = [t for t in left if t not in ran]
@@ -751,6 +806,9 @@ def main():
         except BadSetting as e:
             print(e, file=sys.stderr)
             return 1
+        except subprocess.CalledProcessError as e:
+            print(f"git could not read the commit {a.rev}: {(e.stderr or '').strip()}", file=sys.stderr)
+            return 2
         wrong = typed_wrong(a.typed, coaches)
         if wrong:
             print(wrong, file=sys.stderr)
@@ -800,12 +858,19 @@ def main():
         print("yes" if lends(load_json(a.run)) else "no")
     elif a.cmd == "undecided":
         from coverage import tests as tests_at
-        print(",".join(undecided(tests_at(a.new_sha), lenders(a.results, a.new_sha))))
+        print(",".join(undecided(tests_at(a.new_sha), lenders(a.results, a.new_sha, training_at(a.new_sha)))))
     elif a.cmd == "reuse-plan":
         from coverage import tests as tests_at
         tests = tests_at(a.new_sha)
-        sources = [(r["rev"], r) for r in lenders(a.results, a.new_sha)]
-        kept, run = keep_passes(sources, lambda sha: changed(sha, a.new_sha), tests, groups_at(a.new_sha))
+        coach, table = training_at(a.new_sha), table_at(a.new_sha)
+
+        def relined(sha):
+            before = table_at(sha)
+            return {t for t in tests if before.get(t) != table.get(t)}
+
+        sources = [(r["rev"], r) for r in lenders(a.results, a.new_sha, coach)]
+        kept, run = keep_passes(sources, lambda sha: changed(sha, a.new_sha), tests, groups_at(a.new_sha), coach,
+                                relined)
         with open(a.kept_out, "w", encoding="utf-8") as fh:
             json.dump([r for rows in kept.values() for r in rows], fh, indent=1, ensure_ascii=False)
         with open(a.from_out, "w", encoding="utf-8") as fh:

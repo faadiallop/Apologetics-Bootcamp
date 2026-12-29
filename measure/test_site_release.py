@@ -100,6 +100,7 @@ class TheRunsName(Repo):
         done = self.release("name", "f" * 40)
         self.assertNotIn(done.returncode, (0, 3))
         self.assertEqual(done.stdout, "")
+        self.assertIn("git could not read", done.stderr)
 
     def test_c27_a_typed_coach_asked_the_other_way_or_not_the_settings_stops(self):
         for coaches, typed in ((setting(HAIKU), "sonnet"), (setting(HAIKU), "site,sonnet"), (setting(), "site"),
@@ -114,6 +115,116 @@ class TheRunsName(Repo):
                                      (setting(HAIKU), "site", "site"), (setting(HAIKU), "site:haiku:low", "site")):
             done = self.named(coaches, typed)
             self.assertEqual((done.returncode, done.stdout.strip()), (0, want), (coaches, typed, done.stderr))
+
+
+def row(test, coach="sonnet", passes=True, asked=None, answered=None, **more):
+    """A result's row. asked "site" or "app" says how it was asked; answered: the coach that answered."""
+    out = {"test": test, "coach": coach, "cost": 1.0, "verdicts": {"01": {"passes": passes, "reason": ""}}}
+    if asked:
+        out["asked"] = asked
+    if answered:
+        out.update(answered)
+    return {**out, **more}
+
+
+def site_row(test, answered=HAIKU, **more):
+    return row(test, "site", asked="site", answered=answered, **more)
+
+
+class ChoosingWhatToAsk(Repo):
+    """C26 and C28: `release.py reuse-plan` and `undecided`."""
+
+    def results(self, name, rev, rows):
+        path = os.path.join(self.dir, name)
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump({"rev": rev, "results": rows}, f)
+        return path
+
+    def plan(self, new, *results):
+        """(the tests asked, the tests whose pass is kept), given earlier runs, newest first."""
+        out, sources = os.path.join(self.dir, "kept.json"), os.path.join(self.dir, "from.txt")
+        done = self.release("reuse-plan", new, *results, "--kept-out", out, "--from-out", sources)
+        self.assertEqual(done.returncode, 0, done.stderr)
+        with open(out, encoding="utf-8") as f:
+            kept = sorted(r["test"] for r in json.load(f))
+        asked = done.stdout.strip()
+        return sorted(TESTS if asked == "all" else [t for t in asked.split(",") if t]), kept
+
+    def every(self, coaches=setting(HAIKU), make=site_row, rows=None):
+        """An earlier run at a commit with this setting, in which every test passed."""
+        one = self.commit(coaches)
+        rows = rows or [make("t"), make("u")] + [row(t, "site", asked="app") for t in APP]
+        return self.results("one.json", one, rows)
+
+    def test_c28_passes_asked_the_sites_way_of_the_same_coach_count(self):
+        dated = dict(HAIKU, model="claude-haiku-5-5-20261001")
+        old = self.every(make=lambda t: site_row(t, dated))
+        self.assertEqual(self.plan(self.commit(), old), ([], sorted(TESTS)))
+
+    def test_c28_the_apps_passes_count_for_the_three_alone(self):
+        old = self.every(make=row)
+        self.assertEqual(self.plan(self.commit(), old), (["t", "u"], sorted(APP)))
+
+    def test_c28_an_earlier_pass_of_the_three_counts_under_either_name(self):
+        for coaches in (setting(HAIKU), setting()):
+            old = self.every(coaches, rows=[row(APP[0]), row(APP[1], "site", asked="app"), row(APP[2])])
+            self.assertEqual(self.plan(self.commit(), old)[1], sorted(APP), coaches)
+
+    def test_c28_a_pass_of_another_coach_does_not_count(self):
+        for change in ({"model": "claude-haiku-6"}, {"effort": "medium"}, {"thinking": False}, {"helps": True}):
+            old = self.every(make=lambda t: site_row(t, dict(HAIKU, **change)))
+            self.assertEqual(self.plan(self.commit(), old)[0], ["t", "u"], change)
+
+    def test_c28_a_result_asked_another_way_neither_counts_nor_hides_a_pass(self):
+        old = self.every()
+        for newer in ([row("t", passes=False), row("u", passes=False)],
+                      [site_row("t", SONNET, passes=False), site_row("u", SONNET, passes=False)]):
+            later = self.results("two.json", self.commit(), newer)
+            new = self.commit()
+            self.assertEqual(self.plan(new, later, old), ([], sorted(TESTS)), newer)
+            done = self.release("undecided", new, later)
+            self.assertEqual(done.stdout.strip().split(","), sorted(TESTS), done.stderr)
+
+    def test_c28_after_the_setting_goes_back_the_sites_results_neither_count_nor_hide(self):
+        old = self.every(setting(), rows=[row(t) for t in TESTS])
+        later = self.results("two.json", self.commit(setting(HAIKU)), [site_row("t", passes=False), site_row("u")])
+        new = self.commit(setting())
+        self.assertEqual(self.plan(new, later, old), ([], sorted(TESTS)))
+        self.assertEqual(self.plan(new, later)[0], sorted(TESTS))
+
+    def test_c28_the_row_for_a_test_that_never_finished_hides_as_today(self):
+        old = self.every()
+        unfinished = {"test": "t", "coach": "site", "verdicts": {}, "cost": 0.0,
+                      "error": "not run: its share of the tests left no result"}
+        later = self.results("two.json", self.commit(), [unfinished])
+        self.assertEqual(self.plan(self.commit(), later, old)[0], ["t"])
+
+    def test_c28_a_change_to_what_the_42_read_asks_them_again_and_not_the_three(self):
+        for path in ("site/src/coach.ts", "site/prompts/coach-on-the-site.md", "site/schema.sql", "site/package.json",
+                     "site/package-lock.json", "site/local/coach-bridge.mjs", "site/local/coach-tools.mjs",
+                     "site/conversations/turn.ts", "measure/ask_tests.py"):
+            old = self.every()
+            with open(self.path(path), "a", encoding="utf-8") as f:
+                f.write("\n# changed\n")
+            self.assertEqual(self.plan(self.commit(), old), (["t", "u"], sorted(APP)), path)
+
+    def test_c28_what_the_42_do_not_read_asks_nothing_again(self):
+        old = self.every()
+        for path in ("site/public/index.html", "site/rounds/run.mjs", "site/test/a.test.ts", "site/verses/bsb.json"):
+            self.write(path, "changed")
+        self.assertEqual(self.plan(self.commit(), old)[0], [])
+
+    def test_c28_of_the_table_only_the_tests_own_line(self):
+        old = self.every()
+        self.table["u"]["group"] = "atheism"
+        self.write("measure/site-tests.json", json.dumps(self.table))
+        self.assertEqual(self.plan(self.commit(), old)[0], ["u"])
+
+    def test_c26_with_the_setting_that_ships_the_sites_code_asks_nothing_again(self):
+        old = self.every(setting(), rows=[row(t) for t in TESTS])
+        self.write("site/src/coach.ts", "changed")
+        self.write("measure/ask_tests.py", "changed")
+        self.assertEqual(self.plan(self.commit(), old), ([], sorted(TESTS)))
 
 
 if __name__ == "__main__":
