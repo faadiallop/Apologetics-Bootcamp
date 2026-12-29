@@ -19,6 +19,7 @@ import os
 import subprocess
 import sys
 import tempfile
+import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -27,6 +28,8 @@ import run_tests as rt  # noqa: E402
 
 TABLE = os.path.join(HERE, "site-tests.json")
 ASK = os.path.join(coverage.ROOT, "site", "conversations", "ask.mjs")
+# What a result says of how its test was asked, in fields of its own: its coach stays the name asked for.
+KEPT = ("model", "effort", "thinking", "helps", "requests", "first_word_ms", "first_sentence_ms")
 
 
 def is_site(coach):
@@ -160,14 +163,22 @@ def main():
     # Group by group, so that the tests of one group share its cached materials.
     for test in sorted(tests, key=lambda t: spec[t]["group"]):
         for coach in coaches:
+            started = time.monotonic()
             got = put([spec[test]], coach, dry=False)[0]
             row = {"test": test, "coach": coach, "verdicts": {}, "cost": 0.0}
             rows.append(row)
             if "error" in got:
                 row["error"] = got["error"]
                 continue
+            row.update({"asked": "site", **{k: got[k] for k in KEPT}})
             with tempfile.TemporaryDirectory() as tmp:
                 row["cost"] = got["cost"] + judge(args.root, args.rev, row, got, tmp)
+                with open(os.path.join(tmp, "turn.json"), "w", encoding="utf-8") as f:
+                    json.dump({**got, "verdicts": row["verdicts"]}, f, indent=1, ensure_ascii=False)
+                # A kept run's folder carries the coach's name, and a job can't upload one with a colon in it.
+                rt.keep_run(tmp, "full run", test, coach.replace(":", "_"))
+            # How long the run took, its grading included, so that shards.py can even out the jobs.
+            row["seconds"] = round(time.monotonic() - started)
     rt.show(rt.save(args.out, args.rev, "full run", rows))
     return 0
 

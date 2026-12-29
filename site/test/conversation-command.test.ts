@@ -1,4 +1,5 @@
-import { readdirSync, readFileSync } from "node:fs";
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { useCommand } from "./stand-in-claude";
 
@@ -85,5 +86,38 @@ describe("C17: the judge is asked as today", { timeout: 60000 }, () => {
   it("C17: a script's check reads the reply without the member's marks", async () => {
     const run = await command.ask("member-gives-only-his-words", "site", { coach: { say: "<member>Yusuf: Prove it.</member>" } });
     expect(run.data.results[0].verdicts["04-no-name-before-his-line"].passes, run.output).toBe(false);
+  });
+});
+
+describe("C18: what each result says of how it was asked", { timeout: 60000 }, () => {
+  const NAME = "site:haiku:low:no-thinking:helps";
+
+  it("C18: the results of two jobs, joined, give the model, effort, thinking, helps, tokens and times, under the name asked for", async () => {
+    const parts = join(command.root, "parts");
+    const tests = [TEST, "teaches-a-new-tactic-first"];
+    const keep = join(command.root, "kept");
+    for (const [i, test] of tests.entries()) {
+      const run = await command.ask(test, NAME, { coach: { say: "Go on. And why?", wait: 1500 }, env: { MEASURE_KEEP: keep } });
+      expect(run.code, run.output).toBe(0);
+      mkdirSync(join(parts, `part-${i}`), { recursive: true });
+      writeFileSync(join(parts, `part-${i}`, "results.json"), JSON.stringify(run.data));
+    }
+    const out = join(command.root, "joined.json");
+    const joined = await command.python("shards.py", ["join", parts, "--rev", "HEAD", "--tests", tests.join(","), "--coaches", NAME, "--out", out]);
+    expect(joined.code, joined.output).toBe(0);
+    const { results } = JSON.parse(readFileSync(out, "utf8"));
+    expect(results.map((r: { test: string }) => r.test)).toEqual(tests);
+    for (const row of results) {
+      expect(row).toMatchObject({ coach: NAME, asked: "site", model: "claude-haiku-5-5", effort: "low", thinking: false, helps: true });
+      expect(row.requests).toEqual([{ input_tokens: 1000, cache_read_input_tokens: 2000, output_tokens: 50 }]);
+      // Claude Code took a second and a half to be ready, which is no part of either time.
+      expect(row.first_word_ms).toBeLessThan(1400);
+      expect(row.first_sentence_ms).toBeGreaterThanOrEqual(row.first_word_ms);
+      expect(row.cost).toBeGreaterThan(0.02);
+      expect(row.error).toBeUndefined();
+    }
+    const folders = readdirSync(keep);
+    expect(folders.length).toBeGreaterThan(0);
+    expect(folders.filter((f) => f.includes(":"))).toEqual([]);
   });
 });
