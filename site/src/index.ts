@@ -5,7 +5,7 @@ import { makeAnswerCheck, makeBridgeCheck, makeFitCheck } from "./point-check";
 import { generateCode, hashCode, openCode, sealCode, same } from "./auth";
 import { GROUP_IDS, checkCard, dayIn, endsAPart, freshCard, lessonUnderWay, mergeCard, withCounts, zoneOf } from "./card";
 import type { GroupId } from "./card";
-import { PRACTICE_START, messagesFor, newPracticeSession, newSession, nextSitting, resumeTurn, sameDrillTurn, sittingNotes, takeTry, takeTurn } from "./engine";
+import { PRACTICE_START, cameBack, note, messagesFor, newPracticeSession, newSession, nextSitting, resumeTurn, sameDrillTurn, sittingNotes, takeTry, takeTurn } from "./engine";
 import { keepPrepared, markLeave, takePrepared } from "./prepared";
 import { tryFinish } from "./ending";
 import type { Keep, Session } from "./engine";
@@ -408,7 +408,7 @@ async function weigh(request: Request, env: Env, user: User, body: TurnBody, ext
     leftRound = session.roundStart;
     if (again) text = sameDrillTurn(session);
     else if (resuming) text = resumeTurn(session, laterDay, today);
-    else if (laterDay && !trying) text += `\n\n[Site note, not said by the trainee: today is ${today}. He has come back to this session after a break.]`;
+    else if (laterDay && !trying) text += note(cameBack(today));
   } else if (practice) {
     if (!GROUPS[group]) return json({ error: "Choose a group first.", groups: Object.keys(GROUPS) }, 400);
     const start = practiceStart(group as GroupId, practice, undefined, user.name);

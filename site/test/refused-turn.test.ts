@@ -79,6 +79,27 @@ describe("C9: on the live site", () => {
     expect(whole(next.sent)).not.toContain(REFUSED_WORDS);
   });
 
+  for (const [when, nextDay, dated] of [["that day", "2026-12-30", "2026-12-30"], ["a day later still", "2026-12-31", "2026-12-31"]] as const)
+    it(`C9: the note that he has come back, on refused words, goes once with his next ones, ${when}`, async () => {
+      vi.useFakeTimers({ toFake: ["Date"] });
+      try {
+        vi.setSystemTime(new Date("2026-12-29T12:00:00Z"));
+        const { id, env, say } = await training();
+        vi.setSystemTime(new Date("2026-12-30T12:00:00Z"));
+        const refused = await say(REFUSED_WORDS, refusal);
+        expect(newest(refused.sent)).toContain("today is 2026-12-30. He has come back");
+        vi.setSystemTime(new Date(nextDay + "T12:05:00Z"));
+        const on = (refused.end.session_id as string | undefined) ?? id;
+        const next = await post(env, LIVE, { session_id: on, text: NEXT });
+        expect(newest(next.sent)).toContain(`today is ${dated}. He has come back to this session after a break.`);
+        expect(times(newest(next.sent), "He has come back")).toBe(1);
+        const after = await post(env, LIVE, { session_id: next.end.session_id as string, text: "And then?" });
+        expect(newest(after.sent)).not.toContain("He has come back");
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
   it("C9: a turn of the site's own, such as his coming back, stays in the conversation", async () => {
     const { env, id, say } = await training();
     await post(env, LIVE, { session_id: id, resume: true }, [refusal]);

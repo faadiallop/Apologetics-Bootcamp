@@ -76,6 +76,11 @@ export const REFUSED = "I couldn't answer that. Please say it another way.";
 
 export const note = (text: string) => `\n\n[Site note, not said by the trainee: ${text}]`;
 
+/** The note that goes with his words when they are his first on a later day. It is made from the date of the turn
+ *  before, so on refused words it waits for his next, like any note that waited (blueprint #391, D5). */
+export const cameBack = (today: string) => `today is ${today}. He has come back to this session after a break.`;
+const CAME_BACK = /today is [\d-]+\. He has come back to this session after a break\./;
+
 export function resumeTurn(session: SessionState, laterDay = false, today?: string): string {
   const wasInRound = session.roundStart !== null;
   session.roundStart = null;
@@ -426,7 +431,8 @@ export async function takeTurn(session: Session, text: string, models: Models, s
   const forPractice = practiceNotes(session, text, sitting?.closing);
   const underWay = session.roundStart !== null;
   const opensPractice = session.mode === "practice" && !session.lines.some((l) => l.speaker === "coach");
-  const waiting = session.pending ?? [];
+  // A come-back note that waited gives way to one that says today's date.
+  const waiting = (session.pending ?? []).filter((n) => !(CAME_BACK.test(n) && /\[Site note[^\]]*today is /.test(text)));
   const line: Line = { speaker: "trainee", text: foldNotesIntoLine(text, [...startNotes(session), ...waiting, ...sittingNotes(sitting), ...forPractice,
     ...(models.helps ? drillNotes(session, text, sitting) : [])]) };
   session.lines.push(line);
@@ -451,7 +457,8 @@ export async function takeTurn(session: Session, text: string, models: Models, s
   // holds no words of his, stays in the conversation.
   if ((coach.refused || coach.refusedWords) && saidIn(text)) {
     line.refused = true;
-    session.pending = [...waiting];
+    const back = CAME_BACK.exec(text);
+    session.pending = back ? [...waiting, back[0]] : [...waiting];
   }
   if (coach.refused) {
     say("\n\n" + REFUSED);
