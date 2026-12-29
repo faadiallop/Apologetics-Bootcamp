@@ -59,12 +59,10 @@ describe("the Hebrew Israelites group", () => {
   it("sends a coach on Haiku to no row that he is not given", () => {
     const [first, last] = GATHERED_FOR_PRACTICE[G];
     const given = coachSystem(G, [first, last])[1] + GROUPS[G].fixed;
-    const pointers = [...given.matchAll(/\brows? (\d+(?:(?:, | and |–)\d+)*)/gi)].map(([, list]) => list!);
+    const pointers = given.match(/\brows? \d+(?:(?: \([^)\d]*\))?(?:,? and |,? or |, | to |–)\d+)*/gi)!;
     expect(pointers.length).toBeGreaterThan(30);
-    const numbers = pointers.flatMap((list) => list.split(/, | and /)).flatMap((part) => {
-      const [from, to = from] = part.split("–").map(Number);
-      return Array.from({ length: to! - from! + 1 }, (_, i) => from! + i);
-    });
+    const numbers = pointers.flatMap((list) => [...list.matchAll(/(\d+)(?:(?: to |–)(\d+))?/g)])
+      .flatMap(([, from, to = from]) => Array.from({ length: Number(to) - Number(from) + 1 }, (_, i) => Number(from) + i));
     expect(numbers.filter((n) => n >= first && n <= last)).toEqual([]);
   });
 });
