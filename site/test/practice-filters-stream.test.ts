@@ -9,7 +9,7 @@ import { ownNameFilter, withoutOwnName } from "../src/member-name";
 import { ungivenNamesFilter, withoutUngivenNames } from "../src/given-names";
 import { returnFilter, withoutReturn } from "../src/ending-parts.mjs";
 const opening = "You're in the hallway after a panel. Here's Barry.";
-const pieces = ["<member>", "</member>", "Barry", "Barry's", "Barry,", "Barry.", "Here's Barry.", "Thanks,", "I", "you,", "Jordan,", "Jordan.", "but", "and", "do", "you", "think?", "Time out.", "Coach here.", "Try asking him,", "\"Why?\"", "\"What", "is", "it,", "and", "why?\"", "Back to Barry.", "Grace,", "know,", "honest,", ".", "?", "\n\n", "Mark.", "so", "'", "Father", "Father,", "Father.", "Son", "has", "doesn't", "wouldn't", "here", "in his head", "believes", "I have to get back to the panel", "I'd better get back to the", "panel", "now,", "</mem", "ber>"];
+const pieces = ["<member>", "</member>", "Barry", "Barry's", "Barry,", "Barry.", "Here's Barry.", "Thanks,", "I", "you,", "Jordan,", "Jordan.", "but", "and", "do", "you", "think?", "Time out.", "Coach here.", "Try asking him,", "\"Why?\"", "\"What", "is", "it,", "and", "why?\"", "Back to Barry.", "Grace,", "know,", "honest,", ".", "?", "\n\n", "Mark.", "so", "'", "Father", "Father,", "Father.", "Son", "has", "doesn't", "wouldn't", "here", "in his head", "believes", "I have to get back to the panel", "I'd better get back to the", "I should be getting back to the", "panel", "now,", "and these", "crowds", "</mem", "ber>"];
 it("streamed through all four filters, a practice reply comes out as it does whole", () => {
   let seed = 5; const next = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
   let bad = 0;

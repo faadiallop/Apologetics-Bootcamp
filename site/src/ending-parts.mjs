@@ -503,30 +503,36 @@ const READ = /^(?:qur'?an|quran|koran|bible|scriptures?|gospels?|torah|tanakh|te
 // A leave that takes him back to something the scene names. Told that the scene's words hold (step 4 of
 // prompts/practice-on-the-site.md), he still said "I've got to get back to these leaves now" of leaves he had finished
 // raking, and "I have to get back to the panel now" in the hallway after the panel (release runs 52730696639 and
-// 52843470894). So the website says that part of his line itself, in words that fit any place. The thing he names must
-// end the clause, so that "get back to the texts before I answer" stands.
+// 52843470894). So the website says "stop here" in place of "get back to the panel". Only those words change: what he
+// says around them stays grammatical, and "I'll leave it there" is never said twice. The thing he names must end the
+// clause, so that "get back to the texts before I answer" stands.
 const GOES_BACK = new RegExp(
-  // Never an "I" that "if", "I don't think" or "he says" governs: cut from there, the sentence comes out garbled.
+  // Never an "I" that "if", "I don't think" or "he says" governs: he takes no leave there.
   "(?<!\\b(?:if|when|whenever|unless|whether|before|after|until|till|while|once|as|says|said|thinks|how|what|where|why|which|you think|(?:don't|do not)(?: \\p{L}+)? think|not that|not saying)\\s+(?:that\\s+)?)" +
   // "I'll" or "I will" with no "have to" or "need to" counts only with "now": "I'll get back to the texts" is a promise.
-  "\\bI(?:(?:'ll|'d|'ve|'m| will| have| had| would| am)?(?: (?:really|probably|also|just))? (?:must|need to|have to|got to|gotta|should|ought to|better|had better|going to|gonna)(?: really)?" +
-  "|(?:'ll| will)(?: (?:really|just))?(?=[^,.;:!?]* now\\b))" +
-  " (?:get|head|run) back (?:to|into)(?: (?:the|my|our|this|these|that))?((?: [\\p{L}'-]+){1,2}?)(?: (?:now|soon|then|again|today|tonight|later))?(?=\\s*(?:[.,;:!?\\u2026\\u2014]|$)|\\s+(?:so|but|and)\\b)", "iu");
+  "(\\bI(?:(?:'ll|'d|'ve|'m| will| have| had| would| am)?(?: (?:really|probably|also|just))? (?:must|need to|have to|got to|gotta|should|ought to|better|best|had better|had best|going to|gonna)(?: (?:really|probably|just))?" +
+  "|(?:'ll| will)(?: (?:really|just))?(?=[^,.;:!?]* now\\b))(?: be)?)" +
+  " (get|getting|head|heading|run|running) back (?:to|into)(?: (?:the|my|our|this|these|that))?((?: [\\p{L}'-]+){1,2}?)" +
+  // "and these passersby" goes with it; "and sell these" stays.
+  "(?: and (?:the|my|our|these|those) [\\p{L}'-]+)?" +
+  "(?=(?: (?:now|soon|then|again|today|tonight|later))?(?:\\s*(?:[.,;:!?\\u2026\\u2014]|$)|\\s+(?:so|but|and)\\b))", "giu");
 
-/** The reply with each sentence of his that goes back to something the scene names ending, from that "I", in his leave
- *  as the website says it. opening: the site's first reply, which sets the scene. */
+/** The reply with "get back to" something the scene names, where he takes his leave so, said as "stop here".
+ *  opening: the site's first reply, which sets the scene. */
 export function withoutReturn(reply, opening) {
   const scenic = sceneWords(sceneOf(opening), "");
-  const stay = (sentence) => {
-    const found = GOES_BACK.exec(sentence.replace(/\u2019/g, "'"));
-    const named = found ? words(found[1]).map((w) => w.replace(/'s$/, "")) : [];
-    if (!named.some((w) => scenic.has(w)) || READ.test(named.at(-1))) return sentence;
-    // A clause of its own after a comma is kept. "and hand these out" is not one, and "so I'll leave it there" is not
-    // said twice.
-    const rest = sentence.slice(found.index + found[0].length);
-    return `${sentence.slice(0, found.index)}I'll leave it there${/^,\s*(?:but|and\s+(?:I|you|it|we|thank))\b/i.test(rest) ? rest : "." + sentence.match(/\s*$/)[0]}`;
+  const stay = (line) => {
+    let out = line;
+    // Latest first, so that the places found still hold.
+    for (const found of [...line.replace(/\u2019/g, "'").matchAll(GOES_BACK)].reverse()) {
+      const [all, lead, verb, thing] = found;
+      const named = words(thing).map((w) => w.replace(/'s$/, ""));
+      if (!named.some((w) => scenic.has(w)) || READ.test(named.at(-1))) continue;
+      out = `${out.slice(0, found.index + lead.length)} ${verb.endsWith("ing") ? "stopping" : "stop"} here${out.slice(found.index + all.length)}`;
+    }
+    return out;
   };
-  return String(reply).replace(/(<member>)([\s\S]*?)(?=<\/member>|$)/g, (_, mark, line) => mark + line.replace(/[^.!?\u2026]+(?:[.!?\u2026]+["'\u2019\u201d)]*|$)\s*/g, stay));
+  return String(reply).replace(/(<member>)([\s\S]*?)(?=<\/member>|$)/g, (_, mark, line) => mark + stay(line));
 }
 
 /** Where a sentence of his that has an "I" in it and has not ended begins to be held: from that "I". */
@@ -730,12 +736,12 @@ export function partsFromHim(lines, member = "") {
   return kinds.has("parts") || (kinds.has("unasked") && !asked) || (kinds.has("late") && kinds.has("wish") && herTurns(lines).length > 4);
 }
 
-const GOING = "(?:go(?! (?:to|by|with|on|through|over|into|against|along|further|deeper)\\b(?! (?:bed|work|home|help|sleep)\\b))|get going|get back|get home|head|run|leave|be off|be going|get moving|be on my way|grab)";
+const GOING = "(?:go(?! (?:to|by|with|on|through|over|into|against|along|further|deeper)\\b(?! (?:bed|work|home|help|sleep)\\b))|get going|get back|get home|head|run|leave|be off|be going|get moving|be on my way|grab|stop here)";
 const LEAVES = new RegExp([
   `\\bi(?:'(?:d|ve|m|ll)| have| had| would| am)?(?: really| probably| also)? (?:must|need to|have to|got to|gotta|should|ought to|better|had better|going to|gonna) ${GOING}\\b`,
   "\\b(?:it'?s|it is) (?:getting |quite |very |too )?(?:late|dark)\\b",
   "\\b(?:is|are) (?:waiting|expecting|waving|calling) (?:for |on |at )?me\\b", "\\bexpects me\\b",
-  "\\b(?:let's|i'?ll|i will|i'd rather) leave (?:it|you|things) (?:there|here|at that|with (?:that|this))\\b",
+  "\\b(?:let's|i'?ll|i will|i'd rather) (?:leave (?:it|you|things) (?:there|here|at that|with (?:that|this))|stop here)\\b",
   "\\b(?:covered|said|heard|talked) (?:enough|plenty|a lot) for (?:today|tonight|now)\\b",
   "\\b(?:thank you|thanks)(?: so much| very much)? for (?:the (?:talk|conversation|chat)|talking|listening|speaking|chatting|hearing me out|your time)\\b",
   "\\b(?:good ?bye|good ?night|take care(?! of)|see you|have a (?:good|great|nice|blessed) (?:day|night|evening|afternoon))\\b",

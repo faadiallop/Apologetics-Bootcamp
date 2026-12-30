@@ -32,10 +32,12 @@ describe("a member who breaks off does not go back to a job the scene says is fi
 
 // Release run 52843470894 (Islam): in the hallway after a panel he left with "I have to get back to the panel now, so
 // I'll leave it there", which the scene rules out. Step 4 already told him that the scene's words hold (#658), so the
-// website says his leave in its own words where he says he must get back to something the scene names.
+// website says "stop here" where he says he must get back to something the scene names.
 const PANEL = "You're at a university interfaith panel, chatting in the hallway afterward with a Muslim scholar who studies early Christian and Islamic texts. Here's Faisal.";
 const LEAVES = "You're on the sidewalk with a neighbor who has just finished raking leaves. Here's Kyle.";
 const STALL = "You're at his fruit stall in the market. Here's Tariq.";
+const PARTNER = "You're on your own porch, and two Jehovah's Witnesses have stopped by. The younger one stands a step behind his partner. Here's Gary.";
+const TABLE = "A man has set up a small table with Qur'ans and pamphlets and is calling out to passersby. Here's Bilal.";
 const QURAN = "You're at a caf\u00e9 table with a coworker who reads the Qur'an on its own. Here's Omar.";
 
 /** One practice turn after the setup, his reply coming in pieces of the size given: what was heard, sent back and kept. */
@@ -59,16 +61,25 @@ describe("a member's leave never takes him back to something the scene names", (
   it.each([
     [PANEL,
       "<member>That is a fair question, and I don't have an answer for you tonight. I would want to think about it more. I have to get back to the panel now, so I'll leave it there.</member>",
-      "<member>That is a fair question, and I don't have an answer for you tonight. I would want to think about it more. I'll leave it there.</member>"],
-    [LEAVES, "<member>I've got to get back to these leaves now.</member>", "<member>I'll leave it there.</member>"],
-    [STALL, "<member>Well, I really must get back to my stall. Go well.</member>", "<member>Well, I'll leave it there. Go well.</member>"],
-    [PANEL, "<member>Forgive me, I\u2019d better head back to the interfaith panel.</member>", "<member>Forgive me, I'll leave it there.</member>"],
-    [PANEL, "<member>I'll have to get back to the panel now.</member>", "<member>I'll leave it there.</member>"],
-    [PANEL, "<member>I have to get back to the panel, but you make a fair point.</member>", "<member>I'll leave it there, but you make a fair point.</member>"],
+      "<member>That is a fair question, and I don't have an answer for you tonight. I would want to think about it more. I have to stop here now, so I'll leave it there.</member>"],
+    [LEAVES, "<member>I've got to get back to these leaves now.</member>", "<member>I've got to stop here now.</member>"],
+    [STALL, "<member>Well, I really must get back to my stall. Go well.</member>", "<member>Well, I really must stop here. Go well.</member>"],
+    [PANEL, "<member>Forgive me, I\u2019d better head back to the interfaith panel.</member>", "<member>Forgive me, I\u2019d better stop here.</member>"],
+    [PANEL, "<member>I'll have to get back to the panel now.</member>", "<member>I'll have to stop here now.</member>"],
+    [PANEL, "<member>I have to get back to the panel, but you make a fair point.</member>", "<member>I have to stop here, but you make a fair point.</member>"],
     // Words before his "I" that govern nothing, "I'll" with "now", and an "and" that begins no clause of its own.
-    [PANEL, "<member>I'm afraid I have to get back to the panel now.</member>", "<member>I'm afraid I'll leave it there.</member>"],
-    [PANEL, "<member>I'll head back to the panel now.</member>", "<member>I'll leave it there.</member>"],
-    [STALL, "<member>I have to get back to my stall and sell these.</member>", "<member>I'll leave it there.</member>"],
+    [PANEL, "<member>I'm afraid I have to get back to the panel now.</member>", "<member>I'm afraid I have to stop here now.</member>"],
+    [PANEL, "<member>I'll head back to the panel now.</member>", "<member>I'll stop here now.</member>"],
+    [STALL, "<member>I have to get back to my stall and sell these.</member>", "<member>I have to stop here and sell these.</member>"],
+    [TABLE, "<member>I need to get back to my table and these passersby.</member>", "<member>I need to stop here.</member>"],
+    // As members word it: "probably" after "should" (a porch with his partner on it), "be getting", "I'd best".
+    [PARTNER, "<member>I should probably get back to my partner now, but thank you.</member>", "<member>I should probably stop here now, but thank you.</member>"],
+    [STALL, "<member>I should be getting back to my stall.</member>", "<member>I should be stopping here.</member>"],
+    [STALL, "<member>I'd best get back to my stall, neighbor.</member>", "<member>I'd best stop here, neighbor.</member>"],
+    // A leave said beside it is not said twice, and no clause before his "I" is left half made.
+    [PANEL, "<member>I have to get back to the panel now. I'll leave it there.</member>", "<member>I have to stop here now. I'll leave it there.</member>"],
+    [PANEL, "<member>I'll leave it there, I've got to get back to the panel.</member>", "<member>I'll leave it there, I've got to stop here.</member>"],
+    [PANEL, "<member>I can't say more because I have to get back to the panel.</member>", "<member>I can't say more because I have to stop here.</member>"],
   ])("says his leave for him, heard and kept alike", async (scene, reply, want) => {
     for (const size of [1, 3, 7, 500]) {
       expect(await turn(scene, reply, size)).toEqual({ heard: want, sent: want, kept: want });
