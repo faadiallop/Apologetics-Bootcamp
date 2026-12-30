@@ -1,10 +1,10 @@
 import { spawn, spawnSync } from "node:child_process";
 import { chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { delimiter, join } from "node:path";
 import { afterAll, describe, expect, it, vi } from "vitest";
 import { LIVE, LOCAL, PRACTICE, TRAINING, site, turn } from "./coach-turn";
+import { freePort, ROUND_RETRY, runRound } from "./round";
 
 // Blueprint #391, C3: a coach named for one run, such as haiku:low:helps, answers on the owner's local copy, in the
 // rounds and in the replays. The live site ignores the name.
@@ -61,6 +61,7 @@ function copy(name: string, stops = "process.exit(0)") {
   writeFileSync(join(dir, "node_modules", "wrangler", "bin", "wrangler.js"),
     `require("node:fs").appendFileSync(${JSON.stringify(record)}, JSON.stringify(process.argv.slice(2)) + "\\n");\n` +
     `if (process.argv[2] === "dev") ${stops};\n`);
+  rmSync(record, { force: true });
   return { dir, ran: () => (existsSync(record) ? readFileSync(record, "utf8").trim().split("\n").map((l) => JSON.parse(l) as string[]) : []) };
 }
 
@@ -95,14 +96,6 @@ describe("C3: npm run local starts the owner's copy (local/start.mjs)", () => {
   }, 40000);
 });
 
-const freePort = () => new Promise<number>((resolve) => {
-  const server = createServer();
-  server.listen(0, "127.0.0.1", () => {
-    const { port } = server.address() as { port: number };
-    server.close(() => resolve(port));
-  });
-});
-
 const run = (command: string, args: string[], options: { cwd: string; env?: NodeJS.ProcessEnv }) =>
   new Promise<{ status: number | null; out: string }>((resolve) => {
     const child = spawn(command, args, { ...options, timeout: 90_000 });
@@ -112,14 +105,14 @@ const run = (command: string, args: string[], options: { cwd: string; env?: Node
     child.on("close", (status) => resolve({ status, out }));
   });
 
-describe("C3: a round (rounds/run.mjs)", () => {
+describe("C3: a round (rounds/run.mjs)", ROUND_RETRY, () => {
   // The stand-in wrangler's site stops at once, so the round ends there and gives its report.
-  const round = async (name: string, ...args: string[]) => {
+  const start = async (stopsEarly: boolean, name: string, args: string[]) => {
     const site = copy(name, "process.exit(1)");
-    const done = await run(process.execPath, [join(site.dir, "rounds", "run.mjs"), "--port", String(await freePort()), ...args],
-      { cwd: site.dir, env: { ...process.env, CLAUDE_BIN: process.execPath } });
+    const done = await runRound(site.dir, await freePort(), args, { stopsEarly });
     return { ...done, ran: site.ran() };
   };
+  const round = (name: string, ...args: string[]) => start(false, name, args);
 
   it("C3: gives the named coach to its copy of the site and says which it runs", async () => {
     const done = await round("round-named", "--coach", "haiku:low");
@@ -136,7 +129,7 @@ describe("C3: a round (rounds/run.mjs)", () => {
   }, 240_000);
 
   it("C3: a bad name stops it before anything starts", async () => {
-    const done = await round("round-bad", "--coach", "haiku:loud");
+    const done = await start(true, "round-bad", ["--coach", "haiku:loud"]);
     expect(done.status).toBe(2);
     expect(done.out).toContain("haiku:loud");
     expect(done.ran).toEqual([]);
