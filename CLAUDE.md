@@ -9,14 +9,24 @@ It names the further skills each kind of work needs (`design-principles-rule` fo
 
 This repo is the true copy of the apologetics boot camp skill, and the only copy of its SOPs; copy them into no doc (the owner, Dec 25, 2026). The user's saved copies of the skills must match the repo, and they fall behind unless they are updated with each release.
 
+## Before a paid run
+
+Every run of `release.yml` or `measure.yml` started by hand takes one line in its `proof` box and starts nothing without it (the rule: `domain-principles`, step 8, in faadiallop/foundations). The same line comes before a paid run made any other way, such as `site-round.yml`, `measure/run_tests.py` or `claude plugin eval` on this machine: write it where the run is reported. `site-round.yml` has no `proof` box yet, since its form holds ten and `main`'s workflow checker allows no more.
+
+- `Cheapest proof: this run, of <what it proves>.`
+- `Cheapest proof: <check>, which passed: <run link or command>.`
+- `Cheapest proof: <check>. Not used because <why>.`
+
+The cheapest first: a script check or a code test, which cost nothing; then the one failed part (`site-round.yml --ref next` with `round=none` and `practice=group:topic`, about $1.40 for the icon practice; or a replay of kept endings, `replay=<run id>`, under its cap); then the named conversation tests (`measure.yml` with `tests`); and only then a whole release. After a stopped release, `release.yml` itself refuses a line that neither links a passing run of `site-round.yml` or `measure.yml` on the commit it would release, nor says why the check named is not used. None of these asks for the owner's yes beyond what the release already asks.
+
 ## When the author says to release now
 
 A release goes out only when the author starts one. In the run that prepares it, `main` moves once its checks, its measure and its site round pass (`measure/PLAN.md`, section 7). When the author tells you to release now, do this, and never move `main` or deploy the site by hand:
 
 1. **Show him the teaching first.** Run `gh workflow run mason-digest.yml --ref main -f before_release=true`. When it ends, give him in the chat what its issue (labelled `mason-digest`) says changed in the teaching since the last release, with the link, and wait for his yes. When you are the one asking whether to release, show this with the question, so that one yes does. If the run succeeded and shows no change to the teaching, say so and go on. His yes stands for a second start, after a release that did not go out, while the teaching has not changed since, or while only the practice member's behavior has. In that second case, run the digest again, give him its list, and start without waiting. If the list shows anything else, wait for his yes. The release starts nothing while `next` holds a change to the teaching that no such issue has shown him.
-2. **Start it** on that yes: `gh workflow run release.yml --ref main`. A run started by hand prepares a release even when one has gone out this week.
+2. **Start it** on that yes: `gh workflow run release.yml --ref main -f proof="Cheapest proof: this run, of <what it proves>."` (after a stopped release, the line "Before a paid run" below asks for). A run started by hand prepares a release even when one has gone out this week.
 3. **Watch it to the end.** It takes as long as the measure, which can be hours. Then tell the author whether `main` moved, whether the site was deployed, and whether the live site passed its check and its coach could answer, and link the release's record (the issue labelled `release` that the run opened and closed).
-4. **If it did not go out,** give the reason from the run's summary, and link the issue it filed in this repo, labelled `release-failed`. If the run says a failure already waits, it starts nothing until that issue is closed: tell the author which issue it is. Then fix it without asking: find the cause, mend it by the `domain-principles` skill, and aim for a member who talks as a real one would. Have the fix reviewed, merge it into `next` and release again, up to about $63 in all. A changed test must still catch the fault it was written for. Stop and ask before changing an approved answer or doctrine.
+4. **If it did not go out,** give the reason from the run's summary, and link the issue it filed in this repo, labelled `release-failed`. If the run says a failure already waits, it starts nothing until that issue is closed: tell the author which issue it is. Then fix it without asking: find the cause, mend it by the `domain-principles` skill, and aim for a member who talks as a real one would. Have the fix reviewed, merge it into `next`, then run what failed, alone, on `next` ("Before a paid run" below), and release again only with that run's link in the proof line, or the reason no run can show the mend. All of it stays within about $63. A changed test must still catch the fault it was written for. Stop and ask before changing an approved answer or doctrine.
 
 Then do what the next section requires.
 

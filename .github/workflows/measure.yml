@@ -59,6 +59,10 @@ on:
         description: "With grader_check: whether one kept reply meets every statement of each test together (grader_check.py --whole), stopping at $6 or the cap above. A release runs this itself only once main has its job, so run it here, on next, before a release that brings that job (Dec 23, 2026)."
         type: boolean
         default: false
+      proof:
+        description: '"Cheapest proof: this run, of ...", "Cheapest proof: <check>, which passed: <link>" or "Cheapest proof: <check>. Not used because ..." (CLAUDE.md, "Before a paid run")'
+        type: string
+        default: ""
   workflow_call:
     inputs:
       ref:
@@ -84,7 +88,18 @@ permissions:
   actions: read
 
 jobs:
+  # A paid run started by hand first names the cheapest proof, and why where this run is not it (the
+  # proof gate in faadiallop/foundations; CLAUDE.md, "Before a paid run").
+  proof:
+    uses: faadiallop/foundations/.github/workflows/proof-gate.yml@main
+    with:
+      proof: ${{ inputs.proof }}
+      by_hand: ${{ !inputs.ref }}
+    permissions:
+      contents: read
+
   full:
+    needs: proof
     if: ${{ !inputs.confirm && !inputs.grader_check }}
     name: Conversation tests (part ${{ matrix.part }} of 4)
     strategy:
@@ -185,7 +200,7 @@ jobs:
   join:
     name: Conversation tests (full run)
     needs: full
-    if: ${{ !cancelled() && !inputs.confirm && !inputs.grader_check }}
+    if: ${{ !cancelled() && !inputs.confirm && !inputs.grader_check && needs.full.result != 'skipped' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -235,6 +250,7 @@ jobs:
   # Sonnet, as a screen against those statements as passing (release.py compare wrote it). What fails
   # there has failed twice, and stops the release (release.py gate).
   confirm:
+    needs: proof
     if: inputs.confirm
     name: Conversation tests (run again what failed)
     runs-on: ubuntu-latest
@@ -306,6 +322,7 @@ jobs:
 
   # By hand only: how well the judge grades, on kept replies whose right calls are written down.
   grader:
+    needs: proof
     if: ${{ github.event_name == 'workflow_dispatch' && inputs.grader_check }}
     name: Check the judge on kept replies
     runs-on: ubuntu-latest

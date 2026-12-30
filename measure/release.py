@@ -56,6 +56,10 @@ Run from the repo:
       refused or the site gave no answer, so the deploy is undone; 0 otherwise, with
       a line saying what is wrong with the account or the key, which no rollback mends.
       The line goes on with how long trainees waited on the version before, where known.
+  python3 measure/release.py proof-run "PROOF"
+      The id of the run of this repo (GITHUB_REPOSITORY) that the proof line links to as passed, or nothing.
+  python3 measure/release.py unproved "PROOF" FAILURES.json RELEASES.json RUN.json SHA
+      Why no release starts at SHA after a stopped one with this proof line, or nothing where one may.
   python3 measure/release.py failure STAGE SHA BASE RUN_URL [--reasons F] [--moved yes] [--why W]
       The issue the release files in this repo when STAGE (look, checks,
       gate, publish or schema) went wrong: prints its title, then its body.
@@ -826,6 +830,37 @@ def failure(stage, sha, base, run_url, reasons=None, moved=False, why=""):
     return title, f"{text}\n\nThe run: {run_url}\n\n{WAIT_NOTE}\n\n<!-- release-failure {stage} {sha} -->"
 
 
+PROOF_RUNS = (".github/workflows/site-round.yml", ".github/workflows/measure.yml")
+
+
+def proof_run(proof, repo):
+    """The id of the Actions run of this repo that a "which passed:" proof line links to, or ""."""
+    found = re.search(rf", which passed: .*?https://github\.com/{re.escape(repo)}/actions/runs/(\d+)", proof or "", re.I)
+    return found[1] if found else ""
+
+
+def unproved(proof, failures, releases, run, sha):
+    """Why a release may not start after a stopped one with this proof line, or "" where it may. A release was
+    stopped where one filed a release-failed issue after the last record of a release that went out. A whole
+    release is never the cheapest proof of its mend: what failed is run alone on the commit to be released, and the
+    line links to that run, which passed; or the line says why the cheaper check is not used."""
+    def filed(issues):
+        return [i["created_at"] for i in issues if i.get("pull_request") is None]
+
+    last = max(filed(releases), default="")
+    if not any(when_filed > last for when_filed in filed(failures)):
+        return ""
+    if re.search(r"\. Not used because \S", proof or "") and "this run" not in (proof or "").split(".")[0]:
+        return ""
+    if (run.get("conclusion") == "success" and run.get("head_sha") == sha
+            and str(run.get("path", "")).split("@")[0] in PROOF_RUNS):
+        return ""
+    return ("The last release was stopped, so another whole release is not the cheapest proof of its mend, and nothing "
+            f"was spent. Run what failed, alone, on {sha[:8]} (site-round.yml with its practice or replay box, or "
+            'measure.yml with its tests box), and give "Cheapest proof: <that run>, which passed: <its link>". Or '
+            'say why none can: "Cheapest proof: <check>. Not used because <why>".')
+
+
 def open_issues(path):
     """The open issues' numbers, one a line in the file at path; none without one."""
     if not path or not os.path.exists(path):
@@ -903,6 +938,12 @@ def main():
     m.add_argument("--new")
     m.add_argument("--kept")
     m.add_argument("--out", required=True)
+    pr = sub.add_parser("proof-run")
+    pr.add_argument("proof")
+    up = sub.add_parser("unproved")
+    up.add_argument("proof")
+    for name in ("failures", "releases", "run", "sha"):
+        up.add_argument(name)
     co = sub.add_parser("coach")
     co.add_argument("url")
     f = sub.add_parser("failure")
@@ -928,6 +969,12 @@ def main():
             print(wrong, file=sys.stderr)
             return 3
         print(run_name(coaches))
+    elif a.cmd == "proof-run":
+        print(proof_run(a.proof, os.environ["GITHUB_REPOSITORY"]))
+    elif a.cmd == "unproved":
+        why = unproved(a.proof, load_json(a.failures), load_json(a.releases), load_json(a.run), a.sha)
+        if why:
+            print(why)
     elif a.cmd == "summary":
         print(summary(git("rev-parse", a.base).strip(), git("rev-parse", a.head).strip(), a.measure))
     elif a.cmd == "site":

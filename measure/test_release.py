@@ -508,5 +508,42 @@ class RunAgainWhatFellBack(unittest.TestCase):
         self.assertIn(f"`{self.t}/{self.s}`", passed_again.stdout)  # named in the notes as cleared
 
 
+class ProofAfterAStoppedRelease(unittest.TestCase):
+    """After a release is stopped, the next one starts only on a passing run of what failed, on the same
+    commit, or on the reason why none is used."""
+    SHA = "a" * 40
+    OUT = [{"created_at": "2026-12-20T10:00:00Z"}]
+    STOPPED = [{"created_at": "2026-12-30T10:00:00Z"}]
+    LINK = "Cheapest proof: the atheism practice round, which passed: https://github.com/o/r/actions/runs/12."
+    GOOD = {"conclusion": "success", "head_sha": SHA, "path": ".github/workflows/site-round.yml@next"}
+
+    def why(self, proof, run=None, failures=None):
+        return release.unproved(proof, self.STOPPED if failures is None else failures, self.OUT, run or {}, self.SHA)
+
+    def test_another_whole_release_is_not_the_proof_of_a_mend(self):
+        self.assertIn("cheapest proof", self.why("Cheapest proof: this run, of the mend to the member."))
+        self.assertIn("cheapest proof", self.why("Cheapest proof: this run, of it. Not used because it is."))
+
+    def test_a_passing_run_of_what_failed_on_this_commit_or_a_reason_starts_it(self):
+        self.assertEqual(self.why(self.LINK, self.GOOD), "")
+        self.assertEqual(self.why("Cheapest proof: a replay. Not used because it replays no member's lines."), "")
+
+    def test_a_run_that_failed_ran_on_another_commit_or_tried_nothing_is_no_proof(self):
+        for wrong in ({"conclusion": "failure"}, {"head_sha": "b" * 40}, {"path": ".github/workflows/checks.yml"}):
+            with self.subTest(wrong=wrong):
+                self.assertNotEqual(self.why(self.LINK, {**self.GOOD, **wrong}), "")
+
+    def test_nothing_more_is_asked_where_no_release_was_stopped_since_the_last_one_out(self):
+        first = "Cheapest proof: this run, of the new teaching."
+        self.assertEqual(self.why(first, failures=[]), "")
+        self.assertEqual(self.why(first, failures=[{"created_at": "2026-12-19T10:00:00Z"}]), "")
+        self.assertEqual(self.why(first, failures=[{**self.STOPPED[0], "pull_request": {}}]), "")
+
+    def test_the_run_is_read_from_a_link_to_this_repo_alone(self):
+        self.assertEqual(release.proof_run(self.LINK, "o/r"), "12")
+        self.assertEqual(release.proof_run(self.LINK, "o/other"), "")
+        self.assertEqual(release.proof_run("Cheapest proof: this run, of https://github.com/o/r/actions/runs/12.", "o/r"), "")
+
+
 if __name__ == "__main__":
     unittest.main()
