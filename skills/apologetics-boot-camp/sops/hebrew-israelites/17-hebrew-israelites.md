@@ -75,7 +75,7 @@ A Hebrew Israelite believes that his people are the children of Israel, scattere
 
 **The curse.** One group will say two things. IUIC: "Only through obedience to God's commandments can we break the generational curses placed upon us" ([Family](https://israelunite.org/family/)). IUIC again: Christ "died for us and removed the curse of the law from us" ([High Holy Days](https://israelunite.org/high-holy-days/)). That gap is where the method works.
 
-**The nations.** IUIC: "there is only one nation that can repent, and they are the Israelites" ([How Do I Repent](https://israelunite.org/learn-the-truth/how-do-i-repent/)). The Israel of God: "Salvation is open to ALL people as long as they keep his Word and take hold of his covenant" ([class notes, 2025](https://drive.google.com/uc?export=download&id=1eQV47L3qvtZlP6Z_s4oAAzEhXnVbQrkO)). So ask; don't assume.
+**The nations.** IUIC: "there is only one nation that can repent, and they are the Israelites" ([How Do I Repent](https://israelunite.org/learn-the-truth/how-do-i-repent/)). The Israel of God: "Salvation is open to ALL people as long as they keep his Word and take hold of his covenant" ([class notes, 2025](https://drive.google.com/uc?export=download&id=1eQV47L3qvtZlP6Z_s4oAAzEhXnVbQrkO)). The Gathering of Christ Church (GOCC): "Of course they'll be saved," but not equally; the nations will serve Israel ([debate, 2016](https://www.sermonaudio.com/sermons/6291620561110)). So ask; don't assume.
 
 **Salvation.** Those who receive the New Testament mostly teach faith in Christ and keeping the commandments together. The animal sacrifices ended with Christ, they say; the Sabbath, the feasts and the food laws did not.
 

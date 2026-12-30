@@ -77,11 +77,11 @@ export const PRACTICE_TOPICS: Record<GroupId, Topic[]> = {
     { id: "many-churches", name: "So many churches", rows: [8, 13, 15, 16, 17, 21, 34, 35, 36, 37, 38, 39, 40, 41, 60, 62, 66, 70, 74, 78, 83, 84, 87, 88, 89, 90, 91, 92, 98, 145, 150, 153, 174, 175] },
   ],
   "hebrew-israelites": [
-    { id: "curse", name: "Who lifts the curse?", rows: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 25, 31, 51, 114, 115, 117, 135] },
-    { id: "which-law", name: "Which law does Galatians mean?", rows: [24, 25, 26, 27, 28, 29, 31, 32, 33, 34, 35, 36, 37, 76, 77, 112, 113, 114, 115, 117, 121, 126, 127, 139, 140] },
-    { id: "nations", name: "Can the nations be saved?", rows: [22, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 52, 53, 54, 55, 56, 115, 116, 117, 118, 119, 120, 121, 122, 128, 129, 130, 131, 132, 133, 134, 137, 138, 143, 144, 145, 146] },
-    { id: "commandments-grace", name: "Commandments and grace", rows: [5, 7, 28, 29, 30, 32, 33, 34, 35, 36, 37, 38, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 78, 79, 80, 81, 92, 93, 114, 115, 117, 123, 124, 125, 126, 127, 135, 136, 139, 140, 141, 142] },
-    { id: "suffering", name: "Where was God during slavery?", rows: [1, 2, 11, 12, 15, 18, 19, 20, 21, 23, 82, 83, 84, 85, 86, 87, 88, 89, 115, 117, 119, 120] },
+    { id: "curse", name: "Who lifts the curse?", rows: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 25, 28, 30, 31, 33, 51, 60, 63, 114, 115, 117, 135, 139, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 224, 294, 302, 314, 322, 325, 329] },
+    { id: "which-law", name: "Which law does Galatians mean?", rows: [17, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 60, 62, 65, 73, 76, 77, 92, 93, 112, 113, 114, 115, 117, 121, 126, 127, 133, 139, 140, 149, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 187, 205, 224, 317, 325, 328] },
+    { id: "nations", name: "Can the nations be saved?", rows: [22, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 52, 53, 54, 55, 56, 65, 115, 116, 117, 118, 119, 120, 121, 122, 128, 129, 130, 131, 132, 133, 134, 137, 138, 143, 144, 145, 146, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 192, 193, 194, 195, 203, 266, 269, 324, 326, 331, 332, 333] },
+    { id: "commandments-grace", name: "Commandments and grace", rows: [5, 7, 24, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 78, 79, 80, 81, 92, 93, 114, 115, 117, 122, 123, 124, 125, 126, 127, 135, 136, 139, 140, 141, 142, 162, 166, 167, 169, 170, 171, 172, 173, 174, 175, 203, 204, 205, 207, 209, 223, 224, 225, 228, 325, 328, 329, 331] },
+    { id: "suffering", name: "Where was God during slavery?", rows: [1, 2, 11, 12, 15, 18, 19, 20, 21, 23, 82, 83, 84, 85, 86, 87, 88, 89, 115, 117, 119, 120, 153, 229, 230, 231, 232, 233, 234, 235, 236, 237, 238, 239, 240, 241, 242, 243, 294, 323] },
   ],
 };
 
@@ -184,9 +184,8 @@ const flat = (s: string) => s.toLowerCase().replace(/[^\p{L}]+/gu, " ").trim();
  *    can repent, and they are the Israelites" (their bank's row 39). The Israel of God, which keeps the Sabbath: "Salvation
  *    is open to ALL people" (row 54), and of those who teach that the northern tribes were the Gentiles, "They are wrong"
  *    (class notes, Aug 23, 2025). An independent teacher: "Christ came to rescue the sons of Adam; it's not just Israel"
- *    (row 56). He is told no more than that, since a row of his calls salvation "the CHILDRENS bread" (143). The new
- *    seeker's rows say both (118 and 143), so he is told nothing. The bank marks each such row with the kinds that say it,
- *    so none is left off here.
+ *    (row 56). The new seeker's rows say both (118 and 143), so he is told nothing. The bank marks each such row with the
+ *    kinds that say it, so none is left off here.
  *  Beside each kind below is why the rest of its rows are left off, by the bank's table of personas, by the rows marked
  *  as his, or by a source of his own, read Dec 28, 2026. By that table some kinds know few verses, or rarely think about God;
  *  in practice talks held that day they argued like their group's teachers, so the rows that only a studied member would say
@@ -433,7 +432,7 @@ export const NOT_HELD: Partial<Record<GroupId, Record<string, { denies?: string;
     "Camp member": ONLY_ISRAEL_REPENTS,
     "Camp teacher": ONLY_ISRAEL_REPENTS,
     "Sabbath keeper": { denies: "that only Israelites can be saved, or that the Gentiles in the Bible are scattered Israelites", rows: [] },
-    "Independent Israelite": { denies: "that Christ came for Israel alone", rows: [] },
+    "Independent Israelite": { denies: "that only Israelites can be saved, or that Christ came for Israel alone", rows: [] },
   },
 };
 
