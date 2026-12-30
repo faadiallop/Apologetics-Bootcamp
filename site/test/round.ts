@@ -3,9 +3,12 @@ import { spawn } from "node:child_process";
 import { createServer } from "node:net";
 import { join } from "node:path";
 
-/** The setting of each test that runs a round: two more tries at most. A port picked beforehand can be taken before
- *  the round opens it, so each try picks its ports anew. */
-export const ROUND_RETRY = { retry: { count: 2 } };
+// The round's own words where something answers on its port, and Node's where its coach bridge cannot have the next.
+const PORT_TAKEN = /Something is already serving http|address already in use/;
+
+/** The setting of each test that runs a round: two more tries at most, and only where a port was taken. A port picked
+ *  beforehand can be taken before the round opens it, so each try picks its ports anew. */
+export const ROUND_RETRY = { retry: { count: 2, condition: PORT_TAKEN } };
 
 export const freePort = () => new Promise<number>((resolve) => {
   const server = createServer();

@@ -54,4 +54,14 @@ describe("a round whose port another program has taken", () => {
       expect(tries).toBeGreaterThan(1);
     });
   }
+
+  it("C2: a round that ends for another cause does not meet the condition for another try", async () => {
+    const dir = copy("other-cause");
+    writeFileSync(join(dir, "local", "coach-bridge.mjs"), `throw new Error("the bridge broke");\n`);
+    const failure = await runRound(dir, await freePort()).then(() => null, (error: Error) => error.message);
+    expect(failure).toContain("the bridge broke");
+    // Vitest tries again where the condition matches the failure's message.
+    expect(ROUND_RETRY.retry).toHaveProperty("condition");
+    expect(failure).not.toMatch((ROUND_RETRY.retry as { condition?: RegExp }).condition!);
+  }, 120_000);
 });
