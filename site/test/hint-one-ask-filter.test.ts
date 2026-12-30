@@ -54,6 +54,7 @@ describe("an offer joined by 'or' to a wh- question is a second ask", () => {
     ["What did you see when you read those passages yourself, or would you be willing to read one with me?", "What did you see when you read those passages yourself?"],
     ["So who do you think the servant is or could we read the chapter together?", "So who do you think the servant is?"],
     ["Who is he speaking of, or would you rather look at the next verse, and what does it say?", "Who is he speaking of?"],
+    ["To whom did he pray, or would you read it with me?", "To whom did he pray?"],
   ];
 
   it.each(two)("%s", (asked, one) => {
@@ -68,9 +69,16 @@ describe("an offer joined by 'or' to a wh- question is a second ask", () => {
       "Is it true that he never said it, or would you say he did?",
       "Would you read it with me, or would you rather not?",
       "What would it take for you to read it, or even one verse of it?",
+      "When you read Isaiah 53, do you see the nation, or could you see one man?",
+      "When you read Isaiah 53 do you see the nation, or could you see one man?",
+      "When Mary calls God her Savior, was she already sinless, or would you say she needed saving?",
+      "When Thomas called him God, was Thomas right, or would you say he was mistaken?",
+      "Which would you trust more, the Watchtower, or would you say the Bible itself?",
+      "Where does that moral law come from, from us, or would you say it stands above us?",
+      "Which came first for you, the feeling, or would you say the facts did?",
     ]) {
       expect(withOneAsk(reply(q))).toBe(reply(q));
-      expect(streamed(reply(q), 3)).toBe(reply(q));
+      for (const size of [1, 3, 7, 50]) expect(streamed(reply(q), size)).toBe(reply(q));
     }
   });
 });

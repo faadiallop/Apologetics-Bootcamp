@@ -24,10 +24,11 @@ const JOINS_AN_ASK = new RegExp(`^(?:\\s+and\\s+(?:wh|how)|,\\s+and\\s+(?:wh\\w+
 const LEADS_TO_A_QUOTE = /[,:]\s*["'\u2018\u201C]/;
 const asksToWhom = (part: string) => ASKS_TO_WHOM.test(part.slice(0, 1).toLowerCase() + part.slice(1));
 
-// An offer joined by "or" to a wh- question is a second ask too: "What did you see when you read those passages
-// yourself, or would you be willing to read one with me?" (release run 52730696639). A choice between two answers is
-// one ask and stays: "Was he speaking of himself, or of someone else?".
-const JOINED_OFFER = /,?\s+or\s+(?:would|will|could|can)\s+(?:you|I|we)\b[^?]*\?/i;
+// An offer to read or talk, joined by "or" to a wh- question, is a second ask too: "What did you see when you read
+// those passages yourself, or would you be willing to read one with me?" (release run 52730696639). A choice between
+// two answers is one ask and stays: "When Thomas called him God, was Thomas right, or would you say he was mistaken?".
+// So the offer must be named as one, and the wh- words must open the very part that the "or" follows.
+const JOINED_OFFER = /,?\s+or\s+(?:(?:would|will|could|can)\s+you\s+(?:rather\s+)?(?:be\s+(?:willing|open)|like\s+to|read|look|let)|(?:could|can|may|shall)\s+(?:we|I))\b[^?]*\?/i;
 const WH = /^(?:(?:so|but|then|now|well|okay|ok),?\s+)?(?:who|whom|whose|what|when|where|why|how|which)\b/i;
 
 // The clause a join follows, in its parts: an ask may follow a lead-in set off by a comma ("In verse nine, was the nation ...").
@@ -38,7 +39,8 @@ function clauseBefore(hint: string, at: number): string[] {
 
 function joinedOffer(hint: string): RegExpExecArray | null {
   const m = JOINED_OFFER.exec(hint);
-  return m && clauseBefore(hint, m.index).some((part) => WH.test(part) || asksToWhom(part)) ? m : null;
+  const last = m ? clauseBefore(hint, m.index).at(-1)! : "";
+  return m && (WH.test(last) || asksToWhom(last)) ? m : null;
 }
 
 // Each "and" that could join a second ask is weighed in turn, not only the first: release run 51136006893 (Islam)
