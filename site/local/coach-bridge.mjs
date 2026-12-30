@@ -203,7 +203,7 @@ function runCoach(body, write) {
     // His claim and his end, taken: the website begins the coaching while the search still runs.
     ending.closing = (taken) => { if (!done) write({ closing: taken }); };
 
-    child.stdout.on("data", (chunk) => {
+    child.stdout.setEncoding("utf8").on("data", (chunk) => {
       held += chunk;
       let at;
       while ((at = held.indexOf("\n")) >= 0) {
@@ -305,6 +305,7 @@ function runCoach(body, write) {
 const turnQueues = new Map();
 
 createServer(async (req, res) => {
+  req.setEncoding("utf8"); // so that a character whose bytes come in two pieces is read whole
   const url = new URL(req.url, SELF);
   if (req.method === "GET" && url.pathname === "/spoken") {
     res.writeHead(200, { "content-type": "application/json" });

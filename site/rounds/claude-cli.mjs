@@ -55,7 +55,7 @@ export function askClaude(cli, prompt, { model, system, schema, spent }) {
   return new Promise((ok, no) => {
     const p = spawn(cli.command, a, { timeout: 5 * 60_000, env: { ...process.env, SITE_TEST_ANTHROPIC_API_KEY: "" } });
     let out = "", err = "";
-    p.stdout.on("data", (d) => (out += d));
+    p.stdout.setEncoding("utf8").on("data", (d) => (out += d));
     p.stderr.on("data", (d) => (err += d));
     p.on("error", no);
     p.on("close", (c) => (c === 0 ? ok(spent ? withSpent(out, spent, Boolean(schema)) : out) : no(new Error(`claude exited ${c}: ${err.slice(0, 400)}`))));
