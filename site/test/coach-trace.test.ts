@@ -40,6 +40,8 @@ describe("the record of the coach's steps", () => {
     expect(seen.filter((s) => s.startsWith("reply"))).toEqual(["reply end_practice", "reply check_point", "reply end_practice"]);
     const refusal = mine.find((s) => s.kind === "reply" && s.name === "end_practice")!;
     expect(String(refusal.text)).toContain("Not yet");
+    // The words the coach copied from the row are kept, so that a row the check refuses can be read afterward.
+    expect(mine.find((s) => s.kind === "tool" && s.name === "check_point")).toMatchObject({ row: 69, row_says: expect.stringContaining("was not an eyewitness") });
     expect(mine.find((s) => s.kind === "check")).toMatchObject({ answer: "unsure", reply: "Which message do you mean? | Which message do you mean?" });
   }, 20000);
 
