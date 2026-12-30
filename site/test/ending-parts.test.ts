@@ -322,6 +322,16 @@ describe("what the row's member says", () => {
     expect(rowSays("", rows.get(6)!)).toBe(false);
   });
 
+  // Release run 52742839284 (icon veneration): the coach chose row 86, the right one, twice, and its answer was left out.
+  // What that row's member says is five words in quotes, too few for six in a row.
+  it("is a whole quote in the cell too, when that is four or five words", () => {
+    const cell = new Map(bankClaims("icon-veneration")).get(86)!;
+    expect(rowSays("These prohibitions apply to idols.", cell)).toBe(true);
+    expect(rowSays('"These prohibitions apply to idols."', cell)).toBe(true);
+    expect(rowSays("prohibitions apply to idols", cell)).toBe(false);
+    expect(rowSays("apply to idols", 'He said, "apply to idols," and went on to say much more than that.')).toBe(false);
+  });
+
   it("sends a row back once when its words are another row's, and takes it when they are its own", () => {
     const state = newEnding("", "", bankClaims("islam"), []);
     const words = new Map(bankClaims("islam"));

@@ -439,14 +439,18 @@ export const newEnding = (member = "", scene = "", rows = [], hints = [], own = 
     member, scene, hints, claimBack: false, fitBack: false, stray: null, answerBack: false, answerWaits: false, endBack: false, answer: null, faults: [], end: null };
 };
 
-/** Whether words given as what a row's member says are copied from that row's first cell: six words in a row, or all
- *  of the cell when it is shorter. The coach copies them beside the claim he quoted, so that he names a row only after
- *  reading what its member says: of the 25 endings kept on Dec 22 and 23, 3 gave a row on another point of his
+/** Whether words given as what a row's member says are copied from that row's first cell: six words in a row, all of
+ *  the cell when it is shorter, or the whole of a quote of four or five words that the cell holds, since many cells put
+ *  what the member says in quotes and tell of it around them. The coach copies them beside the claim he quoted, so
+ *  that he names a row only after reading what its member says: of the 25 endings kept on Dec 22 and 23, 3 gave a row on another point of his
  *  ("Those were angels, messengers sent by God" with row 46, on "God is not a man"; release run 51334558064 twice, and
  *  run 51348834141 after the instructions alone asked for the row that makes the claim). */
 export function rowSays(given, cell) {
   const w = words(given), c = words(cell);
   if (!w.length || !c.length) return false;
+  const quotes = [...String(cell).matchAll(/["\u201C]([^"\u201D]+)["\u201D]/g)].map((m) => words(m[1]));
+  const said = spans(given);
+  if (quotes.some((q) => q.length >= 4 && q.length < RUN && find(said, q) >= 0)) return true;
   const n = Math.min(RUN, c.length);
   if (w.length < n) return false;
   const sp = spans(String(cell));

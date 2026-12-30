@@ -20,6 +20,16 @@ const HERS = "Jesus also said he would be \"with his disciples\" always";
 describe("the coaching the website says", () => {
   const first = () => 0;
 
+  // Release run 52742839284 (icon veneration): the answer was left out, and the coaching said "He made this claim. He
+  // said, ..." and went straight on to the next practice.
+  it("names no claim when it has no answer to it", () => {
+    const said = coaching({ ...parts, told: "unsure", answer: "" }, first);
+    expect(said).toContain("One thing you said that worked well was,");
+    expect(said).not.toContain(parts.claim);
+    expect(said).not.toMatch(/claim he made|made this claim/);
+    expect(said).toContain("For your next practice,");
+  });
+
   // The sample the owner approved (Dec 22, 2026), from release run 51090601260, Islam.
   it("says a line that worked, then the one claim, her next words, what she left out, better words, and the next practice", () => {
     const said = coaching(parts, first);
