@@ -1,0 +1,30 @@
+# Temporary, on the branch tmp/ui-screens only: pictures of the site's screens with made-up data. Never merge.
+name: screenshots (temporary)
+on:
+  push:
+    branches: [tmp/ui-screens]
+permissions:
+  contents: read
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: site/rounds
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm ci --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium
+      - run: mkdir -p "$RUNNER_TEMP/shots" && SHOTS="$RUNNER_TEMP/shots" node tour-tmp.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ui-screens
+          path: ${{ runner.temp }}/shots
+          retention-days: 3
