@@ -35,6 +35,11 @@ describe("a second ask is cut off however the first opens", () => {
   ])("%s", (ask, first) => says(`Try asking him, "${ask}"`, `Try asking him, "${first}"`));
 });
 
+it.each([
+  ["What is he, and who sent him?", "What is he?"],
+  ["To whom did he pray, and how does he speak?", "To whom did he pray?"],
+])("cuts one with no words before its question: %s", (hint, first) => says(hint, first));
+
 // The review of the first mend: with the new openings known, an "and" in the lead-in took the whole question with it.
 describe("a hint that asks one thing is said whole", () => {
   it.each([
@@ -44,6 +49,7 @@ describe("a hint that asks one thing is said whole", () => {
     'Try asking him, "In that chapter he prays and gives thanks. To whom does he pray?"',
     'Try asking him, "I agree that he prayed, and what did he ask for?"',
     'Try asking him, "To him who overcomes he gives a crown, and what is that crown?"',
+    'From what he said, stay calm and have him explain, "What did he mean?"',
   ])("%s", (hint) => says(hint, hint));
 });
 
