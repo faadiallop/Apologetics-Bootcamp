@@ -39,9 +39,22 @@ it.each([
   ["What is he, and who sent him?", "What is he?"],
   ["To whom did he pray, and how does he speak?", "To whom did he pray?"],
   ['Stay calm and have him explain, "To whom did he pray, and how does he speak?"', 'Stay calm and have him explain, "To whom did he pray?"'],
+  ["What is he, and is he eternal?", "What is he?"],
+  ["What does he mean by 'the Word was God,' and is he right?", "What does he mean by 'the Word was God,'?"],
 ])("cuts one whose lead-in names no asking: %s", (hint, first) => says(hint, first));
 
 // The review of the first mend: with the new openings known, an "and" in the lead-in took the whole question with it.
+// The second review: an apostrophe that ends a word ("Jesus'") was taken for the mark that closes the question's own
+// quotation, and hid the "and" in between.
+it.each([
+  ["Stay with one thing: 'What is he, and who leads the Witnesses' meetings?'", "Stay with one thing: 'What is he?'"],
+  ["Stay with one thing: 'What is he, and who is baptized in Jesus' name?'", "Stay with one thing: 'What is he?'"],
+  ["Stay with this: 'What did he mean, and why did he say 'I am'?'", "Stay with this: 'What did he mean?'"],
+])("cuts one though a mark like a quotation's stands in its second ask: %s", (hint, first) => says(hint, first));
+
+it("cuts one that quotes a question after its second ask", () =>
+  says('What is he, and who sent him, if he says, "Why call me good"?', "What is he?"));
+
 describe("a hint that asks one thing is said whole", () => {
   it.each([
     'Don\'t argue that yet, and do ask him, "What makes you so sure of that?"',
@@ -54,6 +67,13 @@ describe("a hint that asks one thing is said whole", () => {
     'From what he said, stay calm and have him explain, "To whom did he pray?"',
     `Try asking him, "Where John says 'the Word was with God and was God,' who is the Word with?"`,
     `Try asking him, "Who is it that says, 'I am he who lives and was dead'?"`,
+    `Try asking him, "What did he mean by 'I know where I came from and where I am going'?"`,
+    // The second review: an "and" that goes on with what was said was cut there, and left half a sentence.
+    'Try asking him, "Might the Word who was with God and was God be a creature?"',
+    'Try asking him, "To whom did the one who came and was seen speak?"',
+    'Try asking him, "About what he did and did not say, who decides?"',
+    'Try asking him, "Or is the one who was dead and is alive someone else?"',
+    'Try asking him, "How can he be a man and have two natures?"',
   ])("%s", (hint) => says(hint, hint));
 });
 

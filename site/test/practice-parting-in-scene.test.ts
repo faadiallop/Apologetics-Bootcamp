@@ -7,7 +7,8 @@ import { practiceSystem } from "../src/materials";
 describe("a member who wants to break off does it from the scene", () => {
   it("is told so where his lines are ruled, in the part the member is given", () => {
     const step = practice.split("\n").find((l: string) => l.startsWith("4. "))!;
-    expect(step).toContain("one at his own table, door or church has nowhere to go");
+    expect(step).toContain("one passing through goes on his way");
+    expect(step).toContain("one in his own place (his door, table, stall, mosque or church) stays, and turns to his work or to someone else, or wishes them well");
     expect(practiceSystem("islam", "member").join("\n")).toContain(step);
   });
 });
