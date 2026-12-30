@@ -100,6 +100,58 @@ class TheSitesCoachByHand(unittest.TestCase):
             self.assertIn("working-directory: site\n", step)
 
 
+class PaidRunsByHandNameTheirProof(unittest.TestCase):
+    """Every job a hand can start that holds a model's key waits on foundations' proof gate. The testers'
+    judge proves no change (it reads sessions already paid for, and ends where there are none). The site
+    round is left out for now: its form holds ten boxes, the most main's workflow checker allows, and it
+    is mostly the cheap check itself."""
+    EXEMPT = {"judge.yml", "site-round.yml"}
+
+    def jobs(self, name):
+        body = text(name)[text(name).index("\njobs:\n") + 6:]
+        parts = re.split(r"(?m)^  ([\w-]+):\n", body)
+        return dict(zip(parts[1::2], parts[2::2]))
+
+    def waits_on_proof(self, jobs, job):
+        line = re.search(r"(?m)^    needs: \[?([\w, -]+)\]?$", jobs[job])
+        needs = [n.strip() for n in line[1].split(",")] if line else []
+        return "proof" in needs or any(self.waits_on_proof(jobs, n) for n in needs)
+
+    def test_each_waits_on_the_gate(self):
+        paid = {}
+        for name in sorted(os.listdir(WORKFLOWS)):
+            if name in self.EXEMPT or not re.search(r"(?m)^  workflow_dispatch:", text(name)):
+                continue
+            jobs = self.jobs(name)
+            keyed = [j for j, body in jobs.items() if re.search(r"secrets\.(CLAUDE_CODE_OAUTH_TOKEN|ANTHROPIC_API_KEY)", body)
+                     and "uses: faadiallop/foundations/.github/workflows/mason" not in body]
+            if not keyed:
+                continue
+            paid[name] = keyed
+            with self.subTest(name):
+                self.assertIn("uses: faadiallop/foundations/.github/workflows/proof-gate.yml@main", jobs.get("proof", ""))
+                for job in keyed:
+                    self.assertTrue(self.waits_on_proof(jobs, job), f"{name}: {job} can run with no proof named")
+                    condition = re.search(r"(?m)^    if:.*$", jobs[job])
+                    if condition and re.search(r"cancelled\(\)|always\(\)", condition[0]):
+                        self.assertIn("needs.proof.result == 'success'", condition[0],
+                                      f"{name}: {job} runs on past a refused proof")
+        self.assertEqual(set(paid), {"measure.yml", "release.yml"})
+
+    def test_a_job_skipped_above_the_release_does_not_skip_its_tests(self):
+        jobs = self.jobs("measure.yml")
+        for job in ("full", "confirm"):
+            condition = re.search(r"(?m)^    if:.*$", jobs[job])[0]
+            self.assertIn("!cancelled() && needs.proof.result == 'success' &&", condition, job)
+
+    def test_a_proof_link_to_no_run_is_refused_and_files_no_issue(self):
+        line = next(l for l in text("release.yml").splitlines() if "actions/runs/$run" in l and "gh api" in l)
+        self.assertIn("|| echo '{}' > proof-run.json", line)
+
+    def test_the_release_looks_at_nothing_before_the_gate(self):
+        self.assertTrue(self.waits_on_proof(self.jobs("release.yml"), "look"))
+
+
 class ReleasePublishJob(unittest.TestCase):
     def test_publish_runs_although_confirm_was_skipped(self):
         t = text("release.yml")
