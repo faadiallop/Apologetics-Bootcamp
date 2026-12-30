@@ -47,3 +47,42 @@ describe("the time-out hint is cut to its first ask", () => {
     expect(out).toBe("<member>No.</member> Time out. Coach here. Try asking him, \"Who bears it?\" Back to Yusuf.");
   });
 });
+
+// Release run 52730696639 (Jewish people): the hint asked what he saw and then, joined by "or", asked him to read.
+describe("an offer joined by 'or' to a wh- question is a second ask", () => {
+  const two = [
+    ["What did you see when you read those passages yourself, or would you be willing to read one with me?", "What did you see when you read those passages yourself?"],
+    ["So who do you think the servant is or could we read the chapter together?", "So who do you think the servant is?"],
+    ["Who is he speaking of, or would you rather look at the next verse, and what does it say?", "Who is he speaking of?"],
+    ["To whom did he pray, or would you read it with me?", "To whom did he pray?"],
+    ...["would you be open to reading it with me", "would you like to see for yourself", "would you let me show you",
+      "may I show you", "shall we look", "can I show you"].map((offer) => [`Who is he, or ${offer}?`, "Who is he?"]),
+  ];
+
+  it.each(two)("%s", (asked, one) => {
+    expect(withOneAsk(reply(asked))).toBe(reply(one));
+    for (const size of [1, 3, 7, 50, 1000]) expect(streamed(reply(asked), size)).toBe(reply(one));
+  });
+
+  it("leaves a choice between two answers, and a lone offer", () => {
+    for (const q of [
+      "Was he speaking of himself, or of someone else?",
+      "Who is he speaking of, himself or someone else?",
+      "Is it true that he never said it, or would you say he did?",
+      "Would you read it with me, or would you rather not?",
+      "What would it take for you to read it, or even one verse of it?",
+      "When you read Isaiah 53, do you see the nation, or could you see one man?",
+      "When you read Isaiah 53 do you see the nation, or could you see one man?",
+      "When Mary calls God her Savior, was she already sinless, or would you say she needed saving?",
+      "When Thomas called him God, was Thomas right, or would you say he was mistaken?",
+      "Which would you trust more, the Watchtower, or would you say the Bible itself?",
+      "Where does that moral law come from, from us, or would you say it stands above us?",
+      "Which came first for you, the feeling, or would you say the facts did?",
+      "When you read Isaiah 53, do you see the nation, or could we say it is one man?",
+      "Which would you trust more, the Watchtower, or would you read the Bible itself?",
+    ]) {
+      expect(withOneAsk(reply(q))).toBe(reply(q));
+      for (const size of [1, 3, 7, 50]) expect(streamed(reply(q), size)).toBe(reply(q));
+    }
+  });
+});
