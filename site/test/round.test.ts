@@ -3,7 +3,7 @@ import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
-import { freePort, runRound } from "./round";
+import { freePort, ROUND_RETRY, runRound } from "./round";
 
 // Blueprint #674: a round in the tests survives a taken port, and says why when it fails.
 
@@ -40,4 +40,18 @@ describe("a round whose port another program has taken", () => {
       expect(failure).toContain("## Site round:");
     } finally { holder.close(); }
   }, 120_000);
+
+  for (const [which, offset] of [["the port the round is given", 0], ["the port after it, for its coach bridge", 1]] as const) {
+    let held = false, tries = 0;
+    it(`C1: held on the first try only, ${which}: a later try starts the copy of the site`, { ...ROUND_RETRY, timeout: 120_000 }, async () => {
+      const port = await freePort();
+      const holder = held ? null : await hold(port + offset);
+      held = true;
+      tries++;
+      try {
+        await runRound(copy(`held-${offset}`), port);
+      } finally { holder?.close(); }
+      expect(tries).toBeGreaterThan(1);
+    });
+  }
 });

@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
 import { LIVE, LOCAL, PRACTICE, TRAINING, site, turn } from "./coach-turn";
 import type { Bridge, Said } from "./coach-turn";
-import { freePort, runRound } from "./round";
+import { freePort, ROUND_RETRY, runRound } from "./round";
 
 // Blueprint #391, C4: a round's report gives the coach asked for, the model that answered, the cost, the largest
 // request, and the times to the first word and to the first whole sentence, without Claude Code's own start.
@@ -37,7 +37,7 @@ describe("C4: the site's log of a turn", () => {
   });
 });
 
-describe("C4: a round's report", () => {
+describe("C4: a round's report", ROUND_RETRY, () => {
   /** The report of a round (rounds/run.mjs) whose copy of the site writes these lines and stops. */
   const report = async (logged: object[]) => {
     const dir = join(root, "site");

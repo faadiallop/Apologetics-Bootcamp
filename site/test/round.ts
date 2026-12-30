@@ -3,6 +3,10 @@ import { spawn } from "node:child_process";
 import { createServer } from "node:net";
 import { join } from "node:path";
 
+/** The setting of each test that runs a round: two more tries at most. A port picked beforehand can be taken before
+ *  the round opens it, so each try picks its ports anew. */
+export const ROUND_RETRY = { retry: { count: 2 } };
+
 export const freePort = () => new Promise<number>((resolve) => {
   const server = createServer();
   server.listen(0, "127.0.0.1", () => {
