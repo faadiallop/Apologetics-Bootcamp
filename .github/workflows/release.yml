@@ -1,6 +1,6 @@
 # Build step 4 of measure/PLAN.md: the release, from next to main (section 7).
 #
-# A run the owner starts by hand, which makes no model calls unless it prepares a release:
+# A run started by hand, which makes no model calls unless it prepares a release:
 # - If a failure of the release waits here (an open issue in this repo labelled
 #   "release-failed"), it does nothing. Closing that issue lets a later run try
 #   again.
@@ -32,7 +32,8 @@
 #   either is open. The label is not "release", since closing a record labelled
 #   "release" starts the update of the copies (CLAUDE.md).
 #
-# A release goes out only when the owner starts one. The full measure is what costs.
+# A release goes out only when the owner or an agent of his starts this (CLAUDE.md, "Releasing"). The full
+# measure is what costs.
 #
 # The run uses main's copy of this file, so the release is judged by the
 # last release's checks, never by what it brings in. A pass reused from the tests
@@ -112,7 +113,7 @@ jobs:
           if [ -n "$unread" ]; then
             echo "The owner has not been shown these changes to the teaching, so no release starts, and nothing was spent: $unread." \
               | tee -a "$GITHUB_STEP_SUMMARY"
-            echo "Start the workflow \"Mason digest\" with before_release, give him its list, and start this again on his yes, or without waiting where CLAUDE.md allows it." \
+            echo "Start the workflow \"Mason digest\" with before_release, give him its list, and start this again." \
               | tee -a "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
