@@ -4,15 +4,15 @@ import { oneAskFilter, withOneAsk } from "../src/hint";
 
 // Release run 52637490529 (Islam): the hint reached her whole, since the site knew no ask that opens "To whom". The
 // round's check knew it, and the release stopped.
-const reply = (hint: string) => `Time out. Coach here. ${hint} Back to Karim.`;
-const streamed = (text: string, size: number) => {
+const reply = (hint) => `Time out. Coach here. ${hint} Back to Karim.`;
+const streamed = (text, size) => {
   let said = "";
   const filter = oneAskFilter((t) => { said += t; });
   for (let i = 0; i < text.length; i += size) filter.push(text.slice(i, i + size));
   filter.flush();
   return said;
 };
-const says = (hint: string, heard: string) => {
+const says = (hint, heard) => {
   expect(withOneAsk(reply(hint))).toBe(reply(heard));
   for (const size of [1, 2, 3, 5, 9, 40]) expect(streamed(reply(hint), size), `in pieces of ${size}`).toBe(reply(heard));
 };
@@ -38,7 +38,7 @@ describe("a second ask is cut off after a first that opens 'To whom ...'", () =>
 });
 
 describe("knows such an opening by its preposition, its helping verb and its subject", () => {
-  const cut = (first: string) => says(`Try asking him, "${first}, and what came of it?"`, `Try asking him, "${first}?"`);
+  const cut = (first) => says(`Try asking him, "${first}, and what came of it?"`, `Try asking him, "${first}?"`);
   it.each(["About", "At", "By", "For", "From", "In", "Of", "On", "Through", "To", "Under", "With"])("%s", (word) => cut(`${word} whom did he speak`));
   it.each(["did", "does", "do", "is", "are", "was", "were", "can", "could", "would", "will", "should", "has", "have", "had"])("%s", (word) => cut(`To whom ${word} they go`));
   it.each(["he", "she", "it", "they", "we", "you", "I", "the man", "his son", "her son", "their king", "your book", "this man", "that man", "these men",
