@@ -521,7 +521,7 @@ function shOut(a) {
   return new Promise((ok, no) => {
     const p = spawn(process.execPath, a, { cwd: SITE });
     let out = "", err = "";
-    p.stdout.on("data", (d) => (out += d));
+    p.stdout.setEncoding("utf8").on("data", (d) => (out += d));
     p.stderr.on("data", (d) => (err += d));
     p.on("close", (c) => (c === 0 ? ok(out) : no(new Error(`wrangler ${a.slice(1, 3).join(" ")} failed: ${err.slice(-400)}`))));
   });

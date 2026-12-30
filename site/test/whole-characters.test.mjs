@@ -7,6 +7,7 @@ import { join } from "node:path";
 import { afterAll, beforeAll, expect, it } from "vitest";
 import { askClaudeCode } from "../local/point-check.mjs";
 import { askClaude } from "../rounds/claude-cli.mjs";
+import { ask } from "../rounds/member-trial/ask.mjs";
 import { keepLog } from "../rounds/wait-for.mjs";
 
 // A long dash is three bytes. A stream may hand them over in two pieces, and read as text piece by piece they came out as
@@ -26,7 +27,7 @@ const pieces = async (text) => {
 const given = [];
 for await (const chunk of process.stdin) given.push(chunk);
 const said = ${JSON.stringify(SAID)};
-if (!process.argv.includes("--mcp-config")) await pieces(said);
+if (!process.argv.includes("stream-json")) await pieces(said);
 else {
   writeFileSync(${JSON.stringify(heard)}, Buffer.concat(given));
   const line = (o) => JSON.stringify(o) + "\\n";
@@ -74,6 +75,7 @@ it("the bridge gives the coach a long dash whole, and gives back the one he says
 it("a question asked of Claude Code gives back a long dash whole", async () => {
   expect(await askClaudeCode({ model: "m", system: "s", messages: [{ content: "q" }] }, fake)).toBe(SAID);
   expect(await askClaude({ command: process.execPath, prefix: [script] }, "q", { model: "m" })).toBe(SAID);
+  expect((await ask({ command: process.execPath, prefix: [script] }, { system: "s", prompt: "q", model: "m" })).text).toBe(SAID);
 }, 20000);
 
 it.each(["stdout", "stderr"])("what a program logs is kept with its long dashes whole (%s)", async (to) => {

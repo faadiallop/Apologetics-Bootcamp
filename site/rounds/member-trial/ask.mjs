@@ -22,7 +22,7 @@ export function ask(claude, { system, prompt, model, effort = "low", thinking = 
     const p = spawn(claude.command, args, { cwd: dir, env, timeout: 5 * 60_000, stdio: ["pipe", "pipe", "pipe"] });
     let held = "", err = "", ready = Date.now(), text = "", result = null;
     const heard = [];
-    p.stdout.on("data", (chunk) => {
+    p.stdout.setEncoding("utf8").on("data", (chunk) => {
       held += chunk;
       let at;
       while ((at = held.indexOf("\n")) >= 0) {
