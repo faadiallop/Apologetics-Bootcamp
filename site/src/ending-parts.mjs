@@ -497,13 +497,18 @@ export function notHisToSay(reply, member = "", scene = "", lines = []) {
 /** The words that set the scene, from the site's first reply: what stands outside his marks. */
 export const sceneOf = (opening) => String(opening ?? "").replace(/<member>[\s\S]*?(?:<\/member>|$)/g, " ").trim();
 
+// What a scene names that he may go back to wherever he stands: what is read.
+const READ = /^(?:qur'?an|quran|koran|bible|scriptures?|gospels?|torah|tanakh|texts?|books?|hadith|verses?|passages?)$/;
+
 // A leave that takes him back to something the scene names. Told that the scene's words hold (step 4 of
 // prompts/practice-on-the-site.md), he still said "I've got to get back to these leaves now" of leaves he had finished
 // raking, and "I have to get back to the panel now" in the hallway after the panel (release runs 52730696639 and
 // 52843470894). So the website says that part of his line itself, in words that fit any place. The thing he names must
 // end the clause, so that "get back to the texts before I answer" stands.
 const GOES_BACK = new RegExp(
-  "\\bI(?:'ll| will|(?:'d|'ve|'m| have| had| would| am)?(?: (?:really|probably|also|just))? (?:must|need to|have to|got to|gotta|should|ought to|better|had better|going to|gonna))" +
+  // His "I" opens the sentence or a clause of its own, never one that "if", "I don't think" or "he says" governs.
+  "(?<=^[\\s\"'“(]*(?:(?:and|but|so|well|now),?\\s+)?|[,;:\\u2014]\\s*(?:(?:and|but|so)\\s+)?)" +
+  "\\bI(?:'ll|'d|'ve|'m| will| have| had| would| am)?(?: (?:really|probably|also|just))? (?:must|need to|have to|got to|gotta|should|ought to|better|had better|going to|gonna)" +
   "(?: really)? (?:get|head|run) back (?:to|into)(?: (?:the|my|our|this|these|that))?((?: [\\p{L}'-]+){1,2}?)(?: (?:now|soon|then|again))?(?=\\s*(?:[.,;:!?\\u2026\\u2014]|$)|\\s+(?:so|but|and)\\b)", "iu");
 
 /** The reply with each sentence of his that goes back to something the scene names ending, from that "I", in his leave
@@ -512,8 +517,11 @@ export function withoutReturn(reply, opening) {
   const scenic = sceneWords(sceneOf(opening), "");
   const stay = (sentence) => {
     const found = GOES_BACK.exec(sentence.replace(/\u2019/g, "'"));
-    if (!found || !words(found[1]).some((w) => scenic.has(w.replace(/'s$/, "")))) return sentence;
-    return `${sentence.slice(0, found.index)}I'll leave it there.${sentence.match(/\s*$/)[0]}`;
+    const named = found ? words(found[1]).map((w) => w.replace(/'s$/, "")) : [];
+    if (!named.some((w) => scenic.has(w)) || READ.test(named.at(-1))) return sentence;
+    // What he goes on to say after "but" or "and" is kept; a "so I'll leave it there" is not said twice.
+    const rest = sentence.slice(found.index + found[0].length);
+    return `${sentence.slice(0, found.index)}I'll leave it there${/^,?\s*(?:but|and)\b/i.test(rest) ? rest : "." + sentence.match(/\s*$/)[0]}`;
   };
   return String(reply).replace(/(<member>)([\s\S]*?)(?=<\/member>|$)/g, (_, mark, line) => mark + line.replace(/[^.!?\u2026]+(?:[.!?\u2026]+["'\u2019\u201d)]*|$)\s*/g, stay));
 }
@@ -524,7 +532,7 @@ function unsettledFrom(text) {
   if (open <= text.lastIndexOf("</member>")) return text.length;
   let from = open + "<member>".length;
   for (const end of text.slice(from).matchAll(/[.!?\u2026]+["'\u2019\u201d)]*\s+/g)) from = open + "<member>".length + end.index + end[0].length;
-  const at = text.slice(from).search(/\bI\b/);
+  const at = text.slice(from).search(/\bI\b/i);
   return at < 0 ? text.length : from + at;
 }
 

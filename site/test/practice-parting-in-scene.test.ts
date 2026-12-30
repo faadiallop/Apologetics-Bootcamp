@@ -36,6 +36,7 @@ describe("a member who breaks off does not go back to a job the scene says is fi
 const PANEL = "You're at a university interfaith panel, chatting in the hallway afterward with a Muslim scholar who studies early Christian and Islamic texts. Here's Faisal.";
 const LEAVES = "You're on the sidewalk with a neighbor who has just finished raking leaves. Here's Kyle.";
 const STALL = "You're at his fruit stall in the market. Here's Tariq.";
+const QURAN = "You're at a caf\u00e9 table with a coworker who reads the Qur'an on its own. Here's Omar.";
 
 /** One practice turn after the setup, his reply coming in pieces of the size given: what was heard, sent back and kept. */
 async function turn(scene: string, reply: string, size = 3) {
@@ -62,6 +63,8 @@ describe("a member's leave never takes him back to something the scene names", (
     [LEAVES, "<member>I've got to get back to these leaves now.</member>", "<member>I'll leave it there.</member>"],
     [STALL, "<member>Well, I really must get back to my stall. Go well.</member>", "<member>Well, I'll leave it there. Go well.</member>"],
     [PANEL, "<member>Forgive me, I\u2019d better head back to the interfaith panel.</member>", "<member>Forgive me, I'll leave it there.</member>"],
+    [PANEL, "<member>I'll have to get back to the panel now.</member>", "<member>I'll leave it there.</member>"],
+    [PANEL, "<member>I have to get back to the panel, but you make a fair point.</member>", "<member>I'll leave it there, but you make a fair point.</member>"],
   ])("says his leave for him, heard and kept alike", async (scene, reply, want) => {
     for (const size of [1, 3, 7, 500]) {
       expect(await turn(scene, reply, size)).toEqual({ heard: want, sent: want, kept: want });
@@ -77,6 +80,12 @@ describe("a member's leave never takes him back to something the scene names", (
     [PANEL, "<member>We always get back to the panel's question. I go back to the texts.</member>"],
     // The coach's own words, outside the member's marks.
     [PANEL, "Time out. Coach here. Try asking him, \"Should I get back to the panel now?\" Back to Faisal."],
+    // What he reads he may go back to wherever he stands, and a promise to study is no leave.
+    [QURAN, "<member>I should get back to the Qur'an.</member>"],
+    [PANEL, "<member>I'll get back to the texts.</member>"],
+    // A clause that "if" or "I don't think" governs is no leave, and cut from "I" it would come out garbled.
+    [PANEL, "<member>If I have to get back to the panel, I will ask you later.</member>"],
+    [PANEL, "<member>I don't think I need to get back to the panel, so ask me.</member>"],
   ])("leaves every other line as he said it", async (scene, reply) => {
     expect(await turn(scene, reply)).toEqual({ heard: reply, sent: reply, kept: reply });
   });
