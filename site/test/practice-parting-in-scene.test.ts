@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import practice from "../prompts/practice-on-the-site.md";
 import { practiceSystem } from "../src/materials";
+import { newPracticeSession, takeTurn } from "../src/engine";
+import type { CoachReply, Models } from "../src/engine";
 
 // Release run 52637490529 (Islam): stopped at his own table, the member said "I must be on my way now". The training's
 // rule on this never reached a practice, which said only that he may leave.
@@ -25,5 +27,57 @@ describe("a member who breaks off does not go back to a job the scene says is fi
     const step = practice.split("\n").find((l: string) => l.startsWith("4. "))!;
     expect(step).toContain("The scene's words hold: a job it says he has finished is not one he goes back to.");
     expect(practiceSystem("latter-day-saints", "member").join("\n")).toContain(step);
+  });
+});
+
+// Release run 52843470894 (Islam): in the hallway after a panel he left with "I have to get back to the panel now, so
+// I'll leave it there", which the scene rules out. Step 4 already told him that the scene's words hold (#658), so the
+// website says his leave in its own words where he says he must get back to something the scene names.
+const PANEL = "You're at a university interfaith panel, chatting in the hallway afterward with a Muslim scholar who studies early Christian and Islamic texts. Here's Faisal.";
+const LEAVES = "You're on the sidewalk with a neighbor who has just finished raking leaves. Here's Kyle.";
+const STALL = "You're at his fruit stall in the market. Here's Tariq.";
+
+/** One practice turn after the setup, his reply coming in pieces of the size given: what was heard, sent back and kept. */
+async function turn(scene: string, reply: string, size = 3) {
+  const replies = [`${scene} <member>What do you say to that?</member>`, reply];
+  const models: Models = {
+    async coach(_messages, say = () => {}): Promise<CoachReply> {
+      const text = replies.shift()!;
+      for (let i = 0; i < text.length; i += size) say(text.slice(i, i + size));
+      return { text };
+    },
+  };
+  const session = newPracticeSession("2026-12-30", { id: "quran-confirms-gospel", name: "Does the Qur'an confirm the Gospel?", rows: [27] } as never, "Academic");
+  await takeTurn(session, "", models);
+  let heard = "";
+  const got = await takeTurn(session, "What is the basis for that?", models, (t) => { heard += t; });
+  return { heard, sent: got.reply, kept: session.lines.at(-1)!.text };
+}
+
+describe("a member's leave never takes him back to something the scene names", () => {
+  it.each([
+    [PANEL,
+      "<member>That is a fair question, and I don't have an answer for you tonight. I would want to think about it more. I have to get back to the panel now, so I'll leave it there.</member>",
+      "<member>That is a fair question, and I don't have an answer for you tonight. I would want to think about it more. I'll leave it there.</member>"],
+    [LEAVES, "<member>I've got to get back to these leaves now.</member>", "<member>I'll leave it there.</member>"],
+    [STALL, "<member>Well, I really must get back to my stall. Go well.</member>", "<member>Well, I'll leave it there. Go well.</member>"],
+    [PANEL, "<member>Forgive me, I\u2019d better head back to the interfaith panel.</member>", "<member>Forgive me, I'll leave it there.</member>"],
+  ])("says his leave for him, heard and kept alike", async (scene, reply, want) => {
+    for (const size of [1, 3, 7, 500]) {
+      expect(await turn(scene, reply, size)).toEqual({ heard: want, sent: want, kept: want });
+    }
+  });
+
+  it.each([
+    // Something the scene does not name, so nothing in it rules the line out.
+    [PANEL, "<member>I need to get back to work, but thank you.</member>"],
+    // No leave: what he must do before he answers, or a turn of the talk.
+    [PANEL, "<member>I would have to get back to the texts before I answer that.</member>"],
+    [PANEL, "<member>I need to get back to you on that. I think the texts agree.</member>"],
+    [PANEL, "<member>We always get back to the panel's question. I go back to the texts.</member>"],
+    // The coach's own words, outside the member's marks.
+    [PANEL, "Time out. Coach here. Try asking him, \"Should I get back to the panel now?\" Back to Faisal."],
+  ])("leaves every other line as he said it", async (scene, reply) => {
+    expect(await turn(scene, reply)).toEqual({ heard: reply, sent: reply, kept: reply });
   });
 });

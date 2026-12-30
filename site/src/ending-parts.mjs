@@ -494,6 +494,60 @@ export function notHisToSay(reply, member = "", scene = "", lines = []) {
   return null;
 }
 
+/** The words that set the scene, from the site's first reply: what stands outside his marks. */
+export const sceneOf = (opening) => String(opening ?? "").replace(/<member>[\s\S]*?(?:<\/member>|$)/g, " ").trim();
+
+// A leave that takes him back to something the scene names. Told that the scene's words hold (step 4 of
+// prompts/practice-on-the-site.md), he still said "I've got to get back to these leaves now" of leaves he had finished
+// raking, and "I have to get back to the panel now" in the hallway after the panel (release runs 52730696639 and
+// 52843470894). So the website says that part of his line itself, in words that fit any place. The thing he names must
+// end the clause, so that "get back to the texts before I answer" stands.
+const GOES_BACK = new RegExp(
+  "\\bI(?:'ll| will|(?:'d|'ve|'m| have| had| would| am)?(?: (?:really|probably|also|just))? (?:must|need to|have to|got to|gotta|should|ought to|better|had better|going to|gonna))" +
+  "(?: really)? (?:get|head|run) back (?:to|into)(?: (?:the|my|our|this|these|that))?((?: [\\p{L}'-]+){1,2}?)(?: (?:now|soon|then|again))?(?=\\s*(?:[.,;:!?\\u2026\\u2014]|$)|\\s+(?:so|but|and)\\b)", "iu");
+
+/** The reply with each sentence of his that goes back to something the scene names ending, from that "I", in his leave
+ *  as the website says it. opening: the site's first reply, which sets the scene. */
+export function withoutReturn(reply, opening) {
+  const scenic = sceneWords(sceneOf(opening), "");
+  const stay = (sentence) => {
+    const found = GOES_BACK.exec(sentence.replace(/\u2019/g, "'"));
+    if (!found || !words(found[1]).some((w) => scenic.has(w.replace(/'s$/, "")))) return sentence;
+    return `${sentence.slice(0, found.index)}I'll leave it there.${sentence.match(/\s*$/)[0]}`;
+  };
+  return String(reply).replace(/(<member>)([\s\S]*?)(?=<\/member>|$)/g, (_, mark, line) => mark + line.replace(/[^.!?\u2026]+(?:[.!?\u2026]+["'\u2019\u201d)]*|$)\s*/g, stay));
+}
+
+/** Where a sentence of his that has an "I" in it and has not ended begins to be held: from that "I". */
+function unsettledFrom(text) {
+  const open = text.lastIndexOf("<member>");
+  if (open <= text.lastIndexOf("</member>")) return text.length;
+  let from = open + "<member>".length;
+  for (const end of text.slice(from).matchAll(/[.!?\u2026]+["'\u2019\u201d)]*\s+/g)) from = open + "<member>".length + end.index + end[0].length;
+  const at = text.slice(from).search(/\bI\b/);
+  return at < 0 ? text.length : from + at;
+}
+
+/** Passes the reply on as it comes, as withoutReturn makes it whole. The voice waits for a whole sentence in any case
+ *  (public/index.html, SENTENCE_END), so holding one here costs it nothing. */
+export function returnFilter(say, opening) {
+  let all = "", sent = 0;
+  const pass = (upTo) => {
+    const out = withoutReturn(all.slice(0, upTo), opening);
+    if (out.length > sent) say(out.slice(sent));
+    sent = Math.max(sent, out.length);
+  };
+  return {
+    push(delta) {
+      all += delta;
+      pass(unsettledFrom(all));
+    },
+    flush() {
+      pass(all.length);
+    },
+  };
+}
+
 const string = (v) => (typeof v === "string" ? v.replace(/\s+/g, " ").trim() : "");
 
 /** Whether words to try say again what was said: six words in a row, or all of them when fewer, from a line of hers or
