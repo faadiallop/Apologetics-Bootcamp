@@ -138,6 +138,12 @@ class PaidRunsByHandNameTheirProof(unittest.TestCase):
                                       f"{name}: {job} runs on past a refused proof")
         self.assertEqual(set(paid), {"measure.yml", "release.yml"})
 
+    def test_a_job_skipped_above_the_release_does_not_skip_its_tests(self):
+        jobs = self.jobs("measure.yml")
+        for job in ("full", "confirm"):
+            condition = re.search(r"(?m)^    if:.*$", jobs[job])[0]
+            self.assertIn("!cancelled() && needs.proof.result == 'success' &&", condition, job)
+
     def test_a_proof_link_to_no_run_is_refused_and_files_no_issue(self):
         line = next(l for l in text("release.yml").splitlines() if "actions/runs/$run" in l and "gh api" in l)
         self.assertIn("|| echo '{}' > proof-run.json", line)
