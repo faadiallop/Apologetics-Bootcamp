@@ -46,10 +46,10 @@ describe("knows such an opening by its first words, its helping verb and its sub
   it.each(["And", "Or", "So", "But", "Yet", "Then", "Now", "Well,", "Okay,", "Ok,"])("%s to whom", (word) => cut(`${word} to whom did he pray`));
   it.each(["did", "does", "do", "is", "are", "was", "were", "can", "could", "would", "will", "should", "has", "have", "had"])("%s", (word) => cut(`To whom ${word} they go`));
   it.each(["he", "she", "it", "they", "we", "you", "I", "a Muslim", "an angel", "the man", "his son", "her son", "its writer", "their king", "our Lord",
-    "your book", "my Lord", "this man", "that man", "these men", "those men", "Paul"])("%s", (who) => cut(`To whom did ${who} go`));
+    "your book", "my Lord", "this man", "that man", "these men", "those men", "there one", "all men", "Paul"])("%s", (who) => cut(`To whom did ${who} go`));
 });
 
-// Four reviews of earlier mends: each of these asks one thing, and came out as half a sentence, or lost its question.
+// Reviews of earlier mends: each of these asks one thing, and came out as half a sentence, or lost its question.
 it.each([
   'Try asking him, "To whom did the one who came and was seen speak?"',
   'Try asking him, "To whom did the one who came and was seen, as John says, speak?"',
@@ -67,6 +67,9 @@ it.each([
   'From what Karim just said, and what you showed him, ask, "Which one stands?"',
   'From what he did there, and what he said after, ask him, "Which do you trust?"',
   'From what you have there, and how the Bible says it, ask him, "Which would you keep?"',
+  'From what you have there and what Karim said, ask him, "Which would you keep?"',
+  'From what you have there, and how plainly John says it, ask him, "Which would you keep?"',
+  'From what he did there and what he said after, ask him: \u201CWhich do you trust?\u201D',
   'Try asking him, "About what he did the first time, and what he did the second, who decides?"',
   'Try asking him, "Of what John says was God, and what he says became flesh, are they the same one?"',
   'Try asking him, "To whom did he say that all who believe, and are baptized, will be saved?"',
