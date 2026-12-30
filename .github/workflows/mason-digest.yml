@@ -14,7 +14,7 @@ on:
         type: boolean
         default: true
       before_release:
-        description: Post everything that changed since the last release, for the owner to read before he starts the next (CLAUDE.md).
+        description: Post everything that changed since the last release, for the owner to read as the next goes out (CLAUDE.md).
         required: false
         type: boolean
         default: false
