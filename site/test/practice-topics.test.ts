@@ -269,12 +269,12 @@ describe("a practice's topic, for the kind of member it is played with", () => {
     // Of the other groups, the kinds that stand apart from the rest of their own, since most of its bank is not theirs; and the
     // Jewish kinds, each of whom took up in a talk of Dec 28, 2026, or could, an older row that his list leaves out.
     const apart: Record<string, string> = {
-      "Secular Jew": "that he believes in the God of the Bible, keeps the commandments, or has read Isaiah 53 or the New Testament",
+      "Secular Jew": "that he believes in the God of the Bible, keeps the commandments, goes by what any rabbi says, or has read Isaiah 53 or the New Testament",
       "Traditional Jew": "that he has read the New Testament",
       "Counter-missionary student": "that Israel's suffering atoned for the sins of the nations",
       "Haredi on the street": "that he has read the New Testament, or knows what it says of Jesus, of Paul or of the first believers",
       "Orthodox outreach (Aish)": "that Israel's suffering atoned for the sins of the nations",
-      "Raised Orthodox, now atheist": "that he believes in God, prays or keeps the commandments, or that he was ever taught Isaiah 53 or the New Testament",
+      "Raised Orthodox, now atheist": "that he believes in God, prays or keeps the commandments, that he goes by what any rabbi says, or that he was ever taught Isaiah 53 or the New Testament",
       Agnostic: "that he is an atheist, or that he knows there is no God",
       "Spiritual but not religious": "that he is an atheist, that nothing is there beyond matter, or that death is the end",
       "Anglo-Catholic": "that anyone must venerate an image",
@@ -307,5 +307,17 @@ describe("a practice's topic, for the kind of member it is played with", () => {
     for (const member of ["Cradle Catholic", "Eastern Catholic"]) expect(churches(member), member).toEqual(new Set(["Catholic"]));
     for (const member of ["Convert apologist", "Priest"]) expect(churches(member), member).toEqual(new Set(["Orthodox", "Catholic"]));
     expect(churches("Anglo-Catholic")).toEqual(new Set());
+  });
+});
+
+// Release run 52730696639 (Jewish): a man who had grown up Orthodox and left said on the rabbi topic that he would ask
+// his rabbi, and trusted him over the trainee, which failed the round.
+describe("a Jewish member who follows no rabbi is told that he goes by none", () => {
+  it.each(["Raised Orthodox, now atheist", "Secular Jew"])("%s, on the rabbi topic", (member) => {
+    const got = practiceStart("jewish-people", { topic: "rabbis-forbid", member }, () => 0);
+    if ("error" in got) throw new Error(got.error);
+    const session = newPracticeSession("2026-12-30", got.topic, got.member);
+    session.lines.push({ speaker: "coach", text: "You're on a bench. Here's Ilan. <member>My rabbi would say not to look.</member>" });
+    for (const told of [session.header, memberNote(session)]) expect(told).toContain("goes by what any rabbi says");
   });
 });
