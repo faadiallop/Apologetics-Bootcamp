@@ -1,8 +1,8 @@
 // The time-out hint asks one thing (prompts/practice-on-the-site.md, step 5, and engine.ts, TIME_OUT_HINT). Told
 // so twice, the coach still joined a second ask to it in four of the practice tries of Dec 21, 2026 ("who bears the
 // cost of that, and what does it cost him?"), so the website keeps only the first ask, as the rule says to give it.
-// The reply is passed on as it streams, holding back only the hint from its first "and" or question mark until it
-// ends, so that nothing already heard is taken back.
+// The reply is passed on as it streams, holding back only the hint from its first "and", "or" or question mark until
+// it ends, so that nothing already heard is taken back.
 
 const ASK = "(?:who|whom|whose|what|when|where|why|how|which|did|does|do|is|are|was|were|can|could|would|will|should|has|have|had)";
 const JOINED = new RegExp(`,?\\s+and\\s+${ASK}\\b[^?]*\\?`, "i");
@@ -24,16 +24,30 @@ const JOINS_AN_ASK = new RegExp(`^(?:\\s+and\\s+(?:wh|how)|,\\s+and\\s+(?:wh\\w+
 const LEADS_TO_A_QUOTE = /[,:]\s*["'\u2018\u201C]/;
 const asksToWhom = (part: string) => ASKS_TO_WHOM.test(part.slice(0, 1).toLowerCase() + part.slice(1));
 
+// An offer joined by "or" to a wh- question is a second ask too: "What did you see when you read those passages
+// yourself, or would you be willing to read one with me?" (release run 52730696639). A choice between two answers is
+// one ask and stays: "Was he speaking of himself, or of someone else?".
+const JOINED_OFFER = /,?\s+or\s+(?:would|will|could|can)\s+(?:you|I|we)\b[^?]*\?/i;
+const WH = /^(?:(?:so|but|then|now|well|okay|ok),?\s+)?(?:who|whom|whose|what|when|where|why|how|which)\b/i;
+
+// The clause a join follows, in its parts: an ask may follow a lead-in set off by a comma ("In verse nine, was the nation ...").
+function clauseBefore(hint: string, at: number): string[] {
+  const before = hint.slice(0, at);
+  return before.slice((before.match(CLAUSE_START)?.[0] ?? "").length).trim().split(/,\s*/);
+}
+
+function joinedOffer(hint: string): RegExpExecArray | null {
+  const m = JOINED_OFFER.exec(hint);
+  return m && clauseBefore(hint, m.index).some((part) => WH.test(part) || asksToWhom(part)) ? m : null;
+}
+
 // Each "and" that could join a second ask is weighed in turn, not only the first: release run 51136006893 (Islam)
 // gave "He has granted that the Gospel existed and was in their hands, so try asking him, "Where does the Qur'an say
 // which parts of that Gospel were added and which stayed true?"", where the first "and" is in the lead-in.
 function joinedAsk(hint: string): RegExpExecArray | null {
   const all = new RegExp(JOINED.source, "gi");
   for (let m = all.exec(hint); m; m = all.exec(hint)) {
-    const before = hint.slice(0, m.index);
-    const clause = before.slice((before.match(CLAUSE_START)?.[0] ?? "").length).trim();
-    // The ask may follow a lead-in set off by a comma ("In verse nine, was the nation ...").
-    if (clause.split(/,\s*/).some((part) => ASKS.test(part) || (asksToWhom(part) && JOINS_AN_ASK.test(m![0]) && !LEADS_TO_A_QUOTE.test(m![0])))) return m;
+    if (clauseBefore(hint, m.index).some((part) => ASKS.test(part) || (asksToWhom(part) && JOINS_AN_ASK.test(m![0]) && !LEADS_TO_A_QUOTE.test(m![0])))) return m;
     all.lastIndex = m.index + m[0].search(/\w/); // past the space before this "and", so that it isn't weighed again without its comma
   }
   return null;
@@ -42,7 +56,8 @@ const START = "Time out. Coach here.";
 const END = /\bBack to\b/;
 
 function oneAsk(hint: string): string {
-  const joined = joinedAsk(hint);
+  // The earlier join is cut: it runs to the next question mark, so it takes any later one with it.
+  const joined = [joinedAsk(hint), joinedOffer(hint)].filter((m) => m !== null).sort((a, b) => a.index - b.index)[0];
   let h = joined ? hint.slice(0, joined.index) + "?" + hint.slice(joined.index + joined[0].length) : hint;
   const first = h.indexOf("?");
   if (first >= 0) {
@@ -66,16 +81,16 @@ export function withOneAsk(text: string): string {
 }
 
 /** How much of the reply may be passed on: all of it once the hint has ended, and until then all but the hint from
- *  its first "and" or question mark, where it may still be cut. Before the cut the reply and its cut agree. */
+ *  its first "and", "or" or question mark, where it may still be cut. Before the cut the reply and its cut agree. */
 function passable(text: string, cutText: string): number {
   const at = text.indexOf(START);
   if (at < 0) return text.length;
   const from = at + START.length;
   const hint = text.slice(from);
   if (END.test(hint)) return cutText.length;
-  const and = hint.search(/,?\s+and\b/i);
+  const join = hint.search(/,?\s+(?:and|or)\b/i);
   const ask = hint.indexOf("?");
-  const cut = [and, ask].filter((n) => n >= 0);
+  const cut = [join, ask].filter((n) => n >= 0);
   return cut.length ? from + Math.min(...cut) : Math.max(from, text.length - 4);
 }
 

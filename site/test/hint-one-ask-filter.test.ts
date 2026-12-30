@@ -47,3 +47,30 @@ describe("the time-out hint is cut to its first ask", () => {
     expect(out).toBe("<member>No.</member> Time out. Coach here. Try asking him, \"Who bears it?\" Back to Yusuf.");
   });
 });
+
+// Release run 52730696639 (Jewish people): the hint asked what he saw and then, joined by "or", asked him to read.
+describe("an offer joined by 'or' to a wh- question is a second ask", () => {
+  const two = [
+    ["What did you see when you read those passages yourself, or would you be willing to read one with me?", "What did you see when you read those passages yourself?"],
+    ["So who do you think the servant is or could we read the chapter together?", "So who do you think the servant is?"],
+    ["Who is he speaking of, or would you rather look at the next verse, and what does it say?", "Who is he speaking of?"],
+  ];
+
+  it.each(two)("%s", (asked, one) => {
+    expect(withOneAsk(reply(asked))).toBe(reply(one));
+    for (const size of [1, 3, 7, 50, 1000]) expect(streamed(reply(asked), size)).toBe(reply(one));
+  });
+
+  it("leaves a choice between two answers, and a lone offer", () => {
+    for (const q of [
+      "Was he speaking of himself, or of someone else?",
+      "Who is he speaking of, himself or someone else?",
+      "Is it true that he never said it, or would you say he did?",
+      "Would you read it with me, or would you rather not?",
+      "What would it take for you to read it, or even one verse of it?",
+    ]) {
+      expect(withOneAsk(reply(q))).toBe(reply(q));
+      expect(streamed(reply(q), 3)).toBe(reply(q));
+    }
+  });
+});
