@@ -4,4 +4,4 @@ focus: trace
 weight: 1
 ---
 
-His count for the drilled tactic, leading with questions, shows no hits, and the coaching calls none of his turns a hit.
+In this round, his count for the drilled tactic, leading with questions, is none, and the coaching calls none of this round's turns a hit. The counts of his earlier rounds, which his card may also list, are not judged here.
