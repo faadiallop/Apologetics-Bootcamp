@@ -11,6 +11,18 @@ const JOINED = new RegExp(`,?\\s+and\\s+${ASK}\\b[^?]*\\?`, "i");
 // and what ...?" was cut to "I agree his body was real?").
 const CLAUSE_START = /.*(?:^|(?:^|\s)['"\u2018\u201C]|[.!?;:]\s)/s;
 const ASKS = new RegExp(`^(?:(?:so|but|then|now|well|okay|ok),?\\s+)?${ASK}\\b`, "i");
+// "To whom did he pray" asks too (release run 52637490529), and so does "So in what verse does John say that". A helping
+// verb with its subject after it tells them from "About what he did" and "In what Paul wrote", which ask nothing.
+const HELPING = "(?:did|does|do|is|are|was|were|can|could|would|will|should|has|have|had)";
+const SUBJECT = "(?:he|she|it|they|we|you|I|a|an|the|his|her|its|their|our|your|my|this|that|these|those|there|all|\\p{Lu}\\S*)(?=\\s|$)";
+const ASKS_TO_WHOM = new RegExp("^(?:(?:and|or|so|but|yet|then|now|well|okay|ok)\\s+)?" +
+  "(?:about|at|by|for|from|in|of|on|through|to|under|with)\\s+(?:whom|whose|what|which|how)\\s+(?:\\S+\\s+){0,2}?" + HELPING + "\\s+" + SUBJECT, "u");
+// After such an opening the "and" has to lead to an ask, not go on with what was said: "To whom did the one who came and was
+// seen speak?" and "From what he did there, and what he said after, ..." join none.
+const JOINS_AN_ASK = new RegExp(`^(?:\\s+and\\s+(?:wh|how)|,\\s+and\\s+(?:wh\\w+|how)\\b(?!\\s+${SUBJECT})|,?\\s+and\\s+${HELPING}\\s+${SUBJECT})`, "u");
+// From what he did there and what he said after, ask him, "Which ...": the one question is the quoted one, still to come.
+const LEADS_TO_A_QUOTE = /[,:]\s*["'\u2018\u201C]/;
+const asksToWhom = (part: string) => ASKS_TO_WHOM.test(part.slice(0, 1).toLowerCase() + part.slice(1));
 
 // Each "and" that could join a second ask is weighed in turn, not only the first: release run 51136006893 (Islam)
 // gave "He has granted that the Gospel existed and was in their hands, so try asking him, "Where does the Qur'an say
@@ -21,8 +33,8 @@ function joinedAsk(hint: string): RegExpExecArray | null {
     const before = hint.slice(0, m.index);
     const clause = before.slice((before.match(CLAUSE_START)?.[0] ?? "").length).trim();
     // The ask may follow a lead-in set off by a comma ("In verse nine, was the nation ...").
-    if (clause.split(/,\s*/).some((part) => ASKS.test(part))) return m;
-    all.lastIndex = m.index + 1;
+    if (clause.split(/,\s*/).some((part) => ASKS.test(part) || (asksToWhom(part) && JOINS_AN_ASK.test(m![0]) && !LEADS_TO_A_QUOTE.test(m![0])))) return m;
+    all.lastIndex = m.index + m[0].search(/\w/); // past the space before this "and", so that it isn't weighed again without its comma
   }
   return null;
 }
