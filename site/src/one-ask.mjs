@@ -18,6 +18,13 @@ const LEAD_IN = /^.*\b(?:ask|asking|question)\b[^'"\u2018\u201C]*\s['"\u2018\u20
 const OPENS_QUOTED = new RegExp(`^.*?,\\s+['"\u2018\u201C](?=${BEGINS_AN_ASK.source.slice(1)})`, "is");
 const CLOSES = /^["'\u201D\u2019]/;
 
+// Words quoted whole inside the question, whose own "and" joins no ask: "Where John says 'the Word was with God and was
+// God,' who is the Word with?". A quotation in which another opens is not taken, since a second ask may stand between two.
+const INSIDE = "(?=\\p{L})(?:(?!(?<![\\p{L}\\p{N}])['\"\\u201C\\u2018](?=\\p{L}))[^?])*?(?<=\\S)";
+const QUOTED_WHOLE = new RegExp("(?<![\\p{L}\\p{N}])(?:" + [["'", "'"], ['"', '"'], ["\u201C", "\u201D"], ["\u2018", "\u2019"]]
+  .map(([open, close]) => open + INSIDE + close).join("|") + ")(?!\\p{L})", "gu");
+const unquoted = (question) => question.replace(QUOTED_WHOLE, (q) => "_".repeat(q.length));
+
 /** The question alone: the words up to the question mark, less those that lead into it. */
 function questionIn(words, after) {
   if (LEAD_IN.test(words)) return words.replace(LEAD_IN, "");
@@ -34,7 +41,7 @@ export function secondAsk(hint) {
   const words = hint.slice(0, end);
   const question = questionIn(words, hint.slice(end + 1));
   const from = words.length - question.length;
-  for (const and of question.matchAll(AND_ASK)) {
+  for (const and of unquoted(question).matchAll(AND_ASK)) {
     if (question.slice(0, and.index).split(CLAUSE_BREAK).some((clause) => BEGINS_AN_ASK.test(clause.trimStart()))) return from + and.index;
   }
   return -1;

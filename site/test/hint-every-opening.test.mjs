@@ -52,6 +52,8 @@ describe("a hint that asks one thing is said whole", () => {
     'Try asking him, "To him who overcomes he gives a crown, and what is that crown?"',
     'From what he said, stay calm and have him explain, "What did he mean?"',
     'From what he said, stay calm and have him explain, "To whom did he pray?"',
+    `Try asking him, "Where John says 'the Word was with God and was God,' who is the Word with?"`,
+    `Try asking him, "Who is it that says, 'I am he who lives and was dead'?"`,
   ])("%s", (hint) => says(hint, hint));
 });
 
