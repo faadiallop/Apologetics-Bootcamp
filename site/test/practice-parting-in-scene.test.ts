@@ -17,3 +17,13 @@ describe("a member who wants to break off does it from the scene", () => {
     expect(step).toContain("sooner if the member would break off or the person says goodbye, end it");
   });
 });
+
+// Release run 52730696639 (Latter-day Saints): the scene said he had just finished raking leaves, and he left the talk
+// with "I've got to get back to these leaves now", which failed the round.
+describe("a member who breaks off does not go back to a job the scene says is finished", () => {
+  it("is told so where his lines are ruled, in the part the member is given", () => {
+    const step = practice.split("\n").find((l: string) => l.startsWith("4. "))!;
+    expect(step).toContain("The scene's words hold: a job it says he has finished is not one he goes back to.");
+    expect(practiceSystem("latter-day-saints", "member").join("\n")).toContain(step);
+  });
+});
