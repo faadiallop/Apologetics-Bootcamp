@@ -22,7 +22,7 @@ export function askClaudeCode(body, claude = process.env.CLAUDE_BIN || "claude",
     const thinking = body.thinking?.type === "disabled" ? { MAX_THINKING_TOKENS: "0" } : {};
     const child = spawn(claude, args, { env: { ...process.env, ...thinking }, stdio: ["pipe", "pipe", "pipe"] });
     let out = "", err = "";
-    child.stdout.on("data", (d) => (out += d));
+    child.stdout.setEncoding("utf8").on("data", (d) => (out += d));
     child.stderr.on("data", (d) => (err += d));
     child.on("error", reject);
     const said = () => {

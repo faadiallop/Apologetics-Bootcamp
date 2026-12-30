@@ -5,8 +5,9 @@
 export function keepLog(program) {
   let log = "";
   const keep = (d) => { log = (log + d).slice(-20_000); };
-  program.stdout.on("data", keep);
-  program.stderr.on("data", keep);
+  // As text, so that a character whose bytes come in two pieces is read whole, here and by whoever listens after.
+  program.stdout.setEncoding("utf8").on("data", keep);
+  program.stderr.setEncoding("utf8").on("data", keep);
   program.log = () => log;
   return program;
 }
