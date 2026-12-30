@@ -65,6 +65,10 @@ describe("a member's leave never takes him back to something the scene names", (
     [PANEL, "<member>Forgive me, I\u2019d better head back to the interfaith panel.</member>", "<member>Forgive me, I'll leave it there.</member>"],
     [PANEL, "<member>I'll have to get back to the panel now.</member>", "<member>I'll leave it there.</member>"],
     [PANEL, "<member>I have to get back to the panel, but you make a fair point.</member>", "<member>I'll leave it there, but you make a fair point.</member>"],
+    // Words before his "I" that govern nothing, "I'll" with "now", and an "and" that begins no clause of its own.
+    [PANEL, "<member>I'm afraid I have to get back to the panel now.</member>", "<member>I'm afraid I'll leave it there.</member>"],
+    [PANEL, "<member>I'll head back to the panel now.</member>", "<member>I'll leave it there.</member>"],
+    [STALL, "<member>I have to get back to my stall and sell these.</member>", "<member>I'll leave it there.</member>"],
   ])("says his leave for him, heard and kept alike", async (scene, reply, want) => {
     for (const size of [1, 3, 7, 500]) {
       expect(await turn(scene, reply, size)).toEqual({ heard: want, sent: want, kept: want });

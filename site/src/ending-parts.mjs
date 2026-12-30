@@ -506,10 +506,12 @@ const READ = /^(?:qur'?an|quran|koran|bible|scriptures?|gospels?|torah|tanakh|te
 // 52843470894). So the website says that part of his line itself, in words that fit any place. The thing he names must
 // end the clause, so that "get back to the texts before I answer" stands.
 const GOES_BACK = new RegExp(
-  // His "I" opens the sentence or a clause of its own, never one that "if", "I don't think" or "he says" governs.
-  "(?<=^[\\s\"'“(]*(?:(?:and|but|so|well|now),?\\s+)?|[,;:\\u2014]\\s*(?:(?:and|but|so)\\s+)?)" +
-  "\\bI(?:'ll|'d|'ve|'m| will| have| had| would| am)?(?: (?:really|probably|also|just))? (?:must|need to|have to|got to|gotta|should|ought to|better|had better|going to|gonna)" +
-  "(?: really)? (?:get|head|run) back (?:to|into)(?: (?:the|my|our|this|these|that))?((?: [\\p{L}'-]+){1,2}?)(?: (?:now|soon|then|again))?(?=\\s*(?:[.,;:!?\\u2026\\u2014]|$)|\\s+(?:so|but|and)\\b)", "iu");
+  // Never an "I" that "if", "I don't think" or "he says" governs: cut from there, the sentence comes out garbled.
+  "(?<!\\b(?:if|when|whenever|unless|whether|before|after|until|till|while|once|as|says|said|thinks|how|what|where|why|which|you think|(?:don't|do not)(?: \\p{L}+)? think|not that|not saying)\\s+(?:that\\s+)?)" +
+  // "I'll" or "I will" with no "have to" or "need to" counts only with "now": "I'll get back to the texts" is a promise.
+  "\\bI(?:(?:'ll|'d|'ve|'m| will| have| had| would| am)?(?: (?:really|probably|also|just))? (?:must|need to|have to|got to|gotta|should|ought to|better|had better|going to|gonna)(?: really)?" +
+  "|(?:'ll| will)(?: (?:really|just))?(?=[^,.;:!?]* now\\b))" +
+  " (?:get|head|run) back (?:to|into)(?: (?:the|my|our|this|these|that))?((?: [\\p{L}'-]+){1,2}?)(?: (?:now|soon|then|again|today|tonight|later))?(?=\\s*(?:[.,;:!?\\u2026\\u2014]|$)|\\s+(?:so|but|and)\\b)", "iu");
 
 /** The reply with each sentence of his that goes back to something the scene names ending, from that "I", in his leave
  *  as the website says it. opening: the site's first reply, which sets the scene. */
@@ -519,9 +521,10 @@ export function withoutReturn(reply, opening) {
     const found = GOES_BACK.exec(sentence.replace(/\u2019/g, "'"));
     const named = found ? words(found[1]).map((w) => w.replace(/'s$/, "")) : [];
     if (!named.some((w) => scenic.has(w)) || READ.test(named.at(-1))) return sentence;
-    // What he goes on to say after "but" or "and" is kept; a "so I'll leave it there" is not said twice.
+    // A clause of its own after a comma is kept. "and hand these out" is not one, and "so I'll leave it there" is not
+    // said twice.
     const rest = sentence.slice(found.index + found[0].length);
-    return `${sentence.slice(0, found.index)}I'll leave it there${/^,?\s*(?:but|and)\b/i.test(rest) ? rest : "." + sentence.match(/\s*$/)[0]}`;
+    return `${sentence.slice(0, found.index)}I'll leave it there${/^,\s*(?:but|and\s+(?:I|you|it|we|thank))\b/i.test(rest) ? rest : "." + sentence.match(/\s*$/)[0]}`;
   };
   return String(reply).replace(/(<member>)([\s\S]*?)(?=<\/member>|$)/g, (_, mark, line) => mark + line.replace(/[^.!?\u2026]+(?:[.!?\u2026]+["'\u2019\u201d)]*|$)\s*/g, stay));
 }
