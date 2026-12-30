@@ -1,11 +1,10 @@
-import { spawn } from "node:child_process";
 import { cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
 import { LIVE, LOCAL, PRACTICE, TRAINING, site, turn } from "./coach-turn";
 import type { Bridge, Said } from "./coach-turn";
+import { freePort, runRound } from "./round";
 
 // Blueprint #391, C4: a round's report gives the coach asked for, the model that answered, the cost, the largest
 // request, and the times to the first word and to the first whole sentence, without Claude Code's own start.
@@ -39,14 +38,6 @@ describe("C4: the site's log of a turn", () => {
 });
 
 describe("C4: a round's report", () => {
-  const freePort = () => new Promise<number>((resolve) => {
-    const server = createServer();
-    server.listen(0, "127.0.0.1", () => {
-      const { port } = server.address() as { port: number };
-      server.close(() => resolve(port));
-    });
-  });
-
   /** The report of a round (rounds/run.mjs) whose copy of the site writes these lines and stops. */
   const report = async (logged: object[]) => {
     const dir = join(root, "site");
@@ -57,14 +48,8 @@ describe("C4: a round's report", () => {
     writeFileSync(join(dir, "node_modules", "wrangler", "bin", "wrangler.js"),
       `if (process.argv[2] === "dev") { process.stdout.write(${JSON.stringify(lines)}); setTimeout(() => process.exit(1), 1500); }\n`);
     const out = join(dir, "report.json");
-    const port = await freePort();
-    const text = await new Promise<string>((resolve) => {
-      const child = spawn(process.execPath, [join(dir, "rounds", "run.mjs"), "--port", String(port), "--coach", "haiku:low", "--out", out],
-        { cwd: dir, env: { ...process.env, CLAUDE_BIN: process.execPath, CLAUDE_CONFIG_DIR: join(root, "claude-config") }, timeout: 90_000 });
-      let text = "";
-      child.stdout.on("data", (d) => (text += d));
-      child.on("close", () => resolve(text));
-    });
+    const { stdout: text } = await runRound(dir, await freePort(), ["--coach", "haiku:low", "--out", out],
+      { env: { CLAUDE_CONFIG_DIR: join(root, "claude-config") } });
     return { text, json: JSON.parse((await import("node:fs")).readFileSync(out, "utf8")) };
   };
 
