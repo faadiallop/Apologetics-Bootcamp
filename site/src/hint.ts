@@ -4,8 +4,36 @@
 // The reply is passed on as it streams, holding back only the hint from its first "and" or question mark until it
 // ends, so that nothing already heard is taken back.
 
-import { joinedAsk } from "./one-ask.mjs";
+const ASK = "(?:who|whom|whose|what|when|where|why|how|which|did|does|do|is|are|was|were|can|could|would|will|should|has|have|had)";
+const JOINED = new RegExp(`,?\\s+and\\s+${ASK}\\b[^?]*\\?`, "i");
+// The clause an "and" follows: from the last opening quote, or the last sentence break, before it. Only when that
+// clause is itself an ask is the "and" joining a second ask (release run 51044175882: "I agree his body was real,
+// and what ...?" was cut to "I agree his body was real?").
+const CLAUSE_START = /.*(?:^|(?:^|\s)['"\u2018\u201C]|[.!?;:]\s)/s;
+const ASKS = new RegExp(`^(?:(?:so|but|then|now|well|okay|ok),?\\s+)?${ASK}\\b`, "i");
+// "To whom did he pray" asks too (release run 52637490529), and so does "In what verse does John say so". The helping verb
+// with its subject after it tells them from "About what he did" and "In what Paul wrote", which ask nothing.
+const ASKS_TO_WHOM = new RegExp("^(?:about|at|by|for|from|in|of|on|through|to|under|with)\\s+(?:whom|whose|what|which|how)\\s+(?:\\S+\\s+){0,2}?" +
+  "(?:did|does|do|is|are|was|were|can|could|would|will|should|has|have|had)\\s+(?:he|she|it|they|we|you|I|the|his|her|their|your|this|that|these|those|there|\\p{Lu}\\S*)(?=\\s|$)", "u");
+// After such an opening the "and" has to follow a comma or lead to a question word: "To whom did the one who came and was
+// seen speak?" asks one thing.
+const JOINS_AFTER_IT = /^(?:,|\s+and\s+(?:wh|how))/i;
+const asksToWhom = (part: string) => ASKS_TO_WHOM.test(part.slice(0, 1).toLowerCase() + part.slice(1));
 
+// Each "and" that could join a second ask is weighed in turn, not only the first: release run 51136006893 (Islam)
+// gave "He has granted that the Gospel existed and was in their hands, so try asking him, "Where does the Qur'an say
+// which parts of that Gospel were added and which stayed true?"", where the first "and" is in the lead-in.
+function joinedAsk(hint: string): RegExpExecArray | null {
+  const all = new RegExp(JOINED.source, "gi");
+  for (let m = all.exec(hint); m; m = all.exec(hint)) {
+    const before = hint.slice(0, m.index);
+    const clause = before.slice((before.match(CLAUSE_START)?.[0] ?? "").length).trim();
+    // The ask may follow a lead-in set off by a comma ("In verse nine, was the nation ...").
+    if (clause.split(/,\s*/).some((part) => ASKS.test(part) || (asksToWhom(part) && JOINS_AFTER_IT.test(m![0])))) return m;
+    all.lastIndex = m.index + 1;
+  }
+  return null;
+}
 const START = "Time out. Coach here.";
 const END = /\bBack to\b/;
 

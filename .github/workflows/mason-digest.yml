@@ -39,7 +39,6 @@ jobs:
         site/coach.json
         site/src/ending*
         site/src/hint.ts
-        site/src/one-ask.mjs
         site/src/practice.ts
         site/src/point-check.ts
         measure/pins.json
