@@ -4,10 +4,10 @@ import { practiceSystem } from "../src/materials";
 
 // Release run 52637490529 (Islam): stopped at his own table, the member said "I must be on my way now". The training's
 // rule on this never reached a practice, which said only that he may leave.
-describe("a member who ends the talk himself ends it from the scene", () => {
-  it("is told so at the step on the end, in the part the member is given", () => {
-    const step = practice.split("\n").find((l: string) => l.startsWith("6. "))!;
-    expect(step).toContain("one in his own place (his table, his door, his church) stays there");
+describe("a member who wants to break off does it from the scene", () => {
+  it("is told so where his lines are ruled, in the part the member is given", () => {
+    const step = practice.split("\n").find((l: string) => l.startsWith("4. "))!;
+    expect(step).toContain("one at his own table, door or church has nowhere to go");
     expect(practiceSystem("islam", "member").join("\n")).toContain(step);
   });
 });

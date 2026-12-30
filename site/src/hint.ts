@@ -4,39 +4,15 @@
 // The reply is passed on as it streams, holding back only the hint from its first "and" or question mark until it
 // ends, so that nothing already heard is taken back.
 
-const ASK = "(?:who|whom|whose|what|when|where|why|how|which|did|does|do|is|are|was|were|can|could|would|will|should|has|have|had)";
-const JOINED = new RegExp(`,?\\s+and\\s+${ASK}\\b[^?]*\\?`, "i");
-// The clause an "and" follows: from the last opening quote, or the last sentence break, before it. Only when that
-// clause is itself an ask is the "and" joining a second ask (release run 51044175882: "I agree his body was real,
-// and what ...?" was cut to "I agree his body was real?").
-const CLAUSE_START = /.*(?:^|(?:^|\s)['"\u2018\u201C]|[.!?;:]\s)/s;
-// A first ask opens in more ways than a second is joined: "To whom did he pray, and how does he ...?" went out whole
-// (release run 52637490529). The round's check knows the same openings (rounds/practice-shape.mjs).
-const ASKS = new RegExp(
-  "^(?:(?:and|or|so|but|yet|then|now|well|okay|ok),?\\s+)?" +
-  "(?:(?:about|at|by|for|from|in|of|on|through|to|under|with)\\s+(?=wh|how))?" +
-  `(?:${ASK}|am|may|might|must|shall|\\w+n['\u2019]t)\\b`, "i");
+import { secondAsk } from "./one-ask.mjs";
 
-// Each "and" that could join a second ask is weighed in turn, not only the first: release run 51136006893 (Islam)
-// gave "He has granted that the Gospel existed and was in their hands, so try asking him, "Where does the Qur'an say
-// which parts of that Gospel were added and which stayed true?"", where the first "and" is in the lead-in.
-function joinedAsk(hint: string): RegExpExecArray | null {
-  const all = new RegExp(JOINED.source, "gi");
-  for (let m = all.exec(hint); m; m = all.exec(hint)) {
-    const before = hint.slice(0, m.index);
-    const clause = before.slice((before.match(CLAUSE_START)?.[0] ?? "").length).trim();
-    // The ask may follow a lead-in set off by a comma ("In verse nine, was the nation ...").
-    if (clause.split(/,\s*/).some((part) => ASKS.test(part))) return m;
-    all.lastIndex = m.index + 1;
-  }
-  return null;
-}
 const START = "Time out. Coach here.";
 const END = /\bBack to\b/;
+const JOINS = /[\s,;\u2014\u2026-]*$/; // what sets a joined "and" off from the ask before it
 
 function oneAsk(hint: string): string {
-  const joined = joinedAsk(hint);
-  let h = joined ? hint.slice(0, joined.index) + "?" + hint.slice(joined.index + joined[0].length) : hint;
+  const and = secondAsk(hint);
+  let h = and < 0 ? hint : hint.slice(0, and).replace(JOINS, "") + hint.slice(hint.indexOf("?", and));
   const first = h.indexOf("?");
   if (first >= 0) {
     const rest = h.slice(first + 1);
@@ -58,6 +34,8 @@ export function withOneAsk(text: string): string {
   return text.slice(0, from) + (end < 0 ? cut : cut.replace(/\s*$/, " ") + text.slice(from + end));
 }
 
+const HELD = 8; // the last letters of a hint are held back, since " \u2014 and" may be on its way
+
 /** How much of the reply may be passed on: all of it once the hint has ended, and until then all but the hint from
  *  its first "and" or question mark, where it may still be cut. Before the cut the reply and its cut agree. */
 function passable(text: string, cutText: string): number {
@@ -66,10 +44,10 @@ function passable(text: string, cutText: string): number {
   const from = at + START.length;
   const hint = text.slice(from);
   if (END.test(hint)) return cutText.length;
-  const and = hint.search(/,?\s+and\b/i);
+  const and = hint.search(/[\s,;\u2014\u2026-]*\band\b/i);
   const ask = hint.indexOf("?");
   const cut = [and, ask].filter((n) => n >= 0);
-  return cut.length ? from + Math.min(...cut) : Math.max(from, text.length - 4);
+  return cut.length ? from + Math.min(...cut) : Math.max(from, text.length - HELD);
 }
 
 /** Passes the reply on as it comes, with its hint cut to one ask. */
