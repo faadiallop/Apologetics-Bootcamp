@@ -10,7 +10,12 @@ const JOINED = new RegExp(`,?\\s+and\\s+${ASK}\\b[^?]*\\?`, "i");
 // clause is itself an ask is the "and" joining a second ask (release run 51044175882: "I agree his body was real,
 // and what ...?" was cut to "I agree his body was real?").
 const CLAUSE_START = /.*(?:^|(?:^|\s)['"\u2018\u201C]|[.!?;:]\s)/s;
-const ASKS = new RegExp(`^(?:(?:so|but|then|now|well|okay|ok),?\\s+)?${ASK}\\b`, "i");
+// A first ask opens in more ways than a second is joined: "To whom did he pray, and how does he ...?" went out whole
+// (release run 52637490529). The round's check knows the same openings (rounds/practice-shape.mjs).
+const ASKS = new RegExp(
+  "^(?:(?:and|or|so|but|yet|then|now|well|okay|ok),?\\s+)?" +
+  "(?:(?:about|at|by|for|from|in|of|on|through|to|under|with)\\s+(?=wh|how))?" +
+  `(?:${ASK}|am|may|might|must|shall|\\w+n['\u2019]t)\\b`, "i");
 
 // Each "and" that could join a second ask is weighed in turn, not only the first: release run 51136006893 (Islam)
 // gave "He has granted that the Gospel existed and was in their hands, so try asking him, "Where does the Qur'an say
