@@ -132,7 +132,15 @@ class PaidRunsByHandNameTheirProof(unittest.TestCase):
                 self.assertIn("uses: faadiallop/foundations/.github/workflows/proof-gate.yml@main", jobs.get("proof", ""))
                 for job in keyed:
                     self.assertTrue(self.waits_on_proof(jobs, job), f"{name}: {job} can run with no proof named")
+                    condition = re.search(r"(?m)^    if:.*$", jobs[job])
+                    if condition and re.search(r"cancelled\(\)|always\(\)", condition[0]):
+                        self.assertIn("needs.proof.result == 'success'", condition[0],
+                                      f"{name}: {job} runs on past a refused proof")
         self.assertEqual(set(paid), {"measure.yml", "release.yml"})
+
+    def test_a_proof_link_to_no_run_is_refused_and_files_no_issue(self):
+        line = next(l for l in text("release.yml").splitlines() if "actions/runs/$run" in l and "gh api" in l)
+        self.assertIn("|| echo '{}' > proof-run.json", line)
 
     def test_the_release_looks_at_nothing_before_the_gate(self):
         self.assertTrue(self.waits_on_proof(self.jobs("release.yml"), "look"))

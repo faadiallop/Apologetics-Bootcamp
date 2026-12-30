@@ -91,6 +91,7 @@ def evaluate(expr, event, inputs):
 def one(e, event, inputs):
     e = re.sub(r"secrets\.(\w+)", lambda m: f"S.get({m.group(1)!r})", e)
     e = re.sub(r"inputs\.([\w-]+)", lambda m: f"I.get({m.group(1)!r})", e)
+    e = re.sub(r"needs\.[\w-]+\.result", "'success'", e).replace("cancelled()", "False")
     e = e.replace("github.event_name", "E")
     e = re.sub(r"\b(?:github|steps)\.[\w.-]+", "'x'", e)
     e = e.replace("&&", " and ").replace("||", " or ")

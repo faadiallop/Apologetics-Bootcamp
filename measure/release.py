@@ -841,23 +841,31 @@ def proof_run(proof, repo):
 
 def unproved(proof, failures, releases, run, sha):
     """Why a release may not start after a stopped one with this proof line, or "" where it may. A release was
-    stopped where one filed a release-failed issue after the last record of a release that went out. A whole
-    release is never the cheapest proof of its mend: what failed is run alone on the commit to be released, and the
-    line links to that run, which passed; or the line says why the cheaper check is not used."""
+    stopped where one filed a release-failed issue after the last record of a release that went out; the step for a
+    database change is filed by one that did go out. A whole release is never the cheapest proof of its mend: what
+    failed is run alone on the commit to be released, and the line links to that run, which passed; or the line says
+    why the cheaper check is not used. Where the checks were what failed, the free checks' own run is that proof."""
     def filed(issues):
-        return [i["created_at"] for i in issues if i.get("pull_request") is None]
+        return [i for i in issues if i.get("pull_request") is None]
 
-    last = max(filed(releases), default="")
-    if not any(when_filed > last for when_filed in filed(failures)):
+    last = max((i["created_at"] for i in filed(releases)), default="")
+    stops = [i for i in filed(failures)
+             if i["created_at"] > last and "<!-- release-failure schema " not in (i.get("body") or "")]
+    if not stops:
         return ""
-    if re.search(r"\. Not used because \S", proof or "") and "this run" not in (proof or "").split(".")[0]:
+    newest = max(stops, key=lambda i: i["created_at"])
+    accepted = PROOF_RUNS
+    if "<!-- release-failure checks " in (newest.get("body") or ""):
+        accepted += (".github/workflows/checks.yml",)
+    if (re.search(r"\. Not used because \S", proof or "", re.I)
+            and not re.match(r"\s*Cheapest proof:\s*this run\b", proof, re.I)):
         return ""
     if (run.get("conclusion") == "success" and run.get("head_sha") == sha
-            and str(run.get("path", "")).split("@")[0] in PROOF_RUNS):
+            and str(run.get("path", "")).split("@")[0] in accepted):
         return ""
     return ("The last release was stopped, so another whole release is not the cheapest proof of its mend, and nothing "
-            f"was spent. Run what failed, alone, on {sha[:8]} (site-round.yml with its practice or replay box, or "
-            'measure.yml with its tests box), and give "Cheapest proof: <that run>, which passed: <its link>". Or '
+            f"was spent. Run what failed, alone, on {sha[:8]} (site-round.yml with its practice or replay box, "
+            'measure.yml with its tests box, or the checks where they were what failed), and give "Cheapest proof: <that run>, which passed: <its link>". Or '
             'say why none can: "Cheapest proof: <check>. Not used because <why>".')
 
 

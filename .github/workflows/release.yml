@@ -148,7 +148,7 @@ jobs:
           gh api "repos/$GITHUB_REPOSITORY/issues?labels=$FAILED_LABEL&state=all&per_page=30" > failures.json
           run="$(python3 measure/release.py proof-run "$PROOF")"
           echo '{}' > proof-run.json
-          if [ -n "$run" ]; then gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run" > proof-run.json; fi
+          if [ -n "$run" ]; then gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run" > proof-run.json || echo '{}' > proof-run.json; fi
           unproved="$(python3 measure/release.py unproved "$PROOF" failures.json releases.json proof-run.json "$next")"
           if [ -n "$unproved" ]; then echo "$unproved" | tee -a "$GITHUB_STEP_SUMMARY"; exit 0; fi
           { echo "prepare=true"; echo "sha=$next"; echo "base=$main"; echo "coach=$coach"; } >> "$GITHUB_OUTPUT"

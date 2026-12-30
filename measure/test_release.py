@@ -381,6 +381,7 @@ def evaluate(expr, event, inputs):
     if e.startswith("${{"):
         e = e[3:-2]
     e = re.sub(r"inputs\.([\w-]+)", lambda m: f"I.get({m.group(1)!r})", e)
+    e = re.sub(r"needs\.[\w-]+\.result", "'success'", e).replace("cancelled()", "False")
     e = e.replace("github.event_name", "E").replace("&&", " and ").replace("||", " or ")
     e = re.sub(r"!(?!=)", " not ", e)
     return eval(e, {"__builtins__": {}}, {"E": event, "I": inputs})  # noqa: S307 (our own workflow files)
@@ -538,6 +539,25 @@ class ProofAfterAStoppedRelease(unittest.TestCase):
         self.assertEqual(self.why(first, failures=[]), "")
         self.assertEqual(self.why(first, failures=[{"created_at": "2026-12-19T10:00:00Z"}]), "")
         self.assertEqual(self.why(first, failures=[{**self.STOPPED[0], "pull_request": {}}]), "")
+
+    def stopped_at(self, stage, when="2026-12-30T10:00:00Z"):
+        return {"created_at": when, "body": f"Text.\n\n<!-- release-failure {stage} {self.SHA} -->"}
+
+    def test_the_checks_own_run_proves_the_mend_only_where_the_checks_stopped_it(self):
+        run = {**self.GOOD, "path": ".github/workflows/checks.yml"}
+        self.assertEqual(self.why(self.LINK, run, failures=[self.stopped_at("checks")]), "")
+        self.assertNotEqual(self.why(self.LINK, run, failures=[self.stopped_at("gate")]), "")
+        self.assertNotEqual(self.why(self.LINK, run, failures=[
+            self.stopped_at("checks", "2026-12-29T10:00:00Z"), self.stopped_at("gate")]), "")
+
+    def test_the_step_for_a_database_change_is_no_stopped_release(self):
+        first = "Cheapest proof: this run, of the new teaching."
+        schema = release.failure("schema", self.SHA, "b" * 40, "u")[1]
+        self.assertEqual(self.why(first, failures=[{"created_at": "2026-12-30T10:00:00Z", "body": schema}]), "")
+        self.assertNotEqual(self.why(first, failures=[self.stopped_at("gate")]), "")
+
+    def test_a_check_whose_name_holds_this_run_still_counts_as_another_check(self):
+        self.assertEqual(self.why("Cheapest proof: a replay of this run's ending. Not used because it replays no member."), "")
 
     def test_the_run_is_read_from_a_link_to_this_repo_alone(self):
         self.assertEqual(release.proof_run(self.LINK, "o/r"), "12")

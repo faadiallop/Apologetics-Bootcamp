@@ -13,11 +13,13 @@ This repo is the true copy of the apologetics boot camp skill, and the only copy
 
 Every run of `release.yml` or `measure.yml` started by hand takes one line in its `proof` box and starts nothing without it (the rule: `domain-principles`, step 8, in faadiallop/foundations). The same line comes before a paid run made any other way, such as `site-round.yml`, `measure/run_tests.py` or `claude plugin eval` on this machine: write it where the run is reported. `site-round.yml` has no `proof` box yet, since its form holds ten and `main`'s workflow checker allows no more.
 
+Until a release carries this to `main`, `release.yml` there has no `proof` box: start it without `-f proof`, run the failed part alone first all the same, and write the line on the `release-failed` issue.
+
 - `Cheapest proof: this run, of <what it proves>.`
 - `Cheapest proof: <check>, which passed: <run link or command>.`
 - `Cheapest proof: <check>. Not used because <why>.`
 
-The cheapest first: a script check or a code test, which cost nothing; then the one failed part (`site-round.yml --ref next` with `round=none` and `practice=group:topic`, about $1.40 for the icon practice; or a replay of kept endings, `replay=<run id>`, under its cap); then the named conversation tests (`measure.yml` with `tests`); and only then a whole release. After a stopped release, `release.yml` itself refuses a line that neither links a passing run of `site-round.yml` or `measure.yml` on the commit it would release, nor says why the check named is not used. None of these asks for the owner's yes.
+The cheapest first: a script check or a code test, which cost nothing; then the one failed part (`site-round.yml --ref next` with `round=none` and `practice=group:topic`, about $1.40 for the icon practice; or a replay of kept endings, `replay=<run id>`, under its cap); then the named conversation tests (`measure.yml` with `tests`); and only then a whole release. After a stopped release, `release.yml` itself refuses a line that neither links a passing run of `site-round.yml` or `measure.yml` on the commit it would release, nor says why the check named is not used; where the checks were what stopped it, a passing run of `checks.yml` on that commit counts too. None of these asks for the owner's yes.
 
 ## Releasing
 

@@ -100,7 +100,8 @@ jobs:
 
   full:
     needs: proof
-    if: ${{ !inputs.confirm && !inputs.grader_check }}
+    # Named, so that a job skipped above the caller does not skip the tests with it.
+    if: ${{ !cancelled() && needs.proof.result == 'success' && !inputs.confirm && !inputs.grader_check }}
     name: Conversation tests (part ${{ matrix.part }} of 4)
     strategy:
       fail-fast: false
@@ -251,7 +252,7 @@ jobs:
   # there has failed twice, and stops the release (release.py gate).
   confirm:
     needs: proof
-    if: inputs.confirm
+    if: ${{ !cancelled() && needs.proof.result == 'success' && inputs.confirm }}
     name: Conversation tests (run again what failed)
     runs-on: ubuntu-latest
     timeout-minutes: 120
