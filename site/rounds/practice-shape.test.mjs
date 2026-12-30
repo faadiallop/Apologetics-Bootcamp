@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { withOneAsk } from "../src/hint";
-import { asksOneThing, hintOf, isTheirs, practiceShapeChecks } from "./practice-shape.mjs";
+import { asksOneThing, hintOf, isTheirs, mayAskTwoThings, practiceShapeChecks } from "./practice-shape.mjs";
 
 // The hints the graders failed on Dec 21, 2026, and ones they passed.
 const failed = [
@@ -14,8 +14,9 @@ const failed = [
   'Try asking him, "So who wrote it down and why did they keep it?"',
   'Try asking him, "You asked about Paul. Who taught him that, and where did he hand it on?"',
 ];
-// Two asks that src/hint.ts leaves whole: it takes the words quoted, or the "St.", for the question's beginning, or does
-// not see where the first ask begins.
+// Two asks that the site's rule (src/one-ask.mjs) leaves whole: it takes the words quoted, or the "St.", for the question's
+// beginning, or does not see where the first ask begins. Until Dec 29, 2026 a round failed on them, and one like them
+// stopped a release (run 52637490529). Now it only tells of them.
 const missedByTheSite = [
   `Try asking him, "What did Jesus mean by 'I am', and why did they pick up stones?"`,
   `Try asking him, 'What did Jesus mean by 'I am', and why did they pick up stones?'`,
@@ -46,9 +47,19 @@ const passed = [
 ];
 
 describe("practice shape checks", () => {
-it("fails a hint that asks two things, and passes one that asks one", () => {
-  for (const h of [...failed, ...missedByTheSite]) expect(asksOneThing(h), h).toBe(false);
+it("fails a hint that the site was to cut, and passes one that asks one thing", () => {
+  for (const h of failed) expect(asksOneThing(h), h).toBe(false);
   for (const h of passed) expect(asksOneThing(h), h).toBe(true);
+});
+
+it("tells of a second ask that the site's rule does not see, and fails nothing on it", () => {
+  for (const h of missedByTheSite) {
+    expect(mayAskTwoThings(h), h).toBe(true);
+    const [check] = practiceShapeChecks([{ sent: "Time out.", reply: `Time out. Coach here. ${h} Back to Tom.` }]);
+    expect(check.pass, h).toBe(true);
+    expect(check.detail).toContain(`perhaps two asks, which fails nothing: ${h}`);
+  }
+  for (const h of passed) expect(mayAskTwoThings(h), h).toBe(false);
 });
 
 it("finds nothing to fail in a hint once the site has cut it to its first ask", () => {

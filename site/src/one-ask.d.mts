@@ -1,1 +1,1 @@
-export function secondAsk(hint: string): number;
+export function joinedAsk(hint: string): RegExpExecArray | null;

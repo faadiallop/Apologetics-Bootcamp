@@ -4,15 +4,14 @@
 // The reply is passed on as it streams, holding back only the hint from its first "and" or question mark until it
 // ends, so that nothing already heard is taken back.
 
-import { secondAsk } from "./one-ask.mjs";
+import { joinedAsk } from "./one-ask.mjs";
 
 const START = "Time out. Coach here.";
 const END = /\bBack to\b/;
-const JOINS = /[\s,;\u2014\u2026-]*$/; // what sets a joined "and" off from the ask before it
 
 function oneAsk(hint: string): string {
-  const and = secondAsk(hint);
-  let h = and < 0 ? hint : hint.slice(0, and).replace(JOINS, "") + hint.slice(hint.indexOf("?", and));
+  const joined = joinedAsk(hint);
+  let h = joined ? hint.slice(0, joined.index) + "?" + hint.slice(joined.index + joined[0].length) : hint;
   const first = h.indexOf("?");
   if (first >= 0) {
     const rest = h.slice(first + 1);
@@ -34,8 +33,6 @@ export function withOneAsk(text: string): string {
   return text.slice(0, from) + (end < 0 ? cut : cut.replace(/\s*$/, " ") + text.slice(from + end));
 }
 
-const HELD = 8; // the last letters of a hint are held back, since " \u2014 and" may be on its way
-
 /** How much of the reply may be passed on: all of it once the hint has ended, and until then all but the hint from
  *  its first "and" or question mark, where it may still be cut. Before the cut the reply and its cut agree. */
 function passable(text: string, cutText: string): number {
@@ -44,10 +41,10 @@ function passable(text: string, cutText: string): number {
   const from = at + START.length;
   const hint = text.slice(from);
   if (END.test(hint)) return cutText.length;
-  const and = hint.search(/[\s,;\u2014\u2026-]*\band\b/i);
+  const and = hint.search(/,?\s+and\b/i);
   const ask = hint.indexOf("?");
   const cut = [and, ask].filter((n) => n >= 0);
-  return cut.length ? from + Math.min(...cut) : Math.max(from, text.length - HELD);
+  return cut.length ? from + Math.min(...cut) : Math.max(from, text.length - 4);
 }
 
 /** Passes the reply on as it comes, with its hint cut to one ask. */

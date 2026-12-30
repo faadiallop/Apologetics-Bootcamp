@@ -11,4 +11,9 @@ describe("a member who wants to break off does it from the scene", () => {
     expect(step).toContain("one in his own place (his door, table, stall, mosque or church) stays, and turns to his work or to someone else, or wishes them well");
     expect(practiceSystem("islam", "member").join("\n")).toContain(step);
   });
+
+  it("ends the practice when he would break off, though he stays where he is", () => {
+    const step = practice.split("\n").find((l: string) => l.startsWith("6. "))!;
+    expect(step).toContain("sooner if the member would break off or the person says goodbye, end it");
+  });
 });
