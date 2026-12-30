@@ -87,7 +87,7 @@ Claude syncs this repo for you, so there is nothing to upload. Plugins need a pa
 
 ## Changing the skills
 
-This repo is the source. Make every change here, as a pull request into `next`; a release, started by the owner, moves `main` to `next` once every check and the measure pass (`measure/PLAN.md`, section 7), and Claude picks it up at its next sync. Don't edit the installed copies in Claude: a sync would replace them. One other copy is kept in step with `main`: your saved copy of each skill, which `CLAUDE.md` tells Claude to update after each release.
+This repo is the source. Make every change here, as a pull request into `next`; a release, which needs no yes from the owner, moves `main` to `next` once every check and the measure pass (`measure/PLAN.md`, section 7), and Claude picks it up at its next sync. Don't edit the installed copies in Claude: a sync would replace them. One other copy is kept in step with `main`: your saved copy of each skill, which `CLAUDE.md` tells Claude to update after each release.
 
 `plugin.json` has no `version` on purpose. Without one, each commit counts as a new version; with a fixed one, installed copies stay as they are until it's raised.
 
