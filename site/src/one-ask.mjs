@@ -14,18 +14,25 @@ const BEGINS_AN_ASK = new RegExp(
 const CLAUSE_BREAK = /[,\u2014\u2026]['"\u2019\u201D]?\s*|[.!:;]['"\u2019\u201D]?\s+|(?:^|\s)['"\u2018\u201C]/;
 // "Try asking him, '" or "Stay with one question: '", up to the mark that opens the question.
 const LEAD_IN = /^.*\b(?:ask|asking|question)\b[^'"\u2018\u201C]*\s['"\u2018\u201C]/is;
-// Where it names no asking: up to the last sentence's end, or to a mark that opens a question after a comma ("have him explain, '").
-const BEFORE = /^.*(?:[.!:;]\s|,\s+['"\u2018\u201C](?=(?:Who(?:m|se)?|What|Where|When|Why|How|Which|Did|Does|Do|Is|Are|Was|Were|Can|Could|Would|Will|Should|Has|Have|Had)\b))/s;
+// Where the lead-in names no asking ("Stay calm and have him explain, '"): up to the first mark that opens an ask after a comma.
+const OPENS_QUOTED = new RegExp(`^.*?,\\s+['"\u2018\u201C](?=${BEGINS_AN_ASK.source.slice(1)})`, "is");
+const CLOSES = /^["'\u201D\u2019]/;
 
-/** Where the "and" that joins a second ask to the hint's first stands, or -1. Only the question is searched: what
- *  follows its lead-in or, where it has none, the last sentence or quoted question, up to the question mark. An "and" in the words before
- *  the question, or after a statement in it, joins none: "He just said logic is immaterial, like numbers, and would be
- *  here whether humans were here or not. Try asking him, ..." stopped release run 51769552166. */
+/** The question alone: the words up to the question mark, less those that lead into it. */
+function questionIn(words, after) {
+  if (LEAD_IN.test(words)) return words.replace(LEAD_IN, "");
+  const last = words.replace(/^.*[.!:;]\s/s, "");
+  return CLOSES.test(after) ? last.replace(OPENS_QUOTED, "") : last;
+}
+
+/** Where the "and" that joins a second ask to the hint's first stands, or -1. Only the question is searched:
+ *  an "and" in the words before it, or after a statement in it, joins none. "He just said logic is immaterial, like
+ *  numbers, and would be here whether humans were here or not. Try asking him, ..." stopped release run 51769552166. */
 export function secondAsk(hint) {
   const end = hint.indexOf("?");
   if (end < 0) return -1;
   const words = hint.slice(0, end);
-  const question = words.replace(LEAD_IN.test(words) ? LEAD_IN : BEFORE, "");
+  const question = questionIn(words, hint.slice(end + 1));
   const from = words.length - question.length;
   for (const and of question.matchAll(AND_ASK)) {
     if (question.slice(0, and.index).split(CLAUSE_BREAK).some((clause) => BEGINS_AN_ASK.test(clause.trimStart()))) return from + and.index;

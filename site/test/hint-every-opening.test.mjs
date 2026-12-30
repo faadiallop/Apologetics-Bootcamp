@@ -38,7 +38,8 @@ describe("a second ask is cut off however the first opens", () => {
 it.each([
   ["What is he, and who sent him?", "What is he?"],
   ["To whom did he pray, and how does he speak?", "To whom did he pray?"],
-])("cuts one with no words before its question: %s", (hint, first) => says(hint, first));
+  ['Stay calm and have him explain, "To whom did he pray, and how does he speak?"', 'Stay calm and have him explain, "To whom did he pray?"'],
+])("cuts one whose lead-in names no asking: %s", (hint, first) => says(hint, first));
 
 // The review of the first mend: with the new openings known, an "and" in the lead-in took the whole question with it.
 describe("a hint that asks one thing is said whole", () => {
@@ -50,6 +51,7 @@ describe("a hint that asks one thing is said whole", () => {
     'Try asking him, "I agree that he prayed, and what did he ask for?"',
     'Try asking him, "To him who overcomes he gives a crown, and what is that crown?"',
     'From what he said, stay calm and have him explain, "What did he mean?"',
+    'From what he said, stay calm and have him explain, "To whom did he pray?"',
   ])("%s", (hint) => says(hint, hint));
 });
 
@@ -57,4 +59,10 @@ it("says a hint with no question mark whole", () => {
   const hint = "Ask him to whom Jesus prayed and what he asked for.";
   expect(withOneAsk(reply(hint))).toBe(reply(hint));
   for (const size of [1, 3, 40]) expect(streamed(reply(hint), size)).toBe(reply(hint));
+});
+
+it("does not take a second ask for part of the lead-in, when it quotes a question", () => {
+  const hint = `Have him explain, "What did he mean, and why did he say, 'Who do you say I am'?"`;
+  expect(asksOneThing(hint)).toBe(false);
+  expect(asksOneThing(hintOf(withOneAsk(reply(hint))))).toBe(true);
 });
