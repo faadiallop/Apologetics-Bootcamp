@@ -159,8 +159,7 @@ function opening(parts: EndingParts, pick: Pick): string {
 export function coaching(parts: EndingParts, pick: Pick = pickBy(parts), again = false): string {
   const say = sayer(pick);
   const out = [opening(parts, pick)];
-  // A claim whose answer was left out (src/ending-parts.mjs) is not named: there is nothing to say of it.
-  const told = parts.claim && parts.answer ? parts.told : null;
+  const told = parts.claim ? parts.told : null;
   if (told) out.push(say(told === "left" ? "toWorkOn" : "claim", quoted(parts.claim)));
   if (told === "left") {
     if (parts.nextWords && !sameLine(parts.nextWords, parts.worked)) out.push(say("nextWords", quoted(cleanQuote(parts.nextWords))));
