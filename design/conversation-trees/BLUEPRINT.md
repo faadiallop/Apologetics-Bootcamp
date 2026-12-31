@@ -8,6 +8,8 @@ This builds the page form and its links whole, for any group, with two linked pa
 
 **Status: filed as #666, which governs.** This is the earlier copy, and lacks the owner's decisions of Dec 31, 2026.
 
+**Every pull request that adds an SOP also adds it to the practice conversations** (the owner, Dec 31, 2026), and any that lacks this is to be updated. PR 682 does it for The First Reciter (commit 7cf47de): a practice topic on the site, with its page given to the coach (`TOPIC_PAGES` in `site/src/materials.ts`). Here, T2 does it for iddah and T4 for Aisha. The open group drafts, #590, #596 and #599, already add practice topics for their groups.
+
 Left out: pages for the other 34 topics, which follow by blueprints of their own once these two have been used; the staged training, which keeps its one SOP for each group; the other new topics of #616; and the drafts #590, #595, #596 and #599, which are not touched. Nothing reaches a trainee until a release that the owner starts.
 
 The pick's branch also holds the Iddah page, the shared base, the checks of a page and of its links with their 23 planted faults, the recorded sayings with their sources, and the Qur'an verses used. The build carries these over and writes none of them again.
