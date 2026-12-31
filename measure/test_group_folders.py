@@ -18,7 +18,7 @@ SKILL = os.path.join(ROOT, "skills", "apologetics-boot-camp")
 SOPS = os.path.join(SKILL, "sops")
 SHARED = {"00-overview-and-template.md", "01-methodology-questioning-them-to-death.md",
           "20-response-bank.md", "21-training-plans.md"}
-# A group's further SOPs, which training does not yet load.
+# A group's further topic pages, which training does not load.
 MORE_SOPS = {"islam": {"30-islam-ibn-masud.md"}}
 
 
@@ -32,10 +32,9 @@ class EachGroupHasAFolder(unittest.TestCase):
         for group, (_, _, number) in coverage.GROUPS.items():
             folder = os.path.join(SOPS, group)
             self.assertTrue(os.path.isdir(folder), group)
-            others = {f"22-more-responses-{group}.md"} | MORE_SOPS.get(group, set())
-            self.assertEqual(sorted(set(os.listdir(folder)) - others), sorted([
+            self.assertEqual(sorted(set(os.listdir(folder)) - {f"22-more-responses-{group}.md"}), sorted([
                 f"{number}-{group}.md", f"20-response-bank-{group}.md", f"21-training-plans-{group}.md",
-                "fixed-pieces.md"]), group)
+                "fixed-pieces.md", *MORE_SOPS.get(group, ())]), group)
 
     def test_only_the_shared_files_are_left_at_the_top(self):
         top = {n for n in os.listdir(SOPS) if os.path.isfile(os.path.join(SOPS, n))}

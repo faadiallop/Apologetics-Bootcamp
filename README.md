@@ -29,7 +29,7 @@ skills/
         21-training-plans-islam.md     Stage-by-stage drills and pass lines
         22-more-responses-islam.md     More of what members say, for practice; every new row goes at its end
         fixed-pieces.md                Drafts of what every trainee hears the same way (openings, lessons); said as written once approved
-        30-islam-ibn-masud.md          A second SOP: The First Reciter (Ibn Mas'ud's 92:3); not yet in training
+        30-islam-ibn-masud.md          A conversation tree: The First Reciter (Ibn Mas'ud's 92:3); not yet in training
       jehovahs-witnesses/
         11-jehovahs-witnesses.md       The Bread of Life
         20-response-bank-jehovahs-witnesses.md
