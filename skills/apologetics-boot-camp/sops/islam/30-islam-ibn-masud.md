@@ -36,6 +36,7 @@
 | --- | --- | --- | --- |
 | Those words were Qur'an, and they were cancelled | "Then let's ask who knew what had been cancelled." | Bukhari 4944; Muslim 824 | N3 |
 | It was one of the seven ahruf, left out when one was kept | "Then let's be clear about what was left out." | Bukhari 4992; Bukhari 4987 | N4 |
+| It was a gloss, his own explanation and not Qur'an | "Alqama heard him recite it that way. A gloss adds words to explain, and this wording has fewer words than yours." | Bukhari 4944; Muslim 824 | N5 |
 | The meaning is the same | "The sense may be close. But I'm asking about the words, since you recite them as God's own." | Bukhari 4944 | N4 |
 | A report of one or two men cannot make Qur'an | "Then let's look at those two men." | Bukhari 4944 | N5 |
 | Ours is his: Asim's reading comes through Ibn Mas'ud | "Then two lines from him disagree, and the one in Bukhari and Muslim has the other words." | Bukhari 4944; Muslim 824 | N5 |
