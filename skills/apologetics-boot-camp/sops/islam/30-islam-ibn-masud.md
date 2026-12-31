@@ -28,7 +28,7 @@
 
 **Support:** Bukhari 3758; Bukhari 4944; Muslim 824
 
-**What differs:** today's Qur'an has "And He who created the male and the female" (Q 92:3). Ibn Mas'ud and Abu al-Darda recited "By the male and the female" (Bukhari 4944). *Ma khalaqa* are the words for "who created." Ahmad 3422, the last-review report below, says only "Abdullah"; Ibn Hajar, the best known commentator on Bukhari, names him as Ibn Mas'ud (*Fath al-Bari* 9:44–45, under Sources to show him).
+**What differs:** today's Qur'an has "And He who created the male and the female" (Q 92:3). Ibn Mas'ud and Abu al-Darda recited "By the male and the female" (Bukhari 4944). *Ma khalaqa* are the words for "who created." Ahmad 3422, the last-review report below, says only "Abdullah"; al-Nasa'i's version of the same report, as Ibn Hajar quotes it in his commentary on Bukhari, names Ibn Mas'ud (*Fath al-Bari* 9:44–45, under Sources to show him).
 
 **Avoid:** Don't say that Muhammad called Ibn Mas'ud the best; Umar says that of Ubayy. Don't say that every line from Ibn Mas'ud has the short wording, or that no one recited the longer one then. Don't say that today's wording never came through Ibn Mas'ud; Asim and Hamza trace their reading to him. After a flat reply, add no "either ... or"; it gives him a way out.
 
@@ -87,7 +87,7 @@ Read on Dec 31, 2026. Grades are as each page quotes them.
 - [Bukhari 4944](https://sunnah.com/bukhari:4944) and [Muslim 824](https://sunnah.com/muslim:824a), the short wording and Abu al-Darda's oath
 - [Muslim 2462](https://sunnah.com/muslim:2462), Ibn Mas'ud holds to his reading
 - [Ahmad 3422](https://hadithunlocked.com/ahmad:3422) and [Ahmad 2494](https://hadithunlocked.com/ahmad:2494), the last review, both graded sound by al-Arna'ut
-- Ibn Hajar (died 1449), *Fath al-Bari*, his commentary on Bukhari, [vol. 9, p. 44](https://shamela.ws/book/1673/5133) and [p. 45](https://shamela.ws/book/1673/5134), Arabic. Ahmad 3422 says only "Abdullah". Ibn Hajar quotes the same exchange as al-Nasa'i has it, with the reading named as that of «ابْنِ أُمِّ عَبْدٍ - يَعْنِي عَبْدَ اللَّهِ بْنَ مَسْعُودٍ», "Ibn Umm Abd, meaning Abdullah ibn Mas'ud", and with the end «فَحَضَرَ ذَلِكَ ابْنُ مَسْعُودٍ فَعَلِمَ مَا نُسِخَ مِنْ ذَلِكَ وَمَا بُدِّلَ», "Ibn Mas'ud was present for that, and knew what was cancelled of it and what was changed." He calls its chain sound. The English is Claude's translation, not a published one
+- Ibn Hajar (died 1449), *Fath al-Bari*, his commentary on Bukhari, [vol. 9, p. 44](https://shamela.ws/book/1673/5133) and [p. 45](https://shamela.ws/book/1673/5134), Arabic. Ahmad 3422 says only "Abdullah". Ibn Hajar quotes the same exchange as al-Nasa'i has it, with the reading named as that of «ابْنِ أُمِّ عَبْدٍ - يَعْنِي عَبْدَ اللَّهِ بْنَ مَسْعُودٍ», "Ibn Umm Abd, meaning Abdullah ibn Mas'ud", and with the end «فَحَضَرَ ذَلِكَ ابْنُ مَسْعُودٍ فَعَلِمَ مَا نُسِخَ مِنْ ذَلِكَ وَمَا بُدِّلَ», "Ibn Mas'ud was present for that, and knew what was cancelled of it and what was changed." The page does not say whose the words after "meaning" are; the name at the end stands in the report itself. Ibn Hajar calls the chain of al-Nasa'i's report sound. The English is Claude's translation, not a published one
 - [Bukhari 4987](https://sunnah.com/bukhari:4987), Uthman's copies and the burning
 - [Bukhari 4992](https://sunnah.com/bukhari:4992), the seven ahruf
 - [Bukhari 5005](https://sunnah.com/bukhari:5005), Ubayy
@@ -102,5 +102,5 @@ What his side says:
 - Most companions read the longer wording, and Ali and Ibn Abbas the shorter: [Ibn Atiyya on 92:3](https://quran-tafsir.net/atia/sura92-aya3.html)
 - Some readings left out of Uthman's copy had explanation set beside the verses: [Yaqeen Institute](https://yaqeeninstitute.org/read/blog/the-uthmanic-codex-understanding-how-the-quran-was-preserved), reporting al-Baqillani
 - Today's wording comes through him: al-Anbari, in [al-Qurtubi on 92:3](https://quran.ksu.edu.sa/tafseer/qortobi/sura92-aya3.html)
-- Today's reading is the last review's: Samura, [al-Hakim 2940](https://en.tohed.com/hadith/mustadrak-hakim/2940/)
-- Both readings can be called the last, since the two reviews of the final year may have had one each: Ibn Hajar, [*Fath al-Bari* 9:45](https://shamela.ws/book/1673/5134), on the same page as the report above
+- Today's reading is the last review's: Samura, [al-Hakim 2940](https://en.tohed.com/hadith/mustadrak-hakim/2940/). Ibn Hajar calls its chain good, and also cites Ubayda al-Salmani, that Uthman's text agrees with the last review ([*Fath al-Bari* 9:44](https://shamela.ws/book/1673/5133))
+- Today's reading and Ibn Mas'ud's can each be called the last, since the two reviews of the final year may have had one each: Ibn Hajar, [*Fath al-Bari* 9:45](https://shamela.ws/book/1673/5134), on the same page as the end of the report above
