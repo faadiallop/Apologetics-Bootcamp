@@ -18,6 +18,8 @@ SKILL = os.path.join(ROOT, "skills", "apologetics-boot-camp")
 SOPS = os.path.join(SKILL, "sops")
 SHARED = {"00-overview-and-template.md", "01-methodology-questioning-them-to-death.md",
           "20-response-bank.md", "21-training-plans.md"}
+# A group's further SOPs, which training does not yet load.
+MORE_SOPS = {"islam": {"30-islam-ibn-masud.md"}}
 
 
 def read(*parts):
@@ -30,7 +32,8 @@ class EachGroupHasAFolder(unittest.TestCase):
         for group, (_, _, number) in coverage.GROUPS.items():
             folder = os.path.join(SOPS, group)
             self.assertTrue(os.path.isdir(folder), group)
-            self.assertEqual(sorted(set(os.listdir(folder)) - {f"22-more-responses-{group}.md"}), sorted([
+            others = {f"22-more-responses-{group}.md"} | MORE_SOPS.get(group, set())
+            self.assertEqual(sorted(set(os.listdir(folder)) - others), sorted([
                 f"{number}-{group}.md", f"20-response-bank-{group}.md", f"21-training-plans-{group}.md",
                 "fixed-pieces.md"]), group)
 
