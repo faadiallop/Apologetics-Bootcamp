@@ -8,6 +8,7 @@ Muhammad told his followers to learn the Qur'an from Ibn Mas'ud before anyone el
 | SOP name | The First Reciter |
 | Main sources | Sahih al-Bukhari, Sahih Muslim, Musnad Ahmad |
 | Editions quoted | Bible: BSB. Qur'an: Translation by Talal Itani, [ClearQuran.com](https://clearquran.com) ([CC BY-ND 4.0](https://creativecommons.org/licenses/by-nd/4.0/)). Arabic as each source gives it; English of the hadith is this SOP's own |
+| Sources | Each report in the argument, the fork tree and the answers links to the page where it was read, to show him. All are listed at the end |
 | Status | Draft. Not yet in boot camp training: it has no response bank, training plan or fixed pieces |
 | Last reviewed | Dec 31, 2026 |
 
@@ -22,7 +23,7 @@ Muhammad told his followers to learn the Qur'an from Ibn Mas'ud before anyone el
 1. "Is the Qur'an you recite exactly what Muhammad taught, letter for letter?"
 2. "Whom did Muhammad tell you to learn it from?"
 3. "How do you recite the third verse of Surat al-Layl?"
-4. "Would you read how Ibn Mas'ud recited it?" (Bukhari 4944)
+4. "Would you read how Ibn Mas'ud recited it?" ([Bukhari 4944](https://sunnah.com/bukhari:4944))
 5. **"When Ibn Mas'ud recited it that way, was he reciting the Qur'an or not?"**
 6. If yes: **"Why do you have a different Qur'an from the first reciter Muhammad named?"** If no: "Was Abu al-Darda lying, mistaken or right?" The fork tree takes it from there.
 
@@ -79,7 +80,7 @@ Two words are absent, *wa ma khalaqa*. In today's wording the oath is by the Cre
 
 Muhammad died in 632. Many reciters fell at Yamama that December, and Abu Bakr had Zayd ibn Thabit, a young scribe, gather the Qur'an into one copy. That copy stayed with Abu Bakr, then Umar, then Umar's daughter Hafsa. [4][5]
 
-Under Umar, Ibn Mas'ud went to teach in Kufa, in Iraq, and Abu al-Darda to Damascus. It was after Muhammad's death, in Syria, that Abu al-Darda asked Alqama, Ibn Mas'ud's student, how his teacher recited Sura 92, and swore to the short wording. [6][7][8]
+Under Umar, Ibn Mas'ud went to teach in Kufa, in Iraq, and Abu al-Darda to Damascus. Alqama, born in Muhammad's lifetime but never meeting him, studied under Ibn Mas'ud in Kufa. [17] It was after Muhammad's death, in Syria, that Abu al-Darda asked Alqama, Ibn Mas'ud's student, how his teacher recited Sura 92, and swore to the short wording. [6][7][8]
 
 Around 650, armies from Syria and Iraq fell out over how to recite. Uthman had Zayd's team copy Hafsa's pages into one standard, sent copies to the provinces, and ordered every other copy or sheet burned. Ibn Mas'ud objected that he had been passed over for a man who was still unborn when he became a Muslim, and told the people of Iraq to keep their copies back. Some report that he later came round. He died in Medina about 653. [3][9][10][11]
 
@@ -112,26 +113,27 @@ The claim it answers: "Our Qur'an is what Muhammad taught, letter for letter. No
 
 #### Premise 1: Muhammad named Ibn Mas'ud first among those to learn the Qur'an from
 
-- Bukhari 3758: "Learn the Qur'an from four," and "he began with" Ibn Mas'ud.
-- Muslim 2462: Ibn Mas'ud says he took over seventy suras from the Prophet's mouth, and the narrator heard no companion reject his reading.
+- [Bukhari 3758](https://sunnah.com/bukhari:3758): "Learn the Qur'an from four," and "he began with" Ibn Mas'ud.
+- [Muslim 2462](https://sunnah.com/muslim:2462): Ibn Mas'ud says he took over seventy suras from the Prophet's mouth, and the narrator heard no companion reject his reading.
 
 #### Premise 2: After Muhammad died, Ibn Mas'ud's reading of 92:3 lacked two words, and Abu al-Darda swore Muhammad recited it so
 
-- Bukhari 4944 and Muslim 824: Alqama recites the short wording as Ibn Mas'ud's. Abu al-Darda swears he heard the Prophet recite it that way, and will not follow those who want him to say *wa ma khalaqa*.
-- Ibn Atiyya names Ali, Ibn Abbas, Ibn Mas'ud, Abu al-Darda, Alqama and Ibn Mas'ud's companions as reciting it.
+- [Bukhari 4944](https://sunnah.com/bukhari:4944) and [Muslim 824](https://sunnah.com/muslim:824a): Alqama recites the short wording as Ibn Mas'ud's. Abu al-Darda swears he heard the Prophet recite it that way, and will not follow those who want him to say *wa ma khalaqa*.
+- [Ibn Atiyya](https://quran-tafsir.net/atia/sura92-aya3.html) names Ali, Ibn Abbas, Ibn Mas'ud, Abu al-Darda, Alqama and Ibn Mas'ud's companions as reciting it.
+- **When.** Alqama was born in Muhammad's lifetime but never met him, and [studied under Ibn Mas'ud in Kufa](https://islamansiklopedisi.org.tr/alkame-b-kays). [Umar sent Ibn Mas'ud there](https://en.wikipedia.org/wiki/Abd_Allah_ibn_Mas%27ud) about ten years after Muhammad died. So Ibn Mas'ud was still teaching the short wording then, years after the last review.
 
 Mind who says what. For this verse it is Abu al-Darda who says he heard it from Muhammad. Of Ibn Mas'ud the report says that he recited it so.
 
 #### Premise 3: Every recognized reading today has the two words
 
-- The list of differences among the ten readers shows none in these words.
-- Ibn Atiyya: most companions read the longer wording.
+- The list of differences among the [ten readers](https://www.nquran.com/ar/index.php?group=tb1&tpath=2&sorano=92&ayano=3) shows none in these words.
+- [Ibn Atiyya](https://quran-tafsir.net/atia/sura92-aya3.html): most companions read the longer wording.
 
 **So today's Qur'an does not read as the first teacher Muhammad named recited it.**
 
 #### Premise 4: The short wording was not cancelled, and the two men were not mistaken
 
-- **Not cancelled.** Ahmad 3422: the Qur'an was reviewed with the Prophet twice in his last year, and Ibn Mas'ud saw it, "so he knew what was cancelled from it and what was changed" (فَعَلِمَ مَا نُسِخَ مِنْهُ وَمَا بُدِّلَ). Ahmad 2494: Ibn Abbas says the last reading was Ibn Mas'ud's, not Zayd's. Al-Arna'ut grades both sound. Both come from Ibn Abbas, so this has one companion's witness.
+- **Not cancelled.** [Ahmad 3422](https://hadithunlocked.com/ahmad:3422): the Qur'an was reviewed with the Prophet twice in his last year, and Ibn Mas'ud saw it, "so he knew what was cancelled from it and what was changed" (فَعَلِمَ مَا نُسِخَ مِنْهُ وَمَا بُدِّلَ). [Ahmad 2494](https://hadithunlocked.com/ahmad:2494): Ibn Abbas says the last reading was Ibn Mas'ud's, not Zayd's. Al-Arna'ut grades both sound. Both come from Ibn Abbas, so this has one companion's witness.
 - **Not mistaken.** Two men recited the same words, and one swore to hearing them from Muhammad.
 
 **So either Muhammad taught words today's Qur'an lacks, or the first teacher he named, and Abu al-Darda with him, taught wrong words.**
@@ -143,11 +145,11 @@ Each premise against their best answer.
 | Premise | Their best answer | What the answer does | Verdict |
 | --- | --- | --- | --- |
 | 1 | "He praised four men, not every word of one." | True, and the man named first is still the one in question. | Firm |
-| 2 | Al-Anbari: Hamza and Asim pass down today's wording from Ibn Mas'ud, and many outweigh one. | It does not remove the report in Bukhari and Muslim. It shows two lines from Ibn Mas'ud that disagree. | Firm on their own collections, though al-Anbari rejects the report |
-| 3 | None. | The ten readers all have the longer wording. | Firm |
+| 2 | [Al-Anbari](https://quran.ksu.edu.sa/tafseer/qortobi/sura92-aya3.html): Hamza and Asim pass down today's wording from Ibn Mas'ud, and many outweigh one. | It does not remove the report in Bukhari and Muslim. It shows two lines from Ibn Mas'ud that disagree. | Firm on their own collections, though al-Anbari rejects the report |
+| 3 | None. | The [ten readers](https://www.nquran.com/ar/index.php?group=tb1&tpath=2&sorano=92&ayano=3) all have the longer wording. | Firm |
 | First conclusion | Follows from 1 to 3. | Nothing to answer. | **Sound** |
 | 4, not mistaken | "Qur'an is known only by mass transmission. Two men can err." | Their strongest answer. A Muslim who holds it does not contradict himself. It costs him reliance on the man Muhammad named first, for this verse. | **Contested** |
-| 4, not cancelled | Ibn Hajar: perhaps it was cancelled and the news did not reach Abu al-Darda. Samura: people said today's reading is that of the last review. | Ahmad 3422 says Ibn Mas'ud knew what was cancelled. They must set it aside or weigh another report above it. | Strong, but one report against another |
+| 4, not cancelled | [Ibn Hajar](https://islamqa.info/ar/answers/446076): perhaps it was cancelled and the news did not reach Abu al-Darda. [Samura](https://en.tohed.com/hadith/mustadrak-hakim/2940/): people said today's reading is that of the last review. | [Ahmad 3422](https://hadithunlocked.com/ahmad:3422) says Ibn Mas'ud knew what was cancelled. They must set it aside or weigh another report above it. | Strong, but one report against another |
 
 **The verdict.**
 
@@ -161,8 +163,8 @@ Claim what the argument proves. Say "your first teacher recited something else; 
 
 - **One verse.** More examples let him pick the weakest and answer that.
 - **Let him read** the reports in his own sources, on his own phone.
-- **Say only what the reports say.** "The first of four Muhammad named," not "the best": Umar calls Ubayy the best reciter (Bukhari 5005).
-- **Don't say** that Ibn Mas'ud's line kept only the short wording (Asim and Hamza trace today's to him), that Alqama met Abu al-Darda after Uthman's copies (Abu al-Darda died in 652, about when they went out), or that Zayd's finding two verses with one man (Bukhari 4986) breaks their rule (they answer that many had those verses by heart).
+- **Say only what the reports say.** "The first of four Muhammad named," not "the best": Umar calls Ubayy the best reciter ([Bukhari 5005](https://sunnah.com/bukhari:5005)).
+- **Don't say** that Ibn Mas'ud's line kept only the short wording (Asim and Hamza trace today's to him), that Alqama met Abu al-Darda after Uthman's copies (Abu al-Darda died in 652, about when they went out), or that Zayd's finding two verses with one man ([Bukhari 4986](https://sunnah.com/bukhari:4986)) breaks their rule (they answer that many had those verses by heart).
 - **Grant what is true.** His scholars know this reading and have answers.
 
 #### Question plan
@@ -170,8 +172,8 @@ Claim what the argument proves. Say "your first teacher recited something else; 
 This follows Methodology: Questioning Them to Death. First get three things on the table, then take the fork he chooses.
 
 1. **Gather.** "What do you believe about how the Qur'an was kept?" Get his claim in his own words, and whether he means letter for letter.
-2. **Commit.** "Whom did Muhammad tell you to learn the Qur'an from?" If he doesn't know, ask him to look up Bukhari 3758 and read it aloud.
-3. **Set the verse.** "How do you recite 92:3?" Then: "Would you read Bukhari 4944?" Let him read it himself.
+2. **Commit.** "Whom did Muhammad tell you to learn the Qur'an from?" If he doesn't know, ask him to look up [Bukhari 3758](https://sunnah.com/bukhari:3758) and read it aloud.
+3. **Set the verse.** "How do you recite 92:3?" Then: "Would you read [Bukhari 4944](https://sunnah.com/bukhari:4944)?" Let him read it himself.
 4. **Lead** with the first fork below. Ask one question, then wait.
 
 #### The fork tree
@@ -182,12 +184,12 @@ Each branch ends **Closed** (every way out costs him something he holds) or **Op
 
 - **"Yes, it was Qur'an."** Ask: "Then why do you have a different Qur'an from the first reciter Muhammad named?" (The wording of this question is still being worked out.)
   - **"Those words were cancelled."** Ask: "Did Ibn Mas'ud know they were cancelled?"
-    - *"No."* "Ibn Abbas says he was at the last review and knew what was cancelled (Ahmad 3422). Was Ibn Abbas wrong?" If he weighs Samura's report above it: **Open.** It is one report against another. Say so, and stop pressing.
-    - *"Yes, and he still recited them."* "Then did the first teacher Muhammad named teach cancelled words as Qur'an?" **Closed,** unless he supposes that Ibn Mas'ud told his students the words were cancelled. Ask where any report says so.
+    - *"No."* "Ibn Abbas says he was at the last review and knew what was cancelled ([Ahmad 3422](https://hadithunlocked.com/ahmad:3422)). Was Ibn Abbas wrong?" If he weighs [Samura](https://en.tohed.com/hadith/mustadrak-hakim/2940/)'s report above it: **Open.** It is one report against another. Say so, and stop pressing.
+    - *"Yes, and he still recited them."* "Then did the first teacher Muhammad named teach cancelled words as Qur'an?" He did teach them after Muhammad: [Alqama learned from him in Kufa](https://islamansiklopedisi.org.tr/alkame-b-kays). **Closed,** unless he supposes that Ibn Mas'ud told his students the words were cancelled. Ask where any report says so.
   - **"It was one of the seven ways, and Uthman kept one."** Ask: "So God revealed words that are not in your Qur'an?"
     - *"Yes."* **Closed** against "nothing is missing." A scholar who never claimed that is not caught by it. Ask him: "Who could drop them against the first teacher?" He will say the companions agreed. "Did Ibn Mas'ud?" Some report that he did later: **Open.**
     - *"No, they are in another reading."* "Which of the ten?" None has them. **Closed.**
-  - **"His own students passed on today's words, so he taught both."** Ask: "Did he tell them both were right?" He can say the Prophet taught Umar and Hisham differently (Bukhari 4992): **Open.** Come back to "Why is one of the two not in yours?"
+  - **"His own students passed on today's words, so he taught both."** Ask: "Did he tell them both were right?" He can say the Prophet taught Umar and Hisham differently ([Bukhari 4992](https://sunnah.com/bukhari:4992)): **Open.** Come back to "Why is one of the two not in yours?"
 - **"No, it was not Qur'an."** Ask: "Abu al-Darda swore the Prophet recited it that way. Was he lying, mistaken or right?"
   - **"Lying."** "Will you say that of a companion, in Sahih Muslim?" **Closed.** He will hardly say it.
   - **"Mistaken."** "He and Ibn Mas'ud, mistaken in the same words?" He will say: people err, and the Qur'an is kept by mass transmission. Ask: "Mass transmitted after the other copies were burned?" He will say: many had it by heart before the burning. **Open.** This is his strongest ground. It still costs him the first teacher for this verse. Name that cost once, and go to Christ. (This is where a talk about Uthman's burning would join.)
@@ -195,31 +197,32 @@ Each branch ends **Closed** (every way out costs him something he holds) or **Op
 - **"The report is weak."** "It is in Bukhari and in Muslim. Which of them is wrong?" **Closed** for most Sunnis, though al-Anbari did set the report aside as one against many. If he does the same, take the "mistaken" branch.
 - **"I don't know."** Offer to read the report together another day, and go to Christ. That is not a lost conversation.
 
-**The tension to leave with him.** He cannot hold all three: Ibn Mas'ud knew what was cancelled; Ibn Mas'ud was right to recite these words; nothing Muhammad left as Qur'an is missing. Each open branch gives up one of the first two, so ask which he gives up.
+**The tension to leave with him.** He cannot hold all three: Ibn Mas'ud knew what was cancelled; Ibn Mas'ud was right to recite these words; nothing Muhammad left as Qur'an is missing. Whichever way he answers, he gives one of them up, so ask him which.
 
 #### The backup: 51:58
 
-Use it only when he says one odd verse is nothing. Ibn Mas'ud says the Prophet himself taught him to recite "I am the Provider" (إِنِّي أَنَا الرَّزَّاقُ), where every Qur'an today says "God is the Provider" (Abu Dawud 3993, sound by al-Albani). Ask, "Is that cancelled too?" It has only Ibn Mas'ud's word, so never lead with it.
+Use it only when he says one odd verse is nothing. Ibn Mas'ud says the Prophet himself taught him to recite "I am the Provider" (إِنِّي أَنَا الرَّزَّاقُ), where every Qur'an today says "God is the Provider" ([Abu Dawud 3993](https://sunnah.com/abudawud:3993), sound by al-Albani). Ask, "Is that cancelled too?" It has only Ibn Mas'ud's word, so never lead with it.
 
 #### In reserve: Ubayy
 
-Bring in Ubayy only if he says Ibn Mas'ud alone held out. Bukhari 5005: Umar calls Ubayy the best reciter yet says, "we leave some of Ubayy's recitation," and Ubayy says he took it from the Prophet's mouth and will not leave it for anything. So another of the four held to words others dropped. Two limits: it is not a witness for 92:3, and Umar answers there with abrogation (Qur'an 2:106), so expect that answer.
+Bring in Ubayy only if he says Ibn Mas'ud alone held out. [Bukhari 5005](https://sunnah.com/bukhari:5005): Umar calls Ubayy the best reciter yet says, "we leave some of Ubayy's recitation," and Ubayy says he took it from the Prophet's mouth and will not leave it for anything. So another of the four held to words others dropped. Two limits: it is not a witness for 92:3, and Umar answers there with abrogation (Qur'an 2:106), so expect that answer.
 
 ### B′. Their answers
 
 | They say | Reply | Support |
 | --- | --- | --- |
-| **"It was abrogated."** | "Ibn Hajar says *perhaps*." His words are: ولعلّ هذا ممّا نُسخت تلاوته, "perhaps this is among what was cancelled from recitation," and he adds that the cancelling did not reach Abu al-Darda. But Ibn Mas'ud was at the last review and knew what was cancelled. | Ahmad 3422; Ahmad 2494; Abu al-Darda still swearing to it after the Prophet's death (Muslim 824) |
-| **"The later reciters in Kufa and Damascus didn't pass it on, so it was cancelled."** | A recognized reading must fit the spelling of Uthman's copies, and this one does not. It could not be passed on as Qur'an after them, cancelled or not. | Bukhari 4987; the rule of the readings |
-| **"The last review was today's reading."** | Samura reports that *people said* so. Ibn Abbas states the opposite as what he knew. "Abrogated" cannot settle the matter until that is settled. | Al-Hakim 2940, graded sound; Ahmad 2494 |
-| **"One man's report isn't Qur'an."** | For this verse there are two men. If he says two are too few, grant that this is their rule, and ask what it means that the first teacher recited words the rule rejects. The wide agreement came after Uthman sent out his copies and burned the others, which Ibn Mas'ud refused. That presses the rule; it does not break it. | Muslim 824; Muslim 2462; Bukhari 4987; Tirmidhi 3104 |
-| **"The Qur'an was revealed in seven *ahruf*."** | Then this was God's word, and it is not in the Qur'an you recite. Choosing one way may have been wise in his eyes, but it is not keeping every letter. | Bukhari 4992; Bukhari 4987 |
-| **"Ibn Mas'ud's own students passed on today's reading, through Asim and Hamza."** | Then two lines from him disagree, and one is in Bukhari and Muslim. The same Asim chain carries Suras 113 and 114, and a report graded sound says Ibn Mas'ud wiped them from his copies as not from God's Book. Many Muslim scholars reject that report; Ibn Hajar accepts it. Say so. | Al-Qurtubi on 92:3; Muslim 824; Ahmad 21188; Fath al-Bari |
-| **"Ibn Mas'ud later accepted Uthman's copy."** | Some report it. Accepting the caliph's copy does not unsay what he heard, and Muslim scholars write that he held to his reading because he had it from the Prophet. | IslamQA 271340; Muslim 2462 |
+| **"It was abrogated."** | "[Ibn Hajar says](https://islamqa.info/ar/answers/446076) *perhaps*." His words are: ولعلّ هذا ممّا نُسخت تلاوته, "perhaps this is among what was cancelled from recitation," and he adds that the cancelling did not reach Abu al-Darda. But Ibn Mas'ud was at the last review and knew what was cancelled. | [Ahmad 3422](https://hadithunlocked.com/ahmad:3422); [Ahmad 2494](https://hadithunlocked.com/ahmad:2494); Abu al-Darda still swearing to it after the Prophet's death ([Muslim 824](https://sunnah.com/muslim:824a)) |
+| **"Alqama learned it early, before it was cancelled."** | "Alqama never met Muhammad. He learned from Ibn Mas'ud in Kufa, about ten years after Muhammad died." | [Alqama](https://islamansiklopedisi.org.tr/alkame-b-kays); [Ibn Mas'ud in Kufa](https://en.wikipedia.org/wiki/Abd_Allah_ibn_Mas%27ud); [Bukhari 4944](https://sunnah.com/bukhari:4944) |
+| **"The later reciters in Kufa and Damascus didn't pass it on, so it was cancelled."** | A recognized reading must fit the spelling of Uthman's copies, and this one does not. It could not be passed on as Qur'an after them, cancelled or not. | [Bukhari 4987](https://sunnah.com/bukhari:4987); [the rule of the readings](https://en.wikipedia.org/wiki/Qirat) |
+| **"The last review was today's reading."** | [Samura](https://en.tohed.com/hadith/mustadrak-hakim/2940/) reports that *people said* so. Ibn Abbas states the opposite as what he knew. "Abrogated" cannot settle the matter until that is settled. | [Al-Hakim 2940](https://en.tohed.com/hadith/mustadrak-hakim/2940/), graded sound; [Ahmad 2494](https://hadithunlocked.com/ahmad:2494) |
+| **"One man's report isn't Qur'an."** | For this verse there are two men. If he says two are too few, grant that this is their rule, and ask what it means that the first teacher recited words the rule rejects. The wide agreement came after Uthman sent out his copies and burned the others, which Ibn Mas'ud refused. That presses the rule; it does not break it. | [Muslim 824](https://sunnah.com/muslim:824a); [Muslim 2462](https://sunnah.com/muslim:2462); [Bukhari 4987](https://sunnah.com/bukhari:4987); [Tirmidhi 3104](https://sunnah.com/tirmidhi:3104) |
+| **"The Qur'an was revealed in seven *ahruf*."** | Then this was God's word, and it is not in the Qur'an you recite. Choosing one way may have been wise in his eyes, but it is not keeping every letter. | [Bukhari 4992](https://sunnah.com/bukhari:4992); [Bukhari 4987](https://sunnah.com/bukhari:4987) |
+| **"Ibn Mas'ud's own students passed on today's reading, through Asim and Hamza."** | Then two lines from him disagree, and one is in Bukhari and Muslim. The same Asim chain carries Suras 113 and 114, and a report graded sound says Ibn Mas'ud wiped them from his copies as not from God's Book. Many Muslim scholars reject that report; Ibn Hajar accepts it. Say so. | [Al-Qurtubi on 92:3](https://quran.ksu.edu.sa/tafseer/qortobi/sura92-aya3.html); [Muslim 824](https://sunnah.com/muslim:824a); [Ahmad 21188](https://hadithunlocked.com/ahmad:21188); [Fath al-Bari](https://shamela.ws/book/704/28) |
+| **"Ibn Mas'ud later accepted Uthman's copy."** | Some report it. Accepting the caliph's copy does not unsay what he heard, and Muslim scholars write that he held to his reading because he had it from the Prophet. | [IslamQA 271340](https://islamqa.info/ar/answers/271340); [Muslim 2462](https://sunnah.com/muslim:2462) |
 | **"The meaning is the same."** | "Did you claim the meaning was kept, or the letters?" | His answer to the first question; the two wordings |
 | **"Your Bible has far more differences."** | "Yes, our copies differ, and our Bibles print the main differences in footnotes. We don't claim every copy matches letter for letter. God's word stands, and the death and rising of Jesus stand in every Gospel and in Paul." Then ask whether his claim was not different from that. | Isa. 40:8; Matt. 24:35; 1 Cor. 15:3–4 |
 
-**A question to try, not to lean on:** "Did Ibn Mas'ud ever tell Alqama there was another right way to say it?" The short reports don't show that he did, and Abu al-Darda refuses the other wording. But silence in a report proves little, and he can answer from their own book: the Prophet taught Umar and Hisham differently, and Umar did not know of Hisham's way until he heard him (Bukhari 4992).
+**A question to try, not to lean on:** "Did Ibn Mas'ud ever tell Alqama there was another right way to say it?" The short reports don't show that he did, and Abu al-Darda refuses the other wording. But silence in a report proves little, and he can answer from their own book: the Prophet taught Umar and Hisham differently, and Umar did not know of Hisham's way until he heard him ([Bukhari 4992](https://sunnah.com/bukhari:4992)).
 
 **Pitfalls**
 
@@ -262,6 +265,7 @@ Read on Dec 31, 2026, as web pages, some of them stored copies. Grades are as th
 - [14] Hafs: https://en.wikipedia.org/wiki/Hafs
 - [15] Asim: https://en.wikipedia.org/wiki/Aasim_ibn_Abi_al-Najud
 - [16] Cairo edition: https://wikiwand.com/en/1924_Cairo_Edition
+- [17] Alqama: https://islamansiklopedisi.org.tr/alkame-b-kays
 
 **The argument**
 
