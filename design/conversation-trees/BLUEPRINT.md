@@ -15,6 +15,87 @@ The pick's branch also holds the Iddah page, the shared base, the checks of a pa
 Building cap: $20
 Spending cap: $5
 
+## The blank page
+
+Every new topic page starts as a copy of this, so no part of the form is guessed. Fill each {brace}. Add questions (N3 and on) and rows as the answers need, and drop a row or a line that the topic has no use for, but keep every heading, the table's four columns, the turn to Christ with its "Go on" and "Not now", and the sources. The SOP template (C26) carries it. The two picked pages keep their own wording.
+
+```markdown
+# {Topic title}
+
+| Field | Entry |
+| --- | --- |
+| Group | {Group} (practice conversations only; read with the group's shared base, `base-{group}.md`) |
+| The point | {What his own side's sources say and why it matters}. {What Jesus is or did that answers it} |
+| Starts at | N1 |
+| Editions | Bible: BSB. {The group's book}: {translation and edition}. {Hadith or other books}: by book and number, {site} |
+
+**Before you go, pray** for him by name (2 Tim. 2:25–26; Eph. 6:18–20).
+
+**Say what the sources say, and no more.** {What they tell, what they don't, and so what to ask about and which word to leave out}
+
+## N1. {Short title}
+
+**Ask:** "{One question, with its source}?"
+
+**Support:** {Verse}; {Book number}
+
+**What differs:** {Only where two wordings are compared: both, in English, with their sources. Otherwise delete this line}
+
+**Avoid:** {The slip the trainee could make at this question}
+
+| He says | Reply | Support | Next |
+| --- | --- | --- | --- |
+| {An answer someone really gives} | "{Reply: true, fair, no second question}" | {Verse or Book number} | N2 |
+| {Another answer} | "{Reply}" | {Support} | CHRIST |
+| {An answer that takes away this page's ground, or is another page's question} | "{Reply that leads into that page's first question}" | {Support} | → {page file name, without .md} |
+
+## N2. {Short title}
+
+**Ask:** "{One question}?" Then wait in silence.
+
+**Support:** {Support}
+
+**Avoid:** {The slip the trainee could make here}
+
+| He says | Reply | Support | Next |
+| --- | --- | --- | --- |
+| {Answer} | "{Reply}" | {Support} | CHRIST |
+
+## CHRIST. The turn
+
+**Ask:** "May I show you {what Jesus did or said that meets this topic}?"
+
+**Support:** {Passage}
+
+**Avoid:** {The slip the trainee could make at the turn}
+
+| He says | Reply | Support | Next |
+| --- | --- | --- | --- |
+| Go on | Read {passage} with him, and let him speak: "{Its words, from the BSB}" Then: "{What this shows of him.} He is the Son of God. He died for our sins, mine too, and rose again, and everyone who believes in him is forgiven. He calls us both to repent and believe." | {Passage}; 1 Cor. 15:3–4; Acts 10:43; Mark 1:15 | END |
+| {His usual objection to the gospel} | "{Reply that sends him to read}" | {Passage} | END |
+| Not now | "{Why you raised this.} He died for sinners like me, and rose again. May I leave you Mark's Gospel?" Press nothing more, and pray for him. | 1 Cor. 15:3–4; 3:6–7 | END |
+
+### Next time
+
+- {What he said}: *{The practice topic's name, as the site gives it}*
+
+### Keep in reserve, and out of the talk unless he brings it
+
+- **{What he says}.** {The answer, with its reference}
+
+### Sources to show him
+
+Read on {date}. Grades are as each page gives them.
+
+- [{Book number}]({link}), {what it shows}
+- [{Book number}]({link}), {what it shows}, graded sound by {grader}
+- [{Surah or passage}]({link}), {translation}
+
+What his side says:
+
+- {Their position, as they put it}: [{who}]({link})
+```
+
 ### T1: Two linked pages and their base, checked
 Blocked by: none
 
