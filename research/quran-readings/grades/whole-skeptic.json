@@ -1,0 +1,350 @@
+{
+ "rulings": [
+  {
+   "place": "1:1:1",
+   "grade_before": "B",
+   "grade_after": "C",
+   "muslim_case": "Nothing in the text or the recitation differs here. Ibn al-Jazari opens the question by saying that reading has nothing to do with it, and reports that the readers agree on reciting the line at the head of the Fatiha; every copy writes it. What differs is how scholars count the verses and what the jurists rule for the prayer, and such differences among jurists are found on many matters. Ibn al-Jazari adds that both counts are true, as two readings are. al-Tabari's verdict of error is one scholar's judgment on the count.",
+   "quotes": [
+    {
+     "quote": "ولا تعلق للقراءة بذلك",
+     "source": "books/nashr.txt",
+     "page": "V01P270",
+     "english": "Reading has nothing to do with that (the question whether it is a verse)."
+    },
+    {
+     "quote": "واتفق القراء عليها في أول الفاتحة",
+     "source": "books/nashr.txt",
+     "page": "V01P271",
+     "english": "The readers agree on it (reciting the line) at the head of the Fatiha."
+    },
+    {
+     "quote": "والذي نعتقده أن كليهما صحيح، وأن كل ذلك حق",
+     "source": "books/nashr.txt",
+     "page": "V01P271",
+     "english": "What we believe is that both are correct and that all of it is true."
+    },
+    {
+     "quote": "خطأ دعوى من ادعى أن بسم الله الرحمن الرحيم من فاتحة الكتاب آية",
+     "source": "books/tabari.txt",
+     "page": "V01P148",
+     "english": "the error of the claim that the line is a verse of the Opening (against the defence: al-Tabari's own judgment on the count)."
+    }
+   ],
+   "reason": "The words are written in every copy and recited by every reader at this place, so no reading differs; the difference is in the numbering of the verses and in the jurists' rulings on the prayer. Ibn al-Jazari says outright that the question does not belong to the readings. One scholar calling the other count an error is, by the brief, a C. That the status of the line as Qur'an at the heads of the suras is disputed is better weighed once as a finding of its own than as a difference between readings.",
+   "confidence": "medium"
+  },
+  {
+   "place": "2:9:6",
+   "grade_before": "B",
+   "grade_after": "C",
+   "muslim_case": "The two verb forms mean the same thing here. Ibn Khalawayh says so and gives the Qur'an's own parallel (\"God fight them\" meaning \"God kill them\"); al-Baghawi says the form of mutual action is often used of one party, and al-Tabari himself reports that view. So in both readings the verse says: they set out to deceive God and the believers, yet the one deceived is only themselves. That is a common turn of speech, and the first reading has the same turn. The contradiction al-Tabari sees depends on his own distinction between the two forms, which the other scholars do not share.",
+   "quotes": [
+    {
+     "quote": "فكذلك: «يخادعون» بمعنى: «يخدعون»",
+     "source": "books/hujja.txt",
+     "page": "V01P068",
+     "english": "so likewise \"yukhadi'un\" has the sense of \"yakhda'un\" (Ibn Khalawayh, after citing \"God fight them\", that is, kill them)."
+    },
+    {
+     "quote": "قد ترد المفاعلة لا على معنى المشاركة",
+     "source": "books/baghawi.txt",
+     "page": "V01P065",
+     "english": "The form of mutual action may come without the sense of two parties sharing the act."
+    },
+    {
+     "quote": "وقد تكون المفاعلة من واحد في أشياء كثيرة",
+     "source": "books/tabari.txt",
+     "page": "V01P283",
+     "english": "The form of mutual action comes from one party in many cases (a grammarian's view that al-Tabari reports)."
+    },
+    {
+     "quote": "فمحال أن ينفي عنهم ما قد أثبت أنهم قد فعلوه",
+     "source": "books/tabari.txt",
+     "page": "V01P286",
+     "english": "It is impossible that He should deny of them what He has affirmed that they did (against the defence: al-Tabari's argument)."
+    }
+   ],
+   "reason": "al-Tabari's charge of contradiction stands only if the longer form must mean \"try to deceive\" and can never mean \"deceive\". Ibn Khalawayh and al-Baghawi deny that, with examples, and al-Tabari reports the same view from a grammarian. Read so, both readings say one thing, and the verse's turn (\"they deceive none but themselves\") is ordinary speech. What is left is one scholar preferring a reading, with a ready answer: C.",
+   "confidence": "medium"
+  },
+  {
+   "place": "5:6:15",
+   "grade_before": "B",
+   "grade_after": "B",
+   "muslim_case": "Three answers are given. Ibn al-Jazari: the two readings are like two verses, and the Prophet showed their places, wiping for one who wears leather socks and washing for the rest. al-Tabari: both readings are right and mean one act, since passing water over the whole foot with the hand is both a wiping and a washing, and the hadith \"woe to the heels\" proves the whole foot is meant. The majority, in al-Baghawi: \"feet\" takes its ending from the word beside it and is still governed by \"wash\". The Prophet's practice, widely reported, settles the rite as washing, and Muslims hold that his practice explains the Qur'an.",
+   "quotes": [
+    {
+     "quote": "فإن الخفض يقتضي فرض المسح والنصب يقتضي فرض الغسل",
+     "source": "books/nashr.txt",
+     "page": "V01P029",
+     "english": "The reading with i requires wiping as the duty, and the reading with a requires washing as the duty."
+    },
+    {
+     "quote": "وكانت القراءتان كلتاهما حسنا صوابا",
+     "source": "books/tabari.txt",
+     "page": "V08P200",
+     "english": "and both readings are good and correct (al-Tabari, who takes them as one act)."
+    },
+    {
+     "quote": "خفض اللام في الأرجل على مجاورة اللفظ لا على موافقة الحكم",
+     "source": "books/baghawi.txt",
+     "page": "V03P023",
+     "english": "The i in \"feet\" follows the neighbouring word, not the ruling (the majority's answer)."
+    },
+    {
+     "quote": "ولا وجه لمن ادعى أن الأرجل مخفوضة بالجوار",
+     "source": "books/hujja.txt",
+     "page": "V01P129",
+     "english": "There is no ground for one who claims that \"feet\" has i from the word beside it (against the defence: Ibn Khalawayh rejects the majority's answer)."
+    },
+    {
+     "quote": "فنصبها بعضهم توجيها منه ذلك إلى أن الفرض فيهما الغسل وإنكارا منه المسح عليهما",
+     "source": "books/tabari.txt",
+     "page": "V08P198",
+     "english": "Some read it with a, meaning that the duty for the feet is washing and denying that they are wiped (against the defence: al-Tabari says the readers chose the vowel to carry a ruling)."
+    }
+   ],
+   "reason": "Upheld. Each answer is able to stand alone, but each denies what another needs, at this very word: Ibn al-Jazari says the readings require two different duties, al-Tabari that they require one act; the majority rests on an ending borrowed from the next word, which Ibn Khalawayh says the Qur'an may not be read by, holding instead that the Qur'an came with wiping and the practice went back to washing. Leather socks are not in the verse, and no source read here shows the Prophet reciting both forms with those two cases in view. al-Tabari also says each party of readers read as it did to affirm its own ruling against the other. In a daily rite this bears on clear law and on readings that complete each other. It is not A: washing is one settled practice for most Muslims, and al-Tabari's reading of the two as one act is coherent.",
+   "confidence": "medium"
+  },
+  {
+   "place": "7:165:15",
+   "grade_before": "B",
+   "grade_after": "C",
+   "muslim_case": "The sense is one in every form. Shuba reported his own doubt openly, which is the care of an exact transmitter, and a doubt is not a denial: he had the form from Asim by memory, and several of his students passed it on from him (Ibn Mujahid names Husayn al-Jufi; Ibn al-Jazari names al-Asha, al-Burji, al-Kisai and others). Both forms are transmitted from him, al-Dani read both, and the common form is read by nearly all. Ibn al-Jazari asks of each point of difference a sound, well-known chain, not many chains.",
+   "quotes": [
+    {
+     "quote": "وهي رواية الأعشى والبرجي والكسائي، وغيرهم عن أبي بكر",
+     "source": "books/nashr.txt",
+     "page": "V02P273",
+     "english": "and it is the transmission of al-Asha, al-Burji, al-Kisai and others from Abu Bakr (Shuba)."
+    },
+    {
+     "quote": "وبهما قرأ أبو عمرو الداني من طريق الصريفيني",
+     "source": "books/nashr.txt",
+     "page": "V02P273",
+     "english": "and al-Dani read both forms by the path of al-Sarifini."
+    },
+    {
+     "quote": "وروى حسين الجعفى عن أبى بكر عن عاصم",
+     "source": "books/sabca.txt",
+     "page": "V01P296",
+     "english": "Husayn al-Jufi related from Abu Bakr from Asim (the form bay'as)."
+    },
+    {
+     "quote": "ثم جاءني منها شك فتركت روايتها عن عاصم وأخذتها عن الأعمش",
+     "source": "books/nashr.txt",
+     "page": "V02P272",
+     "english": "then a doubt about it came to me, so I stopped relating it from Asim and took it from al-A'mash (against the defence: the transmitter's own words)."
+    }
+   ],
+   "reason": "The three forms mean the same, so only teaching 7 is touched, and only for a form of one word in one transmission. Shuba's doubt is a real witness that this form is not certain from Asim, but the brief counts a single transmitter as C where a ready answer exists, and here it does: others relate the form from Shuba, both forms are received from him, and Ibn al-Jazari does not claim many chains for each such point. The limits of \"many chains\" are better weighed once across the database than graded B at each word.",
+   "confidence": "medium"
+  },
+  {
+   "place": "11:81:19",
+   "grade_before": "B",
+   "grade_after": "C",
+   "muslim_case": "Neither reading says what the other denies. One words the exception against the journey, the other against the looking back (so Ibn Khalawayh); that Lot \"took her out\" is the commentators' story, not the wording, and Ibn al-Jazari says it is a mistake to hang the two readings on the two stories. al-Tabari himself, under the verse, relates that she looked back and was struck, and one report adds that she was apart from the company: left out of the journey, and the one who looked back. So she can be excepted from both, and each reading states one of the two.",
+   "quotes": [
+    {
+     "quote": "حيث حمل اختلاف القراءتين في إلا امرأتك رفعا ونصبا على اختلاف قولي المفسرين",
+     "source": "books/nashr.txt",
+     "page": "V01P029",
+     "english": "(al-Zamakhshari erred) when he laid the difference of the two readings of \"except your wife\" to the two views of the commentators."
+    },
+    {
+     "quote": "سمعت صوتا، فالتفتت فأصابها حجر، وهي شاذة من القوم",
+     "source": "books/tabari.txt",
+     "page": "V12P523",
+     "english": "she heard a sound and looked back, and a stone struck her, while she was apart from the company (a report al-Tabari relates at this verse)."
+    },
+    {
+     "quote": "استثناها من قوله: ولا يلتفت منكم أحد",
+     "source": "books/hujja.txt",
+     "page": "V01P190",
+     "english": "he excepted her from \"let none of you look back\" (the reading with u; the reading with a excepts her from \"travel with your family\")."
+    },
+    {
+     "quote": "فإن لوطا قد أخرجها معه",
+     "source": "books/tabari.txt",
+     "page": "V12P523",
+     "english": "for Lot had taken her out with him (against the defence: al-Tabari's account of the reading with u)."
+    }
+   ],
+   "reason": "The clash is between two stories told to explain the readings, not between the readings. The words of the reading with u do not say that Lot took her; the words of the reading with a do not say that she did not look back. A report in al-Tabari has her look back while apart from the company, which fits both, and Ibn al-Jazari denies that the readings carry two accounts. No source read here states the harmony in so many words, so confidence is medium; but the defence needs nothing that it cannot show.",
+   "confidence": "medium"
+  },
+  {
+   "place": "12:110:8",
+   "grade_before": "B",
+   "grade_after": "C",
+   "muslim_case": "The reading with \"lied to\" is the one al-Tabari chooses, and he gives its sense from Ibn Abbas by several chains, from Said ibn Jubayr and from al-Dahhak: the messengers despaired of their peoples, and the peoples thought the messengers had lied to them. He grounds the change of subject in the verse before, which speaks of \"those before them\". Ibn Khalawayh gives the same sense. What Aisha denied, by al-Tabari's account, was the explanation that the messengers doubted God, not the wording; and Ibn Masud and Ibn Abbas, Companions too, read it so.",
+   "quotes": [
+    {
+     "quote": "وظن قومهم أن الرسل قد كذبوهم",
+     "source": "books/tabari.txt",
+     "page": "V13P386",
+     "english": "and their people thought that the messengers had lied to them (Ibn Abbas)."
+    },
+    {
+     "quote": "وإنما اخترنا هذا التأويل وهذه القراءة",
+     "source": "books/tabari.txt",
+     "page": "V13P391",
+     "english": "We have chosen this explanation and this reading (al-Tabari, who goes on to argue from the verse before)."
+    },
+    {
+     "quote": "وقد ذكر هذا التأويل الذي ذكرناه أخيرا عن ابن عباس لعائشة، فأنكرته أشد النكرة",
+     "source": "books/tabari.txt",
+     "page": "V13P395",
+     "english": "This last explanation was reported from Ibn Abbas to Aisha, and she denied it most strongly (it is the explanation she denies)."
+    },
+    {
+     "quote": "وكانت عائشة تنكر هذه القراءة",
+     "source": "books/baghawi.txt",
+     "page": "V04P286",
+     "english": "Aisha used to reject this reading (against the defence: al-Baghawi's wording)."
+    }
+   ],
+   "reason": "With the peoples as those who \"thought\", the reading says nothing unworthy of God's messengers, and that sense is well witnessed: al-Tabari chooses it and reports it from Ibn Abbas by several chains and from two Successors, with an argument from the context. Aisha's objection, as al-Tabari tells it, was to the other explanation, and one Companion's objection stands against the reading of Ibn Masud and Ibn Abbas. A scholar's rejection with a ready answer is C.",
+   "confidence": "medium"
+  },
+  {
+   "place": "20:63:3",
+   "grade_before": "B",
+   "grade_after": "C",
+   "muslim_case": "Hafs and Ibn Kathir read a light \"in\", which leaves \"these two\" in its ordinary form and needs no dialect: Ibn Khalawayh says it keeps the wording and the writing without fault. For the heavy \"inna\" the form is a known Arab usage, shown from verse, and al-Tabari reports it heard among the Banu Kinana, kin and neighbours of Quraysh, as well as in Yemen. Ibn al-Jazari says most scholars take the seven ahruf as dialects, Kinana and Yemen among them, so that the Qur'an came in more than Quraysh's speech is itself a Muslim position. To the report of a scribes' mistake al-Tabari answers that the Companions would not have taught a mistake.",
+   "quotes": [
+    {
+     "quote": "فلم يغير اللفظ ولا لحن في موافقة الخط",
+     "source": "books/hujja.txt",
+     "page": "V01P243",
+     "english": "so he did not change the wording, and there is no fault in agreeing with the writing (the reading with light \"in\")."
+    },
+    {
+     "quote": "وزعم أبو الخطاب أنه سمع قوما من بني كنانة وغيرهم، يرفعون الاثنين في موضع الجر والنصب",
+     "source": "books/tabari.txt",
+     "page": "V16P099",
+     "english": "Abu al-Khattab said that he heard people of the Banu Kinana and others use the subject form of the dual where the other cases are due."
+    },
+    {
+     "quote": "وأكثر العلماء على أنها لغات",
+     "source": "books/nashr.txt",
+     "page": "V01P024",
+     "english": "Most scholars hold that they (the seven ahruf) are dialects (he goes on to list Quraysh, Hudhayl, Thaqif, Hawazin, Kinana, Tamim and Yemen, and then faults the lists)."
+    },
+    {
+     "quote": "فلو كان ذلك خطأ من الكاتب لكان الواجب أن يكون في كل المصاحف غير مصحفنا",
+     "source": "books/tabari.txt",
+     "page": "V07P686",
+     "english": "Had that been a scribe's mistake, it would have to stand otherwise in every copy but ours (al-Tabari's answer at 4:162, one of the three places in the report from Aisha)."
+    },
+    {
+     "quote": "وإنما هو خروج من لغة قريش إلى لغة غيرهم",
+     "source": "books/hujja.txt",
+     "page": "V01P244",
+     "english": "it is only a departure from the dialect of Quraysh to that of others (against the defence: Ibn Khalawayh grants that the form is not Quraysh's)."
+    }
+   ],
+   "reason": "The sense is one in all three forms, and the written form reads as plain Arabic in the reading of Hafs and Ibn Kathir. For the heavy \"inna\" the dialect answer is shown from usage, and it clashes with \"Quraysh's Arabic\" only if that means Quraysh's alone, which the scholars cited here do not hold. The report that Aisha called this a scribes' mistake is one report covering three verses; al-Tabari answers it, and it is better weighed once than graded here. The defence holds.",
+   "confidence": "medium"
+  },
+  {
+   "place": "81:24:5",
+   "grade_before": "B",
+   "grade_after": "B",
+   "muslim_case": "Both words are true of Muhammad, and the reading with za is old and well attested: al-Tabari reports it from Ibn Abbas, Said ibn Jubayr and others, and Ibn Kathir, Abu Amr and al-Kisai read it. Ibn al-Jazari holds that a reading which departs from the writing by one exchanged letter is not counted a departure when it is established and widely known, as with the s and the sad of \"sirat\"; only an added, dropped or moved word is barred. Recitation, not the page, carries the Qur'an.",
+   "quotes": [
+    {
+     "quote": "لا يعد مخالفا إذا ثبتت القراءة به ووردت مشهورة مستفاضة",
+     "source": "books/nashr.txt",
+     "page": "V01P012",
+     "english": "it is not counted as departing (from the writing) when the reading is established by it and has come well known and widespread."
+    },
+    {
+     "quote": "عن ابن عباس، قوله: (وما هو على الغيب بظنين) يقول: ليس بمتهم على ما جاء به",
+     "source": "books/tabari.txt",
+     "page": "V24P170",
+     "english": "from Ibn Abbas, on \"he is not, over the unseen, suspected\": he is not suspected in what he brought."
+    },
+    {
+     "quote": "عن سعيد بن جبير: أنه كان يقرأ هذا الحرف",
+     "source": "books/tabari.txt",
+     "page": "V24P170",
+     "english": "from Said ibn Jubayr, that he used to read this word (with za)."
+    },
+    {
+     "quote": "وقرأ الباقون بالضاد، وكذا هي في جميع المصاحف",
+     "source": "books/nashr.txt",
+     "page": "V02P399",
+     "english": "The rest read it with dad, and so it is in all the copies (against the defence)."
+    },
+    {
+     "quote": "فإن الخلاف في ذلك يغتفر، إذ هو قريب يرجع إلى معنى واحد",
+     "source": "books/nashr.txt",
+     "page": "V01P013",
+     "english": "the difference in that is excused, since it is slight and goes back to one meaning (against the defence: the ground he gives, which does not hold for \"stingy\" and \"suspected\")."
+    }
+   ],
+   "reason": "Upheld. This differs from a word found in some regional copies: there each reading stands in one of Uthman's copies, but here Ibn al-Jazari and al-Tabari say that every copy has dad, and three of the seven readers recite another letter and another word. Ibn al-Jazari's own rule asks a reading to agree with one of the copies; he excepts this case on the ground that it is slight and comes to one meaning, yet he names this very pair as his example of a change in both form and meaning. al-Tabari prefers dad for the copies' sake. So the answer needs an exception that its own ground does not cover, at this very word. It is not A: both statements are true of Muhammad, and the za reading has early witnesses.",
+   "confidence": "medium"
+  },
+  {
+   "place": "3:133:1",
+   "grade_before": "B",
+   "grade_after": "C",
+   "muslim_case": "Ibn al-Jazari holds that where two forms were both sure from the Prophet, the Companions wrote one in some copies and the other in others, and each city read what its copy held, as taught there. al-Tabari knows such differences between the copies and accepts both forms as well-known readings. The sense is the same with or without \"and\".",
+   "quotes": [
+    {
+     "quote": "وكذلك هي في مصحف المدينة والشام، وقرأ الباقون بالواو، وكذلك هي في مصاحفهم",
+     "source": "nashr-3.txt",
+     "page": "V02P242",
+     "english": "and so it is in the copy of Medina and Syria; the rest read it with \"and\", and so it is in their copies."
+    },
+    {
+     "quote": "فوردت القراءة عن أئمة تلك الأمصار على موافقة مصحفهم",
+     "source": "books/nashr.txt",
+     "page": "V01P011",
+     "english": "So the reading came from the leading readers of those cities in agreement with their own copy."
+    },
+    {
+     "quote": "(وأن يظهر في الأرض الفساد) بغير ألف، وكذلك ذلك في مصاحف أهل المدينة",
+     "source": "books/tabari.txt",
+     "page": "V20P309",
+     "english": "\"and that he cause corruption to appear in the land\", without the alif, and so it is in the copies of the people of Medina (al-Tabari at 40:26, accepting both forms)."
+    }
+   ],
+   "reason": "Lowered for consistency. This is the same case as 2:132, 9:100, 9:107, 23:87 and 91:15, all graded C: a small word or letter that stands in some of Uthman's copies and not in others, with no change of sense, and each reading backed by a copy. The brief counts copies differing by a small word as C where a ready answer exists, and it does. The earlier ruling's point, that the two Muslim accounts of what Uthman did sit badly with copies that differ, is true of every such place alike; it belongs to one finding across the database, not to a B at this verse.",
+   "confidence": "high"
+  },
+  {
+   "place": "3:157:14",
+   "grade_before": "B",
+   "grade_after": "C",
+   "muslim_case": "Ibn al-Jazari asks of a reading a sound chain of upright, exact men, well known to the masters of the art, with the writing and good Arabic; Hafs's reading meets that. He says that to demand many chains for each point of difference would remove much that is established from the seven. The sense fits either way, and Ibn Ishaq's comment in al-Tabari is worded with \"they\", which suggests the form was known apart from Hafs.",
+   "quotes": [
+    {
+     "quote": "فإنا نعني به أن يروي تلك القراءة العدل الضابط عن مثله كذا حتى تنتهي، وتكون مع ذلك مشهورة عند",
+     "source": "books/nashr.txt",
+     "page": "V01P013",
+     "english": "we mean that an upright and exact man relates that reading from another like him, and so on to its end, and that it is also well known among (the masters of this art)."
+    },
+    {
+     "quote": "فموت في سبيل الله أو قتل خير لو علموا فأيقنوا مما يجمعون في الدنيا",
+     "source": "tabari-3.txt",
+     "page": "V06P185",
+     "english": "So death in the way of God, or being killed, is better, if they knew and were sure, than what they gather in this world (Ibn Ishaq's comment, worded with \"they\")."
+    },
+    {
+     "quote": "كلهم قرأ / خير مما تجمعون / بالتاء إلا عاصما في رواية حفص فإنه قرأ بالياء ولم يروها غيره",
+     "source": "sabca-3.txt",
+     "page": "V01P218",
+     "english": "All read \"than what you gather\" except Asim in the transmission of Hafs, who read it with ya; and no one but he related it (against the defence)."
+    }
+   ],
+   "reason": "Lowered for consistency. The two senses agree, and the only weight is that one transmitter carries the wording. The brief counts a change between \"you\" and \"they\", and a single transmitter, as C where a ready answer exists; Ibn al-Jazari's rule of one sound, well-known chain is that answer, and it is the answer given at every such place. That many readings of the seven lack many chains is one finding for the whole database, already granted by Ibn al-Jazari, and not a B at this verse.",
+   "confidence": "medium"
+  }
+ ]
+}
