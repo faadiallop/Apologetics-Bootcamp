@@ -17,13 +17,15 @@
 
 **Support:** Bukhari 5134; Muslim 1422; Abu Dawud 2121
 
+**What differs:** some reports say seven, not six, at the marriage (Abu Dawud 2121). All say nine at the consummation.
+
 **Avoid:** Don't try to settle her age from "I attained the age of puberty" (Bukhari 476), "I menstruated" (Abu Dawud 4933) or "not yet reached the age of puberty" (Bukhari 6130). In Arabic the first says only that she could not remember a time before her parents held the religion, and the second that she was catching her breath. The third is the translator's note, in brackets.
 
 | He says | Reply | Support | Next |
 | --- | --- | --- | --- |
 | She was older; that hadith is wrong; I follow only the Qur'an | "Then let's leave the hadith aside, and look only at the Qur'an." | Q 65:4 | → iddah |
 | That was a privilege of the Prophet's alone | "Then let's see whether the Qur'an has a rule for other men." | Q 65:1, 4 | → iddah |
-| She had reached puberty; she was ready for it | "That report doesn't say so. It says only that she was nine." | Bukhari 5134; Muslim 1422 | N2 |
+| She had reached puberty; she was ready for it | "That report doesn't say so. It says only that she was nine." If he says that 4:6 sets the age, add: "Verse 4:6 speaks of an age of marriage and never says what it is." | Bukhari 5134; Muslim 1422; Q 4:6 | N2 |
 | It was normal then; no one objected; Allah allowed it | "Perhaps no one did object. But I'm asking about a prophet, and not only a man of his time." | Q 33:21 | N2 |
 | Your Bible is no better: Mary was twelve, and it names no age | "You're right that it names no age, and it gives none for Mary. I'll gladly talk about my book next." | Luke 1:27 | N2 |
 | Numbers 31:18 lets Moses' men keep the young girls | "That's a hard chapter. It doesn't say that anyone married them or touched them, and Deuteronomy 21 gives a captive bride a month to mourn and forbids selling her." | Num. 31:18, 26–27; Deut. 21:10–14 | N2 |
@@ -61,11 +63,6 @@
 
 - He said that Jesus didn't die: *Was Jesus crucified?*
 - He said that the Bible is no better: *Was the Bible changed?*
-
-### Keep in reserve, and out of the talk unless he brings it
-
-- **He says that 4:6 sets the age, and he receives Bukhari.** "By Bukhari, Muhammad married her at six and consummated it at nine. So either a girl that young had already reached the age of marriage, or he broke the verse." (Q 4:6; Bukhari 5134)
-- **The number.** Some reports say seven, not six, at the marriage. All say nine at the consummation.
 
 ### Sources to show him
 

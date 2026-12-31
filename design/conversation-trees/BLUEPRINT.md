@@ -17,7 +17,9 @@ Spending cap: $5
 
 ## The blank page
 
-Every new topic page starts as a copy of this, so no part of the form is guessed. Fill each {brace}. **Every node asks one question, and every reply is a flat statement.** A question you would want to ask becomes the next node, without forking the tree more than it needs. Add questions (N3 and on) and rows as the answers need, and drop a row or a line that the topic has no use for, but keep every heading, the table's four columns, the turn to Christ with its "Go on" and "Not now", and the sources. The SOP template (C26) carries it. The two picked pages keep their own wording.
+**The primary example of a finished page is [The First Reciter](https://github.com/faadiallop/Apologetics-Bootcamp/blob/claude/ibn-masud-sop/skills/apologetics-boot-camp/sops/islam/30-islam-ibn-masud.md)** (draft PR 682), beside this blank. Where an older picked page differs from it in form, follow The First Reciter; a picked page keeps its own content. It does not yet stand in this blueprint's build.
+
+Every new topic page starts as a copy of the blank, so no part of the form is guessed. Fill each {brace}. **Every node asks one question, and every reply is a flat statement.** A question you would want to ask becomes the next node. Keep the tree as short as holds: a side escape is a row, not a new node and not a reserve note. A note to the trainee, such as what to add if he presses, or which row to use next, may follow the reply. After a flat reply, add no "either ... or". Warnings sit on the node, and every route ends at Christ. Drop a line that the topic has no use for, but keep the header table, the table's four columns, the turn to Christ with its "Go on" and "Not now", and the sources. The SOP template (C26) carries the blank.
 
 ```markdown
 # {Topic title}
@@ -45,8 +47,8 @@ Every new topic page starts as a copy of this, so no part of the form is guessed
 
 | He says | Reply | Support | Next |
 | --- | --- | --- | --- |
-| {An answer someone really gives} | "{A flat statement: true and fair}" | {Verse or Book number} | N2 |
-| {Another answer} | "{A flat statement}" | {Support} | CHRIST |
+| {An answer someone really gives; escapes that get one reply share a row, set apart by semicolons} | "{A flat statement: true and fair}" | {Verse or Book number} | N2 |
+| {A side escape} | "{A flat statement}" {If he presses it, what to say or which row to use next} | {Support} | CHRIST |
 | {An answer that takes away this page's ground, or is another page's question} | "{A flat statement that leads into that page's first question}" | {Support} | → {page file name, without .md} |
 
 ## N2. {Short title}
@@ -78,10 +80,6 @@ Every new topic page starts as a copy of this, so no part of the form is guessed
 ### Next time
 
 - {What he said}: *{The practice topic's name, as the site gives it}*
-
-### Keep in reserve, and out of the talk unless he brings it
-
-- **{What he says}.** {The answer, with its reference}
 
 ### Sources to show him
 

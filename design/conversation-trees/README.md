@@ -4,6 +4,8 @@ A design and its test, for ideas #622 and #623. Nothing in the skill, the coach 
 
 The blueprint is filed as #666; `BLUEPRINT.md` is its earlier copy. Pages link by handing the talk over (`linked/README.md`), and the pages to build are the two in `linked/1-handoff/`; the single page in `a-markdown/` came before them.
 
+**The primary example** of a finished page is [The First Reciter](https://github.com/faadiallop/Apologetics-Bootcamp/blob/claude/ibn-masud-sop/skills/apologetics-boot-camp/sops/islam/30-islam-ibn-masud.md) (draft PR 682). The blank page is in the blueprint.
+
 ## The model
 
 A topic's SOP is a small tree of **nodes**. A node is one idea, put as one question (**Ask**), with its source. Under it stand the answers people really give, and each answer has four cells: what he says, the reply, its support, and the next node.
@@ -24,6 +26,7 @@ Answers that need the same next question lead to the same node, so the routes jo
 | A sound inference is said plainly: a line is not weakened only because no report uses the words | no code can check it |
 | The trainee's lines say "Muhammad", not "the Prophet", and grant nothing we deny | no code can check it |
 | The page is the whole SOP. Nothing extra is written beside it for him to read | no code can check it |
+| The tree is as short as holds: a side escape is a row, not a new node and not a reserve note | no code can check it |
 | Words in inner quotation marks stand in a verse named beside them | checked for the Bible and Qur'an, not for hadith |
 | The strongest argument is used, and the reply is fair and answers him | no code can check it; a hostile role-play and an independent reviewer do |
 
@@ -33,7 +36,7 @@ Answers that need the same next question lead to the same node, so the routes jo
 | --- | --- |
 | Which sources they receive, and in what order | The point, in two sentences |
 | What reaches them, with its evidence | The nodes and answers |
-| What to do at any point: hurt, "ask my imam", a change of subject, no time | What to keep in reserve for this topic |
+| What to do at any point: hurt, "ask my imam", a change of subject, no time | Warnings on each node; side escapes as rows |
 | How to judge anger (#623) | |
 
 The method (how to ask, listen and return) stays in the method SOP, over every group.
