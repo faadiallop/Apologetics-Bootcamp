@@ -12,7 +12,7 @@ Answers that need the same next question lead to the same node, so the routes jo
 
 | Rule of the tree | How it is kept |
 | --- | --- |
-| One question in a turn. A reply is a statement; the next node asks | checked by `trees.py` |
+| Every node asks one question, and every reply is a flat statement (the owner, Dec 31, 2026). A question the trainee would want to ask becomes the next node, without forking the tree more than it needs | checked by `trees.py`: a reply with a question mark fails; the forking by reading |
 | Every route ends at CHRIST, and at least one answer there tells the gospel | checked |
 | No longer than six exchanges | checked |
 | **Smallest:** no two rows at a node give one reply, and no row is there that no one has been heard to say | checked against `sayings.json` |

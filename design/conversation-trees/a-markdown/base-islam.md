@@ -23,8 +23,8 @@ Quote the Qur'an from Talal Itani, word for word, and give the surah and verse. 
 | He says or does | You | Support |
 | --- | --- | --- |
 | Asks about Jesus, or is ready | Leave the argument and go to CHRIST | Acts 8:34–35 |
-| Is hurt or angry | Answer the hurt first, in one sentence. Take back anything false or scornful that you said, and nothing that is true. Ask whether he wants to go on | Prov. 15:1; 2 Tim. 2:24–25; 1 Pet. 2:23 |
-| "I'd have to ask my imam" | "Please do. Would you ask him this one question, and tell me what he says?" Then CHRIST | Acts 17:11 |
+| Is hurt or angry | Answer the hurt first, in one sentence. Take back anything false or scornful that you said, and nothing that is true. Say that you're glad to go on if he wants to | Prov. 15:1; 2 Tim. 2:24–25; 1 Pet. 2:23 |
+| "I'd have to ask my imam" | "Please do. I'd be glad if you'd ask him this one question and tell me what he says." Then CHRIST | Acts 17:11 |
 | Says again what you have answered | "I've heard you." Then ask the next question | 2 Tim. 2:23–24 |
 | Changes the subject | Name the question he left and ask it once more. If he leaves it again, CHRIST | Matt. 21:24–27 |
 | Asks you a fair question about the Bible | Answer it in one true sentence, then go back. If you don't know, say so | 1 Pet. 3:15 |

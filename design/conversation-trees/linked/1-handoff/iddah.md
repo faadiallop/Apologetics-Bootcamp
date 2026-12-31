@@ -64,9 +64,9 @@
 
 | He says | Reply | Support | Next |
 | --- | --- | --- | --- |
-| Go on | Read Mark 10:13–16 with him, and let him speak: "He took the children in His arms, placed His hands on them, and blessed them." Then: "Jesus could ask his enemies, 'Which of you can prove Me guilty of sin?' He is the Son of God. He died for our sins, mine too, and rose again, and everyone who believes in him is forgiven. He calls us both to repent and believe." | Mark 10:13–16; John 8:46; 20:31; 1 Cor. 15:3–4; Acts 10:43; Mark 1:15 | END |
-| He was only a prophet; he didn't die; Allah can simply forgive | "In that same chapter Jesus says that he came 'to give His life as a ransom for many.' Will you read Mark with me, and see who he says he is?" | Mark 10:45; 14:61–62 | END |
-| Not now | "I raised this because I want you to know the one who never wronged anyone. He died for sinners like me, and rose again. May I leave you Mark's Gospel?" Press nothing more, and pray for him. | 1 Pet. 2:22; 1 Cor. 15:3–4; 3:6–7 | END |
+| Go on | Read Mark 10:13–16 with him, and let him speak: "He took the children in His arms, placed His hands on them, and blessed them." Then: "Peter, who walked with him, wrote, 'He committed no sin, and no deceit was found in His mouth.' He is the Son of God. He died for our sins, mine too, and rose again, and everyone who believes in him is forgiven. He calls us both to repent and believe." | Mark 10:13–16; 1 Pet. 2:22; John 20:31; 1 Cor. 15:3–4; Acts 10:43; Mark 1:15 | END |
+| He was only a prophet; he didn't die; Allah can simply forgive | "In that same chapter Jesus says that he came 'to give His life as a ransom for many.' I'd love to read Mark with you, so that you can see who he says he is." | Mark 10:45; 14:61–62 | END |
+| Not now | "I raised this because I want you to know the one who never wronged anyone. He died for sinners like me, and rose again. I'd like to leave you Mark's Gospel." Press nothing more, and pray for him. | 1 Pet. 2:22; 1 Cor. 15:3–4; 3:6–7 | END |
 
 ### Next time
 

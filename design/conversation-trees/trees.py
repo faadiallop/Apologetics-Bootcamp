@@ -93,7 +93,7 @@ def problems(tree):
     if not any(all(g in a["support"] for g in GOSPEL) for a in nodes.get("CHRIST", {}).get("answers", [])): out.append("CHRIST: no answer tells the gospel")
     for n, node in nodes.items():
         if node["ask"].count("?") != 1: out.append(f"{n}: must ask one question")
-        out += [f"{n}, '{a['says']}': the reply asks a second question" for a in node["answers"] if a["next"] != "END" and "?" in a["reply"]]
+        out += [f"{n}, '{a['says']}': the reply asks a question; a reply is a statement, and a question is the next node" for a in node["answers"] if "?" in a["reply"]]
         seen = {}
         for a in node["answers"]:
             if not a["reply"]: out.append(f"{n}, '{a['says']}': no reply")
@@ -159,6 +159,7 @@ def faults(tree):
         "a node nothing leads to": make(lambda n: n.update(N7=copy.deepcopy(n["N3"]))),
         "no way for him who isn't ready": make(lambda n: n["CHRIST"].update(answers=n["CHRIST"]["answers"][:1])),
         "two questions in one turn": make(lambda n: row(n, "N2", 0).update(reply="\"Are you sure?\"")),
+        "a closing reply that asks a question": make(lambda n: row(n, "CHRIST", 1).update(reply="\"Will you read it?\"")),
         "a verse of the Bible misquoted": make(lambda n: row(n, "CHRIST", 0).update(reply=row(n, "CHRIST", 0)["reply"].replace("placed His hands", "laid His hands"))),
         "a verse of the Qur'an misquoted": make(lambda n: n["N2"].update(ask=n["N2"]["ask"].replace("have not menstruated", "have not yet menstruated"))),
         "a true quotation set beside the wrong verse": make(lambda n: row(n, "N4", 3).update(support="Rom. 2:16; Song 8:8")),

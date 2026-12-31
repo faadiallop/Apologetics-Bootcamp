@@ -17,7 +17,7 @@ Spending cap: $5
 
 ## The blank page
 
-Every new topic page starts as a copy of this, so no part of the form is guessed. Fill each {brace}. Add questions (N3 and on) and rows as the answers need, and drop a row or a line that the topic has no use for, but keep every heading, the table's four columns, the turn to Christ with its "Go on" and "Not now", and the sources. The SOP template (C26) carries it. The two picked pages keep their own wording.
+Every new topic page starts as a copy of this, so no part of the form is guessed. Fill each {brace}. **Every node asks one question, and every reply is a flat statement.** A question you would want to ask becomes the next node, without forking the tree more than it needs. Add questions (N3 and on) and rows as the answers need, and drop a row or a line that the topic has no use for, but keep every heading, the table's four columns, the turn to Christ with its "Go on" and "Not now", and the sources. The SOP template (C26) carries it. The two picked pages keep their own wording.
 
 ```markdown
 # {Topic title}
@@ -45,9 +45,9 @@ Every new topic page starts as a copy of this, so no part of the form is guessed
 
 | He says | Reply | Support | Next |
 | --- | --- | --- | --- |
-| {An answer someone really gives} | "{Reply: true, fair, no second question}" | {Verse or Book number} | N2 |
-| {Another answer} | "{Reply}" | {Support} | CHRIST |
-| {An answer that takes away this page's ground, or is another page's question} | "{Reply that leads into that page's first question}" | {Support} | → {page file name, without .md} |
+| {An answer someone really gives} | "{A flat statement: true and fair}" | {Verse or Book number} | N2 |
+| {Another answer} | "{A flat statement}" | {Support} | CHRIST |
+| {An answer that takes away this page's ground, or is another page's question} | "{A flat statement that leads into that page's first question}" | {Support} | → {page file name, without .md} |
 
 ## N2. {Short title}
 
@@ -59,7 +59,7 @@ Every new topic page starts as a copy of this, so no part of the form is guessed
 
 | He says | Reply | Support | Next |
 | --- | --- | --- | --- |
-| {Answer} | "{Reply}" | {Support} | CHRIST |
+| {Answer} | "{A flat statement}" | {Support} | CHRIST |
 
 ## CHRIST. The turn
 
@@ -72,8 +72,8 @@ Every new topic page starts as a copy of this, so no part of the form is guessed
 | He says | Reply | Support | Next |
 | --- | --- | --- | --- |
 | Go on | Read {passage} with him, and let him speak: "{Its words, from the BSB}" Then: "{What this shows of him.} He is the Son of God. He died for our sins, mine too, and rose again, and everyone who believes in him is forgiven. He calls us both to repent and believe." | {Passage}; 1 Cor. 15:3–4; Acts 10:43; Mark 1:15 | END |
-| {His usual objection to the gospel} | "{Reply that sends him to read}" | {Passage} | END |
-| Not now | "{Why you raised this.} He died for sinners like me, and rose again. May I leave you Mark's Gospel?" Press nothing more, and pray for him. | 1 Cor. 15:3–4; 3:6–7 | END |
+| {His usual objection to the gospel} | "{A flat statement that sends him to read}" | {Passage} | END |
+| Not now | "{Why you raised this.} He died for sinners like me, and rose again. I'd like to leave you Mark's Gospel." Press nothing more, and pray for him. | 1 Cor. 15:3–4; 3:6–7 | END |
 
 ### Next time
 
