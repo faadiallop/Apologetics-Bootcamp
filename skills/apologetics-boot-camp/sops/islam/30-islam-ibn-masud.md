@@ -54,9 +54,9 @@
 
 | He says | Reply | Support | Next |
 | --- | --- | --- | --- |
-| Ibn Mas'ud passed on our wording too, through Asim and Hamza | "Al-Anbari says so, and those readings follow Uthman's copy. If he taught both wordings, he was still teaching one you say was cancelled. If he taught only yours, then Alqama's answer in Bukhari is wrong." | Bukhari 4944; Bukhari 4987 | CHRIST |
+| Ibn Mas'ud passed on our wording too, through Asim and Hamza | "Al-Anbari says so, and those readings follow Uthman's copy. Then why did Ibn Mas'ud's own student give the other wording when asked how Ibn Mas'ud recited it?" Then stop, and let him answer. | Bukhari 4944; Bukhari 4987 | CHRIST |
 | It was cancelled, or it would be in the Qur'an | "That goes in a circle: it was cancelled because your Qur'an lacks it, and your Qur'an is complete because what it lacks was cancelled. I know of no report that says these words were cancelled." | Bukhari 4944 | CHRIST |
-| News of the cancelling did not reach Abu al-Darda and those with him | "Ibn Hajar offers that with a perhaps. But Alqama had the words from Ibn Mas'ud, who was at the review. So the news did not reach the first teacher Muhammad named, or he knew and did not tell his own student." | Ahmad 3422; Bukhari 4944 | CHRIST |
+| News of the cancelling did not reach Abu al-Darda and those with him | "Ibn Hajar offers that with a perhaps. But Alqama had these words from Ibn Mas'ud, who was at the last review, so how did the news not reach him?" Then stop, and let him answer. | Ahmad 3422; Bukhari 4944 | CHRIST |
 | Today's reading is the one from the last review | "Some said so at the time. Ibn Abbas told them no: the last reading was Ibn Mas'ud's." | Ahmad 2494 | CHRIST |
 | The later reciters in Kufa did not pass it on, so it was cancelled | "Uthman sent out one standard copy and had the others burned. After that, a different wording could drop out whether it had been cancelled or not. So its absence does not show that it was cancelled." | Bukhari 4987 | CHRIST |
 
@@ -81,8 +81,7 @@
 
 | He says | Reply | Support | Next |
 | --- | --- | --- | --- |
-| A man or two can err or forget, and the many are safer | "Then let's ask about the many." | Muslim 824 | N6 |
-| He may have heard it, but without mass transmission it is not Qur'an | "Then let's ask about the many." | Bukhari 4944 | N6 |
+| A man or two can err or forget, and without mass transmission it is not Qur'an | "Then let's ask about the many." | Muslim 824; Bukhari 4944 | N6 |
 | He heard an earlier wording, and news of the change did not reach him | "Then let's ask about the man who was at the last review." | Ahmad 3422 | N3 |
 
 ## N6. The many
