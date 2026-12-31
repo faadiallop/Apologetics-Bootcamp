@@ -1,5 +1,5 @@
 import type { GroupId } from "./card";
-import { GROUPS, TOPIC_PAGES, theirAnswers } from "./materials";
+import { GROUPS, theirAnswers } from "./materials";
 import type { More } from "./materials";
 import verseList from "../verses/bsb.json";
 import { chooseMemberName } from "./member-name";
@@ -38,8 +38,9 @@ export const PRACTICE_TOPICS: Record<GroupId, Topic[]> = {
     { id: "jesus-god", name: "Is Jesus God, the Son of God?", rows: [43, 60, 63, 64, 65, 66, 67, 68, 99, 100, 101, 102, 103, 104, 105, 123, 128, 157, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 205, 207, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 228, 229, 232, 235, 240, 245, 246] },
     { id: "paul", name: "Did Paul change Jesus' message?", rows: [39, 51, 69, 70, 71, 72, 90, 106, 107, 108, 109, 177, 178, 179, 180, 212, 228, 234, 243, 244, 257] },
     { id: "jesus-muslim", name: "Was Jesus a Muslim?", rows: [74, 75, 76, 77, 78, 99, 101, 110, 111, 112, 123, 165, 176, 188, 189, 220, 230, 233, 242, 246] },
-    // It has a page of its own (TOPIC_PAGES in materials.ts), which rests on the hadith that Sunnis hold, so a Sunni plays it.
-    { id: "ibn-masud", name: "Did Ibn Mas'ud recite a different Qur'an?", rows: [260, 261, 262, 263, 264, 265, 266, 267, 268], members: ["Layperson", "Street apologist (dawah)", "Academic", "Mosque elder"] },
+    // It has a page of its own (TOPIC_PAGES in materials.ts), which rests on the hadith that Sunnis hold, so a Sunni who
+    // knows the question plays it. The layperson has too few of its rows.
+    { id: "ibn-masud", name: "Did Ibn Mas'ud recite a different Qur'an?", rows: [260, 261, 262, 263, 264, 265, 266, 267, 268], members: ["Street apologist (dawah)", "Academic", "Mosque elder"] },
   ],
   "jehovahs-witnesses": [
     { id: "memorial", name: "The Memorial bread and wine", rows: [1, 2, 8, 11, 12, 15, 20, 21, 22, 24, 30, 31, 32, 67, 68, 69, 70, 93, 94, 95, 96, 97, 98, 99, 100, 101, 104, 161, 162, 163, 164] },
@@ -460,8 +461,7 @@ export function moreFor(group: GroupId, topic: Topic, member: string): More {
   const someSay = new Set([...marks(group).keys(), ...Object.values(kinds).flatMap((kind) => kind.rows ?? [])]);
   const his = furtherRows(group).filter(saidBy(group, member)), free = his.filter((row) => !inTopics.has(row));
   const every = kinds[member]?.only ? free : free.filter((row) => !someSay.has(row));
-  const here = his.filter((row) => topic.rows.includes(row) || (free.includes(row) && !every.includes(row)));
-  return { every, here, ...(topic.id in TOPIC_PAGES ? { page: topic.id } : {}) };
+  return { every, here: his.filter((row) => topic.rows.includes(row) || (free.includes(row) && !every.includes(row))) };
 }
 
 export type Start = { topic: Topic; member: string; name: string } | { error: string };
@@ -485,5 +485,6 @@ export interface NextPractice {
 
 export function nextPractice(group: GroupId, topicId: string, member: string): NextPractice | null {
   const topic = PRACTICE_TOPICS[group].find((t) => t.id === topicId);
-  return topic && practiceMembers(group).includes(member) ? { topic: topic.id, topic_name: topic.name, member } : null;
+  if (!topic || !practiceMembers(group).includes(member)) return null;
+  return { topic: topic.id, topic_name: topic.name, member: topic.members && !topic.members.includes(member) ? topic.members[0]! : member };
 }

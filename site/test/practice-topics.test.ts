@@ -290,7 +290,8 @@ describe("a practice's topic, for the kind of member it is played with", () => {
   it("gives no kind of member in any group a row marked with another's name, and each enough to say", () => {
     for (const g of GROUP_IDS) {
       const claims = new Map(bankClaims(g));
-      for (const t of PRACTICE_TOPICS[g]) for (const member of practiceMembers(g)) {
+      // A topic that names its kinds of member is held to those (the Ibn Mas'ud topic, which rests on the Sunnis' hadith).
+      for (const t of PRACTICE_TOPICS[g]) for (const member of practiceMembers(g).filter((m) => t.members?.includes(m) ?? true)) {
         const { rows } = start(g, t.id, member).topic;
         expect(rows.length, `${g}, ${t.id}, ${member}`).toBeGreaterThanOrEqual(member === "Anglo-Catholic" ? 7 : 8);
         for (const other of practiceMembers(g).filter((m) => m !== member))
