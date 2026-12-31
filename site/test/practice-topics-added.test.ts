@@ -14,6 +14,7 @@ const ADDED: Partial<Record<Group, [string, string][]>> = {
     ["jesus-god", "Is Jesus God, the Son of God?"],
     ["paul", "Did Paul change Jesus' message?"],
     ["jesus-muslim", "Was Jesus a Muslim?"],
+    ["ibn-masud", "Did Ibn Mas'ud recite a different Qur'an?"],
   ],
   "jehovahs-witnesses": [
     ["jesus-michael", "Is Jesus Almighty God, or Michael?"],

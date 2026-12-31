@@ -9,6 +9,7 @@ import islamBank from "../../skills/apologetics-boot-camp/sops/islam/20-response
 import islamPlan from "../../skills/apologetics-boot-camp/sops/islam/21-training-plans-islam.md";
 import islamMore from "../../skills/apologetics-boot-camp/sops/islam/22-more-responses-islam.md";
 import islamFixed from "../../skills/apologetics-boot-camp/sops/islam/fixed-pieces.md";
+import ibnMasudPage from "../../skills/apologetics-boot-camp/sops/islam/30-islam-ibn-masud.md";
 
 import jwSop from "../../skills/apologetics-boot-camp/sops/jehovahs-witnesses/11-jehovahs-witnesses.md";
 import jwBank from "../../skills/apologetics-boot-camp/sops/jehovahs-witnesses/20-response-bank-jehovahs-witnesses.md";
@@ -139,11 +140,16 @@ export function practiceMaterials(bank: string, theirs: string): { his: string; 
   };
 }
 
+/** The practice topics that have a page of their own, a short tree of questions and replies, by the topic's id. */
+export const TOPIC_PAGES: Record<string, string> = { "ibn-masud": ibnMasudPage };
+
 /** The rows of a group's second file that a practice is given (moreFor in src/practice.ts chooses them): those that every
  *  practice on the group is (for one who has left his people, every practice with him), and those for this one alone. */
 export interface More {
   every: number[];
   here: number[];
+  /** The id of a topic that has a page (TOPIC_PAGES): the coach is given it, the member never. */
+  page?: string;
 }
 
 /** A group's second file, or its table alone, with these rows and no others. */
@@ -173,7 +179,13 @@ export function practiceSystem(groupId: string, part: Part, more?: More): string
     "Where the rows tell of more than one life, he has lived one of them, and tells no other in the same talk. " +
     "Where two rows of the bank, here or above, can't both be true, he holds to the one that he has said." +
     (coach ? " The last column is the trainee's reply, for you as the coach. The member has heard none of it." : "") + "\n\n" + given(here, part));
-  return [shared, own, ...(coach ? [forTheCoach.trim()] : []), ...(forThisOne ? [forThisOne.trim()] : [])];
+  const page = coach && more?.page ? TOPIC_PAGES[more.page] : undefined;
+  const thePage = page ? file("sops/group-topic-page.md",
+    "The page for this topic, for you as the coach. The member has heard none of it. For a time-out's hint, take the question of the step " +
+    "that the talk has reached (its Ask line), said as one short question. At the end, take the answer and the better words from the " +
+    "page's reply to what he said.\n\n" + page) : "";
+  const last = (forThisOne + thePage).trim();
+  return [shared, own, ...(coach ? [forTheCoach.trim()] : []), ...(last ? [last] : [])];
 }
 
 const RESTATING = "Once the trainee has answered his point directly";
