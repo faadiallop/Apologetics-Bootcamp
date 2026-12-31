@@ -97,7 +97,7 @@ What his side says:
 
 - Uthman "would not dare to add or remove a single letter": [Egypt's Dar al-Ifta](https://dar-alifta.org/en/article/details/1911/the-uniqueness-of-preserving-the-phenomenal-quran)
 - Cancelled, one of the ahruf, or not mass transmitted: [IslamQA 446076](https://islamqa.info/ar/answers/446076) (Ibn Hajar, al-Tayyar, al-Baqillani)
-- Same meaning, and he later accepted: [IslamQA 271340](https://islamqa.info/ar/answers/271340)
+- Not a contradiction, and he seems to have come round later: [IslamQA 271340](https://islamqa.info/ar/answers/271340)
 - Most companions read the longer wording, and Ali and Ibn Abbas the shorter: [Ibn Atiyya on 92:3](https://quran-tafsir.net/atia/sura92-aya3.html)
 - Some readings left out of Uthman's copy had explanation set beside the verses: [Yaqeen Institute](https://yaqeeninstitute.org/read/blog/the-uthmanic-codex-understanding-how-the-quran-was-preserved), reporting al-Baqillani
 - Today's wording comes through him: al-Anbari, in [al-Qurtubi on 92:3](https://quran.ksu.edu.sa/tafseer/qortobi/sura92-aya3.html)
