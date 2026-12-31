@@ -2,6 +2,7 @@ import { oneAskFilter, withOneAsk } from "./hint";
 import { labelFilter, withoutLabel } from "./markup";
 import { memberName, ownNameFilter, withoutOwnName } from "./member-name";
 import { keptNames, ungivenNamesFilter, withoutUngivenNames } from "./given-names";
+import { returnFilter, withoutReturn } from "./ending-parts.mjs";
 import { CROSSINGS_COUNTED, CROSSINGS_NEEDED, TACTIC_NAMES, changedFields, memberInHand } from "./card";
 import type { CardSave } from "./card";
 import { callingRules, pressedRules, topicRule } from "./materials";
@@ -446,14 +447,20 @@ export async function takeTurn(session: Session, text: string, models: Models, s
   const label = opensPractice ? labelFilter(say) : null;
   const spoken: Say = label ? (t) => label.push(t) : say;
   const hint = forPractice.includes(TIME_OUT_HINT) ? oneAskFilter(spoken) : null;
-  const name = session.mode === "practice" ? memberName(session.lines.find((l) => l.speaker === "coach")?.text ?? "") : null;
+  const opening = session.mode === "practice" ? session.lines.find((l) => l.speaker === "coach")?.text ?? "" : "";
+  const name = session.mode === "practice" ? memberName(opening) : null;
   // So are names the trainee never gave, and the title they call him by, where the member uses them as words of address (given-names.ts).
   const given = session.mode === "practice" ? keptNames(session.lines.filter((l) => l.speaker === "trainee").map((l) => l.text), name) : null;
-  const ungiven = given ? ungivenNamesFilter(hint ? (t) => hint.push(t) : spoken, given) : null;
-  const own = ownNameFilter(ungiven ? (t) => ungiven.push(t) : hint ? (t) => hint.push(t) : spoken, name);
+  // And where he says he must get back to something the scene names, the website says his leave (ending-parts.mjs).
+  const onward: Say = hint ? (t) => hint.push(t) : spoken;
+  const scened = opening ? returnFilter(onward, opening) : null;
+  const toScene: Say = scened ? (t) => scened.push(t) : onward;
+  const ungiven = given ? ungivenNamesFilter(toScene, given) : null;
+  const own = ownNameFilter(ungiven ? (t) => ungiven.push(t) : toScene, name);
   const coach = await models.coach(messagesFor(session), (t) => own.push(t), underWay, canTry, ready, saidIn(text));
   own.flush();
   ungiven?.flush();
+  scened?.flush();
   hint?.flush();
   label?.flush();
   const hisWords = saidIn(text);
@@ -469,7 +476,8 @@ export async function takeTurn(session: Session, text: string, models: Models, s
 
   const owned = withoutOwnName(coach.text, name);
   const named = given ? withoutUngivenNames(owned, given) : owned;
-  const asked = hint ? withOneAsk(named) : named;
+  const inScene = opening ? withoutReturn(named, opening) : named;
+  const asked = hint ? withOneAsk(inScene) : inScene;
   const said = (opensPractice ? withoutLabel(asked) : asked).trim();
   if (said) session.lines.push({ speaker: "coach", text: said });
   else say(REFUSED);

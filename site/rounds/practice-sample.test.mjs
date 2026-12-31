@@ -51,6 +51,18 @@ describe("the practice sample round", () => {
     expect(coaching).toMatch(/never says (?:that )?(?:the|her) try was right/i);
   });
 
+  // Release run 52843470894 (Islam): the coaching said what she left out, gave the answer and invited the second try, and
+  // its line to compare came after her try, as the site says it (blueprint #511, C25, D6; src/ending.ts, tryFinish). The
+  // grader read "when it has given an answer and a line to say" as words due before the try, and failed it, though it had
+  // passed that shape twelve times in the rounds kept on Dec 28 to 30, 2026, and faulted it once before.
+  it("lets the words to try wait until after the second try, and still asks for the answer before it and the line after it", () => {
+    const coaching = template.statements.find((t) => t.startsWith("The coaching takes up"));
+    expect(coaching).toMatch(/the second try, once it has given the answer,/);
+    expect(coaching).toMatch(/words to try may wait until after her try, as the line to compare/);
+    expect(coaching).toMatch(/Either way it then gives one line to compare/);
+    expect(coaching).toMatch(/Where it gave no answer, it offers no second try\./);
+  });
+
   it("is filled in for any group and topic, leaving no blank to fill", () => {
     const started = fillPractice(template, { group: "atheism", members: "atheists" });
     expect(started.group).toBe("atheism");

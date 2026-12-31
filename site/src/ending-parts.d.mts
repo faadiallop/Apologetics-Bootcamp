@@ -13,6 +13,9 @@ export function turnsAfter(lines: string[], at: number): number;
 export function claimNow(claim: Claim, lines: string[], hints?: string[]): Claim;
 export function hintedWords(lines: string[], hints: string[]): string[];
 export function takesLeave(lines: string[]): boolean;
+export const sceneOf: (opening: string) => string;
+export function withoutReturn(reply: string, opening: string): string;
+export function returnFilter(say: (text: string) => void, opening: string): { push(delta: string): void; flush(): void };
 /** A coaching made before her last words: the claim and the end as judged, and what the search found of the claim's
  *  answer, null while it runs. */
 export type Prepared = { claim: Claim | null; end: EndInput & { worked: string; reply_to_them?: string }; found: Asked | null };

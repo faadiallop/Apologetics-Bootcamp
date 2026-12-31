@@ -494,6 +494,79 @@ export function notHisToSay(reply, member = "", scene = "", lines = []) {
   return null;
 }
 
+/** The words that set the scene, from the site's first reply: what stands outside his marks. */
+export const sceneOf = (opening) => String(opening ?? "").replace(/<member>[\s\S]*?(?:<\/member>|$)/g, " ").trim();
+
+// What a scene names that he may go back to wherever he stands: what is read.
+const READ = /^(?:qur'?an|quran|koran|bible|scriptures?|gospels?|torah|tanakh|texts?|books?|hadith|verses?|passages?)$/;
+
+// A leave that takes him back to something the scene names. Told that the scene's words hold (step 4 of
+// prompts/practice-on-the-site.md), he still said "I've got to get back to these leaves now" of leaves he had finished
+// raking, and "I have to get back to the panel now" in the hallway after the panel (release runs 52730696639 and
+// 52843470894). So the website says "stop here" in place of "get back to the panel". Only those words change: what he
+// says around them stays grammatical, and "I'll leave it there" is never said twice. The thing he names must end the
+// clause, so that "get back to the texts before I answer" stands.
+const GOES_BACK = new RegExp(
+  // Never an "I" that "if", "I don't think" or "he says" governs: he takes no leave there.
+  "(?<!\\b(?:if|when|whenever|unless|whether|before|after|until|till|while|once|as|says|said|thinks|how|what|where|why|which|you think|(?:don't|do not)(?: \\p{L}+)? think|not that|not saying)\\s+(?:that\\s+)?)" +
+  // "I'll" or "I will" with no "have to" or "need to" counts only with "now": "I'll get back to the texts" is a promise.
+  "(\\bI(?:(?:'ll|'d|'ve|'m| will| have| had| would| am)?(?: (?:really|probably|also|just))? (?:must|need to|have to|got to|gotta|should|ought to|better|best|had better|had best|going to|gonna)(?: (?:really|probably|just))?" +
+  "|(?:'ll| will)(?: (?:really|just))?(?=[^,.;:!?\\u2026]* now\\b))(?: be)?)" +
+  " (get|getting|head|heading|run|running) back (?:to|into)(?: (?:the|my|our|this|these|that))?((?: [\\p{L}'-]+){1,2}?)" +
+  // "and these passersby" goes with it; "and sell these" stays.
+  "(?: and (?:the|my|our|these|those) [\\p{L}'-]+)?" +
+  // Only where the clause plainly ends: the sentence, a "so" or "but", or a word of address. Before a list, an "and",
+  // or a "who" about the place, the line is left as he said it: a leave missed harms less than a sentence half made.
+  "(?=(?: (?:now|soon|then|again|today|tonight|later))?(?:\\s*(?:[.;:!?\\u2026\\u2014]|$)|,?\\s+(?:so|but)\\b|,\\s*(?:thank you|[\\p{L}'-]+)\\s*(?:[.!?\\u2026]|$)))", "giu");
+
+/** The reply with "get back to" something the scene names, where he takes his leave so, said as "stop here".
+ *  opening: the site's first reply, which sets the scene. */
+export function withoutReturn(reply, opening) {
+  const scenic = sceneWords(sceneOf(opening), "");
+  const stay = (line) => {
+    let out = line;
+    // Latest first, so that the places found still hold.
+    for (const found of [...line.replace(/\u2019/g, "'").matchAll(GOES_BACK)].reverse()) {
+      const [all, lead, verb, thing] = found;
+      const named = words(thing).map((w) => w.replace(/'s$/, ""));
+      if (!named.some((w) => scenic.has(w)) || named.some((w) => READ.test(w))) continue;
+      out = `${out.slice(0, found.index + lead.length)} ${verb.endsWith("ing") ? "stopping" : "stop"} here${out.slice(found.index + all.length)}`;
+    }
+    return out;
+  };
+  return String(reply).replace(/(<member>)([\s\S]*?)(?=<\/member>|$)/g, (_, mark, line) => mark + stay(line));
+}
+
+/** Where a sentence of his that has an "I" in it and has not ended begins to be held: from that "I". */
+function unsettledFrom(text) {
+  const open = text.lastIndexOf("<member>");
+  if (open <= text.lastIndexOf("</member>")) return text.length;
+  let from = open + "<member>".length;
+  for (const end of text.slice(from).matchAll(/[.!?\u2026]+["'\u2019\u201d)]*\s+/g)) from = open + "<member>".length + end.index + end[0].length;
+  const at = text.slice(from).search(/\bI\b/i);
+  return at < 0 ? text.length : from + at;
+}
+
+/** Passes the reply on as it comes, as withoutReturn makes it whole. The voice waits for a whole sentence in any case
+ *  (public/index.html, SENTENCE_END), so holding one here costs it nothing. */
+export function returnFilter(say, opening) {
+  let all = "", sent = 0;
+  const pass = (upTo) => {
+    const out = withoutReturn(all.slice(0, upTo), opening);
+    if (out.length > sent) say(out.slice(sent));
+    sent = Math.max(sent, out.length);
+  };
+  return {
+    push(delta) {
+      all += delta;
+      pass(unsettledFrom(all));
+    },
+    flush() {
+      pass(all.length);
+    },
+  };
+}
+
 const string = (v) => (typeof v === "string" ? v.replace(/\s+/g, " ").trim() : "");
 
 /** Whether words to try say again what was said: six words in a row, or all of them when fewer, from a line of hers or
@@ -665,12 +738,12 @@ export function partsFromHim(lines, member = "") {
   return kinds.has("parts") || (kinds.has("unasked") && !asked) || (kinds.has("late") && kinds.has("wish") && herTurns(lines).length > 4);
 }
 
-const GOING = "(?:go(?! (?:to|by|with|on|through|over|into|against|along|further|deeper)\\b(?! (?:bed|work|home|help|sleep)\\b))|get going|get back|get home|head|run|leave|be off|be going|get moving|be on my way|grab)";
+const GOING = "(?:go(?! (?:to|by|with|on|through|over|into|against|along|further|deeper)\\b(?! (?:bed|work|home|help|sleep)\\b))|get going|get back|get home|head|run|leave|be off|be going|get moving|be on my way|grab|stop here)";
 const LEAVES = new RegExp([
   `\\bi(?:'(?:d|ve|m|ll)| have| had| would| am)?(?: really| probably| also)? (?:must|need to|have to|got to|gotta|should|ought to|better|had better|going to|gonna) ${GOING}\\b`,
   "\\b(?:it'?s|it is) (?:getting |quite |very |too )?(?:late|dark)\\b",
   "\\b(?:is|are) (?:waiting|expecting|waving|calling) (?:for |on |at )?me\\b", "\\bexpects me\\b",
-  "\\b(?:let's|i'?ll|i will|i'd rather) leave (?:it|you|things) (?:there|here|at that|with (?:that|this))\\b",
+  "\\b(?:let's|i'?ll|i will|i'd rather) (?:leave (?:it|you|things) (?:there|here|at that|with (?:that|this))|stop here)\\b",
   "\\b(?:covered|said|heard|talked) (?:enough|plenty|a lot) for (?:today|tonight|now)\\b",
   "\\b(?:thank you|thanks)(?: so much| very much)? for (?:the (?:talk|conversation|chat)|talking|listening|speaking|chatting|hearing me out|your time)\\b",
   "\\b(?:good ?bye|good ?night|take care(?! of)|see you|have a (?:good|great|nice|blessed) (?:day|night|evening|afternoon))\\b",

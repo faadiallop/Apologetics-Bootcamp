@@ -15,7 +15,7 @@ import type { ChatMessage } from "./round";
 import { toolMarkupFilter } from "./markup";
 import { ANSWER_SLOT, LINES_SLOT, answerCheckRequest, conversationLines, fitRequests, traineeLines } from "./point-check";
 import type { AnswerCheck, FitCheck } from "./point-check";
-import { CLAIM_REPLIES, STALLED_MOMENT, END_REPLIES, answerReply, backReply, endFrom, claimNow, hintedWords, hintsIn, judgeAnswer, judgeClaim, judgeEnd, judgeFit, leadUp, newEnding, outcomeOf, partsFromHim, rowClaim, takesLeave } from "./ending-parts.mjs";
+import { CLAIM_REPLIES, STALLED_MOMENT, END_REPLIES, answerReply, backReply, endFrom, claimNow, hintedWords, hintsIn, judgeAnswer, judgeClaim, judgeEnd, judgeFit, leadUp, newEnding, outcomeOf, partsFromHim, rowClaim, sceneOf, takesLeave } from "./ending-parts.mjs";
 import type { Asked, Outcome, Prepared, Ready } from "./ending-parts.mjs";
 import { coachingToSay, heldWords, memberSays, openingToSay, secondTryOf, triedWords } from "./ending";
 import { memberName } from "./member-name";
@@ -418,9 +418,6 @@ const ownKept = (claim: Claim): OwnKept => ({
   try_saying: claim.trySaying,
   rests_on: [...(claim.rests?.rows ?? []).map((r) => `row ${r}`), ...(claim.rests?.theirs ?? []).map((t) => `their answers: ${t}`), ...(claim.verses ?? []).map((v) => v.ref)].join("\n"),
 });
-
-/** The words that set the scene: the site's first reply in a practice, outside the member's marks. */
-const sceneOf = (opening: string) => opening.replace(/<member>[\s\S]*?(?:<\/member>|$)/g, " ").trim();
 
 const practiceGroup = (groupId: string, mode: Mode): GroupId | undefined =>
   mode === "practice" && groupId in PRACTICE_TOPICS ? (groupId as GroupId) : undefined;
