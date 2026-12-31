@@ -14,7 +14,7 @@ WORD = re.compile(r"\bopponents?\b", re.IGNORECASE)
 class NoOpponent(unittest.TestCase):
     def test_c4_no_training_plan_file_uses_the_word_opponent(self):
         files = sorted(glob.glob(os.path.join(SOPS, "21-training-plans*.md")) + glob.glob(os.path.join(SOPS, "*", "21-training-plans*.md")))
-        self.assertEqual(len(files), 7, "the shared plan and the six group plans")
+        self.assertEqual(len(files), 8, "the shared plan and the seven group plans")
         found = []
         for path in files:
             with open(path, encoding="utf-8") as f:
@@ -42,7 +42,7 @@ class FlawShownByTheQuestion(unittest.TestCase):
                         rows += 1
                         if SAYS_THE_FLAW.search(line):
                             found.append(f"{os.path.basename(path)}:{n}")
-        self.assertEqual(rows, 6, "each group's plan has its Find the flaw row")
+        self.assertEqual(rows, 7, "each group's plan has its Find the flaw row")
         self.assertEqual(found, [])
 
 
@@ -139,7 +139,7 @@ class ExpertsAndFactsNotInSets(unittest.TestCase):
                 self.assertRegex(with_sets[0], r"^\|\s*9\. Find the flaw\s*\|")
                 christ = [cells for _, name, cells, _ in stage_rows(path) if name == "Turn to Christ"]
                 self.assertEqual(len(christ), 1)
-                self.assertRegex(" ".join(christ[0]), r"Stages 3[–-]10\b")
+                self.assertRegex(" ".join(christ[0]), r"Only after Stages 3[–-]10 are passed")
 
 
 if __name__ == "__main__":

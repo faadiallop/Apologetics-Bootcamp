@@ -161,7 +161,7 @@ class ReleasePublishJob(unittest.TestCase):
 
 
 class OwnAnswerMomentsByHand(unittest.TestCase):
-    """The six written moments for the coach's own answers (blueprint #511, C21) can be started by hand, alone."""
+    """The seven written moments for the coach's own answers (blueprint #511, C21) can be started by hand, alone."""
 
     def jobs(self):
         t = text("site-round.yml")

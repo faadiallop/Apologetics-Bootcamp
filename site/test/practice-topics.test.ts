@@ -148,6 +148,8 @@ describe("a practice's topic, for the kind of member it is played with", () => {
       ["latter-day-saints", "many-churches", 89, [74, 84, 87]], // no church can be the only true one, or one can be found by its marks
       ["latter-day-saints", "many-churches", 93, [41, 78, 120, 137]], // he prayed and heard nothing, or he is sure
       ["latter-day-saints", "church-lost", 93, [173]], // he isn't sure of the church, or no one has Jesus without it
+      ["sikhism", "risen", 68, [67, 195, 199]], // salvation is for this life alone, or the soul goes on after it, or the holy ones live yonder
+      ["sikhism", "account", 31, [33, 152, 158]], // the judge and his books are a picture, or he calls for the account
     ];
     const said = new Map<string, { member: string; rows: number[] }[]>();
     const saidIn = (group: (typeof GROUP_IDS)[number], topic: string) => practiceMembers(group).map((member) => {
@@ -279,6 +281,9 @@ describe("a practice's topic, for the kind of member it is played with", () => {
       "Spiritual but not religious": "that he is an atheist, that nothing is there beyond matter, or that death is the end",
       "Anglo-Catholic": "that anyone must venerate an image",
       "Ex-member, done with religion": "that his old church, or any other, is the true one, that Joseph Smith or any man since was God's prophet, or that Christ's church was lost and then restored",
+      "Cultural Sikh": "that only some paths lead to God",
+      "Reformist Sikh": "that a judge keeps books on the dead, or that the soul is reborn or saved after death",
+      "Doubting Sikh": "that the rites or the prayers of his people have given him peace",
     };
     const others = GROUP_IDS.filter((g) => g !== "islam").flatMap((group) => practiceMembers(group).map((kind) => ({ group, kind })));
     expect(others.map(({ kind }) => kind)).toEqual(expect.arrayContaining(Object.keys(apart)));

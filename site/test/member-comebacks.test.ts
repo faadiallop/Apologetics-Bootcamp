@@ -6,9 +6,9 @@ import { PRACTICE_TOPICS, bankClaims, furtherRows, practiceMembers, saidBy } fro
 // trainee's replies, and not what a Witness says back to those replies, so he ran out and said one point again. In nine
 // talks of all six groups, 47 of 104 of the member's lines had no answer in the bank. So for each topic below, the verses
 // its replies send the trainee to are answered in the group's own words, in a row the topic draws on (the owner, Dec 24,
-// 2026: all six groups). A verse for which the group's own sources gave no answer is not here. From Dec 25, 2026 the lists
-// hold as well the verses that a Christian is likeliest to bring to a topic of his own accord, and a few things that he
-// brings without a verse, such as the Dead Sea Scrolls.
+// 2026: all six groups, and the same is asked of a group added since). A verse for which the group's own sources gave no
+// answer is not here. From Dec 25, 2026 the lists hold as well the verses that a Christian is likeliest to bring to a topic
+// of his own accord, and a few things that he brings without a verse, such as the Dead Sea Scrolls.
 const ANSWERED: Record<GroupId, Record<string, string[]>> = {
   islam: {
     "bible-changed": ["Matt. 24:35", "Q 5:44", "Codex Sinaiticus", "Luke 1:4", "John 3:16", "2 Tim. 3:16", "Q 2:79", "Dead Sea Scrolls", "Uthman"],
@@ -55,6 +55,15 @@ const ANSWERED: Record<GroupId, Record<string, string[]>> = {
     "restoring": ["Eph. 2:20", "Jude 3", "Gal. 1:8", "Acts 2:39", "1 Pet. 2:9", "Matt. 28:19", "Matt. 24:35", "Rev. 22:18", "Gal. 2:16", "Deut. 18:20-22", "Acts 17:11", "2 Tim. 3:16-17", "Heb. 1:2", "2 Cor. 11:14", "1 John 4:1", "Matt. 18:20", "Acts 1:3"],
     "many-churches": ["Jer. 17:9", "Luke 24:32", "Rom. 14", "1 Cor. 12:12-13"],
   },
+  sikhism: {
+    "account": ["Granth, p. 531", "Rom. 3:26", "Luke 15:20", "Matt. 18:27", "1 Cor. 13:5", "John 10:18", "Rom. 5:8", "1 Pet. 1:19", "Rom. 6:23", "1 Pet. 2:24", "Isaiah 53:6", "1 John 1:9", "Hebrews 10:14", "Colossians 2:14", "Matthew 6:12"],
+    "cross-needed": ["Mark 10:45", "1 Pet. 2:24", "Rom. 5:8", "John 1:29", "1 Pet. 1:19", "Matt. 27:46", "Rom. 6:23", "Acts 17:31", "Isaiah 53:6", "Hebrews 9:22", "Romans 8:1", "1 Timothy 2:6", "Matthew 26:28"],
+    "grace-and-deeds": ["Eph. 2:8", "Granth, p. 1416", "Rom. 3:23", "Mark 2:5", "1 Pet. 2:24", "John 10:18", "Ephesians 2:9", "Titus 3:5", "Romans 6:23", "Galatians 6:7", "Luke 18:13"],
+    "jesus-and-guru": ["Mark 2:7", "John 1:14", "John 1:1)", "John 10:30", "John 3:16", "Granth, p. 466", "Mark 10:45", "Mark 2:5", "John 20:28", "John 8:58", "John 14:9", "Matt. 28:19", "John 1:9", "Col. 1:15"],
+    "many-paths": ["John 14:6", "1 John 5:13", "Granth, p. 1350", "Acts 4:12", "Mark 10:45", "John 1:14", "John 1:1)", "Granth, p. 466", "Matt. 7:14", "2 Pet. 3:9", "John 10:16", "Rom. 10:14"],
+    "risen": ["1 Cor. 15:4", "Acts 17:31", "Rom. 5:8", "John 3:16", "1 Cor. 15:17", "1 Cor. 15:6", "John 11:25", "Rom. 10:9", "Luke 24:39"],
+    "family": ["Matt. 28:19", "Mark 10:45", "Rom. 5:8", "John 1:14", "John 1:1)", "Acts 17:31", "Granth, p. 1416", "1 Pet. 2:24", "Gal. 3:28", "John 1:13"],
+  },
 };
 
 // What a Christian may ask or say whatever the topic: the gospel itself, an invitation, and a few questions that come up in any
@@ -67,6 +76,7 @@ const WHATEVER_THE_TOPIC: Record<GroupId, string[]> = {
   atheism: ["Mark 2:7", "1 Cor. 15:6", "Of what Paul saw", "Of whom I thank", "a wrong that I can't put right", "in case I'm wrong", "what if you're wrong"],
   "icon-veneration": ["1 John 5:13", "Heb. 4:14-16"],
   "latter-day-saints": ["Of praying about the Book of Mormon and getting no answer: God does not lie", "Of praying about the Book of Mormon and getting no answer: I prayed", "John 19:30", "Heb. 10:14", "to read a passage of the Bible together", "Of how my family took it", "Of what I make of Jesus now"],
+  sikhism: ["to pray together, or to come to church", "to read a Gospel or Romans together", "You have a Gospel for me?"],
 };
 
 // "How did you come to believe that?" is among the first questions that a trainee learns to ask, and in those talks half the
@@ -123,6 +133,16 @@ const HIS_STORY: Record<GroupId, Record<string, string>> = {
     "Active member": "worn out with four small children",
     "Fading member": "my heart isn't in it all the way",
     "Ex-member, done with religion": "the one thing that kept me going was the Book of Mormon",
+  },
+  sikhism: {
+    "Cultural Sikh": "I did eventually cut my hair when I was 16",
+    "Student speaker": "This was the first step to reconnecting with Sikhi",
+    "Initiated Sikh": "So at 24 I took it",
+    "Gurdwara volunteer": "instead of going to their own temple",
+    "Gurdwara reader": "I was twelve or thirteen, training for this work",
+    "Reformist Sikh": "It was a rational inquiry that led me to Gurbani",
+    "Convert to Sikhism": "At seventeen I left home and tried one church after another",
+    "Doubting Sikh": "I have been brought up as a devout Sikh",
   },
 };
 

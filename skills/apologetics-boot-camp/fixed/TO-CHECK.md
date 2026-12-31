@@ -94,3 +94,22 @@ Three kinds of point recur in every group:
 1. **A first draft, thinner than the others.** It holds the two openings and a few pieces of background, argument, one tactic, the gospel and the bridge. The rest (foundation, know-them, the other tactics and their answers) is still for the coach to compose, until the pieces are written and approved.
 2. The opening calls the group "Latter-day Saints" and the church "the Latter-day Saint church," not "Mormons," which their church asks others not to use.
 3. `argument-2` quotes their missionary manual, *Preach My Gospel* (2023), lesson 1, word for word.
+
+## Sikhs (`sops/sikhism/fixed-pieces.md`)
+
+1. **Nobody from a Sikh home has heard the wording,** neither a Sikh nor a Christian who was one. It was drafted from written sources on Dec. 25, 2026. If your church has such a person, their ear is worth more than any check here. Ask them above all whether the question of the ruined name sounds to a Sikh like a trap, and how he takes it when a guest asks him to find a line on his phone.
+2. Examples the writer built, since the material records none:
+    - `tactic-rescues`: he explains a hymn from the Punjabi.
+    - `tactic-rhodes-scholar`: a follower repeats what his teacher says of sacrifice. In the bank (row 20) the teacher says it himself.
+    - `tactic-turnabout`: the reply to "How can there be an exclusivist God?" Bank row 59 answers it another way.
+3. The question that exposes the flaw, and the answers to it, are in `argument-26` to `32`, all but two that only the SOP teaches: that "torn" means that he no longer does what could be written, and that the one who did it is gone. `argument-33` tells the trainee what the argument does not prove: that it took a death. The other two such questions are taught only in `tactic-taking-the-roof-off` and `tactic-suicide`. The SOP's four points on "no one can take the place of another" are in `their-answers-7` to `10`.
+4. `background-5`: "Don't bow with them" is said outright, because we bow in worship to God alone; it does ask him not to point his feet at the scripture or turn his back on it, as Sikh hosts ask of every guest. `background-6` leaves the sweet given out at worship (*karah parshad*), and any dish of the meal that is blessed with it, to each one's conscience, because Christians differ; but he is to refuse it once his friend tells him that to take it is to submit to the Guru (1 Cor. 10:28-29). Your own rule may be stricter or freer.
+5. `background-8` tells the martyrs' deaths as Sikhs tell them. Historians differ on some of the details.
+6. `background-9`: "most" believe in karma, "fewer than one in five" in reincarnation, and "most" wear the bracelet are Pew's 62%, 18% and 84%, and hold for India only.
+7. `know-them-7`: the two teachers quoted are bank rows 1 and 96.
+8. `argument-18` says, "We have found no line that says it cost God pain or life," and names one that comes near. That is as far as our search went, not a proof that there is none.
+9. `bridge-8`: the twenty-two readings of John are one man's account.
+10. Pages of the Granth are spoken as "page five hundred fifty-three." A Sikh says *ang* for page; the pieces never use the word.
+11. Punjabi words (gurdwara, langar, Khalsa, amrit, kirpan, Waheguru, Naam, Bani, khima) may trip the site's voice. Hear them once before approving.
+12. This method opens the Granth, though B. Singh, once a Sikh and now a pastor, advises against starting from it. `foundation-12` tells the trainee so, and how to go about it.
+13. The Granth's English is Dr. Sant Singh Khalsa's, and it is in copyright. The pieces quote single lines of it, and we have asked no one's leave.

@@ -52,6 +52,6 @@ describe("the rows marked for one kind of member", () => {
       if (heading(g).includes(kind)) filledOut.push(kind);
       expect(named(g, kind).length > 3, `${g}, ${kind}`).toBe(heading(g).includes(kind));
     }
-    expect(filledOut).toEqual(["Quran-only", "Fading Witness", "Raised Orthodox, now atheist", "Agnostic", "Spiritual but not religious", "Fading member", "Ex-member, done with religion"]);
+    expect(filledOut).toEqual(["Quran-only", "Fading Witness", "Raised Orthodox, now atheist", "Agnostic", "Spiritual but not religious", "Fading member", "Ex-member, done with religion", "Reformist Sikh", "Convert to Sikhism", "Doubting Sikh"]);
   });
 });

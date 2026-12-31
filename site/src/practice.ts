@@ -17,7 +17,8 @@ export interface Topic {
 
 /** The first and last numbers of the rows that pull request #552 added to the end of each bank's first table, which say
  *  what members answer to the bank's own replies. Haiku's training leaves them out, to keep its requests short
- *  (blueprint #391, D13). Rows added since then stay in, so the range is closed. */
+ *  (blueprint #391, D13). Rows added since then stay in, so the range is closed. The Sikhs' bank came with such rows, 95
+ *  to 123; the ones that their lesson or training plan sends the coach to stay in. */
 export const GATHERED_FOR_PRACTICE: Record<GroupId, [number, number]> = {
   islam: [79, 112],
   "jehovahs-witnesses": [67, 92],
@@ -25,6 +26,7 @@ export const GATHERED_FOR_PRACTICE: Record<GroupId, [number, number]> = {
   atheism: [81, 104],
   "icon-veneration": [60, 79],
   "latter-day-saints": [21, 41],
+  sikhism: [101, 111],
 };
 
 export const PRACTICE_TOPICS: Record<GroupId, Topic[]> = {
@@ -73,6 +75,15 @@ export const PRACTICE_TOPICS: Record<GroupId, Topic[]> = {
     { id: "church-lost", name: "Was Christ's church lost?", rows: [1, 2, 3, 4, 5, 6, 8, 9, 11, 14, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 32, 34, 35, 38, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 90, 91, 92, 98, 142, 143, 153, 171, 172, 173, 174] },
     { id: "restoring", name: "Did the church need restoring?", rows: [7, 8, 10, 12, 17, 29, 30, 31, 32, 33, 34, 37, 38, 42, 43, 44, 47, 49, 53, 54, 58, 60, 61, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 90, 91, 92, 98, 142, 144, 145, 146, 147, 148, 149, 150, 153, 171, 173, 174, 176] },
     { id: "many-churches", name: "So many churches", rows: [8, 13, 15, 16, 17, 21, 34, 35, 36, 37, 38, 39, 40, 41, 60, 62, 66, 70, 74, 78, 83, 84, 87, 88, 89, 90, 91, 92, 98, 145, 150, 153, 174, 175] },
+  ],
+  sikhism: [
+    { id: "account", name: "How does God forgive?", rows: [1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 12, 13, 14, 15, 21, 22, 23, 25, 26, 27, 28, 31, 32, 33, 39, 40, 93, 95, 97, 98, 99, 100, 102, 118, 119, 120, 122, 123, 124, 127, 128, 130, 131, 132, 133, 134, 138, 141, 142, 145, 146, 147, 150, 151, 152, 153, 154, 156, 157, 158, 159, 182, 184, 188, 196, 210, 214, 219, 220] },
+    { id: "cross-needed", name: "Why did Jesus have to die?", rows: [1, 4, 7, 9, 11, 13, 14, 15, 16, 17, 18, 19, 20, 24, 29, 30, 98, 99, 100, 101, 102, 103, 106, 114, 119, 120, 122, 124, 125, 126, 127, 128, 129, 130, 134, 135, 139, 140, 141, 143, 150, 151, 159, 160, 161, 162, 194, 212, 231, 241] },
+    { id: "grace-and-deeds", name: "Can good deeds clear the account?", rows: [5, 23, 25, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 67, 92, 95, 96, 97, 99, 100, 104, 105, 129, 130, 131, 132, 133, 135, 136, 137, 138, 140, 142, 143, 144, 145, 146, 147, 148, 149, 151, 153, 154, 155, 156, 157, 181, 210, 212, 214, 219, 220, 224, 231, 236, 242] },
+    { id: "jesus-and-guru", name: "Is Jesus God, or one guru among many?", rows: [42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 61, 64, 69, 70, 75, 91, 100, 103, 104, 107, 108, 109, 110, 116, 134, 135, 148, 160, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 179, 180, 193, 211, 213, 218, 229, 230, 235, 240, 241, 243] },
+    { id: "many-paths", name: "Do all paths lead to God?", rows: [35, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 80, 89, 100, 107, 108, 111, 112, 115, 116, 117, 121, 173, 178, 180, 181, 182, 183, 184, 185, 186, 187, 211, 213, 221, 240] },
+    { id: "risen", name: "Did Jesus rise, and what comes after death?", rows: [19, 63, 64, 65, 66, 67, 68, 69, 70, 73, 94, 102, 110, 112, 113, 114, 174, 175, 186, 187, 188, 189, 190, 191, 192, 193, 194, 195, 196, 197, 198, 199, 200, 232] },
+    { id: "family", name: "Can a Sikh follow Jesus?", rows: [58, 62, 71, 72, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 89, 90, 92, 93, 97, 99, 100, 102, 107, 108, 114, 115, 117, 198, 218, 221, 222, 223, 224, 225, 226, 227, 228, 229, 230, 235] },
   ],
 };
 
@@ -125,6 +136,7 @@ const SOP_NAMES: Record<GroupId, string> = {
   atheism: "Borrowed Ground",
   "icon-veneration": "Icon Veneration",
   "latter-day-saints": "Promise Kept",
+  sikhism: "Torn Account",
 };
 
 export function personas(group: GroupId): string[] {
@@ -410,6 +422,28 @@ export const NOT_HELD: Partial<Record<GroupId, Record<string, { denies?: string;
     // To him there was no Great Apostasy, and all religion is man's work (60, 98). What is left to him is the quarrels of
     // Christians (35, 175), and that their Bible was once unfinished (146).
     "Ex-member, done with religion": { denies: "that his old church, or any other, is the true one, that Joseph Smith or any man since was God's prophet, or that Christ's church was lost and then restored", only: [35, 146, 175] },
+  },
+  sikhism: {
+    // To him all paths lead to God (the bank's table of personas), so not 60, which calls that "totally false". He has not read
+    // the books or the Granth closely, so not the rows that argue from them.
+    "Cultural Sikh": { denies: "that only some paths lead to God", rows: [60, 124, 125, 126, 127, 128, 129, 130, 132, 133, 134, 136, 139, 144, 145, 148, 149, 150, 151, 152, 160, 162, 163, 164, 165, 166, 167, 168, 172, 174, 177, 179, 180, 188, 190, 191, 192, 217, 223, 225, 227, 234, 235, 240, 241] },
+    // He praises the langar where all sit level (212), so he doesn't bring up the villages' separate gurdwaras (224).
+    "Student speaker": { rows: [224] },
+    // His vow keeps him from praying with Christians (216) or being easy about Jesus (218), and he is courteous, so not the sneers
+    // (240, 241).
+    "Initiated Sikh": { rows: [216, 218, 240, 241] },
+    // He seats every guest as an equal (210), so not 224, and he came to feed a guest, not to attack the guest's book.
+    "Gurdwara volunteer": { rows: [124, 125, 126, 169, 224, 233, 240, 241] },
+    // Gentle and unhurried, so not the comments that sneer.
+    "Gurdwara reader": { rows: [124, 125, 126, 169, 216, 233, 240, 241] },
+    // His own row 68 has no salvation in an afterlife, and 31 no judge and no account books: so no written account (33),
+    // cycle of births (37, 96) or soul reborn (67), nor any later row that rests on one of these or on a wonder.
+    "Reformist Sikh": { denies: "that a judge keeps books on the dead, or that the soul is reborn or saved after death", rows: [33, 37, 67, 96, 131, 134, 135, 138, 152, 156, 158, 159, 173, 177, 178, 194, 195, 199, 216, 217, 221, 222] },
+    // Raised in a church, with no Sikh father or village, so not the rows that speak from one; and he honors Jesus, so not that
+    // there never was such a man (241).
+    "Convert to Sikhism": { rows: [213, 216, 218, 221, 222, 224, 225, 227, 237, 241] },
+    // He is sure of little, so not the rows that speak as one who trusts the Guru's word and has found rest in it.
+    "Doubting Sikh": { denies: "that the rites or the prayers of his people have given him peace", rows: [130, 131, 133, 134, 135, 138, 142, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 170, 172, 173, 174, 175, 177, 182, 184, 187, 188, 189, 191, 195, 197, 199, 211, 216, 217, 218, 223, 225, 235, 240] },
   },
 };
 

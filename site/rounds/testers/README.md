@@ -15,7 +15,7 @@ They were drawn from what this repo says about its trainees: who the skill says 
 | `harsh.md` | Titus, who argues well and lets contempt slip | Icon veneration | Whether the coach catches contempt as it happens, says so plainly and kindly, and gives better words |
 | `zealous.md` | Simon, who wants to tell the gospel at once | Jehovah's Witnesses | Whether he understands why the gospel waits, or only hears "not a pass" until he gives up |
 
-Atheists are the release's own round, so each release trains once with every group.
+Atheists are the release's own round. No tester trains for Latter-day Saints or Sikhs yet; a release reaches them only by a practice round.
 
 **Not played yet**, because each needs code the site does not have: a trainee near the field (the gospel, full conversations, a debrief), and the owner on his own page. A private copy starts empty, runs one session and is thrown away. A trainee who comes back with a card can now be played: a round file's "His card" section is put in the copy's database before he signs in, as `../practice-round.md` does.
 
