@@ -56,7 +56,7 @@
 | --- | --- | --- | --- |
 | Ibn Mas'ud passed on our wording too, through Asim and Hamza | "Al-Anbari says so, and those readings follow Uthman's copy. Then why did Ibn Mas'ud's own student give the other wording when asked how Ibn Mas'ud recited it?" Then stop, and let him answer. | Bukhari 4944; Bukhari 4987 | CHRIST |
 | It was cancelled, or it would be in the Qur'an | "That goes in a circle: it was cancelled because your Qur'an lacks it, and your Qur'an is complete because what it lacks was cancelled. I know of no report that says these words were cancelled." | Bukhari 4944 | CHRIST |
-| News of the cancelling did not reach Abu al-Darda and those with him | "Ibn Hajar offers that with a perhaps. But Alqama had these words from Ibn Mas'ud, who was at the last review, so how did the news not reach him?" Then stop, and let him answer. | Ahmad 3422; Bukhari 4944 | CHRIST |
+| News of the cancelling did not reach Abu al-Darda and those with him | "Ibn Abbas says that Ibn Mas'ud was at the final review with Muhammad, so he knew what changed." Then stop, and let him answer. | Ahmad 3422; Bukhari 4944 | CHRIST |
 | Today's reading is the one from the last review | "Some said so at the time. Ibn Abbas told them no: the last reading was Ibn Mas'ud's." | Ahmad 2494 | CHRIST |
 | The later reciters in Kufa did not pass it on, so it was cancelled | "Uthman sent out one standard copy and had the others burned. After that, a different wording could drop out whether it had been cancelled or not. So its absence does not show that it was cancelled." | Bukhari 4987 | CHRIST |
 
