@@ -57,7 +57,7 @@
 | He says | Reply | Support | Next |
 | --- | --- | --- | --- |
 | Yes, Uthman and the companions kept one way of reciting | "Then by your own account the Qur'an you recite is not every word that God gave him. And the first teacher Muhammad named did not want to give his reading up." | Bukhari 4987; Muslim 2462 | CHRIST |
-| No, what was left out had been cancelled; or it would be in the Qur'an | "That goes in a circle: it was cancelled because your Qur'an lacks it, and your Qur'an is complete because what it lacks was cancelled. I know of no report that says these words were cancelled." | Bukhari 4944 | CHRIST |
+| No, what was left out had been cancelled; yes, but God cancelled those words; or it would be in the Qur'an | "I know of no report that says these words were cancelled. To say that they were because your Qur'an lacks them, and that your Qur'an is complete because what it lacks was cancelled, goes in a circle." | Bukhari 4944 | CHRIST |
 
 ## CHRIST. The turn
 
