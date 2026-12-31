@@ -1,0 +1,144 @@
+{
+ "rulings": [
+  {
+   "place": "6:137:2",
+   "grade_before": "B",
+   "grade_after": "B",
+   "muslim_case": "The reading is not one man's guess. Ibn Amir was a Successor who learned from Companions, and Ibn al-Jazari traces his reading through al-Mughira to Uthman and through Abu al-Darda to the Prophet. The last word stands with y in the copy Uthman sent to Syria: Ibn Dhakwan reports it, Ibn Khalawayh grants it, and Ibn al-Jazari says he saw it. The Syrians guarded it: Yahya ibn al-Harith made a student restore the y that another teacher had rubbed out. Had Ibn Amir read from the letters alone, the easy way was open, which al-Tabari himself allows as good Arabic (\"their children, their partners\"); that he kept the hard construction argues that he passed on what he was taught (my inference from Ibn al-Jazari's question). The senses agree: al-Baghawi says the killing is ascribed to the partners because they urged it. As to Arabic, the grammarians' rule is drawn from usage, and a reading handed down is itself usage; Ibn Malik accepts it, verse has it, and a hadith parts a like pair of words.",
+   "quotes": [
+    {
+     "quote": "بياء ثابتة في الكتاب والقراءة",
+     "source": "books/nashr.txt",
+     "english": "with a y that stands in the writing and in the recitation (Ibn Dhakwan, of the Syrian copy)."
+    },
+    {
+     "quote": "وهل يحل لمسلم القراءة بما يجد في الكتابة من غير نقل",
+     "source": "books/nashr.txt",
+     "english": "Is a Muslim allowed to recite by what he finds in the writing, with nothing handed down? (Ibn al-Jazari)"
+    },
+    {
+     "quote": "لأنهم هم الذين زينوا ذلك ودعوا إليه، فكأنهم فعلوه",
+     "source": "books/baghawi.txt",
+     "english": "because they are the ones who made it seem fair and called to it, so it is as if they did it."
+    },
+    {
+     "quote": "وجمهور نحاة البصريين على أن هذا لا يجوز إلا في ضرورة الشعر",
+     "source": "books/nashr.txt",
+     "english": "Most of the Basran grammarians hold that this is allowed only where verse forces it (against the defence: Ibn al-Jazari grants it)."
+    },
+    {
+     "quote": "وذلك في كلام العرب قبيح غير فصيح",
+     "source": "books/tabari.txt",
+     "english": "and that, in the speech of the Arabs, is ugly and not good Arabic (against the defence: al-Tabari)."
+    },
+    {
+     "quote": "أنه وجده في مصاحف أهل الشام بالياء فاتبع الخط",
+     "source": "books/hujja.txt",
+     "english": "that he found it in the Syrians' copies with y and followed the writing (against the defence: Ibn Khalawayh says the reader took it from the letters)."
+    },
+    {
+     "quote": "فمحى أبو عبد الملك الياء وجعل مكان الياء واوا",
+     "source": "books/nashr.txt",
+     "english": "so Abu Abd al-Malik rubbed out the y and put w in its place (against the defence: a Syrian judge and teacher of recitation read the common form and changed an old copy)."
+    },
+    {
+     "quote": "أنه أنكر على ابن عامر شيئا من قراءته",
+     "source": "books/nashr.txt",
+     "english": "(no word has reached us of any of the early Muslims) that he faulted anything in Ibn Amir's reading (the claim the last quote tells against)."
+    }
+   ],
+   "reason": "Upheld, and it is the strongest of the four. Tested, the y of the Syrian copies holds: three sources attest it. But the y carries only the last word; al-Tabari shows that it can be read in good Arabic another way, so the three other vowels rest on Ibn Amir alone. The grammar defence needs a case in plain prose and shows none: its proofs are verse, a hadith that parts a different pair by a different kind of word, and this reading itself, which is the thing in doubt; Ibn al-Jazari grants that most Basrans allow it only in verse, and al-Tabari says the scholars of Iraq refuse even the verse. The claim that no early Muslim faulted the reading before al-Tabari clashes with Ibn al-Jazari's own report of the Syrian judge, and the claim of mass transmission clashes with al-Tabari, who counts the readers' agreement against it and calls it corrupt, and with Ibn Khalawayh, who writes to defend the readings and says this one came from the letters. So at this very place the answer needs what it does not show and denies what other Muslim authorities say, against teachings 7 and 8. It is not A: the senses agree, a copy of Uthman's backs the letter, and the harder construction argues for transmission.",
+   "confidence": "medium"
+  },
+  {
+   "place": "14:46:10",
+   "grade_before": "B",
+   "grade_after": "C",
+   "muslim_case": "Al-Kisai's reading does not say that mountains moved. It measures the plot: it was great enough to move mountains. Al-Tabari himself allows \"or nearly moved\", and al-Dahhak sets beside it the verse in which the heavens almost burst and the mountains almost fall. Al-Baghawi joins the two readings in one sentence: however great their plot, they could not move Muhammad's cause. The common reading says that the plot could not move what stands firm; the verse says first that their plot is with God, and the next verse that God will not fail His promise to His messengers. So one reading gives the plot's size and the other its failure. The sense of al-Kisai's reading is old: al-Tabari reports it from Umar, Ali, Ibn Masud, Anas and Mujahid, some of them with another word (\"almost\").",
+   "quotes": [
+    {
+     "quote": "إن مكرهم وإن عظم حتى بلغ محلا يزيل الجبال لم يقدروا على إزالة أمر محمد",
+     "source": "books/baghawi.txt",
+     "english": "Their plot, though it grew so great that it reached a measure that moves mountains, they could not move Muhammad's cause (al-Baghawi, on al-Kisai's reading)."
+    },
+    {
+     "quote": "اشتد مكرهم حتى زالت منه الجبال، أو كادت تزول منه",
+     "source": "books/tabari.txt",
+     "english": "their plot grew so strong that the mountains moved by it, or almost moved by it (al-Tabari, giving the sense of al-Kisai's reading)."
+    },
+    {
+     "quote": "فإنه يجتمع من وجه آخر يمتنع فيه التضاد والتناقض",
+     "source": "books/nashr.txt",
+     "english": "yet it comes together in another way, in which opposition and contradiction cannot be (Ibn al-Jazari, of this pair among others)."
+    },
+    {
+     "quote": "ولو كانت زالت لم تكن ثابتة",
+     "source": "books/tabari.txt",
+     "english": "If they had moved they would not be standing (against the defence: al-Tabari's ground for calling al-Kisai's reading wrong)."
+    }
+   ],
+   "reason": "Al-Tabari's objection holds only if the reading says that the mountains did move, and he himself gives \"or almost moved\" as its sense. Read as a measure of the plot, which is ordinary speech and has a parallel in 19:90, it does not deny what the other reading says: the plot was great and it failed. Al-Baghawi gives that harmony apart from Ibn al-Jazari, and the verses on each side support it. What is left is one reader of the seven and one scholar's rejection, which the brief counts as C. Taking the mountains as a figure in one reading is one of two explanations that al-Baghawi reports, not a need of the defence.",
+   "confidence": "medium"
+  },
+  {
+   "place": "17:102:3",
+   "grade_before": "B",
+   "grade_after": "C",
+   "muslim_case": "Both sentences are true, and each fits the place. Pharaoh has just said, in the verse before, \"I think you are bewitched\"; Moses answers either \"you know well who sent these signs\" or \"I know well who sent them\", that is, I am not deceived. Al-Tabari grants that the second is a fair sense with that verse. The reading \"I know\" does not say that Pharaoh did not know: that is in a saying ascribed to Ali, which al-Baghawi says is not established from him. The Qur'an tells in Arabic what Moses said in another tongue, and tells his words in differing forms in several suras, so two wordings of one answer are no fault by its own standard; Ibn Khalawayh says that the difference here is of wording, not of opposition.",
+   "quotes": [
+    {
+     "quote": "إني لأظنك قد سحرت، فترى أنك تتكلم بصواب وليس بصواب. وهذا وجه من التأويل",
+     "source": "books/tabari.txt",
+     "english": "\"I think you have been bewitched, so you suppose you speak rightly when you do not.\" And this is a sound way of explaining it (al-Tabari, on how \"I know\" answers the verse before)."
+    },
+    {
+     "quote": "خلف المغايرة، وهو فيه معدوم، وخلف الألفاظ، وهو فيه موجود",
+     "source": "books/hujja.txt",
+     "english": "difference of opposition, which is not found in it, and difference of wording, which is (Ibn Khalawayh, of the Qur'an, at this verse)."
+    },
+    {
+     "quote": "ولا يثبت عن علي رفع التاء",
+     "source": "books/baghawi.txt",
+     "english": "and the reading with u is not established from Ali (al-Baghawi; so neither is the saying that goes with it)."
+    },
+    {
+     "quote": "لأن موسى لا يحتج عليه بعلم نفسه",
+     "source": "books/baghawi.txt",
+     "english": "because Moses would not argue against him from his own knowledge (against the defence: al-Baghawi's reason for preferring \"you know\")."
+    }
+   ],
+   "reason": "The clash is between a saying told in support of one reading and the other reading, not between the readings: \"I know\" does not deny \"you know\", and al-Baghawi says the saying is not established from Ali. The earlier ground, that \"I know\" answers a charge found in another sura, falls: al-Tabari ties it to \"bewitched\" in the verse before and calls that a sound explanation. Two wordings of a reported answer need no added exchange, since Muslims do not hold that the Qur'an gives Moses' very words. What is left is one reader of the seven and al-Tabari's refusal, with a ready answer: C.",
+   "confidence": "medium"
+  },
+  {
+   "place": "34:19:2",
+   "grade_before": "B",
+   "grade_after": "C",
+   "muslim_case": "The words are a people's, not one man's single sentence, and the verse sums up how they spoke. In the prayer they ask for distance between their stages; al-Tabari and al-Baghawi say God was quick to grant it. In Yaqub's reading they say \"our Lord has put distance between our journeys\": al-Tabari gives its sense as a statement that God did that to them, which follows the granted prayer, and al-Baghawi gives another, that they counted their short journeys long. In either, the fault is the one the verse names: they were thankless and wronged themselves. Ibn Qutayba, whom Ibn al-Jazari quotes, counts this pair among the differences that change the sense while the written form stays.",
+   "quotes": [
+    {
+     "quote": "على وجه الخبر من الله أن الله فعل ذلك بهم",
+     "source": "books/tabari.txt",
+     "english": "by way of a statement that God did that to them (al-Tabari, on the sense of the reading)."
+    },
+    {
+     "quote": "فعجل الله لهم الإجابة",
+     "source": "books/baghawi.txt",
+     "english": "so God was quick to answer them (al-Baghawi, on the prayer)."
+    },
+    {
+     "quote": "كأنهم استبعدوا أسفارهم القريبة بطروا وأشروا",
+     "source": "books/baghawi.txt",
+     "english": "It is as if they counted their short journeys long, out of thanklessness and insolence."
+    },
+    {
+     "quote": "وما عداهما فغير معروف فيهم",
+     "source": "books/tabari.txt",
+     "english": "and what is other than those two is not known among them (against the defence: al-Tabari on the readers of the cities)."
+    }
+   ],
+   "reason": "A whole people is quoted, so a prayer and a statement need no second speaker forced on the text, and al-Tabari's own account of the statement (that God did this to them) follows the prayer that both commentators say was granted. No source read here sets the two in that order in so many words, so confidence is medium; but the defence needs nothing that it cannot show. What is left is a reader outside the seven whom al-Tabari does not count, which is a single reader and one scholar's rejection: C. Of the three forms, the two prayers differ only in the verb's pattern.",
+   "confidence": "medium"
+  }
+ ]
+}
