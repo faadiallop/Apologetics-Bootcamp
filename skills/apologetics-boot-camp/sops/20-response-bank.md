@@ -1,6 +1,6 @@
 # Response Bank
 
-Common responses each SOP meets, gathered online, for agents to use in role-play. Last gathered Dec 21, 2026 (Promise Kept, from written sources); Nov 27, 2026 (members of other kinds, ordinary conversations at the door and on the street, and answers to the gospel, all from written sources); Nov 26, 2026 (debate transcripts for all four groups; Icon Veneration, with YouTube arguments); Nov 25, 2026 (Borrowed Ground debates); Nov 23, 2026 (Borrowed Ground); Nov 22, 2026 (the rest).
+Common responses each SOP meets, gathered online, for agents to use in role-play. Last gathered Dec 25, 2026 (Curse Bearer, from the groups' own pages, lesson notes, videos and a debate); Dec 21, 2026 (Promise Kept, from written sources); Nov 27, 2026 (members of other kinds, ordinary conversations at the door and on the street, and answers to the gospel, all from written sources); Nov 26, 2026 (debate transcripts for all four groups; Icon Veneration, with YouTube arguments); Nov 25, 2026 (Borrowed Ground debates); Nov 23, 2026 (Borrowed Ground); Nov 22, 2026 (the rest).
 
 ## How agents use this bank
 
@@ -51,6 +51,11 @@ An agent playing the other side draws its answers from this bank, so trainees me
 | Promise Kept | Active member | Thin. A neighbor or coworker; warm and family-minded; "I know the church is true"; knows few Bible verses; feels the faith of his family and temple is bound up in the question |
 | Promise Kept | Fading member | Thin. Still attends for family; troubled by things he has read about church history; half agrees, then pulls back |
 | Promise Kept | Ex-member, done with religion | Thin. Left the church and now distrusts all churches; takes Christianity for more of the same; open about what leaving cost him |
+| Curse Bearer | New seeker | Learned it online in the last year or two; sincere; knows Deuteronomy 28 and the chart of the tribes; wants to know who he is and why his people suffered |
+| Curse Bearer | Camp member | In a camp such as Israel United in Christ; reads his King James "precept upon precept"; keeps "the laws, statutes and commandments" and trusts Christ too; says only Israel can repent; may steamroll |
+| Curse Bearer | Camp teacher | Trained to debate: splits "the law" into sacrifices and commandments; cites Romans 9:4, Hosea and the two kingdoms in Ephesians 2; asks for one verse, then talks over the answer; may steamroll |
+| Curse Bearer | Sabbath keeper | In a congregation such as The Israel of God; warm, with lesson notes; says that Jesus' blood took the curse and that any nation may come in, but that a man keeps grace by keeping the commandments |
+| Curse Bearer | Independent Israelite | In no camp and wary of them; courteous; saved by faith, but a faith that includes keeping the law; says that Christ came for all Adam's sons |
 
 **Rules for the role-player**
 

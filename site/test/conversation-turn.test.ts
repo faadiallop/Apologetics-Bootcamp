@@ -42,7 +42,7 @@ describe("C16: the request of a conversation test is the site's own", () => {
 
   it("C16: each test the table asks the site's way has a whole request and fields that pass the site's check of a card", async () => {
     const asked = Object.keys(TABLE).filter((name) => (TABLE[name] as { how?: string }).how === "turn");
-    expect(asked).toHaveLength(42);
+    expect(asked).toHaveLength(43);
     for (const name of asked) {
       const dry = await askSite(given(name), { dry: true });
       expect(dry.request.messages.at(-1)!.role, name).toBe("user");

@@ -55,6 +55,17 @@ const ANSWERED: Record<GroupId, Record<string, string[]>> = {
     "restoring": ["Eph. 2:20", "Jude 3", "Gal. 1:8", "Acts 2:39", "1 Pet. 2:9", "Matt. 28:19", "Matt. 24:35", "Rev. 22:18", "Gal. 2:16", "Deut. 18:20-22", "Acts 17:11", "2 Tim. 3:16-17", "Heb. 1:2", "2 Cor. 11:14", "1 John 4:1", "Matt. 18:20", "Acts 1:3"],
     "many-churches": ["Jer. 17:9", "Luke 24:32", "Rom. 14", "1 Cor. 12:12-13"],
   },
+  "hebrew-israelites": {
+    "curse": ["Gal. 3:10", "Gal. 3:13", "Gal. 3:14", "Acts 3:19", "Deut. 28:15", "A.D. 70", "Ezek. 18:20", "Ezek. 18:2", "John 9:1–3", "Deut. 30:6", "Deut. 28:68"],
+    "which-law": ["Gal. 2:16", "Rom. 2:13", "Gal. 3:10", "Gal. 3:13", "Gal. 3:14", "Gal. 5:2", "Rom. 6:14", "Rom. 8:2", "John 19:30", "Heb. 10:1–14", "Gal. 3:19", "Gal. 3:24", "Gal. 4:9", "Gal. 5:3",
+      "Gal. 5:18", "Rom. 7:7", "Rom. 10:4", "2 Cor. 3:7", "Col. 2:16", "Matt. 5:18", "Heb. 8:13", "Heb. 8:10", "Acts 15:10", "Jas. 2:10", "1 Tim. 1:9", "Mark 7:15", "Rom. 2:26", "Acts 15:1"],
+    "nations": ["Gen. 12:3", "Matt. 28:19", "John 3:16", "Acts 2:5", "Acts 10:1", "Acts 15:19–29", "Rom. 2:29", "Rom. 9:24", "Rom. 10:12", "Rom. 11:17", "Gal. 3:8", "Gal. 3:13", "Gal. 3:14", "Gal. 5:2",
+      "Gal. 3:28", "Gal. 3:29", "Eph. 2:15", "1 John 2:2", "Rev. 7:9", "Isa. 56:3–7", "Jer. 31:31", "Matt. 15:28", "John 4:12", "Acts 8:27", "John 10:16", "Acts 10:28", "Isa. 14:1",
+      "Zechariah 8:23", "Isa. 56:3)", "white people being Esau", "a white man I meet"],
+    "commandments-grace": ["Acts 3:19", "Acts 16:31", "Rom. 4:5", "Eph. 2:9", "Titus 2:11", "1 Pet. 2:6", "Deut. 6:25", "Rom. 8:2", "John 19:30", "Heb. 10:1–14", "Gal. 3:10", "Gal. 3:13", "Gal. 3:14", "Rom. 6:14",
+      "Rom. 3:23", "Rom. 3:28", "Gen. 15:6", "Luke 18:9–14", "Jas. 2:10", "Gal. 5:18", "Acts 15:1", "Ps. 5:5"],
+    "suffering": ["Gal. 3:13", "Gal. 3:14", "Gal. 3:28", "Gal. 3:29", "Exod. 3:7", "Gen. 50:20", "Job 42:7", "Exod. 21:16", "Job 2"],
+  },
 };
 
 // What a Christian may ask or say whatever the topic: the gospel itself, an invitation, and a few questions that come up in any
@@ -67,6 +78,7 @@ const WHATEVER_THE_TOPIC: Record<GroupId, string[]> = {
   atheism: ["Mark 2:7", "1 Cor. 15:6", "Of what Paul saw", "Of whom I thank", "a wrong that I can't put right", "in case I'm wrong", "what if you're wrong"],
   "icon-veneration": ["1 John 5:13", "Heb. 4:14-16"],
   "latter-day-saints": ["Of praying about the Book of Mormon and getting no answer: God does not lie", "Of praying about the Book of Mormon and getting no answer: I prayed", "John 19:30", "Heb. 10:14", "to read a passage of the Bible together", "Of how my family took it", "Of what I make of Jesus now"],
+  "hebrew-israelites": ["Isa. 53:5", "John 3:3", "John 14:6", "John 1:1", "John 10:30", "Matt. 11:28", "Rom. 5:8", "Rom. 6:23", "Rom. 10:9", "Eph. 2:8", "John 3:16", "Heb. 4:15", "Luke 23:43", "1 John 1:9", "Romans 2:12", "Rom. 8:1", "Of whether I keep the whole law", "Of what I do when I break one", "Of how I know that I am forgiven", "if I died tonight", "Of a grandmother", "Acts 20:7", "Of the Holy Spirit", "Of whether Jesus was there before he was born", "Of whether I'm a Christian", "Of whom I listen to", "Of an offer to pray for me", "1 Corinthians 11:3", "Of Jesus being my Savior", "Of Isaiah 53", "Of Jesus dying and rising", "Of what comes after death", "Of my boss needing me on Saturday", "Of Christmas", "Of what I eat", "Of whether God hears a man who says Jesus", "Of my tribe", "Of why the King James", "Of the Apocrypha", "Of my mother, who raised me in church", "Of what it has cost me", "Of church on Sunday", "Of joining a church", "Of an invitation to Thanksgiving dinner"],
 };
 
 // "How did you come to believe that?" is among the first questions that a trainee learns to ask, and in those talks half the
@@ -123,6 +135,13 @@ const HIS_STORY: Record<GroupId, Record<string, string>> = {
     "Active member": "worn out with four small children",
     "Fading member": "my heart isn't in it all the way",
     "Ex-member, done with religion": "the one thing that kept me going was the Book of Mormon",
+  },
+  "hebrew-israelites": {
+    "New seeker": "I carried the title Christian",
+    "Camp member": "our people are at the",
+    "Camp teacher": "in the year 1996",
+    "Sabbath keeper": "Israel of God, since 90s",
+    "Independent Israelite": "as a Southern Baptist",
   },
 };
 

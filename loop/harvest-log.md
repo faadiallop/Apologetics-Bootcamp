@@ -199,3 +199,29 @@ Left as they were are the model's own slips, such as one point made twice. In 18
 17. *Smaller ones.* Icon veneration, row 34: Scripture nowhere calls the serpent holy; for 'The bronze serpent was holier still: God himself commanded it' put 'God himself commanded the bronze serpent'. Row 40: 'This escape gets past SOP exposing question 1; see loop/harvest-log.md' is a note to whoever keeps the file, and the coach reads it; take it out, here and in the other rows that send him to this log: Islam 28, 32, 35 and 40; Witnesses 28, 30 and 32; Jewish people 17 and 23; atheism 42, 44, 45, 54 and 61, and the row "A pastor's letter of questions" in the atheism bank's later table. Icon veneration again, row 59: Paul sets 'by hearing with faith' against works of the law, not against images; put '"by hearing with faith," not by works of the law (Gal. 3:2)'. Latter-day Saints, SOP section A: Gal. 1:8 puts the preacher under a curse, so 'that warning judges the message, not the people' says less than the verse; put 'that warning weighs the message, whoever brings it'. Witnesses, row 3: 'the table is where he gives that food' states as settled what faithful readers dispute, whether John 6 speaks of the Supper; put 'many Christians hold that he gives that food at the table'.
 18. *Rows that one kind of member alone would say.* They have no mark, so another kind may still say them, since he sees the whole first file. Put the mark first: Islam 46 '*Layperson:*' and 108 '*Academic:*'; Witnesses 48 '*Fear of the cost, Fading Witness:*'; Jewish people 22 '*Answer to an invitation, Traditional Jew:*'; atheism 61 '*Casual unbeliever:*'; icon veneration 18 '*Catholic:*', which takes it from the Anglo-Catholic too.
 19. *Words that the trainee may not have said.* Islam 14 begins, "You say the Quran contradicts the Bible." A member never tells the trainee that they have said what they have not (#610), and a row that answers their words opens with "Of". Put: 'Of where the Qur'an contradicts the Bible: "God told us it's correcting the Bible."'
+
+## 2026-12-25: Hebrew Israelites (at the owner's direction, not by the scheduled run)
+
+Read for the new group's first bank, 146 rows. Five videos were read in full through vidIQ (25 credits; 50 of 150 were left, and they renew Jan. 24, 2027). Most of the other rows come from the groups' own pages and lesson notes, the comments on two Jude 3 Project articles, and a podcast's published transcript; the rest come from recorded conversations, news and Christians' own reports. Each is linked in its row.
+
+**Videos read**
+
+| Video | Rows added |
+| --- | --- |
+| IUIC class, "Galatians: Distinctions In The Law" ([Rd5Mjrl7o9A](https://www.youtube.com/watch?v=Rd5Mjrl7o9A)) | 24, 80, 112, 113, 141 |
+| IUIC Saint Louis, street teaching, "Galatians 3 Explained To The Unlearned" ([TcillDH3ldQ](https://www.youtube.com/watch?v=TcillDH3ldQ)) | 30, 49, 119 |
+| Bryce Crawford with an unnamed street camp, "Preaching the Gospel to Hebrew Israelites!" ([AdYCHwO0JBY](https://www.youtube.com/watch?v=AdYCHwO0JBY)) | 23, 50, 58, 59, 82, 95, 108, 115, 124, 125, 134, 138 |
+| GodLogic (Avery Austin) and others with a side led by Captain Tazaryach, debate, Sept. 20, 2026 ([ALuUqKYR0PU](https://www.youtube.com/watch?v=ALuUqKYR0PU)) | 52, 53, 96, 105, 109, 120, 128, 131, 133, 145 |
+| Brother Daniel, an independent teacher, on Book Of Life TV, Sept. 9, 2024 ([tPh0BSrFSkY](https://www.youtube.com/watch?v=tPh0BSrFSkY)) | 56, 59, 78, 102, 107, 112, 123, 127, 136, 139 |
+
+**Could not be heard.** IUIC's class [The Curse of the Law](https://israelunite.org/iuic-videos/the-curse-of-the-law/): the page stands, but its video is private or removed. It is the likeliest place for an answer to the first exposing question that the bank lacks.
+
+**Videos found, not read** (only their descriptions were read)
+
+| Video | Why |
+| --- | --- |
+| [Jr4mMltMrto](https://www.youtube.com/watch?v=Jr4mMltMrto) | The Masada Israelite School, Dallas: whether "one law" for the stranger made him an Israelite |
+| [hHVYRzDQzMg](https://www.youtube.com/watch?v=hHVYRzDQzMg) | The same school: why it won't begin from Paul's letters |
+| [tjhduKAKOug](https://www.youtube.com/watch?v=tjhduKAKOug) | Raim Israel, Los Angeles: Romans 11 (row 130 quotes its description) |
+
+**Left out on purpose.** Texts that only argue whose ancestors are whom (Obadiah, Psalm 83, Baruch, 2 Esdras 13:40, Jeremiah 17:4, Isaiah 11:11), since the SOP keeps off ancestry; and sayings that single out other peoples with contempt.

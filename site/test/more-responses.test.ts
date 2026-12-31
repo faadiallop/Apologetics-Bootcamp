@@ -147,6 +147,11 @@ describe("no kind of member is given a further row that says what he denies", ()
     ["icon-veneration", ["Anglo-Catholic"], /is a heresy|You who refuse to bow/, "that everyone must bow to images"],
     ["latter-day-saints", ["Ex-member, done with religion", "Fading member"], /\bI know (?:that )?it'?s true|I have a testimony|we have living prophets|living prophet/, "that his church is true"],
     ["jehovahs-witnesses", ["Fading Witness"], /zealous in the preaching work|really a loving thing/, "that he is a sound Witness"],
+    // The camps say that only Israel can repent; a Sabbath keeper and the independent man, that anyone may come in. And of the five, one alone says that Jesus is God.
+    ["hebrew-israelites", ["Camp member", "Camp teacher"], /any nation may come in|non-Israelites keeping God's laws|turn away any Gentile|Other nations can come in|"Whosoever" means|grafted into Israel|whites CAN be saved|to die for everyone's/, "that anyone of another nation can repent and be saved"],
+    ["hebrew-israelites", ["Sabbath keeper", "Independent Israelite"], /What are they sorry for|That's "all 12 tribes"|wouldn't be able to even get salvation|That's Ephraim coming back/, "that only Israelites can be saved"],
+    ["hebrew-israelites", ["Camp member", "Camp teacher"], /God in the Flesh|They are both God/, "that Jesus is God"],
+    ["hebrew-israelites", ["Sabbath keeper"], /he isn't the Most High|did not Pre-exist/, "that Jesus is not God"],
   ];
 
   it.each(DENIED)("%s, %j: %s, %s", (g, kinds, claim) => {

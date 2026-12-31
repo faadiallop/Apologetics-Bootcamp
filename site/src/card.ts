@@ -1,4 +1,4 @@
-export const GROUP_IDS = ["islam", "jehovahs-witnesses", "jewish-people", "atheism", "icon-veneration", "latter-day-saints"] as const;
+export const GROUP_IDS = ["islam", "jehovahs-witnesses", "jewish-people", "atheism", "icon-veneration", "latter-day-saints", "hebrew-israelites"] as const;
 export type GroupId = (typeof GROUP_IDS)[number];
 
 export const GROUP_NAMES: Record<GroupId, string> = {
@@ -8,6 +8,7 @@ export const GROUP_NAMES: Record<GroupId, string> = {
   atheism: "Atheism",
   "icon-veneration": "Icon veneration",
   "latter-day-saints": "Latter-day Saints",
+  "hebrew-israelites": "Hebrew Israelites",
 };
 
 export const TACTIC_IDS = [
@@ -30,6 +31,7 @@ export const TACTICS_FOR: Record<GroupId, readonly TacticId[]> = {
   atheism: TACTIC_IDS,
   "icon-veneration": TACTIC_IDS,
   "latter-day-saints": TACTIC_IDS,
+  "hebrew-israelites": TACTIC_IDS,
 };
 
 export const STAGES = ["foundation", "know_them", "method", "their_answers", "turn_to_christ"] as const;

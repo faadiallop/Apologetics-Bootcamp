@@ -148,6 +148,16 @@ describe("a practice's topic, for the kind of member it is played with", () => {
       ["latter-day-saints", "many-churches", 89, [74, 84, 87]], // no church can be the only true one, or one can be found by its marks
       ["latter-day-saints", "many-churches", 93, [41, 78, 120, 137]], // he prayed and heard nothing, or he is sure
       ["latter-day-saints", "church-lost", 93, [173]], // he isn't sure of the church, or no one has Jesus without it
+      ["hebrew-israelites", "curse", 60, [28]], // God washes him once and the rest is on him, or covers him where he falls short
+      ["hebrew-israelites", "which-law", 168, [34]], // fringes went with the old covenant, or he would wear them if his job let him
+      ["hebrew-israelites", "nations", 143, [189, 195]], // salvation is the children's bread, or everyone's
+      ["hebrew-israelites", "commandments-grace", 207, [38]], // Abraham was made righteous by believing, or by the laws
+      ["hebrew-israelites", "commandments-grace", 173, [62, 162]], // no one is righteous, or he breaks no commandment and the law is for those who do
+      ["hebrew-israelites", "commandments-grace", 222, [220]], // he believes and will escape the second death, or no man is saved yet
+      ["hebrew-israelites", "commandments-grace", 256, [33]], // he keeps the feasts, or no one truly can without the temple
+      ["hebrew-israelites", "suffering", 323, [230]], // God sends the evil too, or it is men's doing and not his
+      ["hebrew-israelites", "suffering", 244, [83]], // Jesus is God, or the white man's
+      ["hebrew-israelites", "suffering", 306, [84, 89]], // they preach the word in the Sunday church, or it kept him in the dark and left him cold
     ];
     const said = new Map<string, { member: string; rows: number[] }[]>();
     const saidIn = (group: (typeof GROUP_IDS)[number], topic: string) => practiceMembers(group).map((member) => {
@@ -279,6 +289,12 @@ describe("a practice's topic, for the kind of member it is played with", () => {
       "Spiritual but not religious": "that he is an atheist, that nothing is there beyond matter, or that death is the end",
       "Anglo-Catholic": "that anyone must venerate an image",
       "Ex-member, done with religion": "that his old church, or any other, is the true one, that Joseph Smith or any man since was God's prophet, or that Christ's church was lost and then restored",
+      // A camp such as Israel United in Christ says that only Israel can repent; the Sabbath keeper and the independent, that
+      // any nation may come in. The new seeker's rows say both (118 and 143), so he is told nothing.
+      "Camp member": "that anyone of another nation can repent and be saved",
+      "Camp teacher": "that anyone of another nation can repent and be saved",
+      "Sabbath keeper": "that only Israelites can be saved, or that the Gentiles in the Bible are scattered Israelites",
+      "Independent Israelite": "that only Israelites can be saved, or that Christ came for Israel alone",
     };
     const others = GROUP_IDS.filter((g) => g !== "islam").flatMap((group) => practiceMembers(group).map((kind) => ({ group, kind })));
     expect(others.map(({ kind }) => kind)).toEqual(expect.arrayContaining(Object.keys(apart)));
@@ -297,6 +313,19 @@ describe("a practice's topic, for the kind of member it is played with", () => {
           for (const r of rows) expect(claims.get(r)!.startsWith(`*${other}:*`), `${g}, ${t.id}, ${member}: row ${r} is the ${other}'s`).toBe(false);
       }
     }
+  });
+
+  // Hebrew Israelite groups differ, and two or three kinds of member may share a claim that the others deny, so their bank
+  // marks a row for each kind that says it: "*Camp member, camp teacher:*".
+  it("gives a row marked for several kinds to each of them, and to no one else", () => {
+    const g = "hebrew-israelites", kinds = practiceMembers(g), claims = new Map(bankClaims(g));
+    const theirs = (row: number) => {
+      const mark = (claims.get(row)!.match(/^\*([^*]+):\*/)?.[1] ?? "").toLowerCase().split(", ");
+      return kinds.filter((kind) => mark.includes(kind.toLowerCase()));
+    };
+    expect(PRACTICE_TOPICS[g].flatMap((t) => t.rows).some((r) => theirs(r).length > 1)).toBe(true);
+    for (const t of PRACTICE_TOPICS[g]) for (const member of kinds)
+      expect(start(g, t.id, member).topic.rows, `${t.id}, ${member}`).toEqual(t.rows.filter((r) => !theirs(r).length || theirs(r).includes(member)));
   });
 
   it("gives no cradle member a row marked with the other church, and a convert or a priest, who may be of either, both", () => {

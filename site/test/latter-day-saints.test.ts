@@ -8,8 +8,7 @@ import { personas } from "../src/practice";
 
 describe("the Latter-day Saints group", () => {
   it("is one of the site's groups, after the five before it", () => {
-    expect(GROUP_IDS).toContain("latter-day-saints");
-    expect(GROUP_IDS.indexOf("latter-day-saints")).toBe(GROUP_IDS.length - 1);
+    expect(GROUP_IDS.indexOf("latter-day-saints")).toBe(5);
     expect(GROUP_NAMES["latter-day-saints"]).toBe("Latter-day Saints");
     expect(TACTICS_FOR["latter-day-saints"]).toEqual(TACTIC_IDS);
   });

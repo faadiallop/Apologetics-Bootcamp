@@ -124,6 +124,19 @@ describe("names the trainee never gave, taken out of the member's lines", () => 
     }
   });
 
+  // Many Hebrew Israelites call God and Jesus by names that English Bibles don't print. Taken out, "his true name, Yahawashi" would
+  // name no one. A Witness's Jehovah is such a name too.
+  it.each(["Yah", "Yahawah", "Yahawashi", "Yahuah", "Yahusha", "Yahoshua", "Yeshua", "Ahayah", "Yahweh", "Jehovah"])("keeps a name for God or Jesus: %s", (name) => {
+    for (const text of [
+      `<member>We call on him by his true name, ${name}.</member>`,
+      `<member>They hid his name, ${name}, but we know it now.</member>`,
+      `<member>So, ${name}, I say, is his name.</member>`,
+    ]) {
+      expect(withoutUngivenNames(text, ["Grace"])).toBe(text);
+      for (const size of [1, 3, 1000]) expect(streamed(text, ["Grace"], size)).toBe(text);
+    }
+  });
+
   it("finds the names they gave", () => {
     expect(givenNames(["Hi, I'm Grace.", "My name is Ruth, and this is fun.", "Hello."])).toEqual(["Grace"]);
     expect(givenNames(["Hello, my name is Ruth."])).toEqual(["Ruth"]);

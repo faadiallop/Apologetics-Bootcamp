@@ -25,21 +25,26 @@ describe("the moments of a talk that the role-player plays from the bank", () =>
 });
 
 describe("the rows marked for one kind of member", () => {
-  // The rows that topicRowsFor keeps for this kind alone, and gives to no other.
-  const own = (group: (typeof GROUP_IDS)[number], kind: string) => {
+  // For each row, the kinds whose lists topicRowsFor keeps it on.
+  const keptFor = (group: (typeof GROUP_IDS)[number]) => {
     const every = { id: "all", name: "all", rows: bankClaims(group).map(([n]) => n) };
-    const others = new Set(personas(group).filter((k) => k !== kind).flatMap((k) => topicRowsFor(group, every, k)));
-    return topicRowsFor(group, every, kind).filter((n) => !others.has(n));
+    const lists = personas(group).map((kind) => ({ kind, rows: new Set(topicRowsFor(group, every, kind)) }));
+    return (row: number) => lists.filter(({ rows }) => rows.has(row)).map(({ kind }) => kind);
   };
   const flat = (s: string) => s.toLowerCase().replace(/[^\p{L}]+/gu, " ").trim();
   // The rows whose marker names this kind: his recorded lines. A row can also be left to one kind because every other has
   // given it up (NOT_HELD), as Islam's 106 is to the mosque elder; that makes it no line of his own.
-  const named = (group: (typeof GROUP_IDS)[number], kind: string) => bankClaims(group).filter(([, says]) => ` ${flat(mark(says))} `.includes(` ${flat(kind)} `));
+  const names = (says: string, kind: string) => ` ${flat(mark(says))} `.includes(` ${flat(kind)} `);
+  const named = (group: (typeof GROUP_IDS)[number], kind: string) => bankClaims(group).filter(([, says]) => names(says, kind));
 
-  it("are kept from the other kinds, wherever the marker names him", () => {
-    for (const g of GROUP_IDS) for (const kind of personas(g)) {
-      const his = own(g, kind);
-      for (const [n, says] of named(g, kind)) expect(his, `${g}, row ${n}: ${mark(says)}`).toContain(n);
+  // A marker may name more than one kind, as many of the Hebrew Israelites' do ("*Camp member, camp teacher:*").
+  it("are given to each kind that the marker names, and kept from the others", () => {
+    for (const g of GROUP_IDS) {
+      const kept = keptFor(g);
+      for (const [n, says] of bankClaims(g)) {
+        const theirs = personas(g).filter((kind) => names(says, kind));
+        if (theirs.length) expect(kept(n), `${g}, row ${n}: ${mark(says)}`).toEqual(theirs);
+      }
     }
   });
 

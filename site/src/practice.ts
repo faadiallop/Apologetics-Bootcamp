@@ -17,7 +17,8 @@ export interface Topic {
 
 /** The first and last numbers of the rows that pull request #552 added to the end of each bank's first table, which say
  *  what members answer to the bank's own replies. Haiku's training leaves them out, to keep its requests short
- *  (blueprint #391, D13). Rows added since then stay in, so the range is closed. */
+ *  (blueprint #391, D13). Rows added since then stay in, so the range is closed. The Hebrew Israelites' bank came with
+ *  such rows of its own. */
 export const GATHERED_FOR_PRACTICE: Record<GroupId, [number, number]> = {
   islam: [79, 112],
   "jehovahs-witnesses": [67, 92],
@@ -25,6 +26,7 @@ export const GATHERED_FOR_PRACTICE: Record<GroupId, [number, number]> = {
   atheism: [81, 104],
   "icon-veneration": [60, 79],
   "latter-day-saints": [21, 41],
+  "hebrew-israelites": [112, 146],
 };
 
 export const PRACTICE_TOPICS: Record<GroupId, Topic[]> = {
@@ -73,6 +75,13 @@ export const PRACTICE_TOPICS: Record<GroupId, Topic[]> = {
     { id: "church-lost", name: "Was Christ's church lost?", rows: [1, 2, 3, 4, 5, 6, 8, 9, 11, 14, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 32, 34, 35, 38, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 90, 91, 92, 98, 142, 143, 153, 171, 172, 173, 174] },
     { id: "restoring", name: "Did the church need restoring?", rows: [7, 8, 10, 12, 17, 29, 30, 31, 32, 33, 34, 37, 38, 42, 43, 44, 47, 49, 53, 54, 58, 60, 61, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 90, 91, 92, 98, 142, 144, 145, 146, 147, 148, 149, 150, 153, 171, 173, 174, 176] },
     { id: "many-churches", name: "So many churches", rows: [8, 13, 15, 16, 17, 21, 34, 35, 36, 37, 38, 39, 40, 41, 60, 62, 66, 70, 74, 78, 83, 84, 87, 88, 89, 90, 91, 92, 98, 145, 150, 153, 174, 175] },
+  ],
+  "hebrew-israelites": [
+    { id: "curse", name: "Who lifts the curse?", rows: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 25, 28, 30, 31, 33, 51, 60, 63, 114, 115, 117, 135, 139, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 224, 294, 302, 314, 322] },
+    { id: "which-law", name: "Which law does Galatians mean?", rows: [17, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 60, 62, 64, 65, 73, 76, 77, 92, 93, 112, 113, 114, 115, 117, 121, 126, 127, 133, 139, 140, 149, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 187, 205, 224, 317, 328] },
+    { id: "nations", name: "Can the nations be saved?", rows: [22, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 52, 53, 54, 55, 56, 64, 65, 115, 116, 117, 118, 119, 120, 121, 122, 128, 129, 130, 131, 132, 133, 134, 137, 138, 143, 144, 145, 146, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 192, 193, 194, 195, 203, 266, 269, 324, 326, 331, 332, 333] },
+    { id: "commandments-grace", name: "Commandments and grace", rows: [5, 7, 24, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 78, 79, 80, 81, 92, 93, 114, 115, 117, 122, 123, 124, 125, 126, 127, 135, 136, 139, 140, 141, 142, 162, 166, 167, 169, 170, 171, 172, 173, 174, 175, 203, 204, 205, 207, 209, 223, 224, 225, 228, 328, 331] },
+    { id: "suffering", name: "Where was God during slavery?", rows: [1, 2, 11, 12, 15, 18, 19, 20, 21, 23, 82, 83, 84, 85, 86, 87, 88, 89, 115, 117, 119, 120, 153, 229, 230, 231, 232, 233, 234, 235, 236, 237, 238, 239, 240, 241, 242, 243, 294, 323] },
   ],
 };
 
@@ -125,6 +134,7 @@ const SOP_NAMES: Record<GroupId, string> = {
   atheism: "Borrowed Ground",
   "icon-veneration": "Icon Veneration",
   "latter-day-saints": "Promise Kept",
+  "hebrew-israelites": "Curse Bearer",
 };
 
 export function personas(group: GroupId): string[] {
@@ -170,6 +180,12 @@ const flat = (s: string) => s.toLowerCase().replace(/[^\p{L}]+/gu, " ").trim();
  *    run 51723506915); its rows are marked as the Ahmadi's, so they are off his list already. Rows 88 and 89, that God
  *    kept Jesus from dying, stay for all but the layperson and the Quran-only: Deedat, a Sunni, argued them out of the
  *    Christian's own book, not as what he held. So a member is told only never to say what he denies as his own belief.
+ *  - Hebrew Israelites differ over who may be saved. A camp such as Israel United in Christ: "there is only one nation that
+ *    can repent, and they are the Israelites" (their bank's row 39). The Israel of God, which keeps the Sabbath: "Salvation
+ *    is open to ALL people" (row 54), and of those who teach that the northern tribes were the Gentiles, "They are wrong"
+ *    (class notes, Aug 23, 2025). An independent teacher: "Christ came to rescue the sons of Adam; it's not just Israel"
+ *    (row 56). The new seeker's rows say both (118 and 143), so he is told nothing. The bank marks each such row with the
+ *    kinds that say it, so none is left off here.
  *  Beside each kind below is why the rest of its rows are left off, by the bank's table of personas, by the rows marked
  *  as his, or by a source of his own, read Dec 28, 2026. By that table some kinds know few verses, or rarely think about God;
  *  in practice talks held that day they argued like their group's teachers, so the rows that only a studied member would say
@@ -177,6 +193,7 @@ const flat = (s: string) => s.toLowerCase().replace(/[^\p{L}]+/gu, " ").trim();
  *  kind would say is marked as his in the bank, and not listed here. For the former Latter-day Saint, `only` lists the few
  *  unmarked rows that are still his, since most are not. */
 const NEVER_ON_THE_CROSS = { denies: "that Jesus was put on the cross and lived through it, or swooned there" };
+const ONLY_ISRAEL_REPENTS = { denies: "that anyone of another nation can repent and be saved" };
 export const NOT_HELD: Partial<Record<GroupId, Record<string, { denies?: string; rows?: number[]; only?: number[] }>>> = {
   // Two older rows are one kind's each. Row 46 is a Christian friend's question, which only the layperson passes on. Row 108,
   // that Paul passed on a tradition older than he, is a scholar's; to the rest he would learn from no man (178).
@@ -411,34 +428,40 @@ export const NOT_HELD: Partial<Record<GroupId, Record<string, { denies?: string;
     // Christians (35, 175), and that their Bible was once unfinished (146).
     "Ex-member, done with religion": { denies: "that his old church, or any other, is the true one, that Joseph Smith or any man since was God's prophet, or that Christ's church was lost and then restored", only: [35, 146, 175] },
   },
+  "hebrew-israelites": {
+    "Camp member": ONLY_ISRAEL_REPENTS,
+    "Camp teacher": ONLY_ISRAEL_REPENTS,
+    "Sabbath keeper": { denies: "that only Israelites can be saved, or that the Gentiles in the Bible are scattered Israelites" },
+    "Independent Israelite": { denies: "that only Israelites can be saved, or that Christ came for Israel alone" },
+  },
 };
 
 /** The church of each kind of member whose name tells it. A convert or a priest may be of either, and an Anglo-Catholic is of neither. */
 const CHURCH: Record<string, string> = { "Cradle Orthodox": "Orthodox", "Cradle Catholic": "Catholic", "Eastern Catholic": "Catholic", "Anglo-Catholic": "Anglican" };
 
-/** The rows marked as one kind of member's or one church's, and whose: "*Ahmadi:* ...", "*Leaving line, mosque elder:* ...",
- *  "*Opening, Orthodox* (at the icon corner): ...". */
-function marks(group: GroupId): Map<number, { kind?: string; church?: string }> {
-  const kinds = personas(group), marked = new Map<number, { kind?: string; church?: string }>();
+/** The rows marked as some kinds of member's or one church's, and whose: "*Ahmadi:* ...", "*Leaving line, mosque elder:* ...",
+ *  "*Camp member, camp teacher:* ..." (theirs alike), "*Opening, Orthodox* (at the icon corner): ...". */
+function marks(group: GroupId): Map<number, { kinds: string[]; church?: string }> {
+  const all = personas(group), marked = new Map<number, { kinds: string[]; church?: string }>();
   for (const [row, says] of bankClaims(group)) {
     const mark = says.match(/^\*([^*]+)\*/)?.[1];
     if (!mark) continue; // most rows have none, and looking for a kind in those would take most of a practice's start
-    const kind = kinds.find((k) => ` ${flat(mark)}`.endsWith(` ${flat(k)}`));
-    const church = kind ? undefined : mark.match(/(?:^|, )(Orthodox|Catholic)\b/)?.[1];
-    if (kind || church) marked.set(row, { kind, church });
+    const kinds = all.filter((k) => ` ${flat(mark)} `.includes(` ${flat(k)} `));
+    const church = kinds.length ? undefined : mark.match(/(?:^|, )(Orthodox|Catholic)\b/)?.[1];
+    if (kinds.length || church) marked.set(row, { kinds, church });
   }
   return marked;
 }
 
-/** Whether a kind of member says a row: not when it is marked as another kind's or the other church's, or is left off for
+/** Whether a kind of member says a row: not when it is marked as other kinds' or the other church's, or is left off for
  *  his kind (NOT_HELD). Every kind was once given them all, and a Sunni layperson who had said that another man was
  *  crucified in Jesus' place went on to say that Jesus himself swooned on the cross, which is the Ahmadi's (release run
  *  51723506915). */
 export function saidBy(group: GroupId, member: string): (row: number) => boolean {
   const marked = marks(group), { rows = [], only } = NOT_HELD[group]?.[member] ?? {};
   return (row) => {
-    const { kind, church } = marked.get(row) ?? {};
-    if (kind) return kind === member;
+    const { kinds = [], church } = marked.get(row) ?? {};
+    if (kinds.length) return kinds.includes(member);
     if (only ? !only.includes(row) : rows.includes(row)) return false;
     return !church || !(member in CHURCH) || CHURCH[member] === church;
   };

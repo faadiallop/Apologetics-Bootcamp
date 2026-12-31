@@ -16,7 +16,8 @@ vi.mock("../coach.json", () => ({ default: setting }));
 const SONNET = coachNamed("sonnet:low"), HAIKU = coachNamed("haiku:low");
 Object.assign(setting, { training: SONNET, practice: SONNET });
 
-// The rows that pull request #552 added to each group's bank, by the first and the last of their numbers.
+// The rows that pull request #552 added to each group's bank, by the first and the last of their numbers. The Hebrew
+// Israelites' came with their bank.
 const ADDED: Record<string, [number, number]> = {
   islam: [79, 112],
   "jehovahs-witnesses": [67, 92],
@@ -24,6 +25,7 @@ const ADDED: Record<string, [number, number]> = {
   atheism: [81, 104],
   "icon-veneration": [60, 79],
   "latter-day-saints": [21, 41],
+  "hebrew-israelites": [112, 146],
 };
 
 const bank = (group: string) =>

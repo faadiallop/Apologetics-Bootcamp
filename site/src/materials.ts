@@ -40,6 +40,12 @@ import ldsPlan from "../../skills/apologetics-boot-camp/sops/latter-day-saints/2
 import ldsMore from "../../skills/apologetics-boot-camp/sops/latter-day-saints/22-more-responses-latter-day-saints.md";
 import ldsFixed from "../../skills/apologetics-boot-camp/sops/latter-day-saints/fixed-pieces.md";
 
+import israeliteSop from "../../skills/apologetics-boot-camp/sops/hebrew-israelites/17-hebrew-israelites.md";
+import israeliteBank from "../../skills/apologetics-boot-camp/sops/hebrew-israelites/20-response-bank-hebrew-israelites.md";
+import israelitePlan from "../../skills/apologetics-boot-camp/sops/hebrew-israelites/21-training-plans-hebrew-israelites.md";
+import israeliteMore from "../../skills/apologetics-boot-camp/sops/hebrew-israelites/22-more-responses-hebrew-israelites.md";
+import israeliteFixed from "../../skills/apologetics-boot-camp/sops/hebrew-israelites/fixed-pieces.md";
+
 import coachPreamble from "../prompts/coach-on-the-site.md";
 import practicePreamble from "../prompts/practice-on-the-site.md";
 
@@ -61,6 +67,7 @@ export const GROUPS: Record<string, Group> = {
   atheism: { name: "Atheists", sop: atheismSop, bank: atheismBank, more: atheismMore, plan: atheismPlan, fixed: atheismFixed },
   "icon-veneration": { name: "Icon veneration", sop: iconSop, bank: iconBank, more: iconMore, plan: iconPlan, fixed: iconFixed },
   "latter-day-saints": { name: "Latter-day Saints", sop: ldsSop, bank: ldsBank, more: ldsMore, plan: ldsPlan, fixed: ldsFixed },
+  "hebrew-israelites": { name: "Hebrew Israelites", sop: israeliteSop, bank: israeliteBank, more: israeliteMore, plan: israelitePlan, fixed: israeliteFixed },
 };
 
 const file = (name: string, text: string) => `\n\n<file name="${name}">\n${text.trim()}\n</file>`;

@@ -101,6 +101,8 @@ async function open({ width = 1280, height = 800, signedIn = true, status = STAT
 }
 const shot = (page, name) => (process.env.SHOTS ? page.screenshot({ path: join(process.env.SHOTS, name + ".png") }) : null);
 const text = (page, sel) => page.locator(sel).first().innerText().catch(() => "");
+/** How many groups the page lists (public/index.html). */
+const OURS = 7;
 const visible = (page) => page.evaluate(() => ["cannot-view", "signin-view", "choose", "page", "live"].filter((id) => !document.getElementById(id).hidden));
 
 for (const [name, width, height] of [["a phone", 390, 780], ["a short phone", 390, 560], ["a tablet", 820, 1100], ["a wide screen", 1280, 800]]) {
@@ -123,7 +125,7 @@ for (const [name, width, height] of [["a phone", 390, 780], ["a short phone", 39
   const desk = width >= 1024;
   const bars = desk ? await page.evaluate(() => [...document.querySelectorAll("#groups [data-group]")].filter((r) => /Stage \d of 5/.test(r.innerText)).map((r) => r.querySelectorAll(".stages i").length)) : [];
   const pane = desk ? await text(page, "#pane") : "";
-  const ok = before.join() === "signin-view" && after.join() === "choose" && groups === 6 && (desk
+  const ok = before.join() === "signin-view" && after.join() === "choose" && groups === OURS && (desk
     ? /Stage 3 of 5 · The method/.test(jw) && /Stage 1 of 5 · Foundation/.test(islam) && bars.join() === "5,5"
       && /Next session/.test(pane) && /rescues drill again/.test(pane) && /Continue training/.test(pane)
     : /Active/.test(jw) && /The method · working on the rescues/.test(jw)
@@ -377,7 +379,7 @@ const apart = (b, width, height) => b.left >= 16 && b.top >= 16 && width - b.rig
   const sizes = (sel) => page.evaluate((s) => [...document.querySelectorAll(s)].map((el) => ({ height: el.getBoundingClientRect().height, radius: parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0 })), sel);
   const items = await sizes("#side button"), rows = await sizes("#groups [data-group]");
   await shot(page, "home-desk-wide");
-  check(apart(menu, 1280, 800) && items.length === 2 && items.every((i) => i.height >= 44 && i.radius >= i.height / 2) && rows.length === 6 && rows.every((r) => r.height >= 44)
+  check(apart(menu, 1280, 800) && items.length === 2 && items.every((i) => i.height >= 44 && i.radius >= i.height / 2) && rows.length === OURS && rows.every((r) => r.height >= 44)
     && menu.right <= list.left && list.right <= pane.left,
     "C4: at 1280 by 800, home's side menu stands apart from the edges, rounded; its items are pills; every item and row is at least 44 pixels high; menu, list and pane sit side by side",
     { menu, list, pane, items, rows });
@@ -431,6 +433,7 @@ for (const [width, height] of [[1280, 800], [390, 844]]) {
 // Six sample groups are added to the page's own list, one with a long name, and one group has eighteen topics.
 const SAMPLES = Array.from({ length: 6 }, (_, i) => [`sample-${i + 6}`, i === 1 ? "A sample group whose name runs long enough to wrap onto a second line" : `Sample group ${i + 6}`]);
 const MANY = Array.from({ length: 18 }, (_, i) => ({ id: `t${i}`, name: i % 3 ? `Sample topic ${i + 1}` : `A sample topic ${i + 1} whose question runs long enough to wrap onto a second line on a phone` }));
+const GROWN_TO = OURS + SAMPLES.length;
 const GROWN = { ...PRACTICE_STATUS, practice_topics: { ...PRACTICE_STATUS.practice_topics, "sample-6": MANY, "sample-7": MANY.slice(0, 5) } };
 async function grown(width, height, gpu) {
   const opened = await open({ width, height, status: GROWN, gpu });
@@ -462,7 +465,7 @@ const inView = (b, height) => b.top >= 0 && b.bottom <= height;
   await page.locator("#pane:not([hidden]) #start").waitFor();
   const rows = await laid(page);
   await shot(page, "training-rows-wide");
-  check(rows.length === 6 && tidy(rows), "At 1280 by 800, each Training row is one row: name and stage line on the left, the chevron on the right", rows);
+  check(rows.length === OURS && tidy(rows), "At 1280 by 800, each Training row is one row: name and stage line on the left, the chevron on the right", rows);
   await page.close();
 }
 
@@ -470,8 +473,8 @@ const inView = (b, height) => b.top >= 0 && b.bottom <= height;
   const { page } = await grown(390, 844);
   const rows = await laid(page), width = await wide(page), find = await page.locator("#find-group").isVisible();
   await shot(page, "practice-grown-phone");
-  check(rows.length === 12 && tidy(rows) && width <= 390 && find,
-    "At 390 by 844, twelve Practice groups make one tidy list with a Find a group box, and nothing runs off the side", { rows: rows.length, tidy: tidy(rows), width, find });
+  check(rows.length === GROWN_TO && tidy(rows) && width <= 390 && find,
+    `At 390 by 844, ${GROWN_TO} Practice groups make one tidy list with a Find a group box, and nothing runs off the side`, { rows: rows.length, tidy: tidy(rows), width, find });
 
   await page.fill("#find-group", "zzz");
   const none = await text(page, "#groups .empty");
@@ -479,7 +482,7 @@ const inView = (b, height) => b.top >= 0 && b.bottom <= height;
   const back = await page.locator("#groups [data-group]").count();
   await page.fill("#find-group", "group 9");
   const found = await page.locator("#groups [data-group]").evaluateAll((els) => els.map((e) => e.dataset.group));
-  check(/No group matches “zzz”/.test(none) && back === 12 && found.join() === "sample-9",
+  check(/No group matches “zzz”/.test(none) && back === GROWN_TO && found.join() === "sample-9",
     "Find a group filters the list, says when nothing matches, and Show all groups brings every group back", { none, back, found });
   await page.fill("#find-group", "");
 
@@ -508,8 +511,8 @@ for (const [state, gpu] of [["with the new voices offered", true], ["with no off
   await page.waitForFunction(() => document.querySelector("#pane h2")?.textContent === "Sample group 11");
   const pane = await box(page, "#pane"), start = await box(page, "#start-practice");
   await shot(page, `practice-grown-wide${gpu ? "-offered" : ""}`);
-  check(offered === gpu && rows.length === 12 && tidy(rows) && width <= 1280 && pane.top >= 0 && inView(start, 800),
-    `At 1280 by 800, ${state}, twelve Practice groups make one tidy list, and picking the last keeps its pane and Start practice in view`,
+  check(offered === gpu && rows.length === GROWN_TO && tidy(rows) && width <= 1280 && pane.top >= 0 && inView(start, 800),
+    `At 1280 by 800, ${state}, ${GROWN_TO} Practice groups make one tidy list, and picking the last keeps its pane and Start practice in view`,
     { offered, tidy: tidy(rows), width, pane, start });
   await page.locator('#groups [data-group="sample-6"]').click();
   await page.waitForFunction(() => document.querySelector("#pane h2")?.textContent === "Sample group 6");
