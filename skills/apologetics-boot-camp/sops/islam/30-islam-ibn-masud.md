@@ -28,6 +28,8 @@
 
 **Support:** Bukhari 3758; Bukhari 4944; Muslim 824
 
+**Avoid:** Don't say that Muhammad called Ibn Mas'ud the best; Umar says that of Ubayy. Don't say that every line from Ibn Mas'ud has the short wording.
+
 | He says | Reply | Support | Next |
 | --- | --- | --- | --- |
 | Those words were Qur'an, and they were cancelled | "Then let's ask who knew what had been cancelled." | Bukhari 4944; Muslim 824 | N3 |
@@ -43,6 +45,8 @@
 **Ask:** "Ibn Abbas says that Ibn Mas'ud was at the last review and knew what had been cancelled, so why did he still teach these words after the Prophet died?"
 
 **Support:** Ahmad 3422; Muslim 824
+
+**Avoid:** Don't say that Alqama met Abu al-Darda after Uthman's copies.
 
 | He says | Reply | Support | Next |
 | --- | --- | --- | --- |
@@ -66,6 +70,8 @@
 **Ask:** "Abu al-Darda swore that he heard the Prophet recite it that way, so was he mistaken?"
 
 **Support:** Muslim 824; Bukhari 4944
+
+**Avoid:** Don't talk as if he were trapped here; mass transmission is his strongest ground.
 
 | He says | Reply | Support | Next |
 | --- | --- | --- | --- |
@@ -93,14 +99,13 @@
 
 ### Keep in reserve, and out of the talk unless he brings it
 
-- **Which answers hold.** He is not trapped by every row, so don't talk as if he were. He can say consistently that two men may err and the Qur'an rests on mass transmission; that is his strongest ground. He can also say that Ibn Abbas's report names no verse, or weigh Samura's report above it. And a scholar who never claimed that every revealed word is kept will grant it.
+- **Which answers hold.** He is not trapped by every row. He can say consistently that two men may err and the Qur'an rests on mass transmission. He can also say that Ibn Abbas's report names no verse, or weigh Samura's report above it. And a scholar who never claimed that every revealed word is kept will grant it.
 - **What he can't hold all together,** if these reports are true: Ibn Mas'ud knew what was cancelled; he was right to recite these words; and every wording the Prophet left as Qur'an is still in yours. Ask which one he gives up.
 - **He says that one odd verse is nothing.** Ibn Mas'ud says that the Prophet himself taught him "I am the Provider" in surah 51, verse 58, where every reading now says that God is the Provider (Abu Dawud 3993, sound by al-Albani). Only Ibn Mas'ud reports it, so never lead with it.
 - **He says that only Ibn Mas'ud held out.** Ubayy, another of the four, would not leave what he had taken from the Prophet's mouth (Bukhari 5005). This is not about 92:3, and Umar answers there with abrogation (Q 2:106).
 - **He says that Alqama learned it before it was cancelled.** Alqama was born in the Prophet's lifetime but never met him, and studied under Ibn Mas'ud in Kufa, where Umar sent Ibn Mas'ud years after the Prophet died.
 - **He rests on Asim.** The same chain carries surahs 113 and 114, and a report graded sound says that Ibn Mas'ud wiped them from his copies (Ahmad 21188). Many scholars reject that report, and Ibn Hajar accepts it. Say both.
 - **A question to try, not to lean on:** "Did Ibn Mas'ud ever tell Alqama that there was another right way to say it?" He can answer that the Prophet taught Umar and Hisham differently, and neither was told of the other's way first (Bukhari 4992).
-- **Don't say** that Muhammad called Ibn Mas'ud the best (Umar says that of Ubayy), that every line from Ibn Mas'ud has the short wording, or that Alqama met Abu al-Darda after Uthman's copies.
 
 - **He asks how it happened.** Muhammad died in 632, and Abu Bakr had Zayd gather the Qur'an (Bukhari 4986). Under Umar, Ibn Mas'ud taught in Kufa and Abu al-Darda in Damascus. Around 650 Uthman had one standard copy made and the others burned (Bukhari 4987). Abu al-Darda died in 652, and Ibn Mas'ud about 653.
 
