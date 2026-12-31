@@ -320,6 +320,9 @@ describe("his leave", () => {
     "My partner is waving me over, so I should go. Could I come back another time?",
     "I'd have to look at it more closely. I need to get moving, though.",
     "I can do that. I'll read John six again this week, and we can talk next time.",
+    // As the website says a leave the scene rules out (practice-parting-in-scene.test.ts).
+    "I'm afraid I have to stop here now.",
+    "I'll stop here now.",
   ])("is seen in: %s", (line) => expect(after(line)).toBe(true));
 
   it.each([

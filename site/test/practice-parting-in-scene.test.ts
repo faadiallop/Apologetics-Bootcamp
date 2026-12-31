@@ -101,6 +101,13 @@ describe("a member's leave never takes him back to something the scene names", (
     // A clause that "if" or "I don't think" governs is no leave, and cut from "I" it would come out garbled.
     [PANEL, "<member>If I have to get back to the panel, I will ask you later.</member>"],
     [PANEL, "<member>I don't think I need to get back to the panel, so ask me.</member>"],
+    [PANEL, "<member>I would need to get back to the texts first.</member>"],
+    [QURAN, "<member>I should get back to the Qur'an myself.</member>"],
+    // Heard and kept alike: the voice takes the ellipsis for a sentence's end, so no "now" after it is waited for.
+    [PANEL, "<member>I'll head back to the panel\u2026 now.</member>"],
+    // What a "who" says of the place would be left hanging after "stop here".
+    [PARTNER, "<member>I should get back to my partner, who is waiting on me.</member>"],
+    [STALL, "<member>I have to get back to my stall now, where my son is minding things.</member>"],
   ])("leaves every other line as he said it", async (scene, reply) => {
     expect(await turn(scene, reply)).toEqual({ heard: reply, sent: reply, kept: reply });
   });

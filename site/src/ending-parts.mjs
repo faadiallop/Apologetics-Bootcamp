@@ -511,10 +511,12 @@ const GOES_BACK = new RegExp(
   "(?<!\\b(?:if|when|whenever|unless|whether|before|after|until|till|while|once|as|says|said|thinks|how|what|where|why|which|you think|(?:don't|do not)(?: \\p{L}+)? think|not that|not saying)\\s+(?:that\\s+)?)" +
   // "I'll" or "I will" with no "have to" or "need to" counts only with "now": "I'll get back to the texts" is a promise.
   "(\\bI(?:(?:'ll|'d|'ve|'m| will| have| had| would| am)?(?: (?:really|probably|also|just))? (?:must|need to|have to|got to|gotta|should|ought to|better|best|had better|had best|going to|gonna)(?: (?:really|probably|just))?" +
-  "|(?:'ll| will)(?: (?:really|just))?(?=[^,.;:!?]* now\\b))(?: be)?)" +
+  "|(?:'ll| will)(?: (?:really|just))?(?=[^,.;:!?\\u2026]* now\\b))(?: be)?)" +
   " (get|getting|head|heading|run|running) back (?:to|into)(?: (?:the|my|our|this|these|that))?((?: [\\p{L}'-]+){1,2}?)" +
   // "and these passersby" goes with it; "and sell these" stays.
   "(?: and (?:the|my|our|these|those) [\\p{L}'-]+)?" +
+  // A "who" or "where" after the place speaks of the place, and "stop here, who are waiting" is no speech: left alone.
+  "(?!(?: (?:now|soon|then|again|today|tonight|later))?,\\s*(?:who|whom|whose|which|where)\\b)" +
   "(?=(?: (?:now|soon|then|again|today|tonight|later))?(?:\\s*(?:[.,;:!?\\u2026\\u2014]|$)|\\s+(?:so|but|and)\\b))", "giu");
 
 /** The reply with "get back to" something the scene names, where he takes his leave so, said as "stop here".
@@ -527,7 +529,7 @@ export function withoutReturn(reply, opening) {
     for (const found of [...line.replace(/\u2019/g, "'").matchAll(GOES_BACK)].reverse()) {
       const [all, lead, verb, thing] = found;
       const named = words(thing).map((w) => w.replace(/'s$/, ""));
-      if (!named.some((w) => scenic.has(w)) || READ.test(named.at(-1))) continue;
+      if (!named.some((w) => scenic.has(w)) || named.some((w) => READ.test(w))) continue;
       out = `${out.slice(0, found.index + lead.length)} ${verb.endsWith("ing") ? "stopping" : "stop"} here${out.slice(found.index + all.length)}`;
     }
     return out;
