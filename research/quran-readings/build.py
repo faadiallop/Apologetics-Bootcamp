@@ -12,9 +12,10 @@ import re
 import sqlite3
 
 from clusters import all_places, clusters, key, place as place_of
-from compare import TRANSMISSIONS, core
+from compare import TRANSMISSIONS, core, load, rasm
 from dossier import triage
 from fetch import CACHE, books, sura_3
+from phase2 import DONE, NARRATORS, SIX, items, needed, printed, sides
 
 HERE = pathlib.Path(__file__).resolve().parent
 OUT = HERE / "data"
@@ -42,11 +43,14 @@ CREATE TABLE entry (
     muslim_case TEXT) STRICT;
 CREATE TABLE difference (
     id INTEGER PRIMARY KEY, sura INTEGER NOT NULL, verse INTEGER NOT NULL, word INTEGER NOT NULL,
+    source TEXT NOT NULL CHECK (source IN ('texts','al-Nashr')),  -- what showed it
     class TEXT NOT NULL CHECK (class IN ('word','spelling','sound')),
     rasm_differs INTEGER NOT NULL CHECK (rasm_differs IN (0,1)),
-    entry_id INTEGER REFERENCES entry(id),
-    grade TEXT CHECK (grade IN ('A','B','C','D','open')),  -- NULL: not yet graded
+    grade TEXT CHECK (grade IN ('A','B','C','D','open')),  -- the worst of its entries; NULL: not graded
     UNIQUE (sura, verse, word)) STRICT;
+CREATE TABLE difference_entry (
+    difference_id INTEGER NOT NULL REFERENCES difference(id), entry_id INTEGER NOT NULL REFERENCES entry(id),
+    PRIMARY KEY (difference_id, entry_id)) STRICT;
 CREATE TABLE reading (
     difference_id INTEGER NOT NULL REFERENCES difference(id),
     transmission TEXT NOT NULL REFERENCES transmission(id),
@@ -71,7 +75,7 @@ CREATE TABLE quote (
 CREATE TABLE companion_reading (
     place TEXT NOT NULL, who TEXT NOT NULL, arabic TEXT NOT NULL, work TEXT NOT NULL,
     page TEXT NOT NULL, english TEXT NOT NULL) STRICT;
-CREATE INDEX difference_entry ON difference(entry_id);
+CREATE INDEX difference_entry_entry ON difference_entry(entry_id);
 CREATE INDEX difference_grade ON difference(grade);
 CREATE INDEX entry_grade ON entry(grade);
 CREATE INDEX entry_teaching_teaching ON entry_teaching(teaching_id);
@@ -80,7 +84,9 @@ CREATE INDEX quote_entry ON quote(entry_id);
 CREATE INDEX quote_teaching ON quote(teaching_id);
 CREATE VIEW graded AS
     SELECT d.sura, d.verse, d.word, e.grade, e.category, e.title, e.reason, e.confidence, e.id AS entry_id
-    FROM difference d JOIN entry e ON e.id = d.entry_id;
+    FROM difference d
+    JOIN difference_entry l ON l.difference_id = d.id
+    JOIN entry e ON e.id = l.entry_id;
 """
 
 MARKS = re.compile(r"PageEndV\d+P\d+|PageV\d+P\d+|\bms\d+\b|~~|^###[ |]*|^# ", re.M)
@@ -136,13 +142,92 @@ def read_gradings():
             entry = by_place[ruling["place"]]
             if entry["grade"] != ruling["grade_before"]:
                 raise ValueError(f"skeptic ruling for {ruling['place']} does not match the grade given")
-            if GRADES.index(ruling["grade_after"]) < GRADES.index(ruling["grade_before"]):
-                raise ValueError(f"skeptic raised a grade at {ruling['place']}")
-            entry.update(grade_before=entry.get("grade_before", ruling["grade_before"]),
-                         grade=ruling["grade_after"], reason=ruling["reason"],
-                         confidence=ruling["confidence"], muslim_case=ruling.get("muslim_case"),
-                         skeptic_quotes=ruling.get("quotes", []), ruled=True)
+            apply_ruling(entry, ruling)
     return entries, companions
+
+
+def as_transmissions(readers):
+    """al-Nashr's reader names as the database names them: the four done
+    readers by their printed texts, the other six by reader or narrator."""
+    out = []
+    for who in readers:
+        reader, _, narrator = who.partition("/")
+        if reader in SIX:
+            out.append(who)
+        else:
+            out += [n for n, key in DONE.items()
+                    if key[0] == reader and narrator in ("", key[1])]
+    return out
+
+
+def read_six():
+    """The gradings of what only the other six bring, with rulings applied."""
+    entries, companions = [], []
+    for path in sorted((HERE / "grades" / "phase2").glob("grade-*.json")):
+        data = json.loads(path.read_text(encoding="utf-8"))
+        for entry in data["entries"]:
+            entry.update(file=path.name, six=True)
+            for r in entry["readings"]:
+                r["transmissions"] = as_transmissions(r["readers"])
+        entries += data["entries"]
+        companions += data.get("companion_readings", [])
+    skeptic = HERE / "grades" / "phase2" / "skeptic.json"
+    if skeptic.exists():
+        for ruling in json.loads(skeptic.read_text(encoding="utf-8"))["rulings"]:
+            hit = [e for e in entries if ruling["place"] in e["places"]
+                   and e["grade"] == ruling["grade_before"] and not e.get("ruled")]
+            if not hit:
+                raise ValueError(f"skeptic ruling for {ruling['place']} matches no entry")
+            apply_ruling(hit[0], ruling)
+    return entries, companions
+
+
+def apply_ruling(entry, ruling):
+    if GRADES.index(ruling["grade_after"]) < GRADES.index(ruling["grade_before"]):
+        raise ValueError(f"skeptic raised a grade at {ruling['place']}")
+    entry.update(grade_before=entry.get("grade_before", ruling["grade_before"]),
+                 grade=ruling["grade_after"], reason=ruling["reason"],
+                 confidence=ruling["confidence"], muslim_case=ruling.get("muslim_case"),
+                 skeptic_quotes=ruling.get("quotes", []), ruled=True)
+
+
+def join_six(entries, places, find):
+    """What al-Nashr says each of the six reads, place by place, and their
+    names added to the readings of the entries already graded."""
+    at, joins = {}, {}
+    for number, item in items():
+        said = sides(item)
+        hafs = said["asim", "hafs"]
+        names = {}  # (reading, reader): narrators
+        for (reader, narrator), i in said.items():
+            if reader in SIX:
+                names.setdefault((i, reader), []).append(narrator)
+        six = {(reader if len(narrators) == 2 else f"{reader}/{narrators[0]}"): i
+               for (i, reader), narrators in names.items()}
+        for p in item["places"]:
+            key = find(p) or p
+            here = at.setdefault(key, {})
+            for who, i in six.items():
+                form = item["readings"][i]["arabic"]
+                differs = None if i == hafs else item["kind"]
+                old = here.get(who)
+                if old is None or differs and not old[1]:
+                    here[who] = (form, differs)
+                elif differs and form not in old[0]:
+                    here[who] = (f"{old[0]} / {form}", differs)
+                done = [n for n, k in DONE.items() if said[k] == i]
+                if done:
+                    joins.setdefault(key, {})[who] = done
+    for entry in entries:
+        added = [[] for _ in entry["readings"]]
+        for p in entry["places"]:
+            for who, done in joins.get(p, {}).items():
+                shared = [len(set(done) & set(r["transmissions"])) for r in entry["readings"]]
+                if max(shared) and who not in [w for side in added for w in side]:
+                    added[shared.index(max(shared))].append(who)
+        for reading, more in zip(entry["readings"], added):
+            reading["transmissions"] = reading["transmissions"] + more
+    return at
 
 
 def sorted_entries(places):
@@ -246,6 +331,10 @@ def check_batch(path):
     return wrong
 
 
+def undotted_differ(entry):
+    return len({"".join(rasm(w) for w in r["arabic"].split()) for r in entry["readings"]}) > 1
+
+
 def add_quote(db, sources, q, role, entry_id=None, teaching_id=None):
     work, page = sources.find(q["source"], q["quote"])
     db.execute("INSERT INTO quote VALUES (?,?,?,?,?,?,?,?)",
@@ -264,7 +353,9 @@ def build():
     db.execute("PRAGMA foreign_keys = ON")
     db.executescript(SCHEMA)
     db.executemany("INSERT INTO transmission VALUES (?,?)",
-                   [(name, reader) for name, (reader, _) in TRANSMISSIONS.items()])
+                   [(name, reader) for name, (reader, _) in TRANSMISSIONS.items()]
+                   + [(who, reader) for reader in SIX
+                      for who in (reader, *(f"{reader}/{n}" for n in NARRATORS[reader]))])
 
     teachings = json.loads((HERE / "teachings.json").read_text(encoding="utf-8"))
     for t in teachings:
@@ -274,13 +365,19 @@ def build():
 
     places = {place_of(r): r for r in all_places()}
     graded_rows, entry_of, problems = [], {}, []
+    _, find = printed()
     entries, companions = read_gradings()
     entries += sorted_entries(places)
     for entry in entries:
         problems += check_entry(entry, places)
     given = [p for entry in entries for p in entry["places"]]
     problems += [f"graded twice: {p}" for p in set(given) if given.count(p) > 1]
-    lines, _ = triage()
+    six_readings = join_six(entries, places, find)
+    six, more = read_six()
+    entries += six
+    companions += more
+    covered = {p for entry in six for p in entry["places"]}
+    problems += [f"not graded: {p}" for _, _, wanted in needed() for p in wanted if p not in covered]
     missing = [p for p, r in places.items() if r["class"] != "sound" and p not in set(given)]
     if problems:
         raise ValueError("\n".join(problems[:50]))
@@ -295,7 +392,7 @@ def build():
              entry.get("grade_before"), entry["reason"], entry["confidence"], entry.get("muslim_case")))
         entry_id = cursor.lastrowid
         for place in entry["places"]:
-            entry_of[place] = (entry_id, entry["grade"])
+            entry_of.setdefault(place, []).append((entry_id, entry["grade"], entry["category"]))
         for r in entry["readings"]:
             db.execute("INSERT INTO entry_reading VALUES (?,?,?,?)",
                        (entry_id, r["arabic"], ", ".join(r["transmissions"]), r["english"]))
@@ -305,7 +402,8 @@ def build():
         if entry.get("hits") is not None:
             tests = {name: {"hit": name in entry["hits"], "note": entry["hits"].get(name, "")}
                      for name in TESTS[1:]}
-        differs = any(places[p]["rasm_differs"] for p in entry["places"])
+        differs = undotted_differ(entry) if entry.get("six") \
+            else any(places[p]["rasm_differs"] for p in entry["places"])
         tests["skeleton"] = {"hit": differs, "note": "The bare undotted letters differ." if differs
                              else "The bare undotted letters are the same."}
         db.executemany("INSERT INTO entry_test VALUES (?,?,?,?)",
@@ -338,18 +436,43 @@ def build():
         db.execute("INSERT INTO companion_reading VALUES (?,?,?,?,?,?)",
                    (c["place"], c["who"], c["quote"], work, page, c["english"]))
 
-    for place, r in places.items():
-        entry_id, grade = entry_of.get(place, (None, None))
-        if r["class"] == "sound":
+    hafs_words = {}
+    for sura, verse, word in load("hafs"):
+        hafs_words.setdefault((sura, verse), []).append(word)
+    new = {p for p in [*entry_of, *six_readings] if p not in places
+           and (p in entry_of or any(d for _, d in six_readings[p].values()))}
+    in_order = lambda p: tuple(map(int, p.split(":")))
+    for place in sorted({*places, *new}, key=in_order):
+        r = places.get(place)
+        graded = entry_of.get(place, [])
+        others = six_readings.get(place, {})
+        sura, verse, word = in_order(place)
+        if r:
+            kind, rasm_differs = r["class"], r["rasm_differs"]
+            readings = {name: (text, r["against_hafs"].get(name)) for name, text in r["readings"].items()}
+        else:
+            text = hafs_words[sura, verse][word - 1]
+            kind, rasm_differs = "sound", False
+            readings = {name: (text, None) for name in TRANSMISSIONS}
+        categories = {c for _, _, c in graded}
+        if kind == "sound" or not r:
+            kind = ("word" if categories & {"meaning", "grammar"} else
+                    "spelling" if "spelling" in categories else "sound")
+        forms = [text for text, _ in readings.values()][:1] + [t for t, d in others.values() if d]
+        rasm_differs = rasm_differs or len({rasm(f.split(" / ")[0]) for f in forms}) > 1 and not r
+        readings.update(others)
+        grade = min((g for _, g, _ in graded), key=GRADES.index, default=None)
+        if grade is None and kind == "sound":
             grade = "D"
         cursor = db.execute(
-            "INSERT INTO difference (sura, verse, word, class, rasm_differs, entry_id, grade) VALUES (?,?,?,?,?,?,?)",
-            (r["sura"], r["verse"], r["word_index"], r["class"], int(r["rasm_differs"]), entry_id, grade))
-        keep = r["class"] != "sound"
+            "INSERT INTO difference (sura, verse, word, source, class, rasm_differs, grade) VALUES (?,?,?,?,?,?,?)",
+            (sura, verse, word, "texts" if r else "al-Nashr", kind, int(rasm_differs), grade))
+        db.executemany("INSERT INTO difference_entry VALUES (?,?)",
+                       [(cursor.lastrowid, entry_id) for entry_id, _, _ in graded])
+        keep = kind != "sound"
         db.executemany("INSERT INTO reading VALUES (?,?,?,?)",
-                       [(cursor.lastrowid, name, text if keep else None, r["against_hafs"].get(name))
-                        for name, text in r["readings"].items()
-                        if keep or name in r["against_hafs"]])
+                       [(cursor.lastrowid, name, text if keep else None, differs)
+                        for name, (text, differs) in readings.items() if keep or differs])
     db.commit()
     db.execute("VACUUM")
 

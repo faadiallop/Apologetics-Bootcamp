@@ -1,0 +1,378 @@
+{
+ "entries": [
+  {
+   "item": "A60",
+   "places": [
+    "94:5:3",
+    "94:6:3"
+   ],
+   "title": "\"Hardship\": an added vowel",
+   "category": "sound",
+   "readings": [
+    {
+     "arabic": "ٱلۡعُسُرِ",
+     "readers": [
+      "abujafar"
+     ],
+     "english": "with hardship (u after the s)"
+    },
+    {
+     "arabic": "ٱلۡعُسۡرِ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "asim",
+      "hamza",
+      "kisai",
+      "yaqub",
+      "khalaf"
+     ],
+     "english": "with hardship (no vowel after the s)"
+    }
+   ],
+   "grade": "D",
+   "reason": "Abu Jafar only adds a vowel inside the one word for hardship; our copy of al-Nashr names Abu Amr by a slip.",
+   "confidence": "high"
+  },
+  {
+   "item": "A59",
+   "places": [
+    "94:5:4"
+   ],
+   "title": "\"Ease\": an added vowel",
+   "category": "sound",
+   "readings": [
+    {
+     "arabic": "يُسُرًا",
+     "readers": [
+      "abujafar"
+     ],
+     "english": "ease (u after the s)"
+    },
+    {
+     "arabic": "يُسۡرًا",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "asim",
+      "hamza",
+      "kisai",
+      "yaqub",
+      "khalaf"
+     ],
+     "english": "ease (no vowel after the s)"
+    }
+   ],
+   "grade": "D",
+   "reason": "Abu Jafar only adds a vowel inside the one word for ease; our copy of al-Nashr names Abu Amr by a slip.",
+   "confidence": "high"
+  },
+  {
+   "item": "H155",
+   "places": [
+    "97:5:4"
+   ],
+   "title": "The Night of Power lasts until dawn's \"rising\" or its \"place of rising\"",
+   "category": "meaning",
+   "readings": [
+    {
+     "arabic": "مَطۡلِعِ",
+     "readers": [
+      "kisai",
+      "khalaf"
+     ],
+     "english": "peace it is, until the rising of dawn (by its usual sense, the place where dawn rises)"
+    },
+    {
+     "arabic": "مَطۡلَعِ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "asim",
+      "hamza",
+      "abujafar",
+      "yaqub"
+     ],
+     "english": "peace it is, until the rising of dawn"
+    }
+   ],
+   "teachings": [
+    1,
+    7
+   ],
+   "hits": {
+    "context": "The verse says how long the peace lasts, and a place of rising does not fit that.",
+    "chain": "Al-Tabari calls the common form the correct one and says the usual sense of the other has no meaning here."
+   },
+   "muslim_answer": {
+    "quote": "توجيها منهم ذلك إلى الاكتفاء بالاسم من المصدر",
+    "source": "books/tabari.txt",
+    "english": "(They read it so) because they take the noun as enough in place of the verbal noun (that is, they mean the rising itself)."
+   },
+   "other_quotes": [
+    {
+     "quote": "ولا معنى للموضع الذي تطلع منه في هذا الموضع",
+     "source": "books/tabari.txt",
+     "english": "The place from which it rises has no meaning in this passage.",
+     "shows": "Al-Tabari sets aside the form that al-Kisai and Khalaf read."
+    }
+   ],
+   "grade": "C",
+   "reason": "Al-Tabari says the place where dawn rises makes no sense here, and so prefers the other form. But he also gives the answer: those who read it mean the rising itself, using one noun for the other. Both then say that the peace lasts until dawn.",
+   "confidence": "high"
+  },
+  {
+   "item": "H156",
+   "places": [
+    "102:6:1"
+   ],
+   "title": "\"You will see\" the blaze, or \"you will be shown\" it",
+   "category": "meaning",
+   "readings": [
+    {
+     "arabic": "لَتُرَوُنَّ",
+     "readers": [
+      "ibnamir",
+      "kisai"
+     ],
+     "english": "you will surely be shown the blaze"
+    },
+    {
+     "arabic": "لَتَرَوُنَّ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "asim",
+      "hamza",
+      "abujafar",
+      "yaqub",
+      "khalaf"
+     ],
+     "english": "you will surely see the blaze"
+    }
+   ],
+   "teachings": [
+    1,
+    7
+   ],
+   "hits": {
+    "chain": "Al-Tabari names al-Kisai alone for \"you will be shown\" and calls the other form the correct one.",
+    "hearer": "A reader can see the change from \"see\" to \"be shown\" in print and in translation."
+   },
+   "muslim_answer": {
+    "quote": "أنهم يرونها، أي تريهم أولا الملائكة، أو من شاء، ثم يرونها بأنفسهم",
+    "source": "books/nashr.txt",
+    "english": "They see it: that is, the angels, or whomever He wills, first show it to them, and then they see it for themselves."
+   },
+   "other_quotes": [
+    {
+     "quote": "والصواب عندنا في ذلك الفتح فيهما كليهما، لإجماع الحجة عليه",
+     "source": "books/tabari.txt",
+     "english": "The correct reading in our view is with a in both verses, because the readers whose word is proof agree on it.",
+     "shows": "Al-Tabari sets aside the form that Ibn Amir and al-Kisai read."
+    }
+   ],
+   "grade": "C",
+   "reason": "Those who are shown hell also see it, so both can be true, and all ten read \"you will see it\" in the next verse. Al-Tabari prefers the common form because the readers agree on it, but he finds no fault in the sense of the other.",
+   "confidence": "high"
+  },
+  {
+   "item": "H157",
+   "places": [
+    "104:2:2"
+   ],
+   "title": "He \"gathered\" wealth, plain or stronger form",
+   "category": "grammar",
+   "readings": [
+    {
+     "arabic": "جَمَّعَ",
+     "readers": [
+      "abujafar",
+      "ibnamir",
+      "hamza",
+      "kisai",
+      "khalaf",
+      "yaqub/rawh"
+     ],
+     "english": "who gathered much wealth"
+    },
+    {
+     "arabic": "جَمَعَ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "asim",
+      "yaqub/ruways"
+     ],
+     "english": "who gathered wealth"
+    }
+   ],
+   "grade": "D",
+   "reason": "The doubled form only stresses how much or how often he gathered; al-Tabari calls the two close in meaning and accepts both.",
+   "confidence": "high"
+  },
+  {
+   "item": "H159",
+   "places": [
+    "106:1:1"
+   ],
+   "title": "The \"accustoming\" of Quraysh: three forms of the noun",
+   "category": "grammar",
+   "readings": [
+    {
+     "arabic": "لِإِلَٰفِ",
+     "readers": [
+      "ibnamir"
+     ],
+     "english": "for the accustoming of Quraysh (another form of the noun)"
+    },
+    {
+     "arabic": "لِيلَٰفِ",
+     "readers": [
+      "abujafar"
+     ],
+     "english": "for the accustoming of Quraysh (hamza dropped)"
+    },
+    {
+     "arabic": "لِإِيلَٰفِ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "asim",
+      "hamza",
+      "kisai",
+      "yaqub",
+      "khalaf"
+     ],
+     "english": "for the accustoming of Quraysh"
+    }
+   ],
+   "grade": "D",
+   "reason": "The forms come from two verbs that al-Tabari calls two dialect forms, or drop a letter for ease, and all speak of what Quraysh were used to.",
+   "confidence": "high"
+  },
+  {
+   "item": "H160",
+   "places": [
+    "106:2:1"
+   ],
+   "title": "\"Their accustoming\" to the journey: two forms of the noun",
+   "category": "grammar",
+   "readings": [
+    {
+     "arabic": "إِلَٰفِهِمۡ",
+     "readers": [
+      "abujafar"
+     ],
+     "english": "their accustoming to the journey (another form of the noun)"
+    },
+    {
+     "arabic": "إِۦلَٰفِهِمۡ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "asim",
+      "hamza",
+      "kisai",
+      "yaqub",
+      "khalaf"
+     ],
+     "english": "their accustoming to the journey"
+    }
+   ],
+   "grade": "D",
+   "reason": "The two nouns come from two verbs that al-Tabari calls two dialect forms; he prefers the common one, but the sense is the same.",
+   "confidence": "high"
+  },
+  {
+   "item": "A47",
+   "places": [
+    "112:4:4"
+   ],
+   "title": "\"Equal\" to God: three ways to say one word",
+   "category": "sound",
+   "readings": [
+    {
+     "arabic": "كُفُوًا",
+     "readers": [
+      "asim/hafs"
+     ],
+     "english": "none is equal to Him (kufuwan)"
+    },
+    {
+     "arabic": "كُفۡؤًا",
+     "readers": [
+      "hamza",
+      "yaqub",
+      "khalaf"
+     ],
+     "english": "none is equal to Him (kuf'an)"
+    },
+    {
+     "arabic": "كُفُؤًا",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "asim/shuba",
+      "kisai",
+      "abujafar"
+     ],
+     "english": "none is equal to Him (kufu'an)"
+    }
+   ],
+   "grade": "D",
+   "reason": "Al-Baghawi calls all the forms sound dialect forms of one word, which means a like or an equal.",
+   "confidence": "high"
+  },
+  {
+   "item": "H163",
+   "places": [
+    "113:4:3"
+   ],
+   "title": "\"The women who blow on knots\", plain or stronger form",
+   "category": "grammar",
+   "readings": [
+    {
+     "arabic": "ٱلنَّٰفِثَٰتِ",
+     "readers": [
+      "yaqub/ruways"
+     ],
+     "english": "the women who blow on knots"
+    },
+    {
+     "arabic": "ٱلنَّفَّٰثَٰتِ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "asim",
+      "hamza",
+      "kisai",
+      "abujafar",
+      "yaqub/rawh",
+      "khalaf"
+     ],
+     "english": "the women who blow on knots (habitually)"
+    }
+   ],
+   "grade": "D",
+   "reason": "The common form stresses that they do it again and again, but al-Nashr says that the plain form can also mean this and that the readings come back to one thing.",
+   "confidence": "high"
+  }
+ ],
+ "companion_readings": []
+}

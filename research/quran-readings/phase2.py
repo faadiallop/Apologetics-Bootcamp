@@ -10,7 +10,6 @@ import json
 import re
 import sys
 
-from build import Sources
 from compare import TRANSMISSIONS, core, load
 from fetch import CACHE, HERE, books
 
@@ -171,7 +170,6 @@ def check_grades(path):
             sides(entry)
         except ValueError as error:
             wrong.append(f"{where}: {error}")
-        given.setdefault(entry["item"], []).extend(entry["places"])
         if entry["category"] in ("meaning", "grammar") and entry["grade"] != "D":
             if not entry.get("muslim_answer") or entry.get("hits") is None:
                 wrong.append(f"{where}: needs hits and the Muslim answer")
@@ -182,11 +180,14 @@ def check_grades(path):
                 sources.find(q["source"], q["quote"])
             except (ValueError, KeyError, OSError) as error:
                 wrong.append(f"{where}: {error}")
-    for item, places_wanted in wanted.items():
-        got = given.pop(item, [])
-        if sorted(got) != sorted(places_wanted):
-            wrong.append(f"{item}: places given {got}, wanted {places_wanted}")
-    wrong += [f"{item}: not in this batch" for item in given]
+    # One entry may judge one sentence's items together, across two batches.
+    for other in (FARSH.glob("grade-*.json")):
+        for entry in json.loads(other.read_text(encoding="utf-8"))["entries"]:
+            for item in entry.get("item", "").split():
+                given.setdefault(item, set()).update(set(entry["places"]) & set(wanted.get(item, [])))
+    wrong += [f"{item}: places given {sorted(given.get(item, []))}, wanted {places_wanted}"
+              for item, places_wanted in wanted.items()
+              if given.get(item, set()) != set(places_wanted)]
     for c in data.get("companion_readings", []):
         try:
             sources.find(c["source"], c["quote"])
@@ -197,6 +198,8 @@ def check_grades(path):
 
 def check(path):
     """(errors, warnings) for one file of items."""
+    from build import Sources
+
     books()
     sources = Sources()
     verses = {}

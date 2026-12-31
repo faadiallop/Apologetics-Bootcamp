@@ -1,0 +1,2239 @@
+{
+ "entries": [
+  {
+   "item": "G13 G14",
+   "places": [
+    "34:19:2",
+    "34:19:3"
+   ],
+   "title": "Sheba: \"Our Lord, put distance between our journeys\", or \"our Lord has put distance\"",
+   "category": "meaning",
+   "readings": [
+    {
+     "arabic": "رَبُّنَا بَٰعَدَ",
+     "readers": [
+      "yaqub"
+     ],
+     "english": "our Lord has put distance between our journeys (a statement)"
+    },
+    {
+     "arabic": "رَبَّنَا بَعِّدۡ",
+     "readers": [
+      "ibnkathir",
+      "abuamr",
+      "ibnamir/hisham"
+     ],
+     "english": "our Lord, put distance between our journeys (a prayer, intensive verb)"
+    },
+    {
+     "arabic": "رَبَّنَا بَٰعِدۡ",
+     "readers": [
+      "nafi",
+      "ibnamir/ibndhakwan",
+      "asim",
+      "hamza",
+      "kisai",
+      "abujafar",
+      "khalaf"
+     ],
+     "english": "our Lord, put distance between our journeys (a prayer)"
+    }
+   ],
+   "grade": "B",
+   "reason": "Both could have been said at different times, so this is not A. But the verse reports one sentence. Al-Baghawi explains the statement as a complaint that short journeys were long, while the prayer asks for longer ones; he does not say how the one sentence was both, and to keep both one must suppose a second saying that the text does not give. Al-Tabari sets the statement aside.",
+   "confidence": "medium",
+   "teachings": [
+    1,
+    3,
+    7
+   ],
+   "hits": {
+    "one_speech": "The verse reports one sentence of the people of Sheba, and it now stands both as a prayer and as a statement.",
+    "opposites": "In one they ask God to make their journeys long; in the other they say, as a complaint, that He has already made them long.",
+    "context": "34:18 says that God set towns close together along their way, and \"so We made them tales\" follows their words; a prayer for distance fits both.",
+    "chain": "Of the ten only Yaqub reads the statement; al-Tabari accepts only the two forms of the prayer and calls anything else unknown among the readers of the cities.",
+    "hearer": "A reader can see the difference in print and in translation."
+   },
+   "muslim_answer": {
+    "quote": "كأنهم استبعدوا أسفارهم القريبة بطروا وأشروا",
+    "source": "books/baghawi.txt",
+    "english": "It is as if they counted their short journeys long, out of ingratitude and insolence."
+   },
+   "other_quotes": [
+    {
+     "quote": "وذلك أيضا مما يزيد القراءة الأخرى بعدا من الصواب",
+     "source": "books/tabari.txt",
+     "english": "That too puts the other reading further from what is right.",
+     "shows": "Al-Tabari says that the commentators' explanations support the prayer and tell against the statement."
+    },
+    {
+     "quote": "الاختلاف في إعراب الكلمة وحركات بنائها بما يغير معناها ولا يزيلها عن صورتها نحو ربنا باعد",
+     "source": "books/nashr.txt",
+     "english": "Difference in a word's case ending and inner vowels that changes its meaning but not its written shape, such as \"our Lord, put distance\".",
+     "shows": "Ibn Qutayba, quoted by Ibn al-Jazari, grants that the meaning changes here, and holds that all such forms came down from God."
+    }
+   ]
+  },
+  {
+   "item": "G17",
+   "places": [
+    "34:23:11"
+   ],
+   "title": "Terror \"is lifted\" or \"He lifts\" it from their hearts",
+   "category": "grammar",
+   "readings": [
+    {
+     "arabic": "فَزَّعَ",
+     "readers": [
+      "ibnamir",
+      "yaqub"
+     ],
+     "english": "until He lifts the terror from their hearts"
+    },
+    {
+     "arabic": "فُزِّعَ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "asim",
+      "hamza",
+      "kisai",
+      "abujafar",
+      "khalaf"
+     ],
+     "english": "until the terror is lifted from their hearts"
+    }
+   ],
+   "grade": "D",
+   "reason": "God is the one who lifts the terror in both; only the verb changes from active to passive.",
+   "confidence": "high"
+  },
+  {
+   "item": "G18",
+   "places": [
+    "34:37:16"
+   ],
+   "title": "\"The reward of the double\" or \"the double, as a reward\" (first of two words)",
+   "category": "grammar",
+   "readings": [
+    {
+     "arabic": "جَزَآءً",
+     "readers": [
+      "yaqub/ruways"
+     ],
+     "english": "theirs is the double, as a reward"
+    },
+    {
+     "arabic": "جَزَآءُ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "asim",
+      "hamza",
+      "kisai",
+      "abujafar",
+      "yaqub/rawh",
+      "khalaf"
+     ],
+     "english": "theirs is the reward of the double"
+    }
+   ],
+   "grade": "D",
+   "reason": "Both forms promise the same double reward; only the grammar of the two words changes.",
+   "confidence": "high"
+  },
+  {
+   "item": "G19",
+   "places": [
+    "34:37:17"
+   ],
+   "title": "\"The reward of the double\" or \"the double, as a reward\" (second of two words)",
+   "category": "grammar",
+   "readings": [
+    {
+     "arabic": "ٱلضِّعۡفُ",
+     "readers": [
+      "yaqub/ruways"
+     ],
+     "english": "theirs is the double, as a reward"
+    },
+    {
+     "arabic": "ٱلضِّعۡفِ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "asim",
+      "hamza",
+      "kisai",
+      "abujafar",
+      "yaqub/rawh",
+      "khalaf"
+     ],
+     "english": "theirs is the reward of the double"
+    }
+   ],
+   "grade": "D",
+   "reason": "Both forms promise the same double reward; only the grammar of the two words changes.",
+   "confidence": "high"
+  },
+  {
+   "item": "G20",
+   "places": [
+    "34:37:22"
+   ],
+   "title": "Safe in \"the high chambers\" or \"the high chamber\"",
+   "category": "grammar",
+   "readings": [
+    {
+     "arabic": "ٱلۡغُرۡفَةِ",
+     "readers": [
+      "hamza"
+     ],
+     "english": "safe in the high chamber"
+    },
+    {
+     "arabic": "ٱلۡغُرُفَٰتِ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "asim",
+      "kisai",
+      "abujafar",
+      "yaqub",
+      "khalaf"
+     ],
+     "english": "safe in the high chambers"
+    }
+   ],
+   "grade": "D",
+   "reason": "The singular can name the whole kind, as in 25:75, and the promise is the same.",
+   "confidence": "high"
+  },
+  {
+   "item": "G22",
+   "places": [
+    "35:3:10"
+   ],
+   "title": "\"Any creator other than God?\", two case endings",
+   "category": "grammar",
+   "readings": [
+    {
+     "arabic": "غَيۡرِ",
+     "readers": [
+      "abujafar",
+      "hamza",
+      "kisai",
+      "khalaf"
+     ],
+     "english": "is there any creator other than God? (other describes creator, by its spoken case)"
+    },
+    {
+     "arabic": "غَيۡرُ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "asim",
+      "yaqub"
+     ],
+     "english": "is there any creator other than God?"
+    }
+   ],
+   "grade": "D",
+   "reason": "The ending of \"other\" follows either the spoken case or the underlying case of \"creator\", and the question is the same.",
+   "confidence": "high"
+  },
+  {
+   "item": "G23",
+   "places": [
+    "35:8:17"
+   ],
+   "title": "\"Do not waste yourself\" or \"let not your soul waste away\" in grief (first of two words)",
+   "category": "grammar",
+   "readings": [
+    {
+     "arabic": "تُذۡهِبۡ",
+     "readers": [
+      "abujafar"
+     ],
+     "english": "do not destroy yourself in grief over them"
+    },
+    {
+     "arabic": "تَذۡهَبۡ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "asim",
+      "hamza",
+      "kisai",
+      "yaqub",
+      "khalaf"
+     ],
+     "english": "let not your soul perish in grief over them"
+    }
+   ],
+   "grade": "D",
+   "reason": "Both forbid Muhammad to waste himself in grief over them; al-Tabari prefers the common reading, but only the grammar differs.",
+   "confidence": "high"
+  },
+  {
+   "item": "G24",
+   "places": [
+    "35:8:18"
+   ],
+   "title": "\"Do not waste yourself\" or \"let not your soul waste away\" in grief (second of two words)",
+   "category": "grammar",
+   "readings": [
+    {
+     "arabic": "نَفۡسَكَ",
+     "readers": [
+      "abujafar"
+     ],
+     "english": "do not destroy yourself in grief over them"
+    },
+    {
+     "arabic": "نَفۡسُكَ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "asim",
+      "hamza",
+      "kisai",
+      "yaqub",
+      "khalaf"
+     ],
+     "english": "let not your soul perish in grief over them"
+    }
+   ],
+   "grade": "D",
+   "reason": "Both forbid Muhammad to waste himself in grief over them; al-Tabari prefers the common reading, but only the grammar differs.",
+   "confidence": "high"
+  },
+  {
+   "item": "G25",
+   "places": [
+    "35:11:24"
+   ],
+   "title": "Nothing \"is lessened\" or \"lessens\" from his life",
+   "category": "grammar",
+   "readings": [
+    {
+     "arabic": "يَنقُصُ",
+     "readers": [
+      "yaqub"
+     ],
+     "english": "nor does anything lessen from his life"
+    },
+    {
+     "arabic": "يُنقَصُ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "asim",
+      "hamza",
+      "kisai",
+      "abujafar",
+      "khalaf"
+     ],
+     "english": "nor is anything lessened from his life"
+    }
+   ],
+   "grade": "D",
+   "reason": "Whether the verb is active or passive, no life is shortened except as written in a Book.",
+   "confidence": "high"
+  },
+  {
+   "item": "G29",
+   "places": [
+    "35:43:5"
+   ],
+   "title": "\"Plotting of evil\": a dropped case vowel",
+   "category": "sound",
+   "readings": [
+    {
+     "arabic": "ٱلسَّيِّئۡ",
+     "readers": [
+      "hamza"
+     ],
+     "english": "and plotting of evil (case vowel dropped)"
+    },
+    {
+     "arabic": "ٱلسَّيِّيِٕ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "asim",
+      "kisai",
+      "abujafar",
+      "yaqub",
+      "khalaf"
+     ],
+     "english": "and plotting of evil"
+    }
+   ],
+   "grade": "D",
+   "reason": "Hamza only drops the last vowel to lighten the word; al-Tabari prefers to keep it, but the sense is the same.",
+   "confidence": "high"
+  },
+  {
+   "item": "G32",
+   "places": [
+    "36:19:4"
+   ],
+   "title": "\"If you are reminded\" or \"because you were mentioned\" (first of two words)",
+   "category": "meaning",
+   "readings": [
+    {
+     "arabic": "أَأَن",
+     "readers": [
+      "abujafar"
+     ],
+     "english": "is it because you were mentioned (or reminded) that you say this?"
+    },
+    {
+     "arabic": "أَئِن",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "asim",
+      "hamza",
+      "kisai",
+      "yaqub",
+      "khalaf"
+     ],
+     "english": "is it that, if you are reminded, you see an evil omen?"
+    }
+   ],
+   "grade": "C",
+   "reason": "Both are the same rebuke: the people blame the messengers for an omen when they have only been warned. One puts it as a condition and the other as a cause, so the defence holds although al-Tabari rejects Abu Ja'far's form.",
+   "confidence": "high",
+   "teachings": [
+    1,
+    7
+   ],
+   "hits": {
+    "one_speech": "The messengers' one reply to the townspeople now stands in two versions.",
+    "chain": "Of the ten only Abu Ja'far reads it so, and al-Tabari allows no reading but the common one.",
+    "hearer": "A reader can see the difference in print and in translation."
+   },
+   "muslim_answer": {
+    "quote": "ألأن ذكرتم طائركم معكم؟",
+    "source": "books/tabari.txt",
+    "english": "Is it because you were reminded that your omen is with you? (al-Tabari's gloss of Abu Razin's reading with the same opening word)"
+   },
+   "other_quotes": [
+    {
+     "quote": "والقراءة التي لا نجيز القراءة بغيرها القراءة التي عليها قراء الأمصار",
+     "source": "books/tabari.txt",
+     "english": "The reading other than which we allow none is that of the readers of the cities.",
+     "shows": "Al-Tabari rejects any reading but \"if you are reminded\"."
+    }
+   ]
+  },
+  {
+   "item": "G33",
+   "places": [
+    "36:19:5"
+   ],
+   "title": "\"If you are reminded\" or \"because you were mentioned\" (second of two words)",
+   "category": "meaning",
+   "readings": [
+    {
+     "arabic": "ذُكِرۡتُم",
+     "readers": [
+      "abujafar"
+     ],
+     "english": "is it because you were mentioned (or reminded) that you say this?"
+    },
+    {
+     "arabic": "ذُكِّرۡتُم",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "asim",
+      "hamza",
+      "kisai",
+      "yaqub",
+      "khalaf"
+     ],
+     "english": "is it that, if you are reminded, you see an evil omen?"
+    }
+   ],
+   "grade": "C",
+   "reason": "Both are the same rebuke: the people blame the messengers for an omen when they have only been warned. One puts it as a condition and the other as a cause, so the defence holds although al-Tabari rejects Abu Ja'far's form.",
+   "confidence": "high",
+   "teachings": [
+    1,
+    7
+   ],
+   "hits": {
+    "one_speech": "The messengers' one reply to the townspeople now stands in two versions.",
+    "chain": "Of the ten only Abu Ja'far reads it so, and al-Tabari allows no reading but the common one.",
+    "hearer": "A reader can see the difference in print and in translation."
+   },
+   "muslim_answer": {
+    "quote": "ألأن ذكرتم طائركم معكم؟",
+    "source": "books/tabari.txt",
+    "english": "Is it because you were reminded that your omen is with you? (al-Tabari's gloss of Abu Razin's reading with the same opening word)"
+   },
+   "other_quotes": [
+    {
+     "quote": "والقراءة التي لا نجيز القراءة بغيرها القراءة التي عليها قراء الأمصار",
+     "source": "books/tabari.txt",
+     "english": "The reading other than which we allow none is that of the readers of the cities.",
+     "shows": "Al-Tabari rejects any reading but \"if you are reminded\"."
+    }
+   ]
+  },
+  {
+   "item": "G34",
+   "places": [
+    "36:29:4",
+    "36:53:4"
+   ],
+   "title": "\"It was\" or \"there was\" only one shout (first of two words)",
+   "category": "grammar",
+   "readings": [
+    {
+     "arabic": "صَيۡحَةٞ",
+     "readers": [
+      "abujafar"
+     ],
+     "english": "there was only one shout"
+    },
+    {
+     "arabic": "صَيۡحَةٗ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "asim",
+      "hamza",
+      "kisai",
+      "yaqub",
+      "khalaf"
+     ],
+     "english": "it was only one shout"
+    }
+   ],
+   "grade": "D",
+   "reason": "\"It was only one shout\" and \"there was only one shout\" tell the same event; al-Tabari prefers the common ending, but only the grammar differs.",
+   "confidence": "high"
+  },
+  {
+   "item": "G35",
+   "places": [
+    "36:29:5",
+    "36:53:5"
+   ],
+   "title": "\"It was\" or \"there was\" only one shout (second of two words)",
+   "category": "grammar",
+   "readings": [
+    {
+     "arabic": "وَٰحِدَةٞ",
+     "readers": [
+      "abujafar"
+     ],
+     "english": "there was only one shout"
+    },
+    {
+     "arabic": "وَٰحِدَةٗ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "asim",
+      "hamza",
+      "kisai",
+      "yaqub",
+      "khalaf"
+     ],
+     "english": "it was only one shout"
+    }
+   ],
+   "grade": "D",
+   "reason": "\"It was only one shout\" and \"there was only one shout\" tell the same event; al-Tabari prefers the common ending, but only the grammar differs.",
+   "confidence": "high"
+  },
+  {
+   "item": "G38",
+   "places": [
+    "36:49:8"
+   ],
+   "title": "Seized \"while they dispute\", four forms",
+   "category": "grammar",
+   "readings": [
+    {
+     "arabic": "يَخۡصِمُونَ",
+     "readers": [
+      "hamza"
+     ],
+     "english": "while they dispute (or: get the better of one another in dispute)"
+    },
+    {
+     "arabic": "يَخۡصِّمُونَ",
+     "readers": [
+      "abujafar",
+      "nafi/qalun"
+     ],
+     "english": "while they dispute with one another"
+    },
+    {
+     "arabic": "يَخَصِّمُونَ",
+     "readers": [
+      "ibnkathir",
+      "abuamr",
+      "nafi/warsh",
+      "ibnamir/hisham"
+     ],
+     "english": "while they dispute with one another"
+    },
+    {
+     "arabic": "يَخِصِّمُونَ",
+     "readers": [
+      "ibnamir/ibndhakwan",
+      "asim",
+      "kisai",
+      "yaqub",
+      "khalaf"
+     ],
+     "english": "while they dispute with one another"
+    }
+   ],
+   "grade": "D",
+   "reason": "Three forms are ways of saying \"dispute with one another\", and al-Tabari calls Hamza's plain verb close to them in meaning.",
+   "confidence": "high"
+  },
+  {
+   "item": "G39",
+   "places": [
+    "36:55:7"
+   ],
+   "title": "\"Rejoicing\", with or without a long a",
+   "category": "sound",
+   "readings": [
+    {
+     "arabic": "فَكِهُونَ",
+     "readers": [
+      "abujafar"
+     ],
+     "english": "busy, rejoicing"
+    },
+    {
+     "arabic": "فَٰكِهُونَ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "asim",
+      "hamza",
+      "kisai",
+      "yaqub",
+      "khalaf"
+     ],
+     "english": "busy, rejoicing"
+    }
+   ],
+   "grade": "D",
+   "reason": "Al-Baghawi calls them two dialect forms with one meaning, though al-Tabari prefers the common one.",
+   "confidence": "high"
+  },
+  {
+   "item": "G42",
+   "places": [
+    "36:56:4"
+   ],
+   "title": "In \"shade\" or under \"canopies\" in paradise",
+   "category": "meaning",
+   "readings": [
+    {
+     "arabic": "ظُلَلٍ",
+     "readers": [
+      "hamza",
+      "kisai",
+      "khalaf"
+     ],
+     "english": "under canopies"
+    },
+    {
+     "arabic": "ظِلَٰلٍ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "asim",
+      "abujafar",
+      "yaqub"
+     ],
+     "english": "in shade (or: shades)"
+    }
+   ],
+   "grade": "C",
+   "reason": "The words differ, but a canopy gives shade, so both describe one scene and neither denies the other.",
+   "confidence": "high",
+   "teachings": [
+    1
+   ],
+   "hits": {
+    "hearer": "A reader can see the difference in print and in translation."
+   },
+   "muslim_answer": {
+    "quote": "فالحجة لمن ضم الظاء: أنه جعله جمع (ظلة). ودليله قوله تعالى: في ظلل من الغمام",
+    "source": "books/hujja.txt",
+    "english": "The case for the u vowel is that he makes it the plural of \"canopy\"; his proof is God's word \"in canopies of cloud\"."
+   },
+   "other_quotes": []
+  },
+  {
+   "item": "G43",
+   "places": [
+    "36:62:4"
+   ],
+   "title": "\"A great multitude\", four forms",
+   "category": "sound",
+   "readings": [
+    {
+     "arabic": "جُبۡلٗا",
+     "readers": [
+      "abuamr",
+      "ibnamir"
+     ],
+     "english": "he led astray a great multitude of you"
+    },
+    {
+     "arabic": "جُبُلٗا",
+     "readers": [
+      "ibnkathir",
+      "hamza",
+      "kisai",
+      "khalaf",
+      "yaqub/ruways"
+     ],
+     "english": "he led astray a great multitude of you"
+    },
+    {
+     "arabic": "جُبُلّٗا",
+     "readers": [
+      "yaqub/rawh"
+     ],
+     "english": "he led astray a great multitude of you"
+    },
+    {
+     "arabic": "جِبِلّٗا",
+     "readers": [
+      "nafi",
+      "asim",
+      "abujafar"
+     ],
+     "english": "he led astray a great multitude of you"
+    }
+   ],
+   "grade": "D",
+   "reason": "Al-Baghawi calls them all dialect forms with one meaning.",
+   "confidence": "high"
+  },
+  {
+   "item": "G46",
+   "places": [
+    "36:81:6"
+   ],
+   "title": "God \"is able\" or \"can\" create their like",
+   "category": "grammar",
+   "readings": [
+    {
+     "arabic": "يَقۡدِرُ",
+     "readers": [
+      "yaqub/ruways"
+     ],
+     "english": "does not He who created the heavens and earth have power to create their like?"
+    },
+    {
+     "arabic": "بِقَٰدِرٍ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "asim",
+      "hamza",
+      "kisai",
+      "abujafar",
+      "yaqub/rawh",
+      "khalaf"
+     ],
+     "english": "is not He who created the heavens and earth able to create their like?"
+    }
+   ],
+   "grade": "D",
+   "reason": "A participle and a verb say the same thing: God is able to create their like.",
+   "confidence": "high"
+  },
+  {
+   "item": "G50",
+   "places": [
+    "37:12:2"
+   ],
+   "title": "\"I marvelled\" or \"you marvelled\" while they mock",
+   "category": "meaning",
+   "readings": [
+    {
+     "arabic": "عَجِبۡتُ",
+     "readers": [
+      "hamza",
+      "kisai",
+      "khalaf"
+     ],
+     "english": "I marvelled"
+    },
+    {
+     "arabic": "عَجِبۡتَ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "asim",
+      "abujafar",
+      "yaqub"
+     ],
+     "english": "you marvelled"
+    }
+   ],
+   "grade": "C",
+   "reason": "Muhammad can marvel and God can marvel at the same mockery, so the readings do not clash. That God marvels has its own answer in the hadith al-Baghawi and Ibn Khalawayh cite, and they say that His marvelling is not like a creature's surprise.",
+   "confidence": "high",
+   "teachings": [
+    1,
+    3,
+    7
+   ],
+   "hits": {
+    "speaker": "The one who marvels is God in one reading and Muhammad in the other.",
+    "god": "One says that God marvels; the other does not. Al-Baghawi reports al-Junayd's saying that God marvels at nothing.",
+    "escape_hatch": "Al-Tabari says that the verse came down once and that Muhammad was told to read it both ways, but here he only promises the proof for later.",
+    "hearer": "A reader can see the difference in print and in translation."
+   },
+   "muslim_answer": {
+    "quote": "إنهما وإن اختلف معنياهما فكل واحد من معنييه صحيح",
+    "source": "books/tabari.txt",
+    "english": "Though the meanings of the two differ, each of the two meanings is true."
+   },
+   "other_quotes": [
+    {
+     "quote": "إن الله لا يعجب من شيء، ولكن الله وافق رسوله لما عجب رسوله",
+     "source": "books/baghawi.txt",
+     "english": "God marvels at nothing, but God agreed with His messenger when His messenger marvelled.",
+     "shows": "Al-Junayd felt the difficulty of \"I marvelled\" and explained it away."
+    },
+    {
+     "quote": "إنه لم ينزل مرتين، إنما أنزل مرة",
+     "source": "books/tabari.txt",
+     "english": "It did not come down twice; it came down only once.",
+     "shows": "Al-Tabari grants one sending down for the two readings."
+    }
+   ]
+  },
+  {
+   "item": "G52",
+   "places": [
+    "37:47:7"
+   ],
+   "title": "Wine of paradise: they do not \"lose their wits\" or do not \"run out\"",
+   "category": "meaning",
+   "readings": [
+    {
+     "arabic": "يُنزِفُونَ",
+     "readers": [
+      "hamza",
+      "kisai",
+      "khalaf"
+     ],
+     "english": "nor do they run out of it (or: lose their wits from it)"
+    },
+    {
+     "arabic": "يُنزَفُونَ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "asim",
+      "abujafar",
+      "yaqub"
+     ],
+     "english": "nor are they robbed of their wits by it"
+    }
+   ],
+   "grade": "C",
+   "reason": "Both are said to be true of the same wine, and al-Tabari adds that the Arabs used either form for losing one's wits.",
+   "confidence": "high",
+   "teachings": [
+    1
+   ],
+   "hits": {
+    "hearer": "A reader can see the difference in print and in translation."
+   },
+   "muslim_answer": {
+    "quote": "وذلك أن أهل الجنة لا ينفد شرابهم، ولا يسكرهم شربهم إياه",
+    "source": "books/tabari.txt",
+    "english": "For the drink of the people of paradise does not run out, and their drinking it does not make them drunk."
+   },
+   "other_quotes": []
+  },
+  {
+   "item": "G54",
+   "places": [
+    "37:94:3"
+   ],
+   "title": "They came to him \"hurrying\", two verb forms",
+   "category": "sound",
+   "readings": [
+    {
+     "arabic": "يُزِفُّونَ",
+     "readers": [
+      "hamza"
+     ],
+     "english": "they came to him hurrying (or: urging their mounts to hurry)"
+    },
+    {
+     "arabic": "يَزِفُّونَ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "asim",
+      "kisai",
+      "abujafar",
+      "yaqub",
+      "khalaf"
+     ],
+     "english": "they came to him hurrying"
+    }
+   ],
+   "grade": "D",
+   "reason": "Ibn Khalawayh and al-Baghawi call them two dialect forms for hurrying, though al-Tabari prefers the common one.",
+   "confidence": "high"
+  },
+  {
+   "item": "G55",
+   "places": [
+    "37:102:15"
+   ],
+   "title": "Abraham to his son: \"what do you think?\" or \"what do you advise?\"",
+   "category": "meaning",
+   "readings": [
+    {
+     "arabic": "تُرِي",
+     "readers": [
+      "hamza",
+      "kisai",
+      "khalaf"
+     ],
+     "english": "look, what do you advise (or: what will you show of patience)?"
+    },
+    {
+     "arabic": "تَرَىٰ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "asim",
+      "abujafar",
+      "yaqub"
+     ],
+     "english": "look, what do you think?"
+    }
+   ],
+   "grade": "C",
+   "reason": "Both ask the son for his view, and his answer, \"do as you are commanded\", fits either. The scholars explain both as a test of his patience and not as doubt about the command.",
+   "confidence": "high",
+   "teachings": [
+    1
+   ],
+   "hits": {
+    "one_speech": "Abraham's one question to his son now stands in two versions.",
+    "chain": "Al-Tabari prefers \"what do you think?\".",
+    "hearer": "A reader can see the difference in print and in translation."
+   },
+   "muslim_answer": {
+    "quote": "ماذا تشير، وإنما أمره ليعلم صبره على أمر الله تعالى",
+    "source": "books/baghawi.txt",
+    "english": "\"What do you advise?\" He asked him only to learn his patience under God's command."
+   },
+   "other_quotes": [
+    {
+     "quote": "والذي هو أولى القراءتين في ذلك عندي بالصواب قراءة من قرأه",
+     "source": "books/tabari.txt",
+     "english": "The reading of the two that is more right, in my view, is that of those who read it (with a: \"what do you think?\").",
+     "shows": "Al-Tabari prefers the common reading."
+    }
+   ]
+  },
+  {
+   "item": "G56",
+   "places": [
+    "37:123:2"
+   ],
+   "title": "Elijah's name: Ilyas or al-Yas",
+   "category": "sound",
+   "readings": [
+    {
+     "arabic": "ٱلۡيَاسَ",
+     "readers": [
+      "ibnamir"
+     ],
+     "english": "and al-Yas was one of the messengers (joined hamza: the name Yas with 'the')"
+    },
+    {
+     "arabic": "إِلۡيَاسَ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "asim",
+      "hamza",
+      "kisai",
+      "abujafar",
+      "yaqub",
+      "khalaf"
+     ],
+     "english": "and Ilyas was one of the messengers"
+    }
+   ],
+   "grade": "D",
+   "reason": "Both name the same prophet; the joined form only takes the opening letters as \"the\".",
+   "confidence": "high"
+  },
+  {
+   "item": "G57",
+   "places": [
+    "37:126:1"
+   ],
+   "title": "\"God, your Lord\": case ending on the divine name",
+   "category": "grammar",
+   "readings": [
+    {
+     "arabic": "ٱللَّهَ",
+     "readers": [
+      "yaqub",
+      "hamza",
+      "kisai",
+      "khalaf",
+      "asim/hafs"
+     ],
+     "english": "[you leave the best of creators,] God, your Lord and the Lord of your forefathers"
+    },
+    {
+     "arabic": "ٱللَّهُ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "asim/shuba",
+      "abujafar"
+     ],
+     "english": "God is your Lord and the Lord of your forefathers"
+    }
+   ],
+   "grade": "D",
+   "reason": "One ending carries on from \"the best of creators\" and the other begins a new sentence, and al-Tabari calls the two close in meaning.",
+   "confidence": "high"
+  },
+  {
+   "item": "G61",
+   "places": [
+    "37:153:1"
+   ],
+   "title": "\"Did He choose daughters over sons?\" or \"He chose daughters over sons\"",
+   "category": "meaning",
+   "readings": [
+    {
+     "arabic": "ٱصۡطَفَى",
+     "readers": [
+      "abujafar",
+      "nafi/warsh"
+     ],
+     "english": "He chose daughters over sons (a statement, as their claim)"
+    },
+    {
+     "arabic": "أَصۡطَفَى",
+     "readers": [
+      "nafi/qalun",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "asim",
+      "hamza",
+      "kisai",
+      "yaqub",
+      "khalaf"
+     ],
+     "english": "did He choose daughters over sons?"
+    }
+   ],
+   "grade": "C",
+   "reason": "The verse just before says \"they are liars\", so the statement reads naturally as their claim quoted, as al-Baghawi explains. Al-Tabari adds that Arabs often drop the question mark-word in a rebuke. Both readings deny the claim.",
+   "confidence": "high",
+   "teachings": [
+    1,
+    3
+   ],
+   "hits": {
+    "speaker": "In the question God rebukes the pagans; in the statement the words must be the pagans' own.",
+    "opposites": "Read bare, the statement says what the question denies.",
+    "chain": "Al-Tabari chooses the question, because the readers agree on it.",
+    "hearer": "A reader can see the difference in print and in translation."
+   },
+   "muslim_answer": {
+    "quote": "يستفهم بها، ولا يستفهم بها، والمعنى في الحالين واحد",
+    "source": "books/tabari.txt",
+    "english": "It is read as a question and not as a question, and the meaning in both cases is one."
+   },
+   "other_quotes": [
+    {
+     "quote": "موصولا على الخبر عن قول المشركين",
+     "source": "books/baghawi.txt",
+     "english": "Joined on, as a report of what the idolaters say.",
+     "shows": "Al-Baghawi gives the statement to the idolaters."
+    }
+   ]
+  },
+  {
+   "item": "G62",
+   "places": [
+    "38:15:10"
+   ],
+   "title": "A shout with no \"pause\", two vowels",
+   "category": "sound",
+   "readings": [
+    {
+     "arabic": "فُوَاقٖ",
+     "readers": [
+      "hamza",
+      "kisai",
+      "khalaf"
+     ],
+     "english": "it has no pause"
+    },
+    {
+     "arabic": "فَوَاقٖ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "asim",
+      "abujafar",
+      "yaqub"
+     ],
+     "english": "it has no pause (or: return)"
+    }
+   ],
+   "grade": "D",
+   "reason": "Al-Tabari judges them two dialect forms, since none of the early scholars told them apart in meaning.",
+   "confidence": "high"
+  },
+  {
+   "item": "G63",
+   "places": [
+    "38:29:5"
+   ],
+   "title": "So that \"you\" or \"they\" may ponder its verses",
+   "category": "meaning",
+   "readings": [
+    {
+     "arabic": "لِّتَدَبَّرُوٓاْ",
+     "readers": [
+      "abujafar"
+     ],
+     "english": "so that you may ponder its verses"
+    },
+    {
+     "arabic": "لِّيَدَّبَّرُوٓاْ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "asim",
+      "hamza",
+      "kisai",
+      "yaqub",
+      "khalaf"
+     ],
+     "english": "so that they may ponder its verses"
+    }
+   ],
+   "grade": "C",
+   "reason": "The Book was sent for Muhammad and his followers and for his people to ponder, so both are true.",
+   "confidence": "high",
+   "teachings": [
+    1
+   ],
+   "hits": {
+    "speaker": "The ones who are to ponder are addressed in one reading and spoken about in the other.",
+    "hearer": "A reader can see the difference in print and in translation."
+   },
+   "muslim_answer": {
+    "quote": "إنهما قراءتان مشهورتان صحيحتا المعنى، فبأيتهما قرأ القارئ فمصيب",
+    "source": "books/tabari.txt",
+    "english": "They are two well-known readings, both sound in meaning, and whoever reads either is right."
+   },
+   "other_quotes": []
+  },
+  {
+   "item": "A200",
+   "places": [
+    "38:36:3"
+   ],
+   "title": "Solomon commands \"the wind\" or \"the winds\"",
+   "category": "meaning",
+   "readings": [
+    {
+     "arabic": "ٱلرِّيَٰحَ",
+     "readers": [
+      "abujafar"
+     ],
+     "english": "We made the winds serve him"
+    },
+    {
+     "arabic": "ٱلرِّيحَ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "asim",
+      "hamza",
+      "kisai",
+      "yaqub",
+      "khalaf"
+     ],
+     "english": "We made the wind serve him"
+    }
+   ],
+   "grade": "C",
+   "reason": "\"The wind\" can name the whole kind, as al-Tabari shows at 15:22, and the gift to Solomon is the same.",
+   "confidence": "high",
+   "teachings": [
+    1
+   ],
+   "hits": {
+    "hearer": "A reader can see the difference in print and in translation."
+   },
+   "muslim_answer": {
+    "quote": "أن الريح وإن كان لفظها واحدا، فمعناها الجمع",
+    "source": "books/tabari.txt",
+    "english": "\"The wind\", though its form is singular, has a plural meaning. (on 15:22)"
+   },
+   "other_quotes": []
+  },
+  {
+   "item": "G64",
+   "places": [
+    "38:41:10"
+   ],
+   "title": "Job's \"weariness\", three forms",
+   "category": "sound",
+   "readings": [
+    {
+     "arabic": "بِنُصُبٖ",
+     "readers": [
+      "abujafar"
+     ],
+     "english": "Satan has touched me with weariness"
+    },
+    {
+     "arabic": "بِنَصَبٖ",
+     "readers": [
+      "yaqub"
+     ],
+     "english": "Satan has touched me with weariness"
+    },
+    {
+     "arabic": "بِنُصۡبٖ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "asim",
+      "hamza",
+      "kisai",
+      "khalaf"
+     ],
+     "english": "Satan has touched me with weariness"
+    }
+   ],
+   "grade": "D",
+   "reason": "Al-Baghawi says that the meaning of them all is one.",
+   "confidence": "high"
+  },
+  {
+   "item": "A242",
+   "places": [
+    "38:41:11"
+   ],
+   "title": "\"And torment. Stamp\": the joining vowel",
+   "category": "sound",
+   "readings": [
+    {
+     "arabic": "وَعَذَابِنِ",
+     "readers": [
+      "ibnkathir/qunbul",
+      "abuamr",
+      "ibnamir/ibndhakwan",
+      "asim",
+      "hamza",
+      "yaqub"
+     ],
+     "english": "and torment. Stamp (joined with i)"
+    },
+    {
+     "arabic": "وَعَذَابِنُ",
+     "readers": [
+      "nafi",
+      "ibnkathir/bazzi",
+      "ibnamir/hisham",
+      "kisai",
+      "abujafar",
+      "khalaf"
+     ],
+     "english": "and torment. Stamp (joined with u)"
+    }
+   ],
+   "grade": "D",
+   "reason": "Only the vowel that joins two words differs.",
+   "confidence": "high"
+  },
+  {
+   "item": "G72",
+   "places": [
+    "38:70:5"
+   ],
+   "title": "Revealed \"that I am only a warner\" or \"I am only a warner\"",
+   "category": "grammar",
+   "readings": [
+    {
+     "arabic": "إِنَّمَآ",
+     "readers": [
+      "abujafar"
+     ],
+     "english": "nothing is revealed to me but: 'I am only a plain warner'"
+    },
+    {
+     "arabic": "أَنَّمَآ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "asim",
+      "hamza",
+      "kisai",
+      "yaqub",
+      "khalaf"
+     ],
+     "english": "nothing is revealed to me but that I am only a plain warner"
+    }
+   ],
+   "grade": "D",
+   "reason": "One reports the content of the revelation and the other quotes it, as al-Baghawi explains, and the message is the same.",
+   "confidence": "high"
+  },
+  {
+   "item": "G76",
+   "places": [
+    "39:36:4"
+   ],
+   "title": "Is not God enough for \"His servant\" or \"His servants\"?",
+   "category": "meaning",
+   "readings": [
+    {
+     "arabic": "عِبَادَهُۥ",
+     "readers": [
+      "abujafar",
+      "hamza",
+      "kisai",
+      "khalaf"
+     ],
+     "english": "is not God enough for His servants?"
+    },
+    {
+     "arabic": "عَبۡدَهُۥ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "asim",
+      "yaqub"
+     ],
+     "english": "is not God enough for His servant?"
+    }
+   ],
+   "grade": "C",
+   "reason": "One speaks of Muhammad and the other of the prophets with him. What is true of all the prophets is true of him, so nothing is denied.",
+   "confidence": "high",
+   "teachings": [
+    1
+   ],
+   "hits": {
+    "context": "\"And they frighten you\" follows, which suits one servant, Muhammad.",
+    "hearer": "A reader can see the difference in print and in translation."
+   },
+   "muslim_answer": {
+    "quote": "فبأيتهما قرأ القارئ فمصيب لصحة معنييهما واستفاضة القراءة بهما",
+    "source": "books/tabari.txt",
+    "english": "Whoever reads either is right, since both meanings are sound and both readings are widespread."
+   },
+   "other_quotes": []
+  },
+  {
+   "item": "G81",
+   "places": [
+    "39:42:13"
+   ],
+   "title": "Death \"is decreed\" or \"He has decreed\" it (first of two words)",
+   "category": "grammar",
+   "readings": [
+    {
+     "arabic": "قُضِيَ",
+     "readers": [
+      "hamza",
+      "kisai",
+      "khalaf"
+     ],
+     "english": "those for whom death is decreed"
+    },
+    {
+     "arabic": "قَضَىٰ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "asim",
+      "abujafar",
+      "yaqub"
+     ],
+     "english": "those for whom He has decreed death"
+    }
+   ],
+   "grade": "D",
+   "reason": "God is the one who decrees death in both; only the verb changes from active to passive.",
+   "confidence": "high"
+  },
+  {
+   "item": "G82",
+   "places": [
+    "39:42:15"
+   ],
+   "title": "Death \"is decreed\" or \"He has decreed\" it (second of two words)",
+   "category": "grammar",
+   "readings": [
+    {
+     "arabic": "ٱلۡمَوۡتُ",
+     "readers": [
+      "hamza",
+      "kisai",
+      "khalaf"
+     ],
+     "english": "those for whom death is decreed"
+    },
+    {
+     "arabic": "ٱلۡمَوۡتَ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "asim",
+      "abujafar",
+      "yaqub"
+     ],
+     "english": "those for whom He has decreed death"
+    }
+   ],
+   "grade": "D",
+   "reason": "God is the one who decrees death in both; only the verb changes from active to passive.",
+   "confidence": "high"
+  },
+  {
+   "item": "G83",
+   "places": [
+    "39:56:4"
+   ],
+   "title": "\"O my regret!\", with an added y",
+   "category": "sound",
+   "readings": [
+    {
+     "arabic": "يَٰحَسۡرَتَايَ",
+     "readers": [
+      "abujafar"
+     ],
+     "english": "O my regret! (with the 'my' spoken)"
+    },
+    {
+     "arabic": "يَٰحَسۡرَتَىٰ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "asim",
+      "hamza",
+      "kisai",
+      "yaqub",
+      "khalaf"
+     ],
+     "english": "O my regret!"
+    }
+   ],
+   "grade": "D",
+   "reason": "Al-Baghawi says that the added y only shows the \"my\" already meant.",
+   "confidence": "high"
+  },
+  {
+   "item": "C38",
+   "places": [
+    "39:61:1"
+   ],
+   "title": "God \"delivers\" the God-fearing, two verb forms",
+   "category": "grammar",
+   "readings": [
+    {
+     "arabic": "وَيُنجِي",
+     "readers": [
+      "yaqub/rawh"
+     ],
+     "english": "and God delivers those who feared Him"
+    },
+    {
+     "arabic": "وَيُنَجِّي",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "asim",
+      "hamza",
+      "kisai",
+      "abujafar",
+      "yaqub/ruways",
+      "khalaf"
+     ],
+     "english": "and God delivers those who feared Him"
+    }
+   ],
+   "grade": "D",
+   "reason": "Two forms of one verb with the same sense.",
+   "confidence": "high"
+  },
+  {
+   "item": "G85",
+   "places": [
+    "39:64:4"
+   ],
+   "title": "\"Do you order me\", with one n or two",
+   "category": "sound",
+   "readings": [
+    {
+     "arabic": "تَأۡمُرُونِيٓ",
+     "readers": [
+      "nafi",
+      "abujafar"
+     ],
+     "english": "do you order me to worship other than God?"
+    },
+    {
+     "arabic": "تَأۡمُرُونَنِيٓ",
+     "readers": [
+      "ibnamir"
+     ],
+     "english": "do you order me to worship other than God?"
+    },
+    {
+     "arabic": "تَأۡمُرُوٓنِّيٓ",
+     "readers": [
+      "ibnkathir",
+      "abuamr",
+      "asim",
+      "hamza",
+      "kisai",
+      "yaqub",
+      "khalaf"
+     ],
+     "english": "do you order me to worship other than God?"
+    }
+   ],
+   "grade": "D",
+   "reason": "Al-Baghawi explains the three as keeping, merging or dropping an n of one and the same verb.",
+   "confidence": "high"
+  },
+  {
+   "item": "G90",
+   "places": [
+    "40:21:16"
+   ],
+   "title": "Past peoples were stronger than \"them\" or than \"you\"",
+   "category": "meaning",
+   "readings": [
+    {
+     "arabic": "مِنكُمۡ",
+     "readers": [
+      "ibnamir"
+     ],
+     "english": "they were stronger than you"
+    },
+    {
+     "arabic": "مِنۡهُمۡ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "asim",
+      "hamza",
+      "kisai",
+      "abujafar",
+      "yaqub",
+      "khalaf"
+     ],
+     "english": "they were stronger than them"
+    }
+   ],
+   "grade": "C",
+   "reason": "The same Meccans are meant and the lesson is the same; a turn from \"them\" to \"you\" is common in the Qur'an. The copies differ by one letter, but each reading has its own old copy behind it.",
+   "confidence": "high",
+   "teachings": [
+    1,
+    2,
+    6
+   ],
+   "hits": {
+    "speaker": "The Meccans are spoken about in one reading and addressed in the other.",
+    "context": "The verse speaks of \"them\" throughout, and Ibn Khalawayh says that \"them\" keeps to the course of the speech.",
+    "escape_hatch": "The letters differ, and the defence is that Uthman's copies themselves differed, against the claim of one text in one form.",
+    "chain": "Of the ten only Ibn Amir reads \"you\".",
+    "hearer": "A reader can see the difference in print and in translation."
+   },
+   "muslim_answer": {
+    "quote": "فقرأ ابن عامر منكم بالكاف، وكذا هو في المصحف الشامي",
+    "source": "books/nashr.txt",
+    "english": "Ibn Amir read \"than you\" with k, and so it stands in the Syrian copy."
+   },
+   "other_quotes": [
+    {
+     "quote": "أنه أتى بالكلام على سياقه",
+     "source": "books/hujja.txt",
+     "english": "He kept the speech to its course.",
+     "shows": "Ibn Khalawayh's case for \"them\" is that the context supports it."
+    }
+   ]
+  },
+  {
+   "item": "G98",
+   "places": [
+    "41:10:14"
+   ],
+   "title": "\"Equal\" days, \"equally\" for those who ask, or \"it is equal\"",
+   "category": "meaning",
+   "readings": [
+    {
+     "arabic": "سَوَآءٞ",
+     "readers": [
+      "abujafar"
+     ],
+     "english": "in four days: [they are] equal for those who ask"
+    },
+    {
+     "arabic": "سَوَآءٖ",
+     "readers": [
+      "yaqub"
+     ],
+     "english": "in four equal days, for those who ask"
+    },
+    {
+     "arabic": "سَوَآءٗ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "asim",
+      "hamza",
+      "kisai",
+      "khalaf"
+     ],
+     "english": "in four days, equally, for those who ask"
+    }
+   ],
+   "grade": "C",
+   "reason": "The word describes the four days in one reading, and the provision or the answer given in the others. All three keep the same four days, and none denies another.",
+   "confidence": "high",
+   "teachings": [
+    1,
+    8
+   ],
+   "hits": {
+    "chain": "Al-Tabari holds the common reading right because the readers agree on it.",
+    "hearer": "A translation can show that \"equal\" describes the days in one reading only."
+   },
+   "muslim_answer": {
+    "quote": "من سأل عنه فهكذا الأمر سواء لا زيادة ولا نقصان",
+    "source": "books/baghawi.txt",
+    "english": "Whoever asks about it, so the matter stands, equal, neither more nor less."
+   },
+   "other_quotes": [
+    {
+     "quote": "والصواب من القراءة في ذلك ما عليه قراء الأمصار، وذلك قراءته بالنصب",
+     "source": "books/tabari.txt",
+     "english": "The right reading here is that of the readers of the cities, which is with the ending -an.",
+     "shows": "Al-Tabari prefers the common reading over the other two."
+    }
+   ]
+  },
+  {
+   "item": "G107",
+   "places": [
+    "42:37:3",
+    "53:32:3"
+   ],
+   "title": "Avoiding \"the great sins\" or \"great sin\"",
+   "category": "meaning",
+   "readings": [
+    {
+     "arabic": "كَبِيرَ",
+     "readers": [
+      "hamza",
+      "kisai",
+      "khalaf"
+     ],
+     "english": "those who avoid great sin"
+    },
+    {
+     "arabic": "كَبَٰٓئِرَ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "asim",
+      "abujafar",
+      "yaqub"
+     ],
+     "english": "those who avoid the great sins"
+    }
+   ],
+   "grade": "C",
+   "reason": "If the singular means idolatry alone, the believer is praised for avoiding one sin; the plural covers murder, adultery and others as well. But both verses go on to name \"indecencies\", and the singular can stand for the whole kind, so al-Tabari counts the two close. No penalty changes.",
+   "confidence": "medium",
+   "teachings": [
+    1,
+    4
+   ],
+   "hits": {
+    "context": "In both places the words describe who will be rewarded or pardoned, so what must be avoided matters.",
+    "opposites": "Ibn Khalawayh takes the singular as idolatry alone and the plural as a list of seven or more sins.",
+    "hearer": "A reader can see the difference in print and in translation."
+   },
+   "muslim_answer": {
+    "quote": "قد قرأ بكل واحدة منهما علماء من القراء على تقارب معنييهما، فبأيتهما قرأ القارئ فمصيب",
+    "source": "books/tabari.txt",
+    "english": "Scholars among the readers have read each of them, their meanings being close, and whoever reads either is right."
+   },
+   "other_quotes": [
+    {
+     "quote": "أوجب على نفسه غفران ما سواه من الذنوب",
+     "source": "books/hujja.txt",
+     "english": "He bound Himself to forgive every other sin.",
+     "shows": "Ibn Khalawayh's reason for taking the singular as idolatry alone."
+    }
+   ]
+  },
+  {
+   "item": "G109",
+   "places": [
+    "42:51:16"
+   ],
+   "title": "\"And he reveals\": how the verb is joined",
+   "category": "grammar",
+   "readings": [
+    {
+     "arabic": "فَيُوحِي",
+     "readers": [
+      "nafi",
+      "ibnamir/ibndhakwan"
+     ],
+     "english": "and he reveals by His leave (a new statement)"
+    },
+    {
+     "arabic": "فَيُوحِيَ",
+     "readers": [
+      "ibnkathir",
+      "abuamr",
+      "ibnamir/hisham",
+      "asim",
+      "hamza",
+      "kisai",
+      "abujafar",
+      "yaqub",
+      "khalaf"
+     ],
+     "english": "so that he reveals by His leave"
+    }
+   ],
+   "grade": "D",
+   "reason": "The ending shows only whether the verb is joined to what comes before or begins afresh, and the same three ways of God's speaking are listed.",
+   "confidence": "high"
+  },
+  {
+   "item": "B107",
+   "places": [
+    "43:4:3"
+   ],
+   "title": "\"The mother of the Book\", two first vowels",
+   "category": "sound",
+   "readings": [
+    {
+     "arabic": "إِمِّ",
+     "readers": [
+      "hamza",
+      "kisai"
+     ],
+     "english": "in the mother of the Book (imm)"
+    },
+    {
+     "arabic": "أُمِّ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "asim",
+      "abujafar",
+      "yaqub",
+      "khalaf"
+     ],
+     "english": "in the mother of the Book (umm)"
+    }
+   ],
+   "grade": "D",
+   "reason": "The vowel only follows the sound before it.",
+   "confidence": "high"
+  },
+  {
+   "item": "C104",
+   "places": [
+    "43:11:12"
+   ],
+   "title": "You \"will come out\" or \"will be brought out\" of the graves",
+   "category": "grammar",
+   "readings": [
+    {
+     "arabic": "تَخۡرُجُونَ",
+     "readers": [
+      "hamza",
+      "kisai",
+      "khalaf",
+      "ibnamir/ibndhakwan"
+     ],
+     "english": "so you will come out"
+    },
+    {
+     "arabic": "تُخۡرَجُونَ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir/hisham",
+      "asim",
+      "abujafar",
+      "yaqub"
+     ],
+     "english": "so you will be brought out"
+    }
+   ],
+   "grade": "D",
+   "reason": "The dead come out because God brings them out, so the active and the passive tell one event.",
+   "confidence": "high"
+  },
+  {
+   "item": "A67",
+   "places": [
+    "43:15:5"
+   ],
+   "title": "\"A part\", three pronunciations",
+   "category": "sound",
+   "readings": [
+    {
+     "arabic": "جُزُءًا",
+     "readers": [
+      "asim/shuba"
+     ],
+     "english": "they made some of His servants a part of Him (juzu')"
+    },
+    {
+     "arabic": "جُزّٗا",
+     "readers": [
+      "abujafar"
+     ],
+     "english": "they made some of His servants a part of Him (juzz)"
+    },
+    {
+     "arabic": "جُزۡءًا",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "asim/hafs",
+      "hamza",
+      "kisai",
+      "yaqub",
+      "khalaf"
+     ],
+     "english": "they made some of His servants a part of Him (juz')"
+    }
+   ],
+   "grade": "D",
+   "reason": "Three ways of saying one word.",
+   "confidence": "high"
+  },
+  {
+   "item": "G115",
+   "places": [
+    "43:24:3"
+   ],
+   "title": "What if \"I\" or \"we\" bring you better guidance?",
+   "category": "meaning",
+   "readings": [
+    {
+     "arabic": "جِئۡنَٰكُم",
+     "readers": [
+      "abujafar"
+     ],
+     "english": "even if we bring you better guidance?"
+    },
+    {
+     "arabic": "جِئۡتُكُم",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "asim",
+      "hamza",
+      "kisai",
+      "yaqub",
+      "khalaf"
+     ],
+     "english": "even if I bring you better guidance?"
+    }
+   ],
+   "grade": "C",
+   "reason": "Al-Baghawi records the two without seeing a difficulty. The people answer \"what you were sent with\" in the plural, so one messenger can speak for all of them, and the question is the same.",
+   "confidence": "high",
+   "teachings": [
+    1,
+    7
+   ],
+   "hits": {
+    "one_speech": "One question put to the unbelievers now has \"I\" in one version and \"we\" in the other.",
+    "speaker": "The one who brings the guidance is one messenger in one reading and several, or God, in the other.",
+    "chain": "Of the ten only Abu Ja'far reads \"we\", and al-Tabari keeps to the common reading.",
+    "hearer": "A reader can see the difference in print and in translation."
+   },
+   "muslim_answer": {
+    "quote": "قرأ أبو جعفر: \"جئناكم\" على الجمع، والآخرون \"جئتكم\" على الواحد",
+    "source": "books/baghawi.txt",
+    "english": "Abu Ja'far read \"we bring you\" as a plural, and the others \"I bring you\" as a singular."
+   },
+   "other_quotes": [
+    {
+     "quote": "والقراءة عندنا ما عليه قراء الأمصار لإجماع الحجة",
+     "source": "books/tabari.txt",
+     "english": "The reading, in our view, is that of the readers of the cities, because the authorities agree on it.",
+     "shows": "Al-Tabari does not accept \"we\"."
+    }
+   ]
+  },
+  {
+   "item": "G117",
+   "places": [
+    "43:36:6"
+   ],
+   "title": "\"We assign\" or \"He assigns\" him a devil",
+   "category": "meaning",
+   "readings": [
+    {
+     "arabic": "يُقَيِّضۡ",
+     "readers": [
+      "yaqub"
+     ],
+     "english": "He assigns him a devil"
+    },
+    {
+     "arabic": "نُقَيِّضۡ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "asim",
+      "hamza",
+      "kisai",
+      "abujafar",
+      "khalaf"
+     ],
+     "english": "We assign him a devil"
+    }
+   ],
+   "grade": "C",
+   "reason": "God assigns the devil in both, and \"He\" follows on from \"the Merciful\" just before. Moving between \"He\" and \"We\" is ordinary in the Qur'an's style.",
+   "confidence": "high",
+   "teachings": [
+    1
+   ],
+   "hits": {
+    "speaker": "God speaks of Himself as \"We\" in one reading and is spoken of as \"He\" in the other.",
+    "hearer": "A reader can see the difference in print and in translation."
+   },
+   "muslim_answer": {
+    "quote": "اختلاف تنوع وتغاير لا اختلاف تضاد وتناقض",
+    "source": "books/nashr.txt",
+    "english": "A difference of variety and otherness, not of opposition and contradiction. (Ibn al-Jazari, of the readings in general)"
+   },
+   "other_quotes": []
+  },
+  {
+   "item": "B95",
+   "places": [
+    "43:41:2"
+   ],
+   "title": "\"If We take you away\": light or heavy ending",
+   "category": "sound",
+   "readings": [
+    {
+     "arabic": "نَذۡهَبَنۡ",
+     "readers": [
+      "yaqub/ruways"
+     ],
+     "english": "if We take you away (light n of emphasis)"
+    },
+    {
+     "arabic": "نَذۡهَبَنَّ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "asim",
+      "hamza",
+      "kisai",
+      "abujafar",
+      "yaqub/rawh",
+      "khalaf"
+     ],
+     "english": "if We take you away (heavy n of emphasis)"
+    }
+   ],
+   "grade": "D",
+   "reason": "Both are endings of emphasis on the same verb, one lighter than the other.",
+   "confidence": "high"
+  },
+  {
+   "item": "B96",
+   "places": [
+    "43:42:2"
+   ],
+   "title": "\"Or if We show you\": light or heavy ending",
+   "category": "sound",
+   "readings": [
+    {
+     "arabic": "نُرِيَنۡكَ",
+     "readers": [
+      "yaqub/ruways"
+     ],
+     "english": "or if We show you (light n of emphasis)"
+    },
+    {
+     "arabic": "نُرِيَنَّكَ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "asim",
+      "hamza",
+      "kisai",
+      "abujafar",
+      "yaqub/rawh",
+      "khalaf"
+     ],
+     "english": "or if We show you (heavy n of emphasis)"
+    }
+   ],
+   "grade": "D",
+   "reason": "Both are endings of emphasis on the same verb, one lighter than the other.",
+   "confidence": "high"
+  },
+  {
+   "item": "G120",
+   "places": [
+    "43:56:2"
+   ],
+   "title": "\"We made them a precedent\", two forms",
+   "category": "grammar",
+   "readings": [
+    {
+     "arabic": "سُلُفٗا",
+     "readers": [
+      "hamza",
+      "kisai"
+     ],
+     "english": "We made them a precedent (another plural)"
+    },
+    {
+     "arabic": "سَلَفٗا",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "asim",
+      "abujafar",
+      "yaqub",
+      "khalaf"
+     ],
+     "english": "We made them a precedent"
+    }
+   ],
+   "grade": "D",
+   "reason": "Al-Baghawi says that both mean those who went before; al-Tabari prefers the common form as better Arabic.",
+   "confidence": "high"
+  },
+  {
+   "item": "E93",
+   "places": [
+    "43:81:5"
+   ],
+   "title": "If the Merciful had \"a child\", two forms of the word",
+   "category": "grammar",
+   "readings": [
+    {
+     "arabic": "وُلۡدٞ",
+     "readers": [
+      "hamza",
+      "kisai"
+     ],
+     "english": "if the Merciful had a child (or children)"
+    },
+    {
+     "arabic": "وَلَدٞ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "asim",
+      "abujafar",
+      "yaqub",
+      "khalaf"
+     ],
+     "english": "if the Merciful had a child"
+    }
+   ],
+   "grade": "D",
+   "reason": "The two are forms of one word; even if one is taken as a plural, the claim answered is that God has offspring at all.",
+   "confidence": "high"
+  },
+  {
+   "item": "G123",
+   "places": [
+    "43:83:5",
+    "52:45:3",
+    "70:42:5"
+   ],
+   "title": "Until they \"meet\" their day, two verb forms",
+   "category": "grammar",
+   "readings": [
+    {
+     "arabic": "يَلۡقَوۡاْ",
+     "readers": [
+      "abujafar"
+     ],
+     "english": "until they meet their day"
+    },
+    {
+     "arabic": "يُلَٰقُواْ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "asim",
+      "hamza",
+      "kisai",
+      "yaqub",
+      "khalaf"
+     ],
+     "english": "until they meet their day"
+    }
+   ],
+   "grade": "D",
+   "reason": "Two forms of one verb, and the day met is the same.",
+   "confidence": "high"
+  }
+ ],
+ "companion_readings": [
+  {
+   "place": "35:43",
+   "who": "Ibn Masud",
+   "quote": "إن ذلك في قراءة عبد الله: «مكرا سيئا»",
+   "source": "books/tabari.txt",
+   "english": "In Abd Allah's reading it is \"an evil plot\"."
+  },
+  {
+   "place": "37:12",
+   "who": "Ibn Masud and Ibn Abbas",
+   "quote": "وهي قراءة ابن مسعود، وابن عباس",
+   "source": "books/baghawi.txt",
+   "english": "(\"I marvelled\") is the reading of Ibn Masud and Ibn Abbas."
+  },
+  {
+   "place": "41:10",
+   "who": "Ibn Masud",
+   "quote": "وقد ذكر عن ابن مسعود أنه كان يقرأ ذلك: «وقسم فيها أقواتها»",
+   "source": "books/tabari.txt",
+   "english": "It is told of Ibn Masud that he read it \"and He divided its foods in it\"."
+  }
+ ]
+}
