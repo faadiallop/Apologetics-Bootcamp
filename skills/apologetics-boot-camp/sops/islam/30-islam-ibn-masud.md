@@ -48,7 +48,7 @@
 
 **Support:** Ahmad 3422; Bukhari 4944
 
-**Why it bites:** Alqama never met Muhammad, so what he learned from Ibn Mas'ud he learned after the last review. Asked how he heard Ibn Mas'ud recite this verse, he gave the short wording (Bukhari 4944). So either Ibn Mas'ud did not give Alqama the change, or he never knew of one, or there was none.
+**Why it bites:** Alqama never met Muhammad, so what he learned from Ibn Mas'ud he learned after the last review. Asked how he heard Ibn Mas'ud recite this verse, he gave the short wording (Bukhari 4944). So, if that report is right, either Ibn Mas'ud did not give Alqama the change, or he never knew of one, or there was none.
 
 **Avoid:** Don't say that Alqama met Abu al-Darda after Uthman's copies. Don't say that today's wording never came through Ibn Mas'ud; Asim and Hamza, two of the ten readers, trace their reading to him.
 
