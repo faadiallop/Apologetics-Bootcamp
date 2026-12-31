@@ -64,6 +64,9 @@ HAMZA_ON = {"ي": "ئ", "ى": "ئ", "ے": "ئ", "و": "ؤ", "ا": "أ"}
 def full(word):
     """The word with encoding conventions removed and every sound kept."""
     w = "".join(OPEN_TANWEEN.get(c, c) for c in word)
+    # "I do not swear" or "I surely swear": Qunbul's text keeps the alef of
+    # la and marks it silent with a round sukun.
+    w = re.sub("^([وف]?ل\u064e)ا\u0652$", r"\1", w)
     w = w.replace("\u06e1", SUKUN)
     # A hamza drawn above or below a carrier is one letter.
     w = re.sub("([يىےوا])([\u064b-\u0651]*)[\u0654\u0655]",

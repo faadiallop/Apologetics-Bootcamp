@@ -18,7 +18,7 @@ OTHERS = set(TRANSMISSIONS) - {"hafs"}
 class Comparison(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.found = compare([1, 2, 3, 21, 57, 112])
+        cls.found = compare([1, 2, 3, 21, 57, 75, 112])
 
     def readers(self, sura, verse, hafs):
         """Who reads something else in words than Hafs, at the word starting `hafs`."""
@@ -57,6 +57,11 @@ class Comparison(unittest.TestCase):
         for verse, word, readers in expected:
             with self.subTest(verse=verse, word=word):
                 self.assertLessEqual(readers, self.readers(3, verse, word))
+
+    def test_a_letter_marked_silent_is_not_read(self):
+        # Both of Ibn Kathir's narrators swear without "not" at 75:1; Qunbul's
+        # text keeps the alef and marks it silent (al-Sabca, al-Nashr).
+        self.assertEqual(self.readers(75, 1, "لَآ"), IBN_KATHIR)
 
     def test_drawing_conventions_are_not_differences(self):
         # The same sounds drawn with different marks must never count as words.

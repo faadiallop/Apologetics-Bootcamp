@@ -1,0 +1,1562 @@
+{
+ "entries": [
+  {
+   "places": [
+    "75:37:6"
+   ],
+   "title": "What is poured out: the drop or the semen",
+   "category": "grammar",
+   "readings": [
+    {
+     "arabic": "يُمۡنَىٰ",
+     "transmissions": [
+      "hafs"
+     ],
+     "english": "a drop of semen that is poured out (the verb goes with the semen)"
+    },
+    {
+     "arabic": "تُمۡنَىٰ",
+     "transmissions": [
+      "shuba",
+      "warsh",
+      "qalun",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "a drop of semen that is poured out (the verb goes with the drop)"
+    }
+   ],
+   "grade": "D",
+   "reason": "The verb agrees with a different noun in the same phrase, and al-Tabari calls both sound in meaning.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "76:4:4"
+   ],
+   "title": "\"Chains\", with or without the ending -an",
+   "category": "sound",
+   "readings": [
+    {
+     "arabic": "سَلَٰسِلَاْ",
+     "transmissions": [
+      "hafs",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "chains (no -an when reading on)"
+    },
+    {
+     "arabic": "سَلَٰسِلٗا",
+     "transmissions": [
+      "shuba",
+      "warsh",
+      "qalun"
+     ],
+     "english": "chains (with the ending -an)"
+    }
+   ],
+   "grade": "D",
+   "reason": "The same word with or without an ending that does not change its sense; al-Tabari accepts both.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "76:15:8"
+   ],
+   "title": "\"Crystal\" cups, with or without the ending -an",
+   "category": "sound",
+   "readings": [
+    {
+     "arabic": "قَوَارِيرَا۠",
+     "transmissions": [
+      "hafs",
+      "duri",
+      "susi"
+     ],
+     "english": "cups that are crystal (no -an when reading on)"
+    },
+    {
+     "arabic": "قَوَارِيرٗا",
+     "transmissions": [
+      "shuba",
+      "warsh",
+      "qalun",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "cups that are crystal (with the ending -an)"
+    }
+   ],
+   "grade": "D",
+   "reason": "The same word with or without an ending that does not change its sense; al-Tabari accepts both.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "76:16:1"
+   ],
+   "title": "\"Crystal\" repeated, and a letter scraped off an old copy",
+   "category": "grammar",
+   "readings": [
+    {
+     "arabic": "قَوَارِيرَاْ",
+     "transmissions": [
+      "hafs",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "crystal made of silver (no -an)"
+    },
+    {
+     "arabic": "قَوَارِيرٗا",
+     "transmissions": [
+      "shuba",
+      "warsh",
+      "qalun"
+     ],
+     "english": "crystal made of silver (with the ending -an, which rests on a written alif)"
+    }
+   ],
+   "teachings": [
+    2
+   ],
+   "hits": {
+    "chain": "Abu Ubayd says that he saw the letter scraped off in a copy held to be Uthman's."
+   },
+   "muslim_answer": {
+    "quote": "وكل ذلك عندنا صواب",
+    "source": "books/tabari.txt",
+    "english": "All of that is correct in our view."
+   },
+   "other_quotes": [
+    {
+     "quote": "والثانية كانت بالألف، فحكت، ورأيت أثرها بينا هناك",
+     "source": "books/nashr.txt",
+     "english": "The second was written with the alif, and it was scraped off; I saw its trace there clearly. (Abu Ubayd, on the copy of Uthman)",
+     "shows": "A letter of this word was removed by hand in a copy believed to be Uthman's."
+    },
+    {
+     "quote": "بالألف على مصاحف أهل الحجاز والكوفة",
+     "source": "books/nashr.txt",
+     "english": "(These words are written) with the alif in the copies of the people of the Hijaz and Kufa.",
+     "shows": "The letter stood in the copies of these regions."
+    }
+   ],
+   "grade": "C",
+   "reason": "The sense is the same. The one point against teaching 2 is Abu Ubayd's report that in a copy he took to be Uthman's own the last letter of this word had been scraped off. The defence holds: it is one man's report of one copy, the copies of the Hijaz and Kufa kept the letter, and the letter changes no meaning.",
+   "confidence": "medium"
+  },
+  {
+   "places": [
+    "76:21:1"
+   ],
+   "title": "\"Upon them\" are garments, or \"their outer wear\" is garments",
+   "category": "grammar",
+   "readings": [
+    {
+     "arabic": "عَٰلِيَهُمۡ",
+     "transmissions": [
+      "hafs",
+      "shuba",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "upon them are garments of silk"
+    },
+    {
+     "arabic": "عَٰلِيهِمْ",
+     "transmissions": [
+      "warsh",
+      "qalun"
+     ],
+     "english": "what covers them is garments of silk"
+    }
+   ],
+   "grade": "D",
+   "reason": "Only the construction differs; al-Tabari says that the two are close in meaning.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "76:21:4"
+   ],
+   "title": "\"Green\" describes the garments or the silk",
+   "category": "grammar",
+   "readings": [
+    {
+     "arabic": "خُضۡرٞ",
+     "transmissions": [
+      "hafs",
+      "warsh",
+      "qalun",
+      "duri",
+      "susi"
+     ],
+     "english": "green garments of fine silk"
+    },
+    {
+     "arabic": "خُضۡرٖ",
+     "transmissions": [
+      "shuba",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "garments of green fine silk"
+    }
+   ],
+   "grade": "D",
+   "reason": "The word \"green\" goes with the garment or with its cloth, which is the same clothing.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "76:21:5"
+   ],
+   "title": "\"And brocade\": joined to the garments or to the silk",
+   "category": "grammar",
+   "readings": [
+    {
+     "arabic": "وَإِسۡتَبۡرَقٞ",
+     "transmissions": [
+      "hafs",
+      "shuba",
+      "warsh",
+      "qalun",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "garments of fine silk, and brocade"
+    },
+    {
+     "arabic": "وَإِسۡتَبۡرَقٖ",
+     "transmissions": [
+      "duri",
+      "susi"
+     ],
+     "english": "garments of fine silk and of brocade"
+    }
+   ],
+   "grade": "D",
+   "reason": "The word is joined to a different noun, but the people of paradise wear the same two cloths either way.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "76:30:2"
+   ],
+   "title": "\"You do not will\" or \"they do not will\" unless God wills",
+   "category": "meaning",
+   "readings": [
+    {
+     "arabic": "تَشَآءُونَ",
+     "transmissions": [
+      "hafs",
+      "shuba",
+      "warsh",
+      "qalun"
+     ],
+     "english": "you do not will unless God wills"
+    },
+    {
+     "arabic": "يَشَآءُونَ",
+     "transmissions": [
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "they do not will unless God wills"
+    }
+   ],
+   "teachings": [
+    1
+   ],
+   "hits": {
+    "speaker": "The people are spoken to in one reading and spoken about in the other.",
+    "hearer": "A translation shows \"you\" or \"they\"."
+   },
+   "muslim_answer": {
+    "quote": "أي لستم تشاءون إلا بمشيئة الله عز وجل، لأن الأمر إليه",
+    "source": "books/baghawi.txt",
+    "english": "That is, you do not will except by the will of God, for the matter is His."
+   },
+   "other_quotes": [],
+   "grade": "C",
+   "reason": "The verse turns from speaking to people to speaking about them, but says the same of all: no one wills unless God wills. Such a change of person is common in the Qur'an, so the defence holds.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "77:6:3"
+   ],
+   "title": "Two forms of the word \"warning\"",
+   "category": "sound",
+   "readings": [
+    {
+     "arabic": "نُذۡرًا",
+     "transmissions": [
+      "hafs",
+      "duri",
+      "susi"
+     ],
+     "english": "or a warning"
+    },
+    {
+     "arabic": "نُذُرًا",
+     "transmissions": [
+      "shuba",
+      "warsh",
+      "qalun",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "or a warning (with one more vowel)"
+    }
+   ],
+   "grade": "D",
+   "reason": "Two forms of one word; al-Tabari takes both as nouns meaning \"to warn\".",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "77:33:2"
+   ],
+   "title": "Sparks like \"camels\" or \"herds of camels\"",
+   "category": "grammar",
+   "readings": [
+    {
+     "arabic": "جِمَٰلَتٞ",
+     "transmissions": [
+      "hafs"
+     ],
+     "english": "as if they were yellow camels"
+    },
+    {
+     "arabic": "جِمَٰلَٰتٞ",
+     "transmissions": [
+      "shuba",
+      "warsh",
+      "qalun",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "as if they were yellow camels (a plural made from the plural)"
+    }
+   ],
+   "grade": "D",
+   "reason": "Both words are plurals of \"camel\", so the picture of the sparks is the same.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "78:19:1"
+   ],
+   "title": "The sky \"is opened\", plain or stronger form",
+   "category": "grammar",
+   "readings": [
+    {
+     "arabic": "وَفُتِحَتِ",
+     "transmissions": [
+      "hafs",
+      "shuba"
+     ],
+     "english": "and the sky is opened"
+    },
+    {
+     "arabic": "وَفُتِّحَتِ",
+     "transmissions": [
+      "warsh",
+      "qalun",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "and the sky is opened (stronger form: opened wide, or in many places)"
+    }
+   ],
+   "grade": "D",
+   "reason": "The second form only adds force to the same event.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "78:25:3"
+   ],
+   "title": "Two forms of the word for the foul drink of hell",
+   "category": "grammar",
+   "readings": [
+    {
+     "arabic": "وَغَسَّاقٗا",
+     "transmissions": [
+      "hafs"
+     ],
+     "english": "boiling water and foul discharge"
+    },
+    {
+     "arabic": "وَغَسَاقٗا",
+     "transmissions": [
+      "shuba",
+      "warsh",
+      "qalun",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "boiling water and foul discharge (lighter form)"
+    }
+   ],
+   "grade": "D",
+   "reason": "Ibn Khalawayh calls them two forms of one word, and al-Tabari accepts both.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "78:37:6"
+   ],
+   "title": "\"The Merciful\": joined to what comes before, or starting a new sentence",
+   "category": "grammar",
+   "readings": [
+    {
+     "arabic": "ٱلرَّحۡمَٰنِ",
+     "transmissions": [
+      "hafs",
+      "shuba"
+     ],
+     "english": "(from) the Lord of the heavens and the earth, the Merciful; they have no power to address Him"
+    },
+    {
+     "arabic": "اَ۬لرَّحْمَٰنُ",
+     "transmissions": [
+      "warsh",
+      "qalun",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "the Merciful: they have no power to address Him"
+    }
+   ],
+   "grade": "D",
+   "reason": "The name describes the same God either way; al-Tabari accepts both.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "79:11:4"
+   ],
+   "title": "Bones that are \"decayed\" or \"hollow\"",
+   "category": "meaning",
+   "readings": [
+    {
+     "arabic": "نَّخِرَةٗ",
+     "transmissions": [
+      "hafs",
+      "warsh",
+      "qalun",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "when we are decayed bones?"
+    },
+    {
+     "arabic": "نَّٰخِرَةٗ",
+     "transmissions": [
+      "shuba"
+     ],
+     "english": "when we are hollow bones?"
+    }
+   ],
+   "teachings": [
+    1
+   ],
+   "hits": {
+    "one_speech": "One question of those who deny the resurrection comes with two words.",
+    "chain": "Al-Tabari finds one form purer Arabic, yet likes the other for its rhyme."
+   },
+   "muslim_answer": {
+    "quote": "وهما لغتان، مثل الطمع والطامع والحذر والحاذر، ومعناهما البالية",
+    "source": "books/baghawi.txt",
+    "english": "They are two forms of speech, like tami' and tami, hadhir and hadhir, and both mean decayed."
+   },
+   "other_quotes": [
+    {
+     "quote": "بمعنى: أنها مجوفة، تنخر الرياح في جوفها إذا مرت بها",
+     "source": "books/tabari.txt",
+     "english": "meaning that they are hollow, and the winds whistle inside them when they pass through.",
+     "shows": "Al-Tabari gives this reading its own sense."
+    }
+   ],
+   "grade": "C",
+   "reason": "Al-Tabari gives the words two shades, decayed and hollow, but other scholars say they are two forms with one sense. Old bones are both, and the mockers' point is the same, so the defence holds.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "80:4:3"
+   ],
+   "title": "\"So that the reminder helps him\" or \"and the reminder helps him\"",
+   "category": "grammar",
+   "readings": [
+    {
+     "arabic": "فَتَنفَعَهُ",
+     "transmissions": [
+      "hafs",
+      "shuba"
+     ],
+     "english": "or he may be reminded, so that the reminder helps him"
+    },
+    {
+     "arabic": "فَتَنفَعُهُ",
+     "transmissions": [
+      "warsh",
+      "qalun",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "or he may be reminded, and the reminder helps him"
+    }
+   ],
+   "grade": "D",
+   "reason": "Only the way the clause is joined differs; the hope for the blind man is the same.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "81:6:3"
+   ],
+   "title": "The seas \"are made to swell\", plain or stronger form",
+   "category": "grammar",
+   "readings": [
+    {
+     "arabic": "سُجِّرَتۡ",
+     "transmissions": [
+      "hafs",
+      "shuba",
+      "warsh",
+      "qalun"
+     ],
+     "english": "when the seas are made to swell (stronger form)"
+    },
+    {
+     "arabic": "سُجِرَتۡ",
+     "transmissions": [
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "when the seas are made to swell"
+    }
+   ],
+   "grade": "D",
+   "reason": "One form adds force to the same event; al-Tabari says that they are close in meaning.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "81:10:3"
+   ],
+   "title": "The pages \"are spread open\", plain or stronger form",
+   "category": "grammar",
+   "readings": [
+    {
+     "arabic": "نُشِرَتۡ",
+     "transmissions": [
+      "hafs",
+      "shuba",
+      "warsh",
+      "qalun"
+     ],
+     "english": "when the pages are spread open"
+    },
+    {
+     "arabic": "نُشِّرَتۡ",
+     "transmissions": [
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "when the pages are spread open (stronger form: one after another)"
+    }
+   ],
+   "grade": "D",
+   "reason": "One form adds force to the same event.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "81:12:3"
+   ],
+   "title": "Hell \"is set ablaze\", plain or stronger form",
+   "category": "grammar",
+   "readings": [
+    {
+     "arabic": "سُعِّرَتۡ",
+     "transmissions": [
+      "hafs",
+      "warsh",
+      "qalun"
+     ],
+     "english": "when hell is set ablaze (stronger form: time after time)"
+    },
+    {
+     "arabic": "سُعِرَتۡ",
+     "transmissions": [
+      "shuba",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "when hell is set ablaze"
+    }
+   ],
+   "grade": "D",
+   "reason": "One form adds force to the same event, and al-Tabari accepts both.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "81:24:5"
+   ],
+   "title": "Muhammad is \"not stingy\" with the unseen, or \"not suspected\" over it",
+   "category": "meaning",
+   "readings": [
+    {
+     "arabic": "بِضَنِينٖ",
+     "transmissions": [
+      "hafs",
+      "shuba",
+      "warsh",
+      "qalun"
+     ],
+     "english": "and he is not stingy with (news of) the unseen"
+    },
+    {
+     "arabic": "بِضظَنِينٖ",
+     "transmissions": [
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "and he is not suspected over (news of) the unseen (read with the letter za, against the dad of the copies)"
+    }
+   ],
+   "teachings": [
+    2,
+    6
+   ],
+   "hits": {
+    "chain": "Al-Tabari prefers \"stingy\" because the written copies all agree on it.",
+    "escape_hatch": "The excuse for leaving the written letter is that the meaning is one, and here it is not.",
+    "hearer": "A translation shows \"stingy\" or \"suspected\"."
+   },
+   "muslim_answer": {
+    "quote": "فإن الخلاف في ذلك يغتفر، إذ هو قريب يرجع إلى معنى واحد",
+    "source": "books/nashr.txt",
+    "english": "The difference in that is excused, since it is slight and goes back to one meaning. (Ibn al-Jazari, naming the letter za in this word among his examples)"
+   },
+   "other_quotes": [
+    {
+     "quote": "ما عليه خطوط مصاحف المسلمين متفقة، وإن اختلفت قراءتهم به، وذلك {بضنين}",
+     "source": "books/tabari.txt",
+     "english": "(The more correct reading is) what the writing of the Muslims' copies agrees on, though their reading of it differs, and that is \"stingy\".",
+     "shows": "Al-Tabari prefers one reading because the other departs from every written copy."
+    },
+    {
+     "quote": "ولو مثل عوض ذلك بقوله: بضنين بالضاد و (بظنين) بالظاء",
+     "source": "books/nashr.txt",
+     "english": "Had he given as his example instead \"stingy\" with dad and \"suspected\" with za (it would have been right). (Ibn al-Jazari, on Ibn Qutayba's fourth kind of difference, which changes a word's form and its meaning)",
+     "shows": "Ibn al-Jazari himself counts this pair as a change of meaning, against his excuse that it is one meaning."
+    }
+   ],
+   "grade": "B",
+   "reason": "Both things can be said of Muhammad, so there is no contradiction. The strain is on the written text: al-Tabari and Ibn al-Jazari say that every copy has the letter for \"stingy\", yet four of the eight transmissions read another letter and another word. Ibn al-Jazari excuses this because such a change is small and \"goes back to one meaning\", but \"stingy\" and \"suspected\" are not one meaning, and he himself offers this pair as the fitting example of a change in both the form and the meaning of a word.",
+   "confidence": "medium"
+  },
+  {
+   "places": [
+    "82:7:4"
+   ],
+   "title": "God \"turned you\" to a shape, or \"made you balanced\"",
+   "category": "meaning",
+   "readings": [
+    {
+     "arabic": "فَعَدَلَكَ",
+     "transmissions": [
+      "hafs",
+      "shuba"
+     ],
+     "english": "who created you, formed you and turned you (to the shape He willed)"
+    },
+    {
+     "arabic": "فَعَدَّلَكَ",
+     "transmissions": [
+      "warsh",
+      "qalun",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "who created you, formed you and made you well balanced"
+    }
+   ],
+   "teachings": [
+    1
+   ],
+   "hits": {
+    "god": "Each reading names a different act of God in making man.",
+    "chain": "Al-Tabari prefers the reading that Hafs and Shuba do not have."
+   },
+   "muslim_answer": {
+    "quote": "إنهما قراءتان معروفتان في قراءة الأمصار، صحيحتا المعنى",
+    "source": "books/tabari.txt",
+    "english": "They are two readings well known in the reading of the great cities, and sound in meaning."
+   },
+   "other_quotes": [
+    {
+     "quote": "غير أن أعجبهما إلي أن أقرأ به، قراءة من قرأ ذلك بالتشديد",
+     "source": "books/tabari.txt",
+     "english": "Yet the one I like better to read is that of those who read it with the doubled letter.",
+     "shows": "Al-Tabari prefers \"made you balanced\"."
+    }
+   ],
+   "grade": "C",
+   "reason": "One reading speaks of God turning a man toward whatever shape He willed, the other of making him upright and balanced. Both can be true of one act of making, and al-Tabari accepts both while liking the second more.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "83:31:6"
+   ],
+   "title": "Two forms of the word \"jesting\"",
+   "category": "grammar",
+   "readings": [
+    {
+     "arabic": "فَكِهِينَ",
+     "transmissions": [
+      "hafs"
+     ],
+     "english": "they go back jesting"
+    },
+    {
+     "arabic": "فَٰكِهِينَ",
+     "transmissions": [
+      "shuba",
+      "warsh",
+      "qalun",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "they go back jesting (longer form)"
+    }
+   ],
+   "grade": "D",
+   "reason": "Two forms of one word; al-Tabari explains the verse with one sense, though he reports that some draw a small line between them.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "84:12:1"
+   ],
+   "title": "He \"will burn in\" the blaze, or \"will be made to burn in\" it",
+   "category": "grammar",
+   "readings": [
+    {
+     "arabic": "وَيَصۡلَىٰ",
+     "transmissions": [
+      "hafs",
+      "shuba",
+      "duri",
+      "susi"
+     ],
+     "english": "and he will burn in a blaze"
+    },
+    {
+     "arabic": "وَيُصَلَّىٰ",
+     "transmissions": [
+      "warsh",
+      "qalun",
+      "qunbul"
+     ],
+     "english": "and he will be made to burn in a blaze"
+    },
+    {
+     "arabic": "وَيُصَلَّي",
+     "transmissions": [
+      "bazzi"
+     ],
+     "english": "and he will be made to burn in a blaze (same reading, last letter marked otherwise)"
+    }
+   ],
+   "grade": "D",
+   "reason": "The same man suffers the same fire, whether the verb says that he burns or is made to; al-Tabari calls both sound in meaning.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "84:19:1"
+   ],
+   "title": "Who passes \"stage after stage\": all people, or Muhammad",
+   "category": "meaning",
+   "readings": [
+    {
+     "arabic": "لَتَرۡكَبُنَّ",
+     "transmissions": [
+      "hafs",
+      "shuba",
+      "warsh",
+      "qalun",
+      "duri",
+      "susi"
+     ],
+     "english": "you (all) will surely pass stage after stage"
+    },
+    {
+     "arabic": "لَتَرۡكَبَنَّ",
+     "transmissions": [
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "you (one man) will surely pass stage after stage"
+    }
+   ],
+   "teachings": [
+    1,
+    3
+   ],
+   "hits": {
+    "speaker": "The verse speaks to all people or to one man.",
+    "context": "The verses around it speak of people in general, which favours \"you all\".",
+    "chain": "Al-Tabari prefers the reading that only Ibn Kathir has among these four readers."
+   },
+   "muslim_answer": {
+    "quote": "والمراد بذلك، وإن كان الخطاب إلى رسول الله صلى الله عليه وسلم موجها، جميع الناس",
+    "source": "books/tabari.txt",
+    "english": "What is meant by it, though the address is turned to God's messenger, is all people."
+   },
+   "other_quotes": [
+    {
+     "quote": "وأولى القراءات في ذلك عندي بالصواب: قراءة من قرأ بالتاء وبفتح الباء",
+     "source": "books/tabari.txt",
+     "english": "The reading most likely correct in my view is that of those who read it with ta and with a on the ba.",
+     "shows": "Al-Tabari prefers \"you (one man)\"."
+    },
+    {
+     "quote": "وقرأ الآخرون بضم الباء، لأن المعنى بالناس أشبه",
+     "source": "books/baghawi.txt",
+     "english": "The others read it with u on the ba, because the meaning fits people better.",
+     "shows": "The case made for the other reading from the passage."
+    }
+   ],
+   "grade": "C",
+   "reason": "One reading speaks to everyone, the other to one man, whom many early Muslims took to be Muhammad. Al-Tabari prefers the second but says that it means everyone all the same, so the readings meet. Al-Baghawi reports the opposite argument, that the passage fits \"you all\" better.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "85:22:3"
+   ],
+   "title": "What is \"guarded\": the tablet, or the Qur'an",
+   "category": "meaning",
+   "readings": [
+    {
+     "arabic": "مَّحۡفُوظِۭ",
+     "transmissions": [
+      "hafs",
+      "shuba",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "(it is a glorious Qur'an) in a guarded tablet"
+    },
+    {
+     "arabic": "مَّحْفُوظٞ",
+     "transmissions": [
+      "warsh",
+      "qalun"
+     ],
+     "english": "(it is a glorious Qur'an), guarded, in a tablet"
+    }
+   ],
+   "teachings": [
+    1,
+    2
+   ],
+   "hits": {
+    "chain": "Of these four readers only Nafi says here that the Qur'an itself is guarded.",
+    "hearer": "A translation shows \"a guarded tablet\" or \"a guarded Qur'an\"."
+   },
+   "muslim_answer": {
+    "quote": "أنهما قراءتان معروفتان في قرأة الأمصار، صحيحتا المعنى",
+    "source": "books/tabari.txt",
+    "english": "They are two readings well known among the readers of the great cities, and sound in meaning."
+   },
+   "other_quotes": [
+    {
+     "quote": "بل هو قرآن مجيد، محفوظ من التغيير والتبديل في لوح",
+     "source": "books/tabari.txt",
+     "english": "No, it is a glorious Qur'an, guarded from change and alteration, in a tablet.",
+     "shows": "The sense al-Tabari gives to Nafi's reading."
+    }
+   ],
+   "grade": "C",
+   "reason": "In one reading God guards the tablet in heaven; in the other the Qur'an itself is guarded. Al-Tabari accepts both, and a Qur'an kept in a guarded tablet is guarded too, so they agree. It matters only to someone who quotes this verse as a promise about the Qur'an, since most readers have the word describe the tablet.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "87:16:2"
+   ],
+   "title": "\"You prefer\" or \"they prefer\" this life",
+   "category": "meaning",
+   "readings": [
+    {
+     "arabic": "تُؤۡثِرُونَ",
+     "transmissions": [
+      "hafs",
+      "shuba",
+      "warsh",
+      "qalun",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "no, you prefer the life of this world"
+    },
+    {
+     "arabic": "يُؤۡثِرُونَ",
+     "transmissions": [
+      "duri",
+      "susi"
+     ],
+     "english": "no, they prefer the life of this world"
+    }
+   ],
+   "teachings": [
+    1,
+    7
+   ],
+   "hits": {
+    "speaker": "People are spoken to in one reading and spoken about in the other.",
+    "chain": "Abu Amr stands alone among these readers, and al-Tabari will not choose his reading.",
+    "hearer": "A translation shows \"you\" or \"they\"."
+   },
+   "muslim_answer": {
+    "quote": "بالياء، يعني: الأشقين الذين ذكروا",
+    "source": "books/baghawi.txt",
+    "english": "With ya, meaning the most wretched ones who were mentioned."
+   },
+   "other_quotes": [
+    {
+     "quote": "والذي لا أوثر عليه في قراءة ذلك التاء، لإجماع الحجة من القراء عليه",
+     "source": "books/tabari.txt",
+     "english": "What I prefer above all in reading it is the ta, because the readers whose word is proof agree on it.",
+     "shows": "Al-Tabari sets Abu Amr's reading aside."
+    }
+   ],
+   "grade": "C",
+   "reason": "The rebuke is spoken to people or about \"the most wretched\" just named, and the fault is the same. Al-Tabari will have only \"you\", since nearly all readers have it, but the ready answer, that \"they\" goes back to verse 11, holds.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "88:4:1"
+   ],
+   "title": "Faces \"burn in\" the fire, or \"are made to burn in\" it",
+   "category": "grammar",
+   "readings": [
+    {
+     "arabic": "تَصۡلَىٰ",
+     "transmissions": [
+      "hafs",
+      "warsh",
+      "qalun",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "they burn in a scorching fire"
+    },
+    {
+     "arabic": "تُصۡلَىٰ",
+     "transmissions": [
+      "shuba",
+      "duri",
+      "susi"
+     ],
+     "english": "they are made to burn in a scorching fire"
+    }
+   ],
+   "grade": "D",
+   "reason": "The same people suffer the same fire; al-Tabari calls both sound in meaning.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "88:11:2"
+   ],
+   "title": "No idle talk in paradise: \"you do not hear\" or \"is not heard\" (the verb)",
+   "category": "grammar",
+   "readings": [
+    {
+     "arabic": "تَسۡمَعُ",
+     "transmissions": [
+      "hafs",
+      "shuba"
+     ],
+     "english": "in it you hear no idle talk (or: they hear none)"
+    },
+    {
+     "arabic": "تُسْمَعُ",
+     "transmissions": [
+      "warsh",
+      "qalun"
+     ],
+     "english": "in it no idle talk is heard"
+    },
+    {
+     "arabic": "يُسۡمَعُ",
+     "transmissions": [
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "in it no idle talk is heard (verb in the masculine form)"
+    }
+   ],
+   "grade": "D",
+   "reason": "All three say that there is no idle talk in paradise, and al-Tabari accepts them all.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "88:11:4"
+   ],
+   "title": "No idle talk in paradise: \"you do not hear\" or \"is not heard\" (the noun)",
+   "category": "grammar",
+   "readings": [
+    {
+     "arabic": "لَٰغِيَةٗ",
+     "transmissions": [
+      "hafs",
+      "shuba"
+     ],
+     "english": "in it you hear no idle talk"
+    },
+    {
+     "arabic": "لَٰغِيَةٞ",
+     "transmissions": [
+      "warsh",
+      "qalun",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "in it no idle talk is heard"
+    }
+   ],
+   "grade": "D",
+   "reason": "The noun's ending only follows the verb before it, and the sense is the same.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "89:17:4"
+   ],
+   "title": "\"You do not honour\" or \"they do not honour\" the orphan",
+   "category": "meaning",
+   "readings": [
+    {
+     "arabic": "تُكۡرِمُونَ",
+     "transmissions": [
+      "hafs",
+      "shuba",
+      "warsh",
+      "qalun",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "no, you do not honour the orphan"
+    },
+    {
+     "arabic": "يُكۡرِمُونَ",
+     "transmissions": [
+      "duri",
+      "susi"
+     ],
+     "english": "no, they do not honour the orphan"
+    }
+   ],
+   "teachings": [
+    1
+   ],
+   "hits": {
+    "speaker": "The guilty are spoken to in one reading and spoken about in the other.",
+    "hearer": "A translation shows \"you\" or \"they\"."
+   },
+   "muslim_answer": {
+    "quote": "أن هذه قراءات معروفات في قراءة الأمصار",
+    "source": "books/tabari.txt",
+    "english": "These are readings well known in the reading of the great cities."
+   },
+   "other_quotes": [
+    {
+     "quote": "وسائر الحروف معها بالياء، على وجه الخبر عن الذين ذكرت",
+     "source": "books/tabari.txt",
+     "english": "and the other words with it, with ya, as telling about those I mentioned.",
+     "shows": "Al-Tabari ties \"they\" to the men described in verses 15 and 16."
+    }
+   ],
+   "grade": "C",
+   "reason": "The same men are rebuked, face to face or in the third person, for the same fault, so the defence holds.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "89:18:2"
+   ],
+   "title": "\"You do not urge one another\", \"you do not urge\" or \"they do not urge\" the feeding of the poor",
+   "category": "meaning",
+   "readings": [
+    {
+     "arabic": "تَحَٰٓضُّونَ",
+     "transmissions": [
+      "hafs",
+      "shuba"
+     ],
+     "english": "and you do not urge one another to feed the poor"
+    },
+    {
+     "arabic": "تَحُضُّونَ",
+     "transmissions": [
+      "warsh",
+      "qalun",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "and you do not urge the feeding of the poor"
+    },
+    {
+     "arabic": "يَحُضُّونَ",
+     "transmissions": [
+      "duri",
+      "susi"
+     ],
+     "english": "and they do not urge the feeding of the poor"
+    }
+   ],
+   "teachings": [
+    1
+   ],
+   "hits": {
+    "speaker": "The guilty are spoken to in one reading and spoken about in the other.",
+    "hearer": "A translation shows \"you\" or \"they\"."
+   },
+   "muslim_answer": {
+    "quote": "أن هذه قراءات معروفات في قراءة الأمصار",
+    "source": "books/tabari.txt",
+    "english": "These are readings well known in the reading of the great cities."
+   },
+   "other_quotes": [
+    {
+     "quote": "وسائر الحروف معها بالياء، على وجه الخبر عن الذين ذكرت",
+     "source": "books/tabari.txt",
+     "english": "and the other words with it, with ya, as telling about those I mentioned.",
+     "shows": "Al-Tabari ties \"they\" to the men described in verses 15 and 16."
+    }
+   ],
+   "grade": "C",
+   "reason": "The person changes, and one reading adds \"one another\", but all three rebuke the same men for the same neglect. Al-Tabari calls all three sound in meaning.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "89:19:1"
+   ],
+   "title": "\"You devour\" or \"they devour\" the inheritance",
+   "category": "meaning",
+   "readings": [
+    {
+     "arabic": "وَتَأۡكُلُونَ",
+     "transmissions": [
+      "hafs",
+      "shuba",
+      "warsh",
+      "qalun",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "and you devour the inheritance greedily"
+    },
+    {
+     "arabic": "وَيَأۡكُلُونَ",
+     "transmissions": [
+      "duri",
+      "susi"
+     ],
+     "english": "and they devour the inheritance greedily"
+    }
+   ],
+   "teachings": [
+    1
+   ],
+   "hits": {
+    "speaker": "The guilty are spoken to in one reading and spoken about in the other.",
+    "hearer": "A translation shows \"you\" or \"they\"."
+   },
+   "muslim_answer": {
+    "quote": "أن هذه قراءات معروفات في قراءة الأمصار",
+    "source": "books/tabari.txt",
+    "english": "These are readings well known in the reading of the great cities."
+   },
+   "other_quotes": [
+    {
+     "quote": "وسائر الحروف معها بالياء، على وجه الخبر عن الذين ذكرت",
+     "source": "books/tabari.txt",
+     "english": "and the other words with it, with ya, as telling about those I mentioned.",
+     "shows": "Al-Tabari ties \"they\" to the men described in verses 15 and 16."
+    }
+   ],
+   "grade": "C",
+   "reason": "The same men are rebuked, face to face or in the third person, for the same greed. No rule of inheritance changes.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "90:13:1",
+    "90:13:2",
+    "90:14:2"
+   ],
+   "title": "The steep path \"is freeing a slave or feeding\", or \"he did not free a slave or feed\"",
+   "category": "meaning",
+   "readings": [
+    {
+     "arabic": "فَكُّ رَقَبَةٍ / إِطۡعَٰمٞ",
+     "transmissions": [
+      "hafs",
+      "shuba",
+      "warsh",
+      "qalun"
+     ],
+     "english": "(what is the steep path?) It is the freeing of a slave, or feeding on a day of hunger"
+    },
+    {
+     "arabic": "فَكَّ رَقَبَةً / أَطۡعَمَ",
+     "transmissions": [
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "(what is the steep path?) He freed a slave, or fed on a day of hunger (al-Tabari: he did not do so)"
+    }
+   ],
+   "teachings": [
+    1,
+    3
+   ],
+   "hits": {
+    "context": "The question in verse 12 calls for the answer that only one reading gives.",
+    "chain": "Al-Tabari calls the verb reading, which Hafs does not have, the better Arabic.",
+    "hearer": "A translation shows a definition or a deed."
+   },
+   "muslim_answer": {
+    "quote": "أنهما قراءتان معروفتان، قد قرأ بكل واحدة منهما علماء من القراء، وتأويل مفهوم",
+    "source": "books/tabari.txt",
+    "english": "They are two known readings; learned readers have read each of them, with a sense that is understood."
+   },
+   "other_quotes": [
+    {
+     "quote": "كل شيء قال: \"وما أدراك\" فإنه أخبر به",
+     "source": "books/baghawi.txt",
+     "english": "Wherever He said \"and what will make you know\", He told him of it. (Sufyan ibn Uyayna)",
+     "shows": "By this rule the question of verse 12 should be answered, as only the noun reading does."
+    },
+    {
+     "quote": "وهذه القراءة أحسن مخرجا في العربية",
+     "source": "books/tabari.txt",
+     "english": "And this reading (the verbs) has the better footing in Arabic.",
+     "shows": "Al-Tabari prefers the reading that Hafs does not have."
+    }
+   ],
+   "grade": "C",
+   "reason": "One reading answers the question \"what is the steep path?\"; the other goes back to the man and what he has not done, so the question gets no direct answer. Al-Tabari takes the question there as wonder, not as a request for a definition. Both praise the same two deeds, and neither changes a ruling, so the defence holds.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "91:15:1"
+   ],
+   "title": "\"And\" or \"so\" He does not fear the outcome: the copies differ by a letter",
+   "category": "grammar",
+   "readings": [
+    {
+     "arabic": "وَلَا",
+     "transmissions": [
+      "hafs",
+      "shuba",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "and He does not fear what follows from it"
+    },
+    {
+     "arabic": "فَلَا",
+     "transmissions": [
+      "warsh",
+      "qalun"
+     ],
+     "english": "so He does not fear what follows from it"
+    }
+   ],
+   "teachings": [
+    2,
+    6
+   ],
+   "hits": {
+    "hearer": "The first letter of the verse differs in print."
+   },
+   "muslim_answer": {
+    "quote": "أنهما قراءتان معروفتان، غير مختلفتي المعنى",
+    "source": "books/tabari.txt",
+    "english": "They are two known readings that do not differ in meaning."
+   },
+   "other_quotes": [
+    {
+     "quote": "فلا بالفاء، وكذا هي في مصاحف المدينة وأهل الشام",
+     "source": "books/nashr.txt",
+     "english": "\"So ... not\", with fa, and so it is in the copies of Medina and the people of Syria.",
+     "shows": "The written copies themselves differed here."
+    }
+   ],
+   "grade": "C",
+   "reason": "The copies of Medina and Syria had the letter for \"so\" and the others the letter for \"and\". The defence is ready: each reading follows its own region's copy, and al-Tabari says that the meaning does not differ. The letter is small, but it shows that Uthman's copies were not alike in every letter.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "98:6:16"
+   ],
+   "title": "\"Creatures\", with or without a hamza",
+   "category": "sound",
+   "readings": [
+    {
+     "arabic": "ٱلۡبَرِيَّةِ",
+     "transmissions": [
+      "hafs",
+      "shuba",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "they are the worst of creatures"
+    },
+    {
+     "arabic": "اُ۬لْبَرِيَٓٔةِ",
+     "transmissions": [
+      "warsh",
+      "qalun"
+     ],
+     "english": "they are the worst of creatures (with a hamza)"
+    }
+   ],
+   "grade": "D",
+   "reason": "The same word with or without a glottal stop, as al-Baghawi explains.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "98:7:9"
+   ],
+   "title": "\"Creatures\", with or without a hamza, or its end run into the next word",
+   "category": "sound",
+   "readings": [
+    {
+     "arabic": "ٱلۡبَرِيَّةِ",
+     "transmissions": [
+      "hafs",
+      "shuba",
+      "duri",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "they are the best of creatures"
+    },
+    {
+     "arabic": "اُ۬لْبَرِيَٓٔةِ",
+     "transmissions": [
+      "warsh",
+      "qalun"
+     ],
+     "english": "they are the best of creatures (with a hamza)"
+    },
+    {
+     "arabic": "اُ۬لۡبَرِيَّة",
+     "transmissions": [
+      "susi"
+     ],
+     "english": "they are the best of creatures (the last letter merged into the next word)"
+    }
+   ],
+   "grade": "D",
+   "reason": "The same word said in three ways.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "104:9:2"
+   ],
+   "title": "Two plurals of \"column\"",
+   "category": "sound",
+   "readings": [
+    {
+     "arabic": "عَمَدٖ",
+     "transmissions": [
+      "hafs",
+      "warsh",
+      "qalun",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "in outstretched columns"
+    },
+    {
+     "arabic": "عُمُدٖ",
+     "transmissions": [
+      "shuba"
+     ],
+     "english": "in outstretched columns (another plural)"
+    }
+   ],
+   "grade": "D",
+   "reason": "Two plurals of one word; al-Tabari calls both sound forms of speech.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "111:4:2"
+   ],
+   "title": "Abu Lahab's wife, \"that carrier of firewood!\" or \"the carrier of firewood\"",
+   "category": "grammar",
+   "readings": [
+    {
+     "arabic": "حَمَّالَةَ",
+     "transmissions": [
+      "hafs",
+      "shuba"
+     ],
+     "english": "and his wife, that carrier of firewood! (a cry of blame)"
+    },
+    {
+     "arabic": "حَمَّالَةُ",
+     "transmissions": [
+      "warsh",
+      "qalun",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "and his wife, the carrier of firewood"
+    }
+   ],
+   "teachings": [
+    7
+   ],
+   "hits": {
+    "chain": "Al-Tabari calls the reading that Hafs does not have the correct one, because the readers agree on it."
+   },
+   "muslim_answer": {
+    "quote": "أنه أراد: الذم. والعرب تنصب بالذم والمدح",
+    "source": "books/hujja.txt",
+    "english": "He meant blame; and the Arabs use this ending for blame and praise."
+   },
+   "other_quotes": [
+    {
+     "quote": "والصواب من القراءة في ذلك عندنا: الرفع، لأنه أفصح الكلامين فيه، ولإجماع الحجة من القراء عليه",
+     "source": "books/tabari.txt",
+     "english": "The correct reading of it in our view is with u, because it is the purer speech of the two, and because the readers whose word is proof agree on it.",
+     "shows": "Al-Tabari sets aside the ending that Hafs and Shuba read."
+    }
+   ],
+   "grade": "C",
+   "reason": "The same woman is named for the same deed; one reading only makes it a cry of blame. The point worth noting is that al-Tabari calls the other reading the correct one, against the ending that Hafs has. The defence is that Asim is one of the accepted readers and the ending is good Arabic for blame, and nothing in the sense is harmed.",
+   "confidence": "high"
+  }
+ ],
+ "companion_readings": [
+  {
+   "place": "76:14",
+   "who": "Ibn Masud",
+   "quote": "ودانيا عليهم ظلالها",
+   "source": "books/tabari.txt",
+   "english": "and its shade close over them (masculine form)"
+  },
+  {
+   "place": "76:30",
+   "who": "Ibn Masud",
+   "quote": "وما تشاءون إلا ما شاء الله",
+   "source": "books/tabari.txt",
+   "english": "and you do not will except what God wills"
+  },
+  {
+   "place": "76:31",
+   "who": "Ibn Masud",
+   "quote": "وللظالمين أعد لهم",
+   "source": "books/tabari.txt",
+   "english": "and for the wrongdoers He has prepared for them"
+  },
+  {
+   "place": "81:11",
+   "who": "Ibn Masud",
+   "quote": "وذكر في قراءة عبد الله: (قشطت) بالقاف",
+   "source": "books/tabari.txt",
+   "english": "It is said that in Abdullah's reading it is \"qushitat\", with qaf (stripped away)"
+  },
+  {
+   "place": "87:16",
+   "who": "Ubayy ibn Kab",
+   "quote": "بل أنتم تؤثرون",
+   "source": "books/tabari.txt",
+   "english": "no, it is you who prefer"
+  },
+  {
+   "place": "104:9",
+   "who": "Ibn Masud",
+   "quote": "وهي في قراءة عبد الله \"بعمد\" بالباء",
+   "source": "books/baghawi.txt",
+   "english": "In Abdullah's reading it is \"with columns\", with ba."
+  }
+ ]
+}
