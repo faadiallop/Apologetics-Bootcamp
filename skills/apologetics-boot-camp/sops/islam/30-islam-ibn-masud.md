@@ -13,7 +13,7 @@
 
 ## N1. His claim
 
-**Ask:** "Is the Qur'an you recite exactly what the Prophet taught, letter for letter?"
+**Ask:** "Is the Qur'an you recite exactly what Muhammad taught, letter for letter?"
 
 **Support:** Q 15:9
 
@@ -24,9 +24,11 @@
 
 ## N2. The first teacher
 
-**Ask:** "The Prophet told you to learn the Qur'an from four men and named Ibn Mas'ud first, and Bukhari says Ibn Mas'ud recited surah 92, verse 3 without the words *ma khalaqa*, so why does your Qur'an differ here from his?"
+**Ask:** "Muhammad told his followers to learn the Qur'an from four men and named Ibn Mas'ud first, and Bukhari says Ibn Mas'ud recited surah 92, verse 3 without the words *ma khalaqa*, so why does your Qur'an differ here from his?"
 
 **Support:** Bukhari 3758; Bukhari 4944; Muslim 824
+
+**What differs:** today's Qur'an has "And He who created the male and the female" (Q 92:3). Ibn Mas'ud and Abu al-Darda recited "By the male and the female" (Bukhari 4944). *Ma khalaqa* are the words for "who created."
 
 **Avoid:** Don't say that Muhammad called Ibn Mas'ud the best; Umar says that of Ubayy. Don't say that every line from Ibn Mas'ud has the short wording.
 
@@ -34,15 +36,15 @@
 | --- | --- | --- | --- |
 | Those words were Qur'an, and they were cancelled | "Then let's ask who knew what had been cancelled." | Bukhari 4944; Muslim 824 | N3 |
 | It was one of the seven ahruf, left out when one was kept | "Then let's be clear about what was left out." | Bukhari 4992; Bukhari 4987 | N4 |
-| The meaning is the same | "The sense may be close. But you told me about the letters." | Bukhari 4944 | N4 |
+| The meaning is the same | "The sense may be close. But I'm asking about the words, since you recite them as God's own." | Bukhari 4944 | N4 |
 | A report of one or two men cannot make Qur'an | "Then let's look at those two men." | Bukhari 4944 | N5 |
 | Ours is his: Asim's reading comes through Ibn Mas'ud | "Then two lines from him disagree, and the one in Bukhari and Muslim has the other words." | Bukhari 4944; Muslim 824 | N5 |
-| He later accepted Uthman's copy | "Some report that. Accepting the caliph's copy does not unsay what he had recited as from the Prophet." | Muslim 2462 | N5 |
+| He later accepted Uthman's copy | "Some report that. Accepting the caliph's copy does not unsay what he had recited as from Muhammad." | Muslim 2462 | N5 |
 | That report is wrong; the whole community reads otherwise | "It is in Bukhari and in Muslim, which you hold most sound." | Bukhari 4944; Muslim 824 | N5 |
 
 ## N3. What he knew
 
-**Ask:** "Ibn Abbas says that Ibn Mas'ud was at the last review and knew what had been cancelled, so why did he still teach these words after the Prophet died?"
+**Ask:** "Ibn Abbas says that Ibn Mas'ud was at the last review and knew what had been cancelled, so why did he still teach these words after Muhammad died?"
 
 **Support:** Ahmad 3422; Muslim 824
 
@@ -50,24 +52,24 @@
 
 | He says | Reply | Support | Next |
 | --- | --- | --- | --- |
-| News of the cancelling did not reach Abu al-Darda and those with him | "Ibn Hajar offers that with a perhaps. If it is so, the first teacher the Prophet named was teaching a cancelled verse and did not know it." | Ahmad 3422; Muslim 824 | CHRIST |
-| Today's reading is the one from the last review | "That report tells what people were saying. Ibn Abbas says, as something he knew, that the last reading was Ibn Mas'ud's." | Ahmad 2494 | CHRIST |
-| The later reciters did not pass it on, so it was cancelled | "After Uthman's copies, no wording outside their spelling could be counted a recognized reading. So its absence does not show that it was cancelled." | Bukhari 4987 | CHRIST |
+| News of the cancelling did not reach Abu al-Darda and those with him | "Ibn Hajar offers that with a perhaps. If it is so, the first teacher Muhammad named was teaching a cancelled wording and did not know it." | Ahmad 3422; Muslim 824 | CHRIST |
+| Today's reading is the one from the last review | "Some said so at the time. Ibn Abbas told them no: the last reading was Ibn Mas'ud's." | Ahmad 2494 | CHRIST |
+| The later reciters did not pass it on, so it was cancelled | "Uthman sent out one standard copy and had the others burned. After that, a different wording could drop out whether it had been cancelled or not. So its absence does not show that it was cancelled." | Bukhari 4987 | CHRIST |
 
 ## N4. What was left out
 
-**Ask:** "Then did God give the Prophet words that are not in the Qur'an you recite?"
+**Ask:** "Then, as you believe, did God give Muhammad words that are not in the Qur'an you recite?"
 
 **Support:** Bukhari 4992; Bukhari 4987
 
 | He says | Reply | Support | Next |
 | --- | --- | --- | --- |
-| Yes, Uthman and the companions kept one way of reciting | "Then the Qur'an you recite is not every word God gave. And the first teacher the Prophet named did not want to give his reading up." | Bukhari 4987; Muslim 2462 | CHRIST |
+| Yes, Uthman and the companions kept one way of reciting | "Then by your own account the Qur'an you recite is not every word that God gave him. And the first teacher Muhammad named did not want to give his reading up." | Bukhari 4987; Muslim 2462 | CHRIST |
 | No, what was left out had been cancelled at the last review | "Then let's ask about a man who was at that review." | Ahmad 3422 | N3 |
 
 ## N5. The two men
 
-**Ask:** "Abu al-Darda swore that he heard the Prophet recite it that way, so was he mistaken?"
+**Ask:** "Abu al-Darda swore that he heard Muhammad recite it that way, so was he mistaken?"
 
 **Support:** Muslim 824; Bukhari 4944
 
@@ -75,8 +77,8 @@
 
 | He says | Reply | Support | Next |
 | --- | --- | --- | --- |
-| A man or two can err or forget, and the many are safer | "Then the first teacher the Prophet named was wrong about God's words, and so was Abu al-Darda, in the very same words." | Muslim 824 | CHRIST |
-| He may have heard it, but without mass transmission it is not Qur'an | "Then by that rule, words the Prophet recited as Qur'an can fail to reach you." | Bukhari 4944 | CHRIST |
+| A man or two can err or forget, and the many are safer | "Then the first teacher Muhammad named was wrong about words you hold to be God's, and so was Abu al-Darda, in the very same words." | Muslim 824 | CHRIST |
+| He may have heard it, but without mass transmission it is not Qur'an | "Then by that rule, words Muhammad recited as Qur'an can fail to reach you." | Bukhari 4944 | CHRIST |
 | He heard an earlier wording, and news of the change did not reach him | "Then let's ask about the man who was at the last review." | Ahmad 3422 | N3 |
 
 ## CHRIST. The turn
@@ -87,9 +89,9 @@
 
 | He says | Reply | Support | Next |
 | --- | --- | --- | --- |
-| Go on | Read 1 Corinthians 15:3–6 with him, and let him speak: "Christ died for our sins according to the Scriptures." Then: "Most of those who saw him were still living when Paul wrote. Jesus is the Son of God. He died for our sins, mine too, and rose again, and everyone who believes in him is forgiven. He calls us both to repent and believe. John wrote so that 'you may believe that Jesus is the Christ, the Son of God, and that by believing you may have life in His name.'" | 1 Cor. 15:3–4; 15:6; John 20:31; Acts 10:43; Mark 1:15 | END |
+| Go on | Read 1 Corinthians 15:3–6 with him, and let him speak: "Christ died for our sins according to the Scriptures." Then: "More than five hundred saw him at once, and most of them were still living when Paul wrote. Jesus is the Son of God. He died for our sins, mine too, and rose again, and everyone who believes in him is forgiven. He calls us both to repent and believe. John wrote so that 'you may believe that Jesus is the Christ, the Son of God, and that by believing you may have life in His name.'" | 1 Cor. 15:3–4; 15:6; John 20:31; Acts 10:43; Mark 1:15 | END |
 | He was only a prophet; he didn't die; Allah can simply forgive | "In Mark's Gospel Jesus says that he came 'to give His life as a ransom for many.' Will you read Mark with me, and see who he says he is?" | Mark 10:45; 14:61–62 | END |
-| Your Bible was changed, and differs more than the Qur'an | "Our copies do differ, and our Bibles print the main differences in footnotes. I don't claim they match letter for letter. The death and rising of Jesus stand in every Gospel and in Paul." | 1 Cor. 15:3–4; Matt. 24:35 | END |
+| Your Bible was changed, and differs more than the Qur'an | "Our copies do differ, and our Bibles print the main differences in footnotes. I don't claim they match letter for letter. The death and rising of Jesus stand in every Gospel and in Paul." | Matt. 27:50; 28:5–6; Mark 15:37; 16:6; Luke 23:46; 24:6; John 19:30; 20:20; 1 Cor. 15:3–4 | END |
 | Not now | "I asked because I want you to know the one whose word you can stake your life on. He died for sinners like me, and rose again. May I leave you Mark's Gospel?" Press nothing more, and pray for him. | 1 Cor. 15:3–4; 3:6–7 | END |
 
 ### Next time
@@ -100,12 +102,12 @@
 ### Keep in reserve, and out of the talk unless he brings it
 
 - **Which answers hold.** He is not trapped by every row. He can say consistently that two men may err and the Qur'an rests on mass transmission. He can also say that Ibn Abbas's report names no verse, or weigh Samura's report above it. And a scholar who never claimed that every revealed word is kept will grant it.
-- **What he can't hold all together,** if these reports are true: Ibn Mas'ud knew what was cancelled; he was right to recite these words; and every wording the Prophet left as Qur'an is still in yours. Ask which one he gives up.
-- **He says that one odd verse is nothing.** Ibn Mas'ud says that the Prophet himself taught him "I am the Provider" in surah 51, verse 58, where every reading now says that God is the Provider (Abu Dawud 3993, sound by al-Albani). Only Ibn Mas'ud reports it, so never lead with it.
-- **He says that only Ibn Mas'ud held out.** Ubayy, another of the four, would not leave what he had taken from the Prophet's mouth (Bukhari 5005). This is not about 92:3, and Umar answers there with abrogation (Q 2:106).
-- **He says that Alqama learned it before it was cancelled.** Alqama was born in the Prophet's lifetime but never met him, and studied under Ibn Mas'ud in Kufa, where Umar sent Ibn Mas'ud years after the Prophet died.
+- **What he can't hold all together,** if these reports are true: Ibn Mas'ud knew what was cancelled; he was right to recite these words; and every wording Muhammad left as Qur'an is still in yours. Ask which one he gives up.
+- **He says that one odd verse is nothing.** Ibn Mas'ud says that Muhammad himself taught him "I am the Provider" in surah 51, verse 58, where every reading now says that God is the Provider (Abu Dawud 3993, sound by al-Albani). Only Ibn Mas'ud reports it, so never lead with it.
+- **He says that only Ibn Mas'ud held out.** Ubayy, another of the four, would not leave what he had taken from Muhammad's mouth (Bukhari 5005). This is not about 92:3, and Umar answers there with abrogation (Q 2:106).
+- **He says that Alqama learned it before it was cancelled.** Alqama was born in Muhammad's lifetime but never met him, and studied under Ibn Mas'ud in Kufa, where Umar sent Ibn Mas'ud years after Muhammad died.
 - **He rests on Asim.** The same chain carries surahs 113 and 114, and a report graded sound says that Ibn Mas'ud wiped them from his copies (Ahmad 21188). Many scholars reject that report, and Ibn Hajar accepts it. Say both.
-- **A question to try, not to lean on:** "Did Ibn Mas'ud ever tell Alqama that there was another right way to say it?" He can answer that the Prophet taught Umar and Hisham differently, and neither was told of the other's way first (Bukhari 4992).
+- **A question to try, not to lean on:** "Did Ibn Mas'ud ever tell Alqama that there was another right way to say it?" He can answer that Muhammad taught Umar and Hisham differently, and neither was told of the other's way first (Bukhari 4992).
 
 - **He asks how it happened.** Muhammad died in 632, and Abu Bakr had Zayd gather the Qur'an (Bukhari 4986). Under Umar, Ibn Mas'ud taught in Kufa and Abu al-Darda in Damascus. Around 650 Uthman had one standard copy made and the others burned (Bukhari 4987). Abu al-Darda died in 652, and Ibn Mas'ud about 653.
 
@@ -115,6 +117,7 @@ Read on Dec 31, 2026. Grades are as each page quotes them.
 
 
 - [Bukhari 3758](https://sunnah.com/bukhari:3758), the four teachers
+- [Surah 92 in English](https://clearquran.com/092.html), Itani
 - [Bukhari 4944](https://sunnah.com/bukhari:4944) and [Muslim 824](https://sunnah.com/muslim:824a), the short wording and Abu al-Darda's oath
 - [Muslim 2462](https://sunnah.com/muslim:2462), Ibn Mas'ud holds to his reading
 - [Ahmad 3422](https://hadithunlocked.com/ahmad:3422) and [Ahmad 2494](https://hadithunlocked.com/ahmad:2494), the last review, both graded sound by al-Arna'ut
@@ -129,7 +132,7 @@ Read on Dec 31, 2026. Grades are as each page quotes them.
 
 What his side says:
 
-- "Not a single letter": [Egypt's Dar al-Ifta](https://dar-alifta.org/en/article/details/1911/the-uniqueness-of-preserving-the-phenomenal-quran)
+- Uthman "would not dare to add or remove a single letter": [Egypt's Dar al-Ifta](https://dar-alifta.org/en/article/details/1911/the-uniqueness-of-preserving-the-phenomenal-quran)
 - Cancelled, one of the ahruf, or not mass transmitted: [IslamQA 446076](https://islamqa.info/ar/answers/446076) (Ibn Hajar, al-Tayyar, al-Baqillani)
 - Same meaning, and he later accepted: [IslamQA 271340](https://islamqa.info/ar/answers/271340)
 - Today's wording comes through him: al-Anbari, in [al-Qurtubi on 92:3](https://quran.ksu.edu.sa/tafseer/qortobi/sura92-aya3.html)
