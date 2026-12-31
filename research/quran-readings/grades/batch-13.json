@@ -1,0 +1,1343 @@
+{
+ "entries": [
+  {
+   "places": [
+    "18:34:3",
+    "18:42:2"
+   ],
+   "title": "The rich man had \"fruit\", or \"wealth of every kind\"",
+   "category": "meaning",
+   "readings": [
+    {
+     "arabic": "ثَمَرٞ / بِثَمَرِهِۦ",
+     "transmissions": [
+      "hafs",
+      "shuba"
+     ],
+     "english": "He had fruit... and his fruit was destroyed"
+    },
+    {
+     "arabic": "ثُمُرٞ / بِثُمُرِهِۦ",
+     "transmissions": [
+      "warsh",
+      "qalun",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "He had wealth (or fruits)... and his wealth was destroyed"
+    },
+    {
+     "arabic": "ثُمۡرٞ / بِثُمۡرِهِۦ",
+     "transmissions": [
+      "duri",
+      "susi"
+     ],
+     "english": "He had wealth (or fruits)... and his wealth was destroyed"
+    }
+   ],
+   "teachings": [
+    1
+   ],
+   "hits": {
+    "context": "The verses just before describe gardens, vines and palms, which fits fruit; \"I have more wealth than you\" follows, which fits wealth.",
+    "chain": "Al-Tabari prefers the \"u\" reading because the readers agree on it, against Asim's reading."
+   },
+   "muslim_answer": {
+    "quote": "بمعنى من جنتيه أنواع من الثمار",
+    "source": "books/tabari.txt",
+    "english": "meaning: from his two gardens, kinds of fruit"
+   },
+   "other_quotes": [
+    {
+     "quote": "وأولى القراءات في ذلك عندي بالصواب قراءة من قرأ «وكان له ثمر» بضم الثاء والميم لإجماع الحجة من القراء عليه",
+     "source": "books/tabari.txt",
+     "english": "The reading most correct to me is \"thumur\", with u on both letters, because the authoritative readers agree on it.",
+     "shows": "Al-Tabari prefers the reading that Hafs and Shuba do not have."
+    },
+    {
+     "quote": "ومن قرأ بالضم فهي الأموال الكثيرة المثمرة من كل صنف",
+     "source": "books/baghawi.txt",
+     "english": "Whoever reads it with u, it is abundant, fruitful wealth of every kind.",
+     "shows": "The two readings were given different senses."
+    }
+   ],
+   "grade": "C",
+   "reason": "The word read with \"u\" can mean wealth such as gold and silver, or simply fruits. Al-Tabari takes it as the fruits of the two gardens, so the readings meet, and a garden's fruit is wealth in any case.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "18:36:11"
+   ],
+   "title": "He expects something better than \"it\" (one garden) or \"them both\" (two)",
+   "category": "meaning",
+   "readings": [
+    {
+     "arabic": "مِّنۡهَا",
+     "transmissions": [
+      "hafs",
+      "shuba",
+      "duri",
+      "susi"
+     ],
+     "english": "I will surely find something better than it"
+    },
+    {
+     "arabic": "مِّنْهُمَا",
+     "transmissions": [
+      "warsh",
+      "qalun",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "I will surely find something better than the two of them"
+    }
+   ],
+   "teachings": [
+    1,
+    2,
+    6
+   ],
+   "hits": {
+    "one_speech": "The same man's single remark is given with \"it\" and with \"the two of them\".",
+    "context": "Verses 32 and 33 speak of two gardens; verse 35 says he entered \"his garden\" and spoke of \"this\".",
+    "escape_hatch": "The written letters differ, so the answer rests on Uthman's own copies not being the same.",
+    "hearer": "Any reader can see the extra letter in print, and \"it\" against \"them both\" in translation."
+   },
+   "muslim_answer": {
+    "quote": "اختلفت المصاحف فيها فوردت القراءة عن أئمة تلك الأمصار على موافقة مصحفهم",
+    "source": "books/nashr.txt",
+    "english": "The copies differed in these places, and the reading of each city's leading readers came in agreement with their own copy."
+   },
+   "other_quotes": [
+    {
+     "quote": "قرأ أهل الحجاز والشام هكذا على التثنية يعني من الجنتين وكذلك هو في مصاحفهم",
+     "source": "books/baghawi.txt",
+     "english": "The people of the Hijaz and Syria read it so, in the dual, meaning the two gardens, and so it is in their copies.",
+     "shows": "The difference is in the written copies themselves."
+    }
+   ],
+   "grade": "C",
+   "reason": "One man's sentence names one garden or two, and the copies sent out by Uthman differed by a letter here. He owned two gardens and entered one, so both can describe the same wish, and Muslim scholars openly record the difference between the copies.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "18:44:4"
+   ],
+   "title": "\"True\" describes God, or describes the protection He gives",
+   "category": "meaning",
+   "readings": [
+    {
+     "arabic": "ٱلۡحَقِّ",
+     "transmissions": [
+      "hafs",
+      "shuba",
+      "warsh",
+      "qalun",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "There, protection belongs to God, the True"
+    },
+    {
+     "arabic": "اِ۬لۡحَقُّ",
+     "transmissions": [
+      "duri",
+      "susi"
+     ],
+     "english": "There, true protection belongs to God"
+    }
+   ],
+   "teachings": [
+    1
+   ],
+   "hits": {
+    "god": "One reading calls God \"the True\" here; the other calls His protection true.",
+    "chain": "Al-Tabari prefers the reading that describes God, against that of Abu Amr."
+   },
+   "muslim_answer": {
+    "quote": "{الحق} برفع القاف: أبو عمرو والكسائي على نعت الولاية",
+    "source": "books/baghawi.txt",
+    "english": "\"True\" with u is the reading of Abu Amr and al-Kisai, as describing the protection."
+   },
+   "other_quotes": [
+    {
+     "quote": "وأولى القراءتين عندي في ذلك بالصواب، قراءة من قرأه خفضا على أنه من نعت الله",
+     "source": "books/tabari.txt",
+     "english": "The more correct of the two readings to me is that of those who read it with i, as describing God.",
+     "shows": "Al-Tabari prefers one reading."
+    }
+   ],
+   "grade": "C",
+   "reason": "The word \"true\" is said of God in one reading and of His protection in the other. Both are things Islam says, and neither denies the other.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "18:47:2",
+    "18:47:3"
+   ],
+   "title": "\"We set the mountains moving\" or \"the mountains are set moving\"",
+   "category": "meaning",
+   "readings": [
+    {
+     "arabic": "نُسَيِّرُ ٱلۡجِبَالَ",
+     "transmissions": [
+      "hafs",
+      "shuba",
+      "warsh",
+      "qalun"
+     ],
+     "english": "And on the day We set the mountains moving"
+    },
+    {
+     "arabic": "تُسَيَّرُ اُ۬لۡجِبَالُ",
+     "transmissions": [
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "And on the day the mountains are set moving"
+    }
+   ],
+   "teachings": [
+    1
+   ],
+   "hits": {
+    "speaker": "God speaks as \"We\" in one reading; in the other the doer is not named.",
+    "context": "The verse goes on \"and We gathered them\", which fits \"We\" more closely."
+   },
+   "muslim_answer": {
+    "quote": "أنه جعل الفعل لما لم يسم فاعله، فرفع الجبال به",
+    "source": "books/hujja.txt",
+    "english": "He made the verb one whose doer is not named, and so put \"the mountains\" as its subject."
+   },
+   "other_quotes": [],
+   "grade": "C",
+   "reason": "God is named as the mover in one reading and left unnamed in the other. The event is the same, and both ways of saying it occur elsewhere in the Qur'an.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "18:59:7"
+   ],
+   "title": "The set time for their \"destruction\", in three forms of the word",
+   "category": "grammar",
+   "readings": [
+    {
+     "arabic": "لِمَهۡلِكِهِم",
+     "transmissions": [
+      "hafs"
+     ],
+     "english": "And We set a time for their perishing"
+    },
+    {
+     "arabic": "لِمَهۡلَكِهِم",
+     "transmissions": [
+      "shuba"
+     ],
+     "english": "And We set a time for their perishing"
+    },
+    {
+     "arabic": "لِمُهْلَكِهِم",
+     "transmissions": [
+      "warsh",
+      "qalun",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "And We set a time for their being destroyed"
+    }
+   ],
+   "grade": "D",
+   "reason": "The forms mean their perishing, the time of it, or God's destroying of them, and since the verse has already said \"We destroyed them\", nothing changes.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "18:66:11"
+   ],
+   "title": "Two forms of the word \"right guidance\"",
+   "category": "sound",
+   "readings": [
+    {
+     "arabic": "رُشۡدٗا",
+     "transmissions": [
+      "hafs",
+      "shuba",
+      "warsh",
+      "qalun",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "teach me some of the right guidance you were taught"
+    },
+    {
+     "arabic": "رَشَدٗا",
+     "transmissions": [
+      "duri",
+      "susi"
+     ],
+     "english": "teach me some of the right guidance you were taught"
+    }
+   ],
+   "grade": "D",
+   "reason": "These are two forms of one word, and the sense \"right guidance\" is the same here.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "18:70:5"
+   ],
+   "title": "\"Do not ask me\", plain or with an added stress",
+   "category": "grammar",
+   "readings": [
+    {
+     "arabic": "تَسۡـَٔلۡنِي",
+     "transmissions": [
+      "hafs",
+      "shuba",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "do not ask me about anything"
+    },
+    {
+     "arabic": "تَسْـَٔلَنِّے",
+     "transmissions": [
+      "warsh",
+      "qalun"
+     ],
+     "english": "do not ask me about anything at all"
+    }
+   ],
+   "grade": "D",
+   "reason": "The second form only adds the usual stress to the same command.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "18:74:10"
+   ],
+   "title": "The boy Moses calls \"pure\": two forms of the word",
+   "category": "meaning",
+   "readings": [
+    {
+     "arabic": "زَكِيَّةَۢ",
+     "transmissions": [
+      "hafs",
+      "shuba"
+     ],
+     "english": "Have you killed a pure soul (some said: one who had repented)"
+    },
+    {
+     "arabic": "زَٰكِيَةَۢ",
+     "transmissions": [
+      "warsh",
+      "qalun",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "Have you killed a pure soul (some said: one who had never sinned)"
+    }
+   ],
+   "teachings": [
+    1
+   ],
+   "hits": {
+    "one_speech": "Moses' one sentence comes with two forms of the word, which some explained in two different senses."
+   },
+   "muslim_answer": {
+    "quote": "لأني لم أجد فرقا بينهما في شيء من كلام العرب",
+    "source": "books/tabari.txt",
+    "english": "because I have found no difference between the two anywhere in the speech of the Arabs"
+   },
+   "other_quotes": [
+    {
+     "quote": "أنه أراد: أنها لم تذنب قط. والحجة لمن قرأها زكية أنه أراد: أنها أذنبت ثم تابت",
+     "source": "books/hujja.txt",
+     "english": "He meant that it had never sinned; and the case for whoever reads \"zakiyya\" is that he meant that it had sinned and then repented.",
+     "shows": "Some scholars did give the two forms different senses."
+    }
+   ],
+   "grade": "C",
+   "reason": "Some early scholars made the two forms differ: a boy who had sinned and repented, or one who had never sinned. Al-Tabari finds no such difference in Arabic and takes both as \"innocent\", which settles it.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "18:77:22"
+   ],
+   "title": "\"You could have taken\" payment, in two dialect forms",
+   "category": "sound",
+   "readings": [
+    {
+     "arabic": "لَتَّخَذۡتَ",
+     "transmissions": [
+      "hafs"
+     ],
+     "english": "you could have taken a wage for it"
+    },
+    {
+     "arabic": "لَتَّخَذتَّ",
+     "transmissions": [
+      "shuba",
+      "warsh",
+      "qalun"
+     ],
+     "english": "you could have taken a wage for it"
+    },
+    {
+     "arabic": "لَتَخِذتَّ",
+     "transmissions": [
+      "duri",
+      "susi"
+     ],
+     "english": "you could have taken a wage for it"
+    },
+    {
+     "arabic": "لَتَخِذۡتَ",
+     "transmissions": [
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "you could have taken a wage for it"
+    }
+   ],
+   "grade": "D",
+   "reason": "Al-Tabari calls these two well-known Arab dialect forms with one meaning; the rest is whether two neighbouring letters are merged in sound.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "18:81:3"
+   ],
+   "title": "\"Give them in exchange\", in two verb forms",
+   "category": "grammar",
+   "readings": [
+    {
+     "arabic": "يُبۡدِلَهُمَا",
+     "transmissions": [
+      "hafs",
+      "shuba",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "that their Lord should give them a better one in his place"
+    },
+    {
+     "arabic": "يُّبَدِّلَهُمَا",
+     "transmissions": [
+      "warsh",
+      "qalun",
+      "duri",
+      "susi"
+     ],
+     "english": "that their Lord should give them a better one in his place"
+    }
+   ],
+   "grade": "D",
+   "reason": "Al-Tabari calls the two forms close in meaning, and \"better than him\" shows that both speak of another child in place of the first.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "18:85:1",
+    "18:89:2",
+    "18:92:2"
+   ],
+   "title": "He \"followed\" a road, or \"caught up with\" it",
+   "category": "meaning",
+   "readings": [
+    {
+     "arabic": "فَأَتۡبَعَ / أَتۡبَعَ",
+     "transmissions": [
+      "hafs",
+      "shuba"
+     ],
+     "english": "he reached (caught up with) a way"
+    },
+    {
+     "arabic": "فَاتَّبَعَ / اَ۪تَّبَعَ",
+     "transmissions": [
+      "warsh",
+      "qalun",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "he followed a way"
+    }
+   ],
+   "teachings": [
+    1
+   ],
+   "hits": {
+    "chain": "Al-Tabari prefers \"followed\", since the passage tells of a journey and not of catching the road, against the reading of Hafs and Shuba."
+   },
+   "muslim_answer": {
+    "quote": "ما زلت أتبعه حتى أتبعته، أي: ما زلت أسير خلفه حتى لحقته",
+    "source": "books/baghawi.txt",
+    "english": "\"I kept following him until I caught up with him\", that is, I kept walking behind him until I reached him."
+   },
+   "other_quotes": [
+    {
+     "quote": "لأن ذلك خبر من الله تعالى ذكره عن مسير ذي القرنين في الأرض التي مكن له فيها، لا عن لحاقه السبب",
+     "source": "books/tabari.txt",
+     "english": "because this is news from God about Dhul-Qarnayn's travelling in the land where He gave him power, not about his catching up with the road",
+     "shows": "Al-Tabari prefers one reading because the other suits the passage less."
+    }
+   ],
+   "grade": "C",
+   "reason": "Al-Tabari and al-Baghawi both separate the forms: one means to travel along a road, the other to catch up with something. The two are steps of one journey, and some scholars hold that they mean the same.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "18:86:10"
+   ],
+   "title": "The sun sets in a \"muddy\" spring or a \"hot\" one",
+   "category": "meaning",
+   "readings": [
+    {
+     "arabic": "حَمِئَةٖ",
+     "transmissions": [
+      "hafs",
+      "warsh",
+      "qalun",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "he found it setting in a muddy spring"
+    },
+    {
+     "arabic": "حَٰمِيَةٖ",
+     "transmissions": [
+      "shuba"
+     ],
+     "english": "he found it setting in a hot spring"
+    }
+   ],
+   "teachings": [
+    1,
+    7
+   ],
+   "hits": {
+    "chain": "Among these eight only Shuba reads \"hot\"; Hafs, from the same teacher Asim, reads \"muddy\".",
+    "escape_hatch": "If Muhammad taught both, it is odd that Ibn Abbas set \"muddy\" against Muawiya's \"hot\" and that they asked Kab, who answered from an earlier scripture; the reply is that a companion need not have known every reading.",
+    "hearer": "The two words are plainly different in print and in translation."
+   },
+   "muslim_answer": {
+    "quote": "جائز أن تكون الشمس تغرب في عين حارة ذات حمأة وطين",
+    "source": "books/tabari.txt",
+    "english": "It may be that the sun sets in a hot spring that has black mud and clay."
+   },
+   "other_quotes": [
+    {
+     "quote": "قرأ معاوية هذه الآية، فقال: «عين حامية» فقال ابن عباس: إنها عين حمئة. قال: فجعلا كعبا بينهما",
+     "source": "books/tabari.txt",
+     "english": "Muawiya read this verse and said \"a hot spring\". Ibn Abbas said: It is \"a muddy spring\". So they made Kab the judge between them.",
+     "shows": "Two companions disputed the word and took it to Kab."
+    }
+   ],
+   "grade": "C",
+   "reason": "Mud and heat are different descriptions, and early Muslims disputed which was right. But one spring can be both hot and muddy, as al-Tabari says, so neither reading denies the other.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "18:88:7"
+   ],
+   "title": "\"The best, as a reward\" or \"the reward of the best\"",
+   "category": "grammar",
+   "readings": [
+    {
+     "arabic": "جَزَآءً",
+     "transmissions": [
+      "hafs"
+     ],
+     "english": "he will have the best (Paradise) as a reward"
+    },
+    {
+     "arabic": "جَزَآءُ",
+     "transmissions": [
+      "shuba",
+      "warsh",
+      "qalun",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "he will have the reward of the best (Paradise, or his good deeds)"
+    }
+   ],
+   "teachings": [
+    1
+   ],
+   "hits": {
+    "chain": "Among these eight only Hafs has the reading that al-Tabari prefers; Shuba, from the same teacher, has the other."
+   },
+   "muslim_answer": {
+    "quote": "فالحسنى: الجنة أضاف الجزاء إليها كما قال: \"ولدار الآخرة خير\"",
+    "source": "books/baghawi.txt",
+    "english": "\"The best\" is Paradise; He joined \"reward\" to it, as He said, \"and the home of the hereafter is better\"."
+   },
+   "other_quotes": [
+    {
+     "quote": "وأولى القراءتين بالصواب في ذلك عندي قراءة من قرأه: {فله جزاء الحسنى} [الكهف: 88] بنصب الجزاء وتنوينه",
+     "source": "books/tabari.txt",
+     "english": "The more correct of the two readings to me is that of those who read \"jazaan al-husna\".",
+     "shows": "Al-Tabari prefers one reading."
+    }
+   ],
+   "grade": "C",
+   "reason": "\"The best\" is the reward itself in one reading. In the other it may be the reward, or the good deeds that are rewarded. The believer is promised the same thing either way.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "18:93:5"
+   ],
+   "title": "Two forms of the word \"barrier\" (the two mountains)",
+   "category": "sound",
+   "readings": [
+    {
+     "arabic": "ٱلسَّدَّيۡنِ",
+     "transmissions": [
+      "hafs",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "between the two barriers"
+    },
+    {
+     "arabic": "ٱلسُّدَّيۡنِ",
+     "transmissions": [
+      "shuba",
+      "warsh",
+      "qalun"
+     ],
+     "english": "between the two barriers"
+    }
+   ],
+   "grade": "D",
+   "reason": "Al-Tabari calls these two dialect forms with one meaning and rejects the claim that one is for a barrier made by God and the other for one made by men.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "18:94:19"
+   ],
+   "title": "Two forms of the word \"barrier\" (the wall against Gog and Magog)",
+   "category": "sound",
+   "readings": [
+    {
+     "arabic": "سَدّٗا",
+     "transmissions": [
+      "hafs",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "that you make a barrier between us and them"
+    },
+    {
+     "arabic": "سُدّٗا",
+     "transmissions": [
+      "shuba",
+      "warsh",
+      "qalun"
+     ],
+     "english": "that you make a barrier between us and them"
+    }
+   ],
+   "grade": "D",
+   "reason": "Al-Tabari calls these two dialect forms with one meaning and rejects the claim that one is for a barrier made by God and the other for one made by men.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "36:9:5",
+    "36:9:8"
+   ],
+   "title": "Two forms of the word \"barrier\" (before and behind the unbelievers)",
+   "category": "sound",
+   "readings": [
+    {
+     "arabic": "سَدّٗا",
+     "transmissions": [
+      "hafs"
+     ],
+     "english": "We have put a barrier before them and a barrier behind them"
+    },
+    {
+     "arabic": "سُدّٗا",
+     "transmissions": [
+      "shuba",
+      "warsh",
+      "qalun",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "We have put a barrier before them and a barrier behind them"
+    }
+   ],
+   "grade": "D",
+   "reason": "Both forms name a barrier; al-Tabari prefers one here but allows the other as sound, and at 18:93 he says that the two mean the same.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "18:96:1",
+    "18:96:16"
+   ],
+   "title": "\"Give me\" or \"come to me with\" the iron and copper",
+   "category": "meaning",
+   "readings": [
+    {
+     "arabic": "ءَاتُونِي / ءَاتُونِيٓ",
+     "transmissions": [
+      "hafs",
+      "warsh",
+      "qalun",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "Give me pieces of iron... give me molten copper to pour over it"
+    },
+    {
+     "arabic": "ٱءۡتُونِي / ٱءۡتُونِيٓ",
+     "transmissions": [
+      "shuba"
+     ],
+     "english": "Come to me with pieces of iron... come to me with molten copper to pour over it"
+    }
+   ],
+   "teachings": [
+    1
+   ],
+   "hits": {
+    "one_speech": "Dhul-Qarnayn's one order comes with two different verbs.",
+    "chain": "Among these eight only Shuba reads \"come to me with\", and reports from him are split; Ibn Khalawayh says that \"give\" is the fitting sense here."
+   },
+   "muslim_answer": {
+    "quote": "وقد يتوجه معنى ذلك إذا قرئ كذلك إلى معنى أعطوني",
+    "source": "books/tabari.txt",
+    "english": "Read in this way, its meaning can also be taken as \"give me\"."
+   },
+   "other_quotes": [
+    {
+     "quote": "والوجه أن يكون هاهنا من الإعطاء لأنه لو أراد المجيء لأتى معه بالباء",
+     "source": "books/hujja.txt",
+     "english": "The right way is that it be from \"giving\" here, because had he meant \"coming\" he would have used \"with\" (bi) after it.",
+     "shows": "Ibn Khalawayh prefers \"give\"."
+    },
+    {
+     "quote": "وروى شعيب الصريفيني عن يحيى عن أبي بكر بقطع الهمزة ومدها فيهما",
+     "source": "books/nashr.txt",
+     "english": "Shuayb al-Sarifini passed on from Yahya, from Abu Bakr (Shuba), the long \"a\" in both (\"give me\").",
+     "shows": "Shuba is also reported to have read \"give me\"."
+    }
+   ],
+   "grade": "C",
+   "reason": "The order is to hand over the metal in one reading and to come with it in the other. The work asked for is the same, and al-Tabari says the second can carry the sense of the first.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "18:98:11"
+   ],
+   "title": "The wall is made \"level ground\" or \"crushed flat\"",
+   "category": "grammar",
+   "readings": [
+    {
+     "arabic": "دَكَّآءَ",
+     "transmissions": [
+      "hafs",
+      "shuba"
+     ],
+     "english": "He will make it level ground"
+    },
+    {
+     "arabic": "دَكّاٗ",
+     "transmissions": [
+      "warsh",
+      "qalun",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "He will make it crushed flat"
+    }
+   ],
+   "grade": "D",
+   "reason": "Both say that the wall will be levelled with the earth, and al-Tabari explains the first form by the second.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "19:6:1",
+    "19:6:2"
+   ],
+   "title": "Zechariah asks for an heir \"who will inherit\", or says \"he will inherit\"",
+   "category": "meaning",
+   "readings": [
+    {
+     "arabic": "يَرِثُنِي وَيَرِثُ",
+     "transmissions": [
+      "hafs",
+      "shuba",
+      "warsh",
+      "qalun",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "give me an heir who will inherit from me and inherit from the family of Jacob"
+    },
+    {
+     "arabic": "يَرِثۡنِي وَيَرِثۡ",
+     "transmissions": [
+      "duri",
+      "susi"
+     ],
+     "english": "give me an heir; he will then inherit from me and inherit from the family of Jacob"
+    }
+   ],
+   "teachings": [
+    1,
+    7
+   ],
+   "hits": {
+    "one_speech": "Zechariah's one prayer is a request in one reading and partly a statement of its result in the other.",
+    "chain": "Al-Tabari prefers the first reading and says that the second would have Zechariah step into the knowledge of the unseen."
+   },
+   "muslim_answer": {
+    "quote": "لأن معنى الشرط موجود ms159 فيه، يريد: فإن تهب لي وليا يرثني",
+    "source": "books/hujja.txt",
+    "english": "because the sense of a condition is present in it; he means: if You give me an heir, he will inherit from me"
+   },
+   "other_quotes": [
+    {
+     "quote": "لأن ذلك لو كان كذلك، كان ذلك من زكريا دخولا في علم الغيب الذي قد حجبه الله عن خلقه",
+     "source": "books/tabari.txt",
+     "english": "because if it were so, that would be Zechariah entering into the knowledge of the unseen, which God has veiled from His creatures",
+     "shows": "Al-Tabari's objection to the second reading."
+    }
+   ],
+   "grade": "C",
+   "reason": "One reading asks for a son of this kind; the other states what follows if the son is given. Al-Tabari objects that this would have Zechariah claim to know the unseen, but words that follow a request in this form commonly state its hoped-for result, so the defence holds.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "19:19:6"
+   ],
+   "title": "The angel tells Mary \"that I may give you\" or \"that He may give you\" a son",
+   "category": "meaning",
+   "readings": [
+    {
+     "arabic": "لِأَهَبَ",
+     "transmissions": [
+      "hafs",
+      "shuba",
+      "qalun",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "I am only the messenger of your Lord, that I may give you a pure boy"
+    },
+    {
+     "arabic": "لِاَهَبَ",
+     "transmissions": [
+      "warsh",
+      "duri",
+      "susi"
+     ],
+     "english": "I am only the messenger of your Lord, that He may give you a pure boy"
+    }
+   ],
+   "teachings": [
+    1,
+    2,
+    6,
+    7
+   ],
+   "hits": {
+    "one_speech": "The angel's one sentence to Mary comes in two versions.",
+    "speaker": "The one who gives the son changes from the angel to God.",
+    "god": "One reading says that God gives the son; the other puts the giving in the angel's mouth.",
+    "chain": "Al-Tabari rejects \"He\" as against the Muslims' copies and names only Abu Amr for it, though Warsh reads it too; the reports from Qalun are split.",
+    "escape_hatch": "Accepting \"He\" needs either a softened letter or an excused departure from the writing, while al-Tabari says that none may depart from the copies.",
+    "hearer": "\"I\" and \"He\" are plain to see in translation."
+   },
+   "muslim_answer": {
+    "quote": "أسند الفعل إلى الرسول، وإن كانت الهبة من الله تعالى، لأنه أرسل به",
+    "source": "books/baghawi.txt",
+    "english": "The act was ascribed to the messenger, though the gift is from God, because he was sent with it."
+   },
+   "other_quotes": [
+    {
+     "quote": "لأن ذلك كذلك في مصاحف المسلمين، وعليه قراءة قديمهم وحديثهم، غير أبي عمرو، وغير جائز خلافهم فيما أجمعوا عليه، ولا سائغ لأحد خلاف مصاحفهم",
+     "source": "books/tabari.txt",
+     "english": "because it is so in the Muslims' copies, and their early and later readers read it so, except Abu Amr; it is not permitted to differ from them in what they agree on, nor may anyone depart from their copies",
+     "shows": "Al-Tabari rejects the reading \"He\"."
+    },
+    {
+     "quote": "أو مبدل أو ثابت أو محذوف أو نحو ذلك لا يعد مخالفا إذا ثبتت القراءة به ووردت مشهورة مستفاضة",
+     "source": "books/nashr.txt",
+     "english": "...or a changed letter, or one kept or dropped, or the like, is not counted as departing from the writing if the reading is established and has come down widely known",
+     "shows": "Ibn al-Jazari's rule that excuses small departures from the written letters."
+    }
+   ],
+   "grade": "C",
+   "reason": "The giver is the angel in one reading and God in the other, which Muslims reconcile: God gives, and the angel is sent with the gift. Al-Tabari calls \"He\" impermissible because every copy is written with the letter for \"I\". But Ibn al-Jazari lists this very word among those whose letter may be softened to the sound \"y\", and he excuses a small departure from the writing when the reading is well known.",
+   "confidence": "medium"
+  },
+  {
+   "places": [
+    "19:23:12"
+   ],
+   "title": "Two forms of the phrase \"a thing forgotten\"",
+   "category": "sound",
+   "readings": [
+    {
+     "arabic": "نَسۡيٗا",
+     "transmissions": [
+      "hafs"
+     ],
+     "english": "and were a thing forgotten, out of mind"
+    },
+    {
+     "arabic": "نِسۡيٗا",
+     "transmissions": [
+      "shuba",
+      "warsh",
+      "qalun",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "and were a thing forgotten, out of mind"
+    }
+   ],
+   "grade": "D",
+   "reason": "Al-Tabari and al-Baghawi call these two dialect forms with one meaning.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "19:24:2",
+    "19:24:3"
+   ],
+   "title": "Someone called to Mary \"from below her\", or \"the one below her\" called",
+   "category": "meaning",
+   "readings": [
+    {
+     "arabic": "مِن تَحۡتِهَآ",
+     "transmissions": [
+      "hafs",
+      "warsh",
+      "qalun"
+     ],
+     "english": "Then he called to her from below her: Do not grieve"
+    },
+    {
+     "arabic": "مَن تَحۡتَهَآ",
+     "transmissions": [
+      "shuba",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "Then the one who was below her called to her: Do not grieve"
+    }
+   ],
+   "teachings": [
+    1,
+    4
+   ],
+   "hits": {
+    "speaker": "Some scholars tie one reading to Gabriel and the other to Jesus, so who comforts Mary can depend on the reading.",
+    "context": "Ibn Abbas said that Jesus did not speak until Mary came to her people, which weighs against Jesus being the caller here; al-Tabari holds that it was Jesus."
+   },
+   "muslim_answer": {
+    "quote": "وقرأ الآخرون بفتح الميم والتاء، وأراد جبريل عليه السلام أيضا، ناداها من سفح الجبل",
+    "source": "books/baghawi.txt",
+    "english": "The others read it with a on both, and Gabriel is meant here too: he called to her from the foot of the hill."
+   },
+   "other_quotes": [
+    {
+     "quote": "ناداها جبرائيل ولم يتكلم عيسى حتى أتت قومها",
+     "source": "books/tabari.txt",
+     "english": "Gabriel called to her, and Jesus did not speak until she came to her people.",
+     "shows": "A report from Ibn Abbas that the caller was Gabriel."
+    },
+    {
+     "quote": "وأولى القولين في ذلك عندنا قول من قال: الذي ناداها ابنها",
+     "source": "books/tabari.txt",
+     "english": "The better of the two views to us is that of those who say: the one who called to her was her son.",
+     "shows": "Al-Tabari takes the caller to be Jesus."
+    }
+   ],
+   "grade": "C",
+   "reason": "The second reading makes \"the one below her\" the caller, which some take to be the baby Jesus and not Gabriel. The first leaves the caller unnamed. Muslim scholars allow either caller under either reading, so the readings do not clash.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "19:25:5"
+   ],
+   "title": "The palm \"will drop\" ripe dates, in two verb forms",
+   "category": "grammar",
+   "readings": [
+    {
+     "arabic": "تُسَٰقِطۡ",
+     "transmissions": [
+      "hafs"
+     ],
+     "english": "it will drop fresh ripe dates on you"
+    },
+    {
+     "arabic": "تَسَّٰقَطۡ",
+     "transmissions": [
+      "shuba",
+      "warsh",
+      "qalun",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "it will shed fresh ripe dates on you"
+    }
+   ],
+   "grade": "D",
+   "reason": "In both the palm tree lets ripe dates fall on Mary; only the verb form differs.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "19:30:8",
+    "19:41:8",
+    "19:49:14",
+    "19:51:10",
+    "19:53:7",
+    "19:54:11",
+    "19:56:8",
+    "37:112:3"
+   ],
+   "title": "\"Prophet\", with or without a catch in the voice",
+   "category": "sound",
+   "readings": [
+    {
+     "arabic": "نَبِيّٗا / نَّبِيًّا / نَّبِيّٗا",
+     "transmissions": [
+      "hafs",
+      "shuba",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "a prophet"
+    },
+    {
+     "arabic": "نَبِيٓـٔاٗ / نَّبِيٓـٔاً / نَّبِيٓـٔاٗ",
+     "transmissions": [
+      "warsh",
+      "qalun"
+     ],
+     "english": "a prophet"
+    }
+   ],
+   "grade": "D",
+   "reason": "This is the same word \"prophet\", said by Nafi's two transmitters with a glottal stop.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "19:34:5"
+   ],
+   "title": "Jesus and \"the statement of truth\"",
+   "category": "meaning",
+   "readings": [
+    {
+     "arabic": "قَوۡلَ",
+     "transmissions": [
+      "hafs",
+      "shuba"
+     ],
+     "english": "That is Jesus, son of Mary: a statement of the truth, about which they doubt"
+    },
+    {
+     "arabic": "قَوْلُ",
+     "transmissions": [
+      "warsh",
+      "qalun",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "That is Jesus, son of Mary: it is the statement of truth (or: he is the Word of the Truth), about which they doubt"
+    }
+   ],
+   "teachings": [
+    1
+   ],
+   "hits": {
+    "context": "\"The statement of truth\" may be the account just given or a name for Jesus, and the second reading leaves both open.",
+    "chain": "Al-Tabari prefers the second reading because the authoritative readers agree on it, against Asim."
+   },
+   "muslim_answer": {
+    "quote": "يعني: هو قول الحق، أي هذا الكلام هو قول الحق",
+    "source": "books/baghawi.txt",
+    "english": "It means: it is the statement of truth; that is, this account is the statement of truth."
+   },
+   "other_quotes": [
+    {
+     "quote": "والصواب من القراءة في ذلك عندنا: الرفع، لإجماع الحجة من القراء عليه",
+     "source": "books/tabari.txt",
+     "english": "The correct reading in this to us is with u, because the authoritative readers agree on it.",
+     "shows": "Al-Tabari prefers the reading that Hafs and Shuba do not have."
+    },
+    {
+     "quote": "وقيل: هو نعت لعيسى ابن مريم، يعني ذلك عيسى ابن مريم كلمة الله",
+     "source": "books/baghawi.txt",
+     "english": "It is also said that it describes Jesus son of Mary, meaning: that is Jesus son of Mary, the Word of God.",
+     "shows": "The second reading can be a title of Jesus."
+    }
+   ],
+   "grade": "C",
+   "reason": "In one reading the words can only stress that the account is true. The other can also call Jesus himself the Word of God, the True, a title the Qur'an gives him elsewhere (3:45, 4:171). Both can be true together in Islam.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "19:51:7"
+   ],
+   "title": "Moses was \"chosen\" by God, or \"sincere\" toward God",
+   "category": "meaning",
+   "readings": [
+    {
+     "arabic": "مُخۡلَصٗا",
+     "transmissions": [
+      "hafs",
+      "shuba"
+     ],
+     "english": "he was chosen (made pure by God)"
+    },
+    {
+     "arabic": "مُخْلِصاٗ",
+     "transmissions": [
+      "warsh",
+      "qalun",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "he was sincere (in his worship)"
+    }
+   ],
+   "teachings": [
+    1
+   ],
+   "hits": {
+    "god": "One reading makes God the one who chose Moses; the other speaks only of Moses' own devotion.",
+    "hearer": "\"Chosen\" and \"sincere\" are plainly different in translation."
+   },
+   "muslim_answer": {
+    "quote": "مخلصا عبادة الله، مخلصا للرسالة والنبوة، فبأيتهما قرأ القارئ فمصيب الصواب",
+    "source": "books/tabari.txt",
+    "english": "sincere in the worship of God, and chosen for the message and prophethood; so whichever of the two a reader recites, he is right"
+   },
+   "other_quotes": [],
+   "grade": "C",
+   "reason": "One reading tells what God did for Moses, the other what Moses did toward God. Al-Tabari says that both were true of him.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "19:67:2"
+   ],
+   "title": "Does man not \"remember\", or not \"think over\", that God made him?",
+   "category": "meaning",
+   "readings": [
+    {
+     "arabic": "يَذۡكُرُ",
+     "transmissions": [
+      "hafs",
+      "shuba",
+      "warsh",
+      "qalun"
+     ],
+     "english": "Does man not remember that We created him before"
+    },
+    {
+     "arabic": "يَذَّكَّرُ",
+     "transmissions": [
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "Does man not reflect that We created him before"
+    }
+   ],
+   "teachings": [
+    1
+   ],
+   "hits": {
+    "chain": "Al-Tabari prefers \"reflect\" but says that the other is allowed."
+   },
+   "muslim_answer": {
+    "quote": "والتشديد أعجب إلي، وإن كانت الأخرى جائزة",
+    "source": "books/tabari.txt",
+    "english": "The doubled form pleases me more, though the other is allowed."
+   },
+   "other_quotes": [],
+   "grade": "C",
+   "reason": "\"Remember\" and \"reflect\" are close, and both call the doubter to think of how he was made.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "19:73:14"
+   ],
+   "title": "The unbelievers boast of a better \"place\", or a better \"stay\"",
+   "category": "meaning",
+   "readings": [
+    {
+     "arabic": "مَّقَامٗا",
+     "transmissions": [
+      "hafs",
+      "shuba",
+      "warsh",
+      "qalun",
+      "duri",
+      "susi"
+     ],
+     "english": "which of the two groups has the better place"
+    },
+    {
+     "arabic": "مُّقَامٗا",
+     "transmissions": [
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "which of the two groups has the better stay (dwelling)"
+    }
+   ],
+   "teachings": [
+    1
+   ],
+   "hits": {
+    "one_speech": "The unbelievers' one question comes with two forms of the word."
+   },
+   "muslim_answer": {
+    "quote": "فالحجة لمن ضم: أنه جعله من الإقامة، ولمن فتح: أنه جعله اسما للمكان",
+    "source": "books/hujja.txt",
+    "english": "The case for u is that he took it from \"staying\"; for a, that he took it as a noun for the place."
+   },
+   "other_quotes": [],
+   "grade": "C",
+   "reason": "The boast is about where they live in one reading and how they live there in the other. It is one taunt with the same point.",
+   "confidence": "high"
+  }
+ ],
+ "companion_readings": [
+  {
+   "place": "18:44",
+   "who": "Ubayy ibn Kab",
+   "quote": "أنه في قراءة (أبي): هنالك الولاية الحق ms152 لله",
+   "source": "books/hujja.txt",
+   "english": "that in the reading of Ubayy it is: \"There, true protection belongs to God\" (in another word order)"
+  },
+  {
+   "place": "18:44",
+   "who": "Ibn Masud",
+   "quote": "(هنالك الولاية لله وهو الحق)",
+   "source": "books/hujja.txt",
+   "english": "\"There, protection belongs to God, and He is the True\""
+  },
+  {
+   "place": "18:79",
+   "who": "Ibn Abbas",
+   "quote": "\"وكان أمامهم ملك يأخذ كل سفينة صالحة (8) غصبا\"",
+   "source": "books/baghawi.txt",
+   "english": "\"And ahead of them was a king who took every sound ship by force\""
+  },
+  {
+   "place": "18:80",
+   "who": "Ubayy ibn Kab",
+   "quote": "«وأما الغلام فكان كافرا» في حرف أبي",
+   "source": "books/tabari.txt",
+   "english": "\"As for the boy, he was an unbeliever\", in the reading of Ubayy"
+  },
+  {
+   "place": "18:80",
+   "who": "Ibn Masud",
+   "quote": "وهي في مصحف عبد الله: «فخاف ربك أن يرهقهما طغيانا وكفرا»",
+   "source": "books/tabari.txt",
+   "english": "In Abdullah's copy it is: \"so your Lord feared that he would burden them with rebellion and unbelief\""
+  },
+  {
+   "place": "18:93",
+   "who": "Ibn Masud",
+   "quote": "قراءة ابن مسعود: لا يكادون يفقهون قولا قال الذين من دونهم يا ذا القرنين",
+   "source": "books/baghawi.txt",
+   "english": "the reading of Ibn Masud: \"who could hardly understand a word. Those beyond them said: O Dhul-Qarnayn\""
+  },
+  {
+   "place": "19:5",
+   "who": "Uthman",
+   "quote": "وروي عن عثمان بن عفان أنه قرأه: «وإني خفت الموالي» بتشديد الفاء وفتح الخاء من الخفة",
+   "source": "books/tabari.txt",
+   "english": "It is reported from Uthman ibn Affan that he read \"my kinsmen have become few\", with a doubled f, from \"lightness\""
+  },
+  {
+   "place": "19:25",
+   "who": "al-Bara ibn Azib",
+   "quote": "وروي عن البراء بن عازب أنه قرأ ذلك: (يساقط) بالياء",
+   "source": "books/tabari.txt",
+   "english": "It is reported from al-Bara ibn Azib that he read it \"yassaqat\", with y (the trunk will shed)"
+  },
+  {
+   "place": "19:34",
+   "who": "Ibn Masud",
+   "quote": "وأما ما ذكر عن ابن مسعود من قراءته: «ذلك عيسى ابن مريم قال الحق»",
+   "source": "books/tabari.txt",
+   "english": "As for what is reported of Ibn Masud's reading: \"That is Jesus son of Mary, the saying (qal) of truth\""
+  },
+  {
+   "place": "36:8",
+   "who": "Ibn Masud",
+   "quote": "وهي في قراءة عبد الله فيما ذكر: «إنا جعلنا في أيمانهم أغلالا فهي إلى الأذقان»",
+   "source": "books/tabari.txt",
+   "english": "In Abdullah's reading, as is reported, it is: \"We have put shackles on their right hands, up to the chins\""
+  }
+ ]
+}

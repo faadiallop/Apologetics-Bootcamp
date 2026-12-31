@@ -1,0 +1,1095 @@
+{
+ "entries": [
+  {
+   "places": [
+    "2:85:18"
+   ],
+   "title": "exchange captives or ransom them",
+   "category": "meaning",
+   "readings": [
+    {
+     "arabic": "تُفَٰدُوهُمۡ",
+     "transmissions": [
+      "hafs",
+      "shuba",
+      "warsh",
+      "qalun"
+     ],
+     "english": "if they come to you as captives, you exchange them / ransom them (a two-sided dealing)"
+    },
+    {
+     "arabic": "تَفۡدُوهُمۡ",
+     "transmissions": [
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "if they come to you as captives, you ransom them"
+    }
+   ],
+   "teachings": [
+    1
+   ],
+   "hits": {
+    "chain": "al-Tabari likes \"you ransom them\" better, because the duty on the Jews was to ransom captives whether or not the captors ransomed theirs."
+   },
+   "muslim_answer": {
+    "quote": "وقيل: معنى القراءتين واحد",
+    "source": "books/baghawi.txt",
+    "english": "And it is said: the meaning of the two readings is one."
+   },
+   "other_quotes": [
+    {
+     "quote": "وهذه القراءة أعجب إلي من الأولى",
+     "source": "books/tabari.txt",
+     "english": "This reading (\"you ransom them\") pleases me more than the first.",
+     "shows": "al-Tabari prefers the reading of Abu Amr and Ibn Kathir."
+    }
+   ],
+   "grade": "C",
+   "reason": "One verb form can suggest a two-sided exchange of captives, the other a one-sided ransom. Al-Baghawi also reports the view that both mean the same, and both leave the rebuke of the Jews unchanged. The verse describes what they did and sets no Muslim ruling on captives.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "2:125:7"
+   ],
+   "title": "\"take the station of Abraham\" or \"they took it\"",
+   "category": "meaning",
+   "readings": [
+    {
+     "arabic": "وَٱتَّخِذُواْ",
+     "transmissions": [
+      "hafs",
+      "shuba",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "and take the station of Abraham as a place of prayer (a command)"
+    },
+    {
+     "arabic": "وَاتَّخَذُواْ",
+     "transmissions": [
+      "warsh",
+      "qalun"
+     ],
+     "english": "and they took the station of Abraham as a place of prayer (a report)"
+    }
+   ],
+   "teachings": [
+    1,
+    4,
+    7
+   ],
+   "hits": {
+    "context": "The report joins smoothly to \"We made the House\"; the command breaks into the story.",
+    "speaker": "The command addresses hearers; the report speaks about people in the past.",
+    "chain": "al-Tabari holds the command to be the right reading, citing a report from Muhammad.",
+    "hearer": "\"Take\" and \"they took\" are plainly different in translation.",
+    "escape_hatch": "Ibn Khalawayh says the report was sent down later, at the second review, and gives no proof of it; but the defence does not depend on this."
+   },
+   "muslim_answer": {
+    "quote": "إن الله تعالى أمرهم بذلك مبتدئا، ففعلوا ما أمروا به، فأثنى بذلك عليهم وأخبر به",
+    "source": "books/hujja.txt",
+    "english": "God first commanded them to do it; they did what they were commanded, so He praised them for it and reported it."
+   },
+   "other_quotes": [
+    {
+     "quote": "والصواب من القول والقراءة في ذلك عندنا: {واتخذوا} [البقرة: 125] بكسر الخاء، على تأويل الأمر",
+     "source": "books/tabari.txt",
+     "english": "What is right in our view, in meaning and in reading, is \"take\", with i on the kha, as a command.",
+     "shows": "al-Tabari prefers the command."
+    },
+    {
+     "quote": "فإن الأمر ضد الماضي، وكيف جاء القرآن، بالشيء وضده؟",
+     "source": "books/hujja.txt",
+     "english": "\"The command is the opposite of the past tense; how then did the Qur'an bring a thing and its opposite?\"",
+     "shows": "A Muslim scholar raises the objection himself before answering it."
+    }
+   ],
+   "grade": "C",
+   "reason": "One reading commands prayer at the station of Abraham and the other reports that people prayed there; both can be true. al-Tabari prefers the command because of the report that it was sent down in answer to Umar, but he explains the other reading without calling it false. The command gives direct ground for the ruling to pray there, while the report only describes the practice, so the ruling does not clash.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "2:182:4"
+   ],
+   "title": "two verb forms for \"one who makes a will\"",
+   "category": "grammar",
+   "readings": [
+    {
+     "arabic": "مُّوصٖ",
+     "transmissions": [
+      "hafs",
+      "warsh",
+      "qalun",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "whoever fears injustice or sin from a testator"
+    },
+    {
+     "arabic": "مُّوَصّٖ",
+     "transmissions": [
+      "shuba"
+     ],
+     "english": "whoever fears injustice or sin from a testator"
+    }
+   ],
+   "grade": "D",
+   "reason": "al-Tabari says the two forms are two well-known Arab usages of the same verb, so the ruling on correcting an unjust will is the same.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "2:184:17"
+   ],
+   "title": "\"a ransom: food\" or \"a ransom of food\" (first word)",
+   "category": "grammar",
+   "readings": [
+    {
+     "arabic": "فِدۡيَةٞ",
+     "transmissions": [
+      "hafs",
+      "shuba",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "a ransom: food for a poor person"
+    },
+    {
+     "arabic": "فِدْيَةُ",
+     "transmissions": [
+      "warsh",
+      "qalun"
+     ],
+     "english": "a ransom of food for poor people"
+    }
+   ],
+   "grade": "D",
+   "reason": "Only the construction differs (\"a ransom, food\" or \"a ransom of food\"); the duty to feed is the same, though al-Tabari prefers the second on grammar.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "2:184:18",
+    "5:95:29"
+   ],
+   "title": "\"a ransom: food\" or \"a ransom of food\" (second word)",
+   "category": "grammar",
+   "readings": [
+    {
+     "arabic": "طَعَامُ",
+     "transmissions": [
+      "hafs",
+      "shuba",
+      "duri",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "a ransom / an expiation: food"
+    },
+    {
+     "arabic": "طَعَامِ",
+     "transmissions": [
+      "warsh",
+      "qalun"
+     ],
+     "english": "a ransom / an expiation of food"
+    },
+    {
+     "arabic": "طَعَام",
+     "transmissions": [
+      "susi"
+     ],
+     "english": "a ransom / an expiation: food (the end vowel is merged into the next word)"
+    }
+   ],
+   "grade": "D",
+   "reason": "The case ending shows only whether \"food\" explains the ransom or expiation or is joined to it, and the Susi form is a recitation merging of the first; what must be given is the same.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "2:184:19"
+   ],
+   "title": "feeding one poor person or poor people",
+   "category": "meaning",
+   "readings": [
+    {
+     "arabic": "مِسۡكِينٖ",
+     "transmissions": [
+      "hafs",
+      "shuba",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "a ransom: food for one poor person"
+    },
+    {
+     "arabic": "مَسَٰكِينَ",
+     "transmissions": [
+      "warsh",
+      "qalun"
+     ],
+     "english": "a ransom of food for poor people"
+    }
+   ],
+   "teachings": [
+    1,
+    4
+   ],
+   "hits": {
+    "context": "The verse speaks of each person who is to pay, which suits the singular; the days are many, which suits the plural.",
+    "chain": "al-Tabari prefers the singular, since the plural does not show what one day costs.",
+    "hearer": "\"A poor person\" and \"poor people\" differ plainly in translation."
+   },
+   "muslim_answer": {
+    "quote": "لأن التوحيد يراد به عن كل يوم والجمع يراد به عن أيام كثيرة",
+    "source": "books/nashr.txt",
+    "english": "because the singular means for each day, and the plural means for many days."
+   },
+   "other_quotes": [
+    {
+     "quote": "وليس في إبانة حكم المفطر جميع الشهر وصول إلى إبانة حكم المفطر يوما واحدا",
+     "source": "books/tabari.txt",
+     "english": "Making clear the ruling for one who breaks the fast all month does not lead to making clear the ruling for one who breaks it a single day.",
+     "shows": "al-Tabari's ground for preferring the singular."
+    }
+   ],
+   "grade": "C",
+   "reason": "For a missed fast, one reading names one poor person and the other names poor people. The jurists combine them: one poor person for each day, and so several for many days. The plural alone could leave the amount for one day unclear, as al-Tabari notes, but the singular supplies it.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "2:185:36"
+   ],
+   "title": "two verb forms for \"complete the number\"",
+   "category": "grammar",
+   "readings": [
+    {
+     "arabic": "وَلِتُكۡمِلُواْ",
+     "transmissions": [
+      "hafs",
+      "warsh",
+      "qalun",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "and that you may complete the number"
+    },
+    {
+     "arabic": "وَلِتُكَمِّلُواْ",
+     "transmissions": [
+      "shuba"
+     ],
+     "english": "and that you may complete the number (a stronger or repeated form)"
+    }
+   ],
+   "grade": "D",
+   "reason": "Both forms mean to complete the count of fasting days; at most the doubled form pictures it as repeated day by day.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "2:197:9",
+    "2:197:11"
+   ],
+   "title": "two ways of saying \"no lewdness and no sin\" in the pilgrimage",
+   "category": "grammar",
+   "readings": [
+    {
+     "arabic": "رَفَثَ",
+     "transmissions": [
+      "hafs",
+      "shuba",
+      "warsh",
+      "qalun"
+     ],
+     "english": "there is to be no lewdness and no sin (denying the whole kind)"
+    },
+    {
+     "arabic": "رَفَثٞ",
+     "transmissions": [
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "there is to be no lewdness and no sin (with the ordinary noun ending)"
+    }
+   ],
+   "teachings": [
+    1,
+    8
+   ],
+   "hits": {
+    "chain": "al-Tabari prefers the endings of Abu Amr and Ibn Kathir because they mark a difference of meaning."
+   },
+   "muslim_answer": {
+    "quote": "وإن كان صوابا قراءة جميع ذلك باتفاق إعرابه على اختلاف معانيه",
+    "source": "books/tabari.txt",
+    "english": "though it is correct to read all of them with the same ending, their meanings being different."
+   },
+   "other_quotes": [
+    {
+     "quote": "ليعلم سامع ذلك إذا كان من أهل الفهم باللغات أن الذي من أجله خولف بين إعرابيهما اختلاف معنييهما",
+     "source": "books/tabari.txt",
+     "english": "so that one who hears it, if he understands the ways of speech, may know that their endings were made to differ because their meanings differ.",
+     "shows": "al-Tabari's ground for preferring the mixed endings."
+    }
+   ],
+   "grade": "C",
+   "reason": "Both readings forbid lewdness and sin during the pilgrimage, so the ruling does not change. al-Tabari says the mixed endings of Abu Amr and Ibn Kathir show that these two words are prohibitions while \"no dispute\" is a statement, a hint that the uniform endings do not give; yet he calls the uniform reading correct too.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "2:208:6"
+   ],
+   "title": "\"enter into Islam\" or \"enter into peace\"",
+   "category": "meaning",
+   "readings": [
+    {
+     "arabic": "ٱلسِّلۡمِ",
+     "transmissions": [
+      "hafs",
+      "shuba",
+      "duri",
+      "susi"
+     ],
+     "english": "enter fully into submission (Islam), or into peace"
+    },
+    {
+     "arabic": "اِ۬لسَّلْمِ",
+     "transmissions": [
+      "warsh",
+      "qalun",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "enter fully into peace, or into submission (Islam)"
+    }
+   ],
+   "teachings": [
+    1,
+    8
+   ],
+   "hits": {
+    "context": "al-Tabari argues that believers are not at war and so cannot be told to make peace with the believers.",
+    "chain": "al-Tabari prefers the form with i.",
+    "hearer": "\"Islam\" and \"peace\" differ in translation, though a translator may use one word for both."
+   },
+   "muslim_answer": {
+    "quote": "وأصل السلم من الاستسلام والانقياد، ولذلك قيل للصلح سلم",
+    "source": "books/baghawi.txt",
+    "english": "The root of the word is submission and yielding, and for this reason peace-making is called by it."
+   },
+   "other_quotes": [
+    {
+     "quote": "فلا معنى أن يقال لهم وهم أهل الإيمان: ادخلوا في صلح المؤمنين، ومسالمتهم",
+     "source": "books/tabari.txt",
+     "english": "There is no sense in saying to them, when they are people of faith, \"Enter into peace with the believers\".",
+     "shows": "al-Tabari's objection to the sense he gives the form with a."
+    },
+    {
+     "quote": "فأما الذين فتحوا السين من «السلم» ، فإنهم وجهوا تأويلها إلى المسالمة",
+     "source": "books/tabari.txt",
+     "english": "As for those who read it with a, they took its meaning to be peace-making.",
+     "shows": "The two forms were understood differently."
+    }
+   ],
+   "grade": "C",
+   "reason": "al-Tabari links the form with i chiefly to Islam and the form with a to peace-making, and argues that a call to make peace does not suit people who already believe. But al-Baghawi reports both forms and explains the verse as Islam, whose root idea of submission also gives the word for peace. The shared sense answers the clash.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "47:35:5"
+   ],
+   "title": "two forms of the word for \"peace\"",
+   "category": "sound",
+   "readings": [
+    {
+     "arabic": "ٱلسَّلۡمِ",
+     "transmissions": [
+      "hafs",
+      "warsh",
+      "qalun",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "do not weaken and call for peace"
+    },
+    {
+     "arabic": "ٱلسِّلۡمِ",
+     "transmissions": [
+      "shuba"
+     ],
+     "english": "do not weaken and call for peace"
+    }
+   ],
+   "grade": "D",
+   "reason": "al-Tabari and al-Baghawi explain the word here as peace-making, and al-Tabari at 2:208 shows from Arab poetry that the form with i also carries that sense.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "2:219:19"
+   ],
+   "title": "case ending of \"the surplus\"",
+   "category": "grammar",
+   "readings": [
+    {
+     "arabic": "ٱلۡعَفۡوَ",
+     "transmissions": [
+      "hafs",
+      "shuba",
+      "warsh",
+      "qalun",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "say: (spend) the surplus"
+    },
+    {
+     "arabic": "اِ۬لۡعَفۡوُ",
+     "transmissions": [
+      "duri",
+      "susi"
+     ],
+     "english": "say: (what they spend is) the surplus"
+    }
+   ],
+   "grade": "D",
+   "reason": "The ending only decides which unspoken words complete the answer; al-Tabari calls both correct because their meanings are close, and the same surplus is to be given.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "2:222:14"
+   ],
+   "title": "\"until they are clean\" or \"until they wash themselves\"",
+   "category": "meaning",
+   "readings": [
+    {
+     "arabic": "يَطۡهُرۡنَ",
+     "transmissions": [
+      "hafs",
+      "warsh",
+      "qalun",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "do not approach them until they are clean (the bleeding stops)"
+    },
+    {
+     "arabic": "يَطَّهَّرۡنَ",
+     "transmissions": [
+      "shuba"
+     ],
+     "english": "do not approach them until they purify themselves (by washing)"
+    }
+   ],
+   "teachings": [
+    1,
+    4
+   ],
+   "hits": {
+    "context": "The next clause has \"purified themselves\" in every reading, which matches the second reading and limits the first.",
+    "opposites": "Between the end of bleeding and washing, the first reading alone would lift a ban that the second keeps.",
+    "chain": "al-Tabari prefers the second, which among these eight only Shuba reads, because the first could mislead a hearer about the law.",
+    "hearer": "\"Are clean\" and \"purify themselves\" can be told apart in translation."
+   },
+   "muslim_answer": {
+    "quote": "وهو أن الحائض لا يقربها زوجها حتى تطهر بانقطاع حيضها وتطهر بالاغتسال",
+    "source": "books/nashr.txt",
+    "english": "that is, her husband does not approach a menstruating woman until she is clean by the end of her bleeding and purified by washing."
+   },
+   "other_quotes": [
+    {
+     "quote": "إذ كان في قراءة قارئها بتخفيف الهاء وضمها ما لا يؤمن معه اللبس على سامعها من الخطأ في تأويلها",
+     "source": "books/tabari.txt",
+     "english": "since the reading \"are clean\" is not safe from confusing its hearer into a mistake about its meaning.",
+     "shows": "al-Tabari says the majority reading here could mislead about the law."
+    },
+    {
+     "quote": "إذا انقطع دمها لأكثر الحيض وهي عدة عشرة أيام يجوز للزوج غشيانها قبل الغسل",
+     "source": "books/baghawi.txt",
+     "english": "when her bleeding stops at the longest term of menstruation, ten days, the husband may have intercourse with her before washing.",
+     "shows": "Abu Hanifa's ruling, which differs from that of most jurists."
+    }
+   ],
+   "grade": "C",
+   "reason": "Taken alone, the first reading ends the ban on intercourse when the bleeding stops and the second only when the woman has washed. But every reading goes on \"and when they have purified themselves, come to them\", so most jurists require both; Ibn al-Jazari uses this very place as his example of joining two rulings. Abu Hanifa allowed intercourse before washing once ten days have passed, so the ruling is disputed, but al-Tabari's worry about misunderstanding is met by the next clause.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "2:233:23"
+   ],
+   "title": "\"let no mother be harmed\" or \"no mother is harmed\"",
+   "category": "grammar",
+   "readings": [
+    {
+     "arabic": "تُضَآرَّ",
+     "transmissions": [
+      "hafs",
+      "shuba",
+      "warsh",
+      "qalun"
+     ],
+     "english": "let no mother be harmed (or do harm) because of her child: a prohibition"
+    },
+    {
+     "arabic": "تُضَآرُّ",
+     "transmissions": [
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "no mother is to be harmed (or do harm) because of her child: a statement in form"
+    }
+   ],
+   "teachings": [
+    1,
+    4
+   ],
+   "hits": {
+    "chain": "al-Tabari prefers the prohibition and says the other reading cannot itself be a prohibition.",
+    "context": "The previous clause is a statement, which suits the second; the ruling meant is a ban, which suits the first."
+   },
+   "muslim_answer": {
+    "quote": "أنه ليس ذلك في دين الله وحكمه وأخلاق المسلمين",
+    "source": "books/tabari.txt",
+    "english": "that this has no place in God's religion, His judgment or the character of Muslims."
+   },
+   "other_quotes": [
+    {
+     "quote": "وأولى القراءتين بالصواب في ذلك قراءة من قرأ بالنصب، لأنه نهي من الله",
+     "source": "books/tabari.txt",
+     "english": "The reading with the better claim to be right is the one with a, because it is a prohibition from God.",
+     "shows": "al-Tabari prefers the prohibition."
+    }
+   ],
+   "grade": "C",
+   "reason": "One reading is a prohibition and the other is worded as a statement, joined to \"no soul is charged beyond its capacity\". al-Tabari explains the statement as saying that such harm has no place in God's religion and judgment, so harm to either parent is ruled out in both.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "2:233:55"
+   ],
+   "title": "\"what you give\" or \"what you do\" when hiring a wet nurse",
+   "category": "meaning",
+   "readings": [
+    {
+     "arabic": "ءَاتَيۡتُم",
+     "transmissions": [
+      "hafs",
+      "shuba",
+      "warsh",
+      "qalun",
+      "duri",
+      "susi"
+     ],
+     "english": "no blame on you if you hand over what you have given (agreed to give), fairly"
+    },
+    {
+     "arabic": "أَتَيۡتُمُۥ",
+     "transmissions": [
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "no blame on you if you hand over / submit in what you have done, fairly"
+    }
+   ],
+   "teachings": [
+    1,
+    4
+   ],
+   "hits": {
+    "context": "\"Hand over\" suits a payment, which Ibn Khalawayh gives as the proof for the common reading.",
+    "chain": "Of the readers studied here only Ibn Kathir has it, and Ibn al-Jazari names no other among the ten.",
+    "hearer": "\"What you give\" and \"what you do\" differ in translation."
+   },
+   "muslim_answer": {
+    "quote": "فإن القصر فيهما على معنى فعلتم وقصدتم",
+    "source": "books/nashr.txt",
+    "english": "for the short form in both places has the meaning \"you did and intended\"."
+   },
+   "other_quotes": [
+    {
+     "quote": "فعلى هذه القراءة يكون التسليم بمعنى الطاعة والانقياد لا بمعنى تسليم الأجرة",
+     "source": "books/baghawi.txt",
+     "english": "On this reading the \"handing over\" means obedience and submission, not handing over the wage.",
+     "shows": "The short reading was understood as changing the condition."
+    }
+   ],
+   "grade": "C",
+   "reason": "The common reading makes the condition the handing over of a payment. Ibn Kathir's says \"what you have come with or done\", which al-Baghawi reports as submitting to God's ruling and not as paying a wage. The payment is then unstated, but nothing in that reading denies it, and Ibn Khalawayh explains it as what you have brought.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "30:39:2"
+   ],
+   "title": "\"what you give\" or \"what you do\" in riba",
+   "category": "meaning",
+   "readings": [
+    {
+     "arabic": "ءَاتَيۡتُم",
+     "transmissions": [
+      "hafs",
+      "shuba",
+      "warsh",
+      "qalun",
+      "duri",
+      "susi"
+     ],
+     "english": "whatever you give as riba (increase), to grow in people's wealth, does not grow with God"
+    },
+    {
+     "arabic": "أَتَيۡتُمُۥ",
+     "transmissions": [
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "whatever you do by way of riba (increase), to grow in people's wealth, does not grow with God"
+    }
+   ],
+   "teachings": [
+    1
+   ],
+   "hits": {
+    "context": "The matching clause \"what you give in alms\" has the giving form in every reading, which favours the first here."
+   },
+   "muslim_answer": {
+    "quote": "فإن القصر فيهما على معنى فعلتم وقصدتم",
+    "source": "books/nashr.txt",
+    "english": "for the short form in both places has the meaning \"you did and intended\"."
+   },
+   "other_quotes": [
+    {
+     "quote": "ودليله إجماعهم على مد قوله بعده: وما آتيتم من زكاة",
+     "source": "books/hujja.txt",
+     "english": "Its proof is that they agree on the long form in what follows: \"and what you give in alms\".",
+     "shows": "The context argument for the common reading."
+    }
+   ],
+   "grade": "C",
+   "reason": "One reading speaks of giving for increase, the other of engaging in it. Both say that such increase does not grow with God, and no ruling turns on the change. The contrast with \"what you give as alms\" is only a little weaker in Ibn Kathir's reading.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "2:236:17",
+    "2:236:20"
+   ],
+   "title": "two forms of \"his means\"",
+   "category": "sound",
+   "readings": [
+    {
+     "arabic": "قَدَرُهُۥ",
+     "transmissions": [
+      "hafs"
+     ],
+     "english": "the wealthy according to his means, the poor according to his means"
+    },
+    {
+     "arabic": "قَدۡرُهُۥ",
+     "transmissions": [
+      "shuba",
+      "warsh",
+      "qalun",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "the wealthy according to his means, the poor according to his means"
+    }
+   ],
+   "grade": "D",
+   "reason": "al-Tabari says the two forms agree in meaning, and al-Baghawi calls them two dialects, so the gift owed to the divorced wife is the same.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "2:240:6"
+   ],
+   "title": "\"let them make a bequest\" or \"a bequest is prescribed\" for widows",
+   "category": "meaning",
+   "readings": [
+    {
+     "arabic": "وَصِيَّةٗ",
+     "transmissions": [
+      "hafs",
+      "duri",
+      "susi"
+     ],
+     "english": "those who die and leave wives: let them make a bequest for their wives, a year's support"
+    },
+    {
+     "arabic": "وَصِيَّةٞ",
+     "transmissions": [
+      "shuba",
+      "warsh",
+      "qalun",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "those who die and leave wives: a bequest for their wives (is prescribed), a year's support"
+    }
+   ],
+   "teachings": [
+    1,
+    4
+   ],
+   "hits": {
+    "context": "al-Tabari says \"those who die\" (not \"those who are near death\") and \"without turning them out\" fit a right granted by God better than a husband's will.",
+    "chain": "al-Tabari prefers \"is prescribed\" and says the matter is not as the reader of the other form supposed.",
+    "hearer": "\"Let them bequeath\" and \"a bequest is prescribed\" can be told apart in translation.",
+    "escape_hatch": "That no ruling hangs on it now rests on abrogation, though the two readings can be reconciled without it."
+   },
+   "muslim_answer": {
+    "quote": "وصية بالنصب على معنى فليوصوا وصية، وقرأ الباقون بالرفع أي كتب عليكم الوصية",
+    "source": "books/baghawi.txt",
+    "english": "\"Bequest\" in the accusative, meaning let them make a bequest; and the rest read it in the nominative, that is, the bequest is prescribed for you."
+   },
+   "other_quotes": [
+    {
+     "quote": "لم يكن ذلك حقا لهن إذا لم يوص أزواجهن لهن قبل وفاتهم",
+     "source": "books/tabari.txt",
+     "english": "that would not be a right of theirs if their husbands made no bequest for them before dying.",
+     "shows": "al-Tabari draws a difference in law from the other reading."
+    },
+    {
+     "quote": "وكان على الرجل أن يوصي بها فكان كذلك حتى نزلت آية الميراث",
+     "source": "books/baghawi.txt",
+     "english": "and it was the man's duty to bequeath it, and so it was until the verse of inheritance came down.",
+     "shows": "al-Baghawi holds the bequest and the widow's right together, and both as abrogated."
+    }
+   ],
+   "grade": "C",
+   "reason": "al-Tabari says the readings bear on the law: if the husband must make the bequest, a widow whose husband made none would have no right to the year in his house, while on the other reading God Himself grants it. al-Baghawi reads both as a duty that God laid down, on the husband to bequeath and on the heirs to honour it. Muslim jurists generally hold the year's support replaced by the inheritance shares and the four months and ten days, so no living ruling hangs on it.",
+   "confidence": "medium"
+  },
+  {
+   "places": [
+    "2:279:4"
+   ],
+   "title": "\"be warned of war\" or \"give warning of war\"",
+   "category": "meaning",
+   "readings": [
+    {
+     "arabic": "فَأۡذَنُواْ",
+     "transmissions": [
+      "hafs",
+      "warsh",
+      "qalun",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "then be informed of a war from God and His Messenger"
+    },
+    {
+     "arabic": "فَـَٔاذِنُواْ",
+     "transmissions": [
+      "shuba"
+     ],
+     "english": "then inform (others) of a war from God and His Messenger"
+    }
+   ],
+   "teachings": [
+    1,
+    4
+   ],
+   "hits": {
+    "context": "The threat is aimed at the riba-taker, which suits \"be informed\".",
+    "speaker": "The same people are the ones warned in one reading and the ones who warn in the other.",
+    "chain": "al-Tabari prefers \"be informed\"; among these eight only Shuba reads \"inform\".",
+    "hearer": "\"Be informed\" and \"inform\" differ in translation."
+   },
+   "muslim_answer": {
+    "quote": "أي فأعلموا غيركم أنكم حرب لله ورسوله",
+    "source": "books/baghawi.txt",
+    "english": "that is, let others know that you are at war with God and His Messenger."
+   },
+   "other_quotes": [
+    {
+     "quote": "فقد علم أنه المأذون بالحرب لا الآذن بها",
+     "source": "books/tabari.txt",
+     "english": "so it is known that he is the one warned of the war, not the one who gives warning of it.",
+     "shows": "al-Tabari's argument against \"inform\"."
+    }
+   ],
+   "grade": "C",
+   "reason": "In one reading those who keep taking riba are told to know that war is coming on them; in the other they are told to announce it to others. al-Tabari argues that they are the ones warned, not the ones who warn. But whoever must announce the war also knows of it, and the ruling on riba is the same.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "2:282:69"
+   ],
+   "title": "two forms of \"remind\", one also taken as \"make a male\"",
+   "category": "meaning",
+   "readings": [
+    {
+     "arabic": "فَتُذَكِّرَ",
+     "transmissions": [
+      "hafs",
+      "shuba",
+      "warsh",
+      "qalun"
+     ],
+     "english": "so that if one of the two women errs, the other may remind her"
+    },
+    {
+     "arabic": "فَتُذۡكِرَ",
+     "transmissions": [
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "so that if one of the two women errs, the other may remind her (some: may make her count as a male)"
+    }
+   ],
+   "teachings": [
+    1,
+    8
+   ],
+   "hits": {
+    "context": "\"If one of them errs\" calls for reminding, which al-Tabari uses against the other sense.",
+    "chain": "al-Tabari prefers the doubled form."
+   },
+   "muslim_answer": {
+    "quote": "وكان آخرون منهم يوجهونه إلى أنه بمعنى الذكر بعد النسيان",
+    "source": "books/tabari.txt",
+    "english": "and others of them (the readers of the lighter form) took it in the sense of remembering after forgetting."
+   },
+   "other_quotes": [
+    {
+     "quote": "إنما هو من الذكر، بمعنى أنها إذا شهدت مع الأخرى صارت شهادتهما كشهادة الذكر",
+     "source": "books/tabari.txt",
+     "english": "It is from \"male\", meaning that when she testifies with the other, their testimony becomes like that of a man.",
+     "shows": "The different sense that Ibn Uyayna gave the lighter form."
+    },
+    {
+     "quote": "فتأويل خطأ لا معنى له لوجوه شتى",
+     "source": "books/tabari.txt",
+     "english": "It is a mistaken interpretation without meaning, for several reasons.",
+     "shows": "al-Tabari rejects that sense."
+    }
+   ],
+   "grade": "C",
+   "reason": "Both forms can simply mean \"remind\", and then nothing changes. Ibn Uyayna took the lighter form to mean that together the two women count as one man; al-Tabari calls that a mistake against all the commentators. On either sense two women stand in the place of one man as witnesses to a debt.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "2:282:99",
+    "2:282:100"
+   ],
+   "title": "case endings of \"a present trade\"",
+   "category": "grammar",
+   "readings": [
+    {
+     "arabic": "تِجَٰرَةً",
+     "transmissions": [
+      "hafs",
+      "shuba"
+     ],
+     "english": "unless it be a present trade that you carry on among yourselves"
+    },
+    {
+     "arabic": "تِجَٰرَةٌ",
+     "transmissions": [
+      "warsh",
+      "qalun",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "unless there be a present trade that you carry on among yourselves"
+    }
+   ],
+   "teachings": [
+    7
+   ],
+   "hits": {
+    "chain": "Asim alone of the seven reads it this way, and al-Tabari does not permit it."
+   },
+   "muslim_answer": {
+    "quote": "وذلك وإن كان جائزا في العربية، إذ كانت العرب تنصب النكرات والمنعوتات مع «كان»",
+    "source": "books/tabari.txt",
+    "english": "and that is allowed in Arabic, since the Arabs put indefinite and described nouns in the accusative with \"to be\"."
+   },
+   "other_quotes": [
+    {
+     "quote": "ثم لا أستجيز القراءة بغيره الرفع في التجارة الحاضرة لإجماع القراء على ذلك، وشذوذ من قرأ ذلك نصبا عنهم",
+     "source": "books/tabari.txt",
+     "english": "and I do not permit reading otherwise than with the nominative in \"present trade\", because the readers agree on it and whoever read it in the accusative stands apart from them.",
+     "shows": "al-Tabari disallows the Hafs reading here."
+    },
+    {
+     "quote": "فقرأ عاصم وحده {إلا أن تكون تجارة حاضرة} نصبا",
+     "source": "books/sabca.txt",
+     "english": "Asim alone read \"unless it be a present trade\" in the accusative.",
+     "shows": "Of the seven readers only one has it."
+    }
+   ],
+   "grade": "C",
+   "reason": "The sense and the ruling are the same: a trade on the spot need not be written down. What weighs is that al-Tabari does not permit the reading of Asim, the one most Muslims now print and recite, and calls it isolated from the readers' agreement. He grants that it is sound Arabic, and Ibn Mujahid and Ibn al-Jazari received it, so his ban is one scholar's judgment on how widely it was read.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "4:29:12"
+   ],
+   "title": "case ending of \"a trade\"",
+   "category": "grammar",
+   "readings": [
+    {
+     "arabic": "تِجَٰرَةً",
+     "transmissions": [
+      "hafs",
+      "shuba"
+     ],
+     "english": "unless it (the wealth) be a trade by mutual consent"
+    },
+    {
+     "arabic": "تِجَٰرَةٌ",
+     "transmissions": [
+      "warsh",
+      "qalun",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "unless there be a trade by mutual consent"
+    }
+   ],
+   "grade": "D",
+   "reason": "al-Tabari calls both correct and close in meaning; both allow gain by a trade that each side agrees to.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "2:283:8"
+   ],
+   "title": "two plurals of \"pledge\"",
+   "category": "grammar",
+   "readings": [
+    {
+     "arabic": "فَرِهَٰنٞ",
+     "transmissions": [
+      "hafs",
+      "shuba",
+      "warsh",
+      "qalun"
+     ],
+     "english": "then pledges taken in hand"
+    },
+    {
+     "arabic": "فَرُهُنٞ",
+     "transmissions": [
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "then pledges taken in hand"
+    }
+   ],
+   "grade": "D",
+   "reason": "Both words are plurals of \"pledge\", so the ruling on security for a debt is the same, though al-Tabari prefers the first as the usual plural.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "4:5:9"
+   ],
+   "title": "two forms of \"support\"",
+   "category": "grammar",
+   "readings": [
+    {
+     "arabic": "قِيَٰمٗا",
+     "transmissions": [
+      "hafs",
+      "shuba",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "your wealth, which God has made a support for you"
+    },
+    {
+     "arabic": "قِيَماٗ",
+     "transmissions": [
+      "warsh",
+      "qalun"
+     ],
+     "english": "your wealth, which God has made a support for you"
+    }
+   ],
+   "grade": "D",
+   "reason": "al-Tabari says the two forms have one meaning, a means of support.",
+   "confidence": "high"
+  }
+ ],
+ "companion_readings": [
+  {
+   "place": "2:184",
+   "who": "Ibn Abbas",
+   "quote": "وكان ابن عباس يقرؤها فيما روي عنه: «وعلى الذين يطوقونه»",
+   "source": "books/tabari.txt",
+   "english": "Ibn Abbas, as is reported of him, used to read it: \"and on those who are burdened with it\"."
+  },
+  {
+   "place": "2:283",
+   "who": "Ibn Abbas",
+   "quote": "عن ابن عباس، أنه قرأ: «فإن لم تجدوا كتابا»",
+   "source": "books/tabari.txt",
+   "english": "From Ibn Abbas, that he read: \"and if you do not find writing\" (not \"a scribe\")."
+  },
+  {
+   "place": "2:240",
+   "who": "Ibn Masud (Abd Allah)",
+   "quote": "ودليله قراءة (عبد الله): (فالوصية لأزواجهم متاعا)",
+   "source": "books/hujja.txt",
+   "english": "Its proof is the reading of Abd Allah: \"then the bequest is for their wives, as support\"."
+  },
+  {
+   "place": "5:95",
+   "who": "Ibn Masud (Abd Allah)",
+   "quote": "وقد ذكر أن ذلك في قراءة عبد الله: (فجزاؤه",
+   "source": "books/tabari.txt",
+   "english": "It is reported that in the reading of Abd Allah it is: \"then its recompense is ...\""
+  }
+ ]
+}

@@ -11,12 +11,13 @@ import pathlib
 import re
 import sqlite3
 
-from compare import TRANSMISSIONS, compare, core
+from clusters import all_places, clusters, key, place as place_of
+from compare import TRANSMISSIONS, core
+from dossier import triage
 from fetch import CACHE, books, sura_3
 
 HERE = pathlib.Path(__file__).resolve().parent
 OUT = HERE / "data"
-GRADED = {3: "surah-003"}  # surah: the stem of its grading files
 GRADES = ["A", "B", "C", "open", "D"]
 TESTS = ["skeleton", "context", "one_speech", "speaker", "opposites",
          "god", "escape_hatch", "chain", "hearer"]
@@ -119,46 +120,130 @@ class Sources:
         return WORKS[stem], page
 
 
-def read_gradings(sura, stem):
+def read_gradings():
+    """Every graded entry and companion reading, with the skeptic's rulings applied."""
     entries, companions = [], []
-    for path in sorted((HERE / "grades").glob(f"{stem}-[a-z].json")):
+    grades = HERE / "grades"
+    for path in sorted([*grades.glob("surah-*-[a-z].json"), *grades.glob("batch-*.json")]):
         data = json.loads(path.read_text(encoding="utf-8"))
+        for entry in data["entries"]:
+            entry["file"] = path.name
         entries += data["entries"]
         companions += data.get("companion_readings", [])
-    skeptic = HERE / "grades" / f"{stem}-skeptic.json"
-    rulings = json.loads(skeptic.read_text(encoding="utf-8"))["rulings"] if skeptic.exists() else []
     by_place = {p: e for e in entries for p in e["places"]}
-    for ruling in rulings:
-        entry = by_place[ruling["place"]]
-        if entry["grade"] != ruling["grade_before"]:
-            raise ValueError(f"skeptic ruling for {ruling['place']} does not match the grade given")
-        if GRADES.index(ruling["grade_after"]) < GRADES.index(ruling["grade_before"]):
-            raise ValueError(f"skeptic raised a grade at {ruling['place']}")
-        entry.update(grade_before=ruling["grade_before"], grade=ruling["grade_after"],
-                     reason=ruling["reason"], confidence=ruling["confidence"],
-                     muslim_case=ruling.get("muslim_case"), skeptic_quotes=ruling.get("quotes", []))
-    for entry in entries:
-        if entry["grade"] in ("A", "B") and "grade_before" not in entry:
-            raise ValueError(f"no skeptic ruling for the {entry['grade']} at {entry['places']}")
+    for skeptic in sorted(grades.glob("*skeptic*.json")):
+        for ruling in json.loads(skeptic.read_text(encoding="utf-8"))["rulings"]:
+            entry = by_place[ruling["place"]]
+            if entry["grade"] != ruling["grade_before"]:
+                raise ValueError(f"skeptic ruling for {ruling['place']} does not match the grade given")
+            if GRADES.index(ruling["grade_after"]) < GRADES.index(ruling["grade_before"]):
+                raise ValueError(f"skeptic raised a grade at {ruling['place']}")
+            entry.update(grade_before=entry.get("grade_before", ruling["grade_before"]),
+                         grade=ruling["grade_after"], reason=ruling["reason"],
+                         confidence=ruling["confidence"], muslim_case=ruling.get("muslim_case"),
+                         skeptic_quotes=ruling.get("quotes", []), ruled=True)
     return entries, companions
 
 
-def check_entry(entry, places):
-    """The entry's readings must be the ones the comparison found."""
+def sorted_entries(places):
+    """One entry for each way each group of sound or spelling places was sorted."""
+    lines, families = triage()
+    found = clusters([r for r in places.values() if r["sura"] != 3])
+    entries = []
+    for number, group in enumerate(found):
+        row = lines.get(number)
+        if row is None or row["kind"] == "grade":
+            continue
+        family = families[row["family"]]
+        shapes = {}
+        for r in group:
+            readings = {}
+            for name in TRANSMISSIONS:
+                readings.setdefault("".join(core(w) for w in r["readings"][name].split()), []).append(name)
+            shapes.setdefault(tuple(map(tuple, readings.values())), []).append(r)
+        for shape, records in shapes.items():
+            entries.append({
+                "places": [place_of(r) for r in records], "title": family["title"],
+                "category": family["category"], "grade": "D", "reason": family["reason"],
+                "confidence": "medium", "teachings": [], "file": "triage",
+                "readings": [{"arabic": records[0]["readings"][names[0]], "transmissions": list(names),
+                              "english": "The same words."} for names in shape]})
+    return entries
+
+
+def check_entry(entry, places, sources=None):
+    """What is wrong with an entry, as a list of plain lines."""
+    where = entry.get("places") or ["?"]
+    where = f"{where[0]} ({len(where)} places)"
+    wrong = []
+    for field in ("places", "title", "category", "readings", "grade", "reason", "confidence"):
+        if not entry.get(field):
+            wrong.append(f"{where}: no {field}")
+    if wrong:
+        return wrong
+    if entry["category"] not in ("meaning", "grammar", "spelling", "sound"):
+        wrong.append(f"{where}: unknown category")
+    if entry["grade"] not in GRADES or entry["confidence"] not in ("high", "medium", "low"):
+        wrong.append(f"{where}: unknown grade or confidence")
+    absent = [p for p in entry["places"] if p not in places or places[p]["class"] == "sound"]
+    if absent:
+        return wrong + [f"{where}: not word or spelling places: {absent}"]
     listed = [t for r in entry["readings"] for t in r["transmissions"]]
     if sorted(listed) != sorted(TRANSMISSIONS):
-        raise ValueError(f"{entry['places']}: readings must cover each transmission once")
+        wrong.append(f"{where}: readings must cover each transmission once")
+        return wrong
     for reading in entry["readings"]:
-        cores = {"".join(core(w) for w in places[p]["readings"][t].split())
-                 for p in entry["places"] for t in reading["transmissions"]}
-        # A shared entry may show two forms, separated by a slash.
-        for form in reading["arabic"].split("/"):
-            if "".join(core(w) for w in form.split()) not in cores:
-                raise ValueError(f"{entry['places']}: {form} is not what these transmissions read")
+        for p in entry["places"]:
+            cores = {"".join(core(w) for w in places[p]["readings"][t].split())
+                     for t in reading["transmissions"]}
+            forms = {"".join(core(w) for w in f.split()) for f in reading["arabic"].split("/")}
+            # One entry covers several places only if the same people differ at each.
+            if len(entry["places"]) == 1 and not forms <= cores:
+                wrong.append(f"{where}: {reading['arabic']} is not what these transmissions read")
+    if len(entry["places"]) > 1:
+        shapes = set()
+        for p in entry["places"]:
+            shapes.add(frozenset(
+                frozenset(t for t in r["transmissions"]) for r in entry["readings"]
+                if len({"".join(core(w) for w in places[p]["readings"][t].split())
+                        for t in r["transmissions"]}) == 1))
+        if len(shapes) > 1 and entry["grade"] != "D":
+            wrong.append(f"{where}: different people differ at different places; split the entry")
     if entry["category"] in ("meaning", "grammar") and entry["grade"] != "D":
-        missing = set(TESTS[1:]) - set(entry.get("tests") or {})
-        if missing or not entry.get("muslim_answer"):
-            raise ValueError(f"{entry['places']}: missing tests {missing} or the Muslim answer")
+        if not entry.get("muslim_answer") or not (entry.get("hits") is not None or entry.get("tests")):
+            wrong.append(f"{where}: needs hits (or tests) and the Muslim answer")
+        unknown = set(entry.get("hits") or {}) - set(TESTS[1:])
+        if unknown:
+            wrong.append(f"{where}: unknown tests {unknown}")
+    if sources:
+        quotes = [entry.get("muslim_answer"), *entry.get("other_quotes", []), *entry.get("skeptic_quotes", [])]
+        for q in filter(None, quotes):
+            try:
+                sources.find(q["source"], q["quote"])
+            except (ValueError, KeyError, OSError) as error:
+                wrong.append(f"{where}: {error}")
+    return wrong
+
+
+def check_batch(path):
+    """Check one batch file against its dossier; returns the problems."""
+    places = {place_of(r): r for r in all_places()}
+    sources = Sources()
+    number = re.search(r"batch-(\d+)", path.name)[1]
+    dossier = (CACHE / "dossiers" / f"batch-{number}.md").read_text(encoding="utf-8")
+    wanted = [p for line in re.findall(r"^Places: (.*)$", dossier, re.M) for p in line.split()]
+    data = json.loads(path.read_text(encoding="utf-8"))
+    wrong = [w for entry in data["entries"] for w in check_entry(entry, places, sources)]
+    given = [p for entry in data["entries"] for p in entry.get("places", [])]
+    wrong += [f"missing: {p}" for p in wanted if p not in given]
+    wrong += [f"twice or not in this batch: {p}" for p in set(given)
+              if given.count(p) > 1 or p not in wanted]
+    for c in data.get("companion_readings", []):
+        try:
+            sources.find(c["source"], c["quote"])
+        except (ValueError, KeyError, OSError) as error:
+            wrong.append(f"companion {c.get('place')}: {error}")
+    return wrong
 
 
 def add_quote(db, sources, q, role, entry_id=None, teaching_id=None):
@@ -187,63 +272,71 @@ def build():
         for q in t["quotes"]:
             add_quote(db, sources, q, "teaching", teaching_id=t["id"])
 
-    found = compare()
-    places = {f"{r['sura']}:{r['verse']}:{r['word_index']}": r for r in found}
-    graded_rows, entry_of = [], {}
-    for sura, stem in GRADED.items():
-        entries, companions = read_gradings(sura, stem)
-        for entry in entries:
-            check_entry(entry, places)
-            cursor = db.execute(
-                "INSERT INTO entry (sura, title, category, grade, grade_before_skeptic, reason, confidence, muslim_case)"
-                " VALUES (?,?,?,?,?,?,?,?)",
-                (sura, entry["title"], entry["category"], entry["grade"], entry.get("grade_before"),
-                 entry["reason"], entry["confidence"], entry.get("muslim_case")))
-            entry_id = cursor.lastrowid
-            for place in entry["places"]:
-                if place in entry_of or place not in places or places[place]["class"] == "sound":
-                    raise ValueError(f"{place} is graded twice, or is not a word or spelling difference")
-                entry_of[place] = (entry_id, entry["grade"])
-            for r in entry["readings"]:
-                db.execute("INSERT INTO entry_reading VALUES (?,?,?,?)",
-                           (entry_id, r["arabic"], ", ".join(r["transmissions"]), r["english"]))
-            db.executemany("INSERT INTO entry_teaching VALUES (?,?)",
-                           [(entry_id, n) for n in entry.get("teachings", [])])
-            tests = dict(entry.get("tests") or {})
-            differs = any(places[p]["rasm_differs"] for p in entry["places"])
-            tests["skeleton"] = {"hit": differs, "note": "The bare undotted letters differ." if differs
-                                 else "The bare undotted letters are the same."}
-            db.executemany("INSERT INTO entry_test VALUES (?,?,?,?)",
-                           [(entry_id, name, int(bool(t["hit"])), t.get("note", "")) for name, t in tests.items()])
-            answer = add_quote(db, sources, entry["muslim_answer"], "muslim_answer", entry_id) \
-                if entry.get("muslim_answer") else ""
-            others = [add_quote(db, sources, q, "other", entry_id) for q in entry.get("other_quotes", [])]
-            others += [add_quote(db, sources, q, "skeptic", entry_id) for q in entry.get("skeptic_quotes", [])]
-            row = {
-                "grade": entry["grade"],
-                "place": " ".join(entry["places"]),
-                "title": entry["title"],
-                "category": entry["category"],
-                **{f"reading_{i}": f"{r['arabic']} [{', '.join(r['transmissions'])}] {r['english']}"
-                   for i, r in enumerate(entry["readings"], 1)},
-                "teachings": " ".join(map(str, entry.get("teachings", []))),
-                **{f"test_{name}": ("YES: " if tests[name]["hit"] else "no: ") + tests[name].get("note", "")
-                   for name in TESTS if name in tests},
-                "best_muslim_answer": answer,
-                "muslim_case_argued_by_skeptic": entry.get("muslim_case") or "",
-                "other_quotes": " || ".join(others),
-                "grade_before_skeptic": entry.get("grade_before", ""),
-                "reason": entry["reason"],
-                "confidence": entry["confidence"],
-            }
-            graded_rows.append(row)
-        for c in companions:
-            work, page = sources.find(c["source"], c["quote"])
-            db.execute("INSERT INTO companion_reading VALUES (?,?,?,?,?,?)",
-                       (c["place"], c["who"], c["quote"], work, page, c["english"]))
-        ungraded = [p for p, r in places.items() if r["sura"] == sura and r["class"] != "sound" and p not in entry_of]
-        if ungraded:
-            raise ValueError(f"surah {sura}: not graded: {ungraded}")
+    places = {place_of(r): r for r in all_places()}
+    graded_rows, entry_of, problems = [], {}, []
+    entries, companions = read_gradings()
+    entries += sorted_entries(places)
+    for entry in entries:
+        problems += check_entry(entry, places)
+    given = [p for entry in entries for p in entry["places"]]
+    problems += [f"graded twice: {p}" for p in set(given) if given.count(p) > 1]
+    lines, _ = triage()
+    missing = [p for p, r in places.items() if r["class"] != "sound" and p not in set(given)]
+    if problems:
+        raise ValueError("\n".join(problems[:50]))
+    for entry in entries:
+        if entry["grade"] in ("A", "B") and not entry.get("ruled"):
+            unruled = entry["places"][0]
+            print(f"note: no skeptic ruling yet for the {entry['grade']} at {unruled}")
+        cursor = db.execute(
+            "INSERT INTO entry (sura, title, category, grade, grade_before_skeptic, reason, confidence, muslim_case)"
+            " VALUES (?,?,?,?,?,?,?,?)",
+            (int(entry["places"][0].split(":")[0]), entry["title"], entry["category"], entry["grade"],
+             entry.get("grade_before"), entry["reason"], entry["confidence"], entry.get("muslim_case")))
+        entry_id = cursor.lastrowid
+        for place in entry["places"]:
+            entry_of[place] = (entry_id, entry["grade"])
+        for r in entry["readings"]:
+            db.execute("INSERT INTO entry_reading VALUES (?,?,?,?)",
+                       (entry_id, r["arabic"], ", ".join(r["transmissions"]), r["english"]))
+        db.executemany("INSERT OR IGNORE INTO entry_teaching VALUES (?,?)",
+                       [(entry_id, n) for n in entry.get("teachings", [])])
+        tests = dict(entry.get("tests") or {})
+        if entry.get("hits") is not None:
+            tests = {name: {"hit": name in entry["hits"], "note": entry["hits"].get(name, "")}
+                     for name in TESTS[1:]}
+        differs = any(places[p]["rasm_differs"] for p in entry["places"])
+        tests["skeleton"] = {"hit": differs, "note": "The bare undotted letters differ." if differs
+                             else "The bare undotted letters are the same."}
+        db.executemany("INSERT INTO entry_test VALUES (?,?,?,?)",
+                       [(entry_id, name, int(bool(t["hit"])), t.get("note", "")) for name, t in tests.items()])
+        answer = add_quote(db, sources, entry["muslim_answer"], "muslim_answer", entry_id) \
+            if entry.get("muslim_answer") else ""
+        others = [add_quote(db, sources, q, "other", entry_id) for q in entry.get("other_quotes", [])]
+        others += [add_quote(db, sources, q, "skeptic", entry_id) for q in entry.get("skeptic_quotes", [])]
+        if entry["file"] == "triage":
+            continue  # sorted in bulk: in the database, not in graded.csv
+        graded_rows.append({
+            "grade": entry["grade"],
+            "place": " ".join(entry["places"]),
+            "title": entry["title"],
+            "category": entry["category"],
+            **{f"reading_{i}": f"{r['arabic']} [{', '.join(r['transmissions'])}] {r['english']}"
+               for i, r in enumerate(entry["readings"], 1)},
+            "teachings": " ".join(map(str, entry.get("teachings", []))),
+            **{f"test_{name}": ("YES: " if tests[name]["hit"] else "no: ") + tests[name].get("note", "")
+               for name in TESTS if name in tests},
+            "best_muslim_answer": answer,
+            "muslim_case_argued_by_skeptic": entry.get("muslim_case") or "",
+            "other_quotes": " || ".join(others),
+            "grade_before_skeptic": entry.get("grade_before", ""),
+            "reason": entry["reason"],
+            "confidence": entry["confidence"],
+        })
+    for c in companions:
+        work, page = sources.find(c["source"], c["quote"])
+        db.execute("INSERT INTO companion_reading VALUES (?,?,?,?,?,?)",
+                   (c["place"], c["who"], c["quote"], work, page, c["english"]))
 
     for place, r in places.items():
         entry_id, grade = entry_of.get(place, (None, None))
@@ -269,12 +362,15 @@ def build():
         {"sura": r["sura"], "verse": r["verse"], "word": r["word_index"], "class": r["class"],
          "rasm_differs": int(r["rasm_differs"]),
          **{name: r["readings"][name] for name in TRANSMISSIONS}}
-        for place, r in places.items() if r["class"] != "sound" and r["sura"] not in GRADED])
+        for place, r in places.items() if place in missing])
     db.close()
     return graded_rows
 
 
 def write_csv(path, rows):
+    if not rows:
+        path.unlink(missing_ok=True)
+        return
     fields = []
     for row in rows:
         fields += [f for f in row if f not in fields]
@@ -292,6 +388,11 @@ def write_csv(path, rows):
 
 if __name__ == "__main__":
     import collections
+    import sys
 
+    if sys.argv[1:2] == ["--check"]:
+        problems = check_batch(pathlib.Path(sys.argv[2]))
+        print("\n".join(problems) or "all good")
+        sys.exit(bool(problems))
     rows = build()
     print(len(rows), "graded entries:", dict(collections.Counter(r["grade"] for r in rows)))

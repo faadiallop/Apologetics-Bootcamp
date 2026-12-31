@@ -1,0 +1,3171 @@
+{
+ "families": {
+  "long-a-written": {
+   "category": "spelling",
+   "title": "Long a written with or without the letter alef",
+   "reason": "The word is said the same way. Some printed texts write the long a as a full alef and others as a small mark above the line."
+  },
+  "extra-silent-letter": {
+   "category": "spelling",
+   "title": "An extra or full-size letter in the writing only",
+   "reason": "One text writes an alef or a ya that another leaves out or draws small. The word is said the same way."
+  },
+  "open-or-tied-t": {
+   "category": "spelling",
+   "title": "The final t written in its open or its tied form",
+   "reason": "The word \"word\" (kalima) is singular with the same ending in both; only the shape of its last letter differs."
+  },
+  "two-hamzas-meet": {
+   "category": "sound",
+   "title": "Two hamzas meeting across two words",
+   "reason": "One word ends in a hamza and the next begins with one. Some readers drop or soften one of the two. Both words, and their endings, stay the same."
+  },
+  "hamza-softened": {
+   "category": "sound",
+   "title": "A hamza softened, or turned into a long vowel or a glide",
+   "reason": "The same word in the same form, with its hamza sounded lightly or replaced by a long vowel, a w or a y."
+  },
+  "hamza-dropped-vowel-moved": {
+   "category": "sound",
+   "title": "A hamza dropped and its vowel passed to the letter before",
+   "reason": "The same word in the same form. The hamza is not sounded, and its vowel moves to the letter before it. This covers \"the Qur'an\", \"now\" and \"ask\"."
+  },
+  "prophet-hamza": {
+   "category": "sound",
+   "title": "\"Prophet\" said with or without a hamza",
+   "reason": "Nafi says the words for prophet, prophets and prophethood with a hamza and the others without one. Number and case are the same in both."
+  },
+  "hamza-in-arjih": {
+   "category": "sound",
+   "title": "\"Put him off\" said with or without a hamza",
+   "reason": "The same command to the same person. The verb is said with or without its hamza, and the vowel of \"him\" is long, short or silent."
+  },
+  "consonants-swapped": {
+   "category": "sound",
+   "title": "\"Despair\" with two of its consonants in the other order",
+   "reason": "Bazzi puts the hamza before the y and softens it. The verb, person and tense are the same."
+  },
+  "imala": {
+   "category": "sound",
+   "title": "A long a leaned towards an e sound",
+   "reason": "The same word in the same form; only the colour of its a vowels changes."
+  },
+  "letters-run-together": {
+   "category": "sound",
+   "title": "A letter merged into its neighbour, or kept apart",
+   "reason": "Two neighbouring letters, inside one word or across two words, are run together or said apart. Where this hides a last vowel in Susi, it is only because the word runs into the next. The word and its form are the same."
+  },
+  "t-dropped-or-merged": {
+   "category": "sound",
+   "title": "A verb's extra t dropped or merged",
+   "reason": "These verbs begin with, or contain, a t that some readers drop and others merge into the letter beside it; a vowel next to it may shift. The verb form, person and tense are the same."
+  },
+  "n-single-or-double": {
+   "category": "sound",
+   "title": "A letter said single or double in the same word",
+   "reason": "The same word in the same form, with one letter lightened or doubled, or a double letter split."
+  },
+  "last-ya": {
+   "category": "sound",
+   "title": "A final long i sounded or left off",
+   "reason": "The same word in the same form. Some readers sound its final long i and others leave it off, always or only when stopping."
+  },
+  "joining-vowel": {
+   "category": "sound",
+   "title": "The vowel that joins two words",
+   "reason": "A word ending in a silent letter takes a short i or a short u only to join it to the next word. The vowel carries no grammar."
+  },
+  "inner-vowel-noun": {
+   "category": "sound",
+   "title": "The same noun with another short vowel inside it",
+   "reason": "Only a short vowel inside the noun changes, or is dropped. The noun, its number and its case are the same in both."
+  },
+  "inner-vowel-verb": {
+   "category": "sound",
+   "title": "The same verb with another short vowel inside it",
+   "reason": "Only the vowel of the verb's middle letter changes. The verb, person, tense and voice are the same in both."
+  },
+  "vowel-lightened": {
+   "category": "sound",
+   "title": "A short vowel lightened inside the word",
+   "reason": "The same command, \"show\", with the short vowel of its r lightened or dropped. The person and mood are the same."
+  },
+  "ni-imma": {
+   "category": "sound",
+   "title": "\"How excellent\" said with a full or a silent vowel",
+   "reason": "The same word of praise with its second letter vowelled or lightened; nothing else changes."
+  },
+  "ra-uf": {
+   "category": "sound",
+   "title": "\"Kind\" with a long or a short u",
+   "reason": "The same describing word (ra'uf), with the same case, with its u long or short."
+  },
+  "name-forms": {
+   "category": "sound",
+   "title": "A proper name said in another form",
+   "reason": "The same angel or prophet is named: Gabriel, Michael or Zechariah in different spoken forms."
+  },
+  "ka-ayyin": {
+   "category": "sound",
+   "title": "\"How many\" in two spoken forms",
+   "reason": "The same word for \"how many a\", in two spoken forms."
+  },
+  "uff": {
+   "category": "sound",
+   "title": "The cry \"uff\" with different endings",
+   "reason": "The same cry of annoyance, with three different endings."
+  },
+  "hasha": {
+   "category": "sound",
+   "title": "\"God forbid\" with a long or a short last a",
+   "reason": "The same expression (hasha), with its last a long or short."
+  },
+  "pronoun-vowel": {
+   "category": "sound",
+   "title": "The vowel of a joined pronoun",
+   "reason": "The same pronoun, with its vowel long, short or silent, and no change in whom it stands for."
+  },
+  "pause-form": {
+   "category": "sound",
+   "title": "Hafs stops where the others join",
+   "reason": "Hafs makes a short pause after this word, so his text leaves off the n sound the others join with. The word and its case are the same."
+  },
+  "data-flaw": {
+   "category": "sound",
+   "title": "A mark in the digital text, not a reading",
+   "reason": "The eight texts do not show two different words here. One text leaves out or adds a small mark, or draws the same letter with another computer character."
+  },
+  "data-flaw-allati": {
+   "category": "sound",
+   "title": "\"Those women who\" written without its long a in the Warsh text",
+   "reason": "Only the digital Warsh text leaves out the long a, which makes the plural look like the singular \"she who\". The plural words around it show that the plural is meant, so this looks like a way of writing in that text and not another reading."
+  }
+ },
+ "lines": [
+  {
+   "n": 0,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 1,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 2,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 3,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 4,
+   "kind": "spelling",
+   "family": "long-a-written"
+  },
+  {
+   "n": 5,
+   "kind": "sound",
+   "family": "two-hamzas-meet"
+  },
+  {
+   "n": 6,
+   "kind": "sound",
+   "family": "two-hamzas-meet"
+  },
+  {
+   "n": 7,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 8,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 9,
+   "kind": "spelling",
+   "family": "long-a-written"
+  },
+  {
+   "n": 10,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 11,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 12,
+   "kind": "sound",
+   "family": "letters-run-together"
+  },
+  {
+   "n": 13,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 14,
+   "kind": "sound",
+   "family": "imala"
+  },
+  {
+   "n": 15,
+   "kind": "spelling",
+   "family": "long-a-written"
+  },
+  {
+   "n": 16,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 17,
+   "kind": "sound",
+   "family": "prophet-hamza"
+  },
+  {
+   "n": 18,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 19,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 20,
+   "kind": "sound",
+   "family": "hamza-softened"
+  },
+  {
+   "n": 21,
+   "kind": "sound",
+   "family": "hamza-dropped-vowel-moved"
+  },
+  {
+   "n": 22,
+   "kind": "sound",
+   "family": "hamza-softened"
+  },
+  {
+   "n": 23,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 24,
+   "kind": "sound",
+   "family": "letters-run-together"
+  },
+  {
+   "n": 25,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 26,
+   "kind": "sound",
+   "family": "letters-run-together"
+  },
+  {
+   "n": 27,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 28,
+   "kind": "spelling",
+   "family": "long-a-written"
+  },
+  {
+   "n": 29,
+   "kind": "sound",
+   "family": "t-dropped-or-merged"
+  },
+  {
+   "n": 30,
+   "kind": "grade",
+   "law": true
+  },
+  {
+   "n": 31,
+   "kind": "sound",
+   "family": "inner-vowel-noun"
+  },
+  {
+   "n": 32,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 33,
+   "kind": "sound",
+   "family": "name-forms"
+  },
+  {
+   "n": 34,
+   "kind": "sound",
+   "family": "name-forms"
+  },
+  {
+   "n": 35,
+   "kind": "sound",
+   "family": "name-forms"
+  },
+  {
+   "n": 36,
+   "kind": "spelling",
+   "family": "long-a-written"
+  },
+  {
+   "n": 37,
+   "kind": "spelling",
+   "family": "long-a-written"
+  },
+  {
+   "n": 38,
+   "kind": "spelling",
+   "family": "long-a-written"
+  },
+  {
+   "n": 39,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 40,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 41,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 42,
+   "kind": "spelling",
+   "family": "long-a-written"
+  },
+  {
+   "n": 43,
+   "kind": "spelling",
+   "family": "long-a-written"
+  },
+  {
+   "n": 44,
+   "kind": "grade",
+   "law": true
+  },
+  {
+   "n": 45,
+   "kind": "sound",
+   "family": "letters-run-together"
+  },
+  {
+   "n": 46,
+   "kind": "spelling",
+   "family": "long-a-written"
+  },
+  {
+   "n": 47,
+   "kind": "sound",
+   "family": "vowel-lightened"
+  },
+  {
+   "n": 48,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 49,
+   "kind": "sound",
+   "family": "two-hamzas-meet"
+  },
+  {
+   "n": 50,
+   "kind": "sound",
+   "family": "prophet-hamza"
+  },
+  {
+   "n": 51,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 52,
+   "kind": "sound",
+   "family": "ra-uf"
+  },
+  {
+   "n": 53,
+   "kind": "spelling",
+   "family": "long-a-written"
+  },
+  {
+   "n": 54,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 55,
+   "kind": "spelling",
+   "family": "long-a-written"
+  },
+  {
+   "n": 56,
+   "kind": "sound",
+   "family": "joining-vowel"
+  },
+  {
+   "n": 57,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 58,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 59,
+   "kind": "sound",
+   "family": "prophet-hamza"
+  },
+  {
+   "n": 60,
+   "kind": "sound",
+   "family": "imala"
+  },
+  {
+   "n": 61,
+   "kind": "grade",
+   "law": true
+  },
+  {
+   "n": 62,
+   "kind": "grade",
+   "law": true
+  },
+  {
+   "n": 63,
+   "kind": "grade",
+   "law": true
+  },
+  {
+   "n": 64,
+   "kind": "grade",
+   "law": true
+  },
+  {
+   "n": 65,
+   "kind": "sound",
+   "family": "hamza-dropped-vowel-moved"
+  },
+  {
+   "n": 66,
+   "kind": "grade",
+   "law": true
+  },
+  {
+   "n": 67,
+   "kind": "sound",
+   "family": "last-ya"
+  },
+  {
+   "n": 68,
+   "kind": "sound",
+   "family": "hamza-dropped-vowel-moved"
+  },
+  {
+   "n": 69,
+   "kind": "sound",
+   "family": "inner-vowel-noun"
+  },
+  {
+   "n": 70,
+   "kind": "grade",
+   "law": true
+  },
+  {
+   "n": 71,
+   "kind": "grade",
+   "law": true
+  },
+  {
+   "n": 72,
+   "kind": "sound",
+   "family": "letters-run-together"
+  },
+  {
+   "n": 73,
+   "kind": "sound",
+   "family": "ra-uf"
+  },
+  {
+   "n": 74,
+   "kind": "grade",
+   "law": true
+  },
+  {
+   "n": 75,
+   "kind": "spelling",
+   "family": "long-a-written"
+  },
+  {
+   "n": 76,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 77,
+   "kind": "grade",
+   "law": true
+  },
+  {
+   "n": 78,
+   "kind": "spelling",
+   "family": "long-a-written"
+  },
+  {
+   "n": 79,
+   "kind": "sound",
+   "family": "hamza-softened"
+  },
+  {
+   "n": 80,
+   "kind": "grade",
+   "law": true
+  },
+  {
+   "n": 81,
+   "kind": "spelling",
+   "family": "long-a-written"
+  },
+  {
+   "n": 82,
+   "kind": "spelling",
+   "family": "long-a-written"
+  },
+  {
+   "n": 83,
+   "kind": "grade",
+   "law": true
+  },
+  {
+   "n": 84,
+   "kind": "grade",
+   "law": true
+  },
+  {
+   "n": 85,
+   "kind": "grade",
+   "law": true
+  },
+  {
+   "n": 86,
+   "kind": "grade",
+   "law": true
+  },
+  {
+   "n": 87,
+   "kind": "spelling",
+   "family": "long-a-written"
+  },
+  {
+   "n": 88,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 89,
+   "kind": "sound",
+   "family": "prophet-hamza"
+  },
+  {
+   "n": 90,
+   "kind": "sound",
+   "family": "inner-vowel-verb"
+  },
+  {
+   "n": 91,
+   "kind": "sound",
+   "family": "prophet-hamza"
+  },
+  {
+   "n": 92,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 93,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 94,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 95,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 96,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 97,
+   "kind": "sound",
+   "family": "letters-run-together"
+  },
+  {
+   "n": 98,
+   "kind": "sound",
+   "family": "letters-run-together"
+  },
+  {
+   "n": 99,
+   "kind": "spelling",
+   "family": "long-a-written"
+  },
+  {
+   "n": 100,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 101,
+   "kind": "sound",
+   "family": "vowel-lightened"
+  },
+  {
+   "n": 102,
+   "kind": "sound",
+   "family": "inner-vowel-noun"
+  },
+  {
+   "n": 103,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 104,
+   "kind": "sound",
+   "family": "inner-vowel-noun"
+  },
+  {
+   "n": 105,
+   "kind": "sound",
+   "family": "inner-vowel-noun"
+  },
+  {
+   "n": 106,
+   "kind": "spelling",
+   "family": "long-a-written"
+  },
+  {
+   "n": 107,
+   "kind": "sound",
+   "family": "ni-imma"
+  },
+  {
+   "n": 108,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 109,
+   "kind": "sound",
+   "family": "inner-vowel-verb"
+  },
+  {
+   "n": 110,
+   "kind": "spelling",
+   "family": "long-a-written"
+  },
+  {
+   "n": 111,
+   "kind": "grade",
+   "law": true
+  },
+  {
+   "n": 112,
+   "kind": "sound",
+   "family": "inner-vowel-noun"
+  },
+  {
+   "n": 113,
+   "kind": "sound",
+   "family": "t-dropped-or-merged"
+  },
+  {
+   "n": 114,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 115,
+   "kind": "spelling",
+   "family": "long-a-written"
+  },
+  {
+   "n": 116,
+   "kind": "grade",
+   "law": true
+  },
+  {
+   "n": 117,
+   "kind": "grade",
+   "law": true
+  },
+  {
+   "n": 118,
+   "kind": "grade",
+   "law": true
+  },
+  {
+   "n": 119,
+   "kind": "grade",
+   "law": true
+  },
+  {
+   "n": 120,
+   "kind": "sound",
+   "family": "hamza-softened"
+  },
+  {
+   "n": 121,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 122,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 123,
+   "kind": "sound",
+   "family": "t-dropped-or-merged"
+  },
+  {
+   "n": 124,
+   "kind": "sound",
+   "family": "two-hamzas-meet"
+  },
+  {
+   "n": 125,
+   "kind": "sound",
+   "family": "two-hamzas-meet"
+  },
+  {
+   "n": 126,
+   "kind": "grade",
+   "law": true
+  },
+  {
+   "n": 127,
+   "kind": "spelling",
+   "family": "long-a-written"
+  },
+  {
+   "n": 128,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 129,
+   "kind": "grade",
+   "law": true
+  },
+  {
+   "n": 130,
+   "kind": "spelling",
+   "family": "long-a-written"
+  },
+  {
+   "n": 131,
+   "kind": "grade",
+   "law": true
+  },
+  {
+   "n": 132,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 133,
+   "kind": "sound",
+   "family": "data-flaw-allati"
+  },
+  {
+   "n": 134,
+   "kind": "sound",
+   "family": "inner-vowel-noun"
+  },
+  {
+   "n": 135,
+   "kind": "sound",
+   "family": "n-single-or-double"
+  },
+  {
+   "n": 136,
+   "kind": "grade",
+   "law": true
+  },
+  {
+   "n": 137,
+   "kind": "sound",
+   "family": "two-hamzas-meet"
+  },
+  {
+   "n": 138,
+   "kind": "sound",
+   "family": "two-hamzas-meet"
+  },
+  {
+   "n": 139,
+   "kind": "sound",
+   "family": "data-flaw-allati"
+  },
+  {
+   "n": 140,
+   "kind": "grade",
+   "law": true
+  },
+  {
+   "n": 141,
+   "kind": "grade",
+   "law": true
+  },
+  {
+   "n": 142,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 143,
+   "kind": "sound",
+   "family": "hamza-dropped-vowel-moved"
+  },
+  {
+   "n": 144,
+   "kind": "grade",
+   "law": true
+  },
+  {
+   "n": 145,
+   "kind": "sound",
+   "family": "letters-run-together"
+  },
+  {
+   "n": 146,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 147,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 148,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 149,
+   "kind": "sound",
+   "family": "two-hamzas-meet"
+  },
+  {
+   "n": 150,
+   "kind": "sound",
+   "family": "two-hamzas-meet"
+  },
+  {
+   "n": 151,
+   "kind": "spelling",
+   "family": "long-a-written"
+  },
+  {
+   "n": 152,
+   "kind": "sound",
+   "family": "joining-vowel"
+  },
+  {
+   "n": 153,
+   "kind": "sound",
+   "family": "joining-vowel"
+  },
+  {
+   "n": 154,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 155,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 156,
+   "kind": "sound",
+   "family": "hamza-dropped-vowel-moved"
+  },
+  {
+   "n": 157,
+   "kind": "grade",
+   "law": true
+  },
+  {
+   "n": 158,
+   "kind": "grade",
+   "law": true
+  },
+  {
+   "n": 159,
+   "kind": "sound",
+   "family": "hamza-softened"
+  },
+  {
+   "n": 160,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 161,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 162,
+   "kind": "grade",
+   "law": true
+  },
+  {
+   "n": 163,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 164,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 165,
+   "kind": "sound",
+   "family": "inner-vowel-noun"
+  },
+  {
+   "n": 166,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 167,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 168,
+   "kind": "sound",
+   "family": "vowel-lightened"
+  },
+  {
+   "n": 169,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 170,
+   "kind": "spelling",
+   "family": "long-a-written"
+  },
+  {
+   "n": 171,
+   "kind": "sound",
+   "family": "inner-vowel-noun"
+  },
+  {
+   "n": 172,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 173,
+   "kind": "grade",
+   "law": true
+  },
+  {
+   "n": 174,
+   "kind": "grade",
+   "law": true
+  },
+  {
+   "n": 175,
+   "kind": "spelling",
+   "family": "long-a-written"
+  },
+  {
+   "n": 176,
+   "kind": "sound",
+   "family": "two-hamzas-meet"
+  },
+  {
+   "n": 177,
+   "kind": "spelling",
+   "family": "long-a-written"
+  },
+  {
+   "n": 178,
+   "kind": "spelling",
+   "family": "long-a-written"
+  },
+  {
+   "n": 179,
+   "kind": "sound",
+   "family": "letters-run-together"
+  },
+  {
+   "n": 180,
+   "kind": "sound",
+   "family": "inner-vowel-noun"
+  },
+  {
+   "n": 181,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 182,
+   "kind": "sound",
+   "family": "inner-vowel-noun"
+  },
+  {
+   "n": 183,
+   "kind": "sound",
+   "family": "inner-vowel-noun"
+  },
+  {
+   "n": 184,
+   "kind": "sound",
+   "family": "inner-vowel-noun"
+  },
+  {
+   "n": 185,
+   "kind": "grade",
+   "law": true
+  },
+  {
+   "n": 186,
+   "kind": "sound",
+   "family": "joining-vowel"
+  },
+  {
+   "n": 187,
+   "kind": "sound",
+   "family": "imala"
+  },
+  {
+   "n": 188,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 189,
+   "kind": "sound",
+   "family": "letters-run-together"
+  },
+  {
+   "n": 190,
+   "kind": "spelling",
+   "family": "long-a-written"
+  },
+  {
+   "n": 191,
+   "kind": "grade",
+   "law": true
+  },
+  {
+   "n": 192,
+   "kind": "sound",
+   "family": "inner-vowel-noun"
+  },
+  {
+   "n": 193,
+   "kind": "spelling",
+   "family": "long-a-written"
+  },
+  {
+   "n": 194,
+   "kind": "spelling",
+   "family": "long-a-written"
+  },
+  {
+   "n": 195,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 196,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 197,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 198,
+   "kind": "spelling",
+   "family": "long-a-written"
+  },
+  {
+   "n": 199,
+   "kind": "sound",
+   "family": "prophet-hamza"
+  },
+  {
+   "n": 200,
+   "kind": "grade",
+   "law": true
+  },
+  {
+   "n": 201,
+   "kind": "grade",
+   "law": true
+  },
+  {
+   "n": 202,
+   "kind": "grade",
+   "law": true
+  },
+  {
+   "n": 203,
+   "kind": "grade",
+   "law": true
+  },
+  {
+   "n": 204,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 205,
+   "kind": "spelling",
+   "family": "long-a-written"
+  },
+  {
+   "n": 206,
+   "kind": "spelling",
+   "family": "long-a-written"
+  },
+  {
+   "n": 207,
+   "kind": "spelling",
+   "family": "long-a-written"
+  },
+  {
+   "n": 208,
+   "kind": "spelling",
+   "family": "long-a-written"
+  },
+  {
+   "n": 209,
+   "kind": "spelling",
+   "family": "long-a-written"
+  },
+  {
+   "n": 210,
+   "kind": "grade",
+   "law": true
+  },
+  {
+   "n": 211,
+   "kind": "grade",
+   "law": true
+  },
+  {
+   "n": 212,
+   "kind": "sound",
+   "family": "inner-vowel-noun"
+  },
+  {
+   "n": 213,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 214,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 215,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 216,
+   "kind": "sound",
+   "family": "joining-vowel"
+  },
+  {
+   "n": 217,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 218,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 219,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 220,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 221,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 222,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 223,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 224,
+   "kind": "sound",
+   "family": "hamza-softened"
+  },
+  {
+   "n": 225,
+   "kind": "sound",
+   "family": "hamza-softened"
+  },
+  {
+   "n": 226,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 227,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 228,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 229,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 230,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 231,
+   "kind": "sound",
+   "family": "two-hamzas-meet"
+  },
+  {
+   "n": 232,
+   "kind": "sound",
+   "family": "inner-vowel-noun"
+  },
+  {
+   "n": 233,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 234,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 235,
+   "kind": "sound",
+   "family": "hamza-softened"
+  },
+  {
+   "n": 236,
+   "kind": "sound",
+   "family": "imala"
+  },
+  {
+   "n": 237,
+   "kind": "sound",
+   "family": "imala"
+  },
+  {
+   "n": 238,
+   "kind": "sound",
+   "family": "n-single-or-double"
+  },
+  {
+   "n": 239,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 240,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 241,
+   "kind": "sound",
+   "family": "name-forms"
+  },
+  {
+   "n": 242,
+   "kind": "sound",
+   "family": "prophet-hamza"
+  },
+  {
+   "n": 243,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 244,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 245,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 246,
+   "kind": "spelling",
+   "family": "long-a-written"
+  },
+  {
+   "n": 247,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 248,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 249,
+   "kind": "spelling",
+   "family": "long-a-written"
+  },
+  {
+   "n": 250,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 251,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 252,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 253,
+   "kind": "spelling",
+   "family": "long-a-written"
+  },
+  {
+   "n": 254,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 255,
+   "kind": "spelling",
+   "family": "long-a-written"
+  },
+  {
+   "n": 256,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 257,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 258,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 259,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 260,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 261,
+   "kind": "sound",
+   "family": "prophet-hamza"
+  },
+  {
+   "n": 262,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 263,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 264,
+   "kind": "grade",
+   "law": true
+  },
+  {
+   "n": 265,
+   "kind": "grade",
+   "law": true
+  },
+  {
+   "n": 266,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 267,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 268,
+   "kind": "sound",
+   "family": "n-single-or-double"
+  },
+  {
+   "n": 269,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 270,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 271,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 272,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 273,
+   "kind": "grade",
+   "law": true
+  },
+  {
+   "n": 274,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 275,
+   "kind": "sound",
+   "family": "inner-vowel-noun"
+  },
+  {
+   "n": 276,
+   "kind": "sound",
+   "family": "inner-vowel-noun"
+  },
+  {
+   "n": 277,
+   "kind": "sound",
+   "family": "inner-vowel-noun"
+  },
+  {
+   "n": 278,
+   "kind": "sound",
+   "family": "data-flaw"
+  },
+  {
+   "n": 279,
+   "kind": "grade",
+   "law": true
+  },
+  {
+   "n": 280,
+   "kind": "sound",
+   "family": "letters-run-together"
+  },
+  {
+   "n": 281,
+   "kind": "sound",
+   "family": "t-dropped-or-merged"
+  },
+  {
+   "n": 282,
+   "kind": "sound",
+   "family": "t-dropped-or-merged"
+  },
+  {
+   "n": 283,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 284,
+   "kind": "spelling",
+   "family": "long-a-written"
+  },
+  {
+   "n": 285,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 286,
+   "kind": "sound",
+   "family": "inner-vowel-verb"
+  },
+  {
+   "n": 287,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 288,
+   "kind": "sound",
+   "family": "two-hamzas-meet"
+  },
+  {
+   "n": 289,
+   "kind": "sound",
+   "family": "hamza-softened"
+  },
+  {
+   "n": 290,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 291,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 292,
+   "kind": "sound",
+   "family": "letters-run-together"
+  },
+  {
+   "n": 293,
+   "kind": "grade",
+   "law": true
+  },
+  {
+   "n": 294,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 295,
+   "kind": "sound",
+   "family": "two-hamzas-meet"
+  },
+  {
+   "n": 296,
+   "kind": "sound",
+   "family": "two-hamzas-meet"
+  },
+  {
+   "n": 297,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 298,
+   "kind": "spelling",
+   "family": "long-a-written"
+  },
+  {
+   "n": 299,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 300,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 301,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 302,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 303,
+   "kind": "sound",
+   "family": "inner-vowel-noun"
+  },
+  {
+   "n": 304,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 305,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 306,
+   "kind": "sound",
+   "family": "inner-vowel-noun"
+  },
+  {
+   "n": 307,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 308,
+   "kind": "sound",
+   "family": "hamza-in-arjih"
+  },
+  {
+   "n": 309,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 310,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 311,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 312,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 313,
+   "kind": "spelling",
+   "family": "open-or-tied-t"
+  },
+  {
+   "n": 314,
+   "kind": "sound",
+   "family": "inner-vowel-verb"
+  },
+  {
+   "n": 315,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 316,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 317,
+   "kind": "sound",
+   "family": "joining-vowel"
+  },
+  {
+   "n": 318,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 319,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 320,
+   "kind": "sound",
+   "family": "prophet-hamza"
+  },
+  {
+   "n": 321,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 322,
+   "kind": "sound",
+   "family": "prophet-hamza"
+  },
+  {
+   "n": 323,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 324,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 325,
+   "kind": "sound",
+   "family": "hamza-dropped-vowel-moved"
+  },
+  {
+   "n": 326,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 327,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 328,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 329,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 330,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 331,
+   "kind": "spelling",
+   "family": "long-a-written"
+  },
+  {
+   "n": 332,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 333,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 334,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 335,
+   "kind": "sound",
+   "family": "joining-vowel"
+  },
+  {
+   "n": 336,
+   "kind": "spelling",
+   "family": "extra-silent-letter"
+  },
+  {
+   "n": 337,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 338,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 339,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 340,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 341,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 342,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 343,
+   "kind": "spelling",
+   "family": "long-a-written"
+  },
+  {
+   "n": 344,
+   "kind": "sound",
+   "family": "imala"
+  },
+  {
+   "n": 345,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 346,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 347,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 348,
+   "kind": "spelling",
+   "family": "long-a-written"
+  },
+  {
+   "n": 349,
+   "kind": "sound",
+   "family": "inner-vowel-noun"
+  },
+  {
+   "n": 350,
+   "kind": "sound",
+   "family": "n-single-or-double"
+  },
+  {
+   "n": 351,
+   "kind": "sound",
+   "family": "letters-run-together"
+  },
+  {
+   "n": 352,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 353,
+   "kind": "grade",
+   "law": true
+  },
+  {
+   "n": 354,
+   "kind": "sound",
+   "family": "prophet-hamza"
+  },
+  {
+   "n": 355,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 356,
+   "kind": "sound",
+   "family": "letters-run-together"
+  },
+  {
+   "n": 357,
+   "kind": "grade",
+   "law": true
+  },
+  {
+   "n": 358,
+   "kind": "sound",
+   "family": "inner-vowel-noun"
+  },
+  {
+   "n": 359,
+   "kind": "sound",
+   "family": "two-hamzas-meet"
+  },
+  {
+   "n": 360,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 361,
+   "kind": "sound",
+   "family": "two-hamzas-meet"
+  },
+  {
+   "n": 362,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 363,
+   "kind": "sound",
+   "family": "imala"
+  },
+  {
+   "n": 364,
+   "kind": "sound",
+   "family": "hamza-softened"
+  },
+  {
+   "n": 365,
+   "kind": "sound",
+   "family": "hamza-softened"
+  },
+  {
+   "n": 366,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 367,
+   "kind": "sound",
+   "family": "hamza-softened"
+  },
+  {
+   "n": 368,
+   "kind": "spelling",
+   "family": "extra-silent-letter"
+  },
+  {
+   "n": 369,
+   "kind": "sound",
+   "family": "hamza-softened"
+  },
+  {
+   "n": 370,
+   "kind": "sound",
+   "family": "inner-vowel-noun"
+  },
+  {
+   "n": 371,
+   "kind": "sound",
+   "family": "inner-vowel-noun"
+  },
+  {
+   "n": 372,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 373,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 374,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 375,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 376,
+   "kind": "sound",
+   "family": "inner-vowel-noun"
+  },
+  {
+   "n": 377,
+   "kind": "sound",
+   "family": "hamza-softened"
+  },
+  {
+   "n": 378,
+   "kind": "sound",
+   "family": "hamza-softened"
+  },
+  {
+   "n": 379,
+   "kind": "sound",
+   "family": "hamza-softened"
+  },
+  {
+   "n": 380,
+   "kind": "sound",
+   "family": "imala"
+  },
+  {
+   "n": 381,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 382,
+   "kind": "sound",
+   "family": "inner-vowel-noun"
+  },
+  {
+   "n": 383,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 384,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 385,
+   "kind": "sound",
+   "family": "hamza-softened"
+  },
+  {
+   "n": 386,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 387,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 388,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 389,
+   "kind": "sound",
+   "family": "inner-vowel-noun"
+  },
+  {
+   "n": 390,
+   "kind": "sound",
+   "family": "imala"
+  },
+  {
+   "n": 391,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 392,
+   "kind": "sound",
+   "family": "hamza-dropped-vowel-moved"
+  },
+  {
+   "n": 393,
+   "kind": "sound",
+   "family": "prophet-hamza"
+  },
+  {
+   "n": 394,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 395,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 396,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 397,
+   "kind": "sound",
+   "family": "hamza-softened"
+  },
+  {
+   "n": 398,
+   "kind": "sound",
+   "family": "hamza-dropped-vowel-moved"
+  },
+  {
+   "n": 399,
+   "kind": "spelling",
+   "family": "extra-silent-letter"
+  },
+  {
+   "n": 400,
+   "kind": "sound",
+   "family": "imala"
+  },
+  {
+   "n": 401,
+   "kind": "sound",
+   "family": "inner-vowel-noun"
+  },
+  {
+   "n": 402,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 403,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 404,
+   "kind": "sound",
+   "family": "letters-run-together"
+  },
+  {
+   "n": 405,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 406,
+   "kind": "sound",
+   "family": "t-dropped-or-merged"
+  },
+  {
+   "n": 407,
+   "kind": "sound",
+   "family": "hamza-dropped-vowel-moved"
+  },
+  {
+   "n": 408,
+   "kind": "sound",
+   "family": "hamza-dropped-vowel-moved"
+  },
+  {
+   "n": 409,
+   "kind": "sound",
+   "family": "hamza-softened"
+  },
+  {
+   "n": 410,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 411,
+   "kind": "sound",
+   "family": "inner-vowel-noun"
+  },
+  {
+   "n": 412,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 413,
+   "kind": "spelling",
+   "family": "long-a-written"
+  },
+  {
+   "n": 414,
+   "kind": "sound",
+   "family": "hamza-dropped-vowel-moved"
+  },
+  {
+   "n": 415,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 416,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 417,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 418,
+   "kind": "spelling",
+   "family": "long-a-written"
+  },
+  {
+   "n": 419,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 420,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 421,
+   "kind": "sound",
+   "family": "two-hamzas-meet"
+  },
+  {
+   "n": 422,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 423,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 424,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 425,
+   "kind": "spelling",
+   "family": "long-a-written"
+  },
+  {
+   "n": 426,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 427,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 428,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 429,
+   "kind": "sound",
+   "family": "two-hamzas-meet"
+  },
+  {
+   "n": 430,
+   "kind": "sound",
+   "family": "two-hamzas-meet"
+  },
+  {
+   "n": 431,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 432,
+   "kind": "sound",
+   "family": "two-hamzas-meet"
+  },
+  {
+   "n": 433,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 434,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 435,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 436,
+   "kind": "sound",
+   "family": "letters-run-together"
+  },
+  {
+   "n": 437,
+   "kind": "spelling",
+   "family": "long-a-written"
+  },
+  {
+   "n": 438,
+   "kind": "sound",
+   "family": "last-ya"
+  },
+  {
+   "n": 439,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 440,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 441,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 442,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 443,
+   "kind": "sound",
+   "family": "hamza-dropped-vowel-moved"
+  },
+  {
+   "n": 444,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 445,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 446,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 447,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 448,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 449,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 450,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 451,
+   "kind": "sound",
+   "family": "two-hamzas-meet"
+  },
+  {
+   "n": 452,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 453,
+   "kind": "sound",
+   "family": "joining-vowel"
+  },
+  {
+   "n": 454,
+   "kind": "sound",
+   "family": "hasha"
+  },
+  {
+   "n": 455,
+   "kind": "spelling",
+   "family": "long-a-written"
+  },
+  {
+   "n": 456,
+   "kind": "spelling",
+   "family": "long-a-written"
+  },
+  {
+   "n": 457,
+   "kind": "spelling",
+   "family": "long-a-written"
+  },
+  {
+   "n": 458,
+   "kind": "sound",
+   "family": "imala"
+  },
+  {
+   "n": 459,
+   "kind": "sound",
+   "family": "inner-vowel-noun"
+  },
+  {
+   "n": 460,
+   "kind": "sound",
+   "family": "hamza-dropped-vowel-moved"
+  },
+  {
+   "n": 461,
+   "kind": "sound",
+   "family": "two-hamzas-meet"
+  },
+  {
+   "n": 462,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 463,
+   "kind": "sound",
+   "family": "two-hamzas-meet"
+  },
+  {
+   "n": 464,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 465,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 466,
+   "kind": "sound",
+   "family": "data-flaw"
+  },
+  {
+   "n": 467,
+   "kind": "sound",
+   "family": "consonants-swapped"
+  },
+  {
+   "n": 468,
+   "kind": "sound",
+   "family": "letters-run-together"
+  },
+  {
+   "n": 469,
+   "kind": "spelling",
+   "family": "long-a-written"
+  },
+  {
+   "n": 470,
+   "kind": "sound",
+   "family": "consonants-swapped"
+  },
+  {
+   "n": 471,
+   "kind": "sound",
+   "family": "consonants-swapped"
+  },
+  {
+   "n": 472,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 473,
+   "kind": "sound",
+   "family": "ka-ayyin"
+  },
+  {
+   "n": 474,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 475,
+   "kind": "sound",
+   "family": "consonants-swapped"
+  },
+  {
+   "n": 476,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 477,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 478,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 479,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 480,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 481,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 482,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 483,
+   "kind": "sound",
+   "family": "inner-vowel-noun"
+  },
+  {
+   "n": 484,
+   "kind": "spelling",
+   "family": "long-a-written"
+  },
+  {
+   "n": 485,
+   "kind": "sound",
+   "family": "last-ya"
+  },
+  {
+   "n": 486,
+   "kind": "sound",
+   "family": "last-ya"
+  },
+  {
+   "n": 487,
+   "kind": "sound",
+   "family": "last-ya"
+  },
+  {
+   "n": 488,
+   "kind": "sound",
+   "family": "letters-run-together"
+  },
+  {
+   "n": 489,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 490,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 491,
+   "kind": "sound",
+   "family": "consonants-swapped"
+  },
+  {
+   "n": 492,
+   "kind": "sound",
+   "family": "letters-run-together"
+  },
+  {
+   "n": 493,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 494,
+   "kind": "sound",
+   "family": "last-ya"
+  },
+  {
+   "n": 495,
+   "kind": "sound",
+   "family": "inner-vowel-noun"
+  },
+  {
+   "n": 496,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 497,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 498,
+   "kind": "spelling",
+   "family": "extra-silent-letter"
+  },
+  {
+   "n": 499,
+   "kind": "sound",
+   "family": "inner-vowel-noun"
+  },
+  {
+   "n": 500,
+   "kind": "sound",
+   "family": "inner-vowel-noun"
+  },
+  {
+   "n": 501,
+   "kind": "sound",
+   "family": "last-ya"
+  },
+  {
+   "n": 502,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 503,
+   "kind": "sound",
+   "family": "inner-vowel-noun"
+  },
+  {
+   "n": 504,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 505,
+   "kind": "sound",
+   "family": "last-ya"
+  },
+  {
+   "n": 506,
+   "kind": "sound",
+   "family": "inner-vowel-verb"
+  },
+  {
+   "n": 507,
+   "kind": "sound",
+   "family": "n-single-or-double"
+  },
+  {
+   "n": 508,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 509,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 510,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 511,
+   "kind": "sound",
+   "family": "hamza-softened"
+  },
+  {
+   "n": 512,
+   "kind": "sound",
+   "family": "inner-vowel-noun"
+  },
+  {
+   "n": 513,
+   "kind": "sound",
+   "family": "inner-vowel-noun"
+  },
+  {
+   "n": 514,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 515,
+   "kind": "sound",
+   "family": "inner-vowel-verb"
+  },
+  {
+   "n": 516,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 517,
+   "kind": "sound",
+   "family": "two-hamzas-meet"
+  },
+  {
+   "n": 518,
+   "kind": "sound",
+   "family": "hamza-dropped-vowel-moved"
+  },
+  {
+   "n": 519,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 520,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 521,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 522,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 523,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 524,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 525,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 526,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 527,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 528,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 529,
+   "kind": "sound",
+   "family": "pronoun-vowel"
+  },
+  {
+   "n": 530,
+   "kind": "sound",
+   "family": "inner-vowel-noun"
+  },
+  {
+   "n": 531,
+   "kind": "sound",
+   "family": "inner-vowel-noun"
+  },
+  {
+   "n": 532,
+   "kind": "spelling",
+   "family": "extra-silent-letter"
+  },
+  {
+   "n": 533,
+   "kind": "sound",
+   "family": "last-ya"
+  },
+  {
+   "n": 534,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 535,
+   "kind": "spelling",
+   "family": "long-a-written"
+  },
+  {
+   "n": 536,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 537,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 538,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 539,
+   "kind": "sound",
+   "family": "uff"
+  },
+  {
+   "n": 540,
+   "kind": "spelling",
+   "family": "long-a-written"
+  },
+  {
+   "n": 541,
+   "kind": "grade",
+   "law": true
+  },
+  {
+   "n": 542,
+   "kind": "sound",
+   "family": "inner-vowel-noun"
+  },
+  {
+   "n": 543,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 544,
+   "kind": "sound",
+   "family": "hamza-dropped-vowel-moved"
+  },
+  {
+   "n": 545,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 546,
+   "kind": "sound",
+   "family": "letters-run-together"
+  },
+  {
+   "n": 547,
+   "kind": "sound",
+   "family": "data-flaw"
+  },
+  {
+   "n": 548,
+   "kind": "sound",
+   "family": "hamza-softened"
+  },
+  {
+   "n": 549,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 550,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 551,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 552,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 553,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 554,
+   "kind": "sound",
+   "family": "imala"
+  },
+  {
+   "n": 555,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 556,
+   "kind": "sound",
+   "family": "inner-vowel-noun"
+  },
+  {
+   "n": 557,
+   "kind": "sound",
+   "family": "hamza-dropped-vowel-moved"
+  },
+  {
+   "n": 558,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 559,
+   "kind": "sound",
+   "family": "imala"
+  },
+  {
+   "n": 560,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 561,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 562,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 563,
+   "kind": "spelling",
+   "family": "long-a-written"
+  },
+  {
+   "n": 564,
+   "kind": "sound",
+   "family": "last-ya"
+  },
+  {
+   "n": 565,
+   "kind": "sound",
+   "family": "hamza-dropped-vowel-moved"
+  },
+  {
+   "n": 566,
+   "kind": "sound",
+   "family": "pause-form"
+  },
+  {
+   "n": 567,
+   "kind": "sound",
+   "family": "pronoun-vowel"
+  },
+  {
+   "n": 568,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 569,
+   "kind": "sound",
+   "family": "t-dropped-or-merged"
+  },
+  {
+   "n": 570,
+   "kind": "sound",
+   "family": "inner-vowel-verb"
+  },
+  {
+   "n": 571,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 572,
+   "kind": "sound",
+   "family": "inner-vowel-noun"
+  },
+  {
+   "n": 573,
+   "kind": "spelling",
+   "family": "long-a-written"
+  },
+  {
+   "n": 574,
+   "kind": "sound",
+   "family": "data-flaw"
+  },
+  {
+   "n": 575,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 576,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 577,
+   "kind": "spelling",
+   "family": "long-a-written"
+  },
+  {
+   "n": 578,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 579,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 580,
+   "kind": "sound",
+   "family": "inner-vowel-noun"
+  },
+  {
+   "n": 581,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 582,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 583,
+   "kind": "sound",
+   "family": "data-flaw"
+  },
+  {
+   "n": 584,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 585,
+   "kind": "sound",
+   "family": "hamza-softened"
+  },
+  {
+   "n": 586,
+   "kind": "sound",
+   "family": "last-ya"
+  },
+  {
+   "n": 587,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 588,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 589,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 590,
+   "kind": "sound",
+   "family": "inner-vowel-noun"
+  },
+  {
+   "n": 591,
+   "kind": "sound",
+   "family": "n-single-or-double"
+  },
+  {
+   "n": 592,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 593,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 594,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 595,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 596,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 597,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 598,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 599,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 600,
+   "kind": "sound",
+   "family": "letters-run-together"
+  },
+  {
+   "n": 601,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 602,
+   "kind": "sound",
+   "family": "inner-vowel-noun"
+  },
+  {
+   "n": 603,
+   "kind": "grade",
+   "law": false
+  },
+  {
+   "n": 604,
+   "kind": "sound",
+   "family": "two-hamzas-meet"
+  }
+ ]
+}

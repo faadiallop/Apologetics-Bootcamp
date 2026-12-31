@@ -1,0 +1,1587 @@
+{
+ "entries": [
+  {
+   "places": [
+    "2:37:2"
+   ],
+   "title": "Adam received words, or words came to Adam (the name)",
+   "category": "meaning",
+   "readings": [
+    {
+     "arabic": "ءَادَمُ",
+     "transmissions": [
+      "hafs",
+      "shuba",
+      "warsh",
+      "qalun",
+      "duri",
+      "susi"
+     ],
+     "english": "Adam received words from his Lord."
+    },
+    {
+     "arabic": "ءَادَمَ",
+     "transmissions": [
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "Words from his Lord came to Adam."
+    }
+   ],
+   "teachings": [
+    1,
+    7
+   ],
+   "hits": {
+    "context": "The next words, 'so He turned to him', follow either way, but most take Adam as the one acting.",
+    "chain": "Ibn Kathir stands alone here among the four readers, and al-Tabari says his reading is not allowed because the readers and commentators agree against it.",
+    "hearer": "A plain reader can see the change in print and in translation."
+   },
+   "muslim_answer": {
+    "quote": "إذ كان كل ما تلقاه الرجل فهو له متلق وما لقيه فقد لقيه",
+    "source": "books/tabari.txt",
+    "english": "since whatever a man meets is also meeting him, and what has met him he has met"
+   },
+   "other_quotes": [
+    {
+     "quote": "فغير جائز عندي في القراءة إلا رفع آدم على أنه المتلقي الكلمات",
+     "source": "books/tabari.txt",
+     "english": "In my view nothing is allowed in the reading but Adam as the subject, as the one who received the words.",
+     "shows": "al-Tabari does not allow Ibn Kathir's reading."
+    },
+    {
+     "quote": "يعني جاءت الكلمات آدم من ربه، وكانت سبب توبته",
+     "source": "books/baghawi.txt",
+     "english": "It means the words came to Adam from his Lord and were the cause of his repentance.",
+     "shows": "How Ibn Kathir's reading is understood."
+    }
+   ],
+   "grade": "C",
+   "reason": "Who does the receiving changes, but it is one event seen from two sides: what reaches a man he also receives. al-Tabari forbids Ibn Kathir's reading, yet he himself grants that it is sound Arabic with this sense, and later scholars accept its chain.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "2:37:5"
+   ],
+   "title": "Adam received words, or words came to Adam (the words)",
+   "category": "meaning",
+   "readings": [
+    {
+     "arabic": "كَلِمَٰتٖ",
+     "transmissions": [
+      "hafs",
+      "shuba",
+      "warsh",
+      "qalun",
+      "duri",
+      "susi"
+     ],
+     "english": "Adam received words from his Lord."
+    },
+    {
+     "arabic": "كَلِمَٰتٞ",
+     "transmissions": [
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "Words from his Lord came to Adam."
+    }
+   ],
+   "teachings": [
+    1,
+    7
+   ],
+   "hits": {
+    "context": "The next words, 'so He turned to him', follow either way, but most take Adam as the one acting.",
+    "chain": "Ibn Kathir stands alone here among the four readers, and al-Tabari says his reading is not allowed because the readers and commentators agree against it.",
+    "hearer": "A plain reader can see the change in print and in translation."
+   },
+   "muslim_answer": {
+    "quote": "إذ كان كل ما تلقاه الرجل فهو له متلق وما لقيه فقد لقيه",
+    "source": "books/tabari.txt",
+    "english": "since whatever a man meets is also meeting him, and what has met him he has met"
+   },
+   "other_quotes": [
+    {
+     "quote": "فغير جائز عندي في القراءة إلا رفع آدم على أنه المتلقي الكلمات",
+     "source": "books/tabari.txt",
+     "english": "In my view nothing is allowed in the reading but Adam as the subject, as the one who received the words.",
+     "shows": "al-Tabari does not allow Ibn Kathir's reading."
+    },
+    {
+     "quote": "يعني جاءت الكلمات آدم من ربه، وكانت سبب توبته",
+     "source": "books/baghawi.txt",
+     "english": "It means the words came to Adam from his Lord and were the cause of his repentance.",
+     "shows": "How Ibn Kathir's reading is understood."
+    }
+   ],
+   "grade": "C",
+   "reason": "Who does the receiving changes, but it is one event seen from two sides: what reaches a man he also receives. al-Tabari forbids Ibn Kathir's reading, yet he himself grants that it is sound Arabic with this sense, and later scholars accept its chain.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "2:48:10"
+   ],
+   "title": "'Accepted' with a masculine or feminine verb",
+   "category": "grammar",
+   "readings": [
+    {
+     "arabic": "يُقۡبَلُ",
+     "transmissions": [
+      "hafs",
+      "shuba",
+      "warsh",
+      "qalun"
+     ],
+     "english": "No intercession will be accepted from it (masculine verb)."
+    },
+    {
+     "arabic": "تُقۡبَلُ",
+     "transmissions": [
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "No intercession will be accepted from it (feminine verb)."
+    }
+   ],
+   "grade": "D",
+   "reason": "Only the gender of the verb changes, which Arabic allows before the noun 'intercession', and the sense is the same.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "2:51:2"
+   ],
+   "title": "God made an appointment with Moses, or promised him",
+   "category": "meaning",
+   "readings": [
+    {
+     "arabic": "وَٰعَدۡنَا",
+     "transmissions": [
+      "hafs",
+      "shuba",
+      "warsh",
+      "qalun",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "When We made an appointment with Moses for forty nights."
+    },
+    {
+     "arabic": "وَعَدۡنَا",
+     "transmissions": [
+      "duri",
+      "susi"
+     ],
+     "english": "When We promised Moses forty nights."
+    }
+   ],
+   "teachings": [
+    1
+   ],
+   "hits": {
+    "god": "One form can suggest that Moses also promised; the other makes God the only one who promises.",
+    "chain": "Those who read 'promised' argued that mutual promises belong only between humans, which tells against the other reading.",
+    "hearer": "A plain reader can see the change in print and in translation."
+   },
+   "muslim_answer": {
+    "quote": "وليس في القراءة بإحداهما إبطال معنى الأخرى",
+    "source": "books/tabari.txt",
+    "english": "Reading either one does not cancel the meaning of the other."
+   },
+   "other_quotes": [
+    {
+     "quote": "إنما تكون المواعدة بين البشر، فأما الله جل ثناؤه فإنه المنفرد بالوعد والوعيد",
+     "source": "books/tabari.txt",
+     "english": "Mutual promising is only between humans; God alone gives the promise and the threat.",
+     "shows": "The argument that some readers made against the other reading."
+    }
+   ],
+   "grade": "C",
+   "reason": "One form can suggest a promise from both sides, the other a promise from God alone. The defence holds: God promised, Moses agreed, and al-Tabari says neither reading cancels the other.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "2:54:13",
+    "2:54:20"
+   ],
+   "title": "'Your Maker' with or without its ending vowel",
+   "category": "sound",
+   "readings": [
+    {
+     "arabic": "بَارِئِكُمۡ",
+     "transmissions": [
+      "hafs",
+      "shuba",
+      "warsh",
+      "qalun",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "your Maker (full ending)"
+    },
+    {
+     "arabic": "بَارِئۡكُمۡ",
+     "transmissions": [
+      "duri",
+      "susi"
+     ],
+     "english": "your Maker (ending vowel dropped)"
+    }
+   ],
+   "grade": "D",
+   "reason": "The meaning is the same; al-Mubarrad called the dropped vowel a mistake in Arabic, but Ibn al-Jazari answers that it is well transmitted and has a known Arab usage behind it.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "2:58:16"
+   ],
+   "title": "'We will forgive you your sins' or 'your sins will be forgiven'",
+   "category": "grammar",
+   "readings": [
+    {
+     "arabic": "نَّغۡفِرۡ",
+     "transmissions": [
+      "hafs",
+      "shuba",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "We will forgive you your sins."
+    },
+    {
+     "arabic": "يُغْفَرْ",
+     "transmissions": [
+      "warsh",
+      "qalun"
+     ],
+     "english": "Your sins will be forgiven you."
+    }
+   ],
+   "grade": "D",
+   "reason": "God is the speaker and the one who forgives in both; only the verb turns from active to passive.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "2:62:7",
+    "22:17:6"
+   ],
+   "title": "'The Sabians' with or without a hamza",
+   "category": "sound",
+   "readings": [
+    {
+     "arabic": "وَٱلصَّٰبِـِٔينَ",
+     "transmissions": [
+      "hafs",
+      "shuba",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "and the Sabians"
+    },
+    {
+     "arabic": "وَالصَّٰبِينَ",
+     "transmissions": [
+      "warsh",
+      "qalun"
+     ],
+     "english": "and the Sabians"
+    }
+   ],
+   "grade": "D",
+   "reason": "The same people are named; the hamza is only dropped in Nafi's reading, as Ibn Khalawayh explains.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "2:67:7",
+    "2:93:22",
+    "2:169:2",
+    "2:268:4",
+    "4:58:3"
+   ],
+   "title": "'He commands you' with or without a vowel on the r",
+   "category": "sound",
+   "readings": [
+    {
+     "arabic": "يَأۡمُرُكُمۡ",
+     "transmissions": [
+      "hafs",
+      "shuba",
+      "warsh",
+      "qalun",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "commands you"
+    },
+    {
+     "arabic": "يَأۡمُرۡكُمۡ",
+     "transmissions": [
+      "duri",
+      "susi"
+     ],
+     "english": "commands you (vowel on the r dropped)"
+    }
+   ],
+   "grade": "D",
+   "reason": "The meaning is the same; Abu Amr drops a vowel for ease, a habit al-Mubarrad attacked and Ibn al-Jazari defends as well transmitted.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "2:74:37"
+   ],
+   "title": "God is not heedless of what 'you do' or 'they do' (hard hearts)",
+   "category": "meaning",
+   "readings": [
+    {
+     "arabic": "تَعۡمَلُونَ",
+     "transmissions": [
+      "hafs",
+      "shuba",
+      "warsh",
+      "qalun",
+      "duri",
+      "susi"
+     ],
+     "english": "God is not heedless of what you do."
+    },
+    {
+     "arabic": "يَعۡمَلُونَ",
+     "transmissions": [
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "God is not heedless of what they do."
+    }
+   ],
+   "teachings": [
+    1
+   ],
+   "hits": {
+    "context": "The verse opens 'then your hearts grew hard', which favours 'you'.",
+    "speaker": "The people are spoken to in one reading and spoken about in the other.",
+    "hearer": "A plain reader can see the change in print and in translation."
+   },
+   "muslim_answer": {
+    "quote": "أن العرب ترجع من المخاطبة إلى الغيبة",
+    "source": "books/hujja.txt",
+    "english": "that the Arabs turn back from speaking to people to speaking about them"
+   },
+   "other_quotes": [
+    {
+     "quote": "فالتاء في الأول أكثر لقوله تعالى مخاطبا لهم: ثم قست قلوبكم",
+     "source": "books/hujja.txt",
+     "english": "In the first place 'you' is more common, because God says to them, 'then your hearts grew hard'.",
+     "shows": "The context favours 'you'."
+    }
+   ],
+   "grade": "C",
+   "reason": "The warning falls on the same people, the Israelites with hard hearts, spoken to or spoken about. Arabic often makes this turn, so both are true.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "2:85:49"
+   ],
+   "title": "God is not heedless of what 'you do' or 'they do' (broken covenant)",
+   "category": "meaning",
+   "readings": [
+    {
+     "arabic": "تَعۡمَلُونَ",
+     "transmissions": [
+      "hafs",
+      "duri",
+      "susi"
+     ],
+     "english": "God is not heedless of what you do."
+    },
+    {
+     "arabic": "يَعۡمَلُونَ",
+     "transmissions": [
+      "shuba",
+      "warsh",
+      "qalun",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "God is not heedless of what they do."
+    }
+   ],
+   "teachings": [
+    1
+   ],
+   "hits": {
+    "context": "The nearest words, 'they will be sent back to the harshest punishment', favour 'they'.",
+    "speaker": "The people are spoken to in one reading and spoken about in the other.",
+    "chain": "al-Tabari prefers 'they do'.",
+    "hearer": "A plain reader can see the change in print and in translation."
+   },
+   "muslim_answer": {
+    "quote": "والوجه الآخر غير بعيد من الصواب",
+    "source": "books/tabari.txt",
+    "english": "and the other way is not far from being right"
+   },
+   "other_quotes": [
+    {
+     "quote": "وأعجب القراءتين إلى قراءة من قرأ بالياء",
+     "source": "books/tabari.txt",
+     "english": "The reading I like better is that of those who read 'they'.",
+     "shows": "al-Tabari's preference, against Hafs and Abu Amr."
+    }
+   ],
+   "grade": "C",
+   "reason": "The verse itself speaks both to these people and about them, so each reading has something to follow. al-Tabari prefers 'they' but says the other is not far from right.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "2:149:17"
+   ],
+   "title": "God is not heedless of what 'you do' or 'they do' (the prayer direction)",
+   "category": "meaning",
+   "readings": [
+    {
+     "arabic": "تَعۡمَلُونَ",
+     "transmissions": [
+      "hafs",
+      "shuba",
+      "warsh",
+      "qalun",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "God is not heedless of what you do."
+    },
+    {
+     "arabic": "يَعۡمَلُونَ",
+     "transmissions": [
+      "duri",
+      "susi"
+     ],
+     "english": "God is not heedless of what they do."
+    }
+   ],
+   "teachings": [
+    1
+   ],
+   "hits": {
+    "context": "The command just before is given to Muhammad, and the next verse speaks to the Muslims, which suits 'you'.",
+    "speaker": "The people whose deeds are meant can change from the Muslims to others.",
+    "hearer": "A plain reader can see the change in print and in translation."
+   },
+   "muslim_answer": {
+    "quote": "لما ثبت أن الله ليس بغافل عما يعمل كل أحد اعتدلت التاء والياء",
+    "source": "books/hujja.txt",
+    "english": "since it is settled that God is not heedless of what anyone does, 'you' and 'they' are equally good"
+   },
+   "other_quotes": [
+    {
+     "quote": "ولا بغافل عنها، ولكنه محصيها لكم",
+     "source": "books/tabari.txt",
+     "english": "nor heedless of them, but He keeps count of them for you",
+     "shows": "al-Tabari explains the verse as spoken to the Muslims."
+    }
+   ],
+   "grade": "C",
+   "reason": "'You' encourages or warns the Muslims who turn to Mecca; 'they' most naturally points to those who opposed it. God sees both, so the readings do not clash, and Ibn Khalawayh calls them equal here.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "11:123:16"
+   ],
+   "title": "Your Lord is not heedless of what 'you do' or 'they do' (end of surah 11)",
+   "category": "meaning",
+   "readings": [
+    {
+     "arabic": "تَعۡمَلُونَ",
+     "transmissions": [
+      "hafs",
+      "warsh",
+      "qalun"
+     ],
+     "english": "Your Lord is not heedless of what you (all) do."
+    },
+    {
+     "arabic": "يَعۡمَلُونَ",
+     "transmissions": [
+      "shuba",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "Your Lord is not heedless of what they do."
+    }
+   ],
+   "teachings": [
+    1
+   ],
+   "hits": {
+    "context": "The rest of the verse speaks to Muhammad alone, and al-Tabari explains the line as about the idolaters, which suits 'they'.",
+    "speaker": "The deeds are those of the hearers in one reading and of others in the other.",
+    "hearer": "A plain reader can see the change in print and in translation."
+   },
+   "muslim_answer": {
+    "quote": "أن العرب ترجع من المخاطبة إلى الغيبة",
+    "source": "books/hujja.txt",
+    "english": "that the Arabs turn back from speaking to people to speaking about them"
+   },
+   "other_quotes": [
+    {
+     "quote": "وما ربك يا محمد بساه عما يعمل هؤلاء المشركون من قومك",
+     "source": "books/tabari.txt",
+     "english": "Your Lord, Muhammad, is not unmindful of what these idolaters of your people do.",
+     "shows": "al-Tabari explains the line with 'they' even while printing 'you'."
+    }
+   ],
+   "grade": "C",
+   "reason": "One reading speaks to people at large, the other to Muhammad about the idolaters. Both statements are true together, and the change of address is ordinary Arabic.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "27:93:11"
+   ],
+   "title": "Your Lord is not heedless of what 'you do' or 'they do' (end of surah 27)",
+   "category": "meaning",
+   "readings": [
+    {
+     "arabic": "تَعۡمَلُونَ",
+     "transmissions": [
+      "hafs",
+      "warsh",
+      "qalun"
+     ],
+     "english": "Your Lord is not heedless of what you (all) do."
+    },
+    {
+     "arabic": "يَعۡمَلُونَ",
+     "transmissions": [
+      "shuba",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "Your Lord is not heedless of what they do."
+    }
+   ],
+   "teachings": [
+    1
+   ],
+   "hits": {
+    "context": "The line before, 'He will show you His signs and you will know them', suits 'you'; 'your Lord', said to Muhammad, suits 'they'.",
+    "speaker": "The idolaters are spoken to in one reading and spoken about in the other.",
+    "hearer": "A plain reader can see the change in print and in translation."
+   },
+   "muslim_answer": {
+    "quote": "أن العرب ترجع من المخاطبة إلى الغيبة",
+    "source": "books/hujja.txt",
+    "english": "that the Arabs turn back from speaking to people to speaking about them"
+   },
+   "other_quotes": [
+    {
+     "quote": "وما ربك يا محمد بغافل عما يعمل هؤلاء المشركون، ولكن لهم أجل هم بالغوه",
+     "source": "books/tabari.txt",
+     "english": "Your Lord, Muhammad, is not heedless of what these idolaters do, but they have a term that they will reach.",
+     "shows": "al-Tabari takes the idolaters as the ones meant."
+    }
+   ],
+   "grade": "C",
+   "reason": "The idolaters are meant in both: warned to their face, or spoken of to comfort Muhammad. Both are true and the turn from one to the other is ordinary Arabic.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "33:2:11"
+   ],
+   "title": "God is aware of what 'you do' or 'they do' (follow what is revealed)",
+   "category": "meaning",
+   "readings": [
+    {
+     "arabic": "تَعۡمَلُونَ",
+     "transmissions": [
+      "hafs",
+      "shuba",
+      "warsh",
+      "qalun",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "God is aware of what you (all) do."
+    },
+    {
+     "arabic": "يَعۡمَلُونَ",
+     "transmissions": [
+      "duri",
+      "susi"
+     ],
+     "english": "God is aware of what they do."
+    }
+   ],
+   "teachings": [
+    1
+   ],
+   "hits": {
+    "context": "The command is to Muhammad, which suits 'you'; the verse before names the unbelievers and hypocrites, which suits 'they'.",
+    "speaker": "The deeds are the believers' in one reading and their opponents' in the other.",
+    "hearer": "A plain reader can see the change in print and in translation."
+   },
+   "muslim_answer": {
+    "quote": "فالحجة لمن قرأه بالياء: أنه أتبع آخر الكلام أوله، ودليله قوله: ولا تطع الكافرين والمنافقين",
+    "source": "books/hujja.txt",
+    "english": "The case for 'they' is that he made the end of the speech follow its beginning; the proof is His words, 'and do not obey the unbelievers and the hypocrites'."
+   },
+   "other_quotes": [
+    {
+     "quote": "إن الله بما تعمل به أنت وأصحابك من هذا القرآن",
+     "source": "books/tabari.txt",
+     "english": "God [is aware] of what you and your companions do of this Qur'an.",
+     "shows": "al-Tabari takes the believers as the ones meant."
+    }
+   ],
+   "grade": "C",
+   "reason": "'You' means Muhammad and his companions; 'they' means the unbelievers and hypocrites of the verse before. God is aware of both, so nothing clashes.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "33:9:20"
+   ],
+   "title": "God saw what 'you did' or 'they did' (the armies at Medina)",
+   "category": "meaning",
+   "readings": [
+    {
+     "arabic": "تَعۡمَلُونَ",
+     "transmissions": [
+      "hafs",
+      "shuba",
+      "warsh",
+      "qalun",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "God sees what you do."
+    },
+    {
+     "arabic": "يَعۡمَلُونَ",
+     "transmissions": [
+      "duri",
+      "susi"
+     ],
+     "english": "God sees what they do."
+    }
+   ],
+   "teachings": [
+    1
+   ],
+   "hits": {
+    "context": "The verse speaks to the believers throughout, which suits 'you'; the armies named just before suit 'they'.",
+    "speaker": "The deeds are the believers' in one reading and their enemies' in the other.",
+    "hearer": "A plain reader can see the change in print and in translation."
+   },
+   "muslim_answer": {
+    "quote": "أن العرب ترجع من المخاطبة إلى الغيبة",
+    "source": "books/hujja.txt",
+    "english": "that the Arabs turn back from speaking to people to speaking about them"
+   },
+   "other_quotes": [
+    {
+     "quote": "وكان الله بأعمالكم يومئذ وذلك صبرهم على ما كانوا فيه من الجهد والشدة",
+     "source": "books/tabari.txt",
+     "english": "God saw your deeds that day, that is, their endurance of the hardship and distress they were in.",
+     "shows": "al-Tabari takes the believers' deeds as the ones meant."
+    }
+   ],
+   "grade": "C",
+   "reason": "'You' praises the believers' endurance; 'they' points to the armies that came against them. God saw both, so both are true.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "48:24:18"
+   ],
+   "title": "God saw what 'you did' or 'they did' (hands held back at Mecca)",
+   "category": "meaning",
+   "readings": [
+    {
+     "arabic": "تَعۡمَلُونَ",
+     "transmissions": [
+      "hafs",
+      "shuba",
+      "warsh",
+      "qalun",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "God sees what you do."
+    },
+    {
+     "arabic": "يَعۡمَلُونَ",
+     "transmissions": [
+      "duri",
+      "susi"
+     ],
+     "english": "God sees what they do."
+    }
+   ],
+   "teachings": [
+    1
+   ],
+   "hits": {
+    "speaker": "The deeds are the believers' in one reading and the Meccans' in the other.",
+    "hearer": "A plain reader can see the change in print and in translation."
+   },
+   "muslim_answer": {
+    "quote": "وكان الله بأعمالكم وأعمالهم بصيرا لا يخفى عليه منها شيء",
+    "source": "books/tabari.txt",
+    "english": "God saw your deeds and their deeds; nothing of them is hidden from Him."
+   },
+   "grade": "C",
+   "reason": "The verse is about two sides whose hands God held back, and al-Tabari himself explains the line as covering the deeds of both.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "49:18:10"
+   ],
+   "title": "God sees what 'you do' or 'they do' (the desert Arabs)",
+   "category": "meaning",
+   "readings": [
+    {
+     "arabic": "تَعۡمَلُونَ",
+     "transmissions": [
+      "hafs",
+      "shuba",
+      "warsh",
+      "qalun",
+      "duri",
+      "susi"
+     ],
+     "english": "God sees what you do."
+    },
+    {
+     "arabic": "يَعۡمَلُونَ",
+     "transmissions": [
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "God sees what they do."
+    }
+   ],
+   "teachings": [
+    1
+   ],
+   "hits": {
+    "context": "'He guided you, if you are truthful', just before, suits 'you'; 'they count it a favour to you' suits 'they'.",
+    "speaker": "The desert Arabs are spoken to in one reading and spoken about in the other.",
+    "hearer": "A plain reader can see the change in print and in translation."
+   },
+   "muslim_answer": {
+    "quote": "أن العرب ترجع من المخاطبة إلى الغيبة",
+    "source": "books/hujja.txt",
+    "english": "that the Arabs turn back from speaking to people to speaking about them"
+   },
+   "other_quotes": [
+    {
+     "quote": "والله ذو بصر بأعمالكم التي تعملونها",
+     "source": "books/tabari.txt",
+     "english": "God has sight of the deeds that you do.",
+     "shows": "al-Tabari explains the line as spoken to them."
+    }
+   ],
+   "grade": "C",
+   "reason": "The desert Arabs are meant either way: they are spoken about in the verse before and spoken to within it, so each reading has something to follow.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "63:11:11"
+   ],
+   "title": "God is aware of what 'you do' or 'they do' (no soul's death is put off)",
+   "category": "meaning",
+   "readings": [
+    {
+     "arabic": "تَعۡمَلُونَ",
+     "transmissions": [
+      "hafs",
+      "warsh",
+      "qalun",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "God is aware of what you do."
+    },
+    {
+     "arabic": "يَعۡمَلُونَ",
+     "transmissions": [
+      "shuba"
+     ],
+     "english": "God is aware of what they do."
+    }
+   ],
+   "teachings": [
+    1
+   ],
+   "hits": {
+    "context": "The passage speaks to the believers ('spend of what We have given you'), which suits 'you'.",
+    "speaker": "The people are spoken to in one reading and spoken about in the other.",
+    "chain": "Only Shuba reads 'they'; his fellow student Hafs, from the same teacher, reads 'you'.",
+    "hearer": "A plain reader can see the change in print and in translation."
+   },
+   "muslim_answer": {
+    "quote": "والله ذو خبرة وعلم بأعمال عبيده هو بجميعها محيط",
+    "source": "books/tabari.txt",
+    "english": "God has knowledge of the deeds of His servants; He takes in all of them."
+   },
+   "grade": "C",
+   "reason": "al-Tabari takes the line as about all God's servants, which covers both 'you' and 'they'. A single transmitter carries 'they', but no meaning is lost.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "2:81:7"
+   ],
+   "title": "His 'sin' or his 'sins' surround him",
+   "category": "meaning",
+   "readings": [
+    {
+     "arabic": "خَطِيٓـَٔتُهُۥ",
+     "transmissions": [
+      "hafs",
+      "shuba",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "and his sin has surrounded him"
+    },
+    {
+     "arabic": "خَطِيٓـَٰٔتُهُۥ",
+     "transmissions": [
+      "warsh",
+      "qalun"
+     ],
+     "english": "and his sins have surrounded him"
+    }
+   ],
+   "teachings": [
+    1,
+    4
+   ],
+   "hits": {
+    "context": "The verse has just said 'whoever earns an evil deed', in the singular.",
+    "hearer": "A plain reader can see the change in print and in translation."
+   },
+   "muslim_answer": {
+    "quote": "أن السيئة والخطيئة وإن انفردتا لفظا فمعناهما الجمع",
+    "source": "books/hujja.txt",
+    "english": "that 'evil deed' and 'sin', though singular in form, are plural in meaning"
+   },
+   "other_quotes": [
+    {
+     "quote": "من أشرك بالله واقترف ذنوبا جمة فمات عليها قبل الإنابة والتوبة",
+     "source": "books/tabari.txt",
+     "english": "whoever gave God partners and committed many sins, and died in them before turning back and repenting",
+     "shows": "al-Tabari explains the singular reading with the plural."
+    }
+   ],
+   "grade": "C",
+   "reason": "The singular fits those who say one sin, idolatry, is meant; the plural fits many great sins. Ibn Khalawayh says the singular also carries a plural sense, and al-Tabari explains the singular with 'many sins', so the readings meet.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "2:83:7"
+   ],
+   "title": "The covenant: 'you shall worship none but God' or 'they shall'",
+   "category": "meaning",
+   "readings": [
+    {
+     "arabic": "تَعۡبُدُونَ",
+     "transmissions": [
+      "hafs",
+      "shuba",
+      "warsh",
+      "qalun",
+      "duri",
+      "susi"
+     ],
+     "english": "We took a covenant from the Children of Israel: 'You shall worship none but God.'"
+    },
+    {
+     "arabic": "يَعۡبُدُونَ",
+     "transmissions": [
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "We took a covenant from the Children of Israel that they shall worship none but God."
+    }
+   ],
+   "teachings": [
+    1
+   ],
+   "hits": {
+    "one_speech": "God's one covenant is quoted as 'you shall' in one reading and reported as 'they shall' in the other.",
+    "context": "The commands that follow, 'speak well to people, keep the prayer', are said to them directly, which suits 'you'.",
+    "speaker": "Israel is spoken to in one reading and spoken about in the other.",
+    "hearer": "A plain reader can see the change in print and in translation."
+   },
+   "muslim_answer": {
+    "quote": "فبعضهم يقرؤها بالتاء، وبعضهم يقرؤها بالياء، والمعنى في ذلك واحد",
+    "source": "books/tabari.txt",
+    "english": "Some read it with 'you' and some with 'they', and the meaning is one."
+   },
+   "grade": "C",
+   "reason": "One reading quotes the covenant's words, the other reports them. The duty is the same, and al-Tabari says the meaning is one.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "2:90:12",
+    "5:112:11"
+   ],
+   "title": "'Sends down' in two forms of the verb",
+   "category": "grammar",
+   "readings": [
+    {
+     "arabic": "يُنَزِّلَ",
+     "transmissions": [
+      "hafs",
+      "shuba",
+      "warsh",
+      "qalun"
+     ],
+     "english": "that God should send down"
+    },
+    {
+     "arabic": "يُنزِلَ",
+     "transmissions": [
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "that God should send down"
+    }
+   ],
+   "grade": "D",
+   "reason": "These are two forms of the same verb, 'to send down', and God is the sender in both; some hear repeated sending in the doubled form, but the sources do not rest a different meaning on it here.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "6:37:14"
+   ],
+   "title": "'Send down a sign' in two forms of the verb",
+   "category": "grammar",
+   "readings": [
+    {
+     "arabic": "يُنَزِّلَ",
+     "transmissions": [
+      "hafs",
+      "shuba",
+      "warsh",
+      "qalun",
+      "duri",
+      "susi"
+     ],
+     "english": "God is able to send down a sign."
+    },
+    {
+     "arabic": "يُنزِلَ",
+     "transmissions": [
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "God is able to send down a sign."
+    }
+   ],
+   "grade": "D",
+   "reason": "These are two forms of the same verb, 'to send down', and God is the sender in both; some hear repeated sending in the doubled form, but the sources do not rest a different meaning on it here.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "2:105:11",
+    "30:49:6"
+   ],
+   "title": "'Is sent down' in two forms of the verb",
+   "category": "grammar",
+   "readings": [
+    {
+     "arabic": "يُنَزَّلَ",
+     "transmissions": [
+      "hafs",
+      "shuba",
+      "warsh",
+      "qalun"
+     ],
+     "english": "that it should be sent down"
+    },
+    {
+     "arabic": "يُنزَلَ",
+     "transmissions": [
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "that it should be sent down"
+    }
+   ],
+   "grade": "D",
+   "reason": "These are two passive forms of the same verb, 'to send down', with the same sense.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "2:106:6"
+   ],
+   "title": "God makes a verse 'forgotten' or 'puts it off'",
+   "category": "meaning",
+   "readings": [
+    {
+     "arabic": "نُنسِهَا",
+     "transmissions": [
+      "hafs",
+      "shuba",
+      "warsh",
+      "qalun"
+     ],
+     "english": "Whatever verse We cancel or cause to be forgotten (or: leave), We bring a better one or its like."
+    },
+    {
+     "arabic": "نَنسَـٔۡهَا",
+     "transmissions": [
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "Whatever verse We cancel or put off, We bring a better one or its like."
+    }
+   ],
+   "teachings": [
+    1,
+    2,
+    5
+   ],
+   "hits": {
+    "god": "One reading can say that God makes a revealed verse forgotten; the other says only that He delays it.",
+    "chain": "al-Tabari prefers 'cause to be forgotten', in the sense of leaving it, over the reading of Mecca and Basra.",
+    "hearer": "A plain reader can see the change in print and in translation."
+   },
+   "muslim_answer": {
+    "quote": "فهو يشتمل على معنى الإنساء الذي هو بمعنى الترك، ومعنى النساء الذي هو بمعنى التأخير",
+    "source": "books/tabari.txt",
+    "english": "It takes in both the sense of leaving and the sense of putting off."
+   },
+   "other_quotes": [
+    {
+     "quote": "كان الله تعالى ذكره ينسي نبيه صلى الله عليه وسلم ما شاء وينسخ ما شاء",
+     "source": "books/tabari.txt",
+     "english": "God used to make His Prophet forget what He willed and cancel what He willed. (Qatada)",
+     "shows": "An early commentator takes the reading of Hafs as real forgetting."
+    },
+    {
+     "quote": "أي نؤخرها فلا نبدلها",
+     "source": "books/baghawi.txt",
+     "english": "that is, We put it off and do not replace it",
+     "shows": "What the other reading means."
+    }
+   ],
+   "grade": "C",
+   "reason": "To make people forget a verse and to put it off are different acts, but God can do both, and al-Tabari joins them: what is left aside is also put off. That verses were forgotten touches the claim of preservation, but Muslim teaching holds that this was God's own doing in Muhammad's lifetime, so the difference between the readings adds no contradiction.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "2:119:7"
+   ],
+   "title": "'You will not be asked about' or 'do not ask about' the people of Hell",
+   "category": "meaning",
+   "readings": [
+    {
+     "arabic": "تُسۡـَٔلُ",
+     "transmissions": [
+      "hafs",
+      "shuba",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "You will not be asked about the people of the Blaze."
+    },
+    {
+     "arabic": "تَسْـَٔلْ",
+     "transmissions": [
+      "warsh",
+      "qalun"
+     ],
+     "english": "Do not ask about the people of the Blaze."
+    }
+   ],
+   "teachings": [
+    1,
+    7
+   ],
+   "hits": {
+    "context": "al-Tabari says nothing before the verse speaks of Muhammad asking, so a command not to ask has nothing to rest on.",
+    "speaker": "Muhammad is the one questioned in one reading and the one asking in the other.",
+    "chain": "al-Tabari calls the statement the right reading, over that of Nafi.",
+    "hearer": "A plain reader can see the change in print and in translation."
+   },
+   "muslim_answer": {
+    "quote": "هو على معنى قولهم ولا تسأل عن شر فلان فإنه فوق ما تحسب",
+    "source": "books/baghawi.txt",
+    "english": "It is like their saying, 'Do not ask about so-and-so's evil', for it is beyond what you think."
+   },
+   "other_quotes": [
+    {
+     "quote": "والصواب عندي من القراءة في ذلك قراءة من قرأ بالرفع على الخبر",
+     "source": "books/tabari.txt",
+     "english": "The right reading in my view is that of those who read it as a statement.",
+     "shows": "al-Tabari's preference, against Nafi."
+    },
+    {
+     "quote": "ليت شعري ما فعل أبواي",
+     "source": "books/tabari.txt",
+     "english": "If only I knew what became of my parents!",
+     "shows": "The report used to explain 'do not ask', which al-Tabari argues against."
+    }
+   ],
+   "grade": "C",
+   "reason": "One is a statement that Muhammad does not answer for them; the other is a command to him not to ask about them. Both can be true. al-Tabari prefers the first and rejects the story told to explain the second, but al-Baghawi gives another sense that needs no such story: do not ask, for it is worse than you think.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "2:132:1"
+   ],
+   "title": "Abraham 'enjoined' it: two verb forms, written differently in the copies",
+   "category": "grammar",
+   "readings": [
+    {
+     "arabic": "وَوَصَّىٰ",
+     "transmissions": [
+      "hafs",
+      "shuba",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "And Abraham enjoined it on his sons."
+    },
+    {
+     "arabic": "وَأَوْص۪ىٰ",
+     "transmissions": [
+      "warsh",
+      "qalun"
+     ],
+     "english": "And Abraham enjoined it on his sons."
+    }
+   ],
+   "teachings": [
+    2,
+    6
+   ],
+   "hits": {
+    "escape_hatch": "The answer is that both spellings were revealed and shared out among the copies, which sits uneasily with al-Tabari's account of Uthman keeping one harf.",
+    "hearer": "A plain reader can see the extra letter in the printed Arabic, though not in translation."
+   },
+   "muslim_answer": {
+    "quote": "فوردت القراءة عن أئمة تلك الأمصار على موافقة مصحفهم",
+    "source": "books/nashr.txt",
+    "english": "So the reading came from the leading readers of those cities in agreement with their own copy."
+   },
+   "other_quotes": [
+    {
+     "quote": "وأوصى\" بالألف، وكذلك هو في مصاحفهم",
+     "source": "books/baghawi.txt",
+     "english": "'awsa' with an alif, and so it is in their copies",
+     "shows": "The written copies of Medina and Syria differed here."
+    },
+    {
+     "quote": "وهما لغتان مثل أنزل ونزل",
+     "source": "books/baghawi.txt",
+     "english": "They are two usages, like anzala and nazzala.",
+     "shows": "The sense does not change."
+    }
+   ],
+   "grade": "C",
+   "reason": "The sense is the same. It is above D only because the letters differ: al-Baghawi says the copies of Medina and Syria had an extra alif, so the copies sent out did not match letter for letter. The ready answer is that both forms were taught and widely transmitted, and each city read by its own copy.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "2:140:2"
+   ],
+   "title": "'Or do you say' or 'or do they say' that Abraham was a Jew or Christian",
+   "category": "meaning",
+   "readings": [
+    {
+     "arabic": "تَقُولُونَ",
+     "transmissions": [
+      "hafs"
+     ],
+     "english": "Or do you say that Abraham, Ishmael, Isaac, Jacob and the tribes were Jews or Christians?"
+    },
+    {
+     "arabic": "يَقُولُونَ",
+     "transmissions": [
+      "shuba",
+      "warsh",
+      "qalun",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "Or do they say that Abraham, Ishmael, Isaac, Jacob and the tribes were Jews or Christians?"
+    }
+   ],
+   "teachings": [
+    1,
+    7
+   ],
+   "hits": {
+    "context": "'Do you argue with us' before it and 'Do you know better, or God?' after it both favour 'you'.",
+    "one_speech": "Muhammad is told to put one question, and its words come in two versions.",
+    "speaker": "The Jews and Christians are spoken to in one reading and spoken about in the other.",
+    "chain": "al-Tabari says 'they say' may not be read, though seven of these eight transmissions have it.",
+    "hearer": "A plain reader can see the change in print and in translation."
+   },
+   "muslim_answer": {
+    "quote": "وقرأ الآخرون بالياء يعني يقول اليهود والنصارى",
+    "source": "books/baghawi.txt",
+    "english": "The others read it with 'they', meaning: the Jews and the Christians say."
+   },
+   "other_quotes": [
+    {
+     "quote": "وغير جائزة قراءة ذلك بالياء لشذوذها عن قراءة القراء",
+     "source": "books/tabari.txt",
+     "english": "It is not allowed to read it with 'they', because it stands apart from the reading of the readers.",
+     "shows": "al-Tabari rejects what most of these readers recite."
+    },
+    {
+     "quote": "أنه استفهام مستأنف، كقوله: {أم يقولون افتراه}",
+     "source": "books/tabari.txt",
+     "english": "that it is a new question, like His words, 'Or do they say he made it up?'",
+     "shows": "al-Tabari's own account of how 'they say' makes sense."
+    }
+   ],
+   "grade": "C",
+   "reason": "The same claim of the Jews and Christians is rebuked, to them or about them, and al-Tabari himself explains how both work. The weight is on the chain: he then forbids 'they say' as standing outside the readers' reading, though Nafi, Ibn Kathir, Abu Amr and Shuba all read it. The answer holds that their chains are sound and that he was mistaken.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "17:42:7"
+   ],
+   "title": "'As they say' or 'as you say' there were gods with Him",
+   "category": "meaning",
+   "readings": [
+    {
+     "arabic": "يَقُولُونَ",
+     "transmissions": [
+      "hafs",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "Say: If there were gods with Him, as they say..."
+    },
+    {
+     "arabic": "تَقُولُونَ",
+     "transmissions": [
+      "shuba",
+      "warsh",
+      "qalun",
+      "duri",
+      "susi"
+     ],
+     "english": "Say: If there were gods with Him, as you say..."
+    }
+   ],
+   "teachings": [
+    1
+   ],
+   "hits": {
+    "one_speech": "The words Muhammad is told to say come in two versions.",
+    "context": "'You are saying a terrible thing' (17:40) suits 'you'; 'above what they say' (17:43), which all four readers have, suits 'they'.",
+    "speaker": "The idolaters are spoken to in one reading and spoken about in the other.",
+    "hearer": "A plain reader can see the change in print and in translation."
+   },
+   "muslim_answer": {
+    "quote": "أن العرب ترجع من المخاطبة إلى الغيبة",
+    "source": "books/hujja.txt",
+    "english": "that the Arabs turn back from speaking to people to speaking about them"
+   },
+   "other_quotes": [
+    {
+     "quote": "لو كان الأمر كما تقولون: من أن معه آلهة",
+     "source": "books/tabari.txt",
+     "english": "if the matter were as you say, that there are gods with Him",
+     "shows": "al-Tabari explains the verse with 'you' even where his text has 'they'."
+    }
+   ],
+   "grade": "C",
+   "reason": "Muhammad is told to answer the idolaters, and their claim is put as 'you say' or 'they say'. The claim and the answer are the same, and either way of passing on a message is ordinary speech.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "2:165:18"
+   ],
+   "title": "'If the wrongdoers could see' or 'if you could see the wrongdoers'",
+   "category": "meaning",
+   "readings": [
+    {
+     "arabic": "يَرَى",
+     "transmissions": [
+      "hafs",
+      "shuba",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "If the wrongdoers could see, when they see the punishment, that all power is God's..."
+    },
+    {
+     "arabic": "تَرَى",
+     "transmissions": [
+      "warsh",
+      "qalun"
+     ],
+     "english": "If you could see the wrongdoers when they see the punishment, [you would see] that all power is God's..."
+    }
+   ],
+   "teachings": [
+    1,
+    8
+   ],
+   "hits": {
+    "speaker": "In one reading the wrongdoers are the ones who would learn; in the other the hearer is spoken to.",
+    "chain": "al-Tabari calls 'if you could see' the right reading, against six of these eight transmissions.",
+    "context": "The sentence has no stated ending in either reading, so scholars must supply a different one for each.",
+    "hearer": "A plain reader can see the change in print and in translation."
+   },
+   "muslim_answer": {
+    "quote": "لو رأوا شدة عذاب الله وعقوبته حين يرون العذاب لعرفوا مضرة الكفر",
+    "source": "books/baghawi.txt",
+    "english": "If they saw how severe God's punishment is, when they see it, they would know the harm of unbelief."
+   },
+   "other_quotes": [
+    {
+     "quote": "والصواب من القراءة عندنا في ذلك: «ولو ترى الذين ظلموا» بالتاء",
+     "source": "books/tabari.txt",
+     "english": "The right reading in our view is 'if you could see the wrongdoers'.",
+     "shows": "al-Tabari's preference, against the reading of Hafs."
+    },
+    {
+     "quote": "ولو ترى يا محمد الذين ظلموا أنفسهم في شدة العذاب لرأيت أمرا عظيما",
+     "source": "books/baghawi.txt",
+     "english": "If you could see, Muhammad, those who wronged themselves in the harsh punishment, you would see a dreadful thing.",
+     "shows": "The sense of the other reading."
+    }
+   ],
+   "grade": "C",
+   "reason": "The one who sees changes from the wrongdoers to Muhammad or the hearer, and the unspoken end of the sentence changes with it. Both describe the same scene on the last day and both can be true.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "2:177:2"
+   ],
+   "title": "'Righteousness is not that you turn your faces': two ways to build it",
+   "category": "grammar",
+   "readings": [
+    {
+     "arabic": "ٱلۡبِرَّ",
+     "transmissions": [
+      "hafs"
+     ],
+     "english": "It is not righteousness that you turn your faces..."
+    },
+    {
+     "arabic": "ٱلۡبِرُّ",
+     "transmissions": [
+      "shuba",
+      "warsh",
+      "qalun",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "Righteousness is not that you turn your faces..."
+    }
+   ],
+   "grade": "D",
+   "reason": "Only which half is the subject changes; Ibn Khalawayh says the speaker is free to choose, and the sense is the same.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "2:177:10",
+    "2:189:17"
+   ],
+   "title": "'But righteousness is': the ending of the noun",
+   "category": "grammar",
+   "readings": [
+    {
+     "arabic": "ٱلۡبِرَّ",
+     "transmissions": [
+      "hafs",
+      "shuba",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "but righteousness is..."
+    },
+    {
+     "arabic": "اِ۬لْبِرُّ",
+     "transmissions": [
+      "warsh",
+      "qalun"
+     ],
+     "english": "but righteousness is..."
+    }
+   ],
+   "grade": "D",
+   "reason": "The noun's ending only follows the heavy or light form of 'but' before it, and the sense is the same.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "2:177:9",
+    "2:189:16"
+   ],
+   "title": "'But' in its heavy or light form",
+   "category": "grammar",
+   "readings": [
+    {
+     "arabic": "وَلَٰكِنَّ",
+     "transmissions": [
+      "hafs",
+      "shuba",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "but"
+    },
+    {
+     "arabic": "وَلَٰكِنِ",
+     "transmissions": [
+      "warsh",
+      "qalun"
+     ],
+     "english": "but"
+    }
+   ],
+   "grade": "D",
+   "reason": "These are two forms of the same word 'but', with the same sense.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "2:214:18"
+   ],
+   "title": "'Until the messenger said': two endings of the verb",
+   "category": "grammar",
+   "readings": [
+    {
+     "arabic": "يَقُولَ",
+     "transmissions": [
+      "hafs",
+      "shuba",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "until the messenger said"
+    },
+    {
+     "arabic": "يَقُولُ",
+     "transmissions": [
+      "warsh",
+      "qalun"
+     ],
+     "english": "until the messenger said"
+    }
+   ],
+   "grade": "D",
+   "reason": "Both speak of a past event and mean the same; al-Tabari finds the ending of the majority better Arabic, but the other is a known construction.",
+   "confidence": "high"
+  }
+ ],
+ "companion_readings": [
+  {
+   "place": "2:106",
+   "who": "Ibn Masud",
+   "quote": "ما ننسك من آية أو ننسخها نجيء بمثلها",
+   "source": "books/tabari.txt",
+   "english": "Whatever verse We make you forget or cancel, We bring its like."
+  },
+  {
+   "place": "2:106",
+   "who": "Sa'd ibn Abi Waqqas",
+   "quote": "ما ننسخ من آية أو تنسها",
+   "source": "books/tabari.txt",
+   "english": "Whatever verse We cancel or you forget."
+  },
+  {
+   "place": "2:119",
+   "who": "Ubayy",
+   "quote": "وما تسأل",
+   "source": "books/tabari.txt",
+   "english": "And you are not asked."
+  },
+  {
+   "place": "2:119",
+   "who": "Ibn Masud",
+   "quote": "ولن تسأل",
+   "source": "books/tabari.txt",
+   "english": "And you will never be asked."
+  },
+  {
+   "place": "30:49",
+   "who": "Ibn Masud",
+   "quote": "وإن كانوا من قبل أن ينزل عليهم لمبلسين، غير مكرر",
+   "source": "books/baghawi.txt",
+   "english": "'And they were in despair before it was sent down on them', without the repeated 'before it'."
+  },
+  {
+   "place": "49:17",
+   "who": "Ibn Masud",
+   "quote": "يمنون عليك إسلامهم",
+   "source": "books/tabari.txt",
+   "english": "They count their islam as a favour to you."
+  }
+ ]
+}

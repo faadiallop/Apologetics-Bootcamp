@@ -1,0 +1,1386 @@
+{
+ "entries": [
+  {
+   "places": [
+    "6:145:14"
+   ],
+   "title": "\"unless it be carrion\": masculine or feminine verb",
+   "category": "grammar",
+   "readings": [
+    {
+     "arabic": "يَكُونَ",
+     "transmissions": [
+      "hafs",
+      "shuba",
+      "warsh",
+      "qalun",
+      "duri",
+      "susi"
+     ],
+     "english": "\"unless it be carrion or poured-out blood\" (masculine verb)"
+    },
+    {
+     "arabic": "تَكُونَ",
+     "transmissions": [
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "\"unless it be carrion or poured-out blood\" (feminine verb)"
+    }
+   ],
+   "grade": "D",
+   "reason": "The verb takes a masculine or a feminine form for the same subject, and the sense and ruling stay the same. Al-Tabari prefers the masculine.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "8:67:5"
+   ],
+   "title": "\"that he should have captives\": masculine or feminine verb",
+   "category": "grammar",
+   "readings": [
+    {
+     "arabic": "يَكُونَ",
+     "transmissions": [
+      "hafs",
+      "shuba",
+      "warsh",
+      "qalun",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "\"it is not for a prophet to have captives\" (masculine verb)"
+    },
+    {
+     "arabic": "تَكُونَ",
+     "transmissions": [
+      "duri",
+      "susi"
+     ],
+     "english": "\"it is not for a prophet to have captives\" (feminine verb)"
+    }
+   ],
+   "grade": "D",
+   "reason": "The verb takes a masculine or a feminine form for the same subject, and the sense and ruling stay the same.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "33:36:12"
+   ],
+   "title": "\"that they should have the choice\": masculine or feminine verb",
+   "category": "grammar",
+   "readings": [
+    {
+     "arabic": "يَكُونَ",
+     "transmissions": [
+      "hafs",
+      "shuba"
+     ],
+     "english": "\"that they should have a choice in their affair\" (masculine verb)"
+    },
+    {
+     "arabic": "تَكُونَ",
+     "transmissions": [
+      "warsh",
+      "qalun",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "\"that they should have a choice in their affair\" (feminine verb)"
+    }
+   ],
+   "grade": "D",
+   "reason": "The verb takes a masculine or a feminine form for the same subject, and the sense and ruling stay the same.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "7:44:24"
+   ],
+   "title": "\"that the curse of God is on the wrongdoers\": light or heavy \"that\"",
+   "category": "grammar",
+   "readings": [
+    {
+     "arabic": "أَن",
+     "transmissions": [
+      "hafs",
+      "shuba",
+      "warsh",
+      "qalun",
+      "duri",
+      "susi",
+      "qunbul"
+     ],
+     "english": "\"God's curse is on the wrongdoers\" (light \"that\")"
+    },
+    {
+     "arabic": "أَنَّ",
+     "transmissions": [
+      "bazzi"
+     ],
+     "english": "\"that God's curse is on the wrongdoers\" (heavy \"that\")"
+    }
+   ],
+   "grade": "D",
+   "reason": "Two forms of the word \"that\"; al-Tabari says the sense is one whichever is read.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "24:7:2",
+    "24:9:2"
+   ],
+   "title": "The fifth oath: light or heavy \"that\"",
+   "category": "grammar",
+   "readings": [
+    {
+     "arabic": "أَنَّ",
+     "transmissions": [
+      "hafs",
+      "shuba",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "\"that God's curse [or wrath] is on...\" (heavy \"that\")"
+    },
+    {
+     "arabic": "أَن",
+     "transmissions": [
+      "warsh",
+      "qalun"
+     ],
+     "english": "\"that God's curse [or wrath] is on...\" (light \"that\")"
+    }
+   ],
+   "grade": "D",
+   "reason": "Two forms of the word \"that\" in the oaths of a husband and wife; the oath and its ruling are the same.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "8:61:3"
+   ],
+   "title": "\"If they lean to peace\": two forms of the word \"peace\"",
+   "category": "sound",
+   "readings": [
+    {
+     "arabic": "لِلسَّلۡمِ",
+     "transmissions": [
+      "hafs",
+      "warsh",
+      "qalun",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "\"if they lean to peace, lean to it\" (salm)"
+    },
+    {
+     "arabic": "لِلسِّلۡمِ",
+     "transmissions": [
+      "shuba"
+     ],
+     "english": "\"if they lean to peace, lean to it\" (silm)"
+    }
+   ],
+   "grade": "D",
+   "reason": "Salm and silm are two forms of one word, here peace; the ruling on accepting peace is the same.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "9:17:6"
+   ],
+   "title": "\"God's mosques\" or \"God's mosque\"",
+   "category": "meaning",
+   "readings": [
+    {
+     "arabic": "مَسَٰجِدَ",
+     "transmissions": [
+      "hafs",
+      "shuba",
+      "warsh",
+      "qalun"
+     ],
+     "english": "\"It is not for the idolaters to tend the mosques of God\""
+    },
+    {
+     "arabic": "مَسۡجِدَ",
+     "transmissions": [
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "\"It is not for the idolaters to tend the mosque of God\""
+    }
+   ],
+   "teachings": [
+    1,
+    4
+   ],
+   "hits": {
+    "context": "Verse 18 has \"mosques\" and verse 19 \"the Sacred Mosque\", so the context can be used for either.",
+    "hearer": "A reader sees \"mosques\" in one copy and \"mosque\" in another."
+   },
+   "muslim_answer": {
+    "quote": "لأن العرب قد تذهب بالواحد إلى الجمع وبالجمع إلى الواحد",
+    "source": "books/tabari.txt",
+    "english": "Because the Arabs may use the singular for the plural and the plural for the singular."
+   },
+   "other_quotes": [
+    {
+     "quote": "أراد به: المسجد الحرام. ودليله قوله تعالى: فلا يقربوا المسجد الحرام",
+     "source": "books/hujja.txt",
+     "english": "He meant by it the Sacred Mosque; the proof is God's word, \"let them not come near the Sacred Mosque\".",
+     "shows": "Ibn Khalawayh gives the singular a narrower sense than the plural, which he takes of all mosques."
+    }
+   ],
+   "grade": "C",
+   "reason": "The plural bars idolaters from tending mosques in general, and the singular speaks of the Sacred Mosque alone. The defence holds: Arabic can use the plural for the one, and the next verse has the plural in every reading, so the wider ruling stands either way.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "17:31:12"
+   ],
+   "title": "Killing children for fear of want: \"a great sin\", in two word forms",
+   "category": "meaning",
+   "readings": [
+    {
+     "arabic": "خِطۡـٔٗا",
+     "transmissions": [
+      "hafs",
+      "shuba",
+      "warsh",
+      "qalun",
+      "duri",
+      "susi"
+     ],
+     "english": "\"killing them is a great sin\" (khit')"
+    },
+    {
+     "arabic": "خِطَآءٗ",
+     "transmissions": [
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "\"killing them is a great sin\" (khita'); al-Tabari links this form with \"mistake\""
+    }
+   ],
+   "teachings": [
+    1,
+    7
+   ],
+   "hits": {
+    "context": "The killing is done on purpose, from fear of want, so the sense \"mistake\" would not fit.",
+    "chain": "Al-Tabari chose the other form by consensus of the readers and called the rest irregular, though Ibn Kathir is one of the accepted readers."
+   },
+   "muslim_answer": {
+    "quote": "ومعنى الكل واحد أي: إثما كبيرا",
+    "source": "books/baghawi.txt",
+    "english": "The meaning of all of them is one: a great sin."
+   },
+   "other_quotes": [
+    {
+     "quote": "لإجماع الحجة من القراء عليها، وشذوذ ما عداها",
+     "source": "books/tabari.txt",
+     "english": "Because the readers whose word is proof agree on it, and whatever differs from it is irregular.",
+     "shows": "Al-Tabari counts the Meccan reading as irregular."
+    }
+   ],
+   "grade": "C",
+   "reason": "Al-Tabari links the Meccan form with \"mistake\" and rejects that sense, since the killing was deliberate. The defence holds: al-Baghawi says all the forms mean \"a great sin\", and Ibn Khalawayh derives the Meccan form from the word for sin. The killing is forbidden in both.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "22:25:13"
+   ],
+   "title": "The Sacred Mosque, equal for resident and visitor: how the word \"equal\" is joined",
+   "category": "grammar",
+   "readings": [
+    {
+     "arabic": "سَوَآءً",
+     "transmissions": [
+      "hafs"
+     ],
+     "english": "\"which We made for the people, equal for the one who stays there and the visitor\""
+    },
+    {
+     "arabic": "سَوَآءٌ",
+     "transmissions": [
+      "shuba",
+      "warsh",
+      "qalun",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "\"which We made for the people; equal there are the one who stays and the visitor\""
+    }
+   ],
+   "teachings": [
+    7
+   ],
+   "hits": {
+    "chain": "Only Hafs among the eight has this form, and al-Tabari said he did not permit reciting it, because the readers agreed against it."
+   },
+   "muslim_answer": {
+    "quote": "قرأ حفص عن عاصم ويعقوب: \"سواء\" نصبا بإيقاع الجعل عليه لأن الجعل يتعدى إلى مفعولين",
+    "source": "books/baghawi.txt",
+    "english": "Hafs from Asim, and Yaqub, read \"equal\" as an object of \"We made\", since \"make\" can take two objects."
+   },
+   "other_quotes": [
+    {
+     "quote": "وذلك وإن كان له وجه في العربية فقراءة لا أستجيز القراءة بها، لإجماع الحجة من القراء على خلافه",
+     "source": "books/tabari.txt",
+     "english": "Though it has a basis in Arabic, it is a reading I do not permit to be recited, because the readers whose word is proof agree against it.",
+     "shows": "Al-Tabari disallows the form that Hafs reads."
+    }
+   ],
+   "grade": "C",
+   "reason": "Both say that resident and visitor are equal there, so the ruling is the same. What weighs is that al-Tabari would not allow the form now printed in most copies. A ready answer exists: he knew it only as the reading of \"some\", while al-Baghawi and Ibn al-Jazari give it to a named, accepted reader.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "45:21:12"
+   ],
+   "title": "\"alike in life and death\": part of the evildoers' thought, or a new statement",
+   "category": "meaning",
+   "readings": [
+    {
+     "arabic": "سَوَآءٗ",
+     "transmissions": [
+      "hafs"
+     ],
+     "english": "\"Do those who do evil think We will make them like those who believe, alike in their life and their death?\""
+    },
+    {
+     "arabic": "سَوَآءٞ",
+     "transmissions": [
+      "shuba",
+      "warsh",
+      "qalun",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "\"Do those who do evil think We will make them like those who believe? Alike are their life and their death.\""
+    }
+   ],
+   "teachings": [
+    1
+   ],
+   "hits": {
+    "context": "The verse ends \"evil is their judgment\", which fits \"alike\" as part of the false thought.",
+    "speaker": "The words are the evildoers' supposition in one reading and can be God's own statement in the other.",
+    "hearer": "A translation of each could be set side by side and look opposed."
+   },
+   "muslim_answer": {
+    "quote": "سواء والصواب من القول في ذلك عندي أنهما قراءتان معروفتان في قراءة الأمصار قد قرأ بكل واحدة منهما أهل العلم بالقرآن صحيحتا المعنى",
+    "source": "books/tabari.txt",
+    "english": "What is correct, in my view, is that they are two known readings of the cities, each read by men learned in the Qur'an, and sound in meaning."
+   },
+   "other_quotes": [
+    {
+     "quote": "معناه: المؤمن مؤمن محياه ومماته أي في الدنيا والآخرة، والكافر كافر في الدنيا والآخرة",
+     "source": "books/baghawi.txt",
+     "english": "Its meaning: the believer is a believer in his life and death, that is, in this world and the next, and the unbeliever is an unbeliever in both.",
+     "shows": "Al-Baghawi gives the second reading a different sense from the first."
+    }
+   ],
+   "grade": "C",
+   "reason": "In Hafs \"alike\" belongs to the false thought that God rejects. In the others it can be God's own statement that each man dies as he lived. The defence holds: al-Tabari shows that the second form can also carry the first sense, and calls both sound.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "22:29:2"
+   ],
+   "title": "\"then let them complete their rites\": a silent or voweled L",
+   "category": "sound",
+   "readings": [
+    {
+     "arabic": "لۡيَقۡضُواْ",
+     "transmissions": [
+      "hafs",
+      "shuba",
+      "qalun",
+      "bazzi"
+     ],
+     "english": "\"then let them complete their rites\" (silent L)"
+    },
+    {
+     "arabic": "لِيَقْضُواْ",
+     "transmissions": [
+      "warsh",
+      "duri",
+      "susi",
+      "qunbul"
+     ],
+     "english": "\"then let them complete their rites\" (L with i)"
+    }
+   ],
+   "grade": "D",
+   "reason": "The same command, pronounced with or without a vowel on the L.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "22:29:4"
+   ],
+   "title": "\"let them fulfil their vows\": two verb forms",
+   "category": "grammar",
+   "readings": [
+    {
+     "arabic": "وَلۡيُوفُواْ",
+     "transmissions": [
+      "hafs",
+      "warsh",
+      "qalun",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "\"let them fulfil their vows\""
+    },
+    {
+     "arabic": "وَلۡيُوَفُّواْ",
+     "transmissions": [
+      "shuba"
+     ],
+     "english": "\"let them fulfil their vows in full\""
+    }
+   ],
+   "grade": "D",
+   "reason": "Two forms of the same verb; both command pilgrims to fulfil their vows.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "22:39:1"
+   ],
+   "title": "\"Permission is given\" or \"He has permitted\"",
+   "category": "grammar",
+   "readings": [
+    {
+     "arabic": "أُذِنَ",
+     "transmissions": [
+      "hafs",
+      "shuba",
+      "qalun",
+      "duri"
+     ],
+     "english": "\"Permission is given to those who...\""
+    },
+    {
+     "arabic": "ا۟ذِنَ",
+     "transmissions": [
+      "warsh"
+     ],
+     "english": "\"Permission is given to those who...\" (joined to the word before)"
+    },
+    {
+     "arabic": "أُذِن",
+     "transmissions": [
+      "susi"
+     ],
+     "english": "\"Permission is given to those who...\" (last letter merged)"
+    },
+    {
+     "arabic": "أَذِنَ",
+     "transmissions": [
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "\"He has permitted those who...\""
+    }
+   ],
+   "grade": "D",
+   "reason": "God is the one who permits in both, as al-Tabari says, though he prefers \"He has permitted\"; the Warsh and Susi forms differ only in sound.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "22:39:3"
+   ],
+   "title": "Permission to those \"who are fought\" or \"who fight\"",
+   "category": "meaning",
+   "readings": [
+    {
+     "arabic": "يُقَٰتَلُونَ",
+     "transmissions": [
+      "hafs",
+      "warsh",
+      "qalun"
+     ],
+     "english": "\"Permission is given to those who are fought against, because they were wronged\""
+    },
+    {
+     "arabic": "يُقَٰتِلُونَ",
+     "transmissions": [
+      "shuba",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "\"Permission is given to those who fight, because they were wronged\""
+    }
+   ],
+   "teachings": [
+    1,
+    4
+   ],
+   "hits": {
+    "speaker": "The believers are those attacked in one reading and those fighting in the other.",
+    "chain": "Al-Tabari accepts both but prefers \"who fight\".",
+    "hearer": "A reader sees \"are fought\" in one translation and \"fight\" in the other."
+   },
+   "muslim_answer": {
+    "quote": "وذلك أن من قاتل إنسانا، فالذي قاتله له مقاتل، وكل واحد منهما مقاتل",
+    "source": "books/tabari.txt",
+    "english": "That is because when a man fights someone, the one he fights is also fighting him, and each of the two is a fighter."
+   },
+   "other_quotes": [
+    {
+     "quote": "وكذلك أحب القراءات إلي في (يقاتلون) كسر التاء",
+     "source": "books/tabari.txt",
+     "english": "Likewise the reading I like best is \"who fight\".",
+     "shows": "Al-Tabari prefers the reading that is not in Hafs."
+    }
+   ],
+   "grade": "C",
+   "reason": "One reading permits fighting to those who are attacked, and the other to those who fight, which sounds wider as law. The defence holds: both add \"because they were wronged\", and al-Tabari says that where one side fights the other, each is both fighting and fought.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "24:1:3"
+   ],
+   "title": "\"We made it binding\" or \"We set it out in detail\"",
+   "category": "meaning",
+   "readings": [
+    {
+     "arabic": "وَفَرَضۡنَٰهَا",
+     "transmissions": [
+      "hafs",
+      "shuba",
+      "warsh",
+      "qalun"
+     ],
+     "english": "\"a sura that We sent down and made binding\""
+    },
+    {
+     "arabic": "وَفَرَّضۡنَٰهَا",
+     "transmissions": [
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "\"a sura that We sent down and set out in detail\" (or \"made binding on you and those after you\")"
+    }
+   ],
+   "teachings": [
+    1
+   ],
+   "hits": {
+    "hearer": "Translations of the two differ in the opening line of the sura."
+   },
+   "muslim_answer": {
+    "quote": "ففيها المعنيان كلاهما: التفريض، والفرض",
+    "source": "books/tabari.txt",
+    "english": "Both meanings are in it: setting out in detail and making binding."
+   },
+   "grade": "C",
+   "reason": "The sense shifts from \"made binding\" to \"set out in detail\". Al-Tabari's answer holds: the sura does both, and none of its rulings changes.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "24:6:12"
+   ],
+   "title": "\"four testimonies\": subject or object",
+   "category": "grammar",
+   "readings": [
+    {
+     "arabic": "أَرۡبَعُ",
+     "transmissions": [
+      "hafs"
+     ],
+     "english": "\"the testimony of one of them is four testimonies by God\""
+    },
+    {
+     "arabic": "أَرۡبَعَ",
+     "transmissions": [
+      "shuba",
+      "warsh",
+      "qalun",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "\"let one of them testify, four testimonies by God\""
+    }
+   ],
+   "grade": "D",
+   "reason": "The grammar differs, but both require the accusing husband to swear four times; al-Tabari prefers the second.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "24:7:3"
+   ],
+   "title": "\"God's curse is on him\": case ending after \"that\"",
+   "category": "grammar",
+   "readings": [
+    {
+     "arabic": "لَعۡنَتَ",
+     "transmissions": [
+      "hafs",
+      "shuba",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "\"that God's curse is on him\" (object ending)"
+    },
+    {
+     "arabic": "لَّعْنَتُ",
+     "transmissions": [
+      "warsh",
+      "qalun"
+     ],
+     "english": "\"that God's curse is on him\" (subject ending)"
+    }
+   ],
+   "grade": "D",
+   "reason": "The ending only follows the form of \"that\" before it; the husband's fifth oath is the same.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "24:9:1"
+   ],
+   "title": "\"And the fifth\": object or subject",
+   "category": "grammar",
+   "readings": [
+    {
+     "arabic": "وَٱلۡخَٰمِسَةَ",
+     "transmissions": [
+      "hafs"
+     ],
+     "english": "\"and [she swears] the fifth, that God's wrath be on her\""
+    },
+    {
+     "arabic": "وَٱلۡخَٰمِسَةُ",
+     "transmissions": [
+      "shuba",
+      "warsh",
+      "qalun",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "\"and the fifth is that God's wrath be on her\""
+    }
+   ],
+   "grade": "D",
+   "reason": "The grammar differs, but both require the wife to swear a fifth oath with the same content.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "24:9:3"
+   ],
+   "title": "The wife's fifth oath: \"God's wrath\" or \"God be angry\"",
+   "category": "grammar",
+   "readings": [
+    {
+     "arabic": "غَضَبَ",
+     "transmissions": [
+      "hafs",
+      "shuba",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "\"that God's wrath be on her if he is truthful\""
+    },
+    {
+     "arabic": "غَضِبَ",
+     "transmissions": [
+      "warsh",
+      "qalun"
+     ],
+     "english": "\"that God be angry with her if he is truthful\""
+    }
+   ],
+   "grade": "D",
+   "reason": "Noun or verb, she calls God's anger on herself if her husband spoke the truth, and the ruling is the same.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "24:31:50"
+   ],
+   "title": "Male attendants \"without desire\": description or exception",
+   "category": "grammar",
+   "readings": [
+    {
+     "arabic": "غَيۡرِ",
+     "transmissions": [
+      "hafs",
+      "warsh",
+      "qalun",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "\"or male attendants who have no desire\""
+    },
+    {
+     "arabic": "غَيۡرَ",
+     "transmissions": [
+      "shuba"
+     ],
+     "english": "\"or male attendants, except those who have desire\" (or \"being without desire\")"
+    }
+   ],
+   "grade": "D",
+   "reason": "Description or exception, both let a woman show her adornment only to attendants without desire; al-Tabari calls them close in meaning and prefers the first.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "24:58:28"
+   ],
+   "title": "\"three times of privacy\": subject or object",
+   "category": "grammar",
+   "readings": [
+    {
+     "arabic": "ثَلَٰثُ",
+     "transmissions": [
+      "hafs",
+      "warsh",
+      "qalun",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "\"these are three times of privacy for you\""
+    },
+    {
+     "arabic": "ثَلَٰثَ",
+     "transmissions": [
+      "shuba"
+     ],
+     "english": "\"[let them ask leave at] three times of privacy for you\""
+    }
+   ],
+   "grade": "D",
+   "reason": "The grammar differs, but both name the same three times when leave must be asked.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "30:39:5"
+   ],
+   "title": "Giving for increase: \"that it may grow\" or \"that you may gain\"",
+   "category": "meaning",
+   "readings": [
+    {
+     "arabic": "لِّيَرۡبُوَاْ",
+     "transmissions": [
+      "hafs",
+      "shuba",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "\"what you give for increase, that it may grow in people's wealth, does not grow with God\""
+    },
+    {
+     "arabic": "لِّتُرْبُواْ",
+     "transmissions": [
+      "warsh",
+      "qalun"
+     ],
+     "english": "\"what you give for increase, that you may gain in people's wealth, does not grow with God\""
+    }
+   ],
+   "teachings": [
+    1
+   ],
+   "hits": {
+    "speaker": "The subject changes from the gift to the people addressed.",
+    "hearer": "A reader sees \"it may grow\" in one and \"you may gain\" in the other."
+   },
+   "muslim_answer": {
+    "quote": "لأن أرباب المال إذا أربوا ربا المال، وإذا ربا المال فبإرباء أربابه إياه ربا",
+    "source": "books/tabari.txt",
+    "english": "Because when the owners of wealth increase it, the wealth grows, and when it grows, it grows by its owners increasing it."
+   },
+   "grade": "C",
+   "reason": "What grows is the gift in one reading and the givers in the other. Al-Tabari's answer holds: when the owners seek increase the wealth grows, so both describe one act. Neither reading changes the ruling: most commentators take it of a gift made for a larger return, lawful but unrewarded.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "33:4:13"
+   ],
+   "title": "Declaring a wife \"like my mother's back\": two verb forms",
+   "category": "grammar",
+   "readings": [
+    {
+     "arabic": "تُظَٰهِرُونَ",
+     "transmissions": [
+      "hafs",
+      "shuba"
+     ],
+     "english": "\"your wives whom you declare to be as your mothers' backs\""
+    },
+    {
+     "arabic": "تَظَّهَّرُونَ",
+     "transmissions": [
+      "warsh",
+      "qalun",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "\"your wives whom you declare to be as your mothers' backs\" (another verb form)"
+    }
+   ],
+   "grade": "D",
+   "reason": "Two verb forms for the same act, a man telling his wife \"you are to me as my mother's back\"; the sense and ruling are the same.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "58:2:2",
+    "58:3:2"
+   ],
+   "title": "Declaring a wife \"like my mother's back\": two verb forms",
+   "category": "grammar",
+   "readings": [
+    {
+     "arabic": "يُظَٰهِرُونَ",
+     "transmissions": [
+      "hafs",
+      "shuba"
+     ],
+     "english": "\"those who declare their wives to be as their mothers' backs\""
+    },
+    {
+     "arabic": "يَظَّهَّرُونَ",
+     "transmissions": [
+      "warsh",
+      "qalun",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "\"those who declare their wives to be as their mothers' backs\" (another verb form)"
+    }
+   ],
+   "grade": "D",
+   "reason": "Two verb forms for the same act, a man telling his wife \"you are to me as my mother's back\"; the penance is the same, and al-Tabari accepts both.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "33:33:1"
+   ],
+   "title": "To the Prophet's wives: \"stay in your homes\" or \"be dignified in your homes\"",
+   "category": "meaning",
+   "readings": [
+    {
+     "arabic": "وَقَرۡنَ",
+     "transmissions": [
+      "hafs",
+      "shuba",
+      "warsh",
+      "qalun"
+     ],
+     "english": "\"Stay in your homes\""
+    },
+    {
+     "arabic": "وَقِرۡنَ",
+     "transmissions": [
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "\"Be dignified in your homes\" (or \"Stay in your homes\")"
+    }
+   ],
+   "teachings": [
+    1,
+    4,
+    8
+   ],
+   "hits": {
+    "context": "\"In your homes\" and \"do not display yourselves\" fit either command.",
+    "chain": "Al-Tabari prefers \"be dignified\" and says the grounds given for \"stay\" in Arabic do not prove it, though he then cites one Bedouin usage that may support it.",
+    "hearer": "A translation can show \"stay\" against \"be dignified\"."
+   },
+   "muslim_answer": {
+    "quote": "ومن كسر القاف فقد قيل: هو من قررت أقر، معناه اقررن",
+    "source": "books/baghawi.txt",
+    "english": "As for the reading with i, it has been said that it is from the verb \"to stay\" and means \"stay\"."
+   },
+   "other_quotes": [
+    {
+     "quote": "وهذه القراءة وهي الكسر في القاف أولى عندنا بالصواب",
+     "source": "books/tabari.txt",
+     "english": "This reading, with i after the Q, has the better claim to be correct in our view.",
+     "shows": "Al-Tabari ranks the reading of Hafs, Shuba and Nafi below the other."
+    }
+   ],
+   "grade": "C",
+   "reason": "One reading commands the wives to stay at home; al-Tabari takes the other as \"be calm and dignified\", which is a different duty. The defence holds: the second form can also come from the verb \"to stay\", and a woman can do both.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "33:52:2"
+   ],
+   "title": "\"Women are not lawful to you\": masculine or feminine verb",
+   "category": "grammar",
+   "readings": [
+    {
+     "arabic": "يَحِلُّ",
+     "transmissions": [
+      "hafs",
+      "shuba",
+      "warsh",
+      "qalun",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "\"No women are lawful to you after this\" (masculine verb)"
+    },
+    {
+     "arabic": "تَحِلُّ",
+     "transmissions": [
+      "duri",
+      "susi"
+     ],
+     "english": "\"No women are lawful to you after this\" (feminine verb)"
+    }
+   ],
+   "grade": "D",
+   "reason": "The verb takes a masculine or a feminine form for the same subject, and the sense and ruling stay the same.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "60:10:39"
+   ],
+   "title": "\"Do not hold on to marriage ties with unbelieving women\": two verb forms",
+   "category": "grammar",
+   "readings": [
+    {
+     "arabic": "تُمۡسِكُواْ",
+     "transmissions": [
+      "hafs",
+      "shuba",
+      "warsh",
+      "qalun",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "\"do not hold on to the ties of unbelieving women\""
+    },
+    {
+     "arabic": "تُمَسِّكُواْ",
+     "transmissions": [
+      "duri",
+      "susi"
+     ],
+     "english": "\"do not hold on to the ties of unbelieving women\" (stronger verb form)"
+    }
+   ],
+   "grade": "D",
+   "reason": "Al-Tabari calls them two well-known usages of one verb; both forbid keeping a marriage to an idolatrous wife.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "73:20:10"
+   ],
+   "title": "Muhammad's night prayer: \"half of it\" or \"less than half of it\"",
+   "category": "meaning",
+   "readings": [
+    {
+     "arabic": "وَنِصۡفَهُۥ",
+     "transmissions": [
+      "hafs",
+      "shuba",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "\"you stand nearly two thirds of the night, and half of it\""
+    },
+    {
+     "arabic": "وَنِصْفِهِۦ",
+     "transmissions": [
+      "warsh",
+      "qalun",
+      "duri",
+      "susi"
+     ],
+     "english": "\"you stand nearly two thirds of the night, and nearly half of it\""
+    }
+   ],
+   "teachings": [
+    1,
+    3
+   ],
+   "hits": {
+    "context": "Verses 2 to 4 command half the night, or a little less or more. Al-Tabari explains the second reading as falling short of what was commanded.",
+    "opposites": "Of one night, \"half\" and \"less than half\" cannot both be true.",
+    "hearer": "The amounts differ in translation."
+   },
+   "muslim_answer": {
+    "quote": "والصواب من القول في ذلك أنهما قراءتان معروفتان صحيحتا المعنى",
+    "source": "books/tabari.txt",
+    "english": "What is correct is that they are two known readings, sound in meaning."
+   },
+   "other_quotes": [
+    {
+     "quote": "إنكم لم تطيقوا العمل بما افترض عليكم من قيام الليل",
+     "source": "books/tabari.txt",
+     "english": "You were not able to do what was laid on you of standing at night.",
+     "shows": "Al-Tabari's gloss gives the second reading a sense of falling short that he does not give the first."
+    }
+   ],
+   "grade": "C",
+   "reason": "One reading says he stood half of the night, and the other less than that. No present ruling changes, since the same verse lightens the duty. The defence holds: the verse already lists several lengths, so it speaks of different nights, on which both can be true.",
+   "confidence": "medium"
+  },
+  {
+   "places": [
+    "73:20:11"
+   ],
+   "title": "Muhammad's night prayer: \"a third of it\" or \"less than a third of it\"",
+   "category": "meaning",
+   "readings": [
+    {
+     "arabic": "وَثُلُثَهُۥ",
+     "transmissions": [
+      "hafs",
+      "shuba",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "\"you stand nearly two thirds of the night, and a third of it\""
+    },
+    {
+     "arabic": "وَثُلُثِهِۦ",
+     "transmissions": [
+      "warsh",
+      "qalun",
+      "duri",
+      "susi"
+     ],
+     "english": "\"you stand nearly two thirds of the night, and nearly a third of it\""
+    }
+   ],
+   "teachings": [
+    1,
+    3
+   ],
+   "hits": {
+    "context": "Verses 2 to 4 command half the night, or a little less or more. Al-Tabari explains the second reading as falling short of what was commanded.",
+    "opposites": "Of one night, \"a third\" and \"less than a third\" cannot both be true.",
+    "hearer": "The amounts differ in translation."
+   },
+   "muslim_answer": {
+    "quote": "والصواب من القول في ذلك أنهما قراءتان معروفتان صحيحتا المعنى",
+    "source": "books/tabari.txt",
+    "english": "What is correct is that they are two known readings, sound in meaning."
+   },
+   "other_quotes": [
+    {
+     "quote": "إنكم لم تطيقوا العمل بما افترض عليكم من قيام الليل",
+     "source": "books/tabari.txt",
+     "english": "You were not able to do what was laid on you of standing at night.",
+     "shows": "Al-Tabari's gloss gives the second reading a sense of falling short that he does not give the first."
+    }
+   ],
+   "grade": "C",
+   "reason": "One reading says he stood a third of the night, and the other less than that. No present ruling changes, since the same verse lightens the duty. The defence holds: the verse already lists several lengths, so it speaks of different nights, on which both can be true.",
+   "confidence": "medium"
+  },
+  {
+   "places": [
+    "1:1:1"
+   ],
+   "title": "Is \"In the name of God\" a verse of the first sura?",
+   "category": "meaning",
+   "readings": [
+    {
+     "arabic": "بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ",
+     "transmissions": [
+      "hafs",
+      "shuba",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "\"In the name of God, the Merciful, the Compassionate\" is verse 1 of the sura"
+    },
+    {
+     "arabic": "",
+     "transmissions": [
+      "warsh",
+      "qalun",
+      "duri",
+      "susi"
+     ],
+     "english": "The line is not counted as a verse; the sura's verse 1 is \"Praise be to God\""
+    }
+   ],
+   "teachings": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "hits": {
+    "opposites": "One side affirms that the line is a verse of this sura and the other denies it.",
+    "context": "Al-Tabari argues that counting it would repeat \"the Merciful, the Compassionate\" with nothing that truly separates the two, which he says the Qur'an does not do.",
+    "chain": "Al-Tabari rejects the count that Hafs follows, while Nafi is himself reported to have testified that the line is one of the seven verses.",
+    "escape_hatch": "Ibn al-Jazari must treat being a verse and not being one as two readings, both true, while other Muslims declared one side simply wrong.",
+    "hearer": "A reader can see it in print: verse 1 differs from copy to copy."
+   },
+   "muslim_answer": {
+    "quote": "والذي نعتقده أن كليهما ~~صحيح، وأن كل ذلك حق، فيكون الاختلاف فيهما كاختلاف القراءات",
+    "source": "books/nashr.txt",
+    "english": "What we believe is that both are correct and all of that is true, so the difference over them is like the difference of the readings."
+   },
+   "other_quotes": [
+    {
+     "quote": "خطأ دعوى من ادعى أن بسم الله الرحمن الرحيم من فاتحة الكتاب آية",
+     "source": "books/tabari.txt",
+     "english": "...the error of the claim of whoever claims that \"In the name of God, the Merciful, the Compassionate\" is a verse of the Opening of the Book.",
+     "shows": "Al-Tabari holds that one of the two sides is wrong."
+    },
+    {
+     "quote": "وهذه الأقوال ترجع إلى النفي والإثبات",
+     "source": "books/nashr.txt",
+     "english": "These views come down to denial and affirmation.",
+     "shows": "Ibn al-Jazari grants that the positions are opposed before he calls both true."
+    }
+   ],
+   "grade": "B",
+   "reason": "The line is written and recited in all, so the dispute is whether it is part of this sura. Ibn al-Jazari himself says the views come down to denial and affirmation, then calls both true. That is strained: al-Tabari calls the claim that it is a verse here an error, and it bears on whether a prayer that omits it has the whole sura. The jurists differ and the sources read here do not reconcile them.",
+   "confidence": "medium"
+  },
+  {
+   "places": [
+    "1:4:1"
+   ],
+   "title": "\"Owner\" or \"King\" of the Day of Judgment",
+   "category": "meaning",
+   "readings": [
+    {
+     "arabic": "مَٰلِكِ",
+     "transmissions": [
+      "hafs",
+      "shuba"
+     ],
+     "english": "\"Owner of the Day of Judgment\""
+    },
+    {
+     "arabic": "مَلِكِ",
+     "transmissions": [
+      "warsh",
+      "qalun",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "\"King of the Day of Judgment\""
+    }
+   ],
+   "teachings": [
+    1,
+    7
+   ],
+   "hits": {
+    "god": "One names God King and the other Owner. Al-Tabari and Ibn Khalawayh say \"King\" says more.",
+    "context": "Al-Tabari argues that \"Owner\" would only repeat \"Lord of the worlds\" two verses before.",
+    "chain": "Al-Tabari calls \"King\" the sounder reading.",
+    "hearer": "The change stands in the most recited sura and shows in translation."
+   },
+   "muslim_answer": {
+    "quote": "إذ كان معلوما أن لا ملك إلا وهو مالك، وقد يكون المالك لا ملكا",
+    "source": "books/tabari.txt",
+    "english": "Since it is known that there is no king who is not an owner, while an owner may not be a king."
+   },
+   "other_quotes": [
+    {
+     "quote": "وأصح القراءتين في التلاوة عندي التأويل الأول وهي قراءة من قرأ «ملك»",
+     "source": "books/tabari.txt",
+     "english": "The sounder of the two readings in recitation, in my view, is the first, the reading of those who read \"King\".",
+     "shows": "Al-Tabari ranks \"Owner\", the reading of Hafs, below \"King\"."
+    }
+   ],
+   "grade": "C",
+   "reason": "The two titles differ, and Muslim scholars ranked one above the other. The defence holds: God is both, neither title denies the other, and the Qur'an calls Him King and Owner elsewhere (59:23; 3:26).",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "2:9:6"
+   ],
+   "title": "The hypocrites \"deceive\" or \"seek to deceive\" only themselves",
+   "category": "meaning",
+   "readings": [
+    {
+     "arabic": "يَخۡدَعُونَ",
+     "transmissions": [
+      "hafs",
+      "shuba"
+     ],
+     "english": "\"They seek to deceive God and the believers, but they deceive only themselves\""
+    },
+    {
+     "arabic": "يُخَٰدِعُونَ",
+     "transmissions": [
+      "warsh",
+      "qalun",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "\"They seek to deceive God and the believers, but they seek to deceive only themselves\""
+    }
+   ],
+   "teachings": [
+    1,
+    3,
+    7
+   ],
+   "hits": {
+    "context": "All eight open the verse with \"they seek to deceive God and the believers\", the very act that the second reading then denies.",
+    "opposites": "By al-Tabari's argument the second reading denies what the verse has just affirmed.",
+    "escape_hatch": "Ibn al-Jazari's rule that readings never contradict meets a leading commentator who says this one would.",
+    "chain": "Al-Tabari holds that \"deceive\" must be the correct reading, against six of these eight transmissions.",
+    "hearer": "The clash shows in a close translation, though many translations smooth it over."
+   },
+   "muslim_answer": {
+    "quote": "وجعلوه من المفاعلة التي تختص بالواحد",
+    "source": "books/baghawi.txt",
+    "english": "They took it as the form of mutual action that is used of one party alone."
+   },
+   "other_quotes": [
+    {
+     "quote": "فمحال أن ينفي عنهم ما قد أثبت أنهم قد فعلوه، لأن ذلك تضاد في المعنى، وذلك غير جائز من الله جل وعز",
+     "source": "books/tabari.txt",
+     "english": "It is impossible that He should deny of them what He has affirmed that they did, for that is a contradiction in meaning, and that is not possible for God.",
+     "shows": "Al-Tabari says the second reading would make the verse contradict itself."
+    },
+    {
+     "quote": "لأن وبال خداعهم راجع إليهم",
+     "source": "books/baghawi.txt",
+     "english": "Because the harm of their deceit comes back on them.",
+     "shows": "The usual answer: the denial is about where the harm falls."
+    }
+   ],
+   "grade": "B",
+   "reason": "In the second reading the verse says the hypocrites do this to God and the believers, then with the same verb denies that they do it to any but themselves. Al-Tabari says that would be a contradiction, which God cannot utter. The answer is that the second verb means only that the harm falls on them, but it must give one verb two senses in one sentence, against al-Tabari's own account of that verb.",
+   "confidence": "medium"
+  },
+  {
+   "places": [
+    "2:10:12"
+   ],
+   "title": "Punished because \"they lied\" or because \"they called it a lie\"",
+   "category": "meaning",
+   "readings": [
+    {
+     "arabic": "يَكۡذِبُونَ",
+     "transmissions": [
+      "hafs",
+      "shuba"
+     ],
+     "english": "\"theirs is a painful punishment because they used to lie\""
+    },
+    {
+     "arabic": "يُكَذِّبُونَ",
+     "transmissions": [
+      "warsh",
+      "qalun",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "\"theirs is a painful punishment because they used to deny [the Prophet]\""
+    }
+   ],
+   "teachings": [
+    1,
+    7
+   ],
+   "hits": {
+    "context": "The verses before are about a false claim to believe, and 63:1 calls the hypocrites liars, which favours \"lie\".",
+    "god": "God gives a different reason for His punishment in each reading.",
+    "chain": "Al-Tabari holds that \"lie\" is the correct reading, against six of these eight transmissions.",
+    "hearer": "Translations show \"lied\" against \"denied\"."
+   },
+   "muslim_answer": {
+    "quote": "ومعنى القراءتين قريب، لأن من كذب بما جاء ~~به النبي صلى الله عليه وسلم فقد كذب",
+    "source": "books/hujja.txt",
+    "english": "The meaning of the two readings is close, because whoever denies what the Prophet brought has lied."
+   },
+   "other_quotes": [
+    {
+     "quote": "أوضح الدلالة على أن الصحيح من القراءة في سورة البقرة",
+     "source": "books/tabari.txt",
+     "english": "...the clearest proof that the correct reading in the sura of the Cow...",
+     "shows": "Al-Tabari goes on to name \"they used to lie\" as the correct reading."
+    }
+   ],
+   "grade": "C",
+   "reason": "The stated reason for the punishment changes from lying to denying the Prophet, and al-Tabari argues at length that only lying is right here. The defence holds: the hypocrites did both, and he who denies the Prophet has also lied.",
+   "confidence": "high"
+  }
+ ],
+ "companion_readings": [
+  {
+   "place": "58:2:2",
+   "who": "Ubayy ibn Kab",
+   "quote": "وذكر أنها في قراءة أبي: «يتظاهرون»",
+   "source": "books/tabari.txt",
+   "english": "It is reported that in Ubayy's reading it is \"yatazaharun\"."
+  }
+ ]
+}

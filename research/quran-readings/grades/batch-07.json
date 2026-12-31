@@ -1,0 +1,1155 @@
+{
+ "entries": [
+  {
+   "places": [
+    "6:64:3"
+   ],
+   "title": "'Rescues you', two forms of the same verb",
+   "category": "grammar",
+   "readings": [
+    {
+     "arabic": "يُنَجِّيكُم",
+     "transmissions": [
+      "hafs",
+      "shuba"
+     ],
+     "english": "Say: God rescues you from it."
+    },
+    {
+     "arabic": "يُنجِيكُم",
+     "transmissions": [
+      "warsh",
+      "qalun",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "Say: God rescues you from it."
+    }
+   ],
+   "grade": "D",
+   "reason": "Two forms of the same verb with the same sense; al-Baghawi reports the difference and explains the verse one way for both.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "6:81:12",
+    "7:33:20",
+    "22:71:7"
+   ],
+   "title": "'Sent down', two forms of the same verb",
+   "category": "grammar",
+   "readings": [
+    {
+     "arabic": "يُنَزِّلۡ",
+     "transmissions": [
+      "hafs",
+      "shuba",
+      "warsh",
+      "qalun"
+     ],
+     "english": "That for which He sent down no authority."
+    },
+    {
+     "arabic": "يُنزِلۡ",
+     "transmissions": [
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "That for which He sent down no authority."
+    }
+   ],
+   "grade": "D",
+   "reason": "Two forms of the same verb with the same sense: God gave no authority for what they worship.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "6:83:8",
+    "12:76:26"
+   ],
+   "title": "'Raise in ranks whom We will' or 'raise the ranks of whom We will'",
+   "category": "grammar",
+   "readings": [
+    {
+     "arabic": "دَرَجَٰتٖ",
+     "transmissions": [
+      "hafs",
+      "shuba"
+     ],
+     "english": "We raise by ranks whomever We will."
+    },
+    {
+     "arabic": "دَرَجَٰتِ",
+     "transmissions": [
+      "warsh",
+      "qalun",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "We raise the ranks of whomever We will."
+    }
+   ],
+   "grade": "D",
+   "reason": "Only the construction differs; al-Tabari calls the two close in meaning, since to raise a man's rank is to raise the man in rank.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "6:91:26",
+    "6:91:28",
+    "6:91:29"
+   ],
+   "title": "'You' or 'they' make Moses' book into sheets, show some and hide much",
+   "category": "meaning",
+   "readings": [
+    {
+     "arabic": "تَجۡعَلُونَهُۥ",
+     "transmissions": [
+      "hafs",
+      "shuba",
+      "warsh",
+      "qalun"
+     ],
+     "english": "You make it into sheets, which you show, and you hide much."
+    },
+    {
+     "arabic": "يَجۡعَلُونَهُۥ",
+     "transmissions": [
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "They make it into sheets, which they show, and they hide much."
+    }
+   ],
+   "grade": "C",
+   "reason": "Both readings charge the Jews with the same deed; one speaks to them and the other about them. Al-Tabari prefers 'they', because the verse answers the pagans of Mecca, who had no such book. The other side has a ready answer in the reports that a Jew was being answered, and in the 'you' that follows.",
+   "confidence": "high",
+   "teachings": [
+    1
+   ],
+   "hits": {
+    "context": "Al-Tabari says the passage is about Arab pagans, which fits 'they'; Ibn Khalawayh points to 'you were taught' just after, which fits 'you'.",
+    "speaker": "The people charged are spoken to in one reading and spoken about in the other.",
+    "chain": "Al-Tabari says 'they' is the more correct reading.",
+    "hearer": "A reader can see 'you' in one print and 'they' in the other, three times in one verse."
+   },
+   "muslim_answer": {
+    "quote": "وقرأ الآخرون بالتاء، لقوله تعالى {قل من أنزل الكتاب الذي جاء به موسى}",
+    "source": "books/baghawi.txt",
+    "english": "The others read it with 'you', because of His words, 'Say: who sent down the Book that Moses brought?'"
+   },
+   "other_quotes": [
+    {
+     "quote": "أن يكون بالياء لا بالتاء، على معنى أن اليهود يجعلونه قراطيس",
+     "source": "books/tabari.txt",
+     "english": "that it be with 'they', not 'you', meaning that the Jews make it into sheets",
+     "shows": "Al-Tabari calls 'they' the more correct reading here."
+    },
+    {
+     "quote": "أنه جعل الخطاب للحاضرين. ودليله قوله تعالى: وعلمتم",
+     "source": "books/hujja.txt",
+     "english": "that he made it an address to those present; its proof is His words 'and you were taught'",
+     "shows": "Ibn Khalawayh finds support for 'you' in the same verse."
+    }
+   ]
+  },
+  {
+   "places": [
+    "27:25:12"
+   ],
+   "title": "God knows 'what you hide' or 'what they hide'",
+   "category": "meaning",
+   "readings": [
+    {
+     "arabic": "تُخۡفُونَ",
+     "transmissions": [
+      "hafs"
+     ],
+     "english": "And He knows what you hide."
+    },
+    {
+     "arabic": "يُخۡفُونَ",
+     "transmissions": [
+      "shuba",
+      "warsh",
+      "qalun",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "And He knows what they hide."
+    }
+   ],
+   "grade": "C",
+   "reason": "Either way God knows what His creatures hide. The bird's report to Solomon now has two wordings, and al-Baghawi's reason for 'you' rests on al-Kisai's form of the verse, which Hafs does not follow. A turn from 'they' to 'you' is still ordinary in the Qur'an's speech, so the defence holds.",
+   "confidence": "high",
+   "teachings": [
+    1
+   ],
+   "hits": {
+    "one_speech": "Al-Baghawi counts these words as the bird's report to Solomon, and they come in two forms.",
+    "speaker": "The people whose secrets are known are addressed in one reading and spoken about in the other.",
+    "context": "The verse opens with 'they do not bow down' in Hafs too, so 'they hide' runs on more smoothly.",
+    "chain": "Of these eight transmitters only Hafs has 'you'; Shuba, from the same teacher, has 'they'.",
+    "hearer": "A reader can see 'you' in one print and 'they' in the other."
+   },
+   "muslim_answer": {
+    "quote": "يقول: ويعلم السر من أمور خلقه",
+    "source": "books/tabari.txt",
+    "english": "He says: and He knows the secret of His creatures' affairs"
+   },
+   "other_quotes": [
+    {
+     "quote": "بالتاء فيهما، لأن أول الآية خطاب على قراءة الكسائي بتخفيف ألا",
+     "source": "books/baghawi.txt",
+     "english": "with 'you' in both, because the start of the verse is an address in al-Kisai's reading, which lightens 'alla'",
+     "shows": "The reason given for 'you' fits al-Kisai, not Hafs."
+    }
+   ]
+  },
+  {
+   "places": [
+    "6:92:9"
+   ],
+   "title": "Who gives the warning: Muhammad ('you') or the Book ('it')",
+   "category": "meaning",
+   "readings": [
+    {
+     "arabic": "وَلِتُنذِرَ",
+     "transmissions": [
+      "hafs",
+      "warsh",
+      "qalun",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "So that you may warn the Mother of Towns."
+    },
+    {
+     "arabic": "وَلِيُنذِرَ",
+     "transmissions": [
+      "shuba"
+     ],
+     "english": "So that it may warn the Mother of Towns."
+    }
+   ],
+   "grade": "C",
+   "reason": "Muhammad warns by means of the Book, so both are true. Only Shuba has 'it' here, but the sense is found elsewhere in the Qur'an's readings.",
+   "confidence": "high",
+   "teachings": [
+    1
+   ],
+   "hits": {
+    "speaker": "The one who warns is Muhammad, spoken to, in one reading and the Book in the other.",
+    "hearer": "A reader can see 'you may warn' in one print and 'it may warn' in the other.",
+    "chain": "Only Shuba reads 'it'; Hafs reports 'you' from the same teacher."
+   },
+   "muslim_answer": {
+    "quote": "أنه أراد: الكتاب المقدم ذكره وهو (القرآن)",
+    "source": "books/hujja.txt",
+    "english": "that he meant the Book already mentioned, which is the Qur'an"
+   }
+  },
+  {
+   "places": [
+    "36:70:1"
+   ],
+   "title": "Who gives the warning: Muhammad ('you') or the Book ('it')",
+   "category": "meaning",
+   "readings": [
+    {
+     "arabic": "لِّيُنذِرَ",
+     "transmissions": [
+      "hafs",
+      "shuba",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "So that it may warn whoever is alive."
+    },
+    {
+     "arabic": "لِّتُنذِرَ",
+     "transmissions": [
+      "warsh",
+      "qalun"
+     ],
+     "english": "So that you may warn whoever is alive."
+    }
+   ],
+   "grade": "C",
+   "reason": "Muhammad warns by means of the Qur'an, so both are true and neither shuts out the other.",
+   "confidence": "high",
+   "teachings": [
+    1
+   ],
+   "hits": {
+    "speaker": "The one who warns is Muhammad, spoken to, in one reading and the Book in the other.",
+    "hearer": "A reader can see 'you may warn' in one print and 'it may warn' in the other."
+   },
+   "muslim_answer": {
+    "quote": "أي: لتنذر يا محمد، وقرأ الآخرون بالياء أي لينذر القرآن",
+    "source": "books/baghawi.txt",
+    "english": "that is, so that you may warn, Muhammad; the others read it with 'it', that is, so that the Qur'an may warn"
+   }
+  },
+  {
+   "places": [
+    "46:12:12"
+   ],
+   "title": "Who gives the warning: Muhammad ('you') or the Book ('it')",
+   "category": "meaning",
+   "readings": [
+    {
+     "arabic": "لِّيُنذِرَ",
+     "transmissions": [
+      "hafs",
+      "shuba",
+      "duri",
+      "susi",
+      "qunbul"
+     ],
+     "english": "So that it may warn those who did wrong."
+    },
+    {
+     "arabic": "لِّتُنذِرَ",
+     "transmissions": [
+      "warsh",
+      "qalun",
+      "bazzi"
+     ],
+     "english": "So that you may warn those who did wrong."
+    }
+   ],
+   "grade": "C",
+   "reason": "Muhammad warns by means of the Book, so both are true, and al-Tabari accepts either. What Bazzi read is reported both ways, but the two readings each have other readers.",
+   "confidence": "high",
+   "teachings": [
+    1
+   ],
+   "hits": {
+    "speaker": "The one who warns is Muhammad, spoken to, in one reading and the Book in the other.",
+    "hearer": "A reader can see 'you may warn' in one print and 'it may warn' in the other.",
+    "chain": "Ibn al-Jazari records that Bazzi's own reading is reported both ways."
+   },
+   "muslim_answer": {
+    "quote": "وبأي القراءتين قرأ ذلك القارئ فمصيب",
+    "source": "books/tabari.txt",
+    "english": "and with whichever of the two readings the reader reads it, he is right"
+   },
+   "other_quotes": [
+    {
+     "quote": "ويعقوب بالخطاب، واختلف عن البزي",
+     "source": "books/nashr.txt",
+     "english": "and Yaqub with 'you'; and there is disagreement about al-Bazzi",
+     "shows": "The reports of Bazzi's reading differ."
+    }
+   ]
+  },
+  {
+   "places": [
+    "6:94:24"
+   ],
+   "title": "'What was between you is cut' or 'your bond is cut'",
+   "category": "grammar",
+   "readings": [
+    {
+     "arabic": "بَيۡنَكُمۡ",
+     "transmissions": [
+      "hafs",
+      "warsh",
+      "qalun"
+     ],
+     "english": "What was between you has been cut off."
+    },
+    {
+     "arabic": "بَيۡنُكُمۡ",
+     "transmissions": [
+      "shuba",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "Your bond has been cut off."
+    }
+   ],
+   "grade": "D",
+   "reason": "One takes the word as 'between' and the other as the noun 'bond'; al-Tabari says both are well known and agree in meaning.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "6:95:9",
+    "6:95:11",
+    "10:31:15",
+    "30:19:4"
+   ],
+   "title": "'The dead': already dead, or dead and yet to die",
+   "category": "meaning",
+   "readings": [
+    {
+     "arabic": "ٱلۡمَيِّتِ",
+     "transmissions": [
+      "hafs",
+      "warsh",
+      "qalun"
+     ],
+     "english": "The living out of the dead (mayyit), and the dead out of the living."
+    },
+    {
+     "arabic": "ٱلۡمَيۡتِ",
+     "transmissions": [
+      "shuba",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "The living out of the dead (mayt), and the dead out of the living."
+    }
+   ],
+   "grade": "C",
+   "reason": "Al-Tabari sees a real difference: the lighter form means only what has already died, and the fuller form also what will die. The wider sense takes in the narrower, and Ibn Khalawayh sees no change of meaning, so the defence holds.",
+   "confidence": "high",
+   "teachings": [
+    1
+   ],
+   "hits": {
+    "chain": "At the same words in 3:27 al-Tabari ranks the fuller form first, and Hafs and Shuba report different forms from one teacher."
+   },
+   "muslim_answer": {
+    "quote": "إذ كان اختزالها لا يخل بلفظ الاسم، ولا يحيل معناه",
+    "source": "books/hujja.txt",
+    "english": "since shortening it does not harm the form of the noun or change its meaning"
+   },
+   "other_quotes": [
+    {
+     "quote": "وأما الميت مخففا: فهو الذي قد مات",
+     "source": "books/tabari.txt",
+     "english": "but mayt, lightened, is the one that has already died",
+     "shows": "Al-Tabari, at 3:27, holds that the two forms differ in meaning."
+    }
+   ]
+  },
+  {
+   "places": [
+    "6:96:3"
+   ],
+   "title": "'He made' or 'Maker of' the night",
+   "category": "grammar",
+   "readings": [
+    {
+     "arabic": "وَجَعَلَ",
+     "transmissions": [
+      "hafs",
+      "shuba"
+     ],
+     "english": "And He made the night for rest."
+    },
+    {
+     "arabic": "وَجَٰعِلُ",
+     "transmissions": [
+      "warsh",
+      "qalun",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "And the Maker of the night for rest."
+    }
+   ],
+   "grade": "D",
+   "reason": "A verb in one and a noun of the doer in the other; al-Tabari says the two agree in meaning.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "6:96:4"
+   ],
+   "title": "'The night' as object or after 'Maker of'",
+   "category": "grammar",
+   "readings": [
+    {
+     "arabic": "ٱلَّيۡلَ",
+     "transmissions": [
+      "hafs",
+      "shuba"
+     ],
+     "english": "And He made the night for rest."
+    },
+    {
+     "arabic": "اُ۬ليْلِ",
+     "transmissions": [
+      "warsh",
+      "qalun",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "And the Maker of the night for rest."
+    }
+   ],
+   "grade": "D",
+   "reason": "The ending of 'night' only follows the word before it ('He made' or 'Maker of'); al-Tabari says the two agree in meaning.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "6:98:7"
+   ],
+   "title": "'A place to settle' or 'one who settles'",
+   "category": "meaning",
+   "readings": [
+    {
+     "arabic": "فَمُسۡتَقَرّٞ",
+     "transmissions": [
+      "hafs",
+      "shuba",
+      "warsh",
+      "qalun"
+     ],
+     "english": "Then there is a settling place (or one who is settled), and one stored away."
+    },
+    {
+     "arabic": "فَمُسۡتَقِرّٞ",
+     "transmissions": [
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "Then there is one who settles, and one stored away."
+    }
+   ],
+   "grade": "C",
+   "reason": "One reading speaks of the place, or of a person whom God settles; the other of the person who settles there. He whom God settles does settle, so both are true. Al-Tabari prefers the first but grants that both are sound.",
+   "confidence": "high",
+   "teachings": [
+    1
+   ],
+   "hits": {
+    "chain": "Al-Tabari puts the 'settled' reading first, because it matches the passive word 'stored away' beside it.",
+    "god": "The passive form points to God as the one who settles people; the active form leaves that unsaid."
+   },
+   "muslim_answer": {
+    "quote": "وإن كان لكليهما عندي وجه صحيح",
+    "source": "books/tabari.txt",
+    "english": "although in my view each of the two has a sound sense"
+   },
+   "other_quotes": [
+    {
+     "quote": "بمعنى: استقره الله في مستقره، ليأتلف المعنى فيه وفي (المستودع)",
+     "source": "books/tabari.txt",
+     "english": "meaning: God settled him in his settling place, so that its sense agrees with that of 'stored away'",
+     "shows": "Al-Tabari's reason for preferring the passive form."
+    }
+   ]
+  },
+  {
+   "places": [
+    "6:100:6"
+   ],
+   "title": "'They made up' sons and daughters for God, plain or strengthened",
+   "category": "grammar",
+   "readings": [
+    {
+     "arabic": "وَخَرَقُواْ",
+     "transmissions": [
+      "hafs",
+      "shuba",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "And they made up sons and daughters for Him."
+    },
+    {
+     "arabic": "وَخَرَّقُواْ",
+     "transmissions": [
+      "warsh",
+      "qalun"
+     ],
+     "english": "And they made up (again and again) sons and daughters for Him."
+    }
+   ],
+   "grade": "D",
+   "reason": "The doubled letter only adds the idea of 'much' or 'often'; Ibn Khalawayh gives both the one sense, 'they lied'.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "6:105:5"
+   ],
+   "title": "The pagans' charge: 'you have studied' or 'you have studied with others'",
+   "category": "meaning",
+   "readings": [
+    {
+     "arabic": "دَرَسۡتَ",
+     "transmissions": [
+      "hafs",
+      "shuba",
+      "warsh",
+      "qalun"
+     ],
+     "english": "So that they say, 'You have studied.'"
+    },
+    {
+     "arabic": "دَٰرَسۡتَ",
+     "transmissions": [
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "So that they say, 'You have studied with others.'"
+    }
+   ],
+   "grade": "C",
+   "reason": "Both report the same charge, that Muhammad learned his message from men. The verse tells what many people said, so two wordings of the charge can both be true. Al-Tabari prefers the first, but his ground is fit with 16:103, not that the other is false.",
+   "confidence": "high",
+   "teachings": [
+    1,
+    7
+   ],
+   "hits": {
+    "one_speech": "The pagans' charge is quoted in two wordings.",
+    "chain": "Al-Tabari calls 'you have studied' nearer the truth than 'you have studied with others'.",
+    "context": "Al-Tabari says 16:103, where they say a man teaches him, fits the plain 'you have studied'.",
+    "hearer": "A reader can see the added long a in print, and a careful translation can show it."
+   },
+   "muslim_answer": {
+    "quote": "أنه أراد: قارأت وذاكرت غيرك فاستفدت. والحجة لمن حذفها: أنه أراد: قرأت لنفسك وعلمت",
+    "source": "books/hujja.txt",
+    "english": "that he meant: you read and went over it with another and so gained by it; and the ground of the one who leaves the long a out is that he meant: you read for yourself and learned"
+   },
+   "other_quotes": [
+    {
+     "quote": "أشبه بالحق وأولى بالصواب من قراءة من قرأه: (دارست)",
+     "source": "books/tabari.txt",
+     "english": "is more like the truth and nearer to what is right than the reading of the one who reads 'darasta'",
+     "shows": "Al-Tabari prefers one of the two readings."
+    }
+   ]
+  },
+  {
+   "places": [
+    "6:109:16"
+   ],
+   "title": "'Makes you aware' with its last vowel dropped",
+   "category": "sound",
+   "readings": [
+    {
+     "arabic": "يُشۡعِرُكُمۡ",
+     "transmissions": [
+      "hafs",
+      "shuba",
+      "warsh",
+      "qalun",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "And what makes you aware?"
+    },
+    {
+     "arabic": "يُشۡعِرۡكُمۡ",
+     "transmissions": [
+      "duri",
+      "susi"
+     ],
+     "english": "And what makes you aware?"
+    }
+   ],
+   "grade": "D",
+   "reason": "Abu Amr's readers silence or shorten one vowel before the pronoun; al-Nashr treats it as a matter of pronunciation, and the sense is the same.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "6:109:17"
+   ],
+   "title": "'What makes you know that they will not believe' or 'What makes you know? They will not believe'",
+   "category": "meaning",
+   "readings": [
+    {
+     "arabic": "أَنَّهَآ",
+     "transmissions": [
+      "hafs",
+      "shuba",
+      "warsh",
+      "qalun"
+     ],
+     "english": "What makes you know that, when it comes, they will not believe? (or: perhaps, when it comes, they will not believe)"
+    },
+    {
+     "arabic": "إِنَّهَآ",
+     "transmissions": [
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "What makes you know? When it comes, they will not believe."
+    }
+   ],
+   "grade": "C",
+   "reason": "One reading is a flat statement that they will not believe; the other keeps it inside a question. Scholars had to explain the second by taking 'that' as 'perhaps', or 'not' as an added word. Al-Tabari shows the 'perhaps' use from Arab speech and verse, and in both readings the pagans' oath is not to be trusted, so the defence holds.",
+   "confidence": "medium",
+   "teachings": [
+    1,
+    8
+   ],
+   "hits": {
+    "context": "The next verses (6:110-111) say plainly that signs would not make them believe, which suits the flat statement.",
+    "speaker": "With the flat statement 'you' may be the pagans or the believers; with 'that' al-Baghawi has it speak to the believers.",
+    "chain": "Al-Tabari prefers the sense 'perhaps'; al-Nashr records that Shuba's reading is reported both ways.",
+    "hearer": "Translations can show either one question, or a question followed by a statement."
+   },
+   "muslim_answer": {
+    "quote": "وإنما معنى الكلام: وما يدريكم أيها المؤمنون لعل الآيات إذا جاءت هؤلاء المشركين لا يؤمنون",
+    "source": "books/tabari.txt",
+    "english": "The meaning is only this: what makes you know, believers? Perhaps, when the signs come to these pagans, they will not believe"
+   },
+   "other_quotes": [
+    {
+     "quote": "فقال الكسائي: {لا} صلة، ومعنى الآية: وما يشعركم أيها المؤمنون أن الآيات إذا جاءت المشركين يؤمنون",
+     "source": "books/baghawi.txt",
+     "english": "Al-Kisai said: 'not' is an added word, and the sense of the verse is: what makes you aware, believers, that when the signs come to the pagans they will believe?",
+     "shows": "One leading reader could explain the wording only by giving 'not' no meaning."
+    },
+    {
+     "quote": "أنه جعل الكلام تاما عند قوله: وما يشعركم: وابتدأ بإن فكسرها",
+     "source": "books/hujja.txt",
+     "english": "that he took the sentence as complete at 'and what makes you aware', and began afresh with 'inna'",
+     "shows": "How the other reading is built."
+    }
+   ]
+  },
+  {
+   "places": [
+    "6:111:12"
+   ],
+   "title": "Everything gathered 'group by group' or 'before their eyes'",
+   "category": "meaning",
+   "readings": [
+    {
+     "arabic": "قُبُلٗا",
+     "transmissions": [
+      "hafs",
+      "shuba",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "And if We gathered everything to them group by group (or: face to face, or: as sureties)."
+    },
+    {
+     "arabic": "قِبَلاٗ",
+     "transmissions": [
+      "warsh",
+      "qalun"
+     ],
+     "english": "And if We gathered everything to them before their eyes."
+    }
+   ],
+   "grade": "C",
+   "reason": "The point is the same: no sign would make them believe. Al-Tabari gives three senses for the first form, and one of them, 'face to face', is the sense of the second. The others add to it and deny nothing.",
+   "confidence": "high",
+   "teachings": [
+    1
+   ],
+   "hits": {
+    "hearer": "Translations differ here: 'in groups' or 'face to face'."
+   },
+   "muslim_answer": {
+    "quote": "أن يكون (القبل) بمعنى المقابلة والمواجهة، من قول القائل: أتيتك قبلا لا دبرا",
+    "source": "books/tabari.txt",
+    "english": "that 'qubul' has the sense of meeting and facing, from the saying: I came to you from the front, not from behind"
+   }
+  },
+  {
+   "places": [
+    "18:55:19"
+   ],
+   "title": "Punishment 'of many kinds' or 'before their eyes'",
+   "category": "meaning",
+   "readings": [
+    {
+     "arabic": "قُبُلٗا",
+     "transmissions": [
+      "hafs",
+      "shuba"
+     ],
+     "english": "Or the punishment comes to them in many kinds (or: face to face)."
+    },
+    {
+     "arabic": "قِبَلاٗ",
+     "transmissions": [
+      "warsh",
+      "qalun",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "Or the punishment comes to them before their eyes."
+    }
+   ],
+   "grade": "C",
+   "reason": "Al-Tabari gives the first as 'many kinds' of punishment and the second as punishment openly seen. A punishment can be both, so neither denies the other.",
+   "confidence": "high",
+   "teachings": [
+    1
+   ],
+   "hits": {
+    "hearer": "Translations can show the two senses: 'in kinds' or 'before their eyes'."
+   },
+   "muslim_answer": {
+    "quote": "بمعنى أنه يأتيهم من العذاب ألوان وضروب",
+    "source": "books/tabari.txt",
+    "english": "meaning that there comes to them punishment of many sorts and kinds"
+   },
+   "other_quotes": [
+    {
+     "quote": "بمعنى أو يأتيهم العذاب عيانا من قولهم: كلمته قبلا",
+     "source": "books/tabari.txt",
+     "english": "meaning: or the punishment comes to them in plain sight, from their saying: I spoke to him face to face",
+     "shows": "The sense of the other reading."
+    }
+   ]
+  },
+  {
+   "places": [
+    "6:114:16"
+   ],
+   "title": "'Sent down', two forms of the same word",
+   "category": "grammar",
+   "readings": [
+    {
+     "arabic": "مُنَزَّلٞ",
+     "transmissions": [
+      "hafs"
+     ],
+     "english": "It is sent down from your Lord in truth."
+    },
+    {
+     "arabic": "مُنزَلٞ",
+     "transmissions": [
+      "shuba",
+      "warsh",
+      "qalun",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "It is sent down from your Lord in truth."
+    }
+   ],
+   "grade": "D",
+   "reason": "Two forms of the same verb; al-Baghawi says the stronger form hints at sending down in stages, but both say that the Book is sent down from God.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "6:115:2"
+   ],
+   "title": "'The word' or 'the words' of your Lord are complete",
+   "category": "meaning",
+   "readings": [
+    {
+     "arabic": "كَلِمَتُ",
+     "transmissions": [
+      "hafs",
+      "shuba"
+     ],
+     "english": "The word of your Lord is complete in truth and justice."
+    },
+    {
+     "arabic": "كَلِمَٰتُ",
+     "transmissions": [
+      "warsh",
+      "qalun",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "The words of your Lord are complete in truth and justice."
+    }
+   ],
+   "grade": "C",
+   "reason": "The singular can stand for the whole, and the same verse goes on to say 'His words'. This is a verse Muslims use for the claim that none can change God's words, and it is itself read in two ways. But al-Tabari takes that claim to mean that what God foretold will surely happen, and a singular that stands for the whole changes nothing in the sense.",
+   "confidence": "high",
+   "teachings": [
+    1,
+    2,
+    5
+   ],
+   "hits": {
+    "context": "The verse goes on to say 'none can change His words', in the plural, which fits the plural reading.",
+    "hearer": "A reader can see 'word' in one print and 'words' in the other."
+   },
+   "muslim_answer": {
+    "quote": "والحجة لمن وحد أنه ينوب الواحد في اللفظ عن الجميع",
+    "source": "books/hujja.txt",
+    "english": "The ground of the one who reads the singular is that one word stands in speech for them all"
+   },
+   "other_quotes": [
+    {
+     "quote": "لا مغير لما أخبر في كتبه أنه كائن من وقوعه في حينه وأجله",
+     "source": "books/tabari.txt",
+     "english": "there is none who can change what He has told in His books will be, so that it should not happen at its time and term",
+     "shows": "Al-Tabari takes 'none can change His words' to be about what God foretold."
+    }
+   ]
+  },
+  {
+   "places": [
+    "10:33:3",
+    "10:96:5",
+    "40:6:3"
+   ],
+   "title": "'The word' or 'the words' of your Lord came due",
+   "category": "meaning",
+   "readings": [
+    {
+     "arabic": "كَلِمَتُ",
+     "transmissions": [
+      "hafs",
+      "shuba",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "So the word of your Lord came due against them."
+    },
+    {
+     "arabic": "كَلِمَٰتُ",
+     "transmissions": [
+      "warsh",
+      "qalun"
+     ],
+     "english": "So the words of your Lord came due against them."
+    }
+   ],
+   "grade": "C",
+   "reason": "One sentence of God, or His sentences taken together, came due against the unbelievers. The singular can stand for the whole, so nothing is denied.",
+   "confidence": "high",
+   "teachings": [
+    1
+   ],
+   "hits": {
+    "hearer": "A reader can see 'word' in one print and 'words' in the other."
+   },
+   "muslim_answer": {
+    "quote": "والحجة لمن وحد أنه ينوب الواحد في اللفظ عن الجميع",
+    "source": "books/hujja.txt",
+    "english": "The ground of the one who reads the singular is that one word stands in speech for them all"
+   }
+  },
+  {
+   "places": [
+    "6:119:22"
+   ],
+   "title": "Many 'lead others astray' or 'go astray' by their desires",
+   "category": "meaning",
+   "readings": [
+    {
+     "arabic": "لَّيُضِلُّونَ",
+     "transmissions": [
+      "hafs",
+      "shuba"
+     ],
+     "english": "And many lead others astray by their desires, without knowledge."
+    },
+    {
+     "arabic": "لَّيَضِلُّونَ",
+     "transmissions": [
+      "warsh",
+      "qalun",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "And many go astray by their desires, without knowledge."
+    }
+   ],
+   "grade": "C",
+   "reason": "Those who mislead others have gone astray themselves, so both are true of the same people. The verse is about lawful meat, but the rule is the same in both: eat what God's name was spoken over, and leave what is forbidden except in need. Al-Tabari prefers 'lead astray'.",
+   "confidence": "high",
+   "teachings": [
+    1
+   ],
+   "hits": {
+    "chain": "Al-Tabari prefers 'lead astray'.",
+    "context": "Al-Tabari points to 6:116, 'they will lead you astray', just before.",
+    "hearer": "A reader can see 'lead astray' or 'go astray' in translation."
+   },
+   "muslim_answer": {
+    "quote": "وقرأ الآخرون بالفتح لقوله: {من يضل}",
+    "source": "books/baghawi.txt",
+    "english": "and the others read it with a ('go astray'), because of His words 'who goes astray'"
+   },
+   "other_quotes": [
+    {
+     "quote": "بمعنى: أنهم يضلون غيرهم، وذلك أن الله جل ثناؤه أخبر نبيه",
+     "source": "books/tabari.txt",
+     "english": "meaning that they lead others astray; and that is because God told His prophet",
+     "shows": "Al-Tabari's reason for preferring 'lead astray'."
+    }
+   ]
+  },
+  {
+   "places": [
+    "6:122:3",
+    "49:12:24"
+   ],
+   "title": "'Dead' said with a light or a doubled y",
+   "category": "sound",
+   "readings": [
+    {
+     "arabic": "مَيۡتٗا",
+     "transmissions": [
+      "hafs",
+      "shuba",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "One who was dead; his brother's flesh, dead."
+    },
+    {
+     "arabic": "مَيِّتاٗ",
+     "transmissions": [
+      "warsh",
+      "qalun"
+     ],
+     "english": "One who was dead; his brother's flesh, dead."
+    }
+   ],
+   "grade": "D",
+   "reason": "The same word in a lighter and a fuller form; both verses speak of one who is already dead, and at 49:12 al-Tabari calls the two close in meaning.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "6:125:16"
+   ],
+   "title": "'Tight', with a or i",
+   "category": "grammar",
+   "readings": [
+    {
+     "arabic": "حَرَجٗا",
+     "transmissions": [
+      "hafs",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "He makes his breast narrow and tight."
+    },
+    {
+     "arabic": "حَرِجٗا",
+     "transmissions": [
+      "shuba",
+      "warsh",
+      "qalun"
+     ],
+     "english": "He makes his breast narrow and tight."
+    }
+   ],
+   "grade": "D",
+   "reason": "Al-Baghawi calls the two forms of the word two ways of speaking, and both say that the heart is shut tight.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "6:125:18"
+   ],
+   "title": "'Climbing' the sky, in three forms of the verb",
+   "category": "grammar",
+   "readings": [
+    {
+     "arabic": "يَصَّعَّدُ",
+     "transmissions": [
+      "hafs",
+      "warsh",
+      "qalun",
+      "duri",
+      "susi"
+     ],
+     "english": "As if he were straining to climb into the sky."
+    },
+    {
+     "arabic": "يَصَّٰعَدُ",
+     "transmissions": [
+      "shuba"
+     ],
+     "english": "As if he were straining to climb into the sky."
+    },
+    {
+     "arabic": "يَصۡعَدُ",
+     "transmissions": [
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "As if he were climbing into the sky."
+    }
+   ],
+   "grade": "D",
+   "reason": "Three forms of one verb; al-Tabari calls them all close in meaning, and Ibn Khalawayh finds the same hardship in all three.",
+   "confidence": "high"
+  }
+ ],
+ "companion_readings": [
+  {
+   "place": "6:109",
+   "who": "Ubayy ibn Kab and Ibn Masud",
+   "quote": "أنه جعلها بمعنى (لعل) وكذلك لفظها في قراءة (عبد الله) و (أبي)",
+   "source": "books/hujja.txt",
+   "english": "that he gave it the sense of 'perhaps', and that is its very wording in the reading of Abdullah and Ubayy"
+  },
+  {
+   "place": "27:25",
+   "who": "Ubayy ibn Kab",
+   "quote": "وقد ذكر أن ذلك في قراءة أبي: (ألا تسجدوا لله الذي يعلم سركم وما تعلنون)",
+   "source": "books/tabari.txt",
+   "english": "It has been said that in Ubayy's reading it is: 'Will you not bow down to God, who knows your secret and what you make known?'"
+  },
+  {
+   "place": "27:25",
+   "who": "Ibn Masud",
+   "quote": "وفي قراءة عبد الله: \"يخرج الخبء من السموات والأرض\"",
+   "source": "books/baghawi.txt",
+   "english": "In Abdullah's reading: 'who brings out what is hidden from the heavens and the earth'"
+  },
+  {
+   "place": "27:25",
+   "who": "Ibn Masud",
+   "quote": "ودليله أنه في قراءة عبد الله (هلا يسجدون)",
+   "source": "books/hujja.txt",
+   "english": "Its proof is that in Abdullah's reading it is: 'Why do they not bow down?'"
+  }
+ ]
+}

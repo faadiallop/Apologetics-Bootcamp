@@ -1,0 +1,1211 @@
+{
+ "entries": [
+  {
+   "places": [
+    "4:11:20"
+   ],
+   "title": "An only daughter: 'if she is one' or 'if there is one'",
+   "category": "grammar",
+   "readings": [
+    {
+     "arabic": "وَٰحِدَةٗ",
+     "transmissions": [
+      "hafs",
+      "shuba",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "and if she is one, she has half"
+    },
+    {
+     "arabic": "وَٰحِدَةٞ",
+     "transmissions": [
+      "warsh",
+      "qalun"
+     ],
+     "english": "and if there is one, she has half"
+    }
+   ],
+   "grade": "D",
+   "reason": "Only the construction changes ('she is one' or 'there is one'); an only daughter inherits half in both.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "4:11:52"
+   ],
+   "title": "A bequest 'he makes' or 'that is made'",
+   "category": "grammar",
+   "readings": [
+    {
+     "arabic": "يُوصِي",
+     "transmissions": [
+      "hafs",
+      "warsh",
+      "qalun",
+      "duri",
+      "susi"
+     ],
+     "english": "after any bequest he makes, or debt"
+    },
+    {
+     "arabic": "يُوصَىٰ",
+     "transmissions": [
+      "shuba",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "after any bequest that is made, or debt"
+    }
+   ],
+   "teachings": [
+    1
+   ],
+   "hits": {
+    "context": "al-Tabari says the active form suits the verse, because the whole verse names the one who acts.",
+    "chain": "al-Tabari prefers the active reading over the passive one of Ibn Kathir and Shuba."
+   },
+   "muslim_answer": {
+    "quote": "أنه جعل الفعل للموصي، لأنه قد تقدم ذكره",
+    "source": "books/hujja.txt",
+    "english": "(The one who reads the active) gave the act to the one who bequeaths, because he has already been mentioned. (Ibn Khalawayh, who then explains the passive as leaving that same doer unnamed)"
+   },
+   "other_quotes": [
+    {
+     "quote": "وأولى القراءتين بالصواب قراءة من قرأ ذلك: {من بعد وصية يوصي بها أو دين}",
+     "source": "books/tabari.txt",
+     "english": "The reading of the two nearer to being right is that of those who read 'after any bequest he makes, or debt'.",
+     "shows": "al-Tabari prefers one reading."
+    }
+   ],
+   "grade": "C",
+   "reason": "Both readings rule that bequests and debts are paid before the heirs, and the one who bequeaths is the dead person either way. It is above D only because al-Tabari ranks one reading as more correct.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "4:12:77"
+   ],
+   "title": "A bequest 'that is made' or 'he makes', second place",
+   "category": "grammar",
+   "readings": [
+    {
+     "arabic": "يُوصَىٰ",
+     "transmissions": [
+      "hafs",
+      "shuba",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "after any bequest that is made, or debt"
+    },
+    {
+     "arabic": "يُوصِے",
+     "transmissions": [
+      "warsh",
+      "qalun",
+      "duri",
+      "susi"
+     ],
+     "english": "after any bequest he makes, or debt"
+    }
+   ],
+   "grade": "D",
+   "reason": "The bequest is the dead person's in both, and it is paid before the heirs either way.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "4:19:21",
+    "33:30:7",
+    "65:1:23"
+   ],
+   "title": "An indecency that 'makes itself clear' or 'has been made clear'",
+   "category": "meaning",
+   "readings": [
+    {
+     "arabic": "مُّبَيِّنَةٖ",
+     "transmissions": [
+      "hafs",
+      "warsh",
+      "qalun",
+      "duri",
+      "susi"
+     ],
+     "english": "unless they commit an indecency that is plain (shows itself)"
+    },
+    {
+     "arabic": "مُّبَيَّنَةٖ",
+     "transmissions": [
+      "shuba",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "unless they commit an indecency that has been made plain (shown)"
+    }
+   ],
+   "teachings": [
+    1,
+    4
+   ],
+   "hits": {
+    "hearer": "A reader can see the change of vowel, though most translations say 'clear' for both."
+   },
+   "muslim_answer": {
+    "quote": "فلا تكون ظاهرة بينة إلا وهي مبينة ولا مبينة إلا وهى مبينة",
+    "source": "books/tabari.txt",
+    "english": "It cannot be open and plain unless it has been made plain, nor be made plain unless it is plain."
+   },
+   "grade": "C",
+   "reason": "One form says the act shows itself, the other that it has been shown. In 4:19 it decides when a husband may press his wife to give back her dowry, in 65:1 when a divorced wife may be put out, and in 33:30 when the Prophet's wives are doubly punished; no source here draws a different ruling from either form, and al-Tabari shows that each form implies the other.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "4:24:11"
+   ],
+   "title": "'It has been made lawful' or 'He has made lawful'",
+   "category": "grammar",
+   "readings": [
+    {
+     "arabic": "وَأُحِلَّ",
+     "transmissions": [
+      "hafs"
+     ],
+     "english": "and all beyond that has been made lawful for you"
+    },
+    {
+     "arabic": "وَأَحَلَّ",
+     "transmissions": [
+      "shuba",
+      "warsh",
+      "qalun",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "and He has made lawful for you all beyond that"
+    }
+   ],
+   "grade": "D",
+   "reason": "God is the one who makes it lawful in both, the women allowed are the same, and al-Tabari says the two do not differ in meaning.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "4:25:36"
+   ],
+   "title": "A slave woman punished once 'married' or once 'chaste or Muslim'",
+   "category": "meaning",
+   "readings": [
+    {
+     "arabic": "أُحۡصِنَّ",
+     "transmissions": [
+      "hafs",
+      "warsh",
+      "qalun",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "then when they are married, if they commit indecency, theirs is half the punishment of free women"
+    },
+    {
+     "arabic": "أَحۡصَنَّ",
+     "transmissions": [
+      "shuba"
+     ],
+     "english": "then when they have guarded themselves (or: become Muslim), if they commit indecency, theirs is half the punishment of free women"
+    }
+   ],
+   "teachings": [
+    1,
+    3,
+    4
+   ],
+   "hits": {
+    "context": "The women were already called believers earlier in the verse, so some argued that only 'married' adds anything; al-Tabari rejects this.",
+    "escape_hatch": "The verse alone does not settle whether the unmarried are punished; a hadith settles it.",
+    "chain": "Of the eight transmissions only Shuba has this reading, though Hamza and al-Kisai also read it.",
+    "hearer": "'Married' and 'chaste' or 'Muslim' are plainly different in translation."
+   },
+   "muslim_answer": {
+    "quote": "معنيي ذلك وإن اختلفا فغير دافع أحدهما صاحبه",
+    "source": "books/tabari.txt",
+    "english": "Though the two meanings differ, neither pushes out the other."
+   },
+   "other_quotes": [
+    {
+     "quote": "وذهب بعضهم إلى أنه لا حد على من لم يتزوج من المماليك إذا زنى",
+     "source": "books/baghawi.txt",
+     "english": "Some held that there is no fixed penalty on slaves who have not married, if they commit adultery.",
+     "shows": "The wording did lead some jurists to a different ruling."
+    },
+    {
+     "quote": "ولا فرق في حد المملوك بين من تزوج أو لم يتزوج عند أكثر أهل العلم",
+     "source": "books/baghawi.txt",
+     "english": "Most scholars make no difference in a slave's penalty between one who has married and one who has not.",
+     "shows": "The majority ruling fits both readings."
+    }
+   ],
+   "grade": "C",
+   "reason": "The condition for the penalty changes: 'when they are married' could leave an unmarried slave woman without the fixed penalty, as Ibn Abbas and Tawus are reported to have held, while 'when they are Muslim' covers her. al-Tabari grants that the meanings differ, but answers that both conditions hold and that the Prophet's own order to flog an adulterous slave woman covers married and unmarried alike; most jurists agree, so the defence holds.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "4:33:9"
+   ],
+   "title": "Allies whom 'your oaths bound' or 'your oaths bound mutually'",
+   "category": "meaning",
+   "readings": [
+    {
+     "arabic": "عَقَدَتۡ",
+     "transmissions": [
+      "hafs",
+      "shuba"
+     ],
+     "english": "and those whom your oaths have bound, give them their share"
+    },
+    {
+     "arabic": "عَٰقَدَتَ",
+     "transmissions": [
+      "warsh",
+      "qalun",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "and those with whom your oaths have made a mutual pact, give them their share"
+    }
+   ],
+   "teachings": [
+    1
+   ],
+   "hits": {
+    "chain": "al-Tabari says the reading without the long vowel is sounder in meaning than the one read by six of the eight transmissions."
+   },
+   "muslim_answer": {
+    "quote": "أنهما قراءتان معروفتان مستفيضتان في قراءة أمصار المسلمين بمعنى واحد",
+    "source": "books/tabari.txt",
+    "english": "They are two known readings, widespread in the reading of the Muslim cities, with one meaning."
+   },
+   "other_quotes": [
+    {
+     "quote": "أصح معنى من قراءة من قرأه: عاقدت",
+     "source": "books/tabari.txt",
+     "english": "(It is) sounder in meaning than the reading of those who read 'made a mutual pact'.",
+     "shows": "al-Tabari ranks one reading above the other."
+    }
+   ],
+   "grade": "C",
+   "reason": "One names the binding, the other says that both sides bound themselves. The allies and their share are the same in both, and the dispute over whether that share was inheritance, later abrogated, belongs to both readings alike. al-Tabari calls them one in meaning, though he finds one of them sounder.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "4:94:15"
+   ],
+   "title": "The man who offers 'the greeting of peace' or 'submission'",
+   "category": "meaning",
+   "readings": [
+    {
+     "arabic": "ٱلسَّلَٰمَ",
+     "transmissions": [
+      "hafs",
+      "shuba",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "do not say to one who offers you the greeting of peace, 'You are no believer'"
+    },
+    {
+     "arabic": "اُ۬لسَّلَمَ",
+     "transmissions": [
+      "warsh",
+      "qalun"
+     ],
+     "english": "do not say to one who offers you submission, 'You are no believer'"
+    }
+   ],
+   "teachings": [
+    1,
+    4
+   ],
+   "hits": {
+    "context": "The reports differ over whether the man gave the greeting, confessed the faith or was already a Muslim.",
+    "chain": "al-Tabari says the right reading is 'submission', which only Nafi has among these four readers.",
+    "hearer": "'Peace' and 'submission' look different in translation."
+   },
+   "muslim_answer": {
+    "quote": "وكل هذه المعاني يجمعها السلم، لأن المسلم مستسلم، والمحيي بتحية الإسلام مستسلم",
+    "source": "books/tabari.txt",
+    "english": "'Submission' gathers all these meanings, for the Muslim submits, and the one who gives the greeting of Islam submits."
+   },
+   "other_quotes": [
+    {
+     "quote": "وقيل: السلم والسلام واحد",
+     "source": "books/baghawi.txt",
+     "english": "It is also said that the two words are one.",
+     "shows": "Some Muslims see no difference at all."
+    }
+   ],
+   "grade": "C",
+   "reason": "A greeting and a surrender are different acts, and the verse protects a man's life and goods. Both readings forbid killing him, and al-Tabari says submission takes in the greeting too, so the rulings meet. The reports of what the man did differ, but they do not depend on the readings alone.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "4:95:6"
+   ],
+   "title": "The disabled left out by description or by exception",
+   "category": "grammar",
+   "readings": [
+    {
+     "arabic": "غَيۡرُ",
+     "transmissions": [
+      "hafs",
+      "shuba",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "not equal are the believers who sit back, those who are not disabled, and those who strive"
+    },
+    {
+     "arabic": "غَيْرَ",
+     "transmissions": [
+      "warsh",
+      "qalun"
+     ],
+     "english": "not equal are the believers who sit back, except the disabled, and those who strive"
+    }
+   ],
+   "teachings": [
+    1
+   ],
+   "hits": {
+    "context": "The reports that the phrase was sent down after the rest fit an exception better, al-Tabari argues.",
+    "chain": "al-Tabari prefers the reading that only Nafi has among these four readers."
+   },
+   "muslim_answer": {
+    "quote": "وقرأ الآخرون برفع الراء على نعت \" القاعدين \"",
+    "source": "books/baghawi.txt",
+    "english": "The others read it with the 'u' ending, as a description of 'those who sit back'. (al-Baghawi, who gives both the same sense: the disabled are excused)"
+   },
+   "other_quotes": [
+    {
+     "quote": "بنصب «غير»، لأن الأخبار متظاهرة",
+     "source": "books/tabari.txt",
+     "english": "(The right reading is) with the 'a' ending, because the reports support one another (that it came down as an exception).",
+     "shows": "al-Tabari prefers one reading."
+    }
+   ],
+   "grade": "C",
+   "reason": "One reading describes those who sit back, the other makes an exception from them. The disabled are excused from fighting in both, so the law is the same. It is above D because al-Tabari says the exception is the right reading, from reports that the phrase came down later in answer to a blind man.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "4:128:13"
+   ],
+   "title": "Husband and wife 'make a settlement' or 'settle with each other'",
+   "category": "grammar",
+   "readings": [
+    {
+     "arabic": "يُصۡلِحَا",
+     "transmissions": [
+      "hafs",
+      "shuba"
+     ],
+     "english": "no blame on them if they bring about a settlement between them"
+    },
+    {
+     "arabic": "يَّصَّٰلَحَا",
+     "transmissions": [
+      "warsh",
+      "qalun",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "no blame on them if they settle with each other"
+    }
+   ],
+   "teachings": [
+    1,
+    8
+   ],
+   "hits": {
+    "chain": "al-Tabari prefers 'settle with each other' as better known and purer Arabic than the reading of Hafs and Shuba."
+   },
+   "muslim_answer": {
+    "quote": "بمعنى: أصلح الزوج والمرأة",
+    "source": "books/tabari.txt",
+    "english": "Meaning: the husband and the wife made peace (between them). (al-Tabari's explanation of the reading he does not prefer, which gives it the same sense)"
+   },
+   "other_quotes": [
+    {
+     "quote": "لأن التصالح في هذا الموضع أشهر وأوضح معنى وأفصح",
+     "source": "books/tabari.txt",
+     "english": "For 'settling with each other' is, in this place, better known, clearer in meaning and purer Arabic.",
+     "shows": "al-Tabari prefers one reading on its Arabic."
+    }
+   ],
+   "grade": "C",
+   "reason": "Both readings allow a couple to agree on terms, such as the wife giving up part of her rights, and the ruling is the same. It is above D only because al-Tabari prefers one as clearer and purer Arabic.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "5:2:31"
+   ],
+   "title": "'Because they barred you' or 'if they bar you' from the Mosque",
+   "category": "meaning",
+   "readings": [
+    {
+     "arabic": "أَن",
+     "transmissions": [
+      "hafs",
+      "shuba",
+      "warsh",
+      "qalun"
+     ],
+     "english": "let not hatred of a people, because they barred you from the Sacred Mosque, make you transgress"
+    },
+    {
+     "arabic": "إِن",
+     "transmissions": [
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "let not hatred of a people, if they bar you from the Sacred Mosque, make you transgress"
+    }
+   ],
+   "teachings": [
+    1,
+    3
+   ],
+   "hits": {
+    "context": "The barring at Hudaybiya was already past when the surah came down, which favours 'because'.",
+    "chain": "al-Tabari accepts both but says 'because' is clearer in meaning than the reading of Abu Amr and Ibn Kathir.",
+    "hearer": "'Because they barred you' and 'if they bar you' differ plainly in translation."
+   },
+   "muslim_answer": {
+    "quote": "أنهما قراءتان معروفتان مشهورتان في قراءة الأمصار ، صحيح معنى كل واحدة منهما",
+    "source": "books/tabari.txt",
+    "english": "They are two known and famous readings in the reading of the cities, and the meaning of each is sound."
+   },
+   "other_quotes": [
+    {
+     "quote": "فإن قراءة ذلك بفتح الألف أبين معنى، لأن هذه السورة لا تدافع بين أهل العلم في أنها نزلت بعد يوم الحديبية",
+     "source": "books/tabari.txt",
+     "english": "Reading it with 'because' is clearer in meaning, for scholars do not dispute that this surah came down after the day of Hudaybiya.",
+     "shows": "The history fits one reading better."
+    },
+    {
+     "quote": "أنه جعلها حرف شرط، وجعل الماضي بعدها بمعنى المضارع",
+     "source": "books/hujja.txt",
+     "english": "He made it the word 'if', and took the past verb after it in a present or future sense.",
+     "shows": "How the 'if' reading is explained."
+    }
+   ],
+   "grade": "C",
+   "reason": "One reading looks back to a barring that had happened, the other speaks of one that might. al-Tabari says all agree that the surah came after the barring at Hudaybiya, so 'if' fits the event less well, and he finds 'because' clearer. But a rule can cover both the past wrong and a later one, he accepts both as sound, and the command not to transgress is the same.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "43:5:5"
+   ],
+   "title": "'Because you are' or 'if you are' a people beyond bounds",
+   "category": "meaning",
+   "readings": [
+    {
+     "arabic": "أَن",
+     "transmissions": [
+      "hafs",
+      "shuba",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "shall We turn the reminder away from you because you are a people beyond bounds?"
+    },
+    {
+     "arabic": "اِن",
+     "transmissions": [
+      "warsh",
+      "qalun"
+     ],
+     "english": "shall We turn the reminder away from you if you are a people beyond bounds?"
+    }
+   ],
+   "teachings": [
+    1
+   ],
+   "hits": {
+    "god": "On its face 'if' leaves open what God states as fact in the other reading.",
+    "hearer": "'Because' and 'if' differ in translation."
+   },
+   "muslim_answer": {
+    "quote": "أن الكسر والفتح في الألف في هذا الموضع قراءتان مشهورتان في قرأة الأمصار صحيحتا المعنى",
+    "source": "books/tabari.txt",
+    "english": "The two vowels in this place are two famous readings in the reading of the cities, both sound in meaning."
+   },
+   "other_quotes": [
+    {
+     "quote": "بكسر الهمزة، على معنى: إذ كنتم",
+     "source": "books/baghawi.txt",
+     "english": "(Read) with the 'i' vowel, in the sense 'since you are'.",
+     "shows": "The 'if' is taken as 'since'."
+    }
+   ],
+   "grade": "C",
+   "reason": "'If' could suggest doubt about what 'because' states as fact. Muslim scholars answer that 'if' here means 'since', as Arabic allows, so both readings rebuke the same people for the same excess.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "5:6:15"
+   ],
+   "title": "Before prayer: wash the feet, or wipe them",
+   "category": "meaning",
+   "readings": [
+    {
+     "arabic": "وَأَرۡجُلَكُمۡ",
+     "transmissions": [
+      "hafs",
+      "warsh",
+      "qalun"
+     ],
+     "english": "wash your faces and your hands to the elbows, wipe your heads, and (wash) your feet to the ankles"
+    },
+    {
+     "arabic": "وَأَرۡجُلِكُمۡ",
+     "transmissions": [
+      "shuba",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "wash your faces and your hands to the elbows, and wipe your heads and your feet to the ankles"
+    }
+   ],
+   "teachings": [
+    1,
+    3,
+    4
+   ],
+   "hits": {
+    "context": "'Wipe' stands right before 'your heads and your feet', which al-Tabari gives as a reason to prefer 'wipe'; the verse's plain order leans against the common practice of washing.",
+    "opposites": "One makes washing the duty and the other wiping; al-Tabari reports that the readers on each side meant this against the other.",
+    "escape_hatch": "One defence has the Prophet's practice override what the Qur'an sent down, which sits badly with the claim that its laws are clear.",
+    "chain": "al-Tabari prefers 'wipe', while most scholars require washing.",
+    "hearer": "'Wash your feet' and 'wipe your feet' differ plainly in translation."
+   },
+   "muslim_answer": {
+    "quote": "فجعل المسح للابس الخف والغسل لغيره",
+    "source": "books/nashr.txt",
+    "english": "So he (the Prophet) set wiping for the one who wears leather socks and washing for everyone else."
+   },
+   "other_quotes": [
+    {
+     "quote": "نزل القرآن بالمسح، والسنة الغسل",
+     "source": "books/tabari.txt",
+     "english": "The Qur'an came down with wiping, and the Prophet's practice is washing. (Anas, a companion)",
+     "shows": "A companion took the Qur'an's own command as wiping."
+    },
+    {
+     "quote": "ولا وجه لمن ادعى أن الأرجل مخفوضة بالجوار",
+     "source": "books/hujja.txt",
+     "english": "There is no ground for one who claims that 'feet' takes its ending only from the word beside it.",
+     "shows": "A Muslim scholar rejects the answer that al-Baghawi reports from the majority."
+    }
+   ],
+   "grade": "B",
+   "reason": "By Ibn al-Jazari's own account one reading requires washing the feet and the other wiping them, in an act every Muslim does daily. The answers are strained and undo each other: Ibn al-Jazari limits wiping to leather socks, which the verse does not mention; al-Tabari joins the two by rubbing the whole foot with water; others say the ending only copies the word beside it, which Ibn Khalawayh rejects, saying the Qur'an came with wiping and the practice then went back to washing. It is not A, because the hadith gives most Muslims one settled practice, washing, and wiping over socks gives the other reading a use.",
+   "confidence": "medium"
+  },
+  {
+   "places": [
+    "5:45:15"
+   ],
+   "title": "Wounds: part of what the Torah prescribed, or a new sentence",
+   "category": "meaning",
+   "readings": [
+    {
+     "arabic": "وَٱلۡجُرُوحَ",
+     "transmissions": [
+      "hafs",
+      "shuba",
+      "warsh",
+      "qalun"
+     ],
+     "english": "We prescribed for them in it: a life for a life ... a tooth for a tooth, and that wounds have equal retaliation"
+    },
+    {
+     "arabic": "وَاَلۡجُرُوحُ",
+     "transmissions": [
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "We prescribed for them in it: a life for a life ... a tooth for a tooth; and wounds have equal retaliation"
+    }
+   ],
+   "teachings": [
+    1
+   ],
+   "hits": {
+    "one_speech": "The list of what God wrote in the Torah ends in a different place in each reading."
+   },
+   "muslim_answer": {
+    "quote": "فكان الرفع بالابتداء أولى، لأنه لما فقد لفظ (أن) استأنف لطول الكلام",
+    "source": "books/hujja.txt",
+    "english": "So starting afresh was fitter: since the word 'that' was absent, he began a new sentence because the speech was long. (Ibn Khalawayh)"
+   },
+   "other_quotes": [
+    {
+     "quote": "فهذا تعميم بعد تخصيص",
+     "source": "books/baghawi.txt",
+     "english": "This is a general statement after particular ones.",
+     "shows": "al-Baghawi reads one rule here, whichever ending is used."
+    }
+   ],
+   "grade": "C",
+   "reason": "In one reading the rule for wounds is part of the list written in the Torah; in the other it can stand as a sentence of its own. The rule is equal retaliation in both, and no source here draws a different ruling, so the defence holds.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "5:57:17"
+   ],
+   "title": "Whether 'the unbelievers' are among those who mock the faith",
+   "category": "meaning",
+   "readings": [
+    {
+     "arabic": "وَاَلۡكُفّ۪ارِ",
+     "transmissions": [
+      "duri",
+      "susi"
+     ],
+     "english": "do not take as allies those who mock your religion, from those given the Book before you and from the unbelievers"
+    },
+    {
+     "arabic": "وَٱلۡكُفَّارَ",
+     "transmissions": [
+      "hafs",
+      "shuba",
+      "warsh",
+      "qalun",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "do not take as allies those who mock your religion, from those given the Book before you, nor the unbelievers"
+    }
+   ],
+   "teachings": [
+    1,
+    4
+   ],
+   "hits": {
+    "hearer": "The scope of the ban, only unbelievers who mock or all unbelievers, can be seen in translation."
+   },
+   "muslim_answer": {
+    "quote": "إنهما قراءتان متفقتا المعنى صحيحتا المخرج",
+    "source": "books/tabari.txt",
+    "english": "They are two readings that agree in meaning and are both soundly derived."
+   },
+   "other_quotes": [
+    {
+     "quote": "وكذلك ذلك في قراءة أبي بن كعب فيما بلغنا",
+     "source": "books/tabari.txt",
+     "english": "So it is in the reading of Ubayy ibn Kab, as has reached us: (with the word 'from' added before 'the unbelievers').",
+     "shows": "A companion's reading supports Abu Amr's."
+    }
+   ],
+   "grade": "C",
+   "reason": "In one reading the unbelievers are among the mockers; in the other they are a second group to avoid, mocking or not. al-Tabari argues that both forbid the same thing, since to forbid any unbeliever as an ally is to forbid them all.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "5:89:10"
+   ],
+   "title": "Oaths you 'bound' or 'bound firmly'",
+   "category": "meaning",
+   "readings": [
+    {
+     "arabic": "عَقَدتُّمُ",
+     "transmissions": [
+      "shuba"
+     ],
+     "english": "but He takes you to account for the oaths you have bound"
+    },
+    {
+     "arabic": "عَقَّدتُّمُ",
+     "transmissions": [
+      "hafs",
+      "warsh",
+      "qalun",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "but He takes you to account for the oaths you have bound firmly"
+    }
+   ],
+   "teachings": [
+    1,
+    4
+   ],
+   "hits": {
+    "context": "All agree that one oath, sworn once, needs atonement if broken, which al-Tabari says suits only the lighter form.",
+    "chain": "al-Tabari prefers the reading that only Shuba has here, against the other seven transmissions."
+   },
+   "muslim_answer": {
+    "quote": "أي: وكدتم، والمراد من الآية قصدتم وتعمدتم",
+    "source": "books/baghawi.txt",
+    "english": "That is, 'you made firm'; and what the verse means is 'you intended and meant it'."
+   },
+   "other_quotes": [
+    {
+     "quote": "لم يكن لتشديد القاف من عقدتم وجه مفهوم",
+     "source": "books/tabari.txt",
+     "english": "There would be no understandable reason for the doubled letter in 'you bound'.",
+     "shows": "al-Tabari sees no sense in the reading most Muslims use."
+    }
+   ],
+   "grade": "C",
+   "reason": "The stronger form could suggest that only a repeated or stressed oath needs atonement, while all agree that a single deliberate oath does. al-Tabari therefore says the stronger form, read by seven of the eight transmissions, has no clear sense here. The ready answer is that it means 'made firm' or 'intended', not 'repeated', so the ruling is the same.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "5:95:13"
+   ],
+   "title": "Killing game as a pilgrim: 'a recompense, the like' or 'the recompense of the like'",
+   "category": "grammar",
+   "readings": [
+    {
+     "arabic": "فَجَزَآءٞ",
+     "transmissions": [
+      "hafs",
+      "shuba"
+     ],
+     "english": "then a recompense, the like of what he killed, from livestock"
+    },
+    {
+     "arabic": "فَجَزَآءُ",
+     "transmissions": [
+      "warsh",
+      "qalun",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "then the recompense of the like of what he killed, from livestock"
+    }
+   ],
+   "teachings": [
+    1,
+    8
+   ],
+   "hits": {
+    "chain": "al-Tabari says there is no ground for reading 'the recompense of the like', the form six of the eight transmissions have.",
+    "context": "The verse goes on to have two just men judge the like, which al-Tabari takes as the recompense itself."
+   },
+   "muslim_answer": {
+    "quote": "معناه أنه يجب عليه مثل ذلك الصيد من النعم",
+    "source": "books/baghawi.txt",
+    "english": "It means that he owes the like of that game, from livestock. (al-Baghawi, on both readings)"
+   },
+   "other_quotes": [
+    {
+     "quote": "لأن الجزاء هو المثل، فلا وجه لإضافة الشيء إلى نفسه",
+     "source": "books/tabari.txt",
+     "english": "Because the recompense is the like, there is no ground for joining a thing to itself.",
+     "shows": "al-Tabari argues against the reading of the majority."
+    }
+   ],
+   "grade": "C",
+   "reason": "Both readings make the pilgrim who kills game pay with livestock like the animal killed, and al-Baghawi gives them one meaning. It is above D because al-Tabari says there is no ground for the reading most of these transmissions have.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "5:95:14"
+   ],
+   "title": "The word 'like' in the same clause: the other half of that difference",
+   "category": "grammar",
+   "readings": [
+    {
+     "arabic": "مِّثۡلُ",
+     "transmissions": [
+      "hafs",
+      "shuba"
+     ],
+     "english": "then a recompense, the like of what he killed, from livestock"
+    },
+    {
+     "arabic": "مِثْلِ",
+     "transmissions": [
+      "warsh",
+      "qalun",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "then the recompense of the like of what he killed, from livestock"
+    }
+   ],
+   "teachings": [
+    1,
+    8
+   ],
+   "hits": {
+    "chain": "al-Tabari says there is no ground for reading 'the recompense of the like', the form six of the eight transmissions have.",
+    "context": "The verse goes on to have two just men judge the like, which al-Tabari takes as the recompense itself."
+   },
+   "muslim_answer": {
+    "quote": "وأراد به ما يقرب من الصيد المقتول شبها من حيث الخلقة لا من حيث القيمة",
+    "source": "books/baghawi.txt",
+    "english": "He means by it what is close to the killed game in bodily likeness, not in price. (al-Baghawi, on both readings)"
+   },
+   "other_quotes": [
+    {
+     "quote": "لأن الجزاء هو المثل، فلا وجه لإضافة الشيء إلى نفسه",
+     "source": "books/tabari.txt",
+     "english": "Because the recompense is the like, there is no ground for joining a thing to itself.",
+     "shows": "al-Tabari argues against the reading of the majority."
+    }
+   ],
+   "grade": "C",
+   "reason": "This is the second word of the difference at 5:95:13, not a new one. The pilgrim owes livestock like the animal killed in both, and the grade rests on al-Tabari's objection to the joined form.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "5:95:28"
+   ],
+   "title": "'An atonement, food for the poor' or 'the atonement of food'",
+   "category": "grammar",
+   "readings": [
+    {
+     "arabic": "كَفَّٰرَةٞ",
+     "transmissions": [
+      "hafs",
+      "shuba",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "or an atonement: food for poor people"
+    },
+    {
+     "arabic": "كَفَّٰرَةُ",
+     "transmissions": [
+      "warsh",
+      "qalun"
+     ],
+     "english": "or the atonement of feeding poor people"
+    }
+   ],
+   "teachings": [
+    1
+   ],
+   "hits": {
+    "chain": "al-Tabari prefers the unjoined form over that of Nafi."
+   },
+   "muslim_answer": {
+    "quote": "فجعل الطعام مكان الإطعام",
+    "source": "books/hujja.txt",
+    "english": "He put 'food' in the place of 'feeding'. (Ibn Khalawayh's reason for the joined reading)"
+   },
+   "other_quotes": [
+    {
+     "quote": "وأولى القراءتين في ذلك عندنا بالصواب، قراءة من قرأ بتنوين الكفارة ورفع الطعام",
+     "source": "books/tabari.txt",
+     "english": "The reading we hold nearer to being right is that of those who read 'an atonement: food'.",
+     "shows": "al-Tabari prefers one reading."
+    }
+   ],
+   "grade": "C",
+   "reason": "Feeding the poor is the atonement in both readings, so the ruling is the same. It is above D only because al-Tabari prefers one, for the same reason he gave earlier in the verse.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "5:107:12"
+   ],
+   "title": "The heirs: wronged by a sin, or those who have the right",
+   "category": "meaning",
+   "readings": [
+    {
+     "arabic": "ٱسۡتَحَقَّ",
+     "transmissions": [
+      "hafs"
+     ],
+     "english": "two others take their place, the two nearest, from those against whom (the sin, or the claim) became due"
+    },
+    {
+     "arabic": "ٱسۡتُحِقَّ",
+     "transmissions": [
+      "shuba",
+      "warsh",
+      "qalun",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "two others take their place, the two nearest, from those against whom the sin was incurred"
+    }
+   ],
+   "teachings": [
+    1,
+    4,
+    7
+   ],
+   "hits": {
+    "chain": "al-Tabari prefers the passive by agreement of the readers; al-Nashr gives the active to Hafs alone among the ten, though a report from Ibn Kathir also has it.",
+    "context": "The clause leaves out what was 'due', so each reading needs a word supplied before the law can be understood."
+   },
+   "muslim_answer": {
+    "quote": "وهي قراءة علي والحسن، أي: حق ووجب عليهم الإثم، يقال: حق واستحق بمعنى واحد",
+    "source": "books/baghawi.txt",
+    "english": "It is the reading of Ali and al-Hasan: the sin became due and binding upon them; the two verbs are used with one meaning."
+   },
+   "other_quotes": [
+    {
+     "quote": "غير أنا نختار الأخرى لإجماع الحجة من القراء عليها",
+     "source": "books/tabari.txt",
+     "english": "But we choose the other, because the readers whose word is proof agree on it.",
+     "shows": "al-Tabari sets aside the reading that Hafs has."
+    },
+    {
+     "quote": "وذلك مذهب صحيح وقراءة غير مدفوعة صحتها",
+     "source": "books/tabari.txt",
+     "english": "That is a sound view, and a reading whose soundness is not denied.",
+     "shows": "He still accepts it."
+    }
+   ],
+   "grade": "C",
+   "reason": "The verb is active in Hafs and passive in the rest, and scholars must supply a missing word such as 'the sin' in either. The ruling is one: when the first two witnesses prove false, two near heirs of the dead swear instead. al-Tabari prefers the passive because the readers agreed on it, yet calls the reading of Hafs a sound one.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "5:107:14"
+   ],
+   "title": "The heirs called 'the two nearest' or 'the first ones'",
+   "category": "meaning",
+   "readings": [
+    {
+     "arabic": "ٱلۡأَوَّلِينَ",
+     "transmissions": [
+      "shuba"
+     ],
+     "english": "two others take their place, from those against whom the sin was incurred, the first ones"
+    },
+    {
+     "arabic": "ٱلۡأَوۡلَيَٰنِ",
+     "transmissions": [
+      "hafs",
+      "warsh",
+      "qalun",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "two others take their place, the two nearest"
+    }
+   ],
+   "teachings": [
+    1,
+    4
+   ],
+   "hits": {
+    "context": "The heirs' oath comes after the first pair's, so al-Tabari says 'the first ones' does not suit them.",
+    "chain": "al-Tabari prefers 'the two nearest'; of these eight only Shuba has the other, though Hamza also reads it.",
+    "hearer": "'The two nearest' and 'the first ones' differ in number and sense in translation."
+   },
+   "muslim_answer": {
+    "quote": "فيكون بدلا من الذين، والمراد منهم أيضا أولياء الميت",
+    "source": "books/baghawi.txt",
+    "english": "So it stands in place of 'those who', and what is meant by them too is the dead man's next of kin."
+   },
+   "other_quotes": [
+    {
+     "quote": "أولى أن يكونوا آخرين من أن يكونوا أولين",
+     "source": "books/tabari.txt",
+     "english": "They have more right to be 'last' than to be 'first'.",
+     "shows": "al-Tabari says the word does not fit the case."
+    }
+   ],
+   "grade": "C",
+   "reason": "One reading describes the two who swear as nearest to the dead; the other calls the wronged family 'the first ones'. al-Tabari objects that the heirs swear last, so 'last' would fit them better. al-Baghawi answers that the heirs of the dead are meant either way, and the ruling does not change.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "6:119:11"
+   ],
+   "title": "'He has explained' or 'it has been explained' what is forbidden",
+   "category": "grammar",
+   "readings": [
+    {
+     "arabic": "فَصَّلَ",
+     "transmissions": [
+      "hafs",
+      "shuba",
+      "warsh",
+      "qalun"
+     ],
+     "english": "when He has explained to you what is forbidden to you"
+    },
+    {
+     "arabic": "فُصِّلَ",
+     "transmissions": [
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "when it has been explained to you what is forbidden to you"
+    }
+   ],
+   "grade": "D",
+   "reason": "God is the one who explains in both, the forbidden foods are the same, and al-Tabari says the readings agree in meaning.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "6:119:14"
+   ],
+   "title": "'What He has forbidden' or 'what has been forbidden'",
+   "category": "grammar",
+   "readings": [
+    {
+     "arabic": "حَرَّمَ",
+     "transmissions": [
+      "hafs",
+      "warsh",
+      "qalun"
+     ],
+     "english": "what He has forbidden to you"
+    },
+    {
+     "arabic": "حُرِّمَ",
+     "transmissions": [
+      "shuba",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "what has been forbidden to you"
+    }
+   ],
+   "grade": "D",
+   "reason": "God is the one who forbids in both, the forbidden foods are the same, and al-Tabari says the readings agree in meaning.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "6:139:14"
+   ],
+   "title": "'If it is dead' or 'if there is a dead one'",
+   "category": "grammar",
+   "readings": [
+    {
+     "arabic": "مَّيۡتَةٞ",
+     "transmissions": [
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "but if there is a dead one, they all share in it"
+    },
+    {
+     "arabic": "مَّيۡتَةٗ",
+     "transmissions": [
+      "hafs",
+      "shuba",
+      "warsh",
+      "qalun",
+      "duri",
+      "susi"
+     ],
+     "english": "but if it is dead, they all share in it"
+    }
+   ],
+   "grade": "D",
+   "reason": "The verse reports a pagan custom about stillborn young, and the custom is the same whether the clause says 'it is dead' or 'there is a dead one'.",
+   "confidence": "high"
+  }
+ ],
+ "companion_readings": [
+  {
+   "place": "5:57",
+   "who": "Ibn Masud",
+   "quote": "«من الذين أوتوا الكتاب من قبلكم ومن الذين أشركوا»",
+   "source": "books/tabari.txt",
+   "english": "from those given the Book before you and from those who set up partners with God"
+  },
+  {
+   "place": "5:57",
+   "who": "Ubayy ibn Kab",
+   "quote": "«من الذين أوتوا الكتاب من قبلكم ومن الكفار أولياء»",
+   "source": "books/tabari.txt",
+   "english": "from those given the Book before you and from the unbelievers, as allies"
+  },
+  {
+   "place": "4:19",
+   "who": "Ibn Masud",
+   "quote": "«ولا تعضلوهن لتذهبوا ببعض ما آتيتموهن إلا أن يفحشن»",
+   "source": "books/tabari.txt",
+   "english": "and do not hold them back to take part of what you gave them, unless they act indecently"
+  },
+  {
+   "place": "5:2",
+   "who": "Ibn Masud",
+   "quote": "قراءة ابن مسعود: «إن يصدكم»",
+   "source": "books/tabari.txt",
+   "english": "the reading of Ibn Masud: 'if they bar you' (in the present tense)"
+  },
+  {
+   "place": "5:95",
+   "who": "Ibn Masud",
+   "quote": "وقد ذكر أن ذلك في قراءة عبد الله: (فجزاؤه مثل ما قتل من النعم)",
+   "source": "books/tabari.txt",
+   "english": "It is reported that in the reading of Abdullah (Ibn Masud) it is: 'then its recompense is the like of what he killed, from livestock'"
+  },
+  {
+   "place": "4:12",
+   "who": "Sad ibn Abi Waqqas",
+   "quote": "«وإن كان رجل يورث كلالة وله أخ أو أخت من أمه»",
+   "source": "books/tabari.txt",
+   "english": "and if a man is inherited from with no parent or child, and he has a brother or sister by his mother"
+  }
+ ]
+}

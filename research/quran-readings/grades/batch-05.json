@@ -1,0 +1,1101 @@
+{
+ "entries": [
+  {
+   "places": [
+    "2:245:8",
+    "57:11:8"
+   ],
+   "title": "God multiplies the loan: verb form and ending",
+   "category": "grammar",
+   "readings": [
+    {
+     "arabic": "فَيُضَٰعِفَهُۥ",
+     "transmissions": [
+      "hafs",
+      "shuba"
+     ],
+     "english": "Who will lend God a good loan, that He may multiply it for him?"
+    },
+    {
+     "arabic": "فَيُضَٰعِفُهُۥ",
+     "transmissions": [
+      "warsh",
+      "qalun",
+      "duri",
+      "susi"
+     ],
+     "english": "Who will lend God a good loan, and He multiplies it for him?"
+    },
+    {
+     "arabic": "فَيُضَعِّفُهُۥ",
+     "transmissions": [
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "Who will lend God a good loan, and He multiplies it for him?"
+    }
+   ],
+   "grade": "D",
+   "reason": "The ending only shows whether the clause answers the question or continues it, and al-Tabari and al-Baghawi treat the two verb forms as two ways of saying the same thing.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "2:249:23"
+   ],
+   "title": "Saul's exception: a handful, or one scooping",
+   "category": "meaning",
+   "readings": [
+    {
+     "arabic": "غُرۡفَةَۢ",
+     "transmissions": [
+      "hafs",
+      "shuba"
+     ],
+     "english": "except one who scoops up a handful with his hand"
+    },
+    {
+     "arabic": "غَرْفَةَۢ",
+     "transmissions": [
+      "warsh",
+      "qalun",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "except one who scoops a single scooping with his hand"
+    }
+   ],
+   "teachings": [
+    1,
+    3
+   ],
+   "hits": {
+    "one_speech": "Saul's one instruction to his army is quoted with two different words.",
+    "chain": "al-Tabari prefers the handful, because the other word is not the proper verbal noun of the verb used here."
+   },
+   "muslim_answer": {
+    "quote": "الغرفة بالضم الذي يحصل في الكف من الماء إذا غرف، والغرفة: بالفتح الاغتراف فالضم اسم والفتح مصدر",
+    "source": "books/baghawi.txt",
+    "english": "Ghurfa is the water that comes into the palm when one scoops; gharfa is the scooping. The first is a noun, the second a verbal noun. (al-Kisa'i, in al-Baghawi)"
+   },
+   "other_quotes": [
+    {
+     "quote": "وأعجب القراءتين في ذلك إلي ضم الغين في الغرفة",
+     "source": "books/tabari.txt",
+     "english": "The reading I like better here is the one with u, ghurfa.",
+     "shows": "al-Tabari prefers the reading of Asim."
+    }
+   ],
+   "grade": "C",
+   "reason": "One word names the water in the hand and the other the single act of scooping it. Both allow the same thing, one scoop by hand, so nobody is let through by one reading and barred by the other.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "2:251:15",
+    "22:40:13"
+   ],
+   "title": "God's repelling people, or His contending against them",
+   "category": "meaning",
+   "readings": [
+    {
+     "arabic": "دَفۡعُ",
+     "transmissions": [
+      "hafs",
+      "shuba",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "Were it not for God's repelling some people by others"
+    },
+    {
+     "arabic": "دِفَٰعُ",
+     "transmissions": [
+      "warsh",
+      "qalun"
+     ],
+     "english": "Were it not for God's contending against (or repelling) some people by others"
+    }
+   ],
+   "teachings": [
+    1,
+    3
+   ],
+   "hits": {
+    "god": "The second form can suggest a contest between God and those who resist Him, and some readers avoided it for that reason."
+   },
+   "muslim_answer": {
+    "quote": "وليس في القراءة بأحد الحرفين إحالة معنى الآخر",
+    "source": "books/tabari.txt",
+    "english": "Reading either of the two does not alter the meaning of the other."
+   },
+   "other_quotes": [
+    {
+     "quote": "هو المتفرد بالدفع عن خلقه، ولا أحد يدافعه فيغالبه",
+     "source": "books/tabari.txt",
+     "english": "He alone repels from His creatures, and no one contends with Him so as to vie with Him.",
+     "shows": "The argument, reported by al-Tabari, of those who chose 'repelling'."
+    }
+   ],
+   "grade": "C",
+   "reason": "Some who read 'repelling' did so because nobody contends with God, which is what the other form can suggest. al-Tabari answers that whoever fights God's people tries to resist Him and is repelled by Him, so both words describe one event.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "2:254:13",
+    "14:31:18"
+   ],
+   "title": "A Day with no trade: two forms of the denial",
+   "category": "grammar",
+   "readings": [
+    {
+     "arabic": "بَيۡعٞ",
+     "transmissions": [
+      "hafs",
+      "shuba",
+      "warsh",
+      "qalun"
+     ],
+     "english": "a Day in which there is no trade"
+    },
+    {
+     "arabic": "بَيۡعَ",
+     "transmissions": [
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "a Day in which there is no trade at all"
+    }
+   ],
+   "grade": "D",
+   "reason": "Both are ordinary Arabic ways of denying the whole thing, and what is denied is the same.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "2:254:16"
+   ],
+   "title": "A Day with no friendship: two forms of the denial",
+   "category": "grammar",
+   "readings": [
+    {
+     "arabic": "خُلَّةٞ",
+     "transmissions": [
+      "hafs",
+      "shuba",
+      "warsh",
+      "qalun"
+     ],
+     "english": "a Day in which there is no friendship"
+    },
+    {
+     "arabic": "خُلَّةَ",
+     "transmissions": [
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "a Day in which there is no friendship at all"
+    }
+   ],
+   "grade": "D",
+   "reason": "Both are ordinary Arabic ways of denying the whole thing, and what is denied is the same.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "2:254:18"
+   ],
+   "title": "A Day with no intercession: two forms of the denial",
+   "category": "grammar",
+   "readings": [
+    {
+     "arabic": "شَفَٰعَةٞ",
+     "transmissions": [
+      "hafs",
+      "shuba",
+      "warsh",
+      "qalun"
+     ],
+     "english": "a Day in which there is no intercession"
+    },
+    {
+     "arabic": "شَفَٰعَةَ",
+     "transmissions": [
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "a Day in which there is no intercession at all"
+    }
+   ],
+   "grade": "D",
+   "reason": "Both are ordinary Arabic ways of denying the whole thing, and what is denied is the same.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "2:259:53"
+   ],
+   "title": "The bones: 'We raise them up' or 'We bring them to life'",
+   "category": "meaning",
+   "readings": [
+    {
+     "arabic": "نُنشِزُهَا",
+     "transmissions": [
+      "hafs",
+      "shuba"
+     ],
+     "english": "Look at the bones, how We raise them and fit them together, then clothe them with flesh"
+    },
+    {
+     "arabic": "نُنشِرُهَا",
+     "transmissions": [
+      "warsh",
+      "qalun",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "Look at the bones, how We bring them to life, then clothe them with flesh"
+    }
+   ],
+   "teachings": [
+    1,
+    2,
+    3
+   ],
+   "hits": {
+    "one_speech": "God's single command to one man is given with two different verbs.",
+    "context": "The flesh is put on afterwards, which suits joining the bones more easily than giving them life.",
+    "hearer": "'Raise' and 'bring to life' are plainly different in print and in translation."
+   },
+   "muslim_answer": {
+    "quote": "فهما وإن اختلفا في اللفظ فمتقاربا المعنى، وقد جاءت بالقراءة بهما الأمة مجيئا يقطع العذر",
+    "source": "books/tabari.txt",
+    "english": "Though the two differ in wording they are close in meaning, and the community has handed down both readings in a way that leaves no excuse (for doubt)."
+   },
+   "other_quotes": [
+    {
+     "quote": "ننشرها بالراء معناه نحييها",
+     "source": "books/baghawi.txt",
+     "english": "Nunshiruha, with r, means 'We bring them to life'.",
+     "shows": "al-Baghawi gives the plain sense of the second reading."
+    },
+    {
+     "quote": "نرفعها من الأرض ونردها إلى مكانها من الجسد",
+     "source": "books/baghawi.txt",
+     "english": "We raise them from the ground and return them to their place in the body.",
+     "shows": "al-Baghawi gives the sense of the first reading."
+    }
+   ],
+   "grade": "C",
+   "reason": "The words differ by one dot and name different acts, but both can be true of the same bones. al-Tabari takes 'bring to life' here as putting the bones back in place, not returning the spirit, so the flesh can still follow in order.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "2:261:19"
+   ],
+   "title": "God multiplies for whom He wills: two verb forms",
+   "category": "grammar",
+   "readings": [
+    {
+     "arabic": "يُضَٰعِفُ",
+     "transmissions": [
+      "hafs",
+      "shuba",
+      "warsh",
+      "qalun",
+      "duri",
+      "susi"
+     ],
+     "english": "and God multiplies for whom He wills"
+    },
+    {
+     "arabic": "يُضَعِّفُ",
+     "transmissions": [
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "and God multiplies for whom He wills"
+    }
+   ],
+   "grade": "D",
+   "reason": "The two forms are treated as two ways of saying 'multiply', and the sense is the same.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "2:271:13"
+   ],
+   "title": "Who covers sins for secret giving, and whether it is promised",
+   "category": "meaning",
+   "readings": [
+    {
+     "arabic": "وَيُكَفِّرُ",
+     "transmissions": [
+      "hafs"
+     ],
+     "english": "that is better for you, and He will cover some of your bad deeds"
+    },
+    {
+     "arabic": "وَنُكَفِّرُ",
+     "transmissions": [
+      "shuba",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "that is better for you, and We will cover some of your bad deeds"
+    },
+    {
+     "arabic": "وَنُكَفِّرْ",
+     "transmissions": [
+      "warsh",
+      "qalun"
+     ],
+     "english": "that is better for you, and We will (as its reward) cover some of your bad deeds"
+    }
+   ],
+   "teachings": [
+    1,
+    3
+   ],
+   "hits": {
+    "speaker": "God is spoken of as 'He' in one reading and speaks as 'We' in the others.",
+    "god": "One reading ties God's forgiveness to the secret gift; the others can be read as a general statement.",
+    "chain": "al-Tabari prefers the reading 'We' with the Medinan ending over the other two."
+   },
+   "muslim_answer": {
+    "quote": "ويكفر الله عنكم بصدقاتكم على ما ذكر في الآية من سيئاتكم",
+    "source": "books/tabari.txt",
+    "english": "And God covers some of your bad deeds for you by your alms, as the verse mentions. (al-Tabari, explaining the reading 'He')"
+   },
+   "other_quotes": [
+    {
+     "quote": "ولو رفع كان قد يحتمل أن يكون داخلا فيما وعده الله أن يجازيه به، وأن يكون خبرا مستأنفا",
+     "source": "books/tabari.txt",
+     "english": "Had it the u ending, it could be part of what God promised as his reward, or it could be a new statement.",
+     "shows": "al-Tabari says the ending affects what is promised."
+    }
+   ],
+   "grade": "C",
+   "reason": "'He' and 'We' are both God. al-Tabari says the Medinan ending makes the forgiveness a sure part of the reward for secret giving, while the other ending might be a separate statement. That other ending still allows the same promise, so the readings do not conflict.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "2:281:3"
+   ],
+   "title": "The Day you return, or are returned, to God",
+   "category": "grammar",
+   "readings": [
+    {
+     "arabic": "تُرۡجَعُونَ",
+     "transmissions": [
+      "hafs",
+      "shuba",
+      "warsh",
+      "qalun",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "a Day on which you will be returned to God"
+    },
+    {
+     "arabic": "تَرۡجِعُونَ",
+     "transmissions": [
+      "duri",
+      "susi"
+     ],
+     "english": "a Day on which you will return to God"
+    }
+   ],
+   "grade": "D",
+   "reason": "Going back to God and being brought back to Him are the same event.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "2:284:18"
+   ],
+   "title": "'Then He forgives': new sentence or part of the result",
+   "category": "grammar",
+   "readings": [
+    {
+     "arabic": "فَيَغۡفِرُ",
+     "transmissions": [
+      "hafs",
+      "shuba"
+     ],
+     "english": "God will call you to account for it; then He forgives whom He wills"
+    },
+    {
+     "arabic": "فَيَغْفِرْ",
+     "transmissions": [
+      "warsh",
+      "qalun",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "God will call you to account for it and forgive whom He wills"
+    }
+   ],
+   "grade": "D",
+   "reason": "The ending only shows whether the clause starts afresh or continues the result of the condition; God forgives whom He wills either way.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "2:284:21"
+   ],
+   "title": "'And He punishes': new sentence or part of the result",
+   "category": "grammar",
+   "readings": [
+    {
+     "arabic": "وَيُعَذِّبُ",
+     "transmissions": [
+      "hafs",
+      "shuba"
+     ],
+     "english": "and He punishes whom He wills"
+    },
+    {
+     "arabic": "وَيُعَذِّبْ",
+     "transmissions": [
+      "warsh",
+      "qalun",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "and punish whom He wills"
+    }
+   ],
+   "grade": "D",
+   "reason": "The ending only shows whether the clause starts afresh or continues the result of the condition; God punishes whom He wills either way.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "4:10:12"
+   ],
+   "title": "They will burn, or be burned, in the Blaze",
+   "category": "grammar",
+   "readings": [
+    {
+     "arabic": "وَسَيَصۡلَوۡنَ",
+     "transmissions": [
+      "hafs",
+      "warsh",
+      "qalun",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "and they will burn in a blazing fire"
+    },
+    {
+     "arabic": "وَسَيُصۡلَوۡنَ",
+     "transmissions": [
+      "shuba"
+     ],
+     "english": "and they will be burned in a blazing fire"
+    }
+   ],
+   "grade": "D",
+   "reason": "Both say that those who consume orphans' property will suffer the fire; al-Tabari prefers the active form, and Ibn Khalawayh calls the two forms dialects.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "4:13:8",
+    "4:14:7",
+    "48:17:17",
+    "64:9:16",
+    "65:11:21"
+   ],
+   "title": "'He will admit him' or 'We will admit him'",
+   "category": "meaning",
+   "readings": [
+    {
+     "arabic": "يُدۡخِلۡهُ",
+     "transmissions": [
+      "hafs",
+      "shuba",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "whoever obeys or believes in God (or, at 4:14, disobeys Him), He will admit him"
+    },
+    {
+     "arabic": "نُدْخِلْهُ",
+     "transmissions": [
+      "warsh",
+      "qalun"
+     ],
+     "english": "whoever obeys or believes in God (or, at 4:14, disobeys Him), We will admit him"
+    }
+   ],
+   "teachings": [
+    1
+   ],
+   "hits": {
+    "speaker": "God is spoken of as 'He' in one reading and speaks as 'We' in the other.",
+    "context": "The sentence has just named God in the third person, which suits 'He'."
+   },
+   "muslim_answer": {
+    "quote": "أن العرب ترجع من الخطاب إلى الغيبة ومن الغيبة إلى الخطاب",
+    "source": "books/hujja.txt",
+    "english": "The Arabs move from direct address to the third person, and from the third person to direct address."
+   },
+   "other_quotes": [
+    {
+     "quote": "ولو كان بالنون لقال: «ومن يطعنا»",
+     "source": "books/hujja.txt",
+     "english": "Had it been 'We', He would have said 'whoever obeys Us'.",
+     "shows": "The argument from the context for 'He'."
+    }
+   ],
+   "grade": "C",
+   "reason": "God is the one who admits in both readings, to the Garden or to the Fire. The move from naming God to 'We' is common in the Qur'an and in Arabic, so the defence is ready.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "4:31:11",
+    "22:59:2"
+   ],
+   "title": "An entrance: two forms of the noun",
+   "category": "grammar",
+   "readings": [
+    {
+     "arabic": "مُّدۡخَلٗا",
+     "transmissions": [
+      "hafs",
+      "shuba",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "We (or He) will admit them by an entrance that is noble (or that pleases them)"
+    },
+    {
+     "arabic": "مَّدْخَلاٗ",
+     "transmissions": [
+      "warsh",
+      "qalun"
+     ],
+     "english": "We (or He) will admit them, and they enter by an entrance that is noble (or that pleases them)"
+    }
+   ],
+   "grade": "D",
+   "reason": "Each form can mean the entering or the place entered, and the sense of a noble or pleasing entrance is the same; al-Tabari only calls the first the better Arabic.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "4:40:9"
+   ],
+   "title": "'If it is a good deed' or 'if there is a good deed'",
+   "category": "grammar",
+   "readings": [
+    {
+     "arabic": "حَسَنَةٗ",
+     "transmissions": [
+      "hafs",
+      "shuba",
+      "duri",
+      "susi"
+     ],
+     "english": "and if it (the speck's weight) is a good deed, He multiplies it"
+    },
+    {
+     "arabic": "حَسَنَةٞ",
+     "transmissions": [
+      "warsh",
+      "qalun",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "and if there is a good deed, He multiplies it"
+    }
+   ],
+   "grade": "D",
+   "reason": "The word is the predicate in one reading and the subject in the other, and in both God multiplies the smallest good deed.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "4:40:10"
+   ],
+   "title": "God multiplies a good deed: many times, or only double",
+   "category": "meaning",
+   "readings": [
+    {
+     "arabic": "يُضَٰعِفۡهَا",
+     "transmissions": [
+      "hafs",
+      "shuba",
+      "warsh",
+      "qalun",
+      "duri",
+      "susi"
+     ],
+     "english": "and if it is a good deed, He multiplies it (many times)"
+    },
+    {
+     "arabic": "يُضَعِّفۡهَا",
+     "transmissions": [
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "and if it is a good deed, He multiplies it (or doubles it)"
+    }
+   ],
+   "teachings": [
+    1,
+    3
+   ],
+   "hits": {
+    "god": "On the view al-Tabari reports, one reading promises many times over and the other only twice.",
+    "chain": "al-Tabari explains the verse only by the first form, and gives a reason why the second was not used."
+   },
+   "muslim_answer": {
+    "quote": "لأن التشديد للتكثير",
+    "source": "books/baghawi.txt",
+    "english": "Because the doubled letter marks a great number. (al-Baghawi on the same pair at 2:245)"
+   },
+   "other_quotes": [
+    {
+     "quote": "ولو أريد به في قوله يضعف ذلك ضعفين لقيل: يضعفها بالتشديد",
+     "source": "books/tabari.txt",
+     "english": "Had it meant 'He makes that twice as much', it would have been said yudaʿʿifha, with the doubled letter.",
+     "shows": "The view, reported by al-Tabari from some scholars of Arabic, that the two forms differ in amount."
+    },
+    {
+     "quote": "وقرأه آخرون بذلك المعنى (فيضعفه)",
+     "source": "books/tabari.txt",
+     "english": "Others read it with that same meaning, fa-yudaʿʿifuhu.",
+     "shows": "al-Tabari treats the two forms as one meaning at 2:245."
+    }
+   ],
+   "grade": "C",
+   "reason": "al-Tabari passes on a view that the second form would mean only doubling, which would make God's promise smaller. But he treats the same pair as one meaning at 2:245, and al-Baghawi says the second form stresses the greater number, so the difference falls away.",
+   "confidence": "medium"
+  },
+  {
+   "places": [
+    "4:42:8"
+   ],
+   "title": "'Were levelled' or 'would level itself' with them",
+   "category": "grammar",
+   "readings": [
+    {
+     "arabic": "تُسَوَّىٰ",
+     "transmissions": [
+      "hafs",
+      "shuba",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "they will wish that the earth were levelled over them"
+    },
+    {
+     "arabic": "تَسَّوّ۪ىٰ",
+     "transmissions": [
+      "warsh",
+      "qalun"
+     ],
+     "english": "they will wish that the earth would become level with them"
+    }
+   ],
+   "grade": "D",
+   "reason": "In both the disbelievers wish to be one with the dust, and al-Tabari calls these readings close in meaning and either one correct.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "4:73:9"
+   ],
+   "title": "'There is' in the masculine or feminine",
+   "category": "grammar",
+   "readings": [
+    {
+     "arabic": "تَكُنۢ",
+     "transmissions": [
+      "hafs",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "as if there had been no affection between you and him"
+    },
+    {
+     "arabic": "يَكُنۢ",
+     "transmissions": [
+      "shuba",
+      "warsh",
+      "qalun",
+      "duri",
+      "susi"
+     ],
+     "english": "as if there had been no affection between you and him"
+    }
+   ],
+   "grade": "D",
+   "reason": "Only the verb's grammatical gender differs, and English cannot show it.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "6:139:13"
+   ],
+   "title": "'There is' in the masculine or feminine",
+   "category": "grammar",
+   "readings": [
+    {
+     "arabic": "يَكُن",
+     "transmissions": [
+      "hafs",
+      "warsh",
+      "qalun",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "but if it is born dead, they share in it"
+    },
+    {
+     "arabic": "تَكُن",
+     "transmissions": [
+      "shuba"
+     ],
+     "english": "but if they are born dead, they share in it"
+    }
+   ],
+   "grade": "D",
+   "reason": "The verb's gender follows either 'what is in the bellies' or the unborn young it stands for, and the sense is the same.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "8:65:15"
+   ],
+   "title": "'There is' in the masculine or feminine",
+   "category": "grammar",
+   "readings": [
+    {
+     "arabic": "يَكُن",
+     "transmissions": [
+      "hafs",
+      "shuba",
+      "duri",
+      "susi"
+     ],
+     "english": "and if there are a hundred of you, they will overcome a thousand"
+    },
+    {
+     "arabic": "تَكُن",
+     "transmissions": [
+      "warsh",
+      "qalun",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "and if there are a hundred of you, they will overcome a thousand"
+    }
+   ],
+   "grade": "D",
+   "reason": "Only the verb's grammatical gender differs, and English cannot show it; the number of fighters is the same.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "8:66:10"
+   ],
+   "title": "'There is' in the masculine or feminine",
+   "category": "grammar",
+   "readings": [
+    {
+     "arabic": "يَكُن",
+     "transmissions": [
+      "hafs",
+      "shuba"
+     ],
+     "english": "so if there are a hundred steadfast among you, they will overcome two hundred"
+    },
+    {
+     "arabic": "تَكُن",
+     "transmissions": [
+      "warsh",
+      "qalun",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "so if there are a hundred steadfast among you, they will overcome two hundred"
+    }
+   ],
+   "grade": "D",
+   "reason": "Only the verb's grammatical gender differs, and English cannot show it; the number of fighters, and so the rule on standing firm, is the same.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "4:77:47"
+   ],
+   "title": "'You will not be wronged' or 'they will not be wronged'",
+   "category": "meaning",
+   "readings": [
+    {
+     "arabic": "تُظۡلَمُونَ",
+     "transmissions": [
+      "hafs",
+      "shuba",
+      "warsh",
+      "qalun",
+      "duri",
+      "susi"
+     ],
+     "english": "and you will not be wronged by so much as a date-stone's thread"
+    },
+    {
+     "arabic": "يُظۡلَمُونَ",
+     "transmissions": [
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "and they will not be wronged by so much as a date-stone's thread"
+    }
+   ],
+   "teachings": [
+    1
+   ],
+   "hits": {
+    "speaker": "The same people are spoken to in one reading and spoken about in the other.",
+    "one_speech": "The words Muhammad is told to say end differently in the two readings."
+   },
+   "muslim_answer": {
+    "quote": "فالتاء جامعة للخطاب والغيبة يريد بذلك: أنتم وهم. والياء لمعنى الغيبة فقط",
+    "source": "books/hujja.txt",
+    "english": "The 'you' form takes in both those addressed and those absent, meaning you and them; the 'they' form is for the absent only."
+   },
+   "grade": "C",
+   "reason": "God wrongs no one in either reading. 'You' continues the words Muhammad is told to say to them, and 'they' speaks about the same people, whom the verse has been describing.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "4:114:24"
+   ],
+   "title": "'We will give him' or 'He will give him' a great reward",
+   "category": "meaning",
+   "readings": [
+    {
+     "arabic": "نُؤۡتِيهِ",
+     "transmissions": [
+      "hafs",
+      "shuba",
+      "warsh",
+      "qalun",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "We will give him a great reward"
+    },
+    {
+     "arabic": "يُؤۡتِيهِ",
+     "transmissions": [
+      "duri",
+      "susi"
+     ],
+     "english": "He will give him a great reward"
+    }
+   ],
+   "teachings": [
+    1
+   ],
+   "hits": {
+    "speaker": "God speaks as 'We' in one reading; in the other He is spoken of as 'He', which Ibn Khalawayh puts down to the Messenger's telling."
+   },
+   "muslim_answer": {
+    "quote": "فلم يحسن فيه الغيبة كحسنه في الثاني لقربه",
+    "source": "books/nashr.txt",
+    "english": "So the third person did not suit it (4:74) as well as it suits the second place (4:114), where God's name is near. (Ibn al-Jazari)"
+   },
+   "other_quotes": [
+    {
+     "quote": "فالحجة لمن قرأ بالياء: أنه من إخبار الرسول عليه السلام عن الله عز وجل",
+     "source": "books/hujja.txt",
+     "english": "The case for reading 'He' is that it is the Messenger's telling about God.",
+     "shows": "A Muslim scholar assigns the two readings to two speakers."
+    }
+   ],
+   "grade": "C",
+   "reason": "God gives the reward in both. Ibn Khalawayh explains 'He' as the Messenger telling about God and 'We' as God telling about Himself. God has just been named, so 'He' also reads naturally as God's own speech.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "4:124:12",
+    "19:60:8",
+    "40:40:18"
+   ],
+   "title": "They will enter, or be admitted to, the Garden",
+   "category": "grammar",
+   "readings": [
+    {
+     "arabic": "يَدۡخُلُونَ",
+     "transmissions": [
+      "hafs",
+      "warsh",
+      "qalun"
+     ],
+     "english": "those will enter the Garden"
+    },
+    {
+     "arabic": "يُدۡخَلُونَ",
+     "transmissions": [
+      "shuba",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "those will be admitted to the Garden"
+    }
+   ],
+   "grade": "D",
+   "reason": "Those whom God admits are those who enter, as Ibn Khalawayh says, so it is one event seen from two sides.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "4:136:9"
+   ],
+   "title": "The Book He sent down, or that was sent down, on His Messenger",
+   "category": "grammar",
+   "readings": [
+    {
+     "arabic": "نَزَّلَ",
+     "transmissions": [
+      "hafs",
+      "shuba",
+      "warsh",
+      "qalun"
+     ],
+     "english": "the Book that He sent down on His Messenger"
+    },
+    {
+     "arabic": "نُزِّلَ",
+     "transmissions": [
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "the Book that was sent down on His Messenger"
+    }
+   ],
+   "grade": "D",
+   "reason": "God is the sender in both, and al-Tabari calls the two close in meaning though he prefers the active.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "4:140:2"
+   ],
+   "title": "He has sent down, or it has been sent down, to you in the Book",
+   "category": "grammar",
+   "readings": [
+    {
+     "arabic": "نَزَّلَ",
+     "transmissions": [
+      "hafs",
+      "shuba"
+     ],
+     "english": "He has sent down to you in the Book"
+    },
+    {
+     "arabic": "نُزِّلَ",
+     "transmissions": [
+      "warsh",
+      "qalun",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "It has been sent down to you in the Book"
+    }
+   ],
+   "grade": "D",
+   "reason": "God is the sender in both, and al-Tabari says none of the readings strays far in meaning though he prefers the passive.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "4:136:14"
+   ],
+   "title": "The Book He sent down, or that was sent down, before",
+   "category": "grammar",
+   "readings": [
+    {
+     "arabic": "أَنزَلَ",
+     "transmissions": [
+      "hafs",
+      "shuba",
+      "warsh",
+      "qalun"
+     ],
+     "english": "and the Book that He sent down before"
+    },
+    {
+     "arabic": "أُنزِلَ",
+     "transmissions": [
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "and the Book that was sent down before"
+    }
+   ],
+   "grade": "D",
+   "reason": "God is the sender in both; the odd vowels in the digital Qunbul text are a typing flaw, since the sources give Ibn Kathir the plain passive.",
+   "confidence": "high"
+  }
+ ],
+ "companion_readings": [
+  {
+   "place": "2:271",
+   "who": "Ibn Abbas",
+   "quote": "فروي عن ابن عباس أنه كان يقرؤه: (وتكفر عنكم) بالتاء",
+   "source": "books/tabari.txt",
+   "english": "It is reported that Ibn Abbas used to read it 'and they (the alms) will cover for you', with t."
+  }
+ ]
+}
