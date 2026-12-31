@@ -15,6 +15,8 @@
 
 **Support:** Q 65:1; 65:4
 
+**Avoid:** Don't say that 4:6 is only about money. It is his best verse: it takes for granted a stage that children haven't reached, though it doesn't settle who the wife in 65:4 is. Don't say that every Muslim reads young girls here; some read grown women with a condition.
+
 | He says | Reply | Support | Next |
 | --- | --- | --- | --- |
 | Young girls | "Thank you for answering plainly." | Q 65:4 | N2 |
@@ -27,6 +29,8 @@
 **Ask:** "Surah 33, verse 49 says that a wife divorced before her husband has touched her has no waiting period. So if a wife who has never menstruated must wait three months, what must already have happened?"
 
 **Support:** Q 33:49; 65:4
+
+**Avoid:** Don't say that either verse commands marrying a girl. Say what the two together allow for.
 
 | He says | Reply | Support | Next |
 | --- | --- | --- | --- |
@@ -41,6 +45,8 @@
 
 **Support:** Rom. 2:15; 2 Sam. 12:1–7
 
+**Avoid:** Don't answer for him, or say that Muslims would allow it; many refuse.
+
 | He says | Reply | Support | Next |
 | --- | --- | --- | --- |
 | I'd refuse | "So would I. God wrote that on your heart. Yet the verse he points to has no word against him." | Rom. 2:15; Q 65:4 | CHRIST |
@@ -53,6 +59,8 @@
 **Ask:** "May I show you how Jesus treated children?"
 
 **Support:** Mark 10:13–16; 1 Pet. 2:22
+
+**Avoid:** Don't go back to Muhammad once you have turned to Jesus. Don't say that Mark 10 sets an age for marriage; it shows how Jesus received children.
 
 | He says | Reply | Support | Next |
 | --- | --- | --- | --- |
@@ -68,4 +76,18 @@
 
 - **He trusts Bukhari, and says no one reads 65:4 of young girls.** Bukhari did. Above hadith 5133 he set his own heading on a man giving his young children in marriage. It cites this verse, and says that the three months are for a girl before puberty. That is Bukhari's judgment, not a report from Muhammad, so it shows only how he read the verse.
 - **He says that 4:6 sets the age, and he receives Bukhari.** "By Bukhari, Muhammad married her at six and consummated it at nine. So either a girl that young had already reached the age of marriage, or he broke the verse." (Q 4:6; Bukhari 5134)
-- **What to grant about 4:6.** It is his best verse. It takes for granted a stage that children haven't reached, so don't say that it is only about money. It doesn't settle who the wife in 65:4 is, but it gives him a fair reason to read her as grown.
+
+### Sources to show him
+
+Read on Dec 31, 2026.
+
+- [Surah 65](https://clearquran.com/065.html), [surah 33](https://clearquran.com/033.html) and [surah 4](https://clearquran.com/004.html), Itani
+- [Bukhari's heading above hadith 5133](https://sounah.com/hadith/7925/), in Arabic: he cites 65:4 and sets the three months before puberty
+
+What his side says:
+
+- Young girls, and consummation waits until she is able: [IslamQA 12708](https://islamqa.info/en/answers/12708), [Islamweb 87703](https://www.islamweb.net/en/fatwa/87703/)
+- Most scholars read it so, and an age limit is right today: [Egypt's Dar al-Ifta](https://www.dar-alifta.org/en/fatwa/details/8184/what-is-the-ruling-on-marrying-a-minor)
+- Grown women whose courses have not come: [Tariq Mahmood Hashmi, Al-Mawrid](https://al-mawrid.org/questions-en/?p=6644), [Mahmud Husain](https://mahmudhusain.substack.com/p/did-prophet-muhammad-pbuh-marry-a)
+- A grown girl can be one who has not menstruated: [al-Marghinani, as quoted by Yaqeen](https://yaqeeninstitute.org/read/paper/understanding-aishas-age-an-interdisciplinary-approach)
+- No marriage was consummated where it might harm her: [SeekersGuidance](https://seekersguidance.org/answers/quran/does-the-quran-imply-the-permissibility-to-sleep-with-little-girls/)

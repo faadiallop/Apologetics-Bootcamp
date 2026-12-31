@@ -17,15 +17,23 @@ QURAN = json.load(open(os.path.join(HERE, "quran-verses-used.json"), encoding="u
 SAYINGS = os.path.join(HERE, "sayings.json")
 COLS = ("says", "reply", "support", "next")
 LONGEST = 6          # exchanges from the first question to the end
-# What a support cell may name: the Bible, the Qur'an verses kept here, and these hadith books, and nothing else.
+# What a support cell may name: the Bible, the Qur'an verses kept here, these hadith books, and a report that the
+# page's own sources list gives as graded sound.
 HADITH = {"Bukhari", "Muslim", "Abu Dawud", "Tirmidhi", "Nasa'i", "Ibn Majah"}
 GOSPEL = ("1 Cor. 15:3–4", "Mark 1:15")   # the turn, for him who listens, rests on these: his death and rising, and the call
 
 def cells(line):
     return [c.strip() for c in line.strip().strip("|").split("|")]
 
+def graded_sound(text):
+    """The reports that the page's "Sources to show him" list gives as graded sound, as "Book number"."""
+    listed = re.search(r"^### Sources to show him$(.*?)(?=^What his side says|^##|\Z)", text, re.M | re.S)
+    lines = [l for l in (listed[1].splitlines() if listed else []) if l.startswith("- ") and "graded sound" in l]
+    return sorted({f"{m[1]} {m[2]}" for l in lines for m in re.finditer(r"\[([A-Z][^\]\d]*?) (\d+)\]", l)})
+
 def load_a(text):
     tree = {"start": re.search(r"\| Starts at \| (\S+) \|", text)[1], "nodes": {}}
+    if graded_sound(text): tree["sound"] = graded_sound(text)
     for part in re.split(r"^## ", text, flags=re.M)[1:]:
         head, body = part.split("\n", 1)
         ask, support = re.search(r"^\*\*Ask:\*\* (.+)$", body, re.M), re.search(r"^\*\*Support:\*\* (.+)$", body, re.M)
@@ -95,7 +103,7 @@ def problems(tree):
             seen[key] = a["says"]
     return out + misquoted(tree)
 
-def cited(cell):
+def cited(cell, sound=frozenset()):
     """The text of every verse a support cell names, and what in the cell is no primary source. "Q 65:4; 33:49" carries its book on."""
     import checks
     global _BIBLE
@@ -106,7 +114,7 @@ def cited(cell):
         m = re.fullmatch(r"(?:(.+?)\.? )?(\d[\d:,–\- ]*)", part)
         if not m: wrong.append(part); continue
         book = m[1] or book
-        if book in HADITH: continue
+        if book in HADITH or f"{book} {m[2].strip()}" in sound: continue
         if book != "Q" and book not in checks.BOOK_NAMES: wrong.append(part); continue
         name = None if book == "Q" else checks.BOOK_NAMES[book]
         for piece in re.split(r",\s*", m[2].split(":", 1)[-1]):
@@ -121,10 +129,10 @@ def misquoted(tree):
     squash = lambda s: re.sub(r"\W+", " ", s.replace("’", "'")).strip().lower()
     out = []
     for n, node in tree["nodes"].items():
-        own, wrong = cited(node["support"])
+        own, wrong = cited(node["support"], tree.get("sound", ()))
         if not node["support"]: out.append(f"{n}: no support")
         for text, support in [(node["ask"], "")] + [(a["reply"], a["support"]) for a in node["answers"]]:
-            more, bad = cited(support)
+            more, bad = cited(support, tree.get("sound", ()))
             out += [f"{n}: not a primary source, or not a verse kept here: {w}" for w in wrong + bad]
             wrong = []
             quotes = re.findall(r"(?<!\w)['‘](.+?)['’](?!\w)", text) + re.findall(r'that he came "([^"]+)"|with him[^"]*"([^"]+)"', text)
@@ -158,6 +166,7 @@ def faults(tree):
         "a row with no reply": make(lambda n: row(n, "N3", 0).update(reply="")),
         "a turn to Christ with no gospel in it": make(lambda n: row(n, "CHRIST", 0).update(reply="\"Go in peace.\"", support="Mark 10:13–16")),
         "a commentary used as support": make(lambda n: row(n, "N2", 1).update(support="Ibn Kathir on Q 65:4")),
+        "a report outside the six books that no source list grades": make(lambda n: row(n, "N2", 1).update(support="Ahmad 3422")),
         "two rows that say one thing": make(lambda n: n["N3"]["answers"].append(dict(row(n, "N3", 1), says="Scholars forbid it until she is ready"))),
         "a row no one has been heard to say": make(lambda n: n["N3"]["answers"].append(dict(says="Invented", reply="\"I hear you.\"", support="Q 65:4", next="N4"))),
         "a row cut that someone does say": make(lambda n: n["N2"]["answers"].pop(1)),

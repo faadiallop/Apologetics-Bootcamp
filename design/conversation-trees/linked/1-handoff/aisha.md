@@ -17,6 +17,8 @@
 
 **Support:** Bukhari 5134; Muslim 1422; Abu Dawud 2121
 
+**Avoid:** Don't try to settle her age from "I attained the age of puberty" (Bukhari 476), "I menstruated" (Abu Dawud 4933) or "not yet reached the age of puberty" (Bukhari 6130). In Arabic the first says only that she could not remember a time before her parents held the religion, and the second that she was catching her breath. The third is the translator's note, in brackets.
+
 | He says | Reply | Support | Next |
 | --- | --- | --- | --- |
 | She was older; that hadith is wrong; I follow only the Qur'an | "Then let's leave the hadith aside, and look only at the Qur'an." | Q 65:4 | → iddah |
@@ -32,6 +34,8 @@
 
 **Support:** Q 33:21; Rom. 2:15; 2 Sam. 12:1–7
 
+**Avoid:** Don't answer for him. Don't lean on Ezekiel 16 against a man who says that she had reached puberty: verse 7 counts a girl grown by those signs.
+
 | He says | Reply | Support | Next |
 | --- | --- | --- | --- |
 | I'd refuse | "So would I. God wrote that on your heart. And so in this, neither of us would follow Muhammad." | Rom. 2:15; Q 33:21 | CHRIST |
@@ -44,6 +48,8 @@
 **Ask:** "May I show you how Jesus treated children?"
 
 **Support:** Mark 10:13–16; 1 Pet. 2:22
+
+**Avoid:** Don't go back to Muhammad once you have turned to Jesus. Don't say that Mark 10 sets an age for marriage; it shows how Jesus received children.
 
 | He says | Reply | Support | Next |
 | --- | --- | --- | --- |
@@ -59,5 +65,21 @@
 ### Keep in reserve, and out of the talk unless he brings it
 
 - **He says that 4:6 sets the age, and he receives Bukhari.** "By Bukhari, Muhammad married her at six and consummated it at nine. So either a girl that young had already reached the age of marriage, or he broke the verse." (Q 4:6; Bukhari 5134)
-- **Don't quote three English lines that seem to settle her age.** "Age of puberty" (Bukhari 476) is "I don't remember" in Arabic. "I menstruated" (Abu Dawud 4933) is "I was out of breath." The note on her dolls that she had "not yet reached the age of puberty" (Bukhari 6130) is the translator's, in brackets.
 - **The number.** Some reports say seven, not six, at the marriage. All say nine at the consummation.
+
+### Sources to show him
+
+Read on Dec 31, 2026. Grades are as each page gives them.
+
+- [Bukhari 5134](https://sunnah.com/bukhari:5134) and [Muslim 1422](https://sunnah.com/muslim:1422a), six and nine
+- [Abu Dawud 2121](https://sunnah.com/abudawud:2121), seven or six, then nine, graded sound by al-Albani
+- [Surah 33](https://clearquran.com/033.html) and [surah 65](https://clearquran.com/065.html), Itani
+- [Bukhari 476](https://sunnah.com/bukhari:476), [Abu Dawud 4933](https://sunnah.com/abudawud:4933) and [Bukhari 6130](https://sunnah.com/bukhari:6130), the three English lines not to lean on
+
+What his side says:
+
+- The marriage could be made before puberty, and was not consummated until she was able: [IslamQA 22442](https://islamqa.info/en/answers/22442)
+- She had reached puberty before it was consummated: [Islamweb 8218](https://islamweb.net/amp/en/fatwa/8218)
+- Today's standard can't judge that time, and even his enemies raised no charge: [Nuriddeen Knight, Yaqeen](https://yaqeeninstitute.org/nuriddeen-knight/the-woman-behind-the-number-the-irrelevance-of-the-age-of-aisha-ra)
+- It was normal then: [al-Andalusi and Brown, Yaqeen](https://yaqeeninstitute.org/read/paper/understanding-aishas-age-an-interdisciplinary-approach)
+- The reports of six and nine are wrong: [Mahmud Husain](https://mahmudhusain.substack.com/p/did-prophet-muhammad-pbuh-marry-a)

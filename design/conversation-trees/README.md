@@ -2,7 +2,7 @@
 
 A design and its test, for ideas #622 and #623. Nothing in the skill, the coach or the site reads this folder.
 
-The blueprint is `BLUEPRINT.md`: not yet approved, to be built later. Pages link by handing the talk over (`linked/README.md`), and the pages to build are the two in `linked/1-handoff/`; the single page in `a-markdown/` came before them.
+The blueprint is filed as #666; `BLUEPRINT.md` is its earlier copy. Pages link by handing the talk over (`linked/README.md`), and the pages to build are the two in `linked/1-handoff/`; the single page in `a-markdown/` came before them.
 
 ## The model
 
@@ -18,6 +18,12 @@ Answers that need the same next question lead to the same node, so the routes jo
 | **Smallest:** no two rows at a node give one reply, and no row is there that no one has been heard to say | checked against `sayings.json` |
 | **Complete:** every saying on record has a row | checked |
 | Support is a primary source: Scripture, or the group's own first books. For Muslims, the Qur'an before the hadith | checked |
+| Any sound hadith may be used. One outside the six books is listed under the page's sources as graded sound, with who graded it | checked, but for the grader's name |
+| A warning sits on the node where the trainee could slip (**Avoid**), and in no section of its own | no code can check it |
+| The page ends with its sources to show him and what his side says, each link read | no code can check it |
+| A sound inference is said plainly: a line is not weakened only because no report uses the words | no code can check it |
+| The trainee's lines say "Muhammad", not "the Prophet", and grant nothing we deny | no code can check it |
+| The page is the whole SOP. Nothing extra is written beside it for him to read | no code can check it |
 | Words in inner quotation marks stand in a verse named beside them | checked for the Bible and Qur'an, not for hadith |
 | The strongest argument is used, and the reply is fair and answers him | no code can check it; a hostile role-play and an independent reviewer do |
 
@@ -56,7 +62,7 @@ Design only; no site change is made here.
 3. The coach follows the trainee's place in the tree. A trainee may use his own words and order; what counts is whether the point was made and its source was true.
 4. The feedback names the place where the talk stalled, and gives the reply and reference from that row. For example: "He said 4:6 sets the age. You left it. Say that 4:6 is about an orphan's property and forbids no one to marry sooner (Q 4:6; 65:4)."
 5. A saying that no row answers is recorded, so that the tree can be mended from it.
-6. Pages are for practice conversations only. Training keeps one SOP for each group (the owner, Dec 29, 2026).
+6. Pages are for practice conversations only. Training keeps one SOP for each group (the owner, Dec 29, 2026). No group's SOP is replaced for now (Dec 31, 2026).
 
 ## How each tree is made
 

@@ -6,7 +6,7 @@ Today a practice topic is only a name and a list of what members say. It has no 
 
 This builds the page form and its links whole, for any group, with two linked pages for Muslims: Muhammad's marriage to Aisha, which he named in idea #616, and iddah, the waiting period, to which his outline turns when the member says that she was older. When it is done, a trainee can practise either topic on the site. The pages, their links and the base are for practice conversations only (the owner, Dec 29, 2026: "The Training we'll just use one SOP"). In practice, the coach's hint and closing coaching come from its pages. The one change to training is how anger is judged (idea #623), since these topics will anger some members however kindly it is raised.
 
-**Status: not yet approved.** The owner had the linked pages put here on Dec 29, 2026, to be built out fully later. Nothing is filed and no build has been started. The parts on links (D8, D9 and what they changed) have had no independent review.
+**Status: filed as #666, which governs.** This is the earlier copy, and lacks the owner's decisions of Dec 31, 2026.
 
 Left out: pages for the other 34 topics, which follow by blueprints of their own once these two have been used; the staged training, which keeps its one SOP for each group; the other new topics of #616; and the drafts #590, #595, #596 and #599, which are not touched. Nothing reaches a trainee until a release that the owner starts.
 

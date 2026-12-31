@@ -7,7 +7,7 @@ What every topic tree on Islam rests on, said once. A tree holds only its own ar
 | Source | Who receives it | Use it |
 | --- | --- | --- |
 | The Qur'an | Every Muslim | First, wherever it speaks to the point |
-| Hadith: Bukhari and Muslim, then Abu Dawud, Tirmidhi, Nasa'i and Ibn Majah | Sunnis. Shia have their own books; Qur'an-only Muslims receive none | Only for what the Qur'an doesn't record. Never let the argument hang on it |
+| Hadith: Bukhari and Muslim, then Abu Dawud, Tirmidhi, Nasa'i and Ibn Majah, then any other report graded sound | Sunnis. Shia have their own books; Qur'an-only Muslims receive none | Only for what the Qur'an doesn't record. Where he sets hadith aside, take him to the Qur'an if it speaks to the point. Outside the six, say who graded it |
 | Commentaries, jurists, modern writers | Some, and not the same ones | Never as support in a tree. He may bring them; bring him back to the verse |
 
 Quote the Qur'an from Talal Itani, word for word, and give the surah and verse. Quote hadith by book and number, and only the report itself: English editions add notes in brackets.
