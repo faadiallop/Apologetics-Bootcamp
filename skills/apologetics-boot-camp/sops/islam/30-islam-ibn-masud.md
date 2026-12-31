@@ -54,9 +54,9 @@
 
 | He says | Reply | Support | Next |
 | --- | --- | --- | --- |
-| Ibn Mas'ud passed on our wording too, through Asim and Hamza | "Al-Anbari says so, and those readings follow Uthman's copy. Then why did Ibn Mas'ud's own student give the other wording when asked how Ibn Mas'ud recited it?" Then stop, and let him answer. | Bukhari 4944; Bukhari 4987 | CHRIST |
+| Ibn Mas'ud passed on our wording too, through Asim and Hamza | "Al-Anbari says so, and those readings follow Uthman's copy. But Ibn Mas'ud's own student, asked how Ibn Mas'ud recited it, gave the other wording." Then stop, and let him sit with it. | Bukhari 4944; Bukhari 4987 | CHRIST |
 | It was cancelled, or it would be in the Qur'an | "That goes in a circle: it was cancelled because your Qur'an lacks it, and your Qur'an is complete because what it lacks was cancelled. I know of no report that says these words were cancelled." | Bukhari 4944 | CHRIST |
-| News of the cancelling did not reach Abu al-Darda and those with him | "Ibn Abbas says that Ibn Mas'ud was at the final review with Muhammad, so he knew what changed." Then stop, and let him answer. | Ahmad 3422; Bukhari 4944 | CHRIST |
+| News of the cancelling did not reach Abu al-Darda and those with him | "Ibn Abbas says that Ibn Mas'ud was at the final review with Muhammad, so he knew what changed." Then stop, and let him sit with it. | Ahmad 3422; Bukhari 4944 | CHRIST |
 | Today's reading is the one from the last review | "Some said so at the time. Ibn Abbas told them no: the last reading was Ibn Mas'ud's." | Ahmad 2494 | CHRIST |
 | The later reciters in Kufa did not pass it on, so it was cancelled | "Uthman sent out one standard copy and had the others burned. After that, a different wording could drop out whether it had been cancelled or not. So its absence does not show that it was cancelled." | Bukhari 4987 | CHRIST |
 
@@ -111,9 +111,9 @@
 | He says | Reply | Support | Next |
 | --- | --- | --- | --- |
 | Go on | Read 1 Corinthians 15:3–6 with him, and let him speak: "Christ died for our sins according to the Scriptures." Then: "More than five hundred saw him at once, and most of them were still living when Paul wrote. Jesus is the Son of God. He died for our sins, mine too, and rose again, and everyone who believes in him is forgiven. He calls us both to repent and believe. John wrote so that 'you may believe that Jesus is the Christ, the Son of God, and that by believing you may have life in His name.'" | 1 Cor. 15:3–4; 15:6; John 20:31; Acts 10:43; Mark 1:15 | END |
-| He was only a prophet; he didn't die; Allah can simply forgive | "In Mark's Gospel Jesus says that he came 'to give His life as a ransom for many.' Will you read Mark with me, and see who he says he is?" | Mark 10:45; 14:61–62 | END |
+| He was only a prophet; he didn't die; Allah can simply forgive | "In Mark's Gospel Jesus says that he came 'to give His life as a ransom for many.' Read Mark with me, and see who he says he is." | Mark 10:45; 14:61–62 | END |
 | Your Bible was changed, and differs more than the Qur'an | "Our copies do differ, and our Bibles print the main differences in footnotes. I don't claim they match letter for letter. The death and rising of Jesus stand in every Gospel and in Paul." | Matt. 27:50; 28:5–6; Mark 15:37; 16:6; Luke 23:46; 24:6; John 19:30; 20:20; 1 Cor. 15:3–4 | END |
-| Not now | "I asked because I want you to know the one whose word you can stake your life on. He died for sinners like me, and rose again. May I leave you Mark's Gospel?" Press nothing more, and pray for him. | 1 Cor. 15:3–4; 3:6–7 | END |
+| Not now | "I asked because I want you to know the one whose word you can stake your life on. He died for sinners like me, and rose again. I would like to leave you Mark's Gospel." Press nothing more, and pray for him. | 1 Cor. 15:3–4; 3:6–7 | END |
 
 ### Next time
 
