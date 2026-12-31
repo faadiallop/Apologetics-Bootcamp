@@ -44,17 +44,21 @@
 
 ## N3. What he knew
 
-**Ask:** "Ibn Abbas says that Ibn Mas'ud was at the last review and knew what had been cancelled, so why did he still teach these words after Muhammad died?"
+**Ask:** "Ibn Abbas says that Ibn Mas'ud was at the last review and knew what had been cancelled, so if these words were cancelled, why did he still teach them to his student Alqama?"
 
-**Support:** Ahmad 3422; Muslim 824
+**Support:** Ahmad 3422; Bukhari 4944
 
-**Avoid:** Don't say that Alqama met Abu al-Darda after Uthman's copies.
+**Why it bites:** Alqama never met Muhammad, so what he learned from Ibn Mas'ud he learned after the last review. Asked how he heard Ibn Mas'ud recite this verse, he gave the short wording (Bukhari 4944). So either Ibn Mas'ud did not give Alqama the change, or he never knew of one, or there was none.
+
+**Avoid:** Don't say that Alqama met Abu al-Darda after Uthman's copies. Don't say that today's wording never came through Ibn Mas'ud; Asim and Hamza, two of the ten readers, trace their reading to him.
 
 | He says | Reply | Support | Next |
 | --- | --- | --- | --- |
-| News of the cancelling did not reach Abu al-Darda and those with him | "Ibn Hajar offers that with a perhaps. If it is so, the first teacher Muhammad named was teaching a cancelled wording and did not know it." | Ahmad 3422; Muslim 824 | CHRIST |
+| Ibn Mas'ud passed on our wording too, through Asim and Hamza | "Al-Anbari says so, and those readings follow Uthman's copy. If he taught both wordings, he was still teaching one you say was cancelled. If he taught only yours, then Alqama's answer in Bukhari is wrong." | Bukhari 4944; Bukhari 4987 | CHRIST |
+| It was cancelled, or it would be in the Qur'an | "That goes in a circle: it was cancelled because your Qur'an lacks it, and your Qur'an is complete because what it lacks was cancelled. I know of no report that says these words were cancelled." | Bukhari 4944 | CHRIST |
+| News of the cancelling did not reach Abu al-Darda and those with him | "Ibn Hajar offers that with a perhaps. But Alqama had the words from Ibn Mas'ud, who was at the review. So the news did not reach the first teacher Muhammad named, or he knew and did not tell his own student." | Ahmad 3422; Bukhari 4944 | CHRIST |
 | Today's reading is the one from the last review | "Some said so at the time. Ibn Abbas told them no: the last reading was Ibn Mas'ud's." | Ahmad 2494 | CHRIST |
-| The later reciters did not pass it on, so it was cancelled | "Uthman sent out one standard copy and had the others burned. After that, a different wording could drop out whether it had been cancelled or not. So its absence does not show that it was cancelled." | Bukhari 4987 | CHRIST |
+| The later reciters in Kufa did not pass it on, so it was cancelled | "Uthman sent out one standard copy and had the others burned. After that, a different wording could drop out whether it had been cancelled or not. So its absence does not show that it was cancelled." | Bukhari 4987 | CHRIST |
 
 ## N4. What was left out
 
@@ -81,9 +85,9 @@
 | He may have heard it, but without mass transmission it is not Qur'an | "Then by that rule, words Muhammad recited as Qur'an can fail to reach you." | Bukhari 4944 | N6 |
 | He heard an earlier wording, and news of the change did not reach him | "Then let's ask about the man who was at the last review." | Ahmad 3422 | N3 |
 
-## N6. The thousands
+## N6. The many
 
-**Ask:** "Before Uthman sent out his copy, how do you know that thousands recited your wording of surah 92, verse 3, and not Ibn Mas'ud's?"
+**Ask:** "Before Uthman sent out his copy, how do you know that the many recited your wording of surah 92, verse 3, and not Ibn Mas'ud's?"
 
 **Support:** Bukhari 4987; Muslim 824
 
@@ -93,8 +97,9 @@
 | --- | --- | --- | --- |
 | Look how many recite it today | "That's today. I asked about then." | Bukhari 4987 | CHRIST |
 | Because it is the Qur'an, so the many passed it on | "Then you know the many had it because it is the Qur'an, and you know it is the Qur'an because the many had it. That goes in a circle." | Bukhari 4987 | CHRIST |
-| Abu al-Darda himself says people wanted him to recite ours | "He does, so yours was being recited then, and so was the other. That doesn't show which one the thousands had from Muhammad." | Bukhari 4944; Muslim 824 | CHRIST |
-| The companions who heard Muhammad agreed on Uthman's copy | "Ibn Mas'ud did not want to give his reading up. And agreeing to a copy shows what they accepted then, not what thousands had recited before it." | Muslim 2462 | CHRIST |
+| Abu al-Darda himself says people wanted him to recite ours | "He does, so yours was being recited when he spoke, and so was the other. The report doesn't say whether that was before Uthman's copy, or which one the many had from Muhammad." | Bukhari 4944; Muslim 824 | CHRIST |
+| The companions who heard Muhammad agreed on Uthman's copy | "Ibn Mas'ud did not want to give his reading up. And agreeing to a copy shows what they accepted then. By itself it does not show what the many had recited before it." | Muslim 2462 | CHRIST |
+| Our scholars say that most of the companions read it our way | "Ibn Atiyya does say that, and he wrote some five hundred years later. He also names Ali and Ibn Abbas, with Ibn Mas'ud and Abu al-Darda, for the shorter wording. So by his own account, leading companions had different words here." | Bukhari 4944 | CHRIST |
 
 ## CHRIST. The turn
 
@@ -150,5 +155,6 @@ What his side says:
 - Uthman "would not dare to add or remove a single letter": [Egypt's Dar al-Ifta](https://dar-alifta.org/en/article/details/1911/the-uniqueness-of-preserving-the-phenomenal-quran)
 - Cancelled, one of the ahruf, or not mass transmitted: [IslamQA 446076](https://islamqa.info/ar/answers/446076) (Ibn Hajar, al-Tayyar, al-Baqillani)
 - Same meaning, and he later accepted: [IslamQA 271340](https://islamqa.info/ar/answers/271340)
+- Most companions read the longer wording, and Ali and Ibn Abbas the shorter: [Ibn Atiyya on 92:3](https://quran-tafsir.net/atia/sura92-aya3.html)
 - Today's wording comes through him: al-Anbari, in [al-Qurtubi on 92:3](https://quran.ksu.edu.sa/tafseer/qortobi/sura92-aya3.html)
 - Today's reading is the last review's: Samura, [al-Hakim 2940](https://en.tohed.com/hadith/mustadrak-hakim/2940/)
