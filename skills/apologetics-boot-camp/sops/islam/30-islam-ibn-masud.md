@@ -58,7 +58,8 @@
 | Ibn Mas'ud passed on our wording too, through Asim and Hamza | "Al-Anbari says so, and those readings follow Uthman's copy. But Ibn Mas'ud's own student, asked how Ibn Mas'ud recited it, gave the other wording." Then stop, and let him sit with it. If he says Ibn Mas'ud taught both, use the next row. | Bukhari 4944; Bukhari 4987 | CHRIST |
 | There is no contradiction: Ibn Mas'ud taught both, as two of the seven ahruf | "Then the wording he taught Alqama was revealed as Qur'an, and none of the ten readings has it." | Bukhari 4992; Bukhari 4944 | N4 |
 | It was cancelled, or it would be in the Qur'an | "That goes in a circle: it was cancelled because your Qur'an lacks it, and your Qur'an is complete because what it lacks was cancelled. I know of no report that says these words were cancelled." | Bukhari 4944 | CHRIST |
-| News of the cancelling did not reach Abu al-Darda and those with him | "Ibn Abbas says that Ibn Mas'ud was at the final review with Muhammad, so he knew what changed." Then stop, and let him sit with it. | Ahmad 3422; Bukhari 4944 | CHRIST |
+| News of the cancelling did not reach Abu al-Darda and those with him | "Ibn Abbas says that Ibn Mas'ud was at the final review with Muhammad, so he knew what changed." Then stop, and let him sit with it. If he attacks that report's chain, use the next row. | Ahmad 3422; Bukhari 4944 | CHRIST |
+| That report from Ibn Abbas has a weak chain | "Al-Arna'ut grades that chain sound. Set it aside, and I still know of no report that says these words were cancelled." | Ahmad 3422 | CHRIST |
 | Today's reading is the one from the last review | "Some said so at the time. Ibn Abbas told them no: the last reading was Ibn Mas'ud's." | Ahmad 2494 | CHRIST |
 | The later reciters in Kufa did not pass it on, so it was cancelled | "Uthman sent out one standard copy and had the others burned. After that, a different wording could drop out whether it had been cancelled or not. So its absence does not show that it was cancelled." | Bukhari 4987 | CHRIST |
 
@@ -71,7 +72,7 @@
 | He says | Reply | Support | Next |
 | --- | --- | --- | --- |
 | Yes, Uthman and the companions kept one way of reciting | "Then by your own account the Qur'an you recite is not every word that God gave him. And the first teacher Muhammad named did not want to give his reading up." | Bukhari 4987; Muslim 2462 | CHRIST |
-| No, what was left out had been cancelled at the last review | "Ibn Abbas says that Ibn Mas'ud was at the final review with Muhammad, so he knew what changed. And he still taught these words to Alqama." | Ahmad 3422; Bukhari 4944 | CHRIST |
+| No, what was left out had been cancelled at the last review | "Ibn Abbas says that Ibn Mas'ud was at the final review with Muhammad, so he knew what changed. And he still taught these words to Alqama." If he attacks that report's chain, answer as in N3. | Ahmad 3422; Bukhari 4944 | CHRIST |
 
 ## N5. The two men
 
@@ -159,5 +160,6 @@ What his side says:
 - Cancelled, one of the ahruf, or not mass transmitted: [IslamQA 446076](https://islamqa.info/ar/answers/446076) (Ibn Hajar, al-Tayyar, al-Baqillani)
 - Same meaning, and he later accepted: [IslamQA 271340](https://islamqa.info/ar/answers/271340)
 - Most companions read the longer wording, and Ali and Ibn Abbas the shorter: [Ibn Atiyya on 92:3](https://quran-tafsir.net/atia/sura92-aya3.html)
+- Some readings left out of Uthman's copy were explanation: [Yaqeen Institute](https://yaqeeninstitute.org/read/blog/the-uthmanic-codex-understanding-how-the-quran-was-preserved), reporting al-Baqillani
 - Today's wording comes through him: al-Anbari, in [al-Qurtubi on 92:3](https://quran.ksu.edu.sa/tafseer/qortobi/sura92-aya3.html)
 - Today's reading is the last review's: Samura, [al-Hakim 2940](https://en.tohed.com/hadith/mustadrak-hakim/2940/)
