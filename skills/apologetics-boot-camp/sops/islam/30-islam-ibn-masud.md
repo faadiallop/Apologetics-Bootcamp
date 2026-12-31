@@ -77,9 +77,24 @@
 
 | He says | Reply | Support | Next |
 | --- | --- | --- | --- |
-| A man or two can err or forget, and the many are safer | "Then the first teacher Muhammad named was wrong about words you hold to be God's, and so was Abu al-Darda, in the very same words." | Muslim 824 | CHRIST |
-| He may have heard it, but without mass transmission it is not Qur'an | "Then by that rule, words Muhammad recited as Qur'an can fail to reach you." | Bukhari 4944 | CHRIST |
+| A man or two can err or forget, and the many are safer | "Then the first teacher Muhammad named was wrong about words you hold to be God's, and so was Abu al-Darda, in the very same words." | Muslim 824 | N6 |
+| He may have heard it, but without mass transmission it is not Qur'an | "Then by that rule, words Muhammad recited as Qur'an can fail to reach you." | Bukhari 4944 | N6 |
 | He heard an earlier wording, and news of the change did not reach him | "Then let's ask about the man who was at the last review." | Ahmad 3422 | N3 |
+
+## N6. The thousands
+
+**Ask:** "Before Uthman sent out his copy, how do you know that thousands recited your wording of surah 92, verse 3, and not Ibn Mas'ud's?"
+
+**Support:** Bukhari 4987; Muslim 824
+
+**Avoid:** Don't call this a sure trap. He can point to Abu al-Darda's report, and to Ibn Atiyya, who says that most companions read the longer wording. Don't say that no one recited his wording then.
+
+| He says | Reply | Support | Next |
+| --- | --- | --- | --- |
+| Look how many recite it today | "That's today. I asked about then." | Bukhari 4987 | CHRIST |
+| Because it is the Qur'an, so the many passed it on | "Then you know the many had it because it is the Qur'an, and you know it is the Qur'an because the many had it. That goes in a circle." | Bukhari 4987 | CHRIST |
+| Abu al-Darda himself says people wanted him to recite ours | "He does, so yours was being recited then, and so was the other. That doesn't show which one the thousands had from Muhammad." | Bukhari 4944; Muslim 824 | CHRIST |
+| The companions who heard Muhammad agreed on Uthman's copy | "Ibn Mas'ud did not want to give his reading up. And agreeing to a copy shows what they accepted then, not what thousands had recited before it." | Muslim 2462 | CHRIST |
 
 ## CHRIST. The turn
 
