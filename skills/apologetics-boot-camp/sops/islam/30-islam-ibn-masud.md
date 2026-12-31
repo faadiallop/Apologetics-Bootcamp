@@ -54,7 +54,8 @@
 
 | He says | Reply | Support | Next |
 | --- | --- | --- | --- |
-| Ibn Mas'ud passed on our wording too, through Asim and Hamza | "Al-Anbari says so, and those readings follow Uthman's copy. But Ibn Mas'ud's own student, asked how Ibn Mas'ud recited it, gave the other wording." Then stop, and let him sit with it. | Bukhari 4944; Bukhari 4987 | CHRIST |
+| Ibn Mas'ud passed on our wording too, through Asim and Hamza | "Al-Anbari says so, and those readings follow Uthman's copy. But Ibn Mas'ud's own student, asked how Ibn Mas'ud recited it, gave the other wording." Then stop, and let him sit with it. If he says Ibn Mas'ud taught both, use the next row. | Bukhari 4944; Bukhari 4987 | CHRIST |
+| There is no contradiction: Ibn Mas'ud taught both, as two of the seven ahruf | "Then the wording he taught Alqama was revealed as Qur'an, and none of the ten readings has it." | Bukhari 4992; Bukhari 4944 | N4 |
 | It was cancelled, or it would be in the Qur'an | "That goes in a circle: it was cancelled because your Qur'an lacks it, and your Qur'an is complete because what it lacks was cancelled. I know of no report that says these words were cancelled." | Bukhari 4944 | CHRIST |
 | News of the cancelling did not reach Abu al-Darda and those with him | "Ibn Abbas says that Ibn Mas'ud was at the final review with Muhammad, so he knew what changed." Then stop, and let him sit with it. | Ahmad 3422; Bukhari 4944 | CHRIST |
 | Today's reading is the one from the last review | "Some said so at the time. Ibn Abbas told them no: the last reading was Ibn Mas'ud's." | Ahmad 2494 | CHRIST |
@@ -69,7 +70,7 @@
 | He says | Reply | Support | Next |
 | --- | --- | --- | --- |
 | Yes, Uthman and the companions kept one way of reciting | "Then by your own account the Qur'an you recite is not every word that God gave him. And the first teacher Muhammad named did not want to give his reading up." | Bukhari 4987; Muslim 2462 | CHRIST |
-| No, what was left out had been cancelled at the last review | "Then let's ask about a man who was at that review." | Ahmad 3422 | N3 |
+| No, what was left out had been cancelled at the last review | "Ibn Abbas says that Ibn Mas'ud was at the final review with Muhammad, so he knew what changed. And he still taught these words to Alqama." | Ahmad 3422; Bukhari 4944 | CHRIST |
 
 ## N5. The two men
 
