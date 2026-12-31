@@ -95,7 +95,7 @@
 
 | He says | Reply | Support | Next |
 | --- | --- | --- | --- |
-| Mass transmission settles it | "So companions of Muhammad and their students recited the Qur'an differently from each other, and from your Qur'an today." Then stop, and let him sit with it. | Bukhari 4944; Muslim 824 | CHRIST |
+| Mass transmission settles it | "So companions of Muhammad and their students recited the Qur'an differently from each other, and from your Qur'an today." Then stop, and let him sit with it. | Bukhari 4944; Muslim 824; Bukhari 4992 | CHRIST |
 | Those are the seven ahruf, and all came from Muhammad | "Then Muhammad taught a wording of this verse that your Qur'an does not have." | Bukhari 4992; Bukhari 4944 | CHRIST |
 | Look how many recite it today | "That's today. I asked about then." | Bukhari 4987 | CHRIST |
 | Because it is the Qur'an, so the many passed it on | "Then you know the many had it because it is the Qur'an, and you know it is the Qur'an because the many had it. That goes in a circle." | Bukhari 4987 | CHRIST |
