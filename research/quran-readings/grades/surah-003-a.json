@@ -1,0 +1,1612 @@
+{
+ "entries": [
+  {
+   "places": [
+    "3:13:15"
+   ],
+   "title": "Who saw the enemy as double at Badr: \"they saw\" or \"you saw\"",
+   "category": "meaning",
+   "readings": [
+    {
+     "arabic": "يَرَوۡنَهُم",
+     "transmissions": [
+      "hafs",
+      "shuba",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "\"...one party fighting in the way of God and another disbelieving; they saw them as twice their number, by sight of the eye.\""
+    },
+    {
+     "arabic": "تَرَوْنَهُم",
+     "transmissions": [
+      "warsh",
+      "qalun"
+     ],
+     "english": "\"...one party fighting in the way of God and another disbelieving; you see them as twice their number, by sight of the eye.\""
+    }
+   ],
+   "teachings": [
+    1,
+    3,
+    7
+   ],
+   "tests": {
+    "context": {
+     "hit": true,
+     "note": "The verse opens \"There was a sign for you\", which favours \"you see\"; Ibn Khalawayh chose that reading for this reason. But it goes on \"twice their number\", not \"twice yours\", which Qatada said rules \"you see\" out. Scholars used the context to reach opposite choices."
+    },
+    "one_speech": {
+     "hit": true,
+     "note": "The verse is part of what Muhammad is told to say to the disbelievers (3:12). That one address now comes in two wordings."
+    },
+    "speaker": {
+     "hit": true,
+     "note": "The one who sees changes. With \"they\" it is usually the Muslims at Badr; with \"you\" al-Tabari makes it the Jews of Medina."
+    },
+    "opposites": {
+     "hit": false,
+     "note": "Neither reading denies the other: two groups could both have seen the enemy as double."
+    },
+    "god": {
+     "hit": false,
+     "note": "Neither reading says anything different of God."
+    },
+    "escape_hatch": {
+     "hit": true,
+     "note": "No abrogation is involved. The usual appeal to the seven ahruf is closed to anyone who follows al-Tabari: he says differences of vowel and letter inside one written form are not what that hadith speaks of."
+    },
+    "chain": {
+     "hit": true,
+     "note": "The reading is well supplied with readers (Nafi, also Abu Jafar and Yaqub), but al-Tabari prefers \"they see\", and Qatada is reported to have argued against \"you see\"."
+    },
+    "hearer": {
+     "hit": true,
+     "note": "Yes. One letter differs (ya or ta), and a translation shows \"they saw\" against \"you saw\"."
+    }
+   },
+   "muslim_answer": {
+    "quote": "وذلك أن جماعة من اليهود كانوا حضروا قتال بدر لينظروا على من تكون الدائرة فرأوا المشركين مثلي عدد المسلمين",
+    "source": "baghawi-3.txt",
+    "page": "PageV02P014",
+    "english": "That is because a company of the Jews had attended the battle of Badr to see who would be defeated, and they saw the pagans as twice the number of the Muslims."
+   },
+   "other_quotes": [
+    {
+     "quote": "ترون المشركين مثلي المسلمين رأي العين، يريد بذلك عظتهم",
+     "source": "tabari-3.txt",
+     "page": "PageV05P244",
+     "english": "\"You see the pagans as twice the Muslims by sight of the eye\": he means by it to admonish them.",
+     "shows": "al-Tabari explains the Medinan reading as addressed to the Jews."
+    },
+    {
+     "quote": "وأولى هذه القراءات بالصواب قراءة من قرأ: {يرونهم} [آل عمران: 13] بالياء",
+     "source": "tabari-3.txt",
+     "page": "PageV05P251",
+     "english": "The reading with the best claim to be correct is that of those who read \"they see them\", with ya.",
+     "shows": "al-Tabari ranks the readings and puts Nafi's below."
+    },
+    {
+     "quote": "وقد روي عن قتادة أنه كان يقول: لو كانت «ترونهم» ، لكانت «مثليكم»",
+     "source": "tabari-3.txt",
+     "page": "PageV05P252",
+     "english": "It is reported of Qatada that he used to say: if it were \"you see them\", it would have been \"twice your number\".",
+     "shows": "An early Muslim authority argued from grammar against a second-person reading. The source prints no vowels here, and al-Tabari has also just named a rarer form, turawnahum (\"you are shown them\"), but the argument touches any \"you\", and so the reading of Warsh and Qalun."
+    },
+    {
+     "quote": "لأن الرؤية للكفار، والهاء والميم كناية عن المسلمين",
+     "source": "hujja-3.txt",
+     "page": "PageV01P106",
+     "english": "because the seeing belongs to the disbelievers, and \"them\" stands for the Muslims.",
+     "shows": "Ibn Khalawayh prefers the ta, but makes the disbelievers the ones who see, unlike al-Tabari."
+    },
+    {
+     "quote": "وهذا أيضا خلاف ما دل عليه ظاهر التنزيل؛ لأن الله جل ثناؤه قال في كتابه: {وإذ يريكموهم إذ التقيتم في أعينكم قليلا ويقللكم في أعينهم}",
+     "source": "tabari-3.txt",
+     "page": "PageV05P251",
+     "english": "This too is contrary to what the plain sense of the revelation shows, because God said in his Book: \"when he showed them to you, as you met, few in your eyes, and made you few in their eyes\" (8:44).",
+     "shows": "al-Tabari rejects the view that the disbelieving party was shown the Muslims as double."
+    }
+   ],
+   "grade": "B",
+   "reason": "A defence exists: two groups of onlookers can each have seen the enemy as double, so neither reading denies the other. It is strained. Three Muslim scholars give the \"you\" reading different seers; al-Tabari holds that one of those views (the pagans seeing the Muslims doubled) goes against 8:44; and al-Baghawi has to place a company of Jews at the battlefield. Qatada, a pupil of the Companions, argued that the grammar rules the reading out. The puzzle over the number itself (about 950 enemies against 313 is three times, not twice) belongs to both readings, so it is not counted against the difference.",
+   "confidence": "medium"
+  },
+  {
+   "places": [
+    "3:15:19"
+   ],
+   "title": "\"Good pleasure\" said ridwan or rudwan",
+   "category": "sound",
+   "readings": [
+    {
+     "arabic": "وَرِضۡوَٰنٞ",
+     "transmissions": [
+      "hafs",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul",
+      "warsh",
+      "qalun"
+     ],
+     "english": "\"...and good pleasure from God.\""
+    },
+    {
+     "arabic": "وَرُضۡوَٰنٞ",
+     "transmissions": [
+      "shuba"
+     ],
+     "english": "\"...and good pleasure from God.\" (same sense, other vowel)"
+    }
+   ],
+   "teachings": [
+    6
+   ],
+   "tests": {
+    "context": {
+     "hit": false,
+     "note": "The context fits both equally."
+    },
+    "one_speech": {
+     "hit": false,
+     "note": "The wording is one word with one vowel changed; the sense is the same."
+    },
+    "speaker": {
+     "hit": false,
+     "note": "No change."
+    },
+    "opposites": {
+     "hit": false,
+     "note": "No."
+    },
+    "god": {
+     "hit": false,
+     "note": "Both speak of God's good pleasure."
+    },
+    "escape_hatch": {
+     "hit": true,
+     "note": "The defence is allowance for dialect. Those who say Uthman kept Quraysh's form alone must explain why a form of Qays is still recited."
+    },
+    "chain": {
+     "hit": true,
+     "note": "Only Shuba among the eight transmissions reads it so, and his fellow pupil Hafs reports the other vowel from the same teacher, Asim."
+    },
+    "hearer": {
+     "hit": false,
+     "note": "Visible in print as one vowel mark; no translation would show it."
+    }
+   },
+   "muslim_answer": {
+    "quote": "وهما لغتان كالعدوان والعدوان",
+    "source": "baghawi-3.txt",
+    "page": "PageV02P016",
+    "english": "They are two dialect forms, like udwan and idwan."
+   },
+   "other_quotes": [
+    {
+     "quote": "فأما الرضوان بضم الراء فهو لغة قيس، وبه كان عاصم يقرأ",
+     "source": "tabari-3.txt",
+     "page": "PageV05P270",
+     "english": "As for rudwan with u on the r, it is the dialect of Qays, and so Asim used to read.",
+     "shows": "A canonical form is assigned to a tribe other than Quraysh."
+    }
+   ],
+   "grade": "C",
+   "reason": "The meaning is the same, so nothing in the message changes. It is not graded D only because al-Tabari names the rudwan form as the dialect of Qays, which bears on the claim that the Qur'an came in Quraysh's Arabic. The defence holds: ease of dialect was allowed, and the two forms are ordinary Arabic for one word.",
+   "confidence": "medium"
+  },
+  {
+   "places": [
+    "3:21:7",
+    "3:39:18",
+    "3:68:8",
+    "3:79:9"
+   ],
+   "title": "\"Prophet\" and \"prophethood\" with or without a hamza",
+   "category": "sound",
+   "readings": [
+    {
+     "arabic": "ٱلنَّبِيِّـۧنَ",
+     "transmissions": [
+      "hafs",
+      "shuba",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "\"the prophets\" (an-nabiyyin), \"a prophet\" (nabiyy), \"prophethood\" (an-nubuwwa)"
+    },
+    {
+     "arabic": "اَ۬لنَّبِيٓـِٕۧنَ",
+     "transmissions": [
+      "warsh",
+      "qalun"
+     ],
+     "english": "\"the prophets\" (an-nabi'in), \"a prophet\" (nabi'), \"prophethood\" (an-nubu'a), with a catch in the voice"
+    }
+   ],
+   "teachings": [
+    6,
+    7
+   ],
+   "tests": {
+    "context": {
+     "hit": false,
+     "note": "No place favours one form."
+    },
+    "one_speech": {
+     "hit": false,
+     "note": "3:39 is the angels' message and 3:79 is general; the word is the same."
+    },
+    "speaker": {
+     "hit": false,
+     "note": "No change."
+    },
+    "opposites": {
+     "hit": false,
+     "note": "No."
+    },
+    "god": {
+     "hit": false,
+     "note": "Nothing different is said of God. Some derive the form without hamza from height (\"exalted\"), and the form with it from news (\"informer\"), but both describe the prophet."
+    },
+    "escape_hatch": {
+     "hit": true,
+     "note": "The defence is dialect. That sits badly with the claim that the text was fixed in Quraysh's Arabic, since Ibn Khalawayh says Quraysh do not pronounce the hamza."
+    },
+    "chain": {
+     "hit": true,
+     "note": "Nafi alone among the seven reads the hamza, and al-Baghawi calls the form without it the known reading. Ibn Khalawayh cites a saying of Muhammad against the hamza; the sources here do not say how strong that report is."
+    },
+    "hearer": {
+     "hit": false,
+     "note": "Seen in print and heard, but not in translation."
+    }
+   },
+   "muslim_answer": {
+    "quote": "فالحجة لمن همز: أنه أخذه من قوله: «أنبأ بالحق» إذا أخبر به",
+    "source": "books/hujja.txt",
+    "page": "PageV01P080",
+    "english": "The argument of those who use the hamza is that they took it from \"he announced (anba'a) the truth\", when one gives news of it."
+   },
+   "other_quotes": [
+    {
+     "quote": "والدليل عليه قوله صلى الله عليه وسلم: «لست نبيء الله» «7» كأنه كره الهمز لأن قريشا",
+     "source": "books/hujja.txt",
+     "page": "PageV01P080",
+     "english": "The proof is his saying, may God bless him and give him peace: \"I am not the nabi' of God\", as though he disliked the hamza because Quraysh [do not use it].",
+     "shows": "A saying ascribed to Muhammad against the form that Warsh and Qalun recite. (The page break falls before the words \"do not use the hamza\".)"
+    },
+    {
+     "quote": "تفرد نافع بهمز النبي وبابه، فيكون معناه المخبر من أنبأ ينبئ، والقراءة المعروفة ترك الهمزة",
+     "source": "books/baghawi.txt",
+     "page": "PageV01P101",
+     "english": "Nafi stood alone in the hamza of nabi and its family, so that it means \"the one who informs\"; the known reading leaves the hamza out.",
+     "shows": "Nafi is alone among the readers."
+    },
+    {
+     "quote": "نافع {النبيين} و {الأنبياء} و {النبوة} و {النبي} حيث وقع بالهمز",
+     "source": "books/taysir.txt",
+     "page": "PageV01P073",
+     "english": "Nafi: the prophets (both plurals), prophethood and the prophet, wherever they occur, with the hamza.",
+     "shows": "The rule for all four places. At 3:68 the script marks the bare letters as different; that comes from the shape of the final ya in the digital text, and these sources report no difference of written letters."
+    }
+   ],
+   "grade": "C",
+   "reason": "The word means \"prophet\" either way, so the sense stands. It touches two teachings all the same: Ibn Khalawayh cites a report that Muhammad said \"I am not the nabi' of God\", and says Quraysh do not use the hamza, yet Nafi's transmitters recite that very form. The defence holds as far as these sources go: the hamza is good Arabic, and the saying is quoted without a chain or a verdict. If the report were shown sound, this place would need grading again.",
+   "confidence": "medium"
+  },
+  {
+   "places": [
+    "3:27:12",
+    "3:27:14"
+   ],
+   "title": "\"The dead\": already dead, or dead and yet to die",
+   "category": "meaning",
+   "readings": [
+    {
+     "arabic": "ٱلۡمَيِّتِ",
+     "transmissions": [
+      "hafs",
+      "warsh",
+      "qalun"
+     ],
+     "english": "\"You bring the living out of the dead (mayyit), and the dead out of the living.\""
+    },
+    {
+     "arabic": "ٱلۡمَيۡتِ",
+     "transmissions": [
+      "shuba",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "\"You bring the living out of the dead (mayt), and the dead out of the living.\""
+    }
+   ],
+   "teachings": [
+    1
+   ],
+   "tests": {
+    "context": {
+     "hit": false,
+     "note": "Both forms fit \"you bring the living out of the dead\"."
+    },
+    "one_speech": {
+     "hit": false,
+     "note": "It is part of the prayer Muhammad is told to say (3:26). The wording is nearly the same."
+    },
+    "speaker": {
+     "hit": false,
+     "note": "No change."
+    },
+    "opposites": {
+     "hit": false,
+     "note": "The one sense is wider than the other and contains it."
+    },
+    "god": {
+     "hit": true,
+     "note": "By al-Tabari's account the fuller form praises God more completely, so on his view one reading says a little less of him."
+    },
+    "escape_hatch": {
+     "hit": false,
+     "note": "No abrogation or seven ahruf needed."
+    },
+    "chain": {
+     "hit": true,
+     "note": "Both are widely read, but al-Tabari ranks the fuller form first, and Hafs and Shuba report different forms from Asim."
+    },
+    "hearer": {
+     "hit": false,
+     "note": "One doubled letter in print; translations give \"the dead\" for both."
+    }
+   },
+   "muslim_answer": {
+    "quote": "إذ كان اختزالها لا يخل بلفظ الاسم، ولا يحيل معناه",
+    "source": "hujja-3.txt",
+    "page": "PageV01P107",
+    "english": "since shortening it does not harm the form of the noun or change its meaning."
+   },
+   "other_quotes": [
+    {
+     "quote": "وذلك أن الميت مثقل الياء عند العرب ما لم يمت وسيموت وما قد مات، وأما الميت مخففا: فهو الذي قد مات",
+     "source": "tabari-3.txt",
+     "page": "PageV05P313",
+     "english": "For mayyit with the heavy ya is, among the Arabs, what has not died and will die as well as what has died; but mayt, lightened, is what has already died.",
+     "shows": "al-Tabari holds that the two forms differ in meaning, against Ibn Khalawayh."
+    },
+    {
+     "quote": "فالتشديد أبلغ في المدح، أكمل في الثناء",
+     "source": "tabari-3.txt",
+     "page": "PageV05P313",
+     "english": "so the doubled form is stronger in praise and more complete in extolling.",
+     "shows": "al-Tabari's reason for preferring one reading."
+    }
+   ],
+   "grade": "C",
+   "reason": "al-Tabari sees a real difference: the lighter form means only what has already died, the fuller form also what will die. The fuller sense includes the narrower, so both can be true. Ibn Khalawayh sees no difference of meaning at all. The defence holds.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "3:30:25"
+   ],
+   "title": "\"Kind\" said ra'uf or ra'uf with a short vowel",
+   "category": "sound",
+   "readings": [
+    {
+     "arabic": "رَءُوفُۢ",
+     "transmissions": [
+      "hafs",
+      "warsh",
+      "qalun",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "\"and God is kind to his servants.\" (long u)"
+    },
+    {
+     "arabic": "رَؤُفُۢ",
+     "transmissions": [
+      "shuba",
+      "duri",
+      "susi"
+     ],
+     "english": "\"and God is kind to his servants.\" (short u)"
+    }
+   ],
+   "teachings": [],
+   "muslim_answer": {
+    "quote": "طرحها لا يزيل لفظا ولا يحيل «1» معنى، فاستجاز ذلك",
+    "source": "books/hujja.txt",
+    "page": "PageV01P090",
+    "english": "Dropping it removes no word and changes no meaning, so he allowed it."
+   },
+   "other_quotes": [],
+   "grade": "D",
+   "reason": "Two patterns of the same adjective. Ibn Khalawayh says dropping the letter changes no meaning.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "3:36:11"
+   ],
+   "title": "Mary's mother or God: who says \"what she / I gave birth to\"",
+   "category": "meaning",
+   "readings": [
+    {
+     "arabic": "وَضَعَتۡ",
+     "transmissions": [
+      "hafs",
+      "warsh",
+      "qalun",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "\"She said, My Lord, I have given birth to a female. And God knew best what she gave birth to.\" (God's own remark)"
+    },
+    {
+     "arabic": "وَضَعۡتُ",
+     "transmissions": [
+      "shuba"
+     ],
+     "english": "\"She said, My Lord, I have given birth to a female, and God knows best what I gave birth to.\" (still her words)"
+    }
+   ],
+   "teachings": [
+    1,
+    2,
+    7
+   ],
+   "tests": {
+    "context": {
+     "hit": true,
+     "note": "Her speech goes on straight after (\"and I have named her Mary\"), which suits \"I\". But she has just addressed God as \"My Lord\", so \"and God knows\" in the third person suits a remark by God. The context pulls both ways."
+    },
+    "one_speech": {
+     "hit": true,
+     "note": "Yes. Her one prayer either contains these words or it does not. al-Tabari says of the majority reading that it is God's own statement, apart from her words."
+    },
+    "speaker": {
+     "hit": true,
+     "note": "The speaker changes from God to Mary's mother."
+    },
+    "opposites": {
+     "hit": false,
+     "note": "Neither reading denies that God knew, and neither says that she did not say it."
+    },
+    "god": {
+     "hit": false,
+     "note": "Both say that God knows best what was born. Only the speaker differs."
+    },
+    "escape_hatch": {
+     "hit": true,
+     "note": "Saying that God revealed it both ways leans on more than one revealed form. The usual appeal to the seven ahruf is closed to anyone who follows al-Tabari: he says differences of vowel and letter inside one written form are not what that hadith speaks of."
+    },
+    "chain": {
+     "hit": true,
+     "note": "al-Tabari sets it aside as aberrant against a widely passed on reading. It rests here on Shuba from Asim (with Ibn Amir and Yaqub), and Hafs reports the other reading from the same Asim."
+    },
+    "hearer": {
+     "hit": true,
+     "note": "Yes. The vowels differ in print, and a translation shows \"she\" against \"I\", and a different end to the quotation."
+    }
+   },
+   "muslim_answer": {
+    "quote": "فليس في شيء من القراءات تناف ولا تضاد ولا تناقض",
+    "source": "books/nashr.txt",
+    "page": "PageV01P051",
+    "english": "So in none of the readings is there incompatibility, opposition or contradiction."
+   },
+   "other_quotes": [
+    {
+     "quote": "وكذا قال: (لقد علمت) بضم التاء وفتحها",
+     "source": "books/nashr.txt",
+     "page": "PageV01P050",
+     "english": "And likewise he said \"I have known\" and \"you have known\", with u or a on the ta.",
+     "shows": "Ibn al-Jazari's closest parallel (17:102): one clause given to two different subjects, which he explains as two true statements."
+    },
+    {
+     "quote": "خبرا من الله عز وجل عن نفسه أنه العالم بما وضعت من غير قيلها",
+     "source": "tabari-3.txt",
+     "page": "PageV05P336",
+     "english": "a statement from God, mighty and majestic, about himself, that he knows what she bore, and not part of her words.",
+     "shows": "al-Tabari says the majority reading takes the clause out of her mouth."
+    },
+    {
+     "quote": "على وجه الخبر بذلك عن أم مريم أنها هي القائلة، والله أعلم بما ولدت مني",
+     "source": "tabari-3.txt",
+     "page": "PageV05P336",
+     "english": "in the sense that this is reported of Mary's mother, that she is the one who said: and God knows best what I bore.",
+     "shows": "The other reading puts it in her mouth."
+    },
+    {
+     "quote": "ولا يعترض بالشاذ عنها عليها",
+     "source": "tabari-3.txt",
+     "page": "PageV05P336",
+     "english": "and what is aberrant from it is not to be set against it.",
+     "shows": "al-Tabari treats a reading now held canonical as aberrant."
+    },
+    {
+     "quote": "أنه حكى عن أم مريم ما أخبرت به عن نفسها، فالتاء هاهنا اسم",
+     "source": "hujja-3.txt",
+     "page": "PageV01P108",
+     "english": "that he related from Mary's mother what she told of herself, so the ta here is a pronoun.",
+     "shows": "Ibn Khalawayh explains the reading and does not reject it."
+    }
+   ],
+   "grade": "B",
+   "reason": "The strongest defence is that both can be true: she said it, and God confirmed it, and Ibn al-Jazari answers a like case (17:102) in this way. So there is no flat contradiction. It is strained, because in each recitation the clause stands once and has one speaker, so her reported prayer is longer in one than in the other. And al-Tabari calls the reading with \"I\" aberrant (shadhdh) and will not let it be set against the majority, yet it is recited today from Shuba and from Ibn Amir, one of the seven.",
+   "confidence": "medium"
+  },
+  {
+   "places": [
+    "3:37:8",
+    "3:37:9"
+   ],
+   "title": "God gave Mary into Zechariah's care, or Zechariah took her",
+   "category": "meaning",
+   "readings": [
+    {
+     "arabic": "وَكَفَّلَهَا",
+     "transmissions": [
+      "hafs"
+     ],
+     "english": "\"and he [God] put Zechariah in charge of her\" (kaffala, Zakariyya)"
+    },
+    {
+     "arabic": "وَكَفَّلَهَا",
+     "transmissions": [
+      "shuba"
+     ],
+     "english": "\"and he [God] put Zechariah in charge of her\" (kaffala, Zakariyya'a as object)"
+    },
+    {
+     "arabic": "وَكَفَلَهَا",
+     "transmissions": [
+      "warsh",
+      "qalun",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "\"and Zechariah took charge of her\" (kafala, Zakariyya'u as subject)"
+    }
+   ],
+   "teachings": [
+    1
+   ],
+   "tests": {
+    "context": {
+     "hit": true,
+     "note": "Each side has a point: the verse has just said \"her Lord accepted her and made her grow\", which favours God as subject, while 3:44 \"which of them should take charge of Mary\" favours Zechariah."
+    },
+    "one_speech": {
+     "hit": false,
+     "note": "This is narration, not quoted speech."
+    },
+    "speaker": {
+     "hit": false,
+     "note": "The speaker is the same; the doer of the act changes."
+    },
+    "opposites": {
+     "hit": false,
+     "note": "Cause and result, not affirmation and denial."
+    },
+    "god": {
+     "hit": true,
+     "note": "One reading states an act of God that the other leaves unsaid. It does not deny it."
+    },
+    "escape_hatch": {
+     "hit": false,
+     "note": "None needed."
+    },
+    "chain": {
+     "hit": true,
+     "note": "al-Tabari prefers the doubled form and calls the argument for the other weak, though most readers here (Nafi, Abu Amr, Ibn Kathir) use the lighter one."
+    },
+    "hearer": {
+     "hit": true,
+     "note": "Yes. Both the verb and the ending of the name differ, and translations can show it."
+    }
+   },
+   "muslim_answer": {
+    "quote": "فإنما ضمها زكريا إلى نفسه بضم الله إياها إليه بقضائه له بها على خصومه",
+    "source": "tabari-3.txt",
+    "page": "PageV05P346",
+    "english": "Zechariah took her to himself only because God joined her to him, by judging her to be his over his rivals."
+   },
+   "other_quotes": [
+    {
+     "quote": "وأولى القراءتين بالصواب في ذلك عندي قراءة من قرأ: {وكفلها} [آل عمران: 37] مشددة الفاء بمعنى: وكفلها الله زكريا",
+     "source": "tabari-3.txt",
+     "page": "PageV05P345",
+     "english": "The reading with the better claim to be correct, in my view, is with the f doubled, meaning: God gave her into Zechariah's charge.",
+     "shows": "al-Tabari prefers one of two canonical readings."
+    },
+    {
+     "quote": "أنه جعل الفعل ل (زكريا)، فرفعه بالحديث عنه",
+     "source": "hujja-3.txt",
+     "page": "PageV01P108",
+     "english": "that he gave the act to Zechariah, and so put his name in the nominative as the one spoken of.",
+     "shows": "The grammar of the lighter reading."
+    }
+   ],
+   "grade": "C",
+   "reason": "The subject changes from God to Zechariah, and with it the ending of his name. The two fit together well: God assigned her and he took her in, as al-Tabari himself argues. The defence holds.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "3:37:13",
+    "3:38:3"
+   ],
+   "title": "Zechariah's name with a short or long ending",
+   "category": "sound",
+   "readings": [
+    {
+     "arabic": "زَكَرِيَّا",
+     "transmissions": [
+      "hafs"
+     ],
+     "english": "\"Zechariah\" (Zakariyya)"
+    },
+    {
+     "arabic": "زَكَرِيَّآءُ",
+     "transmissions": [
+      "shuba",
+      "warsh",
+      "qalun",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "\"Zechariah\" (Zakariyya'u)"
+    }
+   ],
+   "teachings": [],
+   "muslim_answer": {
+    "quote": "وهما لغتان معروفتان وقراءتان مستفيضتان في قراءة المسلمين، وليس في القراءة بإحداهما خلاف لمعنى القراءة الأخرى",
+    "source": "tabari-3.txt",
+    "page": "PageV05P347",
+    "english": "They are two known dialect forms and two widely spread readings among the Muslims, and to read one does not go against the meaning of the other."
+   },
+   "other_quotes": [],
+   "grade": "D",
+   "reason": "Two known forms of a foreign name, with no change of sense. (At 3:37:9 the ending does carry meaning; that place is graded with the verb before it.)",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "3:48:1"
+   ],
+   "title": "\"He will teach him\" or \"We will teach him\"",
+   "category": "meaning",
+   "readings": [
+    {
+     "arabic": "وَيُعَلِّمُهُ",
+     "transmissions": [
+      "hafs",
+      "shuba",
+      "warsh",
+      "qalun"
+     ],
+     "english": "\"and he will teach him the Book and wisdom, and the Torah and the Gospel.\""
+    },
+    {
+     "arabic": "وَنُعَلِّمُهُ",
+     "transmissions": [
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "\"and We will teach him the Book and wisdom, and the Torah and the Gospel.\""
+    }
+   ],
+   "teachings": [
+    1
+   ],
+   "tests": {
+    "context": {
+     "hit": true,
+     "note": "The answer given to Mary has \"God creates what he wills\", in the third person, which favours \"he\". Defenders of \"We\" reach back four verses to \"We reveal it to you\" (3:44)."
+    },
+    "one_speech": {
+     "hit": true,
+     "note": "Yes. It belongs to the message given to Mary, which now comes with \"he\" or with \"We\"."
+    },
+    "speaker": {
+     "hit": true,
+     "note": "Ibn Khalawayh makes \"he\" the angel's report about God, and \"We\" God's own statement about himself."
+    },
+    "opposites": {
+     "hit": false,
+     "note": "No."
+    },
+    "god": {
+     "hit": false,
+     "note": "Both say that God teaches Jesus."
+    },
+    "escape_hatch": {
+     "hit": false,
+     "note": "None needed; a change of person is enough."
+    },
+    "chain": {
+     "hit": false,
+     "note": "Both are widely read, and al-Tabari accepts either."
+    },
+    "hearer": {
+     "hit": true,
+     "note": "Yes, \"he\" against \"We\" shows in translation."
+    }
+   },
+   "muslim_answer": {
+    "quote": "فبأيتهما قرأ القارئ فهو مصيب الصواب في ذلك لاتفاق معنى القراءتين في أنه خبر عن الله بأنه يعلم عيسى الكتاب",
+    "source": "tabari-3.txt",
+    "page": "PageV05P416",
+    "english": "Whichever of the two the reader reads, he is right, because the two agree in meaning: it is a statement about God, that he teaches Jesus the Book."
+   },
+   "other_quotes": [
+    {
+     "quote": "أنه من أخبار الملك عن الله عز وجل بما يفعله به",
+     "source": "hujja-3.txt",
+     "page": "PageV01P109",
+     "english": "that it is part of what the angel reports of God, mighty and majestic, about what he will do for him.",
+     "shows": "With \"he\", the angel is speaking."
+    },
+    {
+     "quote": "أنه جعله من إخبار الله تعالى عن نفسه",
+     "source": "hujja-3.txt",
+     "page": "PageV01P109",
+     "english": "that he made it God's own statement about himself.",
+     "shows": "With \"We\", God is speaking."
+    }
+   ],
+   "grade": "C",
+   "reason": "God is the teacher in both readings, and al-Tabari says plainly that they agree in meaning. The message to Mary does move from \"he\" to \"We\", and the grammarians joined the \"We\" to 3:44, which is spoken to Muhammad and not to her. Such shifts of person are common in the Qur'an, so the defence holds.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "3:49:4"
+   ],
+   "title": "\"Israel\" written with or without an alif",
+   "category": "spelling",
+   "readings": [
+    {
+     "arabic": "إِسۡرَٰٓءِيلَ",
+     "transmissions": [
+      "hafs",
+      "shuba",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "\"to the children of Israel\""
+    },
+    {
+     "arabic": "إِسْرَآءِيلَ",
+     "transmissions": [
+      "warsh",
+      "qalun"
+     ],
+     "english": "\"to the children of Israel\""
+    }
+   ],
+   "teachings": [],
+   "other_quotes": [],
+   "grade": "D",
+   "reason": "The same name with the same sound; only a written alif differs. The surah 3 sources record no difference of reading here.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "3:49:11"
+   ],
+   "title": "\"That I create\" or \"I create\" in Jesus' speech",
+   "category": "grammar",
+   "readings": [
+    {
+     "arabic": "أَنِّيٓ",
+     "transmissions": [
+      "hafs",
+      "shuba",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "\"I have come to you with a sign from your Lord: that I create for you out of clay...\""
+    },
+    {
+     "arabic": "إِنِّيَ",
+     "transmissions": [
+      "warsh",
+      "qalun"
+     ],
+     "english": "\"I have come to you with a sign from your Lord. I create for you out of clay...\""
+    }
+   ],
+   "teachings": [],
+   "tests": {
+    "context": {
+     "hit": false,
+     "note": "Both follow \"I have come to you with a sign\" naturally."
+    },
+    "one_speech": {
+     "hit": true,
+     "note": "It is Jesus' own speech, with a one-vowel difference in how the sentence is joined, but nothing he says is changed."
+    },
+    "speaker": {
+     "hit": false,
+     "note": "Jesus speaks in both."
+    },
+    "opposites": {
+     "hit": false,
+     "note": "No."
+    },
+    "god": {
+     "hit": false,
+     "note": "No."
+    },
+    "escape_hatch": {
+     "hit": false,
+     "note": "None needed."
+    },
+    "chain": {
+     "hit": false,
+     "note": "Nafi and Abu Jafar read it with i. These sources record no objection."
+    },
+    "hearer": {
+     "hit": false,
+     "note": "One vowel mark; hardly seen in translation."
+    }
+   },
+   "muslim_answer": {
+    "quote": "والحجة لمن فتح: أنه جعلها بدلا من قوله: أني قد جئتكم",
+    "source": "hujja-3.txt",
+    "page": "PageV01P109",
+    "english": "The argument for the a is that he made it stand in place of his words \"that I have come to you\"."
+   },
+   "other_quotes": [
+    {
+     "quote": "قرأ نافع بكسر الألف على الاستئناف، وقرأ الباقون بالفتح على معنى بإني",
+     "source": "baghawi-3.txt",
+     "page": "PageV02P039",
+     "english": "Nafi read it with i, as a new beginning, and the rest with a, in the sense \"by [the fact] that I\".",
+     "shows": "The difference is one of construction."
+    }
+   ],
+   "grade": "D",
+   "reason": "The one form explains the sign and the other begins a new sentence. The statement itself is the same.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "3:49:21"
+   ],
+   "title": "Jesus' clay becomes \"birds\" or \"a bird\"",
+   "category": "meaning",
+   "readings": [
+    {
+     "arabic": "طَيۡرَۢا",
+     "transmissions": [
+      "hafs",
+      "shuba",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "\"...I breathe into it, and it becomes birds (tayr), by God's leave.\""
+    },
+    {
+     "arabic": "طَٰٓئِراَۢ",
+     "transmissions": [
+      "warsh",
+      "qalun"
+     ],
+     "english": "\"...I breathe into it, and it becomes a bird (ta'ir), by God's leave.\""
+    }
+   ],
+   "teachings": [
+    1,
+    2
+   ],
+   "tests": {
+    "context": {
+     "hit": true,
+     "note": "\"The form of the bird(s)\", just before, is al-tayr in Nafi's own reading too, so his reading passes from tayr to ta'ir within one sentence. The match of words favours tayr."
+    },
+    "one_speech": {
+     "hit": true,
+     "note": "Yes. It is Jesus' own statement of his sign, in two forms."
+    },
+    "speaker": {
+     "hit": false,
+     "note": "Jesus speaks in both."
+    },
+    "opposites": {
+     "hit": false,
+     "note": "No; one bird at a time, or many in all."
+    },
+    "god": {
+     "hit": false,
+     "note": "Both say \"by God's leave\"."
+    },
+    "escape_hatch": {
+     "hit": true,
+     "note": "No abrogation. The defence needs the rule that a reading may match the script \"by supposition\" as well as exactly."
+    },
+    "chain": {
+     "hit": true,
+     "note": "al-Tabari prefers the plural and appeals to the script against the singular. He describes a reading with the singular in both places, which is Abu Jafar's; the second word is Nafi's too."
+    },
+    "hearer": {
+     "hit": true,
+     "note": "Yes. \"Birds\" against \"a bird\" shows in print and in translation."
+    }
+   },
+   "muslim_answer": {
+    "quote": "ذهبوا إلى نوع واحد من الطير لأنه لم يخلق غير الخفاش",
+    "source": "baghawi-3.txt",
+    "page": "PageV02P039",
+    "english": "They took it as one kind of bird, because he created none but the bat."
+   },
+   "other_quotes": [
+    {
+     "quote": "قراءة الأكثرين بالجمع لأنه خلق طيرا كثيرا",
+     "source": "baghawi-3.txt",
+     "page": "PageV02P039",
+     "english": "The reading of most is plural, because he created many birds.",
+     "shows": "The reason given for the plural (many birds) differs from the reason given for the singular (only one kind)."
+    },
+    {
+     "quote": "واتباع خط المصحف مع صحة المعنى واستفاضة القراءة به أعجب إلي من خلاف المصحف",
+     "source": "tabari-3.txt",
+     "page": "PageV05P419",
+     "english": "Following the script of the mushaf, where the meaning is sound and the reading widespread, pleases me more than going against the mushaf.",
+     "shows": "al-Tabari treats the singular as a departure from the written text."
+    },
+    {
+     "quote": "إذ موافقة الرسم قد تكون تحقيقا وهو الموافقة الصريحة، وقد تكون تقديرا وهو الموافقة احتمالا",
+     "source": "books/nashr.txt",
+     "page": "PageV01P011",
+     "english": "for agreement with the script may be actual, which is plain agreement, or by supposition, which is possible agreement.",
+     "shows": "The Muslim answer to the charge about the script."
+    }
+   ],
+   "grade": "C",
+   "reason": "Each piece of clay could become a bird while the whole became birds, and tayr can also be used loosely, so the two agree. Two things weigh a little. Jesus' one statement comes in two wordings. And al-Tabari prefers \"birds\" because it follows the script of the mushaf, and speaks of the singular as contrary to it. The answer holds: Ibn al-Jazari counts a reading as agreeing with the script when an unwritten alif can be supplied, and allows this in well-known words.",
+   "confidence": "medium"
+  },
+  {
+   "places": [
+    "3:49:37"
+   ],
+   "title": "\"Your houses\" said buyut or biyut",
+   "category": "sound",
+   "readings": [
+    {
+     "arabic": "بُيُوتِكُمۡ",
+     "transmissions": [
+      "hafs",
+      "warsh",
+      "duri",
+      "susi"
+     ],
+     "english": "\"in your houses\" (buyutikum)"
+    },
+    {
+     "arabic": "بِيُوتِكُمۡ",
+     "transmissions": [
+      "shuba",
+      "qalun",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "\"in your houses\" (biyutikum)"
+    }
+   ],
+   "teachings": [],
+   "muslim_answer": {
+    "quote": "والحجة لمن كسر الباء كثرة استعمال العرب لذلك، وهم يخففون ما يكثرون استعماله",
+    "source": "books/hujja.txt",
+    "page": "PageV01P094",
+    "english": "The argument for the i on the b is that the Arabs use this word often, and they lighten what they use often."
+   },
+   "other_quotes": [
+    {
+     "quote": "ورش وحفص وابو عمرو {البيوت} و {بيوتكم} بضم الباء حيث وقع والباقون بكسرها",
+     "source": "books/taysir.txt",
+     "page": "PageV01P080",
+     "english": "Warsh, Hafs and Abu Amr: \"the houses\" and \"your houses\" with u on the b wherever it occurs; the rest with i.",
+     "shows": "Who reads which. Warsh and Qalun differ here though both report from Nafi, as do Hafs and Shuba from Asim."
+    }
+   ],
+   "grade": "D",
+   "reason": "One word with two pronunciations of its first vowel. The lengthened ending in some transmissions is also only sound.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "3:57:6"
+   ],
+   "title": "\"He will pay them\" or \"We will pay them\"",
+   "category": "meaning",
+   "readings": [
+    {
+     "arabic": "فَيُوَفِّيهِمۡ",
+     "transmissions": [
+      "hafs"
+     ],
+     "english": "\"As for those who believed and did good works, he will pay them their wages in full.\""
+    },
+    {
+     "arabic": "فَنُوَفِّيهِمۡ",
+     "transmissions": [
+      "shuba",
+      "warsh",
+      "qalun",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "\"As for those who believed and did good works, We will pay them their wages in full.\""
+    }
+   ],
+   "teachings": [
+    1,
+    7
+   ],
+   "tests": {
+    "context": {
+     "hit": true,
+     "note": "God has just said \"I will punish them\" (3:56), which favours \"We\". \"And God does not love the wrongdoers\", which follows, suits \"he\". Ibn Khalawayh argues for each reading from one side of the verse."
+    },
+    "one_speech": {
+     "hit": true,
+     "note": "Yes. It is part of God's words to Jesus begun in 3:55, and they come with \"he\" or with \"We\"."
+    },
+    "speaker": {
+     "hit": true,
+     "note": "With \"We\" God goes on speaking of himself in the first person. With \"he\" the same speech passes from \"I\" to \"he\" within two verses."
+    },
+    "opposites": {
+     "hit": false,
+     "note": "No."
+    },
+    "god": {
+     "hit": false,
+     "note": "Both say that God pays the wages in full."
+    },
+    "escape_hatch": {
+     "hit": false,
+     "note": "None needed."
+    },
+    "chain": {
+     "hit": true,
+     "note": "Ibn Mujahid says no one differed over the \"We\" except in what Hafs handed down from Asim. al-Baghawi adds al-Hasan, and Ibn al-Jazari adds Ruways from Yaqub."
+    },
+    "hearer": {
+     "hit": true,
+     "note": "Yes, \"he\" against \"We\" shows in print and in translation."
+    }
+   },
+   "muslim_answer": {
+    "quote": "والحجة لمن قرأ بالياء: قوله بعد ذلك: والله لا يحب الظالمين",
+    "source": "hujja-3.txt",
+    "page": "PageV01P110",
+    "english": "The argument for those who read with ya is his saying after it: \"and God does not love the wrongdoers\"."
+   },
+   "other_quotes": [
+    {
+     "quote": "لم يختلفوا في النون من قوله / فنوفيهم / إلا ما روى حفص عن عاصم فإنه رواه عنه بالياء",
+     "source": "sabca-3.txt",
+     "page": "PageV01P206",
+     "english": "They did not differ over the nun in \"We will pay them\", except for what Hafs related from Asim: he related it from him with ya.",
+     "shows": "Hafs stands alone among the seven."
+    },
+    {
+     "quote": "(واختلفوا) في: فيوفيهم، فروى حفص ورويس بالياء",
+     "source": "nashr-3.txt",
+     "page": "PageV02P240",
+     "english": "They differed over \"will pay them\": Hafs and Ruways related it with ya.",
+     "shows": "One transmitter outside the seven agrees with Hafs."
+    },
+    {
+     "quote": "فالحجة لمن قرأ بالنون: أنه رده على قوله: فأعذبهم",
+     "source": "hujja-3.txt",
+     "page": "PageV01P110",
+     "english": "The argument for those who read with nun is that he tied it to his words \"and I will punish them\".",
+     "shows": "The context before the word favours \"We\"."
+    }
+   ],
+   "grade": "C",
+   "reason": "God is the one who pays in both, and a change of person is ordinary in Qur'anic style, so the defence holds. What stands out is the chain: among the seven readers Hafs is alone in \"he\", against every other transmission from the seven, his fellow pupil Shuba included. Yet his is the text in widest use today.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "3:61:21"
+   ],
+   "title": "A missing vowel mark on \"and we lay\"",
+   "category": "sound",
+   "readings": [
+    {
+     "arabic": "فَنَجۡعَل",
+     "transmissions": [
+      "hafs",
+      "shuba",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul",
+      "qalun"
+     ],
+     "english": "\"and we lay the curse of God on the liars.\""
+    },
+    {
+     "arabic": "فنَجْعَل",
+     "transmissions": [
+      "warsh"
+     ],
+     "english": "\"and we lay the curse of God on the liars.\" (same word; the vowel mark on the first letter is missing in the digital text)"
+    }
+   ],
+   "teachings": [],
+   "other_quotes": [],
+   "grade": "D",
+   "reason": "This looks like a defect of the digital Warsh text: the first letter has no vowel mark at all. The surah 3 sources read here record no difference at this word.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "3:66:1"
+   ],
+   "title": "\"Here you are\" with the hamza kept, softened or shortened",
+   "category": "grammar",
+   "readings": [
+    {
+     "arabic": "هَٰٓأَنتُمۡ",
+     "transmissions": [
+      "hafs",
+      "shuba"
+     ],
+     "english": "\"Here you are, you who have disputed about what you have knowledge of...\" (long a, hamza kept)"
+    },
+    {
+     "arabic": "هَآنتُمْ",
+     "transmissions": [
+      "warsh",
+      "qalun",
+      "duri",
+      "susi"
+     ],
+     "english": "\"Here you are...\" or \"Is it you...?\" (hamza softened)"
+    },
+    {
+     "arabic": "هَٰأَنتُمُۥ",
+     "transmissions": [
+      "bazzi"
+     ],
+     "english": "\"Here you are...\" (hamza kept, shorter a)"
+    },
+    {
+     "arabic": "هَأَنتُمُۥ",
+     "transmissions": [
+      "qunbul"
+     ],
+     "english": "\"Here you are...\" or \"Is it you...?\" (ha'antum, no long a)"
+    }
+   ],
+   "teachings": [],
+   "tests": {
+    "context": {
+     "hit": false,
+     "note": "The rebuke \"why then do you dispute\" fits either way."
+    },
+    "one_speech": {
+     "hit": false,
+     "note": "The words are the same; only their pronunciation varies."
+    },
+    "speaker": {
+     "hit": false,
+     "note": "No change."
+    },
+    "opposites": {
+     "hit": false,
+     "note": "A rebuke by statement or by question comes to the same."
+    },
+    "god": {
+     "hit": false,
+     "note": "No."
+    },
+    "escape_hatch": {
+     "hit": false,
+     "note": "Dialect alone explains it."
+    },
+    "chain": {
+     "hit": true,
+     "note": "Ibn Khalawayh calls one explanation of the reading without the hamza weak. He faults the explanation, not the reading."
+    },
+    "hearer": {
+     "hit": false,
+     "note": "Heard and seen in print; translations do not show it."
+    }
+   },
+   "muslim_answer": {
+    "quote": "أصله أأنتم فقلبت الهمزة الأولى هاء كقولهم هرقت الماء وأرقت",
+    "source": "baghawi-3.txt",
+    "page": "PageV02P051",
+    "english": "Its root form is a-antum (\"is it you?\"), and the first hamza was turned into h, as they say haraqtu and araqtu for pouring water."
+   },
+   "other_quotes": [
+    {
+     "quote": "غير مهموز ممدودا استفهاما",
+     "source": "sabca-3.txt",
+     "page": "PageV01P207",
+     "english": "[Nafi and Abu Amr read it] without the hamza, lengthened, as a question.",
+     "shows": "Ibn Mujahid takes the softened form as a question."
+    },
+    {
+     "quote": "وهذا الوجه ضعيف، لأنه إنما جعل الهمزة مدة لاجتماع همزتين، فإذا قلب الأولى فقد زال الثقل",
+     "source": "hujja-3.txt",
+     "page": "PageV01P110",
+     "english": "This explanation is weak, because the hamza is made a long vowel only where two hamzas meet; once the first is changed, the heaviness is gone.",
+     "shows": "Ibn Khalawayh finds one account of the softened form hard to justify."
+    }
+   ],
+   "grade": "D",
+   "reason": "These are ways of pronouncing one phrase. Muslim grammarians debated whether the first letter is \"behold\" or a changed question particle, but both ways it is a rebuke for disputing without knowledge, and al-Tabari records no difference of reading here.",
+   "confidence": "medium"
+  },
+  {
+   "places": [
+    "3:73:12"
+   ],
+   "title": "\"That anyone should be given\" or \"Is it that anyone is given...?\"",
+   "category": "meaning",
+   "readings": [
+    {
+     "arabic": "أَن",
+     "transmissions": [
+      "hafs",
+      "shuba",
+      "warsh",
+      "qalun",
+      "duri",
+      "susi"
+     ],
+     "english": "\"Say: the guidance is God's guidance; that anyone should be given the like of what you were given, or that they should dispute with you before your Lord.\" (a statement whose speaker is disputed)"
+    },
+    {
+     "arabic": "ءَا۬ن",
+     "transmissions": [
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "\"Say: the guidance is God's guidance. Is it because someone is given the like of what you were given [that you envy and disbelieve]?\" (a rebuking question)"
+    }
+   ],
+   "teachings": [
+    1,
+    3,
+    8
+   ],
+   "tests": {
+    "context": {
+     "hit": true,
+     "note": "\"Do not believe any but those who follow your religion\" comes just before, which favours the Jews still speaking; \"Say: the guidance is God's\" comes between, which favours God's reply. The context does not settle it."
+    },
+    "one_speech": {
+     "hit": true,
+     "note": "Yes. Either a statement by the Jews to each other or God's charge to Muhammad is worded in two ways, once as a statement and once as a question."
+    },
+    "speaker": {
+     "hit": true,
+     "note": "On al-Tabari's choice the Jews speak the clause. On al-Baghawi's account of Ibn Kathir it is God's reply to them."
+    },
+    "opposites": {
+     "hit": true,
+     "note": "Only on some explanations. al-Suddi took the statement to mean \"no one has been given the like of what you [Muslims] were given\", while the question supposes that someone has been given the like of what the Jews had. On Qatada's explanation the two agree."
+    },
+    "god": {
+     "hit": false,
+     "note": "Neither reading says something of God that the other denies."
+    },
+    "escape_hatch": {
+     "hit": true,
+     "note": "No abrogation. The usual appeal to the seven ahruf is closed to anyone who follows al-Tabari: he says differences of vowel and letter inside one written form are not what that hadith speaks of."
+    },
+    "chain": {
+     "hit": true,
+     "note": "Among the seven Ibn Kathir reads it so alone. al-Tabari does not mention his reading at this verse."
+    },
+    "hearer": {
+     "hit": true,
+     "note": "Yes. The long first vowel shows in print, and a translation must choose between a statement and a question."
+    }
+   },
+   "muslim_answer": {
+    "quote": "أنه أراد: التقرير والتوبيخ بلفظ الاستفهام",
+    "source": "hujja-3.txt",
+    "page": "PageV01P110",
+    "english": "that he meant to make them admit it and to rebuke them, in the form of a question."
+   },
+   "other_quotes": [
+    {
+     "quote": "وقرأ ابن كثير {آن يؤتى} بالمد على الاستفهام وحينئذ يكون فيه اختصار",
+     "source": "baghawi-3.txt",
+     "page": "PageV02P055",
+     "english": "Ibn Kathir read it with a long vowel, as a question. Then something is left out of it.",
+     "shows": "The question needs words supplied."
+    },
+    {
+     "quote": "ما أوتيتم يا معشر اليهود من الكتاب والحكمة تحسدونه ولا تؤمنون به، هذا قول قتادة والربيع وقالا هذا من قول الله تعالى",
+     "source": "baghawi-3.txt",
+     "page": "PageV02P055",
+     "english": "[\"Is it that someone is given the like of] what you were given, O Jews, of the Book and wisdom, that you envy him and do not believe in him?\" This is the view of Qatada and al-Rabi, and they said that this is part of what God says.",
+     "shows": "The words al-Baghawi supplies, and his account that God is the speaker, to the Jews."
+    },
+    {
+     "quote": "فيكون الكلام كله خبرا عن قول الطائفة",
+     "source": "tabari-3.txt",
+     "page": "PageV05P507",
+     "english": "so that the whole speech is a report of the words of the party [of the People of the Book].",
+     "shows": "al-Tabari's choice makes the Jews the speakers of the clause."
+    },
+    {
+     "quote": "وما عدا ذلك من القول فانتزاع يبعد من الصحة على استكراه شديد الكلام",
+     "source": "tabari-3.txt",
+     "page": "PageV05P507",
+     "english": "and any other view is a wresting of it, far from sound, and does great violence to the wording.",
+     "shows": "al-Tabari's verdict on the other explanations, among them the one that fits Ibn Kathir's question."
+    },
+    {
+     "quote": "كلهم قرأ {أن يؤتى} غير ممدود إلا ابن كثير",
+     "source": "sabca-3.txt",
+     "page": "PageV01P207",
+     "english": "All of them read \"an yu'ta\" without a long vowel, except Ibn Kathir.",
+     "shows": "Ibn Kathir is alone among the seven."
+    }
+   ],
+   "grade": "B",
+   "reason": "The defence is that the question only makes plain a rebuke that some, such as Qatada, already found in the statement, so the readings can meet. It is strained. al-Tabari, who settles on the clause as the Jews' own words to each other, calls every other view far from sound and badly forced; al-Baghawi reads Ibn Kathir's question as God's words to the Jews. On those two accounts the same clause has two speakers. A verse that needs missing words supplied, and over which the leading commentators divide this far, is also a poor fit for the claim of clear Arabic.",
+   "confidence": "medium"
+  },
+  {
+   "places": [
+    "3:78:7"
+   ],
+   "title": "\"So that you suppose it\" with a or i",
+   "category": "sound",
+   "readings": [
+    {
+     "arabic": "لِتَحۡسَبُوهُ",
+     "transmissions": [
+      "hafs",
+      "shuba"
+     ],
+     "english": "\"so that you may suppose it to be from the Book\" (tahsabuhu)"
+    },
+    {
+     "arabic": "لِتَحْسِبُوهُ",
+     "transmissions": [
+      "warsh",
+      "qalun",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "\"so that you may suppose it to be from the Book\" (tahsibuhu)"
+    }
+   ],
+   "teachings": [],
+   "muslim_answer": {
+    "quote": "فأما الأول فكالاختلاف في (الصراط وعليهم ويؤده والقدس ويحسب) ونحو ذلك مما يطلق عليه أنه لغات فقط",
+    "source": "books/nashr.txt",
+    "page": "PageV01P050",
+    "english": "The first kind is like the difference in \"the path\", \"upon them\", \"he returns it\", \"the holy\" and \"he supposes\", and the like, which are called dialect forms only."
+   },
+   "other_quotes": [],
+   "grade": "D",
+   "reason": "Two pronunciations of one verb. Ibn al-Jazari lists this verb among differences that are dialect only.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "3:79:24"
+   ],
+   "title": "\"Because you teach the Book\" or \"because you know the Book\"",
+   "category": "meaning",
+   "readings": [
+    {
+     "arabic": "تُعَلِّمُونَ",
+     "transmissions": [
+      "hafs",
+      "shuba"
+     ],
+     "english": "\"Be men of the Lord, because you teach the Book and because you study it.\""
+    },
+    {
+     "arabic": "تَعْلَمُونَ",
+     "transmissions": [
+      "warsh",
+      "qalun",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "\"Be men of the Lord, because you know the Book and because you study it.\""
+    }
+   ],
+   "teachings": [
+    1
+   ],
+   "tests": {
+    "context": {
+     "hit": true,
+     "note": "Each side argues from the verse: \"you study\" (not \"you make others study\") matches \"you know\", while \"men of the Lord\", whom al-Tabari takes as people who train others, matches \"you teach\"."
+    },
+    "one_speech": {
+     "hit": true,
+     "note": "Yes. These are the words a true prophet would say to the people, given in two forms."
+    },
+    "speaker": {
+     "hit": false,
+     "note": "No change."
+    },
+    "opposites": {
+     "hit": false,
+     "note": "No. One who teaches also knows; the readers of \"know\" do not deny that they teach."
+    },
+    "god": {
+     "hit": false,
+     "note": "No."
+    },
+    "escape_hatch": {
+     "hit": false,
+     "note": "None needed."
+    },
+    "chain": {
+     "hit": true,
+     "note": "al-Tabari prefers \"you teach\", against Nafi, Ibn Kathir and Abu Amr."
+    },
+    "hearer": {
+     "hit": true,
+     "note": "Yes. \"Teach\" against \"know\" shows in print and in translation."
+    }
+   },
+   "muslim_answer": {
+    "quote": "أنه أبلغ وأمدح، لأنهم ما علموا حتى علموا، فعلموا غيرهم، ودرسوا لأنفسهم",
+    "source": "hujja-3.txt",
+    "page": "PageV01P112",
+    "english": "that it is stronger and higher praise, for they did not teach until they knew; then they taught others and studied for themselves."
+   },
+   "other_quotes": [
+    {
+     "quote": "وأولى القراءتين بالصواب في ذلك قراءة من قرأه بضم التاء وتشديد اللام",
+     "source": "tabari-3.txt",
+     "page": "PageV05P532",
+     "english": "The reading with the better claim to be correct is with u on the ta and the l doubled (\"you teach\").",
+     "shows": "al-Tabari prefers one of two canonical readings."
+    },
+    {
+     "quote": "واعتلوا لاختيارهم قراءة ذلك كذلك، بأن الصواب لو كان التشديد في اللام وضم التاء، لكان الصواب في {تدرسون} [آل عمران: 79] بضم التاء وتشديد الراء",
+     "source": "tabari-3.txt",
+     "page": "PageV05P531",
+     "english": "They gave as the reason for their choice that, if \"you teach\" were right, then the right form of \"you study\" would be \"you make others study\".",
+     "shows": "Those who read \"you know\" argued that the other reading does not fit the verse. The words also show readers choosing by argument."
+    }
+   ],
+   "grade": "C",
+   "reason": "Teaching and knowing are different things, but they fit together: as Ibn Uyayna says, they did not teach until they knew. The defence holds. al-Tabari still ranks one above the other.",
+   "confidence": "high"
+  }
+ ],
+ "companion_readings": [
+  {
+   "place": "3:2",
+   "who": "Umar ibn al-Khattab and Ibn Masud",
+   "quote": "وقرأ ذلك عمر بن الخطاب وابن مسعود فيما ذكر عنهما: (الحي القيام)",
+   "source": "tabari-3.txt",
+   "page": "PageV05P175",
+   "english": "Umar ibn al-Khattab and Ibn Masud read it, as is reported of them, \"the Living, al-Qayyam\" (in place of al-Qayyum)."
+  },
+  {
+   "place": "3:7",
+   "who": "Ubayy ibn Kab and Ibn Abbas",
+   "quote": "في قراءة أبي: ويقول الراسخون في العلم، كما ذكرناه عن ابن عباس أنه كان يقرؤه",
+   "source": "tabari-3.txt",
+   "page": "PageV05P223",
+   "english": "In Ubayy's reading: \"and those firm in knowledge say\", as we have reported that Ibn Abbas used to read it."
+  },
+  {
+   "place": "3:7",
+   "who": "Ibn Masud",
+   "quote": "قراءة عبد الله إن تأويله إلا عند الله والراسخون في العلم يقولون آمنا به",
+   "source": "baghawi-3.txt",
+   "page": "PageV02P010",
+   "english": "The reading of Abd Allah [ibn Masud]: \"its interpretation is with none but God; and those firm in knowledge say, We believe in it\"."
+  },
+  {
+   "place": "3:18-19",
+   "who": "Ibn Abbas",
+   "quote": "بأن ابن عباس قرأ ذلك: (شهد الله إنه لا إله إلا هو) الآية، ثم قال: (أن الدين)",
+   "source": "tabari-3.txt",
+   "page": "PageV05P276",
+   "english": "that Ibn Abbas read it \"God bears witness: there is no god but he\", and then \"that the religion [with God is Islam]\". (al-Tabari goes on to say that this is not known of Ibn Abbas by any report, sound or weak.)"
+  },
+  {
+   "place": "3:18",
+   "who": "Ibn Masud",
+   "quote": "وقد ذكر أنها في قراءة ابن مسعود كذلك: «وأولو العلم القائم بالقسط»",
+   "source": "tabari-3.txt",
+   "page": "PageV05P278",
+   "english": "It is mentioned that in Ibn Masud's reading it is so: \"and those with knowledge; the Upholder of justice\" (with the definite article)."
+  },
+  {
+   "place": "3:21",
+   "who": "Ibn Masud",
+   "quote": "وادعى أن ذلك في مصحف عبد الله: وقاتلوا",
+   "source": "tabari-3.txt",
+   "page": "PageV05P289",
+   "english": "and he claimed that in Abd Allah [ibn Masud]'s codex it is \"and they fought\" (in place of \"and they kill\")."
+  },
+  {
+   "place": "3:30",
+   "who": "Ibn Masud",
+   "quote": "قراءة ابن مسعود رضي الله عنهما \"وما عملت من سوء ودت لو أن بينها وبينه أمدا بعيدا\"",
+   "source": "baghawi-3.txt",
+   "page": "PageV02P027",
+   "english": "The reading of Ibn Masud: \"and what evil it has done, it wished that there were a far distance between itself and it\" (waddat, past tense, for tawaddu)."
+  },
+  {
+   "place": "3:39",
+   "who": "Ibn Masud",
+   "quote": "أن قراءة ابن مسعود: «فناداه جبريل وهو قائم يصلي في المحراب»",
+   "source": "tabari-3.txt",
+   "page": "PageV05P364",
+   "english": "that Ibn Masud's reading is \"and Gabriel called to him as he stood praying in the sanctuary\" (in place of \"the angels called to him\")."
+  },
+  {
+   "place": "3:39",
+   "who": "Ibn Masud",
+   "quote": "وذكروا أنها في قراءة عبد الله: (فنادته الملائكة وهو قائم يصلي في المحراب يا زكريا إن الله يبشرك)",
+   "source": "tabari-3.txt",
+   "page": "PageV05P366",
+   "english": "They mentioned that in Abd Allah [ibn Masud]'s reading it is \"and the angels called to him as he stood praying in the sanctuary: O Zechariah, God gives you good news\" (with the words \"O Zechariah\" added). This differs from the report above, which has Gabriel."
+  },
+  {
+   "place": "3:39",
+   "who": "Ibn Masud",
+   "quote": "ومن خفف فهو من بشر يبشر وهي لغة تهامة، وقرأه ابن مسعود رضي الله عنه",
+   "source": "baghawi-3.txt",
+   "page": "PageV02P034",
+   "english": "Those who read it light take it from bashara, yabshuru, which is the dialect of Tihama; and Ibn Masud read it so."
+  },
+  {
+   "place": "3:64",
+   "who": "Ibn Masud",
+   "quote": "يقرأ ذلك «إلى كلمة عدل بيننا وبينكم»",
+   "source": "tabari-3.txt",
+   "page": "PageV05P475",
+   "english": "[It is related of Ibn Masud that he used to] read it \"to a word of justice between us and you\" (adl in place of sawa)."
+  }
+ ]
+}

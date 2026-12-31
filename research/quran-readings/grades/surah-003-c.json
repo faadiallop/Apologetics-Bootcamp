@@ -1,0 +1,1674 @@
+{
+ "entries": [
+  {
+   "places": [
+    "3:140:3",
+    "3:140:7",
+    "3:172:9"
+   ],
+   "title": "Wounds, or the pain of wounds",
+   "category": "meaning",
+   "readings": [
+    {
+     "arabic": "قَرۡحٞ / ٱلۡقَرۡحُ",
+     "transmissions": [
+      "hafs",
+      "warsh",
+      "qalun",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "If a wound (killing and injury) touches you, a like wound has touched the other people."
+    },
+    {
+     "arabic": "قُرۡحٞ / ٱلۡقُرۡحُ",
+     "transmissions": [
+      "shuba"
+     ],
+     "english": "If the pain of wounds touches you, a like pain has touched the other people (on the view that the two words differ)."
+    }
+   ],
+   "teachings": [
+    1,
+    8
+   ],
+   "tests": {
+    "context": {
+     "hit": true,
+     "note": "al-Tabari says the commentators agree that killing and wounds are meant, and that this shows the reading with 'a' is the right one."
+    },
+    "one_speech": {
+     "hit": false,
+     "note": "It is God's own address to the believers, and the sense hardly moves."
+    },
+    "speaker": {
+     "hit": false,
+     "note": "The speaker and the people addressed stay the same."
+    },
+    "opposites": {
+     "hit": false,
+     "note": "Neither reading denies the other."
+    },
+    "god": {
+     "hit": false,
+     "note": "Nothing is said of God that changes."
+    },
+    "escape_hatch": {
+     "hit": false,
+     "note": "The defence needs only that the words are synonyms or near in sense."
+    },
+    "chain": {
+     "hit": true,
+     "note": "al-Tabari prefers the reading with 'a' and rejects the claim that the two are one word in two dialects. The other reading is still that of Shuba, Hamza and al-Kisai."
+    },
+    "hearer": {
+     "hit": false,
+     "note": "One small vowel differs in print, and most translations would read the same."
+    }
+   },
+   "muslim_answer": {
+    "quote": "قرأ حمزة والكسائي وأبو بكر \" قرح \" بضم القاف حيث جاء، وقرأ الآخرون بالفتح وهما لغتان معناهما واحد كالجهد والجهد",
+    "source": "baghawi-3.txt",
+    "page": "PageV02P110",
+    "english": "Hamza, al-Kisai and Abu Bakr (Shuba) read it with \"u\" wherever it comes, and the others with \"a\"; they are two dialect forms with one meaning, like jahd and juhd."
+   },
+   "other_quotes": [
+    {
+     "quote": "وكان بعض أهل العربية يزعم أن القرح والقرح لغتان بمعنى واحد، والمعروف عند أهل العلم بكلام العرب ما قلنا",
+     "source": "tabari-3.txt",
+     "page": "PageV06P080",
+     "english": "Some of the grammarians claimed that qarh and qurh are two dialect forms with one meaning; but what is known among those who know the speech of the Arabs is what we have said.",
+     "shows": "al-Tabari rejects the \"two dialects\" answer that al-Baghawi gives."
+    },
+    {
+     "quote": "وأولى القراءتين بالصواب، قراءة من قرأ: {إن يمسسكم قرح فقد مس القوم",
+     "source": "tabari-3.txt",
+     "page": "PageV06P079",
+     "english": "The more correct of the two readings is that of those who read: \"If a wound touches you, it has touched the people...\"",
+     "shows": "al-Tabari ranks one canonical reading above another; he goes on to say it is the one with \"a\" in both places."
+    },
+    {
+     "quote": "وقال الفراء القرح بالفتح: الجراحة وبالضم: ألم الجراحة",
+     "source": "baghawi-3.txt",
+     "page": "PageV02P110",
+     "english": "al-Farra said: qarh with \"a\" is the wound, and with \"u\" the pain of the wound.",
+     "shows": "A second Muslim view, that the meaning does differ."
+    }
+   ],
+   "grade": "C",
+   "reason": "The two forms overlap: a wound and the pain of it. Muslim scholars disagree over whether there is any difference at all: some call them two dialect forms, while al-Tabari says those who know Arabic distinguish them and prefers one. Whichever is right, both can be true of the same battle, so the defence holds.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "3:146:1"
+   ],
+   "title": "Two forms of 'how many a'",
+   "category": "sound",
+   "readings": [
+    {
+     "arabic": "وَكَأَيِّن",
+     "transmissions": [
+      "hafs",
+      "shuba",
+      "warsh",
+      "qalun",
+      "duri",
+      "susi"
+     ],
+     "english": "How many a prophet"
+    },
+    {
+     "arabic": "وَكَآئِن",
+     "transmissions": [
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "How many a prophet"
+    }
+   ],
+   "teachings": [],
+   "muslim_answer": {
+    "quote": "قراءتان مشهورتان في قراءة المسلمين، ولغتان معروفتان لا اختلاف في معناهما",
+    "source": "tabari-3.txt",
+    "page": "PageV06P109",
+    "english": "Two famous readings among the Muslims, and two known dialect forms, with no difference in their meaning."
+   },
+   "grade": "D",
+   "reason": "Two well-known forms of one word with one meaning. al-Tabari says a reader is right with either.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "3:146:3",
+    "3:161:3"
+   ],
+   "title": "The word 'prophet' with or without a hamza",
+   "category": "sound",
+   "readings": [
+    {
+     "arabic": "نَّبِيّٖ / لِنَبِيٍّ",
+     "transmissions": [
+      "hafs",
+      "shuba",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "a prophet"
+    },
+    {
+     "arabic": "نَّبِےٓءٖ / لِنَبِےٓءٍ",
+     "transmissions": [
+      "warsh",
+      "qalun"
+     ],
+     "english": "a prophet (nabi' with a hamza, \"one who gives news\")"
+    }
+   ],
+   "teachings": [],
+   "muslim_answer": {
+    "quote": "تفرد نافع بهمز النبي وبابه، فيكون معناه المخبر من أنبأ ينبئ، والقراءة المعروفة ترك الهمزة، وله وجهان: أحدهما هو أيضا من الإنباء، تركت الهمزة فيه تخفيفا لكثرة الاستعمال، والثاني هو بمعنى الرفيع",
+    "source": "books/baghawi.txt",
+    "page": "PageV01P101",
+    "english": "Nafi stands alone in reading \"prophet\" and its family with a hamza, so that it means one who informs. The well-known reading drops the hamza, and it has two explanations: that it too comes from informing, the hamza being dropped for ease because the word is so common; or that it means the exalted one."
+   },
+   "grade": "D",
+   "reason": "The person meant is the same. Nafi alone sounds the hamza, and al-Baghawi grants that the usual form may come from the same root, so no teaching is touched.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "3:146:4"
+   ],
+   "title": "Many a prophet 'fought', or 'was killed'",
+   "category": "meaning",
+   "readings": [
+    {
+     "arabic": "قَٰتَلَ",
+     "transmissions": [
+      "hafs",
+      "shuba"
+     ],
+     "english": "How many a prophet there has been with whom many godly men fought; they did not lose heart at what befell them."
+    },
+    {
+     "arabic": "قُتِلَ",
+     "transmissions": [
+      "warsh",
+      "qalun",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "How many a prophet has been killed, with many godly men beside him (or: how many a prophet with whom many godly men were killed); they did not lose heart at what befell them."
+    }
+   ],
+   "teachings": [
+    1,
+    2,
+    3
+   ],
+   "tests": {
+    "context": {
+     "hit": true,
+     "note": "The context is argued both ways. al-Tabari says verse 144 ('if he died or was killed') calls for 'was killed'; the other side says 'they did not lose heart' calls for 'fought'."
+    },
+    "one_speech": {
+     "hit": true,
+     "note": "One rebuke to the men who fled at Uhud now comes in two versions: other men fought beside their prophet, or they stood firm after he was killed."
+    },
+    "speaker": {
+     "hit": true,
+     "note": "The subject changes: the godly men do the fighting in one, while the prophet (or some of the men) is killed in the other."
+    },
+    "opposites": {
+     "hit": false,
+     "note": "Fighting does not deny being killed, nor the reverse."
+    },
+    "god": {
+     "hit": false,
+     "note": "Nothing is said of God that changes."
+    },
+    "escape_hatch": {
+     "hit": true,
+     "note": "The defence says both wordings were sent down, each like a verse of its own. That usually leans on the seven ahruf, but al-Tabari holds that differences inside one written form are not what the seven-ahruf hadith speaks of, so the two Muslim explanations clash."
+    },
+    "chain": {
+     "hit": true,
+     "note": "al-Tabari prefers 'was killed', which is not the reading of Hafs, the one most printed today. Others preferred 'fought' and said the other sense is impossible."
+    },
+    "hearer": {
+     "hit": true,
+     "note": "The two are written differently with vowels, and translations show 'fought' or 'was killed'."
+    }
+   },
+   "muslim_answer": {
+    "quote": "إنما عنى بالقتل النبي وبعض من معه من الربيين دون جميعهم، وإنما نفى الوهن والضعف عمن بقي من الربيين ممن لم يقتل",
+    "source": "tabari-3.txt",
+    "page": "PageV06P110",
+    "english": "By the killing He meant only the prophet and some of the godly men with him, not all of them; and He denied faintness and weakness only of those godly men who were left and had not been killed."
+   },
+   "other_quotes": [
+    {
+     "quote": "وأولى القراءتين في ذلك عندنا بالصواب، قراءة من قرأ بضم القاف: (قتل معه ربيون كثير)",
+     "source": "tabari-3.txt",
+     "page": "PageV06P110",
+     "english": "The more correct of the two readings here, in our view, is that of those who read with \"u\" on the qaf: \"was killed, with him many godly men.\"",
+     "shows": "al-Tabari ranks the reading of Nafi, Ibn Kathir and Abu Amr above the reading of Asim."
+    },
+    {
+     "quote": "لأنه يستحيل أن يوصفوا بأنهم لم يهنوا ولم يضعفوا بعد ما قتلوا",
+     "source": "tabari-3.txt",
+     "page": "PageV06P110",
+     "english": "Because it is impossible for them to be described as not losing heart and not weakening after they had been killed.",
+     "shows": "The argument that readers of \"fought\" made against the other canonical reading."
+    },
+    {
+     "quote": "ويستحيل وصفهم بأنهم لم يهنوا بعدما قتلوا لقول سعيد بن جبير: ما سمعنا أن نبيا قتل في القتال ولأن {قاتل} أعم",
+     "source": "baghawi-3.txt",
+     "page": "PageV02P116",
+     "english": "It is impossible to describe them as not losing heart after they were killed; also because Said ibn Jubayr said, \"We have not heard that a prophet was killed in battle\"; and because \"fought\" is wider.",
+     "shows": "An early authority denies the event that the other reading, on its commonest explanation, reports."
+    },
+    {
+     "quote": "ودليله قوله: أفإن مات أو قتل",
+     "source": "hujja-3.txt",
+     "page": "PageV01P114",
+     "english": "Its proof is His words, \"If he dies or is killed...\"",
+     "shows": "Ibn Khalawayh rests \"was killed\" on verse 144, as al-Tabari does."
+    },
+    {
+     "quote": "إذ كل قراءة منها مع الأخرى بمنزلة الآية مع الآية يجب الإيمان بها كلها",
+     "source": "books/nashr.txt",
+     "page": "PageV01P051",
+     "english": "Each reading stands to the other as one verse stands to another verse; all of them must be believed.",
+     "shows": "The general Muslim answer that both wordings stand together."
+    },
+    {
+     "quote": "فأما ما كان من اختلاف القراءة، في رفع حرف وجره ونصبه، وتسكين حرف وتحريكه ونقل حرف إلى آخر، مع اتفاق الصورة، فمن معنى قول النبي صلى الله عليه وسلم: «أمرت أن أقرأ القرآن على سبعة أحرف» بمعزل",
+     "source": "books/tabari.txt",
+     "page": "PageV01P060",
+     "english": "As for differences of reading in the ending of a word, in a letter being vowelled or unvowelled, or in one letter changed for another while the written form stays the same, these stand apart from the meaning of the Prophet's words, \"I was commanded to recite the Qur'an in seven ahruf.\"",
+     "shows": "Shows that the seven ahruf cannot, on al-Tabari's view, explain a difference like this one."
+    }
+   ],
+   "grade": "C",
+   "reason": "To fight and to be killed are different events, but both can be true: some prophets fought, some were killed, and the Qur'an elsewhere speaks of prophets being killed. So there is no proved contradiction. What weighs most is that each side argued that the other wording does not suit the verse, one calling it impossible, and al-Tabari answers that charge fairly by applying the killing to the prophet or to some of the men. The defence holds, though it leaves open which event the verse was sent to report.",
+   "confidence": "medium"
+  },
+  {
+   "places": [
+    "3:151:12"
+   ],
+   "title": "'Sent down' in two verb forms",
+   "category": "grammar",
+   "readings": [
+    {
+     "arabic": "يُنَزِّلۡ",
+     "transmissions": [
+      "hafs",
+      "shuba",
+      "warsh",
+      "qalun"
+     ],
+     "english": "that for which He has sent down no authority (nazzala form)"
+    },
+    {
+     "arabic": "يُنزِلۡ",
+     "transmissions": [
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "that for which He has sent down no authority (anzala form)"
+    }
+   ],
+   "teachings": [],
+   "muslim_answer": {
+    "quote": "فالحجة لمن شدد: أنه أخذه:، من نزل، ينزل،. ومن خفف أخذه من أنزل ينزل",
+    "source": "books/hujja.txt",
+    "page": "PageV01P085",
+    "english": "The argument of those who double the letter is that they take it from nazzala; those who read it light take it from anzala."
+   },
+   "grade": "D",
+   "reason": "Two forms of one verb, both saying that God sent down no authority for idols. Muslim grammarians give the first at most a shade of repetition, which changes nothing in a denial.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "3:154:32"
+   ],
+   "title": "'The matter, all of it, is God's', two ways of building it",
+   "category": "grammar",
+   "readings": [
+    {
+     "arabic": "كُلَّهُۥ",
+     "transmissions": [
+      "hafs",
+      "shuba",
+      "warsh",
+      "qalun",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "Say: The whole matter belongs to God ('all' describes 'matter')."
+    },
+    {
+     "arabic": "كُلُّهُۥ",
+     "transmissions": [
+      "duri",
+      "susi"
+     ],
+     "english": "Say: The matter, all of it belongs to God ('all' begins its own clause)."
+    }
+   ],
+   "teachings": [
+    7
+   ],
+   "tests": {
+    "context": {
+     "hit": false,
+     "note": "The passage does not favour either."
+    },
+    "one_speech": {
+     "hit": false,
+     "note": "It is one sentence Muhammad is told to say, and its sense does not change."
+    },
+    "speaker": {
+     "hit": false,
+     "note": "No change."
+    },
+    "opposites": {
+     "hit": false,
+     "note": "None."
+    },
+    "god": {
+     "hit": false,
+     "note": "Both say that the whole matter is God's."
+    },
+    "escape_hatch": {
+     "hit": false,
+     "note": "The defence needs neither; the meanings agree."
+    },
+    "chain": {
+     "hit": true,
+     "note": "al-Tabari says that if this reading had been widespread among the readers he would hold the two equal. He therefore did not count it as widespread."
+    },
+    "hearer": {
+     "hit": false,
+     "note": "One vowel; no translation would show it."
+    }
+   },
+   "muslim_answer": {
+    "quote": "من غير أن تكون القراءة الأخرى خطأ في معنى أو عربية",
+    "source": "tabari-3.txt",
+    "page": "PageV06P169",
+    "english": "Yet the other reading is not wrong in meaning or in Arabic."
+   },
+   "other_quotes": [
+    {
+     "quote": "ولو كانت القراءة بالرفع في ذلك مستفيضة في القراء، لكانت سواء عندي",
+     "source": "tabari-3.txt",
+     "page": "PageV06P169",
+     "english": "Had the reading with \"u\" been widespread among the readers, the two would have been equal in my view.",
+     "shows": "al-Tabari did not regard a reading of one of the seven as widely transmitted."
+    },
+    {
+     "quote": "وإذا اشترطنا التواتر في كل حرف من حروف الخلاف انتفى كثير من أحرف الخلاف الثابت عن هؤلاء الأئمة السبعة وغيرهم",
+     "source": "books/nashr.txt",
+     "page": "PageV01P013",
+     "english": "If we required mass transmission for every point of difference, many of the differences established from these seven imams and others would fall away.",
+     "shows": "Ibn al-Jazari himself gives up the claim that each point of difference was mass-transmitted."
+    }
+   ],
+   "grade": "C",
+   "reason": "The sense is the same, as al-Tabari himself says, so nothing is contradicted. It is kept above D only because he says that this reading of Abu Amr, one of the seven, was not widespread among the readers. That presses the claim that every reading came by many chains, though a sound chain and the Basran school's use answer for the reading itself.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "3:154:55"
+   ],
+   "title": "'Your houses', two vowels",
+   "category": "sound",
+   "readings": [
+    {
+     "arabic": "بُيُوتِكُمۡ",
+     "transmissions": [
+      "hafs",
+      "warsh",
+      "duri",
+      "susi"
+     ],
+     "english": "in your houses"
+    },
+    {
+     "arabic": "بِيُوتِكُمۡ",
+     "transmissions": [
+      "shuba",
+      "qalun",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "in your houses"
+    }
+   ],
+   "teachings": [],
+   "muslim_answer": {
+    "quote": "ورش وحفص وابو عمرو {البيوت} و {بيوتكم} بضم الباء حيث وقع والباقون بكسرها",
+    "source": "books/taysir.txt",
+    "page": "PageV01P080",
+    "english": "Warsh, Hafs and Abu Amr read \"the houses\" and \"your houses\" with \"u\" on the b wherever it comes, and the rest with \"i\"."
+   },
+   "grade": "D",
+   "reason": "Only the first vowel of the plural differs. The meaning is the same.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "3:155:7",
+    "3:166:5"
+   ],
+   "title": "'The two hosts', written with or without an alif",
+   "category": "spelling",
+   "readings": [
+    {
+     "arabic": "ٱلۡجَمۡعَانِ",
+     "transmissions": [
+      "hafs",
+      "shuba",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "the day the two hosts met"
+    },
+    {
+     "arabic": "اَ۬لْجَمْعَٰنِ",
+     "transmissions": [
+      "warsh",
+      "qalun"
+     ],
+     "english": "the day the two hosts met"
+    }
+   ],
+   "teachings": [],
+   "grade": "D",
+   "reason": "The long vowel is sounded in both. Only the way it is written differs. The sources given do not treat it as a reading.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "3:156:35"
+   ],
+   "title": "God sees what 'you do', or what 'they do'",
+   "category": "meaning",
+   "readings": [
+    {
+     "arabic": "تَعۡمَلُونَ",
+     "transmissions": [
+      "hafs",
+      "shuba",
+      "warsh",
+      "qalun",
+      "duri",
+      "susi"
+     ],
+     "english": "God gives life and death, and God sees what you do."
+    },
+    {
+     "arabic": "يَعۡمَلُونَ",
+     "transmissions": [
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "God gives life and death, and God sees what they do."
+    }
+   ],
+   "teachings": [
+    1,
+    2
+   ],
+   "tests": {
+    "context": {
+     "hit": true,
+     "note": "The verse begins by addressing the believers ('do not be like...') and then speaks about the unbelievers, so each reading can claim part of it."
+    },
+    "one_speech": {
+     "hit": true,
+     "note": "The same closing sentence comes in two versions."
+    },
+    "speaker": {
+     "hit": true,
+     "note": "The people meant change: 'you' believers, or 'they', the ones who said such things."
+    },
+    "opposites": {
+     "hit": false,
+     "note": "God's seeing one group does not deny His seeing the other."
+    },
+    "god": {
+     "hit": false,
+     "note": "Both say that God sees."
+    },
+    "escape_hatch": {
+     "hit": true,
+     "note": "The defence says both wordings were sent down, each like a verse of its own. That usually leans on the seven ahruf, but al-Tabari holds that differences inside one written form are not what the seven-ahruf hadith speaks of, so the two Muslim explanations clash."
+    },
+    "chain": {
+     "hit": false,
+     "note": "Each reading has more than one of the seven behind it. Ibn Mujahid also reports 'they do' from Abu Amr by one route. al-Tabari comments only on 'you do'."
+    },
+    "hearer": {
+     "hit": true,
+     "note": "'You' against 'they' is visible in print and in translation."
+    }
+   },
+   "muslim_answer": {
+    "quote": "إذ كل قراءة منها مع الأخرى بمنزلة الآية مع الآية يجب الإيمان بها كلها",
+    "source": "books/nashr.txt",
+    "page": "PageV01P051",
+    "english": "Each reading stands to the other as one verse stands to another verse; all of them must be believed."
+   },
+   "other_quotes": [
+    {
+     "quote": "قرأ ابن كثير وحمزة والكسائي \" يعملون \" بالياء وقرأ الآخرون بالتاء",
+     "source": "baghawi-3.txt",
+     "page": "PageV02P123",
+     "english": "Ibn Kathir, Hamza and al-Kisai read \"they do\"; the others read \"you do\".",
+     "shows": "Who reads what."
+    },
+    {
+     "quote": "وروى علي بن نصر عن هرون الأعور عن أبي عمرو {بما يعملون} بالياء",
+     "source": "sabca-3.txt",
+     "page": "PageV01P217",
+     "english": "Ali ibn Nasr related from Harun al-Awar from Abu Amr \"what they do\".",
+     "shows": "Abu Amr is reported both ways."
+    },
+    {
+     "quote": "إن الله يرى ما تعملون من خير وشر، فاتقوه أيها المؤمنون",
+     "source": "tabari-3.txt",
+     "page": "PageV06P181",
+     "english": "God sees what you do, good and evil, so fear Him, you believers.",
+     "shows": "al-Tabari explains the verse as spoken to the believers and does not mention the other reading."
+    },
+    {
+     "quote": "فأما ما كان من اختلاف القراءة، في رفع حرف وجره ونصبه، وتسكين حرف وتحريكه ونقل حرف إلى آخر، مع اتفاق الصورة، فمن معنى قول النبي صلى الله عليه وسلم: «أمرت أن أقرأ القرآن على سبعة أحرف» بمعزل",
+     "source": "books/tabari.txt",
+     "page": "PageV01P060",
+     "english": "As for differences of reading in the ending of a word, in a letter being vowelled or unvowelled, or in one letter changed for another while the written form stays the same, these stand apart from the meaning of the Prophet's words, \"I was commanded to recite the Qur'an in seven ahruf.\"",
+     "shows": "Shows that the seven ahruf cannot, on al-Tabari's view, explain a difference like this one."
+    }
+   ],
+   "grade": "C",
+   "reason": "The words fall on the believers in one reading and on the unbelievers just described in the other. Both statements are true together, since God sees both groups, so the defence holds. What remains is that one closing sentence has two audiences.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "3:157:7",
+    "3:158:2"
+   ],
+   "title": "'You die', two vowels",
+   "category": "sound",
+   "readings": [
+    {
+     "arabic": "مُتُّمۡ",
+     "transmissions": [
+      "hafs",
+      "shuba",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "or if you die"
+    },
+    {
+     "arabic": "مِتُّمْ",
+     "transmissions": [
+      "warsh",
+      "qalun"
+     ],
+     "english": "or if you die"
+    }
+   ],
+   "teachings": [],
+   "muslim_answer": {
+    "quote": "فمن ضمه فهو من مات يموت كقولك: من قال يقول قلت بضم القاف ومن كسره فهو من مات يمات كقولك من خاف يخاف: خفت",
+    "source": "baghawi-3.txt",
+    "page": "PageV02P123",
+    "english": "Those who read \"u\" take it from mata, yamutu, as you say qultu from qala, yaqulu; those who read \"i\" take it from mata, yamatu, as you say khiftu from khafa, yakhafu."
+   },
+   "other_quotes": [
+    {
+     "quote": "ولم يكن حفص يرفع الميم في شيء من القرآن غيرهما",
+     "source": "sabca-3.txt",
+     "page": "PageV01P218",
+     "english": "Hafs did not read \"u\" on the m anywhere in the Qur'an except in these two.",
+     "shows": "Hafs mixes the two forms."
+    },
+    {
+     "quote": "والضم أفصح وأشهر",
+     "source": "hujja-3.txt",
+     "page": "PageV01P115",
+     "english": "The \"u\" is purer Arabic and better known.",
+     "shows": "A Muslim grammarian ranks one form above the other."
+    }
+   ],
+   "grade": "D",
+   "reason": "Two verb patterns for one meaning. Ibn Khalawayh calls the 'u' form purer and better known, but this is a matter of dialect. Hafs reads 'u' in these two places and 'i' elsewhere.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "3:157:14"
+   ],
+   "title": "Better than what 'they gather', or what 'you gather'",
+   "category": "meaning",
+   "readings": [
+    {
+     "arabic": "يَجۡمَعُونَ",
+     "transmissions": [
+      "hafs"
+     ],
+     "english": "Forgiveness and mercy from God are better than what they gather."
+    },
+    {
+     "arabic": "تَجۡمَعُونَ",
+     "transmissions": [
+      "shuba",
+      "warsh",
+      "qalun",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "Forgiveness and mercy from God are better than what you gather."
+    }
+   ],
+   "teachings": [
+    1,
+    7
+   ],
+   "tests": {
+    "context": {
+     "hit": true,
+     "note": "The clause speaks to the believers ('if you are killed... or die'), and al-Baghawi says the others read 'you gather' because of that. The verse before speaks about the unbelievers, which is some support for 'they'."
+    },
+    "one_speech": {
+     "hit": true,
+     "note": "One promise of God now compares His mercy with your gathering or with theirs."
+    },
+    "speaker": {
+     "hit": true,
+     "note": "Those meant change from the believers to other people."
+    },
+    "opposites": {
+     "hit": false,
+     "note": "Both comparisons can be true."
+    },
+    "god": {
+     "hit": false,
+     "note": "Both say the same of God's mercy."
+    },
+    "escape_hatch": {
+     "hit": true,
+     "note": "The defence says both wordings were sent down, each like a verse of its own. That usually leans on the seven ahruf, but al-Tabari holds that differences inside one written form are not what the seven-ahruf hadith speaks of, so the two Muslim explanations clash."
+    },
+    "chain": {
+     "hit": true,
+     "note": "Ibn Mujahid: no one but Hafs handed it down. Ibn al-Jazari too names only Hafs for it. al-Baghawi calls the other 'the reading of the generality'. On the other side, al-Tabari quotes Ibn Ishaq explaining the verse with 'they' throughout, which suggests the wording was known apart from Hafs, though it gives no chain."
+    },
+    "hearer": {
+     "hit": true,
+     "note": "'You' against 'they' shows in print and in translation, and the reading of one transmitter is the one most of the world's copies now print."
+    }
+   },
+   "muslim_answer": {
+    "quote": "فإنا نعني به أن يروي تلك القراءة العدل الضابط عن مثله كذا حتى تنتهي، وتكون مع ذلك مشهورة عند",
+    "source": "books/nashr.txt",
+    "page": "PageV01P013",
+    "english": "(By a sound chain) we mean that an upright and exact man relates that reading from another like him, and so on to its end, and that it is also well known among (the imams of this field)."
+   },
+   "other_quotes": [
+    {
+     "quote": "كلهم قرأ / خير مما تجمعون / بالتاء إلا عاصما في رواية حفص فإنه قرأ بالياء ولم يروها غيره",
+     "source": "sabca-3.txt",
+     "page": "PageV01P218",
+     "english": "All of them read \"better than what you gather\" except Asim in the transmission of Hafs, who read \"they\"; and no one but he related it.",
+     "shows": "The reading rests on one transmitter, by the word of the man who chose the seven."
+    },
+    {
+     "quote": "فروى حفص بالغيب، وقرأ الباقون بالخطاب",
+     "source": "nashr-3.txt",
+     "page": "PageV02P243",
+     "english": "Hafs related it as \"they\", and the rest read it as \"you\".",
+     "shows": "Among the ten readers Ibn al-Jazari still finds only Hafs."
+    },
+    {
+     "quote": "وقرأ حفص عن عاصم {يجمعون} بالياء يعني: خير (1) مما يجمع الناس",
+     "source": "baghawi-3.txt",
+     "page": "PageV02P123",
+     "english": "Hafs from Asim read \"they gather\", meaning: better than what people gather.",
+     "shows": "How Muslims explain the sense of Hafs."
+    },
+    {
+     "quote": "فموت في سبيل الله أو قتل خير لو علموا فأيقنوا مما يجمعون في الدنيا التي لها يتأخرون عن الجهاد",
+     "source": "tabari-3.txt",
+     "page": "PageV06P185",
+     "english": "So death in the way of God, or being killed, is better, if they only knew and were sure, than what they gather in the world for whose sake they hang back from the fight.",
+     "shows": "Evidence for the Muslim side: Ibn Ishaq (d. about 150) explains the verse with 'they' throughout. This is a comment, not a chain for the reading, but it suggests the wording was known apart from Hafs."
+    },
+    {
+     "quote": "وإذا اشترطنا التواتر في كل حرف من حروف الخلاف انتفى كثير من أحرف الخلاف الثابت عن هؤلاء الأئمة السبعة وغيرهم",
+     "source": "books/nashr.txt",
+     "page": "PageV01P013",
+     "english": "If we required mass transmission for every point of difference, many of the differences established from these seven imams and others would fall away.",
+     "shows": "Ibn al-Jazari admits that many readings of the seven lack mass transmission."
+    },
+    {
+     "quote": "فأما ما كان من اختلاف القراءة، في رفع حرف وجره ونصبه، وتسكين حرف وتحريكه ونقل حرف إلى آخر، مع اتفاق الصورة، فمن معنى قول النبي صلى الله عليه وسلم: «أمرت أن أقرأ القرآن على سبعة أحرف» بمعزل",
+     "source": "books/tabari.txt",
+     "page": "PageV01P060",
+     "english": "As for differences of reading in the ending of a word, in a letter being vowelled or unvowelled, or in one letter changed for another while the written form stays the same, these stand apart from the meaning of the Prophet's words, \"I was commanded to recite the Qur'an in seven ahruf.\"",
+     "shows": "Shows that the seven ahruf cannot, on al-Tabari's view, explain a difference like this one."
+    }
+   ],
+   "grade": "B",
+   "reason": "The meanings live together: God's mercy is better than anyone's wealth. The weight falls on teaching 7. Ibn Mujahid, who fixed the list of the seven, says that no one but Hafs handed down this reading, and Shuba reports the other one from the same teacher, Asim. Muslims can answer that one sound chain is enough and that named readers stand for many; but that gives up 'many chains' at this place, or sets aside Ibn Mujahid's own words, so the defence is strained.",
+   "confidence": "medium"
+  },
+  {
+   "places": [
+    "3:158:5"
+   ],
+   "title": "'To God', an extra silent alif",
+   "category": "spelling",
+   "readings": [
+    {
+     "arabic": "لَإِلَى",
+     "transmissions": [
+      "hafs",
+      "shuba",
+      "warsh",
+      "qalun",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "it is to God that you will be gathered"
+    },
+    {
+     "arabic": "لَإِاْلَى",
+     "transmissions": [
+      "duri",
+      "susi"
+     ],
+     "english": "it is to God that you will be gathered"
+    }
+   ],
+   "teachings": [],
+   "grade": "D",
+   "reason": "A silent letter in the copies printed for Abu Amr's reading. The word is said and understood the same way. I did not find it discussed in the sources given.",
+   "confidence": "medium"
+  },
+  {
+   "places": [
+    "3:160:12"
+   ],
+   "title": "'Helps you', with or without its last vowel",
+   "category": "sound",
+   "readings": [
+    {
+     "arabic": "يَنصُرُكُم",
+     "transmissions": [
+      "hafs",
+      "shuba",
+      "warsh",
+      "qalun",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "who then can help you after Him?"
+    },
+    {
+     "arabic": "يَنصُرۡكُم",
+     "transmissions": [
+      "duri",
+      "susi"
+     ],
+     "english": "who then can help you after Him?"
+    }
+   ],
+   "teachings": [],
+   "muslim_answer": {
+    "quote": "فقرأ أبو عمرو بإسكان الهمزة والراء في ذلك تخفيفا",
+    "source": "books/nashr.txt",
+    "page": "PageV02P212",
+    "english": "Abu Amr read the hamza and the r in these without a vowel, for lightness."
+   },
+   "other_quotes": [
+    {
+     "quote": "وتقدم مذهب أبي عمرو في اختلاس راء ينصركم، وإسكانها من البقرة",
+     "source": "nashr-3.txt",
+     "page": "PageV02P243",
+     "english": "Abu Amr's practice of shortening the vowel on the r of 'helps you', or dropping it, was given earlier under al-Baqara.",
+     "shows": "Two ways are handed down from one reader."
+    }
+   ],
+   "grade": "D",
+   "reason": "Abu Amr drops or shortens the vowel for ease. Ibn al-Jazari reports both from him, and also the full vowel, so the printed copy shows one choice among several. The meaning does not change.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "3:161:5"
+   ],
+   "title": "A prophet does not 'defraud', or is not to 'be defrauded'",
+   "category": "meaning",
+   "readings": [
+    {
+     "arabic": "يَغُلَّ",
+     "transmissions": [
+      "hafs",
+      "shuba",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "It is not for a prophet to defraud (to take spoils in secret)."
+    },
+    {
+     "arabic": "يُّغَلَّ",
+     "transmissions": [
+      "warsh",
+      "qalun"
+     ],
+     "english": "It is not for a prophet to be defrauded (or: to be charged with fraud)."
+    }
+   ],
+   "teachings": [
+    1,
+    7
+   ],
+   "tests": {
+    "context": {
+     "hit": true,
+     "note": "The next words threaten whoever defrauds. al-Tabari says this proves that the verse denies fraud in prophets, and that a verse against accusing him would have ended with a threat against slander."
+    },
+    "one_speech": {
+     "hit": true,
+     "note": "One sentence, sent about one event (spoils or a red cloth missing at Badr), has two different senses."
+    },
+    "speaker": {
+     "hit": true,
+     "note": "The one who might do wrong changes from the prophet to his followers."
+    },
+    "opposites": {
+     "hit": false,
+     "note": "One denies that he defrauds, the other that he may be defrauded; neither denies the other."
+    },
+    "god": {
+     "hit": false,
+     "note": "Nothing is said of God that changes."
+    },
+    "escape_hatch": {
+     "hit": true,
+     "note": "The defence says both wordings were sent down, each like a verse of its own. That usually leans on the seven ahruf, but al-Tabari holds that differences inside one written form are not what the seven-ahruf hadith speaks of, so the two Muslim explanations clash."
+    },
+    "chain": {
+     "hit": true,
+     "note": "al-Tabari prefers the active reading and argues against the passive, though he says it is the reading of most readers of Madina and Kufa. A report sets Ibn Abbas against the reading of Ibn Masud here. The printed text of that report has no vowels, but the reply ('Yes, he is, and he is killed too') only makes sense against the passive."
+    },
+    "hearer": {
+     "hit": true,
+     "note": "'To defraud' and 'to be defrauded' differ in the vowels and in translation."
+    }
+   },
+   "muslim_answer": {
+    "quote": "أن يكون من الغلول أيضا أي: ما كان لنبي أن يخان يعني: أن تخونه أمته والوجه الآخر: أن يكون من الإغلال، معناه: ما كان لنبي أن يخون",
+    "source": "baghawi-3.txt",
+    "page": "PageV02P126",
+    "english": "(The passive has two explanations:) that it is also from fraud, that is, it is not for a prophet to be betrayed, meaning that his community betray him; or that it is from the causative form, meaning that it is not for a prophet to be charged with betrayal."
+   },
+   "other_quotes": [
+    {
+     "quote": "لا، بل {يغل} [آل عمران: 161] ، فقد كان النبي والله يغل ويقتل",
+     "source": "tabari-3.txt",
+     "page": "PageV06P195",
+     "english": "(Said ibn Jubayr, asked which way he read it:) No, rather \"yaghulla\"; for the Prophet, by God, used to be defrauded, and killed.",
+     "shows": "An early authority rejects the passive because he says it is not true to fact. The vowels are supplied from the sense, since the print has none."
+    },
+    {
+     "quote": "كان ابن مسعود يقرأ: {ما كان لنبي أن يغل} [آل عمران: 161] فقال ابن عباس: \" بلى، ويقتل",
+     "source": "tabari-3.txt",
+     "page": "PageV06P195",
+     "english": "Ibn Masud used to read, \"It is not for a prophet to be defrauded.\" Ibn Abbas said, \"Yes, he is, and he is killed too.\"",
+     "shows": "One companion disputes the reading of another by its content."
+    },
+    {
+     "quote": "وأولى القراءتين بالصواب في ذلك عندي قراءة من قرأ: {وما كان لنبي أن يغل} [آل عمران: 161] بمعنى: ما الغلول من صفات الأنبياء، ولا يكون نبيا من غل",
+     "source": "tabari-3.txt",
+     "page": "PageV06P200",
+     "english": "The more correct of the two readings in my view is that of those who read \"...to defraud\", meaning: fraud is not among the traits of prophets, and one who defrauds is no prophet.",
+     "shows": "al-Tabari prefers the active reading."
+    },
+    {
+     "quote": "أفكان لهم أن يغلوا غير النبي صلى الله عليه وسلم فيخونوه، حتى خصوا بالنهي عن خيانة النبي صلى الله عليه وسلم؟",
+     "source": "tabari-3.txt",
+     "page": "PageV06P201",
+     "english": "Was it then lawful for them to defraud and betray someone other than the Prophet, so that they were singled out with a ban on betraying the Prophet?",
+     "shows": "al-Tabari's argument that the passive gives an unfit sense."
+    },
+    {
+     "quote": "ذكر لنا أن هذه الآية نزلت على النبي صلى الله عليه وسلم يوم بدر، وقد غل طوائف من أصحابه",
+     "source": "tabari-3.txt",
+     "page": "PageV06P199",
+     "english": "It was told us that this verse came down on the Prophet on the day of Badr, when groups of his companions had defrauded.",
+     "shows": "Qatada's setting for the passive: the Prophet had in fact been defrauded, so the words can only be a ban, not a statement of fact."
+    },
+    {
+     "quote": "إذ كل قراءة منها مع الأخرى بمنزلة الآية مع الآية يجب الإيمان بها كلها",
+     "source": "books/nashr.txt",
+     "page": "PageV01P051",
+     "english": "Each reading stands to the other as one verse stands to another verse; all of them must be believed.",
+     "shows": "The general Muslim answer that both wordings stand together."
+    },
+    {
+     "quote": "فأما ما كان من اختلاف القراءة، في رفع حرف وجره ونصبه، وتسكين حرف وتحريكه ونقل حرف إلى آخر، مع اتفاق الصورة، فمن معنى قول النبي صلى الله عليه وسلم: «أمرت أن أقرأ القرآن على سبعة أحرف» بمعزل",
+     "source": "books/tabari.txt",
+     "page": "PageV01P060",
+     "english": "As for differences of reading in the ending of a word, in a letter being vowelled or unvowelled, or in one letter changed for another while the written form stays the same, these stand apart from the meaning of the Prophet's words, \"I was commanded to recite the Qur'an in seven ahruf.\"",
+     "shows": "Shows that the seven ahruf cannot, on al-Tabari's view, explain a difference like this one."
+    }
+   ],
+   "grade": "B",
+   "reason": "One reading clears the prophet of theft; the other forbids stealing from him, or accusing him. Both can be true as commands, so this is not a flat contradiction. But the defence is strained. Reports in al-Tabari have Ibn Abbas and Said ibn Jubayr answer one of the readings with a fact: the Prophet was indeed defrauded, and prophets are killed. al-Tabari then argues at length that the passive cannot be the sense, because it would make theft from a prophet a special case. The answer that it means 'be accused of fraud' brings the readings together, but it is one of several rival explanations.",
+   "confidence": "medium"
+  },
+  {
+   "places": [
+    "3:162:3",
+    "3:174:10"
+   ],
+   "title": "'Good pleasure', two vowels",
+   "category": "sound",
+   "readings": [
+    {
+     "arabic": "رِضۡوَٰنَ",
+     "transmissions": [
+      "hafs",
+      "warsh",
+      "qalun",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "God's good pleasure"
+    },
+    {
+     "arabic": "رُضۡوَٰنَ",
+     "transmissions": [
+      "shuba"
+     ],
+     "english": "God's good pleasure"
+    }
+   ],
+   "teachings": [],
+   "muslim_answer": {
+    "quote": "قرأه العامة 54/ب بكسر الراء، وروى أبو بكر عن عاصم بضم الراء، وهما لغتان كالعدوان والعدوان",
+    "source": "baghawi-3.txt",
+    "page": "PageV02P016",
+    "english": "Most read it with \"i\" on the r, and Abu Bakr related it from Asim with \"u\"; they are two dialect forms, like udwan and idwan."
+   },
+   "grade": "D",
+   "reason": "Two dialect forms of one word, by al-Baghawi's account.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "3:169:2",
+    "3:178:2",
+    "3:180:2"
+   ],
+   "title": "'Think', with a or i",
+   "category": "sound",
+   "readings": [
+    {
+     "arabic": "تَحۡسَبَنَّ / يَحۡسَبَنَّ",
+     "transmissions": [
+      "hafs",
+      "shuba"
+     ],
+     "english": "do not think / let them not think"
+    },
+    {
+     "arabic": "تَحْسِبَنَّ / يَحْسِبَنَّ",
+     "transmissions": [
+      "warsh",
+      "qalun",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "do not think / let them not think"
+    }
+   ],
+   "teachings": [],
+   "muslim_answer": {
+    "quote": "فأما الأول فكالاختلاف في (الصراط وعليهم ويؤده والقدس ويحسب) ونحو ذلك مما يطلق عليه أنه لغات فقط",
+    "source": "books/nashr.txt",
+    "page": "PageV01P050",
+    "english": "The first kind is like the difference in \"the path\", \"upon them\", \"he returns it\", \"holy\", \"he thinks\" and the like, which are called dialect forms only."
+   },
+   "other_quotes": [
+    {
+     "quote": "وإن كانت القراءة بالياء غير خطأ، ولكنه ليس بالأفصح ولا الأشهر من كلام العرب",
+     "source": "tabari-3.txt",
+     "page": "PageV06P269",
+     "english": "Though the reading with \"they\" is not a mistake, yet it is not the purest nor the best known in the speech of the Arabs.",
+     "shows": "On 3:180. All eight transmissions of this phase read 'they', so al-Tabari ranks their shared wording below Hamza's in purity of Arabic. This bears on teaching 8, but not through the difference graded here."
+    },
+    {
+     "quote": "أما الصواب في العربية ووجه الكلام المعروف من كلام العرب كسر",
+     "source": "tabari-3.txt",
+     "page": "PageV06P260",
+     "english": "The correct Arabic, and the known manner of Arab speech, is the \"i\" (on the particle, if one reads \"you\").",
+     "shows": "On 3:178: al-Tabari faults the grammar of Hamza's reading. A lead for a later phase."
+    }
+   ],
+   "grade": "D",
+   "reason": "Among these eight transmissions only the vowel of the s differs, and Ibn al-Jazari lists this very verb as a mere matter of dialect. The heavier difference at verses 178 and 180, 'you' against 'they', belongs to Hamza, who is outside this phase; al-Tabari's remarks on it are quoted because they judge the wording that all eight share.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "3:176:2"
+   ],
+   "title": "'Let them not grieve you', two verb forms",
+   "category": "sound",
+   "readings": [
+    {
+     "arabic": "يَحۡزُنكَ",
+     "transmissions": [
+      "hafs",
+      "shuba",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "let those who rush into unbelief not grieve you"
+    },
+    {
+     "arabic": "يُحْزِنكَ",
+     "transmissions": [
+      "warsh",
+      "qalun"
+     ],
+     "english": "let those who rush into unbelief not grieve you"
+    }
+   ],
+   "teachings": [],
+   "muslim_answer": {
+    "quote": "وهما لغتان: حزن يحزن وأحزن يحزن إلا أن اللغة الغالبة حزن يحزن",
+    "source": "baghawi-3.txt",
+    "page": "PageV02P139",
+    "english": "They are two dialect forms, hazana, yahzunu and ahzana, yuhzinu, except that the prevailing form is hazana, yahzunu."
+   },
+   "grade": "D",
+   "reason": "Two forms of one verb with one meaning. al-Baghawi calls them two dialect forms, Nafi's being the less common.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "3:180:29"
+   ],
+   "title": "God knows what 'you do', or what 'they do'",
+   "category": "meaning",
+   "readings": [
+    {
+     "arabic": "تَعۡمَلُونَ",
+     "transmissions": [
+      "hafs",
+      "shuba",
+      "warsh",
+      "qalun"
+     ],
+     "english": "God is aware of what you do."
+    },
+    {
+     "arabic": "يَعۡمَلُونَ",
+     "transmissions": [
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "God is aware of what they do."
+    }
+   ],
+   "teachings": [
+    1,
+    2
+   ],
+   "tests": {
+    "context": {
+     "hit": true,
+     "note": "The whole verse speaks of the misers as 'they', which fits 'they do'; the verse before ends by addressing 'you'."
+    },
+    "one_speech": {
+     "hit": true,
+     "note": "The same closing sentence comes in two versions."
+    },
+    "speaker": {
+     "hit": true,
+     "note": "The people meant change from the misers to the hearers."
+    },
+    "opposites": {
+     "hit": false,
+     "note": "Neither denies the other."
+    },
+    "god": {
+     "hit": false,
+     "note": "Both say that God is aware."
+    },
+    "escape_hatch": {
+     "hit": true,
+     "note": "The defence says both wordings were sent down, each like a verse of its own. That usually leans on the seven ahruf, but al-Tabari holds that differences inside one written form are not what the seven-ahruf hadith speaks of, so the two Muslim explanations clash."
+    },
+    "chain": {
+     "hit": false,
+     "note": "Each side has more than one of the seven. I found no remark of al-Tabari on this word."
+    },
+    "hearer": {
+     "hit": true,
+     "note": "'You' against 'they' is visible in print and in translation."
+    }
+   },
+   "muslim_answer": {
+    "quote": "إذ كل قراءة منها مع الأخرى بمنزلة الآية مع الآية يجب الإيمان بها كلها",
+    "source": "books/nashr.txt",
+    "page": "PageV01P051",
+    "english": "Each reading stands to the other as one verse stands to another verse; all of them must be believed."
+   },
+   "other_quotes": [
+    {
+     "quote": "قرأ أهل البصرة ومكة يعلمون بالياء وقرأ الآخرون بالتاء",
+     "source": "baghawi-3.txt",
+     "page": "PageV02P143",
+     "english": "The people of Basra and Mecca read it with \"they\", and the others with \"you\".",
+     "shows": "Who reads what. (The digital text has a slip in the verb.)"
+    },
+    {
+     "quote": "وقرأ نافع وعاصم وابن عامر وحمزة والكسائي {والله بما تعملون خبير} بالتاء",
+     "source": "sabca-3.txt",
+     "page": "PageV01P220",
+     "english": "Nafi, Asim, Ibn Amir, Hamza and al-Kisai read \"God is aware of what you do\".",
+     "shows": "Who reads what."
+    },
+    {
+     "quote": "فأما ما كان من اختلاف القراءة، في رفع حرف وجره ونصبه، وتسكين حرف وتحريكه ونقل حرف إلى آخر، مع اتفاق الصورة، فمن معنى قول النبي صلى الله عليه وسلم: «أمرت أن أقرأ القرآن على سبعة أحرف» بمعزل",
+     "source": "books/tabari.txt",
+     "page": "PageV01P060",
+     "english": "As for differences of reading in the ending of a word, in a letter being vowelled or unvowelled, or in one letter changed for another while the written form stays the same, these stand apart from the meaning of the Prophet's words, \"I was commanded to recite the Qur'an in seven ahruf.\"",
+     "shows": "Shows that the seven ahruf cannot, on al-Tabari's view, explain a difference like this one."
+    }
+   ],
+   "grade": "C",
+   "reason": "The warning lands on the hearers in one reading and on the misers just described in the other. God is aware of both, so both are true and the defence holds.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "3:182:8"
+   ],
+   "title": "'Unjust', written with or without an alif",
+   "category": "spelling",
+   "readings": [
+    {
+     "arabic": "بِظَلَّامٖ",
+     "transmissions": [
+      "hafs",
+      "shuba",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "God is not unjust to His servants"
+    },
+    {
+     "arabic": "بِظَلَّٰمٖ",
+     "transmissions": [
+      "warsh",
+      "qalun"
+     ],
+     "english": "God is not unjust to His servants"
+    }
+   ],
+   "teachings": [],
+   "grade": "D",
+   "reason": "The long vowel is sounded in both. Only the writing differs. The sources given do not treat it as a reading.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "3:187:8",
+    "3:187:11"
+   ],
+   "title": "The covenant: 'you shall make it clear', or 'they shall'",
+   "category": "meaning",
+   "readings": [
+    {
+     "arabic": "لَتُبَيِّنُنَّهُۥ / تَكۡتُمُونَهُۥ",
+     "transmissions": [
+      "hafs",
+      "warsh",
+      "qalun"
+     ],
+     "english": "God took a covenant from those given the Scripture: \"You shall make it clear to people and not hide it.\" But they threw it behind their backs."
+    },
+    {
+     "arabic": "لَيُبَيِّنُنَّهُۥ / يَكۡتُمُونَهُۥ",
+     "transmissions": [
+      "shuba",
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "God took a covenant from those given the Scripture that they shall make it clear to people and not hide it. But they threw it behind their backs."
+    }
+   ],
+   "teachings": [
+    1,
+    2
+   ],
+   "tests": {
+    "context": {
+     "hit": true,
+     "note": "The verse goes on 'they threw it behind their backs'. al-Tabari and al-Baghawi both say this favours 'they'."
+    },
+    "one_speech": {
+     "hit": true,
+     "note": "The terms of one covenant are given as spoken words in one and as a report in the other."
+    },
+    "speaker": {
+     "hit": true,
+     "note": "The People of the Book are addressed in one and spoken about in the other."
+    },
+    "opposites": {
+     "hit": false,
+     "note": "The duty is the same."
+    },
+    "god": {
+     "hit": false,
+     "note": "God takes the covenant in both."
+    },
+    "escape_hatch": {
+     "hit": true,
+     "note": "The defence says both wordings were sent down, each like a verse of its own. That usually leans on the seven ahruf, but al-Tabari holds that differences inside one written form are not what the seven-ahruf hadith speaks of, so the two Muslim explanations clash."
+    },
+    "chain": {
+     "hit": true,
+     "note": "al-Tabari calls both widespread, but prefers 'they', which is not the reading of Hafs or Nafi. Asim's two transmitters differ here."
+    },
+    "hearer": {
+     "hit": true,
+     "note": "'You' against 'they' shows in print and in translation."
+    }
+   },
+   "muslim_answer": {
+    "quote": "أنهما قراءتان صحيحة وجوههما، مستفيضتان في قراءة الإسلام، غير مختلفتي المعاني، فبأيتهما قرأ القارئ فقد أصاب الحق والصواب في ذلك",
+    "source": "tabari-3.txt",
+    "page": "PageV06P298",
+    "english": "They are two readings whose grounds are sound, widespread in the reading of Islam, not different in meanings; with whichever a reader reads, he has hit what is true and right."
+   },
+   "other_quotes": [
+    {
+     "quote": "ولو كان الأول بمعنى الخطاب لكان أن يقال: فنبذتموه وراء ظهوركم، أولى من أن يقال: فنبذوه وراء ظهورهم",
+     "source": "tabari-3.txt",
+     "page": "PageV06P298",
+     "english": "Had the first been in the sense of address, it would have been more fitting to say \"you threw it behind your backs\" than \"they threw it behind their backs\".",
+     "shows": "al-Tabari's reason for ranking 'they' above the reading of Hafs."
+    },
+    {
+     "quote": "وقرأ الآخرون بالتاء فيها على إضمار القول",
+     "source": "baghawi-3.txt",
+     "page": "PageV02P149",
+     "english": "The others read \"you\" in it, with \"He said\" understood.",
+     "shows": "How the reading \"you\" is explained."
+    },
+    {
+     "quote": "فأما ما كان من اختلاف القراءة، في رفع حرف وجره ونصبه، وتسكين حرف وتحريكه ونقل حرف إلى آخر، مع اتفاق الصورة، فمن معنى قول النبي صلى الله عليه وسلم: «أمرت أن أقرأ القرآن على سبعة أحرف» بمعزل",
+     "source": "books/tabari.txt",
+     "page": "PageV01P060",
+     "english": "As for differences of reading in the ending of a word, in a letter being vowelled or unvowelled, or in one letter changed for another while the written form stays the same, these stand apart from the meaning of the Prophet's words, \"I was commanded to recite the Qur'an in seven ahruf.\"",
+     "shows": "Shows that the seven ahruf cannot, on al-Tabari's view, explain a difference like this one."
+    }
+   ],
+   "grade": "C",
+   "reason": "One reading quotes God's words to them; the other reports the same duty. The duty does not change, and al-Tabari says both are sound, widespread and not different in meaning. The pressure is that he still prefers 'they', because 'they threw it' does not follow well on 'you'. A change from quoting to reporting is ordinary speech, so the defence holds.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "3:188:2",
+    "3:188:14"
+   ],
+   "title": "'Do not think' them safe, or 'let them not think' themselves safe",
+   "category": "meaning",
+   "readings": [
+    {
+     "arabic": "تَحۡسَبَنَّ / تَحۡسَبَنَّهُم",
+     "transmissions": [
+      "hafs",
+      "shuba"
+     ],
+     "english": "Do not think (Muhammad) that those who rejoice in what they have done... do not think them safe from the punishment."
+    },
+    {
+     "arabic": "يَحْسِبَنَّ / تَحْسِبَنَّهُم",
+     "transmissions": [
+      "warsh",
+      "qalun"
+     ],
+     "english": "Let not those who rejoice in what they have done think... so do not think (Muhammad) them safe from the punishment."
+    },
+    {
+     "arabic": "يَحۡسِبَنَّ / يَحۡسِبُنَّهُم",
+     "transmissions": [
+      "duri",
+      "susi",
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "Let not those who rejoice in what they have done think... let them not think themselves safe from the punishment."
+    }
+   ],
+   "teachings": [
+    1,
+    2,
+    8
+   ],
+   "tests": {
+    "context": {
+     "hit": false,
+     "note": "The words 'theirs is a painful punishment' suit all three."
+    },
+    "one_speech": {
+     "hit": true,
+     "note": "One sentence comes in three versions among these eight transmissions."
+    },
+    "speaker": {
+     "hit": true,
+     "note": "Who is warned changes: Muhammad, the boasters, or first one and then the other."
+    },
+    "opposites": {
+     "hit": false,
+     "note": "All three say that they will not escape."
+    },
+    "god": {
+     "hit": false,
+     "note": "Nothing is said of God that changes."
+    },
+    "escape_hatch": {
+     "hit": true,
+     "note": "The defence says both wordings were sent down, each like a verse of its own. That usually leans on the seven ahruf, but al-Tabari holds that differences inside one written form are not what the seven-ahruf hadith speaks of, so the two Muslim explanations clash."
+    },
+    "chain": {
+     "hit": true,
+     "note": "Each version has support among the seven, and al-Tabari explains only 'do not think, Muhammad' without mentioning another. Ibn Masud is reported to have read the verse without the second 'do not think them' at all."
+    },
+    "hearer": {
+     "hit": true,
+     "note": "'Do not think' against 'let them not think' shows in print and in translation."
+    }
+   },
+   "muslim_answer": {
+    "quote": "أي: لا تحسبن يا محمد الفارحين وقرأ الآخرون بالياء \"لا يحسبن\" الفارحون فرحهم منجيا لهم من العذاب",
+    "source": "baghawi-3.txt",
+    "page": "PageV02P150",
+    "english": "That is: do not think, Muhammad, of those who rejoice...; and the others read \"let not those who rejoice think\" that their rejoicing will save them from the punishment."
+   },
+   "other_quotes": [
+    {
+     "quote": "بالياء وضم الباء خبرا عن الفارحين، أي فلا يحسبن أنفسهم، وقرأ الآخرون بالتاء وفتح الباء أي: فلا تحسبنهم يا محمد وأعاد قوله {فلا تحسبنهم} تأكيدا",
+     "source": "baghawi-3.txt",
+     "page": "PageV02P150",
+     "english": "(Ibn Kathir and Abu Amr read the second) with \"they\" and \"u\" on the b, as a report about those who rejoice, that is, let them not think themselves; and the others with \"you\" and \"a\", that is, do not think them, Muhammad; and He repeated \"do not think them\" for emphasis.",
+     "shows": "The defence of the second word in each reading."
+    },
+    {
+     "quote": "لا تحسبن يا محمد الذين يفرحون بما أتوا من كتمانهم الناس أمرك",
+     "source": "tabari-3.txt",
+     "page": "PageV06P307",
+     "english": "Do not think, Muhammad, that those who rejoice in what they did, in hiding your matter from the people...",
+     "shows": "al-Tabari takes Muhammad as the one addressed."
+    },
+    {
+     "quote": "إذ كل قراءة منها مع الأخرى بمنزلة الآية مع الآية يجب الإيمان بها كلها",
+     "source": "books/nashr.txt",
+     "page": "PageV01P051",
+     "english": "Each reading stands to the other as one verse stands to another verse; all of them must be believed.",
+     "shows": "The general Muslim answer that both wordings stand together."
+    },
+    {
+     "quote": "فأما ما كان من اختلاف القراءة، في رفع حرف وجره ونصبه، وتسكين حرف وتحريكه ونقل حرف إلى آخر، مع اتفاق الصورة، فمن معنى قول النبي صلى الله عليه وسلم: «أمرت أن أقرأ القرآن على سبعة أحرف» بمعزل",
+     "source": "books/tabari.txt",
+     "page": "PageV01P060",
+     "english": "As for differences of reading in the ending of a word, in a letter being vowelled or unvowelled, or in one letter changed for another while the written form stays the same, these stand apart from the meaning of the Prophet's words, \"I was commanded to recite the Qur'an in seven ahruf.\"",
+     "shows": "Shows that the seven ahruf cannot, on al-Tabari's view, explain a difference like this one."
+    }
+   ],
+   "grade": "C",
+   "reason": "The warning goes to Muhammad in one reading, to the boasters in another, and to both in turn in Nafi's. The verdict is the same in all three: they will not escape. al-Baghawi and Ibn Khalawayh explain the grammar of each, so the defence holds. One sentence has still come down with three different sets of people addressed.",
+   "confidence": "high"
+  },
+  {
+   "places": [
+    "3:195:26"
+   ],
+   "title": "'Were killed', or 'were killed in numbers'",
+   "category": "meaning",
+   "readings": [
+    {
+     "arabic": "وَقُتِلُواْ",
+     "transmissions": [
+      "hafs",
+      "shuba",
+      "warsh",
+      "qalun",
+      "duri",
+      "susi"
+     ],
+     "english": "They fought and were killed."
+    },
+    {
+     "arabic": "وَقُتِّلُواْ",
+     "transmissions": [
+      "bazzi",
+      "qunbul"
+     ],
+     "english": "They fought and were killed one after another (or: were cut to pieces)."
+    }
+   ],
+   "teachings": [
+    7
+   ],
+   "tests": {
+    "context": {
+     "hit": false,
+     "note": "The passage does not favour either."
+    },
+    "one_speech": {
+     "hit": true,
+     "note": "God's own promise in the first person comes with a plain verb in one and a stronger one in the other. The sense hardly moves."
+    },
+    "speaker": {
+     "hit": false,
+     "note": "No change."
+    },
+    "opposites": {
+     "hit": false,
+     "note": "The stronger includes the plainer."
+    },
+    "god": {
+     "hit": false,
+     "note": "The promise is the same."
+    },
+    "escape_hatch": {
+     "hit": false,
+     "note": "The meanings agree, so neither is needed."
+    },
+    "chain": {
+     "hit": true,
+     "note": "al-Tabari says of what lies outside his two readings, the doubled one included, 'it is deviant' (shadhdh). It is the reading of two of the seven."
+    },
+    "hearer": {
+     "hit": false,
+     "note": "One doubled letter; few translations would show it."
+    }
+   },
+   "muslim_answer": {
+    "quote": "وقولنا) وصح سندها، فإنا نعني به أن يروي تلك القراءة العدل الضابط عن مثله كذا حتى تنتهي",
+    "source": "books/nashr.txt",
+    "page": "PageV01P013",
+    "english": "(Our words \"and its chain is sound\") mean that an upright and exact man relates that reading from another like him, and so on to its end."
+   },
+   "other_quotes": [
+    {
+     "quote": "لأنها القراءة المنقولة نقل وراثة، وما عداهما فشاذ",
+     "source": "tabari-3.txt",
+     "page": "PageV06P324",
+     "english": "Because it is the reading handed down by inheritance; and whatever is outside these two is deviant.",
+     "shows": "al-Tabari calls a reading of two of the seven deviant."
+    },
+    {
+     "quote": "والقراءة التي لا أستجيز أن أعدوها إحدى هاتين القراءتين",
+     "source": "tabari-3.txt",
+     "page": "PageV06P324",
+     "english": "The reading that I do not allow myself to go beyond is one of these two.",
+     "shows": "He would not read it himself. His two are \"they fought and were killed\", light, and \"they were killed and fought\", light."
+    },
+    {
+     "quote": "بتشديد قتلوا، بمعنى: أنهم قاتلوا المشركين، وقتلهم المشركون بعضا بعد بعض وقتلا بعد قتل",
+     "source": "tabari-3.txt",
+     "page": "PageV06P324",
+     "english": "(Others read it) with the t doubled, meaning that they fought the idolaters and the idolaters killed them, some after others and killing after killing.",
+     "shows": "al-Tabari knew the doubled reading and is not merely silent about it."
+    },
+    {
+     "quote": "فقرأ ابن كثير وابن عامر {وقاتلوا وقتلوا} مشددة التاء",
+     "source": "sabca-3.txt",
+     "page": "PageV01P221",
+     "english": "Ibn Kathir and Ibn Amir read \"and they fought and were killed\" with the t doubled.",
+     "shows": "It is the reading of two of the seven."
+    },
+    {
+     "quote": "وإذا اشترطنا التواتر في كل حرف من حروف الخلاف انتفى كثير من أحرف الخلاف الثابت عن هؤلاء الأئمة السبعة وغيرهم",
+     "source": "books/nashr.txt",
+     "page": "PageV01P013",
+     "english": "If we required mass transmission for every point of difference, many of the differences established from these seven imams and others would fall away.",
+     "shows": "Ibn al-Jazari admits that many readings of the seven lack mass transmission."
+    }
+   ],
+   "grade": "B",
+   "reason": "The meanings agree; the doubled form only adds force. The difficulty is with teaching 7. al-Tabari names the doubled reading and then says that everything outside his two is deviant and that he does not allow himself to go beyond them. Yet it is the reading of Ibn Kathir of Mecca and Ibn Amir of Damascus, two of the seven. Muslims answer that it has a sound chain and was later accepted. That is a real defence, but it has to set aside a leading early commentator, who treated as deviant a reading now said to come down by many chains.",
+   "confidence": "medium"
+  }
+ ],
+ "companion_readings": [
+  {
+   "place": "3:153",
+   "who": "Ubayy ibn Kab",
+   "quote": "وذكروا أن ذلك في قراءة أبي: «إذ تصعدون في الوادي»",
+   "source": "tabari-3.txt",
+   "page": "PageV06P146",
+   "english": "They said that in the reading of Ubayy it is: \"when you were going off in the valley.\" (The words \"in the valley\" are added.)"
+  },
+  {
+   "place": "3:161",
+   "who": "Ibn Masud",
+   "quote": "كان ابن مسعود يقرأ: {ما كان لنبي أن يغل}",
+   "source": "tabari-3.txt",
+   "page": "PageV06P195",
+   "english": "Ibn Masud used to read, \"It is not for a prophet to be defrauded.\" (No vowels in print; the passive is inferred from the reply of Ibn Abbas.)"
+  },
+  {
+   "place": "3:171",
+   "who": "Ibn Masud (Abdullah)",
+   "quote": "بأنها في قراءة عبد الله: «وفضل، والله لا يضيع أجر المؤمنين»",
+   "source": "tabari-3.txt",
+   "page": "PageV06P239",
+   "english": "In the reading of Abdullah it is: \"and bounty; and God does not waste the reward of the believers.\" (The word \"that\" is absent.)"
+  },
+  {
+   "place": "3:171",
+   "who": "Ibn Masud (Abdullah)",
+   "quote": "ودليله قراءة عبد الله: (والله لا يضيع) بغير (إن)",
+   "source": "hujja-3.txt",
+   "page": "PageV01P116",
+   "english": "Its proof is the reading of Abdullah, \"and God does not waste\", without \"that\". (A second source for the same reading.)"
+  },
+  {
+   "place": "3:175",
+   "who": "Ubayy ibn Kab",
+   "quote": "أي يخوفكم بأوليائه، وكذلك هو في قراءة أبي بن كعب",
+   "source": "baghawi-3.txt",
+   "page": "PageV02P139",
+   "english": "That is, \"he frightens you with his allies\"; and so it is in the reading of Ubayy ibn Kab."
+  },
+  {
+   "place": "3:175",
+   "who": "Ibn Masud",
+   "quote": "يدل عليه قراءة عبد الله بن مسعود \"يخوفكم أولياءه\"",
+   "source": "baghawi-3.txt",
+   "page": "PageV02P139",
+   "english": "This is shown by the reading of Abdullah ibn Masud, \"he makes you fear his allies\". (The word \"you\" is added.)"
+  },
+  {
+   "place": "3:181",
+   "who": "Ibn Masud (Abdullah)",
+   "quote": "يذكر أنها في قراءة عبد الله: «ويقال»",
+   "source": "tabari-3.txt",
+   "page": "PageV06P281",
+   "english": "It is said that in the reading of Abdullah it is \"and it will be said\" (where the text has \"and We shall say\")."
+  },
+  {
+   "place": "3:187",
+   "who": "Companions of Ibn Masud (Abdullah)",
+   "quote": "إن أصحاب عبد الله يقرءون: «وإذ أخذ ربك من الذين أوتوا الكتاب ميثاقهم»",
+   "source": "tabari-3.txt",
+   "page": "PageV06P297",
+   "english": "(Said ibn Jubayr to Ibn Abbas:) \"The companions of Abdullah read: And when your Lord took from those given the Scripture their covenant.\""
+  },
+  {
+   "place": "3:187",
+   "who": "Companions of Ibn Masud (Abdullah)",
+   "quote": "الذين أوتوا الكتاب «وإذ أخذ الله ميثاق النبيين»",
+   "source": "tabari-3.txt",
+   "page": "PageV06P297",
+   "english": "(They read, in place of \"the covenant of) those given the Scripture\": \"And when God took the covenant of the prophets.\""
+  },
+  {
+   "place": "3:188",
+   "who": "Ibn Masud",
+   "quote": "وفي حرف عبد الله بن مسعود {لا تحسبن الذين يفرحون بما أتوا ويحبون أن يحمدوا بما لم يفعلوا بمفازة من العذاب} غير تكرار",
+   "source": "baghawi-3.txt",
+   "page": "PageV02P150",
+   "english": "In the reading of Abdullah ibn Masud: \"Do not think that those who rejoice in what they have done and love to be praised for what they have not done are safe from the punishment\", without the repetition."
+  }
+ ]
+}

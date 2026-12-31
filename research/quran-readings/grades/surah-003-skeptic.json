@@ -1,0 +1,367 @@
+{
+ "rulings": [
+  {
+   "place": "3:13:15",
+   "grade_before": "B",
+   "grade_after": "C",
+   "muslim_case": "Both al-Tabari and al-Baghawi give the reading with \"you\" one plain sense: the Jews, who are the ones addressed in \"there was a sign for you\", are told that they saw the pagans as twice the Muslims. The quarrel over who saw whom belongs to the reading with \"they\", which al-Baghawi says the scholars explained in several ways; one of those ways even makes the Jews the seers, so that the two readings name the same people. al-Tabari only calls \"they\" the better reading and does not forbid \"you\". Qatada's remark is printed without vowels, straight after a third, rarer reading, and is one man's argument from style.",
+   "quotes": [
+    {
+     "quote": "فقرأته قراء أهل المدينة: (ترونهم) بالتاء، بمعنى: قد كان لكم أيها اليهود آية في فئتين التقتا",
+     "source": "tabari-3.txt",
+     "page": "V05P244",
+     "english": "The readers of Medina read it \"you see them\", with ta, meaning: there was a sign for you, O Jews, in two parties that met."
+    },
+    {
+     "quote": "قرأ أهل المدينة ويعقوب بالتاء يعني ترون يا معشر اليهود أهل مكة مثلي المسلمين",
+     "source": "baghawi-3.txt",
+     "page": "V02P014",
+     "english": "The people of Medina and Yaqub read it with ta, meaning: you, O Jews, see the people of Mecca as twice the Muslims."
+    },
+    {
+     "quote": "وقرأ الآخرون بالياء، واختلفوا في وجهه",
+     "source": "baghawi-3.txt",
+     "page": "V02P014",
+     "english": "The others read it with ya, and they differed over how to take it."
+    },
+    {
+     "quote": "فحسن أن يخاطب مرة ويخبر عنهم على وجه الخبر مرة أخرى",
+     "source": "tabari-3.txt",
+     "page": "V05P250",
+     "english": "so it was fitting to address them at one time and to speak about them at another (a view that makes the Jews the seers under \"they\" as well)."
+    },
+    {
+     "quote": "وأولى هذه القراءات بالصواب قراءة من قرأ: {يرونهم} [آل عمران: 13] بالياء",
+     "source": "tabari-3.txt",
+     "page": "V05P251",
+     "english": "The reading with the best claim to be correct is \"they see them\", with ya (a preference, not a ban)."
+    }
+   ],
+   "reason": "The readings differ in who sees: \"they\" (most often the Muslims) or \"you\" (the Jews addressed). Neither denies the other, and al-Tabari and al-Baghawi agree on the sense of \"you\"; the rival explanations, and al-Tabari's appeal to 8:44, concern the reading with \"they\", not the difference between the readings. al-Tabari prefers \"they\" without rejecting \"you\", which Nafi, Abu Jafar and Yaqub read. Qatada's reported objection is a point of style, printed without vowels after a rarer form, and the puzzle over the number belongs to both readings.",
+   "confidence": "medium"
+  },
+  {
+   "place": "3:36:11",
+   "grade_before": "B",
+   "grade_after": "C",
+   "muslim_case": "Both statements are true together: she said that God knew best what she had borne, and God says the same of her. Ibn al-Jazari answers the like case of Moses and Pharaoh (17:102) in this way, and al-Tabari himself reads the verse as passing from God's words back to hers, so a change of speaker inside the verse is nothing strange. The reading is not one man's: Ibn Mujahid and Ibn al-Jazari give it to Ibn Amir of Damascus, to Asim through Shuba, and to Yaqub. al-Tabari's word shadhdh measures how far a reading had spread among the readers he knew; it is his own choice, made before the seven were fixed.",
+   "quotes": [
+    {
+     "quote": "وقرأ عاصم في رواية أبي بكر وابن عامر {بما وضعت} بضم التاء وإسكان العين",
+     "source": "sabca-3.txt",
+     "page": "V01P204",
+     "english": "Asim in the transmission of Abu Bakr (Shuba), and Ibn Amir, read \"what I bore\", with u on the ta."
+    },
+    {
+     "quote": "فقرأ ابن عامر ويعقوب وأبو بكر بإسكان العين وضم التاء",
+     "source": "nashr-3.txt",
+     "page": "V02P239",
+     "english": "Ibn Amir, Yaqub and Abu Bakr read it with no vowel on the ayn and u on the ta."
+    },
+    {
+     "quote": "ثم رجع جل ذكره إلى الخبر عن قولها",
+     "source": "tabari-3.txt",
+     "page": "V05P336",
+     "english": "then He, exalted, went back to reporting her words (al-Tabari on the majority reading)."
+    },
+    {
+     "quote": "فأخبر موسى - عليه السلام - عن نفسه بالعلم بذلك",
+     "source": "books/nashr.txt",
+     "page": "V01P051",
+     "english": "so Moses, peace be on him, spoke of himself as knowing it (Ibn al-Jazari on \"I have known\" at 17:102)."
+    },
+    {
+     "quote": "فليس في شيء من القراءات تناف ولا تضاد ولا تناقض",
+     "source": "books/nashr.txt",
+     "page": "V01P051",
+     "english": "So in none of the readings is there incompatibility, opposition or contradiction."
+    }
+   ],
+   "reason": "The speaker of one clause changes, from God to Mary's mother, but both readings say the same thing of God and neither denies the other. The defence that both are true holds, and it is the answer Ibn al-Jazari gives for 17:102. al-Tabari does call the reading with \"I\" aberrant and will not set it against the majority; that is a real witness that he did not count it widespread, but it is read by Ibn Amir, by Asim through Shuba and by Yaqub, so it does not rest on one chain. His refusals of readings now held canonical are better weighed together as one finding than graded B at each place.",
+   "confidence": "medium"
+  },
+  {
+   "place": "3:73:12",
+   "grade_before": "B",
+   "grade_after": "C",
+   "muslim_case": "The sense of Ibn Kathir's question is not new with his reading. al-Tabari reports it from Qatada and al-Rabi as one explanation of the ordinary reading: God tells the Jews that they envied others when a Book like theirs was sent. So a Muslim who follows Qatada has God speaking in both readings, the one as a statement and the other as a rebuking question, as Ibn Khalawayh says. al-Tabari's hard words are about the rival explanations of the ordinary reading; he does not mention Ibn Kathir's reading here at all.",
+   "quotes": [
+    {
+     "quote": "لما أنزل الله كتابا مثل كتابكم، وبعث نبيا مثل نبيكم حسدتموهم على ذلك",
+     "source": "tabari-3.txt",
+     "page": "V05P504",
+     "english": "(Qatada:) When God sent down a Book like your Book and raised a prophet like your prophet, you envied them for it."
+    },
+    {
+     "quote": "هذا قول قتادة والربيع وقالا هذا من قول الله تعالى",
+     "source": "baghawi-3.txt",
+     "page": "V02P055",
+     "english": "This is the view of Qatada and al-Rabi, and they said that this is part of what God says."
+    },
+    {
+     "quote": "أنه أراد: التقرير والتوبيخ بلفظ الاستفهام",
+     "source": "hujja-3.txt",
+     "page": "V01P110",
+     "english": "that he meant to make them admit it and to rebuke them, in the form of a question."
+    },
+    {
+     "quote": "وإنما اخترنا ذلك من سائر الأقوال التي ذكرناها",
+     "source": "tabari-3.txt",
+     "page": "V05P507",
+     "english": "We chose this out of all the views we have mentioned (his verdict is on explanations of the one reading, not on Ibn Kathir's)."
+    }
+   ],
+   "reason": "Ibn Kathir alone of the seven reads the clause as a question; the rest read a statement. The verse is hard in both readings, and the dispute over who speaks the clause is a dispute among commentators on the ordinary reading, so it is not caused by the difference. The question's sense (a rebuke of the Jews' envy) is the one al-Tabari reports from Qatada and al-Rabi for the ordinary reading, so the two readings meet on that view. al-Tabari calls the views he does not choose forced, but he says nothing of Ibn Kathir's reading at this verse.",
+   "confidence": "medium"
+  },
+  {
+   "place": "3:133:1",
+   "grade_before": "B",
+   "grade_after": "B",
+   "muslim_case": "Ibn al-Jazari, with what he calls the great body of scholars, holds that Uthman's copies carry all of the seven ahruf that their writing can bear. The Companions wrote in them what they were sure was Qur'an, and where two forms were both sure they put one in some copies and the other in others; each city then read what its copy held, as taught by Companions who had it from the Prophet. al-Tabari himself knows such differences between the copies (at 3:184 and 40:26) and accepts both forms as well-known readings. The sense is the same with or without \"and\".",
+   "quotes": [
+    {
+     "quote": "وقرأ كل أهل مصر بما في مصحفهم، وتلقوا ما فيه عن الصحابة الذين تلقوه من في رسول الله",
+     "source": "books/nashr.txt",
+     "page": "V01P008",
+     "english": "The people of each city read what was in their copy, and received what was in it from the Companions, who received it from the mouth of the Messenger of God."
+    },
+    {
+     "quote": "وما تحققوا صحته عن النبي - صلى الله عليه وسلم - مما لم ينسخ، وإن لم تكن داخلة في العرضة الأخيرة",
+     "source": "books/nashr.txt",
+     "page": "V01P032",
+     "english": "and what they were sure was sound from the Prophet and not abrogated, even if it was not part of the last review."
+    },
+    {
+     "quote": "(وأن يظهر في الأرض الفساد) بغير ألف، وكذلك ذلك في مصاحف أهل المدينة",
+     "source": "books/tabari.txt",
+     "page": "V20P309",
+     "english": "\"and that he cause corruption to appear in the land\", without the alif, and so it is in the copies of the people of Medina (al-Tabari at 40:26; he goes on to call this and the Kufan form two well-known readings)."
+    },
+    {
+     "quote": "فأرسل عثمان إلى حفصة أن أرسلي إلينا بالصحف ننسخها ثم نردها إليك",
+     "source": "books/nashr.txt",
+     "page": "V01P007",
+     "english": "So Uthman sent to Hafsa: send us the sheets, that we may copy them and then return them to you (against the defence: the copies were made from one set of sheets)."
+    },
+    {
+     "quote": "وترك ما خالفها من زيادة ونقص وإبدال كلمة بأخرى",
+     "source": "books/nashr.txt",
+     "page": "V01P007",
+     "english": "and (the community agreed) to leave what differs from them by addition, omission or the change of one word for another (against the defence: the copies differ from one another in just this way)."
+    }
+   ],
+   "reason": "The meaning is the same; the grade is for the text. The letter \"and\" stands in some of Uthman's copies and is missing from those of Medina and Syria, as Ibn Mujahid and Ibn al-Jazari both say. The defence is that both forms were taught by the Prophet and were shared out among the copies on purpose, and al-Tabari too accepts such differences elsewhere. It stays strained because these sources give no report that the Prophet recited both forms or that Uthman ordered them shared out; Ibn al-Jazari's own account has the copies made from Hafsa's one set of sheets and written to the wording of the last review, and he then explains their differences by wording from outside that review.",
+   "confidence": "medium"
+  },
+  {
+   "place": "3:157:14",
+   "grade_before": "B",
+   "grade_after": "B",
+   "muslim_case": "Ibn al-Jazari does not ask that each point of difference come by many chains. A reading is sound when an upright and exact man relates it from another like him, it is well known to the masters of the art, and it fits the writing and good Arabic; Hafs's reading does. He adds that to demand many chains for every such point would remove much of what is established from the seven, and Abu Shama calls the claim that every single item from the seven is mass-transmitted a saying of later reciters and imitators. The sense fits either way, and Ibn Ishaq's comment in al-Tabari is worded with \"they\", which suggests the form was known apart from Hafs.",
+   "quotes": [
+    {
+     "quote": "فإنا نعني به أن يروي تلك القراءة العدل الضابط عن مثله كذا حتى تنتهي، وتكون مع ذلك مشهورة عند",
+     "source": "books/nashr.txt",
+     "page": "V01P013",
+     "english": "we mean that an upright and exact man relates that reading from another like him, and so on to its end, and that it is also well known among (the masters of this art)."
+    },
+    {
+     "quote": "وقد شاع على ألسنة جماعة من المقرئين المتأخرين وغيرهم من المقلدين أن القراءات السبع كلها متواترة",
+     "source": "books/nashr.txt",
+     "page": "V01P013",
+     "english": "(Abu Shama:) It has spread on the tongues of a group of the later reciters, and of others who only follow, that the seven readings are all mass-transmitted."
+    },
+    {
+     "quote": "وقد كنت قبل أجنح إلى هذا القول، ثم ظهر فساده",
+     "source": "books/nashr.txt",
+     "page": "V01P013",
+     "english": "I used to lean to this view (that many chains are required); then its unsoundness became plain."
+    },
+    {
+     "quote": "كلهم قرأ / خير مما تجمعون / بالتاء إلا عاصما في رواية حفص فإنه قرأ بالياء ولم يروها غيره",
+     "source": "sabca-3.txt",
+     "page": "V01P218",
+     "english": "All of them read \"better than what you gather\", with ta, except Asim in the transmission of Hafs, who read it with ya; and no one but he related it."
+    }
+   ],
+   "reason": "The two senses agree: God's mercy is better than what you, or they, gather. The grade rests on teaching 7 alone. Ibn Mujahid says no one but Hafs related \"they gather\", Ibn al-Jazari finds no one else among the ten, and Shuba relates \"you gather\" from the same teacher. The Muslim answer is sound by Ibn al-Jazari's own rule, that one sound and well-known chain is enough; but it answers by giving up \"many chains\" for this wording, so against the teaching as it is commonly stated the defence is strained.",
+   "confidence": "medium"
+  },
+  {
+   "place": "3:161:5",
+   "grade_before": "B",
+   "grade_after": "C",
+   "muslim_case": "al-Tabari says the passive is the reading of most readers of Medina and Kufa, and he reports al-Hasan, Qatada and al-Rabi explaining it. \"It is not for a prophet\" is a ban or a denial of fitness in both readings: al-Tabari glosses the active as \"it does not befit a prophet\". Read so, the passive forbids defrauding a prophet, or charging him with fraud, and the second sense suits the very event Ibn Abbas names, the red cloth some thought the Prophet had taken. The retort that a prophet is in fact defrauded and killed answers a statement of fact, which the passive need not be. Ibn al-Jazari lists pairs of active and passive with different subjects among the differences that do not contradict, and recalls that the Prophet told Companions who disputed each other's readings that each had been sent down so.",
+   "quotes": [
+    {
+     "quote": "وهي قراءة عظم قراء أهل المدينة والكوفة",
+     "source": "tabari-3.txt",
+     "page": "V06P198",
+     "english": "and it is the reading of the greater part of the readers of Medina and Kufa (al-Tabari on the passive)."
+    },
+    {
+     "quote": "وما كان لنبي أن يتهم بالغلول فيخون ويسرق",
+     "source": "tabari-3.txt",
+     "page": "V06P199",
+     "english": "It is not for a prophet to be charged with fraud, as one who betrays and steals."
+    },
+    {
+     "quote": "ما ينبغي لنبي أن يكون غالا",
+     "source": "tabari-3.txt",
+     "page": "V06P197",
+     "english": "it does not befit a prophet to be one who defrauds (al-Tabari's gloss of the active)."
+    },
+    {
+     "quote": "وكذا (للذين هاجروا من بعد ما فتنوا، وفتنوا) بالتسمية والتجهيل",
+     "source": "books/nashr.txt",
+     "page": "V01P050",
+     "english": "and likewise \"those who emigrated after they were persecuted / after they persecuted\", in the active and the passive (among differences that meet without contradiction)."
+    },
+    {
+     "quote": "قراءة كل من المختلفين، وقطع بأنها كذلك أنزلت من عند الله",
+     "source": "books/nashr.txt",
+     "page": "V01P052",
+     "english": "(the Prophet approved) the reading of each of those who differed, and declared that so it was sent down from God."
+    }
+   ],
+   "reason": "One reading says a prophet does not defraud; the other that he is not to be defrauded, or not to be charged with fraud. Both can be true, and on the last sense they speak to the same event. Reports in al-Tabari have Ibn Abbas and Said ibn Jubayr set the passive aside because prophets are in fact defrauded and killed, and al-Tabari prefers the active from the context; but he names the passive as the reading of most readers of Medina and Kufa and does not call it wrong, and the retort does not touch the passive read as a ban. The report of Ibn Abbas's reply, as printed, stops at al-Amash and has no vowels, and these sources do not weigh its chain.",
+   "confidence": "medium"
+  },
+  {
+   "place": "3:195:26",
+   "grade_before": "B",
+   "grade_after": "C",
+   "muslim_case": "The doubled form only adds force or number to \"were killed\", so nothing in the promise changes. It is the reading of the chief readers of two cities, Ibn Kathir of Mecca and Ibn Amir of Damascus, and Ibn al-Jazari hands down Ibn Amir's own rule for it: whatever killing is in God's way is read doubled. al-Tabari's ground for calling it aberrant is spread among the readers he knew, which is his own measure of choice; he wrote before the seven were fixed, and Ibn Mujahid, his contemporary, counted both men among them.",
+   "quotes": [
+    {
+     "quote": "وروينا عن ابن عامر أنه قال: ما كان من القتل في سبيل الله فهو بالتشديد",
+     "source": "nashr-3.txt",
+     "page": "V02P243",
+     "english": "We have it related from Ibn Amir that he said: whatever killing is in the way of God is read with the doubled letter."
+    },
+    {
+     "quote": "فشدد التاء فيهما ابن كثير، وابن عامر",
+     "source": "nashr-3.txt",
+     "page": "V02P243",
+     "english": "Ibn Kathir and Ibn Amir doubled the t in both."
+    },
+    {
+     "quote": "وقال الحسن: يعني أنهم قطعوا في المعركة",
+     "source": "baghawi-3.txt",
+     "page": "V02P154",
+     "english": "al-Hasan said: it means that they were cut to pieces in the battle."
+    },
+    {
+     "quote": "لاستفاضة القراءة بكل واحدة منهما في قراء الإسلام مع اتفاق معنييهما",
+     "source": "tabari-3.txt",
+     "page": "V06P324",
+     "english": "because each of the two is widespread among the readers of Islam and their meanings agree (al-Tabari's ground for his two readings)."
+    }
+   ],
+   "reason": "The sense hardly moves: \"were killed\" against \"were killed in numbers\". al-Tabari names the doubled reading, calls what lies outside his two readings aberrant and will not read it, which shows he did not count it widespread. But it is the reading of the imams of Mecca and Damascus, with Ibn Amir's own rule for it handed down, so it does not rest on one chain and the defence holds. al-Tabari's refusals of readings now held canonical are better weighed together as one finding than graded B at each place.",
+   "confidence": "medium"
+  },
+  {
+   "place": "3:15:19",
+   "grade_before": "C",
+   "grade_after": "D",
+   "muslim_case": "The two forms are one word with one meaning, and the written text is the same for both. Uthman's order about Quraysh's tongue, as Ibn al-Jazari reports it, was for the scribes when they differed over how to write; the copies carried no vowels, so the order does not reach a difference of vowel.",
+   "quotes": [
+    {
+     "quote": "وجردت هذه المصاحف جميعها من النقط والشكل ليحتملها ما صح نقله وثبت تلاوته عن النبي",
+     "source": "books/nashr.txt",
+     "page": "V01P007",
+     "english": "All these copies were left bare of dots and vowel signs, so that they could carry what was soundly handed down and established as recited from the Prophet."
+    }
+   ],
+   "reason": "Ridwan and rudwan are two forms of one word, as al-Baghawi says, and no sentence changes. al-Tabari gives rudwan to the tribe of Qays, but Uthman's order to write in Quraysh's tongue was about writing, and the unvowelled text is the same for both forms. By the definitions this is D: the meaning is the same and no teaching is touched once the defence is heard. Whether non-Quraysh forms in recitation press teaching 6 is a question for the readings as a whole, not for this place.",
+   "confidence": "medium"
+  },
+  {
+   "place": "3:97:13",
+   "grade_before": "C",
+   "grade_after": "D",
+   "muslim_case": "Hijj and hajj are two tribal forms of one word, with one meaning and one law, and al-Tabari says a reader is right with either. The written text is the same, and Uthman's order was about writing.",
+   "quotes": [
+    {
+     "quote": "وجردت هذه المصاحف جميعها من النقط والشكل ليحتملها ما صح نقله وثبت تلاوته عن النبي",
+     "source": "books/nashr.txt",
+     "page": "V01P007",
+     "english": "All these copies were left bare of dots and vowel signs, so that they could carry what was soundly handed down and established as recited from the Prophet."
+    }
+   ],
+   "reason": "al-Tabari and al-Baghawi both say the two forms have one meaning, so the law and the sense are the same. That Hafs has the form al-Tabari gives to Najd does not touch Uthman's order, which was about how to write, since the unvowelled text carries both forms. By the definitions this is D.",
+   "confidence": "medium"
+  },
+  {
+   "place": "3:80:8",
+   "grade_before": "C",
+   "grade_after": "D",
+   "muslim_case": "The meaning is the same. Ibn al-Jazari answers al-Mubarrad from the usage of Tamim, and al-Dani says the dropped vowel is the sounder in transmission and that readers follow what is handed down, not what is commonest in grammar.",
+   "quotes": [
+    {
+     "quote": "بل على الأثبت في الأثر والأصح في النقل والرواية إذا ثبت عنهم لم يردها قياس عربية ولا فشو لغة",
+     "source": "books/nashr.txt",
+     "page": "V01P011",
+     "english": "(the readers go) by what is best established in report and soundest in transmission; when it is established from them, no rule of grammar and no spread of usage overturns it (al-Dani)."
+    }
+   ],
+   "reason": "The verb means the same with or without its last vowel. al-Mubarrad called Abu Amr's form a mistake, but Ibn al-Jazari answers that it is the usage of Tamim and al-Dani that it is the sounder in transmission, and the entry itself finds that this defence holds. With the same meaning and a defence that holds, the definitions give D.",
+   "confidence": "high"
+  },
+  {
+   "place": "3:154:32",
+   "grade_before": "C",
+   "grade_after": "D",
+   "muslim_case": "al-Tabari himself says the reading is not wrong in meaning or in Arabic. It is the reading of Abu Amr, the imam of Basra, so it has its city's readers behind it, and Ibn al-Jazari does not require many chains for each point of difference.",
+   "quotes": [],
+   "reason": "The two constructions mean the same, as al-Tabari says. His remark that the reading was not widespread among the readers is his measure for choosing, not a charge against it, and it is the reading of Basra's imam. With the same meaning and a defence that holds, the definitions give D.",
+   "confidence": "high"
+  },
+  {
+   "place": "3:21:7",
+   "grade_before": "C",
+   "grade_after": "D",
+   "muslim_case": "Both forms mean \"prophet\", and both are good Arabic: al-Tabari says the hamza is the word's root form. Ibn Khalawayh, who quotes the saying \"I am not the nabi' of God\", gives it only to show that the hamza is heavy in Quraysh's speech, and he rejects neither reading.",
+   "quotes": [
+    {
+     "quote": "كأنه كره الهمز لأن قريشا",
+     "source": "books/hujja.txt",
+     "page": "V01P080",
+     "english": "as though he disliked the hamza because Quraysh (do not use it)."
+    },
+    {
+     "quote": "وأصله الهمز، لأنه من أنبأ عن الله",
+     "source": "books/tabari.txt",
+     "page": "V02P030",
+     "english": "Its root form has the hamza, because it comes from \"he brought news from God\"."
+    }
+   ],
+   "reason": "The word means \"prophet\" with or without the hamza, so no sentence changes. Ibn Khalawayh quotes a saying of Muhammad against the hamza, with no chain, and takes it as a dislike of a sound that Quraysh did not use, not as a denial of the word; he gives an argument for each reading and rejects neither. With the same meaning and that defence, the definitions give D. These sources do not weigh the saying's chain, and the wider question of non-Quraysh forms in recitation belongs to teaching 6 as a whole. (This ruling covers the entry for 3:21:7, 3:39:18, 3:68:8 and 3:79:9.)",
+   "confidence": "medium"
+  },
+  {
+   "place": "3:80:6",
+   "grade_before": "C",
+   "grade_after": "D",
+   "muslim_case": "Both forms mean \"prophet\", and both are good Arabic: al-Tabari says the hamza is the word's root form. Ibn Khalawayh, who quotes the saying \"I am not the nabi' of God\", gives it only to show that the hamza is heavy in Quraysh's speech, and he rejects neither reading.",
+   "quotes": [
+    {
+     "quote": "كأنه كره الهمز لأن قريشا",
+     "source": "books/hujja.txt",
+     "page": "V01P080",
+     "english": "as though he disliked the hamza because Quraysh (do not use it)."
+    },
+    {
+     "quote": "وأصله الهمز، لأنه من أنبأ عن الله",
+     "source": "books/tabari.txt",
+     "page": "V02P030",
+     "english": "Its root form has the hamza, because it comes from \"he brought news from God\"."
+    }
+   ],
+   "reason": "The word means \"prophet\" with or without the hamza, so no sentence changes. Ibn Khalawayh quotes a saying of Muhammad against the hamza, with no chain, and takes it as a dislike of a sound that Quraysh did not use, not as a denial of the word; he gives an argument for each reading and rejects neither. With the same meaning and that defence, the definitions give D. These sources do not weigh the saying's chain, and the wider question of non-Quraysh forms in recitation belongs to teaching 6 as a whole. (This ruling covers the entry for 3:80:6, 3:81:5 and 3:84:19.)",
+   "confidence": "medium"
+  }
+ ]
+}
