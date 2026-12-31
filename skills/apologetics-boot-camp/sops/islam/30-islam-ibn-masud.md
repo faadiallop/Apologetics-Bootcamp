@@ -160,6 +160,6 @@ What his side says:
 - Cancelled, one of the ahruf, or not mass transmitted: [IslamQA 446076](https://islamqa.info/ar/answers/446076) (Ibn Hajar, al-Tayyar, al-Baqillani)
 - Same meaning, and he later accepted: [IslamQA 271340](https://islamqa.info/ar/answers/271340)
 - Most companions read the longer wording, and Ali and Ibn Abbas the shorter: [Ibn Atiyya on 92:3](https://quran-tafsir.net/atia/sura92-aya3.html)
-- Some readings left out of Uthman's copy were explanation: [Yaqeen Institute](https://yaqeeninstitute.org/read/blog/the-uthmanic-codex-understanding-how-the-quran-was-preserved), reporting al-Baqillani
+- Some readings left out of Uthman's copy had explanation set beside the verses: [Yaqeen Institute](https://yaqeeninstitute.org/read/blog/the-uthmanic-codex-understanding-how-the-quran-was-preserved), reporting al-Baqillani
 - Today's wording comes through him: al-Anbari, in [al-Qurtubi on 92:3](https://quran.ksu.edu.sa/tafseer/qortobi/sura92-aya3.html)
 - Today's reading is the last review's: Samura, [al-Hakim 2940](https://en.tohed.com/hadith/mustadrak-hakim/2940/)
