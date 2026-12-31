@@ -1,0 +1,5579 @@
+{
+ "items": [
+  {
+   "places": [
+    "9:12:15"
+   ],
+   "hafs": "أَيۡمَٰنَ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "إِيمَٰنَ",
+     "readers": [
+      "ibnamir"
+     ],
+     "english": "they have no faith (or: give no safety)"
+    },
+    {
+     "arabic": "أَيۡمَٰنَ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "asim",
+      "hamza",
+      "kisai",
+      "abujafar",
+      "yaqub",
+      "khalaf"
+     ],
+     "english": "they have no oaths"
+    }
+   ],
+   "quote": "فقرأ ابن عامر بكسر الهمزة على أنه مصدره",
+   "note": ""
+  },
+  {
+   "places": [
+    "9:17:6"
+   ],
+   "hafs": "مَسَٰجِدَ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "مَسۡجِدَ",
+     "readers": [
+      "abuamr",
+      "yaqub",
+      "ibnkathir"
+     ],
+     "english": "to tend the mosque of God"
+    },
+    {
+     "arabic": "مَسَٰجِدَ",
+     "readers": [
+      "nafi",
+      "ibnamir",
+      "asim",
+      "hamza",
+      "kisai",
+      "abujafar",
+      "khalaf"
+     ],
+     "english": "to tend the mosques of God"
+    }
+   ],
+   "quote": "فقرأ البصريان، وابن كثير (مسجد الله) على التوحيد",
+   "note": ""
+  },
+  {
+   "places": [
+    "9:24:8"
+   ],
+   "hafs": "وَعَشِيرَتُكُمۡ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "وَعَشِيرَٰتُكُمۡ",
+     "readers": [
+      "asim/shuba"
+     ],
+     "english": "and your clans"
+    },
+    {
+     "arabic": "وَعَشِيرَتُكُمۡ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "asim/hafs",
+      "hamza",
+      "kisai",
+      "abujafar",
+      "yaqub",
+      "khalaf"
+     ],
+     "english": "and your clan"
+    }
+   ],
+   "quote": "وعشيرتكم، فروى أبو بكر بالألف على الجمع",
+   "note": ""
+  },
+  {
+   "places": [
+    "9:30:3"
+   ],
+   "hafs": "عُزَيۡرٌ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "عُزَيۡرٌ",
+     "readers": [
+      "asim",
+      "kisai",
+      "yaqub"
+     ],
+     "english": "Ezra is the son of God (with tanween)"
+    },
+    {
+     "arabic": "عُزَيۡرُ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "hamza",
+      "abujafar",
+      "khalaf"
+     ],
+     "english": "Ezra is the son of God (without tanween)"
+    }
+   ],
+   "quote": "فقرأ عاصم والكسائي ويعقوب، وكسره حالة الوصل",
+   "note": "The digital text has lost the word 'with tanween' for the first group; it follows from 'the rest read without tanween'."
+  },
+  {
+   "places": [
+    "9:36:7"
+   ],
+   "hafs": "عَشَرَ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "عَشۡرَ",
+     "readers": [
+      "abujafar"
+     ],
+     "english": "twelve months"
+    },
+    {
+     "arabic": "عَشَرَ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "asim",
+      "hamza",
+      "kisai",
+      "yaqub",
+      "khalaf"
+     ],
+     "english": "twelve months"
+    }
+   ],
+   "quote": "فقرأ أبو جعفر بإسكان العين من الثلاثة",
+   "note": "Same meaning; the vowel of the ayn is dropped."
+  },
+  {
+   "places": [
+    "12:4:9"
+   ],
+   "hafs": "عَشَرَ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "عَشۡرَ",
+     "readers": [
+      "abujafar"
+     ],
+     "english": "eleven stars"
+    },
+    {
+     "arabic": "عَشَرَ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "asim",
+      "hamza",
+      "kisai",
+      "yaqub",
+      "khalaf"
+     ],
+     "english": "eleven stars"
+    }
+   ],
+   "quote": "فقرأ أبو جعفر بإسكان العين من الثلاثة",
+   "note": "Same meaning; the vowel of the ayn is dropped."
+  },
+  {
+   "places": [
+    "74:30:3"
+   ],
+   "hafs": "عَشَرَ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "عَشۡرَ",
+     "readers": [
+      "abujafar"
+     ],
+     "english": "over it are nineteen"
+    },
+    {
+     "arabic": "عَشَرَ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "asim",
+      "hamza",
+      "kisai",
+      "yaqub",
+      "khalaf"
+     ],
+     "english": "over it are nineteen"
+    }
+   ],
+   "quote": "فقرأ أبو جعفر بإسكان العين من الثلاثة",
+   "note": "Same meaning; the vowel of the ayn is dropped."
+  },
+  {
+   "places": [
+    "9:37:6"
+   ],
+   "hafs": "يُضَلُّ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "يُضَلُّ",
+     "readers": [
+      "hamza",
+      "kisai",
+      "khalaf",
+      "asim/hafs"
+     ],
+     "english": "those who disbelieve are led astray by it"
+    },
+    {
+     "arabic": "يُضِلُّ",
+     "readers": [
+      "yaqub"
+     ],
+     "english": "he leads astray by it those who disbelieve (or: they lead others astray)"
+    },
+    {
+     "arabic": "يَضِلُّ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "asim/shuba",
+      "abujafar"
+     ],
+     "english": "those who disbelieve go astray by it"
+    }
+   ],
+   "quote": "فقرأ حمزة والكسائي وخلف وحفص بضم الياء وفتح الضاد، وقرأ يعقوب بضم الياء وكسر الضاد",
+   "note": ""
+  },
+  {
+   "places": [
+    "9:40:37"
+   ],
+   "hafs": "وَكَلِمَةُ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "وَكَلِمَةَ",
+     "readers": [
+      "yaqub"
+     ],
+     "english": "and he made the word of God the highest"
+    },
+    {
+     "arabic": "وَكَلِمَةُ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "asim",
+      "hamza",
+      "kisai",
+      "abujafar",
+      "khalaf"
+     ],
+     "english": "and the word of God is the highest"
+    }
+   ],
+   "quote": "فقرأ يعقوب بنصب تاء التأنيث",
+   "note": ""
+  },
+  {
+   "places": [
+    "9:54:4"
+   ],
+   "hafs": "تُقۡبَلَ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "يُقۡبَلَ",
+     "readers": [
+      "hamza",
+      "kisai",
+      "khalaf"
+     ],
+     "english": "that their gifts be accepted (masculine verb)"
+    },
+    {
+     "arabic": "تُقۡبَلَ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "asim",
+      "abujafar",
+      "yaqub"
+     ],
+     "english": "that their gifts be accepted (feminine verb)"
+    }
+   ],
+   "quote": "فقرأ حمزة والكسائي وخلف بالياء على التذكير، وقرأ الباقون بالتاء على التأنيث وما حكاه",
+   "note": "Al-Nashr calls Abu Ubayd's report of the masculine from Asim and Nafi a mistake."
+  },
+  {
+   "places": [
+    "9:57:7"
+   ],
+   "hafs": "مُدَّخَلٗا",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "مَدۡخَلٗا",
+     "readers": [
+      "yaqub"
+     ],
+     "english": "or a place to enter"
+    },
+    {
+     "arabic": "مُدَّخَلٗا",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "asim",
+      "hamza",
+      "kisai",
+      "abujafar",
+      "khalaf"
+     ],
+     "english": "or a place to squeeze into"
+    }
+   ],
+   "quote": "فقرأ يعقوب بفتح الميم، وإسكان الدال مخففة",
+   "note": ""
+  },
+  {
+   "places": [
+    "9:58:3"
+   ],
+   "hafs": "يَلۡمِزُكَ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "يَلۡمُزُكَ",
+     "readers": [
+      "yaqub"
+     ],
+     "english": "some find fault with you"
+    },
+    {
+     "arabic": "يَلۡمِزُكَ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "asim",
+      "hamza",
+      "kisai",
+      "abujafar",
+      "khalaf"
+     ],
+     "english": "some find fault with you"
+    }
+   ],
+   "quote": "فقرأ يعقوب بضم الميم من الثلاثة",
+   "note": "Same meaning; two vowels of one verb."
+  },
+  {
+   "places": [
+    "9:79:2"
+   ],
+   "hafs": "يَلۡمِزُونَ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "يَلۡمُزُونَ",
+     "readers": [
+      "yaqub"
+     ],
+     "english": "those who find fault"
+    },
+    {
+     "arabic": "يَلۡمِزُونَ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "asim",
+      "hamza",
+      "kisai",
+      "abujafar",
+      "khalaf"
+     ],
+     "english": "those who find fault"
+    }
+   ],
+   "quote": "فقرأ يعقوب بضم الميم من الثلاثة",
+   "note": "Same meaning; two vowels of one verb."
+  },
+  {
+   "places": [
+    "49:11:24"
+   ],
+   "hafs": "تَلۡمِزُوٓاْ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "تَلۡمُزُوٓاْ",
+     "readers": [
+      "yaqub"
+     ],
+     "english": "do not find fault with one another"
+    },
+    {
+     "arabic": "تَلۡمِزُوٓاْ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "asim",
+      "hamza",
+      "kisai",
+      "abujafar",
+      "khalaf"
+     ],
+     "english": "do not find fault with one another"
+    }
+   ],
+   "quote": "فقرأ يعقوب بضم الميم من الثلاثة",
+   "note": "Same meaning; two vowels of one verb."
+  },
+  {
+   "places": [
+    "9:61:16"
+   ],
+   "hafs": "وَرَحۡمَةٞ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "وَرَحۡمَةٖ",
+     "readers": [
+      "hamza"
+     ],
+     "english": "an ear of good and of mercy"
+    },
+    {
+     "arabic": "وَرَحۡمَةٞ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "asim",
+      "kisai",
+      "abujafar",
+      "yaqub",
+      "khalaf"
+     ],
+     "english": "an ear of good, and he is a mercy"
+    }
+   ],
+   "quote": "فقرأ حمزة بالخفض، وقرأ الباقون بالرفع",
+   "note": ""
+  },
+  {
+   "places": [
+    "9:66:8"
+   ],
+   "hafs": "نَّعۡفُ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "نَّعۡفُ",
+     "readers": [
+      "asim"
+     ],
+     "english": "if we pardon"
+    },
+    {
+     "arabic": "يُعۡفَ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "hamza",
+      "kisai",
+      "abujafar",
+      "yaqub",
+      "khalaf"
+     ],
+     "english": "if a party is pardoned"
+    }
+   ],
+   "quote": "فقرأ عاصم نعف بنون مفتوحة وضم الفاء نعذب بالنون وكسر الذال طائفة بالنصب",
+   "note": ""
+  },
+  {
+   "places": [
+    "9:66:12"
+   ],
+   "hafs": "نُعَذِّبۡ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "نُعَذِّبۡ",
+     "readers": [
+      "asim"
+     ],
+     "english": "we will punish"
+    },
+    {
+     "arabic": "تُعَذَّبۡ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "hamza",
+      "kisai",
+      "abujafar",
+      "yaqub",
+      "khalaf"
+     ],
+     "english": "will be punished"
+    }
+   ],
+   "quote": "فقرأ عاصم نعف بنون مفتوحة وضم الفاء نعذب بالنون وكسر الذال طائفة بالنصب",
+   "note": ""
+  },
+  {
+   "places": [
+    "9:66:13"
+   ],
+   "hafs": "طَآئِفَةَۢ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "طَآئِفَةَۢ",
+     "readers": [
+      "asim"
+     ],
+     "english": "(we will punish) a party"
+    },
+    {
+     "arabic": "طَآئِفَةُۢ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "hamza",
+      "kisai",
+      "abujafar",
+      "yaqub",
+      "khalaf"
+     ],
+     "english": "a party (will be punished)"
+    }
+   ],
+   "quote": "فقرأ عاصم نعف بنون مفتوحة وضم الفاء نعذب بالنون وكسر الذال طائفة بالنصب",
+   "note": ""
+  },
+  {
+   "places": [
+    "9:90:2"
+   ],
+   "hafs": "ٱلۡمُعَذِّرُونَ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "ٱلۡمُعۡذِرُونَ",
+     "readers": [
+      "yaqub"
+     ],
+     "english": "those who had an excuse came"
+    },
+    {
+     "arabic": "ٱلۡمُعَذِّرُونَ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "asim",
+      "hamza",
+      "kisai",
+      "abujafar",
+      "khalaf"
+     ],
+     "english": "those who made excuses came"
+    }
+   ],
+   "quote": "فقرأ يعقوب بتخفيف الذال",
+   "note": ""
+  },
+  {
+   "places": [
+    "9:98:13",
+    "48:6:12"
+   ],
+   "hafs": "ٱلسَّوۡءِ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "ٱلسُّوٓءِ",
+     "readers": [
+      "ibnkathir",
+      "abuamr"
+     ],
+     "english": "on them is the turn of harm"
+    },
+    {
+     "arabic": "ٱلسَّوۡءِ",
+     "readers": [
+      "nafi",
+      "ibnamir",
+      "asim",
+      "hamza",
+      "kisai",
+      "abujafar",
+      "yaqub",
+      "khalaf"
+     ],
+     "english": "on them is the evil turn"
+    }
+   ],
+   "quote": "فقرأ ابن كثير وأبو عمرو بضم السين في الموضعين",
+   "note": ""
+  },
+  {
+   "places": [
+    "9:100:5"
+   ],
+   "hafs": "وَٱلۡأَنصَارِ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "وَٱلۡأَنصَارُ",
+     "readers": [
+      "yaqub"
+     ],
+     "english": "the first of the emigrants, and the helpers"
+    },
+    {
+     "arabic": "وَٱلۡأَنصَارِ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "asim",
+      "hamza",
+      "kisai",
+      "abujafar",
+      "khalaf"
+     ],
+     "english": "the first of the emigrants and of the helpers"
+    }
+   ],
+   "quote": "فقرأ يعقوب برفع الراء، وقرأ الباقون بخفضها",
+   "note": ""
+  },
+  {
+   "places": [
+    "9:100:18"
+   ],
+   "hafs": "تَحۡتَهَا",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "مِن تَحۡتِهَا",
+     "readers": [
+      "ibnkathir"
+     ],
+     "english": "rivers flow from beneath them"
+    },
+    {
+     "arabic": "تَحۡتَهَا",
+     "readers": [
+      "nafi",
+      "abuamr",
+      "ibnamir",
+      "asim",
+      "hamza",
+      "kisai",
+      "abujafar",
+      "yaqub",
+      "khalaf"
+     ],
+     "english": "rivers flow beneath them"
+    }
+   ],
+   "quote": "فقرأ ابن كثير بزيادة كلمة \" من \" وخفض تاء (تحتها)",
+   "note": "Al-Nashr says the added word stands in the Meccan codices and is absent from the others."
+  },
+  {
+   "places": [
+    "9:103:11"
+   ],
+   "hafs": "صَلَوٰتَكَ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "صَلَوٰتَكَ",
+     "readers": [
+      "hamza",
+      "kisai",
+      "khalaf",
+      "asim/hafs"
+     ],
+     "english": "your prayer is a comfort to them"
+    },
+    {
+     "arabic": "صَلَوَٰتِكَ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "asim/shuba",
+      "abujafar",
+      "yaqub"
+     ],
+     "english": "your prayers are a comfort to them"
+    }
+   ],
+   "quote": "فقرأ حمزة والكسائي وخلف وحفص إن صلاتك على التوحيد وفتح التاء",
+   "note": ""
+  },
+  {
+   "places": [
+    "9:107:1"
+   ],
+   "hafs": "وَٱلَّذِينَ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "ٱلَّذِينَ",
+     "readers": [
+      "nafi",
+      "abujafar",
+      "ibnamir"
+     ],
+     "english": "those who took a mosque"
+    },
+    {
+     "arabic": "وَٱلَّذِينَ",
+     "readers": [
+      "ibnkathir",
+      "abuamr",
+      "asim",
+      "hamza",
+      "kisai",
+      "yaqub",
+      "khalaf"
+     ],
+     "english": "and those who took a mosque"
+    }
+   ],
+   "quote": "فقرأ المدنيان، وابن عامر \" الذين \" بغير واو",
+   "note": "Al-Nashr says the codices of Medina and Syria lack the 'and'; the others have it."
+  },
+  {
+   "places": [
+    "9:109:2",
+    "9:109:12"
+   ],
+   "hafs": "أَسَّسَ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "أُسِّسَ",
+     "readers": [
+      "nafi",
+      "ibnamir"
+     ],
+     "english": "whose building was founded"
+    },
+    {
+     "arabic": "أَسَّسَ",
+     "readers": [
+      "ibnkathir",
+      "abuamr",
+      "asim",
+      "hamza",
+      "kisai",
+      "abujafar",
+      "yaqub",
+      "khalaf"
+     ],
+     "english": "who founded his building"
+    }
+   ],
+   "quote": "فقرأ نافع وابن عامر بضم الهمزة وكسر السين ورفع النون فيهما",
+   "note": ""
+  },
+  {
+   "places": [
+    "9:109:3",
+    "9:109:13"
+   ],
+   "hafs": "بُنۡيَٰنَهُۥ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "بُنۡيَٰنُهُۥ",
+     "readers": [
+      "nafi",
+      "ibnamir"
+     ],
+     "english": "his building (was founded)"
+    },
+    {
+     "arabic": "بُنۡيَٰنَهُۥ",
+     "readers": [
+      "ibnkathir",
+      "abuamr",
+      "asim",
+      "hamza",
+      "kisai",
+      "abujafar",
+      "yaqub",
+      "khalaf"
+     ],
+     "english": "(who founded) his building"
+    }
+   ],
+   "quote": "فقرأ نافع وابن عامر بضم الهمزة وكسر السين ورفع النون فيهما",
+   "note": ""
+  },
+  {
+   "places": [
+    "9:110:9"
+   ],
+   "hafs": "إِلَّآ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "إِلَىٰٓ",
+     "readers": [
+      "yaqub"
+     ],
+     "english": "until their hearts are cut to pieces"
+    },
+    {
+     "arabic": "إِلَّآ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "asim",
+      "hamza",
+      "kisai",
+      "abujafar",
+      "khalaf"
+     ],
+     "english": "unless their hearts are cut to pieces"
+    }
+   ],
+   "quote": "فقرأ يعقوب بتخفيف اللام فجعله حرف جر",
+   "note": ""
+  },
+  {
+   "places": [
+    "9:110:11"
+   ],
+   "hafs": "تَقَطَّعَ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "تَقَطَّعَ",
+     "readers": [
+      "abujafar",
+      "ibnamir",
+      "yaqub",
+      "hamza",
+      "asim/hafs"
+     ],
+     "english": "their hearts fall to pieces"
+    },
+    {
+     "arabic": "تُقَطَّعَ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "asim/shuba",
+      "kisai",
+      "khalaf"
+     ],
+     "english": "their hearts are cut to pieces"
+    }
+   ],
+   "quote": "فقرأ أبو جعفر وابن عامر ويعقوب وحمزة وحفص بفتح التاء",
+   "note": ""
+  },
+  {
+   "places": [
+    "9:117:17"
+   ],
+   "hafs": "يَزِيغُ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "يَزِيغُ",
+     "readers": [
+      "hamza",
+      "asim/hafs"
+     ],
+     "english": "the hearts of some nearly swerved (masculine verb)"
+    },
+    {
+     "arabic": "تَزِيغُ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "asim/shuba",
+      "kisai",
+      "abujafar",
+      "yaqub",
+      "khalaf"
+     ],
+     "english": "the hearts of some nearly swerved (feminine verb)"
+    }
+   ],
+   "quote": "فقرأ حمزة وحفص بالياء على التذكير",
+   "note": ""
+  },
+  {
+   "places": [
+    "9:126:2"
+   ],
+   "hafs": "يَرَوۡنَ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "تَرَوۡنَ",
+     "readers": [
+      "hamza",
+      "yaqub"
+     ],
+     "english": "do you not see"
+    },
+    {
+     "arabic": "يَرَوۡنَ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "asim",
+      "kisai",
+      "abujafar",
+      "khalaf"
+     ],
+     "english": "do they not see"
+    }
+   ],
+   "quote": "فقرأ حمزة ويعقوب بالخطاب",
+   "note": ""
+  },
+  {
+   "places": [
+    "10:4:7"
+   ],
+   "hafs": "إِنَّهُۥ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "أَنَّهُۥ",
+     "readers": [
+      "abujafar"
+     ],
+     "english": "a true promise, that (or because) he begins creation"
+    },
+    {
+     "arabic": "إِنَّهُۥ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "asim",
+      "hamza",
+      "kisai",
+      "yaqub",
+      "khalaf"
+     ],
+     "english": "a true promise. He begins creation"
+    }
+   ],
+   "quote": "فقرأ أبو جعفر بفتح الهمزة، وقرأ الباقون بكسرها",
+   "note": ""
+  },
+  {
+   "places": [
+    "10:5:20"
+   ],
+   "hafs": "يُفَصِّلُ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "يُفَصِّلُ",
+     "readers": [
+      "ibnkathir",
+      "abuamr",
+      "yaqub",
+      "asim/hafs"
+     ],
+     "english": "he makes the signs plain"
+    },
+    {
+     "arabic": "نُفَصِّلُ",
+     "readers": [
+      "nafi",
+      "ibnamir",
+      "asim/shuba",
+      "hamza",
+      "kisai",
+      "abujafar",
+      "khalaf"
+     ],
+     "english": "we make the signs plain"
+    }
+   ],
+   "quote": "فقرأ ابن كثير، والبصريان وحفص بالياء",
+   "note": ""
+  },
+  {
+   "places": [
+    "10:11:8"
+   ],
+   "hafs": "لَقُضِيَ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "لَقَضَىٰٓ",
+     "readers": [
+      "ibnamir",
+      "yaqub"
+     ],
+     "english": "he would have ended"
+    },
+    {
+     "arabic": "لَقُضِيَ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "asim",
+      "hamza",
+      "kisai",
+      "abujafar",
+      "khalaf"
+     ],
+     "english": "would have been ended"
+    }
+   ],
+   "quote": "فقرأ ابن عامر ويعقوب بفتح القاف والضاد وقلب الياء ألفا (أجلهم) بالنصب",
+   "note": ""
+  },
+  {
+   "places": [
+    "10:11:10"
+   ],
+   "hafs": "أَجَلُهُمۡ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "أَجَلَهُمۡ",
+     "readers": [
+      "ibnamir",
+      "yaqub"
+     ],
+     "english": "(he would have ended) their term"
+    },
+    {
+     "arabic": "أَجَلُهُمۡ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "asim",
+      "hamza",
+      "kisai",
+      "abujafar",
+      "khalaf"
+     ],
+     "english": "their term (would have been ended)"
+    }
+   ],
+   "quote": "فقرأ ابن عامر ويعقوب بفتح القاف والضاد وقلب الياء ألفا (أجلهم) بالنصب",
+   "note": ""
+  },
+  {
+   "places": [
+    "10:16:8"
+   ],
+   "hafs": "وَلَآ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "وَلَ",
+     "readers": [
+      "ibnkathir"
+     ],
+     "english": "and he would surely have made it known to you"
+    },
+    {
+     "arabic": "وَلَآ",
+     "readers": [
+      "nafi",
+      "abuamr",
+      "ibnamir",
+      "asim",
+      "hamza",
+      "kisai",
+      "abujafar",
+      "yaqub",
+      "khalaf"
+     ],
+     "english": "nor would he have made it known to you"
+    }
+   ],
+   "quote": "فروى قنبل من طرقه بحذف الألف التي بعد اللام فتصير لام توكيد",
+   "note": "Al-Bazzi is reported both ways: al-Nashr first gives the Iraqis' report without the alef, then the Western and Egyptian report with it. The digital texts of al-Bazzi and Qunbul both write وَلَا here, with the alef, against al-Nashr's word on Qunbul."
+  },
+  {
+   "places": [
+    "75:1:1"
+   ],
+   "hafs": "لَآ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "لَ",
+     "readers": [
+      "ibnkathir"
+     ],
+     "english": "I surely swear by the day of resurrection"
+    },
+    {
+     "arabic": "لَآ",
+     "readers": [
+      "nafi",
+      "abuamr",
+      "ibnamir",
+      "asim",
+      "hamza",
+      "kisai",
+      "abujafar",
+      "yaqub",
+      "khalaf"
+     ],
+     "english": "I do not swear (or: no, I swear) by the day of resurrection"
+    }
+   ],
+   "quote": "فروى قنبل من طرقه بحذف الألف التي بعد اللام فتصير لام توكيد",
+   "note": "Al-Bazzi is reported both ways: al-Nashr first gives the Iraqis' report without the alef, then the Western and Egyptian report with it."
+  },
+  {
+   "places": [
+    "10:18:29",
+    "16:1:9",
+    "16:3:7",
+    "30:40:22"
+   ],
+   "hafs": "يُشۡرِكُونَ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "تُشۡرِكُونَ",
+     "readers": [
+      "hamza",
+      "kisai",
+      "khalaf"
+     ],
+     "english": "above what you join with him"
+    },
+    {
+     "arabic": "يُشۡرِكُونَ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "asim",
+      "abujafar",
+      "yaqub"
+     ],
+     "english": "above what they join with him"
+    }
+   ],
+   "quote": "فقرأ حمزة والكسائي وخلف بالخطاب في الأربعة",
+   "note": ""
+  },
+  {
+   "places": [
+    "10:21:22"
+   ],
+   "hafs": "تَمۡكُرُونَ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "يَمۡكُرُونَ",
+     "readers": [
+      "yaqub/rawh"
+     ],
+     "english": "our messengers write what they plot"
+    },
+    {
+     "arabic": "تَمۡكُرُونَ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "asim",
+      "hamza",
+      "kisai",
+      "abujafar",
+      "yaqub/ruways",
+      "khalaf"
+     ],
+     "english": "our messengers write what you plot"
+    }
+   ],
+   "quote": "فروى روح بالغيب، وقرأ الباقون بالخطاب",
+   "note": ""
+  },
+  {
+   "places": [
+    "10:22:3"
+   ],
+   "hafs": "يُسَيِّرُكُمۡ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "يَنشُرُكُمۡ",
+     "readers": [
+      "abujafar",
+      "ibnamir"
+     ],
+     "english": "he spreads you abroad on land and sea"
+    },
+    {
+     "arabic": "يُسَيِّرُكُمۡ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "asim",
+      "hamza",
+      "kisai",
+      "yaqub",
+      "khalaf"
+     ],
+     "english": "he makes you travel on land and sea"
+    }
+   ],
+   "quote": "فقرأ أبو جعفر وابن عامر بفتح الياء ونون ساكنة بعدها وشين معجمة مضمومة من النشر",
+   "note": "Al-Nashr says each reading stands in its own side's codices, the first in those of Syria and others."
+  },
+  {
+   "places": [
+    "10:23:16"
+   ],
+   "hafs": "مَّتَٰعَ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "مَّتَٰعَ",
+     "readers": [
+      "asim/hafs"
+     ],
+     "english": "your wrong is against yourselves, for the enjoyment of this life"
+    },
+    {
+     "arabic": "مَّتَٰعُ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "asim/shuba",
+      "hamza",
+      "kisai",
+      "abujafar",
+      "yaqub",
+      "khalaf"
+     ],
+     "english": "your wrong is against yourselves: it is the enjoyment of this life"
+    }
+   ],
+   "quote": "متاع الحياة فروى حفص بنصب العين",
+   "note": ""
+  },
+  {
+   "places": [
+    "10:27:18"
+   ],
+   "hafs": "قِطَعٗا",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "قِطۡعٗا",
+     "readers": [
+      "ibnkathir",
+      "yaqub",
+      "kisai"
+     ],
+     "english": "covered with a piece of dark night"
+    },
+    {
+     "arabic": "قِطَعٗا",
+     "readers": [
+      "nafi",
+      "abuamr",
+      "ibnamir",
+      "asim",
+      "hamza",
+      "abujafar",
+      "khalaf"
+     ],
+     "english": "covered with pieces of night"
+    }
+   ],
+   "quote": "فقرأ ابن كثير ويعقوب والكسائي بإسكان الطاء",
+   "note": ""
+  },
+  {
+   "places": [
+    "10:30:2"
+   ],
+   "hafs": "تَبۡلُواْ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "تَتۡلُواْ",
+     "readers": [
+      "hamza",
+      "kisai",
+      "khalaf"
+     ],
+     "english": "there every soul will read (or follow) what it sent ahead"
+    },
+    {
+     "arabic": "تَبۡلُواْ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "asim",
+      "abujafar",
+      "yaqub"
+     ],
+     "english": "there every soul will test what it sent ahead"
+    }
+   ],
+   "quote": "فقرأ حمزة والكسائي وخلف بتاءين من التلاوة",
+   "note": ""
+  },
+  {
+   "places": [
+    "10:35:22"
+   ],
+   "hafs": "يَهِدِّيٓ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "يَهَدِّيٓ",
+     "readers": [
+      "ibnkathir",
+      "ibnamir",
+      "nafi",
+      "abuamr"
+     ],
+     "english": "he who does not find the way unless guided"
+    },
+    {
+     "arabic": "يَهۡدِّيٓ",
+     "readers": [
+      "abujafar"
+     ],
+     "english": "he who does not find the way unless guided"
+    },
+    {
+     "arabic": "يَهۡدِيٓ",
+     "readers": [
+      "hamza",
+      "kisai",
+      "khalaf"
+     ],
+     "english": "he who does not guide (or find the way) unless guided"
+    },
+    {
+     "arabic": "يَهِدِّيٓ",
+     "readers": [
+      "yaqub",
+      "asim/hafs"
+     ],
+     "english": "he who does not find the way unless guided"
+    },
+    {
+     "arabic": "يِهِدِّيٓ",
+     "readers": [
+      "asim/shuba"
+     ],
+     "english": "he who does not find the way unless guided"
+    }
+   ],
+   "quote": "وقرأ يعقوب وحفص بفتح الياء وكسر الهاء وتشديد الدال",
+   "note": "Abu Amr: al-Nashr leads with a hurried fatha on the h, and also reports a full fatha. Qalun: it leads with the same hurried fatha, and also reports no vowel on the h. Ibn Jammaz: most report no vowel on the h, many a hurried fatha. The hurried fatha is set here with the full one."
+  },
+  {
+   "places": [
+    "10:58:6"
+   ],
+   "hafs": "فَلۡيَفۡرَحُواْ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "فَلۡتَفۡرَحُواْ",
+     "readers": [
+      "yaqub/ruways"
+     ],
+     "english": "in that, then, rejoice (you)"
+    },
+    {
+     "arabic": "فَلۡيَفۡرَحُواْ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "asim",
+      "hamza",
+      "kisai",
+      "abujafar",
+      "yaqub/rawh",
+      "khalaf"
+     ],
+     "english": "in that, then, let them rejoice"
+    }
+   ],
+   "quote": "فروى رويس بالخطاب، وهي قراءة أبي",
+   "note": "Al-Nashr also gives this from Ubayy as a report from Muhammad, in Abu Dawud."
+  },
+  {
+   "places": [
+    "10:58:10"
+   ],
+   "hafs": "يَجۡمَعُونَ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "تَجۡمَعُونَ",
+     "readers": [
+      "abujafar",
+      "ibnamir",
+      "yaqub/ruways"
+     ],
+     "english": "better than what you gather"
+    },
+    {
+     "arabic": "يَجۡمَعُونَ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "asim",
+      "hamza",
+      "kisai",
+      "yaqub/rawh",
+      "khalaf"
+     ],
+     "english": "better than what they gather"
+    }
+   ],
+   "quote": "فقرأ أبو جعفر وابن عامر ورويس بالخطاب",
+   "note": ""
+  },
+  {
+   "places": [
+    "10:61:22",
+    "34:3:14"
+   ],
+   "hafs": "يَعۡزُبُ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "يَعۡزِبُ",
+     "readers": [
+      "kisai"
+     ],
+     "english": "does not escape"
+    },
+    {
+     "arabic": "يَعۡزُبُ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "asim",
+      "hamza",
+      "abujafar",
+      "yaqub",
+      "khalaf"
+     ],
+     "english": "does not escape"
+    }
+   ],
+   "quote": "فقرأ الكسائي بكسر الزاي",
+   "note": "Same meaning; two vowels of one verb."
+  },
+  {
+   "places": [
+    "10:61:34"
+   ],
+   "hafs": "أَصۡغَرَ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "أَصۡغَرُ",
+     "readers": [
+      "yaqub",
+      "hamza",
+      "khalaf"
+     ],
+     "english": "nor is anything smaller than that"
+    },
+    {
+     "arabic": "أَصۡغَرَ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "asim",
+      "kisai",
+      "abujafar"
+     ],
+     "english": "nor of anything smaller than that"
+    }
+   ],
+   "quote": "فقرأ يعقوب وحمزة وخلف برفع الراء فيهما",
+   "note": ""
+  },
+  {
+   "places": [
+    "10:61:38"
+   ],
+   "hafs": "أَكۡبَرَ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "أَكۡبَرُ",
+     "readers": [
+      "yaqub",
+      "hamza",
+      "khalaf"
+     ],
+     "english": "nor is anything greater"
+    },
+    {
+     "arabic": "أَكۡبَرَ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "asim",
+      "kisai",
+      "abujafar"
+     ],
+     "english": "nor of anything greater"
+    }
+   ],
+   "quote": "فقرأ يعقوب وحمزة وخلف برفع الراء فيهما",
+   "note": ""
+  },
+  {
+   "places": [
+    "10:71:20"
+   ],
+   "hafs": "فَأَجۡمِعُوٓاْ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "فَٱجۡمَعُوٓاْ",
+     "readers": [
+      "yaqub/ruways"
+     ],
+     "english": "so gather your plan"
+    },
+    {
+     "arabic": "فَأَجۡمِعُوٓاْ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "asim",
+      "hamza",
+      "kisai",
+      "abujafar",
+      "yaqub/rawh",
+      "khalaf"
+     ],
+     "english": "so settle your plan"
+    }
+   ],
+   "quote": "وقرأ الباقون بقطع الهمزة مفتوحة وكسر الميم",
+   "note": "Ruways is reported both ways; al-Nashr leads with the form set here."
+  },
+  {
+   "places": [
+    "10:71:22"
+   ],
+   "hafs": "وَشُرَكَآءَكُمۡ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "وَشُرَكَآؤُكُمۡ",
+     "readers": [
+      "yaqub"
+     ],
+     "english": "settle your plan, you and your partners"
+    },
+    {
+     "arabic": "وَشُرَكَآءَكُمۡ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "asim",
+      "hamza",
+      "kisai",
+      "abujafar",
+      "khalaf"
+     ],
+     "english": "settle your plan, and (call) your partners"
+    }
+   ],
+   "quote": "فقرأ يعقوب برفع الهمزة عطفا على ضمير فأجمعوا",
+   "note": ""
+  },
+  {
+   "places": [
+    "10:78:8"
+   ],
+   "hafs": "وَتَكُونَ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "وَيَكُونَ",
+     "readers": [
+      "asim/shuba"
+     ],
+     "english": "and that greatness be yours (masculine verb)"
+    },
+    {
+     "arabic": "وَتَكُونَ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "asim/hafs",
+      "hamza",
+      "kisai",
+      "abujafar",
+      "yaqub",
+      "khalaf"
+     ],
+     "english": "and that greatness be yours (feminine verb)"
+    }
+   ],
+   "quote": "وتكون لكما الكبرياء، فروى عنه العليمي بالياء على التذكير",
+   "note": "Shuba is reported both ways. Al-Nashr leads with al-Ulaymi's ya, set here, but then says most of Shuba's transmitters have ta, as the rest; his printed text also has ta."
+  },
+  {
+   "places": [
+    "10:89:7"
+   ],
+   "hafs": "تَتَّبِعَآنِّ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "تَتَّبِعَآنِ",
+     "readers": [
+      "ibnamir"
+     ],
+     "english": "and you two are not following (or: do not follow)"
+    },
+    {
+     "arabic": "تَتَّبِعَآنِّ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "asim",
+      "hamza",
+      "kisai",
+      "abujafar",
+      "yaqub",
+      "khalaf"
+     ],
+     "english": "and do not follow, you two"
+    }
+   ],
+   "quote": "فروى ابن ذكوان والداجوني عن أصحابه عن هشام بتخفيف النون",
+   "note": "Hisham is reported both ways: al-Nashr leads with al-Dajuni's light n, then gives al-Hulwani's doubled n, as the rest."
+  },
+  {
+   "places": [
+    "10:90:16"
+   ],
+   "hafs": "أَنَّهُۥ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "إِنَّهُۥ",
+     "readers": [
+      "hamza",
+      "kisai",
+      "khalaf"
+     ],
+     "english": "I believe. There is no god but he"
+    },
+    {
+     "arabic": "أَنَّهُۥ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "asim",
+      "abujafar",
+      "yaqub"
+     ],
+     "english": "I believe that there is no god but he"
+    }
+   ],
+   "quote": "فقرأ حمزة والكسائي وخلف، أنه بكسر الهمزة",
+   "note": ""
+  },
+  {
+   "places": [
+    "10:100:9"
+   ],
+   "hafs": "وَيَجۡعَلُ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "وَنَجۡعَلُ",
+     "readers": [
+      "asim/shuba"
+     ],
+     "english": "and we set defilement"
+    },
+    {
+     "arabic": "وَيَجۡعَلُ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "asim/hafs",
+      "hamza",
+      "kisai",
+      "abujafar",
+      "yaqub",
+      "khalaf"
+     ],
+     "english": "and he sets defilement"
+    }
+   ],
+   "quote": "فروى أبو بكر بالنون، وقرأ الباقون بالياء، وتقدم ننجي",
+   "note": ""
+  },
+  {
+   "places": [
+    "11:25:6"
+   ],
+   "hafs": "إِنِّي",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "إِنِّي",
+     "readers": [
+      "nafi",
+      "ibnamir",
+      "asim",
+      "hamza"
+     ],
+     "english": "(saying,) I am a warner to you"
+    },
+    {
+     "arabic": "أَنِّي",
+     "readers": [
+      "ibnkathir",
+      "abuamr",
+      "kisai",
+      "abujafar",
+      "yaqub",
+      "khalaf"
+     ],
+     "english": "(with the message) that I am a warner to you"
+    }
+   ],
+   "quote": "فقرأ نافع وابن عامر وعاصم وحمزة بكسر الهمزة",
+   "note": ""
+  },
+  {
+   "places": [
+    "11:28:14"
+   ],
+   "hafs": "فَعُمِّيَتۡ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "فَعُمِّيَتۡ",
+     "readers": [
+      "hamza",
+      "kisai",
+      "khalaf",
+      "asim/hafs"
+     ],
+     "english": "it has been hidden from you"
+    },
+    {
+     "arabic": "فَعَمِيَتۡ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "asim/shuba",
+      "abujafar",
+      "yaqub"
+     ],
+     "english": "it is hidden from you"
+    }
+   ],
+   "quote": "وتشديد الميم، وقرأ الباقون بفتح العين وتخفيف الميم",
+   "note": ""
+  },
+  {
+   "places": [
+    "11:40:11",
+    "23:27:16"
+   ],
+   "hafs": "كُلّٖ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "كُلّٖ",
+     "readers": [
+      "asim/hafs"
+     ],
+     "english": "of every kind, two mates"
+    },
+    {
+     "arabic": "كُلِّ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "asim/shuba",
+      "hamza",
+      "kisai",
+      "abujafar",
+      "yaqub",
+      "khalaf"
+     ],
+     "english": "two of every pair"
+    }
+   ],
+   "quote": "فروى حفص كل بالتنوين فيهما",
+   "note": ""
+  },
+  {
+   "places": [
+    "11:41:6"
+   ],
+   "hafs": "مَجۡر۪ىٰهَا",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "مَجۡرَىٰهَا",
+     "readers": [
+      "hamza",
+      "kisai",
+      "khalaf",
+      "asim/hafs"
+     ],
+     "english": "in God's name is its sailing"
+    },
+    {
+     "arabic": "مُجۡرَىٰهَا",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "asim/shuba",
+      "abujafar",
+      "yaqub"
+     ],
+     "english": "in God's name is its being made to sail"
+    }
+   ],
+   "quote": "فقرأها حمزة والكسائي وخلف وحفص بفتح الميم",
+   "note": "Al-Nashr's 'the rest with u on the ya' is a slip for the m, which is the letter in question. It calls the report of a fatha from Ibn Dhakwan a mistake."
+  },
+  {
+   "places": [
+    "11:42:13"
+   ],
+   "hafs": "يَٰبُنَيَّ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "يَٰبُنَيَّ",
+     "readers": [
+      "asim"
+     ],
+     "english": "my dear son"
+    },
+    {
+     "arabic": "يَٰبُنَيِّ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "hamza",
+      "kisai",
+      "abujafar",
+      "yaqub",
+      "khalaf"
+     ],
+     "english": "my dear son"
+    }
+   ],
+   "quote": "فروى حفص بفتح الياء في الستة، وافقه أبو بكر هنا",
+   "note": "Same meaning; two forms of 'my son'."
+  },
+  {
+   "places": [
+    "12:5:2",
+    "31:16:1",
+    "37:102:6"
+   ],
+   "hafs": "يَٰبُنَيَّ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "يَٰبُنَيَّ",
+     "readers": [
+      "asim/hafs"
+     ],
+     "english": "my dear son"
+    },
+    {
+     "arabic": "يَٰبُنَيِّ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "asim/shuba",
+      "hamza",
+      "kisai",
+      "abujafar",
+      "yaqub",
+      "khalaf"
+     ],
+     "english": "my dear son"
+    }
+   ],
+   "quote": "فروى حفص بفتح الياء في الستة",
+   "note": "Same meaning; two forms of 'my son'."
+  },
+  {
+   "places": [
+    "31:13:7"
+   ],
+   "hafs": "يَٰبُنَيَّ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "يَٰبُنَيَّ",
+     "readers": [
+      "asim/hafs"
+     ],
+     "english": "my dear son"
+    },
+    {
+     "arabic": "يَٰبُنَيۡ",
+     "readers": [
+      "ibnkathir"
+     ],
+     "english": "my dear son"
+    },
+    {
+     "arabic": "يَٰبُنَيِّ",
+     "readers": [
+      "nafi",
+      "abuamr",
+      "ibnamir",
+      "asim/shuba",
+      "hamza",
+      "kisai",
+      "abujafar",
+      "yaqub",
+      "khalaf"
+     ],
+     "english": "my dear son"
+    }
+   ],
+   "quote": "وقرأ ابن كثير الأول من لقمان وهو (يا بني لا تشرك) بتخفيف الياء وإسكانها",
+   "note": "Same meaning; three forms of 'my son'."
+  },
+  {
+   "places": [
+    "31:17:1"
+   ],
+   "hafs": "يَٰبُنَيَّ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "يَٰبُنَيَّ",
+     "readers": [
+      "asim/hafs",
+      "ibnkathir/bazzi"
+     ],
+     "english": "my dear son"
+    },
+    {
+     "arabic": "يَٰبُنَيۡ",
+     "readers": [
+      "ibnkathir/qunbul"
+     ],
+     "english": "my dear son"
+    },
+    {
+     "arabic": "يَٰبُنَيِّ",
+     "readers": [
+      "nafi",
+      "abuamr",
+      "ibnamir",
+      "asim/shuba",
+      "hamza",
+      "kisai",
+      "abujafar",
+      "yaqub",
+      "khalaf"
+     ],
+     "english": "my dear son"
+    }
+   ],
+   "quote": "وهو قوله يابني أقم الصلاة البزي وخفف الياء وسكنها فيه، قنبل",
+   "note": "Same meaning; three forms of 'my son'."
+  },
+  {
+   "places": [
+    "11:46:8"
+   ],
+   "hafs": "عَمَلٌ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "عَمِلَ",
+     "readers": [
+      "yaqub",
+      "kisai"
+     ],
+     "english": "he did"
+    },
+    {
+     "arabic": "عَمَلٌ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "asim",
+      "hamza",
+      "abujafar",
+      "khalaf"
+     ],
+     "english": "it (or he) is a deed"
+    }
+   ],
+   "quote": "فقرأ يعقوب والكسائي، (عمل) بكسر الميم وفتح اللام (غير) بنصب الراء",
+   "note": ""
+  },
+  {
+   "places": [
+    "11:46:9"
+   ],
+   "hafs": "غَيۡرُ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "غَيۡرَ",
+     "readers": [
+      "yaqub",
+      "kisai"
+     ],
+     "english": "(he did) what was not right"
+    },
+    {
+     "arabic": "غَيۡرُ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "asim",
+      "hamza",
+      "abujafar",
+      "khalaf"
+     ],
+     "english": "(a deed) that is not right"
+    }
+   ],
+   "quote": "فقرأ يعقوب والكسائي، (عمل) بكسر الميم وفتح اللام (غير) بنصب الراء",
+   "note": ""
+  },
+  {
+   "places": [
+    "11:46:12"
+   ],
+   "hafs": "تَسۡـَٔلۡنِ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "تَسۡـَٔلَنَّ",
+     "readers": [
+      "ibnkathir",
+      "ibnamir/hisham"
+     ],
+     "english": "do not ask at all"
+    },
+    {
+     "arabic": "تَسۡـَٔلَنِّ",
+     "readers": [
+      "nafi",
+      "abujafar",
+      "ibnamir/ibndhakwan"
+     ],
+     "english": "do not ask me at all"
+    },
+    {
+     "arabic": "تَسۡـَٔلۡنِ",
+     "readers": [
+      "abuamr",
+      "asim",
+      "hamza",
+      "kisai",
+      "yaqub",
+      "khalaf"
+     ],
+     "english": "do not ask me"
+    }
+   ],
+   "quote": "فقرأ المدنيان، وابن كثير وابن عامر بفتح اللام وتشديد النون",
+   "note": "Hisham is reported both ways: al-Nashr leads with al-Dajuni's fatha on the n, and gives al-Hulwani's kasra (تَسۡـَٔلَنِّ). Abu Jafar, Abu Amr and Warsh keep the final ya when reading on, Yaqub always."
+  },
+  {
+   "places": [
+    "11:66:13",
+    "70:11:8"
+   ],
+   "hafs": "يَوۡمِئِذٍ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "يَوۡمَئِذٍ",
+     "readers": [
+      "nafi",
+      "abujafar",
+      "kisai"
+     ],
+     "english": "of that day"
+    },
+    {
+     "arabic": "يَوۡمِئِذٍ",
+     "readers": [
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "asim",
+      "hamza",
+      "yaqub",
+      "khalaf"
+     ],
+     "english": "of that day"
+    }
+   ],
+   "quote": "فقرأ المدنيان، والكسائي بفتح الميم فيهما",
+   "note": "Same meaning; 'day' is fixed in one form or takes the case."
+  },
+  {
+   "places": [
+    "11:68:7"
+   ],
+   "hafs": "ثَمُودَاْ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "ثَمُودَ",
+     "readers": [
+      "yaqub",
+      "hamza",
+      "asim/hafs"
+     ],
+     "english": "Thamud denied their Lord"
+    },
+    {
+     "arabic": "ثَمُودٗا",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "asim/shuba",
+      "kisai",
+      "abujafar",
+      "khalaf"
+     ],
+     "english": "Thamud denied their Lord"
+    }
+   ],
+   "quote": "فقرأ، يعقوب، وحمزة وحفص ثمود في الأربعة، وبغير تنوين",
+   "note": "Same meaning; the name with or without tanween."
+  },
+  {
+   "places": [
+    "25:38:2",
+    "29:38:2"
+   ],
+   "hafs": "وَثَمُودَاْ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "وَثَمُودَ",
+     "readers": [
+      "yaqub",
+      "hamza",
+      "asim/hafs"
+     ],
+     "english": "and Thamud"
+    },
+    {
+     "arabic": "وَثَمُودٗا",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "asim/shuba",
+      "kisai",
+      "abujafar",
+      "khalaf"
+     ],
+     "english": "and Thamud"
+    }
+   ],
+   "quote": "فقرأ، يعقوب، وحمزة وحفص ثمود في الأربعة، وبغير تنوين",
+   "note": "Same meaning; the name with or without tanween."
+  },
+  {
+   "places": [
+    "53:51:1"
+   ],
+   "hafs": "وَثَمُودَاْ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "وَثَمُودَ",
+     "readers": [
+      "yaqub",
+      "hamza",
+      "asim"
+     ],
+     "english": "and Thamud"
+    },
+    {
+     "arabic": "وَثَمُودٗا",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "kisai",
+      "abujafar",
+      "khalaf"
+     ],
+     "english": "and Thamud"
+    }
+   ],
+   "quote": "ثمود في الأربعة، وبغير تنوين وافقهم أبو بكر في حرف",
+   "note": "Same meaning; the name with or without tanween. Shuba joins the first group in this place only; a lone report from him allows both."
+  },
+  {
+   "places": [
+    "11:68:12"
+   ],
+   "hafs": "لِّثَمُودَ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "لِّثَمُودٖ",
+     "readers": [
+      "kisai"
+     ],
+     "english": "away with Thamud"
+    },
+    {
+     "arabic": "لِّثَمُودَ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "asim",
+      "hamza",
+      "abujafar",
+      "yaqub",
+      "khalaf"
+     ],
+     "english": "away with Thamud"
+    }
+   ],
+   "quote": "فقرأ الكسائي بكسر الدال مع التنوين",
+   "note": "Same meaning; the name with or without tanween."
+  },
+  {
+   "places": [
+    "11:69:9",
+    "51:25:7"
+   ],
+   "hafs": "سَلَٰمٞ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "سِلۡمٞ",
+     "readers": [
+      "hamza",
+      "kisai"
+     ],
+     "english": "he said, Peace (or: we are at peace)"
+    },
+    {
+     "arabic": "سَلَٰمٞ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "asim",
+      "abujafar",
+      "yaqub",
+      "khalaf"
+     ],
+     "english": "he said, Peace"
+    }
+   ],
+   "quote": "(سلم) بكسر السين، وإسكان اللام من غير ألف فيهما",
+   "note": ""
+  },
+  {
+   "places": [
+    "11:71:9"
+   ],
+   "hafs": "يَعۡقُوبَ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "يَعۡقُوبَ",
+     "readers": [
+      "ibnamir",
+      "hamza",
+      "asim/hafs"
+     ],
+     "english": "we gave her good news of Isaac, and after Isaac, Jacob"
+    },
+    {
+     "arabic": "يَعۡقُوبُ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "asim/shuba",
+      "kisai",
+      "abujafar",
+      "yaqub",
+      "khalaf"
+     ],
+     "english": "and after Isaac comes Jacob"
+    }
+   ],
+   "quote": "فقرأ ابن عامر وحمزة وحفص بنصب الباء",
+   "note": ""
+  },
+  {
+   "places": [
+    "11:81:9",
+    "15:65:1",
+    "44:23:1"
+   ],
+   "hafs": "فَأَسۡرِ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "فَٱسۡرِ",
+     "readers": [
+      "nafi",
+      "abujafar",
+      "ibnkathir"
+     ],
+     "english": "so travel by night"
+    },
+    {
+     "arabic": "فَأَسۡرِ",
+     "readers": [
+      "abuamr",
+      "ibnamir",
+      "asim",
+      "hamza",
+      "kisai",
+      "yaqub",
+      "khalaf"
+     ],
+     "english": "so travel by night"
+    }
+   ],
+   "quote": "فقرأ المدنيان، وابن كثير بوصل الألف في الخمسة",
+   "note": "Same meaning; two forms of one verb. The printed comparison counts Warsh here as a difference of sound only, though his text also has the joined alef."
+  },
+  {
+   "places": [
+    "20:77:6",
+    "26:52:5"
+   ],
+   "hafs": "أَسۡرِ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "ٱسۡرِ",
+     "readers": [
+      "nafi",
+      "abujafar",
+      "ibnkathir"
+     ],
+     "english": "travel by night"
+    },
+    {
+     "arabic": "أَسۡرِ",
+     "readers": [
+      "abuamr",
+      "ibnamir",
+      "asim",
+      "hamza",
+      "kisai",
+      "yaqub",
+      "khalaf"
+     ],
+     "english": "travel by night"
+    }
+   ],
+   "quote": "فقرأ المدنيان، وابن كثير بوصل الألف في الخمسة",
+   "note": "Same meaning; two forms of one verb. The printed comparison counts Warsh here as a difference of sound only, though his text also has the joined alef."
+  },
+  {
+   "places": [
+    "11:81:19"
+   ],
+   "hafs": "ٱمۡرَأَتَكَ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "ٱمۡرَأَتُكَ",
+     "readers": [
+      "ibnkathir",
+      "abuamr"
+     ],
+     "english": "let none of you turn back but your wife"
+    },
+    {
+     "arabic": "ٱمۡرَأَتَكَ",
+     "readers": [
+      "nafi",
+      "ibnamir",
+      "asim",
+      "hamza",
+      "kisai",
+      "abujafar",
+      "yaqub",
+      "khalaf"
+     ],
+     "english": "take your family, except your wife"
+    }
+   ],
+   "quote": "فقرأ ابن كثير وأبو عمرو برفع التاء",
+   "note": ""
+  },
+  {
+   "places": [
+    "11:87:3"
+   ],
+   "hafs": "أَصَلَوٰتُكَ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "أَصَلَوٰتُكَ",
+     "readers": [
+      "hamza",
+      "kisai",
+      "khalaf",
+      "asim/hafs"
+     ],
+     "english": "does your prayer command you"
+    },
+    {
+     "arabic": "أَصَلَوَٰتُكَ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "asim/shuba",
+      "abujafar",
+      "yaqub"
+     ],
+     "english": "do your prayers command you"
+    }
+   ],
+   "quote": "فقرأ حمزة والكسائي وخلف وحفص بحذف الواو على التوحيد",
+   "note": ""
+  },
+  {
+   "places": [
+    "11:108:3"
+   ],
+   "hafs": "سُعِدُواْ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "سُعِدُواْ",
+     "readers": [
+      "hamza",
+      "kisai",
+      "khalaf",
+      "asim/hafs"
+     ],
+     "english": "those who were made happy"
+    },
+    {
+     "arabic": "سَعِدُواْ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "asim/shuba",
+      "abujafar",
+      "yaqub"
+     ],
+     "english": "those who were happy"
+    }
+   ],
+   "quote": "فقرأ حمزة والكسائي وخلف وحفص بضم السين",
+   "note": ""
+  },
+  {
+   "places": [
+    "11:111:1"
+   ],
+   "hafs": "وَإِنَّ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "وَإِن",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "asim/shuba"
+     ],
+     "english": "and surely, to each"
+    },
+    {
+     "arabic": "وَإِنَّ",
+     "readers": [
+      "abuamr",
+      "ibnamir",
+      "asim/hafs",
+      "hamza",
+      "kisai",
+      "abujafar",
+      "yaqub",
+      "khalaf"
+     ],
+     "english": "and surely, to each"
+    }
+   ],
+   "quote": "فقرأ نافع وابن كثير وأبو بكر",
+   "note": "Al-Nashr explains the light form as the same particle, shortened."
+  },
+  {
+   "places": [
+    "11:111:3",
+    "86:4:4"
+   ],
+   "hafs": "لَّمَّا",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "لَّمَّا",
+     "readers": [
+      "abujafar",
+      "ibnamir",
+      "asim",
+      "hamza"
+     ],
+     "english": "11:111: not yet (are they paid), he will surely repay; 86:4: no soul but has a keeper"
+    },
+    {
+     "arabic": "لَمَا",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "kisai",
+      "yaqub",
+      "khalaf"
+     ],
+     "english": "11:111: he will surely repay each; 86:4: every soul surely has a keeper"
+    }
+   ],
+   "quote": "فقرأ أبو جعفر وابن عامر وعاصم وحمزة بتشديد الميم هنا والطارق",
+   "note": ""
+  },
+  {
+   "places": [
+    "36:32:3"
+   ],
+   "hafs": "لَّمَّا",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "لَّمَّا",
+     "readers": [
+      "ibnamir",
+      "asim",
+      "hamza",
+      "abujafar/ibnjammaz"
+     ],
+     "english": "none but will be brought before us"
+    },
+    {
+     "arabic": "لَمَا",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "kisai",
+      "abujafar/ibnwardan",
+      "yaqub",
+      "khalaf"
+     ],
+     "english": "all will surely be brought before us"
+    }
+   ],
+   "quote": "وشددها في يس لما جميع ابن عامر وعاصم وحمزة وابن جماز",
+   "note": ""
+  },
+  {
+   "places": [
+    "43:35:5"
+   ],
+   "hafs": "لَمَّا",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "لَمَّا",
+     "readers": [
+      "asim",
+      "hamza",
+      "abujafar/ibnjammaz",
+      "ibnamir/hisham"
+     ],
+     "english": "all that is nothing but enjoyment"
+    },
+    {
+     "arabic": "لَمَا",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir/ibndhakwan",
+      "kisai",
+      "abujafar/ibnwardan",
+      "yaqub",
+      "khalaf"
+     ],
+     "english": "all that is surely enjoyment"
+    }
+   ],
+   "quote": "وشددها في الزخرف لما متاع عاصم وحمزة وابن جماز",
+   "note": "Hisham is reported both ways; al-Nashr leads with the doubling and calls both sound."
+  },
+  {
+   "places": [
+    "11:114:5"
+   ],
+   "hafs": "وَزُلَفٗا",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "وَزُلُفٗا",
+     "readers": [
+      "abujafar"
+     ],
+     "english": "and hours of the night"
+    },
+    {
+     "arabic": "وَزُلَفٗا",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "asim",
+      "hamza",
+      "kisai",
+      "yaqub",
+      "khalaf"
+     ],
+     "english": "and hours of the night"
+    }
+   ],
+   "quote": "فقرأ أبو جعفر بضم اللام",
+   "note": "Al-Nashr says they are two heard plurals of one word."
+  },
+  {
+   "places": [
+    "11:116:8"
+   ],
+   "hafs": "بَقِيَّةٖ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "بِقۡيَةٖ",
+     "readers": [
+      "abujafar/ibnjammaz"
+     ],
+     "english": "people of watchfulness"
+    },
+    {
+     "arabic": "بَقِيَّةٖ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "asim",
+      "hamza",
+      "kisai",
+      "abujafar/ibnwardan",
+      "yaqub",
+      "khalaf"
+     ],
+     "english": "people of lasting virtue (a remnant)"
+    }
+   ],
+   "quote": "فروى ابن جماز بكسر الباء، وإسكان القاف وتخفيف الياء",
+   "note": ""
+  },
+  {
+   "places": [
+    "12:4:5",
+    "12:100:9",
+    "19:42:4",
+    "19:43:1",
+    "19:44:1",
+    "19:45:1",
+    "28:26:3",
+    "37:102:17"
+   ],
+   "hafs": "يَٰٓأَبَتِ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "يَٰٓأَبَتَ",
+     "readers": [
+      "abujafar",
+      "ibnamir"
+     ],
+     "english": "my father"
+    },
+    {
+     "arabic": "يَٰٓأَبَتِ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "asim",
+      "hamza",
+      "kisai",
+      "yaqub",
+      "khalaf"
+     ],
+     "english": "my father"
+    }
+   ],
+   "quote": "فقرأ بفتح التاء في السور الأربع أبو جعفر وابن عامر",
+   "note": "Same meaning; two forms of 'my father'."
+  },
+  {
+   "places": [
+    "12:7:6"
+   ],
+   "hafs": "ءَايَٰتٞ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "ءَايَةٞ",
+     "readers": [
+      "ibnkathir"
+     ],
+     "english": "a sign for those who ask"
+    },
+    {
+     "arabic": "ءَايَٰتٞ",
+     "readers": [
+      "nafi",
+      "abuamr",
+      "ibnamir",
+      "asim",
+      "hamza",
+      "kisai",
+      "abujafar",
+      "yaqub",
+      "khalaf"
+     ],
+     "english": "signs for those who ask"
+    }
+   ],
+   "quote": "فقرأ ابن كثير بغير ألف على التوحيد",
+   "note": ""
+  },
+  {
+   "places": [
+    "12:10:9",
+    "12:15:8"
+   ],
+   "hafs": "غَيَٰبَتِ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "غَيَٰبَٰتِ",
+     "readers": [
+      "nafi",
+      "abujafar"
+     ],
+     "english": "in the depths of the well"
+    },
+    {
+     "arabic": "غَيَٰبَتِ",
+     "readers": [
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "asim",
+      "hamza",
+      "kisai",
+      "yaqub",
+      "khalaf"
+     ],
+     "english": "in the depth of the well"
+    }
+   ],
+   "quote": "فقرأ المدنيان بالألف على الجمع",
+   "note": ""
+  },
+  {
+   "places": [
+    "12:12:4"
+   ],
+   "hafs": "يَرۡتَعۡ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "نَرۡتَعِ",
+     "readers": [
+      "ibnkathir"
+     ],
+     "english": "that we may pasture"
+    },
+    {
+     "arabic": "نَرۡتَعۡ",
+     "readers": [
+      "abuamr",
+      "ibnamir"
+     ],
+     "english": "that we may enjoy ourselves"
+    },
+    {
+     "arabic": "يَرۡتَعِ",
+     "readers": [
+      "nafi",
+      "abujafar"
+     ],
+     "english": "that he may pasture"
+    },
+    {
+     "arabic": "يَرۡتَعۡ",
+     "readers": [
+      "asim",
+      "hamza",
+      "kisai",
+      "yaqub",
+      "khalaf"
+     ],
+     "english": "that he may enjoy himself"
+    }
+   ],
+   "quote": "فقرأ ابن كثير وأبو عمرو وابن عامر بالنون فيهما",
+   "note": "Al-Nashr adds that Qunbul, by one of two reports, keeps a final ya (نَرۡتَعِي)."
+  },
+  {
+   "places": [
+    "12:12:5"
+   ],
+   "hafs": "وَيَلۡعَبۡ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "وَنَلۡعَبۡ",
+     "readers": [
+      "ibnkathir",
+      "abuamr",
+      "ibnamir"
+     ],
+     "english": "and that we may play"
+    },
+    {
+     "arabic": "وَيَلۡعَبۡ",
+     "readers": [
+      "nafi",
+      "asim",
+      "hamza",
+      "kisai",
+      "abujafar",
+      "yaqub",
+      "khalaf"
+     ],
+     "english": "and that he may play"
+    }
+   ],
+   "quote": "فقرأ ابن كثير وأبو عمرو وابن عامر بالنون فيهما",
+   "note": ""
+  },
+  {
+   "places": [
+    "12:19:8"
+   ],
+   "hafs": "يَٰبُشۡرَىٰ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "يَٰبُشۡرَىٰ",
+     "readers": [
+      "asim",
+      "hamza",
+      "kisai",
+      "khalaf"
+     ],
+     "english": "good news!"
+    },
+    {
+     "arabic": "يَٰبُشۡرَايَ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "abujafar",
+      "yaqub"
+     ],
+     "english": "my good news!"
+    }
+   ],
+   "quote": "فقرأ الكوفيون يابشرى بغير إضافة",
+   "note": ""
+  },
+  {
+   "places": [
+    "12:23:11"
+   ],
+   "hafs": "هَيۡتَ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "هِيتَ",
+     "readers": [
+      "nafi",
+      "abujafar",
+      "ibnamir/ibndhakwan"
+     ],
+     "english": "come here"
+    },
+    {
+     "arabic": "هِئۡتَ",
+     "readers": [
+      "ibnamir/hisham"
+     ],
+     "english": "come here (or: you are ready)"
+    },
+    {
+     "arabic": "هَيۡتُ",
+     "readers": [
+      "ibnkathir"
+     ],
+     "english": "come here"
+    },
+    {
+     "arabic": "هَيۡتَ",
+     "readers": [
+      "abuamr",
+      "asim",
+      "hamza",
+      "kisai",
+      "yaqub",
+      "khalaf"
+     ],
+     "english": "come here"
+    }
+   ],
+   "quote": "وقرأ ابن كثير بفتح الهاء وضم التاء من غير همز",
+   "note": "Hisham is reported two ways: al-Nashr leads with al-Hulwani's form set here, then al-Dajuni's هِئۡتُ (which would be 'I am ready for you'). Al-Nashr holds all to be forms of one word, 'come'."
+  },
+  {
+   "places": [
+    "12:24:19",
+    "15:40:4",
+    "37:40:4",
+    "37:74:4",
+    "37:128:4",
+    "37:160:4",
+    "37:169:4",
+    "38:83:4"
+   ],
+   "hafs": "ٱلۡمُخۡلَصِينَ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "ٱلۡمُخۡلَصِينَ",
+     "readers": [
+      "asim",
+      "hamza",
+      "kisai",
+      "khalaf",
+      "nafi",
+      "abujafar"
+     ],
+     "english": "those chosen as pure"
+    },
+    {
+     "arabic": "ٱلۡمُخۡلِصِينَ",
+     "readers": [
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "yaqub"
+     ],
+     "english": "those who are sincere"
+    }
+   ],
+   "quote": "فقرأ الكوفيون بفتح اللام منهما وافقهم المدنيان في المخلصين",
+   "note": "Holds wherever the word has the article; al-Nashr says 'wherever it falls'."
+  },
+  {
+   "places": [
+    "19:51:7"
+   ],
+   "hafs": "مُخۡلَصٗا",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "مُخۡلَصٗا",
+     "readers": [
+      "asim",
+      "hamza",
+      "kisai",
+      "khalaf"
+     ],
+     "english": "he was chosen as pure"
+    },
+    {
+     "arabic": "مُخۡلِصٗا",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "abujafar",
+      "yaqub"
+     ],
+     "english": "he was sincere"
+    }
+   ],
+   "quote": "فقرأ الكوفيون بفتح اللام منهما",
+   "note": ""
+  },
+  {
+   "places": [
+    "12:31:23",
+    "12:51:10"
+   ],
+   "hafs": "حَٰشَ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "حَٰشَا",
+     "readers": [
+      "abuamr"
+     ],
+     "english": "God forbid"
+    },
+    {
+     "arabic": "حَٰشَ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "ibnamir",
+      "asim",
+      "hamza",
+      "kisai",
+      "abujafar",
+      "yaqub",
+      "khalaf"
+     ],
+     "english": "God forbid"
+    }
+   ],
+   "quote": "فقرأ أبو عمرو بألف بعد الشين لفظا في حالة الوصل",
+   "note": "Same meaning. Abu Amr sounds the alef only when reading on; all stop without it."
+  },
+  {
+   "places": [
+    "12:33:3"
+   ],
+   "hafs": "ٱلسِّجۡنُ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "ٱلسَّجۡنُ",
+     "readers": [
+      "yaqub"
+     ],
+     "english": "being imprisoned is dearer to me"
+    },
+    {
+     "arabic": "ٱلسِّجۡنُ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "asim",
+      "hamza",
+      "kisai",
+      "abujafar",
+      "khalaf"
+     ],
+     "english": "prison is dearer to me"
+    }
+   ],
+   "quote": "فقرأ يعقوب بفتح السين، وقرأ الباقون بكسرها",
+   "note": ""
+  },
+  {
+   "places": [
+    "12:47:5"
+   ],
+   "hafs": "دَأَبٗا",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "دَأَبٗا",
+     "readers": [
+      "asim/hafs"
+     ],
+     "english": "seven years as usual"
+    },
+    {
+     "arabic": "دَأۡبٗا",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "asim/shuba",
+      "hamza",
+      "kisai",
+      "abujafar",
+      "yaqub",
+      "khalaf"
+     ],
+     "english": "seven years as usual"
+    }
+   ],
+   "quote": "فروى حفص بفتح الهمزة، وقرأ الباقون بإسكانها",
+   "note": "Same meaning; two forms of one noun. Warsh's printed text has the bare hamza too; the comparison counts it as sound only."
+  },
+  {
+   "places": [
+    "12:49:11"
+   ],
+   "hafs": "يَعۡصِرُونَ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "تَعۡصِرُونَ",
+     "readers": [
+      "hamza",
+      "kisai",
+      "khalaf"
+     ],
+     "english": "in it you will press"
+    },
+    {
+     "arabic": "يَعۡصِرُونَ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "asim",
+      "abujafar",
+      "yaqub"
+     ],
+     "english": "in it they will press"
+    }
+   ],
+   "quote": "فقرأ حمزة والكسائي وخلف بالخطاب، وقرأ الباقون بالغيب، وتقدم اختلافهم في همزتي",
+   "note": ""
+  },
+  {
+   "places": [
+    "12:56:9"
+   ],
+   "hafs": "يَشَآءُ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "نَشَآءُ",
+     "readers": [
+      "ibnkathir"
+     ],
+     "english": "settle in it where we will"
+    },
+    {
+     "arabic": "يَشَآءُ",
+     "readers": [
+      "nafi",
+      "abuamr",
+      "ibnamir",
+      "asim",
+      "hamza",
+      "kisai",
+      "abujafar",
+      "yaqub",
+      "khalaf"
+     ],
+     "english": "settle in it where he will"
+    }
+   ],
+   "quote": "فقرأ ابن كثير بالنون، وقرأ الباقون بالياء",
+   "note": ""
+  },
+  {
+   "places": [
+    "12:62:2"
+   ],
+   "hafs": "لِفِتۡيَٰنِهِ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "لِفِتۡيَٰنِهِ",
+     "readers": [
+      "hamza",
+      "kisai",
+      "khalaf",
+      "asim/hafs"
+     ],
+     "english": "he said to his young men"
+    },
+    {
+     "arabic": "لِفِتۡيَتِهِ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "asim/shuba",
+      "abujafar",
+      "yaqub"
+     ],
+     "english": "he said to his young men"
+    }
+   ],
+   "quote": "فقرأ حمزة والكسائي وخلف وحفص لفتيانه بألف بعد الياء",
+   "note": "Same meaning; two plurals of one noun."
+  },
+  {
+   "places": [
+    "12:63:13"
+   ],
+   "hafs": "نَكۡتَلۡ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "يَكۡتَلۡ",
+     "readers": [
+      "hamza",
+      "kisai",
+      "khalaf"
+     ],
+     "english": "send our brother, that he may get his measure"
+    },
+    {
+     "arabic": "نَكۡتَلۡ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "asim",
+      "abujafar",
+      "yaqub"
+     ],
+     "english": "send our brother, that we may get our measure"
+    }
+   ],
+   "quote": "نكتل فقرأ حمزة والكسائي وخلف بالياء",
+   "note": ""
+  },
+  {
+   "places": [
+    "12:64:14"
+   ],
+   "hafs": "حَٰفِظٗا",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "حَٰفِظٗا",
+     "readers": [
+      "hamza",
+      "kisai",
+      "khalaf",
+      "asim/hafs"
+     ],
+     "english": "God is best as a guardian"
+    },
+    {
+     "arabic": "حِفۡظٗا",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "asim/shuba",
+      "abujafar",
+      "yaqub"
+     ],
+     "english": "God is best in guarding"
+    }
+   ],
+   "quote": "والكسائي وخلف وحفص حافظا بألف بعد الحاء وكسر الفاء",
+   "note": ""
+  },
+  {
+   "places": [
+    "12:76:25"
+   ],
+   "hafs": "نَرۡفَعُ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "يَرۡفَعُ",
+     "readers": [
+      "yaqub"
+     ],
+     "english": "he raises in rank"
+    },
+    {
+     "arabic": "نَرۡفَعُ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "asim",
+      "hamza",
+      "kisai",
+      "abujafar",
+      "khalaf"
+     ],
+     "english": "we raise in rank"
+    }
+   ],
+   "quote": "فقرأ يعقوب بالياء فيهما، وقرأهما الباقون بالنون",
+   "note": ""
+  },
+  {
+   "places": [
+    "12:76:28"
+   ],
+   "hafs": "نَّشَآءُ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "يَشَآءُ",
+     "readers": [
+      "yaqub"
+     ],
+     "english": "whom he will"
+    },
+    {
+     "arabic": "نَّشَآءُ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "asim",
+      "hamza",
+      "kisai",
+      "abujafar",
+      "khalaf"
+     ],
+     "english": "whom we will"
+    }
+   ],
+   "quote": "فقرأ يعقوب بالياء فيهما، وقرأهما الباقون بالنون",
+   "note": ""
+  },
+  {
+   "places": [
+    "12:109:7",
+    "16:43:7",
+    "21:7:6"
+   ],
+   "hafs": "نُّوحِيٓ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "نُّوحِيٓ",
+     "readers": [
+      "asim/hafs"
+     ],
+     "english": "men to whom we give revelation"
+    },
+    {
+     "arabic": "يُوحَىٰٓ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "asim/shuba",
+      "hamza",
+      "kisai",
+      "abujafar",
+      "yaqub",
+      "khalaf"
+     ],
+     "english": "men to whom revelation is given"
+    }
+   ],
+   "quote": "فروى حفص بالنون وكسر الحاء في الأربعة على لفظ الجمع",
+   "note": ""
+  },
+  {
+   "places": [
+    "21:25:8"
+   ],
+   "hafs": "نُوحِيٓ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "نُوحِيٓ",
+     "readers": [
+      "asim/hafs",
+      "hamza",
+      "kisai",
+      "khalaf"
+     ],
+     "english": "but we reveal to him"
+    },
+    {
+     "arabic": "يُوحَىٰٓ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "asim/shuba",
+      "abujafar",
+      "yaqub"
+     ],
+     "english": "but it is revealed to him"
+    }
+   ],
+   "quote": "وافقه في الثاني من الأنبياء حمزة والكسائي وخلف",
+   "note": ""
+  },
+  {
+   "places": [
+    "12:110:8"
+   ],
+   "hafs": "كُذِبُواْ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "كُذِبُواْ",
+     "readers": [
+      "abujafar",
+      "asim",
+      "hamza",
+      "kisai",
+      "khalaf"
+     ],
+     "english": "they thought they had been lied to"
+    },
+    {
+     "arabic": "كُذِّبُواْ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "yaqub"
+     ],
+     "english": "they thought they had been called liars"
+    }
+   ],
+   "quote": "فقرأ أبو جعفر، والكوفيون بالتخفيف",
+   "note": ""
+  },
+  {
+   "places": [
+    "12:110:11"
+   ],
+   "hafs": "فَنُجِّيَ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "فَنُجِّيَ",
+     "readers": [
+      "ibnamir",
+      "yaqub",
+      "asim"
+     ],
+     "english": "and whom we willed was saved"
+    },
+    {
+     "arabic": "فَنُنجِي",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "hamza",
+      "kisai",
+      "abujafar",
+      "khalaf"
+     ],
+     "english": "and we save whom we will"
+    }
+   ],
+   "quote": "فقرأ ابن عامر ويعقوب وعاصم بنون واحدة على تشديد الجيم وفتح الياء",
+   "note": "Al-Nashr says all the codices write it with one n."
+  },
+  {
+   "places": [
+    "13:4:8"
+   ],
+   "hafs": "وَزَرۡعٞ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "وَزَرۡعٞ",
+     "readers": [
+      "abuamr",
+      "yaqub",
+      "ibnkathir",
+      "asim/hafs"
+     ],
+     "english": "and (there are) crops"
+    },
+    {
+     "arabic": "وَزَرۡعٖ",
+     "readers": [
+      "nafi",
+      "ibnamir",
+      "asim/shuba",
+      "hamza",
+      "kisai",
+      "abujafar",
+      "khalaf"
+     ],
+     "english": "(gardens of grapes) and of crops"
+    }
+   ],
+   "quote": "فقرأ البصريان، وابن كثير وحفص بالرفع في الأربعة",
+   "note": ""
+  },
+  {
+   "places": [
+    "13:4:9"
+   ],
+   "hafs": "وَنَخِيلٞ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "وَنَخِيلٞ",
+     "readers": [
+      "abuamr",
+      "yaqub",
+      "ibnkathir",
+      "asim/hafs"
+     ],
+     "english": "and (there are) palms"
+    },
+    {
+     "arabic": "وَنَخِيلٖ",
+     "readers": [
+      "nafi",
+      "ibnamir",
+      "asim/shuba",
+      "hamza",
+      "kisai",
+      "abujafar",
+      "khalaf"
+     ],
+     "english": "and of palms"
+    }
+   ],
+   "quote": "فقرأ البصريان، وابن كثير وحفص بالرفع في الأربعة",
+   "note": ""
+  },
+  {
+   "places": [
+    "13:4:10"
+   ],
+   "hafs": "صِنۡوَانٞ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "صِنۡوَانٞ",
+     "readers": [
+      "abuamr",
+      "yaqub",
+      "ibnkathir",
+      "asim/hafs"
+     ],
+     "english": "growing in clusters (with palms, as a subject)"
+    },
+    {
+     "arabic": "صِنۡوَانٖ",
+     "readers": [
+      "nafi",
+      "ibnamir",
+      "asim/shuba",
+      "hamza",
+      "kisai",
+      "abujafar",
+      "khalaf"
+     ],
+     "english": "growing in clusters (with palms, after 'of')"
+    }
+   ],
+   "quote": "فقرأ البصريان، وابن كثير وحفص بالرفع في الأربعة",
+   "note": ""
+  },
+  {
+   "places": [
+    "13:4:11"
+   ],
+   "hafs": "وَغَيۡرُ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "وَغَيۡرُ",
+     "readers": [
+      "abuamr",
+      "yaqub",
+      "ibnkathir",
+      "asim/hafs"
+     ],
+     "english": "and not in clusters (with palms, as a subject)"
+    },
+    {
+     "arabic": "وَغَيۡرِ",
+     "readers": [
+      "nafi",
+      "ibnamir",
+      "asim/shuba",
+      "hamza",
+      "kisai",
+      "abujafar",
+      "khalaf"
+     ],
+     "english": "and not in clusters (with palms, after 'of')"
+    }
+   ],
+   "quote": "فقرأ البصريان، وابن كثير وحفص بالرفع في الأربعة",
+   "note": ""
+  },
+  {
+   "places": [
+    "13:4:13"
+   ],
+   "hafs": "يُسۡقَىٰ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "يُسۡقَىٰ",
+     "readers": [
+      "yaqub",
+      "ibnamir",
+      "asim"
+     ],
+     "english": "it is watered with one water"
+    },
+    {
+     "arabic": "تُسۡقَىٰ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "hamza",
+      "kisai",
+      "abujafar",
+      "khalaf"
+     ],
+     "english": "they are watered with one water"
+    }
+   ],
+   "quote": "فقرأ يعقوب وابن عامر وعاصم بالياء على التذكير",
+   "note": ""
+  },
+  {
+   "places": [
+    "13:4:16"
+   ],
+   "hafs": "وَنُفَضِّلُ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "وَيُفَضِّلُ",
+     "readers": [
+      "hamza",
+      "kisai",
+      "khalaf"
+     ],
+     "english": "and he makes some better than others"
+    },
+    {
+     "arabic": "وَنُفَضِّلُ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "asim",
+      "abujafar",
+      "yaqub"
+     ],
+     "english": "and we make some better than others"
+    }
+   ],
+   "quote": "فقرأ حمزة والكسائي وخلف بالياء، وقرأ الباقون بالنون، وتقدم اختلافهم في الأكل",
+   "note": "The digital text prints the word as ونفصل, a slip in the dots."
+  },
+  {
+   "places": [
+    "13:16:26"
+   ],
+   "hafs": "تَسۡتَوِي",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "يَسۡتَوِي",
+     "readers": [
+      "hamza",
+      "kisai",
+      "khalaf",
+      "asim/shuba"
+     ],
+     "english": "are darkness and light equal (masculine verb)"
+    },
+    {
+     "arabic": "تَسۡتَوِي",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "asim/hafs",
+      "abujafar",
+      "yaqub"
+     ],
+     "english": "are darkness and light equal (feminine verb)"
+    }
+   ],
+   "quote": "فقرأ حمزة والكسائي وخلف وأبو بكر بالياء مذكرا",
+   "note": ""
+  },
+  {
+   "places": [
+    "13:17:13"
+   ],
+   "hafs": "يُوقِدُونَ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "يُوقِدُونَ",
+     "readers": [
+      "hamza",
+      "kisai",
+      "khalaf",
+      "asim/hafs"
+     ],
+     "english": "from what they heat in the fire"
+    },
+    {
+     "arabic": "تُوقِدُونَ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "asim/shuba",
+      "abujafar",
+      "yaqub"
+     ],
+     "english": "from what you heat in the fire"
+    }
+   ],
+   "quote": "وخلف وحفص بالغيب، وقرأ الباقون بالخطاب",
+   "note": ""
+  },
+  {
+   "places": [
+    "13:33:30"
+   ],
+   "hafs": "وَصُدُّواْ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "وَصُدُّواْ",
+     "readers": [
+      "yaqub",
+      "asim",
+      "hamza",
+      "kisai",
+      "khalaf"
+     ],
+     "english": "they were kept from the way"
+    },
+    {
+     "arabic": "وَصَدُّواْ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "abujafar"
+     ],
+     "english": "they turned (or kept others) from the way"
+    }
+   ],
+   "quote": "فقرأ بضم الصاد فيهما يعقوب، والكوفيون",
+   "note": ""
+  },
+  {
+   "places": [
+    "40:37:15"
+   ],
+   "hafs": "وَصُدَّ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "وَصُدَّ",
+     "readers": [
+      "yaqub",
+      "asim",
+      "hamza",
+      "kisai",
+      "khalaf"
+     ],
+     "english": "he was kept from the way"
+    },
+    {
+     "arabic": "وَصَدَّ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "abujafar"
+     ],
+     "english": "he turned (or kept others) from the way"
+    }
+   ],
+   "quote": "فقرأ بضم الصاد فيهما يعقوب، والكوفيون",
+   "note": ""
+  },
+  {
+   "places": [
+    "13:39:5"
+   ],
+   "hafs": "وَيُثۡبِتُ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "وَيُثۡبِتُ",
+     "readers": [
+      "ibnkathir",
+      "abuamr",
+      "yaqub",
+      "asim"
+     ],
+     "english": "God wipes out what he will and confirms"
+    },
+    {
+     "arabic": "وَيُثَبِّتُ",
+     "readers": [
+      "nafi",
+      "ibnamir",
+      "hamza",
+      "kisai",
+      "abujafar",
+      "khalaf"
+     ],
+     "english": "God wipes out what he will and makes firm"
+    }
+   ],
+   "quote": "فقرأ ابن كثير، والبصريان، وعاصم بتخفيف الباء",
+   "note": ""
+  },
+  {
+   "places": [
+    "13:42:15"
+   ],
+   "hafs": "ٱلۡكُفَّٰرُ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "ٱلۡكَٰفِرُ",
+     "readers": [
+      "nafi",
+      "abujafar",
+      "ibnkathir",
+      "abuamr"
+     ],
+     "english": "the unbeliever will know"
+    },
+    {
+     "arabic": "ٱلۡكُفَّٰرُ",
+     "readers": [
+      "ibnamir",
+      "asim",
+      "hamza",
+      "kisai",
+      "yaqub",
+      "khalaf"
+     ],
+     "english": "the unbelievers will know"
+    }
+   ],
+   "quote": "(الكافر) على التوحيد، وقرأ الباقون على الجمع",
+   "note": ""
+  },
+  {
+   "places": [
+    "14:2:1"
+   ],
+   "hafs": "ٱللَّهِ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "ٱللَّهُ",
+     "readers": [
+      "nafi",
+      "abujafar",
+      "ibnamir"
+     ],
+     "english": "God is he to whom belongs"
+    },
+    {
+     "arabic": "ٱللَّهِ",
+     "readers": [
+      "ibnkathir",
+      "abuamr",
+      "asim",
+      "hamza",
+      "kisai",
+      "yaqub",
+      "khalaf"
+     ],
+     "english": "(the way of) God, to whom belongs"
+    }
+   ],
+   "quote": "برفع الهاء في الحالين، وافقهم رويس في الابتداء خاصة",
+   "note": "Ruways reads ٱللَّهُ when he starts at this word, and ٱللَّهِ when he reads on from the verse before; he is set by the second. The printed texts of Nafi have the u too, but the comparison counts it as sound because it ignores this last vowel."
+  },
+  {
+   "places": [
+    "14:19:5",
+    "24:45:2"
+   ],
+   "hafs": "خَلَقَ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "خَٰلِقُ",
+     "readers": [
+      "hamza",
+      "kisai",
+      "khalaf"
+     ],
+     "english": "God is the creator of"
+    },
+    {
+     "arabic": "خَلَقَ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "asim",
+      "abujafar",
+      "yaqub"
+     ],
+     "english": "God created"
+    }
+   ],
+   "quote": "بألف وكسر اللام ورفع القاف وخفض السماوات والأرض",
+   "note": ""
+  },
+  {
+   "places": [
+    "14:19:7"
+   ],
+   "hafs": "وَٱلۡأَرۡضَ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "وَٱلۡأَرۡضِ",
+     "readers": [
+      "hamza",
+      "kisai",
+      "khalaf"
+     ],
+     "english": "(creator of the heavens) and the earth"
+    },
+    {
+     "arabic": "وَٱلۡأَرۡضَ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "asim",
+      "abujafar",
+      "yaqub"
+     ],
+     "english": "(created the heavens) and the earth"
+    }
+   ],
+   "quote": "بألف وكسر اللام ورفع القاف وخفض السماوات والأرض",
+   "note": "'The heavens' also changes case, but it looks and sounds the same in both."
+  },
+  {
+   "places": [
+    "24:45:3"
+   ],
+   "hafs": "كُلَّ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "كُلِّ",
+     "readers": [
+      "hamza",
+      "kisai",
+      "khalaf"
+     ],
+     "english": "(creator of) every beast"
+    },
+    {
+     "arabic": "كُلَّ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "asim",
+      "abujafar",
+      "yaqub"
+     ],
+     "english": "(created) every beast"
+    }
+   ],
+   "quote": "بألف وكسر اللام ورفع القاف وخفض السماوات والأرض، و (كل) بعدهما",
+   "note": ""
+  },
+  {
+   "places": [
+    "14:22:33"
+   ],
+   "hafs": "بِمُصۡرِخِيَّ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "بِمُصۡرِخِيِّ",
+     "readers": [
+      "hamza"
+     ],
+     "english": "nor can you help me"
+    },
+    {
+     "arabic": "بِمُصۡرِخِيَّ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "asim",
+      "kisai",
+      "abujafar",
+      "yaqub",
+      "khalaf"
+     ],
+     "english": "nor can you help me"
+    }
+   ],
+   "quote": "فقرأ حمزة بكسر الياء، وهي لغة بني يربوع",
+   "note": "Same meaning; al-Nashr calls the first the speech of the Banu Yarbu and defends it against those who called it wrong."
+  },
+  {
+   "places": [
+    "14:30:4"
+   ],
+   "hafs": "لِّيُضِلُّواْ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "لِّيَضِلُّواْ",
+     "readers": [
+      "ibnkathir",
+      "abuamr",
+      "yaqub/ruways"
+     ],
+     "english": "so that they stray from his way"
+    },
+    {
+     "arabic": "لِّيُضِلُّواْ",
+     "readers": [
+      "nafi",
+      "ibnamir",
+      "asim",
+      "hamza",
+      "kisai",
+      "abujafar",
+      "yaqub/rawh",
+      "khalaf"
+     ],
+     "english": "to lead others astray from his way"
+    }
+   ],
+   "quote": "فقرأ ابن كثير وأبو عمرو بفتح الياء في الأربعة",
+   "note": "Ruways is reported two ways: most of al-Tammar's paths give a in 14:30, 22:9 and 39:8 and u in 31:6 (set here); Abu al-Tayyib's path gives the reverse."
+  },
+  {
+   "places": [
+    "22:9:3",
+    "39:8:24"
+   ],
+   "hafs": "لِيُضِلَّ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "لِيَضِلَّ",
+     "readers": [
+      "ibnkathir",
+      "abuamr",
+      "yaqub/ruways"
+     ],
+     "english": "so that he strays from God's way"
+    },
+    {
+     "arabic": "لِيُضِلَّ",
+     "readers": [
+      "nafi",
+      "ibnamir",
+      "asim",
+      "hamza",
+      "kisai",
+      "abujafar",
+      "yaqub/rawh",
+      "khalaf"
+     ],
+     "english": "to lead others astray from God's way"
+    }
+   ],
+   "quote": "فقرأ ابن كثير وأبو عمرو بفتح الياء في الأربعة",
+   "note": "Ruways is reported two ways: most of al-Tammar's paths give a in 14:30, 22:9 and 39:8 and u in 31:6 (set here); Abu al-Tayyib's path gives the reverse."
+  },
+  {
+   "places": [
+    "31:6:7"
+   ],
+   "hafs": "لِيُضِلَّ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "لِيَضِلَّ",
+     "readers": [
+      "ibnkathir",
+      "abuamr"
+     ],
+     "english": "so that he strays from God's way"
+    },
+    {
+     "arabic": "لِيُضِلَّ",
+     "readers": [
+      "nafi",
+      "ibnamir",
+      "asim",
+      "hamza",
+      "kisai",
+      "abujafar",
+      "yaqub",
+      "khalaf"
+     ],
+     "english": "to lead others astray from God's way"
+    }
+   ],
+   "quote": "فقرأ ابن كثير وأبو عمرو بفتح الياء في الأربعة",
+   "note": "Ruways is reported two ways: most of al-Tammar's paths give a in 14:30, 22:9 and 39:8 and u in 31:6 (set here); Abu al-Tayyib's path gives the reverse."
+  },
+  {
+   "places": [
+    "14:37:17"
+   ],
+   "hafs": "أَفۡـِٔدَةٗ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "أَفۡـِٔيدَةٗ",
+     "readers": [
+      "ibnamir/hisham"
+     ],
+     "english": "make hearts of men (or: companies of men) incline to them"
+    },
+    {
+     "arabic": "أَفۡـِٔدَةٗ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir/ibndhakwan",
+      "asim",
+      "hamza",
+      "kisai",
+      "abujafar",
+      "yaqub",
+      "khalaf"
+     ],
+     "english": "make hearts of men incline to them"
+    }
+   ],
+   "quote": "فروى الحلواني عنه من جميع طرقه بياء بعد الهمزة هنا خاصة",
+   "note": "Hisham is reported both ways: al-Nashr leads with al-Hulwani's added ya, then says most of al-Dajuni's paths and Hisham's other students read as the rest."
+  },
+  {
+   "places": [
+    "14:46:10"
+   ],
+   "hafs": "لِتَزُولَ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "لَتَزُولُ",
+     "readers": [
+      "kisai"
+     ],
+     "english": "their plot was such that mountains would move by it"
+    },
+    {
+     "arabic": "لِتَزُولَ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "asim",
+      "hamza",
+      "abujafar",
+      "yaqub",
+      "khalaf"
+     ],
+     "english": "their plot was not such that mountains would move by it (or: though it was)"
+    }
+   ],
+   "quote": "فقرأ الكسائي بفتح اللام الأولى ورفع الثانية",
+   "note": ""
+  },
+  {
+   "places": [
+    "15:2:1"
+   ],
+   "hafs": "رُّبَمَا",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "رُّبَمَا",
+     "readers": [
+      "nafi",
+      "abujafar",
+      "asim"
+     ],
+     "english": "perhaps (or often) they will wish"
+    },
+    {
+     "arabic": "رُّبَّمَا",
+     "readers": [
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "hamza",
+      "kisai",
+      "yaqub",
+      "khalaf"
+     ],
+     "english": "perhaps (or often) they will wish"
+    }
+   ],
+   "quote": "فقرأ المدنيان، وعاصم بتخفيف الباء",
+   "note": "Same meaning; two forms of one word."
+  },
+  {
+   "places": [
+    "15:8:2"
+   ],
+   "hafs": "نُنَزِّلُ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "نُنَزِّلُ",
+     "readers": [
+      "hamza",
+      "kisai",
+      "khalaf",
+      "asim/hafs"
+     ],
+     "english": "we do not send down"
+    },
+    {
+     "arabic": "تُنَزَّلُ",
+     "readers": [
+      "asim/shuba"
+     ],
+     "english": "are not sent down"
+    },
+    {
+     "arabic": "تَنَزَّلُ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "abujafar",
+      "yaqub"
+     ],
+     "english": "do not come down"
+    }
+   ],
+   "quote": "فقرأ حمزة والكسائي وخلف وحفص بنونين الأولى مضمومة والثانية مفتوحة وكسر الزاي الملائكة بالنصب",
+   "note": "Al-Bazzi also doubles the t when reading on, treated by al-Nashr in surah 2."
+  },
+  {
+   "places": [
+    "15:8:3"
+   ],
+   "hafs": "ٱلۡمَلَٰٓئِكَةَ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "ٱلۡمَلَٰٓئِكَةَ",
+     "readers": [
+      "hamza",
+      "kisai",
+      "khalaf",
+      "asim/hafs"
+     ],
+     "english": "(we do not send down) the angels"
+    },
+    {
+     "arabic": "ٱلۡمَلَٰٓئِكَةُ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "asim/shuba",
+      "abujafar",
+      "yaqub"
+     ],
+     "english": "the angels (do not come down)"
+    }
+   ],
+   "quote": "فقرأ حمزة والكسائي وخلف وحفص بنونين الأولى مضمومة والثانية مفتوحة وكسر الزاي الملائكة بالنصب",
+   "note": ""
+  },
+  {
+   "places": [
+    "15:15:3"
+   ],
+   "hafs": "سُكِّرَتۡ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "سُكِرَتۡ",
+     "readers": [
+      "ibnkathir"
+     ],
+     "english": "our eyes were blocked"
+    },
+    {
+     "arabic": "سُكِّرَتۡ",
+     "readers": [
+      "nafi",
+      "abuamr",
+      "ibnamir",
+      "asim",
+      "hamza",
+      "kisai",
+      "abujafar",
+      "yaqub",
+      "khalaf"
+     ],
+     "english": "our eyes were blocked (stronger form)"
+    }
+   ],
+   "quote": "فقرأ ابن كثير بتخفيف الكاف",
+   "note": ""
+  },
+  {
+   "places": [
+    "15:41:4"
+   ],
+   "hafs": "عَلَيَّ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "عَلِيّٞ",
+     "readers": [
+      "yaqub"
+     ],
+     "english": "this is a high, straight way"
+    },
+    {
+     "arabic": "عَلَيَّ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "asim",
+      "hamza",
+      "kisai",
+      "abujafar",
+      "khalaf"
+     ],
+     "english": "this is a straight way to me (or: my charge)"
+    }
+   ],
+   "quote": "فقرأ يعقوب بكسر اللام ورفع الياء وتنوينها",
+   "note": ""
+  },
+  {
+   "places": [
+    "15:46:1"
+   ],
+   "hafs": "ٱدۡخُلُوهَا",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "أُدۡخِلُوهَا",
+     "readers": [
+      "yaqub/ruways"
+     ],
+     "english": "they were brought into it"
+    },
+    {
+     "arabic": "ٱدۡخُلُوهَا",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "asim",
+      "hamza",
+      "kisai",
+      "abujafar",
+      "yaqub/rawh",
+      "khalaf"
+     ],
+     "english": "enter it"
+    }
+   ],
+   "quote": "عن رويس بضم التنوين وكسر الخاء ما لم يسم فاعله",
+   "note": "Ruways is reported both ways; al-Nashr leads with the passive set here, then gives the command, as the rest."
+  },
+  {
+   "places": [
+    "15:54:8"
+   ],
+   "hafs": "تُبَشِّرُونَ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "تُبَشِّرُونِ",
+     "readers": [
+      "nafi"
+     ],
+     "english": "what good news do you give me"
+    },
+    {
+     "arabic": "تُبَشِّرُونِّ",
+     "readers": [
+      "ibnkathir"
+     ],
+     "english": "what good news do you give me"
+    },
+    {
+     "arabic": "تُبَشِّرُونَ",
+     "readers": [
+      "abuamr",
+      "ibnamir",
+      "asim",
+      "hamza",
+      "kisai",
+      "abujafar",
+      "yaqub",
+      "khalaf"
+     ],
+     "english": "what good news do you give"
+    }
+   ],
+   "quote": "فقرأ نافع وابن كثير بكسر النون وفتحها الباقون وشددها ابن كثير",
+   "note": ""
+  },
+  {
+   "places": [
+    "15:56:3"
+   ],
+   "hafs": "يَقۡنَطُ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "يَقۡنِطُ",
+     "readers": [
+      "abuamr",
+      "yaqub",
+      "kisai",
+      "khalaf"
+     ],
+     "english": "who despairs"
+    },
+    {
+     "arabic": "يَقۡنَطُ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "ibnamir",
+      "asim",
+      "hamza",
+      "abujafar"
+     ],
+     "english": "who despairs"
+    }
+   ],
+   "quote": "فقرأ البصريان، والكسائي وخلف بكسر النون",
+   "note": "Same meaning; two vowels of one verb."
+  },
+  {
+   "places": [
+    "30:36:15"
+   ],
+   "hafs": "يَقۡنَطُونَ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "يَقۡنِطُونَ",
+     "readers": [
+      "abuamr",
+      "yaqub",
+      "kisai",
+      "khalaf"
+     ],
+     "english": "they despair"
+    },
+    {
+     "arabic": "يَقۡنَطُونَ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "ibnamir",
+      "asim",
+      "hamza",
+      "abujafar"
+     ],
+     "english": "they despair"
+    }
+   ],
+   "quote": "فقرأ البصريان، والكسائي وخلف بكسر النون",
+   "note": "Same meaning; two vowels of one verb."
+  },
+  {
+   "places": [
+    "39:53:8"
+   ],
+   "hafs": "تَقۡنَطُواْ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "تَقۡنِطُواْ",
+     "readers": [
+      "abuamr",
+      "yaqub",
+      "kisai",
+      "khalaf"
+     ],
+     "english": "do not despair"
+    },
+    {
+     "arabic": "تَقۡنَطُواْ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "ibnamir",
+      "asim",
+      "hamza",
+      "abujafar"
+     ],
+     "english": "do not despair"
+    }
+   ],
+   "quote": "فقرأ البصريان، والكسائي وخلف بكسر النون",
+   "note": "Same meaning; two vowels of one verb."
+  },
+  {
+   "places": [
+    "15:60:3"
+   ],
+   "hafs": "قَدَّرۡنَآ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "قَدَرۡنَآ",
+     "readers": [
+      "asim/shuba"
+     ],
+     "english": "we decreed"
+    },
+    {
+     "arabic": "قَدَّرۡنَآ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "asim/hafs",
+      "hamza",
+      "kisai",
+      "abujafar",
+      "yaqub",
+      "khalaf"
+     ],
+     "english": "we decreed"
+    }
+   ],
+   "quote": "فروى أبو بكر بتخفيف الدال فيهما",
+   "note": "Same meaning; two forms of one verb."
+  },
+  {
+   "places": [
+    "27:57:5"
+   ],
+   "hafs": "قَدَّرۡنَٰهَا",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "قَدَرۡنَٰهَا",
+     "readers": [
+      "asim/shuba"
+     ],
+     "english": "we decreed her"
+    },
+    {
+     "arabic": "قَدَّرۡنَٰهَا",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "asim/hafs",
+      "hamza",
+      "kisai",
+      "abujafar",
+      "yaqub",
+      "khalaf"
+     ],
+     "english": "we decreed her"
+    }
+   ],
+   "quote": "فروى أبو بكر بتخفيف الدال فيهما",
+   "note": "Same meaning; two forms of one verb."
+  },
+  {
+   "places": [
+    "16:2:1"
+   ],
+   "hafs": "يُنَزِّلُ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "تَنَزَّلُ",
+     "readers": [
+      "yaqub/rawh"
+     ],
+     "english": "(the angels) come down"
+    },
+    {
+     "arabic": "يُنزِلُ",
+     "readers": [
+      "ibnkathir",
+      "abuamr",
+      "yaqub/ruways"
+     ],
+     "english": "he sends down"
+    },
+    {
+     "arabic": "يُنَزِّلُ",
+     "readers": [
+      "nafi",
+      "ibnamir",
+      "asim",
+      "hamza",
+      "kisai",
+      "abujafar",
+      "khalaf"
+     ],
+     "english": "he sends down"
+    }
+   ],
+   "quote": "فروى روح بالتاء مفتوحة وفتح الزاي مشددة ورفع الملائكة",
+   "note": "The lighter form (يُنزِلُ) is al-Nashr's rule from surah 2, restated here."
+  },
+  {
+   "places": [
+    "16:2:2"
+   ],
+   "hafs": "ٱلۡمَلَٰٓئِكَةَ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "ٱلۡمَلَٰٓئِكَةُ",
+     "readers": [
+      "yaqub/rawh"
+     ],
+     "english": "the angels (come down)"
+    },
+    {
+     "arabic": "ٱلۡمَلَٰٓئِكَةَ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "asim",
+      "hamza",
+      "kisai",
+      "abujafar",
+      "yaqub/ruways",
+      "khalaf"
+     ],
+     "english": "(he sends down) the angels"
+    }
+   ],
+   "quote": "فروى روح بالتاء مفتوحة وفتح الزاي مشددة ورفع الملائكة",
+   "note": ""
+  },
+  {
+   "places": [
+    "16:7:9"
+   ],
+   "hafs": "بِشِقِّ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "بِشَقِّ",
+     "readers": [
+      "abujafar"
+     ],
+     "english": "except with hardship to yourselves"
+    },
+    {
+     "arabic": "بِشِقِّ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "asim",
+      "hamza",
+      "kisai",
+      "yaqub",
+      "khalaf"
+     ],
+     "english": "except with hardship to yourselves"
+    }
+   ],
+   "quote": "فقرأ أبو جعفر بفتح الشين",
+   "note": "Same meaning; two forms of one noun."
+  },
+  {
+   "places": [
+    "16:11:1"
+   ],
+   "hafs": "يُنۢبِتُ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "نُنۢبِتُ",
+     "readers": [
+      "asim/shuba"
+     ],
+     "english": "we make crops grow for you"
+    },
+    {
+     "arabic": "يُنۢبِتُ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "asim/hafs",
+      "hamza",
+      "kisai",
+      "abujafar",
+      "yaqub",
+      "khalaf"
+     ],
+     "english": "he makes crops grow for you"
+    }
+   ],
+   "quote": "ينبت لكم، فروى أبو بكر بالنون",
+   "note": ""
+  },
+  {
+   "places": [
+    "16:12:5"
+   ],
+   "hafs": "وَٱلشَّمۡسَ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "وَٱلشَّمۡسُ",
+     "readers": [
+      "ibnamir"
+     ],
+     "english": "and the sun (is made to serve)"
+    },
+    {
+     "arabic": "وَٱلشَّمۡسَ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "asim",
+      "hamza",
+      "kisai",
+      "abujafar",
+      "yaqub",
+      "khalaf"
+     ],
+     "english": "and (he made) the sun (serve)"
+    }
+   ],
+   "quote": "فقرأ ابن عامر برفع الأسماء الأربعة",
+   "note": ""
+  },
+  {
+   "places": [
+    "16:12:6"
+   ],
+   "hafs": "وَٱلۡقَمَرَ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "وَٱلۡقَمَرُ",
+     "readers": [
+      "ibnamir"
+     ],
+     "english": "and the moon (is made to serve)"
+    },
+    {
+     "arabic": "وَٱلۡقَمَرَ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "asim",
+      "hamza",
+      "kisai",
+      "abujafar",
+      "yaqub",
+      "khalaf"
+     ],
+     "english": "and (he made) the moon (serve)"
+    }
+   ],
+   "quote": "فقرأ ابن عامر برفع الأسماء الأربعة",
+   "note": ""
+  },
+  {
+   "places": [
+    "16:12:7"
+   ],
+   "hafs": "وَٱلنُّجُومُ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "وَٱلنُّجُومُ",
+     "readers": [
+      "ibnamir",
+      "asim/hafs"
+     ],
+     "english": "and the stars are made to serve"
+    },
+    {
+     "arabic": "وَٱلنُّجُومَ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "asim/shuba",
+      "hamza",
+      "kisai",
+      "abujafar",
+      "yaqub",
+      "khalaf"
+     ],
+     "english": "and (he made) the stars (serve)"
+    }
+   ],
+   "quote": "وافقه حفص في الحرفين الأخيرين",
+   "note": "The printed comparison counts al-Susi as sound only, because he runs this last letter into the next word and its vowel is not seen."
+  },
+  {
+   "places": [
+    "16:12:8"
+   ],
+   "hafs": "مُسَخَّرَٰتُۢ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "مُسَخَّرَٰتُۢ",
+     "readers": [
+      "ibnamir",
+      "asim/hafs"
+     ],
+     "english": "are made to serve"
+    },
+    {
+     "arabic": "مُسَخَّرَٰتِۢ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "asim/shuba",
+      "hamza",
+      "kisai",
+      "abujafar",
+      "yaqub",
+      "khalaf"
+     ],
+     "english": "made to serve (describing them)"
+    }
+   ],
+   "quote": "وافقه حفص في الحرفين الأخيرين",
+   "note": ""
+  },
+  {
+   "places": [
+    "16:20:2"
+   ],
+   "hafs": "يَدۡعُونَ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "يَدۡعُونَ",
+     "readers": [
+      "yaqub",
+      "asim"
+     ],
+     "english": "those they call on"
+    },
+    {
+     "arabic": "تَدۡعُونَ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "hamza",
+      "kisai",
+      "abujafar",
+      "khalaf"
+     ],
+     "english": "those you call on"
+    }
+   ],
+   "quote": "فقرأ يعقوب، وعاصم بالغيب",
+   "note": ""
+  },
+  {
+   "places": [
+    "16:27:10"
+   ],
+   "hafs": "تُشَٰٓقُّونَ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "تُشَٰٓقُّونِ",
+     "readers": [
+      "nafi"
+     ],
+     "english": "over whom you opposed me"
+    },
+    {
+     "arabic": "تُشَٰٓقُّونَ",
+     "readers": [
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "asim",
+      "hamza",
+      "kisai",
+      "abujafar",
+      "yaqub",
+      "khalaf"
+     ],
+     "english": "over whom you were in opposition"
+    }
+   ],
+   "quote": "فقرأ نافع بكسر النون، وقرأ الباقون بفتحها",
+   "note": ""
+  },
+  {
+   "places": [
+    "16:28:2",
+    "16:32:2"
+   ],
+   "hafs": "تَتَوَفَّىٰهُمُ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "يَتَوَفَّىٰهُمُ",
+     "readers": [
+      "hamza",
+      "khalaf"
+     ],
+     "english": "the angels take them (masculine verb)"
+    },
+    {
+     "arabic": "تَتَوَفَّىٰهُمُ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "asim",
+      "kisai",
+      "abujafar",
+      "yaqub"
+     ],
+     "english": "the angels take them (feminine verb)"
+    }
+   ],
+   "quote": "فقرأ حمزة وخلف بالياء فيهما على التذكير",
+   "note": ""
+  },
+  {
+   "places": [
+    "16:33:5"
+   ],
+   "hafs": "تَأۡتِيَهُمُ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "يَأۡتِيَهُمُ",
+     "readers": [
+      "hamza",
+      "kisai",
+      "khalaf"
+     ],
+     "english": "that the angels come to them (masculine verb)"
+    },
+    {
+     "arabic": "تَأۡتِيَهُمُ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "asim",
+      "abujafar",
+      "yaqub"
+     ],
+     "english": "that the angels come to them (feminine verb)"
+    }
+   ],
+   "quote": "فقرأ حمزة والكسائي وخلف بالياء مذكرا، وقرأ الباقون",
+   "note": "Al-Nashr states this rule at 6:158 too, naming both places; the earlier range may also list it."
+  },
+  {
+   "places": [
+    "16:37:8"
+   ],
+   "hafs": "يَهۡدِي",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "يَهۡدِي",
+     "readers": [
+      "asim",
+      "hamza",
+      "kisai",
+      "khalaf"
+     ],
+     "english": "God does not guide him whom he leads astray"
+    },
+    {
+     "arabic": "يُهۡدَىٰ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "abujafar",
+      "yaqub"
+     ],
+     "english": "he whom God leads astray is not guided"
+    }
+   ],
+   "quote": "فقرأ الكوفيون بفتح الياء وكسر الدال",
+   "note": ""
+  },
+  {
+   "places": [
+    "16:48:2"
+   ],
+   "hafs": "يَرَوۡاْ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "تَرَوۡاْ",
+     "readers": [
+      "hamza",
+      "kisai",
+      "khalaf"
+     ],
+     "english": "have you not looked"
+    },
+    {
+     "arabic": "يَرَوۡاْ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "asim",
+      "abujafar",
+      "yaqub"
+     ],
+     "english": "have they not looked"
+    }
+   ],
+   "quote": "أولم يروا إلى ما فقرأ حمزة والكسائي وخلف بالخطاب",
+   "note": ""
+  },
+  {
+   "places": [
+    "16:48:9"
+   ],
+   "hafs": "يَتَفَيَّؤُاْ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "تَتَفَيَّؤُاْ",
+     "readers": [
+      "abuamr",
+      "yaqub"
+     ],
+     "english": "its shadows turn (feminine verb)"
+    },
+    {
+     "arabic": "يَتَفَيَّؤُاْ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "ibnamir",
+      "asim",
+      "hamza",
+      "kisai",
+      "abujafar",
+      "khalaf"
+     ],
+     "english": "its shadows turn (masculine verb)"
+    }
+   ],
+   "quote": "يتفيأ ظلاله عن فقرأ البصريان بالتاء على التأنيث",
+   "note": ""
+  },
+  {
+   "places": [
+    "16:62:17"
+   ],
+   "hafs": "مُّفۡرَطُونَ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "مُّفۡرِطُونَ",
+     "readers": [
+      "nafi"
+     ],
+     "english": "they go to excess"
+    },
+    {
+     "arabic": "مُّفَرِّطُونَ",
+     "readers": [
+      "abujafar"
+     ],
+     "english": "they fall short (are negligent)"
+    },
+    {
+     "arabic": "مُّفۡرَطُونَ",
+     "readers": [
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "asim",
+      "hamza",
+      "kisai",
+      "yaqub",
+      "khalaf"
+     ],
+     "english": "they are sent ahead (or left) in it"
+    }
+   ],
+   "quote": "فقرأ المدنيان بكسر الراء، وقرأ الباقون بفتحها وشددها أبو جعفر وخففها الباقون",
+   "note": ""
+  },
+  {
+   "places": [
+    "16:66:6",
+    "23:21:6"
+   ],
+   "hafs": "نُّسۡقِيكُم",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "تَّسۡقِيكُم",
+     "readers": [
+      "abujafar"
+     ],
+     "english": "they (the cattle) give you to drink"
+    },
+    {
+     "arabic": "نَّسۡقِيكُم",
+     "readers": [
+      "nafi",
+      "ibnamir",
+      "yaqub",
+      "asim/shuba"
+     ],
+     "english": "we give you to drink"
+    },
+    {
+     "arabic": "نُّسۡقِيكُم",
+     "readers": [
+      "ibnkathir",
+      "abuamr",
+      "asim/hafs",
+      "hamza",
+      "kisai",
+      "khalaf"
+     ],
+     "english": "we give you to drink"
+    }
+   ],
+   "quote": "فقرأ أبو جعفر بالتاء مفتوحة في الموضعين",
+   "note": ""
+  },
+  {
+   "places": [
+    "16:71:22"
+   ],
+   "hafs": "يَجۡحَدُونَ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "تَجۡحَدُونَ",
+     "readers": [
+      "asim/shuba",
+      "yaqub/ruways"
+     ],
+     "english": "do you deny the favour of God"
+    },
+    {
+     "arabic": "يَجۡحَدُونَ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "asim/hafs",
+      "hamza",
+      "kisai",
+      "abujafar",
+      "yaqub/rawh",
+      "khalaf"
+     ],
+     "english": "do they deny the favour of God"
+    }
+   ],
+   "quote": "فروى أبو بكر ورويس بالخطاب",
+   "note": ""
+  },
+  {
+   "places": [
+    "16:79:2"
+   ],
+   "hafs": "يَرَوۡاْ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "تَرَوۡاْ",
+     "readers": [
+      "ibnamir",
+      "yaqub",
+      "hamza",
+      "khalaf"
+     ],
+     "english": "have you not looked at the birds"
+    },
+    {
+     "arabic": "يَرَوۡاْ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "asim",
+      "kisai",
+      "abujafar"
+     ],
+     "english": "have they not looked at the birds"
+    }
+   ],
+   "quote": "فقرأ ابن عامر ويعقوب وحمزة وخلف بالخطاب",
+   "note": ""
+  },
+  {
+   "places": [
+    "16:80:15"
+   ],
+   "hafs": "ظَعۡنِكُمۡ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "ظَعۡنِكُمۡ",
+     "readers": [
+      "ibnamir",
+      "asim",
+      "hamza",
+      "kisai",
+      "khalaf"
+     ],
+     "english": "the day you travel"
+    },
+    {
+     "arabic": "ظَعَنِكُمۡ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "abujafar",
+      "yaqub"
+     ],
+     "english": "the day you travel"
+    }
+   ],
+   "quote": "فقرأ ابن عامر، والكوفيون بإسكان العين",
+   "note": "Same meaning; two forms of one noun."
+  },
+  {
+   "places": [
+    "16:96:8"
+   ],
+   "hafs": "وَلَنَجۡزِيَنَّ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "وَلَنَجۡزِيَنَّ",
+     "readers": [
+      "ibnkathir",
+      "abujafar",
+      "asim",
+      "ibnamir"
+     ],
+     "english": "and we will surely repay"
+    },
+    {
+     "arabic": "وَلَيَجۡزِيَنَّ",
+     "readers": [
+      "nafi",
+      "abuamr",
+      "hamza",
+      "kisai",
+      "yaqub",
+      "khalaf"
+     ],
+     "english": "and he will surely repay"
+    }
+   ],
+   "quote": "ابن كثير وأبو جعفر وعاصم بالنون، واختلف عن ابن عامر",
+   "note": "Both of Ibn Amir's narrators are reported both ways. Al-Nashr leads with the n and calls it sound by the Iraqi paths; it says all the Western authorities give both narrators the ya, and that al-Dani called the n a mistake."
+  },
+  {
+   "places": [
+    "16:110:9"
+   ],
+   "hafs": "فُتِنُواْ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "فَتَنُواْ",
+     "readers": [
+      "ibnamir"
+     ],
+     "english": "after they persecuted (others)"
+    },
+    {
+     "arabic": "فُتِنُواْ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "asim",
+      "hamza",
+      "kisai",
+      "abujafar",
+      "yaqub",
+      "khalaf"
+     ],
+     "english": "after they were persecuted"
+    }
+   ],
+   "quote": "فقرأ ابن عامر بفتح الفاء والتاء",
+   "note": ""
+  },
+  {
+   "places": [
+    "16:127:12",
+    "27:70:7"
+   ],
+   "hafs": "ضَيۡقٖ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "ضِيقٖ",
+     "readers": [
+      "ibnkathir"
+     ],
+     "english": "do not be in distress"
+    },
+    {
+     "arabic": "ضَيۡقٖ",
+     "readers": [
+      "nafi",
+      "abuamr",
+      "ibnamir",
+      "asim",
+      "hamza",
+      "kisai",
+      "abujafar",
+      "yaqub",
+      "khalaf"
+     ],
+     "english": "do not be in distress"
+    }
+   ],
+   "quote": "فقرأ ابن كثير بكسر الضاد",
+   "note": "Same meaning; two forms of one noun."
+  }
+ ]
+}
