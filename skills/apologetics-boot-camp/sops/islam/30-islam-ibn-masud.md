@@ -26,11 +26,11 @@
 
 **Ask:** "Muhammad told his followers to learn the Qur'an from four men and named Ibn Mas'ud first, Bukhari says Ibn Mas'ud recited surah 92, verse 3 without the words *ma khalaqa*, and Abu al-Darda swore that he heard Muhammad recite it that way, so did Muhammad teach that wording?"
 
-**Support:** Bukhari 3758; Bukhari 4944; Muslim 824
+**Support:** Bukhari 3758; Bukhari 4944; Muslim 824; Muslim 2462
 
-**What differs:** today's Qur'an has "And He who created the male and the female" (Q 92:3). Ibn Mas'ud and Abu al-Darda recited "By the male and the female" (Bukhari 4944). *Ma khalaqa* are the words for "who created." Ahmad 3422, the last-review report below, says only "Abdullah"; al-Nasa'i's version of the same report, as Ibn Hajar quotes it in his commentary on Bukhari, names Ibn Mas'ud (*Fath al-Bari* 9:44–45, under Sources to show him).
+**What differs:** today's Qur'an has "And He who created the male and the female" (Q 92:3). Ibn Mas'ud and Abu al-Darda recited "By the male and the female" (Bukhari 4944). *Ma khalaqa* are the words for "who created." Ahmad 3422, the last-review report below, says only "Abdullah"; al-Nasa'i's version of the same report, as Ibn Hajar quotes it in his commentary on Bukhari, names Ibn Mas'ud (*Fath al-Bari* 9:44–45, under Sources to show him). Muslim 2462 gives Ibn Mas'ud's own words: he had recited more than seventy surahs before Muhammad, and the companions knew that he understood the Book better than they did. Its Arabic speaks of concealing (Q 3:161) and does not say "copies"; al-Nawawi says that Ibn Mas'ud refused to give up his copy and told his companions to hide theirs (*Sharh Muslim* 16:16, under Sources to show him).
 
-**Avoid:** Don't say that Muhammad called Ibn Mas'ud the best; Umar says that of Ubayy. Don't say that every line from Ibn Mas'ud has the short wording, or that no one recited the longer one then. Don't say that today's wording never came through Ibn Mas'ud; Asim and Hamza trace their reading to him. After a flat reply, add no "either ... or"; it gives him a way out.
+**Avoid:** Don't say that Muhammad called Ibn Mas'ud the best; Umar says that of Ubayy (Bukhari 5005). Don't say that every line from Ibn Mas'ud has the short wording, or that no one recited the longer one then. Don't say that today's wording never came through Ibn Mas'ud; Asim and Hamza trace their reading to him. After a flat reply, add no "either ... or"; it gives him a way out.
 
 | He says | Reply | Support | Next |
 | --- | --- | --- | --- |
@@ -40,7 +40,7 @@
 | It was a gloss, his own explanation and not Qur'an | "Alqama heard him recite it that way, and Abu al-Darda swore that he heard it from Muhammad. A gloss adds words to explain, and this wording has fewer words than yours." | Bukhari 4944; Muslim 824 | CHRIST |
 | A man or two can err or forget; without mass transmission it is not Qur'an; mass transmission settles it | "So companions of Muhammad and their students recited the Qur'an differently from each other, and from your Qur'an today." Then stop, and let him sit with it. | Bukhari 4944; Muslim 824; Bukhari 4992 | CHRIST |
 | No, that report is wrong; the whole community reads otherwise; ours came through Ibn Mas'ud by Asim and Hamza | "It is in Bukhari and in Muslim, which you hold most sound, and there Ibn Mas'ud's own student gives these words." | Bukhari 4944; Muslim 824 | CHRIST |
-| He later accepted Uthman's copy; the companions who heard Muhammad agreed on it | "Accepting the caliph's copy does not unsay what Ibn Mas'ud had recited as from Muhammad." | Muslim 2462 | CHRIST |
+| He later accepted Uthman's copy; the companions who heard Muhammad agreed on it | "When his copy was asked for, to be burned, he refused and told his companions to hide theirs. Accepting the caliph's copy does not unsay what Ibn Mas'ud had recited as from Muhammad." | Muslim 2462 | CHRIST |
 | Today's reading is the one from the last review | "Some said so at the time. Ibn Abbas told them no: the last reading was Ibn Mas'ud's." | Ahmad 2494 | CHRIST |
 | The later reciters in Kufa did not pass it on, so it was cancelled | "Uthman sent out one standard copy and had the others burned. After that, a different wording could drop out whether it had been cancelled or not. So its absence does not show that it was cancelled." | Bukhari 4987 | CHRIST |
 | Our scholars say that most of the companions read it our way | "Ibn Atiyya does say that, and he wrote some five hundred years later. He also names Ali and Ibn Abbas, with Ibn Mas'ud and Abu al-Darda, for the shorter wording. So by his own account, leading companions had different words here." | Bukhari 4944 | CHRIST |
@@ -56,7 +56,7 @@
 
 | He says | Reply | Support | Next |
 | --- | --- | --- | --- |
-| Yes, Uthman and the companions kept one way of reciting | "Then by your own account the Qur'an you recite is not every word that God gave him. And the first teacher Muhammad named did not want to give his reading up." | Bukhari 4987; Muslim 2462 | CHRIST |
+| Yes, Uthman and the companions kept one way of reciting | "Then by your own account the Qur'an you recite is not every word that God gave him. And the first teacher Muhammad named told his companions to hide their copies rather than give them up." | Bukhari 4987; Muslim 2462 | CHRIST |
 | No, what was left out had been cancelled; yes, but God cancelled those words; or it would be in the Qur'an | "I know of no report that says these words were cancelled. To say that they were because your Qur'an lacks them, and that your Qur'an is complete because what it lacks was cancelled, goes in a circle." | Bukhari 4944 | CHRIST |
 
 ## CHRIST. The turn
@@ -85,7 +85,8 @@ Read on Dec 31, 2026. Grades are as each page quotes them.
 - [Bukhari 3758](https://sunnah.com/bukhari:3758), the four teachers
 - [Surah 92 in English](https://clearquran.com/092.html), Itani
 - [Bukhari 4944](https://sunnah.com/bukhari:4944) and [Muslim 824](https://sunnah.com/muslim:824a), the short wording and Abu al-Darda's oath
-- [Muslim 2462](https://sunnah.com/muslim:2462), Ibn Mas'ud holds to his reading
+- [Muslim 2462](https://sunnah.com/muslim:2462), Ibn Mas'ud holds to his reading, says that he recited more than seventy surahs before Muhammad, and says that the companions knew he understood the Book better than they did; Shaqiq heard none of them reject it
+- al-Nawawi (died 1277), *Sharh Muslim*, his commentary on Sahih Muslim, [vol. 16, p. 16](https://shamela.ws/book/1711/3508), Arabic, on Muslim 2462: the report is shortened, and it means that Ibn Mas'ud's copy differed from the majority's, the people "asked for his copy, to burn it" as they had the others, «فَامْتَنَعَ وَقَالَ لِأَصْحَابِهِ غُلُّوا مَصَاحِفَكُمْ أَيِ اكْتُمُوهَا», "and he refused, and told his companions, 'Ghullu your copies,' that is, hide them." The English is Claude's translation, not a published one. Sunnah.com's English of Muslim 2462 puts the hiding in brackets
 - [Ahmad 3422](https://hadithunlocked.com/ahmad:3422) and [Ahmad 2494](https://hadithunlocked.com/ahmad:2494), the last review, both graded sound by al-Arna'ut
 - Ibn Hajar (died 1449), *Fath al-Bari*, his commentary on Bukhari, [vol. 9, p. 44](https://shamela.ws/book/1673/5133) and [p. 45](https://shamela.ws/book/1673/5134), Arabic. Ahmad 3422 says only "Abdullah". Ibn Hajar quotes the same exchange as al-Nasa'i has it, with the reading named as that of «ابْنِ أُمِّ عَبْدٍ - يَعْنِي عَبْدَ اللَّهِ بْنَ مَسْعُودٍ», "Ibn Umm Abd, meaning Abdullah ibn Mas'ud", and with the end «فَحَضَرَ ذَلِكَ ابْنُ مَسْعُودٍ فَعَلِمَ مَا نُسِخَ مِنْ ذَلِكَ وَمَا بُدِّلَ», "Ibn Mas'ud was present for that, and knew what was cancelled of it and what was changed." The page does not say whose the words after "meaning" are; the name at the end stands in the report as Ibn Hajar quotes it. Ibn Hajar calls the chain of al-Nasa'i's report sound. The English is Claude's translation, not a published one
 - [Bukhari 4987](https://sunnah.com/bukhari:4987), Uthman's copies and the burning
