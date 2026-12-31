@@ -69,9 +69,20 @@ CREATE TABLE entry_test (
     PRIMARY KEY (entry_id, test)) STRICT;
 CREATE TABLE quote (
     entry_id INTEGER REFERENCES entry(id), teaching_id INTEGER REFERENCES teaching(id),
-    role TEXT NOT NULL CHECK (role IN ('muslim_answer','other','skeptic','teaching')),
+    role TEXT NOT NULL CHECK (role IN ('muslim_answer','other','skeptic','teaching','al_nashr')),
     arabic TEXT NOT NULL, work TEXT NOT NULL, page TEXT NOT NULL,
     english TEXT NOT NULL, shows TEXT) STRICT;
+CREATE TABLE pattern (
+    id INTEGER PRIMARY KEY, title TEXT NOT NULL,
+    strength TEXT NOT NULL CHECK (strength IN ('strong','moderate','weak')),
+    clash TEXT NOT NULL, best_muslim_answer TEXT NOT NULL, tested TEXT NOT NULL) STRICT;
+CREATE TABLE pattern_claim (
+    pattern_id INTEGER NOT NULL REFERENCES pattern(id), side TEXT NOT NULL CHECK (side IN ('a','b')),
+    who TEXT NOT NULL, arabic TEXT NOT NULL, work TEXT NOT NULL, page TEXT NOT NULL,
+    english TEXT NOT NULL, PRIMARY KEY (pattern_id, side)) STRICT;
+CREATE TABLE pattern_place (
+    pattern_id INTEGER NOT NULL REFERENCES pattern(id), place TEXT NOT NULL,
+    PRIMARY KEY (pattern_id, place)) STRICT;
 CREATE TABLE companion_reading (
     place TEXT NOT NULL, who TEXT NOT NULL, arabic TEXT NOT NULL, work TEXT NOT NULL,
     page TEXT NOT NULL, english TEXT NOT NULL) STRICT;
@@ -167,6 +178,9 @@ def read_six():
         data = json.loads(path.read_text(encoding="utf-8"))
         for entry in data["entries"]:
             entry.update(file=path.name, six=True)
+            sides(entry)  # fails unless all ten readers are named, each once
+            if entry["grade"] not in GRADES or set(entry.get("hits") or {}) - set(TESTS[1:]):
+                raise ValueError(f"{path.name} {entry['item']}: unknown grade or test")
             for r in entry["readings"]:
                 r["transmissions"] = as_transmissions(r["readers"])
         entries += data["entries"]
@@ -194,7 +208,7 @@ def apply_ruling(entry, ruling):
 def join_six(entries, places, find):
     """What al-Nashr says each of the six reads, place by place, and their
     names added to the readings of the entries already graded."""
-    at, joins = {}, {}
+    at, joins, words = {}, {}, {}
     for number, item in items():
         said = sides(item)
         hafs = said["asim", "hafs"]
@@ -206,6 +220,8 @@ def join_six(entries, places, find):
                for (i, reader), narrators in names.items()}
         for p in item["places"]:
             key = find(p) or p
+            if item["quote"] not in words.setdefault(key, []):
+                words[key].append(item["quote"])
             here = at.setdefault(key, {})
             for who, i in six.items():
                 form = item["readings"][i]["arabic"]
@@ -227,7 +243,7 @@ def join_six(entries, places, find):
                     added[shared.index(max(shared))].append(who)
         for reading, more in zip(entry["readings"], added):
             reading["transmissions"] = reading["transmissions"] + more
-    return at
+    return at, words
 
 
 def sorted_entries(places):
@@ -342,6 +358,22 @@ def add_quote(db, sources, q, role, entry_id=None, teaching_id=None):
     return f"{q['quote']} ({work}, {page}) {q['english']}"
 
 
+def add_patterns(db, sources):
+    """Muslim defences that cannot both be true, as the skeptic left them."""
+    path = HERE / "grades" / "patterns.json"
+    for finding in json.loads(path.read_text(encoding="utf-8"))["findings"]:
+        number = db.execute("INSERT INTO pattern (title, strength, clash, best_muslim_answer, tested) VALUES (?,?,?,?,?)",
+                            (finding["title"], finding["strength"], finding["clash"], finding["escape"],
+                             finding["skeptic"])).lastrowid
+        for side in ("a", "b"):
+            claim = finding[f"claim_{side}"]
+            work, page = sources.find(claim["source"], claim["quote"])
+            db.execute("INSERT INTO pattern_claim VALUES (?,?,?,?,?,?,?)",
+                       (number, side, claim["who"], claim["quote"], work, page, claim["english"]))
+        db.executemany("INSERT OR IGNORE INTO pattern_place VALUES (?,?)",
+                       [(number, place) for place in finding["places"]])
+
+
 def build():
     books()
     sura_3()
@@ -372,7 +404,7 @@ def build():
         problems += check_entry(entry, places)
     given = [p for entry in entries for p in entry["places"]]
     problems += [f"graded twice: {p}" for p in set(given) if given.count(p) > 1]
-    six_readings = join_six(entries, places, find)
+    six_readings, nashr_words = join_six(entries, places, find)
     six, more = read_six()
     entries += six
     companions += more
@@ -412,6 +444,10 @@ def build():
             if entry.get("muslim_answer") else ""
         others = [add_quote(db, sources, q, "other", entry_id) for q in entry.get("other_quotes", [])]
         others += [add_quote(db, sources, q, "skeptic", entry_id) for q in entry.get("skeptic_quotes", [])]
+        nashr = []
+        for quote in dict.fromkeys(q for p in entry["places"] for q in nashr_words.get(p, [])):
+            nashr.append(add_quote(db, sources, {"source": "books/nashr.txt", "quote": quote, "english": "",
+                                                 "shows": "who reads what"}, "al_nashr", entry_id).strip())
         if entry["file"] == "triage":
             continue  # sorted in bulk: in the database, not in graded.csv
         graded_rows.append({
@@ -427,6 +463,7 @@ def build():
             "best_muslim_answer": answer,
             "muslim_case_argued_by_skeptic": entry.get("muslim_case") or "",
             "other_quotes": " || ".join(others),
+            "al_nashr_on_who_reads_what": " || ".join(nashr),
             "grade_before_skeptic": entry.get("grade_before", ""),
             "reason": entry["reason"],
             "confidence": entry["confidence"],
@@ -473,9 +510,20 @@ def build():
         db.executemany("INSERT INTO reading VALUES (?,?,?,?)",
                        [(cursor.lastrowid, name, text if keep else None, differs)
                         for name, (text, differs) in readings.items() if keep or differs])
+    add_patterns(db, sources)
     db.commit()
     db.execute("VACUUM")
 
+    write_csv(OUT / "patterns.csv", [
+        dict(zip(("strength", "title", "clash", "best_muslim_answer", "tested", "claim_a", "claim_b", "places"), row))
+        for row in db.execute(
+            """SELECT strength, title, clash, best_muslim_answer, tested,
+               (SELECT who || ': ' || arabic || ' (' || work || ', ' || page || ') ' || english
+                  FROM pattern_claim WHERE pattern_id = p.id AND side = 'a'),
+               (SELECT who || ': ' || arabic || ' (' || work || ', ' || page || ') ' || english
+                  FROM pattern_claim WHERE pattern_id = p.id AND side = 'b'),
+               (SELECT group_concat(place, ' ') FROM pattern_place WHERE pattern_id = p.id)
+               FROM pattern p ORDER BY CASE strength WHEN 'strong' THEN 1 WHEN 'moderate' THEN 2 ELSE 3 END, id""")])
     order = lambda row: (GRADES.index(row["grade"]), tuple(map(int, row["place"].split()[0].split(":"))))
     write_csv(OUT / "graded.csv", sorted(graded_rows, key=order))
     write_csv(OUT / "companions.csv", [

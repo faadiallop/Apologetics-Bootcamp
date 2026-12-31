@@ -52,6 +52,9 @@ def load(name):
         sura = int(row.get("sura_no", row.get("sora")))
         for word in row["aya_text"].split():
             word = DROP.sub("", word)
+            # 81:24: the text types both the letter written (dad) and the
+            # letter read (za); only the za is said.
+            word = word.replace("\u0636\u0638", "\u0638")
             if word:
                 out.append((sura, int(row["aya_no"]), word))
     return out

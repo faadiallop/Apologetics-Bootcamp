@@ -1,0 +1,512 @@
+{
+ "entries": [
+  {
+   "item": "I8",
+   "places": [
+    "12:90:2"
+   ],
+   "readings": [
+    {
+     "arabic": "إِنَّكَ",
+     "readers": [
+      "ibnkathir",
+      "abujafar"
+     ],
+     "english": "you are indeed Joseph!"
+    },
+    {
+     "arabic": "أَءِنَّكَ",
+     "readers": [
+      "nafi",
+      "abuamr",
+      "ibnamir",
+      "asim",
+      "hamza",
+      "kisai",
+      "yaqub",
+      "khalaf"
+     ],
+     "english": "are you indeed Joseph?"
+    }
+   ],
+   "grade": "C",
+   "title": "Joseph's brothers: \"You are indeed Joseph!\" or \"Are you indeed Joseph?\"",
+   "category": "meaning",
+   "teachings": [
+    1,
+    7
+   ],
+   "hits": {
+    "one_speech": "The brothers' one saying to Joseph stands both as a recognition and as a question.",
+    "chain": "Al-Tabari knows the statement only from Ibn Muhaysin and rejects it, though Ibn Kathir and Abu Ja'far are two of the ten."
+   },
+   "muslim_answer": {
+    "quote": "والعرب تترك «7» ألف الاستفهام إذا كان عليها دليل",
+    "source": "books/hujja.txt",
+    "english": "The Arabs leave out the question letter when something points to it. (Said on 7:113, of the same kind of difference.)"
+   },
+   "other_quotes": [
+    {
+     "quote": "ولو كانوا مستفهمين لأجابهم بنعم، أولا",
+     "source": "books/hujja.txt",
+     "english": "Had they been asking, he would have answered them with yes or no.",
+     "shows": "The case for the statement argues that they were not asking."
+    },
+    {
+     "quote": "والصواب من القراءة في ذلك عندنا، قراءة من قرأه بالاستفهام، لإجماع الحجة من القراء عليه",
+     "source": "books/tabari.txt",
+     "english": "The right reading here, in our view, is the question, since the readers whose word is proof agree on it.",
+     "shows": "Al-Tabari rejects the statement."
+    }
+   ],
+   "reason": "As a statement the brothers know him; as a question they ask. But Arabic can ask without the question letter, and a question said in astonishment already half knows the answer, so \"I am Joseph\" fits both.",
+   "confidence": "high"
+  },
+  {
+   "item": "I9",
+   "places": [
+    "19:66:3"
+   ],
+   "readings": [
+    {
+     "arabic": "إِذَا",
+     "readers": [
+      "ibnamir/ibndhakwan"
+     ],
+     "english": "man says: when I am dead, I shall be brought out alive!"
+    },
+    {
+     "arabic": "أَءِذَا",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir/hisham",
+      "asim",
+      "hamza",
+      "kisai",
+      "abujafar",
+      "yaqub",
+      "khalaf"
+     ],
+     "english": "man says: when I am dead, shall I be brought out alive?"
+    }
+   ],
+   "grade": "C",
+   "title": "The denier: \"When I am dead, I shall be brought out alive!\" or \"shall I be brought out alive?\"",
+   "category": "meaning",
+   "teachings": [
+    1
+   ],
+   "hits": {
+    "one_speech": "One man's saying stands both as a bare statement and as a question, and here no second question letter carries the sense.",
+    "context": "The next verse rebukes him for denying, which the bare statement does not say on its face."
+   },
+   "muslim_answer": {
+    "quote": "قاله استهزاء وتكذيبا للبعث",
+    "source": "books/baghawi.txt",
+    "english": "He said it in mockery and to deny the raising of the dead."
+   },
+   "other_quotes": [
+    {
+     "quote": "فأبعث بعد الممات وبعد البلاء والفناء إنكارا منه ذلك",
+     "source": "books/tabari.txt",
+     "english": "\"Shall I be raised after death, decay and passing away?\", denying it.",
+     "shows": "Al-Tabari takes the saying as a denial."
+    }
+   ],
+   "reason": "Without its question letter the denier seems to affirm the resurrection. Said in mockery it still denies it, and the next verse answers a denial, so both readings carry one sense.",
+   "confidence": "high"
+  },
+  {
+   "item": "I11",
+   "places": [
+    "41:44:9"
+   ],
+   "readings": [
+    {
+     "arabic": "أَعۡجَمِيّٞ",
+     "readers": [
+      "ibnamir/hisham",
+      "yaqub/ruways"
+     ],
+     "english": "why are its verses not set out, some foreign and some Arabic"
+    },
+    {
+     "arabic": "ءَأَعۡجَمِيّٞ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir/ibndhakwan",
+      "asim",
+      "hamza",
+      "kisai",
+      "abujafar",
+      "yaqub/rawh",
+      "khalaf"
+     ],
+     "english": "why are its verses not set out? What, a foreign book and an Arab messenger?"
+    }
+   ],
+   "grade": "C",
+   "title": "The complaint: \"some foreign, some Arabic\" or \"What, foreign and Arab?\"",
+   "category": "meaning",
+   "teachings": [
+    1,
+    7
+   ],
+   "hits": {
+    "one_speech": "The one complaint put in the deniers' mouths asks for verses in two tongues in one reading, and protests at a foreign book for an Arab in the other.",
+    "chain": "Al-Tabari knows the statement only from al-Hasan and rejects it; al-Nashr gives it from Hisham, Ruways and Qunbul with dispute over each."
+   },
+   "muslim_answer": {
+    "quote": "هلا فصلت آياته، منها عجمي تعرفه العجم، ومنها عربي تفقهه العرب",
+    "source": "books/tabari.txt",
+    "english": "Why were its verses not set out, some foreign, which the foreigners would know, and some Arabic, which the Arabs would understand?"
+   },
+   "other_quotes": [
+    {
+     "quote": "أكتاب أعجمي ورسول عربي؟ وهذا استفهام على وجه الإنكار",
+     "source": "books/baghawi.txt",
+     "english": "\"A foreign book and an Arab messenger?\" This is a question of protest.",
+     "shows": "The sense of the question."
+    },
+    {
+     "quote": "والصواب من القراءة في ذلك عندنا القراءة التي عليها قراء الأمصار لإجماع الحجة عليها على مذهب الاستفهام",
+     "source": "books/tabari.txt",
+     "english": "The right reading here, in our view, is that of the readers of the great cities, as a question, since those whose word is proof agree on it.",
+     "shows": "Al-Tabari rejects the statement."
+    }
+   ],
+   "reason": "The two readings can give two different complaints. But God is saying what people would have said if the Qur'an had been foreign, not reporting a past saying, and people could have made both complaints.",
+   "confidence": "medium"
+  },
+  {
+   "item": "I15",
+   "places": [
+    "13:5:5",
+    "17:49:2",
+    "17:98:7",
+    "23:82:2",
+    "32:10:2",
+    "37:53:1"
+   ],
+   "readings": [
+    {
+     "arabic": "إِذَا",
+     "readers": [
+      "ibnamir",
+      "abujafar"
+     ],
+     "english": "when we are dust, shall we be raised?"
+    },
+    {
+     "arabic": "أَءِذَا",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "asim",
+      "hamza",
+      "kisai",
+      "yaqub",
+      "khalaf"
+     ],
+     "english": "what, when we are dust, shall we be raised?"
+    }
+   ],
+   "title": "The deniers of the resurrection: the first of two questions, with or without its question letter",
+   "category": "grammar",
+   "grade": "D",
+   "reason": "The second question stands, and one question covers the whole sentence, so it is the same scoffing denial of the resurrection whether the first hamza, the second or both are said.",
+   "confidence": "high"
+  },
+  {
+   "item": "I16",
+   "places": [
+    "13:5:8",
+    "17:49:6",
+    "17:98:11",
+    "23:82:7",
+    "32:10:6",
+    "37:53:6"
+   ],
+   "readings": [
+    {
+     "arabic": "إِنَّا",
+     "readers": [
+      "nafi",
+      "kisai",
+      "yaqub"
+     ],
+     "english": "what, when we are dust, we shall be raised?"
+    },
+    {
+     "arabic": "أَءِنَّا",
+     "readers": [
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "asim",
+      "hamza",
+      "abujafar",
+      "khalaf"
+     ],
+     "english": "what, when we are dust, shall we be raised?"
+    }
+   ],
+   "title": "The deniers of the resurrection: the second of two questions, with or without its question letter",
+   "category": "grammar",
+   "grade": "D",
+   "reason": "The first question stands, and one question covers the whole sentence, so it is the same scoffing denial of the resurrection whether the first hamza, the second or both are said.",
+   "confidence": "high"
+  },
+  {
+   "item": "I17",
+   "places": [
+    "27:67:4"
+   ],
+   "readings": [
+    {
+     "arabic": "إِذَا",
+     "readers": [
+      "nafi",
+      "abujafar"
+     ],
+     "english": "when we and our fathers are dust, shall we be brought out?"
+    },
+    {
+     "arabic": "أَءِذَا",
+     "readers": [
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "asim",
+      "hamza",
+      "kisai",
+      "yaqub",
+      "khalaf"
+     ],
+     "english": "what, when we and our fathers are dust, shall we be brought out?"
+    }
+   ],
+   "title": "\"When we are dust\": the first of two questions, with or without its question letter",
+   "category": "grammar",
+   "grade": "D",
+   "reason": "The second question stands in Nafi's and Abu Ja'far's reading, and one question covers the whole sentence, so it is the same scoffing denial of the resurrection whether the first hamza, the second or both are said.",
+   "confidence": "high"
+  },
+  {
+   "item": "I18",
+   "places": [
+    "27:67:8"
+   ],
+   "readings": [
+    {
+     "arabic": "إِنَّنَا",
+     "readers": [
+      "ibnamir",
+      "kisai"
+     ],
+     "english": "what, when we are dust, we shall be brought out?"
+    },
+    {
+     "arabic": "أَئِنَّا",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "asim",
+      "hamza",
+      "abujafar",
+      "yaqub",
+      "khalaf"
+     ],
+     "english": "when we are dust, shall we be brought out?"
+    }
+   ],
+   "title": "\"We shall be brought out\": question, or statement with a fuller \"we\"",
+   "category": "grammar",
+   "grade": "D",
+   "reason": "The first question stands where the second is dropped, the added n only spells \"indeed we\" in full, and one question covers the whole sentence, so it is the same scoffing denial of the resurrection whether the first hamza, the second or both are said.",
+   "confidence": "high"
+  },
+  {
+   "item": "I19",
+   "places": [
+    "37:16:1"
+   ],
+   "readings": [
+    {
+     "arabic": "إِذَا",
+     "readers": [
+      "ibnamir"
+     ],
+     "english": "when we are dead and dust, shall we be raised?"
+    },
+    {
+     "arabic": "أَءِذَا",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "asim",
+      "hamza",
+      "kisai",
+      "abujafar",
+      "yaqub",
+      "khalaf"
+     ],
+     "english": "what, when we are dead and dust, shall we be raised?"
+    }
+   ],
+   "title": "\"When we are dead\": the first of two questions, with or without its question letter",
+   "category": "grammar",
+   "grade": "D",
+   "reason": "The second question stands in Ibn Amir's reading, and one question covers the whole sentence, so it is the same scoffing denial of the resurrection whether the first hamza, the second or both are said.",
+   "confidence": "high"
+  },
+  {
+   "item": "I20",
+   "places": [
+    "37:16:6"
+   ],
+   "readings": [
+    {
+     "arabic": "إِنَّا",
+     "readers": [
+      "nafi",
+      "kisai",
+      "abujafar",
+      "yaqub"
+     ],
+     "english": "what, when we are dead and dust, we shall be raised?"
+    },
+    {
+     "arabic": "أَءِنَّا",
+     "readers": [
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "asim",
+      "hamza",
+      "khalaf"
+     ],
+     "english": "what, when we are dead and dust, shall we be raised?"
+    }
+   ],
+   "title": "\"We shall be raised\": the second of two questions, with or without its question letter",
+   "category": "grammar",
+   "grade": "D",
+   "reason": "The first question stands, and one question covers the whole sentence, so it is the same scoffing denial of the resurrection whether the first hamza, the second or both are said.",
+   "confidence": "high"
+  },
+  {
+   "item": "I21",
+   "places": [
+    "56:47:8"
+   ],
+   "readings": [
+    {
+     "arabic": "إِنَّا",
+     "readers": [
+      "nafi",
+      "kisai",
+      "abujafar",
+      "yaqub"
+     ],
+     "english": "what, when we are dead and dust, we shall be raised?"
+    },
+    {
+     "arabic": "أَءِنَّا",
+     "readers": [
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "asim",
+      "hamza",
+      "khalaf"
+     ],
+     "english": "what, when we are dead and dust, shall we be raised?"
+    }
+   ],
+   "title": "\"We shall be raised\": the second of two questions, with or without its question letter",
+   "category": "grammar",
+   "grade": "D",
+   "reason": "The first question stands in every reading, and one question covers the whole sentence, so it is the same scoffing denial of the resurrection whether the first hamza, the second or both are said.",
+   "confidence": "high"
+  },
+  {
+   "item": "I22",
+   "places": [
+    "79:10:2"
+   ],
+   "readings": [
+    {
+     "arabic": "إِنَّا",
+     "readers": [
+      "abujafar"
+     ],
+     "english": "we are to be returned to our first state!"
+    },
+    {
+     "arabic": "أَءِنَّا",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "asim",
+      "hamza",
+      "kisai",
+      "yaqub",
+      "khalaf"
+     ],
+     "english": "are we to be returned to our first state?"
+    }
+   ],
+   "title": "\"Returned to our first state\": the first of two questions, with or without its question letter",
+   "category": "grammar",
+   "grade": "D",
+   "reason": "Abu Ja'far keeps the question in the next verse, \"What, when we are rotten bones?\", so the deniers' words are the same scoffing in every reading.",
+   "confidence": "high"
+  },
+  {
+   "item": "I23",
+   "places": [
+    "79:11:1"
+   ],
+   "readings": [
+    {
+     "arabic": "إِذَا",
+     "readers": [
+      "nafi",
+      "ibnamir",
+      "kisai",
+      "yaqub"
+     ],
+     "english": "when we are rotten bones"
+    },
+    {
+     "arabic": "أَءِذَا",
+     "readers": [
+      "ibnkathir",
+      "abuamr",
+      "asim",
+      "hamza",
+      "abujafar",
+      "khalaf"
+     ],
+     "english": "what, when we are rotten bones?"
+    }
+   ],
+   "title": "\"When we are rotten bones\": the second of two questions, with or without its question letter",
+   "category": "grammar",
+   "grade": "D",
+   "reason": "The question stands in the verse before, \"Are we to be returned?\", so the deniers' words are the same scoffing in every reading.",
+   "confidence": "high"
+  }
+ ],
+ "companion_readings": []
+}

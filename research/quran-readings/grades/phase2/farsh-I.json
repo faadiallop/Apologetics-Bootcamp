@@ -1,0 +1,1057 @@
+{
+ "items": [
+  {
+   "places": [
+    "1:4:1"
+   ],
+   "hafs": "مَٰلِكِ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "مَٰلِكِ",
+     "readers": [
+      "asim",
+      "kisai",
+      "yaqub",
+      "khalaf"
+     ],
+     "english": "Owner of the Day of Judgment"
+    },
+    {
+     "arabic": "مَلِكِ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "hamza",
+      "abujafar"
+     ],
+     "english": "King of the Day of Judgment"
+    }
+   ],
+   "quote": "فقرأ عاصم، والكسائي، ويعقوب، وخلف بالألف مدا، وقرأ الباقون بغير ألف قصرا",
+   "note": ""
+  },
+  {
+   "places": [
+    "3:73:12"
+   ],
+   "hafs": "أَن",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "ءَأَن",
+     "readers": [
+      "ibnkathir"
+     ],
+     "english": "is it that anyone is given the like of what you were given?"
+    },
+    {
+     "arabic": "أَن",
+     "readers": [
+      "nafi",
+      "abuamr",
+      "ibnamir",
+      "asim",
+      "hamza",
+      "kisai",
+      "abujafar",
+      "yaqub",
+      "khalaf"
+     ],
+     "english": "that anyone should be given the like of what you were given"
+    }
+   ],
+   "quote": "فكلهم قرأه بهمزة واحدة",
+   "note": "After the page break: 'as a statement, except Ibn Kathir, who read with two hamzas, as a question'."
+  },
+  {
+   "places": [
+    "7:81:1"
+   ],
+   "hafs": "إِنَّكُمۡ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "إِنَّكُمۡ",
+     "readers": [
+      "nafi",
+      "abujafar",
+      "asim/hafs"
+     ],
+     "english": "you do approach men"
+    },
+    {
+     "arabic": "أَئِنَّكُمۡ",
+     "readers": [
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "asim/shuba",
+      "hamza",
+      "kisai",
+      "yaqub",
+      "khalaf"
+     ],
+     "english": "do you approach men?"
+    }
+   ],
+   "quote": "فقرأه بهمزة واحدة على الخبر نافع وأبو جعفر وحفص، والباقون بهمزتين على الاستفهام",
+   "note": ""
+  },
+  {
+   "places": [
+    "7:113:5"
+   ],
+   "hafs": "إِنَّ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "إِنَّ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abujafar",
+      "asim/hafs"
+     ],
+     "english": "we shall have a reward"
+    },
+    {
+     "arabic": "أَئِنَّ",
+     "readers": [
+      "abuamr",
+      "ibnamir",
+      "asim/shuba",
+      "hamza",
+      "kisai",
+      "yaqub",
+      "khalaf"
+     ],
+     "english": "shall we have a reward?"
+    }
+   ],
+   "quote": "فقرأه على الخبر نافع وابن كثير وأبو جعفر وحفص، والباقون على الاستفهام",
+   "note": "In 26:41 all ten ask."
+  },
+  {
+   "places": [
+    "7:123:3",
+    "26:49:2"
+   ],
+   "hafs": "ءَامَنتُم",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "ءَامَنتُم",
+     "readers": [
+      "asim/hafs",
+      "yaqub/ruways"
+     ],
+     "english": "you have believed him"
+    },
+    {
+     "arabic": "ءَأَٰمَنتُم",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "asim/shuba",
+      "hamza",
+      "kisai",
+      "abujafar",
+      "yaqub/rawh",
+      "khalaf"
+     ],
+     "english": "have you believed him?"
+    }
+   ],
+   "quote": "فقرأ الثلاثة بالإخبار: حفص ورويس والأصبهاني، عن ورش",
+   "note": "Warsh is reported two ways: al-Asbahani as a statement, al-Azraq as a question. The printed Warsh follows al-Azraq, so he stands with the question; the script files his softened hamza as sound."
+  },
+  {
+   "places": [
+    "20:71:2"
+   ],
+   "hafs": "ءَامَنتُمۡ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "ءَامَنتُمۡ",
+     "readers": [
+      "asim/hafs",
+      "yaqub/ruways"
+     ],
+     "english": "you have believed him"
+    },
+    {
+     "arabic": "ءَأَٰمَنتُمۡ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "asim/shuba",
+      "hamza",
+      "kisai",
+      "abujafar",
+      "yaqub/rawh",
+      "khalaf"
+     ],
+     "english": "have you believed him?"
+    }
+   ],
+   "quote": "فقرأ الثلاثة بالإخبار: حفص ورويس والأصبهاني، عن ورش",
+   "note": "Warsh is reported two ways: al-Asbahani as a statement, al-Azraq as a question. The printed Warsh follows al-Azraq, so he stands with the question; the script files his softened hamza as sound. Qunbul too is reported two ways here: Ibn Mujahid as a statement (named first), Ibn Shanabudh as a question, as in his printed text."
+  },
+  {
+   "places": [
+    "10:81:8"
+   ],
+   "hafs": "ٱلسِّحۡرُ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "ءَآلسِّحۡرُ",
+     "readers": [
+      "abuamr",
+      "abujafar"
+     ],
+     "english": "what have you brought? Is it magic?"
+    },
+    {
+     "arabic": "ٱلسِّحۡرُ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "ibnamir",
+      "asim",
+      "hamza",
+      "kisai",
+      "yaqub",
+      "khalaf"
+     ],
+     "english": "what you have brought is magic"
+    }
+   ],
+   "quote": "في يونس، فقرأه أبو عمرو وأبو جعفر بالاستفهام",
+   "note": ""
+  },
+  {
+   "places": [
+    "12:90:2"
+   ],
+   "hafs": "أَءِنَّكَ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "إِنَّكَ",
+     "readers": [
+      "ibnkathir",
+      "abujafar"
+     ],
+     "english": "you are indeed Joseph!"
+    },
+    {
+     "arabic": "أَءِنَّكَ",
+     "readers": [
+      "nafi",
+      "abuamr",
+      "ibnamir",
+      "asim",
+      "hamza",
+      "kisai",
+      "yaqub",
+      "khalaf"
+     ],
+     "english": "are you indeed Joseph?"
+    }
+   ],
+   "quote": "فقرأه بهمزة واحدة على الخبر ابن كثير وأبو جعفر، والباقون بهمزتين على الاستفهام",
+   "note": "The printed texts of the four agree; the comparison script files a lost question hamza here as sound, so the checker warns."
+  },
+  {
+   "places": [
+    "19:66:3"
+   ],
+   "hafs": "أَءِذَا",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "إِذَا",
+     "readers": [
+      "ibnamir/ibndhakwan"
+     ],
+     "english": "man says: when I am dead, I shall be brought out alive!"
+    },
+    {
+     "arabic": "أَءِذَا",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir/hisham",
+      "asim",
+      "hamza",
+      "kisai",
+      "abujafar",
+      "yaqub",
+      "khalaf"
+     ],
+     "english": "man says: when I am dead, shall I be brought out alive?"
+    }
+   ],
+   "quote": "فاختلف فيه عن ابن ذكوان، فرواه عنه بهمزة واحدة على الخبر الصوري",
+   "note": "Ibn Dhakwan is reported two ways: al-Nashr leads with the statement (al-Suri, Ibn al-Akhram and most western teachers), then gives the question from al-Naqqash. The rest ask."
+  },
+  {
+   "places": [
+    "29:28:5"
+   ],
+   "hafs": "إِنَّكُمۡ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "إِنَّكُمۡ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "ibnamir",
+      "abujafar",
+      "yaqub",
+      "asim/hafs"
+     ],
+     "english": "you do commit indecency"
+    },
+    {
+     "arabic": "أَئِنَّكُمۡ",
+     "readers": [
+      "abuamr",
+      "asim/shuba",
+      "hamza",
+      "kisai",
+      "khalaf"
+     ],
+     "english": "do you commit indecency?"
+    }
+   ],
+   "quote": "وأما موضع العنكبوت فقرأ نافع وأبو جعفر وابن كثير، وابن عامر، ويعقوب وحفص بالإخبار في الأول",
+   "note": "In 29:29:1, the second of the pair, all ten ask."
+  },
+  {
+   "places": [
+    "41:44:9"
+   ],
+   "hafs": "ءَا۬عۡجَمِيّٞ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "أَعۡجَمِيّٞ",
+     "readers": [
+      "ibnamir/hisham",
+      "yaqub/ruways"
+     ],
+     "english": "why are its verses not set out, some foreign and some Arabic"
+    },
+    {
+     "arabic": "ءَأَعۡجَمِيّٞ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir/ibndhakwan",
+      "asim",
+      "hamza",
+      "kisai",
+      "abujafar",
+      "yaqub/rawh",
+      "khalaf"
+     ],
+     "english": "why are its verses not set out? What, a foreign book and an Arab messenger?"
+    }
+   ],
+   "quote": "رواه بهمزة واحدة على الخبر قنبل وهشام ورويس باختلاف عنهم",
+   "note": "Qunbul, Hisham and Ruways are each reported both ways, and al-Nashr leads with the statement for each. Qunbul's printed text has the question, so he stands there. For Ruways the statement comes by one route, the question by three. The script's word differences here are only the hamza kept or lengthened."
+  },
+  {
+   "places": [
+    "46:20:7"
+   ],
+   "hafs": "أَذۡهَبۡتُمۡ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "ءَأَذۡهَبۡتُمۡ",
+     "readers": [
+      "ibnkathir",
+      "ibnamir",
+      "abujafar",
+      "yaqub"
+     ],
+     "english": "did you use up your good things?"
+    },
+    {
+     "arabic": "أَذۡهَبۡتُمۡ",
+     "readers": [
+      "nafi",
+      "abuamr",
+      "asim",
+      "hamza",
+      "kisai",
+      "khalaf"
+     ],
+     "english": "you used up your good things"
+    }
+   ],
+   "quote": "قرأه بهمزة واحدة على الخبر نافع،، وأبو عمرو، والكوفيون، والباقون بهمزتين على الاستفهام",
+   "note": ""
+  },
+  {
+   "places": [
+    "56:66:1"
+   ],
+   "hafs": "إِنَّا",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "أَءِنَّا",
+     "readers": [
+      "asim/shuba"
+     ],
+     "english": "are we loaded with loss?"
+    },
+    {
+     "arabic": "إِنَّا",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "asim/hafs",
+      "hamza",
+      "kisai",
+      "abujafar",
+      "yaqub",
+      "khalaf"
+     ],
+     "english": "we are loaded with loss"
+    }
+   ],
+   "quote": "فرواه بهمزتين على الاستفهام أبو بكر، وقرأه الباقون بهمزة على الخبر",
+   "note": ""
+  },
+  {
+   "places": [
+    "68:14:1"
+   ],
+   "hafs": "أَن",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "ءَأَن",
+     "readers": [
+      "ibnamir",
+      "hamza",
+      "abujafar",
+      "yaqub",
+      "asim/shuba"
+     ],
+     "english": "is it because he has wealth and sons?"
+    },
+    {
+     "arabic": "أَن",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "asim/hafs",
+      "kisai",
+      "khalaf"
+     ],
+     "english": "because he has wealth and sons"
+    }
+   ],
+   "quote": "فقرأ بهمزة واحدة على الخبر نافع، وابن كثير وأبو عمرو والكسائي وخلف، وحفص، وقرأه الباقون بهمزتين على الاستفهام",
+   "note": ""
+  },
+  {
+   "places": [
+    "13:5:5",
+    "17:49:2",
+    "17:98:7",
+    "23:82:2",
+    "32:10:2",
+    "37:53:1"
+   ],
+   "hafs": "أَءِذَا",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "إِذَا",
+     "readers": [
+      "ibnamir",
+      "abujafar"
+     ],
+     "english": "when we are dust, shall we be raised?"
+    },
+    {
+     "arabic": "أَءِذَا",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "asim",
+      "hamza",
+      "kisai",
+      "yaqub",
+      "khalaf"
+     ],
+     "english": "what, when we are dust, shall we be raised?"
+    }
+   ],
+   "quote": "فقرأ ابن عامر وأبو جعفر بالإخبار في الأول والاستفهام في الثاني من موضع الرعد، وموضعي الإسراء، وفي المؤمنون، والسجدة، والثاني من الصافات",
+   "note": "The first of the doubled questions; the second is the next item. The four's printed texts agree."
+  },
+  {
+   "places": [
+    "13:5:8",
+    "17:49:6",
+    "17:98:11",
+    "23:82:7",
+    "32:10:6",
+    "37:53:6"
+   ],
+   "hafs": "أَءِنَّا",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "إِنَّا",
+     "readers": [
+      "nafi",
+      "kisai",
+      "yaqub"
+     ],
+     "english": "what, when we are dust, we shall be raised?"
+    },
+    {
+     "arabic": "أَءِنَّا",
+     "readers": [
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "asim",
+      "hamza",
+      "abujafar",
+      "khalaf"
+     ],
+     "english": "what, when we are dust, shall we be raised?"
+    }
+   ],
+   "quote": "وقرأ نافع والكسائي ويعقوب في هذه المواضع الستة بالاستفهام في الأول، والإخبار في الثاني",
+   "note": "The printed texts of the four agree; the comparison script files a lost question hamza here as sound, so the checker warns."
+  },
+  {
+   "places": [
+    "27:67:4"
+   ],
+   "hafs": "أَءِذَا",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "إِذَا",
+     "readers": [
+      "nafi",
+      "abujafar"
+     ],
+     "english": "when we and our fathers are dust, shall we be brought out?"
+    },
+    {
+     "arabic": "أَءِذَا",
+     "readers": [
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "asim",
+      "hamza",
+      "kisai",
+      "yaqub",
+      "khalaf"
+     ],
+     "english": "what, when we and our fathers are dust, shall we be brought out?"
+    }
+   ],
+   "quote": "وأما موضع النمل، فقرأه نافع وأبو جعفر بالإخبار في الأول والاستفهام في الثاني",
+   "note": "The printed texts of the four agree; the comparison script files a lost question hamza here as sound, so the checker warns. One isolated route gives Ruways the form of Nafi."
+  },
+  {
+   "places": [
+    "27:67:8"
+   ],
+   "hafs": "أَئِنَّا",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "إِنَّنَا",
+     "readers": [
+      "ibnamir",
+      "kisai"
+     ],
+     "english": "what, when we are dust, we shall be brought out?"
+    },
+    {
+     "arabic": "أَئِنَّا",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "asim",
+      "hamza",
+      "abujafar",
+      "yaqub",
+      "khalaf"
+     ],
+     "english": "when we are dust, shall we be brought out?"
+    }
+   ],
+   "quote": "وقرأه ابن عامر والكسائي بالاستفهام في الأول والإخبار في الثاني مع زيادة نون فيه",
+   "note": "The digital copy then prints the two readers' word as (أينا); al-Taysir and al-Sabca spell it out with two n's, as a statement."
+  },
+  {
+   "places": [
+    "37:16:1"
+   ],
+   "hafs": "أَءِذَا",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "إِذَا",
+     "readers": [
+      "ibnamir"
+     ],
+     "english": "when we are dead and dust, shall we be raised?"
+    },
+    {
+     "arabic": "أَءِذَا",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "asim",
+      "hamza",
+      "kisai",
+      "abujafar",
+      "yaqub",
+      "khalaf"
+     ],
+     "english": "what, when we are dead and dust, shall we be raised?"
+    }
+   ],
+   "quote": "وأما الموضع الأول من الصافات فقرأه ابن عامر بالإخبار في الأول والاستفهام في الثاني",
+   "note": ""
+  },
+  {
+   "places": [
+    "37:16:6"
+   ],
+   "hafs": "أَءِنَّا",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "إِنَّا",
+     "readers": [
+      "nafi",
+      "kisai",
+      "abujafar",
+      "yaqub"
+     ],
+     "english": "what, when we are dead and dust, we shall be raised?"
+    },
+    {
+     "arabic": "أَءِنَّا",
+     "readers": [
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "asim",
+      "hamza",
+      "khalaf"
+     ],
+     "english": "what, when we are dead and dust, shall we be raised?"
+    }
+   ],
+   "quote": "وقرأه نافع، والكسائي وأبو جعفر ويعقوب بالاستفهام في الأول والإخبار في الثاني",
+   "note": "The printed texts of the four agree; the comparison script files a lost question hamza here as sound, so the checker warns."
+  },
+  {
+   "places": [
+    "56:47:8"
+   ],
+   "hafs": "أَءِنَّا",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "إِنَّا",
+     "readers": [
+      "nafi",
+      "kisai",
+      "abujafar",
+      "yaqub"
+     ],
+     "english": "what, when we are dead and dust, we shall be raised?"
+    },
+    {
+     "arabic": "أَءِنَّا",
+     "readers": [
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "asim",
+      "hamza",
+      "khalaf"
+     ],
+     "english": "what, when we are dead and dust, shall we be raised?"
+    }
+   ],
+   "quote": "وأما موضع الواقعة فقرأه أيضا نافع، والكسائي وأبو جعفر، ويعقوب بالاستفهام في الأول والإخبار في الثاني",
+   "note": "The printed texts of the four agree; the comparison script files a lost question hamza here as sound, so the checker warns. All ten ask in the first of the pair (56:47:3)."
+  },
+  {
+   "places": [
+    "79:10:2"
+   ],
+   "hafs": "أَءِنَّا",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "إِنَّا",
+     "readers": [
+      "abujafar"
+     ],
+     "english": "we are to be returned to our first state!"
+    },
+    {
+     "arabic": "أَءِنَّا",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "asim",
+      "hamza",
+      "kisai",
+      "yaqub",
+      "khalaf"
+     ],
+     "english": "are we to be returned to our first state?"
+    }
+   ],
+   "quote": "وأما موضع النازعات فقرأه أبو جعفر بالإخبار في الأول",
+   "note": ""
+  },
+  {
+   "places": [
+    "79:11:1"
+   ],
+   "hafs": "أَءِذَا",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "إِذَا",
+     "readers": [
+      "nafi",
+      "ibnamir",
+      "kisai",
+      "yaqub"
+     ],
+     "english": "when we are rotten bones"
+    },
+    {
+     "arabic": "أَءِذَا",
+     "readers": [
+      "ibnkathir",
+      "abuamr",
+      "asim",
+      "hamza",
+      "abujafar",
+      "khalaf"
+     ],
+     "english": "what, when we are rotten bones?"
+    }
+   ],
+   "quote": "وقرأه نافع، وابن عامر، والكسائي، ويعقوب بالاستفهام في الأول والإخبار في الثاني",
+   "note": "The printed texts of the four agree; the comparison script files a lost question hamza here as sound, so the checker warns."
+  },
+  {
+   "places": [
+    "9:30:14"
+   ],
+   "hafs": "يُضَٰهِـُٔونَ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "يُضَٰهِـُٔونَ",
+     "readers": [
+      "asim"
+     ],
+     "english": "they copy the saying of those who disbelieved before"
+    },
+    {
+     "arabic": "يُضَٰهُونَ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "hamza",
+      "kisai",
+      "abujafar",
+      "yaqub",
+      "khalaf"
+     ],
+     "english": "they copy the saying of those who disbelieved before"
+    }
+   ],
+   "quote": "فقرأ عاصم بالهمز فينضم من أجل وقوع الواو بعدها، وتنكسر الهاء قبلها، وقرأ الباقون بغير همز",
+   "note": ""
+  },
+  {
+   "places": [
+    "9:106:2"
+   ],
+   "hafs": "مُرۡجَوۡنَ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "مُرۡجَـُٔونَ",
+     "readers": [
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "yaqub",
+      "asim/shuba"
+     ],
+     "english": "others are put off for God's command"
+    },
+    {
+     "arabic": "مُرۡجَوۡنَ",
+     "readers": [
+      "nafi",
+      "asim/hafs",
+      "hamza",
+      "kisai",
+      "abujafar",
+      "khalaf"
+     ],
+     "english": "others are put off for God's command"
+    }
+   ],
+   "quote": "فقرأهما بهمزة مضمومة ابن كثير وأبو عمرو، وابن عامر، ويعقوب وأبو بكر، وقرأهما الباقون بغير همز",
+   "note": ""
+  },
+  {
+   "places": [
+    "33:51:1"
+   ],
+   "hafs": "تُرۡجِي",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "تُرۡجِئُ",
+     "readers": [
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "yaqub",
+      "asim/shuba"
+     ],
+     "english": "you may put off whom you will of them"
+    },
+    {
+     "arabic": "تُرۡجِي",
+     "readers": [
+      "nafi",
+      "asim/hafs",
+      "hamza",
+      "kisai",
+      "abujafar",
+      "khalaf"
+     ],
+     "english": "you may put off whom you will of them"
+    }
+   ],
+   "quote": "فقرأهما بهمزة مضمومة ابن كثير وأبو عمرو، وابن عامر، ويعقوب وأبو بكر، وقرأهما الباقون بغير همز",
+   "note": "Ruled in the same sentence as 9:106:2."
+  },
+  {
+   "places": [
+    "18:47:3"
+   ],
+   "hafs": "ٱلۡجِبَالَ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "ٱلۡجِبَالُ",
+     "readers": [
+      "ibnkathir",
+      "abuamr",
+      "ibnamir"
+     ],
+     "english": "the mountains are set moving"
+    },
+    {
+     "arabic": "ٱلۡجِبَالَ",
+     "readers": [
+      "nafi",
+      "asim",
+      "hamza",
+      "kisai",
+      "abujafar",
+      "yaqub",
+      "khalaf"
+     ],
+     "english": "We set the mountains moving"
+    }
+   ],
+   "quote": "فقرأ ابن كثير وأبو عمرو، وابن عامر بالتاء وضمها وفتح الياء ورفع \" الجبال \"، وقرأ الباقون بالنون وضمها وكسر الياء، ونصب الجبال",
+   "note": "Goes with 18:47:2."
+  },
+  {
+   "places": [
+    "19:24:3"
+   ],
+   "hafs": "تَحۡتِهَآ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "تَحۡتِهَآ",
+     "readers": [
+      "nafi",
+      "hamza",
+      "kisai",
+      "abujafar",
+      "khalaf",
+      "asim/hafs",
+      "yaqub/rawh"
+     ],
+     "english": "he called to her from below her"
+    },
+    {
+     "arabic": "تَحۡتَهَآ",
+     "readers": [
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "asim/shuba",
+      "yaqub/ruways"
+     ],
+     "english": "the one below her called to her"
+    }
+   ],
+   "quote": "فقرأ المدنيان، وحمزة والكسائي وخلف وحفص وروح بكسر الميم وخفض التاء، وقرأ الباقون بفتح الميم، ونصب التاء",
+   "note": "Goes with 19:24:2."
+  },
+  {
+   "places": [
+    "19:74:9"
+   ],
+   "hafs": "وَرِءۡيٗا",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "وَرِيّٗا",
+     "readers": [
+      "abujafar",
+      "nafi/qalun",
+      "ibnamir/ibndhakwan"
+     ],
+     "english": "better in goods and in outward show (or: in plenty)"
+    },
+    {
+     "arabic": "وَرِءۡيٗا",
+     "readers": [
+      "nafi/warsh",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir/hisham",
+      "asim",
+      "hamza",
+      "kisai",
+      "yaqub",
+      "khalaf"
+     ],
+     "english": "better in goods and in outward show"
+    }
+   ],
+   "quote": "فقرأه بتشديد الياء من غير همز أبو جعفر، وقالون وابن ذكوان",
+   "note": "One isolated route gives Hisham the form without hamza."
+  },
+  {
+   "places": [
+    "37:6:6"
+   ],
+   "hafs": "ٱلۡكَوَاكِبِ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "ٱلۡكَوَاكِبَ",
+     "readers": [
+      "asim/shuba"
+     ],
+     "english": "with an adornment: by adorning the stars"
+    },
+    {
+     "arabic": "ٱلۡكَوَاكِبِ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "asim/hafs",
+      "hamza",
+      "kisai",
+      "abujafar",
+      "yaqub",
+      "khalaf"
+     ],
+     "english": "with the adornment of the stars"
+    }
+   ],
+   "quote": "في: بزينة فقرأ عاصم وحمزة بالتنوين، وقرأ الباقون بغير تنوين",
+   "note": "NOT FROM AL-NASHR: this digital copy has lost its sentence on the ending of 'the stars'; the quote is its ruling on the word before. Who reads what is from al-Taysir (Abu Bakr alone has the a-ending) and al-Baghawi, who also gives 'the others' the i-ending."
+  },
+  {
+   "places": [
+    "40:58:13"
+   ],
+   "hafs": "تَتَذَكَّرُونَ",
+   "kind": "word",
+   "readings": [
+    {
+     "arabic": "تَتَذَكَّرُونَ",
+     "readers": [
+      "asim",
+      "hamza",
+      "kisai",
+      "khalaf"
+     ],
+     "english": "how little you remember"
+    },
+    {
+     "arabic": "يَتَذَكَّرُونَ",
+     "readers": [
+      "nafi",
+      "ibnkathir",
+      "abuamr",
+      "ibnamir",
+      "abujafar",
+      "yaqub"
+     ],
+     "english": "how little they remember"
+    }
+   ],
+   "quote": "وبه قرأ الباقون بالغيب",
+   "note": "NOT CLEAR IN THIS COPY OF AL-NASHR: its sentence on this word is damaged and run into the ruling on 40:52; the quote is what is left of it. Who reads what is from al-Baghawi ('the people of Kufa with t, the others with y') and, for the seven, al-Taysir and al-Sabca."
+  }
+ ]
+}
