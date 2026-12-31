@@ -67,10 +67,9 @@ describe("a member's leave never takes him back to something the scene names", (
     [PANEL, "<member>Forgive me, I\u2019d better head back to the interfaith panel.</member>", "<member>Forgive me, I\u2019d better stop here.</member>"],
     [PANEL, "<member>I'll have to get back to the panel now.</member>", "<member>I'll have to stop here now.</member>"],
     [PANEL, "<member>I have to get back to the panel, but you make a fair point.</member>", "<member>I have to stop here, but you make a fair point.</member>"],
-    // Words before his "I" that govern nothing, "I'll" with "now", and an "and" that begins no clause of its own.
+    // Words before his "I" that govern nothing, "I'll" with "now", and "and these passersby" with the place.
     [PANEL, "<member>I'm afraid I have to get back to the panel now.</member>", "<member>I'm afraid I have to stop here now.</member>"],
     [PANEL, "<member>I'll head back to the panel now.</member>", "<member>I'll stop here now.</member>"],
-    [STALL, "<member>I have to get back to my stall and sell these.</member>", "<member>I have to stop here and sell these.</member>"],
     [TABLE, "<member>I need to get back to my table and these passersby.</member>", "<member>I need to stop here.</member>"],
     // As members word it: "probably" after "should" (a porch with his partner on it), "be getting", "I'd best".
     [PARTNER, "<member>I should probably get back to my partner now, but thank you.</member>", "<member>I should probably stop here now, but thank you.</member>"],
@@ -108,6 +107,14 @@ describe("a member's leave never takes him back to something the scene names", (
     // What a "who" says of the place would be left hanging after "stop here".
     [PARTNER, "<member>I should get back to my partner, who is waiting on me.</member>"],
     [STALL, "<member>I have to get back to my stall now, where my son is minding things.</member>"],
+    // Where the clause does not plainly end, "stop here" would leave the sentence half made.
+    [STALL, "<member>I have to get back to my stall and sell these.</member>"],
+    [TABLE, "<member>I have to get back to my table and the people waiting.</member>"],
+    [STALL, "<member>I need to get back to my stall and my customers before dark.</member>"],
+    [TABLE, "<member>I need to get back to my table and pamphlets.</member>"],
+    [TABLE, "<member>I need to get back to my table and my pamphlets, where my friend is waiting.</member>"],
+    [TABLE, "<member>I need to get back to my table, my pamphlets and my friends.</member>"],
+    [STALL, "<member>I have to get back to my stall, it won't run itself.</member>"],
   ])("leaves every other line as he said it", async (scene, reply) => {
     expect(await turn(scene, reply)).toEqual({ heard: reply, sent: reply, kept: reply });
   });

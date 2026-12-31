@@ -515,9 +515,9 @@ const GOES_BACK = new RegExp(
   " (get|getting|head|heading|run|running) back (?:to|into)(?: (?:the|my|our|this|these|that))?((?: [\\p{L}'-]+){1,2}?)" +
   // "and these passersby" goes with it; "and sell these" stays.
   "(?: and (?:the|my|our|these|those) [\\p{L}'-]+)?" +
-  // A "who" or "where" after the place speaks of the place, and "stop here, who are waiting" is no speech: left alone.
-  "(?!(?: (?:now|soon|then|again|today|tonight|later))?,\\s*(?:who|whom|whose|which|where)\\b)" +
-  "(?=(?: (?:now|soon|then|again|today|tonight|later))?(?:\\s*(?:[.,;:!?\\u2026\\u2014]|$)|\\s+(?:so|but|and)\\b))", "giu");
+  // Only where the clause plainly ends: the sentence, a "so" or "but", or a word of address. Before a list, an "and",
+  // or a "who" about the place, the line is left as he said it: a leave missed harms less than a sentence half made.
+  "(?=(?: (?:now|soon|then|again|today|tonight|later))?(?:\\s*(?:[.;:!?\\u2026\\u2014]|$)|,?\\s+(?:so|but)\\b|,\\s*(?:thank you|[\\p{L}'-]+)\\s*(?:[.!?\\u2026]|$)))", "giu");
 
 /** The reply with "get back to" something the scene names, where he takes his leave so, said as "stop here".
  *  opening: the site's first reply, which sets the scene. */
