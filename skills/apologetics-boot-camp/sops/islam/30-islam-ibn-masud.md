@@ -17,13 +17,14 @@ Muhammad told his followers to learn the Qur'an from Ibn Mas'ud before anyone el
 
 **Before you go: pray** for the person by name, that God would open his eyes and grant repentance (2 Tim. 2:25–26), and for clear words for yourself (Col. 4:3–4).
 
-**Ask, in order.** Wait in silence after the last.
+**Ask, in order.** Wait in silence after each fork.
 
 1. "Is the Qur'an you recite exactly what Muhammad taught, letter for letter?"
 2. "Whom did Muhammad tell you to learn it from?"
 3. "How do you recite the third verse of Surat al-Layl?"
 4. "Would you read how Ibn Mas'ud recited it?" (Bukhari 4944)
-5. **"Why do you have a different Qur'an from the first reciter Muhammad named?"**
+5. **"When Ibn Mas'ud recited it that way, was he reciting the Qur'an or not?"**
+6. If yes: **"Why do you have a different Qur'an from the first reciter Muhammad named?"** If no: "Was Abu al-Darda lying, mistaken or right?" The fork tree takes it from there.
 
 **How far it goes.** It shows that today's Qur'an is not Ibn Mas'ud's. It does not by itself prove that words are lost, or that Islam is false.
 
@@ -166,24 +167,35 @@ Claim what the argument proves. Say "your first teacher recited something else; 
 
 #### Question plan
 
-This follows Methodology: Questioning Them to Death.
+This follows Methodology: Questioning Them to Death. First get three things on the table, then take the fork he chooses.
 
 1. **Gather.** "What do you believe about how the Qur'an was kept?" Get his claim in his own words, and whether he means letter for letter.
 2. **Commit.** "Whom did Muhammad tell you to learn the Qur'an from?" If he doesn't know, ask him to look up Bukhari 3758 and read it aloud.
 3. **Set the verse.** "How do you recite 92:3?" Then: "Would you read Bukhari 4944?" Let him read it himself.
-4. **Burden of proof.** Whatever he says, ask how he knows. "How do you know it was cancelled?" "Who says two companions are not enough, and was that rule there when Abu al-Darda swore?"
-5. **Lead.** Ask the closing question below.
+4. **Lead** with the first fork below. Ask one question, then wait.
 
-#### Exposing the flaw
+#### The fork tree
 
-**"Why do you have a different Qur'an from the first reciter Muhammad named?"** Then wait. (The wording of this question is still being worked out.)
+Each branch ends **Closed** (every way out costs him something he holds) or **Open** (he can answer without contradicting himself). Don't press an open branch as though it were closed.
 
-| If he says | Ask | It costs him |
-| --- | --- | --- |
-| "Ibn Mas'ud was mistaken." | "Then was Muhammad's first choice of teacher wrong about God's words? And Abu al-Darda too, in the same words?" | Confidence in the man Muhammad pointed to |
-| "It was cancelled." | "Ibn Abbas says Ibn Mas'ud knew what was cancelled. Did he go on teaching a cancelled verse?" | Either that report, or Ibn Mas'ud's faithfulness to the change |
-| "It was one of the seven ways, and Uthman kept one." | "So God revealed it, and it is not in your Qur'an?" | The claim that nothing revealed is missing |
-| "Two men are not mass transmission." | "Did Muhammad recite it to them or not?" | If he did, the rule loses something he recited. If he did not, both were wrong |
+**First fork: "When Ibn Mas'ud recited 92:3 that way, was he reciting the Qur'an or not?"**
+
+- **"Yes, it was Qur'an."** Ask: "Then why do you have a different Qur'an from the first reciter Muhammad named?" (The wording of this question is still being worked out.)
+  - **"Those words were cancelled."** Ask: "Did Ibn Mas'ud know they were cancelled?"
+    - *"No."* "Ibn Abbas says he was at the last review and knew what was cancelled (Ahmad 3422). Was Ibn Abbas wrong?" If he weighs Samura's report above it: **Open.** It is one report against another. Say so, and stop pressing.
+    - *"Yes, and he still recited them."* "Then did the first teacher Muhammad named teach cancelled words as Qur'an?" **Closed,** unless he supposes that Ibn Mas'ud told his students the words were cancelled. Ask where any report says so.
+  - **"It was one of the seven ways, and Uthman kept one."** Ask: "So God revealed words that are not in your Qur'an?"
+    - *"Yes."* **Closed** against "nothing is missing." A scholar who never claimed that is not caught by it. Ask him: "Who could drop them against the first teacher?" He will say the companions agreed. "Did Ibn Mas'ud?" Some report that he did later: **Open.**
+    - *"No, they are in another reading."* "Which of the ten?" None has them. **Closed.**
+  - **"His own students passed on today's words, so he taught both."** Ask: "Did he tell them both were right?" He can say the Prophet taught Umar and Hisham differently (Bukhari 4992): **Open.** Come back to "Why is one of the two not in yours?"
+- **"No, it was not Qur'an."** Ask: "Abu al-Darda swore the Prophet recited it that way. Was he lying, mistaken or right?"
+  - **"Lying."** "Will you say that of a companion, in Sahih Muslim?" **Closed.** He will hardly say it.
+  - **"Mistaken."** "He and Ibn Mas'ud, mistaken in the same words?" He will say: people err, and the Qur'an is kept by mass transmission. Ask: "Mass transmitted after the other copies were burned?" He will say: many had it by heart before the burning. **Open.** This is his strongest ground. It still costs him the first teacher for this verse. Name that cost once, and go to Christ. (This is where a talk about Uthman's burning would join.)
+  - **"Right, but it was not Qur'an."** "Was the Prophet reciting something else inside Sura 92?" If he says it was Qur'an then and cancelled later, take the cancelled branch above.
+- **"The report is weak."** "It is in Bukhari and in Muslim. Which of them is wrong?" **Closed** for most Sunnis, though al-Anbari did set the report aside as one against many. If he does the same, take the "mistaken" branch.
+- **"I don't know."** Offer to read the report together another day, and go to Christ. That is not a lost conversation.
+
+**The tension to leave with him.** He cannot hold all three: Ibn Mas'ud knew what was cancelled; Ibn Mas'ud was right to recite these words; nothing Muhammad left as Qur'an is missing. Each open branch gives up one of the first two, so ask which he gives up.
 
 #### The backup: 51:58
 
