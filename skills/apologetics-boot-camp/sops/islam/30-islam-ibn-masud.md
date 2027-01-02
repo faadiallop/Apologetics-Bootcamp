@@ -38,7 +38,7 @@
 | That report from Ibn Abbas has a weak chain | "Al-Arna'ut grades that chain sound. Set it aside, and I still know of no report that says these words were cancelled." | Ahmad 3422 | CHRIST |
 | It was one of the seven ahruf; Ibn Mas'ud taught both; the meaning is the same | "Then Ibn Mas'ud taught Alqama a wording of this verse that none of the ten readings has." | Bukhari 4944; Bukhari 4992 | N3 |
 | It was a gloss, his own explanation and not Qur'an | "Alqama heard him recite it that way, and Abu al-Darda swore that he heard it from Muhammad. A gloss adds words to explain, and this wording has fewer words than yours." | Bukhari 4944; Muslim 824 | CHRIST |
-| A man or two can err or forget; without mass transmission it is not Qur'an; mass transmission settles it | "So companions of Muhammad and their students recited the Qur'an differently from each other, and from your Qur'an today." Then stop, and let him sit with it. | Bukhari 4944; Muslim 824; Bukhari 4992 | CHRIST |
+| A man or two can err or forget; without mass transmission it is not Qur'an; mass transmission settles it | "Then let's ask about the many." | Muslim 824; Bukhari 4944 | N4 |
 | No, that report is wrong; the whole community reads otherwise; ours came through Ibn Mas'ud by Asim and Hamza | "It is in Bukhari and in Muslim, which you hold most sound, and there Ibn Mas'ud's own student gives these words." | Bukhari 4944; Muslim 824 | CHRIST |
 | He later accepted Uthman's copy; the companions who heard Muhammad agreed on it | "Al-Nawawi says that when people asked for his copy, to burn it, Ibn Mas'ud refused and told his own followers to hide theirs. Accepting the caliph's copy does not unsay what Ibn Mas'ud had recited as from Muhammad." | Muslim 2462 | CHRIST |
 | Today's reading is the one from the last review | "Some said so at the time. Ibn Abbas told them no: the last reading was Ibn Mas'ud's." | Ahmad 2494 | CHRIST |
@@ -58,6 +58,20 @@
 | --- | --- | --- | --- |
 | Yes, Uthman and the companions kept one way of reciting | "Then by your own account the Qur'an you recite is not every word that God gave him. And al-Nawawi says that Ibn Mas'ud, the first teacher Muhammad named, refused to give up his copy and told his own followers to hide theirs." | Bukhari 4987; Muslim 2462 | CHRIST |
 | No, what was left out had been cancelled; yes, but God cancelled those words; or it would be in the Qur'an | "I know of no report that says these words were cancelled. To say that they were because your Qur'an lacks them, and that your Qur'an is complete because what it lacks was cancelled, goes in a circle." | Bukhari 4944 | CHRIST |
+
+## N4. The many
+
+**Ask:** "Ibn Mas'ud, the people of Kufa, and Abu al-Darda all recited it one way, and people in Syria another, so which is right, and how do you know, without using today's Qur'an?"
+
+**Support:** Muslim 824; Bukhari 4944
+
+**Avoid:** Don't say that every man in Kufa recited it so; the reports on this verse name Ibn Mas'ud's students. If he asks about Kufa, Umar sent Ibn Mas'ud there as its teacher, beside Ammar as governor, and told its people to follow them (Ibn Sa'd, under Sources to show him). That is Umar's word, not Muhammad's. Call the circle only if he leans on today's Qur'an. The companions' agreement on Uthman's copy is not a circle.
+
+| He says | Reply | Support | Next |
+| --- | --- | --- | --- |
+| Ours is right: it is in the Qur'an, which was mass-transmitted | "You're using today's Qur'an to prove it's what they had back then, and that's circular. You're assuming the very thing in question. And the reports show it wasn't agreed: Ibn Mas'ud's copy reportedly left out the last two surahs." | Ahmad 21188 | CHRIST |
+| The companions agreed on Uthman's copy | "Agreeing on a copy later can't show there was agreement before it. The reports show there wasn't: Ibn Mas'ud's copy reportedly left out the last two surahs." | Ahmad 21188 | CHRIST |
+| That report about the two surahs is false | "Al-Nawawi and Ibn Hazm say so. Al-Arna'ut grades its chain sound, and Ibn Hajar accepts it. Set it aside, and Abu al-Darda still recited a wording yours does not have." | Ahmad 21188; Bukhari 4944 | CHRIST |
 
 ## CHRIST. The turn
 
@@ -79,7 +93,7 @@
 
 ### Sources to show him
 
-Read on Dec 31, 2026. Grades are as each page quotes them.
+Read on Dec 31, 2026 and Jan 1, 2027. Grades are as each page quotes them.
 
 
 - [Bukhari 3758](https://sunnah.com/bukhari:3758), the four teachers
@@ -91,6 +105,8 @@ Read on Dec 31, 2026. Grades are as each page quotes them.
 - [Ahmad 3422](https://hadithunlocked.com/ahmad:3422) and [Ahmad 2494](https://hadithunlocked.com/ahmad:2494), the last review, both graded sound by al-Arna'ut
 - Ibn Hajar (died 1449), *Fath al-Bari*, his commentary on Bukhari, [vol. 9, p. 44](https://shamela.ws/book/1673/5133) and [p. 45](https://shamela.ws/book/1673/5134), Arabic. Ahmad 3422 says only "Abdullah". Ibn Hajar quotes the same exchange as al-Nasa'i has it, with the reading named as that of «ابْنِ أُمِّ عَبْدٍ - يَعْنِي عَبْدَ اللَّهِ بْنَ مَسْعُودٍ», "Ibn Umm Abd, meaning Abdullah ibn Mas'ud", and with the end «فَحَضَرَ ذَلِكَ ابْنُ مَسْعُودٍ فَعَلِمَ مَا نُسِخَ مِنْ ذَلِكَ وَمَا بُدِّلَ», "Ibn Mas'ud was present for that, and knew what was cancelled of it and what was changed." The page does not say whose the words after "meaning" are; the name at the end stands in the report as Ibn Hajar quotes it. Ibn Hajar calls the chain of al-Nasa'i's report sound. The English is Claude's translation, not a published one
 - [Bukhari 4987](https://sunnah.com/bukhari:4987), Uthman's copies and the burning
+- [Ahmad 21188](https://hadithunlocked.com/ahmad:21188), Ibn Mas'ud used to scrape the last two surahs out of his copies; al-Arna'ut grades the chain sound. [Bukhari 4977](https://sunnah.com/bukhari:4977) has Ubayy asked about it, and answering that Muhammad recited them
+- [Ibn Sa'd, *al-Tabaqat*](https://shamela.ws/book/1686/871), Arabic: Umar sends Ammar to Kufa as governor and Ibn Mas'ud as teacher and over the treasury, and tells its people to follow them
 - [Bukhari 4992](https://sunnah.com/bukhari:4992), the seven ahruf
 - [Bukhari 5005](https://sunnah.com/bukhari:5005), Ubayy
 - [Alqama](https://islamansiklopedisi.org.tr/alkame-b-kays) and [Ibn Mas'ud in Kufa](https://en.wikipedia.org/wiki/Abd_Allah_ibn_Mas%27ud)
@@ -98,6 +114,7 @@ Read on Dec 31, 2026. Grades are as each page quotes them.
 
 What his side says:
 
+- The report about the two surahs is false: al-Nawawi and Ibn Hazm; Ibn Hajar accepts it, and explains it as from before Ibn Mas'ud knew that they were Qur'an ([Islamweb fatwa 169443](https://www.islamweb.net/ar/fatwa/169443/), Arabic)
 - Uthman "would not dare to add or remove a single letter": [Egypt's Dar al-Ifta](https://dar-alifta.org/en/article/details/1911/the-uniqueness-of-preserving-the-phenomenal-quran)
 - Cancelled, one of the ahruf, or not mass transmitted: [IslamQA 446076](https://islamqa.info/ar/answers/446076) (Ibn Hajar, al-Tayyar, al-Baqillani)
 - Not a contradiction, and he seems to have come round later: [IslamQA 271340](https://islamqa.info/ar/answers/271340)
