@@ -13,6 +13,8 @@ export interface Topic {
   more?: More;
   /** In a practice, what the kind of member denies that others of his group hold (NOT_HELD). */
   denies?: string;
+  /** The kinds of member that the topic is picked for at random; none, and any of the group's. */
+  members?: string[];
 }
 
 /** The first and last numbers of the rows that pull request #552 added to the end of each bank's first table, which say
@@ -36,6 +38,9 @@ export const PRACTICE_TOPICS: Record<GroupId, Topic[]> = {
     { id: "jesus-god", name: "Is Jesus God, the Son of God?", rows: [43, 60, 63, 64, 65, 66, 67, 68, 99, 100, 101, 102, 103, 104, 105, 123, 128, 157, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 205, 207, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 228, 229, 232, 235, 240, 245, 246] },
     { id: "paul", name: "Did Paul change Jesus' message?", rows: [39, 51, 69, 70, 71, 72, 90, 106, 107, 108, 109, 177, 178, 179, 180, 212, 228, 234, 243, 244, 257] },
     { id: "jesus-muslim", name: "Was Jesus a Muslim?", rows: [74, 75, 76, 77, 78, 99, 101, 110, 111, 112, 123, 165, 176, 188, 189, 220, 230, 233, 242, 246] },
+    // It has a page of its own (TOPIC_PAGES in materials.ts), which rests on the hadith that Sunnis hold, so a Sunni who
+    // knows the question plays it. The layperson has too few of its rows.
+    { id: "ibn-masud", name: "Did Ibn Mas'ud recite a different Qur'an?", rows: [260, 261, 262, 263, 264, 265, 266, 267, 268], members: ["Street apologist (dawah)", "Academic", "Mosque elder"] },
   ],
   "jehovahs-witnesses": [
     { id: "memorial", name: "The Memorial bread and wine", rows: [1, 2, 8, 11, 12, 15, 20, 21, 22, 24, 30, 31, 32, 67, 68, 69, 70, 93, 94, 95, 96, 97, 98, 99, 100, 101, 104, 161, 162, 163, 164] },
@@ -188,7 +193,7 @@ export const NOT_HELD: Partial<Record<GroupId, Record<string, { denies?: string;
     // 218, 219, 220, 222, 224, 225, 226, 227, 229, 230, 233) or of the Qur'an (132, 133, 211, 236). Nor what teachers say more
     // than laypeople (121, 131), or a street preacher's opening and his way of debating (185, 200, 201). He sees the older ones
     // of these all the same, so he is told that he hasn't read the Bible.
-    Layperson: { denies: `${NEVER_ON_THE_CROSS.denies}, or that he has read the Bible himself`, rows: [4, 23, 80, 81, 82, 88, 89, 91, 100, 106, 108, 109, 110, 111, 117, 118, 119, 121, 128, 129, 131, 132, 133, 135, 136, 159, 160, 163, 167, 173, 177, 178, 179, 185, 200, 201, 205, 206, 207, 208, 211, 213, 218, 219, 220, 222, 224, 225, 226, 227, 229, 230, 233, 236, 237, 239, 243, 249] },
+    Layperson: { denies: `${NEVER_ON_THE_CROSS.denies}, or that he has read the Bible himself`, rows: [4, 23, 80, 81, 82, 88, 89, 91, 100, 106, 108, 109, 110, 111, 117, 118, 119, 121, 128, 129, 131, 132, 133, 135, 136, 159, 160, 163, 167, 173, 177, 178, 179, 185, 200, 201, 205, 206, 207, 208, 211, 213, 218, 219, 220, 222, 224, 225, 226, 227, 229, 230, 233, 236, 237, 239, 243, 249, 261, 263, 265, 267, 268] },
     // He goes out to talk of the differences (183), and no one has warned him off (202). He came to Islam from a Catholic
     // school (248), so it is no news to him that Christians worship Jesus (43), and no mother taught him to pray (247). To him,
     // to the Shia and to the Quran-only the Gospel writers made up what Jesus foretold of his death (90, 206), so not that two
@@ -210,7 +215,7 @@ export const NOT_HELD: Partial<Record<GroupId, Record<string, { denies?: string;
     // (240: al-Kafi, vol. 1, book 4, ch. 111), and calls Uthman's burning of the copies no act of respect (241: shiapen.com,
     // June 27, 2025). He tells of a childhood of his own (254, so not 247). God let Husayn be killed (254), so he doesn't say
     // that God would never leave a prophet to die (62).
-    "Shia (Twelver)": { ...NEVER_ON_THE_CROSS, rows: [24, 26, 46, 62, 73, 81, 106, 108, 116, 125, 152, 210, 214, 240, 241, 247] },
+    "Shia (Twelver)": { ...NEVER_ON_THE_CROSS, rows: [24, 26, 46, 62, 73, 81, 106, 108, 116, 125, 152, 210, 214, 240, 241, 247, 261, 262, 263, 264, 265, 266, 267, 268] },
     // It is he who gives the warning (202), and he doesn't come gladly to church (182) or tell a guest how many of his prayers
     // he has missed (247). Of all that Jesus said of his death, two sayings alone are in doubt to him (106), so not those that
     // call the rest made up too (90, 206).
@@ -224,7 +229,7 @@ export const NOT_HELD: Partial<Record<GroupId, Record<string, { denies?: string;
     // Malfoozat, vol. II, p. 174). He rests his case on what the Gospels say that Jesus foretold, prayed and suffered, so not
     // those that call their words invented, or dismiss them all (90, 106, 129, 206, 249); he doubts only the one saying, in
     // Mark 8:31 (257). He was raised a Christian and joined as a grown man (255, so not 43 or 247).
-    Ahmadi: { denies: "that another man was made to look like Jesus, that God took Jesus up to heaven alive, or that Jesus himself will come back", rows: [5, 16, 28, 43, 46, 56, 62, 78, 84, 85, 86, 90, 106, 108, 123, 129, 132, 135, 136, 137, 170, 176, 202, 206, 227, 238, 240, 247, 249] },
+    Ahmadi: { denies: "that another man was made to look like Jesus, that God took Jesus up to heaven alive, or that Jesus himself will come back", rows: [5, 16, 28, 43, 46, 56, 62, 78, 84, 85, 86, 90, 106, 108, 123, 129, 132, 135, 136, 137, 170, 176, 202, 206, 227, 238, 240, 247, 249, 261, 262, 263, 264, 265, 266, 267, 268] },
     // Hadith, the old teachers and their chains of narrators (120, 121, 143, 162, 214). Jesus' body was on the cross, his life
     // already ended (138, 140), so not 56 or 62, nor that it is in doubt or was another's (123, 135, 136, 238); and no one
     // waits for him to come back (176). By Rashad Khalifa, whom row 140 follows, two verses were added to the written Qur'an
@@ -233,7 +238,7 @@ export const NOT_HELD: Partial<Record<GroupId, Record<string, { denies?: string;
     // 2023), Q 6:115 is of the Qur'an itself (124), and for a belief he does want a verse of it (125). It affirms only the
     // Gospel given to Jesus, and nothing of the New Testament (38, so not 25 or 132). He tells of a childhood of his own (253,
     // so not 247).
-    "Quran-only": { denies: "that another man was made to look like Jesus, or that Jesus himself will come down again", rows: [25, 26, 46, 56, 62, 78, 81, 82, 84, 85, 86, 88, 89, 106, 108, 114, 120, 121, 123, 124, 125, 132, 135, 136, 143, 153, 154, 162, 176, 214, 215, 220, 221, 238, 241, 247] },
+    "Quran-only": { denies: "that another man was made to look like Jesus, or that Jesus himself will come down again", rows: [25, 26, 46, 56, 62, 78, 81, 82, 84, 85, 86, 88, 89, 106, 108, 114, 120, 121, 123, 124, 125, 132, 135, 136, 143, 153, 154, 162, 176, 214, 215, 220, 221, 238, 241, 247, 261, 262, 263, 264, 265, 266, 267, 268] },
   },
   // Row 48, an older one, tells what held a man who left: to doubt is to be put out, with the elders watching. A Witness in
   // good standing doesn't speak of them so.
@@ -466,7 +471,8 @@ export function practiceStart(group: GroupId, asked: { topic?: unknown; member?:
   const topic = asked.topic === undefined || asked.topic === "any" ? topics[pick(topics.length)] : topics.find((t) => t.id === asked.topic);
   if (!topic) return { error: "That topic is not one of this group's practice topics." };
   const members = practiceMembers(group);
-  const member = asked.member === undefined ? members[pick(members.length)] : members.find((m) => m === asked.member);
+  const suited = members.filter((m) => topic.members?.includes(m) ?? true);
+  const member = asked.member === undefined ? suited[pick(suited.length)] : members.find((m) => m === asked.member);
   if (!member) return { error: "That kind of member is not one of this group's." };
   return { topic: { ...topic, rows: topicRowsFor(group, topic, member), more: moreFor(group, topic, member), denies: NOT_HELD[group]?.[member]?.denies }, member, name: chooseMemberName(group, traineeName, pick) };
 }
@@ -479,5 +485,6 @@ export interface NextPractice {
 
 export function nextPractice(group: GroupId, topicId: string, member: string): NextPractice | null {
   const topic = PRACTICE_TOPICS[group].find((t) => t.id === topicId);
-  return topic && practiceMembers(group).includes(member) ? { topic: topic.id, topic_name: topic.name, member } : null;
+  if (!topic || !practiceMembers(group).includes(member)) return null;
+  return { topic: topic.id, topic_name: topic.name, member: topic.members && !topic.members.includes(member) ? topic.members[0]! : member };
 }

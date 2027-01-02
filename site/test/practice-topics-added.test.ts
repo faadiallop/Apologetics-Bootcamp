@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { PRACTICE_TOPICS } from "../src/practice";
+import { practiceSystem } from "../src/materials";
+import { PRACTICE_TOPICS, nextPractice, practiceMembers, practiceStart } from "../src/practice";
 
 // The practice topics added on Dec. 21, 2026, one list for each group they were added to. Each is
 // offered by name after the topics the group had before, and draws on at least four response bank
@@ -14,6 +15,7 @@ const ADDED: Partial<Record<Group, [string, string][]>> = {
     ["jesus-god", "Is Jesus God, the Son of God?"],
     ["paul", "Did Paul change Jesus' message?"],
     ["jesus-muslim", "Was Jesus a Muslim?"],
+    ["ibn-masud", "Did Ibn Mas'ud recite a different Qur'an?"],
   ],
   "jehovahs-witnesses": [
     ["jesus-michael", "Is Jesus Almighty God, or Michael?"],
@@ -49,5 +51,33 @@ describe.each(Object.entries(ADDED) as [Group, [string, string][]][])("%s: the a
       const topic = PRACTICE_TOPICS[group].find((t) => t.id === id);
       expect(topic?.rows.length ?? 0).toBeGreaterThanOrEqual(4);
     }
+  });
+});
+
+describe("the Ibn Mas'ud topic", () => {
+  const SUNNI = ["Street apologist (dawah)", "Academic", "Mosque elder"];
+  const begin = (topic: string, member?: string, pick = (_n: number) => 0) => {
+    const got = practiceStart("islam", { topic, member }, pick);
+    if ("error" in got) throw new Error(got.error);
+    return got;
+  };
+  const PAGE = "# The First Reciter";
+
+  it("gives its page to the coach alone, and to no other topic's coach", () => {
+    for (const { id } of PRACTICE_TOPICS.islam) for (const member of practiceMembers("islam")) {
+      const { more } = begin(id, member).topic, where = `${id}, ${member}`;
+      expect(practiceSystem("islam", "member", more).join("\n").includes(PAGE), where).toBe(false);
+      expect(practiceSystem("islam", "coach", more).join("\n").includes(PAGE), where).toBe(id === "ibn-masud");
+    }
+  });
+
+  it("is played by the Sunnis who know the question, at random and as the next practice", () => {
+    const picked = practiceMembers("islam").map((_, i) => begin("ibn-masud", undefined, (n) => Math.min(i, n - 1)).member);
+    expect([...new Set(picked)]).toEqual(SUNNI);
+    for (const member of practiceMembers("islam")) expect(SUNNI).toContain(nextPractice("islam", "ibn-masud", member)!.member);
+  });
+
+  it("is the only topic that names its kinds of member", () => {
+    expect(Object.values(PRACTICE_TOPICS).flat().filter((t) => t.members).map((t) => t.id)).toEqual(["ibn-masud"]);
   });
 });
