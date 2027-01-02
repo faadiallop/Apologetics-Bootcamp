@@ -24,7 +24,7 @@
 
 ## N2. The verse
 
-**Ask:** "Muhammad told his followers to learn the Qur'an from four men and named Ibn Mas'ud first, Bukhari says Ibn Mas'ud recited surah 92, verse 3 without the words *ma khalaqa*, and Abu al-Darda swore that he heard Muhammad recite it that way, so did Muhammad teach that wording?"
+**Ask:** "Muhammad told people to learn the Qur'an from Ibn Mas'ud, who recited surah 92, verse 3 without 'who created.' Did Muhammad teach that wording?"
 
 **Support:** Bukhari 3758; Bukhari 3761; Bukhari 4944; Muslim 824; Muslim 2462
 
@@ -39,7 +39,7 @@
 | It was one of the seven ahruf; Ibn Mas'ud taught both; the meaning is the same | "Then Ibn Mas'ud taught Alqama a wording of this verse that none of the ten readings has." | Bukhari 4944; Bukhari 4992 | N3 |
 | It was a gloss, his own explanation and not Qur'an | "Alqama heard him recite it that way, and Abu al-Darda swore that he heard it from Muhammad. A gloss adds words to explain, and this wording has fewer words than yours." | Bukhari 4944; Muslim 824 | CHRIST |
 | A man or two can err or forget; without mass transmission it is not Qur'an; mass transmission settles it | "Then let's ask about the many." | Muslim 824; Bukhari 4944 | N4 |
-| No, that report is wrong; the whole community reads otherwise; ours came through Ibn Mas'ud by Asim and Hamza | "It is in Bukhari and in Muslim, which you hold most sound, and there Ibn Mas'ud's own student gives these words." | Bukhari 4944; Muslim 824 | CHRIST |
+| No, that report is wrong; the whole community reads otherwise; ours came through Ibn Mas'ud by Asim and Hamza | "It is in Bukhari and in Muslim, which you hold most sound, and there Ibn Mas'ud's own student gives these words, and Abu al-Darda swears that he heard Muhammad recite them." | Bukhari 4944; Muslim 824 | CHRIST |
 | He later accepted Uthman's copy; the companions who heard Muhammad agreed on it | "Al-Nawawi says that when people asked for his copy, to burn it, Ibn Mas'ud refused and told his own followers to hide theirs. Accepting the caliph's copy does not unsay what Ibn Mas'ud had recited as from Muhammad." | Muslim 2462 | CHRIST |
 | Today's reading is the one from the last review | "Some said so at the time. Ibn Abbas told them no: the last reading was Ibn Mas'ud's." | Ahmad 2494 | CHRIST |
 | The later reciters in Kufa did not pass it on, so it was cancelled | "Uthman sent out one standard copy and had the others burned. After that, a different wording could drop out whether it had been cancelled or not. So its absence does not show that it was cancelled." | Bukhari 4987 | CHRIST |
